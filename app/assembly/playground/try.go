@@ -9,6 +9,7 @@ import (
 
 	"aego/asset"
 	"aego/asset/loader"
+	"aego/asset/trybundle"
 	"aego/core/ids"
 	"aego/script/bytecode"
 	"aego/vfs"
@@ -52,7 +53,7 @@ func MountTry(l *loader.Loader, prefabs map[string]string, prepared ...[]byte) e
 	files := map[string][]byte{}
 	total := 0
 	if len(prepared) != 0 && len(prepared[0]) != 0 {
-		bundle, err := asset.DecodeTryArtifacts(prepared[0])
+		bundle, err := trybundle.Decode(prepared[0])
 		if err != nil {
 			return err
 		}

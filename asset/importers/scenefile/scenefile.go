@@ -13,10 +13,11 @@ import (
 )
 
 type Importer struct {
-	kind  asset.ArtifactKind
-	id    string
-	ext   string
-	heads []string
+	componentDeps func(*aetext.Node, map[ids.AssetID]bool) error
+	kind          asset.ArtifactKind
+	id            string
+	ext           string
+	heads         []string
 }
 
 func NewScene() *Importer {
@@ -27,12 +28,18 @@ func NewPrefab() *Importer {
 	return &Importer{kind: asset.ArtPrefab, id: "prefab", ext: ".aeprefab", heads: []string{"prefab", "scene"}}
 }
 
+// WithComponentDeps extends source dependency collection for packed component fields.
+func (i *Importer) WithComponentDeps(collect func(*aetext.Node, map[ids.AssetID]bool) error) *Importer {
+	i.componentDeps = collect
+	return i
+}
+
 func (i *Importer) ID() string {
 	return i.id
 }
 
 func (i *Importer) Version() int {
-	return 3
+	return 5
 }
 
 func (i *Importer) Extensions() []string {
@@ -53,20 +60,31 @@ func (i *Importer) Import(ctx *pipeline.ImportContext) (*pipeline.Result, error)
 			log.F("path", ctx.Path), log.F("head", doc.Head), log.F("want", strings.Join(i.heads, " or ")))
 	}
 	deps := map[ids.AssetID]bool{}
-	collectDeps(doc, deps)
+	if err := i.collectDeps(doc, deps); err != nil {
+		return nil, errs.Wrap(err, errs.AssetImportFailed, "cannot read tilemap dependencies")
+	}
 	list := make([]ids.AssetID, 0, len(deps))
 	for id := range deps {
 		list = append(list, id)
 	}
 	slices.SortFunc(list, func(a, b ids.AssetID) int { return strings.Compare(a.String(), b.String()) })
+	encoded := aetext.EncodeAESC(doc)
+	if _, err := aetext.DecodeAESC(encoded, ctx.Path); err != nil {
+		return nil, errs.Wrap(err, errs.AssetImportFailed, "cannot encode the document")
+	}
 	return &pipeline.Result{
 		Kind:      i.kind,
 		Deps:      list,
-		Artifacts: []pipeline.Produced{{Kind: i.kind, Data: aetext.Write(doc)}},
+		Artifacts: []pipeline.Produced{{Kind: i.kind, Data: encoded}},
 	}, nil
 }
 
-func collectDeps(n *aetext.Node, out map[ids.AssetID]bool) {
+func (i *Importer) collectDeps(n *aetext.Node, out map[ids.AssetID]bool) error {
+	if i.componentDeps != nil && n.Head == "component" {
+		if err := i.componentDeps(n, out); err != nil {
+			return err
+		}
+	}
 	for _, f := range n.Attrs {
 		collectValue(f.Value, out)
 	}
@@ -74,8 +92,11 @@ func collectDeps(n *aetext.Node, out map[ids.AssetID]bool) {
 		collectValue(f.Value, out)
 	}
 	for _, b := range n.Blocks {
-		collectDeps(b, out)
+		if err := i.collectDeps(b, out); err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
 func collectValue(v aetext.Value, out map[ids.AssetID]bool) {

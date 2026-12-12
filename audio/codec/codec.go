@@ -39,9 +39,7 @@ type StreamOptions struct {
 	LoopStart int64
 	LoopEnd   int64
 	Chunk     int
-	// StartFrame starts a fresh decoder at this source frame before publishing
-	// PCM. The returned Stream completion reports validation or seek errors.
-	// The stream/mixer position remains relative to this new start.
+	// StartFrame seeks a fresh decoder before PCM; completion reports errors and stream/mixer positions remain relative to this start.
 	StartFrame int64
 }
 

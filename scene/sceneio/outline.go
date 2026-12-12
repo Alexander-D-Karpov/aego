@@ -27,7 +27,13 @@ type OutlineNode struct {
 
 // Outline reads a scene file without resolving types, for read-only views of it.
 func Outline(src []byte) ([]OutlineNode, error) {
-	root, err := aetext.Parse(src, "scene.aescene")
+	var root *aetext.Node
+	var err error
+	if IsAESC(src) {
+		root, err = DecodeAESC(src, "scene.aescene")
+	} else {
+		root, err = aetext.Parse(src, "scene.aescene")
+	}
 	if err != nil {
 		return nil, err
 	}

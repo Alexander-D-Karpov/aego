@@ -8,7 +8,7 @@ scene version=1 {
       order=1
     }
     component "physics.Body2D" version=1 { type=static }
-    component "physics.CircleCollider2D" version=1 { radius=0.2 isTrigger=true }
+    component "physics.CircleCollider2D" version=1 { radius=0.4 isTrigger=true }
   }
   node "d3500000000000000000000000000002" name="Arm" enabled=true layers=1 {
     transform { position=[0, 0] rotation=0 scale=[1, 1] }
@@ -24,11 +24,12 @@ scene version=1 {
       interpolate=false
     }
     component "physics.BoxCollider2D" version=1 { size=[4, 0.8] }
+    component "engine.Script" { script "game.demo.HingeBench" enabled=true {} }
     component "physics.RevoluteJoint2D" version=1 {
       target=node("d3500000000000000000000000000001")
       anchor=[-2, 0]
       enableMotor=true
-      speed=0
+      speed=2 enableLimit=true lower=-0.65 upper=0.65
       maxTorque=200
     }
   }
@@ -41,5 +42,10 @@ scene version=1 {
       virtual=[960, 540]
       active=true
     }
+  }
+  node "d3500000000000000000000000000008" name="Auxiliary pivot" {
+    transform { position=[-4,-1] }
+    component "physics.Body2D" { type=static }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#ffbf5fff size=[0.4,0.4] }
   }
 }

@@ -75,12 +75,15 @@ func catalog() []*Command {
 	out = append(out, postEffectCommands()...)
 	out = append(out, textureCommands()...)
 	out = append(out, artCommands()...)
+	out = append(out, tilesCommands()...)
 	out = append(out, schemaCommands()...)
 	out = append(out, projectCommands()...)
 	out = append(out, scriptCommands()...)
 	ls := looks()
 	for _, c := range out {
-		c.Look = ls[c.Name]
+		if look, ok := ls[c.Name]; ok {
+			c.Look = look
+		}
 		if c.Name == "asset.import-variant" {
 			c.Look = ls["asset.pixels"]
 		}

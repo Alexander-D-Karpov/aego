@@ -1,11 +1,33 @@
 package demo
 
-import "aego/physics"
+import (
+    "aego/debug"
+    "aego/input"
+    "aego/physics"
+)
 
 // The ball hits the visible edge at a fixed speed. Its zero restitution makes
 // the edge's restitution determine whether this contact stops or bounces.
 script EdgeImpact {
     func Ready() {
-        node.Get<Body2D>().SetVelocity(Vec2{0, 15})
+        node.Get<Body2D>().SetVelocity(Vec2{6, 15})
+    }
+
+    func Update(dt float) {
+        ball := node.Get<Body2D>()
+        if input.KeyPressed(input.KeyU) {
+            ball.Teleport(Vec2{0, 1.3}, 0)
+            ball.SetVelocity(Vec2{0, -15})
+        }
+        if input.KeyPressed(input.KeyD) {
+            ball.Teleport(Vec2{0, -1.3}, 0)
+            ball.SetVelocity(Vec2{0, 15})
+        }
+    }
+}
+
+script EdgeOutline {
+    func Update(dt float) {
+        debug.Shape(node, "physics.EdgeCollider2D", Color{1, 0.8, 0.35, 1})
     }
 }

@@ -1,0 +1,33 @@
+package demo
+
+import (
+    "aego/input"
+    "aego/debug"
+    "aego/log"
+    "aego/time"
+    "aego/particles"
+)
+
+script Fountain {
+    var reading string
+    var done Connection
+    func Ready() { done = node.Get<ParticleSystem2D>().Completed.Connect(OnComplete) }
+    func OnComplete() { log.Info("Completed") }
+    func Update(dt float) {
+        p := node.Get<ParticleSystem2D>()
+        if input.KeyPressed(input.KeyB) { p.Burst(24) }
+        if input.KeyPressed(input.KeyS) { p.Stop() }
+        if input.KeyPressed(input.KeyX) { p.StopAndClear() }
+        if input.KeyPressed(input.KeyP) { p.Play() }
+        if input.KeyPressed(input.KeyR) { p.Restart() }
+        if input.KeyPressed(input.KeyC) { p.Clear() }
+        if input.KeyPressed(input.KeyL) { particles.PreviewReducedMotion(true) }
+        if input.KeyPressed(input.KeyN) { particles.PreviewReducedMotion(false) }
+        if input.KeyPressed(input.KeyI) {
+            reading = "Alive " + string(p.Count()) + "  Playing " + string(p.Playing()) + "  Emitting " + string(p.Emitting())
+        }
+        if reading != "" { debug.Text(Vec2{-3, -2}, reading, Color{1, 1, 1, 1}) }
+        if input.KeyPressed(input.KeyT) { time.SetScale(0.25) }
+        if input.KeyPressed(input.KeyM) { node.SetPosition(Vec2{2,0}) }
+    }
+}

@@ -208,6 +208,15 @@ func (r *Runner) Renderer() *render.Renderer {
 	return r.render
 }
 
+// SpriteSampler returns the cached filter override for a sprite draw. A zero
+// handle selects the renderer's default nearest sampler.
+func (r *Runner) SpriteSampler(filter gpu.FilterMode) gpu.SamplerHandle {
+	if r.render == nil || filter == gpu.FilterNearest {
+		return gpu.SamplerHandle{}
+	}
+	return r.render.Sampler(gpu.SamplerDesc{MinFilter: filter, MagFilter: filter})
+}
+
 func (r *Runner) Resolver() asset.Resolver {
 	return r.res
 }

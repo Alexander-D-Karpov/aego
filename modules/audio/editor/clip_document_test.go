@@ -255,8 +255,7 @@ func TestAudioWaveNavigatorReachesLateFramesWithoutEditing(t *testing.T) {
 	ed := &context.Editor{UI: ui}
 	v := ClipView{Frames: total, Rate: int(rate), WaveStart: p.clip.waveStart, WaveEnd: p.clip.waveEnd, WaveNav: true}
 	width := float32(320) - 2*ui.Theme.Padding
-	// The bar follows the four navigation buttons; it maps the whole clip,
-	// not the currently zoomed interval.
+	// The bar after the navigation buttons maps the whole clip, not the zoomed interval.
 	at := mathx.Vec2{X: ui.Theme.Padding + width*float32(101*rate)/float32(total), Y: ui.Theme.Padding + ui.Theme.RowHeight + ui.Theme.Spacing + 8}
 	draw := func() {
 		v.WaveStart, v.WaveEnd = p.clip.waveStart, p.clip.waveEnd
@@ -474,8 +473,7 @@ func TestAudioWaveSelectionIsPerTabAndDoesNotEditMetadata(t *testing.T) {
 	if a, b, valid := p.clip.waveSelection(v.Frames); !valid || a != start || b != end {
 		t.Fatalf("selection changed when zooming: %d..%d", a, b)
 	}
-	// Reverse-drag past the left edge clamps to the viewport without disturbing
-	// the loop handles; a later click without dragging clears that view state.
+	// Reverse-drag clamps without moving loop handles; a click clears the selection.
 	v.WaveStart, v.WaveEnd = 99*rate, 103*rate
 	at = mathx.Vec2{X: ui.Theme.Padding + width*7/8, Y: ui.Theme.Padding + waveH/2}
 	state.BeginFrame()
@@ -603,8 +601,7 @@ func TestAudioMetadataUsesSharedJournalWithoutEditingBinarySource(t *testing.T) 
 		t.Fatal(err)
 	}
 	p := &plugin{ed: ed, clip: clipEdit{id: meta.ID, drag: -1}}
-	// Drive the real handle out of a zoomed viewport and back, then release.
-	// This must create one shared metadata edit, not touch disk or source PCM.
+	// Drag the real handle beyond the viewport and back as one metadata edit without writing source or disk.
 	ui := core.New(nil)
 	ed.UI = ui
 	state := &input.State{}
@@ -702,9 +699,7 @@ func TestAudioMetadataUsesSharedJournalWithoutEditingBinarySource(t *testing.T) 
 	if raw, _ := os.ReadFile(ed.Docs.Abs(path)); !bytes.Equal(raw, wav) {
 		t.Fatal("metadata save modified the binary audio source")
 	}
-	// Two visible controls may have captured the same older settings. A change
-	// in one field must survive a later edit of a different field; a stale edit
-	// of the same field must not overwrite the newer value.
+	// Concurrent views preserve edits to different fields and reject stale edits to the same field.
 	loop := saved.Settings.Clone()
 	loop["loopStart"], loop["loopEnd"] = aetext.Int(1), aetext.Int(8)
 	p.write(ed, saved.Settings, loop)
@@ -725,8 +720,7 @@ func TestAudioMetadataUsesSharedJournalWithoutEditingBinarySource(t *testing.T) 
 	if notice, ok := ed.LastNotice(); !ok || notice.Level != context.LevelError {
 		t.Fatal("the stale audio control was not reported")
 	}
-	// The waveform must retain the start-of-drag preimage, not silently adopt
-	// another view's newer end handle when the mouse is released.
+	// The drag retains its preimage rather than adopting another view's newer end handle.
 	loopBeforeDrag := combined.Settings.Clone()
 	otherLoop := loopBeforeDrag.Clone()
 	otherLoop["loopEnd"] = aetext.Int(6)

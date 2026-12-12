@@ -19,8 +19,7 @@ type audioRulerTick struct {
 	Seconds float64
 }
 
-// audioRulerTicks uses source time, not pyramid bucket indices. Its bounded
-// result is only a visual guide; input handling is separate from tick layout.
+// audioRulerTicks produces a bounded source-time visual guide; input handling is separate.
 func audioRulerTicks(start, end int64, rate int, width float32) ([audioRulerMaxTicks]audioRulerTick, int, float64) {
 	var ticks [audioRulerMaxTicks]audioRulerTick
 	if start < 0 || end <= start || end > 1<<53 || rate <= 0 || width <= 0 ||
@@ -43,8 +42,7 @@ func audioRulerTicks(start, end int64, rate int, width float32) ([audioRulerMaxT
 	for i := 0; i < audioRulerMaxTicks; i++ {
 		seconds := (first + float64(i)) * step
 		frame := seconds*float64(rate) - float64(start)
-		// Roundoff at a tick exactly on the viewport boundary is harmless;
-		// never display a tick which is genuinely outside the visible range.
+		// Allow boundary roundoff, but not ticks genuinely outside the viewport.
 		if frame > span+1e-4 {
 			break
 		}

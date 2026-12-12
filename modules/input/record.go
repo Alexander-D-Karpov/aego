@@ -9,7 +9,8 @@ import (
 	"aego/core/mathx"
 )
 
-const recordHeader = "aeinput 1"
+const recordHeader = "aeinput 2"
+const legacyRecordHeader = "aeinput 1"
 
 type RecordMeta struct {
 	Project string
@@ -25,19 +26,26 @@ type frameSample struct {
 }
 
 type Recording struct {
-	meta    RecordMeta
-	start   uint64
-	frames  uint32
-	players int
-	actions []string
-	samples []frameSample
-	last    []frameSample
+	meta                    RecordMeta
+	start                   uint64
+	frames                  uint32
+	players                 int
+	actions                 []string
+	samples                 []frameSample
+	last                    []frameSample
+	fixedTrack              bool
+	tick                    uint32
+	fixedSamples, fixedLast []frameSample
 }
 
 type replay struct {
-	samples []frameSample
-	next    int
-	start   uint64
+	fixedTrack   bool
+	tick         uint32
+	fixedSamples []frameSample
+	fixedNext    int
+	samples      []frameSample
+	next         int
+	start        uint64
 }
 
 func (s *Service) actionNames() []string {
@@ -49,7 +57,7 @@ func (s *Service) actionNames() []string {
 }
 
 func (s *Service) Record(m RecordMeta) {
-	s.rec = &Recording{meta: m, start: s.frame, players: s.players, actions: s.actionNames(), last: make([]frameSample, len(s.states))}
+	s.rec = &Recording{fixedTrack: true, fixedLast: make([]frameSample, len(s.states)), meta: m, start: s.frame, players: s.players, actions: s.actionNames(), last: make([]frameSample, len(s.states))}
 }
 
 func (s *Service) Recording() bool {
@@ -68,16 +76,23 @@ func (s *Service) StopRecording() []byte {
 func (r *Recording) capture(s *Service) {
 	f := uint32(s.frame - r.start)
 	r.frames = f
-	for i := range s.states {
-		st := &s.states[i]
-		l := &r.last[i]
-		if !st.pressed && !st.released && st.down == l.down && st.value == l.v {
+	r.samples = captureSamples(s.states, r.last, r.samples, f, false)
+}
+
+func captureSamples(states []state, last, samples []frameSample, sequence uint32, fixed bool) []frameSample {
+	for i := range states {
+		st := &states[i]
+		x := frameSample{frame: sequence, slot: uint32(i), down: st.down, pressed: st.pressed, released: st.released, v: st.value}
+		if fixed {
+			x.down, x.pressed, x.released, x.v = st.fDown, st.fPressed, st.fReleased, st.fValue
+		}
+		if !x.pressed && !x.released && x.down == last[i].down && x.v == last[i].v {
 			continue
 		}
-		x := frameSample{frame: f, slot: uint32(i), down: st.down, pressed: st.pressed, released: st.released, v: st.value}
-		r.samples = append(r.samples, x)
-		*l = x
+		samples = append(samples, x)
+		last[i] = x
 	}
+	return samples
 }
 
 func flags(x frameSample) uint64 {
@@ -95,7 +110,11 @@ func flags(x frameSample) uint64 {
 }
 
 func (r *Recording) Encode() []byte {
-	b := []byte(recordHeader + "\n")
+	header := legacyRecordHeader
+	if r.fixedTrack {
+		header = recordHeader
+	}
+	b := []byte(header + "\n")
 	b = append(b, "project "+r.meta.Project+"\n"...)
 	b = append(b, "seed "...)
 	b = strconv.AppendUint(b, r.meta.Seed, 10)
@@ -106,8 +125,13 @@ func (r *Recording) Encode() []byte {
 	b = append(b, "\nactions "+strings.Join(r.actions, " ")+"\nframes "...)
 	b = strconv.AppendUint(b, uint64(r.frames), 10)
 	b = append(b, '\n')
-	for _, x := range r.samples {
-		b = append(b, "s "...)
+	b = appendSamples(b, 's', r.samples)
+	return appendSamples(b, 't', r.fixedSamples)
+}
+
+func appendSamples(b []byte, kind byte, samples []frameSample) []byte {
+	for _, x := range samples {
+		b = append(b, kind, ' ')
 		b = strconv.AppendUint(b, uint64(x.frame), 10)
 		b = append(b, ' ')
 		b = strconv.AppendUint(b, uint64(x.slot), 10)
@@ -128,14 +152,17 @@ func recErr(msg string) error {
 
 func DecodeRecording(data []byte) (*Recording, error) {
 	lines := strings.Split(string(data), "\n")
-	if len(lines) == 0 || strings.TrimSpace(lines[0]) != recordHeader {
-		return nil, recErr("not an aeinput version 1 file")
+	if len(lines) == 0 || (strings.TrimSpace(lines[0]) != recordHeader && strings.TrimSpace(lines[0]) != legacyRecordHeader) {
+		return nil, recErr("unsupported aeinput header")
 	}
-	r := &Recording{}
+	r := &Recording{fixedTrack: strings.TrimSpace(lines[0]) == recordHeader}
 	for i, l := range lines[1:] {
 		f := strings.Fields(l)
 		if len(f) == 0 {
 			continue
+		}
+		if len(f) < 2 && f[0] != "project" && f[0] != "actions" {
+			return nil, recErr("incomplete " + f[0] + " line")
 		}
 		var err error
 		switch f[0] {
@@ -153,7 +180,10 @@ func DecodeRecording(data []byte) (*Recording, error) {
 			var n uint64
 			n, err = strconv.ParseUint(f[1], 10, 32)
 			r.frames = uint32(n)
-		case "s":
+		case "s", "t":
+			if f[0] == "t" && !r.fixedTrack {
+				return nil, recErr("unexpected fixed tick sample")
+			}
 			if len(f) != 6 {
 				return nil, recErr("line " + strconv.Itoa(i+2) + " is malformed")
 			}
@@ -171,7 +201,11 @@ func DecodeRecording(data []byte) (*Recording, error) {
 			x.frame, x.slot = uint32(fr), uint32(sl)
 			x.down, x.pressed, x.released = fl&1 != 0, fl&2 != 0, fl&4 != 0
 			x.v = mathx.Vec2{X: math.Float32frombits(uint32(xb)), Y: math.Float32frombits(uint32(yb))}
-			r.samples = append(r.samples, x)
+			if f[0] == "t" {
+				r.fixedSamples = append(r.fixedSamples, x)
+			} else {
+				r.samples = append(r.samples, x)
+			}
 		default:
 			return nil, recErr("unknown line " + f[0])
 		}
@@ -199,21 +233,21 @@ func (s *Service) Replay(data []byte) (RecordMeta, error) {
 		}
 		remap[i] = ai
 	}
-	samples := make([]frameSample, len(r.samples))
-	for i, x := range r.samples {
-		if oldN == 0 || int(x.slot) >= oldN*r.players {
-			return r.meta, recErr("sample slot is out of range")
+	for _, samples := range [][]frameSample{r.samples, r.fixedSamples} {
+		for i, x := range samples {
+			if oldN == 0 || uint64(x.slot) >= uint64(oldN)*uint64(r.players) {
+				return r.meta, recErr("sample slot is out of range")
+			}
+			p, a := int(x.slot)/oldN, int(x.slot)%oldN
+			samples[i].slot = uint32(p*n + remap[a])
 		}
-		p, a := int(x.slot)/oldN, int(x.slot)%oldN
-		x.slot = uint32(p*n + remap[a])
-		samples[i] = x
 	}
 	for i := range s.states {
 		st := &s.states[i]
 		*st = state{pressAt: math.Inf(-1)}
 	}
 	s.inj = s.inj[:0]
-	s.play = &replay{samples: samples, start: s.frame}
+	s.play = &replay{fixedTrack: r.fixedTrack, fixedSamples: r.fixedSamples, samples: r.samples, start: s.frame}
 	return r.meta, nil
 }
 

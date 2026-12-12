@@ -13,10 +13,7 @@ import (
 	"aego/audio/mix"
 )
 
-// preparedStreamSeek owns a fresh feeder until it is either cancelled or
-// transferred to the preview owner. It never mutates the currently playing
-// stream. Closing the cancellation channel is nonblocking; a decoder already
-// inside SeekFrame or Read cannot necessarily be interrupted.
+// preparedStreamSeek owns a separate feeder; cancellation is nonblocking but cannot necessarily interrupt an active decoder call.
 type preparedStreamSeek struct {
 	stream             *mix.Stream
 	stop               chan struct{}
@@ -35,11 +32,7 @@ func (p *preparedStreamSeek) cancel() {
 	}
 }
 
-// prepareStreamSeek runs away from the module owner thread. The artifact and
-// payload must be immutable and owned by the caller until preparation returns;
-// the resulting feeder continues to read the payload until it stops. The
-// caller must check its preview generation, voice and output again before
-// queueing a replacement, and must cancel any result it does not adopt.
+// prepareStreamSeek reads caller-owned immutable payload until its feeder stops; recheck preview, voice and output, and cancel unadopted results.
 func prepareStreamSeek(ctx context.Context, a *asset.AudioArtifact, frame int64, loop bool, outputRate int) (*preparedStreamSeek, error) {
 	if ctx == nil {
 		return nil, errors.New("audio: stream seek needs a context")
@@ -99,8 +92,7 @@ func prepareStreamSeekDecoder(ctx context.Context, a *asset.AudioArtifact, frame
 	}
 	origin, initial := frame, int64(0)
 	if frame > 0 {
-		// Hermite interpolation needs the real preceding sample when source and
-		// output rates differ. The mixer starts at frame 1 of this new stream.
+		// Different rates need the real preceding Hermite sample; start the mixer at frame 1.
 		origin, initial = frame-1, 1
 	}
 	p := &preparedStreamSeek{stream: mix.NewStream(a.Rate, a.Channels, a.Rate), stop: make(chan struct{}),
@@ -116,16 +108,14 @@ func prepareStreamSeekDecoder(ctx context.Context, a *asset.AudioArtifact, frame
 		p.err = errors.Join(<-feeder, d.Close())
 		close(p.done)
 	}()
-	// At least the target and both following interpolation samples must be
-	// ready, except at a genuine EOF where the mixer can render the tail.
+	// Prime the target and two following interpolation samples unless genuine EOF permits a tail.
 	need := int(initial) + 3
 	tick := time.NewTicker(2 * time.Millisecond)
 	defer tick.Stop()
 	for {
 		if err := ctx.Err(); err != nil {
 			p.cancel()
-			// Keep this worker occupied until the decoder really stops. Otherwise
-			// repeated cancelled seeks could accumulate blocked decoder goroutines.
+			// Wait for decoder shutdown so cancelled seeks cannot accumulate blocked goroutines.
 			<-p.done
 			return nil, err
 		}

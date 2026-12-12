@@ -32,7 +32,8 @@ func (p *artPanel) partRegion(ui *core.Context, r mathx.Rect, id string, draw fu
 		s.offset -= ui.ScrollY(ui.Theme.RowHeight * 3)
 	}
 	s.offset = mathx.Clamp(s.offset, 0, max(0, s.content-r.H))
-	if s.content > r.H {
+	// Hysteresis avoids 1-frame scrollbar toggle oscillation when content height sits near r.H.
+	if s.content > r.H+2 {
 		cur.W = max(0, cur.W-ui.Theme.ScrollbarW)
 	}
 	cur.Y -= s.offset

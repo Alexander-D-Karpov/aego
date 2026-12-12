@@ -4,22 +4,509 @@
   "demoID": "engine.MaterialOverride.script-instance-flash",
   "documentID": "engine.MaterialOverride",
   "scene": "engine.MaterialOverride/try",
-  "identity": "7a8b3910e3db88ba23705b255aa9edc9587b60a959727a4ddce49fa40cdaa10e",
-  "dependencies": ["ae900000000000000000000000000010", "ae900000000000000000000000000c02"],
-  "editableFields": [],
-  "actions": [{
-    "id": "enable-instance-flash", "scriptToggle": {"script": "game.demo.SetFlash", "enabled": true},
-    "expected": [
-      {"observable": "engine.MaterialOverride.FlashValue", "equals": 1, "changes": true},
-      {"observable": "engine.MaterialOverride.FlashExplicit", "equals": true, "changes": true},
-      {"observable": "engine.MaterialOverride.ReferenceFlash", "equals": 0, "changes": false}
-    ],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "16070876553e555885b19fd2fa53dccc2cdb5aa298524e0089d97e04da932102",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "aef83600000000000000000000000002",
+    "aef83600000000000000000000000003"
+  ],
+  "editableFields": [
+    "engine.MaterialOverride.Values"
+  ],
+  "actions": [
+    {
+      "id": "enable-instance-flash",
+      "scriptToggle": {
+        "script": "game.demo.SetFlash",
+        "enabled": true
+      },
+      "expected": [
+        {
+          "observable": "engine.MaterialOverride.FlashValue",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.FlashExplicit",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.ReferenceFlash",
+          "equals": 0,
+          "changes": false
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:SetFloat",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "ink-flash",
+      "field": "engine.MaterialOverride.Values",
+      "value": [
+        {
+          "name": "Flash",
+          "kind": 0,
+          "value": [
+            0.75,
+            0,
+            0,
+            0
+          ],
+          "integer": 0,
+          "boolean": false
+        },
+        {
+          "name": "Ink",
+          "kind": 5,
+          "value": [
+            1,
+            0,
+            0.25,
+            1
+          ],
+          "integer": 0,
+          "boolean": false
+        }
+      ],
+      "expected": [
+        {
+          "observable": "engine.MaterialOverride.Values",
+          "equals": [
+            {
+              "name": "Flash",
+              "kind": 0,
+              "value": [
+                0.75,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false
+            },
+            {
+              "name": "Ink",
+              "kind": 5,
+              "value": [
+                1,
+                0,
+                0.25,
+                1
+              ],
+              "integer": 0,
+              "boolean": false
+            }
+          ],
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.ReferenceFlash",
+          "equals": 0
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "cross-stripes",
+      "field": "engine.MaterialOverride.Values",
+      "value": [
+        {
+          "name": "Axis",
+          "kind": 3,
+          "value": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "integer": 0,
+          "boolean": false
+        },
+        {
+          "name": "Bands",
+          "kind": 1,
+          "value": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "integer": 5,
+          "boolean": false
+        }
+      ],
+      "expected": [
+        {
+          "observable": "engine.MaterialOverride.Values",
+          "equals": [
+            {
+              "name": "Axis",
+              "kind": 3,
+              "value": [
+                0,
+                1,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false
+            },
+            {
+              "name": "Bands",
+              "kind": 1,
+              "value": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "integer": 5,
+              "boolean": false
+            }
+          ],
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.ReferenceFlash",
+          "equals": 0
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "invert-channels",
+      "field": "engine.MaterialOverride.Values",
+      "value": [
+        {
+          "name": "Invert",
+          "kind": 2,
+          "value": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "integer": 0,
+          "boolean": true
+        },
+        {
+          "name": "Channels",
+          "kind": 5,
+          "value": [
+            1,
+            0.5,
+            0.5,
+            0.75
+          ],
+          "integer": 0,
+          "boolean": false
+        }
+      ],
+      "expected": [
+        {
+          "observable": "engine.MaterialOverride.Values",
+          "equals": [
+            {
+              "name": "Invert",
+              "kind": 2,
+              "value": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": true
+            },
+            {
+              "name": "Channels",
+              "kind": 5,
+              "value": [
+                1,
+                0.5,
+                0.5,
+                0.75
+              ],
+              "integer": 0,
+              "boolean": false
+            }
+          ],
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.ReferenceFlash",
+          "equals": 0
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "balance-swatches",
+      "field": "engine.MaterialOverride.Values",
+      "value": [
+        {
+          "name": "Balance",
+          "kind": 4,
+          "value": [
+            1,
+            0.25,
+            1,
+            0
+          ],
+          "integer": 0,
+          "boolean": false
+        }
+      ],
+      "expected": [
+        {
+          "observable": "engine.MaterialOverride.Values",
+          "equals": [
+            {
+              "name": "Balance",
+              "kind": 4,
+              "value": [
+                1,
+                0.25,
+                1,
+                0
+              ],
+              "integer": 0,
+              "boolean": false
+            }
+          ],
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.ReferenceFlash",
+          "equals": 0
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "invert-stripes",
+      "keys": [
+        "B"
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "engine.MaterialOverride.Parameter:Bands",
+          "equals": 5,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:GetBool",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:SetBool",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:GetInt",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:SetInt",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:GetVec2",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:SetVec2",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 30,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "mix-ink",
+      "keys": [
+        "C"
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "engine.MaterialOverride.Parameter:Ink",
+          "equals": [
+            1,
+            0.125,
+            0.25,
+            1
+          ],
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:GetColor",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:SetColor",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:GetFloat",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:SetFloat",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 30,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "tint-channels",
+      "keys": [
+        "V"
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "engine.MaterialOverride.Parameter:Channels",
+          "equals": [
+            1,
+            1,
+            0.25,
+            1
+          ],
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:GetVec3",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:SetVec3",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:GetVec4",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:GetVec4Lane",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:SetVec4",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 30,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "inherit-flash",
+      "keys": [
+        "R"
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "engine.MaterialOverride.Parameter:Flash",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "engine.MaterialOverride.Method.Count:Reset",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 30,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "engine.MaterialOverride.Values",
+          "value": [
+            {
+              "name": "Flash",
+              "kind": 0,
+              "value": [
+                0.75,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Override one material instance", "description": "Both sprites share the Flash material and inherit Flash 0. The selected sprite has a disabled Set Flash script.", "input": "Enable the Set Flash script in the Inspector. After the scene restarts its Ready method sets the selected node's actual Flash override to 1; the other sprite remains unchanged. Reset disables the script and restores inheritance."},
-    "ru": {"title": "Переопределение одного экземпляра материала", "description": "Оба спрайта используют общий материал Flash и наследуют Flash 0. У выбранного спрайта выключен скрипт Set Flash.", "input": "Включите скрипт Set Flash в Инспекторе. После перезапуска его метод Ready установит настоящее переопределение Flash выбранного узла в 1; второй спрайт не изменится. «Сброс» выключит скрипт и восстановит наследование."}
+    "en": {
+      "title": "Three swatches, one material",
+      "description": "The left swatch has four authored stripes. The middle swatch is editable. The right swatch inherits every value from the same ink material.",
+      "input": "Change Bands and Axis to rotate the stripes. Increase Flash and choose Ink to recolor them, then try Invert, Balance and Channels. Inherit a single value to compare it with the right swatch. Enabling Set Flash starts a separate script experiment. B rotates and inverts the stripes. C mixes ink, V changes channel weights, and R removes the local flash override."
+    },
+    "ru": {
+      "title": "Три образца одного материала",
+      "description": "Слева образец с четырьмя полосами. В центре редактируемый экземпляр. Справа образец, наследующий все параметры общего материала.",
+      "input": "Измените Bands и Axis, чтобы повернуть полосы. Увеличьте Flash и выберите цвет Ink. Попробуйте Invert, Balance и Channels. Верните наследование одного параметра и сравните с правым образцом. Включение Set Flash запускает отдельный опыт со скриптом. B поворачивает и инвертирует полосы, C смешивает краску, V меняет веса каналов, R возвращает вспышку к значению общего материала."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
 }

@@ -1,12 +1,18 @@
 package stats
 
-import "runtime/metrics"
+import (
+	"runtime/metrics"
+
+	"aego/core/clock"
+)
 
 type Frame struct {
 	FrameTime   float64
 	UpdateTime  float64
 	RenderTime  float64
+	SimTime     float64
 	FPS         float64
+	Sim         clock.SimProfile
 	DrawCalls   uint32
 	Vertices    uint32
 	Triangles   uint32

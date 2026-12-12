@@ -50,3 +50,26 @@ func TestExportRoundTrip(t *testing.T) {
 		t.Fatalf("export manifest did not survive: %+v", out)
 	}
 }
+
+func TestPlanKeepsLinkedLevelsWithCommonIDPrefixSeparate(t *testing.T) {
+	start, a, b, texture := ids.AssetID{Hi: 1}, ids.AssetID{Hi: 1, Lo: 1}, ids.AssetID{Hi: 1, Lo: 2}, ids.AssetID{Hi: 1, Lo: 3}
+	idx := asset.NewIndex()
+	for _, entry := range []asset.Entry{
+		{ID: start, Kind: asset.ArtScene, Deps: []ids.AssetID{a}},
+		{ID: a, Kind: asset.ArtScene, Deps: []ids.AssetID{b, texture}},
+		{ID: b, Kind: asset.ArtScene, Deps: []ids.AssetID{a, texture}},
+		{ID: texture, Kind: asset.ArtTexture},
+	} {
+		idx.Put(entry)
+	}
+	plan := BuildPlan(idx, start, []ids.AssetID{b, a, a})
+	want := map[ids.AssetID]string{start: "core", a: "level:" + a.String(), b: "level:" + b.String(), texture: "shared"}
+	if len(plan.Reasons) != len(want) {
+		t.Fatalf("incomplete bundle plan: %+v", plan)
+	}
+	for _, reason := range plan.Reasons {
+		if reason.Bundle != want[reason.AssetID] {
+			t.Fatalf("asset %s assigned to %s, want %s", reason.AssetID, reason.Bundle, want[reason.AssetID])
+		}
+	}
+}

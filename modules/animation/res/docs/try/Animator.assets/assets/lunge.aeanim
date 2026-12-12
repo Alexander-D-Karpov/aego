@@ -1,0 +1,8 @@
+anim version=1 length=0.6 loop=once {
+  track "" prop="transform.position" kind=vec2 root=true {
+    key t=0 v=[0,0] interp=linear {}
+    key t=0.6 v=[3,0] {}
+  }
+  frames "" fps=5 { sprites=[asset("ae900000000000000000000000000b03"),asset("ae900000000000000000000000000b05"),asset("ae900000000000000000000000000b06")] }
+  event t=0.25 name="Hit" payload=1 {}
+}

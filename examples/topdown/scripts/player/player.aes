@@ -4,6 +4,7 @@ import (
 	"aego/anim"
 	"aego/input"
 	"aego/math"
+	"aego/save"
 	"aego/settings"
 )
 
@@ -77,6 +78,12 @@ script Hero {
 		Sword.SetRotation(angle)
 		if Torch != nil {
 			Torch.SetRotation(angle)
+		}
+		if input.Pressed("QuickSave") {
+			save.Save("quick")
+		}
+		if input.Pressed("QuickLoad") && save.Exists("quick") {
+			save.Load("quick")
 		}
 		if input.Pressed("Pause") {
 			settings.OpenView()

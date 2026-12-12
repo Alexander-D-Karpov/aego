@@ -15,6 +15,11 @@ import (
 	"strings"
 )
 
+type AuthorTool struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+}
+
 type Text struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`
@@ -41,10 +46,20 @@ type InputStep struct {
 	Keys   []string `json:"keys,omitempty"`
 	Frames int      `json:"frames"`
 }
+
+// FieldEdit configures an editable prerequisite before measuring a property.
+type FieldEdit struct {
+	Field string          `json:"field"`
+	Value json.RawMessage `json:"value"`
+}
+
 type Action struct {
-	ID    string          `json:"id"`
-	Field string          `json:"field,omitempty"`
-	Value json.RawMessage `json:"value,omitempty"`
+	Author          string          `json:"author,omitempty"`
+	ExpectedWarning string          `json:"expectedWarning,omitempty"`
+	Setup           []FieldEdit     `json:"setup,omitempty"`
+	ID              string          `json:"id"`
+	Field           string          `json:"field,omitempty"`
+	Value           json.RawMessage `json:"value,omitempty"`
 	// ScriptToggle is the Inspector's attachment Enabled switch on the selected
 	// component's node, not a synthetic field on the demonstrated component.
 	ScriptToggle *ScriptToggle `json:"scriptToggle,omitempty"`
@@ -76,6 +91,8 @@ type Contract struct {
 	Identity       string                 `json:"identity"`
 	Dependencies   []string               `json:"dependencies"`
 	EditableFields []string               `json:"editableFields"`
+	CoveredFields  []string               `json:"coveredFields,omitempty"`
+	AuthorTools    []AuthorTool           `json:"authorTools,omitempty"`
 	Actions        []Action               `json:"actions"`
 	Reset          string                 `json:"reset"`
 	Languages      map[string]Text        `json:"languages"`
@@ -88,6 +105,9 @@ type Contract struct {
 type Component struct {
 	ID, DocumentID, Scene, Identity string
 	Fields                          []string
+	RuntimeFields                   []string
+	Methods, Signals                []string
+	Members                         map[string][]string `json:",omitempty"`
 }
 type Observation struct {
 	Identity     string
@@ -119,10 +139,12 @@ type Instance interface {
 	Close() error
 }
 type Result struct {
-	ComponentID  string   `json:"componentID"`
-	DemoID       string   `json:"demoID,omitempty"`
-	Errors       []string `json:"errors,omitempty"`
-	Environments []string `json:"verifiedEnvironments,omitempty"`
+	// NestedActions records declared typed edits. VerifiedEnvironments records execution separately.
+	NestedActions map[string][]string `json:"nestedActions,omitempty"`
+	ComponentID   string              `json:"componentID"`
+	DemoID        string              `json:"demoID,omitempty"`
+	Errors        []string            `json:"errors,omitempty"`
+	Environments  []string            `json:"verifiedEnvironments,omitempty"`
 }
 type Report struct {
 	PublicComponents   int      `json:"publicComponents"`
@@ -188,6 +210,7 @@ func Check(ctx context.Context, components []Component, contracts []Contract, ru
 			}
 		}
 		result.DemoID = c.DemoID
+		result.NestedActions = nestedActionIDs(component, c)
 		if err := validate(component, c); err != nil {
 			result.Errors = append(result.Errors, err.Error())
 		}
@@ -204,7 +227,7 @@ func Check(ctx context.Context, components []Component, contracts []Contract, ru
 				}
 				sort.Strings(envs)
 				for _, env := range envs {
-					if err := probe(ctx, c, env, runner); err != nil {
+					if err := ProbeActions(ctx, c, env, runner); err != nil {
 						result.Errors = append(result.Errors, env+": "+err.Error())
 					} else {
 						result.Environments = append(result.Environments, env)
@@ -219,6 +242,52 @@ func Check(ctx context.Context, components []Component, contracts []Contract, ru
 	}
 	return r
 }
+
+// Require a receipt from the selected runtime component alongside a separate
+// functional observation of the same action.
+func validateComponentAPI(component Component, actions []Action) error {
+	required := map[string]bool{}
+	for _, method := range component.Methods {
+		required[component.ID+".Method.Count:"+strings.TrimPrefix(method, component.ID+".")] = false
+	}
+	for _, signal := range component.Signals {
+		required[component.ID+".Signal.Count:"+strings.TrimPrefix(signal, component.ID+".")] = false
+	}
+	for _, action := range actions {
+		var receipts []string
+		functional := false
+		for _, e := range action.Expected {
+			if !strings.Contains(e.Observable, ".Method.Count:") && !strings.Contains(e.Observable, ".Signal.Count:") {
+				functional = functional || e.Changes
+				continue
+			}
+			if _, exists := required[e.Observable]; !exists {
+				return fmt.Errorf("unregistered component method or signal in %s: %s", action.ID, e.Observable)
+			}
+			var count uint64
+			if e.Changes && json.Unmarshal(e.Equals, &count) == nil && count > 0 && e.Tolerance == 0 {
+				receipts = append(receipts, e.Observable)
+			}
+		}
+		if functional || action.Visual != nil {
+			for _, name := range receipts {
+				required[name] = true
+			}
+		}
+	}
+	var missing []string
+	for name, covered := range required {
+		if !covered {
+			missing = append(missing, name)
+		}
+	}
+	if len(missing) > 0 {
+		sort.Strings(missing)
+		return fmt.Errorf("public API requires a tested call or signal and its effect: %s", strings.Join(missing, ", "))
+	}
+	return nil
+}
+
 func validate(component Component, c Contract) error {
 	if c.Version != 1 || c.DemoID == "" || c.DocumentID != component.DocumentID || c.Scene == "" || c.Scene != component.Scene || c.Identity == "" || c.Identity != component.Identity {
 		return errors.New("invalid contract identity or source binding")
@@ -230,6 +299,52 @@ func validate(component Component, c Contract) error {
 	edits, err := unique(c.EditableFields)
 	if err != nil {
 		return err
+	}
+	covered, err := unique(c.CoveredFields)
+	if err != nil {
+		return err
+	}
+	runtimeFields, err := unique(component.RuntimeFields)
+	if err != nil {
+		return err
+	}
+	for _, f := range component.RuntimeFields {
+		if !fields[f] {
+			return fmt.Errorf("runtime field is absent in schema: %s", f)
+		}
+		if edits[f] {
+			return fmt.Errorf("runtime field requires an observable change instead of an authoring edit: %s", f)
+		}
+	}
+	for _, f := range c.CoveredFields {
+		if !fields[f] {
+			return fmt.Errorf("observed field is absent in schema: %s", f)
+		}
+		if !runtimeFields[f] && !edits[f] {
+			return fmt.Errorf("authoring field requires an edit action: %s", f)
+		}
+		found := false
+		for _, action := range c.Actions {
+			for _, expect := range action.Expected {
+				if expect.Observable == f && expect.Changes {
+					found = true
+				}
+			}
+		}
+		if !found {
+			return fmt.Errorf("field has no observable change: %s", f)
+		}
+	}
+	var missing []error
+	for _, f := range component.Fields {
+		if runtimeFields[f] && !covered[f] {
+			missing = append(missing, fmt.Errorf("public runtime field %s is missing a changed observation in CoveredFields", f))
+		} else if !edits[f] && !covered[f] {
+			missing = append(missing, fmt.Errorf("public schema field %s is missing from contract EditableFields", f))
+		}
+	}
+	if len(missing) > 0 {
+		return errors.Join(missing...)
 	}
 	for field := range edits {
 		if !fields[field] {
@@ -253,11 +368,31 @@ func validate(component Component, c Contract) error {
 	}
 	actionIDs := map[string]bool{}
 	modified := map[string]bool{}
+	seenTools := make(map[string]bool, len(c.AuthorTools))
+	for _, tool := range c.AuthorTools {
+		if tool.ID == "" || len(tool.ID) > 64 || seenTools[tool.ID] || strings.TrimSpace(tool.Label) == "" {
+			return fmt.Errorf("invalid or duplicate authoring tool %q", tool.ID)
+		}
+		seenTools[tool.ID] = true
+	}
 	for _, a := range c.Actions {
 		if a.ID == "" || actionIDs[a.ID] {
 			return errors.New("empty or duplicate action ID")
 		}
 		actionIDs[a.ID] = true
+		if len(a.ExpectedWarning) > 512 || strings.TrimSpace(a.ExpectedWarning) != a.ExpectedWarning {
+			return fmt.Errorf("invalid expected warning in %s", a.ID)
+		}
+		if len(a.Setup) > 8 {
+			return fmt.Errorf("too many prerequisite edits: %s", a.ID)
+		}
+		seenSetup := map[string]bool{}
+		for _, edit := range a.Setup {
+			if !edits[edit.Field] || edit.Field == a.Field || seenSetup[edit.Field] || !json.Valid(edit.Value) {
+				return fmt.Errorf("invalid prerequisite edit in %s: %s", a.ID, edit.Field)
+			}
+			seenSetup[edit.Field] = true
+		}
 		if a.Frames < 0 || a.Frames > 600 || len(a.Keys) > 8 || len(a.Inputs) > 8 {
 			return fmt.Errorf("action exceeds its frame or key budget: %s", a.ID)
 		}
@@ -280,7 +415,17 @@ func validate(component Component, c Contract) error {
 				return fmt.Errorf("input sequence: %w", err)
 			}
 		}
-		if a.ScriptToggle != nil {
+		if a.Author != "" {
+			if a.Field != "" || a.ScriptToggle != nil || len(a.Value) != 0 || !seenTools[a.Author] {
+				return fmt.Errorf("invalid authoring command: %s", a.ID)
+			}
+			for _, e := range a.Expected {
+				field := strings.TrimSuffix(e.Observable, ".SHA256")
+				if e.Changes && edits[field] {
+					modified[field] = true
+				}
+			}
+		} else if a.ScriptToggle != nil {
 			if a.Field != "" || len(a.Value) != 0 || a.ScriptToggle.Enabled == nil || strings.TrimSpace(a.ScriptToggle.Script) != a.ScriptToggle.Script || a.ScriptToggle.Script == "" || len(a.ScriptToggle.Script) > 256 {
 				return fmt.Errorf("invalid script attachment action: %s", a.ID)
 			}
@@ -314,6 +459,9 @@ func validate(component Component, c Contract) error {
 			return fmt.Errorf("action must demonstrate a state change: %s", a.ID)
 		}
 	}
+	if err := checkNestedActions(component, c); err != nil {
+		return err
+	}
 	for f := range edits {
 		if !modified[f] {
 			return fmt.Errorf("editable field has no tested action: %s", f)
@@ -343,10 +491,12 @@ func validate(component Component, c Contract) error {
 	if !hasNative || !hasWeb {
 		return errors.New("native and at least one web environment are required")
 	}
-	return nil
+	return validateComponentAPI(component, c.Actions)
 }
 
-func matches(a, b json.RawMessage, tolerance float64) bool {
+// MatchesObservable compares canonical readbacks and applies an explicit
+// tolerance to scalar values or each numeric coordinate of a vector.
+func MatchesObservable(a, b json.RawMessage, tolerance float64) bool {
 	if !json.Valid(a) || !json.Valid(b) {
 		return false
 	}
@@ -360,10 +510,26 @@ func matches(a, b json.RawMessage, tolerance float64) bool {
 	if da.Decode(&x) != nil || db.Decode(&y) != nil {
 		return false
 	}
+	return comparableValue(x, y, tolerance)
+}
+
+func comparableValue(x, y any, tolerance float64) bool {
+	if xs, ok := x.([]any); ok {
+		ys, ok := y.([]any)
+		if !ok || len(xs) != len(ys) {
+			return false
+		}
+		for i := range xs {
+			if !comparableValue(xs[i], ys[i], tolerance) {
+				return false
+			}
+		}
+		return true
+	}
 	xn, xok := x.(json.Number)
 	yn, yok := y.(json.Number)
 	if !xok || !yok {
-		return equalJSON(a, b)
+		return reflect.DeepEqual(x, y)
 	}
 	xf, xe := xn.Float64()
 	yf, ye := yn.Float64()
@@ -422,7 +588,15 @@ func frameDifference(a, b Frame) (int, error) {
 	return changed, nil
 }
 
-func probe(ctx context.Context, c Contract, env string, r Runner) (err error) {
+// ProbeActions executes the declared experiments in one environment. Check
+// additionally validates their coverage against the component registry.
+func ProbeActions(ctx context.Context, c Contract, env string, r Runner) (err error) {
+	if r == nil || len(c.Actions) == 0 {
+		return errors.New("actions and a runtime runner are required")
+	}
+	if _, ok := c.Environments[env]; !ok {
+		return fmt.Errorf("environment %q is absent from the contract", env)
+	}
 	if err = ctx.Err(); err != nil {
 		return err
 	}
@@ -434,22 +608,44 @@ func probe(ctx context.Context, c Contract, env string, r Runner) (err error) {
 		return errors.New("probe returned no instance")
 	}
 	defer func() { err = errors.Join(err, instance.Close()) }()
-	// Each action starts from Reset, not from hidden state left by another test.
+	// Controlled worlds stay at their current tick between requests. The verified
+	// reset at the end of each action also prepares the next baseline.
+	if err = instance.Reset(ctx, c.Reset); err != nil {
+		return fmt.Errorf("initial reset: %w", err)
+	}
 	for _, action := range c.Actions {
-		if err = instance.Reset(ctx, c.Reset); err != nil {
-			return fmt.Errorf("reset: %w", err)
+		observe := instance.Observe
+		if scoped, ok := instance.(interface {
+			ObserveAction(context.Context, Action) (Observation, error)
+		}); ok {
+			observe = func(ctx context.Context) (Observation, error) { return scoped.ObserveAction(ctx, action) }
 		}
-		before, e := instance.Observe(ctx)
+		before, e := observe(ctx)
 		if e != nil {
 			return e
 		}
 		if e = checkObservation(c, env, before); e != nil {
 			return e
 		}
+		original := before
+		for _, edit := range action.Setup {
+			if err = instance.Action(ctx, Action{ID: action.ID, Field: edit.Field, Value: edit.Value}); err != nil {
+				return fmt.Errorf("setup %s for %s: %w", edit.Field, action.ID, err)
+			}
+		}
+		if len(action.Setup) > 0 {
+			before, e = observe(ctx)
+			if e != nil {
+				return e
+			}
+			if e = checkObservation(c, env, before); e != nil {
+				return e
+			}
+		}
 		if err = instance.Action(ctx, action); err != nil {
 			return fmt.Errorf("action %s: %w", action.ID, err)
 		}
-		after, e := instance.Observe(ctx)
+		after, e := observe(ctx)
 		if e != nil {
 			return e
 		}
@@ -476,21 +672,21 @@ func probe(ctx context.Context, c Contract, env string, r Runner) (err error) {
 		}
 		for _, expect := range action.Expected {
 			a, ok := after.Observables[expect.Observable]
-			if !ok || !matches(a, expect.Equals, expect.Tolerance) {
+			if !ok || !MatchesObservable(a, expect.Equals, expect.Tolerance) {
 				return fmt.Errorf("action %s: unexpected observable %s: got %s, want %s (tolerance %g)", action.ID, expect.Observable, a, expect.Equals, expect.Tolerance)
 			}
 			b, ok := before.Observables[expect.Observable]
 			if !ok || !json.Valid(b) {
 				return fmt.Errorf("action %s: baseline observable missing: %s", action.ID, expect.Observable)
 			}
-			if expect.Changes && matches(a, b, expect.Tolerance) {
+			if expect.Changes && MatchesObservable(a, b, expect.Tolerance) {
 				return fmt.Errorf("action %s: observable did not change: %s", action.ID, expect.Observable)
 			}
 		}
 		if err = instance.Reset(ctx, c.Reset); err != nil {
 			return fmt.Errorf("reset after action: %w", err)
 		}
-		reset, e := instance.Observe(ctx)
+		reset, e := observe(ctx)
 		if e != nil {
 			return e
 		}
@@ -498,11 +694,11 @@ func probe(ctx context.Context, c Contract, env string, r Runner) (err error) {
 			return e
 		}
 		if action.Visual != nil {
-			if len(reset.Frames) != len(before.Frames) {
+			if len(reset.Frames) != len(original.Frames) {
 				return fmt.Errorf("reset after %s: missing Game View frames", action.ID)
 			}
 			for i := range before.Frames {
-				diff, e := frameDifference(before.Frames[i], reset.Frames[i])
+				diff, e := frameDifference(original.Frames[i], reset.Frames[i])
 				if e != nil {
 					return fmt.Errorf("reset after %s: %w", action.ID, e)
 				}
@@ -512,7 +708,7 @@ func probe(ctx context.Context, c Contract, env string, r Runner) (err error) {
 			}
 		}
 		for _, expect := range action.Expected {
-			if !matches(before.Observables[expect.Observable], reset.Observables[expect.Observable], expect.Tolerance) {
+			if !MatchesObservable(original.Observables[expect.Observable], reset.Observables[expect.Observable], expect.Tolerance) {
 				return fmt.Errorf("reset did not restore observable: %s", expect.Observable)
 			}
 		}

@@ -22,7 +22,7 @@ func TestCameraShakeComponentDemoDrivesRealCamera(t *testing.T) {
 		t.Fatal(err)
 	}
 	entry, ok := p.Docs().Get("camera.CameraShake2D")
-	if !ok || entry.Demo == nil || len(entry.Demo.Actions) != 1 {
+	if !ok || entry.Demo == nil || len(entry.Demo.Actions) == 0 {
 		t.Fatal("camera shake contract is absent")
 	}
 	ctx := context.Background()
@@ -39,7 +39,7 @@ func TestCameraShakeComponentDemoDrivesRealCamera(t *testing.T) {
 	service := func() *camera.Service {
 		t.Helper()
 		s := camera.Of(instance.app.session.Controller().World())
-		if s == nil || s.Trauma("") < 0.99 {
+		if s == nil || math.Abs(float64(s.Trauma("")-0.75)) > 1e-5 {
 			t.Fatal("the real camera service did not receive the hit")
 		}
 		return s

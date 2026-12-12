@@ -58,16 +58,30 @@ func TestShapeProviderAttachesWithoutSolverInEveryWorld(t *testing.T) {
 			if !ok || len(shapes(t, p, s.ID(h), "").Contours) != 1 {
 				t.Fatal("attached world has no geometry")
 			}
+			registry, ok := p.(*shapes2d.Registry)
+			if !ok || registry == nil {
+				t.Fatal("geometry service is not a shared registry")
+			}
+			physicsProvider, ok := engine.ServiceOf[*shapeProvider](w, physicsShapeProviderID)
+			if !ok || physicsProvider == nil {
+				t.Fatal("physics provider was not registered")
+			}
 			if (SimOf(w) != nil) != mode.play {
 				t.Fatal("geometry changed the solver attachment policy")
 			}
 			m.DetachWorld(ctx)
-			if _, ok := w.ServiceAny(shapes2d.ServiceID); ok || s.Events().Len() != before {
-				t.Fatal("detach retained a shape service or event subscription")
+			if retained, ok := engine.ServiceOf[*shapes2d.Registry](w, shapes2d.ServiceID); !ok || retained != registry {
+				t.Fatal("detach removed or replaced the shared registry")
+			}
+			if _, ok := w.ServiceAny(physicsShapeProviderID); ok || s.Events().Len() != before {
+				t.Fatal("detach retained the physics provider or its event subscription")
 			}
 			var b shapes2d.Buffer
-			if err := p.Append(s.ID(h), "", &b); !errors.Is(err, shapes2d.ErrClosed) {
+			if err := physicsProvider.Append(s.ID(h), "", &b); !errors.Is(err, shapes2d.ErrClosed) {
 				t.Fatalf("detached provider remained usable: %v", err)
+			}
+			if err := p.Append(s.ID(h), "", &b); !errors.Is(err, shapes2d.ErrMissingNode) {
+				t.Fatalf("detached registry retained physics geometry: %v", err)
 			}
 		})
 	}

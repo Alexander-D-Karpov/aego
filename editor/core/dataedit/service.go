@@ -201,7 +201,7 @@ func (s *Service) bindDoc(d *Doc) {
 		return
 	}
 	if owner, err := s.ctx.DocumentForAsset(d.ID); err == nil {
-		owner.Binding = document.AssetBinding{PreviewRevision: func() uint64 { return d.edits }, PreviewSource: d.Bytes, Dirty: d.Dirty, Undo: d.Undo, Redo: d.Redo, Save: func() error { return s.SaveDoc(d) }, Discard: func() { s.RevertDoc(d.ID) }}
+		owner.Binding = s.DocBinding(d)
 	}
 }
 
@@ -210,7 +210,56 @@ func (s *Service) bindTable(t *Table) {
 		return
 	}
 	if owner, err := s.ctx.DocumentForAsset(t.ID); err == nil {
-		owner.Binding = document.AssetBinding{PreviewRevision: func() uint64 { return t.edits }, PreviewSource: t.Bytes, Dirty: t.Dirty, Undo: t.Undo, Redo: t.Redo, Save: func() error { return s.SaveTable(t) }, Discard: func() { s.RevertTable(t.ID) }}
+		owner.Binding = s.TableBinding(t)
+	}
+}
+
+// DocBinding and TableBinding share an owner-thread revision guard; completed writes remain.
+func (s *Service) DocBinding(d *Doc) document.AssetBinding {
+	return document.AssetBinding{Model: d, PreviewRevision: func() uint64 { return d.edits }, PreviewSource: d.Bytes,
+		Dirty: d.Dirty, Undo: d.Undo, Redo: d.Redo, CanUndo: d.CanUndo, CanRedo: d.CanRedo,
+		SaveGuard: func() func() bool { return s.guardDoc(d) }, Save: func() error { return s.SaveDoc(d) },
+		Discard: func() { s.RevertDoc(d.ID) }}
+}
+
+func (s *Service) TableBinding(t *Table) document.AssetBinding {
+	return document.AssetBinding{Model: t, PreviewRevision: func() uint64 { return t.edits }, PreviewSource: t.Bytes,
+		Dirty: t.Dirty, Undo: t.Undo, Redo: t.Redo, CanUndo: t.CanUndo, CanRedo: t.CanRedo,
+		SaveGuard: func() func() bool { return s.guardTable(t) }, Save: func() error { return s.SaveTable(t) },
+		Discard: func() { s.RevertTable(t.ID) }}
+}
+
+func (s *Service) guardDoc(d *Doc) func() bool {
+	if s == nil || s.ctx == nil || s.ctx.Docs == nil || d == nil || d.dd == nil || s.docs[d.ID] != d {
+		return nil
+	}
+	manager, id, path, model, edits := s.ctx.Docs, d.ID, d.Path, d.dd, d.edits
+	owner := manager.AssetDocument(id)
+	if owner == nil || owner.Binding.Model != d {
+		return nil
+	}
+	working, saved, disk := d.Bytes(), bytes.Clone(d.saved), bytes.Clone(d.disk)
+	return func() bool {
+		return s.ctx.Docs == manager && manager.AssetDocument(id) == owner && owner.Binding.Model == d &&
+			s.docs[id] == d && d.ID == id && d.Path == path && d.dd == model && d.edits == edits &&
+			bytes.Equal(d.Bytes(), working) && bytes.Equal(d.saved, saved) && bytes.Equal(d.disk, disk)
+	}
+}
+
+func (s *Service) guardTable(t *Table) func() bool {
+	if s == nil || s.ctx == nil || s.ctx.Docs == nil || t == nil || t.dd == nil || s.tables[t.ID] != t {
+		return nil
+	}
+	manager, id, path, model, edits := s.ctx.Docs, t.ID, t.Path, t.dd, t.edits
+	owner := manager.AssetDocument(id)
+	if owner == nil || owner.Binding.Model != t {
+		return nil
+	}
+	working, saved, disk := t.Bytes(), bytes.Clone(t.saved), bytes.Clone(t.disk)
+	return func() bool {
+		return s.ctx.Docs == manager && manager.AssetDocument(id) == owner && owner.Binding.Model == t &&
+			s.tables[id] == t && t.ID == id && t.Path == path && t.dd == model && t.edits == edits &&
+			bytes.Equal(t.Bytes(), working) && bytes.Equal(t.saved, saved) && bytes.Equal(t.disk, disk)
 	}
 }
 
@@ -240,22 +289,54 @@ func (s *Service) clearBinding(id ids.AssetID) {
 	}
 }
 
-func (s *Service) save(id ids.AssetID, rel string, b []byte, done func([]byte)) error {
+func (s *Service) save(id ids.AssetID, rel string, b, expected []byte, before func() bool, done func([]byte) func() bool) error {
 	pl := s.ctx.Pipeline
 	if pl == nil {
 		return s.noPipeline()
 	}
-	if err := document.WriteAtomic(pl.Abs(rel), b); err != nil {
+	changed := func() error {
+		return errs.New(errs.EditorDocument, "data asset changed while saving; any completed file write was not rolled back").With(log.F("path", rel))
+	}
+	if before == nil || !before() {
+		return changed()
+	}
+	abs := pl.Abs(rel)
+	// The source lock blocks pending journals but is not an external CAS.
+	if err := pl.GuardSourceWrite(func() error {
+		if expected == nil {
+			if _, err := os.Lstat(abs); !os.IsNotExist(err) {
+				return fmt.Errorf("source changed on disk; review the conflict before saving")
+			}
+		} else {
+			current, err := os.ReadFile(abs)
+			if err != nil || !bytes.Equal(current, expected) {
+				return fmt.Errorf("source changed on disk; review the conflict before saving")
+			}
+		}
+		return document.WriteAtomic(abs, b)
+	}); err != nil {
 		return errs.Wrap(err, errs.EditorDocument, "cannot save the data asset").With(log.F("path", rel))
 	}
-	done(b)
+	if !before() {
+		return changed()
+	}
+	after := done(b)
+	if after == nil || !after() {
+		return changed()
+	}
 	batch, err := pl.Reimport(id)
 	s.ctx.ApplyBatch(batch)
+	if !after() {
+		return changed()
+	}
 	if d := s.docs[id]; d != nil {
 		d.rev = s.ctx.AssetRev
 	}
 	if t := s.tables[id]; t != nil {
 		t.rev = s.ctx.AssetRev
+	}
+	if err == nil && batch != nil && (len(batch.Failed) != 0 || len(batch.Retry) != 0) {
+		return errs.New(errs.EditorDocument, "data source was saved, but its import failed or must be retried").With(log.F("path", rel))
 	}
 	return err
 }
@@ -271,16 +352,21 @@ func (s *Service) SaveDoc(d *Doc) error {
 	if err := s.playLocked(); err != nil {
 		return err
 	}
-	if err := s.guardSave(d.Path, d.disk, func(raw []byte) {
+	before := s.guardDoc(d)
+	if before == nil || !before() {
+		return errs.New(errs.EditorDocument, "data document changed while preparing to save")
+	}
+	if err := s.guardSave(d.Path, d.disk, before, func(raw []byte) {
 		d.disk = raw
 		d.conflict = nil
 		s.ctx.Notify(context.LevelInfo, i18n.Note("editor.document.keep_metadata", "Your edits are kept in the document. Save to apply them."))
 	}, func() { s.RevertDoc(d.ID) }); err != nil {
 		return err
 	}
-	return s.save(d.ID, d.Path, d.Bytes(), func(b []byte) {
+	return s.save(d.ID, d.Path, d.Bytes(), bytes.Clone(d.disk), before, func(b []byte) func() bool {
 		d.MarkSaved()
 		d.disk = b
+		return s.guardDoc(d)
 	})
 }
 
@@ -288,45 +374,73 @@ func (s *Service) SaveTable(t *Table) error {
 	if err := s.playLocked(); err != nil {
 		return err
 	}
-	if err := s.guardSave(t.Path, t.disk, func(raw []byte) {
+	before := s.guardTable(t)
+	if before == nil || !before() {
+		return errs.New(errs.EditorDocument, "table document changed while preparing to save")
+	}
+	if err := s.guardSave(t.Path, t.disk, before, func(raw []byte) {
 		t.disk = raw
 		t.conflict = nil
 		s.ctx.Notify(context.LevelInfo, i18n.Note("editor.document.keep_metadata", "Your edits are kept in the document. Save to apply them."))
 	}, func() { s.RevertTable(t.ID) }); err != nil {
 		return err
 	}
-	return s.save(t.ID, t.Path, t.Bytes(), func(b []byte) {
+	return s.save(t.ID, t.Path, t.Bytes(), bytes.Clone(t.disk), before, func(b []byte) func() bool {
 		t.MarkSaved()
 		t.disk = b
+		return s.guardTable(t)
 	})
 }
 
-func (s *Service) guardSave(rel string, expected []byte, keep func([]byte), reload func()) error {
+func (s *Service) guardSave(rel string, expected []byte, unchanged func() bool, keep func([]byte), reload func()) error {
 	if expected == nil || s.ctx.Pipeline == nil {
 		return nil
 	}
-	raw, err := os.ReadFile(s.ctx.Pipeline.Abs(rel))
+	ed, pl := s.ctx, s.ctx.Pipeline
+	raw, err := os.ReadFile(pl.Abs(rel))
 	if err == nil && bytes.Equal(raw, expected) {
 		return nil
 	}
 	if err != nil && !os.IsNotExist(err) {
 		return err
 	}
-	s.ctx.Ask(context.Question{
+	current := func() bool {
+		return s.ctx == ed && ed.Pipeline == pl && unchanged != nil && unchanged()
+	}
+	stale := func() {
+		ed.Notify(context.LevelWarn, i18n.Tr("editor.dataedit.conflict_stale", "The document changed while resolving the conflict. Review it and save again."))
+	}
+	answered := false
+	ed.Ask(context.Question{
 		Title:   i18n.Tr("editor.document.external_change", "File changed on disk"),
 		Message: i18n.Tr("editor.document.data_conflict", "{path} changed outside this document. Reload the disk version or explicitly keep your local edits before saving.", i18n.Str("path", rel)),
 		Buttons: []string{i18n.Tr("editor.scripteditor.reload", "Reload"), i18n.Tr("editor.scripteditor.keep_mine", "Keep mine"), i18n.Tr("editor.common.cancel", "Cancel")},
 		Then: func(choice int) {
+			if answered {
+				return
+			}
+			answered = true
+			if choice != 0 && choice != 1 {
+				return
+			}
+			if !current() {
+				stale()
+				return
+			}
 			switch choice {
 			case 0:
 				reload()
 			case 1:
-				current, err := os.ReadFile(s.ctx.Pipeline.Abs(rel))
+				raw, err := os.ReadFile(pl.Abs(rel))
 				if err != nil && !os.IsNotExist(err) {
-					s.ctx.Notify(context.LevelError, err.Error())
+					ed.Notify(context.LevelError, err.Error())
 					return
 				}
-				keep(current)
+				if !current() {
+					stale()
+					return
+				}
+				keep(raw)
 			}
 		},
 	})

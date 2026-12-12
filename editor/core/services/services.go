@@ -76,6 +76,7 @@ type Prefabs interface {
 	Row(d *document.SceneDocument, node ids.NodeID) prefabs.Row
 	Locked(d *document.SceneDocument, node ids.NodeID) bool
 	Targets(d *document.SceneDocument, node ids.NodeID) []prefabs.Target
+	PlacementTargets(d *document.SceneDocument, node ids.NodeID) []prefabs.Target
 	Apply(d *document.SceneDocument, c prefabs.Change) error
 	Revert(d *document.SceneDocument, c prefabs.Change) error
 	Unpack(d *document.SceneDocument, node ids.NodeID, deep bool) error

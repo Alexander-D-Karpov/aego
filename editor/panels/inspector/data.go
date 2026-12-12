@@ -6,6 +6,7 @@ import (
 
 	"aego/core/ids"
 	"aego/core/mathx"
+	"aego/editor/core/context"
 	"aego/editor/core/dataedit"
 	"aego/editor/core/document"
 	"aego/editor/core/services"
@@ -44,6 +45,9 @@ func (p *Panel) dataFits(kind string, id ids.AssetID) bool {
 	name, ok := strings.CutPrefix(kind, "data:")
 	if !ok {
 		name, ok = strings.CutPrefix(kind, "table:")
+	}
+	if ok && p.d.PreparedAssets != nil {
+		return context.PreparedAssetMatches(p.d.PreparedAssets, kind, id)
 	}
 	if !ok || p.d.Data == nil {
 		return true

@@ -1,0 +1,8 @@
+scene version=1 {
+  node "68101149b2abed13e0d9eaaf2f948efb" name="Chunks" {
+    component "engine.Script" { script "game.demo.Chunks" enabled=true {  } }
+  }
+  node "dab22f967892152ada017986627b6965" name="Camera" {
+    component "engine.Camera2D" { zoom=48 clearColor=#102335ff scale=fitVirtual virtual=[960,540] active=true }
+  }
+}

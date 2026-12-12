@@ -522,3 +522,32 @@ func TestApplySourcesRejectsNewSourceWithMissingMetadataGuard(t *testing.T) {
 		}
 	}
 }
+
+// An importer can finish successfully after the requesting document has changed.
+func TestApplyAssetSourceRestoresSourceWhenOwnerChangesDuringImport(t *testing.T) {
+	p := newProject(t)
+	const rel = "assets/owner.txt"
+	file := write(t, p, rel, "original")
+	current := true
+	imp := &rollbackConflictImporter{fakeImporter: fakeImporter{version: 1}, success: true}
+	pl := openPipeline(t, p, imp)
+	if _, _, err := pl.Scan(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pl.ImportAll(); err != nil {
+		t.Fatal(err)
+	}
+	id, ok := pl.Lookup(rel)
+	if !ok {
+		t.Fatal("source missing after import")
+	}
+	imp.mutate = func() error { current = false; return nil }
+	batch, err := pl.ApplyAssetSource(id, SourceEdit{Path: rel, Before: []byte("original"), After: []byte("candidate")}, func() bool { return current })
+	if !imp.called || err == nil || batch != nil {
+		t.Fatalf("stale owner published: batch=%v error=%v", batch, err)
+	}
+	got, err := os.ReadFile(file)
+	if err != nil || string(got) != "original" || pl.VerifyCurrent(id) != nil {
+		t.Fatalf("asset not restored: %s, %v", got, err)
+	}
+}

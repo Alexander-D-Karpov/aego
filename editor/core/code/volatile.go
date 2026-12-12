@@ -5,9 +5,7 @@ import (
 	"errors"
 )
 
-// These payload limits are independent of the text editor's history limit.
-// History accounting deliberately counts shared snapshots more than once; it
-// does not include allocator rounding, text history or other process memory.
+// Volatile limits are independent of text history and conservatively count shared snapshots, not total process memory.
 const (
 	maxVolatileBytes        = 4 << 20
 	maxVolatileHistoryBytes = 64 << 20
@@ -18,10 +16,7 @@ type volatileState struct {
 	budget  int64
 }
 
-// AttachVolatile enables one initially empty, in-memory state alongside this
-// text journal. It is not serialized by Bytes or MarkSaved. The document owner
-// must guard its save, reload, close and recovery routes while it is dirty.
-// This is owner-thread state, not a synchronization mechanism or a second log.
+// AttachVolatile adds owner-thread state to the existing journal; Bytes and MarkSaved omit it, so owners must guard save, reload, close and recovery.
 func (d *Doc) AttachVolatile() error {
 	if d == nil || d.volatile != nil {
 		return errors.New("volatile document state is already attached or unavailable")
@@ -30,8 +25,7 @@ func (d *Doc) AttachVolatile() error {
 	return nil
 }
 
-// Volatile returns a private copy. A nil value with attached=true is the clean
-// initial state; nil and empty payloads are treated as equivalent.
+// Volatile returns a private copy; attached nil is the clean initial state, equivalent to empty.
 func (d *Doc) Volatile() (value []byte, attached bool) {
 	if d == nil || d.volatile == nil {
 		return nil, false
@@ -39,15 +33,12 @@ func (d *Doc) Volatile() (value []byte, attached bool) {
 	return bytes.Clone(d.volatile.current), true
 }
 
-// VolatileDirty remains true until the in-memory state returns to its empty
-// initial value. MarkSaved and SetSaved acknowledge text only.
+// VolatileDirty clears only when the state is empty; MarkSaved and SetSaved acknowledge text only.
 func (d *Doc) VolatileDirty() bool {
 	return d != nil && d.volatile != nil && len(d.volatile.current) != 0
 }
 
-// HasVolatileHistory also reports structured states reachable through Undo or
-// Redo when the current value is empty. A text-only recovery cannot preserve
-// those states. This is owner-thread inspection, not validation or a save guard.
+// HasVolatileHistory inspects current and Undo/Redo state on the owner thread; text-only recovery cannot preserve it.
 func (d *Doc) HasVolatileHistory() bool {
 	if d == nil || d.volatile == nil {
 		return false
@@ -65,10 +56,7 @@ func (d *Doc) HasVolatileHistory() bool {
 	return false
 }
 
-// ReplaceVolatile creates one undo step in the text document's existing log.
-// expectedRev guards both text and volatile changes since the caller captured
-// its snapshot. It does not check external files or grant permission to save.
-// Oversized input or retained history is rejected without changing either log.
+// ReplaceVolatile adds one Undo step guarded by expectedRev, not external files or save permission; oversized state/history leaves both logs unchanged.
 func (d *Doc) ReplaceVolatile(expectedRev uint64, value []byte) (bool, error) {
 	if d == nil || d.volatile == nil {
 		return false, errors.New("volatile document state is not attached")
@@ -85,8 +73,7 @@ func (d *Doc) ReplaceVolatile(expectedRev uint64, value []byte) (bool, error) {
 	if d.rev == ^uint64(0) {
 		return false, errors.New("document revision exhausted")
 	}
-	// Redo entries are about to be released. Counting each retained reference,
-	// rather than deduplicating backing arrays, gives a conservative upper bound.
+	// Count retained references without deduplication for a conservative bound.
 	used := int64(len(d.volatile.current))
 	for _, g := range d.undo {
 		if g.volatile {
@@ -113,7 +100,6 @@ func (d *Doc) ReplaceVolatile(expectedRev uint64, value []byte) (bool, error) {
 
 func (d *Doc) advanceVolatile() {
 	d.rev++
-	// The text has not moved, but MapSpan's bounded revision journal must still
-	// contain one entry for each revision so its coverage check stays sound.
+	// MapSpan needs a journal entry for every revision, even without text movement.
 	d.journal(0, 0, 0)
 }

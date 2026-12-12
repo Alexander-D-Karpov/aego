@@ -1,5 +1,81 @@
 messages version=1 lang=ru {
   msg "editor.art.blank_title" { text="Рисунок без названия" }
+  msg "editor.noise.seed" {
+    text="Зерно (seed)"
+  }
+  msg "editor.remoteart.title" { text="Remote Art Studio" }
+  msg "editor.remoteart.connections" { text="Сервер и устройства" }
+  msg "editor.command.art.new_blank" { text="Новый пустой рисунок" }
+  msg "editor.remoteart.copied" { text="Скопировано" }
+  msg "editor.remoteart.copy" { text="Копировать" }
+  msg "editor.remoteart.new_qr" { text="Новый QR" }
+  msg "editor.remoteart.revoke" { text="Отозвать" }
+  msg "editor.remoteart.start" { text="Запустить LAN-сервер" }
+  msg "editor.remoteart.stop" { text="Остановить" }
+  msg "editor.navigation.tiled_mapping" { text="Файл соответствий тайлсетов (необязательно)" }
+  msg "editor.navigation.tiled_source" { text="Карта Tiled (путь от корня проекта)" }
+  msg "editor.navigation.tiled_id" { text="ID слоя в Tiled" }
+  msg "editor.navigation.ldtk_file" { text="Путь к проекту LDtk" }
+  msg "editor.navigation.ldtk_level" { text="IID уровня" }
+  msg "editor.navigation.ldtk_layer" { text="IID экземпляра слоя" }
+  msg "editor.navigation.ldtk_preview" { text="Посмотреть изменения LDtk" }
+  msg "editor.navigation.ldtk_apply" { text="Импортировать слой LDtk" }
+  msg "editor.navigation.import_property_conflict" { text=" Поле %s: прежнее %s, исходное %s, локальное %s." }
+  msg "editor.navigation.ldtk_summary" { text="Изменения тайлов: %d. Изменения IntGrid: %d. Конфликты: %d." }
+  msg "editor.navigation.tiled_preview" { text="Посмотреть изменения клеток" }
+  msg "editor.navigation.tiled_apply" { text="Импортировать клетки в активный слой" }
+  msg "editor.navigation.tiled_invalid" { text="Введите положительный ID слоя Tiled." }
+  msg "editor.navigation.import_objects" { text="Объекты: добавлено %d, изменено %d, удалено %d, конфликтов %d." }
+  msg "editor.navigation.apply_objects" { text="Импортировать объекты уровня" }
+  msg "editor.navigation.tiled_summary" { text="%s: добавлено %d, изменено %d, удалено %d, конфликтов %d" }
+  msg "editor.navigation.tiled_empty" { text="пусто" }
+  msg "editor.navigation.tiled_tile" { text="%s · тайл %d, вариант %d, преобразование %d" }
+  msg "editor.navigation.tiled_conflict" { text="%s. Первый конфликт (%d, %d): ранее %s, в источнике %s, в сцене %s." }
+  msg "editor.navigation.drag_line" { text="Проведите линию в сцене от начала до конца. Esc отменяет действие." }
+  msg "editor.navigation.scene_path" { text="Проверить путь в окне сцены" }
+  msg "editor.navigation.scene_paint" { text="Нарисовать линию рельефа в окне сцены" }
+  msg "editor.navigation.target_changed" { text="Цель навигации изменилась." }
+  msg "editor.navigation.paint_terrain" { text="Нарисовать линию рельефа" }
+  msg "editor.navigation.terrain_from" { text="Начальная клетка рельефа (x, y)" }
+  msg "editor.navigation.terrain_to" { text="Конечная клетка рельефа (x, y)" }
+  msg "editor.navigation.terrain_value" { text="Значение IntGrid (0 стирает)" }
+  msg "editor.navigation.invalid_terrain_line" { text="Введите каждую клетку в формате x, y. Координаты и значение должны быть целыми числами со знаком в диапазоне int32." }
+  msg "editor.navigation.bake_terrain" { text="Запечь тайлы по IntGrid" }
+  msg "editor.navigation.start_x" { text="Начало X" }
+  msg "editor.navigation.start_y" { text="Начало Y" }
+  msg "editor.navigation.goal_x" { text="Цель X" }
+  msg "editor.navigation.goal_y" { text="Цель Y" }
+  msg "editor.navigation.radius" { text="Радиус агента" }
+  msg "editor.navigation.size" { text="Размер области" }
+  msg "editor.navigation.active_bounds" { text="Активный слой: %s · Границы (%d,%d)..(%d,%d) · Ревизия %d" }
+  msg "editor.navigation.active_mesh" { text="Навигационная сетка полигонов: %s" }
+  msg "editor.navigation.active_empty" { text="Активный слой: %s · Пусто · Ревизия %d" }
+  msg "editor.navigation.result" { text="Статус: %s · Точки пути: %d · Стоимость: %.2f · Раскрыто: %d" }
+  msg "editor.navigation.scatter" { text="Расставить префабы на сцене" }
+  msg "editor.navigation.stamp_path" { text="Файл штампа (.aestamp)" }
+  msg "editor.navigation.stamp_transform" { text="Преобразование штампа" }
+  msg "editor.navigation.stamp_capture" { text="Сохранить прямоугольник как штамп" }
+  msg "editor.navigation.stamp_place" { text="Поставить штамп в окне сцены" }
+  msg "editor.navigation.scatter_source" { text="Префаб для размещения" }
+  msg "editor.navigation.scatter_spacing" { text="Шаг в клетках" }
+  msg "editor.navigation.scatter_rate" { text="Множитель плотности" }
+  msg "editor.navigation.wall_tile" { text="TileID стены" }
+  msg "editor.navigation.invalid_seed" { text="Введите знаковое 64-битное целое для seed." }
+  msg "editor.navigation.invalid_tile" { text="Введите TileID от 1 до 4294967295." }
+  msg "editor.navigation.title" { text="Навигация и ИИ" }
+  msg "editor.navigation.tools" { text="Поиск пути и поведение" }
+  msg "editor.navigation.unavailable" { text="Выберите или добавьте слой Tilemap 2D, чтобы тестировать запросы пути NavGrid2D и процедурную генерацию." }
+  msg "editor.noise.bake_mask" { text="Запечь видимую область IntGrid в {layer}" }
+  msg "editor.noise.bake" { text="Запечь маску высот" }
+  msg "editor.noise.preview" { text="Предпросмотр шума" }
+  msg "editor.noise.new_seed" { text="Новый seed" }
+  msg "editor.noise.identity" { text="Seed: {seed} · v{version}" }
+  msg "editor.noise.color" { text="Цветовая шкала" }
+  msg "editor.noise.center_x" { text="Центр X" }
+  msg "editor.noise.center_y" { text="Центр Y" }
+  msg "editor.noise.zoom" { text="Масштаб" }
+  msg "editor.noise.slice" { text="Срез по Z" }
+  msg "editor.noise.calculating" { text="Вычисляется предпросмотр…" }
   msg "editor.art.blank_hint" { text="Рисунок пока в памяти. Сохраните его, чтобы создать ресурс проекта." }
   msg "editor.art.save_blank" { text="Сохранить рисунок как ресурс" }
   msg "editor.art.save_blank_notice" { text="Выберите путь к исходнику проекта. Замена существующего рисунка требует подтверждения." }
@@ -39,6 +115,7 @@ messages version=1 lang=ru {
   msg "editor.audio.preview_preparing" { text="Подготовка прослушивания..." }
   msg "editor.audio.preview_save_required" { text="Сохраните настройки импорта звука перед прослушиванием." }
   msg "editor.audio.preview_stale" { text="Звук или прослушивание изменились во время подготовки. Нажмите Play ещё раз, чтобы услышать текущую версию." }
+  msg "editor.dataedit.conflict_stale" { text="Документ изменился во время разрешения конфликта. Проверьте его и сохраните снова." }
   msg "editor.shell.contact_telegram" {
     text="Телеграм: @sanspie"
   }
@@ -281,6 +358,9 @@ messages version=1 lang=ru {
   msg "editor.art.lock_layer" { text="Заблокировать слой" }
   msg "editor.art.unlock_layer" { text="Разблокировать слой" }
   msg "cli.examples.help" { text="Удалённые примеры (только данные; код не запускается)\n  remoteexample clone  -url HTTPS_MANIFEST -approve-origin HTTPS_ORIGIN [-root ПАПКА]\n  remoteexample open   -url HTTPS_MANIFEST -approve-origin HTTPS_ORIGIN [-root ПАПКА]\n  remoteexample recent [-root ПАПКА]\n  remoteexample reopen -id LOCAL_COPY_ID [-root ПАПКА]\n  remoteexample check  -id LOCAL_COPY_ID -approve-origin HTTPS_ORIGIN [-root ПАПКА]\n  remoteexample link   -url HTTPS_MANIFEST [-mode project|scene]\n  remoteexample inspect -link AEGO_URL\n\nclone создаёт независимую редактируемую копию. open сначала открывает последнюю\nлокальную копию вместе с офлайн-правками. check только проверяет обновления,\nне перезаписывая файлы. inspect разбирает ссылку без выдачи разрешений.\nНет доверенных источников по умолчанию: -approve-origin требует точный HTTPS-источник." }
+  msg "cli.pak.usage" {
+    text="  pak list|info|verify|extract <архив>  просмотр игровых архивов; pak report [папка] показывает зависимости проекта"
+  }
   msg "cli.usage" {
     text="aego <команда> [флаги]\n\n  new <папка> [--template empty|2d|2.5d|3d] [--module m] [--example имя] [--native]\n                         создать проект из шаблона или примера движка\n  run [папка]            импортировать ассеты и запустить игру\n  edit [папка|файл] [--launcher recent|new]\n                         открыть проект или одну из его сцен в редакторе; без проекта открывается лаунчер\n  build [папка]          собрать нативный исполняемый файл\n  export [папка] [--target host|linux|windows|darwin] [--release|--development] [--out папка] [--check] [--json]\n                         собрать игру для распространения, которой не нужны Go и исходники проекта\n  bootstrap [папка]      перегенерировать .aego/generated для нативного модуля без сборки\n  import [папка] [--force] заново импортировать все ассеты\n  check [папка] [--manifest файл] [--explain] [--ensure-meta]  разобрать все документы, проверить файлы .meta и типы в скриптах\n  icons [check|list] [папка] [--json] [--out файл]  сверить используемые иконки с исходниками иконок или вывести манифест\n  test [папка] [-run имя] [-v] [--determinism [--frames n] [--every n] [--seed s] [--scene файл]]\n                         запустить тесты скриптов *_test.aes без окна или запустить игру дважды и сравнить хеши состояния\n  dump script <пакет|Тип> [--func имя]  дизассемблировать пакет скриптов с номерами строк\n  docs export|check|build|serve  реестр документации, сайт и песочница\n  mcp [--project папка] [--watch]   отдать проект ИИ-агенту по MCP (stdio)\n  update [status|check|apply|restore] [--channel stable|nightly]   проверить и поставить новую версию Aego или вернуться к предыдущей\n  release keygen|manifest ...     создать ключ подписи и подписанный release.json релиза\n  scene|prefab|data|refs|asset|schema|project <действие> ...   правка файлов проекта без редактора, см. aego scene help\n  version                вывести версию движка и коммит, из которого собрана программа\n"
   }
@@ -1751,6 +1831,9 @@ messages version=1 lang=ru {
   msg "editor.category.spawning" {
     text="Создание объектов"
   }
+  msg "editor.category.tiles" {
+    text="Тайлы"
+  }
   msg "editor.category.ui" {
     text="Интерфейс"
   }
@@ -2440,6 +2523,19 @@ messages version=1 lang=ru {
   }
   msg "editor.docsview.reset_tip" {
     text="Загрузить исходную сцену заново"
+  }
+  msg "editor.docsview.edit_tiles" { text="Изменить тайловый слой" }
+  msg "editor.docsview.restart" {
+    text="Перезапуск"
+  }
+  msg "editor.docsview.restart_tip" {
+    text="Начать заново с текущими настройками"
+  }
+  msg "editor.docsview.step" {
+    text="Шаг"
+  }
+  msg "editor.docsview.step_tip" {
+    text="Выполнить один тик симуляции"
   }
   msg "editor.docsview.undo" {
     text="Отменить"
@@ -4155,6 +4251,7 @@ messages version=1 lang=ru {
   msg "editor.profiler.frame_formatuint_dur" {
     text="Кадр {formatuint}   {dur}"
   }
+  msg "editor.profiler.fixed_budget" { text="Скорость симуляции ×%.2f   шагов %d из %d   лимит %d/кадр   отсечено %.3f с" }
   msg "editor.profiler.frame_formatuint_tick_formatuint2_alpha" {
     text="кадр {formatuint}   тик {formatuint2}   альфа {formatfloat}   масштаб ×{formatfloat2}   отброшено тиков {formatuint3}"
   }
@@ -5848,7 +5945,7 @@ messages version=1 lang=ru {
     text="Анимация"
   }
   msg "editor.document.animation_source" {
-    text="Просмотр исходника. Timeline доступен, когда этот клип привязан к выбранному узлу."
+    text="Просмотр исходника. Чтобы использовать Timeline, сохраните изменения исходника и привяжите клип к выбранному узлу."
   }
   msg "editor.document.asset_information" {
     text="Информация об ассете"
@@ -5866,7 +5963,7 @@ messages version=1 lang=ru {
     text="Контроллер анимации"
   }
   msg "editor.document.controller_source" {
-    text="Просмотр исходника. Граф Animator доступен, когда этот контроллер привязан к выбранному узлу."
+    text="Просмотр исходника. Чтобы использовать граф Animator, сохраните изменения исходника и привяжите контроллер к выбранному узлу."
   }
   msg "editor.document.data" {
     text="Данные"
@@ -6184,6 +6281,15 @@ messages version=1 lang=ru {
   msg "editor.document.unsaved_title" {
     text="Несохранённые изменения ассета"
   }
+  msg "editor.document.history_close_title" {
+    text="Отбросить историю в памяти?"
+  }
+  msg "editor.document.history_close_message" {
+    text="При закрытии {path} несохранённые изменения и история Undo/Redo в памяти будут удалены без возможности восстановления. Отбросить их?"
+  }
+  msg "editor.document.history_close_changed" {
+    text="Документ изменился во время подтверждения. Проверьте его перед закрытием."
+  }
   msg "editor.image.choose_channel" {
     text="Выбрать: {channel}"
   }
@@ -6458,6 +6564,7 @@ messages version=1 lang=ru {
   msg "editor.art.recover" { text="Восстановить несохранённый рисунок" }
   msg "editor.art.recover_confirm" { text="Заменить открытый рисунок восстановленной копией? Файл исходника не изменится." }
   msg "editor.art.recovery_pending_edit" { text="Прежде чем редактировать рисунок, восстановите или удалите предыдущую копию восстановления." }
+  msg "editor.art.saved_but_changed" { text="Рисунок сохранён, но во время сохранения появились новые изменения. Оставьте документ открытым и сохраните его ещё раз." }
   msg "editor.art.discard_recovery" { text="Удалить копию восстановления" }
   msg "editor.art.discard_recovery_confirm" { text="Безвозвратно удалить копию восстановления?" }
   msg "editor.art.ase_diagnostic" { text="{code} (кадр {frame}, блок {chunk}): {message}" }
@@ -6699,4 +6806,78 @@ messages version=1 lang=ru {
   msg "editor.art.duplicate_for_object" { text="Создать копию для объекта" }
   msg "editor.art.duplicate_notice" { text="Будет создан независимый исходник с текущими пикселями и копии связанных клипов и контроллера для этого объекта. Другие объекты сохранят общий ассет. Отмена восстановит ссылки объекта; новые файлы останутся в разделе «Ассеты»." }
   msg "editor.art.duplicate_selection_changed" { text="Спрайт выбранного объекта изменился. Вызовите действие снова." }
+  msg "editor.navigation.test_path" { text="Проверить запрос пути" }
+  msg "editor.navigation.pcg" { text="Процедурное запекание уровня" }
+  msg "editor.navigation.bake" { text="Запечь пещеру в сцену" }
+  msg "editor.noise.generate_on_load" { text="Генерировать при загрузке области" }
+  msg "editor.noise.water_limit" { text="Порог воды" }
+  msg "editor.noise.mountain_limit" { text="Порог гор" }
+  msg "editor.noise.invalid_limits" { text="Пороги должны удовлетворять условию 0 ≤ вода ≤ горы ≤ 1." }
+  msg "editor.noise.biomes" { text="Предпросмотр порогов биомов" }
+  msg "editor.noise.water" { text="Вода" }
+  msg "editor.noise.land" { text="Суша" }
+  msg "editor.noise.mountains" { text="Горы" }
+  msg "editor.noise.regenerate" { text="Пересчитать поле" }
+  msg "editor.noise.grid" { text="Показать сетку чанков 32×32" }
+  msg "editor.document.tileset" { text="Набор тайлов" }
+  msg "editor.tiles.slice_budget" { text="Выберите область изображения, содержащую от 1 до 4096 целых тайлов." }
+  msg "editor.tiles.slice_limit" { text="Достигнут предел количества тайлов или их идентификаторов." }
+  msg "editor.tiles.sheet" { text="Изображение атласа" }
+  msg "editor.tiles.cell_w" { text="Ширина тайла (пикс.)" }
+  msg "editor.tiles.cell_h" { text="Высота тайла (пикс.)" }
+  msg "editor.tiles.margin" { text="Отступ от края (пикс.)" }
+  msg "editor.tiles.spacing" { text="Интервал (пикс.)" }
+  msg "editor.tiles.slice" { text="Добавить тайлы из атласа" }
+  msg "editor.tiles.edit_sheet" { text="Открыть атлас в Art Studio" }
+  msg "editor.tiles.tile" { text="Тайл" }
+  msg "editor.tiles.name" { text="Название тайла" }
+  msg "editor.tiles.walkable" { text="Можно пройти" }
+  msg "editor.tiles.new" { text="Новый набор тайлов" }
+  msg "editor.tiles.extension" { text="Укажите путь с расширением .aetileset." }
+  msg "editor.tiles.one_way" { text="Односторонняя коллизия" }
+  msg "editor.tiles.add_box" { text="Добавить коллайдер размером 1 × 1" }
+  msg "editor.tiles.frame" { text="Кадр анимации" }
+  msg "editor.tiles.frame_tile" { text="Тайл кадра" }
+  msg "editor.tiles.duration" { text="Длительность кадра (мс)" }
+  msg "editor.tiles.duration_invalid" { text="Введите целое положительное число миллисекунд." }
+  msg "editor.tiles.remove_frame" { text="Удалить кадр" }
+  msg "editor.tiles.add_frame" { text="Добавить кадр анимации" }
+  msg "editor.tiles.base" { text="Основной тайл" }
+  msg "editor.tiles.variant" { text="Вариант" }
+  msg "editor.tiles.show_terrain" { text="Редактировать метки ландшафта" }
+  msg "editor.tiles.terrain_invalid" { text="Укажите ID ландшафта от нуля или −1 для пустой метки." }
+  msg "editor.tiles.terrain_center" { text="Центр" }
+  msg "editor.tiles.north" { text="Север" }
+  msg "editor.tiles.east" { text="Восток" }
+  msg "editor.tiles.south" { text="Юг" }
+  msg "editor.tiles.west" { text="Запад" }
+  msg "editor.tiles.nw" { text="Северо-запад" }
+  msg "editor.tiles.ne" { text="Северо-восток" }
+  msg "editor.tiles.se" { text="Юго-восток" }
+  msg "editor.tiles.sw" { text="Юго-запад" }
+  msg "editor.tiles.brush" { text="Кисть" }
+  msg "editor.tiles.line" { text="Линия" }
+  msg "editor.tiles.rect" { text="Прямоугольник" }
+  msg "editor.tiles.fill" { text="Заливка" }
+  msg "editor.tiles.erase" { text="Стереть клетки" }
+  msg "editor.tiles.paint_scene" { text="Рисовать в окне сцены" }
+  msg "editor.tiles.invalid_cell" { text="Не удалось определить клетку выбранного слоя." }
+  msg "editor.tiles.freehand" { text="Свободная кисть" }
+  msg "editor.remoteart.choose_address" { text="Выберите конкретный локальный адрес для ссылки подключения." }
+  msg "editor.remoteart.address" { text="Адрес и порт в локальной сети" }
+  msg "editor.remoteart.insecure" { text="Использовать незашифрованный HTTP в этой сети" }
+  msg "editor.remoteart.cert" { text="Доверенный сертификат TLS (PEM)" }
+  msg "editor.remoteart.key" { text="Файл закрытого ключа TLS" }
+  msg "editor.remoteart.pair_request" { text="Устройство запрашивает доступ: %s" }
+  msg "editor.remoteart.allow_draw" { text="Разрешить рисование" }
+  msg "editor.remoteart.allow_save" { text="Разрешить сохранение на диск" }
+  msg "editor.remoteart.approve" { text="Подтвердить устройство" }
+  msg "editor.remoteart.reject" { text="Отклонить устройство" }
+  msg "editor.tiles.filter" { text="Поиск по имени и тегам" }
+  msg "editor.tiles.add_alternative" { text="Добавить вариант" }
+  msg "editor.tiles.variant_limit" { text="Диапазон ID вариантов исчерпан." }
+  msg "editor.tiles.variant_image" { text="Изображение из тайла" }
+  msg "editor.tiles.weight" { text="Вес выбора" }
+  msg "editor.tiles.tags" { text="Теги через запятую" }
+  msg "editor.tiles.tag_limit" { text="У тайла может быть до 64 тегов." }
 }

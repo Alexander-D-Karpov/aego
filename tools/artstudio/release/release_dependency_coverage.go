@@ -23,11 +23,7 @@ func studioSourceCoversDir(rel string) bool {
 	return false
 }
 
-// verifyStudioDependencyCoverage checks the actual build graph, not a parallel
-// hand-maintained import allowlist. A local package outside sourceHash's inputs
-// could otherwise embed an ignored file while the Git release guard is clean.
-// This does not verify the Go toolchain or an external module cache, and is not
-// a replacement for an isolated checkout and controlled build environment.
+// verifyStudioDependencyCoverage checks the actual build graph for unhashed local inputs; it does not verify the toolchain, module cache or build environment.
 func verifyStudioDependencyCoverage(root string) error {
 	absolute, err := filepath.Abs(root)
 	if err != nil {

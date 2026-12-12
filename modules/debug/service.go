@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"aego/contracts/debugdraw"
+	"aego/contracts/shapes2d"
 	"aego/core/mathx"
 	"aego/engine"
 	"aego/render"
@@ -70,18 +71,19 @@ type pen struct {
 }
 
 type Service struct {
-	cfg     Settings
-	prims   []prim
-	pts     []mathx.Vec2
-	spare   []mathx.Vec2
-	chans   []channel
-	byName  map[string]uint16
-	hidden  []string
-	next    debugdraw.Handle
-	dropped uint64
-	pens    map[vm.InstanceID]pen
-	def     debugdraw.Style
-	tmp     debugdraw.Style
+	contours shapes2d.Buffer
+	cfg      Settings
+	prims    []prim
+	pts      []mathx.Vec2
+	spare    []mathx.Vec2
+	chans    []channel
+	byName   map[string]uint16
+	hidden   []string
+	next     debugdraw.Handle
+	dropped  uint64
+	pens     map[vm.InstanceID]pen
+	def      debugdraw.Style
+	tmp      debugdraw.Style
 }
 
 var _ debugdraw.Draw = (*Service)(nil)

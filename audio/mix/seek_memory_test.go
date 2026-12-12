@@ -62,8 +62,7 @@ func TestSeekMemoryOrderBoundsLoopAndStaleVoice(t *testing.T) {
 		t.Fatal("queued seek did not follow play and pause")
 	}
 	for _, frame := range []int64{-1, 48, 64, 1<<53 + 1} {
-		// Raw commands are also guarded on the audio thread, including those
-		// received from a remote worker transport.
+		// The audio thread also guards raw commands from remote workers.
 		if !m.Commands().Push(Command{Kind: CmdSeekMemory, Voice: id, Frame: frame}) {
 			t.Fatal("could not queue invalid command")
 		}

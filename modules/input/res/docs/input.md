@@ -112,7 +112,7 @@ Raw keys (`Down`, `KeyPressed`, `KeyReleased`, `MouseDown`, `MousePressed`, `Mou
     data := s.StopRecording()
     s.Replay(data)
 
-A replay replaces every device. With the same scene, seed, physics settings and fixed step, a replay reproduces the run bit for bit.
+New `.aeinput` recordings store the action values, presses and releases seen by each fixed tick. A jump pressed on tick 50 replays on tick 50 even when the display runs at 30 or 144 FPS. The simulation must use the original fixed rate. Frame consumers, including menus, read a separate render-frame track. Existing `aeinput 1` recordings retain their original frame timing.
 
 ## Actions from modules
 

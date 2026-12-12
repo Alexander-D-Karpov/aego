@@ -1,0 +1,9 @@
+scene version=1 {
+  node "4c564c30303200000000000000000001" name="First" {
+    component "tiles.SceneInstance" version=1 { scene=asset("4c564c30303200000000000000000042") }
+    node "4c564c30303200000000000000000002" name="Second" {
+    component "tiles.SceneInstance" version=1 { scene=asset("4c564c30303200000000000000000042") }
+
+  }
+  }
+}

@@ -93,8 +93,7 @@ func TestStreamStartRealWAVAndLongVorbis(t *testing.T) {
 		checkRealStreamStart(t, data, "synthetic.wav", 700, 200, 32, 128, 0)
 	})
 	t.Run("stereo Vorbis at 100 seconds", func(t *testing.T) {
-		// Decode the tracked, licensed fixture in memory only; no audio device
-		// or user-authored asset is opened for writing.
+		// Decode the tracked licensed fixture in memory without an audio device or user-asset writes.
 		data, err := os.ReadFile("../../examples/platformer/assets/audio/glorious-morning.ogg")
 		if err != nil {
 			t.Fatal(err)

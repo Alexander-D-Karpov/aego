@@ -42,11 +42,13 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `cat.rendering` | engine | 24 | New Project: template 2d; Search: mesh assets; Add Component and Create: category | ok |
 | `cat.scripts` | engine | 16 | Search: script symbols; Add Component and Create: category | ok |
 | `cat.settings` | engine | 16 | References: the project file; Add Component and Create: category | ok |
+| `cat.tiles` | engine | 16 | Documentation navigation: Tiles and Navigation 2D module; Add Component and Create: Tiles category | ok |
 | `cat.transform` | engine | 24 | Documentation navigation: math script API; New Project: template 3d | ok |
 | `code.block` | engine | 16 | Scripts → Highlight Current Block | ok |
 | `code.brackets` | engine | 16 | Scripts → Rainbow Brackets | ok |
 | `code.hints` | engine | 16 | Scripts → Parameter Name Hints | ok |
 | `code.implementation` | engine | 16 | Scripts → Go to Implementation | ok |
+| `code.timer` | engine | 16 | Documentation navigation: timers and tween | ok |
 | `comp.box` | engine | 16 | component physics.BoxCollider2D | ok |
 | `comp.camera2d` | engine | 16 | component camera.CameraBrain2D; component engine.Camera2D; component engine.LightingEnvironment2D; component render2d.PostProcess; template render2d.camera; template render2d.lighting environment | ok |
 | `comp.camera3d` | engine | 16 | component engine.Camera3D; template render3d.camera | ok |
@@ -108,6 +110,7 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `file.script` | engine | 24 | Assets: script tiles; code tabs | ok |
 | `file.table` | engine | 24 | Assets: table tiles | ok |
 | `file.texture` | engine | 24 | Assets: texture tiles | ok |
+| `file.tileset` | engine | 24 | Assets: TileSet asset tiles | ok |
 | `file.unknown` | engine | 24 | Assets: tiles of other kinds | ok |
 | `gameplay.checkpoint` | engine | 16 | component gameplay.Checkpoint2D; template gameplay.checkpoint | ok |
 | `gameplay.fsm` | engine | 16 | component gameplay.StateMachine | ok |
@@ -189,6 +192,17 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `status.error` | engine | 14 | Agent panel: a step that failed | ok |
 | `status.ok` | engine | 14 | Task Center: finished task | ok |
 | `status.warning` | engine | 16 | Table and inspector issue rows; Assets: preview warnings | ok |
+| `tiles.agent` | engine | 16 | component tiles.NavAgent2D; template tiles.nav agent 2d | ok |
+| `tiles.collider` | engine | 16 | component tiles.TilemapCollider2D | ok |
+| `tiles.generate` | engine | 16 | Navigation & AI panel: Procedural Level Bake; Agent command tiles.generate | ok |
+| `tiles.level` | engine | 16 | component tiles.SceneInstance; template tiles.scene instance | ok |
+| `tiles.path` | engine | 16 | Agent command tiles.query-path | ok |
+| `tiles.polygon` | engine | 16 | component tiles.PolygonMesh2D; template tiles.polygon mesh 2d | ok |
+| `tiles.portal` | engine | 16 | component tiles.Portal2D; template tiles.portal 2d | ok |
+| `tiles.spawn` | engine | 16 | component tiles.SpawnPoint2D; template tiles.spawn point 2d | ok |
+| `tiles.spline` | engine | 16 | component tiles.SplineMesh2D; template tiles.spline mesh 2d | ok |
+| `tiles.stream` | engine | 16 | component tiles.StreamingArea2D; template tiles.streaming area 2d | ok |
+| `tiles.tilemap` | engine | 16 | component tiles.Tilemap2D; template tiles.tilemap 2d | ok |
 | `tool.ellipse` | engine | 16 | Pixel Art Studio: Ellipse tool | ok |
 | `tool.eraser` | engine | 16 | Pixel Art Studio: Eraser tool | ok |
 | `tool.eyedropper` | engine | 16 | Pixel Art Studio: Eyedropper tool | ok |

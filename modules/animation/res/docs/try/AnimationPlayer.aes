@@ -1,0 +1,35 @@
+package demo
+
+import (
+    "aego/anim"
+    "aego/input"
+    "aego/log"
+    "aego/time"
+)
+
+script Transport {
+    var finished Connection
+    var event Connection
+    func Ready() {
+        p := node.Get<AnimationPlayer>()
+        finished = p.Finished.Connect(OnFinished)
+        event = p.Event.Connect(OnCue)
+    }
+    func OnFinished(cycle int) {
+        log.Info("Runner · Finished (" + string(cycle) + ")")
+    }
+    func OnCue(id int, payload float) {
+        log.Info("Runner · " + anim.EventName(id) + " (" + string(payload) + ")")
+    }
+    func Update(dt float) {
+        p := node.Get<AnimationPlayer>()
+        if input.KeyPressed(input.KeyP) { p.Pause() }
+        if input.KeyPressed(input.KeyR) { p.Resume() }
+        if input.KeyPressed(input.KeyS) { p.Stop() }
+        if input.KeyPressed(input.KeyJ) { p.Seek(0.5) }
+        if input.KeyPressed(input.KeyL) { p.Play(p.Clip) }
+        if input.KeyPressed(input.KeyB) { p.SetSpeed(-1) }
+        if input.KeyPressed(input.KeyT) { time.SetScale(0.25) }
+        if input.KeyPressed(input.KeyN) { time.SetScale(1) }
+    }
+}

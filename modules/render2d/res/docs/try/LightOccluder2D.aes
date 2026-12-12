@@ -1,0 +1,10 @@
+package demo
+
+import "aego/input"
+
+script SilhouetteFrames {
+    func Update(dt float) {
+        player := node.Get<AnimationPlayer>()
+        if input.KeyPressed(input.KeyR) { player.Play(player.Clip) }
+    }
+}

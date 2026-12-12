@@ -9,9 +9,7 @@ import (
 	"aego/audio/mix"
 )
 
-// Silent advancement is a frequent part of the game frame, not a startup-only
-// operation. Exercise real Go/JS serialization and the ordinary controller's
-// acknowledgement on every iteration; JS object allocation is not measured.
+// TestBrowserQuietSkipDoesNotAllocateInFrame measures Go allocations during real serialization and acknowledgements, not JS allocations.
 func TestBrowserQuietSkipDoesNotAllocateInFrame(t *testing.T) {
 	m, err := mix.New(mix.Config{SampleRate: 48000, Voices: 4, Block: 512})
 	if err != nil {

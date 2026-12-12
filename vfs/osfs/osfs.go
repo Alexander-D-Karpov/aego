@@ -23,6 +23,10 @@ func (f *File) Read(p []byte) (int, error) {
 	return f.f.Read(p)
 }
 
+func (f *File) ReadAt(p []byte, off int64) (int, error) {
+	return f.f.ReadAt(p, off)
+}
+
 func (f *File) Seek(offset int64, whence int) (int64, error) {
 	return f.f.Seek(offset, whence)
 }

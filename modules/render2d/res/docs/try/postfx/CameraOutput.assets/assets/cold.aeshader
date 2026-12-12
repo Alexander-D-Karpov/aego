@@ -2,8 +2,12 @@
 #pragma postfx
 #pragma material
 uniform float Strength; // @default(0.4) @range(0, 1)
+uniform bool Invert; // @default(0)
+uniform vec4 Channels; // @default(1, 1, 1, 1)
 #pragma end
 void fragment() {
     vec4 c = aego_sample(aego_uv);
-    aego_out = vec4(mix(c.rgb, c.rgb * vec3(0.76, 0.91, 1.0), Strength), c.a);
+    vec3 rgb = mix(c.rgb, c.rgb * vec3(0.76, 0.91, 1.0), Strength);
+    if (Invert) { rgb = vec3(c.a) - rgb; }
+    aego_out = vec4(rgb * Channels.rgb, c.a) * Channels.a;
 }

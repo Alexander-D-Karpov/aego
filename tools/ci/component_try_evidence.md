@@ -9,7 +9,11 @@ does not replace existing report or evidence paths, and forces dummy SDL audio.
 The report binds actual observations and Game View RGBA to the component
 registry, contract identity, browser versions, renderer details, and the tested
 WASM. `tools/ci/component_try_evidence.py verify` checks before/action/reset,
-declared visual and numerical assertions, dependencies, the exact source
+using a separate post-setup baseline for actions with prerequisites. Reset is
+compared with the original scene. Browser receipts may store losslessly
+compressed RGBA. The verifier bounds decompression by the declared image size
+and compares the decoded Game View bytes. It checks declared visual and
+numerical assertions, dependencies, the exact source
 inventory, and the final gate exit code. It does not run a browser or replace
 the original test run. An absent runtime, malformed evidence, failed test or
 changed source is a failure rather than coverage.
@@ -28,3 +32,10 @@ files, the index, or changes made and reverted between observations. Software
 renderers, virtual displays and synthetic input are recorded as such; they do
 not prove physical OS, display or hardware GPU acceptance. Evidence is only
 trustworthy from the protected runner that performed the work.
+
+
+## Running one experiment
+
+Run `make try-experiment COMPONENT=engine.SpriteRenderer EXPERIMENT=smooth-pixels` for a native Game View comparison and Reset. The selector accepts an action ID or a fully qualified property such as `engine.SpriteRenderer.Filter`. Omit it to run every declared action of the component.
+
+Set `TRY_ENVIRONMENT=chromium`, `firefox` or `all` for browser checks. Use `COMPONENT_TRY_SITE` to point to the matching built site on a prepared host. Browser processes serve both page languages. This target reuses installed dependencies and built pages. Run `make component-try` for the catalog acceptance report.

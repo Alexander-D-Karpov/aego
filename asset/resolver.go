@@ -26,6 +26,8 @@ const (
 	ArtShader        ArtifactKind = "shader"
 	ArtShaderInclude ArtifactKind = "shaderinclude"
 	ArtMaterial      ArtifactKind = "material"
+	ArtTileSet       ArtifactKind = "tileset"
+	ArtStamp         ArtifactKind = "stamp"
 )
 
 type Reloaded struct {
@@ -94,4 +96,14 @@ type TextureMetadataSource interface {
 // survives a missing source; callers use uniform emission as the fallback.
 type EmissionSource interface {
 	EmissionFor(albedo ids.AssetID) (ids.AssetID, texture.Emission, bool)
+}
+
+type TileSetSource interface {
+	TileSet(id ids.AssetID) ([]byte, bool)
+}
+
+// SceneReadSource captures an indexed, prepared artifact on the owner thread.
+// The returned reader may run on a worker without touching the loader caches.
+type SceneReadSource interface {
+	PrepareSceneRead(ids.AssetID) (func() ([]byte, error), error)
 }

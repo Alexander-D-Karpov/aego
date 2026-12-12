@@ -1,0 +1,1 @@
+project version=1 { name="Spatial audio bench" module="game" mainScene=asset("aef83800000000000000000000000001") native=false }

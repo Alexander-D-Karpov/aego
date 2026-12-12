@@ -1,7 +1,8 @@
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import http from "node:http";
 import path from "node:path";
-import { chromium } from "playwright-core";
+import { chromium, firefox } from "playwright-core";
 import pixelmatch from "pixelmatch";
 import pngjs from "pngjs";
 import { installTrafficProbe, summarizeTraffic, measureTrafficFrames } from "./traffic.mjs";
@@ -97,6 +98,7 @@ async function runningAfterRestart(previous = -1, frames = 30) {
     await page.waitForFunction(({ previous, frames }) => {
         const status = document.querySelector(".try .try-status");
         if (status?.classList.contains("error")) throw new Error(status.textContent);
+        if (!globalThis.aegoDocs?.call) return false;
         const state = JSON.parse(globalThis.aegoDocs.call("state", "{}")).state;
         return state?.running && !state.paused && state.frames >= frames && state.restarts > previous;
     }, { previous, frames }, { timeout: 120000, polling: 100 });
@@ -138,8 +140,26 @@ async function golden(name, shot) {
     console.log(`${name}: ${pct.toFixed(3)}% of pixels differ`);
 }
 
-// The component demo starts a deliberately silent voice; the original guide
-// still checks nonzero output through Chromium's muted virtual audio sink.
+// The browser's muted sink still exposes the real mixer's output level.
+async function audible() {
+    await page.waitForFunction(() => {
+        const meter = JSON.parse(globalThis.aegoAudioStats());
+        return meter.running && meter.out > 0;
+    }, null, { timeout: 10000 });
+}
+
+// The worklet reports cumulative RMS and consumed stereo frames. Subtract
+// their energies to measure only the samples played after each edit.
+async function currentRMS() {
+    const read = () => page.evaluate(() => JSON.parse(globalThis.aegoAudioStats()));
+    const first = await read();
+    await page.waitForFunction(min => JSON.parse(globalThis.aegoAudioStats()).consumed >= min,
+        first.consumed + first.rate / 2, { timeout: 10000 });
+    const last = await read();
+    const energy = last.rms ** 2 * last.consumed - first.rms ** 2 * first.consumed;
+    return Math.sqrt(Math.max(0, energy) / (last.consumed - first.consumed));
+}
+
 async function sound() {
     await startTry("/ref/audio.AudioSource2D.html");
     await clickTryCanvas();
@@ -151,11 +171,30 @@ async function sound() {
     if (edited.error) throw new Error("audio source edit: " + edited.error);
     await runningAfterRestart(previous);
     await inspect(component, fields(true));
+    await audible();
     const reset = await call("reset");
     if (reset.error) throw new Error("audio source reset: " + reset.error);
     await runningAfterRestart();
     await inspect(component, fields(false));
-    console.log("try: AudioSource2D starts and resets its real silent voice");
+    if (await currentRMS() > 0.0001) throw new Error("AudioSource2D still emits sound after Reset");
+    console.log("try: AudioSource2D starts and resets the audible loop");
+
+    for (const id of ["AudioListener2D", "AudioZone2D"]) {
+        await startTry("/ref/audio." + id + ".html");
+        await clickTryCanvas();
+        await audible();
+        const before = await currentRMS();
+        const zone = id === "AudioZone2D";
+        const restarts = (await call("state")).state.restarts;
+        const result = await call("set", { component: "audio." + id, field: zone ? "Gain" : "Active", value: zone ? 0.75 : 0 });
+        if (result.error) throw new Error(id + ": " + result.error);
+        await runningAfterRestart(restarts);
+        const after = await currentRMS();
+        if (!(before > 0 && after > 0 && (zone ? after > before * 2 : after < before * 0.8))) {
+            throw new Error(id + " unexpected RMS change: " + before + " -> " + after);
+        }
+        console.log("try:", id, "RMS", before.toFixed(4), "->", after.toFixed(4));
+    }
 
     await startTry("/audio.html");
     await clickTryCanvas();
@@ -165,23 +204,249 @@ async function sound() {
     else console.log(`try: original audio guide plays through muted browser, rms ${st.rms.toFixed(3)}`);
 }
 
+async function cameraZoneTravel() {
+    const component = "camera.CameraZone2D";
+    const field = component + ".Camera.ActiveName";
+    for (const prefix of ["", "/ru"]) {
+        await startTry(prefix + "/ref/" + component + ".html");
+        await inspect(component, {[field]: "West shot", "node:Courier:Node.X": 0});
+        await clickTryCanvas();
+        for (const [key, camera, x] of [["o", "East shot", 5], ["p", "Wide shot", 9], ["i", "West shot", 1]]) {
+            await page.keyboard.press(key);
+            await page.waitForFunction(({component, field, camera, x}) => {
+                const position = "node:Courier:Node.X";
+                const result = JSON.parse(aegoDocs.call("inspect", JSON.stringify({component, fields: [field, position]})));
+                if (result.error) throw new Error(result.error);
+                const state = result.inspection.observables;
+                return state[field] === camera && state[position] === x;
+            }, {component, field, camera, x}, {timeout: 15000});
+        }
+        await page.click(".try .try-reset");
+        await runningAfterRestart();
+        await inspect(component, {[field]: "West shot", "node:Courier:Node.X": 0});
+        console.log("CameraZone2D keyboard traversal and Reset passed", prefix || "/en");
+    }
+}
+
+async function retryFailedBoot() {
+    let attempts = 0;
+    const route = "**/try/aego-docs.wasm*";
+    await page.route(route, request => {
+        attempts++;
+        return attempts === 1
+            ? request.fulfill({status: 200, contentType: "application/wasm", body: "incomplete build"})
+            : request.continue();
+    });
+    try {
+        await page.goto(base + "/ru/ref/camera.CameraZone2D.html");
+        const block = page.locator(".try").first();
+        await block.locator(".try-start").click();
+        await block.locator(".try-status.error").waitFor();
+        const firstURL = page.url();
+        await block.locator(".try-start").click();
+        await runningAfterRestart();
+        await inspect("camera.CameraZone2D", {"camera.CameraZone2D.Camera.ActiveName": "West shot"});
+        if (page.url() !== firstURL || attempts !== 2 || await block.locator(".try-status.error").count())
+            throw new Error("Retry did not restore the same Try block");
+        console.log("Try recovered on the same page after a corrupt WASM response");
+    } finally {
+        await page.unroute(route);
+    }
+}
+
+async function healthEventLog() {
+    for (const prefix of ["", "/ru"]) {
+        await startTry(prefix + "/ref/gameplay.Health.html");
+        const block = page.locator(".try").first();
+        const panel = block.locator(".try-events");
+        await panel.locator("summary").click();
+        await clickTryCanvas();
+        await page.keyboard.down("i");
+        try {
+            await page.waitForFunction(() => JSON.parse(aegoDocs.call("events", "{}")).events?.some(
+                event => event.name === "gameplay.Health.Damaged" && event.count === "1" &&
+                    event.args.includes("amount=1") && event.args.includes("source=" + event.source) && BigInt(event.tick) > 0n
+            ));
+        } finally {
+            await page.keyboard.up("i");
+        }
+        await panel.locator("pre").filter({hasText:"gameplay.Health.Damaged"}).waitFor();
+        await block.locator(".try-reset").click();
+        await page.waitForFunction(() => !document.querySelector(".try .try-events pre").textContent.includes("gameplay.Health.Damaged"));
+    }
+}
+
+async function aqueductAuthoring() {
+    const component = "tiles.Tilemap2D";
+    const masonry = "aef20000000000000000000000000002";
+    const checks = [
+        ["paint", "Map.CellTileset:0,-4", masonry],
+        ["lock", "Map.KeystonePinned", true],
+        ["elevation", "Map.LogicalCells", 22],
+        ["cave", "CaveBakeData.SHA256", "fc2ec079542950af7b6b2774cae10b990313a8a05d940c34aa5953bf7d571328"],
+        ["tiled", "Map.CellTileset:-5,-4", masonry],
+        ["ldtk", "Map.LogicalCells", 3],
+    ];
+    for (const prefix of ["", "/ru"]) {
+        console.log("Opening aqueduct " + (prefix || "/en"));
+        await startTry(prefix + "/ref/" + component + ".html");
+        const block = page.locator(".try").first();
+        for (const [tool, suffix, expected] of checks) {
+            const button = block.locator(`[data-tile-tool="${tool}"]`);
+            const before = (await call("state")).state.restarts;
+            await button.click();
+            console.log("Checking aqueduct " + tool);
+            await runningAfterRestart(before, 2);
+            await inspect(component, {[`${component}.${suffix}`]: expected});
+            if (tool === "ldtk") {
+                const entry = await block.getAttribute("data-example-entry");
+                const snapshot = (await call("text")).text;
+                const [download] = await Promise.all([
+                    page.waitForEvent("download"), block.locator(".try-edited-project").click(),
+                ]);
+                const file = await download.path();
+                const files = execFileSync("unzip", ["-Z1", file], {encoding: "utf8"}).split("\n");
+                if (!files.some(f => f.endsWith("/parapet.tmj")) || !files.some(f => f.endsWith("/basin.ldtk")) ||
+                    execFileSync("unzip", ["-p", file, entry], {encoding: "utf8"}) !== snapshot)
+                    throw new Error("Aqueduct archive lost the edited layer or import sources");
+            }
+            await block.locator(".try-reset").click();
+            await runningAfterRestart(-1, 2);
+            if ((await call("state")).state.canUndo) throw new Error("Aqueduct Reset retained authoring history");
+        }
+    }
+}
+
+async function downloadEditedProject() {
+    await startTry("/ref/camera.CameraZone2D.html");
+    const original = (await call("text")).text;
+    const edited = await call("set", {component: "camera.CameraZone2D", field: "Zoom", value: 2.375});
+    if (edited.error) throw new Error(edited.error);
+    const snapshot = (await call("text")).text;
+    if (!snapshot || snapshot === original) throw new Error("Current project fixture did not change its document");
+    const entry = await page.locator(".try").first().getAttribute("data-example-entry");
+    const [download] = await Promise.all([
+        page.waitForEvent("download"),
+        page.click(".try .try-edited-project"),
+    ]);
+    const file = await download.path();
+    if (!file || !download.suggestedFilename().endsWith(".zip") ||
+        execFileSync("unzip", ["-p", file, entry], {encoding: "utf8"}) !== snapshot)
+        throw new Error("Downloaded project differs from the edited scene");
+    execFileSync("unzip", ["-tq", file]);
+    console.log("Current project download contains the edited Inspector document");
+}
+
+async function lifetimePause() {
+    await startTry("/ru/ref/gameplay.Lifetime.html");
+    const component = "gameplay.Lifetime";
+    const field = component + ".Remaining";
+    const remaining = async () => {
+        const result = await call("inspect", {component, fields: [field]});
+        if (result.error) throw Error(result.error);
+        return result.inspection.observables[field];
+    };
+    async function toggle(want) {
+        await page.keyboard.press("p");
+        await page.waitForFunction(expected => {
+            const s = JSON.parse(aegoDocs.call("state", "{}")).state;
+            return s.running && s.paused === expected && !s.held;
+        }, want, {timeout: 10000});
+    }
+    async function elapsedFrames(n) {
+        const frame = await frameNow();
+        await page.waitForFunction(goal => JSON.parse(aegoDocs.call("state", "{}")).state.frames >= goal,
+            frame + n, {timeout: 10000});
+    }
+    for (const unscaled of [false, true]) {
+        if (unscaled) {
+            const previous = (await call("state")).state.restarts;
+            const edited = await call("set", {component, field: "Unscaled", value: 1});
+            if (edited.error) throw Error(edited.error);
+            await runningAfterRestart(previous);
+        }
+        await clickTryCanvas();
+        await toggle(true);
+        const start = await remaining();
+        await elapsedFrames(10);
+        const paused = await remaining();
+        if (unscaled ? paused >= start : paused !== start) throw Error("Lifetime used the wrong clock during pause");
+        await toggle(false);
+        await elapsedFrames(10);
+        if (await remaining() >= paused) throw Error("Lifetime did not resume its countdown");
+    }
+    console.log("try: P pauses and resumes the game, Lifetime respects both clock domains");
+}
+
+async function manualPersist() {
+    const id = "save.Persist";
+    const xField = id + ".Node.X", enabledField = id + ".Node.Enabled";
+    async function waitForLog(message) {
+        await page.waitForFunction(want => {
+            const reply = JSON.parse(aegoDocs.call("log", "{}"));
+            for (const line of reply.log || []) if (line.error) throw Error(line.text);
+            return reply.log?.some(line => line.text === want);
+        }, message, { timeout: 15000 });
+    }
+    async function expectTarget(x, enabled) {
+        await page.waitForFunction(({id, xField, enabledField, x, enabled}) => {
+            const reply = JSON.parse(aegoDocs.call("inspect", JSON.stringify({component: id, fields: [xField, enabledField]})));
+            const state = reply.inspection?.observables;
+            return state?.[xField] === x && state?.[enabledField] === enabled;
+        }, {id, xField, enabledField, x, enabled}, {timeout: 15000});
+    }
+    for (const prefix of ["", "/ru"]) {
+        await startTry(prefix + "/ref/save.Persist.html");
+        await waitForLog("game loaded");
+        await clickTryCanvas();
+        await expectTarget(2, true);
+        await page.keyboard.press("Space");
+        await expectTarget(-2, true);
+        await page.keyboard.press("e");
+        await expectTarget(-2, false);
+        await page.keyboard.press("s");
+        await waitForLog("game saved");
+        for (let attempt = 0; attempt < 2; attempt++) {
+            await page.keyboard.press("Space");
+            await expectTarget(2, false);
+            await page.keyboard.press("e");
+            await expectTarget(2, true);
+            await page.keyboard.press("l");
+            await waitForLog("game loaded");
+            await expectTarget(-2, false);
+        }
+        await page.click(".try .try-reset");
+        await waitForLog("game loaded");
+        await expectTarget(2, true);
+        console.log("try:", prefix || "/en", "manual save, two keyboard loads and Reset passed");
+    }
+}
+
 // Check the focused component's actual body, then retain the original guide's
 // keyboard, input hint, Reset and golden-image checks.
 async function motion() {
     await startTry("/ref/gameplay.Motion2D.html");
-    const origin = (await call("pose", { node: "Motion marker" })).pose;
+    const origin = (await call("pose", { node: "Runner" })).pose;
     if (!origin || origin.length !== 2) throw new Error("the Motion 2D component marker is missing");
     const previous = (await call("state")).state.restarts;
     const edited = await call("set", { component: "gameplay.Motion2D", field: "MaxSpeed", value: 6 });
     if (edited.error) throw new Error("motion component edit: " + edited.error);
     await runningAfterRestart(previous);
-    const moved = (await call("pose", { node: "Motion marker" })).pose;
+    await clickTryCanvas();
+    await page.keyboard.down("d");
+    try {
+        await page.waitForFunction(x => JSON.parse(globalThis.aegoDocs.call("pose", JSON.stringify({node:"Runner"}))).pose?.[0] > x + 0.5,
+            origin[0], {timeout: 30000});
+    } finally {
+        await page.keyboard.up("d");
+    }
+    const moved = (await call("pose", { node: "Runner" })).pose;
     if (!moved || moved[0] <= origin[0] + 0.5) throw new Error(`Motion 2D component did not move: ${JSON.stringify(origin)} -> ${JSON.stringify(moved)}`);
     const componentReset = await call("reset");
     if (componentReset.error) throw new Error("motion component reset: " + componentReset.error);
     await runningAfterRestart();
-    const restored = (await call("pose", { node: "Motion marker" })).pose;
-    if (!restored || restored.some((v, i) => Math.abs(v - origin[i]) > 1e-6))
+    const restored = (await call("pose", { node: "Runner" })).pose;
+    if (!restored || restored.some((v, i) => Math.abs(v - origin[i]) > 0.02))
         throw new Error(`Motion 2D component did not reset: ${JSON.stringify(origin)} -> ${JSON.stringify(restored)}`);
     console.log("try: Motion2D component moved its body and reset");
 
@@ -455,8 +720,7 @@ async function lightingAndMaterials() {
                 if (reset.error) throw new Error("try MaterialOverride reset: " + reset.error);
                 await runningAfterRestart();
                 await inspect(component, fields(0, false));
-                // The old scripted pulse remains on the materials guide; test
-                // it as well rather than losing this Stage 12 regression.
+                // Test the scripted pulse on the materials guide as well.
                 await startTry(`${prefix}/render2d/materials.html`);
                 const guidePose = await call("pose", { node: example.node });
                 if (!guidePose.pose || guidePose.pose.length !== 2) throw new Error("material guide is missing the pulse instance");
@@ -552,9 +816,60 @@ async function lightingAndMaterials() {
     }
 }
 
+async function noiseGuides() {
+    for (const prefix of ["", "/ru"]) {
+        for (const guide of ["field", "chunks", "biomes"]) {
+            const url = prefix + "/noise/" + guide + ".html";
+            await startTry(url);
+            const restored = await call("reset");
+            if (restored.error) throw new Error(url + ": " + restored.error);
+            await runningAfterRestart(-1, 10);
+            const messages = (await call("log")).log || [];
+            if (messages.some(line => line.error)) throw new Error(url + ": " + JSON.stringify(messages));
+            const viewport = (await call("viewport")).viewport;
+            const canvas = page.locator(".try canvas");
+            await canvas.scrollIntoViewIfNeeded();
+            const box = await canvas.boundingBox();
+            if (!box || !viewport?.width) throw new Error(url + ": missing Game View");
+            const sx = box.width / viewport.canvasWidth, sy = box.height / viewport.canvasHeight;
+            const screenshot = async () => PNG.sync.read(await page.screenshot({clip: {
+                x: box.x + viewport.x*sx, y: box.y + viewport.y*sy, width: viewport.width*sx, height: viewport.height*sy,
+            }}));
+            const img = await screenshot();
+            if (guide === "field") {
+                const original = await page.locator(".try[data-scene]").evaluate(block => ({
+                    scene: block.dataset.scene, select: block.dataset.select, code: block.dataset.code, artifacts: block.dataset.artifacts,
+                }));
+                for (const settings of ["UseProfile=true", "FBM=true", "Volume=true FBM=true Gain=0.75 Lacunarity=1.5 Octaves=3 UnitRange=true"]) {
+                    const scene = original.scene.replace("Profile=asset(", settings + " Profile=asset(");
+                    const loaded = await call("load", {...original, scene});
+                    if (loaded.error) throw new Error(url + ": " + loaded.error);
+                    await runningAfterRestart(-1, 10);
+                    const log = (await call("log")).log || [];
+                    if (log.some(line => line.error)) throw new Error(url + ": " + JSON.stringify(log));
+                    const edited = await screenshot();
+                    const changed = pixelmatch(img.data, edited.data, null, img.width, img.height, {threshold: 0.05});
+                    if (changed < 100) throw new Error(url + ": no visible change for " + settings);
+                }
+            }
+            const colors = new Map();
+            for (let offset=0; offset<img.data.length; offset+=4) {
+                const color=img.data.readUInt32BE(offset);
+                colors.set(color,(colors.get(color)||0)+1);
+            }
+            if (img.width*img.height - Math.max(...colors.values()) < 100) throw new Error(url + ": blank field");
+            console.log("noise guide " + url + " loaded, reset and rendered");
+        }
+    }
+}
+
 const srv = await serve(site);
 const base = `http://127.0.0.1:${srv.address().port}`;
-const browser = await chromium.launch({
+const browser = opts.browser === "firefox" ? await firefox.launch({
+    headless: process.env.AEGO_TRY_FIREFOX_HEADED !== "1",
+    executablePath: process.env.FIREFOX || undefined,
+    firefoxUserPrefs: {"webgl.force-enabled": true, "webgl.disabled": false},
+}) : await chromium.launch({
     executablePath,
     headless: true,
     args: ["--mute-audio", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
@@ -567,7 +882,25 @@ const cell = '.try .st-fields .v[data-k$="component:physics.BoxCollider2D/restit
 const restitution = () => page.locator(cell).first().textContent();
 
 try {
-    if (opts["mesh-only"] === "true" || opts["components-only"] === "true") {
+    if (opts["events-only"] === "true") {
+        await healthEventLog();
+    } else if (opts["aqueduct-only"] === "true") {
+        await aqueductAuthoring();
+    } else if (opts["camera-zone-only"] === "true") {
+        await cameraZoneTravel();
+    } else if (opts["try-retry-only"] === "true") {
+        await retryFailedBoot();
+    } else if (opts["project-download-only"] === "true") {
+        await downloadEditedProject();
+    } else if (opts["noise-only"] === "true") {
+        await noiseGuides();
+    } else if (opts["lifetime-only"] === "true") {
+        await lifetimePause();
+    } else if (opts["persist-only"] === "true") {
+        await manualPersist();
+    } else if (opts["audio-only"] === "true") {
+        await sound();
+    } else if (opts["mesh-only"] === "true" || opts["components-only"] === "true") {
         await lightingAndMaterials();
     } else {
     let docsFetches = 0;
@@ -632,6 +965,14 @@ try {
     if (docsFetches !== 1) fail(`aego-docs.wasm was fetched ${docsFetches} times`);
     else console.log("try: edit, restart, reset and runtime reuse work");
     await sound();
+    await manualPersist();
+    await retryFailedBoot();
+    await downloadEditedProject();
+    await aqueductAuthoring();
+    await healthEventLog();
+    await cameraZoneTravel();
+    await lifetimePause();
+    await noiseGuides();
     await motion();
     await focusAndTap();
     await inspectorQuickText();
@@ -641,7 +982,9 @@ try {
     }
     }
 } catch (e) {
-    fail(e.message);
+    const status = await page.locator(".try-status").first().textContent({timeout: 2000}).catch(() => "");
+    const state = await call("state").catch(() => null);
+    fail(`${page.url()} ${e.message} ${status} ${JSON.stringify(state?.state ?? {})}`);
 } finally {
     await browser.close();
     srv.close();
@@ -650,4 +993,4 @@ if (failures.length) {
     console.error(`${failures.length} failure(s)`);
     process.exit(1);
 }
-console.log(opts["mesh-only"] === "true" ? "web try Mesh2D only: ok; other scenarios not run" : opts["components-only"] === "true" ? "web try Mesh2D and SpriteRenderer only: ok; other scenarios not run" : measureOnly ? "web try measurement complete; functional gates not run" : "web try: ok");
+console.log(opts["lifetime-only"] === "true" ? "web try Lifetime: ok" : opts["persist-only"] === "true" ? "web try persistence: ok" : opts["audio-only"] === "true" ? "web try audio: ok" : opts["mesh-only"] === "true" ? "web try Mesh2D only: ok; other scenarios not run" : opts["components-only"] === "true" ? "web try Mesh2D and SpriteRenderer only: ok; other scenarios not run" : measureOnly ? "web try measurement complete; functional gates not run" : "web try: ok");

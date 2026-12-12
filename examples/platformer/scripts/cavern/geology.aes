@@ -1,0 +1,33 @@
+package cavern
+
+import (
+	"aego/noise"
+	"aego/tiles"
+)
+
+script OreVeins {
+	@export(tip="Density of copper veins in the basalt beneath the walkway")
+	var Profile AssetRef<NoiseProfile>
+
+	@persist
+	var column int = -13
+
+	func FixedUpdate(dt float) {
+		if column > 12 {
+			return
+		}
+		for y := 4; y < 10; y++ {
+			cell := tiles.GetTile(node, column, y)
+			if cell == 4 || cell == 5 {
+				tile := 4
+				if noise.SampleCell2(Profile, column, y, Vec2{0.5, 0.5}) > 0.52 {
+					tile = 5
+				}
+				if tile != cell {
+					tiles.SetCell(node, column, y, tile, 0)
+				}
+			}
+		}
+		column++
+	}
+}

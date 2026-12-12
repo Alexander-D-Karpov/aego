@@ -44,13 +44,17 @@ func (s *Scene) SetName(h NodeHandle, name string) string {
 	if name == "" {
 		name = "Node"
 	}
-	s.removeNameIndex(h, n)
 	unique := s.uniqueName(n.parent, name, h)
+	s.rename(h, n, unique)
+	s.emit(Event{Kind: EvNodeRenamed, Node: h, ID: n.id})
+	return unique
+}
+
+func (s *Scene) rename(h NodeHandle, n *nodeData, unique string) {
+	s.removeNameIndex(h, n)
 	n.name = s.interner.Intern(unique)
 	s.insertNameIndex(h, n)
 	s.touch()
-	s.emit(Event{Kind: EvNodeRenamed, Node: h, ID: n.id})
-	return unique
 }
 
 func (s *Scene) uniqueName(parent NodeHandle, name string, self NodeHandle) string {
@@ -212,4 +216,33 @@ func (s *Scene) Path(h NodeHandle) string {
 		sb.WriteString(parts[i])
 	}
 	return sb.String()
+}
+
+// PrepareRenames validates exact names for a single owner-thread publication.
+// Apply must follow a successful revision check without intervening mutations.
+// Call the returned notifier after all participating owners have committed.
+func (s *Scene) PrepareRenames(nodes []NodeHandle, name string) (apply func() func(), ok bool) {
+	events := make([]Event, 0, len(nodes))
+	parents := make(map[NodeHandle]bool, len(nodes))
+	for _, h := range nodes {
+		n, alive := s.node(h)
+		if !alive || n.has(flagPendingDestroy) || name == "" || parents[n.parent] || s.uniqueName(n.parent, name, h) != name {
+			return nil, false
+		}
+		parents[n.parent] = true
+		events = append(events, Event{Kind: EvNodeRenamed, Node: h, ID: n.id})
+	}
+	return func() func() {
+		for _, ev := range events {
+			n, _ := s.node(ev.Node)
+			s.rename(ev.Node, n, name)
+		}
+		return func() {
+			for _, ev := range events {
+				if s.ID(ev.Node) == ev.ID && s.Name(ev.Node) == name {
+					s.emit(ev)
+				}
+			}
+		}
+	}, true
 }

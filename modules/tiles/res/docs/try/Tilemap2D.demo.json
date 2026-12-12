@@ -1,0 +1,580 @@
+{
+  "version": 1,
+  "componentID": "tiles.Tilemap2D",
+  "demoID": "tiles.Tilemap2D.aqueduct",
+  "documentID": "tiles.Tilemap2D",
+  "scene": "tiles.Tilemap2D/try",
+  "identity": "dc77adcea53526237db37c3442b1c6039bd3fdaf04504c7f0459a8e9b71bf4aa",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "aef20000000000000000000000000002",
+    "aef20000000000000000000000000003",
+    "aef20000000000000000000000000004",
+    "ae900000000000000000000000000c01",
+    "aef20000000000000000000000000005",
+    "aef20000000000000000000000000006"
+  ],
+  "authorTools": [
+    {
+      "id": "paint",
+      "label": "Paint parapet"
+    },
+    {
+      "id": "lock",
+      "label": "Pin or unpin keystone"
+    },
+    {
+      "id": "elevation",
+      "label": "Bake elevation"
+    },
+    {
+      "id": "cave",
+      "label": "Bake cave"
+    },
+    {
+      "id": "tiled",
+      "label": "Import Tiled parapet"
+    },
+    {
+      "id": "ldtk",
+      "label": "Import LDtk sluice"
+    }
+  ],
+  "editableFields": [
+    "tiles.Tilemap2D.Opacity",
+    "tiles.Tilemap2D.CellSize",
+    "tiles.Tilemap2D.Origin",
+    "tiles.Tilemap2D.Tint",
+    "tiles.Tilemap2D.Projection",
+    "tiles.Tilemap2D.Filter",
+    "tiles.Tilemap2D.Blend",
+    "tiles.Tilemap2D.Sort",
+    "tiles.Tilemap2D.SortOrigin",
+    "tiles.Tilemap2D.Layer",
+    "tiles.Tilemap2D.Order",
+    "tiles.Tilemap2D.ChunkData",
+    "tiles.Tilemap2D.Material",
+    "tiles.Tilemap2D.Tileset",
+    "tiles.Tilemap2D.TerrainBakeData",
+    "tiles.Tilemap2D.IntGridData",
+    "tiles.Tilemap2D.LockedData",
+    "tiles.Tilemap2D.NoiseRecipe",
+    "tiles.Tilemap2D.NoiseBakeData",
+    "tiles.Tilemap2D.CaveBakeData",
+    "tiles.Tilemap2D.TiledImportData",
+    "tiles.Tilemap2D.LdtkImportData",
+    "tiles.Tilemap2D.NoiseProfile",
+    "tiles.Tilemap2D.OversizeMargin",
+    "tiles.Tilemap2D.TerrainPatterns"
+  ],
+  "actions": [
+    {
+      "id": "set-full-opacity",
+      "field": "tiles.Tilemap2D.Opacity",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.Opacity",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "stretch-columns",
+      "field": "tiles.Tilemap2D.CellSize",
+      "value": [
+        0.75,
+        1.25
+      ],
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.CellSize",
+          "equals": [
+            0.75,
+            1.25
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "move-grid",
+      "field": "tiles.Tilemap2D.Origin",
+      "value": [
+        1,
+        -1
+      ],
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.Origin",
+          "equals": [
+            1,
+            -1
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "change-masonry",
+      "field": "tiles.Tilemap2D.Tint",
+      "value": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.Tint",
+          "equals": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "project-diamond",
+      "field": "tiles.Tilemap2D.Projection",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.Projection",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "smooth-mortar",
+      "field": "tiles.Tilemap2D.Filter",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.Filter",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "additive-masonry",
+      "field": "tiles.Tilemap2D.Blend",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.Blend",
+          "equals": 2,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "batch-behind-marker",
+      "field": "tiles.Tilemap2D.Sort",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.Sort",
+          "equals": 0,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "raise-depth-origin",
+      "field": "tiles.Tilemap2D.SortOrigin",
+      "value": 6,
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.SortOrigin",
+          "equals": 6,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "overlay-marker",
+      "field": "tiles.Tilemap2D.Layer",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.Layer",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "lower-behind-marker",
+      "field": "tiles.Tilemap2D.Order",
+      "value": -128,
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.Order",
+          "equals": -128,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "clear-painted-cells",
+      "field": "tiles.Tilemap2D.ChunkData",
+      "value": "",
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.ChunkData",
+          "equals": "",
+          "changes": true
+        },
+        {
+          "observable": "tiles.Tilemap2D.Map.PaintedCells",
+          "equals": 0,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "lighten-with-material",
+      "field": "tiles.Tilemap2D.Material",
+      "value": "ae900000000000000000000000000c01",
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.Material",
+          "equals": "ae900000000000000000000000000c01",
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "place-limestone-keystone",
+      "field": "tiles.Tilemap2D.Tileset",
+      "value": "aef20000000000000000000000000004",
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.Tileset",
+          "equals": "aef20000000000000000000000000004",
+          "changes": true
+        },
+        {
+          "observable": "tiles.Tilemap2D.Map.CellTileset:0,-4",
+          "equals": "aef20000000000000000000000000004",
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      },
+      "keys": [
+        "B"
+      ],
+      "frames": 4
+    },
+    {
+      "author": "paint",
+      "id": "paint-aqueduct",
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.TerrainBakeData.SHA256",
+          "equals": "51dac97b0896c6181ad034cf71a34016e421641cdee6b512b5900e359ed39cf0",
+          "changes": true
+        },
+        {
+          "observable": "tiles.Tilemap2D.IntGridData.SHA256",
+          "equals": "7ae9087ac75e008c785c029d7a152b151e288364cf052b19560fee171f40bc0e",
+          "changes": true
+        },
+        {
+          "observable": "tiles.Tilemap2D.Map.CellTileset:0,-4",
+          "equals": "aef20000000000000000000000000002",
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 35,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "author": "lock",
+      "id": "lock-aqueduct",
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.LockedData.SHA256",
+          "equals": "5d981131839673547f5675dd61e749d8461fe6a9e906b949322963785e96015c",
+          "changes": true
+        },
+        {
+          "observable": "tiles.Tilemap2D.Map.KeystonePinned",
+          "equals": true,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "author": "elevation",
+      "id": "elevation-aqueduct",
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.NoiseRecipe.SHA256",
+          "equals": "b985fc56c5143eef4f750e289bc9d4d805d6486095c5f2b53759bd2ee2caa4b8",
+          "changes": true
+        },
+        {
+          "observable": "tiles.Tilemap2D.NoiseBakeData.SHA256",
+          "equals": "668db3e496aa713ca7d78a7d24220b99421264daf690f28ff382b10845d497c2",
+          "changes": true
+        },
+        {
+          "observable": "tiles.Tilemap2D.Map.LogicalCells",
+          "equals": 22,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 35,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "author": "cave",
+      "id": "cave-aqueduct",
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.CaveBakeData.SHA256",
+          "equals": "fc2ec079542950af7b6b2774cae10b990313a8a05d940c34aa5953bf7d571328",
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 35,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "author": "tiled",
+      "id": "tiled-aqueduct",
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.TiledImportData.SHA256",
+          "equals": "db152f058c606eb3d1eb86d249d7ea5cd92cc32c763596fbab9bfcf1577bfa06",
+          "changes": true
+        },
+        {
+          "observable": "tiles.Tilemap2D.Map.CellTileset:-5,-4",
+          "equals": "aef20000000000000000000000000002",
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 35,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "author": "ldtk",
+      "id": "ldtk-aqueduct",
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.LdtkImportData.SHA256",
+          "equals": "c841b7cd13d68a8e65b694f0d7b70e15dd31cacc08e8f1f8b53fd626367b20ca",
+          "changes": true
+        },
+        {
+          "observable": "tiles.Tilemap2D.Map.LogicalCells",
+          "equals": 3,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 35,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-noiseprofile",
+      "field": "tiles.Tilemap2D.NoiseProfile",
+      "value": "aef20000000000000000000000000006",
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.NoiseProfile",
+          "equals": "aef20000000000000000000000000006",
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "edit-oversizemargin",
+      "field": "tiles.Tilemap2D.OversizeMargin",
+      "value": [
+        34,
+        1
+      ],
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.OversizeMargin",
+          "equals": [
+            34,
+            1
+          ],
+          "changes": true
+        }
+      ],
+      "keys": [
+        "V"
+      ],
+      "frames": 4,
+      "visual": {
+        "minChangedPixels": 35,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-terrainpatterns",
+      "field": "tiles.Tilemap2D.TerrainPatterns",
+      "value": [
+        {
+          "value": 2,
+          "required": 0,
+          "forbidden": 0,
+          "tile": 2
+        }
+      ],
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.TerrainPatterns",
+          "equals": [
+            {
+              "value": 2,
+              "required": 0,
+              "forbidden": 0,
+              "tile": 2
+            }
+          ],
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "alternate-pattern-parapet",
+      "author": "paint",
+      "setup": [
+        {
+          "field": "tiles.Tilemap2D.TerrainPatterns",
+          "value": [
+            {
+              "value": 2,
+              "tile": 2
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.Map.KeystoneTile",
+          "equals": 2,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "ridge-profile",
+      "author": "elevation",
+      "setup": [
+        {
+          "field": "tiles.Tilemap2D.NoiseProfile",
+          "value": "aef20000000000000000000000000006"
+        }
+      ],
+      "expected": [
+        {
+          "observable": "tiles.Tilemap2D.Map.RecipeSeed",
+          "equals": "123",
+          "changes": true
+        }
+      ]
+    }
+  ],
+  "reset": "reset",
+  "languages": {
+    "en": {
+      "title": "Build an aqueduct from tiles",
+      "description": "The parapet, arches and pillars are painted cells on one tile layer spanning four chunks.",
+      "input": "Select the limestone TileSet and press B to place its keystone above the arches. Existing masonry retains its own tiles. Switch Filter to linear to soften the mortar. Compare the arches against the teal depth marker with Sort, Sort Origin, Layer and Order. Clear Chunk Data to remove the masonry. Reset restores the painted cells. Paint the parapet, pin the keystone or bake a cave, then use Undo. Bake elevation samples the selected Noise Profile. Import the supplied Tiled parapet or LDtk sluice and compare the editable cells. Press V and increase Oversize Margin X to 34 to see the beam anchored outside the camera."
+    },
+    "ru": {
+      "title": "Акведук из тайлов",
+      "description": "Парапет, арки и опоры нарисованы клетками одного слоя на стыке четырёх чанков.",
+      "input": "Выберите набор limestone в поле Tileset и нажмите B, чтобы поставить замковый камень над арками. У существующей кладки сохранится исходный набор. Переключите Filter на линейный, чтобы сгладить швы кладки. Измените Sort, Sort Origin, Layer и Order и посмотрите, какие арки перекрывают бирюзовую рейку. Очистите Chunk Data, чтобы убрать кладку. Сброс восстановит клетки. Нарисуйте парапет, закрепите замковый камень или запеките пещеру и нажмите Undo. Запекание высоты использует выбранный Noise Profile. Импортируйте парапет Tiled или шлюз LDtk и сравните клетки. Нажмите V и увеличьте Oversize Margin X до 34, чтобы увидеть балку с опорой за пределами камеры."
+    }
+  },
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
+}

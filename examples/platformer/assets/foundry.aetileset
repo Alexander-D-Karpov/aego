@@ -1,0 +1,51 @@
+tileset version=1 tileWidth=32 tileHeight=32 nextTileID=9 {
+  sources=[asset("908e375227434b08b5ffa003f3325ce8"), asset("f7d47c655feae599f3ad19ceb891518a"), asset("de51ee774e7c92c93c443b4d3498028a")]
+  tile id=1 {
+    name="Rail bed"
+    sprite=asset("908e375227434b08b5ffa003f3325ce8")
+    region=[0, 0, 32, 32]
+    collider closed=true { points=[0, 0, 1, 0, 1, 1, 0, 1] }
+  }
+  tile id=2 {
+    name="Rail joint"
+    sprite=asset("908e375227434b08b5ffa003f3325ce8")
+    region=[32, 0, 32, 32]
+    collider closed=true { points=[0, 0, 1, 0, 1, 1, 0, 1] }
+  }
+  tile id=3 {
+    name="Riveted rail"
+    sprite=asset("908e375227434b08b5ffa003f3325ce8")
+    region=[0, 0, 32, 32]
+    collider closed=true { points=[0, 0, 1, 0, 1, 1, 0, 1] }
+  }
+  tile id=4 {
+    name="Basalt"
+    sprite=asset("908e375227434b08b5ffa003f3325ce8")
+    region=[0, 32, 32, 32]
+    collider closed=true { points=[0, 0, 1, 0, 1, 1, 0, 1] }
+  }
+  tile id=5 {
+    name="Fractured basalt"
+    sprite=asset("908e375227434b08b5ffa003f3325ce8")
+    region=[32, 32, 32, 32]
+    collider closed=true { points=[0, 0, 1, 0, 1, 1, 0, 1] }
+  }
+  tile id=6 {
+    name="Gantry"
+    sprite=asset("908e375227434b08b5ffa003f3325ce8")
+    region=[32, 0, 32, 32]
+    collider closed=true { points=[0, 0, 1, 0, 1, 1, 0, 1] }
+  }
+  tile id=7 {
+    name="Signal lantern"
+    sprite=asset("f7d47c655feae599f3ad19ceb891518a")
+    anim domain=0 phase=0 hashSeed=true {
+      frame tile=7 durationMs=1600 {}
+      frame tile=8 durationMs=150 {}
+    }
+  }
+  tile id=8 {
+    name="Signal flare"
+    sprite=asset("de51ee774e7c92c93c443b4d3498028a")
+  }
+}

@@ -570,6 +570,8 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		p.graph(ui, i18n.Tr("editor.profiler.graph.game_sprites", "game sprites"), "", 0, 0, th.Selection, mGameSprites)
 		p.graph(ui, i18n.Tr("editor.profiler.graph.game_nodes", "game nodes"), "", 0, 0, th.Selection, mGameNodes)
 		widgets.LabelDim(ui, gameLine(&p.game))
+		sim := p.game.Simulation
+		widgets.LabelWrapped(ui, fmt.Sprintf(i18n.Tr("editor.profiler.fixed_budget", "Fixed speed ×%.2f   steps %d/%d planned   limit %d/frame   clamped %.3f s"), sim.EffectiveScale, sim.ExecutedSteps, sim.PlannedSteps, sim.MaxFixedSteps, sim.ClampedTime), true)
 		if p.hasScripts {
 			widgets.Separator(ui)
 			p.section(ui, i18n.Tr("editor.profiler.scripts", "Scripts"))

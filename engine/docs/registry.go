@@ -13,7 +13,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"aego/asset"
+	"aego/asset/trybundle"
 	"aego/engine/docs/democheck"
 	"aego/engine/module"
 	"aego/engine/res"
@@ -291,7 +291,7 @@ func Assemble(src Sources) *Registry {
 		Body: "Every code the compiler, the script runtime and the engine report, with what it means and how to fix it."})
 	if src.Bindings != nil {
 		r.bindings(src.Bindings, src.Owners)
-		r.valueTypes(src.Bindings, src.Owners)
+		r.valueTypes(src.Bindings, src.Owners, src.Schema)
 		r.handles(src.Bindings, src.Owners)
 		r.hostSignals(src.Bindings, src.Owners)
 	}
@@ -504,6 +504,36 @@ func exportName(s string) string {
 	return string(unicode.ToUpper(r)) + s[n:]
 }
 
+// nestedMembers uses the serialized schema names accepted by the typed Inspector bridge.
+func nestedMembers(reg *schema.Registry, field *schema.FieldDescriptor, prefix string, seen map[schema.TypeID]bool) []string {
+	if field.Struct == 0 || seen[field.Struct] {
+		return nil
+	}
+	td, ok := reg.ByID(field.Struct)
+	if !ok {
+		return nil
+	}
+	seen[field.Struct] = true
+	defer delete(seen, field.Struct)
+	if field.Kind == schema.KindList {
+		prefix += "[]"
+	}
+	var paths []string
+	for i := range td.Fields {
+		member := &td.Fields[i]
+		if !member.Flags.Has(schema.FlagEditor) && !td.Scripted(member) {
+			continue
+		}
+		path := prefix + "." + member.Name
+		if children := nestedMembers(reg, member, path, seen); len(children) > 0 {
+			paths = append(paths, children...)
+		} else {
+			paths = append(paths, path)
+		}
+	}
+	return paths
+}
+
 func (r *Registry) components(s *schema.Registry, m *manifest.Manifest) {
 	stub := StubPath(ComponentsStub)
 	for _, td := range s.Components() {
@@ -543,6 +573,7 @@ func (r *Registry) components(s *schema.Registry, m *manifest.Manifest) {
 			name := exportName(fd.Name)
 			sig := "field " + name
 			info := fieldInfo(td, fd, base, true)
+			info.Members = nestedMembers(s, fd, "", make(map[schema.TypeID]bool))
 			info.Index, info.Label = i, schema.Label(fd)
 			loc := Location{Stub: stub}
 			if mc != nil {
@@ -1071,7 +1102,7 @@ func (r *Registry) tryExtras(e *Entry, src module.DocSource, scenePath string) {
 	r.readDemoContract(e, src, scenePath)
 	base := strings.TrimSuffix(path.Clean(scenePath), TryExt)
 	if data, err := fs.ReadFile(src.FS, base+".aetry"); err == nil {
-		if _, err := asset.DecodeTryArtifacts(data); err != nil {
+		if _, err := trybundle.Decode(data); err != nil {
 			r.problems = append(r.problems, Problem{ID: e.ID, Error: true, Message: "try artifacts " + base + ".aetry: " + err.Error()})
 		} else {
 			e.TryArtifacts = data

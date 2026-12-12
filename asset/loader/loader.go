@@ -2,6 +2,7 @@ package loader
 
 import (
 	"bytes"
+	"io"
 
 	"aego/anim"
 	"aego/asset"
@@ -436,6 +437,10 @@ func (l *Loader) Table(id ids.AssetID) ([]byte, bool) {
 	return l.blob(id, asset.ArtTable)
 }
 
+func (l *Loader) TileSet(id ids.AssetID) ([]byte, bool) {
+	return l.blob(id, asset.ArtTileSet)
+}
+
 func (l *Loader) Audio(id ids.AssetID) ([]byte, bool) {
 	if data, ok := asset.BuiltinAudio(id); ok {
 		return data, true
@@ -517,6 +522,36 @@ func (l *Loader) Artifacts() vfs.FS {
 	return l.files
 }
 
+func (l *Loader) PrepareSceneRead(id ids.AssetID) (func() ([]byte, error), error) {
+	e, ok := l.entry(id)
+	if !ok || e.Kind != asset.ArtScene || l.files == nil {
+		return nil, errs.New(errs.AssetNotFound, "scene is unavailable", log.F("asset", id.String()))
+	}
+	a, ok := e.Artifact(asset.ArtScene)
+	if !ok {
+		return nil, errs.New(errs.AssetLoadFailed, "scene artifact is missing", log.F("asset", id.String()))
+	}
+	const maxBytes = 32 << 20
+	if a.Size > maxBytes {
+		return nil, errs.New(errs.AssetLoadFailed, "streamed scene exceeds size budget", log.F("asset", id.String()))
+	}
+	files := l.files
+	return func() ([]byte, error) {
+		f, err := files.Open(a.Path)
+		if err != nil {
+			return nil, err
+		}
+		defer f.Close()
+		size := f.Size()
+		if size <= 0 || size > maxBytes {
+			return nil, errs.New(errs.AssetLoadFailed, "streamed scene exceeds size budget or is empty", log.F("asset", id.String()))
+		}
+		buf := make([]byte, int(size))
+		_, err = io.ReadFull(f, buf)
+		return buf, err
+	}, nil
+}
+
 func (l *Loader) Scene(id ids.AssetID) ([]byte, bool) {
 	return l.blob(id, asset.ArtScene)
 }
@@ -582,6 +617,8 @@ func (l *Loader) Preload(list ...ids.AssetID) error {
 			_, ok = l.Shader(id)
 		case asset.ArtMaterial:
 			_, ok = l.Material(id)
+		case asset.ArtTileSet:
+			_, ok = l.TileSet(id)
 		}
 		if !ok {
 			return errs.New(errs.AssetLoadFailed, "asset failed to load", log.F("asset", id.String()), log.F("kind", string(e.Kind)))
@@ -644,7 +681,7 @@ func (l *Loader) prepare(e *asset.Entry) (staged, bool, error) {
 	case asset.ArtScript:
 		return staged{id: e.ID, kind: e.Kind}, true, nil
 	case asset.ArtSpriteRegion, asset.ArtScene, asset.ArtPrefab, asset.ArtPreset, asset.ArtData, asset.ArtTable, asset.ArtAudio, asset.ArtAnim, asset.ArtCtrl,
-		asset.ArtShader, asset.ArtShaderInclude, asset.ArtMaterial:
+		asset.ArtShader, asset.ArtShaderInclude, asset.ArtMaterial, asset.ArtTileSet:
 		art, ok := e.Artifact(e.Kind)
 		if !ok {
 			return staged{}, false, errs.New(errs.AssetBadArtifact, "entry has no artifact of its own kind", log.F("asset", e.ID.String()))
@@ -665,6 +702,11 @@ func (l *Loader) prepare(e *asset.Entry) (staged, bool, error) {
 		}
 		if e.Kind == asset.ArtSpriteRegion {
 			if _, err := asset.DecodeRegion(data); err != nil {
+				return staged{}, false, err
+			}
+		}
+		if e.Kind == asset.ArtTileSet {
+			if _, err := asset.DecodeTileSet(data); err != nil {
 				return staged{}, false, err
 			}
 		}
@@ -858,11 +900,12 @@ func (l *Loader) Close() {
 }
 
 var (
-	_ asset.Resolver     = (*Loader)(nil)
-	_ asset.Decoder      = (*Loader)(nil)
-	_ asset.DataSource   = (*Loader)(nil)
-	_ asset.AudioSource  = (*Loader)(nil)
-	_ asset.AnimSource   = (*Loader)(nil)
-	_ asset.CtrlSource   = (*Loader)(nil)
-	_ asset.NormalSource = (*Loader)(nil)
+	_ asset.Resolver      = (*Loader)(nil)
+	_ asset.Decoder       = (*Loader)(nil)
+	_ asset.DataSource    = (*Loader)(nil)
+	_ asset.AudioSource   = (*Loader)(nil)
+	_ asset.AnimSource    = (*Loader)(nil)
+	_ asset.CtrlSource    = (*Loader)(nil)
+	_ asset.NormalSource  = (*Loader)(nil)
+	_ asset.TileSetSource = (*Loader)(nil)
 )

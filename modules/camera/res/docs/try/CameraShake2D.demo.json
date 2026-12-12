@@ -4,22 +4,158 @@
   "demoID": "camera.CameraShake2D.rotation",
   "documentID": "camera.CameraShake2D",
   "scene": "camera.CameraShake2D/try",
-  "identity": "40c540791b5fac0378e6afe3cfda4a4a0353f0e4ef30bf652626b134ccabca09",
+  "identity": "d78aa97ac7b05da187ee55977f9d746c130a2a6a5969c5c71be3d2c7f0687693",
   "warmupFrames": 12,
-  "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["camera.CameraShake2D.MaxAngle"],
-  "actions": [{
-    "id": "enable-camera-rotation", "field": "camera.CameraShake2D.MaxAngle", "value": 0.5,
-    "expected": [
-      {"observable": "camera.CameraShake2D.MaxAngle", "equals": 0.5, "changes": true},
-      {"observable": "camera.CameraShake2D.Camera.Trauma", "equals": 1, "changes": false, "tolerance": 0.001}
-    ],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "dependencies": [
+    "ae900000000000000000000000000010"
+  ],
+  "editableFields": [
+    "camera.CameraShake2D.MaxAngle",
+    "camera.CameraShake2D.MaxOffset",
+    "camera.CameraShake2D.Frequency",
+    "camera.CameraShake2D.Exponent",
+    "camera.CameraShake2D.Decay"
+  ],
+  "actions": [
+    {
+      "id": "enable-camera-rotation",
+      "field": "camera.CameraShake2D.MaxAngle",
+      "value": 0.5,
+      "expected": [
+        {
+          "observable": "camera.CameraShake2D.MaxAngle",
+          "equals": 0.5,
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraShake2D.Camera.Trauma",
+          "equals": 0.75,
+          "changes": false,
+          "tolerance": 0.001
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "stop-translation",
+      "field": "camera.CameraShake2D.MaxOffset",
+      "value": [
+        0,
+        0
+      ],
+      "expected": [
+        {
+          "observable": "camera.CameraShake2D.MaxOffset",
+          "equals": [
+            0,
+            0
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "faster-vibration",
+      "field": "camera.CameraShake2D.Frequency",
+      "value": 11,
+      "expected": [
+        {
+          "observable": "camera.CameraShake2D.Frequency",
+          "equals": 11,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "soften-partial-hit",
+      "field": "camera.CameraShake2D.Exponent",
+      "value": 4,
+      "expected": [
+        {
+          "observable": "camera.CameraShake2D.Exponent",
+          "equals": 4,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "let-hit-decay",
+      "field": "camera.CameraShake2D.Decay",
+      "value": 8,
+      "expected": [
+        {
+          "observable": "camera.CameraShake2D.Decay",
+          "equals": 8,
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraShake2D.Camera.Trauma",
+          "equals": 0,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "add-second-hit",
+      "keys": [
+        "Space"
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "camera.CameraShake2D.Camera.Trauma",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraShake2D.Method.Count:Add",
+          "equals": 2,
+          "changes": true
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Rotate the shaken view", "description": "A single full hit is held with zero Decay. The landmarks stay still; the camera's zero Max Angle initially prevents rotation.", "input": "Change Max Angle from 0 to 0.5 radians to see the view shake. Reset restores the still view. Reduced-motion settings can suppress shake."},
-    "ru": {"title": "Поворот вида при тряске", "description": "Один сильный удар сохраняется при нулевом затухании. Ориентиры неподвижны; нулевой Max Angle сначала не даёт камере вращаться.", "input": "Измените Max Angle с 0 до 0,5 радиана, чтобы увидеть тряску вида. «Сброс» вернёт неподвижный вид. Настройка уменьшения движения может отключить тряску."}
+    "en": {
+      "title": "Tune a camera impact",
+      "description": "A three-quarter-strength impact moves the camera past stationary landmarks. Decay starts at zero so you can compare settings at the same strength.",
+      "input": "Set Max Offset to zero to stop translation or raise Max Angle to add rotation. Try Frequency 11 for a faster shake, Exponent 4 for a gentler partial hit, or Decay 8 to let the shake die away. Focus the game and press Space to add another quarter-strength hit. Reduced motion can suppress the camera effect."
+    },
+    "ru": {
+      "title": "Настройка удара по камере",
+      "description": "Импульс силой 0,75 смещает камеру относительно неподвижных ориентиров. Начальное затухание равно нулю, поэтому параметры можно сравнивать при одинаковой силе.",
+      "input": "Обнулите Max Offset, чтобы убрать смещение, или увеличьте Max Angle для поворота. Попробуйте Frequency 11 для более быстрой тряски, Exponent 4 для ослабления небольших ударов и Decay 8 для затухания. Щёлкните по игре и нажмите пробел, чтобы добавить импульс 0,25. Режим уменьшенного движения может подавить эффект."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
 }

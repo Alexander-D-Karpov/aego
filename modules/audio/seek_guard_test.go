@@ -22,8 +22,7 @@ func guardedSeekFixture(t *testing.T, stream bool) (*Module, *mix.Mixer, *Clip) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Bytes after the WAV container's declared end keep the PCM fixture small
-	// while requiring several owner-thread verification steps.
+	// Extra bytes after the WAV container require several verification steps without enlarging the PCM fixture.
 	a.Data = append(bytes.Clone(a.Data), make([]byte, 3*previewSeekHashChunk)...)
 	res := &previewLifecycleResolver{id: id, raw: asset.EncodeAudio(a)}
 	clip, err := m.Clip(res, id)

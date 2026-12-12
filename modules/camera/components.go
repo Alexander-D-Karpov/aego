@@ -137,7 +137,7 @@ func validateShake(ctx module.ValidateContext, _ *CameraShake2D) []problems.Diag
 
 func validateZone(ctx module.ValidateContext, z *CameraZone2D) []problems.Diagnostic {
 	var out []problems.Diagnostic
-	if z.Camera.IsZero() && !scene.Has[VirtualCamera2D](ctx.Scene, ctx.Node) {
+	if zoneCamera(ctx.Scene, ctx.Node, z).IsZero() {
 		out = append(out, diag(CodeNoCamera, problems.Warning, "Camera Zone 2D needs a Camera or a Virtual Camera 2D on the same node"))
 	}
 	if empty(z.Area) {

@@ -1,0 +1,9 @@
+#pragma aego abi 1
+#pragma domain mesh2d
+#include "engine/sprite.glsl"
+void fragment() {
+    float edge = min(min(aego_uv.x, aego_uv.y), 1.0 - aego_uv.x - aego_uv.y);
+    float fill = smoothstep(0.0, max(fwidth(edge) * 1.5, 0.003), edge);
+    vec4 surface = aego_sample();
+    aego_out = vec4(mix(vec3(1.0, 0.84, 0.4) * surface.a, surface.rgb * 0.45, fill), surface.a);
+}

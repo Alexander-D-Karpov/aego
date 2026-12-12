@@ -53,6 +53,7 @@ data/... -> "data*", semantic, the data module ID equals the artifact kind and d
 data/... -> "DAT*", semantic, the core data package reports the field checks DAT002 and DAT003 that the data module's validators publish (D256)
 save/... -> "save", semantic, the save module ID equals the document head of .aesave files (D262)
 contracts/persistence -> "save.*", semantic, the persistence contract names the save module's service, host and store IDs (D259)
+contracts/persistence/level_objects.go -> "spawn", semantic, a persisted parent reference identifies the spawned ancestor by its saved node ID
 contracts/persistence -> "spawn.service", semantic, the persistence contract names the spawn service it reads through persistence.Spawner (D260)
 asset/... -> "data", semantic, the artifact kind and importer ID of .aedata files equal the data module ID (D252)
 

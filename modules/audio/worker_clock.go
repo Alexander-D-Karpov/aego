@@ -5,9 +5,7 @@ import (
 	"time"
 )
 
-// workerQuietClock advances only during an explicitly silent output interval.
-// Its fractional frame is retained across updates and rate changes. The owner
-// serializes calls and queues the returned frames at the same command boundary.
+// workerQuietClock retains silent fractional frames across rate changes; the owner serializes calls and queues at the same command boundary.
 type workerQuietClock struct {
 	at        time.Time
 	rate      int64

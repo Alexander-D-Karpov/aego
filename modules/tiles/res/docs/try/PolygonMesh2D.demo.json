@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "componentID": "tiles.PolygonMesh2D",
+  "demoID": "tiles.PolygonMesh2D.generate-collision",
+  "documentID": "tiles.PolygonMesh2D",
+  "scene": "tiles.PolygonMesh2D/try",
+  "identity": "1f0372b6478df6288efc9c7df64ee1f8d3ec9068e05558462d8148e6a87eec98",
+  "dependencies": [],
+  "editableFields": [
+    "tiles.PolygonMesh2D.GenerateCollision",
+    "tiles.PolygonMesh2D.Vertices",
+    "tiles.PolygonMesh2D.NextVertexID"
+  ],
+  "actions": [
+    {
+      "id": "enable-collision",
+      "field": "tiles.PolygonMesh2D.GenerateCollision",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "tiles.PolygonMesh2D.GenerateCollision",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "tiles.PolygonMesh2D.Geometry.Contours",
+          "equals": 3,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "triangular-flag",
+      "field": "tiles.PolygonMesh2D.Vertices",
+      "value": [
+        {
+          "id": 1,
+          "position": [
+            -3,
+            -1
+          ],
+          "uv": [
+            0,
+            0
+          ],
+          "color": [
+            0.1,
+            0.7,
+            0.5,
+            1
+          ]
+        },
+        {
+          "id": 2,
+          "position": [
+            3,
+            0
+          ],
+          "uv": [
+            1,
+            0.5
+          ],
+          "color": [
+            1,
+            0.75,
+            0.1,
+            1
+          ]
+        },
+        {
+          "id": 3,
+          "position": [
+            -3,
+            1
+          ],
+          "uv": [
+            0,
+            1
+          ],
+          "color": [
+            0.4,
+            0.3,
+            0.9,
+            1
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "tiles.PolygonMesh2D.Geometry.VertexCount",
+          "equals": 3,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "allocate-vertex",
+      "field": "tiles.PolygonMesh2D.NextVertexID",
+      "value": 20,
+      "expected": [
+        {
+          "observable": "tiles.PolygonMesh2D.Geometry.SecondVertexID",
+          "equals": 20,
+          "changes": true
+        },
+        {
+          "observable": "tiles.PolygonMesh2D.Method.Count:SplitEdge",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "X"
+          ],
+          "frames": 4
+        }
+      ]
+    }
+  ],
+  "reset": "reset",
+  "languages": {
+    "en": {
+      "title": "Polygon mesh collision generation",
+      "description": "Five colored vertices form a concave flag. The renderer interpolates their colors across the triangles.",
+      "input": "Enable Generate Collision to expose decomposed convex contours to 2D physics. Reset disables it again. Edit Vertices to reshape the flag. Set Next Vertex ID to 20 and press X to split the first edge. The new vertex retains its interpolated color and UV."
+    },
+    "ru": {
+      "title": "Генерация коллизий полигона",
+      "description": "Пять цветных вершин образуют флаг с выемкой. Цвет внутри каждого треугольника интерполируется между вершинами.",
+      "input": "Включите Generate Collision, чтобы передать выпуклые контуры в 2D-физику. «Сброс» снова отключит генерацию. Измените Vertices, чтобы придать флагу другую форму. Задайте Next Vertex ID = 20 и нажмите X для разделения первого ребра. Новая вершина получит интерполированные цвет и UV."
+    }
+  },
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
+}

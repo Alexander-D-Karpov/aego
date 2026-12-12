@@ -14,9 +14,7 @@ type performanceClock struct {
 	frequency int64
 }
 
-// Go's Windows monotonic clock uses interrupt time, whose resolution can be
-// coarser than a mix block. QPC measures those blocks without inventing a
-// minimum duration. Keep a Go clock reading as a fallback if QPC fails.
+// mixTimer uses QPC for sub-block resolution and falls back to Go's coarser Windows monotonic clock.
 type mixTimer struct {
 	start time.Time
 	ticks int64
@@ -40,8 +38,7 @@ func newPerformanceClock() performanceClock {
 
 func performanceTicks() (int64, bool) {
 	var ticks int64
-	// SyscallN keeps the pointer alive for the call without forcing a heap
-	// allocation for each block, unlike LazyProc.Call.
+	// SyscallN keeps the pointer alive without LazyProc.Call's per-block heap allocation.
 	ok, _, _ := syscall.SyscallN(perfClock.counter, uintptr(unsafe.Pointer(&ticks)))
 	return ticks, ok != 0 && ticks >= 0
 }
@@ -63,8 +60,7 @@ func (t mixTimer) elapsed() time.Duration {
 	return time.Since(t.start)
 }
 
-// counterDuration converts a difference of counter readings, not an absolute
-// uptime, to avoid overflow. Saturate if the elapsed time exceeds Duration.
+// counterDuration converts a counter difference rather than uptime and saturates if Duration overflows.
 func counterDuration(ticks, frequency int64) time.Duration {
 	if ticks <= 0 || frequency <= 0 {
 		return 0

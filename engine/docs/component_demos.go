@@ -41,11 +41,34 @@ func (r *Registry) ComponentDemos() []democheck.Component {
 			c.Identity = hex.EncodeToString(sum[:])
 		}
 		for _, field := range r.entries {
-			if field.Kind == Field && field.Field != nil && field.Parent == e.ID {
+			if field.Parent != e.ID {
+				continue
+			}
+			switch field.Kind {
+			case Method:
+				c.Methods = append(c.Methods, strings.TrimSuffix(field.ID, "()"))
+			case Signal:
+				c.Signals = append(c.Signals, field.ID)
+			case Field:
+				if field.Field == nil {
+					continue
+				}
 				c.Fields = append(c.Fields, field.ID)
+				if len(field.Field.Members) > 0 {
+					if c.Members == nil {
+						c.Members = map[string][]string{}
+					}
+					c.Members[field.ID] = field.Field.Members
+				}
+				if field.Field.Runtime {
+					c.RuntimeFields = append(c.RuntimeFields, field.ID)
+				}
 			}
 		}
+		sort.Strings(c.Methods)
+		sort.Strings(c.Signals)
 		sort.Strings(c.Fields)
+		sort.Strings(c.RuntimeFields)
 		out = append(out, c)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })

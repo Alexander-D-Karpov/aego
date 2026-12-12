@@ -56,10 +56,7 @@ type remoteState struct {
 	fromLink bool
 }
 
-// RequestExampleLink routes an OS URL request to the ordinary, explicit remote
-// confirmation. Both scene and project links open an isolated editable project;
-// neither imports into the current project nor starts Play. No URL parameter
-// can choose a filesystem path, invoke a command or approve its own origin.
+// RequestExampleLink requests confirmation for an isolated project, without starting Play or letting URL parameters choose paths, commands or origin approval.
 func (l *Launcher) RequestExampleLink(raw string) error {
 	link, err := remoteexample.ParseLink(raw)
 	if err != nil {
@@ -78,9 +75,7 @@ func (l *Launcher) RequestExampleLink(raw string) error {
 	return nil
 }
 
-// AwaitingExampleConfirmation lets the host defer unrelated automatic network
-// work for a freshly opened protocol request. Explicit user actions remain
-// separate, and an already running job cannot be canceled retroactively.
+// AwaitingExampleConfirmation defers unrelated automatic network work, not explicit actions or already running jobs.
 func (l *Launcher) AwaitingExampleConfirmation() bool {
 	return l.remote.fromLink && l.remote.pending != nil
 }

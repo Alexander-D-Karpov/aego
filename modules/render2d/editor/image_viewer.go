@@ -30,8 +30,9 @@ type imagesEditor struct {
 }
 
 type imagePanel struct {
-	owner *imagesEditor
-	doc   *document.AssetDocument
+	owner               *imagesEditor
+	doc                 *document.AssetDocument
+	historyClosePending bool
 }
 
 type imageSections struct {
@@ -108,6 +109,9 @@ func (s *imagesEditor) tick() {
 			continue
 		}
 		v.poll(s.ctx, d)
+		if v.closeAfterSave && !v.currentMetadata(d) {
+			v.pendingSave, v.closeAfterSave = false, false
+		}
 		if v.closeAfterSave && !v.pendingSave && !d.Dirty() {
 			(&imagePanel{owner: s, doc: d}).close(false)
 			continue
@@ -124,7 +128,33 @@ func (s *imagesEditor) tick() {
 
 func (p *imagePanel) RequestClose() {
 	s, d := p.owner, p.doc
-	if !d.Dirty() {
+	if s == nil || s.ctx == nil || s.ctx.Docs == nil || d == nil || s.ctx.Docs.AssetDocument(d.Asset) != d {
+		return
+	}
+	unchanged := s.ctx.GuardTextAssetClose(d)
+	if unchanged == nil {
+		s.ctx.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
+		return
+	}
+	if d.HasVolatileHistory() {
+		if p.historyClosePending {
+			return
+		}
+		p.historyClosePending = true
+		s.ctx.AskDiscardAssetHistory(d, unchanged, func(discard bool) {
+			p.historyClosePending = false
+			if discard {
+				p.close(true)
+			}
+		})
+		return
+	}
+	dirty := d.Dirty()
+	if !unchanged() {
+		s.ctx.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
+		return
+	}
+	if !dirty {
 		p.close(false)
 		return
 	}
@@ -132,14 +162,25 @@ func (p *imagePanel) RequestClose() {
 		Message: i18n.Tr("editor.image.close_message", "Save the metadata changes to {path} before closing?", i18n.Str("path", d.Path)),
 		Buttons: []string{i18n.Tr("editor.image.save", "Save settings"), i18n.Tr("editor.image.discard", "Discard changes"), i18n.Tr("editor.image.cancel", "Cancel")},
 		Then: func(choice int) {
+			if (choice == 0 || choice == 1) && !unchanged() {
+				s.ctx.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
+				return
+			}
 			switch choice {
 			case 0:
 				v := s.state(d)
+				if !unchanged() {
+					s.ctx.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
+					return
+				}
 				v.closeAfterSave = true
 				// The ordinary Save command validates/imports the source. Keep the
 				// tab visible if validation is asynchronous or a conflict remains.
 				v.save(s.ctx, d)
-				if !d.Dirty() {
+				if v.closeAfterSave && !v.currentMetadata(d) {
+					v.pendingSave, v.closeAfterSave = false, false
+				}
+				if v.closeAfterSave && !d.Dirty() {
 					p.close(false)
 				}
 			case 1:
@@ -150,15 +191,29 @@ func (p *imagePanel) RequestClose() {
 
 func (p *imagePanel) close(force bool) {
 	s, d := p.owner, p.doc
-	if err := s.ctx.Docs.CloseAsset(d.Asset, force); err != nil {
+	if s == nil || s.ctx == nil || s.ctx.Docs == nil || d == nil || s.ctx.Docs.AssetDocument(d.Asset) != d {
+		return
+	}
+	manager := s.ctx.Docs
+	if err := manager.CloseAsset(d.Asset, force); err != nil {
 		s.ctx.Notify(context.LevelError, err.Error())
 		return
 	}
 	if v, ok := d.View.(*imageState); ok {
-		v.close(s.ctx)
+		var current *imageState
+		if s.ctx.Docs != nil {
+			if reopened := s.ctx.Docs.AssetDocument(d.Asset); reopened != nil {
+				current, _ = reopened.View.(*imageState)
+			}
+		}
+		if current != v {
+			v.close(s.ctx)
+			if s.states[d.ID] == v {
+				delete(s.states, d.ID)
+			}
+		}
 	}
-	delete(s.states, d.ID)
-	s.reg.ClosePanel(p.ID())
+	s.reg.CloseDocumentPanel(p.ID(), d)
 }
 
 func (p *imagePanel) Draw(f *services.Frame, area mathx.Rect) {

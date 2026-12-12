@@ -1,14 +1,68 @@
 package demo
 
-// The color changes only on the actual Collected signal, not by reading Tag.
+import (
+    "aego/debug"
+    "aego/input"
+    "aego/scene"
+)
+
 script PickupIndicator {
+    @export var Settings NodeRef
+    @export var Item AssetRef<Prefab>
+    @export var Walker NodeRef
+
+    var active NodeRef
     var collected Connection
+    var score int
+
+    func SpawnItem() {
+        active = scene.Spawn(Item, Vec2{0, 0})
+        settings := Settings.Get<Pickup2D>()
+        pickup := active.Get<Pickup2D>()
+        pickup.Area = settings.Area
+        pickup.Tag = settings.Tag
+        pickup.Once = settings.Once
+        pickup.Despawn = settings.Despawn
+        collected = pickup.Collected.Connect(OnCollected)
+    }
 
     func Ready() {
-        collected = node.Get<Pickup2D>().Collected.Connect(OnCollected)
+        SpawnItem()
     }
 
     func OnCollected(by NodeRef) {
+        score += 1
         node.Get<SpriteRenderer>().Tint = Color{0.05, 0.8, 0.25, 1}
+    }
+
+    func FixedUpdate(dt float) {
+        p := Walker.WorldPosition()
+        if input.Down(input.KeyA) && p.X > -8 {
+            Walker.SetPosition(Vec2{p.X - 6 * dt, p.Y})
+        } else if input.Down(input.KeyD) && p.X < 8 {
+            Walker.SetPosition(Vec2{p.X + 6 * dt, p.Y})
+        }
+    }
+
+    func Update(dt float) {
+        if input.KeyPressed(input.KeyJ) && !Settings.Enabled() {
+            if active.IsAlive() { active.SetEnabled(false) }
+            active = Settings
+            active.SetEnabled(true)
+            collected = active.Get<Pickup2D>().Collected.Connect(OnCollected)
+        }
+        white := Color{1, 1, 1, 1}
+        debug.Text(Vec2{-3, -3}, "Collected x " + string(score), white)
+        if !active.IsAlive() {
+            node.SetPosition(Vec2{2, 2})
+            debug.Text(Vec2{-3, 3}, "Destroyed", white)
+        } else if !active.Enabled() {
+            node.SetPosition(Vec2{-2, 2})
+            debug.Text(Vec2{-3, 3}, "Despawn", white)
+        } else {
+            node.SetPosition(Vec2{0, 2})
+            a := active.Get<Pickup2D>().Area
+            debug.Rect(a, Color{1, 0.8, 0.2, 1})
+        }
     }
 }

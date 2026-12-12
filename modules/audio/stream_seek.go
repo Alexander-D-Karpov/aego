@@ -46,8 +46,7 @@ type pendingStreamReplacement struct {
 	prepared  *preparedStreamSeek
 }
 
-// Only the module owner thread touches this state. At most one preparation,
-// one queued replacement and two retiring feeders can exist at a time.
+// The owner thread allows at most one preparation, one queued replacement and two retiring feeders.
 type previewStreamSeek struct {
 	guard    *previewSeekGuard
 	request  *streamSeekRequest
@@ -100,12 +99,7 @@ func (q *previewStreamSeek) busy() bool {
 	return q.blocked || q.guard != nil || q.request != nil || q.pending != nil || q.draining[0] != nil || q.draining[1] != nil
 }
 
-// SeekPreviewStream prepares a bounded, private stream in the background for a
-// source-relative frame of the current streaming preview. One request at a time
-// is allowed; callers can retry after PreviewStreamSeekPending becomes false.
-// A nil error means preparation was requested, not that the mixer or output has
-// moved. Already buffered output cannot be removed without affecting other voices.
-// All preview methods are called on the module owner thread.
+// SeekPreviewStream requests one private source-frame seek on the owner thread; nil means requested, buffered output remains, and pending must clear before retry.
 func (m *Module) SeekPreviewStream(frame int64) error {
 	if m == nil || m.mixer == nil || !m.mixer.Live(m.preview) || m.previewArtifact == nil ||
 		m.previewRate > 0 || !m.previewArtifact.Stream {
@@ -115,8 +109,7 @@ func (m *Module) SeekPreviewStream(frame int64) error {
 	if q.busy() {
 		return errors.New("audio: the previous stream seek is still finishing")
 	}
-	// Starting the request advances the epoch once. Never capture the
-	// saturated value: it cannot distinguish later preview actions.
+	// Starting advances the epoch; the saturated value cannot distinguish later actions.
 	if m.PreviewEpoch() >= ^uint64(0)-1 {
 		return errors.New("audio: preview generation is exhausted")
 	}
@@ -135,8 +128,7 @@ func (m *Module) SeekPreviewStream(frame int64) error {
 	return nil
 }
 
-// startStreamSeek takes ownership of an already checked private snapshot. The
-// caller must validate the preview generation and make sure no seek is active.
+// startStreamSeek owns a checked snapshot; the caller validates its generation and excludes concurrent seeks.
 func (m *Module) startStreamSeek(frame int64, copyArtifact asset.AudioArtifact) {
 	q := &m.streamSeek
 	ctx, cancel := context.WithCancel(context.Background())
@@ -153,8 +145,7 @@ func (m *Module) startStreamSeek(frame int64, copyArtifact asset.AudioArtifact) 
 				result.err = fmt.Errorf("audio: stream seek worker panicked: %v", value)
 			}
 			if result.prepared != nil {
-				// A cancelled request must stop its feeder even if the owner never
-				// polls another frame (for example after shutdown).
+				// Stop a cancelled feeder even if shutdown prevents another owner-thread poll.
 				result.detach = context.AfterFunc(r.ctx, result.prepared.cancel)
 			}
 			r.artifact.Data = nil
@@ -164,17 +155,12 @@ func (m *Module) startStreamSeek(frame int64, copyArtifact asset.AudioArtifact) 
 	}()
 }
 
-// PreviewStreamSeekPending remains true during a guarded preview seek,
-// preparation, mixer acknowledgement and bounded feeder cleanup. Guarded
-// memory seeks may also be pending while their source snapshot is verified.
-// It does not mean that audio output has drained.
+// PreviewStreamSeekPending covers memory/stream guards, preparation, acknowledgement and cleanup, not output drain.
 func (m *Module) PreviewStreamSeekPending() bool {
 	return m != nil && m.streamSeek.busy()
 }
 
-// TakePreviewStreamSeekError returns and clears a background preparation or
-// replacement error. Cancellation due to another accepted preview action is not
-// reported as an error.
+// TakePreviewStreamSeekError returns and clears the background error; cancellation by another accepted preview action is not an error.
 func (m *Module) TakePreviewStreamSeekError() error {
 	if m == nil {
 		return nil
@@ -235,8 +221,7 @@ func (m *Module) pollStreamSeek() {
 			}
 		default:
 		}
-		// Detach cancellation before transferring ownership. A callback that
-		// has already started makes the result stale instead of guessing.
+		// Detach cancellation before transfer; an already-started callback makes the result stale.
 		if result.detach == nil || !result.detach() {
 			m.discardStreamSeek(result)
 			return

@@ -6,7 +6,9 @@ scene version=1 {
       scale=[1, 1]
     }
     component "gameplay.Hurtbox2D" version=1 {
+      health=node("474d5030303600000000000000000002")
       area=[-0.5, -0.5, 1, 1]
     }
   }
+  node "474d5030303600000000000000000002" name="Empty owner" {}
 }

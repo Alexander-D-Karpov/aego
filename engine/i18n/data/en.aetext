@@ -56,6 +56,9 @@ messages version=1 lang=en {
   msg "api.aego/audio.ListenerPosition" {
     text="Returns the last effective listener position in world space, or zero outside Play. It includes the camera fallback when no listener is active."
   }
+  msg "api.aego/audio.MixerBusGain" {
+    text="Returns the current gain of a mixer bus after gain ramps and mixing layers, or zero when no mixer is active."
+  }
   msg "api.aego/audio.Music" {
     text="Loops a clip on the music bus, crossfading from the music that played over seconds."
   }
@@ -359,6 +362,9 @@ messages version=1 lang=en {
   msg "api.aego/data.AudioEvent" {
     text="AudioEvent is an audio event asset."
   }
+  msg "api.aego/data.NoiseProfile" {
+    text="NoiseProfile configures a deterministic positional field."
+  }
   msg "api.aego/debug.Arrow" {
     text="Draws an arrow from one point to another."
   }
@@ -370,6 +376,18 @@ messages version=1 lang=en {
   }
   msg "api.aego/debug.Cross" {
     text="Draws a cross of the given size in world units."
+  }
+  msg "api.aego/debug.DrawCircle" {
+    text="Draws a circle that fades over ttl seconds; unscaled uses real time."
+  }
+  msg "api.aego/debug.DrawLine" {
+    text="Draws a line that fades over ttl seconds; unscaled uses real time."
+  }
+  msg "api.aego/debug.DrawRect" {
+    text="Draws a rectangle that fades over ttl seconds; unscaled uses real time."
+  }
+  msg "api.aego/debug.DrawText" {
+    text="Draws a label that fades over ttl game seconds."
   }
   msg "api.aego/debug.Line" {
     text="Draws a line in world units. It lasts one frame unless Pen sets a lifetime."
@@ -388,6 +406,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/debug.Rect" {
     text="Draws a rectangle outline."
+  }
+  msg "api.aego/debug.Shape" {
+    text="Draws the current contours of a named 2D shape in world space. An empty key draws every shape on the node."
   }
   msg "api.aego/debug.Text" {
     text="Draws a label at a world position; it keeps its screen size at any zoom."
@@ -953,8 +974,35 @@ messages version=1 lang=en {
   msg "api.aego/math.Trunc" {
     text="Drops the fractional part of x."
   }
+  msg "api.aego/noise.FBM2" {
+    text="Samples signed v1 fBM at a 2D lattice position."
+  }
+  msg "api.aego/noise.FBM3" {
+    text="Samples signed v1 fBM at a 3D lattice position."
+  }
+  msg "api.aego/noise.Perlin2" {
+    text="Samples signed v1 Perlin at a 2D lattice position."
+  }
+  msg "api.aego/noise.Perlin3" {
+    text="Samples signed v1 Perlin at a 3D lattice position."
+  }
+  msg "api.aego/noise.Sample2" {
+    text="Applies a 2D NoiseProfile to a position."
+  }
+  msg "api.aego/noise.Sample3" {
+    text="Applies a 3D NoiseProfile to a position."
+  }
+  msg "api.aego/noise.SampleCell2" {
+    text="Samples a 2D profile without narrowing global cell coordinates to float32."
+  }
+  msg "api.aego/noise.SampleCell3" {
+    text="Samples a 3D profile without narrowing global cell coordinates to float32."
+  }
   msg "api.aego/particles.Enabled" {
     text="Reports whether this world presents particle effects."
+  }
+  msg "api.aego/particles.PreviewReducedMotion" {
+    text="Preview reduced-motion particle policies in this world. The user preference remains effective."
   }
   msg "api.aego/particles.SetEnabled" {
     text="Turns particles on or off in this Play world. Turning them off clears current effects."
@@ -1198,6 +1246,24 @@ messages version=1 lang=en {
   }
   msg "api.aego/testing.True" {
     text="Fails the test with msg when v is false."
+  }
+  msg "api.aego/tiles.CellToWorld" {
+    text="Converts cell coordinates (x, y) to world position."
+  }
+  msg "api.aego/tiles.GetIntGrid" {
+    text="Returns the logical IntGrid value at a cell, including generated terrain and local edits."
+  }
+  msg "api.aego/tiles.GetTile" {
+    text="Returns the TileID at cell (x, y), or 0 if empty."
+  }
+  msg "api.aego/tiles.HasTag" {
+    text="Reports whether the tile at (x, y) carries the given tag."
+  }
+  msg "api.aego/tiles.SetCell" {
+    text="Sets a cell in the node's Tilemap2D layer (0 clears the cell)."
+  }
+  msg "api.aego/tiles.WorldToCell" {
+    text="Converts a world position to integer cell coordinates (X, Y)."
   }
   msg "api.aego/time.Delta" {
     text="Returns the game seconds since the previous frame: real time × Scale, 0 while paused. Inside FixedUpdate it is the fixed step."
@@ -1736,6 +1802,54 @@ messages version=1 lang=en {
   msg "api.render2d.PostProcess.SetVec4" {
     text="Sets a vec4 parameter by instanceID:Field.\n\n`key` is `instanceID:Field`; `value` is [material.Vec4](ref:aego/material.Vec4), with X, Y, Z and W lanes. The field descriptor must accept that value. An unresolved target or type mismatch reports a script error before assignment."
   }
+  msg "api.tiles.BezierPoint" {
+    text="Control point of a cubic Bezier curve."
+  }
+  msg "api.tiles.Curve2D" {
+    text="Open or closed 2D cubic Bezier path with cached arc-length sampling."
+  }
+  msg "api.tiles.NavAgent2D.Arrived" {
+    text="Fires when the character reaches its requested goal."
+  }
+  msg "api.tiles.NavAgent2D.Blocked" {
+    text="Fires when motion makes no progress for the configured timeout."
+  }
+  msg "api.tiles.NavAgent2D.Cancel" {
+    text="Cancels the current request and clears its movement intent."
+  }
+  msg "api.tiles.NavAgent2D.Failed" {
+    text="Fires when the path search reports an invalid or unreachable destination."
+  }
+  msg "api.tiles.NavAgent2D.MoveTo" {
+    text="Requests a path to a world-space position on a fixed tick."
+  }
+  msg "api.tiles.NavAgent2D.PathStatus" {
+    text="Returns the current navigation status."
+  }
+  msg "api.tiles.NavAgent2D.Stop" {
+    text="Stops following the current path and clears its movement intent."
+  }
+  msg "api.tiles.NavAgent2D.WaypointAt" {
+    text="Reads one world-space waypoint by zero-based index."
+  }
+  msg "api.tiles.NavAgent2D.WaypointCount" {
+    text="Returns the number of positions in the current path."
+  }
+  msg "api.tiles.PolygonMesh2D.SplitEdge" {
+    text="Inserts a vertex on this edge, interpolates UV and color, and returns its stable ID."
+  }
+  msg "api.tiles.PolygonVertex" {
+    text="A vertex of PolygonMesh2D with a stable identifier."
+  }
+  msg "api.tiles.SceneInstance.RequestLoad" {
+    text="Requests an on-demand load on the next fixed step, or retries a failed placement."
+  }
+  msg "api.tiles.SceneInstance.RequestUnload" {
+    text="Releases the on-demand request. Keep Loaded holds an active instance until the pin is cleared."
+  }
+  msg "api.tiles.TerrainPattern" {
+    text="Maps an IntGrid value and its eight neighbors to a tile in the layer TileSet."
+  }
   msg "cli.agent.anim.add-event" {
     text="add an event; the name must be declared in Project Settings → Animation"
   }
@@ -2023,6 +2137,51 @@ messages version=1 lang=en {
   }
   msg "cli.agent.texture.validate" {
     text="check source metadata and prepare a private import candidate without changing cache or GPU resources"
+  }
+  msg "cli.agent.tiles.capture-stamp" {
+    text="Capture a rectangle from a tile layer as a reusable stamp"
+  }
+  msg "cli.agent.tiles.create-tileset" {
+    text="Create a new .aetileset source asset under assets/"
+  }
+  msg "cli.agent.tiles.generate" {
+    text="Deterministically generate a cellular cave region into a node's Tilemap2D"
+  }
+  msg "cli.agent.tiles.import-ldtk-layer" {
+    text="Merge baked tiles and IntGrid values from an LDtk layer by IID. Preview changes and conflicts with --dry-run."
+  }
+  msg "cli.agent.tiles.import-ldtk-tileset" {
+    text="Create an editable .aetileset from an LDtk atlas definition"
+  }
+  msg "cli.agent.tiles.import-tiled-layer" {
+    text="Merge cells from a Tiled layer into a Tilemap2D using saved or explicit TileSet mappings (Tiled local ID + 1). Preview conflicts with --dry-run."
+  }
+  msg "cli.agent.tiles.import-tiled-tileset" {
+    text="Create an editable .aetileset from a Tiled map source key"
+  }
+  msg "cli.agent.tiles.paint-terrain" {
+    text="Paint an IntGrid line and regenerate its terrain tiles as one Undo step"
+  }
+  msg "cli.agent.tiles.place-stamp" {
+    text="Place a stamp with explicit destination layers and a cell transform"
+  }
+  msg "cli.agent.tiles.preflight-ldtk" {
+    text="Inspect an LDtk project, its external levels, entities and baked auto-layers"
+  }
+  msg "cli.agent.tiles.preflight-tiled" {
+    text="Inspect a project TMX or TMJ map, its external tilesets, layer bounds and import diagnostics"
+  }
+  msg "cli.agent.tiles.query-mesh" {
+    text="Find a world-space route across the polygons in a NavMesh group"
+  }
+  msg "cli.agent.tiles.query-path" {
+    text="Run a bounded A* path query on a node's Tilemap2D / NavGrid2D"
+  }
+  msg "cli.agent.tiles.scatter-prefabs" {
+    text="Place linked prefabs using a density field in an inclusive cell rectangle"
+  }
+  msg "cli.agent.tiles.set-cell" {
+    text="Paint or clear a cell (x, y) on a node's Tilemap2D component as one Undo step"
   }
   msg "diag.AES1001" {
     text="This character cannot appear here."
@@ -2723,6 +2882,9 @@ messages version=1 lang=en {
   msg "docs.module.save" {
     text="Saving"
   }
+  msg "docs.module.tiles" {
+    text="Tiles & Navigation 2D"
+  }
   msg "docs.page.diagnostics" {
     text="Diagnostics"
   }
@@ -2942,6 +3104,27 @@ messages version=1 lang=en {
   msg "enum.gameplay.Shape.circle" {
     text="circle"
   }
+  msg "enum.noise.Algorithm.perlin" {
+    text="perlin"
+  }
+  msg "enum.noise.Dimensions.d2" {
+    text="d2"
+  }
+  msg "enum.noise.Dimensions.d3" {
+    text="d3"
+  }
+  msg "enum.noise.Fractal.fbm" {
+    text="fbm"
+  }
+  msg "enum.noise.Fractal.none" {
+    text="none"
+  }
+  msg "enum.noise.OutputRange.signed" {
+    text="signed"
+  }
+  msg "enum.noise.OutputRange.unit" {
+    text="unit"
+  }
   msg "enum.particles.ReducedMotionMode.hide" {
     text="hide"
   }
@@ -3001,6 +3184,42 @@ messages version=1 lang=en {
   }
   msg "enum.physics.MassMode.override" {
     text="override"
+  }
+  msg "enum.tiles.LevelState.active" {
+    text="active"
+  }
+  msg "enum.tiles.LevelState.failed" {
+    text="failed"
+  }
+  msg "enum.tiles.LevelState.loading" {
+    text="loading"
+  }
+  msg "enum.tiles.LevelState.ready" {
+    text="ready"
+  }
+  msg "enum.tiles.LevelState.unloaded" {
+    text="unloaded"
+  }
+  msg "enum.tiles.LoadMode.eager" {
+    text="eager"
+  }
+  msg "enum.tiles.LoadMode.onDemand" {
+    text="onDemand"
+  }
+  msg "enum.tiles.LoadMode.streamed" {
+    text="streamed"
+  }
+  msg "enum.tiles.Projection.diamondIso" {
+    text="diamondIso"
+  }
+  msg "enum.tiles.Projection.ortho" {
+    text="ortho"
+  }
+  msg "enum.tiles.SortMode.chunkBatch" {
+    text="chunkBatch"
+  }
+  msg "enum.tiles.SortMode.depthY" {
+    text="depthY"
   }
   msg "schema.animation.AnimationPlayer" {
     text="Animation Player"
@@ -4091,6 +4310,18 @@ messages version=1 lang=en {
   msg "schema.engine.SpriteRenderer.size.doc" {
     text="Size in world units. Zero uses the texture size divided by the camera zoom."
   }
+  msg "schema.engine.SpriteRenderer.sortByY" {
+    text="Sort By Y"
+  }
+  msg "schema.engine.SpriteRenderer.sortByY.doc" {
+    text="Sort by the world Y of the sprite foot among depth-sorted tiles and characters on this layer."
+  }
+  msg "schema.engine.SpriteRenderer.sortOrigin" {
+    text="Sort Origin"
+  }
+  msg "schema.engine.SpriteRenderer.sortOrigin.doc" {
+    text="Local Y offset from the node to the foot used for depth sorting, in world units before the node transform."
+  }
   msg "schema.engine.SpriteRenderer.sprite" {
     text="Sprite"
   }
@@ -4672,6 +4903,78 @@ messages version=1 lang=en {
   }
   msg "schema.gameplay.StateMachine.time.doc" {
     text="Seconds of fixed steps spent in the current state."
+  }
+  msg "schema.noise.NoiseProfile" {
+    text="Noise Profile"
+  }
+  msg "schema.noise.NoiseProfile.algorithm" {
+    text="Algorithm"
+  }
+  msg "schema.noise.NoiseProfile.algorithm.doc" {
+    text="Algorithm family; v1 supports Perlin."
+  }
+  msg "schema.noise.NoiseProfile.algorithmVersion" {
+    text="Algorithm Version"
+  }
+  msg "schema.noise.NoiseProfile.algorithmVersion.doc" {
+    text="Numerical contract version; v1 is required."
+  }
+  msg "schema.noise.NoiseProfile.dimensions" {
+    text="Dimensions"
+  }
+  msg "schema.noise.NoiseProfile.dimensions.doc" {
+    text="Choose a 2D field or a 3D field."
+  }
+  msg "schema.noise.NoiseProfile.doc" {
+    text="Parameters of a deterministic CPU noise field."
+  }
+  msg "schema.noise.NoiseProfile.fractal" {
+    text="Fractal"
+  }
+  msg "schema.noise.NoiseProfile.fractal.doc" {
+    text="Single layer or fBM."
+  }
+  msg "schema.noise.NoiseProfile.frequency" {
+    text="Frequency"
+  }
+  msg "schema.noise.NoiseProfile.frequency.doc" {
+    text="Positive lattice frequency per unit of input."
+  }
+  msg "schema.noise.NoiseProfile.gain" {
+    text="Gain"
+  }
+  msg "schema.noise.NoiseProfile.gain.doc" {
+    text="Amplitude multiplier for each fBM layer, from 0 to 1."
+  }
+  msg "schema.noise.NoiseProfile.lacunarity" {
+    text="Lacunarity"
+  }
+  msg "schema.noise.NoiseProfile.lacunarity.doc" {
+    text="Positive frequency multiplier for each fBM layer."
+  }
+  msg "schema.noise.NoiseProfile.octaves" {
+    text="Octaves"
+  }
+  msg "schema.noise.NoiseProfile.octaves.doc" {
+    text="Number of fBM layers, from 1 to 16."
+  }
+  msg "schema.noise.NoiseProfile.offset" {
+    text="Offset"
+  }
+  msg "schema.noise.NoiseProfile.offset.doc" {
+    text="Offset in input units before applying frequency; Z has no effect on 2D."
+  }
+  msg "schema.noise.NoiseProfile.outputRange" {
+    text="Output Range"
+  }
+  msg "schema.noise.NoiseProfile.outputRange.doc" {
+    text="Signed output [-1,1] or unit output [0,1]."
+  }
+  msg "schema.noise.NoiseProfile.seed" {
+    text="Seed"
+  }
+  msg "schema.noise.NoiseProfile.seed.doc" {
+    text="Signed 64-bit seed independent of the world RNG."
   }
   msg "schema.particles.ParticleSystem2D" {
     text="Particle System 2D"
@@ -5452,6 +5755,450 @@ messages version=1 lang=en {
   }
   msg "schema.save.Persist.noTransform.doc" {
     text="Leaves the transform out of save games, for nodes whose position comes from elsewhere."
+  }
+  msg "schema.tiles.NavAgent2D" {
+    text="Nav Agent 2D"
+  }
+  msg "schema.tiles.NavAgent2D.arrivalDistance" {
+    text="Arrival Distance"
+  }
+  msg "schema.tiles.NavAgent2D.arrivalDistance.doc" {
+    text="Distance at which the agent considers the goal reached."
+  }
+  msg "schema.tiles.NavAgent2D.avoidanceEnabled" {
+    text="Avoidance Enabled"
+  }
+  msg "schema.tiles.NavAgent2D.avoidanceEnabled.doc" {
+    text="Apply local separation from nearby NavAgent2D instances."
+  }
+  msg "schema.tiles.NavAgent2D.blockedTimeout" {
+    text="Blocked Timeout"
+  }
+  msg "schema.tiles.NavAgent2D.blockedTimeout.doc" {
+    text="Seconds without progress before emitting a blocked event."
+  }
+  msg "schema.tiles.NavAgent2D.directTransform" {
+    text="Direct Transform"
+  }
+  msg "schema.tiles.NavAgent2D.directTransform.doc" {
+    text="Move the node transform directly when no Motion2D receiver is present."
+  }
+  msg "schema.tiles.NavAgent2D.doc" {
+    text="Follows paths on tile grids or polygon navigation meshes and sends movement intents to the motion receiver."
+  }
+  msg "schema.tiles.NavAgent2D.maxNeighbors" {
+    text="Max Neighbors"
+  }
+  msg "schema.tiles.NavAgent2D.maxNeighbors.doc" {
+    text="Maximum nearby agents considered for avoidance."
+  }
+  msg "schema.tiles.NavAgent2D.patrolOffset" {
+    text="Patrol Offset"
+  }
+  msg "schema.tiles.NavAgent2D.patrolOffset.doc" {
+    text="Offset from the starting position to the far end of a repeating patrol. Zero disables patrol."
+  }
+  msg "schema.tiles.NavAgent2D.radius" {
+    text="Radius"
+  }
+  msg "schema.tiles.NavAgent2D.radius.doc" {
+    text="Clearance and neighbor avoidance radius."
+  }
+  msg "schema.tiles.NavAgent2D.repathInterval" {
+    text="Repath Interval"
+  }
+  msg "schema.tiles.NavAgent2D.repathInterval.doc" {
+    text="Minimum fixed ticks between automatic repaths."
+  }
+  msg "schema.tiles.NavAgent2D.repathThreshold" {
+    text="Repath Threshold"
+  }
+  msg "schema.tiles.NavAgent2D.repathThreshold.doc" {
+    text="Minimum target displacement that triggers a new path query."
+  }
+  msg "schema.tiles.NavAgent2D.speed" {
+    text="Speed"
+  }
+  msg "schema.tiles.NavAgent2D.speed.doc" {
+    text="Maximum movement speed in world units per second."
+  }
+  msg "schema.tiles.PolygonMesh2D" {
+    text="Polygon Mesh 2D"
+  }
+  msg "schema.tiles.PolygonMesh2D.doc" {
+    text="Authored 2D polygon geometry with stable vertex IDs and optional convex collision decomposition."
+  }
+  msg "schema.tiles.PolygonMesh2D.generateCollision" {
+    text="Generate Collision"
+  }
+  msg "schema.tiles.PolygonMesh2D.generateCollision.doc" {
+    text="Expose decomposed convex contours to 2D physics."
+  }
+  msg "schema.tiles.PolygonMesh2D.nextVertexID" {
+    text="Next Vertex ID"
+  }
+  msg "schema.tiles.PolygonMesh2D.nextVertexID.doc" {
+    text="Monotonic counter for newly inserted vertices."
+  }
+  msg "schema.tiles.PolygonMesh2D.vertices" {
+    text="Vertices"
+  }
+  msg "schema.tiles.PolygonMesh2D.vertices.doc" {
+    text="Ordered contour vertices with UVs and colors."
+  }
+  msg "schema.tiles.Portal2D" {
+    text="Portal 2D"
+  }
+  msg "schema.tiles.Portal2D.doc" {
+    text="Connects the current level to a target scene and spawn point."
+  }
+  msg "schema.tiles.Portal2D.targetInstance" {
+    text="Target Instance"
+  }
+  msg "schema.tiles.Portal2D.targetInstance.doc" {
+    text="Optional destination level instance identifier."
+  }
+  msg "schema.tiles.Portal2D.targetScene" {
+    text="Target Scene"
+  }
+  msg "schema.tiles.Portal2D.targetScene.doc" {
+    text="Destination scene asset."
+  }
+  msg "schema.tiles.Portal2D.targetSpawn" {
+    text="Target Spawn"
+  }
+  msg "schema.tiles.Portal2D.targetSpawn.doc" {
+    text="SpawnPoint2D identifier in the destination level."
+  }
+  msg "schema.tiles.Portal2D.transition" {
+    text="Transition"
+  }
+  msg "schema.tiles.Portal2D.transition.doc" {
+    text="Transition style such as fade or none."
+  }
+  msg "schema.tiles.SceneInstance" {
+    text="Scene Instance"
+  }
+  msg "schema.tiles.SceneInstance.doc" {
+    text="Mounts another scene asset inside a level instance namespace with independent loading and visited state."
+  }
+  msg "schema.tiles.SceneInstance.instanceID" {
+    text="Instance ID"
+  }
+  msg "schema.tiles.SceneInstance.instanceID.doc" {
+    text="Stable level instance identifier preserved across unload and reload."
+  }
+  msg "schema.tiles.SceneInstance.keepLoaded" {
+    text="Keep Loaded"
+  }
+  msg "schema.tiles.SceneInstance.keepLoaded.doc" {
+    text="Keep the instance resident once loaded."
+  }
+  msg "schema.tiles.SceneInstance.loadMode" {
+    text="Load Mode"
+  }
+  msg "schema.tiles.SceneInstance.loadMode.doc" {
+    text="Loading policy: eager, onDemand or streamed."
+  }
+  msg "schema.tiles.SceneInstance.scene" {
+    text="Scene"
+  }
+  msg "schema.tiles.SceneInstance.scene.doc" {
+    text="Referenced scene asset."
+  }
+  msg "schema.tiles.SceneInstance.state" {
+    text="State"
+  }
+  msg "schema.tiles.SceneInstance.state.doc" {
+    text="Current runtime loading state."
+  }
+  msg "schema.tiles.SpawnPoint2D" {
+    text="Spawn Point 2D"
+  }
+  msg "schema.tiles.SpawnPoint2D.doc" {
+    text="Named entry point for portals and level starts."
+  }
+  msg "schema.tiles.SpawnPoint2D.spawnID" {
+    text="Spawn ID"
+  }
+  msg "schema.tiles.SpawnPoint2D.spawnID.doc" {
+    text="Unique spawn point name inside this level."
+  }
+  msg "schema.tiles.SplineMesh2D" {
+    text="Spline Mesh 2D"
+  }
+  msg "schema.tiles.SplineMesh2D.curve" {
+    text="Curve"
+  }
+  msg "schema.tiles.SplineMesh2D.curve.doc" {
+    text="Underlying 2D Bezier spline."
+  }
+  msg "schema.tiles.SplineMesh2D.doc" {
+    text="Ribbon mesh and matching collision quads generated along a 2D Bezier curve."
+  }
+  msg "schema.tiles.SplineMesh2D.generateCollision" {
+    text="Generate Collision"
+  }
+  msg "schema.tiles.SplineMesh2D.generateCollision.doc" {
+    text="Generate matching convex collision quads along the spline."
+  }
+  msg "schema.tiles.SplineMesh2D.miterLimit" {
+    text="Miter Limit"
+  }
+  msg "schema.tiles.SplineMesh2D.miterLimit.doc" {
+    text="Maximum miter expansion ratio at sharp corners."
+  }
+  msg "schema.tiles.SplineMesh2D.width" {
+    text="Width"
+  }
+  msg "schema.tiles.SplineMesh2D.width.doc" {
+    text="Strip width in world units."
+  }
+  msg "schema.tiles.StreamingArea2D" {
+    text="Streaming Area 2D"
+  }
+  msg "schema.tiles.StreamingArea2D.bounds" {
+    text="Bounds"
+  }
+  msg "schema.tiles.StreamingArea2D.bounds.doc" {
+    text="Local bounding rectangle of the region."
+  }
+  msg "schema.tiles.StreamingArea2D.doc" {
+    text="Defines a spatial region with load/unload hysteresis for level streaming."
+  }
+  msg "schema.tiles.StreamingArea2D.keepLoaded" {
+    text="Keep Loaded"
+  }
+  msg "schema.tiles.StreamingArea2D.keepLoaded.doc" {
+    text="Prevent unloading once resident."
+  }
+  msg "schema.tiles.StreamingArea2D.loadMargin" {
+    text="Load Margin"
+  }
+  msg "schema.tiles.StreamingArea2D.loadMargin.doc" {
+    text="Extra distance outside bounds that triggers asynchronous loading."
+  }
+  msg "schema.tiles.StreamingArea2D.targetInstance" {
+    text="Target Instance"
+  }
+  msg "schema.tiles.StreamingArea2D.targetInstance.doc" {
+    text="Stable level instance identifier for visited state."
+  }
+  msg "schema.tiles.StreamingArea2D.targetScene" {
+    text="Target Scene"
+  }
+  msg "schema.tiles.StreamingArea2D.targetScene.doc" {
+    text="Scene asset managed by this streaming region."
+  }
+  msg "schema.tiles.StreamingArea2D.unloadMargin" {
+    text="Unload Margin"
+  }
+  msg "schema.tiles.StreamingArea2D.unloadMargin.doc" {
+    text="Distance outside bounds before unloading (hysteresis)."
+  }
+  msg "schema.tiles.Tilemap2D" {
+    text="Tilemap 2D"
+  }
+  msg "schema.tiles.Tilemap2D.blend" {
+    text="Blend"
+  }
+  msg "schema.tiles.Tilemap2D.blend.doc" {
+    text="Blend mode: premultiplied, opaque or additive."
+  }
+  msg "schema.tiles.Tilemap2D.caveBakeData" {
+    text="Cave Bake Data"
+  }
+  msg "schema.tiles.Tilemap2D.caveBakeData.doc" {
+    text="Generated cave tiles retained as a baseline for preserving manual edits."
+  }
+  msg "schema.tiles.Tilemap2D.cellSize" {
+    text="Cell Size"
+  }
+  msg "schema.tiles.Tilemap2D.cellSize.doc" {
+    text="Logical cell dimensions in world units."
+  }
+  msg "schema.tiles.Tilemap2D.chunkData" {
+    text="Chunk Data"
+  }
+  msg "schema.tiles.Tilemap2D.chunkData.doc" {
+    text="Encoded sparse 32x32 chunks."
+  }
+  msg "schema.tiles.Tilemap2D.doc" {
+    text="Sparse 32x32 chunked 2D tilemap layer."
+  }
+  msg "schema.tiles.Tilemap2D.filter" {
+    text="Filter"
+  }
+  msg "schema.tiles.Tilemap2D.filter.doc" {
+    text="Sampling filter: nearest or linear."
+  }
+  msg "schema.tiles.Tilemap2D.intGridData" {
+    text="Int Grid Data"
+  }
+  msg "schema.tiles.Tilemap2D.intGridData.doc" {
+    text="Encoded logical IntGrid cells."
+  }
+  msg "schema.tiles.Tilemap2D.layer" {
+    text="Layer"
+  }
+  msg "schema.tiles.Tilemap2D.layer.doc" {
+    text="Sorting layer."
+  }
+  msg "schema.tiles.Tilemap2D.ldtkImportData" {
+    text="Ldtk Import Data"
+  }
+  msg "schema.tiles.Tilemap2D.ldtkImportData.doc" {
+    text="LDtk level and layer IIDs, destination TileSet and previous visual and logical cells for reimport."
+  }
+  msg "schema.tiles.Tilemap2D.lockedData" {
+    text="Locked Data"
+  }
+  msg "schema.tiles.Tilemap2D.lockedData.doc" {
+    text="Encoded manual override locks."
+  }
+  msg "schema.tiles.Tilemap2D.material" {
+    text="Material"
+  }
+  msg "schema.tiles.Tilemap2D.material.doc" {
+    text="Optional sprite-domain material."
+  }
+  msg "schema.tiles.Tilemap2D.noiseBakeData" {
+    text="Noise Bake Data"
+  }
+  msg "schema.tiles.Tilemap2D.noiseBakeData.doc" {
+    text="Generated IntGrid baseline used to preserve hand edits when rebaking an elevation mask."
+  }
+  msg "schema.tiles.Tilemap2D.noiseProfile" {
+    text="Noise Profile"
+  }
+  msg "schema.tiles.Tilemap2D.noiseProfile.doc" {
+    text="Source NoiseProfile used for the last elevation bake."
+  }
+  msg "schema.tiles.Tilemap2D.noiseRecipe" {
+    text="Noise Recipe"
+  }
+  msg "schema.tiles.Tilemap2D.noiseRecipe.doc" {
+    text="Captured versioned elevation field and global cell-center crop."
+  }
+  msg "schema.tiles.Tilemap2D.opacity" {
+    text="Opacity"
+  }
+  msg "schema.tiles.Tilemap2D.opacity.doc" {
+    text="Layer alpha multiplier in [0, 1]."
+  }
+  msg "schema.tiles.Tilemap2D.order" {
+    text="Order"
+  }
+  msg "schema.tiles.Tilemap2D.order.doc" {
+    text="Base painter order inside the layer."
+  }
+  msg "schema.tiles.Tilemap2D.origin" {
+    text="Origin"
+  }
+  msg "schema.tiles.Tilemap2D.origin.doc" {
+    text="Layer grid origin in node-local coordinates."
+  }
+  msg "schema.tiles.Tilemap2D.oversizeMargin" {
+    text="Oversize Margin"
+  }
+  msg "schema.tiles.Tilemap2D.oversizeMargin.doc" {
+    text="Extra culling margin in world units for tiles larger than one cell."
+  }
+  msg "schema.tiles.Tilemap2D.projection" {
+    text="Projection"
+  }
+  msg "schema.tiles.Tilemap2D.projection.doc" {
+    text="Grid projection: ortho or diamondIso."
+  }
+  msg "schema.tiles.Tilemap2D.sort" {
+    text="Sort"
+  }
+  msg "schema.tiles.Tilemap2D.sort.doc" {
+    text="chunkBatch for ground layers, depthY for Y-sorted walls and iso props."
+  }
+  msg "schema.tiles.Tilemap2D.sortOrigin" {
+    text="Sort Origin"
+  }
+  msg "schema.tiles.Tilemap2D.sortOrigin.doc" {
+    text="Vertical foot anchor offset in world units for depthY sorting."
+  }
+  msg "schema.tiles.Tilemap2D.terrainBakeData" {
+    text="Terrain Bake Data"
+  }
+  msg "schema.tiles.Tilemap2D.terrainBakeData.doc" {
+    text="Generated terrain tiles retained to identify hand edits during regeneration."
+  }
+  msg "schema.tiles.Tilemap2D.terrainPatterns" {
+    text="Terrain Patterns"
+  }
+  msg "schema.tiles.Tilemap2D.terrainPatterns.doc" {
+    text="Ordered terrain rules for baking logical cells into this layer. The first matching rule wins."
+  }
+  msg "schema.tiles.Tilemap2D.tiledImportData" {
+    text="Tiled Import Data"
+  }
+  msg "schema.tiles.Tilemap2D.tiledImportData.doc" {
+    text="Source layer identity, tile mapping and previous Tiled cells for three-way reimport."
+  }
+  msg "schema.tiles.Tilemap2D.tileset" {
+    text="Tileset"
+  }
+  msg "schema.tiles.Tilemap2D.tileset.doc" {
+    text="Primary TileSet asset for this layer."
+  }
+  msg "schema.tiles.Tilemap2D.tint" {
+    text="Tint"
+  }
+  msg "schema.tiles.Tilemap2D.tint.doc" {
+    text="Layer color multiplier."
+  }
+  msg "schema.tiles.TilemapCollider2D" {
+    text="Tilemap Collider 2D"
+  }
+  msg "schema.tiles.TilemapCollider2D.doc" {
+    text="Generates merged convex and chain collision shapes from Tilemap2D cells."
+  }
+  msg "schema.tiles.TilemapCollider2D.enabled" {
+    text="Enabled"
+  }
+  msg "schema.tiles.TilemapCollider2D.enabled.doc" {
+    text="Enable collision generation for this tilemap layer."
+  }
+  msg "schema.tiles.TilemapCollider2D.friction" {
+    text="Friction"
+  }
+  msg "schema.tiles.TilemapCollider2D.friction.doc" {
+    text="Default surface friction."
+  }
+  msg "schema.tiles.TilemapCollider2D.layer" {
+    text="Layer"
+  }
+  msg "schema.tiles.TilemapCollider2D.layer.doc" {
+    text="Physics collision layer."
+  }
+  msg "schema.tiles.TilemapCollider2D.mask" {
+    text="Mask"
+  }
+  msg "schema.tiles.TilemapCollider2D.mask.doc" {
+    text="Physics collision mask."
+  }
+  msg "schema.tiles.TilemapCollider2D.oneWay" {
+    text="One Way"
+  }
+  msg "schema.tiles.TilemapCollider2D.oneWay.doc" {
+    text="Treat generated surfaces as one-way platforms."
+  }
+  msg "schema.tiles.TilemapCollider2D.restitution" {
+    text="Restitution"
+  }
+  msg "schema.tiles.TilemapCollider2D.restitution.doc" {
+    text="Default surface restitution."
+  }
+  msg "schema.tiles.TilemapCollider2D.useOccluders" {
+    text="Use Occluders"
+  }
+  msg "schema.tiles.TilemapCollider2D.useOccluders.doc" {
+    text="Expose tile occluder contours to 2D shadow casting."
   }
   msg "setting.accessibility.colorblindPalette" {
     text="Colorblind Palette"

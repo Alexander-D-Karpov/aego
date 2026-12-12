@@ -66,6 +66,7 @@ import (
 	"aego/editor/panels/profiler"
 	"aego/editor/panels/projectsettings"
 	"aego/editor/panels/references"
+	"aego/editor/panels/remoteart"
 	"aego/editor/panels/saves"
 	"aego/editor/panels/sceneview"
 	"aego/editor/panels/scripteditor"
@@ -146,6 +147,7 @@ type Options struct {
 }
 
 type App struct {
+	remoteArt *remoteart.Panel
 	// density overrides the window pixel density when above zero.
 	density        float32
 	prefs          *prefs.Prefs
@@ -1044,6 +1046,9 @@ func (a *App) FixedUpdate(float64) {}
 
 func (a *App) Update(dt float64) {
 	e := a.eng
+	if a.remoteArt != nil {
+		a.remoteArt.Update()
+	}
 	a.ctx.PollAssetPreviews()
 	now := e.Platform().Now()
 	ui := a.ui
@@ -1063,7 +1068,7 @@ func (a *App) Update(dt float64) {
 		sc, hasSc = a.ctx.Scripts.Stats()
 	}
 	a.profiler.Record(now, e.Stats(), rs, a.play.Stats(), sc, hasSc, a.play.State() != play.Stopped)
-	a.play.Tick(dt)
+	a.play.Tick(e.MainWorld().Time.UnclampedDelta())
 	a.ctx.Anim.Tick(float32(dt))
 	a.ext.RunTicks()
 	a.tickTasks()
@@ -1230,6 +1235,9 @@ func (a *App) PaceFrame() {
 }
 
 func (a *App) Shutdown() {
+	if a.remoteArt != nil {
+		a.remoteArt.StopServer()
+	}
 	a.ctx.CloseAssetPreviews()
 	a.play.Stop()
 	a.saveState()
@@ -1359,7 +1367,14 @@ func (a *App) Restarting() bool {
 }
 
 func (a *App) Handoff() error {
+	if err := a.checkHandoffWork(); err != nil {
+		return err
+	}
 	a.play.Stop()
+	// Stop invokes owner-thread callbacks, which may have added newer work.
+	if err := a.checkHandoffWork(); err != nil {
+		return err
+	}
 	if err := session.Write(a.opt.Project.Root, a.handoff()); err != nil {
 		return err
 	}

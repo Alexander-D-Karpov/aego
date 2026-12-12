@@ -20,6 +20,8 @@ scene version=1 {
       length=1.6
       radius=0.4
       restitution=0
+          density=1
+          friction=0.6
     }
     component "engine.Script" version=1 {
       script "game.demo.CapsuleImpact" enabled=true {}
@@ -63,5 +65,17 @@ scene version=1 {
       virtual=[960, 540]
       active=true
     }
+  }
+  node "ae7c2000000000000000000000000001" name="Floor seam" {
+    transform { position=[3,3.63] rotation=0 scale=[1,1] }
+    component "physics.Body2D" {type=static}
+    component "physics.BoxCollider2D" {size=[0.25,0.35] friction=0.6}
+    component "engine.SpriteRenderer" {sprite=asset("ae900000000000000000000000000010") origin=[0.5,0.5] size=[0.25,0.35] tint=#647a8cff}
+  }
+  node "ae7c2000000000000000000000000002" name="Low roof" {
+    transform { position=[4.6,2.17] rotation=-0.04 scale=[1,1] }
+    component "physics.Body2D" {type=static}
+    component "physics.BoxCollider2D" {size=[3,0.35] friction=0.6}
+    component "engine.SpriteRenderer" {sprite=asset("ae900000000000000000000000000010") origin=[0.5,0.5] size=[3,0.35] tint=#647a8cff}
   }
 }

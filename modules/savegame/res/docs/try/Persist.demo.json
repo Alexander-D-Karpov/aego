@@ -4,9 +4,9 @@
   "demoID": "save.Persist.save-transform",
   "documentID": "save.Persist",
   "scene": "save.Persist/try",
-  "identity": "84b61bfa53487524ff840986ae0b0c089f2ecb24833ba0745c0a2b9fd1ad2e53",
+  "identity": "6953d198f63490d927e08129b1bfecbf2af8a6e34e7da415ee23584a1b7f0059",
   "dependencies": ["ae900000000000000000000000000010", "ae900000000000000000000000000d00"],
-  "editableFields": ["save.Persist.NoTransform"],
+  "editableFields": ["save.Persist.NoTransform", "save.Persist.NoEnabled"],
   "actions": [{
     "id": "omit-transform", "field": "save.Persist.NoTransform", "value": 1,
     "expected": [
@@ -14,11 +14,18 @@
       {"observable": "save.Persist.PositionX", "equals": -2, "changes": true}
     ],
     "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
+  }, {
+    "id": "omit-enabled", "field": "save.Persist.NoEnabled", "value": 1,
+    "expected": [
+      {"observable": "save.Persist.NoEnabled", "equals": true, "changes": true},
+      {"observable": "save.Persist.Node.Enabled", "equals": false, "changes": true}
+    ],
+    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
   }],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Save a node's position", "description": "The target moves from the gray mark to the blue one, then saves and loads once. Persist normally restores its saved position; the temporary save stays in memory.", "input": "Enable No Transform. The scene restarts, saves and loads again: the omitted transform comes from the scene at the gray mark instead. Reset restores transform persistence."},
-    "ru": {"title": "Сохранение позиции узла", "description": "Цель перемещается от серой к голубой отметке, затем один раз сохраняет и загружает игру. Обычно Persist восстанавливает сохранённую позицию; временное сохранение остаётся в памяти.", "input": "Включите No Transform. Сцена перезапустится и снова выполнит сохранение и загрузку: исключённая позиция возьмётся из сцены у серой отметки. «Сброс» вернёт сохранение позиции."}
+    "en": {"title": "Restore a saved object", "description": "The demo enables the orange target at the blue mark and saves it in memory. It then hides and moves the target. Load brings it back at the saved position.", "input": "Click the game. Space moves the target, E toggles visibility, S saves, and L loads. The green line marks the saved position. Enable No Transform to restore the target at the gray starting mark. Reset, then enable No Enabled. The target now stays hidden after Load because it starts disabled in the scene."},
+    "ru": {"title": "Восстановление объекта из сохранения", "description": "Демка включает оранжевый объект у голубой отметки и сохраняет его в памяти. Затем прячет и сдвигает объект. После загрузки он снова виден у голубой отметки.", "input": "Щёлкните в игре. Пробел перемещает объект, E переключает видимость, S сохраняет, L загружает. Зелёная черта показывает сохранённую позицию. Включите No Transform. Объект появится у серой стартовой отметки. Нажмите «Сброс» и включите No Enabled. Теперь после загрузки объект скрыт, как в исходной сцене."}
   },
   "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
 }

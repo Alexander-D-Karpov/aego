@@ -4,18 +4,259 @@
   "demoID": "camera.CameraFollow2D.snap-distance",
   "documentID": "camera.CameraFollow2D",
   "scene": "camera.CameraFollow2D/try",
-  "identity": "afb508696771bace4efc2f5939b55a0625d4f44dc537b295e9edaf97872be428",
-  "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["camera.CameraFollow2D.SnapDistance"],
-  "actions": [{
-    "id": "snap-after-teleport", "field": "camera.CameraFollow2D.SnapDistance", "value": 1,
-    "expected": [{"observable": "camera.CameraFollow2D.SnapDistance", "equals": 1, "changes": true}],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "c49a4f0730455ac031b4a547d4529c6986008800f0cdcb698ce8831eb1ae5fbe",
+  "dependencies": [
+    "ae900000000000000000000000000010"
+  ],
+  "editableFields": [
+    "camera.CameraFollow2D.Target",
+    "camera.CameraFollow2D.Deadzone",
+    "camera.CameraFollow2D.Damping",
+    "camera.CameraFollow2D.Lookahead",
+    "camera.CameraFollow2D.MaxLookahead",
+    "camera.CameraFollow2D.LookaheadSmoothing",
+    "camera.CameraFollow2D.SnapDistance"
+  ],
+  "actions": [
+    {
+      "id": "track-beacon",
+      "expected": [
+        {
+          "observable": "camera.CameraFollow2D.Target",
+          "equals": "d5000000000000000000000000000002",
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraFollow2D.Camera.CenterX",
+          "equals": -8,
+          "tolerance": 0.035,
+          "changes": true
+        }
+      ],
+      "field": "camera.CameraFollow2D.Target",
+      "value": "d5000000000000000000000000000002",
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "hold-in-deadzone",
+      "expected": [
+        {
+          "observable": "camera.CameraFollow2D.Deadzone",
+          "equals": [
+            0.1,
+            0.1,
+            0.8,
+            0.8
+          ],
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraFollow2D.Camera.CenterX",
+          "equals": 0.1,
+          "tolerance": 0.035,
+          "changes": true
+        }
+      ],
+      "field": "camera.CameraFollow2D.Deadzone",
+      "value": [
+        0.1,
+        0.1,
+        0.8,
+        0.8
+      ]
+    },
+    {
+      "id": "follow-without-lag",
+      "expected": [
+        {
+          "observable": "camera.CameraFollow2D.Damping",
+          "equals": [
+            30,
+            30
+          ],
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraFollow2D.Camera.CenterX",
+          "equals": 2.55,
+          "tolerance": 0.035,
+          "changes": true
+        }
+      ],
+      "field": "camera.CameraFollow2D.Damping",
+      "value": [
+        30,
+        30
+      ]
+    },
+    {
+      "id": "disable-prediction",
+      "expected": [
+        {
+          "observable": "camera.CameraFollow2D.Lookahead",
+          "equals": [
+            0,
+            0
+          ],
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraFollow2D.Camera.CenterX",
+          "equals": 0.6,
+          "tolerance": 0.035,
+          "changes": true
+        }
+      ],
+      "field": "camera.CameraFollow2D.Lookahead",
+      "value": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cap-lead",
+      "expected": [
+        {
+          "observable": "camera.CameraFollow2D.MaxLookahead",
+          "equals": [
+            0.25,
+            1
+          ],
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraFollow2D.Camera.CenterX",
+          "equals": 0.644,
+          "tolerance": 0.035,
+          "changes": true
+        }
+      ],
+      "field": "camera.CameraFollow2D.MaxLookahead",
+      "value": [
+        0.25,
+        1
+      ]
+    },
+    {
+      "id": "ease-lead",
+      "expected": [
+        {
+          "observable": "camera.CameraFollow2D.LookaheadSmoothing",
+          "equals": 0.25,
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraFollow2D.Camera.CenterX",
+          "equals": 0.6,
+          "tolerance": 0.035,
+          "changes": true
+        }
+      ],
+      "field": "camera.CameraFollow2D.LookaheadSmoothing",
+      "value": 0.25
+    },
+    {
+      "id": "snap-after-teleport",
+      "expected": [
+        {
+          "observable": "camera.CameraFollow2D.SnapDistance",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraFollow2D.Camera.CenterX",
+          "equals": 12,
+          "tolerance": 0.035,
+          "changes": true
+        }
+      ],
+      "field": "camera.CameraFollow2D.SnapDistance",
+      "value": 1,
+      "inputs": [
+        {
+          "keys": [
+            "T"
+          ],
+          "frames": 6
+        }
+      ]
+    },
+    {
+      "id": "manual-snap",
+      "expected": [
+        {
+          "observable": "camera.CameraFollow2D.Camera.CenterX",
+          "equals": 12,
+          "tolerance": 0.035,
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraFollow2D.Method.Count:Snap",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "T"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "S"
+          ],
+          "frames": 3
+        }
+      ]
+    },
+    {
+      "id": "reverse-on-track",
+      "expected": [
+        {
+          "observable": "camera.CameraFollow2D.Camera.CenterX",
+          "equals": -0.536,
+          "tolerance": 0.035,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "J"
+          ],
+          "frames": 30
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Snap after a teleport", "description": "The target teleports eight world units; very slow damping makes the camera's response easy to see.", "input": "Change Snap Distance from 20 to 1: the camera snaps to the teleported target. Reset restores the original slow follow."},
-    "ru": {"title": "Скачок камеры при телепортации", "description": "Цель телепортируется на восемь единиц мира; медленное демпфирование делает реакцию камеры заметной.", "input": "Уменьшите расстояние скачка с 20 до 1: камера сразу переместится к цели после телепортации. Сброс вернёт исходное медленное слежение."}
+    "en": {
+      "title": "Follow a runner along a marked track",
+      "description": "The main camera follows the orange runner. The inset shows the whole track and the green beacon. Watch a post to judge camera lag.",
+      "input": "J reverses, H stops, and L runs right. T teleports to the far post and S snaps the camera. Change the target to the beacon, widen the deadzone or adjust how far the camera leads."
+    },
+    "ru": {
+      "title": "Камера вдоль размеченной дорожки",
+      "description": "Основная камера следует за оранжевым бегуном. В маленьком окне видны дорожка и зелёный маяк. По столбикам удобно оценить отставание камеры.",
+      "input": "J разворачивает бегуна, H останавливает, L ведёт вправо. T переносит к дальнему столбику, S мгновенно центрирует камеру. Выберите целью маяк, расширьте мёртвую зону или измените упреждение."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  },
+  "warmupFrames": 16
 }

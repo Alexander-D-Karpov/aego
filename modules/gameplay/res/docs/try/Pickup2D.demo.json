@@ -4,21 +4,52 @@
   "demoID": "gameplay.Pickup2D.tag-filter",
   "documentID": "gameplay.Pickup2D",
   "scene": "gameplay.Pickup2D/try",
-  "identity": "db1ecc7f7c51f4cfc3096615bb864588c326b807218dec0c838696e0dcc7eb46",
-  "dependencies": ["ae900000000000000000000000000010", "ae900000000000000000000000000d00"],
-  "editableFields": ["gameplay.Pickup2D.Tag"],
+  "identity": "55b0040eff6e0f9751eb5757eddf3af6bb5ca56444eece58311765de59e1e603",
+  "dependencies": ["ae900000000000000000000000000010", "ae900000000000000000000000000d00", "d6800000000000000000000000000f02"],
+  "editableFields": ["gameplay.Pickup2D.Tag", "gameplay.Pickup2D.Area", "gameplay.Pickup2D.Once", "gameplay.Pickup2D.Despawn"],
   "actions": [{
     "id": "match-tag", "field": "gameplay.Pickup2D.Tag", "value": "Player",
     "expected": [
       {"observable": "gameplay.Pickup2D.Tag", "equals": "Player", "changes": true},
+      {"observable": "gameplay.Pickup2D.Gameplay.Pickups", "equals": 1, "changes": true},
+      {"observable": "node:Indicator:Node.X", "equals": 2, "changes": true}
+    ],
+    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
+  }, {
+    "id": "expand-area", "field": "gameplay.Pickup2D.Area", "value": [-1.5, -1, 6, 2],
+    "expected": [
+      {"observable": "gameplay.Pickup2D.Area", "equals": [-1.5, -1, 6, 2], "changes": true},
+      {"observable": "node:Walker:Node.X", "equals": 4},
       {"observable": "gameplay.Pickup2D.Gameplay.Pickups", "equals": 1, "changes": true}
+    ]
+  }, {
+    "id": "collect-twice", "field": "gameplay.Pickup2D.Once", "value": false,
+    "inputs": [{"keys": ["A"], "frames": 36}, {"keys": ["D"], "frames": 36}, {"keys": ["A"], "frames": 36}],
+    "expected": [
+      {"observable": "gameplay.Pickup2D.Gameplay.Pickups", "equals": 2, "changes": true},
+      {"observable": "node:Indicator:Node.X", "equals": 0}
+    ],
+    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
+  }, {
+    "id": "collect-authored-token", "setup": [{"field": "gameplay.Pickup2D.Once", "value": false}],
+    "inputs": [{"keys": ["J"], "frames": 1}, {"keys": ["A"], "frames": 36}],
+    "expected": [
+      {"observable": "gameplay.Pickup2D.Gameplay.Pickups", "equals": 1, "changes": true},
+      {"observable": "gameplay.Pickup2D.Signal.Count:Collected", "equals": 1, "changes": true}
+    ]
+  }, {
+    "id": "return-to-pool", "field": "gameplay.Pickup2D.Despawn", "value": true,
+    "keys": ["A"], "frames": 36,
+    "expected": [
+      {"observable": "gameplay.Pickup2D.Gameplay.Pickups", "equals": 1, "changes": true},
+      {"observable": "node:Indicator:Node.X", "equals": -2, "changes": true}
     ],
     "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
   }],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Collect with a matching tag", "description": "The blue node tagged Player is inside the yellow pickup area. Tag Other does not match, so Collected does not fire.", "input": "Set Tag to Player. After the scene restarts, the real pickup emits Collected and its area turns green. Once is off so the pickup stays visible. Reset restores the mismatched tag."},
-    "ru": {"title": "Подбор с подходящим тегом", "description": "Синий узел с тегом Player находится внутри жёлтой области предмета. Тег Other ему не соответствует, поэтому сигнал Collected не отправляется.", "input": "Установите Tag в Player. После перезапуска сцены настоящий предмет отправит Collected, и его область станет зелёной. Once выключен, поэтому предмет останется видимым. «Сброс» вернёт другой тег."}
+    "en": {"title": "Collect a token and count repeat visits", "description": "The yellow token uses the settings in the Inspector. Blue is tagged Player and starts inside its boundary. Pink is tagged Other and starts outside. Each Collected signal increments the counter.", "input": "Click the game and use A/D to move pink. Turn Once off, leave and re-enter to score twice. With Once on, Despawn returns the token to its pool (marker left) or destroys it when off (marker right). Reset and set Tag to Player, or widen Area to 6 to reach pink without moving. Disable Once, press J to use the selected authored token, then hold A to collect it and inspect the collector in the event log."},
+    "ru": {"title": "Подбор жетона и повторный вход", "description": "Жёлтый жетон использует настройки из Инспектора. Синяя цель с тегом Player уже внутри области, розовая с тегом Other — снаружи. Каждый сигнал Collected увеличивает счётчик.", "input": "Щёлкните в игре и двигайте розовую цель клавишами A/D. Выключите Once, выйдите из области и войдите снова, чтобы набрать два очка. При включённом Once флаг Despawn возвращает жетон в пул (метка слева), а при выключенном жетон уничтожается (метка справа). После сброса задайте Tag равным Player или увеличьте ширину Area до 6, чтобы достать розовую цель без движения. Выключите Once, нажмите J для активации выбранного узла и удерживайте A. В журнале Collected будет указан сборщик."}
   },
   "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
 }

@@ -26,19 +26,20 @@ type request struct {
 }
 
 type Service struct {
-	m         *Module
-	world     *engine.World
-	scene     *scene.Scene
-	marker    schema.TypeID
-	hasMarker bool
-	base      map[ids.NodeID]bool
-	writers   map[scene.NodeHandle]*save.Writer
-	readers   map[scene.NodeHandle]*save.Reader
-	reqs      []request
-	since     float64
-	applied   bool
-	capturing bool
-	vals      []persistence.ScriptValue
+	m           *Module
+	world       *engine.World
+	scene       *scene.Scene
+	marker      schema.TypeID
+	hasMarker   bool
+	base        map[ids.NodeID]bool
+	writers     map[scene.NodeHandle]*save.Writer
+	readers     map[scene.NodeHandle]*save.Reader
+	reqs        []request
+	since       float64
+	applied     bool
+	capturing   bool
+	loadingSlot bool
+	vals        []persistence.ScriptValue
 }
 
 var (
@@ -225,6 +226,9 @@ func (s *Service) read(slot string) {
 		return
 	}
 	doc, err := st.Load(slot)
+	if err == nil {
+		err = s.prepareSections(doc)
+	}
 	if err != nil {
 		s.m.finish(Result{Slot: slot, Load: true, Err: err})
 		return

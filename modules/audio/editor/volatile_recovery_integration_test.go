@@ -11,9 +11,7 @@ import (
 	"aego/format/aetext"
 )
 
-// This is an in-memory simulation, not an implemented recovery workflow. The
-// production owner must verify the open document, source and disk preimages,
-// and obtain an explicit user decision before adopting any decoded journal.
+// This in-memory simulation requires real recovery to verify document/source/disk preimages and obtain the user's decision.
 func TestVolatileRecoveryAudioHistoryAndPrivatePreview(t *testing.T) {
 	f := newWorkingAudioFixture(t, ".wav", false)
 	candidate := volatileWorkingCandidate(t, f)
@@ -43,8 +41,7 @@ func TestVolatileRecoveryAudioHistoryAndPrivatePreview(t *testing.T) {
 	if err != nil || restored == journal {
 		t.Fatal("cannot prepare detached recovery candidate", err)
 	}
-	// Simulate adoption only in this temporary fixture. No real recovery file is
-	// created and no v2 sidecar is placed in the shared text document.
+	// Simulate adoption only in this fixture, without creating recovery files or a v2 sidecar.
 	f.doc.Metadata.Code = restored
 	if !restored.VolatileDirty() || bytes.Contains(restored.Bytes(), []byte("audioEdit")) {
 		t.Fatal("candidate did not separate the private edit from v1 metadata")

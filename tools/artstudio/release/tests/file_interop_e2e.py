@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Literal SDL-saved file -> browser file input/paint/download -> SDL reopen.
 
-Run after stage125-check.sh artstudio-native, against the same served, verified artifact.
+Run after acceptance-check.sh artstudio-native, against the same served, verified artifact.
 The native producer is the existing authoring/Game View workflow. Browser
 state and hashes are read-only observations; edits use the actual controls.
 Each return project retains the producer's exact .meta, scene and AssetRefs.

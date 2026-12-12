@@ -13,6 +13,7 @@ import (
 var _ rewind.Keyframer = (*Sim)(nil)
 
 type simKey struct {
+	static []staticRecord
 	snap   world.Snapshot
 	bodies []bodyRec
 	shapes []shapeRec
@@ -26,7 +27,7 @@ type simKey struct {
 }
 
 func (k *simKey) Size() int {
-	return k.snap.Size() +
+	return staticBytes(k.static) + k.snap.Size() +
 		len(k.bodies)*int(unsafe.Sizeof(bodyRec{})) +
 		len(k.shapes)*int(unsafe.Sizeof(shapeRec{})) +
 		len(k.pts)*int(unsafe.Sizeof(mathx.Vec2{})) + 4*len(k.npts) +
@@ -47,6 +48,7 @@ func (m *Sim) Capture(reuse rewind.Key) rewind.Key {
 		k = &simKey{}
 	}
 	m.w.SnapshotInto(&k.snap)
+	k.static = append(k.static[:0], m.static...)
 	k.bodies = slices.Grow(k.bodies[:0], len(m.bodies))
 	for _, b := range m.bodies {
 		k.bodies = append(k.bodies, *b)
@@ -73,6 +75,7 @@ func (m *Sim) Capture(reuse rewind.Key) rewind.Key {
 func (m *Sim) Restore(key rewind.Key) {
 	k := key.(*simKey)
 	m.w.Restore(&k.snap)
+	m.static = append(m.static[:0], k.static...)
 	oldB := slices.Clone(m.bodies)
 	clear(m.byBody)
 	m.bodies = m.bodies[:0]
@@ -187,4 +190,21 @@ func (m *Sim) Hash(h *rewind.Hasher) {
 	}
 	h.Bool(m.dirty)
 	h.U32(m.mark)
+}
+
+func staticBytes(records []staticRecord) int {
+	total := len(records) * int(unsafe.Sizeof(staticRecord{}))
+	for _, r := range records {
+		total += len(r.bodies) * int(unsafe.Sizeof(world.BodyHandle{}))
+		for _, g := range r.chunk.Groups {
+			total += int(unsafe.Sizeof(g))
+			for _, p := range g.Polygons {
+				total += len(p) * int(unsafe.Sizeof(mathx.Vec2{}))
+			}
+			for _, p := range g.Chains {
+				total += len(p) * int(unsafe.Sizeof(mathx.Vec2{}))
+			}
+		}
+	}
+	return total
 }

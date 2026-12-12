@@ -77,6 +77,8 @@ type Deps struct {
 }
 
 type Panel struct {
+	line           worldLine
+	route          routePreview
 	capturedScene  *scene.Scene
 	capturedTarget *rt.Target
 	capturedTick   uint64
@@ -358,11 +360,13 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	p.step(d, ui.Time)
 	p.refreshView(d)
 	ui.List().Texture(target.Region(), r, mathx.White)
+	p.drawRoute(d, r)
 	p.agentMarker(d, r)
 	p.toolbar(d, r)
 	p.prefabBar(d, r)
 	p.isolationBar(d, r)
 	if p.viewMode == Mode3D {
+		p.line = worldLine{}
 		p.c3.SetViewport(float32(target.W), float32(target.H))
 		p.input3(d, r)
 		p.drop3(r)
@@ -481,6 +485,10 @@ func (p *Panel) input(d *document.SceneDocument, r mathx.Rect) {
 			p.refreshView(d)
 		}
 	}
+	if p.inputLine(d, id, over) {
+		p.hot, p.hotGizmo = gizmo.PartNone, nil
+		return
+	}
 	if p.mode == modeIdle && !onBar && ui.Pressed(id, r) {
 		p.press(d, id)
 	}
@@ -582,6 +590,7 @@ func (p *Panel) toolbar(d *document.SceneDocument, r mathx.Rect) {
 	}
 	for i, t := range tools {
 		if tb.Button(ui.IDInt(300+i), t.icon, t.tip, p.d.Tools.Tool == uint8(i), true) {
+			p.line = worldLine{}
 			p.d.Tools.Tool = uint8(i)
 		}
 	}

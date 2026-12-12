@@ -55,19 +55,20 @@ type LoadStats struct {
 }
 
 type SceneDocument struct {
-	Load       LoadStats
-	ID         ID
-	Path       string
-	History    *history.History
-	Props      *props.Access
-	View       ViewState
-	DiskAt     time.Time
-	DiskSize   int64
-	OnDisk     bool
-	scene      *scene.Scene
-	forced     bool
-	removedAck bool
-	play       bool
+	Load          LoadStats
+	ID            ID
+	Path          string
+	History       *history.History
+	Props         *props.Access
+	View          ViewState
+	DiskAt        time.Time
+	DiskSize      int64
+	OnDisk        bool
+	scene         *scene.Scene
+	forced        bool
+	dirtyRevision uint64
+	removedAck    bool
+	play          bool
 }
 
 func (d *SceneDocument) Scene() *scene.Scene {
@@ -84,6 +85,7 @@ func (d *SceneDocument) Dirty() bool {
 
 func (d *SceneDocument) MarkDirty() {
 	d.forced = true
+	d.dirtyRevision++
 }
 
 func (d *SceneDocument) setScene(s *scene.Scene) {
@@ -533,16 +535,46 @@ func (m *Manager) Save(id ID) error {
 	if d == nil {
 		return errs.New(errs.EditorDocument, "no such document")
 	}
-	data := m.guarded(d, encode)
-	if err := m.writeSource(func() error { return WriteAtomic(m.Abs(d.Path), data) }); err != nil {
-		return errs.Wrap(err, errs.EditorDocument, "cannot save the scene").With(log.F("path", d.Path))
+	g := m.guardSceneSave(d)
+	changed := func() error {
+		return errs.New(errs.EditorDocument, "scene changed while saving; any completed file write was not rolled back").With(log.F("path", d.Path))
+	}
+	if g == nil || !g.canMarkSaved() || !g.current() {
+		return changed()
+	}
+	calls, written := 0, false
+	if err := m.writeSource(func() error {
+		calls++
+		if calls != 1 || !g.same() {
+			return changed()
+		}
+		if err := WriteAtomic(m.Abs(g.path), g.image); err != nil {
+			return err
+		}
+		written = true
+		return nil
+	}); err != nil {
+		if !g.same() {
+			g.markChanged()
+		}
+		return errs.Wrap(err, errs.EditorDocument, "cannot save the scene").With(log.F("path", g.path))
+	}
+	if calls != 1 || !written || !g.current() {
+		return changed()
 	}
 	m.stat(d)
 	d.forced = false
 	d.removedAck = false
+	g.markedSaved()
 	d.History.MarkSaved()
-	m.ClearRecovery(d.Path)
+	if !g.current() {
+		return changed()
+	}
+	m.ClearRecovery(g.path)
 	m.emit(Event{Kind: EvSaved, Doc: id})
+	if !g.current() {
+		return changed()
+	}
 	return nil
 }
 
@@ -572,14 +604,39 @@ func (m *Manager) SaveAs(id ID, rel string) error {
 }
 
 func (m *Manager) SaveAll() error {
+	return m.SaveAllWithScene(nil)
+}
+
+// SaveAllWithScene guards all documents; the scene callback must guard its writes and report errors, and completed effects remain.
+func (m *Manager) SaveAllWithScene(saveScene func(*SceneDocument) error) error {
 	if err := m.CheckVolatileSave(); err != nil {
 		return err
 	}
+	if saveScene == nil {
+		saveScene = func(d *SceneDocument) error { return m.Save(d.ID) }
+	}
+	guard := m.guardSaveAll()
+	if guard == nil {
+		return errs.New(errs.EditorDocument, "documents changed while preparing Save All")
+	}
+	changed := func() error {
+		return errs.New(errs.EditorDocument, "documents changed during Save All; completed writes were not rolled back")
+	}
 	// Check structured inputs before saving a related dirty metadata buffer.
-	for _, d := range m.assets {
-		if d.Binding.BeforeSave != nil && d.Dirty() {
+	for _, d := range guard.assets {
+		if d.Binding.BeforeSave != nil {
+			dirty := d.Dirty()
+			if !guard.current(-1) {
+				return changed()
+			}
+			if !dirty {
+				continue
+			}
 			if err := d.Binding.BeforeSave(); err != nil {
 				return err
+			}
+			if !guard.current(-1) {
+				return changed()
 			}
 		}
 	}
@@ -595,29 +652,64 @@ func (m *Manager) SaveAll() error {
 			first = err
 		}
 	}
-	for _, d := range m.docs {
+	for i, d := range guard.docs {
 		if !d.Dirty() {
 			continue
 		}
-		record(m.Save(d.ID))
+		if !guard.scenes[i].current() || !guard.current(-1) {
+			return changed()
+		}
+		err := saveScene(d)
+		record(err)
+		if err == nil {
+			if !guard.savedScene(i) {
+				return changed()
+			}
+		} else if !guard.current(-1) {
+			return err
+		}
 	}
-	for _, d := range m.scripts {
+	for i, d := range guard.scripts {
 		if !d.Dirty() {
 			continue
 		}
-		record(m.SaveScript(d))
+		err := m.SaveScript(d)
+		record(err)
+		if err == nil {
+			if !guard.savedText(i) {
+				return changed()
+			}
+		} else if !guard.current(-1) {
+			return err
+		}
 	}
-	for _, d := range m.assets {
-		if d.Binding.Save != nil && d.Binding.Dirty != nil && d.Binding.Dirty() {
+	for i, d := range guard.assets {
+		save := d.Binding.Save
+		dirty := save != nil && d.Binding.Dirty != nil && d.Binding.Dirty()
+		if !guard.current(-1) {
+			return changed()
+		}
+		if dirty {
 			if err := m.CheckVolatileSave(); err != nil {
 				record(err)
 				break
 			}
-			record(d.Binding.Save())
+			err := save()
+			record(err)
+			if err == nil {
+				if !guard.savedOwner(i) {
+					return changed()
+				}
+			} else if !guard.current(-1) {
+				return err
+			}
 		}
 	}
 	if err := m.CheckVolatileSave(); err != nil {
 		record(err)
+	}
+	if !guard.currentScenes() {
+		return changed()
 	}
 	if first == nil && pending {
 		return ErrSavePending

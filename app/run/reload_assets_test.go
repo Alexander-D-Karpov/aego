@@ -9,9 +9,11 @@ import (
 	"aego/asset/pipeline"
 	"aego/core/ids"
 	"aego/core/log"
+	"aego/engine/base"
 	"aego/gpu"
 	"aego/gpu/null"
 	"aego/render/texture"
+	"aego/scene"
 	"aego/vfs"
 	"aego/vfs/memfs"
 )
@@ -43,5 +45,30 @@ func TestReloadRemovesOldAtlasOnlyAfterSuccessfulSwap(t *testing.T) {
 	a.applyBatch(&pipeline.Batch{Removed: []ids.AssetID{old}})
 	if _, ok := l.Texture(old); ok {
 		t.Fatal("a removal-only batch left the deleted atlas resident")
+	}
+}
+
+func TestLoadInvalidPortalDestinationKeepsScene(t *testing.T) {
+	original, broken := ids.NewAssetID(), ids.NewAssetID()
+	files, err := vfs.New(vfs.Mount{Scheme: "cache", Source: memfs.New(map[string][]byte{"bad.aesc": []byte("scene {")})})
+	if err != nil {
+		t.Fatal(err)
+	}
+	index := asset.NewIndex()
+	index.Put(asset.Entry{ID: broken, Kind: asset.ArtScene, Artifacts: []asset.Artifact{{Kind: asset.ArtScene, Path: "cache://bad.aesc"}}})
+	device := null.New()
+	l := loader.New(device, texture.NewUploader(device), log.Nop())
+	defer l.Close()
+	if err := l.Mount(index, files); err != nil {
+		t.Fatal(err)
+	}
+	types, err := base.NewTypes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	current := scene.New(types, l, scene.Options{})
+	a := &App{Host: &app.Host{Types: types, Loader: l}, Scene: current, sceneID: original, log: log.Nop().With(log.Engine)}
+	if err := a.LoadScene(broken); err == nil || a.SceneID() != original || a.Scene != current {
+		t.Fatalf("invalid destination changed active scene: id %v, err %v", a.SceneID(), err)
 	}
 }

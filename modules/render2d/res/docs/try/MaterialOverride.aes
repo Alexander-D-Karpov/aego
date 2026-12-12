@@ -1,9 +1,39 @@
 package demo
 
+import (
+    "aego/input"
+    "aego/material"
+)
+
 // Enabling this attachment writes the actual node-local shader parameter.
 // The other sprite retains the same shared material and inherits Flash 0.
 script SetFlash {
     func Ready() {
         node.Get<MaterialOverride>().SetFloat("Flash", 1)
+    }
+}
+
+script InkControls {
+    func Update(dt float) {
+        m := node.Get<MaterialOverride>()
+        if input.KeyPressed(input.KeyB) {
+            m.SetBool("Invert", !m.GetBool("Invert"))
+            m.SetInt("Bands", m.GetInt("Bands") + 4)
+            axis := m.GetVec2("Axis")
+            m.SetVec2("Axis", Vec2{axis.Y, axis.X})
+        }
+        if input.KeyPressed(input.KeyC) {
+            ink := m.GetColor("Ink")
+            m.SetColor("Ink", Color{ink.R, 0.125, 0.25, ink.A})
+            m.SetFloat("Flash", 1 - m.GetFloat("Flash"))
+        }
+        if input.KeyPressed(input.KeyV) {
+            balance := m.GetVec3("Balance")
+            m.SetVec3("Balance", Vec3{balance.X, 0.25, 0.5})
+            channels := m.GetVec4("Channels")
+            alpha := m.GetVec4Lane("Channels", 3)
+            m.SetVec4("Channels", material.Vec4{channels.X, channels.Y, 0.25, alpha})
+        }
+        if input.KeyPressed(input.KeyR) { m.Reset("Flash") }
     }
 }

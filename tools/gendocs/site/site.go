@@ -843,7 +843,7 @@ func (b *builder) soundButton(e *Entry, root string) string {
 	if !strings.Contains(e.Try, `component "audio.`) && !strings.Contains(e.TryScript, `"aego/audio"`) {
 		return ""
 	}
-	return `<button type="button" class="try-sound" aria-pressed="false" hidden>` + b.icon(root, "cat.audio", "") + `<span>` + b.tr("Sound") + `</span></button>`
+	return `<button type="button" class="try-sound" aria-pressed="false" hidden>` + b.icon(root, "cat.audio", "") + `<span>` + b.tr("Sound") + `</span></button><meter class="try-audio-level" min="0" max="1" hidden></meter>`
 }
 
 func (b *builder) tryBlock(c *strings.Builder, e *Entry, root string) {
@@ -868,8 +868,8 @@ func (b *builder) tryBlock(c *strings.Builder, e *Entry, root string) {
 	}
 	exampleAttrs, exampleButtons := "", ""
 	if example, ok := b.examples[e.ID]; ok {
-		exampleAttrs = ` data-example-manifest="` + esc(root+example.Manifest) + `" data-example-archive="` + esc(root+example.Archive) + `"`
-		exampleButtons = `<a class="try-open button" href="` + esc(example.Link) + `">` + b.icon(root, "file.open", "") + b.tr("Open in Aego") + `</a><a class="try-project button" href="` + esc(root+example.Archive) + `" download>` + b.icon(root, "file.save", "") + b.tr("Download example project") + `</a>`
+		exampleAttrs = ` data-example-manifest="` + esc(root+example.Manifest) + `" data-example-archive="` + esc(root+example.Archive) + `" data-example-entry="` + esc(example.EntryScene) + `" data-example-digest="` + esc(example.Digest) + `" data-example-size="` + strconv.FormatInt(example.Size, 10) + `"`
+		exampleButtons = `<a class="try-open button" href="` + esc(example.Link) + `">` + b.icon(root, "file.open", "") + b.tr("Open original in Aego") + `</a><a class="try-project button" href="` + esc(root+example.Archive) + `" download>` + b.icon(root, "file.save", "") + b.tr("Download original project") + `</a><button type="button" class="try-edited-project" disabled>` + b.icon(root, "file.save", "") + b.tr("Download current project") + `</button>`
 	}
 	c.WriteString(`<section class="try" data-select="` + esc(e.TrySelect) + `" data-name="` + esc(name) + `" data-scene="` + esc(e.Try) + `" data-code="` + esc(e.TryCode) + `" data-prefabs="` + esc(prefabs) + `" data-artifacts="` + esc(artifacts) + `"` + input + exampleAttrs + `>` + "\n")
 	c.WriteString(`<h2 id="` + esc(e.ID) + `-try">` + b.tr("Try it") + `</h2>` + "\n")
@@ -895,6 +895,19 @@ func (b *builder) tryBlock(c *strings.Builder, e *Entry, root string) {
 	}
 	c.WriteString(`<div class="try-stage"><button type="button" class="try-start">` + b.icon(root, "play.start", "") + b.tr("Try it") + `</button><span class="try-hint">` + b.tr("Starts the scene; open the example parameters to experiment.") + `</span></div>` + "\n")
 	c.WriteString(`<div class="try-bar">` + exampleButtons + `<button type="button" class="try-download">` + b.icon(root, "file.save", "") + b.tr(openLabel) + `</button><button type="button" class="try-copy">` + b.icon(root, "edit.copy", "") + b.tr("Copy as .aescene") + `</button><button type="button" class="try-reset" disabled>` + b.icon(root, "ui.reset", "") + b.tr("Reset") + `</button>` + b.soundButton(e, root) + `<span class="try-status" role="status"></span></div>` + "\n")
+	if e.Demo != nil && len(e.Demo.AuthorTools) > 0 {
+		c.WriteString(`<div class="try-bar">`)
+		for _, tool := range e.Demo.AuthorTools {
+			c.WriteString(`<button type="button" data-tile-tool="` + esc(tool.ID) + `" disabled>` + esc(b.tr(tool.Label)) + `</button>`)
+		}
+		c.WriteString(`</div>`)
+	}
+	for _, child := range b.kids[e.ID] {
+		if b.byID[child].Kind == "signal" && e.Component != nil {
+			c.WriteString(`<details class="try-events" hidden><summary>` + esc(b.tr("Event log")) + `</summary><pre></pre></details>`)
+			break
+		}
+	}
 	c.WriteString(b.sceneTree(e.Try, root))
 	if e.TryScript != "" {
 		c.WriteString(`<details class="scene-tree try-script"><summary>` + b.icon(root, "file.script", "") + `<span>` + b.tr("Script") + `</span><span class="count">main.aes</span>` + b.icon(root, "ui.chevron_right", "chev") + `</summary>`)

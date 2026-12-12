@@ -4,22 +4,203 @@
   "demoID": "gameplay.Checkpoint2D.priority",
   "documentID": "gameplay.Checkpoint2D",
   "scene": "gameplay.Checkpoint2D/try",
-  "identity": "e17e3e01afa4cb396393f26d101575d84fac28b2f4566b3957a4b7e55e1d7d8e",
-  "dependencies": ["ae900000000000000000000000000010", "ae900000000000000000000000000d00"],
-  "editableFields": ["gameplay.Checkpoint2D.Priority"],
-  "actions": [{
-    "id": "prefer-blue-checkpoint", "field": "gameplay.Checkpoint2D.Priority", "value": 10,
-    "expected": [
-      {"observable": "gameplay.Checkpoint2D.Priority", "equals": 10, "changes": true},
-      {"observable": "node:Target:Node.X", "equals": 2, "changes": true, "tolerance": 0.001},
-      {"observable": "gameplay.Checkpoint2D.Gameplay.Respawns", "equals": 1, "changes": false}
-    ],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "7b4227efe1c838b13f3ac7d199150d751c2e0f5c6d3a3ac39d5bcc9f9a05ebe6",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "ae900000000000000000000000000d00"
+  ],
+  "editableFields": [
+    "gameplay.Checkpoint2D.Area",
+    "gameplay.Checkpoint2D.Priority",
+    "gameplay.Checkpoint2D.Once",
+    "gameplay.Checkpoint2D.SpawnPoint"
+  ],
+  "actions": [
+    {
+      "id": "prefer-gray-checkpoint",
+      "field": "gameplay.Checkpoint2D.Priority",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "gameplay.Checkpoint2D.Priority",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "node:Target:Node.X",
+          "equals": -2,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "move-area-above-target",
+      "field": "gameplay.Checkpoint2D.Area",
+      "value": [
+        -2.1,
+        2,
+        2.1,
+        2
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Checkpoint2D.Area",
+          "equals": [
+            -2.1,
+            2,
+            2.1,
+            2
+          ],
+          "changes": true
+        },
+        {
+          "observable": "node:Target:Node.X",
+          "equals": -2,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "use-green-landing",
+      "field": "gameplay.Checkpoint2D.SpawnPoint",
+      "value": "d6600000000000000000000000000105",
+      "expected": [
+        {
+          "observable": "gameplay.Checkpoint2D.SpawnPoint",
+          "equals": "d6600000000000000000000000000105",
+          "changes": true
+        },
+        {
+          "observable": "node:Target:Node.X",
+          "equals": -5,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "single-visit",
+      "inputs": [
+        {
+          "keys": [
+            "O"
+          ],
+          "frames": 4
+        },
+        {
+          "keys": [
+            "I"
+          ],
+          "frames": 4
+        },
+        {
+          "keys": [
+            "K"
+          ],
+          "frames": 4
+        }
+      ],
+      "expected": [
+        {
+          "observable": "node:Visit counter:Node.X",
+          "equals": 1,
+          "changes": false
+        },
+        {
+          "observable": "gameplay.Checkpoint2D.Gameplay.Deaths",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Checkpoint2D.Gameplay.Respawns",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "node:Target:Node.X",
+          "equals": 2,
+          "changes": false
+        }
+      ]
+    },
+    {
+      "id": "count-repeat-visit",
+      "inputs": [
+        {
+          "keys": [
+            "O"
+          ],
+          "frames": 4
+        },
+        {
+          "keys": [
+            "I"
+          ],
+          "frames": 4
+        },
+        {
+          "keys": [
+            "K"
+          ],
+          "frames": 4
+        }
+      ],
+      "expected": [
+        {
+          "observable": "node:Visit counter:Node.X",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Checkpoint2D.Gameplay.Deaths",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Checkpoint2D.Gameplay.Respawns",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "node:Target:Node.X",
+          "equals": 2,
+          "changes": false
+        },
+        {
+          "observable": "gameplay.Checkpoint2D.Signal.Count:Reached",
+          "equals": 2,
+          "changes": true
+        }
+      ],
+      "field": "gameplay.Checkpoint2D.Once",
+      "value": false
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Choose a checkpoint by priority", "description": "The target starts inside two checkpoint areas and immediately requests a respawn. The gray checkpoint's priority 5 beats the blue checkpoint's priority 0.", "input": "Set the blue checkpoint's Priority to 10. The scene restarts and the real Respawn moves the target to the higher-priority blue checkpoint. Reset chooses gray again."},
-    "ru": {"title": "Выбор контрольной точки по приоритету", "description": "Цель начинает внутри двух контрольных точек и сразу запрашивает возрождение. Приоритет серой точки 5 выше приоритета голубой точки 0.", "input": "Установите Priority голубой точки в 10. Сцена перезапустится, и настоящий Respawn перенесёт цель к голубой точке с большим приоритетом. «Сброс» снова выберет серую."}
+    "en": {
+      "title": "Choose the next respawn point",
+      "description": "Two flags overlap at the start. The blue flag wins with priority 10, and its counter records each Reached signal. The green landing provides an alternate spawn.",
+      "input": "Lower blue Priority to 0 or move its Area above the target to choose gray. Select Landing as Spawn Point to arrive there. Click the game, press O to leave, I to re-enter and K to die and respawn. Disable Once and repeat to see the counter increment."
+    },
+    "ru": {
+      "title": "Выберите место возрождения",
+      "description": "В начале игрок стоит в зоне двух флагов. У голубого приоритет 10, и его счётчик отмечает каждый сигнал Reached. Зелёная площадка служит отдельной точкой появления.",
+      "input": "Снизьте Priority голубого флага до 0 или сместите Area выше игрока, чтобы выбрать серый. Выберите Landing в Spawn Point для возрождения на площадке. Щёлкните в игре, нажмите O для выхода, I для возврата и K для гибели и возрождения. Выключите Once и повторите вход, чтобы увеличить счётчик."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
 }

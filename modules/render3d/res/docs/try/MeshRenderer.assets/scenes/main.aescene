@@ -1,0 +1,14 @@
+scene version=1 space="3d" {
+  node "d4000000000000000000000000000001" name="Camera" space="3d" {
+    transform3d { position=[0,0,5] rotation=[0,0,0,1] scale=[1,1,1] }
+    component "engine.Camera3D" { fov=48 clearColor=#14283cff active=true }
+  }
+  node "d4000000000000000000000000000002" name="Sails" space="3d" {
+    transform3d { position=[0,0,0] rotation=[0,0,0,1] scale=[1.4,1.4,1] }
+    component "engine.MeshRenderer" { mesh=asset("aef83500000000000000000000000002") texture=asset("aef83500000000000000000000000003") color=#f1a448e0 doubleSided=false blend=premultiplied layer=2 filter=linear }
+  }
+  node "d4000000000000000000000000000003" name="Horizon" space="3d" {
+    transform3d { position=[0,-0.35,-0.5] rotation=[0,0,0,1] scale=[2,0.28,0.1] }
+    component "engine.MeshRenderer" { mesh=asset("ae900000000000000000000000000001") color=#2876a6cc blend=premultiplied layer=1 }
+  }
+}

@@ -46,7 +46,7 @@ func (s *Service) RefValue(h scene.NodeHandle) (aetext.Value, bool) {
 			aetext.Field{Name: "path", Value: aetext.String(s.relPath(root, h))},
 		), true
 	}
-	if id := sc.ID(h); s.base[id] {
+	if id := sc.ID(h); s.base[id] || !s.levelOwner(h).IsZero() {
 		return aetext.NodeRef(id.String()), true
 	}
 	return aetext.Value{}, false

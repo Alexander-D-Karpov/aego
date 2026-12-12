@@ -1,15 +1,78 @@
 package demo
 
-// The script requests movement, but the running Motion2D system computes the
-// speed and position. The color reports its actual velocity, not MaxSpeed.
-script MotionIndicator {
+import (
+    "aego/input"
+    "aego/debug"
+)
+
+script Trials {
+    var trial int
+    var ticks int
+    var airborne int
+    func Update(dt float) {
+        m := node.Get<Motion2D>()
+        if input.KeyPressed(input.KeySpace) { m.Jump() }
+        if input.KeyReleased(input.KeySpace) { m.JumpReleased() }
+        if input.KeyPressed(input.KeyE) { m.AddDisplacement(Vec2{1,0}) }
+        if input.KeyPressed(input.KeyV) { m.AddVelocity(Vec2{0,-6}) }
+        if input.KeyPressed(input.KeyX) { m.Stop() }
+        if input.KeyPressed(input.KeyF) { m.Dash(Vec2{8,0},0.4) }
+        if input.KeyPressed(input.KeyH) { m.Teleport(Vec2{0,-2}) }
+        if input.KeyPressed(input.KeyO) { m.Teleport(Vec2{0,2.12}) }
+        if input.KeyPressed(input.KeyW) { m.Teleport(Vec2{-2.2,1.97}) }
+        if input.KeyPressed(input.KeyI) { m.Teleport(Vec2{5,-0.5}) }
+        if input.KeyPressed(input.KeyL) { m.Teleport(Vec2{-5.96,-0.5}) }
+        if input.KeyPressed(input.KeyK) { m.Teleport(Vec2{-2.3,1.97}) }
+        if input.KeyPressed(input.KeyP) { m.Teleport(Vec2{8.8,-0.7}) }
+        if input.KeyPressed(input.KeyC) { trial=1
+            ticks=0
+            airborne=0
+            m.Teleport(Vec2{9.15,1.97}) }
+        if input.KeyPressed(input.KeyB) { trial=2
+            ticks=0
+            m.Teleport(Vec2{0,0.8}) }
+        debug.Text(Vec2{-9,-3}, string(ticks)+"  v "+string(m.Velocity.X)+", "+string(m.Velocity.Y),Color{0.65,0.85,1,1})
+    }
     func FixedUpdate(dt float) {
         m := node.Get<Motion2D>()
-        m.Move(1)
-        if m.Velocity.X > 0.1 {
-            node.Get<SpriteRenderer>().Tint = Color{0.05, 0.8, 0.25, 1}
-        } else {
-            node.Get<SpriteRenderer>().Tint = Color{1, 0.5, 0.05, 1}
+        x := 0.0
+        if input.Down(input.KeyA) { x-=1 }
+        if input.Down(input.KeyD) { x+=1 }
+        if trial!=0 {
+            ticks+=1
+            if trial==1 {
+                x=1
+                if ticks>4 && !m.Grounded { airborne+=1 }
+                if airborne==4 { m.Jump() }
+            }
+            if trial==2 && ticks==23 { m.Jump() }
+            if ticks>=60 { trial=0 }
         }
+        if input.Down(input.KeyY) { m.MoveDir(Vec2{1,-1}) } else { m.Move(x) }
+    }
+}
+
+// Lift moves a kinematic platform up and down.
+script Lift {
+    @export var Travel Vec2 = Vec2{0, -3}
+    @export var Period float = 4
+
+    var t float
+    var start Vec2
+
+    func Ready() {
+        start = node.Transform2D().Position
+    }
+
+    func FixedUpdate(dt float) {
+        t += dt
+        phase := t / Period
+        k := phase - float(int(phase))
+        if k > 0.5 {
+            k = 1 - k
+        }
+        k *= 2
+        body := node.Get<Body2D>()
+        body.MoveTo(Vec2{start.X + Travel.X*k, start.Y + Travel.Y*k}, 0)
     }
 }

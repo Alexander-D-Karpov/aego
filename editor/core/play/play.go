@@ -40,6 +40,7 @@ const (
 )
 
 type Stats struct {
+	Simulation   clock.SimProfile
 	Update       float64
 	Render       float64
 	Nodes        int
@@ -140,7 +141,13 @@ func (c *Controller) State() State {
 }
 
 func (c *Controller) Stats() Stats {
-	return c.stats
+	s := c.stats
+	if c.world != nil {
+		s.Simulation = c.world.Time.Profile()
+		s.Scale = s.Simulation.RequestedScale
+		s.DroppedFixed = s.Simulation.DroppedSteps
+	}
+	return s
 }
 
 func (c *Controller) Scene() *scene.Scene {
@@ -330,9 +337,11 @@ func (c *Controller) LoadScene(id ids.AssetID) error {
 		}
 	}
 	held := c.held
+	captured, origin, size := c.captured, c.origin, c.size
 	if err := c.Start(d); err != nil {
 		return err
 	}
+	c.SetCapture(captured, origin, size)
 	if held {
 		c.Pause()
 	}

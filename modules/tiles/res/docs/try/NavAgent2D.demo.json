@@ -1,0 +1,410 @@
+{
+  "version": 1,
+  "componentID": "tiles.NavAgent2D",
+  "demoID": "tiles.NavAgent2D.speed",
+  "documentID": "tiles.NavAgent2D",
+  "scene": "tiles.NavAgent2D/try",
+  "identity": "aed572c90779d6215d0bc41bbeea93d97b549ea9c2c992c9f49558ab41b4e564",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "aef10000000000000000000000000002"
+  ],
+  "editableFields": [
+    "tiles.NavAgent2D.Speed",
+    "tiles.NavAgent2D.DirectTransform",
+    "tiles.NavAgent2D.Radius",
+    "tiles.NavAgent2D.PatrolOffset",
+    "tiles.NavAgent2D.ArrivalDistance",
+    "tiles.NavAgent2D.RepathThreshold",
+    "tiles.NavAgent2D.RepathInterval",
+    "tiles.NavAgent2D.BlockedTimeout",
+    "tiles.NavAgent2D.AvoidanceEnabled",
+    "tiles.NavAgent2D.MaxNeighbors"
+  ],
+  "actions": [
+    {
+      "id": "increase-agent-speed",
+      "field": "tiles.NavAgent2D.Speed",
+      "value": 7,
+      "expected": [
+        {
+          "observable": "tiles.NavAgent2D.Speed",
+          "equals": 7,
+          "changes": true
+        },
+        {
+          "observable": "node:Agent:Node.X",
+          "equals": 2.7522,
+          "changes": true,
+          "tolerance": 0.01
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 59
+      }
+    },
+    {
+      "id": "disable-direct-movement",
+      "field": "tiles.NavAgent2D.DirectTransform",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "tiles.NavAgent2D.DirectTransform",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "node:Agent:Node.X",
+          "equals": 1.5,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 59
+      }
+    },
+    {
+      "id": "widen-clearance",
+      "field": "tiles.NavAgent2D.Radius",
+      "value": 1.6,
+      "expected": [
+        {
+          "observable": "node:Agent:Node.X",
+          "equals": 1.5,
+          "changes": true
+        },
+        {
+          "observable": "tiles.NavAgent2D.Navigation.Status",
+          "equals": "Invalid"
+        }
+      ]
+    },
+    {
+      "id": "disable-patrol",
+      "field": "tiles.NavAgent2D.PatrolOffset",
+      "value": [
+        0,
+        0
+      ],
+      "expected": [
+        {
+          "observable": "node:Agent:Node.X",
+          "equals": 1.5,
+          "changes": true
+        },
+        {
+          "observable": "tiles.NavAgent2D.Navigation.Status",
+          "equals": "Idle"
+        }
+      ]
+    },
+    {
+      "id": "arrive-at-start",
+      "field": "tiles.NavAgent2D.ArrivalDistance",
+      "value": 9,
+      "expected": [
+        {
+          "observable": "node:Agent:Node.X",
+          "equals": 1.5,
+          "changes": false
+        },
+        {
+          "observable": "tiles.NavAgent2D.Navigation.Status",
+          "equals": "Success"
+        },
+        {
+          "observable": "node:Signal indicator:Node.X",
+          "equals": 7,
+          "changes": true
+        },
+        {
+          "observable": "tiles.NavAgent2D.Signal.Count:Arrived",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "setup": [
+        {
+          "field": "tiles.NavAgent2D.PatrolOffset",
+          "value": [
+            0,
+            0
+          ]
+        }
+      ],
+      "keys": [
+        "G"
+      ]
+    },
+    {
+      "id": "stop-patrol",
+      "keys": [
+        "S"
+      ],
+      "frames": 16,
+      "expected": [
+        {
+          "observable": "tiles.NavAgent2D.Navigation.Status",
+          "equals": "Idle",
+          "changes": true
+        },
+        {
+          "observable": "tiles.NavAgent2D.Method.Count:PathStatus",
+          "equals": 28,
+          "changes": true
+        },
+        {
+          "observable": "tiles.NavAgent2D.Method.Count:Stop",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "cancel-patrol",
+      "keys": [
+        "X"
+      ],
+      "frames": 16,
+      "expected": [
+        {
+          "observable": "tiles.NavAgent2D.Navigation.Status",
+          "equals": "Cancelled",
+          "changes": true
+        },
+        {
+          "observable": "tiles.NavAgent2D.Method.Count:WaypointCount",
+          "equals": 28,
+          "changes": true
+        },
+        {
+          "observable": "tiles.NavAgent2D.Method.Count:Cancel",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "invalid-destination",
+      "keys": [
+        "F"
+      ],
+      "frames": 16,
+      "expected": [
+        {
+          "observable": "tiles.NavAgent2D.Navigation.Status",
+          "equals": "Invalid",
+          "changes": true
+        },
+        {
+          "observable": "node:Signal indicator:Node.X",
+          "equals": 3,
+          "changes": true
+        },
+        {
+          "observable": "tiles.NavAgent2D.Signal.Count:Failed",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "small-retarget",
+      "keys": [
+        "Y"
+      ],
+      "frames": 12,
+      "expected": [
+        {
+          "observable": "tiles.NavAgent2D.Navigation.PathEndY",
+          "equals": 3.25,
+          "changes": true
+        },
+        {
+          "observable": "tiles.NavAgent2D.Method.Count:MoveTo",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "tiles.NavAgent2D.Method.Count:WaypointAt",
+          "equals": 162,
+          "changes": true
+        }
+      ],
+      "field": "tiles.NavAgent2D.RepathThreshold",
+      "value": 0.1
+    },
+    {
+      "id": "keep-small-retarget",
+      "keys": [
+        "Y"
+      ],
+      "frames": 12,
+      "expected": [
+        {
+          "observable": "tiles.NavAgent2D.Navigation.PathEndY",
+          "equals": 3.5
+        },
+        {
+          "observable": "node:Agent:Node.X",
+          "equals": 2.9,
+          "changes": true,
+          "tolerance": 0.2
+        }
+      ]
+    },
+    {
+      "id": "retarget-immediately",
+      "keys": [
+        "T"
+      ],
+      "frames": 12,
+      "expected": [
+        {
+          "observable": "tiles.NavAgent2D.Navigation.PathEndX",
+          "equals": 8.5,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "delay-retarget",
+      "keys": [
+        "T"
+      ],
+      "frames": 12,
+      "expected": [
+        {
+          "observable": "tiles.NavAgent2D.Navigation.PathEndX",
+          "equals": 9.5
+        },
+        {
+          "observable": "tiles.NavAgent2D.RepathInterval",
+          "equals": 600,
+          "changes": true
+        }
+      ],
+      "field": "tiles.NavAgent2D.RepathInterval",
+      "value": 600
+    },
+    {
+      "id": "detect-stall",
+      "keys": [
+        "B"
+      ],
+      "frames": 30,
+      "expected": [
+        {
+          "observable": "node:Signal indicator:Node.X",
+          "equals": 5,
+          "changes": true
+        },
+        {
+          "observable": "tiles.NavAgent2D.Signal.Count:Blocked",
+          "equals": 2,
+          "changes": true
+        }
+      ],
+      "field": "tiles.NavAgent2D.BlockedTimeout",
+      "value": 0.2
+    },
+    {
+      "id": "wait-before-reporting-stall",
+      "keys": [
+        "B"
+      ],
+      "frames": 30,
+      "expected": [
+        {
+          "observable": "node:Signal indicator:Node.X",
+          "equals": 5.5
+        },
+        {
+          "observable": "tiles.NavAgent2D.DirectTransform",
+          "equals": false,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "separate-from-neighbors",
+      "keys": [
+        "N"
+      ],
+      "frames": 3,
+      "expected": [
+        {
+          "observable": "tiles.NavAgent2D.Navigation.VelocityX",
+          "equals": 2.4693,
+          "changes": true,
+          "tolerance": 0.001
+        }
+      ]
+    },
+    {
+      "id": "disable-separation",
+      "keys": [
+        "N"
+      ],
+      "frames": 3,
+      "expected": [
+        {
+          "observable": "tiles.NavAgent2D.Navigation.VelocityX",
+          "equals": 3.5777,
+          "tolerance": 0.001
+        },
+        {
+          "observable": "tiles.NavAgent2D.AvoidanceEnabled",
+          "equals": false,
+          "changes": true
+        }
+      ],
+      "field": "tiles.NavAgent2D.AvoidanceEnabled",
+      "value": false
+    },
+    {
+      "id": "use-first-neighbor",
+      "keys": [
+        "N"
+      ],
+      "frames": 3,
+      "expected": [
+        {
+          "observable": "tiles.NavAgent2D.Navigation.VelocityX",
+          "equals": 3.1776,
+          "changes": true,
+          "tolerance": 0.001
+        }
+      ],
+      "field": "tiles.NavAgent2D.MaxNeighbors",
+      "value": 1
+    }
+  ],
+  "reset": "reset",
+  "languages": {
+    "en": {
+      "title": "Patrol around a wall",
+      "description": "The orange character patrols around the blue wall. The line follows its actual waypoints. N places two stationary neighbors nearby for the avoidance experiment. B disables direct movement so BlockedTimeout can expire. Reset restores the scene.",
+      "input": "Click the game. S stops, X cancels, G sends the character to the far marker and F requests a point outside the grid. Watch the status and the last signal above the path. Increase Radius to 1.6 to block the narrow route, or set Patrol Offset to zero to start idle. T moves the goal one cell left. Y shifts it a quarter cell up. Compare when the path endpoint changes as you adjust Repath Threshold and Repath Interval."
+    },
+    "ru": {
+      "title": "Патруль в обход стены",
+      "description": "Оранжевый персонаж патрулирует в обход синей стены. Линия соединяет реальные точки маршрута. N ставит рядом двух неподвижных соседей для проверки обхода. B отключает прямое движение, чтобы сработал BlockedTimeout. Сброс восстанавливает сцену.",
+      "input": "Щёлкните в игре. S останавливает движение, X отменяет запрос, G отправляет персонажа к дальней метке, F задаёт цель вне сетки. Над путём видны статус и последний сигнал. Увеличьте Radius до 1.6, чтобы узкий проход стал недоступен, или обнулите Patrol Offset для старта без патруля. T смещает цель на клетку влево, Y — на четверть клетки вверх. Меняйте Repath Threshold и Repath Interval и следите, когда обновится конец маршрута."
+    }
+  },
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  },
+  "warmupFrames": 12
+}

@@ -10,6 +10,7 @@ import (
 	"aego/modules/debug"
 	"aego/modules/gameplay"
 	inputmod "aego/modules/input"
+	"aego/modules/noise"
 	"aego/modules/particles"
 	"aego/modules/physics"
 	"aego/modules/render2d"
@@ -17,6 +18,7 @@ import (
 	"aego/modules/savegame"
 	"aego/modules/scripting"
 	"aego/modules/spawn"
+	"aego/modules/tiles"
 	"aego/modules/tween"
 	"aego/script/stdlib"
 	"aego/script/vm"
@@ -26,7 +28,9 @@ func Catalog() assembly.Catalog {
 	return assembly.Catalog{
 		{ID: base.CoreID, New: func(assembly.Options) module.Module { return base.Core{} }},
 		{ID: inputmod.ID, New: func(assembly.Options) module.Module { return inputmod.New() }},
+		{ID: noise.ID, New: func(assembly.Options) module.Module { return noise.Module{} }},
 		{ID: render2d.ID, New: func(assembly.Options) module.Module { return render2d.New() }},
+		{ID: tiles.ID, New: func(assembly.Options) module.Module { return tiles.New() }},
 		{ID: scripting.ID, New: func(o assembly.Options) module.Module {
 			return scripting.New(stdlib.Options{Seed: o.Seed, Testing: o.Testing})
 		}},

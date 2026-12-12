@@ -1,8 +1,11 @@
 package prefabs
 
 import (
+	"bytes"
+	"fmt"
 	"os"
 	"slices"
+	"sync"
 
 	"aego/asset"
 	"aego/asset/pipeline"
@@ -13,11 +16,36 @@ import (
 	"aego/editor/core/history"
 	"aego/editor/core/history/commands"
 	"aego/engine/i18n"
+	"aego/format/aetext"
 	"aego/project/refactor"
 	"aego/scene"
-	"aego/scene/prefab"
 	"aego/scene/sceneio"
 )
+
+var importingPrefabs = struct {
+	sync.Mutex
+	owners map[*context.Editor]int
+}{owners: make(map[*context.Editor]int)}
+
+func beginPrefabImport(ctx *context.Editor) func() {
+	importingPrefabs.Lock()
+	importingPrefabs.owners[ctx]++
+	importingPrefabs.Unlock()
+	return func() {
+		importingPrefabs.Lock()
+		importingPrefabs.owners[ctx]--
+		if importingPrefabs.owners[ctx] == 0 {
+			delete(importingPrefabs.owners, ctx)
+		}
+		importingPrefabs.Unlock()
+	}
+}
+
+func prefabImporting(ctx *context.Editor) bool {
+	importingPrefabs.Lock()
+	defer importingPrefabs.Unlock()
+	return importingPrefabs.owners[ctx] != 0
+}
 
 type fileChange struct {
 	id     ids.AssetID
@@ -27,10 +55,11 @@ type fileChange struct {
 }
 
 type source struct {
-	doc    document.ID
-	node   ids.NodeID
-	before []byte
-	after  []byte
+	selected ids.NodeID
+	doc      document.ID
+	node     ids.NodeID
+	before   []byte
+	after    []byte
 }
 
 type target struct {
@@ -75,6 +104,15 @@ func (c *groupCmd) Merge(history.Command) bool {
 	return false
 }
 
+// Refuse legacy group transitions until instance replacement has a callback-safe commit boundary.
+func (c *groupCmd) PrepareUndo(history.Target) (func() (bool, error), error) {
+	return nil, errs.New(errs.EditorHistory, "prefab Undo is temporarily unavailable while instance updates are guarded")
+}
+
+func (c *groupCmd) PrepareRedo(history.Target) (func() (bool, error), error) {
+	return nil, errs.New(errs.EditorHistory, "prefab Redo is temporarily unavailable while instance updates are guarded")
+}
+
 func readFile(abs string) ([]byte, error) {
 	data, err := os.ReadFile(abs)
 	if err != nil {
@@ -98,60 +136,58 @@ func (s *Service) files(plan *refactor.ApplyPlan) ([]fileChange, error) {
 	return out, nil
 }
 
-func (s *Service) reimport(list []ids.AssetID) error {
-	if len(list) == 0 {
-		return nil
+func prefabArtifactMatchesSource(got, expected []byte, name string) bool {
+	if aetext.IsAESC(got) {
+		doc, err := aetext.DecodeAESC(got, name)
+		if err != nil {
+			return false
+		}
+		got = aetext.Write(doc)
 	}
-	s.writing = true
-	defer func() { s.writing = false }()
-	batch, err := s.ctx.Pipeline.Reimport(list...)
-	s.ctx.ApplyBatch(batch)
+	return bytes.Equal(got, expected)
+}
+
+func (s *Service) reimport(id ids.AssetID, rel string, source []byte) error {
+	doc, err := aetext.Parse(source, rel)
 	if err != nil {
 		return err
 	}
-	for _, id := range list {
-		if ferr, bad := batch.Failed[id]; bad {
+	expected := aetext.Write(doc)
+	done := beginPrefabImport(s.ctx)
+	defer done()
+	batch, err := s.ctx.Pipeline.Reimport(id)
+	if err != nil {
+		return err
+	}
+	if batch == nil {
+		return fmt.Errorf("prefab import returned no result: %s", rel)
+	}
+	for _, ferr := range batch.Failed {
+		if ferr != nil {
 			return ferr
 		}
+		return fmt.Errorf("prefab import failed: %s", rel)
+	}
+	if len(batch.Retry) != 0 || len(batch.Removed) != 0 {
+		return fmt.Errorf("prefab import requires retry: %s", rel)
+	}
+	for _, e := range batch.Imported {
+		if e.ID != id || e.Kind != asset.ArtPrefab {
+			return fmt.Errorf("prefab import changed additional assets: %s", rel)
+		}
+	}
+	s.ctx.ApplyBatch(batch)
+	if s.ctx.Loader == nil {
+		return fmt.Errorf("prefab loader is unavailable: %s", rel)
+	}
+	got, ok := s.ctx.Loader.Prefab(id)
+	if !ok || !prefabArtifactMatchesSource(got, expected, rel) {
+		return fmt.Errorf("prefab import was not published: %s", rel)
+	}
+	if current, ok := s.ctx.Pipeline.Lookup(rel); !ok || current != id {
+		return fmt.Errorf("prefab identity changed during import: %s", rel)
 	}
 	return nil
-}
-
-func (s *Service) dependsOn(lib *sceneio.Library, id ids.AssetID, changed map[ids.AssetID]bool) bool {
-	seen := map[ids.AssetID]bool{}
-	var visit func(ids.AssetID) bool
-	var walk func(*prefab.Node) bool
-	visit = func(id ids.AssetID) bool {
-		if changed[id] {
-			return true
-		}
-		if seen[id] {
-			return false
-		}
-		seen[id] = true
-		p, ok := lib.Prefab(id)
-		return ok && walk(p)
-	}
-	walk = func(n *prefab.Node) bool {
-		if n.Instance != nil {
-			if visit(n.Instance.Prefab) {
-				return true
-			}
-			for _, a := range n.Instance.Overrides.AddNodes {
-				if walk(a.Node) {
-					return true
-				}
-			}
-			return false
-		}
-		for _, c := range n.Children {
-			if walk(c) {
-				return true
-			}
-		}
-		return false
-	}
-	return visit(id)
 }
 
 func covered(sc *scene.Scene, h scene.NodeHandle, taken []scene.NodeHandle) bool {
@@ -170,7 +206,7 @@ func (s *Service) affected(lib *sceneio.Library, changed map[ids.AssetID]bool, b
 		var taken []scene.NodeHandle
 		for _, h := range sc.PreOrder() {
 			pi, ok := sceneio.InstanceOf(sc, h)
-			if !ok || !pi.Owner || !sc.IsAlive(h) || covered(sc, h, taken) || !s.dependsOn(lib, pi.Prefab, changed) {
+			if !ok || !pi.Owner || !sc.IsAlive(h) || covered(sc, h, taken) || !lib.DependsOn(pi.Prefab, changed) {
 				continue
 			}
 			taken = append(taken, h)
@@ -202,65 +238,85 @@ func (g *group) ids() []ids.AssetID {
 
 func (g *group) write(forward bool) error {
 	pl := g.svc.ctx.Pipeline
-	for i, f := range g.files {
-		data := f.after
-		if !forward {
-			data = f.before
-		}
-		if err := document.WriteAtomic(pl.Abs(f.rel), data); err != nil {
-			for _, w := range g.files[:i] {
-				back := w.before
-				if !forward {
-					back = w.after
-				}
-				document.WriteAtomic(pl.Abs(w.rel), back)
-			}
-			g.svc.reimport(g.ids())
-			return errs.Wrap(err, errs.EditorDocument, "cannot write "+f.rel)
-		}
+	if pl == nil || len(g.files) != 1 {
+		return errs.New(errs.EditorDocument, "multi-file prefab changes are temporarily unavailable")
 	}
-	if err := g.svc.reimport(g.ids()); err != nil {
-		for _, f := range g.files {
-			back := f.before
-			if !forward {
-				back = f.after
-			}
-			document.WriteAtomic(pl.Abs(f.rel), back)
+	f := g.files[0]
+	if id, ok := pl.Lookup(f.rel); !ok || id != f.id {
+		return fmt.Errorf("prefab identity changed: %s", f.rel)
+	}
+	before, data := f.before, f.after
+	if !forward {
+		before, data = f.after, f.before
+	}
+	if err := pl.GuardAssetSourceWrite(f.rel, f.id, func() error {
+		current, err := os.ReadFile(pl.Abs(f.rel))
+		if err != nil {
+			return err
 		}
-		g.svc.reimport(g.ids())
+		if !bytes.Equal(current, before) {
+			return fmt.Errorf("prefab source changed: %s", f.rel)
+		}
+		return document.WriteAtomic(pl.Abs(f.rel), data)
+	}); err != nil {
 		return err
 	}
-	return nil
+	// Do not overwrite newer external work when a post-publication import or callback fails.
+	g.applied = forward
+	return g.svc.reimport(f.id, f.rel, data)
 }
 
 func (g *group) run(forward bool) error {
 	svc := g.svc
+	if svc == nil || svc.ctx == nil || svc.ctx.Docs == nil || svc.ctx.Pipeline == nil || svc.ctx.Loader == nil || svc.fixed != nil {
+		return errs.New(errs.EditorDocument, "prefab publication is unavailable")
+	}
 	from := svc.lib()
-	plan := svc.affected(from, g.changed(), true)
+	docs := append([]*document.SceneDocument(nil), svc.ctx.Docs.Docs()...)
+	guards := make([]*document.SceneSaveSnapshot, 0, len(docs))
+	for _, d := range docs {
+		guard := svc.ctx.Docs.GuardSceneSnapshot(d, from)
+		if guard == nil {
+			return errs.New(errs.EditorDocument, "documents changed while preparing the prefab")
+		}
+		guards = append(guards, guard)
+	}
+	current := func() bool {
+		open := svc.ctx.Docs.Docs()
+		if len(open) != len(docs) || svc.fixed != nil {
+			return false
+		}
+		for i, d := range docs {
+			if open[i] != d || !guards[i].Current() {
+				return false
+			}
+		}
+		open = svc.ctx.Docs.Docs()
+		if len(open) != len(docs) {
+			return false
+		}
+		for i, d := range docs {
+			if open[i] != d || !guards[i].Same() {
+				return false
+			}
+		}
+		return true
+	}
+	if !current() {
+		return errs.New(errs.EditorDocument, "documents changed while preparing the prefab")
+	}
+	if len(svc.affected(from, g.changed(), false)) != 0 {
+		return errs.New(errs.EditorDocument, "prefab save or apply is temporarily unavailable while affected instances are open")
+	}
+	if !current() {
+		return errs.New(errs.EditorDocument, "documents changed while preparing the prefab")
+	}
 	if err := g.write(forward); err != nil {
 		return err
 	}
-	to := svc.lib()
-	var done []target
-	for _, t := range plan {
-		data := t.block
-		if g.src != nil && t.doc.ID == g.src.doc && t.node == g.src.node {
-			data = g.src.after
-			if !forward {
-				data = g.src.before
-			}
-		}
-		if _, err := commands.ReplaceNode(t.doc.Scene(), t.node, t.parent, t.index, data, to); err != nil {
-			g.write(!forward)
-			back := svc.lib()
-			for _, r := range done {
-				commands.ReplaceNode(r.doc.Scene(), r.node, r.parent, r.index, r.block, back)
-			}
-			return err
-		}
-		done = append(done, t)
+	if !current() {
+		return errs.New(errs.EditorDocument, "documents changed while saving the prefab; the completed source write was not rolled back")
 	}
-	g.applied = forward
 	return nil
 }
 
@@ -269,36 +325,22 @@ func (s *Service) commit(label string, files []fileChange, src *source) error {
 		s.ctx.Notify(context.LevelInfo, i18n.Note("editor.prefabs.the_prefab_already_matches", "The prefab already matches"))
 		return nil
 	}
-	g := &group{svc: s, label: label, files: files, src: src}
-	var hosts []*document.SceneDocument
-	for _, t := range s.affected(s.lib(), g.changed(), false) {
-		if !slices.Contains(hosts, t.doc) {
-			hosts = append(hosts, t.doc)
-		}
-	}
 	if src != nil {
-		if d := s.ctx.Docs.Get(src.doc); d != nil && !slices.Contains(hosts, d) {
-			hosts = append([]*document.SceneDocument{d}, hosts...)
+		if len(files) == 1 {
+			if cmd, ok := s.renameCommand(label, files[0], src); ok {
+				return cmd.doc.History.ExecTransition(cmd)
+			}
+			if d := s.ctx.Docs.Get(src.doc); d != nil {
+				return d.History.ExecTransition(&instanceApply{svc: s, doc: d, file: files[0], src: src, label: label})
+			}
 		}
+		return errs.New(errs.EditorDocument, "prefab apply is temporarily unavailable while instance updates are guarded")
 	}
-	for _, d := range hosts {
-		if reason, locked := d.History.Locked(); locked {
-			return errs.New(errs.EditorHistory, reason)
-		}
-	}
-	if len(hosts) == 0 {
-		return g.run(true)
-	}
-	for _, d := range hosts {
-		if err := d.History.Exec(&groupCmd{g: g}); err != nil {
-			return err
-		}
-	}
-	return nil
+	return (&group{svc: s, label: label, files: files}).run(true)
 }
 
 func (s *Service) External(b *pipeline.Batch) func() {
-	if s.writing || s.ctx.Docs.InPlay() {
+	if prefabImporting(s.ctx) || s.ctx.Docs.InPlay() {
 		return nil
 	}
 	changed := map[ids.AssetID]bool{}

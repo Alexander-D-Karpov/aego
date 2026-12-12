@@ -111,3 +111,41 @@ func ParsePrefab(data []byte, name string, reg *schema.Registry) (*prefab.Node, 
 	}
 	return nil, errs.New(errs.SceneIOParse, "prefab has no root node", log.F("path", name))
 }
+
+// DependsOn reports whether an expanded prefab uses a changed asset, including placements in overrides.
+func (lib *Library) DependsOn(id ids.AssetID, changed map[ids.AssetID]bool) bool {
+	seen := map[ids.AssetID]bool{}
+	var visit func(ids.AssetID) bool
+	var walk func(*prefab.Node) bool
+	visit = func(id ids.AssetID) bool {
+		if changed[id] {
+			return true
+		}
+		if seen[id] {
+			return false
+		}
+		seen[id] = true
+		p, ok := lib.Prefab(id)
+		return ok && walk(p)
+	}
+	walk = func(n *prefab.Node) bool {
+		if n.Instance != nil {
+			if visit(n.Instance.Prefab) {
+				return true
+			}
+			for _, a := range n.Instance.Overrides.AddNodes {
+				if walk(a.Node) {
+					return true
+				}
+			}
+			return false
+		}
+		for _, c := range n.Children {
+			if walk(c) {
+				return true
+			}
+		}
+		return false
+	}
+	return visit(id)
+}

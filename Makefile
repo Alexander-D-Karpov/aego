@@ -59,7 +59,17 @@ include tools/artstudio/release/release.mk
 COMPONENT_TRY_SITE ?= $(CURDIR)/site
 COMPONENT_TRY_REPORT ?= $(CURDIR)/.cache/component-try.json
 COMPONENT_TRY_EVIDENCE ?= $(CURDIR)/.cache/component-try-evidence
-.PHONY: component-try web-deps
+TRY_ENVIRONMENT ?= native
+.PHONY: try-experiment component-try web-deps
+try-experiment: export AEGO_TRY_COMPONENT = $(COMPONENT)
+try-experiment: export AEGO_TRY_EXPERIMENT = $(EXPERIMENT)
+try-experiment: export AEGO_TRY_ENVIRONMENT = $(TRY_ENVIRONMENT)
+try-experiment: export AEGO_TRY_SITE = $(COMPONENT_TRY_SITE)
+try-experiment:
+	@test -n "$$AEGO_TRY_COMPONENT" || { echo 'Set COMPONENT to a public component ID' >&2; exit 2; }
+	$(GL_ENV) go test -tags 'aego_editor aego_gltest' -count=1 -timeout 45m -run '^TestSelectedTryExperiment$$' -v ./app/docsview
+
+
 web-deps:
 	@case "$${AEGO_CI_PREPARED:-0}" in \
 	  0) cd tools/websmoke && npm ci --no-audit --no-fund ;; \
@@ -68,6 +78,7 @@ web-deps:
 	esac
 
 component-try: site web-deps
+	CHROMIUM=$(CHROMIUM) AEGO_REMOTE_BROWSER=1 go test -count=1 -run '^TestTabletBrowserDrawUndoSave$$' -v ./tools/artstudio/remote
 	CHROMIUM=$(CHROMIUM) AEGO_TRY_SITE=$(COMPONENT_TRY_SITE) AEGO_DEMOCHECK_REPORT=$(COMPONENT_TRY_REPORT) AEGO_DEMOCHECK_EVIDENCE=$(COMPONENT_TRY_EVIDENCE) $(GL_ENV) bash tools/acceptance-check.sh component-try
 
 # Real Linux GIO dispatch, in a temporary HOME/XDG profile, without confirming
@@ -101,7 +112,7 @@ build: bootstrap
 # Every package minus the dev-only ones, as defined by depcheck runtimeForbidden.
 RUNTIME_PKGS = $$(go run -tags aego_nonative ./tools/depcheck -runtime-pkgs .)
 WASM_EXEC = $(shell go env GOROOT)/lib/wasm/go_js_wasm_exec
-WASM_TEST_PKGS = ./tests/wasm ./platform/input ./gpu/internal/glstate ./audio/workerproto
+WASM_TEST_PKGS = ./tests/wasm ./platform/input ./gpu/internal/glstate ./audio/workerproto ./core/noise ./navigation/ai ./navigation/mesh ./modules/tiles
 
 # The full integration package can exceed a cumulative 30-minute -race limit
 # on smaller runners. Keep that timeout per sequential group, compile once,
@@ -141,6 +152,7 @@ test-wasm:
 	@if GOOS=js GOARCH=wasm go list -tags aego_editor -deps ./cmd/aego-try | grep -E '^aego/(platform/sdl|gpu/gl33|editor/shell|editor/panels/|asset/importers/script)' | grep -vE '^aego/editor/panels/(inspector|gameview)$$'; then echo "the docs runtime pulls a native, shell or extra panel package"; exit 1; fi
 	GOOS=js GOARCH=wasm go vet ./platform/web ./gpu/webgl2
 	GOOS=js GOARCH=wasm go test -count=1 -exec=$(WASM_EXEC) $(WASM_TEST_PKGS)
+	GOOS=js GOARCH=wasm go test -count=1 -exec=$(WASM_EXEC) -run '^TestNoiseField' ./modules/tiles
 	GOOS=js GOARCH=wasm go test -count=1 -exec=$(WASM_EXEC) -run "^TestWebAudio" ./platform/web
 	GOOS=js GOARCH=wasm go test -exec=$(WASM_EXEC) -count=1 -run '^(TestInputFence|TestFencedWeb)' ./platform/web
 	GOOS=js GOARCH=wasm go test -exec=$(WASM_EXEC) -count=1 -run '^TestDiscardTextEdit' ./ui/core
@@ -158,7 +170,7 @@ test-gl: bootstrap
 	$(GL_ENV) go test -tags aego_gltest ./modules/render2d/editor -run '^TestArtAlphaPickerRenderedPixels$$' -count=1 -v
 	$(GL_ENV) go test -tags aego_gltest ./modules/audio/editor -run '^Test(StereoWaveRenderedPixels|AudioTransportRenderedLayout|AudioDocumentWaveLayout)$$' -count=1 -v
 	$(GL_ENV) go test -tags aego_gltest ./app/edit -count=1 -run '^Test((Material|Lighting|ImageAsset|ArtScene)AuthoringWorkflowNative|AudioDocumentWaveNative|AudioSourceAnalysisNative|ArtTimelineDurationNative|ArtEffectTemplateNative|ArtWorkingAlphaShadowNative|AuthoredFlipbookParticleGameViewNative|VFXCanvasAndParticlePresetNative|PlatformerEditSourceArtNative|ArtPNGDoubleClickWithInspectorInAssetsDock|LinkedSourcePromptNativeLayout|PlatformerSlicedPNGCopyNative|PlatformerSlicedPNGGameUndoExportNative|RemoteProtocolLauncherNativeConfirmation|RemoteLauncherNativeConfirmation|RemoteLauncherClonesOverLocalTLS|CreateMenuFilePromptKeepsNativeKeyboardFocus|CreatePixelArtNativeEnterWaitsForConfirmation|AssetsEmptyGridContextMenuSDL|PlatformerVignetteGameView|PostFXEditPreviewWithoutPlay|CameraInspectorShowsRenderedPostStatus|PostFXAndParticlePresetThumbnails|ColdPostMaterialPreviewAndThumbnail|DiagnosticComposerConsoleProfilerNative|SceneViewCaptureAfterEndFrameGL|SceneViewCaptureOrientationMatchesDisplayGL|SceneView3DShows2DSpritePixels)$$'
-	$(GL_ENV) go test -tags aego_editor,aego_gltest -count=1 -run '^(Test(Mesh2D|SpriteRenderer)TryNativeVisibleOrderAndReset|TestComponentContractProbeRunsNativeAndRejectsUnrunWeb|TestComponentContractObservationWarmupNative|TestNativePersistReadyRequiresLoadedWorldTicks|TestNativePersistComponentWaitsForDelayedWorker|TestNativePersistContractPreservesGate|TestTryGameViewportExcludesInspectorNative|TestPhysicsBackedComponentDemosNative|TestCameraShakeComponentDemoDrivesRealCamera|TestBrowserProcessDeadlineFailsClosed|TestControlledGuideRealNativeViewportAndReset)$$' ./app/docsview
+	$(GL_ENV) go test -tags aego_editor,aego_gltest -count=1 -run '^(Test(Mesh2D|SpriteRenderer)TryNativeVisibleOrderAndReset|TestComponentContractProbeRunsNativeAndRejectsUnrunWeb|TestComponentContractObservationWarmupNative|TestNativePersistReadyRequiresLoadedWorldTicks|TestNativePersistComponentWaitsForDelayedWorker|TestNativePersistContractPreservesGate|TestTryGameViewportExcludesInspectorNative|TestPhysicsBackedComponentDemosNative|TestCameraShakeComponentDemoDrivesRealCamera|TestBrowserProcessDeadlineFailsClosed|TestControlledGuideRealNativeViewportAndReset|TestAqueductTileEditsChangeGameView|TestSpritePropertyEditsChangeGameView|TestNoiseGuideGameViews)$$' ./app/docsview
 	$(GL_ENV) SDL_AUDIO_DRIVER=dummy AEGO_PLATFORMER_SHOTS=$(CURDIR)/.cache/stage12/lighting-route AEGO_PARTICLE_SHOTS=$(CURDIR)/.cache/stage12/particle-route AEGO_POSTFX_SHOTS=$(CURDIR)/.cache/stage12/postfx go test -tags aego_gltest -count=1 -run GL\|Screenshots ./tests/integration/
 
 vet: bootstrap
@@ -291,7 +303,7 @@ bench-profile:
 # Every site consumer shares the same generation and its playground graph guard.
 .PHONY: playground-graph-check
 playground-graph-check:
-	@deps=$$(GOOS=js GOARCH=wasm go list -deps ./cmd/aego-playground) || exit $$?; \
+	@deps=$$(GOOS=js GOARCH=wasm go list -tags aego_playground -deps ./cmd/aego-playground) || exit $$?; \
 	printf '%s\n' "$$deps" | grep -Fxq 'aego/cmd/aego-playground' || { echo "playground dependency graph is incomplete"; exit 1; }; \
 	if printf '%s\n' "$$deps" | grep -E '^aego/(platform/sdl|gpu/gl33|asset/pipeline|asset/importers)'; then echo "playground graph pulls a native or pipeline package"; exit 1; fi
 
@@ -321,7 +333,7 @@ site-check: cli
 
 playground-size:
 	mkdir -p .cache
-	GOOS=js GOARCH=wasm go build -trimpath -o .cache/aego-playground.wasm ./cmd/aego-playground
+	GOOS=js GOARCH=wasm go build -tags aego_playground -trimpath -o .cache/aego-playground.wasm ./cmd/aego-playground
 	go run ./tools/wasmsize -top 40 .cache/aego-playground.wasm
 	go run ./tools/wasmsize -top 15 -depth 2 -prev .cache/aego-playground.size.json .cache/aego-playground.wasm
 
@@ -340,7 +352,7 @@ web-smoke: site web-deps
 	$(WEB_THEME)
 	$(WEB_BENCH) --browsers=chromium --runs=1 --gate
 
-# The old Stage 12 workload remains a separate gate against its unchanged
+# The historical workload remains a separate gate against its unchanged
 # baseline.  A single CI sample checks counts/allocations; use five to compare
 # timing as well, just like web-bench.  It never changes the user's project.
 .PHONY: web-bench-stage12 web-stage12-fixture-test web-bench-platformer web-platformer-fixture-test
@@ -443,11 +455,11 @@ ci: export AEGO_REQUIRE_GLSLANG := 1
 ci: export SDL_AUDIO_DRIVER := dummy
 ci: export SDL_AUDIODRIVER := dummy
 # Two known environment-sensitive web checks remain visible as warnings in CI;
-# direct web-smoke and stage12-release-check runs stay strict by default.
+# direct web-smoke and standalone release checks stay strict by default.
 ci: export AEGO_CI_WEB_WARN := 1
 ci: export AEGO_CI_REQUIRE_WEB_BASELINE := 1
 # The website demo has its own floor edit. Gate it against its own reference;
-# the original platformer and Stage 12 remain independent required workloads.
+# the original platformer and historical benchmark remain independent required workloads.
 ci: WEB_BENCH_BASELINE := $(CURDIR)/tools/websmoke/bench-site-demo-baseline.json
 .PHONY: web-warning-policy-test
 web-warning-policy-test:
@@ -463,7 +475,7 @@ web-audio-policy-test:
 
 .PHONY: web-visibility-lifecycle-test
 web-visibility-lifecycle-test:
-	node --test tools/websmoke/visibility-browser.test.mjs
+	node --test tools/websmoke/visibility-browser.test.mjs tools/websmoke/export-loader.test.mjs
 
 .PHONY: web-private-xvfb-test
 web-private-xvfb-test:
@@ -668,8 +680,7 @@ ci: lighting-smoke web-lighting
 
 .PHONY: try-artifacts-check
 try-artifacts-check:
-	cd tools/gendocs && go run . -prepare-try ../../modules/render2d/res/docs/try/lighting/NormalMapping.assets -check-try
-	cd tools/gendocs && go run . -prepare-try ../../modules/render2d/res/docs/try/postfx/CameraOutput.assets -check-try
+	cd tools/gendocs && go run . -check-try-tree ../../modules
 
 ci site-check: try-artifacts-check
 
@@ -708,6 +719,46 @@ stage12-release-check: cli web-deps
 
 ci: stage12-release-check
 
-# Full public registry gate; preserve the separate Stage 12 and platformer
+# Full public registry gate; preserve the separate historical and platformer
 # benchmark workloads and all pre-existing CI prerequisites above.
 ci: component-try
+
+# ==============================================================================
+# Developer shortcuts
+# ==============================================================================
+.PHONY: help fmt lint-affected check-remoteart
+
+help:
+	@printf "Aego common targets:\n"
+	@printf "  make build            Build all Go packages (bootstraps SDL)\n"
+	@printf "  make fmt              Run gofmt -s -w on the repo\n"
+	@printf "  make vet              Run go vet\n"
+	@printf "  make lint             Run staticcheck across the repo\n"
+	@printf "  make lint-affected    Run gofmt check + go vet + staticcheck on changed packages\n"
+	@printf "  make quick            Fast build & short tests for changed packages\n"
+	@printf "  make test-editor      Build & test editor, app, sdk, modules\n"
+	@printf "  make check-remoteart  Format, vet, lint & race-test Remote Art + Art Studio\n"
+	@printf "  make i18n-check       Verify i18n catalogs match code\n"
+	@printf "  make ci-fast          Run fast infrastructure & web policy checks\n"
+	@printf "  make ci               Run full CI gate\n"
+
+fmt:
+	gofmt -s -w .
+
+lint-affected:
+	@pkgs=$$(sh tools/affected.sh "$${AEGO_AFFECTED_BASE:-origin/master}") || exit $$?; \
+	if [ -z "$$pkgs" ]; then echo "nothing affected"; else \
+		go vet $$pkgs && $(STATICCHECK) $$pkgs; \
+	fi
+
+check-remoteart:
+	gofmt -s -w tools/artstudio/remote tools/artstudio/web editor/panels/remoteart editor/shell modules/render2d/editor
+	go vet ./tools/artstudio/remote/... ./tools/artstudio/web/... ./editor/panels/remoteart/... ./editor/shell/... ./modules/render2d/editor/...
+	$(STATICCHECK) ./tools/artstudio/remote/... ./tools/artstudio/web/... ./editor/panels/remoteart/... ./editor/shell/... ./modules/render2d/editor/...
+	go test -race -count=1 ./tools/artstudio/remote/... ./editor/panels/remoteart/... ./modules/render2d/editor/...
+
+.PHONY: noise-bake-export
+noise-bake-export: bootstrap web-deps
+	CHROMIUM=$(CHROMIUM) SDL_AUDIO_DRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 sh tools/websmoke/private-xvfb.sh go test -tags aego_export_smoke -count=1 -timeout=10m -run '^TestNoiseBakeReleaseExports$$' ./editor/shell
+
+ci: noise-bake-export

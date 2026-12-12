@@ -45,4 +45,68 @@ scene version=1 {
       origin=[0.5, 0.5] size=[0.35, 0.35] flipX=false flipY=false blend=premultiplied filter=nearest
     }
   }
+  node "e76b0000000000000000000000000100" name="Color strip 1" {
+    transform { position=[-3.5999999999999996,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#de5252ff size=[0.46,0.5] order=1 }
+  }
+  node "e76b0000000000000000000000000101" name="Color strip 2" {
+    transform { position=[-3.12,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#eab955ff size=[0.46,0.5] order=1 }
+  }
+  node "e76b0000000000000000000000000102" name="Color strip 3" {
+    transform { position=[-2.6399999999999997,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#9fdd75ff size=[0.46,0.5] order=1 }
+  }
+  node "e76b0000000000000000000000000103" name="Color strip 4" {
+    transform { position=[-2.16,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#6dd7d8ff size=[0.46,0.5] order=1 }
+  }
+  node "e76b0000000000000000000000000104" name="Color strip 5" {
+    transform { position=[-1.68,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#808adeff size=[0.46,0.5] order=1 }
+  }
+  node "e76b0000000000000000000000000105" name="Color strip 6" {
+    transform { position=[-1.2,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#c47bd9ff size=[0.46,0.5] order=1 }
+  }
+  node "e76b0000000000000000000000000106" name="Color strip 7" {
+    transform { position=[-0.72,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#555555ff size=[0.46,0.5] order=1 }
+  }
+  node "e76b0000000000000000000000000107" name="Color strip 8" {
+    transform { position=[-0.24,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#bbbbbbff size=[0.46,0.5] order=1 }
+  }
+  node "e76b0000000000000000000000000108" name="Color strip 9" {
+    transform { position=[0.24,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#17112aff size=[0.46,0.5] order=1 }
+  }
+  node "e76b0000000000000000000000000109" name="Color strip 10" {
+    transform { position=[0.72,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#ffffffff size=[0.46,0.5] order=1 }
+  }
+  node "e76b000000000000000000000000010a" name="Color strip 11" {
+    transform { position=[1.2,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#17112aff size=[0.46,0.5] order=1 }
+  }
+  node "e76b000000000000000000000000010b" name="Color strip 12" {
+    transform { position=[1.68,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#ffffffff size=[0.46,0.5] order=1 }
+  }
+  node "e76b000000000000000000000000010c" name="Color strip 13" {
+    transform { position=[2.16,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#17112aff size=[0.46,0.5] order=1 }
+  }
+  node "e76b000000000000000000000000010d" name="Color strip 14" {
+    transform { position=[2.6399999999999997,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#ffffffff size=[0.46,0.5] order=1 }
+  }
+  node "e76b000000000000000000000000010e" name="Color strip 15" {
+    transform { position=[3.12,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#17112aff size=[0.46,0.5] order=1 }
+  }
+  node "e76b000000000000000000000000010f" name="Color strip 16" {
+    transform { position=[3.5999999999999996,2.5] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#ffffffff size=[0.46,0.5] order=1 }
+  }
 }

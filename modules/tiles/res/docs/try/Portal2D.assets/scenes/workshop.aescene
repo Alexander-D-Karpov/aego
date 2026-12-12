@@ -1,0 +1,16 @@
+scene version=1 {
+  node "aef82300000000000000000000000006" name="Landing" {
+    transform { position=[0,0.6] scale=[1,1] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[3,0.25] tint=#c68549ff }
+  }
+  node "aef82300000000000000000000000007" name="Entry" {
+    transform { position=[-0.8,0] scale=[1,1] }
+    component "tiles.SpawnPoint2D" { spawnID="entry" }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.6,0.12] tint=#95c6d7ff }
+  }
+  node "aef82300000000000000000000000008" name="Lookout" {
+    transform { position=[0.8,-0.7] scale=[1,1] }
+    component "tiles.SpawnPoint2D" { spawnID="lookout" }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.7,0.12] tint=#efb15fff }
+  }
+}

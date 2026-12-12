@@ -88,10 +88,11 @@ func (e *Engine) exec(ctx *Context, p Phase, mask SystemScope, paused bool) {
 		before = e.objects()
 	}
 	gate := gated(p)
+	barrier := ctx.Barrier
 	ps := e.tracer.Begin(e.phaseZones[p])
 	for i := range list {
 		s := &list[i]
-		if s.scope&mask == 0 || (gate && !s.pause.runs(paused)) {
+		if s.scope&mask == 0 || (gate && !s.pause.runs(paused, barrier)) {
 			continue
 		}
 		z := e.tracer.Begin(s.zone)
@@ -164,6 +165,7 @@ func (e *Engine) begin(ctx *Context, w *World, real float64) clock.Plan {
 		Frame:    t.Frame(),
 		Tick:     t.Tick(),
 		Paused:   plan.Paused,
+		Barrier:  plan.Barrier,
 		Random:   rnd,
 	}
 	if w.Recorder != nil {
@@ -185,8 +187,13 @@ func (e *Engine) simulate(ctx *Context, mask SystemScope, plan clock.Plan) {
 	t, w := ctx.Time, ctx.World
 	fixed := t.FixedDelta()
 	paused := plan.Paused
+	executed := 0
 	for range plan.Steps {
+		if t.Barrier() {
+			break
+		}
 		ctx.Tick = t.BeginTick()
+		executed++
 		if w.Recorder != nil {
 			w.Recorder.Stamp(uint64(w.ID()), ctx.Frame, ctx.Tick)
 		}
@@ -199,6 +206,13 @@ func (e *Engine) simulate(ctx *Context, mask SystemScope, plan clock.Plan) {
 			paused = true
 			break
 		}
+	}
+	t.FinishTicks(executed)
+	// A deadline raised at FixedEnd applies to the next tick. Variable systems
+	// still receive the game time committed by this frame's completed ticks.
+	if executed == 0 && t.Barrier() {
+		paused = true
+		ctx.Barrier = true
 	}
 	ctx.Paused = paused
 	ctx.Dt, ctx.Alpha = t.Span(clock.Game).Delta, t.Alpha()
@@ -299,6 +313,8 @@ func (e *Engine) frame() {
 	e.simulate(&e.ctx, mask, plan)
 	renderStart := e.plat.Now()
 	e.stats.UpdateTime = renderStart - updateStart
+	e.stats.SimTime = e.stats.UpdateTime
+	e.stats.Sim = e.main.Time.Profile()
 
 	e.stats.ResetGPU()
 	rendered := !e.minimized && e.metrics.PixelW > 0 && e.metrics.PixelH > 0

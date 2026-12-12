@@ -174,6 +174,7 @@ func TestLinkedPlatformerArtExportDesktopAndWeb(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			defer files.Unmount(bundle.Scheme)
 			runtimeEntry, ok := game.Index.Lookup(root)
 			if !ok {
 				t.Fatal("export discarded the existing PNG AssetID")

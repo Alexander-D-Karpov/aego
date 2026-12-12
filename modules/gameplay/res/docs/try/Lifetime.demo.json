@@ -4,9 +4,10 @@
   "demoID": "gameplay.Lifetime.countdown",
   "documentID": "gameplay.Lifetime",
   "scene": "gameplay.Lifetime/try",
-  "identity": "3bfb9fa636fae2059efc36f72dde50b99c2f4251d91b41d0af0eae2d555da39a",
-  "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["gameplay.Lifetime.Seconds"],
+  "identity": "0e15ec55ceaf9597b125c3e30732a4033eb11f1e82ed56ad4d168ce88b7cf143",
+  "dependencies": ["ae900000000000000000000000000010", "d6400000000000000000000000000f02"],
+  "editableFields": ["gameplay.Lifetime.Seconds", "gameplay.Lifetime.Unscaled", "gameplay.Lifetime.Despawn"],
+  "coveredFields": ["gameplay.Lifetime.Remaining"],
   "actions": [{
     "id": "shorten-lifetime", "field": "gameplay.Lifetime.Seconds", "value": 8,
     "expected": [
@@ -14,11 +15,36 @@
       {"observable": "gameplay.Lifetime.Remaining", "equals": 7.9333333, "changes": true, "tolerance": 0.025}
     ],
     "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
+  }, {
+    "id": "unscaled-paused", "field": "gameplay.Lifetime.Unscaled", "value": 1,
+    "inputs": [{"keys": ["P"], "frames": 60}],
+    "expected": [
+      {"observable": "gameplay.Lifetime.Unscaled", "equals": true, "changes": true},
+      {"observable": "gameplay.Lifetime.Remaining", "equals": 10.93, "changes": true, "tolerance": 0.04}
+    ]
+  }, {
+    "id": "game-clock-paused", "keys": ["P"], "frames": 60,
+    "expected": [
+      {"observable": "gameplay.Lifetime.World.Paused", "equals": true, "changes": true},
+      {"observable": "gameplay.Lifetime.Remaining", "equals": 11.92, "tolerance": 0.04}
+    ]
+  }, {
+    "id": "return-pulse", "field": "gameplay.Lifetime.Despawn", "value": 1,
+    "inputs": [{"keys": ["Space"], "frames": 45}],
+    "expected": [
+      {"observable": "gameplay.Lifetime.Despawn", "equals": true, "changes": true},
+      {"observable": "node:Pulse status:Node.X", "equals": -2, "changes": true}
+    ],
+    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
+  }, {
+    "id": "destroy-pulse", "keys": ["Space"], "frames": 45,
+    "expected": [{"observable": "node:Pulse status:Node.X", "equals": 2, "changes": true}],
+    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
   }],
   "reset": "reset",
   "languages": {
-    "en": {"title": "A node with a lifetime", "description": "The bar reads the running Lifetime's Remaining value: it is long above 30 seconds and short below. The node disappears at zero.", "input": "Change Seconds from 60 to 8. The bar becomes short and its node disappears after eight game seconds. Reset restores the original node."},
-    "ru": {"title": "Узел с ограниченным временем жизни", "description": "Полоса читает текущее Remaining компонента Lifetime: она длинная выше 30 секунд и короткая ниже. При нуле узел исчезает.", "input": "Измените Seconds с 60 на 8. Полоса станет короткой, а через восемь игровых секунд её узел исчезнет. «Сброс» восстановит исходный узел."}
+    "en": {"title": "Countdown and object expiry", "description": "The amber bar shows the timer’s remaining game time. Click the game and press P to pause or resume. With Unscaled enabled, the timer keeps counting during a game pause.", "input": "Change Seconds to shorten the countdown. Press Space to spawn a half-second blue pulse. On expiry the gray marker moves right for a destroyed pulse, or left if Despawn returns it to its pool. Press Space to spawn again."},
+    "ru": {"title": "Отсчёт времени и исчезновение объекта", "description": "Янтарная полоса показывает остаток времени таймера. Щёлкните в игре и нажмите P для паузы или продолжения. При включённом Unscaled отсчёт идёт и на игровой паузе.", "input": "Уменьшите Seconds, чтобы сократить отсчёт. Пробел создаёт голубой объект на полсекунды. При уничтожении серая метка смещается вправо, при возврате в пул с включённым Despawn — влево. Нажмите пробел ещё раз, чтобы создать объект снова."}
   },
   "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
 }

@@ -17,10 +17,11 @@ scene version=1 {
       blend=premultiplied
       filter=nearest
     }
+    component "engine.Script" { script "game.demo.ForceBench" enabled=true {} }
     component "physics.Body2D" version=1 {
       type=dynamic
       massMode=auto
-      mass=0
+      mass=3
       gravityScale=0
       linearDamping=0
       angularDamping=0
@@ -70,7 +71,7 @@ scene version=1 {
       allowSleep=true
       interpolate=false
       layer=0
-      mask=-1
+      mask=1
     }
     component "physics.BoxCollider2D" version=1 {
       offset=[0, 0]
@@ -98,5 +99,11 @@ scene version=1 {
       virtual=[960, 540]
       active=true
     }
+  }
+  node "d1000000000000000000000000000004" name="Impact plate" {
+    transform { position=[3,-3] }
+    component "physics.Body2D" { type=dynamic gravityScale=0 fixedRotation=true }
+    component "physics.BoxCollider2D" { size=[0.08,1.4] density=8 }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#58bcceff size=[0.08,1.4] }
   }
 }

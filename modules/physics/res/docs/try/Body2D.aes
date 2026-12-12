@@ -1,0 +1,29 @@
+package demo
+
+import (
+    "aego/input"
+    "aego/physics"
+)
+
+script ForceBench {
+    func FixedUpdate(dt float) {
+        body := node.Get<Body2D>()
+        if input.Down(input.KeyF) { body.ApplyForce(Vec2{5,0}) }
+        if input.Down(input.KeyE) { body.ApplyForceAt(Vec2{0,-5}, node.WorldPosition()+Vec2{1,0}) }
+        if input.Down(input.KeyM) { body.ApplyForce(Vec2{body.Mass()*5,0}) }
+        if input.Down(input.KeyT) { body.ApplyTorque(2) }
+        if input.Down(input.KeyK) { body.MoveTo(Vec2{2,-2}, 0) }
+    }
+    func Update(dt float) {
+        body := node.Get<Body2D>()
+        if input.KeyPressed(input.KeyI) { body.ApplyImpulse(Vec2{4,0}) }
+        if input.KeyPressed(input.KeyR) { body.ApplyImpulseAt(Vec2{0,1}, node.WorldPosition()+Vec2{1,0}) }
+        if input.KeyPressed(input.KeyV) { body.SetAngularVelocity(6) }
+        if input.KeyPressed(input.KeyS) { body.Sleep() }
+        if input.KeyPressed(input.KeyW) { body.WakeUp() }
+        if input.KeyPressed(input.KeyB) { body.Teleport(Vec2{0,-3},0)
+            body.SetVelocity(Vec2{120,0}) }
+        if input.KeyPressed(input.KeyD) { body.Teleport(Vec2{0,2},0)
+            body.SetVelocity(Vec2{0,15}) }
+    }
+}

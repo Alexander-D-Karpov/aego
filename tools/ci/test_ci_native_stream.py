@@ -135,7 +135,13 @@ exit 0
             self.assertIn(b'native output before completion', output)
             self.assertIsNone(process.poll())
             self.assertEqual(self.evidence('native-user-scenario', '.exit'), 'RUNNING')
-            self.assertIn('native output before completion', self.evidence('native-user-scenario', '.log'))
+            # tee writes to the pipe and the log separately. Keep the native
+            # command blocked until both destinations have delivered the line.
+            while 'native output before completion' not in self.evidence('native-user-scenario', '.log'):
+                if time.monotonic() >= deadline:
+                    self.fail('native output was not written to the log while the gate was running')
+                time.sleep(0.01)
+            self.assertIsNone(process.poll())
         finally:
             rest, _ = process.communicate(input=b'continue\n', timeout=15)
             output += rest

@@ -29,8 +29,7 @@ import (
 	"aego/ui/widgets"
 )
 
-// Full document layout on a synthetic offscreen GPU. No physical audio device
-// or user asset is involved, and this test does not update golden images.
+// TestAudioDocumentWaveLayout uses synthetic offscreen rendering without user assets, physical audio or golden updates.
 func TestAudioDocumentWaveLayout(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()

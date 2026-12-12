@@ -1,0 +1,47 @@
+package demo
+
+import (
+    "aego/debug"
+    "aego/input"
+    "aego/math"
+    "aego/noise"
+)
+
+script Chunks {
+    @export var Seed int = 42
+    @export var Origin int = -32
+    @export var Reverse bool
+    @export var ShowWhole bool
+
+    func height(cell int) float {
+        return 6 * noise.Perlin2(Seed, Vec2{(float(cell) + 0.5) * 0.08, 0.45})
+    }
+
+    func Update(dt float) {
+        debug.Line(Vec2{0, -4}, Vec2{0, 4}, Color{0.42, 0.43, 0.48, 1})
+        for pass := 0; pass < 2; pass++ {
+            chunk := pass
+            if Reverse { chunk = 1 - pass }
+            start := Origin + chunk * 32
+            color := Color{0.22, 0.84, 0.75, 1}
+            if chunk == 1 { color = Color{1, 0.68, 0.31, 1} }
+            for i := 0; i < 32; i++ {
+                index := chunk * 32 + i
+                x := float(index - 32) / 4
+                debug.Line(Vec2{x,height(start + i)}, Vec2{x + 0.25,height(start + i + 1)}, color)
+            }
+        }
+        if ShowWhole {
+            for i := 0; i <= 64; i++ {
+                debug.Circle(Vec2{float(i - 32)/4,height(Origin + i)},0.07,Color{1,1,1,1})
+            }
+        }
+        debug.Circle(Vec2{0,height(Origin + 32)},0.13,Color{1,1,1,1})
+        cursor := input.MouseWorld()
+        index := int(math.Floor(cursor.X * 4 + 32.5))
+        if index >= 0 && index <= 64 {
+            cell := Origin + index
+            debug.Text(Vec2{-8,4.8}, string(cell) + "   " + string(height(cell)/6), Color{1,1,1,1})
+        }
+    }
+}

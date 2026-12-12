@@ -4,38 +4,234 @@
   "demoID": "engine.LightOccluder2D.layers",
   "documentID": "engine.LightOccluder2D",
   "scene": "engine.LightOccluder2D/try",
-  "identity": "f6a691ca4e81787eb158e6070f37f10c5979273cf2160c4f3a907f807aa3eb1d",
+  "identity": "d6910fd1c698de8105e8da98290eebc8bf8cbb93b2797bb3679ed7b9f300b34c",
   "dependencies": [
     "ae900000000000000000000000000010",
     "ae900000000000000000000000000c06",
-    "ae900000000000000000000000000c86"
+    "ae900000000000000000000000000c86",
+    "ae900000000000000000000000000b10",
+    "ae900000000000000000000000000b00",
+    "ae900000000000000000000000000b01",
+    "ae900000000000000000000000000b02",
+    "ae900000000000000000000000000b03",
+    "ae900000000000000000000000000b04",
+    "ae900000000000000000000000000b05",
+    "ae900000000000000000000000000b06",
+    "ae900000000000000000000000000b07"
   ],
-  "editableFields": ["engine.LightOccluder2D.Layers"],
+  "editableFields": [
+    "engine.LightOccluder2D.Source",
+    "engine.LightOccluder2D.Polygon",
+    "engine.LightOccluder2D.Closed",
+    "engine.LightOccluder2D.CullMode",
+    "engine.LightOccluder2D.Layers",
+    "engine.LightOccluder2D.ShapeNode",
+    "engine.LightOccluder2D.Shape"
+  ],
   "actions": [
     {
-      "id": "move-occluder-to-another-layer",
+      "id": "use-box-provider",
+      "field": "engine.LightOccluder2D.Source",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "engine.LightOccluder2D.Source",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 12,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "cast-sprite-alpha",
+      "field": "engine.LightOccluder2D.Source",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "engine.LightOccluder2D.Source",
+          "equals": 2,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 12,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "square-outline",
+      "field": "engine.LightOccluder2D.Polygon",
+      "value": [
+        [
+          -1,
+          -1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          1
+        ]
+      ],
+      "expected": [
+        {
+          "observable": "engine.LightOccluder2D.Polygon",
+          "equals": [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              -1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              -1,
+              1
+            ]
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 12,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "open-triangle",
+      "field": "engine.LightOccluder2D.Closed",
+      "value": false,
+      "expected": [
+        {
+          "observable": "engine.LightOccluder2D.Closed",
+          "equals": false,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 12,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "cull-directed-edges",
+      "field": "engine.LightOccluder2D.CullMode",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "engine.LightOccluder2D.CullMode",
+          "equals": 2,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 12,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "engine.LightOccluder2D.Closed",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "exclude-from-lamp",
       "field": "engine.LightOccluder2D.Layers",
       "value": 2,
-      "expected": [{"observable": "engine.LightOccluder2D.Layers", "equals": 2, "changes": true}],
-      "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
+      "expected": [
+        {
+          "observable": "engine.LightOccluder2D.Layers",
+          "equals": 2,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 12,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "cast-upper-shutter",
+      "field": "engine.LightOccluder2D.ShapeNode",
+      "value": "d5000000000000000000000000000017",
+      "expected": [
+        {
+          "observable": "engine.LightOccluder2D.ShapeNode",
+          "equals": "d5000000000000000000000000000017",
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 12,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "engine.LightOccluder2D.Source",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "cast-round-shutter",
+      "field": "engine.LightOccluder2D.Shape",
+      "value": "physics.CircleCollider2D",
+      "expected": [
+        {
+          "observable": "engine.LightOccluder2D.Shape",
+          "equals": "physics.CircleCollider2D",
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 12,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "engine.LightOccluder2D.Source",
+          "value": 1
+        }
+      ]
     }
   ],
   "reset": "reset",
   "languages": {
     "en": {
-      "title": "Light occluder layers",
-      "description": "The rectangle casts a shadow for the warm light, whose shadow mask includes layer 1.",
-      "input": "Change Layers from 1 to 2. The light no longer sees this occluder; Reset restores the shadow."
+      "title": "Compare three shadow outlines",
+      "description": "The triangular manual outline, the box and circle colliders, and the runner sprite can each cast a distinct shadow from the warm lamp.",
+      "input": "Open the triangle and change its culling direction. Choose Shape Provider to switch the shape or select the upper shutter. Choose Sprite Alpha and press R to animate the runner and its shadow."
     },
     "ru": {
-      "title": "Слои препятствия свету",
-      "description": "Прямоугольник отбрасывает тень от тёплого света, в маску которого входит слой 1.",
-      "input": "Измените слои (Layers) с 1 на 2. Свет перестанет учитывать препятствие; «Сброс» восстановит тень."
+      "title": "Три источника контура тени",
+      "description": "Треугольник, прямоугольный или круглый коллайдер и спрайт бегуна отбрасывают разные тени от тёплой лампы.",
+      "input": "Разомкните треугольник и поменяйте направление отсечения. В режиме Shape Provider смените форму или выберите верхнюю заслонку. В режиме Sprite Alpha нажмите R, чтобы увидеть тень движущегося спрайта."
     }
   },
   "environments": {
-    "native": {"mode": "runtime"},
-    "chromium": {"mode": "runtime"},
-    "firefox": {"mode": "runtime"}
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
   }
 }

@@ -1,44 +1,4 @@
 messages version=1 lang=en {
-  msg "editor.art.blank_title" { text="Untitled drawing" }
-  msg "editor.art.blank_hint" { text="Untitled drawing in memory. Save to create a project asset." }
-  msg "editor.art.save_blank" { text="Save drawing as an asset" }
-  msg "editor.art.save_blank_notice" { text="Choose a project source. Replacing an existing drawing requires confirmation." }
-  msg "editor.art.blank_saved" { text="Saved drawing: {path}" }
-  msg "editor.art.replace" { text="Replace" }
-  msg "editor.art.replace_title" { text="Replace existing drawing?" }
-  msg "editor.art.replace_notice" { text="Replace {path}? Its current drawing will be overwritten. The asset identity is kept, so all users of this shared asset can change." }
-  msg "editor.art.replace_missing_meta" { text="The existing drawing has no metadata. Resolve its identity before replacing it." }
-  msg "editor.art.replace_invalid_meta" { text="The existing drawing has invalid or incompatible metadata. It was not replaced." }
-  msg "editor.art.replace_invalid_source" { text="The existing drawing could not be read; it was not replaced" }
-  msg "editor.art.replace_orphan_meta" { text="The destination already has metadata but no source. Resolve it or choose another name." }
-  msg "editor.art.replace_incompatible" { text="Replacing this drawing would remove existing frame, animation, or surface references. Choose a new name instead." }
-  msg "editor.art.replace_changed" { text="The destination changed while saving. Review it and try again." }
-  msg "editor.art.pick_canvas_color" { text="Pick color from canvas" }
-  msg "editor.art.pick_canvas_hint" { text="Pick a pixel from the active layer, then return to the previous tool. Click again or press Escape to cancel." }
-  msg "editor.art.eraser_mode" { text="Eraser mode" }
-  msg "editor.art.eraser_erase" { text="Erase" }
-  msg "editor.art.eraser_smudge" { text="Smudge" }
-  msg "editor.art.eraser_strength" { text="Strength (%)" }
-  msg "editor.art.eraser_indexed" { text="In indexed mode, partial results are limited to the existing palette." }
-  msg "editor.shell.recovery_write_failed" { text="Could not save recovery" }
-  msg "editor.shell.recovery_write_failed_notice" { text="One or more recovery files could not be updated: {error}. Keep the editor open; recent changes may exist only in memory. Free space or resolve the access problem, or save a copy to another filesystem. Earlier recovery files may be out of date." }
-  msg "editor.shell.recovery_retry" { text="Retry recovery" }
-  msg "editor.shell.recovered_scene_in_background" { text="Recovered {path} without changing the current scene. Select it from the Scene menu to inspect its unsaved changes." }
-  msg "editor.shell.continue_editing" { text="Continue editing" }
-  msg "editor.shell.recovery_copy_action" { text="Save recovery copy…" }
-  msg "editor.shell.recovery_copy_title" { text="Save emergency recovery copies" }
-  msg "editor.shell.recovery_copy_notice" { text="Choose an existing directory on a filesystem with free space. A new private folder will contain copies of current unsaved documents; project assets and existing recovery files are not replaced. Earlier pending recovery files are not included. This is not Save, and recovery is never automatic. Temporary storage may disappear after reboot." }
-  msg "editor.shell.recovery_copy_directory" { text="Absolute destination directory" }
-  msg "editor.shell.recovery_copy_save" { text="Save copies" }
-  msg "editor.shell.recovery_copy_project_changed" { text="The project changed before the recovery copy was saved." }
-  msg "editor.shell.recovery_copy_partial" { text="Recovery copy is incomplete in {path}: {error}. Keep the editor open and try another location." }
-  msg "editor.shell.recovery_copy_failed" { text="Could not save recovery copies: {error}. Keep the editor open and try another location." }
-  msg "editor.shell.recovery_copy_saved" { text="Saved {count} emergency recovery copies in {path}. These are not saved project assets and will not restore automatically." }
-  msg "editor.audio.setting_changed" { text="This audio setting changed in another view. Review it before editing again." }
-  msg "editor.audio.preview_cancel" { text="Cancel" }
-  msg "editor.audio.preview_preparing" { text="Preparing preview..." }
-  msg "editor.audio.preview_save_required" { text="Save this audio's import settings before previewing it." }
-  msg "editor.audio.preview_stale" { text="The audio or preview changed while preparing. Play again to use the current version." }
   msg "cli.bootstrap.not_native" {
     text="project has native=false, nothing to bootstrap"
   }
@@ -181,6 +141,9 @@ messages version=1 lang=en {
   }
   msg "cli.new.usage" {
     text="usage: aego new <dir> [--template empty|2d|2.5d|3d] [--module m] [--example name] [--native] [--engine dir]"
+  }
+  msg "cli.pak.usage" {
+    text="  pak list|info|verify|extract <archive>  inspect game archives; pak report [dir] lists project dependencies"
   }
   msg "cli.run.build_failed" {
     text="build failed, the running game is kept"
@@ -1413,6 +1376,9 @@ messages version=1 lang=en {
   msg "editor.animedit.this_node" {
     text="This node"
   }
+  msg "editor.art.action_stale" {
+    text="The document or selection changed. Open the action again."
+  }
   msg "editor.art.add_frame" {
     text="+ Frame"
   }
@@ -1422,8 +1388,14 @@ messages version=1 lang=en {
   msg "editor.art.albedo" {
     text="Albedo"
   }
+  msg "editor.art.all_frames" {
+    text="Play all frames"
+  }
   msg "editor.art.animation_preview" {
     text="Animation Preview"
+  }
+  msg "editor.art.apply" {
+    text="Apply"
   }
   msg "editor.art.ase_diagnostic" {
     text="{code} (frame {frame}, chunk {chunk}): {message}"
@@ -1440,8 +1412,47 @@ messages version=1 lang=en {
   msg "editor.art.ase_uuid" {
     text="Aseprite's layer UUID is replaced by an Art Document ID."
   }
+  msg "editor.art.aseprite_export_extension" {
+    text="The interchange copy must use .aseprite."
+  }
+  msg "editor.art.aseprite_export_open_target" {
+    text="Close the open destination or its metadata before exporting."
+  }
+  msg "editor.art.aseprite_export_unavailable" {
+    text="Resolve pending recovery and open a project drawing before exporting."
+  }
+  msg "editor.art.aseprite_export_unsupported" {
+    text="Cannot export this drawing without losing data"
+  }
+  msg "editor.art.aseprite_export_warning" {
+    text="This is an unindexed interchange copy, not a replacement for your source. Aego identities and asset links are not carried into the copy. Your original and its links remain unchanged. Verify the copy in Aseprite before using it."
+  }
+  msg "editor.art.aseprite_exported" {
+    text="Created interchange copy: {path}"
+  }
+  msg "editor.art.background_color" {
+    text="Background color for gradient and dithering"
+  }
+  msg "editor.art.background_color_short" {
+    text="Background"
+  }
   msg "editor.art.blank_backup_saved" {
     text="Original text saved at {path}"
+  }
+  msg "editor.art.blank_hint" {
+    text="Untitled drawing in memory. Save to create a project asset."
+  }
+  msg "editor.art.blank_saved" {
+    text="Saved drawing: {path}"
+  }
+  msg "editor.art.blank_title" {
+    text="Untitled drawing"
+  }
+  msg "editor.art.blend_mode" {
+    text="Blend: normal / multiply / screen / add"
+  }
+  msg "editor.art.brush_size" {
+    text="Brush size"
   }
   msg "editor.art.cancel" {
     text="Cancel"
@@ -1449,14 +1460,68 @@ messages version=1 lang=en {
   msg "editor.art.canvas" {
     text="Canvas"
   }
+  msg "editor.art.canvas_size_info" {
+    text="Canvas: {width} × {height}"
+  }
+  msg "editor.art.capture_brush" {
+    text="Capture"
+  }
+  msg "editor.art.capture_brush_hint" {
+    text="Capture a custom brush from the selected pixels"
+  }
+  msg "editor.art.cel_actions" {
+    text="Cels…"
+  }
+  msg "editor.art.cel_selection_hint" {
+    text="Click a cel to select it. Shift selects a rectangle; Ctrl/Cmd toggles individual cels. Move, copy or link the selection from this menu."
+  }
+  msg "editor.art.clear_brush" {
+    text="Clear"
+  }
+  msg "editor.art.clear_brush_hint" {
+    text="Clear the custom brush and return to a solid brush"
+  }
+  msg "editor.art.clear_pixels" {
+    text="Clear selected pixels"
+  }
   msg "editor.art.close" {
     text="Close"
   }
   msg "editor.art.close_message" {
     text="Save changes to {path}?"
   }
+  msg "editor.art.color_alpha" {
+    text="Alpha"
+  }
+  msg "editor.art.color_count" {
+    text="Maximum colors (2–256)"
+  }
+  msg "editor.art.color_hue_hint" {
+    text="Drag to choose hue"
+  }
   msg "editor.art.color_mode" {
     text="Color mode: rgba / grayscale / indexed"
+  }
+  msg "editor.art.color_mode_gray" {
+    text="Grayscale"
+  }
+  msg "editor.art.color_mode_indexed" {
+    text="Indexed"
+  }
+  msg "editor.art.color_mode_info" {
+    text="Color mode: {mode}"
+  }
+  msg "editor.art.color_sv_hint" {
+    text="Drag to choose saturation and brightness"
+  }
+  msg "editor.art.copy" {
+    text="Copy pixels"
+  }
+  msg "editor.art.copy_animation" {
+    text="Copy animation range…"
+  }
+  msg "editor.art.copy_cels" {
+    text="Copy selected cels…"
   }
   msg "editor.art.create" {
     text="Create"
@@ -1466,6 +1531,36 @@ messages version=1 lang=en {
   }
   msg "editor.art.create_help" {
     text="Create an editable pixel art and animation source."
+  }
+  msg "editor.art.create_linked" {
+    text="Create linked source"
+  }
+  msg "editor.art.create_linked_source" {
+    text="Create linked art source"
+  }
+  msg "editor.art.curve" {
+    text="Curve"
+  }
+  msg "editor.art.curve_hint" {
+    text="Curve: click start, end, then two control points. Esc cancels."
+  }
+  msg "editor.art.custom_brush" {
+    text="Custom"
+  }
+  msg "editor.art.delete_frame" {
+    text="Delete current frame"
+  }
+  msg "editor.art.delete_layer" {
+    text="Delete layer"
+  }
+  msg "editor.art.delete_tag" {
+    text="Delete selected tag"
+  }
+  msg "editor.art.deselect" {
+    text="Deselect"
+  }
+  msg "editor.art.deselect_shortcut" {
+    text="Deselect (Ctrl/Cmd+D)"
   }
   msg "editor.art.discard" {
     text="Discard"
@@ -1479,14 +1574,41 @@ messages version=1 lang=en {
   msg "editor.art.discard_recovery_confirm" {
     text="Permanently discard the recovery copy?"
   }
+  msg "editor.art.dither" {
+    text="Dither"
+  }
+  msg "editor.art.dither_level" {
+    text="Dithering: 0 off, 1–16 foreground coverage"
+  }
   msg "editor.art.document" {
     text="Pixel Art / Frame Animation"
   }
   msg "editor.art.duplicate" {
     text="Duplicate"
   }
+  msg "editor.art.duplicate_edit_scene" {
+    text="Duplicate for This Object requires an editable scene and a project image."
+  }
+  msg "editor.art.duplicate_for_object" {
+    text="Duplicate for This Object"
+  }
+  msg "editor.art.duplicate_notice" {
+    text="Create an independent art source from the current pixels, and copy any affected clips and controller for this object. Other objects keep the shared asset. Undo restores this object's references; the new files remain available in Assets."
+  }
+  msg "editor.art.duplicate_selection_changed" {
+    text="The selected object's sprite changed. Open the action again."
+  }
+  msg "editor.art.edit_pivot" {
+    text="Frame pivot…"
+  }
+  msg "editor.art.edit_source" {
+    text="Edit Source Art"
+  }
   msg "editor.art.edit_sprite" {
     text="Edit Sprite"
+  }
+  msg "editor.art.edit_tag" {
+    text="Edit selected tag…"
   }
   msg "editor.art.ellipse" {
     text="Ellipse"
@@ -1503,8 +1625,47 @@ messages version=1 lang=en {
   msg "editor.art.eraser" {
     text="Eraser"
   }
+  msg "editor.art.eraser_erase" {
+    text="Erase"
+  }
+  msg "editor.art.eraser_indexed" {
+    text="In indexed mode, partial results are limited to the existing palette."
+  }
+  msg "editor.art.eraser_mode" {
+    text="Eraser mode"
+  }
+  msg "editor.art.eraser_smudge" {
+    text="Smudge"
+  }
+  msg "editor.art.eraser_strength" {
+    text="Strength (%)"
+  }
   msg "editor.art.expand" {
     text="Enlarge this panel to display the canvas and controls."
+  }
+  msg "editor.art.export_actions" {
+    text="Save / Export…"
+  }
+  msg "editor.art.export_aseprite" {
+    text="Export Aseprite interchange copy…"
+  }
+  msg "editor.art.export_copy" {
+    text="Export copy"
+  }
+  msg "editor.art.export_palette" {
+    text="Export palette…"
+  }
+  msg "editor.art.export_png" {
+    text="Export current frame PNG…"
+  }
+  msg "editor.art.export_sheet" {
+    text="Export sprite sheet and animation…"
+  }
+  msg "editor.art.exported" {
+    text="Exported: {path}"
+  }
+  msg "editor.art.external_source_conflict" {
+    text="The image source or its metadata changed outside the editor. Resolve the conflict before linking."
   }
   msg "editor.art.eyedropper" {
     text="Eyedropper (active layer)"
@@ -1512,20 +1673,53 @@ messages version=1 lang=en {
   msg "editor.art.fill" {
     text="Fill"
   }
+  msg "editor.art.fill_current_mode" {
+    text="Contiguous fill on the active layer, with zero tolerance."
+  }
   msg "editor.art.filled" {
     text="Filled shapes"
   }
   msg "editor.art.fit" {
     text="Fit"
   }
+  msg "editor.art.flip_x" {
+    text="Flip horizontally"
+  }
+  msg "editor.art.flip_y" {
+    text="Flip vertically"
+  }
+  msg "editor.art.foreground_color" {
+    text="Foreground"
+  }
+  msg "editor.art.frame_back" {
+    text="Move frame earlier"
+  }
+  msg "editor.art.frame_count_info" {
+    text="Frames: {count}"
+  }
+  msg "editor.art.frame_duration_hint" {
+    text="Selected frame duration in milliseconds"
+  }
+  msg "editor.art.frame_forward" {
+    text="Move frame later"
+  }
+  msg "editor.art.frame_offset" {
+    text="Frame offset"
+  }
   msg "editor.art.frame_unavailable" {
     text="The selected art frame is no longer available."
+  }
+  msg "editor.art.frames_tags" {
+    text="Frames / Tags…"
   }
   msg "editor.art.gradient" {
     text="Gradient"
   }
   msg "editor.art.grid" {
     text="Pixel grid"
+  }
+  msg "editor.art.group" {
+    text="Group"
   }
   msg "editor.art.height" {
     text="Height"
@@ -1578,6 +1772,12 @@ messages version=1 lang=en {
   msg "editor.art.import_source_changed" {
     text="The Aseprite source changed before import completed."
   }
+  msg "editor.art.independent_cel" {
+    text="Independent cel"
+  }
+  msg "editor.art.indexed_add_to_paint" {
+    text="Indexed painting still uses the selected swatch. Add this color to the palette to paint with it."
+  }
   msg "editor.art.initialize_blank_backup" {
     text="The original text will be backed up in .aego."
   }
@@ -1587,11 +1787,38 @@ messages version=1 lang=en {
   msg "editor.art.initialize_empty_confirm" {
     text="Create a drawing in this blank file?"
   }
+  msg "editor.art.isolate" {
+    text="Isolate selected layer / Show all"
+  }
   msg "editor.art.lasso" {
     text="Lasso selection"
   }
+  msg "editor.art.last_frame_required" {
+    text="A drawing must keep at least one frame"
+  }
   msg "editor.art.layer" {
     text="Layer"
+  }
+  msg "editor.art.layer_actions" {
+    text="Layer…"
+  }
+  msg "editor.art.layer_down" {
+    text="Move layer down"
+  }
+  msg "editor.art.layer_name" {
+    text="Name"
+  }
+  msg "editor.art.layer_offset" {
+    text="Layer offset"
+  }
+  msg "editor.art.layer_settings" {
+    text="Layer properties…"
+  }
+  msg "editor.art.layer_up" {
+    text="Move layer up"
+  }
+  msg "editor.art.legacy_link_geometry" {
+    text="This older PNG link cannot detect slicing changes. Keep its source rectangles unchanged and review them before importing."
   }
   msg "editor.art.line" {
     text="Line"
@@ -1599,8 +1826,35 @@ messages version=1 lang=en {
   msg "editor.art.link" {
     text="Link"
   }
+  msg "editor.art.link_cels" {
+    text="Link selected cels…"
+  }
+  msg "editor.art.link_extension" {
+    text="The editable source must use .aeart."
+  }
+  msg "editor.art.link_target_changed" {
+    text="The project, image or import settings changed before linking. Open Edit Source Art again."
+  }
+  msg "editor.art.linked_cel" {
+    text="Linked cel: shared pixels"
+  }
+  msg "editor.art.linked_frame_unavailable" {
+    text="The linked art frame is unavailable. Resolve its import error before editing."
+  }
+  msg "editor.art.linked_source_notice" {
+    text="Create an editable source for {path} and store a link in its image import metadata. Sprite and animation IDs stay the same; edits affect every consumer of this shared asset. The original PNG is preserved."
+  }
   msg "editor.art.lock_layer" {
     text="Lock layer"
+  }
+  msg "editor.art.merge_down" {
+    text="Merge down"
+  }
+  msg "editor.art.merge_hint" {
+    text="Merge adjacent visible, unlocked layers of the same kind using Normal blend. Other combinations are rejected; pixels are never silently approximated."
+  }
+  msg "editor.art.metadata_required" {
+    text="Repair the image metadata before creating an editable source."
   }
   msg "editor.art.mirror_x" {
     text="Mirror X"
@@ -1608,14 +1862,47 @@ messages version=1 lang=en {
   msg "editor.art.mirror_y" {
     text="Mirror Y"
   }
+  msg "editor.art.mode_grayscale" {
+    text="Convert to grayscale"
+  }
+  msg "editor.art.mode_indexed" {
+    text="Convert to indexed palette"
+  }
+  msg "editor.art.mode_rgba" {
+    text="Convert to RGBA"
+  }
+  msg "editor.art.move_cels" {
+    text="Move selected cels…"
+  }
+  msg "editor.art.move_pixels" {
+    text="Move pixels…"
+  }
   msg "editor.art.navigation" {
     text="Wheel: zoom · Space+drag or middle/right drag: pan · Esc: cancel gesture or clear selection"
   }
   msg "editor.art.new" {
     text="New Pixel Art…"
   }
+  msg "editor.art.new_export_path" {
+    text="New project path (existing files are not overwritten)"
+  }
   msg "editor.art.new_file" {
     text="Pixel Art (.aeart)…"
+  }
+  msg "editor.art.new_group" {
+    text="New group"
+  }
+  msg "editor.art.new_reference" {
+    text="New reference layer"
+  }
+  msg "editor.art.new_tag" {
+    text="New animation tag…"
+  }
+  msg "editor.art.next_frame" {
+    text="Next frame"
+  }
+  msg "editor.art.next_tags" {
+    text="Next tags"
   }
   msg "editor.art.normal" {
     text="Normals"
@@ -1623,17 +1910,113 @@ messages version=1 lang=en {
   msg "editor.art.onion" {
     text="Onion skin"
   }
+  msg "editor.art.opacity" {
+    text="Opacity (0–255)"
+  }
   msg "editor.art.open_hint" {
     text="Double-click a PNG or .aeart file in Assets to start drawing."
   }
   msg "editor.art.open_sprite_source" {
     text="Open Sprite Source"
   }
+  msg "editor.art.overwrite_cels" {
+    text="Replace occupied destination: yes / no"
+  }
+  msg "editor.art.palette_actions" {
+    text="Palette…"
+  }
+  msg "editor.art.palette_add_foreground" {
+    text="Add foreground to palette"
+  }
+  msg "editor.art.palette_extract" {
+    text="Extract palette from frame…"
+  }
+  msg "editor.art.palette_file" {
+    text="Palette file (.json or .gpl)"
+  }
+  msg "editor.art.palette_from" {
+    text="Source index"
+  }
+  msg "editor.art.palette_import" {
+    text="Import palette…"
+  }
+  msg "editor.art.palette_layers" {
+    text="Palette / Layers"
+  }
+  msg "editor.art.palette_left" {
+    text="Move swatch left (preserve pixels)"
+  }
+  msg "editor.art.palette_pointer_hint" {
+    text="Left click: foreground. Right click: background. X swaps them."
+  }
+  msg "editor.art.palette_remap" {
+    text="Remap palette index…"
+  }
+  msg "editor.art.palette_right" {
+    text="Move swatch right (preserve pixels)"
+  }
+  msg "editor.art.palette_set_fg" {
+    text="Set selected swatch to foreground"
+  }
+  msg "editor.art.palette_to" {
+    text="Destination index"
+  }
+  msg "editor.art.panel_animation_timeline" {
+    text="Animation Timeline"
+  }
+  msg "editor.art.panel_asset_preview" {
+    text="Asset Preview in Aego"
+  }
+  msg "editor.art.panel_channels" {
+    text="Surface Channels"
+  }
+  msg "editor.art.panel_color" {
+    text="Color Picker"
+  }
+  msg "editor.art.panel_info" {
+    text="Art Properties"
+  }
+  msg "editor.art.panel_layers" {
+    text="Layers"
+  }
+  msg "editor.art.panel_palette" {
+    text="Palette"
+  }
+  msg "editor.art.panel_selection" {
+    text="Selection & Transform"
+  }
+  msg "editor.art.panel_tool_options" {
+    text="Tool Options"
+  }
+  msg "editor.art.parent_group" {
+    text="Parent group name (empty = root)"
+  }
+  msg "editor.art.paste" {
+    text="Paste pixels"
+  }
+  msg "editor.art.paste_animation" {
+    text="Paste animation"
+  }
+  msg "editor.art.pattern_brush" {
+    text="Pattern"
+  }
   msg "editor.art.pencil" {
     text="Pencil"
   }
+  msg "editor.art.pick_canvas_color" {
+    text="Pick color from canvas"
+  }
+  msg "editor.art.pick_canvas_hint" {
+    text="Pick a pixel from the active layer, then return to the previous tool. Click again or press Escape to cancel."
+  }
+  msg "editor.art.pixel_actions" {
+    text="Pixels…"
+  }
   msg "editor.art.pixel_perfect" {
     text="Pixel perfect"
+  }
+  msg "editor.art.pixel_preview" {
+    text="Pixel preview"
   }
   msg "editor.art.play" {
     text="Play"
@@ -1641,8 +2024,20 @@ messages version=1 lang=en {
   msg "editor.art.png_copy_notice" {
     text="Whole PNG only; the original and scene stay unchanged."
   }
+  msg "editor.art.png_draft_hint" {
+    text="PNG is open in memory. Save to choose a linked editable source and publish the drawing; the PNG itself is not overwritten."
+  }
+  msg "editor.art.png_draft_preview" {
+    text="Save the drawing before previewing it as a game asset."
+  }
+  msg "editor.art.png_draft_saved" {
+    text="Saved linked drawing: {path}"
+  }
   msg "editor.art.png_edit_copy" {
     text="Edit as .aeart copy…"
+  }
+  msg "editor.art.png_file" {
+    text="Blank PNG (.png)…"
   }
   msg "editor.art.png_frames_changed" {
     text="The project, image document or its metadata changed; start the copy again."
@@ -1668,23 +2063,59 @@ messages version=1 lang=en {
   msg "editor.art.png_frames_save_metadata" {
     text="Save or resolve the image metadata before copying its slices."
   }
-  msg "editor.art.png_file" {
-    text="Blank PNG (.png)…"
-  }
   msg "editor.art.png_help" {
     text="Create a blank PNG and open it for drawing. The first Save asks before creating a linked source."
   }
   msg "editor.art.png_prompt" {
     text="The PNG opens for drawing. The first Save asks before creating a linked editable source."
   }
+  msg "editor.art.polygon" {
+    text="Polygon"
+  }
+  msg "editor.art.polygon_hint" {
+    text="Polygon: click vertices, then Enter or the first vertex to finish. Esc cancels."
+  }
   msg "editor.art.prepared_sprite" {
     text="Open the image or sprite in the asset viewer."
+  }
+  msg "editor.art.preparing_preview" {
+    text="Preparing the latest authored frame…"
+  }
+  msg "editor.art.preview_context_lost" {
+    text="The graphics context was lost. Preview will resume when it is restored."
+  }
+  msg "editor.art.preview_emission_strength" {
+    text="Preview emission intensity; source materials remain unchanged"
+  }
+  msg "editor.art.previous_frame" {
+    text="Previous frame"
+  }
+  msg "editor.art.previous_tags" {
+    text="Previous tags"
   }
   msg "editor.art.properties" {
     text="Tools / Layers"
   }
+  msg "editor.art.ramp_first" {
+    text="First palette index"
+  }
+  msg "editor.art.ramp_last" {
+    text="Last palette index"
+  }
+  msg "editor.art.ramp_shade" {
+    text="Shade using palette ramp…"
+  }
+  msg "editor.art.ramp_step" {
+    text="Step (negative = darker)"
+  }
   msg "editor.art.read_only" {
     text="Read-only"
+  }
+  msg "editor.art.recent_colors" {
+    text="Recent colors"
+  }
+  msg "editor.art.recent_indexed_unavailable" {
+    text="Add this color to the palette before using it in indexed mode."
   }
   msg "editor.art.recover" {
     text="Recover unsaved drawing"
@@ -1704,11 +2135,77 @@ messages version=1 lang=en {
   msg "editor.art.redo" {
     text="Redo"
   }
+  msg "editor.art.reference" {
+    text="Reference"
+  }
+  msg "editor.art.replace" {
+    text="Replace"
+  }
+  msg "editor.art.replace_changed" {
+    text="The destination changed while saving. Review it and try again."
+  }
+  msg "editor.art.replace_incompatible" {
+    text="Replacing this drawing would remove existing frame, animation, or surface references. Choose a new name instead."
+  }
+  msg "editor.art.replace_invalid_meta" {
+    text="The existing drawing has invalid or incompatible metadata. It was not replaced."
+  }
+  msg "editor.art.replace_invalid_source" {
+    text="The existing drawing could not be read; it was not replaced"
+  }
+  msg "editor.art.replace_missing_meta" {
+    text="The existing drawing has no metadata. Resolve its identity before replacing it."
+  }
+  msg "editor.art.replace_notice" {
+    text="Replace {path}? Its current drawing will be overwritten. The asset identity is kept, so all users of this shared asset can change."
+  }
+  msg "editor.art.replace_orphan_meta" {
+    text="The destination already has metadata but no source. Resolve it or choose another name."
+  }
+  msg "editor.art.replace_title" {
+    text="Replace existing drawing?"
+  }
+  msg "editor.art.resolve_source_settings" {
+    text="Save or resolve unsaved source settings before linking: {path}"
+  }
+  msg "editor.art.rotate_ccw" {
+    text="Rotate 90° counterclockwise"
+  }
+  msg "editor.art.rotate_cw" {
+    text="Rotate 90° clockwise"
+  }
   msg "editor.art.round" {
     text="Round brush"
   }
   msg "editor.art.save" {
     text="Save"
+  }
+  msg "editor.art.save_blank" {
+    text="Save drawing as an asset"
+  }
+  msg "editor.art.save_blank_notice" {
+    text="Choose a project source. Replacing an existing drawing requires confirmation."
+  }
+  msg "editor.art.save_copy" {
+    text="Save editable copy…"
+  }
+  msg "editor.art.save_image_settings" {
+    text="Save or resolve the image import settings before creating a linked art source."
+  }
+  msg "editor.art.save_png_draft" {
+    text="Save editable image source"
+  }
+  msg "editor.art.save_png_draft_notice" {
+    text="Save the drawing as an .aeart source and link it in the PNG import metadata. Replacing an existing drawing requires confirmation. The PNG itself is not overwritten; changes affect all users of this shared image."
+  }
+  msg "editor.art.saved_but_changed" {
+    text="The drawing was saved, but newer work appeared during saving. Keep the document open and save again."
+  }
+  msg "editor.art.scale_pixels" {
+    text="Scale pixels…"
+  }
+  msg "editor.art.select_all" {
+    text="Select all"
   }
   msg "editor.art.selection" {
     text="Selection"
@@ -1725,14 +2222,56 @@ messages version=1 lang=en {
   msg "editor.art.show_layer" {
     text="Show layer"
   }
+  msg "editor.art.solid_brush" {
+    text="Solid"
+  }
   msg "editor.art.source_path" {
     text="Source path"
+  }
+  msg "editor.art.source_unavailable" {
+    text="This asset has no editable project image source."
+  }
+  msg "editor.art.status_context" {
+    text="Layer: {layer} · Frame {frame}/{total} · {mode}"
+  }
+  msg "editor.art.stroke_preview" {
+    text="Stroke preview"
+  }
+  msg "editor.art.stroke_preview_hint" {
+    text="Example on an empty layer; selection, layer blending and locks are not shown."
+  }
+  msg "editor.art.swap_colors" {
+    text="Swap foreground / background"
   }
   msg "editor.art.tag" {
     text="Tag frames"
   }
+  msg "editor.art.tag_direction" {
+    text="Direction: forward / reverse / ping-pong"
+  }
+  msg "editor.art.tag_from" {
+    text="First frame (1-based)"
+  }
+  msg "editor.art.tag_settings" {
+    text="Animation tag"
+  }
+  msg "editor.art.tag_to" {
+    text="Last frame (1-based)"
+  }
+  msg "editor.art.tiled_preview" {
+    text="Tiled preview"
+  }
   msg "editor.art.timeline" {
     text="Timeline"
+  }
+  msg "editor.art.toggle_alpha_lock" {
+    text="Toggle alpha lock"
+  }
+  msg "editor.art.tool_no_stroke" {
+    text="This tool does not paint a stroke."
+  }
+  msg "editor.art.tools" {
+    text="Art Tools"
   }
   msg "editor.art.undo" {
     text="Undo"
@@ -2073,6 +2612,21 @@ messages version=1 lang=en {
   msg "editor.assets.title" {
     text="Assets"
   }
+  msg "editor.audio.preview_cancel" {
+    text="Cancel"
+  }
+  msg "editor.audio.preview_preparing" {
+    text="Preparing preview..."
+  }
+  msg "editor.audio.preview_save_required" {
+    text="Save this audio's import settings before previewing it."
+  }
+  msg "editor.audio.preview_stale" {
+    text="The audio or preview changed while preparing. Play again to use the current version."
+  }
+  msg "editor.audio.setting_changed" {
+    text="This audio setting changed in another view. Review it before editing again."
+  }
   msg "editor.batchrename.batch_rename_items_asset_s" {
     text="Batch Rename {items} asset(s)"
   }
@@ -2181,6 +2735,9 @@ messages version=1 lang=en {
   msg "editor.category.spawning" {
     text="Spawning"
   }
+  msg "editor.category.tiles" {
+    text="Tiles"
+  }
   msg "editor.category.ui" {
     text="UI"
   }
@@ -2232,11 +2789,17 @@ messages version=1 lang=en {
   msg "editor.command.app.quit.tip" {
     text="Quit the editor, asking first about unsaved changes"
   }
+  msg "editor.command.art.new_blank" {
+    text="New Blank Drawing"
+  }
   msg "editor.command.asset.import_aseprite" {
     text="Import Aseprite…"
   }
   msg "editor.command.asset.new_art" {
     text="New Pixel Art…"
+  }
+  msg "editor.command.asset.new_effect" {
+    text="New Effect…"
   }
   msg "editor.command.assets.copy" {
     text="Copy Asset"
@@ -2775,6 +3338,9 @@ messages version=1 lang=en {
   msg "editor.crashes.title" {
     text="Crash Reports"
   }
+  msg "editor.dataedit.conflict_stale" {
+    text="The document changed while resolving the conflict. Review it and save again."
+  }
   msg "editor.dataedit.discard" {
     text="Discard"
   }
@@ -2874,6 +3440,9 @@ messages version=1 lang=en {
   msg "editor.docsession.component_u_is_not_available" {
     text="component {u} is not available in the docs runtime"
   }
+  msg "editor.docsview.edit_tiles" {
+    text="Edit tile layer"
+  }
   msg "editor.docsview.pause" {
     text="Pause"
   }
@@ -2898,6 +3467,18 @@ messages version=1 lang=en {
   msg "editor.docsview.reset_tip" {
     text="Load the original scene again"
   }
+  msg "editor.docsview.restart" {
+    text="Restart"
+  }
+  msg "editor.docsview.restart_tip" {
+    text="Restart with the current settings"
+  }
+  msg "editor.docsview.step" {
+    text="Step"
+  }
+  msg "editor.docsview.step_tip" {
+    text="Advance one simulation tick"
+  }
   msg "editor.docsview.undo" {
     text="Undo"
   }
@@ -2908,7 +3489,7 @@ messages version=1 lang=en {
     text="Animation"
   }
   msg "editor.document.animation_source" {
-    text="Source view. The Timeline is available when this clip is bound to the selected node."
+    text="Source view. To use the Timeline, save source changes and bind this clip to the selected node."
   }
   msg "editor.document.asset_information" {
     text="Asset Information"
@@ -2926,7 +3507,7 @@ messages version=1 lang=en {
     text="Animation Controller"
   }
   msg "editor.document.controller_source" {
-    text="Source view. The Animator graph is available when this controller is bound to the selected node."
+    text="Source view. To use the Animator graph, save source changes and bind this controller to the selected node."
   }
   msg "editor.document.data" {
     text="Data"
@@ -2936,6 +3517,15 @@ messages version=1 lang=en {
   }
   msg "editor.document.external_change" {
     text="File changed on disk"
+  }
+  msg "editor.document.history_close_changed" {
+    text="The document changed while confirming. Review it before closing."
+  }
+  msg "editor.document.history_close_message" {
+    text="Closing {path} discards its unsaved changes and in-memory Undo/Redo history. This history cannot be recovered. Discard them?"
+  }
+  msg "editor.document.history_close_title" {
+    text="Discard in-memory history?"
   }
   msg "editor.document.keep_metadata" {
     text="Your edits are kept in the document. Save to apply them."
@@ -2975,6 +3565,9 @@ messages version=1 lang=en {
   }
   msg "editor.document.table" {
     text="Table"
+  }
+  msg "editor.document.tileset" {
+    text="Tile Set"
   }
   msg "editor.document.trimsuffix_prefab" {
     text="{trimsuffix} (Prefab)"
@@ -3747,10 +4340,6 @@ messages version=1 lang=en {
   msg "editor.image.role" {
     text="Source role"
   }
-  msg "editor.image.section_channels" { text="Surface channels" }
-  msg "editor.image.section_details" { text="Details" }
-  msg "editor.image.section_references" { text="References" }
-  msg "editor.image.section_settings" { text="Import settings" }
   msg "editor.image.save" {
     text="Save settings"
   }
@@ -3759,6 +4348,18 @@ messages version=1 lang=en {
   }
   msg "editor.image.save_pending" {
     text="Save requested: waiting for the current normal candidate to validate."
+  }
+  msg "editor.image.section_channels" {
+    text="Surface channels"
+  }
+  msg "editor.image.section_details" {
+    text="Details"
+  }
+  msg "editor.image.section_references" {
+    text="References"
+  }
+  msg "editor.image.section_settings" {
+    text="Import settings"
   }
   msg "editor.image.source" {
     text="Source pixels"
@@ -4588,6 +5189,240 @@ messages version=1 lang=en {
   msg "editor.missingrefs.title" {
     text="Missing References"
   }
+  msg "editor.navigation.active_bounds" {
+    text="Active Layer: %s · Bounds (%d,%d)..(%d,%d) · Rev %d"
+  }
+  msg "editor.navigation.active_empty" {
+    text="Active Layer: %s · Empty · Rev %d"
+  }
+  msg "editor.navigation.active_mesh" {
+    text="Navigation mesh: %s"
+  }
+  msg "editor.navigation.apply_objects" {
+    text="Import level objects"
+  }
+  msg "editor.navigation.bake" {
+    text="Bake Cellular Cave to Scene"
+  }
+  msg "editor.navigation.bake_terrain" {
+    text="Bake IntGrid Terrain"
+  }
+  msg "editor.navigation.drag_line" {
+    text="Drag from start to end in the scene. Esc cancels."
+  }
+  msg "editor.navigation.goal_x" {
+    text="Goal X"
+  }
+  msg "editor.navigation.goal_y" {
+    text="Goal Y"
+  }
+  msg "editor.navigation.import_objects" {
+    text="Objects added: %d, updated: %d, removed: %d, conflicts: %d."
+  }
+  msg "editor.navigation.import_property_conflict" {
+    text=" Field %s: previous %s, source %s, local %s."
+  }
+  msg "editor.navigation.invalid_seed" {
+    text="Enter a signed 64-bit seed."
+  }
+  msg "editor.navigation.invalid_terrain_line" {
+    text="Enter each cell as x, y and use signed 32-bit integers for coordinates and value."
+  }
+  msg "editor.navigation.invalid_tile" {
+    text="Enter a TileID between 1 and 4294967295."
+  }
+  msg "editor.navigation.ldtk_apply" {
+    text="Import LDtk layer"
+  }
+  msg "editor.navigation.ldtk_file" {
+    text="LDtk project path"
+  }
+  msg "editor.navigation.ldtk_layer" {
+    text="Layer instance IID"
+  }
+  msg "editor.navigation.ldtk_level" {
+    text="Level IID"
+  }
+  msg "editor.navigation.ldtk_preview" {
+    text="Preview LDtk changes"
+  }
+  msg "editor.navigation.ldtk_summary" {
+    text="Tile changes: %d. IntGrid changes: %d. Conflicts: %d."
+  }
+  msg "editor.navigation.paint_terrain" {
+    text="Paint Terrain Line"
+  }
+  msg "editor.navigation.pcg" {
+    text="Procedural Level Bake"
+  }
+  msg "editor.navigation.radius" {
+    text="Clearance Radius"
+  }
+  msg "editor.navigation.result" {
+    text="Status: %s · Waypoints: %d · Cost: %.2f · Expansions: %d"
+  }
+  msg "editor.navigation.scatter" {
+    text="Scatter prefabs in Scene View"
+  }
+  msg "editor.navigation.scatter_rate" {
+    text="Density multiplier"
+  }
+  msg "editor.navigation.scatter_source" {
+    text="Placement prefab"
+  }
+  msg "editor.navigation.scatter_spacing" {
+    text="Spacing (cells)"
+  }
+  msg "editor.navigation.scene_paint" {
+    text="Paint terrain line in Scene View"
+  }
+  msg "editor.navigation.scene_path" {
+    text="Test path in Scene View"
+  }
+  msg "editor.navigation.size" {
+    text="Region Size"
+  }
+  msg "editor.navigation.stamp_capture" {
+    text="Capture rectangle as stamp"
+  }
+  msg "editor.navigation.stamp_path" {
+    text="Stamp file (.aestamp)"
+  }
+  msg "editor.navigation.stamp_place" {
+    text="Place stamp in Scene View"
+  }
+  msg "editor.navigation.stamp_transform" {
+    text="Stamp transform"
+  }
+  msg "editor.navigation.start_x" {
+    text="Start X"
+  }
+  msg "editor.navigation.start_y" {
+    text="Start Y"
+  }
+  msg "editor.navigation.target_changed" {
+    text="The navigation target changed."
+  }
+  msg "editor.navigation.terrain_from" {
+    text="First terrain cell (x, y)"
+  }
+  msg "editor.navigation.terrain_to" {
+    text="Last terrain cell (x, y)"
+  }
+  msg "editor.navigation.terrain_value" {
+    text="IntGrid value (0 erases)"
+  }
+  msg "editor.navigation.test_path" {
+    text="Test Path Query"
+  }
+  msg "editor.navigation.tiled_apply" {
+    text="Import cells into active layer"
+  }
+  msg "editor.navigation.tiled_conflict" {
+    text="%s. First conflict (%d, %d): previous %s, source %s, local %s."
+  }
+  msg "editor.navigation.tiled_empty" {
+    text="empty"
+  }
+  msg "editor.navigation.tiled_id" {
+    text="Source layer ID"
+  }
+  msg "editor.navigation.tiled_invalid" {
+    text="Enter a positive Tiled layer ID."
+  }
+  msg "editor.navigation.tiled_mapping" {
+    text="TileSet mapping file (optional)"
+  }
+  msg "editor.navigation.tiled_preview" {
+    text="Preview cell changes"
+  }
+  msg "editor.navigation.tiled_source" {
+    text="Tiled map (project-relative path)"
+  }
+  msg "editor.navigation.tiled_summary" {
+    text="%s: %d additions, %d updates, %d removals, %d conflicts"
+  }
+  msg "editor.navigation.tiled_tile" {
+    text="%s · tile %d, alternative %d, transform %d"
+  }
+  msg "editor.navigation.title" {
+    text="Navigation & AI"
+  }
+  msg "editor.navigation.tools" {
+    text="Pathfinding and behaviors"
+  }
+  msg "editor.navigation.unavailable" {
+    text="Select or add a Tilemap 2D layer to test NavGrid2D path queries and procedural generation."
+  }
+  msg "editor.navigation.wall_tile" {
+    text="Wall TileID"
+  }
+  msg "editor.noise.bake" {
+    text="Bake elevation mask"
+  }
+  msg "editor.noise.bake_mask" {
+    text="Bake visible IntGrid into {layer}"
+  }
+  msg "editor.noise.biomes" {
+    text="Biome threshold preview"
+  }
+  msg "editor.noise.calculating" {
+    text="Calculating preview…"
+  }
+  msg "editor.noise.center_x" {
+    text="Center X"
+  }
+  msg "editor.noise.center_y" {
+    text="Center Y"
+  }
+  msg "editor.noise.color" {
+    text="Color scale"
+  }
+  msg "editor.noise.generate_on_load" {
+    text="Regenerate when the region loads"
+  }
+  msg "editor.noise.grid" {
+    text="Show 32x32 chunk grid"
+  }
+  msg "editor.noise.identity" {
+    text="Seed: {seed} · v{version}"
+  }
+  msg "editor.noise.invalid_limits" {
+    text="Thresholds must satisfy 0 ≤ water ≤ mountain ≤ 1."
+  }
+  msg "editor.noise.land" {
+    text="Land"
+  }
+  msg "editor.noise.mountain_limit" {
+    text="Mountain threshold"
+  }
+  msg "editor.noise.mountains" {
+    text="Mountains"
+  }
+  msg "editor.noise.new_seed" {
+    text="New seed"
+  }
+  msg "editor.noise.preview" {
+    text="Noise preview"
+  }
+  msg "editor.noise.regenerate" {
+    text="Regenerate preview"
+  }
+  msg "editor.noise.seed" {
+    text="Seed"
+  }
+  msg "editor.noise.slice" {
+    text="Slice Z"
+  }
+  msg "editor.noise.water" {
+    text="Water"
+  }
+  msg "editor.noise.water_limit" {
+    text="Water threshold"
+  }
+  msg "editor.noise.zoom" {
+    text="Zoom"
+  }
   msg "editor.particles.access" {
     text="Accessibility"
   }
@@ -4624,19 +5459,63 @@ messages version=1 lang=en {
   msg "editor.particles.discard" {
     text="Discard changes"
   }
-  msg "editor.particles.drawing" { text="Drawing" }
-  msg "editor.particles.drawing_assign" { text="Use drawing frames" }
-  msg "editor.particles.drawing_changed" { text="The drawing or its preview changed; try again." }
-  msg "editor.particles.drawing_choose" { text="Choose an open drawing" }
-  msg "editor.particles.drawing_closed" { text="The selected drawing is no longer open." }
-  msg "editor.particles.drawing_finish" { text="Finish the drawing gesture before assigning frames." }
-  msg "editor.particles.drawing_fps_hint" { text="Particles use constant FPS, not individual frame durations. Save new frames before assigning them. For multiple frames, zero FPS becomes 12." }
-  msg "editor.particles.drawing_frame_limit" { text="A particle flipbook requires 1–1024 frames." }
-  msg "editor.particles.drawing_metadata" { text="Save or resolve the drawing's metadata before assigning frames." }
-  msg "editor.particles.drawing_open" { text="Open a drawing to use its frames." }
-  msg "editor.particles.drawing_preview_pending" { text="Wait for the current drawing preview before assigning frames." }
-  msg "editor.particles.drawing_reimport" { text="Reimport the saved drawing before assigning frames" }
-  msg "editor.particles.drawing_save_frames" { text="Save the drawing and wait for import before assigning new frames." }
+  msg "editor.particles.drawing" {
+    text="Drawing"
+  }
+  msg "editor.particles.drawing_assign" {
+    text="Use drawing frames"
+  }
+  msg "editor.particles.drawing_changed" {
+    text="The drawing or its preview changed; try again."
+  }
+  msg "editor.particles.drawing_choose" {
+    text="Choose an open drawing"
+  }
+  msg "editor.particles.drawing_closed" {
+    text="The selected drawing is no longer open."
+  }
+  msg "editor.particles.drawing_finish" {
+    text="Finish the drawing gesture before assigning frames."
+  }
+  msg "editor.particles.drawing_fps_hint" {
+    text="Particles use constant FPS, not individual frame durations. Save new frames before assigning them. For multiple frames, zero FPS becomes 12."
+  }
+  msg "editor.particles.drawing_frame_limit" {
+    text="A particle flipbook requires 1–1024 frames."
+  }
+  msg "editor.particles.drawing_metadata" {
+    text="Save or resolve the drawing's metadata before assigning frames."
+  }
+  msg "editor.particles.drawing_open" {
+    text="Open a drawing to use its frames."
+  }
+  msg "editor.particles.drawing_preview_pending" {
+    text="Wait for the current drawing preview before assigning frames."
+  }
+  msg "editor.particles.drawing_reimport" {
+    text="Reimport the saved drawing before assigning frames"
+  }
+  msg "editor.particles.drawing_save_frames" {
+    text="Save the drawing and wait for import before assigning new frames."
+  }
+  msg "editor.particles.effect_component" {
+    text="The particle component is unavailable."
+  }
+  msg "editor.particles.effect_extension" {
+    text="Effect drawing path must end with .aeart."
+  }
+  msg "editor.particles.effect_pair" {
+    text="Creates a drawing and a linked particle preset beside it."
+  }
+  msg "editor.particles.effect_services" {
+    text="This host does not support atomic effect creation."
+  }
+  msg "editor.particles.effect_template" {
+    text="Effect template"
+  }
+  msg "editor.particles.effect_unknown" {
+    text="Unknown effect template: {id}"
+  }
   msg "editor.particles.emission" {
     text="Emission"
   }
@@ -4664,6 +5543,15 @@ messages version=1 lang=en {
   msg "editor.particles.lock_seed" {
     text="Lock preview seed"
   }
+  msg "editor.particles.new_effect" {
+    text="New Effect…"
+  }
+  msg "editor.particles.new_effect_file" {
+    text="Animated Effect (.aeart + .aepreset)…"
+  }
+  msg "editor.particles.new_effect_help" {
+    text="Create an editable eight-frame drawing and its linked particle preset."
+  }
   msg "editor.particles.no_source" {
     text="Preset source is unavailable"
   }
@@ -4682,12 +5570,14 @@ messages version=1 lang=en {
   msg "editor.particles.preset" {
     text="Particle preset"
   }
-  msg "editor.particles.preset_unavailable" { text="The particle preset is closed, read-only or in conflict." }
   msg "editor.particles.preset_extension" {
     text="Preset path must end with .aepreset."
   }
   msg "editor.particles.preset_template" {
     text="Template: Dust / Spark / Smoke / Rain / Explosion"
+  }
+  msg "editor.particles.preset_unavailable" {
+    text="The particle preset is closed, read-only or in conflict."
   }
   msg "editor.particles.preview_options" {
     text="Preview settings"
@@ -4710,7 +5600,9 @@ messages version=1 lang=en {
   msg "editor.particles.save" {
     text="Save preset"
   }
-  msg "editor.particles.scene_changed" { text="The selected particle system is no longer editable." }
+  msg "editor.particles.scene_changed" {
+    text="The selected particle system is no longer editable."
+  }
   msg "editor.particles.shape" {
     text="Shape"
   }
@@ -5040,6 +5932,9 @@ messages version=1 lang=en {
   msg "editor.profiler.export_trace" {
     text="Export Trace"
   }
+  msg "editor.profiler.fixed_budget" {
+    text="Fixed speed ×%.2f   steps %d/%d planned   limit %d/frame   clamped %.3f s"
+  }
   msg "editor.profiler.fmtf_fmtf2_unit_formatfloat_s" {
     text="{fmtf} / {fmtf2}{unit}   {formatfloat} s ago"
   }
@@ -5357,6 +6252,60 @@ messages version=1 lang=en {
   }
   msg "editor.references.use" {
     text="Use {name}"
+  }
+  msg "editor.remoteart.address" {
+    text="LAN address and port"
+  }
+  msg "editor.remoteart.allow_draw" {
+    text="Allow drawing"
+  }
+  msg "editor.remoteart.allow_save" {
+    text="Allow saving to disk"
+  }
+  msg "editor.remoteart.approve" {
+    text="Approve device"
+  }
+  msg "editor.remoteart.cert" {
+    text="Trusted TLS certificate (PEM)"
+  }
+  msg "editor.remoteart.choose_address" {
+    text="Choose a specific local address for the pairing link."
+  }
+  msg "editor.remoteart.connections" {
+    text="Server and devices"
+  }
+  msg "editor.remoteart.copied" {
+    text="Copied"
+  }
+  msg "editor.remoteart.copy" {
+    text="Copy"
+  }
+  msg "editor.remoteart.insecure" {
+    text="Use unencrypted HTTP on this LAN"
+  }
+  msg "editor.remoteart.key" {
+    text="TLS private key file"
+  }
+  msg "editor.remoteart.new_qr" {
+    text="New QR"
+  }
+  msg "editor.remoteart.pair_request" {
+    text="Device requesting access: %s"
+  }
+  msg "editor.remoteart.reject" {
+    text="Reject device"
+  }
+  msg "editor.remoteart.revoke" {
+    text="Revoke"
+  }
+  msg "editor.remoteart.start" {
+    text="Start LAN Server"
+  }
+  msg "editor.remoteart.stop" {
+    text="Stop"
+  }
+  msg "editor.remoteart.title" {
+    text="Remote Art Studio"
   }
   msg "editor.render.inspect_passes" {
     text="Inspect output passes"
@@ -5886,6 +6835,9 @@ messages version=1 lang=en {
   msg "editor.shell.continue" {
     text="Continue"
   }
+  msg "editor.shell.continue_editing" {
+    text="Continue editing"
+  }
   msg "editor.shell.count_0_all" {
     text="Count (0 = all)"
   }
@@ -6019,7 +6971,9 @@ messages version=1 lang=en {
   msg "editor.shell.open_project" {
     text="Open project"
   }
-  msg "editor.shell.open_recent" { text="Open Recent" }
+  msg "editor.shell.open_recent" {
+    text="Open Recent"
+  }
   msg "editor.shell.open_recent_item" {
     text="Open {name}"
   }
@@ -6082,6 +7036,45 @@ messages version=1 lang=en {
   }
   msg "editor.shell.recover_unsaved_changes" {
     text="Recover unsaved changes"
+  }
+  msg "editor.shell.recovered_scene_in_background" {
+    text="Recovered {path} without changing the current scene. Select it from the Scene menu to inspect its unsaved changes."
+  }
+  msg "editor.shell.recovery_copy_action" {
+    text="Save recovery copy…"
+  }
+  msg "editor.shell.recovery_copy_directory" {
+    text="Absolute destination directory"
+  }
+  msg "editor.shell.recovery_copy_failed" {
+    text="Could not save recovery copies: {error}. Keep the editor open and try another location."
+  }
+  msg "editor.shell.recovery_copy_notice" {
+    text="Choose an existing directory on a filesystem with free space. A new private folder will contain copies of current unsaved documents; project assets and existing recovery files are not replaced. Earlier pending recovery files are not included. This is not Save, and recovery is never automatic. Temporary storage may disappear after reboot."
+  }
+  msg "editor.shell.recovery_copy_partial" {
+    text="Recovery copy is incomplete in {path}: {error}. Keep the editor open and try another location."
+  }
+  msg "editor.shell.recovery_copy_project_changed" {
+    text="The project changed before the recovery copy was saved."
+  }
+  msg "editor.shell.recovery_copy_save" {
+    text="Save copies"
+  }
+  msg "editor.shell.recovery_copy_saved" {
+    text="Saved {count} emergency recovery copies in {path}. These are not saved project assets and will not restore automatically."
+  }
+  msg "editor.shell.recovery_copy_title" {
+    text="Save emergency recovery copies"
+  }
+  msg "editor.shell.recovery_retry" {
+    text="Retry recovery"
+  }
+  msg "editor.shell.recovery_write_failed" {
+    text="Could not save recovery"
+  }
+  msg "editor.shell.recovery_write_failed_notice" {
+    text="One or more recovery files could not be updated: {error}. Keep the editor open; recent changes may exist only in memory. Free space or resolve the access problem, or save a copy to another filesystem. Earlier recovery files may be out of date."
   }
   msg "editor.shell.rects_cell_s_subs_in" {
     text="{rects} cell(s); {subs} in the meta"
@@ -6158,9 +7151,15 @@ messages version=1 lang=en {
   msg "editor.shell.saved_all_scenes" {
     text="Saved all scenes"
   }
-  msg "editor.shell.saved_import_failed" { text="Saved source has {count} failed imports; see the import diagnostics." }
-  msg "editor.shell.saved_import_missing" { text="Saved source did not produce an import result." }
-  msg "editor.shell.saved_import_retry" { text="Saved source has {count} pending imports; reimport the asset after the source settles." }
+  msg "editor.shell.saved_import_failed" {
+    text="Saved source has {count} failed imports; see the import diagnostics."
+  }
+  msg "editor.shell.saved_import_missing" {
+    text="Saved source did not produce an import result."
+  }
+  msg "editor.shell.saved_import_retry" {
+    text="Saved source has {count} pending imports; reimport the asset after the source settles."
+  }
   msg "editor.shell.saved_path" {
     text="Saved {path}"
   }
@@ -6304,6 +7303,156 @@ messages version=1 lang=en {
   }
   msg "editor.theme.system.tip" {
     text="Follow the light or dark look of the OS"
+  }
+  msg "editor.tiles.add_alternative" {
+    text="Add alternative"
+  }
+  msg "editor.tiles.add_box" {
+    text="Add unit-square collider"
+  }
+  msg "editor.tiles.add_frame" {
+    text="Add animation frame"
+  }
+  msg "editor.tiles.base" {
+    text="Base tile"
+  }
+  msg "editor.tiles.brush" {
+    text="Brush"
+  }
+  msg "editor.tiles.cell_h" {
+    text="Tile height (px)"
+  }
+  msg "editor.tiles.cell_w" {
+    text="Tile width (px)"
+  }
+  msg "editor.tiles.duration" {
+    text="Frame duration (ms)"
+  }
+  msg "editor.tiles.duration_invalid" {
+    text="Enter a positive whole number of milliseconds."
+  }
+  msg "editor.tiles.east" {
+    text="East"
+  }
+  msg "editor.tiles.edit_sheet" {
+    text="Open atlas in Art Studio"
+  }
+  msg "editor.tiles.erase" {
+    text="Erase cells"
+  }
+  msg "editor.tiles.extension" {
+    text="Choose a path ending in .aetileset."
+  }
+  msg "editor.tiles.fill" {
+    text="Flood fill"
+  }
+  msg "editor.tiles.filter" {
+    text="Search names and tags"
+  }
+  msg "editor.tiles.frame" {
+    text="Animation frame"
+  }
+  msg "editor.tiles.frame_tile" {
+    text="Frame tile"
+  }
+  msg "editor.tiles.freehand" {
+    text="Freehand"
+  }
+  msg "editor.tiles.invalid_cell" {
+    text="Cannot locate this cell in the selected layer."
+  }
+  msg "editor.tiles.line" {
+    text="Line"
+  }
+  msg "editor.tiles.margin" {
+    text="Margin (px)"
+  }
+  msg "editor.tiles.name" {
+    text="Tile name"
+  }
+  msg "editor.tiles.ne" {
+    text="Northeast"
+  }
+  msg "editor.tiles.new" {
+    text="New tile set"
+  }
+  msg "editor.tiles.north" {
+    text="North"
+  }
+  msg "editor.tiles.nw" {
+    text="Northwest"
+  }
+  msg "editor.tiles.one_way" {
+    text="One-way collision"
+  }
+  msg "editor.tiles.paint_scene" {
+    text="Paint in Scene View"
+  }
+  msg "editor.tiles.rect" {
+    text="Rectangle"
+  }
+  msg "editor.tiles.remove_frame" {
+    text="Remove frame"
+  }
+  msg "editor.tiles.se" {
+    text="Southeast"
+  }
+  msg "editor.tiles.sheet" {
+    text="Atlas image"
+  }
+  msg "editor.tiles.show_terrain" {
+    text="Edit terrain labels"
+  }
+  msg "editor.tiles.slice" {
+    text="Add tiles from atlas"
+  }
+  msg "editor.tiles.slice_budget" {
+    text="Choose an image area with 1 to 4096 complete tiles."
+  }
+  msg "editor.tiles.slice_limit" {
+    text="The tile set has reached its tile or ID limit."
+  }
+  msg "editor.tiles.south" {
+    text="South"
+  }
+  msg "editor.tiles.spacing" {
+    text="Spacing (px)"
+  }
+  msg "editor.tiles.sw" {
+    text="Southwest"
+  }
+  msg "editor.tiles.tag_limit" {
+    text="A tile can have up to 64 tags."
+  }
+  msg "editor.tiles.tags" {
+    text="Tags (comma-separated)"
+  }
+  msg "editor.tiles.terrain_center" {
+    text="Center"
+  }
+  msg "editor.tiles.terrain_invalid" {
+    text="Use -1 for no terrain or a nonnegative terrain ID."
+  }
+  msg "editor.tiles.tile" {
+    text="Tile"
+  }
+  msg "editor.tiles.variant" {
+    text="Alternative"
+  }
+  msg "editor.tiles.variant_image" {
+    text="Image from tile"
+  }
+  msg "editor.tiles.variant_limit" {
+    text="The alternative ID range is exhausted."
+  }
+  msg "editor.tiles.walkable" {
+    text="Walkable"
+  }
+  msg "editor.tiles.weight" {
+    text="Selection weight"
+  }
+  msg "editor.tiles.west" {
+    text="West"
   }
   msg "editor.undohistory.an_edit_is_in_progress" {
     text="An edit is in progress"
@@ -6817,449 +7966,5 @@ messages version=1 lang=en {
   }
   msg "settings.title" {
     text="Settings"
-  }
-  msg "editor.art.source_unavailable" { text="This asset has no editable project image source." }
-  msg "editor.art.metadata_required" { text="Repair the image metadata before creating an editable source." }
-  msg "editor.art.save_image_settings" { text="Save or resolve the image import settings before creating a linked art source." }
-  msg "editor.art.linked_frame_unavailable" { text="The linked art frame is unavailable. Resolve its import error before editing." }
-  msg "editor.art.legacy_link_geometry" { text="This older PNG link cannot detect slicing changes. Keep its source rectangles unchanged and review them before importing." }
-  msg "editor.art.resolve_source_settings" { text="Save or resolve unsaved source settings before linking: {path}" }
-  msg "editor.art.external_source_conflict" { text="The image source or its metadata changed outside the editor. Resolve the conflict before linking." }
-  msg "editor.art.create_linked_source" { text="Create linked art source" }
-  msg "editor.art.linked_source_notice" { text="Create an editable source for {path} and store a link in its image import metadata. Sprite and animation IDs stay the same; edits affect every consumer of this shared asset. The original PNG is preserved." }
-  msg "editor.art.create_linked" { text="Create linked source" }
-  msg "editor.art.link_target_changed" { text="The project, image or import settings changed before linking. Open Edit Source Art again." }
-  msg "editor.art.link_extension" { text="The editable source must use .aeart." }
-  msg "editor.art.edit_source" { text="Edit Source Art" }
-  msg "editor.art.action_stale" {
-    text="The document or selection changed. Open the action again."
-  }
-  msg "editor.art.panel_tool_options" { text="Tool Options" }
-  msg "editor.art.panel_palette" { text="Palette" }
-  msg "editor.art.panel_color" { text="Color Picker" }
-  msg "editor.art.panel_layers" { text="Layers" }
-  msg "editor.art.panel_channels" { text="Surface Channels" }
-  msg "editor.art.panel_selection" { text="Selection & Transform" }
-  msg "editor.art.panel_info" { text="Art Properties" }
-  msg "editor.art.panel_animation_timeline" { text="Animation Timeline" }
-  msg "editor.art.panel_asset_preview" { text="Asset Preview in Aego" }
-  msg "editor.art.foreground_color" { text="Foreground" }
-  msg "editor.art.background_color_short" { text="Background" }
-  msg "editor.art.swap_colors" { text="Swap foreground / background" }
-  msg "editor.art.indexed_add_to_paint" { text="Indexed painting still uses the selected swatch. Add this color to the palette to paint with it." }
-  msg "editor.art.color_sv_hint" { text="Drag to choose saturation and brightness" }
-  msg "editor.art.color_hue_hint" { text="Drag to choose hue" }
-  msg "editor.art.color_alpha" { text="Alpha" }
-  msg "editor.art.stroke_preview" { text="Stroke preview" }
-  msg "editor.art.stroke_preview_hint" { text="Example on an empty layer; selection, layer blending and locks are not shown." }
-  msg "editor.art.tool_no_stroke" { text="This tool does not paint a stroke." }
-  msg "editor.art.deselect_shortcut" { text="Deselect (Ctrl/Cmd+D)" }
-  msg "editor.art.frame_duration_hint" { text="Selected frame duration in milliseconds" }
-  msg "editor.art.save_png_draft" { text="Save editable image source" }
-  msg "editor.art.save_png_draft_notice" { text="Save the drawing as an .aeart source and link it in the PNG import metadata. Replacing an existing drawing requires confirmation. The PNG itself is not overwritten; changes affect all users of this shared image." }
-  msg "editor.art.png_draft_saved" { text="Saved linked drawing: {path}" }
-  msg "editor.art.png_draft_hint" { text="PNG is open in memory. Save to choose a linked editable source and publish the drawing; the PNG itself is not overwritten." }
-  msg "editor.art.png_draft_preview" { text="Save the drawing before previewing it as a game asset." }
-  msg "editor.art.canvas_size_info" { text="Canvas: {width} × {height}" }
-  msg "editor.art.color_mode_info" { text="Color mode: {mode}" }
-  msg "editor.art.color_mode_gray" { text="Grayscale" }
-  msg "editor.art.color_mode_indexed" { text="Indexed" }
-  msg "editor.art.frame_count_info" { text="Frames: {count}" }
-  msg "editor.art.status_context" { text="Layer: {layer} · Frame {frame}/{total} · {mode}" }
-  msg "editor.art.brush_size" { text="Brush size" }
-  msg "editor.art.fill_current_mode" { text="Contiguous fill on the active layer, with zero tolerance." }
-  msg "editor.art.dither" { text="Dither" }
-  msg "editor.art.all_frames" {
-    text="Play all frames"
-  }
-  msg "editor.art.apply" {
-    text="Apply"
-  }
-  msg "editor.art.aseprite_export_extension" {
-    text="The interchange copy must use .aseprite."
-  }
-  msg "editor.art.aseprite_export_open_target" {
-    text="Close the open destination or its metadata before exporting."
-  }
-  msg "editor.art.aseprite_export_unavailable" {
-    text="Resolve pending recovery and open a project drawing before exporting."
-  }
-  msg "editor.art.aseprite_export_unsupported" {
-    text="Cannot export this drawing without losing data"
-  }
-  msg "editor.art.aseprite_export_warning" {
-    text="This is an unindexed interchange copy, not a replacement for your source. Aego identities and asset links are not carried into the copy. Your original and its links remain unchanged. Verify the copy in Aseprite before using it."
-  }
-  msg "editor.art.aseprite_exported" {
-    text="Created interchange copy: {path}"
-  }
-  msg "editor.art.background_color" {
-    text="Background color for gradient and dithering"
-  }
-  msg "editor.art.blend_mode" {
-    text="Blend: normal / multiply / screen / add"
-  }
-  msg "editor.art.capture_brush" {
-    text="Capture"
-  }
-  msg "editor.art.capture_brush_hint" {
-    text="Capture a custom brush from the selected pixels"
-  }
-  msg "editor.art.cel_actions" {
-    text="Cels…"
-  }
-  msg "editor.art.cel_selection_hint" {
-    text="Click a cel to select it. Shift selects a rectangle; Ctrl/Cmd toggles individual cels. Move, copy or link the selection from this menu."
-  }
-  msg "editor.art.clear_brush" {
-    text="Clear"
-  }
-  msg "editor.art.clear_brush_hint" {
-    text="Clear the custom brush and return to a solid brush"
-  }
-  msg "editor.art.clear_pixels" {
-    text="Clear selected pixels"
-  }
-  msg "editor.art.color_count" {
-    text="Maximum colors (2–256)"
-  }
-  msg "editor.art.copy" {
-    text="Copy pixels"
-  }
-  msg "editor.art.copy_animation" {
-    text="Copy animation range…"
-  }
-  msg "editor.art.copy_cels" {
-    text="Copy selected cels…"
-  }
-  msg "editor.art.curve" {
-    text="Curve"
-  }
-  msg "editor.art.curve_hint" {
-    text="Curve: click start, end, then two control points. Esc cancels."
-  }
-  msg "editor.art.custom_brush" {
-    text="Custom"
-  }
-  msg "editor.art.delete_frame" {
-    text="Delete current frame"
-  }
-  msg "editor.art.last_frame_required" {
-    text="A drawing must keep at least one frame"
-  }
-  msg "editor.art.delete_layer" {
-    text="Delete layer"
-  }
-  msg "editor.art.delete_tag" {
-    text="Delete selected tag"
-  }
-  msg "editor.art.deselect" {
-    text="Deselect"
-  }
-  msg "editor.art.dither_level" {
-    text="Dithering: 0 off, 1–16 foreground coverage"
-  }
-  msg "editor.art.edit_pivot" {
-    text="Frame pivot…"
-  }
-  msg "editor.art.edit_tag" {
-    text="Edit selected tag…"
-  }
-  msg "editor.art.export_actions" {
-    text="Save / Export…"
-  }
-  msg "editor.art.export_aseprite" {
-    text="Export Aseprite interchange copy…"
-  }
-  msg "editor.art.export_copy" {
-    text="Export copy"
-  }
-  msg "editor.art.export_palette" {
-    text="Export palette…"
-  }
-  msg "editor.art.export_png" {
-    text="Export current frame PNG…"
-  }
-  msg "editor.art.export_sheet" {
-    text="Export sprite sheet and animation…"
-  }
-  msg "editor.art.exported" {
-    text="Exported: {path}"
-  }
-  msg "editor.art.flip_x" {
-    text="Flip horizontally"
-  }
-  msg "editor.art.flip_y" {
-    text="Flip vertically"
-  }
-  msg "editor.art.frame_back" {
-    text="Move frame earlier"
-  }
-  msg "editor.art.frame_forward" {
-    text="Move frame later"
-  }
-  msg "editor.art.frame_offset" {
-    text="Frame offset"
-  }
-  msg "editor.art.frames_tags" {
-    text="Frames / Tags…"
-  }
-  msg "editor.art.group" {
-    text="Group"
-  }
-  msg "editor.art.independent_cel" {
-    text="Independent cel"
-  }
-  msg "editor.art.isolate" {
-    text="Isolate selected layer / Show all"
-  }
-  msg "editor.art.layer_actions" {
-    text="Layer…"
-  }
-  msg "editor.art.layer_down" {
-    text="Move layer down"
-  }
-  msg "editor.art.layer_name" {
-    text="Name"
-  }
-  msg "editor.art.layer_offset" {
-    text="Layer offset"
-  }
-  msg "editor.art.layer_settings" {
-    text="Layer properties…"
-  }
-  msg "editor.art.layer_up" {
-    text="Move layer up"
-  }
-  msg "editor.art.link_cels" {
-    text="Link selected cels…"
-  }
-  msg "editor.art.linked_cel" {
-    text="Linked cel: shared pixels"
-  }
-  msg "editor.art.merge_down" {
-    text="Merge down"
-  }
-  msg "editor.art.merge_hint" {
-    text="Merge adjacent visible, unlocked layers of the same kind using Normal blend. Other combinations are rejected; pixels are never silently approximated."
-  }
-  msg "editor.art.mode_grayscale" {
-    text="Convert to grayscale"
-  }
-  msg "editor.art.mode_indexed" {
-    text="Convert to indexed palette"
-  }
-  msg "editor.art.mode_rgba" {
-    text="Convert to RGBA"
-  }
-  msg "editor.art.move_cels" {
-    text="Move selected cels…"
-  }
-  msg "editor.art.move_pixels" {
-    text="Move pixels…"
-  }
-  msg "editor.art.new_export_path" {
-    text="New project path (existing files are not overwritten)"
-  }
-  msg "editor.art.new_group" {
-    text="New group"
-  }
-  msg "editor.art.new_reference" {
-    text="New reference layer"
-  }
-  msg "editor.art.new_tag" {
-    text="New animation tag…"
-  }
-  msg "editor.art.next_frame" {
-    text="Next frame"
-  }
-  msg "editor.art.next_tags" {
-    text="Next tags"
-  }
-  msg "editor.art.opacity" {
-    text="Opacity (0–255)"
-  }
-  msg "editor.art.overwrite_cels" {
-    text="Replace occupied destination: yes / no"
-  }
-  msg "editor.art.palette_actions" {
-    text="Palette…"
-  }
-  msg "editor.art.palette_add_foreground" {
-    text="Add foreground to palette"
-  }
-  msg "editor.art.palette_extract" {
-    text="Extract palette from frame…"
-  }
-  msg "editor.art.palette_file" {
-    text="Palette file (.json or .gpl)"
-  }
-  msg "editor.art.palette_from" {
-    text="Source index"
-  }
-  msg "editor.art.palette_import" {
-    text="Import palette…"
-  }
-  msg "editor.art.palette_layers" {
-    text="Palette / Layers"
-  }
-  msg "editor.art.palette_left" {
-    text="Move swatch left (preserve pixels)"
-  }
-  msg "editor.art.palette_pointer_hint" {
-    text="Left click: foreground. Right click: background. X swaps them."
-  }
-  msg "editor.art.palette_remap" {
-    text="Remap palette index…"
-  }
-  msg "editor.art.palette_right" {
-    text="Move swatch right (preserve pixels)"
-  }
-  msg "editor.art.palette_set_fg" {
-    text="Set selected swatch to foreground"
-  }
-  msg "editor.art.palette_to" {
-    text="Destination index"
-  }
-  msg "editor.art.parent_group" {
-    text="Parent group name (empty = root)"
-  }
-  msg "editor.art.paste" {
-    text="Paste pixels"
-  }
-  msg "editor.art.paste_animation" {
-    text="Paste animation"
-  }
-  msg "editor.art.pattern_brush" {
-    text="Pattern"
-  }
-  msg "editor.art.pixel_actions" {
-    text="Pixels…"
-  }
-  msg "editor.art.pixel_preview" {
-    text="Pixel preview"
-  }
-  msg "editor.art.polygon" {
-    text="Polygon"
-  }
-  msg "editor.art.polygon_hint" {
-    text="Polygon: click vertices, then Enter or the first vertex to finish. Esc cancels."
-  }
-  msg "editor.art.preparing_preview" {
-    text="Preparing the latest authored frame…"
-  }
-  msg "editor.art.preview_context_lost" {
-    text="The graphics context was lost. Preview will resume when it is restored."
-  }
-  msg "editor.art.preview_emission_strength" {
-    text="Preview emission intensity; source materials remain unchanged"
-  }
-  msg "editor.art.previous_frame" {
-    text="Previous frame"
-  }
-  msg "editor.art.previous_tags" {
-    text="Previous tags"
-  }
-  msg "editor.art.recent_colors" {
-    text="Recent colors"
-  }
-  msg "editor.art.recent_indexed_unavailable" {
-    text="Add this color to the palette before using it in indexed mode."
-  }
-  msg "editor.art.ramp_first" {
-    text="First palette index"
-  }
-  msg "editor.art.ramp_last" {
-    text="Last palette index"
-  }
-  msg "editor.art.ramp_shade" {
-    text="Shade using palette ramp…"
-  }
-  msg "editor.art.ramp_step" {
-    text="Step (negative = darker)"
-  }
-  msg "editor.art.reference" {
-    text="Reference"
-  }
-  msg "editor.art.rotate_ccw" {
-    text="Rotate 90° counterclockwise"
-  }
-  msg "editor.art.rotate_cw" {
-    text="Rotate 90° clockwise"
-  }
-  msg "editor.art.save_copy" {
-    text="Save editable copy…"
-  }
-  msg "editor.art.scale_pixels" {
-    text="Scale pixels…"
-  }
-  msg "editor.art.select_all" {
-    text="Select all"
-  }
-  msg "editor.art.solid_brush" {
-    text="Solid"
-  }
-  msg "editor.art.tag_direction" {
-    text="Direction: forward / reverse / ping-pong"
-  }
-  msg "editor.art.tag_from" {
-    text="First frame (1-based)"
-  }
-  msg "editor.art.tag_settings" {
-    text="Animation tag"
-  }
-  msg "editor.art.tag_to" {
-    text="Last frame (1-based)"
-  }
-  msg "editor.art.tiled_preview" {
-    text="Tiled preview"
-  }
-  msg "editor.art.toggle_alpha_lock" {
-    text="Toggle alpha lock"
-  }
-  msg "editor.art.tools" {
-    text="Art Tools"
-  }
-  msg "editor.particles.effect_component" {
-    text="The particle component is unavailable."
-  }
-  msg "editor.particles.effect_extension" {
-    text="Effect drawing path must end with .aeart."
-  }
-  msg "editor.particles.effect_pair" {
-    text="Creates a drawing and a linked particle preset beside it."
-  }
-  msg "editor.particles.effect_services" {
-    text="This host does not support atomic effect creation."
-  }
-  msg "editor.particles.effect_template" {
-    text="Effect template"
-  }
-  msg "editor.particles.effect_unknown" {
-    text="Unknown effect template: {id}"
-  }
-  msg "editor.particles.new_effect" {
-    text="New Effect…"
-  }
-  msg "editor.particles.new_effect_file" {
-    text="Animated Effect (.aeart + .aepreset)…"
-  }
-  msg "editor.particles.new_effect_help" {
-    text="Create an editable eight-frame drawing and its linked particle preset."
-  }
-  msg "editor.command.asset.new_effect" {
-    text="New Effect…"
-  }
-  msg "editor.art.duplicate_edit_scene" {
-    text="Duplicate for This Object requires an editable scene and a project image."
-  }
-  msg "editor.art.duplicate_for_object" {
-    text="Duplicate for This Object"
-  }
-  msg "editor.art.duplicate_notice" {
-    text="Create an independent art source from the current pixels, and copy any affected clips and controller for this object. Other objects keep the shared asset. Undo restores this object's references; the new files remain available in Assets."
-  }
-  msg "editor.art.duplicate_selection_changed" {
-    text="The selected object's sprite changed. Open the action again."
   }
 }

@@ -1,21 +1,190 @@
 {
   "version": 1,
   "componentID": "physics.PolygonCollider2D",
-  "demoID": "physics.PolygonCollider2D.bounce",
+  "demoID": "physics.PolygonCollider2D.vertices",
   "documentID": "physics.PolygonCollider2D",
   "scene": "physics.PolygonCollider2D/try",
-  "identity": "8d1f0f3e05e51a9f12a76520f70386b706e49c5fa18e215947fdb9819135cff0",
-  "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["physics.PolygonCollider2D.Restitution"],
-  "actions": [{
-    "id": "bounce-on-contact", "field": "physics.PolygonCollider2D.Restitution", "value": 1,
-    "expected": [{"observable": "physics.PolygonCollider2D.Restitution", "equals": 1, "changes": true}],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "5d01db75475f75de385580c0ca1d77b499081533e126101c61ebc3159df9b3bd",
+  "dependencies": [
+    "ae900000000000000000000000000010"
+  ],
+  "editableFields": [
+    "physics.PolygonCollider2D.Offset",
+    "physics.PolygonCollider2D.IsTrigger",
+    "physics.PolygonCollider2D.Friction",
+    "physics.PolygonCollider2D.Restitution",
+    "physics.PolygonCollider2D.Density",
+    "physics.PolygonCollider2D.Points"
+  ],
+  "actions": [
+    {
+      "id": "shift-center",
+      "field": "physics.PolygonCollider2D.Offset",
+      "value": [
+        0.35,
+        0
+      ],
+      "expected": [
+        {
+          "observable": "physics.PolygonCollider2D.Offset",
+          "equals": [
+            0.35,
+            0
+          ],
+          "changes": true,
+          "tolerance": 1e-06
+        },
+        {
+          "observable": "physics.PolygonCollider2D.Physics.CenterX",
+          "equals": 0.35,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "fall-through-floor",
+      "field": "physics.PolygonCollider2D.IsTrigger",
+      "value": true,
+      "expected": [
+        {
+          "observable": "physics.PolygonCollider2D.IsTrigger",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "physics.PolygonCollider2D.Physics.VelocityY",
+          "equals": 15,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "slide-on-impact",
+      "field": "physics.PolygonCollider2D.Friction",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "physics.PolygonCollider2D.Friction",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "physics.PolygonCollider2D.Physics.VelocityX",
+          "equals": 6,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "bounce-on-impact",
+      "field": "physics.PolygonCollider2D.Restitution",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "physics.PolygonCollider2D.Restitution",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "physics.PolygonCollider2D.Physics.VelocityY",
+          "equals": -15,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "double-density",
+      "field": "physics.PolygonCollider2D.Density",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "physics.PolygonCollider2D.Density",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "physics.PolygonCollider2D.Physics.Mass",
+          "equals": 2.24,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "reshape-triangle",
+      "field": "physics.PolygonCollider2D.Points",
+      "value": [
+        [
+          -1,
+          -0.5
+        ],
+        [
+          1,
+          -0.5
+        ],
+        [
+          0.65,
+          0.5
+        ],
+        [
+          -0.65,
+          0.5
+        ]
+      ],
+      "expected": [
+        {
+          "observable": "physics.PolygonCollider2D.Points",
+          "equals": [
+            [
+              -1,
+              -0.5
+            ],
+            [
+              1,
+              -0.5
+            ],
+            [
+              0.65,
+              0.5
+            ],
+            [
+              -0.65,
+              0.5
+            ]
+          ],
+          "changes": true,
+          "tolerance": 1e-06
+        },
+        {
+          "observable": "physics.PolygonCollider2D.Physics.Mass",
+          "equals": 1.65,
+          "tolerance": 0.02
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Polygon collider bounce", "description": "The outline follows the triangle collider. With gravity off and Restitution 0, the triangle stops when it strikes the floor.", "input": "Change Restitution from 0 to 1 to make the same collision bounce. Reset restores the original contact."},
-    "ru": {"title": "Отскок многоугольного коллайдера", "description": "Контур повторяет треугольный коллайдер. При выключенной гравитации и Restitution 0 треугольник останавливается у пола.", "input": "Измените Restitution с 0 на 1, чтобы треугольник отскочил при том же столкновении. «Сброс» вернёт исходное столкновение."}
+    "en": {
+      "title": "Edit a convex collision outline",
+      "description": "Move a vertex or add a fourth point. Compare the moving outline, contacts and mass with the reference hexagon.",
+      "input": "The first impact tests friction and restitution. Enable Is Trigger to pass through the floor. Increase Density and press I to compare the same impulse on a heavier body."
+    },
+    "ru": {
+      "title": "Редактирование выпуклого коллайдера",
+      "description": "Переместите вершину или добавьте четвёртую. Сравните контур, столкновения и массу с контрольным шестиугольником.",
+      "input": "Первый удар показывает трение и упругость. Включите Is Trigger, чтобы пройти сквозь пол. Увеличьте плотность и нажмите I, чтобы сравнить действие одного импульса на тела разной массы."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  },
+  "warmupFrames": 6
 }

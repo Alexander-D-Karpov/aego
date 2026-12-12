@@ -4,7 +4,9 @@ package docsview
 
 import (
 	"fmt"
+	"slices"
 	"strings"
+	"time"
 
 	"aego/core/mathx"
 	"aego/platform/input"
@@ -13,10 +15,12 @@ import (
 // ControlState lets the native/browser contract harness replay bounded input
 // at fixed frame boundaries. Ordinary documentation sessions leave it disabled.
 type ControlState struct {
-	Enabled   bool `json:"enabled"`
-	Remaining int  `json:"remaining"`
-	keys      []input.Scancode
-	started   bool
+	Enabled       bool `json:"enabled"`
+	Remaining     int  `json:"remaining"`
+	keys          []input.Scancode
+	held          []input.Scancode
+	started       bool
+	framesPerDraw int
 }
 
 const maxControlFrames = 600
@@ -41,11 +45,10 @@ func controlKey(name string) (input.Scancode, bool) {
 }
 
 func (a *App) releaseControlKeys() {
-	if a.control.started {
-		for _, key := range a.control.keys {
-			a.e.Input().ApplyKeyUp(key, 0, 0)
-		}
+	for _, key := range a.control.held {
+		a.e.Input().ApplyKeyUp(key, 0, 0)
 	}
+	a.control.held = nil
 	a.control.keys = nil
 	a.control.started = false
 }
@@ -55,11 +58,15 @@ func (a *App) cancelControlAdvance() {
 	a.releaseControlKeys()
 }
 
-func (a *App) setControl(on bool) error {
+func (a *App) setControl(on bool, framesPerDraw int) error {
 	if a.control.Remaining != 0 {
 		return fmt.Errorf("a controlled input sequence is still running")
 	}
+	if framesPerDraw < 0 || framesPerDraw > 8 {
+		return fmt.Errorf("controlled presentation accepts at most eight frames per draw")
+	}
 	a.releaseControlKeys()
+	a.control.framesPerDraw = max(1, framesPerDraw)
 	a.control.Enabled = on
 	return nil
 }
@@ -81,10 +88,10 @@ func (a *App) advanceControl(frames int, names []string) error {
 		seen[key] = true
 		keys = append(keys, key)
 	}
-	if !a.session.State().Running || a.session.State().Paused {
+	if st := a.session.State(); !st.Running || st.Held {
 		return fmt.Errorf("the Try world must be playing before advancing it")
 	}
-	a.releaseControlKeys()
+	a.control.started = false
 	a.control.keys, a.control.Remaining = keys, frames
 	return nil
 }
@@ -97,18 +104,39 @@ func (a *App) tickSession(dt float64) {
 	if a.control.Remaining == 0 {
 		return
 	}
+	if len(a.control.keys) > 0 || len(a.control.held) > 0 {
+		a.session.Controller().SetCapture(true, mathx.Vec2{}, mathx.V2(float32(a.opt.Width), float32(a.opt.Height)))
+	}
 	if !a.control.started {
-		for _, key := range a.control.keys {
-			a.e.Input().ApplyKeyDown(key, 0, 0, false)
+		// Deliver release edges inside the next simulated frame, after host input polling.
+		for _, key := range a.control.held {
+			if !slices.Contains(a.control.keys, key) {
+				a.e.Input().ApplyKeyUp(key, 0, 0)
+			}
 		}
+		for _, key := range a.control.keys {
+			if !slices.Contains(a.control.held, key) {
+				a.e.Input().ApplyKeyDown(key, 0, 0, false)
+			}
+		}
+		a.control.held = a.control.keys
 		a.control.started = true
 	}
-	if len(a.control.keys) != 0 {
-		a.session.Controller().SetCapture(true, mathx.Vec2{}, mathx.Vec2{X: float32(a.opt.Width), Y: float32(a.opt.Height)})
-	}
+	n := min(max(1, a.control.framesPerDraw), a.control.Remaining)
+	started := time.Now()
 	a.session.Tick(1.0 / 60.0)
 	a.control.Remaining--
-	if a.control.Remaining == 0 {
-		a.releaseControlKeys()
+	if n == 1 {
+		return
 	}
+	// One host presentation may advance several game frames. Preserve the
+	// first frame's text, pointer and key edges for the document Inspector.
+	in := a.e.Input()
+	first := *in
+	for i := 1; i < n && time.Since(started) < 8*time.Millisecond; i++ {
+		in.BeginFrame()
+		a.session.Tick(1.0 / 60.0)
+		a.control.Remaining--
+	}
+	*in = first
 }

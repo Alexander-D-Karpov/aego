@@ -83,8 +83,7 @@ type Audio struct {
 	primeMax  int
 	priming   bool
 	sentAudio bool
-	// A claimed worklet must never receive PCM from the main-thread pump.
-	// The owner stops the Worker before cancelling an uncommitted claim.
+	// Never send main-thread PCM to a claimed worklet; stop the Worker before cancelling an uncommitted claim.
 	workerReserved bool
 	workerAttached bool
 	workerQuiet    bool
@@ -462,8 +461,7 @@ func (a *Audio) refillThreshold() int {
 	}
 	threshold := min(3*a.spec.Frames, (a.spec.SampleRate*24+999)/1000)
 	if a.workerReserved && a.shared && a.spec.Frames > 0 {
-		// Request a refill earlier, leaving room for a complete block when
-		// the target allows it. Never lower the existing threshold.
+		// Request earlier refill with room for a block when possible, without lowering the threshold.
 		blocks := min(sharedWorkerMinimumBlocks-1, a.workerTargetBlocks()-1)
 		threshold = max(threshold, blocks*a.spec.Frames)
 	}

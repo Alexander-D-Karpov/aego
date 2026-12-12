@@ -55,9 +55,9 @@ func drawImageBackground(ui *core.Context, area mathx.Rect, mode int) {
 	const cell = float32(12)
 	for y := float32(0); y < area.H; y += cell {
 		for x := float32(0); x < area.W; x += cell {
-			shade := float32(.13)
+			shade := float32(.055)
 			if (int(x/cell)+int(y/cell))%2 != 0 {
-				shade = .25
+				shade = .095
 			}
 			ui.Rect(mathx.Rect{X: area.X + x, Y: area.Y + y, W: min(cell, area.W-x), H: min(cell, area.H-y)}, mathx.Color{R: shade, G: shade, B: shade, A: 1})
 		}
@@ -111,7 +111,11 @@ func imageRegionRect(r asset.RegionArtifact) [4]int { return [4]int{r.X, r.Y, r.
 
 func drawImageCanvas(ed *context.Editor, area mathx.Rect, pixels *imagePixels, display *imageDisplay, viewport *imageViewport, channel imageChannel, background int, grid bool, highlight [4]int, pivot *[2]float32) string {
 	ui := ed.UI
-	drawImageBackground(ui, area, background)
+	backdrop := ui.Theme.Background
+	if backdrop.A == 0 {
+		backdrop = mathx.Color{R: .016, G: .018, B: .022, A: 1}
+	}
+	ui.Rect(area, backdrop)
 	if pixels == nil || area.W < 1 || area.H < 1 {
 		return ""
 	}
@@ -134,26 +138,41 @@ func drawImageCanvas(ed *context.Editor, area mathx.Rect, pixels *imagePixels, d
 		}
 	}
 	ui.PushClip(area)
+	canvasRect := viewport.rect(area, w, h)
+	drawImageBackground(ui, canvasRect, background)
 	reg := display.region(ed, pixels, channel)
 	if !reg.IsZero() {
-		ui.List().Texture(reg, viewport.rect(area, w, h), mathx.White)
+		ui.List().Texture(reg, canvasRect, mathx.White)
 	}
-	if grid && viewport.Zoom*ui.Scale() >= 8 {
+	pxSize := viewport.Zoom * ui.Scale()
+	if grid && pxSize >= 8 {
 		minp := viewport.imagePoint(area, mathx.Vec2{X: area.X, Y: area.Y})
 		maxp := viewport.imagePoint(area, mathx.Vec2{X: area.X + area.W, Y: area.Y + area.H})
-		col := ui.Theme.Border
-		col.A = .6
-		for x := max(0, int(math.Floor(float64(minp.X)))); x <= min(w, int(math.Ceil(float64(maxp.X)))); x++ {
+		gridAlpha := mathx.Clamp((pxSize-6)/36, 0.06, 0.14)
+		col := mathx.Color{R: 1, G: 1, B: 1, A: gridAlpha}
+		majorCol := mathx.Color{R: 1, G: 1, B: 1, A: min(0.24, gridAlpha*1.85)}
+		for x := max(1, int(math.Floor(float64(minp.X)))); x < min(w, int(math.Ceil(float64(maxp.X)))); x++ {
 			a := viewport.screenPoint(area, mathx.Vec2{X: float32(x)})
 			b := viewport.screenPoint(area, mathx.Vec2{X: float32(x), Y: float32(h)})
-			ui.Line(a, b, 1/ui.Scale(), col)
+			c := col
+			if x%8 == 0 && pxSize >= 10 {
+				c = majorCol
+			}
+			ui.Line(a, b, 1/ui.Scale(), c)
 		}
-		for y := max(0, int(math.Floor(float64(minp.Y)))); y <= min(h, int(math.Ceil(float64(maxp.Y)))); y++ {
+		for y := max(1, int(math.Floor(float64(minp.Y)))); y < min(h, int(math.Ceil(float64(maxp.Y)))); y++ {
 			a := viewport.screenPoint(area, mathx.Vec2{Y: float32(y)})
 			b := viewport.screenPoint(area, mathx.Vec2{X: float32(w), Y: float32(y)})
-			ui.Line(a, b, 1/ui.Scale(), col)
+			c := col
+			if y%8 == 0 && pxSize >= 10 {
+				c = majorCol
+			}
+			ui.Line(a, b, 1/ui.Scale(), c)
 		}
 	}
+	borderCol := ui.Theme.Border
+	borderCol.A = 0.85
+	ui.List().RectOutline(canvasRect, borderCol, 1/ui.Scale())
 	if highlight[2] > 0 && highlight[3] > 0 {
 		a := viewport.screenPoint(area, mathx.Vec2{X: float32(highlight[0]), Y: float32(highlight[1])})
 		ui.List().RectOutline(mathx.Rect{X: a.X, Y: a.Y, W: float32(highlight[2]) * viewport.Zoom, H: float32(highlight[3]) * viewport.Zoom}, ui.Theme.Accent, 2)

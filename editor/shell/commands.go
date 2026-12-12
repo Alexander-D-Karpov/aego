@@ -425,6 +425,11 @@ func (a *App) setTool(t uint8) func() error {
 }
 
 func (a *App) newScene() error {
+	if cur := a.ws.Current(); cur.ID == workspace.Art || (cur.User && cur.Base == workspace.Art) {
+		if err := a.ctx.Commands.Run("art.new_blank"); err == nil {
+			return nil
+		}
+	}
 	return a.newUnsaved("scenes/untitled.aescene", false)
 }
 
@@ -461,57 +466,9 @@ func (a *App) save() error {
 }
 
 func (a *App) saveAll() error {
-	if err := a.ctx.Docs.CheckVolatileSave(); err != nil {
+	// Share the snapshot across callbacks; pending saves must block project switches and updates.
+	if err := a.ctx.Docs.SaveAllWithScene(a.saveDoc); err != nil {
 		return err
-	}
-	for _, d := range a.ctx.Docs.AssetDocuments() {
-		if d.Dirty() && d.Binding.BeforeSave != nil {
-			if err := d.Binding.BeforeSave(); err != nil {
-				return err
-			}
-		}
-	}
-	if err := a.ctx.Docs.CheckVolatileSave(); err != nil {
-		return err
-	}
-	var first error
-	pending := false
-	record := func(err error) {
-		if errors.Is(err, document.ErrSavePending) {
-			pending = true
-		} else if err != nil && first == nil {
-			first = err
-		}
-	}
-	for _, d := range a.ctx.Docs.Docs() {
-		if !d.Dirty() {
-			continue
-		}
-		record(a.saveDoc(d))
-	}
-	for _, d := range a.ctx.Docs.Scripts() {
-		if !d.Dirty() {
-			continue
-		}
-		record(a.ctx.Docs.SaveScript(d))
-	}
-	for _, d := range a.ctx.Docs.AssetDocuments() {
-		if d.Binding.Save != nil && d.Binding.Dirty != nil && d.Binding.Dirty() {
-			if err := a.ctx.Docs.CheckVolatileSave(); err != nil {
-				record(err)
-				break
-			}
-			record(d.Binding.Save())
-		}
-	}
-	if err := a.ctx.Docs.CheckVolatileSave(); err != nil {
-		record(err)
-	}
-	if first != nil {
-		return first
-	}
-	if pending {
-		return nil
 	}
 	a.ctx.Notify(context.LevelInfo, i18n.Note("editor.shell.saved_all_scenes", "Saved all scenes"))
 	return nil

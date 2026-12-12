@@ -4,20 +4,397 @@
   "demoID": "gameplay.Health.starting-hit-points",
   "documentID": "gameplay.Health",
   "scene": "gameplay.Health/try",
-  "identity": "6a405cde1337a8ee6b4d84ea773b45d5e105f665e21afb226a1c0f9023a52b65",
-  "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["gameplay.Health.Max"],
-  "actions": [{
-    "id": "raise-starting-hit-points", "field": "gameplay.Health.Max", "value": 9,
-    "expected": [
-      {"observable": "gameplay.Health.Max", "equals": 9, "changes": true},
-      {"observable": "gameplay.Health.Current", "equals": 9, "changes": true}
-    ]
-  }],
+  "identity": "977880936344465dba07dbdac8da9bfca9fd1d7689c166c6e3d0d66d37e5af8a",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "d6100000000000000000000000000f02"
+  ],
+  "coveredFields": [
+    "gameplay.Health.Current",
+    "gameplay.Health.Dead",
+    "gameplay.Health.Invulnerable"
+  ],
+  "editableFields": [
+    "gameplay.Health.Max",
+    "gameplay.Health.Team",
+    "gameplay.Health.InvulnTime",
+    "gameplay.Health.DestroyOnDeath",
+    "gameplay.Health.DespawnOnDeath"
+  ],
+  "actions": [
+    {
+      "id": "raise-starting-hit-points",
+      "field": "gameplay.Health.Max",
+      "value": 9,
+      "expected": [
+        {
+          "observable": "gameplay.Health.Max",
+          "equals": 9,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Current",
+          "equals": 9,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "hostile-team",
+      "inputs": [
+        {
+          "frames": 2,
+          "keys": [
+            "B"
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Health.Current",
+          "equals": 4,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Signal.Count:Damaged",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "friendly-team",
+      "field": "gameplay.Health.Team",
+      "value": 0,
+      "inputs": [
+        {
+          "frames": 2,
+          "keys": [
+            "B"
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Health.Team",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Current",
+          "equals": 5
+        },
+        {
+          "observable": "gameplay.Health.Signal.Count:Damaged",
+          "equals": 0,
+          "changes": false
+        }
+      ]
+    },
+    {
+      "id": "repeated-damage",
+      "inputs": [
+        {
+          "frames": 2,
+          "keys": [
+            "I"
+          ]
+        },
+        {
+          "frames": 2
+        },
+        {
+          "frames": 2,
+          "keys": [
+            "I"
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Health.Current",
+          "equals": 4,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Invulnerable",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Signal.Count:Damaged",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Method.Count:Damage",
+          "equals": 2,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "remove-grace-period",
+      "field": "gameplay.Health.InvulnTime",
+      "value": 0,
+      "inputs": [
+        {
+          "frames": 2,
+          "keys": [
+            "I"
+          ]
+        },
+        {
+          "frames": 2
+        },
+        {
+          "frames": 2,
+          "keys": [
+            "I"
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Health.InvulnTime",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Current",
+          "equals": 3,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Signal.Count:Damaged",
+          "equals": 2,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "fatal-damage",
+      "inputs": [
+        {
+          "frames": 2,
+          "keys": [
+            "K"
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Health.Dead",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Current",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Signal.Count:Died",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Method.Count:Kill",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "revive-with-three",
+      "inputs": [
+        {
+          "frames": 2,
+          "keys": [
+            "K"
+          ]
+        },
+        {
+          "frames": 2,
+          "keys": [
+            "R"
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Health.Current",
+          "equals": 3,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Dead",
+          "equals": false
+        },
+        {
+          "observable": "gameplay.Health.Signal.Count:Revived",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Method.Count:Revive",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "heal-after-revival",
+      "inputs": [
+        {
+          "frames": 2,
+          "keys": [
+            "K"
+          ]
+        },
+        {
+          "frames": 2,
+          "keys": [
+            "R"
+          ]
+        },
+        {
+          "frames": 2,
+          "keys": [
+            "H"
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Health.Current",
+          "equals": 4,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Signal.Count:Healed",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Method.Count:Heal",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "shield-before-strike",
+      "inputs": [
+        {
+          "frames": 2,
+          "keys": [
+            "P"
+          ]
+        },
+        {
+          "frames": 2,
+          "keys": [
+            "I"
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Health.Invulnerable",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Health.Current",
+          "equals": 5
+        },
+        {
+          "observable": "gameplay.Health.Method.Count:SetInvulnerable",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "trial-destroyondeath",
+      "field": "gameplay.Health.DestroyOnDeath",
+      "value": 1,
+      "inputs": [
+        {
+          "frames": 2,
+          "keys": [
+            "T"
+          ]
+        },
+        {
+          "frames": 2
+        }
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Health.DestroyOnDeath",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "node:Trial station:Node.X",
+          "equals": 2,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "trial-despawnondeath",
+      "field": "gameplay.Health.DespawnOnDeath",
+      "value": 1,
+      "inputs": [
+        {
+          "frames": 2,
+          "keys": [
+            "T"
+          ]
+        },
+        {
+          "frames": 2
+        }
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Health.DespawnOnDeath",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "node:Trial station:Node.X",
+          "equals": -2,
+          "changes": true
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Starting hit points", "description": "The dummy starts with five hit points; the running Health component initializes Current from Max.", "input": "Change Max from 5 to 9. Use A/D to approach and J to strike the dummy; its health bar shows damage. Reset restores the original five."},
-    "ru": {"title": "Начальный запас здоровья", "description": "Манекен начинает с пятью очками здоровья; работающий компонент Health устанавливает текущее значение по максимуму.", "input": "Измените Max с 5 на 9. Подойдите клавишами A/D и ударьте манекен клавишей J: полоска покажет урон. «Сброс» вернёт исходные пять."}
+    "en": {
+      "title": "Damage, immunity and revival",
+      "description": "The green bar tracks the dummy’s health. Press I twice quickly to test its immunity window, H to heal, K to kill or R to revive with three points. P grants a one-second shield.",
+      "input": "B strikes for team 0. Set Team to 0 and repeat to test friendly fire. T kills a spawned target with the selected death policy. The amber marker moves right on destruction, left on return to the pool, or stays centred when the target remains."
+    },
+    "ru": {
+      "title": "Урон, неуязвимость и оживление",
+      "description": "Зелёная полоска показывает здоровье манекена. Быстро нажмите I дважды для проверки окна неуязвимости. H лечит, K убивает, R оживляет с тремя очками, P даёт щит на секунду.",
+      "input": "B наносит удар от команды 0. Задайте Team = 0 и повторите удар по союзнику. T создаёт и убивает пробную цель с выбранными настройками смерти. Янтарная метка уходит вправо при уничтожении, влево при возврате в пул и остаётся в центре, если цель сохранена."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
 }

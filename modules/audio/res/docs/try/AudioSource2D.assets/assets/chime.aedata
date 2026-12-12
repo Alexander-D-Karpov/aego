@@ -1,0 +1,1 @@
+data version=1 type="audio.AudioEvent" { variants=[asset("ae900000000000000000000000000a01")] volume=0.25 pitch=1 bus=ui loop=true }

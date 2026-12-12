@@ -129,13 +129,15 @@ type TypeDescriptor struct {
 	OnRemoving    any
 	OnChanged     any
 	Validate      any
-	Fields        []FieldDescriptor
-	index         map[string]int
-	byID          map[FieldID]int
-	New           func() unsafe.Pointer
-	Copy          func(dst, src unsafe.Pointer)
-	Flat          bool
-	CloneInto     func(dst, src unsafe.Pointer)
+	// CheckEdit rejects a prospective component value before a property mutation is published.
+	CheckEdit func(unsafe.Pointer) error
+	Fields    []FieldDescriptor
+	index     map[string]int
+	byID      map[FieldID]int
+	New       func() unsafe.Pointer
+	Copy      func(dst, src unsafe.Pointer)
+	Flat      bool
+	CloneInto func(dst, src unsafe.Pointer)
 
 	CheckedLiterals bool
 }

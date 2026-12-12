@@ -1,0 +1,8 @@
+prefab version=1 {
+  node "d6800000000000000000000000000107" name="Token" enabled=true layers=1 {
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010") tint=#eab308ff size=[1.4, 1.4]
+    }
+    component "gameplay.Pickup2D" version=1 {}
+  }
+}

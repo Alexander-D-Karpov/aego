@@ -8,6 +8,7 @@ import (
 	"aego/modules/physics/components"
 	"aego/modules/physics/settings"
 	"aego/modules/physics/stdlib"
+	"aego/modules/physics/world"
 	"aego/schema"
 )
 
@@ -75,11 +76,11 @@ func registerTypes(r *module.Registry) error {
 			schema.FieldDoc("radius", "Radius of the caps and half the thickness."))...).
 			Category(Menu).Display("Capsule Collider 2D").Icon("comp.capsule").NodeIcon(70).Default(components.DefaultCapsule).OnAdd(fitCapsule).
 			Validate(validator[components.CapsuleCollider2D](components.KindCapsule)).Err(),
-		module.Component[components.PolygonCollider2D](r, shape(schema.Name(components.NamePolygon),
+		module.Component[components.PolygonCollider2D](r, shape(schema.Name(components.NamePolygon), schema.FullClone(clonePolygonCollider),
 			schema.Doc("Convex polygon of 3 to 8 points."),
 			schema.FieldDoc("points", "Corners in node space, 3 to 8, forming a convex shape; edit them in the Scene View."))...).
 			Category(Menu).Display("Polygon Collider 2D").Icon("comp.polygon").NodeIcon(70).Default(components.DefaultPolygon).
-			Validate(validator[components.PolygonCollider2D](components.KindPolygon)).Err(),
+			Validate(validator[components.PolygonCollider2D](components.KindPolygon)).CheckEdit(func(p *components.PolygonCollider2D) error { return world.CheckPolygonPoints(p.Points) }).Err(),
 		module.Component[components.EdgeCollider2D](r, shape(schema.Name(components.NameEdge),
 			schema.FullClone(cloneEdgeCollider),
 			schema.Doc("Polyline for level geometry. OneSided lets bodies pass from below."),
@@ -116,6 +117,11 @@ func registerTypes(r *module.Registry) error {
 }
 
 func cloneEdgeCollider(dst, src *components.EdgeCollider2D) {
+	*dst = *src
+	dst.Points = slices.Clone(src.Points)
+}
+
+func clonePolygonCollider(dst, src *components.PolygonCollider2D) {
 	*dst = *src
 	dst.Points = slices.Clone(src.Points)
 }

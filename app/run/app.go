@@ -9,7 +9,6 @@ import (
 	"aego/platform"
 	"aego/scene"
 	"aego/scene/frame"
-	"aego/scene/sceneio"
 )
 
 type sceneApp struct {
@@ -25,7 +24,9 @@ func (s *sceneApp) Init(*engine.Engine) error {
 		s.lastKind = r.Kind
 		switch {
 		case r.Kind == asset.ArtScene && r.ID == s.app.sceneID:
-			s.app.reloadScene()
+			if err := s.app.LoadScene(r.ID); err != nil {
+				s.app.log.Error("scene reload failed", log.F("err", err.Error()))
+			}
 		case r.Kind == asset.ArtScript:
 			s.app.hotReload()
 		}
@@ -52,21 +53,19 @@ func (s *sceneApp) Reloads() int {
 	return s.reloads
 }
 
-func (a *App) reloadScene() {
-	src, ok := a.Loader.Scene(a.sceneID)
-	if !ok {
-		a.log.Error("scene artifact disappeared", log.F("asset", a.sceneID.String()))
-		return
+func (a *App) SceneID() ids.AssetID {
+	return a.sceneID
+}
+
+func (a *App) LoadScene(id ids.AssetID) error {
+	if id.IsZero() {
+		return errs.New(errs.AssetNotFound, "the save names no scene")
 	}
-	next, report, err := sceneio.Load(src, "main.aescene", a.Types, a.Loader, sceneio.LoadOptions{KeepIDs: true})
-	if err != nil {
-		a.log.Error("scene reload failed, keeping the current scene", log.F("err", err.Error()))
-		return
+	if err := a.loadScene(a.Types, id, ""); err != nil {
+		return err
 	}
-	for _, w := range report.Warnings {
-		a.log.Warn("scene warning", log.F("path", w.Path), log.F("line", w.Pos.Line), log.F("msg", w.Msg))
-	}
-	a.Scene = next
+	a.sceneID = id
+	next := a.Scene
 	if a.unrec != nil {
 		a.unrec()
 	}
@@ -77,23 +76,8 @@ func (a *App) reloadScene() {
 		a.log.Error("scripts could not start on the reloaded scene", log.F("err", err.Error()))
 	}
 	if err := a.attach(); err != nil {
-		a.log.Error("modules could not attach to the reloaded scene", log.F("err", err.Error()))
+		return err
 	}
 	a.log.Info("scene reloaded")
-}
-
-func (a *App) SceneID() ids.AssetID {
-	return a.sceneID
-}
-
-func (a *App) LoadScene(id ids.AssetID) error {
-	if id.IsZero() {
-		return errs.New(errs.AssetNotFound, "the save names no scene")
-	}
-	if _, ok := a.Loader.Scene(id); !ok {
-		return errs.New(errs.AssetNotFound, "the saved scene is not in this build", log.F("asset", id.String()))
-	}
-	a.sceneID = id
-	a.reloadScene()
 	return nil
 }

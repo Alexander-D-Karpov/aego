@@ -1,0 +1,16 @@
+anim version=1 length=2.4 loop=loop {
+  track "" prop="transform.rotation" kind=float32 {
+    key t=0 v=0 interp=linear {}
+    key t=2.4 v=6.2831853 {}
+  }
+  track "" prop="transform.scale.x" kind=float32 {
+    key t=0 v=0.95 interp=linear {}
+    key t=1.2 v=1.08 interp=linear {}
+    key t=2.4 v=0.95 {}
+  }
+  track "" prop="transform.scale.y" kind=float32 {
+    key t=0 v=1.05 interp=linear {}
+    key t=1.2 v=0.94 interp=linear {}
+    key t=2.4 v=1.05 {}
+  }
+}

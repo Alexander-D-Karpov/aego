@@ -77,6 +77,9 @@ type voiceRec struct {
 	clipGain float32
 	sentG    float32
 	sentP    float32
+	pitch    float32
+	bus      Bus
+	loop     bool
 	born     uint64
 	cancel   chan struct{}
 	source   bool
@@ -136,8 +139,7 @@ type Service struct {
 	fades   [busCount]float32
 	music   mix.VoiceID
 	listen  mathx.Vec2
-	// listenerNode records the node selected by the last listener update; a
-	// zero handle means the camera or default-position fallback was used.
+	// listenerNode is zero when the last update used the camera or default-position fallback.
 	listenerNode scene.NodeHandle
 	time         float64
 	seq          uint64
@@ -206,11 +208,14 @@ func (s *Service) posOf(owner scene.NodeHandle, at mathx.Vec2, follow bool) math
 }
 
 type VoiceInfo struct {
-	Position mathx.Vec2
-	Gain     float32
-	Spatial  bool
-	Source   bool
-	Owner    scene.NodeHandle
+	Pan, Pitch           float32
+	Bus                  Bus
+	Loop, PausedWithGame bool
+	Position             mathx.Vec2
+	Gain                 float32
+	Spatial              bool
+	Source               bool
+	Owner                scene.NodeHandle
 }
 
 func (s *Service) Scene() *scene.Scene {
@@ -242,7 +247,7 @@ func (s *Service) EachVoice(fn func(VoiceInfo)) {
 		if r.stopped {
 			continue
 		}
-		fn(VoiceInfo{Position: s.posOf(r.owner, r.at, r.follow), Gain: r.sentG, Spatial: r.spatial, Source: r.source, Owner: r.owner})
+		fn(VoiceInfo{Position: s.posOf(r.owner, r.at, r.follow), Gain: r.sentG, Pan: r.sentP, Pitch: r.pitch, Bus: r.bus, Loop: r.loop, PausedWithGame: r.game, Spatial: r.spatial, Source: r.source, Owner: r.owner})
 	}
 }
 
@@ -319,7 +324,7 @@ func (s *Service) start(r *playReq) Sound {
 	s.born++
 	rec := voiceRec{
 		id: id, owner: r.owner, event: r.event, sp: r.sp, at: r.at, volume: vol, clipGain: c.Gain,
-		sentG: gain, sentP: pan, born: s.born, cancel: cancel, source: r.source, spatial: r.spatial,
+		sentG: gain, sentP: pan, pitch: r.pitch, bus: Bus(bus), loop: r.loop, born: s.born, cancel: cancel, source: r.source, spatial: r.spatial,
 		follow: r.follow, game: r.game, music: r.music, length: c.Seconds,
 	}
 	if s.wantPause(&rec) {
@@ -558,7 +563,9 @@ func (s *Service) SetVolume(h Sound, v float32) {
 func (s *Service) SetPitch(h Sound, p float32) {
 	if i := s.find(h.voice()); i >= 0 {
 		if mx := s.mixer(); mx != nil {
-			mx.SetPitch(s.recs[i].id, p)
+			if mx.SetPitch(s.recs[i].id, p) {
+				s.recs[i].pitch = p
+			}
 		}
 	}
 }
@@ -835,6 +842,9 @@ func (s *Service) finish(r *voiceRec, finished bool) {
 		if !s.SourcePlaying(r.owner) {
 			if c, ok := scene.Get[AudioSource2D](s.scene, r.owner); ok {
 				c.Playing = false
+				if finished {
+					c.Position = r.length
+				}
 			}
 		}
 		s.m.finished.Emit(s.world, r.owner, finished)

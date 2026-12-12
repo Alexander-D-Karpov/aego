@@ -160,6 +160,7 @@ func (p *artPanel) toolStrokePreview(ui *core.Context) {
 		ui.List().Texture(region, area, mathx.White)
 	}
 	ui.Outline(area, ui.Theme.Border)
+	ui.Outline(area, ui.Theme.Border)
 	ui.MouseOver(ui.ID("stroke-preview"), area)
 	widgets.Tooltip(ui, ui.ID("stroke-preview"), i18n.Tr("editor.art.stroke_preview_hint", "Example on an empty layer; selection, layer blending and locks are not shown."))
 }

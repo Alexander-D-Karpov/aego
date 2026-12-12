@@ -572,7 +572,7 @@ func (p *Panel) summary(d *document.SceneDocument, fd *schema.FieldDescriptor, v
 		}
 		return strconv.FormatInt(v.I, 10)
 	case schema.KindAssetRef:
-		return assetState(p.d.Pipeline, v.Asset).label
+		return p.assetState(v.Asset).label
 	case schema.KindNodeRef:
 		if d == nil {
 			return "—"

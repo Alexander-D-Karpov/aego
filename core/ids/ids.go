@@ -2,6 +2,7 @@ package ids
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
 
@@ -96,4 +97,21 @@ func ParseAssetID(s string) (AssetID, error) {
 		return AssetID{}, err
 	}
 	return AssetID{Hi: hi, Lo: lo}, nil
+}
+
+// DeriveNodeID combines an instance namespace and an authored node ID for repeatable scene placement.
+func DeriveNodeID(instanceID, authoredID NodeID) NodeID {
+	if instanceID.IsZero() || authoredID.IsZero() {
+		return authoredID
+	}
+	var buf [32]byte
+	binary.BigEndian.PutUint64(buf[0:8], instanceID.Hi)
+	binary.BigEndian.PutUint64(buf[8:16], instanceID.Lo)
+	binary.BigEndian.PutUint64(buf[16:24], authoredID.Hi)
+	binary.BigEndian.PutUint64(buf[24:32], authoredID.Lo)
+	sum := sha256.Sum256(buf[:])
+	return NodeID{
+		Hi: binary.BigEndian.Uint64(sum[0:8]),
+		Lo: binary.BigEndian.Uint64(sum[8:16]),
+	}
 }

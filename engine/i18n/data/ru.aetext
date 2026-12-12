@@ -56,6 +56,9 @@ messages version=1 lang=ru {
   msg "api.aego/audio.ListenerPosition" {
     text="Возвращает последнюю вычисленную позицию слушателя в мировых координатах или ноль вне игры. Если активного слушателя нет, используется позиция камеры."
   }
+  msg "api.aego/audio.MixerBusGain" {
+    text="Возвращает текущее усиление шины с учётом плавных переходов и слоёв микширования. Если микшер не активен, возвращает ноль."
+  }
   msg "api.aego/audio.Music" {
     text="Зацикливает звук на шине музыки, плавно сменяя прежнюю музыку за seconds секунд."
   }
@@ -371,6 +374,18 @@ messages version=1 lang=ru {
   msg "api.aego/debug.Cross" {
     text="Рисует крест заданного размера в мировых единицах."
   }
+  msg "api.aego/debug.DrawCircle" {
+    text="Рисует круг, который исчезает за ttl секунд; unscaled использует реальное время."
+  }
+  msg "api.aego/debug.DrawLine" {
+    text="Рисует линию, которая исчезает за ttl секунд; unscaled использует реальное время."
+  }
+  msg "api.aego/debug.DrawRect" {
+    text="Рисует прямоугольник, который исчезает за ttl секунд; unscaled использует реальное время."
+  }
+  msg "api.aego/debug.DrawText" {
+    text="Рисует подпись, которая исчезает за ttl секунд игрового времени."
+  }
   msg "api.aego/debug.Line" {
     text="Рисует линию в мировых единицах. Она держится один кадр, если Pen не задаёт время жизни."
   }
@@ -388,6 +403,9 @@ messages version=1 lang=ru {
   }
   msg "api.aego/debug.Rect" {
     text="Рисует контур прямоугольника."
+  }
+  msg "api.aego/debug.Shape" {
+    text="Рисует текущие контуры указанной двумерной формы в мировых координатах. Пустой ключ выводит все формы узла."
   }
   msg "api.aego/debug.Text" {
     text="Рисует подпись в точке мира; её экранный размер не зависит от масштаба."
@@ -1187,6 +1205,24 @@ messages version=1 lang=ru {
   msg "api.aego/testing.True" {
     text="Проваливает тест с msg, если v равно false."
   }
+  msg "api.aego/tiles.CellToWorld" {
+    text="Преобразует координаты ячейки (x, y) в мировую позицию."
+  }
+  msg "api.aego/tiles.GetIntGrid" {
+    text="Возвращает логическое значение IntGrid в клетке с учётом сгенерированного рельефа и ручных правок."
+  }
+  msg "api.aego/tiles.GetTile" {
+    text="Возвращает TileID ячейки (x, y) или 0, если она пуста."
+  }
+  msg "api.aego/tiles.HasTag" {
+    text="Сообщает, есть ли указанный тег у тайла в ячейке (x, y)."
+  }
+  msg "api.aego/tiles.SetCell" {
+    text="Изменяет ячейку слоя Tilemap2D на узле; 0 очищает ячейку."
+  }
+  msg "api.aego/tiles.WorldToCell" {
+    text="Преобразует мировую позицию в целочисленные координаты ячейки (X, Y)."
+  }
   msg "api.aego/time.Delta" {
     text="Возвращает секунды игрового времени с прошлого кадра: реальное время × Scale, 0 на паузе. Внутри FixedUpdate равно фиксированному шагу."
   }
@@ -1723,6 +1759,9 @@ messages version=1 lang=ru {
   }
   msg "api.render2d.PostProcess.SetVec4" {
     text="Задаёт четырёхкомпонентный вектор по адресу instanceID:Field."
+  }
+  msg "api.tiles.TerrainPattern" {
+    text="Выбирает тайл из тайлсета слоя по значению IntGrid и восьми соседним клеткам."
   }
   msg "cli.agent.anim.add-event" {
     text="добавить событие; имя должно быть объявлено в **Настройках проекта → Анимация**"
@@ -2687,6 +2726,9 @@ messages version=1 lang=ru {
   msg "docs.module.save" {
     text="Сохранения"
   }
+  msg "docs.module.tiles" {
+    text="Тайлы и навигация 2D"
+  }
   msg "docs.page.diagnostics" {
     text="Диагностика"
   }
@@ -2926,6 +2968,56 @@ messages version=1 lang=ru {
   }
   msg "enum.physics.MassMode.override" {
     text="задать вручную"
+  }
+  msg "api.aego/data.NoiseProfile" { text="Профиль детерминированного поля шума." }
+  msg "api.aego/noise.Perlin2" { text="Вычисляет знаковый Perlin v1 в точке двумерной решётки." }
+  msg "api.aego/noise.Perlin3" { text="Вычисляет знаковый Perlin v1 в точке трёхмерной решётки." }
+  msg "api.aego/noise.Sample2" { text="Вычисляет значение двумерного поля по профилю." }
+  msg "api.aego/noise.Sample3" { text="Вычисляет значение трёхмерного поля по профилю." }
+  msg "api.aego/noise.SampleCell2" { text="Вычисляет двумерный шум без преобразования глобальных индексов клеток в float32." }
+  msg "api.aego/noise.SampleCell3" { text="Вычисляет трёхмерный шум без преобразования глобальных индексов клеток в float32." }
+  msg "enum.noise.Algorithm.perlin" { text="Перлин" }
+  msg "enum.noise.Dimensions.d2" { text="2D" }
+  msg "enum.noise.Dimensions.d3" { text="3D" }
+  msg "enum.noise.Fractal.fbm" { text="fBM" }
+  msg "enum.noise.Fractal.none" { text="Один слой" }
+  msg "enum.noise.OutputRange.signed" { text="От −1 до 1" }
+  msg "enum.noise.OutputRange.unit" { text="От 0 до 1" }
+  msg "schema.noise.NoiseProfile" { text="Профиль шума" }
+  msg "schema.noise.NoiseProfile.doc" { text="Параметры детерминированного поля шума на CPU." }
+  msg "schema.noise.NoiseProfile.algorithm" { text="Алгоритм" }
+  msg "schema.noise.NoiseProfile.algorithm.doc" { text="Семейство алгоритмов. Версия 1 поддерживает шум Перлина." }
+  msg "schema.noise.NoiseProfile.algorithmVersion" { text="Версия алгоритма" }
+  msg "schema.noise.NoiseProfile.algorithmVersion.doc" { text="Версия численного контракта. Сейчас поддерживается версия 1." }
+  msg "schema.noise.NoiseProfile.dimensions" { text="Размерность" }
+  msg "schema.noise.NoiseProfile.dimensions.doc" { text="Двумерное или трёхмерное поле." }
+  msg "schema.noise.NoiseProfile.fractal" { text="Смешивание слоёв" }
+  msg "schema.noise.NoiseProfile.fractal.doc" { text="Один слой или сочетание слоёв fBM." }
+  msg "schema.noise.NoiseProfile.frequency" { text="Частота" }
+  msg "schema.noise.NoiseProfile.frequency.doc" { text="Положительная частота решётки на единицу входных координат." }
+  msg "schema.noise.NoiseProfile.gain" { text="Усиление" }
+  msg "schema.noise.NoiseProfile.gain.doc" { text="Множитель амплитуды каждого слоя fBM от 0 до 1." }
+  msg "schema.noise.NoiseProfile.lacunarity" { text="Множитель частоты" }
+  msg "schema.noise.NoiseProfile.lacunarity.doc" { text="Положительный множитель частоты каждого слоя fBM." }
+  msg "schema.noise.NoiseProfile.octaves" { text="Октавы" }
+  msg "schema.noise.NoiseProfile.octaves.doc" { text="Число слоёв fBM, от 1 до 16." }
+  msg "schema.noise.NoiseProfile.offset" { text="Смещение" }
+  msg "schema.noise.NoiseProfile.offset.doc" { text="Смещение во входных единицах до применения частоты. Z не участвует в 2D." }
+  msg "schema.noise.NoiseProfile.outputRange" { text="Диапазон выхода" }
+  msg "schema.noise.NoiseProfile.outputRange.doc" { text="Знаковое значение от −1 до 1 или нормализованное от 0 до 1." }
+  msg "schema.noise.NoiseProfile.seed" { text="Seed" }
+  msg "schema.noise.NoiseProfile.seed.doc" { text="Знаковый 64-битный seed, независимый от генератора случайных чисел мира." }
+  msg "enum.tiles.Projection.diamondIso" {
+    text="Изометрия"
+  }
+  msg "enum.tiles.Projection.ortho" {
+    text="Ортогональная"
+  }
+  msg "enum.tiles.SortMode.chunkBatch" {
+    text="По чанкам"
+  }
+  msg "enum.tiles.SortMode.depthY" {
+    text="По глубине Y"
   }
   msg "schema.animation.AnimationPlayer" {
     text="Проигрыватель анимации"
@@ -5186,6 +5278,198 @@ messages version=1 lang=ru {
   msg "schema.save.Persist.noTransform.doc" {
     text="Не сохраняет трансформацию — для узлов, позиция которых задаётся иначе."
   }
+  msg "schema.tiles.Tilemap2D" {
+    text="Карта тайлов 2D"
+  }
+  msg "schema.tiles.Tilemap2D.blend" {
+    text="Смешивание"
+  }
+  msg "schema.tiles.Tilemap2D.blend.doc" {
+    text="Режим смешивания: premultiplied, opaque или additive."
+  }
+  msg "schema.tiles.Tilemap2D.caveBakeData" {
+    text="Запечённые тайлы пещеры"
+  }
+  msg "schema.tiles.Tilemap2D.caveBakeData.doc" {
+    text="Исходное состояние сгенерированных тайлов пещеры, по которому при повторной генерации определяются ручные правки."
+  }
+  msg "schema.tiles.Tilemap2D.cellSize" {
+    text="Размер ячейки"
+  }
+  msg "schema.tiles.Tilemap2D.cellSize.doc" {
+    text="Логические размеры ячейки в мировых единицах."
+  }
+  msg "schema.tiles.Tilemap2D.chunkData" {
+    text="Данные чанков"
+  }
+  msg "schema.tiles.Tilemap2D.chunkData.doc" {
+    text="Закодированные разреженные чанки 32×32."
+  }
+  msg "schema.tiles.Tilemap2D.doc" {
+    text="Разреженный слой карты тайлов 2D, разделённый на чанки 32×32."
+  }
+  msg "schema.tiles.Tilemap2D.filter" {
+    text="Фильтр"
+  }
+  msg "schema.tiles.Tilemap2D.filter.doc" {
+    text="Фильтр выборки: ближайший или линейный."
+  }
+  msg "schema.tiles.Tilemap2D.intGridData" {
+    text="Данные IntGrid"
+  }
+  msg "schema.tiles.Tilemap2D.intGridData.doc" {
+    text="Закодированные логические ячейки IntGrid."
+  }
+  msg "schema.tiles.Tilemap2D.layer" {
+    text="Слой"
+  }
+  msg "schema.tiles.Tilemap2D.layer.doc" {
+    text="Слой сортировки."
+  }
+  msg "schema.tiles.Tilemap2D.lockedData" {
+    text="Заблокированные ячейки"
+  }
+  msg "schema.tiles.Tilemap2D.lockedData.doc" {
+    text="Закодированные блокировки ручных изменений."
+  }
+  msg "schema.tiles.Tilemap2D.material" {
+    text="Материал"
+  }
+  msg "schema.tiles.Tilemap2D.material.doc" {
+    text="Необязательный материал спрайтов."
+  }
+  msg "schema.tiles.Tilemap2D.noiseBakeData" {
+    text="Запечённая маска высот"
+  }
+  msg "schema.tiles.Tilemap2D.noiseBakeData.doc" {
+    text="Исходное состояние сгенерированной IntGrid. Позволяет сохранить ручные правки при повторном запекании маски высот."
+  }
+  msg "schema.tiles.Tilemap2D.noiseProfile" {
+    text="Профиль шума"
+  }
+  msg "schema.tiles.Tilemap2D.noiseProfile.doc" {
+    text="Профиль шума, по которому в последний раз запекалось поле высот."
+  }
+  msg "schema.tiles.Tilemap2D.noiseRecipe" {
+    text="Рецепт поля высот"
+  }
+  msg "schema.tiles.Tilemap2D.noiseRecipe.doc" {
+    text="Снимок настроек и версии алгоритма поля высот с областью выборки в центрах клеток глобальной сетки."
+  }
+  msg "schema.tiles.Tilemap2D.opacity" {
+    text="Непрозрачность"
+  }
+  msg "schema.tiles.Tilemap2D.opacity.doc" {
+    text="Множитель альфы слоя в диапазоне [0, 1]."
+  }
+  msg "schema.tiles.Tilemap2D.order" {
+    text="Порядок"
+  }
+  msg "schema.tiles.Tilemap2D.order.doc" {
+    text="Базовый порядок отрисовки внутри слоя."
+  }
+  msg "schema.tiles.Tilemap2D.origin" {
+    text="Начало"
+  }
+  msg "schema.tiles.Tilemap2D.origin.doc" {
+    text="Начало сетки слоя в локальных координатах узла."
+  }
+  msg "schema.tiles.Tilemap2D.oversizeMargin" {
+    text="Запас для крупных тайлов"
+  }
+  msg "schema.tiles.Tilemap2D.oversizeMargin.doc" {
+    text="Дополнительный запас видимости в мировых единицах для тайлов больше одной ячейки."
+  }
+  msg "schema.tiles.Tilemap2D.projection" {
+    text="Проекция"
+  }
+  msg "schema.tiles.Tilemap2D.projection.doc" {
+    text="Проекция сетки: ортогональная или изометрическая."
+  }
+  msg "schema.tiles.Tilemap2D.sort" {
+    text="Сортировка"
+  }
+  msg "schema.tiles.Tilemap2D.sort.doc" {
+    text="chunkBatch для слоёв пола, depthY для стен и изометрических объектов с сортировкой по Y."
+  }
+  msg "schema.tiles.Tilemap2D.sortOrigin" {
+    text="Опорная точка сортировки"
+  }
+  msg "schema.tiles.Tilemap2D.sortOrigin.doc" {
+    text="Вертикальное смещение опорной точки в мировых единицах для сортировки depthY."
+  }
+  msg "schema.tiles.Tilemap2D.terrainBakeData" {
+    text="Запечённые тайлы рельефа"
+  }
+  msg "schema.tiles.Tilemap2D.terrainBakeData.doc" {
+    text="Исходные сгенерированные тайлы, по которым при повторной генерации определяются ручные правки."
+  }
+  msg "schema.tiles.Tilemap2D.terrainPatterns" {
+    text="Правила рельефа"
+  }
+  msg "schema.tiles.Tilemap2D.terrainPatterns.doc" {
+    text="Порядок правил запекания логических клеток в тайлы этого слоя. Используется первое подходящее правило."
+  }
+  msg "schema.tiles.Tilemap2D.tileset" {
+    text="Набор тайлов"
+  }
+  msg "schema.tiles.Tilemap2D.tileset.doc" {
+    text="Основной TileSet для этого слоя."
+  }
+  msg "schema.tiles.Tilemap2D.tint" {
+    text="Оттенок"
+  }
+  msg "schema.tiles.Tilemap2D.tint.doc" {
+    text="Множитель цвета слоя."
+  }
+  msg "schema.tiles.TilemapCollider2D" {
+    text="Коллайдер карты тайлов 2D"
+  }
+  msg "schema.tiles.TilemapCollider2D.doc" {
+    text="Создаёт объединённые выпуклые и цепные формы столкновений из ячеек Tilemap2D."
+  }
+  msg "schema.tiles.TilemapCollider2D.enabled" {
+    text="Включён"
+  }
+  msg "schema.tiles.TilemapCollider2D.enabled.doc" {
+    text="Включает создание столкновений для этого слоя карты тайлов."
+  }
+  msg "schema.tiles.TilemapCollider2D.friction" {
+    text="Трение"
+  }
+  msg "schema.tiles.TilemapCollider2D.friction.doc" {
+    text="Трение поверхности по умолчанию."
+  }
+  msg "schema.tiles.TilemapCollider2D.layer" {
+    text="Слой"
+  }
+  msg "schema.tiles.TilemapCollider2D.layer.doc" {
+    text="Физический слой столкновений."
+  }
+  msg "schema.tiles.TilemapCollider2D.mask" {
+    text="Маска"
+  }
+  msg "schema.tiles.TilemapCollider2D.mask.doc" {
+    text="Маска физических столкновений."
+  }
+  msg "schema.tiles.TilemapCollider2D.oneWay" {
+    text="Односторонняя"
+  }
+  msg "schema.tiles.TilemapCollider2D.oneWay.doc" {
+    text="Считает созданные поверхности односторонними платформами."
+  }
+  msg "schema.tiles.TilemapCollider2D.restitution" {
+    text="Упругость"
+  }
+  msg "schema.tiles.TilemapCollider2D.restitution.doc" {
+    text="Упругость поверхности по умолчанию."
+  }
+  msg "schema.tiles.TilemapCollider2D.useOccluders" {
+    text="Использовать окклюдеры"
+  }
+  msg "schema.tiles.TilemapCollider2D.useOccluders.doc" {
+    text="Использует контуры окклюдеров тайлов для отбрасывания 2D-теней."
+  }
   msg "setting.accessibility.colorblindPalette" {
     text="Палитра для дальтоников"
   }
@@ -5708,4 +5992,133 @@ messages version=1 lang=ru {
   msg "cli.agent.texture.validate" {
     text="проверить метаданные и подготовить приватный кандидат импорта, не меняя кэш или GPU-ресурсы"
   }
+  msg "cli.agent.tiles.create-tileset" { text="Создать новый исходный ресурс .aetileset в каталоге assets/" }
+  msg "cli.agent.tiles.generate" { text="Детерминированно сгенерировать область пещеры в компоненте Tilemap2D узла" }
+  msg "cli.agent.tiles.paint-terrain" { text="Провести линию в IntGrid и обновить тайлы рельефа за один шаг отмены" }
+  msg "cli.agent.tiles.query-path" { text="Выполнить ограниченный поиск пути A* по Tilemap2D / NavGrid2D узла" }
+  msg "cli.agent.tiles.capture-stamp" { text="Сохранить прямоугольную область тайлового слоя как штамп" }
+  msg "cli.agent.tiles.place-stamp" { text="Поставить штамп с преобразованием и сопоставлением целевых слоёв" }
+  msg "cli.agent.tiles.scatter-prefabs" { text="Разместить экземпляры префаба по полю плотности в прямоугольной области клеток" }
+  msg "cli.agent.tiles.set-cell" { text="Закрасить или очистить клетку (x, y) в компоненте Tilemap2D узла одним шагом Undo" }
+  msg "enum.tiles.LevelState.unloaded" { text="Выгружен" }
+  msg "enum.tiles.LevelState.loading" { text="Загружается" }
+  msg "enum.tiles.LevelState.ready" { text="Готов" }
+  msg "enum.tiles.LevelState.active" { text="Активен" }
+  msg "enum.tiles.LevelState.failed" { text="Ошибка" }
+  msg "enum.tiles.LoadMode.eager" { text="Сразу" }
+  msg "enum.tiles.LoadMode.onDemand" { text="По запросу" }
+  msg "enum.tiles.LoadMode.streamed" { text="Стриминг" }
+  msg "schema.tiles.PolygonMesh2D.doc" { text="Редактируемая 2D-геометрия полигона со стабильными ID вершин и опциональным разбиением на выпуклые коллизии." }
+  msg "schema.tiles.SplineMesh2D.doc" { text="Ленточная геометрия и соответствующие выпуклые коллизии вдоль 2D-кривой Безье." }
+  msg "schema.tiles.SceneInstance.doc" { text="Подключает другую сцену в изолированном пространстве имён экземпляра уровня с независимой загрузкой и состоянием посещения." }
+  msg "schema.tiles.Portal2D.doc" { text="Связывает текущий уровень с целевой сценой и точкой появления." }
+  msg "schema.tiles.SpawnPoint2D.doc" { text="Именованная точка входа для порталов и старта уровня." }
+  msg "schema.tiles.StreamingArea2D.doc" { text="Задаёт пространственную область с гистерезисом загрузки и выгрузки для стриминга уровней." }
+  msg "schema.tiles.NavAgent2D.doc" { text="Движется по маршрутам NavGrid2D/NavMesh2D с учётом радиуса, локального избегания и контракта движения." }
+  msg "api.tiles.BezierPoint" { text="Точка Безье на кривой tiles.Curve2D." }
+  msg "api.tiles.Curve2D" { text="Кубическая кривая Безье с кэшированной выборкой по длине дуги." }
+  msg "api.tiles.NavAgent2D.Arrived" { text="Срабатывает, когда персонаж достигает заданной цели." }
+  msg "api.tiles.NavAgent2D.Blocked" { text="Срабатывает, когда персонаж не продвигается дольше заданного времени." }
+  msg "api.tiles.NavAgent2D.Cancel" { text="Отменяет текущий запрос и снимает команду движения." }
+  msg "api.tiles.NavAgent2D.Failed" { text="Срабатывает, когда цель недопустима или поиск не находит пути." }
+  msg "api.tiles.NavAgent2D.MoveTo" { text="Запрашивает на фиксированном такте путь к точке в мировых координатах." }
+  msg "api.tiles.NavAgent2D.PathStatus" { text="Возвращает текущее состояние навигации." }
+  msg "api.tiles.NavAgent2D.Stop" { text="Останавливает движение по маршруту и снимает команду движения." }
+  msg "api.tiles.SceneInstance.RequestLoad" { text="Запрашивает загрузку экземпляра по требованию на ближайшем фиксированном шаге." }
+  msg "api.tiles.SceneInstance.RequestUnload" { text="Освобождает экземпляр, загруженный по требованию, на ближайшем фиксированном шаге при выключенном KeepLoaded." }
+  msg "api.tiles.PolygonMesh2D.SplitEdge" { text="Вставляет вершину на ребро, интерполирует UV и цвет и возвращает стабильный ID новой вершины." }
+  msg "api.tiles.NavAgent2D.WaypointAt" { text="Возвращает точку маршрута в мировых координатах по индексу с нуля." }
+  msg "api.tiles.NavAgent2D.WaypointCount" { text="Возвращает число точек в текущем маршруте." }
+  msg "api.tiles.PolygonVertex" { text="Вершина полигона tiles.PolygonMesh2D со стабильным идентификатором." }
+  msg "schema.tiles.NavAgent2D" { text="Агент навигации 2D" }
+  msg "schema.tiles.NavAgent2D.arrivalDistance" { text="Дистанция прибытия" }
+  msg "schema.tiles.NavAgent2D.arrivalDistance.doc" { text="Расстояние, на котором агент считает цель достигнутой." }
+  msg "schema.tiles.NavAgent2D.avoidanceEnabled" { text="Локальное избегание" }
+  msg "schema.tiles.NavAgent2D.avoidanceEnabled.doc" { text="Применять локальное расхождение с соседними агентами NavAgent2D." }
+  msg "schema.tiles.NavAgent2D.blockedTimeout" { text="Таймаут блокировки" }
+  msg "schema.tiles.NavAgent2D.blockedTimeout.doc" { text="Время в секундах без продвижения до события блокировки." }
+  msg "schema.tiles.NavAgent2D.directTransform" { text="Прямой Transform" }
+  msg "schema.tiles.NavAgent2D.directTransform.doc" { text="Перемещать Transform узла напрямую, если нет приёмника Motion2D." }
+  msg "schema.tiles.NavAgent2D.maxNeighbors" { text="Макс. соседей" }
+  msg "schema.tiles.NavAgent2D.maxNeighbors.doc" { text="Максимальное число ближайших агентов, учитываемых при избегании." }
+  msg "schema.tiles.NavAgent2D.patrolOffset" { text="Смещение патруля" }
+  msg "schema.tiles.NavAgent2D.patrolOffset.doc" { text="Смещение от стартовой позиции до второго конца маршрута. Нулевое смещение отключает патруль." }
+  msg "schema.tiles.NavAgent2D.radius" { text="Радиус" }
+  msg "schema.tiles.NavAgent2D.radius.doc" { text="Радиус зазора проходимости и избегания соседей." }
+  msg "schema.tiles.NavAgent2D.repathInterval" { text="Интервал перестроения" }
+  msg "schema.tiles.NavAgent2D.repathInterval.doc" { text="Минимальное число фиксированных тиков между автоматическими перестроениями." }
+  msg "schema.tiles.NavAgent2D.repathThreshold" { text="Порог перестроения" }
+  msg "schema.tiles.NavAgent2D.repathThreshold.doc" { text="Минимальное смещение цели для нового запроса маршрута." }
+  msg "schema.tiles.NavAgent2D.speed" { text="Скорость" }
+  msg "schema.tiles.NavAgent2D.speed.doc" { text="Максимальная скорость движения в мировых единицах в секунду." }
+  msg "schema.tiles.PolygonMesh2D" { text="Полигональная сетка 2D" }
+  msg "schema.tiles.PolygonMesh2D.generateCollision" { text="Генерировать коллизии" }
+  msg "schema.tiles.PolygonMesh2D.generateCollision.doc" { text="Передавать разложенные выпуклые контуры в 2D-физику." }
+  msg "schema.tiles.PolygonMesh2D.nextVertexID" { text="Следующий ID вершины" }
+  msg "schema.tiles.PolygonMesh2D.nextVertexID.doc" { text="Монотонный счётчик для новых вставляемых вершин." }
+  msg "schema.tiles.PolygonMesh2D.vertices" { text="Вершины" }
+  msg "schema.tiles.PolygonMesh2D.vertices.doc" { text="Упорядоченные вершины контура с UV и цветами." }
+  msg "schema.tiles.Portal2D" { text="Портал 2D" }
+  msg "schema.tiles.Portal2D.targetInstance" { text="Целевой экземпляр" }
+  msg "schema.tiles.Portal2D.targetInstance.doc" { text="Опциональный идентификатор целевого экземпляра уровня." }
+  msg "schema.tiles.Portal2D.targetScene" { text="Целевая сцена" }
+  msg "schema.tiles.Portal2D.targetScene.doc" { text="Ресурс целевой сцены." }
+  msg "schema.tiles.Portal2D.targetSpawn" { text="Точка появления" }
+  msg "schema.tiles.Portal2D.targetSpawn.doc" { text="Идентификатор SpawnPoint2D в целевом уровне." }
+  msg "schema.tiles.Portal2D.transition" { text="Переход" }
+  msg "schema.tiles.Portal2D.transition.doc" { text="Стиль перехода, например fade или none." }
+  msg "schema.tiles.SceneInstance" { text="Экземпляр сцены" }
+  msg "schema.tiles.SceneInstance.instanceID" { text="ID экземпляра" }
+  msg "schema.tiles.SceneInstance.instanceID.doc" { text="Стабильный идентификатор экземпляра уровня, сохраняющийся при выгрузке и повторной загрузке." }
+  msg "schema.tiles.SceneInstance.keepLoaded" { text="Держать в памяти" }
+  msg "schema.tiles.SceneInstance.keepLoaded.doc" { text="Не выгружать экземпляр после загрузки." }
+  msg "schema.tiles.SceneInstance.loadMode" { text="Режим загрузки" }
+  msg "schema.tiles.SceneInstance.loadMode.doc" { text="Политика загрузки: eager, onDemand или streamed." }
+  msg "schema.tiles.SceneInstance.scene" { text="Сцена" }
+  msg "schema.tiles.SceneInstance.scene.doc" { text="Ссылка на ресурс сцены." }
+  msg "schema.tiles.SceneInstance.state" { text="Состояние" }
+  msg "schema.tiles.SceneInstance.state.doc" { text="Текущее состояние загрузки в рантайме." }
+  msg "schema.tiles.SpawnPoint2D" { text="Точка появления 2D" }
+  msg "schema.tiles.SpawnPoint2D.spawnID" { text="ID точки появления" }
+  msg "schema.tiles.SpawnPoint2D.spawnID.doc" { text="Уникальное имя точки появления внутри этого уровня." }
+  msg "schema.tiles.SplineMesh2D" { text="Сплайн-сетка 2D" }
+  msg "schema.tiles.SplineMesh2D.curve" { text="Кривая" }
+  msg "schema.tiles.SplineMesh2D.curve.doc" { text="Базовый 2D-сплайн Безье." }
+  msg "schema.tiles.SplineMesh2D.generateCollision" { text="Генерировать коллизии" }
+  msg "schema.tiles.SplineMesh2D.generateCollision.doc" { text="Создавать соответствующие выпуклые четырёхугольники коллизий вдоль сплайна." }
+  msg "schema.tiles.SplineMesh2D.miterLimit" { text="Предел скоса" }
+  msg "schema.tiles.SplineMesh2D.miterLimit.doc" { text="Максимальный коэффициент расширения на острых углах." }
+  msg "schema.tiles.SplineMesh2D.width" { text="Ширина" }
+  msg "schema.tiles.SplineMesh2D.width.doc" { text="Ширина ленты в мировых единицах." }
+  msg "schema.tiles.StreamingArea2D" { text="Область стриминга 2D" }
+  msg "schema.tiles.StreamingArea2D.bounds" { text="Границы" }
+  msg "schema.tiles.StreamingArea2D.bounds.doc" { text="Локальный ограничивающий прямоугольник области." }
+  msg "schema.tiles.StreamingArea2D.keepLoaded" { text="Держать в памяти" }
+  msg "schema.tiles.StreamingArea2D.keepLoaded.doc" { text="Запретить выгрузку после загрузки области." }
+  msg "schema.tiles.StreamingArea2D.loadMargin" { text="Запас загрузки" }
+  msg "schema.tiles.StreamingArea2D.loadMargin.doc" { text="Дополнительная дистанция за пределами границ для начала фоновой загрузки." }
+  msg "schema.tiles.StreamingArea2D.targetInstance" { text="Целевой экземпляр" }
+  msg "schema.tiles.StreamingArea2D.targetInstance.doc" { text="Стабильный идентификатор экземпляра уровня для сохранения изменений." }
+  msg "schema.tiles.StreamingArea2D.targetScene" { text="Целевая сцена" }
+  msg "schema.tiles.StreamingArea2D.targetScene.doc" { text="Ресурс сцены, управляемый этой областью стриминга." }
+  msg "schema.tiles.StreamingArea2D.unloadMargin" { text="Запас выгрузки" }
+  msg "schema.tiles.StreamingArea2D.unloadMargin.doc" { text="Дистанция за пределами границ перед выгрузкой (гистерезис)." }
+  msg "api.aego/noise.FBM2" { text="Вычисляет двумерный fBM по seed, координатам и параметрам слоёв." }
+  msg "api.aego/noise.FBM3" { text="Вычисляет трёхмерный fBM по seed, координатам и параметрам слоёв." }
+  msg "api.aego/particles.PreviewReducedMotion" { text="Включает или выключает режим уменьшенного движения для предпросмотра частиц." }
+  msg "cli.agent.tiles.import-ldtk-layer" { text="Показать изменения слоя LDtk или применить их к сцене." }
+  msg "cli.agent.tiles.import-ldtk-tileset" { text="Импортировать атлас LDtk как редактируемый TileSet." }
+  msg "cli.agent.tiles.import-tiled-layer" { text="Показать изменения слоя Tiled или применить их к сцене." }
+  msg "cli.agent.tiles.import-tiled-tileset" { text="Импортировать набор тайлов Tiled как редактируемый TileSet." }
+  msg "cli.agent.tiles.preflight-ldtk" { text="Проверить уровни, слои и зависимости проекта LDtk перед импортом." }
+  msg "cli.agent.tiles.preflight-tiled" { text="Проверить карту Tiled, её слои и зависимости перед импортом." }
+  msg "cli.agent.tiles.query-mesh" { text="Найти путь по проходимым полигонам группы NavMesh в мировых координатах." }
+  msg "schema.engine.SpriteRenderer.sortByY" { text="Сортировка по Y" }
+  msg "schema.engine.SpriteRenderer.sortByY.doc" { text="Учитывает мировую координату Y опорной точки при сортировке спрайта с тайлами и персонажами этого слоя." }
+  msg "schema.engine.SpriteRenderer.sortOrigin" { text="Смещение опорной точки" }
+  msg "schema.engine.SpriteRenderer.sortOrigin.doc" { text="Смещение от узла вдоль локальной оси Y до опорной точки сортировки. Указывается до применения трансформации узла." }
+  msg "schema.tiles.Tilemap2D.ldtkImportData" { text="Данные импорта LDtk" }
+  msg "schema.tiles.Tilemap2D.ldtkImportData.doc" { text="Сохранённое состояние импорта LDtk для сравнения изменений источника и ручных правок слоя." }
+  msg "schema.tiles.Tilemap2D.tiledImportData" { text="Данные импорта Tiled" }
+  msg "schema.tiles.Tilemap2D.tiledImportData.doc" { text="Сохранённое состояние импорта Tiled для сравнения изменений источника и ручных правок слоя." }
 }

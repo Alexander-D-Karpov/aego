@@ -1,0 +1,8 @@
+prefab version=1 {
+  node "d6100000000000000000000000000107" name="Trial target" enabled=true layers=1 {
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010") tint=#38bdf8ff size=[1, 1] order=2
+    }
+    component "gameplay.Health" version=1 { max=1 }
+  }
+}

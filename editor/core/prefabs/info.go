@@ -262,3 +262,39 @@ func (s *Service) nearestOf(d *document.SceneDocument, node ids.NodeID) (ids.Ass
 	}
 	return refactor.Nearest(s.lib(), pi.Prefab, key)
 }
+
+func (s *Service) isPlacedInstance(d *document.SceneDocument, node ids.NodeID) bool {
+	if d == nil {
+		return false
+	}
+	sc := d.Scene()
+	h := sc.Handle(node)
+	pi, ok := sceneio.InstanceOf(sc, h)
+	if !ok || !pi.Owner || pi.Missing {
+		return false
+	}
+	_, owner, ok := sceneio.OwnerRoot(sc, sc.Parent(h))
+	if !ok || owner.Missing {
+		return false
+	}
+	_, inherited := owner.Keys[node]
+	return !inherited
+}
+
+// PlacementTargets lists owners for applying a newly inserted instance as a node.
+func (s *Service) PlacementTargets(d *document.SceneDocument, node ids.NodeID) []Target {
+	if !s.isPlacedInstance(d, node) {
+		return nil
+	}
+	sc := d.Scene()
+	parent := sc.ID(sc.Parent(sc.Handle(node)))
+	info, ok := s.Info(d, parent)
+	if !ok {
+		return nil
+	}
+	out := []Target{{Name: s.stem(info.Prefab)}}
+	if id, ok := s.nearestOf(d, parent); ok && id != info.Prefab {
+		out = append([]Target{{Name: s.stem(id), Nearest: true}}, out...)
+	}
+	return out
+}

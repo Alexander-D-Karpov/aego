@@ -98,11 +98,7 @@ func (r *record) captureMetadata(data []byte) {
 	r.metaHash = sha256.Sum256(data)
 }
 
-// checkMetadataSnapshot refuses to use or overwrite a cached record when its
-// disk metadata no longer describes the same source generation. Missing and
-// duplicate metadata retain their existing derived-ID behavior. This is a
-// best-effort preimage check, not a CAS against other or older processes.
-// The caller holds p.mu for reading or writing.
+// checkMetadataSnapshot requires p.mu and rejects stale cached metadata with a best-effort, non-CAS preimage check; missing/duplicate IDs retain their behavior.
 func (p *Pipeline) checkMetadataSnapshot(r *record) error {
 	if r == nil || r.meta == nil || r.importer == nil || !r.metaTracked {
 		return errs.New(errs.AssetBadMeta, "asset has no metadata snapshot")
@@ -178,11 +174,7 @@ func (p *Pipeline) reloadMetadata(r *record) error {
 	return p.reloadMetadataData(r, data, nil)
 }
 
-// RefreshMetadataSnapshot adopts an explicitly reloaded, exact disk snapshot
-// into the in-memory index only. It does not import, write metadata, publish
-// artifacts or mark them current. External changes remain best-effort checks,
-// not CAS. Callers must guard the owning document, preserve dirty work and not
-// mutate expected while this call captures it.
+// RefreshMetadataSnapshot adopts only an exact disk snapshot in memory; guard the owner and dirty work, keep expected immutable, and do not treat checks as CAS.
 func (p *Pipeline) RefreshMetadataSnapshot(id ids.AssetID, expected []byte) error {
 	if expected == nil || len(expected) > maxSourceBytes {
 		return errs.New(errs.AssetBadMeta, "metadata refresh needs a bounded disk snapshot")

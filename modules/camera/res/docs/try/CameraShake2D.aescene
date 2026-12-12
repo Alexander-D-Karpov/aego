@@ -6,7 +6,7 @@ scene version=1 {
     }
     component "camera.CameraShake2D" version=1 {
       decay=0
-      maxOffset=[0, 0]
+      maxOffset=[1.5, 0.75]
       maxAngle=0
       frequency=3
       exponent=1

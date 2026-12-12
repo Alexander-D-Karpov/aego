@@ -824,6 +824,8 @@ func artifactExt(kind asset.ArtifactKind) string {
 		return ".aean"
 	case asset.ArtCtrl:
 		return ".aect"
+	case asset.ArtTileSet:
+		return ".aets"
 	}
 	return ".bin"
 }

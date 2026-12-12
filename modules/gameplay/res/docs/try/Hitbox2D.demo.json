@@ -4,22 +4,271 @@
   "demoID": "gameplay.Hitbox2D.damage",
   "documentID": "gameplay.Hitbox2D",
   "scene": "gameplay.Hitbox2D/try",
-  "identity": "aae11eb5d533003a40534080eeb25c96712bcb301fcc2bbef3e7f3e45dfd809d",
-  "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["gameplay.Hitbox2D.Damage"],
-  "actions": [{
-    "id": "damage-target", "field": "gameplay.Hitbox2D.Damage", "value": 3,
-    "expected": [
-      {"observable": "gameplay.Hitbox2D.Damage", "equals": 3, "changes": true},
-      {"observable": "node:Target:gameplay.Health.Current", "equals": 7, "changes": true},
-      {"observable": "gameplay.Hitbox2D.Gameplay.Hits", "equals": 1, "changes": true}
-    ],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "c341b10fd664b06cf3f5a286b211bb65fa9117387892fd82f27c52235510544f",
+  "dependencies": [
+    "ae900000000000000000000000000010"
+  ],
+  "editableFields": [
+    "gameplay.Hitbox2D.Damage",
+    "gameplay.Hitbox2D.Active",
+    "gameplay.Hitbox2D.Area",
+    "gameplay.Hitbox2D.Shape",
+    "gameplay.Hitbox2D.Team",
+    "gameplay.Hitbox2D.FriendlyFire",
+    "gameplay.Hitbox2D.Knockback",
+    "gameplay.Hitbox2D.KnockbackFromCenter",
+    "gameplay.Hitbox2D.Period",
+    "gameplay.Hitbox2D.Policy"
+  ],
+  "actions": [
+    {
+      "id": "damage-target",
+      "field": "gameplay.Hitbox2D.Damage",
+      "value": 3,
+      "expected": [
+        {
+          "observable": "gameplay.Hitbox2D.Damage",
+          "equals": 3,
+          "changes": true
+        },
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 7,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "miss-active",
+      "field": "gameplay.Hitbox2D.Active",
+      "value": false,
+      "expected": [
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 10,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "miss-area",
+      "field": "gameplay.Hitbox2D.Area",
+      "value": [
+        2,
+        2,
+        1,
+        1
+      ],
+      "expected": [
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 10,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "miss-shape",
+      "field": "gameplay.Hitbox2D.Shape",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 10,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "switch-teams",
+      "field": "gameplay.Hitbox2D.Team",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 10,
+          "changes": true
+        },
+        {
+          "observable": "node:Ally:gameplay.Health.Current",
+          "equals": 9,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "friendly-fire",
+      "field": "gameplay.Hitbox2D.FriendlyFire",
+      "value": true,
+      "expected": [
+        {
+          "observable": "node:Ally:gameplay.Health.Current",
+          "equals": 9,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "push-right",
+      "field": "gameplay.Hitbox2D.Knockback",
+      "value": [
+        3,
+        0
+      ],
+      "expected": [
+        {
+          "observable": "node:Target:gameplay.Motion2D.Velocity.X",
+          "equals": 3,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "radial-impulse",
+      "field": "gameplay.Hitbox2D.KnockbackFromCenter",
+      "value": true,
+      "expected": [
+        {
+          "observable": "node:Target:gameplay.Motion2D.Velocity.X",
+          "equals": 0.0625,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "short-interval",
+      "field": "gameplay.Hitbox2D.Period",
+      "value": 0.1,
+      "expected": [
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 8,
+          "changes": true
+        }
+      ],
+      "frames": 10
+    },
+    {
+      "id": "one-activation",
+      "field": "gameplay.Hitbox2D.Policy",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "gameplay.Hitbox2D.Policy",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 9
+        }
+      ],
+      "frames": 70
+    },
+    {
+      "id": "pulse-attack",
+      "expected": [
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 8,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Hitbox2D.Signal.Count:Hit",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Hitbox2D.Method.Count:Pulse",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "J"
+          ],
+          "frames": 2
+        }
+      ]
+    },
+    {
+      "id": "activate-again",
+      "expected": [
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 8,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Hitbox2D.Method.Count:Activate",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Hitbox2D.Method.Count:Deactivate",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "Q"
+          ],
+          "frames": 2
+        },
+        {
+          "keys": [
+            "E"
+          ],
+          "frames": 2
+        }
+      ]
+    },
+    {
+      "id": "periodic-repeat",
+      "inputs": [
+        {
+          "frames": 70
+        }
+      ],
+      "expected": [
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 8,
+          "changes": true
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Damage an overlapping target", "description": "The red hitbox overlaps the green target's hurtbox. With Damage 0 the target keeps all 10 health points.", "input": "Set Damage to 3. The scene restarts and the real hitbox deals one hit: the target has 7 health points and turns orange. Reset restores the zero-damage attack."},
-    "ru": {"title": "Урон пересекающейся цели", "description": "Красный хитбокс пересекает хёртбокс зелёной цели. При Damage 0 цель сохраняет все 10 очков здоровья.", "input": "Установите Damage в 3. Сцена перезапустится, и настоящий хитбокс нанесёт один удар: у цели останется 7 очков здоровья, и она станет оранжевой. «Сброс» вернёт нулевой урон."}
+    "en": {
+      "title": "Hit shape, teams and knockback",
+      "description": "The red outline is the attack area. Its bottom corner overlaps the enemy hurtbox. Switch to a circle or shrink the area to miss. Each target displays its actual remaining health.",
+      "input": "J pulses, Q deactivates, E starts a fresh attack. Enable Friendly Fire to hit the small ally. Try a horizontal Knockback, switch to a radial push, or reduce Period to repeat hits while targets overlap."
+    },
+    "ru": {
+      "title": "Форма удара, команды и отбрасывание",
+      "description": "Красный контур показывает область атаки. Её нижний угол пересекает зону получения урона противника. Переключитесь на круг или уменьшите область, чтобы промахнуться. Под целями видно оставшееся здоровье.",
+      "input": "J наносит разовый удар, Q отключает атаку, E запускает новую. Включите Friendly Fire для удара по маленькому союзнику. Задайте горизонтальный Knockback, переключите толчок на радиальный или уменьшите Period для частых ударов в зоне пересечения."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
 }

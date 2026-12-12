@@ -26,10 +26,7 @@ var (
 	errNoSource = errs.New(errs.AssetNotMounted, "audio: clips need a mounted asset loader")
 )
 
-// Clip exposes the decoded clip for inspection. Its artifact, encoded bytes,
-// memory and PCM are read-only to callers, and are accessed on the module
-// owner thread. Preview checks some accidental changes, not concurrent writes
-// or in-place PCM mutations.
+// Clip exposes owner-thread, read-only artifact and PCM views; preview guards do not protect against concurrent writes or in-place PCM changes.
 type Clip struct {
 	ID      ids.AssetID
 	Art     *asset.AudioArtifact
@@ -40,9 +37,7 @@ type Clip struct {
 	proof   memoryPreviewProof
 }
 
-// memoryPreviewProof binds a cached memory decode to the encoded source and
-// the structural memory view from which it was made. It does not protect
-// against in-place changes to PCM or concurrent mutation of public slices.
+// memoryPreviewProof binds decoded memory to its source and layout, not in-place PCM or concurrent slice mutations.
 type memoryPreviewProof struct {
 	checked bool
 	valid   bool
@@ -115,8 +110,7 @@ func decodeClipMode(id ids.AssetID, raw []byte, rate int, withProof bool) (*Clip
 			a.Format == asset.AudioOgg && len(a.Data) >= 4 && string(a.Data[:4]) == "OggS"
 		if validFormat && info.SampleRate == a.Rate && info.Channels == a.Channels && info.Frames == a.Frames &&
 			info.Frames > 0 && len(a.Data) <= MaxPrivatePreviewPayloadBytes {
-			// Hash only editor/private-preview decodes, not ordinary game loads.
-			// The bounded hash is synchronous and must precede public access.
+			// Hash editor/private decodes synchronously before public access, not ordinary game loads.
 			c.proof = memoryPreviewProof{checked: true, valid: true, digest: sha256.Sum256(a.Data), id: id, source: *a, memory: mem, state: *mem}
 			c.proof.source.Data = nil
 		}
@@ -186,9 +180,7 @@ func (m *Module) clip(res asset.Resolver, id ids.AssetID) (*Clip, error) {
 	return m.clipMode(res, id, false)
 }
 
-// A game-cached memory clip has no decode-time proof. If the editor opens it
-// later, prepare a separate saved-source clip under the same loader's normal
-// invalidation lifecycle; never replace the memory used by existing voices.
+// clipMode preserves live game PCM by caching a separate proven editor view under the loader's normal invalidation lifecycle.
 func (m *Module) clipMode(res asset.Resolver, id ids.AssetID, withProof bool) (*Clip, error) {
 	switch {
 	case id.IsZero():

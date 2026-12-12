@@ -8,6 +8,8 @@ import (
 	agentpanel "aego/editor/panels/agent"
 	animpanel "aego/editor/panels/animation"
 	favpanel "aego/editor/panels/favorites"
+	"aego/editor/panels/navigation"
+	"aego/editor/panels/remoteart"
 	"aego/editor/panels/scenes"
 	"aego/editor/panels/undohistory"
 )
@@ -43,6 +45,7 @@ func (a *App) panelCatalog() []workspace.Desc {
 		{Panel: a.profiler, Slot: workspace.SlotBottom, Order: 170, Icon: "panel.profiler"},
 		{Panel: a.eventsPanel, Slot: workspace.SlotBottom, Order: 175, Icon: "panel.events"},
 		{Panel: a.watchPanel, Slot: workspace.SlotBottom, Order: 176, Icon: "panel.watch"},
+		{Panel: a.newNavigationPanel(), Slot: workspace.SlotBottom, Order: 177, Icon: navigation.Icon},
 		{Panel: a.newAnimPanel(animpanel.Deps{
 			Thumbs: a.thumbs,
 			AssetRev: func() uint64 {
@@ -87,6 +90,7 @@ func (a *App) panelCatalog() []workspace.Desc {
 		{Panel: a.taskPanel, Near: workspace.Console, Order: 252, Icon: "panel.tasks"},
 		{Panel: a.healthP, Near: workspace.Console, Order: 253, Icon: "panel.health"},
 		{Panel: a.diffPanel, Near: workspace.Scene, Order: 216, Icon: "panel.diff"},
+		{Panel: a.newRemoteArtPanel(), Near: "art.layers", Order: 510, Icon: remoteart.Icon},
 	}
 	if a.exportP != nil {
 		descs = append(descs, workspace.Desc{Panel: a.exportP, Near: workspace.Console, Order: 254, Icon: "file.export"})
@@ -112,4 +116,16 @@ func (a *App) registerPanels() error {
 		}
 	}
 	return nil
+}
+
+func (a *App) newRemoteArtPanel() *remoteart.Panel {
+	if a.remoteArt != nil {
+		return a.remoteArt
+	}
+	p := remoteart.New(editorArtProvider{app: a})
+	a.remoteArt = p
+	if a.eng != nil {
+		p.SetMainThread(func(fn func()) { a.eng.Jobs().OnMain(fn) })
+	}
+	return p
 }

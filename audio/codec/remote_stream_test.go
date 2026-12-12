@@ -8,8 +8,7 @@ import (
 	"aego/audio/mix"
 )
 
-// Use the real decoder feeder and sender, with decoding held across a remote
-// skip. No device or browser transport is involved.
+// TestRemoteStreamSkipDuringDecodePreservesFrameOrder holds the real feeder across a skip without a device or browser.
 func TestRemoteStreamSkipDuringDecodePreservesFrameOrder(t *testing.T) {
 	const rate = 48000
 	d := &observedSeekDecoder{

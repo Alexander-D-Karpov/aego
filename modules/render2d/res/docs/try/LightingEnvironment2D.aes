@@ -1,22 +1,12 @@
 package demo
 
-import "aego/math"
+import "aego/input"
 
-// A deterministic presentation-only motion makes the shadow response visible.
-script MovingLight {
-    @export var Speed float = 0.8
-    @export var Distance float = 1.3
-    var elapsed float
-    var origin Vec2
-
-    func Ready() {
-        origin = node.Transform2D().Position
-    }
-
+script MeterSwitch {
+    @export var Secondary bool = false
     func Update(dt float) {
-        elapsed += dt
-        transform := node.Transform2D()
-        transform.Position = origin + Vec2{math.Cos(elapsed * Speed) * Distance, math.Sin(elapsed * Speed) * 0.8}
-        node.SetTransform2D(transform)
+        camera := node.Get<Camera2D>()
+        if input.KeyPressed(input.KeyQ) { camera.Active = !Secondary }
+        if input.KeyPressed(input.KeyW) { camera.Active = Secondary }
     }
 }

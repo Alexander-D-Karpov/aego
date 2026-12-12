@@ -20,8 +20,7 @@ func TestStopStarvedStreamCompletesFadeWithoutSourceSamples(t *testing.T) {
 			if !m.Stop(voice, tc.fade) {
 				t.Fatal("could not queue Stop")
 			}
-			// Use the mixer's actual float32-to-frame conversion, including its
-			// truncation of the default 10 ms ramp at this sample rate.
+			// Use the mixer's float32-to-frame conversion, including ramp truncation.
 			frames := int(m.seconds(tc.fade, gainRamp))
 			if frames < 2 {
 				t.Fatal("invalid test fade")

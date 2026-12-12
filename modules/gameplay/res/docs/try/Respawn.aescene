@@ -4,7 +4,12 @@ scene version=1 {
     component "engine.SpriteRenderer" version=1 {
       sprite=asset("ae900000000000000000000000000d00") tint=#f59e0bff size=[1.5, 1.5] order=1
     }
-    component "gameplay.Respawn" version=1 { delay=60 }
+    component "physics.Body2D" version=1 { type=kinematic fixedRotation=true interpolate=false }
+    component "physics.BoxCollider2D" version=1 { size=[1,1] }
+    component "gameplay.Motion2D" version=1 { mode=topDown accel=0 decel=0 }
+    component "gameplay.Health" version=1 { max=5 }
+    component "save.Persist" version=1 {}
+    component "gameplay.Respawn" version=1 { delay=0.75 }
     component "engine.Script" version=1 { script "game.demo.TriggerRespawn" enabled=true {} }
   }
   node "d6700000000000000000000000000102" name="Spawn marker" enabled=true layers=1 {

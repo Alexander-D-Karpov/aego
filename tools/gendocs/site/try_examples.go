@@ -17,7 +17,8 @@ import (
 )
 
 type tryExample struct {
-	Manifest, Archive, Link string
+	Manifest, Archive, Link, EntryScene, Digest string
+	Size                                        int64
 }
 
 var exampleSlug = regexp.MustCompile(`[^a-z0-9._-]+`)
@@ -121,11 +122,11 @@ func (b *builder) writeTryExamples() error {
 		files["EXAMPLE-NOTICE.txt"] = []byte(notice)
 		m := remoteexample.Manifest{
 			Format: remoteexample.FormatVersion, ExampleID: name, Version: version,
-			Engine:     remoteexample.Compatibility{Min: "0.12.1", MaxExclusive: "0.13.0"},
+			Engine:     remoteexample.Compatibility{Min: "0.13.0", MaxExclusive: "0.14.0"},
 			EntryScene: s.EntryScene, Modules: s.Modules, AssetRefs: s.AssetRefs,
 			Archive: remoteexample.Archive{URL: archiveURL}, Origin: origin, License: license,
 		}
-		m, _, archive, err := remoteexample.BuildPackage(m, files, manifestURL, remoteexample.Limits{})
+		m, _, archive, err := remoteexample.BuildEditablePackage(m, files, manifestURL, remoteexample.Limits{})
 		if err != nil {
 			return fmt.Errorf("%s: %w", identity, err)
 		}
@@ -153,7 +154,7 @@ func (b *builder) writeTryExamples() error {
 		if err := os.WriteFile(filepath.Join(dir, "manifest.json"), manifest, 0644); err != nil {
 			return err
 		}
-		b.examples[e.ID] = tryExample{Manifest: rel + "manifest.json", Archive: archiveRel, Link: link}
+		b.examples[e.ID] = tryExample{Manifest: rel + "manifest.json", Archive: archiveRel, Link: link, EntryScene: s.EntryScene, Digest: m.Archive.SHA256, Size: m.Archive.Size}
 	}
 	return nil
 }

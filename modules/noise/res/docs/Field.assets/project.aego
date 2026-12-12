@@ -1,0 +1,1 @@
+project version=1 { name="Field transects" module="game" mainScene=asset("c54cae9b4ce386c90ef1619308f31886") native=false }

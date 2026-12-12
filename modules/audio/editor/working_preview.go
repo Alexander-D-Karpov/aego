@@ -21,8 +21,7 @@ import (
 	"aego/modules/audio"
 )
 
-// workingAudioQueue has at most one CPU worker and one latest queued snapshot.
-// Only its owner thread touches the queue; workers see immutable snapshots.
+// workingAudioQueue is owner-thread-only, with one worker and one latest immutable snapshot.
 type workingAudioQueue struct {
 	sequence uint64
 	running  *workingAudioRequest

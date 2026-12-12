@@ -90,8 +90,7 @@ func newAudioTransactionFixtureWithSource(t *testing.T, source []byte) audioTran
 }
 
 func TestDirtyAudioMetadataAdoptsLargeFingerprintGuardedTransaction(t *testing.T) {
-	// Approximately 87 seconds of synthetic mono float WAV, just above the
-	// ordinary 16 MiB source-transaction limit; no physical audio is used.
+	// Synthetic mono WAV exceeds the ordinary 16 MiB transaction limit; no physical audio is used.
 	pcm := make([]float32, (16<<20)/4+1)
 	source := wav.Encode(pcm, 48000, 1, wav.EncodeOptions{Float: true})
 	f := newAudioTransactionFixtureWithSource(t, source)
@@ -259,8 +258,7 @@ func TestDirtyAudioMetadataKeepsWorkWhenAcceptanceFailsAfterPublication(t *testi
 			if !f.doc.Dirty() || !f.doc.CanUndo() || f.doc.Metadata.SavedEdits != 0 || !bytes.Equal(f.doc.Metadata.Code.Bytes(), working) {
 				t.Fatal("failed acceptance discarded the owner's dirty journal")
 			}
-			// A later ordinary save must not overwrite the published or external
-			// metadata against the old preimage; it reports the conflict instead.
+			// A later ordinary save must report the old-preimage conflict without overwriting metadata.
 			if err := f.ed.Docs.SaveScript(f.doc.Metadata); err == nil || !f.doc.Metadata.Conflict {
 				t.Fatal("ordinary Save ignored the unadopted disk generation")
 			}

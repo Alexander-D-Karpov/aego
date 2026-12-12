@@ -22,8 +22,12 @@ func TestDistanceTryChangesRealJointAndResets(t *testing.T) {
 	if !ok || e.Demo == nil {
 		t.Fatal("Distance Joint component contract is absent")
 	}
+	code, err := p.TryCode(e.TryScript)
+	if err != nil {
+		t.Fatal(err)
+	}
 	a := newHeadless(t)
-	req, err := json.Marshal(map[string]any{"scene": e.Try, "select": e.TrySelect, "prefabs": e.TryPrefabs, "artifacts": e.TryArtifacts})
+	req, err := json.Marshal(map[string]any{"code": code, "scene": e.Try, "select": e.TrySelect, "prefabs": e.TryPrefabs, "artifacts": e.TryArtifacts})
 	if err != nil {
 		t.Fatal(err)
 	}

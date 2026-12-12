@@ -1,24 +1,1492 @@
 {
   "version": 1,
   "componentID": "particles.ParticleSystem2D",
-  "demoID": "particles.ParticleSystem2D.rate",
+  "demoID": "particles.ParticleSystem2D.fountain",
   "documentID": "particles.ParticleSystem2D",
   "scene": "particles.ParticleSystem2D/try",
-  "identity": "c2930525e321ba7567c2a8d4c2b0f0f9216c266b763df325804719503c8e54f1",
-  "dependencies": ["ae900000000000000000000000000010", "ae900000000000000000000000000c01"],
-  "editableFields": ["particles.ParticleSystem2D.Rate"],
-  "actions": [{
-    "id": "start-emission", "field": "particles.ParticleSystem2D.Rate", "value": 40,
-    "expected": [
-      {"observable": "particles.ParticleSystem2D.Rate", "equals": 40, "changes": true},
-      {"observable": "particles.ParticleSystem2D.LiveParticles", "equals": 20, "changes": true}
-    ],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "1b31828e4405ca3f40a571e74f0f44059e58f79b653378ec9c7ba0688ec9b943",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "ae900000000000000000000000000d00",
+    "ae900000000000000000000000000d01",
+    "ae900000000000000000000000000c00",
+    "ae900000000000000000000000000c01",
+    "ae900000000000000000000000000b02"
+  ],
+  "editableFields": [
+    "particles.ParticleSystem2D.Rate",
+    "particles.ParticleSystem2D.MaxParticles",
+    "particles.ParticleSystem2D.Seed",
+    "particles.ParticleSystem2D.PlayOnStart",
+    "particles.ParticleSystem2D.Prewarm",
+    "particles.ParticleSystem2D.Shape",
+    "particles.ParticleSystem2D.EdgeA",
+    "particles.ParticleSystem2D.EdgeB",
+    "particles.ParticleSystem2D.Offset",
+    "particles.ParticleSystem2D.Lifetime",
+    "particles.ParticleSystem2D.Speed",
+    "particles.ParticleSystem2D.Size",
+    "particles.ParticleSystem2D.Rotation",
+    "particles.ParticleSystem2D.Direction",
+    "particles.ParticleSystem2D.Spread",
+    "particles.ParticleSystem2D.Color",
+    "particles.ParticleSystem2D.Gravity",
+    "particles.ParticleSystem2D.Drag",
+    "particles.ParticleSystem2D.NoiseStrength",
+    "particles.ParticleSystem2D.RotationSpeed",
+    "particles.ParticleSystem2D.Bursts",
+    "particles.ParticleSystem2D.Sprite",
+    "particles.ParticleSystem2D.Material",
+    "particles.ParticleSystem2D.Frames",
+    "particles.ParticleSystem2D.KillY",
+    "particles.ParticleSystem2D.PlaneDistance",
+    "particles.ParticleSystem2D.Radius",
+    "particles.ParticleSystem2D.RectSize",
+    "particles.ParticleSystem2D.Mask",
+    "particles.ParticleSystem2D.MaskThreshold",
+    "particles.ParticleSystem2D.NoiseFrequency",
+    "particles.ParticleSystem2D.KillYEnabled",
+    "particles.ParticleSystem2D.PlaneEnabled",
+    "particles.ParticleSystem2D.PlaneNormal",
+    "particles.ParticleSystem2D.Loop",
+    "particles.ParticleSystem2D.Duration",
+    "particles.ParticleSystem2D.Space",
+    "particles.ParticleSystem2D.TimeDomain",
+    "particles.ParticleSystem2D.FrameFPS",
+    "particles.ParticleSystem2D.FrameLoop",
+    "particles.ParticleSystem2D.VelocityOverLife",
+    "particles.ParticleSystem2D.SizeOverLife",
+    "particles.ParticleSystem2D.AlphaOverLife",
+    "particles.ParticleSystem2D.ColorOverLife",
+    "particles.ParticleSystem2D.ReducedMotion",
+    "particles.ParticleSystem2D.ReducedRate",
+    "particles.ParticleSystem2D.Layer",
+    "particles.ParticleSystem2D.Order",
+    "particles.ParticleSystem2D.SortMode"
+  ],
+  "actions": [
+    {
+      "id": "edit-rate",
+      "field": "particles.ParticleSystem2D.Rate",
+      "value": 10,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Rate",
+          "equals": 10,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-maxparticles",
+      "field": "particles.ParticleSystem2D.MaxParticles",
+      "value": 7,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.MaxParticles",
+          "equals": 7,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-seed",
+      "field": "particles.ParticleSystem2D.Seed",
+      "value": 72,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Seed",
+          "equals": 72,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-playonstart",
+      "field": "particles.ParticleSystem2D.PlayOnStart",
+      "value": false,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.PlayOnStart",
+          "equals": false,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-prewarm",
+      "field": "particles.ParticleSystem2D.Prewarm",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Prewarm",
+          "equals": 0,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-shape",
+      "field": "particles.ParticleSystem2D.Shape",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Shape",
+          "equals": 1,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-edgea",
+      "field": "particles.ParticleSystem2D.EdgeA",
+      "value": [
+        -4,
+        -1
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.EdgeA",
+          "equals": [
+            -4,
+            -1
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-edgeb",
+      "field": "particles.ParticleSystem2D.EdgeB",
+      "value": [
+        1,
+        2
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.EdgeB",
+          "equals": [
+            1,
+            2
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-offset",
+      "field": "particles.ParticleSystem2D.Offset",
+      "value": [
+        1,
+        -1
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Offset",
+          "equals": [
+            1,
+            -1
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-lifetime",
+      "field": "particles.ParticleSystem2D.Lifetime",
+      "value": [
+        0.2,
+        0.3
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Lifetime",
+          "equals": [
+            0.2,
+            0.3
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-speed",
+      "field": "particles.ParticleSystem2D.Speed",
+      "value": [
+        6,
+        7
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Speed",
+          "equals": [
+            6,
+            7
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-size",
+      "field": "particles.ParticleSystem2D.Size",
+      "value": [
+        0.4,
+        0.65
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Size",
+          "equals": [
+            0.4,
+            0.65
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-rotation",
+      "field": "particles.ParticleSystem2D.Rotation",
+      "value": [
+        1.57,
+        1.57
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Rotation",
+          "equals": [
+            1.57,
+            1.57
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-direction",
+      "field": "particles.ParticleSystem2D.Direction",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Direction",
+          "equals": 0,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-spread",
+      "field": "particles.ParticleSystem2D.Spread",
+      "value": 4,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Spread",
+          "equals": 4,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-color",
+      "field": "particles.ParticleSystem2D.Color",
+      "value": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Color",
+          "equals": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-gravity",
+      "field": "particles.ParticleSystem2D.Gravity",
+      "value": [
+        0,
+        -8
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Gravity",
+          "equals": [
+            0,
+            -8
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-drag",
+      "field": "particles.ParticleSystem2D.Drag",
+      "value": 6,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Drag",
+          "equals": 6,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-noisestrength",
+      "field": "particles.ParticleSystem2D.NoiseStrength",
+      "value": 24,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.NoiseStrength",
+          "equals": 24,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-rotationspeed",
+      "field": "particles.ParticleSystem2D.RotationSpeed",
+      "value": 8,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.RotationSpeed",
+          "equals": 8,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-bursts",
+      "field": "particles.ParticleSystem2D.Bursts",
+      "value": [
+        [
+          0.05,
+          22
+        ],
+        [
+          0.16,
+          14
+        ]
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Bursts",
+          "equals": [
+            [
+              0.05,
+              22
+            ],
+            [
+              0.16,
+              14
+            ]
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-sprite",
+      "field": "particles.ParticleSystem2D.Sprite",
+      "value": "ae900000000000000000000000000b02",
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Sprite",
+          "equals": "ae900000000000000000000000000b02",
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-material",
+      "field": "particles.ParticleSystem2D.Material",
+      "value": "ae900000000000000000000000000c00",
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Material",
+          "equals": "ae900000000000000000000000000c00",
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-frames",
+      "field": "particles.ParticleSystem2D.Frames",
+      "value": [
+        "ae900000000000000000000000000d00",
+        "ae900000000000000000000000000b02"
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Frames",
+          "equals": [
+            "ae900000000000000000000000000d00",
+            "ae900000000000000000000000000b02"
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-killy",
+      "field": "particles.ParticleSystem2D.KillY",
+      "value": -1,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.KillY",
+          "equals": -1,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.KillYEnabled",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "edit-planedistance",
+      "field": "particles.ParticleSystem2D.PlaneDistance",
+      "value": -1,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.PlaneDistance",
+          "equals": -1,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.PlaneEnabled",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "edit-radius",
+      "field": "particles.ParticleSystem2D.Radius",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Radius",
+          "equals": 2,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.Shape",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "edit-rectsize",
+      "field": "particles.ParticleSystem2D.RectSize",
+      "value": [
+        4,
+        2
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.RectSize",
+          "equals": [
+            4,
+            2
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.Shape",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "edit-mask",
+      "field": "particles.ParticleSystem2D.Mask",
+      "value": "ae900000000000000000000000000b02",
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Mask",
+          "equals": "ae900000000000000000000000000b02",
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.Shape",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "edit-maskthreshold",
+      "field": "particles.ParticleSystem2D.MaskThreshold",
+      "value": 0.95,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.MaskThreshold",
+          "equals": 0.95,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.Shape",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "edit-noisefrequency",
+      "field": "particles.ParticleSystem2D.NoiseFrequency",
+      "value": 8,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.NoiseFrequency",
+          "equals": 8,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.NoiseStrength",
+          "value": 24
+        }
+      ]
+    },
+    {
+      "id": "edit-killyenabled",
+      "field": "particles.ParticleSystem2D.KillYEnabled",
+      "value": true,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.KillYEnabled",
+          "equals": true,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.KillY",
+          "value": -1
+        }
+      ]
+    },
+    {
+      "id": "edit-planeenabled",
+      "field": "particles.ParticleSystem2D.PlaneEnabled",
+      "value": true,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.PlaneEnabled",
+          "equals": true,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.PlaneDistance",
+          "value": -1
+        }
+      ]
+    },
+    {
+      "id": "edit-planenormal",
+      "field": "particles.ParticleSystem2D.PlaneNormal",
+      "value": [
+        1,
+        0
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.PlaneNormal",
+          "equals": [
+            1,
+            0
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.PlaneEnabled",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "edit-loop",
+      "field": "particles.ParticleSystem2D.Loop",
+      "value": false,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Loop",
+          "equals": false,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.Duration",
+          "value": 0.3
+        }
+      ],
+      "frames": 60
+    },
+    {
+      "id": "edit-duration",
+      "field": "particles.ParticleSystem2D.Duration",
+      "value": 0.2,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Duration",
+          "equals": 0.2,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.Loop",
+          "value": false
+        }
+      ],
+      "frames": 36
+    },
+    {
+      "id": "edit-space",
+      "field": "particles.ParticleSystem2D.Space",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Space",
+          "equals": 0,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "keys": [
+        "M"
+      ]
+    },
+    {
+      "id": "edit-timedomain",
+      "field": "particles.ParticleSystem2D.TimeDomain",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.TimeDomain",
+          "equals": 1,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "keys": [
+        "T"
+      ],
+      "frames": 42
+    },
+    {
+      "id": "edit-framefps",
+      "field": "particles.ParticleSystem2D.FrameFPS",
+      "value": 3,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.FrameFPS",
+          "equals": 3,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.Frames",
+          "value": [
+            "ae900000000000000000000000000d00",
+            "ae900000000000000000000000000b02"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-frameloop",
+      "field": "particles.ParticleSystem2D.FrameLoop",
+      "value": false,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.FrameLoop",
+          "equals": false,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.Frames",
+          "value": [
+            "ae900000000000000000000000000d00",
+            "ae900000000000000000000000000b02"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit-velocityoverlife",
+      "field": "particles.ParticleSystem2D.VelocityOverLife",
+      "value": {
+        "keys": [
+          [
+            0,
+            0.25,
+            0,
+            0,
+            "linear",
+            "linear"
+          ]
+        ]
+      },
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.VelocityOverLife",
+          "equals": {
+            "keys": [
+              [
+                0,
+                0.25,
+                0,
+                0,
+                "linear",
+                "linear"
+              ]
+            ]
+          },
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-sizeoverlife",
+      "field": "particles.ParticleSystem2D.SizeOverLife",
+      "value": {
+        "keys": [
+          [
+            0,
+            2.5,
+            0,
+            0,
+            "linear",
+            "linear"
+          ]
+        ]
+      },
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.SizeOverLife",
+          "equals": {
+            "keys": [
+              [
+                0,
+                2.5,
+                0,
+                0,
+                "linear",
+                "linear"
+              ]
+            ]
+          },
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-alphaoverlife",
+      "field": "particles.ParticleSystem2D.AlphaOverLife",
+      "value": {
+        "keys": [
+          [
+            0,
+            0.2,
+            0,
+            0,
+            "linear",
+            "linear"
+          ]
+        ]
+      },
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.AlphaOverLife",
+          "equals": {
+            "keys": [
+              [
+                0,
+                0.2,
+                0,
+                0,
+                "linear",
+                "linear"
+              ]
+            ]
+          },
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-coloroverlife",
+      "field": "particles.ParticleSystem2D.ColorOverLife",
+      "value": [
+        {
+          "time": 0,
+          "color": [
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 1,
+          "color": [
+            1,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.ColorOverLife",
+          "equals": [
+            {
+              "time": 0,
+              "color": [
+                0,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "time": 1,
+              "color": [
+                1,
+                0,
+                0,
+                1
+              ]
+            }
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-reducedmotion",
+      "field": "particles.ParticleSystem2D.ReducedMotion",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.ReducedMotion",
+          "equals": 2,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "keys": [
+        "L"
+      ]
+    },
+    {
+      "id": "edit-reducedrate",
+      "field": "particles.ParticleSystem2D.ReducedRate",
+      "value": 0.05,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.ReducedRate",
+          "equals": 0.05,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.ReducedMotion",
+          "value": 1
+        }
+      ],
+      "keys": [
+        "L"
+      ],
+      "frames": 112
+    },
+    {
+      "id": "edit-layer",
+      "field": "particles.ParticleSystem2D.Layer",
+      "value": -1,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Layer",
+          "equals": -1,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-order",
+      "field": "particles.ParticleSystem2D.Order",
+      "value": -2,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Order",
+          "equals": -2,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "edit-sortmode",
+      "field": "particles.ParticleSystem2D.SortMode",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.SortMode",
+          "equals": 1,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "particles.ParticleSystem2D.Material",
+          "value": "ae900000000000000000000000000c00"
+        },
+        {
+          "field": "particles.ParticleSystem2D.ColorOverLife",
+          "value": [
+            {
+              "time": 0,
+              "color": [
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "time": 1,
+              "color": [
+                0,
+                0,
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "field": "particles.ParticleSystem2D.Size",
+          "value": [
+            0.55,
+            0.8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stop-and-clear",
+      "keys": [
+        "X"
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.LiveParticles",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "particles.ParticleSystem2D.Method.Count:StopAndClear",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "drain",
+      "keys": [
+        "S"
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Particles.Emitting",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "particles.ParticleSystem2D.Method.Count:Stop",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "isolated-burst",
+      "inputs": [
+        {
+          "keys": [
+            "X"
+          ],
+          "frames": 1
+        },
+        {
+          "keys": [
+            "B"
+          ],
+          "frames": 2
+        },
+        {
+          "keys": [
+            "I"
+          ],
+          "frames": 1
+        }
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.LiveParticles",
+          "equals": 24,
+          "changes": true
+        },
+        {
+          "observable": "particles.ParticleSystem2D.Particles.Emitting",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "particles.ParticleSystem2D.Method.Count:Burst",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "particles.ParticleSystem2D.Method.Count:Count",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "particles.ParticleSystem2D.Method.Count:Playing",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "particles.ParticleSystem2D.Method.Count:Emitting",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "resume-emission",
+      "inputs": [
+        {
+          "keys": [
+            "X"
+          ],
+          "frames": 1
+        },
+        {
+          "keys": [
+            "P"
+          ],
+          "frames": 3
+        }
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.LiveParticles",
+          "equals": 35,
+          "changes": true
+        },
+        {
+          "observable": "particles.ParticleSystem2D.Particles.Emitting",
+          "equals": true,
+          "changes": false
+        },
+        {
+          "observable": "particles.ParticleSystem2D.Method.Count:Play",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "restart-schedule",
+      "inputs": [
+        {
+          "keys": [
+            "X"
+          ],
+          "frames": 1
+        },
+        {
+          "keys": [
+            "R"
+          ],
+          "frames": 3
+        }
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.LiveParticles",
+          "equals": 35,
+          "changes": true
+        },
+        {
+          "observable": "particles.ParticleSystem2D.Particles.Emitting",
+          "equals": true,
+          "changes": false
+        },
+        {
+          "observable": "particles.ParticleSystem2D.Method.Count:Restart",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "clear-live-pool",
+      "inputs": [
+        {
+          "keys": [
+            "C"
+          ],
+          "frames": 1
+        }
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.LiveParticles",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "particles.ParticleSystem2D.Particles.Emitting",
+          "equals": true,
+          "changes": false
+        },
+        {
+          "observable": "particles.ParticleSystem2D.Method.Count:Clear",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "finish-one-shot",
+      "inputs": [
+        {
+          "keys": [
+            "R"
+          ],
+          "frames": 185
+        }
+      ],
+      "expected": [
+        {
+          "observable": "particles.ParticleSystem2D.Particles.Playing",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "particles.ParticleSystem2D.LiveParticles",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "particles.ParticleSystem2D.Signal.Count:Completed",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "field": "particles.ParticleSystem2D.Loop",
+      "value": false
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Particle emission rate", "description": "A prewarmed emitter with Rate zero has no particles. Its capacity is 20.", "input": "Set Rate to 40 to fill the emitter. Reset stops emission and clears the particles."},
-    "ru": {"title": "Частота появления частиц", "description": "В прогретом источнике с нулевой частотой нет частиц. Его предел — 20.", "input": "Установите частоту 40, чтобы заполнить источник. «Сброс» остановит эмиссию и удалит частицы."}
+    "en": {
+      "title": "Spark fountain",
+      "description": "A seeded line emitter throws sparks upward. The streaks bend under gravity and fade with age.",
+      "input": "Press M to move the nozzle, then compare Local and World space. X clears and stops the fountain, B releases a single burst, P resumes and R restarts. Switch Shape to Sprite Mask to emit from the puff’s alpha silhouette. L previews reduced motion for this world and N returns to your preference. C clears the living sparks while the nozzle keeps emitting. Press I to display the live count and playback state."
+    },
+    "ru": {
+      "title": "Фонтан искр",
+      "description": "Линейный эмиттер с фиксированным seed выбрасывает искры вверх. Гравитация искривляет траектории, а прозрачность падает с возрастом.",
+      "input": "Нажмите M, чтобы передвинуть сопло, и сравните Local и World. X останавливает и очищает фонтан, B выпускает одиночный залп, P продолжает эмиссию, R начинает заново. Выберите форму Sprite Mask для эмиссии из альфа-силуэта. L включает предпросмотр уменьшенного движения для этого мира, N возвращает пользовательскую настройку. C убирает живые искры, пока сопло продолжает эмиссию. Нажмите I, чтобы увидеть число живых частиц и состояние воспроизведения."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  },
+  "warmupFrames": 12
 }

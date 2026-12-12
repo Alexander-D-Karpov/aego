@@ -1,0 +1,11 @@
+package demo
+
+import "aego/input"
+
+script ZoneTravel {
+    func Update(dt float) {
+        if input.KeyPressed(input.KeyI) { node.SetPosition(Vec2{1, 0}) }
+        if input.KeyPressed(input.KeyO) { node.SetPosition(Vec2{5, 0}) }
+        if input.KeyPressed(input.KeyP) { node.SetPosition(Vec2{9, 0}) }
+    }
+}

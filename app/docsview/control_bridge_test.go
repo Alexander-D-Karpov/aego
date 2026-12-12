@@ -3,7 +3,9 @@
 package docsview
 
 import (
+	"aego/core/mathx"
 	"encoding/json"
+	"slices"
 	"testing"
 
 	"aego/app/playground"
@@ -223,5 +225,89 @@ func TestTryViewportExcludesInspectorAtDifferentDPR(t *testing.T) {
 			t.Errorf("viewport includes toolbar or has incorrect canvas dimensions: %+v -> %v", v, r)
 		}
 		a.Close()
+	}
+}
+
+func TestTryWorldUsesRealFrameInterval(t *testing.T) {
+	a, err := New(Options{Headless: true, FrameTime: 30})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer a.Close()
+	for _, e := range tries(t) {
+		if e.ID == "physics.Body2D" {
+			if err := a.session.Load([]byte(e.Try), e.TrySelect); err != nil {
+				t.Fatal(err)
+			}
+			break
+		}
+	}
+	if err := a.Step(1); err != nil {
+		t.Fatal(err)
+	}
+	w := a.session.Controller().World()
+	if w == nil {
+		t.Fatal("missing Try world")
+	}
+	initial := w.Time.ClampedTime()
+	if w.Time.RequestHitstop("landing", 0, 5) == 0 {
+		t.Fatal("hitstop request failed")
+	}
+	if err := a.Step(1); err != nil {
+		t.Fatal(err)
+	}
+	profile := w.Time.Profile()
+	if profile.HitstopActive || w.Time.ClampedTime()-initial < 29 || profile.ExecutedSteps != profile.MaxFixedSteps {
+		t.Fatalf("Try world stalled or exceeded its step budget: %+v", profile)
+	}
+}
+
+func TestBatchedTryFramesPreserveGameInput(t *testing.T) {
+	p, err := playground.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry, ok := p.Docs().Get("gameplay/motion")
+	if !ok {
+		t.Fatal("missing Motion2D guide")
+	}
+	code, err := p.TryCode(entry.TryScript)
+	if err != nil {
+		t.Fatal(err)
+	}
+	load, err := json.Marshal(map[string]any{"scene": entry.Try, "select": entry.TrySelect, "code": code, "artifacts": entry.TryArtifacts})
+	if err != nil {
+		t.Fatal(err)
+	}
+	run := func(batch int) []mathx.Vec2 {
+		a := newHeadless(t)
+		settings, _ := json.Marshal(map[string]any{"enabled": true, "framesPerDraw": batch})
+		if r := a.Call("control", settings); r.Error != "" {
+			t.Fatal(r.Error)
+		}
+		if r := a.Call("load", load); r.Error != "" {
+			t.Fatal(r.Error)
+		}
+		var positions []mathx.Vec2
+		for _, step := range []string{`{"frames":30}`, `{"frames":12,"keys":["D","Space"]}`, `{"frames":6,"keys":["D"]}`, `{"frames":18}`} {
+			if r := a.Call("advance", []byte(step)); r.Error != "" {
+				t.Fatal(r.Error)
+			}
+			for a.control.Remaining > 0 {
+				if err := a.Step(1); err != nil {
+					t.Fatal(err)
+				}
+			}
+			sc := a.session.Controller().Scene()
+			positions = append(positions, sc.WorldPosition(sc.Find(sc.Root(), "Player")))
+		}
+		if faults := errorsOf(a); len(faults) > 0 {
+			t.Fatal(faults)
+		}
+		return positions
+	}
+	single, batched := run(1), run(8)
+	if !slices.Equal(single, batched) || single[0] == single[1] {
+		t.Fatalf("player positions for identical inputs: %v versus %v", single, batched)
 	}
 }

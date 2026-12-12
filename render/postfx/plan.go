@@ -6,6 +6,7 @@ import (
 	"aego/render/material"
 	"aego/render/shader"
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -43,6 +44,7 @@ type Pass struct {
 	Descriptor        *Descriptor
 	InstanceID        string
 	Params            [4][4]float32
+	Overrides         []Parameter
 }
 
 // MaterialSource reads a prepared material, including its declared colour phase.
@@ -118,7 +120,7 @@ func (r *Registry) BuildWithMaterials(dst *Plan, enabled bool, items []Instance,
 			why = fmt.Errorf("postfx: %s (%s): schema version %d, expected %d", e.InstanceID, d.ID, e.Version, d.Version)
 		default:
 			var p Pass
-			p, why = d.compile(e)
+			p, why = d.compileForMaterial(e, mat)
 			p.Material = mat
 			switch {
 			case why != nil:
@@ -195,12 +197,17 @@ func (p *Plan) UpdateParameters(i int, d *Descriptor, e *Instance) bool {
 	if s.State != Active && s.State != Neutral {
 		return false
 	}
-	pass, err := d.compile(e)
+	var mat *material.Material
+	if s.State == Active {
+		mat = p.Passes[s.passIndex].Material
+	}
+	pass, err := d.compileForMaterial(e, mat)
 	if err != nil || pass.neutral() != (s.State == Neutral) {
 		return false
 	}
 	if s.State == Active {
 		p.Passes[s.passIndex].Params = pass.Params
+		p.Passes[s.passIndex].Overrides = pass.Overrides
 	}
 	return true
 }
@@ -212,6 +219,29 @@ func hasID(items []Instance, id string) bool {
 		}
 	}
 	return false
+}
+
+func (d *Descriptor) compileForMaterial(e *Instance, mat *material.Material) (Pass, error) {
+	if !d.UsesMaterial || len(e.Parameters) == 0 {
+		return d.compile(e)
+	}
+	if len(e.Parameters) > shader.MaxParams {
+		return Pass{}, fmt.Errorf("too many custom material parameters")
+	}
+	source := *e
+	source.Parameters = nil
+	pass, err := d.compile(&source)
+	if err != nil {
+		return Pass{}, err
+	}
+	pass.Material = mat
+	pass.Overrides = e.Parameters
+	var scratch [MaxMaterialBlock]byte
+	if _, err := pass.MaterialBlock(scratch[:]); err != nil {
+		return Pass{}, err
+	}
+	pass.Overrides = slices.Clone(e.Parameters)
+	return pass, nil
 }
 
 func (d *Descriptor) compile(e *Instance) (Pass, error) {

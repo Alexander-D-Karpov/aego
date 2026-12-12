@@ -4,34 +4,224 @@
   "demoID": "engine.Camera2D.zoom",
   "documentID": "engine.Camera2D",
   "scene": "engine.Camera2D/try",
-  "identity": "32f5d1cbdc4f75784b682d064c2e48344b4e6b645667d1acbad77b0c96416bc1",
-  "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["engine.Camera2D.Zoom"],
+  "identity": "8b21842a5ffae8a35747515df1ca1c28c34d5b2c25c874add08d98ca3863a878",
+  "dependencies": [
+    "ae900000000000000000000000000010"
+  ],
+  "editableFields": [
+    "engine.Camera2D.Zoom",
+    "engine.Camera2D.Viewport",
+    "engine.Camera2D.Mask",
+    "engine.Camera2D.Order",
+    "engine.Camera2D.Clear",
+    "engine.Camera2D.ClearColor",
+    "engine.Camera2D.Scale",
+    "engine.Camera2D.Virtual",
+    "engine.Camera2D.Active"
+  ],
   "actions": [
     {
-      "id": "zoom-in",
+      "id": "zoom-into-markers",
       "field": "engine.Camera2D.Zoom",
       "value": 64,
-      "expected": [{"observable": "engine.Camera2D.Zoom", "equals": 64, "changes": true}],
-      "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
+      "expected": [
+        {
+          "observable": "engine.Camera2D.Zoom",
+          "equals": 64,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "narrow-viewport",
+      "field": "engine.Camera2D.Viewport",
+      "value": [
+        0,
+        0.25,
+        0.6,
+        0.5
+      ],
+      "expected": [
+        {
+          "observable": "engine.Camera2D.Viewport",
+          "equals": [
+            0,
+            0.25,
+            0.6,
+            0.5
+          ],
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "show-amber-blue",
+      "field": "engine.Camera2D.Mask",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "engine.Camera2D.Mask",
+          "equals": 2,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "move-behind-overview",
+      "field": "engine.Camera2D.Order",
+      "value": -1,
+      "expected": [
+        {
+          "observable": "engine.Camera2D.Order",
+          "equals": -1,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "overlay-the-grid",
+      "field": "engine.Camera2D.Clear",
+      "value": false,
+      "expected": [
+        {
+          "observable": "engine.Camera2D.Clear",
+          "equals": false,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "color-background",
+      "field": "engine.Camera2D.ClearColor",
+      "value": [
+        0.22,
+        0.08,
+        0.32,
+        1
+      ],
+      "expected": [
+        {
+          "observable": "engine.Camera2D.ClearColor",
+          "equals": [
+            0.22,
+            0.08,
+            0.32,
+            1
+          ],
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "switch-to-free-scale",
+      "field": "engine.Camera2D.Scale",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "engine.Camera2D.Scale",
+          "equals": 0,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "resize-logical-frame",
+      "field": "engine.Camera2D.Virtual",
+      "value": [
+        420,
+        320
+      ],
+      "expected": [
+        {
+          "observable": "engine.Camera2D.Virtual",
+          "equals": [
+            420,
+            320
+          ],
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "show-overview",
+      "field": "engine.Camera2D.Active",
+      "value": false,
+      "expected": [
+        {
+          "observable": "engine.Camera2D.Active",
+          "equals": false,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
     }
   ],
   "reset": "reset",
   "languages": {
     "en": {
-      "title": "Camera 2D zoom",
-      "description": "The camera frames a row of colored sprites. A higher zoom makes them appear larger.",
-      "input": "Change Zoom from 32 to 64 and watch the Game View; Reset restores the original framing."
+      "title": "Two views of a coordinate grid",
+      "description": "The main camera frames five markers spaced three world units apart. The purple overview draws behind it. Amber and blue use layer 1.",
+      "input": "Set Mask to 2 to isolate amber and blue. Change the viewport or disable Clear to reveal the overview. Compare Free and Fit Virtual while resizing the view."
     },
     "ru": {
-      "title": "Масштаб камеры 2D",
-      "description": "Камера показывает ряд цветных спрайтов. При увеличении масштаба они становятся крупнее.",
-      "input": "Измените масштаб (Zoom) с 32 на 64 и посмотрите на вид игры; «Сброс» восстановит исходный кадр."
+      "title": "Две камеры на координатной сетке",
+      "description": "Основная камера показывает пять маркеров с шагом три мировые единицы. Под ней виден фиолетовый обзор. Жёлтый и синий маркеры находятся на слое 1.",
+      "input": "Выберите Mask 2 для жёлтого и синего маркеров. Измените viewport или отключите Clear, чтобы увидеть обзор. Сравните Free и Fit Virtual при изменении размера окна."
     }
   },
   "environments": {
-    "native": {"mode": "runtime"},
-    "chromium": {"mode": "runtime"},
-    "firefox": {"mode": "runtime"}
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
   }
 }

@@ -1,0 +1,14 @@
+package demo
+
+import "aego/input"
+
+script RoomControls {
+    func Ready() {
+        node.Get<SceneInstance>().RequestLoad()
+    }
+    func Update(dt float) {
+        p := node.Get<SceneInstance>()
+        if input.KeyPressed(input.KeyL) { p.RequestLoad() }
+        if input.KeyPressed(input.KeyU) { p.RequestUnload() }
+    }
+}

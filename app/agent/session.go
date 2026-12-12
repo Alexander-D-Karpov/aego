@@ -371,6 +371,19 @@ func (r sources) Mesh(ids.AssetID) (*mesh.Mesh, bool) {
 	return nil, false
 }
 
+func (r sources) TileSet(id ids.AssetID) ([]byte, bool) {
+	entry, ok := r.pl.Entry(id)
+	if !ok || entry.Missing || entry.Error != "" {
+		return nil, false
+	}
+	artifact, ok := entry.Artifact(asset.ArtTileSet)
+	if !ok {
+		return nil, false
+	}
+	data, err := r.pl.Artifacts().ReadFile(artifact.Path)
+	return data, err == nil
+}
+
 func (r sources) Scene(id ids.AssetID) ([]byte, bool) {
 	return r.read(id)
 }

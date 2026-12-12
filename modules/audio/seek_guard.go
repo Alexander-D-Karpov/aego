@@ -11,13 +11,10 @@ import (
 	"aego/core/ids"
 )
 
-// Hashing an entire large artifact on a browser's owner thread can block the
-// UI for seconds. Copies are made while the caller owns the input; only the
-// private copies are then hashed, in bounded pieces during subsequent frames.
+// Copy owner-thread input first, then hash the private copies in bounded pieces across frames.
 const previewSeekHashChunk = 128 << 10
 
-// ErrPreviewSeekSourceChanged means the displayed source cannot be verified
-// against the active preview. The editor can present it in the user's language.
+// ErrPreviewSeekSourceChanged reports a source that cannot be verified against the active preview.
 var ErrPreviewSeekSourceChanged = errors.New("audio: the preview source is different or cannot be verified")
 
 type previewSeekGuard struct {
@@ -46,21 +43,12 @@ func samePreviewBytes(a, b []byte) bool {
 	return len(a) == len(b) && (len(a) == 0 || &a[0] == &b[0])
 }
 
-// RequestPreviewMemorySeek checks the displayed clip against the active preview
-// before queueing a seek in decoded memory frames. A nil error means the request
-// was accepted, not that verification or mixer execution has completed. Large
-// source hashes are spread over frames; check PreviewStreamSeekPending and
-// TakePreviewStreamSeekError for the outcome. Until the request settles, the
-// caller must access and mutate the clip and its artifact only on the module
-// owner thread. Source checks are best-effort, not an atomic snapshot or CAS.
+// RequestPreviewMemorySeek verifies incrementally, not by CAS; nil means accepted, so keep clip access owner-thread-only until pending clears and check the error.
 func (m *Module) RequestPreviewMemorySeek(c *Clip, frame int64) error {
 	return m.requestPreviewSeek(c, frame, false)
 }
 
-// RequestPreviewStreamSeek is the source-frame equivalent for a streaming
-// preview. It copies the source before returning and performs the remaining
-// verification incrementally. The feeder uses only that private snapshot.
-// The same owner-thread and best-effort constraints apply as for memory seek.
+// RequestPreviewStreamSeek copies source before returning and verifies incrementally under the same owner-thread, non-CAS constraints.
 func (m *Module) RequestPreviewStreamSeek(c *Clip, frame int64) error {
 	return m.requestPreviewSeek(c, frame, true)
 }
@@ -91,8 +79,7 @@ func (m *Module) requestPreviewSeek(c *Clip, frame int64, stream bool) error {
 		return errors.New("audio: preview seek frame is outside the playable range")
 	}
 
-	// Clone before leaving the owner thread. Even if a public Clip is changed
-	// later, no background feeder or incremental hash reads its mutable data.
+	// Clone before leaving the owner thread so feeders and hashes never read mutable public data.
 	displayed := bytes.Clone(b.Data)
 	artifact := *a
 	artifact.Data = nil

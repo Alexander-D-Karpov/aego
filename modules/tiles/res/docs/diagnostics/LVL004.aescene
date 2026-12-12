@@ -1,0 +1,8 @@
+scene version=1 {
+  node "d1100000000000000000000000000011" name="North room" {
+    component "tiles.SceneInstance" { instanceID="gallery" }
+  }
+  node "d1100000000000000000000000000012" name="South room" {
+    component "tiles.SceneInstance" { instanceID="gallery" }
+  }
+}

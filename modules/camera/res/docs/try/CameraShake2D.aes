@@ -1,11 +1,15 @@
 package demo
 
-import "aego/camera"
+import "aego/input"
 
-// Hold one full hit so the editable Max Angle can be compared at any time.
-// Zero Decay in the scene keeps the hit; the camera service supplies the motion.
 script ShakeOnce {
     func Ready() {
-        camera.Shake(1)
+        node.Get<CameraShake2D>().Add(0.75)
+    }
+
+    func Update(dt float) {
+        if input.KeyPressed(input.KeySpace) {
+            node.Get<CameraShake2D>().Add(0.25)
+        }
     }
 }

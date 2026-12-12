@@ -34,6 +34,8 @@ type AssetDocument struct {
 	Scene                *SceneDocument
 	View                 any
 	Note                 string
+	// SourceHint supplies Code view context in the current UI language.
+	SourceHint i18n.Text
 	// Transient documents have no indexed source yet. Path is a display name,
 	// not a filesystem path; their binding must provide an explicit first Save.
 	Transient      bool
@@ -66,12 +68,16 @@ const (
 
 type AssetBinding struct {
 	// Model owns structured source state; AssetDocument.View remains presentation-only.
-	Model    any
-	Actions  map[EditAction]func() error
-	CanUndo  func() bool
-	CanRedo  func() bool
-	Close    func()
-	Recovery func() ([]byte, error)
+	Model   any
+	Actions map[EditAction]func() error
+	CanUndo func() bool
+	CanRedo func() bool
+	Close   func()
+	// CloseGuard snapshots owner state; its read-only predicate must hold until Close, nil refuses, and prior callback effects remain.
+	CloseGuard func() func() bool
+	// SaveGuard snapshots owner-thread state across saves; CloseGuard is the fallback, not a filesystem CAS.
+	SaveGuard func() func() bool
+	Recovery  func() ([]byte, error)
 	// PendingRecovery is a previously saved recovery awaiting an explicit
 	// user decision. Discarding the current document must not erase it.
 	PendingRecovery func() bool
@@ -92,6 +98,13 @@ type AssetBinding struct {
 	Discard       func()
 }
 
+func (b *AssetBinding) saveGuard() func() func() bool {
+	if b.SaveGuard != nil {
+		return b.SaveGuard
+	}
+	return b.CloseGuard
+}
+
 // ErrSavePending means a user decision is required and no save has completed.
 // In particular, Save All / Quit must not treat a queued path prompt as success.
 var ErrSavePending = errors.New("save is waiting for a user decision")
@@ -109,6 +122,11 @@ func (d *AssetDocument) volatileDirty() bool {
 func (d *AssetDocument) volatileHistory() bool {
 	return d != nil && ((d.Source != nil && d.Source.Code.HasVolatileHistory()) ||
 		(d.Metadata != nil && d.Metadata.Code.HasVolatileHistory()))
+}
+
+// HasVolatileHistory reports owner-thread structured states, including Undo/Redo, that text recovery cannot preserve.
+func (d *AssetDocument) HasVolatileHistory() bool {
+	return d.volatileHistory()
 }
 
 // A text view may save one member of an asset directly. It must not publish
@@ -198,6 +216,9 @@ func (m *Manager) AcquireAsset(req AssetRequest) (*AssetDocument, error) {
 		m.Renamed(d.Path, req.Path)
 	}
 	d.Path, d.Selected, d.Subasset, d.Role, d.Kind = req.Path, req.Selected, req.Subasset, req.Role, req.Kind
+	if !fresh && d.Handler != h.ID {
+		d.SourceHint = i18n.Text{}
+	}
 	d.Handler, d.Capabilities = h.ID, h.Capabilities
 	d.Name, d.Icon = h.Name, h.Icon
 	if req.ReadOnly {
@@ -287,8 +308,74 @@ func (m *Manager) OpenAsset(req AssetRequest) (*AssetDocument, error) {
 }
 
 func (m *Manager) SaveAsset(d *AssetDocument) error {
-	if d == nil {
+	if m == nil || d == nil {
 		return fmt.Errorf("no asset document")
+	}
+	// Owner-thread guards prevent earlier writes from authorizing later edits; completed writes remain and checks are not CAS.
+	id, docID, path, handler, kind, transient := d.Asset, d.ID, d.Path, d.Handler, d.Kind, d.Transient
+	source, metadata, scene := d.Source, d.Metadata, d.Scene
+	journal := func(s *ScriptDocument) func() bool {
+		if s == nil {
+			return func() bool { return true }
+		}
+		if s.Code == nil {
+			return nil
+		}
+		id, path, code, rev := s.ID, s.Path, s.Code, s.Code.Rev()
+		return func() bool {
+			return m.Script(path) == s && s.ID == id && s.Path == path && s.Code == code && code.Rev() == rev
+		}
+	}
+	sourceUnchanged, metadataUnchanged := journal(source), journal(metadata)
+	if sourceUnchanged == nil || metadataUnchanged == nil {
+		return fmt.Errorf("asset changed while preparing to save: %s", path)
+	}
+	state := func(s *ScriptDocument) func() bool {
+		if s == nil {
+			return func() bool { return true }
+		}
+		return m.GuardScriptCloseDecision(s)
+	}
+	states := [2]func() bool{state(source), state(metadata)}
+	if states[0] == nil || states[1] == nil {
+		return fmt.Errorf("asset changed while preparing to save: %s", path)
+	}
+	currentExcept := func(except int) bool {
+		return m.AssetDocument(id) == d && d.Asset == id && d.ID == docID && d.Path == path && d.Handler == handler &&
+			d.Kind == kind && d.Transient == transient && d.Source == source && d.Metadata == metadata && d.Scene == scene &&
+			sourceUnchanged() && metadataUnchanged() && (except == 0 || states[0]()) && (except == 1 || states[1]())
+	}
+	current := func() bool { return currentExcept(-1) }
+	changed := func() error {
+		return fmt.Errorf("asset changed while saving; completed writes were not rolled back: %s", path)
+	}
+	if !current() {
+		return changed()
+	}
+	var sceneUnchanged func() bool
+	var sceneGuard *sceneSaveGuard
+	if scene == nil {
+		sceneUnchanged = func() bool { return true }
+	} else {
+		sceneGuard = m.guardSceneSave(scene)
+		if sceneGuard == nil || !sceneGuard.canMarkSaved() {
+			return changed()
+		}
+		sceneUnchanged = sceneGuard.current
+	}
+	ownerUnchanged := func() bool { return true }
+	if guard := d.Binding.saveGuard(); guard != nil {
+		ownerUnchanged = guard()
+		if ownerUnchanged == nil {
+			return changed()
+		}
+	}
+	unchangedExcept := func(except int) bool {
+		return currentExcept(except) && sceneUnchanged() && ownerUnchanged() && currentExcept(except) && sceneUnchanged()
+	}
+	unchanged := func() bool { return unchangedExcept(-1) }
+	if !unchanged() {
+		return changed()
 	}
 	if d.volatileDirty() {
 		return volatileSaveError()
@@ -298,30 +385,58 @@ func (m *Manager) SaveAsset(d *AssetDocument) error {
 			return err
 		}
 	}
+	if !unchanged() {
+		return changed()
+	}
 	if d.volatileDirty() {
 		return volatileSaveError()
 	}
-	for _, s := range []*ScriptDocument{d.Source, d.Metadata} {
+	for i, s := range []*ScriptDocument{source, metadata} {
 		if s != nil && s.Dirty() {
 			if err := m.SaveScript(s); err != nil {
 				return err
 			}
+			// Recapture this checkpoint only while the other journal and owner still match.
+			after := state(s)
+			if after == nil || !unchangedExcept(i) || !after() {
+				return changed()
+			}
+			states[i] = after
+		}
+		if !unchanged() {
+			return changed()
 		}
 	}
 	if d.volatileDirty() {
 		return volatileSaveError()
 	}
-	if d.Scene != nil && d.Scene.Dirty() {
-		if err := m.Save(d.Scene.ID); err != nil {
+	if scene != nil && scene.Dirty() {
+		if err := m.Save(scene.ID); err != nil {
 			return err
+		}
+		sceneGuard.markedSaved()
+		if !unchanged() || scene.Dirty() {
+			return changed()
 		}
 	}
 	if d.volatileDirty() {
 		return volatileSaveError()
 	}
-	if d.Binding.Save != nil && (d.Binding.SaveUnchanged || d.Binding.Dirty != nil && d.Binding.Dirty()) {
-		if err := d.Binding.Save(); err != nil {
+	saveOwner := d.Binding.Save != nil && (d.Binding.SaveUnchanged || d.Binding.Dirty != nil && d.Binding.Dirty())
+	if !unchanged() {
+		return changed()
+	}
+	if saveOwner {
+		save := d.Binding.Save
+		if save == nil {
+			return changed()
+		}
+		if err := save(); err != nil {
 			return err
+		}
+		// The owner must guard its own post-Save checkpoint.
+		if !current() || !sceneUnchanged() {
+			return changed()
 		}
 		if d.volatileDirty() {
 			return volatileSaveError()
@@ -335,28 +450,121 @@ func (m *Manager) CloseAsset(id ids.AssetID, force bool) error {
 		if d.Asset != id {
 			continue
 		}
-		if d.Dirty() && !force {
+		// Callbacks may reopen this ID or change the list; never reuse a stale index.
+		docID, path, handler, kind, transient := d.ID, d.Path, d.Handler, d.Kind, d.Transient
+		current := func() bool {
+			return i < len(m.assets) && m.assets[i] == d && d.Asset == id && d.ID == docID &&
+				d.Path == path && d.Handler == handler && d.Kind == kind && d.Transient == transient
+		}
+		// Snapshot both journals before callbacks so one discard cannot consume newer work in the other.
+		sources := []*ScriptDocument{d.Source, d.Metadata}
+		snapshot := func(source *ScriptDocument) func() bool {
+			if source == nil {
+				return func() bool { return true }
+			}
+			if source.Code == nil {
+				return func() bool { return false }
+			}
+			journal, rev := source.Code, source.Code.Rev()
+			docID, path := source.ID, source.Path
+			return func() bool {
+				return source.ID == docID && source.Path == path && source.Code == journal && journal.Rev() == rev
+			}
+		}
+		identity := func(source *ScriptDocument) func() bool {
+			if source == nil {
+				return func() bool { return true }
+			}
+			docID, path := source.ID, source.Path
+			return func() bool { return source.ID == docID && source.Path == path && source.Code != nil }
+		}
+		states := []func() bool{snapshot(sources[0]), snapshot(sources[1])}
+		identities := []func() bool{identity(sources[0]), identity(sources[1])}
+		journalsUnchanged := func() bool {
+			return current() && d.Source == sources[0] && d.Metadata == sources[1] && states[0]() && states[1]()
+		}
+		changed := func() error { return fmt.Errorf("asset source or in-memory history changed while closing: %s", d.Path) }
+		if !journalsUnchanged() {
+			return changed()
+		}
+		ownerUnchanged := func() bool { return true }
+		if d.Binding.CloseGuard != nil {
+			ownerUnchanged = d.Binding.CloseGuard()
+			if ownerUnchanged == nil || !journalsUnchanged() {
+				return changed()
+			}
+		}
+		unchanged := func() bool {
+			// Owner predicates may invoke extensions; check manager identity on both sides.
+			return journalsUnchanged() && ownerUnchanged() && journalsUnchanged()
+		}
+		if !unchanged() {
+			return changed()
+		}
+		dirty := d.Dirty()
+		if !unchanged() {
+			return changed()
+		}
+		if dirty && !force {
 			return fmt.Errorf("asset has unsaved changes: %s", d.Path)
 		}
+		// A normal close must preserve hidden structured history and existing recovery.
+		if !force && d.volatileHistory() {
+			return fmt.Errorf("discard in-memory structured history explicitly before closing: %s", d.Path)
+		}
 		if force {
-			for _, source := range []*ScriptDocument{d.Source, d.Metadata} {
-				if source != nil && source.Dirty() && (source.views > 0 || source.Code.VolatileDirty()) {
+			for _, source := range sources {
+				if source != nil && ((source.Dirty() && source.views > 0) || source.Code.HasVolatileHistory()) {
 					if err := m.DiscardScript(source); err != nil {
 						return err
 					}
+					if !current() || d.Source != sources[0] || d.Metadata != sources[1] || !identities[0]() || !identities[1]() {
+						return changed()
+					}
+					if source.Dirty() || source.Code.HasVolatileHistory() {
+						return changed()
+					}
+					for i, item := range sources {
+						if item == source {
+							states[i] = snapshot(source)
+						}
+					}
+					if !unchanged() {
+						return changed()
+					}
+				}
+			}
+			// A replacement callback may have introduced new structured work.
+			if d.volatileHistory() {
+				return changed()
+			}
+		}
+		if force && d.Binding.Recovery != nil {
+			pending := d.Binding.PendingRecovery != nil && d.Binding.PendingRecovery()
+			if d.volatileHistory() || !unchanged() {
+				return changed()
+			}
+			if !pending {
+				if err := m.ClearOwnedAssetRecovery(d); err != nil {
+					return err
 				}
 			}
 		}
-		if force && d.Binding.Recovery != nil && (d.Binding.PendingRecovery == nil || !d.Binding.PendingRecovery()) {
-			if err := m.ClearOwnedAssetRecovery(d); err != nil {
-				return err
-			}
+		if d.volatileHistory() || !unchanged() {
+			return changed()
 		}
 		if force && d.Binding.Discard != nil {
 			d.Binding.Discard()
+			if d.volatileHistory() || !unchanged() {
+				return changed()
+			}
 		}
 		if d.Binding.Close != nil {
 			d.Binding.Close()
+			// Close disposes the owner, but shared journals and identity must still match.
+			if d.volatileHistory() || !journalsUnchanged() {
+				return changed()
+			}
 		}
 		m.assets = append(m.assets[:i], m.assets[i+1:]...)
 		for _, s := range []*ScriptDocument{d.Source, d.Metadata} {

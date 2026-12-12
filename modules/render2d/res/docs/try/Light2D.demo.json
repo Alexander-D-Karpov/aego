@@ -4,38 +4,372 @@
   "demoID": "engine.Light2D.intensity",
   "documentID": "engine.Light2D",
   "scene": "engine.Light2D/try",
-  "identity": "8ef298cd63436b89bbe39d02cf301b7c1873dfbab8f333eeb6c4b9b91bdf1184",
+  "identity": "d3eefeee6f8b3c265a8b7fa0af9624a598aac801209742478bb674cf27e98b77",
   "dependencies": [
     "ae900000000000000000000000000010",
     "ae900000000000000000000000000c06",
-    "ae900000000000000000000000000c86"
+    "ae900000000000000000000000000c86",
+    "aef83700000000000000000000000002",
+    "aef83700000000000000000000000003",
+    "ae900000000000000000000000000d00"
   ],
-  "editableFields": ["engine.Light2D.Intensity"],
+  "editableFields": [
+    "engine.Light2D.Intensity",
+    "engine.Light2D.Type",
+    "engine.Light2D.Color",
+    "engine.Light2D.Range",
+    "engine.Light2D.Height",
+    "engine.Light2D.InnerAngle",
+    "engine.Light2D.OuterAngle",
+    "engine.Light2D.Elevation",
+    "engine.Light2D.Falloff",
+    "engine.Light2D.Cookie",
+    "engine.Light2D.Layers",
+    "engine.Light2D.ShadowCasterMask",
+    "engine.Light2D.Shadows",
+    "engine.Light2D.ShadowSoftness",
+    "engine.Light2D.Priority"
+  ],
   "actions": [
     {
       "id": "turn-off-warm-light",
       "field": "engine.Light2D.Intensity",
       "value": 0,
-      "expected": [{"observable": "engine.Light2D.Intensity", "equals": 0, "changes": true}],
-      "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
+      "expected": [
+        {
+          "observable": "engine.Light2D.Intensity",
+          "equals": 0,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "spot-cone",
+      "field": "engine.Light2D.Type",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "engine.Light2D.Type",
+          "equals": 1,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "sunlight",
+      "field": "engine.Light2D.Type",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "engine.Light2D.Type",
+          "equals": 2,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "engine.Light2D.Shadows",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "green-light",
+      "field": "engine.Light2D.Color",
+      "value": [
+        0.1,
+        0.9,
+        0.4,
+        1
+      ],
+      "expected": [
+        {
+          "observable": "engine.Light2D.Color",
+          "equals": [
+            0.1,
+            0.9,
+            0.4,
+            1
+          ],
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "narrow-pool",
+      "field": "engine.Light2D.Range",
+      "value": 3,
+      "expected": [
+        {
+          "observable": "engine.Light2D.Range",
+          "equals": 3,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "graze-normal-map",
+      "field": "engine.Light2D.Height",
+      "value": 0.15,
+      "expected": [
+        {
+          "observable": "engine.Light2D.Height",
+          "equals": 0.15,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "soft-cone-core",
+      "field": "engine.Light2D.InnerAngle",
+      "value": 0.1,
+      "expected": [
+        {
+          "observable": "engine.Light2D.InnerAngle",
+          "equals": 0.1,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "engine.Light2D.Type",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "widen-cone",
+      "field": "engine.Light2D.OuterAngle",
+      "value": 2.5,
+      "expected": [
+        {
+          "observable": "engine.Light2D.OuterAngle",
+          "equals": 2.5,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "engine.Light2D.Type",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "low-sun",
+      "field": "engine.Light2D.Elevation",
+      "value": 0.12,
+      "expected": [
+        {
+          "observable": "engine.Light2D.Elevation",
+          "equals": 0.12,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "engine.Light2D.Shadows",
+          "value": false
+        },
+        {
+          "field": "engine.Light2D.Type",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "steep-falloff",
+      "field": "engine.Light2D.Falloff",
+      "value": 4,
+      "expected": [
+        {
+          "observable": "engine.Light2D.Falloff",
+          "equals": 4,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "disc-cookie",
+      "field": "engine.Light2D.Cookie",
+      "value": "ae900000000000000000000000000d00",
+      "expected": [
+        {
+          "observable": "engine.Light2D.Cookie",
+          "equals": "ae900000000000000000000000000d00",
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "engine.Light2D.Type",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "isolate-copper",
+      "field": "engine.Light2D.Layers",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "engine.Light2D.Layers",
+          "equals": 2,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "exclude-column",
+      "field": "engine.Light2D.ShadowCasterMask",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "engine.Light2D.ShadowCasterMask",
+          "equals": 2,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "remove-shadow",
+      "field": "engine.Light2D.Shadows",
+      "value": false,
+      "expected": [
+        {
+          "observable": "engine.Light2D.Shadows",
+          "equals": false,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "soften-edge",
+      "field": "engine.Light2D.ShadowSoftness",
+      "value": 4,
+      "expected": [
+        {
+          "observable": "engine.Light2D.ShadowSoftness",
+          "equals": 4,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 5,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "yield-light-budget",
+      "field": "engine.Light2D.Priority",
+      "value": -3,
+      "expected": [
+        {
+          "observable": "engine.Light2D.Priority",
+          "equals": -3,
+          "tolerance": 0.005,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
     }
   ],
   "reset": "reset",
   "languages": {
     "en": {
-      "title": "Light intensity",
-      "description": "A warm point light and a cool spotlight illuminate a Lit surface and an occluder.",
-      "input": "Set the warm light's Intensity to 0 and watch its contribution disappear. Reset restores it."
+      "title": "Light bench with a normal-mapped dome",
+      "description": "The warm lamp illuminates the flat panel and a copper dome on layer 1. The left square uses an unlit material. A narrow pillar casts a shadow.",
+      "input": "Switch to Spot to compare the inner and outer cone angles. Turn shadows off before trying Directional and changing Elevation. For a projected mask select Sprite and the circle cookie. Set Layers to 2 to isolate the copper dome, or lower Priority below zero to lose a slot among nine lamps."
     },
     "ru": {
-      "title": "Интенсивность света",
-      "description": "Тёплый точечный и холодный направленный источник освещают поверхность Lit и препятствие.",
-      "input": "Установите интенсивность тёплого света в 0 и посмотрите, как исчезнет его вклад. «Сброс» восстановит свет."
+      "title": "Световой стенд с картой нормалей",
+      "description": "Тёплая лампа освещает плоскую панель и медный купол на слое 1. Левый квадрат использует материал Unlit. Узкая колонна отбрасывает тень.",
+      "input": "Выберите Spot и сравните внутренний и внешний углы. Отключите тени перед выбором Directional и изменением Elevation. В режиме Sprite выберите круглую маску Cookie. Layers 2 оставит свет только на куполе. Опустите Priority ниже нуля, чтобы уступить место одной из девяти ламп."
     }
   },
   "environments": {
-    "native": {"mode": "runtime"},
-    "chromium": {"mode": "runtime"},
-    "firefox": {"mode": "runtime"}
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
   }
 }

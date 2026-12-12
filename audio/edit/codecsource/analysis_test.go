@@ -16,8 +16,7 @@ import (
 	"aego/audio/edit"
 )
 
-// Compare the bounded random-access analysis to independently decoded PCM,
-// not to RenderWindow, on actual WAV and Vorbis decoders.
+// TestAnalyzeRealWAVAndOgg compares random-access analysis with independently decoded PCM, not RenderWindow.
 func TestAnalyzeRealWAVAndOgg(t *testing.T) {
 	pcm := make([]float32, 2048*2)
 	for i := range pcm {

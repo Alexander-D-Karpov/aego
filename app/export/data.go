@@ -11,10 +11,12 @@ import (
 
 	"aego/asset"
 	"aego/core/errs"
+	"aego/core/ids"
 	"aego/core/log"
 	"aego/engine"
 	"aego/format/aetext"
 	"aego/runtime/bundle"
+	"aego/vfs/pakfs"
 )
 
 const debugSection = "debug"
@@ -56,23 +58,34 @@ func (j *job) game() bundle.Game {
 
 func (j *job) data() error {
 	art := filepath.Join(j.l.data, bundle.ArtifactsDir)
-	if err := os.MkdirAll(art, 0o755); err != nil {
+	packed := j.profile == bundle.Release
+	dir := art
+	if packed {
+		dir = j.l.data
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return errs.Wrap(err, errs.VFSIO, "cannot create the data directory")
 	}
 	idx := asset.NewIndex()
 	sizes := map[string]*bundle.Size{}
 	written := map[string]bool{}
+	var inputs []pakfs.InputFile
 	var names []string
 	var total int64
 	count := 0
+	scenes := 0
 	var failed error
 	j.files = j.files[:0]
 	j.snap.idx.Each(func(e *asset.Entry) {
 		if failed != nil || e.Missing || e.Error != "" || j.snap.exportSkip(e) {
 			return
 		}
+		if e.Kind == asset.ArtScene {
+			scenes++
+		}
 		cp := *e
 		cp.Artifacts = make([]asset.Artifact, 0, len(e.Artifacts))
+		hasPrimary := false
 		for _, a := range e.Artifacts {
 			raw, err := j.snap.files.ReadFile(a.Path)
 			if err != nil {
@@ -89,13 +102,28 @@ func (j *job) data() error {
 			}
 			s.Count++
 			if !written[name] {
-				if err := os.WriteFile(filepath.Join(art, name), raw, 0o644); err != nil {
+				path := bundle.ArtifactsDir + "/" + name
+				if packed {
+					if len(inputs) >= pakfs.MaxEntries || len(raw) > pakfs.MaxEntryBytes || total+int64(len(raw)) > pakfs.MaxTotalUncompressed {
+						failed = errs.New(errs.AssetBadArtifact, "release exceeds aepak capacity")
+						return
+					}
+					// The index retains every asset-to-artifact mapping, including aliases.
+					var owner ids.AssetID
+					if !hasPrimary && e.Kind == a.Kind {
+						owner = e.ID
+						hasPrimary = true
+					}
+					inputs = append(inputs, pakfs.InputFile{Path: path, AssetID: owner, Kind: a.Kind, Codec: pakfs.CodecFlate, Data: raw, Deps: e.Deps})
+				} else if err := os.WriteFile(filepath.Join(art, name), raw, 0o644); err != nil {
 					failed = errs.Wrap(err, errs.VFSIO, "cannot write an artifact").With(log.F("path", name))
 					return
 				}
 				written[name] = true
 				names = append(names, name)
-				j.files = append(j.files, webFile{Path: bundle.ArtifactsDir + "/" + name, Size: int64(len(raw))})
+				if !packed {
+					j.files = append(j.files, webFile{Path: path, Size: int64(len(raw))})
+				}
 				s.Bytes += int64(len(raw))
 				total += int64(len(raw))
 			}
@@ -111,7 +139,24 @@ func (j *job) data() error {
 		return failed
 	}
 	idx.Sort()
-	raw, err := bundle.EncodeData(&bundle.Data{Engine: engine.Version, Profile: j.profile, Target: j.t.String(), Game: j.game(), Index: idx})
+	archive := ""
+	if packed {
+		raw, err := pakfs.Build(inputs)
+		if err != nil {
+			return err
+		}
+		pak, err := pakfs.OpenBytes(raw)
+		if err != nil {
+			return err
+		}
+		archive = hex.EncodeToString(pak.TableHash[:]) + ".aepak"
+		if err := os.WriteFile(filepath.Join(dir, archive), raw, 0644); err != nil {
+			return errs.Wrap(err, errs.VFSIO, "cannot write release archive")
+		}
+		total = int64(len(raw))
+		j.files = append(j.files, webFile{Path: archive, Size: total, Range: scenes > 1})
+	}
+	raw, err := bundle.EncodeData(&bundle.Data{Archive: archive, Engine: engine.Version, Profile: j.profile, Target: j.t.String(), Game: j.game(), Index: idx})
 	if err != nil {
 		return err
 	}

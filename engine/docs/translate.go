@@ -211,6 +211,10 @@ func (r *Registry) LangProblems(lang string, strict bool) []Problem {
 			continue
 		}
 		t, ok := e.Translations[lang]
+		if lang == "en" {
+			// English is the source document for each translation.
+			t, ok = Translation{Source: e.Location.Source, Body: e.Body}, true
+		}
 		if !ok || t.Source == "" {
 			out = append(out, Problem{ID: e.ID, Error: strict, Message: "no " + lang + " translation (" + translationName(e.Location.Source, lang) + ")"})
 			continue

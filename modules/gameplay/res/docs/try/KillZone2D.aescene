@@ -3,20 +3,20 @@ scene version=1 {
     transform { position=[0, 0] rotation=0 scale=[1, 1] }
     component "gameplay.KillZone2D" version=1 { area=[-2, -1.5, 4, 3] tag="Other" }
     node "d6500000000000000000000000000111" name="Top" enabled=true layers=1 {
-      transform { position=[0, -1.5] rotation=0 scale=[1, 1] }
-      component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") tint=#ef4444ff size=[4, 0.12] }
+      component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") tint=#ef4444ff }
+      component "engine.Script" version=1 { script "game.demo.ZoneEdge" enabled=true { Side=0 } }
     }
     node "d6500000000000000000000000000112" name="Bottom" enabled=true layers=1 {
-      transform { position=[0, 1.5] rotation=0 scale=[1, 1] }
-      component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") tint=#ef4444ff size=[4, 0.12] }
+      component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") tint=#ef4444ff }
+      component "engine.Script" version=1 { script "game.demo.ZoneEdge" enabled=true { Side=1 } }
     }
     node "d6500000000000000000000000000113" name="Left" enabled=true layers=1 {
-      transform { position=[-2, 0] rotation=0 scale=[1, 1] }
-      component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") tint=#ef4444ff size=[0.12, 3] }
+      component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") tint=#ef4444ff }
+      component "engine.Script" version=1 { script "game.demo.ZoneEdge" enabled=true { Side=2 } }
     }
     node "d6500000000000000000000000000114" name="Right" enabled=true layers=1 {
-      transform { position=[2, 0] rotation=0 scale=[1, 1] }
-      component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") tint=#ef4444ff size=[0.12, 3] }
+      component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") tint=#ef4444ff }
+      component "engine.Script" version=1 { script "game.demo.ZoneEdge" enabled=true { Side=3 } }
     }
   }
   node "d6500000000000000000000000000102" name="Target" enabled=true layers=1 {
@@ -34,6 +34,15 @@ scene version=1 {
     component "engine.Script" version=1 {
       script "game.demo.ZoneIndicator" enabled=true { Target=node("d6500000000000000000000000000102") }
     }
+  }
+  node "d6500000000000000000000000000105" name="Other target" enabled=true layers=1 {
+    transform { position=[4, 0] rotation=0 scale=[1, 1] }
+    component "engine.Tags" version=1 { tags=["Other"] }
+    component "gameplay.Health" version=1 { max=10 }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010") tint=#0dcc40ff size=[1, 1]
+    }
+    component "engine.Script" version=1 { script "game.demo.ZoneIndicator" enabled=true { Movable=true Target=node("d6500000000000000000000000000105") } }
   }
   node "d6500000000000000000000000000104" name="Camera" enabled=true layers=1 {
     transform { position=[0, 0] rotation=0 scale=[1, 1] }

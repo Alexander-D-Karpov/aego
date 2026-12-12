@@ -1,0 +1,8 @@
+prefab version=1 {
+  node "d6400000000000000000000000000107" name="Pulse" enabled=true layers=1 {
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010") tint=#38bdf8ff size=[1, 1] order=2
+    }
+    component "gameplay.Lifetime" version=1 { seconds=0.5 }
+  }
+}

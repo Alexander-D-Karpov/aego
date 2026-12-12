@@ -1,0 +1,4 @@
+tileset version=1 tileWidth=1 tileHeight=1 nextTileID=2 {
+ sources=[asset("ae900000000000000000000000000010")]
+ tile id=1 { name="Wall" sprite=asset("ae900000000000000000000000000010") }
+}

@@ -60,14 +60,15 @@ const (
 )
 
 type Field struct {
-	Packed     bool
-	Slot, Lane int
-	Name       string
-	Kind       shader.Kind
-	Default    Parameter
-	Min        float32
-	Max        float32
-	Bounded    bool
+	Packed          bool
+	Slot, Lane      int
+	Name            string
+	Kind            shader.Kind
+	Default         Parameter
+	Min             float32
+	Max             float32
+	Bounded         bool
+	materialUniform bool
 }
 
 type Descriptor struct {
@@ -198,6 +199,12 @@ func finite(v float32) bool { return !math.IsNaN(float64(v)) && !math.IsInf(floa
 func (f *Field) Validate(p Parameter) error {
 	if p.Name != f.Name {
 		return fmt.Errorf("expected parameter %s, got %q", f.Name, p.Name)
+	}
+	if f.materialUniform && f.Kind == shader.KindInt && p.Kind == f.Kind {
+		if f.Bounded && (float64(p.Integer) < float64(f.Min) || float64(p.Integer) > float64(f.Max)) {
+			return fmt.Errorf("custom parameter %s out of range", p.Name)
+		}
+		return nil
 	}
 	_, err := f.pack(p)
 	return err

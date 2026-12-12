@@ -18,6 +18,7 @@ import (
 
 	"aego/app/playground"
 	"aego/contracts/persistence"
+	"aego/core/mathx"
 	"aego/engine"
 	"aego/engine/docs/democheck"
 	"aego/gpu"
@@ -95,6 +96,9 @@ func (r *nativeTryRunner) Open(ctx context.Context, c democheck.Contract, env st
 		a.Close()
 		return nil, err
 	}
+	// SDL can deliver the initial desktop cursor position when the window opens.
+	// Park the pointer outside the Inspector so its delayed tooltips cannot cover the Game View.
+	a.e.Input().ApplyMouseMove(mathx.Vec2{X: -1, Y: -1}, mathx.Vec2{})
 	if err := instance.waitPersist(ctx); err != nil {
 		release()
 		a.Close()
@@ -105,13 +109,14 @@ func (r *nativeTryRunner) Open(ctx context.Context, c democheck.Contract, env st
 }
 
 type nativeTryInstance struct {
-	app           *App
-	contract      democheck.Contract
-	identity      string
-	captures      int
-	observations  int
-	persist       persistCycleEvents
-	onPersistWait func(*nativeTryInstance)
+	app             *App
+	contract        democheck.Contract
+	identity        string
+	captures        int
+	observations    int
+	persist         persistCycleEvents
+	onPersistWait   func(*nativeTryInstance)
+	expectedWarning *warningCheck
 }
 
 func warmupFrames(c democheck.Contract) int {
@@ -141,12 +146,12 @@ func (p *nativeTryInstance) advance(ctx context.Context, frames int, keys []stri
 	world := p.app.session.Controller().World()
 	// Persist replaces the world; waitPersist checks two ticks after the load.
 	if world == nil || (world.Time.Tick() < 2 && p.contract.ComponentID != "save.Persist") {
-		return fmt.Errorf("Try runtime did not advance at least two fixed simulation steps")
+		return fmt.Errorf("Try runtime did not advance at least two fixed simulation steps: state=%+v, log=%v", p.app.session.State(), p.app.lines)
 	}
 	if p.contract.ComponentID == "save.Persist" {
 		p.persist.record(p.app.lines)
 	}
-	if messages := errorsOf(p.app); len(messages) != 0 {
+	if messages := errorsExcept(p.app, p.expectedWarning); len(messages) != 0 {
 		return fmt.Errorf("Try runtime reported: %s", strings.Join(messages, "; "))
 	}
 	return nil
@@ -200,13 +205,21 @@ func (p *nativeTryInstance) waitPersist(ctx context.Context) error {
 }
 
 func (p *nativeTryInstance) Observe(ctx context.Context) (democheck.Observation, error) {
+	return p.observe(ctx, p.contract.Actions)
+}
+
+func (p *nativeTryInstance) ObserveAction(ctx context.Context, action democheck.Action) (democheck.Observation, error) {
+	return p.observe(ctx, []democheck.Action{action})
+}
+
+func (p *nativeTryInstance) observe(ctx context.Context, actions []democheck.Action) (democheck.Observation, error) {
 	if err := ctx.Err(); err != nil {
 		return democheck.Observation{}, err
 	}
 	var fields []string
 	seen := map[string]bool{}
 	visual := false
-	for _, action := range p.contract.Actions {
+	for _, action := range actions {
 		visual = visual || action.Visual != nil
 		for _, expected := range action.Expected {
 			if !seen[expected.Observable] {
@@ -282,7 +295,24 @@ func (p *nativeTryInstance) Action(ctx context.Context, action democheck.Action)
 	if err := p.beginPersist(); err != nil {
 		return err
 	}
-	if action.ScriptToggle != nil {
+	warn := warningCheck{message: action.ExpectedWarning}
+	p.expectedWarning = &warn
+	defer func() { p.expectedWarning = nil }()
+	check := func() error {
+		if err := p.waitPersist(ctx); err != nil {
+			return err
+		}
+		if warn.message != "" && !warn.seen {
+			return fmt.Errorf("expected warning was not emitted: %s", warn.message)
+		}
+		return nil
+	}
+	if action.Author != "" {
+		req, _ := json.Marshal(map[string]string{"operation": action.Author})
+		if r := p.app.Call("tileAuthor", req); r.Error != "" {
+			return fmt.Errorf("tileAuthor: %s", r.Error)
+		}
+	} else if action.ScriptToggle != nil {
 		if action.ScriptToggle.Enabled == nil {
 			return fmt.Errorf("invalid script attachment action")
 		}
@@ -298,25 +328,7 @@ func (p *nativeTryInstance) Action(ctx context.Context, action democheck.Action)
 		if !ok || field == "" {
 			return fmt.Errorf("unsupported action field: %s", action.Field)
 		}
-		var value any
-		if err := json.Unmarshal(action.Value, &value); err != nil {
-			return fmt.Errorf("invalid action value: %w", err)
-		}
-		switch value := value.(type) {
-		case float64, string:
-		case []any:
-			if len(value) > 64 {
-				return fmt.Errorf("action string list is too long")
-			}
-			for _, item := range value {
-				if _, ok := item.(string); !ok {
-					return fmt.Errorf("action list contains a non-string value")
-				}
-			}
-		default:
-			return fmt.Errorf("action value is not a number, string or string list")
-		}
-		request, err := json.Marshal(map[string]any{"component": p.contract.ComponentID, "field": field, "value": value})
+		request, err := json.Marshal(map[string]any{"component": p.contract.ComponentID, "field": field, "value": action.Value})
 		if err != nil {
 			return err
 		}
@@ -335,7 +347,7 @@ func (p *nativeTryInstance) Action(ctx context.Context, action democheck.Action)
 		}
 	}
 	if len(action.Inputs) != 0 && action.Frames == 0 && len(action.Keys) == 0 {
-		return p.waitPersist(ctx)
+		return check()
 	}
 	frames := action.Frames
 	if frames == 0 {
@@ -344,7 +356,7 @@ func (p *nativeTryInstance) Action(ctx context.Context, action democheck.Action)
 	if err := p.advance(ctx, frames, action.Keys); err != nil {
 		return err
 	}
-	return p.waitPersist(ctx)
+	return check()
 }
 
 func (p *nativeTryInstance) Reset(ctx context.Context, action string) error {

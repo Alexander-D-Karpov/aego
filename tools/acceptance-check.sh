@@ -34,7 +34,7 @@ if [[ "$mode" == component-try ]]; then
   export AEGO_DEMOCHECK_REPORT="$report" AEGO_DEMOCHECK_EVIDENCE="$evidence" AEGO_DEMOCHECK_ENFORCE=1
   export SDL_VIDEO_DRIVER="${SDL_VIDEODRIVER:-offscreen}"
   set +e
-  go test -tags aego_editor,aego_gltest -count=1 -timeout=45m -run '^TestComponentContractsAcrossNativeAndChromium$' -v ./app/docsview 2>&1 | tee "$report.log"
+  go test -tags aego_editor,aego_gltest -count=1 -timeout=2h -run '^TestComponentContractsAcrossNativeAndChromium$' -v ./app/docsview 2>&1 | tee "$report.log"
   code=$?
   set -e
   printf '%s\n' "$code" > "$report.test.exit"

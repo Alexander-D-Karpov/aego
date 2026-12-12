@@ -1,6 +1,4 @@
-// Package gpupreview presents immutable Art Core snapshots with Aego's existing
-// runtime renderer, lighting and CPU particles. It owns no authoring state,
-// commands, history or file-system access.
+// Package gpupreview renders immutable Art snapshots without authoring state, history or filesystem access.
 package gpupreview
 
 import (
@@ -33,10 +31,7 @@ func previewID(document string, frame art.ID, channel art.Channel, kind string) 
 	return ids.AssetID{Hi: binary.BigEndian.Uint64(h[:8]), Lo: binary.BigEndian.Uint64(h[8:16])}
 }
 
-// surfaceChannels indexes cels once, preserving the renderer's channel order and
-// counting each frame/channel only once even when several layers contain it.
-// Info comes from a validated Art document; enforce the existing expanded-pixel
-// budget before rendering or allocating any frame-sized surface.
+// surfaceChannels indexes each frame/channel once in renderer order and enforces the expanded-pixel budget before allocation.
 func surfaceChannels(i art.Info) (map[art.ID][]art.Channel, error) {
 	const (
 		normal = 1 << iota
@@ -83,8 +78,7 @@ func prepare(data []byte) (*prepared, error) {
 	if err != nil {
 		return nil, err
 	}
-	// Rendered textures and Info are detached copies. Once preparation ends,
-	// the decoded authoring document and its tiled pixels are no longer needed.
+	// Rendered textures and Info are detached, so the decoded document can close after preparation.
 	defer d.Close()
 	i := d.Info()
 	channels, err := surfaceChannels(i)

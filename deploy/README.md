@@ -35,3 +35,7 @@ an independently verified rollback before any production change.
 builds from the server checkout, and prunes images. Do not run it against a
 checkout or Docker installation containing data that must be preserved. The
 watcher only checks its configured CI statuses, not all Studio release gates.
+
+### Component Try after publication
+
+Run the same component scenarios against the published English and Russian pages from the verified release checkout. Set `AEGO_TRY_DEPLOYED_ORIGIN=https://aego.akarpov.ru` and run `tools/acceptance-check.sh component-try` in the prepared display environment with `AEGO_TRY_SITE` pointing at the verified site directory. Use fresh `AEGO_DEMOCHECK_REPORT` and `AEGO_DEMOCHECK_EVIDENCE` paths for the production results. The runner compares the published build manifest, registry, Go JavaScript support file and WASM to the local artifacts before opening the catalog. The evidence includes the origin and browser versions.

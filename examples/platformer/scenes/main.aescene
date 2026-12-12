@@ -983,7 +983,7 @@ scene version=1 {
   }
   node "3d3ab9e6394753f8e61788bb61fa7f41" name="Ground5" enabled=true layers=1 {
     transform {
-      position=[61, 4]
+      position=[63, 4]
       rotation=0
       scale=[1, 1]
     }
@@ -994,7 +994,7 @@ scene version=1 {
       order=0
       tint=#55606eff
       origin=[0.5, 0.5]
-      size=[14, 1]
+      size=[18, 1]
       flipX=false
       flipY=false
       blend=premultiplied
@@ -1020,13 +1020,13 @@ scene version=1 {
       friction=0.6
       restitution=0
       density=1
-      points=[[-7, 1.5], [-7, -0.5], [7, -0.5], [7, -14]]
+      points=[[-9, 1.5], [-9, -0.5], [9, -0.5], [9, -14]]
       loop=false
       oneSided=false
     }
     component "engine.LightOccluder2D" version=1 {
       source=polygon
-      polygon=[[-7, -0.5], [7, -0.5], [7, 0.5], [-7, 0.5]]
+      polygon=[[-9, -0.5], [9, -0.5], [9, 0.5], [-9, 0.5]]
       closed=true
       cullMode=none
       layers=1
@@ -1751,6 +1751,101 @@ scene version=1 {
       flipY=false
       blend=premultiplied
       filter=nearest
+    }
+  }
+  node "d2000000000000000000000000000001" name="StartSpawn" enabled=true layers=1 {
+    transform {
+      position=[-13, 2.9]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "tiles.SpawnPoint2D" version=1 {
+      spawnID="default"
+    }
+  }
+  node "d2000000000000000000000000000002" name="CavernPortal" enabled=true layers=1 {
+    transform {
+      position=[69.5, 2.6]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("4edc36386142858b37ec9a6acac30d1a")
+      layer=0
+      order=2
+      tint=#ffffffff
+      origin=[0.5, 0.5]
+      size=[1.7, 1.7]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=linear
+    }
+    component "animation.AnimationPlayer" version=1 {
+      clip=asset("94cced3c9e4090462f28c347aacdab93")
+      playOnStart=true
+      speed=1
+      loop=clip
+      timeDomain=game
+    }
+    component "tiles.Portal2D" version=1 {
+      targetScene=asset("1e577dfb83b59d193381f5779a923364")
+      targetInstance="cavern"
+      targetSpawn="entry"
+      transition="fade"
+    }
+  }
+  node "d2000000000000000000000000000003" name="CavernStreamArea" enabled=true layers=1 {
+    transform {
+      position=[74, 2]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "tiles.StreamingArea2D" version=1 {
+      targetScene=asset("d2011000000000000000000000000001")
+      targetInstance="foundry-entrance"
+      bounds=[-4, -6, 8, 12]
+      loadMargin=2.5
+      unloadMargin=8
+      keepLoaded=false
+    }
+  }
+  node "d2000000000000000000000000000004" name="CavernApproach" enabled=true layers=1 {
+    transform {
+      position=[71.5, 0]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "tiles.SceneInstance" version=1 {
+      scene=asset("d2011000000000000000000000000001")
+      instanceID="foundry-entrance"
+      loadMode=streamed
+      keepLoaded=false
+    }
+  }
+  node "d2000000000000000000000000000005" name="FoundryArchPoly" enabled=true layers=1 {
+    transform {
+      position=[71, -1.5]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "tiles.PolygonMesh2D" version=1 {
+      vertices=[{ id=1 position=[-0.5, -0.5] uv=[0, 0] color=#ffffffff }, { id=2 position=[0.5, -0.5] uv=[1, 0] color=#ffffffff }, { id=3 position=[0.5, 0.5] uv=[1, 1] color=#ffffffff }, { id=4 position=[-0.5, 0.5] uv=[0, 1] color=#ffffffff }]
+      generateCollision=false
+      nextVertexID=5
+    }
+  }
+  node "d2000000000000000000000000000006" name="FoundryCableSpline" enabled=true layers=1 {
+    transform {
+      position=[71, -2.5]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "tiles.SplineMesh2D" version=1 {
+      curve={ points=[{ position=[-1, 0] in=[-0.25, 0] out=[0.25, 0] mode=mirrored }, { position=[1, 0] in=[-0.25, 0] out=[0.25, 0] mode=mirrored }] closed=false subdivisions=16 }
+      width=0.25
+      miterLimit=2
+      generateCollision=false
     }
   }
 }

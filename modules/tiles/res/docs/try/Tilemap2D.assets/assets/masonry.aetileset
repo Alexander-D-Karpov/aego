@@ -1,0 +1,5 @@
+tileset version=1 tileWidth=16 tileHeight=16 nextTileID=3 {
+ sources=[asset("aef20000000000000000000000000003")]
+ tile id=1 { name="Masonry" sprite=asset("aef20000000000000000000000000003") }
+ tile id=2 { name="Overhanging beam" sprite=asset("ae900000000000000000000000000010") offset=[-32,0] }
+}

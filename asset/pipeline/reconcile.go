@@ -149,12 +149,7 @@ func (p *Pipeline) audit() {
 		if e.Missing || strings.Contains(e.Source, ":") || p.byID[e.ID] != nil {
 			return
 		}
-		// putSubs records the owning source as the first dependency. Some
-		// importers derive sub-asset IDs without listing them in .meta, so a
-		// fresh scan cannot know all of them until the owner has been imported.
-		// After import, only its registered sub-assets qualify at the next audit.
-		// A path match alone is insufficient: the source's identity might have
-		// changed, or its metadata might no longer be readable.
+		// Sub-asset IDs can appear only after import; audit requires registered ownership and readable source identity, not path alone.
 		if p.files[e.Source] && len(e.Deps) > 0 {
 			owner := p.byID[e.Deps[0]]
 			if owner != nil && owner.path == e.Source && (owner.key == "" || p.subs[e.ID] == owner) {

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"aego/core/mathx"
+	"aego/engine/module"
 	"aego/render/view"
 	"aego/scene"
 	"aego/schema"
@@ -203,5 +204,56 @@ func TestFollowSnapsOnTeleport(t *testing.T) {
 	s.UpdateTransforms()
 	if v := frame(svc, cam); v.Camera.Position.X <= 100 || v.Camera.Position.X >= 103 {
 		t.Fatalf("a short move is damped: %v", v.Camera.Position.X)
+	}
+}
+
+func TestCameraZoneMatchesTransformedOutline(t *testing.T) {
+	area := mathx.Rect{X: -2, Y: -0.5, W: 4, H: 1}
+	for _, scale := range []mathx.Vec2{mathx.V2(2, 1), mathx.V2(-2, 1)} {
+		m := mathx.Mat3TRS(mathx.V2(4, -3), 0.7853982, scale)
+		for _, tc := range []struct {
+			local  mathx.Vec2
+			inside bool
+		}{
+			{mathx.V2(1.9, 0.4), true}, {mathx.V2(0, 1), false},
+		} {
+			if got := zoneContains(m, area, m.Apply(tc.local)); got != tc.inside {
+				t.Fatalf("scale %v, point %v: inside %v", scale, tc.local, got)
+			}
+		}
+	}
+	if zoneContains(mathx.Mat3TRS(mathx.Vec2{}, 0, mathx.V2(0, 1)), area, mathx.Vec2{}) {
+		t.Fatal("collapsed zone activated")
+	}
+}
+
+func TestZoneReferencesOnlyFallBackWhenEmpty(t *testing.T) {
+	sc := newScene(t)
+	zone := vcam(sc, "zone camera", mathx.Vec2{}, 0, 0)
+	followed := sc.Create(sc.Root(), "follow target")
+	removed := sc.Create(sc.Root(), "removed target")
+	z := DefaultZone()
+	z.Camera = scene.RefTo(sc, followed)
+	z.Target = scene.RefTo(sc, removed)
+	f := scene.Add[CameraFollow2D](sc, zone)
+	f.Target = scene.RefTo(sc, followed)
+	sc.Flush()
+	ctx := module.ValidateContext{Scene: sc, Node: zone}
+	if ds := validateZone(ctx, &z); len(ds) != 1 || ds[0].Code != CodeNoCamera {
+		t.Fatalf("wrong camera type: %+v", ds)
+	}
+	z.Camera.Clear()
+	if ds := validateZone(ctx, &z); len(ds) != 0 || zoneCamera(sc, zone, &z) != zone {
+		t.Fatalf("local virtual camera: %+v", ds)
+	}
+	svc := NewService(sc, nil)
+	sc.Destroy(removed)
+	sc.Flush()
+	if _, ok := svc.zoneTarget(&z, zone); ok {
+		t.Fatal("missing explicit target activated the zone")
+	}
+	z.Target.Clear()
+	if h, ok := svc.zoneTarget(&z, zone); !ok || h != followed {
+		t.Fatal("empty Target did not use the camera follow target")
 	}
 }

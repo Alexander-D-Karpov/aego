@@ -18,10 +18,7 @@ import (
 	"aego/project"
 )
 
-// A stable, project-local recovery identity lets a later editor session offer
-// the previous blank drawing explicitly. It is never published as an asset ID.
-// An actual indexed asset using this value blocks the blank rather than being
-// confused with it. Recovery files remain in the project's existing directory.
+// artWorkspaceBlankID identifies project-local recovery, never a published asset; a real asset collision blocks the blank.
 var artWorkspaceBlankID = ids.AssetID{Hi: 0xe49fba64808b3ec1, Lo: 0x8b53129d8c996c02}
 
 type blankArtDraft struct {
@@ -53,7 +50,7 @@ func newWorkspaceBlank(ed *context.Editor) (*blankArtDraft, error) {
 		return nil, err
 	}
 	b.doc = doc
-	pixels, err := art.New(32, 32, art.RGBA, art.DefaultLimits())
+	pixels, err := art.New(64, 64, art.RGBA, art.DefaultLimits())
 	if err != nil {
 		_ = b.docs.CloseAsset(doc.Asset, false)
 		return nil, err

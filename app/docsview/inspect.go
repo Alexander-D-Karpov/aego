@@ -54,7 +54,7 @@ func (a *App) inspectTry(component string, fields, dependencies []string) (*Insp
 		return nil, fmt.Errorf("selected node does not have %s", component)
 	}
 	st := a.session.State()
-	out := &Inspection{Components: []string{td.FullName}, Observables: map[string]any{}, RuntimeExecuting: st.Running && !st.Paused && st.Frames > 0}
+	out := &Inspection{Components: []string{td.FullName}, Observables: map[string]any{}, RuntimeExecuting: st.Running && !st.Held && st.Frames > 0}
 	seen := make(map[string]bool, len(dependencies))
 	for _, dep := range dependencies {
 		if seen[dep] {
@@ -73,6 +73,18 @@ func (a *App) inspectTry(component string, fields, dependencies []string) (*Insp
 		}
 		resolved := false
 		switch kind {
+		case asset.ArtScene:
+			if raw, ok := a.loader.Scene(id); ok {
+				_, err := sceneio.PrepareScene(raw, id.String())
+				resolved = err == nil
+			}
+		case asset.ArtData:
+			_, resolved = a.loader.Data(id)
+		case asset.ArtTileSet:
+			if raw, ok := a.loader.TileSet(id); ok {
+				_, err := asset.DecodeTileSet(raw)
+				resolved = err == nil
+			}
 		case asset.ArtMesh:
 			_, resolved = a.loader.Mesh(id)
 		case asset.ArtTexture, asset.ArtSpriteRegion, asset.ArtAtlasPage:
@@ -261,19 +273,7 @@ func (a *App) inspectTry(component string, fields, dependencies []string) (*Insp
 		if err != nil {
 			return nil, err
 		}
-		switch v.Kind {
-		case schema.KindBool:
-			out.Observables[observable] = v.I != 0
-		case schema.KindInt32, schema.KindInt64, schema.KindEnum:
-			out.Observables[observable] = v.I
-		case schema.KindFloat32, schema.KindFloat64:
-			out.Observables[observable] = v.F
-		case schema.KindString:
-			out.Observables[observable] = v.S
-		case schema.KindList:
-			if fd.Elem != schema.KindString {
-				return nil, fmt.Errorf("observable list kind %v is not supported", fd.Elem)
-			}
+		if v.Kind == schema.KindList && fd.Elem == schema.KindString {
 			list := make([]string, len(v.List))
 			for i, item := range v.List {
 				if item.Kind != schema.KindString {
@@ -282,9 +282,13 @@ func (a *App) inspectTry(component string, fields, dependencies []string) (*Insp
 				list[i] = item.S
 			}
 			out.Observables[observable] = list
-		default:
-			return nil, fmt.Errorf("observable kind %v is not supported", v.Kind)
+			continue
 		}
+		value, err := scalarValue(sc.Registry(), v, "")
+		if err != nil {
+			return nil, err
+		}
+		out.Observables[observable] = value
 	}
 	return out, nil
 }

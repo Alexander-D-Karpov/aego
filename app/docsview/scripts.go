@@ -15,11 +15,12 @@ import (
 )
 
 type scriptHost struct {
-	reg   *bind.Registry
-	types *scene.Types
-	man   *module.Manifest
-	log   *log.Logger
-	mods  []*bytecode.Module
+	onComponentCall func(scene.NodeHandle, string)
+	reg             *bind.Registry
+	types           *scene.Types
+	man             *module.Manifest
+	log             *log.Logger
+	mods            []*bytecode.Module
 }
 
 // use makes mods the scripts of the next scene and publishes their types, so the scene keeps their fields.
@@ -36,7 +37,7 @@ func (h *scriptHost) Errors() int {
 }
 
 func (h *scriptHost) Attach(w *engine.World, s *scene.Scene) (func(), error) {
-	rt := scriptruntime.New(scriptruntime.Options{Bindings: h.reg, Schema: h.types.Schema(), Log: h.log, VM: playmods.SandboxVM()})
+	rt := scriptruntime.New(scriptruntime.Options{Bindings: h.reg, OnComponentCall: h.onComponentCall, Schema: h.types.Schema(), Log: h.log, VM: playmods.SandboxVM()})
 	if err := rt.Link(h.mods); err != nil {
 		rt.Close()
 		return nil, err

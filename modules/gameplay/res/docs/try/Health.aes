@@ -3,6 +3,8 @@ package demo
 import (
     "aego/debug"
     "aego/input"
+    "aego/log"
+    "aego/scene"
 )
 
 // Player walks with A/D, jumps with Space and strikes with J.
@@ -44,25 +46,55 @@ script Dummy {
     var flash float
     var shown int
     var died Connection
+    var healed Connection
+    var revived Connection
     var hurt Connection
 
     func Ready() {
         hp := node.Get<Health>()
         died = hp.Died.Connect(OnDied)
         hurt = hp.Damaged.Connect(OnDamaged)
+        healed = hp.Healed.Connect(OnHealed)
+        revived = hp.Revived.Connect(OnRevived)
     }
 
     func OnDied(source NodeRef) {
+        log.Info("Dummy · Health.Died")
         wait = 1
     }
 
     func OnDamaged(amount int, source NodeRef) {
+        log.Info("Dummy · Health.Damaged (" + string(amount) + ")")
         shown = amount
         flash = 1
     }
 
+    func OnHealed(amount int) {
+        log.Info("Dummy · Health.Healed (" + string(amount) + ")")
+    }
+
+    func OnRevived() {
+        log.Info("Dummy · Health.Revived")
+    }
+
     func Update(dt float) {
         hp := node.Get<Health>()
+        if input.KeyPressed(input.KeyI) {
+            hp.Damage(1, node)
+        }
+        if input.KeyPressed(input.KeyH) {
+            hp.Heal(1)
+        }
+        if input.KeyPressed(input.KeyK) {
+            hp.Kill(node)
+        }
+        if input.KeyPressed(input.KeyR) {
+            wait = 0
+            hp.Revive(3)
+        }
+        if input.KeyPressed(input.KeyP) {
+            hp.SetInvulnerable(1)
+        }
         if wait > 0 {
             wait -= dt
             if wait <= 0 {
@@ -75,6 +107,45 @@ script Dummy {
         if flash > 0 {
             flash -= dt
             debug.Text(Vec2{p.X + 0.6, p.Y - 1.6 - (1 - flash) * 0.5}, "-" + string(shown), Color{1, 0.45, 0.3, 1})
+        }
+    }
+}
+
+script TestStrike {
+    func Update(dt float) {
+        if input.KeyPressed(input.KeyB) {
+            node.Get<Hitbox2D>().Pulse()
+        }
+    }
+}
+
+script TrialStation {
+    @export var Dummy NodeRef
+    @export var Target AssetRef<Prefab>
+    var last NodeRef
+    var launched bool
+
+    func Update(dt float) {
+        if input.KeyPressed(input.KeyT) && Dummy.IsAlive() {
+            if !launched || !last.IsAlive() || !last.Enabled() {
+                last = scene.Spawn(Target, Vec2{1, -1})
+            }
+            launched = true
+            hp := last.Get<Health>()
+            source := Dummy.Get<Health>()
+            hp.DestroyOnDeath = source.DestroyOnDeath
+            hp.DespawnOnDeath = source.DespawnOnDeath
+            hp.Revive(1)
+            hp.Kill(node)
+        }
+        if launched {
+            if !last.IsAlive() {
+                node.SetPosition(Vec2{2, -2})
+            } else if !last.Enabled() {
+                node.SetPosition(Vec2{-2, -2})
+            } else {
+                node.SetPosition(Vec2{0, -2})
+            }
         }
     }
 }

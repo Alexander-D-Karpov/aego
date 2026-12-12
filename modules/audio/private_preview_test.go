@@ -53,8 +53,7 @@ func TestPrivatePreviewUsesCandidateWithoutChangingSharedCache(t *testing.T) {
 			if err := m.PreviewArtifact(id, candidate, true); err != nil {
 				t.Fatal("could not start private preview", err)
 			}
-			// The module must not retain caller-owned bytes, including while a
-			// stream feeder is using the payload on another goroutine.
+			// The module must not retain caller-owned bytes, even while a feeder is running.
 			for i := range candidate {
 				candidate[i] = 0
 			}

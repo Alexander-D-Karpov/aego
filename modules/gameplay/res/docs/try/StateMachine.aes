@@ -1,13 +1,58 @@
 package demo
 
-// These are real state-machine hooks: the color changes when the machine
-// enters a state, not by reading or mirroring its editable Initial field.
+import (
+    "aego/debug"
+    "aego/input"
+)
+
 script StateIndicator {
+    var changed Connection
+    var transitions int
+    var lastFrom int
+    var lastTo int
+    var rejected bool
+
+    func Ready() {
+        changed = node.Get<StateMachine>().Changed.Connect(OnChanged)
+    }
+
+    func OnChanged(oldIndex int, newIndex int) {
+        transitions += 1
+        lastFrom = oldIndex
+        lastTo = newIndex
+    }
+
+    func Update(dt float) {
+        sm := node.Get<StateMachine>()
+        if input.KeyPressed(input.KeySpace) {
+            if sm.Is("Idle") {
+                rejected = !sm.Go("Run")
+            } else {
+                rejected = !sm.Go("Idle")
+            }
+        }
+        if input.KeyPressed(input.KeyS) {
+            rejected = !sm.Go("Stunned")
+        }
+        white := Color{1, 1, 1, 1}
+        debug.Text(Vec2{-3, -2.5}, sm.Previous + " > " + sm.Current + " [" + string(sm.Index) + "]", white)
+        debug.Text(Vec2{-3, 2}, string(int(sm.TimeIn())) + " s", white)
+        if transitions > 0 {
+            debug.Text(Vec2{-3, 3}, "Changed(" + string(lastFrom) + ", " + string(lastTo) + ") x " + string(transitions), white)
+        }
+        if rejected {
+            debug.Text(Vec2{-3, 4}, "Go = false", white)
+        }
+    }
+
     func EnterIdle() {
         node.Get<SpriteRenderer>().Tint = Color{1, 0.5, 0.05, 1}
     }
 
     func EnterRun() {
         node.Get<SpriteRenderer>().Tint = Color{0.05, 0.8, 0.25, 1}
+    }
+    func EnterStunned() {
+        node.Get<SpriteRenderer>().Tint = Color{0.6, 0.2, 0.9, 1}
     }
 }

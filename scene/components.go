@@ -116,6 +116,16 @@ func (s *Scene) SetProperty(h NodeHandle, t schema.TypeID, f schema.FieldID, v s
 	if fd.Flags.Has(schema.FlagReadOnly) {
 		return errs.New(errs.SceneReadOnly, "field is read-only", log.F("field", fd.Name))
 	}
+	if td.CheckEdit != nil {
+		candidate := td.New()
+		td.CloneInto(candidate, p)
+		if err := fd.Set(candidate, v); err != nil {
+			return err
+		}
+		if err := td.CheckEdit(candidate); err != nil {
+			return err
+		}
+	}
 	if err := fd.Set(p, v); err != nil {
 		return err
 	}

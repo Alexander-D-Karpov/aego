@@ -4,18 +4,233 @@
   "demoID": "physics.RevoluteJoint2D.motor-speed",
   "documentID": "physics.RevoluteJoint2D",
   "scene": "physics.RevoluteJoint2D/try",
-  "identity": "4e2824d83b4094c5b41586ad1ea7c50ff8e307c6d46afc9e1a98e848aea1e491",
-  "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["physics.RevoluteJoint2D.Speed"],
-  "actions": [{
-    "id": "turn-motor", "field": "physics.RevoluteJoint2D.Speed", "value": 6,
-    "expected": [{"observable": "physics.RevoluteJoint2D.Speed", "equals": 6, "changes": true}],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "337a9fb1a7edb9cf6e293d34cf37114289bd8d07a1dc565477b4e7756afc195d",
+  "dependencies": [
+    "ae900000000000000000000000000010"
+  ],
+  "editableFields": [
+    "physics.RevoluteJoint2D.Target",
+    "physics.RevoluteJoint2D.Anchor",
+    "physics.RevoluteJoint2D.EnableLimit",
+    "physics.RevoluteJoint2D.Lower",
+    "physics.RevoluteJoint2D.Upper",
+    "physics.RevoluteJoint2D.EnableMotor",
+    "physics.RevoluteJoint2D.Speed",
+    "physics.RevoluteJoint2D.MaxTorque",
+    "physics.RevoluteJoint2D.CollideConnected"
+  ],
+  "actions": [
+    {
+      "id": "attach-auxiliary-pivot",
+      "field": "physics.RevoluteJoint2D.Target",
+      "value": "d3500000000000000000000000000008",
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "physics.RevoluteJoint2D.Target",
+          "equals": "d3500000000000000000000000000008",
+          "changes": true
+        },
+        {
+          "observable": "physics.RevoluteJoint2D.Physics.Contacts",
+          "equals": 1,
+          "tolerance": 0
+        }
+      ]
+    },
+    {
+      "id": "move-hinge",
+      "field": "physics.RevoluteJoint2D.Anchor",
+      "value": [
+        -1,
+        0
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "physics.RevoluteJoint2D.Anchor",
+          "equals": [
+            -1,
+            0
+          ],
+          "changes": true
+        },
+        {
+          "observable": "physics.RevoluteJoint2D.Physics.AnchorBX",
+          "equals": -1,
+          "tolerance": 0.01
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "swing-past-stop",
+      "field": "physics.RevoluteJoint2D.EnableLimit",
+      "value": false,
+      "frames": 64,
+      "expected": [
+        {
+          "observable": "physics.RevoluteJoint2D.EnableLimit",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "physics.RevoluteJoint2D.Physics.JointAngle",
+          "equals": 2,
+          "tolerance": 0.08
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "reverse-stop",
+      "field": "physics.RevoluteJoint2D.Lower",
+      "value": -0.2,
+      "frames": 30,
+      "expected": [
+        {
+          "observable": "physics.RevoluteJoint2D.Lower",
+          "equals": -0.2,
+          "changes": true,
+          "tolerance": 1e-06
+        },
+        {
+          "observable": "physics.RevoluteJoint2D.Physics.JointAngle",
+          "equals": -0.2,
+          "tolerance": 0.05
+        }
+      ],
+      "keys": [
+        "L"
+      ]
+    },
+    {
+      "id": "forward-stop",
+      "field": "physics.RevoluteJoint2D.Upper",
+      "value": 0.25,
+      "frames": 45,
+      "expected": [
+        {
+          "observable": "physics.RevoluteJoint2D.Upper",
+          "equals": 0.25,
+          "changes": true
+        },
+        {
+          "observable": "physics.RevoluteJoint2D.Physics.JointAngle",
+          "equals": 0.25,
+          "tolerance": 0.04
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "release-motor",
+      "field": "physics.RevoluteJoint2D.EnableMotor",
+      "value": false,
+      "frames": 12,
+      "expected": [
+        {
+          "observable": "physics.RevoluteJoint2D.EnableMotor",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "physics.RevoluteJoint2D.Physics.AngularVelocity",
+          "equals": 0,
+          "tolerance": 0.01
+        }
+      ]
+    },
+    {
+      "id": "reverse-motor",
+      "field": "physics.RevoluteJoint2D.Speed",
+      "value": -2,
+      "frames": 15,
+      "expected": [
+        {
+          "observable": "physics.RevoluteJoint2D.Speed",
+          "equals": -2,
+          "changes": true
+        },
+        {
+          "observable": "physics.RevoluteJoint2D.Physics.AngularVelocity",
+          "equals": 2,
+          "tolerance": 0.02
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "remove-torque",
+      "field": "physics.RevoluteJoint2D.MaxTorque",
+      "value": 0,
+      "frames": 12,
+      "expected": [
+        {
+          "observable": "physics.RevoluteJoint2D.MaxTorque",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "physics.RevoluteJoint2D.Physics.AngularVelocity",
+          "equals": 0,
+          "tolerance": 0.01
+        }
+      ]
+    },
+    {
+      "id": "detect-hinge-contact",
+      "field": "physics.RevoluteJoint2D.CollideConnected",
+      "value": true,
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "physics.RevoluteJoint2D.CollideConnected",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "physics.RevoluteJoint2D.Physics.Contacts",
+          "equals": 1,
+          "tolerance": 0
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Drive a revolute joint", "description": "The cyan arm is a dynamic body pinned to the gray static pivot. Its enabled motor initially targets zero speed.", "input": "Set Speed to 6 radians per second. The real joint motor rotates the body around the pivot. Reset returns it to rest."},
-    "ru": {"title": "Мотор вращательного шарнира", "description": "Голубой рычаг — динамическое тело, прикреплённое к серой неподвижной опоре. Включённый мотор сначала поддерживает нулевую скорость.", "input": "Установите Speed в 6 радиан в секунду. Настоящий мотор шарнира повернёт тело вокруг опоры. «Сброс» вернёт его в покой."}
+    "en": {
+      "title": "Motorized gate",
+      "description": "A cyan gate turns around the silver pivot. Its travel stops at the two angular limits. Positive motor speed rotates the gate relative to its support.",
+      "input": "Change Speed to reverse the drive, disable the limits for continuous motion, or press J and L to spin the gate in opposite directions. Compare how quickly different torque settings restore the motor speed."
+    },
+    "ru": {
+      "title": "Ворота с мотором",
+      "description": "Голубая створка вращается на серебристой опоре до заданных угловых ограничителей. Скорость мотора задаёт вращение относительно опоры.",
+      "input": "Смените знак Speed, отключите ограничители для полного оборота или раскрутите створку клавишами J и L. Сравните, как быстро мотор восстанавливает скорость при разном предельном моменте."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
 }

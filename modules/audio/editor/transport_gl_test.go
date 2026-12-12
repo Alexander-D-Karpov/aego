@@ -27,8 +27,7 @@ import (
 	"aego/ui/widgets"
 )
 
-// Exercise the real localised controls and font with the normal offscreen GPU
-// path. This does not claim physical display or audio-device acceptance.
+// TestAudioTransportRenderedLayout checks localized controls offscreen, not physical display/audio acceptance.
 func TestAudioTransportRenderedLayout(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()

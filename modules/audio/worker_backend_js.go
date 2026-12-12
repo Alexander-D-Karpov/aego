@@ -7,8 +7,7 @@ import (
 	"syscall/js"
 )
 
-// A page must compile the reactor and supply a same-origin Worker URL before
-// Init. Absence or an unsupported browser keeps the ordinary local pump.
+// newWorkerBackend requires a compiled reactor and same-origin Worker URL; otherwise it keeps the local pump.
 func (m *Module) newWorkerBackend() (workerBackend, error) {
 	g := js.Global()
 	config := g.Get("aegoAudioWorkerConfig")

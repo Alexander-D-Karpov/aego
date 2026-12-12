@@ -1,6 +1,9 @@
 package postfx_test
 
 import (
+	"encoding/binary"
+	"math"
+
 	"aego/core/ids"
 	"aego/render/material"
 	"aego/render/postfx"
@@ -115,5 +118,48 @@ func TestPlanRebuildReleasesRemovedMaterial(t *testing.T) {
 	}
 	if p.Passes[:cap(p.Passes)][0].Material != nil {
 		t.Fatal("rejected plan retains material from the discarded pass")
+	}
+}
+
+func TestCustomPassUniformsAreIndependentAndExact(t *testing.T) {
+	reg := postfx.NewRegistry()
+	params := []shader.Param{{Name: "Bands", Kind: shader.KindInt}, {Name: "Strength", Kind: shader.KindFloat, Offset: 4}, {Name: "Invert", Kind: shader.KindBool, Offset: 8}}
+	sh := &material.Shader{Domain: shader.DomainPostFX, Schema: material.NewSchema(params, 16, 0), Variants: []material.Variant{{}}}
+	m, ok := material.New("ink", sh, 0, shader.BlendOpaque)
+	if !ok || !m.Set("Strength", [4]float32{0.75}) {
+		t.Fatal("material")
+	}
+	a := newInstance(t, reg, postfx.CustomID, "first")
+	a.Enabled = true
+	a.Material.ID = ids.AssetID{Lo: 22}
+	a.Parameters = []postfx.Parameter{{Name: "Bands", Kind: shader.KindInt, Integer: 16777217}}
+	b := a
+	b.InstanceID = "second"
+	b.Parameters = []postfx.Parameter{{Name: "Invert", Kind: shader.KindBool, Boolean: true}}
+	var p postfx.Plan
+	build := func() error {
+		return reg.BuildWithMaterials(&p, true, []postfx.Instance{a, b}, postfx.Profile{}, testMaterials{a.Material.ID: m})
+	}
+	if err := build(); err != nil {
+		t.Fatal(err)
+	}
+	a.Parameters[0].Integer = -1
+	for i := range p.Passes {
+		var data [postfx.MaxMaterialBlock]byte
+		raw, err := p.Passes[i].MaterialBlock(data[:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		bands, invert := binary.LittleEndian.Uint32(raw), binary.LittleEndian.Uint32(raw[8:])
+		if i == 0 && (bands != 16777217 || invert != 0) || i == 1 && (bands != 0 || invert != 1) || math.Float32frombits(binary.LittleEndian.Uint32(raw[4:])) != 0.75 {
+			t.Fatalf("pass %d packed %x", i, raw)
+		}
+	}
+	if m.Explicit("Bands") || m.Explicit("Invert") {
+		t.Fatal("shared material was edited")
+	}
+	b.Parameters[0].Name = "Missing"
+	if err := build(); err == nil || len(p.Passes) != 0 {
+		t.Fatal("invalid custom effect published a partial plan")
 	}
 }

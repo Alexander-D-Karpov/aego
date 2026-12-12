@@ -9,7 +9,7 @@ scene version=1 {
       sprite=asset("ae900000000000000000000000000010")
       material=asset("ae900000000000000000000000000c06")
       layer=0
-      order=-1
+      order=-3
       tint=#1f2937ff
       origin=[0.5, 0.5]
       size=[24, 14]
@@ -302,6 +302,10 @@ scene version=1 {
       interpolate=true
       layer=2
       mask=-1
+    }
+    component "save.Persist" version=1 {
+      noTransform=false
+      noEnabled=false
     }
     component "physics.CircleCollider2D" version=1 {
       offset=[0, 0]
@@ -1099,6 +1103,66 @@ scene version=1 {
       exposure=1
       shadowResolution=256
       maxShadowedLights=0
+    }
+  }
+  node "70d0000000000000000000000000c001" name="west_cache area" enabled=true layers=1 {
+    transform {
+      position=[-8, 4]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "tiles.StreamingArea2D" version=1 {
+      targetScene=asset("70d0000000000000000000000000b001")
+      targetInstance="70d0000000000000000000000000d001"
+      bounds=[-3, -2, 6, 4]
+      loadMargin=0.75
+      unloadMargin=2
+      keepLoaded=false
+    }
+  }
+  node "70d0000000000000000000000000c002" name="north_relay area" enabled=true layers=1 {
+    transform {
+      position=[-7, -4]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "tiles.StreamingArea2D" version=1 {
+      targetScene=asset("70d0000000000000000000000000b002")
+      targetInstance="70d0000000000000000000000000d002"
+      bounds=[-3, -2, 6, 4]
+      loadMargin=0.75
+      unloadMargin=2
+      keepLoaded=false
+    }
+  }
+  node "70d0000000000000000000000000c003" name="east_cache area" enabled=true layers=1 {
+    transform {
+      position=[7, 4]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "tiles.StreamingArea2D" version=1 {
+      targetScene=asset("70d0000000000000000000000000b003")
+      targetInstance="70d0000000000000000000000000d003"
+      bounds=[-3, -2, 6, 4]
+      loadMargin=0.75
+      unloadMargin=2
+      keepLoaded=false
+    }
+  }
+  node "70d0000000000000000000000000c004" name="east_relay area" enabled=true layers=1 {
+    transform {
+      position=[7, -4]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "tiles.StreamingArea2D" version=1 {
+      targetScene=asset("70d0000000000000000000000000b004")
+      targetInstance="70d0000000000000000000000000d004"
+      bounds=[-3, -2, 6, 4]
+      loadMargin=0.75
+      unloadMargin=2
+      keepLoaded=false
     }
   }
 }

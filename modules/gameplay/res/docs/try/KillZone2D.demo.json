@@ -4,9 +4,9 @@
   "demoID": "gameplay.KillZone2D.tag-filter",
   "documentID": "gameplay.KillZone2D",
   "scene": "gameplay.KillZone2D/try",
-  "identity": "41833601960443d22d1caa7790a13312f48775858ca0c8fb9d990796ad2ff872",
+  "identity": "3fe4060dd269916158ed9bd8f7f57572c1b20ce45edd01fe24b1030f601d0e68",
   "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["gameplay.KillZone2D.Tag"],
+  "editableFields": ["gameplay.KillZone2D.Tag", "gameplay.KillZone2D.Area"],
   "actions": [{
     "id": "match-tag", "field": "gameplay.KillZone2D.Tag", "value": "Player",
     "expected": [
@@ -14,11 +14,27 @@
       {"observable": "node:Target:gameplay.Health.Dead", "equals": true, "changes": true}
     ],
     "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
+  }, {
+    "id": "extend-right-boundary", "field": "gameplay.KillZone2D.Area", "value": [-2, -1.5, 7, 3],
+    "expected": [
+      {"observable": "gameplay.KillZone2D.Area", "equals": [-2, -1.5, 7, 3], "changes": true},
+      {"observable": "node:Other target:gameplay.Health.Dead", "equals": true, "changes": true},
+      {"observable": "node:Target:gameplay.Health.Dead", "equals": false},
+      {"observable": "node:Zone/Right:Node.X", "equals": 5, "changes": true}
+    ],
+    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
+  }, {
+    "id": "walk-into-zone", "keys": ["A"], "frames": 40,
+    "expected": [
+      {"observable": "node:Other target:gameplay.Health.Dead", "equals": true, "changes": true},
+      {"observable": "node:Target:gameplay.Health.Dead", "equals": false}
+    ],
+    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
   }],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Filter a kill zone by tag", "description": "The target tagged Player is inside the red zone. Tag Other does not match it, so its Health remains alive.", "input": "Set Tag to Player. After the scene restarts, the real kill zone kills the target; its Health indicator turns orange. Reset restores the mismatched tag and a living target."},
-    "ru": {"title": "Фильтр тега смертельной зоны", "description": "Цель с тегом Player находится внутри красной зоны. Тег Other ей не соответствует, поэтому её здоровье остаётся живым.", "input": "Установите Tag в Player. После перезапуска сцены настоящая смертельная зона убьёт цель, а индикатор её здоровья станет оранжевым. «Сброс» вернёт другой тег и живую цель."}
+    "en": {"title": "Change a hazard’s boundary and tag filter", "description": "The large square is tagged Player. The small square on the right is tagged Other. A square turns orange when its Health reaches zero.", "input": "Click the game and hold A to walk the small square into the zone. Reset. Increase the third Area value (width) from 4 to 7. The right edge reaches the small square and kills it. Reset, then set Tag to Player to kill the large square inside the original boundary."},
+    "ru": {"title": "Границы опасной зоны и фильтр тегов", "description": "Большой квадрат помечен тегом Player, маленький справа — тегом Other. Когда здоровье цели падает до нуля, квадрат становится оранжевым.", "input": "Щёлкните в игре и удерживайте A, чтобы завести маленький квадрат в зону. Нажмите «Сброс». Увеличьте третье число Area (ширину) с 4 до 7. Правая граница захватит маленький квадрат, и он погибнет. Нажмите «Сброс» и задайте Tag равным Player. Теперь погибнет большой квадрат внутри исходной зоны."}
   },
   "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
 }

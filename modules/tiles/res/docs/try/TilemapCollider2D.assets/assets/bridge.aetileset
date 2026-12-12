@@ -1,0 +1,7 @@
+tileset version=1 tileWidth=1 tileHeight=1 nextTileID=2 {
+ sources=[asset("ae900000000000000000000000000010")]
+ tile id=1 { name="Stone pier" sprite=asset("ae900000000000000000000000000010")
+ collider closed=true {points=[0,0,1,0,1,1,0,1]}
+ occluder closed=true {points=[0,0,1,0,1,1,0,1]}
+ }
+}

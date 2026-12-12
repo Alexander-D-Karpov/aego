@@ -357,6 +357,8 @@ The Stage 8 specification numbered these decisions D153, D155, D158, D159, D168â
 
 ### 3.11 Stage 8C â€” Module layout
 
+Navigation queries share the world-space contract in `contracts/navigation2d`. The scene-independent `navigation/mesh` package owns polygon clearance, baking, portal traversal and resumable searches. The `navigation/ai` package provides steering, perception, typed blackboards and budgeted behavior trees to Go callers without importing tiles or the scene. Tile and IntGrid providers adapt authored scene data to the same contract. Existing Go callers can use the type aliases and constructors in `modules/tiles`. Scene and script component identities remain stable across this layout change.
+
 | ID | Decision |
 |---|---|
 | D201 | Built-in modules live in `modules/<name>` (`render2d`, `render3d`, `scripting`, `physics`) with their editor side in `modules/<name>/editor`. Core packages never import `modules/...`; `sdk` is a composition facade above the modules and may import them, modules never import `sdk`. `render/host` (former `render/module`) is installed by the host before the modules and is not a catalog entry. `engine/base` holds the core module `engine` and `NewTypes`. |

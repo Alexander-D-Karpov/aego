@@ -1,0 +1,19 @@
+package demo
+import (
+    "aego/input"
+    "aego/time"
+)
+script Travel {
+    func Update(dt float) {
+        if input.KeyPressed(input.KeyG) && node.Get<VirtualCamera2D>().IsActive() { node.SetPosition(Vec2{-32,0}) }
+        if input.KeyPressed(input.KeyT) { time.SetScale(0.25) }
+        if input.KeyPressed(input.KeyN) { time.SetScale(1) }
+    }
+}
+script Challenger {
+    func Update(dt float) {
+        c := node.Get<VirtualCamera2D>()
+        if input.KeyPressed(input.KeyK) { c.Priority = 8 }
+        if input.KeyPressed(input.KeyD) { c.Priority = -1 }
+    }
+}

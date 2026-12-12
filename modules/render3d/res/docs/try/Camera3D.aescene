@@ -6,10 +6,12 @@ scene version=1 space="3d" {
       scale=[1, 1, 1]
     }
     component "engine.Camera3D" version=1 {
+      near=0.1 far=40 order=1 orthographic=false orthoSize=5
       fov=70
       clearColor=#111827ff
       active=true
     }
+    component "engine.Script" { script "game.demo.Lens" enabled=true {} }
   }
   node "d5000000000000000000000000000003" name="Cube" enabled=true layers=1 space="3d" {
     transform3d {
@@ -22,9 +24,9 @@ scene version=1 space="3d" {
       color=#e07b39ff
     }
   }
-  node "d5000000000000000000000000000004" name="Sphere" enabled=true layers=1 space="3d" {
+  node "d5000000000000000000000000000004" name="Sphere" enabled=true layers=2 space="3d" {
     transform3d {
-      position=[0, 0.75, 0]
+      position=[0, 0.75, -2]
       rotation=[0, 0, 0, 1]
       scale=[1.5, 1.5, 1.5]
     }
@@ -35,7 +37,7 @@ scene version=1 space="3d" {
   }
   node "d5000000000000000000000000000005" name="Cylinder" enabled=true layers=1 space="3d" {
     transform3d {
-      position=[2, 0.75, 0]
+      position=[2, 0.75, 1.5]
       rotation=[0, 0, 0, 1]
       scale=[1, 1.5, 1]
     }
@@ -54,5 +56,9 @@ scene version=1 space="3d" {
       mesh=asset("ae900000000000000000000000000002")
       color=#4b5563ff
     }
+  }
+  node "d5000000000000000000000000000006" name="Wide view" enabled=true layers=1 space="3d" {
+    transform3d { position=[3,4,12] rotation=[-0.12,0,0,0.99277] scale=[1,1,1] }
+    component "engine.Camera3D" { order=0 fov=85 mask=2 active=true clear=true clearColor=#482942ff }
   }
 }

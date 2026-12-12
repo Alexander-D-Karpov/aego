@@ -1,0 +1,17 @@
+scene version=1 {
+  node "a0000000000000000000000000000001" name="Camera" {
+    transform { position=[0, 0] scale=[1, 1] }
+    component "engine.Camera2D" { zoom=40 }
+  }
+  node "a0000000000000000000000000000002" name="SpawnPoint" {
+    transform { position=[0, 0] scale=[1, 1] }
+    component "tiles.SpawnPoint2D" {
+      spawnID="default"
+    }
+    component "engine.SpriteRenderer" {
+      sprite=asset("ae900000000000000000000000000010")
+      size=[1, 2]
+      tint=#facc15ff
+    }
+  }
+}

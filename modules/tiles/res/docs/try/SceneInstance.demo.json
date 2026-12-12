@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "componentID": "tiles.SceneInstance",
+  "demoID": "tiles.SceneInstance.keep-loaded",
+  "documentID": "tiles.SceneInstance",
+  "scene": "tiles.SceneInstance/try",
+  "identity": "946ef58f9d64bb7b5148de111fbb646a2811e03606fe07b6125ef5a75e9e7634",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "aef80000000000000000000000000002",
+    "aef80000000000000000000000000003"
+  ],
+  "editableFields": [
+    "tiles.SceneInstance.Scene",
+    "tiles.SceneInstance.InstanceID",
+    "tiles.SceneInstance.LoadMode",
+    "tiles.SceneInstance.KeepLoaded"
+  ],
+  "actions": [
+    {
+      "id": "unload-room",
+      "keys": [
+        "U"
+      ],
+      "frames": 12,
+      "expected": [
+        {
+          "observable": "tiles.SceneInstance.State",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "tiles.SceneInstance.Levels.Active",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "tiles.SceneInstance.Method.Count:RequestUnload",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "pin-loaded",
+      "field": "tiles.SceneInstance.KeepLoaded",
+      "value": true,
+      "inputs": [
+        {
+          "keys": [
+            "U"
+          ],
+          "frames": 12
+        }
+      ],
+      "expected": [
+        {
+          "observable": "tiles.SceneInstance.KeepLoaded",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "tiles.SceneInstance.Levels.Active",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "eager-room",
+      "field": "tiles.SceneInstance.LoadMode",
+      "value": 0,
+      "inputs": [
+        {
+          "keys": [
+            "U"
+          ],
+          "frames": 12
+        }
+      ],
+      "expected": [
+        {
+          "observable": "tiles.SceneInstance.LoadMode",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "tiles.SceneInstance.State",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "place-garden",
+      "field": "tiles.SceneInstance.Scene",
+      "value": "aef80000000000000000000000000003",
+      "expected": [
+        {
+          "observable": "tiles.SceneInstance.Scene",
+          "equals": "aef80000000000000000000000000003",
+          "changes": true
+        },
+        {
+          "observable": "tiles.SceneInstance.World.Nodes",
+          "equals": 7,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "rename-instance",
+      "field": "tiles.SceneInstance.InstanceID",
+      "value": "workshop-west",
+      "expected": [
+        {
+          "observable": "tiles.SceneInstance.InstanceID",
+          "equals": "workshop-west",
+          "changes": true
+        },
+        {
+          "observable": "tiles.SceneInstance.Levels.Active",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "reload-room",
+      "inputs": [
+        {
+          "keys": [
+            "U"
+          ],
+          "frames": 8
+        },
+        {
+          "keys": [
+            "L"
+          ],
+          "frames": 20
+        }
+      ],
+      "expected": [
+        {
+          "observable": "tiles.SceneInstance.Levels.Visited",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "tiles.SceneInstance.State",
+          "equals": 3
+        },
+        {
+          "observable": "tiles.SceneInstance.Method.Count:RequestLoad",
+          "equals": 2,
+          "changes": true
+        }
+      ]
+    }
+  ],
+  "reset": "reset",
+  "languages": {
+    "en": {
+      "title": "Load and release a placed room",
+      "description": "The workbench is a child scene. Press U to unload it and L to bring it back. The foundation belongs to the main scene.",
+      "input": "Enable Keep Loaded and press U again. Compare onDemand with eager mode. Select the garden Scene to replace the furniture with a tree under the same placement transform."
+    },
+    "ru": {
+      "title": "Загрузка и выгрузка комнаты",
+      "description": "Верстак находится во вложенной сцене. U выгружает её, L загружает снова. Фундамент принадлежит основной сцене.",
+      "input": "Включите Keep Loaded и снова нажмите U. Сравните режимы onDemand и eager. В поле Scene выберите сад: на месте верстака появится дерево с тем же преобразованием размещения."
+    }
+  },
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  },
+  "warmupFrames": 20,
+  "coveredFields": [
+    "tiles.SceneInstance.State"
+  ]
+}

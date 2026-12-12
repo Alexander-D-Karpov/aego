@@ -4,34 +4,175 @@
   "demoID": "engine.MeshRenderer.double-sided",
   "documentID": "engine.MeshRenderer",
   "scene": "engine.MeshRenderer/try",
-  "identity": "e95cc7b989189db1e8a8c827c0a978d6cfc1279da45b6fd401f491d9adb69bec",
-  "dependencies": ["ae900000000000000000000000000002"],
-  "editableFields": ["engine.MeshRenderer.DoubleSided"],
+  "identity": "b7a7ce5b01b58082768eda97df437f2ff45ba8af5e337ed84008eaa486d8bb71",
+  "dependencies": [
+    "aef83500000000000000000000000002",
+    "ae900000000000000000000000000001",
+    "aef83500000000000000000000000003",
+    "ae900000000000000000000000000010"
+  ],
+  "editableFields": [
+    "engine.MeshRenderer.DoubleSided",
+    "engine.MeshRenderer.Mesh",
+    "engine.MeshRenderer.Texture",
+    "engine.MeshRenderer.Color",
+    "engine.MeshRenderer.Blend",
+    "engine.MeshRenderer.Layer",
+    "engine.MeshRenderer.Filter"
+  ],
   "actions": [
     {
-      "id": "show-back-face",
+      "id": "reveal-mizzen",
       "field": "engine.MeshRenderer.DoubleSided",
-      "value": 1,
-      "expected": [{"observable": "engine.MeshRenderer.DoubleSided", "equals": true, "changes": true}],
-      "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
+      "value": true,
+      "expected": [
+        {
+          "observable": "engine.MeshRenderer.DoubleSided",
+          "equals": true,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "replace-sails",
+      "field": "engine.MeshRenderer.Mesh",
+      "value": "ae900000000000000000000000000001",
+      "expected": [
+        {
+          "observable": "engine.MeshRenderer.Mesh",
+          "equals": "ae900000000000000000000000000001",
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "plain-canvas",
+      "field": "engine.MeshRenderer.Texture",
+      "value": "ae900000000000000000000000000010",
+      "expected": [
+        {
+          "observable": "engine.MeshRenderer.Texture",
+          "equals": "ae900000000000000000000000000010",
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "cool-sail",
+      "field": "engine.MeshRenderer.Color",
+      "value": [
+        0,
+        1,
+        1,
+        0.65
+      ],
+      "expected": [
+        {
+          "observable": "engine.MeshRenderer.Color",
+          "equals": [
+            0,
+            1,
+            1,
+            0.65
+          ],
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "additive-sail",
+      "field": "engine.MeshRenderer.Blend",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "engine.MeshRenderer.Blend",
+          "equals": 2,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "lower-sail",
+      "field": "engine.MeshRenderer.Layer",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "engine.MeshRenderer.Layer",
+          "equals": 0,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "nearest-texels",
+      "field": "engine.MeshRenderer.Filter",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "engine.MeshRenderer.Filter",
+          "equals": 0,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
     }
   ],
   "reset": "reset",
   "languages": {
     "en": {
-      "title": "Double-sided mesh",
-      "description": "The camera faces the back of an orange plane. Its back face is culled while Double Sided is off.",
-      "input": "Enable Double Sided to show the back face. Reset restores one-sided rendering."
+      "title": "Light a pair of sails",
+      "description": "The amber sail faces the camera. The mizzen faces away. A translucent blue beam crosses their lower edge.",
+      "input": "Enable Double Sided to reveal the mizzen. Compare smooth and nearest filtering on the checker, then change Blend or Layer where the cloth crosses the beam."
     },
     "ru": {
-      "title": "Двусторонняя сетка",
-      "description": "Камера смотрит на обратную сторону оранжевой плоскости. Без двусторонней отрисовки обратная сторона отсекается.",
-      "input": "Включите двустороннюю отрисовку, чтобы увидеть плоскость. «Сброс» восстановит одностороннюю отрисовку."
+      "title": "Два паруса в 3D",
+      "description": "Янтарный парус повёрнут к камере, второй виден с обратной стороны. Нижний край перекрывает полупрозрачная синяя балка.",
+      "input": "Включите Double Sided, чтобы увидеть второй парус. Сравните сглаженную и ближайшую фильтрацию клеток. Измените Blend или Layer в месте пересечения с балкой."
     }
   },
   "environments": {
-    "native": {"mode": "runtime"},
-    "chromium": {"mode": "runtime"},
-    "firefox": {"mode": "runtime"}
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
   }
 }

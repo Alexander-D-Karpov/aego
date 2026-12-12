@@ -184,6 +184,7 @@ func (b *Builder) Build() (*Engine, error) {
 	}
 	e.files = files
 	e.jobs = newJobs(cfg.Workers)
+	e.jobs.frameJobs = cfg.FrameJobs
 	e.ctx.Random = rng.New(cfg.Seed)
 	e.logStartup()
 	if err := b.initModules(e); err != nil {

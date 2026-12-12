@@ -4,13 +4,13 @@ scene version=1 {
     component "engine.SpriteRenderer" version=1 {
       sprite=asset("ae900000000000000000000000000b00")
       tint=#7dd3fcff
-      size=[5, 5]
+      size=[2.2, 2.2]
       filter=nearest
     }
     component "animation.Animator" version=1 {
-      controller=asset("ae900000000000000000000000000b20")
+      controller=asset("aef83900000000000000000000000002")
       playOnStart=true
-      speed=0
+      speed=1
       timeDomain=game
       rootMotion=none
       rootScale=[1, 1]
@@ -18,6 +18,21 @@ scene version=1 {
     component "engine.Script" version=1 {
       script "game.demo.RunIndicator" enabled=true {}
     }
+  }
+  node "a5200000000000000000000000000004" name="Motion runner" enabled=true layers=1 {
+    transform { position=[-3, -2.4] rotation=0 scale=[1, 1] }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000b00")
+      tint=#fbbf24ff size=[1.6,1.6] filter=nearest
+    }
+    component "physics.Body2D" version=1 { type=kinematic fixedRotation=true interpolate=false }
+    component "physics.BoxCollider2D" version=1 { size=[1,1] }
+    component "gameplay.Motion2D" version=1 { mode=topDown }
+    component "animation.Animator" version=1 {
+      controller=asset("aef83900000000000000000000000002")
+      rootMotion=toMotion rootFallback=false playOnStart=true
+    }
+    component "engine.Script" version=1 { script "game.demo.MotionLunge" enabled=true {} }
   }
   node "a5200000000000000000000000000001" name="Floor" enabled=true layers=1 {
     transform { position=[0, 3] rotation=0 scale=[1, 1] }

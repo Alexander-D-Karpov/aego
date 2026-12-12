@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"aego/asset"
-	"aego/asset/pipeline"
 	"aego/core/ids"
 	"aego/core/mathx"
 	"aego/editor/core/context"
@@ -77,15 +76,20 @@ func nodeState(s *scene.Scene, id ids.NodeID, need string) refInfo {
 	return refInfo{kind: refAlive, label: name, tooltip: where, icon: icon}
 }
 
-func assetState(pl *pipeline.Pipeline, id ids.AssetID) refInfo {
+func (p *Panel) assetState(id ids.AssetID) refInfo {
 	if id.IsZero() {
 		return refInfo{kind: refNil, label: i18n.Tr("editor.inspector.none", "None")}
 	}
 	if b, ok := asset.LookupBuiltin(id); ok {
 		return refInfo{kind: refExternal, label: path.Base(b.Name), tooltip: i18n.Tr("editor.inspector.engine_builtin", "Engine builtin {name}", i18n.Str("name", b.Name))}
 	}
-	if pl != nil {
-		if e, ok := pl.Entry(id); ok && !e.Missing {
+	if p.d.PreparedAssets != nil && p.d.PreparedAssets.Index() != nil {
+		if e, ok := p.d.PreparedAssets.Index().Lookup(id); ok && !e.Missing {
+			return refInfo{kind: refExternal, label: path.Base(e.Name), tooltip: e.Name}
+		}
+	}
+	if p.d.Pipeline != nil {
+		if e, ok := p.d.Pipeline.Entry(id); ok && !e.Missing {
 			return refInfo{kind: refAlive, label: path.Base(e.Name), tooltip: e.Name}
 		}
 	}
@@ -189,6 +193,18 @@ func (p *Panel) refBox(id core.ID, r mathx.Rect, info refInfo, mixed bool, thumb
 	return box, picked, clear, pid
 }
 
+func (p *Panel) assetThumbnail(id ids.AssetID) (texture.Region, bool) {
+	if !id.IsZero() {
+		if p.d.Thumbs != nil {
+			return p.d.Thumbs.ByID(id)
+		}
+		if l := p.d.PreparedAssets; l != nil && context.PreparedAssetMatches(l, "texture", id) {
+			return l.Texture(id)
+		}
+	}
+	return texture.Region{}, false
+}
+
 func (p *Panel) thumbRow(id core.ID, label string, asset ids.AssetID, selected bool) bool {
 	ui := p.f.UI
 	th := &ui.Theme
@@ -214,10 +230,8 @@ func (p *Panel) thumbRow(id core.ID, label string, asset ids.AssetID, selected b
 	}
 	ir := mathx.Rect{X: r.X + 4, Y: r.Y + 4, W: h - 8, H: h - 8}
 	ui.Rect(ir, th.Background)
-	if p.d.Thumbs != nil && !asset.IsZero() {
-		if reg, ok := p.d.Thumbs.ByID(asset); ok {
-			ui.List().Texture(reg, fitThumb(ir, reg), mathx.White)
-		}
+	if reg, ok := p.assetThumbnail(asset); ok {
+		ui.List().Texture(reg, fitThumb(ir, reg), mathx.White)
 	}
 	ui.Text(label, mathx.Vec2{X: ir.X + ir.W + 8, Y: ui.TextY(r)}, th.Text)
 	if audible {
@@ -236,11 +250,11 @@ func (p *Panel) assetField(id core.ID, r mathx.Rect, fd *schema.FieldDescriptor,
 	ui := p.f.UI
 	cur := v.Asset
 	var e widgets.Edit
-	info := assetState(p.d.Pipeline, cur)
+	info := p.assetState(cur)
 	var thumb texture.Region
 	hasThumb := false
-	if p.d.Thumbs != nil && (info.kind == refAlive || info.kind == refExternal) {
-		thumb, hasThumb = p.d.Thumbs.ByID(cur)
+	if info.kind == refAlive || info.kind == refExternal {
+		thumb, hasThumb = p.assetThumbnail(cur)
 	}
 	box, picked, clear, pid := p.refBox(id, r, info, mixed, thumb, hasThumb)
 	p.assetBoxes = append(p.assetBoxes, assetBox{field: fd.Name, box: box})
@@ -286,20 +300,32 @@ func (p *Panel) assetField(id core.ID, r mathx.Rect, fd *schema.FieldDescriptor,
 		}
 		pickRow(core.IDSeq(pid, 5000+i), b.Name, b.ID)
 	}
+	count := 0
+	projectRow := func(i int, id ids.AssetID, kind asset.ArtifactKind, name string) {
+		if count >= 200 || !context.AssetMatches(fd.AssetKind, kind) || !p.dataFits(fd.AssetKind, id) {
+			return
+		}
+		if q != "" && !strings.Contains(strings.ToLower(name), q) {
+			return
+		}
+		pickRow(core.IDSeq(pid, 10+i), name, id)
+		count++
+	}
 	if p.d.Pipeline != nil {
-		count := 0
-		for _, a := range p.d.Pipeline.Assets() {
+		for i, a := range p.d.Pipeline.Assets() {
+			projectRow(i, a.ID, a.Kind, a.Name)
 			if count >= 200 {
 				break
 			}
-			if !context.AssetMatches(fd.AssetKind, a.Kind) || !p.dataFits(fd.AssetKind, a.ID) {
-				continue
+		}
+	} else if p.d.PreparedAssets != nil && p.d.PreparedAssets.Index() != nil {
+		for i, e := range p.d.PreparedAssets.Index().Entries() {
+			if !e.Missing {
+				projectRow(i, e.ID, e.Kind, e.Name)
 			}
-			if q != "" && !strings.Contains(strings.ToLower(a.Name), q) {
-				continue
+			if count >= 200 {
+				break
 			}
-			count++
-			pickRow(core.IDSeq(pid, 10+count), a.Name, a.ID)
 		}
 	}
 	ui.EndPopup()

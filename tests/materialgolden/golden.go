@@ -7,9 +7,9 @@ import "fmt"
 
 const Size = 32
 
-// Stage12aBuiltins keeps the previous material regression scenes unchanged.
-// Stage12b Lit and LitMesh2D have their own lighting/surface GPU suite.
-var Stage12aBuiltins = [...]string{"Unlit", "Additive", "Flash", "Dissolve", "Outline", "PixelSnap"}
+// BuiltinReferenceNames lists built-in materials covered by these image references.
+// Lit and LitMesh2D have their own lighting/surface GPU suite.
+var BuiltinReferenceNames = [...]string{"Unlit", "Additive", "Flash", "Dissolve", "Outline", "PixelSnap"}
 
 func Reference(name string) ([]byte, bool) {
 	switch name {
@@ -68,7 +68,7 @@ func Reference(name string) ([]byte, bool) {
 				case "opacity":
 					src = [4]float64{64, 0, 0, 64}
 				case "additive":
-					// Stage12b deliberately changes Additive to preserve coverage.
+					// The Additive reference preserves coverage.
 					src = [4]float64{255, 0, 0, 0}
 				case "additive-one":
 					src = [4]float64{128, 0, 0, 0}

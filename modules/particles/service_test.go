@@ -239,3 +239,35 @@ func TestWorldBudgetKeepsWorkingPoolAndRecovers(t *testing.T) {
 		t.Fatal("released capacity was not reused")
 	}
 }
+
+func TestReducedMotionPreviewRespectsPreferenceAcrossWorlds(t *testing.T) {
+	store := settings.New()
+	for _, setting := range []struct {
+		key, owner string
+		on         bool
+	}{{KeyEnabled, ID, true}, {"accessibility.reducedMotion", "accessibility", false}} {
+		if _, err := store.Register(settings.Desc{ID: setting.key, Owner: setting.owner, Kind: schema.KindBool, Default: schema.Bool(setting.on), Flags: settings.User}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	store.Freeze()
+	store.Start()
+	first, h, c := testWorld(t, store)
+	second, k, d := testWorld(t, store)
+	c.ReducedMotion, d.ReducedMotion = Hide, Hide
+	first.PreviewReducedMotion(true)
+	first.Burst(h, 3)
+	second.Burst(k, 3)
+	if first.Count(h) != 0 || second.Count(k) != 3 {
+		t.Fatal("the per-world Hide preview leaked or had no effect")
+	}
+	if err := store.Override(store.Key("accessibility.reducedMotion"), schema.Bool(true)); err != nil {
+		t.Fatal(err)
+	}
+	first.PreviewReducedMotion(false)
+	first.Burst(h, 3)
+	second.Burst(k, 3)
+	if first.Count(h) != 0 || second.Count(k) != 0 {
+		t.Fatal("disabling the preview overrode the shared accessibility setting")
+	}
+}

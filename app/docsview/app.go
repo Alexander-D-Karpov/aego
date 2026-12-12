@@ -62,8 +62,9 @@ type Options struct {
 }
 
 type Line struct {
-	Text  string `json:"text"`
-	Error bool   `json:"error"`
+	Text    string `json:"text"`
+	Error   bool   `json:"error"`
+	Warning bool   `json:"warning,omitempty"`
 }
 
 type App struct {
@@ -86,6 +87,7 @@ type App struct {
 	textOn   bool
 	shown    *engine.World
 	closed   bool
+	events   eventJournal
 	control  ControlState
 	viewport Viewport
 }
@@ -156,15 +158,17 @@ func New(opt Options) (*App, error) {
 		return nil, err
 	}
 	a.initUI()
-	a.scripts = &scriptHost{reg: reg, types: a.types, man: a.man, log: a.log}
+	a.scripts = &scriptHost{onComponentCall: a.events.methodCalled, reg: reg, types: a.types, man: a.man, log: a.log}
 	a.session = docsession.New(docsession.Options{
 		Engine: a.e, Renderer: a.renderer, Loader: a.loader, Types: a.types, Sections: sections,
-		Scripts:   a.scripts,
-		UI:        a.ui,
-		Clipboard: a.clip,
-		Log:       a.log,
-		Bare:      true,
+		Scripts:    a.scripts,
+		UI:         a.ui,
+		Clipboard:  a.clip,
+		Log:        a.log,
+		Bare:       true,
+		AfterStart: a.watchSignals,
 		BeforeStart: func() {
+			a.events.clear()
 			// Each Try run owns its ephemeral saves. A worker from a previous
 			// run can finish without writing into the replacement scene's store.
 			playmods.UseMemorySaves(a.e)
@@ -223,18 +227,19 @@ func (a *App) initPanels() error {
 	}
 	reg.SetModules(ids)
 	a.insp = inspector.New(reg, inspector.Deps{
-		Docs:      a.session,
-		Selection: a.session,
-		Commands:  ctx.Commands,
-		Notices:   ctx,
-		Nav:       ctx,
-		Problems:  ctx,
-		Sections:  ctx.Sections,
-		Clip:      edclip.EnvOf(ctx),
-		Assets:    docsession.Unavailable{},
-		Scenes:    docsession.Unavailable{},
-		Collapsed: ctx.Collapsed,
-		Schema:    a.types.Schema(),
+		PreparedAssets: a.loader,
+		Docs:           a.session,
+		Selection:      a.session,
+		Commands:       ctx.Commands,
+		Notices:        ctx,
+		Nav:            ctx,
+		Problems:       ctx,
+		Sections:       ctx.Sections,
+		Clip:           edclip.EnvOf(ctx),
+		Assets:         docsession.Unavailable{},
+		Scenes:         docsession.Unavailable{},
+		Collapsed:      ctx.Collapsed,
+		Schema:         a.types.Schema(),
 	})
 	e := a.e
 	a.game = gameview.New(a.session.Controller(), &services.Viewport{
@@ -262,7 +267,7 @@ func (a *App) record(r log.Record) {
 	if len(a.lines) >= maxLines {
 		a.lines = append(a.lines[:0], a.lines[len(a.lines)-maxLines/2:]...)
 	}
-	a.lines = append(a.lines, Line{Text: r.Msg, Error: r.Level > log.Info})
+	a.lines = append(a.lines, Line{Text: r.Msg, Error: r.Level > log.Info, Warning: r.Level == log.Warn})
 }
 
 func (a *App) Session() *docsession.Session {
@@ -407,6 +412,19 @@ func (a *App) toolbar(r mathx.Rect) {
 	if c, _ := tb.TextButton(ui.ID("redo"), i18n.Tr("editor.docsview.redo", "Redo"), i18n.Tr("editor.docsview.redo_tip", "Redo the change")); c && st.CanRedo {
 		a.session.Redo()
 	}
+	if c, _ := tb.TextButton(ui.ID("restart"), i18n.Tr("editor.docsview.restart", "Restart"), i18n.Tr("editor.docsview.restart_tip", "Restart with the current settings")); c {
+		if err := a.session.Restart(); err != nil {
+			a.session.Editor().Notify(context.LevelError, err.Error())
+		} else {
+			a.cancelControlAdvance()
+			a.discardDocumentText()
+		}
+	}
+	if st.Paused {
+		if c, _ := tb.TextButton(ui.ID("step"), i18n.Tr("editor.docsview.step", "Step"), i18n.Tr("editor.docsview.step_tip", "Advance one simulation tick")); c {
+			a.session.Controller().StepFixed()
+		}
+	}
 }
 
 // showPhysics draws collider and joint outlines in the game view, since docs scenes have no art for them.
@@ -422,10 +440,11 @@ func (a *App) showPhysics() {
 	}
 }
 
-func (a *App) Update(dt float64) {
+func (a *App) Update(float64) {
 	e := a.e
 	now := e.Platform().Now()
-	a.tickSession(dt)
+	a.watchSignals()
+	a.tickSession(e.MainWorld().Time.UnclampedDelta())
 	a.showPhysics()
 	ui := a.ui
 	ui.Time = now
@@ -498,6 +517,7 @@ func (a *App) Close() {
 		return
 	}
 	a.closed = true
+	a.events.clear()
 	if a.session != nil {
 		a.session.Close()
 	}

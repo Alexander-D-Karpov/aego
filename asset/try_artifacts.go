@@ -10,7 +10,9 @@ import (
 	"unicode/utf8"
 
 	"aego/core/ids"
+	"aego/format/aetext"
 	"aego/gpu"
+	"aego/render/mesh"
 )
 
 // TryArtifacts is a bounded prepared payload for documentation sessions, not a game archive; exports still use their directory manifest.
@@ -42,7 +44,7 @@ const (
 	tryArtifactsHeader   = 76
 )
 
-var tryKinds = [...]ArtifactKind{"", ArtTexture, ArtAtlasPage, ArtSpriteRegion, ArtMaterial, ArtShader}
+var tryKinds = [...]ArtifactKind{"", ArtTexture, ArtAtlasPage, ArtSpriteRegion, ArtMaterial, ArtShader, ArtTileSet, ArtData, ArtScene, ArtMesh, ArtAnim, ArtCtrl}
 
 func tryKindCode(kind ArtifactKind) byte {
 	for i, candidate := range tryKinds {
@@ -73,7 +75,13 @@ func validTryName(name string) bool {
 	return len(name) <= 256 && utf8.ValidString(name) && !strings.ContainsAny(name, "\x00\r\n")
 }
 
-func validateTryArtifacts(bundle *TryArtifacts) error {
+// TryArtifactCodec delegates prepared animation validation to the animation layer.
+// A zero codec supports the asset layer's built-in formats.
+type TryArtifactCodec struct {
+	Animation func(TryArtifact, func(ids.AssetID) error) error
+}
+
+func (codec TryArtifactCodec) validate(bundle *TryArtifacts) error {
 	if bundle == nil || bundle.SourceHash == ([32]byte{}) || len(bundle.Assets) == 0 || len(bundle.Assets) > MaxTryAssets {
 		return fmt.Errorf("try artifacts need a source hash and 1..%d assets", MaxTryAssets)
 	}
@@ -127,6 +135,18 @@ func validateTryArtifacts(bundle *TryArtifacts) error {
 		for _, artifact := range entry.Artifacts {
 			var err error
 			switch artifact.Kind {
+			case ArtAnim, ArtCtrl:
+				if codec.Animation == nil {
+					err = fmt.Errorf("animation decoder required for %s", artifact.Kind)
+				} else {
+					err = codec.Animation(artifact, require)
+				}
+			case ArtMesh:
+				var data *mesh.Data
+				data, err = mesh.Decode(artifact.Data)
+				if err == nil {
+					err = data.Validate()
+				}
 			case ArtTexture, ArtAtlasPage:
 				var texture *TextureArtifact
 				texture, err = DecodeTexture(artifact.Data)
@@ -141,6 +161,44 @@ func validateTryArtifacts(bundle *TryArtifacts) error {
 				}
 				if err == nil {
 					err = require(region.Normal)
+				}
+			case ArtScene:
+				var doc *aetext.Node
+				doc, err = aetext.DecodeAESC(artifact.Data, entry.Name)
+				if err == nil && doc.Head != "scene" {
+					err = fmt.Errorf("prepared scene has root %q", doc.Head)
+				}
+				if err == nil {
+					for _, dep := range DataDependencies(doc, entry.ID) {
+						if err = require(dep); err != nil {
+							break
+						}
+					}
+				}
+			case ArtData:
+				var doc *aetext.Node
+				doc, err = aetext.Parse(artifact.Data, entry.Name)
+				if err == nil {
+					typ, ok := doc.Attr("type")
+					if doc.Head != "data" || !ok || typ.Str == "" {
+						err = fmt.Errorf("invalid typed data document")
+					} else {
+						for _, id := range DataDependencies(doc, entry.ID) {
+							if err = require(id); err != nil {
+								break
+							}
+						}
+					}
+				}
+			case ArtTileSet:
+				var set *TileSetDoc
+				set, err = DecodeTileSet(artifact.Data)
+				if err == nil {
+					for _, id := range set.Deps() {
+						if err = require(id); err != nil {
+							break
+						}
+					}
 				}
 			case ArtMaterial:
 				var document *MaterialDoc
@@ -192,7 +250,11 @@ func validateTryArtifacts(bundle *TryArtifacts) error {
 // EncodeTryArtifacts canonicalizes entry/dependency order and checks every
 // prepared decoder. Hashes cover source provenance, descriptors and all bytes.
 func EncodeTryArtifacts(bundle *TryArtifacts) ([]byte, error) {
-	if err := validateTryArtifacts(bundle); err != nil {
+	return (TryArtifactCodec{}).Encode(bundle)
+}
+
+func (codec TryArtifactCodec) Encode(bundle *TryArtifacts) ([]byte, error) {
+	if err := codec.validate(bundle); err != nil {
 		return nil, err
 	}
 	entries := slices.Clone(bundle.Assets)
@@ -315,6 +377,10 @@ func (r *tryArtifactReader) kind() ArtifactKind {
 // DecodeTryArtifacts borrows immutable artifact bytes from data. It checks
 // bounds before allocating, verifies all hashes and validates dependency closure.
 func DecodeTryArtifacts(data []byte) (*TryArtifacts, error) {
+	return (TryArtifactCodec{}).Decode(data)
+}
+
+func (codec TryArtifactCodec) Decode(data []byte) (*TryArtifacts, error) {
 	if len(data) < tryArtifactsHeader || len(data) > MaxTryArtifactsBytes || string(data[:4]) != "AETB" || binary.LittleEndian.Uint32(data[4:8]) != TryArtifactsVersion {
 		return nil, fmt.Errorf("unsupported or oversized try artifact manifest")
 	}
@@ -369,7 +435,7 @@ func DecodeTryArtifacts(data []byte) (*TryArtifacts, error) {
 	if r.at != len(data) {
 		return nil, fmt.Errorf("trailing try artifact data")
 	}
-	if err := validateTryArtifacts(bundle); err != nil {
+	if err := codec.validate(bundle); err != nil {
 		return nil, err
 	}
 	return bundle, nil

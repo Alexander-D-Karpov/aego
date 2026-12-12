@@ -1,0 +1,9 @@
+package demo
+import "aego/input"
+
+script Lens {
+    func Update(dt float) {
+        if input.KeyPressed(input.KeyO) { node.Get<Camera3D>().Orthographic = true }
+        if input.KeyPressed(input.KeyP) { node.Get<Camera3D>().Orthographic = false }
+    }
+}

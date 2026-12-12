@@ -4,18 +4,230 @@
   "demoID": "physics.EdgeCollider2D.bounce",
   "documentID": "physics.EdgeCollider2D",
   "scene": "physics.EdgeCollider2D/try",
-  "identity": "dccbd577021c6913e397096c67cfc13405e37cfaea796ebd43ef21c3e8f645ad",
-  "dependencies": ["ae900000000000000000000000000010", "ae900000000000000000000000000d00"],
-  "editableFields": ["physics.EdgeCollider2D.Restitution"],
-  "actions": [{
-    "id": "bounce-on-edge", "field": "physics.EdgeCollider2D.Restitution", "value": 1,
-    "expected": [{"observable": "physics.EdgeCollider2D.Restitution", "equals": 1, "changes": true}],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "902b4e57bfb29096fc61de4618ec5e8efa501cbc688d803986903c5d9b0eb402",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "ae900000000000000000000000000d00"
+  ],
+  "editableFields": [
+    "physics.EdgeCollider2D.Offset",
+    "physics.EdgeCollider2D.IsTrigger",
+    "physics.EdgeCollider2D.Friction",
+    "physics.EdgeCollider2D.Restitution",
+    "physics.EdgeCollider2D.Density",
+    "physics.EdgeCollider2D.Loop",
+    "physics.EdgeCollider2D.OneSided",
+    "physics.EdgeCollider2D.Points"
+  ],
+  "actions": [
+    {
+      "id": "shift-chain",
+      "field": "physics.EdgeCollider2D.Offset",
+      "value": [
+        0,
+        2
+      ],
+      "expected": [
+        {
+          "observable": "physics.EdgeCollider2D.Offset",
+          "equals": [
+            0,
+            2
+          ],
+          "changes": true
+        },
+        {
+          "observable": "physics.EdgeCollider2D.BodyAt:Ball:VelocityY",
+          "equals": 15,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "detect-without-stopping",
+      "field": "physics.EdgeCollider2D.IsTrigger",
+      "value": true,
+      "expected": [
+        {
+          "observable": "physics.EdgeCollider2D.IsTrigger",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "physics.EdgeCollider2D.BodyAt:Ball:VelocityY",
+          "equals": 15,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "glide",
+      "field": "physics.EdgeCollider2D.Friction",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "physics.EdgeCollider2D.Friction",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "physics.EdgeCollider2D.BodyAt:Ball:VelocityX",
+          "equals": 6,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "bounce",
+      "field": "physics.EdgeCollider2D.Restitution",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "physics.EdgeCollider2D.Restitution",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "physics.EdgeCollider2D.BodyAt:Ball:VelocityY",
+          "equals": -15,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "weigh-edge",
+      "field": "physics.EdgeCollider2D.Density",
+      "value": 4,
+      "expected": [
+        {
+          "observable": "physics.EdgeCollider2D.Density",
+          "equals": 4,
+          "changes": true
+        },
+        {
+          "observable": "physics.EdgeCollider2D.Physics.Mass",
+          "equals": 0,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "close-ramp",
+      "field": "physics.EdgeCollider2D.Loop",
+      "value": true,
+      "expected": [
+        {
+          "observable": "physics.EdgeCollider2D.Loop",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "physics.EdgeCollider2D.Geometry.Closed",
+          "equals": true,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "pass-from-below",
+      "field": "physics.EdgeCollider2D.OneSided",
+      "value": true,
+      "expected": [
+        {
+          "observable": "physics.EdgeCollider2D.OneSided",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "physics.EdgeCollider2D.BodyAt:Ball:VelocityY",
+          "equals": -15,
+          "tolerance": 0.02
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "U"
+          ],
+          "frames": 9
+        }
+      ]
+    },
+    {
+      "id": "extend-ramp",
+      "field": "physics.EdgeCollider2D.Points",
+      "value": [
+        [
+          -5,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          -1
+        ],
+        [
+          4,
+          -1
+        ]
+      ],
+      "expected": [
+        {
+          "observable": "physics.EdgeCollider2D.Points",
+          "equals": [
+            [
+              -5,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              -1
+            ],
+            [
+              4,
+              -1
+            ]
+          ],
+          "changes": true
+        },
+        {
+          "observable": "physics.EdgeCollider2D.Geometry.PointCount",
+          "equals": 4,
+          "tolerance": 0.02
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Bounce on an edge", "description": "The grey line marks a real edge collider. With gravity off and Restitution 0, the ball stops on contact.", "input": "Change the edge's Restitution from 0 to 1 to make the same impact bounce. Reset restores the original contact."},
-    "ru": {"title": "Отскок от ребра", "description": "Серая линия обозначает настоящий коллайдер-ребро. При выключенной гравитации и Restitution 0 шар останавливается при столкновении.", "input": "Измените Restitution ребра с 0 на 1, чтобы шар отскочил при том же ударе. «Сброс» вернёт исходное столкновение."}
+    "en": {
+      "title": "Launch from either side of an edge",
+      "description": "The gold outline follows the actual chain. Edit its points, close the loop or reverse the order. A static edge has no area, so increasing Density adds no mass.",
+      "input": "Press U to launch upward from below, D to drop from above. Enable One Sided to let the upward shot pass. Use Offset or Is Trigger to change the first contact."
+    },
+    "ru": {
+      "title": "Удар с двух сторон ломаной",
+      "description": "Золотой контур следует за геометрией цепи. Передвиньте точки, замкните контур или поменяйте порядок вершин. У ребра нет площади, поэтому Density не добавляет ему массы.",
+      "input": "U запускает шар снизу, D — сверху. Включите One Sided, чтобы пропустить шар снизу. Измените Offset или Is Trigger и сравните первое столкновение."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  },
+  "warmupFrames": 5
 }

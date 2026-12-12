@@ -4,23 +4,1174 @@
   "demoID": "render2d.PostProcess.enabled",
   "documentID": "render2d.PostProcess",
   "scene": "render2d.PostProcess/try",
-  "identity": "c8236ff86b9fa4b3d3e873fc0ca2cce135d4a518acdf37a5f5b824c54d2ee94a",
+  "identity": "f2256055e50ef420541c1cf20b98b0e4e0fa69f939e8398fd5f458ecf7a33bdf",
   "dependencies": [
     "ae900000000000000000000000000010",
     "45e397813812442d994a810000000001",
     "45e397813812442d994a810000000002",
-    "45e397813812442d994a810000000003"
+    "45e397813812442d994a810000000003",
+    "45e397813812442d994a810000000004"
   ],
-  "editableFields": ["render2d.PostProcess.Enabled"],
-  "actions": [{
-    "id": "disable-output-stack", "field": "render2d.PostProcess.Enabled", "value": 0,
-    "expected": [{"observable": "render2d.PostProcess.Enabled", "equals": false, "changes": true}],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "editableFields": [
+    "render2d.PostProcess.Enabled",
+    "render2d.PostProcess.Effects"
+  ],
+  "actions": [
+    {
+      "id": "disable-output-stack",
+      "field": "render2d.PostProcess.Enabled",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "render2d.PostProcess.Enabled",
+          "equals": false,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "bloom-controls",
+      "field": "render2d.PostProcess.Effects",
+      "value": [
+        {
+          "typeID": "postfx.bloom",
+          "instanceID": "bloom",
+          "version": 1,
+          "enabled": true,
+          "lut": "00000000000000000000000000000000",
+          "material": "00000000000000000000000000000000",
+          "parameters": [
+            {
+              "name": "Threshold",
+              "kind": 0,
+              "value": [
+                0.125,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            },
+            {
+              "name": "Intensity",
+              "kind": 0,
+              "value": [
+                1.5,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            },
+            {
+              "name": "Radius",
+              "kind": 0,
+              "value": [
+                24,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "render2d.PostProcess.Effects",
+          "equals": [
+            {
+              "typeID": "postfx.bloom",
+              "instanceID": "bloom",
+              "version": 1,
+              "enabled": true,
+              "lut": "00000000000000000000000000000000",
+              "material": "00000000000000000000000000000000",
+              "parameters": [
+                {
+                  "name": "Threshold",
+                  "kind": 0,
+                  "value": [
+                    0.125,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                },
+                {
+                  "name": "Intensity",
+                  "kind": 0,
+                  "value": [
+                    1.5,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                },
+                {
+                  "name": "Radius",
+                  "kind": 0,
+                  "value": [
+                    24,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                }
+              ]
+            }
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 40,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "grade-controls",
+      "field": "render2d.PostProcess.Effects",
+      "value": [
+        {
+          "typeID": "postfx.color-grading",
+          "instanceID": "grade",
+          "version": 1,
+          "enabled": true,
+          "lut": "45e397813812442d994a810000000004",
+          "material": "00000000000000000000000000000000",
+          "parameters": [
+            {
+              "name": "Contrast",
+              "kind": 0,
+              "value": [
+                1.25,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            },
+            {
+              "name": "Saturation",
+              "kind": 0,
+              "value": [
+                0.5,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            },
+            {
+              "name": "LUTStrength",
+              "kind": 0,
+              "value": [
+                0.75,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            },
+            {
+              "name": "Lift",
+              "kind": 4,
+              "value": [
+                0.125,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            },
+            {
+              "name": "Gamma",
+              "kind": 4,
+              "value": [
+                0.75,
+                1,
+                1,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            },
+            {
+              "name": "Gain",
+              "kind": 4,
+              "value": [
+                1,
+                1.25,
+                1,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "render2d.PostProcess.Effects",
+          "equals": [
+            {
+              "typeID": "postfx.color-grading",
+              "instanceID": "grade",
+              "version": 1,
+              "enabled": true,
+              "lut": "45e397813812442d994a810000000004",
+              "material": "00000000000000000000000000000000",
+              "parameters": [
+                {
+                  "name": "Contrast",
+                  "kind": 0,
+                  "value": [
+                    1.25,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                },
+                {
+                  "name": "Saturation",
+                  "kind": 0,
+                  "value": [
+                    0.5,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                },
+                {
+                  "name": "LUTStrength",
+                  "kind": 0,
+                  "value": [
+                    0.75,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                },
+                {
+                  "name": "Lift",
+                  "kind": 4,
+                  "value": [
+                    0.125,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                },
+                {
+                  "name": "Gamma",
+                  "kind": 4,
+                  "value": [
+                    0.75,
+                    1,
+                    1,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                },
+                {
+                  "name": "Gain",
+                  "kind": 4,
+                  "value": [
+                    1,
+                    1.25,
+                    1,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                }
+              ]
+            }
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 40,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "vignette-controls",
+      "field": "render2d.PostProcess.Effects",
+      "value": [
+        {
+          "typeID": "postfx.vignette",
+          "instanceID": "vignette",
+          "version": 1,
+          "enabled": true,
+          "lut": "00000000000000000000000000000000",
+          "material": "00000000000000000000000000000000",
+          "parameters": [
+            {
+              "name": "Intensity",
+              "kind": 0,
+              "value": [
+                0.75,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            },
+            {
+              "name": "Center",
+              "kind": 3,
+              "value": [
+                0.25,
+                0.5,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            },
+            {
+              "name": "Softness",
+              "kind": 0,
+              "value": [
+                0.875,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "render2d.PostProcess.Effects",
+          "equals": [
+            {
+              "typeID": "postfx.vignette",
+              "instanceID": "vignette",
+              "version": 1,
+              "enabled": true,
+              "lut": "00000000000000000000000000000000",
+              "material": "00000000000000000000000000000000",
+              "parameters": [
+                {
+                  "name": "Intensity",
+                  "kind": 0,
+                  "value": [
+                    0.75,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                },
+                {
+                  "name": "Center",
+                  "kind": 3,
+                  "value": [
+                    0.25,
+                    0.5,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                },
+                {
+                  "name": "Softness",
+                  "kind": 0,
+                  "value": [
+                    0.875,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                }
+              ]
+            }
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 40,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "chromatic-controls",
+      "field": "render2d.PostProcess.Effects",
+      "value": [
+        {
+          "typeID": "postfx.chromatic-aberration",
+          "instanceID": "chromatic",
+          "version": 1,
+          "enabled": true,
+          "lut": "00000000000000000000000000000000",
+          "material": "00000000000000000000000000000000",
+          "parameters": [
+            {
+              "name": "OffsetPixels",
+              "kind": 0,
+              "value": [
+                16,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "render2d.PostProcess.Effects",
+          "equals": [
+            {
+              "typeID": "postfx.chromatic-aberration",
+              "instanceID": "chromatic",
+              "version": 1,
+              "enabled": true,
+              "lut": "00000000000000000000000000000000",
+              "material": "00000000000000000000000000000000",
+              "parameters": [
+                {
+                  "name": "OffsetPixels",
+                  "kind": 0,
+                  "value": [
+                    16,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                }
+              ]
+            }
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 40,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "pixelate-controls",
+      "field": "render2d.PostProcess.Effects",
+      "value": [
+        {
+          "typeID": "postfx.pixelate",
+          "instanceID": "pixelate",
+          "version": 1,
+          "enabled": true,
+          "lut": "00000000000000000000000000000000",
+          "material": "00000000000000000000000000000000",
+          "parameters": [
+            {
+              "name": "Size",
+              "kind": 1,
+              "value": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "integer": 20,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "render2d.PostProcess.Effects",
+          "equals": [
+            {
+              "typeID": "postfx.pixelate",
+              "instanceID": "pixelate",
+              "version": 1,
+              "enabled": true,
+              "lut": "00000000000000000000000000000000",
+              "material": "00000000000000000000000000000000",
+              "parameters": [
+                {
+                  "name": "Size",
+                  "kind": 1,
+                  "value": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 20,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                }
+              ]
+            }
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 40,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "crt-controls",
+      "field": "render2d.PostProcess.Effects",
+      "value": [
+        {
+          "typeID": "postfx.crt",
+          "instanceID": "crt",
+          "version": 1,
+          "enabled": true,
+          "lut": "00000000000000000000000000000000",
+          "material": "00000000000000000000000000000000",
+          "parameters": [
+            {
+              "name": "Curvature",
+              "kind": 0,
+              "value": [
+                0.25,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            },
+            {
+              "name": "Scanlines",
+              "kind": 0,
+              "value": [
+                0.625,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "render2d.PostProcess.Effects",
+          "equals": [
+            {
+              "typeID": "postfx.crt",
+              "instanceID": "crt",
+              "version": 1,
+              "enabled": true,
+              "lut": "00000000000000000000000000000000",
+              "material": "00000000000000000000000000000000",
+              "parameters": [
+                {
+                  "name": "Curvature",
+                  "kind": 0,
+                  "value": [
+                    0.25,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                },
+                {
+                  "name": "Scanlines",
+                  "kind": 0,
+                  "value": [
+                    0.625,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                }
+              ]
+            }
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 40,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "custom-controls",
+      "field": "render2d.PostProcess.Effects",
+      "value": [
+        {
+          "typeID": "postfx.custom",
+          "instanceID": "custom",
+          "version": 1,
+          "enabled": true,
+          "lut": "00000000000000000000000000000000",
+          "material": "45e397813812442d994a810000000002",
+          "parameters": []
+        }
+      ],
+      "expected": [
+        {
+          "observable": "render2d.PostProcess.Effects",
+          "equals": [
+            {
+              "typeID": "postfx.custom",
+              "instanceID": "custom",
+              "version": 1,
+              "enabled": true,
+              "lut": "00000000000000000000000000000000",
+              "material": "45e397813812442d994a810000000002",
+              "parameters": []
+            }
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 40,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "combine-pixel-and-scanlines",
+      "field": "render2d.PostProcess.Effects",
+      "value": [
+        {
+          "typeID": "postfx.pixelate",
+          "instanceID": "pixelate",
+          "version": 1,
+          "enabled": true,
+          "lut": "00000000000000000000000000000000",
+          "material": "00000000000000000000000000000000",
+          "parameters": [
+            {
+              "name": "Size",
+              "kind": 1,
+              "value": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "integer": 20,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "typeID": "postfx.crt",
+          "instanceID": "crt",
+          "version": 1,
+          "enabled": true,
+          "lut": "00000000000000000000000000000000",
+          "material": "00000000000000000000000000000000",
+          "parameters": [
+            {
+              "name": "Curvature",
+              "kind": 0,
+              "value": [
+                0.25,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            },
+            {
+              "name": "Scanlines",
+              "kind": 0,
+              "value": [
+                0.625,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "render2d.PostProcess.Effects",
+          "equals": [
+            {
+              "typeID": "postfx.pixelate",
+              "instanceID": "pixelate",
+              "version": 1,
+              "enabled": true,
+              "lut": "00000000000000000000000000000000",
+              "material": "00000000000000000000000000000000",
+              "parameters": [
+                {
+                  "name": "Size",
+                  "kind": 1,
+                  "value": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 20,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                }
+              ]
+            },
+            {
+              "typeID": "postfx.crt",
+              "instanceID": "crt",
+              "version": 1,
+              "enabled": true,
+              "lut": "00000000000000000000000000000000",
+              "material": "00000000000000000000000000000000",
+              "parameters": [
+                {
+                  "name": "Curvature",
+                  "kind": 0,
+                  "value": [
+                    0.25,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                },
+                {
+                  "name": "Scanlines",
+                  "kind": 0,
+                  "value": [
+                    0.625,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                }
+              ]
+            }
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 40,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "reverse-display-passes",
+      "field": "render2d.PostProcess.Effects",
+      "value": [
+        {
+          "typeID": "postfx.crt",
+          "instanceID": "crt",
+          "version": 1,
+          "enabled": true,
+          "lut": "00000000000000000000000000000000",
+          "material": "00000000000000000000000000000000",
+          "parameters": [
+            {
+              "name": "Curvature",
+              "kind": 0,
+              "value": [
+                0.25,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            },
+            {
+              "name": "Scanlines",
+              "kind": 0,
+              "value": [
+                0.625,
+                0,
+                0,
+                0
+              ],
+              "integer": 0,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "typeID": "postfx.pixelate",
+          "instanceID": "pixelate",
+          "version": 1,
+          "enabled": true,
+          "lut": "00000000000000000000000000000000",
+          "material": "00000000000000000000000000000000",
+          "parameters": [
+            {
+              "name": "Size",
+              "kind": 1,
+              "value": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "integer": 20,
+              "boolean": false,
+              "asset": "00000000000000000000000000000000"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "observable": "render2d.PostProcess.Effects",
+          "equals": [
+            {
+              "typeID": "postfx.crt",
+              "instanceID": "crt",
+              "version": 1,
+              "enabled": true,
+              "lut": "00000000000000000000000000000000",
+              "material": "00000000000000000000000000000000",
+              "parameters": [
+                {
+                  "name": "Curvature",
+                  "kind": 0,
+                  "value": [
+                    0.25,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                },
+                {
+                  "name": "Scanlines",
+                  "kind": 0,
+                  "value": [
+                    0.625,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 0,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                }
+              ]
+            },
+            {
+              "typeID": "postfx.pixelate",
+              "instanceID": "pixelate",
+              "version": 1,
+              "enabled": true,
+              "lut": "00000000000000000000000000000000",
+              "material": "00000000000000000000000000000000",
+              "parameters": [
+                {
+                  "name": "Size",
+                  "kind": 1,
+                  "value": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "integer": 20,
+                  "boolean": false,
+                  "asset": "00000000000000000000000000000000"
+                }
+              ]
+            }
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 40,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "clear-stack",
+      "field": "render2d.PostProcess.Effects",
+      "value": [],
+      "expected": [
+        {
+          "observable": "render2d.PostProcess.Effects",
+          "equals": [],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 40,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "offset-vignette",
+      "keys": [
+        "V"
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "render2d.PostProcess.Method.Count:SetEffectEnabled",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "render2d.PostProcess.Method.Count:SetVec2",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "render2d.PostProcess.Parameter:vignette:Center",
+          "equals": [
+            0.2,
+            0.7
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "render2d.PostProcess.Method.Count:SetFloat",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "render2d.PostProcess.Parameter:vignette:Intensity",
+          "equals": 0.9,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "green-gain",
+      "keys": [
+        "G"
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "render2d.PostProcess.Method.Count:SetEffectEnabled",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "render2d.PostProcess.Method.Count:SetVec3",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "render2d.PostProcess.Parameter:grade:Gain",
+          "equals": [
+            0.5,
+            1.5,
+            0.5
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "pixel-grid",
+      "keys": [
+        "P"
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "render2d.PostProcess.Method.Count:SetEffectEnabled",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "render2d.PostProcess.Method.Count:SetInt",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "render2d.PostProcess.Parameter:pixelate:Size",
+          "equals": 36,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "invert-channels",
+      "keys": [
+        "I"
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "render2d.PostProcess.Method.Count:SetEffectEnabled",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "render2d.PostProcess.Method.Count:SetBool",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "render2d.PostProcess.Parameter:custom:Invert",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "render2d.PostProcess.Method.Count:SetVec4",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "render2d.PostProcess.Parameter:custom:Channels",
+          "equals": [
+            1,
+            0.5,
+            0.25,
+            1
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Enable camera post-processing", "description": "The camera starts with Bloom enabled. Its output stack changes the bright cards before the UI is drawn.", "input": "Disable the Post Process component to see the unprocessed output; Reset restores the stack."},
-    "ru": {"title": "Включение постобработки камеры", "description": "Камера запускается с эффектом Bloom. Стек меняет яркие карточки до отрисовки интерфейса.", "input": "Выключите компонент Post Process, чтобы увидеть исходное изображение; «Сброс» восстановит стек."}
+    "en": {
+      "title": "Camera effects on a color chart",
+      "description": "Bright cards, a color strip and high-contrast edges reveal glow, color changes and resampling. The Inspector and article remain outside the camera output.",
+      "input": "Press Space in the original scene to cycle seven effects and bypass. Open Effects to add, remove or reorder passes. Compare the identity and channel-rotation LUTs, adjust Size under Pixelate, and reverse Pixelate and CRT to see the difference. Reset restores the original seven instances. V moves the vignette centre. G boosts green, P doubles the pixel blocks, and I inverts the custom pass and changes its RGB weights."
+    },
+    "ru": {
+      "title": "Эффекты камеры на цветовой шкале",
+      "description": "Яркие карточки, цветовая шкала и контрастные края показывают свечение, изменение оттенков и дискретизацию. Обработка применяется внутри игрового вида.",
+      "input": "Пробел в исходной сцене переключает семь эффектов и исходное изображение. В Effects можно добавить, удалить и переставить проходы. Сравните две LUT, измените Size у Pixelate и поменяйте местами Pixelate и CRT. Сброс возвращает семь исходных экземпляров. V сдвигает центр виньетки, G усиливает зелёный, P удваивает размер пиксельных блоков, I инвертирует изображение и меняет веса каналов пользовательского прохода."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
 }

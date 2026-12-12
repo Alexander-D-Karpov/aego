@@ -137,6 +137,7 @@ func TestParticleDataExportFrozenDesktopAndWeb(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			defer data.Unmount(bundle.Scheme)
 			if _, ok := game.Index.Lookup(ordinary); ok {
 				t.Fatal("editor-only camera preset in runtime manifest")
 			}

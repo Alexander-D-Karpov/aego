@@ -15,26 +15,17 @@ import (
 	"aego/core/ids"
 )
 
-// MaxSourceFingerprintBytes bounds a single optional streaming fingerprint.
-// It does not raise the existing source transaction, importer or recovery
-// limits, nor does it permit a caller to write the fingerprinted source.
+// MaxSourceFingerprintBytes bounds one fingerprint without raising other limits or authorizing source writes.
 const MaxSourceFingerprintBytes int64 = 256 << 20
 
-// SourceFingerprint distinguishes a missing path from an existing empty file.
-// It describes one observed byte sequence, not a lock or an atomic CAS.
+// SourceFingerprint distinguishes missing from empty and describes observed bytes, not a lock or CAS.
 type SourceFingerprint struct {
 	Exists bool
 	Size   int64
 	SHA256 [sha256.Size]byte
 }
 
-// FingerprintSource streams a bounded project source without loading it into
-// memory. It refuses pending recovery and symlinks, and makes best-effort
-// identity and metadata checks for changes during the read. Those checks cannot
-// detect every ABA or same-size rewrite with restored timestamps. Other
-// processes do not share this mutex: a caller must still arrange a guarded
-// publication and recheck all related inputs. Cancellation is cooperative and
-// cannot interrupt a file read or mutex wait.
+// FingerprintSource bounds reads and rejects symlinks/pending recovery; checks are not CAS, callers guard publication, and cancellation cannot interrupt reads or lock waits.
 func (p *Pipeline) FingerprintSource(ctx context.Context, rel string, limit int64) (SourceFingerprint, error) {
 	if p == nil || ctx == nil || limit < 0 || limit > MaxSourceFingerprintBytes {
 		return SourceFingerprint{}, errors.New("source fingerprint needs a context and a bounded limit")
@@ -52,10 +43,7 @@ func (p *Pipeline) FingerprintSource(ctx context.Context, rel string, limit int6
 	return p.fingerprintSource(ctx, root, rel, limit, nil)
 }
 
-// VerifyGuardedPreviewSource rechecks one private preview's indexed source,
-// metadata and original project root after background preparation. It does not
-// publish or modify anything. The caller must still check its document and
-// playback generations; external file checks are best-effort, not atomic CAS.
+// VerifyGuardedPreviewSource rechecks source, metadata and root without publication; callers guard document/playback generations, and checks are not CAS.
 func (p *Pipeline) VerifyGuardedPreviewSource(ctx context.Context, id ids.AssetID, rel string, expected SourceFingerprint) error {
 	if p == nil || ctx == nil || id.IsZero() || !expected.Exists || expected.Size < 0 || expected.Size > MaxSourceFingerprintBytes {
 		return errors.New("guarded preview needs a bounded indexed source fingerprint")
@@ -117,8 +105,7 @@ func (p *Pipeline) VerifyGuardedPreviewSource(ctx context.Context, id ids.AssetI
 	return ctx.Err()
 }
 
-// The test checkpoint runs only after the stream has been read, allowing tests
-// to exercise replacement detection deterministically; production passes nil.
+// fingerprintSource's test checkpoint runs after reading; production passes nil.
 func (p *Pipeline) fingerprintSource(ctx context.Context, root *os.Root, rel string, limit int64, checkpoint func()) (SourceFingerprint, error) {
 	if ctx == nil || root == nil || limit < 0 || limit > MaxSourceFingerprintBytes {
 		return SourceFingerprint{}, errors.New("source fingerprint needs a context and a bounded limit")

@@ -1,0 +1,14 @@
+scene version=1 {
+  node "aef81100000000000000000000000001" name="Trunk" {
+    transform { position=[0,0] scale=[1,1] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.6,2] tint=#856141ff }
+  }
+  node "aef81100000000000000000000000002" name="Canopy" {
+    transform { position=[0,-1.2] scale=[1,1] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[2.4,1.5] tint=#4fb76cff }
+  }
+  node "aef81100000000000000000000000003" name="Flower" {
+    transform { position=[-1.5,0.8] scale=[1,1] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.55,0.55] tint=#e4aeedff }
+  }
+}

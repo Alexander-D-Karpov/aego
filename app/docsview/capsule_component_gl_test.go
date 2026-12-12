@@ -24,6 +24,10 @@ func TestPolygonComponentDemoAcrossNativeAndChromium(t *testing.T) {
 	testComponentAcrossNativeAndChromium(t, "physics.PolygonCollider2D")
 }
 
+func TestCameraZoneComponentDemo(t *testing.T) {
+	testComponentAcrossNativeAndChromium(t, "camera.CameraZone2D")
+}
+
 func TestCameraShakeComponentDemoAcrossNativeAndChromium(t *testing.T) {
 	testComponentAcrossNativeAndChromium(t, "camera.CameraShake2D")
 }
@@ -70,6 +74,10 @@ func TestHurtboxComponentDemoAcrossNativeAndChromium(t *testing.T) {
 
 func TestKillZoneComponentDemoAcrossNativeAndChromium(t *testing.T) {
 	testComponentAcrossNativeAndChromium(t, "gameplay.KillZone2D")
+}
+
+func TestNavAgentComponentDemo(t *testing.T) {
+	testComponentAcrossNativeAndChromium(t, "tiles.NavAgent2D")
 }
 
 func TestPickupComponentDemoAcrossNativeAndChromium(t *testing.T) {
@@ -130,17 +138,6 @@ func testComponentAcrossNativeAndChromium(t *testing.T, id string) {
 	if script == "" {
 		script = filepath.Join("..", "..", "tools", "websmoke", "try-contract.mjs")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
-	defer cancel()
-	process, err := startBrowserProcess(ctx, site, script)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() {
-		if err := process.close(); err != nil {
-			t.Errorf("browser runner shutdown: %v", err)
-		}
-	}()
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	p, err := playground.New()
@@ -151,6 +148,20 @@ func testComponentAcrossNativeAndChromium(t *testing.T, id string) {
 	if !ok || entry.Demo == nil {
 		t.Fatalf("%s contract is absent", id)
 	}
+	// Check runs every declared environment in sequence. Each browser RPC also
+	// has its own deadline, so a stalled request still fails promptly.
+	perEnvironment := max(5*time.Minute, time.Duration(len(entry.Demo.Actions))*time.Minute)
+	ctx, cancel := context.WithTimeout(t.Context(), time.Duration(len(entry.Demo.Environments))*perEnvironment)
+	defer cancel()
+	process, err := startBrowserProcess(ctx, site, script)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := process.close(); err != nil {
+			t.Errorf("browser runner shutdown: %v", err)
+		}
+	}()
 	var component democheck.Component
 	for _, c := range p.Docs().ComponentDemos() {
 		if c.ID == entry.ID {

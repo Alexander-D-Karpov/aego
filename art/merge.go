@@ -6,14 +6,7 @@ import (
 	"image"
 )
 
-// MergeDown bakes two adjacent normal-blend raster (or reference) siblings for
-// every frame and surface channel. Their parent, frame IDs, lower layer ID and
-// existing lower cel IDs survive. A repeated pair of linked images remains
-// linked, while images shared with other layers are never overwritten.
-//
-// Backdrop-dependent blend modes are rejected instead of silently changing
-// their appearance over unrelated lower layers. Indexed art is accepted only
-// when the exact merged colors are representable in its current palette.
+// MergeDown bakes normal-blend siblings across frames/channels, preserving lower IDs and links without overwriting shared images; unsupported blends and indexed colors are rejected.
 func (e *Edit) MergeDown(ctx context.Context, upper ID) (ID, error) {
 	if err := e.check(); err != nil {
 		return "", err

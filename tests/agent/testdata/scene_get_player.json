@@ -30,6 +30,8 @@
           "order": "0",
           "origin": "[0.5, 0.5]",
           "size": "[1, 1]",
+          "sortByY": "false",
+          "sortOrigin": "0",
           "sprite": "asset(\"ae900000000000000000000000000b00\")",
           "tint": "#ffffffff"
         }

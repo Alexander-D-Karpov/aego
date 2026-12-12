@@ -22,17 +22,7 @@ const (
 
 var errVolatileJournal = errors.New("invalid or oversized volatile recovery journal")
 
-// EncodeVolatileJournal returns a bounded, self-contained in-memory recovery
-// candidate for the existing combined text/volatile Undo and Redo journal.
-// saved is the exact saved text preimage, including its original line endings.
-// The caller must verify that preimage and any associated source on disk. The
-// checkpoint comparison uses Doc's existing non-cryptographic text hash;
-// the SHA-256 in the candidate only binds the supplied bytes, not their origin
-// or existence. This method reads and writes no files, grants no permission to
-// save an EDL, and is not an atomic filesystem check. Access to d belongs to
-// its owner thread. The returned bytes can contain private user data and need
-// private storage; they must not be logged or sent as telemetry.
-// The caller and context must remain valid until the method returns.
+// EncodeVolatileJournal captures private owner-thread history; verify exact saved/source preimages, never log or send it as telemetry, and treat its checksum as neither authorization nor CAS.
 func (d *Doc) EncodeVolatileJournal(ctx context.Context, saved []byte) ([]byte, error) {
 	if ctx == nil || d == nil || d.buf == nil || d.idx == nil || d.volatile == nil || d.batch != nil ||
 		len(saved) > maxVolatileJournalTextBytes || d.Len() > maxVolatileJournalTextBytes || d.rev >= maxVolatileJournalRevision {
@@ -100,19 +90,7 @@ func (d *Doc) EncodeVolatileJournal(ctx context.Context, saved []byte) ([]byte, 
 	return w.data, nil
 }
 
-// DecodeVolatileJournal validates a candidate and returns a new detached Doc;
-// it never changes an existing document, reads files, or restores recovery.
-// saved must be the same exact saved text preimage supplied at capture. A hash
-// mismatch, malformed input, inconsistent history or exhausted budget refuses
-// the entire candidate. The checksum is corruption detection, not authority.
-// The caller must separately check the open document's identity and revision,
-// source identity, disk preimages and an explicit user decision before adopting
-// the returned Doc. Revisions belong to a particular Doc, not a global epoch;
-// the owner must invalidate old requests and validate the domain-specific
-// volatile payloads before use. Previously captured span mappings are invalid
-// for the new Doc. Restored groups are sealed rather than merged with later
-// typing or gestures.
-// The caller must not mutate data or saved until this method returns.
+// DecodeVolatileJournal returns a detached candidate; keep inputs immutable and verify owner/revision, source, disk, payload and consent before adoption; invalidate stale requests and spans.
 func DecodeVolatileJournal(ctx context.Context, data, saved []byte) (*Doc, error) {
 	if ctx == nil || len(saved) > maxVolatileJournalTextBytes || len(data) > maxVolatileJournalBytes ||
 		len(data) < len(volatileJournalMagic)+1+8+sha256.Size+sha256.Size {

@@ -1,31 +1,62 @@
 package demo
 
-import "aego/save"
+import (
+    "aego/debug"
+    "aego/input"
+    "aego/save"
+)
 
 // Perform one real in-memory save and reload. OnLoad removes the temporary
 // slot, so Reset and another Try run begin independently.
 script PersistenceProbe {
+    @export var Target NodeRef
+    @persist var snapshot Vec2
     var requested bool
     var finished bool
 
     func Update(dt float) {
         if finished {
+            if input.KeyPressed(input.KeySpace) {
+                if Target.WorldPosition().X > 0 {
+                    Target.SetPosition(Vec2{-2, 0})
+                } else {
+                    Target.SetPosition(Vec2{2, 0})
+                }
+            }
+            if input.KeyPressed(input.KeyE) {
+                Target.SetEnabled(!Target.Enabled())
+            }
+            if input.KeyPressed(input.KeyS) {
+                snapshot = Target.WorldPosition()
+                save.Save("persist-manual")
+            }
+            if save.Exists("persist-manual") {
+                debug.Rect(Rect{snapshot.X - 0.75, 1.7, 1.5, 0.18}, Color{0.2, 0.9, 0.4, 1})
+                if input.KeyPressed(input.KeyL) {
+                    save.Load("persist-manual")
+                }
+            }
             return
         }
         if !save.Exists("persist-demo") {
-            if !requested {
-                node.SetPosition(Vec2{2, 0})
+            if !requested && !save.Exists("persist-manual") {
+                Target.SetEnabled(true)
+                Target.SetPosition(Vec2{2, 0})
                 save.Save("persist-demo")
                 requested = true
             }
         } else if requested {
             // A newly loaded world waits for OnLoad instead of loading again.
+            Target.SetEnabled(false)
+            Target.SetPosition(Vec2{0, 0})
             save.Load("persist-demo")
         }
     }
 
     func OnLoad() {
         finished = true
-        save.Delete("persist-demo")
+        if save.Exists("persist-demo") {
+            save.Delete("persist-demo")
+        }
     }
 }

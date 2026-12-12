@@ -14,13 +14,21 @@ import (
 	"strings"
 
 	"aego/asset"
+	"aego/asset/importers/animclip"
+	"aego/asset/importers/animctrl"
 	"aego/asset/importers/atlas"
+	"aego/asset/importers/datafile"
 	matimp "aego/asset/importers/material"
+	"aego/asset/importers/obj"
+	"aego/asset/importers/scenefile"
 	shaderimp "aego/asset/importers/shader"
 	teximp "aego/asset/importers/texture"
+	"aego/asset/importers/tileset"
 	"aego/asset/pipeline"
+	"aego/asset/trybundle"
 	"aego/core/ids"
 	"aego/core/log"
+	"aego/modules/tiles"
 	"aego/project"
 	"aego/render/shader"
 	"aego/render/shaderx"
@@ -74,6 +82,9 @@ func Prepare(source string) ([]byte, error) {
 		if total > asset.MaxTryArtifactsBytes {
 			return fmt.Errorf("try source byte budget exceeded")
 		}
+		if filepath.Ext(name) == ".aetileset" {
+			fmt.Fprintf(hash, "tileset=%d;", tileset.Version)
+		}
 		path := filepath.ToSlash(rel)
 		var lengths [16]byte
 		binary.LittleEndian.PutUint64(lengths[:8], uint64(len(path)))
@@ -91,7 +102,7 @@ func Prepare(source string) ([]byte, error) {
 		return nil, err
 	}
 	imps := pipeline.NewImporterRegistry()
-	for _, imp := range []pipeline.Importer{atlas.Wrap(teximp.New()), matimp.New(), shaderimp.New(), shaderimp.NewInclude()} {
+	for _, imp := range []pipeline.Importer{animclip.New(), animctrl.New(), obj.New(), atlas.Wrap(teximp.New()), matimp.New(), shaderimp.New(), shaderimp.NewInclude(), tileset.New(), datafile.NewData(), scenefile.NewScene().WithComponentDeps(tiles.CollectTilemapDependencies)} {
 		if err := imps.Register(imp); err != nil {
 			return nil, err
 		}
@@ -127,12 +138,27 @@ func Prepare(source string) ([]byte, error) {
 	var buildErr error
 	builtins := map[ids.AssetID]bool{}
 	pl.Index().Each(func(entry *asset.Entry) {
-		if buildErr != nil || entry.Kind == asset.ArtShaderInclude {
+		if buildErr != nil || entry.Kind == asset.ArtShaderInclude || entry.ID == p.MainScene {
 			return
 		}
 		if entry.Missing || entry.Error != "" {
 			buildErr = fmt.Errorf("try asset %s is unavailable: %s", entry.ID, entry.Error)
 			return
+		}
+		if entry.Kind == asset.ArtScene {
+			fmt.Fprintf(hash, "scene-importer=%d\n", scenefile.NewScene().Version())
+		}
+		if entry.Kind == asset.ArtAnim {
+			fmt.Fprintf(hash, "animclip-importer=%d\n", animclip.Version)
+		}
+		if entry.Kind == asset.ArtCtrl {
+			fmt.Fprintf(hash, "animctrl-importer=%d\n", animctrl.Version)
+		}
+		if entry.Kind == asset.ArtMesh {
+			fmt.Fprintf(hash, "mesh-importer=%d\n", obj.New().Version())
+		}
+		if entry.Kind == asset.ArtData {
+			fmt.Fprintf(hash, "data-importer=%d\n", datafile.NewData().Version())
 		}
 		out := asset.TryAsset{ID: entry.ID, Kind: entry.Kind, Name: entry.Name}
 		for _, dep := range entry.Deps {
@@ -172,7 +198,7 @@ func Prepare(source string) ([]byte, error) {
 		}
 	}
 	copy(bundle.SourceHash[:], hash.Sum(nil))
-	return asset.EncodeTryArtifacts(&bundle)
+	return trybundle.Encode(&bundle)
 }
 
 // Generate writes or verifies X.aetry next to X.assets. A fresh import in check

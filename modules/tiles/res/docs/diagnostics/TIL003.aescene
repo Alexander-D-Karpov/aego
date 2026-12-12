@@ -1,0 +1,11 @@
+scene version=1 {
+  node "54494c30303300000000000000000001" name="Tilemap" enabled=true layers=1 {
+    transform { position=[0, 0] rotation=0 scale=[1, 1] }
+    component "tiles.Tilemap2D" version=1 {
+      cellSize=[1, 1]
+      tileset=asset("54494c30303300000000000000000042")
+      terrainPatterns=[{ value=2 required=0 forbidden=0 tile=1 }]
+      intGridData="AQAAAP////8EAAAABwAAAA=="
+    }
+  }
+}

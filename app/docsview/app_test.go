@@ -9,9 +9,13 @@ import (
 	"testing"
 
 	"aego/app/playground"
+	"aego/core/mathx"
 	"aego/engine/docs"
 	"aego/engine/i18n"
 	"aego/modules/camera"
+	"aego/platform"
+	"aego/platform/headless"
+	"aego/platform/input"
 )
 
 func newHeadless(t *testing.T) *App {
@@ -77,10 +81,23 @@ func tries(t *testing.T) []docs.Entry {
 	return out
 }
 
-func errorsOf(a *App) []string {
+type warningCheck struct {
+	message string
+	seen    bool
+}
+
+func (w *warningCheck) accept(line Line) bool {
+	if w == nil || w.message == "" || !line.Warning || line.Text != w.message {
+		return false
+	}
+	w.seen = true
+	return true
+}
+func errorsOf(a *App) []string { return errorsExcept(a, nil) }
+func errorsExcept(a *App, w *warningCheck) []string {
 	var out []string
 	for _, l := range a.lines {
-		if l.Error {
+		if l.Error && !w.accept(l) {
 			out = append(out, l.Text)
 		}
 	}
@@ -122,7 +139,7 @@ func TestTryScenesRun(t *testing.T) {
 }
 
 // At high render frame rates there may be several Update calls before the first
-// physics tick. The actual CameraFollow demo must not teleport an unbuilt body.
+// physics tick. The runner advances exclusively on fixed ticks.
 // This deterministic headless timing check supplements, not replaces, the
 // separate SDL/OpenGL and browser rendering checks.
 func TestCameraFollowTryWaitsForPhysicsAtHighFrameRate(t *testing.T) {
@@ -173,9 +190,9 @@ func TestCameraFollowTryWaitsForPhysicsAtHighFrameRate(t *testing.T) {
 	if sc == nil {
 		t.Fatal("the Try scene stopped before the teleport")
 	}
-	ball := sc.Find(sc.Root(), "Ball")
-	if ball.IsZero() || math.Abs(float64(sc.Local(ball).Position.X+18)) > 0.01 {
-		t.Fatal("the ball did not teleport after physics initialized")
+	ball := sc.Find(sc.Root(), "Runner")
+	if ball.IsZero() || math.Abs(float64(sc.Local(ball).Position.X)-float64(world.Time.Tick())*0.1) > 0.01 {
+		t.Fatal("the runner did not advance with the fixed clock")
 	}
 }
 
@@ -215,7 +232,18 @@ func TestCameraFollowTrySnapsWithSeveralPhysicsStepsPerFrame(t *testing.T) {
 	}
 	position := func() float32 {
 		t.Helper()
-		if err := a.Step(8); err != nil {
+		if err := a.Step(2); err != nil {
+			t.Fatal(err)
+		}
+		a.session.Controller().SetCapture(true, mathx.Vec2{}, mathx.Vec2{X: 500, Y: 440})
+		backend := a.e.Platform().(*headless.Platform)
+		key := input.KeyEvent{Scan: input.KeyT}
+		backend.Push(platform.Event{Kind: platform.EvKeyDown, Key: key})
+		if err := a.Step(1); err != nil {
+			t.Fatal(err)
+		}
+		backend.Push(platform.Event{Kind: platform.EvKeyUp, Key: key})
+		if err := a.Step(1); err != nil {
 			t.Fatal(err)
 		}
 		if messages := errorsOf(a); len(messages) != 0 {
@@ -226,8 +254,8 @@ func TestCameraFollowTrySnapsWithSeveralPhysicsStepsPerFrame(t *testing.T) {
 			t.Fatal("expected more physics steps than rendered frames")
 		}
 		views := a.session.Controller().Views()
-		if len(views) != 1 {
-			t.Fatalf("expected one game view, got %d", len(views))
+		if len(views) != 2 {
+			t.Fatalf("expected follow and overview cameras, got %d", len(views))
 		}
 		return views[0].Camera.Position.X
 	}
@@ -266,6 +294,9 @@ func TestEditRestartsUndoReset(t *testing.T) {
 	a.Step(10)
 	if err := s.Set("physics.BoxCollider2D", "restitution", 0.75); err != nil {
 		t.Fatal(err)
+	}
+	if snapshot := a.Call("text", nil); snapshot.Error != "" || !strings.Contains(snapshot.Text, "restitution=0.75") {
+		t.Fatal("download immediately after a committed Inspector edit returned a stale scene")
 	}
 	a.Step(2)
 	if !strings.Contains(string(s.Text()), "restitution=0.75") {
@@ -313,5 +344,29 @@ func TestLangCall(t *testing.T) {
 	}
 	if got := i18n.Tr("editor.menu.file", "File"); got == "File" {
 		t.Fatal("the editor texts stay English after lang ru")
+	}
+}
+
+func TestUnloadDropsTryWorldAndRestartsSameScene(t *testing.T) {
+	a := newHeadless(t)
+	const load = `{"scene":"scene version=1 { node \"00000000000000000000000000000042\" name=\"Target\" {} }","select":"Target"}`
+	for range 2 {
+		if result := a.Call("load", []byte(load)); result.Error != "" {
+			t.Fatal(result.Error)
+		}
+		world := a.session.Controller().World()
+		if world == nil || len(a.session.Selected()) != 1 {
+			t.Fatal("scene or selection did not load")
+		}
+		if result := a.Call("unload", nil); result.Error != "" {
+			t.Fatal(result.Error)
+		}
+		state := a.session.State()
+		if state.Loaded || state.Running || state.CanUndo || a.session.Controller().World() != nil || len(a.session.Selected()) != 0 || a.events.world != nil || a.loader.Index().Len() != 0 {
+			t.Fatalf("unloaded Try retained its document, resources or world: %+v", state)
+		}
+		if result := a.Call("reset", nil); result.Error == "" {
+			t.Fatal("Reset resurrected the unloaded document")
+		}
 	}
 }

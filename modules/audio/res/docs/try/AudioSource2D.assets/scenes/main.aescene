@@ -1,0 +1,27 @@
+scene version=1 {
+  node "a0d20000000000000000000000000101" name="Source" enabled=true layers=1 {
+    transform { position=[4, 0] rotation=0 scale=[1, 1] }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010")
+      tint=#f59e0bff
+      size=[3, 2]
+    }
+    component "audio.AudioSource2D" version=1 {
+      clip=asset("ae900000000000000000000000000a03")
+      volume=0.2
+      pitch=1
+      loop=true
+      playOnStart=false
+    }
+    component "engine.Script" version=1 { script "game.demo.VoiceIndicator" enabled=true {} }
+  }
+  node "a0d20000000000000000000000000102" name="Camera" enabled=true layers=1 {
+    transform { position=[0, 0] rotation=0 scale=[1, 1] }
+    component "engine.Camera2D" version=1 { zoom=40 clearColor=#111827ff scale=fitVirtual virtual=[960, 540] active=true }
+  }
+  node "a0d20000000000000000000000000103" name="Listener" {
+    transform { position=[0,0] }
+    component "audio.AudioListener2D" { active=true }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000d00") size=[0.8,0.8] tint=#67b7dcff }
+  }
+}

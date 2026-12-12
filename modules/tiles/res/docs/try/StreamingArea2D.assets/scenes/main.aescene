@@ -1,0 +1,24 @@
+scene version=1 {
+ node "a0000000000000000000000000000001" name="Camera" {
+  component "engine.Camera2D" { zoom=38 clearColor=#162838ff scale=fitVirtual virtual=[640,360] active=true }
+ }
+ node "a0000000000000000000000000000002" name="StreamingZone" {
+  component "tiles.StreamingArea2D" { targetInstance="workshop" bounds=[-2,-1,4,2] loadMargin=0 unloadMargin=1 keepLoaded=false }
+ }
+ node "aec80000000000000000000000000101" name="Player" {
+  component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#ffb044ff size=[0.4,0.8] order=3 }
+  component "engine.Script" { script "game.demo.CrossBoundary" enabled=true {} }
+ }
+ node "aec80000000000000000000000000102" name="WorkshopPlacement" {
+  transform { position=[0,-1] }
+  component "tiles.SceneInstance" { scene=asset("aec80000000000000000000000000002") instanceID="workshop" loadMode=streamed }
+ }
+ node "aec80000000000000000000000000103" name="GardenPlacement" {
+  transform { position=[0,-1] }
+  component "tiles.SceneInstance" { scene=asset("aec80000000000000000000000000003") instanceID="garden" loadMode=streamed }
+ }
+ node "aec80000000000000000000000000104" name="Road" {
+  transform { position=[0,0.55] }
+  component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#65717fff size=[15,0.18] }
+ }
+}

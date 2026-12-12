@@ -108,6 +108,8 @@ title: Zones
 
 [Camera Zone 2D](ref:camera.CameraZone2D) changes the camera while a target is inside its [Area](ref:camera.CameraZone2D.Area), a rectangle in the zone node's space. Inside, [Camera](ref:camera.CameraZone2D.Camera) gets the zone's [Priority](ref:camera.CameraZone2D.Priority), [Zoom](ref:camera.CameraZone2D.Zoom) and [Bounds](ref:camera.CameraZone2D.Bounds); outside, everything is back as before. The fields of the camera are never changed.
 
+The trigger follows the rotation and scale of the zone node. A target must be inside the drawn outline. A zone with zero scale on either axis cannot activate.
+
 - Empty Camera uses the virtual camera on the zone node; give it a low priority so it shows only through the zone.
 - Empty Target uses the follow target of the zone's camera.
 - Zones use the exact position of the target, not the interpolated one, so the same input always enters a zone on the same frame.

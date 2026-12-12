@@ -71,13 +71,12 @@ func ZoneCorners(m mathx.Mat3, a mathx.Rect) [4]mathx.Vec2 {
 }
 
 func zoneContains(m mathx.Mat3, a mathx.Rect, p mathx.Vec2) bool {
-	c := ZoneCorners(m, a)
-	lo, hi := c[0], c[0]
-	for _, v := range c[1:] {
-		lo = mathx.Vec2{X: min(lo.X, v.X), Y: min(lo.Y, v.Y)}
-		hi = mathx.Vec2{X: max(hi.X, v.X), Y: max(hi.Y, v.Y)}
+	inverse, ok := m.Inverse()
+	if !ok {
+		return false
 	}
-	return p.X >= lo.X && p.X <= hi.X && p.Y >= lo.Y && p.Y <= hi.Y
+	local := inverse.Apply(p)
+	return local.X >= a.X && local.X <= a.X+a.W && local.Y >= a.Y && local.Y <= a.Y+a.H
 }
 
 func clampAxis(c, lo, size, half float32) float32 {

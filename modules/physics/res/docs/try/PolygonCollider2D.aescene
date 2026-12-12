@@ -13,6 +13,8 @@ scene version=1 {
     component "physics.PolygonCollider2D" version=1 {
       points=[[0, -0.8], [0.8, 0.6], [-0.8, 0.6]]
       restitution=0
+          density=1
+          friction=0.6
     }
     component "engine.Script" version=1 {
       script "game.demo.PolygonImpact" enabled=true {}

@@ -194,8 +194,7 @@ func (p *Platform) PollEvents(fn func(platform.Event)) {
 	}
 	p.pollPads()
 	if w := p.win; w != nil && w.fence.hit != nil && (len(p.queue) != 0 || len(p.deferred) != 0 || w.fence.wait || w.fence.delayed) {
-		// Older deferred events precede anything produced during or after the
-		// last poll. Keep that order when a second pointer click is deferred.
+		// Keep older deferred events before later events when deferring another click.
 		if len(p.deferred) != 0 {
 			p.deferred = append(p.deferred, p.queue...)
 			p.queue = p.queue[:0]
@@ -247,25 +246,26 @@ func (p *Platform) due(args []js.Value) bool {
 }
 
 func (p *Platform) Drive(step func() bool) {
-	done := make(chan struct{})
+	ready := make(chan struct{}, 1)
 	var frame js.Func
 	frame = js.FuncOf(func(_ js.Value, args []js.Value) any {
-		// Browsers may still deliver RAF callbacks to a hidden document.
-		// Keep the callback registered and leave queued input for the visible frame.
 		if p.hidden || !p.due(args) {
 			p.raf.Invoke(frame)
 			return nil
 		}
-		if !step() {
-			frame.Release()
-			close(done)
-			return nil
-		}
-		p.raf.Invoke(frame)
+		// Release the JavaScript callback before stepping. A frame may need
+		// a prepared asset whose fetch completes through the browser event loop.
+		ready <- struct{}{}
 		return nil
 	})
-	p.raf.Invoke(frame)
-	<-done
+	defer frame.Release()
+	for {
+		p.raf.Invoke(frame)
+		<-ready
+		if !step() {
+			return
+		}
+	}
 }
 
 func (p *Platform) Info() platform.Info {
@@ -421,10 +421,7 @@ func (w *Window) StopTextInput() {
 	w.textInput = false
 }
 
-// FenceTextInputClicks opts a canvas UI into preserving keyboard input that
-// arrives immediately after a click in one of its text-capable regions.
-// The predicate is evaluated against the last presented logical layout, with
-// release false for pointerdown and true for the matching pointerup.
+// FenceTextInputClicks preserves input after text-region clicks; hit tests the last presented layout with release set only for pointerup.
 func (w *Window) FenceTextInputClicks(hit func(mathx.Vec2, bool) bool) {
 	w.CancelTextInputFence()
 	if hit == nil {
@@ -436,8 +433,7 @@ func (w *Window) FenceTextInputClicks(hit func(mathx.Vec2, bool) bool) {
 	}
 }
 
-// CancelTextInputFence drops gestures already queued for the old document,
-// including input before the next poll, but retains release and system events.
+// CancelTextInputFence drops old-document gestures, including before the next poll, but retains release and system events.
 func (w *Window) CancelTextInputFence() {
 	if w.fence.hit != nil {
 		w.p.deferred = discardHeldInput(w.p.deferred)

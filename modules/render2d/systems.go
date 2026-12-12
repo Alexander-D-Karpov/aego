@@ -76,7 +76,7 @@ func (e extract) Run(ctx *engine.Context) {
 		if views[i].Is3D() {
 			collect3(r, r.Bucket(i), mask)
 		} else {
-			collect(r, r.Bucket(i), mask, ls)
+			collect(r, r.Bucket(i), mask, ls, views[i])
 			collectMeshes(r, r.Bucket(i), mask, ls)
 			ls.prepareView(r, views[i], &r.Bucket(i).Lighting)
 		}
@@ -85,7 +85,9 @@ func (e extract) Run(ctx *engine.Context) {
 	ls.finish()
 }
 
-func collect(r *frame.Runner, b *frame.Bucket, mask uint64, ls *lightingState) {
+func collect(r *frame.Runner, b *frame.Bucket, mask uint64, ls *lightingState, camera view.View) {
+	var visible mathx.AABB2
+	depthReady := false
 	sc, res, st := r.Scene(), r.Resolver(), r.Counters()
 	scene.Query1[SpriteRenderer](sc).Each(func(h scene.NodeHandle, sr *SpriteRenderer) {
 		if sc.Layers(h)&mask == 0 || sc.Space(h) != scene.Space2D || sc.Under3D(h) || r.Hidden(h) {
@@ -125,6 +127,7 @@ func collect(r *frame.Runner, b *frame.Bucket, mask uint64, ls *lightingState) {
 			Layer:            int16(sr.Layer),
 			Order:            int16(sr.Order),
 			Blend:            sr.Blend,
+			Sampler:          r.SpriteSampler(sr.Filter),
 			FlipX:            sr.FlipX,
 			FlipY:            sr.FlipY,
 		}
@@ -132,6 +135,15 @@ func collect(r *frame.Runner, b *frame.Bucket, mask uint64, ls *lightingState) {
 			draw.Lighting = true
 			draw.Normal = ls.normal(mat, sr.Sprite.ID, res, sc.ID(h), "engine.SpriteRenderer.material")
 			draw.Emission = ls.emission(mat, sr.Sprite.ID, res, sc.ID(h), "engine.SpriteRenderer.material")
+		}
+		if sr.SortByY {
+			if !depthReady {
+				_, w, h := r.Target()
+				camera.Normalize(w, h, r.PixelScale())
+				visible = camera.VisibleBounds()
+				depthReady = true
+			}
+			draw.Order, draw.Z = sprite.DepthOrder(sr.Order, world.Apply(mathx.V2(0, sr.SortOrigin)).Y, visible, camera.ZMin, camera.ZMax)
 		}
 		draw.SetTransform(world)
 		b.Sprites = append(b.Sprites, draw)
@@ -158,16 +170,17 @@ func collect3(r *frame.Runner, b *frame.Bucket, mask uint64) {
 			world = mathx.Mat4Lift(sc.RenderWorld(h))
 		}
 		b.Sprites3D = append(b.Sprites3D, sprite.Draw3D{
-			Region: region,
-			World:  world,
-			Size:   Size(sr, region.Size()),
-			Origin: sr.Origin,
-			Tint:   sr.Tint,
-			Layer:  int16(sr.Layer),
-			Order:  int16(sr.Order),
-			Blend:  sr.Blend,
-			FlipX:  sr.FlipX,
-			FlipY:  sr.FlipY,
+			Region:  region,
+			World:   world,
+			Size:    Size(sr, region.Size()),
+			Origin:  sr.Origin,
+			Tint:    sr.Tint,
+			Layer:   int16(sr.Layer),
+			Order:   int16(sr.Order),
+			Blend:   sr.Blend,
+			Sampler: r.SpriteSampler(sr.Filter),
+			FlipX:   sr.FlipX,
+			FlipY:   sr.FlipY,
 		})
 		st.Sprites3D++
 	})

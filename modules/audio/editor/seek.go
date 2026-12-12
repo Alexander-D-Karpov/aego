@@ -11,8 +11,7 @@ import (
 	"aego/ui/widgets"
 )
 
-// audioResampledFrame maps a source-frame coordinate to the nearest decoded
-// memory frame without overflowing while multiplying large frame counts.
+// audioResampledFrame maps a source frame to the nearest decoded frame without multiplication overflow.
 func audioResampledFrame(frame int64, sourceRate, memoryRate int) (int64, bool) {
 	if frame < 0 || frame > 1<<53 || sourceRate <= 0 || memoryRate <= 0 {
 		return 0, false
@@ -59,8 +58,7 @@ func (p *plugin) seekAudioPreview(mod *audio.Module, v ClipView, frame int64) er
 	return localizeAudioSeekError(mod.RequestPreviewStreamSeek(v.source, frame))
 }
 
-// The ruler is independent of waveform selection and loop handles. A click
-// affects only an already-playing preview; it does not modify the document.
+// seekRuler changes only an already-playing preview, independently of document selection and loop handles.
 func (p *plugin) seekRuler(ui *core.Context, mod *audio.Module, v ClipView, r mathx.Rect) {
 	if !v.Playing || mod == nil || v.Frames <= 0 {
 		return

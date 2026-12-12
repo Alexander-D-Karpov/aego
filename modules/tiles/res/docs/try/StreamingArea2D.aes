@@ -1,0 +1,10 @@
+package demo
+import "aego/input"
+
+script CrossBoundary {
+    func Update(dt float) {
+        if input.KeyPressed(input.KeyH) { node.SetPosition(Vec2{0,0}) }
+        if input.KeyPressed(input.KeyM) { node.SetPosition(Vec2{4,0}) }
+        if input.KeyPressed(input.KeyF) { node.SetPosition(Vec2{7,0}) }
+    }
+}

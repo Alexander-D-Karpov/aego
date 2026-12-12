@@ -9,6 +9,7 @@ import (
 	"aego/editor/core/services"
 	"aego/platform/input"
 	"aego/render/text"
+	"aego/render/view"
 	"aego/scene"
 	"aego/ui/core"
 	"aego/ui/theme"
@@ -54,5 +55,54 @@ func TestToolbarHoverSurvivesSceneInput(t *testing.T) {
 				ui.End()
 			}
 		})
+	}
+}
+
+func TestWorldLinePointerCommitAndCancel(t *testing.T) {
+	ui := core.New(text.NewFont(14, 1, 18, 14))
+	ui.Theme = theme.Editor()
+	doc := &document.SceneDocument{}
+	p := &Panel{f: &services.Frame{UI: ui, Focused: true}, rect: mathx.Rect{X: 10, Y: 20, W: 200, H: 100}, scale: 1, view: view.ScreenView(200, 100, 1)}
+	in := &input.State{}
+	begin, end := mathx.V2(40, 40), mathx.V2(99, 70)
+	tick := func(send func(), over bool) {
+		in.BeginFrame()
+		send()
+		ui.Begin(in, mathx.V2(300, 200), 1)
+		p.inputLine(doc, ui.ID("view"), over)
+		ui.End()
+	}
+	calls := 0
+	arm := func() {
+		p.PickWorldLine(doc, func(a, b mathx.Vec2) error {
+			calls++
+			if a != p.worldAt(begin) || b != p.worldAt(end) {
+				t.Fatalf("wrong segment %v..%v", a, b)
+			}
+			return nil
+		})
+		tick(func() { in.ApplyMouseDown(begin, input.MouseLeft) }, true)
+		if !p.line.dragging {
+			t.Fatal("pointer did not start a stroke")
+		}
+	}
+	arm()
+	tick(func() { in.ApplyMouseMove(end, end.Sub(begin)) }, true)
+	if calls != 0 {
+		t.Fatal("preview applied an edit")
+	}
+	tick(func() { in.ApplyMouseUp(end, input.MouseLeft) }, true)
+	if calls != 1 {
+		t.Fatalf("release committed %d times", calls)
+	}
+	arm()
+	tick(func() { in.ApplyMouseUp(end, input.MouseLeft) }, false)
+	if calls != 1 || p.line.apply != nil {
+		t.Fatal("leaving the view committed a stroke")
+	}
+	arm()
+	tick(func() { in.ApplyKeyDown(input.KeyEscape, 0, 0, false) }, true)
+	if calls != 1 || p.line.apply != nil || ui.Captured() != 0 {
+		t.Fatal("Escape retained the stroke or pointer")
 	}
 }

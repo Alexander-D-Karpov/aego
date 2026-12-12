@@ -15,9 +15,7 @@ import (
 	"aego/format/aetext"
 )
 
-// This exercises the shared journal and private preview with a synthetic WAV.
-// It deliberately does not attach volatile editing to the user interface or
-// authorize saving an audio edit envelope to disk.
+// This synthetic WAV test exercises shared history and private preview, not UI integration or permission to save an edit envelope.
 func TestVolatileAudioHistoryAndPrivatePreview(t *testing.T) {
 	f := newWorkingAudioFixture(t, ".wav", false)
 	clip, err := f.module.Clip(f.ed.Loader, f.id)

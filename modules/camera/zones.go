@@ -12,19 +12,19 @@ func (s *Service) zoneFor(h scene.NodeHandle) *zone {
 	return &s.zones[len(s.zones)-1]
 }
 
-func (s *Service) zoneCamera(h scene.NodeHandle, z *CameraZone2D) scene.NodeHandle {
-	if vc, ok := z.Camera.Resolve(s.scene); ok && s.scene.IsAlive(vc) && scene.Has[VirtualCamera2D](s.scene, vc) {
+func zoneCamera(sc *scene.Scene, h scene.NodeHandle, z *CameraZone2D) scene.NodeHandle {
+	if vc, ok := z.Camera.Resolve(sc); ok && sc.IsAlive(vc) && scene.Has[VirtualCamera2D](sc, vc) {
 		return vc
 	}
-	if z.Camera.IsZero() && scene.Has[VirtualCamera2D](s.scene, h) {
+	if z.Camera.IsZero() && scene.Has[VirtualCamera2D](sc, h) {
 		return h
 	}
 	return scene.NodeHandle{}
 }
 
 func (s *Service) zoneTarget(z *CameraZone2D, vc scene.NodeHandle) (scene.NodeHandle, bool) {
-	if t, ok := z.Target.Resolve(s.scene); ok {
-		return t, s.scene.IsAlive(t)
+	if !z.Target.IsZero() {
+		return z.Target.Resolve(s.scene)
 	}
 	f, ok := scene.Get[CameraFollow2D](s.scene, vc)
 	if !ok {
@@ -39,7 +39,7 @@ func (s *Service) updateZones() {
 		s.zones[i].seen = false
 	}
 	scene.Query1[CameraZone2D](s.scene).Each(func(h scene.NodeHandle, z *CameraZone2D) {
-		vc := s.zoneCamera(h, z)
+		vc := zoneCamera(s.scene, h, z)
 		in := false
 		if !vc.IsZero() && s.scene.EffectiveEnabled(h) && !empty(z.Area) {
 			if t, ok := s.zoneTarget(z, vc); ok {

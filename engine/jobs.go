@@ -8,14 +8,15 @@ import (
 )
 
 type Jobs struct {
-	work    chan func()
-	wg      sync.WaitGroup
-	mu      sync.Mutex
-	main    []func()
-	spare   []func()
-	workers int
-	stopped bool
-	onPanic atomic.Pointer[func(any, []byte)]
+	work      chan func()
+	wg        sync.WaitGroup
+	mu        sync.Mutex
+	main      []func()
+	spare     []func()
+	workers   int
+	stopped   bool
+	frameJobs bool
+	onPanic   atomic.Pointer[func(any, []byte)]
 }
 
 func newJobs(workers int) *Jobs {
@@ -71,6 +72,10 @@ func (j *Jobs) Workers() int {
 }
 
 func (j *Jobs) Submit(fn func()) {
+	if j.frameJobs {
+		j.OnMain(fn)
+		return
+	}
 	j.work <- fn
 }
 

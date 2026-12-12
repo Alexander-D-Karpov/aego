@@ -4,7 +4,8 @@ scene version=1 {
     component "engine.SpriteRenderer" version=1 {
       sprite=asset("ae900000000000000000000000000010") tint=#38bdf8ff size=[0.5, 3]
     }
-    component "gameplay.Checkpoint2D" version=1 { area=[-2.1, -1, 2.1, 2] priority=0 once=false }
+    component "gameplay.Checkpoint2D" version=1 { area=[-2.1, -1, 2.1, 2] priority=10 once=true }
+    component "engine.Script" { script "game.demo.Flag" enabled=true { Counter=node("d6600000000000000000000000000106") } }
   }
   node "d6600000000000000000000000000102" name="Other checkpoint" enabled=true layers=1 {
     transform { position=[-2, 0] rotation=0 scale=[1, 1] }
@@ -18,8 +19,17 @@ scene version=1 {
     component "engine.SpriteRenderer" version=1 {
       sprite=asset("ae900000000000000000000000000d00") tint=#f59e0bff size=[1.5, 1.5] order=1
     }
+    component "gameplay.Health" { max=5 }
     component "gameplay.Respawn" version=1 { delay=0 }
     component "engine.Script" version=1 { script "game.demo.TriggerRespawn" enabled=true {} }
+  }
+  node "d6600000000000000000000000000105" name="Landing" {
+    transform { position=[-5, 0] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#41b871ff size=[1.5, 0.25] }
+  }
+  node "d6600000000000000000000000000106" name="Visit counter" {
+    transform { position=[0, -2] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#38bdf8ff size=[0.2, 0.2] }
   }
   node "d6600000000000000000000000000104" name="Camera" enabled=true layers=1 {
     transform { position=[0, 0] rotation=0 scale=[1, 1] }

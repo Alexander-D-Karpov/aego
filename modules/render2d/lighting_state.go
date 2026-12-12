@@ -42,6 +42,9 @@ type contourCache struct {
 // State is attached as a view service: prepared geometry and GPU-related
 // revisions are never simulation keyframes or gameplay RNG consumers.
 type lightingState struct {
+	tileRunner           *frame.Runner
+	tileVisible          func(ids.NodeID) bool
+	tileContour          func(shapes2d.ID, ids.NodeID, []mathx.Vec2, bool) bool
 	settings             *settings.Store
 	reducedKey           settings.Key
 	postProcessingKey    settings.Key
@@ -301,6 +304,36 @@ func (s *lightingState) prepare(r *frame.Runner, world *engine.World) {
 			s.appendContour(occluderKey{id, shape.ID.Part}, shape.Owner, shape.Revision, s.shapes.Vertices(shape), shape.Closed, c.CullMode, uint64(c.Layers), sc.RenderWorld(ownerHandle))
 		}
 	})
+	if source, ok := engine.ServiceOf[shapes2d.OcclusionSource](world, shapes2d.OcclusionSourceID); ok {
+		s.tileRunner = r
+		if s.tileVisible == nil {
+			s.tileVisible = s.visibleTileOwner
+			s.tileContour = s.appendTileContour
+		}
+		owner, err := source.VisitOccluders(s.tileVisible, s.tileContour)
+		s.tileRunner = nil
+		if err != nil {
+			s.diagnostic(owner, "tiles.TilemapCollider2D.useOccluders", "LGT008", err.Error(), problems.Error)
+		}
+	}
+
+}
+
+func (s *lightingState) visibleTileOwner(owner ids.NodeID) bool {
+	sc, r := s.scene, s.tileRunner
+	h := sc.Handle(owner)
+	return sc.Space(h) == scene.Space2D && !sc.Under3D(h) && !r.Hidden(h) && sc.Layers(h) != 0
+}
+
+func (s *lightingState) appendTileContour(id shapes2d.ID, owner ids.NodeID, points []mathx.Vec2, closed bool) bool {
+	sc := s.scene
+	h := sc.Handle(owner)
+	if len(s.input.Occluders) >= lighting.MaxOccluders || len(points) > lighting.MaxPoints-len(s.input.Points) {
+		s.diagnostic(owner, "tiles.TilemapCollider2D.useOccluders", "LGT008", "Tile occluders exceed the current lighting budget.", problems.Error)
+		return false
+	}
+	s.appendContour(occluderKey{id.Node, id.Part}, owner, 0, points, closed, lighting.CullNone, sc.Layers(h), sc.RenderWorld(h))
+	return true
 }
 
 func (s *lightingState) appendContour(key occluderKey, owner ids.NodeID, sourceRevision uint64, points []mathx.Vec2, closed bool, cull lighting.CullMode, layers uint64, pose mathx.Mat3) {

@@ -10,7 +10,7 @@ import (
 	"aego/platform"
 )
 
-var Version = "0.12.5"
+var Version = "0.13.0"
 
 type Config struct {
 	Title             string
@@ -30,12 +30,14 @@ type Config struct {
 	MaxFrameDelta  float64
 	MaxFixedSteps  int
 	Workers        int
-	ResRoot        string
-	UserRoot       string
-	AppID          string
-	Seed           uint64
-	LoopScope      SystemScope
-	Trace          bool
+	// FrameJobs dispatches submitted work in FIFO order at the next frame boundary for offline replay verification.
+	FrameJobs bool
+	ResRoot   string
+	UserRoot  string
+	AppID     string
+	Seed      uint64
+	LoopScope SystemScope
+	Trace     bool
 }
 
 func (c Config) withDefaults() Config {

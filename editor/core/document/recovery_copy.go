@@ -11,11 +11,7 @@ import (
 	"aego/core/ids"
 )
 
-// WriteRecoveryCopy exports dirty in-memory documents only after the user
-// chooses an existing destination directory. It never replaces the project's
-// recovery or adopts/restores one. Existing files are never overwritten.
-// If any write fails the returned directory may contain a partial copy; the
-// caller must report that it is incomplete, not claim recovery succeeded.
+// WriteRecoveryCopy exports dirty documents to an explicitly chosen directory without overwriting files or restoring recovery; report partial copies on failure.
 func (m *Manager) WriteRecoveryCopy(directory string) (string, int, error) {
 	if m == nil || !filepath.IsAbs(directory) {
 		return "", 0, fmt.Errorf("choose an existing absolute backup directory")

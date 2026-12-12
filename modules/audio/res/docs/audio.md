@@ -123,7 +123,7 @@ title: Zones
 
 While the listener is inside the [Area](ref:audio.AudioZone2D.Area) of an [Audio Zone 2D](ref:audio.AudioZone2D), the zone's Bus is turned to its Gain over Fade Time. The area is a rectangle in the zone node's space.
 
-`audio.WorldBusGain(bus)` reports the last world-layer target selected by zones. The actual mixer also applies fade, session volume and player settings.
+`audio.WorldBusGain(bus)` reports the last world-layer target selected by zones. The actual mixer also applies fade, session volume and player settings. Use `audio.MixerBusGain(bus)` to read the gain currently applied by the mixer. In the zone example, the yellow bar shows the music target and the blue bar follows the mixer ramp.
 
 - Among overlapping zones on one bus the highest Priority wins, then the zone entered later. Leaving one zone leaves the others in place.
 - Zones act on the world layer of the mixer, under the player's settings and the session, and end with the world.

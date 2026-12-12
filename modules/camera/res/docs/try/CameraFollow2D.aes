@@ -1,23 +1,25 @@
 package demo
+import "aego/input"
 
-import "aego/physics"
-
-// Let physics create the body and the camera observe the initial pose, even
-// when several fixed steps happen in one rendered frame.
-script Launch {
-    var physicsReady bool
-    var frames int
+script TrackRunner {
+    var speed float = 6
     func FixedUpdate(dt float) {
-        physicsReady = true
+        p := node.Position()
+        p.X += speed * dt
+        if p.X > 16 { speed = -6 }
+        if p.X < -16 { speed = 6 }
+        node.SetPosition(p)
     }
     func Update(dt float) {
-        if physicsReady {
-            frames++
-            if frames == 2 {
-                body := node.Get<Body2D>()
-                body.Teleport(Vec2{-18, -2}, 0)
-                body.SetVelocity(Vec2{0, 0})
-            }
-        }
+        if input.KeyPressed(input.KeyH) { speed = 0 }
+        if input.KeyPressed(input.KeyL) { speed = 6 }
+        if input.KeyPressed(input.KeyJ) { speed = -6 }
+        if input.KeyPressed(input.KeyT) { speed = 0
+            node.SetPosition(Vec2{12,0}) }
+    }
+}
+script CameraControls {
+    func Update(dt float) {
+        if input.KeyPressed(input.KeyS) { node.Get<CameraFollow2D>().Snap() }
     }
 }

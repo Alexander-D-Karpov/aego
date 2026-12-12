@@ -55,6 +55,8 @@ func (Module) Register(r *module.Registry) error {
 		schema.FieldDoc("sprite", "Texture or atlas region to draw. Empty draws a solid rectangle in the tint color."),
 		schema.FieldDoc("layer", "Sorting layer. Higher layers are drawn on top of lower ones."),
 		schema.FieldDoc("order", "Order inside the layer. Higher values are drawn later, on top."),
+		schema.FieldDoc("sortByY", "Sort by the world Y of the sprite foot among depth-sorted tiles and characters on this layer."),
+		schema.FieldDoc("sortOrigin", "Local Y offset from the node to the foot used for depth sorting, in world units before the node transform."),
 		schema.FieldDoc("tint", "Color multiplied with the texture. Alpha controls transparency."),
 		schema.FieldDoc("origin", "Pivot in normalized sprite space. (0.5, 0.5) is the center, (0, 0) the top-left corner."),
 		schema.FieldDoc("size", "Size in world units. Zero uses the texture size divided by the camera zoom."),

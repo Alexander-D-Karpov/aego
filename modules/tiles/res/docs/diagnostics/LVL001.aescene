@@ -1,0 +1,6 @@
+scene version=1 {
+  node "4c564c30303100000000000000000001" name="First" {
+    component "tiles.Portal2D" version=1 {  }
+
+  }
+}

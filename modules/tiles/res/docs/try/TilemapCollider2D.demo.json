@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "componentID": "tiles.TilemapCollider2D",
+  "demoID": "tiles.TilemapCollider2D.one-way",
+  "documentID": "tiles.TilemapCollider2D",
+  "scene": "tiles.TilemapCollider2D/try",
+  "identity": "b5446e1f3fa483ddd6b3f84c78c9b97d459f46c64b9284a313a5768e3d42373f",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "ae900000000000000000000000000c06",
+    "aec70000000000000000000000000002"
+  ],
+  "editableFields": [
+    "tiles.TilemapCollider2D.Enabled",
+    "tiles.TilemapCollider2D.Layer",
+    "tiles.TilemapCollider2D.Mask",
+    "tiles.TilemapCollider2D.Friction",
+    "tiles.TilemapCollider2D.Restitution",
+    "tiles.TilemapCollider2D.OneWay",
+    "tiles.TilemapCollider2D.UseOccluders"
+  ],
+  "actions": [
+    {
+      "id": "drop-through",
+      "field": "tiles.TilemapCollider2D.Enabled",
+      "value": false,
+      "expected": [
+        {
+          "observable": "tiles.TilemapCollider2D.Enabled",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "node:TestBox:physics.Body2D.Node.Y",
+          "equals": 2,
+          "tolerance": 0.3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 20,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "exclude-box-layer",
+      "field": "tiles.TilemapCollider2D.Layer",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "tiles.TilemapCollider2D.Layer",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "node:TestBox:physics.Body2D.Node.Y",
+          "equals": 2,
+          "tolerance": 0.3
+        }
+      ]
+    },
+    {
+      "id": "exclude-box-mask",
+      "field": "tiles.TilemapCollider2D.Mask",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "tiles.TilemapCollider2D.Mask",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "node:TestBox:physics.Body2D.Node.Y",
+          "equals": 2,
+          "tolerance": 0.3
+        }
+      ]
+    },
+    {
+      "id": "slide-on-ice",
+      "field": "tiles.TilemapCollider2D.Friction",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "tiles.TilemapCollider2D.Friction",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "node:TestBox:physics.Body2D.Node.X",
+          "equals": -0.6,
+          "tolerance": 0.2
+        }
+      ],
+      "keys": [
+        "S"
+      ],
+      "frames": 14
+    },
+    {
+      "id": "bounce-on-impact",
+      "field": "tiles.TilemapCollider2D.Restitution",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "tiles.TilemapCollider2D.Restitution",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "node:TestBox:physics.Body2D.Node.Y",
+          "equals": -1.7,
+          "tolerance": 0.5
+        }
+      ]
+    },
+    {
+      "id": "rise-through-platform",
+      "field": "tiles.TilemapCollider2D.OneWay",
+      "value": true,
+      "expected": [
+        {
+          "observable": "tiles.TilemapCollider2D.OneWay",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "node:TestBox:physics.Body2D.Node.Y",
+          "equals": -1,
+          "tolerance": 0.45
+        }
+      ],
+      "keys": [
+        "U"
+      ],
+      "frames": 14
+    },
+    {
+      "id": "cast-pier-shadows",
+      "field": "tiles.TilemapCollider2D.UseOccluders",
+      "value": true,
+      "expected": [
+        {
+          "observable": "tiles.TilemapCollider2D.UseOccluders",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "tiles.TilemapCollider2D.Geometry.ShadowContours",
+          "equals": 9,
+          "tolerance": 0
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 20,
+        "maxResetDifferencePixels": 0
+      }
+    }
+  ],
+  "reset": "reset",
+  "languages": {
+    "en": {
+      "title": "Drop a box onto a tiled bridge",
+      "description": "The nine blue tiles share a collider. The orange box lands on its top edge. S slides the box across the deck. U launches it from below.",
+      "input": "Disable the collider or exclude the box with Layer or Mask. Compare sliding with zero friction and bouncing with restitution 1. Enable One Way and press U. Use Occluders casts the pier shadows onto the backdrop."
+    },
+    "ru": {
+      "title": "Испытание коллизии тайлового моста",
+      "description": "Девять синих плит образуют мост. Оранжевый ящик падает на настил. S запускает его вдоль моста, U подбрасывает снизу.",
+      "input": "Отключите коллайдер или исключите ящик слоем либо маской. Сравните скольжение при нулевом трении и отскок при упругости 1. Включите One Way и нажмите U. Use Occluders отбрасывает тени опор на фон."
+    }
+  },
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  },
+  "warmupFrames": 24
+}

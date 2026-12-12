@@ -1,0 +1,21 @@
+package demo
+
+import (
+    "aego/input"
+    "aego/physics"
+)
+
+script SpringBench {
+    func Update(dt float) {
+        body := node.Get<Body2D>()
+        if input.KeyPressed(input.KeyC) {
+            body.Teleport(Vec2{-1, 0}, 0)
+            body.SetVelocity(Vec2{0, 0})
+        }
+        if input.KeyPressed(input.KeyX) {
+            body.Teleport(Vec2{5, 0}, 0)
+            body.SetVelocity(Vec2{0, 0})
+        }
+        if input.KeyPressed(input.KeyI) { body.ApplyImpulse(Vec2{0, 4}) }
+    }
+}

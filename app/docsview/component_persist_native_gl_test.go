@@ -35,7 +35,7 @@ func TestNativePersistComponentWaitsForDelayedWorker(t *testing.T) {
 		t.Fatal(err)
 	}
 	entry, ok := p.Docs().Get("save.Persist")
-	if !ok || entry.Demo == nil || len(entry.Demo.Actions) != 1 || entry.Demo.Actions[0].Visual == nil ||
+	if !ok || entry.Demo == nil || len(entry.Demo.Actions) != 2 || entry.Demo.Actions[0].Visual == nil ||
 		len(entry.Demo.Actions[0].Expected) != 2 || entry.Demo.Actions[0].Expected[1].Observable != "save.Persist.PositionX" {
 		t.Fatal("Persist component contract is absent")
 	}
@@ -194,7 +194,7 @@ func TestNativePersistContractPreservesGate(t *testing.T) {
 		t.Fatal(err)
 	}
 	entry, ok := p.Docs().Get("save.Persist")
-	if !ok || entry.Demo == nil || len(entry.Demo.Actions) != 1 || entry.Demo.Actions[0].Visual == nil ||
+	if !ok || entry.Demo == nil || len(entry.Demo.Actions) != 2 || entry.Demo.Actions[0].Visual == nil ||
 		len(entry.Demo.Actions[0].Expected) != 2 || entry.Demo.Actions[0].Expected[1].Observable != "save.Persist.PositionX" {
 		t.Fatal("Persist component contract is absent")
 	}

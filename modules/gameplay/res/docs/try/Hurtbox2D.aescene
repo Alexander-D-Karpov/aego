@@ -1,6 +1,6 @@
 scene version=1 {
   node "d6200000000000000000000000000101" name="Attack" enabled=true layers=1 {
-    transform { position=[-1.4, 0] rotation=0 scale=[1, 1] }
+    transform { position=[-1.6, 1.2] rotation=0 scale=[1, 1] }
     component "engine.SpriteRenderer" version=1 {
       sprite=asset("ae900000000000000000000000000010")
       tint=#ef4444ff
@@ -14,6 +14,7 @@ scene version=1 {
       policy=oncePerActivation
       active=true
     }
+    component "engine.Script" { script "game.demo.AttackControls" enabled=true {} }
   }
   node "d6200000000000000000000000000102" name="Target" enabled=true layers=1 {
     transform { position=[0, 0] rotation=0 scale=[1, 1] }
@@ -25,12 +26,25 @@ scene version=1 {
     component "gameplay.Health" version=1 { max=10 team=0 invulnTime=0 }
     component "gameplay.Hurtbox2D" version=1 {
       area=[-1.2, -1, 2.4, 2]
-      multiplier=0
+      multiplier=1
       active=true
     }
     component "engine.Script" version=1 {
       script "game.demo.DamageIndicator" enabled=true {}
     }
+    node "d6200000000000000000000000000105" name="Right guard" {
+      transform { position=[2, 0] }
+      component "gameplay.Hurtbox2D" { area=[-0.4,-0.5,0.8,1] multiplier=0.5 active=true }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.8,1] tint=#4ba5c8ff }
+    }
+  }
+  node "d6200000000000000000000000000104" name="Partner" enabled=true layers=1 {
+    transform { position=[4, 0] }
+    component "engine.SpriteRenderer" {
+      sprite=asset("ae900000000000000000000000000010") size=[1.4, 1.4] tint=#0dcc40ff
+    }
+    component "gameplay.Health" { max=10 team=0 invulnTime=0 }
+    component "engine.Script" { script "game.demo.DamageIndicator" enabled=true {} }
   }
   node "d6200000000000000000000000000103" name="Camera" enabled=true layers=1 {
     transform { position=[0, 0] rotation=0 scale=[1, 1] }

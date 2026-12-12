@@ -131,18 +131,8 @@ type Hurtbox2D struct {
 const CodeNoHealth = "GMP006"
 
 func validateHurt(ctx module.ValidateContext, c *Hurtbox2D) []problems.Diagnostic {
-	if !c.Health.IsZero() {
+	if _, ok := c.healthOwner(ctx.Scene, ctx.Node); ok {
 		return nil
-	}
-	s := ctx.Scene
-	root := s.Root()
-	for n := ctx.Node; !n.IsZero(); n = s.Parent(n) {
-		if scene.Has[Health](s, n) {
-			return nil
-		}
-		if n == root {
-			break
-		}
 	}
 	return []problems.Diagnostic{{Code: CodeNoHealth, Severity: problems.Warning,
 		Message: "Hurtbox 2D has no Health on its node or above it, hits on it are ignored"}}
@@ -216,10 +206,10 @@ type hurtRec struct {
 	area   area
 }
 
-func (s *Service) healthOwner(h scene.NodeHandle) (scene.NodeHandle, bool) {
-	root := s.scene.Root()
-	for n := h; !n.IsZero(); n = s.scene.Parent(n) {
-		if scene.Has[Health](s.scene, n) {
+func healthOwner(sc *scene.Scene, h scene.NodeHandle) (scene.NodeHandle, bool) {
+	root := sc.Root()
+	for n := h; !n.IsZero(); n = sc.Parent(n) {
+		if scene.Has[Health](sc, n) {
 			return n, true
 		}
 		if n == root {
@@ -229,15 +219,20 @@ func (s *Service) healthOwner(h scene.NodeHandle) (scene.NodeHandle, bool) {
 	return scene.NodeHandle{}, false
 }
 
+func (c *Hurtbox2D) healthOwner(sc *scene.Scene, h scene.NodeHandle) (scene.NodeHandle, bool) {
+	if hp, ok := c.Health.Resolve(sc); ok && scene.Has[Health](sc, hp) {
+		return hp, true
+	}
+	return healthOwner(sc, h)
+}
+
 func (s *Service) collectHurt(h scene.NodeHandle, c *Hurtbox2D) {
 	if !c.Active || !s.scene.EffectiveEnabled(h) {
 		return
 	}
-	hp, ok := c.Health.Resolve(s.scene)
-	if !ok || !scene.Has[Health](s.scene, hp) {
-		if hp, ok = s.healthOwner(h); !ok {
-			return
-		}
+	hp, ok := c.healthOwner(s.scene, h)
+	if !ok {
+		return
 	}
 	hc, _ := scene.Get[Health](s.scene, hp)
 	if hc.Dead {
@@ -261,7 +256,7 @@ func (s *Service) hitOne(h scene.NodeHandle, c *Hitbox2D) {
 	}
 	st.recs = st.recs[:n]
 	if active {
-		owner, hasOwner := s.healthOwner(h)
+		owner, hasOwner := healthOwner(s.scene, h)
 		team := c.Team
 		if team < 0 && hasOwner {
 			if hc, ok := scene.Get[Health](s.scene, owner); ok {

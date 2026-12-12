@@ -44,7 +44,7 @@ type Service struct {
 	allocated                            int
 	issues                               uint64
 	unsubscribeProblems                  func()
-	reduced                              bool
+	reduced, previewReduced              bool
 	metrics                              Stats
 	usage                                *sprite.SubmissionStats
 	pendingBirths, pendingDrops          uint64
@@ -127,6 +127,12 @@ func (s *Service) close() {
 	s.SetEnabled(false)
 }
 
+// PreviewReducedMotion applies the reduced-motion policy to this world only.
+// The user's accessibility preference continues to take precedence when enabled.
+func (s *Service) PreviewReducedMotion(on bool) { s.previewReduced = on }
+
+func (s *Service) reduceMotion() bool { return s.reduced || s.previewReduced }
+
 func (s *Service) Enabled() bool { return s.enabled }
 
 func (s *Service) SetEnabled(on bool) {
@@ -184,7 +190,7 @@ func (s *Service) state(h scene.NodeHandle, c *ParticleSystem2D) *emitter {
 		e.dirty = true
 	} else {
 		if reset, _ := e.configure(c, s.scene.Resolver()); reset {
-			e.start(s.seed(h, &e.cfg), s.reduced, s.scene.RenderWorld(h), e.cfg.PlayOnStart)
+			e.start(s.seed(h, &e.cfg), s.reduceMotion(), s.scene.RenderWorld(h), e.cfg.PlayOnStart)
 			s.pendingBirths += e.pool.Spawned
 			s.pendingDrops += e.pool.Dropped
 		}
@@ -195,7 +201,7 @@ func (s *Service) state(h scene.NodeHandle, c *ParticleSystem2D) *emitter {
 	}
 
 	if e.valid {
-		e.pool.SetReduced(&e.cfg, s.reduced)
+		e.pool.SetReduced(&e.cfg, s.reduceMotion())
 	}
 
 	e.seen = s.serial
@@ -228,7 +234,7 @@ func (s *Service) Play(h scene.NodeHandle) {
 }
 func (s *Service) Restart(h scene.NodeHandle) {
 	if e, c := s.target(h); e != nil {
-		e.start(s.seed(h, c), s.reduced, s.scene.RenderWorld(h), true)
+		e.start(s.seed(h, c), s.reduceMotion(), s.scene.RenderWorld(h), true)
 		s.pendingBirths += e.pool.Spawned
 		s.pendingDrops += e.pool.Dropped
 	}

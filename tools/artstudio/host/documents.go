@@ -88,7 +88,7 @@ func (d *Documents) Open(doc *art.Document, name string, unsaved bool) (string, 
 	}
 	// New and deferred imports share this entry point. Like Select, opening a
 	// tab must not orphan the active gesture or redirect its remaining events.
-	if current, err := d.Session(""); err == nil && current.Info().Gesture {
+	if current, err := d.Session(""); err == nil && current.BlocksDocumentSwitch() {
 		return "", fmt.Errorf("artstudio: finish or cancel the active gesture before opening another document")
 	}
 	if len(d.entries) >= MaxDocuments {
@@ -122,7 +122,7 @@ func (d *Documents) Select(key string) error {
 	if err != nil {
 		return err
 	}
-	if current, err := d.Session(""); err == nil && current.Info().Gesture {
+	if current, err := d.Session(""); err == nil && current.BlocksDocumentSwitch() {
 		return fmt.Errorf("artstudio: finish or cancel the active gesture")
 	}
 	d.active = key

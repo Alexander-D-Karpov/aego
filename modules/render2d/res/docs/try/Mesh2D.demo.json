@@ -4,37 +4,153 @@
   "demoID": "engine.Mesh2D.order",
   "documentID": "engine.Mesh2D",
   "scene": "engine.Mesh2D/try",
-  "identity": "d8a0044fcb34ab6619de26fbe462da69ed88b7614aa42a89651305a8aa6a2d05",
+  "identity": "f8485e5f4fc4a229c3b0f4d7c6cd96d2aa5efeea2a18e8b45b6448e35a3c04c0",
   "dependencies": [
-    "ae900000000000000000000000000001",
-    "ae900000000000000000000000000010"
+    "aef83400000000000000000000000002",
+    "aef83400000000000000000000000003",
+    "12a00000000000000000000000000305",
+    "ae900000000000000000000000000010",
+    "aef83400000000000000000000000004",
+    "aef83400000000000000000000000005"
   ],
-  "editableFields": ["engine.Mesh2D.Order"],
+  "editableFields": [
+    "engine.Mesh2D.Mesh",
+    "engine.Mesh2D.Texture",
+    "engine.Mesh2D.Material",
+    "engine.Mesh2D.Tint",
+    "engine.Mesh2D.Layer",
+    "engine.Mesh2D.Order"
+  ],
   "actions": [
     {
-      "id": "move-behind-sprite",
+      "id": "raise-pennant",
+      "field": "engine.Mesh2D.Mesh",
+      "value": "aef83400000000000000000000000003",
+      "expected": [
+        {
+          "observable": "engine.Mesh2D.Mesh",
+          "equals": "aef83400000000000000000000000003",
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "show-uv-checker",
+      "field": "engine.Mesh2D.Texture",
+      "value": "12a00000000000000000000000000305",
+      "expected": [
+        {
+          "observable": "engine.Mesh2D.Texture",
+          "equals": "12a00000000000000000000000000305",
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "trace-triangles",
+      "field": "engine.Mesh2D.Material",
+      "value": "aef83400000000000000000000000004",
+      "expected": [
+        {
+          "observable": "engine.Mesh2D.Material",
+          "equals": "aef83400000000000000000000000004",
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "recolor-arrow",
+      "field": "engine.Mesh2D.Tint",
+      "value": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "expected": [
+        {
+          "observable": "engine.Mesh2D.Tint",
+          "equals": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "behind-reference",
+      "field": "engine.Mesh2D.Layer",
+      "value": -1,
+      "expected": [
+        {
+          "observable": "engine.Mesh2D.Layer",
+          "equals": -1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "lower-order",
       "field": "engine.Mesh2D.Order",
       "value": 0,
-      "expected": [{"observable": "engine.Mesh2D.Order", "equals": 0, "changes": true}],
-      "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
+      "expected": [
+        {
+          "observable": "engine.Mesh2D.Order",
+          "equals": 0,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
     }
   ],
   "reset": "reset",
   "languages": {
     "en": {
-      "title": "Mesh 2D draw order",
-      "description": "The blue mesh overlaps the red sprite. Its Order controls which one is in front.",
-      "input": "Change Order from 2 to 0, then use Reset to restore it."
+      "title": "Explore mesh silhouettes and UVs",
+      "description": "A blue arrow made of three triangles crosses a red reference sprite. The pennant reuses the same UV layout on a different silhouette.",
+      "input": "Pick the pennant mesh, choose the checker texture, then select the wire material to trace each triangle. Change Layer or Order to move it behind the sprite."
     },
     "ru": {
-      "title": "Порядок отрисовки Mesh 2D",
-      "description": "Синяя сетка перекрывает красный спрайт. Параметр «Порядок» (Order) определяет, что будет спереди.",
-      "input": "Измените «Порядок» с 2 на 0, затем нажмите «Сброс» для восстановления."
+      "title": "Силуэт, UV и треугольники меша",
+      "description": "Синяя стрелка из трёх треугольников перекрывает красный спрайт. Вымпел имеет другой силуэт и ту же схему UV.",
+      "input": "Выберите меш вымпела, клетчатую текстуру и материал wire, чтобы увидеть границы треугольников. Измените Layer или Order, чтобы убрать меш за спрайт."
     }
   },
   "environments": {
-    "native": {"mode": "runtime"},
-    "chromium": {"mode": "runtime"},
-    "firefox": {"mode": "runtime"}
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
   }
 }

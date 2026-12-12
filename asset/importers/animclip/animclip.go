@@ -1,18 +1,14 @@
 package animclip
 
 import (
-	"slices"
 	"strconv"
-	"strings"
 
 	"aego/anim"
 	"aego/asset"
 	"aego/asset/pipeline"
 	"aego/core/errs"
-	"aego/core/ids"
 	"aego/core/log"
 	"aego/format/aetext"
-	"aego/schema"
 )
 
 const (
@@ -53,7 +49,7 @@ func (*Importer) Import(ctx *pipeline.ImportContext) (*pipeline.Result, error) {
 	}
 	return &pipeline.Result{
 		Kind:      asset.ArtAnim,
-		Deps:      deps(c, ctx.ID),
+		Deps:      c.Dependencies(ctx.ID),
 		Artifacts: []pipeline.Produced{{Kind: asset.ArtAnim, Data: anim.Marshal(c)}},
 	}, nil
 }
@@ -86,21 +82,4 @@ func describe(c *anim.Clip, p anim.Problem) (string, string) {
 		return CodeRange, "event " + c.Events[p.Event].Name + " at " + at(p.T) + " is outside 0.." + at(c.Length)
 	}
 	return CodeEvent, "an event has no name"
-}
-
-func deps(c *anim.Clip, self ids.AssetID) []ids.AssetID {
-	var out []ids.AssetID
-	for i := range c.Tracks {
-		t := &c.Tracks[i]
-		if t.Kind != schema.KindAssetRef {
-			continue
-		}
-		for _, k := range t.Keys {
-			if id := k.V.A; !id.IsZero() && id != self && !slices.Contains(out, id) {
-				out = append(out, id)
-			}
-		}
-	}
-	slices.SortFunc(out, func(a, b ids.AssetID) int { return strings.Compare(a.String(), b.String()) })
-	return out
 }

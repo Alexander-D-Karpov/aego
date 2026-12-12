@@ -596,6 +596,7 @@ var categoryIcons = map[string]string{
 	"Audio":     "cat.audio",
 	"Animation": "anim.graph",
 	"Effects":   "cat.particles",
+	"Tiles":     "cat.tiles",
 	"Gameplay":  "cat.game",
 	"Game":      "cat.game",
 	"Saving":    "comp.persist",
@@ -630,6 +631,7 @@ var categoryTitles = map[string]i18n.Text{
 	"Lights":    i18n.T("editor.category.lights", "Lights"),
 	"Shapes":    i18n.T("editor.category.shapes", "Shapes"),
 	"Effects":   i18n.T("editor.category.effects", "Effects"),
+	"Tiles":     i18n.T("editor.category.tiles", "Tiles"),
 	"Empty":     i18n.T("editor.category.empty", "Empty"),
 	scriptsCat:  i18n.T("editor.category.scripts", "Scripts"),
 }

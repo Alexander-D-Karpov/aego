@@ -36,11 +36,7 @@ type wavePeakItem struct {
 	task      *tasks.Task
 }
 
-// StereoPeaks builds the imported stereo artifact's waveform on the existing
-// preview queue. It never reads the source file or writes metadata. Results
-// are keyed to the imported artifact and discarded on reimport or cancellation.
-// A failed or unsupported request returns nil with done=true so the caller can
-// retain its existing mono fallback.
+// StereoPeaks queues the imported artifact, discards stale results and returns nil with done=true on failure so callers retain mono fallback.
 func (s *Service) StereoPeaks(id ids.AssetID, cols int) ([]float32, bool) {
 	return s.channelPeaks(id, cols, 2)
 }
@@ -137,11 +133,7 @@ func (s *Service) channelPeaks(id ids.AssetID, cols, channels int) ([]float32, b
 	return nil, false
 }
 
-// StereoPeaksWindow returns a read-only view of the same imported artifact's
-// bounded pyramid. The initial request schedules the same background work as
-// StereoPeaks; changing a viewport never decodes or writes the source again.
-// Edge buckets can include samples outside the exact range; these amplitudes
-// are a display approximation, not a sample-accurate editing selection.
+// StereoPeaksWindow returns a read-only artifact pyramid view; edge buckets are approximate and not sample-accurate selections.
 func (s *Service) StereoPeaksWindow(id ids.AssetID, start, end int64, cols int) ([]float32, bool) {
 	return s.channelPeaksWindow(id, start, end, cols, 2)
 }

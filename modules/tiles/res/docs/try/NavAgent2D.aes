@@ -1,0 +1,60 @@
+package demo
+
+import (
+    "aego/debug"
+    "aego/input"
+)
+
+script PatrolControls {
+    @export var First NodeRef
+    @export var Second NodeRef
+    @export var Indicator NodeRef
+
+    var arrived Connection
+    var blocked Connection
+    var failed Connection
+    var last string
+
+    func Ready() {
+        a := node.Get<NavAgent2D>()
+        arrived = a.Arrived.Connect(OnArrived)
+        blocked = a.Blocked.Connect(OnBlocked)
+        failed = a.Failed.Connect(OnFailed)
+    }
+
+    func OnArrived() {
+        last = "Arrived"
+        Indicator.SetPosition(Vec2{7, 7})
+    }
+    func OnBlocked() {
+        last = "Blocked"
+        Indicator.SetPosition(Vec2{5, 7})
+    }
+    func OnFailed() {
+        last = "Failed"
+        Indicator.SetPosition(Vec2{3, 7})
+    }
+
+    func Update(dt float) {
+        a := node.Get<NavAgent2D>()
+        if input.KeyPressed(input.KeyS) { a.Stop() }
+        if input.KeyPressed(input.KeyX) { a.Cancel() }
+        if input.KeyPressed(input.KeyG) { a.MoveTo(Vec2{9.5, 3.5}) }
+        if input.KeyPressed(input.KeyF) { a.MoveTo(Vec2{-2, 3.5}) }
+        if input.KeyPressed(input.KeyT) { a.MoveTo(Vec2{8.5, 3.5}) }
+        if input.KeyPressed(input.KeyY) { a.MoveTo(Vec2{9.5, 3.25}) }
+        if input.KeyPressed(input.KeyB) { a.DirectTransform = false }
+        if input.KeyPressed(input.KeyN) {
+            p := node.WorldPosition()
+            First.SetPosition(Vec2{p.X, p.Y + 0.45})
+            Second.SetPosition(Vec2{p.X + 0.45, p.Y})
+            First.SetEnabled(true)
+            Second.SetEnabled(true)
+        }
+        debug.Text(Vec2{1, -0.6}, a.PathStatus() + "  " + last, Color{1, 1, 1, 1})
+        count := a.WaypointCount()
+        for i := 1; i < count; i++ {
+            debug.Line(a.WaypointAt(i - 1), a.WaypointAt(i), Color{0.95, 0.8, 0.4, 0.8})
+        }
+    }
+}

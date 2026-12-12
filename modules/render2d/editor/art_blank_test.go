@@ -93,8 +93,8 @@ func enterBlankArt(t *testing.T, ed *context.Editor, ws *workspace.Workspace, re
 func TestArtWorkspaceBlankDrawSwitchAndSaveAsAsset(t *testing.T) {
 	_, pl, ed, ws, registry := workspaceBlankFixture(t)
 	doc, model := enterBlankArt(t, ed, ws, registry)
-	if doc.Dirty() || model.PendingRecovery || model.Session.Document.Info().Canvas.Width != 32 || model.Session.Document.Info().Canvas.Height != 32 {
-		t.Fatal("default blank must be a clean editable 32×32 canvas")
+	if doc.Dirty() || model.PendingRecovery || model.Session.Document.Info().Canvas.Width != 64 || model.Session.Document.Info().Canvas.Height != 64 {
+		t.Fatal("default blank must be a clean editable 64×64 canvas")
 	}
 	for _, name := range []string{"assets/drawing.aeart", "assets/drawing.aeart.meta"} {
 		if got, err := pl.SourceBytes(name); err != nil || got != nil {

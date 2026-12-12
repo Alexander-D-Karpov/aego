@@ -10,6 +10,8 @@ import (
 	"aego/editor/core/workspace"
 	agentpanel "aego/editor/panels/agent"
 	edocs "aego/editor/panels/docs"
+	"aego/editor/panels/navigation"
+	"aego/editor/panels/remoteart"
 	"aego/editor/panels/scripteditor"
 	"aego/editor/panels/watch"
 	"aego/engine/i18n"
@@ -39,14 +41,14 @@ func BuiltinWorkspaces() []workspace.Preset {
 	left, browser, center, bottom, right := workspace.SlotLeft, workspace.SlotBrowser, workspace.SlotCenter, workspace.SlotBottom, workspace.SlotRight
 	// These are initial/reset layouts, not migrations. Preserve user tab and splitter state.
 	return append([]workspace.Preset{
-		{ID: workspace.Design, Title: i18n.Tr("editor.shell.design", "Design"), Order: 0, Explicit: true, Slots: map[string]workspace.Slot{workspace.Hierarchy: left, workspace.Assets: browser, workspace.Scene: center, workspace.Game: center, workspace.Inspector: right, agentpanel.ID: right, workspace.Problems: bottom, workspace.Console: bottom}, Splits: []workspace.PanelSplit{{Panel: agentpanel.ID, Anchor: workspace.Inspector, Side: dock.SideBottom, Ratio: 0.55}}, Front: []string{workspace.Scene, workspace.Problems}},
+		{ID: workspace.Design, Title: i18n.Tr("editor.shell.design", "Design"), Order: 0, Explicit: true, Slots: map[string]workspace.Slot{workspace.Hierarchy: left, workspace.Assets: browser, workspace.Scene: center, workspace.Game: center, workspace.Inspector: right, agentpanel.ID: right, workspace.Problems: bottom, workspace.Console: bottom, navigation.ID: bottom}, Splits: []workspace.PanelSplit{{Panel: agentpanel.ID, Anchor: workspace.Inspector, Side: dock.SideBottom, Ratio: 0.55}}, Front: []string{workspace.Scene, workspace.Problems}},
 		{ID: workspace.Programming, Title: i18n.Tr("editor.shell.programming", "Programming"), Order: 10, Rev: 1, Explicit: true, Slots: map[string]workspace.Slot{workspace.Assets: left, edocs.ID: center, workspace.Game: center, workspace.Problems: bottom, workspace.Console: bottom, scripteditor.FindID: bottom, "agent": right, watch.ID: right}, Front: []string{edocs.ID, workspace.Problems, "agent"}},
 		{ID: workspace.Art, Title: i18n.Tr("editor.shell.art", "Art"), Order: 20, Explicit: true,
 			Scopes: map[string]workspace.Slot{"render2d.art": center},
 			Slots: map[string]workspace.Slot{
 				"art.tools": left, "art.options": left, workspace.Scene: center, workspace.Game: center,
 				"art.timeline": bottom, workspace.Assets: bottom, "art.layers": right, "art.palette": right,
-				"art.color": right, "art.channels": right, "art.preview": right,
+				"art.color": right, "art.channels": right, "art.preview": right, remoteart.ID: right,
 				"art.properties": right, // legacy combined panel remains available
 			},
 			LeftRatio: .14, CenterRatio: .80,

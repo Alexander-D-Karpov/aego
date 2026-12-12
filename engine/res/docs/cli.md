@@ -76,6 +76,8 @@ Check opens the asset index read-only unless `--ensure-meta` is given; a script 
 
 Runs `*_test.aes` script tests headless, or with `--determinism` runs the game twice and compares state hashes.
 
+The determinism check runs background preparation jobs in submission order on a repeatable frame schedule so both runs compare the same checkpoints. Normal play prepares regions asynchronously.
+
 | Flag | Meaning |
 |---|---|
 | `-run name` | only tests whose name contains this |
@@ -103,6 +105,20 @@ Builds a distributable game that runs without Go and without the project sources
 | `--key-file file` | private key that signs `release.json`, from `aego release keygen` |
 
 A game updates itself when `project.aego` has `update { url="https://…" publicKey="…" }`; upload the archive, `release.json` and `release.json.sig` to `<url>/<channel>/`. See [aego/update](ref:aego/update).
+
+## aego pak
+
+Release exports place the prepared game resources in the `.aepak` named by `data/manifest.aetext`. Archive commands take a file path and work outside the source project.
+
+For a multi-scene web release, serve the archive with HTTP byte ranges. A response with status 206 and the requested Content-Range lets the player download a region’s resources when it opens them. A server replying with status 200 sends the entire archive once.
+
+| Command | Result |
+|---|---|
+| `aego pak list <archive>` | Entry paths, asset identifiers and sizes |
+| `aego pak info <archive>` | Format version, entry count and total sizes as JSON |
+| `aego pak verify <archive>` | Reads each entry and checks its content hash |
+| `aego pak extract <archive> <directory>` | Writes the prepared resources to that directory |
+| `aego pak report [project-directory]` | Imports the project and reports logical core, shared and per-level dependencies as JSON |
 
 ## aego build
 
@@ -270,6 +286,21 @@ These commands read and change scenes, prefabs, data assets and references witho
 | `aego texture schema` | registered import roles/settings and source-frame channel contract |
 | `aego texture set <file> <setting> <value> [--expected v] [--dry-run]` | set an import setting using the shared semantic mutation service |
 | `aego texture validate <file>` | check source metadata and prepare a private import candidate without changing cache or GPU resources |
+| `aego tiles capture-stamp <file> <node> [--stamp v] [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--dry-run]` | Capture a rectangle from a tile layer as a reusable stamp |
+| `aego tiles create-tileset <file> [--tile-width v] [--tile-height v] [--dry-run]` | Create a new .aetileset source asset under assets/ |
+| `aego tiles generate <file> <node> [--seed v] [--width v] [--height v] [--wall-tile v] [--dry-run]` | Deterministically generate a cellular cave region into a node's Tilemap2D |
+| `aego tiles import-ldtk-layer <file> <node> [--map v] [--level-iid v] [--layer-iid v] [--dry-run]` | Merge baked tiles and IntGrid values from an LDtk layer by IID. Preview changes and conflicts with --dry-run. |
+| `aego tiles import-ldtk-tileset <file> [--map v] [--uid v] [--dry-run]` | Create an editable .aetileset from an LDtk atlas definition |
+| `aego tiles import-tiled-layer <file> <node> [--map v] [--layer-id v] [--mapping v] [--dry-run]` | Merge cells from a Tiled layer into a Tilemap2D using saved or explicit TileSet mappings (Tiled local ID + 1). Preview conflicts with --dry-run. |
+| `aego tiles import-tiled-tileset <file> [--map v] [--key v] [--dry-run]` | Create an editable .aetileset from a Tiled map source key |
+| `aego tiles paint-terrain <file> <node> [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--value v] [--dry-run]` | Paint an IntGrid line and regenerate its terrain tiles as one Undo step |
+| `aego tiles place-stamp <file> <node> [--stamp v] [--x v] [--y v] [--transform v] [--layers v] [--dry-run]` | Place a stamp with explicit destination layers and a cell transform |
+| `aego tiles preflight-ldtk <file>` | Inspect an LDtk project, its external levels, entities and baked auto-layers |
+| `aego tiles preflight-tiled <file>` | Inspect a project TMX or TMJ map, its external tilesets, layer bounds and import diagnostics |
+| `aego tiles query-mesh <file> <node> [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--radius v]` | Find a world-space route across the polygons in a NavMesh group |
+| `aego tiles query-path <file> <node> [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--radius v] [--mask v]` | Run a bounded A* path query on a node's Tilemap2D / NavGrid2D |
+| `aego tiles scatter-prefabs <file> <node> [--prefab v] [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--seed v] [--rate v] [--spacing v] [--dry-run]` | Place linked prefabs using a density field in an inclusive cell rectangle |
+| `aego tiles set-cell <file> <node> <x> <y> <tile> [--alt v] [--transform v] [--dry-run]` | Paint or clear a cell (x, y) on a node's Tilemap2D component as one Undo step |
 <!-- agent:end -->
 
 ## aego docs

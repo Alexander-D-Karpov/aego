@@ -13,6 +13,7 @@ type postCameraHost struct {
 	Host
 	doc   *mutate.Document
 	edits int
+	last  *mutate.Result
 }
 
 func (h *postCameraHost) OpenScene(string) (*mutate.Document, bool) { return h.doc, true }
@@ -20,6 +21,7 @@ func (h *postCameraHost) ApplyScene(_ string, _ string, tx mutate.Tx) (*mutate.R
 	r, err := h.doc.Apply(tx)
 	if err == nil {
 		h.edits++
+		h.last = r
 	}
 	return r, err
 }

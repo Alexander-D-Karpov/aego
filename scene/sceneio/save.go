@@ -240,10 +240,4 @@ func vec4Value(v mathx.Vec4) aetext.Value {
 	return aetext.List(aetext.Float32(v.X), aetext.Float32(v.Y), aetext.Float32(v.Z), aetext.Float32(v.W))
 }
 
-func packColor(c mathx.Color) uint32 {
-	enc := func(f float32) uint32 {
-		return uint32(mathx.Clamp(mathx.LinearToSRGB(mathx.Clamp(f, 0, 1)), 0, 1)*255 + 0.5)
-	}
-	alpha := uint32(mathx.Clamp(c.A, 0, 1)*255 + 0.5)
-	return enc(c.R)<<24 | enc(c.G)<<16 | enc(c.B)<<8 | alpha
-}
+func packColor(c mathx.Color) uint32 { return c.SRGBA32() }

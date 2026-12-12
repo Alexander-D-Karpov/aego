@@ -85,6 +85,10 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 		return err
 	}
 	sim.SetLayers(p.Layers())
+	sim.SetStaticSource(func() physics2d.StaticGeometry {
+		source, _ := engine.ServiceOf[physics2d.StaticGeometry](ctx.World, physics2d.StaticGeometryID)
+		return source
+	})
 	ctx.World.SetService(systems.ServiceID, sim)
 	ctx.World.SetView(physics2d.ServiceID, physics2d.Queries(sim))
 	if m.problems != nil {

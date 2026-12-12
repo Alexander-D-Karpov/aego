@@ -143,7 +143,7 @@ func (v *imageState) refresh(ed *context.Editor, d *document.AssetDocument) {
 	if inputsChanged {
 		v.inputRevision++
 		v.candidate.cancel()
-		v.pendingSave = false
+		v.pendingSave, v.closeAfterSave = false, false
 	}
 	v.loaded, v.seen = true, true
 	if inputsChanged && v.role == asset.RoleHeight && v.meta != nil && v.meta.Settings.Bool("generate_normal", false) {
@@ -246,13 +246,18 @@ func (v *imageState) prepare(ed *context.Editor, d *document.AssetDocument) erro
 	return nil
 }
 
+func (v *imageState) currentMetadata(d *document.AssetDocument) bool {
+	return d != nil && d.Metadata != nil && d.Metadata.Code != nil && d.Metadata.Code == v.metaCode &&
+		d.Metadata.Code.Rev() == v.metaRevision && d.Selected == v.selected
+}
+
 func (v *imageState) poll(ed *context.Editor, d *document.AssetDocument) {
-	if d.Metadata == nil || v.closed {
+	if v.closed {
 		return
 	}
-	if d.Metadata.Code != v.metaCode || d.Metadata.Code.Rev() != v.metaRevision || d.Selected != v.selected {
+	if !v.currentMetadata(d) {
 		v.candidate.cancel()
-		v.pendingSave = false
+		v.pendingSave, v.closeAfterSave = false, false
 		return
 	}
 	device, lost := imageDevice(ed)
@@ -264,7 +269,7 @@ func (v *imageState) poll(ed *context.Editor, d *document.AssetDocument) {
 		if err != nil || sha256.Sum256(source) != v.candidateSourceHash {
 			v.candidate.good, v.candidate.goodRevision = previous, previousRevision
 			v.candidate.err = fmt.Errorf("image source changed during candidate preparation; the previous valid normal is retained")
-			v.pendingSave, v.loaded = false, false
+			v.pendingSave, v.closeAfterSave, v.loaded = false, false, false
 			return
 		}
 		v.message = ""
@@ -274,20 +279,22 @@ func (v *imageState) poll(ed *context.Editor, d *document.AssetDocument) {
 		}
 	}
 	if !v.candidate.pending && v.candidate.err != nil {
-		v.pendingSave = false
+		v.pendingSave, v.closeAfterSave = false, false
 	}
 	if wasPending && !v.candidate.pending && v.pendingSave {
-		v.pendingSave = false
+		v.pendingSave, v.closeAfterSave = false, false
 		v.message = i18n.Tr("editor.image.candidate_stale", "The document or graphics context changed during preparation. Prepare the current settings again before saving.")
 	}
 }
 
 func (v *imageState) save(ed *context.Editor, d *document.AssetDocument) {
 	if d.Metadata == nil {
+		v.closeAfterSave = false
 		return
 	}
 	if v.role == asset.RoleHeight && v.meta != nil && v.meta.Settings.Bool("generate_normal", false) {
 		if err := v.prepare(ed, d); err != nil {
+			v.closeAfterSave = false
 			v.message = err.Error()
 			return
 		}
@@ -299,6 +306,7 @@ func (v *imageState) save(ed *context.Editor, d *document.AssetDocument) {
 
 func (v *imageState) saveNow(ed *context.Editor, d *document.AssetDocument) {
 	if err := ed.SaveAsset(d); err != nil {
+		v.closeAfterSave = false
 		v.message = err.Error()
 		return
 	}
@@ -338,7 +346,7 @@ func (v *imageState) mutate(ed *context.Editor, d *document.AssetDocument, key s
 	}
 	// Only private preview data is invalidated. Saving is explicit.
 	v.candidate.cancel()
-	v.pendingSave = false
+	v.pendingSave, v.closeAfterSave = false, false
 }
 
 func (v *imageState) surface(ed *context.Editor, d *document.AssetDocument) imageSurface {

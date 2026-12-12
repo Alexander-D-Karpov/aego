@@ -10,12 +10,7 @@ import (
 	"unsafe"
 )
 
-// Windows does not implement Unix permission bits as ACLs. Create each object
-// with a protected DACL, rather than exposing it before a later ACL change.
-// Handles keep all creates relative to the selected directory, including if it
-// is renamed, and disallow deletion of open entries. A filesystem that cannot
-// persist ACLs is rejected before writing. This is not encryption or protection
-// from administrators, backup privileges, or a malicious filesystem server.
+// Windows recovery uses protected DACLs and held, non-deletable handles; unsupported ACLs are rejected, but this is not encryption or protection against privileged users or malicious servers.
 var (
 	recoveryAdvapi               = syscall.NewLazyDLL("advapi32.dll")
 	recoveryKernel               = syscall.NewLazyDLL("kernel32.dll")

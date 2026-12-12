@@ -48,7 +48,7 @@ func (s *Swap) LoadModules(mods []*bytecode.Module) error {
 	if r.m.Busy() {
 		return errors.New("script machine is running a call")
 	}
-	loaded, err := load(r.m, r.opt.Bindings, mods)
+	loaded, err := r.load(r.m, mods)
 	if err != nil {
 		return err
 	}

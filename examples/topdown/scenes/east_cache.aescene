@@ -1,0 +1,198 @@
+scene version=1 {
+  node "70d0000000000000000000000000e300" name="east_cache marking 0" enabled=true layers=1 {
+    transform {
+      position=[-2, 0]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010")
+      layer=0
+      order=-1
+      tint=#c68b51ff
+      origin=[0.5, 0.5]
+      size=[0.15, 2]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "70d0000000000000000000000000e301" name="east_cache marking 1" enabled=true layers=1 {
+    transform {
+      position=[2, 0]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010")
+      layer=0
+      order=-1
+      tint=#c68b51ff
+      origin=[0.5, 0.5]
+      size=[0.15, 2]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "70d0000000000000000000000000e302" name="east_cache marking 2" enabled=true layers=1 {
+    transform {
+      position=[0, -1]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010")
+      layer=0
+      order=-1
+      tint=#c68b51ff
+      origin=[0.5, 0.5]
+      size=[4.15, 0.15]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "70d0000000000000000000000000e303" name="east_cache marking 3" enabled=true layers=1 {
+    transform {
+      position=[0, 1]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010")
+      layer=0
+      order=-1
+      tint=#c68b51ff
+      origin=[0.5, 0.5]
+      size=[4.15, 0.15]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "70d0000000000000000000000000e304" name="east_cache marking 4" enabled=true layers=1 {
+    transform {
+      position=[0, 0]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010")
+      layer=0
+      order=-1
+      tint=#c68b51ff
+      origin=[0.5, 0.5]
+      size=[1.4, 0.12]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "70d0000000000000000000000000f310" name="Copper walkway" enabled=true layers=1 {
+    transform {
+      position=[0, 0]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.Tags" version=1 {
+      tags=["NavMesh"]
+    }
+    node "70d0000000000000000000000000f311" name="Receiving dock" enabled=true layers=1 {
+      transform {
+        position=[-2, 0]
+        rotation=0
+        scale=[1, 1]
+      }
+      component "tiles.PolygonMesh2D" version=1 {
+        vertices=[{ id=1 position=[-1, -1] uv=[0, 0] color=#52616bff }, { id=2 position=[1, -1] uv=[0, 0] color=#52616bff }, { id=3 position=[1, 1] uv=[0, 0] color=#52616bff }, { id=4 position=[-1, 1] uv=[0, 0] color=#52616bff }]
+        generateCollision=true
+        nextVertexID=5
+      }
+    }
+    node "70d0000000000000000000000000f312" name="West elbow" enabled=true layers=1 {
+      transform {
+        position=[-2, -2]
+        rotation=0
+        scale=[1, 1]
+      }
+      component "tiles.PolygonMesh2D" version=1 {
+        vertices=[{ id=1 position=[-1, -1] uv=[0, 0] color=#475965ff }, { id=2 position=[1, -1] uv=[0, 0] color=#475965ff }, { id=3 position=[1, 1] uv=[0, 0] color=#475965ff }, { id=4 position=[-1, 1] uv=[0, 0] color=#475965ff }]
+        generateCollision=true
+        nextVertexID=5
+      }
+    }
+    node "70d0000000000000000000000000f313" name="Bridge" enabled=true layers=1 {
+      transform {
+        position=[0, -2]
+        rotation=0
+        scale=[1, 1]
+      }
+      component "tiles.PolygonMesh2D" version=1 {
+        vertices=[{ id=1 position=[-1, -1] uv=[0, 0] color=#66594cff }, { id=2 position=[1, -1] uv=[0, 0] color=#66594cff }, { id=3 position=[1, 1] uv=[0, 0] color=#66594cff }, { id=4 position=[-1, 1] uv=[0, 0] color=#66594cff }]
+        generateCollision=true
+        nextVertexID=5
+      }
+    }
+    node "70d0000000000000000000000000f314" name="East elbow" enabled=true layers=1 {
+      transform {
+        position=[2, -2]
+        rotation=0
+        scale=[1, 1]
+      }
+      component "tiles.PolygonMesh2D" version=1 {
+        vertices=[{ id=1 position=[-1, -1] uv=[0, 0] color=#475965ff }, { id=2 position=[1, -1] uv=[0, 0] color=#475965ff }, { id=3 position=[1, 1] uv=[0, 0] color=#475965ff }, { id=4 position=[-1, 1] uv=[0, 0] color=#475965ff }]
+        generateCollision=true
+        nextVertexID=5
+      }
+    }
+    node "70d0000000000000000000000000f315" name="Loading dock" enabled=true layers=1 {
+      transform {
+        position=[2, 0]
+        rotation=0
+        scale=[1, 1]
+      }
+      component "tiles.PolygonMesh2D" version=1 {
+        vertices=[{ id=1 position=[-1, -1] uv=[0, 0] color=#52616bff }, { id=2 position=[1, -1] uv=[0, 0] color=#52616bff }, { id=3 position=[1, 1] uv=[0, 0] color=#52616bff }, { id=4 position=[-1, 1] uv=[0, 0] color=#52616bff }]
+        generateCollision=true
+        nextVertexID=5
+      }
+    }
+    node "70d0000000000000000000000000f319" name="Copper carrier" enabled=true layers=1 {
+      transform {
+        position=[-2, 0]
+        rotation=0
+        scale=[1, 1]
+      }
+      component "engine.SpriteRenderer" version=1 {
+        sprite=asset("ae900000000000000000000000000010")
+        layer=0
+        order=4
+        tint=#ffc678ff
+        origin=[0.5, 0.5]
+        size=[0.3, 0.22]
+        flipX=false
+        flipY=false
+        blend=premultiplied
+        filter=nearest
+      }
+      component "tiles.NavAgent2D" version=1 {
+        speed=2
+        arrivalDistance=0.04
+        repathThreshold=0.5
+        repathInterval=15
+        radius=0.18
+        avoidanceEnabled=true
+        maxNeighbors=6
+        blockedTimeout=1.5
+        directTransform=true
+        patrolOffset=[4, 0]
+      }
+    }
+  }
+}

@@ -243,11 +243,27 @@ func TestSandboxCratePrefab(t *testing.T) {
 	if tintOf(t, sc, "Crate2") != prefab.ColorKey(green) || pd.Dirty() {
 		t.Fatal("saving the prefab document must rebuild the instances")
 	}
+	setTint(t, pd, "Crate", blue)
+	if err := d.History.Undo(); err == nil || tintOf(t, sc, "Crate2") != prefab.ColorKey(green) || !strings.Contains(readCrate(), "#00ff00ff") {
+		t.Fatal("a newer edit in the prefab tab must block the scene undo before publication")
+	}
+	if err := pd.History.Undo(); err != nil {
+		t.Fatal(err)
+	}
 	if err := d.History.Undo(); err != nil {
 		t.Fatal(err)
 	}
-	if tintOf(t, sc, "Crate2") != prefab.ColorKey(red) {
-		t.Fatal("undo in the scene must roll back the prefab document save")
+	if tintOf(t, sc, "Crate2") != prefab.ColorKey(red) || !pd.Dirty() || tintOf(t, pd.Scene(), "Crate") != prefab.ColorKey(green) {
+		t.Fatal("scene undo must restore the instance and retain the source edit as unsaved")
+	}
+	if err := d.History.Redo(); err != nil {
+		t.Fatal(err)
+	}
+	if tintOf(t, sc, "Crate2") != prefab.ColorKey(green) || pd.Dirty() {
+		t.Fatal("scene redo must publish the saved prefab and acknowledge its matching tab")
+	}
+	if err := d.History.Undo(); err != nil {
+		t.Fatal(err)
 	}
 	if err := ctx.Docs.Save(d.ID); err != nil {
 		t.Fatal(err)

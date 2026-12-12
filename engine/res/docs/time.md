@@ -39,9 +39,15 @@ The `engine` block of `project.aego` sets the limits. A missing field keeps the 
       maxFixedSteps=4
     }
 
+The Game section of the Profiler shows the requested scale, the fixed simulation speed achieved in the last frame, executed and planned ticks, the step limit and time lost to clamping. With a 60 Hz fixed clock and four steps per frame, a request for 8× reaches 4× at 60 render FPS and 2× at 30 FPS. Set `maxFixedSteps=8` to allow 8× at 60 FPS when the simulation fits the frame budget.
+
 ## Systems
 
 A Go system chooses what it does while paused with `Pause` in its `SystemDesc`: `PauseNormal` (stops), `PauseAlways` (runs every frame) or `PauseWhenPaused` (runs only while paused). The pause mode applies to the fixed and update phases; input and rendering always run.
+
+In Go, call `world.Time.RequestHitstop(owner, scale, seconds)` to apply a temporary scale. Keep the returned token to release the effect early. Up to eight requests can overlap. The lowest scale applies until its owner releases it or its real-time duration expires. A zero token means the request was declined. A full set of active requests keeps all eight tokens valid.
+
+Play history records the base speed and the active hitstop tokens for each frame. Seeking across a release or expiry restores the owners, remaining lifetimes and historical speed shown in the toolbar. Requests with different owners can therefore start and end on frames that share a fixed tick.
 
 ## Scripts
 

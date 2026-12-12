@@ -31,6 +31,7 @@ import (
 
 type Config struct {
 	Headless   bool
+	frameJobs  bool
 	FrameTime  float64
 	Frames     int
 	Hidden     bool
@@ -131,6 +132,7 @@ func Open(p *project.Project, cfg Config, mods ...sdk.Module) (*App, error) {
 			Height:            p.Window.Height,
 			Headless:          cfg.Headless,
 			HeadlessFrameTime: cfg.FrameTime,
+			FrameJobs:         cfg.frameJobs,
 			Hidden:            cfg.Hidden,
 			FixedFrameTime:    hiddenFrame(cfg),
 			Debug:             cfg.Debug,

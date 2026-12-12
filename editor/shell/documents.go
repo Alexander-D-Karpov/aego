@@ -3,9 +3,11 @@ package shell
 import (
 	"fmt"
 	"path"
+	"reflect"
 
 	"aego/asset"
 	"aego/core/mathx"
+	"aego/core/noise"
 	"aego/editor/core/context"
 	"aego/editor/core/document"
 	"aego/editor/core/preview"
@@ -51,6 +53,7 @@ func (a *App) registerDocumentHandlers() error {
 		{ID: "editor.scene", Name: i18n.T("editor.document.scene", "Scene"), Icon: "file.scene", Kinds: []asset.ArtifactKind{asset.ArtScene}, Extensions: []string{".aescene"}, Capabilities: document.View | document.EditSource | document.Preview | document.RevealSource, Open: openScene},
 		{ID: "editor.prefab", Name: i18n.T("editor.document.prefab", "Prefab"), Icon: "file.prefab", Kinds: []asset.ArtifactKind{asset.ArtPrefab}, Extensions: []string{".aeprefab"}, Capabilities: document.View | document.EditSource | document.Preview | document.RevealSource, Open: openScene},
 		{ID: "editor.script", Name: i18n.T("editor.document.script", "Script"), Icon: "file.script", Kinds: []asset.ArtifactKind{asset.ArtScript}, Extensions: []string{".aes"}, Capabilities: document.View | document.EditSource | document.RevealSource, TextSource: true, Open: openCode},
+		{ID: "editor.tileset", Name: i18n.T("editor.document.tileset", "Tile Set"), Icon: "file.tileset", Kinds: []asset.ArtifactKind{asset.ArtTileSet}, Extensions: []string{".aetileset"}, Capabilities: document.View | document.EditSource | document.Preview | document.RevealSource, TextSource: true, Open: a.openTileSetDocument},
 		{ID: "editor.data", Name: i18n.T("editor.document.data", "Data"), Icon: "file.data", Kinds: []asset.ArtifactKind{asset.ArtData}, Extensions: []string{".aedata"}, Capabilities: document.View | document.EditSource | document.RevealSource, Open: a.openDataDocument},
 		{ID: "editor.table", Name: i18n.T("editor.document.table", "Table"), Icon: "file.table", Kinds: []asset.ArtifactKind{asset.ArtTable}, Extensions: []string{".aetable"}, Capabilities: document.View | document.EditSource | document.RevealSource, Open: a.openTableDocument},
 		{ID: "editor.animation", Name: i18n.T("editor.document.animation", "Animation"), Icon: "anim.key", Kinds: []asset.ArtifactKind{asset.ArtAnim}, Extensions: []string{".aeanim"}, Capabilities: document.View | document.EditSource | document.RevealSource, Open: func(d *document.AssetDocument) error {
@@ -58,7 +61,8 @@ func (a *App) registerDocumentHandlers() error {
 				a.ws.Show(animation.ID)
 				return nil
 			}
-			d.Note = i18n.Tr("editor.document.animation_source", "Source view. The Timeline is available when this clip is bound to the selected node.")
+			d.SourceHint = i18n.T("editor.document.animation_source", "Source view. To use the Timeline, save source changes and bind this clip to the selected node.")
+			d.Note = d.SourceHint.String()
 			return openCode(d)
 		}},
 		{ID: "editor.controller", Name: i18n.T("editor.document.controller", "Animation Controller"), Icon: "anim.graph", Kinds: []asset.ArtifactKind{asset.ArtCtrl}, Extensions: []string{".aectrl"}, Capabilities: document.View | document.EditSource | document.RevealSource, Open: func(d *document.AssetDocument) error {
@@ -66,7 +70,8 @@ func (a *App) registerDocumentHandlers() error {
 				a.ws.Show(animator.ID)
 				return nil
 			}
-			d.Note = i18n.Tr("editor.document.controller_source", "Source view. The Animator graph is available when this controller is bound to the selected node.")
+			d.SourceHint = i18n.T("editor.document.controller_source", "Source view. To use the Animator graph, save source changes and bind this controller to the selected node.")
+			d.Note = d.SourceHint.String()
 			return openCode(d)
 		}},
 	} {
@@ -74,7 +79,7 @@ func (a *App) registerDocumentHandlers() error {
 			return err
 		}
 	}
-	return nil
+	return a.registerTileSetCreate()
 }
 
 func (a *App) openDataDocument(d *document.AssetDocument) error {
@@ -83,10 +88,35 @@ func (a *App) openDataDocument(d *document.AssetDocument) error {
 		d.Capabilities &^= document.EditSource
 		d.Note = err.Error()
 	} else {
-		d.Binding = document.AssetBinding{Dirty: dd.Dirty, Undo: dd.Undo, Redo: dd.Redo, Save: func() error { return a.data.SaveDoc(dd) }, Discard: func() { a.data.RevertDoc(d.Asset) }}
+		d.Binding = a.data.DocBinding(dd)
 	}
 	return a.ext.DocumentView(func(doc *document.AssetDocument) func(*services.Frame, mathx.Rect) {
 		p := a.inspectorPanel.NewAssetView()
+		td, _ := a.opt.Types.Schema().ByGoType(reflect.TypeFor[noise.Config]())
+		if dd != nil && td != nil && dd.Type == td {
+			v, ok := doc.View.(*noisePreview)
+			if !ok {
+				v = &noisePreview{device: a.ctx.Engine.GPU()}
+				doc.View = v
+			}
+			previousClose := doc.Binding.Close
+			doc.Binding.Close = func() {
+				v.close()
+				if previousClose != nil {
+					previousClose()
+				}
+			}
+			return func(f *services.Frame, r mathx.Rect) {
+				current, err := a.data.Doc(doc.Asset)
+				if err != nil || current.Type != td {
+					p.DrawAsset(f, r, doc.Asset)
+					return
+				}
+				target, recipe, bake := a.noiseMaskTarget(doc.Asset)
+				v.followRecipe(recipe)
+				v.draw(f, r, current, doc.Capabilities.Has(document.EditSource) && !a.data.InPlay(), func(area mathx.Rect) { p.DrawAsset(f, area, doc.Asset) }, target, bake)
+			}
+		}
 		return func(f *services.Frame, r mathx.Rect) { p.DrawAsset(f, r, doc.Asset) }
 	})(d)
 }
@@ -98,7 +128,7 @@ func (a *App) openTableDocument(d *document.AssetDocument) error {
 		d.Note = err.Error()
 		return a.ext.DocumentInspector()(d)
 	}
-	d.Binding = document.AssetBinding{Dirty: t.Dirty, Undo: t.Undo, Redo: t.Redo, Save: func() error { return a.data.SaveTable(t) }, Discard: func() { a.data.RevertTable(d.Asset) }}
+	d.Binding = a.data.TableBinding(t)
 	a.openTable(d.Asset)
 	return nil
 }

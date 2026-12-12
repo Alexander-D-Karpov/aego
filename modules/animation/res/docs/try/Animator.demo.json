@@ -4,25 +4,431 @@
   "demoID": "animation.Animator.run-state",
   "documentID": "animation.Animator",
   "scene": "animation.Animator/try",
-  "identity": "bdc517b5b4377fd63a5d7a788c3bd8e3af4115314bec2da445de61e7beb6d701",
+  "identity": "91a8442ab7ec2405d2ae9681dcf3e8a556ff516673049ba105f5da5ed897bf1d",
   "dependencies": [
-    "ae900000000000000000000000000010", "ae900000000000000000000000000b20",
-    "ae900000000000000000000000000b10", "ae900000000000000000000000000b12", "ae900000000000000000000000000b13",
-    "ae900000000000000000000000000b00", "ae900000000000000000000000000b01",
-    "ae900000000000000000000000000b02", "ae900000000000000000000000000b03",
-    "ae900000000000000000000000000b04", "ae900000000000000000000000000b05",
-    "ae900000000000000000000000000b06", "ae900000000000000000000000000b07"
+    "ae900000000000000000000000000010",
+    "ae900000000000000000000000000b20",
+    "ae900000000000000000000000000b10",
+    "ae900000000000000000000000000b12",
+    "ae900000000000000000000000000b13",
+    "ae900000000000000000000000000b00",
+    "ae900000000000000000000000000b01",
+    "ae900000000000000000000000000b02",
+    "ae900000000000000000000000000b03",
+    "ae900000000000000000000000000b04",
+    "ae900000000000000000000000000b05",
+    "ae900000000000000000000000000b06",
+    "ae900000000000000000000000000b07",
+    "aef83900000000000000000000000002",
+    "aef83900000000000000000000000003"
   ],
-  "editableFields": ["animation.Animator.Speed"],
-  "actions": [{
-    "id": "advance-run-state", "field": "animation.Animator.Speed", "value": 8,
-    "expected": [{"observable": "animation.Animator.Speed", "equals": 8, "changes": true}],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "editableFields": [
+    "animation.Animator.Controller",
+    "animation.Animator.PlayOnStart",
+    "animation.Animator.Speed",
+    "animation.Animator.TimeDomain",
+    "animation.Animator.RootMotion",
+    "animation.Animator.RootScale",
+    "animation.Animator.RootFallback"
+  ],
+  "actions": [
+    {
+      "id": "platformer-controller",
+      "expected": [
+        {
+          "observable": "animation.Animator.Controller",
+          "equals": "ae900000000000000000000000000b20",
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.State",
+          "equals": "Idle",
+          "changes": true,
+          "tolerance": 0
+        }
+      ],
+      "frames": 4,
+      "field": "animation.Animator.Controller",
+      "value": "ae900000000000000000000000000b20"
+    },
+    {
+      "id": "hold-entry",
+      "expected": [
+        {
+          "observable": "animation.Animator.PlayOnStart",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.Time",
+          "equals": 0,
+          "changes": true,
+          "tolerance": 0.001
+        }
+      ],
+      "frames": 8,
+      "field": "animation.Animator.PlayOnStart",
+      "value": false
+    },
+    {
+      "id": "double-playback",
+      "expected": [
+        {
+          "observable": "animation.Animator.Speed",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.Time",
+          "equals": 0.4,
+          "changes": true,
+          "tolerance": 0.02
+        },
+        {
+          "observable": "animation.Animator.Progress",
+          "equals": 0.5,
+          "changes": true,
+          "tolerance": 0.03
+        }
+      ],
+      "frames": 12,
+      "field": "animation.Animator.Speed",
+      "value": 2
+    },
+    {
+      "id": "unscaled-run",
+      "expected": [
+        {
+          "observable": "animation.Animator.TimeDomain",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.Time",
+          "equals": 0.4,
+          "changes": true,
+          "tolerance": 0.07
+        }
+      ],
+      "frames": 20,
+      "field": "animation.Animator.TimeDomain",
+      "value": 1,
+      "keys": [
+        "T"
+      ]
+    },
+    {
+      "id": "apply-lunge",
+      "expected": [
+        {
+          "observable": "animation.Animator.RootMotion",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.Node.X",
+          "equals": 1,
+          "changes": true,
+          "tolerance": 0.2
+        },
+        {
+          "observable": "animation.Animator.Method.Count:SetTrigger",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.Signal.Count:StateEntered",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.Signal.Count:StateExited",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "frames": 13,
+      "field": "animation.Animator.RootMotion",
+      "value": 2,
+      "keys": [
+        "J"
+      ]
+    },
+    {
+      "id": "double-lunge",
+      "expected": [
+        {
+          "observable": "animation.Animator.RootScale",
+          "equals": [
+            2,
+            1
+          ],
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.Node.X",
+          "equals": 2,
+          "changes": true,
+          "tolerance": 0.25
+        }
+      ],
+      "frames": 13,
+      "field": "animation.Animator.RootScale",
+      "value": [
+        2,
+        1
+      ],
+      "keys": [
+        "J"
+      ],
+      "setup": [
+        {
+          "field": "animation.Animator.RootMotion",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "fallback-without-motion",
+      "expected": [
+        {
+          "observable": "animation.Animator.RootFallback",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.Node.X",
+          "equals": 1,
+          "changes": true,
+          "tolerance": 0.2
+        }
+      ],
+      "frames": 13,
+      "field": "animation.Animator.RootFallback",
+      "value": true,
+      "keys": [
+        "J"
+      ],
+      "setup": [
+        {
+          "field": "animation.Animator.RootMotion",
+          "value": 1
+        }
+      ],
+      "expectedWarning": "ANM009: root motion needs a Motion 2D on the node to move it"
+    },
+    {
+      "id": "blend-to-idle",
+      "expected": [
+        {
+          "observable": "animation.Animator.State",
+          "equals": "Idle",
+          "changes": true,
+          "tolerance": 0
+        },
+        {
+          "observable": "animation.Animator.Blending",
+          "equals": true,
+          "changes": true,
+          "tolerance": 0
+        },
+        {
+          "observable": "animation.Animator.Method.Count:SetFloat",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "frames": 4,
+      "keys": [
+        "H"
+      ]
+    },
+    {
+      "id": "jump-condition",
+      "expected": [
+        {
+          "observable": "animation.Animator.State",
+          "equals": "Jump",
+          "changes": true,
+          "tolerance": 0
+        },
+        {
+          "observable": "animation.Animator.Method.Count:StateName",
+          "equals": 3,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.Method.Count:GetBool",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.Method.Count:SetBool",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "frames": 4,
+      "keys": [
+        "G"
+      ]
+    },
+    {
+      "id": "crossfade-idle",
+      "expected": [
+        {
+          "observable": "animation.Animator.Blending",
+          "equals": true,
+          "changes": true,
+          "tolerance": 0
+        },
+        {
+          "observable": "animation.Animator.Method.Count:CrossFade",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "frames": 4,
+      "keys": [
+        "C"
+      ]
+    },
+    {
+      "id": "motion-receiver-lunge",
+      "keys": [
+        "M"
+      ],
+      "frames": 13,
+      "expected": [
+        {
+          "observable": "node:Motion runner:Node.X",
+          "equals": -2,
+          "tolerance": 0.22,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.Node.X",
+          "equals": 0
+        },
+        {
+          "observable": "animation.Animator.Signal.Count:Event",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "attack-stance",
+      "keys": [
+        "Q"
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "animation.Animator.Method.Count:SetInt",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.Method.Count:GetInt",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.State",
+          "equals": "Attack",
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "cut-to-idle",
+      "keys": [
+        "V"
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "animation.Animator.Method.Count:GetFloat",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.Method.Count:IsState",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.Method.Count:Play",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.State",
+          "equals": "Idle",
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.Blending",
+          "equals": false,
+          "changes": false
+        }
+      ]
+    },
+    {
+      "id": "cancel-queued-attack",
+      "keys": [
+        "X"
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "animation.Animator.Method.Count:ResetTrigger",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "animation.Animator.State",
+          "equals": "Run",
+          "changes": false
+        },
+        {
+          "observable": "animation.Animator.Time",
+          "equals": 0.13333334,
+          "changes": true,
+          "tolerance": 1e-05
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Advance an Animator state", "description": "A script sets the controller's Speed parameter to select Run. The separate Animator Speed field starts at 0, holding the state time.", "input": "Change Animator Speed from 0 to 8. The real Run clip advances and the runner turns orange after its state time moves. Reset holds it again."},
-    "ru": {"title": "Воспроизведение состояния аниматора", "description": "Скрипт задаёт параметр Speed контроллера, выбирая Run. Отдельное поле Speed аниматора сначала равно 0 и удерживает время состояния.", "input": "Измените Speed аниматора с 0 на 8. Настоящий клип Run начнёт идти, а бегун станет оранжевым после изменения времени состояния. «Сброс» снова остановит время."}
+    "en": {
+      "title": "Run, jump and lunge",
+      "description": "The runner starts in Run. The controller parameter Speed chooses a state. The separate playback Speed scales time within it. State and clip progress appear below the runner.",
+      "input": "H idles, D runs, G toggles Grounded, J triggers Attack and C crossfades to Idle. Choose To Transform and press J to apply the lunge root track. Double Root Scale X to double the distance. With To Motion and no Motion2D, toggle Root Fallback to compare the diagnostic and movement. Press M to make the gold runner lunge through its Motion2D receiver. Q toggles the attack stance. V cuts directly from Run to Idle. X queues and cancels an attack before the next simulation step."
+    },
+    "ru": {
+      "title": "Бег, прыжок и выпад",
+      "description": "Начальное состояние бегуна — Run. Параметр Speed контроллера выбирает состояние, а поле Speed аниматора управляет скоростью воспроизведения. Под бегуном видны состояние и доля клипа.",
+      "input": "H останавливает, D включает бег, G меняет Grounded, J запускает атаку, C смешивает с Idle. Выберите To Transform и нажмите J для выпада по корневой дорожке. Удвойте Root Scale X и сравните расстояние. В To Motion без Motion2D переключите Root Fallback и сравните предупреждение и перемещение. Нажмите M, чтобы жёлтый бегун выполнил выпад через свой Motion2D. Q переключает боевую стойку. V мгновенно переводит бег в покой. X ставит атаку в очередь и отменяет её до следующего шага симуляции."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  },
+  "coveredFields": [
+    "animation.Animator.State",
+    "animation.Animator.Time",
+    "animation.Animator.Progress",
+    "animation.Animator.Blending"
+  ]
 }

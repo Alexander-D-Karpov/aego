@@ -158,3 +158,25 @@ func FuzzTryArtifacts(f *testing.F) {
 		}
 	})
 }
+
+func TestTryDataChecksInheritedProfileDependency(t *testing.T) {
+	base := ids.AssetID{Lo: 1}
+	typ := "data version=1 type=\"noise.NoiseProfile\" "
+	child := []byte(typ + "base=\"" + base.String() + "\" { seed=-9007199254740993 }")
+	bundle := TryArtifacts{SourceHash: sha256.Sum256(child), Assets: []TryAsset{
+		{ID: base, Kind: ArtData, Name: "defaults", Artifacts: []TryArtifact{{Kind: ArtData, Data: []byte(typ + "{ octaves=4 }")}}},
+		{ID: ids.AssetID{Lo: 2}, Kind: ArtData, Name: "elevation", Artifacts: []TryArtifact{{Kind: ArtData, Data: child}}},
+	}}
+	if _, err := EncodeTryArtifacts(&bundle); err == nil {
+		t.Fatal("missing inherited dependency accepted")
+	}
+	bundle.Assets[1].Deps = []ids.AssetID{base}
+	packed, err := EncodeTryArtifacts(&bundle)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := DecodeTryArtifacts(packed)
+	if err != nil || !bytes.Equal(decoded.Assets[1].Artifacts[0].Data, child) {
+		t.Fatalf("profile round trip: %v", err)
+	}
+}

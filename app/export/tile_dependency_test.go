@@ -1,0 +1,116 @@
+package export
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+
+	"aego/asset"
+	"aego/asset/importers/scenefile"
+	tilesetimp "aego/asset/importers/tileset"
+	"aego/asset/pipeline"
+	"aego/core/ids"
+	"aego/core/log"
+	"aego/modules/tiles"
+	"aego/project"
+	"aego/runtime/bundle"
+	"aego/runtime/player"
+	"aego/vfs"
+)
+
+func TestTilePaletteSceneAndPrefabPackedDependencies(t *testing.T) {
+	p, err := project.Create(t.TempDir(), "Tile dependencies", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, second := ids.NewAssetID(), ids.NewAssetID()
+	for i, id := range []ids.AssetID{first, second} {
+		name := fmt.Sprintf("assets/set%d.aetileset", i)
+		writeMaterialExportSource(t, p.Root, name, `tileset version=1 tileWidth=8 tileHeight=8 nextTileID=2 { tile id=1 { name="Stone" } }`)
+		writeMaterialExportSource(t, p.Root, name+".meta", fmt.Sprintf(`meta version=1 { id=%q importer="tileset" importerVersion=1 settings {} }`, id.String()))
+	}
+	layer := tiles.NewTilemapLayer("Ground", tiles.DefaultGridSpec())
+	layer.SetCell(tiles.CellCoord{X: -1}, tiles.CellValue{Ref: tiles.TileRef{Tileset: first, Tile: 1}})
+	layer.SetCell(tiles.CellCoord{}, tiles.CellValue{Ref: tiles.TileRef{Tileset: second, Tile: 1}})
+	node := fmt.Sprintf(`node "54494c30303300000000000000000001" name="Ground" {component "tiles.Tilemap2D" version=1 { tileset=asset(%q) chunkData=%q } }`, first.String(), tiles.EncodeLayerChunks(layer))
+	for file, kind := range map[string]string{"scenes/main.aescene": "scene", "assets/ground.aeprefab": "prefab"} {
+		writeMaterialExportSource(t, p.Root, file, kind+" version=1 {"+node+"}")
+	}
+	reg := pipeline.NewImporterRegistry()
+	for _, imp := range []pipeline.Importer{scenefile.NewScene().WithComponentDeps(tiles.CollectTilemapDependencies), scenefile.NewPrefab().WithComponentDeps(tiles.CollectTilemapDependencies), tilesetimp.New()} {
+		if err := reg.Register(imp); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pl, err := pipeline.Open(p, reg, log.Nop())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pl.Close()
+	if _, _, err := pl.Scan(); err != nil {
+		t.Fatal(err)
+	}
+	if b, err := pl.ImportAll(); err != nil || len(b.Failed) != 0 {
+		t.Fatalf("import: %+v %v", b, err)
+	}
+	p.MainScene, _ = pl.Lookup("scenes/main.aescene")
+	prefab, _ := pl.Lookup("assets/ground.aeprefab")
+	for _, id := range []ids.AssetID{p.MainScene, prefab} {
+		e, ok := pl.Entry(id)
+		if !ok || len(e.Deps) != 2 || !slices.Contains(e.Deps, first) || !slices.Contains(e.Deps, second) {
+			t.Fatalf("unexpected dependencies: %+v", e)
+		}
+	}
+	for _, target := range []Target{{OS: "linux", Arch: "amd64"}, webTarget} {
+		t.Run(target.String(), func(t *testing.T) {
+			j := job{p: p, snap: Take(pl), t: target, profile: bundle.Release, rep: &Report{}, l: layoutFor(target, t.TempDir(), p)}
+			if err := j.data(); err != nil {
+				t.Fatal(err)
+			}
+			var game *bundle.Data
+			var data *vfs.VFS
+			var err error
+			if target.Web() {
+				var manifest []byte
+				manifest, err = os.ReadFile(filepath.Join(j.l.data, bundle.ManifestFile))
+				if err != nil {
+					t.Fatal(err)
+				}
+				b := player.Bundle{Manifest: manifest, Files: map[string][]byte{}}
+				for _, entry := range j.files {
+					b.Files[entry.Path], err = os.ReadFile(filepath.Join(j.l.data, filepath.FromSlash(entry.Path)))
+					if err != nil {
+						t.Fatal(err)
+					}
+				}
+				game, data, err = player.MountBytes(&b)
+			} else {
+				game, data, err = player.Mount(j.l.data)
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer data.Unmount(bundle.Scheme)
+			for _, id := range []ids.AssetID{first, second} {
+				e, ok := game.Index.Lookup(id)
+				if !ok {
+					t.Fatalf("missing packed set %s", id)
+				}
+				a, ok := e.Artifact(asset.ArtTileSet)
+				if !ok {
+					t.Fatal("missing TileSet artifact")
+				}
+				raw, err := data.ReadFile(a.Path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				doc, err := asset.DecodeTileSet(raw)
+				if err != nil || doc.Tile(1) == nil {
+					t.Fatalf("invalid packed TileSet: %v", err)
+				}
+			}
+		})
+	}
+}

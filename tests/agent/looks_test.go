@@ -4,15 +4,17 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"unicode/utf8"
 
 	"aego/app/agent"
+	"aego/app/assembly/builtin"
 	"aego/scene/mutate"
 )
 
-// Every tool has an icon from the icon set, a title without JSON and a short summary, so the Agent panel never shows a raw call (11b5a).
+// Every tool has an icon from the icon set, a title without JSON and a short summary, so the Agent panel never shows a raw call.
 func TestEveryToolHasALook(t *testing.T) {
 	tools := []string{"docs_search", "docs_read", "ask_user"}
 	for _, c := range agent.Commands() {
@@ -24,6 +26,7 @@ func TestEveryToolHasALook(t *testing.T) {
 		"target": "Sprite", "prop": "frame", "time": 0.5, "attr": "loop", "from": "Idle", "tx": `tx version=1 { label="Add Ledge" }`, "question": "Which level?"}
 	value, _ := json.Marshal([]string{"a", "b"})
 	out := &agent.Output{Value: json.RawMessage(value), Changes: []mutate.Change{{Op: "set", Node: "Root/Player", Path: "transform.position", Before: "[0, 0]", After: "[1, 2]"}}}
+	dirs := builtin.IconSources()
 	for _, tool := range tools {
 		l, ok := agent.Present(tool)
 		switch {
@@ -34,7 +37,10 @@ func TestEveryToolHasALook(t *testing.T) {
 			t.Errorf("%s: the look needs Icon, Title and Summary", tool)
 			continue
 		}
-		if _, err := os.Stat(filepath.Join("..", "..", "engine", "res", "icons", "src", l.Icon+".svg")); err != nil {
+		if !slices.ContainsFunc(dirs, func(dir string) bool {
+			st, err := os.Stat(filepath.Join("..", "..", dir, l.Icon+".svg"))
+			return err == nil && st.Mode().IsRegular()
+		}) {
 			t.Errorf("%s: icon %s is not in the icon set", tool, l.Icon)
 		}
 		if title := l.Title(args); title == "" || strings.ContainsAny(title, "{}") {

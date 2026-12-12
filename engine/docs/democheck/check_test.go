@@ -300,18 +300,25 @@ func TestGameplayInputContractsAreBoundedAndCanDemonstrateFieldlessComponents(t 
 }
 
 func TestSimulationToleranceRemainsAnExplicitFiniteNumericBound(t *testing.T) {
-	if !matches(json.RawMessage("0.699999988"), json.RawMessage("0.7"), 0.0001) {
+	if !MatchesObservable(json.RawMessage("0.699999988"), json.RawMessage("0.7"), 0.0001) {
 		t.Fatal("32-bit simulation precision rejected")
 	}
-	if matches(json.RawMessage("0.6"), json.RawMessage("0.7"), 0.0001) ||
-		matches(json.RawMessage(`"Run"`), json.RawMessage(`"Idle"`), 1) ||
-		matches(json.RawMessage("null"), json.RawMessage("0"), 1) ||
-		matches(json.RawMessage("0 trailing"), json.RawMessage("0"), 1) {
+	if MatchesObservable(json.RawMessage("0.6"), json.RawMessage("0.7"), 0.0001) ||
+		MatchesObservable(json.RawMessage(`"Run"`), json.RawMessage(`"Idle"`), 1) ||
+		MatchesObservable(json.RawMessage("null"), json.RawMessage("0"), 1) ||
+		MatchesObservable(json.RawMessage("0 trailing"), json.RawMessage("0"), 1) {
 		t.Fatal("tolerance accepted a materially different or nonnumeric value")
 	}
 	c, d := fixture()
 	d.Actions[0].Expected[0].Tolerance = -1
 	if err := validate(c, d); err == nil {
 		t.Fatal("negative tolerance accepted")
+	}
+}
+
+func TestVectorReadbackTolerance(t *testing.T) {
+	v := json.RawMessage(`[0,0.2501583,1,1]`)
+	if !MatchesObservable(v, json.RawMessage(`[0,0.25,1,1]`), .001) || MatchesObservable(v, json.RawMessage(`[0,0.24,1,1]`), .001) || MatchesObservable(v, json.RawMessage(`[0,0.25,1]`), .001) {
+		t.Fatal("vector comparison lost coordinate precision or dimension")
 	}
 }

@@ -38,7 +38,14 @@ func TestComponentDemoInventoryRequiresRuntimeProbe(t *testing.T) {
 		}
 	}
 	seen := make(map[string]bool)
+	fields, methods, signals, members := 0, 0, 0, 0
 	for _, c := range r.ComponentDemos() {
+		fields += len(c.Fields)
+		methods += len(c.Methods)
+		signals += len(c.Signals)
+		for _, paths := range c.Members {
+			members += len(paths)
+		}
 		if !want[c.ID] || seen[c.ID] {
 			t.Errorf("unexpected or duplicate component %s", c.ID)
 		}
@@ -47,6 +54,10 @@ func TestComponentDemoInventoryRequiresRuntimeProbe(t *testing.T) {
 		}
 		seen[c.ID] = true
 	}
+	if members == 0 {
+		t.Fatal("structured component schema yielded zero nested members")
+	}
+	t.Logf("registry fields=%d structured members=%d methods=%d signals=%d", fields, members, methods, signals)
 	if len(seen) != len(want) {
 		t.Fatalf("component inventory contains %d of %d actual entries", len(seen), len(want))
 	}

@@ -109,39 +109,39 @@ func registerPostProcess(r *module.Registry, reg *postfx.Registry) error {
 		}
 		i.Enabled = on
 	}, bind.Doc("Enables or disables an effect by its stable instance ID."))
-	set := func(c *PostProcess, key string, v schema.Value) error {
+	set := func(ctx *bind.Ctx, c *PostProcess, key string, v schema.Value) error {
 		id, name, _ := strings.Cut(key, ":")
 		e, ok := c.Effect(id)
 		if !ok {
 			return fmt.Errorf("PostProcess instance %q is unresolved", id)
 		}
-		f, ok := effectField(reg, e, name)
+		f, ok := effectField(reg, e, name, ctx.Scene)
 		if !ok {
 			return fmt.Errorf("PostProcess parameter %q is unresolved", key)
 		}
 		return SetEffectValue(e, f, v)
 	}
 	b.Proc2("SetFloat", func(ctx *bind.Ctx, c *PostProcess, key string, v float32) {
-		ctx.FailErr(set(c, key, schema.Float32(v)))
+		ctx.FailErr(set(ctx, c, key, schema.Float32(v)))
 	}, bind.Doc("Sets a float parameter using instanceID:Field, without changing any shared material."))
 	b.Proc2("SetVec2", func(ctx *bind.Ctx, c *PostProcess, key string, v mathx.Vec2) {
-		ctx.FailErr(set(c, key, schema.Vec2(v)))
+		ctx.FailErr(set(ctx, c, key, schema.Vec2(v)))
 	}, bind.Doc("Sets a vec2 parameter using instanceID:Field."))
 	b.Proc2("SetInt", func(ctx *bind.Ctx, c *PostProcess, key string, v int64) {
 		if v < math.MinInt32 || v > math.MaxInt32 {
 			ctx.Fail("post effect integer is outside int32 range")
 			return
 		}
-		ctx.FailErr(set(c, key, schema.Int32(int32(v))))
+		ctx.FailErr(set(ctx, c, key, schema.Int32(int32(v))))
 	}, bind.Doc("Sets a signed int32 parameter by instanceID:Field."))
 	b.Proc2("SetBool", func(ctx *bind.Ctx, c *PostProcess, key string, v bool) {
-		ctx.FailErr(set(c, key, schema.Bool(v)))
+		ctx.FailErr(set(ctx, c, key, schema.Bool(v)))
 	}, bind.Doc("Sets a boolean parameter by instanceID:Field."))
 	b.Proc2("SetVec3", func(ctx *bind.Ctx, c *PostProcess, key string, v mathx.Vec3) {
-		ctx.FailErr(set(c, key, schema.Vec3(v)))
+		ctx.FailErr(set(ctx, c, key, schema.Vec3(v)))
 	}, bind.Doc("Sets a vec3 parameter by instanceID:Field."))
 	b.Proc2("SetVec4", func(ctx *bind.Ctx, c *PostProcess, key string, v mathx.Vec4) {
-		ctx.FailErr(set(c, key, schema.Vec4(v)))
+		ctx.FailErr(set(ctx, c, key, schema.Vec4(v)))
 	}, bind.Doc("Sets a vec4 parameter by instanceID:Field."))
 	if err := b.Err(); err != nil {
 		return err
@@ -164,10 +164,19 @@ func (c *PostProcess) Effect(id string) (*postfx.Instance, bool) {
 	return nil, false
 }
 
-func effectField(reg *postfx.Registry, e *postfx.Instance, name string) (*postfx.Field, bool) {
+func effectField(reg *postfx.Registry, e *postfx.Instance, name string, sc *scene.Scene) (*postfx.Field, bool) {
 	d, ok := reg.Lookup(e.TypeID)
 	if !ok || e.Version != d.Version {
 		return nil, false
+	}
+	if d.UsesMaterial {
+		src, ok := sc.Resolver().(postfx.MaterialSource)
+		if !ok {
+			return nil, false
+		}
+		m, _ := src.Material(e.Material.ID)
+		f, ok := postfx.MaterialField(m, name)
+		return &f, ok
 	}
 	for i := range d.Fields {
 		if d.Fields[i].Name == name {
@@ -217,31 +226,41 @@ func resolvePostProperty(reg *postfx.Registry, s *scene.Scene, h scene.NodeHandl
 	if !ok {
 		return nil, fmt.Errorf("PostProcess instance %q is unresolved", id)
 	}
-	f, ok := effectField(reg, e, name)
+	f, ok := effectField(reg, e, name, s)
 	if !ok {
 		return nil, fmt.Errorf("PostProcess parameter %q is unresolved", key)
 	}
-	typeID, version := e.TypeID, e.Version
-	get := func(sc *scene.Scene, n scene.NodeHandle) (*postfx.Instance, bool) {
+	typeID, version, kind := e.TypeID, e.Version, f.Kind
+	resolve := func(sc *scene.Scene, n scene.NodeHandle) (*postfx.Instance, *postfx.Field, bool) {
 		c, ok := scene.Get[PostProcess](sc, n)
 		if !ok {
-			return nil, false
+			return nil, nil, false
 		}
 		e, ok := c.Effect(id)
-		return e, ok && e.TypeID == typeID && e.Version == version
+		if !ok || e.TypeID != typeID || e.Version != version {
+			return nil, nil, false
+		}
+		current, ok := effectField(reg, e, name, sc)
+		return e, current, ok && current.Kind == kind
 	}
-	return &scene.PropertyBinding{Key: key, Kind: ParameterKind(&shader.Param{Kind: f.Kind}), Valid: func(sc *scene.Scene, n scene.NodeHandle) bool { _, ok := get(sc, n); return ok },
+	return &scene.PropertyBinding{
+		Key: key, Kind: ParameterKind(&shader.Param{Kind: kind}),
+		Valid: func(sc *scene.Scene, n scene.NodeHandle) bool {
+			_, _, ok := resolve(sc, n)
+			return ok
+		},
 		Get: func(sc *scene.Scene, n scene.NodeHandle, v *schema.Value) bool {
-			e, ok := get(sc, n)
+			e, f, ok := resolve(sc, n)
 			if ok {
 				*v = EffectValue(e, f)
 			}
 			return ok
 		},
 		Set: func(sc *scene.Scene, n scene.NodeHandle, v schema.Value) bool {
-			e, ok := get(sc, n)
+			e, f, ok := resolve(sc, n)
 			return ok && SetEffectValue(e, f, v) == nil
-		}}, nil
+		},
+	}, nil
 }
 
 func (c *PostProcess) Clone() PostProcess {

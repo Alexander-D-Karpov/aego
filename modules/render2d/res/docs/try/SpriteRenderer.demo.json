@@ -4,34 +4,287 @@
   "demoID": "engine.SpriteRenderer.order",
   "documentID": "engine.SpriteRenderer",
   "scene": "engine.SpriteRenderer/try",
-  "identity": "b08fae92e41273e6af3e249815bafa747286d6fa98cc15287c46cbb12a6fd99d",
-  "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["engine.SpriteRenderer.Order"],
+  "identity": "63f036203bb92f160b490e7bf81fc8728f891bbba5eb8616ae0a83fad3c533e5",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "ae900000000000000000000000000b02",
+    "ae900000000000000000000000000c01"
+  ],
+  "editableFields": [
+    "engine.SpriteRenderer.Order",
+    "engine.SpriteRenderer.Sprite",
+    "engine.SpriteRenderer.Material",
+    "engine.SpriteRenderer.Layer",
+    "engine.SpriteRenderer.Tint",
+    "engine.SpriteRenderer.Origin",
+    "engine.SpriteRenderer.Size",
+    "engine.SpriteRenderer.FlipX",
+    "engine.SpriteRenderer.FlipY",
+    "engine.SpriteRenderer.Blend",
+    "engine.SpriteRenderer.Filter",
+    "engine.SpriteRenderer.SortByY",
+    "engine.SpriteRenderer.SortOrigin"
+  ],
   "actions": [
     {
       "id": "move-behind-backdrop",
       "field": "engine.SpriteRenderer.Order",
       "value": -1,
-      "expected": [{"observable": "engine.SpriteRenderer.Order", "equals": -1, "changes": true}],
-      "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
+      "expected": [
+        {
+          "observable": "engine.SpriteRenderer.Order",
+          "equals": -1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "replace-runner",
+      "field": "engine.SpriteRenderer.Sprite",
+      "value": "ae900000000000000000000000000010",
+      "expected": [
+        {
+          "observable": "engine.SpriteRenderer.Sprite",
+          "equals": "ae900000000000000000000000000010",
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "add-light",
+      "field": "engine.SpriteRenderer.Material",
+      "value": "ae900000000000000000000000000c01",
+      "expected": [
+        {
+          "observable": "engine.SpriteRenderer.Material",
+          "equals": "ae900000000000000000000000000c01",
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "move-to-back-layer",
+      "field": "engine.SpriteRenderer.Layer",
+      "value": -1,
+      "expected": [
+        {
+          "observable": "engine.SpriteRenderer.Layer",
+          "equals": -1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "color-runner",
+      "field": "engine.SpriteRenderer.Tint",
+      "value": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "expected": [
+        {
+          "observable": "engine.SpriteRenderer.Tint",
+          "equals": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "anchor-at-feet",
+      "field": "engine.SpriteRenderer.Origin",
+      "value": [
+        0.5,
+        1
+      ],
+      "expected": [
+        {
+          "observable": "engine.SpriteRenderer.Origin",
+          "equals": [
+            0.5,
+            1
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "enlarge-runner",
+      "field": "engine.SpriteRenderer.Size",
+      "value": [
+        8,
+        8
+      ],
+      "expected": [
+        {
+          "observable": "engine.SpriteRenderer.Size",
+          "equals": [
+            8,
+            8
+          ],
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "face-left",
+      "field": "engine.SpriteRenderer.FlipX",
+      "value": true,
+      "expected": [
+        {
+          "observable": "engine.SpriteRenderer.FlipX",
+          "equals": true,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "turn-upside-down",
+      "field": "engine.SpriteRenderer.FlipY",
+      "value": true,
+      "expected": [
+        {
+          "observable": "engine.SpriteRenderer.FlipY",
+          "equals": true,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "add-background",
+      "field": "engine.SpriteRenderer.Blend",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "engine.SpriteRenderer.Blend",
+          "equals": 2,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "smooth-pixels",
+      "field": "engine.SpriteRenderer.Filter",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "engine.SpriteRenderer.Filter",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "sort-from-foot",
+      "field": "engine.SpriteRenderer.SortByY",
+      "value": true,
+      "expected": [
+        {
+          "observable": "engine.SpriteRenderer.SortByY",
+          "equals": true,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "move-foot-forward",
+      "field": "engine.SpriteRenderer.SortOrigin",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "engine.SpriteRenderer.SortOrigin",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      },
+      "setup": [
+        {
+          "field": "engine.SpriteRenderer.SortByY",
+          "value": true
+        }
+      ]
     }
   ],
   "reset": "reset",
   "languages": {
     "en": {
-      "title": "Sprite draw order",
-      "description": "The blue sprite overlaps a red sprite. Order controls which one is in front.",
-      "input": "Change Order from 1 to -1, then use Reset to restore it."
+      "title": "Pixel runner and draw order",
+      "description": "An asymmetric blue runner overlaps a red panel. Its eye and feet make flipping, filtering and the origin visible.",
+      "input": "Flip the runner horizontally, switch Filter to linear and compare its edges. Set Order to -1 to move it behind the red panel. Reset restores the original pose. Enable Sort By Y to move the runner behind the backdrop. Move Sort Origin from −1 to 1 to bring the runner forward."
     },
     "ru": {
-      "title": "Порядок отрисовки спрайта",
-      "description": "Синий спрайт перекрывает красный. Параметр «Порядок» определяет, какой из них находится спереди.",
-      "input": "Измените «Порядок» с 1 на -1, затем нажмите «Сброс» для восстановления."
+      "title": "Пиксельный бегун и порядок отрисовки",
+      "description": "Синий бегун перекрывает красную панель. По глазу и ногам видны отражение, фильтрация и положение относительно точки привязки.",
+      "input": "Отразите бегуна по горизонтали, выберите линейный фильтр и сравните края. Установите порядок −1, чтобы спрятать бегуна за панелью. Сброс вернёт исходный вид. Включите сортировку по Y: бегун окажется за декорацией. Измените Sort Origin с −1 на 1, чтобы вывести его на передний план."
     }
   },
   "environments": {
-    "native": {"mode": "runtime"},
-    "chromium": {"mode": "runtime"},
-    "firefox": {"mode": "runtime"}
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
   }
 }

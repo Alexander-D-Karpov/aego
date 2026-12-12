@@ -4,22 +4,200 @@
   "demoID": "gameplay.Respawn.delay",
   "documentID": "gameplay.Respawn",
   "scene": "gameplay.Respawn/try",
-  "identity": "30664a21da5ccd6c3e7afefd8284149a29b854dba49c6e1740d6f844be18d35b",
-  "dependencies": ["ae900000000000000000000000000010", "ae900000000000000000000000000d00"],
-  "editableFields": ["gameplay.Respawn.Delay"],
-  "actions": [{
-    "id": "respawn-now", "field": "gameplay.Respawn.Delay", "value": 0,
-    "expected": [
-      {"observable": "gameplay.Respawn.Delay", "equals": 0, "changes": true},
-      {"observable": "gameplay.Respawn.Node.X", "equals": 2, "changes": true, "tolerance": 0.001},
-      {"observable": "gameplay.Respawn.Gameplay.Respawns", "equals": 1, "changes": true}
-    ],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "8a3b4d6acf270b53756baca4e510cdc5953a729f4b0453598dbe968926bc1c3a",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "ae900000000000000000000000000d00"
+  ],
+  "editableFields": [
+    "gameplay.Respawn.Delay",
+    "gameplay.Respawn.RestoreHealth",
+    "gameplay.Respawn.ResetVelocity",
+    "gameplay.Respawn.Persist"
+  ],
+  "actions": [
+    {
+      "id": "respawn-now",
+      "field": "gameplay.Respawn.Delay",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "gameplay.Respawn.Delay",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Respawn.Node.X",
+          "equals": 2,
+          "changes": true,
+          "tolerance": 0.001
+        },
+        {
+          "observable": "gameplay.Respawn.Gameplay.Respawns",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Respawn.Signal.Count:Respawned",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "retain-damage",
+      "field": "gameplay.Respawn.RestoreHealth",
+      "value": 0,
+      "inputs": [
+        {
+          "keys": [
+            "K"
+          ],
+          "frames": 60
+        }
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Respawn.RestoreHealth",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "node:Target:gameplay.Health.Dead",
+          "equals": true,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "retain-velocity",
+      "field": "gameplay.Respawn.ResetVelocity",
+      "value": 0,
+      "inputs": [
+        {
+          "keys": [
+            "V"
+          ],
+          "frames": 60
+        }
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Respawn.ResetVelocity",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "node:Target:gameplay.Motion2D.Velocity.X",
+          "equals": 4,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "save-return-point",
+      "field": "gameplay.Respawn.Persist",
+      "value": 1,
+      "inputs": [
+        {
+          "keys": [
+            "P"
+          ],
+          "frames": 2
+        },
+        {
+          "keys": [
+            "S"
+          ],
+          "frames": 55
+        }
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Respawn.Persist",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Respawn.Save.RespawnPointX",
+          "equals": -2,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Respawn.Method.Count:SetPoint",
+          "equals": 2,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "revive-at-marker",
+      "keys": [
+        "K"
+      ],
+      "frames": 60,
+      "expected": [
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 5
+        },
+        {
+          "observable": "gameplay.Respawn.Gameplay.Respawns",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "stop-at-marker",
+      "keys": [
+        "V"
+      ],
+      "frames": 60,
+      "expected": [
+        {
+          "observable": "node:Target:gameplay.Motion2D.Velocity.X",
+          "equals": 0
+        },
+        {
+          "observable": "gameplay.Respawn.Gameplay.Respawns",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Respawn.Method.Count:Trigger",
+          "equals": 2,
+          "changes": true
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Change the respawn delay", "description": "The target requests a respawn to the blue marker. At Delay 60 it waits at its starting position for 60 game seconds.", "input": "Set Delay to 0. The scene restarts and the real Respawn immediately teleports the target to the marker. Reset restores the 60-second wait."},
-    "ru": {"title": "Изменение задержки возрождения", "description": "Цель запрашивает возрождение к голубой отметке. При Delay 60 она ждёт в исходном положении 60 игровых секунд.", "input": "Установите Delay в 0. Сцена перезапустится, и настоящий Respawn сразу перенесёт цель к отметке. «Сброс» вернёт ожидание в 60 секунд."}
+    "en": {
+      "title": "Return to a spawn point",
+      "description": "The target returns to the cyan marker after 0.75 seconds. Set Delay to zero to teleport immediately. K kills the target. Disable Restore Health and repeat to see it return with zero HP.",
+      "input": "Press V to give the target a push before respawn. Toggle Reset Velocity to compare stopping with coasting. P moves the return point to the left. With Persist enabled, S saves the point and L restores the slot."
+    },
+    "ru": {
+      "title": "Возврат к точке возрождения",
+      "description": "Через 0,75 с цель возвращается к голубой метке. Установите Delay = 0 для мгновенного переноса. K убивает цель. Отключите Restore Health и повторите опыт: цель вернётся с нулевым здоровьем.",
+      "input": "V толкает цель перед возрождением. Переключайте Reset Velocity, чтобы сравнить остановку с движением по инерции. P переносит точку возврата влево. При включённом Persist клавиша S сохраняет точку, L загружает слот."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
 }

@@ -32,6 +32,18 @@ func (b *ComponentBuilder[T]) Validate(fn func(ValidateContext, *T) []problems.D
 	return b
 }
 
+// CheckEdit checks local invariants on a detached candidate before committing a field edit.
+func (b *ComponentBuilder[T]) CheckEdit(check func(*T) error) *ComponentBuilder[T] {
+	if d := b.edit(); d != nil {
+		if check == nil || d.CheckEdit != nil {
+			b.fail("component " + d.FullName + " needs one edit validator")
+		} else {
+			d.CheckEdit = func(p unsafe.Pointer) error { return check((*T)(p)) }
+		}
+	}
+	return b
+}
+
 func ValidateScene(s *scene.Scene, dst []problems.Diagnostic) []problems.Diagnostic {
 	var list []*schema.TypeDescriptor
 	for _, td := range s.Registry().Components() {

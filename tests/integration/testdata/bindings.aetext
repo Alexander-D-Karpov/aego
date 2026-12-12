@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="bcc9a6fcfceb5081d07aca8e74e13f84d4550bf5c2396751025908c518e9d5d9"
+  abi="2322564356a476be0dee6e6198486c7d16d2db3b15279110f237cbb741c5df06"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -59,6 +59,12 @@ manifest version=6 {
       params=[]
       result="Vec2"
       doc="ListenerPosition returns the last effective listener position in world space, or zero outside Play. It includes the camera fallback when no listener is active."
+    }
+    func "MixerBusGain" {
+      params=["enum:aego/audio.Bus"]
+      result="float"
+      names=["bus"]
+      doc="Returns the current gain of a mixer bus after gain ramps and mixing layers, or zero when no mixer is active."
     }
     func "Music" {
       params=["AssetRef<audio>", "float"]
@@ -439,6 +445,30 @@ manifest version=6 {
       doc="Cross draws a cross of the given size in world units."
       example="debug.Cross(goal, 0.5, Color{1, 0, 1, 1})"
     }
+    func "DrawCircle" {
+      params=["Vec2", "float", "Color", "float", "bool"]
+      result="void"
+      names=["center", "radius", "color", "ttl", "unscaled"]
+      doc="DrawCircle draws a circle that fades over ttl seconds; unscaled uses real time."
+    }
+    func "DrawLine" {
+      params=["Vec2", "Vec2", "Color", "float", "bool"]
+      result="void"
+      names=["a", "b", "color", "ttl", "unscaled"]
+      doc="DrawLine draws a line that fades over ttl seconds; unscaled uses real time."
+    }
+    func "DrawRect" {
+      params=["Rect", "Color", "float", "bool"]
+      result="void"
+      names=["rect", "color", "ttl", "unscaled"]
+      doc="DrawRect draws a rectangle that fades over ttl seconds; unscaled uses real time."
+    }
+    func "DrawText" {
+      params=["Vec2", "string", "Color", "float"]
+      result="void"
+      names=["pos", "text", "color", "ttl"]
+      doc="DrawText draws a label that fades over ttl game seconds."
+    }
     func "Line" {
       params=["Vec2", "Vec2", "Color"]
       result="void"
@@ -480,6 +510,13 @@ manifest version=6 {
       names=["rect", "color"]
       doc="Rect draws a rectangle outline."
       example="debug.Rect(Rect{0, 0, 4, 2}, Color{1, 1, 1, 1})"
+    }
+    func "Shape" {
+      params=["NodeRef", "string", "Color"]
+      result="void"
+      names=["node", "key", "color"]
+      doc="Draws the current contours of a named 2D shape in world space. An empty key draws every shape on the node."
+      example="debug.Shape(node, \"physics.PolygonCollider2D\", Color{1, 0.65, 0.1, 1})"
     }
     func "Text" {
       params=["Vec2", "string", "Color"]
@@ -1862,12 +1899,69 @@ manifest version=6 {
       doc="Tau is a full turn in radians, 2·Pi."
     }
   }
+  module "aego/noise" {
+    func "FBM2" {
+      params=["int", "Vec2", "int", "float", "float"]
+      result="float"
+      names=["seed", "position", "octaves", "lacunarity", "gain"]
+      doc="Samples signed v1 fBM at a 2D lattice position."
+    }
+    func "FBM3" {
+      params=["int", "Vec3", "int", "float", "float"]
+      result="float"
+      names=["seed", "position", "octaves", "lacunarity", "gain"]
+      doc="Samples signed v1 fBM at a 3D lattice position."
+    }
+    func "Perlin2" {
+      params=["int", "Vec2"]
+      result="float"
+      names=["seed", "position"]
+      doc="Samples signed v1 Perlin at a 2D lattice position."
+    }
+    func "Perlin3" {
+      params=["int", "Vec3"]
+      result="float"
+      names=["seed", "position"]
+      doc="Samples signed v1 Perlin at a 3D lattice position."
+    }
+    func "Sample2" {
+      params=["AssetRef<data:NoiseProfile>", "Vec2"]
+      result="float"
+      names=["profile", "position"]
+      doc="Applies a 2D NoiseProfile to a position."
+    }
+    func "Sample3" {
+      params=["AssetRef<data:NoiseProfile>", "Vec3"]
+      result="float"
+      names=["profile", "position"]
+      doc="Applies a 3D NoiseProfile to a position."
+    }
+    func "SampleCell2" {
+      params=["AssetRef<data:NoiseProfile>", "int", "int", "Vec2"]
+      result="float"
+      names=["profile", "x", "y", "local"]
+      doc="Samples a 2D profile without narrowing global cell coordinates to float32."
+    }
+    func "SampleCell3" {
+      params=["AssetRef<data:NoiseProfile>", "int", "int", "int", "Vec3"]
+      result="float"
+      names=["profile", "x", "y", "z", "local"]
+      doc="Samples a 3D profile without narrowing global cell coordinates to float32."
+    }
+  }
   module "aego/particles" {
     func "Enabled" {
       params=[]
       result="bool"
       doc="Reports whether this world presents particle effects."
       example="visible := particles.Enabled()"
+    }
+    func "PreviewReducedMotion" {
+      params=["bool"]
+      result="void"
+      names=["enabled"]
+      doc="Preview reduced-motion particle policies in this world. The user preference remains effective."
+      example="particles.PreviewReducedMotion(true)"
     }
     func "SetEnabled" {
       params=["bool"]
@@ -2394,6 +2488,44 @@ manifest version=6 {
       example="testing.True(hp > 0, \"player should be alive\")"
     }
   }
+  module "aego/tiles" {
+    func "CellToWorld" {
+      params=["NodeRef", "int", "int"]
+      result="Vec2"
+      names=["node", "x", "y"]
+      doc="Converts cell coordinates (x, y) to world position."
+    }
+    func "GetIntGrid" {
+      params=["NodeRef", "int", "int"]
+      result="int"
+      names=["node", "x", "y"]
+      doc="Returns the logical IntGrid value at a cell, including generated terrain and local edits."
+    }
+    func "GetTile" {
+      params=["NodeRef", "int", "int"]
+      result="int"
+      names=["node", "x", "y"]
+      doc="Returns the TileID at cell (x, y), or 0 if empty."
+    }
+    func "HasTag" {
+      params=["NodeRef", "int", "int", "string"]
+      result="bool"
+      names=["node", "x", "y", "tag"]
+      doc="Reports whether the tile at (x, y) carries the given tag."
+    }
+    func "SetCell" {
+      params=["NodeRef", "int", "int", "int", "int"]
+      result="void"
+      names=["node", "x", "y", "tileID", "altID"]
+      doc="Sets a cell in the node's Tilemap2D layer (0 clears the cell)."
+    }
+    func "WorldToCell" {
+      params=["NodeRef", "Vec2"]
+      result="Vec2"
+      names=["node", "worldPos"]
+      doc="Converts a world position to integer cell coordinates (X, Y)."
+    }
+  }
   module "aego/time" {
     func "Delta" {
       params=[]
@@ -2804,6 +2936,30 @@ manifest version=6 {
     }
     field "PauseWith" {
       type="enum:aego/audio.PauseWith"
+    }
+  }
+  struct "NoiseProfile" module="aego/data" slots=7 {
+    doc="NoiseProfile configures a deterministic positional field."
+    field "AlgorithmVersion" {
+      type="int"
+    }
+    field "Seed" {
+      type="int"
+    }
+    field "Frequency" {
+      type="float"
+    }
+    field "Offset" {
+      type="Vec3"
+    }
+    field "Octaves" {
+      type="int"
+    }
+    field "Lacunarity" {
+      type="float"
+    }
+    field "Gain" {
+      type="float"
     }
   }
   struct "Vec4" module="aego/material" slots=4 {
@@ -3615,6 +3771,54 @@ manifest version=6 {
     result="void"
     doc="Sets a vec4 parameter by instanceID:Field."
   }
+  cmethod "Cancel" comp="tiles.NavAgent2D" {
+    params=[]
+    result="void"
+    doc="Cancels the current request and clears its movement intent."
+  }
+  cmethod "MoveTo" comp="tiles.NavAgent2D" {
+    params=["Vec2"]
+    result="void"
+    names=["goal"]
+    doc="Requests a path to a world-space position on a fixed tick."
+  }
+  cmethod "PathStatus" comp="tiles.NavAgent2D" {
+    params=[]
+    result="string"
+    doc="Returns the current navigation status."
+  }
+  cmethod "Stop" comp="tiles.NavAgent2D" {
+    params=[]
+    result="void"
+    doc="Stops following the current path and clears its movement intent."
+  }
+  cmethod "WaypointAt" comp="tiles.NavAgent2D" {
+    params=["int"]
+    result="Vec2"
+    names=["index"]
+    doc="Reads one world-space waypoint by zero-based index."
+  }
+  cmethod "WaypointCount" comp="tiles.NavAgent2D" {
+    params=[]
+    result="int"
+    doc="Returns the number of positions in the current path."
+  }
+  cmethod "SplitEdge" comp="tiles.PolygonMesh2D" {
+    params=["int", "float"]
+    result="int"
+    names=["startVertexID", "fraction"]
+    doc="Inserts a vertex on this edge, interpolates UV and color, and returns its stable ID."
+  }
+  cmethod "RequestLoad" comp="tiles.SceneInstance" {
+    params=[]
+    result="void"
+    doc="Requests an on-demand load on the next fixed step, or retries a failed placement."
+  }
+  cmethod "RequestUnload" comp="tiles.SceneInstance" {
+    params=[]
+    result="void"
+    doc="Releases the on-demand request. Keep Loaded holds an active instance until the pin is cleared."
+  }
   hmethod "Done" handle="aego/action.Action" {
     params=[]
     result="bool"
@@ -3824,6 +4028,18 @@ manifest version=6 {
     result="Handle<aego/tween.Tween>"
     doc="Unscaled runs the tween in real time, also while the game is paused."
   }
+  csignal "Arrived" comp="tiles.NavAgent2D" {
+    params=[]
+    doc="Arrived fires when the character reaches its requested goal."
+  }
+  csignal "Blocked" comp="tiles.NavAgent2D" {
+    params=[]
+    doc="Blocked fires when motion makes no progress for the configured timeout."
+  }
+  csignal "Failed" comp="tiles.NavAgent2D" {
+    params=[]
+    doc="Failed fires when the path search reports an invalid or unreachable destination."
+  }
   csignal "Started" comp="audio.AudioSource2D" {
     params=[]
     doc="Started runs when the source starts a sound."
@@ -3991,6 +4207,16 @@ manifest version=6 {
       type="int"
       readonly=false
       doc="Order inside the layer. Higher values are drawn later, on top."
+    }
+    field "SortByY" {
+      type="bool"
+      readonly=false
+      doc="Sort by the world Y of the sprite foot among depth-sorted tiles and characters on this layer."
+    }
+    field "SortOrigin" {
+      type="float"
+      readonly=false
+      doc="Local Y offset from the node to the foot used for depth sorting, in world units before the node transform."
     }
     field "Tint" {
       type="Color"
@@ -4293,6 +4519,320 @@ manifest version=6 {
       type="int"
       readonly=false
       doc="Per-camera local-shadow budget from 0 through 16; actual performance depends on the GPU."
+    }
+  }
+  component "tiles.Tilemap2D" {
+    short="Tilemap2D"
+    category="tiles"
+    doc="Sparse 32x32 chunked 2D tilemap layer."
+    builtin=true
+    field "Tileset" {
+      type="AssetRef<tileset>"
+      readonly=false
+      doc="Primary TileSet asset for this layer."
+    }
+    field "Material" {
+      type="AssetRef<material>"
+      readonly=false
+      doc="Optional sprite-domain material."
+    }
+    field "Projection" {
+      type="int"
+      readonly=false
+      doc="Grid projection: ortho or diamondIso."
+    }
+    field "CellSize" {
+      type="Vec2"
+      readonly=false
+      doc="Logical cell dimensions in world units."
+    }
+    field "Origin" {
+      type="Vec2"
+      readonly=false
+      doc="Layer grid origin in node-local coordinates."
+    }
+    field "Sort" {
+      type="int"
+      readonly=false
+      doc="chunkBatch for ground layers, depthY for Y-sorted walls and iso props."
+    }
+    field "SortOrigin" {
+      type="float"
+      readonly=false
+      doc="Vertical foot anchor offset in world units for depthY sorting."
+    }
+    field "OversizeMargin" {
+      type="Vec2"
+      readonly=false
+      doc="Extra culling margin in world units for tiles larger than one cell."
+    }
+    field "Layer" {
+      type="int"
+      readonly=false
+      doc="Sorting layer."
+    }
+    field "Order" {
+      type="int"
+      readonly=false
+      doc="Base painter order inside the layer."
+    }
+    field "Tint" {
+      type="Color"
+      readonly=false
+      doc="Layer color multiplier."
+    }
+    field "Opacity" {
+      type="float"
+      readonly=false
+      doc="Layer alpha multiplier in [0, 1]."
+    }
+    field "Blend" {
+      type="int"
+      readonly=false
+      doc="Blend mode: premultiplied, opaque or additive."
+    }
+    field "Filter" {
+      type="int"
+      readonly=false
+      doc="Sampling filter: nearest or linear."
+    }
+  }
+  component "tiles.TilemapCollider2D" {
+    short="TilemapCollider2D"
+    category="tiles"
+    doc="Generates merged convex and chain collision shapes from Tilemap2D cells."
+    builtin=true
+    field "Enabled" {
+      type="bool"
+      readonly=false
+      doc="Enable collision generation for this tilemap layer."
+    }
+    field "Layer" {
+      type="int"
+      readonly=false
+      doc="Physics collision layer."
+    }
+    field "Mask" {
+      type="int"
+      readonly=false
+      doc="Physics collision mask."
+    }
+    field "Friction" {
+      type="float"
+      readonly=false
+      doc="Default surface friction."
+    }
+    field "Restitution" {
+      type="float"
+      readonly=false
+      doc="Default surface restitution."
+    }
+    field "OneWay" {
+      type="bool"
+      readonly=false
+      doc="Treat generated surfaces as one-way platforms."
+    }
+    field "UseOccluders" {
+      type="bool"
+      readonly=false
+      doc="Expose tile occluder contours to 2D shadow casting."
+    }
+  }
+  component "tiles.PolygonMesh2D" {
+    short="PolygonMesh2D"
+    category="tiles"
+    doc="Authored 2D polygon geometry with stable vertex IDs and optional convex collision decomposition."
+    builtin=true
+    field "GenerateCollision" {
+      type="bool"
+      readonly=false
+      doc="Expose decomposed convex contours to 2D physics."
+    }
+    field "NextVertexID" {
+      type="int"
+      readonly=false
+      doc="Monotonic counter for newly inserted vertices."
+    }
+  }
+  component "tiles.SplineMesh2D" {
+    short="SplineMesh2D"
+    category="tiles"
+    doc="Ribbon mesh and matching collision quads generated along a 2D Bezier curve."
+    builtin=true
+    field "Width" {
+      type="float"
+      readonly=false
+      doc="Strip width in world units."
+    }
+    field "MiterLimit" {
+      type="float"
+      readonly=false
+      doc="Maximum miter expansion ratio at sharp corners."
+    }
+    field "GenerateCollision" {
+      type="bool"
+      readonly=false
+      doc="Generate matching convex collision quads along the spline."
+    }
+  }
+  component "tiles.SceneInstance" {
+    short="SceneInstance"
+    category="tiles"
+    doc="Mounts another scene asset inside a level instance namespace with independent loading and visited state."
+    builtin=true
+    field "Scene" {
+      type="AssetRef<scene>"
+      readonly=false
+      doc="Referenced scene asset."
+    }
+    field "InstanceID" {
+      type="string"
+      readonly=false
+      doc="Stable level instance identifier preserved across unload and reload."
+    }
+    field "LoadMode" {
+      type="int"
+      readonly=false
+      doc="Loading policy: eager, onDemand or streamed."
+    }
+    field "KeepLoaded" {
+      type="bool"
+      readonly=false
+      doc="Keep the instance resident once loaded."
+    }
+    field "State" {
+      type="int"
+      readonly=true
+      doc="Current runtime loading state."
+    }
+  }
+  component "tiles.Portal2D" {
+    short="Portal2D"
+    category="tiles"
+    doc="Connects the current level to a target scene and spawn point."
+    builtin=true
+    field "TargetScene" {
+      type="AssetRef<scene>"
+      readonly=false
+      doc="Destination scene asset."
+    }
+    field "TargetInstance" {
+      type="string"
+      readonly=false
+      doc="Optional destination level instance identifier."
+    }
+    field "TargetSpawn" {
+      type="string"
+      readonly=false
+      doc="SpawnPoint2D identifier in the destination level."
+    }
+    field "Transition" {
+      type="string"
+      readonly=false
+      doc="Transition style such as fade or none."
+    }
+  }
+  component "tiles.SpawnPoint2D" {
+    short="SpawnPoint2D"
+    category="tiles"
+    doc="Named entry point for portals and level starts."
+    builtin=true
+    field "SpawnID" {
+      type="string"
+      readonly=false
+      doc="Unique spawn point name inside this level."
+    }
+  }
+  component "tiles.StreamingArea2D" {
+    short="StreamingArea2D"
+    category="tiles"
+    doc="Defines a spatial region with load/unload hysteresis for level streaming."
+    builtin=true
+    field "TargetScene" {
+      type="AssetRef<scene>"
+      readonly=false
+      doc="Scene asset managed by this streaming region."
+    }
+    field "TargetInstance" {
+      type="string"
+      readonly=false
+      doc="Stable level instance identifier for visited state."
+    }
+    field "Bounds" {
+      type="Rect"
+      readonly=false
+      doc="Local bounding rectangle of the region."
+    }
+    field "LoadMargin" {
+      type="float"
+      readonly=false
+      doc="Extra distance outside bounds that triggers asynchronous loading."
+    }
+    field "UnloadMargin" {
+      type="float"
+      readonly=false
+      doc="Distance outside bounds before unloading (hysteresis)."
+    }
+    field "KeepLoaded" {
+      type="bool"
+      readonly=false
+      doc="Prevent unloading once resident."
+    }
+  }
+  component "tiles.NavAgent2D" {
+    short="NavAgent2D"
+    category="tiles"
+    doc="Follows paths on tile grids or polygon navigation meshes and sends movement intents to the motion receiver."
+    builtin=true
+    field "Speed" {
+      type="float"
+      readonly=false
+      doc="Maximum movement speed in world units per second."
+    }
+    field "ArrivalDistance" {
+      type="float"
+      readonly=false
+      doc="Distance at which the agent considers the goal reached."
+    }
+    field "RepathThreshold" {
+      type="float"
+      readonly=false
+      doc="Minimum target displacement that triggers a new path query."
+    }
+    field "RepathInterval" {
+      type="int"
+      readonly=false
+      doc="Minimum fixed ticks between automatic repaths."
+    }
+    field "Radius" {
+      type="float"
+      readonly=false
+      doc="Clearance and neighbor avoidance radius."
+    }
+    field "AvoidanceEnabled" {
+      type="bool"
+      readonly=false
+      doc="Apply local separation from nearby NavAgent2D instances."
+    }
+    field "MaxNeighbors" {
+      type="int"
+      readonly=false
+      doc="Maximum nearby agents considered for avoidance."
+    }
+    field "BlockedTimeout" {
+      type="float"
+      readonly=false
+      doc="Seconds without progress before emitting a blocked event."
+    }
+    field "DirectTransform" {
+      type="bool"
+      readonly=false
+      doc="Move the node transform directly when no Motion2D receiver is present."
+    }
+    field "PatrolOffset" {
+      type="Vec2"
+      readonly=false
+      doc="Offset from the starting position to the far end of a repeating patrol. Zero disables patrol."
     }
   }
   component "engine.Camera3D" {

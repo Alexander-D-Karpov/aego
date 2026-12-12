@@ -4,6 +4,14 @@ Camera
 Mesh 2D
 Light Occluder
 Lighting Environment
+Tilemap 2D
+Polygon Mesh 2D
+Spline Mesh 2D
+Scene Instance
+Portal 2D
+Spawn Point 2D
+Streaming Area 2D
+Nav Agent 2D
 Follow Camera
 Particle System
 3D/Empty

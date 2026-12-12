@@ -11,6 +11,7 @@ import (
 	"image/color"
 	"image/png"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
 	"sort"
@@ -257,7 +258,7 @@ func parseSVG(data []byte) (icon, error) {
 }
 
 func isCommand(ch byte) bool {
-	return strings.IndexByte("MmLlHhVvCcQqZz", ch) >= 0
+	return strings.IndexByte("MmLlHhVvCcQqAaZz", ch) >= 0
 }
 
 func parsePath(d string) ([]seg, error) {
@@ -315,6 +316,15 @@ func parsePath(d string) ([]seg, error) {
 			return pt{cur.x + x, cur.y + y}, nil
 		}
 		return pt{x, y}, nil
+	}
+	flagValue := func() (bool, error) {
+		skip()
+		if i >= len(d) || (d[i] != '0' && d[i] != '1') {
+			return false, errors.New("arc flags must be 0 or 1")
+		}
+		v := d[i] == '1'
+		i++
+		return v, nil
 	}
 	for {
 		skip()
@@ -394,6 +404,36 @@ func parsePath(d string) ([]seg, error) {
 			}
 			out = append(out, seg{kind: 'C', p: [3]pt{c1, c2, p}})
 			cur = p
+		case 'a':
+			rx, err := num()
+			if err != nil {
+				return nil, err
+			}
+			ry, err := num()
+			if err != nil {
+				return nil, err
+			}
+			rotation, err := num()
+			if err != nil {
+				return nil, err
+			}
+			large, err := flagValue()
+			if err != nil {
+				return nil, err
+			}
+			sweep, err := flagValue()
+			if err != nil {
+				return nil, err
+			}
+			p, err := point(rel)
+			if err != nil {
+				return nil, err
+			}
+			out, err = appendArc(out, cur, p, rx, ry, rotation, large, sweep)
+			if err != nil {
+				return nil, err
+			}
+			cur = p
 		case 'z':
 			out = append(out, seg{kind: 'Z'})
 			cur = start
@@ -401,6 +441,73 @@ func parsePath(d string) ([]seg, error) {
 		default:
 			return nil, fmt.Errorf("unsupported path command %q", cmd)
 		}
+	}
+	return out, nil
+}
+
+// appendArc converts an SVG elliptical arc to cubic segments of at most 90 degrees.
+func appendArc(out []seg, from, to pt, rx, ry, rotation float64, large, sweep bool) ([]seg, error) {
+	if from == to {
+		return out, nil
+	}
+	rx, ry = math.Abs(rx), math.Abs(ry)
+	if rx == 0 || ry == 0 {
+		return append(out, seg{kind: 'L', p: [3]pt{to}}), nil
+	}
+	phi := math.Mod(rotation, 360) * math.Pi / 180
+	sinPhi, cosPhi := math.Sincos(phi)
+	dx, dy := (from.x-to.x)/2, (from.y-to.y)/2
+	x, y := cosPhi*dx+sinPhi*dy, -sinPhi*dx+cosPhi*dy
+	scale := x*x/(rx*rx) + y*y/(ry*ry)
+	if scale > 1 {
+		scale = math.Sqrt(scale)
+		rx, ry = rx*scale, ry*scale
+	}
+	rx2, ry2 := rx*rx, ry*ry
+	denom := rx2*y*y + ry2*x*x
+	centerFactor := math.Sqrt(max(0, (rx2*ry2-denom)/denom))
+	if large == sweep {
+		centerFactor = -centerFactor
+	}
+	cxp, cyp := centerFactor*rx*y/ry, -centerFactor*ry*x/rx
+	cx := cosPhi*cxp - sinPhi*cyp + (from.x+to.x)/2
+	cy := sinPhi*cxp + cosPhi*cyp + (from.y+to.y)/2
+	start := math.Atan2((y-cyp)/ry, (x-cxp)/rx)
+	end := math.Atan2((-y-cyp)/ry, (-x-cxp)/rx)
+	delta := end - start
+	if !sweep && delta > 0 {
+		delta -= 2 * math.Pi
+	} else if sweep && delta < 0 {
+		delta += 2 * math.Pi
+	}
+	if math.IsNaN(delta) || math.IsInf(delta, 0) || math.IsNaN(cx) || math.IsNaN(cy) || math.IsInf(cx, 0) || math.IsInf(cy, 0) {
+		return nil, errors.New("invalid arc geometry")
+	}
+	count := int(math.Ceil(math.Abs(delta) / (math.Pi / 2)))
+	if count == 0 {
+		return append(out, seg{kind: 'L', p: [3]pt{to}}), nil
+	}
+	step := delta / float64(count)
+	position := func(angle float64) (pt, pt) {
+		s, c := math.Sincos(angle)
+		return pt{cx + rx*cosPhi*c - ry*sinPhi*s, cy + rx*sinPhi*c + ry*cosPhi*s},
+			pt{-rx*cosPhi*s - ry*sinPhi*c, -rx*sinPhi*s + ry*cosPhi*c}
+	}
+	for i := range count {
+		p0, d0 := position(start + float64(i)*step)
+		p1, d1 := position(start + float64(i+1)*step)
+		if i == 0 {
+			p0 = from
+		}
+		if i == count-1 {
+			p1 = to
+		}
+		k := 4.0 / 3.0 * math.Tan(step/4)
+		out = append(out, seg{kind: 'C', p: [3]pt{
+			{p0.x + k*d0.x, p0.y + k*d0.y},
+			{p1.x - k*d1.x, p1.y - k*d1.y},
+			p1,
+		}})
 	}
 	return out, nil
 }

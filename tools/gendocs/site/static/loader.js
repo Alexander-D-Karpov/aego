@@ -25,7 +25,6 @@
         return new URL(root + dir + "/" + file + (version ? "?v=" + version : ""), location.href).href;
     }
 
-    // seen marks a runtime this browser has started, by its versioned URL.
     function seen(u, mark) {
         try {
             const key = "aego-seen:" + u.split("?")[0];
@@ -36,18 +35,18 @@
         }
     }
 
-    // cached trusts the mark: versioned runtimes are immutable, and probing the HTTP cache would hold its lock on the same URL.
     function cached(u) {
         return Promise.resolve(seen(u, false));
     }
 
-    // count reads one branch of the download for progress, reporting at most once per frame.
     async function count(stream, total, wire, report) {
         const reader = stream.getReader();
         let got = 0;
         let queued = false;
+        let finished = false;
         const flush = () => {
             queued = false;
+            if (finished) return;
             report({ phase: "download", got, total, wire });
         };
         for (;;) {
@@ -59,10 +58,11 @@
                 requestAnimationFrame(flush);
             }
         }
+        finished = true;
         report({ phase: "compile", got, total: total || got });
     }
 
-    async function start(dir, file, readyHook, api, report) {
+    async function start(dir, file, readyHook, api, report, onExit) {
         const u = url(dir, file);
         const total = Number(meta("aego-" + dir + "-size")) || 0;
         if (!support) {
@@ -73,30 +73,61 @@
             });
         }
         await support;
-        const ready = new Promise((resolve) => (globalThis[readyHook] = resolve));
+
         const warm = seen(u, false);
         if (report) report({ phase: warm ? "cache" : "download", got: 0, total });
         let resp = await fetch(u);
         if (!resp.ok) throw new Error(`${file}: HTTP ${resp.status}`);
+
         if (report && !warm && resp.body) {
             const [compile, progress] = resp.body.tee();
-            // the status counts the compressed size the server sends
             const wire = (resp.headers.get("Content-Encoding") && Number(meta("aego-" + dir + "-gzip"))) || total;
             count(progress, total, wire, report).catch(() => {});
             resp = new Response(compile, { headers: resp.headers });
         }
+
         const go = new Go();
-        const { instance } = WebAssembly.instantiateStreaming
-            ? await WebAssembly.instantiateStreaming(resp, go.importObject)
-            : await WebAssembly.instantiate(await resp.arrayBuffer(), go.importObject);
+        let module;
+        if (WebAssembly.instantiateStreaming) {
+            try {
+                module = await WebAssembly.instantiateStreaming(resp.clone(), go.importObject);
+            } catch (streamError) {
+                try {
+                    module = await WebAssembly.instantiate(await resp.arrayBuffer(), go.importObject);
+                } catch (byteError) {
+                    throw new AggregateError([streamError, byteError], file + ": " + byteError.message);
+                }
+            }
+        } else {
+            module = await WebAssembly.instantiate(await resp.arrayBuffer(), go.importObject);
+        }
         if (report) report({ phase: "start", got: total, total });
-        go.run(instance);
-        await ready;
-        seen(u, true);
-        const out = globalThis[api];
-        if (!out) throw new Error(file + " did not start");
-        if (out.error) throw new Error(out.error);
-        return out;
+        let notify;
+        let timer;
+        const ready = new Promise((resolve, reject) => {
+            notify = resolve;
+            globalThis[readyHook] = notify;
+            timer = setTimeout(() => reject(new Error(file + ": ready timeout")), 30000);
+        });
+        try {
+            let running;
+            const exit = Promise.resolve(go.run(module.instance))
+                .then(() => { throw new Error(file + ": runtime exited"); })
+                .catch(error => {
+                    if (running) onExit(running, error);
+                    throw error;
+                });
+            await Promise.race([ready, exit]);
+            const out = globalThis[api];
+            if (!out) throw new Error(file + " did not start");
+            if (out.error) throw new Error(out.error);
+            running = out;
+            seen(u, true);
+            return out;
+        } finally {
+            clearTimeout(timer);
+            if (globalThis[readyHook] === notify) delete globalThis[readyHook];
+        }
     }
 
     globalThis.aegoRuntime = function (dir, file, readyHook, api, report) {
@@ -105,14 +136,24 @@
             const listeners = new Set();
             const p = start(dir, file, readyHook, api, (s) => {
                 for (const fn of listeners) fn(s);
+            }, (stopped, error) => {
+                if (runtimes.get(key) !== p) return;
+                runtimes.delete(key);
+                if (globalThis[api] === stopped) delete globalThis[api];
+                document.dispatchEvent(new CustomEvent("aego-runtime-exit", {
+                    detail: {runtime: stopped, message: String(error.message || error)},
+                }));
+            }).catch((err) => {
+                if (runtimes.get(key) === p) runtimes.delete(key);
+                throw err;
             });
             p.listeners = listeners;
             runtimes.set(key, p);
-            p.catch(() => runtimes.delete(key));
         }
         const p = runtimes.get(key);
-        if (report) p.listeners.add(report);
-        return p;
+        if (!report) return p;
+        p.listeners.add(report);
+        return p.finally(() => p.listeners.delete(report));
     };
 
     globalThis.aegoRuntimeCached = function (dir, file) {

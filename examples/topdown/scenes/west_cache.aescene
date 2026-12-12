@@ -1,0 +1,126 @@
+scene version=1 {
+  node "70d0000000000000000000000000e100" name="west_cache marking 0" enabled=true layers=1 {
+    transform {
+      position=[-2, 0]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010")
+      layer=0
+      order=-1
+      tint=#4aab8aff
+      origin=[0.5, 0.5]
+      size=[0.15, 2]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "70d0000000000000000000000000e101" name="west_cache marking 1" enabled=true layers=1 {
+    transform {
+      position=[2, 0]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010")
+      layer=0
+      order=-1
+      tint=#4aab8aff
+      origin=[0.5, 0.5]
+      size=[0.15, 2]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "70d0000000000000000000000000e102" name="west_cache marking 2" enabled=true layers=1 {
+    transform {
+      position=[0, -1]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010")
+      layer=0
+      order=-1
+      tint=#4aab8aff
+      origin=[0.5, 0.5]
+      size=[4.15, 0.15]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "70d0000000000000000000000000e103" name="west_cache marking 3" enabled=true layers=1 {
+    transform {
+      position=[0, 1]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010")
+      layer=0
+      order=-1
+      tint=#4aab8aff
+      origin=[0.5, 0.5]
+      size=[4.15, 0.15]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "70d0000000000000000000000000e104" name="west_cache marking 4" enabled=true layers=1 {
+    transform {
+      position=[0, 0]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010")
+      layer=0
+      order=-1
+      tint=#4aab8aff
+      origin=[0.5, 0.5]
+      size=[1.4, 0.12]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "70d0000000000000000000000000f101" name="Copper deposits" enabled=true layers=1 {
+    transform {
+      position=[0, 0]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "tiles.Tilemap2D" version=1 {
+      noiseProfile=asset("70d0000000000000000000000000b101")
+      noiseRecipe="{\"Version\":3,\"Algorithm\":0,\"AlgorithmVersion\":1,\"Dimensions\":2,\"Seed\":\"-9007199254740993\",\"Frequency\":0.21,\"Offset\":{\"X\":0,\"Y\":0,\"Z\":0},\"Fractal\":1,\"Octaves\":4,\"Lacunarity\":2,\"Gain\":0.5,\"OutputRange\":1,\"Grid\":{\"X\":-8,\"Y\":-4,\"Width\":16,\"Height\":8,\"Center\":true},\"Z\":0,\"Thresholds\":{\"Water\":0.47,\"Mountain\":0.51}}"
+      tileset=asset("70d0000000000000000000000000b100")
+      projection=ortho
+      cellSize=[0.23, 0.23]
+      origin=[0, 0]
+      sort=chunkBatch
+      sortOrigin=0
+      oversizeMargin=[1, 1]
+      layer=0
+      order=-2
+      tint=#a36c43ff
+      opacity=1
+      blend=premultiplied
+      filter=nearest
+    }
+    component "engine.Script" version=1 {
+      script "topdown.cachefield.Deposits" enabled=true {
+        Profile=asset("70d0000000000000000000000000b101")
+      }
+    }
+  }
+}

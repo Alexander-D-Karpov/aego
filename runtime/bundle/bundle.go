@@ -1,6 +1,7 @@
 package bundle
 
 import (
+	"regexp"
 	"strconv"
 
 	"aego/asset"
@@ -11,14 +12,15 @@ import (
 )
 
 const (
-	DataDir      = "data"
-	ManifestFile = "manifest.aetext"
-	ExportFile   = "export.aetext"
-	Scheme       = "data"
-	ArtifactsDir = "artifacts"
-	Version      = 1
-	Release      = "release"
-	Development  = "development"
+	DataDir       = "data"
+	ManifestFile  = "manifest.aetext"
+	ExportFile    = "export.aetext"
+	Scheme        = "data"
+	ArtifactsDir  = "artifacts"
+	Version       = 1
+	PackedVersion = 2
+	Release       = "release"
+	Development   = "development"
 )
 
 var CoreBlocks = []string{"window", "defaults"}
@@ -48,7 +50,10 @@ func (g *Game) Block(head string) *aetext.Node {
 	return nil
 }
 
+var archiveName = regexp.MustCompile(`^[0-9a-f]{64}\.aepak$`)
+
 type Data struct {
+	Archive string
 	Engine  string
 	Profile string
 	Target  string
@@ -152,19 +157,29 @@ func getID(n *aetext.Node, name, file string) (ids.AssetID, error) {
 	return id, nil
 }
 
-func header(doc *aetext.Node, head, file string) error {
+func header(doc *aetext.Node, head, file string, supported int) error {
 	if doc.Head != head {
 		return errs.New(errs.AssetBadIndex, "not a "+head+" file", log.F("file", file), log.F("head", doc.Head))
 	}
-	if v, ok := doc.Attr("version"); ok && int(v.AsInt()) > Version {
+	if v, ok := doc.Attr("version"); ok && int(v.AsInt()) > supported {
 		return errs.New(errs.AssetBadIndex, file+" was written by a newer engine",
-			log.F("version", v.AsInt()), log.F("supported", Version))
+			log.F("version", v.AsInt()), log.F("supported", supported))
 	}
 	return nil
 }
 
 func EncodeData(d *Data) ([]byte, error) {
-	root := &aetext.Node{Head: "manifest", Attrs: []aetext.Field{integer("version", Version)}}
+	version := Version
+	if d.Archive != "" {
+		if !archiveName.MatchString(d.Archive) {
+			return nil, errs.New(errs.AssetBadIndex, "invalid game archive name")
+		}
+		version = PackedVersion
+	}
+	root := &aetext.Node{Head: "manifest", Attrs: []aetext.Field{integer("version", int64(version))}}
+	if d.Archive != "" {
+		root.Fields = append(root.Fields, text("archive", d.Archive))
+	}
 	root.Fields = append(root.Fields, text("engine", d.Engine), text("profile", d.Profile), text("target", d.Target))
 	g := &aetext.Node{Head: "game"}
 	g.Fields = append(g.Fields,
@@ -200,10 +215,17 @@ func DecodeData(src []byte, file string) (*Data, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := header(doc, "manifest", file); err != nil {
+	if err := header(doc, "manifest", file, PackedVersion); err != nil {
 		return nil, err
 	}
 	d := &Data{Engine: getStr(doc, "engine"), Profile: getStr(doc, "profile"), Target: getStr(doc, "target")}
+	d.Archive = getStr(doc, "archive")
+	version, _ := doc.Attr("version")
+	if version.AsInt() == PackedVersion || d.Archive != "" {
+		if version.AsInt() != PackedVersion || !archiveName.MatchString(d.Archive) {
+			return nil, errs.New(errs.AssetBadIndex, "invalid game archive declaration")
+		}
+	}
 	g := doc.Block("game", "")
 	if g == nil {
 		return nil, errs.New(errs.AssetBadIndex, "the manifest has no game block", log.F("file", file))
@@ -288,7 +310,7 @@ func DecodeExport(src []byte, file string) (*Export, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := header(doc, "export", file); err != nil {
+	if err := header(doc, "export", file, Version); err != nil {
 		return nil, err
 	}
 	x := &Export{

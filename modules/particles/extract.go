@@ -125,7 +125,7 @@ func (s *Service) prepareMaterials() {
 	}
 	cache := r.Renderer().Materials()
 	scene.Query1[ParticleSystem2D](s.scene).Each(func(h scene.NodeHandle, c *ParticleSystem2D) {
-		if s.scene.Under3D(h) || r.Hidden(h) || s.reduced && c.ReducedMotion == Hide || c.Validate() != nil {
+		if s.scene.Under3D(h) || r.Hidden(h) || s.reduceMotion() && c.ReducedMotion == Hide || c.Validate() != nil {
 			return
 		}
 		if m, ok := drawMaterial(c, s.scene.Resolver()); ok && m != nil {

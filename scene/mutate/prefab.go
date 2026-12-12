@@ -25,7 +25,16 @@ func (d *Document) instantiate(op Op, res *Result) (step, error) {
 	if _, err := lib.Template(id); err != nil {
 		return step{}, err
 	}
-	h, err := d.load(p, sceneio.EncodeInstance(d.reg, ids.NewNodeID(), &prefab.Instance{Prefab: id}), "prefab")
+	var rootID ids.NodeID
+	if op.ID == "" {
+		rootID = ids.NewNodeID()
+	} else {
+		rootID, err = ids.ParseNodeID(op.ID)
+		if err != nil || rootID.IsZero() || s.IsAlive(s.Handle(rootID)) {
+			return step{}, errs.New(errs.EditorCommand, "prefab instance needs an unused node ID")
+		}
+	}
+	h, err := d.load(p, sceneio.EncodeInstance(d.reg, rootID, &prefab.Instance{Prefab: id}), "prefab")
 	if err != nil {
 		return step{}, err
 	}
@@ -117,10 +126,15 @@ func (d *Document) promote(keys map[ids.NodeID]prefab.Key) {
 	s := d.Scene
 	lib := d.library()
 	for id, k := range keys {
+		raw := string(k)
 		if k.Nested() {
 			continue
 		}
-		pi, ok := sceneio.InstanceOf(s, s.Handle(id))
+		h := s.Handle(id)
+		if h.IsZero() || !s.IsAlive(h) {
+			continue
+		}
+		pi, ok := sceneio.InstanceOf(s, h)
 		if !ok || !pi.Nested {
 			continue
 		}
@@ -129,7 +143,7 @@ func (d *Document) promote(keys map[ids.NodeID]prefab.Key) {
 			continue
 		}
 		own := map[ids.NodeID]prefab.Key{id: prefab.LocalKey(q.Local)}
-		prefix := string(k) + "/"
+		prefix := raw + "/"
 		for sid, kk := range keys {
 			if rest, ok := strings.CutPrefix(string(kk), prefix); ok {
 				own[sid] = prefab.Key(rest)

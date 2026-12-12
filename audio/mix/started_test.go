@@ -6,9 +6,7 @@ func TestStartedReplacementWaitsForInitialPosition(t *testing.T) {
 	m := newMixer(t)
 	id := m.Reserve()
 	stream := NewStream(rate, 1, 64)
-	// replaceStream initializes the voice with play before it sets the stream
-	// offset and pause state. An owner on another thread must not observe this
-	// intermediate state as an applied replacement.
+	// Another thread must not observe replaceStream's intermediate play state as an applied replacement.
 	m.play(&Command{Kind: CmdReplaceStream, Voice: id, Stream: stream, Gain: 1, Pitch: 1, Frame: 1, Paused: true})
 	if m.find(id) < 0 || m.Started(id) {
 		t.Fatal("replacement was published before its initial position and pause state")

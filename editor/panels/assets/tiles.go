@@ -66,6 +66,8 @@ func kindIcon(k asset.ArtifactKind) string {
 		return "file.mesh"
 	case asset.ArtAudio:
 		return "cat.audio"
+	case asset.ArtTileSet:
+		return "file.tileset"
 	}
 	return "file.unknown"
 }

@@ -2,6 +2,7 @@ package art
 
 import (
 	"context"
+	"crypto/rand"
 	"fmt"
 	"image"
 )
@@ -16,6 +17,7 @@ type HistoryHost interface {
 	Counts() (int, int)
 }
 type Session struct {
+	generation      string
 	Document        *Document
 	History         HistoryHost
 	Layer, Frame    ID
@@ -32,6 +34,7 @@ type Session struct {
 	start           image.Point
 	brush           Brush
 	filled          bool
+	gesturePinned   bool
 	gestureRevision uint64
 	shapePoints     int
 	preview         previewCache
@@ -61,8 +64,12 @@ func NewSession(d *Document, h HistoryHost) (*Session, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Session{Document: d, History: h, Layer: i.Layers[0].ID, Frame: i.Frames[0].ID, Channel: Albedo, saved: saved}, nil
+	return &Session{generation: rand.Text(), Document: d, History: h, Layer: i.Layers[0].ID, Frame: i.Frames[0].ID, Channel: Albedo, saved: saved}, nil
 }
+
+// Generation identifies this opening of the document, including across a host restart.
+func (s *Session) Generation() string { return s.generation }
+
 func (s *Session) Info() SessionInfo {
 	u, r := s.History.Counts()
 	b := s.BrushSize()
@@ -133,6 +140,25 @@ func (s *Session) Select(layer, frame ID, ch Channel) error {
 	return nil
 }
 func (s *Session) BeginGesture(tool string, p image.Point, b Brush, filled bool) error {
+	return s.BeginPressureGesture(tool, p, b, filled, 1)
+}
+
+// BlocksDocumentSwitch indicates whether more pointer events will be routed
+// through the active tab. A document-addressed producer owns its original session.
+func (s *Session) BlocksDocumentSwitch() bool { return s.draft != nil && !s.gesturePinned }
+
+// BeginPinnedGesture starts a stroke whose remaining input is routed by document ID.
+func (s *Session) BeginPinnedGesture(tool string, p image.Point, b Brush, filled bool, pressure float32) error {
+	if err := s.BeginPressureGesture(tool, p, b, filled, pressure); err != nil {
+		return err
+	}
+	s.gesturePinned = true
+	return nil
+}
+
+// BeginPressureGesture starts a gesture with a normalized stylus pressure.
+// A zero or absent sample uses the configured diameter.
+func (s *Session) BeginPressureGesture(tool string, p image.Point, b Brush, filled bool, pressure float32) error {
 	if s.draft != nil {
 		return fmt.Errorf("art: a gesture is already active")
 	}
@@ -149,6 +175,7 @@ func (s *Session) BeginGesture(tool string, p image.Point, b Brush, filled bool)
 		return err
 	}
 	s.draft = e
+	s.gesturePinned = false
 	s.gestureRevision = e.revision
 	s.start = p
 	s.brush = b
@@ -164,7 +191,7 @@ func (s *Session) BeginGesture(tool string, p image.Point, b Brush, filled bool)
 		b.Erase = tool == "eraser"
 		s.gesture, err = e.Stroke(cel, b, s.Selection)
 		if err == nil {
-			err = s.gesture.Point(p)
+			err = s.pressurePoint(p, pressure)
 		}
 	} else if tool != "curve" && tool != "polygon" {
 		err = s.previewShape(p)
@@ -192,7 +219,32 @@ func (s *Session) previewShape(p image.Point) error {
 	}
 	return e.Shape(cel, s.tool, s.start, p, s.brush, s.Selection, s.filled)
 }
+func (s *Session) pressurePoint(p image.Point, pressure float32) error {
+	brush := &s.gesture.brush
+	brush.Size = s.brush.Size
+	if pressure > 0 && pressure < 1 {
+		brush.Size = max(1, int(float32(brush.Size)*pressure+0.5))
+	}
+	brush.PixelPerfect = s.brush.PixelPerfect && s.brush.Size == 1
+	return s.gesture.Point(p)
+}
+
+// GestureDamage includes every changed pixel of the draft, including mirrored stamps.
+func (s *Session) GestureDamage() image.Rectangle {
+	if s.draft == nil {
+		return image.Rectangle{}
+	}
+	return s.draft.DirtyRect()
+}
 func (s *Session) MoveGesture(points []image.Point) error {
+	return s.MovePressureGesture(points, nil)
+}
+
+// MovePressureGesture interpolates the stroke with the diameter of each arriving sample.
+func (s *Session) MovePressureGesture(points []image.Point, pressures []float32) error {
+	if pressures != nil && len(pressures) != len(points) {
+		return fmt.Errorf("art: pressure count differs from point count")
+	}
 	if s.draft == nil {
 		return fmt.Errorf("art: no active gesture")
 	}
@@ -207,8 +259,12 @@ func (s *Session) MoveGesture(points []image.Point) error {
 	}
 	var err error
 	if s.gesture != nil {
-		for _, p := range points {
-			if err = s.gesture.Point(p); err != nil {
+		for i, p := range points {
+			pressure := float32(1)
+			if pressures != nil {
+				pressure = pressures[i]
+			}
+			if err = s.pressurePoint(p, pressure); err != nil {
 				break
 			}
 		}
@@ -221,10 +277,7 @@ func (s *Session) MoveGesture(points []image.Point) error {
 	return err
 }
 
-// PreviewGesturePoints replaces an uncommitted multi-point shape using the
-// same drawing operations and revision as the eventual history command. The
-// host supplies the complete cubic curve (four points) or polygon (at least
-// three points), rather than committing each pointer movement separately.
+// PreviewGesturePoints replaces an uncommitted cubic curve (four points) or polygon (at least three) using the eventual command's operations and revision.
 func (s *Session) PreviewGesturePoints(points []image.Point) error {
 	if s.draft == nil || (s.tool != "curve" && s.tool != "polygon") {
 		return fmt.Errorf("art: no active multi-point shape")
@@ -374,8 +427,7 @@ func (s *Session) repairSelection() {
 	}
 }
 
-// SetIsolation is a view operation; it does not change visibility, revisions,
-// exports or the document's undo stack.
+// SetIsolation is view-only and does not change visibility, revisions, exports or Undo.
 func (s *Session) SetIsolation(layer ID) error {
 	if layer != "" {
 		found := false
@@ -458,8 +510,7 @@ func (s *Session) Copy() error {
 	return nil
 }
 
-// CaptureBrush uses the existing cel/selection copier. Tool state is local to
-// this session and never makes the document dirty or adds an Undo entry.
+// CaptureBrush copies cel/selection to session-local tool state without dirtying the document or adding Undo.
 func (s *Session) CaptureBrush() error {
 	if s.draft != nil {
 		return fmt.Errorf("art: finish or cancel the current gesture")
@@ -484,12 +535,10 @@ func (s *Session) ClearBrush() {
 	s.brushRevision++
 }
 
-// BrushRevision changes when a captured custom brush changes, without marking
-// document pixels dirty. Presentation caches can use it to invalidate samples.
+// BrushRevision tracks captured brush changes for caches without dirtying pixels.
 func (s *Session) BrushRevision() uint64 { return s.brushRevision }
 
-// PreviewBrush resolves a detached copy using the same rules as painting. The
-// caller may render it in a scratch document without exposing session-owned data.
+// PreviewBrush resolves a detached copy for scratch rendering using the painting rules.
 func (s *Session) PreviewBrush(b Brush) (Brush, error) {
 	b, err := s.resolveBrush(b)
 	if err != nil || b.Pattern == nil {
@@ -550,6 +599,27 @@ func (s *Session) Paste(at image.Point) error {
 	}
 	return s.History.Exec(ch)
 }
+
+// PreviewRegion composites only the requested part of the active frame, including its draft.
+func (s *Session) PreviewRegion(region image.Rectangle) (*image.NRGBA, error) {
+	d := s.Document
+	d.mu.Lock()
+	model, closed := d.current, d.closed
+	d.mu.Unlock()
+	if closed {
+		return nil, ErrClosed
+	}
+	if s.draft != nil {
+		if err := s.draft.check(); err != nil {
+			return nil, err
+		}
+		model = s.draft.work
+	}
+	region = region.Intersect(image.Rect(0, 0, model.Canvas.Width, model.Canvas.Height))
+	im := image.NewNRGBA(region)
+	return im, compositeRegion(model, s.Frame, im, region, options(RenderOptions{Channel: s.Channel, Isolate: s.IsolatedLayer}))
+}
+
 func (s *Session) Preview(frame ID, onion bool, references bool) (*image.NRGBA, error) {
 	if frame == "" {
 		frame = s.Frame

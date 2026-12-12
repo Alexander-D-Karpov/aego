@@ -1,0 +1,1 @@
+project version=1 { name="Light bench" module="game" mainScene=asset("aef83700000000000000000000000001") native=false }

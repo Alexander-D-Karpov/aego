@@ -121,6 +121,11 @@ func (m *Module) Register(r *module.Registry) error {
 	r.System(engine.SystemDesc{ID: SystemExtract, Phase: engine.PhaseRender, Scope: engine.ScopeWorld, Pause: engine.PauseAlways, After: []string{"render2d.extract"}, Before: []string{frame.SystemSubmit}, System: extract{}})
 	if r.Bindings() != nil {
 		ns := r.ScriptModule(ScriptModule)
+		bind.Proc1(ns, "PreviewReducedMotion", func(c *bind.Ctx, on bool) {
+			if s := Of(c.World); s != nil {
+				s.PreviewReducedMotion(on)
+			}
+		}, bind.Params("enabled"), bind.Doc("Preview reduced-motion particle policies in this world. The user preference remains effective."), bind.Example("particles.PreviewReducedMotion(true)"))
 		bind.Proc1(ns, "SetEnabled", func(c *bind.Ctx, on bool) {
 			if s := Of(c.World); s != nil {
 				s.SetEnabled(on)

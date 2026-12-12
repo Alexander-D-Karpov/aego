@@ -130,8 +130,7 @@ func exists(abs string) bool {
 	return err == nil
 }
 
-// checkSidecarDestination preserves an existing orphan or symlinked sidecar.
-// As with the surrounding asset operations, the check is not an atomic CAS.
+// checkSidecarDestination preserves orphaned or symlinked sidecars; its check is not CAS.
 func (p *Pipeline) checkSidecarDestination(rel string) error {
 	_, err := os.Lstat(p.abs(rel) + MetaSuffix)
 	if err == nil {
@@ -404,10 +403,7 @@ func (p *Pipeline) reimport(list ...ids.AssetID) (*Batch, error) {
 	return p.importIDs(list...)
 }
 
-// ReimportWithDependents imports the source first, then checks the existing
-// keys of its direct dependents under the same pipeline lock. A failed or
-// unstable source never triggers dependent publication. This is not a
-// recursive dependency traversal or an atomic artifact transaction.
+// ReimportWithDependents checks direct dependents after a stable source import under one lock; it is neither recursive nor an atomic artifact transaction.
 func (p *Pipeline) ReimportWithDependents(id ids.AssetID) (*Batch, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()

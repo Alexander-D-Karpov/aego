@@ -32,6 +32,20 @@ func main() {
 			}
 			return app.Reply(method, payload)
 		}))
+		api.Set("editedProject", js.FuncOf(func(_ js.Value, args []js.Value) any {
+			if len(args) != 4 || !args[0].InstanceOf(g.Get("Uint8Array")) || args[0].Length() > 64<<20 {
+				return map[string]any{"error": "invalid project archive"}
+			}
+			data := make([]byte, args[0].Length())
+			js.CopyBytesToGo(data, args[0])
+			archive, err := docsview.EditedTryProject(data, args[1].String(), args[2].String(), args[3].String())
+			if err != nil {
+				return map[string]any{"error": err.Error()}
+			}
+			out := g.Get("Uint8Array").New(len(archive))
+			js.CopyBytesToJS(out, archive)
+			return out
+		}))
 		go app.Run()
 	}
 	g.Set("aegoDocs", api)

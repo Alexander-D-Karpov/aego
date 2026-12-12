@@ -18,11 +18,7 @@ type AsepriteExportDiagnostic struct {
 	Message string
 }
 
-// EncodeAseprite creates an actual Aseprite file from one immutable snapshot.
-// It is an interchange encoder, not yet a replacement for the canonical Aego
-// save: a plain Aseprite file does not retain Aego entity/asset identities.
-// Unsupported source data is rejected rather than silently flattened. No file
-// is written and the original document and its history are never mutated.
+// EncodeAseprite creates an interchange file in memory, rejects unsupported data and preserves the source; it is not canonical Aego Save and does not retain Aego IDs.
 func (s *Snapshot) EncodeAseprite() ([]byte, []AsepriteExportDiagnostic, error) {
 	if s == nil || s.view == nil || s.view.current == nil {
 		return nil, nil, fmt.Errorf("art: invalid Aseprite export snapshot")

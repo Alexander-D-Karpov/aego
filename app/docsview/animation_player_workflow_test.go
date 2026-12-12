@@ -24,7 +24,11 @@ func TestAnimationPlayerTryPlaysActualFramesAndResets(t *testing.T) {
 		t.Fatal("Animation Player component contract is absent")
 	}
 	a := newHeadless(t)
-	req, err := json.Marshal(map[string]any{"scene": e.Try, "select": e.TrySelect, "prefabs": e.TryPrefabs, "artifacts": e.TryArtifacts})
+	code, err := p.TryCode(e.TryScript)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, err := json.Marshal(map[string]any{"scene": e.Try, "select": e.TrySelect, "code": code, "prefabs": e.TryPrefabs, "artifacts": e.TryArtifacts})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,8 +53,11 @@ func TestAnimationPlayerTryPlaysActualFramesAndResets(t *testing.T) {
 		return player, sprite
 	}
 	player, sprite := state()
-	if player.Speed != 0 || player.Time != 0 || sprite.Sprite.ID != asset.BuiltinRunner(0) {
-		t.Fatalf("zero-speed animation did not hold the first frame: player=%+v sprite=%v", player, sprite.Sprite.ID)
+	if player.Speed != 1 || !player.Playing || player.Time <= 0 || sprite.Sprite.ID == asset.BuiltinRunner(0) {
+		t.Fatalf("default animation did not advance: player=%+v sprite=%v", player, sprite.Sprite.ID)
+	}
+	if reply := a.Call("set", []byte(`{"component":"animation.AnimationPlayer","field":"Loop","value":1}`)); reply.Error != "" {
+		t.Fatal(reply.Error)
 	}
 	if reply := a.Call("set", []byte(`{"component":"animation.AnimationPlayer","field":"Speed","value":8}`)); reply.Error != "" {
 		t.Fatal(reply.Error)
@@ -69,7 +76,7 @@ func TestAnimationPlayerTryPlaysActualFramesAndResets(t *testing.T) {
 		t.Fatal(err)
 	}
 	player, sprite = state()
-	if player.Speed != 0 || player.Time != 0 || sprite.Sprite.ID != asset.BuiltinRunner(0) {
+	if player.Speed != 1 || !player.Playing || player.Time >= 0.1 || sprite.Sprite.ID != asset.BuiltinRunner(0) {
 		t.Fatalf("Reset did not restore the first frame: player=%+v sprite=%v", player, sprite.Sprite.ID)
 	}
 	if messages := errorsOf(a); len(messages) > 0 {

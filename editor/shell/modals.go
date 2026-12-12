@@ -124,7 +124,7 @@ func (a *App) drawModals() {
 		msg := i18n.Tr("editor.shell.dirtycount_scene_s_have_unsaved", "{dirtycount} scene(s) have unsaved changes.", i18n.Str("dirtycount", strconv.Itoa(docs.DirtyCount())))
 		switch widgets.Confirm(ui, id, i18n.Tr("editor.shell.quit_aego_editor", "Quit Aego Editor"), msg, i18n.Tr("editor.shell.save_all", "Save All"), i18n.Tr("editor.shell.discard", "Discard"), i18n.Tr("editor.shell.cancel", "Cancel")) {
 		case 0:
-			if err := docs.SaveAll(); err != nil {
+			if err := a.saveAll(); err != nil {
 				if !errors.Is(err, document.ErrSavePending) {
 					a.ctx.Notify(context.LevelError, err.Error())
 				}
@@ -170,10 +170,17 @@ func (a *App) drawModals() {
 			a.drawPrompt(id)
 			return
 		}
-		if c := widgets.Confirm(ui, id, md.ask.Title, md.ask.Message, md.ask.Buttons...); c >= 0 {
+		choice := -1
+		if md.ask.SafeChoice {
+			choice = widgets.ConfirmSafe(ui, id, md.ask.Title, md.ask.Message, md.focus, md.ask.Buttons...)
+			a.modals[0].focus = false
+		} else {
+			choice = widgets.Confirm(ui, id, md.ask.Title, md.ask.Message, md.ask.Buttons...)
+		}
+		if choice >= 0 {
 			a.pop()
 			if md.ask.Then != nil {
-				md.ask.Then(c)
+				md.ask.Then(choice)
 			}
 		}
 	case modalAbout:

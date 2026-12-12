@@ -77,3 +77,7 @@ Copy the entire web output folder, rather than only its HTML or WASM file. Serve
 - [Editor guide](ref:editor) — every panel and shortcut.
 - [Aego Script](ref:language) — the language in one read.
 - [Working with agents](ref:agents) — let an AI agent build and check scenes with you.
+
+## Save a Try it project
+
+Run the example, edit a property in the Inspector and click **Download current project**. Extract the ZIP and open its project in Aego. The entry scene contains the authoring settings captured when you clicked, alongside the original scripts, assets and metadata. **Download original project** gives you the starting configuration.

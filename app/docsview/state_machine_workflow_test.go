@@ -4,6 +4,7 @@ package docsview
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 
@@ -85,6 +86,43 @@ func TestStateMachineTryRunsHooksTransitionAndReset(t *testing.T) {
 	machine, sprite = state()
 	if machine.Initial != "Idle" || machine.Current != "Idle" || sprite.Tint != idleColor {
 		t.Fatalf("Reset did not restore Idle: machine=%+v tint=%+v", machine, sprite.Tint)
+	}
+	// Removing a state while it is active restarts the edited document. The
+	// next request for the missing state must leave the new machine in Idle.
+	if r := a.Call("control", []byte(`{"enabled":true}`)); r.Error != "" {
+		t.Fatal(r.Error)
+	}
+	press := func(keys ...string) {
+		t.Helper()
+		req, err := json.Marshal(map[string]any{"frames": 5, "keys": keys})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r := a.Call("advance", req); r.Error != "" {
+			t.Fatal(r.Error)
+		}
+		if err := a.Step(5); err != nil {
+			t.Fatal(err)
+		}
+	}
+	press("S")
+	machine, sprite = state()
+	if machine.Current != "Stunned" || machine.Index != 2 || machine.Previous != "Idle" || sprite.Tint == idleColor {
+		t.Fatalf("S did not enter Stunned: %+v", machine)
+	}
+	if r := a.Call("set", []byte(`{"component":"gameplay.StateMachine","field":"States","value":["Idle","Run"]}`)); r.Error != "" {
+		t.Fatal(r.Error)
+	}
+	press()
+	press("S")
+	machine, sprite = state()
+	if slices.Contains(machine.States, "Stunned") || machine.Current != "Idle" || machine.Previous != "" || sprite.Tint != idleColor {
+		t.Fatalf("missing state request changed the restarted machine: %+v", machine)
+	}
+	press("Space")
+	machine, _ = state()
+	if machine.Current != "Run" || machine.Previous != "Idle" {
+		t.Fatalf("valid input after rejected request: %+v", machine)
 	}
 	if messages := errorsOf(a); len(messages) > 0 {
 		t.Fatalf("State Machine Try runtime errors: %v", messages)

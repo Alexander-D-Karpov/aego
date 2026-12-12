@@ -64,12 +64,12 @@ func Decode(b []byte) (*Data, error) {
 	if v := binary.LittleEndian.Uint32(b[4:]); v != AEMSVersion {
 		return nil, errs.New(errs.AssetBadArtifact, "unsupported mesh artifact version", log.F("version", v))
 	}
-	vc := int(binary.LittleEndian.Uint32(b[8:]))
-	ic := int(binary.LittleEndian.Uint32(b[12:]))
-	if vc < 0 || ic < 0 || len(b) != aemsHeader+vc*VertexStride+ic*4 {
-		return nil, errs.New(errs.AssetBadArtifact, "mesh artifact is truncated",
-			log.F("vertices", vc), log.F("indices", ic), log.F("bytes", len(b)))
+	vertices := binary.LittleEndian.Uint32(b[8:])
+	indices := binary.LittleEndian.Uint32(b[12:])
+	if uint64(len(b)) != aemsHeader+uint64(vertices)*VertexStride+uint64(indices)*4 {
+		return nil, errs.New(errs.AssetBadArtifact, "mesh artifact is truncated", log.F("vertices", vertices), log.F("indices", indices), log.F("bytes", len(b)))
 	}
+	vc, ic := int(vertices), int(indices)
 	d := &Data{
 		Vertices: make([]Vertex, vc),
 		Indices:  make([]uint32, ic),

@@ -23,9 +23,10 @@ type Mesh struct{}
 // Material and Shader are source-independent asset reference markers.
 type Material struct{}
 type Shader struct{}
+type TileSet struct{}
 
 type Kind interface {
-	Texture | Scene | Prefab | Mesh | Material | Shader
+	Texture | Scene | Prefab | Mesh | Material | Shader | TileSet
 }
 
 func kindName[T Kind]() string {
@@ -43,6 +44,8 @@ func kindName[T Kind]() string {
 		return "material"
 	case Shader:
 		return "shader"
+	case TileSet:
+		return "tileset"
 	}
 	return "unknown"
 }

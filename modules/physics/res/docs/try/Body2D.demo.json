@@ -4,18 +4,546 @@
   "demoID": "physics.Body2D.gravity-scale",
   "documentID": "physics.Body2D",
   "scene": "physics.Body2D/try",
-  "identity": "a3208b5edcb3d1c8e66374af4d9833c7b985584ca41613d1197ba958579228dd",
-  "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["physics.Body2D.GravityScale"],
-  "actions": [{
-    "id": "increase-gravity", "field": "physics.Body2D.GravityScale", "value": 50,
-    "expected": [{"observable": "physics.Body2D.GravityScale", "equals": 50, "changes": true}],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "b47d7799fbc5fa5d21a2f05bee7506690ba457eb409917e1eeb6b701ba5d3d00",
+  "dependencies": [
+    "ae900000000000000000000000000010"
+  ],
+  "editableFields": [
+    "physics.Body2D.Type",
+    "physics.Body2D.MassMode",
+    "physics.Body2D.Mass",
+    "physics.Body2D.GravityScale",
+    "physics.Body2D.LinearDamping",
+    "physics.Body2D.AngularDamping",
+    "physics.Body2D.FixedRotation",
+    "physics.Body2D.Bullet",
+    "physics.Body2D.AllowSleep",
+    "physics.Body2D.Interpolate",
+    "physics.Body2D.Layer",
+    "physics.Body2D.Mask"
+  ],
+  "actions": [
+    {
+      "id": "anchor-box",
+      "expected": [
+        {
+          "observable": "physics.Body2D.Type",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.Physics.Mass",
+          "equals": 0,
+          "tolerance": 0
+        }
+      ],
+      "field": "physics.Body2D.Type",
+      "value": 0,
+      "frames": 4
+    },
+    {
+      "id": "drive-kinematic",
+      "expected": [
+        {
+          "observable": "physics.Body2D.Type",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.Node.X",
+          "equals": 2,
+          "tolerance": 0.01
+        },
+        {
+          "observable": "physics.Body2D.Method.Count:MoveTo",
+          "equals": 6,
+          "changes": true
+        }
+      ],
+      "field": "physics.Body2D.Type",
+      "value": 1,
+      "keys": [
+        "K"
+      ],
+      "frames": 6
+    },
+    {
+      "id": "use-override-mass",
+      "expected": [
+        {
+          "observable": "physics.Body2D.MassMode",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.Physics.Mass",
+          "equals": 3,
+          "tolerance": 0.001
+        }
+      ],
+      "field": "physics.Body2D.MassMode",
+      "value": 1,
+      "frames": 4
+    },
+    {
+      "id": "load-four-units",
+      "expected": [
+        {
+          "observable": "physics.Body2D.Mass",
+          "equals": 4,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.Velocity",
+          "equals": [
+            1,
+            0
+          ],
+          "tolerance": 0.01
+        }
+      ],
+      "field": "physics.Body2D.Mass",
+      "value": 4,
+      "keys": [
+        "I"
+      ],
+      "setup": [
+        {
+          "field": "physics.Body2D.MassMode",
+          "value": 1
+        }
+      ],
+      "frames": 4
+    },
+    {
+      "id": "increase-gravity",
+      "expected": [
+        {
+          "observable": "physics.Body2D.GravityScale",
+          "equals": 50,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.Node.Y",
+          "equals": -1.842,
+          "tolerance": 0.02
+        }
+      ],
+      "field": "physics.Body2D.GravityScale",
+      "value": 50,
+      "frames": 4,
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "damp-impulse",
+      "expected": [
+        {
+          "observable": "physics.Body2D.LinearDamping",
+          "equals": 6,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.Physics.VelocityX",
+          "equals": 1.9,
+          "tolerance": 0.12
+        }
+      ],
+      "field": "physics.Body2D.LinearDamping",
+      "value": 6,
+      "keys": [
+        "I"
+      ],
+      "frames": 9
+    },
+    {
+      "id": "damp-spin",
+      "expected": [
+        {
+          "observable": "physics.Body2D.AngularDamping",
+          "equals": 6,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.AngularVelocity",
+          "equals": 2.8,
+          "tolerance": 0.2
+        },
+        {
+          "observable": "physics.Body2D.Method.Count:SetAngularVelocity",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "field": "physics.Body2D.AngularDamping",
+      "value": 6,
+      "keys": [
+        "V"
+      ],
+      "frames": 9
+    },
+    {
+      "id": "lock-spin",
+      "expected": [
+        {
+          "observable": "physics.Body2D.FixedRotation",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.AngularVelocity",
+          "equals": 0,
+          "tolerance": 0.05
+        }
+      ],
+      "field": "physics.Body2D.FixedRotation",
+      "value": true,
+      "keys": [
+        "R"
+      ],
+      "frames": 4
+    },
+    {
+      "id": "strike-moving-plate",
+      "expected": [
+        {
+          "observable": "physics.Body2D.Bullet",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.BodyAt:Impact plate:VelocityX",
+          "equals": 80.13,
+          "tolerance": 0.1
+        },
+        {
+          "observable": "physics.Body2D.Method.Count:SetVelocity",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.Method.Count:Teleport",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "field": "physics.Body2D.Bullet",
+      "value": true,
+      "keys": [
+        "B"
+      ],
+      "frames": 5
+    },
+    {
+      "id": "hold-awake",
+      "expected": [
+        {
+          "observable": "physics.Body2D.AllowSleep",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.Awake",
+          "equals": true,
+          "tolerance": 0
+        }
+      ],
+      "field": "physics.Body2D.AllowSleep",
+      "value": false,
+      "frames": 90
+    },
+    {
+      "id": "interpolate-in-flight",
+      "expected": [
+        {
+          "observable": "physics.Body2D.Interpolate",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.Node.HasPresentationPose",
+          "equals": true,
+          "tolerance": 0
+        }
+      ],
+      "field": "physics.Body2D.Interpolate",
+      "value": true,
+      "keys": [
+        "I"
+      ],
+      "frames": 5
+    },
+    {
+      "id": "bypass-floor-layer",
+      "expected": [
+        {
+          "observable": "physics.Body2D.Layer",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.Node.Y",
+          "equals": 4.5,
+          "tolerance": 0.04
+        }
+      ],
+      "field": "physics.Body2D.Layer",
+      "value": 2,
+      "keys": [
+        "D"
+      ],
+      "frames": 11
+    },
+    {
+      "id": "disable-collision-mask",
+      "expected": [
+        {
+          "observable": "physics.Body2D.Mask",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.Node.Y",
+          "equals": 4.5,
+          "tolerance": 0.04
+        }
+      ],
+      "field": "physics.Body2D.Mask",
+      "value": 0,
+      "keys": [
+        "D"
+      ],
+      "frames": 11
+    },
+    {
+      "id": "impulse-the-box",
+      "expected": [
+        {
+          "observable": "physics.Body2D.Velocity",
+          "equals": [
+            4,
+            0
+          ],
+          "tolerance": 0.01,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.Method.Count:ApplyImpulse",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "keys": [
+        "I"
+      ],
+      "frames": 4
+    },
+    {
+      "id": "off-center-impulse",
+      "expected": [
+        {
+          "observable": "physics.Body2D.AngularVelocity",
+          "equals": 6,
+          "tolerance": 0.02,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.Method.Count:ApplyImpulseAt",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "keys": [
+        "R"
+      ],
+      "frames": 4
+    },
+    {
+      "id": "sleep-body",
+      "expected": [
+        {
+          "observable": "physics.Body2D.Awake",
+          "equals": false,
+          "tolerance": 0,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.Method.Count:Sleep",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "keys": [
+        "S"
+      ],
+      "frames": 4
+    },
+    {
+      "id": "push-at-center",
+      "inputs": [
+        {
+          "keys": [
+            "F"
+          ],
+          "frames": 8
+        }
+      ],
+      "expected": [
+        {
+          "observable": "physics.Body2D.Physics.VelocityX",
+          "equals": 0.6666666666666666,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "physics.Body2D.Method.Count:ApplyForce",
+          "equals": 8,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "twist-body",
+      "inputs": [
+        {
+          "keys": [
+            "T"
+          ],
+          "frames": 8
+        }
+      ],
+      "expected": [
+        {
+          "observable": "physics.Body2D.Physics.AngularVelocity",
+          "equals": 1.6,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "physics.Body2D.Method.Count:ApplyTorque",
+          "equals": 8,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "push-at-corner",
+      "inputs": [
+        {
+          "keys": [
+            "E"
+          ],
+          "frames": 8
+        }
+      ],
+      "expected": [
+        {
+          "observable": "physics.Body2D.Physics.AngularVelocity",
+          "equals": -4.0,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "physics.Body2D.Method.Count:ApplyForceAt",
+          "equals": 8,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "mass-scaled-push",
+      "inputs": [
+        {
+          "keys": [
+            "M"
+          ],
+          "frames": 8
+        }
+      ],
+      "expected": [
+        {
+          "observable": "physics.Body2D.Physics.VelocityX",
+          "equals": 0.6666666666666666,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "physics.Body2D.Method.Count:Mass",
+          "equals": 8,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "wake-sleeping-box",
+      "inputs": [
+        {
+          "keys": [
+            "S"
+          ],
+          "frames": 6
+        },
+        {
+          "keys": [
+            "W"
+          ],
+          "frames": 8
+        },
+        {
+          "keys": [
+            "I"
+          ],
+          "frames": 3
+        }
+      ],
+      "expected": [
+        {
+          "observable": "physics.Body2D.Physics.VelocityX",
+          "equals": 4,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "physics.Body2D.Method.Count:WakeUp",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "physics.Body2D.Awake",
+          "equals": true
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Gravity on a rigid body", "description": "The dynamic box starts with Gravity Scale 0 and stays suspended; the floor has a static collider.", "input": "Set Gravity Scale to 50 to exaggerate gravity and make the box fall. Reset restores the floating starting state."},
-    "ru": {"title": "Гравитация твёрдого тела", "description": "Динамический ящик начинает с масштабом гравитации 0 и остаётся в воздухе; у пола статический коллайдер.", "input": "Установите масштаб гравитации 50: усиленная гравитация заставит ящик падать. Сброс вернёт исходное положение в воздухе."}
+    "en": {
+      "title": "Rigid-body force bench",
+      "description": "A suspended crate faces a thin dynamic plate. The gray floor accepts bodies on layer 0. A one-unit crate has mass 1 in Auto mode.",
+      "input": "I gives an impulse, holding F applies a force, R hits off-center and T applies torque. D launches toward the floor, B toward the plate. Compare Bullet and Interpolate during motion. S sleeps and W wakes. In Kinematic mode hold K to drive the body to a fixed point. Hold F for force, T for torque, E for an off-centre push or M for force proportional to the measured mass. S puts the box to sleep and W wakes it."
+    },
+    "ru": {
+      "title": "Стенд сил и импульсов",
+      "description": "Перед подвешенным ящиком стоит тонкая динамическая пластина. Серый пол взаимодействует с телами слоя 0. В автоматическом режиме масса ящика равна 1.",
+      "input": "I даёт импульс, удержание F прикладывает силу, R ударяет сбоку, T вращает. D бросает ящик к полу, B — к пластине. Сравните Bullet и Interpolate в движении. S усыпляет, W пробуждает. В режиме Kinematic удерживайте K, чтобы подвести ящик к заданной точке. Удерживайте F для силы, T для момента, E для толчка в угол или M для силы, пропорциональной измеренной массе. S усыпляет ящик, W будит его."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  },
+  "coveredFields": [
+    "physics.Body2D.Velocity",
+    "physics.Body2D.AngularVelocity",
+    "physics.Body2D.Awake"
+  ]
 }

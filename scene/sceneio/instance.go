@@ -47,6 +47,12 @@ func (l *loader) loadInstance(n *aetext.Node, parent scene.NodeHandle) error {
 		return nil
 	}
 	rootFile := l.localOf(n)
+	if !l.opt.Namespace.IsZero() {
+		rootFile, err = ids.ParseNodeID(n.Label)
+		if err != nil || rootFile.IsZero() {
+			return errs.New(errs.SceneIOParse, "level prefab instance needs a stable authored ID", log.F("path", l.name))
+		}
+	}
 	p, ok := l.lib.Prefab(inst.Prefab)
 	if !ok {
 		return l.missingInstance(n, parent, rootFile, inst, "prefab "+inst.Prefab.String()+" is not imported")
@@ -69,6 +75,8 @@ func (l *loader) loadInstance(n *aetext.Node, parent scene.NodeHandle) error {
 		case nd == tree:
 			id = rootFile
 		case ok:
+		case bn[k] != nil && !l.opt.Namespace.IsZero():
+			id = ids.DeriveNodeID(rootFile, k.ID())
 		case bn[k] != nil:
 			id = ids.NewNodeID()
 		default:
@@ -120,6 +128,13 @@ func (l *loader) missingInstance(n *aetext.Node, parent scene.NodeHandle, rootFi
 	var id ids.NodeID
 	if l.opt.KeepIDs {
 		id = rootFile
+	}
+	if !l.opt.Namespace.IsZero() {
+		var err error
+		id, err = l.namespacedID(rootFile)
+		if err != nil {
+			return err
+		}
 	}
 	name := rootName(inst, rootFile)
 	h := l.scene.CreateWithID(parent, name, id)

@@ -1,0 +1,46 @@
+scene version=1 {
+  node "a0000000000000000000000000000001" name="Camera" {
+    transform { position=[5.5, 3.5] scale=[1, 1] }
+    component "engine.Camera2D" { zoom=40 }
+  }
+  node "a0000000000000000000000000000002" name="Agent" {
+    transform { position=[1.5, 3.5] scale=[1, 1] }
+    component "tiles.NavAgent2D" {
+      speed=4
+      arrivalDistance=0.2
+      repathThreshold=0.5
+      repathInterval=15
+      radius=0.4
+      avoidanceEnabled=true
+      maxNeighbors=6
+      blockedTimeout=1.5
+      directTransform=true
+      patrolOffset=[8, 0]
+    }
+    component "engine.SpriteRenderer" {
+      sprite=asset("ae900000000000000000000000000010")
+      size=[0.6, 0.6]
+      tint=#fb923cff
+    }
+  }
+  node "a0000000000000000000000000000003" name="Walls" {
+    component "tiles.Tilemap2D" {
+      tileset=asset("aef10000000000000000000000000002")
+      cellSize=[1, 1]
+      tint=#487b93ff
+      chunkData="AQAAAAEAAAAAAAAAAAABAAAAAAAAAPGuAgAAAAAAAAABAAAAAAAjAAAAAQAAAQABAAACAAEAAAMAAQAABAABAAAFAAEAAAYAAQAABwABAAAIAAEAAAkAAQAACgABAAAgAAEAACoAAQAAQAABAABFAAEAAEoAAQAAYAABAABlAAEAAGoAAQAAgAABAACFAAEAAIoAAQAAoAABAACqAAEAAMAAAQAAwQABAADCAAEAAMMAAQAAxAABAADFAAEAAMYAAQAAxwABAADIAAEAAMkAAQAAygABAAA="
+    }
+  }
+  node "a0000000000000000000000000000004" name="Patrol marker 1" {
+    transform { position=[1.5, 3.5] scale=[1, 1] }
+    component "engine.SpriteRenderer" {
+      sprite=asset("ae900000000000000000000000000010") size=[0.85, 0.85] tint=#87d9acff order=-1
+    }
+  }
+  node "a0000000000000000000000000000005" name="Patrol marker 2" {
+    transform { position=[9.5, 3.5] scale=[1, 1] }
+    component "engine.SpriteRenderer" {
+      sprite=asset("ae900000000000000000000000000010") size=[0.85, 0.85] tint=#87d9acff order=-1
+    }
+  }
+}

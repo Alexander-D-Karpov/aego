@@ -67,21 +67,33 @@ func (p *shapeProvider) Close() {
 	p.scene = nil
 }
 
+const physicsShapeProviderID = "physics.shapes"
+
 func attachShapes(ctx *module.AttachContext) error {
 	if ctx.World == nil || ctx.Scene == nil {
 		return nil
 	}
+	var reg *shapes2d.Registry
 	if value, exists := ctx.World.ServiceAny(shapes2d.ServiceID); exists {
-		p, ok := value.(*shapeProvider)
-		if !ok {
-			return errors.New("a shape geometry provider is already registered for this world")
+		switch v := value.(type) {
+		case *shapes2d.Registry:
+			reg = v
+		default:
+			return errors.New("a non-registry shape geometry provider is registered for this world")
 		}
-		if p.scene == ctx.Scene {
+	} else {
+		reg = shapes2d.NewRegistry()
+		ctx.World.SetView(shapes2d.ServiceID, shapes2d.Provider(reg))
+	}
+	if old, ok := engine.ServiceOf[*shapeProvider](ctx.World, physicsShapeProviderID); ok {
+		if old.scene == ctx.Scene {
 			return nil
 		}
-		p.Close()
+		old.Close()
 	}
-	ctx.World.SetView(shapes2d.ServiceID, shapes2d.Provider(newShapeProvider(ctx.Scene)))
+	sp := newShapeProvider(ctx.Scene)
+	ctx.World.SetView(physicsShapeProviderID, sp)
+	reg.Register(physicsShapeProviderID, 10, sp)
 	return nil
 }
 
@@ -89,8 +101,11 @@ func detachShapes(ctx *module.AttachContext) {
 	if ctx.World == nil {
 		return
 	}
-	if p, ok := engine.ServiceOf[*shapeProvider](ctx.World, shapes2d.ServiceID); ok && p.scene == ctx.Scene {
-		ctx.World.RemoveService(shapes2d.ServiceID)
+	if p, ok := engine.ServiceOf[*shapeProvider](ctx.World, physicsShapeProviderID); ok && p.scene == ctx.Scene {
+		if reg, ok := engine.ServiceOf[*shapes2d.Registry](ctx.World, shapes2d.ServiceID); ok && reg != nil {
+			reg.Unregister(physicsShapeProviderID)
+		}
+		ctx.World.RemoveService(physicsShapeProviderID)
 		p.Close()
 	}
 }

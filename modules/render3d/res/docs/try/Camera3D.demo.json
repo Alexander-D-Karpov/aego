@@ -4,39 +4,270 @@
   "demoID": "engine.Camera3D.fov",
   "documentID": "engine.Camera3D",
   "scene": "engine.Camera3D/try",
-  "identity": "6dd3dec9401359e52f852ce92762bd3f66877a1e5592e9a1cfaba205926f8313",
+  "identity": "09ac38cd0adcd6133b36d606ddfbf3ad3d59b15ce82f4522d3b6289f00b8830d",
   "dependencies": [
     "ae900000000000000000000000000001",
     "ae900000000000000000000000000002",
     "ae900000000000000000000000000003",
     "ae900000000000000000000000000004"
   ],
-  "editableFields": ["engine.Camera3D.Fov"],
+  "editableFields": [
+    "engine.Camera3D.Fov",
+    "engine.Camera3D.Near",
+    "engine.Camera3D.Far",
+    "engine.Camera3D.Viewport",
+    "engine.Camera3D.Mask",
+    "engine.Camera3D.Order",
+    "engine.Camera3D.Clear",
+    "engine.Camera3D.ClearColor",
+    "engine.Camera3D.Active",
+    "engine.Camera3D.Orthographic",
+    "engine.Camera3D.OrthoSize"
+  ],
   "actions": [
     {
       "id": "narrow-field-of-view",
       "field": "engine.Camera3D.Fov",
       "value": 40,
-      "expected": [{"observable": "engine.Camera3D.Fov", "equals": 40, "changes": true}],
-      "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
+      "expected": [
+        {
+          "observable": "engine.Camera3D.Fov",
+          "equals": 40,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "clip-near",
+      "field": "engine.Camera3D.Near",
+      "value": 7,
+      "expected": [
+        {
+          "observable": "engine.Camera3D.Near",
+          "equals": 7,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "clip-far",
+      "field": "engine.Camera3D.Far",
+      "value": 6,
+      "expected": [
+        {
+          "observable": "engine.Camera3D.Far",
+          "equals": 6,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "split-screen",
+      "field": "engine.Camera3D.Viewport",
+      "value": [
+        0.25,
+        0,
+        0.75,
+        1
+      ],
+      "expected": [
+        {
+          "observable": "engine.Camera3D.Viewport",
+          "equals": [
+            0.25,
+            0,
+            0.75,
+            1
+          ],
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "isolate-sphere",
+      "field": "engine.Camera3D.Mask",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "engine.Camera3D.Mask",
+          "equals": 2,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "reverse-view-order",
+      "field": "engine.Camera3D.Order",
+      "value": -1,
+      "expected": [
+        {
+          "observable": "engine.Camera3D.Order",
+          "equals": -1,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "keep-background",
+      "field": "engine.Camera3D.Clear",
+      "value": false,
+      "expected": [
+        {
+          "observable": "engine.Camera3D.Clear",
+          "equals": false,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "set-background",
+      "field": "engine.Camera3D.ClearColor",
+      "value": [
+        0,
+        0.25,
+        1,
+        1
+      ],
+      "expected": [
+        {
+          "observable": "engine.Camera3D.ClearColor",
+          "equals": [
+            0,
+            0.25,
+            1,
+            1
+          ],
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "wide-view-only",
+      "field": "engine.Camera3D.Active",
+      "value": false,
+      "expected": [
+        {
+          "observable": "engine.Camera3D.Active",
+          "equals": false,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "parallel-projection",
+      "field": "engine.Camera3D.Orthographic",
+      "value": true,
+      "expected": [
+        {
+          "observable": "engine.Camera3D.Orthographic",
+          "equals": true,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "orthographic-size",
+      "field": "engine.Camera3D.OrthoSize",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "engine.Camera3D.OrthoSize",
+          "equals": 2,
+          "changes": true,
+          "tolerance": 0.005
+        },
+        {
+          "observable": "engine.Camera3D.Orthographic",
+          "equals": true,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      },
+      "inputs": [
+        {
+          "keys": [
+            "O"
+          ],
+          "frames": 4
+        }
+      ]
     }
   ],
   "reset": "reset",
   "languages": {
     "en": {
-      "title": "Camera 3D field of view",
-      "description": "The camera looks at three meshes. A narrower field of view changes their apparent size and framing.",
-      "input": "Change FOV from 70 to 40 degrees and watch the Game View; Reset restores the original view."
+      "title": "Frame three depths with a 3D camera",
+      "description": "A cylinder, cube and sphere sit at different distances. A second camera shows only the sphere against a plum background.",
+      "input": "Raise Near or lower Far to clip the objects. Set Mask to 2 to isolate the sphere. Press O for an orthographic lens or P for perspective. Change Viewport and Order to compare the two cameras."
     },
     "ru": {
-      "title": "Поле зрения камеры 3D",
-      "description": "Камера смотрит на три сетки. Более узкое поле зрения меняет их видимый размер и кадрирование.",
-      "input": "Измените поле зрения (FOV) с 70 до 40 градусов и посмотрите на вид игры; «Сброс» вернёт исходный вид."
+      "title": "Три плана в камере 3D",
+      "description": "Цилиндр, куб и сфера стоят на разных расстояниях. Вторая камера показывает только сферу на сливовом фоне.",
+      "input": "Увеличьте Near или уменьшите Far для отсечения объектов. Маска 2 оставит сферу. O включает ортографическую проекцию, P — перспективную. Измените Viewport и Order для сравнения камер."
     }
   },
   "environments": {
-    "native": {"mode": "runtime"},
-    "chromium": {"mode": "runtime"},
-    "firefox": {"mode": "runtime"}
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
   }
 }

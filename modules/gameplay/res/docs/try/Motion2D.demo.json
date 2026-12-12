@@ -1,24 +1,1109 @@
 {
   "version": 1,
   "componentID": "gameplay.Motion2D",
-  "demoID": "gameplay.Motion2D.speed-limit",
+  "demoID": "gameplay.Motion2D.movement-course",
   "documentID": "gameplay.Motion2D",
   "scene": "gameplay.Motion2D/try",
-  "identity": "ab2dbb3bf7d6a7904500e0b9db4e85e47a7a7fb251c4aa8035bb8e2a21c41cf9",
-  "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["gameplay.Motion2D.MaxSpeed"],
-  "actions": [{
-    "id": "allow-movement", "field": "gameplay.Motion2D.MaxSpeed", "value": 6,
-    "expected": [
-      {"observable": "gameplay.Motion2D.MaxSpeed", "equals": 6, "changes": true},
-      {"observable": "gameplay.Motion2D.Velocity.X", "equals": 6, "changes": true, "tolerance": 0.001}
-    ],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "2d10817dbd21c05d9dde5ad80a72d7e66a4c550dc6a49dd3cf2454c3a4aa77da",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "ae900000000000000000000000000b02"
+  ],
+  "editableFields": [
+    "gameplay.Motion2D.MaxSpeed",
+    "gameplay.Motion2D.Accel",
+    "gameplay.Motion2D.Decel",
+    "gameplay.Motion2D.AirControl",
+    "gameplay.Motion2D.JumpHeight",
+    "gameplay.Motion2D.JumpSpeed",
+    "gameplay.Motion2D.JumpCutMultiplier",
+    "gameplay.Motion2D.CoyoteTime",
+    "gameplay.Motion2D.JumpBuffer",
+    "gameplay.Motion2D.GravityScale",
+    "gameplay.Motion2D.MaxFallSpeed",
+    "gameplay.Motion2D.CollisionMask",
+    "gameplay.Motion2D.UpDirection",
+    "gameplay.Motion2D.Mode",
+    "gameplay.Motion2D.FaceMovement",
+    "gameplay.Motion2D.DashGravity",
+    "gameplay.Motion2D.MaxSlope",
+    "gameplay.Motion2D.StepHeight",
+    "gameplay.Motion2D.SnapToGround",
+    "gameplay.Motion2D.SafeMargin",
+    "gameplay.Motion2D.MaxSlides",
+    "gameplay.Motion2D.PushBodies",
+    "gameplay.Motion2D.MovingPlatforms",
+    "gameplay.Motion2D.PlatformOnLeave",
+    "gameplay.Motion2D.LedgeClimb",
+    "gameplay.Motion2D.ClimbTime"
+  ],
+  "actions": [
+    {
+      "id": "run",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.MaxSpeed",
+          "equals": 7,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Velocity",
+          "equals": [
+            7,
+            0
+          ],
+          "changes": true,
+          "tolerance": 0.01
+        },
+        {
+          "observable": "gameplay.Motion2D.Method.Count:Move",
+          "equals": 32,
+          "changes": true
+        }
+      ],
+      "field": "gameplay.Motion2D.MaxSpeed",
+      "value": 7,
+      "inputs": [
+        {
+          "keys": [
+            "D"
+          ],
+          "frames": 20
+        }
+      ]
+    },
+    {
+      "id": "acceleration",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.Accel",
+          "equals": 12,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Velocity.X",
+          "equals": 2,
+          "changes": true,
+          "tolerance": 0.21
+        }
+      ],
+      "field": "gameplay.Motion2D.Accel",
+      "value": 12,
+      "inputs": [
+        {
+          "keys": [
+            "D"
+          ],
+          "frames": 10
+        }
+      ]
+    },
+    {
+      "id": "braking",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.Decel",
+          "equals": 12,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Velocity.X",
+          "equals": 3.4,
+          "changes": true,
+          "tolerance": 0.21
+        }
+      ],
+      "field": "gameplay.Motion2D.Decel",
+      "value": 12,
+      "inputs": [
+        {
+          "keys": [
+            "D"
+          ],
+          "frames": 14
+        },
+        {
+          "keys": [],
+          "frames": 8
+        }
+      ]
+    },
+    {
+      "id": "air-control",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.AirControl",
+          "equals": 0.2,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Velocity.X",
+          "equals": 1.5,
+          "changes": true,
+          "tolerance": 0.35
+        },
+        {
+          "observable": "gameplay.Motion2D.Method.Count:Teleport",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "field": "gameplay.Motion2D.AirControl",
+      "value": 0.2,
+      "inputs": [
+        {
+          "keys": [
+            "H",
+            "D"
+          ],
+          "frames": 10
+        }
+      ]
+    },
+    {
+      "id": "height",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.JumpHeight",
+          "equals": 4,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Node.Y",
+          "equals": 0.55,
+          "changes": true,
+          "tolerance": 0.08
+        },
+        {
+          "observable": "gameplay.Motion2D.Grounded",
+          "equals": false,
+          "changes": true,
+          "tolerance": 0
+        }
+      ],
+      "field": "gameplay.Motion2D.JumpHeight",
+      "value": 4,
+      "inputs": [
+        {
+          "keys": [
+            "Space"
+          ],
+          "frames": 12
+        }
+      ]
+    },
+    {
+      "id": "takeoff",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.JumpSpeed",
+          "equals": 12,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Velocity.Y",
+          "equals": -10.53,
+          "changes": true,
+          "tolerance": 0.03
+        },
+        {
+          "observable": "gameplay.Motion2D.Method.Count:Jump",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Motion2D.Signal.Count:Jumped",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "field": "gameplay.Motion2D.JumpSpeed",
+      "value": 12,
+      "inputs": [
+        {
+          "keys": [
+            "Space"
+          ],
+          "frames": 10
+        }
+      ]
+    },
+    {
+      "id": "cut-jump",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.JumpCutMultiplier",
+          "equals": 0.2,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Velocity.Y",
+          "equals": -1,
+          "changes": true,
+          "tolerance": 0.5
+        },
+        {
+          "observable": "gameplay.Motion2D.Method.Count:JumpReleased",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "field": "gameplay.Motion2D.JumpCutMultiplier",
+      "value": 0.2,
+      "inputs": [
+        {
+          "keys": [
+            "Space"
+          ],
+          "frames": 6
+        },
+        {
+          "keys": [],
+          "frames": 3
+        }
+      ]
+    },
+    {
+      "id": "late-jump",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.CoyoteTime",
+          "equals": 0.24,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Velocity.Y",
+          "equals": -4,
+          "changes": true,
+          "tolerance": 1
+        },
+        {
+          "observable": "gameplay.Motion2D.Signal.Count:Landed",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Motion2D.Signal.Count:LeftGround",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "field": "gameplay.Motion2D.CoyoteTime",
+      "value": 0.24,
+      "inputs": [
+        {
+          "keys": [
+            "C"
+          ],
+          "frames": 32
+        }
+      ]
+    },
+    {
+      "id": "early-jump",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.JumpBuffer",
+          "equals": 0.3,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Velocity.Y",
+          "equals": -5,
+          "changes": true,
+          "tolerance": 1
+        }
+      ],
+      "field": "gameplay.Motion2D.JumpBuffer",
+      "value": 0.3,
+      "inputs": [
+        {
+          "keys": [
+            "B"
+          ],
+          "frames": 34
+        }
+      ]
+    },
+    {
+      "id": "gravity",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.GravityScale",
+          "equals": 2,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Velocity.Y",
+          "equals": 3.27,
+          "changes": true,
+          "tolerance": 0.1
+        }
+      ],
+      "field": "gameplay.Motion2D.GravityScale",
+      "value": 2,
+      "inputs": [
+        {
+          "keys": [
+            "H"
+          ],
+          "frames": 12
+        }
+      ]
+    },
+    {
+      "id": "terminal-speed",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.MaxFallSpeed",
+          "equals": 1,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Velocity.Y",
+          "equals": 1,
+          "changes": true,
+          "tolerance": 0.01
+        }
+      ],
+      "field": "gameplay.Motion2D.MaxFallSpeed",
+      "value": 1,
+      "inputs": [
+        {
+          "keys": [
+            "H"
+          ],
+          "frames": 42
+        }
+      ]
+    },
+    {
+      "id": "ignore-floor",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.CollisionMask",
+          "equals": 0,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Grounded",
+          "equals": false,
+          "changes": true,
+          "tolerance": 0
+        },
+        {
+          "observable": "gameplay.Motion2D.Node.Y",
+          "equals": 5.72,
+          "changes": true,
+          "tolerance": 0.1
+        }
+      ],
+      "field": "gameplay.Motion2D.CollisionMask",
+      "value": 0,
+      "inputs": [
+        {
+          "keys": [],
+          "frames": 40
+        }
+      ]
+    },
+    {
+      "id": "up-vector",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.UpDirection",
+          "equals": [
+            1,
+            0
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Velocity.X",
+          "equals": -2,
+          "changes": true,
+          "tolerance": 0.4
+        }
+      ],
+      "field": "gameplay.Motion2D.UpDirection",
+      "value": [
+        1,
+        0
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "H"
+          ],
+          "frames": 12
+        }
+      ]
+    },
+    {
+      "id": "top-down",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.Mode",
+          "equals": 1,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Velocity",
+          "equals": [
+            5,
+            0
+          ],
+          "changes": true,
+          "tolerance": 0.1
+        }
+      ],
+      "field": "gameplay.Motion2D.Mode",
+      "value": 1,
+      "inputs": [
+        {
+          "keys": [
+            "H",
+            "D"
+          ],
+          "frames": 18
+        }
+      ]
+    },
+    {
+      "id": "face-left",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.FaceMovement",
+          "equals": true,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Node.Rotation",
+          "equals": 3.14159,
+          "changes": true,
+          "tolerance": 0.01
+        }
+      ],
+      "field": "gameplay.Motion2D.FaceMovement",
+      "value": true,
+      "setup": [
+        {
+          "field": "gameplay.Motion2D.Mode",
+          "value": 1
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "A"
+          ],
+          "frames": 18
+        }
+      ]
+    },
+    {
+      "id": "dash-gravity",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.DashGravity",
+          "equals": true,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Velocity.Y",
+          "equals": 2,
+          "changes": true,
+          "tolerance": 0.5
+        },
+        {
+          "observable": "gameplay.Motion2D.Method.Count:Dash",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "field": "gameplay.Motion2D.DashGravity",
+      "value": true,
+      "inputs": [
+        {
+          "keys": [
+            "H"
+          ],
+          "frames": 2
+        },
+        {
+          "keys": [
+            "F"
+          ],
+          "frames": 12
+        }
+      ]
+    },
+    {
+      "id": "slope",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.MaxSlope",
+          "equals": 60,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.FloorAngle",
+          "equals": 20.63,
+          "changes": true,
+          "tolerance": 0.5
+        },
+        {
+          "observable": "gameplay.Motion2D.FloorNormal",
+          "equals": [
+            -0.352,
+            -0.936
+          ],
+          "changes": true,
+          "tolerance": 0.03
+        },
+        {
+          "observable": "gameplay.Motion2D.GroundBody",
+          "equals": "d6100000000000000000000000000002",
+          "changes": true,
+          "tolerance": 0
+        }
+      ],
+      "field": "gameplay.Motion2D.MaxSlope",
+      "value": 60,
+      "inputs": [
+        {
+          "keys": [
+            "I"
+          ],
+          "frames": 48
+        }
+      ]
+    },
+    {
+      "id": "step",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.StepHeight",
+          "equals": 0.45,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Node.Y",
+          "equals": 1.7,
+          "changes": true,
+          "tolerance": 0.04
+        }
+      ],
+      "field": "gameplay.Motion2D.StepHeight",
+      "value": 0.45,
+      "inputs": [
+        {
+          "keys": [
+            "K"
+          ],
+          "frames": 5
+        },
+        {
+          "keys": [
+            "A"
+          ],
+          "frames": 16
+        }
+      ]
+    },
+    {
+      "id": "snap",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.SnapToGround",
+          "equals": 0.65,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Node.Y",
+          "equals": 0.5,
+          "changes": true,
+          "tolerance": 0.5
+        }
+      ],
+      "field": "gameplay.Motion2D.SnapToGround",
+      "value": 0.65,
+      "inputs": [
+        {
+          "keys": [
+            "I"
+          ],
+          "frames": 48
+        },
+        {
+          "keys": [
+            "D"
+          ],
+          "frames": 15
+        }
+      ]
+    },
+    {
+      "id": "margin",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.SafeMargin",
+          "equals": 0.1,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Node.Y",
+          "equals": 1.9,
+          "changes": true,
+          "tolerance": 0.03
+        }
+      ],
+      "field": "gameplay.Motion2D.SafeMargin",
+      "value": 0.1,
+      "inputs": [
+        {
+          "keys": [
+            "O"
+          ],
+          "frames": 4
+        }
+      ]
+    },
+    {
+      "id": "slides",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.MaxSlides",
+          "equals": 1,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Node.X",
+          "equals": 4,
+          "changes": true,
+          "tolerance": 0.6
+        }
+      ],
+      "field": "gameplay.Motion2D.MaxSlides",
+      "value": 1,
+      "inputs": [
+        {
+          "keys": [
+            "I"
+          ],
+          "frames": 50
+        },
+        {
+          "keys": [
+            "A"
+          ],
+          "frames": 20
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.PushBodies",
+          "equals": false,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Node.X",
+          "equals": 1.9,
+          "changes": true,
+          "tolerance": 0.18
+        }
+      ],
+      "field": "gameplay.Motion2D.PushBodies",
+      "value": false,
+      "inputs": [
+        {
+          "keys": [
+            "D"
+          ],
+          "frames": 36
+        }
+      ]
+    },
+    {
+      "id": "lift",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.MovingPlatforms",
+          "equals": false,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Node.X",
+          "equals": 8.8,
+          "changes": true,
+          "tolerance": 0.02
+        }
+      ],
+      "field": "gameplay.Motion2D.MovingPlatforms",
+      "value": false,
+      "inputs": [
+        {
+          "keys": [
+            "P"
+          ],
+          "frames": 42
+        }
+      ]
+    },
+    {
+      "id": "lift-jump",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.PlatformOnLeave",
+          "equals": 1,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Node.Y",
+          "equals": -1.2,
+          "changes": true,
+          "tolerance": 0.4
+        }
+      ],
+      "field": "gameplay.Motion2D.PlatformOnLeave",
+      "value": 1,
+      "inputs": [
+        {
+          "keys": [
+            "P"
+          ],
+          "frames": 18
+        },
+        {
+          "keys": [
+            "Space"
+          ],
+          "frames": 8
+        }
+      ]
+    },
+    {
+      "id": "reach-ledge",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.LedgeClimb",
+          "equals": 1.4,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Climbing",
+          "equals": true,
+          "changes": true,
+          "tolerance": 0
+        },
+        {
+          "observable": "gameplay.Motion2D.Signal.Count:Climbed",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "field": "gameplay.Motion2D.LedgeClimb",
+      "value": 1.4,
+      "inputs": [
+        {
+          "keys": [
+            "L",
+            "A"
+          ],
+          "frames": 12
+        }
+      ]
+    },
+    {
+      "id": "climb-duration",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.ClimbTime",
+          "equals": 0.6,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Climbing",
+          "equals": true,
+          "changes": true,
+          "tolerance": 0
+        },
+        {
+          "observable": "gameplay.Motion2D.Node.Y",
+          "equals": -0.8,
+          "changes": true,
+          "tolerance": 0.3
+        }
+      ],
+      "field": "gameplay.Motion2D.ClimbTime",
+      "value": 0.6,
+      "setup": [
+        {
+          "field": "gameplay.Motion2D.LedgeClimb",
+          "value": 1.4
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "L",
+            "A"
+          ],
+          "frames": 15
+        }
+      ]
+    },
+    {
+      "id": "wall-contact",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.OnWall",
+          "equals": true,
+          "changes": true,
+          "tolerance": 0
+        },
+        {
+          "observable": "gameplay.Motion2D.WallNormal",
+          "equals": [
+            1,
+            0
+          ],
+          "changes": true,
+          "tolerance": 0.01
+        },
+        {
+          "observable": "gameplay.Motion2D.Signal.Count:HitWall",
+          "equals": 4,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "L",
+            "A"
+          ],
+          "frames": 10
+        }
+      ]
+    },
+    {
+      "id": "ceiling-contact",
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.OnCeiling",
+          "equals": true,
+          "changes": true,
+          "tolerance": 0
+        },
+        {
+          "observable": "gameplay.Motion2D.Signal.Count:HitCeiling",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "W"
+          ],
+          "frames": 8
+        },
+        {
+          "keys": [
+            "Space"
+          ],
+          "frames": 21
+        }
+      ]
+    },
+    {
+      "id": "shift-through-controller",
+      "inputs": [
+        {
+          "keys": [
+            "E"
+          ],
+          "frames": 4
+        }
+      ],
+      "expected": [
+        {
+          "observable": "node:Runner:Node.X",
+          "equals": 1.0,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Method.Count:AddDisplacement",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "vertical-impulse",
+      "inputs": [
+        {
+          "keys": [
+            "H"
+          ],
+          "frames": 2
+        },
+        {
+          "keys": [
+            "V"
+          ],
+          "frames": 4
+        }
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.Velocity",
+          "equals": [
+            0,
+            -5.346
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Method.Count:AddVelocity",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "stop-running",
+      "inputs": [
+        {
+          "keys": [
+            "D"
+          ],
+          "frames": 12
+        },
+        {
+          "keys": [
+            "X"
+          ],
+          "frames": 2
+        }
+      ],
+      "expected": [
+        {
+          "observable": "node:Runner:Node.X",
+          "equals": 0.86527735,
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Method.Count:Stop",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Motion2D.Velocity",
+          "equals": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diagonal-steering",
+      "inputs": [
+        {
+          "keys": [
+            "Y"
+          ],
+          "frames": 12
+        }
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Motion2D.Velocity",
+          "equals": [
+            3.5355339,
+            -3.5355339
+          ],
+          "changes": true,
+          "tolerance": 1e-05
+        },
+        {
+          "observable": "gameplay.Motion2D.Method.Count:MoveDir",
+          "equals": 12,
+          "changes": true
+        }
+      ],
+      "field": "gameplay.Motion2D.Mode",
+      "value": 1
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Limit movement speed", "description": "A script continuously requests rightward movement. At Max Speed 0 the kinematic body cannot move, and the marker stays orange.", "input": "Set Max Speed to 6. Motion 2D accelerates and moves the actual body; the marker turns green when its runtime velocity is positive. Reset stops it again."},
-    "ru": {"title": "Ограничение скорости движения", "description": "Скрипт непрерывно запрашивает движение вправо. При Max Speed 0 кинематическое тело не движется, а метка остаётся оранжевой.", "input": "Установите Max Speed в 6. Motion 2D ускорит и переместит настоящее тело; метка станет зелёной, когда его скорость станет положительной. «Сброс» снова остановит тело."}
+    "en": {
+      "title": "Movement trials",
+      "description": "Drive a kinematic runner across a step, incline, moving lift and pushable crate. The readout shows the trial tick and actual velocity.",
+      "input": "A/D move, Space jumps, F dashes. I starts at the incline, K at the step, L at the ledge, P on the lift, W below the canopy and H in midair. C walks off the edge and jumps four airborne ticks later. B requests a jump shortly before landing. E applies one unit of displacement, V adds an upward velocity, and X stops movement. In Top Down mode hold Y to steer diagonally."
+    },
+    "ru": {
+      "title": "Полоса движения",
+      "description": "Проведите кинематического бегуна через ступень, склон, подвижную платформу и ящик. На экране показаны тик опыта и фактическая скорость.",
+      "input": "A/D — движение, Space — прыжок, F — рывок. I переносит к склону, K — к ступени, L — к уступу, P — на платформу, W — под навес, H — в воздух. C запускает сход с края и прыжок через четыре тика полёта. B запрашивает прыжок перед приземлением. E перемещает на одну единицу через контроллер, V добавляет скорость вверх, X останавливает движение. В режиме Top Down удерживайте Y для движения по диагонали."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  },
+  "warmupFrames": 12,
+  "coveredFields": [
+    "gameplay.Motion2D.Velocity",
+    "gameplay.Motion2D.Grounded",
+    "gameplay.Motion2D.FloorAngle",
+    "gameplay.Motion2D.FloorNormal",
+    "gameplay.Motion2D.GroundBody",
+    "gameplay.Motion2D.Climbing",
+    "gameplay.Motion2D.OnWall",
+    "gameplay.Motion2D.WallNormal",
+    "gameplay.Motion2D.OnCeiling"
+  ]
 }

@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "componentID": "tiles.SplineMesh2D",
+  "demoID": "tiles.SplineMesh2D.width",
+  "documentID": "tiles.SplineMesh2D",
+  "scene": "tiles.SplineMesh2D/try",
+  "identity": "b3c198abe89d23038e14e4d14ab0f3a909949073e70c099c040c65d63a477d7e",
+  "dependencies": [],
+  "editableFields": [
+    "tiles.SplineMesh2D.Width",
+    "tiles.SplineMesh2D.MiterLimit",
+    "tiles.SplineMesh2D.GenerateCollision",
+    "tiles.SplineMesh2D.Curve"
+  ],
+  "actions": [
+    {
+      "id": "widen-spline",
+      "field": "tiles.SplineMesh2D.Width",
+      "value": 2.25,
+      "expected": [
+        {
+          "observable": "tiles.SplineMesh2D.Width",
+          "equals": 2.25,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "limit-join",
+      "field": "tiles.SplineMesh2D.MiterLimit",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "tiles.SplineMesh2D.MiterLimit",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "remove-colliders",
+      "field": "tiles.SplineMesh2D.GenerateCollision",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "tiles.SplineMesh2D.GenerateCollision",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "tiles.SplineMesh2D.Geometry.Contours",
+          "equals": 0,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "smooth-arc",
+      "field": "tiles.SplineMesh2D.Curve",
+      "value": {
+        "closed": false,
+        "subdivisions": 6,
+        "points": [
+          {
+            "position": [
+              -3,
+              1
+            ],
+            "out": [
+              2,
+              -2
+            ],
+            "mode": 2,
+            "in": [
+              -2,
+              2
+            ]
+          },
+          {
+            "position": [
+              3,
+              -1
+            ],
+            "in": [
+              -2,
+              2
+            ],
+            "mode": 2,
+            "out": [
+              2,
+              -2
+            ]
+          }
+        ]
+      },
+      "expected": [
+        {
+          "observable": "tiles.SplineMesh2D.Geometry.Contours",
+          "equals": 6,
+          "changes": true
+        },
+        {
+          "observable": "tiles.SplineMesh2D.Curve",
+          "equals": {
+            "closed": false,
+            "subdivisions": 6,
+            "points": [
+              {
+                "position": [
+                  -3,
+                  1
+                ],
+                "out": [
+                  2,
+                  -2
+                ],
+                "mode": 2,
+                "in": [
+                  -2,
+                  2
+                ]
+              },
+              {
+                "position": [
+                  3,
+                  -1
+                ],
+                "in": [
+                  -2,
+                  2
+                ],
+                "mode": 2,
+                "out": [
+                  2,
+                  -2
+                ]
+              }
+            ]
+          },
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 0
+      }
+    }
+  ],
+  "reset": "reset",
+  "languages": {
+    "en": {
+      "title": "Spline ribbon width",
+      "description": "A ribbon follows three Bézier control points. The white strip is the mesh generated from the curve.",
+      "input": "Increase Width, then set Miter Limit to 1 and watch the tip of the central bend. Toggle Generate Collision to remove the collision pieces while keeping the ribbon visible. Adjust the control points and Subdivisions under Curve to smooth the path."
+    },
+    "ru": {
+      "title": "Ширина ленты сплайна",
+      "description": "Лента проходит через три контрольные точки Безье. Белая полоса показывает геометрию, построенную по кривой.",
+      "input": "Увеличьте Width, затем задайте Miter Limit = 1 и посмотрите на острие центрального изгиба. Отключите Generate Collision, чтобы убрать коллизии и оставить ленту на экране. Поменяйте контрольные точки и Subdivisions в поле Curve, чтобы сгладить путь."
+    }
+  },
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
+}

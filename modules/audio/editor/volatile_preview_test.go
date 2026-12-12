@@ -143,9 +143,7 @@ func TestVolatileWorkingAudioUsesEditedSignal(t *testing.T) {
 				}
 				time.Sleep(time.Millisecond)
 			}
-			// Synthetic source is .25, import gain is 2, edit gain is .25.
-			// The wide range allows the mixer's pan/fade while rejecting the
-			// original unedited .5 signal.
+			// Allow mixer pan/fade but reject the unedited .5 signal from synthetic source and gains.
 			if peak < .035 || peak > .19 {
 				t.Fatalf("working preview played the wrong PCM: peak=%v", peak)
 			}

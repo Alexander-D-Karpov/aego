@@ -78,6 +78,7 @@ var rules = []rule{
 	{"vfs/osfs", []string{"core/..."}, nil},
 	{"vfs/exportfs", []string{"core/...", "vfs", "vfs/osfs"}, nil},
 	{"vfs/memfs", []string{"core/...", "vfs"}, nil},
+	{"vfs/pakfs", []string{"core/...", "asset", "vfs"}, nil},
 	{"runtime/bundle", []string{"core/...", "asset", "format/..."}, nil},
 	{"runtime/player", []string{"core/...", "app/assembly", "app/assembly/builtin", "app/crash", "asset", "asset/loader",
 		"contracts/...", "engine", "engine/...", "format/...", "gpu", "modules/input", "modules/scripting/systems", "platform",
@@ -96,7 +97,8 @@ var rules = []rule{
 	{"render/shaderx", []string{"core/...", "render/shader"}, nil},
 	{"render/material", []string{"core/...", "gpu", "render/shader", "render/texture"}, nil}, // never render: the renderer hands it a pipeline template (D368)
 	{"render/...", []string{"core/...", "gpu", "vfs", "render/..."}, nil},
-	{"asset", []string{"core/...", "gpu", "format/...", "render/texture", "render/mesh", "render/shader", "render/material", "render/shaderx"}, nil},
+	{"asset", []string{"core/...", "contracts/shapes2d", "gpu", "format/...", "render/texture", "render/mesh", "render/shader", "render/material", "render/shaderx"}, nil},
+	{"asset/trybundle", []string{"asset", "anim", "core/ids"}, nil},
 	{"asset/audiosidecar", []string{"asset", "audio/edit", "format/aetext"}, nil},
 	{"asset/loader", []string{"core/...", "anim", "gpu", "vfs", "asset", "asset/silhouette", "format/aetext", "render/texture", "render/mesh", "render/shader", "render/material"}, nil},
 	{"asset/pipeline", []string{"core/...", "asset", "format/...", "project", "vfs", "render/texture", "engine/res"}, nil},
@@ -119,6 +121,11 @@ var rules = []rule{
 	{"scene/propclaim", []string{"core/...", "scene", "scene/propref"}, nil},
 	{"scene/prefab", []string{"core/...", "schema"}, nil},
 	{"scene/prefab/author", []string{"core/...", "schema", "scene/prefab"}, nil},
+	{"navigation/ai", []string{"core/mathx", "core/rewind", "core/rng"}, nil},
+	{"navigation/mesh", []string{"core/...", "contracts/shapes2d", "contracts/navigation2d"}, nil},
+	{"contracts/navigation2d", []string{"core/..."}, nil},
+	{"modules/tiles", []string{"navigation/ai", "navigation/mesh", "core/...", "asset", "contracts/...", "data", "engine", "engine/module", "engine/problems", "format/aetext", "gpu", "render/...", "save", "scene", "scene/frame", "scene/sceneio", "schema", "script/bind"}, nil},
+	{"modules/noise", []string{"core/...", "asset", "data", "engine", "engine/module", "engine/problems", "scene", "schema", "script/bind"}, nil},
 	{"anim", []string{"core/...", "format/aetext", "schema"}, nil},
 	{"audio/dsp", []string{"core/..."}, nil},
 	{"audio/mix", []string{"core/...", "audio/dsp"}, nil},
@@ -155,7 +162,8 @@ var rules = []rule{
 	{"editor/panels/animator", with(editorAllow, "anim"), nil},
 	{"editor/...", editorAllow, nil},
 	{"editor/core/code/...", with(editorAllow, "script/token"), nil},
-	{"editor/shell/...", with(editorAllow, "modules/..."), nil},
+	{"editor/panels/remoteart", with(editorAllow, "art", "tools/artstudio/host", "tools/artstudio/remote"), nil},
+	{"editor/shell/...", with(editorAllow, "modules/...", "art", "tools/artstudio/remote"), nil},
 	{"editor/panels/scripteditor", with(editorAllow, "script/langsvc", "script/workspace", "script/source", "script/diag"), nil},
 	{"app", []string{"..."}, nil},
 	{"app/docstool", []string{"..."}, nil},
@@ -197,7 +205,7 @@ var rules = []rule{
 	{"engine/base", []string{"core/...", "engine", "engine/module", "schema", "scene", "scene/...", "engine/problems"}, nil},
 	// Docs validate prepared Try payloads and parse source packages at build time;
 	// importer/pipeline and the compiler remain outside this layer.
-	{"engine/docs", []string{"engine/settings", "engine/docs/democheck", "format/...", "core/...", "schema", "engine/module", "engine/res", "asset", "script/abi", "script/bind", "script/bind/manifest", "script/diag", "script/parser", "script/source", "script/types"}, nil},
+	{"engine/docs", []string{"asset/trybundle", "engine/settings", "engine/docs/democheck", "format/...", "core/...", "schema", "engine/module", "engine/res", "asset", "script/abi", "script/bind", "script/bind/manifest", "script/diag", "script/parser", "script/source", "script/types"}, nil},
 	{"engine/docs/democheck", nil, nil},
 	{"sdk", []string{"core/...", "engine", "engine/module", "engine/problems", "engine/settings", "schema", "scene", "asset", "asset/...", "render", "render/host", "render/postfx", "render/shader", "modules/...", "platform/input", "script/bind", "contracts/...", "script/vm", "data"}, nil},
 	{"app/crash", []string{"core/...", "engine", "engine/recorder", "format/..."}, nil},
@@ -291,6 +299,7 @@ var fsAllowed = []string{
 	"editor/core/session",
 	"editor/core/state",
 	"editor/panels/welcome",
+	"editor/panels/remoteart", // locates built .cache/artstudio/artstudio.wasm for LAN serving
 	"script/workspace",
 	"demos/asset-hot-reload",
 }

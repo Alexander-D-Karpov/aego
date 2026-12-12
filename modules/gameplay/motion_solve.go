@@ -255,6 +255,32 @@ func (s *Service) AddDisplacement(node scene.NodeHandle, d mathx.Vec2) bool {
 	return true
 }
 
+func (s *Service) SetMoveIntent(node scene.NodeHandle, velocity mathx.Vec2) bool {
+	m, ok := scene.Get[Motion2D](s.scene, node)
+	if !ok {
+		return false
+	}
+	if m.MaxSpeed > 1e-6 {
+		dir := velocity.Scale(1 / m.MaxSpeed)
+		if dir.Len() > 1 {
+			dir = dir.Normalized()
+		}
+		m.MoveDir(dir)
+	} else {
+		m.MoveDir(mathx.Vec2{})
+	}
+	return true
+}
+
+func (s *Service) ClearMoveIntent(node scene.NodeHandle) bool {
+	m, ok := scene.Get[Motion2D](s.scene, node)
+	if !ok {
+		return false
+	}
+	m.MoveDir(mathx.Vec2{})
+	return true
+}
+
 func (s *Service) stepOne(h scene.NodeHandle, c *Motion2D) {
 	if !s.scene.EffectiveEnabled(h) {
 		c.st.disp = mathx.Vec2{}
@@ -312,10 +338,10 @@ func (s *Service) stepOne(h scene.NodeHandle, c *Motion2D) {
 		v, jumped = s.platformer(c, v, dt)
 	}
 	if st.dashLeft > 0 {
-		v = st.dashVel
 		if c.Mode == Platformer && c.DashGravity {
-			v = v.Sub(up.Scale(s.g * c.GravityScale * dt))
+			st.dashVel = st.dashVel.Sub(up.Scale(s.g * c.GravityScale * dt))
 		}
+		v = st.dashVel
 		st.dashLeft -= dt
 	}
 	v = v.Add(st.addVel)
@@ -466,8 +492,20 @@ func (s *Service) topDown(c *Motion2D, v mathx.Vec2, dt float32) mathx.Vec2 {
 func (s *Service) depenetrate() mathx.Vec2 {
 	p := &s.p
 	var off mathx.Vec2
-	n := s.q.Penetration(p.h, p.f, s.pen[:])
+	filter := p.f
+	filter.SkipDynamic = false
+	n := s.q.Penetration(p.h, filter, s.pen[:])
 	for _, hit := range s.pen[:n] {
+		if p.f.SkipDynamic {
+			if typ, ok := s.q.BodyType(hit.Node); ok && typ == physics2d.Dynamic {
+				// Allow contact for pushing, but stop advancing through a
+				// body that the solver could not move during the last tick.
+				if hit.Depth <= p.margin {
+					continue
+				}
+				p.f.SkipDynamic = false
+			}
+		}
 		if need := hit.Depth + p.margin - off.Dot(hit.Normal); need > 0 {
 			off = off.Add(hit.Normal.Scale(need))
 		}

@@ -1,0 +1,18 @@
+controller version=1 {
+  entry="Run"
+  param "Speed" kind=float default=3 {}
+  param "Grounded" kind=bool default=true {}
+  param "Stance" kind=int default=0 {}
+  param "Attack" kind=trigger {}
+  state "Run" clip=asset("ae900000000000000000000000000b10") {}
+  state "Idle" {}
+  state "Attack" clip=asset("aef83900000000000000000000000003") {}
+  state "Jump" clip=asset("ae900000000000000000000000000b12") {}
+  transition "any" to="Attack" interrupt=true { cond "Attack" {} }
+  transition "Run" to="Attack" { cond "Stance" op=eq value=1 {} }
+  transition "Idle" to="Run" duration=0.2 { cond "Speed" op=gt value=0.1 {} }
+  transition "Run" to="Idle" duration=0.2 { cond "Speed" op=le value=0.1 {} }
+  transition "any" to="Jump" interrupt=true { cond "Grounded" op=eq value=false {} }
+  transition "Jump" to="Idle" duration=0.1 { cond "Grounded" {} }
+  transition "Attack" to="Run" exitTime=1 duration=0.1 {}
+}

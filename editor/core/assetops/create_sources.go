@@ -11,10 +11,7 @@ import (
 	"aego/editor/core/context"
 )
 
-// CreateSources is a creation-only capability. Every imported source must have
-// explicit metadata, so callers can prepare stable cross-asset references
-// before publication. Validation, import rollback and crash recovery remain in
-// the existing Pipeline.ApplySources implementation.
+// CreateSources requires explicit metadata for stable references; Pipeline.ApplySources handles validation, rollback and recovery.
 func (o *Ops) CreateSources(ctx *context.Editor, edits []pipeline.SourceEdit) ([]ids.AssetID, error) {
 	if ctx == nil || ctx.Pipeline == nil || len(edits) == 0 || len(edits) > 128 {
 		return nil, fmt.Errorf("asset creation requires 1–128 source files and a project pipeline")
@@ -73,8 +70,7 @@ func (o *Ops) CreateSources(ctx *context.Editor, edits []pipeline.SourceEdit) ([
 	if err := step.applyCreatedSources(ctx, false); err != nil {
 		return nil, err
 	}
-	// ApplySources updates metadata entries to their actual imported bytes. Keep
-	// those exact bytes in the single history entry for the next Undo/Redo guard.
+	// Keep the actual imported metadata bytes in the Undo/Redo guard.
 	o.record([]FileOp{step})
 	return created, nil
 }
@@ -128,11 +124,9 @@ func (f FileOp) applyCreatedSources(ctx *context.Editor, back bool) error {
 	if ctx.Docs != nil {
 		for rel, id := range f.createdAssets {
 			if back {
-				// Dirty documents were rejected before any publication. Close only
-				// these clean views after the coherent delete has committed.
+				// Dirty documents were rejected; close clean views only after the delete commits.
 				if err := ctx.Docs.CloseAsset(id, false); err != nil {
-					// Publication is already committed. Keep any view that acquired
-					// an edit in a host callback, and keep this undo entry coherent.
+					// Publication is committed; retain views edited by callbacks and keep Undo coherent.
 					ctx.Notify(context.LevelWarn, err.Error())
 				}
 				if script := ctx.Docs.Script(rel); script != nil {

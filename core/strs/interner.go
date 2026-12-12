@@ -1,5 +1,10 @@
 package strs
 
+import (
+	"maps"
+	"slices"
+)
+
 type StringID uint32
 
 const Empty StringID = 0
@@ -40,4 +45,9 @@ func (i *Interner) String(id StringID) string {
 
 func (i *Interner) Len() int {
 	return len(i.table)
+}
+
+// Clone preserves existing IDs and isolates subsequent additions.
+func (i *Interner) Clone() *Interner {
+	return &Interner{index: maps.Clone(i.index), table: slices.Clone(i.table)}
 }

@@ -105,12 +105,13 @@ func (frameSystem) Run(ctx *engine.Context) {
 	if s == nil {
 		return
 	}
-	ck := Clock{Dt: ctx.Unscaled, Next: ctx.Tick + 1}
+	ck := Clock{Dt: ctx.Unscaled, Next: ctx.Tick + 1, Barrier: ctx.Barrier}
 	if t := ctx.Time; t != nil {
 		r := t.Span(clock.Real)
 		ck.Real, ck.Dt = r.Elapsed, r.Delta
 		ck.Game = t.Span(clock.Game).Elapsed
 		ck.Next = t.Tick() + 1
+		ck.Barrier = t.Barrier()
 	}
 	s.Frame(ctx.Input(), ck)
 }

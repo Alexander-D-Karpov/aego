@@ -163,8 +163,7 @@ func (m *Module) Preview(res asset.Resolver, id ids.AssetID, loop bool) error {
 }
 
 func (m *Module) previewClip(c *Clip, loop bool) error {
-	// Validate before stopping the current preview: a cached decoded memory
-	// clip may no longer correspond to the publicly exposed source bytes.
+	// Validate cached PCM against exposed source bytes before stopping the current preview.
 	var snapshot asset.AudioArtifact
 	var digest [sha256.Size]byte
 	hasArtifact := c.Art != nil
@@ -180,8 +179,7 @@ func (m *Module) previewClip(c *Clip, loop bool) error {
 		return ErrPreviewSeekSourceChanged
 	}
 	if c.Mem != nil && !c.proof.valid {
-		// Without a decode-time proof, a hash first taken at Play cannot prove
-		// that cached PCM was produced from these encoded bytes.
+		// A Play-time hash cannot prove cached PCM matches the source without a decode-time proof.
 		guard = false
 	}
 	if err := m.StopPreview(); err != nil {
@@ -223,9 +221,7 @@ func (m *Module) previewClip(c *Clip, loop bool) error {
 	return nil
 }
 
-// StopPreview relinquishes ownership only after Stop has been queued, or the
-// voice is already dead. If the bounded queue is full the caller can retry;
-// a live stream is not cancelled while its voice is still playing.
+// StopPreview retains ownership and live streams until Stop is queued or the voice ends; retry if the queue is full.
 func (m *Module) StopPreview() error {
 	m.cancelStreamSeekPreparation()
 	m.reconcileStreamSeek()
@@ -274,9 +270,7 @@ func (m *Module) bumpPreviewEpoch() {
 	}
 }
 
-// PreviewEpoch changes when accepted preview ownership/commands or output
-// reopen change. It is read on the module owner thread. The saturated value
-// ^uint64(0) cannot guard asynchronous work and must be treated as stale.
+// PreviewEpoch tracks accepted preview changes and reopen on the owner thread; the saturated value cannot guard async work.
 func (m *Module) PreviewEpoch() uint64 {
 	if m == nil {
 		return ^uint64(0)
@@ -288,9 +282,7 @@ func (m *Module) PreviewClip() ids.AssetID {
 	return m.previewID
 }
 
-// PreviewSourceMatches checks whether a displayed clip has the same in-memory
-// source bytes and layout as the current preview, even for a private preview
-// with different import settings. It does not check the disk or provide CAS.
+// PreviewSourceMatches compares in-memory bytes and layout, including private previews; it does not check disk or provide CAS.
 func (m *Module) PreviewSourceMatches(c *Clip) bool {
 	if m == nil || m.mixer == nil || !m.mixer.Live(m.preview) || c == nil || c.ID != m.previewID ||
 		m.previewArtifact == nil || !m.previewGuard || c.Art == nil {
@@ -316,10 +308,7 @@ func (m *Module) PreviewPosition() (float32, bool) {
 	return position, true
 }
 
-// PreviewMemorySeekRange returns the exclusive playable frame bound and sample
-// rate of the current memory preview. Streamed previews are not seekable by
-// this API. The frame coordinates refer to the decoded (possibly resampled)
-// memory, not necessarily to the original asset's sample rate.
+// PreviewMemorySeekRange returns the exclusive frame bound and rate of decoded memory, possibly resampled; streams are excluded.
 func (m *Module) PreviewMemorySeekRange() (frames int64, rate int, ok bool) {
 	if m == nil || m.mixer == nil || !m.mixer.Live(m.preview) || m.previewRate <= 0 || m.previewFrames <= 0 {
 		return 0, 0, false
@@ -327,10 +316,7 @@ func (m *Module) PreviewMemorySeekRange() (frames int64, rate int, ok bool) {
 	return min(m.previewFrames, 1<<53+1), m.previewRate, true
 }
 
-// SeekPreviewMemory queues a frame position for the current memory preview,
-// without affecting scene/game voices or its paused state. A nil error means
-// the command was accepted by the bounded queue, not that it has reached the
-// mixer or that previously buffered output has drained.
+// SeekPreviewMemory queues a frame without affecting game voices or pause; nil means queued, not applied or drained.
 func (m *Module) SeekPreviewMemory(frame int64) error {
 	frames, _, ok := m.PreviewMemorySeekRange()
 	if !ok {
@@ -346,9 +332,7 @@ func (m *Module) SeekPreviewMemory(frame int64) error {
 	return nil
 }
 
-// SetPreviewPaused queues a pause or resume for the preview voice only. The
-// state represents an accepted command, not confirmation that previously
-// buffered output has drained. Scene and game voices are unaffected.
+// SetPreviewPaused queues preview-only pause or resume; acceptance does not confirm buffered output has drained.
 func (m *Module) SetPreviewPaused(paused bool) error {
 	m.reconcileStreamSeek()
 	if m.streamSeek.pending != nil {
@@ -380,9 +364,7 @@ func (m *Module) PreviewPaused() bool {
 	return m.mixer != nil && m.mixer.Live(m.preview) && m.previewPaused
 }
 
-// Clip returns the source for editor inspection. If a memory clip was already
-// decoded for game playback without an editor proof, it decodes a separate
-// cached view rather than replacing memory used by live game voices.
+// Clip decodes a separate cached editor view when game PCM lacks proof, preserving memory used by live voices.
 func (m *Module) Clip(res asset.Resolver, id ids.AssetID) (*Clip, error) {
 	return m.clipMode(res, id, true)
 }

@@ -1,0 +1,8 @@
+scene version=1 {
+  node "30deecd9e766e8523a723491eb712240" name="Biomes" {
+    component "engine.Script" { script "game.demo.Biomes" enabled=true {  } }
+  }
+  node "8533904e87a5c8a9d4806aa1dfa87854" name="Camera" {
+    component "engine.Camera2D" { zoom=48 clearColor=#102335ff scale=fitVirtual virtual=[960,540] active=true }
+  }
+}

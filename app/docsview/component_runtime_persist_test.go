@@ -46,7 +46,7 @@ func TestComponentContractPersistWaitsForDelayedWorker(t *testing.T) {
 				selected := target == "action" && phase == "action" ||
 					target == "initial reset" && phase == "reset" && resets == 1 ||
 					target == "final reset" && phase == "reset" && resets == 2
-				if !selected {
+				if !selected || held {
 					return
 				}
 				jobs := a.e.Jobs()

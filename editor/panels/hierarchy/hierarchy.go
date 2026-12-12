@@ -477,11 +477,21 @@ func (p *Panel) prefabItems(f *services.Frame, d *document.SceneDocument) {
 		}
 		widgets.Separator(ui)
 		touched := live && info.Touched(p.menuNode)
-		for i, t := range pf.Targets(d, p.menuNode) {
+		targets := pf.Targets(d, p.menuNode)
+		nodeTargets := targets
+		placements := pf.PlacementTargets(d, p.menuNode)
+		if len(placements) > 0 {
+			nodeTargets = placements
+		}
+		for i, t := range nodeTargets {
 			ui.PushIDInt(i)
-			if widgets.MenuItemIcon(ui, i18n.Tr("editor.hierarchy.apply_node_to", "Apply Node to {name}", i18n.Str("name", t.Name)), "", "prefab.apply", touched, false) {
+			if widgets.MenuItemIcon(ui, i18n.Tr("editor.hierarchy.apply_node_to", "Apply Node to {name}", i18n.Str("name", t.Name)), "", "prefab.apply", touched || len(placements) > 0, false) {
 				p.report(pf.Apply(d, prefabs.Change{Node: p.menuNode, Level: prefabs.LevelNode, Nearest: t.Nearest}))
 			}
+			ui.PopID()
+		}
+		for i, t := range targets {
+			ui.PushIDInt(i + len(nodeTargets))
 			if widgets.MenuItemIcon(ui, i18n.Tr("editor.hierarchy.apply_all_to", "Apply All to {name}", i18n.Str("name", t.Name)), "", "prefab.apply", live, false) {
 				p.report(pf.Apply(d, prefabs.Change{Node: p.menuNode, Level: prefabs.LevelAll, Nearest: t.Nearest}))
 			}

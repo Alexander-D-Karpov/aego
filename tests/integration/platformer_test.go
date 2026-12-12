@@ -92,11 +92,16 @@ func copyExample(t testing.TB, name string) string {
 
 func openAt(t testing.TB, root string, mods ...sdk.Module) *run.App {
 	t.Helper()
+	return openAtFrameRate(t, root, 60, mods...)
+}
+
+func openAtFrameRate(t testing.TB, root string, fps int, mods ...sdk.Module) *run.App {
+	t.Helper()
 	p, err := project.Load(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	app, err := run.Open(p, run.Config{Headless: true, FrameTime: 1.0 / 60, Seed: 42, Logger: log.Nop(), ScenePath: filepath.Join(root, "scenes", "main.aescene")}, mods...)
+	app, err := run.Open(p, run.Config{Headless: true, FrameTime: 1.0 / float64(fps), Seed: 42, Logger: log.Nop(), ScenePath: filepath.Join(root, "scenes", "main.aescene")}, mods...)
 	if err != nil {
 		t.Fatal(err)
 	}

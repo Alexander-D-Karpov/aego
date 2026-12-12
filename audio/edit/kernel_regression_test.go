@@ -29,8 +29,7 @@ func (r *failingKernelReader) ReadFrames(context.Context, int64, int) ([]float32
 	return nil, errors.New("synthetic decoder failed")
 }
 
-// A synthetic float PCM fixture opened read-only for each bounded request.
-// This is not an OGG/WAV decoder or a test of OS-level source guards.
+// fileKernelReader opens synthetic float PCM read-only; it does not test codecs or OS source guards.
 type fileKernelReader struct{ path string }
 
 func (r fileKernelReader) ReadFrames(ctx context.Context, start int64, frames int) ([]float32, error) {

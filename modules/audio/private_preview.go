@@ -13,25 +13,18 @@ import (
 	"aego/core/ids"
 )
 
-// MaxPrivatePreviewPayloadBytes bounds a private WAV or OGG payload before its
-// AEAU header, without permitting an unbounded snapshot allocation.
+// MaxPrivatePreviewPayloadBytes bounds the private WAV/OGG payload before its AEAU header.
 const MaxPrivatePreviewPayloadBytes = 64 << 20
 
 const maxPrivatePreviewBytes = MaxPrivatePreviewPayloadBytes + 512
 
-// PreparedPreview owns one private decoded generation and its intended mixer
-// rate. Its contents are not exposed through the shared asset cache.
+// PreparedPreview owns a private decoded generation and mixer rate outside the shared asset cache.
 type PreparedPreview struct {
 	clip *Clip
 	rate int
 }
 
-// PreviewArtifact plays an owned snapshot of a private WAV or OGG artifact without
-// inserting it into any shared asset or clip cache. The caller must not mutate
-// raw until this call returns, and must separately check the authoring
-// generation, disk inputs and cancellation before starting playback. This is
-// not asset publication, persistence, or protection from later external edits.
-// Like Preview, it is called on the audio module's owner thread.
+// PreviewArtifact plays a private WAV/OGG snapshot on the owner thread; keep raw immutable and guard generation, disk and cancellation before playback.
 func (m *Module) PreviewArtifact(id ids.AssetID, raw []byte, loop bool) error {
 	if id.IsZero() {
 		return errNoClip
@@ -46,12 +39,7 @@ func (m *Module) PreviewArtifact(id ids.AssetID, raw []byte, loop bool) error {
 	return m.PreviewPrepared(prepared, loop)
 }
 
-// PreparePreviewArtifact copies and decodes a bounded artifact without touching
-// a Module, mixer or shared cache, so a worker may prepare it away from the UI
-// thread. The caller must not mutate raw until this call returns. Cancellation
-// is cooperative: a decoder, allocation or resample already in progress cannot
-// be interrupted. A caller must check authoring and source generations before
-// asking a Module to play the result.
+// PreparePreviewArtifact copies and decodes without Module, mixer or cache; keep raw immutable, recheck generations and expect cooperative cancellation.
 func PreparePreviewArtifact(ctx context.Context, id ids.AssetID, raw []byte, rate int) (*PreparedPreview, error) {
 	if ctx == nil {
 		return nil, errors.New("audio: private preview needs a context")
@@ -120,9 +108,7 @@ func PreparePreviewArtifact(ctx context.Context, id ids.AssetID, raw []byte, rat
 	return &PreparedPreview{clip: c, rate: rate}, nil
 }
 
-// PreviewPrepared queues an already prepared private clip on the module owner
-// thread. A reopened output with a different sample rate rejects the old
-// generation before stopping any existing voice.
+// PreviewPrepared queues a private clip on the owner thread, rejecting stale output rates before stopping existing voices.
 func (m *Module) PreviewPrepared(prepared *PreparedPreview, loop bool) error {
 	if m == nil || m.mixer == nil {
 		return errNoOutput

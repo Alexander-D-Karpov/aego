@@ -24,6 +24,12 @@ type Command interface {
 	Merge(next Command) bool
 }
 
+// TransitionCommand prepares standalone external Undo/Redo; its result reports publication, and false must precede history-changing callbacks.
+type TransitionCommand interface {
+	PrepareUndo(Target) (func() (bool, error), error)
+	PrepareRedo(Target) (func() (bool, error), error)
+}
+
 type Recorder interface {
 	Record(cs *module.ChangeSet, undo bool)
 }
@@ -34,30 +40,43 @@ type entry struct {
 	seq   uint64
 }
 
+func (e entry) hasGroupedTransition() bool {
+	if len(e.cmds) < 2 {
+		return false
+	}
+	for _, c := range e.cmds {
+		if _, ok := c.(TransitionCommand); ok {
+			return true
+		}
+	}
+	return false
+}
+
 type subscriber struct {
 	id uint64
 	fn func()
 }
 
 type History struct {
-	target    Target
-	undo      []entry
-	redo      []entry
-	seq       uint64
-	base      uint64
-	saved     uint64
-	savedLost bool
-	limit     int
-	tx        *Transaction
-	subs      []subscriber
-	nextSub   uint64
-	locked    string
-	mode      Mode
-	changed   func(*module.ChangeSet)
-	cs        module.ChangeSet
-	ver       uint64
-	guard     Guard
-	filter    Filter
+	target        Target
+	undo          []entry
+	redo          []entry
+	seq           uint64
+	base          uint64
+	saved         uint64
+	savedLost     bool
+	limit         int
+	tx            *Transaction
+	subs          []subscriber
+	nextSub       uint64
+	locked        string
+	mode          Mode
+	changed       func(*module.ChangeSet)
+	cs            module.ChangeSet
+	ver           uint64
+	guard         Guard
+	filter        Filter
+	transitioning bool
 }
 
 type Guard interface {
@@ -147,11 +166,11 @@ func (h *History) Locked() (string, bool) {
 }
 
 func (h *History) CanUndo() bool {
-	return h.tx == nil && h.locked == "" && len(h.undo) > 0
+	return h.tx == nil && !h.transitioning && h.locked == "" && len(h.undo) > 0
 }
 
 func (h *History) CanRedo() bool {
-	return h.tx == nil && h.locked == "" && len(h.redo) > 0
+	return h.tx == nil && !h.transitioning && h.locked == "" && len(h.redo) > 0
 }
 
 func (h *History) InTransaction() bool {
@@ -178,6 +197,49 @@ func (h *History) Exec(c Command) error {
 }
 
 func (h *History) push(e entry) {
+	h.appendEntry(e)
+	h.notify()
+	h.publish(e.cmds, false)
+}
+
+// ExecTransition installs a standalone external edit before its publication callbacks.
+// A failed pre-publication write restores the previous checkpoint and redo branch.
+func (h *History) ExecTransition(c interface {
+	Command
+	TransitionCommand
+}) error {
+	if h.locked != "" || h.tx != nil || h.transitioning || h.filter != nil || h.mode != ModeDocument {
+		return errs.New(errs.EditorHistory, "external edit requires an unlocked document history")
+	}
+	h.transitioning = true
+	defer func() { h.transitioning = false }()
+	version := h.ver
+	h.before()
+	defer h.after()
+	run, err := c.PrepareRedo(h.target)
+	if err != nil {
+		return err
+	}
+	if run == nil || h.ver != version || h.tx != nil || h.locked != "" || h.filter != nil {
+		return errs.New(errs.EditorHistory, "history changed while preparing an external edit")
+	}
+	undo, redo, base, seq, lost := h.undo, h.redo, h.base, h.seq, h.savedLost
+	e := entry{label: c.Label(), cmds: []Command{c}}
+	h.appendEntry(e)
+	committed, err := run()
+	if !committed {
+		h.undo, h.redo, h.base, h.seq, h.savedLost = undo, redo, base, seq, lost
+		if err == nil {
+			return errs.New(errs.EditorHistory, "external edit was not published")
+		}
+		return err
+	}
+	h.publish(e.cmds, false)
+	h.notify()
+	return err
+}
+
+func (h *History) appendEntry(e entry) {
 	h.seq++
 	e.seq = h.seq
 	for _, r := range h.redo {
@@ -191,8 +253,6 @@ func (h *History) push(e entry) {
 		h.base = h.undo[over-1].seq
 		h.undo = append([]entry(nil), h.undo[over:]...)
 	}
-	h.notify()
-	h.publish(e.cmds, false)
 }
 
 func (h *History) Undo() error {
@@ -202,11 +262,22 @@ func (h *History) Undo() error {
 	if h.tx != nil {
 		return errs.New(errs.EditorHistory, "cannot undo inside an open transaction")
 	}
+	if h.transitioning {
+		return errs.New(errs.EditorHistory, "cannot undo during a history transition")
+	}
 	n := len(h.undo)
 	if n == 0 {
 		return nil
 	}
 	e := h.undo[n-1]
+	if e.hasGroupedTransition() {
+		return errs.New(errs.EditorHistory, "external history transition cannot be grouped")
+	}
+	if len(e.cmds) == 1 {
+		if c, ok := e.cmds[0].(TransitionCommand); ok {
+			return h.transition(e, c, false)
+		}
+	}
 	h.undo[n-1] = entry{}
 	h.undo = h.undo[:n-1]
 	var first error
@@ -230,11 +301,22 @@ func (h *History) Redo() error {
 	if h.tx != nil {
 		return errs.New(errs.EditorHistory, "cannot redo inside an open transaction")
 	}
+	if h.transitioning {
+		return errs.New(errs.EditorHistory, "cannot redo during a history transition")
+	}
 	n := len(h.redo)
 	if n == 0 {
 		return nil
 	}
 	e := h.redo[n-1]
+	if e.hasGroupedTransition() {
+		return errs.New(errs.EditorHistory, "external history transition cannot be grouped")
+	}
+	if len(e.cmds) == 1 {
+		if c, ok := e.cmds[0].(TransitionCommand); ok {
+			return h.transition(e, c, true)
+		}
+	}
 	h.redo[n-1] = entry{}
 	h.redo = h.redo[:n-1]
 	var first error
@@ -249,6 +331,75 @@ func (h *History) Redo() error {
 	h.publish(e.cmds, false)
 	h.notify()
 	return first
+}
+
+// Move the standalone step before callbacks; restore it on pre-publication failure without undoing callback work.
+func (h *History) transition(e entry, c TransitionCommand, redo bool) error {
+	h.transitioning = true
+	defer func() { h.transitioning = false }()
+	version := h.ver
+	h.before()
+	after := false
+	defer func() {
+		if !after {
+			h.after()
+		}
+	}()
+	var prepare func(Target) (func() (bool, error), error)
+	if redo {
+		prepare = c.PrepareRedo
+	} else {
+		prepare = c.PrepareUndo
+	}
+	run, err := prepare(h.target)
+	stack := h.undo
+	if redo {
+		stack = h.redo
+	}
+	if err != nil {
+		return err
+	}
+	if run == nil || h.ver != version || h.tx != nil || len(stack) == 0 || stack[len(stack)-1].seq != e.seq {
+		return errs.New(errs.EditorHistory, "history changed while preparing a transition")
+	}
+	if redo {
+		h.redo[len(h.redo)-1] = entry{}
+		h.redo = h.redo[:len(h.redo)-1]
+		h.undo = append(h.undo, e)
+	} else {
+		h.undo[len(h.undo)-1] = entry{}
+		h.undo = h.undo[:len(h.undo)-1]
+		h.redo = append(h.redo, e)
+	}
+	committed, runErr := run()
+	if !committed {
+		// A failed publication must not have invoked history-changing callbacks.
+		stack = h.redo
+		if redo {
+			stack = h.undo
+		}
+		if h.ver != version || h.tx != nil || len(stack) == 0 || stack[len(stack)-1].seq != e.seq {
+			return errs.New(errs.EditorHistory, "history changed before a transition was published")
+		}
+		if redo {
+			h.undo[len(h.undo)-1] = entry{}
+			h.undo = h.undo[:len(h.undo)-1]
+			h.redo = append(h.redo, e)
+		} else {
+			h.redo[len(h.redo)-1] = entry{}
+			h.redo = h.redo[:len(h.redo)-1]
+			h.undo = append(h.undo, e)
+		}
+		if runErr == nil {
+			return errs.New(errs.EditorHistory, "history transition was not published")
+		}
+		return runErr
+	}
+	h.after()
+	after = true
+	h.publish(e.cmds, !redo)
+	h.notify()
+	return runErr
 }
 
 func (h *History) Labels(n int) (undo, redo []string) {

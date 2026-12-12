@@ -7,10 +7,7 @@ import (
 	"runtime"
 )
 
-// WriteAtomic writes a complete temporary file before publishing it with a
-// rename. On native systems it flushes the temporary file before publication.
-// This does not sync the containing directory, provide a compare-and-swap, or
-// guarantee power-loss durability of the renamed directory entry.
+// WriteAtomic flushes a temporary file before rename on native systems; it is not CAS and does not guarantee directory power-loss durability.
 func WriteAtomic(abs string, data []byte) error {
 	dir := filepath.Dir(abs)
 	if err := os.MkdirAll(dir, 0o755); err != nil {

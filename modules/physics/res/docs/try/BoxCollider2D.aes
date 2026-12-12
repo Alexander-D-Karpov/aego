@@ -1,12 +1,20 @@
 package demo
 
-import "aego/physics"
+import (
+    "aego/debug"
+    "aego/input"
+    "aego/physics"
+)
 
-// Begin just above the floor, moving down. Collider restitution changes the
-// actual contact response; gravity is disabled so the stopped baseline holds.
 script Impact {
     func Ready() {
         body := node.Get<Body2D>()
-        body.SetVelocity(Vec2{0, 15})
+        body.SetVelocity(Vec2{6, 15})
+    }
+
+    func Update(dt float) {
+        if input.KeyPressed(input.KeyG) { node.Get<Body2D>().SetVelocity(Vec2{8, 0}) }
+        if input.KeyPressed(input.KeyI) { node.Get<Body2D>().ApplyImpulse(Vec2{2, -5}) }
+        debug.Shape(node, "physics.BoxCollider2D", Color{1, 0.8, 0.35, 1})
     }
 }

@@ -3,10 +3,8 @@
 package docsview
 
 import (
-	"bytes"
+	"aego/engine/docs/democheck"
 	"encoding/json"
-	"math"
-	"reflect"
 	"runtime"
 	"strings"
 	"testing"
@@ -83,12 +81,13 @@ func runComponentContractRuntimeObservables(t *testing.T, hooks componentRuntime
 				t.Fatal(reply.Error)
 			}
 			var cycle persistCycleEvents
+			var warning *warningCheck
 			collect := func() {
 				t.Helper()
 				if component.ID == "save.Persist" {
 					cycle.record(a.lines)
 				}
-				if failures := errorsOf(a); len(failures) != 0 {
+				if failures := errorsExcept(a, warning); len(failures) != 0 {
 					t.Fatal(failures)
 				}
 			}
@@ -173,9 +172,33 @@ func runComponentContractRuntimeObservables(t *testing.T, hooks componentRuntime
 					}
 					return result.Observables
 				}
-				before := inspect()
+				original := inspect()
+				before := original
+				for _, edit := range action.Setup {
+					field, ok := strings.CutPrefix(edit.Field, component.ID+".")
+					if !ok {
+						t.Fatalf("invalid setup field %s", edit.Field)
+					}
+					req, err := json.Marshal(map[string]any{"component": component.ID, "field": field, "value": edit.Value})
+					if err != nil {
+						t.Fatal(err)
+					}
+					if r := a.Call("set", req); r.Error != "" {
+						t.Fatal(r.Error)
+					}
+					advance(warmup, nil)
+				}
+				if len(action.Setup) > 0 {
+					before = inspect()
+				}
 				beginCycle("action")
-				if action.ScriptToggle != nil {
+				warning = &warningCheck{message: action.ExpectedWarning}
+				if action.Author != "" {
+					req, _ := json.Marshal(map[string]string{"operation": action.Author})
+					if r := a.Call("tileAuthor", req); r.Error != "" {
+						t.Fatal(action.ID, r.Error)
+					}
+				} else if action.ScriptToggle != nil {
 					req, err := json.Marshal(action.ScriptToggle)
 					if err != nil {
 						t.Fatal(err)
@@ -210,17 +233,21 @@ func runComponentContractRuntimeObservables(t *testing.T, hooks componentRuntime
 					advance(frames, action.Keys)
 				}
 				waitCycle("action")
+				if warning.message != "" && !warning.seen {
+					t.Fatalf("missing warning: %s", warning.message)
+				}
+				warning = nil
 				after := inspect()
 				for _, expect := range action.Expected {
 					got, gotOK := after[expect.Observable]
 					old, oldOK := before[expect.Observable]
 					actualJSON, _ := json.Marshal(got)
 					baselineJSON, _ := json.Marshal(old)
-					if !gotOK || !oldOK || !runtimeEqual(actualJSON, expect.Equals, expect.Tolerance) {
-						t.Errorf("%s: got %s, want %s (tolerance %g)", expect.Observable, actualJSON, expect.Equals, expect.Tolerance)
+					if !gotOK || !oldOK || !democheck.MatchesObservable(actualJSON, expect.Equals, expect.Tolerance) {
+						t.Errorf("%s: %s: got %s, want %s (tolerance %g)", action.ID, expect.Observable, actualJSON, expect.Equals, expect.Tolerance)
 					}
-					if expect.Changes && runtimeEqual(actualJSON, baselineJSON, expect.Tolerance) {
-						t.Errorf("%s did not change", expect.Observable)
+					if expect.Changes && democheck.MatchesObservable(actualJSON, baselineJSON, expect.Tolerance) {
+						t.Errorf("%s: %s did not change", action.ID, expect.Observable)
 					}
 				}
 				reset()
@@ -228,33 +255,12 @@ func runComponentContractRuntimeObservables(t *testing.T, hooks componentRuntime
 				for _, expect := range action.Expected {
 					got, ok := restored[expect.Observable]
 					actualJSON, _ := json.Marshal(got)
-					baselineJSON, _ := json.Marshal(before[expect.Observable])
-					if !ok || !runtimeEqual(actualJSON, baselineJSON, expect.Tolerance) {
+					baselineJSON, _ := json.Marshal(original[expect.Observable])
+					if !ok || !democheck.MatchesObservable(actualJSON, baselineJSON, expect.Tolerance) {
 						t.Errorf("Reset did not restore %s: %s != %s", expect.Observable, actualJSON, baselineJSON)
 					}
 				}
 			}
 		})
 	}
-}
-
-func runtimeEqual(a, b json.RawMessage, tolerance float64) bool {
-	if !json.Valid(a) || !json.Valid(b) {
-		return false
-	}
-	var x, y any
-	left, right := json.NewDecoder(bytes.NewReader(a)), json.NewDecoder(bytes.NewReader(b))
-	left.UseNumber()
-	right.UseNumber()
-	if left.Decode(&x) != nil || right.Decode(&y) != nil {
-		return false
-	}
-	if xn, ok := x.(json.Number); ok && tolerance > 0 {
-		if yn, ok := y.(json.Number); ok {
-			xf, xe := xn.Float64()
-			yf, ye := yn.Float64()
-			return xe == nil && ye == nil && math.Abs(xf-yf) <= tolerance
-		}
-	}
-	return reflect.DeepEqual(x, y)
 }

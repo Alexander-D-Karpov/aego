@@ -17,26 +17,29 @@ import (
 )
 
 type request struct {
-	Scene        string            `json:"scene"`
-	Select       string            `json:"select"`
-	Code         string            `json:"code"`
-	Prefabs      map[string]string `json:"prefabs"`
-	Artifacts    []byte            `json:"artifacts"`
-	Component    string            `json:"component"`
-	Field        string            `json:"field"`
-	Script       string            `json:"script"`
-	Enabled      *bool             `json:"enabled"`
-	Value        json.RawMessage   `json:"value"`
-	Fields       []string          `json:"fields"`
-	Dependencies []string          `json:"dependencies"`
-	Node         string            `json:"node"`
-	Theme        string            `json:"theme"`
-	Lang         string            `json:"lang"`
-	Frames       int               `json:"frames"`
-	Keys         []string          `json:"keys"`
+	Operation     string            `json:"operation"`
+	Scene         string            `json:"scene"`
+	Select        string            `json:"select"`
+	Code          string            `json:"code"`
+	Prefabs       map[string]string `json:"prefabs"`
+	Artifacts     []byte            `json:"artifacts"`
+	Component     string            `json:"component"`
+	Field         string            `json:"field"`
+	Script        string            `json:"script"`
+	Enabled       *bool             `json:"enabled"`
+	Value         json.RawMessage   `json:"value"`
+	Fields        []string          `json:"fields"`
+	Dependencies  []string          `json:"dependencies"`
+	Node          string            `json:"node"`
+	Theme         string            `json:"theme"`
+	Lang          string            `json:"lang"`
+	Frames        int               `json:"frames"`
+	FramesPerDraw int               `json:"framesPerDraw"`
+	Keys          []string          `json:"keys"`
 }
 
 type Reply struct {
+	Events     []TryEvent        `json:"events,omitempty"`
 	Text       string            `json:"text,omitempty"`
 	Values     map[string]string `json:"values,omitempty"`
 	Error      string            `json:"error,omitempty"`
@@ -73,6 +76,27 @@ func (a *App) Call(method string, payload []byte) Reply {
 		if err == nil {
 			err = s.Load([]byte(req.Scene), req.Select)
 		}
+	case "unload":
+		a.events.clear()
+		a.cancelControlAdvance()
+		a.control.Enabled = false
+		a.discardDocumentText()
+		a.game.Release()
+		s.Unload()
+		a.scripts.mods = nil
+		a.lines = nil
+		*a.clip = docsession.Clipboard{}
+		err = playmods.MountTry(a.loader, nil)
+	case "tileAuthor":
+		err = a.tileAuthor(req.Operation)
+	case "restart":
+		err = s.Restart()
+	case "step":
+		if !s.State().Paused {
+			err = fmt.Errorf("pause the simulation before stepping")
+		} else {
+			s.Controller().StepFixed()
+		}
 	case "reset":
 		err = s.Reset()
 	case "theme":
@@ -96,12 +120,14 @@ func (a *App) Call(method string, payload []byte) Reply {
 	case "set":
 		value := bytes.TrimSpace(req.Value)
 		if len(value) == 0 || bytes.Equal(value, []byte("null")) {
-			err = fmt.Errorf("set needs a number, string or string-list value")
+			err = fmt.Errorf("set needs a typed property value")
 		} else if value[0] == '"' {
 			var text string
 			if err = json.Unmarshal(value, &text); err == nil {
 				err = s.SetString(req.Component, req.Field, text)
 			}
+		} else if (value[0] == '{' || value[0] == '[') && s.CompoundField(req.Component, req.Field) {
+			err = s.SetCompound(req.Component, req.Field, value)
 		} else if value[0] == '[' {
 			// A bounded raw JSON budget also limits allocations before decoding.
 			if len(value) > docsession.MaxStringListBytes*8 {
@@ -114,6 +140,26 @@ func (a *App) Call(method string, payload []byte) Reply {
 			}
 			if len(entries) > docsession.MaxStringListItems {
 				err = fmt.Errorf("string list exceeds its item budget")
+				break
+			}
+			if len(entries) > 0 && entries[0][0] != '"' {
+				if len(entries) > 4 {
+					err = fmt.Errorf("numeric vector exceeds four coordinates")
+					break
+				}
+				coords := make([]float32, len(entries))
+				for i, entry := range entries {
+					if bytes.Equal(entry, []byte("null")) {
+						err = fmt.Errorf("coordinates must be numbers")
+						break
+					}
+					if err = json.Unmarshal(entry, &coords[i]); err != nil {
+						break
+					}
+				}
+				if err == nil {
+					err = s.SetCoordinates(req.Component, req.Field, coords)
+				}
 				break
 			}
 			values := make([]string, len(entries))
@@ -130,6 +176,8 @@ func (a *App) Call(method string, payload []byte) Reply {
 			if err == nil {
 				err = s.SetStringList(req.Component, req.Field, values)
 			}
+		} else if bytes.Equal(value, []byte("true")) || bytes.Equal(value, []byte("false")) {
+			err = s.SetBool(req.Component, req.Field, value[0] == 't')
 		} else {
 			var number float64
 			if err = json.Unmarshal(value, &number); err == nil {
@@ -144,7 +192,7 @@ func (a *App) Call(method string, payload []byte) Reply {
 		if req.Enabled == nil {
 			err = fmt.Errorf("control needs a boolean enabled value")
 		} else {
-			err = a.setControl(*req.Enabled)
+			err = a.setControl(*req.Enabled, req.FramesPerDraw)
 		}
 	case "viewport":
 		viewport := a.viewport
@@ -171,6 +219,8 @@ func (a *App) Call(method string, payload []byte) Reply {
 			return Reply{Error: err.Error()}
 		}
 		return Reply{Inspection: inspection}
+	case "events":
+		return Reply{Events: a.events.entries}
 	case "log":
 		out := Reply{Log: a.lines}
 		a.lines = nil
@@ -184,17 +234,18 @@ func (a *App) Call(method string, payload []byte) Reply {
 	// A document/world change must not leave a previously queued synthetic
 	// gesture pressed or continue applying it to the replacement world.
 	switch method {
-	case "load", "reset":
+	case "load", "reset", "restart":
 		a.cancelControlAdvance()
 		a.discardDocumentText()
-	case "play", "undo", "redo", "scriptEnabled", "set":
+	case "play", "undo", "redo", "scriptEnabled", "set", "tileAuthor":
 		a.cancelControlAdvance()
 		a.cancelTextInputFence()
 	case "theme", "lang":
 		a.cancelTextInputFence()
 	}
 	st := s.State()
-	return Reply{Text: string(s.Text()), Values: Values(s.Text()), State: &st}
+	text := s.Text()
+	return Reply{Text: string(text), Values: Values(text), State: &st}
 }
 
 // Values flattens a scene file into the field keys the docs scene tree uses.

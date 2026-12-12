@@ -4,11 +4,11 @@ scene version=1 {
     component "engine.SpriteRenderer" version=1 {
       sprite=asset("ae900000000000000000000000000010")
       tint=#f59e0bff
-      size=[6, 1.5]
+      size=[6, 1.1]
       order=1
     }
     component "gameplay.Lifetime" version=1 {
-      seconds=60
+      seconds=12
     }
     component "engine.Script" version=1 {
       script "game.demo.TimerDisplay" enabled=true {}
@@ -20,6 +20,18 @@ scene version=1 {
       sprite=asset("ae900000000000000000000000000010")
       tint=#374151ff
       size=[7, 2]
+    }
+  }
+  node "d6400000000000000000000000000106" name="Pulse status" enabled=true layers=1 {
+    transform { position=[0, 2] rotation=0 scale=[1, 1] }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("ae900000000000000000000000000010") tint=#94a3b8ff size=[0.45, 0.45]
+    }
+    component "engine.Script" version=1 {
+      script "game.demo.PulseStation" enabled=true {
+        Timer=node("d6400000000000000000000000000003")
+        Pulse=asset("d6400000000000000000000000000f02")
+      }
     }
   }
   node "d6400000000000000000000000000004" name="Camera" enabled=true layers=1 {

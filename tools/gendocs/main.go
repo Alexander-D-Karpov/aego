@@ -3,7 +3,9 @@ package main
 import (
 	"flag"
 	"fmt"
+	"io/fs"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -20,6 +22,33 @@ func splitList(s string) []string {
 		}
 	}
 	return out
+}
+
+func checkTryTree(root string) error {
+	count := 0
+	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() || entry.Name() != "project.aego" {
+			return nil
+		}
+		source := filepath.Dir(path)
+		if filepath.Ext(source) != ".assets" {
+			return nil
+		}
+		target, err := tryassets.Generate(source, true)
+		if err != nil {
+			return err
+		}
+		fmt.Println("gendocs:", target)
+		count++
+		return nil
+	})
+	if err == nil && count == 0 {
+		return fmt.Errorf("no Try source projects under %s", root)
+	}
+	return err
 }
 
 func main() {
@@ -49,7 +78,15 @@ func main() {
 	icons := flag.String("icons", "", "comma-separated directories with <id>.svg icons")
 	prepareTry := flag.String("prepare-try", "", "source .assets project to prepare as adjacent .aetry runtime resources")
 	checkTry := flag.Bool("check-try", false, "verify prepared Try artifacts against a fresh source import")
+	checkTree := flag.String("check-try-tree", "", "verify every .assets Try project under this directory")
 	flag.Parse()
+	if *checkTree != "" {
+		if err := checkTryTree(*checkTree); err != nil {
+			fmt.Fprintln(os.Stderr, "gendocs:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *prepareTry != "" {
 		target, err := tryassets.Generate(*prepareTry, *checkTry)
 		if err != nil {

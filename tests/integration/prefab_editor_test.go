@@ -6,7 +6,9 @@ import (
 	"testing"
 
 	"aego/asset"
+	"aego/asset/pipeline"
 	"aego/core/ids"
+	"aego/core/mathx"
 	"aego/editor/core/prefabs"
 	"aego/editor/core/templates"
 	"aego/scene/sceneio"
@@ -43,6 +45,14 @@ func TestPrefabEditorFlow(t *testing.T) {
 		t.Fatalf("instantiate: %v", err)
 	}
 	second := created[0]
+	protected, err := templates.Instantiate(ctx, tmpl, ids.NodeID{}, -1, nil)
+	if err != nil || len(protected) != 1 {
+		t.Fatalf("instantiate independent override: %v", err)
+	}
+	protectedChild := sc.ID(sc.FirstChild(sc.Handle(protected[0])))
+	if err := d.Props.Rename(nil, protectedChild, "Feet"); err != nil {
+		t.Fatal(err)
+	}
 	childName := func(root ids.NodeID) string {
 		h := sc.Handle(root)
 		return sc.Name(sc.FirstChild(h))
@@ -57,7 +67,16 @@ func TestPrefabEditorFlow(t *testing.T) {
 	if info, ok := svc.Info(d, stomp); !ok || !info.Overridden(stomp, "node", "name") {
 		t.Fatal("rename must be an override")
 	}
-	if err := svc.Apply(d, prefabs.Change{Node: stomp, Level: prefabs.LevelNode}); err != nil {
+	change := prefabs.Change{Node: stomp, Level: prefabs.LevelNode}
+	mode := ctx.Pipeline.MetaMode()
+	ctx.Pipeline.SetMetaMode(pipeline.MetaReadOnly)
+	cursorBeforeApply := d.History.Cursor()
+	applyErr := svc.Apply(d, change)
+	ctx.Pipeline.SetMetaMode(mode)
+	if applyErr == nil || d.History.Cursor() != cursorBeforeApply || childName(second) != "Stomp" {
+		t.Fatal("Apply modified the scene or history with a read-only index")
+	}
+	if err := svc.Apply(d, change); err != nil {
 		t.Fatal(err)
 	}
 	read := func() string {
@@ -73,8 +92,25 @@ func TestPrefabEditorFlow(t *testing.T) {
 	if info, _ := svc.Info(d, stomp); info.Overridden(stomp, "node", "name") {
 		t.Fatal("applied value is no longer an override")
 	}
+	// External source edits must survive an Undo attempt and leave that step available.
+	published := read()
+	cursor := d.History.Cursor()
+	path := ctx.Pipeline.Abs("prefabs/Enemy.aeprefab")
+	external := strings.Replace(published, `name="Feet"`, `name="EditedExternally"`, 1)
+	if err := os.WriteFile(path, []byte(external), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.History.Undo(); err == nil || read() != external || d.History.Cursor() != cursor || childName(second) != "Feet" {
+		t.Fatal("conflicting Undo changed the file, instance or history")
+	}
+	if err := os.WriteFile(path, []byte(published), 0644); err != nil {
+		t.Fatal(err)
+	}
 	if err := d.History.Undo(); err != nil {
 		t.Fatal(err)
+	}
+	if sc.Name(sc.Handle(protectedChild)) != "Feet" {
+		t.Fatal("Undo erased a matching local override on another instance")
 	}
 	if strings.Contains(read(), `name="Feet"`) || childName(second) != "Stomp" || childName(enemyID) != "Feet" {
 		t.Fatal("undo must restore the file, the other instance and keep the source override")
@@ -135,11 +171,43 @@ func TestPrefabEditorFlow(t *testing.T) {
 	}
 	rs := reopened.Scene()
 	if rs.Name(rs.FirstChild(rs.Handle(second))) != "Hooves" {
-		t.Fatal("a closed scene must pick up the prefab change when it opens")
+		t.Fatal("the closed scene did not pick up the new source when reopened")
 	}
 	if rs.Name(rs.FirstChild(rs.Handle(enemyID))) != "Hooves" {
 		t.Fatal("instances without an override follow the prefab")
 	}
+	if err := other.History.Undo(); err != nil {
+		t.Fatal(err)
+	}
+	if rs.Name(rs.FirstChild(rs.Handle(second))) != "Feet" || osc.Name(osc.Handle(oStomp)) != "Hooves" {
+		t.Fatal("Undo lost the original local override or failed to restore the sibling scene")
+	}
+	if err := other.History.Redo(); err != nil {
+		t.Fatal(err)
+	}
+	if rs.Name(rs.FirstChild(rs.Handle(second))) != "Hooves" {
+		t.Fatal("Redo did not republish the sibling document")
+	}
+	// Apply a transform override through the same two open documents.
+	offset := mathx.V2(2, -3)
+	osc.SetPosition(osc.Handle(oStomp), offset)
+	if err := svc.Apply(other, prefabs.Change{Node: oStomp, Level: prefabs.LevelNode}); err != nil {
+		t.Fatal(err)
+	}
+	projection := func() mathx.Vec2 { return rs.Local(rs.FirstChild(rs.Handle(second))).Position }
+	if got := projection(); got != offset {
+		t.Fatalf("second scene inherited position %v", got)
+	}
+	if err := other.History.Undo(); err != nil {
+		t.Fatal(err)
+	}
+	if projection() != (mathx.Vec2{}) || osc.Local(osc.Handle(oStomp)).Position != offset {
+		t.Fatal("undo did not preserve the local transform and restore the other instance")
+	}
+	if err := other.History.Redo(); err != nil || projection() != offset {
+		t.Fatalf("could not restore the inherited transform: %v", err)
+	}
+
 }
 
 func TestCreatePrefabUndo(t *testing.T) {

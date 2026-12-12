@@ -91,15 +91,7 @@ type MetadataResolver interface {
 	ResolveMetadata(ctx *ImportContext) (Settings, error)
 }
 
-// GuardedMetadataPreviewer renders an indexed source with a private metadata
-// snapshot, including a newer format only for preview. It does not authorize
-// normal import or persistence. The pipeline verifies that Source matches the
-// indexed disk source before and after the call. The caller must separately
-// guard document revision and generation when using an asynchronously produced
-// result. The renderer runs without the pipeline lock: it receives only ID,
-// Path, Source and Log, and must treat Source and metadata as immutable. Meta
-// and pipeline callbacks are unavailable; dependent assets require a separate
-// guarded snapshot.
+// GuardedMetadataPreviewer renders immutable source/metadata without the pipeline lock or callbacks; callers guard async revisions, not import or persistence.
 type GuardedMetadataPreviewer interface {
 	GuardedMetadataCandidate(path string, metadata []byte) (bool, error)
 	PreviewGuardedMetadata(ctx context.Context, input *ImportContext, metadata []byte) (*Result, error)

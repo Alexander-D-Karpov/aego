@@ -4,6 +4,7 @@ import (
 	"errors"
 	"testing"
 
+	"aego/core/ids"
 	"aego/core/mathx"
 )
 
@@ -57,5 +58,51 @@ func TestBufferBudgetsRejectWithoutAppending(t *testing.T) {
 	}
 	if err := (*Buffer)(nil).Append(Contour{}, p); !errors.Is(err, ErrBuffer) {
 		t.Fatalf("nil buffer: %v", err)
+	}
+}
+
+type mockProvider struct {
+	node   ids.NodeID
+	key    string
+	points []mathx.Vec2
+	err    error
+}
+
+func (m mockProvider) Append(node ids.NodeID, key string, dst *Buffer) error {
+	if node != m.node {
+		return ErrMissingNode
+	}
+	if key != "" && key != m.key {
+		return ErrMissingShape
+	}
+	if m.err != nil {
+		return m.err
+	}
+	return dst.Append(Contour{ID: ID{Node: node, Part: 1}, Owner: node, Key: m.key, Closed: true}, m.points)
+}
+
+func TestRegistryCombinesProvidersAndRollsBackOnError(t *testing.T) {
+	n := ids.NewNodeID()
+	tri := []mathx.Vec2{{}, {X: 2}, {Y: 2}}
+	reg := NewRegistry()
+	reg.Register("tiles", 20, mockProvider{node: n, key: "tile_chunk", points: tri})
+	reg.Register("physics", 10, mockProvider{node: n, key: "box", points: tri})
+
+	var buf Buffer
+	if err := reg.Append(n, "", &buf); err != nil {
+		t.Fatal(err)
+	}
+	if len(buf.Contours) != 2 || buf.Contours[0].Key != "box" || buf.Contours[1].Key != "tile_chunk" {
+		t.Fatalf("unexpected contour order: %+v", buf.Contours)
+	}
+
+	// Register a failing provider and verify rollback leaves existing buffer intact.
+	reg.Register("broken", 30, mockProvider{node: n, key: "bad", err: ErrBudget})
+	buf.Reset()
+	if err := reg.Append(n, "", &buf); !errors.Is(err, ErrBudget) {
+		t.Fatalf("expected ErrBudget, got %v", err)
+	}
+	if len(buf.Contours) != 0 || len(buf.Points) != 0 {
+		t.Fatalf("failed registry query left partial results: %d contours, %d points", len(buf.Contours), len(buf.Points))
 	}
 }

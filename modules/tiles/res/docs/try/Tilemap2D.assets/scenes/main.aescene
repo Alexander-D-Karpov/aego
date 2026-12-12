@@ -1,0 +1,21 @@
+scene version=1 {
+  node "a0000000000000000000000000000001" name="Camera" {
+    component "engine.Camera2D" { zoom=42 clearColor=#162338ff scale=fitVirtual virtual=[960,540] active=true }
+  }
+  node "a0000000000000000000000000000002" name="Aqueduct" {
+    component "engine.Script" version=1 { script "game.demo.PlaceKeystone" enabled=true {} }
+    component "tiles.Tilemap2D" {
+      tileset=asset("aef20000000000000000000000000002")
+      noiseProfile=asset("aef20000000000000000000000000005")
+      terrainPatterns=[{value=1 tile=1},{value=2 tile=1},{value=3 tile=1}]
+      sort=depthY cellSize=[1,1] opacity=0.5 tint=#f6bd83ff
+      chunkData="BAAAAAEA//////////8BAAAAAAAAAPKuAgAAAAAAAAABAAAAAAARALkDAQAAuwMBAAC9AwEAAL8DAQAA2QMBAADaAwEAANsDAQAA3AMBAADdAwEAAN4DAQAA3wMBAAD5AwEAAPoDAQAA+wMBAAD9AwEAAP4DAQAA/wMBAAABAAAAAAD/////AQAAAAAAAADyrgIAAAAAAAAAAQAAAAAAEgChAwEAAKMDAQAApQMBAACnAwEAAMADAQAAwQMBAADCAwEAAMMDAQAAxAMBAADFAwEAAMYDAQAAxwMBAADhAwEAAOIDAQAA4wMBAADlAwEAAOYDAQAA5wMBAAABAP////8AAAAAAQAAAAAAAADyrgIAAAAAAAAAAQAAAAAACQAZAAEAABoAAQAAHgABAAA5AAEAADoAAQAAPgABAABZAAEAAFoAAQAAXgABAAABAAAAAAAAAAAAAQAAAAAAAADyrgIAAAAAAAAAAQAAAAAACQACAAEAAAYAAQAABwABAAAiAAEAACYAAQAAJwABAABCAAEAAEYAAQAARwABAAA="
+    }
+  }
+  node "a0000000000000000000000000000003" name="Depth marker" {
+    transform { position=[2.25,0] scale=[1,1] }
+    component "engine.SpriteRenderer" {
+      sprite=asset("ae900000000000000000000000000010") size=[0.7,8] tint=#368785ff order=1
+    }
+  }
+}

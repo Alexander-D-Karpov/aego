@@ -119,6 +119,8 @@ func (d driver) Update(float64) {
 func (driver) Render(float64) {}
 func (driver) Shutdown()      {}
 
+// Mount opens a game data directory. Unmount bundle.Scheme when its player
+// or inspection session closes to release the native archive descriptor.
 func Mount(dir string) (*bundle.Data, *vfs.VFS, error) {
 	f, err := osfs.Dir{Root: dir}.Open(bundle.ManifestFile)
 	if err != nil {
@@ -132,6 +134,9 @@ func Mount(dir string) (*bundle.Data, *vfs.VFS, error) {
 	d, err := bundle.DecodeData(raw, bundle.ManifestFile)
 	if err != nil {
 		return nil, nil, err
+	}
+	if d.Archive != "" {
+		return mountArchiveFile(d, dir)
 	}
 	files := map[string]int64{}
 	prefix := bundle.Scheme + "://"
@@ -163,6 +168,9 @@ func (p *Player) build(mods []module.Module) error {
 	if err != nil {
 		return err
 	}
+	// The mount now owns the archive reader or the downloaded files.
+	p.cfg.Bundle = nil
+	p.closers = append(p.closers, func() { files.Unmount(bundle.Scheme) })
 	p.Data = data
 	g := &data.Game
 	if !p.cfg.NoProfile {

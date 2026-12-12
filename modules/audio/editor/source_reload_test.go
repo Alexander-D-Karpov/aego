@@ -12,8 +12,7 @@ import (
 	"aego/ui/core"
 )
 
-// A reload can replace the source for the same AssetID between two frames.
-// An unfinished loop drag must not commit its old coordinates to the new audio.
+// TestAudioDocumentDiscardsSourceRelativeViewOnReload rejects old drag coordinates after same-ID reload.
 func TestAudioDocumentDiscardsSourceRelativeViewOnReload(t *testing.T) {
 	for _, documentView := range []bool{false, true} {
 		name := "inspector"
@@ -54,8 +53,7 @@ func TestAudioDocumentDiscardsSourceRelativeViewOnReload(t *testing.T) {
 			f.plugin.clip.loopSettings = meta.Settings.Clone()
 			journal, revision := bytes.Clone(f.doc.Metadata.Code.Bytes()), f.doc.Metadata.Code.Rev()
 
-			// Same size/layout and ID, different actual PCM. This is a temporary
-			// project only; the user's source is never opened or rewritten.
+			// Same size, layout and ID but different PCM, in a temporary project only.
 			replacement := bytes.Clone(f.source)
 			replacement[44] ^= 1
 			if err := os.WriteFile(f.file, replacement, 0o644); err != nil {
@@ -126,8 +124,7 @@ func TestAudioDocumentKeepsViewWhenOnlyClipCacheIsRecreated(t *testing.T) {
 	f.plugin.clip.waveStart, f.plugin.clip.waveEnd = 1000, 40000
 	f.plugin.clip.selectAnchor, f.plugin.clip.selectEnd = 2000, 30000
 	journal, revision := bytes.Clone(f.doc.Metadata.Code.Bytes()), f.doc.Metadata.Code.Rev()
-	// Replacing the decoder cache need not replace the loaded audio blob. This
-	// also happens when an unrelated asset is published by the loader.
+	// Replacing the decoder cache need not replace the audio blob.
 	if err := f.ed.Loader.Mount(f.ed.Pipeline.Index(), f.ed.Pipeline.Artifacts()); err != nil {
 		t.Fatal(err)
 	}
@@ -206,8 +203,7 @@ func TestAudioSourceReloadCancelsCapturedWaveGesture(t *testing.T) {
 	}
 }
 
-// Exercise the real Inspector draw path while a loop handle still owns the
-// mouse. Releasing that old press must not start or commit a new drag.
+// TestAudioReloadWhileLoopHandleIsCaptured rejects a stale drag through the real Inspector draw path.
 func TestAudioReloadWhileLoopHandleIsCaptured(t *testing.T) {
 	f := newWorkingAudioFixture(t, ".wav", false)
 	state, ui := &input.State{}, f.ed.UI

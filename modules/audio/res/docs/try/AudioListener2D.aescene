@@ -23,4 +23,11 @@ scene version=1 {
     transform { position=[0, 0] rotation=0 scale=[1, 1] }
     component "engine.Camera2D" version=1 { zoom=40 clearColor=#111827ff scale=fitVirtual virtual=[960, 540] active=true }
   }
+  node "a0d30000000000000000000000000105" name="Hum" enabled=true layers=1 {
+    transform { position=[2, 0] rotation=0 scale=[1, 1] }
+    component "audio.AudioSource2D" version=1 {
+      clip=asset("ae900000000000000000000000000a03")
+      volume=0.2 loop=true playOnStart=true spatial=true minDistance=0.5 maxDistance=4 panWidth=1
+    }
+  }
 }

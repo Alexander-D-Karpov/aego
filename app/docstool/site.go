@@ -489,7 +489,7 @@ func (e *Env) playground(dir string) (string, error) {
 		return "", err
 	}
 	wasm := filepath.Join(dir, "aego.wasm")
-	if err := e.goCmd(e.Engine, []string{"GOOS=js", "GOARCH=wasm"}, "build", "-trimpath", "-ldflags", "-s -w", "-o", wasm, "./cmd/aego-playground"); err != nil {
+	if err := e.goCmd(e.Engine, []string{"GOOS=js", "GOARCH=wasm"}, "build", "-tags", "aego_playground", "-trimpath", "-ldflags", "-s -w", "-o", wasm, "./cmd/aego-playground"); err != nil {
 		return "", fmt.Errorf("playground build failed: %w", err)
 	}
 	gz, err := gzipCopy(wasm)

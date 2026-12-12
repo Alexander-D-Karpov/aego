@@ -1,0 +1,23 @@
+scene version=1 {
+ node "a0000000000000000000000000000001" name="Camera" {
+  component "engine.Camera2D" { zoom=42 clearColor=#132136ff scale=fitVirtual virtual=[640,360] active=true }
+ }
+ node "a0000000000000000000000000000002" name="TilemapCollider" {
+  component "tiles.Tilemap2D" { tileset=asset("aec70000000000000000000000000002") cellSize=[1,1] tint=#577e96ff chunkData="AgAAAAEA/////wAAAAABAAAAAAAAAMeuAgAAAAAAAAABAAAAAAAEABwAAQAAHQABAAAeAAEAAB8AAQAAAQAAAAAAAAAAAAEAAAAAAAAAx64CAAAAAAAAAAEAAAAAAAUAAAABAAABAAEAAAIAAQAAAwABAAAEAAEAAA==" }
+  component "tiles.TilemapCollider2D" { enabled=true layer=0 mask=-1 friction=0.6 restitution=0 oneWay=false useOccluders=false }
+ }
+ node "aec70000000000000000000000000103" name="TestBox" {
+  transform { position=[0,-1.2] }
+  component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.6,0.6] tint=#f7ac45ff order=3 }
+  component "physics.Body2D" { type=dynamic fixedRotation=true gravityScale=1 layer=0 mask=1 }
+  component "physics.BoxCollider2D" { size=[0.6,0.6] friction=1 restitution=0 density=1 }
+  component "engine.Script" { script "game.demo.BridgeTrial" enabled=true {} }
+ }
+ node "aec70000000000000000000000000104" name="Screen" {
+  component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") material=asset("ae900000000000000000000000000c06") tint=#547185ff size=[15,8] order=-8 }
+ }
+ node "aec70000000000000000000000000105" name="Lamp" {
+  transform { position=[-2,-2] }
+  component "engine.Light2D" { type=point color=#ffe2afff intensity=1.5 range=8 height=1 shadows=true }
+ }
+}

@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"aego/asset/loader"
 	"aego/asset/pipeline"
 	"aego/core/ids"
 	"aego/core/mathx"
@@ -36,29 +37,30 @@ import (
 )
 
 type Deps struct {
-	Docs      services.Documents
-	Selection services.Selection
-	Commands  *command.Registry
-	Notices   services.Notices
-	Nav       services.Navigation
-	Problems  services.Problems
-	Prefabs   services.Prefabs
-	Sections  *module.Sections
-	Pipeline  *pipeline.Pipeline
-	Thumbs    context.ThumbSource
-	Play      context.PlayBridge
-	Code      func() context.ScriptNav
-	Clip      clipboard.Env
-	Assets    services.AssetOps
-	Scenes    services.SceneOps
-	Collapsed map[string]bool
-	Watch     func(expr string)
-	Data      *dataedit.Service
-	Schema    *schema.Registry
-	Presets   *presets.Service
-	AssetView func(ids.AssetID) bool
-	Audition  func(id ids.AssetID, toggle bool) (playing, ok bool)
-	Driven    func(d *document.SceneDocument, node ids.NodeID, t schema.TypeID, f schema.FieldID) bool
+	Docs           services.Documents
+	Selection      services.Selection
+	Commands       *command.Registry
+	Notices        services.Notices
+	Nav            services.Navigation
+	Problems       services.Problems
+	Prefabs        services.Prefabs
+	Sections       *module.Sections
+	Pipeline       *pipeline.Pipeline
+	PreparedAssets *loader.Loader
+	Thumbs         context.ThumbSource
+	Play           context.PlayBridge
+	Code           func() context.ScriptNav
+	Clip           clipboard.Env
+	Assets         services.AssetOps
+	Scenes         services.SceneOps
+	Collapsed      map[string]bool
+	Watch          func(expr string)
+	Data           *dataedit.Service
+	Schema         *schema.Registry
+	Presets        *presets.Service
+	AssetView      func(ids.AssetID) bool
+	Audition       func(id ids.AssetID, toggle bool) (playing, ok bool)
+	Driven         func(d *document.SceneDocument, node ids.NodeID, t schema.TypeID, f schema.FieldID) bool
 	// Presence and AgentSel show the agent's node while following, with its changes lit (11b5b).
 	Presence *presence.Model
 	AgentSel *selection.Service

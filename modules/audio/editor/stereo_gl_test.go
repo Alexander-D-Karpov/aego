@@ -27,8 +27,7 @@ import (
 	"aego/ui/widgets"
 )
 
-// Synthetic UI rendered through the normal GPU path. This is not a physical
-// display or audio-device test and does not update any golden image.
+// TestStereoWaveRenderedPixels uses synthetic GPU rendering, not physical display/audio or golden updates.
 func TestStereoWaveRenderedPixels(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()

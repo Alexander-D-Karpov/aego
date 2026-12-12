@@ -423,6 +423,8 @@ func AssetMatches(fieldKind string, kind asset.ArtifactKind) bool {
 		return kind == asset.ArtMesh
 	case fieldKind == "material":
 		return kind == asset.ArtMaterial
+	case fieldKind == "tileset", fieldKind == string(asset.ArtAudio), fieldKind == string(asset.ArtAnim), fieldKind == string(asset.ArtCtrl):
+		return string(kind) == fieldKind
 	case fieldKind == "shader":
 		return kind == asset.ArtShader
 	case fieldKind == data.KindData || strings.HasPrefix(fieldKind, data.KindData+":"):
@@ -433,6 +435,44 @@ func AssetMatches(fieldKind string, kind asset.ArtifactKind) bool {
 	return kind == asset.ArtTexture || kind == asset.ArtSpriteRegion
 }
 
+// PreparedAssetMatches checks the current mount, including the declared type of data and table references.
+func PreparedAssetMatches(l *loader.Loader, fieldKind string, id ids.AssetID) bool {
+	var kind asset.ArtifactKind
+	if b, ok := asset.LookupBuiltin(id); ok {
+		kind = b.Kind
+	} else if l != nil && l.Index() != nil {
+		if e, ok := l.Index().Lookup(id); ok && !e.Missing && e.Error == "" {
+			kind = e.Kind
+		}
+	}
+	if !AssetMatches(fieldKind, kind) {
+		return false
+	}
+	_, need, typed := strings.Cut(fieldKind, ":")
+	if !typed {
+		return true
+	}
+	if l == nil {
+		return false
+	}
+	var name string
+	switch kind {
+	case asset.ArtData:
+		if raw, ok := l.Data(id); ok {
+			if doc, err := data.ParseDoc(raw, id.String()); err == nil {
+				name = doc.Type
+			}
+		}
+	case asset.ArtTable:
+		if raw, ok := l.Table(id); ok {
+			if table, err := data.ParseTable(raw, id.String()); err == nil {
+				name = table.Type
+			}
+		}
+	}
+	return name != "" && (name == need || strings.HasSuffix(name, "."+need))
+}
+
 func (e *Editor) CommandItem(id, label string) bool {
 	return command.MenuItem(e.UI, e.Commands, id, label)
 }
@@ -441,8 +481,10 @@ type Question struct {
 	Title   string
 	Message string
 	Buttons []string
-	Fields  []string
-	Values  []string
+	// SafeChoice focuses Cancel and ignores opening-frame keys for destructive confirmations.
+	SafeChoice bool
+	Fields     []string
+	Values     []string
 	// Choices optionally supplies a bounded selector for a field.
 	Choices [][]string
 	// DestructiveWhen changes the primary prompt action's presentation only.

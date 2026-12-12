@@ -1,0 +1,14 @@
+scene version=1 {
+  node "a0000000000000000000000000000001" name="Camera" {
+    component "engine.Camera2D" { zoom=48 clearColor=#17253aff scale=fitVirtual virtual=[640,360] active=true }
+  }
+  node "a0000000000000000000000000000002" name="SubLevel" {
+    transform { position=[0,0] rotation=0 scale=[1,1] }
+    component "tiles.SceneInstance" { scene=asset("aef80000000000000000000000000002") instanceID="workshop" loadMode=onDemand keepLoaded=false }
+    component "engine.Script" version=1 { script "game.demo.RoomControls" enabled=true {} }
+  }
+  node "aef81100000000000000000000000009" name="Foundation" {
+    transform { position=[0,1.25] scale=[1,1] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[7,0.35] tint=#46596fff }
+  }
+}

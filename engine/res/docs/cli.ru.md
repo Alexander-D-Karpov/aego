@@ -74,6 +74,8 @@ aego examples check --id LOCAL_COPY_ID --approve-origin https://example.org
 
 Запускает тесты скриптов `*_test.aes` без окна, а с `--determinism` запускает игру дважды и сравнивает хеши состояния.
 
+При проверке детерминизма задания фоновой подготовки выполняются в порядке поступления по воспроизводимому расписанию кадров. Оба запуска сравнивают одинаковые контрольные точки. В обычной игре области подготавливаются асинхронно.
+
 | Флаг | Значение |
 |---|---|
 | `-run name` | только тесты, в имени которых есть эта строка |
@@ -101,6 +103,20 @@ aego examples check --id LOCAL_COPY_ID --approve-origin https://example.org
 | `--key-file file` | закрытый ключ, которым подписывается `release.json`, из `aego release keygen` |
 
 Игра обновляет себя, если в `project.aego` есть `update { url="https://…" publicKey="…" }`; выложите архив, `release.json` и `release.json.sig` в `<url>/<канал>/`. См. [aego/update](ref:aego/update).
+
+## aego pak
+
+В релизной сборке подготовленные ресурсы игры хранятся в архиве `.aepak`, указанном в `data/manifest.aetext`. Команды для работы с архивом принимают путь к файлу и работают вне исходного проекта.
+
+Для веб-релиза с несколькими сценами включите на сервере HTTP-запросы диапазонов байтов. Ответ 206 с запрошенным Content-Range позволяет игре получать ресурсы области при обращении к ним. Если сервер отвечает кодом 200, игра загружает архив целиком за один запрос.
+
+| Команда | Результат |
+|---|---|
+| `aego pak list <архив>` | Пути записей, идентификаторы ресурсов и размеры |
+| `aego pak info <архив>` | Версия формата, количество записей и суммарные размеры в JSON |
+| `aego pak verify <архив>` | Чтение каждой записи и проверка хеша содержимого |
+| `aego pak extract <архив> <каталог>` | Запись подготовленных ресурсов в указанный каталог |
+| `aego pak report [каталог-проекта]` | Импорт проекта и отчёт в JSON о зависимостях игры, отдельных уровней и общих ресурсах |
 
 ## aego build
 
@@ -269,6 +285,21 @@ aego examples check --id LOCAL_COPY_ID --approve-origin https://example.org
 | `aego texture schema` | зарегистрированные роли/параметры импорта и контракт каналов кадров исходника |
 | `aego texture set <file> <setting> <value> [--expected v] [--dry-run]` | установить настройку импорта через общий сервис семантических мутаций |
 | `aego texture validate <file>` | проверить метаданные и подготовить приватный кандидат импорта, не меняя кэш или GPU-ресурсы |
+| `aego tiles capture-stamp <file> <node> [--stamp v] [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--dry-run]` | Сохранить прямоугольную область тайлового слоя как штамп |
+| `aego tiles create-tileset <file> [--tile-width v] [--tile-height v] [--dry-run]` | Создать новый исходный ресурс .aetileset в каталоге assets/ |
+| `aego tiles generate <file> <node> [--seed v] [--width v] [--height v] [--wall-tile v] [--dry-run]` | Детерминированно сгенерировать область пещеры в компоненте Tilemap2D узла |
+| `aego tiles import-ldtk-layer <file> <node> [--map v] [--level-iid v] [--layer-iid v] [--dry-run]` | Показать изменения слоя LDtk или применить их к сцене. |
+| `aego tiles import-ldtk-tileset <file> [--map v] [--uid v] [--dry-run]` | Импортировать атлас LDtk как редактируемый TileSet. |
+| `aego tiles import-tiled-layer <file> <node> [--map v] [--layer-id v] [--mapping v] [--dry-run]` | Показать изменения слоя Tiled или применить их к сцене. |
+| `aego tiles import-tiled-tileset <file> [--map v] [--key v] [--dry-run]` | Импортировать набор тайлов Tiled как редактируемый TileSet. |
+| `aego tiles paint-terrain <file> <node> [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--value v] [--dry-run]` | Провести линию в IntGrid и обновить тайлы рельефа за один шаг отмены |
+| `aego tiles place-stamp <file> <node> [--stamp v] [--x v] [--y v] [--transform v] [--layers v] [--dry-run]` | Поставить штамп с преобразованием и сопоставлением целевых слоёв |
+| `aego tiles preflight-ldtk <file>` | Проверить уровни, слои и зависимости проекта LDtk перед импортом. |
+| `aego tiles preflight-tiled <file>` | Проверить карту Tiled, её слои и зависимости перед импортом. |
+| `aego tiles query-mesh <file> <node> [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--radius v]` | Найти путь по проходимым полигонам группы NavMesh в мировых координатах. |
+| `aego tiles query-path <file> <node> [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--radius v] [--mask v]` | Выполнить ограниченный поиск пути A* по Tilemap2D / NavGrid2D узла |
+| `aego tiles scatter-prefabs <file> <node> [--prefab v] [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--seed v] [--rate v] [--spacing v] [--dry-run]` | Разместить экземпляры префаба по полю плотности в прямоугольной области клеток |
+| `aego tiles set-cell <file> <node> <x> <y> <tile> [--alt v] [--transform v] [--dry-run]` | Закрасить или очистить клетку (x, y) в компоненте Tilemap2D узла одним шагом Undo |
 <!-- agent:end -->
 
 ## aego docs

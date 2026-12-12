@@ -87,11 +87,49 @@ func Locate(s *scene.Scene, node ids.NodeID, key prefab.Key) (scene.NodeHandle, 
 	return root, pi, key, nil
 }
 
-func addPrefix(base *prefab.Node, parent prefab.Key) string {
-	if n := base.Find(parent); n != nil && n != base && n.Origin != nil {
-		return string(parent)
+// keepAddedIDs maps newly inherited keys back to the nodes that already exist
+// in the edited scene. A placed prefab has its own map of descendant identities.
+func keepAddedIDs(b *baker, owner ids.AssetID, additions []prefab.NodeAdd, keep map[prefab.Key]ids.NodeID) error {
+	model, _ := b.Prefab(owner)
+	result, _, err := prefab.Expand(b, model, nil)
+	if err != nil {
+		return err
 	}
-	return string(parent.Instance())
+	byKey, _ := prefab.Index(result)
+	for _, a := range additions {
+		parent := byKey[a.Parent]
+		if parent == nil {
+			return errs.New(errs.EditorCommand, "applied node lost its parent")
+		}
+		var root *prefab.Node
+		for _, child := range parent.Children {
+			if local, ok := child.Key.Local(); ok && local == a.Node.Local {
+				if root != nil {
+					return errs.New(errs.EditorCommand, "ambiguous applied node identity")
+				}
+				root = child
+			}
+		}
+		if root == nil {
+			return errs.New(errs.EditorCommand, "cannot resolve the applied node identity")
+		}
+		prefix := root.Key.Instance()
+		a.Node.Walk(func(n, _ *prefab.Node) {
+			k := prefab.LocalKey(n.Local)
+			if prefix != "" {
+				k = prefix + "/" + k
+			}
+			keep[k] = n.Local
+			if n.Instance != nil {
+				for inner, id := range n.Instance.IDs {
+					if id != n.Local {
+						keep[k+"/"+inner] = id
+					}
+				}
+			}
+		})
+	}
+	return nil
 }
 
 func PlanApply(s *scene.Scene, lib *sceneio.Library, c PrefabChange) (*ApplyPlan, error) {
@@ -102,6 +140,15 @@ func PlanApply(s *scene.Scene, lib *sceneio.Library, c PrefabChange) (*ApplyPlan
 	if err != nil {
 		return nil, err
 	}
+	// A node-level edit to a newly placed instance applies its placement to
+	// the containing prefab. Property edits still address the instance itself.
+	if c.Level == prefab.LevelNode && c.Key == "" && s.ID(root) == c.Node {
+		if outer, owner, ok := sceneio.OwnerRoot(s, s.Parent(root)); ok && !owner.Missing {
+			if _, inherited := owner.Keys[c.Node]; !inherited {
+				root, pi, key = outer, owner, prefab.LocalKey(c.Node)
+			}
+		}
+	}
 	inst, err := sceneio.Overrides(s, root, lib)
 	if err != nil {
 		return nil, err
@@ -110,31 +157,18 @@ func PlanApply(s *scene.Scene, lib *sceneio.Library, c PrefabChange) (*ApplyPlan
 	if sel.Empty() {
 		return nil, mutate.ErrNothing
 	}
-	p, ok := lib.Prefab(pi.Prefab)
-	if !ok {
-		return nil, errs.New(errs.EditorCommand, "the prefab is not loaded")
-	}
-	base, _, err := prefab.Expand(lib, p, nil)
-	if err != nil {
-		return nil, err
-	}
 	b := newBaker(lib)
 	if err := b.bake(pi.Prefab, sel, c.Nearest); err != nil {
 		return nil, err
 	}
 	keep := maps.Clone(inst.IDs)
-	for _, a := range sel.AddNodes {
-		prefix := addPrefix(base, a.Parent)
-		a.Node.Walk(func(n, _ *prefab.Node) {
-			if n.Instance != nil {
-				return
-			}
-			k := prefab.LocalKey(n.Local)
-			if prefix != "" {
-				k = prefab.Key(prefix) + "/" + k
-			}
-			keep[k] = n.Local
-		})
+	if len(sel.AddNodes) > 0 {
+		if keep == nil {
+			keep = make(map[prefab.Key]ids.NodeID)
+		}
+		if err := keepAddedIDs(b, pi.Prefab, sel.AddNodes, keep); err != nil {
+			return nil, err
+		}
 	}
 	plan := &ApplyPlan{
 		Root:   s.ID(root),
@@ -146,6 +180,17 @@ func PlanApply(s *scene.Scene, lib *sceneio.Library, c PrefabChange) (*ApplyPlan
 	}
 	if c.Nearest {
 		if id, ok := b.Nearest(pi.Prefab, key); ok {
+			plan.Target = id
+		}
+	}
+	for id, candidate := range plan.Models {
+		original, _ := lib.Prefab(id)
+		if bytes.Equal(sceneio.EncodePrefab(s.Registry(), original), sceneio.EncodePrefab(s.Registry(), candidate)) {
+			delete(plan.Models, id)
+		}
+	}
+	if len(plan.Models) == 1 {
+		for id := range plan.Models {
 			plan.Target = id
 		}
 	}
@@ -173,7 +218,7 @@ func (p *ApplyPlan) Edits(reg *schema.Registry, src refs.Source) ([]Edit, error)
 	return out, nil
 }
 
-func instanceBlocks(s *scene.Scene, lib *sceneio.Library, skip ids.NodeID) (map[ids.NodeID][]byte, []ids.NodeID) {
+func instanceBlocks(s *scene.Scene, lib *sceneio.Library, skip ids.NodeID, changed map[ids.AssetID]bool) (map[ids.NodeID][]byte, []ids.NodeID) {
 	blocks := map[ids.NodeID][]byte{}
 	var order []ids.NodeID
 	under := s.Handle(skip)
@@ -191,7 +236,7 @@ func instanceBlocks(s *scene.Scene, lib *sceneio.Library, skip ids.NodeID) (map[
 		if inside {
 			continue
 		}
-		if pi, ok := sceneio.InstanceOf(s, h); ok && pi.Owner && !pi.Missing {
+		if pi, ok := sceneio.InstanceOf(s, h); ok && pi.Owner && !pi.Missing && lib.DependsOn(pi.Prefab, changed) {
 			id := s.ID(h)
 			blocks[id] = sceneio.SaveSubtreeWith(s, h, lib)
 			order = append(order, id)
@@ -209,7 +254,11 @@ func ApplyPrefab(doc *mutate.Document, lib *sceneio.Library, src refs.Source, c 
 	if err != nil {
 		return nil, err
 	}
-	blocks, others := instanceBlocks(doc.Scene, lib, plan.Root)
+	changed := make(map[ids.AssetID]bool, len(plan.Models))
+	for id := range plan.Models {
+		changed[id] = true
+	}
+	blocks, others := instanceBlocks(doc.Scene, lib, plan.Root, changed)
 	prev := map[ids.AssetID]*prefab.Node{}
 	for id, m := range plan.Models {
 		if old, ok := lib.Prefab(id); ok {
@@ -234,8 +283,12 @@ func ApplyPrefab(doc *mutate.Document, lib *sceneio.Library, src refs.Source, c 
 	}
 	n := len(res.Inverse.Ops)
 	res.Inverse.Ops[n-1].Fragment = string(plan.Before)
+	res.Redo.Ops[0].Fragment = string(sceneio.SaveSubtreeWith(doc.Scene, doc.Scene.Handle(plan.Root), lib))
 	for i, id := range others {
 		res.Inverse.Ops[n-2-i].Fragment = string(blocks[id])
+		// Newly inherited descendants acquire scene IDs on their first expansion.
+		// Replay the published mapping to keep references stable across Redo.
+		res.Redo.Ops[i+1].Fragment = string(sceneio.SaveSubtreeWith(doc.Scene, doc.Scene.Handle(id), lib))
 	}
 	return &PrefabResult{Edits: edits, Result: res}, nil
 }

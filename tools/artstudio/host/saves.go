@@ -25,10 +25,7 @@ type Export struct {
 	Receipt  string
 }
 
-// Export captures bytes, frame metadata and the save checkpoint together.
-// Recovery exports must use a receipt-free format ("recovery"). A receipt is
-// acknowledged only after a durable writer succeeds or a user confirms a
-// completed download; merely clicking an <a download> is not proof of saving.
+// Export captures bytes, frames and checkpoint; recovery has no receipt, and saves require a durable write or confirmed download, not a click.
 func (d *Documents) Export(key, format string, columns int) (Export, error) {
 	e, err := d.lookup(key)
 	if err != nil {
@@ -82,9 +79,7 @@ func (d *Documents) Export(key, format string, columns int) (Export, error) {
 	return result, nil
 }
 
-// BeginWrite validates a deferred file-picker result before opening its output.
-// The receipt pins this document until Saved or CancelSave. Editing may continue;
-// completion records exactly this snapshot rather than clearing newer changes.
+// BeginWrite validates the picker and pins the document until Saved or CancelSave; completion never clears newer edits.
 func (d *Documents) BeginWrite(token string) error {
 	r, ok := d.receipts[token]
 	if !ok {

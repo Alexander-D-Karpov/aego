@@ -18,6 +18,24 @@ func (m *Sim) bodyAt(h scene.NodeHandle) *bodyRec {
 	return nil
 }
 
+// JointOf resolves the live solver handle for a joint component on the node.
+func (m *Sim) JointOf(node scene.NodeHandle, kind world.JointKind) (world.JointHandle, bool) {
+	var key jointKind
+	switch kind {
+	case world.JointDistance:
+		key = jointDistance
+	case world.JointRevolute:
+		key = jointRevolute
+	default:
+		return world.JointHandle{}, false
+	}
+	j := m.byJoint[jointKey{node: node, kind: key}]
+	if j == nil || !m.jointAlive(j) {
+		return world.JointHandle{}, false
+	}
+	return j.h, true
+}
+
 func (m *Sim) jointAlive(j *jointRec) bool {
 	if j.h.IsZero() {
 		return false

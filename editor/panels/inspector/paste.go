@@ -47,7 +47,7 @@ func (p *Panel) copyTexture(d *document.SceneDocument, td *schema.TypeDescriptor
 	if !p.d.Assets.CopyAssets([]ids.AssetID{v.Asset}) {
 		return false
 	}
-	p.d.Notices.Notify(context.LevelInfo, i18n.Note("editor.inspector.copied_name", "Copied {name}", i18n.Str("name", assetState(p.d.Pipeline, v.Asset).label)))
+	p.d.Notices.Notify(context.LevelInfo, i18n.Note("editor.inspector.copied_name", "Copied {name}", i18n.Str("name", p.assetState(v.Asset).label)))
 	return true
 }
 

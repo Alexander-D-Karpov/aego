@@ -17,12 +17,13 @@ func TestRespawnAndCheckpointTriesUseRealRespawn(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		id, field string
-		value     float64
-		before    uint64
+		id, field    string
+		value        float64
+		before       uint64
+		startX, endX float64
 	}{
-		{"gameplay.Checkpoint2D", "Priority", 10, 1},
-		{"gameplay.Respawn", "Delay", 0, 0},
+		{"gameplay.Checkpoint2D", "Priority", 0, 1, 2, -2},
+		{"gameplay.Respawn", "Delay", 0, 0, -2, 2},
 	} {
 		t.Run(tc.id, func(t *testing.T) {
 			e, ok := p.Docs().Get(tc.id)
@@ -58,8 +59,8 @@ func TestRespawnAndCheckpointTriesUseRealRespawn(t *testing.T) {
 				return sc.WorldPosition(target).X, service.Stats().Respawns
 			}
 			x, n := state()
-			if math.Abs(float64(x+2)) > 0.05 || n != tc.before {
-				t.Fatalf("initial target position=%v respawns=%d, want -2/%d", x, n, tc.before)
+			if math.Abs(float64(x)-tc.startX) > 0.05 || n != tc.before {
+				t.Fatalf("initial target position=%v respawns=%d, want %v/%d", x, n, tc.startX, tc.before)
 			}
 			set, err := json.Marshal(map[string]any{"component": tc.id, "field": tc.field, "value": tc.value})
 			if err != nil {
@@ -72,7 +73,7 @@ func TestRespawnAndCheckpointTriesUseRealRespawn(t *testing.T) {
 				t.Fatal(err)
 			}
 			x, n = state()
-			if math.Abs(float64(x-2)) > 0.05 || n != 1 {
+			if math.Abs(float64(x)-tc.endX) > 0.05 || n != 1 {
 				t.Fatalf("actual respawn did not reach the selected point: x=%v count=%d", x, n)
 			}
 			if r := a.Call("reset", nil); r.Error != "" {
@@ -82,7 +83,7 @@ func TestRespawnAndCheckpointTriesUseRealRespawn(t *testing.T) {
 				t.Fatal(err)
 			}
 			x, n = state()
-			if math.Abs(float64(x+2)) > 0.05 || n != tc.before {
+			if math.Abs(float64(x)-tc.startX) > 0.05 || n != tc.before {
 				t.Fatalf("Reset did not restore position and respawn state: x=%v count=%d", x, n)
 			}
 			if messages := errorsOf(a); len(messages) != 0 {

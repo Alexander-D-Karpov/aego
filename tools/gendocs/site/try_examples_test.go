@@ -122,7 +122,7 @@ func TestTryLinksDownloadCompleteSourceProjectInBothLanguages(t *testing.T) {
 		if err != nil || link.ManifestURL != manifestURL || link.Mode != "scene" {
 			t.Fatal("page deep link does not match the complete source manifest", link, err)
 		}
-		for _, marker := range []string{`class="try-project button"`, ` download`, `class="try-download"`, `data-example-archive=`} {
+		for _, marker := range []string{`class="try-project button"`, ` download`, `class="try-download"`, `data-example-archive=`, `class="try-edited-project"`, `data-example-entry="scenes/main.aescene"`, fmt.Sprintf(`data-example-size="%d"`, m.Archive.Size), `data-example-digest="` + m.Archive.SHA256 + `"`} {
 			if !bytes.Contains(b, []byte(marker)) {
 				t.Fatalf("page omits full project fallback or edited scene export: %s", marker)
 			}

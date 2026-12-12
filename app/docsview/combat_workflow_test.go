@@ -3,6 +3,7 @@
 package docsview
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"testing"
@@ -21,12 +22,12 @@ func TestCombatComponentTriesDealDamageAndReset(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		id, field string
-		value     int
-		wantHP    int32
+		id, field       string
+		value           int
+		startHP, wantHP int32
 	}{
-		{"gameplay.Hitbox2D", "Damage", 3, 7},
-		{"gameplay.Hurtbox2D", "Multiplier", 2, 6},
+		{"gameplay.Hitbox2D", "Damage", 3, 9, 7},
+		{"gameplay.Hurtbox2D", "Multiplier", 2, 8, 6},
 	} {
 		t.Run(tc.id, func(t *testing.T) {
 			e, ok := p.Docs().Get(tc.id)
@@ -64,8 +65,16 @@ func TestCombatComponentTriesDealDamageAndReset(t *testing.T) {
 			}
 			hp, marker := state()
 			initialColor := marker.Tint
-			if hp.Max != 10 || hp.Current != 10 || hp.Dead {
+			if hp.Max != 10 || hp.Current != tc.startHP || hp.Dead {
 				t.Fatalf("initial target health: %+v", hp)
+			}
+			if tc.id == "gameplay.Hurtbox2D" {
+				// A missing owner must leave both the document and the running experiment intact.
+				before := a.session.Text()
+				rejected := a.Call("set", []byte(`{"component":"gameplay.Hurtbox2D","field":"Health","value":"d620000000000000000000000000ffff"}`))
+				if rejected.Error == "" || !bytes.Equal(before, a.session.Text()) {
+					t.Fatal("missing Health owner was accepted or changed the scene")
+				}
 			}
 			payload := fmt.Sprintf(`{"component":%q,"field":%q,"value":%d}`, tc.id, tc.field, tc.value)
 			if reply := a.Call("set", []byte(payload)); reply.Error != "" {
@@ -85,7 +94,7 @@ func TestCombatComponentTriesDealDamageAndReset(t *testing.T) {
 				t.Fatal(err)
 			}
 			hp, marker = state()
-			if hp.Current != 10 || hp.Dead || marker.Tint != initialColor {
+			if hp.Current != tc.startHP || hp.Dead || marker.Tint != initialColor {
 				t.Fatalf("Reset did not restore target health and indicator: health=%d tint=%v", hp.Current, marker.Tint)
 			}
 			if messages := errorsOf(a); len(messages) != 0 {

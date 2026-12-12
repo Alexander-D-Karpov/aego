@@ -68,6 +68,11 @@ func New(name string, sh *Shader, mask uint32, blend shader.Blend) (*Material, b
 	return m, true
 }
 
+// CopyUniformData copies the effective std140 bytes without exposing mutable shared storage.
+func (m *Material) CopyUniformData(dst []byte) bool {
+	return len(dst) == len(m.data) && copy(dst, m.data) == len(dst)
+}
+
 func (m *Material) Shader() *Shader     { return m.shader }
 func (m *Material) Mask() uint32        { return m.mask }
 func (m *Material) Blend() shader.Blend { return m.blend }

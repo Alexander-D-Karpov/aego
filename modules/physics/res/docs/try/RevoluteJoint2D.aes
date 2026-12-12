@@ -1,0 +1,14 @@
+package demo
+
+import (
+    "aego/input"
+    "aego/physics"
+)
+
+script HingeBench {
+    func FixedUpdate(dt float) {
+        body := node.Get<Body2D>()
+        if input.Down(input.KeyL) { body.ApplyTorque(600) }
+        if input.Down(input.KeyJ) { body.ApplyTorque(-600) }
+    }
+}

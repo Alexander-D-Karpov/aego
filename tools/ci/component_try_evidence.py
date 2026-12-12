@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import zlib
 
 from worktree_manifest import inventory
 
@@ -126,12 +127,21 @@ def validate_snapshot(path):
 def pixels(frame):
     w, h = integer(field(frame, "width"), "frame width"), integer(field(frame, "height"), "frame height")
     require(0 < w <= 4096 and 0 < h <= 4096 and w * h <= MAX_PIXELS, "invalid frame geometry")
-    encoded = field(frame, "pixels")
+    compressed = "pixelsZlib" in frame
+    require(not compressed or "pixels" not in frame, "ambiguous pixel encoding")
+    encoded = frame["pixelsZlib"] if compressed else field(frame, "pixels")
     require(isinstance(encoded, str) and len(encoded) <= ((w * h * 4 + 2) // 3) * 4, "missing or oversized pixels")
     try:
         rgba = base64.b64decode(encoded, validate=True)
     except ValueError as exc:
         raise InvalidEvidence("invalid base64 RGBA frame") from exc
+    if compressed:
+        decoder = zlib.decompressobj()
+        try:
+            rgba = decoder.decompress(rgba, w * h * 4 + 1)
+        except zlib.error as exc:
+            raise InvalidEvidence("invalid compressed RGBA frame") from exc
+        require(decoder.eof and not decoder.unused_data, "incomplete or oversized compressed RGBA frame")
     require(len(rgba) == w * h * 4, "Game View frame byte length mismatch")
     return w, h, rgba
 
@@ -140,6 +150,8 @@ def changed_pixels(before, after):
     aw, ah, a = pixels(before)
     bw, bh, b = pixels(after)
     require((aw, ah) == (bw, bh), "Game View frame geometry changed")
+    if a == b:
+        return 0
     return sum(x != y for x, y in zip(memoryview(a).cast("I"), memoryview(b).cast("I")))
 
 
@@ -206,7 +218,10 @@ def verify(root, report_path, evidence, wasm_path, allow_unborn=False, during_ga
         for a, b in (("identity", "Identity"), ("documentID", "DocumentID"), ("scene", "Scene")):
             require(contract.get(a) and contract.get(a) == component.get(b), "contract not bound to registry")
         editable = identities(contract.get("editableFields"), "editable fields", nullable=True)
-        require(editable.issubset(identities(component.get("Fields"), "schema fields", nullable=True)), "editable property absent")
+        schema = identities(component.get("Fields"), "schema fields", nullable=True)
+        runtime_fields = identities(component.get("RuntimeFields"), "runtime fields", nullable=True)
+        covered = identities(contract.get("coveredFields"), "covered fields", nullable=True)
+        require(editable == schema - runtime_fields and runtime_fields <= covered <= schema, "public field coverage differs from schema")
         for lang in ("en", "ru"):
             text = contract.get("languages", {}).get(lang, {})
             require(all(isinstance(text.get(k), str) and text[k].strip() for k in ("title", "description", "input")), f"{cid}: missing {lang} instructions")
@@ -217,13 +232,27 @@ def verify(root, report_path, evidence, wasm_path, allow_unborn=False, during_ga
         modified = set()
         warmup = integer(contract.get("warmupFrames", 0), "warmup frames")
         require(0 <= warmup <= 600, "warmup exceeds frame budget")
+        tools = contract.get("authorTools") or []
+        require(isinstance(tools, list) and all(isinstance(t, dict) and isinstance(t.get("label"), str) and t["label"].strip() for t in tools), "invalid authoring tools")
+        tool_ids = identities([t.get("id") for t in tools], "authoring tools")
         for action in actions:
             target, toggle = action.get("field"), action.get("scriptToggle")
             keys = identities(action.get("keys"), "action keys", nullable=True)
             frames = integer(action.get("frames", 0), "action frames")
             inputs = action.get("inputs") or []
             require(0 <= frames <= 600 and len(keys) <= 8 and isinstance(inputs, list) and len(inputs) <= 8, "action exceeds input/frame budget")
-            require(target or toggle or keys or inputs, "action contains no supported operation")
+            author = action.get("author")
+            if author:
+                require(author in tool_ids and not target and toggle is None and "value" not in action, "invalid authoring command")
+                for item in action.get("expected") or []:
+                    name = item.get("observable", "").removesuffix(".SHA256")
+                    if name in editable and item.get("changes") is True:
+                        modified.add(name)
+            setup = action.get("setup") or []
+            require(isinstance(setup, list) and len(setup) <= 8 and all(isinstance(edit, dict) and "value" in edit for edit in setup), "invalid setup")
+            prerequisites = identities([edit.get("field") for edit in setup], "setup fields")
+            require(prerequisites.issubset(editable) and target not in prerequisites, "invalid prerequisite field")
+            require(target or author or toggle or keys or inputs, "action contains no supported operation")
             if toggle is not None:
                 require(isinstance(toggle, dict) and not target and "value" not in action and type(toggle.get("enabled")) is bool and isinstance(toggle.get("script"), str) and toggle["script"] == toggle["script"].strip() and 0 < len(toggle["script"]) <= 256, "invalid script attachment action")
             if target:
@@ -237,6 +266,8 @@ def verify(root, report_path, evidence, wasm_path, allow_unborn=False, during_ga
                 count_frames = integer(step.get("frames"), "input frames")
                 frames += count_frames
                 require(1 <= count_frames <= 600 and frames <= 600 and len(identities(step.get("keys"), "input keys", nullable=True)) <= 8, "input sequence exceeds frame/key budget")
+        changes = {e["observable"] for action in actions for e in action.get("expected", []) if e.get("changes") is True}
+        require(covered <= changes, "missing changed observation for covered field")
         require(modified == editable, "an editable field has no tested action")
         result = report_ids[cid]
         require(field(result, "demoID") == demo and not field(result, "errors", []), "demo runtime failed or has a different ID")
@@ -248,20 +279,23 @@ def verify(root, report_path, evidence, wasm_path, allow_unborn=False, during_ga
                 require(all(compat.get("reason", {}).get(lang) for lang in ("en", "ru")), "authoring limitation is not localized")
             directory = evidence / environment / demo
             require(directory.is_dir() and not directory.is_symlink() and not directory.parent.is_symlink(), "missing or linked observation directory")
-            require(len(list(directory.glob("observation-*.json.gz"))) == 3 * len(actions), "expected before/after/reset for every action")
-            for index, action in enumerate(actions):
-                triple = []
-                for phase in range(3):
-                    file = directory / f"observation-{3 * index + phase:03d}.json.gz"
+            require(len(list(directory.glob("observation-*.json.gz"))) == sum(3 + bool(action.get("setup")) for action in actions), "expected before/after/reset for every action")
+            cursor = 0
+            for action in actions:
+                phases = []
+                for _ in range(3 + bool(action.get("setup"))):
+                    file = directory / f"observation-{cursor:03d}.json.gz"
+                    cursor += 1
                     wrapper, size = load_json(file, compressed=True)
                     expanded += size
                     require(expanded <= MAX_EXPANDED, "aggregate decompressed evidence budget exceeded")
                     require(integer(wrapper.get("schema"), "observation schema") == 1 and wrapper.get("runID") == run_id and wrapper.get("environment") == environment and wrapper.get("demoID") == demo, "mixed run/environment/demo observations")
                     observation = wrapper.get("observation")
                     validate_observation(observation, contract, environment)
-                    triple.append(observation)
+                    phases.append(observation)
                     observations_used.add(file)
                     count += 1
+                original, baseline, after_action, reset = phases[0], *phases[-3:]
                 expected = action.get("expected")
                 require(isinstance(expected, list) and expected and any(e.get("changes") is True for e in expected), "action lacks observable change")
                 identities([e.get("observable") for e in expected], "expected observables")
@@ -269,22 +303,22 @@ def verify(root, report_path, evidence, wasm_path, allow_unborn=False, during_ga
                     key = expectation["observable"]
                     tolerance = number(expectation.get("tolerance", 0), "tolerance")
                     require(tolerance >= 0 and "equals" in expectation, "invalid expectation")
-                    states = [field(o, "observables") for o in triple]
+                    states = [field(o, "observables") for o in (original, baseline, after_action, reset)]
                     require(all(key in state for state in states), "observable missing before/action/reset")
-                    require(matches(states[1][key], expectation["equals"], tolerance), f"{environment}/{demo}/{action['id']}: unexpected observable {key}")
-                    require(not expectation.get("changes") or not matches(states[0][key], states[1][key], tolerance), "observable did not change")
-                    require(matches(states[0][key], states[2][key], tolerance), "Reset did not restore baseline")
+                    require(matches(states[2][key], expectation["equals"], tolerance), f"{environment}/{demo}/{action['id']}: unexpected observable {key}")
+                    require(not expectation.get("changes") or not matches(states[1][key], states[2][key], tolerance), "observable did not change")
+                    require(matches(states[0][key], states[3][key], tolerance), "Reset did not restore baseline")
                 visual = action.get("visual")
                 if visual is not None:
                     minimum = integer(visual.get("minChangedPixels"), "changed pixel minimum")
                     maximum = integer(visual.get("maxResetDifferencePixels"), "reset pixel maximum")
                     require(minimum > 0 and maximum >= 0, "invalid visual threshold")
-                    frames = [field(o, "frames", []) for o in triple]
+                    frames = [field(o, "frames", []) for o in (original, baseline, after_action, reset)]
                     expected_frames = 1 if environment == "native" else 2
                     require(all(isinstance(f, list) and len(f) == expected_frames for f in frames), "native or EN/RU browser Game View frames missing")
                     for language in range(expected_frames):
-                        delta = changed_pixels(frames[0][language], frames[1][language])
-                        restored = changed_pixels(frames[0][language], frames[2][language])
+                        delta = changed_pixels(frames[1][language], frames[2][language])
+                        restored = changed_pixels(frames[0][language], frames[3][language])
                         require(delta >= minimum and restored <= maximum, f"{environment}/{demo}: RGBA action/reset failed ({delta}/{restored})")
                         frame_pairs += 2
                         summaries.append({"componentID": cid, "environment": environment, "action": action["id"], "language": "native" if environment == "native" else ("en", "ru")[language], "changedPixels": delta, "resetDifferencePixels": restored})

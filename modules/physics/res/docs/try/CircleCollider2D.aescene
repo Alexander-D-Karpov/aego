@@ -14,11 +14,13 @@ scene version=1 {
     component "physics.Body2D" version=1 {
       type=dynamic
       gravityScale=0
-      fixedRotation=true
+      fixedRotation=false
     }
     component "physics.CircleCollider2D" version=1 {
       radius=0.5
       restitution=0
+          density=1
+          friction=0.6
     }
     component "engine.Script" version=1 {
       script "game.demo.CircleImpact" enabled=true {}
@@ -56,5 +58,17 @@ scene version=1 {
       virtual=[960, 540]
       active=true
     }
+  }
+  node "ae7c2000000000000000000000000001" name="Incline" {
+    transform { position=[4.6,3.3] rotation=-0.22 scale=[1,1] }
+    component "physics.Body2D" {type=static}
+    component "physics.BoxCollider2D" {size=[3,0.28] friction=0.6}
+    component "engine.SpriteRenderer" {sprite=asset("ae900000000000000000000000000010") origin=[0.5,0.5] size=[3,0.28] tint=#647a8cff}
+  }
+  node "ae7c2000000000000000000000000002" name="Chock" {
+    transform { position=[6.7,2.95] rotation=0 scale=[1,1] }
+    component "physics.Body2D" {type=static}
+    component "physics.BoxCollider2D" {size=[0.33,1.25] friction=0.6}
+    component "engine.SpriteRenderer" {sprite=asset("ae900000000000000000000000000010") origin=[0.5,0.5] size=[0.33,1.25] tint=#647a8cff}
   }
 }

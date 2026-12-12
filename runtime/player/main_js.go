@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"io"
 	"path"
 	"runtime"
 	"runtime/debug"
@@ -123,11 +124,59 @@ func bytesOf(u js.Value) []byte {
 	return out
 }
 
+// Browser fetch resolves after the currently executing JavaScript callback returns.
+type webArchiveReader struct {
+	read js.Value
+	size int64
+}
+
+func (r webArchiveReader) ReadAt(dst []byte, at int64) (int, error) {
+	if at < 0 || at > r.size || int64(len(dst)) > r.size-at {
+		return 0, io.EOF
+	}
+	if len(dst) == 0 {
+		return 0, nil
+	}
+	done := make(chan error, 1)
+	success := js.FuncOf(func(_ js.Value, values []js.Value) any {
+		if len(values) != 1 || values[0].Get("byteLength").Int() != len(dst) {
+			done <- io.ErrUnexpectedEOF
+		} else {
+			js.CopyBytesToGo(dst, values[0])
+			done <- nil
+		}
+		return nil
+	})
+	failure := js.FuncOf(func(_ js.Value, values []js.Value) any {
+		message := "game archive request failed"
+		if len(values) != 0 {
+			message += ": " + js.Global().Get("String").Invoke(values[0]).String()
+		}
+		done <- errors.New(message)
+		return nil
+	})
+	defer success.Release()
+	defer failure.Release()
+	r.read.Invoke(float64(at), len(dst)).Call("then", success, failure)
+	if err := <-done; err != nil {
+		return 0, err
+	}
+	return len(dst), nil
+}
+
 func takeBundle(v js.Value) (*Bundle, error) {
 	if v.Type() != js.TypeObject {
 		return nil, errors.New("the page did not load the game data")
 	}
 	b := &Bundle{Manifest: bytesOf(v.Get("manifest")), Files: map[string][]byte{}}
+	if remote := v.Get("archive"); remote.Type() == js.TypeObject {
+		n := remote.Get("size").Float()
+		read := v.Get("readArchive")
+		if n <= 0 || n > 1<<32 || n != float64(int64(n)) || read.Type() != js.TypeFunction {
+			return nil, errors.New("invalid game archive descriptor")
+		}
+		b.remote = &remoteArchive{name: remote.Get("path").String(), size: int64(n), reader: webArchiveReader{read, int64(n)}}
+	}
 	files := v.Get("files")
 	keys := js.Global().Get("Object").Call("keys", files)
 	for i := 0; i < keys.Length(); i++ {

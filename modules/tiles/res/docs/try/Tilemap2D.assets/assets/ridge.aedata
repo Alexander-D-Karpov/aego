@@ -1,0 +1,1 @@
+data version=1 type="noise.NoiseProfile" { seed=123 frequency=0.21 outputRange=unit }

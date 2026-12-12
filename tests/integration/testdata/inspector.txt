@@ -15,6 +15,15 @@ Camera	camera.CameraBrain2D	Camera Output Selector 2D	comp.camera2d	-
 Lighting	engine.Light2D	Light 2D	render2d.point_light	-
 Lighting	engine.LightOccluder2D	Light Occluder 2D	comp.mesh	-
 Lighting	engine.LightingEnvironment2D	Lighting Environment 2D	comp.camera2d	-
+Tiles	tiles.Tilemap2D	Tilemap 2D	tiles.tilemap	-
+Tiles	tiles.TilemapCollider2D	Tilemap Collider 2D	tiles.collider	-
+Tiles	tiles.PolygonMesh2D	Polygon Mesh 2D	tiles.polygon	-
+Tiles	tiles.SplineMesh2D	Spline Mesh 2D	tiles.spline	-
+Levels	tiles.SceneInstance	Scene Instance	tiles.level	-
+Levels	tiles.Portal2D	Portal 2D	tiles.portal	-
+Levels	tiles.SpawnPoint2D	Spawn Point 2D	tiles.spawn	-
+Levels	tiles.StreamingArea2D	Streaming Area 2D	tiles.stream	-
+Navigation	tiles.NavAgent2D	Nav Agent 2D	tiles.agent	-
 Physics	physics.Body2D	Rigid Body 2D	comp.rigidbody	-
 Physics	physics.BoxCollider2D	Box Collider 2D	comp.box	-
 Physics	physics.CircleCollider2D	Circle Collider 2D	comp.circle	-

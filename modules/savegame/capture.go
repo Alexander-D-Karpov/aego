@@ -19,7 +19,7 @@ func hasContent(n *aetext.Node) bool {
 	return len(n.Attrs) > 0 || len(n.Fields) > 0 || len(n.Blocks) > 0
 }
 
-func (s *Service) collectSaves() {
+func (s *Service) collectSaves(level ids.NodeID) {
 	clear(s.writers)
 	sink := s.sink()
 	if sink == nil || s.m.ev.Save == scriptevents.NoEvent {
@@ -33,7 +33,7 @@ func (s *Service) collectSaves() {
 	root := sc.Root()
 	sent := false
 	for _, h := range sc.PreOrder() {
-		if h != root && sc.IsAlive(h) && l.ListensOn(h, s.m.ev.Save) {
+		if h != root && sc.IsAlive(h) && l.ListensOn(h, s.m.ev.Save) && (level.IsZero() || s.levelOwner(h) == level) {
 			sink.Emit(h, s.m.ev.Save, nil)
 			sent = true
 		}
@@ -120,6 +120,11 @@ func (s *Service) children(root, h scene.NodeHandle, n *aetext.Node) {
 		if !sc.IsAlive(c) {
 			continue
 		}
+		if sp := s.spawner(); sp != nil {
+			if _, spawned := sp.PersistentID(c); spawned {
+				continue
+			}
+		}
 		child := &aetext.Node{Head: "node", Label: s.relPath(root, c)}
 		s.content(c, child, false)
 		if hasContent(child) {
@@ -131,7 +136,7 @@ func (s *Service) children(root, h scene.NodeHandle, n *aetext.Node) {
 
 func (s *Service) Capture(slot string) (*save.Doc, error) {
 	sc := s.scene
-	s.collectSaves()
+	s.collectSaves(ids.NodeID{})
 	defer clear(s.writers)
 	doc := &save.Doc{}
 	root := sc.Root()
@@ -140,7 +145,7 @@ func (s *Service) Capture(slot string) (*save.Doc, error) {
 			continue
 		}
 		id := sc.ID(h)
-		if !s.base[id] {
+		if !s.base[id] || !s.levelOwner(h).IsZero() {
 			continue
 		}
 		if _, _, under := s.spawnRoot(h); under {
@@ -154,22 +159,18 @@ func (s *Service) Capture(slot string) (*save.Doc, error) {
 	}
 	for id := range s.base {
 		if h := sc.Handle(id); h.IsZero() || !sc.IsAlive(h) {
+			if s.isUnloadedLevelNode(id) {
+				continue
+			}
 			doc.Destroyed = append(doc.Destroyed, id)
 		}
 	}
 	slices.SortFunc(doc.Destroyed, func(a, b ids.NodeID) int { return strings.Compare(a.String(), b.String()) })
 	if sp := s.spawner(); sp != nil {
 		sp.EachSpawned(func(h scene.NodeHandle, prefab ids.AssetID, pid ids.NodeID) {
-			n := &aetext.Node{Head: "spawned", Label: pid.String()}
-			n.Fields = append(n.Fields, aetext.Field{Name: "prefab", Value: aetext.AssetRef(prefab.String())})
-			if p := sc.Parent(h); p != root {
-				if v, ok := s.RefValue(p); ok {
-					n.Fields = append(n.Fields, aetext.Field{Name: "parent", Value: v})
-				}
+			if s.levelOwner(h).IsZero() {
+				doc.Spawned = append(doc.Spawned, s.captureSpawn(h, prefab, pid))
 			}
-			s.content(h, n, true)
-			s.children(h, h, n)
-			doc.Spawned = append(doc.Spawned, n)
 		})
 		doc.Meta.Counter = sp.Counter()
 	}
@@ -200,4 +201,16 @@ func (s *Service) Capture(slot string) (*save.Doc, error) {
 	doc.Meta.Playtime = s.m.playtime
 	doc.Meta.Objects = len(doc.Nodes) + len(doc.Spawned)
 	return doc, errors.Join(errsList...)
+}
+
+func (s *Service) isUnloadedLevelNode(id ids.NodeID) bool {
+	if s.world == nil {
+		return false
+	}
+	if checker, ok := s.world.ServiceAny("tiles.levels"); ok {
+		if u, ok := checker.(interface{ IsTemporarilyUnloaded(ids.NodeID) bool }); ok {
+			return u.IsTemporarilyUnloaded(id)
+		}
+	}
+	return false
 }

@@ -19,6 +19,8 @@ title: Sprites
 
 Sprites are sorted by [Layer](ref:engine.SpriteRenderer.Layer) and then by [Order](ref:engine.SpriteRenderer.Order) inside the layer. Higher values are drawn on top.
 
+Enable [Sort By Y](ref:engine.SpriteRenderer.SortByY) for a character walking among depth-sorted tiles. Place [Sort Origin](ref:engine.SpriteRenderer.SortOrigin) at its feet, measured down from the node in local units. A larger world Y draws in front on the same layer. Order biases that position by one sixteenth of a world unit per step.
+
 ## Color and blending
 
 [Tint](ref:engine.SpriteRenderer.Tint) is multiplied with the texture; its alpha controls transparency. A sprite without a texture draws a solid rectangle in the tint color. [Blend](ref:engine.SpriteRenderer.Blend) selects premultiplied alpha, opaque or additive blending, and [Filter](ref:engine.SpriteRenderer.Filter) selects nearest sampling for pixel art or linear sampling for smooth art.

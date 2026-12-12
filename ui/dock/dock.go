@@ -633,11 +633,15 @@ func (t *Tree) drawTabs(ui *core.Context, n *Node, fn func(string, mathx.Rect)) 
 		case ui.Hot() == id:
 			col = th.TabHot
 		}
-		ui.List().RoundRect(mathx.Rect{X: tr.X, Y: tr.Y + 3, W: tr.W, H: tr.H - 3}, th.Radius.Tab, col, draw.CornersTop)
 		textCol := th.TextDim
 		if i == n.Active {
-			ui.Rect(mathx.Rect{X: tr.X, Y: tr.Y + tr.H - 2, W: tr.W, H: 2}, th.Accent)
+			outer := mathx.Rect{X: tr.X, Y: tr.Y + 2, W: tr.W, H: tr.H - 2}
+			inner := mathx.Rect{X: tr.X + 1, Y: tr.Y + 3, W: max(float32(0), tr.W-2), H: tr.H - 2}
+			ui.List().RoundRect(outer, th.Radius.Tab, th.Border, draw.CornersTop)
+			ui.List().RoundRect(inner, max(float32(0), th.Radius.Tab-1), th.TabActive, draw.CornersTop)
 			textCol = th.Text
+		} else {
+			ui.List().RoundRect(mathx.Rect{X: tr.X, Y: tr.Y + 3, W: tr.W, H: tr.H - 3}, th.Radius.Tab, col, draw.CornersTop)
 		}
 		t.tabLabel(ui, p, tr, textCol)
 		x += tr.W + 1

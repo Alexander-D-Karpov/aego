@@ -1,6 +1,7 @@
 package player
 
 import (
+	"io"
 	"strings"
 
 	"aego/asset"
@@ -9,17 +10,47 @@ import (
 	"aego/runtime/bundle"
 	"aego/vfs"
 	"aego/vfs/memfs"
+	"aego/vfs/pakfs"
 )
+
+type remoteArchive struct {
+	name   string
+	size   int64
+	reader io.ReaderAt
+}
 
 type Bundle struct {
 	Manifest []byte
 	Files    map[string][]byte
+	remote   *remoteArchive
 }
 
 func MountBytes(b *Bundle) (*bundle.Data, *vfs.VFS, error) {
 	d, err := bundle.DecodeData(b.Manifest, bundle.ManifestFile)
 	if err != nil {
 		return nil, nil, err
+	}
+	if d.Archive != "" {
+		if b.remote != nil {
+			r := b.remote
+			if d.Archive != r.name {
+				return nil, nil, errs.New(errs.AssetBadArtifact, "remote archive differs from manifest")
+			}
+			pak, err := pakfs.Open(r.reader, r.size)
+			if err != nil {
+				return nil, nil, err
+			}
+			return mountArchive(d, pak, nil)
+		}
+		raw, ok := b.Files[d.Archive]
+		if !ok {
+			return nil, nil, errs.New(errs.AssetNotMounted, "download is missing the game archive")
+		}
+		pak, err := pakfs.OpenBytes(raw)
+		if err != nil {
+			return nil, nil, err
+		}
+		return mountArchive(d, pak, nil)
 	}
 	prefix := bundle.Scheme + "://"
 	var bad error

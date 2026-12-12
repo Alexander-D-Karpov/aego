@@ -1,0 +1,74 @@
+package demo
+
+import (
+    "aego/debug"
+    "aego/noise"
+    "aego/input"
+    "aego/math"
+)
+
+script Field {
+    @export var Seed int = -9007199254740993
+    @export var Frequency float = 0.16
+    @export var Offset Vec2
+    @export var FBM bool
+    @export var Octaves int = 4
+    @export var Lacunarity float = 2
+    @export var Gain float = 0.5
+    @export var UnitRange bool
+    @export var Volume bool
+    @export var SliceZ float = 0.5
+    @export var UseProfile bool
+    @export var Profile AssetRef<NoiseProfile>
+
+    func sample(x int, y int) float {
+        p := Vec2{float(x) + 0.5 + Offset.X, float(y) + 0.5 + Offset.Y}
+        value := 0.0
+        if UseProfile {
+            value = 2 * noise.Sample2(Profile, p) - 1
+        } else {
+            p = p * Frequency
+            if Volume {
+                pos := Vec3{p.X, p.Y, SliceZ}
+                if FBM {
+                    value = noise.FBM3(Seed, pos, Octaves, Lacunarity, Gain)
+                } else {
+                    value = noise.Perlin3(Seed, pos)
+                }
+            } else if FBM {
+                value = noise.FBM2(Seed, p, Octaves, Lacunarity, Gain)
+            } else {
+                value = noise.Perlin2(Seed, p)
+            }
+        }
+        if UnitRange {
+            return 0.5 + 0.5 * value
+        }
+        return value
+    }
+
+    func Update(dt float) {
+        effectiveSeed := Seed
+        if UseProfile {
+            effectiveSeed = Profile.Seed
+        }
+        debug.Text(Vec2{-8,-4.9}, "Perlin v1   seed " + string(effectiveSeed), Color{0.8,0.88,1,1})
+        cursor := input.MouseWorld()
+        rowAt := int(math.Floor(cursor.Y / 1.25 + 3.5))
+        colAt := int(math.Floor(cursor.X * 3 + 0.5))
+        if rowAt >= 0 && rowAt < 7 && colAt >= -24 && colAt <= 24 {
+            value := sample(colAt, rowAt * 3)
+            debug.Circle(Vec2{float(colAt)/3, float(rowAt-3)*1.25-value*2}, 0.10, Color{1,0.82,0.3,1})
+            debug.Text(Vec2{-8,4.9}, string(colAt) + ", " + string(rowAt*3) + "   " + string(value), Color{1,1,1,1})
+        }
+        for row := 0; row < 7; row++ {
+            base := float(row - 3) * 1.25
+            last := Vec2{-8, base - sample(-24, row * 3) * 2}
+            for x := -23; x <= 24; x++ {
+                next := Vec2{float(x) / 3, base - sample(x, row * 3) * 2}
+                debug.Line(last, next, Color{0.24, 0.58 + 0.05 * float(row), 0.84, 1})
+                last = next
+            }
+        }
+    }
+}

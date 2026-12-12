@@ -23,10 +23,7 @@ import (
 	scriptsource "aego/script/source"
 )
 
-// TrySource is a build-time export of the same sources that produced the Try.
-// It is never a replacement runtime format. The site packages these files with
-// remoteexample's existing ZIP/manifest contract; the editor uses its ordinary
-// project importer. No source bytes are read when the registry serves a Try.
+// TrySource exports build-time sources for the existing remoteexample package and project importer, not a replacement runtime format.
 type TrySource struct {
 	EntryScene string
 	Files      map[string][]byte
@@ -141,13 +138,10 @@ func (r *Registry) exportTrySource(e Entry, loc trySourceLocation) (*TrySource, 
 		}
 	} else {
 		id := trySourceID(loc, s.EntryScene)
-		// The registry exports asset sources. Its packaging host creates the
-		// project shell with project.Project.Encode; engine/docs must not import
-		// the project/editor layer or carry a second project serializer.
+		// The packaging host creates the project shell; engine/docs must not depend on project/editor or duplicate its serializer.
 		s.Files[s.EntryScene+".meta"] = trySourceMeta(id, "scene")
 	}
-	// The exact registry scene is authoritative, including subsequent inspector
-	// fixes. Existing source AssetIDs are retained, not recreated by the export.
+	// Export the authoritative registry scene without recreating source AssetIDs.
 	s.Files[s.EntryScene] = []byte(e.Try)
 	if e.TryScript != "" {
 		var scripts []string
@@ -163,8 +157,7 @@ func (r *Registry) exportTrySource(e Entry, loc trySourceLocation) (*TrySource, 
 			if err != nil {
 				return nil, err
 			}
-			// The sandbox places scripts by their package clause. A downloaded
-			// project must use that same directory, not the scripts root.
+			// Match the sandbox's package directory rather than placing scripts at the root.
 			name := path.Join("scripts", pkg, "main.aes")
 			if len(scripts) == 1 {
 				name = scripts[0]
@@ -305,21 +298,24 @@ func (r *Registry) checkTrySource(s *TrySource) error {
 					return err
 				}
 			}
-			// Import settings can reference auxiliary source assets, such as
-			// normal/emission textures. They are dependencies, not just IDs
-			// declared by this sidecar's source and sprite regions.
+			// Import settings can reference auxiliary assets such as normal/emission textures.
 			for _, setting := range m.Settings {
 				value(setting)
 			}
 			continue
 		}
 		switch path.Ext(name) {
-		case ".aego", ".aescene", ".aeprefab", ".aeanim", ".aectrl", ".aedata", ".aetable", ".aemat", ".aepreset", ".aeanimator", ".aemixer":
+		case ".aego", ".aescene", ".aeprefab", ".aeanim", ".aectrl", ".aedata", ".aetable", ".aemat", ".aetileset", ".aepreset", ".aeanimator", ".aemixer":
 			doc, err := aetext.Parse(data, name)
 			if err != nil {
 				return err
 			}
 			node(doc)
+			if path.Ext(name) == ".aedata" {
+				for _, id := range asset.DataDependencies(doc, ids.AssetID{}) {
+					refs[id.String()] = true
+				}
+			}
 		case ".aes":
 			pkg, err := trySourceScriptPackage(name, data)
 			if err != nil {
@@ -359,8 +355,7 @@ func (r *Registry) checkTrySource(s *TrySource) error {
 		moduleList = append(moduleList, id)
 	}
 	slices.Sort(moduleList)
-	// Revalidation must be deterministic and cannot accumulate stale refs or
-	// publish a partially checked dependency list on failure.
+	// Revalidation must neither accumulate stale refs nor publish partial dependencies on failure.
 	s.AssetRefs, s.Modules = refList, moduleList
 	return nil
 }

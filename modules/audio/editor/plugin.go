@@ -91,8 +91,7 @@ func Hook(e *ext.Registry) error {
 			}
 		})
 		openClip := e.DocumentView(func(d *document.AssetDocument) func(*services.Frame, mathx.Rect) {
-			// Per-tab interaction state prevents a different Inspector selection
-			// from resetting a dragged loop handle or an in-progress gain edit.
+			// Per-tab state protects loop drags and gain edits from other Inspector selections.
 			view := &plugin{ed: p.ed, clip: clipEdit{id: d.Asset, drag: -1}, auditionOwner: p}
 			return func(_ *services.Frame, area mathx.Rect) { view.clipInspectorView(p.ed, d.Selected, true, area) }
 		})

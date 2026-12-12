@@ -15,8 +15,7 @@ import (
 	"aego/platform"
 )
 
-// The platform supplies only browser objects and device lifecycle. This keeps
-// platform/web independent of the mixer and its Worker transport.
+// browserWorkerOutput supplies browser objects and lifecycle without coupling platform/web to the mixer.
 type browserWorkerOutput interface {
 	platform.AudioOutput
 	ReserveWorkerOutput() bool
@@ -87,8 +86,7 @@ type browserWorker struct {
 	pending      *pendingWorkerOutput
 }
 
-// newBrowserWorker is constructed before the local pump starts, with a
-// compiled reactor and dedicated Worker.
+// newBrowserWorker needs a compiled reactor and dedicated Worker before the local pump starts.
 func newBrowserWorker(m *Module, out browserWorkerOutput, reactor js.Value, url string,
 	create func(string) (js.Value, error)) (*browserWorker, error) {
 	if m == nil || m.mixer == nil || out == nil || !reactor.Truthy() || url == "" || create == nil {
@@ -125,8 +123,7 @@ func (r *browserWorker) outputChanged() {
 	if r.phase == workerClosed || r.phase == workerFailed {
 		return
 	}
-	// Mute/hidden/pause must suppress output before the platform can make a
-	// later resume audible. Tick performs the asynchronous flush afterwards.
+	// Gate mute, hidden and pause before resume can be audible; Tick flushes asynchronously.
 	if r.out.WorkerSilent() && !r.gate(true) {
 		return
 	}
@@ -162,8 +159,7 @@ func (r *browserWorker) Tick() {
 		r.startWhenReady()
 		return
 	}
-	// Once the last old-rate skip is queued, leave the clock at that exact
-	// boundary until the quiet replacement adopts the new sample rate.
+	// Freeze the clock at the last old-rate skip until the quiet replacement adopts the new rate.
 	frozen := r.pending != nil && r.pending.cut && r.clock.started && r.out.WorkerSilent()
 	if !frozen && !r.reconcile(r.now()) {
 		return
@@ -268,8 +264,7 @@ func (r *browserWorker) outputReady() {
 	}
 }
 
-// reconcile inserts skip boundaries at frame/update times. Queuing is allowed
-// while quiescence is in flight, but Browser sends them only after the flush.
+// reconcile queues frame/update skip boundaries; Browser sends them only after an in-flight quiescence flush.
 func (r *browserWorker) reconcile(now time.Time) bool {
 	silent := r.out.WorkerSilent()
 	if silent && !r.clock.started {
@@ -358,8 +353,7 @@ func (r *browserWorker) Reopen(want platform.AudioSpec) error {
 	if next == nil {
 		return errWorkerReopen
 	}
-	// OpenAudio publishes its new page hooks immediately. Keep the old output
-	// selected until the replacement is ready and has inherited its counters.
+	// Keep the old output selected until the replacement is ready and inherits its counters.
 	if !r.out.SelectWorkerOutput() {
 		next.Close()
 		return errWorkerReopen
@@ -391,9 +385,7 @@ func (r *browserWorker) Reopen(want platform.AudioSpec) error {
 	return nil
 }
 
-// tryRebind first quiesces the old worklet and waits for its final page-side
-// counter report. The new worklet starts quiet, so no PCM is rendered across
-// a rate change until the pending silent interval has been applied.
+// tryRebind waits for the old worklet's final counters and keeps the new one quiet until pending silence is applied.
 func (r *browserWorker) tryRebind() bool {
 	p := r.pending
 	if p == nil || r.phase == workerStarting || r.phase == workerRebinding || r.phase == workerFailed || r.phase == workerClosed {
@@ -521,8 +513,7 @@ func (r *browserWorker) abandonPending(err error) {
 	}
 }
 
-// fail permits local fallback only before any output attachment and only if
-// the controller confirms that no command, skip or batch crossed the bridge.
+// fail permits local fallback only before attachment and when no command, skip or batch crossed the bridge.
 func (r *browserWorker) fail(err error, attached bool) {
 	if r.phase == workerClosed || r.phase == workerFailed {
 		return

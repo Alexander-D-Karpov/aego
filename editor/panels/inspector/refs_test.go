@@ -69,10 +69,10 @@ func TestRefState(t *testing.T) {
 			t.Errorf("nodeState(%s, %q) = %v %q, want %v %q", c.id.Short(), c.need, got.kind, got.label, c.kind, c.label)
 		}
 	}
-	if st := assetState(nil, ids.AssetID{}); st.kind != refNil {
+	if st := (&Panel{}).assetState(ids.AssetID{}); st.kind != refNil {
 		t.Errorf("nil asset = %v", st.kind)
 	}
-	if st := assetState(nil, ids.NewAssetID()); st.kind != refMissing || st.label != "Missing asset" {
+	if st := (&Panel{}).assetState(ids.NewAssetID()); st.kind != refMissing || st.label != "Missing asset" {
 		t.Errorf("unknown asset = %v %q", st.kind, st.label)
 	}
 

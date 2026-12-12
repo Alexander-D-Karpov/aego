@@ -6,8 +6,9 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import zlib
 
-from component_try_evidence import InvalidEvidence, Number, matches, source_snapshot, verify
+from component_try_evidence import InvalidEvidence, Number, matches, pixels, source_snapshot, verify
 from worktree_manifest import inventory
 
 
@@ -69,6 +70,56 @@ class ComponentEvidenceTests(unittest.TestCase):
         self.assertEqual(result["observations"], 9)
         self.assertEqual(result["rawRGBAFrameComparisons"], 10)
         self.assertEqual(len(result["visualResults"]), 5)
+
+    def test_compressed_frame_matches_rgba_and_rejects_corrupt_streams(self):
+        rgba = bytes(range(256)) * 4
+        data = zlib.compress(rgba)
+
+        def frame(payload):
+            return {"width": 16, "height": 16, "pixelsZlib": base64.b64encode(payload).decode()}
+
+        self.assertEqual(pixels(frame(data)), (16, 16, rgba))
+        for invalid in (data[:-1], data + data, zlib.compress(rgba * 1024)):
+            with self.subTest(size=len(invalid)), self.assertRaises(InvalidEvidence):
+                pixels(frame(invalid))
+
+    def test_authoring_command_requires_changed_field_and_registered_tool(self):
+        self.contract["authorTools"] = [{"id": "paint", "label": "Paint"}]
+        action = self.contract["actions"][0]
+        del action["value"], action["field"]
+        action["author"] = "paint"
+        self.contract["editableFields"] = self.registry["components"][0]["Fields"] = ["opacity"]
+        self.write_json(self.evidence / "registry.json", self.registry)
+        self.assertEqual(self.verify()["observations"], 9)
+        action["author"] = "missing"
+        self.write_json(self.evidence / "registry.json", self.registry)
+        with self.assertRaisesRegex(InvalidEvidence, "authoring command"):
+            self.verify()
+
+    def test_setup_compares_action_to_prerequisites_and_reset_to_original(self):
+        # The setup raises opacity; the action restores its original value.
+        action = self.contract["actions"][0]
+        action["setup"] = [{"field": "Mode", "value": 1}]
+        action["expected"][0]["equals"] = 0
+        self.contract["editableFields"].append("Mode")
+        self.registry["components"][0]["Fields"].append("Mode")
+        self.contract["actions"].append({"id": "mode", "field": "Mode", "value": 1,
+            "expected": [{"observable": "opacity", "equals": 1, "changes": True}]})
+        for env in ("native", "chromium", "firefox"):
+            records = [self.observation_path(env, i).read_bytes() for i in range(3)]
+            for index, original in enumerate([0, 1, 0, 0, 0, 1, 0]):
+                self.observation_path(env, index).write_bytes(records[original])
+        self.write_json(self.evidence / "registry.json", self.registry)
+        self.assertEqual(self.verify()["observations"], 21)
+        self.observation_path("native", 1).write_bytes(self.observation_path("native", 0).read_bytes())
+        with self.assertRaisesRegex(InvalidEvidence, "observable did not change"):
+            self.verify()
+
+    def test_new_registry_field_requires_coverage(self):
+        self.registry["components"][0]["Fields"].append("Brightness")
+        self.write_json(self.evidence / "registry.json", self.registry)
+        with self.assertRaisesRegex(InvalidEvidence, "differs from schema"):
+            self.verify()
 
     def test_unborn_requires_explicit_opt_in(self):
         with self.assertRaises(subprocess.CalledProcessError):

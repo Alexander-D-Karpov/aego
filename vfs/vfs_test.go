@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"aego/core/errs"
+	"aego/vfs/osfs"
 )
 
 func write(t *testing.T, dir, name, content string) {
@@ -117,5 +118,61 @@ func TestExclusiveSchemeRejectsSecondMount(t *testing.T) {
 	}
 	if _, err := New(Mount{Scheme: "user"}, Mount{Scheme: "user"}); !errs.Has(err, errs.VFSMount) {
 		t.Fatalf("New must surface the mount error: %v", err)
+	}
+}
+
+type blockedOpenSource struct {
+	Source
+	entered chan struct{}
+	proceed chan struct{}
+	closed  chan struct{}
+}
+
+func (s *blockedOpenSource) Open(name string) (File, error) {
+	close(s.entered)
+	<-s.proceed
+	return s.Source.Open(name)
+}
+func (s *blockedOpenSource) Close() error { close(s.closed); return nil }
+
+func TestUnmountWhileOpeningRetainsBackingThroughFileClose(t *testing.T) {
+	dir := t.TempDir()
+	write(t, dir, "level", "contents")
+	src := &blockedOpenSource{Source: dirSource{dir: osfs.Dir{Root: dir}}, entered: make(chan struct{}), proceed: make(chan struct{}), closed: make(chan struct{})}
+	v, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	token, err := v.MountWithToken(Mount{Scheme: "res", Source: src})
+	if err != nil {
+		t.Fatal(err)
+	}
+	type result struct {
+		f   File
+		err error
+	}
+	opened := make(chan result, 1)
+	go func() { f, err := v.Open("res://level"); opened <- result{f, err} }()
+	<-src.entered
+	if !v.UnmountToken(token) {
+		t.Fatal("mount disappeared")
+	}
+	close(src.proceed)
+	r := <-opened
+	if r.err != nil {
+		t.Fatal(r.err)
+	}
+	select {
+	case <-src.closed:
+		t.Fatal("closed backing while reader was active")
+	default:
+	}
+	if err := r.f.Close(); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-src.closed:
+	default:
+		t.Fatal("backing not closed after final reader")
 	}
 }

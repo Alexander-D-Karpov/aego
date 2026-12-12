@@ -430,6 +430,18 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		bar := mathx.Rect{X: r.X, Y: y, W: r.W, H: th.RowHeight}
 		p.drawBar(ui, bar)
 		y += bar.H
+		// Keep one text row and existing controls visible in small Code panes.
+		reserve := 2 * th.RowHeight
+		if p.conflict {
+			reserve += th.RowHeight + 4
+		}
+		if p.find.open {
+			reserve += th.RowHeight + 4
+			if p.find.replace {
+				reserve += th.RowHeight
+			}
+		}
+		y += p.drawSourceHint(ui, mathx.Rect{X: r.X, Y: y, W: r.W, H: max(0, r.Y+r.H-y-reserve)})
 	}
 	if p.conflict {
 		b := mathx.Rect{X: r.X, Y: y, W: r.W, H: th.RowHeight + 4}

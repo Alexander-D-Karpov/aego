@@ -31,6 +31,11 @@ type Section interface {
 	Migrate(n *aetext.Node, from, to int) error
 }
 
+// SectionValidator checks decoded, migrated data before a host replaces its active scene.
+type SectionValidator interface {
+	ValidateSaved(*aetext.Node) error
+}
+
 type ScriptValue struct {
 	Script string
 	Field  string
@@ -64,4 +69,15 @@ type Service interface {
 // Flusher runs queued saves and loads now, for a host that holds the world without ticking it.
 type Flusher interface {
 	Flush()
+}
+
+// LevelOwnership identifies the innermost loaded scene instance owning a node.
+type LevelOwnership interface {
+	LevelOwner(scene.NodeHandle) ids.NodeID
+}
+
+// LevelObjects retains persistent authored fields and gameplay-spawned prefab instances while their level is unloaded.
+type LevelObjects interface {
+	CaptureLevelObjects(level ids.NodeID, authored []ids.NodeID, unloading bool) (*aetext.Node, error)
+	RestoreLevelObjects(level ids.NodeID, saved *aetext.Node) error
 }

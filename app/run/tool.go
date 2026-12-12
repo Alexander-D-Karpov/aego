@@ -44,6 +44,8 @@ func Tool(p *project.Project, args []string, stdout, stderr io.Writer, mods ...s
 		return toolTest(p, args[1:], stdout, stderr, mods)
 	case "docs":
 		return docstool.Tool(p, args[1:], stdout, stderr, sdk.AdaptAll(mods)...)
+	case "pak":
+		return pakTool(p, args[1:], stdout, stderr, mods...)
 	case "agent-run":
 		return agentRunTool(p, args[1:], stdout, stderr, mods)
 	case "agent":

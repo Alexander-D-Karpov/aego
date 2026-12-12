@@ -122,11 +122,7 @@ func TextureLinkOf(meta *pipeline.Meta) (*TextureLink, error) {
 	return link, nil
 }
 
-// textureLayoutSHA256 protects both the original asset-to-rectangle and
-// asset-to-authoring-frame correspondences, not cosmetic names or pivots.
-// PNG bytes (and whole-image dimensions) are protected separately. Sorting
-// by ID permits reordering metadata without changing the mapping. This is a
-// content check, not an atomic CAS or proof against replacing the hash itself.
+// textureLayoutSHA256 checks asset-to-rectangle/frame mappings independent of metadata order; PNG bytes and dimensions are separate, and this is not CAS.
 func textureLayoutSHA256(meta *pipeline.Meta, links []TextureLinkFrame) string {
 	frames := slices.Clone(meta.Subs)
 	slices.SortFunc(frames, func(a, b pipeline.SubAsset) int {

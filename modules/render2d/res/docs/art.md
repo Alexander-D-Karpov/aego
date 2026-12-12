@@ -24,7 +24,15 @@ This is the development-branch guide, not a claim that the public 0.12.1 downloa
 | Open a PNG directly for drawing | Development implementation opens an in-memory draft; first Save asks to create/link `.aeart`, not silently overwrite PNG. Final UI/save/recovery acceptance is pending. |
 | Real `.ase` / `.aseprite` input | Subset importer into a new `.aeart`, with diagnostics and confirmation for omitted data. |
 | `.aseprite` output | Development interchange-copy export, not the normal Save format or verified lossless round trip. Keep the Aego source and stable game references. |
-| Drawing from a tablet over LAN | Not available in this documented slice. There is no working pairing/server workflow to follow here. |
+| Drawing from a tablet over LAN | Remote Art Studio connects to the open desktop document. |
+
+## Drawing from a tablet
+
+Open your drawing on the desktop and open **Remote Art Studio**. Enter the computer’s LAN address and port (default 17854). For HTTPS, choose a certificate trusted by the tablet for that address and its matching private key file. To use HTTP on a trusted LAN, explicitly select the unencrypted option. Start the server and scan the QR code. The one-time link expires after three minutes. Use **New QR** for another device or an expired link.
+
+Approve the device on the desktop. Enable drawing and saving to disk separately. **Follow desktop** tracks the active drawing. Select a document tab to pin it. Draw a stroke, undo it on the desktop, then redo it on the tablet. Remote Save writes the open source through the desktop editor. Resolve recovery or choose a destination for a new drawing on the desktop.
+
+Switching desktop tabs during a stroke keeps the remaining points on the original drawing. Closing and reopening that file starts a new editing session. Select the reopened tab before drawing again. If the connection drops after the desktop commits a stroke, Undo or Save, the tablet retries with the original command ID and the desktop acknowledges the existing change.
 
 ## First drawing
 

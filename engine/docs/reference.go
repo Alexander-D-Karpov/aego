@@ -30,6 +30,7 @@ const (
 )
 
 type FieldInfo struct {
+	Members []string `json:",omitempty"`
 	// Label is the name the Inspector shows.
 	Label   string
 	Type    string

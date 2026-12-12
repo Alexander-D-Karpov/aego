@@ -11,10 +11,12 @@ import (
 	"aego/asset/importers/scenefile"
 	scriptImporter "aego/asset/importers/script"
 	shaderImporter "aego/asset/importers/shader"
+	tilesetImporter "aego/asset/importers/tileset"
 	"aego/asset/pipeline"
 	"aego/core/errs"
 	"aego/core/log"
 	"aego/engine/module"
+	"aego/modules/tiles"
 	"aego/script/workspace"
 )
 
@@ -23,12 +25,13 @@ func CoreImporters() (*pipeline.ImporterRegistry, error) {
 	for _, imp := range []pipeline.Importer{
 		atlas.Wrap(artsource.NewTexture()),
 		artsource.New(),
-		scenefile.NewScene(),
-		scenefile.NewPrefab(),
+		scenefile.NewScene().WithComponentDeps(tiles.CollectTilemapDependencies),
+		scenefile.NewPrefab().WithComponentDeps(tiles.CollectTilemapDependencies),
 		preset.New(),
 		shaderImporter.New(),
 		shaderImporter.NewInclude(),
 		matImporter.New(),
+		tilesetImporter.New(), tilesetImporter.Stamp{},
 	} {
 		if err := reg.Register(imp); err != nil {
 			return nil, err

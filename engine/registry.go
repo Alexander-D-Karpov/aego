@@ -83,11 +83,15 @@ const (
 	PauseNormal PauseMode = iota
 	PauseAlways
 	PauseWhenPaused
+	PauseAlwaysUnbarred
 )
 
-func (m PauseMode) runs(paused bool) bool {
+func (m PauseMode) runs(paused, barrier bool) bool {
+	if barrier && m != PauseAlways {
+		return false
+	}
 	switch m {
-	case PauseAlways:
+	case PauseAlways, PauseAlwaysUnbarred:
 		return true
 	case PauseWhenPaused:
 		return paused
@@ -105,6 +109,7 @@ type Context struct {
 	Frame    uint64
 	Tick     uint64
 	Paused   bool
+	Barrier  bool
 	Random   *rng.Source
 }
 
@@ -144,7 +149,7 @@ func (s *SystemRegistry) Register(d SystemDesc) error {
 	if int(d.Phase) >= phaseCount {
 		return errs.New(errs.EngineSystemPhase, "unknown phase", log.F("system", d.ID), log.F("phase", int(d.Phase)))
 	}
-	if d.Pause > PauseWhenPaused {
+	if d.Pause > PauseAlwaysUnbarred {
 		return errs.New(errs.EngineSystemBad, "unknown pause mode", log.F("system", d.ID))
 	}
 	if _, dup := s.index[d.ID]; dup {

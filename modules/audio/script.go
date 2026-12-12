@@ -105,6 +105,12 @@ func installScript(m *bind.Module, mod *Module) {
 	bind.Func1(m, "WorldBusGain", func(c *bind.Ctx, bus Bus) float32 {
 		return live(c).WorldBusGain(bus)
 	}, bind.Doc("WorldBusGain returns the last zone-selected world-layer target for a bus, or 1 outside Play. It is not the ramped mixer output or the player's settings."), bind.Params("bus"))
+	bind.Func1(m, "MixerBusGain", func(c *bind.Ctx, bus Bus) float32 {
+		if s := live(c); s != nil && s.mixer() != nil {
+			return s.mixer().BusGain(int(bus))
+		}
+		return 0
+	}, bind.Doc("Returns the current gain of a mixer bus after gain ramps and mixing layers, or zero when no mixer is active."), bind.Params("bus"))
 	bind.Proc1(m, "Pause", func(c *bind.Ctx, on bool) {
 		if s := live(c); s != nil {
 			s.PauseAll(on)

@@ -4,21 +4,172 @@
   "demoID": "audio.AudioZone2D.world-gain",
   "documentID": "audio.AudioZone2D",
   "scene": "audio.AudioZone2D/try",
-  "identity": "98948791dc33ea264072a9ee851d3aa8d4fc6e1a523f1604dc38a9da819c7431",
-  "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["audio.AudioZone2D.Gain"],
-  "actions": [{
-    "id": "raise-zone-gain", "field": "audio.AudioZone2D.Gain", "value": 0.75,
-    "expected": [
-      {"observable": "audio.AudioZone2D.Gain", "equals": 0.75, "changes": true},
-      {"observable": "audio.AudioZone2D.WorldGain", "equals": 0.75, "changes": true}
-    ],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "7fd364803a3b606089265afc66e941bd1b48d94acb9291fc07f22899e60d8a19",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "ae900000000000000000000000000a03"
+  ],
+  "editableFields": [
+    "audio.AudioZone2D.Area",
+    "audio.AudioZone2D.Bus",
+    "audio.AudioZone2D.Gain",
+    "audio.AudioZone2D.Priority",
+    "audio.AudioZone2D.FadeTime"
+  ],
+  "actions": [
+    {
+      "id": "raise-zone-gain",
+      "field": "audio.AudioZone2D.Gain",
+      "value": 0.75,
+      "expected": [
+        {
+          "observable": "audio.AudioZone2D.Gain",
+          "equals": 0.75,
+          "changes": true
+        },
+        {
+          "observable": "audio.AudioZone2D.WorldGain",
+          "equals": 0.75,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "exclude-listener",
+      "field": "audio.AudioZone2D.Area",
+      "value": [
+        1,
+        -1.5,
+        4,
+        3
+      ],
+      "expected": [
+        {
+          "observable": "audio.AudioZone2D.Area",
+          "equals": [
+            1,
+            -1.5,
+            4,
+            3
+          ],
+          "changes": true
+        },
+        {
+          "observable": "audio.AudioZone2D.Audio.MusicTarget",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "route-to-sfx",
+      "field": "audio.AudioZone2D.Bus",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "audio.AudioZone2D.Bus",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "audio.AudioZone2D.Audio.MusicTarget",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "audio.AudioZone2D.WorldGain",
+          "equals": 0.25,
+          "changes": false,
+          "tolerance": 0.0001
+        }
+      ]
+    },
+    {
+      "id": "walk-into-overlap",
+      "keys": [
+        "D"
+      ],
+      "frames": 23,
+      "expected": [
+        {
+          "observable": "audio.AudioZone2D.Audio.MusicTarget",
+          "equals": 0.85,
+          "changes": true,
+          "tolerance": 0.0001
+        }
+      ]
+    },
+    {
+      "id": "win-the-overlap",
+      "field": "audio.AudioZone2D.Priority",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "audio.AudioZone2D.Priority",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "audio.AudioZone2D.Audio.MusicTarget",
+          "equals": 0.25,
+          "changes": false,
+          "tolerance": 0.0001
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "D"
+          ],
+          "frames": 23
+        }
+      ]
+    },
+    {
+      "id": "smooth-gain-transition",
+      "field": "audio.AudioZone2D.FadeTime",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "audio.AudioZone2D.FadeTime",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "audio.AudioZone2D.WorldGain",
+          "equals": 0.25,
+          "changes": false,
+          "tolerance": 0.0001
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Change a zone's bus gain", "description": "The listener is inside the purple zone, which selects a world-layer target of 0.25 for the music bus. The marker reads that target from the audio service. No sound is played.", "input": "Set Gain to 0.75. After the scene restarts, the real zone changes the world's music-bus target and the marker turns green. Fade is zero; Reset returns the target to 0.25."},
-    "ru": {"title": "Изменение уровня шины в зоне", "description": "Слушатель находится внутри фиолетовой зоны, которая выбирает целевое значение слоя мира 0,25 для шины музыки. Индикатор читает его из аудиосервиса. Звук не воспроизводится.", "input": "Установите Gain в 0,75. После перезапуска настоящая зона изменит целевой уровень шины музыки для мира, а индикатор станет зелёным. Переход равен нулю; «Сброс» вернёт уровень 0,25."}
+    "en": {
+      "title": "Walk between two audio zones",
+      "description": "Enable sound to hear a quiet loop. The yellow bar shows the music target. The blue bar follows the mixer gain as it fades. A and D move the listener.",
+      "input": "Walk right into the overlap. The teal zone wins at priority 1. Set the purple zone’s Priority to 2 and repeat. Move its Area or change its Bus to hear which zone controls the music. Set Fade Time to 2 seconds and walk left out of the purple zone."
+    },
+    "ru": {
+      "title": "Переход между двумя звуковыми зонами",
+      "description": "Включите звук, чтобы услышать тихий гул. Жёлтая полоса показывает целевую громкость музыки, голубая — текущую громкость микшера. A и D перемещают слушателя.",
+      "input": "Пройдите вправо до пересечения зон. Бирюзовая зона побеждает с приоритетом 1. Задайте фиолетовой приоритет 2 и повторите. Переместите её Area или измените Bus и послушайте результат. Поставьте Fade Time 2 секунды и выйдите из фиолетовой зоны влево."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
 }

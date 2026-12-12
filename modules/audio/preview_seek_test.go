@@ -72,8 +72,7 @@ func TestPreviewSourceMatchRejectsInPlaceClipMutation(t *testing.T) {
 				t.Fatal("could not start matching preview", err)
 			}
 			t.Cleanup(func() { m.endPreview() })
-			// Replace only the exported clip's in-memory slice header. The
-			// original stream reader and synthetic source bytes are untouched.
+			// Replace the exported slice without changing the stream reader or synthetic source.
 			changed := bytes.Clone(clip.Art.Data)
 			changed[len(changed)-1] ^= 1
 			clip.Art.Data = changed
@@ -248,8 +247,7 @@ func TestPreviewProofDoesNotHashGameClipAndRebuildsForEditor(t *testing.T) {
 			if err != nil || len(game.Art.Data) != len(replacement.Data) {
 				t.Fatal("invalid replacement fixture", err)
 			}
-			// Simulate the old unsealed cache referring to changed encoded bytes.
-			// Rebuilding for the editor must not alter the live game's PCM.
+			// An old unsealed cache must be rebuilt without changing live game PCM.
 			copy(game.Art.Data, replacement.Data)
 			editor, err := m.Clip(res, id)
 			if err != nil || editor == game || editor.Mem == game.Mem || !editor.proof.valid || editor.Mem.PCM[100] >= 0 {
@@ -272,8 +270,7 @@ func TestPreviewProofDoesNotHashGameClipAndRebuildsForEditor(t *testing.T) {
 				t.Fatal("preview seek stopped the game voice")
 			}
 			if cache != nil {
-				// Real loader reloads invalidate both cache keys. A fresh editor
-				// lookup must never return a clip from the old generation.
+				// Reload invalidates both cache keys so editor lookup cannot return the old clip.
 				clear(cache.decoded)
 				src.raw = privatePreviewArtifact(.2, false)
 				fresh, err := m.Clip(res, id)

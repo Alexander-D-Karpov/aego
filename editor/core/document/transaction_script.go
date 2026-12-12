@@ -16,12 +16,7 @@ import (
 // ordinary text editor or permission to raise an importer's source limit.
 const maxTransactionScriptBytes = 16 << 20
 
-// DirtyScriptTransaction captures one existing shared text journal, its exact
-// disk preimage and its current dirty postimage. It does not write files or
-// guard any associated source. The caller must arrange a guarded transaction
-// for every related file and handle a failure after publication explicitly.
-// Like other filesystem content checks, this is not an atomic CAS.
-// Document-manager operations belong on the manager's owner thread.
+// DirtyScriptTransaction captures an owner-thread journal and exact pre/postimages without writing; guard all related files and post-publication failures separately, not as CAS.
 type DirtyScriptTransaction struct {
 	owner      *Manager
 	doc        *ScriptDocument
@@ -35,11 +30,7 @@ type DirtyScriptTransaction struct {
 	accepted   bool
 }
 
-// Images rechecks the captured journal and disk preimage immediately before a
-// caller's transaction and returns independent copies. It does not lock files
-// or other documents: the caller must run its guarded transaction on the same
-// owner thread. An importer-canonicalized postimage will not be adopted unless
-// its bytes are still exactly this prepared postimage.
+// Images rechecks journal and disk preimage and returns copies without locking files; use a guarded owner-thread transaction and adopt only the exact postimage.
 func (t *DirtyScriptTransaction) Images() (before, after []byte, err error) {
 	if err := t.validate(); err != nil {
 		return nil, nil, err
@@ -150,12 +141,7 @@ func (m *Manager) checkScriptTransactionImage(path string, expected []byte) erro
 	return nil
 }
 
-// AcceptDirtyScriptTransaction adopts only the exact prepared postimage after
-// the caller's transaction has published it. It marks the existing journal's
-// checkpoint clean without adding an edit or deleting recovery, so Undo after
-// Save becomes dirty again. It emits no save/import event: the transaction
-// caller owns publication and must not reimport the same edit a second time.
-// A failed acceptance never rewrites the disk or clears the working journal.
+// AcceptDirtyScriptTransaction marks the published postimage clean without deleting recovery or emitting events; do not reimport twice, and failure preserves disk and journal.
 func (m *Manager) AcceptDirtyScriptTransaction(t *DirtyScriptTransaction) error {
 	if m == nil || t == nil || t.owner != m {
 		return transactionScriptError("dirty source transaction belongs to another document manager")

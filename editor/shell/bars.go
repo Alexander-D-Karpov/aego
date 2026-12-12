@@ -10,6 +10,8 @@ import (
 	"aego/editor/core/context"
 	"aego/editor/core/play"
 	"aego/editor/core/workspace"
+	"aego/editor/panels/navigation"
+	"aego/editor/panels/remoteart"
 	"aego/engine/i18n"
 	"aego/ui/core"
 	"aego/ui/widgets"
@@ -92,8 +94,10 @@ func (a *App) groups(cat string) []menuGroup {
 			group = agentGroup
 		case win && panel:
 			switch id {
-			case workspace.Hierarchy, workspace.Scene, workspace.Game, workspace.Assets, workspace.Inspector, "animation", "animator", workspace.Mixer, "scenes", "favorites":
+			case workspace.Hierarchy, workspace.Scene, workspace.Game, workspace.Assets, workspace.Inspector, "animation", "animator", workspace.Mixer, "scenes", "favorites", navigation.ID:
 				group = authorGroup
+			case remoteart.ID:
+				group = artGroup
 			case workspace.Console, workspace.Problems, workspace.Profiler, "watch", "events", "crashes", "tasks", "health":
 				group = debugGroup
 			case "agent":

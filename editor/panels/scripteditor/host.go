@@ -469,30 +469,105 @@ func (h *Host) split(p *Panel, down bool) {
 	})
 }
 
+// Close predicates bind the panel and journal on the owner thread, not external disk writes; Save may advance its checkpoint.
+func (h *Host) codeCloseGuard(p *Panel) (func() bool, func() bool) {
+	if h == nil || p == nil || p.clone || p.doc == nil || p.doc.Code == nil || h.d.Docs == nil {
+		return nil, nil
+	}
+	manager, d := h.docs(), p.doc
+	if manager == nil {
+		return nil, nil
+	}
+	managerState := manager.GuardScriptCloseDecision(d)
+	if managerState == nil {
+		return nil, nil
+	}
+	id, path, journal, revision := d.ID, d.Path, d.Code, d.Code.Rev()
+	undo, redo, volatile := journal.CanUndo(), journal.CanRedo(), journal.HasVolatileHistory()
+	savedEdits, dirty, readOnly, conflict, onDisk, explicitSave := d.SavedEdits, journal.Dirty(), d.ReadOnly, d.Conflict, d.OnDisk, d.ExplicitSave
+	work := func() bool {
+		return h.d.Docs != nil && h.docs() == manager && manager.Script(path) == d && h.panels[path] == p &&
+			p.doc == d && d.ID == id && d.Path == path && d.Code == journal && journal.Rev() == revision &&
+			journal.CanUndo() == undo && journal.CanRedo() == redo && journal.HasVolatileHistory() == volatile
+	}
+	state := func() bool {
+		return work() && managerState() && work() && d.SavedEdits == savedEdits && journal.Dirty() == dirty && d.ReadOnly == readOnly &&
+			d.Conflict == conflict && d.OnDisk == onDisk && d.ExplicitSave == explicitSave
+	}
+	if !state() {
+		return nil, nil
+	}
+	return work, state
+}
+
 func (h *Host) requestClose(p *Panel) {
 	h.queue = append(h.queue, func() {
 		if p.clone || p.doc.ReadOnly || !p.doc.Dirty() {
 			h.close(p)
 			return
 		}
+		work, unchanged := h.codeCloseGuard(p)
+		changed := func() {
+			h.d.Notices.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
+		}
+		if unchanged == nil {
+			changed()
+			return
+		}
+		d, journal, savedEdits := p.doc, p.doc.Code, p.doc.SavedEdits
+		// A deferred workspace close may run after another edit.
+		closeWhenCurrent := func() {
+			_, after := h.codeCloseGuard(p)
+			if after == nil || d.Dirty() {
+				changed()
+				return
+			}
+			h.queue = append(h.queue, func() {
+				if !after() || d.Dirty() {
+					changed()
+					return
+				}
+				h.close(p)
+			})
+		}
+		answered := false
 		h.d.Notices.Ask(context.Question{
 			Title:   i18n.Tr("editor.scripteditor.unsaved_script", "Unsaved script"),
 			Message: i18n.Tr("editor.scripteditor.path_has_unsaved_changes", "{path} has unsaved changes.", i18n.Str("path", p.doc.Path)),
 			Buttons: []string{i18n.Tr("editor.scripteditor.save", "Save"), i18n.Tr("editor.scripteditor.discard", "Discard"), i18n.Tr("editor.scripteditor.cancel", "Cancel")},
 			Then: func(choice int) {
+				if answered {
+					return
+				}
+				answered = true
+				if choice != 0 && choice != 1 {
+					return
+				}
+				if !unchanged() {
+					changed()
+					return
+				}
 				switch choice {
 				case 0:
-					if err := h.docs().SaveScript(p.doc); err != nil {
+					if err := h.docs().SaveScript(d); err != nil {
 						h.d.Notices.Notify(context.LevelError, err.Error())
 						return
 					}
-					h.queue = append(h.queue, func() { h.close(p) })
+					if !work() || d.Dirty() || d.SavedEdits != savedEdits+1 {
+						changed()
+						return
+					}
+					closeWhenCurrent()
 				case 1:
-					if err := h.docs().DiscardScript(p.doc); err != nil {
+					if err := h.docs().DiscardScript(d); err != nil {
 						h.d.Notices.Notify(context.LevelError, err.Error())
 						return
 					}
-					h.queue = append(h.queue, func() { h.close(p) })
+					if d.Code == journal || d.Dirty() || d.Code.CanUndo() || d.Code.CanRedo() {
+						changed()
+						return
+					}
+					closeWhenCurrent()
 				}
 			},
 		})

@@ -1,0 +1,8 @@
+scene version=1 {
+  node "cf4e953ef1ca99a54e294cd212d3ba51" name="Field" {
+    component "engine.Script" { script "game.demo.Field" enabled=true { Profile=asset("952b151a22ad8d9dda008a267bec89d9") } }
+  }
+  node "c659a927e4669ea5f45b5add6127b74a" name="Camera" {
+    component "engine.Camera2D" { zoom=48 clearColor=#102335ff scale=fitVirtual virtual=[960,540] active=true }
+  }
+}

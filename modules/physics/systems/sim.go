@@ -1,6 +1,7 @@
 package systems
 
 import (
+	"aego/contracts/physics2d"
 	"aego/core/log"
 	"aego/core/mathx"
 	"aego/modules/physics/components"
@@ -75,30 +76,34 @@ type jointRec struct {
 }
 
 type Sim struct {
-	w       *world.World
-	s       *scene.Scene
-	log     *log.ChannelLogger
-	unsub   func()
-	dirty   bool
-	mark    uint32
-	bodies  []*bodyRec
-	nb      []*bodyRec
-	byBody  map[scene.NodeHandle]*bodyRec
-	shapes  []*shapeRec
-	ns      []*shapeRec
-	byShape map[shapeKey]*shapeRec
-	joints  []*jointRec
-	nj      []*jointRec
-	byJoint map[jointKey]*jointRec
-	diags   []Diag
-	diagRev uint64
-	col     components.Collider
-	pts     []mathx.Vec2
-	touch   []Touch
-	layers  [32]string
-	qhits   []world.RayHit
-	qshapes []world.ShapeHandle
-	qcasts  []world.CastHit
+	staticVisit        func(*physics2d.StaticChunk)
+	staticSource       func() physics2d.StaticGeometry
+	static, nextStatic []staticRecord
+	staticIndex        map[physics2d.StaticChunkID]staticRecord
+	w                  *world.World
+	s                  *scene.Scene
+	log                *log.ChannelLogger
+	unsub              func()
+	dirty              bool
+	mark               uint32
+	bodies             []*bodyRec
+	nb                 []*bodyRec
+	byBody             map[scene.NodeHandle]*bodyRec
+	shapes             []*shapeRec
+	ns                 []*shapeRec
+	byShape            map[shapeKey]*shapeRec
+	joints             []*jointRec
+	nj                 []*jointRec
+	byJoint            map[jointKey]*jointRec
+	diags              []Diag
+	diagRev            uint64
+	col                components.Collider
+	pts                []mathx.Vec2
+	touch              []Touch
+	layers             [32]string
+	qhits              []world.RayHit
+	qshapes            []world.ShapeHandle
+	qcasts             []world.CastHit
 }
 
 // Touch is a shape pair in contact; Fresh marks pairs that began this step.
@@ -171,6 +176,7 @@ func (m *Sim) onEvent(ev scene.Event) {
 
 func (m *Sim) Sync() {
 	m.s.UpdateTransforms()
+	m.syncStatic()
 	if m.dirty {
 		m.reconcile()
 	}

@@ -4,18 +4,244 @@
   "demoID": "physics.DistanceJoint2D.length",
   "documentID": "physics.DistanceJoint2D",
   "scene": "physics.DistanceJoint2D/try",
-  "identity": "a3bd2a58a9e6f53897270dc9a714f4baffea27bd2e4749adde3c63e6384d4fa1",
-  "dependencies": ["ae900000000000000000000000000010", "ae900000000000000000000000000d00"],
-  "editableFields": ["physics.DistanceJoint2D.Length"],
-  "actions": [{
-    "id": "shorten-joint", "field": "physics.DistanceJoint2D.Length", "value": 2,
-    "expected": [{"observable": "physics.DistanceJoint2D.Length", "equals": 2, "changes": true}],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "f539f862c1adff8e71d7f27a4e49f3706a6c34b873ee5d274547c921f41d0d88",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "ae900000000000000000000000000d00"
+  ],
+  "editableFields": [
+    "physics.DistanceJoint2D.Target",
+    "physics.DistanceJoint2D.AnchorA",
+    "physics.DistanceJoint2D.AnchorB",
+    "physics.DistanceJoint2D.Length",
+    "physics.DistanceJoint2D.MinLength",
+    "physics.DistanceJoint2D.MaxLength",
+    "physics.DistanceJoint2D.Stiffness",
+    "physics.DistanceJoint2D.Damping",
+    "physics.DistanceJoint2D.CollideConnected"
+  ],
+  "actions": [
+    {
+      "id": "move-pivot",
+      "field": "physics.DistanceJoint2D.Target",
+      "value": "d3400000000000000000000000000008",
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "physics.DistanceJoint2D.Target",
+          "equals": "d3400000000000000000000000000008",
+          "changes": true
+        },
+        {
+          "observable": "physics.DistanceJoint2D.Physics.AnchorBX",
+          "equals": -4,
+          "tolerance": 0.01
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "move-bob-anchor",
+      "field": "physics.DistanceJoint2D.AnchorA",
+      "value": [
+        1,
+        0
+      ],
+      "frames": 3,
+      "expected": [
+        {
+          "observable": "physics.DistanceJoint2D.AnchorA",
+          "equals": [
+            1,
+            0
+          ],
+          "changes": true
+        },
+        {
+          "observable": "physics.DistanceJoint2D.Physics.AnchorAX",
+          "equals": 3,
+          "tolerance": 0.04
+        }
+      ]
+    },
+    {
+      "id": "move-fixed-anchor",
+      "field": "physics.DistanceJoint2D.AnchorB",
+      "value": [
+        1,
+        0
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "physics.DistanceJoint2D.AnchorB",
+          "equals": [
+            1,
+            0
+          ],
+          "changes": true
+        },
+        {
+          "observable": "physics.DistanceJoint2D.Physics.AnchorBX",
+          "equals": -1,
+          "tolerance": 0.01
+        }
+      ]
+    },
+    {
+      "id": "shorten-spring",
+      "field": "physics.DistanceJoint2D.Length",
+      "value": 3,
+      "frames": 30,
+      "expected": [
+        {
+          "observable": "physics.DistanceJoint2D.Length",
+          "equals": 3,
+          "changes": true
+        },
+        {
+          "observable": "physics.DistanceJoint2D.Physics.JointLength",
+          "equals": 2.95,
+          "tolerance": 0.12
+        }
+      ]
+    },
+    {
+      "id": "compress-spring",
+      "field": "physics.DistanceJoint2D.MinLength",
+      "value": 3.5,
+      "frames": 2,
+      "expected": [
+        {
+          "observable": "physics.DistanceJoint2D.MinLength",
+          "equals": 3.5,
+          "changes": true
+        },
+        {
+          "observable": "physics.DistanceJoint2D.Physics.JointLength",
+          "equals": 3.5,
+          "tolerance": 0.05
+        }
+      ],
+      "keys": [
+        "C"
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "stretch-rope",
+      "field": "physics.DistanceJoint2D.MaxLength",
+      "value": 4.5,
+      "frames": 2,
+      "expected": [
+        {
+          "observable": "physics.DistanceJoint2D.MaxLength",
+          "equals": 4.5,
+          "changes": true
+        },
+        {
+          "observable": "physics.DistanceJoint2D.Physics.JointLength",
+          "equals": 4.5,
+          "tolerance": 0.05
+        }
+      ],
+      "keys": [
+        "X"
+      ],
+      "visual": {
+        "minChangedPixels": 50,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "slack-rope",
+      "field": "physics.DistanceJoint2D.Stiffness",
+      "value": 0,
+      "frames": 40,
+      "expected": [
+        {
+          "observable": "physics.DistanceJoint2D.Stiffness",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "physics.DistanceJoint2D.Physics.JointLength",
+          "equals": 6,
+          "tolerance": 0.02
+        }
+      ],
+      "keys": [
+        "X"
+      ]
+    },
+    {
+      "id": "settle-spring",
+      "field": "physics.DistanceJoint2D.Damping",
+      "value": 14,
+      "frames": 120,
+      "expected": [
+        {
+          "observable": "physics.DistanceJoint2D.Damping",
+          "equals": 14,
+          "changes": true
+        },
+        {
+          "observable": "physics.DistanceJoint2D.Physics.JointLength",
+          "equals": 4,
+          "tolerance": 0.15
+        }
+      ],
+      "keys": [
+        "X"
+      ]
+    },
+    {
+      "id": "sense-bob",
+      "field": "physics.DistanceJoint2D.CollideConnected",
+      "value": true,
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "physics.DistanceJoint2D.CollideConnected",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "physics.DistanceJoint2D.Physics.Contacts",
+          "equals": 1,
+          "tolerance": 0
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Change joint distance", "description": "The cyan dynamic body is four units from the gray static anchor. The gray line is a fixed reference, not a simulated rope.", "input": "Set Length to 2. The real distance joint pulls the body to two units from the anchor. Reset restores the four-unit distance."},
-    "ru": {"title": "Изменение длины шарнира", "description": "Голубое динамическое тело находится в четырёх единицах от серой неподвижной опоры. Серая линия — неподвижная отметка, а не симуляция верёвки.", "input": "Установите Length в 2. Настоящий шарнир расстояния подтянет тело до двух единиц от опоры. «Сброс» восстановит расстояние в четыре единицы."}
+    "en": {
+      "title": "Spring travel bench",
+      "description": "The cyan bob is attached to the silver pivot. The gray bar marks the four-unit resting distance. The orange pivot is a second anchor.",
+      "input": "X stretches the spring, C compresses it and I gives it a sideways impulse. Set stiffness to zero to try a slack rope. Equal minimum, maximum and rest lengths make a rigid rod."
+    },
+    "ru": {
+      "title": "Стенд пружины",
+      "description": "Голубой груз соединён с серебристой опорой. Серая планка отмечает длину покоя в четыре единицы. Оранжевая точка — запасная опора.",
+      "input": "X растягивает пружину, C сжимает, I толкает груз поперёк. При нулевой жёсткости получается свободная верёвка. Для жёсткой штанги уравняйте минимальную, максимальную и исходную длину."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
 }

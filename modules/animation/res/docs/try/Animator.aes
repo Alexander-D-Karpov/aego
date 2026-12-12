@@ -1,18 +1,50 @@
 package demo
 
-// The graph's Speed parameter selects Run independently of the Animator's
-// playback Speed field. The color marks actual advancement in that state.
-script RunIndicator {
-    var advanced bool
+import (
+    "aego/anim"
+    "aego/debug"
+    "aego/input"
+    "aego/log"
+    "aego/time"
+)
 
-    func FixedUpdate(dt float) {
+script RunIndicator {
+    var entered Connection
+    var exited Connection
+    var cue Connection
+    func Ready() {
         a := node.Get<Animator>()
-        a.SetFloat("Speed", 3)
-        if a.State == "Run" && a.Time > 0.05 {
-            advanced = true
+        entered = a.StateEntered.Connect(OnEnter)
+        exited = a.StateExited.Connect(OnExit)
+        cue = a.Event.Connect(OnCue)
+    }
+    func OnEnter(id int) { log.Info("Enter " + node.Get<Animator>().StateName(id)) }
+    func OnExit(id int) { log.Info("Exit " + node.Get<Animator>().StateName(id)) }
+    func OnCue(id int, payload float) { log.Info(anim.EventName(id) + " (" + string(payload) + ")") }
+    func Update(dt float) {
+        a := node.Get<Animator>()
+        if input.KeyPressed(input.KeyQ) { a.SetInt("Stance", 1 - a.GetInt("Stance")) }
+        if input.KeyPressed(input.KeyV) && a.IsState("Run") {
+            a.SetFloat("Speed", 0 - a.GetFloat("Speed"))
+            a.Play("Idle")
         }
-        if advanced {
-            node.Get<SpriteRenderer>().Tint = Color{1, 0.2, 0.1, 1}
+        if input.KeyPressed(input.KeyX) {
+            a.SetTrigger("Attack")
+            a.ResetTrigger("Attack")
         }
+        if input.KeyPressed(input.KeyD) { a.SetFloat("Speed",3) }
+        if input.KeyPressed(input.KeyH) { a.SetFloat("Speed",0) }
+        if input.KeyPressed(input.KeyJ) { a.SetTrigger("Attack") }
+        if input.KeyPressed(input.KeyG) { a.SetBool("Grounded",!a.GetBool("Grounded")) }
+        if input.KeyPressed(input.KeyC) { a.CrossFade("Idle",0.5) }
+        if input.KeyPressed(input.KeyT) { time.SetScale(0.25) }
+        if input.KeyPressed(input.KeyN) { time.SetScale(1) }
+        debug.Text(Vec2{-5,2.3}, a.State + " " + string(a.Progress), Color{0.6,0.8,1,1})
+    }
+}
+
+script MotionLunge {
+    func Update(dt float) {
+        if input.KeyPressed(input.KeyM) { node.Get<Animator>().SetTrigger("Attack") }
     }
 }

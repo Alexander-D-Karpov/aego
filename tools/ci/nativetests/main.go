@@ -1,6 +1,4 @@
-// Command nativetests runs every native Go test package once. The integration
-// package runs separately so its timing tests do not compete with other Go
-// test packages and its cumulative timeout can cover the full suite.
+// Command nativetests runs each native package once, isolating integration timing and its cumulative timeout.
 package main
 
 import (
@@ -41,10 +39,7 @@ func runTests(packages []string, run func(...string) error) error {
 	}
 	args := append([]string{"test", "-count=1"}, others...)
 	otherErr := run(args...)
-	// The default Go timeout applies to the entire package, not each test. The
-	// native macOS integration suite exceeded 10 minutes while still making
-	// progress. Keep a finite 30-minute package timeout, matching the existing
-	// integration race runner's per-group timeout.
+	// The full macOS integration package needs a 30-minute timeout, matching the integration race runner.
 	integrationErr := run("test", "-count=1", "-timeout=30m", integration)
 	if otherErr != nil {
 		otherErr = fmt.Errorf("other packages: %w", otherErr)

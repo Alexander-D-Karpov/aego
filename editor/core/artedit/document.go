@@ -125,6 +125,7 @@ func (b *Document) attachBinding() {
 		CanUndo:         func() bool { return b.History.CanUndo() || b.Session.Info().Gesture },
 		CanRedo:         func() bool { return b.History.CanRedo() },
 		Close:           b.Close,
+		CloseGuard:      b.closeGuard,
 		Recovery:        b.Recovery,
 		PendingRecovery: func() bool { return b.PendingRecovery },
 	}
@@ -133,6 +134,50 @@ func (b *Document) attachBinding() {
 		d.Binding.PreviewSnapshot = b.PreviewSnapshot
 		d.Binding.PreviewCurrent = b.PreviewCurrent
 		d.Binding.PreviewSource = func() []byte { data, _, _ := b.PreviewSnapshot(); return data }
+	}
+}
+
+// closeGuard rejects newer owner-thread edits without rolling back completed operations.
+func (b *Document) closeGuard() func() bool {
+	return b.guardClose(false)
+}
+
+// GuardCloseAfterSave allows Save's notification but rejects later edits; completed writes remain.
+func (b *Document) GuardCloseAfterSave() func() bool {
+	current := b.guardClose(false)
+	if current == nil || !current() {
+		return nil
+	}
+	return b.guardClose(b.Session.Info().Dirty || b.Asset.Binding.SaveUnchanged)
+}
+
+func (b *Document) guardClose(saveMark bool) func() bool {
+	if b == nil || b.closed || b.Asset == nil || b.manager == nil || b.Session == nil || b.Session.Document == nil || b.History == nil {
+		return nil
+	}
+	owner, session, pixels, history := b.Asset, b.Session, b.Session.Document, b.History
+	manager, id, docID, path, handler, kind, transient := b.manager, owner.Asset, owner.ID, owner.Path, owner.Handler, owner.Kind, owner.Transient
+	pending := b.PendingRecovery
+	if manager.AssetDocument(id) != owner {
+		return nil
+	}
+	host, ok := session.History.(*historyHost)
+	if !ok || host == nil || host.history != history {
+		return nil
+	}
+	revision, historyVersion := pixels.Revision(), history.Version()
+	if saveMark {
+		if historyVersion == ^uint64(0) {
+			return nil
+		}
+		historyVersion++ // Save marks the Art history saved once.
+	}
+	return func() bool {
+		return !b.closed && b.Asset == owner && b.manager == manager && manager.AssetDocument(id) == owner &&
+			owner.Asset == id && owner.ID == docID && owner.Path == path && owner.Handler == handler && owner.Kind == kind &&
+			owner.Transient == transient && owner.Binding.Model == b && b.PendingRecovery == pending && b.Session == session &&
+			b.History == history && session.History == host && host.history == history && session.Document == pixels &&
+			pixels.Revision() == revision && history.Version() == historyVersion
 	}
 }
 
@@ -275,6 +320,10 @@ func (b *Document) Save() error {
 	if b.Session.Info().Gesture {
 		return fmt.Errorf("art: finish or cancel the current gesture before saving")
 	}
+	unchanged := b.guardClose(true)
+	if unchanged == nil {
+		return fmt.Errorf("art: document changed before saving")
+	}
 	snapshot, err := b.Session.Document.Snapshot()
 	if err != nil {
 		return err
@@ -292,6 +341,9 @@ func (b *Document) Save() error {
 	b.History.MarkSaved()
 	// Import publication must not be suppressed by recovery-file cleanup failure.
 	b.source.NotifySaved()
+	if !unchanged() {
+		return fmt.Errorf("%s", i18n.Tr("editor.art.saved_but_changed", "The drawing was saved, but newer work appeared during saving. Keep the document open and save again."))
+	}
 	b.PendingRecovery = false
 	return b.manager.ClearOwnedAssetRecovery(b.Asset)
 }

@@ -8,75 +8,78 @@ import (
 	"testing"
 
 	"aego/app/playground"
-	"aego/engine"
 	"aego/modules/audio"
-	"aego/modules/render2d"
-	"aego/scene"
 )
 
-func TestAudioZoneTryChangesRealWorldBusAndResets(t *testing.T) {
+func TestAudioZoneControlsChangeMusicInRunningWorld(t *testing.T) {
 	p, err := playground.New()
 	if err != nil {
 		t.Fatal(err)
 	}
-	e, ok := p.Docs().Get("audio.AudioZone2D")
-	if !ok || e.Demo == nil {
-		t.Fatal("audio zone contract is absent")
-	}
-	code, err := p.TryCode(e.TryScript)
+	entry, _ := p.Docs().Get(audio.NameZone)
+	code, err := p.TryCode(entry.TryScript)
 	if err != nil {
 		t.Fatal(err)
 	}
 	a := newHeadless(t)
-	req, err := json.Marshal(map[string]any{"scene": e.Try, "select": e.TrySelect, "code": code, "prefabs": e.TryPrefabs, "artifacts": e.TryArtifacts})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if r := a.Call("load", req); r.Error != "" {
-		t.Fatal(r.Error)
-	}
-	if err := a.Step(16); err != nil {
-		t.Fatal(err)
-	}
-	check := func(want float64) *render2d.SpriteRenderer {
+	call := func(method string, args any) {
 		t.Helper()
-		world := a.session.Controller().World()
-		mod, ok := engine.ServiceOf[*audio.Module](world, audio.MixerID)
-		if !ok || mod.Mixer() == nil || math.Abs(float64(mod.Mixer().BusGain(int(audio.BusMusic)))-want) > 0.001 {
-			t.Fatalf("actual mixer music bus did not reach gain %v", want)
+		b, err := json.Marshal(args)
+		if err != nil {
+			t.Fatal(err)
 		}
-		r := a.Call("inspect", []byte(`{"component":"audio.AudioZone2D","fields":["audio.AudioZone2D.WorldGain"]}`))
-		if r.Error != "" || r.Inspection == nil || r.Inspection.Observables["audio.AudioZone2D.WorldGain"] != want {
-			t.Fatalf("runtime world gain is not observable: %+v", r)
+		if reply := a.Call(method, b); reply.Error != "" {
+			t.Fatal(method, reply.Error)
 		}
-		sc := a.session.Controller().Scene()
-		h := sc.Find(sc.Root(), "Indicator")
-		marker, ok := scene.Get[render2d.SpriteRenderer](sc, h)
-		if !ok {
-			t.Fatal("gain indicator is absent")
+	}
+	call("control", map[string]any{"enabled": true})
+	call("load", map[string]any{"scene": entry.Try, "select": entry.TrySelect, "code": code, "artifacts": entry.TryArtifacts})
+	advance := func(frames int, keys ...string) {
+		t.Helper()
+		call("advance", map[string]any{"frames": frames, "keys": keys})
+		if err := a.Step(frames); err != nil {
+			t.Fatal(err)
 		}
-		return marker
 	}
-	before := check(0.25).Tint
-	if r := a.Call("set", []byte(`{"component":"audio.AudioZone2D","field":"Gain","value":0.75}`)); r.Error != "" {
-		t.Fatal(r.Error)
+	target := func(want float32) {
+		t.Helper()
+		got := audio.Of(a.session.Controller().World()).WorldBusGain(audio.BusMusic)
+		if math.Abs(float64(got-want)) > .0001 {
+			t.Fatalf("music target %v, want %v", got, want)
+		}
 	}
-	if err := a.Step(16); err != nil {
-		t.Fatal(err)
+	set := func(field string, value any) {
+		t.Helper()
+		call("set", map[string]any{"component": audio.NameZone, "field": field, "value": value})
+		advance(4)
 	}
-	if marker := check(0.75); marker.Tint == before {
-		t.Fatal("indicator did not follow the actual world gain")
-	}
-	if r := a.Call("reset", nil); r.Error != "" {
-		t.Fatal(r.Error)
-	}
-	if err := a.Step(16); err != nil {
-		t.Fatal(err)
-	}
-	if marker := check(0.25); marker.Tint != before {
-		t.Fatal("Reset did not restore the gain indicator")
+	advance(4)
+	target(.25)
+	advance(23, "D")
+	target(.85)
+	set("Priority", 2)
+	advance(23, "D")
+	target(.25)
+	set("Area", []float32{1, -1.5, 4, 3})
+	target(1)
+	call("reset", nil)
+	advance(4)
+	set("Bus", 2)
+	target(1)
+	call("reset", nil)
+	advance(4)
+	set("FadeTime", 2)
+	advance(45, "A")
+	target(1)
+	m := audio.ModuleOf(a.e).Mixer()
+	// Drive the same mixer used by the headless audio device through the end of the fade.
+	m.Mix(make([]float32, 2*m.SampleRate()/10))
+	early := m.BusGain(int(audio.BusMusic))
+	m.Mix(make([]float32, 4*m.SampleRate()))
+	if end := m.BusGain(int(audio.BusMusic)); early >= end || math.Abs(float64(end-1)) > .001 {
+		t.Fatalf("expected rising music fade, got %v -> %v", early, end)
 	}
 	if messages := errorsOf(a); len(messages) != 0 {
-		t.Fatalf("audio zone Try runtime errors: %v", messages)
+		t.Fatalf("runtime errors: %v", messages)
 	}
 }

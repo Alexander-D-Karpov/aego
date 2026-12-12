@@ -65,6 +65,20 @@ func dispatch(args []string) int {
 		return cmdEdit(args[1:])
 	case "build":
 		return cmdBuild(args[1:])
+	case "pak":
+		if len(args) >= 2 && args[1] == "report" {
+			dir, extra := firstArg(args[2:])
+			if len(extra) > 0 {
+				usage()
+				return 2
+			}
+			p, err := openProject(dir)
+			if err != nil {
+				return fail(err)
+			}
+			return scriptTool(p, "pak", "report")
+		}
+		return run.Tool(nil, args, os.Stdout, os.Stderr)
 	case "export":
 		return cmdExport(args[1:])
 	case "bootstrap":
@@ -136,6 +150,7 @@ func usage() {
   scene|prefab|data|refs|asset|schema|project <verb> ...   edit project files without the editor, see aego scene help
   version                print the engine version and the commit it was built from
 `))
+	fmt.Fprintln(os.Stderr, i18n.Tr("cli.pak.usage", "  pak list|info|verify|extract <archive>  inspect game archives; pak report [dir] lists project dependencies"))
 	fmt.Fprintln(os.Stderr, i18n.Tr("cli.examples.usage", "  examples <clone|open|recent|reopen|check|link|inspect>  manage remote example copies"))
 	fmt.Fprintln(os.Stderr, i18n.Tr("cli.source_recovery.usage_line", "  source-recovery <status|restore>  inspect or explicitly recover interrupted source edits"))
 }

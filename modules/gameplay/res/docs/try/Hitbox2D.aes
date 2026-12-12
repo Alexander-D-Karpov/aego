@@ -1,13 +1,45 @@
 package demo
 
-// The target changes color only after its actual Health takes damage.
+import (
+    "aego/debug"
+    "aego/input"
+    "aego/log"
+)
+
+script AttackControls {
+    var hit Connection
+
+    func Ready() {
+        hit = node.Get<Hitbox2D>().Hit.Connect(OnHit)
+    }
+
+    func OnHit(target NodeRef, damage int) {
+        log.Info("Hit · " + target.Name() + " · " + string(damage))
+    }
+
+    func Update(dt float) {
+        attack := node.Get<Hitbox2D>()
+        if input.KeyPressed(input.KeyJ) { attack.Pulse() }
+        if input.KeyPressed(input.KeyQ) { attack.Deactivate() }
+        if input.KeyPressed(input.KeyE) { attack.Activate() }
+        p := node.WorldPosition()
+        area := attack.Area
+        if attack.Shape == 0 {
+            debug.Rect(Rect{p.X + area.X, p.Y + area.Y, area.W, area.H}, Color{1,0.3,0.2,1})
+        } else {
+            radius := area.W * 0.5
+            if area.H < area.W { radius = area.H * 0.5 }
+            debug.Circle(Vec2{p.X + area.X + area.W * 0.5, p.Y + area.Y + area.H * 0.5}, radius, Color{1,0.3,0.2,1})
+        }
+    }
+}
+
 script DamageIndicator {
     func Update(dt float) {
         hp := node.Get<Health>()
-        if hp.Current < hp.Max {
-            node.Get<SpriteRenderer>().Tint = Color{1, 0.5, 0.05, 1}
-        } else {
-            node.Get<SpriteRenderer>().Tint = Color{0.05, 0.8, 0.25, 1}
-        }
+        ratio := float(hp.Current) / float(hp.Max)
+        node.Get<SpriteRenderer>().Tint = Color{1 - ratio, ratio, 0.25, 1}
+        p := node.WorldPosition()
+        debug.Text(Vec2{p.X - 0.5, p.Y + 0.65}, string(hp.Current) + "/" + string(hp.Max), Color{1,1,1,1})
     }
 }

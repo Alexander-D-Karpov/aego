@@ -52,12 +52,39 @@ func (r *Registry) DocumentPanelFactory(factory func(*document.AssetDocument) wo
 		if factory == nil || r.deps.Workspace == nil {
 			return fmt.Errorf("document panel requires a workspace and factory")
 		}
+		ed := r.deps.Editor
+		if d == nil || ed == nil || ed.Docs == nil || ed.Docs.AssetDocument(d.Asset) != d {
+			return fmt.Errorf("document panel needs the current asset document")
+		}
+		manager, assetID := ed.Docs, d.Asset
+		current := func() bool { return ed.Docs == manager && d.Asset == assetID && manager.AssetDocument(assetID) == d }
 		p := factory(d)
 		if p == nil {
 			return fmt.Errorf("document panel factory returned no panel")
 		}
 		id := p.ID()
-		if !r.deps.Workspace.Has(id) {
+		if !current() {
+			return fmt.Errorf("asset document changed while opening its panel")
+		}
+		if previous, ok := r.deps.Workspace.Panel(id); ok {
+			// A callback may reopen the AssetID while its old panel still exists.
+			var previousDocument *document.AssetDocument
+			if view, ok := previous.(interface {
+				Document() *document.AssetDocument
+			}); ok {
+				previousDocument = view.Document()
+			}
+			if !current() {
+				return fmt.Errorf("asset document changed while opening its panel")
+			}
+			if previousDocument != nil && previousDocument != d {
+				if err := r.deps.Workspace.ReplacePanel(id, r.wrapPanel(p, owner)); err != nil {
+					return err
+				}
+				r.forgetPanel(id)
+				r.own(owner).panels = append(r.own(owner).panels, id)
+			}
+		} else {
 			if err := r.deps.Workspace.Register(workspace.Desc{Panel: r.wrapPanel(p, owner), Slot: workspace.SlotCenter, Hidden: true, Icon: d.Icon, Order: extOrder}); err != nil {
 				return err
 			}
@@ -72,6 +99,41 @@ func (r *Registry) ClosePanel(id string) {
 	if r.deps.Workspace != nil {
 		r.deps.Workspace.Unregister(id)
 	}
+	r.forgetPanel(id)
+}
+
+// CloseDocumentPanel removes only d's presentation, not a reopened document with the same ID.
+func (r *Registry) CloseDocumentPanel(id string, d *document.AssetDocument) {
+	if d == nil || r.deps.Workspace == nil {
+		return
+	}
+	w := r.deps.Workspace
+	panel, ok := w.Panel(id)
+	if !ok {
+		return
+	}
+	switch old := panel.(type) {
+	case *safeClosingPanel:
+		if old.Document() != d {
+			return
+		}
+		if current, ok := w.Panel(id); !ok || current != old {
+			return
+		}
+	case *safePanel:
+		if old.Document() != d {
+			return
+		}
+		if current, ok := w.Panel(id); !ok || current != old {
+			return
+		}
+	default:
+		return
+	}
+	r.ClosePanel(id)
+}
+
+func (r *Registry) forgetPanel(id string) {
 	for _, own := range r.owned {
 		if i := slices.Index(own.panels, id); i >= 0 {
 			own.panels = slices.Delete(own.panels, i, i+1)

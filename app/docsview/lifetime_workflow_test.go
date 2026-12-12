@@ -12,7 +12,8 @@ import (
 	"aego/scene"
 )
 
-func TestLifetimeComponentTryActuallyExpiresAndResets(t *testing.T) {
+func loadLifetimeTry(t *testing.T) *App {
+	t.Helper()
 	p, err := playground.New()
 	if err != nil {
 		t.Fatal(err)
@@ -33,6 +34,11 @@ func TestLifetimeComponentTryActuallyExpiresAndResets(t *testing.T) {
 	if reply := a.Call("load", req); reply.Error != "" {
 		t.Fatal(reply.Error)
 	}
+	return a
+}
+
+func TestLifetimeComponentTryActuallyExpiresAndResets(t *testing.T) {
+	a := loadLifetimeTry(t)
 	if err := a.Step(4); err != nil {
 		t.Fatal(err)
 	}
@@ -63,11 +69,63 @@ func TestLifetimeComponentTryActuallyExpiresAndResets(t *testing.T) {
 	sc = a.session.Controller().Scene()
 	h = sc.Find(sc.Root(), "Timer")
 	life, ok = scene.Get[gameplay.Lifetime](sc, h)
-	if !ok || life.Seconds != 60 || life.Remaining <= 30 {
+	if !ok || life.Seconds != 12 || life.Remaining <= 11 {
 		t.Fatalf("Reset did not recreate the original running Lifetime: %+v", life)
 	}
 	if messages := errorsOf(a); len(messages) > 0 {
 		t.Fatalf("Lifetime Try runtime errors: %v", messages)
+	}
+}
+
+func TestLifetimeTryReusesPulseAndResumesClock(t *testing.T) {
+	a := loadLifetimeTry(t)
+	if r := a.Call("set", []byte(`{"component":"gameplay.Lifetime","field":"Despawn","value":1}`)); r.Error != "" {
+		t.Fatal(r.Error)
+	}
+	if err := a.Step(4); err != nil {
+		t.Fatal(err)
+	}
+	if r := a.Call("control", []byte(`{"enabled":true}`)); r.Error != "" {
+		t.Fatal(r.Error)
+	}
+	advance := func(frames int, keys ...string) {
+		t.Helper()
+		req, _ := json.Marshal(map[string]any{"keys": keys, "frames": frames})
+		if r := a.Call("advance", req); r.Error != "" {
+			t.Fatal(r.Error)
+		}
+		if err := a.Step(frames); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sc := a.session.Controller().Scene()
+	advance(3, "Space")
+	first := sc.Find(sc.Root(), "Pulse")
+	if first.IsZero() {
+		t.Fatal("the pulse did not spawn")
+	}
+	advance(45)
+	if !sc.IsAlive(first) || sc.Enabled(first) || sc.Find(sc.Root(), "Pool/Pulse") != first {
+		t.Fatal("expired pulse was not parked")
+	}
+	advance(3, "Space")
+	life, ok := scene.Get[gameplay.Lifetime](sc, first)
+	if !ok || !sc.Enabled(first) || sc.Find(sc.Root(), "Pulse") != first || life.Remaining <= 0 {
+		t.Fatal("a second spawn did not reuse the same pulse with a fresh countdown")
+	}
+	advance(1, "P")
+	remaining := life.Remaining
+	advance(15)
+	if life.Remaining != remaining || !a.session.State().Paused || a.session.State().Held {
+		t.Fatal("game pause did not freeze the scaled countdown")
+	}
+	advance(1, "P")
+	advance(45)
+	if a.session.State().Paused || sc.Enabled(first) || sc.Find(sc.Root(), "Pool/Pulse") != first {
+		t.Fatal("resuming did not allow the reused pulse to expire")
+	}
+	if lines := errorsOf(a); len(lines) != 0 {
+		t.Fatal(lines)
 	}
 }
 

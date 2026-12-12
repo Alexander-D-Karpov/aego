@@ -1,0 +1,11 @@
+data version=1 type="noise.NoiseProfile" {
+  algorithm=perlin
+  algorithmVersion=1
+  dimensions=d2
+  seed=-9007199254740993
+  frequency=0.21
+  octaves=4
+  lacunarity=2
+  gain=0.5
+  outputRange=unit
+}

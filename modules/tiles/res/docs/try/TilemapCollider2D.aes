@@ -1,0 +1,17 @@
+package demo
+import "aego/input"
+
+script BridgeTrial {
+    func Ready() { node.Get<Body2D>().SetVelocity(Vec2{0,6}) }
+    func Update(dt float) {
+        b := node.Get<Body2D>()
+        if input.KeyPressed(input.KeyU) {
+            b.Teleport(Vec2{0,1.5},0)
+            b.SetVelocity(Vec2{0,-12})
+        }
+        if input.KeyPressed(input.KeyS) {
+            b.Teleport(Vec2{-2,-0.31},0)
+            b.SetVelocity(Vec2{6,0})
+        }
+    }
+}

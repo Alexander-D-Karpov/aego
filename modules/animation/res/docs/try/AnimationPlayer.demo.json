@@ -4,28 +4,382 @@
   "demoID": "animation.AnimationPlayer.play-once",
   "documentID": "animation.AnimationPlayer",
   "scene": "animation.AnimationPlayer/try",
-  "identity": "e32f2a132c61e7801055772bffcbb9ee3e17592bf2854c90f448dd3a6386f870",
+  "identity": "e630487061a80939f0a27577d5acea2f85f21b819ae12fded6ee4e6ee76094a3",
   "dependencies": [
     "ae900000000000000000000000000010",
     "ae900000000000000000000000000b10",
-    "ae900000000000000000000000000b00", "ae900000000000000000000000000b01",
-    "ae900000000000000000000000000b02", "ae900000000000000000000000000b03",
-    "ae900000000000000000000000000b04", "ae900000000000000000000000000b05",
-    "ae900000000000000000000000000b06", "ae900000000000000000000000000b07"
+    "ae900000000000000000000000000b00",
+    "ae900000000000000000000000000b01",
+    "ae900000000000000000000000000b02",
+    "ae900000000000000000000000000b03",
+    "ae900000000000000000000000000b04",
+    "ae900000000000000000000000000b05",
+    "ae900000000000000000000000000b06",
+    "ae900000000000000000000000000b07",
+    "ae900000000000000000000000000b11"
   ],
-  "editableFields": ["animation.AnimationPlayer.Speed"],
-  "actions": [{
-    "id": "play-run-clip", "field": "animation.AnimationPlayer.Speed", "value": 8,
-    "expected": [
-      {"observable": "animation.AnimationPlayer.Speed", "equals": 8, "changes": true},
-      {"observable": "animation.AnimationPlayer.Time", "equals": 0.5333333, "changes": true, "tolerance": 0.01}
-    ],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "editableFields": [
+    "animation.AnimationPlayer.Clip",
+    "animation.AnimationPlayer.PlayOnStart",
+    "animation.AnimationPlayer.Speed",
+    "animation.AnimationPlayer.Loop",
+    "animation.AnimationPlayer.TimeDomain"
+  ],
+  "actions": [
+    {
+      "id": "speed-up",
+      "expected": [
+        {
+          "observable": "animation.AnimationPlayer.Speed",
+          "equals": 4,
+          "changes": true
+        },
+        {
+          "observable": "animation.AnimationPlayer.Time",
+          "equals": 0.4,
+          "changes": true,
+          "tolerance": 0.015
+        }
+      ],
+      "field": "animation.AnimationPlayer.Speed",
+      "value": 4,
+      "visual": {
+        "minChangedPixels": 80,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "wait-for-play",
+      "expected": [
+        {
+          "observable": "animation.AnimationPlayer.PlayOnStart",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "animation.AnimationPlayer.Playing",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "animation.AnimationPlayer.Time",
+          "equals": 0,
+          "changes": true,
+          "tolerance": 0.001
+        }
+      ],
+      "field": "animation.AnimationPlayer.PlayOnStart",
+      "value": false
+    },
+    {
+      "id": "finish-once",
+      "expected": [
+        {
+          "observable": "animation.AnimationPlayer.Loop",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "animation.AnimationPlayer.Playing",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "animation.AnimationPlayer.Time",
+          "equals": 0.8,
+          "changes": true,
+          "tolerance": 0.015
+        },
+        {
+          "observable": "animation.AnimationPlayer.Signal.Count:Finished",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "field": "animation.AnimationPlayer.Loop",
+      "value": 1,
+      "frames": 54
+    },
+    {
+      "id": "repeat-cycle",
+      "expected": [
+        {
+          "observable": "animation.AnimationPlayer.Cycle",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "animation.AnimationPlayer.Time",
+          "equals": 0.2,
+          "changes": true,
+          "tolerance": 0.022
+        }
+      ],
+      "frames": 60,
+      "keys": [
+        "L"
+      ]
+    },
+    {
+      "id": "rotate-with-cue",
+      "expected": [
+        {
+          "observable": "animation.AnimationPlayer.Clip",
+          "equals": "ae900000000000000000000000000b11",
+          "changes": true
+        },
+        {
+          "observable": "animation.AnimationPlayer.Node.Rotation",
+          "equals": 0.2,
+          "changes": true,
+          "tolerance": 0.04
+        },
+        {
+          "observable": "animation.AnimationPlayer.Signal.Count:Event",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "field": "animation.AnimationPlayer.Clip",
+      "value": "ae900000000000000000000000000b11",
+      "frames": 30,
+      "visual": {
+        "minChangedPixels": 80,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "pause",
+      "expected": [
+        {
+          "observable": "animation.AnimationPlayer.Playing",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "animation.AnimationPlayer.Method.Count:Pause",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "P"
+          ],
+          "frames": 5
+        }
+      ]
+    },
+    {
+      "id": "seek-while-paused",
+      "expected": [
+        {
+          "observable": "animation.AnimationPlayer.Playing",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "animation.AnimationPlayer.Time",
+          "equals": 0.5,
+          "changes": true,
+          "tolerance": 0.003
+        },
+        {
+          "observable": "animation.AnimationPlayer.Method.Count:Seek",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "P"
+          ],
+          "frames": 4
+        },
+        {
+          "keys": [
+            "J"
+          ],
+          "frames": 4
+        }
+      ]
+    },
+    {
+      "id": "resume",
+      "expected": [
+        {
+          "observable": "animation.AnimationPlayer.Playing",
+          "equals": true,
+          "changes": false
+        },
+        {
+          "observable": "animation.AnimationPlayer.Time",
+          "equals": 0.3,
+          "changes": true,
+          "tolerance": 0.04
+        },
+        {
+          "observable": "animation.AnimationPlayer.Method.Count:Resume",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "P"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "R"
+          ],
+          "frames": 12
+        }
+      ]
+    },
+    {
+      "id": "stop-and-play",
+      "expected": [
+        {
+          "observable": "animation.AnimationPlayer.Playing",
+          "equals": true,
+          "changes": false
+        },
+        {
+          "observable": "animation.AnimationPlayer.Time",
+          "equals": 0.2,
+          "changes": true,
+          "tolerance": 0.03
+        },
+        {
+          "observable": "animation.AnimationPlayer.Method.Count:Play",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "animation.AnimationPlayer.Method.Count:Stop",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "S"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "L"
+          ],
+          "frames": 12
+        }
+      ]
+    },
+    {
+      "id": "slow-game",
+      "expected": [
+        {
+          "observable": "animation.AnimationPlayer.Time",
+          "equals": 0.23,
+          "changes": true,
+          "tolerance": 0.04
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "T"
+          ],
+          "frames": 30
+        }
+      ]
+    },
+    {
+      "id": "independent-clock",
+      "expected": [
+        {
+          "observable": "animation.AnimationPlayer.TimeDomain",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "animation.AnimationPlayer.Time",
+          "equals": 0.6,
+          "changes": true,
+          "tolerance": 0.03
+        }
+      ],
+      "field": "animation.AnimationPlayer.TimeDomain",
+      "value": 1,
+      "inputs": [
+        {
+          "keys": [
+            "T"
+          ],
+          "frames": 30
+        }
+      ]
+    },
+    {
+      "id": "reverse-transport",
+      "keys": [
+        "B"
+      ],
+      "frames": 4,
+      "expected": [
+        {
+          "observable": "animation.AnimationPlayer.Method.Count:SetSpeed",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "animation.AnimationPlayer.Speed",
+          "equals": -1,
+          "changes": true
+        },
+        {
+          "observable": "animation.AnimationPlayer.Time",
+          "equals": 0.06666666666666667,
+          "changes": true,
+          "tolerance": 1e-06
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Play the run clip", "description": "The real Animation Player starts the eight-frame run clip at speed 0. Loop is set to once, so the last frame remains after playback.", "input": "Change Speed from 0 to 8 to play the clip quickly. Reset restores the first frame and speed 0."},
-    "ru": {"title": "Воспроизведение клипа бега", "description": "Настоящий проигрыватель запускает восьмикадровый клип бега со скоростью 0. Режим once оставляет последний кадр после воспроизведения.", "input": "Измените Speed с 0 на 8, чтобы быстро воспроизвести клип. «Сброс» вернёт первый кадр и скорость 0."}
+    "en": {
+      "title": "Runner clip transport",
+      "description": "Watch the eight sprite frames repeat, or select the Bob clip to animate the runner’s rotation and see its Hit cue in the event log.",
+      "input": "P pauses, J seeks to 0.5 seconds, R resumes, S stops, and L plays the selected clip from its start. T slows the game clock to a quarter speed and N restores it. Compare Game and Unscaled. Press B to reverse playback."
+    },
+    "ru": {
+      "title": "Проигрыватель клипов",
+      "description": "Восемь кадров спрайта образуют бег. Выберите клип Bob: он поворачивает персонажа и отправляет метку Hit в журнал событий.",
+      "input": "P ставит на паузу, J перематывает на 0,5 секунды, R продолжает, S останавливает, L запускает выбранный клип сначала. T замедляет игровые часы вчетверо, N восстанавливает скорость. Сравните Game и Unscaled. B включает обратное воспроизведение."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  },
+  "warmupFrames": 6,
+  "coveredFields": [
+    "animation.AnimationPlayer.Playing",
+    "animation.AnimationPlayer.Time",
+    "animation.AnimationPlayer.Cycle"
+  ]
 }

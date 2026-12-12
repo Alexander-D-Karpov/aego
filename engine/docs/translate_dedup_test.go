@@ -31,3 +31,17 @@ func TestLocalizeValueTypeKeepsAuthoredProseWithoutDuplication(t *testing.T) {
 		})
 	}
 }
+
+func TestEnglishSourceLanguageCheck(t *testing.T) {
+	r := &Registry{entries: []Entry{{ID: "terrain", Kind: Page, Body: "Paint terrain.", Location: Location{Source: "terrain.md"}}}}
+	if p := r.LangProblems("en", true); len(p) != 0 {
+		t.Fatal(p)
+	}
+	if p := r.LangProblems("ru", true); len(p) != 1 || !p[0].Error {
+		t.Fatalf("missing translation: %+v", p)
+	}
+	r.entries[0].Body = "[Tiles](ref:missing)"
+	if p := r.LangProblems("en", true); len(p) != 1 || !p[0].Error {
+		t.Fatalf("broken English link: %+v", p)
+	}
+}

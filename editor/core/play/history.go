@@ -5,6 +5,7 @@ import (
 	"time"
 	"unsafe"
 
+	"aego/core/clock"
 	"aego/platform/input"
 )
 
@@ -17,29 +18,34 @@ const (
 )
 
 type frameRec struct {
-	dt     float64
-	scale  float64
-	tick   uint64
-	input  int32
-	brk    int32
-	paused bool
-	step   uint8
+	mono    float64
+	dt      float64
+	scale   float64
+	tick    uint64
+	hitstop int32 // One-based index of the most recent control change.
+	input   int32
+	brk     int32
+	paused  bool
+	step    uint8
 }
 
 type recording struct {
-	data   []byte
-	name   string
-	frames []frameRec
-	inputs []input.State
-	bytes  int
-	limit  int
-	end    int
-	why    string
+	data     []byte
+	name     string
+	frames   []frameRec
+	inputs   []input.State
+	hitstops []clock.HitstopState
+	hitBytes int
+	bytes    int
+	limit    int
+	end      int
+	why      string
 }
 
 var (
 	frameSize = int(unsafe.Sizeof(frameRec{}))
 	inputSize = int(unsafe.Sizeof(input.State{}))
+	hitSize   = int(unsafe.Sizeof(clock.HitstopState{}))
 )
 
 func newHistory(data []byte, name string, limit int) *recording {
@@ -68,32 +74,58 @@ func (h *recording) cutAt(n int, why string) {
 
 func (h *recording) truncate(n int) {
 	h.frames = h.frames[:n]
-	keep := 0
+	keep, hitCount := 0, 0
 	if n > 0 {
 		keep = int(h.frames[n-1].input) + 1
+		hitCount = int(h.frames[n-1].hitstop)
 	}
 	h.inputs = h.inputs[:keep]
+	for i := hitCount; i < len(h.hitstops); i++ {
+		h.hitBytes -= hitSize + h.hitstops[i].OwnerBytes()
+	}
+	clear(h.hitstops[hitCount:])
+	h.hitstops = h.hitstops[:hitCount]
 	if h.end > n {
 		h.end, h.why = -1, ""
 	}
-	h.bytes = len(h.data) + n*frameSize + keep*inputSize
+	h.bytes = len(h.data) + n*frameSize + keep*inputSize + h.hitBytes
 }
 
-func (h *recording) add(dt, scale float64, paused bool, step uint8, in *input.State) bool {
+func (h *recording) add(dt float64, t *clock.Time, step uint8, in *input.State) bool {
 	if h.end >= 0 {
 		return false
 	}
-	if h.bytes+frameSize+inputSize > h.limit {
+	hits := t.Hitstops()
+	var prev clock.HitstopState
+	if n := len(h.hitstops); n > 0 {
+		prev = h.hitstops[n-1]
+	}
+	extra := frameSize
+	hitCost := 0
+	if hits != prev {
+		hitCost = hitSize + hits.OwnerBytes()
+		extra += hitCost
+	}
+	idx := len(h.inputs) - 1
+	newInput := idx < 0 || !reflect.DeepEqual(&h.inputs[idx], in)
+	if newInput {
+		extra += inputSize
+	}
+	if extra > h.limit-h.bytes {
 		h.cut("the history reached its memory limit")
 		return false
 	}
-	idx := len(h.inputs) - 1
-	if idx < 0 || !reflect.DeepEqual(&h.inputs[idx], in) {
+	if newInput {
 		h.inputs = append(h.inputs, *in)
 		idx++
 		h.bytes += inputSize
 	}
-	h.frames = append(h.frames, frameRec{dt: dt, scale: scale, paused: paused, step: step, input: int32(idx)})
+	if hitCost > 0 {
+		h.hitstops = append(h.hitstops, hits)
+		h.hitBytes += hitCost
+		h.bytes += hitCost
+	}
+	h.frames = append(h.frames, frameRec{dt: dt, scale: t.BaseScale(), paused: t.Paused(), step: step, input: int32(idx), hitstop: int32(len(h.hitstops)), mono: t.Monotonic()})
 	h.bytes += frameSize
 	return true
 }

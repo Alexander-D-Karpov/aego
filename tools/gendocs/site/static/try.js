@@ -12,6 +12,7 @@
     let active = null;
     let canvas = null;
     let clearInputHint = null;
+    let requestGen = 0; // Generation guard against stale async boots
 
     function boot(report) {
         return globalThis.aegoRuntime("try", "aego-docs.wasm", "aegoDocsReady", "aegoDocs", report);
@@ -21,7 +22,6 @@
         return JSON.parse(api.call(method, JSON.stringify(payload || {})));
     }
 
-    // The Try it view follows the site's theme switch (D345).
     function syncTheme() {
         if (api) call("theme", { theme: globalThis.aegoTheme || "dark" });
         if (api) call("lang", { lang: document.documentElement.lang || "en" });
@@ -91,6 +91,25 @@
     }
 
     let soundTimer = 0;
+    let eventTimer = 0;
+
+    function refreshEvents(b) {
+        const panel = b.querySelector(".try-events");
+        if (!api || b !== active || !panel?.open || document.hidden) return;
+        const records = call("events").events || [];
+        const text = records.map(e => `#${e.count} · ${t("tick", "тик")} ${e.tick} · ${e.name}(${(e.args || []).join(", ")}) · ${e.source}`).join("\n")
+            || t("Waiting for the selected node to emit a signal.", "Ожидание сигнала от выбранного узла.");
+        const log = panel.querySelector("pre");
+        if (log.textContent !== text) log.textContent = text;
+    }
+
+    function trackEvents(b) {
+        clearInterval(eventTimer);
+        const panel = b.querySelector(".try-events");
+        if (b !== active || !panel?.open || panel.hidden) return;
+        refreshEvents(b);
+        eventTimer = setInterval(() => refreshEvents(b), 400);
+    }
 
     function audio() {
         if (typeof globalThis.aegoAudioStats !== "function") return null;
@@ -105,12 +124,20 @@
         const btn = b.querySelector(".try-sound");
         const st = audio();
         if (!btn || !st || active !== b) return;
+        const meter = b.querySelector(".try-audio-level");
+        if (meter && Number.isFinite(st.rms)) {
+            meter.hidden = false;
+            meter.value = st.rms;
+            const label = t("Output RMS", "Уровень выхода RMS");
+            meter.setAttribute("aria-label", label);
+            meter.title = label + " " + st.rms.toFixed(3);
+        }
         const state = st.muted ? "muted" : st.running ? "on" : "blocked";
         if (btn.dataset.state === state && !btn.hidden) return;
         btn.hidden = false;
         btn.dataset.state = state;
         btn.setAttribute("aria-pressed", String(state === "on"));
-        btn.querySelector("span").textContent = state === "on" ? "Sound on" : state === "muted" ? "Sound off" : "Turn sound on";
+        btn.querySelector("span").textContent = state === "on" ? t("Sound on", "Звук включён") : state === "muted" ? t("Sound off", "Звук выключен") : t("Turn sound on", "Включить звук");
         btn.title = state === "on" ? t("Mute the scene", "Выключить звук сцены") : state === "muted" ? t("Unmute the scene", "Включить звук сцены") : t("The browser holds sound until you click the page", "Браузер не даёт звук, пока вы не нажмёте на страницу");
     }
 
@@ -122,15 +149,28 @@
     }
 
     function release(b) {
+        if (active === b && api) call("unload");
+        clearInterval(eventTimer);
+        const events = b.querySelector(".try-events");
+        if (events) {
+            events.open = false;
+            events.hidden = true;
+            events.querySelector("pre").textContent = "";
+        }
         clearInterval(soundTimer);
         if (clearInputHint) clearInputHint();
         const sound = b.querySelector(".try-sound");
         if (sound) sound.hidden = true;
+        const meter = b.querySelector(".try-audio-level");
+        if (meter) meter.hidden = true;
         b.classList.remove("active");
         const stage = b.querySelector(".try-stage");
         stage.textContent = "";
         for (const el of starters.get(b)) stage.appendChild(el);
         b.querySelector(".try-reset").disabled = true;
+        for (const button of b.querySelectorAll("[data-tile-tool]")) button.disabled = true;
+        const currentProject = b.querySelector(".try-edited-project");
+        if (currentProject) currentProject.disabled = true;
         texts.set(b, b.dataset.scene);
         for (const cell of b.querySelectorAll(".st-fields .v[data-k]")) {
             if (cell.dataset.orig !== undefined) setValue(cell, cell.dataset.orig);
@@ -139,8 +179,25 @@
         status(b, "");
     }
 
-    // The canvas also contains the Inspector and toolbar: only a primary click
-    // in the actual Game View gives the scene keyboard input.
+    window.addEventListener("pagehide", () => {
+        ++requestGen;
+        if (active) release(active);
+        active = null;
+    });
+
+    document.addEventListener("aego-runtime-exit", ({detail}) => {
+        if (!api || api !== detail.runtime) return;
+        ++requestGen;
+        api = null;
+        if (active) {
+            const block = active;
+            release(block);
+            active = null;
+            status(block, t("The runtime stopped. Start the example again. ", "Среда выполнения остановилась. Запустите пример ещё раз. ") + detail.message, true);
+        }
+        canvas = null;
+    });
+
     function inputHint(stage) {
         if (stage.querySelector(".try-input")) return;
         const hint = document.createElement("div");
@@ -172,7 +229,6 @@
         canvas.addEventListener("pointerdown", onPointerDown);
     }
 
-    // unlockAudio runs inside the click on Try it: a context made here starts running, while one made after the runtime boots would wait for another click.
     function unlockAudio(b) {
         if (!b.querySelector(".try-sound")) return;
         const old = globalThis.aegoAudioContext;
@@ -195,10 +251,14 @@
     }
 
     async function activate(b) {
-        if (active === b) return;
+        if (active === b && api) return;
         unlockAudio(b);
-        if (active) release(active);
+        if (active && active !== b) release(active);
+
+        const currentGen = ++requestGen;
         active = b;
+        status(b, t("Starting the example…", "Запуск примера…"));
+
         if (!canvas) {
             canvas = document.createElement("canvas");
             canvas.setAttribute("data-aego", "");
@@ -211,37 +271,101 @@
         const p = progress(b);
         if (!api) stage.appendChild(p.box);
         b.classList.add("active");
+
         try {
-            api = await boot(p.update);
-            p.box.remove();
-            if (active !== b) return;
+            const newApi = await boot(p.update);
+            if (currentGen !== requestGen) return; // Stale boot response
+            api = newApi;
+            if (p.box.parentNode) p.box.remove();
+
             syncTheme();
-            const res = call("load", { scene: b.dataset.scene, select: b.dataset.select || "", code: b.dataset.code || "", prefabs: b.dataset.prefabs ? JSON.parse(b.dataset.prefabs) : {}, artifacts: b.dataset.artifacts || "" });
+            const res = call("load", {
+                scene: b.dataset.scene,
+                select: b.dataset.select || "",
+                code: b.dataset.code || "",
+                prefabs: b.dataset.prefabs ? JSON.parse(b.dataset.prefabs) : {},
+                artifacts: b.dataset.artifacts || ""
+            });
             if (res.error) throw new Error(res.error);
             show(b, res.text, res.values);
             b.querySelector(".try-reset").disabled = false;
+            for (const button of b.querySelectorAll("[data-tile-tool]")) button.disabled = false;
+            const currentProject = b.querySelector(".try-edited-project");
+            if (currentProject) currentProject.disabled = false;
+            const events = b.querySelector(".try-events");
+            if (events) events.hidden = false;
             watchSound(b);
             if ("input" in b.dataset) inputHint(stage);
-            status(b, t("Change a field on the right: the scene restarts with it. Click the view to send input.", "Измените поле справа — сцена перезапустится с ним. Нажмите на вид, чтобы передать ввод."));
+            status(b, t("Change a field on the right: the scene restarts with it. Click the view to send input.", "Измените поле справа — сцена перезапустится с ним. Нажмите на сцену, чтобы передать ввод."));
         } catch (e) {
-            p.box.remove();
+            if (currentGen !== requestGen) return;
+            release(b);
+            active = null;
             status(b, e.message, true);
         }
     }
 
-    function download(b) {
-        const blob = new Blob([texts.get(b) || b.dataset.scene], { type: "text/plain" });
+    function saveBlob(blob, name) {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = (b.dataset.name || "scene") + ".aescene";
+        a.download = name;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        status(b, t("Edited scene saved. Keep it with the scripts, prefabs and source assets from Download example project.", "Изменённая сцена сохранена. Используйте её вместе со скриптами, префабами и ресурсами из «Скачать проект примера»."));
+    }
+
+    function download(b) {
+        saveBlob(new Blob([texts.get(b) || b.dataset.scene], {type: "text/plain"}), (b.dataset.name || "scene") + ".aescene");
+        status(b, t("Edited scene downloaded.", "Изменённая сцена скачана."));
+    }
+
+    async function downloadCurrent(b, button) {
+        const generation = requestGen;
+        button.disabled = true;
+        try {
+            const snapshot = call("text");
+            if (snapshot.error) throw new Error(snapshot.error);
+            const scene = snapshot.text;
+            const response = await fetch(b.dataset.exampleArchive);
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            const size = Number(b.dataset.exampleSize);
+            if (!Number.isSafeInteger(size) || size <= 0 || size > 64 * 1024 * 1024)
+                throw new Error(t("Invalid package size.", "Неверный размер пакета."));
+            const bytes = new Uint8Array(size);
+            const reader = response.body.getReader();
+            let offset = 0;
+            try {
+                while (true) {
+                    const {done, value} = await reader.read();
+                    if (done) break;
+                    if (active !== b || generation !== requestGen) return;
+                    if (value.length > size - offset)
+                        throw new Error(t("Package exceeds its declared size.", "Размер пакета превышает заявленный."));
+                    bytes.set(value, offset);
+                    offset += value.length;
+                }
+            } finally {
+                await reader.cancel();
+            }
+            if (offset !== size) throw new Error(t("Incomplete package.", "Пакет загружен не полностью."));
+            if (active !== b || generation !== requestGen) return;
+            const archive = api.editedProject(bytes, b.dataset.exampleDigest, b.dataset.exampleEntry, scene);
+            if (archive.error) throw new Error(archive.error);
+            saveBlob(new Blob([archive], {type: "application/zip"}), (b.dataset.name || "example") + ".zip");
+            status(b, t("Current project downloaded.", "Текущий проект скачан."));
+        } catch (error) {
+            if (active === b && generation === requestGen)
+                status(b, t("Could not export this project: ", "Не удалось скачать проект: ") + error.message, true);
+        } finally {
+            if (active === b && generation === requestGen) button.disabled = false;
+        }
     }
 
     for (const b of blocks) {
+        b.querySelector(".try-events")?.addEventListener("toggle", () => {
+            if (b === active) trackEvents(b);
+        });
         starters.set(b, [...b.querySelector(".try-stage").childNodes]);
         texts.set(b, b.dataset.scene);
         b.querySelector(".try-start").addEventListener("click", () => activate(b));
@@ -251,19 +375,26 @@
             if (res.error) status(b, res.error, true);
             else show(b, res.text, res.values);
         });
+        for (const button of b.querySelectorAll("[data-tile-tool]")) {
+            button.addEventListener("click", () => {
+                if (active !== b || !api) return;
+                const reply = call("tileAuthor", {operation: button.dataset.tileTool});
+                status(b, reply.error || button.textContent, !!reply.error);
+            });
+        }
         b.querySelector(".try-download").addEventListener("click", () => download(b));
+        const currentProject = b.querySelector(".try-edited-project");
+        currentProject?.addEventListener("click", () => downloadCurrent(b, currentProject));
         const open = b.querySelector(".try-open");
         if (open) open.addEventListener("click", (event) => {
-            // Links carry only the validated manifest URL and operation. A
-            // local/staging preview must not silently open production data.
             const here = new URL(b.dataset.exampleManifest, location.href);
             const link = new URL(open.href);
             if (here.protocol !== "https:" || link.protocol !== "aego:" || link.hostname !== "example" || link.searchParams.get("manifest") !== here.href) {
                 event.preventDefault();
-                status(b, t("This is a local preview. Download the complete project, extract it and open project.aego in Aego.", "Это локальный предпросмотр. Скачайте полный проект, распакуйте его и откройте project.aego в Aego."));
+                status(b, t("This is a local preview. Download the complete project, extract it and open project.aego in Aego.", "Это локальный предпросмотр. Скачайте полный проект, распакуйте его и откройте project.aego в Редакторе."));
                 return;
             }
-            status(b, t("Aego will ask before downloading the original example. If Aego is not installed, use Download example project. Browser field edits stay here; download the edited scene to keep them.", "Aego запросит разрешение перед загрузкой исходного примера. Если редактор не установлен, скачайте проект примера. Изменения полей остаются здесь — скачайте изменённую сцену, чтобы сохранить их."));
+            status(b, t("Aego will ask before downloading the original example.", "Aego запросит разрешение перед загрузкой оригинала."));
         });
         const sound = b.querySelector(".try-sound");
         if (sound) sound.addEventListener("click", () => {
@@ -275,7 +406,7 @@
         b.querySelector(".try-copy").addEventListener("click", async () => {
             try {
                 await navigator.clipboard.writeText(texts.get(b));
-                status(b, t("Scene copied. The complete example download includes its scripts, prefabs and source assets.", "Сцена скопирована. Скрипты, префабы и ресурсы включены в полный проект примера."));
+                status(b, t("Scene copied.", "Сцена скопирована."));
             } catch (_) {
                 status(b, t("The browser blocked the clipboard", "Браузер заблокировал буфер обмена"), true);
             }

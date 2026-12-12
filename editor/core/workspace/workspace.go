@@ -180,6 +180,18 @@ func (w *Workspace) Has(id string) bool {
 	return ok
 }
 
+// ReplacePanel changes presentation without altering dock placement, visibility, order or focus.
+func (w *Workspace) ReplacePanel(id string, panel Panel) error {
+	d, ok := w.descs[id]
+	if !ok || panel == nil || panel.ID() != id {
+		return errs.New(errs.EditorPanel, "replacement must match an existing panel", log.F("panel", id))
+	}
+	d.Panel = panel
+	w.descs[id] = d
+	delete(w.failed, id)
+	return nil
+}
+
 func (w *Workspace) Unregister(id string) {
 	if _, ok := w.descs[id]; !ok {
 		return

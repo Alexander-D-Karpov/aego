@@ -1,15 +1,40 @@
 package demo
 
-import "aego/audio"
+import (
+    "aego/audio"
+    "aego/input"
+    "aego/debug"
+)
 
-// The marker reads the target selected by the audio service, not Zone.Gain.
-// There is no audio source: observing the mixer does not play a sound.
 script GainIndicator {
+    func FixedUpdate(dt float) {
+        p := node.WorldPosition()
+        if input.Down(input.KeyD) && p.X < 6 {
+            node.SetPosition(Vec2{p.X + 4 * dt, p.Y})
+        } else if input.Down(input.KeyA) && p.X > -4 {
+            node.SetPosition(Vec2{p.X - 4 * dt, p.Y})
+        }
+    }
+
     func Update(dt float) {
-        if audio.WorldBusGain(audio.Bus.Music) > 0.5 {
+        target := audio.WorldBusGain(audio.Bus.Music)
+        gain := audio.MixerBusGain(audio.Bus.Music)
+        if target > 0.5 {
             node.Get<SpriteRenderer>().Tint = Color{0.05, 0.8, 0.25, 1}
         } else {
             node.Get<SpriteRenderer>().Tint = Color{1, 0.5, 0.05, 1}
         }
+        debug.Rect(Rect{-2, 2, 4 * target, 0.16}, Color{0.8, 0.7, 0.3, 1})
+        debug.Rect(Rect{-2, 2.25, 4 * gain, 0.16}, Color{0.3, 0.8, 1, 1})
+    }
+}
+
+script Footprint {
+    func Update(dt float) {
+        parent := node.Parent()
+        zone := parent.Get<AudioZone2D>()
+        a := zone.Area
+        node.SetPosition(Vec2{a.X + 0.5 * a.W, a.Y + 0.5 * a.H})
+        node.Get<SpriteRenderer>().Size = Vec2{a.W, a.H}
     }
 }

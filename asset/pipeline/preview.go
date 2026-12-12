@@ -30,11 +30,7 @@ func (p *Pipeline) PreviewWithMetadataContext(ctx context.Context, rel string, s
 	return p.preview(ctx, rel, source, metadata, overlay, false)
 }
 
-// PreviewGuardedWithMetadataContext requires the registered importer to render
-// a private metadata snapshot against the exact current indexed disk source.
-// Unlike the ordinary preview, this also guards legacy metadata candidates;
-// it cannot publish files or artifacts, and the caller must check owner and
-// generation before using the result. Checks are best-effort, not CAS.
+// PreviewGuardedWithMetadataContext renders private metadata against the indexed source without publication; callers guard owner/generation, and checks are not CAS.
 func (p *Pipeline) PreviewGuardedWithMetadataContext(ctx context.Context, rel string, source, metadata []byte) (*Result, error) {
 	if metadata == nil {
 		return nil, errs.New(errs.AssetBadMeta, "guarded preview needs a metadata snapshot")

@@ -32,6 +32,14 @@ func newBaker(lib *sceneio.Library) *baker {
 	return &baker{lib: lib, edits: map[ids.AssetID]*prefab.Node{}, nested: map[*prefab.Node]ids.AssetID{}}
 }
 
+// Prefab resolves the prospective model graph while an Apply is being prepared.
+func (b *baker) Prefab(id ids.AssetID) (*prefab.Node, bool) {
+	if n, ok := b.edits[id]; ok {
+		return n, true
+	}
+	return b.lib.Prefab(id)
+}
+
 func (b *baker) model(id ids.AssetID) (*prefab.Node, error) {
 	if m, ok := b.edits[id]; ok {
 		return m, nil
@@ -55,14 +63,14 @@ func findLocal(m *prefab.Node, local ids.NodeID) (*prefab.Node, *prefab.Node) {
 	return found, parent
 }
 
-func (b *baker) remap(q *prefab.Node, at prefab.Key) (map[ids.NodeID]ids.NodeID, error) {
-	tree, _, err := prefab.Expand(b.lib, q, nil)
+func (b *baker) remap(q *prefab.Node, inst *prefab.Node) (map[ids.NodeID]ids.NodeID, error) {
+	tree, _, err := prefab.Expand(b.lib, q, &inst.Instance.Overrides)
 	if err != nil {
 		return nil, err
 	}
 	out := map[ids.NodeID]ids.NodeID{}
 	tree.Walk(func(n, _ *prefab.Node) {
-		out[prefab.Rekey(n.Key, tree.Key, at).ID()] = n.Key.ID()
+		out[prefab.Rekey(n.Key, tree.Key, prefab.LocalKey(inst.Local)).ID()] = n.Key.ID()
 	})
 	return out, nil
 }
@@ -87,30 +95,42 @@ func (b *baker) route(id ids.AssetID, key prefab.Key, nearest, self bool) (dest,
 		}
 		return dest{node: n, parent: parent, owner: id}, nil
 	}
+	return b.routeInstance(id, n, rest, nearest, self)
+}
+
+// rest is relative to this placement. Added nodes belong to the model that
+// stores the override, while inherited fields belong to the referenced asset.
+func (b *baker) routeInstance(id ids.AssetID, n *prefab.Node, rest string, nearest, self bool) (dest, error) {
 	qid := n.Instance.Prefab
 	q, ok := b.lib.Prefab(qid)
 	if !ok {
 		return dest{}, errs.New(errs.EditorCommand, "nested prefab "+qid.Short()+" is not loaded")
 	}
 	rel := prefab.LocalKey(q.Local)
-	if nested {
+	if rest != "" {
 		rel = prefab.Key(rest)
 	}
-	if nearest && nested {
-		if a, ap, ok := addedIn(n, rel); ok {
-			if a.Instance != nil {
-				return dest{}, errs.New(errs.EditorCommand, "a prefab added inside a nested prefab cannot be applied to the nearest prefab yet, apply it to the outer prefab")
-			}
-			d := dest{node: a, parent: ap, owner: id}
-			if ap == nil {
-				d.added = n
-			}
-			return d, nil
-		}
-	}
-	mp, err := b.remap(q, prefab.LocalKey(n.Local))
+	mp, err := b.remap(q, n)
 	if err != nil {
 		return dest{}, err
+	}
+	if nearest && rest != "" {
+		head, tail, _ := strings.Cut(rest, "/")
+		if a, ap, ok := addedIn(n, prefab.Key(head)); ok {
+			d := dest{node: a, parent: ap, owner: id}
+			if a.Instance != nil && (!self || tail != "") {
+				d, err = b.routeInstance(id, a, tail, true, self)
+				if err != nil {
+					return dest{}, err
+				}
+			} else if tail != "" {
+				return dest{}, errs.New(errs.EditorCommand, "bad prefab key "+rest)
+			} else if ap == nil {
+				d.added = n
+			}
+			d.maps = append([]map[ids.NodeID]ids.NodeID{mp}, d.maps...)
+			return d, nil
+		}
 	}
 	if nearest {
 		d, err := b.route(qid, rel, true, self)
@@ -280,11 +300,7 @@ func (b *baker) bake(id ids.AssetID, o prefab.Overrides, nearest bool) error {
 }
 
 func addedIn(inst *prefab.Node, rel prefab.Key) (*prefab.Node, *prefab.Node, bool) {
-	s := string(rel)
-	if i := strings.LastIndexByte(s, '/'); i >= 0 {
-		s = s[i+1:]
-	}
-	local, err := ids.ParseNodeID(s)
+	local, err := ids.ParseNodeID(string(rel))
 	if err != nil {
 		return nil, nil, false
 	}

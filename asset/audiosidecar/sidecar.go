@@ -1,10 +1,4 @@
-// Package audiosidecar defines an in-memory, fail-closed audio edit metadata
-// envelope. It does not write files or enable saved EDL in the importer or editor.
-// Existing metadata parsers reject its version 2 marker when they read it.
-// That marker does not protect against an already-open older process using a
-// cached version-1 record or writing stale metadata. Integration must not
-// persist this envelope until the importer, runtime, guarded save path and
-// cached-reader conflict handling support it together.
+// Package audiosidecar holds in-memory v2 edit metadata; do not persist it until save, import, runtime and stale cached readers, including older processes, are guarded.
 package audiosidecar
 
 import (
@@ -38,11 +32,7 @@ type parsed struct {
 	present  bool
 }
 
-// Decode validates an audio sidecar and returns its immutable edit document.
-// An ordinary version 1 sidecar without the reserved field returns present=false.
-// A malformed, unsupported, ambiguous or identity-mismatched envelope is an
-// error, never a request to fall back to original audio. It does not verify the
-// actual encoded source's digest, read files or publish any artifact.
+// Decode returns present=false for ordinary v1, rejects invalid envelopes without fallback and leaves source digest verification to the caller.
 func Decode(raw []byte, sourcePath string) (doc audioedit.Document, present bool, err error) {
 	p, err := parse(raw, sourcePath)
 	if err != nil {
@@ -51,10 +41,7 @@ func Decode(raw []byte, sourcePath string) (doc audioedit.Document, present bool
 	return p.edit.Clone(), p.present, nil
 }
 
-// DecodePreview also returns cloned import settings for a private, in-memory
-// candidate. The settings are not a writable SourceMeta: writing them through a
-// version-1 serializer would erase the compatibility marker. The caller must
-// verify the actual source digest and must not publish this envelope to disk.
+// DecodePreview returns private cloned settings; verify the source digest and never write them as v1 metadata or publish the envelope.
 func DecodePreview(raw []byte, sourcePath string) (audioedit.Document, asset.ImportSettings, bool, error) {
 	p, err := parse(raw, sourcePath)
 	if err != nil {
@@ -63,10 +50,7 @@ func DecodePreview(raw []byte, sourcePath string) (audioedit.Document, asset.Imp
 	return p.edit.Clone(), p.meta.Settings.Clone(), p.present, nil
 }
 
-// NeedsGuardedPreview performs a bounded syntax check before the ordinary
-// metadata parser sees a private audio candidate. Plain v1 metadata remains on
-// the usual import path; any version marker other than v1 or reserved edit
-// field is routed through the strict envelope decoder and cannot fall back.
+// NeedsGuardedPreview routes non-v1 markers or edit fields to strict decoding without fallback; plain v1 keeps the usual path.
 func NeedsGuardedPreview(raw []byte, sourcePath string) (bool, error) {
 	if err := validSourcePath(sourcePath); err != nil {
 		return false, err
@@ -106,12 +90,7 @@ func NeedsGuardedPreview(raw []byte, sourcePath string) (bool, error) {
 	return false, nil
 }
 
-// Encode produces a candidate only in memory. It preserves unknown metadata,
-// refuses lossy updates, and marks edited metadata version 2 so parsers that
-// only support version 1 reject it when reading. A cached older record is not
-// protected by the marker. This function does not grant permission to save or
-// guard any source. A caller must verify source bytes and perform a guarded
-// transaction only after all import and runtime paths support the format.
+// Encode preserves unknown metadata in an in-memory v2 candidate; the marker does not guard cached readers, source or publication, so verify inputs and full format support before saving.
 func Encode(raw []byte, sourcePath string, doc audioedit.Document) ([]byte, error) {
 	p, err := parse(raw, sourcePath)
 	if err != nil {
@@ -154,8 +133,7 @@ func parse(raw []byte, sourcePath string) (*parsed, error) {
 	if len(raw) > maxMetadataBytes || !utf8.Valid(raw) {
 		return nil, errors.New("audio sidecar is oversized or not UTF-8")
 	}
-	// aetext's parser is recursive. Check its nesting budget before parsing
-	// untrusted metadata, while ignoring brackets inside quoted strings.
+	// Bound recursive parsing of untrusted metadata, ignoring brackets inside strings.
 	if err := boundedSyntax(raw); err != nil {
 		return nil, err
 	}
@@ -226,8 +204,7 @@ func parse(raw []byte, sourcePath string) (*parsed, error) {
 	if (p.version == 1 && p.present) || (p.version == formatVersion && (!p.present || editValue.Kind != aetext.VString)) {
 		return nil, errors.New("audio edit marker and metadata version disagree")
 	}
-	// Use the existing metadata validator on a temporary version-1 clone.
-	// The version-2 bytes themselves are never handed to the legacy parser.
+	// Validate a temporary v1 clone; never pass v2 bytes to the legacy parser.
 	compat := root.Clone()
 	setVersion(compat, 1)
 	if _, err := writeSize(compat, maxMetadataBytes); err != nil {

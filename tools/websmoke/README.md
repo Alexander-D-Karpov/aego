@@ -2,6 +2,29 @@
 
 Run these scripts from `tools/websmoke` after `npm ci`. Set `CHROMIUM` to an installed Chromium executable. The existing `make web-smoke` builds the site and runs the playground, runtime demo, Try, audio, theme and runtime benchmark gates. Tests do not publish the site.
 
+## Platformer portals and component audio
+
+Serve a development web export of `examples/platformer` over local HTTP. From the
+repository root, run the following with the address of that export.
+
+```sh
+sh tools/websmoke/private-xvfb.sh node tools/websmoke/platformer-portal.mjs http://127.0.0.1:8000/
+```
+
+Chromium and Firefox open the cavern, cross it using keyboard input, enter the
+return portal and check the active scene and draw counter. The editor transition
+from the first level into the cavern is covered by
+`TestPlatformerPortalKeepsKeyboardAndCamera`.
+
+Run the sound component checks against a generated documentation site with
+`node tools/websmoke/try.mjs --audio-only=true --site=/path/to/site`. The runner
+measures the browser mixer output while editing the source, listener and zone.
+
+Run the Lifetime keyboard check with
+`node tools/websmoke/try.mjs --lifetime-only=true --site=/path/to/site`.
+It presses P in Game View and reads the timer before and after a game pause
+with each clock domain.
+
 ## Material contract and exported game
 
 `make web-materials` builds the prepared-material fixture and checks actual WebGL2 rendering, typed overrides, source-over/Additive alpha, variants, sampler and block bindings, reload, resource counts and context loss during a pending reload. Missing WebGL2 is a failure, not a successful skip. The JSON states whether `KHR_parallel_shader_compile` is available; an absent extension does not prove the extension-supported path.

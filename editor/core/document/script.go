@@ -150,6 +150,17 @@ func (m *Manager) volatileRecoveryScript() *ScriptDocument {
 	return nil
 }
 
+// CheckVolatileRecovery rejects text-only recovery that would lose structured history; it is owner-thread only and does not ensure handoff.
+func (m *Manager) CheckVolatileRecovery() error {
+	if m == nil {
+		return errs.New(errs.EditorDocument, "document manager is unavailable")
+	}
+	if m.volatileRecoveryScript() != nil {
+		return errs.New(errs.EditorDocument, "in-memory structured changes have no recovery format")
+	}
+	return nil
+}
+
 // CheckVolatileSave refuses Save All while an open structured document has
 // unsupported in-memory edits. It does not make multiple file saves atomic.
 // The manager and its callbacks use the owner thread.
@@ -160,9 +171,47 @@ func (m *Manager) CheckVolatileSave() error {
 	return nil
 }
 
+// GuardScriptCloseDecision snapshots the journal and disk baseline on the owner thread; it is not a filesystem CAS.
+func (m *Manager) GuardScriptCloseDecision(d *ScriptDocument) func() bool {
+	if m == nil || d == nil || d.Code == nil {
+		return nil
+	}
+	id, path, journal, revision := d.ID, d.Path, d.Code, d.Code.Rev()
+	savedEdits, hash, tracked := d.SavedEdits, d.diskHash, d.diskTracked
+	diskAt, diskSize := d.DiskAt, d.DiskSize
+	readOnly, explicitSave, conflict, onDisk, removed, validator := d.ReadOnly, d.ExplicitSave, d.Conflict, d.OnDisk, d.removedAck, d.ValidateSave != nil
+	dirty, undo, redo, volatile := journal.Dirty(), journal.CanUndo(), journal.CanRedo(), journal.HasVolatileHistory()
+	unchanged := func() bool {
+		return m.Script(path) == d && d.ID == id && d.Path == path && d.Code == journal && journal.Rev() == revision &&
+			d.SavedEdits == savedEdits && d.diskHash == hash && d.diskTracked == tracked && d.DiskAt.Equal(diskAt) && d.DiskSize == diskSize &&
+			d.ReadOnly == readOnly && d.ExplicitSave == explicitSave && d.Conflict == conflict && d.OnDisk == onDisk &&
+			d.removedAck == removed && (d.ValidateSave != nil) == validator && journal.Dirty() == dirty &&
+			journal.CanUndo() == undo && journal.CanRedo() == redo && journal.HasVolatileHistory() == volatile
+	}
+	if !unchanged() {
+		return nil
+	}
+	return unchanged
+}
+
 func (m *Manager) SaveScript(d *ScriptDocument) error {
-	if d == nil || d.ReadOnly {
+	if m == nil || d == nil || d.Code == nil || d.ReadOnly {
 		return errs.New(errs.EditorDocument, "source document is read-only")
+	}
+	id, path, journal, rev := d.ID, d.Path, d.Code, d.Code.Rev()
+	savedEdits, diskHash, diskTracked, onDisk, removedAck, conflict := d.SavedEdits, d.diskHash, d.diskTracked, d.OnDisk, d.removedAck, d.Conflict
+	dirty, undo, redo, volatile := journal.Dirty(), journal.CanUndo(), journal.CanRedo(), journal.HasVolatileHistory()
+	current := func() bool {
+		return m.Script(path) == d && d.ID == id && d.Path == path && d.Code == journal && journal.Rev() == rev &&
+			!d.ReadOnly && d.SavedEdits == savedEdits && d.diskHash == diskHash && d.diskTracked == diskTracked &&
+			d.OnDisk == onDisk && d.removedAck == removedAck && d.Conflict == conflict && journal.Dirty() == dirty &&
+			journal.CanUndo() == undo && journal.CanRedo() == redo && journal.HasVolatileHistory() == volatile
+	}
+	changed := func() error {
+		return errs.New(errs.EditorDocument, "source document changed while saving; any completed file write was not rolled back").With(log.F("path", path))
+	}
+	if !current() {
+		return changed()
 	}
 	if d.Code.VolatileDirty() {
 		return errs.New(errs.EditorDocument, "in-memory structured changes cannot be saved as text")
@@ -170,12 +219,21 @@ func (m *Manager) SaveScript(d *ScriptDocument) error {
 	if m.relatedVolatile(d) {
 		return volatileSaveError()
 	}
+	data := journal.Bytes()
 	if d.ValidateSave != nil {
-		if err := d.ValidateSave(d.Code.Bytes()); err != nil {
+		if err := d.ValidateSave(bytes.Clone(data)); err != nil {
 			return err
 		}
 	}
+	if !current() {
+		return changed()
+	}
+	calls, written := 0, false
 	if err := m.writeSource(func() error {
+		calls++
+		if calls != 1 || !current() {
+			return changed()
+		}
 		if d.Code.VolatileDirty() || m.relatedVolatile(d) {
 			return volatileSaveError()
 		}
@@ -183,12 +241,19 @@ func (m *Manager) SaveScript(d *ScriptDocument) error {
 			d.Conflict = true
 			return errs.New(errs.EditorDocument, "source changed on disk; reload or explicitly keep your changes before saving").With(log.F("path", d.Path))
 		}
-		if err := WriteAtomic(m.Abs(d.Path), d.Code.Bytes()); err != nil {
-			return errs.Wrap(err, errs.EditorDocument, "cannot save the script").With(log.F("path", d.Path))
+		if !current() {
+			return changed()
 		}
+		if err := WriteAtomic(m.Abs(path), data); err != nil {
+			return errs.Wrap(err, errs.EditorDocument, "cannot save the script").With(log.F("path", path))
+		}
+		written = true
 		return nil
 	}); err != nil {
 		return err
+	}
+	if calls != 1 || !written || !current() {
+		return changed()
 	}
 	// A host callback may have introduced structured work after performing the
 	// write. Do not acknowledge or clear recovery for that newer state; the
@@ -198,25 +263,37 @@ func (m *Manager) SaveScript(d *ScriptDocument) error {
 	}
 	d.Code.MarkSaved()
 	d.SavedEdits++
-	d.diskHash, d.diskTracked = sha256.Sum256(d.Code.Bytes()), true
+	d.diskHash, d.diskTracked = sha256.Sum256(data), true
 	m.statScript(d)
 	d.removedAck = false
 	m.clearScriptRecovery(d.Path)
-	m.emit(Event{Kind: EvSourceSaved, Doc: d.ID, Path: d.Path})
+	// Subscribers may edit or reopen the path; written bytes remain, but stale success must not be reported.
+	postSave := m.GuardScriptCloseDecision(d)
+	if postSave == nil {
+		return changed()
+	}
+	m.emit(Event{Kind: EvSourceSaved, Doc: id, Path: path})
+	if !postSave() {
+		return changed()
+	}
+	if m.relatedVolatile(d) {
+		return volatileSaveError()
+	}
 	return nil
 }
 
 func (m *Manager) CloseScript(d *ScriptDocument) {
-	if m.scriptOwned(d) || d.views > 0 || d.Code.VolatileDirty() {
+	// Keep hidden structured history and recovery until explicit discard, even when the current value is clean.
+	if m.scriptOwned(d) || d.views > 0 || d.Code.HasVolatileHistory() {
 		return
 	}
 	for i, s := range m.scripts {
 		if s == d {
 			m.scripts = append(m.scripts[:i], m.scripts[i+1:]...)
-			break
+			m.clearScriptRecovery(d.Path)
+			return
 		}
 	}
-	m.clearScriptRecovery(d.Path)
 }
 
 // DiscardScript is explicit and shared by all views. Hiding a Code tab alone
@@ -226,13 +303,16 @@ func (m *Manager) DiscardScript(d *ScriptDocument) error {
 		if !errors.Is(err, os.ErrNotExist) {
 			return err
 		}
+		if m == nil || d == nil || d.Code == nil || m.Script(d.Path) != d {
+			return errs.New(errs.EditorDocument, "source document changed before discard")
+		}
 		// Discarding a removed file does not recreate it or keep hidden edits.
 		d.Code = code.New(nil)
 		d.Code.GLSL = shaderText(d.Path)
 		d.Conflict, d.OnDisk, d.removedAck = false, false, true
 		d.diskHash, d.diskTracked = sha256.Sum256(nil), true
 		m.clearScriptRecovery(d.Path)
-		m.emit(Event{Kind: EvScriptReplaced, Doc: d.ID, Path: d.Path})
+		return m.scriptReplaced(d)
 	}
 	return nil
 }
@@ -241,7 +321,24 @@ func (m *Manager) ReloadScript(d *ScriptDocument) error {
 	return m.reloadScript(d, false)
 }
 
+// Reject a replacement event's newer work; an already performed reload or discard remains.
+func (m *Manager) scriptReplaced(d *ScriptDocument) error {
+	id, path := d.ID, d.Path
+	unchanged := m.GuardScriptCloseDecision(d)
+	if unchanged == nil {
+		return errs.New(errs.EditorDocument, "source document changed while replacing its contents").With(log.F("path", path))
+	}
+	m.emit(Event{Kind: EvScriptReplaced, Doc: id, Path: path})
+	if !unchanged() {
+		return errs.New(errs.EditorDocument, "source document changed while replacing its contents").With(log.F("path", path))
+	}
+	return nil
+}
+
 func (m *Manager) reloadScript(d *ScriptDocument, discardVolatile bool) error {
+	if m == nil || d == nil || d.Code == nil || m.Script(d.Path) != d {
+		return errs.New(errs.EditorDocument, "source document is no longer open")
+	}
 	if !discardVolatile && d.Code.HasVolatileHistory() {
 		return errs.New(errs.EditorDocument, "discard in-memory structured changes explicitly before reloading")
 	}
@@ -258,8 +355,7 @@ func (m *Manager) reloadScript(d *ScriptDocument, discardVolatile bool) error {
 	m.statScript(d)
 	d.removedAck = false
 	m.clearScriptRecovery(d.Path)
-	m.emit(Event{Kind: EvScriptReplaced, Doc: d.ID, Path: d.Path})
-	return nil
+	return m.scriptReplaced(d)
 }
 
 // AcceptSavedScript adopts a source transaction already committed to disk. It

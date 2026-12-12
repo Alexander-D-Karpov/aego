@@ -84,8 +84,7 @@ func TestAudioSeekSourceErrorLocalizedThroughEditor(t *testing.T) {
 					t.Fatalf("synchronous source error: got %v, want %q", got, tc.want)
 				}
 				art.Rate--
-				// A mismatch after the first chunk is detected on a later engine
-				// frame and surfaced by the actual document/Inspector view.
+				// The document/Inspector reports a mismatch detected after the first chunk.
 				art.Data[len(art.Data)-1] ^= 1
 				if err := f.plugin.seekAudioPreview(f.module, v, 100); err != nil || !f.module.PreviewStreamSeekPending() {
 					t.Fatalf("asynchronous source verification did not start: %v", err)
@@ -316,8 +315,7 @@ func TestAudioSeekRejectsChangedPreviewSource(t *testing.T) {
 }
 
 func TestAudioRulerSeeksLongVorbisPreviewAt100Seconds(t *testing.T) {
-	// The tracked licensed fixture is only decoded; the headless engine never
-	// opens a physical sound device. The project and sidecars are temporary.
+	// Decode the tracked licensed fixture with dummy audio and temporary project/sidecars.
 	source, err := os.ReadFile(filepath.Join("..", "..", "..", "examples", "platformer", "assets", "audio", "glorious-morning.ogg"))
 	if err != nil {
 		t.Fatal(err)
@@ -378,8 +376,7 @@ func TestAudioRulerSeeksLongVorbisPreviewAt100Seconds(t *testing.T) {
 		t.Fatalf("seek position = %v live=%v paused=%v", position, live, f.module.PreviewPaused())
 	}
 
-	// Independently decode the source sequentially; do not use SeekFrame for
-	// the reference. Retain the preceding sample needed by interpolation.
+	// Decode the reference sequentially without SeekFrame, retaining the preceding interpolation sample.
 	d, err := codec.Open(bytes.NewReader(source), ".ogg")
 	if err != nil {
 		t.Fatal(err)

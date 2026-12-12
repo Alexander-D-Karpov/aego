@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"aego/app/playground"
-	"aego/asset"
+	"aego/core/ids"
 	"aego/engine/docs"
 	"aego/modules/render2d"
 	"aego/scene"
@@ -41,8 +41,12 @@ func TestMesh2DTryLoadsEditsAndResets(t *testing.T) {
 	if err := a.Step(10); err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := a.loader.Mesh(asset.BuiltinCube); !ok {
-		t.Fatal("the built-in mesh dependency is unavailable")
+	arrow, err := ids.ParseAssetID("aef83400000000000000000000000002")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := a.loader.Mesh(arrow); !ok {
+		t.Fatal("the prepared arrow mesh is unavailable")
 	}
 	order := func() int32 {
 		t.Helper()
@@ -52,7 +56,7 @@ func TestMesh2DTryLoadsEditsAndResets(t *testing.T) {
 		}
 		node := sc.Find(sc.Root(), "Mesh 2D")
 		mesh, ok := scene.Get[render2d.Mesh2D](sc, node)
-		if !ok || mesh.Mesh.ID != asset.BuiltinCube {
+		if !ok || mesh.Mesh.ID != arrow {
 			t.Fatal("Try runtime lost the component or its mesh")
 		}
 		return mesh.Order

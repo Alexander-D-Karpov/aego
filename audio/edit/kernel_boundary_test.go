@@ -434,8 +434,7 @@ func (r *boundedSyntheticReader) ReadFrames(ctx context.Context, _ int64, n int)
 	return pcm, nil
 }
 
-// This synthesizes frames on demand; it neither opens an audio file nor plays
-// audio and is not an end-to-end codec, mixer, latency or GUI test.
+// TestKernelSyntheticLongStereoBounded synthesizes frames without testing codecs, mixer, latency or GUI.
 func TestKernelSyntheticLongStereoBounded(t *testing.T) {
 	const frames = 5_313_600 // 110.7 seconds at 48 kHz
 	r := &boundedSyntheticReader{}

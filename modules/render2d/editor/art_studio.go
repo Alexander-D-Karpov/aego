@@ -17,11 +17,13 @@ import (
 	"aego/asset/pipeline"
 	"aego/core/mathx"
 	"aego/editor/core/artedit"
+	"aego/editor/core/command"
 	"aego/editor/core/context"
 	"aego/editor/core/document"
 	"aego/editor/core/workspace"
 	"aego/editor/ext"
 	"aego/engine/i18n"
+	"aego/platform/input"
 	"aego/ui/widgets"
 )
 
@@ -83,6 +85,7 @@ type artView struct {
 	durationFrame                                                       art.ID
 	durationMS                                                          int
 	selecting                                                           bool
+	localGesture                                                        bool
 	panDragging                                                         bool
 	selectionStart                                                      image.Point
 	canvasStatus                                                        string
@@ -255,6 +258,27 @@ func artHooks(r *ext.Registry) error {
 	}); err != nil {
 		return err
 	}
+	if ed.Commands != nil {
+		_ = ed.Commands.Register(command.Desc{
+			ID:       "art.new_blank",
+			Name:     "New Blank Drawing",
+			Category: "Art",
+			Scope:    artHandlerID,
+			Shortcut: command.Key(input.KeyN, command.ModPrimary),
+			Run: func() error {
+				if blank != nil && ed.Docs.AssetDocument(blank.doc.Asset) == blank.doc {
+					_ = ed.Docs.CloseAsset(blank.doc.Asset, true)
+					blank = nil
+				}
+				var err error
+				blank, err = newWorkspaceBlank(ed)
+				if err != nil {
+					return err
+				}
+				return open(blank.doc)
+			},
+		})
+	}
 	wasArt := false
 	r.Tick(func() {
 		pollArtSourcePreviews(ed, previewStamps)
@@ -344,18 +368,77 @@ func (p *artPanel) report(err error) {
 	}
 }
 func (p *artPanel) close(force bool) {
-	if err := p.ctx.Docs.CloseAsset(p.doc.Asset, force); err != nil {
+	if p.ctx == nil || p.ctx.Docs == nil || p.ctx.Docs.AssetDocument(p.doc.Asset) != p.doc {
+		return
+	}
+	manager, id := p.ctx.Docs, p.doc.Asset
+	if err := manager.CloseAsset(id, force); err != nil {
 		p.report(err)
 		return
 	}
-	p.view.close(p.ctx)
-	p.reg.ClosePanel(p.ID())
+	// A close subscriber may reopen this AssetID; leave its new view untouched.
+	if p.ctx.Docs == manager && manager.AssetDocument(id) == nil {
+		p.view.close(p.ctx)
+	}
+	p.reg.CloseDocumentPanel(p.ID(), p.doc)
 }
+
+// closeDecision binds the owner and journals so a prompt cannot discard later work.
+func (p *artPanel) closeDecision() func() bool {
+	if p.ctx == nil || p.ctx.Docs == nil || p.doc == nil {
+		return nil
+	}
+	d, manager := p.doc, p.ctx.Docs
+	id, docID, path, handler, kind, transient := d.Asset, d.ID, d.Path, d.Handler, d.Kind, d.Transient
+	source, metadata := d.Source, d.Metadata
+	journal := func(s *document.ScriptDocument) func() bool {
+		if s == nil {
+			return func() bool { return true }
+		}
+		if s.Code == nil {
+			return func() bool { return false }
+		}
+		id, path, code, rev := s.ID, s.Path, s.Code, s.Code.Rev()
+		return func() bool { return s.ID == id && s.Path == path && s.Code == code && code.Rev() == rev }
+	}
+	sourceUnchanged, metadataUnchanged := journal(source), journal(metadata)
+	current := func() bool {
+		return p.ctx.Docs == manager && manager.AssetDocument(id) == d && d.Asset == id && d.ID == docID &&
+			d.Path == path && d.Handler == handler && d.Kind == kind && d.Transient == transient &&
+			d.Source == source && d.Metadata == metadata && sourceUnchanged() && metadataUnchanged()
+	}
+	if !current() || p.model != nil && d.Binding.CloseGuard == nil {
+		return nil
+	}
+	ownerUnchanged := func() bool { return true }
+	if d.Binding.CloseGuard != nil {
+		ownerUnchanged = d.Binding.CloseGuard()
+		if ownerUnchanged == nil {
+			return nil
+		}
+	}
+	return func() bool { return current() && ownerUnchanged() && current() }
+}
+
 func (p *artPanel) RequestClose() {
+	if p.ctx == nil || p.ctx.Docs == nil || p.doc == nil || p.ctx.Docs.AssetDocument(p.doc.Asset) != p.doc {
+		return
+	}
 	if p.model != nil {
+		if p.doc.Binding.Model != p.model || p.model.Session == nil {
+			return
+		}
 		p.model.Session.CancelGesture()
 	}
-	if !p.doc.Dirty() {
+	unchanged := p.closeDecision()
+	if unchanged == nil || !unchanged() {
+		return
+	}
+	dirty := p.doc.Dirty()
+	if !unchanged() {
+		return
+	}
+	if !dirty {
 		p.close(false)
 		return
 	}
@@ -364,10 +447,27 @@ func (p *artPanel) RequestClose() {
 		Message: i18n.Tr("editor.art.close_message", "Save changes to {path}?", i18n.Str("path", p.doc.Path)),
 		Buttons: []string{i18n.Tr("editor.art.save", "Save"), i18n.Tr("editor.art.discard", "Discard"), i18n.Tr("editor.art.cancel", "Cancel")},
 		Then: func(choice int) {
+			if (choice == 0 || choice == 1) && !unchanged() {
+				p.ctx.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
+				return
+			}
 			switch choice {
 			case 0:
+				revisions := p.ctx.GuardAssetTextRevisions(p.doc)
+				var ownerUnchanged func() bool
+				if p.model != nil {
+					ownerUnchanged = p.model.GuardCloseAfterSave()
+				}
+				if revisions == nil || p.model != nil && ownerUnchanged == nil || !unchanged() {
+					p.ctx.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
+					return
+				}
 				if err := p.ctx.SaveAsset(p.doc); err != nil {
 					p.report(err)
+					return
+				}
+				if !revisions() || ownerUnchanged != nil && !ownerUnchanged() {
+					p.ctx.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
 					return
 				}
 				if !p.doc.Dirty() {
@@ -399,7 +499,7 @@ func (p *artPanel) askInitializeEmpty() {
 		Title:   i18n.Tr("editor.art.initialize_empty", "Initialize empty drawing…"),
 		Message: message,
 		Fields:  []string{i18n.Tr("editor.art.width", "Width"), i18n.Tr("editor.art.height_pixels", "Height"), i18n.Tr("editor.art.color_mode", "Color mode: rgba / grayscale / indexed")},
-		Values:  []string{"32", "32", "rgba"},
+		Values:  []string{"64", "64", "rgba"},
 		Buttons: []string{i18n.Tr("editor.art.create", "Create"), i18n.Tr("editor.art.cancel", "Cancel")},
 		Submit: func(values []string) {
 			if len(values) != 3 {

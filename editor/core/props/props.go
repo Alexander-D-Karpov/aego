@@ -177,7 +177,21 @@ func Normalize(fd *schema.FieldDescriptor, v schema.Value) (schema.Value, error)
 		if !numeric(v.Kind) {
 			return v, badKind(fd, v)
 		}
-		n := int64(math.Round(clampFloat(fd, v.AsFloat())))
+		n := v.I
+		if v.Kind == schema.KindFloat32 || v.Kind == schema.KindFloat64 {
+			f := math.Round(clampFloat(fd, v.F))
+			if math.IsNaN(f) || f < -0x1p63 || f >= 0x1p63 {
+				return v, errs.New(errs.SchemaBadValue, "integer value outside signed 64-bit range", log.F("field", fd.Name))
+			}
+			n = int64(f)
+		} else {
+			if fd.HasMin && fd.Min >= -0x1p63 && fd.Min < 0x1p63 {
+				n = max(n, int64(math.Round(fd.Min)))
+			}
+			if fd.HasMax && fd.Max >= -0x1p63 && fd.Max < 0x1p63 {
+				n = min(n, int64(math.Round(fd.Max)))
+			}
+		}
 		if fd.Kind == schema.KindInt32 {
 			n = max(min(n, math.MaxInt32), math.MinInt32)
 			return schema.Int32(int32(n)), nil

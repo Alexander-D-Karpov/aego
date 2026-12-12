@@ -23,12 +23,14 @@ type postProcessProgram struct {
 }
 
 type postProcessState struct {
-	programs   map[*postfx.Descriptor]*postProcessProgram
-	uniform    gpu.BufferHandle
-	auxUniform [4]gpu.BufferHandle
-	data       []byte
-	err        error
-	lastError  string
+	programs        map[*postfx.Descriptor]*postProcessProgram
+	uniform         gpu.BufferHandle
+	auxUniform      [4]gpu.BufferHandle
+	materialUniform gpu.BufferHandle
+	materialData    []byte
+	data            []byte
+	err             error
+	lastError       string
 }
 
 // PostProcess borrows the effective stack until End. All composing views
@@ -143,6 +145,9 @@ func (r *Renderer) closePostProcess() {
 		if !h.IsZero() {
 			r.dev.DestroyBuffer(h)
 		}
+	}
+	if !s.materialUniform.IsZero() {
+		r.dev.DestroyBuffer(s.materialUniform)
 	}
 	if !s.uniform.IsZero() {
 		r.dev.DestroyBuffer(s.uniform)
@@ -271,6 +276,21 @@ func (r *Renderer) resolvePostProcess(f *ViewFrame) error {
 		}
 		display = display || p.Phase() == postfx.DisplayLinear
 		if d.UsesMaterial {
+			if len(p.Overrides) > 0 {
+				if s.materialData == nil {
+					s.materialData = make([]byte, postfx.MaxMaterialBlock)
+				}
+				if _, err := p.MaterialBlock(s.materialData); err != nil {
+					return err
+				}
+				if s.materialUniform.IsZero() {
+					h, err := r.dev.CreateBuffer(gpu.BufferDesc{Usage: gpu.BufferUniform, Size: len(s.materialData), Dynamic: true, Label: "postfx.material"})
+					if err != nil {
+						return err
+					}
+					s.materialUniform = h
+				}
+			}
 			if _, ok := r.mats.PreparePost(p.Material, i == len(passes)-1); !ok {
 				return fmt.Errorf("%s: postfx material or pipeline not ready", d.ID)
 			}
@@ -463,6 +483,13 @@ func (r *Renderer) resolvePostProcess(f *ViewFrame) error {
 		}
 		shader.PutLightingVec4(s.data, 112, info)
 		r.dev.UpdateBuffer(s.uniform, 0, s.data)
+		if len(pass.Overrides) > 0 {
+			block, err := pass.MaterialBlock(s.materialData)
+			if err != nil {
+				return err
+			}
+			r.dev.UpdateBuffer(s.materialUniform, 0, block)
+		}
 		p := r.frame.BeginPass(pd)
 		p.SetViewport(dstRect)
 		p.SetPipeline(pipe)
@@ -476,6 +503,9 @@ func (r *Renderer) resolvePostProcess(f *ViewFrame) error {
 		}
 		if d.UsesMaterial {
 			r.mats.BindPostParameters(p, pass.Material)
+			if len(pass.Overrides) > 0 {
+				p.SetUniformBuffer(shader.SlotMaterial, s.materialUniform)
+			}
 		}
 		if finalClip.W > 0 && clip.W > 0 && clip != sceneClip && sparseCopy {
 			f.drawSparsePost(p, pipe, s.programs[&linearCopy].pipe[0], upscaleSupport(clip, dstRect), finalClip, dstRect)

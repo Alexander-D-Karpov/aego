@@ -1,0 +1,21 @@
+scene version=1 {
+  node "a0000000000000000000000000000001" name="Camera" {
+    transform { position=[0, 0] scale=[1, 1] }
+    component "engine.Camera2D" { zoom=40 }
+  }
+  node "a0000000000000000000000000000002" name="PolygonMesh" {
+    transform { position=[0, 0] scale=[1, 1] }
+    component "engine.Script" version=1 { script "game.demo.SplitEdge" enabled=true {} }
+    component "tiles.PolygonMesh2D" {
+      vertices=[
+        {id=1 position=[-3,-1] uv=[0,0] color=#14b8a6ff},
+        {id=2 position=[2,-1] uv=[1,0] color=#fde047ff},
+        {id=3 position=[0,0] uv=[0.5,0.5] color=#fb923cff},
+        {id=4 position=[1,2] uv=[0.8,1] color=#f472b6ff},
+        {id=5 position=[-3,1] uv=[0,1] color=#818cf8ff}
+      ]
+      nextVertexID=6
+      generateCollision=false
+    }
+  }
+}

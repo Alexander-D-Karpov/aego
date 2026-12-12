@@ -1,6 +1,7 @@
 package sceneio_test
 
 import (
+	"aego/core/ids"
 	"testing"
 
 	"aego/engine/module"
@@ -44,13 +45,22 @@ func TestLoadIntoRemapsInternalRefs(t *testing.T) {
 
 	dst := scene.New(types, nil, scene.Options{})
 	var roots []scene.NodeHandle
-	for i := 0; i < 2; i++ {
-		created, rep, err := sceneio.LoadInto(dst, dst.Root(), data, "prefab", sceneio.LoadOptions{})
+	for _, ns := range []ids.NodeID{{}, {}, ids.NewNodeID(), ids.NewNodeID()} {
+		created, rep, err := sceneio.LoadInto(dst, dst.Root(), data, "prefab", sceneio.LoadOptions{Namespace: ns})
 		if err != nil {
 			t.Fatal(err)
 		}
 		if len(rep.Unresolved) != 0 || len(rep.Warnings) != 0 {
 			t.Fatalf("report = %+v", rep)
+		}
+		if !ns.IsZero() {
+			id := dst.ID(created[0])
+			if id != ids.DeriveNodeID(ns, src.ID(root)) || rep.AuthoredIDs[id] != src.ID(root) {
+				t.Fatal("instance ID mapping lost")
+			}
+			if _, _, err := sceneio.LoadInto(dst, dst.Root(), data, "duplicate", sceneio.LoadOptions{Namespace: ns}); err == nil {
+				t.Fatal("duplicate namespace overwrote existing nodes")
+			}
 		}
 		roots = append(roots, created[0])
 	}

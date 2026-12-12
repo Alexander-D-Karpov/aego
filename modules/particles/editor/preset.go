@@ -179,19 +179,20 @@ func askCreatePreset(ed *context.Editor, dir string) error {
 }
 
 type presetPanel struct {
-	scroll, height float32
-	bar            widgets.ScrollState
-	a              *adapter
-	d              *document.AssetDocument
-	v              transport
-	surf           surface
-	grad           GradientEditor
-	drawing        drawingPicker
-	rev            uint64
-	generation     uint32
-	now            float64
-	closed         bool
-	gesture        string
+	scroll, height      float32
+	bar                 widgets.ScrollState
+	a                   *adapter
+	d                   *document.AssetDocument
+	v                   transport
+	surf                surface
+	grad                GradientEditor
+	drawing             drawingPicker
+	rev                 uint64
+	generation          uint32
+	now                 float64
+	closed              bool
+	historyClosePending bool
+	gesture             string
 }
 
 func (p *adapter) panel(d *document.AssetDocument) workspace.Panel {
@@ -235,30 +236,77 @@ func (x *presetPanel) dispose() {
 	x.closed = true
 	x.v.close()
 	x.surf.close()
-	x.d.View = nil
-	delete(x.a.panels, x.d.ID)
+	if current, ok := x.d.View.(*presetPanel); ok && current == x {
+		x.d.View = nil
+	}
+	if x.a.panels[x.d.ID] == x {
+		delete(x.a.panels, x.d.ID)
+	}
 }
 func (x *presetPanel) close(force bool) {
-	if x.closed {
+	if x.closed || x.a == nil || x.a.ed == nil || x.a.ed.Docs == nil || x.d == nil || x.a.ed.Docs.AssetDocument(x.d.Asset) != x.d {
 		return
 	}
-	if err := x.a.ed.Docs.CloseAsset(x.d.Asset, force); err != nil {
+	manager := x.a.ed.Docs
+	if err := manager.CloseAsset(x.d.Asset, force); err != nil {
 		x.a.ed.Notify(context.LevelError, err.Error())
 		return
 	}
 	if !x.closed {
 		x.dispose()
-		x.a.reg.ClosePanel(x.ID())
+		x.a.reg.CloseDocumentPanel(x.ID(), x.d)
 	}
 }
 func (x *presetPanel) RequestClose() {
-	if !x.Dirty() {
+	if x.closed || x.a == nil || x.a.ed == nil || x.a.ed.Docs == nil || x.d == nil || x.a.ed.Docs.AssetDocument(x.d.Asset) != x.d {
+		return
+	}
+	ed, d := x.a.ed, x.d
+	unchanged := ed.GuardTextAssetClose(d)
+	if unchanged == nil {
+		ed.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
+		return
+	}
+	if d.HasVolatileHistory() {
+		if x.historyClosePending {
+			return
+		}
+		x.historyClosePending = true
+		ed.AskDiscardAssetHistory(d, unchanged, func(discard bool) {
+			x.historyClosePending = false
+			if discard {
+				x.close(true)
+			}
+		})
+		return
+	}
+	dirty := d.Dirty()
+	if !unchanged() {
+		ed.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
+		return
+	}
+	if !dirty {
 		x.close(false)
 		return
 	}
-	x.a.ed.Ask(context.Question{Title: i18n.Tr("editor.particles.close", "Unsaved particle preset"), Message: x.d.Path, Buttons: []string{i18n.Tr("editor.particles.save", "Save preset"), i18n.Tr("editor.particles.discard", "Discard changes"), i18n.Tr("editor.particles.cancel", "Cancel")}, Then: func(i int) {
-		if i == 0 && x.save() {
-			x.close(false)
+	ed.Ask(context.Question{Title: i18n.Tr("editor.particles.close", "Unsaved particle preset"), Message: d.Path, Buttons: []string{i18n.Tr("editor.particles.save", "Save preset"), i18n.Tr("editor.particles.discard", "Discard changes"), i18n.Tr("editor.particles.cancel", "Cancel")}, Then: func(i int) {
+		if (i == 0 || i == 1) && !unchanged() {
+			ed.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
+			return
+		}
+		if i == 0 {
+			revisions := ed.GuardAssetTextRevisions(d)
+			if revisions == nil {
+				ed.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
+				return
+			}
+			if x.save() {
+				if !revisions() {
+					ed.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
+					return
+				}
+				x.close(false)
+			}
 		} else if i == 1 {
 			x.close(true)
 		}

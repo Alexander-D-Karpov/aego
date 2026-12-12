@@ -13,6 +13,8 @@ try_select: render2d.PostProcess
 
 Run the example, focus Game View and press Space to cycle through Bloom, Color Grading, Vignette, Chromatic Aberration, Pixelate, CRT, a custom colour filter and the original image. The example includes a prepared linear identity LUT and its own material. Saturation makes grading visible even with the identity LUT.
 
+A custom effect exposes the numeric, colour and boolean uniforms declared by its shader. Changing one in the Inspector overrides the shared material value for that camera effect. Choosing another material clears the previous overrides in the same Undo step. In the Try, press I to invert the image and tint its channels, V to move the vignette, G to adjust colour grading or P to enlarge the pixels.
+
 ## Minimal camera setup
 
 Add Post Process (`render2d.PostProcess`) to the same node as [Camera2D](ref:engine.Camera2D). Enable the component, add one Bloom effect and enable that instance. Start with an opaque camera output and a bright sprite. Lower Threshold until its bright area receives a halo, then adjust Intensity and Radius. Disable the instance to compare. Bloom spreads bright pixels in the rendered image; use [Light2D](ref:engine.Light2D) to illuminate neighbouring surfaces. It does not create a light by itself.

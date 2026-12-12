@@ -52,20 +52,48 @@ func TestTryScenesNeverTrapThePlayer(t *testing.T) {
 		if !strings.Contains(string(data), `"gameplay.Motion2D"`) {
 			continue
 		}
-		// This component-specific demo has a deliberately input-free kinematic
-		// marker, not a controllable Player. Its actual movement and Reset are
-		// covered separately by TestMotionTryMovesRealBodyAndResets.
-		if filepath.Dir(path) == filepath.Join(docs, "try") && filepath.Base(path) == "Motion2D.aescene" {
-			if !strings.Contains(string(data), `name="Motion marker"`) || strings.Contains(string(data), `name="Player"`) {
-				t.Fatal("Motion2D component demo changed; review the movement stress test")
+		player, keys := "Player", platformerKeys
+		if filepath.Dir(path) == filepath.Join(docs, "try") {
+			switch filepath.Base(path) {
+			case "Motion2D.aescene":
+				player = "Runner"
+				keys = []input.Scancode{input.KeyA, input.KeyD, input.KeySpace}
+			case "Respawn.aescene":
+				t.Run("RespawnTarget", func(t *testing.T) {
+					app := openAt(t, tryProject(t, path))
+					target := app.Scene.Find(app.Scene.Root(), "Target")
+					for range 120 {
+						app.Engine.Step(app.Driver())
+					}
+					if target.IsZero() || app.Scene.WorldPosition(target).X != 2 {
+						t.Fatal("the target did not reach the authored respawn point")
+					}
+				})
+				continue
+			case "Hitbox2D.aescene":
+				// Motion belongs to the target receiving knockback. The original
+				// playable hitbox guide is included in the controller stress run.
+				t.Run("HitboxTarget", func(t *testing.T) {
+					app := openAt(t, tryProject(t, path))
+					sc := app.Scene
+					target := sc.Find(sc.Root(), "Target")
+					initial := sc.WorldPosition(target)
+					for range 120 {
+						app.Engine.Step(app.Driver())
+					}
+					hp, ok := scene.Get[gameplay.Health](sc, target)
+					if !ok || hp.Current >= hp.Max || sc.WorldPosition(target) == initial {
+						t.Fatal("the hit did not damage and displace the target")
+					}
+				})
+				continue
 			}
-			continue
 		}
 		name := strings.TrimSuffix(filepath.Base(path), ".aescene")
 		t.Run(name, func(t *testing.T) {
 			for seed := int64(1); seed <= 12; seed++ {
 				t.Run(fmt.Sprintf("seed-%d", seed), func(t *testing.T) {
-					mash(t, openAt(t, tryProject(t, path)), "Player", platformerKeys, seed)
+					mash(t, openAt(t, tryProject(t, path)), player, keys, seed)
 				})
 			}
 		})
@@ -217,6 +245,9 @@ func mash(t *testing.T, app *run.App, name string, keys []input.Scancode, seed i
 			inside = prevInside + 1
 		}
 		if prevInside = inside; inside > 10 {
+			for _, hit := range hits[:q.Penetration(player, f, hits)] {
+				t.Logf("contact %s depth %g", sc.Name(hit.Node), hit.Depth)
+			}
 			t.Fatalf("seed %d frame %d: player %v stays inside a collider", seed, frame, sc.WorldPosition(player))
 		}
 		if frame%300 != 299 {
@@ -229,15 +260,18 @@ func mash(t *testing.T, app *run.App, name string, keys []input.Scancode, seed i
 		if hp, ok := scene.Get[gameplay.Health](sc, player); ok && hp.Dead {
 			step(120)
 		}
-		if !canMove(sc, player, key, step, slices.Contains(keys, input.KeyDown)) {
+		if !canMove(sc, player, key, step, keys) {
 			t.Fatalf("seed %d frame %d: player stuck at %v", seed, frame, sc.WorldPosition(player))
 		}
 	}
 }
 
-func canMove(sc *scene.Scene, player scene.NodeHandle, key func(input.Scancode, bool), step func(int), vertical bool) bool {
+func canMove(sc *scene.Scene, player scene.NodeHandle, key func(input.Scancode, bool), step func(int), keys []input.Scancode) bool {
 	dirs := []input.Scancode{input.KeyLeft, input.KeyRight}
-	if vertical {
+	if slices.Contains(keys, input.KeyA) {
+		dirs = []input.Scancode{input.KeyA, input.KeyD}
+	}
+	if slices.Contains(keys, input.KeyDown) {
 		dirs = append(dirs, input.KeyUp, input.KeyDown)
 	}
 	for _, k := range dirs {

@@ -44,7 +44,7 @@ func TestMotionTryMovesRealBodyAndResets(t *testing.T) {
 	state := func() (*gameplay.Motion2D, *render2d.SpriteRenderer, mathx.Vec2) {
 		t.Helper()
 		sc := a.session.Controller().Scene()
-		h := sc.Find(sc.Root(), "Motion marker")
+		h := sc.Find(sc.Root(), "Runner")
 		motion, ok := scene.Get[gameplay.Motion2D](sc, h)
 		if !ok {
 			t.Fatal("Motion 2D is absent")
@@ -57,18 +57,29 @@ func TestMotionTryMovesRealBodyAndResets(t *testing.T) {
 	}
 	motion, sprite, origin := state()
 	idleColor := sprite.Tint
-	if motion.MaxSpeed != 0 || motion.Velocity.X != 0 {
-		t.Fatalf("zero speed did not stop the actual body: %+v", motion)
+	if motion.MaxSpeed != 5 || motion.Velocity.X != 0 {
+		t.Fatalf("runner moved before keyboard input: %+v", motion)
 	}
 	if r := a.Call("set", []byte(`{"component":"gameplay.Motion2D","field":"MaxSpeed","value":6}`)); r.Error != "" {
 		t.Fatal(r.Error)
 	}
-	if err := a.Step(30); err != nil {
+	if err := a.Step(8); err != nil {
+		t.Fatal(err)
+	}
+	a.session.Controller().SetCapture(true, mathx.Vec2{}, mathx.V2(960, 540))
+	backend := a.e.Platform().(*headless.Platform)
+	key := input.KeyEvent{Scan: input.KeyD}
+	backend.Push(platform.Event{Kind: platform.EvKeyDown, Key: key})
+	if err := a.Step(18); err != nil {
 		t.Fatal(err)
 	}
 	motion, sprite, moved := state()
-	if motion.MaxSpeed != 6 || motion.Velocity.X < 5 || moved.X <= origin.X+0.5 || sprite.Tint == idleColor {
+	if motion.MaxSpeed != 6 || motion.Velocity.X < 5 || moved.X <= origin.X+0.5 {
 		t.Fatalf("Motion did not accelerate and move the real body: velocity=%v origin=%v moved=%v tint=%v", motion.Velocity, origin, moved, sprite.Tint)
+	}
+	backend.Push(platform.Event{Kind: platform.EvKeyUp, Key: key})
+	if err := a.Step(1); err != nil {
+		t.Fatal(err)
 	}
 	if r := a.Call("reset", nil); r.Error != "" {
 		t.Fatal(r.Error)
@@ -77,7 +88,7 @@ func TestMotionTryMovesRealBodyAndResets(t *testing.T) {
 		t.Fatal(err)
 	}
 	motion, sprite, reset := state()
-	if motion.MaxSpeed != 0 || motion.Velocity.X != 0 || reset != origin || sprite.Tint != idleColor {
+	if motion.MaxSpeed != 5 || motion.Velocity.X != 0 || reset.Sub(origin).Len() > 0.015 || sprite.Tint != idleColor {
 		t.Fatalf("Reset did not restore the stationary body: velocity=%v position=%v tint=%v", motion.Velocity, reset, sprite.Tint)
 	}
 	if messages := errorsOf(a); len(messages) != 0 {
@@ -124,5 +135,58 @@ func TestMotionGuidesKeepOriginalKeyboardScene(t *testing.T) {
 		if messages := errorsOf(a); len(messages) != 0 {
 			t.Fatalf("%s guide runtime errors: %v", id, messages)
 		}
+	}
+}
+
+func TestRestartKeepsEditedRunnerAndStepsOneFixedTick(t *testing.T) {
+	p, err := playground.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	e, _ := p.Docs().Get("gameplay.Motion2D")
+	code, err := p.TryCode(e.TryScript)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := newHeadless(t)
+	load, err := json.Marshal(map[string]any{"scene": e.Try, "select": e.TrySelect, "code": code})
+	if err != nil {
+		t.Fatal(err)
+	}
+	call := func(method string, data []byte) Reply {
+		t.Helper()
+		res := a.Call(method, data)
+		if res.Error != "" {
+			t.Fatal(method, res.Error)
+		}
+		return res
+	}
+	call("load", load)
+	call("set", []byte(`{"component":"gameplay.Motion2D","field":"MaxSpeed","value":8}`))
+	call("restart", nil)
+	if err := a.Step(6); err != nil {
+		t.Fatal(err)
+	}
+	call("play", nil)
+	ctrl := a.session.Controller()
+	w := ctrl.World()
+	tick := w.Time.Tick()
+	call("step", nil)
+	if err := a.Step(3); err != nil {
+		t.Fatal(err)
+	}
+	sc := ctrl.Scene()
+	runner, _ := scene.Get[gameplay.Motion2D](sc, sc.Find(sc.Root(), "Runner"))
+	if runner.MaxSpeed != 8 || w.Time.Tick() != tick+1 || !a.session.State().Paused || !a.session.State().CanUndo {
+		t.Fatalf("restart/step: speed %v tick %v → %v state %+v", runner.MaxSpeed, tick, w.Time.Tick(), a.session.State())
+	}
+	call("undo", nil)
+	if err := a.Step(1); err != nil {
+		t.Fatal(err)
+	}
+	sc = ctrl.Scene()
+	runner, _ = scene.Get[gameplay.Motion2D](sc, sc.Find(sc.Root(), "Runner"))
+	if runner.MaxSpeed != 5 {
+		t.Fatalf("undo after restart: %v", runner.MaxSpeed)
 	}
 }

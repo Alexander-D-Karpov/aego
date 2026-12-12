@@ -117,7 +117,7 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 	ctx.World.SetService(persistence.ServiceID, s)
 	if doc := m.pending; doc != nil {
 		m.pending = nil
-		m.finish(Result{Slot: doc.Meta.Name, Load: true, Err: s.Apply(doc)})
+		m.finish(Result{Slot: doc.Meta.Name, Load: true, Err: s.applyPrepared(doc)})
 	}
 	return nil
 }

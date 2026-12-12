@@ -327,3 +327,37 @@ func TestCreateWithIDIsStable(t *testing.T) {
 		t.Fatal("duplicate id must return the existing node")
 	}
 }
+
+func TestPrepareRenamesPublishesAllNamesBeforeNotifying(t *testing.T) {
+	s := New(newTypes(t), nil, Options{})
+	left := s.Create(s.Root(), "Left")
+	right := s.Create(s.Root(), "Right")
+	first := s.Create(left, "Stomp")
+	second := s.Create(right, "Stomp")
+	s.Flush()
+	if _, ok := s.PrepareRenames([]NodeHandle{left, right}, "Collision"); ok {
+		t.Fatal("conflicting sibling names accepted")
+	}
+	count := 0
+	s.Events().Subscribe(func(e Event) {
+		if e.Kind != EvNodeRenamed {
+			return
+		}
+		count++
+		if s.Child(left, "Feet") != first || s.Child(right, "Feet") != second {
+			t.Fatal("callback saw a partial rename")
+		}
+	})
+	apply, ok := s.PrepareRenames([]NodeHandle{first, second}, "Feet")
+	if !ok {
+		t.Fatal("independent names rejected")
+	}
+	notify := apply()
+	if count != 0 || s.Name(first) != "Feet" || s.Name(second) != "Feet" {
+		t.Fatal("incorrect commit boundary")
+	}
+	notify()
+	if count != 2 {
+		t.Fatalf("rename events: %d", count)
+	}
+}

@@ -46,8 +46,10 @@ func (t *Tree) drawMax(ui *core.Context, r mathx.Rect, panel string, fn func(str
 	if ui.RightClicked(id, tr) {
 		t.openMenu(ui, panel, t.floatIndex(panel) >= 0)
 	}
-	ui.List().RoundRect(mathx.Rect{X: tr.X, Y: tr.Y + 3, W: tr.W, H: tr.H - 3}, th.Radius.Tab, th.TabActive, draw.CornersTop)
-	ui.Rect(mathx.Rect{X: tr.X, Y: tr.Y + tr.H - 2, W: tr.W, H: 2}, th.Accent)
+	outer := mathx.Rect{X: tr.X, Y: tr.Y + 2, W: tr.W, H: tr.H - 2}
+	inner := mathx.Rect{X: tr.X + 1, Y: tr.Y + 3, W: max(float32(0), tr.W-2), H: tr.H - 2}
+	ui.List().RoundRect(outer, th.Radius.Tab, th.Border, draw.CornersTop)
+	ui.List().RoundRect(inner, max(float32(0), th.Radius.Tab-1), th.TabActive, draw.CornersTop)
 	t.tabLabel(ui, panel, tr, th.Text)
 	rb := mathx.Rect{X: bar.X + bar.W - bar.H, Y: bar.Y, W: bar.H, H: bar.H}
 	rid := core.IDSeq(id, 7)

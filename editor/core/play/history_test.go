@@ -3,14 +3,16 @@ package play
 import (
 	"testing"
 
+	"aego/core/clock"
 	"aego/platform/input"
 )
 
 func recorded(n int) *recording {
 	h := newHistory([]byte("scene"), "test", 0)
 	var in input.State
+	tm := clock.NewTime(clock.Config{})
 	for range n {
-		h.add(1.0/60, 1, false, stepNone, &in)
+		h.add(1.0/60, tm, stepNone, &in)
 	}
 	return h
 }
@@ -23,7 +25,34 @@ func TestEditAtCursorSurvivesResume(t *testing.T) {
 		t.Fatalf("usable %d, why %q; want 200 and the edit", h.usable(), h.why)
 	}
 	var in input.State
-	if h.add(1.0/60, 1, false, stepNone, &in) {
+	if h.add(1.0/60, clock.NewTime(clock.Config{}), stepNone, &in) {
 		t.Fatal("a frame after the edit was recorded")
+	}
+}
+
+func TestHitstopHistoryBudgetAndBranch(t *testing.T) {
+	tm := clock.NewTime(clock.Config{})
+	var in input.State
+	h := recorded(1)
+	initial := h.bytes
+	token := tm.RequestHitstop("combat", 0, 5)
+	h.limit = h.bytes + frameSize + hitSize + len("combat") - 1
+	if h.add(.01, tm, stepNone, &in) || len(h.hitstops) != 0 || h.bytes != initial || len(h.frames) != 1 {
+		t.Fatal("over-budget hitstop partially recorded")
+	}
+	h = recorded(1)
+	if !h.add(.01, tm, stepNone, &in) || !h.add(.01, tm, stepNone, &in) || h.bytes != initial+2*frameSize+hitSize+len("combat") {
+		t.Fatal("repeated hitstop charged more than once")
+	}
+	if !tm.ReleaseHitstop(token) || !h.add(.01, tm, stepNone, &in) {
+		t.Fatal("release not recorded")
+	}
+	h.truncate(2)
+	if len(h.hitstops) != 1 || h.hitBytes != hitSize+len("combat") || h.bytes != initial+frameSize+h.hitBytes {
+		t.Fatal("discarded branch still charged")
+	}
+	h.truncate(1)
+	if h.hitBytes != 0 || h.bytes != initial || len(h.hitstops) != 0 {
+		t.Fatal("stale hitstop after truncation")
 	}
 }

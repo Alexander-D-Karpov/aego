@@ -4,6 +4,9 @@ import "math"
 
 type Color struct{ R, G, B, A float32 }
 
+// Gray returns an opaque color with equal red, green and blue channels.
+func Gray(value float32) Color { return Color{R: value, G: value, B: value, A: 1} }
+
 func ColorRGB8(r, g, b uint8) Color {
 	return ColorRGBA8(r, g, b, 255)
 }
@@ -56,4 +59,13 @@ func (c Color) PackRGBA8() uint32 {
 
 func unitToByte(v float32) uint8 {
 	return uint8(Clamp(v, 0, 1)*255 + 0.5)
+}
+
+// SRGBA32 encodes linear RGB and straight alpha as the scene color literal 0xRRGGBBAA.
+func (c Color) SRGBA32() uint32 {
+	enc := func(f float32) uint32 {
+		return uint32(Clamp(LinearToSRGB(Clamp(f, 0, 1)), 0, 1)*255 + 0.5)
+	}
+	alpha := uint32(Clamp(c.A, 0, 1)*255 + 0.5)
+	return enc(c.R)<<24 | enc(c.G)<<16 | enc(c.B)<<8 | alpha
 }

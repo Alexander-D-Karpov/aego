@@ -4,18 +4,278 @@
   "demoID": "camera.VirtualCamera2D.priority",
   "documentID": "camera.VirtualCamera2D",
   "scene": "camera.VirtualCamera2D/try",
-  "identity": "81e3608feeba8e870921ebc5299bf697fc1230034eea4e3b2a81dd718c795565",
-  "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["camera.VirtualCamera2D.Priority"],
-  "actions": [{
-    "id": "select-close-camera", "field": "camera.VirtualCamera2D.Priority", "value": 5,
-    "expected": [{"observable": "camera.VirtualCamera2D.Priority", "equals": 5, "changes": true}],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "1e42cc3a8caefdd90f2f8c9c7ca68d432723951a2eaf3f1c72f7a78f24331d3f",
+  "dependencies": [
+    "ae900000000000000000000000000010"
+  ],
+  "editableFields": [
+    "camera.VirtualCamera2D.Priority",
+    "camera.VirtualCamera2D.Output",
+    "camera.VirtualCamera2D.Zoom",
+    "camera.VirtualCamera2D.BlendTime",
+    "camera.VirtualCamera2D.BlendCurve",
+    "camera.VirtualCamera2D.TimeDomain",
+    "camera.VirtualCamera2D.UseBounds",
+    "camera.VirtualCamera2D.Bounds",
+    "camera.VirtualCamera2D.SnapToPixels"
+  ],
+  "actions": [
+    {
+      "id": "let-main-win",
+      "field": "camera.VirtualCamera2D.Priority",
+      "value": -5,
+      "expected": [
+        {
+          "observable": "camera.VirtualCamera2D.Priority",
+          "equals": -5,
+          "changes": true
+        },
+        {
+          "observable": "camera.VirtualCamera2D.Camera.ActiveName",
+          "equals": "Camera",
+          "tolerance": 0
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 80,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "route-to-monitor",
+      "field": "camera.VirtualCamera2D.Output",
+      "value": "monitor",
+      "expected": [
+        {
+          "observable": "camera.VirtualCamera2D.Output",
+          "equals": "monitor",
+          "changes": true
+        },
+        {
+          "observable": "camera.VirtualCamera2D.Camera.ActiveName",
+          "equals": "Camera",
+          "tolerance": 0
+        }
+      ]
+    },
+    {
+      "id": "widen-shot",
+      "field": "camera.VirtualCamera2D.Zoom",
+      "value": 48,
+      "expected": [
+        {
+          "observable": "camera.VirtualCamera2D.Zoom",
+          "equals": 48,
+          "changes": true
+        },
+        {
+          "observable": "camera.VirtualCamera2D.Camera.Zoom",
+          "equals": 48,
+          "tolerance": 0
+        }
+      ]
+    },
+    {
+      "id": "cut-on-return",
+      "field": "camera.VirtualCamera2D.BlendTime",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "camera.VirtualCamera2D.BlendTime",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "camera.VirtualCamera2D.Camera.CenterX",
+          "equals": -6.013,
+          "tolerance": 0.03
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "K"
+          ],
+          "frames": 4
+        },
+        {
+          "keys": [
+            "D"
+          ],
+          "frames": 4
+        }
+      ]
+    },
+    {
+      "id": "linear-return",
+      "field": "camera.VirtualCamera2D.BlendCurve",
+      "value": {
+        "ease": "linear"
+      },
+      "expected": [
+        {
+          "observable": "camera.VirtualCamera2D.BlendCurve",
+          "equals": {
+            "ease": "linear"
+          },
+          "changes": true
+        },
+        {
+          "observable": "camera.VirtualCamera2D.Camera.CenterX",
+          "equals": 2.797,
+          "tolerance": 0.05
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "K"
+          ],
+          "frames": 6
+        },
+        {
+          "keys": [
+            "D"
+          ],
+          "frames": 8
+        }
+      ]
+    },
+    {
+      "id": "game-clock-blend",
+      "field": "camera.VirtualCamera2D.TimeDomain",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "camera.VirtualCamera2D.TimeDomain",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "camera.VirtualCamera2D.Camera.CenterX",
+          "equals": 5.893,
+          "tolerance": 0.08
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "K"
+          ],
+          "frames": 6
+        },
+        {
+          "keys": [
+            "T"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "D"
+          ],
+          "frames": 8
+        }
+      ]
+    },
+    {
+      "id": "leave-bounds",
+      "field": "camera.VirtualCamera2D.UseBounds",
+      "value": false,
+      "expected": [
+        {
+          "observable": "camera.VirtualCamera2D.UseBounds",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "camera.VirtualCamera2D.Camera.CenterX",
+          "equals": -32,
+          "tolerance": 0.02
+        },
+        {
+          "observable": "camera.VirtualCamera2D.Method.Count:IsActive",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "G"
+          ],
+          "frames": 4
+        }
+      ]
+    },
+    {
+      "id": "confine-to-post",
+      "field": "camera.VirtualCamera2D.Bounds",
+      "value": [
+        4,
+        -1,
+        2,
+        2
+      ],
+      "expected": [
+        {
+          "observable": "camera.VirtualCamera2D.Bounds",
+          "equals": [
+            4,
+            -1,
+            2,
+            2
+          ],
+          "changes": true
+        },
+        {
+          "observable": "camera.VirtualCamera2D.Camera.CenterX",
+          "equals": 5,
+          "tolerance": 0.03
+        }
+      ]
+    },
+    {
+      "id": "align-to-pixels",
+      "field": "camera.VirtualCamera2D.SnapToPixels",
+      "value": true,
+      "expected": [
+        {
+          "observable": "camera.VirtualCamera2D.SnapToPixels",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "camera.VirtualCamera2D.Camera.PixelAlignedX",
+          "equals": true,
+          "tolerance": 0
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Select a virtual camera", "description": "Priority determines which virtual camera controls the output. This focused scene cuts immediately so the change is clear.", "input": "Change the selected Close camera's Priority from -1 to 5 to take over the view. Reset restores the original camera."},
-    "ru": {"title": "Выбор виртуальной камеры", "description": "Приоритет определяет виртуальную камеру, управляющую выходом. В этом примере вид переключается сразу, чтобы изменение было заметно.", "input": "Измените Priority выбранной камеры Close с -1 на 5, чтобы она управляла изображением. Сброс вернёт исходную камеру."}
+    "en": {
+      "title": "Direct a cut between three shots",
+      "description": "Close frames the left markers, Tilt frames the opposite end and Camera provides the wide shot. Change Priority or Output to select the winner.",
+      "input": "K gives Tilt the shot. D returns to Close. Compare blend times and curves. T sets quarter-speed game time, N restores it. G moves Close beyond its bounds. G moves the Close camera only while it drives the output."
+    },
+    "ru": {
+      "title": "Переключение между тремя планами",
+      "description": "Close показывает левые метки, Tilt — правые, Camera даёт общий план. Измените Priority или Output, чтобы выбрать активный план.",
+      "input": "K переключает на Tilt, D возвращает Close. Сравните длительность и кривую перехода. T замедляет игровые часы вчетверо, N возвращает скорость. G перемещает Close за границу области. G перемещает камеру Close, пока именно она управляет изображением."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  },
+  "warmupFrames": 6
 }

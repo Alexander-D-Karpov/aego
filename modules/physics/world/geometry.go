@@ -62,6 +62,8 @@ type Chain struct {
 	Loop      bool
 	GhostPrev Vec2
 	GhostNext Vec2
+	// Explicit flags also allow a neighbor at the local origin.
+	HasGhostPrev, HasGhostNext bool
 }
 
 func (Circle) Kind() GeometryKind  { return KindCircle }
@@ -279,6 +281,16 @@ func buildPolygon(s Polygon, x xform, slop float32) (geom, error) {
 			return geom{}, bad("polygon is not strictly convex at point %d", (i+1)%n)
 		}
 	}
+	// A self-crossing star can make the same turn at every vertex.
+	// A convex perimeter also keeps every vertex inside every directed edge.
+	for i, a := range p[:n] {
+		edge := p[(i+1)%n].Sub(a)
+		for j, v := range p[:n] {
+			if j != i && j != (i+1)%n && edge.Cross(v.Sub(a)) <= 0 {
+				return geom{}, bad("polygon vertex %d lies outside edge %d", j, i)
+			}
+		}
+	}
 	out := geom{kind: KindPolygon, c: convex{count: n}}
 	for i := 0; i < n; i++ {
 		out.c.v[i] = x.apply(p[i])
@@ -316,10 +328,10 @@ func buildChain(s Chain, x xform, slop float32) (geom, error) {
 			return geom{}, bad("chain ghost vertices are not finite")
 		}
 		gp, gn := x.apply(s.GhostPrev), x.apply(s.GhostNext)
-		if s.GhostPrev == (Vec2{}) || gp.Sub(ch.pts[0]).LenSq() < slop*slop {
+		if (!s.HasGhostPrev && s.GhostPrev == (Vec2{})) || gp.Sub(ch.pts[0]).LenSq() < slop*slop {
 			gp = ch.pts[0].Add(ch.pts[0].Sub(ch.pts[1]))
 		}
-		if s.GhostNext == (Vec2{}) || gn.Sub(ch.pts[n-1]).LenSq() < slop*slop {
+		if (!s.HasGhostNext && s.GhostNext == (Vec2{})) || gn.Sub(ch.pts[n-1]).LenSq() < slop*slop {
 			gn = ch.pts[n-1].Add(ch.pts[n-1].Sub(ch.pts[n-2]))
 		}
 		ch.ghostPrev, ch.ghostNext = gp, gn
@@ -387,4 +399,13 @@ func (g *geom) mass(density float32) massData {
 		return polygonMass(&g.c, density)
 	}
 	return massData{center: g.c.centroid}
+}
+
+// CheckPolygonPoints validates an authored outline independently of its owner pose.
+func CheckPolygonPoints(points []Vec2) error {
+	var p Polygon
+	p.N = len(points)
+	copy(p.Pts[:], points)
+	_, err := buildGeom(p, Transform{}, DefaultConfig().LinearSlop)
+	return err
 }

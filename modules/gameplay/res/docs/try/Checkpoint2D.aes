@@ -1,9 +1,37 @@
 package demo
 
-// Both checkpoints inspect the target in their actual areas. The script only
-// requests a respawn; the component priorities select its destination.
+import (
+    "aego/debug"
+    "aego/input"
+)
+
 script TriggerRespawn {
     func Ready() {
         node.Get<Respawn>().Trigger()
+    }
+
+    func Update(dt float) {
+        if input.KeyPressed(input.KeyO) { node.SetPosition(Vec2{5, 0}) }
+        if input.KeyPressed(input.KeyI) { node.SetPosition(Vec2{0, 0}) }
+        if input.KeyPressed(input.KeyK) { node.Get<Health>().Kill(node) }
+    }
+}
+
+script Flag {
+    @export var Counter NodeRef
+    var subscription Connection
+    var visits int
+
+    func Ready() {
+        subscription = node.Get<Checkpoint2D>().Reached.Connect(OnReached)
+    }
+
+    func OnReached(by NodeRef) {
+        visits += 1
+        Counter.SetPosition(Vec2{float(visits), -2})
+    }
+
+    func Update(dt float) {
+        debug.Text(Vec2{-2, -2.5}, "Reached: " + string(visits), Color{1, 1, 1, 1})
     }
 }

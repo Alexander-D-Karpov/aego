@@ -2,10 +2,12 @@ package vfs
 
 import (
 	"io"
+	"io/fs"
 	"path"
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"aego/core/errs"
 	"aego/core/log"
@@ -30,24 +32,66 @@ type FS interface {
 	Exists(path string) bool
 }
 
+// MountToken uniquely identifies a mounted layer inside a scheme.
+type MountToken uint64
+
 type Mount struct {
+	Token    MountToken
 	Scheme   string
 	Root     string
 	ReadOnly bool
 	Source   Source
 }
 
-type VFS struct {
-	mu     sync.RWMutex
-	mounts map[string][]Mount
+type mountRecord struct {
+	mount   Mount
+	leases  atomic.Int32
+	onClose func()
 }
 
-var overlaySchemes = map[string]bool{"res": true, "engine": true}
+// The mount table owns one reference. Readers and explicit leases can outlive it.
+func (r *mountRecord) release() {
+	if r.leases.Add(-1) == 0 && r.onClose != nil {
+		r.onClose()
+	}
+}
+
+func releaseMounts(mounts []*mountRecord) {
+	for _, r := range mounts {
+		r.release()
+	}
+}
+
+type Lease struct {
+	rec      *mountRecord
+	released atomic.Bool
+}
+
+func (l *Lease) Release() {
+	if l == nil || !l.released.CompareAndSwap(false, true) {
+		return
+	}
+	rec := l.rec
+	l.rec = nil
+	rec.release()
+}
+
+type VFS struct {
+	mu      sync.RWMutex
+	nextTok uint64
+	mounts  map[string][]*mountRecord
+	byToken map[MountToken]*mountRecord
+}
+
+var overlaySchemes = map[string]bool{"res": true, "engine": true, "bundle": true, "pak": true}
 
 func New(mounts ...Mount) (*VFS, error) {
-	v := &VFS{mounts: make(map[string][]Mount, len(mounts))}
+	v := &VFS{
+		mounts:  make(map[string][]*mountRecord, len(mounts)),
+		byToken: make(map[MountToken]*mountRecord, len(mounts)),
+	}
 	for _, m := range mounts {
-		if err := v.Mount(m); err != nil {
+		if _, err := v.MountWithToken(m); err != nil {
 			return nil, err
 		}
 	}
@@ -55,8 +99,14 @@ func New(mounts ...Mount) (*VFS, error) {
 }
 
 func (v *VFS) Mount(m Mount) error {
+	_, err := v.MountWithToken(m)
+	return err
+}
+
+// MountWithToken returns a token for unmounting m without disturbing other mounts on the same scheme.
+func (v *VFS) MountWithToken(m Mount) (MountToken, error) {
 	if m.Scheme == "" {
-		return errs.New(errs.VFSMount, "mount needs a scheme")
+		return 0, errs.New(errs.VFSMount, "mount needs a scheme")
 	}
 	if m.Source == nil {
 		m.Source = dirSource{dir: osfs.Dir{Root: m.Root}}
@@ -65,17 +115,74 @@ func (v *VFS) Mount(m Mount) error {
 	defer v.mu.Unlock()
 	existing := v.mounts[m.Scheme]
 	if len(existing) > 0 && !overlaySchemes[m.Scheme] {
-		return errs.New(errs.VFSMount, "scheme does not support overlay mounts",
+		return 0, errs.New(errs.VFSMount, "scheme does not support overlay mounts",
 			log.F("scheme", m.Scheme), log.F("root", m.Root))
 	}
-	v.mounts[m.Scheme] = append(slices.Clip(existing), m)
-	return nil
+	v.nextTok++
+	tok := MountToken(v.nextTok)
+	m.Token = tok
+	rec := &mountRecord{mount: m}
+	rec.leases.Store(1)
+	if closer, ok := m.Source.(io.Closer); ok {
+		rec.onClose = func() { _ = closer.Close() }
+	}
+	v.mounts[m.Scheme] = append(slices.Clip(existing), rec)
+	v.byToken[tok] = rec
+	return tok, nil
+}
+
+// AcquireLease retains a mount's backing source until Release is called.
+func (v *VFS) AcquireLease(tok MountToken) (*Lease, bool) {
+	v.mu.RLock()
+	rec, ok := v.byToken[tok]
+	if !ok {
+		v.mu.RUnlock()
+		return nil, false
+	}
+	rec.leases.Add(1)
+	v.mu.RUnlock()
+	return &Lease{rec: rec}, true
+}
+
+// UnmountToken removes one overlay mount and defers backing-data cleanup until its last lease is released.
+func (v *VFS) UnmountToken(tok MountToken) bool {
+	if tok == 0 {
+		return false
+	}
+	v.mu.Lock()
+	rec, ok := v.byToken[tok]
+	if !ok {
+		v.mu.Unlock()
+		return false
+	}
+	delete(v.byToken, tok)
+	scheme := rec.mount.Scheme
+	list := v.mounts[scheme]
+	for i := range list {
+		if list[i] == rec {
+			list = slices.Delete(list, i, i+1)
+			break
+		}
+	}
+	if len(list) == 0 {
+		delete(v.mounts, scheme)
+	} else {
+		v.mounts[scheme] = list
+	}
+	v.mu.Unlock()
+	rec.release()
+	return true
 }
 
 func (v *VFS) Unmount(scheme string) {
 	v.mu.Lock()
+	list := v.mounts[scheme]
 	delete(v.mounts, scheme)
+	for _, rec := range list {
+		delete(v.byToken, rec.mount.Token)
+	}
 	v.mu.Unlock()
+	releaseMounts(list)
 }
 
 func (v *VFS) Schemes() []string {
@@ -103,7 +210,7 @@ func Split(p string) (scheme, rel string, err error) {
 	return scheme, rel, nil
 }
 
-func (v *VFS) lookup(p string) (string, []Mount, error) {
+func (v *VFS) lookup(p string) (string, []*mountRecord, error) {
 	scheme, rel, err := Split(p)
 	if err != nil {
 		return "", nil, err
@@ -112,7 +219,10 @@ func (v *VFS) lookup(p string) (string, []Mount, error) {
 		return "", nil, errs.New(errs.VFSBadPath, "empty path", log.F("path", p))
 	}
 	v.mu.RLock()
-	mounts := v.mounts[scheme]
+	mounts := slices.Clone(v.mounts[scheme])
+	for _, rec := range mounts {
+		rec.leases.Add(1)
+	}
 	v.mu.RUnlock()
 	if len(mounts) == 0 {
 		return "", nil, errs.New(errs.VFSUnknownScheme, "no mount for scheme", log.F("scheme", scheme), log.F("path", p))
@@ -120,15 +230,60 @@ func (v *VFS) lookup(p string) (string, []Mount, error) {
 	return rel, mounts, nil
 }
 
+type leasedFile struct {
+	mu   sync.Mutex
+	file File
+	rec  *mountRecord
+	size int64
+}
+
+func (f *leasedFile) Size() int64 { return f.size }
+
+func (f *leasedFile) current() File {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.file
+}
+
+func (f *leasedFile) Read(p []byte) (int, error) {
+	if opened := f.current(); opened != nil {
+		return opened.Read(p)
+	}
+	return 0, fs.ErrClosed
+}
+
+func (f *leasedFile) Seek(offset int64, whence int) (int64, error) {
+	if opened := f.current(); opened != nil {
+		return opened.Seek(offset, whence)
+	}
+	return 0, fs.ErrClosed
+}
+
+func (f *leasedFile) Close() error {
+	f.mu.Lock()
+	file, rec := f.file, f.rec
+	f.file, f.rec = nil, nil
+	f.mu.Unlock()
+	if file == nil {
+		return nil
+	}
+	err := file.Close()
+	rec.release()
+	return err
+}
+
 func (v *VFS) Open(p string) (File, error) {
 	rel, mounts, err := v.lookup(p)
 	if err != nil {
 		return nil, err
 	}
+	defer releaseMounts(mounts)
 	for i := len(mounts) - 1; i >= 0; i-- {
-		f, err := mounts[i].Source.Open(rel)
+		rec := mounts[i]
+		f, err := rec.mount.Source.Open(rel)
 		if err == nil {
-			return f, nil
+			rec.leases.Add(1)
+			return &leasedFile{file: f, rec: rec, size: f.Size()}, nil
 		}
 		if !errs.Has(err, errs.VFSNotFound) {
 			return nil, err
@@ -155,11 +310,12 @@ func (v *VFS) WriteFile(p string, data []byte) error {
 	if err != nil {
 		return err
 	}
+	defer releaseMounts(mounts)
 	for i := len(mounts) - 1; i >= 0; i-- {
-		if mounts[i].ReadOnly {
+		if mounts[i].mount.ReadOnly {
 			continue
 		}
-		return mounts[i].Source.WriteFile(rel, data)
+		return mounts[i].mount.Source.WriteFile(rel, data)
 	}
 	return errs.New(errs.VFSReadOnly, "no writable mount for path", log.F("path", p))
 }
@@ -169,8 +325,9 @@ func (v *VFS) Exists(p string) bool {
 	if err != nil {
 		return false
 	}
+	defer releaseMounts(mounts)
 	for i := len(mounts) - 1; i >= 0; i-- {
-		if mounts[i].Source.Exists(rel) {
+		if mounts[i].mount.Source.Exists(rel) {
 			return true
 		}
 	}
@@ -182,11 +339,7 @@ type dirSource struct {
 }
 
 func (s dirSource) Open(name string) (File, error) {
-	f, err := s.dir.Open(name)
-	if err != nil {
-		return nil, err
-	}
-	return f, nil
+	return s.dir.Open(name)
 }
 
 func (s dirSource) Exists(name string) bool {

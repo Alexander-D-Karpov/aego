@@ -1,0 +1,28 @@
+scene version=1 {
+  node "aef82300000000000000000000000001" name="Camera" {
+    transform { position=[0,0] scale=[1,1] }
+    component "engine.Camera2D" { zoom=44 clearColor=#132234ff active=true scale=fitVirtual virtual=[640,360] }
+  }
+  node "aef82300000000000000000000000002" name="Portal" {
+    transform { position=[0,0] scale=[1,1] }
+    component "tiles.Portal2D" { targetInstance="east" targetSpawn="entry" transition="fade" }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.72,1.6] tint=#c084fcff }
+  }
+  node "aef82300000000000000000000000003" name="Player" {
+    transform { position=[0,2.4] scale=[1,1] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.47,0.47] tint=#fff6c8ff }
+    component "engine.Script" { script "game.demo.PortalWalker" enabled=true {} }
+  }
+  node "aef82300000000000000000000000004" name="East workshop" {
+    transform { position=[4,0] scale=[1,1] }
+    component "tiles.SceneInstance" { scene=asset("aef82200000000000000000000000002") instanceID="east" loadMode=eager }
+  }
+  node "aef82300000000000000000000000005" name="West workshop" {
+    transform { position=[-4,0] scale=[1,1] }
+    component "tiles.SceneInstance" { scene=asset("aef82200000000000000000000000002") instanceID="west" loadMode=eager }
+  }
+  node "aef82300000000000000000000000009" name="Garden plan" {
+    transform { position=[-2,-2] scale=[1,1] }
+    component "tiles.SceneInstance" { scene=asset("aef82200000000000000000000000003") instanceID="garden" loadMode=onDemand }
+  }
+}

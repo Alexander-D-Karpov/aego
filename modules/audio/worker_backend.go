@@ -5,8 +5,7 @@ import (
 	"aego/platform"
 )
 
-// A backend, when selected, exclusively owns mixer consumption and output
-// production. Its failures must not replay uncertain commands through pump.
+// workerBackend exclusively owns mixer/output; failures must not replay uncertain commands through the pump.
 type workerBackend interface {
 	Tick()
 	Reopen(platform.AudioSpec) error

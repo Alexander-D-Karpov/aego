@@ -5,6 +5,8 @@ summary: Draws lines, arrows, circles, rectangles, crosses and labels over the g
 
 Shapes last one frame unless `Pen` gives them a lifetime, and belong to a channel that the Debug Draw panel turns on and off. In the documentation sandbox nothing is drawn; the example logs what it draws. See [Debug Draw](ref:debug).
 
+Use `debug.Shape(node, "physics.PolygonCollider2D", color)` to draw a registered collider. The outline follows the current local points, offset and node transform. An empty shape key draws all registered contours on the node.
+
 ## Example
 
 ```aes run

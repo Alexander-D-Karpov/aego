@@ -12,10 +12,7 @@ import (
 
 var engineSourceVersionPattern = regexp.MustCompile(`^v?[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z][0-9A-Za-z.+-]*)?$`)
 
-// sourceEngineVersion reads the exact source being packaged. Importing engine
-// into this static builder would unnecessarily pull in native/render modules;
-// using the builder executable's own version could describe a different tree.
-// The older aegoVersion field records the requested compatible engine base.
+// sourceEngineVersion reads the packaged source, not the builder version or the older requested-compatible aegoVersion.
 func sourceEngineVersion(root string) (string, error) {
 	file := filepath.Join(root, "engine", "config.go")
 	data, err := readBounded(file, 1<<20)

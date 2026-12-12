@@ -1,0 +1,1 @@
+project version=1 { name="Runner state chart" module="game" mainScene=asset("aef83900000000000000000000000001") native=false }

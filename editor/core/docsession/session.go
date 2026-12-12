@@ -5,12 +5,15 @@ package docsession
 import (
 	"bytes"
 	"fmt"
+	"math"
+	"strconv"
 	"strings"
 
 	"aego/asset/loader"
 	"aego/core/errs"
 	"aego/core/ids"
 	"aego/core/log"
+	"aego/core/mathx"
 	"aego/editor/core/command"
 	"aego/editor/core/context"
 	"aego/editor/core/document"
@@ -55,6 +58,7 @@ type Options struct {
 	OnChange  func(text []byte)
 	// BeforeStart can isolate run-local services when a Try scene is restarted.
 	BeforeStart func()
+	AfterStart  func()
 	Bare        bool
 }
 
@@ -62,6 +66,7 @@ type State struct {
 	Loaded   bool   `json:"loaded"`
 	Running  bool   `json:"running"`
 	Paused   bool   `json:"paused"`
+	Held     bool   `json:"held"`
 	Frames   uint64 `json:"frames"`
 	Restarts int    `json:"restarts"`
 	Nodes    int    `json:"nodes"`
@@ -138,6 +143,9 @@ func (s *Session) Controller() *play.Controller {
 }
 
 func (s *Session) Text() []byte {
+	if s.dirty && s.doc != nil && !s.doc.History.InTransaction() {
+		return sceneio.Save(s.doc.Scene())
+	}
 	return s.text
 }
 
@@ -166,8 +174,7 @@ func (s *Session) Load(data []byte, pick string) error {
 	s.origin, s.pick, s.restarts = bytes.Clone(data), pick, 0
 	s.install(sc)
 	s.want = true
-	s.start()
-	return nil
+	return s.start()
 }
 
 func (s *Session) Reset() error {
@@ -180,8 +187,7 @@ func (s *Session) Reset() error {
 	}
 	s.install(sc)
 	s.want = true
-	s.start()
-	return nil
+	return s.start()
 }
 
 func (s *Session) install(sc *scene.Scene) {
@@ -239,25 +245,47 @@ func (s *Session) emit() {
 	}
 }
 
-func (s *Session) start() {
+func (s *Session) start() error {
 	if s.run == nil {
-		return
+		return errs.New(errs.EditorDocument, "no scene is loaded")
 	}
 	if s.opt.BeforeStart != nil {
 		s.opt.BeforeStart()
 	}
 	if err := s.play.Start(s.run); err != nil {
 		s.ctx.Notify(context.LevelError, err.Error())
+		return err
 	}
+	if s.opt.AfterStart != nil {
+		s.opt.AfterStart()
+	}
+	return nil
 }
 
-func (s *Session) restart() {
+func (s *Session) restart() error {
 	paused := s.play.State() == play.Paused
-	s.start()
+	if err := s.start(); err != nil {
+		return err
+	}
 	if paused {
 		s.play.Pause()
 	}
 	s.restarts++
+	return nil
+}
+
+// Restart replays the current authoring document and preserves its edit history.
+func (s *Session) Restart() error {
+	if s.doc == nil || s.doc.History.InTransaction() {
+		return errs.New(errs.EditorDocument, "finish editing the current document before restarting")
+	}
+	if s.dirty {
+		s.text = sceneio.Save(s.doc.Scene())
+		s.emit()
+		s.dirty = false
+	}
+	s.want = true
+	return s.restart()
 }
 
 func (s *Session) TogglePause() {
@@ -305,6 +333,9 @@ func (s *Session) Set(component, field string, v float64) error {
 		case schema.KindFloat32, schema.KindFloat64:
 			val.F = v
 		case schema.KindInt32, schema.KindInt64, schema.KindBool, schema.KindEnum:
+			if math.Trunc(v) != v || math.Abs(v) > 1<<53-1 || (fd.Kind == schema.KindInt32 && (v < math.MinInt32 || v > math.MaxInt32)) || (fd.Kind == schema.KindBool && v != 0 && v != 1) {
+				return schema.Value{}, errs.New(errs.EditorCommand, "integer value out of range, use decimal text for a 64-bit integer")
+			}
 			val.I = int64(v)
 		default:
 			return schema.Value{}, errs.New(errs.EditorCommand, field+" is not a number field")
@@ -313,9 +344,71 @@ func (s *Session) Set(component, field string, v float64) error {
 	})
 }
 
+// SetCoordinates applies a vector, linear RGBA color or rectangle as one Inspector edit.
+func (s *Session) SetCoordinates(component, field string, coords []float32) error {
+	return s.set(component, field, func(fd *schema.FieldDescriptor) (schema.Value, error) {
+		switch {
+		case fd.Kind == schema.KindVec2 && len(coords) == 2:
+			return schema.Vec2(mathx.V2(coords[0], coords[1])), nil
+		case fd.Kind == schema.KindVec3 && len(coords) == 3:
+			return schema.Vec3(mathx.V3(coords[0], coords[1], coords[2])), nil
+		case fd.Kind == schema.KindVec4 && len(coords) == 4:
+			return schema.Vec4(mathx.V4(coords[0], coords[1], coords[2], coords[3])), nil
+		case fd.Kind == schema.KindColor && len(coords) == 4:
+			return schema.Color(mathx.Color{R: coords[0], G: coords[1], B: coords[2], A: coords[3]}), nil
+		case fd.Kind == schema.KindRect && len(coords) == 4:
+			return schema.Rect(mathx.Rect{X: coords[0], Y: coords[1], W: coords[2], H: coords[3]}), nil
+		}
+		return schema.Value{}, errs.New(errs.EditorCommand, "numeric array does not match "+field)
+	})
+}
+
+func (s *Session) SetBool(component, field string, v bool) error {
+	return s.set(component, field, func(fd *schema.FieldDescriptor) (schema.Value, error) {
+		if fd.Kind != schema.KindBool {
+			return schema.Value{}, errs.New(errs.EditorCommand, field+" is not a boolean field")
+		}
+		return schema.Bool(v), nil
+	})
+}
+
+// SetRect commits all four coordinates as a single Inspector edit.
+func (s *Session) SetRect(component, field string, r mathx.Rect) error {
+	return s.set(component, field, func(fd *schema.FieldDescriptor) (schema.Value, error) {
+		if fd.Kind != schema.KindRect {
+			return schema.Value{}, errs.New(errs.EditorCommand, field+" is not a rectangle field")
+		}
+		return schema.Rect(r), nil
+	})
+}
+
 // SetString routes string edits through the same property history as the UI.
 func (s *Session) SetString(component, field, value string) error {
 	return s.set(component, field, func(fd *schema.FieldDescriptor) (schema.Value, error) {
+		if fd.Kind == schema.KindAssetRef {
+			if value == "" {
+				return schema.Asset(ids.AssetID{}), nil
+			}
+			id, err := ids.ParseAssetID(value)
+			if err != nil || (!id.IsZero() && !context.PreparedAssetMatches(s.opt.Loader, fd.AssetKind, id)) {
+				return schema.Value{}, errs.New(errs.EditorCommand, field+" requires a compatible prepared asset")
+			}
+			return schema.Asset(id), nil
+		}
+		if fd.Kind == schema.KindNodeRef {
+			if value == "" {
+				return schema.Node(ids.NodeID{}), nil
+			}
+			id, err := ids.ParseNodeID(value)
+			if err != nil || (!id.IsZero() && s.doc.Scene().Handle(id).IsZero()) {
+				return schema.Value{}, errs.New(errs.EditorCommand, field+" requires a node in this scene")
+			}
+			return schema.Node(id), nil
+		}
+		if fd.Kind == schema.KindInt64 {
+			i, err := strconv.ParseInt(value, 10, 64)
+			return schema.Int64(i), err
+		}
 		if fd.Kind != schema.KindString {
 			return schema.Value{}, errs.New(errs.EditorCommand, field+" is not a string field")
 		}
@@ -444,6 +537,7 @@ func (s *Session) State() State {
 		st.Running = true
 	case play.Paused:
 		st.Running, st.Paused = true, true
+		st.Held = s.play.Held()
 	}
 	if sc := s.play.Scene(); sc != nil {
 		st.Nodes = sc.Stats().Alive - 1
@@ -452,6 +546,16 @@ func (s *Session) State() State {
 		st.CanUndo, st.CanRedo = s.doc.History.CanUndo(), s.doc.History.CanRedo()
 	}
 	return st
+}
+
+// Unload drops the current document and play world while leaving the session reusable.
+func (s *Session) Unload() {
+	s.Close()
+	s.sel.Set()
+	s.edit, s.ctx.Docs = s.manager(), s.manager()
+	s.doc, s.run, s.origin, s.text = nil, nil, nil, nil
+	s.want, s.dirty, s.pick, s.restarts = false, false, "", 0
+	s.scratch = nil
 }
 
 func (s *Session) Close() {

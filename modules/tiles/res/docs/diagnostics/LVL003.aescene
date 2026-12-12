@@ -1,0 +1,10 @@
+scene version=1 {
+  node "4c564c30303300000000000000000001" name="First" {
+    component "tiles.SpawnPoint2D" version=1 { spawnID="entry" }
+
+  }
+  node "4c564c30303300000000000000000002" name="Second" {
+    component "tiles.SpawnPoint2D" version=1 { spawnID="entry" }
+
+  }
+}

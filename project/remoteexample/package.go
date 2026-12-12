@@ -10,13 +10,18 @@ import (
 	"slices"
 )
 
-// BuildPackage creates the existing, data-only ZIP/manifest distribution from
-// explicit source bytes. It never reads a checkout implicitly and cannot put
-// engine code, git state, native libraries or files outside this map in a ZIP.
-// Files are sorted and stored without timestamps, so identical source bytes
-// produce the same archive hash on every platform. Compression is unnecessary
-// for the small examples and avoids publishing expansion-ratio bombs.
+// BuildPackage creates a reproducible data-only ZIP from explicit inputs, sorted and stored without timestamps or compression.
 func BuildPackage(m Manifest, files map[string][]byte, manifestURL string, limits Limits) (Manifest, []byte, []byte, error) {
+	return buildPackage(m, files, manifestURL, limits, false)
+}
+
+// BuildEditablePackage stores the entry scene last in the ZIP so a browser can
+// replace it without moving any other file's local header. Manifest order is unchanged.
+func BuildEditablePackage(m Manifest, files map[string][]byte, manifestURL string, limits Limits) (Manifest, []byte, []byte, error) {
+	return buildPackage(m, files, manifestURL, limits, true)
+}
+
+func buildPackage(m Manifest, files map[string][]byte, manifestURL string, limits Limits, editable bool) (Manifest, []byte, []byte, error) {
 	l := normalizeLimits(limits)
 	if len(files) == 0 || len(files) > l.Files {
 		return m, nil, nil, fmt.Errorf("file count exceeds limits")
@@ -47,6 +52,14 @@ func BuildPackage(m Manifest, files map[string][]byte, manifestURL string, limit
 		return m, nil, nil, err
 	}
 	var out bytes.Buffer
+	if editable {
+		i := slices.Index(names, m.EntryScene)
+		if i < 0 {
+			return m, nil, nil, fmt.Errorf("entry scene is missing from project")
+		}
+		copy(names[i:], names[i+1:])
+		names[len(names)-1] = m.EntryScene
+	}
 	z := zip.NewWriter(&out)
 	for _, name := range names {
 		f, err := z.CreateHeader(&zip.FileHeader{Name: name, Method: zip.Store})

@@ -1,0 +1,15 @@
+scene version=1 {
+  node "a0000000000000000000000000000001" name="Camera" {
+    transform { position=[0, 0] scale=[1, 1] }
+    component "engine.Camera2D" { zoom=45 active=true clear=true clearColor=#13233aff scale=fitVirtual virtual=[640,360] }
+  }
+  node "a0000000000000000000000000000002" name="SplineMesh" {
+    transform { position=[0, 0] scale=[1, 1] }
+    component "tiles.SplineMesh2D" {
+      curve={ points=[{position=[-1.5, 2] out=[0.5, -1]}, {position=[0, -2] in=[-0.4, 1] out=[0.4, 1]}, {position=[1.5, 2] in=[-0.5, -1]}] subdivisions=1 closed=false }
+      width=1.2
+      miterLimit=4
+      generateCollision=true
+    }
+  }
+}

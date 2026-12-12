@@ -28,7 +28,7 @@ type group struct {
 }
 
 var lowRoots = []string{"core", "platform", "gpu", "format", "vfs", "update"}
-var kernelRoots = []string{"schema", "scene", "render", "asset", "engine", "script", "ui", "project", "contracts", "data", "save", "audio", "anim", "art"}
+var kernelRoots = []string{"schema", "scene", "render", "asset", "engine", "script", "ui", "project", "contracts", "data", "save", "audio", "anim", "art", "navigation"}
 
 func groupOf(p string) (group, bool) {
 	seg := strings.Split(p, "/")
@@ -200,7 +200,7 @@ var wasmRoots = []struct {
 
 var wasmExtra = []string{
 	"modules/render2d", "modules/scripting/...", "modules/input", "modules/physics/...", "modules/debug", "modules/tween", "modules/animation", "modules/camera", "modules/gameplay", "modules/render3d",
-	"modules/spawn", "modules/savegame", "modules/audio", "modules/particles", "app/assembly", "app/assembly/playground", "app/playground", "cmd/aego-playground",
+	"modules/spawn", "modules/savegame", "modules/audio", "modules/particles", "modules/tiles", "modules/noise", "app/assembly", "app/assembly/playground", "app/playground", "cmd/aego-playground",
 }
 
 // match reports whether p matches pattern: "a/b", "a/...", "..." or "*" per segment.

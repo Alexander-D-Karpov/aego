@@ -128,3 +128,21 @@ func TestPolygonValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestPolygonPerimeterRejectsPentagram(t *testing.T) {
+	var perimeter [5]Vec2
+	for i := range perimeter {
+		angle := float32(i) * mathx.TwoPi / 5
+		perimeter[i] = Vec2{X: mathx.Cos(angle), Y: mathx.Sin(angle)}
+	}
+	if err := CheckPolygonPoints(perimeter[:]); err != nil {
+		t.Fatal(err)
+	}
+	var star [5]Vec2
+	for i := range star {
+		star[i] = perimeter[i*2%5]
+	}
+	if err := CheckPolygonPoints(star[:]); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("pentagram: %v", err)
+	}
+}

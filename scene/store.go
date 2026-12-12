@@ -58,6 +58,7 @@ type anyStore interface {
 	collect(out []NodeHandle, all bool) int
 	capture(reuse rewind.Key) rewind.Key
 	restore(k rewind.Key)
+	installIn(*Scene)
 	hash(h *rewind.Hasher)
 }
 
@@ -76,6 +77,13 @@ type ComponentStore[T any] struct {
 	pending []pendingEntry[T]
 	chunks  [][]T
 	dead    []NodeHandle
+}
+
+// Keep existing store handles valid when a prepared authoring edit is installed.
+func (c *ComponentStore[T]) installIn(s *Scene) {
+	dst := storeOf[T](s)
+	*dst = *c
+	dst.scene = s
 }
 
 func (c *ComponentStore[T]) typeID() schema.TypeID {

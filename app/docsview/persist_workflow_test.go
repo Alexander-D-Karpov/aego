@@ -11,8 +11,12 @@ import (
 
 	"aego/app/playground"
 	"aego/contracts/persistence"
+	"aego/core/mathx"
 	"aego/engine"
 	"aego/modules/savegame"
+	"aego/platform"
+	"aego/platform/headless"
+	"aego/platform/input"
 	"aego/save"
 )
 
@@ -93,10 +97,89 @@ func TestPersistTryActuallySavesLoadsAndResets(t *testing.T) {
 		t.Fatal(r.Error)
 	}
 	checkPersistCycle(t, a, -2)
+	if r := a.Call("set", []byte(`{"component":"save.Persist","field":"NoEnabled","value":1}`)); r.Error != "" {
+		t.Fatal(r.Error)
+	}
+	checkPersistCycle(t, a, -2)
+	checkEnabled := func(want bool) {
+		t.Helper()
+		sc := a.session.Controller().Scene()
+		h := sc.Find(sc.Root(), "Saved target")
+		if !sc.IsAlive(h) || sc.Enabled(h) != want {
+			t.Fatalf("loaded target enabled=%v, want %v", sc.Enabled(h), want)
+		}
+	}
+	checkEnabled(false)
 	if r := a.Call("reset", nil); r.Error != "" {
 		t.Fatal(r.Error)
 	}
 	checkPersistCycle(t, a, 2)
+	checkEnabled(true)
+}
+
+func TestPersistTryKeyboardSaveAndRepeatedLoad(t *testing.T) {
+	a := loadPersistTry(t)
+	checkPersistCycle(t, a, 2)
+	a.session.Controller().SetCapture(true, mathx.Vec2{}, mathx.V2(960, 540))
+	key := func(scan input.Scancode) {
+		t.Helper()
+		p := a.e.Platform().(*headless.Platform)
+		for _, kind := range []platform.EventKind{platform.EvKeyDown, platform.EvKeyUp} {
+			p.Push(platform.Event{Kind: kind, Key: input.KeyEvent{Scan: scan}})
+			if err := a.Step(1); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	key(input.KeySpace)
+	key(input.KeyE)
+	key(input.KeyS)
+	wait := func(message string) {
+		t.Helper()
+		deadline := time.Now().Add(10 * time.Second)
+		for time.Now().Before(deadline) {
+			if err := a.Step(1); err != nil {
+				t.Fatal(err)
+			}
+			for _, line := range a.Call("log", nil).Log {
+				if line.Error {
+					t.Fatal(line.Text)
+				}
+				if line.Text == message {
+					return
+				}
+			}
+			runtime.Gosched()
+		}
+		t.Fatalf("missing %s", message)
+	}
+	wait("game saved")
+	check := func(x float32, enabled bool) {
+		t.Helper()
+		sc := a.session.Controller().Scene()
+		h := sc.Find(sc.Root(), "Saved target")
+		if sc.WorldPosition(h).X != x || sc.Enabled(h) != enabled {
+			t.Fatalf("loaded x=%v enabled=%v, want %v %v", sc.WorldPosition(h).X, sc.Enabled(h), x, enabled)
+		}
+	}
+	for range 2 {
+		key(input.KeySpace)
+		key(input.KeyE)
+		check(2, true)
+		key(input.KeyL)
+		wait("game loaded")
+		if err := a.Step(4); err != nil {
+			t.Fatal(err)
+		}
+		check(-2, false)
+	}
+	if r := a.Call("reset", nil); r.Error != "" {
+		t.Fatal(r.Error)
+	}
+	checkPersistCycle(t, a, 2)
+	if savegame.Of(a.session.Controller().World()).Exists("persist-manual") {
+		t.Fatal("manual slot survived Reset")
+	}
 }
 
 func TestPersistTryWaitsForDelayedSaveWorker(t *testing.T) {

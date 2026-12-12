@@ -2,6 +2,7 @@ package sceneio
 
 import (
 	"fmt"
+	"slices"
 	"unsafe"
 
 	"aego/asset"
@@ -15,9 +16,11 @@ import (
 	"aego/schema"
 )
 
-const FormatVersion = 1
+const FormatVersion = aetext.SceneFormatVersion
 
 type LoadOptions struct {
+	// Namespace assigns deterministic instance-local IDs and requires stable authored IDs.
+	Namespace     ids.NodeID
 	Strict        bool
 	KeepIDs       bool
 	CheckLiterals bool
@@ -39,10 +42,12 @@ type Unresolved struct {
 }
 
 type Report struct {
-	Warnings   []Diag
-	Unknown    []string
-	Unresolved []Unresolved
-	Missing    []MissingPrefab
+	// AuthoredIDs maps namespaced runtime nodes back to their source identities.
+	AuthoredIDs map[ids.NodeID]ids.NodeID
+	Warnings    []Diag
+	Unknown     []string
+	Unresolved  []Unresolved
+	Missing     []MissingPrefab
 }
 
 func (r *Report) warn(path string, pos aetext.Pos, msg string) {
@@ -85,8 +90,49 @@ func LoadInto(s *scene.Scene, parent scene.NodeHandle, src []byte, name string, 
 	return loadInto(s, parent, src, name, opt, false)
 }
 
-func loadInto(s *scene.Scene, parent scene.NodeHandle, src []byte, name string, opt LoadOptions, whole bool) ([]scene.NodeHandle, *Report, error) {
+// PreparedScene holds a decoded scene document. Preparation needs no live world,
+// resolver, or device. Each instantiation resolves references in its own scene.
+type PreparedScene struct {
+	doc      *aetext.Node
+	name     string
+	warnings []Diag
+}
+
+func PrepareScene(src []byte, name string) (*PreparedScene, error) {
+	return PrepareSceneWith(src, name, nil)
+}
+
+// PrepareSceneWith lets a procedural consumer update the private, migrated
+// document before any node is instantiated or published.
+func PrepareSceneWith(src []byte, name string, prepare func(*aetext.Node) error) (*PreparedScene, error) {
 	report := &Report{}
+	doc, err := parseDocument(src, name, report)
+	if err != nil {
+		return nil, err
+	}
+	if prepare != nil {
+		if err := prepare(doc); err != nil {
+			return nil, err
+		}
+	}
+	return &PreparedScene{doc: doc, name: name, warnings: report.Warnings}, nil
+}
+
+func (p *PreparedScene) LoadInto(s *scene.Scene, parent scene.NodeHandle, opt LoadOptions) ([]scene.NodeHandle, *Report, error) {
+	return p.loadInto(s, parent, opt, false)
+}
+
+func loadInto(s *scene.Scene, parent scene.NodeHandle, src []byte, name string, opt LoadOptions, whole bool) ([]scene.NodeHandle, *Report, error) {
+	p, err := PrepareScene(src, name)
+	if err != nil {
+		return nil, &Report{}, err
+	}
+	return p.loadInto(s, parent, opt, whole)
+}
+
+func (p *PreparedScene) loadInto(s *scene.Scene, parent scene.NodeHandle, opt LoadOptions, whole bool) ([]scene.NodeHandle, *Report, error) {
+	doc, name := p.doc, p.name
+	report := &Report{Warnings: slices.Clone(p.warnings)}
 	lib := opt.Prefabs
 	if lib == nil {
 		lib = NewLibrary(s.Registry(), s.Resolver())
@@ -100,10 +146,6 @@ func loadInto(s *scene.Scene, parent scene.NodeHandle, src []byte, name string, 
 		report:  report,
 		name:    name,
 		fileIDs: map[ids.NodeID]scene.NodeHandle{},
-	}
-	doc, err := parseDocument(src, name, report)
-	if err != nil {
-		return nil, report, err
 	}
 	if whole {
 		if v, ok := doc.Attr("space"); ok {
@@ -131,9 +173,18 @@ func loadInto(s *scene.Scene, parent scene.NodeHandle, src []byte, name string, 
 }
 
 func parseDocument(src []byte, name string, report *Report) (*aetext.Node, error) {
-	doc, err := aetext.Parse(src, name)
-	if err != nil {
-		return nil, errs.Wrap(err, errs.SceneIOParse, "cannot parse the document")
+	var doc *aetext.Node
+	var err error
+	if IsAESC(src) {
+		doc, err = DecodeAESC(src, name)
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		doc, err = aetext.Parse(src, name)
+		if err != nil {
+			return nil, errs.Wrap(err, errs.SceneIOParse, "cannot parse the document")
+		}
 	}
 	if doc.Head != "scene" && doc.Head != "prefab" {
 		return nil, errs.New(errs.SceneIOParse, "unexpected document root",
@@ -158,6 +209,21 @@ func parseDocument(src []byte, name string, report *Report) (*aetext.Node, error
 	return doc, nil
 }
 
+func (l *loader) namespacedID(fileID ids.NodeID) (ids.NodeID, error) {
+	if fileID.IsZero() {
+		return ids.NodeID{}, errs.New(errs.SceneIOParse, "level node needs a stable authored ID", log.F("path", l.name))
+	}
+	id := ids.DeriveNodeID(l.opt.Namespace, fileID)
+	if !l.scene.Handle(id).IsZero() {
+		return ids.NodeID{}, errs.New(errs.SceneIOParse, "level node ID already exists", log.F("node", id.String()))
+	}
+	if l.report.AuthoredIDs == nil {
+		l.report.AuthoredIDs = make(map[ids.NodeID]ids.NodeID)
+	}
+	l.report.AuthoredIDs[id] = fileID
+	return id, nil
+}
+
 func (l *loader) loadNode(n *aetext.Node, parent scene.NodeHandle) error {
 	if _, ok := n.Attr("prefab"); ok {
 		return l.loadInstance(n, parent)
@@ -175,6 +241,13 @@ func (l *loader) loadNode(n *aetext.Node, parent scene.NodeHandle) error {
 			return errs.Wrap(err, errs.SceneIOParse, "malformed node id").With(log.F("path", l.name))
 		case l.opt.KeepIDs:
 			l.report.warn(l.name, n.Pos, "malformed node id, generating a new one")
+		}
+	}
+	if !l.opt.Namespace.IsZero() {
+		var err error
+		id, err = l.namespacedID(fileID)
+		if err != nil {
+			return err
 		}
 	}
 	name := "Node"
@@ -554,6 +627,12 @@ func (l *loader) remap(v *schema.Value, typ, field string) error {
 func (l *loader) resolves(fd *schema.FieldDescriptor, id ids.AssetID) bool {
 	switch fd.AssetKind {
 	case "scene":
+		// A level reference can point at a distant streamed region. Checking
+		// its prepared descriptor leaves network I/O for the region request.
+		if source, ok := l.res.(asset.SceneReadSource); ok && !l.opt.Strict {
+			_, err := source.PrepareSceneRead(id)
+			return err == nil
+		}
 		_, ok := l.res.Scene(id)
 		return ok
 	case "prefab":
@@ -561,6 +640,13 @@ func (l *loader) resolves(fd *schema.FieldDescriptor, id ids.AssetID) bool {
 		return ok
 	case "mesh":
 		_, ok := l.res.Mesh(id)
+		return ok
+	case string(asset.ArtTileSet):
+		ts, ok := l.res.(asset.TileSetSource)
+		if !ok {
+			return true
+		}
+		_, ok = ts.TileSet(id)
 		return ok
 	case string(asset.ArtData), string(asset.ArtTable):
 		ds, ok := l.res.(asset.DataSource)

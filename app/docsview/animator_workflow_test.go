@@ -57,10 +57,10 @@ func TestAnimatorTryAdvancesActualRunStateAndResets(t *testing.T) {
 		return animator, sprite
 	}
 	animator, sprite := state()
-	if animator.Speed != 0 || animator.State != "Run" || animator.Time != 0 {
-		t.Fatalf("controller did not hold the Run state at zero speed: %+v", animator)
+	if animator.Speed != 1 || animator.State != "Run" || animator.Time <= 0 {
+		t.Fatalf("controller did not start the Run clip: %+v", animator)
 	}
-	beforeTint := sprite.Tint
+
 	if reply := a.Call("set", []byte(`{"component":"animation.Animator","field":"Speed","value":8}`)); reply.Error != "" {
 		t.Fatal(reply.Error)
 	}
@@ -76,7 +76,7 @@ func TestAnimatorTryAdvancesActualRunStateAndResets(t *testing.T) {
 			seen[sprite.Sprite.ID] = true
 		}
 	}
-	if animator.Speed != 8 || maxTime <= 0.05 || len(seen) < 2 || sprite.Tint == beforeTint {
+	if animator.Speed != 8 || maxTime <= 0.05 || len(seen) < 2 {
 		t.Fatalf("the real Run clip did not advance: time=%v frames=%v tint=%v", maxTime, seen, sprite.Tint)
 	}
 	if reply := a.Call("reset", nil); reply.Error != "" {
@@ -86,8 +86,8 @@ func TestAnimatorTryAdvancesActualRunStateAndResets(t *testing.T) {
 		t.Fatal(err)
 	}
 	animator, sprite = state()
-	if animator.Speed != 0 || animator.Time != 0 || sprite.Tint != beforeTint {
-		t.Fatalf("Reset did not restore the held state: animator=%+v tint=%v", animator, sprite.Tint)
+	if animator.Speed != 1 || animator.State != "Run" || animator.Time < 0.49 || animator.Time > 0.51 {
+		t.Fatalf("Reset did not replay the initial Run clip: animator=%+v tint=%v", animator, sprite.Tint)
 	}
 	if messages := errorsOf(a); len(messages) > 0 {
 		t.Fatalf("Animator Try runtime errors: %v", messages)

@@ -1,36 +1,56 @@
 scene version=1 {
-  node "d6100000000000000000000000000006" name="Motion marker" enabled=true layers=1 {
-    transform { position=[0, 0] rotation=0 scale=[1, 1] }
-    component "engine.SpriteRenderer" version=1 {
-      sprite=asset("ae900000000000000000000000000010")
-      tint=#f59e0bff
-      size=[3, 2]
-    }
-    component "physics.Body2D" version=1 {
-      type=kinematic
-      fixedRotation=true
-      interpolate=false
-    }
-    component "physics.BoxCollider2D" version=1 { size=[3, 2] }
-    component "gameplay.Motion2D" version=1 {
-      mode=topDown
-      maxSpeed=0
-      accel=240
-      decel=240
-      collisionMask=-1
-    }
-    component "engine.Script" version=1 {
-      script "game.demo.MotionIndicator" enabled=true {}
-    }
+  node "d6100000000000000000000000000001" name="Runway" enabled=true layers=1 {
+    transform { position=[0, 3] rotation=0 scale=[1,1] }
+    component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") size=[19, 1] tint=#426074ff filter=nearest }
+    component "physics.Body2D" version=1 { type=static fixedRotation=true interpolate=false }
+    component "physics.BoxCollider2D" version=1 { size=[19, 1] }
+  }
+  node "d6100000000000000000000000000002" name="Incline" enabled=true layers=1 {
+    transform { position=[5, 1.8] rotation=-0.36 scale=[1,1] }
+    component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") size=[3.8, 0.4] tint=#47a18cff filter=nearest }
+    component "physics.Body2D" version=1 { type=static fixedRotation=true interpolate=false }
+    component "physics.BoxCollider2D" version=1 { size=[3.8, 0.4] }
+  }
+  node "d6100000000000000000000000000003" name="Step" enabled=true layers=1 {
+    transform { position=[-3.6, 2.36] rotation=0 scale=[1,1] }
+    component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") size=[1.6, 0.28] tint=#efb261ff filter=nearest }
+    component "physics.Body2D" version=1 { type=static fixedRotation=true interpolate=false }
+    component "physics.BoxCollider2D" version=1 { size=[1.6, 0.28] }
+  }
+  node "d6100000000000000000000000000004" name="Ledge" enabled=true layers=1 {
+    transform { position=[-7, 0.9] rotation=0 scale=[1,1] }
+    component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") size=[1.4, 3.2] tint=#739bb5ff filter=nearest }
+    component "physics.Body2D" version=1 { type=static fixedRotation=true interpolate=false }
+    component "physics.BoxCollider2D" version=1 { size=[1.4, 3.2] }
+  }
+  node "d6100000000000000000000000000005" name="Lift" enabled=true layers=1 {
+    transform { position=[8, 0.1] rotation=0 scale=[1,1] }
+    component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") size=[2.4, 0.35] tint=#29b4b5ff filter=nearest }
+    component "physics.Body2D" version=1 { type=kinematic fixedRotation=true interpolate=false }
+    component "physics.BoxCollider2D" version=1 { size=[2.4, 0.35] }
+    component "engine.Script" version=1 { script "game.demo.Lift" enabled=true { Travel=[1.4,0] Period=2 } }
+  }
+  node "d6100000000000000000000000000008" name="Canopy" enabled=true layers=1 {
+    transform { position=[-2.2, -0.15] rotation=0 scale=[1,1] }
+    component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") size=[2, 0.35] tint=#78869dff filter=nearest }
+    component "physics.Body2D" version=1 { type=static fixedRotation=true interpolate=false }
+    component "physics.BoxCollider2D" version=1 { size=[2, 0.35] }
+  }
+  node "d6100000000000000000000000000009" name="Crate" enabled=true layers=1 {
+    transform { position=[2.6, 2] rotation=0 scale=[1,1] }
+    component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") size=[0.8, 0.8] tint=#b98857ff filter=nearest }
+    component "physics.Body2D" version=1 { type=dynamic fixedRotation=true interpolate=false }
+    component "physics.BoxCollider2D" version=1 { size=[0.8, 0.8] }
+  }
+  node "d6100000000000000000000000000006" name="Runner" enabled=true layers=1 {
+    transform { position=[0, 1.97] rotation=0 scale=[1,1] }
+    component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000b02") size=[0.6, 1] tint=#ffffffff filter=nearest }
+    component "physics.Body2D" version=1 { type=kinematic fixedRotation=true interpolate=false }
+    component "physics.BoxCollider2D" version=1 { size=[0.6, 1] }
+    component "gameplay.Motion2D" version=1 { mode=platformer maxSpeed=5 accel=50 decel=35 jumpHeight=2 stepHeight=0.34 ledgeClimb=0 climbTime=0.3 }
+    component "engine.Script" version=1 { script "game.demo.Trials" enabled=true {} }
   }
   node "d6100000000000000000000000000007" name="Camera" enabled=true layers=1 {
-    transform { position=[0, 0] rotation=0 scale=[1, 1] }
-    component "engine.Camera2D" version=1 {
-      zoom=40
-      clearColor=#111827ff
-      scale=fitVirtual
-      virtual=[960, 540]
-      active=true
-    }
+    component "engine.Camera2D" version=1 { zoom=42 clearColor=#172431ff scale=fitVirtual virtual=[960,540] active=true }
   }
 }

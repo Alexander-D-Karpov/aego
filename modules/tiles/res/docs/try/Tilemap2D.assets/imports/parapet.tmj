@@ -1,0 +1,1 @@
+{"orientation":"orthogonal","tilewidth":16,"tileheight":16,"tilesets":[{"firstgid":1,"name":"masonry","tilewidth":16,"tileheight":16,"columns":0,"tiles":[{"id":0}]}],"layers":[{"id":1,"type":"tilelayer","name":"Coping","width":0,"height":0,"chunks":[{"x":-5,"y":-4,"width":4,"height":1,"data":[1,1,1,1]}]}]}

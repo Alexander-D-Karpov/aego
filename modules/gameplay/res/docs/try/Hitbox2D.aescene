@@ -1,17 +1,14 @@
 scene version=1 {
   node "d6300000000000000000000000000101" name="Attack" enabled=true layers=1 {
     transform { position=[-1.4, 0] rotation=0 scale=[1, 1] }
-    component "engine.SpriteRenderer" version=1 {
-      sprite=asset("ae900000000000000000000000000010")
-      tint=#ef4444ff
-      size=[1, 1.5]
-      order=1
-    }
+    component "engine.Script" version=1 { script "game.demo.AttackControls" enabled=true {} }
     component "gameplay.Hitbox2D" version=1 {
       area=[-0.5, -0.75, 1, 1.5]
-      damage=0
+      damage=1
+      knockback=[0,0.0625]
+      period=1
       team=1
-      policy=oncePerActivation
+      policy=periodic
       active=true
     }
   }
@@ -22,15 +19,25 @@ scene version=1 {
       tint=#0dcc40ff
       size=[2.4, 2]
     }
+    component "physics.Body2D" version=1 { type=kinematic fixedRotation=true interpolate=false }
+    component "physics.BoxCollider2D" version=1 { size=[0.4,0.4] }
+    component "gameplay.Motion2D" version=1 { mode=topDown accel=0 decel=0 }
     component "gameplay.Health" version=1 { max=10 team=0 invulnTime=0 }
     component "gameplay.Hurtbox2D" version=1 {
-      area=[-1.2, -1, 2.4, 2]
+      area=[-1.2, 0.52, 2.4, 0.45]
       multiplier=1
       active=true
     }
     component "engine.Script" version=1 {
       script "game.demo.DamageIndicator" enabled=true {}
     }
+  }
+  node "d6300000000000000000000000000104" name="Ally" enabled=true layers=1 {
+    transform { position=[-1.75, -0.5] rotation=0 scale=[1,1] }
+    component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") size=[0.45,0.45] }
+    component "gameplay.Health" version=1 { max=10 team=1 invulnTime=0 }
+    component "gameplay.Hurtbox2D" version=1 { area=[-0.2,-0.2,0.4,0.4] }
+    component "engine.Script" version=1 { script "game.demo.DamageIndicator" enabled=true {} }
   }
   node "d6300000000000000000000000000103" name="Camera" enabled=true layers=1 {
     transform { position=[0, 0] rotation=0 scale=[1, 1] }

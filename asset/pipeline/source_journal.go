@@ -163,10 +163,7 @@ func (p *Pipeline) requireWritableSources() error {
 	return p.requireNoPendingSourceRecovery()
 }
 
-// CheckSourceRecovery waits for this pipeline's active source transaction and
-// rejects a pending journal without modifying it. It is a point-in-time check,
-// not a lock across subsequent reads or a guard against external processes.
-// Callers collecting multiple inputs must also validate their exact preimages.
+// CheckSourceRecovery waits for active transactions and rejects pending journals; it is not a lasting lock, so callers must verify input preimages.
 func (p *Pipeline) CheckSourceRecovery() error {
 	if p == nil {
 		return errors.New("source recovery check needs an active pipeline")
@@ -176,12 +173,7 @@ func (p *Pipeline) CheckSourceRecovery() error {
 	return p.requireNoPendingSourceRecovery()
 }
 
-// GuardSourceWrite serializes an ordinary editor save with this pipeline's
-// source transactions and refuses the save while a recovery journal is
-// pending. The callback must only perform its file preimage check and write;
-// it must not call back into Pipeline. Notifications and imports run after the
-// callback returns. Other/older processes and external editors do not share
-// this mutex, so this is not an atomic CAS or a universal filesystem lock.
+// GuardSourceWrite rejects pending recovery and serializes local saves; its callback only checks/writes, cannot reenter Pipeline, and external writers are not locked.
 func (p *Pipeline) GuardSourceWrite(write func() error) error {
 	if p == nil || write == nil {
 		return errors.New("source write needs an active pipeline and callback")
@@ -192,6 +184,23 @@ func (p *Pipeline) GuardSourceWrite(write func() error) error {
 		return err
 	}
 	return write()
+}
+
+// GuardAssetSourceWrite checks an existing asset's identity and write access under
+// the same lock as its source write. The callback must not reenter the pipeline.
+func (p *Pipeline) GuardAssetSourceWrite(rel string, id ids.AssetID, write func() error) error {
+	if write == nil {
+		return errors.New("asset source write requires a callback")
+	}
+	return p.GuardSourceWrite(func() error {
+		if p.shared || p.mode == MetaReadOnly {
+			return errors.New("asset index is read-only")
+		}
+		if current, ok := p.lookup(rel); !ok || current != id {
+			return fmt.Errorf("asset identity changed: %s", rel)
+		}
+		return write()
+	})
 }
 
 func startSourceJournal(root *os.Root, edits []SourceEdit, back bool) (*sourceJournal, error) {
@@ -598,8 +607,7 @@ func RestoreSourceRecovery(prj *project.Project) error {
 	return restoreSourceRecovery(prj, nil)
 }
 
-// checkpoint is an internal per-call test seam; ordinary recovery always
-// passes nil and still requires the caller's explicit action.
+// restoreSourceRecovery's checkpoint is test-only; ordinary recovery still requires explicit action.
 func restoreSourceRecovery(prj *project.Project, checkpoint func(stage, rel string)) error {
 	if prj == nil {
 		return errors.New("source recovery needs a project")

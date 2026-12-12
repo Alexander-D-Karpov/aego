@@ -1,21 +1,175 @@
 {
   "version": 1,
   "componentID": "physics.CapsuleCollider2D",
-  "demoID": "physics.CapsuleCollider2D.bounce",
+  "demoID": "physics.CapsuleCollider2D.seam",
   "documentID": "physics.CapsuleCollider2D",
   "scene": "physics.CapsuleCollider2D/try",
-  "identity": "db38c497bb99b8da82df07ace2c5eaa00e7569e3b35593d471f466a31f1eefbb",
-  "dependencies": ["ae900000000000000000000000000010", "ae900000000000000000000000000d00"],
-  "editableFields": ["physics.CapsuleCollider2D.Restitution"],
-  "actions": [{
-    "id": "bounce-on-contact", "field": "physics.CapsuleCollider2D.Restitution", "value": 1,
-    "expected": [{"observable": "physics.CapsuleCollider2D.Restitution", "equals": 1, "changes": true}],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "d3c9626797ca15fece7215d52fd86c758f2c2e1c46176e3b6949ba24c2f1c844",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "ae900000000000000000000000000d00"
+  ],
+  "editableFields": [
+    "physics.CapsuleCollider2D.Offset",
+    "physics.CapsuleCollider2D.IsTrigger",
+    "physics.CapsuleCollider2D.Friction",
+    "physics.CapsuleCollider2D.Restitution",
+    "physics.CapsuleCollider2D.Density",
+    "physics.CapsuleCollider2D.Length",
+    "physics.CapsuleCollider2D.Radius"
+  ],
+  "actions": [
+    {
+      "id": "shift-center",
+      "field": "physics.CapsuleCollider2D.Offset",
+      "value": [
+        0.35,
+        0
+      ],
+      "expected": [
+        {
+          "observable": "physics.CapsuleCollider2D.Offset",
+          "equals": [
+            0.35,
+            0
+          ],
+          "changes": true,
+          "tolerance": 1e-06
+        },
+        {
+          "observable": "physics.CapsuleCollider2D.Physics.CenterX",
+          "equals": 0.35,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "fall-through-floor",
+      "field": "physics.CapsuleCollider2D.IsTrigger",
+      "value": true,
+      "expected": [
+        {
+          "observable": "physics.CapsuleCollider2D.IsTrigger",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "physics.CapsuleCollider2D.Physics.VelocityY",
+          "equals": 15,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "slide-on-impact",
+      "field": "physics.CapsuleCollider2D.Friction",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "physics.CapsuleCollider2D.Friction",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "physics.CapsuleCollider2D.Physics.VelocityX",
+          "equals": 6,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "bounce-on-impact",
+      "field": "physics.CapsuleCollider2D.Restitution",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "physics.CapsuleCollider2D.Restitution",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "physics.CapsuleCollider2D.Physics.VelocityY",
+          "equals": -15,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "double-density",
+      "field": "physics.CapsuleCollider2D.Density",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "physics.CapsuleCollider2D.Density",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "physics.CapsuleCollider2D.Physics.Mass",
+          "equals": 2.285309649148734,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "lengthen-runner",
+      "field": "physics.CapsuleCollider2D.Length",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "physics.CapsuleCollider2D.Length",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "physics.CapsuleCollider2D.Physics.Mass",
+          "equals": 1.462654824574367,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "thicken-caps",
+      "field": "physics.CapsuleCollider2D.Radius",
+      "value": 0.55,
+      "expected": [
+        {
+          "observable": "physics.CapsuleCollider2D.Radius",
+          "equals": 0.55,
+          "changes": true,
+          "tolerance": 1e-06
+        },
+        {
+          "observable": "physics.CapsuleCollider2D.Physics.Mass",
+          "equals": 1.5003317777109126,
+          "tolerance": 0.02
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Capsule collider bounce", "description": "The visible horizontal capsule moves toward the floor with gravity off. At Restitution 0 it stops on contact.", "input": "Change Restitution from 0 to 1 to make the same collision bounce. Reset restores the original contact."},
-    "ru": {"title": "Отскок коллайдера-капсулы", "description": "Видимая горизонтальная капсула движется к полу при выключенной гравитации. При Restitution 0 она останавливается при столкновении.", "input": "Измените Restitution с 0 на 1, чтобы капсула отскочила при том же столкновении. «Сброс» вернёт исходное столкновение."}
+    "en": {
+      "title": "Run a capsule over a raised seam",
+      "description": "Press G to cross the raised seam and enter the sloping corridor. Compare Length and Radius against the clearance.",
+      "input": "The first impact tests friction and restitution. Enable Is Trigger to pass through the floor. Increase Density and press I to compare the same impulse on a heavier body."
+    },
+    "ru": {
+      "title": "Капсула на стыке платформ",
+      "description": "Нажмите G, чтобы пересечь выступ и войти в коридор. Сравните длину и радиус с высотой прохода.",
+      "input": "Первый удар показывает трение и упругость. Включите Is Trigger, чтобы пройти сквозь пол. Увеличьте плотность и нажмите I, чтобы сравнить действие одного импульса на тела разной массы."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  },
+  "warmupFrames": 6
 }

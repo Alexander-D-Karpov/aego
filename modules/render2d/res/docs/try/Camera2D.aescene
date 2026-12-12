@@ -7,9 +7,9 @@ scene version=1 {
     }
     component "engine.Camera2D" version=1 {
       zoom=32
-      viewport=[0, 0, 1, 1]
+      viewport=[0, 0, 0.78, 1]
       mask=-1
-      order=0
+      order=2
       clear=true
       clearColor=#111827ff
       scale=fitVirtual
@@ -36,7 +36,7 @@ scene version=1 {
       filter=nearest
     }
   }
-  node "d4000000000000000000000000000003" name="B" enabled=true layers=1 {
+  node "d4000000000000000000000000000003" name="B" enabled=true layers=2 {
     transform {
       position=[-3, 0]
       rotation=0
@@ -44,7 +44,7 @@ scene version=1 {
     }
     component "engine.SpriteRenderer" version=1 {
       sprite=asset("ae900000000000000000000000000010")
-      layer=0
+      layer=1
       order=0
       tint=#f59e0bff
       origin=[0.5, 0.5]
@@ -74,7 +74,7 @@ scene version=1 {
       filter=nearest
     }
   }
-  node "d4000000000000000000000000000005" name="D" enabled=true layers=1 {
+  node "d4000000000000000000000000000005" name="D" enabled=true layers=2 {
     transform {
       position=[3, 0]
       rotation=0
@@ -82,7 +82,7 @@ scene version=1 {
     }
     component "engine.SpriteRenderer" version=1 {
       sprite=asset("ae900000000000000000000000000010")
-      layer=0
+      layer=1
       order=0
       tint=#3b82f6ff
       origin=[0.5, 0.5]
@@ -111,5 +111,73 @@ scene version=1 {
       blend=premultiplied
       filter=nearest
     }
+  }
+  node "d4000000000000000000000000000007" name="Overview" {
+    transform { position=[-3,0] }
+    component "engine.Camera2D" { zoom=14 scale=fitVirtual virtual=[640,360] order=0 clear=true clearColor=#523966ff active=true }
+  }
+  node "d4000000000000000000000000000100" name="Grid -15, 0 (1)" {
+    transform { position=[-15,0] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[0.025,16] order=-3 }
+  }
+  node "d4000000000000000000000000000101" name="Grid -12, 0 (2)" {
+    transform { position=[-12,0] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[0.025,16] order=-3 }
+  }
+  node "d4000000000000000000000000000102" name="Grid -9, 0 (3)" {
+    transform { position=[-9,0] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[0.025,16] order=-3 }
+  }
+  node "d4000000000000000000000000000103" name="Grid -6, 0 (4)" {
+    transform { position=[-6,0] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[0.025,16] order=-3 }
+  }
+  node "d4000000000000000000000000000104" name="Grid -3, 0 (5)" {
+    transform { position=[-3,0] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[0.025,16] order=-3 }
+  }
+  node "d4000000000000000000000000000105" name="Grid 0, 0 (6)" {
+    transform { position=[0,0] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[0.025,16] order=-3 }
+  }
+  node "d4000000000000000000000000000106" name="Grid 3, 0 (7)" {
+    transform { position=[3,0] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[0.025,16] order=-3 }
+  }
+  node "d4000000000000000000000000000107" name="Grid 6, 0 (8)" {
+    transform { position=[6,0] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[0.025,16] order=-3 }
+  }
+  node "d4000000000000000000000000000108" name="Grid 9, 0 (9)" {
+    transform { position=[9,0] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[0.025,16] order=-3 }
+  }
+  node "d4000000000000000000000000000109" name="Grid 12, 0 (10)" {
+    transform { position=[12,0] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[0.025,16] order=-3 }
+  }
+  node "d400000000000000000000000000010a" name="Grid 15, 0 (11)" {
+    transform { position=[15,0] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[0.025,16] order=-3 }
+  }
+  node "d400000000000000000000000000010b" name="Grid 0, -6 (12)" {
+    transform { position=[0,-6] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[32,0.025] order=-3 }
+  }
+  node "d400000000000000000000000000010c" name="Grid 0, -3 (13)" {
+    transform { position=[0,-3] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[32,0.025] order=-3 }
+  }
+  node "d400000000000000000000000000010d" name="Grid 0, 0 (14)" {
+    transform { position=[0,0] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[32,0.025] order=-3 }
+  }
+  node "d400000000000000000000000000010e" name="Grid 0, 3 (15)" {
+    transform { position=[0,3] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[32,0.025] order=-3 }
+  }
+  node "d400000000000000000000000000010f" name="Grid 0, 6 (16)" {
+    transform { position=[0,6] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") tint=#4a575fff size=[32,0.025] order=-3 }
   }
 }

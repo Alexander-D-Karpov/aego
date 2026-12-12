@@ -1,0 +1,30 @@
+package cachefield
+
+import (
+	"aego/noise"
+	"aego/tiles"
+)
+
+// Map the ore exposed inside the survey frame at cell centers.
+script Deposits {
+	@export
+	var Profile AssetRef<NoiseProfile>
+
+	@persist
+	var surveyed bool
+
+	func Ready() {
+		if surveyed {
+			return
+		}
+		for y := -4; y < 4; y++ {
+			for x := -8; x < 8; x++ {
+				mineral := tiles.GetIntGrid(node, x, y)
+				if mineral == 3 || (mineral == 0 && noise.SampleCell2(Profile, x, y, Vec2{0.5, 0.5}) >= 0.51) {
+					tiles.SetCell(node, x, y, 1, 0)
+				}
+			}
+		}
+		surveyed = true
+	}
+}

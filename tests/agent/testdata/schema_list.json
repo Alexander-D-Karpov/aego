@@ -79,6 +79,78 @@
       "doc": "Lighting and output policy for a camera. An empty camera applies to the current output; overlapping environments are an error."
     },
     {
+      "name": "tiles.Tilemap2D",
+      "kind": "component",
+      "display": "Tilemap 2D",
+      "category": "Tiles",
+      "owner": "tiles",
+      "doc": "Sparse 32x32 chunked 2D tilemap layer."
+    },
+    {
+      "name": "tiles.TilemapCollider2D",
+      "kind": "component",
+      "display": "Tilemap Collider 2D",
+      "category": "Tiles",
+      "owner": "tiles",
+      "doc": "Generates merged convex and chain collision shapes from Tilemap2D cells."
+    },
+    {
+      "name": "tiles.PolygonMesh2D",
+      "kind": "component",
+      "display": "Polygon Mesh 2D",
+      "category": "Tiles",
+      "owner": "tiles",
+      "doc": "Authored 2D polygon geometry with stable vertex IDs and optional convex collision decomposition."
+    },
+    {
+      "name": "tiles.SplineMesh2D",
+      "kind": "component",
+      "display": "Spline Mesh 2D",
+      "category": "Tiles",
+      "owner": "tiles",
+      "doc": "Ribbon mesh and matching collision quads generated along a 2D Bezier curve."
+    },
+    {
+      "name": "tiles.SceneInstance",
+      "kind": "component",
+      "display": "Scene Instance",
+      "category": "Levels",
+      "owner": "tiles",
+      "doc": "Mounts another scene asset inside a level instance namespace with independent loading and visited state."
+    },
+    {
+      "name": "tiles.Portal2D",
+      "kind": "component",
+      "display": "Portal 2D",
+      "category": "Levels",
+      "owner": "tiles",
+      "doc": "Connects the current level to a target scene and spawn point."
+    },
+    {
+      "name": "tiles.SpawnPoint2D",
+      "kind": "component",
+      "display": "Spawn Point 2D",
+      "category": "Levels",
+      "owner": "tiles",
+      "doc": "Named entry point for portals and level starts."
+    },
+    {
+      "name": "tiles.StreamingArea2D",
+      "kind": "component",
+      "display": "Streaming Area 2D",
+      "category": "Levels",
+      "owner": "tiles",
+      "doc": "Defines a spatial region with load/unload hysteresis for level streaming."
+    },
+    {
+      "name": "tiles.NavAgent2D",
+      "kind": "component",
+      "display": "Nav Agent 2D",
+      "category": "Navigation",
+      "owner": "tiles",
+      "doc": "Follows paths on tile grids or polygon navigation meshes and sends movement intents to the motion receiver."
+    },
+    {
       "name": "engine.Camera3D",
       "kind": "component",
       "display": "Camera 3D",
@@ -341,6 +413,13 @@
       "category": "Effects",
       "owner": "particles",
       "doc": "Emits visual sprites from a bounded CPU pool. World-space particles stay at their birth location when the emitter moves."
+    },
+    {
+      "name": "noise.NoiseProfile",
+      "kind": "data",
+      "display": "Noise Profile",
+      "owner": "noise",
+      "doc": "Parameters of a deterministic CPU noise field."
     },
     {
       "name": "audio.AudioEvent",

@@ -4,18 +4,251 @@
   "demoID": "camera.CameraZone2D.zone-zoom",
   "documentID": "camera.CameraZone2D",
   "scene": "camera.CameraZone2D/try",
-  "identity": "9e57e7f67dbb79df3b958bed587cfc50da4de74be06c740315b403d5c9eb3430",
-  "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["camera.CameraZone2D.Zoom"],
-  "actions": [{
-    "id": "zoom-active-zone", "field": "camera.CameraZone2D.Zoom", "value": 140,
-    "expected": [{"observable": "camera.CameraZone2D.Zoom", "equals": 140, "changes": true}],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "bfa844857056c63f1e4dd2e498e1f09eb1365b164dc45d09ead8ac71923f3a48",
+  "dependencies": [
+    "ae900000000000000000000000000010"
+  ],
+  "editableFields": [
+    "camera.CameraZone2D.Zoom",
+    "camera.CameraZone2D.Priority",
+    "camera.CameraZone2D.Target",
+    "camera.CameraZone2D.Camera",
+    "camera.CameraZone2D.Area",
+    "camera.CameraZone2D.UseBounds",
+    "camera.CameraZone2D.Bounds"
+  ],
+  "actions": [
+    {
+      "id": "zoom-active-zone",
+      "field": "camera.CameraZone2D.Zoom",
+      "value": 140,
+      "expected": [
+        {
+          "observable": "camera.CameraZone2D.Zoom",
+          "equals": 140,
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraZone2D.Camera.Zoom",
+          "equals": 140,
+          "changes": true
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "prefer-east",
+      "field": "camera.CameraZone2D.Priority",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "camera.CameraZone2D.Priority",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraZone2D.Camera.ActiveName",
+          "equals": "East shot",
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "track-beacon",
+      "field": "camera.CameraZone2D.Target",
+      "value": "d5100000000000000000000000000003",
+      "expected": [
+        {
+          "observable": "camera.CameraZone2D.Target",
+          "equals": "d5100000000000000000000000000003",
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraZone2D.Camera.ActiveName",
+          "equals": "East shot",
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "use-wide-camera",
+      "field": "camera.CameraZone2D.Camera",
+      "value": "d5100000000000000000000000000005",
+      "expected": [
+        {
+          "observable": "camera.CameraZone2D.Camera",
+          "equals": "d5100000000000000000000000000005",
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraZone2D.Camera.ActiveName",
+          "equals": "Wide shot",
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "move-trigger",
+      "field": "camera.CameraZone2D.Area",
+      "value": [
+        3,
+        3,
+        2,
+        2
+      ],
+      "expected": [
+        {
+          "observable": "camera.CameraZone2D.Area",
+          "equals": [
+            3,
+            3,
+            2,
+            2
+          ],
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraZone2D.Camera.ActiveName",
+          "equals": "East shot",
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "release-bounds",
+      "field": "camera.CameraZone2D.UseBounds",
+      "value": false,
+      "expected": [
+        {
+          "observable": "camera.CameraZone2D.UseBounds",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraZone2D.Camera.CenterX",
+          "equals": -2,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "frame-east",
+      "field": "camera.CameraZone2D.Bounds",
+      "value": [
+        4,
+        -1,
+        2,
+        2
+      ],
+      "expected": [
+        {
+          "observable": "camera.CameraZone2D.Bounds",
+          "equals": [
+            4,
+            -1,
+            2,
+            2
+          ],
+          "changes": true
+        },
+        {
+          "observable": "camera.CameraZone2D.Camera.CenterX",
+          "equals": 5,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "enter-east",
+      "inputs": [
+        {
+          "keys": [
+            "O"
+          ],
+          "frames": 4
+        }
+      ],
+      "expected": [
+        {
+          "observable": "camera.CameraZone2D.Camera.ActiveName",
+          "equals": "East shot",
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "leave-zones",
+      "inputs": [
+        {
+          "keys": [
+            "P"
+          ],
+          "frames": 4
+        }
+      ],
+      "expected": [
+        {
+          "observable": "camera.CameraZone2D.Camera.ActiveName",
+          "equals": "Wide shot",
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "return-to-crossing",
+      "inputs": [
+        {
+          "keys": [
+            "P"
+          ],
+          "frames": 4
+        },
+        {
+          "keys": [
+            "I"
+          ],
+          "frames": 4
+        }
+      ],
+      "expected": [
+        {
+          "observable": "camera.CameraZone2D.Camera.ActiveName",
+          "equals": "West shot",
+          "changes": false
+        },
+        {
+          "observable": "node:Courier:Node.X",
+          "equals": 1,
+          "changes": true
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Zoom inside a camera zone", "description": "The target is inside the purple zone, so its virtual camera uses the zone's Zoom.", "input": "Change Zoom from 70 to 140 to zoom in while the target remains in the zone. Reset restores 70."},
-    "ru": {"title": "Масштаб в зоне камеры", "description": "Цель находится внутри фиолетовой зоны, поэтому виртуальная камера использует масштаб зоны.", "input": "Измените Zoom с 70 на 140, чтобы приблизить изображение, пока цель находится в зоне. Сброс вернёт 70."}
+    "en": {
+      "title": "Direct two overlapping camera zones",
+      "description": "The orange courier starts where two gantries overlap. The west zone wins by priority and frames the central crossing. The east shot covers the blue gantry.",
+      "input": "Click the game. O moves to the east gantry, P to the beacon outside both zones, and I back to the crossing. Lower Priority to 1 to let the east shot win there. Change Target, Camera or Area to redirect the shot. Try Zoom 140, then disable Use Bounds or move Bounds to shift the frame."
+    },
+    "ru": {
+      "title": "Две перекрывающиеся зоны камеры",
+      "description": "Оранжевый курьер начинает на пересечении двух мостков. Западная зона выигрывает по приоритету и показывает центр перехода. Восточная камера смотрит на голубой мосток.",
+      "input": "Щёлкните по игре. O переносит курьера на восточный мосток, P — к маяку вне обеих зон, I — обратно на пересечение. Уменьшите Priority до 1, чтобы здесь выиграла восточная камера. Измените Target, Camera или Area для смены кадра. Попробуйте Zoom 140, затем выключите Use Bounds или сдвиньте Bounds."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
 }

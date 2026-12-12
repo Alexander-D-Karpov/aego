@@ -1,6 +1,9 @@
 package savegame
 
 import (
+	"fmt"
+
+	"aego/contracts/persistence"
 	"aego/contracts/scriptevents"
 	"aego/core/ids"
 	"aego/core/log"
@@ -20,6 +23,13 @@ func (s *Service) warn(msg string, fields ...log.Field) {
 }
 
 func (s *Service) Apply(doc *save.Doc) error {
+	if err := s.prepareSections(doc); err != nil {
+		return err
+	}
+	return s.applyPrepared(doc)
+}
+
+func (s *Service) applyPrepared(doc *save.Doc) error {
 	sc := s.scene
 	for _, id := range doc.Destroyed {
 		if h := sc.Handle(id); !h.IsZero() && sc.IsAlive(h) {
@@ -62,25 +72,35 @@ func (s *Service) Apply(doc *save.Doc) error {
 		s.applyContent(h, b)
 	}
 	for _, p := range spawned {
-		s.applyContent(p.h, p.n)
-		for _, c := range p.n.Blocks {
-			if c.Head != "node" {
-				continue
-			}
-			h := sc.Find(p.h, c.Label)
-			if h.IsZero() || !sc.IsAlive(h) {
-				s.warn("a saved child is not in its prefab", log.F("path", c.Label))
-				continue
-			}
-			s.applyContent(h, c)
-		}
+		s.applySpawnContent(p)
 	}
 	s.m.global.Fields = cloneFields(doc.Global)
-	s.loadSections(doc)
+	s.loadingSlot = true
+	err := s.loadSections(doc)
+	s.loadingSlot = false
+	if err != nil {
+		return err
+	}
 	s.m.playtime = doc.Meta.Playtime
-	s.emitLoad()
+	s.emitLoad(ids.NodeID{})
 	s.applied = true
 	return nil
+}
+
+func (s *Service) applySpawnContent(p placed) {
+	sc := s.scene
+	s.applyContent(p.h, p.n)
+	for _, c := range p.n.Blocks {
+		if c.Head != "node" {
+			continue
+		}
+		h := sc.Find(p.h, c.Label)
+		if h.IsZero() || !sc.IsAlive(h) {
+			s.warn("a saved child is not in its prefab", log.F("path", c.Label))
+			continue
+		}
+		s.applyContent(h, c)
+	}
 }
 
 func (s *Service) applyContent(h scene.NodeHandle, n *aetext.Node) {
@@ -155,7 +175,28 @@ func (s *Service) applyScript(h scene.NodeHandle, b *aetext.Node) {
 	}
 }
 
-func (s *Service) loadSections(doc *save.Doc) {
+func (s *Service) prepareSections(doc *save.Doc) error {
+	for _, o := range s.m.sections {
+		sec, ok := doc.Section(o.ID)
+		if !ok {
+			continue
+		}
+		if version := o.Section.Version(); sec.Version != version {
+			if err := o.Section.Migrate(sec.Node, sec.Version, version); err != nil {
+				return fmt.Errorf("migrate save section %s: %w", o.ID, err)
+			}
+			sec.Version = version
+		}
+		if validator, ok := o.Section.(persistence.SectionValidator); ok {
+			if err := validator.ValidateSaved(sec.Node); err != nil {
+				return fmt.Errorf("validate save section %s: %w", o.ID, err)
+			}
+		}
+	}
+	return nil
+}
+
+func (s *Service) loadSections(doc *save.Doc) error {
 	known := map[string]bool{}
 	for _, o := range s.m.sections {
 		known[o.ID] = true
@@ -163,14 +204,8 @@ func (s *Service) loadSections(doc *save.Doc) {
 		if !ok {
 			continue
 		}
-		if v := o.Section.Version(); sec.Version != v {
-			if err := o.Section.Migrate(sec.Node, sec.Version, v); err != nil {
-				s.warn("a save section cannot be migrated", log.F("section", o.ID), log.F("err", err.Error()))
-				continue
-			}
-		}
 		if err := o.Section.Load(s.world, save.NewReader(sec.Node, s)); err != nil {
-			s.warn("a save section cannot be loaded", log.F("section", o.ID), log.F("err", err.Error()))
+			return fmt.Errorf("restore save section %s: %w", o.ID, err)
 		}
 	}
 	s.m.unknown = s.m.unknown[:0]
@@ -179,9 +214,10 @@ func (s *Service) loadSections(doc *save.Doc) {
 			s.m.unknown = append(s.m.unknown, sec)
 		}
 	}
+	return nil
 }
 
-func (s *Service) emitLoad() {
+func (s *Service) emitLoad(level ids.NodeID) {
 	sink := s.sink()
 	if sink == nil || s.m.ev.Load == scriptevents.NoEvent {
 		return
@@ -193,7 +229,7 @@ func (s *Service) emitLoad() {
 	sc := s.scene
 	root := sc.Root()
 	for _, h := range sc.PreOrder() {
-		if h != root && sc.IsAlive(h) && l.ListensOn(h, s.m.ev.Load) {
+		if h != root && sc.IsAlive(h) && l.ListensOn(h, s.m.ev.Load) && (level.IsZero() || s.levelOwner(h) == level) {
 			sink.Emit(h, s.m.ev.Load, nil)
 		}
 	}

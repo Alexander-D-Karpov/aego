@@ -73,6 +73,12 @@ func (p *artPanel) deselect() {
 	if p.model == nil {
 		return
 	}
+	p.model.Session.CancelGesture()
+	p.view.selecting = false
+	p.view.selectionPoints = nil
+	p.view.construction = nil
+	p.view.outline = nil
+	p.view.outlineSelection = nil
 	p.report(p.model.Session.SetSelection("none", nil, 0))
 	p.view.refresh = true
 }

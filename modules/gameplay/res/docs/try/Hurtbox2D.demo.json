@@ -4,22 +4,184 @@
   "demoID": "gameplay.Hurtbox2D.damage-multiplier",
   "documentID": "gameplay.Hurtbox2D",
   "scene": "gameplay.Hurtbox2D/try",
-  "identity": "346eb51fee3424144e61f69e3d14634958d511e44cb27034e62c363339327105",
-  "dependencies": ["ae900000000000000000000000000010"],
-  "editableFields": ["gameplay.Hurtbox2D.Multiplier"],
-  "actions": [{
-    "id": "double-damage", "field": "gameplay.Hurtbox2D.Multiplier", "value": 2,
-    "expected": [
-      {"observable": "gameplay.Hurtbox2D.Multiplier", "equals": 2, "changes": true},
-      {"observable": "node:Target:gameplay.Health.Current", "equals": 6, "changes": true},
-      {"observable": "gameplay.Hurtbox2D.Gameplay.Hits", "equals": 1, "changes": true}
-    ],
-    "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
-  }],
+  "identity": "742e148a4485b580ee013e3d1245f88356351ff8fcf46a974c55cb90ec4fcdee",
+  "dependencies": [
+    "ae900000000000000000000000000010"
+  ],
+  "editableFields": [
+    "gameplay.Hurtbox2D.Multiplier",
+    "gameplay.Hurtbox2D.Shape",
+    "gameplay.Hurtbox2D.Area",
+    "gameplay.Hurtbox2D.Active",
+    "gameplay.Hurtbox2D.Health"
+  ],
+  "actions": [
+    {
+      "id": "double-damage",
+      "field": "gameplay.Hurtbox2D.Multiplier",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "gameplay.Hurtbox2D.Multiplier",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 6,
+          "changes": true
+        },
+        {
+          "observable": "node:Partner:gameplay.Health.Current",
+          "equals": 10,
+          "changes": false
+        }
+      ]
+    },
+    {
+      "id": "miss-corner",
+      "field": "gameplay.Hurtbox2D.Shape",
+      "value": 1,
+      "expected": [
+        {
+          "observable": "gameplay.Hurtbox2D.Shape",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 10,
+          "changes": true
+        },
+        {
+          "observable": "node:Partner:gameplay.Health.Current",
+          "equals": 10,
+          "changes": false
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 100,
+        "maxResetDifferencePixels": 99
+      }
+    },
+    {
+      "id": "move-vulnerable-area",
+      "field": "gameplay.Hurtbox2D.Area",
+      "value": [
+        0,
+        -1,
+        2.4,
+        2
+      ],
+      "expected": [
+        {
+          "observable": "gameplay.Hurtbox2D.Area",
+          "equals": [
+            0,
+            -1,
+            2.4,
+            2
+          ],
+          "changes": true
+        },
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 10,
+          "changes": true
+        },
+        {
+          "observable": "node:Partner:gameplay.Health.Current",
+          "equals": 10,
+          "changes": false
+        }
+      ]
+    },
+    {
+      "id": "disable-hurtbox",
+      "field": "gameplay.Hurtbox2D.Active",
+      "value": false,
+      "expected": [
+        {
+          "observable": "gameplay.Hurtbox2D.Active",
+          "equals": false,
+          "changes": true
+        },
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 10,
+          "changes": true
+        },
+        {
+          "observable": "node:Partner:gameplay.Health.Current",
+          "equals": 10,
+          "changes": false
+        }
+      ]
+    },
+    {
+      "id": "route-hit-to-partner",
+      "field": "gameplay.Hurtbox2D.Health",
+      "value": "d6200000000000000000000000000104",
+      "expected": [
+        {
+          "observable": "gameplay.Hurtbox2D.Health",
+          "equals": "d6200000000000000000000000000104",
+          "changes": true
+        },
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 10,
+          "changes": true
+        },
+        {
+          "observable": "node:Partner:gameplay.Health.Current",
+          "equals": 8,
+          "changes": true
+        }
+      ]
+    },
+    {
+      "id": "strike-right-guard",
+      "keys": [
+        "R"
+      ],
+      "frames": 5,
+      "expected": [
+        {
+          "observable": "node:Target:gameplay.Health.Current",
+          "equals": 7,
+          "changes": true
+        },
+        {
+          "observable": "gameplay.Hurtbox2D.Gameplay.Hits",
+          "equals": 2,
+          "changes": true
+        }
+      ]
+    }
+  ],
   "reset": "reset",
   "languages": {
-    "en": {"title": "Scale damage with a hurtbox", "description": "The red attack deals 2 base damage where it overlaps the green target. Multiplier 0 prevents that hit from reducing its 10 health points.", "input": "Set Multiplier to 2. The scene restarts and the real hit deals 4 damage: the target has 6 health points and turns orange. Reset restores the zero multiplier."},
-    "ru": {"title": "Множитель урона хёртбокса", "description": "Красная атака наносит 2 единицы базового урона при пересечении с зелёной целью. Multiplier 0 не даёт удару уменьшить её 10 очков здоровья.", "input": "Установите Multiplier в 2. Сцена перезапустится, и настоящий удар нанесёт 4 единицы урона: у цели останется 6 очков здоровья, и она станет оранжевой. «Сброс» вернёт нулевой множитель."}
+    "en": {
+      "title": "Which target takes the hit?",
+      "description": "The red attack catches the corner of the left target’s rectangular hurtbox. Each target turns orange when its own health drops.",
+      "input": "Switch Shape to circle or move Area to the right to avoid the hit. Double Multiplier to deal four damage. Disable Active to protect the target, or use the Health picker to send the damage to Partner. Click the game and press R to strike the blue guard. Its half-strength hit goes to the same owner."
+    },
+    "ru": {
+      "title": "Кому достанется удар?",
+      "description": "Красная атака задевает угол прямоугольного хёртбокса левой цели. Каждая цель становится оранжевой, когда теряет здоровье.",
+      "input": "Выберите круг в Shape или сдвиньте Area вправо, чтобы избежать удара. Удвойте Multiplier для четырёх единиц урона. Отключите Active для защиты или выберите Partner в поле Health, чтобы перенаправить ему урон. Щёлкните в игре и нажмите R, чтобы ударить голубой щиток. Его половина урона достанется тому же владельцу."
+    }
   },
-  "environments": {"native": {"mode": "runtime"}, "chromium": {"mode": "runtime"}, "firefox": {"mode": "runtime"}}
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
 }

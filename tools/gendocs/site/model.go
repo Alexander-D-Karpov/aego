@@ -50,8 +50,9 @@ type DemoText struct {
 }
 
 type DemoInfo struct {
-	DemoID    string              `json:"demoID"`
-	Languages map[string]DemoText `json:"languages"`
+	AuthorTools []struct{ ID, Label string } `json:"authorTools,omitempty"`
+	DemoID      string                       `json:"demoID"`
+	Languages   map[string]DemoText          `json:"languages"`
 }
 
 type TrySource struct {

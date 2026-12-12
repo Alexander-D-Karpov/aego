@@ -155,8 +155,7 @@ func TestStreamPreviewSeekRejectsExhaustedGenerationAndStaleWork(t *testing.T) {
 	if err := m.SeekPreviewStream(100); err != nil {
 		t.Fatal(err)
 	}
-	// Simulate a newer accepted operation before the asynchronous result is
-	// delivered, including the case where its feeder was already primed.
+	// Simulate a newer operation before the async result arrives, even if its feeder is primed.
 	m.bumpPreviewEpoch()
 	waitStreamSeek(t, m, func() bool { return !m.PreviewStreamSeekPending() })
 	if m.preview != old || !mx.Live(old) || m.streamSeek.pending != nil {

@@ -100,8 +100,13 @@ func (p *artPanel) Draw(f *services.Frame, area mathx.Rect) {
 	label := i18n.Tr("editor.art.deselect", "Deselect")
 	x := row.X + 4*(buttonW+4)
 	deselect := mathx.Rect{X: x, Y: row.Y, W: min(max(0, row.X+row.W-x), max(72, ui.TextSize(label).X+16)), H: row.H}
-	if artButton(ui, "deselect", deselect, label) {
+	hasSelection := s.Selection != nil || v.selecting || len(v.construction) > 0
+	if hasSelection && artButton(ui, "deselect", deselect, label) {
 		p.deselect()
+	} else if !hasSelection {
+		ui.Rect(deselect, ui.Theme.Panel)
+		ui.Outline(deselect, ui.Theme.Border)
+		ui.TextIn(deselect, label, ui.Theme.TextDim, core.AlignCenter)
 	}
 	widgets.Tooltip(ui, ui.ID("deselect"), i18n.Tr("editor.art.deselect_shortcut", "Deselect (Ctrl/Cmd+D)"))
 	if p.inlineTools() {
@@ -129,8 +134,9 @@ func (p *artPanel) Draw(f *services.Frame, area mathx.Rect) {
 			p.toolKeyboard(ui, editable)
 		}
 		if ui.KeyPressed(input.KeyEscape) && !ui.AnyPopup() {
-			pending := info.Gesture || v.selecting || v.pickOnce
+			pending := (info.Gesture && v.localGesture) || v.selecting || v.pickOnce
 			v.cancelOneShotPicker()
+			v.localGesture = false
 			s.CancelGesture()
 			v.construction = nil
 			v.selecting = false
@@ -172,7 +178,8 @@ func (p *artPanel) Draw(f *services.Frame, area mathx.Rect) {
 		}
 	}
 	// Finish a stroke even when the pointer leaves the panel or focus changes.
-	if !f.Focused && (info.Gesture || v.selecting) {
+	if !f.Focused && ((info.Gesture && v.localGesture) || v.selecting) {
+		v.localGesture = false
 		s.CancelGesture()
 		v.construction = nil
 		v.selecting = false
@@ -259,6 +266,7 @@ func (p *artPanel) canvas(f *services.Frame, r mathx.Rect) {
 	}
 	ui, v, s := f.UI, p.view, p.model.Session
 	if len(v.construction) != 0 && v.constructionTool != v.tool {
+		v.localGesture = false
 		s.CancelGesture()
 		v.construction = nil
 		v.refresh = true
@@ -302,7 +310,7 @@ func (p *artPanel) canvas(f *services.Frame, r mathx.Rect) {
 		}
 		v.panDragging = false
 	}
-	if space && !v.panDragging && !info.Gesture && !v.selecting && len(v.construction) == 0 && ui.MouseOver(panID, r) && ui.MousePressed(input.MouseLeft) {
+	if space && !v.panDragging && !(info.Gesture && v.localGesture) && !v.selecting && len(v.construction) == 0 && ui.MouseOver(panID, r) && ui.MousePressed(input.MouseLeft) {
 		v.panDragging = true
 		ui.CaptureMouse(panID)
 	}
@@ -354,6 +362,7 @@ func (p *artPanel) canvas(f *services.Frame, r mathx.Rect) {
 		default:
 			names := []string{"pencil", "eraser", "", "line", "rectangle", "ellipse", "gradient"}
 			if v.tool >= 0 && v.tool < len(names) {
+				v.localGesture = true
 				err := s.BeginGesture(names[v.tool], point, brush, v.filled)
 				p.report(err)
 				if err == nil {
@@ -365,6 +374,7 @@ func (p *artPanel) canvas(f *services.Frame, r mathx.Rect) {
 	}
 	if len(v.construction) != 0 {
 		if ui.MousePressed(input.MouseRight) || !s.Info().Gesture {
+			v.localGesture = false
 			s.CancelGesture()
 			v.construction = nil
 			v.refresh = true
@@ -374,13 +384,14 @@ func (p *artPanel) canvas(f *services.Frame, r mathx.Rect) {
 		} else if ui.MouseDelta() != (mathx.Vec2{}) {
 			p.previewConstruction(point)
 		}
-	} else if s.Info().Gesture {
+	} else if s.Info().Gesture && v.localGesture {
 		if ui.MouseDown(input.MouseLeft) {
 			if ui.MouseDelta() != (mathx.Vec2{}) {
 				p.report(s.MoveGesture([]image.Point{point}))
 				v.refresh = true
 			}
 		} else {
+			v.localGesture = false
 			p.report(s.EndGesture())
 			ui.ReleaseMouse()
 			v.refresh = true

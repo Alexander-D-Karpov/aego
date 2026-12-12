@@ -42,7 +42,7 @@ func (f *ViewFrame) submitMesh(d *mesh.Draw) {
 	if d.Blend == sprite.BlendAdditive || d.Material != nil && d.Material.Blend() == shader.BlendAdditive {
 		f.hasAdditive = true
 	}
-	if !r.meshes.PushOrdered(d, f.cam, r.White(), r.defSampler, f.submission, f.view.ZMin, f.view.ZMax) {
+	if !r.meshes.PushOrdered(d, f.cam, r.white, r.defSampler, f.submission, f.view.ZMin, f.view.ZMax) {
 		r.stats.Dropped++
 		f.warnBudget()
 		return

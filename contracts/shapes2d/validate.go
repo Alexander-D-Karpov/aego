@@ -45,7 +45,7 @@ func ValidateContour(points []mathx.Vec2, closed bool) error {
 			continue
 		}
 		a, b, c := points[(i+len(points)-1)%len(points)], points[i], points[(i+1)%len(points)]
-		if shapeOrient(a, b, c) == 0 &&
+		if Orientation(a, b, c) == 0 &&
 			(float64(a.X)-float64(b.X))*(float64(c.X)-float64(b.X))+(float64(a.Y)-float64(b.Y))*(float64(c.Y)-float64(b.Y)) > 0 {
 			return errors.New("adjacent shape edges overlap")
 		}
@@ -56,7 +56,7 @@ func ValidateContour(points []mathx.Vec2, closed bool) error {
 		o := points[0]
 		area := 0.0
 		for i := 1; i+1 < len(points); i++ {
-			area += shapeOrient(o, points[i], points[i+1])
+			area += Orientation(o, points[i], points[i+1])
 		}
 		if area == 0 {
 			return errors.New("closed shape has zero area")
@@ -65,12 +65,13 @@ func ValidateContour(points []mathx.Vec2, closed bool) error {
 	return nil
 }
 
-func shapeOrient(a, b, c mathx.Vec2) float64 {
+// Orientation returns the signed double area of triangle ABC in local coordinates.
+func Orientation(a, b, c mathx.Vec2) float64 {
 	return (float64(b.X)-float64(a.X))*(float64(c.Y)-float64(a.Y)) - (float64(b.Y)-float64(a.Y))*(float64(c.X)-float64(a.X))
 }
 
 func shapeSegmentsMeet(a, b, c, d mathx.Vec2) bool {
-	abc, abd, cda, cdb := shapeOrient(a, b, c), shapeOrient(a, b, d), shapeOrient(c, d, a), shapeOrient(c, d, b)
+	abc, abd, cda, cdb := Orientation(a, b, c), Orientation(a, b, d), Orientation(c, d, a), Orientation(c, d, b)
 	between := func(a, b, p mathx.Vec2) bool {
 		return p.X >= min(a.X, b.X) && p.X <= max(a.X, b.X) && p.Y >= min(a.Y, b.Y) && p.Y <= max(a.Y, b.Y)
 	}

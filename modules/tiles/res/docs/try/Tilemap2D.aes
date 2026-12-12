@@ -1,0 +1,13 @@
+package demo
+
+import (
+    "aego/input"
+    "aego/tiles"
+)
+
+script PlaceKeystone {
+    func Update(dt float) {
+        if input.KeyPressed(input.KeyV) { tiles.SetCell(node, 32, -4, 2, 0) }
+        if input.KeyPressed(input.KeyB) { tiles.SetCell(node, 0, -4, 1, 0) }
+    }
+}

@@ -256,6 +256,15 @@ func layoutConfirm(c *core.Context, message string, buttons []string) confirmLay
 }
 
 func Confirm(c *core.Context, id core.ID, title, message string, buttons ...string) int {
+	return confirm(c, id, title, message, false, false, buttons...)
+}
+
+// ConfirmSafe focuses Cancel, ignores opening-frame keys and supports keyboard selection and Escape.
+func ConfirmSafe(c *core.Context, id core.ID, title, message string, opening bool, buttons ...string) int {
+	return confirm(c, id, title, message, true, opening, buttons...)
+}
+
+func confirm(c *core.Context, id core.ID, title, message string, safe, opening bool, buttons ...string) int {
 	if !c.ModalOpen(id) {
 		return -1
 	}
@@ -268,6 +277,9 @@ func Confirm(c *core.Context, id core.ID, title, message string, buttons ...stri
 	result := -1
 	Label(c, title)
 	scroll := c.ModalScroll()
+	if safe && opening {
+		*scroll = 0
+	}
 	content := float32(len(WrapLines(c, message, l.message.W))) * (th.RowHeight + th.Spacing)
 	*scroll = mathx.Clamp(*scroll, 0, max(float32(0), content-l.message.H))
 	c.PushClip(l.message)
@@ -277,18 +289,52 @@ func Confirm(c *core.Context, id core.ID, title, message string, buttons ...stri
 	if c.MouseOver(c.ID("message-scroll"), l.message) {
 		*scroll = mathx.Clamp(*scroll-c.ScrollY(th.RowHeight*3), 0, max(float32(0), content-l.message.H))
 	}
+	focused, navigated := -1, false
+	if safe && len(buttons) > 0 {
+		for i := range buttons {
+			if c.Focus() == c.IDInt(i) {
+				focused = i
+				break
+			}
+		}
+		if opening || focused < 0 {
+			focused = len(buttons) - 1
+			c.SetFocus(c.IDInt(focused))
+		}
+		if !opening && (c.KeyPressed(input.KeyTab) || c.KeyPressed(input.KeyLeft) || c.KeyPressed(input.KeyRight)) {
+			delta := 1
+			if c.KeyPressed(input.KeyLeft) || c.KeyPressed(input.KeyTab) && c.Mods().Has(input.ModShift) {
+				delta = -1
+			}
+			focused = (focused + delta + len(buttons)) % len(buttons)
+			c.SetFocus(c.IDInt(focused))
+			navigated = true
+		}
+	}
 	for i, r := range l.buttons {
 		if ButtonRect(c, c.IDInt(i), r, Elide(c, buttons[i], max(float32(0), r.W-12))) {
 			result = i
 		}
+		if safe && focused == i {
+			c.Outline(r, th.Accent)
+		}
 	}
-	if result < 0 && len(buttons) > 0 && c.Focus() == 0 {
+	if result < 0 && safe && len(buttons) > 0 && !opening {
+		if c.KeyPressed(input.KeyEscape) {
+			result = len(buttons) - 1
+		} else if !navigated && (c.KeyPressed(input.KeyEnter) || c.KeyPressed(input.KeyKPEnter)) {
+			result = focused
+		}
+	} else if result < 0 && !safe && len(buttons) > 0 && c.Focus() == 0 {
 		if c.KeyPressed(input.KeyEnter) || c.KeyPressed(input.KeyKPEnter) {
 			result = 0
 		}
 		if c.KeyPressed(input.KeyEscape) {
 			result = len(buttons) - 1
 		}
+	}
+	if safe && result >= 0 {
+		c.SetFocus(0)
 	}
 	c.PopID()
 	c.EndModal()

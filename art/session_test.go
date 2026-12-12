@@ -234,3 +234,29 @@ func TestSurfaceChannelsSurviveAlbedoModeAndPaletteChanges(t *testing.T) {
 		t.Fatal("normal render")
 	}
 }
+
+func TestPressureGestureUsesEachSampleAndOneHistoryStep(t *testing.T) {
+	s, _ := sessionForTest(t)
+	brush := Brush{Size: 7, Paint: Paint{Color: Color{R: 255, A: 255}}}
+	if err := s.BeginPressureGesture("pencil", image.Pt(2, 12), brush, false, 0.15); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.MovePressureGesture([]image.Point{{12, 12}, {24, 12}}, []float32{0.15, 1}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.EndGesture(); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		x, y int
+		a    uint8
+	}{{4, 14, 0}, {4, 12, 255}, {20, 14, 255}} {
+		px, err := s.Document.Pixel(s.ActiveCel(), c.x, c.y)
+		if err != nil || px.A != c.a {
+			t.Fatalf("pixel (%d,%d): %+v, %v", c.x, c.y, px, err)
+		}
+	}
+	if s.Info().Undo != 1 {
+		t.Fatal("stroke did not form one history entry")
+	}
+}

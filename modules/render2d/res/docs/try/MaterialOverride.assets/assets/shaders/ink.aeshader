@@ -1,0 +1,20 @@
+#pragma aego abi 1
+#pragma domain sprite
+#include "engine/sprite.glsl"
+#pragma material
+uniform vec4 Ink; // @instance @color @default(1,1,1,1)
+uniform vec4 Channels; // @instance @default(1,1,1,1)
+uniform vec3 Balance; // @instance @default(1,1,1)
+uniform float Flash; // @instance @default(0) @range(0,1)
+uniform vec2 Axis; // @instance @default(1,0)
+uniform int Bands; // @instance @default(1)
+uniform bool Invert; // @instance @default(0)
+#pragma end
+void fragment() {
+    vec4 base = aego_sample();
+    float stripe = fract(dot(aego_uv, Axis) * float(max(1, Bands)));
+    float shade = mix(0.5, 1.0, step(0.28, stripe));
+    vec3 rgb = mix(base.rgb * Balance, Ink.rgb * base.a, Flash * Ink.a);
+    if (Invert) { rgb = base.a - rgb; }
+    aego_out = vec4(rgb * Channels.rgb * shade, base.a) * Channels.a;
+}

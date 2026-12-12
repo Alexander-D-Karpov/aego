@@ -22,16 +22,19 @@ const (
 )
 
 type Clock struct {
-	Real float64
-	Dt   float64
-	Game float64
-	Next uint64
+	Real    float64
+	Dt      float64
+	Game    float64
+	Next    uint64
+	Barrier bool
 }
 
 type Files interface {
 	ReadFile(path string) ([]byte, error)
 	WriteFile(path string, data []byte) error
 }
+
+const maxPendEdges = 4
 
 type state struct {
 	value, fValue              mathx.Vec2
@@ -41,7 +44,7 @@ type state struct {
 	consumed, fConsumed        bool
 	active, release, rawPrev   bool
 	latch, bufLive, inj        bool
-	pend                       [2]uint8
+	pend                       [maxPendEdges]uint8
 	npend                      uint8
 	blockedBy, via, why        int8
 	visit                      uint64
@@ -49,12 +52,15 @@ type state struct {
 }
 
 func (st *state) push(e uint8) {
-	if st.npend < 2 {
+	if st.npend > 0 && st.pend[st.npend-1] == e {
+		return
+	}
+	if int(st.npend) < len(st.pend) {
 		st.pend[st.npend] = e
 		st.npend++
 		return
 	}
-	st.pend[1] = e
+	st.pend[len(st.pend)-1] = e
 }
 
 type injection struct {
@@ -98,6 +104,7 @@ type Service struct {
 	changed   bool
 	frame     uint64
 	fixed     bool
+	barrier   bool
 	mask      mask
 	in        *raw.State
 	clock     Clock
@@ -534,6 +541,35 @@ func (s *Service) interact(st *state, a *Action, rawDown, rp, rr bool) (bool, bo
 }
 
 func (s *Service) post() {
+	if s.clock.Barrier {
+		// Do not accumulate gameplay input edges during a simulation barrier; sync held state when it lifts.
+		s.barrier = true
+		for i := range s.states {
+			st := &s.states[i]
+			st.npend = 0
+			st.pend = [maxPendEdges]uint8{}
+			st.bufLive = false
+			if s.play == nil || !s.play.fixedTrack {
+				st.fDown = st.down
+				st.fValue = st.value
+			}
+		}
+		return
+	}
+	if s.barrier {
+		s.barrier = false
+		for i := range s.states {
+			st := &s.states[i]
+			st.pressed = false
+			st.released = false
+			st.npend = 0
+			st.pend = [maxPendEdges]uint8{}
+			if s.play == nil || !s.play.fixedTrack {
+				st.fDown = st.down
+				st.fValue = st.value
+			}
+		}
+	}
 	n := len(s.cfg.Actions)
 	for i := range s.states {
 		st := &s.states[i]
@@ -560,17 +596,37 @@ func (s *Service) note(i, n, k int) {
 
 func (s *Service) Tick() {
 	s.fixed = true
-	for i := range s.states {
-		st := &s.states[i]
-		st.fPressed, st.fReleased, st.fConsumed = false, false, false
-		if st.npend > 0 {
-			e := st.pend[0]
-			st.pend[0] = st.pend[1]
-			st.npend--
-			st.fPressed, st.fReleased = e == evPress, e == evRelease
+	if r := s.play; r != nil && r.fixedTrack {
+		r.tick++
+		for i := range s.states {
+			st := &s.states[i]
+			st.fPressed, st.fReleased, st.fConsumed = false, false, false
+			st.npend = 0
 		}
-		st.fDown = st.fPressed || (st.down && !st.fReleased)
-		st.fValue = st.value
+		for r.fixedNext < len(r.fixedSamples) && r.fixedSamples[r.fixedNext].frame <= r.tick {
+			x := r.fixedSamples[r.fixedNext]
+			st := &s.states[x.slot]
+			st.fDown, st.fValue, st.fPressed, st.fReleased = x.down, x.v, x.pressed, x.released
+			r.fixedNext++
+		}
+	} else {
+		for i := range s.states {
+			st := &s.states[i]
+			st.fPressed, st.fReleased, st.fConsumed = false, false, false
+			if st.npend > 0 {
+				e := st.pend[0]
+				copy(st.pend[:], st.pend[1:])
+				st.pend[len(st.pend)-1] = 0
+				st.npend--
+				st.fPressed, st.fReleased = e == evPress, e == evRelease
+			}
+			st.fDown = st.fPressed || (st.down && !st.fReleased)
+			st.fValue = st.value
+		}
+	}
+	if r := s.rec; r != nil {
+		r.tick++
+		r.fixedSamples = captureSamples(s.states, r.fixedLast, r.fixedSamples, r.tick, true)
 	}
 }
 

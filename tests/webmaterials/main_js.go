@@ -286,7 +286,7 @@ func run(out *report) {
 	defer g.r.Close()
 	out.Renderer = g.d.Caps().Renderer
 	builtins := map[string]*material.Material{}
-	for _, name := range materialgolden.Stage12aBuiltins {
+	for _, name := range materialgolden.BuiltinReferenceNames {
 		m := g.builtin(name)
 		builtins[name] = m
 		img := g.frame(func(v *render.ViewFrame) { g.draw(v, m, nil) })

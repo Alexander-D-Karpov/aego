@@ -64,17 +64,21 @@ func (e *Edit) RenderRegion(frame ID, dst *image.NRGBA, r image.Rectangle, o Ren
 	return renderRegion(e.work, frame, dst, r, options(o))
 }
 func renderRegion(s *state, frame ID, dst *image.NRGBA, r image.Rectangle, o RenderOptions) error {
+	bounds := image.Rect(0, 0, s.Canvas.Width, s.Canvas.Height)
+	if dst == nil || dst.Bounds() != bounds {
+		return fmt.Errorf("art: composite dimensions mismatch")
+	}
+	return compositeRegion(s, frame, dst, r.Intersect(bounds), o)
+}
+
+// compositeRegion uses canvas coordinates even when the destination is a cropped image.
+func compositeRegion(s *state, frame ID, dst *image.NRGBA, r image.Rectangle, o RenderOptions) error {
 	if _, ok := s.frame(frame); !ok {
 		return fmt.Errorf("art: missing frame")
 	}
 	if !validChannel(o.Channel) {
 		return fmt.Errorf("art: invalid channel")
 	}
-	bounds := image.Rect(0, 0, s.Canvas.Width, s.Canvas.Height)
-	if dst == nil || dst.Bounds() != bounds {
-		return fmt.Errorf("art: composite dimensions mismatch")
-	}
-	r = r.Intersect(bounds)
 	if r.Empty() {
 		return nil
 	}

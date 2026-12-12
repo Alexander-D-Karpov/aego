@@ -13,9 +13,9 @@ import (
 	"aego/scene"
 )
 
-// The example requests a real looped voice at volume zero. The color reads the
+// The example requests a real looped voice at moderate volume. The color reads the
 // audio service's actual SourcePlaying state, not the editable checkbox.
-func TestAudioSourceTryStartsRealSilentVoiceAndResets(t *testing.T) {
+func TestAudioSourceTryStartsLoopAndResets(t *testing.T) {
 	p, err := playground.New()
 	if err != nil {
 		t.Fatal(err)
@@ -44,8 +44,8 @@ func TestAudioSourceTryStartsRealSilentVoiceAndResets(t *testing.T) {
 		sc := a.session.Controller().Scene()
 		h := sc.Find(sc.Root(), "Source")
 		src, ok := scene.Get[audio.AudioSource2D](sc, h)
-		if !ok || src.Clip.ID != asset.BuiltinHum || src.Volume != 0 || !src.Loop {
-			t.Fatal("expected a silent looping builtin source")
+		if !ok || src.Clip.ID != asset.BuiltinHum || src.Volume != 0.2 || !src.Loop {
+			t.Fatal("expected a looping builtin source")
 		}
 		marker, ok := scene.Get[render2d.SpriteRenderer](sc, h)
 		if !ok {
@@ -73,7 +73,7 @@ func TestAudioSourceTryStartsRealSilentVoiceAndResets(t *testing.T) {
 	}
 	src, marker, playing = state()
 	if !src.PlayOnStart || !src.Playing || !playing || marker.Tint == idleColor {
-		t.Fatalf("real silent voice did not start: enabled=%v playing=%v service=%v tint=%v", src.PlayOnStart, src.Playing, playing, marker.Tint)
+		t.Fatalf("loop did not start: enabled=%v playing=%v service=%v tint=%v", src.PlayOnStart, src.Playing, playing, marker.Tint)
 	}
 	if reply := a.Call("reset", nil); reply.Error != "" {
 		t.Fatal(reply.Error)

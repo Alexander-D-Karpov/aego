@@ -12,10 +12,7 @@ import (
 
 const indexLock = "index.lock"
 
-// index.guard is persistent: unlinking a held advisory lock would let another
-// process lock a different inode. Retain index.lock as the PID marker used by
-// older editors. These checks reject a visible replacement, but cannot provide
-// atomic compare-and-open against a hostile process changing the directory.
+// openIndexGuard retains the lock inode and legacy PID marker; replacement checks cannot atomically compare-and-open against hostile processes.
 func openIndexGuard(path string) (*os.File, error) {
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_RDWR, 0600)
 	if os.IsExist(err) {

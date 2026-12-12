@@ -26,10 +26,9 @@ import (
 const DefaultDir = "prefabs"
 
 type Service struct {
-	ctx     *context.Editor
-	infos   map[infoKey]*Info
-	writing bool
-	fixed   *sceneio.Library
+	ctx   *context.Editor
+	infos map[infoKey]*Info
+	fixed *sceneio.Library
 }
 
 func New(ctx *context.Editor) *Service {
@@ -120,7 +119,7 @@ func (s *Service) FindInstances(id ids.AssetID) {
 		sc := d.Scene()
 		for _, h := range sc.PreOrder() {
 			pi, ok := sceneio.InstanceOf(sc, h)
-			if !ok || !pi.Owner || !sc.IsAlive(h) || !s.dependsOn(lib, pi.Prefab, changed) {
+			if !ok || !pi.Owner || !sc.IsAlive(h) || !lib.DependsOn(pi.Prefab, changed) {
 				continue
 			}
 			if active != nil && d.ID == active.ID {
@@ -276,17 +275,32 @@ func (s *Service) CreateVariant(id ids.AssetID) error {
 }
 
 func (s *Service) SaveDocument(d *document.SceneDocument) error {
+	if s == nil || s.ctx == nil || s.ctx.Docs == nil || d == nil || s.ctx.Docs.Get(d.ID) != d {
+		return errs.New(errs.EditorDocument, "the prefab document is no longer open")
+	}
+	if s.ctx.Pipeline == nil {
+		return s.ctx.Docs.Save(d.ID)
+	}
 	id, ok := s.ctx.Pipeline.Lookup(d.Path)
 	if !ok || !d.OnDisk || s.ctx.Docs.InPlay() {
 		return s.ctx.Docs.Save(d.ID)
+	}
+	snapshot := s.ctx.Docs.GuardSceneSnapshot(d, nil)
+	if snapshot == nil {
+		return errs.New(errs.EditorDocument, "the prefab changed while preparing to save")
 	}
 	before, err := readFile(s.ctx.Pipeline.Abs(d.Path))
 	if err != nil {
 		return err
 	}
-	f := fileChange{id: id, rel: d.Path, before: before, after: sceneio.SavePrefab(d.Scene())}
-	if err := s.commit(i18n.Tr("editor.history.save", "Save {name}", i18n.Str("name", path.Base(d.Path))), []fileChange{f}, nil); err != nil {
+	f := fileChange{id: id, rel: d.Path, before: before, after: snapshot.Bytes()}
+	label := i18n.Tr("editor.history.save", "Save {name}", i18n.Str("name", path.Base(d.Path)))
+	if affected := s.affected(s.lib(), map[ids.AssetID]bool{id: true}, false); len(affected) > 0 {
+		owner := affected[0].doc
+		return owner.History.ExecTransition(&instanceApply{svc: s, doc: owner, saving: d, file: f, label: label})
+	}
+	if err := s.commit(label, []fileChange{f}, nil); err != nil {
 		return err
 	}
-	return s.ctx.Docs.Save(d.ID)
+	return s.ctx.Docs.AcceptSceneSnapshot(snapshot)
 }

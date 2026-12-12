@@ -3,21 +3,33 @@
 package docs
 
 import (
-	"aego/schema"
-	"aego/script/bind/manifest"
 	"strings"
+
+	"aego/schema"
+	"aego/script/bind"
+	"aego/script/bind/manifest"
 )
 
 // Public value structures already exist in the binding manifest; publishing
 // their members does not introduce a scripting type or change serialization.
-func (r *Registry) valueTypes(m *manifest.Manifest, owners map[string]string) {
+func (r *Registry) valueTypes(m *manifest.Manifest, owners map[string]string, schemas *schema.Registry) {
+	fieldDocs := map[string]string{}
+	if schemas != nil {
+		for _, td := range schemas.DataTypes() {
+			base := bind.DataModule + "." + schema.ShortName(td.FullName) + "."
+			for _, field := range td.Fields {
+				fieldDocs[base+exportName(field.Name)] = field.Doc
+			}
+		}
+	}
 	for _, value := range m.Structs {
 		id := value.Module + "." + value.Name
 		owner := r.ownerOf(value.Module, owners)
 		r.add(Entry{ID: id, Parent: value.Module, Kind: Type, Owner: owner, Title: value.Name, ValueType: true,
 			Signature: "struct " + value.Name, Body: value.Doc, Location: Location{Stub: StubPath(value.Module), Symbol: "struct:" + value.Name}})
 		for _, field := range value.Fields {
-			r.add(Entry{ID: id + "." + field.Name, Parent: id, Kind: Field, Owner: owner, Title: field.Name,
+			fieldID := id + "." + field.Name
+			r.add(Entry{ID: fieldID, Parent: id, Kind: Field, Owner: owner, Title: field.Name, Body: fieldDocs[fieldID],
 				Signature: "field " + field.Name + " " + publicType(field.Type.String())})
 		}
 	}

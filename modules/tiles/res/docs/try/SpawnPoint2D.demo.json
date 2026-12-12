@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "componentID": "tiles.SpawnPoint2D",
+  "demoID": "tiles.SpawnPoint2D.spawn-id",
+  "documentID": "tiles.SpawnPoint2D",
+  "scene": "tiles.SpawnPoint2D/try",
+  "identity": "5dbb06091f22dc18a20bfcc47b1d67b95fabcdd207d3bd3a7185b5d7529eaa3d",
+  "dependencies": [
+    "ae900000000000000000000000000010"
+  ],
+  "editableFields": [
+    "tiles.SpawnPoint2D.SpawnID"
+  ],
+  "actions": [
+    {
+      "id": "rename-spawn",
+      "field": "tiles.SpawnPoint2D.SpawnID",
+      "value": "north_gate",
+      "expected": [
+        {
+          "observable": "tiles.SpawnPoint2D.SpawnID",
+          "equals": "north_gate",
+          "changes": true
+        }
+      ]
+    }
+  ],
+  "reset": "reset",
+  "languages": {
+    "en": {
+      "title": "Named spawn point identity",
+      "description": "The level entry marker starts with Spawn ID set to default.",
+      "input": "Change Spawn ID from default to north_gate to address this entry from portals. Reset restores default."
+    },
+    "ru": {
+      "title": "Идентификатор точки появления",
+      "description": "Точка появления в уровне запускается с идентификатором default.",
+      "input": "Измените Spawn ID с default на north_gate, чтобы ссылаться на неё из порталов. «Сброс» вернёт default."
+    }
+  },
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
+}

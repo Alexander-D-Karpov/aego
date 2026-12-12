@@ -26,7 +26,7 @@ func TestBuiltinMaterialImagesMatchLinearPremultipliedReferences(t *testing.T) {
 	region := texture.Whole(h, 4, 4)
 	textures := map[ids.AssetID]material.Tex{}
 	materials := map[string]*material.Material{}
-	for _, name := range materialgolden.Stage12aBuiltins {
+	for _, name := range materialgolden.BuiltinReferenceNames {
 		id, _ := asset.BuiltinMaterialNamed(name)
 		data, _ := asset.BuiltinMaterial(id)
 		doc, err := asset.DecodeMaterial(data, name)
@@ -87,7 +87,7 @@ func TestBuiltinMaterialImagesMatchLinearPremultipliedReferences(t *testing.T) {
 			t.Fatalf("%s: %v", golden, err)
 		}
 	}
-	for _, name := range materialgolden.Stage12aBuiltins {
+	for _, name := range materialgolden.BuiltinReferenceNames {
 		draw(materials[name], "builtin-"+name, false, false)
 	}
 	unlit := materials["Unlit"]

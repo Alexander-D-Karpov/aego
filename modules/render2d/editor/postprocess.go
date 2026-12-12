@@ -22,18 +22,19 @@ import (
 )
 
 type postInspector struct {
-	reg     *postfx.Registry
-	td      *schema.TypeDescriptor
-	field   *schema.FieldDescriptor
-	choice  int
-	search  string
-	closed  map[string]bool
-	tx      *history.Transaction
-	doc     *document.SceneDocument
-	node    ids.NodeID
-	gesture string
-	bypass  string
-	seen    bool
+	reg          *postfx.Registry
+	td           *schema.TypeDescriptor
+	field        *schema.FieldDescriptor
+	choice       int
+	search       string
+	closed       map[string]bool
+	tx           *history.Transaction
+	doc          *document.SceneDocument
+	node         ids.NodeID
+	customFields []postfx.Field
+	gesture      string
+	bypass       string
+	seen         bool
 }
 
 func postHooks(r *ext.Registry) error {
@@ -267,7 +268,11 @@ func (w *postInspector) drawEffect(ed *context.Editor, c *render2d.PostProcess, 
 			if assetPicker(ed, ui.ID("post-material"), i18n.Tr("editor.postfx.material", "PostFX material"), "material", &id) {
 				w.action(ed, c, func(n *render2d.PostProcess) error {
 					prev := desc.PhaseFor(&n.Effects[idx], src)
-					n.Effects[idx].Material.ID = id
+					if n.Effects[idx].Material.ID != id {
+						n.Effects[idx].Material.ID = id
+						// Overrides belong to the parameter schema of the selected shader.
+						n.Effects[idx].Parameters = nil
+					}
 					if phase := desc.PhaseFor(&n.Effects[idx], src); phase != prev {
 						v := n.Effects[idx]
 						n.Effects = slices.Delete(n.Effects, idx, idx+1)
@@ -278,8 +283,20 @@ func (w *postInspector) drawEffect(ed *context.Editor, c *render2d.PostProcess, 
 				return true
 			}
 		}
-		for i := range desc.Fields {
-			f := &desc.Fields[i]
+		fields := desc.Fields
+		if desc.UsesMaterial && src != nil {
+			w.customFields = w.customFields[:0]
+			if m, ok := src.Material(e.Material.ID); ok && m != nil && m.Shader() != nil && m.Shader().Schema != nil {
+				for _, p := range m.Shader().Schema.Params {
+					if f, ok := postfx.MaterialField(m, p.Name); ok && !p.Hidden {
+						w.customFields = append(w.customFields, f)
+					}
+				}
+			}
+			fields = w.customFields
+		}
+		for i := range fields {
+			f := &fields[i]
 			v := render2d.EffectValue(e, f)
 			edit := parameterControl(ed, &shader.Param{Name: f.Name, Kind: f.Kind, HasRange: f.Bounded, Min: f.Min, Max: f.Max}, &v)
 			key := e.InstanceID + ":" + f.Name
@@ -308,7 +325,7 @@ func (w *postInspector) drawEffect(ed *context.Editor, c *render2d.PostProcess, 
 		w.action(ed, c, func(n *render2d.PostProcess) error {
 			v, err := w.reg.NewInstance(e.TypeID, e.InstanceID)
 			if err == nil {
-				v.Enabled = e.Enabled
+				v.Enabled, v.Material, v.LUT = e.Enabled, e.Material, e.LUT
 				n.Effects[idx] = v
 			}
 			return err

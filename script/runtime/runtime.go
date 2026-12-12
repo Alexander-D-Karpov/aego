@@ -45,7 +45,9 @@ type Options struct {
 	VM       vm.Options
 	Profile  bool
 	OnFault  func(FaultReport)
-	OnPanic  func(boundary string, v any, stack []byte)
+	// OnComponentCall observes successful native component methods on this runtime.
+	OnComponentCall func(scene.NodeHandle, string)
+	OnPanic         func(boundary string, v any, stack []byte)
 }
 
 type FaultReport struct {
@@ -245,10 +247,27 @@ func newType(m *vm.Machine, lm *vm.Module, si int, def *bytecode.ScriptDef, ev m
 	return t
 }
 
-func load(m *vm.Machine, b *bind.Registry, mods []*bytecode.Module) ([]*vm.Module, error) {
+func (r *Runtime) resolveHost(imp bytecode.HostImport) (vm.HostFunc, bool) {
+	fn, ok := r.opt.Bindings.Resolve(imp)
+	observe := r.opt.OnComponentCall
+	if !ok || observe == nil || len(imp.Sig.Params) == 0 || imp.Sig.Params[0].Kind != abi.ComponentRef || imp.Module != "#"+imp.Sig.Params[0].Name {
+		return fn, ok
+	}
+	method := strings.TrimPrefix(imp.Module, "#") + "." + imp.Name
+	return func(m *vm.Machine, window []vm.Value) error {
+		node := bind.NodeOf(window[0])
+		if err := fn(m, window); err != nil {
+			return err
+		}
+		observe(node, method)
+		return nil
+	}, true
+}
+
+func (r *Runtime) load(m *vm.Machine, mods []*bytecode.Module) ([]*vm.Module, error) {
 	loaded := make([]*vm.Module, 0, len(mods))
 	for _, bm := range mods {
-		lm, err := m.Load(bm, b.Resolve)
+		lm, err := m.Load(bm, r.resolveHost)
 		if err != nil {
 			return nil, err
 		}
@@ -291,7 +310,7 @@ func (r *Runtime) Link(mods []*bytecode.Module) error {
 	m.Comps = r
 	m.Scripts = bridge{r}
 	m.Signals = bridge{r}
-	loaded, err := load(m, r.opt.Bindings, mods)
+	loaded, err := r.load(m, mods)
 	if err != nil {
 		return err
 	}

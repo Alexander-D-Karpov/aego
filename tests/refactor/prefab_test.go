@@ -205,7 +205,22 @@ func TestApplyPrefabNothing(t *testing.T) {
 }
 
 func TestApplyPrefabNearest(t *testing.T) {
-	t.Skip("the platformer has no nested prefabs, only the fast_enemy variant")
+	f := openPrefabs(t)
+	const fast = "f0c73b3de9a4bdf82092d4d8b2da6929"
+	const color = "#56789aff"
+	_, err := f.doc.Apply(mutate.Tx{Ops: []mutate.Op{mutate.Set("#"+fast, "engine.SpriteRenderer.tint", color)}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := refactor.ApplyPrefab(f.doc, f.lib, f.pl, refactor.PrefabChange{
+		Node: nodeID(t, fast), Level: prefab.LevelProperty, Prop: prefab.PropKey{Owner: "engine.SpriteRenderer", Field: "tint"}, Nearest: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Edits) != 1 || res.Edits[0].Path != enemyPrefab || f.tint(fast) != color || f.tint(enemyLeft) != color {
+		t.Fatal("variant did not apply inherited tint to its nearest source")
+	}
 }
 
 func subtreeIDs(s *scene.Scene, h scene.NodeHandle) []ids.NodeID {

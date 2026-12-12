@@ -1,0 +1,9 @@
+package demo
+import "aego/input"
+
+script PortalWalker {
+    func Update(dt float) {
+        if input.KeyPressed(input.KeyE) { node.SetPosition(Vec2{0,0}) }
+        if input.KeyPressed(input.KeyH) { node.SetPosition(Vec2{0,2.4}) }
+    }
+}

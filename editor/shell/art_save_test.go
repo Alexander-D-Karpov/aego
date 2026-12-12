@@ -20,6 +20,7 @@ import (
 	"aego/editor/core/document"
 	"aego/editor/panels/console"
 	"aego/project"
+	"aego/tools/artstudio/remote"
 )
 
 func TestSavedArtReimportsWithoutFileWatcher(t *testing.T) {
@@ -115,6 +116,52 @@ func TestSavedArtReimportsWithoutFileWatcher(t *testing.T) {
 	}
 	if notice, ok := ed.LastNotice(); ok && notice.Level == edcontext.LevelError {
 		t.Fatalf("Save reported an import error: %s", notice.Text)
+	}
+
+	// The tablet edits the same open document and receives its save receipt
+	// only after the changed source and generated texture are visible on disk.
+	provider := editorArtProvider{app: a}
+	h := remote.NewHost(provider, provider.SaveRemoteSnapshot)
+	dev, err := h.PairDevice(h.IssuePairingNonce(), "Tablet", remote.Permissions{CanDraw: true, CanSave: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := remote.MutatingCommand{DocumentGeneration: model.Session.Generation(), ProtocolVersion: remote.ProtocolVersion, SessionID: dev.Token,
+		DocumentKey: id.String(), DocumentID: model.Session.Document.Info().ID,
+		BaseRevision: remote.DecimalRevision(model.Session.Document.Revision()), CommandID: "paint-blue", Kind: "op",
+		Operation: &art.Operation{Kind: "stroke", Points: []image.Point{{X: 3, Y: 4}},
+			Brush: art.Brush{Size: 1, Paint: art.Paint{Color: art.Color{B: 255, A: 255}}}}}
+	if ack := h.ExecuteCommand(cmd); !ack.OK || !ack.Dirty {
+		t.Fatalf("remote paint: %+v", ack)
+	}
+	if err := model.History.Undo(); err != nil {
+		t.Fatal(err)
+	}
+	if px, err := model.Session.Document.Pixel(model.Session.ActiveCel(), 3, 4); err != nil || px.A != 0 {
+		t.Fatalf("desktop undo pixel: %+v, %v", px, err)
+	}
+	if err := model.History.Redo(); err != nil {
+		t.Fatal(err)
+	}
+	cmd.Kind, cmd.CommandID, cmd.Operation = "save", "save-blue", nil
+	cmd.BaseRevision = remote.DecimalRevision(model.Session.Document.Revision())
+	if ack := h.ExecuteCommand(cmd); !ack.OK || ack.Dirty {
+		t.Fatalf("remote save: %+v", ack)
+	}
+	raw, err := os.ReadFile(filepath.Join(p.Root, "assets", "hero.aeart"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	reopened, err := art.Decode(raw, art.DefaultLimits())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reopened.Close()
+	if px, err := reopened.Pixel(model.Session.ActiveCel(), 3, 4); err != nil || px.B != 255 || px.A != 255 {
+		t.Fatalf("saved tablet pixel: %+v, %v", px, err)
+	}
+	if ack := h.ExecuteCommand(cmd); !ack.OK || !ack.Duplicate {
+		t.Fatalf("replayed save: %+v", ack)
 	}
 }
 

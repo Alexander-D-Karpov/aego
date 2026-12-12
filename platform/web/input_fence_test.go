@@ -89,8 +89,7 @@ func TestInputFenceRetainsClickAcrossFrames(t *testing.T) {
 	if n, got := dispatchFence(&f, down, true, false); n != 1 || len(got) != 1 || !f.armed {
 		t.Fatalf("press was not tracked: %d, %+v", n, got)
 	}
-	// After this frame the field captures the mouse. The release-specific
-	// predicate may permit that capture while still rechecking the geometry.
+	// After mouse capture, the release predicate can permit it while rechecking geometry.
 	upAndKey := []platform.Event{fenceMouse(platform.EvMouseUp, 120, 40, input.MouseLeft), fenceKey(platform.EvKeyDown, input.Key9, "9")}
 	if n, got := dispatchFence(&f, upAndKey, true, false); n != 1 || len(got) != 1 || !f.delayed || hits != 2 {
 		t.Fatalf("release did not fence the key: %d, %+v, hit calls %d", n, got, hits)

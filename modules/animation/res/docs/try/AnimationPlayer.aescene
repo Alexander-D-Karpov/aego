@@ -7,11 +7,12 @@ scene version=1 {
       size=[5, 5]
       filter=nearest
     }
+    component "engine.Script" { script "game.demo.Transport" enabled=true {} }
     component "animation.AnimationPlayer" version=1 {
       clip=asset("ae900000000000000000000000000b10")
       playOnStart=true
-      speed=0
-      loop=once
+      speed=1
+      loop=loop
       timeDomain=game
     }
   }

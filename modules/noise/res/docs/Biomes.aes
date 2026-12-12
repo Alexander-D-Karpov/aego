@@ -1,0 +1,32 @@
+package demo
+
+import (
+    "aego/debug"
+    "aego/noise"
+)
+
+script Biomes {
+    @export var Seed int = 73001
+    @export var Water float = 0.47
+    @export var Mountain float = 0.56
+    @export var Density float = 0.57
+
+    func Update(dt float) {
+        for y := -7; y < 7; y++ {
+            for x := -12; x < 12; x++ {
+                center := Vec2{float(x) + 0.5, float(y) + 0.5}
+                height := 0.5 + 0.5 * noise.Perlin2(Seed, center * 0.14)
+                color := Color{0.19,0.54,0.83,1}
+                if height >= Water {
+                    color = Color{0.26,0.76,0.45,1}
+                    if height >= Mountain { color = Color{0.96,0.72,0.28,1} }
+                }
+                p := center * 0.65
+                debug.Rect(Rect{p.X-0.30,p.Y-0.30,0.60,0.60},color)
+                if height >= Water && 0.5 + 0.5 * noise.Perlin2(Seed + 1, center * 0.35) >= Density {
+                    debug.Cross(p, 0.16, Color{0.96,0.94,0.79,1})
+                }
+            }
+        }
+    }
+}

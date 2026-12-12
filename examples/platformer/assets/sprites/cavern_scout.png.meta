@@ -1,0 +1,26 @@
+meta version=1 {
+  id="0748bc2e82b340888c9780f2f47b52b4"
+  importer="texture"
+  importerVersion=7
+  settings {
+    atlas=""
+    auto_emission=false
+    auto_normal=false
+    colorspace=auto
+    data=false
+    extrude=true
+    filter=nearest
+    generate_normal=false
+    height_channel=r
+    height_strength=1
+    mask_channel=r
+    mips=false
+    normal_y=up
+    padding=2
+    role=auto
+    rotate=false
+    semantic=auto
+    srgb=true
+    trim=false
+  }
+}

@@ -118,8 +118,7 @@ func TestFencedWebCancelBeforeFirstPoll(t *testing.T) {
 	e := fenceKeyboardEvent("9", "Digit9", false, false)
 	p.key(e, true)
 	p.key(e, false)
-	// A synchronous Reset can replace the scene before PollEvents has even
-	// recognized the click and activated the fence.
+	// Synchronous Reset can replace the scene before PollEvents activates the click fence.
 	w.CancelTextInputFence()
 	var got []platform.Event
 	p.PollEvents(func(ev platform.Event) { got = append(got, ev) })

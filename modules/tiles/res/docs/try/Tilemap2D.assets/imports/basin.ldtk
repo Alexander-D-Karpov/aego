@@ -1,0 +1,1 @@
+{"defs":{"tilesets":[{"uid":1,"tileGridSize":16,"pxWid":16,"pxHei":16}]},"levels":[{"iid":"basin","layerInstances":[{"iid":"sluice","__type":"IntGrid","__identifier":"Sluice","__cWid":3,"__cHei":1,"__gridSize":16,"__tilesetDefUid":1,"intGridCsv":[2,2,2],"autoLayerTiles":[{"t":0,"px":[16,-64],"f":0},{"t":0,"px":[32,-64],"f":0}]}]}]}

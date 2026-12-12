@@ -31,9 +31,10 @@ func (r *Registry) DocumentInspector() func(*document.AssetDocument) error {
 }
 
 type assetDocumentPanel struct {
-	reg  *Registry
-	doc  *document.AssetDocument
-	draw func(*services.Frame, mathx.Rect)
+	reg                 *Registry
+	doc                 *document.AssetDocument
+	draw                func(*services.Frame, mathx.Rect)
+	cleanHistoryPending bool
 }
 
 func (p *assetDocumentPanel) ID() string                        { return "asset.document/" + p.doc.Asset.String() }
@@ -95,8 +96,22 @@ func (p *assetDocumentPanel) report(err error) {
 }
 
 func (p *assetDocumentPanel) RequestClose() {
-	if !p.doc.Dirty() {
+	ed := p.reg.Editor()
+	if ed == nil || ed.Docs == nil || ed.Docs.AssetDocument(p.doc.Asset) != p.doc {
+		return
+	}
+	dirty := p.doc.Dirty()
+	if p.doc.HasVolatileHistory() {
+		p.requestVolatileClose()
+		return
+	}
+	if !dirty {
 		p.close(false)
+		return
+	}
+	unchanged := ed.GuardAssetCloseDecision(p.doc)
+	if unchanged == nil {
+		ed.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
 		return
 	}
 	p.reg.Editor().Ask(context.Question{
@@ -104,10 +119,26 @@ func (p *assetDocumentPanel) RequestClose() {
 		Message: i18n.Tr("editor.document.unsaved_message", "Save changes to {path} before closing?", i18n.Str("path", p.doc.Path)),
 		Buttons: []string{i18n.Tr("editor.common.save", "Save"), i18n.Tr("editor.image.discard", "Discard changes"), i18n.Tr("editor.image.cancel", "Cancel")},
 		Then: func(choice int) {
+			if choice == 0 || choice == 1 {
+				ed := p.reg.Editor()
+				if !unchanged() || p.doc.HasVolatileHistory() {
+					ed.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
+					return
+				}
+			}
 			switch choice {
 			case 0:
+				revisions := ed.GuardAssetTextRevisions(p.doc)
+				if revisions == nil {
+					ed.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
+					return
+				}
 				if err := p.reg.Editor().SaveAsset(p.doc); err != nil {
 					p.report(err)
+					return
+				}
+				if !revisions() {
+					ed.Notify(context.LevelWarn, i18n.Tr("editor.document.history_close_changed", "The document changed while confirming. Review it before closing."))
 					return
 				}
 				p.close(false)
@@ -118,14 +149,47 @@ func (p *assetDocumentPanel) RequestClose() {
 	})
 }
 
+// Only text-journal owners use this prompt; complex structured owners remain fail-closed.
+func (p *assetDocumentPanel) requestVolatileClose() {
+	if p.cleanHistoryPending {
+		return
+	}
+	ed, d := p.reg.Editor(), p.doc
+	unchanged := ed.GuardTextAssetClose(d)
+	if unchanged == nil {
+		p.close(false)
+		return
+	}
+	p.cleanHistoryPending = true
+	ed.AskDiscardAssetHistory(d, unchanged, func(discard bool) {
+		p.cleanHistoryPending = false
+		if discard {
+			p.close(true)
+		}
+	})
+}
+
 func (p *assetDocumentPanel) close(discard bool) {
 	ed := p.reg.Editor()
-	if err := ed.Docs.CloseAsset(p.doc.Asset, discard); err != nil {
+	if ed == nil || ed.Docs == nil || ed.Docs.AssetDocument(p.doc.Asset) != p.doc {
+		return
+	}
+	manager, assetID, panelID := ed.Docs, p.doc.Asset, p.ID()
+	if err := manager.CloseAsset(assetID, discard); err != nil {
 		p.report(err)
 		return
 	}
-	if player, ok := ed.AssetPlayers[string(p.doc.Kind)]; ok && player.Playing != nil && player.Stop != nil && player.Playing(ed) == p.doc.Asset {
-		player.Stop(ed)
+	// Closing may reopen the AssetID; do not stop or hide the new panel or preview.
+	if ed.Docs == manager && manager.AssetDocument(assetID) == nil {
+		if player, ok := ed.AssetPlayers[string(p.doc.Kind)]; ok && player.Playing != nil && player.Stop != nil && player.Playing(ed) == assetID &&
+			ed.Docs == manager && manager.AssetDocument(assetID) == nil {
+			player.Stop(ed)
+		}
 	}
-	p.reg.ClosePanel(p.ID())
+	if p.reg.deps.Workspace != nil {
+		panel, _ := p.reg.deps.Workspace.Panel(panelID)
+		if old, ok := panel.(*safeClosingPanel); ok && old.p == p {
+			p.reg.ClosePanel(panelID)
+		}
+	}
 }

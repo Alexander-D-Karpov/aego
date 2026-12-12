@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "componentID": "tiles.Portal2D",
+  "demoID": "tiles.Portal2D.target-spawn",
+  "documentID": "tiles.Portal2D",
+  "scene": "tiles.Portal2D/try",
+  "identity": "bfbffe9c9c1b7f3bce11b0dff77a63b90e761421d71c7d865747a086905831cb",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "aef82200000000000000000000000002",
+    "aef82200000000000000000000000003"
+  ],
+  "editableFields": [
+    "tiles.Portal2D.TargetScene",
+    "tiles.Portal2D.TargetInstance",
+    "tiles.Portal2D.TargetSpawn",
+    "tiles.Portal2D.Transition"
+  ],
+  "actions": [
+    {
+      "id": "select-west",
+      "field": "tiles.Portal2D.TargetInstance",
+      "value": "west",
+      "inputs": [
+        {
+          "keys": [
+            "E"
+          ],
+          "frames": 5
+        }
+      ],
+      "expected": [
+        {
+          "observable": "tiles.Portal2D.TargetInstance",
+          "equals": "west",
+          "changes": true
+        },
+        {
+          "observable": "tiles.Portal2D.World.PlayerX",
+          "equals": -4.8,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "use-lookout",
+      "field": "tiles.Portal2D.TargetSpawn",
+      "value": "lookout",
+      "inputs": [
+        {
+          "keys": [
+            "E"
+          ],
+          "frames": 5
+        }
+      ],
+      "expected": [
+        {
+          "observable": "tiles.Portal2D.TargetSpawn",
+          "equals": "lookout",
+          "changes": true
+        },
+        {
+          "observable": "tiles.Portal2D.World.PlayerX",
+          "equals": 4.8,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "verify-room-source",
+      "field": "tiles.Portal2D.TargetScene",
+      "value": "aef82200000000000000000000000002",
+      "inputs": [
+        {
+          "keys": [
+            "E"
+          ],
+          "frames": 5
+        }
+      ],
+      "expected": [
+        {
+          "observable": "tiles.Portal2D.TargetScene",
+          "equals": "aef82200000000000000000000000002",
+          "changes": true
+        },
+        {
+          "observable": "tiles.Portal2D.World.PlayerX",
+          "equals": 3.2,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "prepare-the-garden",
+      "field": "tiles.Portal2D.TargetInstance",
+      "value": "garden",
+      "inputs": [
+        {
+          "keys": [
+            "E"
+          ],
+          "frames": 16
+        }
+      ],
+      "expected": [
+        {
+          "observable": "tiles.Portal2D.TargetInstance",
+          "equals": "garden",
+          "changes": true
+        },
+        {
+          "observable": "tiles.Portal2D.World.PlayerX",
+          "equals": -2.8,
+          "tolerance": 0.02
+        }
+      ]
+    },
+    {
+      "id": "cut-to-arrival",
+      "field": "tiles.Portal2D.Transition",
+      "value": "none",
+      "inputs": [
+        {
+          "keys": [
+            "E"
+          ],
+          "frames": 5
+        }
+      ],
+      "expected": [
+        {
+          "observable": "tiles.Portal2D.Transition",
+          "equals": "none",
+          "changes": true
+        },
+        {
+          "observable": "tiles.Portal2D.World.PlayerX",
+          "equals": 3.2,
+          "tolerance": 0.02
+        },
+        {
+          "observable": "tiles.Portal2D.Levels.Fading",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "enter-workshop",
+      "keys": [
+        "E"
+      ],
+      "frames": 5,
+      "expected": [
+        {
+          "observable": "tiles.Portal2D.World.PlayerX",
+          "equals": 3.2,
+          "changes": true,
+          "tolerance": 0.02
+        },
+        {
+          "observable": "tiles.Portal2D.Levels.Fading",
+          "equals": true,
+          "changes": true
+        }
+      ]
+    }
+  ],
+  "reset": "reset",
+  "languages": {
+    "en": {
+      "title": "Travel between two workshops",
+      "description": "The ivory traveler starts below the violet gate. Both workshops share a scene and have separate entry and lookout points.",
+      "input": "Press E to enter, H to return. Choose west or east, then entry or lookout. Set Transition to none for an immediate cut. A mismatched Target Scene keeps the traveler at the gate."
+    },
+    "ru": {
+      "title": "Портал между мастерскими",
+      "description": "Светлый путешественник стоит под фиолетовыми воротами. Две мастерские используют одну сцену. У каждой есть свой вход и смотровая площадка.",
+      "input": "E — войти, H — вернуться. Выберите west или east и точку entry или lookout. Значение none выключает затемнение. Если Target Scene указывает на другую сцену, путешественник останется у ворот."
+    }
+  },
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  },
+  "warmupFrames": 36
+}

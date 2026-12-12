@@ -4,38 +4,174 @@
   "demoID": "engine.LightingEnvironment2D.ambient",
   "documentID": "engine.LightingEnvironment2D",
   "scene": "engine.LightingEnvironment2D/try",
-  "identity": "9166e3b4518bf71ca300c8ca70bf4fcf235eef22a400a09d6fb493d6b3101ec7",
+  "identity": "e61d81e0348d2ddf3f2e5ffc22e3fd46b022d886c7c402eb42d6fde20d4060b7",
   "dependencies": [
     "ae900000000000000000000000000010",
     "ae900000000000000000000000000c06",
     "ae900000000000000000000000000c86"
   ],
-  "editableFields": ["engine.LightingEnvironment2D.AmbientIntensity"],
+  "editableFields": [
+    "engine.LightingEnvironment2D.Camera",
+    "engine.LightingEnvironment2D.AmbientColor",
+    "engine.LightingEnvironment2D.AmbientIntensity",
+    "engine.LightingEnvironment2D.ColorMode",
+    "engine.LightingEnvironment2D.Exposure",
+    "engine.LightingEnvironment2D.ShadowResolution",
+    "engine.LightingEnvironment2D.MaxShadowedLights"
+  ],
   "actions": [
     {
-      "id": "increase-ambient-light",
+      "id": "isolate-meter-camera",
+      "field": "engine.LightingEnvironment2D.Camera",
+      "value": "d5000000000000000000000000000027",
+      "expected": [
+        {
+          "observable": "engine.LightingEnvironment2D.Camera",
+          "equals": "d5000000000000000000000000000027",
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 80,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "warm-the-shadow",
+      "field": "engine.LightingEnvironment2D.AmbientColor",
+      "value": [
+        0.8,
+        0.08,
+        0.05,
+        1
+      ],
+      "expected": [
+        {
+          "observable": "engine.LightingEnvironment2D.AmbientColor",
+          "equals": [
+            0.8,
+            0.08,
+            0.05,
+            1
+          ],
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 80,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "raise-fill",
       "field": "engine.LightingEnvironment2D.AmbientIntensity",
+      "value": 1.2,
+      "expected": [
+        {
+          "observable": "engine.LightingEnvironment2D.AmbientIntensity",
+          "equals": 1.2,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 80,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "compare-ldr",
+      "field": "engine.LightingEnvironment2D.ColorMode",
       "value": 1,
-      "expected": [{"observable": "engine.LightingEnvironment2D.AmbientIntensity", "equals": 1, "changes": true}],
-      "visual": {"minChangedPixels": 100, "maxResetDifferencePixels": 99}
+      "expected": [
+        {
+          "observable": "engine.LightingEnvironment2D.ColorMode",
+          "equals": 1,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 80,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "reduce-exposure",
+      "field": "engine.LightingEnvironment2D.Exposure",
+      "value": 0.4,
+      "expected": [
+        {
+          "observable": "engine.LightingEnvironment2D.Exposure",
+          "equals": 0.4,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 80,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "coarse-shadow-strip",
+      "field": "engine.LightingEnvironment2D.ShadowResolution",
+      "value": 64,
+      "expected": [
+        {
+          "observable": "engine.LightingEnvironment2D.ShadowResolution",
+          "equals": 64,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 10,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "disable-shadow-budget",
+      "field": "engine.LightingEnvironment2D.MaxShadowedLights",
+      "value": 0,
+      "expected": [
+        {
+          "observable": "engine.LightingEnvironment2D.MaxShadowedLights",
+          "equals": 0,
+          "changes": true,
+          "tolerance": 0.005
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 80,
+        "maxResetDifferencePixels": 0
+      }
     }
   ],
   "reset": "reset",
   "languages": {
     "en": {
-      "title": "Ambient illumination",
-      "description": "The environment provides background light in addition to the local lights on the Lit surface.",
-      "input": "Increase Ambient Intensity from 0.12 to 1 to brighten the scene; Reset restores the darker ambient."
+      "title": "Exposure and shadow meter",
+      "description": "Q shows the lit scene. W switches to a second camera aimed at five gray patches. Both share the environment until you assign it to one camera.",
+      "input": "Select the meter camera to restrict the environment to that output. Turn down exposure to distinguish the bright patches. Compare shadow resolution 64 and 256 at the edge of the central pillar, then set the shadow budget to zero."
     },
     "ru": {
-      "title": "Фоновое освещение",
-      "description": "Окружение добавляет фоновый свет к локальным источникам на поверхности Lit.",
-      "input": "Увеличьте фоновую интенсивность с 0,12 до 1, чтобы осветлить сцену; «Сброс» вернёт прежний фон."
+      "title": "Экспозиция и тени на серой шкале",
+      "description": "Q показывает освещённую сцену. W переключает на вторую камеру, направленную на пять серых образцов. Обе используют общее окружение, пока вы не привяжете его к одной камере.",
+      "input": "Выберите Meter camera, чтобы применить окружение только ко второй камере. Уменьшите экспозицию и сравните светлые образцы. На краю тени от колонны сравните разрешения 64 и 256, затем обнулите бюджет теней."
     }
   },
   "environments": {
-    "native": {"mode": "runtime"},
-    "chromium": {"mode": "runtime"},
-    "firefox": {"mode": "runtime"}
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
   }
 }

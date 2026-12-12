@@ -10,8 +10,7 @@ import (
 	"aego/platform/input"
 )
 
-// The UI sees per-frame input snapshots, so event iteration order alone does
-// not prove that editing operations are applied in their original order.
+// Per-frame input snapshots mean event iteration order alone does not prove edit order.
 func replayFenceInputFrames(t *testing.T, events []platform.Event) []string {
 	t.Helper()
 	f := inspectorFence()

@@ -83,8 +83,14 @@
     const STALL = 8000;
     const TRIES = 3;
 
-    async function readOnce(url, cache) {
+    const downloads = new AbortController();
+    const indexLimit = 32 * 1024 * 1024;
+
+    async function readOnce(url, cache, expected, range) {
         const ctl = new AbortController();
+        const abort = () => ctl.abort();
+        if (downloads.signal.aborted) throw downloads.signal.reason;
+        downloads.signal.addEventListener("abort", abort, { once: true });
         let timer = setTimeout(() => ctl.abort(), STALL);
         const kick = () => {
             clearTimeout(timer);
@@ -92,49 +98,83 @@
         };
         let counted = 0;
         try {
-            const resp = await fetch(url, { signal: ctl.signal, cache });
+            const headers = range ? { Range: `bytes=${range.at}-${range.at + range.length - 1}` } : {};
+            const resp = await fetch(url, { signal: ctl.signal, cache, headers });
             if (!resp.ok) throw new Error(`${url}: HTTP ${resp.status}`);
             kick();
+            if (range && resp.status === 206) {
+                const want = `bytes ${range.at}-${range.at + range.length - 1}/${expected}`;
+                if (resp.headers.get("Content-Range") !== want) throw new Error(`${url}: invalid Content-Range`);
+                expected = range.length;
+            } else if (range && resp.status !== 200) {
+                throw new Error(`${url}: unexpected archive response ${resp.status}`);
+            }
+            const limit = expected ?? indexLimit;
+            const check = (size, complete) => {
+                if (size > limit || (complete && expected !== undefined && size !== expected)) {
+                    throw new Error(`${url}: unexpected download size ${size} (expected ${expected ?? "at most " + limit})`);
+                }
+            };
             if (!resp.body) {
                 const all = new Uint8Array(await resp.arrayBuffer());
-                progress(all.byteLength);
+                check(all.byteLength, true);
+                if (!range) progress(all.byteLength);
                 return all;
             }
-            const reader = resp.body.getReader();
+            const out = expected === undefined ? null : new Uint8Array(expected);
             const parts = [];
-            let size = 0;
+            const reader = resp.body.getReader();
             for (;;) {
                 const { done, value } = await reader.read();
                 if (done) break;
                 kick();
-                parts.push(value);
-                size += value.byteLength;
+                check(counted + value.byteLength, false);
+                if (out) out.set(value, counted);
+                else parts.push(value);
                 counted += value.byteLength;
-                progress(value.byteLength);
+                if (!range) progress(value.byteLength);
             }
-            const out = new Uint8Array(size);
+            check(counted, true);
+            if (out) return out;
+            const joined = new Uint8Array(counted);
             let at = 0;
-            for (const p of parts) {
-                out.set(p, at);
-                at += p.byteLength;
+            for (const part of parts) {
+                joined.set(part, at);
+                at += part.byteLength;
             }
-            return out;
+            return joined;
         } catch (e) {
-            got -= counted;
+            ctl.abort();
+            if (!range) got -= counted;
             throw e;
         } finally {
+            downloads.signal.removeEventListener("abort", abort);
             clearTimeout(timer);
         }
     }
 
-    async function read(url) {
+    async function read(url, expected, range) {
         for (let i = 0; ; i++) {
             try {
-                return await readOnce(url, i === 0 ? "default" : "reload");
+                return await readOnce(url, i === 0 ? "default" : "reload", expected, range);
             } catch (e) {
-                if (!(e && e.name === "AbortError") || i + 1 >= TRIES) throw e;
+                if (downloads.signal.aborted || !(e && e.name === "AbortError") || i + 1 >= TRIES) throw e;
             }
         }
+    }
+
+    function archiveReader(file) {
+        let full;
+        return async (at, length) => {
+            if (!Number.isSafeInteger(at) || !Number.isSafeInteger(length) || at < 0 ||
+                length <= 0 || at + length > file.size) throw new Error("Invalid archive range");
+            if (!full) {
+                const bytes = await read(`data/${file.path}`, file.size, { at, length });
+                if (bytes.length !== file.size) return bytes;
+                full = bytes;
+            }
+            return full.subarray(at, at + length);
+        };
     }
 
     async function readJSON(url) {
@@ -152,34 +192,55 @@
     async function start() {
         // Compile alongside the game download; a failure remains a startup-only
         // local-audio fallback and cannot replay an attached Worker.
-        const audio = typeof globalThis.AegoPrepareAudioWorker === "function"
-            ? globalThis.AegoPrepareAudioWorker(`audio-mixer.wasm?v=${build}`, `audio-worker.js?v=${build}`)
-            : Promise.resolve(null);
         const list = await readJSON(`data/files.json?v=${build}`);
+        const files = Object.create(null);
+        const paths = new Set();
+        if (!Number.isSafeInteger(list.wasm) || list.wasm <= 0 || !Array.isArray(list.files)) {
+            throw new Error("Invalid web export index");
+        }
         got = 0;
-        const data = list.manifest.size + list.files.reduce((s, f) => s + f.size, 0);
+        let data = 0;
+        for (const entry of [list.manifest, ...list.files]) {
+            if (!entry || typeof entry.path !== "string" || paths.has(entry.path) ||
+                entry.path.split("/").some(part => !part || part === "." || part === "..") ||
+                /[\\?#%]/.test(entry.path) || !Number.isSafeInteger(entry.size) || entry.size < 0) {
+                throw new Error("Invalid web export file");
+            }
+            paths.add(entry.path);
+            data += entry.size;
+        }
+        const remote = list.files.filter(f => f.range === true);
+        if (remote.length > 1 || remote.some(f => !/^[a-f0-9]{64}\.aepak$/.test(f.path))) {
+            throw new Error("Invalid ranged game archive");
+        }
+        const initialFiles = list.files.filter(f => f.range !== true);
+        if (remote.length) data -= remote[0].size;
         total = list.wasm + data;
-        // the server sends the compressed runtime, so the status counts its compressed size
+        if (!Number.isSafeInteger(total) || total > 2 ** 32) throw new Error("Game download exceeds WASM memory");
         wire = (list.wasmGzip || list.wasm) + data;
-        const wasm = read(`game.wasm?v=${build}`);
-        const manifest = read(`data/${list.manifest.path}?v=${build}`);
-        const files = {};
-        await each(list.files, async (f) => {
-            files[f.path] = await read(`data/${f.path}`);
-        });
-        globalThis.aegoData = { manifest: await manifest, files };
-        const bytes = await wasm;
-        globalThis.aegoAudioWorkerConfig = await audio;
+        const [bytes, manifest, audio] = await Promise.all([
+            read(`game.wasm?v=${build}`, list.wasm),
+            read(`data/${list.manifest.path}?v=${build}`, list.manifest.size),
+            typeof globalThis.AegoPrepareAudioWorker === "function"
+                ? globalThis.AegoPrepareAudioWorker(`audio-mixer.wasm?v=${build}`, `audio-worker.js?v=${build}`)
+                : null,
+            each(initialFiles, async (f) => { files[f.path] = await read(`data/${f.path}`, f.size); }),
+        ]);
+        globalThis.aegoData = { manifest, files, archive: remote[0], readArchive: remote.length ? archiveReader(remote[0]) : undefined };
+        globalThis.aegoAudioWorkerConfig = audio;
         status.textContent = "Starting…";
         bar.style.width = "";
         bar.classList.add("indeterminate");
         const go = new Go();
         const { instance } = await WebAssembly.instantiate(bytes, go.importObject);
-        go.run(instance).then(() => {
-            if (errorBox.hidden && !loader.classList.contains("done")) fail("the game exited during start-up");
-        });
+        await go.run(instance);
+        if (errorBox.hidden && !loader.classList.contains("done")) fail("the game exited during start-up");
     }
 
     if (typeof WebAssembly !== "object") fail("this browser has no WebAssembly");
-    else start().catch((e) => fail(e && e.message ? e.message : e));
+    else start().catch((e) => {
+        downloads.abort();
+        globalThis.aegoData = undefined;
+        fail(e && e.message ? e.message : e);
+    });
 })();

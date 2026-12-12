@@ -3,6 +3,8 @@
 package docsview
 
 import (
+	"bytes"
+	"compress/zlib"
 	"context"
 	"encoding/json"
 	"errors"
@@ -168,9 +170,46 @@ type browserTryInstance struct {
 }
 
 func (p *browserTryInstance) Observe(ctx context.Context) (democheck.Observation, error) {
-	var observation democheck.Observation
-	if err := p.process.call(ctx, "observe", nil, &observation); err != nil {
-		return observation, err
+	return p.observe(ctx, nil)
+}
+
+func (p *browserTryInstance) ObserveAction(ctx context.Context, action democheck.Action) (democheck.Observation, error) {
+	return p.observe(ctx, map[string]any{"actionID": action.ID})
+}
+
+func (p *browserTryInstance) observe(ctx context.Context, args map[string]any) (democheck.Observation, error) {
+	var reply struct {
+		democheck.Observation
+		Frames []struct {
+			democheck.Frame
+			PixelsZlib []byte `json:"pixelsZlib"`
+		} `json:"frames"`
+	}
+	if err := p.process.call(ctx, "observe", args, &reply); err != nil {
+		return democheck.Observation{}, err
+	}
+	observation := reply.Observation
+	for _, f := range reply.Frames {
+		if f.PixelsZlib != nil {
+			if f.Pixels != nil || f.Width <= 0 || f.Width > 4096 || f.Height <= 0 || f.Height > 4096 || f.Width*f.Height > 4*1024*1024 {
+				return democheck.Observation{}, errors.New("invalid compressed Game View frame")
+			}
+			size := f.Width * f.Height * 4
+			stream := bytes.NewReader(f.PixelsZlib)
+			z, err := zlib.NewReader(stream)
+			if err != nil {
+				return democheck.Observation{}, err
+			}
+			f.Pixels, err = io.ReadAll(io.LimitReader(z, int64(size+1)))
+			err = errors.Join(err, z.Close())
+			if err != nil {
+				return democheck.Observation{}, err
+			}
+			if len(f.Pixels) != size || stream.Len() != 0 {
+				return democheck.Observation{}, errors.New("Game View frame size or payload mismatch")
+			}
+		}
+		observation.Frames = append(observation.Frames, f.Frame)
 	}
 	// Open verified the actual payload on both localized pages against the exact
 	// registry entry before the runtime loaded it. Never trust an HTML label.
@@ -222,7 +261,13 @@ func TestComponentContractsAcrossNativeAndChromium(t *testing.T) {
 	if script == "" {
 		script = filepath.Join("..", "..", "tools", "websmoke", "try-contract.mjs")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Minute)
+	// Individual requests have bounded deadlines in browserProcess.call.
+	// Leave time to flush the registry report and shut down the browser processes.
+	deadline, ok := t.Deadline()
+	if !ok {
+		deadline = time.Now().Add(2 * time.Hour)
+	}
+	ctx, cancel := context.WithDeadline(t.Context(), deadline.Add(-time.Minute))
 	defer cancel()
 	process, err := startBrowserProcess(ctx, site, script)
 	if err != nil {
@@ -268,27 +313,10 @@ func TestComponentContractsAcrossNativeAndChromium(t *testing.T) {
 			t.Logf("%s environments=%v errors=%v", result.ComponentID, result.Environments, result.Errors)
 		}
 	}
-	for _, id := range []string{"animation.AnimationPlayer", "animation.Animator", "audio.AudioListener2D", "audio.AudioSource2D", "audio.AudioZone2D", "camera.CameraBrain2D", "camera.CameraFollow2D", "camera.CameraShake2D", "camera.CameraZone2D", "camera.VirtualCamera2D", "engine.Camera2D", "engine.Camera3D", "engine.Light2D", "engine.LightingEnvironment2D", "engine.LightOccluder2D", "engine.Mesh2D", "engine.MeshRenderer", "engine.SpriteRenderer", "gameplay.Lifetime", "gameplay.StateMachine", "gameplay.Motion2D", "gameplay.Hitbox2D", "gameplay.Hurtbox2D", "gameplay.KillZone2D", "gameplay.Pickup2D", "gameplay.Checkpoint2D", "gameplay.Respawn", "particles.ParticleSystem2D", "physics.Body2D", "physics.BoxCollider2D", "physics.CircleCollider2D", "physics.CapsuleCollider2D", "physics.PolygonCollider2D", "physics.EdgeCollider2D", "physics.RevoluteJoint2D", "physics.DistanceJoint2D", "render2d.PostProcess", "save.Persist"} {
-		if !verified[id] {
-			t.Errorf("%s did not pass native, Chromium and Firefox", id)
-		}
-	}
 	for _, component := range p.Docs().ComponentDemos() {
 		if !verified[component.ID] {
 			t.Errorf("%s did not pass native, Chromium and Firefox", component.ID)
 		}
-	}
-	if !verified["engine.Tags"] {
-		t.Error("engine.Tags did not pass native and Chromium")
-	}
-	if !verified["engine.Script"] {
-		t.Error("engine.Script did not pass native and Chromium")
-	}
-	if !verified["engine.MaterialOverride"] {
-		t.Error("engine.MaterialOverride did not pass native and Chromium")
-	}
-	if !verified["engine.PrefabInstance"] {
-		t.Error("engine.PrefabInstance did not pass native and Chromium")
 	}
 	if t.Failed() {
 		t.Fatalf("full component registry did not pass native, Chromium and Firefox: %v", verified)

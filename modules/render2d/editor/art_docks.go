@@ -16,6 +16,7 @@ import (
 	"aego/platform/input"
 	"aego/render/texture"
 	"aego/ui/widgets"
+	"math"
 )
 
 // Dock panels follow the focused art document. All edits use that document's
@@ -238,7 +239,25 @@ func (d *artDocks) drawPreview(f *services.Frame, area mathx.Rect) {
 	ui.Region(area)
 	defer ui.PopCursor()
 	cur := ui.Cursor()
-	widgets.Combo(ui, ui.ID("preview-mode"), cur.Next(0), &d.mode, []string{i18n.Tr("editor.art.pixel_preview", "Pixel preview"), i18n.Tr("editor.image.surface", "Lit surface")}, false)
+	bar := cur.Next(0)
+	bgBtnW := float32(46)
+	fitBtnW := float32(34)
+	gap := ui.Theme.Spacing
+	modeRect := mathx.Rect{X: bar.X, Y: bar.Y, W: max(float32(60), bar.W-bgBtnW-fitBtnW-2*gap), H: bar.H}
+	bgRect := mathx.Rect{X: modeRect.X + modeRect.W + gap, Y: bar.Y, W: bgBtnW, H: bar.H}
+	fitRect := mathx.Rect{X: bgRect.X + bgRect.W + gap, Y: bar.Y, W: fitBtnW, H: bar.H}
+	widgets.Combo(ui, ui.ID("preview-mode"), modeRect, &d.mode, []string{i18n.Tr("editor.art.pixel_preview", "Pixel preview"), i18n.Tr("editor.image.surface", "Lit surface")}, false)
+	bgLabels := [3]string{"Chk", "Lgt", "Drk"}
+	bgIdx := a.view.canvasBackground
+	if bgIdx < 0 || bgIdx > 2 {
+		bgIdx = 0
+	}
+	if widgets.ButtonRect(ui, ui.ID("preview-bg"), bgRect, bgLabels[bgIdx]) {
+		a.view.canvasBackground = (bgIdx + 1) % 3
+	}
+	if widgets.ButtonRect(ui, ui.ID("preview-fit"), fitRect, "Fit") {
+		d.viewport.Ready = false
+	}
 	if d.mode == 1 {
 		d.drawSurface(f, area, frame)
 		return
@@ -260,6 +279,9 @@ func (d *artDocks) drawPreview(f *services.Frame, area mathx.Rect) {
 	}
 	if !d.viewport.Ready {
 		d.viewport.fit(area, info.Document.Canvas.Width, info.Document.Canvas.Height)
+		if z := float32(math.Floor(float64(d.viewport.Zoom))); z >= 1 {
+			d.viewport.Zoom = z
+		}
 	}
 	drawImageCanvas(a.ctx, area, d.pixels, &d.preview, &d.viewport, imageRGBA, a.view.canvasBackground, false, [4]int{}, nil)
 }

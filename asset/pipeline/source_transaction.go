@@ -26,11 +26,7 @@ type SourceEdit struct {
 	// ReadOnlyGuard forbids pipeline metadata normalization as well as an
 	// explicit write. Before and After must be identical, including nilness.
 	ReadOnlyGuard bool
-	// Fingerprint is an optional bounded streaming guard for an existing source.
-	// It requires ReadOnlyGuard and nil Before/After bytes. Such a transaction
-	// must contain exactly this source and its own sidecar: it cannot write the
-	// source, include other edits, or automatically normalize the sidecar during
-	// import. Its checks are not an atomic CAS against other processes.
+	// Fingerprint guards one existing source and its sidecar, requiring ReadOnlyGuard and nil Before/After; no source write or sidecar normalization, and no CAS.
 	Fingerprint *SourceFingerprint
 	// Auxiliary is a non-imported companion that shares the source journal and
 	// history but must not suppress an importer or create an asset identity.
@@ -199,6 +195,32 @@ func replaceSource(root *os.Root, rel string, data []byte) (result error) {
 func (p *Pipeline) ApplySources(edits []SourceEdit, back bool) (*Batch, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	return p.applySourcesLocked(edits, back, nil)
+}
+
+// ApplyAssetSource imports one existing asset as a recoverable source transaction.
+// The owner check runs under the pipeline lock before writing and after importing.
+// It must only read owner-thread state and must not reenter the pipeline.
+func (p *Pipeline) ApplyAssetSource(id ids.AssetID, edit SourceEdit, ownerCurrent func() bool) (*Batch, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	check := func() error {
+		current, ok := p.lookup(edit.Path)
+		if !ok || current != id {
+			return fmt.Errorf("asset identity changed: %s", edit.Path)
+		}
+		if !ownerCurrent() {
+			return fmt.Errorf("editing context changed: %s", edit.Path)
+		}
+		return nil
+	}
+	if err := check(); err != nil {
+		return nil, err
+	}
+	return p.applySourcesLocked([]SourceEdit{edit}, false, check)
+}
+
+func (p *Pipeline) applySourcesLocked(edits []SourceEdit, back bool, checkOwner func() error) (*Batch, error) {
 	if p.shared || p.mode == MetaReadOnly {
 		return nil, errors.New("asset index is read-only")
 	}
@@ -654,6 +676,11 @@ func (p *Pipeline) ApplySources(edits []SourceEdit, back bool) (*Batch, error) {
 		e := edits[i]
 		if matched, err := matches(e, publishedMetas[i]); err != nil || !matched {
 			return nil, restore(fmt.Errorf("%s changed before transaction completion", e.Path), true)
+		}
+	}
+	if checkOwner != nil {
+		if err := checkOwner(); err != nil {
+			return nil, restore(err, false)
 		}
 	}
 	// Reference discovery during import may canonicalize a sidecar. History

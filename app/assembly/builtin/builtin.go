@@ -14,6 +14,7 @@ import (
 	"aego/modules/display"
 	"aego/modules/gameplay"
 	inputmod "aego/modules/input"
+	"aego/modules/noise"
 	"aego/modules/particles"
 	"aego/modules/physics"
 	"aego/modules/render2d"
@@ -22,6 +23,7 @@ import (
 	"aego/modules/scripting"
 	settingsmod "aego/modules/settings"
 	"aego/modules/spawn"
+	"aego/modules/tiles"
 	"aego/modules/tween"
 	updatemod "aego/modules/update"
 	"aego/script/stdlib"
@@ -37,6 +39,14 @@ func inputEntry() assembly.Entry {
 
 func render2dEntry() assembly.Entry {
 	return assembly.Entry{ID: render2d.ID, New: func(assembly.Options) module.Module { return render2d.New() }}
+}
+
+func tilesEntry() assembly.Entry {
+	return assembly.Entry{ID: tiles.ID, New: func(assembly.Options) module.Module { return tiles.New() }}
+}
+
+func noiseEntry() assembly.Entry {
+	return assembly.Entry{ID: noise.ID, New: func(assembly.Options) module.Module { return noise.Module{} }}
 }
 
 func particlesEntry() assembly.Entry {
@@ -114,6 +124,6 @@ func updateEntry() assembly.Entry {
 }
 
 func Default() assembly.Catalog {
-	return assembly.Catalog{core(), dataEntry(), inputEntry(), render2dEntry(), render3dEntry(), scriptEntry(), physicsEntry(), debugEntry(),
+	return assembly.Catalog{core(), dataEntry(), inputEntry(), render2dEntry(), tilesEntry(), noiseEntry(), render3dEntry(), scriptEntry(), physicsEntry(), debugEntry(),
 		displayEntry(), audioEntry(), accessibilityEntry(), settingsEntry(), tweenEntry(), animationEntry(), cameraEntry(), gameplayEntry(), spawnEntry(), savegameEntry(), updateEntry(), artEntry(), particlesEntry()}
 }

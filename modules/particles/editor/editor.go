@@ -172,7 +172,7 @@ func Hook(r *ext.Registry) error {
 		if evt.Kind == document.EvClosed {
 			if x := p.panels[evt.Doc]; x != nil && ed.Docs.AssetDocument(x.d.Asset) == nil {
 				x.dispose()
-				p.reg.ClosePanel(x.ID())
+				p.reg.CloseDocumentPanel(x.ID(), x.d)
 			}
 		}
 	})

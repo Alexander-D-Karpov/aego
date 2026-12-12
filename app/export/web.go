@@ -46,8 +46,9 @@ var webIndexTmpl = template.Must(template.ParseFS(webFS, "web/"+webIndex))
 var webCompressed = map[string]bool{".wasm": true, ".js": true, ".html": true, ".json": true, ".aetext": true}
 
 type webFile struct {
-	Path string `json:"path"`
-	Size int64  `json:"size"`
+	Path  string `json:"path"`
+	Size  int64  `json:"size"`
+	Range bool   `json:"range,omitempty"`
 }
 
 type webList struct {
@@ -118,7 +119,7 @@ func gzipped(raw []byte) []byte {
 	return buf.Bytes()
 }
 
-func precompress(path, brotli string) (int64, error) {
+func (j *job) precompress(path, brotli string) (int64, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		return 0, errs.Wrap(err, errs.VFSIO, "cannot read a file to compress").With(log.F("path", path))
@@ -131,7 +132,11 @@ func precompress(path, brotli string) (int64, error) {
 		return 0, err
 	}
 	if brotli != "" {
-		if out, err := exec.Command(brotli, "-f", "-k", "-q", "11", path).CombinedOutput(); err != nil {
+		quality := "11"
+		if j.profile == bundle.Development {
+			quality = "4"
+		}
+		if out, err := exec.Command(brotli, "-f", "-k", "-q", quality, path).CombinedOutput(); err != nil {
 			return 0, errs.New(errs.BuildFailed, "brotli failed: "+strings.TrimSpace(string(out)), log.F("path", path))
 		}
 	}
@@ -197,7 +202,7 @@ func (j *job) packWeb() error {
 			return err
 		}
 	}
-	if j.rep.BinaryGzip, err = precompress(j.l.binary(), brotli); err != nil {
+	if j.rep.BinaryGzip, err = j.precompress(j.l.binary(), brotli); err != nil {
 		return err
 	}
 	list, err := json.Marshal(webList{Wasm: j.rep.BinarySize, WasmGzip: j.rep.BinaryGzip, Manifest: webFile{Path: bundle.ManifestFile, Size: j.manifestSize}, Files: j.files})
@@ -234,7 +239,7 @@ func (j *job) compressWeb(brotli string) error {
 		if p == wasm || ext == ".gz" || ext == ".br" || (!webCompressed[ext] && filepath.Dir(p) != art) {
 			return nil
 		}
-		_, err = precompress(p, brotli)
+		_, err = j.precompress(p, brotli)
 		return err
 	})
 }

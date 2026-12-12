@@ -3,6 +3,7 @@ package play
 import (
 	"strconv"
 
+	"aego/core/clock"
 	"aego/core/errs"
 	"aego/editor/core/context"
 	"aego/engine/i18n"
@@ -81,7 +82,7 @@ func (c *Controller) record(dt float64) bool {
 		c.dropKeys(-1)
 	}
 	t := c.world.Time
-	ok := h.add(dt, t.Scale(), t.Paused(), c.stepReq, &c.input)
+	ok := h.add(dt, t, c.stepReq, &c.input)
 	c.stepReq = stepNone
 	c.cursor = len(h.frames)
 	c.beyond = !ok
@@ -208,6 +209,11 @@ func (c *Controller) replay(to int) {
 	for c.cursor < to {
 		f := &h.frames[c.cursor]
 		t := w.Time
+		var hits clock.HitstopState
+		if f.hitstop > 0 {
+			hits = h.hitstops[f.hitstop-1]
+		}
+		t.RestoreHitstops(hits, f.mono)
 		t.SetScale(f.scale)
 		t.SetPaused(f.paused)
 		switch f.step {
@@ -230,7 +236,7 @@ func (c *Controller) replay(to int) {
 
 func (c *Controller) pauseHere(notice bool) {
 	t := c.world.Time
-	t.SetScale(c.scale)
+	c.scale = t.BaseScale()
 	t.SetPaused(true)
 	c.held = true
 	c.stats.Frame, c.stats.Updates, c.stats.Tick, c.stats.Alpha = t.Frame(), t.Updates(), t.Tick(), t.Alpha()

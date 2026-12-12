@@ -1,0 +1,8 @@
+scene version=1 {
+  node "54494c30303200000000000000000001" name="Tilemap" enabled=true layers=1 {
+    transform { position=[0, 0] rotation=0 scale=[0, 1] }
+    component "tiles.Tilemap2D" version=1 {
+      cellSize=[1, 1]
+    }
+  }
+}

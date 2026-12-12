@@ -103,4 +103,10 @@ scene version=1 {
       active=true
     }
   }
+  node "ae7c2000000000000000000000000001" name="Lintel" {
+    transform { position=[3.8,1.65] rotation=0 scale=[1,1] }
+    component "physics.Body2D" {type=static}
+    component "physics.BoxCollider2D" {size=[4,1.4] friction=0.6}
+    component "engine.SpriteRenderer" {sprite=asset("ae900000000000000000000000000010") origin=[0.5,0.5] size=[4,1.4] tint=#647a8cff}
+  }
 }

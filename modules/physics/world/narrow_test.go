@@ -144,3 +144,16 @@ func TestOneSidedIgnoresBack(t *testing.T) {
 		}
 	}
 }
+
+func TestChainNeighborAtLocalOrigin(t *testing.T) {
+	chain := Chain{Pts: []Vec2{{X: 1, Y: 1}, {X: 2, Y: 1}}, HasGhostPrev: true}
+	g, err := buildChain(chain, identityXf(), .001)
+	if err != nil || g.chain.ghostPrev != (Vec2{}) {
+		t.Fatal(g, err)
+	}
+	chain.HasGhostPrev = false
+	g, err = buildChain(chain, identityXf(), .001)
+	if err != nil || g.chain.ghostPrev != (Vec2{Y: 1}) {
+		t.Fatal(g, err)
+	}
+}

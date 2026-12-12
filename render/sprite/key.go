@@ -1,6 +1,9 @@
 package sprite
 
-import "aego/core/mathx"
+import (
+	"aego/core/mathx"
+	"math"
+)
 
 type SortKey uint64
 
@@ -51,4 +54,17 @@ func OutOfRange(layer, order int16, z, zMin, zMax float32) bool {
 	return layer < LayerMin || layer > LayerMax ||
 		order < OrderMin || order > OrderMax ||
 		z < zMin || z > zMax
+}
+
+// DepthOrder projects a world-space foot position into the shared painter order.
+// The secondary coordinate distinguishes nearby feet inside a bin and visible
+// feet beyond the range of the integer order (including far-away chunks).
+func DepthOrder(base int32, foot float32, visible mathx.AABB2, zMin, zMax float32) (int16, float32) {
+	y := float64(foot) + float64(base)/16
+	order := int16(max(float64(OrderMin), min(float64(OrderMax), math.Round(y*16))))
+	if visible.Max.Y <= visible.Min.Y || zMax <= zMin {
+		return order, zMin
+	}
+	t := (y - float64(visible.Min.Y)) / (float64(visible.Max.Y) - float64(visible.Min.Y))
+	return order, float32(float64(zMin) + max(0, min(1, t))*(float64(zMax)-float64(zMin)))
 }

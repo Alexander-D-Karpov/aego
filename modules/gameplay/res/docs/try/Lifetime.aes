@@ -1,14 +1,61 @@
 package demo
 
-// The bar reads the actual runtime Remaining value, not the configured field.
-// It disappears with the node when Lifetime reaches zero.
+import (
+    "aego/debug"
+    "aego/input"
+    "aego/scene"
+    "aego/time"
+)
+
+@pause("always")
 script TimerDisplay {
     func Update(dt float) {
         remaining := node.Get<Lifetime>().Remaining
-        if remaining > 30 {
-            node.Get<SpriteRenderer>().Size = Vec2{6, 1.5}
-        } else {
-            node.Get<SpriteRenderer>().Size = Vec2{2, 1.5}
+        width := remaining * 0.5
+        if width > 6 {
+            width = 6
+        }
+        node.Get<SpriteRenderer>().Size = Vec2{width, 1.1}
+        tenths := int(remaining * 10)
+        debug.Text(Vec2{-3, -1.2}, string(tenths / 10) + "." + string(tenths % 10) + " s", Color{1, 1, 1, 1})
+    }
+}
+
+@pause("always")
+script PulseStation {
+    @export var Timer NodeRef
+    @export var Pulse AssetRef<Prefab>
+    var last NodeRef
+    var launched bool
+    var recycle bool
+    var unscaled bool
+
+    func Update(dt float) {
+        if Timer.IsAlive() {
+            settings := Timer.Get<Lifetime>()
+            recycle = settings.Despawn
+            unscaled = settings.Unscaled
+        }
+        if input.KeyPressed(input.KeyP) {
+            time.SetPaused(!time.IsPaused())
+        }
+        if input.KeyPressed(input.KeySpace) {
+            if !launched || !last.IsAlive() || !last.Enabled() {
+                last = scene.Spawn(Pulse, Vec2{0, 2})
+                life := last.Get<Lifetime>()
+                life.Despawn = recycle
+                life.Unscaled = unscaled
+                launched = true
+            }
+        }
+        if launched {
+            if !last.IsAlive() {
+                node.SetPosition(Vec2{2, 2})
+            } else if !last.Enabled() {
+                node.SetPosition(Vec2{-2, 2})
+            } else {
+                node.SetPosition(Vec2{0, 2})
+            }
         }
     }
 }

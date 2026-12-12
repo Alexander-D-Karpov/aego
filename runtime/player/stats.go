@@ -19,6 +19,7 @@ var statNames = [...]string{
 }
 
 type Stats struct {
+	SceneID              string                 `json:"sceneID,omitempty"`
 	Checkpoint           *CheckpointObservation `json:"checkpoint,omitempty"`
 	ModuleCounters       map[string]uint64      `json:"moduleCounters,omitempty"`
 	Frames               uint64                 `json:"frames"`
@@ -142,6 +143,7 @@ func (p *Player) Stats() Stats {
 		out.Checkpoint = &v
 	}
 	if p.cfg.Probe {
+		out.SceneID = p.SceneID().String()
 		w.EachOwner(func(_ string, owner any) {
 			if recorder, ok := owner.(interface{ ProbeCounters(map[string]uint64) }); ok {
 				if out.ModuleCounters == nil {

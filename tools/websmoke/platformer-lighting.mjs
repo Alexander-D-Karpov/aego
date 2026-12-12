@@ -99,11 +99,26 @@ function exactFrames(replay) {
 }
 
 const mime = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".json": "application/json" };
+const archiveRequests = [];
 const server = http.createServer((req, res) => {
     const relative = decodeURIComponent(new URL(req.url, "http://localhost").pathname).replace(/^\/+/, "") || "index.html";
     const file = path.resolve(root, relative);
     if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
         res.writeHead(404); res.end(); return;
+    }
+    if (path.extname(file) === ".aepak") {
+        const size = fs.statSync(file).size;
+        const range = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range ?? "");
+        if (range) {
+            const start = Number(range[1]), end = Number(range[2]);
+            if (start > end || end >= size) { res.writeHead(416); res.end(); return; }
+            archiveRequests.push({ start, end });
+            res.writeHead(206, { "Content-Type": "application/octet-stream", "Content-Length": end - start + 1,
+                "Content-Range": `bytes ${start}-${end}/${size}`, "Accept-Ranges": "bytes" });
+            fs.createReadStream(file, { start, end }).pipe(res);
+            return;
+        }
+        archiveRequests.push({ start: 0, end: size - 1 });
     }
     res.writeHead(200, { "Content-Type": mime[path.extname(file)] ?? "application/octet-stream" });
     fs.createReadStream(file).pipe(res);
@@ -129,6 +144,7 @@ try {
     for (const name of (opts.browsers ?? "chromium,firefox").split(",")) {
         if (!["chromium", "firefox"].includes(name)) throw new Error(`unknown browser ${name}`);
         const isFirefox = name === "firefox";
+        archiveRequests.length = 0;
         const result = { browser: name, passed: [], failures: [], captures: [], modes: [] };
         report.browsers.push(result);
         let browser;
@@ -158,6 +174,13 @@ try {
                     await releaseScenario(scenario, page, base, result, advance, capture);
                     if (result.served["/game.wasm"] !== report.wasmSHA256 || result.served["/data/manifest.aetext"] !== report.manifestSHA256) {
                         throw new Error("browser response bytes differ from the selected release");
+                    }
+                    if (scenario === "topdown" && listing.files.some(f => f.range)) {
+                        const { size } = listing.files.find(f => f.range);
+                        const unique = new Map(archiveRequests.map(r => [r.start + "-" + r.end, r.end - r.start + 1]));
+                        const requested = Array.from(unique.values()).reduce((a, b) => a + b, 0);
+                        result.archive = { ranges: unique.size, requested, size };
+                        if (unique.size < 3 || requested >= size) throw new Error("all region payloads loaded during topdown smoke");
                     }
                     result.passed.push(scenario);
                 } finally { await context.close(); }

@@ -6,6 +6,7 @@ import (
 	"aego/core/mathx"
 	"aego/editor/core/gizmo"
 	"aego/modules/physics/components"
+	"aego/modules/physics/world"
 	"aego/platform/input"
 	"aego/scene"
 	"aego/schema"
@@ -42,17 +43,18 @@ func pointsValue(pts []mathx.Vec2) schema.Value {
 }
 
 type colliderGizmo struct {
-	p      *plugin
-	kind   components.Kind
-	td     *schema.TypeDescriptor
-	list   []handle
-	col    components.Collider
-	start  components.Collider
-	pts    []mathx.Vec2
-	work   []mathx.Vec2
-	line   []mathx.Vec2
-	active handle
-	done   bool
+	p              *plugin
+	kind           components.Kind
+	td             *schema.TypeDescriptor
+	list           []handle
+	col            components.Collider
+	start          components.Collider
+	pts            []mathx.Vec2
+	work           []mathx.Vec2
+	line           []mathx.Vec2
+	active         handle
+	done           bool
+	invalidOutline error
 }
 
 func (g *colliderGizmo) set(e *gizmo.EditCtx, name string, v schema.Value) {
@@ -115,6 +117,7 @@ func (g *colliderGizmo) HitTest(c *gizmo.HitCtx) (gizmo.Hit, bool) {
 
 func (g *colliderGizmo) Begin(e *gizmo.EditCtx, hit gizmo.Hit) {
 	e.Part = hit.Part
+	g.invalidOutline = nil
 	g.done = true
 	s := e.Scene
 	h := s.Handle(e.Node)
@@ -149,7 +152,10 @@ func (g *colliderGizmo) Begin(e *gizmo.EditCtx, hit gizmo.Hit) {
 		mid := g.pts[i].Lerp(g.pts[(i+1)%len(g.pts)], 0.5)
 		g.pts = slices.Insert(g.pts, i+1, mid)
 		g.start.Points = g.pts
-		g.set(e, "points", pointsValue(g.pts))
+		// A polygon midpoint is collinear until the pointer moves off the edge.
+		if g.kind == components.KindEdge {
+			g.set(e, "points", pointsValue(g.pts))
+		}
 		g.active = handle{kind: hMove, index: i + 1}
 	}
 }
@@ -204,11 +210,22 @@ func (g *colliderGizmo) Update(e *gizmo.EditCtx) {
 		if a.index < len(g.work) {
 			g.work[a.index] = lm.Sub(o)
 		}
+		if g.kind == components.KindPolygon {
+			g.invalidOutline = world.CheckPolygonPoints(g.work)
+			if g.invalidOutline != nil {
+				return
+			}
+		}
 		g.set(e, "points", pointsValue(g.work))
 	}
 }
 
-func (g *colliderGizmo) End(*gizmo.EditCtx) {}
+func (g *colliderGizmo) End(e *gizmo.EditCtx) {
+	if e.Err == nil {
+		e.Err = g.invalidOutline
+	}
+	g.invalidOutline = nil
+}
 
 type jointGizmo struct {
 	p        *plugin

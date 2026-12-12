@@ -1,0 +1,18 @@
+scene version=1 {
+  node "aec81100000000000000000000000001" name="Copper bench" {
+    transform { position=[0,0] scale=[1,1] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[4,0.5] tint=#ca824aff }
+  }
+  node "aec81100000000000000000000000002" name="Left support" {
+    transform { position=[-1.4,0.6] scale=[1,1] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.4,1] tint=#905631ff }
+  }
+  node "aec81100000000000000000000000003" name="Right support" {
+    transform { position=[1.4,0.6] scale=[1,1] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.4,1] tint=#905631ff }
+  }
+  node "aec81100000000000000000000000004" name="Lantern" {
+    transform { position=[0.8,-0.65] scale=[1,1] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.6,0.8] tint=#ffd985ff }
+  }
+}
