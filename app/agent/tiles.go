@@ -26,7 +26,7 @@ import (
 func tilesCommands() []*Command {
 	return []*Command{
 		{Name: "tiles.capture-stamp", Doc: "Capture a rectangle from a tile layer as a reusable stamp", Write: true,
-			Args: []Arg{argFile, argNode, {Name: "stamp", Type: "string", Required: true}, {Name: "from-x", Type: "integer", Required: true}, {Name: "from-y", Type: "integer", Required: true}, {Name: "to-x", Type: "integer", Required: true}, {Name: "to-y", Type: "integer", Required: true}},
+			Args: []Arg{argFile, argNode, {Name: "layers", Type: "string", Doc: "JSON object mapping additional stamp layer names to source node paths"}, {Name: "stamp", Type: "string", Required: true}, {Name: "from-x", Type: "integer", Required: true}, {Name: "from-y", Type: "integer", Required: true}, {Name: "to-x", Type: "integer", Required: true}, {Name: "to-y", Type: "integer", Required: true}},
 			Look: Look{Icon: "tiles.tilemap", Title: func(a Args) string { return "capture " + path.Base(a.Str("stamp")) }, Summary: changes}, Run: (*Session).tilesCaptureStamp},
 		{Name: "tiles.place-stamp", Doc: "Place a stamp with explicit destination layers and a cell transform", Write: true,
 			Args: []Arg{argFile, argNode, {Name: "stamp", Type: "string", Required: true}, {Name: "x", Type: "integer", Required: true}, {Name: "y", Type: "integer", Required: true}, {Name: "transform", Type: "integer", Doc: "D4 transform from 0 to 7"}, {Name: "layers", Type: "string", Doc: "JSON object mapping stamp layer names to scene node paths for a multi-layer stamp"}},
@@ -713,7 +713,34 @@ func (s *Session) tilesCaptureStamp(a Args) (*Output, error) {
 	if !ok {
 		return nil, fmt.Errorf("expected a Tilemap2D layer")
 	}
-	stamp, err := authoring.CaptureStamp(context.Background(), doc.Scene.Name(h), tm, from, to)
+	targets := map[string]authoring.StampTarget{doc.Scene.Name(h): {Node: a.Str("node"), Map: tm}}
+	if extra := a.Str("layers"); extra != "" {
+		var paths map[string]string
+		if len(extra) > 65536 {
+			return nil, fmt.Errorf("stamp layer mapping exceeds 64 KiB")
+		}
+		if err := json.Unmarshal([]byte(extra), &paths); err != nil {
+			return nil, err
+		}
+		for name, path := range paths {
+			node, err := doc.Node(path)
+			if err != nil {
+				return nil, err
+			}
+			layer, ok := scene.Get[tiles.Tilemap2D](doc.Scene, node)
+			if !ok {
+				return nil, fmt.Errorf("expected Tilemap2D on %s", path)
+			}
+			if _, used := targets[name]; used {
+				return nil, fmt.Errorf("duplicate stamp layer %q", name)
+			}
+			if layer.GridSpec().WithDefaults() != tm.GridSpec().WithDefaults() || doc.Scene.World(node) != doc.Scene.World(h) {
+				return nil, fmt.Errorf("stamp layers must use the same world grid")
+			}
+			targets[name] = authoring.StampTarget{Node: path, Map: layer}
+		}
+	}
+	stamp, err := authoring.CaptureStampLayers(context.Background(), targets, from, to)
 	if err != nil {
 		return nil, err
 	}

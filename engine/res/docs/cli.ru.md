@@ -285,7 +285,7 @@ aego examples check --id LOCAL_COPY_ID --approve-origin https://example.org
 | `aego texture schema` | зарегистрированные роли/параметры импорта и контракт каналов кадров исходника |
 | `aego texture set <file> <setting> <value> [--expected v] [--dry-run]` | установить настройку импорта через общий сервис семантических мутаций |
 | `aego texture validate <file>` | проверить метаданные и подготовить приватный кандидат импорта, не меняя кэш или GPU-ресурсы |
-| `aego tiles capture-stamp <file> <node> [--stamp v] [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--dry-run]` | Сохранить прямоугольную область тайлового слоя как штамп |
+| `aego tiles capture-stamp <file> <node> [--layers v] [--stamp v] [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--dry-run]` | Сохранить прямоугольную область тайлового слоя как штамп |
 | `aego tiles create-tileset <file> [--tile-width v] [--tile-height v] [--dry-run]` | Создать новый исходный ресурс .aetileset в каталоге assets/ |
 | `aego tiles generate <file> <node> [--seed v] [--width v] [--height v] [--wall-tile v] [--dry-run]` | Детерминированно сгенерировать область пещеры в компоненте Tilemap2D узла |
 | `aego tiles import-ldtk-layer <file> <node> [--map v] [--level-iid v] [--layer-iid v] [--dry-run]` | Показать изменения слоя LDtk или применить их к сцене. |

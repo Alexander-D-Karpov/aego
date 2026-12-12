@@ -448,12 +448,37 @@ func (a *App) pickPrefabScatter(path string, seed int64, rate float32, spacing i
 }
 
 func (a *App) pickStamp(file string, capture bool, transform uint8) error {
-	sc, h, tm := a.activeTilemap(true)
+	sc, h, tm := a.activeTilemap(false)
 	if tm == nil || a.ctx.Docs.InPlay() || a.sceneView == nil {
 		return fmt.Errorf("select an editable tilemap")
 	}
 	if !fs.ValidPath(file) || !strings.HasPrefix(file, "assets/") || path.Ext(file) != ".aestamp" {
 		return fmt.Errorf("choose a .aestamp file under assets/")
+	}
+	targets := map[string]authoring.StampTarget{}
+	selected := a.ctx.Selected()
+	if len(selected) == 0 {
+		_, only, unique := a.activeTilemap(true)
+		if unique == nil {
+			return fmt.Errorf("select the tile layers for this stamp")
+		}
+		selected = []ids.NodeID{sc.ID(only)}
+	}
+	grid, world := tm.GridSpec().WithDefaults(), sc.World(h)
+	for _, id := range selected {
+		node := sc.Handle(id)
+		layer, ok := scene.Get[tiles.Tilemap2D](sc, node)
+		if !ok {
+			return fmt.Errorf("select only tile layers for this stamp")
+		}
+		if layer.GridSpec().WithDefaults() != grid || sc.World(node) != world {
+			return fmt.Errorf("stamp layers must use the same world grid")
+		}
+		name := sc.Name(node)
+		if _, exists := targets[name]; exists {
+			return fmt.Errorf("stamp layer names must be distinct: %s", name)
+		}
+		targets[name] = authoring.StampTarget{Node: "#" + id.String(), Map: layer}
 	}
 	var stamp asset.Stamp
 	if !capture {
@@ -470,12 +495,20 @@ func (a *App) pickStamp(file string, capture bool, transform uint8) error {
 		if err := stamp.CheckTiles(source); err != nil {
 			return err
 		}
-		if len(stamp.Layers) != 1 {
-			return fmt.Errorf("map each destination layer with tiles.place-stamp")
+		if len(stamp.Layers) == 1 && len(targets) == 1 {
+			targets = map[string]authoring.StampTarget{stamp.Layers[0].Name: {Node: "#" + sc.ID(h).String(), Map: tm}}
+		} else {
+			if len(stamp.Layers) != len(targets) {
+				return fmt.Errorf("select one destination for each of the %d stamp layers", len(stamp.Layers))
+			}
+			for _, layer := range stamp.Layers {
+				if _, ok := targets[layer.Name]; !ok {
+					return fmt.Errorf("select destination layer %q", layer.Name)
+				}
+			}
 		}
 	}
 	doc := a.ctx.Doc()
-	grid, world := tm.GridSpec(), sc.World(h)
 	a.pickNavigationLine(func(from, to mathx.Vec2) error {
 		start, ok := grid.WorldToCell(world, from)
 		end, ok2 := grid.WorldToCell(world, to)
@@ -486,7 +519,7 @@ func (a *App) pickStamp(file string, capture bool, transform uint8) error {
 			if a.ctx.CreateAsset == nil {
 				return fmt.Errorf("project asset creation is unavailable")
 			}
-			s, err := authoring.CaptureStamp(context.Background(), sc.Name(h), tm, start, end)
+			s, err := authoring.CaptureStampLayers(context.Background(), targets, start, end)
 			if err != nil {
 				return err
 			}
@@ -497,7 +530,6 @@ func (a *App) pickStamp(file string, capture bool, transform uint8) error {
 			_, err = a.ctx.CreateAsset(file, data)
 			return err
 		}
-		targets := map[string]authoring.StampTarget{stamp.Layers[0].Name: {Node: "#" + sc.ID(h).String(), Map: tm}}
 		ops, err := authoring.StampOps(context.Background(), stamp, targets, end, tiles.TileTransform(transform))
 		if err != nil || len(ops) == 0 {
 			return err
@@ -514,10 +546,12 @@ func (a *App) pickStamp(file string, capture bool, transform uint8) error {
 			a.tileBrushOutline(grid, world, tiles.CellCoord{X: min(start.X, end.X), Y: min(start.Y, end.Y)}, tiles.CellCoord{X: max(start.X, end.X), Y: max(start.Y, end.Y)})
 			return
 		}
-		for _, c := range stamp.Layers[0].Cells {
-			pos, ok := authoring.StampPosition(end, c, tiles.TileTransform(transform))
-			if ok {
-				a.tileBrushOutline(grid, world, pos, pos)
+		for _, layer := range stamp.Layers {
+			for _, c := range layer.Cells {
+				pos, ok := authoring.StampPosition(end, c, tiles.TileTransform(transform))
+				if ok {
+					a.tileBrushOutline(grid, world, pos, pos)
+				}
 			}
 		}
 	})

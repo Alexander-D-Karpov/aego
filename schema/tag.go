@@ -46,6 +46,8 @@ func parseTag(typeName, goName, tag string) (tagInfo, error) {
 		case "transient":
 			info.flags &^= FlagSerialize
 			info.flags |= FlagTransient
+		case "live":
+			info.flags |= FlagLive
 		case "readonly":
 			info.flags |= FlagReadOnly
 		case "noeditor":

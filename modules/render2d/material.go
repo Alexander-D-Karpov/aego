@@ -35,12 +35,12 @@ type MaterialOverride struct {
 // Mesh2D draws the engine mesh vertex layout in a 2D view. Sprite-only shaders
 // are rejected instead of being bound to an incompatible vertex layout.
 type Mesh2D struct {
-	Mesh     asset.Ref[asset.Mesh]     `aego:"mesh,asset=mesh"`
-	Texture  asset.Ref[asset.Texture]  `aego:"texture,asset=texture"`
-	Material asset.Ref[asset.Material] `aego:"material,asset=material"`
-	Tint     mathx.Color               `aego:"tint"`
-	Layer    int32                     `aego:"layer"`
-	Order    int32                     `aego:"order"`
+	Mesh     asset.Ref[asset.Mesh]     `aego:"mesh,asset=mesh,live"`
+	Texture  asset.Ref[asset.Texture]  `aego:"texture,asset=texture,live"`
+	Material asset.Ref[asset.Material] `aego:"material,asset=material,live"`
+	Tint     mathx.Color               `aego:"tint,live"`
+	Layer    int32                     `aego:"layer,live"`
+	Order    int32                     `aego:"order,live"`
 }
 
 func DefaultMesh2D() Mesh2D { return Mesh2D{Tint: mathx.Color{R: 1, G: 1, B: 1, A: 1}} }

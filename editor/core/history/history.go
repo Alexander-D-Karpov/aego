@@ -72,6 +72,7 @@ type History struct {
 	locked        string
 	mode          Mode
 	changed       func(*module.ChangeSet)
+	published     func([]Command)
 	cs            module.ChangeSet
 	ver           uint64
 	guard         Guard
@@ -482,11 +483,18 @@ func (h *History) OnChange(fn func(*module.ChangeSet)) {
 	h.changed = fn
 }
 
+// OnPublish observes the commands of each committed, undone or redone entry.
+// The callback reads the resulting document and may not retain the command slice.
+func (h *History) OnPublish(fn func([]Command)) { h.published = fn }
+
 func (h *History) Version() uint64 {
 	return h.ver
 }
 
 func (h *History) publish(cmds []Command, undo bool) {
+	if h.published != nil {
+		h.published(cmds)
+	}
 	if h.changed == nil || h.target == nil {
 		return
 	}

@@ -9,19 +9,19 @@ import (
 )
 
 type SpriteRenderer struct {
-	Sprite     asset.Ref[asset.Texture]  `aego:"sprite,asset=texture"`
-	Material   asset.Ref[asset.Material] `aego:"material,asset=material,omitempty"`
-	Layer      int32                     `aego:"layer"`
-	Order      int32                     `aego:"order"`
-	SortByY    bool                      `aego:"sortByY,omitempty"`
-	SortOrigin float32                   `aego:"sortOrigin,omitempty"`
-	Tint       mathx.Color               `aego:"tint"`
-	Origin     mathx.Vec2                `aego:"origin"`
-	Size       mathx.Vec2                `aego:"size"`
-	FlipX      bool                      `aego:"flipX"`
-	FlipY      bool                      `aego:"flipY"`
-	Blend      sprite.BlendMode          `aego:"blend"`
-	Filter     gpu.FilterMode            `aego:"filter"`
+	Sprite     asset.Ref[asset.Texture]  `aego:"sprite,asset=texture,live"`
+	Material   asset.Ref[asset.Material] `aego:"material,asset=material,omitempty,live"`
+	Layer      int32                     `aego:"layer,live"`
+	Order      int32                     `aego:"order,live"`
+	SortByY    bool                      `aego:"sortByY,omitempty,live"`
+	SortOrigin float32                   `aego:"sortOrigin,omitempty,live"`
+	Tint       mathx.Color               `aego:"tint,live"`
+	Origin     mathx.Vec2                `aego:"origin,live"`
+	Size       mathx.Vec2                `aego:"size,live"`
+	FlipX      bool                      `aego:"flipX,live"`
+	FlipY      bool                      `aego:"flipY,live"`
+	Blend      sprite.BlendMode          `aego:"blend,live"`
+	Filter     gpu.FilterMode            `aego:"filter,live"`
 }
 
 type Camera2D struct {

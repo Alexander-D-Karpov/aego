@@ -327,7 +327,7 @@
             if (events) events.hidden = false;
             watchSound(b);
             if ("input" in b.dataset) inputHint(stage);
-            status(b, t("Change a field on the right: the scene restarts with it. Click the view to send input.", "Измените поле справа — сцена перезапустится с ним. Нажмите на сцену, чтобы передать ввод."));
+            status(b, t("Edit a field in the Inspector. Live settings take effect during play. Click the view to control the scene.", "Измените поле в Инспекторе. Параметры с поддержкой редактирования во время игры применяются сразу. Нажмите на сцену для управления."));
         } catch (e) {
             if (currentGen !== requestGen) return;
             release(b);

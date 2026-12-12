@@ -3,7 +3,9 @@ package authoring
 import (
 	"context"
 	"fmt"
+	"maps"
 	"math"
+	"slices"
 
 	"aego/asset"
 	"aego/core/ids"
@@ -39,6 +41,33 @@ func CaptureStamp(ctx context.Context, name string, tm *tiles.Tilemap2D, from, t
 	s := asset.Stamp{Version: 1, Layers: []asset.StampLayer{out}}
 	_, err = s.Dependencies()
 	return s, err
+}
+
+// CaptureStampLayers stores each selected layer in the same cell coordinate space.
+func CaptureStampLayers(ctx context.Context, layers map[string]StampTarget, from, to tiles.CellCoord) (asset.Stamp, error) {
+	result := asset.Stamp{Version: 1}
+	if len(layers) == 0 || len(layers) > 64 {
+		return asset.Stamp{}, fmt.Errorf("select between 1 and 64 stamp layers")
+	}
+	used := map[*tiles.Tilemap2D]bool{}
+	total := 0
+	for _, name := range slices.Sorted(maps.Keys(layers)) {
+		tm := layers[name].Map
+		if tm == nil || used[tm] {
+			return asset.Stamp{}, fmt.Errorf("select a distinct tilemap for layer %q", name)
+		}
+		used[tm] = true
+		single, err := CaptureStamp(ctx, name, tm, from, to)
+		if err != nil {
+			return asset.Stamp{}, fmt.Errorf("%s: %w", name, err)
+		}
+		total += len(single.Layers[0].Cells)
+		if total > asset.MaxStampCells {
+			return asset.Stamp{}, fmt.Errorf("combined stamp exceeds %d cells", asset.MaxStampCells)
+		}
+		result.Layers = append(result.Layers, single.Layers[0])
+	}
+	return result, nil
 }
 
 // StampTarget ties each named source layer to an explicitly selected destination.

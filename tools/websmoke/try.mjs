@@ -753,11 +753,11 @@ async function lightingAndMaterials() {
                 const result = await call("set", { component, field: example.field, value: example.value });
                 if (result.error) throw new Error(`try ${component}: ${result.error}`);
                 const selector = `.try .st-fields .v[data-k$="component:${component}/${example.field}"]`;
-                await page.waitForFunction(([sel, text, restarts]) => {
+                await page.waitForFunction(([sel, text, restarts, live]) => {
                     const cell = document.querySelector(sel);
                     const state = JSON.parse(globalThis.aegoDocs.call("state", "{}")).state;
-                    return cell?.textContent?.trim() === text && cell.classList.contains("changed") && state?.restarts > restarts;
-                }, [selector, example.text, previous], { timeout: 20000, polling: 100 });
+                    return cell?.textContent?.trim() === text && cell.classList.contains("changed") && (live ? state?.restarts === restarts : state?.restarts > restarts);
+                }, [selector, example.text, previous, !!example.visualOrder], { timeout: 20000, polling: 100 });
             }
             if (example.visualOrder) {
                 const edited = await gameImage();

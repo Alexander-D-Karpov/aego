@@ -58,6 +58,11 @@ The elevation recipe now stores custom water and mountain thresholds. Undo, Redo
 
 ## Open work
 
+The first full catalog run reached its 45-minute deadline with 14 of 52 components verified in all three environments. Three earlier failures were reproducible in camera output selection, following a moving target and switching light occluder geometry. The browser harness advanced multiple simulation frames per draw, while the camera's follow pose is evaluated during rendering. Presenting each controlled frame matched the native sequence. The three affected contracts then passed on both language pages in Chromium (658 s total) and Firefox (268 s total) with the original numeric and pixel limits.
+
+Local candidate `317fd139` produced the English and Russian site and exported the platformer. Its compressed playground, platformer and Try runtimes were 8,344,087, 7,684,147 and 9,319,701 bytes. Candidate `590a154c` entered a fresh full catalog run. Both commits are local verification points. Production and release checks remain open.
+
+
 Use this list for current work. The requirement table and component matrix below record the acceptance checks for each item.
 
 - [x] Cover all 13 SpriteRenderer properties with edits, engine readback, Game View pixel comparisons and Reset on native.

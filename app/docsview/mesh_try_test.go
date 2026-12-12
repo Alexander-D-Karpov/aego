@@ -64,6 +64,8 @@ func TestMesh2DTryLoadsEditsAndResets(t *testing.T) {
 	if got := order(); got != 2 {
 		t.Fatalf("initial mesh order = %d, want 2", got)
 	}
+	world := a.session.Controller().World()
+	beforeFrame := a.session.State().Frames
 	if err := a.session.Set("engine.Mesh2D", "order", 0); err != nil {
 		t.Fatal(err)
 	}
@@ -72,6 +74,23 @@ func TestMesh2DTryLoadsEditsAndResets(t *testing.T) {
 	}
 	if got := order(); got != 0 {
 		t.Fatalf("edited mesh order = %d, want 0", got)
+	}
+	for _, change := range []struct {
+		apply func() error
+		order int32
+	}{{a.session.Undo, 2}, {a.session.Redo, 0}} {
+		if err := change.apply(); err != nil {
+			t.Fatal(err)
+		}
+		if err := a.Step(1); err != nil {
+			t.Fatal(err)
+		}
+		if got := order(); got != change.order {
+			t.Fatalf("order = %d, want %d", got, change.order)
+		}
+	}
+	if a.session.Controller().World() != world || a.session.State().Frames <= beforeFrame || a.session.State().Restarts != 0 {
+		t.Fatal("live edits or Undo/Redo replaced the running mesh world")
 	}
 	if err := a.session.Reset(); err != nil {
 		t.Fatal(err)

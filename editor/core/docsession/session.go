@@ -17,6 +17,7 @@ import (
 	"aego/editor/core/command"
 	"aego/editor/core/context"
 	"aego/editor/core/document"
+	"aego/editor/core/history"
 	"aego/editor/core/history/commands"
 	"aego/editor/core/play"
 	"aego/editor/core/selection"
@@ -27,6 +28,7 @@ import (
 	"aego/engine/problems"
 	"aego/render"
 	"aego/scene"
+	"aego/scene/mutate"
 	"aego/scene/sceneio"
 	"aego/scene/scriptcomp"
 	"aego/schema"
@@ -75,21 +77,22 @@ type State struct {
 }
 
 type Session struct {
-	opt      Options
-	ctx      *context.Editor
-	edit     *document.Manager
-	doc      *document.SceneDocument
-	run      *document.SceneDocument
-	sel      *selection.Service
-	play     *play.Controller
-	origin   []byte
-	text     []byte
-	pick     string
-	unsub    func()
-	dirty    bool
-	want     bool
-	restarts int
-	scratch  []ids.NodeID
+	opt           Options
+	ctx           *context.Editor
+	edit          *document.Manager
+	doc           *document.SceneDocument
+	run           *document.SceneDocument
+	sel           *selection.Service
+	play          *play.Controller
+	origin        []byte
+	text          []byte
+	pick          string
+	pendingFields []mutate.Op
+	rebuild       bool
+	dirty         bool
+	want          bool
+	restarts      int
+	scratch       []ids.NodeID
 }
 
 func New(opt Options) *Session {
@@ -192,14 +195,15 @@ func (s *Session) Reset() error {
 
 func (s *Session) install(sc *scene.Scene) {
 	s.play.Stop()
-	if s.unsub != nil {
-		s.unsub()
+	if s.doc != nil {
+		s.doc.History.OnPublish(nil)
 	}
 	s.edit = s.manager()
 	s.doc = s.edit.New(ScenePath, sc)
 	s.ctx.Docs = s.manager()
 	s.run = s.ctx.Docs.New(ScenePath, sc)
-	s.unsub = s.doc.History.Subscribe(func() { s.dirty = true })
+	s.doc.History.OnPublish(s.edited)
+	s.pendingFields, s.rebuild = nil, false
 	s.dirty = false
 	s.text = sceneio.Save(sc)
 	s.sel.Set()
@@ -284,6 +288,7 @@ func (s *Session) Restart() error {
 		s.emit()
 		s.dirty = false
 	}
+	s.pendingFields, s.rebuild = nil, false
 	s.want = true
 	return s.restart()
 }
@@ -513,14 +518,62 @@ func (s *Session) set(component, field string, value func(*schema.FieldDescripto
 	return s.doc.Props.Set(nil, nodes, td.ID, fd.ID, val)
 }
 
+// Read the final authored value for both forward edits and Undo. Structural
+// changes and fields with startup semantics require a fresh play world.
+func (s *Session) edited(cmds []history.Command) {
+	s.dirty = true
+	if s.rebuild {
+		return
+	}
+	sc := s.doc.Scene()
+	for _, cmd := range cmds {
+		mutation, ok := cmd.(*commands.Mutation)
+		if !ok || len(mutation.Changes()) == 0 {
+			s.rebuild = true
+			return
+		}
+		for _, change := range mutation.Changes() {
+			td, ok := sc.Registry().ByID(change.Type)
+			if !ok || change.Op != mutate.KindSet {
+				s.rebuild = true
+				return
+			}
+			fd, ok := td.FieldByID(change.Field)
+			if !ok || !fd.Flags.Has(schema.FlagLive) {
+				s.rebuild = true
+				return
+			}
+			v, err := s.doc.Props.Get(change.NodeID, td.ID, fd.ID)
+			if err != nil {
+				s.rebuild = true
+				return
+			}
+			op := mutate.SetValue(commands.Ref(change.NodeID), td.FullName+"."+fd.Name, sceneio.WriteValue(sc.Registry(), fd, v)).Runtime()
+			s.pendingFields = append(s.pendingFields, op)
+		}
+	}
+}
+
+func (s *Session) applyEdits() {
+	defer func() { s.pendingFields, s.rebuild = nil, false }()
+	if !s.want {
+		return
+	}
+	if sc := s.play.Scene(); sc != nil && !s.rebuild && len(s.pendingFields) > 0 {
+		doc := mutate.Wrap(sc, ScenePath, false, commands.EnvFor(sc))
+		if _, err := doc.Apply(mutate.Tx{Ops: s.pendingFields}); err == nil {
+			return
+		}
+	}
+	s.restart()
+}
+
 func (s *Session) Tick(dt float64) {
 	if s.doc != nil && s.dirty && !s.doc.History.InTransaction() {
 		s.dirty = false
 		s.text = sceneio.Save(s.doc.Scene())
 		s.emit()
-		if s.want {
-			s.restart()
-		}
+		s.applyEdits()
 	}
 	if sc := s.play.Scene(); sc != nil && sc.Stats().Alive > MaxNodes {
 		s.play.Stop()
@@ -560,8 +613,8 @@ func (s *Session) Unload() {
 
 func (s *Session) Close() {
 	s.play.Stop()
-	if s.unsub != nil {
-		s.unsub()
-		s.unsub = nil
+	if s.doc != nil {
+		s.doc.History.OnPublish(nil)
 	}
+	s.pendingFields, s.rebuild = nil, false
 }

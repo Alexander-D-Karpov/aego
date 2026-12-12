@@ -175,6 +175,19 @@ func writeTileShapes(w *aeshW, list []TileShape) {
 	}
 }
 
+// Every alternative stores five 16-byte references, even when they are empty.
+// Use this lower bound for both tile and alternative tables before allocation.
+const minTileReferencesBytes = 5 * 16
+
+func tileCount(r *aeshR, limit, minimumBytes int) int {
+	n := r.count(limit)
+	if n > len(r.b)/minimumBytes {
+		r.bad = true
+		return 0
+	}
+	return n
+}
+
 func DecodeTileSet(b []byte) (*TileSetDoc, error) {
 	if len(b) < 48 || len(b) > tileset.MaxTileSetBytes || string(b[:4]) != tilesetMagic {
 		return nil, badTileSet("invalid AETS header")
@@ -195,24 +208,24 @@ func DecodeTileSet(b []byte) (*TileSetDoc, error) {
 		NextTileID: TileID(r.u32()),
 		Remap:      map[TileID]TileID{},
 	}
-	srcCount := r.count(1024)
+	srcCount := tileCount(r, 1024, 16)
 	d.Sources = make([]ids.AssetID, srcCount)
 	for i := range d.Sources {
 		d.Sources[i] = ids.AssetID{Hi: r.u64(), Lo: r.u64()}
 	}
-	remapCount := r.count(MaxTilesPerSet)
+	remapCount := tileCount(r, MaxTilesPerSet, 8)
 	for range remapCount {
 		from := TileID(r.u32())
 		to := TileID(r.u32())
 		d.Remap[from] = to
 	}
-	tileCount := r.count(MaxTilesPerSet)
-	d.Tiles = make([]TileDef, tileCount)
+	nTiles := tileCount(r, MaxTilesPerSet, minTileReferencesBytes)
+	d.Tiles = make([]TileDef, nTiles)
 	for i := range d.Tiles {
 		t := &d.Tiles[i]
 		t.ID = TileID(r.u32())
 		readTileAlt(r, &t.Base)
-		altCount := r.count(MaxTileAlternatives)
+		altCount := tileCount(r, MaxTileAlternatives, minTileReferencesBytes)
 		t.Alternatives = make([]TileAlternative, altCount)
 		for j := range t.Alternatives {
 			readTileAlt(r, &t.Alternatives[j])
@@ -220,7 +233,7 @@ func DecodeTileSet(b []byte) (*TileSetDoc, error) {
 		t.AnimDomain = TileClockDomain(r.u8())
 		t.AnimPhase = r.f32()
 		t.AnimHashSeed = r.u8() != 0
-		fCount := r.count(tileset.MaxAnimFrames)
+		fCount := tileCount(r, tileset.MaxAnimFrames, 8)
 		t.AnimFrames = make([]TileAnimFrame, fCount)
 		for j := range t.AnimFrames {
 			t.AnimFrames[j] = TileAnimFrame{
@@ -281,14 +294,14 @@ func readTileAlt(r *aeshR, a *TileAlternative) {
 }
 
 func readTileShapes(r *aeshR) []TileShape {
-	n := r.count(tileset.MaxShapesPerTile)
+	n := tileCount(r, tileset.MaxShapesPerTile, 5)
 	if n == 0 {
 		return nil
 	}
 	out := make([]TileShape, n)
 	for i := range out {
 		out[i].Closed = r.u8() != 0
-		pts := r.count(shapes2d.MaxContourPoints)
+		pts := tileCount(r, shapes2d.MaxContourPoints, 8)
 		out[i].Points = make([]mathx.Vec2, pts)
 		for j := range out[i].Points {
 			out[i].Points[j] = mathx.V2(r.f32(), r.f32())

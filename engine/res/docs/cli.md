@@ -286,7 +286,7 @@ These commands read and change scenes, prefabs, data assets and references witho
 | `aego texture schema` | registered import roles/settings and source-frame channel contract |
 | `aego texture set <file> <setting> <value> [--expected v] [--dry-run]` | set an import setting using the shared semantic mutation service |
 | `aego texture validate <file>` | check source metadata and prepare a private import candidate without changing cache or GPU resources |
-| `aego tiles capture-stamp <file> <node> [--stamp v] [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--dry-run]` | Capture a rectangle from a tile layer as a reusable stamp |
+| `aego tiles capture-stamp <file> <node> [--layers v] [--stamp v] [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--dry-run]` | Capture a rectangle from a tile layer as a reusable stamp |
 | `aego tiles create-tileset <file> [--tile-width v] [--tile-height v] [--dry-run]` | Create a new .aetileset source asset under assets/ |
 | `aego tiles generate <file> <node> [--seed v] [--width v] [--height v] [--wall-tile v] [--dry-run]` | Deterministically generate a cellular cave region into a node's Tilemap2D |
 | `aego tiles import-ldtk-layer <file> <node> [--map v] [--level-iid v] [--layer-iid v] [--dry-run]` | Merge baked tiles and IntGrid values from an LDtk layer by IID. Preview changes and conflicts with --dry-run. |

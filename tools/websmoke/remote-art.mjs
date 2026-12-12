@@ -11,6 +11,7 @@ try {
     const errors = [];
     page.on("pageerror", e => errors.push(String(e)));
     const commands = new Map();
+    const pressures = [];
     const waiters = new Map();
     const loseAck = new Set(["stroke-end", "undo", "save"]);
     const lost = new Set();
@@ -27,6 +28,7 @@ try {
         client.onMessage(payload => {
             const msg = JSON.parse(payload);
             if (msg.commandId) commands.set(msg.commandId, msg.kind);
+            for (const point of msg.points || []) pressures.push(point.pressure);
             host.send(payload);
         });
         host.onMessage(payload => {
@@ -76,6 +78,26 @@ try {
         assert.equal(ack.undoCount,count);
         if (kind === "save") assert.equal(ack.dirty,false);
     }
+    // Browsers report zero pressure on pen release. The final moved point
+    // must retain the last contact pressure instead of expanding the brush.
+    pressures.length = 0;
+    const penEnd = command("stroke-end");
+    await page.locator("#cv").evaluate(canvas => {
+        document.querySelector("#pressure-enabled").checked = true;
+        document.querySelector("#pressure-curve").value = "1";
+        const rect = canvas.getBoundingClientRect();
+        for (const [type, fraction, pressure, buttons] of [
+            ["pointerdown", 0.15, 0.25, 1], ["pointermove", 0.25, 0.5, 1], ["pointerup", 0.35, 0, 0]
+        ]) canvas.dispatchEvent(new PointerEvent(type, {
+            bubbles: true, pointerType: "pen", pointerId: 23, button: 0, buttons, pressure,
+            clientX: rect.left + rect.width * fraction, clientY: rect.top + rect.height * 0.2
+        }));
+    });
+    assert.equal((await penEnd).undoCount, 2);
+    assert.deepEqual(pressures, [0.25, 0.5, 0.5]);
+    const restore = command("undo");
+    await page.locator("#btn-undo").click();
+    assert.equal((await restore).dirty, false);
     await page.waitForFunction(() => [...document.querySelectorAll(".frame-thumb")].every(img => img.naturalWidth > 0));
     const frameFetch = page.waitForResponse(r => {
         const q = new URL(r.url()).searchParams;

@@ -19,6 +19,8 @@
   let filled = false, pixelPerfect = true, roundBrush = false, mirrorX = false, mirrorY = false, penOnly = false, onionSkin = false;
   let hue = 358, sat = 0.59, val = 1.0, color = "#ff696e";
   let activeButton = 0; // 0 = Primary (LMB), 2 = Secondary (RMB)
+  let lastStrokePressure = 1;
+  const maxPendingPoints = 2048;
   let strokeId = "", seq = 0, cmdSeq = 0, activePointer = null;
   let cmdQueue = Promise.resolve(), pendingPts = [], flushScheduled = false, moveInFlight = false;
   let stateGen = 0, inFlightCmds = 0;
@@ -564,13 +566,13 @@
     });
   }
 
-  function canvasPt(ev) {
+  function canvasPt(ev, fallbackPressure = 1) {
     const r = cv.getBoundingClientRect();
     return {
       x: Math.max(0, Math.min(cv.width - 1, Math.floor((ev.clientX - r.left) * cv.width / r.width))),
       y: Math.max(0, Math.min(cv.height - 1, Math.floor((ev.clientY - r.top) * cv.height / r.height))),
       pressure: ev.pointerType === "pen" && ev.pressure > 0 && qs("pressure-enabled").checked
-        ? Math.pow(Math.min(1, ev.pressure), Number(qs("pressure-curve").value)) : 1
+        ? Math.pow(Math.min(1, ev.pressure), Number(qs("pressure-curve").value)) : fallbackPressure
     };
   }
 
@@ -621,7 +623,13 @@
 
   function pushPendingPt(pt) {
     const prev = pendingPts.length ? pendingPts[pendingPts.length - 1] : null;
-    if (prev && prev.x === pt.x && prev.y === pt.y) return;
+    if (prev && prev.x === pt.x && prev.y === pt.y && prev.pressure === pt.pressure) return;
+    if (pendingPts.length >= maxPendingPoints) {
+      finishActiveStroke(true);
+      showBanner(tr("strokeBacklog"));
+      return;
+    }
+    lastStrokePressure = pt.pressure;
     pendingPts.push(pt);
     gesture.point(pt);
   }
@@ -635,8 +643,9 @@
     moveInFlight = true;
     sendCmd({ kind: "stroke-points", strokeId: sid, sequence: seq, tool, brush: makeBrush(), filled, points: pts })
       .finally(() => {
+        if (strokeId !== sid) return;
         moveInFlight = false;
-        if (strokeId === sid && pendingPts.length) flushMove();
+        if (pendingPts.length) flushMove();
       });
   }
 
@@ -682,6 +691,7 @@
     try { cv.setPointerCapture(ev.pointerId); } catch (_) {}
     strokeId = "s-" + Date.now() + "-" + (++cmdSeq);
     seq = 1;
+    lastStrokePressure = pt.pressure;
     pendingPts = [];
     if (tool === "pencil" || tool === "eraser") {
       const drawColor = activeButton === 2 ? colorState.secondary : colorState.primary;
@@ -693,8 +703,9 @@
     moveInFlight = true;
     sendCmd({ kind: "stroke-begin", strokeId: sid, sequence: seq, tool, brush: makeBrush(), filled, points: [pt] })
       .finally(() => {
+        if (strokeId !== sid) return;
         moveInFlight = false;
-        if (strokeId === sid && pendingPts.length) flushMove();
+        if (pendingPts.length) flushMove();
       });
   });
 
@@ -714,7 +725,10 @@
     if (ev.pointerType === "mouse" && ev.buttons === 0) { endStroke(ev, false); return; }
     const raw = ev.getCoalescedEvents ? ev.getCoalescedEvents() : null;
     const evs = (raw && raw.length) ? raw : [ev];
-    for (const e of evs) pushPendingPt(canvasPt(e));
+    for (const e of evs) {
+      if (!strokeId) break;
+      pushPendingPt(canvasPt(e));
+    }
     if (!flushScheduled && !moveInFlight && pendingPts.length) {
       flushScheduled = true;
       queueMicrotask(flushMove);
@@ -740,7 +754,7 @@
   function endStroke(ev, cancel) {
     if (ev.pointerType === "touch") { touches.delete(ev.pointerId); if (touches.size < 2) pinch = null; }
     if (ev.pointerId !== activePointer || !strokeId) return;
-    if (!cancel) pushPendingPt(canvasPt(ev));
+    if (!cancel) pushPendingPt(canvasPt(ev, ev.pointerType === "pen" && qs("pressure-enabled").checked ? lastStrokePressure : 1));
     finishActiveStroke(cancel);
   }
   cv.addEventListener("pointerup", (ev) => endStroke(ev, false));

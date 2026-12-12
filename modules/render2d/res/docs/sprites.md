@@ -9,6 +9,8 @@ title: Sprites
 
 [SpriteRenderer](ref:engine.SpriteRenderer) draws a texture region at the node's 2D transform. Add it with Create → Sprite or Add Component → Rendering → Sprite Renderer.
 
+In the SpriteRenderer and Mesh2D Try examples, change the draw order while the scene plays. Undo and Redo update the same running object. Restart replays the scene with your edits, and Reset restores the original example.
+
 ## Size and pivot
 
 [Size](ref:engine.SpriteRenderer.Size) is in world units. A zero size uses the texture size divided by the camera zoom, so a 64 px texture under a camera with zoom 64 is one unit wide. Create → Sprite sets the size to (1, 1).

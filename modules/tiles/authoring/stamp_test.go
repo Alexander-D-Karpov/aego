@@ -18,7 +18,13 @@ func TestStampRoundTripAndAtomicLayerMapping(t *testing.T) {
 	value := tiles.CellValue{Ref: tiles.TileRef{Tileset: set, Tile: 100000, Alternative: 3}, Transform: tiles.TransformFlipV}
 	layer.SetCell(tiles.CellCoord{X: -32, Y: 1}, value)
 	layer.SetCell(tiles.CellCoord{X: -33, Y: 0}, value)
-	s, err := CaptureStamp(t.Context(), "Ground", &tm, tiles.CellCoord{X: -32, Y: 1}, tiles.CellCoord{X: -33, Y: 0})
+	overlay := tiles.DefaultTilemap2D()
+	overlay.Tileset.ID = set
+	overlayValue := value
+	overlayValue.Ref.Tile++
+	overlay.LayerState().SetCell(tiles.CellCoord{X: -32, Y: 1}, overlayValue)
+	sources := map[string]StampTarget{"Ground": {Map: &tm}, "Detail": {Map: &overlay}}
+	s, err := CaptureStampLayers(t.Context(), sources, tiles.CellCoord{X: -32, Y: 1}, tiles.CellCoord{X: -33, Y: 0})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,9 +36,9 @@ func TestStampRoundTripAndAtomicLayerMapping(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	overlay := s.Layers[0]
-	overlay.Name = "Detail"
-	s.Layers = append(s.Layers, overlay)
+	if len(s.Layers) != 2 || s.Layers[0].Name != "Detail" || len(s.Layers[0].Cells) != 1 || s.Layers[1].Name != "Ground" || len(s.Layers[1].Cells) != 2 {
+		t.Fatalf("unexpected captured layers: %+v", s.Layers)
+	}
 	ground, detail := tiles.DefaultTilemap2D(), tiles.DefaultTilemap2D()
 	targets := map[string]StampTarget{"Ground": {Node: "Ground", Map: &ground}, "Detail": {Node: "Detail", Map: &detail}}
 	for tr := tiles.TransformNone; tr <= tiles.TransformMask; tr++ {
@@ -43,7 +49,7 @@ func TestStampRoundTripAndAtomicLayerMapping(t *testing.T) {
 		}
 		got := tiles.DefaultTilemap2D()
 		got.Tileset.ID = set
-		got.ChunkData = ops[1].Value.Str
+		got.ChunkData = ops[3].Value.Str
 		out, err := got.LayerStateChecked()
 		if err != nil {
 			t.Fatal(err)
@@ -53,7 +59,7 @@ func TestStampRoundTripAndAtomicLayerMapping(t *testing.T) {
 		if out.GetCell(pivot) != want {
 			t.Fatalf("lost pivot, TileID, alternative or transform: %v", out.GetCell(pivot))
 		}
-		point, ok := StampPosition(pivot, s.Layers[0].Cells[0], tr)
+		point, ok := StampPosition(pivot, s.Layers[1].Cells[0], tr)
 		if !ok || out.GetCell(point) != want {
 			t.Fatal("lost offset")
 		}
