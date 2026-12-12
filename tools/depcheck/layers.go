@@ -59,6 +59,7 @@ var rules = []rule{
 	{"art", []string{"art/internal/aseprite"}, nil},
 	{"art/internal/aseprite", nil, nil},
 	{"schema", []string{"core/...", "engine/i18n"}, nil},
+	{"format/tileset", []string{"core/...", "format/aetext", "contracts/shapes2d"}, nil},
 	{"format/pixelart", []string{"core/...", "format/svg"}, nil},
 	{"format/...", []string{"core/...", "schema"}, nil},
 	{"platform", []string{"core/...", "platform/input"}, nil},

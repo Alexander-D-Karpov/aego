@@ -227,7 +227,9 @@ async function open(req) {
             return JSON.parse(globalThis.aegoDocs.call("state", "{}")).state?.running;
         }, null, {timeout: 120000});
         await page.locator(".try canvas").click({position: {x: 80, y: 80}});
-        await invoke(page, "control", {enabled: true, framesPerDraw: 8});
+        // Camera follow, lighting and other render consumers observe each frame.
+        // Match native playback by presenting every controlled simulation step.
+        await invoke(page, "control", {enabled: true, framesPerDraw: 1});
         await settlePersist(page, state.errors, lang);
         await invoke(page, "reset");
         // Bootstrap only; the gate's Reset performs the contract warmup.
@@ -299,8 +301,11 @@ async function observe(actionID) {
         if (faults.length) throw new Error(`${lang}: Try runtime error: ${faults.join("; ")}`);
         const reply = await invoke(page, "inspect", { component: contract.componentID, fields: observedFields, dependencies: contract.dependencies });
         if (!reply.inspection) throw new Error(`${lang}: runtime returned no inspection`);
-        if (observed && JSON.stringify(observed) !== JSON.stringify(reply.inspection))
-            throw new Error(`${lang}: runtime observation differs across localized pages`);
+        if (observed && JSON.stringify(observed) !== JSON.stringify(reply.inspection)) {
+            const diff = Object.keys(reply.inspection.observables || {}).filter(key => JSON.stringify(observed.observables?.[key]) !== JSON.stringify(reply.inspection.observables[key]))
+                .map(key => [key, observed.observables?.[key], reply.inspection.observables[key]]);
+            throw new Error(`${lang}: ${actionID || "baseline"} runtime observation differs across localized pages: ${JSON.stringify(diff)}`);
+        }
         observed = reply.inspection;
         if (capture) frames.push(await frame(page, lang));
     }

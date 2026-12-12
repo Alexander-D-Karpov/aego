@@ -6812,7 +6812,7 @@ messages version=1 lang=ru {
   msg "editor.noise.generate_on_load" { text="Генерировать при загрузке области" }
   msg "editor.noise.water_limit" { text="Порог воды" }
   msg "editor.noise.mountain_limit" { text="Порог гор" }
-  msg "editor.noise.invalid_limits" { text="Пороги должны удовлетворять условию 0 ≤ вода ≤ горы ≤ 1." }
+  msg "editor.noise.invalid_limits" { text="Оба порога должны быть от 0 до 1. Порог воды должен быть не выше порога гор." }
   msg "editor.noise.biomes" { text="Предпросмотр порогов биомов" }
   msg "editor.noise.water" { text="Вода" }
   msg "editor.noise.land" { text="Суша" }
@@ -6845,7 +6845,7 @@ messages version=1 lang=ru {
   msg "editor.tiles.base" { text="Основной тайл" }
   msg "editor.tiles.variant" { text="Вариант" }
   msg "editor.tiles.show_terrain" { text="Редактировать метки ландшафта" }
-  msg "editor.tiles.terrain_invalid" { text="Укажите ID ландшафта от нуля или −1 для пустой метки." }
+  msg "editor.tiles.terrain_invalid" { text="Укажите ID ландшафта от нуля или -1 для пустой метки." }
   msg "editor.tiles.terrain_center" { text="Центр" }
   msg "editor.tiles.north" { text="Север" }
   msg "editor.tiles.east" { text="Восток" }

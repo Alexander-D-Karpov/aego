@@ -871,7 +871,12 @@ func (b *builder) tryBlock(c *strings.Builder, e *Entry, root string) {
 		exampleAttrs = ` data-example-manifest="` + esc(root+example.Manifest) + `" data-example-archive="` + esc(root+example.Archive) + `" data-example-entry="` + esc(example.EntryScene) + `" data-example-digest="` + esc(example.Digest) + `" data-example-size="` + strconv.FormatInt(example.Size, 10) + `"`
 		exampleButtons = `<a class="try-open button" href="` + esc(example.Link) + `">` + b.icon(root, "file.open", "") + b.tr("Open original in Aego") + `</a><a class="try-project button" href="` + esc(root+example.Archive) + `" download>` + b.icon(root, "file.save", "") + b.tr("Download original project") + `</a><button type="button" class="try-edited-project" disabled>` + b.icon(root, "file.save", "") + b.tr("Download current project") + `</button>`
 	}
-	c.WriteString(`<section class="try" data-select="` + esc(e.TrySelect) + `" data-name="` + esc(name) + `" data-scene="` + esc(e.Try) + `" data-code="` + esc(e.TryCode) + `" data-prefabs="` + esc(prefabs) + `" data-artifacts="` + esc(artifacts) + `"` + input + exampleAttrs + `>` + "\n")
+	validation := ""
+	if e.Demo != nil {
+		deps, _ := json.Marshal(e.Demo.Dependencies)
+		validation = ` data-demo-id="` + esc(e.Demo.DemoID) + `" data-required-assets="` + esc(string(deps)) + `"`
+	}
+	c.WriteString(`<section class="try" data-select="` + esc(e.TrySelect) + `" data-name="` + esc(name) + `" data-scene="` + esc(e.Try) + `" data-code="` + esc(e.TryCode) + `" data-prefabs="` + esc(prefabs) + `" data-artifacts="` + esc(artifacts) + `"` + input + validation + exampleAttrs + `>` + "\n")
 	c.WriteString(`<h2 id="` + esc(e.ID) + `-try">` + b.tr("Try it") + `</h2>` + "\n")
 	if e.Demo != nil {
 		lang := b.lang

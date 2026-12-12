@@ -7,6 +7,7 @@ import (
 	"syscall/js"
 
 	"aego/app/docsview"
+	"aego/editor/core/play"
 )
 
 func main() {
@@ -16,6 +17,11 @@ func main() {
 	if err != nil {
 		api.Set("error", err.Error())
 	} else {
+		app.Session().Controller().Subscribe(func(state play.State) {
+			if f := g.Get("aegoDocsPlaybackChanged"); f.Type() == js.TypeFunction {
+				f.Invoke(state == play.Playing, state == play.Paused)
+			}
+		})
 		app.OnChange = func(text string) {
 			if f := g.Get("aegoDocsChanged"); f.Type() == js.TypeFunction {
 				values, _ := json.Marshal(docsview.Values([]byte(text)))

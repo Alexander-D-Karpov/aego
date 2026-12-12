@@ -288,7 +288,7 @@ func (v *noisePreview) draw(f *services.Frame, area mathx.Rect, doc *dataedit.Do
 		widgets.DragFloat(ui, ui.ID("mountain-limit"), i18n.Tr("editor.noise.mountain_limit", "Mountain threshold"), &v.thresholds.Mountain, .005)
 	}
 	if !v.effectiveThresholds().Valid() {
-		widgets.LabelWrapped(ui, i18n.Tr("editor.noise.invalid_limits", "Thresholds must satisfy 0 ≤ water ≤ mountain ≤ 1."), true)
+		widgets.LabelWrapped(ui, i18n.Tr("editor.noise.invalid_limits", "Both thresholds must be between 0 and 1, with water at or below mountain."), true)
 		if !v.showBiomes {
 			v.showBiomes = true
 		}

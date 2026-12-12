@@ -5388,7 +5388,7 @@ messages version=1 lang=en {
     text="Seed: {seed} · v{version}"
   }
   msg "editor.noise.invalid_limits" {
-    text="Thresholds must satisfy 0 ≤ water ≤ mountain ≤ 1."
+    text="Both thresholds must be between 0 and 1, with water at or below mountain."
   }
   msg "editor.noise.land" {
     text="Land"

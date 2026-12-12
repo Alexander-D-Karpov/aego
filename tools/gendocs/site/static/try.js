@@ -12,7 +12,7 @@
     let active = null;
     let canvas = null;
     let clearInputHint = null;
-    let requestGen = 0; // Generation guard against stale async boots
+    let requestGen = 0;
 
     function boot(report) {
         return globalThis.aegoRuntime("try", "aego-docs.wasm", "aegoDocsReady", "aegoDocs", report);
@@ -60,6 +60,11 @@
 
     globalThis.aegoDocsChanged = (text, values) => {
         if (active) show(active, text, values ? JSON.parse(values) : null);
+    };
+
+    globalThis.aegoDocsPlaybackChanged = (playing, paused) => {
+        if (!active || !["running", "paused", "ready"].includes(active.dataset.state)) return;
+        active.dataset.state = paused ? "paused" : playing ? "running" : "ready";
     };
 
     function progress(b) {
@@ -149,6 +154,7 @@
     }
 
     function release(b) {
+        b.dataset.state = "idle";
         if (active === b && api) call("unload");
         clearInterval(eventTimer);
         const events = b.querySelector(".try-events");
@@ -181,7 +187,10 @@
 
     window.addEventListener("pagehide", () => {
         ++requestGen;
-        if (active) release(active);
+        if (active) {
+            release(active);
+            active.dataset.state = "disposed";
+        }
         active = null;
     });
 
@@ -193,6 +202,7 @@
             const block = active;
             release(block);
             active = null;
+            block.dataset.state = "failed";
             status(block, t("The runtime stopped. Start the example again. ", "Среда выполнения остановилась. Запустите пример ещё раз. ") + detail.message, true);
         }
         canvas = null;
@@ -251,12 +261,13 @@
     }
 
     async function activate(b) {
-        if (active === b && api) return;
+        if (active === b) return;
         unlockAudio(b);
         if (active && active !== b) release(active);
 
         const currentGen = ++requestGen;
         active = b;
+        b.dataset.state = "loading";
         status(b, t("Starting the example…", "Запуск примера…"));
 
         if (!canvas) {
@@ -278,6 +289,8 @@
             api = newApi;
             if (p.box.parentNode) p.box.remove();
 
+            b.dataset.state = "preparing";
+            status(b, t("Preparing the scene…", "Подготовка сцены…"));
             syncTheme();
             const res = call("load", {
                 scene: b.dataset.scene,
@@ -287,6 +300,24 @@
                 artifacts: b.dataset.artifacts || ""
             });
             if (res.error) throw new Error(res.error);
+            const until = performance.now() + 45000;
+            while (true) {
+                if (currentGen !== requestGen) return;
+                const state = call("state");
+                if (state.error) throw new Error(state.error);
+                if (state.state?.running && state.state.frames > 0) {
+                    const viewport = call("viewport").viewport;
+                    if (viewport?.width > 0 && viewport.height > 0) break;
+                }
+                if (performance.now() > until) throw new Error(t("Timed out waiting for the first game frame.", "Истекло время ожидания первого кадра игры."));
+                await new Promise(resolve => setTimeout(resolve, 40));
+            }
+            b.dataset.state = "ready";
+            if (b.dataset.demoId) {
+                const inspection = call("inspect", {component: b.dataset.select, dependencies: JSON.parse(b.dataset.requiredAssets || "[]")});
+                if (inspection.error) throw new Error(inspection.error);
+            }
+            b.dataset.state = call("state").state?.paused ? "paused" : "running";
             show(b, res.text, res.values);
             b.querySelector(".try-reset").disabled = false;
             for (const button of b.querySelectorAll("[data-tile-tool]")) button.disabled = false;
@@ -301,7 +332,10 @@
             if (currentGen !== requestGen) return;
             release(b);
             active = null;
-            status(b, e.message, true);
+            b.dataset.state = "failed";
+            const retry = b.querySelector(".try-start");
+            retry.textContent = t("Retry", "Повторить");
+            status(b, (b.dataset.demoId || b.dataset.name) + " · " + e.message, true);
         }
     }
 
@@ -366,6 +400,7 @@
         b.querySelector(".try-events")?.addEventListener("toggle", () => {
             if (b === active) trackEvents(b);
         });
+        b.dataset.state = "idle";
         starters.set(b, [...b.querySelector(".try-stage").childNodes]);
         texts.set(b, b.dataset.scene);
         b.querySelector(".try-start").addEventListener("click", () => activate(b));

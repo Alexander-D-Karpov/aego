@@ -243,12 +243,25 @@ async function retryFailedBoot() {
         await block.locator(".try-start").click();
         await block.locator(".try-status.error").waitFor();
         const firstURL = page.url();
+        const required = await block.getAttribute("data-required-assets");
+        if (!required) throw new Error("Demo has no dependency manifest");
+        const absent = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+        await block.evaluate((b, id) => { b.dataset.requiredAssets = JSON.stringify([id]); }, absent);
+        await block.locator(".try-start").click();
+        await block.locator(".try-status.error").filter({hasText: absent}).waitFor({timeout: 120000});
+        if (await block.getAttribute("data-state") !== "failed") throw new Error("Missing dependency did not fail preparation");
+        await block.evaluate((b, deps) => { b.dataset.requiredAssets = deps; }, required);
         await block.locator(".try-start").click();
         await runningAfterRestart();
         await inspect("camera.CameraZone2D", {"camera.CameraZone2D.Camera.ActiveName": "West shot"});
         if (page.url() !== firstURL || attempts !== 2 || await block.locator(".try-status.error").count())
             throw new Error("Retry did not restore the same Try block");
-        console.log("Try recovered on the same page after a corrupt WASM response");
+        await page.waitForSelector('.try[data-state="running"]');
+        await call("play");
+        await page.waitForSelector('.try[data-state="paused"]');
+        await call("play");
+        await page.waitForSelector('.try[data-state="running"]');
+        console.log("Try recovered from corrupt WASM and a missing dependency, then paused and resumed");
     } finally {
         await page.unroute(route);
     }
