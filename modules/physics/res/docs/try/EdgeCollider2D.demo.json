@@ -4,7 +4,7 @@
   "demoID": "physics.EdgeCollider2D.bounce",
   "documentID": "physics.EdgeCollider2D",
   "scene": "physics.EdgeCollider2D/try",
-  "identity": "902b4e57bfb29096fc61de4618ec5e8efa501cbc688d803986903c5d9b0eb402",
+  "identity": "c3b1ebf924cc79fcf495e2bd8bdb8e9f0bd77c2aa1afaf36bc7c0fc3e99953b0",
   "dependencies": [
     "ae900000000000000000000000000010",
     "ae900000000000000000000000000d00"

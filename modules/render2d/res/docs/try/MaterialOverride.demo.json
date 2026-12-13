@@ -4,7 +4,7 @@
   "demoID": "engine.MaterialOverride.script-instance-flash",
   "documentID": "engine.MaterialOverride",
   "scene": "engine.MaterialOverride/try",
-  "identity": "16070876553e555885b19fd2fa53dccc2cdb5aa298524e0089d97e04da932102",
+  "identity": "f698ef2091e4b87c12594e0584cfcbe9cfcbb03c60a0409073ed14359eb12b3c",
   "dependencies": [
     "ae900000000000000000000000000010",
     "aef83600000000000000000000000002",
