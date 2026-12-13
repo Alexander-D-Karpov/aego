@@ -14,7 +14,7 @@ import (
 	"aego/engine/docs/democheck"
 )
 
-// The uniform square remains visually unchanged when flipped. A changed Inspector must never count as a changed Game View in pixel evidence.
+// Raising the sprite from order 1 to 2 leaves it in front of the backdrop, so only the Inspector should change.
 func TestTryGameViewportExcludesInspectorNative(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -62,7 +62,7 @@ func TestTryGameViewportExcludesInspectorNative(t *testing.T) {
 		t.Fatal(err)
 	}
 	fullBefore := capture()
-	if err := instance.Action(ctx, democheck.Action{Field: "engine.SpriteRenderer.FlipX", Value: json.RawMessage("1")}); err != nil {
+	if err := instance.Action(ctx, democheck.Action{Field: "engine.SpriteRenderer.Order", Value: json.RawMessage("2")}); err != nil {
 		t.Fatal(err)
 	}
 	after, err := instance.Observe(ctx)
@@ -71,10 +71,20 @@ func TestTryGameViewportExcludesInspectorNative(t *testing.T) {
 	}
 	fullAfter := capture()
 	if bytes.Equal(fullBefore.Pix, fullAfter.Pix) {
-		t.Fatal("the Inspector checkbox did not visibly change")
+		t.Fatal("the Inspector order did not visibly change")
 	}
 	if len(before.Frames) != 1 || len(after.Frames) != 1 || !bytes.Equal(before.Frames[0].Pixels, after.Frames[0].Pixels) {
 		t.Fatal("Inspector-only change contaminated the Game View capture")
+	}
+	if err := instance.Action(ctx, democheck.Action{Field: "engine.SpriteRenderer.Order", Value: json.RawMessage("-1")}); err != nil {
+		t.Fatal(err)
+	}
+	behind, err := instance.Observe(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(behind.Frames) != 1 || bytes.Equal(before.Frames[0].Pixels, behind.Frames[0].Pixels) {
+		t.Fatal("moving the sprite behind the backdrop did not change the Game View")
 	}
 	if before.Frames[0].Width != 292 {
 		t.Fatalf("incorrect Game View width %d", before.Frames[0].Width)
