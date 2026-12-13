@@ -522,6 +522,8 @@ ci-plan:
 	@python3 -B tools/ci/change_plan.py --base="$$AEGO_CI_PLAN_BASE"
 
 ci-fast: ci-infrastructure-test web-platformer-fixture-test web-stage12-fixture-test site-demo-prepare-test web-warning-policy-test web-bench-baseline-test web-audio-policy-test web-visibility-lifecycle-test web-private-xvfb-test web-try-pulse-test web-try-input-test
+	go run ./tools/genwebmaterials/main.go -check
+	go run ./tools/genweblighting/main.go -check
 	node --check tools/websmoke/try.mjs
 	go test -tags aego_nonative ./core/clock ./core/noise
 	@echo 'Fast checks passed. Full CI runs separately.'
