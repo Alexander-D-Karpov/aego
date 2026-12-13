@@ -27,8 +27,7 @@ func WriteHeader(data []byte, h Header) error {
 	return nil
 }
 
-// Output bounds the whole encoded file, including compression output. The
-// caller supplies its limit error to keep the wire package independent of art.
+// Output bounds the whole encoded file, including compression output.
 type Output struct {
 	bytes.Buffer
 	limit    int64
@@ -86,8 +85,7 @@ func (w *Output) Chunk(kind uint16, payload func()) {
 	w.PatchSize(start)
 }
 
-// DeflateRows writes each supplied row as a separate zlib write, preserving
-// the encoder's stream and early-error behavior without knowing pixel types.
+// DeflateRows writes each supplied row as a separate zlib write, preserving the encoder's stream and early-error behavior without knowing pixel types.
 func DeflateRows(w io.Writer, height int, row func(int) ([]byte, error)) error {
 	z := zlib.NewWriter(w)
 	for y := 0; y < height; y++ {

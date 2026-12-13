@@ -45,8 +45,7 @@ TRY_SIZE_CHECK = size=$$(stat -c %s site/try/aego-docs.wasm.gz); echo "aego-docs
 MODULE_CI :=
 MODULE_BENCH_ALLOCS :=
 MODULE_BENCH_BASELINE :=
-# Extra bench-compare scenarios, "package:pattern".
-# Scenarios of one package share a .bench file, joined into one -test.bench regexp.
+# Extra bench-compare scenarios, "package:pattern". Scenarios of one package share a .bench file, joined into one -test.bench regexp.
 MODULE_BENCH_COMPARE := ./tests/integration:RewindScrub
 BENCH_PHYSICS_PKGS :=
 .DEFAULT_GOAL := bootstrap
@@ -81,8 +80,7 @@ component-try: site web-deps
 	CHROMIUM=$(CHROMIUM) AEGO_REMOTE_BROWSER=1 go test -count=1 -run '^TestTabletBrowserDrawUndoSave$$' -v ./tools/artstudio/remote
 	CHROMIUM=$(CHROMIUM) AEGO_TRY_SITE=$(COMPONENT_TRY_SITE) AEGO_DEMOCHECK_REPORT=$(COMPONENT_TRY_REPORT) AEGO_DEMOCHECK_EVIDENCE=$(COMPONENT_TRY_EVIDENCE) $(GL_ENV) bash tools/acceptance-check.sh component-try
 
-# Real Linux GIO dispatch, in a temporary HOME/XDG profile, without confirming
-# or installing a remote project. The native UI confirmation is a separate gate.
+# Real Linux GIO dispatch, in a temporary HOME/XDG profile, without confirming or installing a remote project.
 REMOTE_EXAMPLES_OUT ?= $(CURDIR)/.cache/remote-examples/os
 .PHONY: remote-examples-check
 remote-examples-check: cli
@@ -114,9 +112,7 @@ RUNTIME_PKGS = $$(go run -tags aego_nonative ./tools/depcheck -runtime-pkgs .)
 WASM_EXEC = $(shell go env GOROOT)/lib/wasm/go_js_wasm_exec
 WASM_TEST_PKGS = ./tests/wasm ./platform/input ./gpu/internal/glstate ./audio/workerproto ./core/noise ./navigation/ai ./navigation/mesh ./modules/tiles
 
-# The full integration package can exceed a cumulative 30-minute -race limit
-# on smaller runners. Keep that timeout per sequential group, compile once,
-# and verify every ordinary top-level test/Example/Fuzz seed is selected once.
+# The full integration package can exceed a cumulative 30-minute -race limit on smaller runners.
 .PHONY: test-race-packages test-race-integration
 .NOTPARALLEL: test
 test: export SDL_AUDIO_DRIVER := dummy
@@ -352,9 +348,7 @@ web-smoke: site web-deps
 	$(WEB_THEME)
 	$(WEB_BENCH) --browsers=chromium --runs=1 --gate
 
-# The historical workload remains a separate gate against its unchanged
-# baseline.  A single CI sample checks counts/allocations; use five to compare
-# timing as well, just like web-bench.  It never changes the user's project.
+# One CI run checks historical counts and allocations. Five runs also compare timing.
 .PHONY: web-bench-stage12 web-stage12-fixture-test web-bench-platformer web-platformer-fixture-test
 web-bench-stage12: cli web-deps
 	python3 tools/websmoke/stage12_bench.py --runs=$(WEB_STAGE12_BENCH_RUNS)
@@ -362,8 +356,7 @@ web-bench-stage12: cli web-deps
 web-stage12-fixture-test:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/websmoke -p stage12_bench_test.py
 
-# Keep the tracked platformer on its original baseline independently of the
-# website's intentionally modified floor; never copy untracked user assets.
+# Keep the tracked platformer on its original baseline independently of the website's intentionally modified floor; never copy untracked user assets.
 web-bench-platformer: cli web-deps
 	python3 -B tools/websmoke/platformer_bench.py --runs=$(WEB_PLATFORMER_BENCH_RUNS)
 
@@ -454,12 +447,10 @@ pkgsize:
 ci: export AEGO_REQUIRE_GLSLANG := 1
 ci: export SDL_AUDIO_DRIVER := dummy
 ci: export SDL_AUDIODRIVER := dummy
-# Two known environment-sensitive web checks remain visible as warnings in CI;
-# direct web-smoke and standalone release checks stay strict by default.
+# Two known environment-sensitive web checks remain visible as warnings in CI; direct web-smoke and standalone release checks stay strict by default.
 ci: export AEGO_CI_WEB_WARN := 1
 ci: export AEGO_CI_REQUIRE_WEB_BASELINE := 1
-# The website demo has its own floor edit. Gate it against its own reference;
-# the original platformer and historical benchmark remain independent required workloads.
+# The website demo has its own floor edit. Gate it against its own reference; the original platformer and historical benchmark remain independent required workloads.
 ci: WEB_BENCH_BASELINE := $(CURDIR)/tools/websmoke/bench-site-demo-baseline.json
 .PHONY: web-warning-policy-test
 web-warning-policy-test:
@@ -576,8 +567,7 @@ SHOTS_ENV = $(XVFB) -a -s "-screen 0 1600x900x24" env SDL_VIDEODRIVER=x11 SDL_AU
 else
 SHOTS_ENV = $(GL_ENV)
 endif
-# A new private path per invocation isolates editor locks, native builds and saved
-# state even when repeated captures or other workspace processes overlap.
+# A new private path per invocation isolates editor locks, native builds and saved state even when repeated captures or other workspace processes overlap.
 SHOTS_RUN = set -eu; mkdir -p "$(SHOTS_TMP)"; \
 	shots_work="$$(mktemp -d '$(SHOTS_TMP)/$(or $(2),dark).XXXXXX')"; \
 	trap 'rm -rf "$$shots_work"' 0; \
@@ -628,8 +618,7 @@ appimage: cli
 clean:
 	rm -rf .cache/build .cache/bin
 
-# Real WebGL2 material images, typed lanes, hot reload and context-loss integration.
-# Missing WebGL2 or WEBGL_lose_context is a failed/unavailable check, never a skip.
+# Real WebGL2 material images, typed lanes, hot reload and context-loss integration. Missing WebGL2 or WEBGL_lose_context is a failed/unavailable check, never a skip.
 WEB_MATERIAL_BROWSERS ?= chromium,firefox
 .PHONY: web-materials
 web-materials: web-deps
@@ -661,7 +650,6 @@ web-gpu-smoke: web-deps
 ci: gpu-smoke web-gpu-smoke image-gpu-smoke
 
 # The same independent CPU reference images run on desktop GL and real WebGL2.
-# Browser reports distinguish forced fallback from a missing physical capability.
 WEB_LIGHTING_BROWSERS ?= chromium,firefox
 .PHONY: lighting-smoke web-lighting
 lighting-smoke: bootstrap
@@ -699,8 +687,7 @@ ci: web-particle-goldens
 particle-smoke-profile: bootstrap
 	$(GL_ENV) go test -tags aego_gltest ./tests/integration -run '^TestParticleSmokeOverdrawGPUProfile$$' -count=1 -v
 
-# Functional acceptance uses release folders served without the source checkout.
-# Visibility starts its own X server and requires full desktop browser executables.
+# Functional acceptance uses release folders served without the source checkout. Visibility starts its own X server and requires full desktop browser executables.
 STAGE12_RELEASE_DIR = $(CURDIR)/.cache/stage12/releases
 STAGE12_WEB_BROWSERS ?= chromium,firefox
 .PHONY: stage12-release-check
@@ -719,13 +706,10 @@ stage12-release-check: cli web-deps
 
 ci: stage12-release-check
 
-# Full public registry gate; preserve the separate historical and platformer
-# benchmark workloads and all pre-existing CI prerequisites above.
+# Full public registry gate; preserve the separate historical and platformer benchmark workloads and all pre-existing CI prerequisites above.
 ci: component-try
 
-# ==============================================================================
-# Developer shortcuts
-# ==============================================================================
+# ============================================================================== Developer shortcuts ==============================================================================
 .PHONY: help fmt lint-affected check-remoteart
 
 help:

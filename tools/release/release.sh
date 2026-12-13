@@ -158,8 +158,7 @@ if [ "$tag" = nightly ]; then
 	id=""
 fi
 if [ -z "$id" ]; then
-	# A stable release must not become releases/latest before all its assets
-	# are uploaded. Failed uploads leave a resumable draft instead.
+	# A stable release must not become releases/latest before all its assets are uploaded. Failed uploads leave a resumable draft instead.
 	[ "$pre" = false ] && draft=true
 	json=$(printf '{"tag_name":"%s","target_commitish":"%s","name":"%s","body":%s,"prerelease":%s,"draft":%s}' "$tag" "$commit" "$name" "$(printf '%s' "$body" | jstr)" "$pre" "$draft")
 	id=$(api POST "$GITEA_API/releases" -H "Content-Type: application/json" -d "$json" | sed -n 's/^{"id":\([0-9]*\),.*/\1/p')
@@ -198,15 +197,13 @@ for f in "$dist"/aego-*.tar.gz "$dist"/SHA256SUMS.txt "$dist"/aego-*.zip "$dist"
 	fi
 	echo "release: uploaded $n"
 done
-# Publishing the version is also required before the stable update manifest can
-# refer to it. Do not publish a draft after any asset upload has failed.
+# Publishing the version is also required before the stable update manifest can refer to it.
 if [ "$draft" = true ] && [ -z "$failed" ]; then
 	if ! api PATCH "$GITEA_API/releases/$id" -H "Content-Type: application/json" -d '{"draft":false}' >/dev/null; then
 		failed="$failed release-publication"
 	fi
 fi
-# Stage and verify both channel files and a recoverable copy of the previous
-# channel before switching the tag. A failed rollback is reported explicitly.
+# Stage and verify both channel files and a recoverable copy of the previous channel before switching the tag.
 if [ "$pre" = false ] && [ -f "$dist/release.json" ] && [ -z "$failed" ]; then
 	if ! python3 tools/release/stable-channel.py --tag "$tag" --commit "$commit" --dist "$dist" \
 		--receipt-dir "$root/.cache/release-channel"; then

@@ -18,9 +18,7 @@ type shadowPreviewState struct {
 	data    [16]byte
 }
 
-// PreviewShadowLayer draws a light-space visibility mask between views during BeginFrame/EndFrame. The existing RGBA8/SRGBA8 2D target
-// must match width/height at its base level; invalid requests never draw to the window.
-// It borrows the current source at execution time, never retains array handles across lighting frames, resizes or context generations, and changes no material, light or camera settings.
+// PreviewShadowLayer draws a light-space mask between views into a matching RGBA8 or SRGBA8 target.
 func (r *Renderer) PreviewShadowLayer(id view.ID, layer int, target gpu.TextureHandle, width, height int) error {
 	if r == nil || r.frame == nil {
 		return fmt.Errorf("shadow preview requires an active render frame")
@@ -80,8 +78,7 @@ func (r *Renderer) prepareShadowPreview() (err error) {
 	if r.shadowPreview != nil {
 		return nil
 	}
-	// The helper has no asset/importer dependency. It only visualizes a GPU
-	// resource already produced by the normal lighting renderer.
+	// The helper has no asset/importer dependency. It only visualizes a GPU resource already produced by the normal lighting renderer.
 	prefix := "#version 330 core\n"
 	if r.caps.ESSL {
 		prefix = "#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2DArray;\n"

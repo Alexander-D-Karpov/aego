@@ -1,8 +1,6 @@
 package site
 
-// componentStudioActions connects graphic component pages to the same versioned
-// standalone application and lessons used by the documentation embed. It never
-// creates another canvas, runtime or copy of the drawing implementation.
+// componentStudioActions opens the same versioned Studio application and lessons as the documentation embed.
 func (b *builder) componentStudioActions(e *Entry, root string) string {
 	if e == nil || e.Component == nil || (!b.opt.Studio && b.opt.StudioURL == "") {
 		return ""
@@ -23,8 +21,7 @@ func (b *builder) componentStudioActions(e *Entry, root string) string {
 		return ""
 	}
 	lang := b.pageLang()
-	// The development-only legacy shell has no versioned example routes.
-	// Link only its existing entry point; release builds use StudioURL.
+	// The development-only legacy shell has no versioned example routes. Link only its existing entry point; release builds use StudioURL.
 	editor := root + "studio/"
 	guide := ""
 	if b.opt.StudioURL != "" {

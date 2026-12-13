@@ -14,7 +14,6 @@ import (
 const RegionElevationVersion = 3
 
 // ElevationRecipe captures the field and the visible cell-center crop at bake time.
-// Version 1 uses fixed thresholds. Versions 2 and 3 store the selected thresholds.
 type ElevationRecipe struct {
 	Version    int
 	Config     noise.Config

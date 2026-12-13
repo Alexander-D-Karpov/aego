@@ -7,8 +7,7 @@ import (
 	"aego/format/aetext"
 )
 
-// ValidateLevelObjects checks the part of a visited level that can be verified
-// before its scene is loaded. Parent spawn references follow capture preorder.
+// ValidateLevelObjects checks the part of a visited level that can be verified before its scene is loaded.
 func ValidateLevelObjects(objects *aetext.Node) error {
 	if objects == nil || objects.Head != "objects" {
 		return fmt.Errorf("invalid saved level object list")

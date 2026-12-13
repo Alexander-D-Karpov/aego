@@ -70,8 +70,7 @@ func TestStableAssetRenameReusesAndClosesExistingCodeView(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			// The file watcher/index discovers the same AssetID at another path;
-			// no Asset Browser rename command has notified the Code host.
+			// The file watcher/index discovers the same AssetID at another path; no Asset Browser rename command has notified the Code host.
 			again, err := docs.AcquireAsset(document.AssetRequest{Asset: d.Asset, Kind: tc.kind, Path: next})
 			if err != nil || again != d || source.Code != code || !source.Dirty() || !code.CanUndo() {
 				t.Fatal("stable rename lost the shared journal", err)

@@ -1,5 +1,4 @@
 // Package texshadow keeps texture upload data needed after a context restore.
-// Rendered pixels are deliberately not mirrored; their owner redraws them.
 package texshadow
 
 import "aego/gpu"
@@ -28,7 +27,6 @@ func New(desc gpu.TextureDesc) Shadow {
 func (s *Shadow) Base() []byte { return s.levels[0].data }
 
 // Update expects a region already checked by gpu.ValidateTextureUpdate.
-// A base-level update regenerates the mip chain, replacing earlier manual edits.
 func (s *Shadow) Update(u gpu.TextureUpdate) {
 	w, h, _ := s.desc.SubresourceSize(u.Subresource)
 	bpp := s.desc.Format.UploadBytesPerPixel()

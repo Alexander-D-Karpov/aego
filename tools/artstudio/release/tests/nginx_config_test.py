@@ -60,8 +60,7 @@ class NginxFixture(unittest.TestCase):
     def setUpClass(cls):
         cls.temp = tempfile.TemporaryDirectory(prefix="aego-nginx-fixture-")
         cls.root = Path(cls.temp.name)
-        # A root-started nginx drops workers to its configured unprivileged
-        # account, which must be able to traverse these disposable fixtures.
+        # A root-started nginx drops workers to its configured unprivileged account, which must be able to traverse these disposable fixtures.
         os.chmod(cls.root, 0o755)
         cls.processes = []
         cls.addClassCleanup(cls.cleanup)
@@ -71,8 +70,7 @@ class NginxFixture(unittest.TestCase):
                         "-keyout", str(key), "-out", str(cert)], check=True,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         cls.client_tls = ssl.create_default_context(cafile=str(cert))
-        # The test connects to loopback; nginx's edge-to-origin TLS still checks
-        # the production hostname against the test CA and certificate.
+        # The test connects to loopback; nginx's edge-to-origin TLS still checks the production hostname against the test CA and certificate.
         cls.client_tls.check_hostname = False
         cls.old_body, cls.new_body = b"old pinned editor", b"current editor"
         cls.home_body = b"current Studio home"
@@ -126,8 +124,7 @@ class NginxFixture(unittest.TestCase):
         bad_dir.mkdir()
         cls.processes.append(start_nginx(args.nginx, bad_dir, cls.wrapper(bad_dir, upstream + bad_edge), cls.bad_edge))
 
-        # The static edge is an alternative to the proxy above. Test the same
-        # release tree without requiring any changes to the installed nginx.
+        # The static edge is an alternative to the proxy above. Test the same release tree without requiring any changes to the installed nginx.
         static_edge = args.static_edge_conf.read_text()
         static_edge = replace_once(static_edge, redirect, "")
         static_edge = replace_once(static_edge, '    include snippets/maintenance.conf;\n', '')

@@ -435,8 +435,7 @@ func (d *Device) TextureInfo(h gpu.TextureHandle) (gpu.TextureDesc, bool) {
 	return t.desc, true
 }
 
-// OpaqueRegion proves alpha=1 for an immutable base-level rectangle from CPU
-// upload bytes. Render attachments and mipmapped images require the usual blend.
+// OpaqueRegion proves alpha=1 for an immutable base-level rectangle from CPU upload bytes. Render attachments and mipmapped images require the usual blend.
 func (d *Device) OpaqueRegion(h gpu.TextureHandle, u0, v0, u1, v1 float32) bool {
 	t, ok := d.textures.Get(handle.Cast[glTexture](h))
 	if !ok || t.rendered || t.mips || t.target != glTexture2D || (t.desc.Format != gpu.TexRGBA8 && t.desc.Format != gpu.TexSRGBA8) {

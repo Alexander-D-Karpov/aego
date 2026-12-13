@@ -8,8 +8,7 @@ import (
 	"aego/core/mathx"
 )
 
-// MaxShadowVertices bounds a single light's generated mask geometry. Failure
-// returns an empty result; a renderer must never publish a partial shadow mask.
+// MaxShadowVertices bounds a single light's generated mask geometry. Failure returns an empty result; a renderer must never publish a partial shadow mask.
 const MaxShadowVertices = 262144
 
 var (
@@ -22,7 +21,6 @@ func shadowHash(h, v uint64) uint64          { return (h ^ v) * 1099511628211 }
 func shadowFloat(h uint64, v float32) uint64 { return shadowHash(h, uint64(math.Float32bits(v))) }
 
 // ShadowKey identifies a light-space mask independent of camera pose, color, intensity, shading height and caster extraction order.
-// Geometry and presentation revisions are distinct inputs; device generation invalidates cached GPU layers after restore.
 func ShadowKey(light *Light, input *Input, resolution int, deviceGeneration uint64) uint64 {
 	h := uint64(14695981039346656037)
 	if light == nil || input == nil {
@@ -87,8 +85,7 @@ func shadowBounds(o *Occluder, points []mathx.Vec2) mathx.AABB2 {
 	if o.Bounds != (mathx.AABB2{}) || len(points) == 0 {
 		return o.Bounds
 	}
-	// Direct kernel callers may omit prepared bounds. The scene adapter always
-	// supplies them, so static shadow-key preparation does not walk all points.
+	// Direct kernel callers may omit prepared bounds.
 	b := mathx.AABB2{Min: points[0], Max: points[0]}
 	for _, p := range points[1:] {
 		b.Min.X, b.Min.Y = min(b.Min.X, p.X), min(b.Min.Y, p.Y)
@@ -142,9 +139,7 @@ func fullShadow(dst []mathx.Vec2) []mathx.Vec2 {
 	return append(dst[:0], mathx.Vec2{}, mathx.Vec2{X: 1}, mathx.Vec2{X: 1, Y: 1}, mathx.Vec2{}, mathx.Vec2{X: 1, Y: 1}, mathx.Vec2{Y: 1})
 }
 
-// BuildShadow writes an opaque triangle union in normalized [0,1] light-space (Y down). Closed contours containing/touching the light
-// or open segments containing it yield a full mask to avoid direction-dependent singularities; zero-length edges and fully collapsed closed contours add nothing.
-// Analytic infinite extrusion clips the light square against each segment's two radial planes and the far side of its edge plane, avoiding fixed-length extrusion holes arbitrarily close to an edge.
+// BuildShadow writes opaque triangles in normalized Y-down light space and handles contours touching the light.
 func BuildShadow(light *Light, input *Input, dst []mathx.Vec2) ([]mathx.Vec2, error) {
 	dst = dst[:0]
 	if light == nil || input == nil || light.Type == Directional || light.Type > Sprite || !finite(light.Range) || light.Range <= 0 || !finite(light.Position.X) || !finite(light.Position.Y) {
@@ -185,8 +180,7 @@ func BuildShadow(light *Light, input *Input, dst []mathx.Vec2) ([]mathx.Vec2, er
 				continue
 			}
 			cross := shadowCross(a, b)
-			// Culling is defined by which side of the directed world edge sees
-			// the light. Reflections naturally reverse that winding exactly once.
+			// Culling is defined by which side of the directed world edge sees the light. Reflections naturally reverse that winding exactly once.
 			if o.Cull == CullClockwise && cross < 0 || o.Cull == CullCounterClockwise && cross > 0 {
 				continue
 			}

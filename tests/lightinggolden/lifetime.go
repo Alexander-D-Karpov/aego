@@ -14,8 +14,7 @@ import (
 	"aego/vfs"
 )
 
-// RichScene exercises every persistent lighting resource category. It is also
-// used immediately before/after a real browser context loss.
+// RichScene exercises every persistent lighting resource category. It is also used immediately before/after a real browser context loss.
 func RichScene(g *Rig) (lighting.Input, sprite.Draw, Surface) {
 	in := ShadowInput(lighting.Sprite)
 	in.Lights[0].Cookie = g.Cookie

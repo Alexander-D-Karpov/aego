@@ -9,9 +9,7 @@ import (
 	"aego/project"
 )
 
-// Project Settings replaces the project value while preview workers resolve
-// paths. A pipeline belongs to the root at which it was opened, even if the
-// caller subsequently replaces or changes its Project value.
+// Project Settings replaces the project value while preview workers resolve paths.
 func TestPipelinePathsAreIndependentOfProjectReplacement(t *testing.T) {
 	root := t.TempDir()
 	p := &project.Project{Root: root, Name: "before"}

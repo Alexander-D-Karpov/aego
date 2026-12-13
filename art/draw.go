@@ -18,8 +18,7 @@ type Brush struct {
 	Size       int   `json:"size"`
 	Round      bool  `json:"round"`
 	Erase      bool  `json:"erase"`
-	// EraseStrength 0 preserves the historical full-strength eraser for old
-	// clients; 1–255 controls partial erasing or directional smudging.
+	// EraseStrength 0 preserves the historical full-strength eraser for old clients; 1–255 controls partial erasing or directional smudging.
 	EraseStrength uint8      `json:"eraseStrength,omitempty"`
 	Smudge        bool       `json:"smudge,omitempty"`
 	PixelPerfect  bool       `json:"pixelPerfect"`
@@ -66,8 +65,6 @@ func (d *Document) Pixel(cel ID, x, y int) (Color, error) {
 }
 
 // SamplePaint reads one pixel from the active cel without changing history.
-// In indexed albedo, retain the actual index even when palette colors repeat.
-// An absent cel is transparent; coordinates outside the canvas are rejected.
 func (d *Document) SamplePaint(cel ID, ch Channel, x, y int) (Paint, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -109,8 +106,7 @@ func (e *Edit) SetPixel(cel ID, x, y int, p Paint, sel *Selection, erase bool) e
 	return e.write(c, x, y, v, sel, erase)
 }
 func (e *Edit) write(c Cel, x, y int, v uint32, sel *Selection, erase bool) error {
-	// Growing a cropped image shifts every linked cel's origin. Long-running
-	// gestures keep stable IDs, never cached offsets from an earlier draft.
+	// Growing a cropped image shifts every linked cel's origin. Long-running gestures keep stable IDs, never cached offsets from an earlier draft.
 	ci, ok := e.celIndex(c.ID)
 	if !ok {
 		return fmt.Errorf("art: missing cel")
@@ -179,8 +175,7 @@ func validateBrush(b Brush) error {
 	return nil
 }
 
-// Gesture interpolates every input segment in the core, not in JS. Its draft
-// is visible through Render but remains unpublished until Prepare/Apply.
+// Gesture interpolates every input segment in the core, not in JS.
 type Gesture struct {
 	edit      *Edit
 	cel       Cel
@@ -341,8 +336,7 @@ func (g *Gesture) stamp(p image.Point, delta int) error {
 					soft := original
 					soft.A = uint8((uint32(original.A)*uint32(255-b.EraseStrength) + 127) / 255)
 					value := encode(channel, soft)
-					// Duplicate indexed swatches must not change their stored index
-					// when the quantized color has not changed.
+					// Duplicate indexed swatches must not change their stored index when the quantized color has not changed.
 					if decode(channel, value) == original {
 						value = old
 					}
@@ -360,9 +354,7 @@ func (g *Gesture) stamp(p image.Point, delta int) error {
 	return nil
 }
 
-// smudge moves the previous dab into the current one. All samples are read
-// before writing a dab, so brush size, direction and mirrored overlaps do not
-// depend on iteration order. Each completed drag is one normal history change.
+// Read every sample before writing a smudge dab so mirrored overlaps are independent of iteration order.
 func (g *Gesture) smudge(previous, current image.Point) error {
 	e, s, b := g.edit, g.edit.work, g.brush
 	ci, ok := e.celIndex(g.cel.ID)
@@ -430,8 +422,7 @@ func (g *Gesture) smudge(previous, current image.Point) error {
 	return nil
 }
 
-// Interpolate premultiplied channels to avoid dark fringes against transparent
-// pixels, then return the straight-alpha bytes used by Art Core.
+// Interpolate premultiplied channels to avoid dark fringes against transparent pixels, then return the straight-alpha bytes used by Art Core.
 func mixSmudge(dst, src Color, strength uint8) Color {
 	a, b := uint32(255-strength), uint32(strength)
 	weight := uint32(dst.A)*a + uint32(src.A)*b
@@ -485,8 +476,7 @@ func (e *Edit) Line(cel ID, a, b image.Point, brush Brush, sel *Selection) error
 	return g.Point(b)
 }
 
-// Shape rasterizes inclusive endpoints. The view previews by discarding and
-// recreating a private Edit; releasing the pointer publishes one Change.
+// Shape rasterizes inclusive endpoints. The view previews by discarding and recreating a private Edit; releasing the pointer publishes one Change.
 func (e *Edit) Shape(cel ID, kind string, a, b image.Point, brush Brush, sel *Selection, filled bool) error {
 	g, err := e.Stroke(cel, brush, sel)
 	if err != nil {

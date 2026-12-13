@@ -27,9 +27,7 @@ import (
 	"aego/ui/widgets"
 )
 
-// This uses the real Player PNG authoring operation to open the existing
-// Question modal. SDL pointer/text events cancel and confirm it; rendered
-// text bounds prove that every warning line and both actions are accessible.
+// Use SDL input and rendered text bounds to check both actions and every warning in the Player PNG prompt.
 func TestLinkedSourcePromptNativeLayout(t *testing.T) {
 	for _, spec := range []struct {
 		language      string
@@ -168,8 +166,7 @@ func TestLinkedSourcePromptNativeLayout(t *testing.T) {
 			firstWord := strings.Fields(q.Message)[0]
 			prefixLength := 0
 			for _, item := range s.App.UIList().TestDrawnItems(screen, ui.Font(), firstWord, 0, 0) {
-				// The English main menu also contains "Create". Pick the full
-				// first warning line, never that unrelated one-word label.
+				// The English main menu also contains "Create". Pick the full first warning line, never that unrelated one-word label.
 				if strings.HasPrefix(q.Message, item.Text) && inside(item) && len(item.Text) > prefixLength {
 					body = item.Clip
 					prefixLength = len(item.Text)
@@ -220,8 +217,7 @@ func TestLinkedSourcePromptNativeLayout(t *testing.T) {
 			}
 			q = open()
 			target := "assets/surfaces/dialog-" + name + ".aeart"
-			// Match normal typed input rather than overflowing the existing
-			// bounded per-frame SDL input buffer with a single long event.
+			// Match normal typed input rather than overflowing the existing bounded per-frame SDL input buffer with a single long event.
 			for start := 0; start < len(target); start += 16 {
 				if !sdl.TestTextInput(target[start:min(start+16, len(target))]) {
 					t.Fatal("native path input failed")

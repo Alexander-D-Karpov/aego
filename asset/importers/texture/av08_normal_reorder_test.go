@@ -7,8 +7,7 @@ import (
 	"testing"
 )
 
-// A stable ID must win even after authoring order changes on either side.
-// Check the persisted metadata and each reimported AERG, not only the in-memory list.
+// A stable ID must win even after authoring order changes on either side. Check the persisted metadata and each reimported AERG, not only the in-memory list.
 func TestAV08NormalFramePairsSurviveExplicitPermutation(t *testing.T) {
 	pl, colorID, normalID := pairProject(t, false)
 	colors, normals := cells(2), cells(2)

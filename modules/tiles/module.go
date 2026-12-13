@@ -466,8 +466,7 @@ func (s *fixedSystem) Run(ctx *engine.Context) {
 		}
 	})
 	lm.neighborhood.build(lm.neighbors)
-	// Rotate the first requester with simulation time. Replaying a tick with
-	// the same active set therefore makes the same grants, even under load.
+	// Rotate the first requester with simulation time.
 	budget := &lm.agentBudget
 	budget.queries, budget.expansions = maxAgentQueriesPerTick, maxAgentExpansionsPerTick
 	for i := range lm.agentNodes {
@@ -709,8 +708,7 @@ func (levelSaveSection) Load(w *engine.World, rd *save.Reader) error {
 			return fmt.Errorf("level %s: saved scene differs from active scene", diff.InstanceID)
 		}
 	}
-	// This section describes all visits in the slot. Discard visits made
-	// after its checkpoint only once the whole replacement has been parsed.
+	// This section describes all visits in the slot. Discard visits made after its checkpoint only once the whole replacement has been parsed.
 	visits := make(map[ids.NodeID]*VisitedLevelDiff, len(loaded))
 	for _, diff := range loaded {
 		visits[diff.InstanceID] = diff
@@ -1124,8 +1122,7 @@ func (e *extractSystem) Run(ctx *engine.Context) {
 			tint.A *= mathx.Clamp(tm.Opacity, 0, 1)
 			primaryDoc := loadTileSetDoc(res, tm.Tileset.ID)
 
-			// Convert the viewport to layer-local space before expanding for
-			// overhanging tile art. The diamond projection is affine too.
+			// Convert the viewport to layer-local space before expanding for overhanging tile art. The diamond projection is affine too.
 			localMin := invWorld.Apply(visBounds.Min)
 			localMax := localMin
 			for _, p := range [...]mathx.Vec2{mathx.V2(visBounds.Max.X, visBounds.Min.Y), visBounds.Max, mathx.V2(visBounds.Min.X, visBounds.Max.Y)} {

@@ -79,8 +79,7 @@ func wrapMessage(ui *core.Context, msg string, width float32) ([]string, []int) 
 	return lines, starts
 }
 
-// Keep font runs rather than one heap entry per glyph across the transcript.
-// Resolve byte offsets from actual advances only at the selection boundaries.
+// Keep font runs rather than one heap entry per glyph across the transcript. Resolve byte offsets from actual advances only at the selection boundaries.
 func (line *selectionRow) glyphs(s string, offset int, x float32, f *text.Font, code bool) {
 	line.spans = append(line.spans, glyphSpan{x: x, at: offset, text: s, font: f, code: code})
 }
@@ -376,8 +375,7 @@ func (p *Panel) finishTextPick(ui *core.Context) {
 	s := &p.textPick
 	if ui.Input() != nil && !ui.Input().ButtonDown(input.MouseLeft) {
 		if s.dragging && ui.Input().ButtonReleased(input.MouseLeft) {
-			// A Markdown link owns its initial press. Focus the transcript after
-			// release so an ordinary click still opens the link.
+			// A Markdown link owns its initial press. Focus the transcript after release so an ordinary click still opens the link.
 			ui.SetFocus(s.focus)
 		}
 		s.dragging = false

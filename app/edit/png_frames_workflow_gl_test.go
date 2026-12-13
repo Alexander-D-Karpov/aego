@@ -24,15 +24,12 @@ import (
 	"aego/scene/sceneio"
 )
 
-// The example project is copied to a temporary directory. Project/scene and
-// image opening use the Go API; first Save and drawing use SDL events. This
-// is an offscreen/software-runner workflow, not physical OS acceptance.
+// The example project is copied to a temporary directory.
 func TestPlatformerSlicedPNGCopyNative(t *testing.T) {
 	platformerSlicedPNGCopyNative(t, false)
 }
 
-// This extended route explicitly assigns a new controller in a disposable
-// project; it never silently rewrites the original Player or its PNG assets.
+// This extended route explicitly assigns a new controller in a disposable project; it never silently rewrites the original Player or its PNG assets.
 func TestPlatformerSlicedPNGGameUndoExportNative(t *testing.T) {
 	platformerSlicedPNGCopyNative(t, true)
 }
@@ -183,8 +180,7 @@ func platformerSlicedPNGCopyNative(t *testing.T, fullWorkflow bool) {
 			t.Fatalf("the original runtime frame %s disappeared", original.ID)
 		}
 	}
-	// Subsequent checks compare against the explicitly confirmed sidecar, while
-	// all PNG bytes, surface sources and scene bytes remain unchanged.
+	// Subsequent checks compare against the explicitly confirmed sidecar, while all PNG bytes, surface sources and scene bytes remain unchanged.
 	before[paths[1]], err = os.ReadFile(filepath.Join(p.Root, paths[1]))
 	if err != nil {
 		t.Fatal(err)
@@ -234,8 +230,7 @@ func platformerSlicedPNGCopyNative(t *testing.T, fullWorkflow bool) {
 	}
 	if fullWorkflow {
 		platformerSlicedPNGGameUndoExport(t, p, s, sceneDoc, copyDoc, model, original.Pix, painted.Pix, key)
-		// The test explicitly edits the copied scene's Animator, but the PNG,
-		// its sidecar and normal channel must remain byte-identical throughout.
+		// The test explicitly edits the copied scene's Animator, but the PNG, its sidecar and normal channel must remain byte-identical throughout.
 		for _, rel := range paths[:len(paths)-1] {
 			after, err := os.ReadFile(filepath.Join(p.Root, rel))
 			if err != nil || !bytes.Equal(before[rel], after) {

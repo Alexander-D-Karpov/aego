@@ -22,8 +22,7 @@ func TestSourceImportExplainsOnlyMatchingPreviewWarning(t *testing.T) {
 	otherAsset.Subject.Asset = ids.AssetID{Lo: 8}
 	otherAsset.Subject.File = "assets/other.aeshader"
 	ed := &Editor{Problems: problems.New()}
-	// These rows normally come from independent providers; both previews of
-	// the same asset also need distinct subjects for this aggregate test.
+	// These rows normally come from independent providers; both previews of the same asset also need distinct subjects for this aggregate test.
 	unrelated.Subject.Field = "preview-target"
 	diagnostics := []problems.Diagnostic{source, mirrored, unrelated, otherAsset}
 	ed.Problems.Add(problems.Source{Append: func(dst []problems.Diagnostic) []problems.Diagnostic { return append(dst, diagnostics...) }})

@@ -123,8 +123,7 @@ func TestStereoPeaksFollowImportedGenerationAndPreserveSource(t *testing.T) {
 	if err != nil || !bytes.Equal(actual, latest) {
 		t.Fatal("waveform analysis changed its source", err)
 	}
-	// A corrupt replacement at the same artifact path must not be published
-	// under the previous artifact hash.
+	// A corrupt replacement at the same artifact path must not be published under the previous artifact hash.
 	e, ok := pl.Entry(id)
 	if !ok {
 		t.Fatal("entry disappeared")
@@ -404,8 +403,6 @@ func TestStereoPeakColumnsRespectUnalignedBucketEdges(t *testing.T) {
 		},
 	}}}
 	// Only the first 12 of the 512 visible frames belong to the first bucket.
-	// Scaling the two whole buckets uniformly would incorrectly show that
-	// transient across half of the viewport instead of just its left edge.
 	got, err := wavePeakColumns(pyramid, 500, 1012, 128, 2)
 	if err != nil {
 		t.Fatal(err)

@@ -12,8 +12,7 @@ import (
 	"aego/modules/camera"
 )
 
-// In addition to the rendered-frame contract, check the actual camera service
-// so a moving decoration cannot stand in for a changing camera pose.
+// In addition to the rendered-frame contract, check the actual camera service so a moving decoration cannot stand in for a changing camera pose.
 func TestCameraShakeComponentDemoDrivesRealCamera(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -55,8 +54,7 @@ func TestCameraShakeComponentDemoDrivesRealCamera(t *testing.T) {
 	if err := instance.Action(ctx, entry.Demo.Actions[0]); err != nil {
 		t.Fatal(err)
 	}
-	// The contract captures immediately after this warmup. A zero crossing of
-	// the real shake noise must not make the changed view look stationary.
+	// The contract captures immediately after this warmup. A zero crossing of the real shake noise must not make the changed view look stationary.
 	current := service()
 	if delta := math.Abs(float64(current.Render("").Rotation - current.Logical("").Rotation)); delta < 0.05 {
 		t.Fatalf("camera barely rotated at the contract capture: %g radians", delta)
@@ -65,8 +63,7 @@ func TestCameraShakeComponentDemoDrivesRealCamera(t *testing.T) {
 	startTick := world.Time.Tick()
 	var peak float64
 	for range 60 {
-		// Presentation frames do not advance a controlled Try world. Advance
-		// each simulation frame explicitly before sampling its camera pose.
+		// Presentation frames do not advance a controlled Try world. Advance each simulation frame explicitly before sampling its camera pose.
 		if err := instance.advance(ctx, 1, nil); err != nil {
 			t.Fatal(err)
 		}

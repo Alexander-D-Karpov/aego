@@ -162,8 +162,7 @@ func appendFacingEdges(dst [][]mathx.Vec2, poly []mathx.Vec2, up mathx.Vec2) [][
 	return dst
 }
 
-// Authored meshes use the same decomposition for their geometry provider and
-// their fixed-step bodies. Copies of editable inputs catch in-place vertex edits.
+// Authored meshes use the same decomposition for their geometry provider and their fixed-step bodies.
 type authoredStatic struct {
 	chunk        *physics2d.StaticChunk
 	polygon      []PolygonVertex
@@ -240,8 +239,7 @@ func (e *authoredStatic) publish(pieces [][]mathx.Vec2) {
 	e.chunk = &physics2d.StaticChunk{ID: e.chunk.ID, Groups: []physics2d.StaticSurface{{Mask: ^uint32(0), Friction: 0.6, Polygons: pieces}}}
 }
 
-// Only a unique, consistently oriented continuation with matching physics
-// properties can supply the ghost point used by the collision solver.
+// Only a unique, consistently oriented continuation with matching physics properties can supply the ghost point used by the collision solver.
 func stitchTileChains(base *physics2d.StaticChunk, neighbors [9]*physics2d.StaticChunk) *physics2d.StaticChunk {
 	type endpoint struct {
 		point            mathx.Vec2

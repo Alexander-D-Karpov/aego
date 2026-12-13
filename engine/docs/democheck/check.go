@@ -1,6 +1,4 @@
-// Package democheck validates component Try contracts against the existing docs
-// registry and observations from its real native/web Try runtime. It does not
-// load scenes, simulate components or replace the .aetry execution pipeline.
+// Package democheck validates component Try contracts against the existing docs registry and observations from its real native/web Try runtime.
 package democheck
 
 import (
@@ -26,8 +24,7 @@ type Text struct {
 	Input       string `json:"input"`
 }
 type Environment struct {
-	// Mode is runtime or authoring. Authoring never counts as execution of a
-	// native-only runtime feature; the page must display Reason in RU and EN.
+	// Mode is runtime or authoring. Authoring never counts as execution of a native-only runtime feature; the page must display Reason in RU and EN.
 	Mode   string            `json:"mode"`
 	Reason map[string]string `json:"reason,omitempty"`
 }
@@ -35,11 +32,9 @@ type Expectation struct {
 	Observable string `json:"observable"`
 	// Equals can be any JSON scalar/array/object; nil is a legitimate value.
 	Equals json.RawMessage `json:"equals"`
-	// Changes prevents a no-op action or a permanently painted preview from
-	// satisfying the acceptance test merely by starting in its expected state.
+	// Changes prevents a no-op action or a permanently painted preview from satisfying the acceptance test merely by starting in its expected state.
 	Changes bool `json:"changes"`
-	// Tolerance is an explicit absolute bound for numeric simulation values.
-	// Nonnumeric values are always compared exactly.
+	// Tolerance is an explicit absolute bound for numeric simulation values. Nonnumeric values are always compared exactly.
 	Tolerance float64 `json:"tolerance,omitempty"`
 }
 type InputStep struct {
@@ -60,8 +55,7 @@ type Action struct {
 	ID              string          `json:"id"`
 	Field           string          `json:"field,omitempty"`
 	Value           json.RawMessage `json:"value,omitempty"`
-	// ScriptToggle is the Inspector's attachment Enabled switch on the selected
-	// component's node, not a synthetic field on the demonstrated component.
+	// ScriptToggle is the Inspector's attachment Enabled switch on the selected component's node, not a synthetic field on the demonstrated component.
 	ScriptToggle *ScriptToggle `json:"scriptToggle,omitempty"`
 	Expected     []Expectation `json:"expected"`
 	// Gameplay input advances the actual Try world in bounded fixed steps.
@@ -69,7 +63,6 @@ type Action struct {
 	Frames int         `json:"frames,omitempty"`
 	Inputs []InputStep `json:"inputs,omitempty"`
 	// Visual is opt-in for actions whose result must be visible in Game View.
-	// The runner supplies actual rendered frames, not a synthetic thumbnail.
 	Visual *VisualExpectation `json:"visual,omitempty"`
 }
 type ScriptToggle struct {
@@ -85,8 +78,7 @@ type Contract struct {
 	ComponentID string `json:"componentID"`
 	DemoID      string `json:"demoID"`
 	DocumentID  string `json:"documentID"`
-	// Scene is the existing registry entry's Try source identifier, not a second
-	// scene implementation. Identity binds every probe result to its loaded Try.
+	// Scene is the existing registry entry's Try source identifier, not a second scene implementation.
 	Scene          string                 `json:"scene"`
 	Identity       string                 `json:"identity"`
 	Dependencies   []string               `json:"dependencies"`
@@ -100,8 +92,7 @@ type Contract struct {
 	WarmupFrames   int                    `json:"warmupFrames,omitempty"`
 }
 
-// Component is derived from real Component Registry entries, never from all
-// documentation items. Fields are derived from the current component schema.
+// Component is derived from real Component Registry entries, never from all documentation items.
 type Component struct {
 	ID, DocumentID, Scene, Identity string
 	Fields                          []string
@@ -113,8 +104,7 @@ type Observation struct {
 	Identity     string
 	Components   []string
 	Dependencies []string
-	// Observables are deterministic, contract-selected values. Volatile clocks,
-	// random IDs and whole-frame noise must not be used as reset assertions.
+	// Observables are deterministic, contract-selected values. Volatile clocks, random IDs and whole-frame noise must not be used as reset assertions.
 	Observables      map[string]json.RawMessage
 	RuntimeExecuting bool
 	// Frames are RGBA Game View captures. Web probes include one per language.
@@ -126,9 +116,7 @@ type Frame struct {
 	Pixels []byte `json:"pixels"`
 }
 
-// Runner adapts the existing Try runtime. Open must use the provided entry's
-// real scene and prepared dependencies. Reset and Action must drive that same
-// instance. No runner means NOT RUN, never a successful coverage report.
+// Runner drives the same prepared scene through Open, Action and Reset. Missing runners report NOT RUN.
 type Runner interface {
 	Open(context.Context, Contract, string) (Instance, error)
 }
@@ -243,8 +231,7 @@ func Check(ctx context.Context, components []Component, contracts []Contract, ru
 	return r
 }
 
-// Require a receipt from the selected runtime component alongside a separate
-// functional observation of the same action.
+// Require a receipt from the selected runtime component alongside a separate functional observation of the same action.
 func validateComponentAPI(component Component, actions []Action) error {
 	required := map[string]bool{}
 	for _, method := range component.Methods {
@@ -470,8 +457,7 @@ func validate(component Component, c Contract) error {
 	if len(c.Environments) == 0 {
 		return errors.New("compatibility environments are absent")
 	}
-	// Both platforms must be accounted for. A truthful authoring scenario is
-	// allowed for native-only features, not silently omitting their web entry.
+	// Both platforms must be accounted for. A truthful authoring scenario is allowed for native-only features, not silently omitting their web entry.
 	hasNative, hasWeb := false, false
 	for env, compat := range c.Environments {
 		if env == "native" {
@@ -494,8 +480,7 @@ func validate(component Component, c Contract) error {
 	return validateComponentAPI(component, c.Actions)
 }
 
-// MatchesObservable compares canonical readbacks and applies an explicit
-// tolerance to scalar values or each numeric coordinate of a vector.
+// MatchesObservable compares canonical readbacks and applies an explicit tolerance to scalar values or each numeric coordinate of a vector.
 func MatchesObservable(a, b json.RawMessage, tolerance float64) bool {
 	if !json.Valid(a) || !json.Valid(b) {
 		return false
@@ -588,8 +573,7 @@ func frameDifference(a, b Frame) (int, error) {
 	return changed, nil
 }
 
-// ProbeActions executes the declared experiments in one environment. Check
-// additionally validates their coverage against the component registry.
+// ProbeActions executes the declared experiments in one environment.
 func ProbeActions(ctx context.Context, c Contract, env string, r Runner) (err error) {
 	if r == nil || len(c.Actions) == 0 {
 		return errors.New("actions and a runtime runner are required")
@@ -608,8 +592,7 @@ func ProbeActions(ctx context.Context, c Contract, env string, r Runner) (err er
 		return errors.New("probe returned no instance")
 	}
 	defer func() { err = errors.Join(err, instance.Close()) }()
-	// Controlled worlds stay at their current tick between requests. The verified
-	// reset at the end of each action also prepares the next baseline.
+	// Controlled worlds stay at their current tick between requests.
 	if err = instance.Reset(ctx, c.Reset); err != nil {
 		return fmt.Errorf("initial reset: %w", err)
 	}

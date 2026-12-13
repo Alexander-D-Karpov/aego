@@ -10,7 +10,6 @@ import (
 )
 
 // ObservedPostEffect reads the plan retained by this presentation runner.
-// A camera in another document, minimap or preview has no matching observation.
 func ObservedPostEffect(w *engine.World, output view.ID, node ids.NodeID, instance string, preview frame.PostPreview) (postfx.Status, bool) {
 	r, ok := engine.ServiceOf[*frame.Runner](w, frame.ServiceID)
 	if !ok || r.Scene() == nil {

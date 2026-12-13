@@ -75,8 +75,7 @@ func (i *lightingInspector) FieldVisible(ed *context.Editor, nodes []ids.NodeID,
 			return true
 		}
 	}
-	// Mixed selections expose the union, so fields are never lost merely
-	// because the first selected node has another light/geometry type.
+	// Mixed selections expose the union, so fields are never lost merely because the first selected node has another light/geometry type.
 	return !read
 }
 

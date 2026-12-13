@@ -6,7 +6,6 @@ import (
 )
 
 // Enabling this attachment writes the actual node-local shader parameter.
-// The other sprite retains the same shared material and inherits Flash 0.
 script SetFlash {
     func Ready() {
         node.Get<MaterialOverride>().SetFloat("Flash", 1)

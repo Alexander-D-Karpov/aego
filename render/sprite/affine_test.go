@@ -184,8 +184,7 @@ func TestLightingBindingsSurviveSortingGrowthAndNextFrame(t *testing.T) {
 			}
 		}
 	}
-	// A following Unlit frame must neither inherit bindings nor allocate an
-	// auxiliary upload merely because the preceding frame used lighting.
+	// A following Unlit frame must neither inherit bindings nor allocate an auxiliary upload merely because the preceding frame used lighting.
 	b.Reset()
 	d := Draw{Region: albedo}
 	b.Push(&d, gpu.SamplerHandle{}, mathx.Rect{}, false)

@@ -8,8 +8,7 @@ import (
 	"aego/audio/workerproto"
 )
 
-// The reactor is single-threaded. The JavaScript worker owns these buffers and
-// must finish each transfer before the next call can resize WASM memory.
+// The reactor is single-threaded. The JavaScript worker owns these buffers and must finish each transfer before the next call can resize WASM memory.
 var reactor service
 var reactorInput, reactorResult, reactorError []byte
 

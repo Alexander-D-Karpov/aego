@@ -30,7 +30,6 @@ const (
 )
 
 // sourceVersion identifies bytes that this transaction was allowed to publish.
-// Missing and an existing zero-byte file are intentionally different.
 type sourceVersion struct {
 	Exists bool   `json:"exists"`
 	SHA256 string `json:"sha256,omitempty"`
@@ -84,9 +83,7 @@ type sourceJournal struct {
 	checkpoint func(stage, rel string)
 }
 
-// syncSourceDirs makes a rename durable on platforms that support directory
-// fsync. Windows does not expose it through os.File.Sync; process-crash
-// recovery is still available there, but power-loss durability is not claimed.
+// syncSourceDirs makes a rename durable on platforms that support directory fsync.
 func syncSourceDirs(root *os.Root, dir string) error {
 	if runtime.GOOS == "windows" || runtime.GOOS == "js" || runtime.GOOS == "wasip1" {
 		return nil
@@ -124,9 +121,7 @@ func journalDirectory(root *os.Root, dir string) error {
 	return nil
 }
 
-// sourceJournalPresent is intentionally only a presence check. An incomplete
-// or malformed journal blocks normal imports just like a complete one; it is
-// never interpreted as permission to alter or discard user files.
+// sourceJournalPresent blocks imports even for incomplete or malformed recovery journals.
 func sourceJournalPresent(root string) (bool, error) {
 	_, err := os.Lstat(filepath.Join(root, filepath.FromSlash(sourceJournalDir)))
 	if errors.Is(err, os.ErrNotExist) {
@@ -139,9 +134,7 @@ func sourceRecoveryRequired() error {
 	return errors.New("a pending or interrupted source transaction needs attention; close other project processes and run 'aego source-recovery status' for this project")
 }
 
-// A journal belongs to this pipeline only while ApplySources holds mu. Once
-// that call returns, leave pending recovery untouched and block later pipeline
-// writes, including watcher imports and sidecar repair, until it is resolved.
+// A journal belongs to this pipeline only while ApplySources holds mu.
 func (p *Pipeline) requireNoPendingSourceRecovery() error {
 	if p.sourceJournal != nil {
 		return nil
@@ -186,8 +179,7 @@ func (p *Pipeline) GuardSourceWrite(write func() error) error {
 	return write()
 }
 
-// GuardAssetSourceWrite checks an existing asset's identity and write access under
-// the same lock as its source write. The callback must not reenter the pipeline.
+// GuardAssetSourceWrite checks an existing asset's identity and write access under the same lock as its source write. The callback must not reenter the pipeline.
 func (p *Pipeline) GuardAssetSourceWrite(rel string, id ids.AssetID, write func() error) error {
 	if write == nil {
 		return errors.New("asset source write requires a callback")
@@ -281,8 +273,7 @@ func startSourceJournal(root *os.Root, edits []SourceEdit, back bool) (*sourceJo
 	return j, nil
 }
 
-// The directory identity is an additional best-effort guard. A replacement
-// between this check and a filesystem operation is still not an atomic CAS.
+// The directory identity is an additional best-effort guard.
 func (j *sourceJournal) checkDirectory() error {
 	info, err := j.root.Lstat(sourceJournalDir)
 	if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || !os.SameFile(j.dirInfo, info) {
@@ -345,9 +336,7 @@ func (j *sourceJournal) authorize(rel string, data []byte) error {
 	return nil
 }
 
-// finish records the resolved state before deleting any backups. A crash during
-// cleanup therefore cannot turn a committed or restored transaction into an
-// apparently incomplete one whose missing backup might be applied blindly.
+// finish records the outcome before deleting backups so interrupted cleanup cannot reopen a resolved transaction.
 func (j *sourceJournal) finish(state string) error {
 	if state != "committed" && state != "restored" {
 		return errors.New("invalid source recovery state")
@@ -426,8 +415,7 @@ func loadSourceJournal(root *os.Root, p *Pipeline) (*sourceJournal, error) {
 	if err != nil {
 		return nil, fmt.Errorf("source recovery journal cannot be read; preserve and inspect %s before manual resolution: %w", sourceJournalDir, err)
 	}
-	// A partial last event may be a crash remnant or an external change. Do not
-	// truncate or discard bytes whose ownership cannot be established.
+	// A partial last event may be a crash remnant or an external change. Do not truncate or discard bytes whose ownership cannot be established.
 	last := bytes.LastIndexByte(data, '\n')
 	if last < 0 || last != len(data)-1 {
 		return nil, fmt.Errorf("source recovery journal is incomplete; preserve and inspect %s before manual resolution", sourceJournalDir)
@@ -600,9 +588,7 @@ func SourceRecoveryStatus(prj *project.Project) (*SourceRecovery, error) {
 	return out, nil
 }
 
-// RestoreSourceRecovery explicitly restores the old source generation, or
-// cleans a previously completed recovery. It refuses external changes and
-// never starts while another pipeline owns the project's index lock.
+// RestoreSourceRecovery restores the old generation or completes cleanup while guarding external edits.
 func RestoreSourceRecovery(prj *project.Project) error {
 	return restoreSourceRecovery(prj, nil)
 }
@@ -653,8 +639,7 @@ func restoreSourceRecovery(prj *project.Project, checkpoint func(stage, rel stri
 		}
 		return nil
 	}
-	// Check every backup and source before changing any of them. Check again
-	// immediately before each write; these are conflict guards, not OS CAS.
+	// Check every backup and source before changing any of them. Check again immediately before each write; these are conflict guards, not OS CAS.
 	for _, e := range j.entries {
 		if err := j.checkDirectory(); err != nil {
 			return err

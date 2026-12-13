@@ -34,8 +34,7 @@ func (r *Registry) DocumentHandler(h document.Handler) error {
 	return nil
 }
 
-// ShowPanel activates a registered presentation in the existing workspace.
-// The handler's document identity stays in DocumentManager.
+// ShowPanel activates a registered presentation in the existing workspace. The handler's document identity stays in DocumentManager.
 func (r *Registry) ShowPanel(id string) {
 	if r.deps.Workspace != nil {
 		r.deps.Workspace.Show(id)

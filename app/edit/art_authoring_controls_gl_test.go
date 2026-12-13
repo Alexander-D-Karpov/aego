@@ -2,9 +2,7 @@
 
 package edit
 
-// Real native authoring controls. Fixture creation/opening is setup; every
-// operation under test is sent through SDL controls. The Art model is read only
-// for assertions and mapping source pixels to the actual Canvas draw rectangle.
+// Drive all authoring operations through SDL and read the Art model only for assertions.
 
 import (
 	"bytes"
@@ -151,8 +149,7 @@ func (f *artControlsArtUI) menu(panel, title, item string) {
 	if !f.s.App.Context().UI.AnyPopup() {
 		f.t.Fatalf("actual menu %q did not open", title)
 	}
-	// BeginPopup deliberately uses a zero clip for its first size-probe frame.
-	// Wait for the next real layout before locating a visible menu item.
+	// BeginPopup deliberately uses a zero clip for its first size-probe frame. Wait for the next real layout before locating a visible menu item.
 	f.step()
 	f.clickLabel(item)
 	if f.s.App.Context().UI.AnyPopup() {
@@ -164,9 +161,7 @@ func (f *artControlsArtUI) menu(panel, title, item string) {
 
 func (f *artControlsArtUI) tool(name string) {
 	f.t.Helper()
-	// The Tools dock renders icons, not text buttons. Click the corresponding
-	// real grid cell and verify its name in the separate Tool Options panel;
-	// the subsequent pixel assertions also exercise the selected tool itself.
+	// The Tools dock renders icons, not text buttons.
 	indices := map[string]int{"Pencil": 0, "Fill": 2, "Rectangle": 4, "Selection": 7}
 	index, ok := indices[name]
 	if !ok {
@@ -205,7 +200,6 @@ func (f *artControlsArtUI) swatch(index int) art.Color {
 	ui := f.s.App.Context().UI
 	channel := f.label("Albedo")
 	// Native properties put the real swatches one row below the surface Combo.
-	// Derive Y from the actual rendered label, and X from the current panel.
 	width := r.W - 2*ui.Theme.Padding
 	point := mathx.V2(r.X+ui.Theme.Padding+width*(float32(index)+1.5)/10, channel.Bounds.Center().Y+ui.Theme.RowHeight+ui.Theme.Spacing)
 	if !r.Contains(point) {
@@ -437,8 +431,7 @@ func TestArtFillPixelPerfectNative(t *testing.T) {
 	f.expectPixels(nil)
 	white := f.swatch(5)
 	f.tool("Pencil")
-	// The existing default is perfect=true. Demonstrate both actual toggle states,
-	// not just the default and not a direct write to artView or Brush.
+	// The existing default is perfect=true. Demonstrate both actual toggle states, not just the default and not a direct write to artView or Brush.
 	f.brushToggle("Pixel perfect")
 	f.stroke(image.Pt(2, 2), image.Pt(3, 2), image.Pt(3, 3))
 	f.expectPixels(map[image.Point]art.Color{image.Pt(2, 2): white, image.Pt(3, 2): white, image.Pt(3, 3): white})
@@ -557,8 +550,7 @@ func TestArtSelectionTransformNative(t *testing.T) {
 	f.modalField("Height", "2", "4")
 	f.applyModal()
 	want := map[image.Point]art.Color{image.Pt(12, 12): sentinel}
-	// Explicit expected 2x nearest-neighbor expansion of [white,transparent;
-	// white,white]. Outside the transformed area the sentinel is untouched.
+	// Explicit expected 2x nearest-neighbor expansion of [white,transparent; white,white].
 	for y := 2; y < 6; y++ {
 		for x := 2; x < 6; x++ {
 			if x < 4 || y >= 4 {
@@ -597,8 +589,6 @@ func (f *artControlsArtUI) selectFrame(index, duration int) {
 	f.t.Helper()
 	f.maximize("art.timeline")
 	// The real grid intentionally elides duration labels in its ~48px cells.
-	// The frame strip above can have the same prefix, so pair the header with
-	// the actual Cels menu on the grid row rather than choosing either by index.
 	ui := f.s.App.Context().UI
 	prefix := fmt.Sprintf("%d · ", index)
 	gridLabel := f.label("Cels…")
@@ -718,8 +708,7 @@ func TestArtOnionTagsDurationNative(t *testing.T) {
 		t.Fatal("disabling Onion did not restore actual Canvas pixels", restored, off)
 	}
 	f.menu("art.timeline", "Frames / Tags…", "New animation tag…")
-	// Name starts focused in the existing Question; subsequent fields are located
-	// by their real rendered captions and input clips, not old dialog coordinates.
+	// Name starts focused in the existing Question; subsequent fields are located by their real rendered captions and input clips, not old dialog coordinates.
 	f.text("LoopProof")
 	f.modalField("Direction: forward / reverse / ping-pong", "forward", "ping-pong")
 	f.applyModal()
@@ -781,8 +770,7 @@ func TestArtOnionTagsDurationNative(t *testing.T) {
 			t.Fatal("actual tag playback direction/order is incorrect", transitions)
 		}
 	}
-	// Observe the complete middle-frame dwell. The 400 ms user duration must
-	// affect playback, rather than falling back to a fixed 100 ms interval.
+	// Observe the complete middle-frame dwell. The 400 ms user duration must affect playback, rather than falling back to a fixed 100 ms interval.
 	dwell := transitions[2].Time - transitions[1].Time
 	if dwell < .30 || dwell > .60 {
 		t.Fatalf("actual 400 ms duration was not reflected in playback: %.6fs %+v", dwell, transitions)

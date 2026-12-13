@@ -11,8 +11,7 @@ type cameraCoverage struct {
 	opaque          bool
 }
 
-// OutputCoverage records the rectangles one logical output will process and
-// the clears that establish their destination alpha, in camera submission order.
+// OutputCoverage records the rectangles one logical output will process and the clears that establish their destination alpha, in camera submission order.
 type OutputCoverage struct{ cameras []cameraCoverage }
 
 func (s *OutputCoverage) Reset() { s.cameras = s.cameras[:0] }
@@ -26,8 +25,7 @@ func (s *OutputCoverage) Add(v View, order int32) {
 	if v.TargetW > 0 && v.TargetH > 0 {
 		c.viewport = RasterRect(c.viewport, v.TargetW, v.TargetH)
 		if v.DoClear {
-			// GL33 and WebGL2 outward-round scissor endpoints; viewport
-			// origins and extents instead use integer truncation.
+			// GL33 and WebGL2 outward-round scissor endpoints; viewport origins and extents instead use integer truncation.
 			r := c.clear
 			x, y := float32(math.Floor(float64(r.X))), float32(math.Floor(float64(r.Y)))
 			right, bottom := float32(math.Ceil(float64(r.X+r.W))), float32(math.Ceil(float64(r.Y+r.H)))
@@ -60,8 +58,7 @@ func (s *OutputCoverage) Opaque() bool {
 	return len(s.cameras) > 0
 }
 
-// The last clear touching a pixel decides its coverage. An opaque intersection
-// is solved; inspect only the four remaining disjoint strips against earlier clears.
+// The last clear touching a pixel decides its coverage. An opaque intersection is solved; inspect only the four remaining disjoint strips against earlier clears.
 func coveredByClears(r mathx.Rect, history []cameraCoverage) bool {
 	if r.W <= 0 || r.H <= 0 {
 		return true

@@ -12,8 +12,7 @@ import (
 	"aego/scene/sceneio"
 )
 
-// Store the published instance mappings in history so repeated Redo restores
-// the same IDs even for descendants first created in a sibling instance.
+// Store the published instance mappings in history so repeated Redo restores the same IDs even for descendants first created in a sibling instance.
 type instanceImages struct{ before, after []byte }
 
 type instanceApply struct {

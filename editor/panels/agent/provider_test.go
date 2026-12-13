@@ -182,8 +182,7 @@ func TestProviderSwitchKeepsDismissedBridgeWorkInPreviousTranscript(t *testing.T
 	if err := p.SelectProvider("codex"); err != nil {
 		t.Fatal(err)
 	}
-	// Submit before the next Tick reproduces the race with recording Reset's
-	// Pending -> Rejected changes into a new provider's already-open log.
+	// Submit before the next Tick reproduces the race with recording Reset's Pending -> Rejected changes into a new provider's already-open log.
 	p.Submit("new provider request")
 	p.ver = "ready"
 	p.Tick()

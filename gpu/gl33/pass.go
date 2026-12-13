@@ -261,8 +261,7 @@ func (p *pass) End() {
 	p.active = false
 }
 
-// Invalid targets are diagnosed once per distinct error (bounded per device),
-// rather than producing one warning for every frame of a broken scene.
+// Invalid targets are diagnosed once per distinct error (bounded per device), rather than producing one warning for every frame of a broken scene.
 func (d *Device) reportTargetError(err error) {
 	message := err.Error()
 	for i := 0; i < d.targetErrorCount; i++ {

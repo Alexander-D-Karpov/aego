@@ -83,8 +83,7 @@ func assetPicker(ed *context.Editor, id core.ID, label, kind string, value *ids.
 		if payload, ok := ed.DnD.Payload(); ok && ed.DnD.Hovering(ui, r) {
 			ap, isAsset := payload.Data.(context.AssetPayload)
 			compatible := payload.Kind == context.KindAsset && isAsset && context.AssetMatches(kind, ap.Kind)
-			// A secondary sampler needs the full texture. Sprite atlas regions
-			// carry a different sampling contract and cannot be assigned here.
+			// A secondary sampler needs the full texture. Sprite atlas regions carry a different sampling contract and cannot be assigned here.
 			if kind == "texture" && compatible {
 				compatible = ap.Kind == asset.ArtTexture || ap.Kind == asset.ArtAtlasPage
 			}

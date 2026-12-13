@@ -281,8 +281,7 @@ func buildPolygon(s Polygon, x xform, slop float32) (geom, error) {
 			return geom{}, bad("polygon is not strictly convex at point %d", (i+1)%n)
 		}
 	}
-	// A self-crossing star can make the same turn at every vertex.
-	// A convex perimeter also keeps every vertex inside every directed edge.
+	// A self-crossing star can make the same turn at every vertex. A convex perimeter also keeps every vertex inside every directed edge.
 	for i, a := range p[:n] {
 		edge := p[(i+1)%n].Sub(a)
 		for j, v := range p[:n] {

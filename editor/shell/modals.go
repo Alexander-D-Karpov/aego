@@ -240,9 +240,7 @@ type promptLayout struct {
 	buttons      [2]mathx.Rect
 }
 
-// Prompts share the existing modal, wrapping and scroll widgets. Keep actions
-// outside the scrollable content so a long warning or translated label never
-// hides confirmation, cancellation or a field below the window.
+// Keep actions outside the scrolling prompt so long translations cannot hide the controls.
 func layoutPrompt(ui *core.Context, q context.Question, labels [2]string) promptLayout {
 	th, size := &ui.Theme, ui.Size()
 	preferred := float32(460)
@@ -325,9 +323,7 @@ func (a *App) drawPrompt(id core.ID) {
 	for i := range min(len(q.Buttons), len(labels)) {
 		labels[i] = q.Buttons[i]
 	}
-	// Reserve room for either label before drawing the input. The callback is
-	// evaluated again after text input so the red action follows the typed path
-	// in the same frame, including when Enter submits it.
+	// Reserve room for either label before drawing the input.
 	layoutLabels := labels
 	if q.DestructiveLabel != "" && ui.TextSize(q.DestructiveLabel).X > ui.TextSize(layoutLabels[0]).X {
 		layoutLabels[0] = q.DestructiveLabel
@@ -338,12 +334,10 @@ func (a *App) drawPrompt(id core.ID) {
 	}
 	base := ui.ID("prompt")
 	submit, escape := false, false
-	// The key that selected a Create action must not also submit the newly
-	// opened prompt or remove focus from its text field in the same frame.
+	// The key that selected a Create action must not also submit the newly opened prompt or remove focus from its text field in the same frame.
 	opening := md.focus
 	openingEnter := opening && (ui.KeyPressed(input.KeyEnter) || ui.KeyPressed(input.KeyKPEnter))
-	// Choice prompts support Tab and arrow selection without changing the
-	// established submission behavior of existing text-only questions.
+	// Choice prompts support Tab and arrow selection without changing the established submission behavior of existing text-only questions.
 	if len(q.Choices) > 0 && !opening && ui.KeyPressed(input.KeyTab) && len(q.Fields) > 0 {
 		at := 0
 		for i := range q.Fields {
@@ -368,8 +362,7 @@ func (a *App) drawPrompt(id core.ID) {
 	if ui.MouseOver(ui.ID("prompt.scroll"), l.body) {
 		*scroll = mathx.Clamp(*scroll-ui.ScrollY(th.RowHeight*3), 0, maxScroll)
 	}
-	// Keyboard navigation and typing keep the active field reachable, while
-	// opening a prompt initially shows the complete start of its warning.
+	// Keyboard navigation and typing keep the active field reachable, while opening a prompt initially shows the complete start of its warning.
 	if !opening && (ui.KeyPressed(input.KeyTab) || len(ui.TextInput()) > 0) {
 		for i, top := range l.fields {
 			if ui.Focus() != core.IDSeq(base, i) {

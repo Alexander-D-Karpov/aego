@@ -5,8 +5,7 @@ import (
 	"aego/scene/mutate"
 )
 
-// ApplyTextureMutation uses the source metadata's existing Code undo journal.
-// Sliders pass continuing=true during a drag; only the final Save enters pipeline.
+// ApplyTextureMutation uses the source metadata's existing Code undo journal. Sliders pass continuing=true during a drag; only the final Save enters pipeline.
 func ApplyTextureMutation(d *ScriptDocument, env mutate.TextureEnv, tx mutate.Tx, continuing bool) (*mutate.Result, error) {
 	if d == nil || d.ReadOnly {
 		return nil, errs.New(errs.EditorProps, "texture metadata is read-only")

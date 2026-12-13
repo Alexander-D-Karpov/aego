@@ -105,8 +105,7 @@ func lightingHooks(r *ext.Registry) error {
 				if c.id == CmdLighting {
 					enabled = !enabled
 					if !enabled {
-						// Debug views also work without lights at renderer level;
-						// the toolbar's off state must actually leave them.
+						// Debug views also work without lights at renderer level; the toolbar's off state must actually leave them.
 						mode = lighting.DebugLighting
 					}
 				} else {
@@ -164,8 +163,7 @@ func lightShape(s *scene.Scene, _ asset.Resolver, h scene.NodeHandle) (shape.Sha
 	if !ok {
 		return shape.Shape{}, false
 	}
-	// Pick the source icon rather than letting a large radius intercept every
-	// sprite inside it. The full influence bounds are drawn by the overlay.
+	// Pick the source icon rather than letting a large radius intercept every sprite inside it.
 	return shape.Shape{Kind: shape.Rect, Local: mathx.Rect{X: -.15, Y: -.15, W: .3, H: .3}}, l.Type <= lighting.Sprite
 }
 func occluderShape(s *scene.Scene, _ asset.Resolver, h scene.NodeHandle) (shape.Shape, bool) {

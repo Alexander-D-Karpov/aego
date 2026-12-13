@@ -265,8 +265,7 @@ func exportCall(_ js.Value, args []js.Value) any {
 	return js.ValueOf(map[string]any{"bytes": v, "revision": float64(result.Revision), "handle": result.Key, "receipt": result.Receipt})
 }
 
-// snapshotCall is read-only: preview must not create save receipts, mark a
-// document clean or publish a stale version back into the authoring session.
+// snapshotCall is read-only: preview must not create save receipts, mark a document clean or publish a stale version back into the authoring session.
 func snapshotCall(_ js.Value, _ []js.Value) any {
 	snapshot, err := session.Document.Snapshot()
 	if err != nil {
@@ -320,8 +319,7 @@ func importCall(_ js.Value, args []js.Value) any {
 			js.CopyBytesToGo(data, args[0])
 			var d *art.Document
 			var err error
-			// Lossy imports require a separate explicit confirmation. The same
-			// bytes are parsed again on confirmation; no tab is opened here.
+			// Lossy imports require a separate explicit confirmation. The same bytes are parsed again on confirmation; no tab is opened here.
 			confirmLoss := len(args) > 4 && args[4].Type() == js.TypeBoolean && args[4].Bool()
 			switch args[1].String() {
 			case "aeart":

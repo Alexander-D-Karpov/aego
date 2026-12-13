@@ -14,7 +14,6 @@ import (
 )
 
 // materialText reads only authored shader/material text inside the project.
-// The shared source buffer covers both the code editor and structured material inspector.
 func materialText(docs *document.Manager, name string) (string, error) {
 	const limit = 256 << 10
 	if !fs.ValidPath(name) || strings.ContainsAny(name, "\\:") || (path.Ext(name) != ".aeshader" && path.Ext(name) != ".aemat") {

@@ -55,8 +55,7 @@ func MaterialBlend(name string) Op {
 	return Op{Kind: KindMaterialBlend, Name: name}
 }
 
-// MaterialDocument is the common semantic mutation target for Inspector,
-// CLI and MCP. It owns source values, never a shared GPU material or play state.
+// MaterialDocument is the common semantic mutation target for Inspector, CLI and MCP. It owns source values, never a shared GPU material or play state.
 type MaterialDocument struct {
 	Name    string
 	doc     *asset.MaterialDoc
@@ -102,8 +101,7 @@ func (d *MaterialDocument) Apply(tx Tx) (*Result, error) {
 		return nil, err
 	}
 	res.Problems = d.Problems()
-	// History can restore a formerly valid document after its shader changed.
-	// Preserve that source and show diagnostics; undo must never delete values.
+	// History can restore a formerly valid document after its shader changed. Preserve that source and show diagnostics; undo must never delete values.
 	restore := len(tx.Ops) > 0
 	for _, op := range tx.Ops {
 		restore = restore && op.Kind == KindMaterialRestore
@@ -146,8 +144,7 @@ func (d *MaterialDocument) do(op Op, _ *Result) (step, error) {
 			if p, exists := sh.Schema.Param(op.Path); !exists {
 				return step{}, errs.New(errs.EditorProps, "the shader has no parameter "+op.Path)
 			} else {
-				// Aliases name the same semantic property. Keeping both would
-				// make effective value depend on serialization order.
+				// Aliases name the same semantic property. Keeping both would make effective value depend on serialization order.
 				op.Path = p.Name
 				for _, former := range p.Former {
 					next.Unset(former)

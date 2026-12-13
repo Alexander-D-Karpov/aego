@@ -165,8 +165,7 @@ func collect3(r *frame.Runner, b *frame.Bucket, mask uint64) {
 		}
 		world := sc.World4(h)
 		if !under3D {
-			// Mat4Lift converts the Y-down 2D presentation transform to the
-			// Y-up 3D sprite basis, including its translation and rotation.
+			// Mat4Lift converts the Y-down 2D presentation transform to the Y-up 3D sprite basis, including its translation and rotation.
 			world = mathx.Mat4Lift(sc.RenderWorld(h))
 		}
 		b.Sprites3D = append(b.Sprites3D, sprite.Draw3D{

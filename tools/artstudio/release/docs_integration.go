@@ -12,10 +12,7 @@ import (
 	"strings"
 )
 
-// integrateDocs installs only the guide HTML and its three small host assets.
-// The editor, examples and WASM remain in the single pinned release artifact.
-// Existing different files are never replaced, and all destinations are rooted
-// in the caller's chosen site directory.
+// integrateDocs installs guide files under the site root without overwriting conflicting files or duplicating the pinned editor.
 func integrateDocs(dir, site, expected string) (map[string]any, error) {
 	m, hash, err := verify(dir, expected)
 	if err != nil {
@@ -145,8 +142,7 @@ func integrateDocs(dir, site, expected string) (map[string]any, error) {
 		return nil, err
 	}
 	defer root.Close()
-	// Check the complete destination set before writing any file. An identical
-	// prior result may be reused, but a conflicting file must be kept untouched.
+	// Check the complete destination set before writing any file. An identical prior result may be reused, but a conflicting file must be kept untouched.
 	for rel, want := range items {
 		parts := strings.Split(rel, "/")
 		for i := 1; i < len(parts); i++ {

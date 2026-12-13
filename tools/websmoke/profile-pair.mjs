@@ -1,5 +1,4 @@
-// Runs the existing measurement probes sequentially against two prepared sites.
-// It never updates references/budgets and does not replace the functional gates.
+// Runs the existing measurement probes sequentially against two prepared sites. It never updates references/budgets and does not replace the functional gates.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";

@@ -1,7 +1,6 @@
 'use strict';
 
-// Tests the page-side ownership and ordering boundary with fake ports and a
-// fake Worker. The real Worker, WASI reactor and AudioWorklet are tested apart.
+// Tests the page-side ownership and ordering boundary with fake ports and a fake Worker.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

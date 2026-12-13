@@ -148,8 +148,7 @@ func (e *Edit) Transform(cel ID, sel *Selection, kind string, width, height, dx,
 	return e.Paste(cel, out, clip.Origin.Add(image.Pt(dx, dy)), nil)
 }
 
-// DuplicateLayer clones a raster/reference layer and its cels. Link groups are
-// preserved within the duplicate but never share storage identity with source.
+// DuplicateLayer clones a raster/reference layer and its cels. Link groups are preserved within the duplicate but never share storage identity with source.
 func (e *Edit) DuplicateLayer(id ID) (ID, error) {
 	if err := e.check(); err != nil {
 		return "", err

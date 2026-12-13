@@ -22,8 +22,7 @@ func (m *Manager) OpenSource(rel string) (fs.File, error) {
 	return f, nil
 }
 
-// ReadSource reads saved source bytes, including a sidecar whose open document
-// has unsaved edits. Restoring runtime artifacts must not read that dirty buffer.
+// ReadSource reads saved source bytes, including a sidecar whose open document has unsaved edits. Restoring runtime artifacts must not read that dirty buffer.
 func (m *Manager) ReadSource(rel string) ([]byte, error) {
 	f, err := m.OpenSource(rel)
 	if err != nil {

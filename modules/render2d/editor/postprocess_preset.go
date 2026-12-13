@@ -154,8 +154,7 @@ func renderPostPreset(ed *context.Editor, plan *postfx.Plan, size int) (preview.
 	return preview.Surface{Target: t.Texture, Close: closeSurface}, nil
 }
 
-// Factory choices replace the stack in one history transaction. Existing bindings
-// keep their instance when the same effect type survives a change of preset.
+// Factory choices replace the stack in one history transaction.
 func (w *postInspector) applyFactoryPreset(c *render2d.PostProcess, choice int, label string) error {
 	w.finish()
 	draft := render2d.PostProcess{Enabled: choice != 0}

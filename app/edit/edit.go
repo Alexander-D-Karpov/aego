@@ -52,11 +52,9 @@ type Config struct {
 	OpenPath    string
 	NativeNote  string
 	LauncherTab string
-	// ExampleLink is an untrusted OS protocol request. The launcher displays
-	// the parsed HTTPS origin and waits for confirmation before any network IO.
+	// ExampleLink is an untrusted OS protocol request. The launcher displays the parsed HTTPS origin and waits for confirmation before any network IO.
 	ExampleLink string
-	// RemoteProject is set by the confirmed remote-example launcher. It is
-	// retained for the session, even if project.aego changes after startup.
+	// RemoteProject is set by the confirmed remote-example launcher.
 	RemoteProject bool
 	// AgentBackend overrides the saved provider for tests/replay; headless nil means no panel.
 	AgentBackend backend.Backend

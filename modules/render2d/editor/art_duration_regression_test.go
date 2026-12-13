@@ -80,8 +80,7 @@ func artDurationFixture(t *testing.T) (*artPanel, *input.State, func(), mathx.Re
 	return panel, state, draw, area
 }
 
-// The toolbar is deliberately compact, while the frame strip below uses the
-// full region width. Calculate pointer targets for the actual toolbar bounds.
+// The toolbar is deliberately compact, while the frame strip below uses the full region width.
 func artDurationToolbar(ui *core.Context, area mathx.Rect) mathx.Rect {
 	pad := ui.Theme.Padding
 	return mathx.Rect{X: area.X + pad, Y: area.Y + pad, W: min(area.W-2*pad, 400), H: ui.Theme.RowHeight}
@@ -179,8 +178,7 @@ func TestArtTimelineDurationBlurBeforeNextFrame(t *testing.T) {
 	}
 }
 
-// Simulates pointer input at the native widget boundary. It does not claim OS
-// input or hardware GPU coverage; the integrated SDL test is separate.
+// Simulates pointer input at the native widget boundary.
 func TestArtTimelineNewFrameDurationFollowsSelection(t *testing.T) {
 	panel, state, draw, area := artDurationFixture(t)
 	ed, model, view := panel.ctx, panel.model, panel.view
@@ -311,8 +309,7 @@ func TestArtTimelineDurationBlurStaysOnOriginalFrame(t *testing.T) {
 	}
 }
 
-// Exercises pointer targets at multiple dock widths without requiring a GPU or
-// real OS input. A click in the unused area must not navigate or edit history.
+// Exercises pointer targets at multiple dock widths without requiring a GPU or real OS input. A click in the unused area must not navigate or edit history.
 func TestArtTimelineCompactToolbarPointerTargets(t *testing.T) {
 	for _, width := range []float32{300, 480, 1000} {
 		t.Run(fmt.Sprint(width), func(t *testing.T) {

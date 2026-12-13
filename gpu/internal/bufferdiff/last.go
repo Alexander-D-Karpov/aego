@@ -1,5 +1,4 @@
-// Package bufferdiff bounds comparisons of small dynamic GPU writes.
-// A change in offset or length makes the next upload independent.
+// Package bufferdiff bounds comparisons of small dynamic GPU writes. A change in offset or length makes the next upload independent.
 package bufferdiff
 
 import "bytes"
@@ -34,8 +33,7 @@ func (w *LastWrite) Delta(at int, data []byte) (int, []byte) {
 	if bytes.Equal(w.data, data) {
 		return at, nil
 	}
-	// Keep one contiguous GL command. Comparing coarse blocks avoids running
-	// a byte-wise WASM loop over a long unchanged sprite or vertex prefix.
+	// Keep one contiguous GL command. Comparing coarse blocks avoids running a byte-wise WASM loop over a long unchanged sprite or vertex prefix.
 	const block = 32
 	start, end := 0, len(data)
 	for end-start >= block && bytes.Equal(w.data[start:start+block], data[start:start+block]) {

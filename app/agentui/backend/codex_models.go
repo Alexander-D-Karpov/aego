@@ -19,8 +19,7 @@ type CodexModel struct {
 	Efforts                []string
 }
 
-// CodexModels asks the CLI for its current model catalog without starting a
-// conversation or changing its configuration. It does not create an MCP bridge.
+// CodexModels asks the CLI for its current model catalog without starting a conversation or changing its configuration.
 func CodexModels(parent context.Context, command, dir string) ([]CodexModel, error) {
 	ctx, cancel := context.WithTimeout(parent, 15*time.Second)
 	defer cancel()
@@ -33,8 +32,7 @@ func codexModels(parent context.Context, command, dir string) ([]CodexModel, err
 	cmd := exec.CommandContext(ctx, codexBinary(Config{Command: command}), codexArgs()...)
 	cmd.Dir = dir
 	hideCatalogProcess(cmd)
-	// The npm launcher forwards interrupts to the actual CLI. A bounded wait
-	// also handles launchers that ignore the signal or keep stdout open.
+	// The npm launcher forwards interrupts to the actual CLI.
 	cmd.Cancel = func() error {
 		if err := cmd.Process.Signal(os.Interrupt); err != nil {
 			return cmd.Process.Kill()

@@ -106,8 +106,7 @@ func TestFactoryPostProcessPresetsUseOneUndo(t *testing.T) {
 	}
 }
 
-// Drive the production Draw path through mouse down/up, including its combo pop-up.
-// Widget IDs follow instances, so reordering changes only position.
+// Drive the production Draw path through mouse down/up, including its combo pop-up. Widget IDs follow instances, so reordering changes only position.
 func TestPostInspectorMouseWorkflowSaveReopen(t *testing.T) {
 	t.Setenv("AEGO_LANG", "en")
 	sc, ed := lightingFixture(t)

@@ -96,8 +96,7 @@ func (s *Service) restoreBinds(binds []binding, ok bool, n int, k *animKey, off 
 	for j := range binds {
 		b := &binds[j]
 		f := k.flags[off+j]
-		// The last-written cache influences future writes and blend bases. Resetting
-		// it on restore changes replay if a script modified an animated property.
+		// The last-written cache influences future writes and blend bases.
 		b.base, b.last = k.vals[off+j], k.lasts[off+j]
 		b.hasBase, b.live, b.wrote = f&keyBase != 0, f&keyLive != 0, f&keyWrote != 0
 	}

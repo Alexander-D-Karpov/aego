@@ -36,12 +36,10 @@ type Preset struct {
 	Explicit bool
 	Front    []string
 	// FrontScopes chooses an open dynamic document in factory/reset layouts.
-	// The previously focused document wins; saved tab selections are untouched.
 	FrontScopes []string
 	// Splits place default panels beside their anchors; saved layouts are unchanged.
 	Splits []PanelSplit
-	// Column ratios apply only to new/reset factory layouts. Zero keeps the
-	// standard workspace geometry; saved split positions are not migrated.
+	// Column ratios apply only to new/reset factory layouts.
 	LeftRatio, CenterRatio float32
 	// Rev drops layouts saved for an older revision of a built-in preset.
 	Rev   int
@@ -54,9 +52,7 @@ type PanelSplit struct {
 	Panel, Anchor string
 	Side          dock.Side
 	Ratio         float32
-	// AnchorSize optionally sizes the anchor once, in logical pixels, on the
-	// first usable layout. AnchorMaxShare protects the adjacent panel when
-	// space is tight; subsequent splitter drags use the ordinary dock rules.
+	// AnchorSize optionally sizes the anchor once, in logical pixels, on the first usable layout.
 	AnchorSize, AnchorMaxShare float32
 }
 

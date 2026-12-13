@@ -1,7 +1,6 @@
 package material
 
 // Pending reports whether this material is waiting for a candidate to commit.
-// Its Shader, values and Generation still describe the committed definition.
 func (c *Cache) Pending(m *Material) bool {
 	if c == nil || m == nil {
 		return false

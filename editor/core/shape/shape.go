@@ -32,8 +32,7 @@ type Func func(s *scene.Scene, res asset.Resolver, h scene.NodeHandle) (Shape, b
 type OverlayCtx struct {
 	Scene *scene.Scene
 	World *engine.World
-	// PresentationWorld owns the runner that produced this view. World keeps
-	// its existing simulation/editor-document meaning for earlier overlays.
+	// PresentationWorld owns the runner that produced this view.
 	PresentationWorld *engine.World
 	Debug             *debug.Draw
 	View              view.View

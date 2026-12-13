@@ -10,8 +10,7 @@ import (
 	"aego/editor/core/document"
 )
 
-// These integration tests use the real editor History, not a stub. They require
-// the full Aego tree and its toolchain; the standalone harness cannot run them.
+// These integration tests use the real editor History, not a stub. They require the full Aego tree and its toolchain; the standalone harness cannot run them.
 func boundForTest(t *testing.T) *Document {
 	t.Helper()
 	d, err := art.New(16, 16, art.RGBA, art.DefaultLimits())

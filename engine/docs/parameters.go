@@ -37,8 +37,7 @@ func (r *Registry) documentParams(e *Entry, names []string) {
 	})
 }
 
-// publicType drops ABI serialization markers while retaining the qualified
-// public type ID. Reference rendering can link this ID to its field list.
+// publicType drops ABI serialization markers while retaining the qualified public type ID.
 func publicType(raw string) string {
 	for _, prefix := range []string{"struct:", "enum:", "handle:"} {
 		raw = strings.ReplaceAll(raw, prefix, "")

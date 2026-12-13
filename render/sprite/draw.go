@@ -41,8 +41,7 @@ type Draw struct {
 	// Linear replaces Scale and Rotation when HasLinear: it is the complete column-major local-to-world 2x2 basis, including shear and reflection; Position remains the translation.
 	Linear    [4]float32
 	HasLinear bool
-	// Normal uses its own atlas region in source-canvas coordinates. Its UVs
-	// are not flipped again: the albedo's local coordinates carry FlipX/FlipY.
+	// Normal uses its own atlas region in source-canvas coordinates.
 	Normal   texture.Region
 	Emission texture.Emission
 	Lighting bool
@@ -95,8 +94,7 @@ func (d *Draw) SetTransform(m mathx.Mat3) {
 	d.Rotation = mathx.Atan2(m[1], m[0])
 }
 
-// Basis is the complete local-to-world linear transform. Lighting promotes
-// legacy draws to this basis so nonuniform scale also reaches the normal ABI.
+// Basis is the complete local-to-world linear transform.
 func (d *Draw) Basis() [4]float32 {
 	if d.HasLinear {
 		return d.Linear
@@ -113,8 +111,7 @@ func (d *Draw) tint() mathx.Color {
 	return d.Tint
 }
 
-// Geometry keeps the simulation transform and original canvas size unchanged,
-// while the submitted quad covers only the nontransparent imported rectangle.
+// Geometry keeps the simulation transform and original canvas size unchanged, while the submitted quad covers only the nontransparent imported rectangle.
 func (d *Draw) Geometry(pixelsPerUnit float32) (texture.Region, mathx.Vec2, mathx.Vec2) {
 	reg := d.Region
 	if d.FlipX {

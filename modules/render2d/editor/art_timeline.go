@@ -24,8 +24,7 @@ func artFrameIndex(frames []art.Frame, selected art.ID) int {
 	return -1
 }
 
-// Navigating frames changes presentation only, never pixels or history. A
-// stroke in progress still prevents selection through Session.Select.
+// Navigating frames changes presentation only, never pixels or history.
 func (p *artPanel) stepArtFrame(offset int) {
 	s := p.model.Session
 	frames := s.Document.Info().Frames
@@ -307,8 +306,7 @@ func (p *artPanel) timelineGridWithWheel(ui *core.Context, area mathx.Rect, edit
 	}
 }
 
-// Retain the same widget IDs and hit rectangles for the inline and docked
-// timelines. A selected frame/layer remains visible in either editor theme.
+// Retain the same widget IDs and hit rectangles for the inline and docked timelines.
 func artTimelineSelectionButton(ui *core.Context, name string, r mathx.Rect, label string, selected bool) bool {
 	id := ui.ID(name)
 	clicked := ui.Clicked(id, r)
@@ -377,8 +375,7 @@ func (p *artPanel) timeline(ui *core.Context, r mathx.Rect, editable bool) {
 	defer ui.PopClip()
 	cur, v, s := ui.Cursor(), p.view, p.model.Session
 	info := s.Info()
-	// Keep every existing control reachable when a dock is made shorter than
-	// the toolbar, frame strip, details and a two-row cel grid combined.
+	// Keep every existing control reachable when a dock is made shorter than the toolbar, frame strip, details and a two-row cel grid combined.
 	narrow := cur.W < 140
 	minimum := 2*ui.Theme.Padding + 6*(ui.Theme.RowHeight+ui.Theme.Spacing) + 2*ui.Theme.Spacing
 	if narrow {
@@ -402,14 +399,11 @@ func (p *artPanel) timeline(ui *core.Context, r mathx.Rect, editable bool) {
 	if narrow {
 		narrowActions = cur.Next(0)
 	}
-	// The timeline can span the screen beside Assets. Keep frequent actions
-	// compact instead of stretching four buttons over the entire dock.
+	// The timeline can span the screen beside Assets. Keep frequent actions compact instead of stretching four buttons over the entire dock.
 	toolbar.W = min(toolbar.W, 400)
 	controls.W = min(controls.W, 480)
 	details.W = min(details.W, 480)
-	// Commit a pending text edit before frame controls can change selection.
-	// Otherwise clicking Add or another frame writes the old frame's value to
-	// the newly selected frame on the release event.
+	// Commit a pending text edit before frame controls can change selection. Otherwise clicking Add or another frame writes the old frame's value to the newly selected frame on the release event.
 	for _, frame := range info.Document.Frames {
 		if frame.ID == s.Frame {
 			if v.durationFrame != frame.ID || v.durationMS != frame.DurationMS {
@@ -423,8 +417,7 @@ func (p *artPanel) timeline(ui *core.Context, r mathx.Rect, editable bool) {
 	var deleteFrame mathx.Rect
 	if narrow {
 		durationField, tagField = artCell(details, 0, 2), artCell(details, 1, 2)
-		// Keep the existing four frame controls usable in narrow docks. Place
-		// the delete icon beside the tag menu on the existing second row.
+		// Keep the existing four frame controls usable in narrow docks. Place the delete icon beside the tag menu on the existing second row.
 		deleteW := min(narrowActions.H, narrowActions.W)
 		deleteFrame = mathx.Rect{X: narrowActions.X + narrowActions.W - deleteW, Y: narrowActions.Y, W: deleteW, H: narrowActions.H}
 		tagActions = narrowActions

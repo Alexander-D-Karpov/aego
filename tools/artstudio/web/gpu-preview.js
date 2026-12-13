@@ -1,5 +1,4 @@
-/* Presentation transport only. Aego's Go runtime owns the preview world,
- * prepared textures, lighting, materials, CPU particles and GPU resources. */
+/* Go owns the preview world and GPU resources. This bridge presents its output. */
 'use strict';
 (() => {
   const byID = id => document.getElementById(id);
@@ -60,8 +59,7 @@
       }
       const config = JSON.stringify(options());
       if (config !== configured) { accept(preview.configure(config)); configured = config; }
-      // A ready renderer may still contain the previous document. A failed
-      // publish/configure remains visible until this exact state is accepted.
+      // A ready renderer may still contain the previous document.
       if (published === key && configured === config) transportError = '';
       poll();
     } catch (error) { fail(error); }

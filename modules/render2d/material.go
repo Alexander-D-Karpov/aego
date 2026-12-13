@@ -25,15 +25,13 @@ type MaterialParameter struct {
 	Boolean bool        `aego:"boolean"`
 }
 
-// MaterialOverride belongs to the node and is cloned with the scene. Values
-// absent from this list inherit the shared material, including inherited defaults.
+// MaterialOverride belongs to the node and is cloned with the scene.
 type MaterialOverride struct {
 	Values []MaterialParameter `aego:"values,noscript"`
 	lanes  [16]float32
 }
 
-// Mesh2D draws the engine mesh vertex layout in a 2D view. Sprite-only shaders
-// are rejected instead of being bound to an incompatible vertex layout.
+// Mesh2D draws the engine mesh vertex layout in a 2D view. Sprite-only shaders are rejected instead of being bound to an incompatible vertex layout.
 type Mesh2D struct {
 	Mesh     asset.Ref[asset.Mesh]     `aego:"mesh,asset=mesh,live"`
 	Texture  asset.Ref[asset.Texture]  `aego:"texture,asset=texture,live"`
@@ -246,8 +244,7 @@ func (o *MaterialOverride) Effective(m *material.Material, name string) (schema.
 	return ParameterValue(p, v, integer), nil
 }
 
-// Lanes reuses component-owned storage. No maps, allocations, or pointers into
-// schema storage are retained across a shader generation change.
+// Lanes reuses component-owned storage. No maps, allocations, or pointers into schema storage are retained across a shader generation change.
 func (o *MaterialOverride) Lanes(m *material.Material) (*[16]float32, error) {
 	o.lanes = *m.DefaultLanes()
 	active := 0

@@ -26,9 +26,7 @@ func TestTryScenesNeverTrapThePlayer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Personal component demos may be distinct from the original interactive
-	// guides. Keep exercising those original Player scenes with all the same
-	// seeds and frames rather than losing coverage when a guide is moved.
+	// Personal component demos may be distinct from the original interactive guides.
 	guides, err := filepath.Glob(filepath.Join(docs, "*GuideOriginal.aescene"))
 	if err != nil {
 		t.Fatal(err)
@@ -71,8 +69,7 @@ func TestTryScenesNeverTrapThePlayer(t *testing.T) {
 				})
 				continue
 			case "Hitbox2D.aescene":
-				// Motion belongs to the target receiving knockback. The original
-				// playable hitbox guide is included in the controller stress run.
+				// Motion belongs to the target receiving knockback. The original playable hitbox guide is included in the controller stress run.
 				t.Run("HitboxTarget", func(t *testing.T) {
 					app := openAt(t, tryProject(t, path))
 					sc := app.Scene
@@ -182,9 +179,7 @@ func tryProject(t *testing.T, scenePath string) string {
 func TestExamplesNeverTrapThePlayer(t *testing.T) {
 	for seed := int64(1); seed <= 8; seed++ {
 		t.Run(fmt.Sprintf("seed-%d", seed), func(t *testing.T) {
-			// openAt registers cleanup with its owning test. Close each engine
-			// before opening the next instead of retaining all worker pools until
-			// the entire 16-case stress test has completed.
+			// openAt registers cleanup with its owning test. Close each engine before opening the next instead of retaining all worker pools until the entire 16-case stress test has completed.
 			t.Run("platformer", func(t *testing.T) {
 				pf := openPlatformer(t)
 				mash(t, pf.app, "Player", append(platformerKeys, input.KeyJ), seed)

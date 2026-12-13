@@ -155,8 +155,7 @@ func (m *LevelManager) resumePending(ctx *engine.Context) {
 	m.resumeReads = m.resumeReads[:0]
 }
 
-// Hash authoritative state only. Wall-clock completion of a worker can vary
-// before its requested activation tick; it has no effect on the simulated world.
+// Hash authoritative state only. Wall-clock completion of a worker can vary before its requested activation tick; it has no effect on the simulated world.
 func (m *LevelManager) Hash(h *rewind.Hasher) {
 	node := func(id ids.NodeID) { h.U64(id.Hi); h.U64(id.Lo) }
 	node(m.pendingPlacement)

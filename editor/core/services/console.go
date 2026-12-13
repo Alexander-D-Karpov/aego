@@ -1,7 +1,6 @@
 package services
 
-// ConsoleMessage is a value snapshot of one row. Paths and line numbers are
-// reported only when supplied by the producer. Text includes all log fields.
+// ConsoleMessage is a value snapshot of one row. Paths and line numbers are reported only when supplied by the producer. Text includes all log fields.
 type ConsoleMessage struct {
 	Time    float64 `json:"time"`
 	Level   string  `json:"level"`

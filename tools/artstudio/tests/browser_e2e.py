@@ -132,8 +132,7 @@ def authoring_extensions(page):
     assert state(page)['document']['revision']==before+1
     assert 'изменился' in page.locator('#status').inner_text()
     passed('Versioned modal rejects an intervening agent edit')
-    # Use a controlled file-system API mock, not an OS-write claim.
-    # Picker/write promises complete after switching tabs and editing again.
+    # Use a controlled file-system API mock, not an OS-write claim. Picker/write promises complete after switching tabs and editing again.
     page.evaluate("""() => {
       Object.defineProperty(window,'isSecureContext',{configurable:true,value:true});
       window.createCalls=0;window.written=null;

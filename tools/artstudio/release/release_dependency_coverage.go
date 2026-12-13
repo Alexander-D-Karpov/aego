@@ -8,8 +8,7 @@ import (
 	"strings"
 )
 
-// studioSourceCoversDir uses directory boundaries: "art-extra" must not be
-// treated as covered by "art". The root itself is not an inventoried input.
+// studioSourceCoversDir uses directory boundaries: "art-extra" must not be treated as covered by "art".
 func studioSourceCoversDir(rel string) bool {
 	rel = filepath.ToSlash(rel)
 	if rel == "." || !fs.ValidPath(rel) || strings.Contains(rel, "\\") {
@@ -67,8 +66,7 @@ func verifyStudioDependencyCoverage(root string) error {
 				return fmt.Errorf("local replacement for Go dependency %s is outside release source coverage", importPath)
 			}
 		}
-		// Even a symlink resolving into a covered directory must not let an
-		// uncovered main-module import path evade the Git/source inventory.
+		// Even a symlink resolving into a covered directory must not let an uncovered main-module import path evade the Git/source inventory.
 		if importPath == "aego" || strings.HasPrefix(importPath, "aego/") && !studioSourceCoversDir(strings.TrimPrefix(importPath, "aego/")) {
 			return fmt.Errorf("release Go dependency %s is outside release source coverage", importPath)
 		}

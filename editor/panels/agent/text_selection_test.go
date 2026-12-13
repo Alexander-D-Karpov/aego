@@ -85,8 +85,7 @@ func TestCopyRenderedMarkdownAcrossMessages(t *testing.T) {
 		t.Fatalf("rendered copy %q", g.plain)
 	}
 	p.textPick.set = true
-	// A reverse drag across blocks must preserve the original hard break,
-	// leading whitespace and code tab while omitting Markdown delimiters.
+	// A reverse drag across blocks must preserve the original hard break, leading whitespace and code tab while omitting Markdown delimiters.
 	p.textPick.a = textPosition{2, len(g.plain)}
 	p.textPick.b = textPosition{0, len("α")}
 	p.copyPicked(ui)

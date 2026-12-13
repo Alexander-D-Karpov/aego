@@ -20,9 +20,7 @@ import (
 	"aego/project"
 )
 
-// Build a valid, uncompressed 2048x2048 .aeart from an actual encoded
-// document. Repeated tiles keep the decoded working set bounded while the ZIP
-// itself crosses the pipeline's former 16 MiB limit.
+// Build a valid, uncompressed 2048x2048 .aeart from an actual encoded document.
 func largeArtSource(t *testing.T) []byte {
 	t.Helper()
 	const size = 2048

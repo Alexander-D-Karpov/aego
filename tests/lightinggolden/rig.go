@@ -1,6 +1,4 @@
-// Package lightinggolden runs identical real-GPU scenes on GL33 and WebGL2.
-// Expected images are computed from lighting, alpha and display contracts;
-// driver screenshots never become their own acceptance reference.
+// Package lightinggolden compares GL33 and WebGL2 scenes with expected images derived from lighting and color rules.
 package lightinggolden
 
 import (
@@ -252,8 +250,7 @@ func (g *Rig) DrawView(v view.View, in *lighting.Input, draw func(*render.ViewFr
 	return g.Pixels, nil
 }
 
-// Frame leaves readback to the caller for linear float attachments and composed
-// camera outputs, whose contracts differ from the RGBA8 screenshot contract.
+// Frame leaves readback to the caller for linear float attachments and composed camera outputs, whose contracts differ from the RGBA8 screenshot contract.
 func (g *Rig) Frame(v view.View, in *lighting.Input, draw func(*render.ViewFrame)) error {
 	before := len(g.Errors)
 	f := g.Device.BeginFrame(Size, Size)

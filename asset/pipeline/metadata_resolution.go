@@ -9,8 +9,7 @@ import (
 	"aego/project"
 )
 
-// resolveMetadata runs under the import lock; importers cannot write metadata or mutate the record.
-// Stable references are persisted before publishing artifacts that use them.
+// resolveMetadata runs under the import lock; importers cannot write metadata or mutate the record. Stable references are persisted before publishing artifacts that use them.
 func (p *Pipeline) resolveMetadata(r *record, ctx *ImportContext) error {
 	resolver, ok := r.importer.(MetadataResolver)
 	if !ok {
@@ -37,9 +36,7 @@ func (p *Pipeline) resolveMetadata(r *record, ctx *ImportContext) error {
 	transactionPath := r.path + MetaSuffix
 	if p.sourceTransactionMetas != nil {
 		if _, guarded := p.sourceTransactionMetas[transactionPath]; !guarded {
-			// Dependencies and cache-salted sources are also reimported during
-			// ApplySources. Their sidecars are not automatically part of the
-			// caller's history or rollback: never silently normalize one here.
+			// Dependencies and cache-salted sources are also reimported during ApplySources. Their sidecars are not automatically part of the caller's history or rollback: never silently normalize one here.
 			return errs.New(errs.AssetBadMeta, "dependent metadata needs an explicit source transaction guard before references can be resolved", log.F("path", transactionPath))
 		}
 	}

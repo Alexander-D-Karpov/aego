@@ -317,8 +317,7 @@ func TestVolatileSaveRefusesStateIntroducedAfterWrite(t *testing.T) {
 	if err := m.SaveScript(d); err == nil {
 		t.Fatal("save reported success after a late volatile edit")
 	}
-	// The text write happened before the callback's new edit. A refusal can
-	// report that state, but cannot roll back the earlier write atomically.
+	// The text write happened before the callback's new edit. A refusal can report that state, but cannot roll back the earlier write atomically.
 	if got, err := os.ReadFile(m.Abs(d.Path)); err != nil || !bytes.Equal(got, working) {
 		t.Fatal("unexpected text write during late edit", err)
 	}

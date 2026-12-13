@@ -75,8 +75,7 @@ func (p *Profiler) Collect(f gpu.Frame) {
 		}
 		if ns, ok := f.QueryResult(p.queries[i]); ok {
 			p.last = ns
-			// WebGL returns a completed zero sample for a disjoint interval or
-			// a query canceled by context loss. It is recyclable, not GPU time.
+			// WebGL returns a completed zero sample for a disjoint interval or a query canceled by context loss. It is recyclable, not GPU time.
 			p.valid = ns != 0
 			p.pending[i] = false
 		}

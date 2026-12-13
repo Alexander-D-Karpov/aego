@@ -17,12 +17,10 @@ import (
 	"aego/ui/widgets"
 )
 
-// NewAssetView shares the existing schema services and document journals while
-// giving a document tab independent scroll/gesture state from the Inspector.
+// NewAssetView shares the existing schema services and document journals while giving a document tab independent scroll/gesture state from the Inspector.
 func (p *Panel) NewAssetView() *Panel { return New(p.reg, p.d) }
 
-// DrawAsset renders one explicit data/registered asset without changing global
-// selection or inspecting the active Scene document.
+// DrawAsset renders one explicit data/registered asset without changing global selection or inspecting the active Scene document.
 func (p *Panel) DrawAsset(f *services.Frame, r mathx.Rect, id ids.AssetID) {
 	p.f, p.doc = f, nil
 	p.assetBoxes = p.assetBoxes[:0]

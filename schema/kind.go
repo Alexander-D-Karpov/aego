@@ -176,8 +176,7 @@ func (v Value) AsFloat() float64 {
 	return float64(v.I)
 }
 
-// Empty reports the zero semantic value for opt-in source serialization. It is
-// independent of native memory layout and never inspects cached reference data.
+// Empty reports the zero semantic value for opt-in source serialization. It is independent of native memory layout and never inspects cached reference data.
 func (v Value) Empty() bool {
 	switch v.Kind {
 	case KindInvalid:

@@ -8,8 +8,7 @@ import (
 	"testing"
 )
 
-// This is an inventory and fail-closed test, not a substitute for running the
-// component demos. The complete acceptance gate still needs a real Try runner.
+// This is an inventory and fail-closed test, not a substitute for running the component demos.
 func TestComponentDemoInventoryRequiresRuntimeProbe(t *testing.T) {
 	r, bm := build(t)
 	entries := r.All()

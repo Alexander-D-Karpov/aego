@@ -6,9 +6,7 @@ import (
 	"strings"
 )
 
-// validateResourcePath is the shared data-only path policy for both published
-// manifests and locally built example packages. Keep it separate from cleanPath:
-// the store also uses that lower-level portable-path check for copy IDs.
+// validateResourcePath is the shared data-only path policy for both published manifests and locally built example packages.
 func validateResourcePath(name string) error {
 	if err := cleanPath(name); err != nil {
 		return err
@@ -19,9 +17,7 @@ func validateResourcePath(name string) error {
 	return nil
 }
 
-// The transport profile deliberately permits only portable ASCII relative
-// paths. This prevents Windows device names, alternate data streams, case-only
-// collisions and Unicode-normalization aliases across supported desktops.
+// Portable ASCII relative paths exclude device names, alternate streams and case collisions.
 func cleanPath(name string) error {
 	if len(name) == 0 || len(name) > 240 || name != path.Clean(name) || strings.HasPrefix(name, "/") || strings.ContainsAny(name, "\\:\x00<>\"|?*") {
 		return fmt.Errorf("unsafe package path %q", name)

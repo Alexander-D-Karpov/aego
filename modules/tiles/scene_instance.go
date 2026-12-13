@@ -48,8 +48,7 @@ func (m *LevelManager) beginRegion(ctx *engine.Context, h scene.NodeHandle, asse
 		if ctx.Engine != nil {
 			ctx.Engine.Log().Log("tiles", log.Error, code+" "+reason, log.F("placement", m.scene.ID(h).String()), log.F("scene", asset.String()), log.F("instance", name))
 		}
-		// A rejected request owns no instance. A later retry must not release
-		// the existing placement that caused an identity conflict.
+		// A rejected request owns no instance. A later retry must not release the existing placement that caused an identity conflict.
 		return &streamRegion{asset: asset, name: name}, LevelFailed
 	}
 	depth := 0
@@ -62,8 +61,7 @@ func (m *LevelManager) beginRegion(ctx *engine.Context, h scene.NodeHandle, asse
 		}
 	}
 	instance := regionInstance(m.scene.ID(h), name)
-	// Authored numeric IDs are local to a scene asset. Each active copy of
-	// that asset has its own namespace, including its nested placements.
+	// Authored numeric IDs are local to a scene asset. Each active copy of that asset has its own namespace, including its nested placements.
 	if parentID := m.regionOf(h); !parentID.IsZero() {
 		if explicit, err := ids.ParseNodeID(name); err == nil && !explicit.IsZero() {
 			instance = ids.DeriveNodeID(parentID, explicit)

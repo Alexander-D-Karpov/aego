@@ -6,7 +6,6 @@ import (
 )
 
 // StaticGeometry supplies immutable, node-local geometry to the physics world.
-// Each chunk owns its groups until it is rebuilt. Order is stable across visits.
 const StaticGeometryID = "physics2d.staticGeometry"
 
 type StaticChunkID struct {

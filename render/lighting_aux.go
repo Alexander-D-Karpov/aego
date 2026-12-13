@@ -52,8 +52,7 @@ func (r *Renderer) viewLighting(f *ViewFrame) *lightingView {
 	v := s.views[id]
 	if v == nil {
 		if len(s.views) >= maxLightingViews {
-			// Evict the least recently used inactive view; no target handle/label
-			// participates in logical identity. Allocation stays bounded in previews.
+			// Evict the least recently used inactive view; no target handle/label participates in logical identity.
 			var oldest view.ID
 			age := ^uint64(0)
 			for key, entry := range s.views {
@@ -193,8 +192,7 @@ func (r *Renderer) prepareLightingAux(f *ViewFrame, env lighting.Environment) bo
 				if !r.drawShadow(v, layer, verts) {
 					continue
 				}
-				// The filter can extend to the light softness plus one texel
-				// of linear support. One additional texel covers raster snapping.
+				// The filter can extend to the light softness plus one texel of linear support. One additional texel covers raster snapping.
 				top := float32(1)
 				for _, v := range verts {
 					top = min(top, v.Y)
@@ -209,8 +207,7 @@ func (r *Renderer) prepareLightingAux(f *ViewFrame, env lighting.Environment) bo
 			v.shadow[layer].active = true
 		}
 	}
-	// Cookies share one fixed-resolution array. Regions retain aspect ratio,
-	// are letterboxed with zero mask, and are copied only on source/generation change.
+	// Cookies share one fixed-resolution array. Regions retain aspect ratio, are letterboxed with zero mask, and are copied only on source/generation change.
 	usedCookies := 0
 	for i := range f.lighting.Lights {
 		l := &f.lighting.Lights[i]
@@ -242,8 +239,7 @@ func shadowBefore(a, b *lighting.Light) bool {
 	if a.Priority != b.Priority {
 		return a.Priority > b.Priority
 	}
-	// Conservative total emitted influence is camera-independent, so panning a
-	// view cannot churn otherwise identical light-space shadow resources.
+	// Conservative total emitted influence is camera-independent, so panning a view cannot churn otherwise identical light-space shadow resources.
 	ai := a.Intensity * max(a.Color.R, max(a.Color.G, a.Color.B)) * a.Range
 	bi := b.Intensity * max(b.Color.R, max(b.Color.G, b.Color.B)) * b.Range
 	if ai != bi {

@@ -27,8 +27,7 @@ import (
 	"aego/ui/draw"
 )
 
-// Drive the real clipboard, SDL keyboard/mouse events, dock manager and
-// presented frame. The documentation backend cannot send a conversation.
+// Drive the real clipboard, SDL keyboard/mouse events, dock manager and presented frame. The documentation backend cannot send a conversation.
 func TestDiagnosticComposerConsoleProfilerNative(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -169,8 +168,7 @@ func TestDiagnosticComposerConsoleProfilerNative(t *testing.T) {
 	if panel.Input() != long {
 		t.Fatalf("text not editable after clipboard image: %q", panel.Input())
 	}
-	// Replacing the marker removes its attachment. Reattach the screenshot so
-	// the remainder also exercises thumbnail layout and the unsent draft.
+	// Replacing the marker removes its attachment. Reattach the screenshot so the remainder also exercises thumbnail layout and the unsent draft.
 	if thumbs := s.App.UIList().TestDrawnItems(screen, ed.UI.Font(), "", 512, height*512/width); len(thumbs) != 0 {
 		t.Fatalf("replacing image marker left an orphan attachment: %+v", thumbs)
 	}
@@ -272,8 +270,7 @@ func TestDiagnosticComposerConsoleProfilerNative(t *testing.T) {
 		t.Fatal(e)
 	}
 	cfg := b.Backend()
-	// The Console popup and the MCP resource must return the exact same record,
-	// including its timestamp and unknown source line. The client stays local.
+	// The Console popup and the MCP resource must return the exact same record, including its timestamp and unknown source line.
 	request, e := http.NewRequest(http.MethodPost, cfg.MCPURL, strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"resources/read","params":{"uri":"aego://editor/console"}}`))
 	if e != nil {
 		t.Fatal(e)

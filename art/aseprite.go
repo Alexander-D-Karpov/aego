@@ -9,8 +9,7 @@ import (
 	"aego/art/internal/aseprite"
 )
 
-// ImportDiagnostic identifies discarded non-pixel metadata. Unsupported visual
-// semantics are errors, not a best-effort image presented as a lossless import.
+// ImportDiagnostic identifies discarded non-pixel metadata.
 type ImportDiagnostic struct {
 	Code    string `json:"code"`
 	Frame   int    `json:"frame"`
@@ -18,8 +17,7 @@ type ImportDiagnostic struct {
 	Message string `json:"message"`
 }
 
-// Keep parsing vocabulary local to the Art adapter while wire mechanics live
-// in the internal codec; no Art document or state crosses that boundary.
+// Keep parsing vocabulary local to the Art adapter while wire mechanics live in the internal codec; no Art document or state crosses that boundary.
 type aseReader struct{ *aseprite.Reader }
 
 func (r *aseReader) take(n int) []byte { return r.Take(n) }
@@ -78,10 +76,7 @@ func (a *aseImport) note(frame int, chunk uint16, code, msg string) {
 	}
 }
 
-// ImportAseprite supports raster/group/reference layers, raw/compressed/linked
-// cels, RGBA/grayscale/indexed pixels, static palettes, tags and basic slices.
-// Tilemaps, ICC profiles, animated palettes, nonzero cel z-index and unsupported
-// blend modes fail explicitly. It never executes external links or extracts files.
+// ImportAseprite reads supported raster cels, layers, tags and slices, rejecting unsupported features and external execution.
 func ImportAseprite(data []byte, limits Limits) (*Document, []ImportDiagnostic, error) {
 	l := limitsOrDefault(limits)
 	a := &aseImport{lim: l}
@@ -477,9 +472,7 @@ func (a *aseImport) chunk(frame int, kind uint16, b []byte) error {
 				r.take(16)
 			}
 			if flags&2 != 0 {
-				// Aseprite pivots are relative to the slice origin; Aego's
-				// frame pivot is in canvas coordinates. Bound the sum even on
-				// 32-bit hosts before converting it back to an int.
+				// Aseprite pivots are relative to the slice origin; Aego's frame pivot is in canvas coordinates. Bound the sum even on 32-bit hosts before converting it back to an int.
 				px, py := int64(x)+int64(r.i32()), int64(y)+int64(r.i32())
 				if px < -1<<31 || px > 1<<31-1 || py < -1<<31 || py > 1<<31-1 {
 					return ErrLimit

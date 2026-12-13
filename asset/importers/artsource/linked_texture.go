@@ -22,8 +22,7 @@ import (
 	"aego/format/aetext"
 )
 
-// TextureLink binds a PNG's existing region IDs to an editable art source.
-// The PNG is never overwritten; its prepared texture is derived from art.
+// TextureLink binds a PNG's existing region IDs to an editable art source. The PNG is never overwritten; its prepared texture is derived from art.
 type TextureLink struct {
 	Source       ids.AssetID
 	SHA256       string
@@ -110,9 +109,7 @@ func TextureLinkOf(meta *pipeline.Meta) (*TextureLink, error) {
 		if frame.Asset.IsZero() || frame.Frame == "" || seenAssets[frame.Asset] || seenFrames[frame.Frame] {
 			return nil, fmt.Errorf("artsource: incomplete or duplicate art_frames mapping")
 		}
-		// Each original source region has its own authoring frame ID. Linked
-		// cels may share their image, but reusing a frame ID here would silently
-		// replace two distinct original regions with the same rendered frame.
+		// Each original source region has its own authoring frame ID.
 		seenAssets[frame.Asset], seenFrames[frame.Frame] = true, true
 		link.Frames = append(link.Frames, frame)
 	}
@@ -169,8 +166,7 @@ func SetTextureLink(meta *pipeline.Meta, source ids.AssetID, original []byte, fr
 	return nil
 }
 
-// LinkedTextureImporter prepares linked art through the existing PNG importer;
-// unlinked images keep its original behavior.
+// LinkedTextureImporter prepares linked art through the existing PNG importer; unlinked images keep its original behavior.
 type LinkedTextureImporter struct{ *texImporter.Importer }
 
 func NewTexture() *LinkedTextureImporter    { return &LinkedTextureImporter{texImporter.New()} }
@@ -292,8 +288,7 @@ func (i *LinkedTextureImporter) Import(ctx *pipeline.ImportContext) (*pipeline.R
 	}
 	local := *ctx
 	local.Source = encoded.Bytes()
-	// Preserve the exact legacy fractional pivot unless the author explicitly
-	// moves the frame pivot; never rewrite the PNG metadata here.
+	// Preserve the exact legacy fractional pivot unless the author explicitly moves the frame pivot; never rewrite the PNG metadata here.
 	local.Meta, err = pipeline.ParseMeta(pipeline.WriteMeta(ctx.Meta), ctx.Path+pipeline.MetaSuffix)
 	if err != nil {
 		return nil, err
@@ -384,9 +379,7 @@ func appendUniqueAsset(list []ids.AssetID, id ids.AssetID) []ids.AssetID {
 	return list
 }
 
-// Art Core stores eight bits per channel. Do not silently reduce the source
-// precision when creating a new editable document, including its surface maps.
-// Existing linked imports continue to use decodeLinkedPNG for compatibility.
+// Reject higher precision imports before creating an 8-bit Art document or surface map.
 func decodeEditableTexturePNG(data []byte) (*image.NRGBA, error) {
 	if int64(len(data)) > art.DefaultLimits().MaxFileBytes {
 		return nil, art.ErrLimit
@@ -423,9 +416,7 @@ func decodeTexturePNG(data []byte, preservePalette bool) (*image.NRGBA, error) {
 	}
 	pixels := image.NewNRGBA(source.Bounds())
 	if indexed, ok := source.(*image.Paletted); ok && preservePalette {
-		// draw.Draw converts a paletted source through premultiplied RGBA64,
-		// which discards RGB under zero alpha and may round partial-alpha
-		// entries. Preserve the PNG palette's straight channels in Art Core.
+		// draw.Draw converts a paletted source through premultiplied RGBA64, which discards RGB under zero alpha and may round partial-alpha entries.
 		bounds := indexed.Bounds()
 		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 			for x := bounds.Min.X; x < bounds.Max.X; x++ {

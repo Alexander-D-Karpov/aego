@@ -1,5 +1,4 @@
 // The canonical platformer release export, with the recorded full-level input.
-// This is a functional software-GPU replay/capture, not a hardware perf claim.
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -35,7 +34,6 @@ const report = {
 };
 
 // Only the registered presentation action changes between paired replays.
-// Move/Jump/Attack and all gameplay action records remain byte-identical.
 function disabledRoute(source) {
     const lines = source.trimEnd().split("\n");
     const actions = lines.find(line => line.startsWith("actions ")).split(" ").slice(1);
@@ -51,15 +49,12 @@ function disabledRoute(source) {
     return [...header, ...samples, ""].join("\n");
 }
 
-// Hold only requestAnimationFrame delivery. WebGL, its restoration events and
-// the actual exported WASM keep running normally. No scene state is patched.
+// Hold only requestAnimationFrame delivery. WebGL, its restoration events and the actual exported WASM keep running normally. No scene state is patched.
 function exactFrames(replay) {
     const canonicalStart = typeof replay === "object";
     globalThis.aegoReplay = canonicalStart ? replay.data : replay;
     if (canonicalStart) {
-        // Bench mode normally enables lockstep before the first frame, but the
-        // recording starts at tick 0. Preserve the loader callback and select
-        // the recorded clock before Run, then switch to lockstep at frame 1.
+        // Bench mode normally enables lockstep before the first frame, but the recording starts at tick 0. Preserve the loader callback and select the recorded clock before Run, then switch to lockstep at frame 1.
         let started;
         const wrapped = function (...args) {
             if (typeof started === "function") started.apply(this, args);
@@ -71,14 +66,12 @@ function exactFrames(replay) {
     const original = requestAnimationFrame.bind(window);
     const state = globalThis.__lightingReplay = { hold: false, held: [] };
     window.requestAnimationFrame = callback => {
-        // The production player initializes at frame 1, tick 0. From there
-        // request the public fixed clock for the deterministic input replay.
+        // The production player initializes at frame 1, tick 0. From there request the public fixed clock for the deterministic input replay.
         if (canonicalStart && globalThis.aegoGame?.frames() === 1 && !state.firstFrame) {
             state.firstFrame = JSON.parse(aegoGame.stats());
             aegoGame.lockstep(true);
         }
-        // Game.Window is signalled by Update; the actual settings menu pauses
-        // Update. A menu probe stops after presentation instead.
+        // Game.Window is signalled by Update; the actual settings menu pauses Update. A menu probe stops after presentation instead.
         if (state.menuFrame && globalThis.aegoGame?.frames() >= state.menuFrame && aegoGame.menuOpen()) {
             state.hold = true;
             state.menuReady = true;

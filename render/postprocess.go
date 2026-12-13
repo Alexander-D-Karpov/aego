@@ -33,8 +33,7 @@ type postProcessState struct {
 	lastError       string
 }
 
-// PostProcess borrows the effective stack until End. All composing views
-// receive the same plan; only the last view submits it.
+// PostProcess borrows the effective stack until End. All composing views receive the same plan; only the last view submits it.
 func (f *ViewFrame) PostProcess(p *postfx.Plan) {
 	f.postProcess = nil
 	f.brightThreshold = 0
@@ -86,8 +85,7 @@ func (o *lightingOutput) includePostProcessRect(rect mathx.Rect, w, h int) {
 	o.fxRect = mathx.Rect{X: float32(x), Y: float32(y), W: float32(x1 - x), H: float32(y1 - y)}
 }
 
-// Keep the union disjoint: the final source-over draw must never blend an
-// overlapping camera twice or paint an unrelated output between two cameras.
+// Keep the union disjoint: the final source-over draw must never blend an overlapping camera twice or paint an unrelated output between two cameras.
 func (o *lightingOutput) addPostProcessRegion(rect mathx.Rect) {
 	if len(o.fxRegions) == 0 {
 		o.fxRegions = append(o.fxRegions, rect)
@@ -221,8 +219,7 @@ func (r *Renderer) auxiliaryBounds(f *ViewFrame, pass *postfx.Pass, brightOnly b
 	b := f.resolveBounds
 	if brightOnly && d.LumaThreshold != nil && f.brightThreshold > 0 && d.LumaThreshold(pass.Params) == f.brightThreshold {
 		if !f.hasBrightBounds {
-			// Every input sample is below threshold. One valid texel keeps the
-			// normal auxiliary chain and its black-outside clear intact.
+			// Every input sample is below threshold. One valid texel keeps the normal auxiliary chain and its black-outside clear intact.
 			return mathx.Rect{W: 1, H: 1}
 		}
 		b = f.brightBounds
@@ -324,8 +321,7 @@ func (r *Renderer) resolvePostProcess(f *ViewFrame) error {
 		s.data = make([]byte, postProcessBlock)
 	}
 
-	// Validate the complete chain before touching the destination. At most two
-	// targets are live regardless of stack length, including failure paths.
+	// Validate the complete chain before touching the destination.
 	rect := o.fxRect
 	var targets [2]*rt.Target
 	n := min(len(passes)-1, len(targets))
@@ -461,8 +457,7 @@ func (r *Renderer) resolvePostProcess(f *ViewFrame) error {
 		})
 		if last && i == 0 && replace && d.PreservesOutsideAux && sceneClip.W > 0 && canProbe &&
 			f.view.Target.IsZero() && tone == 1 && encode == 0 && dstRect.W == float32(r.fbW) && dstRect.H == float32(r.fbH) {
-			// Include the outer texel sampled by the bilinear upscale. The earlier
-			// support proof already includes the source geometry and every blur tap.
+			// Include the outer texel sampled by the bilinear upscale.
 			area := upscaleSupport(sceneClip, dstRect)
 			cached := &o.fxBackground
 			if cached.tested && cached.generation == r.lightState.generation && cached.color == f.view.Clear && cached.exposure == exposure {
@@ -578,8 +573,7 @@ func (r *Renderer) clearPostProcessDestination(f *ViewFrame) {
 	}
 }
 
-// The full-frame composite can sample the final auxiliary texture, so pixels outside clip must be black. Earlier textures feed only
-// their successor; draw its full input footprint plus a texel per side for bilinear filtering, excluding stale pool contents.
+// Clear outside the final clip to black because the full-frame composite samples that texture.
 func auxiliaryRegions(d *postfx.Descriptor, params [4][4]float32, clip, dst, output mathx.Rect) ([4]mathx.Rect, bool) {
 	defaults := [4]mathx.Rect{clip, clip, clip, clip}
 	if clip.W <= 0 || d.HalfReadOffset == nil {
@@ -601,8 +595,7 @@ func auxiliaryRegions(d *postfx.Descriptor, params [4][4]float32, clip, dst, out
 	return regions, true
 }
 
-// Clamp the center to two black texels past the support. A further two
-// texels in the written region cover bilinear filtering and its rounding.
+// Clamp the center to two black texels past the support.
 func auxSampleWindow(clip, dst mathx.Rect) (guard, writes mathx.Rect) {
 	if clip.W <= 0 {
 		return dst, dst
@@ -615,8 +608,7 @@ func auxSampleWindow(clip, dst mathx.Rect) (guard, writes mathx.Rect) {
 	return expand(2), expand(4)
 }
 
-// runPostAux works on two half-sized targets and never samples its destination.
-// src is held by the caller until the final composite. Targets have already been validated.
+// runPostAux works on two half-sized targets and never samples its destination. src is held by the caller until the final composite.
 func (r *Renderer) runPostAux(src gpu.TextureHandle, source, output mathx.Rect, targets [2]*rt.Target, descriptor *postfx.Descriptor, params [4][4]float32, clip mathx.Rect) (gpu.TextureHandle, [4]float32) {
 	s := &r.fx
 	lin := r.Sampler(gpu.SamplerDesc{MinFilter: gpu.FilterLinear, MagFilter: gpu.FilterLinear})

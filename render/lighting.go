@@ -12,8 +12,7 @@ import (
 	"fmt"
 )
 
-// ReleaseLightingView releases camera/output-owned auxiliary textures for a closing preview, between completed views or outside a frame.
-// outputID must be exclusive to that session; renderer-wide shaders, samplers and reusable UBO capacity remain renderer-owned.
+// ReleaseLightingView frees a session’s exclusive output textures between views while retaining renderer resources.
 func (r *Renderer) ReleaseLightingView(viewID, outputID view.ID) error {
 	if r == nil {
 		return nil
@@ -100,8 +99,7 @@ func (r *Renderer) initLighting() bool {
 		return fail(err)
 	}
 	s.sampler = r.Sampler(gpu.SamplerDesc{MinFilter: gpu.FilterLinear, MagFilter: gpu.FilterLinear})
-	// Separate pointer-free backing stores are required by native cgo uploads;
-	// an embedded array would expose the enclosing state's maps and slices.
+	// Separate pointer-free backing stores are required by native cgo uploads; an embedded array would expose the enclosing state's maps and slices.
 	s.data = make([]byte, shader.LightingSize)
 	s.surface = make([]byte, shader.SurfaceSize)
 	return true
@@ -124,8 +122,7 @@ func (r *Renderer) prepareLighting(f *ViewFrame) bool {
 		env = f.lighting.Environment
 	}
 	if f.lighting != nil && (f.lighting.Disabled || f.lighting.Debug != lighting.DebugLighting) {
-		// Inspection compares the same assets in display-linear LDR. It must
-		// not silently darken the unshaded reference through HDR tone mapping.
+		// Inspection compares the same assets in display-linear LDR. It must not silently darken the unshaded reference through HDR tone mapping.
 		env.ColorMode, env.Exposure = lighting.LDR, 1
 	}
 	wantOutput := f.litCount > 0 || env.ColorMode == lighting.HDR || f.lighting != nil && f.lighting.OutputLit
@@ -157,8 +154,7 @@ func (r *Renderer) prepareLighting(f *ViewFrame) bool {
 		return false
 	}
 	s := &r.lightState
-	// Reserve a small block on first use so an additional visible light set
-	// does not create a WebGL object during an otherwise warm camera pan.
+	// Reserve a small block on first use so an additional visible light set does not create a WebGL object during an otherwise warm camera pan.
 	const setBlock = 8
 	needed := (len(f.sets) + setBlock - 1) / setBlock * setBlock
 	for len(s.sets) < needed {
@@ -324,7 +320,6 @@ func (r *Renderer) lightingFailure(err error) {
 func (r *Renderer) LightingError() error { return r.lightState.error }
 
 // LightingResources returns a borrowed preview handle; do not destroy it or retain it across a subsequent frame, resize or context generation.
-// The layer count is capacity; LightingShadowLayers lists active layers.
 func (r *Renderer) LightingResources(id view.ID) (gpu.TextureHandle, int, int, bool) {
 	v := r.lightState.views[id]
 	if v == nil || v.shadows.IsZero() || v.lastFrame != r.lightState.frame {
@@ -340,8 +335,7 @@ type ShadowInfo struct {
 	Texture    gpu.TextureHandle
 }
 
-// LightingShadowLayers appends the current active masks, without exposing
-// inactive cached content as a live light. dst is caller-owned scratch storage.
+// LightingShadowLayers appends the current active masks, without exposing inactive cached content as a live light. dst is caller-owned scratch storage.
 func (r *Renderer) LightingShadowLayers(id view.ID, dst []ShadowInfo) []ShadowInfo {
 	v := r.lightState.views[id]
 	if v == nil || v.lastFrame != r.lightState.frame || v.shadows.IsZero() {
@@ -355,8 +349,7 @@ func (r *Renderer) LightingShadowLayers(id view.ID, dst []ShadowInfo) []ShadowIn
 	return dst
 }
 
-// LightingDropped is borrowed until the next preparation of this view. A light
-// appears once when at least one compatible receiver exceeded its light budget.
+// LightingDropped is borrowed until the next preparation of this view.
 func (r *Renderer) LightingDropped(id view.ID) []ids.NodeID {
 	v := r.lightState.views[id]
 	if v == nil || v.lastFrame != r.lightState.frame {

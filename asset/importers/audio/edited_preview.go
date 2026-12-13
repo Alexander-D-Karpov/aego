@@ -19,8 +19,7 @@ import (
 	"aego/audio/edit/codecsource"
 )
 
-// The current artifact API owns []byte. Limit private rendered candidates until
-// the pipeline supports streaming artifact publication without whole-file copies.
+// The current artifact API owns []byte. Limit private rendered candidates until the pipeline supports streaming artifact publication without whole-file copies.
 const (
 	maxEditedPreviewWAVBytes        int64 = 64 << 20
 	maxEditedPreviewFrameOperations int64 = 64_000_000
@@ -107,8 +106,7 @@ func (i *Importer) PreviewGuardedMetadata(request context.Context, ctx *pipeline
 	if err != nil {
 		return nil, fail(ctx, "cannot decode the edited source", err)
 	}
-	// Preserve the existing importer precedence when no edit-specific loop is
-	// specified, but refuse to silently crop a loop outside the edited range.
+	// Preserve the existing importer precedence when no edit-specific loop is specified, but refuse to silently crop a loop outside the edited range.
 	var loopStart, loopEnd int64
 	if loop, ok := decoder.(codec.Looper); ok {
 		if start, end, ok := loop.Loop(); ok {
@@ -164,8 +162,7 @@ func editedSourceMatchesCodec(source []byte, name string) bool {
 	}
 }
 
-// encodeEditedPreviewWAV writes float PCM in bounded chunks directly to one
-// pre-sized slice. AEAU encoding makes one additional whole-payload copy.
+// encodeEditedPreviewWAV writes float PCM in bounded chunks directly to one pre-sized slice.
 func encodeEditedPreviewWAV(decoder codec.Decoder, info codec.Info) ([]byte, error) {
 	if decoder == nil || info.Channels < 1 || info.Channels > 2 || info.SampleRate <= 0 || info.Frames <= 0 {
 		return nil, errors.New("invalid edited WAV layout")

@@ -12,8 +12,7 @@ import (
 	"strings"
 )
 
-// EditedProject copies a documentation build's source package and replaces
-// its entry scene with the Inspector document captured at download time.
+// EditedProject copies a documentation build's source package and replaces its entry scene with the Inspector document captured at download time.
 func EditedProject(archive []byte, digest, entry, document string) ([]byte, error) {
 	if len(archive) > 64<<20 || len(document) == 0 || len(document) > 32<<20 || !fs.ValidPath(entry) || !strings.HasSuffix(entry, ".aescene") {
 		return nil, errors.New("invalid example package or scene")

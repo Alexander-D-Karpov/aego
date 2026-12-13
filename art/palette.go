@@ -36,8 +36,7 @@ func validatePalette(p []Swatch) error {
 	return nil
 }
 
-// EncodePalette is the lossless RGBA palette interchange. GPL is intentionally
-// not used for export because it cannot represent alpha or transparent indices.
+// EncodePalette is the lossless RGBA palette interchange. GPL is intentionally not used for export because it cannot represent alpha or transparent indices.
 func EncodePalette(p []Swatch) ([]byte, error) {
 	if err := validatePalette(p); err != nil {
 		return nil, err
@@ -45,9 +44,7 @@ func EncodePalette(p []Swatch) ([]byte, error) {
 	return json.MarshalIndent(paletteFile{Version: 1, Colors: p}, "", "  ")
 }
 
-// DecodePalette accepts versioned JSON or a GIMP Palette. GPL's opaque colors
-// are preceded by Aego's reserved transparent entry. No pixel algorithm lives
-// in browser import code.
+// DecodePalette accepts versioned JSON or a GIMP Palette.
 func DecodePalette(data []byte, format string) ([]Swatch, error) {
 	if len(data) == 0 || len(data) > MaxPaletteBytes {
 		return nil, ErrLimit
@@ -116,9 +113,7 @@ func DecodePalette(data []byte, format string) ([]Swatch, error) {
 	return p, nil
 }
 
-// AddPaletteEntry appends a swatch without remapping existing indexed pixels.
-// Replacing an otherwise identical palette can coalesce duplicate colors, so
-// that operation is not suitable for this seemingly simple edit.
+// AddPaletteEntry appends a swatch without merging duplicates or remapping indexed pixels.
 func (e *Edit) AddPaletteEntry(value Swatch) error {
 	if err := e.check(); err != nil {
 		return err
@@ -132,9 +127,7 @@ func (e *Edit) AddPaletteEntry(value Swatch) error {
 	return nil
 }
 
-// ReplacePalette preserves existing indexed colors by default, rejecting an
-// insufficient replacement rather than silently recoloring art. Quantize is an
-// explicit lossy operation; data channels are never quantized with albedo.
+// ReplacePalette preserves indexed colors unless quantization is explicitly requested.
 func (e *Edit) ReplacePalette(p []Swatch, quantize bool) error {
 	if err := e.check(); err != nil {
 		return err
@@ -201,10 +194,7 @@ func (e *Edit) ReplacePalette(p []Swatch, quantize bool) error {
 	return nil
 }
 
-// ExtractPalette uses frequency-ranked exact colors, not a platform-dependent
-// quantizer. Ties are sorted by RGBA value so native and WASM agree. The bounded
-// histogram makes large true-color imports fail explicitly instead of growing
-// memory without limit. The first result is always transparent.
+// ExtractPalette uses frequency-ranked exact colors, not a platform-dependent quantizer.
 func ExtractPalette(ctx context.Context, im *image.NRGBA, limit int) ([]Swatch, error) {
 	if limit < 2 || limit > 256 || im == nil {
 		return nil, fmt.Errorf("art: palette limit must be 2..256")
@@ -256,8 +246,7 @@ func (e *Edit) PaletteFromFrame(ctx context.Context, frame ID, limit int, quanti
 	return e.ReplacePalette(p, quantize)
 }
 
-// ShadeRamp shifts selected albedo pixels along a palette range. It respects
-// selection, linked cel topology and alpha lock via the ordinary write path.
+// ShadeRamp shifts selected albedo pixels along a palette range.
 func (e *Edit) ShadeRamp(ctx context.Context, cel ID, sel *Selection, first, last, step int) error {
 	c, err := e.celForWrite(cel)
 	if err != nil {

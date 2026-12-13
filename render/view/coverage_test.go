@@ -5,8 +5,7 @@ import (
 	"testing"
 )
 
-// Exhaust all 81 combinations of opaque/transparent/no clear, including
-// overlap, gaps and a last no-clear view. Compare to the per-pixel model.
+// Exhaust all 81 combinations of opaque/transparent/no clear, including overlap, gaps and a last no-clear view.
 func TestComposedCameraCoverage(t *testing.T) {
 	areas := []mathx.Rect{{W: 5, H: 5}, {X: 2, W: 4, H: 5}, {Y: 1, W: 6, H: 2}, {W: 6, H: 5}}
 	for combination := 0; combination < 81; combination++ {

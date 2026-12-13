@@ -63,8 +63,7 @@ class WorktreeManifestTest(unittest.TestCase):
                            cwd=baseline, env=env, check=True)
             self.assertEqual(len(list((baseline / '__pycache__').glob('*.pyc'))), 2)
 
-            # Stop the real runner at its first Python invocation, but let the
-            # child interpreter import the same helpers from a fresh directory.
+            # Stop the real runner at its first Python invocation, but let the child interpreter import the same helpers from a fresh directory.
             wrapper = root / 'python-probe'
             wrapper.write_text('''#!/usr/bin/env python3
 import json, os, sys

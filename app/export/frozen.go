@@ -13,8 +13,7 @@ import (
 	"aego/vfs/memfs"
 )
 
-// Export owns immutable bytes. Reimport overwrites cache paths in place; an
-// index clone alone cannot keep an asynchronous export on one revision.
+// Export owns immutable bytes. Reimport overwrites cache paths in place; an index clone alone cannot keep an asynchronous export on one revision.
 func freezeArtifacts(idx *asset.Index, files vfs.FS) (vfs.FS, []problems.Diagnostic) {
 	mounts := map[string]map[string][]byte{}
 	var out []problems.Diagnostic

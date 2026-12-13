@@ -98,8 +98,7 @@ func TestInspectorInputFenceStackedMobileLayout(t *testing.T) {
 	}
 }
 
-// A direct game click still routes a same-frame keyboard edge without going
-// through the Inspector's one-frame browser input fence.
+// A direct game click still routes a same-frame keyboard edge without going through the Inspector's one-frame browser input fence.
 func TestInspectorInputFenceDoesNotCaptureGame(t *testing.T) {
 	a, player := newAnimationGuide(t)
 	pos := mathx.Vec2{X: 100, Y: 100}

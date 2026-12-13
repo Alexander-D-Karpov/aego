@@ -67,8 +67,7 @@ func TestMetaProblemsForArtSourcePresence(t *testing.T) {
 	pl.Close()
 	pl = nil
 
-	// The source really disappears while the pipeline is closed. The reporter
-	// must retain META004, then invalidate its cache if the source returns.
+	// The source really disappears while the pipeline is closed. The reporter must retain META004, then invalidate its cache if the source returns.
 	if err := os.Remove(full); err != nil {
 		t.Fatal(err)
 	}
@@ -107,8 +106,7 @@ func TestMetaProblemsForArtSourcePresence(t *testing.T) {
 		t.Fatalf("Problems retained a stale cached warning after restoration: %+v", list)
 	}
 
-	// A present source with a replaced sidecar ID is different from a missing
-	// file, but its old indexed identity must still appear in Problems.
+	// A present source with a replaced sidecar ID is different from a missing file, but its old indexed identity must still appear in Problems.
 	reopened.Close()
 	metaPath := full + pipeline.MetaSuffix
 	metaBytes, err := os.ReadFile(metaPath)

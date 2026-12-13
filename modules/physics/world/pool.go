@@ -72,8 +72,7 @@ func (p *pool[T]) cloneInto(dst *pool[T], cp func(dst, src *T)) {
 	p.cloneWithReserve(dst, cp, cap(p.items))
 }
 
-// Snapshots only need the populated slots; the world's unused reserve is not
-// state and need not be allocated again for every independent keyframe.
+// Snapshots only need the populated slots; the world's unused reserve is not state and need not be allocated again for every independent keyframe.
 func (p *pool[T]) cloneSnapshotInto(dst *pool[T], cp func(dst, src *T)) {
 	p.cloneWithReserve(dst, cp, len(p.items))
 }

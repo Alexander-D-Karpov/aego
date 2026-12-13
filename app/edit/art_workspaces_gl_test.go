@@ -255,9 +255,7 @@ func TestArtWorkspaceContinuityNative(t *testing.T) {
 			if !ws.Switch(user) || !bytes.Equal(ws.Tree.Save(), userTree) {
 				t.Fatal("Reset Workspace overwrote a different user's layout")
 			}
-			// The same workspace must be used for the pixel comparison. A custom
-			// layout intentionally uses inline properties/timeline when it has no
-			// dedicated Art panels, so its canvas has a different viewport size.
+			// The same workspace must be used for the pixel comparison.
 			ws.Switch(workspace.Art)
 			ws.Show(first.panelID)
 			ws.Focus(first.panelID)

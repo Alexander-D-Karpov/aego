@@ -63,8 +63,7 @@ func fail(ctx *pipeline.ImportContext, msg string, cause error) error {
 }
 
 func (i *Importer) Import(ctx *pipeline.ImportContext) (*pipeline.Result, error) {
-	// A version-1 sidecar cannot safely carry this reserved edit payload:
-	// legacy importers would silently publish the original, unedited audio.
+	// A version-1 sidecar cannot safely carry this reserved edit payload: legacy importers would silently publish the original, unedited audio.
 	if _, hasEdit := ctx.Meta.Settings["audioEdit"]; hasEdit {
 		return nil, fail(ctx, "audio edit needs a supported versioned metadata envelope", nil)
 	}

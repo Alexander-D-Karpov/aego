@@ -163,8 +163,7 @@ func decodeManifest(b []byte) (buildManifest, error) {
 	if f, ok := seen[m.WASM.Path]; !ok || f != m.WASM || !strings.HasSuffix(f.Path, ".wasm") {
 		return m, errors.New("WASM manifest mismatch")
 	}
-	// Optional for previously published artifacts, so rollback verification
-	// remains compatible. Every current build includes the lazy GPU runtime.
+	// Optional for previously published artifacts, so rollback verification remains compatible.
 	if p := m.PreviewWASM; p != nil {
 		if f, ok := seen[p.Path]; !ok || f != *p || !strings.HasSuffix(f.Path, ".wasm") || p.Path == m.WASM.Path {
 			return m, errors.New("preview WASM manifest mismatch")
@@ -181,8 +180,7 @@ func decodeManifest(b []byte) (buildManifest, error) {
 			return m, errors.New("missing thumbnail")
 		}
 	}
-	// Older manifests intentionally omit this additive catalog for rollback.
-	// A present catalog must cover the same shared templates as the Go host.
+	// Older manifests intentionally omit this additive catalog for rollback. A present catalog must cover the same shared templates as the Go host.
 	if len(m.Templates) != 0 && len(m.Templates) != len(art.EffectTemplates()) {
 		return m, errors.New("incomplete effect template catalog")
 	}

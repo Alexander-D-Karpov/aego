@@ -18,9 +18,7 @@ func Hook(r *ext.Registry) error {
 		i18n.T("editor.animation_settings.events", "Animation Events"),
 		i18n.T("editor.animation_settings.payload", "Payload"),
 	}
-	// Search by either language or the technical section ID, independently of
-	// the UI language. Values are snapshots, so no global language switch is
-	// needed and no mutable translation catalog is retained.
+	// Search by either language or the technical section ID, independently of the UI language.
 	keywords := []i18n.Text{{En: animation.ID}}
 	seen := map[string]bool{animation.ID: true}
 	for _, label := range labels {

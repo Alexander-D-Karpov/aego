@@ -160,8 +160,7 @@ func TestScriptAttachmentActionIsExplicitAndWellFormed(t *testing.T) {
 	if r := Check(context.Background(), []Component{c}, []Contract{d}, &fakeRunner{}); !r.Passed() {
 		t.Fatalf("valid attachment action rejected: %+v", r)
 	}
-	// Other component demos may toggle a script on their selected node, but
-	// the real runner must still observe that component and its changed state.
+	// Other component demos may toggle a script on their selected node, but the real runner must still observe that component and its changed state.
 	other, otherContract := c, d
 	other.ID, other.DocumentID, other.Scene = "test.Counter", "test.Counter", "test.Counter/try"
 	otherContract.ComponentID, otherContract.DocumentID, otherContract.Scene = other.ID, other.DocumentID, other.Scene

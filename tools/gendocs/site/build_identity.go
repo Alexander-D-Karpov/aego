@@ -30,7 +30,6 @@ func (b *builder) markdownBuildNote() string {
 }
 
 // identifyBuild fingerprints the registry snapshot and presentation inputs.
-// This is a documentation build identity, not a Git commit or worktree hash.
 func (b *builder) identifyBuild() error {
 	registry, err := json.Marshal(b.exp)
 	if err != nil {

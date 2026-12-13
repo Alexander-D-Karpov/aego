@@ -114,8 +114,7 @@ func TestMemorySenderTransfersToServiceInBoundedChunks(t *testing.T) {
 	}
 }
 
-// This exercises the actual producer client, common wire encoding and WASI
-// service together; it is not a browser transport or a device test.
+// This exercises the actual producer client, common wire encoding and WASI service together; it is not a browser transport or a device test.
 func TestServiceWireConnectsProducerToMixer(t *testing.T) {
 	s := initService(t, 1<<20)
 	cfg := mix.Config{SampleRate: 48000, Channels: 2, Voices: 4, Block: mix.DefaultBlock}
@@ -310,8 +309,7 @@ func TestServiceStreamEOFDefersAcrossAStaleStatus(t *testing.T) {
 	if before.Control != 0 || before.EOF {
 		t.Fatalf("unexpected initial status %+v", before)
 	}
-	// The worker can skip after status was returned but before the sender's
-	// ordered EOF request arrives. It must defer EOF, not break transport.
+	// The worker can skip after status was returned but before the sender's ordered EOF request arrives. It must defer EOF, not break transport.
 	call(t, s, opSkip, request{Frames: 20})
 	var reply struct {
 		Ended bool `json:"ended"`
@@ -435,9 +433,7 @@ func TestStreamSenderReconcilesStaleEOFWithService(t *testing.T) {
 	}
 }
 
-// EOF acceptance must not stop consumption accounting. This drives the real
-// service and compares the stopped stream with the local mixer, without a
-// browser transport or physical audio output.
+// EOF acceptance must not stop consumption accounting.
 func TestStreamSenderReconcilesAfterEOFAndBeforeReuse(t *testing.T) {
 	service := initService(t, 2<<20)
 	source := mix.NewStream(48000, 1, 8)
@@ -527,8 +523,7 @@ func TestStreamSenderReconcilesAfterEOFAndBeforeReuse(t *testing.T) {
 	}
 }
 
-// Drive the producer coordinator through the actual service request decoder,
-// staging buffers and batch encoding. This does not attach a browser output.
+// Drive the producer coordinator through the actual service request decoder, staging buffers and batch encoding.
 func TestControllerRoundTripWithWorkerService(t *testing.T) {
 	service := initService(t, 2<<20)
 	cfg := mix.Config{SampleRate: 48000, Channels: 2, Voices: 4, Block: 512}
@@ -684,8 +679,7 @@ func TestServiceSourceIDDoesNotLoseUint64Precision(t *testing.T) {
 }
 
 func TestServiceWireRequiresExactWideIntegers(t *testing.T) {
-	// JS numbers cannot represent every uint64. A transport must not round an
-	// ID or command sequence before the Go service gets a chance to validate it.
+	// JS numbers cannot represent every uint64. A transport must not round an ID or command sequence before the Go service gets a chance to validate it.
 	for _, raw := range [][]byte{
 		[]byte(`{"source":9007199254740993}`),
 		[]byte(`{"command":{"sequence":9007199254740993}}`),

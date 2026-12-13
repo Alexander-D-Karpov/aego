@@ -54,8 +54,7 @@ func TestTryInspectionReadsSelectedRunningComponent(t *testing.T) {
 		}
 	}
 	inspect(1)
-	// Animation dependencies are resolved through the real asset loader too;
-	// merely finding a builtin ID must not stand in for loading its resource.
+	// Animation dependencies are resolved through the real asset loader too; merely finding a builtin ID must not stand in for loading its resource.
 	animDeps := []byte(`{"component":"engine.SpriteRenderer","dependencies":["ae900000000000000000000000000b10","ae900000000000000000000000000b20"]}`)
 	if r := a.Call("inspect", animDeps); r.Error != "" || r.Inspection == nil || len(r.Inspection.Dependencies) != 2 {
 		t.Fatalf("cannot resolve the actual animation and controller: %+v", r)

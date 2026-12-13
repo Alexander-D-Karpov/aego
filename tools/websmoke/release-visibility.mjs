@@ -1,5 +1,4 @@
-// Run through release-visibility.sh. Browser automation protocols can force
-// a page active. This gate launches ordinary headed browsers without a debugger.
+// Run through release-visibility.sh. Browser automation protocols can force a page active. This gate launches ordinary headed browsers without a debugger.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID, createHash } from "node:crypto";
@@ -126,8 +125,7 @@ async function check(name, result) {
             xdo("click", "1");
         };
         xdo("windowfocus", "--sync", win);
-        // Creating a fresh tab may stall the foreground frame. Open it once
-        // before measurement; the actual check switches between two existing tabs.
+        // Creating a fresh tab may stall the foreground frame. Open it once before measurement; the actual check switches between two existing tabs.
         xdo("key", "--clearmodifiers", "ctrl+t");
         await wait("hidden");
         showGameTab();

@@ -7,7 +7,6 @@ import (
 )
 
 // EmissionFor reads prepared AERG associations, not source names or .meta; its warmed path uses Texture's region/page caches without allocations.
-// Missing references retain their ID for editor diagnostics and repair.
 func (l *Loader) EmissionFor(albedo ids.AssetID) (ids.AssetID, texture.Emission, bool) {
 	if l.failed[albedo] {
 		return l.emissions[albedo], texture.Emission{}, false

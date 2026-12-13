@@ -34,8 +34,7 @@ func (m *LevelManager) stepStreamingAreas(ctx *engine.Context) {
 	sc := m.scene
 	m.indexPlacements()
 	targetsReady := false
-	// Releasing a region may flush a subtree containing other area components.
-	// Finish walking the component store before changing its membership.
+	// Releasing a region may flush a subtree containing other area components. Finish walking the component store before changing its membership.
 	m.areaOwners = m.areaOwners[:0]
 	scene.Query1[StreamingArea2D](sc).Each(func(h scene.NodeHandle, _ *StreamingArea2D) {
 		m.areaOwners = append(m.areaOwners, sc.ID(h))
@@ -139,8 +138,7 @@ func (m *LevelManager) releaseRegion(owner ids.NodeID, r *streamRegion) bool {
 	return true
 }
 
-// A failed placement can linger while a different owner acquires the same
-// explicit ID. Only the requesting parent may cancel or unload that work.
+// A failed placement can linger while a different owner acquires the same explicit ID. Only the requesting parent may cancel or unload that work.
 func (m *LevelManager) releaseOwnedRegion(owner ids.NodeID, r *streamRegion) bool {
 	if r.instance.IsZero() {
 		return true

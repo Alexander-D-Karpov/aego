@@ -35,9 +35,7 @@ import (
 	"aego/schema"
 )
 
-// Restore the example's unchanged native module and go.mod only in its test
-// copy. A temporary Go workspace points to this checkout; no project go.mod
-// or Go toolchain is edited. The resulting export includes the real module.
+// Restore the example's unchanged native module and go.mod only in its test copy.
 func preparePlatformerNativeExportProject(t *testing.T, p *project.Project) {
 	t.Helper()
 	root, err := filepath.Abs(filepath.Join("..", ".."))
@@ -103,9 +101,7 @@ func platformerSlicedPNGGameUndoExport(t *testing.T, p *project.Project, s *Sess
 	redo()
 	waitPreview(previous)
 
-	// A copied controller preserves all original states but explicitly points
-	// its Idle state to the new editable animation. The actual scene is changed
-	// through its normal scene history; the original source files stay intact.
+	// A copied controller preserves all original states but explicitly points its Idle state to the new editable animation.
 	controllerPath := filepath.Join(p.Root, "assets", "anim", "player.aectrl")
 	controller, err := os.ReadFile(controllerPath)
 	if err != nil {

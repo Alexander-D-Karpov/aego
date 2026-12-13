@@ -21,8 +21,7 @@ import (
 	"aego/project"
 )
 
-// The draft owns no disk files. The original PNG identity continues to own
-// its working model until an explicit, guarded first Save links a new source.
+// The draft owns no disk files. The original PNG identity continues to own its working model until an explicit, guarded first Save links a new source.
 type pngArtDraft struct {
 	ed       *context.Editor
 	doc      *document.AssetDocument

@@ -325,8 +325,7 @@ func (w *Workspace) Show(id string) {
 	w.Tree.Activate(id)
 }
 
-// Focus is used by explicit document opening. Showing a background notice or
-// auxiliary panel still uses Show and does not steal Save/Undo routing.
+// Focus is used by explicit document opening. Showing a background notice or auxiliary panel still uses Show and does not steal Save/Undo routing.
 func (w *Workspace) Focus(id string) {
 	if !w.Has(id) {
 		return

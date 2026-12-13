@@ -16,8 +16,7 @@ import (
 	"aego/core/ids"
 )
 
-// This verifies the shared kernel can consume a real imported artifact from
-// the importer layer. It does not claim that Import applies or saves an EDL.
+// This verifies the shared kernel can consume a real imported artifact from the importer layer.
 func TestSharedEditKernelCanRenderImportedWAVWithoutChangingSource(t *testing.T) {
 	const frames = 128
 	pcm := make([]float32, frames*2)

@@ -41,8 +41,7 @@ type Snippet struct {
 	Line  int
 }
 
-// DemoText is the user-facing part of the existing component demo contract.
-// The behavioral gate remains in the engine; the site only presents its hints.
+// DemoText is the user-facing part of the existing component demo contract. The behavioral gate remains in the engine; the site only presents its hints.
 type DemoText struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`

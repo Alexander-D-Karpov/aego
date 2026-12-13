@@ -1,6 +1,4 @@
 // Package host adapts the shared art core to a browser or headless client.
-// It owns tabs and save receipts, not a second pixel model or animation system.
-// Like art.Session, a Documents instance is confined to the UI goroutine.
 package host
 
 import (
@@ -66,7 +64,6 @@ func (d *Documents) Tabs() []Tab {
 }
 
 // NewEffect opens a fresh editable instance of the shared native/web template.
-// Open retains the usual gesture, tab limit, dirty state and History contract.
 func (d *Documents) NewEffect(id, name string) (string, error) {
 	doc, err := art.NewEffectDocument(id, art.Limits{})
 	if err != nil {
@@ -86,8 +83,7 @@ func (d *Documents) Open(doc *art.Document, name string, unsaved bool) (string, 
 	if doc == nil {
 		return "", fmt.Errorf("artstudio: nil document")
 	}
-	// New and deferred imports share this entry point. Like Select, opening a
-	// tab must not orphan the active gesture or redirect its remaining events.
+	// New and deferred imports share this entry point. Like Select, opening a tab must not orphan the active gesture or redirect its remaining events.
 	if current, err := d.Session(""); err == nil && current.BlocksDocumentSwitch() {
 		return "", fmt.Errorf("artstudio: finish or cancel the active gesture before opening another document")
 	}
@@ -140,8 +136,7 @@ func (d *Documents) Rename(key, name string) error {
 	return nil
 }
 
-// Close refuses to discard dirty state unless the caller has obtained explicit
-// confirmation. Receipts for a closed tab are revoked before its pixels close.
+// Close refuses to discard dirty state unless the caller has obtained explicit confirmation. Receipts for a closed tab are revoked before its pixels close.
 func (d *Documents) Close(key string, discard bool) error {
 	e, err := d.lookup(key)
 	if err != nil {
@@ -242,8 +237,7 @@ func (d *Documents) PasteAnimation(key string) error {
 	return nil
 }
 
-// ImportPalette applies a deferred file read to its original tab. A stale read
-// or closed tab cannot modify whichever document happens to be active later.
+// ImportPalette applies a deferred file read to its original tab. A stale read or closed tab cannot modify whichever document happens to be active later.
 func (d *Documents) ImportPalette(key string, expected uint64, data []byte, format string, quantize bool) error {
 	s, err := d.Session(key)
 	if err != nil {

@@ -108,8 +108,7 @@ func (r *Ref[T]) Mesh(res Resolver) (*mesh.Mesh, bool) {
 	return res.Mesh(r.ID)
 }
 
-// Material resolves a prepared runtime material. The reference retains its ID
-// when the asset is missing or its current import is invalid.
+// Material resolves a prepared runtime material. The reference retains its ID when the asset is missing or its current import is invalid.
 func (r *Ref[T]) Material(res Resolver) (*material.Material, bool) {
 	if res == nil || r.ID.IsZero() {
 		return nil, false

@@ -96,8 +96,7 @@ func newFixture(t *testing.T) *fixture {
 	if e != nil {
 		t.Fatal(e)
 	}
-	// Only this local TLS fixture replaces publicDial. Production has no
-	// exported option for disabling destination checks or TLS verification.
+	// Only this local TLS fixture replaces publicDial.
 	f.client.http = f.server.Client()
 	f.store, e = NewStore(filepath.Join(t.TempDir(), "examples"), Limits{})
 	if e != nil {

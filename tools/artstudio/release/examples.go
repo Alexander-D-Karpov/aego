@@ -26,8 +26,7 @@ var lessons = []lesson{
 	{"export", "Export and use in Aego", "Экспорт и использование в Aego", "Save .aeart, export PNG and a sprite sheet. Reopen the .aeart to continue editing. Native Aego must have the Stage 12.5 importer installed; game assignment and .aeanim are not performed by this standalone app.", "Сохраните .aeart, экспортируйте PNG и спрайт-лист. Снова откройте .aeart для редактирования. В native Aego требуется импортёр Stage 12.5; standalone-приложение не назначает игровой объект и не создаёт .aeanim.", "Download the editable source and reopen it.", "Скачайте редактируемый исходник и откройте его заново.", "manual"},
 }
 
-// Checked-in fixtures are decoded with the real Core and rendered here. Keeping
-// their stable document IDs makes repeated builds from identical inputs byte-identical.
+// Checked-in fixtures are decoded with the real Core and rendered here.
 func writeExamples(out, fixtures string) ([]example, error) {
 	var result []example
 	for _, l := range lessons {

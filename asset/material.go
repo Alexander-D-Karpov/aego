@@ -307,8 +307,7 @@ func (d *MaterialDoc) documentNode() *aetext.Node {
 	return n
 }
 
-// MarshalMaterial writes the current document while preserving unknown fields,
-// blocks, references and explicit parameter values.
+// MarshalMaterial writes the current document while preserving unknown fields, blocks, references and explicit parameter values.
 func MarshalMaterial(d *MaterialDoc) []byte { return aetext.Write(d.documentNode()) }
 
 func (d *MaterialDoc) Deps() []ids.AssetID {
@@ -333,8 +332,7 @@ func (d *MaterialDoc) preparedValues(sh *material.Shader) []material.Value {
 		original := v.Name
 		v.Name = p.Name
 		if v.Kind == shader.KindInt && p.Kind == shader.KindFloat && v.N == 1 {
-			// Integer literals are valid numeric float values. No float is ever
-			// silently converted into an integer or boolean material parameter.
+			// Integer literals are valid numeric float values. No float is ever silently converted into an integer or boolean material parameter.
 			v.Kind = shader.KindFloat
 		}
 		if d.colors[original] {
@@ -358,8 +356,7 @@ func (d *MaterialDoc) preparedValues(sh *material.Shader) []material.Value {
 	return vals
 }
 
-// Validate is independent of GPU availability and performs the same typed
-// projection as Build. Unknown semantic data yields warnings and is retained.
+// Validate is independent of GPU availability and performs the same typed projection as Build. Unknown semantic data yields warnings and is retained.
 func (d *MaterialDoc) Validate(sh *material.Shader) []material.Problem {
 	if sh == nil || sh.Schema == nil {
 		return []material.Problem{{Code: material.MAT004, Msg: "shader schema is unavailable"}}

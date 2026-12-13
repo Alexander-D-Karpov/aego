@@ -18,8 +18,7 @@ import (
 	"aego/tests/particlefixture"
 )
 
-// This is a diagnostic GL profile on a generated Smoke project. It is kept
-// separate from timed release acceptance and never changes any golden or user project.
+// This is a diagnostic GL profile on a generated Smoke project. It is kept separate from timed release acceptance and never changes any golden or user project.
 func TestParticleSmokeOverdrawGPUProfile(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()

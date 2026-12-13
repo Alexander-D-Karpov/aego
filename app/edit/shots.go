@@ -30,8 +30,7 @@ import (
 // EnvShots makes the editor write the documentation screenshots to this directory and exit.
 const EnvShots = "AEGO_SHOTS"
 
-// EnvShotsEditorOnly captures the first, edit-only workspace shot without
-// starting Play or running the remaining screenshot scenarios.
+// EnvShotsEditorOnly captures the first, edit-only workspace shot without starting Play or running the remaining screenshot scenarios.
 const EnvShotsEditorOnly = "AEGO_SHOTS_EDITOR_ONLY"
 
 // Screenshot mode uses a synthetic context meter and this sessionless backend, avoiding dependence on an installed or signed-in agent.
@@ -373,8 +372,7 @@ func (s *Session) capture(sh shot, path string) error {
 		if requested && img == nil {
 			return fmt.Errorf("no frame was presented")
 		}
-		// A warning can appear in the frame just captured. Discard that frame
-		// and retry; do not suppress profiler diagnostics in the editor.
+		// A warning can appear in the frame just captured. Discard that frame and retry; do not suppress profiler diagnostics in the editor.
 		wait, statusErr = screenshotStatus(ctx.Notices(), ctx.UI.Time)
 		if statusErr != nil {
 			return statusErr

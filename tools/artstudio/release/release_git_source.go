@@ -20,8 +20,7 @@ type releaseGitBlob struct {
 	mode string
 }
 
-// anyOutput discards Git's path list: an ignored path may itself be sensitive,
-// and an unexpectedly large directory must not create an unbounded buffer.
+// anyOutput discards Git's path list: an ignored path may itself be sensitive, and an unexpectedly large directory must not create an unbounded buffer.
 type anyOutput struct{ present bool }
 
 func (o *anyOutput) Write(p []byte) (int, error) {
@@ -29,11 +28,7 @@ func (o *anyOutput) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
-// verifyReleaseSource checks the actual input bytes against the pinned Git tree,
-// not just Git status: ignored files can participate in go:embed, and index flags
-// can hide modified tracked files. Snapshot builds deliberately do not use this
-// check. These observations are best-effort and are not a filesystem CAS; the
-// trusted CI must still use an isolated checkout and a controlled environment.
+// verifyReleaseSource compares actual bytes with the pinned tree because ignored embeds and index flags can hide changes.
 func verifyReleaseSource(root, commit string) error {
 	if !commitPattern.MatchString(commit) {
 		return fmt.Errorf("release source needs a full Git commit")
@@ -77,8 +72,7 @@ func verifyReleaseSource(root, commit string) error {
 		}
 	}
 	inputs := append(append([]string(nil), studioSourceDirs...), "go.mod", "go.sum")
-	// No --exclude-standard: Git must report ignored files too. A go.work in
-	// the repository or its parent must not substitute an external module.
+	// No --exclude-standard: Git must report ignored files too. A go.work in the repository or its parent must not substitute an external module.
 	unknown := append(append([]string(nil), inputs...), "go.work", "go.work.sum")
 	args := append([]string{"ls-files", "--others", "-z", "--"}, unknown...)
 	cmd := exec.Command("git", args...)
@@ -129,9 +123,7 @@ func verifyReleaseSource(root, commit string) error {
 	return verifyStudioDependencyCoverage(root)
 }
 
-// Compare bytes directly to Git objects through one batch process. The SHA-256
-// sourceHash is still checked separately; this comparison binds those source
-// inputs to the actual pinned commit instead of relying on Git stat shortcuts.
+// Compare bytes directly to Git objects through one batch process.
 func verifyReleaseBlobs(root string, blobs []releaseGitBlob) (result error) {
 	cmd := exec.Command("git", "cat-file", "--batch")
 	cmd.Dir = root

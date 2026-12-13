@@ -139,8 +139,7 @@ func (l *Loader) MaterialParameterTexture(id ids.AssetID) (material.Tex, bool) {
 	return l.materialTexture(id)
 }
 
-// RejectSource cancels an in-flight candidate when a newer source fails import.
-// A slow, older successful compile must not commit after that failure.
+// RejectSource cancels an in-flight candidate when a newer source fails import. A slow, older successful compile must not commit after that failure.
 func (l *Loader) RejectSource(id ids.AssetID) {
 	l.rejected[id] = true
 	if m, ok := l.mat.mats[id]; ok && l.mat.cache != nil {
@@ -156,8 +155,7 @@ func (l *Loader) RejectSource(id ids.AssetID) {
 	delete(l.mat.pending, shaderID)
 }
 
-// queueMaterialChanges prepares one CPU candidate per shader group, retaining
-// the live shader, schema, values and sampler handles until a frame-end commit.
+// queueMaterialChanges prepares one CPU candidate per shader group, retaining the live shader, schema, values and sampler handles until a frame-end commit.
 func (l *Loader) queueMaterialChanges(prepared []staged) {
 	if l.mat.pending == nil {
 		l.mat.pending = map[ids.AssetID]*material.Shader{}
@@ -331,8 +329,7 @@ func (l *Loader) queueMaterialChanges(prepared []staged) {
 			l.materialCommitted(id, asset.ArtShader)
 		})
 	}
-	// Register switches after shader transactions, so a switch to a candidate
-	// shader waits for that shader's existing consumers to validate and commit.
+	// Register switches after shader transactions, so a switch to a candidate shader waits for that shader's existing consumers to validate and commit.
 	for _, sw := range switches {
 		if g := groups[sw.shaderID]; g != nil && g.invalid {
 			l.mat.cache.CancelMaterial(sw.live)

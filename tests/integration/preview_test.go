@@ -41,8 +41,7 @@ func TestPreviewCachesTextureAsPNG(t *testing.T) {
 		t.Fatalf("import: %v %v", created, err)
 	}
 	pv := s.App.Previews()
-	// The null backend prepares CPU pixels and the disk cache but must not
-	// pretend to provide a GPU texture. Wait for the actual async content.
+	// The null backend prepares CPU pixels and the disk cache but must not pretend to provide a GPU texture.
 	var img image.Image
 	var key string
 	deadline := time.Now().Add(10 * time.Second)

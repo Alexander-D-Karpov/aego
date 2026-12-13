@@ -5,8 +5,7 @@ import (
 	"testing"
 )
 
-// A pending removal can be the last dense entry moved over an earlier one.
-// It must remain removed, not become visible again during the flush.
+// A pending removal can be the last dense entry moved over an earlier one. It must remain removed, not become visible again during the flush.
 func TestBatchRemovalPreservesMovedTombstones(t *testing.T) {
 	tests := []struct {
 		name    string

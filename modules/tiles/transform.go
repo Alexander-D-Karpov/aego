@@ -149,8 +149,7 @@ func (a TileTransform) Compose(b TileTransform) TileTransform {
 	return TransformNone
 }
 
-// drawTransform maps the sprite's local coordinates through the same normalized
-// cell transform as its collision geometry, then applies the layer transform.
+// drawTransform maps the sprite's local coordinates through the same normalized cell transform as its collision geometry, then applies the layer transform.
 func (tr TileTransform) drawTransform(world mathx.Mat3, origin, size, offset mathx.Vec2) mathx.Mat3 {
 	position := world.Apply(origin.Add(tr.ApplyPointInCell(offset, size)))
 	if tr != TransformNone {

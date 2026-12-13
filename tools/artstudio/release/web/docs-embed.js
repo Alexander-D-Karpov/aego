@@ -2,9 +2,7 @@
 'use strict';
 (function(){
  const P=window.AegoStudioProtocol;let active=null;
- // Resize messages describe the editor's content viewport. A border-box
- // iframe is taller than that viewport; assigning the content height directly
- // to its CSS height feeds a two-pixel shrink back into ResizeObserver.
+ // Resize messages describe the editor's content viewport.
  function resizeFrame(frame,height){
   const wanted=Math.max(480,Math.min(1000,height)),style=getComputedStyle(frame);
   const px=name=>Number.parseFloat(style[name])||0;
@@ -41,13 +39,11 @@
    const base=new URL(root.dataset.editor);if(!['https:','http:'].includes(base.protocol)||base.username||base.password){fail();return}
    active=root;origin=base.origin;session=P.token();frame=document.createElement('iframe');frame.title='Aego Asset Studio';frame.className='asset-studio-frame';
    // The editor's local <form method="dialog"> controls need allow-forms.
-   // Network form submissions remain denied by the app's form-action CSP.
    frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox');
    frame.setAttribute('allow','fullscreen');frame.referrerPolicy='no-referrer';
    const url=new URL('embed/',base);url.searchParams.set('parentOrigin',location.origin);url.searchParams.set('session',session);url.searchParams.set('lang',lang);
    const hello=()=>P.send(frame.contentWindow,origin,session,'hello','hello',{buildID:root.dataset.build});
    // Until the first load, contentWindow is the parent's about:blank origin.
-   // On any later navigation the old session is disconnected, not reusable.
    frame.onload=()=>{if(failed)return;if(loaded){fail();return}loaded=true;hello();helloTimer=setInterval(hello,250)};
    frame.src=url.href;window.addEventListener('message',receive);mount.append(frame);say(text.starting);
    helloTimeout=setTimeout(fail,45000);

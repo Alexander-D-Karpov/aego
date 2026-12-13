@@ -84,8 +84,7 @@ export function summarizeTraffic(first, last, frames) {
     return out;
 }
 
-// Uses the same completed engine-frame boundaries in both source checkouts.
-// It measures only: normal smoke assertions remain in the default runner mode.
+// Uses the same completed engine-frame boundaries in both source checkouts. It measures only: normal smoke assertions remain in the default runner mode.
 export async function measureTrafficFrames(page, profile, selector, warmup = 120, frames = 120) {
     if (!Number.isInteger(warmup) || warmup < 1 || !Number.isInteger(frames) || frames < 1) throw new Error("invalid traffic frame window");
     const result = await page.evaluate(({ profile, selector, warmup, frames }) => new Promise((resolve, reject) => {

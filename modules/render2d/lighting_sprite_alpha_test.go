@@ -12,7 +12,6 @@ import (
 )
 
 // Test actual lighting extraction, not only the bitmap-to-spans conversion.
-// Distinct, asymmetric frames catch stale cached geometry and incorrect flips.
 func TestSpriteAlphaShadowTracksFrameAndFlip(t *testing.T) {
 	f := lightingTestWorld(t)
 	f.camera("cam", ^uint64(0))

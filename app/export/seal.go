@@ -12,7 +12,6 @@ import (
 )
 
 // Agent launches verify all executable, data and web files, not only the manifest.
-// A private copy pins the exact bytes while the game or loopback server uses them.
 func Seal(dir string) ([32]byte, error) { return walkExport(dir, nil) }
 
 func VerifiedCopy(dir string, want [32]byte) (string, error) {
@@ -50,8 +49,7 @@ func walkExport(dir string, dst *os.Root) ([32]byte, error) {
 	if !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
 		return sum, errors.New("export directory was replaced by a symlink or is not a directory")
 	}
-	// System paths such as /var on macOS may have symlinked ancestors. Resolve
-	// them, but pin the final directory and still refuse links inside the export.
+	// System paths such as /var on macOS may have symlinked ancestors.
 	actual, err := filepath.EvalSymlinks(clean)
 	if err != nil {
 		return sum, err

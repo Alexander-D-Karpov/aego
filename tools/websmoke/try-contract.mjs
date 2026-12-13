@@ -1,6 +1,4 @@
-// A line-oriented adapter for democheck. It drives the published docs page and
-// the actual WASM Try runtime, rather than implementing a second scene runner.
-// Stdout is reserved for protocol replies; diagnostics go to stderr.
+// Drive the published Try WASM through a line-oriented democheck adapter with stdout reserved for replies.
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import http from "node:http";
@@ -124,8 +122,7 @@ async function invoke(page, method, params = {}) {
     return reply;
 }
 async function running(page, timeout = 120000) {
-    // Browsers may suspend requestAnimationFrame in the background page. Each
-    // language must really render its own runtime before its state is checked.
+    // Browsers may suspend requestAnimationFrame in the background page. Each language must really render its own runtime before its state is checked.
     await page.bringToFront();
     await page.waitForFunction(() => {
         const status = document.querySelector(".try .try-status");
@@ -161,8 +158,7 @@ async function checkCameraSearch(page, lang) {
     for (const query of ["camera.CameraBrain2D", "Camera Output Selector 2D", "Выбор выхода камеры 2D", "Camera Brain 2D", "Мозг камеры 2D"]) {
         await page.locator("#docs-search").fill(query);
         await page.waitForFunction(() => [...document.querySelectorAll("#results a")].some(a => new URL(a.href).pathname.replace(/\.html$/, "").endsWith("/ref/camera.CameraBrain2D")) && !document.getElementById("results").hidden, null, {timeout: 10000});
-        // Results are grouped by category, so a related guide may precede the
-        // reference. Check the heading attached to this exact component result.
+        // Results are grouped by category, so a related guide may precede the reference.
         const section = await page.locator("#results").evaluate(root => {
             const target = [...root.querySelectorAll("a")].find(a => new URL(a.href).pathname.replace(/\.html$/, "").endsWith("/ref/camera.CameraBrain2D"));
             let row = target?.closest("li");
@@ -228,7 +224,6 @@ async function open(req) {
         }, null, {timeout: 120000});
         await page.locator(".try canvas").click({position: {x: 80, y: 80}});
         // Camera follow, lighting and other render consumers observe each frame.
-        // Match native playback by presenting every controlled simulation step.
         await invoke(page, "control", {enabled: true, framesPerDraw: 1});
         await settlePersist(page, state.errors, lang);
         await invoke(page, "reset");
@@ -249,8 +244,7 @@ async function frame(page, lang) {
     await page.bringToFront();
     const initialViewport = (await invoke(page, "viewport")).viewport;
     await parkCapturePointer(page, initialViewport);
-    // Do not accept stale pixels when a page is not rendering. A timeout is a
-    // failed probe, never a substitute screenshot or a successful environment.
+    // Do not accept stale pixels when a page is not rendering. A timeout is a failed probe, never a substitute screenshot or a successful environment.
     let timer;
     try {
         await Promise.race([
@@ -270,8 +264,7 @@ async function frame(page, lang) {
         fs.writeFileSync(path.join(dir, `${lang}-${String(captureID++).padStart(3, "0")}.png`), screenshot);
     }
     const shot = pngjs.PNG.sync.read(screenshot);
-    // The Go layout owns this rectangle; a guessed crop could include the
-    // changing Inspector and produce a false visual PASS.
+    // The Go layout owns this rectangle; a guessed crop could include the changing Inspector and produce a false visual PASS.
     const sx = shot.width / viewport.canvasWidth, sy = shot.height / viewport.canvasHeight;
     const left = Math.ceil(viewport.x * sx), top = Math.ceil(viewport.y * sy);
     const right = Math.floor((viewport.x + viewport.width) * sx), bottom = Math.floor((viewport.y + viewport.height) * sy);

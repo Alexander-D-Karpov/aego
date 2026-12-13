@@ -265,8 +265,7 @@ func (c *ComponentStore[T]) swapRemove(slot int) {
 		c.nodes[slot] = c.nodes[last]
 		moved := c.nodes[slot].Index
 		marker := c.sparse.get(moved)
-		// A later pending removal may itself be the last dense entry. Preserve
-		// its tombstone at the new slot rather than making it visible again.
+		// A later pending removal may itself be the last dense entry. Preserve its tombstone at the new slot rather than making it visible again.
 		if c.sparse.isTomb(marker) {
 			c.sparse.set(moved, c.sparse.tomb(int32(slot)))
 		} else {

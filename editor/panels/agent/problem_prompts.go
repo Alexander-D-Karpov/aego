@@ -15,8 +15,7 @@ func problemLabel(blockers bool) string {
 	return i18n.Tr("editor.agent.quick_code_errors", "Fix current script errors…")
 }
 
-// The empty panel offers a diagnostic action inline only when the current
-// project has a matching issue. The menu keeps the complete command list.
+// The empty panel offers a diagnostic action inline only when the current project has a matching issue.
 func (p *Panel) inlineProblems() (scriptErrors, playBlocked bool) {
 	src, ok := p.d.Docs.(services.Problems)
 	if !ok {

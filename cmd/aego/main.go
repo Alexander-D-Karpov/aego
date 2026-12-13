@@ -331,17 +331,14 @@ func absTraceArg(args []string, path string) []string {
 }
 
 func cmdEdit(args []string) int {
-	// A protocol handler accepts exactly one untrusted URL, never general
-	// editor flags or a project path supplied by the URL launcher.
+	// A protocol handler accepts exactly one untrusted URL, never general editor flags or a project path supplied by the URL launcher.
 	if len(args) > 0 && args[0] == "--example-link" {
 		if err := edit.StartCLIExampleLink(args[1:]); err != nil {
 			return fail(err)
 		}
 		return 0
 	}
-	// AppImage desktops use %u for both protocol links and ordinary project
-	// files. A file URI gets its own exact-argument entry; it is never parsed
-	// as editor flags or accepted as a remote filesystem location.
+	// AppImage desktops use %u for both protocol links and ordinary project files. A file URI gets its own exact-argument entry; it is never parsed as editor flags or accepted as a remote filesystem location.
 	if len(args) > 0 && args[0] == "--file-link" {
 		file, err := desktopFileArg(args[1:])
 		if err != nil {

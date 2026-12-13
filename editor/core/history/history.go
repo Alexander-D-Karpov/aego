@@ -204,7 +204,6 @@ func (h *History) push(e entry) {
 }
 
 // ExecTransition installs a standalone external edit before its publication callbacks.
-// A failed pre-publication write restores the previous checkpoint and redo branch.
 func (h *History) ExecTransition(c interface {
 	Command
 	TransitionCommand
@@ -484,7 +483,6 @@ func (h *History) OnChange(fn func(*module.ChangeSet)) {
 }
 
 // OnPublish observes the commands of each committed, undone or redone entry.
-// The callback reads the resulting document and may not retain the command slice.
 func (h *History) OnPublish(fn func([]Command)) { h.published = fn }
 
 func (h *History) Version() uint64 {

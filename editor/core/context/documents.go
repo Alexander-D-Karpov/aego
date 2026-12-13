@@ -88,8 +88,7 @@ func (e *Editor) TextureAuthoringEnv(id ids.AssetID) (mutate.TextureEnv, error) 
 	}}, nil
 }
 
-// DocumentForAsset resolves the same stable identity used by OpenAsset without
-// activating a panel. Inspector and structured metadata mutations use this.
+// DocumentForAsset resolves the same stable identity used by OpenAsset without activating a panel.
 func (e *Editor) DocumentForAsset(id ids.AssetID) (*document.AssetDocument, error) {
 	r, err := e.assetRequest(id)
 	if err != nil {

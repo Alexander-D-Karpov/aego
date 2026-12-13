@@ -91,8 +91,7 @@ func registerAsepriteImport(r *ext.Registry) error {
 							fail(fmt.Errorf("%s", i18n.Tr("editor.art.import_source_changed", "The Aseprite source changed before import completed.")))
 							return
 						}
-						// The new source and its new identity must both be absent;
-						// never adopt an unrelated orphan sidecar at the target.
+						// The new source and its new identity must both be absent; never adopt an unrelated orphan sidecar at the target.
 						edits, err := newArtCopyEdits(pl, target, encoded)
 						if err != nil {
 							fail(err)
@@ -140,8 +139,7 @@ func registerAsepriteImport(r *ext.Registry) error {
 	})
 }
 
-// A drop produces a separate editable source; it never overwrites or relabels
-// the original. Warnings require the explicit import dialog and consent.
+// A drop produces a separate editable source; it never overwrites or relabels the original. Warnings require the explicit import dialog and consent.
 func importDroppedAseprite(ed *context.Editor, source, dir string) (ids.AssetID, bool, error) {
 	data, err := readAsepriteImport(source)
 	if err != nil {
@@ -215,8 +213,7 @@ func importDroppedAseprite(ed *context.Editor, source, dir string) (ids.AssetID,
 	return id, false, err
 }
 
-// A copy owns a fresh AssetID and must never claim a pre-existing sidecar.
-// ApplySources treats nil Before as a guard against a concurrently created file.
+// A copy owns a fresh AssetID and must never claim a pre-existing sidecar. ApplySources treats nil Before as a guard against a concurrently created file.
 func newArtCopyEdits(pl *pipeline.Pipeline, target string, encoded []byte) ([]pipeline.SourceEdit, error) {
 	meta, err := pl.NewSourceMeta(target)
 	if err != nil {

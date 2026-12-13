@@ -11,8 +11,7 @@ import (
 	"aego/render/view"
 )
 
-// This measures our prepared CPU render path with gpu/null. Actual pixel and
-// reflection tests use the same renderer in tests/gl and tests/weblighting.
+// This measures our prepared CPU render path with gpu/null.
 func lightingFixture(t testing.TB, count, lights int, moving bool) (*Renderer, func()) {
 	t.Helper()
 	r, dev := newTestRenderer(t, max(count, 64))

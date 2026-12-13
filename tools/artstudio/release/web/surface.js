@@ -1,5 +1,4 @@
-/* Standalone/embedded host, not an alternative editor. All snapshots are Go
- * encoded .aeart files; no pixels are sent to an HTTP endpoint. */
+/* Go encodes .aeart snapshots locally for both standalone and embedded views. */
 'use strict';
 (async function () {
   const cfg=window.AegoStudioRelease,P=window.AegoStudioProtocol,H=window.AegoStudioHost;
@@ -94,8 +93,7 @@
       try { H.setNewTemplate(url.searchParams.get('template') || 'explosion'); }
       catch(e) { H.notice(e.message,true); }
     }
-    // This query is a one-shot launch action, not persistent editor state.
-    // Otherwise a reload opens a modal over IndexedDB recovery for a dirty tab.
+    // This query is a one-shot launch action, not persistent editor state. Otherwise a reload opens a modal over IndexedDB recovery for a dirty tab.
     url.searchParams.delete('new');url.searchParams.delete('template');
     history.replaceState(null,'',url.pathname+url.search+url.hash);
   } else if(url.searchParams.has('open')) {

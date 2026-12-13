@@ -85,9 +85,7 @@ def main():
                 return hashlib.sha256(image).hexdigest()
             def capture_pixels(name):
                 digest=capture(name)
-                # Decode the actual browser screenshot for numerical pixel
-                # assertions. This canvas is a test-side PNG reader, never a
-                # substitute preview renderer or an authoring implementation.
+                # Decode the actual browser screenshot for numerical pixel assertions. This canvas is a test-side PNG reader, never a substitute preview renderer or an authoring implementation.
                 page.evaluate('''async ({name,png}) => {
                   const bytes=Uint8Array.from(atob(png),c=>c.charCodeAt(0));
                   const image=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
@@ -100,8 +98,7 @@ def main():
                 }''',dict(name=name,png=base64.b64encode((args.evidence/(name+'.png')).read_bytes()).decode('ascii')))
                 return digest
             def settle_gpu():
-                # Input publication and the real renderer have separate RAF
-                # callbacks. Wait for completed frames after the UI change.
+                # Input publication and the real renderer have separate RAF callbacks. Wait for completed frames after the UI change.
                 page.evaluate('''() => new Promise(resolve=>{
                   let left=4;function frame(){if(--left===0)resolve();else requestAnimationFrame(frame);}
                   requestAnimationFrame(frame);
@@ -114,9 +111,7 @@ def main():
                 page.locator('#gpu-mode').select_option(mode)
                 ready(mode)
             def sample_shadows():
-                # Renderer counters describe one frame. Observe before the
-                # input: checking only after a locator click can miss the sole
-                # dirty-mask frame and then see only valid cache hits.
+                # Renderer counters describe one frame. Observe before the input: checking only after a locator click can miss the sole dirty-mask frame and then see only valid cache hits.
                 page.evaluate('''() => {
                   window.artShadowSamples=[];
                   const token={};window.artShadowSampling=token;
@@ -134,10 +129,7 @@ def main():
                 page.wait_for_function('() => JSON.parse(aegoArtPreview.status()).status.stats.ShadowCacheHits>0',timeout=30000)
                 return page.evaluate('() => {window.artShadowSampling=null;return artShadowSamples;}')
             def configure_surface_pixels():
-                # Keep the existing scenario and its controls intact. Author a
-                # separate real document while GPU preview is paused, publish
-                # it once, then exercise presentation-only selections. Direct
-                # channel views use Unlit; this is not a height-lighting test.
+                # Publish a separate document with GPU preview paused before testing presentation controls.
                 def snapshot():
                     return page.evaluate('''async () => {
                       const s=aegoArt.snapshotBytes();if(s.error)throw Error(s.error);
@@ -163,10 +155,7 @@ def main():
                 page.locator('#fg-alpha').fill('255')
                 page.locator('#fg-alpha').press('Tab')
                 channels=('albedo','normal','height','emission')
-                # Endpoints have the same expected displayed values under
-                # both sRGB color and linear NonColor texture preparation.
-                # Normal vectors are nonzero; the raw diagnostic view does
-                # not apply the normalization performed by the Lit shader.
+                # Endpoints have the same expected displayed values under both sRGB color and linear NonColor texture preparation.
                 colors=(('#ff0000','#00ffff','#ffffff','#ffff00'),
                         ('#0000ff','#00ff00','#000000','#ff00ff'))
                 witness=dict(status='RUNNING',scope='Unlit frame and raw channel selection',
@@ -214,8 +203,7 @@ def main():
                           const s=JSON.parse(aegoArtPreview.status()).status;
                           return s.state==='ready'&&s.frame===expected.frame&&s.mode===expected.mode&&s.stats.MaterialPending===0;
                         }''',arg=dict(frame=frames[fi],mode=mode),timeout=30000)
-                        # Allow completed render frames, not a retry until the
-                        # pixels happen to match. A stale Ref cache must fail.
+                        # Allow completed render frames, not a retry until the pixels happen to match. A stale Ref cache must fail.
                         page.evaluate('''() => new Promise(resolve=>{
                           let left=4;function frame(){if(--left===0)resolve();else requestAnimationFrame(frame);}
                           requestAnimationFrame(frame);
@@ -251,8 +239,7 @@ def main():
                 page.locator('#gpu-mode').select_option('pixels')
                 page.locator('.document-tab.active .close-document').click()
                 page.wait_for_function('(handle)=>AegoStudioHost.summary().handle===handle',arg=original_snapshot['handle'])
-                # Tool options are contextual: select the original tool before
-                # restoring its size, which is hidden for the flood-fill tool.
+                # Tool options are contextual: select the original tool before restoring its size, which is hidden for the flood-fill tool.
                 page.locator(f'[data-tool="{original_controls["tool"]}"]').click()
                 page.locator('#fg-color').fill(original_controls['color'])
                 page.locator('#fg-alpha').fill(original_controls['alpha']);page.locator('#fg-alpha').press('Tab')
@@ -272,8 +259,7 @@ def main():
                 page.evaluate('() => {for(const name of Object.keys(artGPUScreens))if(name.startsWith("configure-"))delete artGPUScreens[name];}')
                 witness['status']='PASS'
                 checked('configure-frame-and-channel-pixels-without-republication')
-            # Filled is a shape option, not a pencil option. Use the real tool
-            # selector before interacting with the visible checkbox.
+            # Filled is a shape option, not a pencil option. Use the real tool selector before interacting with the visible checkbox.
             page.locator('[data-tool="rectangle"]').click()
             page.locator('#filled').check()
             paint(6,7,24,25,tool='rectangle')
@@ -281,10 +267,7 @@ def main():
             assert len(responses)==2
             for key in ('wasm','previewWasm'):
                 res=next(r for r in responses if r.url.endswith('/'+m[key]['path']))
-                # Chromium evicts large streaming compilation bodies from the
-                # DevTools inspector. Hash the immutable response in the browser
-                # cache instead; this is the same content-hashed HTTP resource,
-                # with no route interception or substituted bytes.
+                # Chromium evicts large streaming compilation bodies from the DevTools inspector.
                 downloaded=page.evaluate('''async url => {
                   const r=await fetch(url,{cache:'force-cache'});
                   if(!r.ok||!r.headers.get('Content-Type')?.startsWith('application/wasm'))throw Error('Invalid WASM response');
@@ -370,15 +353,10 @@ def main():
             assert status()['stats']['PostFXFailures']==0 and status()['stats']['LightingFailures']==0
             assert state()['state']==readonly, 'Emission and Bloom controls mutated the authoring document'
             checked('dirty-normal-emission-and-real-bloom')
-            # An albedo-only frame in the same document must not inherit the
-            # preceding frame's emission. Exercise the actual Play button too;
-            # shared Go FrameAt drives the presentation's frame configuration.
+            # An albedo-only frame in the same document must not inherit the preceding frame's emission.
             page.locator('#gpu-bloom').uncheck()
             page.locator('#add-frame').click()
-            # A screenshot can take longer than a short animation frame on a
-            # loaded software renderer. Keep playback running, but use the
-            # supported maximum duration so the expected frame cannot normally
-            # wrap back while Playwright captures it.
+            # Use the maximum frame duration to keep playback from looping during slow software captures.
             page.locator('#duration').fill('600000');page.locator('#duration').press('Tab')
             paint(6,7,24,25,tool='rectangle')
             plain_frame=state()['state']['frame']
@@ -399,8 +377,7 @@ def main():
               const active=document.querySelector('#timeline-table th button[data-frame].active');
               return s.frame===frame&&!s.hasEmission&&active?.dataset.frame===frame;
             }''',arg=plain_frame)
-            # Observe timeline changes, not just status at either endpoint: a
-            # slow capture might otherwise wrap away and back to this frame.
+            # Observe timeline changes, not just status at either endpoint: a slow capture might otherwise wrap away and back to this frame.
             page.evaluate('''() => {
               const changes=[];
               const observer=new MutationObserver(records=>{
@@ -412,9 +389,7 @@ def main():
               window.gpuPlaybackCapture={changes,observer,started:performance.now()};
             }''')
             settle_gpu()
-            # Regression: exceed the old 1500ms frame duration while playback
-            # remains live. This models a delayed screenshot consumer without
-            # retrying or relaxing the pixel comparison.
+            # Regression: exceed the old 1500ms frame duration while playback remains live.
             page.wait_for_timeout(1700)
             playback_before=status()
             playing_before=page.locator('#play').evaluate('(button)=>button.classList.contains("active")')

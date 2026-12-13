@@ -7,8 +7,7 @@ import (
 	"aego/ui/core"
 )
 
-// The host collects control points only. All rasterization, draft state,
-// cancellation and the one-command commit remain in the shared Go Session.
+// The host collects control points only. All rasterization, draft state, cancellation and the one-command commit remain in the shared Go Session.
 func (p *artPanel) constructionClick(ui *core.Context, point image.Point, brush art.Brush) {
 	v, s := p.view, p.model.Session
 	if len(v.construction) == 0 {

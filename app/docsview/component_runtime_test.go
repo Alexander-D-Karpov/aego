@@ -39,8 +39,7 @@ func (e persistCycleEvents) complete(slotRemoved bool) bool {
 	return e.saved && e.loaded && slotRemoved
 }
 
-// Exercises actual component worlds with controlled headless input. This is
-// not a substitute for the native SDL and browser/pixel acceptance gates.
+// Exercises actual component worlds with controlled headless input.
 func TestComponentContractRuntimeObservables(t *testing.T) {
 	runComponentContractRuntimeObservables(t, componentRuntimeHooks{})
 }

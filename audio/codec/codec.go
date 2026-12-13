@@ -202,8 +202,6 @@ func feed(d Decoder, st *mix.Stream, o StreamOptions, cancel <-chan struct{}) er
 			pending = pending[int(k)*ch:]
 			if sk -= k; sk > 0 {
 				// A held stream can advance repeatedly while its output is muted.
-				// Keep its logical target current, but defer expensive decoder
-				// seeks until the mixer actually releases the stream.
 				from := pos
 				if needsSeek {
 					from = seekTo
@@ -231,8 +229,7 @@ func feed(d Decoder, st *mix.Stream, o StreamOptions, cancel <-chan struct{}) er
 				return err
 			}
 			pos, needsSeek = seekTo, false
-			// A new skip can arrive while the decoder is seeking. Handle it
-			// before reading or publishing samples from the old position.
+			// A new skip can arrive while the decoder is seeking. Handle it before reading or publishing samples from the old position.
 			continue
 		}
 		if len(pending) == 0 {
@@ -264,8 +261,7 @@ func feed(d Decoder, st *mix.Stream, o StreamOptions, cancel <-chan struct{}) er
 			empty = 0
 			pos += int64(n)
 			pending = buf[:n*ch]
-			// Decoding may also overlap a new hold/skip. Let the next
-			// iteration discard superseded samples before writing the ring.
+			// Decoding may also overlap a new hold/skip. Let the next iteration discard superseded samples before writing the ring.
 			continue
 		}
 		w := st.Ring.Write(pending)

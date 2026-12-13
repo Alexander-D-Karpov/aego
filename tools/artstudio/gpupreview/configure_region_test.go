@@ -11,10 +11,7 @@ import (
 	"aego/scene"
 )
 
-// A presentation-only selection does not republish the document or change the
-// loader generation. Verify the actual runtime draw region, not merely the
-// selected Frame/Mode status. The headless GPU does not rasterize: framebuffer
-// pixels are checked separately by the real browser GPU acceptance suite.
+// A presentation-only selection does not republish the document or change the loader generation.
 func TestConfigureChangesCachedFrameAndChannelRegion(t *testing.T) {
 	d, err := art.New(4, 4, art.RGBA, art.Limits{})
 	if err != nil {

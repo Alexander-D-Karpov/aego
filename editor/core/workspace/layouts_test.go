@@ -75,8 +75,7 @@ func TestWorkspacesRoundTrip(t *testing.T) {
 	}
 }
 
-// The new factory split must not migrate a user's previously saved tab group.
-// Only a deliberate Reset selects the new factory geometry.
+// The new factory split must not migrate a user's previously saved tab group. Only a deliberate Reset selects the new factory geometry.
 func TestArtFactorySplitPreservesSavedLayout(t *testing.T) {
 	root := t.TempDir()
 	makeWorkspace := func() *Workspace {
@@ -132,9 +131,7 @@ func TestArtFactorySplitPreservesSavedLayout(t *testing.T) {
 	}
 }
 
-// A named workspace keeps its saved tree. An explicit Reset uses the same
-// dynamic-document preference and factory proportions as its base, including
-// after reloading the named workspace from disk.
+// Reset a reloaded named workspace using its base layout proportions and dynamic document preference.
 func TestNamedWorkspaceResetInheritsAuthoringFactory(t *testing.T) {
 	root := t.TempDir()
 	makeWorkspace := func() *Workspace {

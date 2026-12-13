@@ -65,8 +65,7 @@ func paletteSession(t *testing.T) *edit.Session {
 	}
 	sc := d.Scene()
 	s.App.Context().Select(sc.ID(sc.Find(sc.Root(), "Player")))
-	// The popover crop includes its shadow over the underlying Scene and
-	// Console. Select the captured workspace state independently of its defaults.
+	// The popover crop includes its shadow over the underlying Scene and Console.
 	s.App.Workspace().Show(workspace.Console)
 	s.Step()
 	return s

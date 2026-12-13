@@ -85,7 +85,6 @@ type Bridge struct {
 	// docResults caps docs_search; the MCP server reads it off the main thread.
 	docResults atomic.Int64
 	// panelGeneration revokes queued work from a cancelled panel conversation.
-	// External CLI/proxy calls keep their own lifetime and do not use this token.
 	panelGeneration atomic.Uint64
 	// via names the origin of the change being applied, for its Undo step; proxy serves the CLI and outside agents.
 	via   string
@@ -246,8 +245,7 @@ func (b *Bridge) env(s *scene.Scene) mutate.Env {
 	return env
 }
 
-// scene always resolves the editable document. The running Play copy is
-// temporary and can disappear while a proposal is waiting for approval.
+// scene always resolves the editable document. The running Play copy is temporary and can disappear while a proposal is waiting for approval.
 func (b *Bridge) scene(rel string) *document.SceneDocument {
 	return b.ctx.Docs.Find(rel)
 }

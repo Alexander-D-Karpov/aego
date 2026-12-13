@@ -202,8 +202,7 @@ func curvePick(g curveFrame, cv *curve.Curve, st *CurveState, m mathx.Vec2) (int
 	return best, 0
 }
 
-// curveBakePreset retains the shape, including the sharp bounce corners, when
-// the user turns an easing into editable Hermite keys.
+// curveBakePreset retains the shape, including the sharp bounce corners, when the user turns an easing into editable Hermite keys.
 func curveBakePreset(cv *curve.Curve, extra float32) curve.Curve {
 	count := 9
 	if cv.Ease == curve.InElastic || cv.Ease == curve.OutElastic || cv.Ease == curve.InOutElastic {
@@ -295,8 +294,7 @@ func curveMove(cv *curve.Curve, st *CurveState, i int, t, v float32) {
 	if lo <= hi {
 		t = mathx.Clamp(t, lo, hi)
 	} else {
-		// A pre-existing very narrow or invalid interval cannot be made
-		// wider by moving this key; leave its time intact.
+		// A pre-existing very narrow or invalid interval cannot be made wider by moving this key; leave its time intact.
 		t = ks[i].T
 	}
 	ks[i].T, ks[i].V = t, v

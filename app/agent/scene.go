@@ -194,8 +194,7 @@ func (s *Session) sceneAddComp(a Args) (*Output, error) {
 			return nil, err
 		}
 		ops[len(ops)-1].Values = &aetext.Node{Head: "values", Fields: component.Fields}
-		// A preset stores a single component. Validate it on the destination
-		// (and its authored/required components) without touching the live document.
+		// A preset stores a single component. Validate it on the destination (and its authored/required components) without touching the live document.
 		env := s.env()
 		env.Types = doc.Scene.Types()
 		if r := doc.Scene.Resolver(); r != nil {

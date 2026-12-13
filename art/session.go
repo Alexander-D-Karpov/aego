@@ -7,9 +7,7 @@ import (
 	"image"
 )
 
-// HistoryHost makes the same interaction controller usable with the editor's
-// history.History or the standalone Journal. There is never a second active
-// undo stack for a native document.
+// HistoryHost makes the same interaction controller usable with the editor's history.History or the standalone Journal. There is never a second active undo stack for a native document.
 type HistoryHost interface {
 	Exec(*Change) error
 	Undo() error
@@ -143,8 +141,7 @@ func (s *Session) BeginGesture(tool string, p image.Point, b Brush, filled bool)
 	return s.BeginPressureGesture(tool, p, b, filled, 1)
 }
 
-// BlocksDocumentSwitch indicates whether more pointer events will be routed
-// through the active tab. A document-addressed producer owns its original session.
+// BlocksDocumentSwitch indicates whether more pointer events will be routed through the active tab.
 func (s *Session) BlocksDocumentSwitch() bool { return s.draft != nil && !s.gesturePinned }
 
 // BeginPinnedGesture starts a stroke whose remaining input is routed by document ID.
@@ -156,8 +153,7 @@ func (s *Session) BeginPinnedGesture(tool string, p image.Point, b Brush, filled
 	return nil
 }
 
-// BeginPressureGesture starts a gesture with a normalized stylus pressure.
-// A zero or absent sample uses the configured diameter.
+// BeginPressureGesture starts a gesture with a normalized stylus pressure. A zero or absent sample uses the configured diameter.
 func (s *Session) BeginPressureGesture(tool string, p image.Point, b Brush, filled bool, pressure float32) error {
 	if s.draft != nil {
 		return fmt.Errorf("art: a gesture is already active")
@@ -339,8 +335,7 @@ func (s *Session) CancelGesture() {
 	s.shapePoints = 0
 }
 
-// SamplePaint samples the selected layer, frame and channel, not onion skin,
-// reference overlays or the other composited layers.
+// SamplePaint samples the selected layer, frame and channel, not onion skin, reference overlays or the other composited layers.
 func (s *Session) SamplePaint(p image.Point) (Paint, error) {
 	if s.draft != nil {
 		return Paint{}, fmt.Errorf("art: finish or cancel the current gesture")

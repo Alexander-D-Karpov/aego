@@ -73,8 +73,7 @@ func TestInjectedNavigationPolicyCoversEveryBuiltinMapping(t *testing.T) {
 			t.Errorf("reference child of %q = %q, want %q", id, got, want)
 		}
 	}
-	// Without a composition policy, or without a registry, the generic policy
-	// still preserves metadata and gives unknown entries a safe kind icon.
+	// Without a composition policy, or without a registry, the generic policy still preserves metadata and gives unknown entries a safe kind icon.
 	empty := New(regdocs.Assemble(regdocs.Sources{}), nil, nil)
 	if got := empty.entryIcon(regdocs.Entry{ID: "unknown", Kind: regdocs.Page}); got != "help.book" {
 		t.Errorf("empty policy fallback = %q", got)

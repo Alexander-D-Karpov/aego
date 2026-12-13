@@ -160,8 +160,7 @@ func TestTrimArtifactPreservesOriginalCanvasAndConvertsLinearPage(t *testing.T) 
 		t.Fatal(err)
 	}
 	p := (r.Y*page.Width + r.X) * 4
-	// The source is already premultiplied linear .25. Atlas storage encodes it
-	// to sRGB (~137), preserving alpha128 and avoiding another multiplication.
+	// The source is already premultiplied linear .25. Atlas storage encodes it to sRGB (~137), preserving alpha128 and avoiding another multiplication.
 	if page.Format != gpu.TexSRGBA8 || page.Pixels[p] < 136 || page.Pixels[p] > 138 || page.Pixels[p+3] != 128 {
 		t.Fatalf("linear atlas conversion %v", page.Pixels[p:p+4])
 	}

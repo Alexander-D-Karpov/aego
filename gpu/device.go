@@ -54,7 +54,6 @@ type BackbufferReader interface {
 }
 
 // TextureReader reads diagnostic/test subresources: bytes are RGBA8; floats are RGBA float32 from RGBA16F.
-// Rows follow ReadPixels (convert images top-down); public screenshots use display-resolved RGBA8.
 type TextureReader interface {
 	ReadTexturePixels(t TextureHandle, sub TextureSubresource, x, y, w, h int, out []byte) error
 	ReadTexturePixelsFloat(t TextureHandle, sub TextureSubresource, x, y, w, h int, out []float32) error
@@ -63,14 +62,12 @@ type TextureReader interface {
 // RenderTargetValidator checks exact attachment subresources, including real-device framebuffer completeness, before committing an output mode so failed HDR targets can fall back before drawing.
 type RenderTargetValidator interface{ ValidateRenderTarget(PassDesc) error }
 
-// TextureDescriber exposes an owned texture's immutable allocation description
-// without reading GPU memory. Data is always nil; stale handles return false.
+// TextureDescriber exposes an owned texture's immutable allocation description without reading GPU memory.
 type TextureDescriber interface {
 	TextureInfo(TextureHandle) (TextureDesc, bool)
 }
 
-// OmitMismatchedDepth drops only depth for differently sized ordinary 2D base levels, preserving BeginPass behavior.
-// Validate the original color target; never redirect failure to the window. ValidateRenderTarget checks both inputs.
+// OmitMismatchedDepth drops incompatible depth on ordinary 2D targets while preserving color target validation.
 func (p *PassDesc) OmitMismatchedDepth(d TextureDescriber) bool {
 	if p.Target.IsZero() || p.DepthTarget.IsZero() || p.TargetSubresource != (TextureSubresource{}) || p.DepthSubresource != (TextureSubresource{}) {
 		return false
@@ -104,8 +101,7 @@ type BridgeReporter interface {
 	BridgeStats() BridgeStats
 }
 
-// ShaderCompilation is polled on the device's render thread. A false completion
-// never blocks on shader status; Cancel releases an unfinished candidate.
+// ShaderCompilation is polled on the device's render thread. A false completion never blocks on shader status; Cancel releases an unfinished candidate.
 type ShaderCompilation interface {
 	Poll() (ShaderHandle, bool, error)
 	Cancel()
@@ -115,15 +111,13 @@ type AsyncShaderCompiler interface {
 	BeginShaderCompile(ShaderDesc) (ShaderCompilation, error)
 }
 
-// ContextState invalidates pending GPU work as soon as the context is lost, not
-// only when the later context-restored event arrives.
+// ContextState invalidates pending GPU work as soon as the context is lost, not only when the later context-restored event arrives.
 type ContextState interface {
 	ContextGeneration() uint64
 	ContextLost() bool
 }
 
-// UniformMember describes an active linked field. An optimized-out field is not
-// present here; source descriptors remain the authority for material schemas.
+// UniformMember describes an active linked field.
 type UniformMember struct {
 	Name   string
 	Type   string
@@ -140,7 +134,6 @@ type UniformBlockInspector interface {
 }
 
 // ResourceStats counts live logical GPU objects, including restored generations.
-// It is intended for leak checks and profiler displays, not driver memory estimates.
 type ResourceStats struct {
 	Buffers, Textures, Samplers, Shaders, Pipelines, PendingCompiles int
 	Framebuffers                                                     int

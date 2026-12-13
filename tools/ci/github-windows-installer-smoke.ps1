@@ -1,7 +1,6 @@
 $ErrorActionPreference = 'Stop'
 
-# The installer kills processes by executable name and changes HKCU. Never run
-# it on a developer machine or a self-hosted runner.
+# The installer kills processes by executable name and changes HKCU. Never run it on a developer machine or a self-hosted runner.
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or
     $env:GITHUB_SERVER_URL -ne 'https://github.com') {
     throw 'Installer smoke is restricted to an ephemeral GitHub-hosted runner.'
@@ -35,8 +34,7 @@ $rawKind = if ($rawPresent) { $envKey.GetValueKind('Path') } else { [Microsoft.W
 $pathScript = Join-Path $env:GITHUB_WORKSPACE 'tools\release\windows\path.ps1'
 $testDir = Join-Path $env:RUNNER_TEMP "aego-path-test's"
 try {
-    # The runner is ephemeral. Exercise the actual registry adapter before the
-    # installer, including empty segments, external edits and an existing entry.
+    # The runner is ephemeral. Exercise the actual registry adapter before the installer, including empty segments, external edits and an existing entry.
     $fixture = 'C:\Tools;;%LOCALAPPDATA%\Example;'
     $envKey.SetValue('Path', $fixture, [Microsoft.Win32.RegistryValueKind]::ExpandString)
     & $pathScript -Action Install -Directory $testDir
@@ -63,8 +61,7 @@ try {
 } finally {
     if ($rawPresent) { $envKey.SetValue('Path', $rawBefore, $rawKind) } else { $envKey.DeleteValue('Path', $false) }
     $envKey.Dispose()
-    # The safety check above established that this key did not exist. Refuse
-    # recursive deletion if anything unexpected was created under it.
+    # The safety check above established that this key did not exist. Refuse recursive deletion if anything unexpected was created under it.
     [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKey('Software\Aego', $false)
 }
 $workspace = $env:GITHUB_WORKSPACE

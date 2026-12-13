@@ -12,8 +12,7 @@ import (
 	"aego/ui/widgets"
 )
 
-// Each pane owns only scroll presentation. Tool values and all mutations stay
-// on the active panel's canonical session and history.
+// Each pane owns only scroll presentation. Tool values and all mutations stay on the active panel's canonical session and history.
 func (p *artPanel) partRegion(ui *core.Context, r mathx.Rect, id string, draw func()) {
 	ui.Region(r)
 	defer ui.PopCursor()
@@ -91,8 +90,7 @@ func (p *artPanel) colorPanel(ui *core.Context, r mathx.Rect, editable bool) {
 	})
 }
 
-// Keep grid controls usable at different dock widths, without stretching a
-// single swatch or leaving most of a wide panel unused. All sizes are logical.
+// Keep grid controls usable at different dock widths, without stretching a single swatch or leaving most of a wide panel unused.
 func artGridSize(width float32, count int, preferred, maximum float32) (int, float32) {
 	if width <= 0 || count <= 0 || preferred <= 0 || maximum <= 0 {
 		return 0, 0
@@ -102,8 +100,7 @@ func artGridSize(width float32, count int, preferred, maximum float32) (int, flo
 	return columns, cell
 }
 
-// A picker selection changes view state, not document palette data. In indexed
-// mode only select a matching existing swatch; never remap or overwrite it.
+// A picker selection changes view state, not document palette data. In indexed mode only select a matching existing swatch; never remap or overwrite it.
 func (p *artPanel) setForegroundColor(color mathx.Color, remember bool) {
 	v, session := p.view, p.model.Session
 	v.color = color
@@ -128,8 +125,7 @@ func (v *artView) rememberColor(color art.Color) {
 	}
 }
 
-// Duplicate indexed entries are meaningful. Keep the current index when it
-// already matches rather than silently switching to an identical swatch.
+// Duplicate indexed entries are meaningful. Keep the current index when it already matches rather than silently switching to an identical swatch.
 func artPaletteColorIndex(palette []art.Swatch, color art.Color, preferred int) int {
 	if preferred >= 0 && preferred < len(palette) && palette[preferred].Color == color {
 		return preferred
@@ -194,9 +190,7 @@ func (p *artPanel) addForegroundSwatch() {
 	}
 }
 
-// The dedicated Palette panel uses every available row instead of forcing a
-// one-line page selector. The selected palette index remains the same value
-// used by indexed painting, and right-click selects the background index.
+// The dedicated Palette panel uses every available row instead of forcing a one-line page selector.
 func (p *artPanel) paletteGrid(ui *core.Context, palette []art.Swatch) {
 	cur, v := ui.Cursor(), p.view
 	columns, width := artGridSize(cur.W, len(palette), max(24, ui.Theme.RowHeight*1.2), max(36, ui.Theme.RowHeight*1.8))

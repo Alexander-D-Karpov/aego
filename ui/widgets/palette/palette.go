@@ -354,8 +354,7 @@ func (p *Palette) toggle(i int, rowH float32) {
 		if r.kind == rowCategory && r.label == c {
 			p.sel = j
 			if p.Open[c] {
-				// Put the opened category at the top when possible. VirtualList
-				// clamps this at the end of the list on the next draw.
+				// Put the opened category at the top when possible. VirtualList clamps this at the end of the list on the next draw.
 				scroll = float32(j) * rowH
 			}
 			break

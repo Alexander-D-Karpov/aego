@@ -15,8 +15,7 @@ export async function installReleaseHashes(page) {
             const response = await original.apply(this, args);
             const key = new URL(response.url).pathname;
             if (response.ok && ["/game.wasm", "/data/manifest.aetext"].includes(key)) {
-                // DevTools can evict a large WASM body by the time boot completes.
-                // Hash a clone of the very response consumed by the game loader.
+                // DevTools can evict a large WASM body by the time boot completes. Hash a clone of the very response consumed by the game loader.
                 hashes[key] = response.clone().arrayBuffer().then(async buffer => {
                     const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));
                     return Array.from(hash, n => n.toString(16).padStart(2, "0")).join("");

@@ -118,8 +118,7 @@ func TestSavedArtReimportsWithoutFileWatcher(t *testing.T) {
 		t.Fatalf("Save reported an import error: %s", notice.Text)
 	}
 
-	// The tablet edits the same open document and receives its save receipt
-	// only after the changed source and generated texture are visible on disk.
+	// The tablet edits the same open document and receives its save receipt only after the changed source and generated texture are visible on disk.
 	provider := editorArtProvider{app: a}
 	h := remote.NewHost(provider, provider.SaveRemoteSnapshot)
 	dev, err := h.PairDevice(h.IssuePairingNonce(), "Tablet", remote.Permissions{CanDraw: true, CanSave: true})
@@ -222,8 +221,7 @@ func TestSavedPresetReimportsAndReportsIncompleteBatch(t *testing.T) {
 	if err != nil || !bytes.Contains(compiled, []byte("rate=2")) {
 		t.Fatalf("saved preset artifact is stale: %q, %v", compiled, err)
 	}
-	// The text editor can save arbitrary content. Both a parser failure and an
-	// unstable empty source must be visible rather than silently appearing current.
+	// The text editor can save arbitrary content. Both a parser failure and an unstable empty source must be visible rather than silently appearing current.
 	doc.Code.ReplaceSnapshot([]byte("not a preset"), false)
 	if err := ed.Docs.SaveScript(doc); err != nil {
 		t.Fatal(err)

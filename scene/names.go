@@ -218,9 +218,7 @@ func (s *Scene) Path(h NodeHandle) string {
 	return sb.String()
 }
 
-// PrepareRenames validates exact names for a single owner-thread publication.
-// Apply must follow a successful revision check without intervening mutations.
-// Call the returned notifier after all participating owners have committed.
+// PrepareRenames validates names for one owner-thread commit. Recheck revision before Apply and notify after all commits.
 func (s *Scene) PrepareRenames(nodes []NodeHandle, name string) (apply func() func(), ok bool) {
 	events := make([]Event, 0, len(nodes))
 	parents := make(map[NodeHandle]bool, len(nodes))

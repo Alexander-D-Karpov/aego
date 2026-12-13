@@ -18,9 +18,7 @@ import (
 func csp(m buildManifest, p string, docs bool) string {
 	common := "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; "
 	if docs || strings.HasPrefix(p, "docs/") {
-		// Firefox checks a sandboxed iframe's blob download against the
-		// parent's frame-src. Permit local blob URLs without admitting another
-		// network origin; form submission and script policies stay restricted.
+		// Firefox checks a sandboxed iframe's blob download against the parent's frame-src.
 		return common + "frame-src " + m.AppOrigin + " blob:; frame-ancestors 'none'"
 	}
 	if strings.HasPrefix(p, "embed/") {
@@ -180,8 +178,7 @@ func serve(dir, addr, docsAddr string) error {
 	return <-errc
 }
 
-// httpCheck verifies bytes actually served over HTTP. There are no upload,
-// telemetry or authentication endpoints. Redirects are always rejected.
+// httpCheck verifies bytes actually served over HTTP.
 func httpCheck(ctx context.Context, base, dir, expected string) (map[string]any, error) {
 	m, hash, e := verify(dir, expected)
 	if e != nil {

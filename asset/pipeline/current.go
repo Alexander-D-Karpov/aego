@@ -6,8 +6,7 @@ import (
 	"aego/core/ids"
 )
 
-// VerifyCurrent checks source and settings against the last successful import key without changing state.
-// Strict export uses it when last-good artifacts may outlive invalid source; generated atlas pages require all source members to be current.
+// VerifyCurrent checks the source and settings against the last successful import key before strict export.
 func (p *Pipeline) VerifyCurrent(id ids.AssetID) error {
 	p.mu.RLock()
 	defer p.mu.RUnlock()

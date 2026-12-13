@@ -78,8 +78,7 @@ try {
         assert.equal(ack.undoCount,count);
         if (kind === "save") assert.equal(ack.dirty,false);
     }
-    // Browsers report zero pressure on pen release. The final moved point
-    // must retain the last contact pressure instead of expanding the brush.
+    // Browsers report zero pressure on pen release. The final moved point must retain the last contact pressure instead of expanding the brush.
     pressures.length = 0;
     const penEnd = command("stroke-end");
     await page.locator("#cv").evaluate(canvas => {

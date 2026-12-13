@@ -177,7 +177,6 @@ func (t *Time) SetBarrier(on bool) {
 }
 
 // UnclampedDelta is the last real frame interval before applying this world's budget.
-// Hosts pass it to nested worlds so each clock applies its own clamp and deadlines.
 func (t *Time) UnclampedDelta() float64 { return t.lastReal }
 
 func (t *Time) Monotonic() float64 {
@@ -244,8 +243,7 @@ func (t *Time) StepFrame() {
 	}
 }
 
-// RequestHitstop applies a timed scale override. Overlapping requests use the lowest scale.
-// It returns zero if the duration is invalid or all slots have active owners.
+// RequestHitstop applies a timed scale override.
 func (t *Time) RequestHitstop(owner string, scale, duration float64) HitstopToken {
 	if duration <= 0 || math.IsNaN(duration) || math.IsInf(duration, 0) {
 		return 0

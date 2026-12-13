@@ -1,6 +1,4 @@
-// Main-thread half of the audio Worker transport. It owns one Worker and one
-// outstanding RPC. The caller owns the mixer and startup/RPC deadlines, applies
-// batches before acking them and handles failures.
+// Main-thread half of the audio Worker transport. It owns one Worker and one outstanding RPC. The caller owns the mixer and startup/RPC deadlines, applies batches before acking them and handles failures.
 'use strict';
 
 (() => {
@@ -53,10 +51,7 @@
             }
         }
 
-        // Until the worker reports ready, the second channel endpoint stays on
-        // this thread and the AudioWorklet remains usable by the local backend.
-        // Once attachment is attempted, failure is conservatively fatal: the
-        // caller must recreate the output rather than guess whether it arrived.
+        // Keep local audio until the worker is ready and recreate the output if channel attachment fails.
         start({module, node, input, block, target, data, index}) {
             if (this.state !== 'new' || !node || !node.port || typeof node.port.postMessage !== 'function' ||
                 typeof input !== 'string') throw new Error('invalid audio worker startup');
@@ -128,8 +123,7 @@
             return ++this.serial;
         }
 
-        // PCM is copied before transfer; neither a detached ArrayBuffer nor a
-        // later producer write can change the acknowledged source data.
+        // PCM is copied before transfer; neither a detached ArrayBuffer nor a later producer write can change the acknowledged source data.
         send(op, input, pcm, offset) {
             if (typeof input !== 'string' || input.length > MAX_JSON ||
                 (!(Number.isInteger(op) && op >= 2 && op <= 14 && op !== 10) && op !== 'memory-chunk') ||
@@ -151,9 +145,7 @@
             return id;
         }
 
-        // A quiet mixer can advance once per game frame. Keep the bounded
-        // integer on the JS side instead of allocating a Go JSON string for
-        // every skip; send() retains the same ordering and failure handling.
+        // A quiet mixer can advance once per game frame.
         skip(frames) {
             if (!Number.isInteger(frames) || frames < 0 || frames > 1 << 20) {
                 throw new Error('invalid audio worker skip');
@@ -161,8 +153,7 @@
             return this.send(11, frames === 0 ? '{}' : `{"frames":${frames}}`);
         }
 
-        // Completion means the worklet has discarded the old queue and the
-        // Worker has stopped refilling it. Existing worklet statistics remain.
+        // Completion means the worklet has discarded the old queue and the Worker has stopped refilling it. Existing worklet statistics remain.
         quiesce() {
             const id = this.nextID();
             this.pending = {id};
@@ -182,8 +173,7 @@
             return id;
         }
 
-        // Disconnect the old worklet first. The caller must serialize this
-        // operation with commands and retain the same live mixer and Worker.
+        // Disconnect the old worklet first. The caller must serialize this operation with commands and retain the same live mixer and Worker.
         rebind({node, block, target, data, index, rate, quiet = false}) {
             if (!node || node === this.node || !node.port || typeof node.port.postMessage !== 'function') {
                 throw new Error('invalid audio output rebind');
@@ -225,8 +215,7 @@
         }
     }
 
-    // The page loads this before Go starts. Failure leaves the existing local
-    // backend available; no mixer or output ownership has been transferred.
+    // The page loads this before Go starts. Failure leaves the existing local backend available; no mixer or output ownership has been transferred.
     async function prepareAudioWorker(reactorURL, workerURL, timeoutMS = 8000) {
         if (typeof Worker !== 'function' || typeof WebAssembly !== 'object' || typeof WebAssembly.compile !== 'function' ||
             typeof AbortController !== 'function' || !Number.isSafeInteger(timeoutMS) || timeoutMS <= 0 || timeoutMS > 60000) return null;
@@ -243,8 +232,7 @@
                 timer = setTimeout(() => { controller.abort(); reject(new Error('audio reactor timed out')); }, timeoutMS);
             });
             const load = async () => {
-                // No cross-origin redirects, credentials in URLs, or opaque
-                // responses may expand the page's Worker trust boundary.
+                // No cross-origin redirects, credentials in URLs, or opaque responses may expand the page's Worker trust boundary.
                 const response = await fetch(reactor.href, {signal:controller.signal, mode:'same-origin', redirect:'error'});
                 if (!response.ok) throw new Error(`audio reactor HTTP ${response.status}`);
                 if (response.redirected || (response.url && new URL(response.url).origin !== location.origin)) {

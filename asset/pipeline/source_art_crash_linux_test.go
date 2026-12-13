@@ -25,9 +25,7 @@ import (
 	"aego/project"
 )
 
-// This importer validates real source encodings but deliberately does not
-// replace the production Art/animation importers. It isolates the filesystem
-// journal from renderer and texture preparation in these crash tests.
+// This importer validates real source encodings but deliberately does not replace the production Art/animation importers.
 type artJournalImporter struct{ fakeImporter }
 
 func (*artJournalImporter) Extensions() []string { return []string{".aeart", ".aeanim", ".txt"} }
@@ -202,8 +200,7 @@ func newArtJournalFixture(t *testing.T) artJournalFixture {
 		meta.Settings["journal_probe"] = aetext.Ident("after")
 		f.after[name] = WriteMeta(meta)
 	}
-	// 41 distinct publication points: two real sources, their sidecars, and
-	// 37 independently journaled files. Other existing sidecars are guards.
+	// 41 distinct publication points: two real sources, their sidecars, and 37 independently journaled files.
 	order := []string{paths[0], paths[1], paths[0] + MetaSuffix, paths[1] + MetaSuffix}
 	order = append(order, paths[2:]...)
 	for _, rel := range order {
@@ -330,8 +327,7 @@ func verifyArtJournalGeneration(t *testing.T, f artJournalFixture, committed boo
 			if after, ok := f.after[rel]; ok {
 				want = after
 			}
-			// The source resolver canonically updates this sidecar's revision;
-			// validate the resulting structured metadata below instead.
+			// The source resolver canonically updates this sidecar's revision; validate the resulting structured metadata below instead.
 			if rel == "assets/hero.aeart"+MetaSuffix {
 				continue
 			}
@@ -400,9 +396,7 @@ func verifyArtJournalGeneration(t *testing.T, f artJournalFixture, committed boo
 	}
 }
 
-// Each subtest kills a separate process after a different actual file
-// publication. These 41 points cover one phase, not every journal phase or a
-// power loss, and are deliberately not counted as complete crash acceptance.
+// Each subtest kills a separate process after a different actual file publication.
 func TestArtMultiFileJournalSIGKILLPublicationPoints(t *testing.T) {
 	for i := range 41 {
 		t.Run(fmt.Sprintf("file-%02d", i+1), func(t *testing.T) {

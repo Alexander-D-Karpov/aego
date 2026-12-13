@@ -8,9 +8,7 @@ import (
 	"testing"
 )
 
-// Compile from a separate working directory, using the real installer and PATH
-// helper. In particular, Windows makensis rejects mixed path separators even
-// when the same script compiles with the Linux version of makensis.
+// Compile from a separate working directory, using the real installer and PATH helper.
 func TestNSISPackagesPathHelper(t *testing.T) {
 	makensis, err := exec.LookPath("makensis")
 	if err != nil {

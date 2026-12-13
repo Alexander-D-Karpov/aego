@@ -27,7 +27,6 @@ import (
 )
 
 // These commands are presentation adapters over the shared Art operations.
-// A delayed dialog is tied to the same open document, selection and revision.
 func (p *artPanel) askArtValues(title string, fields, values []string, apply func([]string) error) {
 	model, doc, docs, pl := p.model, p.doc, p.ctx.Docs, p.ctx.Pipeline
 	s := model.Session
@@ -82,8 +81,7 @@ const (
 	artActionsDocument
 )
 
-// Independent dock panels expose the same commands against the same document;
-// the combined legacy panel retains all four menus in their original order.
+// Independent dock panels expose the same commands against the same document; the combined legacy panel retains all four menus in their original order.
 func (p *artPanel) authoringActionsFor(ui *core.Context, editable bool, groups artActionGroups) {
 	cur, s := ui.Cursor(), p.model.Session
 	info := s.Info()
@@ -357,8 +355,7 @@ func artExportLocation(doc *document.AssetDocument, suffix string) (string, stri
 	return path.Dir(doc.Path), strings.TrimSuffix(path.Base(doc.Path), path.Ext(doc.Path)) + suffix
 }
 
-// Interchange deliberately does not replace the current Aego source. Plain
-// Aseprite files do not yet carry its stable identities or all surface data.
+// Interchange deliberately does not replace the current Aego source.
 func (p *artPanel) askAsepriteExport() {
 	model, doc, docs, pl, project := p.model, p.doc, p.ctx.Docs, p.ctx.Pipeline, p.ctx.Project
 	if model == nil || docs == nil || pl == nil || model.PendingRecovery {
@@ -427,8 +424,7 @@ func (p *artPanel) askAsepriteExport() {
 							return fmt.Errorf("%s", i18n.Tr("editor.art.aseprite_export_open_target", "Close the open destination or its metadata before exporting."))
 						}
 					}
-					// No importer or sidecar is installed by this interchange export.
-					// Both a new file and absence of an orphan sidecar are guarded.
+					// No importer or sidecar is installed by this interchange export. Both a new file and absence of an orphan sidecar are guarded.
 					edits := []pipeline.SourceEdit{
 						{Path: name, After: data, Auxiliary: true},
 						{Path: name + pipeline.MetaSuffix, ReadOnlyGuard: true},
@@ -542,8 +538,7 @@ func (p *artPanel) askSaveAs() {
 								return
 							}
 						}
-						// The normal save checks the original BinarySource generation,
-						// marks this same history saved and emits its usual import event.
+						// The normal save checks the original BinarySource generation, marks this same history saved and emits its usual import event.
 						p.report(model.Save())
 						p.view.refresh = true
 					},
@@ -572,8 +567,7 @@ func (p *artPanel) askSaveAs() {
 				})
 				if err == nil {
 					ed.ApplyBatch(batch)
-					// The copy or confirmed target is a separate identity; the
-					// original dirty document and its consumers remain open.
+					// The copy or confirmed target is a separate identity; the original dirty document and its consumers remain open.
 					_, err = ed.OpenAssetPath(target.path)
 				}
 				p.report(err)
@@ -583,8 +577,7 @@ func (p *artPanel) askSaveAs() {
 	})
 }
 
-// Export is a new, independently editable bundle. The same pipeline transaction
-// publishes PNG, frame metadata and the engine's existing .aeanim atomically.
+// Export is a new, independently editable bundle.
 func (p *artPanel) exportTo(target, format string) error {
 	if p.model.Session.Info().Gesture {
 		return fmt.Errorf("art: finish or cancel the gesture before export")

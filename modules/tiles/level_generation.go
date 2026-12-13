@@ -8,8 +8,7 @@ import (
 	"aego/scene/sceneio"
 )
 
-// Generate only explicitly requested fields. Source overrides are merged on the
-// worker. Saved instance edits are restored later at the activation boundary.
+// Generate only explicitly requested fields. Source overrides are merged on the worker. Saved instance edits are restored later at the activation boundary.
 func prepareLevelScene(ctx context.Context, raw []byte) (*sceneio.PreparedScene, error) {
 	const maxRegionCells = 1 << 20
 	remaining := maxRegionCells

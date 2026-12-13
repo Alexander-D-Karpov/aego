@@ -58,9 +58,7 @@ type btCursor struct {
 	active bool
 }
 
-// A yielded composite resumes at the first unfinished child. Traversal into a
-// suspended composite was already charged when it began; each leaf tick costs
-// one step, including ticks of a long-running action.
+// A yielded composite resumes at the first unfinished child.
 func (c *btCursor) tick(ctx *BTContext, children []BTNode, stop BTStatus) BTStatus {
 	for c.next < len(children) {
 		child := children[c.next]

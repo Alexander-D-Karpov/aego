@@ -179,8 +179,7 @@ func (p *Panel) Input() string {
 	return p.input
 }
 
-// Recheck starts a fresh availability generation. An older probe may finish, but
-// its private buffered channel can no longer change the selected provider's state.
+// Recheck starts a fresh availability generation.
 func (p *Panel) Recheck() {
 	p.ver, p.verErr = "", nil
 	p.checking = false
@@ -916,8 +915,7 @@ func (p *Panel) pastCard(id int) *block {
 	return nil
 }
 
-// Position the action below a narrow composer so the draft uses the whole
-// dock width. Wide composers keep a single-height button beside the last row.
+// Position the action below a narrow composer so the draft uses the whole dock width.
 func (p *Panel) composerBoxes(ui *core.Context, width, height float32, label string, busy bool) (field, button, stop mathx.Rect) {
 	button.W = min(width, ui.TextSize(label).X+24)
 	button.H = ui.Theme.RowHeight
@@ -1088,8 +1086,7 @@ func (p *Panel) openMentions(ui *core.Context) {
 		p.pal.Open[i18n.Tr("editor.agent.mention_assets", "Assets")] = true
 	}
 	p.pal.Show(ui)
-	// The composer's text event belongs to the trigger, not to the search.
-	// Transfer focus now and draw the picker on the next frame.
+	// The composer's text event belongs to the trigger, not to the search. Transfer focus now and draw the picker on the next frame.
 	ui.SetFocus(p.pal.SearchID())
 	p.mentionOpened = ui.Frame()
 }

@@ -11,8 +11,7 @@ import sys
 import affected_packages
 
 
-# These are advisory starting points, not a complete dependency graph. Unknown
-# files, build inputs and toolchain changes must fall back to the complete CI.
+# These are advisory starting points, not a complete dependency graph. Unknown files, build inputs and toolchain changes must fall back to the complete CI.
 RULES = {
     'ci-infrastructure': ('ci-infrastructure-test', 'ci-full'),
     'go': (),

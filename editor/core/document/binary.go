@@ -12,9 +12,7 @@ import (
 	"aego/core/errs"
 )
 
-// BinarySource tracks disk ownership for an existing AssetDocument. It does not
-// own pixels, tabs or history. Structured editors use it instead of bypassing
-// the Manager, coercing a ZIP into ScriptDocument, or writing dirty files directly.
+// BinarySource tracks disk ownership for an existing AssetDocument.
 type BinarySource struct {
 	manager *Manager
 	doc     *AssetDocument
@@ -58,8 +56,7 @@ func (s *BinarySource) Check() error {
 	return nil
 }
 
-// Commit is called by art.Document.Publish on the UI thread. It intentionally
-// does not emit callbacks under the art document lock. NotifySaved is separate.
+// Commit is called by art.Document.Publish on the UI thread.
 func (s *BinarySource) Commit(data []byte) error {
 	if !s.doc.Capabilities.Has(EditSource) {
 		return fmt.Errorf("source is read-only")
@@ -103,8 +100,7 @@ func (m *Manager) WriteAssetRecovery(d *AssetDocument) error {
 	return m.writeRecoveryFile(name, data)
 }
 
-// TrackRestoredAssetRecovery remembers the exact copy the user chose to
-// restore, so subsequent discard/save never removes a different recovery.
+// TrackRestoredAssetRecovery remembers the exact copy the user chose to restore, so subsequent discard/save never removes a different recovery.
 func (m *Manager) TrackRestoredAssetRecovery(d *AssetDocument, data []byte) {
 	m.trackRecovery(m.assetRecoveryPath(d), data)
 }

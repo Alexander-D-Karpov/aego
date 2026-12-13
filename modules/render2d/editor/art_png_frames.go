@@ -18,8 +18,7 @@ import (
 	"aego/engine/i18n"
 )
 
-// This is a separate, explicitly confirmed conversion; the existing whole-PNG
-// copy remains available. It cannot transfer the original scene's AssetRefs.
+// This is a separate, explicitly confirmed conversion; the existing whole-PNG copy remains available. It cannot transfer the original scene's AssetRefs.
 func askPNGFramesArtCopy(ed *context.Editor, doc *document.AssetDocument) error {
 	if !canCopyPNGToArt(ed, doc) || doc.Metadata == nil {
 		return fmt.Errorf("%s", i18n.Tr("editor.art.png_frames_no_metadata", "A project PNG with saved slice metadata is required."))
@@ -37,8 +36,7 @@ func askPNGFramesArtCopy(ed *context.Editor, doc *document.AssetDocument) error 
 	if beforePNG == nil || beforeMeta == nil {
 		return fmt.Errorf("%s", i18n.Tr("editor.art.png_frames_no_metadata", "A project PNG with saved slice metadata is required."))
 	}
-	// Code documents normalize line endings; compare their actual content to the
-	// saved sidecar without changing either file.
+	// Code documents normalize line endings; compare their actual content to the saved sidecar without changing either file.
 	normalized := bytes.ReplaceAll(bytes.ReplaceAll(beforeMeta, []byte("\r\n"), []byte("\n")), []byte("\r"), []byte("\n"))
 	if metadata.Dirty() || metadata.Conflict || !bytes.Equal(normalized, metadata.Code.Bytes()) {
 		return fmt.Errorf("%s", i18n.Tr("editor.art.png_frames_save_metadata", "Save or resolve the image metadata before copying its slices."))
@@ -108,8 +106,7 @@ func askPNGFramesArtCopy(ed *context.Editor, doc *document.AssetDocument) error 
 			fail(err)
 			return
 		}
-		// Strict guards keep both original files unchanged even if another
-		// importer tries to normalize the PNG sidecar during this operation.
+		// Strict guards keep both original files unchanged even if another importer tries to normalize the PNG sidecar during this operation.
 		edits = append(edits,
 			pipeline.SourceEdit{Path: sourcePath, Before: beforePNG, After: beforePNG, ReadOnlyGuard: true},
 			pipeline.SourceEdit{Path: sourcePath + pipeline.MetaSuffix, Before: beforeMeta, After: beforeMeta, ReadOnlyGuard: true})
@@ -128,8 +125,7 @@ func askPNGFramesArtCopy(ed *context.Editor, doc *document.AssetDocument) error 
 			fail(err)
 		}
 	}
-	// A full confirmation is separate from the path prompt: Confirm wraps and
-	// scrolls long translated messages, whereas prompt labels are one line.
+	// A full confirmation is separate from the path prompt: Confirm wraps and scrolls long translated messages, whereas prompt labels are one line.
 	ed.Ask(context.Question{
 		Title:   i18n.Tr("editor.art.png_frames_copy", "Create animation from PNG slices…"),
 		Message: i18n.Tr("editor.art.png_frames_notice", "Creates a separate .aeart from saved slices in metadata order. Choose one duration for all frames. Only color pixels are copied: frame names, IDs, pivots, normal/height/emission channels, materials and existing animations are not transferred. Original PNG, metadata and scene references stay unchanged; assign the new resources explicitly."),

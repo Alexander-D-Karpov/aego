@@ -17,8 +17,7 @@ import (
 	"aego/ui/widgets"
 )
 
-// These drive the real picker with synthetic input. They do not replace a
-// screenshot or physical OS/GPU acceptance test.
+// These drive the real picker with synthetic input. They do not replace a screenshot or physical OS/GPU acceptance test.
 type artAlphaHarness struct {
 	p           *artPanel
 	ui          *core.Context
@@ -43,8 +42,7 @@ func newArtAlphaHarness(t *testing.T, width float32, light bool) *artAlphaHarnes
 	ui.SetFont(font)
 	h := &artAlphaHarness{p: p, ui: ui, state: &input.State{}, area: mathx.Rect{W: width, H: 900}}
 	h.clip = h.area
-	// Measure the layout through the same label/field primitives as the full
-	// picker, then drive the actual colorPicker in subsequent frames.
+	// Measure the layout through the same label/field primitives as the full picker, then drive the actual colorPicker in subsequent frames.
 	ui.Begin(h.state, mathx.Vec2{X: width, Y: h.area.H}, 1)
 	ui.Region(h.area)
 	cur := ui.Cursor()
@@ -151,8 +149,7 @@ func TestArtAlphaPickerResponsiveAndClipped(t *testing.T) {
 				if got := artColorBytes(h.p.view.color); got != (art.Color{R: 41, G: 102, B: 183, A: 255}) {
 					t.Fatalf("right click changed the wrong color: %+v", got)
 				}
-				// A clipped-off part cannot start a drag, but an existing drag
-				// continues outside the visible region until release.
+				// A clipped-off part cannot start a drag, but an existing drag continues outside the visible region until release.
 				h.clip = mathx.Rect{X: h.bar.X + h.bar.W/2, Y: h.bar.Y, W: h.bar.W / 2, H: h.bar.H}
 				h.click(h.position(0))
 				if got := artColorBytes(h.p.view.color).A; got != 255 {
@@ -180,8 +177,7 @@ func TestArtAlphaPickerInScrolledColorPanel(t *testing.T) {
 					h.p.colorPanel(h.ui, area, true)
 					h.ui.End()
 				}
-				// Let the actual panel measure its scrollable content and reserve
-				// the scrollbar before calculating the visible control positions.
+				// Let the actual panel measure its scrollable content and reserve the scrollbar before calculating the visible control positions.
 				draw()
 				draw()
 				scroll := h.p.view.partScroll["art.color"]
@@ -278,8 +274,7 @@ func TestArtAlphaPickerQuickClickAfterNumberEdit(t *testing.T) {
 	h.state.ApplyText([]byte("31"))
 	h.draw()
 
-	// SDL may deliver a press and release in the same frame. An older number
-	// edit must not be committed in the next frame over this track click.
+	// SDL may deliver a press and release in the same frame. An older number edit must not be committed in the next frame over this track click.
 	at := h.position(210)
 	h.state.BeginFrame()
 	h.state.ApplyMouseDown(at, input.MouseLeft)

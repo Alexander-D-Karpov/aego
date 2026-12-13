@@ -202,7 +202,6 @@ func (s *Sampler) sample(d Dimensions, x, y, z float64) (float32, error) {
 }
 
 // Cell indices and fractions are validated separately before rounding their sum.
-// At MaxCell a valid fraction close to one can round the position up to 2^31.
 func (s *Sampler) samplePosition(d Dimensions, x, y, z float64) (float32, error) {
 	if s.count == 0 || s.config.Dimensions != d {
 		return 0, ErrDimensions

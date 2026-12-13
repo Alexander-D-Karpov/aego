@@ -1,5 +1,4 @@
-// Package artsource prepares editable art using Aego's existing texture and
-// animation codecs. It does not introduce a new runtime resource format.
+// Package artsource prepares editable art using Aego's existing texture and animation codecs.
 package artsource
 
 import (
@@ -35,7 +34,6 @@ func (*Importer) Defaults() pipeline.Settings { return asset.TextureDefaults() }
 func (*Importer) SourceEditLimit() int64      { return art.DefaultLimits().MaxFileBytes }
 
 // SubName addresses immutable entity IDs, never frame positions or tag names.
-// Reordering frames, renaming tags and repainting therefore preserve AssetRefs.
 func FrameName(frame art.ID, channel art.Channel) string {
 	return "frame_" + string(frame) + "_" + string(channel)
 }
@@ -211,8 +209,7 @@ func (*Importer) Import(ctx *pipeline.ImportContext) (*pipeline.Result, error) {
 			bytes := asset.EncodeRegion(region)
 			result.Subs = append(result.Subs, pipeline.SubResult{ID: id, Name: name, Kind: asset.ArtSpriteRegion, Deps: deps, Artifacts: []pipeline.Produced{{Kind: asset.ArtSpriteRegion, Data: bytes}}})
 			if ch == art.Albedo && i == 0 {
-				// A SpriteRenderer assigned to the source shows its first frame,
-				// not the entire sheet; existing source AssetID remains unchanged.
+				// A SpriteRenderer assigned to the source shows its first frame, not the entire sheet; existing source AssetID remains unchanged.
 				result.Artifacts = append(result.Artifacts, pipeline.Produced{Kind: asset.ArtSpriteRegion, Name: ctx.ID.String() + ".aereg", Data: bytes})
 			}
 		}
@@ -249,8 +246,7 @@ func (*Importer) Import(ctx *pipeline.ImportContext) (*pipeline.Result, error) {
 	return result, nil
 }
 
-// ClipText uses the engine's codec and variable-duration step keys. The tag
-// order is expanded once, so Ping-pong never doubles its endpoint holds.
+// ClipText uses the engine's codec and variable-duration step keys. The tag order is expanded once, so Ping-pong never doubles its endpoint holds.
 func ClipText(snapshot *art.Snapshot, tag art.ID, frames map[art.ID]ids.AssetID) ([]byte, error) {
 	if snapshot == nil {
 		return nil, fmt.Errorf("artsource: snapshot required")

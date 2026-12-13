@@ -7,8 +7,7 @@ import (
 	"aego/format/aetext"
 )
 
-// writeSize mirrors aetext.Write's byte count so deeply indented or escaped
-// untrusted metadata is rejected before the writer allocates its output.
+// writeSize mirrors aetext.Write's byte count so deeply indented or escaped untrusted metadata is rejected before the writer allocates its output.
 func writeSize(root *aetext.Node, limit int64) (int64, error) {
 	b := outputBudget{limit: limit}
 	if err := b.node(root, 0); err != nil {

@@ -6,7 +6,6 @@ import (
 )
 
 // OcclusionSource publishes authored shadow contours in owner-local coordinates.
-// The visitor may stop when the active frame's point or contour budget is full.
 const OcclusionSourceID = "shapes2d.occlusion"
 
 type OcclusionSource interface {

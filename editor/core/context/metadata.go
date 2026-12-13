@@ -14,8 +14,7 @@ import (
 	"aego/vfs"
 )
 
-// A candidate contains the complete working metadata snapshot, so only the
-// latest pending snapshot is useful. There is one worker plus one pending job.
+// A candidate contains the complete working metadata snapshot, so only the latest pending snapshot is useful.
 const (
 	maxMetadataRequests       = 1
 	metadataRestoreRetryDelay = 1.0
@@ -57,8 +56,7 @@ type metadataCoordinator struct {
 	rollbackAfter  float64
 	unsubscribe    func()
 	files          vfs.FS
-	// Scheduling and CPU preparation are independent of GPU publication. Tests
-	// drive these seams to finish old jobs after newer edits/context loss.
+	// Scheduling and CPU preparation are independent of GPU publication.
 	submit, onMain func(func())
 	build          func(*metadataRequest) (*pipeline.Batch, vfs.FS, error)
 	device         func() (uint64, bool)
@@ -106,8 +104,7 @@ func (e *Editor) metadataService() *metadataCoordinator {
 				return
 			}
 			delete(q.tracked, ev.Doc)
-			// Closing/discarding a working document restores saved artifacts;
-			// an old pending edit may never publish after its document closes.
+			// Closing/discarding a working document restores saved artifacts; an old pending edit may never publish after its document closes.
 			if err := e.queueMetadata(d, true); err != nil {
 				q.next++
 				q.retry = &metadataRequest{doc: d, asset: d.Asset, restore: true}
@@ -241,8 +238,7 @@ func (e *Editor) metadataCurrent(q *metadataCoordinator, r *metadataRequest) boo
 	}
 	d := e.Docs.AssetDocument(r.asset)
 	if r.restore {
-		// A newly reopened clean view can observe the restored saved generation.
-		// A changed/saved replacement document must prepare its own candidate.
+		// A newly reopened clean view can observe the restored saved generation. A changed/saved replacement document must prepare its own candidate.
 		return d == nil || (d.Metadata != nil && !d.Metadata.Conflict && d.Metadata.SavedEdits == 0)
 	}
 	return d == r.doc && d.Path == r.path && d.Metadata == r.metadata && !r.metadata.Conflict &&
@@ -389,8 +385,7 @@ func (e *Editor) PollAssetPreviews() {
 	}
 }
 
-// If reimporting a discarded document fails, release the entire private texture generation and restore the pipeline's last validated artifacts.
-// Never change source or dirty journals; partial rollback loses private VFS dependencies.
+// Failed reimport must restore the whole validated generation without touching sources or dirty journals.
 func (e *Editor) restoreSavedMetadata(q *metadataCoordinator, cause error) error {
 	device, lost := e.metadataDevice()
 	deferRetry := func() {
@@ -440,8 +435,7 @@ func (e *Editor) restoreSavedMetadata(q *metadataCoordinator, cause error) error
 	return fmt.Errorf("%s", message)
 }
 
-// CloseAssetPreviews cancels publication before engine shutdown drains jobs.
-// Immutable CPU work may finish, but it cannot touch a closed device/document.
+// CloseAssetPreviews cancels publication before engine shutdown drains jobs. Immutable CPU work may finish, but it cannot touch a closed device/document.
 func (e *Editor) CloseAssetPreviews() {
 	if q := e.metadata; q != nil {
 		q.closed = true

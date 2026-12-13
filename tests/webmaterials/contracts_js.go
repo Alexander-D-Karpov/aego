@@ -13,8 +13,7 @@ import (
 	"aego/render/view"
 )
 
-// These assertions deliberately exercise the actual linked WebGL programs.
-// Schema/CPU unit tests alone cannot establish driver sampler or block bindings.
+// These assertions deliberately exercise the actual linked WebGL programs. Schema/CPU unit tests alone cannot establish driver sampler or block bindings.
 func (g *rig) contractChecks(out *report) {
 	unused := g.material("unused")
 	unused.Set("Unused", [4]float32{.9})

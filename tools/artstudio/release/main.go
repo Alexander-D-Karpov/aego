@@ -1,6 +1,4 @@
-// Asset Studio artifact builder and static release tooling. This command is
-// independent of the desktop editor and docs generator; it reuses the existing
-// Go/WASM entrypoint and never reimplements authoring algorithms.
+// Build Asset Studio releases from the shared Go/WASM entry point.
 package main
 
 import (

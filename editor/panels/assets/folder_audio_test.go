@@ -109,8 +109,7 @@ func TestFolderAudioPreviewOnlyUsesReadyWaveform(t *testing.T) {
 	if q.Busy() {
 		t.Fatal("an already rendered folder started another waveform job")
 	}
-	// A changed source must not make a folder display stale waveform data or
-	// start decoding it again until the actual tile is opened.
+	// A changed source must not make a folder display stale waveform data or start decoding it again until the actual tile is opened.
 	write(0.25)
 	importAll()
 	if stale := thumbs.CachedPeaks(id, waveCols); len(stale) != 0 {

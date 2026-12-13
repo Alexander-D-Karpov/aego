@@ -394,8 +394,7 @@ func (v *imageState) surface(ed *context.Editor, d *document.AssetDocument) imag
 			for _, channel := range []string{"normal", "emission"} {
 				ref, explicit, _ := asset.TextureChannel(v.meta, id, channel)
 				if channel == "normal" && !explicit {
-					// A frame's independently mapped height source may supply its
-					// normal. Whole-sheet UVs never substitute for a frame mapping.
+					// A frame's independently mapped height source may supply its normal. Whole-sheet UVs never substitute for a frame mapping.
 					ref, explicit, _ = asset.TextureChannel(v.meta, id, "height")
 				}
 				if !explicit {

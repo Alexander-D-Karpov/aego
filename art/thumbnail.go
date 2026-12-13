@@ -5,10 +5,7 @@ import (
 	"image"
 )
 
-// Thumbnail samples a layer (or isolated group) using the same CPU color and
-// blend rules as the canvas. It never allocates or decodes a full-size frame.
-// Visibility of the selected layer is ignored so hidden layers remain visible
-// in the layer list; visibility of children and reference policy are respected.
+// Thumbnail samples the canvas compositor with the selected layer visible, respecting child visibility and reference policy.
 func (d *Document) Thumbnail(layer, frame ID, o RenderOptions, size int) (*image.NRGBA, error) {
 	if size < 1 || size > 256 {
 		return nil, ErrLimit

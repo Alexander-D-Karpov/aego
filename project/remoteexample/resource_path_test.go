@@ -2,9 +2,7 @@ package remoteexample
 
 import "testing"
 
-// The producer and the receiving validator must agree on the same path policy.
-// Otherwise an example could be published successfully but rejected by clients,
-// or a publisher could bypass the restrictions enforced on downloaded files.
+// Use the same path checks when publishing and installing examples.
 func TestResourcePolicyMatchesProducerAndManifest(t *testing.T) {
 	const origin = "https://examples.test"
 	const manifestURL = origin + "/manifest.json"

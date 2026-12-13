@@ -6,8 +6,7 @@ import (
 	"testing"
 )
 
-// windowsPathComponent checks names in the Git tree, not the host filesystem:
-// Windows cannot even check out a tree containing these names.
+// windowsPathComponent checks names in the Git tree, not the host filesystem: Windows cannot even check out a tree containing these names.
 func windowsPathComponent(name string) bool {
 	if name == "" || strings.HasSuffix(name, ".") || strings.HasSuffix(name, " ") {
 		return false

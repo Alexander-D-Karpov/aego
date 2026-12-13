@@ -24,8 +24,7 @@ func (g Grid) shape() (n int, local float64, err error) {
 	return g.Width * g.Height, local, nil
 }
 
-// ValidateGrid checks both ends of every transformed axis before a consumer
-// starts a tiled or time-sliced fill. Depth is used only for a 3D sampler.
+// ValidateGrid checks both ends of every transformed axis before a consumer starts a tiled or time-sliced fill. Depth is used only for a 3D sampler.
 func (s *Sampler) ValidateGrid(g Grid, depth Axis) error {
 	_, local, err := g.shape()
 	if err != nil {

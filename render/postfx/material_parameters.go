@@ -32,8 +32,7 @@ func MaterialField(m *material.Material, name string) (Field, bool) {
 	return f, true
 }
 
-// MaterialBlock overlays this effect's settings on the shared material's
-// current uniform block. Rebuilding the bytes also picks up live material edits.
+// MaterialBlock overlays this effect's settings on the shared material's current uniform block.
 func (p *Pass) MaterialBlock(dst []byte) ([]byte, error) {
 	m := p.Material
 	if m == nil || m.Shader() == nil || m.Shader().Schema == nil {

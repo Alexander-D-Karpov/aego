@@ -47,8 +47,7 @@ func (p *Panel) render() {
 	f.End()
 }
 
-// The fixed runner chooses the correct target after extraction; drawing the
-// grid earlier on the display target would lose it in an additive HDR scene.
+// The fixed runner chooses the correct target after extraction; drawing the grid earlier on the display target would lose it in an additive HDR scene.
 func (p *Panel) drawFixedBackdrop(f *render.ViewFrame) {
 	if !p.d.Tools.Grid {
 		return

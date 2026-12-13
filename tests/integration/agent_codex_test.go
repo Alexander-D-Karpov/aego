@@ -411,8 +411,7 @@ func TestExplainQuickActionReadsDirtySceneAndScriptWithoutWriting(t *testing.T) 
 	p.Recheck()
 	s.App.Workspace().Focus("agent")
 	s.App.Workspace().ToggleMaximize("agent")
-	// Agent is visible in the default layout, so ExplainRect may still describe
-	// the previous, non-maximized frame until the new layout is drawn.
+	// Agent is visible in the default layout, so ExplainRect may still describe the previous, non-maximized frame until the new layout is drawn.
 	s.Step()
 	stepUntil(t, s, func() bool { return p.ExplainRect().W > 0 })
 	clickTile(t, s, center(p.ExplainRect()), 0)
@@ -452,8 +451,7 @@ func TestExplainQuickActionReadsDirtySceneAndScriptWithoutWriting(t *testing.T) 
 	if !script.Dirty() {
 		t.Fatal("reading the document discarded its unsaved status")
 	}
-	// Positive control: with automatic saving enabled, the editor saves the same buffer
-	// at its normal idle deadline even when there is no agent turn.
+	// Positive control: with automatic saving enabled, the editor saves the same buffer at its normal idle deadline even when there is no agent turn.
 	code.Autosave = true
 	now := s.Engine.Platform().Now()
 	code.Tick(now)

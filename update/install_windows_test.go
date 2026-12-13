@@ -13,8 +13,7 @@ import (
 
 const setupMarker = "\nAEGO_UPDATE_TEST_SETUP_VERSION="
 
-// The test binary doubles as a real executable installer, so the Windows
-// update path can run without a shell script or an external compiler.
+// The test binary doubles as a real executable installer, so the Windows update path can run without a shell script or an external compiler.
 func TestMain(m *testing.M) {
 	if os.Getenv("AEGO_UPDATE_TEST_SETUP") != "1" {
 		os.Exit(m.Run())

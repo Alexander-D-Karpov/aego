@@ -28,9 +28,7 @@ import (
 	"aego/scene/frame"
 )
 
-// A transparent-tinted caster is invisible to the camera but still casts its
-// alpha shadow. Pixel differences therefore come from the Lit receiver/shadow,
-// not from merely repainting the caster sprite over the background.
+// A transparent-tinted caster is invisible to the camera but still casts its alpha shadow.
 func TestArtWorkingAlphaShadowNative(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -178,9 +176,7 @@ func TestArtWorkingAlphaShadowNative(t *testing.T) {
 	read := func(name string) ([]byte, []mathx.Vec2) {
 		t.Helper()
 		ws.Focus(workspace.Scene)
-		// Opening an Art asset switches workspaces and restores the previously
-		// maximized Scene View. Compare the same actual view and target size on
-		// every capture rather than an old target against the new docked view.
+		// Opening an Art asset switches workspaces and restores the previously maximized Scene View.
 		if ws.Tree.Maximized() != workspace.Scene && !ws.ToggleMaximize(workspace.Scene) {
 			t.Fatal("cannot maximize Scene View for shadow capture")
 		}

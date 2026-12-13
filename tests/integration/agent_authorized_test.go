@@ -121,7 +121,6 @@ func TestAuthorizedAgentExplainsActiveProjectAndCapturesGame(t *testing.T) {
 }
 
 // Codex streams an answer as separate deltas, which can split a node name.
-// Reassemble each message independently instead of searching individual chunks.
 func transcriptHasText(entries []agentui.Entry, want string) bool {
 	parts := map[string]string{}
 	for _, e := range entries {

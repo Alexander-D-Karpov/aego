@@ -1,5 +1,4 @@
-// Package tryassets prepares documentation resources at build time. Browser
-// sessions decode AETB and use the ordinary loader; they never import sources.
+// Package tryassets prepares documentation resources at build time. Browser sessions decode AETB and use the ordinary loader; they never import sources.
 package tryassets
 
 import (
@@ -34,8 +33,7 @@ import (
 	"aego/render/shaderx"
 )
 
-// Prepare imports a bounded source project copied to an isolated temporary
-// directory. Existing .meta IDs are mandatory and the source tree is read-only.
+// Prepare imports a bounded source project copied to an isolated temporary directory. Existing .meta IDs are mandatory and the source tree is read-only.
 func Prepare(source string) ([]byte, error) {
 	root, err := filepath.Abs(source)
 	if err != nil {
@@ -201,8 +199,7 @@ func Prepare(source string) ([]byte, error) {
 	return trybundle.Encode(&bundle)
 }
 
-// Generate writes or verifies X.aetry next to X.assets. A fresh import in check
-// mode detects source/meta, importer, ABI and embedded shader changes.
+// Generate writes or verifies X.aetry next to X.assets.
 func Generate(source string, check bool) (string, error) {
 	if !strings.HasSuffix(source, ".assets") {
 		return "", fmt.Errorf("try source project must end in .assets")

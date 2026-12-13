@@ -346,8 +346,7 @@ func TestLinkedPNGRejectsExternalSourceAndBrokenMappings(t *testing.T) {
 			case "slicing changed":
 				ctx.Meta.Subs = ctx.Meta.Subs[:1]
 			case "slicing rectangles exchanged":
-				// The IDs and rectangle sizes remain valid, but accepting this
-				// would silently paint each authored frame into the other region.
+				// The IDs and rectangle sizes remain valid, but accepting this would silently paint each authored frame into the other region.
 				ctx.Meta.Subs[0].Rect, ctx.Meta.Subs[1].Rect = ctx.Meta.Subs[1].Rect, ctx.Meta.Subs[0].Rect
 			case "duplicate mapping":
 				values := ctx.Meta.Settings["art_frames"]
@@ -385,8 +384,7 @@ func TestLinkedPNGGeometryGuardAllowsReorderAndRecognizesLegacyLinks(t *testing.
 	if err != nil || link == nil || link.LayoutSHA256 == "" {
 		t.Fatalf("new link has no geometry guard: %+v, %v", link, err)
 	}
-	// Reordering, renaming and pivot edits do not change a region's rectangle
-	// or identity. They must not invalidate the authoring-frame mapping.
+	// Reordering, renaming and pivot edits do not change a region's rectangle or identity. They must not invalidate the authoring-frame mapping.
 	ctx.Meta.Subs[0], ctx.Meta.Subs[1] = ctx.Meta.Subs[1], ctx.Meta.Subs[0]
 	ctx.Meta.Subs[0].Name = "renamed"
 	ctx.Meta.Subs[0].Pivot, ctx.Meta.Subs[0].HasPivot = [2]float32{0.1, 0.8}, true
@@ -396,8 +394,7 @@ func TestLinkedPNGGeometryGuardAllowsReorderAndRecognizesLegacyLinks(t *testing.
 	if link, err := TextureLinkOf(ctx.Meta); err != nil || link.LayoutSHA256 == "" {
 		t.Fatalf("non-geometric metadata edit invalidated the link: %+v, %v", link, err)
 	}
-	// Existing projects may contain pre-guard metadata. Reading it is retained
-	// for compatibility, but an absent fingerprint is not presented as guarded.
+	// Existing projects may contain pre-guard metadata.
 	delete(ctx.Meta.Settings, "art_source_layout_sha256")
 	legacy, err := TextureLinkOf(ctx.Meta)
 	if err != nil || legacy == nil || legacy.LayoutSHA256 != "" {

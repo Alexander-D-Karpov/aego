@@ -44,8 +44,7 @@ func pivotContractRegion(t *testing.T, result *pipeline.Result, root, id ids.Ass
 	return nil, nil
 }
 
-// PNG pivots are relative to each source rectangle; generated Art regions use
-// the full Art canvas. Unchanged fractional PNG metadata must not be quantized.
+// PNG pivots are relative to each source rectangle; generated Art regions use the full Art canvas. Unchanged fractional PNG metadata must not be quantized.
 func TestLinkedPivotCoordinateContract(t *testing.T) {
 	for _, tc := range []struct {
 		name       string

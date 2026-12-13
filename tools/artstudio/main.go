@@ -1,6 +1,4 @@
 // Art Studio development host and deterministic headless replay.
-// This does not replace the engine CLI; it provides a separately lazy-loaded
-// browser entrypoint for integration with the existing documentation build.
 package main
 
 import (
@@ -58,8 +56,7 @@ func run() error {
 	return server.Serve(listener)
 }
 
-// staticHandler serves only the explicit build outputs. It has no write/upload
-// endpoint, and does not expose directory listings or unrelated working files.
+// staticHandler serves only the explicit build outputs.
 func staticHandler(dir string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host := r.Host

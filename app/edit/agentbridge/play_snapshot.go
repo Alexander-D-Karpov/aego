@@ -15,8 +15,7 @@ import (
 	"aego/project"
 )
 
-// Only authoring inputs enter the temporary project. The isolated run imports
-// its own artifacts; it cannot overwrite the editor's index or last-good data.
+// Only authoring inputs enter the temporary project. The isolated run imports its own artifacts; it cannot overwrite the editor's index or last-good data.
 func (b *Bridge) playOverlay() map[string][]byte {
 	out := make(map[string][]byte)
 	for _, d := range b.ctx.Docs.Scripts() {

@@ -18,8 +18,7 @@ import (
 	"aego/scene/mutate"
 )
 
-// The aqueduct experiments operate on the selected editable layer. Its current
-// history and source document also back Undo, Redo and the project download.
+// The aqueduct experiments operate on the selected editable layer.
 func (a *App) tileAuthor(operation string) error {
 	d := a.session.Doc()
 	selected := a.session.Selected()

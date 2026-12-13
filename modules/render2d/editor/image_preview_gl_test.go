@@ -95,8 +95,7 @@ func TestImagePreviewLitPixelsAndLifetime(t *testing.T) {
 		t.Fatal("preview Bloom lifetime test did not execute the real PostFX stack")
 	}
 	p.close(ed)
-	// Warm shared renderer resources once; repeated isolated sessions must not
-	// retain old targets, normal candidates or output-scoped lighting textures.
+	// Warm shared renderer resources once; repeated isolated sessions must not retain old targets, normal candidates or output-scoped lighting textures.
 	baseline := resources.ResourceStats().Textures
 	for i := range 30 {
 		p.controls.Lit = true

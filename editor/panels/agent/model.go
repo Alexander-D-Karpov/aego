@@ -142,9 +142,7 @@ func (p *Panel) toolResult(e agentui.Event) {
 			s.label = stepLabel(s)
 			b.dirty()
 			if e.Failed && b.kind == blockSteps {
-				// Collapse only consecutive, identical failed playtests. Distinct
-				// arguments, results, images or intervening activity remain visible;
-				// each call is still recorded separately in the session transcript.
+				// Collapse only consecutive, identical failed playtests.
 				if i == len(p.blocks)-1 && i > 0 && len(b.steps) == 1 && s.tool == "scene_run" && len(e.ImageKeys) == 0 {
 					prev := &p.blocks[i-1]
 					if prev.kind == blockFailed && len(prev.steps) == 1 {
@@ -220,8 +218,7 @@ func (p *Panel) text(s string) {
 	p.push(block{kind: blockText, text: s})
 }
 
-// textEvent preserves streamed text exactly. Item IDs keep interleaved messages
-// separate; a complete item received after its deltas replaces that same block.
+// textEvent preserves streamed text exactly. Item IDs keep interleaved messages separate; a complete item received after its deltas replaces that same block.
 func (p *Panel) textEvent(e agentui.Event) {
 	if !e.Delta && e.MessageID == "" {
 		p.text(e.Text)

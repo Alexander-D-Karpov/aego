@@ -13,8 +13,7 @@ export function neutralCapturePoint(viewport, bounds) {
         throw new Error("invalid Game View or canvas capture bounds");
     }
     const {canvasWidth: w, canvasHeight: h} = viewport;
-    // The surrounding Try stage has rounded, clipped corners; measure this
-    // inset in CSS pixels rather than in the runtime's logical coordinates.
+    // The surrounding Try stage has rounded, clipped corners; measure this inset in CSS pixels rather than in the runtime's logical coordinates.
     const mx = Math.min(12 * w / bounds.width, w / 4), my = Math.min(12 * h / bounds.height, h / 4);
     const corners = [[w - mx, my], [mx, my], [w - mx, h - my], [mx, h - my]];
     const outside = ([x, y]) => x < viewport.x || y < viewport.y ||

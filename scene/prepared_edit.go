@@ -3,7 +3,6 @@ package scene
 import "fmt"
 
 // PreparedEdit holds an isolated editor scene until a source transaction commits.
-// Prepare, Current and Publish all run on the scene owner thread.
 type PreparedEdit struct {
 	scene, draft *Scene
 	revision     uint64
@@ -35,8 +34,7 @@ func (e *PreparedEdit) Current() bool {
 	return e.draft != nil && e.scene.Revision() == e.revision && e.scene.Pending() == 0
 }
 
-// Publish transfers the prepared scene. The caller checks Current immediately
-// before committing and delivers the hierarchy notification after releasing locks.
+// Publish transfers the prepared scene. The caller checks Current immediately before committing and delivers the hierarchy notification after releasing locks.
 func (e *PreparedEdit) Publish() func() {
 	s, d := e.scene, e.draft
 	e.draft = nil

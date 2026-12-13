@@ -24,8 +24,7 @@ func (r *Registry) DocumentView(factory func(*document.AssetDocument) func(*serv
 	})
 }
 
-// DocumentInspector reuses the module's registered asset inspector as a real
-// document view. Opening it does not change the global Inspector selection.
+// DocumentInspector reuses the module's registered asset inspector as a real document view.
 func (r *Registry) DocumentInspector() func(*document.AssetDocument) error {
 	return r.DocumentView(nil)
 }

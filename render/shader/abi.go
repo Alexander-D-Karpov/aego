@@ -244,8 +244,7 @@ func PutView(dst []byte, viewProj *[16]float32, viewport [4]float32, pixelScale,
 	put(dst[80:], pixelScale)
 	put(dst[84:], pixelsPerUnit)
 	put(dst[88:], zoom)
-	// Direct callers retain the offscreen (+Y) convention. The renderer writes
-	// -1 for a normal top-left window viewport, +1 for its flipped offscreen view.
+	// Direct callers retain the offscreen (+Y) convention.
 	put(dst[92:], 1)
 	for i, v := range camera {
 		put(dst[96+4*i:], v)

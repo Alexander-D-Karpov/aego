@@ -140,8 +140,7 @@ func TestRoomRendersAndRotates(t *testing.T) {
 	if q.Y <= 0 || mathx.Abs(q.X) > 1e-6 || mathx.Abs(q.Z) > 1e-6 {
 		t.Fatalf("cube must rotate about +Y: %v", q)
 	}
-	// The first engine frame has zero delta; compare against the analytical
-	// quaternion after the remaining variable updates.
+	// The first engine frame has zero delta; compare against the analytical quaternion after the remaining variable updates.
 	halfAngle := (frames - 1) * speed * roomFrameTime / 2
 	wantY, wantW := math.Sin(halfAngle), math.Cos(halfAngle)
 	if !(math.Abs(float64(q.Y)-wantY) <= 1e-5 && math.Abs(float64(q.W)-wantW) <= 1e-5) {

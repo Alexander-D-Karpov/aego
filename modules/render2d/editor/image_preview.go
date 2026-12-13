@@ -23,8 +23,7 @@ import (
 	"aego/ui/widgets"
 )
 
-// These controls belong to one asset document's presentation. No Scene, Play
-// world or source material participates in this preview session.
+// These controls belong to one asset document's presentation.
 type imagePreviewControls struct {
 	Lit, Normal, Emission, FlipX, FlipY bool
 	Bloom                               bool
@@ -142,7 +141,6 @@ func (p *imagePreview) ensure(ed *context.Editor, w, h int) error {
 }
 
 // candidateRegion uploads immutable CPU candidate bytes on the render thread.
-// WebGL restoration retains these engine-owned bytes; no importer runs there.
 func (p *imagePreview) candidateRegion(ed *context.Editor, pixels *imagePixels, rect [4]int) (texture.Region, error) {
 	if pixels == nil {
 		return texture.Region{}, nil
@@ -247,8 +245,7 @@ func (p *imagePreview) draw(ed *context.Editor, area mathx.Rect, surface imageSu
 		r := ed.Renderer
 		clear := mathx.Color{}
 		if p.controls.Bloom {
-			// The engine's Bloom contract requires an opaque output. Preview it
-			// against a black stage, without changing source alpha or the scene.
+			// The engine's Bloom contract requires an opaque output. Preview it against a black stage, without changing source alpha or the scene.
 			clear.A = 1
 		}
 		f := r.View(view.View{ID: p.viewID, OutputID: p.viewID, Target: target.Texture, DepthTarget: target.Depth,

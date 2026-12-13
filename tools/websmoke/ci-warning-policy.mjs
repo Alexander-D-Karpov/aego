@@ -1,5 +1,4 @@
-// CI may report two known environment-sensitive checks as warnings. The
-// checks still run, and every other failure remains a failure.
+// CI may report two known environment-sensitive checks as warnings. The checks still run, and every other failure remains a failure.
 export function frameLimitOutcome(fps, renderer, warningsEnabled) {
     if (Number.isFinite(fps) && fps >= 26 && fps <= 32) return "pass";
     if (warningsEnabled && Number.isFinite(fps) && fps < 26 && /swiftshader/i.test(renderer)) return "warning";

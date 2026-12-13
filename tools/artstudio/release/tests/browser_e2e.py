@@ -50,15 +50,13 @@ def main() -> int:
     def summary(page):
         return page.evaluate('() => AegoStudioHost.summary()')
     def frame_hashes(page):
-        # History may change the active frame. Compare every frame by stable
-        # ID instead of accidentally comparing different selections.
+        # History may change the active frame. Compare every frame by stable ID instead of accidentally comparing different selections.
         return page.evaluate('''() => {
             const state = JSON.parse(aegoArt.request('{"action":"state"}')).state;
             return state.document.frames.map(frame => [frame.id, aegoArt.hash(frame.id)]);
         }''')
     def document_snapshot(page):
-        # Compare complete serialized source plus every frame/channel, palette,
-        # cel identity/link and duration. Counts alone cannot prove a reset.
+        # Compare complete serialized source plus every frame/channel, palette, cel identity/link and duration. Counts alone cannot prove a reset.
         return page.evaluate('''async () => {
             const result=JSON.parse(aegoArt.request('{"action":"state"}'));
             if(result.error)throw new Error(result.error);
@@ -70,8 +68,7 @@ def main() -> int:
     def assert_reachable(page, selector, samples):
         target=page.locator(selector)
         target.scroll_into_view_if_needed(timeout=10000)
-        # Trial uses the browser's ordinary actionability/hit tests and local
-        # scrolling. No force-click or DOM event substitutes for pointer input.
+        # Trial uses the browser's ordinary actionability/hit tests and local scrolling.
         enabled=target.is_enabled()
         if enabled:
             target.click(trial=True,timeout=10000)
@@ -126,9 +123,7 @@ def main() -> int:
         page.locator('#fg-alpha').press('Tab')
         page.locator('#toggle-side').click()
         assert 'open' not in page.locator('#sidebar').get_attribute('class').split()
-        # On narrow screens Tool Options are a separately opened left dock.
-        # Exercise its real toggle and hit-test the same brush control before
-        # returning to the canvas; do not treat the hidden control as a skip.
+        # On narrow screens Tool Options are a separately opened left dock. Exercise its real toggle and hit-test the same brush control before returning to the canvas; do not treat the hidden control as a skip.
         assert_reachable(page,'#toggle-tools',samples)
         page.locator('#toggle-tools').click()
         assert page.locator('#toggle-tools').get_attribute('aria-expanded') == 'true'
@@ -161,8 +156,7 @@ def main() -> int:
         report['layouts'].append({'surface':surface,'width':width,'samples':samples})
         checked(f'{surface}-{width}px-controls-hit-tested-local-scroll-and-real-authoring')
     def recovery_digests(page):
-        # Observe real IndexedDB bytes without importing them into the active
-        # document or replacing the storage adapter used by the application.
+        # Observe real IndexedDB bytes without importing them into the active document or replacing the storage adapter used by the application.
         return page.evaluate('''async () => Object.fromEntries(await Promise.all(
             (await recoveryStore.list()).map(async record => [record.key, {
                 revision:record.revision,
@@ -171,9 +165,7 @@ def main() -> int:
             }])
         ))''')
     def wait_async_condition(page, predicate, arg, description, timeout_ms=30000):
-        # Playwright's wait_for_function treats a Promise as a truthy return
-        # before its value resolves. Evaluate the real asynchronous result on
-        # each poll; a resolved false must never acknowledge a storage commit.
+        # Playwright's wait_for_function treats a Promise as a truthy return before its value resolves. Evaluate the real asynchronous result on each poll; a resolved false must never acknowledge a storage commit.
         deadline = time.monotonic() + timeout_ms / 1000
         while True:
             result = page.evaluate(predicate, arg)
@@ -220,8 +212,7 @@ def main() -> int:
                 p, args.browser, options,
                 {'viewport':{'width':1440,'height':1000}, 'accept_downloads':True, 'has_touch':True},
                 urls=[app, docs]))
-            # Observe every actual page, including the transferred editor and
-            # each lesson, rather than only the two initially opened tabs.
+            # Observe every actual page, including the transferred editor and each lesson, rather than only the two initially opened tabs.
             def observe_page(opened):
                 opened.on('pageerror', lambda error: report['consoleErrors'].append(str(error)))
                 opened.on('console', lambda message: report['consoleErrors'].append(
@@ -230,8 +221,7 @@ def main() -> int:
                     {'status':response.status, 'url':response.url}) if response.status >= 400 else None)
             context.on('page', observe_page)
             page = context.new_page()
-            # Accept only the explicit reset and the dirty-document unload
-            # confirmation exercised below; do not accept unrelated dialogs.
+            # Accept only the explicit reset and the dirty-document unload confirmation exercised below; do not accept unrelated dialogs.
             page.on('dialog', lambda dialog: dialog.accept() if dialog.type in ('confirm', 'beforeunload') else dialog.dismiss())
             page.goto(app+'editor/?new=sprite&lang=en', wait_until='load')
             page.wait_for_function('() => window.artStudioSurfaceReady === true', timeout=60000)
@@ -246,9 +236,7 @@ def main() -> int:
             source_before_exports = document_snapshot(page)
             exercise_export_controls(page, checked)
             assert document_snapshot(page) == source_before_exports, 'export control presentation changed the editable source'
-            # Theme and language are presentation preferences, never artwork
-            # edits. Exercise both explicit themes, system-following mode and
-            # persistence in another real same-origin page.
+            # Theme and language are presentation preferences, never artwork edits.
             source_before_theme = document_snapshot(page)
             page.locator('#theme').select_option('light')
             assert page.locator('html').get_attribute('data-theme') == 'light'
@@ -306,8 +294,6 @@ def main() -> int:
             assert document_snapshot(page) == source_before_theme, 'theme/language changed the editable source'
             checked('light-dark-auto-theme-localized-persistent-without-artwork-changes')
             # The same Go-owned catalog backs the localized native/web chooser.
-            # Actual creation, editing, download and real GPU draw of every ID
-            # are exercised by the two existing GPU gates.
             catalog = page.evaluate('() => AegoStudioHost.effectTemplates()')
             assert len(catalog) == 8 and {entry['id'] for entry in catalog} == {entry['id'] for entry in manifest['templates']}
             for locale, field in (('en', 'nameEN'), ('ru', 'nameRU')):
@@ -352,8 +338,7 @@ def main() -> int:
             page.locator('#play').click()
             checked('eight-frames-linked-duration-onion-playback')
             pixel_hash = summary(page)['pixelHash']
-            # The integration's download command uses the same Go source bytes;
-            # no fake writer and no call to mark a download as saved.
+            # The integration's download command uses the same Go source bytes; no fake writer and no call to mark a download as saved.
             with page.expect_download() as event:
                 page.locator('#studio-download-source').click()
             saved = args.evidence/'roundtrip.aeart'
@@ -386,9 +371,7 @@ def main() -> int:
             assert summary(page)['pixelHash'] == recovered_hash
             checked('indexeddb-dirty-recovery-after-reload')
             page.screenshot(path=str(args.evidence/'standalone.png'),full_page=True)
-            # Two ordinary same-origin windows may both see the same recovery
-            # snapshot. Restoring it must create separate writable copies, and
-            # closing one document must not remove the other window's backup.
+            # Two ordinary same-origin windows may both see the same recovery snapshot. Restoring it must create separate writable copies, and closing one document must not remove the other window's backup.
             peer = context.new_page()
             peer_dialogs = []
             accept_peer_confirm = {'value': True}
@@ -432,18 +415,13 @@ def main() -> int:
             peer.locator('#restore').click()
             assert summary(peer)['pixelHash'] == peer_hash
             peer.locator('#recovery-choice').select_option(peer_key)
-            # Restore installs the document synchronously, then refreshes the
-            # IndexedDB list asynchronously. is_enabled/is_disabled are only
-            # instantaneous snapshots and can observe the busy guard instead
-            # of the completed restore. Wait for the actual discard action to
-            # become available before checking the restored-source guard.
+            # Wait for the asynchronous IndexedDB refresh after restoring a document before checking controls.
             expect(peer.locator('#dismiss-recovery'), 'Original snapshot has no explicit discard action').to_be_enabled(timeout=30000)
             assert peer.locator('#recovery-choice').input_value() == peer_key
             assert peer.locator('#restore').is_disabled(), 'Same recovery source can be restored repeatedly in one page'
             peer.screenshot(path=str(args.evidence/'independent-recovery.png'),full_page=True)
             checked('same-origin-recovery-copies-remain-independent-through-close-and-reload')
-            # Exercise the real explicit discard, including a rejected
-            # confirmation, without losing the active copy or its history.
+            # Exercise the real explicit discard, including a rejected confirmation, without losing the active copy or its history.
             restored_key = peer.evaluate('() => recoveryKeys.get(AegoStudioHost.summary().handle)')
             assert len({restored_key,peer_key,recovery_source}) == 3
             peer.locator('#hex-color').fill('#31cf72')
@@ -502,8 +480,7 @@ def main() -> int:
             assert frame_hashes(full) == dirty_frames, 'Transferred frame identities or pixels changed'
             assert transferred['dirty'] and summary(frame)['dirty'], 'Transfer must not mark either copy saved'
             checked('iframe-to-full-ack-preserves-dirty-pixels-layers-frames')
-            # Adding the frame was a source edit. Transfer must leave that
-            # document's own undo stack intact and the new copy independent.
+            # Adding the frame was a source edit. Transfer must leave that document's own undo stack intact and the new copy independent.
             assert dirty['frames'] > 1
             frame.locator('#undo').click()
             assert summary(frame)['frames'] == dirty['frames'] - 1
@@ -514,15 +491,12 @@ def main() -> int:
             assert frame_hashes(full) == dirty_frames, 'Source history changed the transferred copy'
             checked('iframe-source-undo-redo-after-transfer')
             doc.locator('[data-action=reset]').click()
-            # Reset crosses the iframe message boundary; the click returns
-            # before the editor has validated and installed the example.
+            # Reset crosses the iframe message boundary; the click returns before the editor has validated and installed the example.
             frame.wait_for_function('(hash) => AegoStudioHost.summary().pixelHash === hash', arg=first_hash, timeout=30000)
             assert summary(frame)['pixelHash'] == first_hash
             assert summary(full)['pixelHash'] == transferred['pixelHash']
             checked('reset-does-not-touch-transferred-document')
-            # The transferred editor is a real popup and can leave the docs
-            # page backgrounded. Bring it forward before capturing evidence,
-            # just as the later narrow-layout captures do.
+            # The transferred editor is a real popup and can leave the docs page backgrounded. Bring it forward before capturing evidence, just as the later narrow-layout captures do.
             doc.bring_to_front()
             doc.screenshot(path=str(args.evidence/'docs-transfer.png'), full_page=True)
             # Load each lesson in both languages, using the one shared artifact.
@@ -569,8 +543,7 @@ def main() -> int:
                         f.locator('#link-frame').click()
                         paint(f)
                         assert summary(f)['linkedImages'] > 0
-                        # The documented condition is a shared cel. Observe it
-                        # while the link exists, before testing independent Unlink.
+                        # The documented condition is a shared cel. Observe it while the link exists, before testing independent Unlink.
                         check_lesson('observed','before-unlink')
                         f.locator('#unlink').click()
                         assert summary(f)['frames'] == start['frames'] + 1
@@ -620,8 +593,7 @@ def main() -> int:
                     f.wait_for_function('(old)=>AegoStudioHost.summary().handle!==old',arg=before_reset_handle,timeout=30000)
                     ready_text={'ru':'Редактор готов. Рисунок остаётся в браузере.',
                                 'en':'Editor ready. Artwork stays in this browser.'}[language]
-                    # This is the real docs-side acknowledgement of reset-example,
-                    # not only a changed editor tab observed before the RPC reply.
+                    # This is the real docs-side acknowledgement of reset-example, not only a changed editor tab observed before the RPC reply.
                     tutorial.wait_for_function('(text)=>document.querySelector(".embed-status").textContent===text',arg=ready_text,timeout=30000)
                     reset_document=document_snapshot(f)
                     assert reset_document==starting_document, (language,lesson,'Reset changed source bytes, frame/channel pixels or document structure')
@@ -648,8 +620,7 @@ def main() -> int:
             manual.close()
             checked('fifteen-manual-chapters-ru-en')
             if args.docs_prefix == 'asset-studio':
-                # Verify links from the real component registry pages, not a
-                # generated placeholder or a second component Try runtime.
+                # Verify links from the real component registry pages, not a generated placeholder or a second component Try runtime.
                 component_lessons = {
                     'engine.SpriteRenderer': 'first-sprite',
                     'animation.AnimationPlayer': 'animation',
@@ -667,9 +638,7 @@ def main() -> int:
                         assert response and response.status == 200, (language, component)
                         assert reference.locator(f'a[href$="/asset-studio/{language}/{lesson}/"]').count() > 0, (language, component, lesson)
                         assert len(reference.frames) == 1, 'Component reference must not eagerly load Studio'
-                    # Existing gendocs pager links omit .html. The docs server
-                    # must resolve these real navigations as the site's nginx
-                    # does, rather than masking 404s in a synthetic page.
+                    # Existing gendocs pager links omit .html. The docs server must resolve these real navigations as the site's nginx does, rather than masking 404s in a synthetic page.
                     reference.goto(docs+f'{prefix}ref/engine.SpriteRenderer.html')
                     href = reference.locator('.pager a.next').get_attribute('href')
                     assert href, (language, 'missing next-page link')
@@ -682,13 +651,11 @@ def main() -> int:
                 checked('real-component-docs-extensionless-navigation')
             else:
                 report['limits'].append('Standalone preview does not contain the real generated component reference pages.')
-            # Firefox can stop producing frames for a background tab while the
-            # 24 lesson pages are exercised; the final capture must render it.
+            # Firefox can stop producing frames for a background tab while the 24 lesson pages are exercised; the final capture must render it.
             for width in (390,320):
                 full.bring_to_front()
                 full.set_viewport_size({'width':width,'height':844})
-                # Retain the old visible assertion, then prove controls really
-                # receive input without scrolling the entire editor off-screen.
+                # Retain the old visible assertion, then prove controls really receive input without scrolling the entire editor off-screen.
                 assert full.locator('#studio-download-source').is_visible()
                 narrow_authoring(full,width,'standalone')
                 full.screenshot(path=str(args.evidence/('narrow.png' if width==390 else 'narrow-320.png')),timeout=30000)
@@ -701,8 +668,6 @@ def main() -> int:
                 doc.bring_to_front()
                 doc.set_viewport_size({'width':width,'height':844})
                 # Bring the editor itself into the documentation viewport.
-                # Chromium's child-frame trial click can scroll its sidebar
-                # without scrolling the parent page to the iframe below it.
                 doc.locator('iframe').scroll_into_view_if_needed(timeout=10000)
                 report['layouts'].append({'surface':'embedded-host','width':width,
                     'parent':doc.evaluate('''() => ({width:innerWidth,height:innerHeight,scrollX,scrollY,
@@ -727,8 +692,7 @@ def main() -> int:
             assert not report['consoleErrors'], report['consoleErrors']
             browsers.close()
             if args.browser == 'firefox':
-                # Use a real browser privacy policy, not an injected fake
-                # IndexedDB, to verify the recovery-unavailable path.
+                # Use a real browser privacy policy, not an injected fake IndexedDB, to verify the recovery-unavailable path.
                 blocked_options = {'headless': True, 'firefox_user_prefs': {'network.cookie.cookieBehavior': 2, 'media.volume_scale': '0.0'}}
                 if os.environ.get('MOZ_DISABLE_CONTENT_SANDBOX') == '1':
                     blocked_options['firefox_user_prefs']['security.sandbox.content.level'] = 0

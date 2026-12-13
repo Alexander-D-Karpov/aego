@@ -173,8 +173,7 @@ func (env *cullPixelEnv) frame(t *testing.T, h *cullPixelHarness, clip mathx.Rec
 	h.p.transcript(ui, h.body, h.track)
 	ui.PopClip()
 	list := ui.End()
-	// The input intentionally contains many offscreen LineNN paragraphs; this
-	// confirms the paired pixels exercise the optimized path, not merely a toggle.
+	// The input intentionally contains many offscreen LineNN paragraphs; this confirms the paired pixels exercise the optimized path, not merely a toggle.
 	lines := len(list.TestDrawnItems(mathx.Rect{W: size.X, H: size.Y}, ui.Font(), "Line", 0, 0))
 	if err := env.r.BeginFrame(env.e.GPU().BeginFrame(cullPixelW, cullPixelH), cullPixelW, cullPixelH, h.scale); err != nil {
 		t.Fatal(err)

@@ -8,8 +8,7 @@ import (
 	"aego/gpu/gl33/gl"
 )
 
-// probeRGBA16F checks framebuffer completeness, values above one, blending, and
-// float readback on this context. A format enum alone is not an HDR capability.
+// probeRGBA16F checks framebuffer completeness, values above one, blending, and float readback on this context.
 func (d *Device) probeRGBA16F() bool {
 	oldTexture := uint32(getInt(gl.TEXTURE_BINDING_2D))
 	oldDraw, oldRead := uint32(getInt(gl.DRAW_FRAMEBUFFER_BINDING)), uint32(getInt(gl.READ_FRAMEBUFFER_BINDING))

@@ -25,7 +25,6 @@ func (r *aeshR) u64() uint64 {
 }
 
 // EncodeMaterial emits a versioned binary semantic document, never source text.
-// Unknown properties remain typed data and can survive a shader migration.
 func EncodeMaterial(d *MaterialDoc) []byte {
 	w := aeshW(append([]byte(nil), materialMagic...))
 	w.u16(materialArtifactVersion)
@@ -208,8 +207,7 @@ func readMaterialValue(r *aeshR, depth int, items *int) aetext.Value {
 	return v
 }
 
-// A lexical nesting guard runs before the generic source parser. Quoted text
-// cannot consume the nesting budget.
+// A lexical nesting guard runs before the generic source parser. Quoted text cannot consume the nesting budget.
 func boundedMaterialSource(src []byte) bool {
 	depth := 0
 	quote := false

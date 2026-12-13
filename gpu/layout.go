@@ -2,8 +2,7 @@ package gpu
 
 import "fmt"
 
-// ValidateVertexLayout checks the complete layout, including engine attributes
-// and material lanes, before any backend creates a VAO.
+// ValidateVertexLayout checks the complete layout, including engine attributes and material lanes, before any backend creates a VAO.
 func ValidateVertexLayout(l VertexLayout, caps Capabilities) error {
 	limit := caps.MaxVertexAttributes
 	if limit <= 0 {

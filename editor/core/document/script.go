@@ -26,8 +26,7 @@ type ScriptDocument struct {
 	Path     string
 	Code     *code.Doc
 	ReadOnly bool
-	// Metadata has explicit Save/Save All. Undo and preview never become an
-	// implicit source write through the code editor's autosave policy.
+	// Metadata has explicit Save/Save All. Undo and preview never become an implicit source write through the code editor's autosave policy.
 	ExplicitSave bool
 	ValidateSave func([]byte) error
 	SavedEdits   uint64
@@ -35,8 +34,7 @@ type ScriptDocument struct {
 	DiskAt       time.Time
 	DiskSize     int64
 	OnDisk       bool
-	// Conflict remains set until the user reloads or explicitly keeps this
-	// buffer. Save and autosave cannot overwrite an unacknowledged disk change.
+	// Conflict remains set until the user reloads or explicitly keeps this buffer. Save and autosave cannot overwrite an unacknowledged disk change.
 	Conflict    bool
 	removedAck  bool
 	diskHash    [32]byte
@@ -44,8 +42,7 @@ type ScriptDocument struct {
 	views       int
 }
 
-// RetainView keeps the shared text journal alive while a Code view is open,
-// even if a material/asset view of the same source closes first.
+// RetainView keeps the shared text journal alive while a Code view is open, even if a material/asset view of the same source closes first.
 func (d *ScriptDocument) RetainView() func() {
 	d.views++
 	live := true
@@ -161,9 +158,7 @@ func (m *Manager) CheckVolatileRecovery() error {
 	return nil
 }
 
-// CheckVolatileSave refuses Save All while an open structured document has
-// unsupported in-memory edits. It does not make multiple file saves atomic.
-// The manager and its callbacks use the owner thread.
+// CheckVolatileSave refuses Save All while an open structured document has unsupported in-memory edits.
 func (m *Manager) CheckVolatileSave() error {
 	if d := m.volatileScript(); d != nil {
 		return volatileSaveError()
@@ -255,9 +250,7 @@ func (m *Manager) SaveScript(d *ScriptDocument) error {
 	if calls != 1 || !written || !current() {
 		return changed()
 	}
-	// A host callback may have introduced structured work after performing the
-	// write. Do not acknowledge or clear recovery for that newer state; the
-	// earlier filesystem write itself cannot be rolled back here.
+	// Preserve newer recovery state created by host callbacks after the disk write.
 	if d.Code.VolatileDirty() || m.relatedVolatile(d) {
 		return volatileSaveError()
 	}
@@ -296,8 +289,7 @@ func (m *Manager) CloseScript(d *ScriptDocument) {
 	}
 }
 
-// DiscardScript is explicit and shared by all views. Hiding a Code tab alone
-// cannot discard its journal now that an asset view can retain the same model.
+// DiscardScript is explicit and shared by all views. Hiding a Code tab alone cannot discard its journal now that an asset view can retain the same model.
 func (m *Manager) DiscardScript(d *ScriptDocument) error {
 	if err := m.reloadScript(d, true); err != nil {
 		if !errors.Is(err, os.ErrNotExist) {
@@ -358,9 +350,7 @@ func (m *Manager) reloadScript(d *ScriptDocument, discardVolatile bool) error {
 	return m.scriptReplaced(d)
 }
 
-// AcceptSavedScript adopts a source transaction already committed to disk. It
-// retains the document history and any recovery file, and refuses a different
-// buffer or postimage. As with other filesystem guards, this is not atomic CAS.
+// AcceptSavedScript adopts a source transaction already committed to disk.
 func (m *Manager) AcceptSavedScript(d *ScriptDocument, before, after []byte) error {
 	if d == nil || m.Script(d.Path) != d || d.ReadOnly || d.Dirty() || d.Conflict ||
 		m.relatedVolatile(d) || !d.OnDisk || !d.diskTracked || sha256.Sum256(before) != d.diskHash ||
@@ -393,8 +383,7 @@ func (m *Manager) AcceptSavedScript(d *ScriptDocument, before, after []byte) err
 	return nil
 }
 
-// The text editor normalizes line endings but the guarded disk checkpoint must
-// continue to describe the exact original file bytes.
+// The text editor normalizes line endings but the guarded disk checkpoint must continue to describe the exact original file bytes.
 func normalizeScriptText(b []byte) []byte {
 	return bytes.ReplaceAll(bytes.ReplaceAll(b, []byte("\r\n"), []byte("\n")), []byte("\r"), []byte("\n"))
 }

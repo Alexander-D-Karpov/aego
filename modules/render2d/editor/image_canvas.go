@@ -64,8 +64,7 @@ func drawImageBackground(ui *core.Context, area mathx.Rect, mode int) {
 	}
 }
 
-// croppedPixels preserves raw bytes. Imported frames are reconstructed in
-// their logical source canvas; Open Atlas is the separate packed-page view.
+// croppedPixels preserves raw bytes. Imported frames are reconstructed in their logical source canvas; Open Atlas is the separate packed-page view.
 func croppedPixels(p *imagePixels, crop [4]int, logical [4]int) (*imagePixels, error) {
 	if p == nil {
 		return nil, nil

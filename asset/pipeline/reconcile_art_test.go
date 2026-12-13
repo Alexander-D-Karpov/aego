@@ -120,8 +120,7 @@ func TestArtMetaAuditAfterCreateSaveWatchAndReopen(t *testing.T) {
 	}
 	assertNoMetaIssues(t, pl)
 
-	// A watcher event scans before reimporting. The file really changed on disk;
-	// strict-current and source preimage guards must still notice that change.
+	// A watcher event scans before reimporting. The file really changed on disk; strict-current and source preimage guards must still notice that change.
 	if _, err := session.Execute(context.Background(), art.Operation{Kind: "duration", DurationMS: 230}); err != nil {
 		t.Fatal(err)
 	}
@@ -209,8 +208,7 @@ func TestArtMetaAuditAfterCreateSaveWatchAndReopen(t *testing.T) {
 		}
 	}
 
-	// Suppressing an inaccurate missing-file message must not accept an
-	// out-of-band sidecar identity change as a valid imported source.
+	// Suppressing an inaccurate missing-file message must not accept an out-of-band sidecar identity change as a valid imported source.
 	meta.ID = ids.NewAssetID()
 	changedMeta := pipeline.WriteMeta(meta)
 	if err := os.WriteFile(full+pipeline.MetaSuffix, changedMeta, 0644); err != nil {

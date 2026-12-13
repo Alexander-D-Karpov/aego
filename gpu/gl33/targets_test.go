@@ -158,8 +158,7 @@ func TestRGBA16FProbeAndReadback(t *testing.T) {
 	if !d.Caps().RGBA16FRenderable {
 		t.Fatal("RGBA16F draw/blend/readback probe failed on actual GL3.3 context")
 	}
-	// Reprobe with non-default state, checking that capability verification does
-	// not contaminate subsequent render passes or binding cache assumptions.
+	// Reprobe with non-default state, checking that capability verification does not contaminate subsequent render passes or binding cache assumptions.
 	gl.Viewport(1, 2, 7, 9)
 	gl.ClearColor(.2, .3, .4, .5)
 	gl.ColorMask(true, false, true, false)

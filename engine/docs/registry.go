@@ -125,11 +125,9 @@ type Entry struct {
 	TryKeys []string `json:",omitempty"`
 	// TryPrefabs are the prefabs next to the try scene, by asset id.
 	TryPrefabs map[string]string `json:",omitempty"`
-	// TryArtifacts contains a bounded AETB payload prepared by the docs build.
-	// JSON encodes it as base64; browser runtimes only decode runtime artifacts.
+	// TryArtifacts contains a bounded AETB payload prepared by the docs build. JSON encodes it as base64; browser runtimes only decode runtime artifacts.
 	TryArtifacts []byte `json:",omitempty"`
-	// TrySource is populated only by Export. Runtime Try sessions retain only
-	// prepared artifacts, while a downloadable example contains real sources.
+	// TrySource is populated only by Export. Runtime Try sessions retain only prepared artifacts, while a downloadable example contains real sources.
 	TrySource *TrySource `json:",omitempty"`
 	Icon      string
 	// EditorOnly pages are shown in the editor's docs panel and left out of the site.
@@ -212,8 +210,7 @@ type Registry struct {
 	groupT     map[string]map[string]string
 	trySeen    map[string]bool
 	trySources map[string]trySourceLocation
-	// The application supplies optional presentation overrides; the registry
-	// and editor remain independent of any particular module's identifiers.
+	// The application supplies optional presentation overrides; the registry and editor remain independent of any particular module's identifiers.
 	navTasks      map[string]string
 	navReferences map[string]string
 }
@@ -309,9 +306,7 @@ func Assemble(src Sources) *Registry {
 	r.codes(src.Diagnose)
 	r.scripts(src.Project, src.Scripts)
 	for _, d := range src.Docs {
-		// A component page may explicitly refer to the same Try scene that is
-		// also discovered by tries(). Read its sidecars once per source, while
-		// still rejecting separate competing contracts in different sources.
+		// A component page may explicitly refer to the same Try scene that is also discovered by tries().
 		r.trySeen = make(map[string]bool)
 		r.pages(d)
 		r.tries(d)
@@ -681,8 +676,7 @@ func (r *Registry) page(owner, file, source string, rec record) {
 			r.documentParams(e, rec.params)
 		}
 		if e.Kind == Page {
-			// A module may document the project section generated from its own
-			// registered settings. A second or unrelated page is still a conflict.
+			// A module may document the project section generated from its own registered settings. A second or unrelated page is still a conflict.
 			if strings.HasPrefix(rec.id, SectionsPrefix) && e.Owner == owner && e.Location.Path == "" {
 				e.Body = joinBody(e.Body, rec.body)
 				e.Location = Location{Path: owner + ":" + file, Line: rec.line, Source: source}
@@ -777,8 +771,7 @@ func (r *Registry) codePage(src module.DocSource, file, source string, rec recor
 
 // checkCodes matches the codes modules declare in Info.Codes with their pages.
 func (r *Registry) checkCodes() {
-	// Renderer/asset diagnostics are emitted below the module layer. Their
-	// documentation belongs to EngineDocs, not to a fake runtime module.
+	// Renderer/asset diagnostics are emitted below the module layer. Their documentation belongs to EngineDocs, not to a fake runtime module.
 	declared := map[string]string{"SHD009": EngineOwner, "MAT004": EngineOwner}
 	for id, mi := range r.mods {
 		for _, c := range mi.Codes {

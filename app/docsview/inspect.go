@@ -21,8 +21,7 @@ import (
 	"aego/schema"
 )
 
-// Inspection is a read-only observation of the running Try world, not the
-// source text or a simulated result. Fields refer to the selected component.
+// Inspection is a read-only observation of the running Try world, not the source text or a simulated result.
 type Inspection struct {
 	Components       []string       `json:"components"`
 	Dependencies     []string       `json:"dependencies"`
@@ -98,10 +97,7 @@ func (a *App) inspectTry(component string, fields, dependencies []string) (*Insp
 		case asset.ArtCtrl:
 			_, resolved = a.loader.Controller(id)
 		case asset.ArtPrefab:
-			// A registered ID or raw bytes alone do not establish that an
-			// instance can be loaded: parse and expand the actual prefab,
-			// including its nested prefab dependencies. Expand preserves
-			// missing nested prefabs as placeholders, so reject those too.
+			// A registered ID or raw bytes alone do not establish that an instance can be loaded: parse and expand the actual prefab, including its nested prefab dependencies.
 			lib := sceneio.NewLibrary(sc.Registry(), a.loader)
 			if source, ok := lib.Prefab(id); ok {
 				tree, _, err := prefab.Expand(lib, source, nil)
@@ -151,8 +147,7 @@ func (a *App) inspectTry(component string, fields, dependencies []string) (*Insp
 		if _, duplicate := out.Observables[observable]; duplicate {
 			return nil, fmt.Errorf("duplicate observable %s", observable)
 		}
-		// Cross-node observations must use that node and its component, never
-		// the selected node handled by the legacy component-specific cases.
+		// Cross-node observations must use that node and its component, never the selected node handled by the legacy component-specific cases.
 		if target != h || targetComponent != component {
 			value, err := a.observeValue(sc, target, targetComponent, field)
 			if err != nil {
@@ -293,8 +288,7 @@ func (a *App) inspectTry(component string, fields, dependencies []string) (*Insp
 	return out, nil
 }
 
-// Resolve the prepared artifact and open its real audio payload. Merely
-// finding an audio ID is not enough evidence that a Try can play the sound.
+// Resolve the prepared artifact and open its real audio payload.
 func validTryAudio(raw []byte) bool {
 	a, err := asset.DecodeAudio(raw)
 	if err != nil || len(a.Data) == 0 || a.Frames <= 0 {

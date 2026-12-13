@@ -344,8 +344,7 @@ func (h *Host) handleState(w http.ResponseWriter, r *http.Request) {
 			"error":              errMsg,
 			"toolState":          h.SyncToolStateFromNative(targetKey),
 		}
-		// The editor's document and tool revisions are captured on the same thread
-		// as its pixels. Polling an idle drawing skips all frame composition.
+		// The editor's document and tool revisions are captured on the same thread as its pixels.
 		if !info.Gesture {
 			key, _ := json.Marshal(respMap)
 			digest := sha256.New()

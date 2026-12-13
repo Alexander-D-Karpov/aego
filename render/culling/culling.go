@@ -11,8 +11,7 @@ func Bounds(d *sprite.Draw, pixelsPerUnit float32) mathx.AABB2 {
 		_, size, origin = d.Geometry(pixelsPerUnit)
 	}
 	if !d.HasLinear && d.Rotation == 0 {
-		// Preserve the common axis-aligned Unlit path. Explicit signed sizes
-		// still need ordered endpoints, unlike the former positive-only test.
+		// Preserve the common axis-aligned Unlit path. Explicit signed sizes still need ordered endpoints, unlike the former positive-only test.
 		x0, y0 := d.Position.X-origin.X*size.X, d.Position.Y-origin.Y*size.Y
 		x1, y1 := x0+size.X, y0+size.Y
 		if size.X < 0 {
@@ -31,8 +30,7 @@ func Bounds(d *sprite.Draw, pixelsPerUnit float32) mathx.AABB2 {
 		}
 		basis = [4]float32{c, s, -s, c}
 	}
-	// Transform center/extents rather than assuming positive scales. This is
-	// exact for affine rectangles, including shear, reflection and zero axes.
+	// Transform center/extents rather than assuming positive scales.
 	cx, cy := (0.5-origin.X)*size.X, (0.5-origin.Y)*size.Y
 	ex, ey := mathx.Abs(size.X)*0.5, mathx.Abs(size.Y)*0.5
 	center := mathx.Vec2{X: d.Position.X + basis[0]*cx + basis[2]*cy, Y: d.Position.Y + basis[1]*cx + basis[3]*cy}

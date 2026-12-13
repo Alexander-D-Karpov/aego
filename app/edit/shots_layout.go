@@ -9,9 +9,7 @@ import (
 	"aego/ui/dock"
 )
 
-// Expand the Inspector for screenshots that document its controls, then restore
-// the split for other screenshots. Fail rather than silently rearrange a layout
-// that does not have the expected dedicated Inspector/Agent split.
+// Expand the Inspector for screenshots that document its controls, then restore the split for other screenshots.
 func expandScreenshotInspector(tree *dock.Tree) (func() error, error) {
 	agent := tree.FindPanel(agentpanel.ID)
 	if agent == 0 {
@@ -55,8 +53,7 @@ func expandScreenshotInspector(tree *dock.Tree) (func() error, error) {
 	}, nil
 }
 
-// Match the status bar's eight-second notice visibility. Errors must not be
-// concealed by waiting for them to expire or by a later informational notice.
+// Match the status bar's eight-second notice visibility. Errors must not be concealed by waiting for them to expire or by a later informational notice.
 func screenshotStatus(notices []context.Notice, now float64) (bool, error) {
 	for _, n := range notices {
 		if n.Level == context.LevelError {

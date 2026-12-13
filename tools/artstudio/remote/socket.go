@@ -22,8 +22,7 @@ type deviceSocket struct {
 	cancel context.CancelFunc
 }
 
-// The art socket serializes commands and their acknowledgements. Pairing and
-// full document snapshots use the same HTTP server. Tokens travel in messages.
+// The art socket serializes commands and their acknowledgements.
 func (h *Host) artSocket(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "GET" || r.Header.Get("Sec-WebSocket-Version") != "13" || !strings.EqualFold(r.Header.Get("Upgrade"), "websocket") {
 		http.Error(w, "websocket upgrade required", http.StatusBadRequest)

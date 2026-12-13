@@ -1,7 +1,6 @@
 package history
 
-// ByteCommand is optional: pixel commands report retained COW data while scene
-// commands keep their established step-count limit. It is not another journal.
+// ByteCommand is optional: pixel commands report retained COW data while scene commands keep their established step-count limit.
 type ByteCommand interface{ HistoryBytes() int64 }
 
 func entryBytes(e entry) int64 {
@@ -14,9 +13,7 @@ func entryBytes(e entry) int64 {
 	return n
 }
 
-// TrimBytes releases oldest undo entries to enforce an authoring memory budget.
-// Call after a completed Exec, never inside a transaction. The closest undo and
-// redo steps are retained. A fresh backing slice releases discarded COW images.
+// TrimBytes frees old entries after Exec while retaining the nearest Undo and Redo steps.
 func (h *History) TrimBytes(limit int64) {
 	if h.tx != nil || limit < 1 {
 		return

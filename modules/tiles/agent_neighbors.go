@@ -39,8 +39,7 @@ func (n *agentNeighborhood) build(agents []NeighborAgent) {
 		}
 	}
 	n.next = slices.Grow(n.next[:0], len(agents))[:len(agents)]
-	// One-based links let an absent cell terminate traversal. Reverse insertion
-	// preserves scene order within each bucket.
+	// One-based links let an absent cell terminate traversal. Reverse insertion preserves scene order within each bucket.
 	for i := len(agents) - 1; i >= 0; i-- {
 		key := n.cell(agents[i].Position)
 		n.next[i], n.heads[key] = n.heads[key], i+1

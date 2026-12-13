@@ -212,8 +212,7 @@ func (p *Panel) invalidate() {
 	p.rev = ^uint64(0)
 }
 
-// DirectoryRefreshes counts completed directory and source-list refreshes.
-// Like the rest of the panel state, it is read on the UI thread.
+// DirectoryRefreshes counts completed directory and source-list refreshes. Like the rest of the panel state, it is read on the UI thread.
 func (p *Panel) DirectoryRefreshes() uint64 {
 	return p.dirRefreshes
 }
@@ -399,8 +398,7 @@ func (p *Panel) press(id ids.AssetID) {
 	default:
 		p.selectOnly(id)
 	}
-	// Keep the current Inspector available as a drop target until this press
-	// is known to be a click. A texture drag must not replace its material.
+	// Keep the current Inspector available as a drop target until this press is known to be a click. A texture drag must not replace its material.
 	p.inspectPending = true
 }
 
@@ -701,8 +699,7 @@ func (p *Panel) assetTile(a *pipeline.AssetInfo, r mathx.Rect) {
 		p.press(a.ID)
 		if ui.DoubleClicked(id) {
 			p.selectOnly(a.ID)
-			// Opening is the final action for a double-click. Do not reveal the
-			// Inspector on release and hide the Assets tab again afterwards.
+			// Opening is the final action for a double-click. Do not reveal the Inspector on release and hide the Assets tab again afterwards.
 			p.pending = ids.AssetID{}
 			p.inspectPending = false
 			p.open(a)
@@ -956,7 +953,6 @@ func (p *Panel) importFiles(files []string, dir string) {
 	created, err := p.d.Files.ImportExternal(files, dir)
 	if err != nil {
 		// A failed import can still leave copied source files in the project.
-		// Show them so the user can inspect or repair them instead of reporting success.
 		p.invalidate()
 		p.d.Notices.Notify(context.LevelError, err.Error())
 		return

@@ -75,9 +75,7 @@ func TestChunkSetUsesLocalCoordinatesAndCanonicalValues(t *testing.T) {
 	}
 }
 
-// The fixture covers a 1000 x 1000 orthogonal grid. Each group of 20
-// consecutive cells contains three occupied cells and four tile variants
-// alternate across the map. Decode includes base64 and layer publication.
+// The fixture covers a 1000 x 1000 orthogonal grid.
 func BenchmarkLayerChunkStorage(b *testing.B) {
 	layer := NewTilemapLayer("terrain", DefaultGridSpec())
 	set := ids.AssetID{Lo: 1}

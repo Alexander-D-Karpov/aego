@@ -41,8 +41,7 @@ func TestShadowArrayRewarmsEveryLayerOncePerContextGeneration(t *testing.T) {
 	if !r.prepareShadowArray(&v, 64, 3) || len(d.validated) != 0 {
 		t.Fatal("steady frame recreated shadow attachments")
 	}
-	// The GPU recreates the underlying texture but preserves its public handle.
-	// A failure on an idle layer must not publish a partially ready generation.
+	// The GPU recreates the underlying texture but preserves its public handle. A failure on an idle layer must not publish a partially ready generation.
 	d.generation++
 	d.reject = 1
 	r.beginLightingFrame()

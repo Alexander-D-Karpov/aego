@@ -8,8 +8,7 @@ import (
 	"aego/asset"
 )
 
-// Source-only scene validation must not treat a partial sprite sheet as a
-// complete generic material texture when native runtime rejects that sampler.
+// Source-only scene validation must not treat a partial sprite sheet as a complete generic material texture when native runtime rejects that sampler.
 func TestAgentSourceMaterialRejectsPartialArtSheet(t *testing.T) {
 	for _, multi := range []bool{false, true} {
 		t.Run(fmt.Sprintf("multi=%v", multi), func(t *testing.T) {

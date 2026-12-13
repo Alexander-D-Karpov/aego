@@ -98,8 +98,7 @@ func (b *baker) route(id ids.AssetID, key prefab.Key, nearest, self bool) (dest,
 	return b.routeInstance(id, n, rest, nearest, self)
 }
 
-// rest is relative to this placement. Added nodes belong to the model that
-// stores the override, while inherited fields belong to the referenced asset.
+// rest is relative to this placement. Added nodes belong to the model that stores the override, while inherited fields belong to the referenced asset.
 func (b *baker) routeInstance(id ids.AssetID, n *prefab.Node, rest string, nearest, self bool) (dest, error) {
 	qid := n.Instance.Prefab
 	q, ok := b.lib.Prefab(qid)

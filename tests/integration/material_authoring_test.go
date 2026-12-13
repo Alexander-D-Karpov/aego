@@ -33,8 +33,7 @@ import (
 	"aego/ui/core"
 )
 
-// Both Create and Add Component are operated exclusively through keyboard
-// events, including the path prompt. No registered action is invoked directly.
+// Both Create and Add Component are operated exclusively through keyboard events, including the path prompt.
 func TestMaterialAndShaderCreationAndOverrideUseKeyboard(t *testing.T) {
 	t.Setenv("AEGO_LANG", "en")
 	s, ctx := openEditor(t)
@@ -102,8 +101,7 @@ func TestMaterialAndShaderCreationAndOverrideUseKeyboard(t *testing.T) {
 	}
 }
 
-// Semantic widget IDs locate controls by moving the real mouse through the
-// visible panel; the test does not duplicate the Inspector's layout arithmetic.
+// Semantic widget IDs locate controls by moving the real mouse through the visible panel; the test does not duplicate the Inspector's layout arithmetic.
 func materialWidgetPoint(t *testing.T, s *edit.Session, id core.ID) mathx.Vec2 {
 	t.Helper()
 	r, ok := s.App.Workspace().Tree.PanelRect(workspace.Inspector)

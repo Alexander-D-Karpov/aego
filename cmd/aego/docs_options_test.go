@@ -8,8 +8,7 @@ import (
 
 func TestDocsCLIRecognizesExampleLicenseAndProductionFlags(t *testing.T) {
 	out := filepath.Join(t.TempDir(), "site")
-	// A valid engine path and a deliberately unknown publication license reach
-	// Env.Build's fail-closed policy (exit1), not an unknown CLI flag (exit2).
+	// A valid engine path and a deliberately unknown publication license reach Env.Build's fail-closed policy (exit1), not an unknown CLI flag (exit2).
 	if code := cmdDocs([]string{"build", "--engine", "../..", "--out", out, "--playground=false", "--examples-license", "NOASSERTION", "--examples-production"}); code != 1 {
 		t.Fatalf("license flags did not reach the publication policy: exit %d", code)
 	}

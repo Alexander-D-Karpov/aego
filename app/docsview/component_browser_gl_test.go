@@ -52,8 +52,7 @@ func startBrowserProcess(ctx context.Context, site, script string) (*browserProc
 }
 
 func (p *browserProcess) call(ctx context.Context, method string, values map[string]any, result any) error {
-	// A single language may need up to 120 seconds to boot; an open request
-	// checks both languages. A wedged subprocess must not hang the entire gate.
+	// A single language may need up to 120 seconds to boot; an open request checks both languages. A wedged subprocess must not hang the entire gate.
 	timeout := 5 * time.Minute
 	if method == "close" {
 		timeout = 30 * time.Second
@@ -65,8 +64,7 @@ func (p *browserProcess) call(ctx context.Context, method string, values map[str
 	}
 	finished := make(chan struct{})
 	stop := context.AfterFunc(ctx, func() {
-		// Close both pipes as well as the process: descendants could otherwise
-		// keep an inherited stdout open and leave Decode blocked indefinitely.
+		// Close both pipes as well as the process: descendants could otherwise keep an inherited stdout open and leave Decode blocked indefinitely.
 		_ = p.cmd.Process.Kill()
 		_ = p.stdin.Close()
 		_ = p.stdout.Close()
@@ -211,8 +209,7 @@ func (p *browserTryInstance) observe(ctx context.Context, args map[string]any) (
 		}
 		observation.Frames = append(observation.Frames, f.Frame)
 	}
-	// Open verified the actual payload on both localized pages against the exact
-	// registry entry before the runtime loaded it. Never trust an HTML label.
+	// Open verified the actual payload on both localized pages against the exact registry entry before the runtime loaded it. Never trust an HTML label.
 	observation.Identity = p.identity
 	return observation, nil
 }
@@ -241,9 +238,7 @@ func (r combinedTryRunner) Open(ctx context.Context, c democheck.Contract, env s
 	return r.browser.Open(ctx, c, env)
 }
 
-// AEGO_TRY_SITE must name a freshly built docs site. Without it this test does
-// not run and does not claim coverage. When provided, the entire public
-// registry must pass all declared environments, not just a selected subset.
+// AEGO_TRY_SITE enables the full registry check against a fresh site. Without it, coverage is unverified.
 func TestComponentContractsAcrossNativeAndChromium(t *testing.T) {
 	initializeTryEvidence(t)
 	site := os.Getenv("AEGO_TRY_SITE")
@@ -262,7 +257,6 @@ func TestComponentContractsAcrossNativeAndChromium(t *testing.T) {
 		script = filepath.Join("..", "..", "tools", "websmoke", "try-contract.mjs")
 	}
 	// Individual requests have bounded deadlines in browserProcess.call.
-	// Leave time to flush the registry report and shut down the browser processes.
 	deadline, ok := t.Deadline()
 	if !ok {
 		deadline = time.Now().Add(2 * time.Hour)
@@ -341,8 +335,7 @@ func TestComponentContractsAcrossNativeAndChromium(t *testing.T) {
 	if bad.Passed() || len(bad.Results) != 1 || len(bad.Results[0].Environments) != 0 {
 		t.Fatalf("false expectations were accepted: %+v", bad)
 	}
-	// A crashed or unavailable browser is not evidence that the negative
-	// assertion worked. Every environment must reject the wrong observation.
+	// A crashed or unavailable browser is not evidence that the negative assertion worked. Every environment must reject the wrong observation.
 	for _, env := range []string{"native", "chromium", "firefox"} {
 		if !slices.ContainsFunc(bad.Results[0].Errors, func(message string) bool {
 			return strings.HasPrefix(message, env+": ") && strings.Contains(message, "unexpected observable")

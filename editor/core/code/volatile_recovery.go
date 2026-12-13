@@ -200,9 +200,7 @@ func volatileJournalDigest(ctx context.Context, data []byte) ([sha256.Size]byte,
 	return digest, nil
 }
 
-// validateVolatileJournal replays both branches from the current state. It
-// checks every record's exact preimage rather than trusting offsets or merely
-// accepting a checksum. Work and intermediate text sizes are bounded.
+// validateVolatileJournal replays both branches from the current state.
 func validateVolatileJournal(ctx context.Context, text, value []byte, selection Selection, undo, redo []group) error {
 	if len(text) > maxVolatileJournalTextBytes || len(value) > maxVolatileBytes ||
 		bytes.IndexByte(text, '\r') >= 0 || bytes.Count(text, newline) >= maxVolatileJournalLines ||
@@ -211,8 +209,7 @@ func validateVolatileJournal(ctx context.Context, text, value []byte, selection 
 		return errVolatileJournal
 	}
 	volatileBytes, records := int64(len(value)), 0
-	// Count a conservative wire budget before scanning or replaying the record
-	// payloads. A live text journal can retain more data than its current text.
+	// Count a conservative wire budget before scanning or replaying the record payloads.
 	wireBytes := int64(len(text)) + int64(len(value)) + 256
 	for _, groups := range [][]group{undo, redo} {
 		for _, g := range groups {
@@ -326,8 +323,7 @@ func replayVolatileRecord(ctx context.Context, text []byte, rec record, undo boo
 		return nil, errVolatileJournal
 	}
 	nextLength := len(text) - len(want) + len(next)
-	// Count line-table work as well as text copies: a small text made almost
-	// entirely of newlines must not allocate an unbounded index during restore.
+	// Count line-table work as well as text copies: a small text made almost entirely of newlines must not allocate an unbounded index during restore.
 	cost := 3*int64(len(text)) + 3*int64(nextLength)
 	if nextLength > maxVolatileJournalTextBytes || cost > *remaining {
 		return nil, errVolatileJournal

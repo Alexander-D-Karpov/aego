@@ -31,8 +31,7 @@ import (
 	"aego/vfs"
 )
 
-// The CPU particle world and asset loader are real; the renderer uses a null
-// device. This is not VFX workspace or visible Game View acceptance.
+// The CPU particle world and asset loader are real; the renderer uses a null device.
 func TestAuthoredFlipbookInActualParticleWorldHeadless(t *testing.T) {
 	d, err := art.New(8, 8, art.RGBA, art.DefaultLimits())
 	if err != nil {

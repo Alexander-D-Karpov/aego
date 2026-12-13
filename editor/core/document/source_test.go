@@ -171,8 +171,7 @@ func TestAcceptSavedScriptRejectsConcurrentWork(t *testing.T) {
 			case "read-only":
 				d.ReadOnly = true
 			case "wrong preimage":
-				// This buffer looks clean and matches the supplied preimage,
-				// but that preimage is not the tracked on-disk generation.
+				// This buffer looks clean and matches the supplied preimage, but that preimage is not the tracked on-disk generation.
 				before = []byte("other preimage\n")
 				d.Code.ReplaceSnapshot(before, false)
 				d.Code.MarkSaved()

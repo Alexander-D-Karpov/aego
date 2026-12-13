@@ -36,9 +36,7 @@ import (
 
 const artCrashReady = "AEGO_ART_RECOVERY_WRITTEN"
 
-// This uses a temporary project and a real headless editor subprocess. The
-// parent kills it after a recovery snapshot has been written, then explicitly
-// requests recovery; it does not simulate a power failure or multi-file save.
+// This uses a temporary project and a real headless editor subprocess.
 func TestArtRecoveryAfterForcedProcessTermination(t *testing.T) {
 	if root := os.Getenv("AEGO_ART_CRASH_TEST_ROOT"); root != "" {
 		artRecoveryCrashChild(t, root)
@@ -100,8 +98,7 @@ func TestArtRecoveryAfterForcedProcessTermination(t *testing.T) {
 			if err := p.Save(); err != nil {
 				t.Fatal(err)
 			}
-			// Represent the last saved editor session, as on reopening a project
-			// after a crash. Recovery must not replace its scene selection.
+			// Represent the last saved editor session, as on reopening a project after a crash. Recovery must not replace its scene selection.
 			editorState := state.Default()
 			editorState.Workspace, editorState.Active = workspace.Art, scenePath
 			editorState.Docs = []state.Doc{{Path: scenePath, Selection: []ids.NodeID{selectedNode}}}
@@ -164,8 +161,7 @@ func TestArtRecoveryAfterForcedProcessTermination(t *testing.T) {
 			if got, err := os.ReadFile(file); err != nil || !bytes.Equal(got, original) {
 				t.Fatal("the unsaved drawing changed the source before recovery")
 			}
-			// An older, unrelated scene recovery may be offered alongside the
-			// Art recovery. It must not become the active scene on restore.
+			// An older, unrelated scene recovery may be offered alongside the Art recovery. It must not become the active scene on restore.
 			const otherScenePath = "scenes/unknown.aescene"
 			otherRecoveryFile := filepath.Join(p.Root, document.RecoveryDir, hex.EncodeToString([]byte(otherScenePath))+document.SceneExt)
 			if err := os.WriteFile(otherRecoveryFile, sceneDisk, 0600); err != nil {
@@ -271,8 +267,7 @@ func TestArtRecoveryAfterForcedProcessTermination(t *testing.T) {
 				if err != nil || img.NRGBAAt(4, 4).R != 255 || img.NRGBAAt(4, 4).A != 255 {
 					t.Fatalf("recovered pixels differ: %v", err)
 				}
-				// Let the real editor's live-source coordinator publish the dirty
-				// generation, not just the in-memory recovery call.
+				// Let the real editor's live-source coordinator publish the dirty generation, not just the in-memory recovery call.
 				deadline := time.Now().Add(8 * time.Second)
 				for doc.WorkingPreview.Applied == 0 && doc.WorkingPreview.Error == "" && time.Now().Before(deadline) {
 					if !s.Step() {

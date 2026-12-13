@@ -66,8 +66,6 @@ func EnglishTitle(td *TypeDescriptor) string {
 }
 
 // SearchNames is shared by the editor creation palette and documentation.
-// Technical IDs, all shipped translations and former display names remain
-// searchable regardless of the active UI language.
 func SearchNames(td *TypeDescriptor) []string {
 	names := []string{td.FullName, EnglishTitle(td)}
 	names = append(names, td.SearchAliases...)

@@ -18,18 +18,15 @@ import (
 	"aego/core/log"
 )
 
-// SourceEdit uses nil for a missing file; the exact prior bytes guard a delayed
-// Apply, Undo or Redo against overwriting somebody else's work.
+// SourceEdit uses nil for a missing file; the exact prior bytes guard a delayed Apply, Undo or Redo against overwriting somebody else's work.
 type SourceEdit struct {
 	Path          string
 	Before, After []byte
-	// ReadOnlyGuard forbids pipeline metadata normalization as well as an
-	// explicit write. Before and After must be identical, including nilness.
+	// ReadOnlyGuard forbids pipeline metadata normalization as well as an explicit write. Before and After must be identical, including nilness.
 	ReadOnlyGuard bool
 	// Fingerprint guards one existing source and its sidecar, requiring ReadOnlyGuard and nil Before/After; no source write or sidecar normalization, and no CAS.
 	Fingerprint *SourceFingerprint
-	// Auxiliary is a non-imported companion that shares the source journal and
-	// history but must not suppress an importer or create an asset identity.
+	// Auxiliary is a non-imported companion that shares the source journal and history but must not suppress an importer or create an asset identity.
 	Auxiliary bool
 }
 
@@ -127,8 +124,7 @@ func (p *Pipeline) sourceBytesWithLimit(root *os.Root, rel string, limit int64) 
 
 func sameSource(a, b []byte) bool { return (a == nil) == (b == nil) && bytes.Equal(a, b) }
 
-// removeSourceTemp checks the last observed identity, metadata and bytes before
-// cleanup. The final remove is not an atomic compare-and-delete.
+// removeSourceTemp checks the last observed identity, metadata and bytes before cleanup.
 func removeSourceTemp(root *os.Root, rel string, owned os.FileInfo, written []byte) error {
 	current, err := root.Lstat(rel)
 	if errors.Is(err, os.ErrNotExist) {
@@ -198,9 +194,7 @@ func (p *Pipeline) ApplySources(edits []SourceEdit, back bool) (*Batch, error) {
 	return p.applySourcesLocked(edits, back, nil)
 }
 
-// ApplyAssetSource imports one existing asset as a recoverable source transaction.
-// The owner check runs under the pipeline lock before writing and after importing.
-// It must only read owner-thread state and must not reenter the pipeline.
+// ApplyAssetSource checks ownership under the pipeline lock before writing and after importing a recoverable change.
 func (p *Pipeline) ApplyAssetSource(id ids.AssetID, edit SourceEdit, ownerCurrent func() bool) (*Batch, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -268,8 +262,7 @@ func (p *Pipeline) applySourcesLocked(edits []SourceEdit, back bool, checkOwner 
 	if fingerprintIndex >= 0 {
 		guard := *edits[fingerprintIndex].Fingerprint
 		edits[fingerprintIndex].Fingerprint = &guard
-		// Capture caller-owned sidecar bytes too; a checkpoint or importer must
-		// not be able to alter the preimage or requested publication in flight.
+		// Capture caller-owned sidecar bytes too; a checkpoint or importer must not be able to alter the preimage or requested publication in flight.
 		for i := range edits {
 			edits[i].Before = bytes.Clone(edits[i].Before)
 			edits[i].After = bytes.Clone(edits[i].After)
@@ -324,8 +317,7 @@ func (p *Pipeline) applySourcesLocked(edits []SourceEdit, back bool, checkOwner 
 		if e.ReadOnlyGuard && !sameSource(e.Before, e.After) {
 			return nil, fmt.Errorf("read-only source guard %s cannot request a write", e.Path)
 		}
-		// Rollback uses the same bounded reader as the preflight guard. Never
-		// publish a value that cannot subsequently be checked and restored.
+		// Rollback uses the same bounded reader as the preflight guard. Never publish a value that cannot subsequently be checked and restored.
 		limit := p.sourceEditLimit(e.Path)
 		if int64(len(e.Before)) > limit || int64(len(e.After)) > limit {
 			return nil, fmt.Errorf("%s exceeds %d bytes", e.Path, limit)
@@ -339,13 +331,7 @@ func (p *Pipeline) applySourcesLocked(edits []SourceEdit, back bool, checkOwner 
 			return nil, fmt.Errorf("%s changed since this edit was prepared", e.Path)
 		}
 	}
-	// Source importers may resolve and persist references in an existing
-	// sidecar even when a caller only edits the source. Include such sidecars
-	// as implicit guards so a failed import can undo our normalization and an
-	// external metadata edit cannot be silently accepted or overwritten. A new
-	// imported source gets its sidecar in this transaction rather than leaving
-	// an untracked sidecar behind if its first import fails.
-	// Clone the slice: callers own their transaction and history entries.
+	// Guard sidecars against concurrent edits and roll back any reference normalization performed during import.
 	for _, e := range edits {
 		was, want := source(e)
 		metaPath := e.Path + MetaSuffix
@@ -405,9 +391,7 @@ func (p *Pipeline) applySourcesLocked(edits []SourceEdit, back bool, checkOwner 
 	if p.sourceTransactionCheckpoint != nil {
 		p.sourceTransactionCheckpoint("prepared", "")
 	}
-	// Import may update the shared index before a later member of the batch
-	// fails. Keep the previous generation so conflicts can fail closed without
-	// reimporting an externally changed file as part of rollback.
+	// Import may update the shared index before a later member of the batch fails.
 	indexBefore := p.index.Clone()
 	p.sourceTransactionMetas = make(map[string][]byte)
 	p.sourceTransactionReadOnlyMetas = make(map[string]bool)
@@ -415,8 +399,7 @@ func (p *Pipeline) applySourcesLocked(edits []SourceEdit, back bool, checkOwner 
 		if strings.HasSuffix(e.Path, MetaSuffix) {
 			_, want := source(e)
 			p.sourceTransactionMetas[e.Path] = want
-			// The explicit sidecar write is allowed, but automatic resolution
-			// during import would add another write outside the guard checks.
+			// The explicit sidecar write is allowed, but automatic resolution during import would add another write outside the guard checks.
 			p.sourceTransactionReadOnlyMetas[e.Path] = e.ReadOnlyGuard || fingerprintIndex >= 0
 		}
 	}
@@ -442,9 +425,7 @@ func (p *Pipeline) applySourcesLocked(edits []SourceEdit, back bool, checkOwner 
 			}
 			return &Batch{}, nil
 		}
-		// A batch includes dependent imports and sub-assets as well as the
-		// explicitly edited sources. Accepting only the main AssetID failures
-		// can publish an incomplete generation while reporting success.
+		// A batch includes dependent imports and sub-assets as well as the explicitly edited sources. Accepting only the main AssetID failures can publish an incomplete generation while reporting success.
 		failed := make([]ids.AssetID, 0, len(b.Failed))
 		for id := range b.Failed {
 			failed = append(failed, id)
@@ -510,8 +491,7 @@ func (p *Pipeline) applySourcesLocked(edits []SourceEdit, back bool, checkOwner 
 				if resolved, tracked := p.sourceTransactionMetas[e.Path]; tracked {
 					expected = resolved
 				}
-				// Even an unchanged metadata guard can be canonicalized by the
-				// resolver. That is our write, not an external modification.
+				// Even an unchanged metadata guard can be canonicalized by the resolver. That is our write, not an external modification.
 				wrote = wrote || !sameSource(expected, was)
 			}
 			got, err := p.sourceBytes(root, e.Path)
@@ -555,10 +535,7 @@ func (p *Pipeline) applySourcesLocked(edits []SourceEdit, back bool, checkOwner 
 			}
 		}
 		if conflict {
-			// A scan/import here can recreate a deleted sidecar or follow a path
-			// replaced by a symlink. Preserve the last index generation instead;
-			// strict export must reject the touched records until they are resolved
-			// and reimported. This is not crash recovery.
+			// Retain the last index after a deletion or symlink swap so strict export detects stale inputs.
 			*p.index = *indexBefore
 			for _, e := range edits {
 				rel := strings.TrimSuffix(e.Path, MetaSuffix)
@@ -683,8 +660,7 @@ func (p *Pipeline) applySourcesLocked(edits []SourceEdit, back bool, checkOwner 
 			return nil, restore(err, false)
 		}
 	}
-	// Reference discovery during import may canonicalize a sidecar. History
-	// must compare against those actual published bytes on the next operation.
+	// Reference discovery during import may canonicalize a sidecar. History must compare against those actual published bytes on the next operation.
 	for i, body := range publishedMetas {
 		if i >= len(callerEdits) {
 			continue // Internal guards are not additional caller history entries.

@@ -88,8 +88,7 @@ def exercise_authoring(page, checked, browser_name, evidence):
     page.locator('#undo').click();assert image_hash() == stroked
     checked('browser-touch-input-uses-the-same-stroke-and-undo')
     if browser_name == 'chromium':
-        # Trusted browser input, rather than a dispatched DOM PointerEvent
-        # whose nonexistent pointer capture would not exercise the UI path.
+        # Trusted browser input, rather than a dispatched DOM PointerEvent whose nonexistent pointer capture would not exercise the UI path.
         cdp = page.context.new_cdp_session(page)
         x, y = at(26, 28)
         for event, buttons in (('mousePressed', 1), ('mouseReleased', 0)):
@@ -208,8 +207,7 @@ def exercise_authoring(page, checked, browser_name, evidence):
     exports.mkdir(exist_ok=False)
 
     def decode_png(path):
-        # Use the browser's real PNG decoder to inspect downloaded bytes. This
-        # canvas is test-only readback; it never implements authoring or export.
+        # Use the browser's real PNG decoder to inspect downloaded bytes. This canvas is test-only readback; it never implements authoring or export.
         return page.evaluate('''async bytes => {
             const bitmap=await createImageBitmap(new Blob([new Uint8Array(bytes)],{type:'image/png'}));
             const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
@@ -219,8 +217,7 @@ def exercise_authoring(page, checked, browser_name, evidence):
             bitmap.close();return result;
         }''',list(path.read_bytes()))
 
-    # Height is an authored data channel. Do not claim a parallax shader where
-    # the renderer only supports displaying/exporting those height samples.
+    # Height is an authored data channel. Do not claim a parallax shader where the renderer only supports displaying/exporting those height samples.
     page.locator('#mode').select_option('rgba')
     page.locator('#channel').select_option('height')
     page.locator('#brush-source').select_option('solid')
@@ -279,7 +276,6 @@ def exercise_authoring(page, checked, browser_name, evidence):
     page.locator('#tag-dialog [name=direction]').select_option('ping-pong')
     page.locator('#tag-dialog [value=create]').click()
     # The native dialog queues its close event separately from the click.
-    # Wait for that handler's actual Go commit, not just the closed dialog.
     page.wait_for_function('''expected => {
         const doc = JSON.parse(aegoArt.request('{"action":"state"}')).state.document;
         const tag = doc.tags[doc.tags.length-1];
@@ -294,8 +290,7 @@ def exercise_authoring(page, checked, browser_name, evidence):
     assert created_tags[:-1] == before_tag['tags'], 'Creating a tag modified existing tags'
     assert created_tags[-1]['id'] and created_tags[-1]['id'] not in {tag['id'] for tag in before_tag['tags']}
     assert {key:created_tags[-1][key] for key in expected_tag} == expected_tag
-    # One independent frame differs, so a duplicated-first-frame export cannot
-    # satisfy the pixel assertion for all eight sprite sheet regions.
+    # One independent frame differs, so a duplicated-first-frame export cannot satisfy the pixel assertion for all eight sprite sheet regions.
     page.locator('#timeline-table thead button').nth(3).click()
     page.locator('#hex-color').fill('#16a5e8')
     page.locator('#hex-color').press('Tab')

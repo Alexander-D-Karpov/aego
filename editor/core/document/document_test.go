@@ -201,8 +201,7 @@ func TestRecoveryDoesNotSwitchAnExistingActiveScene(t *testing.T) {
 			}
 		})
 	}
-	// With no previously selected scene, the explicitly recovered scene is
-	// still activated so it does not disappear into an empty workspace.
+	// With no previously selected scene, the explicitly recovered scene is still activated so it does not disappear into an empty workspace.
 	empty := NewManager(previous.opt)
 	recoveries := empty.FindRecovery()
 	if len(recoveries) != 1 {

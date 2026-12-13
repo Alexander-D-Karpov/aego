@@ -7,9 +7,7 @@ import (
 	"aego/engine/i18n"
 )
 
-// This is an explicit export, not an automatic recovery or a replacement for
-// Save. An external directory can be on a different filesystem from the
-// project, and is chosen by the user rather than guessed from /tmp or HOME.
+// This is an explicit export, not an automatic recovery or a replacement for Save.
 func (a *App) askRecoveryCopy() {
 	docs, project := a.ctx.Docs, a.ctx.Project
 	a.ctx.Ask(context.Question{

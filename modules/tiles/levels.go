@@ -83,8 +83,7 @@ func DeriveInstanceNodeID(instanceID, authoredID ids.NodeID) ids.NodeID {
 	return ids.DeriveNodeID(instanceID, authoredID)
 }
 
-// visitedTerrain retains logical cells and manual overrides together. An absent
-// entry means a save predates terrain capture and the authored layers apply.
+// visitedTerrain retains logical cells and manual overrides together.
 type visitedTerrain struct {
 	intGrid, locked    string
 	hasElevation       bool
@@ -455,8 +454,7 @@ func (m *LevelManager) UnloadLevelInstance(instanceID ids.NodeID) bool {
 		}
 		return false
 	}
-	// Destroying the parent also destroys nested instance roots. Capture the
-	// entire subtree before any node disappears or any visit is published.
+	// Destroying the parent also destroys nested instance roots. Capture the entire subtree before any node disappears or any visit is published.
 	diffs := make(map[ids.NodeID]*VisitedLevelDiff)
 	for _, id := range slices.SortedFunc(maps.Keys(m.active), compareLevelIDs) {
 		instance := m.active[id]

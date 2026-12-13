@@ -5,8 +5,7 @@ import (
 	"unicode/utf8"
 )
 
-// Only the explicit Explain scene shortcut attaches this snapshot. Other chat
-// messages retain the user's pin settings. Never infer behavior from node names.
+// Only the explicit Explain scene shortcut attaches this snapshot. Other chat messages retain the user's pin settings. Never infer behavior from node names.
 func (p *Panel) scenePrompt(label string) string {
 	if p.d.Docs == nil || p.d.Docs.Doc() == nil {
 		return label

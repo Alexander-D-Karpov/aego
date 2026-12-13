@@ -79,8 +79,7 @@ func (b *builder) iconNames() []string {
 	return names
 }
 
-// The catalog is generated from the same sprite the site actually serves,
-// rather than maintaining a separate list that can become stale.
+// The catalog is generated from the same sprite the site actually serves, rather than maintaining a separate list that can become stale.
 func (b *builder) iconCatalog(root string) string {
 	var c strings.Builder
 	names := b.iconNames()
@@ -126,8 +125,7 @@ var refIcons = map[string]string{
 	"section/animation": "animation.player", "section/art": "file.art", "section/update": "file.download",
 }
 
-// Documentation tasks are not component instances. Use the symbol for the
-// task itself rather than repeating a generic tutorial/play/sprite icon.
+// Documentation tasks are not component instances.
 var taskIcons = map[string]string{
 	"install": "file.download", "quickstart": "doc.project", "platformer": "doc.tutorial",
 	"platformer-effects": "render2d.point_light", "credits": "help.about", "recipes": "doc.recipe",

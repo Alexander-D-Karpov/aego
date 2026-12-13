@@ -38,7 +38,6 @@ func (f *frame) QueryResult(h gpu.QueryHandle) (uint64, bool) {
 		return 0, false
 	}
 	// A query pending at context loss has no result on the replacement device.
-	// Complete it with an empty sample so the renderer can recycle its slot.
 	if q.canceled {
 		return 0, true
 	}

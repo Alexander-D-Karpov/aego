@@ -36,8 +36,7 @@ type Audioer interface {
 	OpenAudio(want AudioSpec) (AudioOutput, error)
 }
 
-// AudioCounters are cumulative output measurements. Sum is the sum of squared
-// channel samples; Samples is its denominator for an RMS calculation.
+// AudioCounters are cumulative output measurements.
 type AudioCounters struct {
 	Underruns  int
 	Consumed   int64

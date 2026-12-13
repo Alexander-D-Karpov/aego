@@ -44,8 +44,7 @@ const (
 	reloadCanceled
 )
 
-// Stats counts material-owned resources and traffic, without counting editor or
-// driver allocations. Traffic and failures are cumulative for delta sampling.
+// Stats counts material-owned resources and traffic, without counting editor or driver allocations.
 type Stats struct {
 	Materials, Programs, Pipelines, Pending                             int
 	Uploads, UploadBytes, LaneBytes, CompileFailures, ReloadGenerations uint64
@@ -165,8 +164,7 @@ func (c *Cache) descriptor(sh *Shader, v int) gpu.ShaderDesc {
 	}}
 }
 
-// PrepareSpriteProgram loads and validates the material's current shader variant
-// into the same cache used by Bind. It creates no pipeline, UBO or draw call.
+// PrepareSpriteProgram loads and validates the material's current shader variant into the same cache used by Bind.
 func (c *Cache) PrepareSpriteProgram(m *Material) {
 	if m == nil || m.shader == nil || m.shader.Domain != shader.DomainSprite || c.lost() {
 		return
@@ -558,8 +556,7 @@ func (c *Cache) Retire(sh *Shader) {
 }
 
 func (c *Cache) End() {
-	// Compatibility with callers using Material.Reload: collect the request into
-	// the same transactional machinery used by asset.Loader.
+	// Compatibility with callers using Material.Reload: collect the request into the same transactional machinery used by asset.Loader.
 	for m := range c.mats {
 		if m.next != nil {
 			next := m.next
@@ -576,7 +573,6 @@ func (c *Cache) End() {
 	}
 	for m, r := range c.isolated {
 		// A material switching to a shader candidate shares its outcome, so a failed group cannot become visible through another asset.
-		// The pointer retains the terminal state after removal from reloads, including cancellation by a newer source revision.
 		if dep := r.dependency; dep != nil && dep.state != reloadCommitted {
 			if dep.state == reloadPending {
 				continue
@@ -702,8 +698,7 @@ func (c *Cache) Close() {
 	c.retired = nil
 }
 
-// SetReloadCheck lets a module validate live node overrides without importing
-// scenes into the renderer. Checks run outside the hot path. A nil check removes it.
+// SetReloadCheck lets a module validate live node overrides without importing scenes into the renderer.
 func (c *Cache) SetReloadCheck(key string, check func(old, next *Shader) error) {
 	if check == nil {
 		delete(c.checks, key)
@@ -712,8 +707,7 @@ func (c *Cache) SetReloadCheck(key string, check func(old, next *Shader) error) 
 	}
 }
 
-// QueueReloadDefinitions includes material source edits in the same shader
-// transaction. Definition pointers are CPU-only; live material identities stay stable.
+// QueueReloadDefinitions includes material source edits in the same shader transaction. Definition pointers are CPU-only; live material identities stay stable.
 func (c *Cache) QueueReloadDefinitions(old, next *Shader, definitions map[*Material]*Material, commit func()) uint64 {
 	mats := make([]*Material, 0, len(definitions))
 	for m := range definitions {
@@ -804,8 +798,7 @@ func (c *Cache) BindPostParameters(p gpu.Pass, m *Material) {
 	}
 	for _, i := range sh.Schema.Textures {
 		slot := sh.Schema.Params[i].Slot
-		// The renderer resolves material normal -> frame pair -> flat and binds
-		// this engine slot together with its per-surface mapping.
+		// The renderer resolves material normal -> frame pair -> flat and binds this engine slot together with its per-surface mapping.
 		if slot == shader.TexNormal || slot == shader.TexEmission {
 			continue
 		}

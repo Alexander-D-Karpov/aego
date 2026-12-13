@@ -93,11 +93,9 @@ func Name(base string, i int) string {
 	return fmt.Sprintf("%s_%03d", base, i)
 }
 
-// Plan retains exact source regions and their authored metadata first, then
-// matches resized cells by name. Only genuinely new cells receive new IDs.
+// Plan retains exact source regions and their authored metadata first, then matches resized cells by name. Only genuinely new cells receive new IDs.
 func Plan(base string, old []pipeline.SubAsset, rects []Rect) []pipeline.SubAsset {
-	// Reserve exact geometry first: user-renamed frames retain their IDs,
-	// pivots and associated surface channels even when the slice order changes.
+	// Reserve exact geometry first: user-renamed frames retain their IDs, pivots and associated surface channels even when the slice order changes.
 	byRect := make(map[Rect][]pipeline.SubAsset, len(old))
 	byName := make(map[string]pipeline.SubAsset, len(old))
 	for _, f := range old {

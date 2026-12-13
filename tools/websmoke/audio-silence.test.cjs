@@ -1,5 +1,4 @@
-// Exercise the real browser-audio gate with fake page state. These policy
-// checks do not replace browser playback, nor do zero underruns prove audio.
+// Exercise the real browser-audio gate with fake page state.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

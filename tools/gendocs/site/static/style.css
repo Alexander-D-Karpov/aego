@@ -243,8 +243,7 @@ th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom
 th { font-size: 13px; font-weight: 500; color: var(--fg-faint); border-bottom-color: var(--line); }
 td:first-child, th:first-child { padding-left: 0; }
 table.fields, table.api { width: 100%; display: table; }
-/* Measure the scroll region at the table's font size, preserving the original
-   table width rather than expanding to the whole article when the TOC is empty. */
+/* Use the table font size to preserve its width when the article has no contents list. */
 .table-scroll { width: 100%; min-width: 0; max-width: 100%; font-size: 14px; overflow-x: auto; overscroll-behavior-x: contain; }
 .table-scroll table { margin-top: 0; }
 table.fields td { padding-top: 10px; padding-bottom: 10px; vertical-align: baseline; }

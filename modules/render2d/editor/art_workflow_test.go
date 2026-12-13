@@ -39,8 +39,7 @@ func TestArtColorPickerPreservesDisplayedBytes(t *testing.T) {
 	}
 }
 
-// Exercises the native panel and real document/import pipeline with simulated
-// pointer events. This is not a replacement for an OS/GPU desktop smoke test.
+// Exercises the native panel and real document/import pipeline with simulated pointer events.
 func TestArtCreateDrawHistorySaveAndReopen(t *testing.T) {
 	p, err := project.Create(t.TempDir(), "Art workflow", false)
 	if err != nil {
@@ -138,8 +137,7 @@ func TestArtCreateDrawHistorySaveAndReopen(t *testing.T) {
 	if bytes.Count(painted.Pix, []byte{255}) == 0 {
 		t.Fatal("native pointer stroke did not paint the canonical pixels")
 	}
-	// Select Eyedropper and sample the just-painted pixel through the actual
-	// canvas widget. Picking a color is presentation state, not a document edit.
+	// Select Eyedropper and sample the just-painted pixel through the actual canvas widget.
 	panelView := &artView{size: 1, grid: true, refresh: true, tool: artEyedropper, color: mathx.ColorRGBA8(255, 0, 0, 255)}
 	sampler := &artPanel{ctx: ed, reg: registry, doc: doc, model: model, view: panelView}
 	drawSampler := func() {
@@ -159,8 +157,7 @@ func TestArtCreateDrawHistorySaveAndReopen(t *testing.T) {
 	if panelView.color != mathx.White || model.History.Cursor() != 1 || !doc.Dirty() {
 		t.Fatalf("eyedropper did not pick the canvas pixel without an edit: color=%+v history=%d", panelView.color, model.History.Cursor())
 	}
-	// The Color Picker button uses a one-shot eyedropper and must restore the
-	// exact previous tool without adding another painting history entry.
+	// The Color Picker button uses a one-shot eyedropper and must restore the exact previous tool without adding another painting history entry.
 	panelView.chooseTool(1)
 	sampler.toggleOneShotPicker()
 	if panelView.tool != artEyedropper || !panelView.pickOnce {
@@ -209,8 +206,7 @@ func TestArtCreateDrawHistorySaveAndReopen(t *testing.T) {
 	if selection = model.Session.Selection; selection == nil || selection.Count() == 0 || model.History.Cursor() != 1 {
 		t.Fatal("lasso selection did not create a mask without editing the document")
 	}
-	// An external edit during the drag must not publish a selection against a
-	// different frame or revision, and losing focus must cancel the draft.
+	// An external edit during the drag must not publish a selection against a different frame or revision, and losing focus must cancel the draft.
 	panelView.tool = artRectSelect
 	state.BeginFrame()
 	state.ApplyMouseMove(point, mathx.Vec2{})
@@ -250,8 +246,7 @@ func TestArtCreateDrawHistorySaveAndReopen(t *testing.T) {
 	if err := model.Session.SetSelection("none", nil, 0); err != nil {
 		t.Fatal(err)
 	}
-	// Mid-tone UI color values must reach the canonical pixels unchanged; the
-	// ColorField's internal linear representation must not darken the stroke.
+	// Mid-tone UI color values must reach the canonical pixels unchanged; the ColorField's internal linear representation must not darken the stroke.
 	panelView.tool = 0
 	panelView.color = mathx.ColorRGBA8(127, 128, 200, 255)
 	otherPoint := mathx.Vec2{X: 360, Y: 250}
@@ -336,8 +331,7 @@ func TestArtCreateDrawHistorySaveAndReopen(t *testing.T) {
 	if ed.Docs.AssetDocument(id) != nil || ws.Has(panelID) {
 		t.Fatal("closing a saved art document retained its view or model")
 	}
-	// Open the second frame from the real SpriteRenderer inspector. These input
-	// events are simulated at the widget boundary, not an OS/GPU acceptance run.
+	// Open the second frame from the real SpriteRenderer inspector.
 	sc, _ := lightingFixture(t)
 	sceneDoc := ed.Docs.New("scenes/art-inspector.aescene", sc)
 	hero := sc.Create(sc.Root(), "Hero")
@@ -362,8 +356,7 @@ func TestArtCreateDrawHistorySaveAndReopen(t *testing.T) {
 	if err != nil || !bytes.Equal(got.Pix, painted.Pix) || len(again.Session.Document.Info().Frames) != 2 || reopened.Dirty() {
 		t.Fatalf("reopened source did not retain pixels and timeline: %v", err)
 	}
-	// Layer icons remain actions on the canonical model and shared history.
-	// The read-only variant must not consume a click or mutate that model.
+	// Layer icons remain actions on the canonical model and shared history. The read-only variant must not consume a click or mutate that model.
 	artPanel := &artPanel{ctx: ed, doc: reopened, model: again, view: &artView{}}
 	area := mathx.Rect{W: 240, H: 500}
 	clickLayerControl := func(x float32, editable bool) {

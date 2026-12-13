@@ -8,7 +8,6 @@ import (
 )
 
 // PasteAnimation uses the existing art transfer algorithm and native History.
-// No source file is changed until the destination document is explicitly saved.
 func (b *Document) PasteAnimation(ctx context.Context, clip *art.AnimationClipboard) error {
 	if err := b.checkEdit(); err != nil {
 		return err

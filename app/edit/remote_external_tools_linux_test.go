@@ -17,8 +17,7 @@ import (
 	rshader "aego/render/shader"
 )
 
-// The fake tools leave a marker if invoked. This exercises the actual editor
-// startup and reimport pipeline, not just the importers in isolation.
+// The fake tools leave a marker if invoked. This exercises the actual editor startup and reimport pipeline, not just the importers in isolation.
 func TestRemoteEditorNeverStartsImportTools(t *testing.T) {
 	bin := t.TempDir()
 	marker := filepath.Join(t.TempDir(), "external-command-ran")

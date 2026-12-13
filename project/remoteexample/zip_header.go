@@ -8,8 +8,7 @@ import (
 	"os"
 )
 
-// Count and bound central-directory records before archive/zip allocates its
-// entry slice. The example profile has no need for ZIP64, split disks or SFX.
+// Count and bound central-directory records before archive/zip allocates its entry slice.
 func preflightZip(name string, maxEntries int, maxBytes int64) error {
 	f, e := os.Open(name)
 	if e != nil {

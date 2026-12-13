@@ -40,8 +40,7 @@ void fragment() {
 }
 `
 
-// All four states use the actual module asset inspector and code editor.
-// Shader output is drawn by the real material renderer before the UI crop.
+// All four states use the actual module asset inspector and code editor. Shader output is drawn by the real material renderer before the UI crop.
 func TestMaterialEditorGoldens(t *testing.T) {
 	for _, language := range []string{i18n.English, i18n.Russian} {
 		for _, mode := range []string{"dark", "light"} {
@@ -55,8 +54,7 @@ func TestMaterialEditorGoldens(t *testing.T) {
 				stepEditorMaterial(s)
 				rectShot(t, s, editorPanelRect(t, s, edws.Inspector), "editor_material_inspector"+suffix)
 
-				// The dirty document is intentionally different from the scene's
-				// committed material; the labels and independent preview show it.
+				// The dirty document is intentionally different from the scene's committed material; the labels and independent preview show it.
 				md, err := ed.Docs.OpenScript("assets/materials/review.aemat")
 				if err != nil {
 					t.Fatal(err)
@@ -72,8 +70,7 @@ func TestMaterialEditorGoldens(t *testing.T) {
 				scrollMaterialEditor(t, s, 100)
 				stepEditorMaterial(s)
 
-				// An unsupported portable token gives a stable source diagnostic
-				// without machine-specific temporary compiler paths in the image.
+				// An unsupported portable token gives a stable source diagnostic without machine-specific temporary compiler paths in the image.
 				sd, err := ed.Docs.OpenScript(shaderPath)
 				if err != nil {
 					t.Fatal(err)
@@ -103,8 +100,7 @@ func TestMaterialEditorGoldens(t *testing.T) {
 				problemRect := editorPanelRect(t, s, edws.Problems)
 				combined := mathx.Rect{X: codeRect.X, Y: codeRect.Y, W: codeRect.W, H: problemRect.Y + problemRect.H - codeRect.Y}
 				rectShot(t, s, combined, "editor_material_shader_error"+suffix)
-				// The same broken source remains visible alongside last-good
-				// preview; wheel/scrollbar can reach a long diagnostics block.
+				// The same broken source remains visible alongside last-good preview; wheel/scrollbar can reach a long diagnostics block.
 				if current, ok := ed.Loader.Material(materialID); !ok || current.Generation() != 1 {
 					t.Fatal("broken source changed the committed scene generation")
 				}
@@ -120,8 +116,7 @@ func TestMaterialEditorGoldens(t *testing.T) {
 					t.Fatal(err)
 				}
 				ed.InspectAsset(noGPU)
-				// The UI itself still has its graphics device. This adapter state
-				// deliberately has no renderer available for a material preview.
+				// The UI itself still has its graphics device. This adapter state deliberately has no renderer available for a material preview.
 				renderer := ed.Renderer
 				ed.Renderer = nil
 				stepEditorMaterial(s)
@@ -156,8 +151,7 @@ func editorMaterialSession(t *testing.T) (*edit.Session, ids.AssetID, string) {
 		t.Fatalf("material editor references require a software rasterizer, got %q", name)
 	}
 	s.Step()
-	// These goldens exercise the full-height material inspector, not the
-	// default workspace split. Keep the panel tall enough to cover its fields.
+	// These goldens exercise the full-height material inspector, not the default workspace split.
 	if s.App.Workspace().Visible(agentpanel.ID) {
 		s.App.Workspace().Toggle(agentpanel.ID)
 	}
@@ -194,8 +188,7 @@ func scrollMaterialEditor(t *testing.T, s *edit.Session, lines float32) {
 	in := s.Engine.Input()
 	in.BeginFrame()
 	in.ApplyWheel(mathx.Vec2{X: r.X + 12, Y: r.Y + r.H - 24}, mathx.Vec2{Y: lines})
-	// Drive the existing UI update with this real input frame before the
-	// platform begins its next event poll. No widget internals are modified.
+	// Drive the existing UI update with this real input frame before the platform begins its next event poll.
 	s.App.Update(0)
 	in.BeginFrame()
 	stepEditorMaterial(s)

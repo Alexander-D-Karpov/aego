@@ -6,8 +6,7 @@ import (
 	"aego/audio/mix"
 )
 
-// A browser can consume a posted block while the producer is still filling
-// the remaining startup blocks. A priming output commits those blocks at once.
+// A browser can consume a posted block while the producer is still filling the remaining startup blocks.
 type primeSink struct {
 	queued, staged, starts, ends, partial int
 	priming                               bool
@@ -58,8 +57,7 @@ func TestStartupFillPublishesOneCompletePrime(t *testing.T) {
 	if out.starts != 1 || out.ends != 1 || out.partial != 0 || out.queued != 2560 {
 		t.Fatalf("startup was not published as one complete prime: %+v", out)
 	}
-	// Once playing, blocks are published promptly; an actual subsequent empty
-	// queue is not hidden behind another startup pre-roll.
+	// Once playing, blocks are published promptly; an actual subsequent empty queue is not hidden behind another startup pre-roll.
 	out.queued = 0
 	if blocks := p.Fill(); blocks != 5 {
 		t.Fatalf("subsequent fill: %d blocks", blocks)

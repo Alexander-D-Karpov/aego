@@ -11,8 +11,7 @@ import (
 
 func esc(v string) string { return html.EscapeString(v) }
 
-// Guides may be copied to a different origin, so embed the exact icon from
-// this selected build rather than requesting that origin's /favicon.ico.
+// Guides may be copied to a different origin, so embed the exact icon from this selected build rather than requesting that origin's /favicon.ico.
 func studioFavicon(out string, names map[string]string) (string, error) {
 	name := names["aego.png"]
 	if !validPath(name) || !strings.HasPrefix(name, "assets/") {

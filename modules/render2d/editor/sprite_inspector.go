@@ -15,8 +15,7 @@ import (
 	"aego/ui/widgets"
 )
 
-// A SpriteRenderer keeps its existing AssetRef. Opening the source changes no
-// scene property: the document manager resolves frame IDs to their owner.
+// A SpriteRenderer keeps its existing AssetRef.
 func spriteInspector(ed *context.Editor, nodes []ids.NodeID, defaults func()) {
 	defaults()
 	if ed == nil || ed.Docs == nil || ed.Doc() == nil || ed.Pipeline == nil || ed.UI == nil || len(nodes) != 1 {

@@ -1,5 +1,4 @@
-// genmaterials prepares the engine's ordinary .aeshader/.aemat assets using the
-// same importers as project content. Only the generated artifacts ship at runtime.
+// genmaterials prepares the engine's ordinary .aeshader/.aemat assets using the same importers as project content. Only the generated artifacts ship at runtime.
 package main
 
 import (

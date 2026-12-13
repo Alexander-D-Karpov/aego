@@ -88,9 +88,7 @@ func (t refTransformer) Transform(doc *ast.Document, reader text.Reader, _ parse
 	src := reader.Source()
 	var spans []*ast.CodeSpan
 	var titles []*ast.Heading
-	// The page template owns h1. Registry entries can append a complete
-	// article after a schema comment, so removing only a leading title is
-	// insufficient. Keep its existing anchor without repeating the page title.
+	// Remove article titles even after schema comments because the page template already provides the heading.
 	ast.Walk(doc, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
 		if !entering {
 			return ast.WalkContinue, nil
@@ -133,8 +131,7 @@ func (t refTransformer) Transform(doc *ast.Document, reader text.Reader, _ parse
 	}
 	for _, s := range spans {
 		name := strings.TrimSuffix(codeText(s, src), "()")
-		// A bare name may be a node, local variable, enum or field. Without
-		// symbol resolution, only explicit technical IDs are safe to link.
+		// A bare name may be a node, local variable, enum or field. Without symbol resolution, only explicit technical IDs are safe to link.
 		if !qualifiedReference(name) || p.autoResolve == nil {
 			continue
 		}
@@ -247,9 +244,7 @@ func snippet(p *pageCtx, lang, code string, run bool, anchor string) string {
 		body = highlightShell(code)
 	}
 	if kind == "aes" {
-		// The lexer does not resolve imports, locals or shadowing. Highlight
-		// executable code without guessing links; authors can link API names
-		// explicitly in the explanation next to the unchanged source.
+		// The lexer does not resolve imports, locals or shadowing.
 		body = highlightAES(code)
 	}
 	attr := ""

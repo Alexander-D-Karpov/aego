@@ -67,8 +67,7 @@ func ValidateScene(s *scene.Scene, dst []problems.Diagnostic) []problems.Diagnos
 	return dst
 }
 
-// ValidateComponent runs the registered validator against a specific node in
-// its actual scene context, e.g. after applying a component preset in a dry copy.
+// ValidateComponent runs the registered validator against a specific node in its actual scene context, e.g. after applying a component preset in a dry copy.
 func ValidateComponent(s *scene.Scene, h scene.NodeHandle, td *schema.TypeDescriptor) []problems.Diagnostic {
 	s.UpdateTransforms()
 	return appendComponentDiagnostics(s, h, td, nil)

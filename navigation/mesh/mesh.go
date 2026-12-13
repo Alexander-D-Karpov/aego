@@ -49,7 +49,6 @@ func (m *NavMesh2D) Revision() uint64 {
 }
 
 // InsetPolygon clips a convex walkable region against its inward-offset edges.
-// Either winding is supported. A region with no usable area returns nil.
 func InsetPolygon(poly []mathx.Vec2, radius float32) []mathx.Vec2 {
 	if radius < 0 || math.IsNaN(float64(radius)) || math.IsInf(float64(radius), 0) || shapes2d.ValidateContour(poly, true) != nil {
 		return nil
@@ -197,8 +196,7 @@ func (m *NavMesh2D) SetRegionEnabled(id int, enabled bool) bool {
 	return true
 }
 
-// SetPortalEnabled toggles both directions of one authored opening. Other
-// openings between the same regions remain independently usable.
+// SetPortalEnabled toggles both directions of one authored opening. Other openings between the same regions remain independently usable.
 func (m *NavMesh2D) SetPortalEnabled(from, index int, enabled bool) bool {
 	if from < 0 || from >= len(m.Adjacency) || index < 0 || index >= len(m.Adjacency[from]) {
 		return false
@@ -352,8 +350,7 @@ func (q *NavMeshQuery) Cancel() {
 	}
 }
 
-// Step spends at most budget polygon expansions. Expansions reports work
-// done by this call, so several queries can share one simulation allowance.
+// Step spends at most budget polygon expansions.
 func (q *NavMeshQuery) Step(budget int, dst []mathx.Vec2) navigation2d.PathResult {
 	m := q.mesh
 	q.result.Expansions = 0

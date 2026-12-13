@@ -16,8 +16,7 @@ var glslWords = map[string]bool{
 	"ifdef": true, "ifndef": true, "elif": true, "endif": true, "extension": true, "line": true,
 }
 
-// GLSLLine shares comment/string/number handling with the code editor lexer;
-// only identifier classification differs. It is syntax coloring, not validation.
+// GLSLLine shares comment/string/number handling with the code editor lexer; only identifier classification differs.
 func GLSLLine(text []byte, in State, dst []Span) ([]Span, State) {
 	spans, state := Line(text, in, dst)
 	for i := range spans {

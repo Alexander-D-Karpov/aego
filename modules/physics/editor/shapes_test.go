@@ -14,8 +14,7 @@ import (
 	"aego/scene"
 )
 
-// The geometry service is read by lighting in EditWorld as well as PlayWorld.
-// Exercise actual History commands so Undo cannot leave a stale shadow contour.
+// The geometry service is read by lighting in EditWorld as well as PlayWorld. Exercise actual History commands so Undo cannot leave a stale shadow contour.
 func TestShapeProviderFollowsGizmoRemoveUndoRedoWithoutSolver(t *testing.T) {
 	s, p := fixture(t)
 	h := s.Create(s.Root(), "Box")

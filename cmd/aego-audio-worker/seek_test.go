@@ -8,8 +8,7 @@ import (
 	"aego/audio/workerproto"
 )
 
-// The actual service's JSON decoder, source registry and mixer all participate;
-// this does not attach a browser worker or physical output.
+// The actual service's JSON decoder, source registry and mixer all participate; this does not attach a browser worker or physical output.
 func TestServiceMemorySeekRendersRequestedFrame(t *testing.T) {
 	s := initService(t, 1<<20)
 	pcm := make([]float32, 128)

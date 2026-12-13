@@ -2,8 +2,7 @@ package ext
 
 import "aego/editor/core/workspace"
 
-// CommandsAvailable reports whether this extension registry can register
-// commands. Some hosts provide documents and panels without a command service.
+// CommandsAvailable reports whether this extension registry can register commands.
 func (r *Registry) CommandsAvailable() bool {
 	return r.deps.Commands != nil
 }
@@ -13,8 +12,7 @@ func (r *Registry) PanelVisible(id string) bool {
 	return r.deps.Workspace != nil && r.deps.Workspace.Visible(id)
 }
 
-// MaximizedPanel identifies the only panel drawn while a workspace is
-// maximized. PanelVisible still reports panels present in the saved layout.
+// MaximizedPanel identifies the only panel drawn while a workspace is maximized.
 func (r *Registry) MaximizedPanel() string {
 	if r.deps.Workspace == nil {
 		return ""

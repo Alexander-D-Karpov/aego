@@ -13,8 +13,7 @@ import (
 
 const DefaultVectorScale = 0.1
 
-// LightingViewBridge changes the active Scene View's presentation session.
-// It must not modify scene components, PlayWorld or asset documents.
+// LightingViewBridge changes the active Scene View's presentation session. It must not modify scene components, PlayWorld or asset documents.
 type LightingViewBridge interface {
 	SetLightingView(enabled bool, mode lighting.DebugMode)
 	LightingView() (enabled bool, mode lighting.DebugMode)

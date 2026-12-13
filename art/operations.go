@@ -6,8 +6,7 @@ import (
 	"image"
 )
 
-// Operation is shared by pointer clients, CLI replay, and confirmed proposals.
-// It describes intent, never a filesystem path or executable command.
+// Operation is shared by pointer clients, CLI replay, and confirmed proposals. It describes intent, never a filesystem path or executable command.
 type Operation struct {
 	Palette      []Swatch      `json:"palette,omitempty"`
 	ColorLimit   int           `json:"colorLimit,omitempty"`
@@ -196,8 +195,7 @@ func (e *Edit) Execute(ctx context.Context, op Operation, selection *Selection) 
 	}
 }
 
-// Propose builds a single all-or-nothing change at an exact revision. It cannot
-// publish pixels; the caller must confirm it and execute it through history.
+// Propose builds a single all-or-nothing change at an exact revision. It cannot publish pixels; the caller must confirm it and execute it through history.
 func (d *Document) Propose(ctx context.Context, revision uint64, label string, ops []Operation) (*Change, []ID, error) {
 	if len(ops) == 0 || len(ops) > 4096 {
 		return nil, nil, fmt.Errorf("art: proposal needs 1..4096 operations")

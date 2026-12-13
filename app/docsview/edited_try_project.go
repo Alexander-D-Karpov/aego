@@ -13,9 +13,7 @@ import (
 	"strings"
 )
 
-// EditedTryProject replaces the last stored file of a ZIP made by BuildEditablePackage.
-// Other local file offsets stay valid. Only the entry descriptor, its directory record,
-// and the directory offset in the end record change.
+// EditedTryProject replaces the final stored ZIP entry and updates its directory records without moving earlier files.
 func EditedTryProject(archive []byte, digest, entry, document string) ([]byte, error) {
 	if len(archive) > 64<<20 || len(archive) < 22 || len(document) == 0 || len(document) > 32<<20 || len(entry) > 65535 || !fs.ValidPath(entry) || !strings.HasSuffix(entry, ".aescene") {
 		return nil, errors.New("invalid example package or scene")

@@ -1,6 +1,4 @@
-// Package materialgolden provides fixed CPU reference images for the material
-// integration scenes. Expected pixels follow premultiplied source-over in a
-// linear RGBA8 offscreen target; no driver output is used to update a reference.
+// Package materialgolden provides fixed CPU reference images for the material integration scenes.
 package materialgolden
 
 import "fmt"
@@ -8,7 +6,6 @@ import "fmt"
 const Size = 32
 
 // BuiltinReferenceNames lists built-in materials covered by these image references.
-// Lit and LitMesh2D have their own lighting/surface GPU suite.
 var BuiltinReferenceNames = [...]string{"Unlit", "Additive", "Flash", "Dissolve", "Outline", "PixelSnap"}
 
 func Reference(name string) ([]byte, bool) {

@@ -6,8 +6,6 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # Keep empty PATH segments and their order: they are part of the user's value.
-# These planners are independent of the registry so edge cases can be tested on
-# every CI platform, while the real registry path is tested on Windows.
 function Plan-AegoPathInstall([AllowNull()][string]$Current, [string]$InstallDir) {
     if ($null -ne $Current) {
         foreach ($part in $Current.Split([char]';')) {
@@ -70,8 +68,7 @@ function Invoke-AegoPath([string]$Operation, [string]$InstallDir) {
             }
             $plan = Plan-AegoPathInstall $current $InstallDir
             if ($plan.Changed) {
-                # Record ownership before writing PATH. If writing fails, removal
-                # finds no matching entry and leaves the user's PATH alone.
+                # Record ownership before writing PATH. If writing fails, removal finds no matching entry and leaves the user's PATH alone.
                 $appKey.SetValue('PathBefore', [string]$current, [Microsoft.Win32.RegistryValueKind]::String)
                 $appKey.SetValue('PathBeforePresent', [int]$present, [Microsoft.Win32.RegistryValueKind]::DWord)
                 $appKey.SetValue('PathBeforeKind', [int]$kind, [Microsoft.Win32.RegistryValueKind]::DWord)

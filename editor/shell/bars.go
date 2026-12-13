@@ -181,8 +181,7 @@ func (a *App) recentMenu() {
 	})
 }
 
-// Different paths can become identical after elision; keep their visible rows
-// distinct as well as giving each one its full path in a tooltip.
+// Different paths can become identical after elision; keep their visible rows distinct as well as giving each one its full path in a tooltip.
 func recentMenuLabels(ui *core.Context, names []string, width float32) []string {
 	labels := make([]string, len(names))
 	used := make(map[string]bool, len(names))

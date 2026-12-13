@@ -63,8 +63,7 @@ func TestStudioWebPackageVersionsEveryBridgeResource(t *testing.T) {
 		if err != nil || !strings.Contains(string(gpuJS), "fetch(window.AegoStudioRelease?.previewWasmURL || 'preview.wasm?v="+version+"')") {
 			t.Fatal("GPU WASM fetch lost the release override or versioned fallback")
 		}
-		// The fallback must use the same editor and preview adapter, with only
-		// its exact asset URLs versioned. It is not a reduced docs canvas.
+		// The fallback must use the same editor and preview adapter, with only its exact asset URLs versioned. It is not a reduced docs canvas.
 		for _, name := range []string{"index.html", "studio.css", "studio.js", "recovery.js", "gpu-preview.js", "aego.png"} {
 			source, err := os.ReadFile(filepath.Join(web, name))
 			if err != nil {

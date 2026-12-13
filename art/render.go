@@ -9,8 +9,7 @@ import (
 type RenderOptions struct {
 	Channel    Channel
 	References bool
-	// Isolate limits presentation to a layer/group and its ancestors. It never
-	// changes serialized visibility, and normal exports leave this empty.
+	// Isolate limits presentation to a layer/group and its ancestors. It never changes serialized visibility, and normal exports leave this empty.
 	Isolate ID
 }
 
@@ -45,8 +44,7 @@ func (e *Edit) Render(frame ID, o RenderOptions) (*image.NRGBA, error) {
 	return out, nil
 }
 
-// RenderRegion recomposites only the damaged canvas rectangle into a caller's
-// retained image. Presentation owns this image, never the canonical pixels.
+// RenderRegion recomposites only the damaged canvas rectangle into a caller's retained image. Presentation owns this image, never the canonical pixels.
 func (d *Document) RenderRegion(frame ID, dst *image.NRGBA, r image.Rectangle, o RenderOptions) error {
 	d.mu.Lock()
 	if d.closed {
@@ -99,8 +97,7 @@ func compositeRegion(s *state, frame ID, dst *image.NRGBA, r image.Rectangle, o 
 			return fmt.Errorf("art: missing isolated layer")
 		}
 		isolated = map[ID]bool{o.Isolate: true}
-		// Include descendants of an isolated group, but not siblings of any
-		// ancestor. Ancestors still supply their existing opacity and blend.
+		// Include descendants of an isolated group, but not siblings of any ancestor. Ancestors still supply their existing opacity and blend.
 		for changed := true; changed; {
 			changed = false
 			for _, layer := range s.Layers {
@@ -151,11 +148,7 @@ func compositeRegion(s *state, frame ID, dst *image.NRGBA, r image.Rectangle, o 
 			}
 			composite := func(x, y int, src Color) {
 				if src.A == 0 {
-					// Normal, height and emission textures retain RGB independently
-					// of alpha. When the composite is also transparent, the
-					// topmost nonzero data pixel supplies its hidden RGB. This
-					// must not cover any pixel with alpha. Albedo retains normal
-					// transparent compositing semantics.
+					// Transparent surface maps retain the topmost nonzero RGB data even when composite alpha is zero.
 					if o.Channel != Albedo && (group != nil || cel.Opacity != 0) && (src.R != 0 || src.G != 0 || src.B != 0) {
 						i := target.PixOffset(x, y)
 						if target.Pix[i+3] == 0 {
@@ -177,9 +170,7 @@ func compositeRegion(s *state, frame ID, dst *image.NRGBA, r image.Rectangle, o 
 				}
 				continue
 			}
-			// Canonical pixels are sparse tiles. Tiles do not overlap, so their
-			// map iteration order cannot affect source-over ordering between layers.
-			// Empty canvas areas need neither sampling nor palette lookup.
+			// Canonical pixels are sparse tiles. Tiles do not overlap, so their map iteration order cannot affect source-over ordering between layers. Empty canvas areas need neither sampling nor palette lookup.
 			cs := s.forChannel(cel.Channel)
 			for key, block := range p.Tiles {
 				x0, y0 := key.X*TileSize, key.Y*TileSize
@@ -201,7 +192,6 @@ func compositeRegion(s *state, frame ID, dst *image.NRGBA, r image.Rectangle, o 
 }
 
 // FrameAt uses integer milliseconds and does not mutate the author document.
-// Ping-pong does not double the endpoints (0,1,2,1 for three frames).
 func (d *Document) FrameAt(tag ID, ms int64) (ID, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()

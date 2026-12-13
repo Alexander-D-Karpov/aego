@@ -82,8 +82,7 @@ func noLinks(name string) error {
 	return nil
 }
 func ensureDirectory(name string) error {
-	// Check existing ancestors before MkdirAll and recheck the result. New
-	// extraction trees are private; no archive entry can create symlinks.
+	// Check existing ancestors before MkdirAll and recheck the result.
 	for current := name; ; current = filepath.Dir(current) {
 		_, e := os.Lstat(current)
 		if e == nil {
@@ -122,8 +121,7 @@ func nonce() (string, error) {
 	return hex.EncodeToString(b[:]), nil
 }
 
-// Recheck the storage roots before each operation. A store that was private at
-// startup must not remain trusted after its permissions or path have changed.
+// Recheck the storage roots before each operation. A store that was private at startup must not remain trusted after its permissions or path have changed.
 func (s *Store) verifyDirectories() error {
 	for _, dir := range []string{s.root, filepath.Join(s.root, "cache"), filepath.Join(s.root, "projects")} {
 		if err := noLinks(dir); err != nil {
@@ -483,10 +481,7 @@ func (s *Store) reopenVerified(id string) (Copy, error) {
 	}
 	c.Directory = dir
 	c.Entry = filepath.Join(dir, filepath.FromSlash(c.Manifest.EntryScene))
-	// A local copy is editable, so do not re-hash the user's changes. It must
-	// still be safe for the editor's asset scan and project/cache writes. A
-	// previously edited tree can otherwise contain links introduced after the
-	// archive was extracted (including project.aego and asset directories).
+	// Recheck paths in edited projects before scanning assets or writing caches without rejecting local content changes.
 	if e = noLinks(filepath.Join(dir, "project.aego")); e != nil {
 		return c, e
 	}

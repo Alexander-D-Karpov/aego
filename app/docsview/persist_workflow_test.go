@@ -45,8 +45,7 @@ func loadPersistTry(t *testing.T) *App {
 	return a
 }
 
-// The save is encoded on a worker, while the load and OnLoad callback run on
-// the main thread. A fixed number of headless frames is not a completion signal.
+// The save is encoded on a worker, while the load and OnLoad callback run on the main thread.
 func checkPersistCycle(t *testing.T, a *App, want float64) {
 	t.Helper()
 	deadline := time.Now().Add(10 * time.Second)
@@ -224,8 +223,7 @@ func TestPersistTryWaitsForDelayedSaveWorker(t *testing.T) {
 	checkPersistCycle(t, a, -2)
 }
 
-// Reset must not let a pending load from the old play world apply its save to
-// the freshly reset scene, even if the worker completed between two frames.
+// Reset must not let a pending load from the old play world apply its save to the freshly reset scene, even if the worker completed between two frames.
 func TestPersistTryResetBeforeQueuedLoad(t *testing.T) {
 	a := loadPersistTry(t)
 	jobs := a.e.Jobs()
@@ -312,8 +310,7 @@ func TestPersistTryDelayedSaveIsIsolatedAfterRestart(t *testing.T) {
 				t.Fatal("save was not held")
 			}
 			if tc.call == "set" {
-				// Keep the replacement world paused until the old write completes,
-				// so its own legitimate first save cannot obscure the assertion.
+				// Keep the replacement world paused until the old write completes, so its own legitimate first save cannot obscure the assertion.
 				if r := a.Call("play", nil); r.Error != "" {
 					t.Fatal(r.Error)
 				}
@@ -349,8 +346,7 @@ func TestPersistTryDelayedSaveIsIsolatedAfterRestart(t *testing.T) {
 	}
 }
 
-// A newly loaded world can see the slot before its queued OnLoad event runs.
-// It must not ask to load that slot again just before OnLoad deletes it.
+// A newly loaded world can see the slot before its queued OnLoad event runs. It must not ask to load that slot again just before OnLoad deletes it.
 func TestPersistTryDoesNotReloadBeforeOnLoad(t *testing.T) {
 	a := loadPersistTry(t)
 	world := a.session.Controller().World()

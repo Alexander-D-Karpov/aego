@@ -20,8 +20,7 @@ import (
 	"aego/editor/core/context"
 )
 
-// The real example is copied into a fresh project. No example or user file is
-// edited: a new asset must not steal the PNG's existing frame identities.
+// The real example is copied into a fresh project. No example or user file is edited: a new asset must not steal the PNG's existing frame identities.
 func TestSlicedPNGAnimationCopyPreservesRealRunnerAndGuardsChanges(t *testing.T) {
 	for _, scenario := range []string{"copy", "cancel", "source changed", "metadata changed", "metadata buffer changed", "target appeared", "target metadata appeared", "document closed", "invalid duration"} {
 		t.Run(scenario, func(t *testing.T) {

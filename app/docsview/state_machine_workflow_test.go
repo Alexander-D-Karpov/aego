@@ -87,8 +87,7 @@ func TestStateMachineTryRunsHooksTransitionAndReset(t *testing.T) {
 	if machine.Initial != "Idle" || machine.Current != "Idle" || sprite.Tint != idleColor {
 		t.Fatalf("Reset did not restore Idle: machine=%+v tint=%+v", machine, sprite.Tint)
 	}
-	// Removing a state while it is active restarts the edited document. The
-	// next request for the missing state must leave the new machine in Idle.
+	// Removing a state while it is active restarts the edited document. The next request for the missing state must leave the new machine in Idle.
 	if r := a.Call("control", []byte(`{"enabled":true}`)); r.Error != "" {
 		t.Fatal(r.Error)
 	}

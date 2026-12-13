@@ -14,8 +14,7 @@ import (
 	"aego/vfs/pakfs"
 )
 
-// Native readers retain one descriptor through the VFS mount lease. Browser
-// readers retain their downloaded bytes through the archive's ReaderAt.
+// Native readers retain one descriptor through the VFS mount lease.
 type archiveSource struct {
 	*pakfs.Archive
 	backing io.Closer

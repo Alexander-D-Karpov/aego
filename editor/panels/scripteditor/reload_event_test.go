@@ -273,8 +273,7 @@ func TestScriptReplacementRefreshesHeadlessOverlay(t *testing.T) {
 	if panel.snap == nil || !bytes.Equal(panel.snap.Sources.Source(file), doc.Code.Bytes()) {
 		t.Fatal("new dependent analysis did not read the discarded overlay")
 	}
-	// With no view of target, a clean discarded document must not leave an
-	// overlay that masks later disk updates from the workspace watcher.
+	// With no view of target, a clean discarded document must not leave an overlay that masks later disk updates from the workspace watcher.
 	later := []byte("package c\nvar target_later = 3\n")
 	if err := document.WriteAtomic(docs.Abs(target), later); err != nil {
 		t.Fatal(err)
@@ -349,8 +348,7 @@ func TestScriptReplacementClearsKnownNonScriptOverlay(t *testing.T) {
 	ed := &context.Editor{Docs: docs, Commands: command.New()}
 	host.Attach(Deps{Docs: ed, Notices: ed, Commands: ed.Commands}, edws.New(root, nil))
 	defer host.offDocs()
-	// A non-script text view can enter the search workspace; Replace All can
-	// subsequently keep its overlay even when that view is gone.
+	// A non-script text view can enter the search workspace; Replace All can subsequently keep its overlay even when that view is gone.
 	ws.SetOverlay(path, doc.Code.Bytes())
 	host.find.query, host.find.repl = "old", "working"
 	host.find.matches = []workspace.Match{{Path: path}}

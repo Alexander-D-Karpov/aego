@@ -222,8 +222,7 @@ func hasExampleScheme(raw string) bool {
 	return len(raw) >= len("aego:") && strings.EqualFold(raw[:len("aego:")], "aego:")
 }
 
-// SDL on macOS delivers URL events as dropped files. Keep them out of the
-// filesystem importer even when malformed, or mixed with ordinary drops.
+// SDL on macOS delivers URL events as dropped files.
 func (a *App) dropExampleLink() bool {
 	found := false
 	for _, raw := range a.drops {

@@ -6,8 +6,7 @@ const (
 	Default   = "default"
 )
 
-// ResetFactoryLayouts resets only factory layouts, never named user layouts or
-// documents. Invoke explicitly after confirmation; opening an asset must not call it.
+// ResetFactoryLayouts resets only factory layouts, never named user layouts or documents. Invoke explicitly after confirmation; opening an asset must not call it.
 func (w *Workspace) ResetFactoryLayouts() {
 	current := w.Current()
 	if current.User {

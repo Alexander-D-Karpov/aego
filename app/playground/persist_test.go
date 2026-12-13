@@ -58,9 +58,7 @@ func TestPlaygroundPersistTryReloadsItsOwnScene(t *testing.T) {
 			clear(src)
 			loaded, saved := false, false
 			deadline := time.Now().Add(10 * time.Second)
-			// The save file can become visible before the worker queues its
-			// completion callback. Loading may therefore finish first; require
-			// both real completion notices instead of stopping on either one.
+			// The save file can become visible before the worker queues its completion callback. Loading may therefore finish first; require both real completion notices instead of stopping on either one.
 			for time.Now().Before(deadline) && (!saved || !loaded) {
 				if err := p.Game().Step(4); err != nil {
 					t.Fatal(err)

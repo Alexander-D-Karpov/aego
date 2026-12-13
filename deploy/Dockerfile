@@ -12,10 +12,7 @@ COPY . .
 ARG AEGO_COMMIT=""
 ARG ARTSTUDIO_MANIFEST_SHA256=""
 ENV AEGO_COMMIT=$AEGO_COMMIT
-# The build context must contain the *already built* immutable release at
-# studio-artifact/. Fail closed rather than silently packaging local /studio.
-# The caller must separately verify the full context against the commit and run
-# all release gates against the same staged artifact and finished site image.
+# Require a prebuilt studio-artifact/ and verify its commit, manifest and finished site image before deployment.
 RUN go run ./tools/artstudio/release verify-site-input \
       -dir /src/studio-artifact -root /src -sha256 "$ARTSTUDIO_MANIFEST_SHA256" \
       -commit "$AEGO_COMMIT" -app-origin https://aeditor.akarpov.ru -docs-origin https://aego.akarpov.ru \

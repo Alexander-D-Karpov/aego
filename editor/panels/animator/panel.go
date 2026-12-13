@@ -123,8 +123,7 @@ func New(d Deps) *Panel {
 func (p *Panel) ID() string    { return ID }
 func (p *Panel) Title() string { return i18n.Tr("editor.animator.title", "Animator") }
 
-// ShowsAsset reports whether the existing scene-bound graph can present this
-// controller without changing a scene component or creating another document.
+// ShowsAsset reports whether the existing scene-bound graph can present this controller without changing a scene component or creating another document.
 func (p *Panel) ShowsAsset(rel string) bool {
 	d := p.d.Docs.Doc()
 	if d == nil || p.d.Selection == nil {

@@ -8,8 +8,7 @@ import (
 	"aego/art"
 )
 
-// These tests require real editor/core/history and document packages. They must
-// run in the full native tree, not a replacement/stub editor test harness.
+// These tests require real editor/core/history and document packages. They must run in the full native tree, not a replacement/stub editor test harness.
 func TestPreviewGuardIncludesReplacedDocumentAndClose(t *testing.T) {
 	b := boundForTest(t)
 	b.Asset.Binding.Model = b

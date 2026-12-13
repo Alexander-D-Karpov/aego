@@ -67,8 +67,7 @@ def exercise_effect_templates(page, manifest, evidence, checked):
         assert page.evaluate('() => JSON.parse(aegoArtPreview.status()).status.particleRate') == chosen_rate
         edit_checkpoint = state()['state']
 
-        # Sample the real WebGL drawing buffer during RAF, including brief
-        # one-shot HitFlash. No synthetic render or reference PNG is used.
+        # Sample the real WebGL drawing buffer during RAF, including brief one-shot HitFlash. No synthetic render or reference PNG is used.
         page.evaluate('''({id,revision}) => {
           let armed=false;
           document.getElementById('gpu-restart').addEventListener('click',()=>armed=true,{once:true});

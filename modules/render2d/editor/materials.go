@@ -127,8 +127,7 @@ func (s *materialsEditor) stamp() uint64 {
 	return h
 }
 
-// schema uses the actual importer and dirty include buffers. It is separate
-// from the renderer's committed last-good generation and never replaces it.
+// schema uses the actual importer and dirty include buffers. It is separate from the renderer's committed last-good generation and never replaces it.
 func (s *materialsEditor) schema(id ids.AssetID) (*material.Shader, bool) {
 	if asset.IsBuiltin(id) && s.ctx.Loader != nil {
 		return s.ctx.Loader.Shader(id)
@@ -187,8 +186,7 @@ func (s *materialsEditor) updateDiagnostics(id ids.AssetID, rel string, err erro
 	s.diagnostics = out
 	if err != nil {
 		d := problems.Diagnostic{Owner: "render2d", Code: "SHD001", Severity: problems.Error, Message: err.Error(), Subject: problems.Subject{Kind: problems.SubjectFile, Asset: id, File: rel}}
-		// Importer diagnostics carry exact source/include locations as structured
-		// fields. Keep unknown columns at zero rather than inventing offsets.
+		// Importer diagnostics carry exact source/include locations as structured fields.
 		for cause := err; cause != nil; cause = errors.Unwrap(cause) {
 			if e, ok := cause.(*errs.Error); ok {
 				for _, f := range e.Fields {
@@ -549,8 +547,7 @@ func (s *materialsEditor) drawShader(ed *context.Editor, id ids.AssetID) {
 	}
 }
 
-// Asset inspectors can contain many fields or a long compiler log. Keep all
-// content reachable with the normal editor wheel and scrollbar controls.
+// Asset inspectors can contain many fields or a long compiler log.
 func (s *materialsEditor) beginScroll(v *materialView) func() {
 	ui := s.ctx.UI
 	clip, ok := ui.ClipRect()

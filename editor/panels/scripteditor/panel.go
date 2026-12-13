@@ -60,8 +60,7 @@ type mark struct {
 	snap   *workspace.Snapshot
 }
 
-// requestEpoch is deliberately non-zero-sized: a pending callback retains its
-// identity even when the same document and revision are reset and reused.
+// requestEpoch is deliberately non-zero-sized: a pending callback retains its identity even when the same document and revision are reset and reused.
 type requestEpoch struct{ _ byte }
 
 type panelRequest struct {

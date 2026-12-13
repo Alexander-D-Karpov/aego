@@ -12,15 +12,13 @@ import (
 	"aego/engine/res"
 )
 
-// TextureSourceInfo resolves source metadata (including a dirty editor overlay)
-// for semantic mutations. Runtime code must use TextureMetadataSource instead.
+// TextureSourceInfo resolves source metadata (including a dirty editor overlay) for semantic mutations. Runtime code must use TextureMetadataSource instead.
 func (p *Pipeline) TextureSourceInfo(id ids.AssetID, overlay func(string) ([]byte, bool)) (asset.TextureSourceInfo, bool) {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
 	name, ok := p.pathOf(id)
 	if !ok && overlay != nil {
-		// Newly sliced frames already have stable IDs in dirty metadata, before
-		// Save adds them to the persistent import index.
+		// Newly sliced frames already have stable IDs in dirty metadata, before Save adds them to the persistent import index.
 		for _, record := range p.byID {
 			if record.importer.ID() != "texture" {
 				continue

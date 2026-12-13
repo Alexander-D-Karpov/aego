@@ -57,8 +57,6 @@ func OutOfRange(layer, order int16, z, zMin, zMax float32) bool {
 }
 
 // DepthOrder projects a world-space foot position into the shared painter order.
-// The secondary coordinate distinguishes nearby feet inside a bin and visible
-// feet beyond the range of the integer order (including far-away chunks).
 func DepthOrder(base int32, foot float32, visible mathx.AABB2, zMin, zMax float32) (int16, float32) {
 	y := float64(foot) + float64(base)/16
 	order := int16(max(float64(OrderMin), min(float64(OrderMax), math.Round(y*16))))

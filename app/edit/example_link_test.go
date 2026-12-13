@@ -62,8 +62,7 @@ func TestProtocolLinkLauncherStartsWithoutSelectingProject(t *testing.T) {
 	}
 }
 
-// This covers the launcher's SDL event route with synthetic headless events.
-// macOS Launch Services and an actual browser are separate acceptance gates.
+// This covers the launcher's SDL event route with synthetic headless events. macOS Launch Services and an actual browser are separate acceptance gates.
 func TestProtocolDropOnOpenLauncherRequiresConfirmation(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("XDG_DATA_HOME", t.TempDir())
@@ -119,8 +118,7 @@ func TestProtocolConfirmationDefersAutomaticUpdates(t *testing.T) {
 	if !ls.Step() || counter.ticks != 0 {
 		t.Fatal("launcher ticked the automatic updater before confirmation")
 	}
-	// Choosing another local project explicitly cancels the pending remote
-	// request; it does not mutate the saved update policy.
+	// Choosing another local project explicitly cancels the pending remote request; it does not mutate the saved update policy.
 	local, err := project.Create(filepath.Join(t.TempDir(), "local"), "Local", false)
 	if err != nil {
 		t.Fatal(err)

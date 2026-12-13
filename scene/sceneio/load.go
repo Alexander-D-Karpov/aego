@@ -90,8 +90,7 @@ func LoadInto(s *scene.Scene, parent scene.NodeHandle, src []byte, name string, 
 	return loadInto(s, parent, src, name, opt, false)
 }
 
-// PreparedScene holds a decoded scene document. Preparation needs no live world,
-// resolver, or device. Each instantiation resolves references in its own scene.
+// PreparedScene holds a decoded scene document.
 type PreparedScene struct {
 	doc      *aetext.Node
 	name     string
@@ -102,8 +101,7 @@ func PrepareScene(src []byte, name string) (*PreparedScene, error) {
 	return PrepareSceneWith(src, name, nil)
 }
 
-// PrepareSceneWith lets a procedural consumer update the private, migrated
-// document before any node is instantiated or published.
+// PrepareSceneWith lets a procedural consumer update the private, migrated document before any node is instantiated or published.
 func PrepareSceneWith(src []byte, name string, prepare func(*aetext.Node) error) (*PreparedScene, error) {
 	report := &Report{}
 	doc, err := parseDocument(src, name, report)
@@ -627,8 +625,7 @@ func (l *loader) remap(v *schema.Value, typ, field string) error {
 func (l *loader) resolves(fd *schema.FieldDescriptor, id ids.AssetID) bool {
 	switch fd.AssetKind {
 	case "scene":
-		// A level reference can point at a distant streamed region. Checking
-		// its prepared descriptor leaves network I/O for the region request.
+		// A level reference can point at a distant streamed region. Checking its prepared descriptor leaves network I/O for the region request.
 		if source, ok := l.res.(asset.SceneReadSource); ok && !l.opt.Strict {
 			_, err := source.PrepareSceneRead(id)
 			return err == nil

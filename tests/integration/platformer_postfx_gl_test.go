@@ -54,8 +54,7 @@ func capturePlatformerOutput(t *testing.T, mode string) outputCapture {
 	case "absent":
 		scene.Remove[render2d.PostProcess](sc, camera)
 	case "off", "on":
-		// Preserve the original Vignette CPU-reference/UI regression separately
-		// from the newly enabled default Bloom.
+		// Preserve the original Vignette CPU-reference/UI regression separately from the newly enabled default Bloom.
 		fx.Effects[0].Enabled, fx.Effects[1].Enabled = false, true
 		fx.Enabled = mode == "on"
 	case "bloom":

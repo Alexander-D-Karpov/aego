@@ -37,8 +37,7 @@ const (
 
 var imageChannelNames = []string{"RGBA", "RGB", "R", "G", "B", "A"}
 
-// imagePixels always retains the original decoded bytes. Channel projection
-// and premultiplication produce a separate UI texture, never edit this buffer.
+// imagePixels always retains the original decoded bytes. Channel projection and premultiplication produce a separate UI texture, never edit this buffer.
 type imagePixels struct {
 	data     texture.Data
 	semantic asset.TextureSemantic

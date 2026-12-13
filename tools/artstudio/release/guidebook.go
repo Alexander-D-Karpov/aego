@@ -7,7 +7,6 @@ import (
 )
 
 // The manual is shared by the standalone artifact and the docs integration.
-// It describes the current controls; tutorials below use that same application.
 type guideChapter struct {
 	ID, EN, RU, Lesson string
 	English, Russian   []string

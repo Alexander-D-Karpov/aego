@@ -69,8 +69,7 @@ func (s *Service) Register(kind asset.ArtifactKind, h Handler) error {
 	return nil
 }
 
-// Publish a fresh immutable dispatch table. Outstanding thumbnail workers can finish
-// with their old table when a module is enabled or disabled.
+// Publish a fresh immutable dispatch table. Outstanding thumbnail workers can finish with their old table when a module is enabled or disabled.
 func (s *Service) publishPresetHandlers() {
 	kind := asset.ArtPreset
 	if len(s.presetHandlers) == 0 {
@@ -133,8 +132,7 @@ func (s *Service) invalidateKind(kind asset.ArtifactKind) {
 	}
 }
 
-// Content is sampled on the editor thread. A pending result lets the caller yield
-// until the same budgeted task that serves the Assets grid has completed.
+// Content is sampled on the editor thread. A pending result lets the caller yield until the same budgeted task that serves the Assets grid has completed.
 func (s *Service) Content(id ids.AssetID) (image.Image, string, error) {
 	if tex, ok := asset.BuiltinTexture(id); ok {
 		if tex.Width <= 0 || tex.Height <= 0 {

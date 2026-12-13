@@ -15,8 +15,7 @@ import (
 	"aego/engine/docs/democheck"
 )
 
-// Check the real AnimationPlayer after the contract's full warmup, not merely
-// the runner's short bootstrap. This is synthetic SDL input and may use Mesa.
+// Check the real AnimationPlayer after the contract's full warmup, not merely the runner's short bootstrap.
 func TestComponentContractObservationWarmupNative(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -30,8 +29,6 @@ func TestComponentContractObservationWarmupNative(t *testing.T) {
 	}
 	contract := *entry.Demo
 	// The currently shipped example deliberately starts the clip at speed 0.
-	// Exercise a 12-frame warmup using its real scene rather than relying on a
-	// different checkpoint's autoplay scene or changing the published contract.
 	contract.WarmupFrames = 12
 	if !slices.ContainsFunc(contract.Actions[0].Expected, func(expectation democheck.Expectation) bool {
 		return expectation.Observable == "animation.AnimationPlayer.Time"
@@ -84,8 +81,7 @@ func TestComponentContractObservationWarmupNative(t *testing.T) {
 	if err := json.Unmarshal(after.Observables["animation.AnimationPlayer.Time"], &animationTime); err != nil {
 		t.Fatal(err)
 	}
-	// At speed 8 the real 0.8-second clip reaches its held final frame after
-	// the full warmup; a four-frame bootstrap alone reaches only about 0.53 s.
+	// At speed 8 the real 0.8-second clip reaches its held final frame after the full warmup; a four-frame bootstrap alone reaches only about 0.53 s.
 	if math.Abs(animationTime-0.8) > 1e-5 {
 		t.Fatalf("warmed clip time = %f, want the 0.8-second final frame", animationTime)
 	}

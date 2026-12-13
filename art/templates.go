@@ -8,8 +8,7 @@ import (
 	"slices"
 )
 
-// EffectTemplateProperty is preserved by the ordinary document serializer. It
-// selects a built-in particle preset, not executable code or an external path.
+// EffectTemplateProperty is preserved by the ordinary document serializer.
 const EffectTemplateProperty = "aego.effectTemplate"
 
 type EffectTemplate struct {
@@ -33,8 +32,7 @@ var effectTemplates = []EffectTemplate{
 //go:embed res/effects
 var effectSources embed.FS
 
-// EffectTemplates returns detached, localized catalogue entries shared by all
-// hosts. The actual editable artwork is embedded once beside the Art Core.
+// EffectTemplates returns detached, localized catalogue entries shared by all hosts.
 func EffectTemplates() []EffectTemplate { return slices.Clone(effectTemplates) }
 
 func EffectTemplateOf(id string) (EffectTemplate, bool) {
@@ -46,8 +44,7 @@ func EffectTemplateOf(id string) (EffectTemplate, bool) {
 	return EffectTemplate{}, false
 }
 
-// EffectTemplateBytes returns an independent copy of the versioned starter
-// document. Release builders can distribute these exact, reproducible bytes.
+// EffectTemplateBytes returns an independent copy of the versioned starter document.
 func EffectTemplateBytes(id string) ([]byte, error) {
 	if _, ok := EffectTemplateOf(id); !ok {
 		return nil, fmt.Errorf("art: unknown effect template %q", id)
@@ -55,9 +52,7 @@ func EffectTemplateBytes(id string) ([]byte, error) {
 	return effectSources.ReadFile("res/effects/" + id + SourceExtension)
 }
 
-// NewEffectDocument makes a fully independent drawing with a new document
-// identity. Cels, palettes and pixels use the normal decoder and COW model;
-// editing one instance never modifies another instance or the starter bytes.
+// NewEffectDocument creates a separately editable drawing with a fresh identity and copy-on-write pixels.
 func NewEffectDocument(id string, limits Limits) (*Document, error) {
 	data, err := EffectTemplateBytes(id)
 	if err != nil {

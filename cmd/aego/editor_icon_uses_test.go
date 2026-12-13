@@ -80,8 +80,7 @@ func collectEditorIconUses(fset *token.FileSet, f *ast.File, out map[string]stri
 	})
 }
 
-// Audit the same editor, UI and module-editor sources against the composed
-// application registry, which includes module-owned icons as well as core icons.
+// Audit the same editor, UI and module-editor sources against the composed application registry, which includes module-owned icons as well as core icons.
 func TestEditorIconsAreListed(t *testing.T) {
 	root := filepath.Join("..", "..")
 	dirs := []string{filepath.Join(root, "editor"), filepath.Join(root, "ui")}
@@ -119,9 +118,7 @@ func TestEditorIconsAreListed(t *testing.T) {
 	}
 }
 
-// The documentation navigation policies use map values rather than literal
-// Icon fields or return statements. Audit those values too, without mistaking
-// the documentation entry IDs used as map keys for icon IDs.
+// The documentation navigation policies use map values rather than literal Icon fields or return statements.
 func docsIconMappings(fset *token.FileSet, f *ast.File, names ...string) (map[string]string, error) {
 	wanted := make(map[string]bool, len(names))
 	for _, name := range names {
@@ -260,8 +257,7 @@ func TestIconsIncludeDocumentationUses(t *testing.T) {
 	}
 }
 
-// Read the website's actual map keys and values, without importing its separate
-// Go module or depending on an application-layer package from engine/editor.
+// Read the website's actual map keys and values, without importing its separate Go module or depending on an application-layer package from engine/editor.
 func websiteIconMappings(f *ast.File, name string) (map[string]string, error) {
 	for _, decl := range f.Decls {
 		group, ok := decl.(*ast.GenDecl)
@@ -371,9 +367,7 @@ func TestDocsNavigationIconsAreListed(t *testing.T) {
 	}
 	for id, at := range found {
 		drawn := id
-		// Only code.timer is an explicitly optional website icon in the panel:
-		// when it is not baked, availableIcon uses play.speed. If it becomes
-		// available, its own use must be registered instead.
+		// Only code.timer is an explicitly optional website icon in the panel: when it is not baked, availableIcon uses play.speed. If it becomes available, its own use must be registered instead.
 		if id == "code.timer" && !provided[id] {
 			drawn = "play.speed"
 		}
@@ -385,9 +379,7 @@ func TestDocsNavigationIconsAreListed(t *testing.T) {
 		}
 	}
 
-	// Built-in docs can also supply group and entry icons as metadata. They
-	// must be provided and used in the composed audit; plug-in icons remain
-	// dynamic and retain the panel's normal missing-icon fallback.
+	// Built-in docs can also supply group and entry icons as metadata. They must be provided and used in the composed audit; plug-in icons remain dynamic and retain the panel's normal missing-icon fallback.
 	reg, err := docstool.Registry(nil, nil)
 	if err != nil {
 		t.Fatal(err)

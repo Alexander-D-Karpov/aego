@@ -6,8 +6,7 @@ import (
 	"reflect"
 )
 
-// Edit is an unpublished, private COW transaction. A caller must not share an
-// Edit between goroutines. Document and Change entrypoints are synchronized.
+// Edit is an unpublished, private COW transaction. A caller must not share an Edit between goroutines. Document and Change entrypoints are synchronized.
 type Edit struct {
 	doc        *Document
 	base       *state
@@ -52,6 +51,7 @@ func (e *Edit) DirtyRect() image.Rectangle { return e.dirty }
 func (e *Edit) touch(r image.Rectangle) {
 	e.dirty = e.dirty.Union(r.Intersect(image.Rect(0, 0, e.work.Canvas.Width, e.work.Canvas.Height)))
 }
+
 // celIndex caches only a checked slot within this draft, never cel content.
 func (e *Edit) celIndex(id ID) (int, bool) {
 	if id == e.lastCelID && e.lastCel >= 0 && e.lastCel < len(e.work.Cels) && e.work.Cels[e.lastCel].ID == id {
@@ -100,9 +100,7 @@ func (e *Edit) raw(im ID, x, y int, v uint32) error {
 	return nil
 }
 
-// Bound draft allocation before publication as well as validating the final
-// canonical state in Prepare. A large proposal cannot allocate an unlimited
-// number of tiles and rely on a late validation error for its only guard.
+// Bound draft tile allocation before Prepare validates the final state.
 func (e *Edit) allocateTile(source *tile) (*tile, error) {
 	const bytes = int64(TileSize * TileSize * 4)
 	if e.allocated > e.doc.limits.MaxPixelBytes-bytes {
@@ -117,8 +115,6 @@ func (e *Edit) allocateTile(source *tile) (*tile, error) {
 }
 
 // expandCel makes a cropped imported image editable anywhere on the canvas.
-// The image identity is preserved, so linked cels continue to share pixels.
-// Their origins are shifted together; independent copies keep their old image.
 func (e *Edit) expandCel(c Cel) (Cel, error) {
 	p := e.work.Images[c.Image]
 	r := image.Rect(0, 0, p.Width, p.Height).Union(
@@ -336,8 +332,7 @@ func (e *Edit) DeleteFrame(id ID) error {
 	if len(e.work.Frames) == 1 {
 		return fmt.Errorf("art: cannot delete the last frame")
 	}
-	// A tag endpoint is a stable frame ID, not a numeric offset. Retarget it to
-	// the nearest surviving frame; remove a tag that only covered this frame.
+	// A tag endpoint is a stable frame ID, not a numeric offset. Retarget it to the nearest surviving frame; remove a tag that only covered this frame.
 	var tags []Tag
 	for _, t := range e.work.Tags {
 		if t.From == id && t.To == id {
@@ -397,9 +392,7 @@ func (e *Edit) EnsureCel(layer, frame ID, ch Channel) (ID, error) {
 	return id, nil
 }
 
-// shareIndependent freezes any draft-owned tiles before sharing them with an
-// independent image. Without revoking ownership, a subsequent write to the
-// original in this same transaction would silently change its new copy too.
+// shareIndependent freezes any draft-owned tiles before sharing them with an independent image.
 func (e *Edit) shareIndependent(source, dest ID) {
 	p := e.work.Images[source]
 	e.work.Images[dest] = p
@@ -411,8 +404,7 @@ func (e *Edit) shareIndependent(source, dest ID) {
 	}
 }
 
-// CopyCel replaces the destination cel. A normal copy gets a distinct storage
-// identity but shares immutable tiles until a write; a linked copy shares ID.
+// CopyCel replaces the destination cel. A normal copy gets a distinct storage identity but shares immutable tiles until a write; a linked copy shares ID.
 func (e *Edit) CopyCel(source, layer, frame ID, linked bool) (ID, error) {
 	c, err := e.celForWrite(source)
 	if err != nil {
@@ -584,8 +576,7 @@ func (e *Edit) collect() {
 	}
 }
 
-// Prepare seals but does not publish the transaction. Hosts route the returned
-// Change through their existing history/proposal service before Apply.
+// Prepare seals but does not publish the transaction. Hosts route the returned Change through their existing history/proposal service before Apply.
 func (e *Edit) Prepare() (*Change, error) {
 	if err := e.check(); err != nil {
 		return nil, err
@@ -614,8 +605,7 @@ func (e *Edit) Prepare() (*Change, error) {
 	return &Change{doc: e.doc, before: e.base, after: e.work, expected: e.revision, label: e.label, bytes: size, dirty: damage}, nil
 }
 
-// Change retains immutable before/after states. Undo restores both pixels and
-// topology, including link groups. Revision is monotonic even across Undo.
+// Change retains immutable before/after states.
 type Change struct {
 	doc           *Document
 	before, after *state
@@ -660,8 +650,7 @@ func (c *Change) Undo() error {
 	return nil
 }
 
-// Journal is the single history host for standalone/web clients. The native
-// adapter must use history.History instead, not a Journal alongside it.
+// Journal is the single history host for standalone/web clients. The native adapter must use history.History instead, not a Journal alongside it.
 type Journal struct {
 	undo, redo []*Change
 	bytes      int64

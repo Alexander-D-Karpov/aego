@@ -146,8 +146,7 @@ func (b *Bridge) proposeVia(c *agent.Command, a agent.Args, via string, direct b
 func (b *Bridge) preview(c *agent.Command, a agent.Args, via string, direct bool) (*Proposal, error) {
 	dry := maps.Clone(a)
 	dry["dry-run"] = true
-	// Prepared transactions retain their history label from preview through
-	// approval, so record the external origin before constructing them.
+	// Prepared transactions retain their history label from preview through approval, so record the external origin before constructing them.
 	out, err := func() (*agent.Output, error) {
 		previous := b.via
 		b.via = via

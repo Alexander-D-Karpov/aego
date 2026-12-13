@@ -9,8 +9,7 @@ if (($#)); then shift; fi
 export GOFLAGS="${GOFLAGS:+$GOFLAGS }-mod=readonly"
 export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy
 
-# Reusable acceptance runners live here rather than in untracked shell files.
-# Their evidence directories must be fresh; run these only in a protected tree.
+# Reusable acceptance runners live here rather than in untracked shell files. Their evidence directories must be fresh; run these only in a protected tree.
 if [[ "$mode" == component-try ]]; then
   (($# == 0)) || { echo 'component-try does not accept extra arguments' >&2; exit 2; }
   report="${AEGO_DEMOCHECK_REPORT:-$root/.cache/component-try.json}"

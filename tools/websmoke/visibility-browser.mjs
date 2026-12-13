@@ -98,8 +98,7 @@ export async function waitForVisibilityBrowser(handle) {
 
 export async function stopVisibilityBrowser(handle, { graceMs = 5000, killMs = 5000 } = {}) {
     const pid = checkGuardian(handle);
-    // The guardian catches SIGTERM; its browser processes do not inherit that
-    // handler across exec. It remains alive while they release the profile.
+    // The guardian catches SIGTERM; its browser processes do not inherit that handler across exec.
     process.kill(-pid, "SIGTERM");
     let members;
     const noChildren = () => {
@@ -114,8 +113,7 @@ export async function stopVisibilityBrowser(handle, { graceMs = 5000, killMs = 5
         members = ownedMembers(pid, handle.token).filter(p => p.pid !== pid);
         if (members.some(p => p.group !== pid))
             throw new Error("browser created another process group; profile retained and no unsafe signal sent");
-        // SIGKILL necessarily ends the guardian as well. The group is anchored
-        // by it until this exact signal is sent; never signal this ID again.
+        // SIGKILL necessarily ends the guardian as well. The group is anchored by it until this exact signal is sent; never signal this ID again.
         process.kill(-pid, "SIGKILL");
         await until(() => !ownedMembers(pid, handle.token).length, killMs, "browser process group survived SIGKILL");
         await until(() => handle.guard.exitCode !== null || handle.guard.signalCode, killMs, "browser guardian did not exit");

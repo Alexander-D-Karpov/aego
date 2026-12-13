@@ -19,9 +19,7 @@ import (
 	"aego/project"
 )
 
-// This is an SDL/OpenGL editor workflow. It types into the real import prompt,
-// opens the resulting indexed asset in Art Studio, paints with an SDL pointer,
-// and undoes the stroke. It does not substitute a headless import API for UI.
+// Exercise PNG import, painting and Undo through the SDL editor and the indexed Art Studio document.
 func TestAsepriteImportNativeEditor(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()

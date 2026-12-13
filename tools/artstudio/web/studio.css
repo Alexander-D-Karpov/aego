@@ -1011,8 +1011,7 @@ dialog { max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); overflow:
 #stage[data-background=dark] { background-image:none; background-color:#111318; }
 #canvas-background { max-width:108px; font-size:11px; }
 
-/* The root never scrolls horizontally. Small screens keep app actions on the
-   first row; workspace tabs use a second row and existing docks scroll locally. */
+/* Wrap workspace tabs below the actions and scroll each dock locally. */
 @media (max-width:480px) {
   .appbar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 8px; padding:6px 8px; }
   .appbar .brand { grid-column:1; grid-row:1; }
@@ -1029,9 +1028,7 @@ dialog { max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); overflow:
 
 #pivot-overlay { position:absolute; width:15px; height:15px; line-height:13px; text-align:center; transform:translate(-50%,-50%); color:#fff; text-shadow:0 0 2px #000,0 0 3px #000; border:1px solid #f6bb54; border-radius:50%; pointer-events:none; z-index:4; }
 
-/* Art workspace: native Aego's Tools / Options on the left, document and
-   Timeline in the centre, and Layers / Palette / Color / Preview on the right.
-   These are browser panels, not a claim that native docking is implemented. */
+/* Place tools on the left, the document and timeline in the center and layer controls on the right. */
 :root { --left:184px; --side:270px; --timeline:210px; --header:#181a1e; --tab:#1b1d22; }
 :root[data-theme="light"] {
   --bg:#dcdfe4; --panel:#f3f4f6; --raised:#e1e4e8; --border:#b8bfc8;
@@ -1116,8 +1113,7 @@ body:not(.landing) .appbar { background:var(--header); }
   .left-dock.open .dock-title { display:flex; }
   .left-dock.open .options-panel { display:block; }
   .left-dock.open .tools { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  /* A positioned grid child otherwise resolves 100% against its empty
-     desktop sidebar track (0px), collapsing the drawer to its border. */
+  /* Size the drawer outside the collapsed desktop grid track. */
   .sidebar.open { position:absolute; grid-column:auto; grid-row:auto; top:0; bottom:0; width:min(252px,calc(100% - var(--left))); max-width:none; }
   #toggle-tools { display:block; }
   .workspace-animation { --timeline:235px; }

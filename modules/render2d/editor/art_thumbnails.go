@@ -32,9 +32,7 @@ func (v *artView) close(ed *context.Editor) {
 	}
 }
 
-// Both layer and cel thumbnails sample the canonical Go compositor. The small
-// LRU bounds CPU/GPU allocations when scrolling large documents; a frame switch
-// never decodes the document or allocates a full-resolution layer image.
+// Cache bounded layer and cel thumbnails from the Go compositor without reusing stale frames.
 func (p *artPanel) thumbnail(ui *core.Context, r mathx.Rect, layer, frame art.ID) {
 	if r.W <= 0 || r.H <= 0 || p.ctx.Renderer == nil {
 		return

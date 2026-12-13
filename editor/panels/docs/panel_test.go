@@ -136,8 +136,7 @@ func TestModuleIconPolicyInLocalizedTreeAndSearch(t *testing.T) {
 	}
 }
 
-// Exercise the actual composed registry through the panel, not just a fixture
-// policy: navigation, search and language changes must keep module icons.
+// Exercise the actual composed registry through the panel, not just a fixture policy: navigation, search and language changes must keep module icons.
 func TestComposedRegistryModuleIconsInNavigationAndSearch(t *testing.T) {
 	reg, err := docstool.Registry(nil, nil)
 	if err != nil {

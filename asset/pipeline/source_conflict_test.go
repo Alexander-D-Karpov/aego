@@ -306,8 +306,7 @@ func TestApplySourcesRejectsIndexSaveFailure(t *testing.T) {
 	if err != nil || batch == nil || len(batch.Failed) != 0 || len(batch.Retry) != 0 {
 		t.Fatalf("initial import: %+v, %v", batch, err)
 	}
-	// This is a private test project: replacing its cache index with a directory
-	// makes saveIndex fail without depending on root/user permission semantics.
+	// This is a private test project: replacing its cache index with a directory makes saveIndex fail without depending on root/user permission semantics.
 	if err := os.Remove(pl.indexPath()); err != nil {
 		t.Fatal(err)
 	}

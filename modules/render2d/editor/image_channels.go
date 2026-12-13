@@ -328,8 +328,7 @@ func (s *imagesEditor) channelField(d *document.AssetDocument, v *imageState, ch
 			}
 		}
 	}
-	// Absence and explicit zero stay distinct. Display the effective inherited
-	// association without serializing it into the source metadata.
+	// Absence and explicit zero stay distinct. Display the effective inherited association without serializing it into the source metadata.
 	effective := ref
 	if effective.IsZero() && !explicit && ed.Loader != nil {
 		if channel == "normal" {

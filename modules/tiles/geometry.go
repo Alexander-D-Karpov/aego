@@ -392,8 +392,7 @@ func (s *SplineMesh2D) BuildSplineStrip() (vertices []mathx.Vec2, uvs []mathx.Ve
 		if after.LenSq() == 0 {
 			after = before
 		}
-		// The two offset edges meet on the angle bisector. At a reversal
-		// there is no intersection, so use the outgoing edge normal.
+		// The two offset edges meet on the angle bisector. At a reversal there is no intersection, so use the outgoing edge normal.
 		direction := before.Add(after).Normalized()
 		projection := direction.Dot(after)
 		offsetLength := halfW

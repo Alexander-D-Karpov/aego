@@ -7,9 +7,7 @@ import (
 	"strings"
 )
 
-// macOS installs /var and /tmp as system-managed aliases for /private. Only
-// these exact expected aliases are normalized; all user-controlled links in
-// the resulting path are still rejected by noLinks.
+// macOS installs /var and /tmp as system-managed aliases for /private. Only these exact expected aliases are normalized; all user-controlled links in the resulting path are still rejected by noLinks.
 func platformStorePath(abs string) (string, error) {
 	for _, pair := range [][2]string{{"/var", "/private/var"}, {"/tmp", "/private/tmp"}} {
 		from, to := pair[0], pair[1]

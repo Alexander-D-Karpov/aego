@@ -8,8 +8,7 @@ import (
 	"aego/scene"
 )
 
-// Exercise the cached BuildWithMaterials call counter for the exact
-// Bloom lane animated by the Inspector, animation and tween paths.
+// Exercise the cached BuildWithMaterials call counter for the exact Bloom lane animated by the Inspector, animation and tween paths.
 func TestBloomIntensityUpdatesDoNotRebuildPlan(t *testing.T) {
 	f := lightingTestWorld(t)
 	h := f.camera("camera", ^uint64(0))

@@ -62,8 +62,7 @@ func TestQuestionPromptFitsWarningFieldsAndActions(t *testing.T) {
 					t.Fatalf("confirmation and cancellation overlap: %+v", l.buttons)
 				}
 				warning := widgets.WrapLines(ui, q.Message, l.body.W)
-				// A path can wrap mid-word at the narrowest size. Only visual
-				// whitespace changes; every warning/path character must remain.
+				// A path can wrap mid-word at the narrowest size. Only visual whitespace changes; every warning/path character must remain.
 				if len(warning) < 2 || strings.Join(strings.Fields(strings.Join(warning, "")), "") != strings.Join(strings.Fields(q.Message), "") {
 					t.Fatal("shared-asset warning is not fully preserved by wrapping")
 				}

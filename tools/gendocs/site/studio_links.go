@@ -5,8 +5,7 @@ import (
 	"strings"
 )
 
-// These are cross-links from real component pages to the relevant authoring
-// lessons, not executable component demos or claims of runtime support.
+// These are cross-links from real component pages to the relevant authoring lessons, not executable component demos or claims of runtime support.
 type studioLesson struct {
 	ID    string
 	Title string

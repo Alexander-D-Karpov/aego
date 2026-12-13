@@ -1,5 +1,4 @@
-// Run against a served standalone platformer with its normal controls and frame pacing.
-// node tools/websmoke/menu-escape.mjs http://127.0.0.1:8000/
+// Run against a served standalone platformer with its normal controls and frame pacing. node tools/websmoke/menu-escape.mjs http://127.0.0.1:8000/
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { installReleaseHashes, readReleaseHashes } from "./release-scenarios.mjs";
@@ -30,8 +29,7 @@ try {
     const pressEscape = async (expectedOpen, scenario) => {
         const before = await state();
         await page.keyboard.press("Escape");
-        // Use the production smoke's deadline. Check the menu again after two game
-        // frames so opening and immediately closing cannot look like a passing edge.
+        // Use the production smoke's deadline. Check the menu again after two game frames so opening and immediately closing cannot look like a passing edge.
         await page.waitForTimeout(600);
         const after = await state();
         console.log(JSON.stringify({ scenario, before, after }));

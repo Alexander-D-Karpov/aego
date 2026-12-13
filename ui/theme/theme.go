@@ -125,8 +125,7 @@ type Theme struct {
 	Events [3]mathx.Color
 	// Agent colours the Agent panel: the user's messages, tool steps and the two sides of a change (11b5a).
 	Agent AgentTheme
-	// Game viewport colours stay the same in every theme. Scene colours follow
-	// the editor theme so the grid and gizmos remain visible on the canvas.
+	// Game viewport colours stay the same in every theme.
 	ViewportBg   mathx.Color
 	SceneBg      mathx.Color
 	ViewportText mathx.Color
@@ -180,8 +179,6 @@ func Mix(a, b mathx.Color, t float32) mathx.Color {
 }
 
 // DestructiveButton derives the button states from the theme's error colour.
-// Darkening in linear colour space keeps white action text readable in both
-// editor themes, while preserving the active-over-hover state priority.
 func (t Theme) DestructiveButton(hot, active bool) mathx.Color {
 	darken := float32(0.5)
 	if active {

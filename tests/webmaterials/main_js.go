@@ -255,8 +255,7 @@ func wait(test func() bool, what string) {
 	}
 }
 
-// Go may resume with the js.FuncOf lost-event callback on the JS stack; a new JS task, not a longer poll, ensures dispatch finishes
-// and preventDefault is observed before restoreContext.
+// Go may resume with the js.FuncOf lost-event callback on the JS stack; a new JS task, not a longer poll, ensures dispatch finishes and preventDefault is observed before restoreContext.
 func afterBrowserEvent() {
 	done := make(chan struct{})
 	callback := js.FuncOf(func(js.Value, []js.Value) any {

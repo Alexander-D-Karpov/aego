@@ -12,7 +12,6 @@ import (
 )
 
 // The old per-frame scan defines which channels and ordering are published.
-// Exercise duplicates, missing channels and varied cel order against that rule.
 func TestSurfaceChannelsMatchPerFrameScan(t *testing.T) {
 	rng := rand.New(rand.NewSource(1205))
 	choices := []art.Channel{art.Albedo, art.Normal, art.Height, art.Emission}
@@ -47,8 +46,7 @@ func TestSurfaceChannelsMatchPerFrameScan(t *testing.T) {
 }
 
 func TestSurfaceAndSnapshotBudgets(t *testing.T) {
-	// Four 2048x2048 RGBA surfaces are exactly 64 MiB. Duplicate cels for
-	// the same frame/channel are still one composited surface.
+	// Four 2048x2048 RGBA surfaces are exactly 64 MiB. Duplicate cels for the same frame/channel are still one composited surface.
 	info := art.Info{
 		Canvas: art.Canvas{Width: 2048, Height: 2048},
 		Frames: []art.Frame{{ID: "one"}, {ID: "two"}, {ID: "three"}},

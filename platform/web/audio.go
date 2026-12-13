@@ -328,8 +328,7 @@ func (a *Audio) report(d js.Value) {
 	a.fillRunning()
 }
 
-// suspend() is asynchronous. Continue to feed actual running quanta until
-// statechange confirms suspension; service the restored device immediately.
+// suspend() is asynchronous. Continue to feed actual running quanta until statechange confirms suspension; service the restored device immediately.
 func (a *Audio) fillRunning() {
 	if a.refill != nil && a.Running() && !a.muted {
 		a.refill()
@@ -377,8 +376,7 @@ func floatBytes(s []float32) []byte {
 	return unsafe.Slice((*byte)(unsafe.Pointer(unsafe.SliceData(s))), len(s)*4)
 }
 
-// BeginAudioPrime buffers only the first pump fill. The worklet still counts
-// every shortage after playback begins; no silence is reclassified as audio.
+// BeginAudioPrime buffers only the first pump fill.
 func (a *Audio) BeginAudioPrime(frames int) {
 	if a.workerReserved || a.sentAudio || a.priming || !a.Running() || frames <= 0 || a.spec.Channels <= 0 {
 		return
@@ -388,8 +386,7 @@ func (a *Audio) BeginAudioPrime(frames int) {
 	a.priming = true
 }
 
-// EndAudioPrime publishes the initial PCM in one message or one shared-ring
-// tail update. A later stall is not re-primed or ignored by the worklet.
+// EndAudioPrime publishes the initial PCM in one message or one shared-ring tail update.
 func (a *Audio) EndAudioPrime() {
 	if !a.priming {
 		return
@@ -442,8 +439,7 @@ func (a *Audio) writePCM(s []float32) int {
 
 const maxViews = 64
 
-// SetRefill permits the worklet's existing consumption reports to service the
-// same mixer between visual frames. No additional browser timer is installed.
+// SetRefill permits the worklet's existing consumption reports to service the same mixer between visual frames.
 func (a *Audio) SetRefill(fill func() int) {
 	if a.workerReserved && fill != nil {
 		a.failed = "the audio output is reserved by a worker"
@@ -577,8 +573,7 @@ func (a *Audio) Close() {
 
 func (a *Audio) loadSettled() {
 	a.loading = false
-	// Promise handlers cannot be detached. Release them only after success
-	// or failure, including if Close happened during addModule.
+	// Promise handlers cannot be detached. Release them only after success or failure, including if Close happened during addModule.
 	if a.closed {
 		a.releaseFunctions()
 	}

@@ -8,9 +8,7 @@ import (
 	"testing"
 )
 
-// Resolve only paths belonging to test-owned fixtures. On macOS t.TempDir can
-// be under /var, which is itself a symlink to /private/var. Production path
-// validation must still reject symlinks rather than resolving caller input.
+// Resolve test-owned temporary paths on macOS where /var may point to /private/var.
 func physicalFixturePath(t *testing.T, p string) string {
 	t.Helper()
 	physical, err := filepath.EvalSymlinks(p)

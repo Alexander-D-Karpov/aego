@@ -140,8 +140,7 @@ func TestTemplatePixelPublicationDoesNotResetPreviewParameters(t *testing.T) {
 		t.Fatal(err)
 	}
 	pc, _ := scene.Get[particles.ParticleSystem2D](a.sc, a.emitter)
-	// A host may expose more emitter fields than the compact web toolbar.
-	// Rebinding edited texture pages must preserve those private preview edits.
+	// A host may expose more emitter fields than the compact web toolbar. Rebinding edited texture pages must preserve those private preview edits.
 	pc.Rate, pc.Gravity, pc.Size = 7, mathx.V2(3, 4), mathx.V2(.5, 1.5)
 	o.Frame = d.Info().Frames[1].ID
 	if err = a.Configure(o); err != nil {

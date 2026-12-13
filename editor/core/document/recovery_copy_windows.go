@@ -74,8 +74,7 @@ type privateRecoveryDir struct {
 	user *syscall.Tokenuser
 }
 
-// created is true even when subsequent validation fails, so callers can tell
-// the user where an empty or partial directory was left for inspection.
+// created is true even when subsequent validation fails, so callers can tell the user where an empty or partial directory was left for inspection.
 func createPrivateRecoveryDir(root *os.Root, name string) (*privateRecoveryDir, bool, error) {
 	return createPrivateRecoveryDirWithVolumeCheck(root, name, requireRecoveryACLVolume)
 }
@@ -138,8 +137,7 @@ func requireRecoveryACLVolume(h syscall.Handle) error {
 	return nil
 }
 
-// FILE_CREATE is exclusive and does not follow an existing reparse point. The
-// descriptor is passed in the original creation call, not applied afterward.
+// FILE_CREATE is exclusive and does not follow an existing reparse point.
 func createRecoveryObject(parent *os.File, name string, user *syscall.Tokenuser, directory bool) (*os.File, error) {
 	if !filepath.IsLocal(name) || name == "." || strings.ContainsAny(name, `\/:`) {
 		return nil, fmt.Errorf("invalid recovery entry name %q", name)
@@ -152,9 +150,7 @@ func createRecoveryObject(parent *os.File, name string, user *syscall.Tokenuser,
 	options := uint32(recoveryNonDirectoryFile | recoverySynchronousIO | recoveryOpenReparsePoint)
 	if directory {
 		inherit = "OICI"
-		// FILE_CREATE already rejects an existing leaf, and OBJ_DONT_REPARSE
-		// rejects reparse traversal. OPEN_REPARSE_POINT is not a documented
-		// companion for FILE_DIRECTORY_FILE.
+		// FILE_CREATE already rejects an existing leaf, and OBJ_DONT_REPARSE rejects reparse traversal.
 		options = recoveryDirectoryFile | recoverySynchronousIO
 	}
 	sddl, err := syscall.UTF16PtrFromString("O:" + owner + "D:P(A;" + inherit + ";FA;;;" + owner + ")")
@@ -196,8 +192,7 @@ func createRecoveryObject(parent *os.File, name string, user *syscall.Tokenuser,
 	return os.NewFile(uintptr(handle), name), nil
 }
 
-// Require precisely the current user as owner and as the only allowed SID.
-// A null, inherited, changed or otherwise unrecognizable DACL fails closed.
+// Require precisely the current user as owner and as the only allowed SID. A null, inherited, changed or otherwise unrecognizable DACL fails closed.
 func verifyRecoveryACL(h syscall.Handle, user *syscall.Tokenuser, directory bool) error {
 	var info syscall.ByHandleFileInformation
 	if err := syscall.GetFileInformationByHandle(h, &info); err != nil {

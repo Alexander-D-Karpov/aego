@@ -113,8 +113,7 @@ func TestTagsTryEditsRealTagIndexWithHistoryAndReset(t *testing.T) {
 	}
 }
 
-// The older multi-node spotlight remains an executable guide, not just an
-// archived copy of its source bytes.
+// The older multi-node spotlight remains an executable guide, not just an archived copy of its source bytes.
 func TestTagsGuideOriginalRunsRealQueries(t *testing.T) {
 	p, err := playground.New()
 	if err != nil {

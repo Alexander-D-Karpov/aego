@@ -22,9 +22,7 @@ import (
 	"aego/schema"
 )
 
-// A per-object copy snapshots the current document, including unsaved pixels.
-// Animation clips and controllers are copied only when their typed references
-// need remapping. Their timing, events and gameplay fields remain intact.
+// Copy unsaved pixels with the object and duplicate only clips or controllers with references to remap.
 func askDuplicateSpriteSource(ed *context.Editor, node ids.NodeID, selected ids.AssetID) error {
 	if ed == nil || ed.Doc() == nil || ed.Doc().IsPlay() || !canEditSourceArt(ed, selected) {
 		return fmt.Errorf("%s", i18n.Tr("editor.art.duplicate_edit_scene", "Duplicate for This Object requires an editable scene and a project image."))
@@ -127,14 +125,12 @@ func askDuplicateSpriteSource(ed *context.Editor, node ids.NodeID, selected ids.
 				return
 			}
 			ed.ApplyBatch(batch)
-			// Import callbacks may change scene selection/history. The new files
-			// remain available, but never assign into a changed scene.
+			// Import callbacks may change scene selection/history. The new files remain available, but never assign into a changed scene.
 			if ed.Docs != docs || ed.Pipeline != pl || ed.Doc() != sceneDoc || sceneDoc.IsPlay() || sceneDoc.History.Version() != revision || !sc.IsAlive(sc.Handle(node)) {
 				fail(fmt.Errorf("art: scene changed; independent files remain available, but were not assigned"))
 				return
 			}
-			// One existing Mutation Service command owns all object binding
-			// changes. Art file creation never mutates colliders or materials.
+			// One existing Mutation Service command owns all object binding changes. Art file creation never mutates colliders or materials.
 			label := i18n.Tr("editor.art.duplicate_for_object", "Duplicate for This Object")
 			if err := sceneDoc.History.Exec(commands.NewMutation(label, commands.EnvFor(sc), ops...)); err != nil {
 				fail(err)
@@ -306,9 +302,7 @@ func (p *artDuplication) art(source *document.AssetDocument) ([]byte, *pipeline.
 	return encoded, meta, frames, nil
 }
 
-// animation recursively rewrites only typed asset references in the existing
-// animation text formats. Source comments/formatting may change in the new
-// copy; original files and their current unsaved buffers are never rewritten.
+// animation rewrites typed asset references recursively in the copied text, leaving originals intact.
 func (p *artDuplication) animation(id ids.AssetID) (ids.AssetID, error) {
 	if mapped, ok := p.ids[id]; ok {
 		return mapped, nil

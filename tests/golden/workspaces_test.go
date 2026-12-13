@@ -24,8 +24,7 @@ func (s panelStub) Draw(f *services.Frame, r mathx.Rect) {
 	f.UI.TextIn(r, string(s), f.UI.Theme.TextDim, core.AlignCenter)
 }
 
-// Dynamic art documents use a shared scope; their AssetIDs are not panel IDs
-// baked into the factory workspace presets.
+// Dynamic art documents use a shared scope; their AssetIDs are not panel IDs baked into the factory workspace presets.
 type artDocumentStub struct{ panelStub }
 
 func (artDocumentStub) Scope() string { return "render2d.art" }
@@ -47,9 +46,7 @@ func goldenWorkspace(t *testing.T, authoring bool) *workspace.Workspace {
 		{Panel: panelStub(watch.ID), Slot: workspace.SlotBottom, Order: 176},
 	}
 	if authoring {
-		// Mirror the registered Art docks and an open art document when
-		// checking the new factory layouts; empty placeholder workspaces would
-		// not exercise the panels or the dynamic document scope at all.
+		// Mirror the registered Art docks and an open art document when checking the new factory layouts; empty placeholder workspaces would not exercise the panels or the dynamic document scope at all.
 		descs = append(descs,
 			workspace.Desc{Panel: artDocumentStub{panelStub("render2d.art/fixture")}, Slot: workspace.SlotCenter},
 			workspace.Desc{Panel: panelStub("art.tools"), Slot: workspace.SlotLeft},

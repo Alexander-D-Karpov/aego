@@ -1,7 +1,6 @@
 'use strict';
 
-// Exercise the Worker transport with a deterministic WASI ABI double. Real
-// Go/WASM, browser AudioWorklet and device checks remain separate gates.
+// Exercise the Worker transport with a deterministic WASI ABI double.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

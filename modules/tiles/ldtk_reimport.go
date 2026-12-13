@@ -41,8 +41,7 @@ func (p *LDtkLayerImport) HasConflicts() bool {
 	return p.Visual.HasConflicts() || len(p.GridConflicts) > 0
 }
 
-// ReadLDtkLayerImport stages visual cells and logical values together. The original IIDs
-// survive layer renames and the destination TileSet supplies the permanent asset identity.
+// ReadLDtkLayerImport stages visual cells and logical values together.
 func ReadLDtkLayerImport(files fs.FS, project, levelIID, layerIID string, tm *Tilemap2D, assets asset.TileSetSource) (LDtkLayerImport, error) {
 	var plan LDtkLayerImport
 	if tm == nil || levelIID == "" || layerIID == "" {

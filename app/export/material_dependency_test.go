@@ -117,8 +117,7 @@ func TestMaterialExportChecksCurrentTextureDependency(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(p.Root, "assets/noise.png"), []byte("broken current PNG"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	// The cached texture remains usable by the editor before the watcher sees
-	// this write. Strict export must inspect the source as well as that cache.
+	// The cached texture remains usable by the editor before the watcher sees this write. Strict export must inspect the source as well as that cache.
 	if ds := Check(p, Take(pl), "release", false); !hasExportError(ds, CodeMaterial, "current") {
 		t.Fatalf("invalid current texture exported before the watcher: %+v", ds)
 	}
@@ -156,8 +155,7 @@ func TestMaterialExportChecksTextureMetaBeforeWatcher(t *testing.T) {
 	if got, err := os.ReadFile(metaPath); err != nil || !bytes.Equal(got, external) {
 		t.Fatalf("stale settings changed external metadata: %v", err)
 	}
-	// The watcher reconciles the already-written metadata and reimports it;
-	// SetSettings must not be used to overwrite a newer disk snapshot.
+	// The watcher reconciles the already-written metadata and reimports it; SetSettings must not be used to overwrite a newer disk snapshot.
 	if batch, err := pl.ReloadMetadata(members[0]); err != nil || batch == nil || len(batch.Failed) != 0 || len(batch.Retry) != 0 {
 		t.Fatalf("reloaded settings did not import: %v %+v", err, batch)
 	}
@@ -171,8 +169,7 @@ func TestMaterialExportChecksAllAtlasPageMembers(t *testing.T) {
 	if page == members[0] || page == members[1] {
 		t.Fatal("fixture did not use a generated page reference")
 	}
-	// The sampler references the complete page, not either SpriteRegion asset.
-	// An edit to either member must invalidate this indirect dependency.
+	// The sampler references the complete page, not either SpriteRegion asset. An edit to either member must invalidate this indirect dependency.
 	materialDependencyPNG(t, p, "assets/second.png", color.NRGBA{R: 220, G: 40, B: 80, A: 255})
 	if ds := Check(p, Take(pl), "release", false); !hasExportError(ds, CodeMaterial, "assets/second.png") {
 		t.Fatalf("a changed atlas member exported the old page: %+v", ds)

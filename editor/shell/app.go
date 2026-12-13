@@ -128,8 +128,7 @@ type Options struct {
 	Crash       func(where string, rec any, stack []byte)
 	Exporter    services.Exporter
 	Relaunch    func(target, tab string) error
-	// OpenExampleLink opens a separate confirmation launcher; it must not close
-	// or replace this project's open documents.
+	// OpenExampleLink opens a separate confirmation launcher; it must not close or replace this project's open documents.
 	OpenExampleLink func(raw string) error
 	OpenPath        string
 	NativeNote      string
@@ -459,8 +458,7 @@ func (a *App) Init(e *engine.Engine) error {
 	a.data = dataedit.New(a.ctx)
 	inspectAsset := func(id ids.AssetID, reveal bool) {
 		if !id.IsZero() {
-			// Selection and double-click share one model; selecting never changes
-			// the active document presentation or writes metadata.
+			// Selection and double-click share one model; selecting never changes the active document presentation or writes metadata.
 			_, _ = a.ctx.DocumentForAsset(id)
 		}
 		a.data.Inspect(id)
@@ -553,9 +551,7 @@ func (a *App) Init(e *engine.Engine) error {
 		},
 		Schema: a.opt.Types.Schema(),
 		Inspect: func(id ids.AssetID) {
-			// Updating the inspected model is harmless, but activating an
-			// Inspector tab in the same group would hide Assets between the two
-			// clicks. Preserve the existing selection in that dock instead.
+			// Updating the inspected model is harmless, but activating an Inspector tab in the same group would hide Assets between the two clicks.
 			inspectAsset(id, assetClickMayRevealInspector(a.ws))
 		},
 		Viewable:  a.viewable,
@@ -960,15 +956,12 @@ func assetClickMayRevealInspector(w *workspace.Workspace) bool {
 	}
 	current := w.Current()
 	if current.ID == workspace.Art || current.User && current.Base == workspace.Art {
-		// Art follows the selection if the Inspector is already visible, but
-		// ordinary browsing must not open it over Layers or change dock tabs.
+		// Art follows the selection if the Inspector is already visible, but ordinary browsing must not open it over Layers or change dock tabs.
 		return false
 	}
 	assets := w.Tree.FindPanel(workspace.Assets)
 	inspector := w.Tree.FindPanel(workspace.Inspector)
-	// Opening a previously closed Inspector can also resize the dock and move
-	// the tile between clicks. Its model still follows the selection; showing
-	// the closed panel remains an explicit Window action.
+	// Opening a previously closed Inspector can also resize the dock and move the tile between clicks.
 	return inspector != 0 && (assets == 0 || assets != inspector)
 }
 

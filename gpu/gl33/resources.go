@@ -147,8 +147,7 @@ func (d *Device) UpdateTextureRegion(th gpu.TextureHandle, u gpu.TextureUpdate) 
 	} else {
 		gl.TexSubImage2D(t.target, int32(u.Subresource.Mip), int32(u.X), int32(u.Y), int32(u.Width), int32(u.Height), t.info.format, t.info.xtype, bytesPtr(u.Data))
 	}
-	// Base-level changes rebuild the generated chain. Explicit writes to later
-	// levels remain intact until the next base-level update.
+	// Base-level changes rebuild the generated chain. Explicit writes to later levels remain intact until the next base-level update.
 	if t.mips && u.Subresource.Mip == 0 {
 		gl.GenerateMipmap(t.target)
 	}

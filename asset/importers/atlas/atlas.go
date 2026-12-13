@@ -338,8 +338,7 @@ func copyPixel(d *rtex.Data, dx, dy, sx, sy int) {
 	copy(d.Pixels[di:di+4], d.Pixels[si:si+4])
 }
 
-// trim crops only storage/geometry. Original canvas dimensions and offset live
-// in the region artifact, so anchors, explicit Size and local UV stay stable.
+// trim crops only storage/geometry. Original canvas dimensions and offset live in the region artifact, so anchors, explicit Size and local UV stay stable.
 func trim(src *rtex.Data) (*rtex.Data, int, int) {
 	x0, y0, x1, y1 := src.Width, src.Height, 0, 0
 	for y := 0; y < src.Height; y++ {

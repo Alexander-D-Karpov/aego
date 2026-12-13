@@ -65,7 +65,6 @@ type SourceFrame struct {
 	ID   ids.AssetID
 	Rect [4]int
 	// Pivot is normalized in the original logical canvas; absent means center.
-	// Node SpriteRenderer.Origin remains authoritative for existing scenes.
 	Pivot    [2]float32
 	HasPivot bool
 	unknown  *aetext.Node

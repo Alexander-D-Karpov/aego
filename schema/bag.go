@@ -54,8 +54,7 @@ func (b PropertyBag) Clone() PropertyBag {
 	return out
 }
 
-// The outer values have already been copied. Only nested mutable payloads
-// need new storage. Scalars, strings and asset/node IDs are values.
+// The outer values have already been copied. Only nested mutable payloads need new storage. Scalars, strings and asset/node IDs are values.
 func (v *Value) cloneReferences() {
 	if v.List != nil {
 		v.List = cloneValues(v.List)

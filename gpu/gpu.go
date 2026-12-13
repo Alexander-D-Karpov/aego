@@ -74,8 +74,7 @@ const (
 type TextureDesc struct {
 	Width, Height int
 	Dimension     TextureDimension
-	// Layers is one (or zero, for compatibility) for Texture2D. Array textures
-	// require a positive layer count, including one-layer sampler2DArray resources.
+	// Layers is one (or zero, for compatibility) for Texture2D. Array textures require a positive layer count, including one-layer sampler2DArray resources.
 	Layers int
 	Format TextureFormat
 	Mips   bool
@@ -83,8 +82,7 @@ type TextureDesc struct {
 	Label  string
 }
 
-// TextureSubresource selects one array layer and mip level. Its zero value is
-// the original 2D, base-level attachment/update contract.
+// TextureSubresource selects one array layer and mip level. Its zero value is the original 2D, base-level attachment/update contract.
 type TextureSubresource struct{ Layer, Mip int }
 
 type TextureUpdate struct {
@@ -230,8 +228,7 @@ func BlendAdditive() BlendState {
 	}
 }
 
-// BlendAdditiveLegacy retains the pre-lighting alpha-summing contract for
-// callers that explicitly require it. Builtin Additive uses BlendAdditive.
+// BlendAdditiveLegacy retains the pre-lighting alpha-summing contract for callers that explicitly require it.
 func BlendAdditiveLegacy() BlendState {
 	return BlendState{
 		Enabled: true,
@@ -307,8 +304,7 @@ const (
 )
 
 type PassDesc struct {
-	// ClearRect limits attachment clears in target pixel coordinates.
-	// An empty rectangle keeps the low-level full-target clear default.
+	// ClearRect limits attachment clears in target pixel coordinates. An empty rectangle keeps the low-level full-target clear default.
 	ClearRect         mathx.Rect
 	Target            TextureHandle
 	DepthTarget       TextureHandle
@@ -334,8 +330,7 @@ type Capabilities struct {
 	SRGB                    bool
 	TimerQueries            bool
 	TextureArrays           bool
-	// RGBA16FRenderable is verified by an actual framebuffer/draw/readback probe
-	// for this context generation; extension presence alone does not set it.
+	// RGBA16FRenderable is verified by an actual framebuffer/draw/readback probe for this context generation; extension presence alone does not set it.
 	RGBA16FRenderable bool
 	DebugOutput       bool
 	ClipZeroToOne     bool

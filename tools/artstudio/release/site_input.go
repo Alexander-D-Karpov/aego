@@ -5,9 +5,7 @@ import (
 	"fmt"
 )
 
-// verifySiteInput binds the production docs build to one release, its source
-// subset, commit, and the two public origins. It is not release-gate evidence
-// or proof that the entire Docker build context equals that commit.
+// verifySiteInput binds the production docs build to one release, its source subset, commit, and the two public origins.
 func verifySiteInput(dir, root, expected, commit, appOrigin, docsOrigin string) (buildManifest, string, error) {
 	var empty buildManifest
 	if !shaPattern.MatchString(expected) || !commitPattern.MatchString(commit) {

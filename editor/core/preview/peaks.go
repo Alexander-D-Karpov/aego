@@ -31,7 +31,6 @@ type peakItem struct {
 }
 
 // CachedPeaks returns a current in-memory waveform without scheduling work.
-// Small folder previews can use this without decoding an unopened audio file.
 func (s *Service) CachedPeaks(id ids.AssetID, cols int) []float32 {
 	if cols <= 0 {
 		return nil

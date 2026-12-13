@@ -229,8 +229,7 @@ type Editor struct {
 	CreateActions       []CreateAction
 	ExternalFileImports []ExternalFileImport
 	AssetViews          map[string]AssetView
-	// DrawSpriteSlicer draws the existing grid/alpha tools using the image
-	// document's current source metadata, including uncommitted frame edits.
+	// DrawSpriteSlicer draws the existing grid/alpha tools using the image document's current source metadata, including uncommitted frame edits.
 	DrawSpriteSlicer func(ids.AssetID, *asset.SourceMeta)
 	AssetPlayers     map[string]AssetPlayer
 	Overlay          Overlays
@@ -487,8 +486,7 @@ type Question struct {
 	Values     []string
 	// Choices optionally supplies a bounded selector for a field.
 	Choices [][]string
-	// DestructiveWhen changes the primary prompt action's presentation only.
-	// The caller must still validate and explicitly confirm any destructive edit.
+	// DestructiveWhen changes the primary prompt action's presentation only. The caller must still validate and explicitly confirm any destructive edit.
 	DestructiveWhen  func(values []string) bool
 	DestructiveLabel string
 	Then             func(choice int)
@@ -533,8 +531,7 @@ func (e *Editor) runRenderHooks(queue *[]func()) {
 		}()
 		current[i] = nil
 	}
-	// A callback may enqueue work for the next drain. Keep it, while releasing
-	// this frame's captured documents/textures and reusing the queue storage.
+	// A callback may enqueue work for the next drain.
 	*queue = append(current[:0], (*queue)...)
 }
 

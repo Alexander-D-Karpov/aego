@@ -119,8 +119,7 @@ func TestKeyframeAcrossStringAndSliceHeaps(t *testing.T) {
 	if o := m.heap.get(empty.A); o == nil || len(o.elems) != 0 || cap(o.elems) != 0 {
 		t.Fatal("empty slice was not restored")
 	}
-	// Switch between independently held snapshots repeatedly; reusing a State
-	// for Capture must also clear its previous slice bookkeeping.
+	// Switch between independently held snapshots repeatedly; reusing a State for Capture must also clear its previous slice bookkeeping.
 	for range 3 {
 		m.Restore(&onlyStrings)
 		if m.heap.sliceCount != 0 || snapshotHash(m) != stringsHash || m.heap.get(values.A) != nil {

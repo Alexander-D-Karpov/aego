@@ -9,10 +9,7 @@ import (
 	"unsafe"
 )
 
-// Go's synthesized Windows FileMode is not an ACL and reports writable
-// directories as 0777. Inspect real NTFS security descriptors instead. This
-// deliberately rejects unknown ACE forms and any untrusted write grant even
-// when a deny ACE might make its effective access narrower.
+// Go's synthesized Windows FileMode is not an ACL and reports writable directories as 0777.
 var (
 	securityDLL       = syscall.NewLazyDLL("advapi32.dll")
 	getSecurityInfo   = securityDLL.NewProc("GetSecurityInfo")
@@ -94,8 +91,7 @@ func storeTrustedSIDs() (trustedSIDs, error) {
 	}{
 		{&trusted.system, "S-1-5-18"},
 		{&trusted.administrators, "S-1-5-32-544"},
-		// The Windows Modules Installer owns the system volume root on normal
-		// installations. This exact service SID is not an arbitrary service.
+		// The Windows Modules Installer owns the system volume root on normal installations. This exact service SID is not an arbitrary service.
 		{&trusted.trustedInstaller, "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464"},
 		{&trusted.creatorOwner, "S-1-3-0"},
 		{&trusted.ownerRights, "S-1-3-4"},
@@ -125,9 +121,7 @@ func secureStoreDirectory(name string, _ os.FileInfo) error {
 	if err != nil {
 		return err
 	}
-	// Check ancestors first: DELETE_CHILD or DACL/owner modification on a
-	// parent can replace an otherwise private store directory. The final store
-	// additionally forbids grants that could create or modify its children.
+	// Check ancestors first: DELETE_CHILD or DACL/owner modification on a parent can replace an otherwise private store directory.
 	paths := []string{name}
 	for parent := filepath.Dir(name); parent != paths[len(paths)-1]; parent = filepath.Dir(parent) {
 		paths = append(paths, parent)

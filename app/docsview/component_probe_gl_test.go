@@ -26,9 +26,7 @@ import (
 	"aego/save"
 )
 
-// nativeTryRunner drives the actual docsview load/set/reset bridge and renderer.
-// It is deliberately limited to native: a separate browser runner is required
-// before a contract that declares chromium can count as verified.
+// nativeTryRunner drives the native docsview bridge and renderer. Browser coverage requires its own runner.
 type nativeTryRunner struct {
 	p            *playground.Playground
 	beforeWarmup func(*nativeTryInstance) func()
@@ -67,8 +65,7 @@ func (r *nativeTryRunner) Open(ctx context.Context, c democheck.Contract, env st
 	if err != nil {
 		return nil, err
 	}
-	// Keep the real SDL/OpenGL renderer, but use the existing lockstep clock
-	// so actual physics steps do not depend on wall time between test frames.
+	// Keep the real SDL/OpenGL renderer, but use the existing lockstep clock so actual physics steps do not depend on wall time between test frames.
 	a.e.SetLockstep(true)
 	if reply := a.Call("control", []byte(`{"enabled":true}`)); reply.Error != "" {
 		a.Close()
@@ -96,8 +93,7 @@ func (r *nativeTryRunner) Open(ctx context.Context, c democheck.Contract, env st
 		a.Close()
 		return nil, err
 	}
-	// SDL can deliver the initial desktop cursor position when the window opens.
-	// Park the pointer outside the Inspector so its delayed tooltips cannot cover the Game View.
+	// SDL can deliver the initial desktop cursor position when the window opens. Park the pointer outside the Inspector so its delayed tooltips cannot cover the Game View.
 	a.e.Input().ApplyMouseMove(mathx.Vec2{X: -1, Y: -1}, mathx.Vec2{})
 	if err := instance.waitPersist(ctx); err != nil {
 		release()
@@ -389,9 +385,7 @@ func (p *nativeTryInstance) Close() error {
 	return nil
 }
 
-// Physics-backed demos must survive multiple fresh native runs, including
-// their real action, rendered change and Reset. Chromium is still required
-// separately; this regression test does not count it as executed.
+// Repeat the action, rendered change and Reset in fresh native instances of each physics demo.
 func TestPhysicsBackedComponentDemosNative(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -401,8 +395,7 @@ func TestPhysicsBackedComponentDemosNative(t *testing.T) {
 	}
 	components := p.Docs().ComponentDemos()
 	for _, id := range []string{"camera.CameraFollow2D", "physics.BoxCollider2D", "physics.CircleCollider2D", "physics.CapsuleCollider2D", "physics.PolygonCollider2D", "physics.EdgeCollider2D"} {
-		// t.Run executes in another goroutine, so keep SDL creation, rendering
-		// and destruction on this same locked OS thread instead of a subtest.
+		// t.Run executes in another goroutine, so keep SDL creation, rendering and destruction on this same locked OS thread instead of a subtest.
 		entry, ok := p.Docs().Get(id)
 		if !ok || entry.Demo == nil {
 			t.Fatalf("%s: component demo contract is absent", id)

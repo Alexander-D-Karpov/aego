@@ -18,7 +18,6 @@ const (
 )
 
 // Aux is an optional per-instance stream independent of material overrides; Affine stores (m00-1,m10,m01,m11) so disabled (0,0,0,1) decodes to identity.
-// NormalUV/NormalLocal map the independently packed normal rectangle to its source canvas.
 type Aux struct {
 	Affine        [4]float32
 	NormalUV      [4]float32
@@ -76,8 +75,7 @@ func (b *Batcher) collectAux(from, to int) int {
 	return first
 }
 
-// UploadAux leaves the ordinary sprite path untouched until a draw needs an
-// affine basis or lighting. Capacity growth is reused by subsequent frames.
+// UploadAux leaves the ordinary sprite path untouched until a draw needs an affine basis or lighting.
 func (b *Batcher) UploadAux() bool {
 	n := len(b.auxOut)
 	if n == 0 {

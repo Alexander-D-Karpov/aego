@@ -117,8 +117,7 @@ func TestReferenceDiagnosticsKeepTargetStageIncludeAndRawLog(t *testing.T) {
 	}
 }
 
-// Seed a live Pipeline with the salt produced by generator v7 for this exact
-// input. The next lookup goes through the current generator on the same cache.
+// Seed a live Pipeline with the salt produced by generator v7 for this exact input.
 type upgradingPostShader struct {
 	*shader.Importer
 	useV7 bool

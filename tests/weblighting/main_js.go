@@ -104,8 +104,7 @@ func contextTests(d *device, files vfs.FS, out *report) {
 		if !d.SimulateLoss(true) {
 			return fmt.Errorf("unverified: WEBGL_lose_context is unavailable")
 		}
-		// Exercise the interval before the browser dispatches the loss event.
-		// A live animation frame may request a material here.
+		// Exercise the interval before the browser dispatches the loss event. A live animation frame may request a material here.
 		probe := gpu.ShaderDesc{Label: "lost-before-event", Sources: []gpu.ShaderSource{
 			{Stage: gpu.StageVertex, Source: "#version 300 es\nvoid main(){gl_Position=vec4(0.0,0.0,0.0,1.0);}"},
 			{Stage: gpu.StageFragment, Source: "#version 300 es\nprecision mediump float;out vec4 color;void main(){color=vec4(1.0);}"},
@@ -117,8 +116,7 @@ func contextTests(d *device, files vfs.FS, out *report) {
 			return err
 		}
 		afterBrowserEvent()
-		// Observe cancellation at the lost generation. Definitions remain CPU
-		// objects; no GPU resource from this generation may be committed.
+		// Observe cancellation at the lost generation. Definitions remain CPU objects; no GPU resource from this generation may be committed.
 		g.Renderer.Materials().Begin()
 		g.Renderer.Materials().End()
 		if !d.SimulateLoss(false) {
@@ -301,8 +299,7 @@ func encodeImages(out *report) {
 	for name, pixels := range out.Images {
 		h := sha256.Sum256(pixels)
 		out.Hashes[name] = hex.EncodeToString(h[:])
-		// ImageData is straight RGBA; test readback is premultiplied. Convert
-		// only the downloadable preview, never the bytes used by assertions.
+		// ImageData is straight RGBA; test readback is premultiplied. Convert only the downloadable preview, never the bytes used by assertions.
 		straight := slices.Clone(pixels)
 		for i := 0; i < len(straight); i += 4 {
 			a := int(pixels[i+3])

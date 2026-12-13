@@ -113,7 +113,7 @@ class PlatformerBenchTest(unittest.TestCase):
         self.git('add', '.')
         self.git('commit', '-qm', 'second level')
         copied = bench.copy_tracked_project(self.root, self.dest)
-        with patch.multiple(bench, ORIGINAL_SCENE=original, ORIGINAL_FILES=files,
+        with patch.multiple(bench, ORIGINAL_INPUTS={scene: original}, ORIGINAL_FILES=files,
                             PROJECT_SHA256=bench.inventory_digest(expected)):
             digest = bench.restore_original_workload(self.dest, copied)
         self.assertEqual(digest, expected[scene])

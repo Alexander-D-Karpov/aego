@@ -14,8 +14,7 @@ import (
 	"aego/format/aetext"
 )
 
-// tiledLayerBaseline is stored with the tilemap so edits and their baseline
-// move together through scene saves, Undo and Redo.
+// tiledLayerBaseline is stored with the tilemap so edits and their baseline move together through scene saves, Undo and Redo.
 type tiledLayerBaseline struct {
 	Appearance *importAppearance `json:",omitempty"`
 	Version    int
@@ -39,8 +38,7 @@ func ReadTiledLayerImport(files fs.FS, source string, layerID int, tm *Tilemap2D
 	return ReadMappedTiledLayerImport(files, source, layerID, tm, assets, "", nil)
 }
 
-// ReadMappedTiledLayerImport resolves source keys to prepared assets. A mapping file is
-// optional after the first import because the scene retains the destination asset IDs.
+// ReadMappedTiledLayerImport resolves source keys to prepared assets. A mapping file is optional after the first import because the scene retains the destination asset IDs.
 func ReadMappedTiledLayerImport(files fs.FS, source string, layerID int, tm *Tilemap2D, assets asset.TileSetSource, mappingFile string, lookup func(string) (ids.AssetID, bool)) (TiledLayerImport, error) {
 	if tm == nil {
 		return TiledLayerImport{}, fmt.Errorf("destination TileSet unavailable")

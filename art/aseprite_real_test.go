@@ -13,9 +13,7 @@ import (
 	"testing"
 )
 
-// These are genuine upstream sprites, not files constructed by the importer
-// tests. Each PNG was rendered independently by LibreSprite; see testdata for
-// provenance, license, and the transparent-RGB limitation.
+// These are genuine upstream sprites, not files constructed by the importer tests.
 var realAsepriteFixtures = []struct {
 	name, sum     string
 	width, height int

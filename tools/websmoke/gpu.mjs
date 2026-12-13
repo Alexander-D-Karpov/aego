@@ -1,5 +1,4 @@
-// Actual GL texture-array/HDR/context-restore checks; missing browser/context is
-// a failure, while unavailable optional driver extensions are explicit.
+// Actual GL texture-array/HDR/context-restore checks; missing browser/context is a failure, while unavailable optional driver extensions are explicit.
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";

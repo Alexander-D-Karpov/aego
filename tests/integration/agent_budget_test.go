@@ -73,8 +73,7 @@ func TestAgentPanelBudgetOn500Messages(t *testing.T) {
 	t.Logf("frame: %v with an empty panel, %v with 500 messages", empty, full)
 	if extra := full - empty; extra > 3*time.Millisecond {
 		t.Errorf("a 500-message transcript costs %v a frame over an empty panel (%v vs %v); the budget is 3 ms", extra, full, empty)
-		// Diagnostic only: the original wall-clock measurement above decides
-		// the result. CPU includes every process thread and may be unavailable.
+		// Diagnostic only: the original wall-clock measurement above decides the result.
 		t.Logf("process CPU per frame: empty %v, transcript %v (0 means unavailable)", emptyTiming.cpu, fullTiming.cpu)
 		var slowest time.Duration
 		var over3ms int

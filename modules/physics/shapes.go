@@ -25,8 +25,7 @@ type shapeGeometry struct {
 	err       error
 }
 
-// shapeProvider reads authoring components, not a simulation. Its lifetime is
-// the attached world, including Edit and preview worlds without a solver.
+// shapeProvider reads authoring components, not a simulation.
 type shapeProvider struct {
 	scene *scene.Scene
 	cache map[shapes2d.ID]*shapeGeometry
@@ -230,8 +229,7 @@ func localContour(c *components.Collider, dst []mathx.Vec2) ([]mathx.Vec2, bool,
 			return dst, false, errors.New("capsule needs a finite positive radius and length at least its diameter")
 		}
 		half := c.Length*0.5 - c.Radius
-		// Physics capsules extend along local X. Two half-circles include the
-		// endpoints of the straight top and bottom segments.
+		// Physics capsules extend along local X. Two half-circles include the endpoints of the straight top and bottom segments.
 		for side := 0; side < 2; side++ {
 			for i := 0; i <= shapeCurveSegments/2; i++ {
 				a := -math.Pi/2 + float64(side)*math.Pi + float64(i)*2*math.Pi/shapeCurveSegments

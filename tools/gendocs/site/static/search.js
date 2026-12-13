@@ -39,7 +39,6 @@ globalThis.AegoDocsSearch = (() => {
             return 0;
         }
         // Short arbitrary subsequences made "undo" find unrelated component names.
-        // Restrict fuzzy fallback to substantial, same-initial title words.
         if (q.length < 5) return 0;
         for (const word of title.split(/[^\p{L}\p{N}_]+/u)) {
             if (word[0] !== q[0] || q.length / word.length < 0.6) continue;

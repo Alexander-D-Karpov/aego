@@ -37,8 +37,7 @@ func isFullUnitBox(s asset.TileShape, cellSize mathx.Vec2) bool {
 	if !s.Closed || len(s.Points) != 4 {
 		return false
 	}
-	// Only merge exact cell rectangles. Even a small inset belongs to the
-	// authored contour and must follow the normal transform path.
+	// Only merge exact cell rectangles. Even a small inset belongs to the authored contour and must follow the normal transform path.
 	corners := [4]mathx.Vec2{{}, {X: cellSize.X}, cellSize, {Y: cellSize.Y}}
 	start := slices.Index(corners[:], s.Points[0])
 	if start < 0 {

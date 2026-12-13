@@ -187,8 +187,7 @@ const assetV = (document.querySelector('meta[name="aego-assets"]') || {}).conten
         }
         const top = AegoDocsSearch.rank(index.filter((item) => item && searchHref(item.u) !== null), q);
         if (input.value.trim().toLowerCase() !== q) return;
-        // Preserve relevance: a technical ID/error code must not move below
-        // unrelated guides merely because its navigation category is Reference.
+        // Preserve relevance: a technical ID/error code must not move below unrelated guides merely because its navigation category is Reference.
         shown = top;
         active = 0;
         render(shown);

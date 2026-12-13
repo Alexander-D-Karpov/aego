@@ -11,8 +11,7 @@ import (
 	"aego/app/playground"
 )
 
-// Synthetic bridge input drives the real SDL/OpenGL Try runtime. Opening the
-// guide uses Go APIs; this is not physical OS input or hardware-GPU coverage.
+// Synthetic bridge input drives the real SDL/OpenGL Try runtime.
 func TestControlledGuideRealNativeViewportAndReset(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -69,8 +68,7 @@ func TestControlledGuideRealNativeViewportAndReset(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// The Inspector starts to the right of the real Game View. A half-canvas
-		// crop would include it at this 692px layout.
+		// The Inspector starts to the right of the real Game View. A half-canvas crop would include it at this 692px layout.
 		if area.Min.Y <= 0 || area.Max.X >= img.Bounds().Dx()/2 {
 			t.Fatalf("native Game View crop includes toolbar or Inspector: %v", area)
 		}

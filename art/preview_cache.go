@@ -73,10 +73,7 @@ func (p *previewEntry) damage(s *state, cels []Cel) image.Rectangle {
 	return damage.Intersect(bounds)
 }
 
-// render retains only bounded per-frame presentation data and tile references,
-// never a whole document state or history. Pixel composition remains the same
-// renderRegion used by export. Returned images belong to callers: onion skin or
-// UI code cannot mutate a cached frame or canonical pixels.
+// render uses the export compositor and returns caller-owned images from a bounded frame cache.
 func (cache *previewCache) render(s *state, frame ID, opts RenderOptions, draftDamage image.Rectangle) (*image.NRGBA, error) {
 	opts = options(opts)
 	key := previewKey{frame, opts}
@@ -126,8 +123,7 @@ func (cache *previewCache) render(s *state, frame ID, opts RenderOptions, draftD
 	for id, im := range images {
 		entry.images[id] = im.clone()
 	}
-	// A draft may modify an already-owned tile in place. Explicit draft damage
-	// (including the prior shape extent) invalidates it even if pointers match.
+	// A draft may modify an already-owned tile in place.
 	cache.entries = append(cache.entries, entry)
 	for {
 		var total int64
@@ -168,6 +164,5 @@ func (s *Session) previewImage(frame ID, opts RenderOptions) (*image.NRGBA, erro
 	return s.preview.render(model, frame, opts, damage)
 }
 
-// ClearPreview releases optional CPU presentation caches without touching the
-// document, the active gesture or history. Context-loss callers may safely use it.
+// ClearPreview releases optional CPU presentation caches without touching the document, the active gesture or history.
 func (s *Session) ClearPreview() { s.preview = previewCache{} }

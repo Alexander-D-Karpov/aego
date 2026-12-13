@@ -11,8 +11,7 @@ import (
 	"aego/art"
 )
 
-// This exercises the editor's guarded interchange path, not compatibility
-// with the external Aseprite application or the canonical Save workflow.
+// This exercises the editor's guarded interchange path, not compatibility with the external Aseprite application or the canonical Save workflow.
 func TestAsepriteInterchangeRequiresConsentAndPreservesSource(t *testing.T) {
 	p, _, _, _ := artDurationFixture(t)
 	pl := p.ctx.Pipeline

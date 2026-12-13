@@ -35,8 +35,7 @@ type FileOp struct {
 	Created bool
 	Source  []byte
 	Meta    []byte
-	// A source group is one durable Pipeline transaction, including metadata.
-	// Only CreateSources constructs it; the existing asset undo stack owns it.
+	// A source group is one durable Pipeline transaction, including metadata. Only CreateSources constructs it; the existing asset undo stack owns it.
 	createdSources []pipeline.SourceEdit
 	createdAssets  map[string]ids.AssetID
 }
@@ -79,7 +78,6 @@ func (o *Ops) record(step []FileOp) {
 }
 
 // Transaction groups existing file operations into one asset undo entry.
-// Failed multi-file creation restores the files created earlier in the group.
 func (o *Ops) Transaction(ctx *context.Editor, fn func() error) error {
 	if o.group != nil {
 		return fn()
@@ -179,7 +177,6 @@ func (f FileOp) apply(ctx *context.Editor, back bool) error {
 }
 
 // CreateFile records source and metadata in the same asset history as moves.
-// Undo refuses to remove a file that acquired saved or unsaved edits meanwhile.
 func (o *Ops) CreateFile(ctx *context.Editor, rel string, data []byte) (ids.AssetID, error) {
 	id, err := CreateFile(ctx, rel, data)
 	if id.IsZero() {

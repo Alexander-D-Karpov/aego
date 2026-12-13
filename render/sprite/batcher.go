@@ -41,7 +41,6 @@ type state struct {
 }
 
 // Lighting bindings are interned only for Lit draws, keeping handles out of sortable state to preserve Unlit memory traffic.
-// UV mappings stay per-instance without splitting compatible neighbours; IDs are frame-local and survive slice growth during Push.
 type lightingState struct {
 	normal, emission gpu.TextureHandle
 	set              uint32
@@ -68,7 +67,6 @@ type Batch struct {
 }
 
 // BatchBreaks assigns each state boundary its first incompatible resource.
-// Pipeline includes program, variant and blend; Texture includes sampler.
 type BatchBreaks struct{ Material, Texture, Pipeline, Clip, Lighting uint32 }
 
 func (b *Batcher) batchBreak(a, next state) BatchBreaks {
@@ -270,8 +268,7 @@ func (b *Batcher) PushOrdered(d *Draw, defaultSampler gpu.SamplerHandle, clip ma
 	geometry := d
 	withAux := d.HasLinear || d.Lighting
 	if withAux {
-		// The complete scale/rotation is now in Aux.Affine. Keep the quad's
-		// dimensions local so neither geometry nor normals apply it twice.
+		// The complete scale/rotation is now in Aux.Affine. Keep the quad's dimensions local so neither geometry nor normals apply it twice.
 		copyDraw := *d
 		copyDraw.Scale = mathx.Vec2{X: 1, Y: 1}
 		copyDraw.HasLinear = false
@@ -300,8 +297,7 @@ func (b *Batcher) PushOrdered(d *Draw, defaultSampler gpu.SamplerHandle, clip ma
 		trimIndex = int32(len(b.trims))
 		rect := reg.LocalRect()
 		if coverage {
-			// The logical region is always in [0,1]. Tag one coordinate in the
-			// existing optional stream, preserving all four values for the shader.
+			// The logical region is always in [0,1]. Tag one coordinate in the existing optional stream, preserving all four values for the shader.
 			rect[0] += 2
 		}
 		b.trims = append(b.trims, rect)

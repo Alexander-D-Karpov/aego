@@ -1,7 +1,6 @@
 //go:build ignore
 
-// Prepare test shader sources with the native importer model. The wasm test
-// itself embeds AESH only and never imports shaderx or launches a validator.
+// Prepare test shader sources with the native importer model. The wasm test itself embeds AESH only and never imports shaderx or launches a validator.
 package main
 
 import (

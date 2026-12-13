@@ -85,9 +85,7 @@ func fieldIcon(name, typ string) string {
 	return "code.hints"
 }
 
-// The website's code.timer SVG is not in the shipped atlas. Prefer it when an
-// atlas does provide it; otherwise use the already-baked time-scale symbol.
-// Missing plugin icons and an absent atlas must never hide or replace labels.
+// Fall back from code.timer to play.speed and always show labels even without an atlas.
 func availableIcon(id string, has func(string) bool) string {
 	if id != "" && has(id) {
 		return id

@@ -100,8 +100,7 @@ def main():
             owner = info(page)['active']
             field = page.locator('#duration')
 
-            # Ctrl+S commits the still-focused field, writes that exact snapshot,
-            # and the later native change event must not add another Undo entry.
+            # Ctrl+S commits the still-focused field, writes that exact snapshot, and the later native change event must not add another Undo entry.
             field.fill('241')
             assert duration(page) == 100 and info(page)['state']['undo'] == 0
             page.keyboard.press('Control+s')
@@ -142,8 +141,7 @@ def main():
             select(page, owner)
             check('Ctrl+Shift+S and mouse Save/Save As persist each entered duration once')
 
-            # Invalid drafts survive both keyboard and mouse focus transitions;
-            # neither picker nor writer may run, and switching tabs is blocked.
+            # Invalid drafts survive both keyboard and mouse focus transitions; neither picker nor writer may run, and switching tabs is blocked.
             picker_calls = page.evaluate('window.pickerCalls')
             open_calls = page.evaluate('window.openCalls')
             writes = page.evaluate('window.target.writes')
@@ -194,8 +192,7 @@ def main():
             assert duration(page) == 470 and info(page)['state']['undo'] == 5
             check('valid pending field is applied to its original tab before switching')
 
-            # Picker is pending while the user edits again: commit the new
-            # value but reject the stale export before any writer is opened.
+            # Picker is pending while the user edits again: commit the new value but reject the stale export before any writer is opened.
             page.evaluate("""() => {
               window.slow=new Probe('slow-picker.aeart');
               window.showSaveFilePicker=()=>new Promise(resolve=>window.releasePicker=()=>resolve(window.slow));
@@ -240,8 +237,7 @@ def main():
             field.fill('511');field.press('Tab')
             check('invalid input while picker waits blocks the write and remains editable')
 
-            # The stream may have been opened before the new edit. Abort it
-            # before close if a new field value appears during create/write.
+            # The stream may have been opened before the new edit. Abort it before close if a new field value appears during create/write.
             page.evaluate("""() => {window.slow=new Probe('slow-create.aeart','create');window.releaseCreate=null;
               window.showSaveFilePicker=async()=>window.slow;}""")
             field.fill('601');page.keyboard.press('Control+Shift+s')
@@ -261,8 +257,7 @@ def main():
             field.fill('611');field.press('Tab')
             check('new drafts during writer creation/write abort the unclosed stream')
 
-            # Once close() is in flight it cannot be reliably stopped. Its old
-            # snapshot may land, but later valid edits must remain dirty.
+            # Once close() is in flight it cannot be reliably stopped. Its old snapshot may land, but later valid edits must remain dirty.
             page.evaluate("""() => {window.slow=new Probe('slow-close.aeart','close');window.releaseClose=null;
               window.showSaveFilePicker=async()=>window.slow;}""")
             field.fill('701');page.keyboard.press('Control+Shift+s')
@@ -289,8 +284,7 @@ def main():
             assert duration(page) == 711 and info(page)['state']['dirty']
             check('invalid edit during in-flight close remains visible and is not acknowledged as saved')
 
-            # Asynchronous Open must also flush a new edit or reject an invalid
-            # one before it publishes a different active document.
+            # Asynchronous Open must also flush a new edit or reject an invalid one before it publishes a different active document.
             page.evaluate("""() => {
               window.openCandidate=new Probe('candidate.aeart');window.openCandidate.bytes=new Uint8Array(window.target.bytes);
               window.releaseOpen=null;window.showOpenFilePicker=()=>new Promise(resolve=>window.releaseOpen=()=>resolve([window.openCandidate]));
@@ -359,8 +353,7 @@ def main():
             page.locator('#layer-dialog button[value=cancel]').click()
             check('asynchronous Open cannot replace a document underneath an unapplied dialog')
 
-            # An independent revision changing the same field must not be
-            # overwritten by an older uncommitted textual edit.
+            # An independent revision changing the same field must not be overwritten by an older uncommitted textual edit.
             field.fill('822')
             page.evaluate("""() => JSON.parse(aegoArt.request(JSON.stringify({action:'apply',operation:{kind:'duration',durationMS:999}})))""")
             writes_before = page.evaluate('window.previousSource.writes')
@@ -409,8 +402,7 @@ def main():
             select(page, owner)
             check('release import refuses invalid field; transfer capture contains applied duration')
 
-            # Layer opacity is another document field with input-before-change.
-            # Use a real pointer drag and Save while the range gesture is held.
+            # Layer opacity is another document field with input-before-change. Use a real pointer drag and Save while the range gesture is held.
             page.evaluate("""() => {window.target=new Probe('opacity.aeart');
               window.showSaveFilePicker=async()=>window.target;}""")
             opacity = page.locator('#opacity');opacity.scroll_into_view_if_needed()

@@ -7,8 +7,7 @@ import (
 	"math"
 )
 
-// Presets are reusable typed values. Unlike legacy scene loading, accepting a
-// malformed literal as zero would permanently change the next applied effect.
+// Presets are reusable typed values. Unlike legacy scene loading, accepting a malformed literal as zero would permanently change the next applied effect.
 func ValidatePresetFields(reg *schema.Registry, td *schema.TypeDescriptor, component *aetext.Node) error {
 	if len(component.Blocks) != 0 {
 		return fmt.Errorf("unexpected child block in preset component %s", td.FullName)

@@ -26,7 +26,6 @@ import (
 )
 
 // The initial albedo/normal fixture is prepared before launching the editor.
-// Emission painting, channel selection and all preview controls below use SDL.
 func TestArtSurfaceEmissionBloomNative(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -233,9 +232,7 @@ func TestArtSurfaceEmissionBloomNative(t *testing.T) {
 	if changed < 20 {
 		t.Fatal("real prepared dirty emission did not visibly change Lit GPU pixels", changed)
 	}
-	// Set the allowed maximum preview emission through the real number field.
-	// The bright pixel must produce a measurable halo outside its filtered
-	// footprint; merely executing Bloom passes is insufficient evidence.
+	// Verify that maximum emission produces a visible halo beyond the filtered pixel footprint.
 	click(preview.X+pad+width*5/6, preview.Y+pad+2*(row+gap)+row/2)
 	key(input.KeyA, true)
 	if !sdl.TestTextInput("16") {

@@ -19,8 +19,7 @@ import (
 	"aego/scene/sceneio"
 )
 
-// The real shell routes Edit commands to the focused document. Opening and
-// selecting fixtures are Go API calls; this is not a physical input test.
+// The real shell routes Edit commands to the focused document.
 func TestArtEditDeleteDoesNotChangeSelectedSceneNode(t *testing.T) {
 	p := newProject(t)
 	drawing, err := art.New(16, 16, art.RGBA, art.DefaultLimits())
@@ -109,8 +108,7 @@ func TestArtEditDeleteDoesNotChangeSelectedSceneNode(t *testing.T) {
 			t.Fatalf("unsupported %s was accepted", unsupported)
 		}
 	}
-	// Save As is supported by Art, but must prompt for an independent drawing,
-	// never for the selected scene behind it.
+	// Save As is supported by Art, but must prompt for an independent drawing, never for the selected scene behind it.
 	if !ed.Commands.Enabled(command.FileSaveAs) {
 		t.Fatal("Save As is unavailable for the focused Art document")
 	}

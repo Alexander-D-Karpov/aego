@@ -1,5 +1,4 @@
-/* Browser presentation and pointer transport only. Pixel algorithms, selections,
- * animation timing, document edits, undo and all exports run in Go/WASM. */
+/* Go/WASM owns edits, animation and export while the browser handles presentation and pointer input. */
 'use strict';
 const $ = id => document.getElementById(id);
 const translations = {
@@ -133,9 +132,7 @@ const icons = {
   polygon: '<path d="m3 8 7-6 11 7-5 12L2 18 3 8Z"/>',
   curve: '<path d="M2 20C3-3 21 27 22 3"/><path d="M2 20 6 3M22 3l-4 18" stroke-dasharray="2 2"/>'
 };
-// Paths from engine/res/icons/src/tool.*.svg, rendered with the current theme
-// color. The web-only move tool and the larger curve/polygon icons keep their
-// existing presentation; no editor/runtime icon assets are changed.
+// Tint shared engine SVG paths with the active theme while keeping web-specific tool icons.
 const nativeToolPaths = {
   pencil:'M1.5 14.5L2.4 10.5L10.5 2.4L13.6 5.5L5.5 13.6ZM3.5 11.2L3.1 12.9L4.8 12.5ZM11.3 1.6L12.2 0.8Q12.8 0.2 13.4 0.8L15.2 2.6Q15.8 3.2 15.2 3.8L14.4 4.7Z',
   eraser:'M8.3 1.5Q8.9 0.9 9.5 1.5L14.5 6.5Q15.1 7.1 14.5 7.7L9 13.2H14.5V14.7H5L1.4 11.1Q0.8 10.5 1.4 9.9ZM3.2 10.5L5.9 13.2H7L9.6 10.6L6.3 7.4Z',
@@ -159,12 +156,10 @@ const touches = new Map();
 let recoveryTimer, recoveryData = [], recoveryStore = null, filename = 'Untitled.aeart';
 let tabs = [], activeDocument = '', pendingView = null;
 const views = new Map(), recoveryKeys = new Map(), recoveryVersions = new Map();
-// Handles are deliberately session-only: no persistent permissions or automatic
-// recovery/writeback. A baseline belongs to one particular document tab.
+// Handles are deliberately session-only: no persistent permissions or automatic recovery/writeback.
 const sourceHandles = new Map();
 let saveBusy = false;
-// Drafts belong to a specific tab and frame/layer. Do not replace the DOM value
-// during redraw: number inputs can contain browser-managed badInput text.
+// Drafts belong to a specific tab and frame/layer.
 const pendingFields = new Map();
 let flushingFields = false;
 const restoredRecoverySources = new Set();
@@ -175,8 +170,7 @@ let rangeCells = new Map(), rangeAnchor = null;
 const dialogRevisions = new Map();
 let editingLayer = null, editingTag = null, pendingRange = [];
 let effectTemplates = [];
-// Bounded DOM caches only. Go remains the sole source of document/pixel data.
-// A stroke does not rebuild an unchanged layers × frames table.
+// Bounded DOM caches only. Go remains the sole source of document/pixel data. A stroke does not rebuild an unchanged layers × frames table.
 const uiCache = {tabs:'',palette:'',layers:'',timeline:'',tags:'',thumbnails:'',
   documentButtons:new Map(),layerRows:new Map(),celButtons:new Map(),cellHighlights:new Map()};
 function captureView() {
@@ -218,8 +212,7 @@ function renderTabs() {
       group.append(b, close); target.append(group); uiCache.documentButtons.set(tab.key,b);
     }
   }
-  // Dirty indicators may change on blur between pointerdown and click. Updating
-  // the existing button avoids discarding that pending user click.
+  // Dirty indicators may change on blur between pointerdown and click. Updating the existing button avoids discarding that pending user click.
   for (const tab of tabs) uiCache.documentButtons.get(tab.key).textContent = `${tab.dirty || hasPendingFields(tab.key) ? '• ' : ''}${tab.name}`;
 }
 function closeDocument(tab) {
@@ -278,8 +271,7 @@ function translate() {
     el.setAttribute('aria-label', label);
     if (el.hasAttribute('title')) el.title = label;
   }
-  // These labels are presentation only. Keep every option value, selection,
-  // document ID and runtime channel unchanged when the language is switched.
+  // These labels are presentation only. Keep every option value, selection, document ID and runtime channel unchanged when the language is switched.
   const text = {
     '[data-workspace="art"]':'workspace-art','[data-workspace="animation"]':'workspace-animation','[data-workspace="vfx"]':'workspace-vfx',
     '#mode option[value="indexed"]':'mode-indexed','#new-dialog [name="mode"] option[value="indexed"]':'mode-indexed',
@@ -369,8 +361,7 @@ function finishPendingFields() {
       return fieldError(draft.id, 'field-conflict');
     }
   }
-  // Validate all drafts first, then apply each at most once via ordinary Go
-  // history. A later browser change event sees the already-applied value.
+  // Validate all drafts first, then apply each at most once via ordinary Go history.
   adopt(current); flushingFields = true;
   try {
     for (const draft of drafts) {
@@ -667,9 +658,7 @@ async function save(saveAs = false) {
         types: [{description:'Aego Art Document', accept:{'application/octet-stream':['.aeart']}}]
       });
       if (!/\.aeart$/i.test(handle.name || '')) throw new Error(t('file-save-format'));
-      // If Save As selects an already-open source, do not replace an externally
-      // changed version. Otherwise the picker is the explicit overwrite choice;
-      // observe its target now, and check it again immediately before writing.
+      // Check external changes before overwriting an open source and observe other Save As targets at selection time.
       source = await knownSource(handle);
       const target = await handle.getFile();
       if (target.size && source?.key !== res.handle && !confirm(t('file-overwrite') + '\n\n' + handle.name)) {
@@ -681,13 +670,11 @@ async function save(saveAs = false) {
     if (await fileDigest(await handle.getFile()) !== baseline) throw new Error(t('file-conflict'));
     const writtenDigest = await digestBytes(res.bytes);
     // Validate the original snapshot after all deferred picker/read operations.
-    // The host pins its tab while writing; later edits remain dirty.
     if (!snapshotReadyForWrite(res)) return;
     if (!call({ action:'begin-save', receipt }, { quiet:true })) return;
     if (await fileDigest(await handle.getFile()) !== baseline) throw new Error(t('file-conflict'));
     if (!snapshotReadyForWrite(res)) return;
-    // This content check is not an atomic CAS: another process can still write
-    // between getFile() and close(). The browser exposes no filesystem CAS.
+    // This content check is not an atomic CAS: another process can still write between getFile() and close().
     const writable = await handle.createWritable();
     try {
       if (!snapshotReadyForWrite(res)) { await writable.abort(); return; }
@@ -696,8 +683,7 @@ async function save(saveAs = false) {
       await writable.close();
     }
     catch (error) { try { await writable.abort(); } catch {} throw error; }
-    // close() is already in flight during its await. A later draft cannot undo
-    // that write; keep it visible and do not acknowledge it as saved on error.
+    // close() is already in flight during its await. A later draft cannot undo that write; keep it visible and do not acknowledge it as saved on error.
     if (!finishPendingFields()) { say(t('save-written-pending') + ' ' + $('status').textContent, true); return; }
     if (!call({ action:'saved', receipt }, { quiet:true })) return;
     receipt = '';
@@ -736,8 +722,7 @@ async function openFile(file, handle = null) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const digest = format === 'aeart' && handle && canUseHandles() ? await digestBytes(bytes) : '';
   if (!finishPendingFields()) return false;
-  // Reading a local file yields to input. Do not switch the active session
-  // underneath a gesture started after the file picker returned.
+  // Reading a local file yields to input. Do not switch the active session underneath a gesture started after the file picker returned.
   const current = JSON.parse(api.request('{"action":"state"}'));
   if (current.error) throw new Error(current.error);
   if (current.state?.gesture || pointer !== null) throw new Error(t('open-busy'));
@@ -751,8 +736,7 @@ async function openFile(file, handle = null) {
   }
   if (res.error) throw new Error(res.error);
   adopt(res);
-  // Imported PNG/Aseprite is an independent .aeart document, never a writeback
-  // handle for the original raster/foreign format.
+  // Imported PNG/Aseprite is an independent .aeart document, never a writeback handle for the original raster/foreign format.
   if (digest) sourceHandles.set(res.active, {handle, digest});
   renderUI(); restoreView(); paint(); scheduleRecovery();
   say(res.warnings?.length ? res.warnings.join(' · ') : t('imported'));
@@ -850,8 +834,7 @@ $('ramp-dialog').addEventListener('close',()=>{
 });
 function updateTiledPreview(){
   const space=document.querySelector('.preview-space'), preview=$('preview');
-  // Repeat already-composited Go pixels for presentation; authoring and export
-  // still use the single canonical document and its Go render operations.
+  // Repeat already-composited Go pixels for presentation; authoring and export still use the single canonical document and its Go render operations.
   space.style.backgroundImage=tiledPreview&&$('gpu-mode').value==='pixels'?`url(${preview.toDataURL()})`:'';
   space.style.backgroundSize=tiledPreview?`${preview.width*4}px ${preview.height*4}px`:'';
 }
@@ -961,15 +944,13 @@ function workspace(name) { document.body.classList.toggle('workspace-vfx', name 
 document.querySelectorAll('[data-workspace]').forEach(b => b.onclick = () => workspace(b.dataset.workspace)); workspace(safeGet('aego.art.workspace') || 'art');
 document.addEventListener('keydown', e => {
   if (!api || document.querySelector('dialog[open]')) return; const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
-  // Save/Open remain available while a numeric or color field has focus; other
-  // editing shortcuts must continue to belong to that field.
+  // Save/Open remain available while a numeric or color field has focus; other editing shortcuts must continue to belong to that field.
   if (mod && k === 's') { e.preventDefault(); save(e.shiftKey); return; }
   if (mod && k === 'o') { e.preventDefault(); chooseFiles(); return; }
   if (e.target.matches('input,textarea,select')) return;
   if (e.key === 'Escape') { e.preventDefault(); construction = []; cancelPointer(); call({ action: 'selection', tool: 'none' }); renderUI(); paint(); return }
   if (mod) { if (k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo() } else if (k === 'y') { e.preventDefault(); redo() } else if (k === 'c') { e.preventDefault(); if (call({ action: 'copy' })) say(t('copy')) } else if (k === 'v') { e.preventDefault(); if (call({ action: 'paste', points: [lastPoint] })) { renderUI(); paint(); scheduleRecovery() } } else if (k === 'a') { e.preventDefault(); call({ action: 'selection', tool: 'all' }); renderUI(); paint() } else if (k === 'd') { e.preventDefault(); call({ action: 'selection', tool: 'none' }); renderUI(); paint() } return }
-  // Enter activates the focused button or link; the canvas playback shortcut
-  // must not swallow a keyboard-triggered export or another native control.
+  // Enter activates the focused button or link; the canvas playback shortcut must not swallow a keyboard-triggered export or another native control.
   if (e.key === 'Enter' && e.target.closest('button, a[href]')) return;
   if (e.key === 'Enter') { e.preventDefault(); if (tool === 'polygon' && construction.length) finishConstruction(); else togglePlay(); return }
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); commit({ kind: 'clear' }); return }
@@ -980,8 +961,7 @@ window.addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('F
 window.addEventListener('drop', async e => {
   if (!e.dataTransfer?.types.includes('Files')) return;
   e.preventDefault(); if (!api) return;
-  // Capture File objects and request handles while the drop event is live.
-  // Some browsers expose only File; those documents use the download fallback.
+  // Capture File objects and request handles while the drop event is live. Some browsers expose only File; those documents use the download fallback.
   const items = Array.from(e.dataTransfer.items).filter(item => item.kind === 'file');
   const pending = items.map(item => {
     let handle = Promise.resolve(null);
@@ -1008,9 +988,7 @@ function flushRecovery() {
     let key = recoveryKeys.get(tab.key);
     if (!key) { key = `${browserSession}/${tab.key}`; recoveryKeys.set(tab.key, key); }
     if (!tab.dirty) { recoveryVersions.delete(tab.key); queueRecovery(() => recoveryStore.remove(key)); continue; }
-    // Do not serialize every unchanged dirty tab after a stroke in another
-    // document. Coalesce pending writes; a failed storage job clears its
-    // version for retry and never marks the document as saved.
+    // Do not serialize every unchanged dirty tab after a stroke in another document. Coalesce pending writes; a failed storage job clears its version for retry and never marks the document as saved.
     const previous = recoveryVersions.get(tab.key);
     if (previous?.revision === tab.revision && previous.name === tab.name) continue;
     if (status.active === tab.key && status.state?.gesture) continue;
@@ -1053,8 +1031,7 @@ $('restore').onclick = async () => {
     const res = JSON.parse(api.importBytes(record.bytes, 'aeart', false, record.filename || 'Recovered.aeart'));
     if (res.error) throw new Error(res.error);
     adopt(res);
-    // The original may still belong to a live editor in another window. Each
-    // restored session owns a fresh key; closing it cannot delete that owner.
+    // The original may still belong to a live editor in another window. Each restored session owns a fresh key; closing it cannot delete that owner.
     recoveryKeys.set(activeDocument, `${browserSession}/${activeDocument}`);
     restoredRecoverySources.add(record.key);
     call({ action: 'recovered' });

@@ -36,7 +36,6 @@ const (
 )
 
 // ProvidePostEffect registers a descriptor when the project modules load.
-// Runtime, strict validation and editor discovery all use that registration.
 func (r *Registry) ProvidePostEffect(d PostEffectDescriptor) { r.r.Provide(postfx.ProvisionKind, d) }
 
 func PostFloatValue(v float32) PostEffectValue { return schema.Float32(v) }

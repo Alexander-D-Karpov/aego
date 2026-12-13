@@ -185,8 +185,7 @@ func writeArtCapture(path string, out *Output) error {
 	return finishArtCapture(path, f, out.Images[0].Data)
 }
 
-// On failure leave the path alone: it may have been replaced while the opened
-// file was being written. The caller is told that an incomplete file may remain.
+// On failure leave the path alone: it may have been replaced while the opened file was being written.
 func finishArtCapture(path string, f io.WriteCloser, data []byte) error {
 	n, err := f.Write(data)
 	if err == nil && n != len(data) {

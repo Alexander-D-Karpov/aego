@@ -168,8 +168,7 @@ func TestRecordedPlayerAtRenderCaps(t *testing.T) {
 					t.Fatalf("tick %d: player state %+v, recorded %+v", tick, got, baseline[sample])
 				}
 				if run.changeScale {
-					// Each section spans exactly sixty fixed ticks. Allow one render
-					// frame for the phase of the accumulator at the scale change.
+					// Each section spans exactly sixty fixed ticks. Allow one render frame for the phase of the accumulator at the scale change.
 					wantFrames := [3]int{fps, 2 * fps, fps / 2}[sample]
 					if n := frame + 1 - sectionFrame; n < wantFrames-1 || n > wantFrames+1 {
 						t.Fatalf("tick %d took %d frames, expected %d at %d FPS", tick, n, wantFrames, fps)

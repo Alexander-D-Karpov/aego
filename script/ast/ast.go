@@ -1,12 +1,4 @@
-// Package ast defines the Aego Script syntax tree.
-//
-// Parser invariants not expressed by the types (for input without parse errors):
-//
-//   - true, false and nil are *BasicLit with Kind token.True, token.False or token.Nil, never *Ident.
-//   - AttrArg.Value is a *BasicLit or *UnaryExpr with Op token.Sub and X *BasicLit; the checker folds the minus. The parser accepts @export(min=-1) but rejects @export(min=f()).
-//   - ForStmt.Init and ForStmt.Post, when present, are *ShortVarStmt, *AssignStmt, *IncDecStmt or *ExprStmt.
-//
-// The checker rejects CompositeLit.Elems that mix keyed and unkeyed fields; the parser permits them.
+// Package ast represents Aego Script syntax before the checker validates types and composite literals.
 package ast
 
 import (

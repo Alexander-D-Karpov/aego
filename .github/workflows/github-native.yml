@@ -32,9 +32,7 @@ jobs:
     needs: gitea-pending
     if: github.server_url == 'https://github.com'
     name: ${{ matrix.goos }} ${{ matrix.goarch }} native
-    # Gitea may assign a runner before evaluating job-level `if`. Route its
-    # skipped matrix entries to the available Linux runner instead of leaving
-    # Windows/macOS entries queued forever.
+    # Gitea may assign a runner before evaluating job-level `if`.
     runs-on: ${{ github.server_url == 'https://github.com' && matrix.runner || 'ubuntu-24.04' }}
     timeout-minutes: 90
     strategy:

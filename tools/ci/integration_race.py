@@ -98,8 +98,7 @@ def command(argv, cwd, log, timeout=None, stdin=None, check=True):
         try:
             code = proc.wait(timeout=timeout)
         except BaseException as error:
-            # This is the Popen handle spawned above, never an arbitrary PID
-            # lookup. Incomplete execution is never a successful group.
+            # This is the Popen handle spawned above, never an arbitrary PID lookup. Incomplete execution is never a successful group.
             if proc.poll() is None:
                 proc.terminate()
                 try:
@@ -124,8 +123,7 @@ def run_group(binary, names, cwd, directory):
     result = {'selected': names, 'status': 'FAIL', 'timeout': GO_TIMEOUT}
     start = time.monotonic()
     try:
-        # Convert the output even on failure: otherwise the artifact contains
-        # the raw log but the report loses the identity of the failed test.
+        # Convert the output even on failure: otherwise the artifact contains the raw log but the report loses the identity of the failed test.
         test_exit = command(argv, cwd, directory / 'test.log', timeout=30 * 60 + 45, check=False)
         with (directory / 'test.log').open('rb') as raw, (directory / 'events.jsonl').open('xb') as output, (directory / 'converter.log').open('xb') as errors:
             converted = subprocess.run(['go', 'tool', 'test2json', '-t', '-p', PACKAGE], cwd=cwd,

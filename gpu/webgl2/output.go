@@ -104,8 +104,7 @@ func (d *Device) canUseSRGB8Encoder() bool {
 	return num(d.ctx.Call("getFramebufferAttachmentParameter", glFramebuffer, glBack, colorEncoding)) == glLinear
 }
 
-// Qualify the 256 unfiltered sRGB8 codes on every context generation. The
-// approximation must produce the reference encoder's actual framebuffer bytes.
+// Qualify the 256 unfiltered sRGB8 codes on every context generation. The approximation must produce the reference encoder's actual framebuffer bytes.
 func (d *Device) sameOutputCodes(reference, fast js.Value) bool {
 	const size = 128
 	var data, first [size * size * 4]byte

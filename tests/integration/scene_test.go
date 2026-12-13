@@ -129,8 +129,7 @@ func TestNativeComponentDrivesTheScene(t *testing.T) {
 				if !app.Engine.Step(driver) {
 					t.Fatalf("engine stopped at frame %d: %v", i, app.Engine.Err())
 				}
-				// The engine starts with a zero-delta frame; subsequent frames use
-				// the simulated clock even when no fixed update is due.
+				// The engine starts with a zero-delta frame; subsequent frames use the simulated clock even when no fixed update is due.
 				wantDelta := tc.frameTime
 				if i == 0 {
 					wantDelta = 0

@@ -25,8 +25,7 @@ type compilation struct {
 	err        error
 }
 
-// BeginShaderCompile submits and links stages without status queries; Poll uses KHR_parallel_shader_compile completion queries when available.
-// Otherwise Poll synchronously falls back at load/reload; no background thread or universal asynchrony is implied.
+// BeginShaderCompile submits and links stages. Poll uses KHR_parallel_shader_compile when available and may otherwise block.
 func (d *Device) BeginShaderCompile(desc gpu.ShaderDesc) (gpu.ShaderCompilation, error) {
 	if d.lost || len(desc.Sources) == 0 {
 		return nil, errs.New(errs.GPUShaderLink, "cannot start shader compilation without a live context and stages", log.F("label", desc.Label))

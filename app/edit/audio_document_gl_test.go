@@ -24,8 +24,7 @@ import (
 	"aego/modules/audio"
 )
 
-// Exercise the real document factory and workspace with synthetic PCM and
-// dummy audio. This is an offscreen test, not physical display/audio acceptance.
+// Exercise the real document factory and workspace with synthetic PCM and dummy audio.
 func TestAudioDocumentWaveNative(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -128,9 +127,7 @@ func TestAudioDocumentWaveNative(t *testing.T) {
 	if zoomed == "" || zoomed == beforeVisible {
 		t.Fatal("zoom did not change the visible frame range")
 	}
-	// The navigator spans the full 900-pixel waveform below the button row in
-	// this maximized layout. Click near its end after zooming and verify the
-	// real document route updates without changing files or shared history.
+	// The navigator spans the full 900-pixel waveform below the button row in this maximized layout.
 	leftButton, ok := findText("<")
 	if !ok {
 		t.Fatal("wave navigation buttons are unavailable")
@@ -155,8 +152,7 @@ func TestAudioDocumentWaveNative(t *testing.T) {
 	if !ok {
 		t.Fatal("visible-range label is unavailable")
 	}
-	// The ruler is the row immediately after the visible-range label. Clicking
-	// its centre seeks to the middle of the zoomed 0.5..1.0 s viewport.
+	// The ruler is the row immediately after the visible-range label.
 	rulerX := leftButton.Center().X - 14 + 900*.5
 	rulerY := visibleRect.Center().Y + ed.UI.Theme.RowHeight + ed.UI.Theme.Spacing
 	interopClick(t, s, rulerX, rulerY)

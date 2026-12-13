@@ -20,11 +20,13 @@ BASELINE = ROOT / 'tools/websmoke/bench-platformer-head-baseline.json'
 BASELINE_SHA256 = '15eaf504785fb0b4c4468ee18a52a7fee4a6060dcce3091ceab64f2f38d6bea5'
 REPLAY = ROOT / 'tests/integration/testdata/platformer_run.aeinput'
 REPLAY_SHA256 = 'a59af4a9456873767ff6b84dd3944e585849b99a9c7726983d960ffd7acafeb1'
-# This tracked input set is byte-identical to the platformer at a46347e2,
-# where the original platformer reference was recorded.
+# This tracked input set is byte-identical to the platformer at a46347e2, where the original platformer reference was recorded.
 PROJECT_SHA256 = '8b4ceeff7b06ca3e7a4eb043d21ba8f9d89f63f7e5e5c38284bef677880d6ce7'
 FIXTURES = ROOT / 'tools/websmoke/fixtures'
-ORIGINAL_SCENE = FIXTURES / 'platformer-main.aescene'
+ORIGINAL_INPUTS = {
+    PROJECT + '/scenes/main.aescene': FIXTURES / 'platformer-main.aescene',
+    PROJECT + '/scripts/lightingdemo/lighting.aes': FIXTURES / 'platformer-lighting.aes',
+}
 ORIGINAL_FILES = FIXTURES / 'platformer-files.txt'
 MAX_FILE_BYTES = 64 * 1024 * 1024
 MAX_PROJECT_BYTES = 256 * 1024 * 1024
@@ -120,18 +122,20 @@ def restore_original_workload(project, copied):
     """Use the original first level and its dependencies in the private copy."""
     files = set(ORIGINAL_FILES.read_text(encoding='utf-8').splitlines())
     scene = PROJECT + '/scenes/main.aescene'
-    if not files <= copied.keys() or scene not in files:
+    if not files <= copied.keys() or not ORIGINAL_INPUTS.keys() <= files:
         raise ValueError('missing original platformer inputs')
     original = {name: copied[name] for name in files}
-    original[scene] = digest(ORIGINAL_SCENE, MAX_FILE_BYTES)
+    for name, source in ORIGINAL_INPUTS.items():
+        original[name] = digest(source, MAX_FILE_BYTES)
     if inventory_digest(original) != PROJECT_SHA256:
         raise ValueError('tracked platformer differs from the original baseline workload')
     for name in copied.keys() - files:
         (project / Path(name).relative_to(PROJECT)).unlink()
-    target = project / 'scenes/main.aescene'
-    target.write_bytes(ORIGINAL_SCENE.read_bytes())
-    if digest(target, MAX_FILE_BYTES) != original[scene]:
-        raise ValueError('original scene changed during restoration')
+    for name, source in ORIGINAL_INPUTS.items():
+        target = project / Path(name).relative_to(PROJECT)
+        target.write_bytes(source.read_bytes())
+        if digest(target, MAX_FILE_BYTES) != original[name]:
+            raise ValueError('original input changed during restoration: ' + name)
     return original[scene]
 
 

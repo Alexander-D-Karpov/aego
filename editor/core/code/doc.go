@@ -708,8 +708,7 @@ func (d *Doc) ReplaceAll(q, repl string, o search.Options) int {
 	return len(hits)
 }
 
-// ReplaceSnapshot applies an asset-document mutation through the same undo log
-// as source editing. Repeated updates in a slider gesture keep one undo entry.
+// ReplaceSnapshot applies an asset-document mutation through the same undo log as source editing.
 func (d *Doc) ReplaceSnapshot(src []byte, continuing bool) {
 	src = normalize(src)
 	if bytes.Equal(d.Bytes(), src) {

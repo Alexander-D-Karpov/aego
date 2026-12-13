@@ -46,8 +46,7 @@ func objectNodeID(parent ids.NodeID, source *tiles.ObjectLayerSource, key string
 
 func digest(data []byte) string { hash := sha256.Sum256(data); return hex.EncodeToString(hash[:]) }
 
-// PrepareObjects compares the source, the last imported subtree and the current
-// editable nodes before constructing one transaction for the layer.
+// PrepareObjects compares the source, the last imported subtree and the current editable nodes before constructing one transaction for the layer.
 func PrepareObjects(sc *scene.Scene, parent scene.NodeHandle, src *tiles.ObjectLayerSource) (ObjectPlan, error) {
 	const maxObjects = 16384
 	var plan ObjectPlan
@@ -183,8 +182,7 @@ func objectGeometry(sc *scene.Scene, n scene.NodeHandle, obj tiles.MapObject, sc
 	}
 	sc.SetPosition(n, canonicalPoint(pos))
 	sc.SetEnabled(n, obj.Visible)
-	// Apply anisotropic conversion to the rotated source coordinates. Keeping
-	// the authored node rotation separate preserves it when editing in AEGO.
+	// Apply anisotropic conversion to the rotated source coordinates.
 	sc.SetRotation(n, obj.Rotation+0.0)
 	local := func(p mathx.Vec2) mathx.Vec2 {
 		return canonicalPoint(p.Rotated(obj.Rotation).Mul(scale).Rotated(-obj.Rotation))
@@ -233,12 +231,10 @@ func objectGeometry(sc *scene.Scene, n scene.NodeHandle, obj tiles.MapObject, sc
 	return mesh.Validate()
 }
 
-// The text reader accepts -0 as integer zero. Normalize signed zero before
-// hashing a generated subtree so reopening preserves its import baseline.
+// The text reader accepts -0 as integer zero. Normalize signed zero before hashing a generated subtree so reopening preserves its import baseline.
 func canonicalPoint(p mathx.Vec2) mathx.Vec2 { return mathx.V2(p.X+0.0, p.Y+0.0) }
 
-// A source ID may occur in multiple copies of the same level. Prefer the
-// selected layer and resolve external references only to a unique live node.
+// A source ID may occur in multiple copies of the same level. Prefer the selected layer and resolve external references only to a unique live node.
 func importedReferences(sc *scene.Scene, parent scene.NodeHandle, src *tiles.ObjectLayerSource) map[string]string {
 	result := map[string]string{}
 	scene.Query1[tiles.Tilemap2D](sc).Each(func(h scene.NodeHandle, tm *tiles.Tilemap2D) {

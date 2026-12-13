@@ -14,8 +14,7 @@ import (
 	"aego/engine/docs/democheck"
 )
 
-// These focused probes run real native and Chromium Try instances; they do
-// not replace the separate all-component acceptance gate.
+// These focused probes run real native and Chromium Try instances; they do not replace the separate all-component acceptance gate.
 func TestCapsuleComponentDemoAcrossNativeAndChromium(t *testing.T) {
 	testComponentAcrossNativeAndChromium(t, "physics.CapsuleCollider2D")
 }
@@ -148,8 +147,7 @@ func testComponentAcrossNativeAndChromium(t *testing.T, id string) {
 	if !ok || entry.Demo == nil {
 		t.Fatalf("%s contract is absent", id)
 	}
-	// Check runs every declared environment in sequence. Each browser RPC also
-	// has its own deadline, so a stalled request still fails promptly.
+	// Check runs every declared environment in sequence.
 	perEnvironment := max(5*time.Minute, time.Duration(len(entry.Demo.Actions))*time.Minute)
 	ctx, cancel := context.WithTimeout(t.Context(), time.Duration(len(entry.Demo.Environments))*perEnvironment)
 	defer cancel()

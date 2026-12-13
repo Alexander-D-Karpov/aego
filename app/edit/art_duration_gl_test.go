@@ -20,8 +20,7 @@ import (
 	"aego/platform/sdl"
 )
 
-// Opens a test project through Go, then drives the native timeline through
-// synthetic SDL pointer/text/key events; this is not physical OS/GPU input.
+// Opens a test project through Go, then drives the native timeline through synthetic SDL pointer/text/key events; this is not physical OS/GPU input.
 func TestArtTimelineDurationNative(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -135,8 +134,7 @@ func TestArtTimelineDurationNative(t *testing.T) {
 	if frames := model.Session.Info().Document.Frames; len(frames) != 1 || frames[0].DurationMS != 250 {
 		t.Fatalf("typing duration did not update the first frame: %+v", frames)
 	}
-	// Blur an uncommitted edit by clicking Add Frame. It belongs to the first
-	// frame even though the new frame is selected on the same mouse release.
+	// Blur an uncommitted edit by clicking Add Frame.
 	click(fieldX, fieldY)
 	typeText("275")
 	click(addX, addY)
@@ -179,8 +177,7 @@ func TestArtTimelineDurationNative(t *testing.T) {
 	if frames = model.Session.Info().Document.Frames; len(frames) != 2 || frames[0].DurationMS != 275 || frames[1].DurationMS != 100 {
 		t.Fatalf("SDL Redo did not restore both durations: %+v", frames)
 	}
-	// The visible trash button removes the current frame, protects the final
-	// frame, and participates in the same keyboard Undo history as Add Frame.
+	// The visible trash button removes the current frame, protects the final frame, and participates in the same keyboard Undo history as Add Frame.
 	beforeDelete := slices.Clone(frames)
 	deletedID := model.Session.Frame
 	remaining := slices.DeleteFunc(slices.Clone(frames), func(f art.Frame) bool { return f.ID == deletedID })
@@ -210,8 +207,7 @@ func TestArtTimelineDurationNative(t *testing.T) {
 	if got := model.Session.Info().Document.Frames; !slices.Equal(got, beforeDelete) || model.History.Cursor() != beforeCursor {
 		t.Fatalf("native Undo did not restore the deleted frame: %+v", got)
 	}
-	// Seed a pixel through the fixture API, then exercise only real SDL
-	// shortcuts for Copy/Cut/Paste. Each mutation must reach one history stack.
+	// Seed a pixel through the fixture API, then exercise only real SDL shortcuts for Copy/Cut/Paste. Each mutation must reach one history stack.
 	_, err = model.Execute(context.Background(), art.Operation{Kind: "stroke", Points: []image.Point{{X: 4, Y: 4}}, Brush: art.Brush{Size: 1, Paint: art.Paint{Color: art.Color{R: 255, A: 255}}}})
 	if err != nil {
 		t.Fatal(err)

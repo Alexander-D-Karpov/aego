@@ -14,8 +14,7 @@ type lexicalLine struct {
 	comment string
 }
 
-// lexicalLines blanks comments while preserving every byte offset and newline.
-// A comment cannot introduce pragmas, declarations or an entry point.
+// lexicalLines blanks comments while preserving every byte offset and newline. A comment cannot introduce pragmas, declarations or an entry point.
 func lexicalLines(src string) ([]lexicalLine, bool) {
 	lines := strings.Split(src, "\n")
 	out := make([]lexicalLine, len(lines))
@@ -131,8 +130,7 @@ func tokens(src string) []token {
 	return out
 }
 
-// entryRange recognizes a global function definition, not a prototype, call or
-// matching text in a comment. The returned offsets are into the original text.
+// entryRange recognizes a global function definition, not a prototype, call or matching text in a comment.
 func entryRange(src, name string) (int, int, bool) {
 	ts := tokens(src)
 	depth := 0
@@ -212,8 +210,7 @@ func reserved(s string) bool {
 	return false
 }
 
-// annotations handles balanced arguments and quoted text. A ')' inside a doc
-// string is ordinary text, and malformed/duplicate annotations are diagnosed.
+// annotations handles balanced arguments and quoted text.
 func annotations(src string) ([][2]string, bool) {
 	var out [][2]string
 	for i := 0; i < len(src); {

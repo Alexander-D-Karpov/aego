@@ -164,8 +164,7 @@ func (c *Cache) BindTextureTarget(unit int, target, id uint32) bool {
 	return true
 }
 
-// UnbindTextures clears both supported targets. Binding texture zero only to
-// TEXTURE_2D leaves an earlier array binding alive on the same sampler unit.
+// UnbindTextures clears both supported targets. Binding texture zero only to TEXTURE_2D leaves an earlier array binding alive on the same sampler unit.
 func (c *Cache) UnbindTextures(unit int) bool {
 	if unit < 0 || unit >= MaxTextureUnits || c.tex[unit] == 0 && c.texTarget[unit] == 0 {
 		return false

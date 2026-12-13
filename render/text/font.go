@@ -71,8 +71,7 @@ func (f *Font) SetGlyph(r rune, g FontGlyph) {
 	}
 }
 
-// GlyphVerticalBounds returns conservative glyph bounds relative to a text
-// origin. They include the fallback glyph and any glyphs subsequently added.
+// GlyphVerticalBounds returns conservative glyph bounds relative to a text origin.
 func (f *Font) GlyphVerticalBounds() (float32, float32) {
 	return f.minGlyphY, f.maxGlyphY
 }

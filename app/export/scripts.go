@@ -7,8 +7,7 @@ import (
 	scriptruntime "aego/script/runtime"
 )
 
-// Scene loading must see the same project script descriptors as the player.
-// Read the frozen prepared bytecode, never an editor workspace or current source.
+// Scene loading must see the same project script descriptors as the player. Read the frozen prepared bytecode, never an editor workspace or current source.
 func publishScriptSchemas(s *Snapshot, reg *schema.Registry, surface abi.Surface) error {
 	l := loader.New(nil, nil, nil)
 	if err := l.Mount(s.idx, s.files); err != nil {

@@ -8,7 +8,6 @@ import (
 )
 
 // SpriteShadow reads prepared artifacts, never source PNGs or GPU readbacks.
-// The cache is invalidated on loader-generation changes, including atlas repacks.
 func (l *Loader) SpriteShadow(id ids.AssetID) (silhouette.Shape, bool) {
 	if l.shadowFrames == nil {
 		l.shadowFrames = make(map[ids.AssetID]silhouette.Shape)

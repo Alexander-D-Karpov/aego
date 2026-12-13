@@ -6,8 +6,7 @@ import (
 	"aego/platform"
 )
 
-// probeByteApp retains one small allocation per frame so allocator caches
-// cannot make the engine's per-frame byte total skip an allocation.
+// probeByteApp retains one small allocation per frame so allocator caches cannot make the engine's per-frame byte total skip an allocation.
 type probeByteApp struct {
 	blocks [16][]byte
 	n      int

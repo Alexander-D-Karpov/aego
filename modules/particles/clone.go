@@ -2,8 +2,7 @@ package particles
 
 import "slices"
 
-// cloneParticleSystem detaches every mutable field while preserving scalar
-// state and cached AssetRefs. Keep this in sync with ParticleSystem2D.
+// cloneParticleSystem detaches every mutable field while preserving scalar state and cached AssetRefs.
 func cloneParticleSystem(dst, src *ParticleSystem2D) {
 	*dst = *src
 	dst.Frames = slices.Clone(src.Frames)

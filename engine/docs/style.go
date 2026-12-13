@@ -22,8 +22,6 @@ const (
 	dupSentenceWords  = 12
 )
 
-// lintSource is the list of patterns DOC010 reports; it is embedded so an installed aego checks without the repository.
-//
 //go:embed lint.aetext
 var lintSource []byte
 

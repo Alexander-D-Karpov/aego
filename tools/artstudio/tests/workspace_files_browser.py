@@ -206,8 +206,7 @@ def main():
             page.set_viewport_size({'width':390, 'height':844})
             if args.screenshots:
                 page.screenshot(path=str(args.screenshots / 'mobile.png'))
-            # Exercise the release's embedded CSS and extra toolbar without
-            # claiming a production build, iframe protocol or CSP test.
+            # Exercise the release's embedded CSS and extra toolbar without claiming a production build, iframe protocol or CSP test.
             surface = (ROOT / 'tools/artstudio/release/web/surface.css').read_text()
             extra_style = page.add_style_tag(content=surface)
             page.evaluate("""() => {

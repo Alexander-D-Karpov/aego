@@ -8,7 +8,6 @@ import (
 )
 
 // Surface is an independent CPU description of a rectangular test receiver.
-// Basis contains its full local-to-world linear transform, column major.
 type Surface struct {
 	X, Y, Width, Height float64
 	Basis               [4]float64
@@ -39,9 +38,7 @@ func normalize(v [3]float64) [3]float64 {
 	return [3]float64{v[0] / l, v[1] / l, v[2] / l}
 }
 
-// NormalReference performs the image-up to world-down conversion followed by
-// the inverse transpose of the surface's model matrix. Size does not rotate or
-// rescale a normal; nonuniform node scale does.
+// NormalReference performs the image-up to world-down conversion followed by the inverse transpose of the surface's model matrix.
 func NormalReference(rgb [3]byte, basis [4]float64, flipX, flipY bool) [3]float64 {
 	x, y, z := float64(rgb[0])*2/255-1, -(float64(rgb[1])*2/255 - 1), float64(rgb[2])*2/255-1
 	if flipX {
@@ -78,8 +75,7 @@ func smooth(a, b, x float64) float64 {
 	return t * t * (3 - 2*t)
 }
 
-// Reference draws in submission order; it neither groups by material nor uses
-// renderer batching, GPU packing, shadow triangles or the generated GLSL.
+// Reference draws in submission order; it neither groups by material nor uses renderer batching, GPU packing, shadow triangles or the generated GLSL.
 func Reference(in lighting.Input, background [4]float64, surfaces ...Surface) []byte {
 	out := make([]byte, Size*Size*4)
 	e := in.Environment
@@ -212,8 +208,7 @@ func lightEnergy(in lighting.Input, l lighting.Light, x, y float64, n [3]float64
 			if l.Cookie.IsZero() {
 				return 0
 			}
-			// The test cookie is a white 2:1 image. Its own aspect is kept inside
-			// the square range: letterbox areas carry zero intensity.
+			// The test cookie is a white 2:1 image. Its own aspect is kept inside the square range: letterbox areas carry zero intensity.
 			u := (-dx*float64(l.Direction.X)-dy*float64(l.Direction.Y))/(2*r) + .5
 			v := (dx*float64(l.Direction.Y)-dy*float64(l.Direction.X))/(2*r) + .5
 			if u < 0 || u > 1 || v < .25 || v > .75 {

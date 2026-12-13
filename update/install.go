@@ -54,8 +54,7 @@ func Detect(exe string) (Install, error) {
 	return detectPlatform(exe, runtime.GOOS)
 }
 
-// detectPlatform also lets the Linux tarball layout be exercised on other
-// Unix hosts without treating that layout as an install for the host OS.
+// detectPlatform also lets the Linux tarball layout be exercised on other Unix hosts without treating that layout as an install for the host OS.
 func detectPlatform(exe, goos string) (Install, error) {
 	if img := os.Getenv("APPIMAGE"); img != "" {
 		return Install{Kind: KindAppImage, Exe: exe, Root: img, Launch: img}, nil

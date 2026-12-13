@@ -14,9 +14,7 @@ import (
 	"aego/scene"
 )
 
-// The real headless shell owns the document manager and pipeline. Simulate a
-// pending, incomplete source journal in this test-owned project; opening a
-// project with a pre-existing journal is a separate explicit-recovery path.
+// The real headless shell owns the document manager and pipeline.
 func TestOpenDocumentsCannotSaveAcrossPendingSourceRecovery(t *testing.T) {
 	t.Setenv("SDL_AUDIO_DRIVER", "dummy")
 	t.Setenv("SDL_AUDIODRIVER", "dummy")

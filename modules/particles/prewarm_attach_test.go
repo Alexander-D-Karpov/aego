@@ -133,8 +133,7 @@ func TestIndependentAttachDoesNotTouchDeviceOrResolveInInactiveScenes(t *testing
 			w.SetView(frame.ServiceID, r)
 			rngAtEntry := w.Random.State()
 			before := dev.ResourceStats()
-			// Forward no GPU methods in a negative case. An accidental Caps(),
-			// Create*(), BeginFrame() or draw-through method will panic here.
+			// Forward no GPU methods in a negative case. An accidental Caps(), Create*(), BeginFrame() or draw-through method will panic here.
 			assets.allow = live
 			if !live {
 				proxy.Device = nil

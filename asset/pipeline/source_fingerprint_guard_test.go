@@ -175,8 +175,7 @@ func TestFingerprintGuardCopiesCallerSnapshot(t *testing.T) {
 	f := newFingerprintGuardFixture(t, false)
 	f.pipe.sourceTransactionCheckpoint = func(stage, _ string) {
 		if stage == "prepared" {
-			// The transaction must not start consulting this mutable caller copy
-			// after it has captured and validated its own guard.
+			// The transaction must not start consulting this mutable caller copy after it has captured and validated its own guard.
 			f.edits[0].Fingerprint.Size = 0
 		}
 	}
@@ -406,8 +405,7 @@ func TestFingerprintGuardRechecksMetadataAfterGuardBeforeRollback(t *testing.T) 
 		{Path: "assets/a.txt.meta", Before: before, After: WriteMeta(meta)}}
 	changed := false
 	out := []byte("external metadata during rollback")
-	// This import requires implicit normalization, which the fingerprint
-	// transaction rejects, forcing rollback while the source still matches.
+	// This import requires implicit normalization, which the fingerprint transaction rejects, forcing rollback while the source still matches.
 	pl.sourceTransactionCheckpoint = func(stage, rel string) {
 		if stage == "rollback-fingerprint-checked" && rel == "assets/a.txt.meta" {
 			changed = true

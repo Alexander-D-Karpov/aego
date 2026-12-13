@@ -74,8 +74,7 @@ func RunOutputs(g *Rig, report *Report) {
 		d := g.Sprite(g.Lit)
 		a := g.Sprite(g.Additive)
 		a.Tint = mathx.Color{R: .5, G: .25, B: .125, A: .5}
-		// An offscreen Lit draw enables the requested lighting output without
-		// contributing coverage to the additive sample in the middle.
+		// An offscreen Lit draw enables the requested lighting output without contributing coverage to the additive sample in the middle.
 		d.Position = mathx.Vec2{X: 2, Y: 2}
 		d.Size = mathx.Vec2{X: 2, Y: 2}
 		if err := g.Frame(v, &in, func(v *render.ViewFrame) { v.Sprite(d); v.Sprite(a) }); err != nil {
@@ -186,8 +185,7 @@ func runIntermediateComposition(g *Rig, report *Report) {
 			if g.Renderer.Stats().ResolvePasses != 1 {
 				return fmt.Errorf("final composition resolved %d times", g.Renderer.Stats().ResolvePasses)
 			}
-			// Background and energy are added in linear HDR, then one resolve.
-			// Tone(background)+Tone(energy) gives a visibly different reference.
+			// Background and energy are added in linear HDR, then one resolve. Tone(background)+Tone(energy) gives a visibly different reference.
 			return report.Image(name, got, Reference(in, background.color, s, s, s), 2)
 		})
 	}
@@ -238,8 +236,6 @@ func runSRGBTransparentOutput(g *Rig, report *Report) {
 						straight := color[c] / a * 2
 						straight /= 1 + straight
 						// Automatic attachment encoding stores encode(PMA linear).
-						// Sampling decodes it; UI blends this linear PMA over its own
-						// background, without the game's tone mapping a second time.
 						stored := quant(srgb(straight * a))
 						linear = decodeSRGB(stored) + background[c]*(1-a)
 					}
@@ -424,9 +420,7 @@ func runCameraOutput(g *Rig, report *Report) {
 	})
 }
 
-// CapabilityDevice deliberately alters one reported capability while forwarding
-// the real driver's optional interfaces. This is a forced fallback test, never
-// evidence that the physical device lacks an extension.
+// CapabilityDevice forces one capability fallback while preserving the real driver’s optional interfaces.
 type CapabilityDevice struct {
 	gpu.Device
 	NoFloat, RejectFloatFramebuffer bool

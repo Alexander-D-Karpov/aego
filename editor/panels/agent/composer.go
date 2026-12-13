@@ -55,8 +55,7 @@ func (p *Panel) pasteImage(ui *core.Context) bool {
 	probe, hasFormats := cb.(clip.Prober)
 	var data []byte
 	for _, m := range []string{clip.MimePNG, clip.MimeBMP, clip.MimeXBMP} {
-		// SDL on X11 can return clipboard text for an unadvertised image
-		// type. Leave a text paste to the focused composer in that case.
+		// SDL on X11 can return clipboard text for an unadvertised image type. Leave a text paste to the focused composer in that case.
 		if hasFormats && !probe.Has(m) {
 			continue
 		}

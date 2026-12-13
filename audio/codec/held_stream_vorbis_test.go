@@ -116,8 +116,7 @@ func TestHeldVorbisCombinedSeekAndLoopPCM(t *testing.T) {
 		t.Fatalf("Vorbis sought to %d while held", frame)
 	default:
 	}
-	// Block the seek until Mix returns, so it cannot consume the output in
-	// parallel with this test. Mixing writes only to an in-memory buffer.
+	// Block the seek until Mix returns, so it cannot consume the output in parallel with this test. Mixing writes only to an in-memory buffer.
 	m.Mix(make([]float32, 2))
 	select {
 	case frame := <-decoder.seeks:

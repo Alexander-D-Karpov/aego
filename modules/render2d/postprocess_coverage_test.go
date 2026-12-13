@@ -63,8 +63,7 @@ func TestPostProcessComposedCameraCoverage(t *testing.T) {
 	check(postfx.Unsupported, false) // uncovered right half
 	top.Viewport = bottom.Viewport
 	check(postfx.Active, true)
-	// The default camera grouping can change in extraction; decide against
-	// actual logical outputs, not a shared attachment (or matching extents).
+	// The default camera grouping can change in extraction; decide against actual logical outputs, not a shared attachment (or matching extents).
 	views := f.r.Views()
 	for i := range views {
 		if views[i].ID.Node == f.s.ID(background) {

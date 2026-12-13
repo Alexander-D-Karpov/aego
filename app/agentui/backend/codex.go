@@ -18,8 +18,7 @@ import (
 	"time"
 )
 
-// Codex uses the app-server protocol, retaining one thread across turns. The
-// editor's MCP bridge owns project access, proposals, questions and Undo.
+// Codex uses the app-server protocol, retaining one thread across turns.
 type Codex struct{}
 
 func (Codex) Name() string { return "codex" }
@@ -273,8 +272,7 @@ func (c *codexConv) initialize() error {
 	if err != nil {
 		return err
 	}
-	// Only names are retained. The full response can contain credentials and is
-	// deliberately excluded from Record and all diagnostics.
+	// Only names are retained. The full response can contain credentials and is deliberately excluded from Record and all diagnostics.
 	var config struct {
 		Config struct {
 			Servers map[string]json.RawMessage `json:"mcp_servers"`
@@ -303,8 +301,7 @@ func (c *codexConv) initialize() error {
 	}
 	servers[c.server] = map[string]any{"url": c.cfg.MCPURL, "bearer_token_env_var": codexTokenEnv,
 		"enabled": true, "required": true, "startup_timeout_sec": 15, "tool_timeout_sec": 660,
-		// The bridge itself presents mutation approvals and applies History. Codex
-		// may call this one trusted server; all other tool paths stay disabled.
+		// The bridge itself presents mutation approvals and applies History.
 		"default_tools_approval_mode": "approve"}
 	params := map[string]any{"cwd": c.cfg.Dir, "sandbox": "read-only", "approvalPolicy": "never",
 		"environments": []any{}, "ephemeral": true, "allowProviderModelFallback": false,
@@ -601,8 +598,7 @@ func (c *codexConv) Cancel() {
 			select {
 			case <-c.ctx.Done():
 			case <-timer.C:
-				// Some servers acknowledge interrupt without completing the turn;
-				// others never return its ID. Neither may leave the panel stuck.
+				// Some servers acknowledge interrupt without completing the turn; others never return its ID. Neither may leave the panel stuck.
 				if c.finish(gen, "interrupted", "", 0) {
 					c.Close()
 				}
@@ -686,15 +682,13 @@ func (c *codexConv) read(r io.Reader) {
 			c.serverRequest(m)
 			continue
 		}
-		// Never record config/account responses or unrelated notifications. Config
-		// can contain secrets; conversation events contain the user's transcript.
+		// Never record config/account responses or unrelated notifications.
 		if c.notification(m) && c.cfg.Record != nil {
 			_, _ = io.WriteString(c.cfg.Record, c.safe(string(sc.Bytes()))+"\n")
 		}
 	}
 	if c.ctx.Err() == nil {
-		// Once stdout is gone the protocol cannot recover. Reap even a child
-		// that closes stdout while continuing to run.
+		// Once stdout is gone the protocol cannot recover. Reap even a child that closes stdout while continuing to run.
 		c.cmd.Process.Kill()
 	}
 	err := c.cmd.Wait()

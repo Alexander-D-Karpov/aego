@@ -29,8 +29,7 @@ import (
 	"aego/schema"
 )
 
-// Options affect only this isolated presentation world, never the art document
-// or an editor's EditScene. Frame selection uses the same Art Core IDs.
+// Options affect only this isolated presentation world, never the art document or an editor's EditScene.
 type Options struct {
 	EffectTemplate string   `json:"effectTemplate,omitempty"`
 	RateOverride   *float32 `json:"rateOverride,omitempty"`
@@ -96,8 +95,7 @@ type App struct {
 	closed                                             bool
 }
 
-// New builds only the base, render2d and particles modules. It excludes the
-// desktop shell, file importers, networking, scripting and scene-editor UI.
+// New builds only the base, render2d and particles modules.
 func New(headless bool) (*App, error) {
 	a := &App{options: DefaultOptions(), status: Status{State: "empty"}, presets: make(map[string]particles.ParticleSystem2D)}
 	var err error
@@ -232,15 +230,13 @@ func (a *App) Publish(sequence, revision uint64, data []byte) error {
 	if next.info.Revision != revision {
 		return art.ErrConflict
 	}
-	// Reject a bad template before publishing textures or replacing the previous
-	// document. Templates are trusted catalog IDs, never paths or arbitrary code.
+	// Reject a bad template before publishing textures or replacing the previous document. Templates are trusted catalog IDs, never paths or arbitrary code.
 	if id := next.info.Properties[art.EffectTemplateProperty]; id != "" {
 		if _, _, err = a.effectPreset(id); err != nil {
 			return err
 		}
 	}
-	// Preserve unchanged resident pages and shader/material generations. Only
-	// changed prepared bytes enter the existing atomic loader publication path.
+	// Preserve unchanged resident pages and shader/material generations. Only changed prepared bytes enter the existing atomic loader publication path.
 	previous := map[ids.AssetID]asset.Entry{}
 	if a.data != nil {
 		for _, entry := range a.data.entries {
@@ -269,8 +265,7 @@ func (a *App) Publish(sequence, revision uint64, data []byte) error {
 		}
 	}
 	if a.data == nil || a.data.info.ID != next.info.ID {
-		// A document's own template wins when switching tabs. Presentation rate
-		// overrides belong to the previous document and must not leak across tabs.
+		// A document's own template wins when switching tabs. Presentation rate overrides belong to the previous document and must not leak across tabs.
 		a.options.EffectTemplate = ""
 		a.options.RateOverride = nil
 	}
@@ -335,8 +330,7 @@ func (a *App) Configure(o Options) error {
 	a.status.HasHeight = !refs[art.Height].IsZero()
 	a.status.HasEmission = !refs[art.Emission].IsZero()
 	sr, _ := scene.Get[render2d.SpriteRenderer](a.sc, a.sprite)
-	// Presentation selections do not republish assets or bump loader generation.
-	// Use the common setter so a previous frame/channel region cannot stay cached.
+	// Presentation selections do not republish assets or bump loader generation. Use the common setter so a previous frame/channel region cannot stay cached.
 	sr.Sprite.SetAssetRefID(refs[art.Albedo])
 	sr.FlipX, sr.FlipY = o.FlipX, o.FlipY
 	sr.Size = mathx.V2(float32(p.info.Canvas.Width), float32(p.info.Canvas.Height))
@@ -367,10 +361,7 @@ func (a *App) Configure(o Options) error {
 		sr.Sprite.SetAssetRefID(id)
 	}
 	sr.Material.ID, _ = asset.BuiltinMaterialNamed(mat)
-	// The Lit material is also used by the shadow receiver. Authoring preview
-	// values belong to Artwork's instance; changing the shared material would
-	// make the receiver emit too. Clear the private instance on other shaders,
-	// whose schemas do not contain these parameters.
+	// The Lit material is also used by the shadow receiver.
 	if !lit {
 		if overrides, ok := scene.Get[render2d.MaterialOverride](a.sc, a.sprite); ok {
 			overrides.Values = overrides.Values[:0]

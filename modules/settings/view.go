@@ -169,7 +169,6 @@ func (v *View) layout(size mathx.Vec2) {
 	ui := v.ui
 	th := &ui.Theme
 	// A script can open the view from the very same Escape edge during Update.
-	// Keep that edge from also dismissing it when RenderUI runs later in this frame.
 	t := v.world.Time
 	if ui.KeyPressed(raw.KeyEscape) && !v.ed.Capturing() && (t == nil || t.Frame() != v.openedFrame) {
 		v.Close()

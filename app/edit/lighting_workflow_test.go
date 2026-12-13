@@ -107,8 +107,7 @@ func lightingAuthoringWorkflow(t *testing.T, cfg Config) {
 	shaderID, normalID, albedoID := lookup(shaderPath), lookup("assets/workflow_n.png"), lookup("assets/workflow.png")
 	p.MainScene = lookup(scenePath)
 
-	// Exercise actual searchable Create palette selection with Enter; the action
-	// executed by the UI is the same template/history path used interactively.
+	// Exercise actual searchable Create palette selection with Enter; the action executed by the UI is the same template/history path used interactively.
 	create := func(query string) ids.NodeID {
 		t.Helper()
 		var created []ids.NodeID
@@ -292,8 +291,7 @@ func lightingAuthoringWorkflow(t *testing.T, cfg Config) {
 		t.Fatal("Play lighting animation modified EditScene")
 	}
 
-	// Current broken Lit source must block strict native/web export even while
-	// the editor retains a functioning last-good program/schema/normal binding.
+	// Current broken Lit source must block strict native/web export even while the editor retains a functioning last-good program/schema/normal binding.
 	sd, err := ed.Docs.OpenScript(shaderPath)
 	if err != nil {
 		t.Fatal(err)

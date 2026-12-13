@@ -60,8 +60,7 @@ func sourceInfo(ctx *pipeline.ImportContext, id ids.AssetID) (asset.TextureSourc
 	return info, ok, nil
 }
 
-// ResolveMetadata persists discovered source and frame IDs once. Explicit
-// zero/unknown mappings, renamed frames and custom settings always survive.
+// ResolveMetadata persists discovered source and frame IDs once.
 func (Importer) ResolveMetadata(ctx *pipeline.ImportContext) (pipeline.Settings, error) {
 	original := ctx.Meta.Settings
 	role, err := asset.TextureRoleOf(ctx.Path, original)
@@ -245,8 +244,7 @@ func surfaceBindings(ctx *pipeline.ImportContext, width, height int) (surfaceLin
 	return out, nil
 }
 
-// Salt all source/meta channel dependencies before importing any artifact. A
-// reordered sheet or a changed height setting cannot reuse stale paired pages.
+// Salt all source/meta channel dependencies before importing any artifact. A reordered sheet or a changed height setting cannot reuse stale paired pages.
 func (i Importer) CacheSalt(ctx *pipeline.ImportContext) ([]byte, error) {
 	settings, err := i.ResolveMetadata(ctx)
 	if err != nil {

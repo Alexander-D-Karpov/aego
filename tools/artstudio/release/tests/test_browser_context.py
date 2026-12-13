@@ -16,8 +16,7 @@ class BrowserContextTest(unittest.TestCase):
         self.addCleanup(self.work.cleanup)
         self.root = Path(self.work.name)
         self.ca = self.root / 'ca.pem'
-        # PEM decoding is tested here; certutil and real certificate chains are
-        # exercised independently in the isolated browser TLS fixture.
+        # PEM decoding is tested here; certutil and real certificate chains are exercised independently in the isolated browser TLS fixture.
         self.ca.write_text('-----BEGIN CERTIFICATE-----\nZm9v\n-----END CERTIFICATE-----\n')
         self.digest = hashlib.sha256(self.ca.read_bytes()).hexdigest()
         self.local = [(socket.AF_INET, socket.SOCK_STREAM, 6, '', ('127.0.0.1', 443))]

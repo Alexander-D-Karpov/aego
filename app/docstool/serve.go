@@ -10,7 +10,6 @@ import (
 )
 
 // siteHandler serves the generator's clean URLs, never a directory inventory.
-// A guide can have both physics.html and a physics/ directory of child pages.
 func siteHandler(root string) http.Handler {
 	files := http.FileServer(http.Dir(root))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

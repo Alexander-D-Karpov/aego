@@ -18,8 +18,7 @@ import (
 	"aego/ui/core"
 )
 
-// This uses the actual recovery confirmation with synthetic key input and a
-// temporary project, not a physical window or the user's recovery files.
+// This uses the actual recovery confirmation with synthetic key input and a temporary project, not a physical window or the user's recovery files.
 func TestRecoveryModalKeepsSelectedScene(t *testing.T) {
 	types := scene.NewTypes(schema.NewRegistry())
 	if err := sceneio.RegisterUnknown(types); err != nil {

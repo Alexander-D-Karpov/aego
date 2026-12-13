@@ -39,8 +39,7 @@ type contourCache struct {
 	geometryError, transformError             string
 }
 
-// State is attached as a view service: prepared geometry and GPU-related
-// revisions are never simulation keyframes or gameplay RNG consumers.
+// State is attached as a view service: prepared geometry and GPU-related revisions are never simulation keyframes or gameplay RNG consumers.
 type lightingState struct {
 	tileRunner           *frame.Runner
 	tileVisible          func(ids.NodeID) bool
@@ -115,8 +114,7 @@ func (s *lightingState) close() {
 	s.diagnostics, s.pending = nil, nil
 }
 
-// LightingDiagnostics exposes the current aggregate without printing one
-// warning every frame. Callers must treat the returned slice as read-only.
+// LightingDiagnostics exposes the current aggregate without printing one warning every frame. Callers must treat the returned slice as read-only.
 func LightingDiagnostics(w *engine.World) ([]problems.Diagnostic, uint64) {
 	if s, ok := engine.ServiceOf[*lightingState](w, lightingServiceID); ok {
 		return s.diagnostics, s.diagnosticRevision

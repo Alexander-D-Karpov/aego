@@ -1,7 +1,6 @@
 //go:build js && wasm
 
-// This executable uses an actual browser context. A missing browser capability
-// is reported as unavailable or failed, never as a successful rendering check.
+// This executable uses an actual browser context. A missing browser capability is reported as unavailable or failed, never as a successful rendering check.
 package main
 
 import (
@@ -166,8 +165,7 @@ func checkClearRect(r *report, d *webgl2.Device, h gpu.TextureHandle) {
 
 }
 
-// A legacy flat 2D pass may omit only the mismatched depth attachment;
-// strict validation must still reject the pair and arrays never get this fallback.
+// A legacy flat 2D pass may omit only the mismatched depth attachment; strict validation must still reject the pair and arrays never get this fallback.
 func legacyDepthSize(r *report, d *webgl2.Device) {
 	color, err := d.CreateTexture(gpu.TextureDesc{Width: 2, Height: 2, Format: gpu.TexRGBA8})
 	if err != nil {
@@ -208,8 +206,7 @@ func maskArray(r *report, d *webgl2.Device) {
 	r.check("r8-mask-array-layer-isolation", err == nil && got == [4]byte{0, 0, 0, 255}, fmt.Sprintf("%v %v", got, err))
 }
 
-// These two deliberate capability faults exercise fallback decisions. They do
-// not represent hardware that physically lacks the float extension.
+// These two deliberate capability faults exercise fallback decisions.
 func forcedFloatFailure(r *report, missingExtension bool) {
 	label := "forced-probe-failure"
 	if missingExtension {
@@ -356,8 +353,7 @@ void main(){color=vec4(2.0,0.5,0.25,0.5);}`
 }
 
 func restore(r *report, d *webgl2.Device, canvas js.Value) {
-	// Use the production platform listeners on the very canvas whose context
-	// is lost and restored below. Each native edge must reset exactly once.
+	// Use the production platform listeners on the very canvas whose context is lost and restored below. Each native edge must reset exactly once.
 	clock, err := web.New(web.Options{Canvas: canvas})
 	if err != nil {
 		r.check("restore-platform", false, err)
@@ -427,8 +423,7 @@ func restore(r *report, d *webgl2.Device, canvas js.Value) {
 	ctx := canvas.Call("getContext", "webgl2")
 	ctx.Call("activeTexture", ctx.Get("TEXTURE0").Int()+3)
 	r.check("zero-texture-clears-all-targets", !ctx.Call("getParameter", ctx.Get("TEXTURE_BINDING_2D_ARRAY")).Truthy() && !ctx.Call("getParameter", ctx.Get("TEXTURE_BINDING_2D")).Truthy(), "stale 2D/array binding")
-	// Real compile/link submission, deliberately left unconsumed until after
-	// loss. The driver may finish before loss; publication is still pending.
+	// Real compile/link submission, deliberately left unconsumed until after loss. The driver may finish before loss; publication is still pending.
 	job, err := d.BeginShaderCompile(source())
 	r.check("pending-compile-submitted", err == nil, err)
 	if err != nil {

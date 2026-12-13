@@ -12,8 +12,7 @@ import (
 	"aego/platform/input"
 )
 
-// ControlState lets the native/browser contract harness replay bounded input
-// at fixed frame boundaries. Ordinary documentation sessions leave it disabled.
+// ControlState lets the native/browser contract harness replay bounded input at fixed frame boundaries.
 type ControlState struct {
 	Enabled       bool `json:"enabled"`
 	Remaining     int  `json:"remaining"`
@@ -129,8 +128,7 @@ func (a *App) tickSession(dt float64) {
 	if n == 1 {
 		return
 	}
-	// One host presentation may advance several game frames. Preserve the
-	// first frame's text, pointer and key edges for the document Inspector.
+	// One host presentation may advance several game frames.
 	in := a.e.Input()
 	first := *in
 	for i := 1; i < n && time.Since(started) < 8*time.Millisecond; i++ {

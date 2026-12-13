@@ -68,8 +68,7 @@ func TestVolatileHiddenHistoryRecoveryRefusesTextOnly(t *testing.T) {
 			if got, err := os.ReadFile(m.Abs(d.Path)); err != nil || !bytes.Equal(got, disk) {
 				t.Fatal("refused recovery changed the source", err)
 			}
-			// Save publishes only the current text; it need not destroy the still
-			// available in-memory Undo/Redo branch.
+			// Save publishes only the current text; it need not destroy the still available in-memory Undo/Redo branch.
 			if err := m.SaveScript(d); err != nil {
 				t.Fatal("hidden history blocked an explicit text save", err)
 			}
@@ -191,8 +190,7 @@ func TestVolatileHiddenHistoryStillRecoversOtherScripts(t *testing.T) {
 
 func TestVolatileHiddenHistoryRecoveryReportsLateOtherAsset(t *testing.T) {
 	m := newManager(t)
-	// Model an asset-owned journal that is not also in the script list. A later
-	// recovery callback mutates it after its own asset has already been visited.
+	// Model an asset-owned journal that is not also in the script list.
 	source := &ScriptDocument{Path: "virtual/first", Code: code.New([]byte("saved"))}
 	first := &AssetDocument{Asset: ids.AssetID{Lo: 41}, Source: source}
 	second := &AssetDocument{Asset: ids.AssetID{Lo: 42}}

@@ -1,5 +1,4 @@
-// Package lighting owns the render-time 2D lighting contract. Descriptors are
-// presentation data; they neither reference scene nodes nor own simulation state.
+// Package lighting owns the render-time 2D lighting contract.
 package lighting
 
 import (
@@ -65,8 +64,7 @@ func DefaultEnvironment() Environment {
 	return Environment{Ambient: mathx.Color{R: 1, G: 1, B: 1, A: 1}, AmbientIntensity: 1, Exposure: 1, ShadowResolution: 256, MaxShadowedLights: 8}
 }
 
-// Light direction is the transformed local +X axis; Height is independent of
-// planar shadow extrusion. Directional uses Elevation above the receiving plane.
+// Light direction is the transformed local +X axis; Height is independent of planar shadow extrusion.
 type Light struct {
 	ID                                         ids.NodeID
 	Type                                       Type
@@ -166,8 +164,7 @@ func LightBounds(l *Light) mathx.AABB2 {
 	return mathx.AABB2{Min: l.Position.Sub(d), Max: l.Position.Add(d)}
 }
 
-// Affects is the conservative receiver test used by selection and budget
-// diagnostics. Spot cones are evaluated per fragment after this range test.
+// Affects is the conservative receiver test used by selection and budget diagnostics.
 func Affects(l *Light, bounds mathx.AABB2, layers uint64) bool {
 	if l.Intensity <= 0 || l.Layers&layers == 0 {
 		return false
@@ -181,8 +178,7 @@ func Affects(l *Light, bounds mathx.AABB2, layers uint64) bool {
 	return dx*dx+dy*dy <= l.Range*l.Range
 }
 
-// Set is the stable selection attached to a draw. Indices refer to the immutable
-// current input, and never encode layer masks in floating point GPU values.
+// Set is the stable selection attached to a draw. Indices refer to the immutable current input, and never encode layer masks in floating point GPU values.
 type Set struct {
 	Indices [MaxLights]int
 	Count   int

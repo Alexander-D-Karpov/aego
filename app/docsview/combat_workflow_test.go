@@ -14,8 +14,7 @@ import (
 	"aego/scene"
 )
 
-// The indicator follows the target's actual Health after the real gameplay
-// system processes the overlap; changing the edited field alone is not enough.
+// The indicator follows the target's actual Health after the real gameplay system processes the overlap; changing the edited field alone is not enough.
 func TestCombatComponentTriesDealDamageAndReset(t *testing.T) {
 	p, err := playground.New()
 	if err != nil {

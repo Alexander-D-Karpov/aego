@@ -138,8 +138,7 @@ type Question struct {
 	Answer string
 }
 
-// Host runs the model and its tools for the panel. Available may run off the main thread;
-// all other methods are called on the main thread.
+// Host runs the model and its tools for the panel.
 type Host interface {
 	Available(command string) (string, error)
 	Command() string
@@ -173,7 +172,6 @@ type Host interface {
 }
 
 // ProviderSettings are local editor preferences, never project assets or credentials.
-// Empty command, model and effort inherit the selected CLI's defaults.
 type ProviderSettings struct {
 	Provider string
 	Command  string
@@ -207,8 +205,7 @@ type ModelOption struct {
 	Efforts                []string
 }
 
-// ModelCatalogHost is optional. ListModels may run off the main thread; its
-// arguments are a snapshot, so changing providers cannot affect an old probe.
+// ModelCatalogHost is optional. ListModels may run off the main thread; its arguments are a snapshot, so changing providers cannot affect an old probe.
 type ModelCatalogHost interface {
 	ListModels(ctx context.Context, provider, command string) ([]ModelOption, error)
 }

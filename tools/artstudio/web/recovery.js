@@ -1,5 +1,4 @@
-/* Origin-local persistence only. Documents and pixel serialization live in Go.
- * Never evict another unsaved drawing to make room: quota failures are visible. */
+/* Keep recovery local and report quota failures without evicting other unsaved drawings. */
 'use strict';
 class AegoRecoveryStore {
   static MAX_BYTES = 128 * 1024 * 1024;

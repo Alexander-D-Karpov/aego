@@ -11,11 +11,9 @@ import (
 	"aego/art"
 )
 
-// The downloadable starters and thumbnails come from the same checked-in art
-// documents used by both native New Effect and the Go/WASM New dialog.
+// The downloadable starters and thumbnails come from the same checked-in art documents used by both native New Effect and the Go/WASM New dialog.
 func writeEffectTemplates(out, fixtures string) ([]effectTemplate, error) {
-	// Read the selected source tree, not bytes embedded in a builder executable
-	// that may have been compiled from another checkout.
+	// Read the selected source tree, not bytes embedded in a builder executable that may have been compiled from another checkout.
 	entries, err := os.ReadDir(fixtures)
 	if err != nil {
 		return nil, err

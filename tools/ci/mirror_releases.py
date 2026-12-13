@@ -182,8 +182,7 @@ def existing_hash(tag, asset, temp):
 
 
 def github_release(tag):
-    # The /releases/tags endpoint only returns published releases; list also
-    # includes our draft when authenticated with repository write access.
+    # The /releases/tags endpoint only returns published releases; list also includes our draft when authenticated with repository write access.
     matches = [r for r in pages(github, "releases") if r.get("tag_name") == tag]
     if len(matches) != 1:
         raise ValueError("missing or ambiguous GitHub release: " + tag)
@@ -251,8 +250,7 @@ def sync_release(release, existing, latest):
         if not existing:
             notes = temp / "notes.md"
             notes.write_text((release.get("body") or "") + "\n\nMirrored from Gitea.\n\n" + expected_marker + "\n", encoding="utf-8")
-            # The tag already exists. Omitting --target avoids GitHub's
-            # workflow-scope restriction for historical target commits.
+            # The tag already exists. Omitting --target avoids GitHub's workflow-scope restriction for historical target commits.
             args = ["release", "create", tag, "--repo", REPOSITORY, "--verify-tag", "--draft", "--latest=false", "--title", release.get("name") or tag, "--notes-file", str(notes)]
             if prerelease:
                 args.append("--prerelease")

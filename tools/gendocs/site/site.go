@@ -72,8 +72,7 @@ type Options struct {
 	Studio       bool
 	StudioURL    string
 	StudioGuides bool
-	// ExamplesURL is the canonical HTTPS site root for remote example links.
-	// Empty disables packaging for small fixture/preview builds.
+	// ExamplesURL is the canonical HTTPS site root for remote example links. Empty disables packaging for small fixture/preview builds.
 	ExamplesURL     string
 	ExamplesVersion string
 	ExamplesLicense string
@@ -502,8 +501,7 @@ func (b *builder) resolve(id string) (string, bool) {
 	return "", false
 }
 
-// autoResolve deliberately does not use short-name registry aliases. They are
-// useful for explicit ref: links, but are not a scope-aware symbol resolver.
+// autoResolve deliberately does not use short-name registry aliases.
 func (b *builder) autoResolve(id string) (string, bool) {
 	u, ok := b.urls[id]
 	return u, ok
@@ -922,9 +920,7 @@ func (b *builder) tryBlock(c *strings.Builder, e *Entry, root string) {
 	c.WriteString("</section>\n")
 }
 
-// componentScript separates the optional script example from the lead in both
-// supported languages. A heading-looking line inside a fenced example is not a
-// section boundary.
+// componentScript separates the optional script example from the lead in both supported languages.
 func componentScript(body string) (string, string) {
 	offset := 0
 	fence := ""
@@ -1094,8 +1090,7 @@ func (b *builder) footer(e *Entry, root string) string {
 	return `<footer class="foot"><span>` + strings.Join(left, " · ") + `</span><span class="links">` + strings.Join(right, "") + "</span></footer>"
 }
 
-// Keep the complete revision in links and build metadata, but use a compact
-// Git hash in the visible footer. Non-hash revision labels remain intact.
+// Keep the complete revision in links and build metadata, but use a compact Git hash in the visible footer.
 func shortCommit(commit string) string {
 	if len(commit) <= 7 {
 		return commit
@@ -1142,8 +1137,7 @@ func (b *builder) ownKids(id string) []string {
 	return sub
 }
 
-// Schema value structures remain addressable from field types, search and the
-// Markdown registry. They are not addable components in the workspace menu.
+// Schema value structures remain addressable from field types, search and the Markdown registry.
 func (b *builder) navVisible(id string) bool {
 	e := b.byID[id]
 	return e != nil && b.own[id] && !(e.ValueType && strings.HasPrefix(e.Parent, "module/"))

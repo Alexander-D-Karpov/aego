@@ -17,7 +17,6 @@ import (
 )
 
 // CompoundField reports whether a JSON collection uses the nested schema editor.
-// String lists retain their tag validation and their existing editing limits.
 func (s *Session) CompoundField(component, field string) bool {
 	td, ok := s.component(component)
 	if !ok {
@@ -32,7 +31,6 @@ func (s *Session) CompoundField(component, field string) bool {
 }
 
 // SetCompound replaces one structured property in a single document transaction.
-// Omitted members take the registered struct defaults, as in a source scene.
 func (s *Session) SetCompound(component, field string, raw json.RawMessage) error {
 	if len(raw) > MaxStringListBytes*8 {
 		return fmt.Errorf("structured property exceeds its encoded byte budget")

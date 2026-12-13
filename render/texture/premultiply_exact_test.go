@@ -10,8 +10,7 @@ import (
 	"aego/gpu"
 )
 
-// Check every byte/alpha pair against the original linear-light calculation.
-// Transparent pixels may carry nonzero hidden RGB and must still become zero.
+// Check every byte/alpha pair against the original linear-light calculation. Transparent pixels may carry nonzero hidden RGB and must still become zero.
 func TestPremultiplyAllByteValues(t *testing.T) {
 	for _, format := range []gpu.TextureFormat{gpu.TexRGBA8, gpu.TexSRGBA8} {
 		src := make([]byte, 256*256*4)

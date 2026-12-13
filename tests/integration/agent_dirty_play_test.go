@@ -49,8 +49,7 @@ func TestIsolatedPlayReadsUnsavedScript(t *testing.T) {
 		sourceAfter, err = os.ReadFile(sourcePath)
 		return agent.RunReport{Frames: 1}, err
 	}})
-	// Measure writes caused by Play separately from the user's normal
-	// time-based autosave, which runs while the test steps the editor.
+	// Measure writes caused by Play separately from the user's normal time-based autosave, which runs while the test steps the editor.
 	e.ctx.Code.(*scripteditor.Host).Autosave = false
 	const rel = "scripts/probe/main.aes"
 	path := filepath.Join(e.root, rel)

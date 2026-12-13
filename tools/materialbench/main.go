@@ -1,5 +1,4 @@
-// Command materialbench measures the same prepared render stream on any 12a
-// checkpoint. gpu/null records CPU-side draw/transfer work, not driver timing.
+// Command materialbench measures the same prepared render stream on any 12a checkpoint. gpu/null records CPU-side draw/transfer work, not driver timing.
 package main
 
 import (

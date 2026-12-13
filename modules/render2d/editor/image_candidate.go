@@ -2,8 +2,7 @@ package editor
 
 import "fmt"
 
-// imageCandidate owns editor-only CPU preparation; workers never touch document buffers or GPU handles.
-// The poll method publishes only current generations/revisions; replacement or closure invalidates old results.
+// imageCandidate prepares private CPU data off-thread and publishes only current revisions during polling.
 type imageCandidate struct {
 	generation   uint64
 	revision     uint64
@@ -36,7 +35,6 @@ func (c *imageCandidate) start(revision, device uint64, prepare func() (*imagePi
 	request := &imageCandidateRequest{generation: c.generation, revision: revision, device: device, prepare: prepare}
 	if c.running {
 		// At most one running job and one latest immutable snapshot are held.
-		// Repeated edits coalesce instead of spawning one 16 MP job per event.
 		c.next = request
 		return
 	}

@@ -31,7 +31,6 @@ type Diag = shader.Diag
 type Includer func(path string) (string, []byte, error)
 
 // OwnerIncluder resolves an include in the namespace of its current source.
-// The returned canonical name becomes the owner of that include's children.
 type OwnerIncluder func(owner, path string) (string, []byte, error)
 
 type srcLine struct {
@@ -87,8 +86,7 @@ func Parse(src []byte, name string, inc Includer) (*Unit, []Diag) {
 	return ParseWithIncludes(src, name, owned)
 }
 
-// ParseWithIncludes uses the same bounded parser as Parse while giving the
-// resolver the exact source/include containing each directive.
+// ParseWithIncludes uses the same bounded parser as Parse while giving the resolver the exact source/include containing each directive.
 func ParseWithIncludes(src []byte, name string, inc OwnerIncluder) (*Unit, []Diag) {
 	u := &Unit{Domain: shader.DomainSprite, Blend: shader.BlendPremultiplied, Files: []string{name}}
 	p := &parser{u: u, inc: inc, stack: []string{name}, seen: make(map[string]bool)}

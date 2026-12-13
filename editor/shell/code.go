@@ -41,8 +41,7 @@ func (a *App) attachCode() {
 		var batch *pipeline.Batch
 		var err error
 		if strings.EqualFold(path.Ext(ev.Path), ".aeart") {
-			// Linked PNGs depend on the saved art source even without a file
-			// watcher. Publish them only after the art import succeeds.
+			// Linked PNGs depend on the saved art source even without a file watcher. Publish them only after the art import succeeds.
 			batch, err = a.ctx.Pipeline.ReimportWithDependents(id)
 		} else {
 			batch, err = a.ctx.Pipeline.Reimport(id)
@@ -75,8 +74,7 @@ func (a *App) attachCode() {
 	a.ctx.OpenScript = a.opt.Code.Open
 }
 
-// Save publishes bytes before importing. Do not silently describe the result
-// as current when the pipeline asks to retry or reports failed subassets.
+// Save publishes bytes before importing. Do not silently describe the result as current when the pipeline asks to retry or reports failed subassets.
 func (a *App) reportSavedImport(batch *pipeline.Batch, err error) {
 	if batch != nil && len(batch.Retry) != 0 {
 		a.ctx.Notify(context.LevelWarn, i18n.Note("editor.shell.saved_import_retry", "Saved source has {count} pending imports; reimport the asset after the source settles.", i18n.Str("count", strconv.Itoa(len(batch.Retry)))))

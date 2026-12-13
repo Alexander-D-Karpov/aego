@@ -168,8 +168,7 @@ func (ch *Chunk) EncodeBinary(dst []byte) []byte {
 	dst = le.AppendUint16(dst, chunkBinaryVersion)
 	dst = le.AppendUint32(dst, uint32(ch.Coord.X))
 	dst = le.AppendUint32(dst, uint32(ch.Coord.Y))
-	// Cells and chunks have a fixed traversal order. Assigning palette indices
-	// on first use keeps saved bytes independent of painting or job order.
+	// Cells and chunks have a fixed traversal order.
 	paletteCountAt := len(dst)
 	dst = le.AppendUint16(dst, 0)
 	palette := make(map[TileRef]uint16)

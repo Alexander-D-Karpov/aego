@@ -43,9 +43,7 @@ func artTimelineWidthUI() *core.Context {
 	return ui
 }
 
-// The dock receives logical coordinates; density affects font rendering, not
-// these rectangles. Each case starts with a fresh factory tree, rather than
-// reusing the ratio chosen for a different window size.
+// The dock receives logical coordinates; density affects font rendering, not these rectangles.
 func TestArtFactoryTimelineWidths(t *testing.T) {
 	for _, tc := range []struct {
 		physicalW, physicalH int

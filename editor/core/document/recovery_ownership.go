@@ -9,8 +9,7 @@ import (
 	"os"
 )
 
-// Remember only copies this manager actually wrote, or that the user chose to
-// restore. A different or subsequently changed file is not ours to discard.
+// Remember only copies this manager actually wrote, or that the user chose to restore.
 func (m *Manager) trackRecovery(name string, data []byte) {
 	if m.recoveryWritten == nil {
 		m.recoveryWritten = make(map[string][32]byte)
@@ -18,8 +17,7 @@ func (m *Manager) trackRecovery(name string, data []byte) {
 	m.recoveryWritten[name] = sha256.Sum256(data)
 }
 
-// checkOwnedRecovery checks existing bytes and file identity; it deliberately
-// reports a conflict rather than adopting a recovery from another session.
+// checkOwnedRecovery checks existing bytes and file identity; it deliberately reports a conflict rather than adopting a recovery from another session.
 func (m *Manager) checkOwnedRecovery(name string) (bool, error) {
 	want, owned := m.recoveryWritten[name]
 	st, err := os.Lstat(name)
@@ -75,8 +73,7 @@ func (m *Manager) discardOwnedRecovery(name string) error {
 		delete(m.recoveryWritten, name)
 		return nil
 	}
-	// The content and inode checks are best-effort external conflict guards,
-	// not an atomic compare-and-delete against another process.
+	// The content and inode checks are best-effort external conflict guards, not an atomic compare-and-delete against another process.
 	if err := os.Remove(name); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}

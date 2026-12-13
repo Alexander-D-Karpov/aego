@@ -39,8 +39,7 @@ func cancelledAgentResult(t *testing.T, result <-chan queuedAgentResult) {
 	}
 }
 
-// Reset and provider switching revoke panel calls before queued previews, after
-// approval but before application, and before queued questions become visible.
+// Reset and provider switching revoke panel calls before queued previews, after approval but before application, and before queued questions become visible.
 func TestAgentResetRevokesQueuedEditorWork(t *testing.T) {
 	e := bridgeSetup(t, agentbridge.Config{})
 	queued := make(chan func(), 8)
@@ -107,8 +106,7 @@ func TestAgentResetRevokesQueuedEditorWork(t *testing.T) {
 		t.Fatal("a cancelled call resurrected a question in the new session")
 	}
 
-	// The same bridge also serves unrelated CLI requests. Cancelling the panel
-	// conversation must not revoke an already queued external command.
+	// The same bridge also serves unrelated CLI requests. Cancelling the panel conversation must not revoke an already queued external command.
 	result := make(chan error, 1)
 	go func() {
 		_, err := b.RunVia("via CLI", true, "scene.add-node", agent.Args{"file": bridgeScene, "name": "ExternalNode"})

@@ -123,8 +123,7 @@ vec4 aego_effect(vec4 c, vec2 uv, vec2 size, vec4 params[4]) { return vec4(c.rgb
 		if err := r.BeginFrame(g.Device.BeginFrame(Size, Size), Size, Size, 1); err != nil {
 			return err
 		}
-		// Neither clear covers the full output alone. The final camera draws
-		// the bright sprite without clearing the composed background.
+		// Neither clear covers the full output alone. The final camera draws the bright sprite without clearing the composed background.
 		for _, area := range []mathx.Rect{{W: Size/2 + 1, H: Size}, {X: Size / 2, W: Size / 2, H: Size}} {
 			base := v
 			base.DeferResolve = true

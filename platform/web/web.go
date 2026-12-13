@@ -253,8 +253,7 @@ func (p *Platform) Drive(step func() bool) {
 			p.raf.Invoke(frame)
 			return nil
 		}
-		// Release the JavaScript callback before stepping. A frame may need
-		// a prepared asset whose fetch completes through the browser event loop.
+		// Release the JavaScript callback before stepping.
 		ready <- struct{}{}
 		return nil
 	})

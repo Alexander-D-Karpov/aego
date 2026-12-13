@@ -5,8 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const test = require('node:test');
 
-// Fault-injection at the presentation transport boundary. The separate HTTP
-// GPU E2E gate exercises real WebGL2, shaders, particles and context restore.
+// Fault-injection at the presentation transport boundary.
 function fixture() {
   const elements = new Map(), raf = [], intervals = [];
   function element(id) {

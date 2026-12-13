@@ -22,7 +22,6 @@ const (
 )
 
 // TextureSemantic describes imported pixels: only color is premultiplied; emission RGB is straight and may be sRGB.
-// Normal RGB is tangent +Y up in source-image coordinates; mask and height channels are linear data.
 type TextureSemantic uint8
 
 const (
@@ -99,7 +98,6 @@ type RegionArtifact struct {
 	SourceW, SourceH, TrimX, TrimY int
 	Page                           ids.AssetID
 	// Normal is a stable reference to an independently packed normal region.
-	// A missing referenced asset is retained for later repair; zero means flat.
 	Normal       ids.AssetID
 	Emission     ids.AssetID
 	X, Y, W, H   int

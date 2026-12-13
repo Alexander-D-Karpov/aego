@@ -76,8 +76,7 @@ func publicDial(ctx context.Context, network, addr string) (net.Conn, error) {
 			return nil, fmt.Errorf("remote examples cannot access a non-public address")
 		}
 	}
-	// Pin the resolved address for the connection; the TLS layer still checks
-	// the original URL hostname, avoiding DNS-rebinding between check and dial.
+	// Pin the resolved address for the connection; the TLS layer still checks the original URL hostname, avoiding DNS-rebinding between check and dial.
 	var last error
 	dial := net.Dialer{Timeout: 15 * time.Second, KeepAlive: 30 * time.Second}
 	for _, ip := range ips {

@@ -14,8 +14,7 @@ import (
 	"aego/project/remoteexample"
 )
 
-// launcherRemote only orchestrates the existing checked store and HTTPS
-// transport. It never starts a process or executes project code.
+// launcherRemote only orchestrates the existing checked store and HTTPS transport. It never starts a process or executes project code.
 type launcherRemote struct {
 	root          string
 	clientFactory func() (*remoteexample.Client, error)
@@ -41,9 +40,7 @@ func (r launcherRemote) store() (*remoteexample.Store, error) {
 	return remoteexample.NewStore(root, remoteexample.Limits{})
 }
 
-// existingProject recognizes managed copies even when opened via Recent or a
-// path, so those routes do not accidentally drop the remote import safeguards.
-// A project elsewhere is local and does not create or initialize the store.
+// existingProject recognizes managed copies even when opened via Recent or a path, so those routes do not accidentally drop the remote import safeguards.
 func (r launcherRemote) existingProject(root string) (launcher.RemoteCopy, bool, error) {
 	storeRoot, err := r.storeRoot()
 	if err != nil {

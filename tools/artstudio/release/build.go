@@ -25,7 +25,6 @@ type buildOptions struct {
 }
 
 // These directories contain the standalone and GPU-preview source inputs.
-// Keep the corresponding test fixture independent so omissions are visible.
 var studioSourceDirs = []string{"art", "tools/artstudio", "anim", "asset", "contracts", "core", "engine", "format", "gpu", "modules/render2d", "modules/particles", "platform", "render", "save", "scene", "schema", "script", "vfs"}
 
 func command(root string, env []string, args ...string) ([]byte, error) {
@@ -42,9 +41,7 @@ func command(root string, env []string, args ...string) ([]byte, error) {
 }
 func sourceHash(root string) (string, error) {
 	var paths []string
-	// Include renderer/module dependencies and their embedded resources too:
-	// the lazy preview belongs to this exact artifact, not to a separately
-	// versioned or silently changing runtime.
+	// Include renderer/module dependencies and their embedded resources too: the lazy preview belongs to this exact artifact, not to a separately versioned or silently changing runtime.
 	for _, dir := range studioSourceDirs {
 		err := filepath.WalkDir(filepath.Join(root, dir), func(p string, d fs.DirEntry, e error) error {
 			if e != nil {
@@ -100,9 +97,7 @@ func standaloneDependencyAllowed(p string) bool {
 	}
 }
 
-// Release graph checks and both builds must use the same module mode. An
-// ambient vendor selection must not make a different set of files feed WASM.
-// Snapshots intentionally keep the Go command's existing behavior.
+// Use the same module mode for release graph checks and both builds to prevent ambient vendor selection.
 func studioGoArgs(release bool, subcommand string, args ...string) []string {
 	cmd := []string{"go", subcommand}
 	if release {

@@ -568,8 +568,7 @@ func (s *Service) buildImage(e asset.Entry) (pixels, error) {
 		if err != nil {
 			return pixels{}, err
 		}
-		// This runs on the thumbnail worker. Editor-owned s.sources may be
-		// rebuilt by RefreshSources on the main thread while we decode.
+		// This runs on the thumbnail worker. Editor-owned s.sources may be rebuilt by RefreshSources on the main thread while we decode.
 		pa, ok := s.d.Pipeline.PrimaryArtifact(ra.Page)
 		if !ok || (pa.Kind != asset.ArtAtlasPage && pa.Kind != asset.ArtTexture) {
 			return pixels{}, errs.New(errs.AssetNotFound, "atlas page artifact is missing")

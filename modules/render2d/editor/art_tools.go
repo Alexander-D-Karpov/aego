@@ -12,7 +12,6 @@ import (
 )
 
 // The inline canvas, Tools dock and Tool Options edit the same view settings.
-// Callers keep their existing widget IDs so focus and input capture are stable.
 func (p *artPanel) brushSizeField(ui *core.Context, id string, r mathx.Rect) {
 	widgets.DragNumber(ui, ui.ID(id), r, &p.view.size, widgets.NumberOpts{Int: true, HasMin: true, Min: 1, HasMax: true, Max: 64, Speed: .3})
 }
@@ -47,8 +46,7 @@ func (p *artPanel) currentBrush() art.Brush {
 		brush.EraseStrength = uint8(math.Round(float64(mathx.Clamp(float32(v.eraserStrength), 1, 100) * 255 / 100)))
 		brush.Smudge = v.eraserMode == 1
 		if brush.Smudge {
-			// Smudge carries pixels from the preceding dab; a colored stamp,
-			// dither and pixel-perfect corner removal do not define that action.
+			// Smudge carries pixels from the preceding dab; a colored stamp, dither and pixel-perfect corner removal do not define that action.
 			brush.Source, brush.Dither, brush.PixelPerfect = "solid", 0, false
 		}
 	}
@@ -85,8 +83,7 @@ func (p *artPanel) deselect() {
 
 var artToolKeys = [...]input.Scancode{input.KeyB, input.KeyE, input.KeyG, input.KeyL, input.KeyR, input.KeyO, input.KeyD, input.KeyM, input.KeyW, input.KeyI, input.KeyUnknown, input.KeyQ, input.KeyC, input.KeyP}
 
-// Picking through Color Picker is temporary; selecting a tool explicitly via
-// the toolbar or keyboard cancels that temporary state instead of restoring it.
+// Picking through Color Picker is temporary; selecting a tool explicitly via the toolbar or keyboard cancels that temporary state instead of restoring it.
 func (v *artView) chooseTool(tool int) {
 	v.tool, v.pickOnce = tool, false
 }
@@ -158,8 +155,7 @@ func artToolOptions() []widgets.IconOption {
 	}
 }
 
-// Brush controls operate on the same view/session whether displayed inline or
-// in the dockable Tools pane. They never maintain separate art state.
+// Brush controls operate on the same view/session whether displayed inline or in the dockable Tools pane. They never maintain separate art state.
 func (p *artPanel) brushSettings(ui *core.Context, width float32) {
 	cur, v, s := ui.Cursor(), p.view, p.model.Session
 	if v.tool == 1 {

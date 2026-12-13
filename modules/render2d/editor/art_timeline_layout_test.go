@@ -12,8 +12,7 @@ import (
 	"aego/ui/theme"
 )
 
-// These exercise the actual immediate-mode controls with synthetic input,
-// not an OS/GPU or screenshot acceptance test.
+// These exercise the actual immediate-mode controls with synthetic input, not an OS/GPU or screenshot acceptance test.
 func TestArtTimelineResponsiveControlsAndCelGrid(t *testing.T) {
 	for _, light := range []bool{false, true} {
 		for _, width := range []float32{80, 160, 240, 640} {

@@ -299,8 +299,7 @@ func TestExportPlatformerRunsWithoutSources(t *testing.T) {
 	}
 }
 
-// Test the canonical module name. Creating a differently named project from
-// the example rewrites script/component identities and changes its replay.
+// Test the canonical module name. Creating a differently named project from the example rewrites script/component identities and changes its replay.
 func TestCanonicalPlatformerReleaseFinish(t *testing.T) {
 	root := exportEngine(t)
 	exportReady(t, root)

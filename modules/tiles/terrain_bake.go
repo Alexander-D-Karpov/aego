@@ -71,7 +71,6 @@ func (tm *Tilemap2D) terrainEdits(collect bool) ([]CellEdit, error) {
 }
 
 // PrepareTerrainLine stages a complete logical stroke and its visual terrain.
-// The caller publishes all three values in one document transaction.
 func PrepareTerrainLine(tm *Tilemap2D, from, to CellCoord, value int32) (string, TileBake, error) {
 	const maxCells = 65536
 	dx, dy := int64(to.X)-int64(from.X), int64(to.Y)-int64(from.Y)
@@ -112,7 +111,6 @@ func PrepareTerrainBake(tm *Tilemap2D) (string, error) {
 }
 
 // PrepareTerrainGrid projects a staged IntGrid using the same patterns as validation.
-// The caller commits both returned strings and the staged grid in one transaction.
 func PrepareTerrainGrid(tm *Tilemap2D, gridData string) (TileBake, error) {
 	if tm.Tileset.ID.IsZero() || len(tm.TerrainPatterns) == 0 {
 		return TileBake{}, fmt.Errorf("choose a TileSet and add terrain patterns")

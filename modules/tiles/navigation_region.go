@@ -31,8 +31,7 @@ func NewPlacedTileNavigation(layer *TilemapLayer, bounds CellRect, world mathx.M
 	return &PlacedTileNavigation{grid: NewTileNavigation(layer, bounds), world: world, inverse: inverse, clearanceScale: float32(scale), revision: layer.Revision}, true
 }
 
-// NewResolvedTileNavigation applies the authored walkability, weight and tags
-// of the exact tile alternative used by each occupied cell.
+// NewResolvedTileNavigation applies the authored walkability, weight and tags of the exact tile alternative used by each occupied cell.
 func NewResolvedTileNavigation(layer *TilemapLayer, bounds CellRect, world mathx.Mat3, res asset.Resolver) (*PlacedTileNavigation, bool) {
 	nav, ok := NewPlacedTileNavigation(layer, bounds, world)
 	if !ok || res == nil {

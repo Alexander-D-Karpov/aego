@@ -27,8 +27,7 @@ import (
 	"strings"
 )
 
-// The particle runtime uses a constant frame rate. It cannot reproduce the
-// per-frame durations or tags in an Art animation.
+// The particle runtime uses a constant frame rate. It cannot reproduce the per-frame durations or tags in an Art animation.
 type drawingFrames struct {
 	ed                 *context.Editor
 	doc                *document.AssetDocument
@@ -53,8 +52,7 @@ func (f *drawingFrames) current() bool {
 	if f.dirty && !f.ed.WorkingSourceCurrent(f.doc, f.revision) {
 		return false
 	}
-	// Recheck the disk import key immediately before applying the reference;
-	// external writers do not necessarily advance Pipeline.Revision().
+	// Recheck the disk import key immediately before applying the reference; external writers do not necessarily advance Pipeline.Revision().
 	return f.ed.Pipeline.VerifyCurrent(f.doc.Asset) == nil
 }
 

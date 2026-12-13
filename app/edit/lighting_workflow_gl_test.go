@@ -94,8 +94,7 @@ func TestLightingAuthoringWorkflowNative(t *testing.T) {
 	checkSceneViewLitAdditiveBackdrop(t)
 }
 
-// A Lit receiver opts Scene View into a linear intermediate; the additive sprite needs the real opaque editor grid.
-// Read the panel attachment so chrome or overlays cannot produce a false pass.
+// A Lit receiver opts Scene View into a linear intermediate; the additive sprite needs the real opaque editor grid. Read the panel attachment so chrome or overlays cannot produce a false pass.
 func checkSceneViewLitAdditiveBackdrop(t *testing.T) {
 	t.Helper()
 	p := newProject(t)
@@ -201,8 +200,7 @@ func checkSceneViewLitAdditiveBackdrop(t *testing.T) {
 	if changed < 100 || overRed > 0 {
 		t.Fatalf("grid must be visible behind the world: changed %d pixels, over opaque red %d", changed, overRed)
 	}
-	// The same legacy Unlit/Additive world must still reach the display
-	// directly: no lighting resolve, no tone map applied to solid primaries.
+	// The same legacy Unlit/Additive world must still reach the display directly: no lighting resolve, no tone map applied to solid primaries.
 	sc := doc.Scene()
 	sr, ok := scene.Get[render2d.SpriteRenderer](sc, sc.Find(sc.Root(), "Lit red"))
 	if !ok {
@@ -229,7 +227,6 @@ func checkSceneViewLitAdditiveBackdrop(t *testing.T) {
 	}
 
 	// Game View uses the scene camera, not the editor backdrop; its full opaque clear owns the dedicated pool's padding.
-	// Transparent exports receive no implicit backdrop.
 	sr.Material = asset.NewRef[asset.Material](asset.BuiltinMaterialLit)
 	if err := s.App.Play().Start(doc); err != nil {
 		t.Fatal(err)

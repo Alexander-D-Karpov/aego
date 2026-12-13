@@ -7,7 +7,6 @@ import (
 )
 
 // NormalFor reads prepared AERG associations, not source names or .meta; its warmed path uses Texture's region/page caches without allocations.
-// Missing references retain their ID for editor diagnostics and repair.
 func (l *Loader) NormalFor(albedo ids.AssetID) (ids.AssetID, texture.Region, bool) {
 	if l.failed[albedo] {
 		return l.normals[albedo], texture.Region{}, false

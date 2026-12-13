@@ -156,8 +156,7 @@ var rules = []rule{
 	{"editor/core/animedit", with(editorAllow, "anim"), nil},
 	{"editor/core/artedit", with(editorAllow, "art"), nil},
 	{"editor/core/preview", with(editorAllow, "audio/edit", "audio/edit/codecsource"), nil},
-	// The metadata coordinator passes a private prepared-artifact VFS to the
-	// existing runtime loader. Source file access stays in Document Manager.
+	// The metadata coordinator passes a private prepared-artifact VFS to the existing runtime loader.
 	{"editor/core/context", with(editorAllow, "vfs"), nil},
 	{"editor/panels/animation", with(editorAllow, "anim"), nil},
 	{"editor/panels/animator", with(editorAllow, "anim"), nil},
@@ -204,8 +203,7 @@ var rules = []rule{
 	{"engine/settings/settingsui", []string{"core/...", "engine/i18n", "engine/settings", "platform/input", "schema", "ui/..."}, nil},
 	{"engine/module", []string{"core/...", "engine", "engine/res", "engine/problems", "engine/settings", "format/...", "schema", "scene", "asset", "script/abi", "script/bind", "contracts/scriptevents", "contracts/signals", "contracts/persistence", "vfs"}, nil},
 	{"engine/base", []string{"core/...", "engine", "engine/module", "schema", "scene", "scene/...", "engine/problems"}, nil},
-	// Docs validate prepared Try payloads and parse source packages at build time;
-	// importer/pipeline and the compiler remain outside this layer.
+	// Docs validate prepared Try payloads and parse source packages at build time; importer/pipeline and the compiler remain outside this layer.
 	{"engine/docs", []string{"asset/trybundle", "engine/settings", "engine/docs/democheck", "format/...", "core/...", "schema", "engine/module", "engine/res", "asset", "script/abi", "script/bind", "script/bind/manifest", "script/diag", "script/parser", "script/source", "script/types"}, nil},
 	{"engine/docs/democheck", nil, nil},
 	{"sdk", []string{"core/...", "engine", "engine/module", "engine/problems", "engine/settings", "schema", "scene", "asset", "asset/...", "render", "render/host", "render/postfx", "render/shader", "modules/...", "platform/input", "script/bind", "contracts/...", "script/vm", "data"}, nil},
@@ -313,8 +311,7 @@ var denied = []struct {
 	{"scene/...", []string{"engine/module"}},
 	{"schema", []string{"engine/module"}},
 	{"engine/module", []string{"app/...", "engine/base"}},
-	// Script registration uses only the existing bind adapter; the allowlist
-	// still rejects compiler/workspace/runtime and all other script packages.
+	// Script registration uses only the existing bind adapter; the allowlist still rejects compiler/workspace/runtime and all other script packages.
 	{"modules/render2d", []string{"modules/render3d", "modules/render3d/...", "editor/...", "modules/render2d/editor"}},
 	{"modules/render3d", []string{"modules/render2d", "modules/render2d/...", "script/...", "editor/...", "modules/render3d/editor"}},
 	{"modules/scripting", []string{"modules/render2d", "modules/render2d/...", "modules/render3d", "modules/render3d/...", "editor/...", "modules/physics", "modules/physics/..."}},

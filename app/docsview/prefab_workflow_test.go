@@ -92,8 +92,7 @@ func TestPrefabTryUsesRealIndependentInstancesWithHistoryAndReset(t *testing.T) 
 		t.Fatal(r.Error)
 	}
 	check(a, true, -1)
-	// Serialize and reload the edited document independently, so a transient
-	// mutation or a flattened node cannot pass as a saved instance override.
+	// Serialize and reload the edited document independently, so a transient mutation or a flattened node cannot pass as a saved instance override.
 	edited := string(a.session.Text())
 	if !strings.Contains(edited, "#enabled") || !strings.Contains(edited, prefabID) {
 		t.Fatalf("edited source does not contain the prefab/script override: %s", edited)
@@ -174,8 +173,7 @@ func TestPrefabInspectionRejectsMissingInstance(t *testing.T) {
 		t.Fatal(err)
 	}
 	a := newHeadless(t)
-	// The scene loader deliberately keeps a placeholder if the prefab is
-	// missing; inspection must not report that placeholder as a resolved copy.
+	// The scene loader deliberately keeps a placeholder if the prefab is missing; inspection must not report that placeholder as a resolved copy.
 	req, err := json.Marshal(map[string]any{"scene": e.Try, "select": e.TrySelect, "code": code})
 	if err != nil {
 		t.Fatal(err)

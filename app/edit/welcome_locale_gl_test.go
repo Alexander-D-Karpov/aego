@@ -26,8 +26,7 @@ import (
 	"aego/ui/draw"
 )
 
-// Synthetic SDL/GL coverage of actual startup and language commands. The
-// project and preferences are test-owned, and the runner must use dummy audio.
+// Synthetic SDL/GL coverage of actual startup and language commands. The project and preferences are test-owned, and the runner must use dummy audio.
 func TestWelcomeLocaleNativeStartup(t *testing.T) {
 	t.Setenv("SDL_AUDIO_DRIVER", "dummy")
 	t.Setenv("SDL_AUDIODRIVER", "dummy")

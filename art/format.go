@@ -56,8 +56,7 @@ func pixelBytes(p *pixels) []byte {
 	return data
 }
 
-// Encode writes a versioned, bounded ZIP container. Only CPU data is saved;
-// tiles and cels have distinct identities, so linked cels survive reload.
+// Encode writes a versioned, bounded ZIP container. Only CPU data is saved; tiles and cels have distinct identities, so linked cels survive reload.
 func (d *Document) Encode() ([]byte, error) {
 	d.mu.Lock()
 	if d.closed {
@@ -195,8 +194,7 @@ func Decode(data []byte, limits Limits) (*Document, error) {
 	if len(s.Palette) < 1 || len(s.Palette) > 256 {
 		return nil, fmt.Errorf("art: invalid palette")
 	}
-	// Restore independent COW blocks by content while preserving image IDs. A
-	// duplicate image and a linked image therefore remain semantically distinct.
+	// Restore independent COW blocks by content while preserving image IDs.
 	tiles := make(map[[32]byte]*tile)
 	var expanded int64
 	for _, rec := range m.Images {
@@ -340,9 +338,7 @@ func validID(id ID) bool {
 	return err == nil && n > 0
 }
 
-// CheckPNGPrecision refuses source channels that the eight-bit Art model
-// cannot represent. Callers can offer a separate, explicitly lossy conversion
-// rather than treating this as a lossless open or source migration.
+// CheckPNGPrecision refuses source channels that the eight-bit Art model cannot represent.
 func CheckPNGPrecision(cfg image.Config) error {
 	switch cfg.ColorModel {
 	case color.Gray16Model, color.RGBA64Model, color.NRGBA64Model:
@@ -424,8 +420,7 @@ type Sheet struct {
 	Slices []Slice      `json:"slices"`
 }
 
-// ExportSheet exports pixels and stable frame IDs. Runtime AssetIDs remain the
-// importer's responsibility: this core never fabricates a second AssetID space.
+// ExportSheet exports pixels and stable frame IDs. Runtime AssetIDs remain the importer's responsibility: this core never fabricates a second AssetID space.
 func (d *Document) ExportSheet(columns int, channel Channel) (Sheet, error) {
 	d.mu.Lock()
 	if d.closed {

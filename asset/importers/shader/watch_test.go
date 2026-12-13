@@ -17,8 +17,7 @@ import (
 	"aego/project"
 )
 
-// Emit real pipeline watcher events without depending on a host filesystem's
-// polling interval. The pipeline still performs scan/cache/import/notification.
+// Emit real pipeline watcher events without depending on a host filesystem's polling interval.
 type sourceWatcher struct{ emit func([]pipeline.Change) }
 
 func (w *sourceWatcher) Start(_ string, _ []string, _ time.Duration, emit func([]pipeline.Change)) (func(), error) {

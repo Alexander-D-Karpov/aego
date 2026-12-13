@@ -238,9 +238,7 @@ func (l *Loader) Texture(id ids.AssetID) (texture.Region, bool) {
 	case asset.ArtSpriteRegion:
 		return l.loadRegion(id, e)
 	case asset.ArtTexture:
-		// An editable multi-frame source has both a sheet texture and a
-		// prepared first-frame region on its stable source AssetID. Ordinary
-		// PNG sources carry a whole-page region and retain their old behavior.
+		// An editable multi-frame source has both a sheet texture and a prepared first-frame region on its stable source AssetID.
 		if _, hasRegion := e.Artifact(asset.ArtSpriteRegion); hasRegion {
 			return l.loadRegion(id, e)
 		}
@@ -715,8 +713,7 @@ func (l *Loader) prepare(e *asset.Entry) (staged, bool, error) {
 	return staged{}, false, nil
 }
 
-// A dependency reimport can reproduce scene/data bytes even when no consumer reads the blob (e.g. run --scene reads its path).
-// Compare the previous mounted identity before index commit; cached blobs use Swap's direct comparison, while shaders, materials and sprite regions have separate publication rules.
+// Compare mounted identities because a direct scene load can bypass a reimported dependency blob.
 func (l *Loader) sameUncachedBlob(next *asset.Entry, art asset.Artifact, size int) bool {
 	switch next.Kind {
 	case asset.ArtScene, asset.ArtPrefab, asset.ArtPreset, asset.ArtData, asset.ArtTable, asset.ArtAudio, asset.ArtAnim, asset.ArtCtrl:
@@ -798,8 +795,7 @@ func (l *Loader) Swap(entries []asset.Entry, files vfs.FS) error {
 		}
 	}
 	l.queueMaterialChanges(prepared)
-	// A prepared shader/material is not a published runtime revision. Its
-	// schema, values and notifications become visible together at Cache.End.
+	// A prepared shader/material is not a published runtime revision.
 	publish := false
 	for i := range prepared {
 		s := &prepared[i]

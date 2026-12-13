@@ -69,8 +69,7 @@ func AssetAt(path string) Location {
 	return Location{Target: TargetAsset, Path: path, Offset: -1}
 }
 
-// AssetDocumentAt opens the asset's registered document; AssetAt remains an
-// explicit reveal-in-Assets location used by references and diagnostic links.
+// AssetDocumentAt opens the asset's registered document; AssetAt remains an explicit reveal-in-Assets location used by references and diagnostic links.
 func AssetDocumentAt(path string) Location {
 	return Location{Target: TargetAssetDocument, Path: path, Offset: -1}
 }
@@ -85,8 +84,7 @@ func (l Location) IsScript() bool {
 		strings.HasPrefix(l.Path, GoPrefix) {
 		return true
 	}
-	// These source assets share the code editor, while their own importers
-	// provide diagnostics instead of the Aego script language service.
+	// These source assets share the code editor, while their own importers provide diagnostics instead of the Aego script language service.
 	switch strings.ToLower(path.Ext(l.Path)) {
 	case ".aeshader", ".aemat", ".glsl", ".vert", ".frag":
 		return true
@@ -158,8 +156,7 @@ func (e *Editor) Open(l Location) {
 				}
 				return
 			}
-			// A diagnostic/source location shares the model, while retaining its
-			// exact line or node destination instead of opening the default view.
+			// A diagnostic/source location shares the model, while retaining its exact line or node destination instead of opening the default view.
 			_, _ = e.DocumentForAsset(id)
 		}
 	}

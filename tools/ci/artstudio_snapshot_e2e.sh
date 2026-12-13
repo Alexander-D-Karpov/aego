@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
-# Actual HTTP/browser checks on one snapshot from the current tree. This is a
-# PR/development check, not the strict release gate or production deployment.
-# ARTSTUDIO_SNAPSHOT_DIR must name a new evidence directory outside the repo.
+# Exercise a single development snapshot over HTTP and in browsers before the separate release gate.
 set -euo pipefail
-# Browser checks import local helper modules. Keep Python from writing
-# __pycache__ into the worktree after the before-inventory is captured.
+# Browser checks import local helper modules. Keep Python from writing __pycache__ into the worktree after the before-inventory is captured.
 export PYTHONDONTWRITEBYTECODE=1
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 cd "$root"
@@ -26,8 +23,7 @@ done
 command -v "$python" >/dev/null
 "$python" -c 'import playwright.sync_api'
 
-# Create only the explicitly selected new directory; never clean an existing
-# directory or place generated artifacts in the user's checkout.
+# Create only the explicitly selected new directory; never clean an existing directory or place generated artifacts in the user's checkout.
 dir="$("$python" - "$root" "$ARTSTUDIO_SNAPSHOT_DIR" <<'PY'
 import os, sys
 from pathlib import Path
@@ -99,8 +95,7 @@ run_gate worktree-before "$python" tools/ci/worktree_manifest.py --root "$root" 
 if [[ "$core_mode" == required ]]; then
   run_gate core make studio-web-test
 else
-  # The combined CI job runs the same core target once, as part of make ci.
-  # This snapshot alone must not be mistaken for having run that target.
+  # The combined CI job runs the same core target once, as part of make ci. This snapshot alone must not be mistaken for having run that target.
   printf '%s\n' 'Deferred: required make ci must run studio-web-test.' >"$dir/core-deferred.txt"
   cat "$dir/core-deferred.txt"
 fi

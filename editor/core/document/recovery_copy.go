@@ -111,8 +111,7 @@ func (m *Manager) WriteRecoveryCopy(directory string) (string, int, error) {
 	if err := write("README.txt", []byte(note)); err != nil {
 		return output, count, err
 	}
-	// A file flush alone does not persist the directory entries. This is still
-	// not a proof of power-loss safety, especially on unsupported platforms.
+	// A file flush alone does not persist the directory entries.
 	if runtime.GOOS != "windows" && runtime.GOOS != "js" && runtime.GOOS != "wasip1" {
 		for _, dir := range []string{name, "."} {
 			f, err := root.Open(dir)

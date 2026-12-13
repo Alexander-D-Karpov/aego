@@ -30,8 +30,7 @@ import (
 	"aego/schema"
 )
 
-// observeValue reads actual runtime state; it does not execute an action or
-// manufacture a result for the contract harness.
+// observeValue reads actual runtime state; it does not execute an action or manufacture a result for the contract harness.
 func (a *App) observeValue(sc *scene.Scene, node scene.NodeHandle, component, field string) (any, error) {
 	w := a.session.Controller().World()
 	if name, ok := strings.CutPrefix(field, "Parameter:"); ok {

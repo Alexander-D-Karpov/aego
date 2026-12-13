@@ -33,9 +33,7 @@ func artToggle(ui *core.Context, id string, r mathx.Rect, text string, value *bo
 	return clicked
 }
 
-// ColorField stores linear UI colors but displays and edits 8-bit sRGB
-// numbers. Recover those exact displayed bytes for the Art document, including
-// for data channels whose byte values must not be gamma-converted by Art Core.
+// Convert linear UI colors back to the exact displayed sRGB bytes for all Art channels.
 func artColorBytes(c mathx.Color) art.Color {
 	colorByte := func(v float32) uint8 {
 		return uint8(math.Round(float64(mathx.Clamp(mathx.LinearToSRGB(mathx.Clamp(v, 0, 1)), 0, 1)) * 255))
@@ -193,8 +191,7 @@ func (p *artPanel) propertyParts(ui *core.Context, r mathx.Rect, editable bool, 
 		if artButton(ui, "layer-next", nextLayer, "›") {
 			v.layerPage++
 		}
-		// Short property panels scroll; pagination bounds widget work for documents
-		// with hundreds of layers without hiding the controls below a small dock.
+		// Short property panels scroll; pagination bounds widget work for documents with hundreds of layers without hiding the controls below a small dock.
 		rows := max(1, min(8, len(info.Document.Layers)))
 		pages := (len(info.Document.Layers) + rows - 1) / rows
 		v.layerPage = min(v.layerPage, max(0, pages-1))

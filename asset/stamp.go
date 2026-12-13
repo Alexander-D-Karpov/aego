@@ -11,8 +11,7 @@ import (
 	"aego/core/ids"
 )
 
-// Stamp offsets are cell indices relative to the pivot. Each named layer is
-// explicitly mapped to a destination by the placement tool.
+// Stamp offsets are cell indices relative to the pivot. Each named layer is explicitly mapped to a destination by the placement tool.
 type Stamp struct {
 	Version int          `json:"version"`
 	Layers  []StampLayer `json:"layers"`

@@ -33,8 +33,7 @@ type trackedLauncherRemote struct {
 	calls chan string
 }
 
-// This uses a real TLS server and the actual launcher/store/HTTP stack. Only
-// the test transport accepts loopback; the production dialer rejects it.
+// This uses a real TLS server and the actual launcher/store/HTTP stack. Only the test transport accepts loopback; the production dialer rejects it.
 func TestRemoteLauncherClonesOverLocalTLS(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()

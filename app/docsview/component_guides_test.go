@@ -10,8 +10,7 @@ import (
 	"aego/app/playground"
 )
 
-// Component-specific demonstrations must not silently replace the existing
-// authored scenes and scripts used by the broader guides.
+// Component-specific demonstrations must not silently replace the existing authored scenes and scripts used by the broader guides.
 func TestComponentTryGuidesPreserveAuthoredScenes(t *testing.T) {
 	p, err := playground.New()
 	if err != nil {

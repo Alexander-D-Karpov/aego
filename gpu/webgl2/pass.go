@@ -89,8 +89,7 @@ func (d *Device) beginPass(desc gpu.PassDesc) gpu.Pass {
 		mask |= glDepthBufferBit | glStencilBufferBit
 	}
 	if mask != 0 {
-		// A clear ignores the viewport. The physical attachment is already
-		// uncovered here, including after a cropped camera or output pass.
+		// A clear ignores the viewport. The physical attachment is already uncovered here, including after a cropped camera or output pass.
 		full := mathx.Rect{W: float32(w), H: float32(h)}
 		if desc.ClearRect.W > 0 && desc.ClearRect.H > 0 && desc.ClearRect != full {
 			p.SetScissor(desc.ClearRect, true)
@@ -274,8 +273,7 @@ func (p *pass) End() {
 	p.active = false
 }
 
-// Invalid targets are diagnosed once per distinct error (bounded per device),
-// rather than producing one warning for every frame of a broken scene.
+// Invalid targets are diagnosed once per distinct error (bounded per device), rather than producing one warning for every frame of a broken scene.
 func (d *Device) reportTargetError(err error) {
 	message := err.Error()
 	for i := 0; i < d.targetErrorCount; i++ {

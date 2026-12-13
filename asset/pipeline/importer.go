@@ -53,8 +53,7 @@ type ImportContext struct {
 	Log    *log.ChannelLogger
 	Lookup func(path string) (ids.AssetID, bool)
 	Read   func(path string) ([]byte, error)
-	// Source returns a source path for a stable ID, including sub-assets as
-	// sheet.png#frame. It never searches by a derived file name at runtime.
+	// Source returns a source path for a stable ID, including sub-assets as sheet.png#frame. It never searches by a derived file name at runtime.
 	SourcePath func(id ids.AssetID) (string, bool)
 }
 
@@ -66,9 +65,7 @@ type Importer interface {
 	Import(ctx *ImportContext) (*Result, error)
 }
 
-// SourceEditLimiter lets a trusted registered importer request a specific
-// bound for guarded source transactions. It does not change the limit for
-// metadata or unrelated formats. The pipeline applies its own maximum too.
+// SourceEditLimiter lets a trusted registered importer request a specific bound for guarded source transactions.
 type SourceEditLimiter interface {
 	SourceEditLimit() int64
 }
@@ -78,15 +75,13 @@ type CacheSalter interface {
 	CacheSalt(ctx *ImportContext) ([]byte, error)
 }
 
-// SourceDependencySalter says CacheSalt covers all current dependency sources.
-// Such importers store references, not compiled dependency data, and cannot depend on artifact import order.
+// SourceDependencySalter says CacheSalt covers all current dependency sources. Such importers store references, not compiled dependency data, and cannot depend on artifact import order.
 type SourceDependencySalter interface {
 	CacheSalter
 	SourceDependencies() bool
 }
 
 // MetadataResolver resolves authoring conveniences to stable references before computing the import key, returning cloned settings only when an update is needed.
-// The pipeline owns atomic persistence and checks concurrent edits; Preview calls the hook on a private copy without writing files.
 type MetadataResolver interface {
 	ResolveMetadata(ctx *ImportContext) (Settings, error)
 }

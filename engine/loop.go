@@ -23,8 +23,7 @@ func (e *Engine) Step(app App) bool {
 			e.err = errs.Wrap(err, errs.EngineInit, "app initialization failed")
 			return false
 		}
-		// Type-assertion cache updates can allocate; resolve this once before
-		// the per-frame hot path, even for apps without a pacer.
+		// Type-assertion cache updates can allocate; resolve this once before the per-frame hot path, even for apps without a pacer.
 		e.framePacer, _ = app.(FramePacer)
 		e.finisher, _ = app.(FrameFinisher)
 		e.appInit = true
@@ -117,8 +116,7 @@ func (e *Engine) SetLockstep(on bool) {
 	e.lockstep = on
 }
 
-// exactFrameAllocs flushes allocator caches: runtime/metrics can publish cached-span allocations in a later frame, skewing per-frame byte comparisons.
-// ReadMemStats stops the world, so use it only while the probe is enabled.
+// exactFrameAllocs uses stop-the-world ReadMemStats only during probes to charge cached allocations to the right frame.
 func exactFrameAllocs() (uint64, uint64) {
 	var stats runtime.MemStats
 	runtime.ReadMemStats(&stats)
@@ -208,8 +206,7 @@ func (e *Engine) simulate(ctx *Context, mask SystemScope, plan clock.Plan) {
 		}
 	}
 	t.FinishTicks(executed)
-	// A deadline raised at FixedEnd applies to the next tick. Variable systems
-	// still receive the game time committed by this frame's completed ticks.
+	// A deadline raised at FixedEnd applies to the next tick.
 	if executed == 0 && t.Barrier() {
 		paused = true
 		ctx.Barrier = true

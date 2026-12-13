@@ -14,8 +14,7 @@ type preparedTexture struct {
 	w, h     int
 }
 
-// Export validates prepared pixels and independent normal-region mappings
-// without inventing GPU handles or loading the authoring importer in runtime.
+// Export validates prepared pixels and independent normal-region mappings without inventing GPU handles or loading the authoring importer in runtime.
 func (r *resolver) textureInfo(id ids.AssetID) (preparedTexture, bool) {
 	if id.IsZero() {
 		return preparedTexture{}, true
@@ -42,8 +41,7 @@ func (r *resolver) TextureMetadata(id ids.AssetID) (asset.TextureMetadata, bool)
 	return asset.TextureMetadata{Width: info.w, Height: info.h, Semantic: info.semantic, Region: info.region}, ok && !id.IsZero()
 }
 
-// Compare the complete frozen dependency closure. Region bytes can remain
-// identical while a normal atlas page or a height-derived image is reimported.
+// Compare the complete frozen dependency closure.
 func (r *resolver) verifyCurrentTexture(id ids.AssetID) error {
 	if r.s.current == nil {
 		return nil

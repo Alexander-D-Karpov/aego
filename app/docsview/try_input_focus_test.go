@@ -58,8 +58,7 @@ func pushGuideClickAndTap(a *App, pos mathx.Vec2, button input.Button) {
 	backend.Push(platform.Event{Kind: platform.EvKeyUp, Key: input.KeyEvent{Scan: input.KeyB}})
 }
 
-// A click and a short keyboard tap can arrive in the same browser frame. The
-// guide promises B reverses the runner immediately after the view is focused.
+// A click and a short keyboard tap can arrive in the same browser frame.
 func TestGuideFocusAndTapInSameFrame(t *testing.T) {
 	for _, preCaptured := range []bool{true, false} {
 		name := "click-and-tap"

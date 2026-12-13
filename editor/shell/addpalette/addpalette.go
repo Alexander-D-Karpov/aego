@@ -164,8 +164,7 @@ func (s *Service) CloseCreateMenu() {
 	}
 }
 
-// DrawCreateMenu runs inside the menu bar's popup. It uses the same entries
-// and pick path as the separate Create palette.
+// DrawCreateMenu runs inside the menu bar's popup. It uses the same entries and pick path as the separate Create palette.
 func (s *Service) DrawCreateMenu(id core.ID, parent ids.NodeID, maxListHeight float32) {
 	ui := s.d.Ctx.UI
 	if s.menuID == 0 {

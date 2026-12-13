@@ -3,7 +3,6 @@ package art
 import "fmt"
 
 // Data channels are not quantized or gamma-converted when albedo changes mode.
-// Their byte payload is linear data; the runtime importer owns texture color space.
 func (s *state) forChannel(ch Channel) *state {
 	if ch == Albedo || ch == "" {
 		return s
@@ -100,8 +99,7 @@ func (e *Edit) SetPaletteEntry(index int, value Swatch) error {
 	return nil
 }
 
-// ReorderPalette accepts new-position -> old-position. Index data is remapped
-// too, preserving the displayed image; this is not a color-replacement command.
+// ReorderPalette accepts new-position -> old-position.
 func (e *Edit) ReorderPalette(order []int) error {
 	if err := e.check(); err != nil {
 		return err

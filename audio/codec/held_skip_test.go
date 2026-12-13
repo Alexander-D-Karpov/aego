@@ -267,10 +267,7 @@ func TestHeldStreamDefersAndCombinesSeeks(t *testing.T) {
 	default:
 	}
 
-	// Rendering releases the hold. All skips should resolve to one seek,
-	// including wrapping around the 100..1000 loop.
-	// Hold the fake decoder at SeekFrame until Mix returns, so the mixer cannot
-	// consume any newly decoded samples before the test examines the ring.
+	// Hold the fake decoder at SeekFrame to verify that skips across the loop coalesce into one seek.
 	d.block.Store(true)
 	m.Mix(make([]float32, 2))
 	select {
@@ -334,8 +331,7 @@ func TestStreamSkipDuringDeferredSeekDoesNotPublishOldFrames(t *testing.T) {
 	m.Skip(300)
 	waitDecoderInfo(t, d)
 
-	// Resume and suspend inside the real feeder's SeekFrame. The mixer then
-	// skips again before that seek completes, as it can when a device mutes.
+	// Resume and suspend inside the real feeder's SeekFrame. The mixer then skips again before that seek completes, as it can when a device mutes.
 	d.block.Store(true)
 	m.Mix(make([]float32, 2))
 	select {
@@ -428,8 +424,7 @@ func TestStreamSkipDuringReadDoesNotPublishOldFrames(t *testing.T) {
 	if got := s.Ring.Len(); got != 0 {
 		t.Fatalf("published %d stale frames after a skip during decoding", got)
 	}
-	// The first seek happened before the blocked Read; hold the second so the
-	// mixer cannot consume its output before the test examines it.
+	// The first seek happened before the blocked Read; hold the second so the mixer cannot consume its output before the test examines it.
 	d.block.Store(true)
 	m.Mix(make([]float32, 2))
 	select {

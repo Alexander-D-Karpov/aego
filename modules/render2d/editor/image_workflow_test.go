@@ -318,8 +318,7 @@ func TestImageOpeningSharesDocumentFrameHistoryAndWorkspaceTab(t *testing.T) {
 	if !ok || !model.Draft || len(model.Session.Document.Info().Frames) != 2 {
 		t.Fatal("the sliced PNG did not open as an editable drawing")
 	}
-	// Image import settings remain an independent view over the same metadata,
-	// rather than the presentation selected by the default PNG open action.
+	// Image import settings remain an independent view over the same metadata, rather than the presentation selected by the default PNG open action.
 	inspector := &imagesEditor{ctx: f.ed, reg: f.ext, states: map[document.ID]*imageState{}}
 	v := inspector.state(d)
 	if d.Asset != f.albedo || d.Selected != f.frames[0] || d.Source != nil || d.Metadata == nil || !d.Metadata.ExplicitSave {

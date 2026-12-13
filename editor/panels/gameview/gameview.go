@@ -303,8 +303,7 @@ func (p *Panel) viewportBg() mathx.Color {
 	return theme.Editor().ViewportBg
 }
 
-// PostOutput identifies the Game View presentation used by this document's
-// latest visible frame. A dock switch or Play/Stop invalidates a stale world.
+// PostOutput identifies the Game View presentation used by this document's latest visible frame.
 func (p *Panel) PostOutput(d *document.SceneDocument) (*engine.World, view.ID, frame.PostPreview) {
 	if d != nil && p.target != nil && p.hasCamera && p.vp.UI.Frame()-p.renderFrame <= 1 {
 		if p.play.State() == play.Stopped {

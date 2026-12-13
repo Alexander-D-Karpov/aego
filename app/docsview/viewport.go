@@ -8,8 +8,7 @@ import (
 	"math"
 )
 
-// Viewport is the last Game View rectangle actually laid out by the Go UI.
-// It does not include the Inspector or the document toolbar.
+// Viewport is the last Game View rectangle actually laid out by the Go UI. It does not include the Inspector or the document toolbar.
 type Viewport struct {
 	X            float32 `json:"x"`
 	Y            float32 `json:"y"`

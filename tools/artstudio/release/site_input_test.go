@@ -7,8 +7,7 @@ import (
 	"testing"
 )
 
-// Keep this list independent of sourceHash so additions to its production source
-// inventory require an explicit fixture update rather than being silently lost.
+// Keep this list independent of sourceHash so additions to its production source inventory require an explicit fixture update rather than being silently lost.
 var siteInputSourceDirs = []string{
 	"art", "tools/artstudio", "anim", "asset", "contracts", "core", "engine", "format", "gpu",
 	"modules/render2d", "modules/particles", "platform", "render", "save", "scene", "schema", "script", "vfs",

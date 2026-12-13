@@ -35,8 +35,7 @@ func shadowTrianglesCover(vertices []mathx.Vec2, p mathx.Vec2) bool {
 	return false
 }
 
-// An independent ray/segment intersection is the oracle for the rasterized
-// triangle coverage; these tests do not compare only generated vertex strings.
+// An independent ray/segment intersection is the oracle for the rasterized triangle coverage; these tests do not compare only generated vertex strings.
 func shadowRayHits(a, b, p mathx.Vec2) bool {
 	ax, ay, dx, dy, qx, qy := float64(a.X), float64(a.Y), float64(b.X-a.X), float64(b.Y-a.Y), float64(p.X), float64(p.Y)
 	den := qx*dy - qy*dx

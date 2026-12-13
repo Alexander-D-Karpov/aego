@@ -28,8 +28,7 @@ func newHeadless(t *testing.T) *App {
 	return a
 }
 
-// The component example has its own controlled setup; the guide must retain
-// its original falling-crate example and its collision-triggered shake.
+// The component example has its own controlled setup; the guide must retain its original falling-crate example and its collision-triggered shake.
 func TestCameraShakeGuideStillUsesFallingCrate(t *testing.T) {
 	p, err := playground.New()
 	if err != nil {
@@ -138,10 +137,7 @@ func TestTryScenesRun(t *testing.T) {
 	}
 }
 
-// At high render frame rates there may be several Update calls before the first
-// physics tick. The runner advances exclusively on fixed ticks.
-// This deterministic headless timing check supplements, not replaces, the
-// separate SDL/OpenGL and browser rendering checks.
+// At high render frame rates there may be several Update calls before the first physics tick.
 func TestCameraFollowTryWaitsForPhysicsAtHighFrameRate(t *testing.T) {
 	p, err := playground.New()
 	if err != nil {
@@ -196,8 +192,7 @@ func TestCameraFollowTryWaitsForPhysicsAtHighFrameRate(t *testing.T) {
 	}
 }
 
-// A slow frame can contain several fixed updates. The camera must observe the
-// starting pose before the teleport so changing SnapDistance remains visible.
+// A slow frame can contain several fixed updates. The camera must observe the starting pose before the teleport so changing SnapDistance remains visible.
 func TestCameraFollowTrySnapsWithSeveralPhysicsStepsPerFrame(t *testing.T) {
 	p, err := playground.New()
 	if err != nil {

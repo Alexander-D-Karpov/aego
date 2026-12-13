@@ -1,5 +1,4 @@
-// Package shapes2d exchanges local contours without a dependency on a physics
-// solver, Scene, the renderer or the editor. Providers belong to one world.
+// Package shapes2d exchanges local contours without a dependency on a physics solver, Scene, the renderer or the editor.
 package shapes2d
 
 import (
@@ -12,8 +11,7 @@ import (
 const (
 	ServiceID = "shapes2d.geometry"
 
-	// These bounds apply to one reusable extraction buffer. A consumer may set
-	// lower Limits; exceeding a bound returns an error without partial append.
+	// These bounds apply to one reusable extraction buffer.
 	MaxContourPoints = 256
 	MaxContours      = 4096
 	MaxPoints        = 256 * 1024
@@ -50,7 +48,6 @@ type Limits struct {
 }
 
 // Buffer owns its points; copied geometry never aliases a component, provider cache or physics world, and contour offsets survive Points reallocation.
-// Results remain valid until the caller resets or mutates Buffer.
 type Buffer struct {
 	Contours []Contour
 	Points   []mathx.Vec2
@@ -71,8 +68,7 @@ func (b *Buffer) Vertices(c Contour) []mathx.Vec2 {
 	return b.Points[c.First : c.First+c.Count]
 }
 
-// Append copies an already validated contour. It checks sizes only; validating
-// topology belongs at a geometry revision boundary, not in a warmed draw loop.
+// Append copies an already validated contour. It checks sizes only; validating topology belongs at a geometry revision boundary, not in a warmed draw loop.
 func (b *Buffer) Append(c Contour, points []mathx.Vec2) error {
 	if b == nil {
 		return ErrBuffer
@@ -96,6 +92,5 @@ func (b *Buffer) Append(c Contour, points []mathx.Vec2) error {
 
 type Provider interface {
 	// Append copies node-local geometry with collider offsets but no world/body transform; an empty key selects all shapes in stable provider order.
-	// Disabled nodes append nothing without error; errors leave dst unchanged, and missing nodes/explicit keys remain diagnosable.
 	Append(node ids.NodeID, key string, dst *Buffer) error
 }

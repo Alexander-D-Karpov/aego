@@ -6,8 +6,7 @@ import (
 	"aego/render/view"
 )
 
-// PassSample describes a submitted world/output pass. Its most recent available
-// GPU sample can lag the inspected frame. Framebuffer sizes are physical pixels.
+// PassSample describes a submitted world/output pass.
 type PassSample struct {
 	Output              view.ID
 	Label               string
@@ -75,8 +74,7 @@ func (i *passInspection) begin(r *Renderer, f gpu.Frame) gpu.Frame {
 	return i
 }
 
-// Query rings are owned by pass positions, with identity checked before reuse.
-// Cap only the number of timers, not the list of physically submitted passes.
+// Query rings are owned by pass positions, with identity checked before reuse. Cap only the number of timers, not the list of physically submitted passes.
 func (i *passInspection) BeginPass(desc gpu.PassDesc) gpu.Pass {
 	p := i.Frame.BeginPass(desc)
 	n := len(i.writing)

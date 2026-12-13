@@ -7,8 +7,7 @@ import (
 	"aego/scene"
 )
 
-// A placement name is local to the scene containing the portal. A scene-only
-// destination is handled by the host's top-level scene transition.
+// A placement name is local to the scene containing the portal. A scene-only destination is handled by the host's top-level scene transition.
 func (m *LevelManager) enterPlacedPortal(ctx *engine.Context, portal scene.NodeHandle, dest *Portal2D) bool {
 	sc := m.scene
 	parent := m.regionOf(portal)

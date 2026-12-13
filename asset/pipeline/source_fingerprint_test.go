@@ -36,8 +36,7 @@ func TestFingerprintSourceBoundsAndDistinguishesMissingFromEmpty(t *testing.T) {
 	if err != nil || !got.Exists || got.Size != 0 || got.SHA256 != sha256.Sum256(nil) {
 		t.Fatalf("empty source: %+v %v", got, err)
 	}
-	// A sparse synthetic source is larger than the existing 16 MiB source
-	// transaction limit. The fingerprint reads it in bounded chunks only.
+	// A sparse synthetic source is larger than the existing 16 MiB source transaction limit. The fingerprint reads it in bounded chunks only.
 	const size = (16 << 20) + 37
 	large := filepath.Join(root, "assets", "large.wav")
 	f, err := os.OpenFile(large, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)

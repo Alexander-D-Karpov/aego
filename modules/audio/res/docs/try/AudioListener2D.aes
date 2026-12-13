@@ -2,8 +2,7 @@ package demo
 
 import "aego/audio"
 
-// The marker shows the position returned by the real audio service, including
-// camera fallback. It does not change the listener or start a sound.
+// The marker shows the position returned by the real audio service, including camera fallback.
 script ListenerIndicator {
     func Update(dt float) {
         node.SetPosition(audio.ListenerPosition())

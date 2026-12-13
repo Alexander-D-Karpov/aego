@@ -113,8 +113,7 @@ func TestReleaseCheckSourceRejectsUncoveredLocalDependencies(t *testing.T) {
 
 func TestReleaseCheckSourceUsesReadonlyModuleMode(t *testing.T) {
 	root, _ := releaseGitFixture(t)
-	// An ambient vendor selection must not change the graph being checked.
-	// The unused dependency intentionally has no matching vendor entry.
+	// An ambient vendor selection must not change the graph being checked. The unused dependency intentionally has no matching vendor entry.
 	releaseFixtureWrite(t, root, "go.mod", "module aego\n\ngo 1.27\n\nrequire example.invalid/unused v1.0.0\n")
 	releaseFixtureWrite(t, root, "vendor/modules.txt", "# synthetic incomplete vendor inventory\n")
 	releaseGitCommand(t, root, "add", "--all")

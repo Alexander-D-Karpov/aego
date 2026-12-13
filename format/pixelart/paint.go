@@ -17,7 +17,6 @@ const (
 )
 
 // Paint starts from a copy of source, or a transparent width×height canvas.
-// Coordinates are source pixels, with the origin at the top left.
 func Paint(source image.Image, width, height int, palette Palette, ops []Op) (*image.NRGBA, error) {
 	if source != nil {
 		b := source.Bounds()

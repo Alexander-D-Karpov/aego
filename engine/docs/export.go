@@ -63,9 +63,7 @@ func (r *Registry) Export(title string) Export {
 	return exp
 }
 
-// GroupNavigation builds the same grouped tree as Export without exporting
-// every entry or running documentation diagnostics. The editor's reference
-// panel only needs this tree; full exports still perform all checks.
+// GroupNavigation builds the reference panel tree without exporting entries or running diagnostics.
 func (r *Registry) GroupNavigation() []GroupNav {
 	var out []GroupNav
 	for _, g := range r.Groups() {

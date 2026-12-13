@@ -13,9 +13,7 @@ import (
 	"aego/core/log"
 )
 
-// Both failures use actual directory permissions in this test-owned project:
-// the second publication fails, and rollback of the first publication fails.
-// Neither error may be lost, and recovery stays an explicit decision.
+// Both failures use actual directory permissions in this test-owned project: the second publication fails, and rollback of the first publication fails.
 func TestSourceWriteAndRollbackFailureRequireExplicitRecovery(t *testing.T) {
 	if os.Geteuid() == 0 {
 		t.Skip("a privileged process can bypass the filesystem permission fixture")

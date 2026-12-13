@@ -12,9 +12,7 @@ import (
 	"aego/editor/core/document"
 )
 
-// workingPreviewAsset resolves a generated frame that exists only in the
-// loader's published working generation. It never treats an unrelated or
-// stale loader entry as an editable source.
+// workingPreviewAsset resolves a generated frame that exists only in the loader's published working generation. It never treats an unrelated or stale loader entry as an editable source.
 func (e *Editor) workingPreviewAsset(id ids.AssetID) (document.AssetRequest, bool) {
 	if e.Pipeline == nil || e.Loader == nil || e.Loader.Index() == nil || e.Docs == nil || e.metadata == nil || e.metadata.closed {
 		return document.AssetRequest{}, false
@@ -41,8 +39,7 @@ func (e *Editor) workingPreviewAsset(id ids.AssetID) (document.AssetRequest, boo
 	return document.AssetRequest{Asset: owner, Selected: id, Path: entry.Source, Subasset: name, Kind: entry.Kind}, true
 }
 
-// SourcePathForAsset resolves both saved asset frames and current working
-// preview frames without activating a document or mutating the pipeline.
+// SourcePathForAsset resolves both saved asset frames and current working preview frames without activating a document or mutating the pipeline.
 func (e *Editor) SourcePathForAsset(id ids.AssetID) (string, bool) {
 	if e.Pipeline == nil {
 		return "", false
@@ -57,9 +54,7 @@ func (e *Editor) SourcePathForAsset(id ids.AssetID) (string, bool) {
 	return "", false
 }
 
-// WorkingSourceCurrent reports whether the loader contains this exact open
-// document revision. A later edit invalidates the generation immediately, even
-// before the coalesced preview job has been queued.
+// WorkingSourceCurrent checks the exact open revision, including edits still awaiting preview scheduling.
 func (e *Editor) WorkingSourceCurrent(d *document.AssetDocument, revision uint64) bool {
 	if e == nil || e.Docs == nil || e.Pipeline == nil || e.metadata == nil || e.metadata.closed || d == nil || revision == 0 || e.Docs.AssetDocument(d.Asset) != d {
 		return false
@@ -72,10 +67,7 @@ func (e *Editor) WorkingSourceCurrent(d *document.AssetDocument, revision uint64
 		v.pipeline == e.Pipeline.Revision() && !lost && v.device == device
 }
 
-// sourcePreviewState extends the existing working-metadata generation. Source
-// pixels use that same private VFS, dependency closure, loader transaction and
-// last-good rollback; there is no separate sprite renderer or reload queue.
-// Captures and publication checks run on the editor thread, not the import job.
+// sourcePreviewState extends the existing working-metadata generation.
 type sourcePreviewState struct {
 	versions map[ids.AssetID]sourcePreviewVersion
 	working  map[ids.AssetID]string
@@ -103,8 +95,7 @@ func (e *Editor) captureWorkingSources(q *metadataCoordinator, r *metadataReques
 	if total > maxSnapshots {
 		return fmt.Errorf("graphical source snapshot budget exceeded")
 	}
-	// A superseding request must include saved bytes for every discarded owner,
-	// otherwise replacing the private VFS could retain a closed document's art.
+	// A superseding request must include saved bytes for every discarded owner, otherwise replacing the private VFS could retain a closed document's art.
 	for id, path := range q.sourceWorking {
 		current := e.Docs.AssetDocument(id)
 		if current != nil && current.Binding.PreviewSnapshot != nil && !(r.restore && current == r.doc) {
@@ -179,9 +170,7 @@ func (e *Editor) publishedWorkingSources(q *metadataCoordinator, r *metadataRequ
 	}
 }
 
-// Binding history takes precedence over a sidecar journal only for structured
-// source handlers that explicitly advertise their history. Image Viewer and
-// ordinary metadata/source documents keep their existing routing.
+// Binding history takes precedence over a sidecar journal only for structured source handlers that explicitly advertise their history.
 func structuredAssetHistory(d *document.AssetDocument, redo bool) (bool, error) {
 	if d.Binding.CanUndo == nil && d.Binding.CanRedo == nil {
 		return false, nil

@@ -231,8 +231,7 @@ func (a *App) Call(method string, payload []byte) Reply {
 	if err != nil {
 		return Reply{Error: err.Error()}
 	}
-	// A document/world change must not leave a previously queued synthetic
-	// gesture pressed or continue applying it to the replacement world.
+	// A document/world change must not leave a previously queued synthetic gesture pressed or continue applying it to the replacement world.
 	switch method {
 	case "load", "reset", "restart":
 		a.cancelControlAdvance()

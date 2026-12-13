@@ -43,8 +43,7 @@ type OutputPolicy uint8
 const (
 	// OutputDisplay resolves once after all cameras of the logical output.
 	OutputDisplay OutputPolicy = iota
-	// OutputLinear preserves linear RGB (including emission with zero coverage)
-	// in an explicitly supplied RGBA16F target for composition before tone mapping.
+	// OutputLinear preserves linear RGB (including emission with zero coverage) in an explicitly supplied RGBA16F target for composition before tone mapping.
 	OutputLinear
 )
 
@@ -78,8 +77,7 @@ type View struct {
 	ZMin, ZMax        float32
 	Clear             mathx.Color
 	DoClear           bool
-	// ClearWholeTarget includes unused storage outside the drawing viewport.
-	// Use it only for a presentation surface that owns its entire attachment.
+	// ClearWholeTarget includes unused storage outside the drawing viewport. Use it only for a presentation surface that owns its entire attachment.
 	ClearWholeTarget bool
 	Layers           LayerMask
 	Scale            ScaleMode
@@ -87,8 +85,7 @@ type View struct {
 	Label            string
 }
 
-// ClearRegion is independent of projection: a pooled surface may clear its
-// padded attachment without stretching the visible world to fill that storage.
+// ClearRegion is independent of projection: a pooled surface may clear its padded attachment without stretching the visible world to fill that storage.
 func (v *View) ClearRegion() mathx.Rect {
 	if v.ClearWholeTarget {
 		return mathx.Rect{W: float32(v.TargetW), H: float32(v.TargetH)}

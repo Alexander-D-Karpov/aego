@@ -74,8 +74,7 @@ func (b *Bridge) applyDrawing(p *Proposal) (*agent.Output, error) {
 		}
 		b.last = &undoRef{label: cmd.Label()}
 	}
-	// The reference PNG is an input to the approved render. Later changes
-	// to it must not prevent undoing or redoing this independent destination.
+	// The reference PNG is an input to the approved render. Later changes to it must not prevent undoing or redoing this independent destination.
 	cmd.edits = slices.DeleteFunc(slices.Clone(cmd.edits), func(e pipeline.SourceEdit) bool {
 		return !slices.Contains(draw.Files, strings.TrimSuffix(e.Path, pipeline.MetaSuffix))
 	})

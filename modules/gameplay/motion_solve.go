@@ -498,8 +498,7 @@ func (s *Service) depenetrate() mathx.Vec2 {
 	for _, hit := range s.pen[:n] {
 		if p.f.SkipDynamic {
 			if typ, ok := s.q.BodyType(hit.Node); ok && typ == physics2d.Dynamic {
-				// Allow contact for pushing, but stop advancing through a
-				// body that the solver could not move during the last tick.
+				// Allow contact for pushing, but stop advancing through a body that the solver could not move during the last tick.
 				if hit.Depth <= p.margin {
 					continue
 				}

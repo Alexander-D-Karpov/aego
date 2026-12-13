@@ -41,8 +41,7 @@ class AegoOut extends AudioWorkletProcessor {
                 this.producer.onmessage = ({data}) => {
                     if (data && Number.isSafeInteger(data.quiesce) && data.quiesce > 0) {
                         if (this.quiesced) throw new Error('audio output already quiesced');
-                        // Producer messages are ordered on this port. Everything
-                        // before this marker has arrived; discard only that PCM.
+                        // Producer messages are ordered on this port. Everything before this marker has arrived; discard only that PCM.
                         this.quiesced = true;
                         this.blocks.length = 0;
                         this.block = null;
@@ -50,8 +49,7 @@ class AegoOut extends AudioWorkletProcessor {
                         this.refillArmed = false;
                         this.refillPending = 0;
                         if (this.shared) Atomics.store(this.index, 0, Atomics.load(this.index, 1));
-                        // Preserve the counters, including any real underruns
-                        // since the last periodic page report.
+                        // Preserve the counters, including any real underruns since the last periodic page report.
                         this.port.postMessage({consumed:this.consumed, time:currentTime, underruns:this.underruns,
                             sum:this.sum, count:this.count, quiet:true, quietToken:data.quiesce, suppressed:this.suppressed});
                         this.producer.postMessage({quiesced:data.quiesce, consumed:this.consumed});
@@ -96,8 +94,7 @@ class AegoOut extends AudioWorkletProcessor {
         const right = out.length > 1 ? out[1] : null;
         const n = left.length;
         if (this.quiesced) {
-            // An explicit silent lifecycle state is not an audible underrun.
-            // Keep all previous counters and do not consume newly primed PCM.
+            // An explicit silent lifecycle state is not an audible underrun. Keep all previous counters and do not consume newly primed PCM.
             left.fill(0);
             if (right) right.fill(0);
             this.suppressed += n;
@@ -144,8 +141,7 @@ class AegoOut extends AudioWorkletProcessor {
         this.consumed += got;
         this.count += got * 2;
         this.since += n;
-        // Keep the regular reports. If the producer misses its usual frame,
-        // request the next fill before silence, only once per threshold crossing.
+        // Keep the regular reports. If the producer misses its usual frame, request the next fill before silence, only once per threshold crossing.
         if (remaining > this.refillAt && !this.refillPending) this.refillArmed = true;
         const need = this.refillAt > 0 && this.refillArmed && !this.refillPending && remaining <= this.refillAt;
         if (need) this.refillArmed = false;

@@ -123,8 +123,7 @@ const (
 	EvActivated
 	EvSourceSaved
 	EvRenamed
-	// EvScriptReplaced means the shared Code pointer has been replaced, not
-	// merely edited. Subscribers must discard source-relative cached state.
+	// EvScriptReplaced means the shared Code pointer has been replaced, not merely edited. Subscribers must discard source-relative cached state.
 	EvScriptReplaced
 )
 
@@ -153,9 +152,7 @@ type Options struct {
 	Resolver asset.Resolver
 	Log      *log.Logger
 	OnChange func(*module.ChangeSet)
-	// SourceWrite serializes the immediate disk check/write with the host's
-	// source transaction guard. It must invoke the callback synchronously; the
-	// callback itself must not publish events or reenter the guard.
+	// SourceWrite runs a synchronous check and write under the transaction guard without events or reentry.
 	SourceWrite func(write func() error) error
 }
 
@@ -255,8 +252,7 @@ func (m *Manager) Renamed(oldRel, newRel string) {
 			d.Path = np
 		}
 	}
-	// The stable document identity moves first; all presentations then update
-	// their path indexes, including renames discovered through AssetID lookup.
+	// The stable document identity moves first; all presentations then update their path indexes, including renames discovered through AssetID lookup.
 	m.emit(Event{Kind: EvRenamed, Path: newRel, OldPath: oldRel})
 }
 
@@ -999,9 +995,7 @@ func (m *Manager) WriteRecovery() (int, error) {
 	if first == nil {
 		first = err
 	}
-	// A later asset callback may have changed an earlier asset-owned journal.
-	// Earlier successful writes cannot be rolled back, but must not be reported
-	// as a complete recovery when a structured history is now unsupported.
+	// Recheck earlier journals after callbacks before reporting complete recovery.
 	if first == nil && m.volatileRecoveryScript() != nil {
 		first = errs.New(errs.EditorDocument, "in-memory structured changes have no recovery format")
 	}
@@ -1047,8 +1041,7 @@ func (m *Manager) RestoreRecovery(r Recovery) (*SceneDocument, error) {
 	if err != nil {
 		return nil, errs.Wrap(err, errs.EditorDocument, "cannot read the recovery file")
 	}
-	// Recovering another scene must not steal the scene already selected in
-	// the editor. With no active scene, keep the recovered scene visible.
+	// Recovering another scene must not steal the scene already selected in the editor.
 	d, err := m.openData(r.Path, data, true, m.Active() == nil)
 	if err == nil && filepath.Clean(r.File) == filepath.Clean(m.recoveryFile(r.Path)) {
 		m.trackRecovery(r.File, data)
@@ -1066,9 +1059,7 @@ func (m *Manager) ClearRecovery(rel string) {
 	}
 }
 
-// DiscardOpenRecovery removes only recovery snapshots belonging to the dirty
-// documents the user is discarding. Unopened recovery files and an asset's
-// unresolved prior recovery are not covered by that confirmation.
+// DiscardOpenRecovery removes only recovery snapshots belonging to the dirty documents the user is discarding.
 func (m *Manager) DiscardOpenRecovery() error {
 	var failures []error
 	remove := func(name string) {

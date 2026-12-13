@@ -59,8 +59,7 @@ type record struct {
 }
 
 type Pipeline struct {
-	// Paths belong to the opened pipeline, not to the mutable Project value
-	// that Project Settings can replace while preview workers are running.
+	// Paths belong to the opened pipeline, not to the mutable Project value that Project Settings can replace while preview workers are running.
 	root         string
 	rootInfo     os.FileInfo
 	cacheDir     string
@@ -90,8 +89,7 @@ type Pipeline struct {
 	rev          uint64
 	graves       []Grave
 	gravesDirty  bool
-	// Non-nil only while ApplySources holds mu. Resolver writes must be chained
-	// from these exact sidecar bytes and update them after publication.
+	// Non-nil only while ApplySources holds mu. Resolver writes must be chained from these exact sidecar bytes and update them after publication.
 	sourceTransactionMetas         map[string][]byte
 	sourceTransactionReadOnlyMetas map[string]bool
 	sourceJournal                  *sourceJournal
@@ -204,8 +202,7 @@ func (p *Pipeline) Artifacts() vfs.FS {
 	return p.artifacts
 }
 
-// ReadSnapshot prevents import commits while copying index/artifacts; its index is private and its VFS expires after the callback.
-// The callback must not reenter the pipeline.
+// ReadSnapshot prevents import commits while copying index/artifacts; its index is private and its VFS expires after the callback. The callback must not reenter the pipeline.
 func (p *Pipeline) ReadSnapshot(read func(*asset.Index, vfs.FS)) {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
@@ -226,8 +223,7 @@ func (p *Pipeline) saveIndex() error {
 	if p.shared {
 		return nil
 	}
-	// Do not truncate the last usable index if writing a newer generation fails.
-	// The asset index lock is still required; this replacement is not a CAS.
+	// Do not truncate the last usable index if writing a newer generation fails. The asset index lock is still required; this replacement is not a CAS.
 	if err := project.WriteAtomic(p.indexPath(), asset.WriteIndex(p.index)); err != nil {
 		return errs.Wrap(err, errs.VFSIO, "cannot write the asset index")
 	}
@@ -436,10 +432,7 @@ func (p *Pipeline) scanRoot(root string, w *walk, added *[]ids.AssetID) error {
 		r := &record{path: rel, meta: meta, importer: imp}
 		switch {
 		case created && p.sourceTransactionMetas != nil:
-			// A scan invoked by ApplySources must not create a sidecar for a
-			// newly discovered source outside the caller's history. Edited
-			// new sources already have their guarded sidecar before this scan;
-			// otherwise leave this source for the next ordinary scan.
+			// Avoid creating sidecars outside the source transaction and its Undo history during the scan.
 			return nil
 		case created && p.mode == MetaReadOnly:
 			r.derived = true
@@ -451,8 +444,7 @@ func (p *Pipeline) scanRoot(root string, w *walk, added *[]ids.AssetID) error {
 			}
 			if err := createNewMetadata(path+MetaSuffix, sourceMeta); err != nil {
 				if os.IsExist(err) {
-					// A different writer won the creation race. Never index bytes
-					// we did not read; a later scan can load that sidecar.
+					// A different writer won the creation race. Never index bytes we did not read; a later scan can load that sidecar.
 					p.log.Warn("metadata appeared during scan; retrying on the next scan", log.F("path", rel))
 					return nil
 				}
@@ -932,8 +924,7 @@ func (p *Pipeline) applyChanges(paths map[string]ChangeKind) (*Batch, error) {
 }
 
 func (p *Pipeline) applyChangesLocked(paths map[string]ChangeKind) (*Batch, error) {
-	// Remember dependencies before scan removes a source from byPath. Removing
-	// an include must invalidate consumers just as writing an include does.
+	// Remember dependencies before scan removes a source from byPath. Removing an include must invalidate consumers just as writing an include does.
 	dirty := map[ids.AssetID]bool{}
 	for path := range paths {
 		if r, ok := p.byPath[path]; ok {
@@ -946,8 +937,7 @@ func (p *Pipeline) applyChangesLocked(paths map[string]ChangeKind) (*Batch, erro
 	if err != nil {
 		return nil, err
 	}
-	// Missing supplemental inputs have no prior AssetID dependency, so recheck keys on file events to repair failures.
-	// Unchanged keys still avoid compilation and artifact writes.
+	// Missing supplemental inputs have no prior AssetID dependency, so recheck keys on file events to repair failures. Unchanged keys still avoid compilation and artifact writes.
 	for id, r := range p.byID {
 		if _, ok := r.importer.(CacheSalter); ok && len(paths) > 0 {
 			dirty[id] = true

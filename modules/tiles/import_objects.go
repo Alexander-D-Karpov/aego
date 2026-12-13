@@ -11,8 +11,7 @@ import (
 	"aego/core/mathx"
 )
 
-// ObjectLayerSource contains layer-local editable shapes and stable source
-// identities. Pixel coordinates include the source layer offset.
+// ObjectLayerSource contains layer-local editable shapes and stable source identities. Pixel coordinates include the source layer offset.
 type ObjectLayerSource struct {
 	Sets                          map[string]string
 	Format, Project, Level, Layer string
@@ -119,9 +118,7 @@ func tiledObjects(m *ImportedMap, project string, layer int, tm *Tilemap2D, expl
 			}
 		}
 		if m.Projection == ProjDiamondIso {
-			// Tiled stores shape coordinates in tile-height units. The object
-			// layer offset is already in screen pixels. AEGO's grid anchors cell
-			// (0,0) at the origin irrespective of finite map height.
+			// Tiled stores shape coordinates in tile-height units.
 			project := func(p mathx.Vec2) mathx.Vec2 {
 				return mathx.V2((p.X-p.Y)*out.CellSize.X/(2*out.CellSize.Y), (p.X+p.Y)*.5)
 			}

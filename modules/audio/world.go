@@ -231,9 +231,7 @@ func (s *Service) ListenerNode() scene.NodeHandle {
 	return s.listenerNode
 }
 
-// WorldBusGain returns the last zone-selected world-layer target. This is not
-// the ramped, combined mixer output, which also includes session and settings.
-// A missing world or invalid bus has the neutral target 1.
+// WorldBusGain returns the last zone-selected world-layer target.
 func (s *Service) WorldBusGain(bus Bus) float32 {
 	if s == nil || int(bus) >= len(s.worldG) {
 		return 1

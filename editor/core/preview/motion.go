@@ -29,8 +29,7 @@ func (c *Card) Artifact() ([]byte, error) {
 	return c.s.d.Pipeline.Artifacts().ReadFile(a.Path)
 }
 func (c *Card) Blit(id ids.AssetID, area image.Rectangle) (string, error) {
-	// Cards run on workers. Source files are editor-thread-only and are never
-	// image artifacts; do not read the mutable source map via Service.entry.
+	// Cards run on workers. Source files are editor-thread-only and are never image artifacts; do not read the mutable source map via Service.entry.
 	var e asset.Entry
 	var ok bool
 	if b, found := asset.LookupBuiltin(id); found {

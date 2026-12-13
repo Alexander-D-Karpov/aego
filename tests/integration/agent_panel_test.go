@@ -47,8 +47,7 @@ func stepUntil(t *testing.T, s *edit.Session, done func() bool) {
 	}
 }
 
-// Allocation budgets measure a settled editor, not background preview,
-// language refresh or agent-availability work.
+// Allocation budgets measure a settled editor, not background preview, language refresh or agent-availability work.
 func editorSettled(s *edit.Session) bool {
 	panel := s.App.Agent()
 	if code, ok := s.App.Context().Code.(interface{ Refreshing() bool }); ok && code.Refreshing() {
@@ -77,8 +76,6 @@ func waitEditorSettled(t *testing.T, s *edit.Session) {
 }
 
 // Measure ordinary idle frames just after the real Assets maintenance scan.
-// The scan remains enabled; if another scan interrupts the window, fail rather
-// than silently counting unrelated filesystem allocations against a panel.
 func editorFrameAllocs(t *testing.T, s *edit.Session, step func()) float64 {
 	t.Helper()
 	waitEditorSettled(t, s)

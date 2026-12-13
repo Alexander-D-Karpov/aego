@@ -25,9 +25,7 @@ func (s *screenshotErrorSink) Write(r log.Record) {
 	s.records = append(s.records, r)
 }
 
-// Screenshot generation substitutes its own scene and clip into a copied
-// platformer project. Exercise that exact fixture, including the real script,
-// so a stopped player is not silently accepted as a valid documentation image.
+// Screenshot generation substitutes its own scene and clip into a copied platformer project.
 func TestScreenshotPlatformerFixtureRunsPlayerScript(t *testing.T) {
 	p := platformerAuthoringProject(t)
 	for _, rel := range []string{"scenes/main.aescene", "assets/anim/player_hurt.aeanim"} {

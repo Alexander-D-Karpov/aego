@@ -1,5 +1,4 @@
-// A CI benchmark must have a complete, compatible baseline. Local direct
-// benchmarks may still run without one and report that comparison was skipped.
+// A CI benchmark must have a complete, compatible baseline.
 export const exactBenchmarkMetrics = [
     "drawsPerFrame", "bridge.calls", "bridge.draws", "bridge.bufferUploads", "bridge.bufferKB",
     "bridge.texUploads", "bridge.texKB", "bridge.programs", "bridge.targets",

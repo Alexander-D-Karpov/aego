@@ -14,8 +14,7 @@ import (
 	"aego/ui/dock"
 )
 
-// Geometry checks are not a replacement for the deferred native screenshots,
-// HiDPI testing, physical input, or validation of a saved user workspace.
+// Geometry checks are not a replacement for the deferred native screenshots, HiDPI testing, physical input, or validation of a saved user workspace.
 func TestArtFactorySeparatesToolsCanvasLayersAndPalette(t *testing.T) {
 	w := workspace.New(t.TempDir(), nil)
 	for _, id := range []string{workspace.Assets, workspace.Scene, workspace.Hierarchy, workspace.Inspector, "art.tools", "art.options", "art.properties", "art.palette", "art.color", "art.layers", "art.channels", "art.selection", "art.info", "art.timeline", "art.preview", "art.asset_preview"} {
@@ -116,9 +115,7 @@ func TestAssetClickKeepsSharedInspectorTabFromHidingAssets(t *testing.T) {
 	}
 }
 
-// The actual prompt must evaluate the destructive predicate after live text
-// input, not only on focus loss. Art's filesystem predicate is tested in the
-// render2d editor package; this tests its real modal presentation boundary.
+// The actual prompt must evaluate the destructive predicate after live text input, not only on focus loss.
 func TestArtSavePromptUpdatesReplaceWhileTyping(t *testing.T) {
 	font := text.NewFont(14, 1, 16, 12)
 	for r := rune(32); r <= 0x04ff; r++ {
@@ -139,8 +136,7 @@ func TestArtSavePromptUpdatesReplaceWhileTyping(t *testing.T) {
 		ui.OpenModal(id)
 		a.drawPrompt(id)
 		list := ui.End()
-		// The list is the widget's real text command buffer. It is intentionally
-		// inspected only in this synthetic UI test, without a GPU or OS input.
+		// The list is the widget's real text command buffer. It is intentionally inspected only in this synthetic UI test, without a GPU or OS input.
 		return string(reflect.ValueOf(list).Elem().FieldByName("chars").Bytes())
 	}
 	state.BeginFrame()

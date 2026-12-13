@@ -11,8 +11,7 @@ import (
 	"aego/platform/input"
 )
 
-// Exercise the site's actual isolated project rather than changing the user's
-// platformer scene. The original first pit remains covered by the pit tests.
+// Exercise the site's actual isolated project rather than changing the user's platformer scene.
 func TestWebsitePlatformerCheckpointFloor(t *testing.T) {
 	source := copyExample(t, "platformer")
 	root := filepath.Join(t.TempDir(), "website-project")

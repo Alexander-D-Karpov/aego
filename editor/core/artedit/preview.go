@@ -2,9 +2,7 @@ package artedit
 
 import "aego/art"
 
-// PreviewRevision is monotonically increasing for this binding, including a
-// recovery that replaces its Document. A new Document's revision starts again
-// at one, so publishing solely by that revision would accept pre-recovery jobs.
+// PreviewRevision is monotonically increasing for this binding, including a recovery that replaces its Document.
 func (b *Document) PreviewRevision() uint64 {
 	if b.closed || b.Session == nil {
 		return 0

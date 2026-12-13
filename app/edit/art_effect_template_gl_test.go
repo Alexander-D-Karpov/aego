@@ -27,8 +27,7 @@ import (
 	"aego/scene/sceneio"
 )
 
-// Creation, choice selection, painting and both kinds of Undo use actual SDL
-// UI input. The preview is the existing renderer and CPU ParticleSystem2D.
+// Creation, choice selection, painting and both kinds of Undo use actual SDL UI input.
 func TestArtEffectTemplateNative(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -126,8 +125,7 @@ func TestArtEffectTemplateNative(t *testing.T) {
 		t.Fatal("cannot type the effect source path")
 	}
 	step()
-	// The initial choice is Explosion; keyboard navigation selects Fire. No
-	// source or scene mutation happens until the separate confirmation.
+	// The initial choice is Explosion; keyboard navigation selects Fire. No source or scene mutation happens until the separate confirmation.
 	key(input.KeyTab, false, false)
 	key(input.KeyDown, false, false)
 	capture("00-new-effect-choice")
@@ -215,9 +213,7 @@ func TestArtEffectTemplateNative(t *testing.T) {
 		if !visible {
 			t.Fatal("Assets is unavailable for file history")
 		}
-		// File commands use the actual panel under the pointer as their scope.
-		// Focus it through SDL, as a user does, rather than changing only the
-		// workspace's focus bookkeeping while leaving the mouse over Canvas.
+		// File commands use the actual panel under the pointer as their scope. Focus it through SDL, as a user does, rather than changing only the workspace's focus bookkeeping while leaving the mouse over Canvas.
 		click(area.X+area.W-20, area.Y+area.H-20)
 		if ws.Focused() != workspace.Assets || ws.Hovered() != workspace.Assets {
 			t.Fatalf("SDL did not focus Assets: focus=%s hover=%s", ws.Focused(), ws.Hovered())

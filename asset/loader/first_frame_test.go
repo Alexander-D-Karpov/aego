@@ -11,9 +11,7 @@ import (
 	"aego/gpu"
 )
 
-// A source may own both its full sheet and a first-frame region. A frame
-// reference and the source sprite must resolve identical UVs and silhouettes,
-// while a regular whole-page PNG remains a valid generic texture sampler.
+// A first-frame reference must share the source sprite’s UVs and silhouette even when a full sheet is also available.
 func TestSourceSpriteFirstFrameAndShadow(t *testing.T) {
 	root, first, second, png := ids.NewAssetID(), ids.NewAssetID(), ids.NewAssetID(), ids.NewAssetID()
 	normalPage, normalFrame := ids.NewAssetID(), ids.NewAssetID()
@@ -54,8 +52,7 @@ func TestSourceSpriteFirstFrameAndShadow(t *testing.T) {
 	if err := l.Mount(idx, files); err != nil {
 		t.Fatal(err)
 	}
-	// Even before any frame/channel has been accessed, a mismatched first-frame
-	// mapping must fail the transaction without publishing or leaking a texture.
+	// Even before any frame/channel has been accessed, a mismatched first-frame mapping must fail the transaction without publishing or leaking a texture.
 	badRegion := asset.EncodeRegion(&asset.RegionArtifact{Page: root, W: 4, H: 4, PageW: 9, PageH: 4})
 	if err := files.WriteFile("cache://root", badRegion); err != nil {
 		t.Fatal(err)

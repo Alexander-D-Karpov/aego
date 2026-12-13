@@ -71,8 +71,7 @@ def main(args):
     github_token = env.get("GITHUB_TOKEN", "")
     if not github_token:
         raise ValueError("GITHUB_TOKEN is missing")
-    # A rerun of failed jobs may omit the platforms that succeeded on an older
-    # attempt. Keep each platform's latest result up to this attempt.
+    # A rerun of failed jobs may omit the platforms that succeeded on an older attempt.
     by_name = {}
     for page in range(1, 21):
         url = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/actions/runs/{run_id}/jobs?filter=all&per_page=100&page={page}"

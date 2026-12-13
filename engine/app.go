@@ -20,13 +20,11 @@ type App interface {
 }
 
 // FramePacer is an optional app capability invoked once after the render phase.
-// Deliberate waits belong here, outside the render system's trace and render time.
 type FramePacer interface {
 	PaceFrame()
 }
 
-// FrameFinisher runs on the main thread after GPU EndFrame and before swap.
-// It is not called on frames that do not render.
+// FrameFinisher runs on the main thread after GPU EndFrame and before swap. It is not called on frames that do not render.
 type FrameFinisher interface {
 	FrameFinished()
 }

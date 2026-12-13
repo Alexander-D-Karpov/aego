@@ -24,8 +24,7 @@ import (
 	"aego/scene/frame"
 )
 
-// Attribution uses an actual production frame and two leave-one-source-out
-// controls. Only presentation is changed. The lantern's Light2D stays active.
+// Attribution uses an actual production frame and two leave-one-source-out controls. Only presentation is changed. The lantern's Light2D stays active.
 func TestPlatformerBloomReceivesLanternAndEmbersBeforeMenuGL(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()

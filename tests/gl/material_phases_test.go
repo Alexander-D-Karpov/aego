@@ -22,7 +22,6 @@ import (
 )
 
 // TestMaterialPhaseMeasurements separates import/reference, player decode, driver link, first draw and frame-end publication.
-// Timings are observations, not machine-independent CI thresholds; publication, explicit values and GPU resource bounds are gated.
 func TestMaterialPhaseMeasurements(t *testing.T) {
 	r, dev, target := materialRig(t)
 	const count = 5
@@ -91,8 +90,7 @@ void fragment(){
 	reporter := dev.(gpu.ResourceReporter)
 	baseline := reporter.ResourceStats()
 	for i := range samples {
-		// Import has finished. This next CPU definition has no dependency on
-		// the importer or reference validator during driver publication.
+		// Import has finished. This next CPU definition has no dependency on the importer or reference validator during driver publication.
 		next := *candidates[(i+1)%count]
 		r.Materials().Begin()
 		var boundaryStart time.Time

@@ -17,15 +17,12 @@ func (p *Pipeline) Preview(rel string, source []byte, overlay func(string) ([]by
 	return p.preview(context.Background(), rel, source, nil, overlay, false)
 }
 
-// PreviewWithMetadata imports one private authoring candidate; metadata and source
-// are immutable snapshots and never enter the global index or GPU loader.
+// PreviewWithMetadata imports one private authoring candidate; metadata and source are immutable snapshots and never enter the global index or GPU loader.
 func (p *Pipeline) PreviewWithMetadata(rel string, source, metadata []byte, overlay func(string) ([]byte, bool)) (*Result, error) {
 	return p.preview(context.Background(), rel, source, metadata, overlay, false)
 }
 
-// PreviewWithMetadataContext permits cancellation of a guarded private
-// preview. Cancellation is cooperative and cannot interrupt a mutex wait,
-// parser, importer, or decoder call already in progress.
+// PreviewWithMetadataContext permits cancellation of a guarded private preview. Cancellation is cooperative and cannot interrupt a mutex wait, parser, importer, or decoder call already in progress.
 func (p *Pipeline) PreviewWithMetadataContext(ctx context.Context, rel string, source, metadata []byte, overlay func(string) ([]byte, bool)) (*Result, error) {
 	return p.preview(ctx, rel, source, metadata, overlay, false)
 }
@@ -142,9 +139,7 @@ func (p *Pipeline) preview(request context.Context, rel string, source, metadata
 	return result, nil
 }
 
-// previewGuardedMetadata runs only for registered opt-in importers and never
-// changes an index or file. Its source and metadata checks are best-effort,
-// not CAS or a substitute for the editor's asynchronous generation guard.
+// previewGuardedMetadata runs only for registered opt-in importers and never changes an index or file.
 func (p *Pipeline) previewGuardedMetadata(request context.Context, previewer GuardedMetadataPreviewer, ctx *ImportContext, cached *record, metadata []byte) (*Result, error) {
 	if cached == nil || ctx.ID.IsZero() || p.unlock == nil || int64(len(ctx.Source)) > MaxSourceFingerprintBytes {
 		return nil, errs.New(errs.AssetBadMeta, "guarded metadata preview needs an indexed bounded source", log.F("path", ctx.Path))
@@ -201,8 +196,7 @@ func (p *Pipeline) previewGuardedMetadata(request context.Context, previewer Gua
 	if err := checkSource(); err != nil {
 		return nil, err
 	}
-	// The source, metadata and renderer are immutable snapshots. Do not hand
-	// the unlocked worker callbacks into the mutable pipeline index.
+	// The source, metadata and renderer are immutable snapshots. Do not hand the unlocked worker callbacks into the mutable pipeline index.
 	input := &ImportContext{ID: ctx.ID, Path: ctx.Path, Source: ctx.Source, Log: ctx.Log}
 	meta, key, metaHash := cached.meta, cached.key, cached.metaHash
 	present, tracked := cached.metaPresent, cached.metaTracked

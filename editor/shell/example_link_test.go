@@ -24,8 +24,7 @@ func exampleDropApp(t *testing.T, ed *context.Editor, opt Options) *App {
 	return &App{eng: e, ctx: ed, opt: opt}
 }
 
-// macOS SDL delivers URL requests as DropFile/DropComplete. These synthetic
-// events exercise the shell route, not OS registration or physical input.
+// macOS SDL delivers URL requests as DropFile/DropComplete.
 func TestDroppedExampleLinkKeepsDirtyProjectAndUsesSeparateLauncher(t *testing.T) {
 	t.Setenv("SDL_AUDIO_DRIVER", "dummy")
 	t.Setenv("SDL_AUDIODRIVER", "dummy")

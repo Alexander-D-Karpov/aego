@@ -38,12 +38,10 @@ type Env struct {
 	Repo    string
 	Demo    bool
 	// ExamplesLicense is the reviewed license of packaged example sources.
-	// An empty local value leaves gendocs' honest NOASSERTION default intact.
 	ExamplesLicense     string
 	ExamplesLicenseFile string
 	ExamplesProduction  bool
-	// Nil preserves gendocs' canonical default; a pointer to an empty string
-	// deliberately disables source example packages for a non-production build.
+	// Nil preserves gendocs' canonical default; a pointer to an empty string deliberately disables source example packages for a non-production build.
 	ExamplesURL     *string
 	ExamplesVersion string
 	// Lang also checks the translations into this language (D348).
@@ -292,8 +290,7 @@ func (e *Env) Build(out string, play bool) error {
 	return nil
 }
 
-// integrateStudioGuides consumes one verified release artifact. It copies only
-// its pinned lesson pages and host scripts, never another copy of the WASM.
+// integrateStudioGuides consumes one verified release artifact. It copies only its pinned lesson pages and host scripts, never another copy of the WASM.
 func (e *Env) integrateStudioGuides(artifact, out string) (string, error) {
 	args := []string{"run", "./tools/artstudio/release", "integrate-docs", "-dir", artifact, "-out", out}
 	if hash := os.Getenv("ARTSTUDIO_MANIFEST_SHA256"); hash != "" {
@@ -317,10 +314,7 @@ func (e *Env) integrateStudioGuides(artifact, out string) (string, error) {
 	return result.EditorURL, nil
 }
 
-// artStudio packages the existing UI/core and its optional real GPU preview for
-// local docs without ARTSTUDIO_ARTIFACT. Production uses integrateStudioGuides
-// above and pins the already-verified standalone artifact instead of rebuilding.
-// Neither WASM is loaded by ordinary documentation pages.
+// artStudio packages the existing UI/core and its optional real GPU preview for local docs without ARTSTUDIO_ARTIFACT.
 func (e *Env) artStudio(dir string) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
@@ -348,9 +342,7 @@ func (e *Env) artStudio(dir string) error {
 	return packageStudioWeb(filepath.Join(e.Engine, "tools", "artstudio", "web"), dir, support)
 }
 
-// Each entry carries the same digest, so static caches cannot mix a new WASM
-// with an old JavaScript bridge. The source UI also works unmodified on the
-// loopback development host; only these exact relative URLs are versioned.
+// Version these relative URLs together so caches always pair the WASM module with its bridge.
 func packageStudioWeb(web, dir string, support []byte) error {
 	wasm, err := os.ReadFile(filepath.Join(dir, "artstudio.wasm"))
 	if err != nil {
@@ -400,8 +392,7 @@ func packageStudioWeb(web, dir string, support []byte) error {
 	return nil
 }
 
-// The landing page poster represents the current game; editor screenshot
-// fixtures intentionally use a historical scene for reproducible docs shots.
+// The landing page poster represents the current game; editor screenshot fixtures intentionally use a historical scene for reproducible docs shots.
 func demoPoster(root string) string {
 	for _, name := range []string{"docs/demo-poster.png", "docs/shots/demo.png"} {
 		if p := filepath.Join(root, filepath.FromSlash(name)); fileExists(p) {

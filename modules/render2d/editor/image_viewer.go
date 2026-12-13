@@ -174,8 +174,7 @@ func (p *imagePanel) RequestClose() {
 					return
 				}
 				v.closeAfterSave = true
-				// The ordinary Save command validates/imports the source. Keep the
-				// tab visible if validation is asynchronous or a conflict remains.
+				// The ordinary Save command validates/imports the source. Keep the tab visible if validation is asynchronous or a conflict remains.
 				v.save(s.ctx, d)
 				if v.closeAfterSave && !v.currentMetadata(d) {
 					v.pendingSave, v.closeAfterSave = false, false
@@ -363,8 +362,7 @@ func (s *imagesEditor) inspect(ed *context.Editor, id ids.AssetID) {
 	ui := ed.UI
 	ui.PushID("image.inspector:" + d.Asset.String())
 	defer ui.PopID()
-	// Only the editable source sheet may be sliced. Atlas pages and individual
-	// frame selections retain their own channel/region inspector.
+	// Only the editable source sheet may be sliced. Atlas pages and individual frame selections retain their own channel/region inspector.
 	canSlice := ed.DrawSpriteSlicer != nil && d.Asset == id && d.Capabilities.Has(document.EditMetadata) && d.Metadata != nil && !d.Metadata.Conflict && !d.Metadata.ReadOnly && v.meta != nil && v.metaError == nil && v.content.Source != nil
 	slicing := canSlice && (v.inspectorMode == imageInspectSlicing || v.inspectorMode == imageInspectAuto && len(v.meta.Subs) != 0)
 	if canSlice {

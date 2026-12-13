@@ -54,8 +54,7 @@ type Node struct {
 	initial *initialSplitSize
 }
 
-// An initial size is consumed on the first usable layout. Thereafter the
-// splitter is an ordinary ratio, including when the tree is saved or resized.
+// An initial size is consumed on the first usable layout.
 type initialSplitSize struct {
 	size, maxShare float32
 	first          bool
@@ -124,8 +123,7 @@ func Columns(left, leftBottom, center, bottom, right []string) *Tree {
 	return ColumnsWithRatios(left, leftBottom, center, bottom, right, 0.22, 0.78)
 }
 
-// ColumnsWithRatios changes only factory geometry; restored trees retain their
-// saved split positions. centerRatio is the center's share after the left dock.
+// ColumnsWithRatios changes only factory geometry; restored trees retain their saved split positions. centerRatio is the center's share after the left dock.
 func ColumnsWithRatios(left, leftBottom, center, bottom, right []string, leftRatio, centerRatio float32) *Tree {
 	if !(leftRatio > 0 && leftRatio < 1) {
 		leftRatio = 0.22
@@ -168,9 +166,7 @@ func (t *Tree) Node(id NodeID) (*Node, bool) {
 	return n, ok
 }
 
-// SetInitialSplitSize requests a preferred logical-pixel size for one child
-// of a new split. maxShare leaves space for its sibling in narrow windows.
-// It is a one-time factory hint, not a minimum imposed on subsequent drags.
+// SetInitialSplitSize requests a preferred logical-pixel size for one child of a new split. maxShare leaves space for its sibling in narrow windows.
 func (t *Tree) SetInitialSplitSize(split, child NodeID, size, maxShare float32) bool {
 	n := t.nodes[split]
 	if n == nil || n.Kind != KindSplit || (child != n.First && child != n.Second) ||
@@ -436,8 +432,7 @@ func (t *Tree) layout(id NodeID, r mathx.Rect) {
 			if !hint.first {
 				n.Ratio = 1 - n.Ratio
 			}
-			// Keep the result within the same bounds used when loading a
-			// saved ratio, even on an exceptionally wide or tall display.
+			// Keep the result within the same bounds used when loading a saved ratio, even on an exceptionally wide or tall display.
 			n.Ratio = mathx.Clamp(n.Ratio, .05, .95)
 			n.initial = nil
 			t.changed = true
@@ -576,8 +571,7 @@ func (t *Tree) drawSplitter(ui *core.Context, n *Node) {
 			size, d = n.Rect.H-t.gap, delta.Y
 		}
 		if size > 0 && d != 0 {
-			// A user drag wins even if the window was too small to resolve a
-			// pending factory hint on its first layout.
+			// A user drag wins even if the window was too small to resolve a pending factory hint on its first layout.
 			n.initial = nil
 			lim := min(float32(0.45), t.MinSize/size)
 			n.Ratio = mathx.Clamp(n.Ratio+d/size, lim, 1-lim)
@@ -788,8 +782,7 @@ func (t *Tree) saveNode(id NodeID) *aetext.Node {
 			aetext.Field{Name: "axis", Value: aetext.Ident(axis)},
 			aetext.Field{Name: "ratio", Value: aetext.Float32(n.Ratio)},
 		)
-		// Preserve a not-yet-laid-out factory tree across workspace switches
-		// and early saves. Already laid out/user splits only store their ratio.
+		// Preserve a not-yet-laid-out factory tree across workspace switches and early saves. Already laid out/user splits only store their ratio.
 		if hint := n.initial; hint != nil {
 			out.Attrs = append(out.Attrs,
 				aetext.Field{Name: "initial_size", Value: aetext.Float32(hint.size)},

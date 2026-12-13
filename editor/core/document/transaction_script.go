@@ -11,9 +11,7 @@ import (
 	"aego/editor/core/code"
 )
 
-// The existing source transaction bounds metadata at 16 MiB. This limit is
-// deliberately local to this optional adoption path, not a new limit on the
-// ordinary text editor or permission to raise an importer's source limit.
+// The existing source transaction bounds metadata at 16 MiB.
 const maxTransactionScriptBytes = 16 << 20
 
 // DirtyScriptTransaction captures an owner-thread journal and exact pre/postimages without writing; guard all related files and post-publication failures separately, not as CAS.
@@ -48,9 +46,7 @@ func transactionScriptError(message string) error {
 	return errs.New(errs.EditorDocument, message)
 }
 
-// TrackedScriptSnapshot returns the exact saved bytes backing a clean, open
-// journal, including original line endings. It neither saves nor changes the
-// journal or recovery. Disk identity/content checks are best-effort, not CAS.
+// TrackedScriptSnapshot returns the exact saved bytes backing a clean, open journal, including original line endings.
 func (m *Manager) TrackedScriptSnapshot(d *ScriptDocument) ([]byte, error) {
 	if m == nil || d == nil || d.Code == nil || m.Script(d.Path) != d ||
 		!d.OnDisk || !d.diskTracked || d.Conflict || d.Dirty() || m.relatedVolatile(d) || d.Code.Len() > maxTransactionScriptBytes {
@@ -74,10 +70,7 @@ func (m *Manager) TrackedScriptSnapshot(d *ScriptDocument) ([]byte, error) {
 	return data, nil
 }
 
-// PrepareDirtyScriptTransaction captures a dirty document only when before is
-// both its tracked disk checkpoint and the current exact disk content. before
-// must be non-nil even for an empty file: source transactions use nil to mean
-// an absent path. No source is published, recovery removed, or journal changed.
+// PrepareDirtyScriptTransaction requires a non-nil checkpoint matching the tracked and current disk bytes.
 func (m *Manager) PrepareDirtyScriptTransaction(d *ScriptDocument, before []byte) (*DirtyScriptTransaction, error) {
 	if m == nil || d == nil || d.Code == nil || d.Code.VolatileDirty() || m.relatedVolatile(d) || d.ReadOnly || d.Conflict || !d.OnDisk || !d.diskTracked ||
 		m.Script(d.Path) != d || before == nil || len(before) > maxTransactionScriptBytes || d.Code.Len() > maxTransactionScriptBytes || !d.Dirty() ||

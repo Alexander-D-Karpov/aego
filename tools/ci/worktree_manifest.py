@@ -31,8 +31,7 @@ def inventory(root, *, allow_unborn=False):
     except subprocess.CalledProcessError:
         if not allow_unborn:
             raise
-        # Only an explicitly allowed unborn branch qualifies, not a detached
-        # or corrupt HEAD. The resulting inventory records a null commit.
+        # Only an explicitly allowed unborn branch qualifies, not a detached or corrupt HEAD. The resulting inventory records a null commit.
         branch = git(root, 'symbolic-ref', '-q', 'HEAD').decode('ascii').strip()
         if not branch.startswith('refs/heads/'):
             raise RuntimeError('allow_unborn requires an unborn branch')

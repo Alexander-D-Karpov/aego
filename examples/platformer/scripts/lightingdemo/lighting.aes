@@ -5,8 +5,7 @@ import (
 	"aego/lighting"
 )
 
-// This script only moves the player's light anchor and changes the development
-// view. It never changes the player, collision state, material or gameplay RNG.
+// This script only moves the player's light anchor and changes the development view. It never changes the player, collision state, material or gameplay RNG.
 script Flashlight {
 	@export
 	var Player NodeRef

@@ -77,9 +77,7 @@ func Relaunch(target, tab string) error {
 	return cmd.Start()
 }
 
-// OpenExampleLink starts a separate restricted launcher without closing or
-// saving the current project. Validation is repeated in the receiving entry;
-// no shell, project path, additional flags or network request is derived here.
+// OpenExampleLink starts a separate restricted launcher without closing or saving the current project.
 func OpenExampleLink(raw string) error {
 	if _, err := remoteexample.ParseLink(raw); err != nil {
 		return err
@@ -97,8 +95,7 @@ func OpenExampleLink(raw string) error {
 	if err := cmd.Start(); err != nil {
 		return err
 	}
-	// Unlike a project switch, this editor stays alive; reap the separate
-	// launcher when it eventually exits rather than retaining a child process.
+	// Unlike a project switch, this editor stays alive; reap the separate launcher when it eventually exits rather than retaining a child process.
 	go func() { _ = cmd.Wait() }()
 	return nil
 }

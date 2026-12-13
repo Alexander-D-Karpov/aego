@@ -181,8 +181,7 @@ func TestNoiseBakeReleaseExports(t *testing.T) {
 		t.Fatalf("run source-free native release: %v\n%s", err, out)
 	}
 
-	// Send only the editor oracle to the browser probe. The HTTP root contains
-	// the shipping player and prepared resources after the source was removed.
+	// Send only the editor oracle to the browser probe.
 	minX, minY, maxX, maxY := int32(1<<31-1), int32(1<<31-1), int32(-1<<31), int32(-1<<31)
 	for cell := range expected {
 		minX, minY = min(minX, cell.X), min(minY, cell.Y)

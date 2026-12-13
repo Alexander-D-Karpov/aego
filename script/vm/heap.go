@@ -29,7 +29,6 @@ type Heap struct {
 	free []uint32
 	live int
 	// Live slice objects, maintained by allocation, collection and restore.
-	// When zero, every object's elems is nil and snapshots need no slice scan.
 	sliceCount int
 	bytes      int
 	since      int

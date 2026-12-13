@@ -20,8 +20,7 @@ import (
 	"aego/render/view"
 )
 
-// Verify the actual renderer composites the checker, gradient and two-tone
-// marker, without requiring or updating any golden image.
+// Verify the actual renderer composites the checker, gradient and two-tone marker, without requiring or updating any golden image.
 func TestArtAlphaPickerRenderedPixels(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -125,8 +124,7 @@ func TestArtAlphaPickerRenderedPixels(t *testing.T) {
 			} else if (tc.dominant == -1 && right[0] >= left2[0]) || (tc.dominant == -2 && right[0] <= left1[0]) {
 				t.Fatalf("%s: opaque end did not approach the selected grayscale: %v", tc.name, right)
 			}
-			// Transparency should decrease across the ramp regardless of the
-			// selected alpha: the checker contrast falls towards the right.
+			// Transparency should decrease across the ramp regardless of the selected alpha: the checker contrast falls towards the right.
 			contrast := func(x float32) int {
 				a := pixel(bar.X+bar.W*x, bar.Y+4)
 				b := pixel(bar.X+bar.W*x, bar.Y+12)

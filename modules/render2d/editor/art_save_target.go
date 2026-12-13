@@ -20,8 +20,7 @@ import (
 	"aego/project"
 )
 
-// Paths are project-relative. Accept a conventional leading ./ without
-// accepting parent traversal, an absolute path, or platform-specific aliases.
+// Paths are project-relative. Accept a conventional leading ./ without accepting parent traversal, an absolute path, or platform-specific aliases.
 func artSavePath(value string) (string, error) {
 	rel := strings.TrimSpace(value)
 	for strings.HasPrefix(rel, "./") {
@@ -33,8 +32,7 @@ func artSavePath(value string) (string, error) {
 	return rel, nil
 }
 
-// The red label is a hint, never permission to overwrite. SourceBytes and the
-// journalled transaction perform the actual validation and preimage checks.
+// The red label is a hint, never permission to overwrite.
 func artSaveReplaces(ed *context.Editor, values []string) bool {
 	if ed == nil || ed.Project == nil || len(values) != 1 {
 		return false
@@ -120,8 +118,7 @@ func prepareArtSaveTarget(ed *context.Editor, owner *document.AssetDocument, tar
 	return d, nil
 }
 
-// A replacement may change pixels, but must not silently remove existing
-// frame, channel, or tag identities used by scenes, clips, and linked PNGs.
+// A replacement may change pixels, but must not silently remove existing frame, channel, or tag identities used by scenes, clips, and linked PNGs.
 func artReplacementKeepsReferences(old, next art.Info) error {
 	names := func(info art.Info) map[string]bool {
 		channels := map[art.Channel]bool{art.Albedo: true}
@@ -152,9 +149,7 @@ func sameArtSource(a, b []byte) bool {
 	return (a == nil) == (b == nil) && bytes.Equal(a, b)
 }
 
-// Saving back to the currently open source uses its normal BinarySource guard
-// and history. Check its sidecar and both path generations before offering or
-// accepting the explicit replacement; do not save unrelated dirty metadata.
+// Validate the sidecar and both path generations before saving through the open document’s BinarySource history.
 func artCurrentSaveGuard(ed *context.Editor, doc *document.AssetDocument, before, metaBefore []byte) error {
 	if ed == nil || ed.Pipeline == nil || ed.Docs == nil || doc == nil || ed.Docs.AssetDocument(doc.Asset) != doc || before == nil || metaBefore == nil {
 		return fmt.Errorf("art: the current source or its metadata is unavailable")
@@ -204,9 +199,7 @@ func (d *artSaveTarget) verify() error {
 	}
 	for _, name := range []string{d.path, d.path + pipeline.MetaSuffix} {
 		if script := d.docs.Script(name); script != nil {
-			// A clean metadata document may have been acquired by Inspector,
-			// without the drawing itself being opened. Replacement keeps its
-			// exact metadata bytes, so reuse it only while its baseline agrees.
+			// A clean metadata document may have been acquired by Inspector, without the drawing itself being opened. Replacement keeps its exact metadata bytes, so reuse it only while its baseline agrees.
 			if !d.replacement || name == d.path || script.Dirty() || script.Conflict {
 				return fmt.Errorf("art: close or resolve the open destination before saving: %s", name)
 			}

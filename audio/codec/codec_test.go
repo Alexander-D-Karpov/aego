@@ -159,8 +159,7 @@ func TestVorbis(t *testing.T) {
 	}
 }
 
-// Reference samples were captured with the original decoder. Verify stereo
-// channels, variable packet boundaries and seeks without playing audio.
+// Reference samples were captured with the original decoder.
 func TestVorbisStereoReferenceAndSeek(t *testing.T) {
 	data, err := os.ReadFile("../../examples/platformer/assets/audio/glorious-morning.ogg")
 	if err != nil {

@@ -215,8 +215,7 @@ func imageAssetAuthoringWorkflow(t *testing.T, cfg Config) {
 		t.Fatal("metadata authoring modified image pixels")
 	}
 
-	// Editor agent mutations must acquire the same journal even with no viewer
-	// open. The filesystem-only CLI remains a separate file transaction.
+	// Editor agent mutations must acquire the same journal even with no viewer open. The filesystem-only CLI remains a separate file transaction.
 	bridge, err := s.agentBridge()
 	if err != nil {
 		t.Fatal(err)
@@ -338,8 +337,7 @@ func TestAssetDocumentHandlerCoverage(t *testing.T) {
 	}
 }
 
-// Color PNG editing owns the same metadata document used by the Inspector, but
-// EditSource applies to an in-memory draft rather than writing the PNG pixels.
+// Color PNG editing owns the same metadata document used by the Inspector, but EditSource applies to an in-memory draft rather than writing the PNG pixels.
 func TestColorPNGHandlerUsesDraftAndSharedMetadata(t *testing.T) {
 	p := newProject(t)
 	const pngPath = "assets/stone.png"

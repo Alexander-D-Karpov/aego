@@ -390,8 +390,7 @@ func TestChangingAtlasSemanticRetiresTheOldPage(t *testing.T) {
 	if err := pl.SetSettings(normal, m.Settings); err != nil {
 		t.Fatal(err)
 	}
-	// Disable the other source's association: this test deliberately turns the
-	// normal into mask data and checks atlas ownership, not invalid pairing.
+	// Disable the other source's association: this test deliberately turns the normal into mask data and checks atlas ownership, not invalid pairing.
 	a, _ := pl.MetaOf(albedo)
 	a.Settings["normal"] = aetext.AssetRef((ids.AssetID{}).String())
 	if err := pl.SetSettings(albedo, a.Settings); err != nil {

@@ -14,8 +14,7 @@ import (
 	"aego/engine/docs/democheck"
 )
 
-// The uniform square remains visually unchanged when flipped. A changed
-// Inspector must never count as a changed Game View in pixel evidence.
+// The uniform square remains visually unchanged when flipped. A changed Inspector must never count as a changed Game View in pixel evidence.
 func TestTryGameViewportExcludesInspectorNative(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()

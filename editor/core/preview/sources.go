@@ -22,8 +22,7 @@ type sourceFile struct {
 	modified, size int64
 }
 
-// Editor source IDs are for navigation only. They never enter the import index,
-// scene references, export manifests or the project sidecar files.
+// Editor source IDs are for navigation only. They never enter the import index, scene references, export manifests or the project sidecar files.
 func (s *Service) RefreshSources() bool {
 	if s.d.Pipeline == nil || s.d.Docs == nil {
 		return false

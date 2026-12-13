@@ -62,8 +62,7 @@ def main() -> int:
             path.write_text(json.dumps(prefix,ensure_ascii=False,indent=2)+'\n')
             data = json.loads(subprocess.check_output([str(native),'-replay',str(path)],cwd=ROOT,text=True))
             state = data['state']
-            # The native replay returns every frame and all four channels in
-            # this one generation; never compare only the current albedo.
+            # The native replay returns every frame and all four channels in this one generation; never compare only the current albedo.
             frames = data['frameSHA256']
             native_steps.append({'state':state,'frames':frames})
         result['nativeSteps'] = native_steps
@@ -109,13 +108,10 @@ def main() -> int:
                         actual = request({'action':'state'})['state']
                         expected_state = copy.deepcopy(expected['state'])
                         actual_state = copy.deepcopy(actual)
-                        # Document IDs are intentionally random; entity IDs and
-                        # link topology are deterministic within each replay.
+                        # Document IDs are intentionally random; entity IDs and link topology are deterministic within each replay.
                         expected_state['document'].pop('id',None)
                         actual_state['document'].pop('id',None)
-                        # Native CLI starts from a clean in-memory document;
-                        # Web New explicitly marks its unsaved tab dirty. Both
-                        # must be dirty after the first real replay operation.
+                        # Native CLI starts from a clean in-memory document; Web New explicitly marks its unsaved tab dirty. Both must be dirty after the first real replay operation.
                         native_dirty = expected_state.pop('dirty')
                         web_dirty = actual_state.pop('dirty')
                         if web_dirty is not True or native_dirty != (count > 0):

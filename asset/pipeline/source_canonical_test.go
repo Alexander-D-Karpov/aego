@@ -301,8 +301,7 @@ func TestApplySourcesProtectsImplicitSourceMetadata(t *testing.T) {
 	}
 }
 
-// The dependent is reimported when a.txt changes. Its reference resolver can
-// update the dependent sidecar even though the caller did not edit b.txt.
+// The dependent is reimported when a.txt changes.
 type dependentMetadataImporter struct {
 	fakeImporter
 	failSource, noMetadataChange, resolved bool

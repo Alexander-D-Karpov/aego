@@ -27,7 +27,6 @@ import (
 )
 
 // Export both runtime data layouts and mount their real production artifacts.
-// The original platformer frame IDs are intentionally not rewritten.
 func TestLinkedPlatformerArtExportDesktopAndWeb(t *testing.T) {
 	p, err := project.Create(t.TempDir(), "Linked Player", false)
 	if err != nil {

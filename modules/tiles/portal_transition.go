@@ -9,8 +9,7 @@ import (
 	"aego/scene/frame"
 )
 
-// PortalTransitionHook receives successful arrivals for a project's named
-// transition styles. The destination world owns the service and its effects.
+// PortalTransitionHook receives successful arrivals for a project's named transition styles.
 type PortalTransitionHook interface {
 	OnPortalArrival(portal Portal2D)
 }
@@ -33,8 +32,7 @@ func (m *LevelManager) startArrivalEffect(portal Portal2D) {
 	}
 }
 
-// PortalFadeAlpha is the opacity of the destination fade at the current
-// unscaled time. It is independent of simulation progress.
+// PortalFadeAlpha is the opacity of the destination fade at the current unscaled time. It is independent of simulation progress.
 func (m *LevelManager) PortalFadeAlpha() float32 {
 	if m.world.Time == nil || m.fadeUntil == 0 {
 		return 0

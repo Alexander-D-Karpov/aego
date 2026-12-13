@@ -24,8 +24,7 @@ func FuzzPortableShaderParser(f *testing.F) {
 		f.Add([]byte(seed.source), []byte(seed.include))
 	}
 	f.Fuzz(func(t *testing.T, source, include []byte) {
-		// Keep random-work cost independent of the fuzz engine's corpus size.
-		// Separate unit cases exercise the larger production resource limits.
+		// Keep random-work cost independent of the fuzz engine's corpus size. Separate unit cases exercise the larger production resource limits.
 		if len(source) > 60<<10 || len(include) > 60<<10 {
 			t.Skip()
 		}

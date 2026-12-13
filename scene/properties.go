@@ -5,8 +5,7 @@ import (
 	"fmt"
 )
 
-// PropertyBinding is an asset-driven component property resolved outside the animation hot path.
-// Get/Set must reject obsolete resource generations and reacquire components via node handles, not retain pointers.
+// PropertyBinding resolves properties outside the animation loop and must reacquire stale generations on access.
 type PropertyBinding struct {
 	Key   string
 	Kind  schema.Kind
@@ -71,8 +70,7 @@ func (t *Types) RegisterProperties(component string, resolve PropertyResolver) e
 	})
 }
 
-// RegisterBoundProperties extends a registered component through the existing type
-// registry. Runtime property consumers do not know the defining module.
+// RegisterBoundProperties extends a registered component through the existing type registry.
 func (t *Types) RegisterBoundProperties(component string, resolve BoundPropertyResolver) error {
 	if t.schema.Frozen() {
 		return fmt.Errorf("property registration after schema freeze")

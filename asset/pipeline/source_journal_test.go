@@ -40,8 +40,7 @@ func recoveryTestPipeline(t *testing.T, p *project.Project) *Pipeline {
 	return pl
 }
 
-// This child executes the actual ApplySources. Its parent kills it at a
-// synchronous boundary, not after an estimated delay or a simulated error.
+// This child executes the actual ApplySources. Its parent kills it at a synchronous boundary, not after an estimated delay or a simulated error.
 func TestSourceJournalCrashWorker(t *testing.T) {
 	dir := os.Getenv("AEGO_TEST_SOURCE_JOURNAL_PROJECT")
 	if dir == "" {
@@ -114,8 +113,7 @@ func TestSourceJournalCrashWorker(t *testing.T) {
 			return
 		}
 		fmt.Fprintln(os.Stdout, "SOURCE_JOURNAL_BOUNDARY")
-		// The parent keeps stdin open until it sends SIGKILL (or the platform's
-		// equivalent). No source mutation occurs while this call is blocked.
+		// The parent keeps stdin open until it sends SIGKILL (or the platform's equivalent).
 		_, _ = io.Copy(io.Discard, os.Stdin)
 	}
 	if _, err := pl.ApplySources(edits, back); err != nil {

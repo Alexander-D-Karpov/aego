@@ -35,8 +35,7 @@ __aego_last_ci_test:
             for name in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'GNUMAKEFLAGS'):
                 env.pop(name, None)
             args = ['make', '-f', str(ROOT / 'Makefile'), 'GOOS=linux', 'GOARCH=amd64']
-            # The make database gives the expanded prerequisites from every
-            # ci: rule, including the module files. -q never runs recipes.
+            # The make database gives the expanded prerequisites from every ci: rule, including the module files. -q never runs recipes.
             database = subprocess.run(args + ['-qp', 'ci'], cwd=ROOT, env=env,
                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                       text=True, stdin=subprocess.DEVNULL, timeout=30)
@@ -48,8 +47,7 @@ __aego_last_ci_test:
             self.assertIn('site-demo-prepare-test', dependencies)
             self.assertIn('studio-web-test', dependencies)
             skipped = [arg for name in dependencies for arg in ('-o', name)]
-            # Mark every actual prerequisite old; a synthetic last prerequisite
-            # and a stub for the final guard are the only commands executed.
+            # Mark every actual prerequisite old; a synthetic last prerequisite and a stub for the final guard are the only commands executed.
             result = subprocess.run(args + ['-f', str(extra), *skipped, 'ci'], cwd=ROOT,
                                     env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                     text=True, stdin=subprocess.DEVNULL, timeout=30)

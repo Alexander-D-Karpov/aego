@@ -19,9 +19,7 @@ import (
 	"aego/engine/module"
 )
 
-// ComponentDemos inventories exactly the public component entries populated
-// from schema.Registry by components(), not functions, diagnostics or guides.
-// Field identities are full, stable docs/schema IDs (not localized labels).
+// ComponentDemos inventories exactly the public component entries populated from schema.Registry by components(), not functions, diagnostics or guides.
 func (r *Registry) ComponentDemos() []democheck.Component {
 	var out []democheck.Component
 	for _, e := range r.entries {
@@ -75,8 +73,7 @@ func (r *Registry) ComponentDemos() []democheck.Component {
 	return out
 }
 
-// CheckComponentDemos is the behavioral gate for the native/web docs test
-// harness. A nil runner fails explicitly; static existence is never coverage.
+// CheckComponentDemos is the behavioral gate for the native/web docs test harness. A nil runner fails explicitly; static existence is never coverage.
 func (r *Registry) CheckComponentDemos(ctx context.Context, runner democheck.Runner) democheck.Report {
 	var contracts []democheck.Contract
 	for _, e := range r.entries {
@@ -93,12 +90,9 @@ func (r *Registry) CheckComponentDemos(ctx context.Context, runner democheck.Run
 	return report
 }
 
-// The contract is a sidecar of the existing Try, not a new scene format. The
-// same Entry exports it to docs/native clients; prepared pixels remain .aetry.
+// The contract is a sidecar of the existing Try, not a new scene format.
 func (r *Registry) readDemoContract(e *Entry, src module.DocSource, scenePath string) {
-	// Guides may reuse a component's Try scene, script and artifacts. The
-	// behavioral sidecar belongs only to the component registry entry; a guide
-	// is not another owner and must neither attach nor reject that contract.
+	// Guides may reuse a Try scene, but the component registry entry alone owns its behavior contract.
 	if e.Component == nil {
 		return
 	}

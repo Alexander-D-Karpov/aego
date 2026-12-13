@@ -57,17 +57,14 @@ type writerLease struct {
 	expiresAt    time.Time
 }
 
-// DocumentProvider abstracts access to the currently open Art Studio documents
-// (either standalone host.Documents or the live desktop editor's artedit.Document sessions).
+// DocumentProvider abstracts access to the currently open Art Studio documents (either standalone host.Documents or the live desktop editor's artedit.Document sessions).
 
-// DocumentActivator is optionally implemented by DocumentProvider to switch
-// the active art document tab in the native editor when selected remotely.
+// DocumentActivator is optionally implemented by DocumentProvider to switch the active art document tab in the native editor when selected remotely.
 type DocumentActivator interface {
 	SetActive(key string) error
 }
 
-// ToolStateProvider is optionally implemented by DocumentProvider for
-// bidirectional synchronization of native art tools, colors, and brush flags.
+// ToolStateProvider is optionally implemented by DocumentProvider for bidirectional synchronization of native art tools, colors, and brush flags.
 type ToolStateProvider interface {
 	ReadToolState(docKey string) (ToolState, bool)
 	WriteToolState(docKey string, st ToolState) bool

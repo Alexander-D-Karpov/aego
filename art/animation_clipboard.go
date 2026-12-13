@@ -6,9 +6,7 @@ import (
 	"reflect"
 )
 
-// AnimationClipboard holds an immutable snapshot, not another live document.
-// Editing or closing the source cannot change the copied animation. New IDs are
-// allocated in the destination; source and destination never share mutable data.
+// AnimationClipboard snapshots the source so later edits or closure cannot change the copied animation.
 type AnimationClipboard struct {
 	source *state
 	frames []Frame
@@ -42,10 +40,7 @@ func (d *Document) CopyAnimation(frames []ID) (*AnimationClipboard, error) {
 	return clip, nil
 }
 
-// PasteAnimation adds an independent set of layers and frames after the given
-// frame. It preserves durations, internal cel links, groups, channels, tags and
-// slices. Existing target layers/cels are untouched. Canvas dimensions must agree
-// so importing a character never silently crops or resizes its pixels/pivot.
+// PasteAnimation inserts independent layers and linked frames into a matching canvas, preserving timing and metadata.
 func (e *Edit) PasteAnimation(ctx context.Context, clip *AnimationClipboard, after ID) ([]ID, error) {
 	if err := e.check(); err != nil {
 		return nil, err
@@ -81,8 +76,7 @@ func (e *Edit) PasteAnimation(ctx context.Context, clip *AnimationClipboard, aft
 		result = append(result, id)
 		after = id
 	}
-	// Allocate all IDs before mapping parent links; a valid file need not list a
-	// group before its children in physical storage order.
+	// Allocate all IDs before mapping parent links; a valid file need not list a group before its children in physical storage order.
 	for _, l := range src.Layers {
 		layerIDs[l.ID] = e.doc.newID()
 	}

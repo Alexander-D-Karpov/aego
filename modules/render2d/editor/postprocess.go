@@ -148,7 +148,6 @@ func (w *postInspector) Draw(ed *context.Editor, nodes []ids.NodeID, fields func
 	}
 	src, _ := d.Scene().Resolver().(postfx.MaterialSource)
 	// A material reimport can change its phase after the authored stack was saved.
-	// Let the author repair that order and keep every instance/animation ID.
 	phaseOf := func(e *postfx.Instance) (postfx.Phase, bool) {
 		desc, ok := reg.Lookup(e.TypeID)
 		if !ok {
@@ -435,8 +434,7 @@ func phaseOrderBroken(items []postfx.Instance, phaseOf func(*postfx.Instance) (p
 	return false
 }
 
-// Unavailable effects keep their serialized slot. The two known phase groups
-// each retain their previous relative order.
+// Unavailable effects keep their serialized slot. The two known phase groups each retain their previous relative order.
 func restorePhaseOrder(items []postfx.Instance, phaseOf func(*postfx.Instance) (postfx.Phase, bool)) {
 	var slots []int
 	var groups [2][]postfx.Instance

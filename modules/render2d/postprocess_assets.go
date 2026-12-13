@@ -7,8 +7,7 @@ import (
 	"fmt"
 )
 
-// PreparePostProcess validates a private editor preview's authored phases/inputs as in a game frame; the scene loader prevents stale
-// texture/material handles across reimport/restore, even for stable numeric stacks. LUTs are horizontal data strips, never atlas cells or sRGB images.
+// PreparePostProcess checks editor preview phases and inputs against the current scene resources.
 func PreparePostProcess(reg *postfx.Registry, dst *postfx.Plan, c *PostProcess, res asset.Resolver, gpuRequired bool) error {
 	src, _ := res.(postfx.MaterialSource)
 	if err := reg.BuildWithMaterials(dst, c.Enabled, c.Effects, postfx.Profile{}, src); err != nil {

@@ -88,8 +88,7 @@ func enterBlankArt(t *testing.T, ed *context.Editor, ws *workspace.Workspace, re
 	return doc, model
 }
 
-// These tests describe the desired workflow; they are deferred, not evidence
-// that this mixed tree has passed UI, CI, or real OS acceptance.
+// These tests describe the desired workflow; they are deferred, not evidence that this mixed tree has passed UI, CI, or real OS acceptance.
 func TestArtWorkspaceBlankDrawSwitchAndSaveAsAsset(t *testing.T) {
 	_, pl, ed, ws, registry := workspaceBlankFixture(t)
 	doc, model := enterBlankArt(t, ed, ws, registry)

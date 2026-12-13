@@ -13,8 +13,7 @@ import (
 	"aego/project"
 )
 
-// Normal autosave can happen while a playtest is still using its copy. It is
-// a separate source write, not a write through the isolated project's files.
+// Normal autosave can happen while a playtest is still using its copy.
 func TestIsolatedPlayAndAutosaveAreIndependent(t *testing.T) {
 	const rel = "scripts/probe/main.aes"
 	disk := []byte("package probe\n\nscript Probe {\n}\n")

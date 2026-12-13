@@ -82,9 +82,7 @@ func TestSceneViewCaptureAfterEndFrameGL(t *testing.T) {
 	}
 }
 
-// The public capture and the on-screen viewport must have the same vertical
-// orientation. Two colors catch a vertical flip that a single red object does
-// not detect; this tests the actual GL render target and after-frame readback.
+// The public capture and the on-screen viewport must have the same vertical orientation.
 func TestSceneViewCaptureOrientationMatchesDisplayGL(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -173,8 +171,7 @@ func TestSceneViewCaptureOrientationMatchesDisplayGL(t *testing.T) {
 	if err != nil || closeErr != nil {
 		t.Fatalf("decode saved Scene View: %v, %v", err, closeErr)
 	}
-	// Compare ordering to the actual presented editor frame instead of assuming
-	// a world or graphics-backend coordinate convention.
+	// Compare ordering to the actual presented editor frame instead of assuming a world or graphics-backend coordinate convention.
 	order := func(img image.Image) bool {
 		t.Helper()
 		var redY, blueY, redN, blueN int64

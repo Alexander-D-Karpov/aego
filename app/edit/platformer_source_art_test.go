@@ -30,8 +30,7 @@ func TestPlatformerEditSourceArtHeadless(t *testing.T) {
 	platformerSourceArtWorkflow(t, headless(), nil, nil, nil)
 }
 
-// Opening and the first-save prompt must not create a source or change either
-// the original image or its metadata before explicit confirmation.
+// Opening and the first-save prompt must not create a source or change either the original image or its metadata before explicit confirmation.
 func assertPlayerLinkPending(t *testing.T, s *Session, pngBefore, metaBefore []byte) {
 	t.Helper()
 	for _, check := range []struct {
@@ -53,9 +52,7 @@ func assertPlayerLinkPending(t *testing.T, s *Session, pngBefore, metaBefore []b
 	}
 }
 
-// Native callers supply real Inspector and canvas SDL interactions. This
-// shared test always uses the canonical platformer scene, imported PNG and
-// Animator, rather than replacing Player with a synthetic art-only fixture.
+// Native callers supply real Inspector and canvas SDL interactions. This shared test always uses the canonical platformer scene, imported PNG and Animator, rather than replacing Player with a synthetic art-only fixture.
 func platformerSourceArtWorkflow(t *testing.T, cfg Config, open func(*testing.T, *Session, ids.AssetID), paint func(*testing.T, *Session, string, *artedit.Document), observe func(*testing.T, *Session, string, string)) {
 	t.Helper()
 	p := platformerAuthoringProject(t)
@@ -288,8 +285,7 @@ func platformerSourceArtWorkflow(t *testing.T, cfg Config, open func(*testing.T,
 	if err := model.Session.Select("", model.Session.Frame, art.Albedo); err != nil {
 		t.Fatal(err)
 	}
-	// The existing Animator and character script must continue to reference the
-	// original PNG frame IDs, with real normals and FlipX in the draw stream.
+	// The existing Animator and character script must continue to reference the original PNG frame IDs, with real normals and FlipX in the draw stream.
 	pc := s.App.Play()
 	if err := pc.Start(sceneDoc); err != nil {
 		t.Fatal(err)
@@ -345,9 +341,7 @@ func platformerSourceArtWorkflow(t *testing.T, cfg Config, open func(*testing.T,
 		}
 	}
 	if observe != nil {
-		// Let the real Animator select the authored frame again, then hold the
-		// existing Play world while the native UI captures actual Game View
-		// pixels. Do not replace its SpriteRef, camera, transform or collider.
+		// Let the real Animator select the authored frame again, then hold the existing Play world while the native UI captures actual Game View pixels.
 		if err := inputs.Inject(0, "Move", 1); err != nil {
 			t.Fatal(err)
 		}
@@ -365,9 +359,7 @@ func platformerSourceArtWorkflow(t *testing.T, cfg Config, open func(*testing.T,
 		}
 		pc.Pause()
 		observe(t, s, panelID, "game-painted")
-		// The two current changes are albedo and emission. Undo both through
-		// the same authoring command, compare the Player's paused GPU region,
-		// then restore both before saving the intended authored source.
+		// The two current changes are albedo and emission. Undo both through the same authoring command, compare the Player's paused GPU region, then restore both before saving the intended authored source.
 		for range 2 {
 			previous = doc.WorkingPreview.Applied
 			run(command.EditUndo)

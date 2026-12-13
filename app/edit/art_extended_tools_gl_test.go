@@ -22,8 +22,7 @@ import (
 	"aego/ui/draw"
 )
 
-// This exercises the actual SDL controls and dialogs. Model reads below are
-// assertions only; drawing, layer edits, transformation and export use the UI.
+// This exercises the actual SDL controls and dialogs. Model reads below are assertions only; drawing, layer edits, transformation and export use the UI.
 func TestArtExtendedToolsNative(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -212,8 +211,7 @@ func TestArtExtendedToolsNative(t *testing.T) {
 		var field mathx.Rect
 		for _, item := range s.App.UIList().TestDrawnItems(screen, ui.Font(), current, 0, 0) {
 			r := item.Clip
-			// TextField's own clip is the real input rectangle. Pair it with
-			// the visible label above it inside the same scrollable modal body.
+			// TextField's own clip is the real input rectangle. Pair it with the visible label above it inside the same scrollable modal body.
 			if item.Text == current && visible(item) && r.H == row && r.X >= caption.Clip.X && r.X+r.W <= caption.Clip.X+caption.Clip.W && r.Y >= caption.Bounds.Y+caption.Bounds.H && r.Y+r.H <= caption.Clip.Y+caption.Clip.H && (field.H == 0 || r.Y < field.Y) {
 				field = r
 			}
@@ -251,8 +249,7 @@ func TestArtExtendedToolsNative(t *testing.T) {
 	}
 	menu := func(menuIndex, itemIndex int) {
 		t.Helper()
-		// With docked Tools: channel, palette and add-layer rows, followed
-		// by the layer rows and the compact actions menus.
+		// With docked Tools: channel, palette and add-layer rows, followed by the layer rows and the compact actions menus.
 		layers := min(8, len(model.Session.Document.Info().Layers))
 		y := props.Y + pad + float32(3+layers+menuIndex)*(row+gap)
 		x := props.X + pad + 110
@@ -434,8 +431,7 @@ func TestArtExtendedToolsNative(t *testing.T) {
 		t.Fatal("native pivot prompt did not create one reversible frame operation", pivot, ok)
 	}
 	capture("timeline-frame-pivot")
-	// The shared File > Save As shortcut must save the Art document, without
-	// silently saving or renaming the still-selected scene instead.
+	// The shared File > Save As shortcut must save the Art document, without silently saving or renaming the still-selected scene instead.
 	originalHistory := model.History.Cursor()
 	snapshot, err := model.Session.Document.Encode()
 	if err != nil {

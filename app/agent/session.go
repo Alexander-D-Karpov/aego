@@ -166,7 +166,6 @@ type PrefabHost interface {
 }
 
 // Attach makes a session over the editor's project, types and pipeline; Close leaves them open.
-// Budget caps what read commands return; zero fields mean no cap, as the CLI has it.
 type Budget struct {
 	TreeNodes   int
 	TreeDepth   int

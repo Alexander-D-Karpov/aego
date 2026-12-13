@@ -116,8 +116,7 @@ func (p *materialPreview) draw(ed *context.Editor) {
 	})
 	area := ui.Cursor().Next(size)
 	area.W = min(area.W, size)
-	// Standard/PMA previews remain transparent over checkerboard. Additive
-	// previews own an opaque backdrop so zero-coverage energy remains visible.
+	// Standard/PMA previews remain transparent over checkerboard.
 	cell := float32(12)
 	for y := float32(0); y < area.H; y += cell {
 		for x := float32(0); x < area.W; x += cell {
@@ -196,8 +195,7 @@ func (p *materialPreview) renderSurface(ed *context.Editor, size int) {
 	r := ed.Renderer
 	background := mathx.Color{}
 	if mat.Blend() == shader.BlendAdditive {
-		// Additive energy preserves existing coverage. Preview it against an
-		// opaque backdrop, not a falsely compositable alpha-zero image.
+		// Additive energy preserves existing coverage. Preview it against an opaque backdrop, not a falsely compositable alpha-zero image.
 		background = mathx.Color{R: .12, G: .12, B: .12, A: 1}
 	}
 	p.renderError = ""
@@ -246,8 +244,7 @@ func drawPostScene(r *render.Renderer, id view.ID, target *rt.Target, size int, 
 	return nil
 }
 
-// The same high-contrast scene makes channel, vignette and spatial effects
-// visible on both the material document and the Assets tile.
+// The same high-contrast scene makes channel, vignette and spatial effects visible on both the material document and the Assets tile.
 func drawPostSample(f *render.ViewFrame, white texture.Region) {
 	for j := range 4 {
 		for i := range 4 {

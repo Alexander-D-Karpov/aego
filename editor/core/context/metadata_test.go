@@ -27,8 +27,7 @@ import (
 	"aego/scene/mutate"
 )
 
-// Capture upload bytes on gpu/null; these tests prove importer/transaction and
-// resource lifetime behavior, not driver compilation or displayed pixels.
+// Capture upload bytes on gpu/null; these tests prove importer/transaction and resource lifetime behavior, not driver compilation or displayed pixels.
 type metadataDevice struct {
 	*null.Device
 	data        map[gpu.TextureHandle][]byte
@@ -523,8 +522,7 @@ func TestMetadataReloadRestoresAppliedGenerationAndInvalidatesReusedCodeRevision
 	if d.Dirty() || !bytes.Equal(saved, f.pixels(t, d)) || len(f.ed.metadata.working) != 0 {
 		t.Fatal("Reload disk cleared the journal but retained its applied working normal")
 	}
-	// Revisions are local to a Code document. Replacing the journal can reuse
-	// its counter, which must not make a pre-Reload candidate current again.
+	// Revisions are local to a Code document. Replacing the journal can reuse its counter, which must not make a pre-Reload candidate current again.
 	d.Metadata.Code = code.New([]byte("invalid old metadata"))
 	if err := f.ed.ApplyMetadataPreview(d.Asset); err != nil {
 		t.Fatal(err)

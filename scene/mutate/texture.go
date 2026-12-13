@@ -76,8 +76,7 @@ type TextureEnv struct {
 	Resolve       func(ids.AssetID) (asset.TextureSourceInfo, bool)
 }
 
-// TextureDocument is source metadata, shared by CLI/MCP and the editor's existing
-// Code journal. Neither mutable GPU resources nor pipeline locks belong here.
+// TextureDocument is source metadata, shared by CLI/MCP and the editor's existing Code journal.
 type TextureDocument struct {
 	Name string
 	doc  *asset.SourceMeta

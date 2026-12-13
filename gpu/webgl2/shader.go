@@ -59,8 +59,7 @@ func (d *Device) link(desc gpu.ShaderDesc) (js.Value, *errs.Error) {
 	return prog, nil
 }
 
-// A driver can return null before the browser delivers webglcontextlost.
-// Query only on creation failure so steady-state rendering adds no GL calls.
+// A driver can return null before the browser delivers webglcontextlost. Query only on creation failure so steady-state rendering adds no GL calls.
 func (d *Device) shaderCreationError(code errs.Code, op, label string) *errs.Error {
 	if d.call(d.f.IsContextLost).Truthy() {
 		d.markLost()

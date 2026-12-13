@@ -10,8 +10,7 @@ import (
 	"aego/scene"
 )
 
-// configureParticles owns the preview's runtime emitter binding. The source
-// document and the cached engine presets remain independent of presentation.
+// configureParticles owns the preview's runtime emitter binding.
 func (a *App) configureParticles(templateID, presetName string, preset particles.ParticleSystem2D, restart, clearRateOverride bool, spriteWidth float32) error {
 	p, o := a.data, a.options
 	refs := p.frames[a.status.Frame]
@@ -19,10 +18,7 @@ func (a *App) configureParticles(templateID, presetName string, preset particles
 	changeTemplate := a.particleDocument != p.info.ID || a.particleTemplate != templateID
 	restart = restart || changeTemplate
 	if templateID != "" {
-		// Keep the real engine preset's burst schedule, curves, materials and
-		// lifecycle. The authored flipbook replaces only its image references.
-		// Apply defaults only for a new document/template, not each edited pixel
-		// or playback frame: host-controlled preview settings stay intact.
+		// Retain the preset’s emission, curves and materials when replacing flipbook images in existing documents.
 		if changeTemplate {
 			frames := pc.Frames[:0]
 			*pc = preset
@@ -84,8 +80,7 @@ func (a *App) effectPreset(id string) (particles.ParticleSystem2D, string, error
 	return preset, template.ParticlePreset, nil
 }
 
-// Fit world-space presets with the camera, leaving their simulation units,
-// gravity and authored size curves unchanged.
+// Fit world-space presets with the camera, leaving their simulation units, gravity and authored size curves unchanged.
 func particleFitExtent(p particles.ParticleSystem2D) float32 {
 	radius := max(mathx.Abs(p.Offset.X), mathx.Abs(p.Offset.Y)) + p.Size.Y
 	switch p.Shape {
@@ -101,8 +96,7 @@ func particleFitExtent(p particles.ParticleSystem2D) float32 {
 	return max(1, radius*2.2)
 }
 
-// RestartParticles replays one-shot effects through the same CPU particle
-// service used by a game. It does not edit or reset the source document.
+// RestartParticles replays one-shot effects through the same CPU particle service used by a game.
 func (a *App) RestartParticles() error {
 	if a.closed || a.data == nil || a.options.Mode != "particles" || a.options.Paused {
 		return fmt.Errorf("particle preview is not active")
@@ -111,16 +105,11 @@ func (a *App) RestartParticles() error {
 	if p == nil {
 		return fmt.Errorf("particle preview service is unavailable")
 	}
-	// Service.target checks Scene.EffectiveEnabled before it asks for world
-	// transforms. Fresh nodes and a just-enabled emitter have not yet passed
-	// RenderPrepare, so Flush alone is insufficient and would drop this event.
-	// Resolve the private world's activation/pose without advancing simulation.
+	// Service.target checks Scene.EffectiveEnabled before it asks for world transforms.
 	a.sc.Flush()
 	a.sc.UpdateTransforms()
 	p.Restart(a.emitter)
-	// Match the existing native particle preview transport: an event-driven
-	// Dust preset has neither a continuous rate nor authored burst keys. Replay
-	// supplies its explicit input event, without rewriting the preset itself.
+	// Match the existing native particle preview transport: an event-driven Dust preset has neither a continuous rate nor authored burst keys.
 	if pc, ok := scene.Get[particles.ParticleSystem2D](a.sc, a.emitter); ok && !pc.PlayOnStart && pc.Rate == 0 && len(pc.Bursts) == 0 {
 		p.Burst(a.emitter, 8)
 	}

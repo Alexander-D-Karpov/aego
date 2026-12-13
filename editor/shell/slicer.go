@@ -81,7 +81,6 @@ func (a *App) registerSlicer() {
 		a.ctx.AssetViews = map[string]context.AssetView{}
 	}
 	// The image document provides Channels and the real pixel/lighting viewer.
-	// Its source Inspector can also delegate to this original slicing body.
 	a.ctx.DrawSpriteSlicer = a.drawSliceBody
 	if _, dup := a.ctx.AssetViews[string(asset.ArtTexture)]; !dup {
 		a.ctx.AssetViews[string(asset.ArtTexture)] = a.sliceView
@@ -265,8 +264,7 @@ func (a *App) sliceDocument(id ids.AssetID) (*document.AssetDocument, error) {
 	if err != nil {
 		return nil, err
 	}
-	// The standalone slicer uses the same source journal when the image module
-	// is absent; both entry points share the document if it is installed.
+	// The standalone slicer uses the same source journal when the image module is absent; both entry points share the document if it is installed.
 	if d.Metadata == nil {
 		d.Metadata, err = a.ctx.Docs.OpenScript(d.Path + ".meta")
 		if err != nil {
@@ -290,8 +288,7 @@ func (a *App) textureMutation(id ids.AssetID, tx mutate.Tx) error {
 		return err
 	}
 	if d.Handler == "asset.readonly" {
-		// Without an image document handler the original standalone Slice/Apply
-		// command includes import; there is no image tab with a Save command.
+		// Without an image document handler the original standalone Slice/Apply command includes import; there is no image tab with a Save command.
 		return a.ctx.SaveAsset(d)
 	}
 	return nil

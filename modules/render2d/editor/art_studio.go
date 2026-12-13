@@ -40,8 +40,7 @@ const (
 	artPolygon
 )
 
-// The panel owns only presentation. ArtBinding.Model is canonical across tabs,
-// Inspector, recovery and confirmed agent operations; pixels never live in View.
+// The panel owns only presentation. ArtBinding.Model is canonical across tabs, Inspector, recovery and confirmed agent operations; pixels never live in View.
 type artPanel struct {
 	ctx         *context.Editor
 	reg         *ext.Registry
@@ -182,8 +181,7 @@ func artHooks(r *ext.Registry) error {
 					return open(next)
 				})
 			}
-			// A first Save As must adopt the new asset, not leave an unrelated
-			// copy while the user's original drawing remains untitled.
+			// A first Save As must adopt the new asset, not leave an unrelated copy while the user's original drawing remains untitled.
 			d.Binding.Actions[document.ActionSaveAs] = func() error {
 				err := d.Binding.Save()
 				if errors.Is(err, document.ErrSavePending) {
@@ -307,8 +305,7 @@ func artHooks(r *ext.Registry) error {
 		if !entered || ed.Project == nil || ed.Pipeline == nil {
 			return
 		}
-		// Reuse an existing drawing, especially a dirty one, rather than hiding
-		// it behind a newly created blank on workspace switches.
+		// Reuse an existing drawing, especially a dirty one, rather than hiding it behind a newly created blank on workspace switches.
 		if active := docks.active; active != nil && active.model != nil && ed.Docs.AssetDocument(active.doc.Asset) == active.doc {
 			if err := open(active.doc); err != nil {
 				ed.Notify(context.LevelError, err.Error())
@@ -532,8 +529,7 @@ func (p *artPanel) askInitializeEmpty() {
 				p.report(err)
 				return
 			}
-			// Before is non-nil even for a zero-byte file. The transaction
-			// rejects a file changed while the dialog or backup was prepared.
+			// Before is non-nil even for a zero-byte file. The transaction rejects a file changed while the dialog or backup was prepared.
 			batch, err := pl.ApplySources([]pipeline.SourceEdit{{Path: doc.Path, Before: before, After: data}}, false)
 			if err != nil {
 				p.report(err)

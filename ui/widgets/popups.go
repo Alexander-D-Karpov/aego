@@ -64,8 +64,7 @@ func Combo(c *core.Context, id core.ID, r mathx.Rect, cur *int, opts []string, m
 	return changed
 }
 
-// IconOption retains a textual label alongside an icon, including when the
-// icon atlas is unavailable. The label is also used as the closed field's tip.
+// IconOption retains a textual label alongside an icon, including when the icon atlas is unavailable.
 type IconOption struct {
 	Icon  string
 	Label string

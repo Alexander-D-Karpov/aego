@@ -101,8 +101,7 @@ func TestUndoRedoSettings(t *testing.T) {
 	}
 }
 
-// Exercise the registered section codec without introducing an editor-panel
-// dependency on the concrete animation module.
+// Exercise the registered section codec without introducing an editor-panel dependency on the concrete animation module.
 func TestAnimationEventDraftUndoRedoAndValidation(t *testing.T) {
 	r := newRig(t)
 	const sectionID = "animation"

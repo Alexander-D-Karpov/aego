@@ -11,9 +11,7 @@ import (
 
 type artSelectionEdge struct{ a, b image.Point }
 
-// Coalesce adjacent boundary pixels into lines. A pathological checkerboard
-// cannot allocate unbounded UI geometry: its bounding box is shown instead,
-// with an explicit simplified-outline indication in the status bar.
+// Merge adjacent boundary pixels and show a labeled bounding box if the geometry exceeds the UI budget.
 func artSelectionOutline(sel *art.Selection) ([]artSelectionEdge, bool) {
 	if sel == nil {
 		return nil, false

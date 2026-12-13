@@ -15,8 +15,7 @@ import (
 	"time"
 )
 
-// A subprocess fixture exercises pipes, multiplexed RPC, cancellation and reap;
-// it does not need provider credentials or a model connection.
+// A subprocess fixture exercises pipes, multiplexed RPC, cancellation and reap; it does not need provider credentials or a model connection.
 func init() {
 	if os.Getenv("AEGO_CODEX_BACKEND_FIXTURE") == "" {
 		return

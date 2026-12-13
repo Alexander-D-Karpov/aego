@@ -86,8 +86,7 @@ func (s *HitstopState) OwnerBytes() int {
 	return n
 }
 
-// RestoreHitstops restores controls from the start of a recorded frame. A replay
-// starting from a new monotonic epoch keeps the remaining lifetime of each token.
+// RestoreHitstops restores controls from the start of a recorded frame.
 func (t *Time) RestoreHitstops(s HitstopState, recordedMono float64) {
 	t.hitSeq, t.hitstops = s.sequence, s.slots
 	if t.mono != recordedMono {

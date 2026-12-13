@@ -114,14 +114,12 @@ func TestCompressWebRepeatDoesNotCompressEncodingSidecars(t *testing.T) {
 	if err := os.MkdirAll(art, 0755); err != nil {
 		t.Fatal(err)
 	}
-	// A uniform atlas produces a gzip stream that can itself be compressed:
-	// this detects the actual nested .gz.gz bug, not just an extra walk.
+	// A uniform atlas produces a gzip stream that can itself be compressed: this detects the actual nested .gz.gz bug, not just an extra walk.
 	base := filepath.Join(art, "page.atlaspage")
 	if err := os.WriteFile(base, make([]byte, 1<<20), 0644); err != nil {
 		t.Fatal(err)
 	}
-	// An exporter with Brotli available may have left its own sidecar.
-	// Its opaque bytes must never be passed back to a compressor.
+	// An exporter with Brotli available may have left its own sidecar. Its opaque bytes must never be passed back to a compressor.
 	if err := os.WriteFile(base+".br", bytes.Repeat([]byte("opaque"), 4096), 0644); err != nil {
 		t.Fatal(err)
 	}

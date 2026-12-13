@@ -6,8 +6,7 @@ import (
 	"aego/gpu"
 )
 
-// TextureMetadata inspects the loaded generation's prepared artifacts. It
-// creates no GPU resources and never consults source paths or import settings.
+// TextureMetadata inspects the loaded generation's prepared artifacts. It creates no GPU resources and never consults source paths or import settings.
 func (l *Loader) TextureMetadata(id ids.AssetID) (asset.TextureMetadata, bool) {
 	if device, ok := l.dev.(gpu.ContextState); ok {
 		if generation := device.ContextGeneration(); generation != l.metadataDeviceGen {

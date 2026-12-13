@@ -211,8 +211,7 @@ func TestEditedMetadataPreviewProducesRealPlaybackWithoutPublishing(t *testing.T
 				if n := st.Ring.Read(got); n != int(art.Frames) || !st.EOF() || !equalAudioSamples(got, mem.PCM) {
 					t.Fatalf("edited stream differs from memory: frames=%d EOF=%v", n, st.EOF())
 				}
-				// Inject the private artifact into the actual audio module. No saved
-				// asset or physical audio device is involved in this headless rig.
+				// Inject the private artifact into the actual audio module. No saved asset or physical audio device is involved in this headless rig.
 				r := newRig(t)
 				resolver := &previewPauseResolver{id: id, raw: priorBytes}
 				clip, err := r.mod.Clip(resolver, id)

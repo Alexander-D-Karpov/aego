@@ -10,8 +10,7 @@ import (
 	"aego/script/bind/manifest"
 )
 
-// Public value structures already exist in the binding manifest; publishing
-// their members does not introduce a scripting type or change serialization.
+// Public value structures already exist in the binding manifest; publishing their members does not introduce a scripting type or change serialization.
 func (r *Registry) valueTypes(m *manifest.Manifest, owners map[string]string, schemas *schema.Registry) {
 	fieldDocs := map[string]string{}
 	if schemas != nil {

@@ -1,6 +1,4 @@
 // This predicate is serialized by Playwright and runs entirely in the page.
-// Inspect and pause in the same JavaScript turn: another frame between those
-// operations would make the captured image represent a different value.
 export function pauseAtMaterialFlash({ relation, threshold }) {
     if (!Number.isFinite(threshold) || !["atMost", "atLeast"].includes(relation))
         throw new Error("invalid MaterialOverride pulse sample request");

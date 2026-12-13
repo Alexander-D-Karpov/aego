@@ -22,8 +22,7 @@ import (
 	"aego/ui/core"
 )
 
-// These scenarios are deliberately retained for the deferred test pass; they
-// are not evidence that the current mixed checkout or native UI has passed.
+// These scenarios are deliberately retained for the deferred test pass; they are not evidence that the current mixed checkout or native UI has passed.
 func TestPNGOpenIsInMemoryAndFirstSaveKeepsHistoryAndIDs(t *testing.T) {
 	ed, source, frames, original := linkedArtEditor(t)
 	metaBefore, err := ed.Pipeline.SourceBytes("assets/linked.png.meta")
@@ -89,8 +88,7 @@ func TestPNGOpenIsInMemoryAndFirstSaveKeepsHistoryAndIDs(t *testing.T) {
 	}
 }
 
-// Exercises the reported sequence without touching a real project: first save
-// of an imported PNG, a later normal save, then Save As to the same source.
+// Exercises the reported sequence without touching a real project: first save of an imported PNG, a later normal save, then Save As to the same source.
 func TestPNGFirstSaveThenSaveAsCurrentSourceRequiresReplace(t *testing.T) {
 	ed, _, frames, original := linkedArtEditor(t)
 	doc, err := ed.OpenAsset(frames[1])
@@ -213,8 +211,7 @@ func TestPNGDraftNeverSubstitutesAnotherFrameForUnknownAsset(t *testing.T) {
 	}
 }
 
-// A new manager represents the next editor process after an interrupted run.
-// It shares the fixture pipeline only so the test does not alter real projects.
+// A new manager represents the next editor process after an interrupted run. It shares the fixture pipeline only so the test does not alter real projects.
 func nextPNGEditor(t *testing.T, old *context.Editor) *context.Editor {
 	t.Helper()
 	commands := command.New()
@@ -321,8 +318,7 @@ func TestPNGRecoveryAndFirstSaveRespectPendingSourceJournal(t *testing.T) {
 	if got, err := os.ReadFile(marker); err != nil || string(got) != "preserve this journal" {
 		t.Fatal("the rejected actions changed the journal", err)
 	}
-	// This test-created fixture is resolved explicitly; real recovery is never
-	// removed or applied automatically by the editor.
+	// This test-created fixture is resolved explicitly; real recovery is never removed or applied automatically by the editor.
 	if err := os.Remove(marker); err != nil {
 		t.Fatal(err)
 	}

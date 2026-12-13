@@ -78,15 +78,12 @@ func Main(mods ...sdk.Module) {
 	}
 }
 
-// StartExampleLink is the restricted OS-handler entry. It deliberately does
-// not run the general flag parser: injected quotes or extra arguments cannot
-// turn a remote link into --tool, --open, a project path or another operation.
+// StartExampleLink handles a single OS link without exposing the general command-line parser.
 func StartExampleLink(args []string) error {
 	return startExampleLink(args, "")
 }
 
-// StartCLIExampleLink keeps the CLI verb when the editor later relaunches
-// itself. Standalone editor bundles do not need a verb.
+// StartCLIExampleLink keeps the CLI verb when the editor later relaunches itself. Standalone editor bundles do not need a verb.
 func StartCLIExampleLink(args []string) error {
 	return startExampleLink(args, "edit")
 }

@@ -89,8 +89,7 @@ func TestEffectTemplatesCreateLinkedPresetWithStableFrames(t *testing.T) {
 			}
 		})
 	}
-	// Rain is a pre-existing emitter preset, not one of the eight new drawing
-	// templates. Extending authoring must not remove or reinterpret it.
+	// Rain is a pre-existing emitter preset, not one of the eight new drawing templates. Extending authoring must not remove or reinterpret it.
 	rain, err := particles.PresetSource("Rain")
 	if err != nil {
 		t.Fatal(err)

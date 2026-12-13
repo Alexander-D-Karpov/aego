@@ -63,8 +63,7 @@ func TestGuardSourceWritePropagatesWriteErrorsAndReleasesPipeline(t *testing.T) 
 	if err := pl.GuardSourceWrite(func() error { return want }); !errors.Is(err, want) {
 		t.Fatalf("write error was not preserved: %v", err)
 	}
-	// This uses the normal pipeline lock, and would deadlock if a rejected
-	// callback retained the guard.
+	// This uses the normal pipeline lock, and would deadlock if a rejected callback retained the guard.
 	if _, _, err := pl.Scan(); err != nil {
 		t.Fatalf("pipeline stayed locked after a failed save: %v", err)
 	}

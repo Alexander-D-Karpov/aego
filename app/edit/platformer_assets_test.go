@@ -28,8 +28,7 @@ import (
 	"aego/sdk"
 )
 
-// This in-process registration is the same data contract as the canonical
-// example's native/module.go; no second editor executable is needed by CI.
+// This in-process registration is the same data contract as the canonical example's native/module.go; no second editor executable is needed by CI.
 type platformerEnemyStats struct {
 	Speed    float32     `aego:"speed,min=0,max=10"`
 	Cooldown float32     `aego:"cooldown,min=0,max=5"`
@@ -137,8 +136,7 @@ func TestPlatformerMusicImportsWithoutPlaying(t *testing.T) {
 	}
 }
 
-// gpu/null proves the canonical authoring and live resource transaction. The
-// actual displayed Lit pixels are covered separately by the GL/browser route.
+// gpu/null proves the canonical authoring and live resource transaction.
 func TestPlatformerAssetSaveAndUndoDuringPlay(t *testing.T) {
 	p := platformerAuthoringProject(t)
 	s, err := Open(p, headless(), platformerAuthoringModule{})
@@ -317,8 +315,7 @@ func TestPlatformerAssetSaveAndUndoDuringPlay(t *testing.T) {
 	awaitHistory(command.EditUndo, initial, true)
 	awaitHistory(command.EditRedo, saved, false)
 
-	// Exercise the real character script and animation. Each emitted draw must
-	// use the current stable frame's own normal region, with FlipX carried once.
+	// Exercise the real character script and animation. Each emitted draw must use the current stable frame's own normal region, with FlipX carried once.
 	player := pc.Scene().Find(pc.Scene().Root(), "Player")
 	inputs := inputmodule.Of(playWorld)
 	if player.IsZero() || inputs == nil {

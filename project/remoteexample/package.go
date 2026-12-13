@@ -15,8 +15,7 @@ func BuildPackage(m Manifest, files map[string][]byte, manifestURL string, limit
 	return buildPackage(m, files, manifestURL, limits, false)
 }
 
-// BuildEditablePackage stores the entry scene last in the ZIP so a browser can
-// replace it without moving any other file's local header. Manifest order is unchanged.
+// BuildEditablePackage stores the entry scene last in the ZIP so a browser can replace it without moving any other file's local header.
 func BuildEditablePackage(m Manifest, files map[string][]byte, manifestURL string, limits Limits) (Manifest, []byte, []byte, error) {
 	return buildPackage(m, files, manifestURL, limits, true)
 }
@@ -45,8 +44,7 @@ func buildPackage(m Manifest, files map[string][]byte, manifestURL string, limit
 		hash := sha256.Sum256(files[name])
 		m.Files = append(m.Files, File{Path: name, Size: int64(len(files[name])), SHA256: hex.EncodeToString(hash[:])})
 	}
-	// Validate metadata before allocating the archive. The real digest and
-	// length are filled after deterministic ZIP serialization.
+	// Validate metadata before allocating the archive. The real digest and length are filled after deterministic ZIP serialization.
 	m.Archive.Size, m.Archive.SHA256 = 1, fmt.Sprintf("%064x", 0)
 	if err := m.Validate(manifestURL, l); err != nil {
 		return m, nil, nil, err

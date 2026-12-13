@@ -117,8 +117,7 @@ func testFile(frames ...[]byte) []byte {
 }
 
 func TestReadFramesOrderAndDurations(t *testing.T) {
-	// The nonzero new count overrides oldCount. The final frame falls back to
-	// the default 100 ms when both duration and header speed are zero.
+	// The nonzero new count overrides oldCount. The final frame falls back to the default 100 ms when both duration and header speed are zero.
 	data := testFile(testFrame(42, 1, 2, testChunk(0x2004, 1), testChunk(0x2005, 2, 3)), testFrame(0, 0, 0))
 	var calls []string
 	err := ReadFrames(data, 2, 0, func(d int) { calls = append(calls, fmt.Sprintf("frame:%d", d)) },

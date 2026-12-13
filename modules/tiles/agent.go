@@ -158,8 +158,7 @@ func (a *NavAgent2D) StepFixed(
 			if a.patrolReturning {
 				goal = goal.Add(a.PatrolOffset)
 			}
-			// Overlapping arrival radii can put both endpoints within reach.
-			// Starting a return leg here would emit Arrived every fixed tick.
+			// Overlapping arrival radii can put both endpoints within reach. Starting a return leg here would emit Arrived every fixed tick.
 			if goal.Sub(pos).Len() > a.ArrivalDistance {
 				a.patrolReturning = !a.patrolReturning
 				a.requestGoal(goal)
@@ -324,8 +323,7 @@ func (a *NavAgent2D) applyAvoidance(pos, desired mathx.Vec2, neighbors []Neighbo
 	return combined
 }
 
-// Agent queries share a fixed-tick work allowance. Direct editor and SDK
-// queries still honor the caller's own QueryProfile independently.
+// Agent queries share a fixed-tick work allowance. Direct editor and SDK queries still honor the caller's own QueryProfile independently.
 const (
 	maxAgentQueriesPerTick    = 32
 	maxAgentExpansionsPerTick = 2048

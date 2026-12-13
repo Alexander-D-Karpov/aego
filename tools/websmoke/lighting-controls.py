@@ -33,8 +33,7 @@ def configure(project, mode):
     if mode == "masks-off":
         return
 
-    # Keep the world, lamp and character material IDs and numeric bindings,
-    # including Flash. Only these temporary copies share the unlit program.
+    # Keep the world, lamp and character material IDs and numeric bindings, including Flash. Only these temporary copies share the unlit program.
     mats = project / "assets/materials"
     for name in ["world_lit", "lamp_lit"]:
         file = mats / (name + ".aemat")

@@ -20,8 +20,7 @@ import (
 	"aego/ui/widgets"
 )
 
-// Canvas presentation and input use the panel's canonical document and view;
-// they do not own a separate editing session or history.
+// Canvas presentation and input use the panel's canonical document and view; they do not own a separate editing session or history.
 func (p *artPanel) Draw(f *services.Frame, area mathx.Rect) {
 	ui, v := f.UI, p.view
 	if f.Focused && p.docks != nil {
@@ -77,8 +76,7 @@ func (p *artPanel) Draw(f *services.Frame, area mathx.Rect) {
 		widgets.LabelWrapped(ui, i18n.Tr("editor.art.png_draft_hint", "PNG is open in memory. Save to choose a linked editable source and publish the drawing; the PNG itself is not overwritten."), true)
 	}
 	row := cur.Next(0)
-	// These are fixed-size actions, not buttons stretched across a large
-	// canvas. The existing shared command/history route remains unchanged.
+	// These are fixed-size actions, not buttons stretched across a large canvas. The existing shared command/history route remains unchanged.
 	buttonW := min(row.H, max(0, (row.W-16)/5))
 	button := func(n int) mathx.Rect {
 		return mathx.Rect{X: row.X + float32(n)*(buttonW+4), Y: row.Y, W: buttonW, H: row.H}
@@ -148,9 +146,7 @@ func (p *artPanel) Draw(f *services.Frame, area mathx.Rect) {
 			ui.ReleaseMouse()
 		}
 		if ui.Primary() && editable {
-			// The shell already dispatches shared document Undo/Redo/Save and
-			// clipboard actions once, before drawing. Only hosts without its
-			// command service need the local fallback. Deselect is Art-specific.
+			// The shell already dispatches shared document Undo/Redo/Save and clipboard actions once, before drawing. Only hosts without its command service need the local fallback. Deselect is Art-specific.
 			if ui.KeyPressed(input.KeyD) {
 				p.deselect()
 			}
@@ -238,15 +234,12 @@ func (p *artPanel) Draw(f *services.Frame, area mathx.Rect) {
 	ui.TextIn(status, text, ui.Theme.TextDim, core.AlignLeft)
 }
 
-// A maximized canvas hides the separate Tools dock even though the dock still
-// belongs to the layout. Keep the inline selector available until restored.
+// A maximized canvas hides the separate Tools dock even though the dock still belongs to the layout.
 func (p *artPanel) inlineTools() bool {
 	return p.reg == nil || !p.reg.PanelVisible("art.tools") || p.reg.MaximizedPanel() == p.ID()
 }
 
-// In authoring workspaces the canvas must not recreate a panel the user has
-// closed. The inline arrangement remains available to other workspaces and
-// lightweight hosts that do not provide the dedicated Art docks.
+// In authoring workspaces the canvas must not recreate a panel the user has closed.
 func (p *artPanel) usesArtDocks() bool {
 	if p.reg == nil {
 		return false
@@ -296,12 +289,9 @@ func (p *artPanel) canvas(f *services.Frame, r mathx.Rect) {
 	if !v.viewport.Ready {
 		v.viewport.fit(r, info.Document.Canvas.Width, info.Document.Canvas.Height)
 	}
-	// Space-drag is navigation, never a pencil stroke. Keep the capture until
-	// mouse release even if Space is released first or the pointer leaves the
-	// canvas. A gesture already in progress is not silently converted to pan.
+	// Space-drag is navigation, never a pencil stroke.
 	panID := ui.ID("art.pan")
-	// A click may focus this canvas only after the current frame. Recognize
-	// Space while hovering it even on that first click, so it cannot paint.
+	// A click may focus this canvas only after the current frame. Recognize Space while hovering it even on that first click, so it cannot paint.
 	spaceHeld := ui.Input() != nil && ui.Input().KeyDown(input.KeySpace)
 	space := spaceHeld && !ui.WantsKeyboard()
 	if !f.Focused && v.panDragging {
@@ -441,8 +431,7 @@ func (p *artPanel) canvas(f *services.Frame, r mathx.Rect) {
 		v.shownOnion = v.onion
 		v.refresh = false
 	}
-	// Separate paint capture keeps Image Viewer's middle/right navigation from
-	// interpreting a left stroke as a pan. It still owns texture presentation.
+	// Separate paint capture keeps Image Viewer's middle/right navigation from interpreting a left stroke as a pan.
 	var pivot *[2]float32
 	if point, ok := info.Document.FramePivot(frame); ok {
 		value := [2]float32{float32(point.X) / float32(info.Document.Canvas.Width), float32(point.Y) / float32(info.Document.Canvas.Height)}

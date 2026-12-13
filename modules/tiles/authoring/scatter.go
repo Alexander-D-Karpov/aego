@@ -12,9 +12,7 @@ import (
 	"aego/scene/mutate"
 )
 
-// ScatterOps places linked prefab instances at cell centers. Density uses a
-// world-space field and an independent coordinate draw. A repeated stroke
-// leaves existing instances, including hand-edited transforms, alone.
+// ScatterOps places linked prefab instances at cell centers.
 func ScatterOps(ctx context.Context, sc *scene.Scene, parent scene.NodeHandle, prefab ids.AssetID, area tiles.CellRect, seed int64, rate float32, spacing int32) ([]mutate.Op, error) {
 	tm, ok := scene.Get[tiles.Tilemap2D](sc, parent)
 	width, height := int64(area.MaxX)-int64(area.MinX)+1, int64(area.MaxY)-int64(area.MinY)+1

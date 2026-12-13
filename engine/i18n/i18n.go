@@ -358,8 +358,7 @@ func (b *Bundle) Catalog(lang string) *Catalog {
 	return b.cats[lang]
 }
 
-// Translations returns loaded labels for search without switching the UI
-// language or exposing a mutable catalog. Output order is deterministic.
+// Translations returns loaded labels for search without switching the UI language or exposing a mutable catalog.
 func (b *Bundle) Translations(key string) []string {
 	b.mu.Lock()
 	defer b.mu.Unlock()

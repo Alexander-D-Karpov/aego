@@ -195,8 +195,7 @@ func askLinkedArtSource(ed *context.Editor, doc *document.AssetDocument, meta *p
 		}
 		slices.Sort(paths)
 		for _, name := range paths {
-			// Normalization of inputs must not silently change source PNGs,
-			// linked surface files, or their metadata during the transaction.
+			// Normalization of inputs must not silently change source PNGs, linked surface files, or their metadata during the transaction.
 			edits = append(edits, pipeline.SourceEdit{Path: name, Before: guards[name], After: guards[name], ReadOnlyGuard: true})
 		}
 		batch, err := pl.ApplySources(edits, false)
@@ -218,8 +217,7 @@ func askLinkedArtSource(ed *context.Editor, doc *document.AssetDocument, meta *p
 			fail(err)
 		}
 	}
-	// A path prompt renders its message on one line. Use the scrollable
-	// confirmation first so the shared-resource and metadata warning is visible.
+	// A path prompt renders its message on one line. Use the scrollable confirmation first so the shared-resource and metadata warning is visible.
 	ed.Ask(context.Question{
 		Title:   i18n.Tr("editor.art.create_linked_source", "Create linked art source"),
 		Message: i18n.Tr("editor.art.linked_source_notice", "Create an editable source for {path} and store a link in its image import metadata. Sprite and animation IDs stay the same; edits affect every consumer of this shared asset. The original PNG is preserved.", i18n.Str("path", sourcePath)),

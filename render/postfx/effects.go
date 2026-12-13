@@ -26,8 +26,7 @@ func rgb(n string, v, lo, hi float32) Field {
 }
 func slot(f Field, i, lane int) Field { f.Packed = true; f.Slot = i; f.Lane = lane; return f }
 
-// Every sample is expressed in local viewport UV. The renderer clamps to the
-// active rectangle, not to the bucket-sized backing texture.
+// Every sample is expressed in local viewport UV. The renderer clamps to the active rectangle, not to the bucket-sized backing texture.
 func effects() []Descriptor {
 	return []Descriptor{
 		{ID: BloomID, Label: "Bloom", Version: 1, Phase: SceneLinear, Alpha: OpaqueOnly, WritesAllPixels: true, PreservesOutsideAux: true, CenterAuxSample: true, AuxiliarySupport: bloomSupport, LumaThreshold: func(p [4][4]float32) float32 { return p[0][0] },

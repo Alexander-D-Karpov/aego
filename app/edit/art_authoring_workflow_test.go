@@ -29,8 +29,7 @@ func TestArtSceneAuthoringWorkflowHeadless(t *testing.T) {
 	artSceneAuthoringWorkflow(t, headless(), nil, nil)
 }
 
-// The optional input callback drives the panel in native GL tests. The default
-// path changes the same editor-owned model without claiming an OS UI test.
+// The optional input callback drives the panel in native GL tests.
 func artSceneAuthoringWorkflow(t *testing.T, cfg Config, input func(*testing.T, *Session, string, *artedit.Document), observe func(*testing.T, *Session, string, string)) {
 	t.Helper()
 	p := newProject(t)
@@ -257,8 +256,7 @@ func artSceneAuthoringWorkflow(t *testing.T, cfg Config, input func(*testing.T, 
 		t.Fatal("art editing changed scene content or the sprite reference")
 	}
 
-	// Extend the saved drawing without saving again. The existing AnimationPlayer
-	// must consume the newly prepared frame and clip through the same loader.
+	// Extend the saved drawing without saving again. The existing AnimationPlayer must consume the newly prepared frame and clip through the same loader.
 	if observe != nil {
 		observe(t, s, panelID, "scene-first-frame-before")
 	}

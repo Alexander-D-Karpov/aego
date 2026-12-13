@@ -2,8 +2,7 @@ package art
 
 import "fmt"
 
-// CellSlot includes empty cells, so an overlapping rectangular move has the
-// same semantics as cutting and pasting a range in the Layers x Frames grid.
+// CellSlot includes empty cells, so an overlapping rectangular move has the same semantics as cutting and pasting a range in the Layers x Frames grid.
 type CellSlot struct {
 	Layer   ID      `json:"layer"`
 	Frame   ID      `json:"frame"`
@@ -11,8 +10,6 @@ type CellSlot struct {
 }
 
 // TransferCels preflights every destination before altering the private edit.
-// Moving preserves Cel and Image IDs. Copying gives independent image IDs while
-// retaining links within the copied range; explicit Link retains source links.
 func (e *Edit) TransferCels(slots []CellSlot, layerOffset, frameOffset int, copyCells, linked, overwrite bool) error {
 	if err := e.check(); err != nil {
 		return err
@@ -123,9 +120,7 @@ func (e *Edit) TransferCels(slots []CellSlot, layerOffset, frameOffset int, copy
 	return nil
 }
 
-// ReorderFrames preserves stable identities and exact tag membership. Since a
-// tag is a contiguous range, a reorder that splits its members is refused rather
-// than silently including unrelated frames or dropping part of the animation.
+// ReorderFrames preserves stable identities and exact tag membership.
 func (e *Edit) ReorderFrames(order []ID) error {
 	if err := e.check(); err != nil {
 		return err

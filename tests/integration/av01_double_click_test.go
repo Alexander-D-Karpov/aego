@@ -11,9 +11,7 @@ import (
 	"aego/platform/headless"
 )
 
-// Each click hits a drawn tile via move/down/up on the real platform event
-// queue and Session.Step, without directly invoking the PNG handler or an open
-// command. The test uses the panel API only to choose fixture folders.
+// Drive rendered tiles through queued platform events and Session.Step.
 func TestAV01DoubleClickPNGInRealAssetBrowser(t *testing.T) {
 	s, ed := openEditor(t)
 	if _, ok := s.Host.Engine.Platform().(*headless.Platform); !ok {
@@ -98,9 +96,7 @@ func TestAV01DoubleClickPNGInRealAssetBrowser(t *testing.T) {
 	if ws.Focused() != tab {
 		t.Fatal("image lost keyboard focus on the frame after release")
 	}
-	// First entry to Art restores its own default Assets folder rather than the
-	// folder left in Design. Check the actual panel and folder before navigating
-	// back; a stale Design tile rect must not be mistaken for an Art tile.
+	// Verify the Art workspace’s own default Assets folder before navigating back.
 	assetsRect, assetsDrawn := ws.Tree.PanelRect(workspace.Assets)
 	if ws.Current().ID != workspace.Art || !assetsDrawn || assetsRect.W <= 0 || assetsRect.H <= 0 || ap.Folder() != "assets" {
 		t.Fatalf("unexpected Art Assets state: workspace=%s focus=%s rect=%+v drawn=%t folder=%s", ws.Current().ID, ws.Focused(), assetsRect, assetsDrawn, ap.Folder())
@@ -108,8 +104,7 @@ func TestAV01DoubleClickPNGInRealAssetBrowser(t *testing.T) {
 	if _, _, ok := ap.TileRect(id); ok {
 		t.Fatal("PNG from the Design subfolder was incorrectly drawn in the Art root folder")
 	}
-	// As in the initial setup, navigate to the fixture folder with the panel API;
-	// the subsequent selection still uses a real mouse event on the newly drawn tile.
+	// As in the initial setup, navigate to the fixture folder with the panel API; the subsequent selection still uses a real mouse event on the newly drawn tile.
 	ap.SetFolder("assets/av01")
 	for range 2 {
 		s.Step()
@@ -125,8 +120,7 @@ func TestAV01DoubleClickPNGInRealAssetBrowser(t *testing.T) {
 	if ws.Focused() != workspace.Assets || !ws.Visible(tab) || ap.Selected() != id {
 		t.Fatal("single click cannot focus Assets again after opening the image")
 	}
-	// The two workspaces remember their folders independently. Changing Design
-	// must not hide the Art tile again or replace the already-open draft.
+	// The two workspaces remember their folders independently. Changing Design must not hide the Art tile again or replace the already-open draft.
 	if !ws.Switch(workspace.Design) || !s.Step() || ap.Folder() != "assets/av01" {
 		t.Fatalf("Design did not restore its previous folder: %s", ap.Folder())
 	}

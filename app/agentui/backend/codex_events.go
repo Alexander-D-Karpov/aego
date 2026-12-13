@@ -73,8 +73,7 @@ func (c *codexConv) notification(m codexEnvelope) bool {
 		p.TurnID = p.Turn.ID
 	}
 	if m.Method == "thread/tokenUsage/updated" && (p.TurnID == "" || p.TurnID == turn || !active && p.TurnID == last) {
-		// The cached part is already included in inputTokens. Usage can arrive
-		// just after turn/completed, so retain the window for the finished turn.
+		// The cached part is already included in inputTokens.
 		c.emit(Event{Kind: EvUsage, Tokens: p.TokenUsage.Last.Input, Window: p.TokenUsage.Window, Model: model})
 		return true
 	}
@@ -157,8 +156,7 @@ func codexToolText(raw json.RawMessage) (string, bool) {
 	return text, result.IsError
 }
 
-// Server requests must receive an answer, including requests this client does
-// not support. A question waits off the reader so Stop and replies still flow.
+// Server requests must receive an answer, including requests this client does not support.
 func (c *codexConv) serverRequest(m codexEnvelope) {
 	c.mu.Lock()
 	if c.closed {

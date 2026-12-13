@@ -93,8 +93,7 @@ func (s *Service) card(header string, lines []string) pixels {
 	return raster(im)
 }
 
-// codeCard draws code as colored strokes rather than shrinking bitmap glyphs
-// into illegible noise at the 48–96px sizes of the asset browser.
+// codeCard draws code as colored strokes rather than shrinking bitmap glyphs into illegible noise at the 48–96px sizes of the asset browser.
 func codeCard(lines []string) pixels {
 	im := canvas()
 	draw.Draw(im, image.Rect(0, 0, Size, 5), image.NewUniform(accent), image.Point{}, draw.Src)

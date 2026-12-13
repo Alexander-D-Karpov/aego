@@ -43,8 +43,7 @@ func TestArtSceneAuthoringWorkflowNative(t *testing.T) {
 				t.Fatal("editor stopped before the pointer gesture")
 			}
 		}
-		// The canvas must not start a stroke while an earlier recovery awaits
-		// the user's decision, even when pointer events arrive through SDL.
+		// The canvas must not start a stroke while an earlier recovery awaits the user's decision, even when pointer events arrive through SDL.
 		model.PendingRecovery = true
 		for range 2 {
 			if !s.Step() {
@@ -65,8 +64,7 @@ func TestArtSceneAuthoringWorkflowNative(t *testing.T) {
 				t.Fatal("editor stopped after resolving recovery")
 			}
 		}
-		// A real SDL motion/down/up sequence goes through the window, docking,
-		// native panel and shared History. No synthetic model stroke is used.
+		// A real SDL motion/down/up sequence goes through the window, docking, native panel and shared History.
 		for i := range 3 {
 			if !sdl.TestPointerEvent(500, 400, i) {
 				t.Fatal("SDL rejected the pointer event")
@@ -105,8 +103,7 @@ func TestArtSceneAuthoringWorkflowNative(t *testing.T) {
 			}
 		}
 		capture("native-art")
-		// Exercise the icon-bearing tool menu through SDL too. Opening it and
-		// selecting the already active Pencil must not touch document history.
+		// Exercise the icon-bearing tool menu through SDL too. Opening it and selecting the already active Pencil must not touch document history.
 		for i := range 3 {
 			if !sdl.TestPointerEvent(100, 122, i) || !s.Step() {
 				t.Fatal("could not open the native tool menu")
@@ -124,8 +121,7 @@ func TestArtSceneAuthoringWorkflowNative(t *testing.T) {
 		if s.App.Context().UI.AnyPopup() || model.History.Cursor() != 1 {
 			t.Fatal("selecting the current tool changed the document or left the menu open")
 		}
-		// Select Eyedropper in the real tool menu, sample transparent and then
-		// painted pixels with SDL events, and inspect the actual color swatch.
+		// Select Eyedropper in the real tool menu, sample transparent and then painted pixels with SDL events, and inspect the actual color swatch.
 		for i := range 3 {
 			if !sdl.TestPointerEvent(100, 122, i) || !s.Step() {
 				t.Fatal("could not reopen the native tool menu")

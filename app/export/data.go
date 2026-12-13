@@ -214,8 +214,7 @@ func (j *job) sdlLicense() string {
 	return ""
 }
 
-// goLicense also handles distributions that install Go under <prefix>/lib/go
-// but place its license in <prefix>/share/licenses/go instead of GOROOT.
+// goLicense also handles distributions that install Go under <prefix>/lib/go but place its license in <prefix>/share/licenses/go instead of GOROOT.
 func goLicense(root string) string {
 	candidates := []string{filepath.Join(root, "LICENSE")}
 	if filepath.Base(filepath.Dir(root)) == "lib" {

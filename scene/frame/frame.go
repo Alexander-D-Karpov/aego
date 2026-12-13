@@ -112,15 +112,13 @@ func New() *Runner {
 }
 
 // ViewID is stable across transform changes, resize and target replacement.
-// A runner owns a separate output even when another world reuses its camera IDs.
 func (r *Runner) ViewID(node ids.NodeID) view.ID {
 	return view.ID{Scope: r.identity, Node: node}
 }
 
 func (r *Runner) OutputID() view.ID { return view.ID{Scope: r.identity} }
 
-// SetLightingView changes only presentation/inspection state owned by this
-// runner; it does not write to the edit scene, a prefab or a simulation keyframe.
+// SetLightingView changes only presentation/inspection state owned by this runner; it does not write to the edit scene, a prefab or a simulation keyframe.
 func (r *Runner) SetLightingView(enabled bool, debug lighting.DebugMode) {
 	r.lightingOff = !enabled
 	if debug > lighting.DebugShadows {
@@ -142,7 +140,6 @@ func (r *Runner) SetTarget(t gpu.TextureHandle, w, h int) {
 }
 
 // SetPooledTarget grants this output a dedicated attachment including bucket padding, which a full logical camera clear may initialize.
-// Arbitrary external targets do not grant such ownership implicitly.
 func (r *Runner) SetPooledTarget(t *rt.Target) {
 	if t == nil {
 		r.ClearTarget()
@@ -168,11 +165,9 @@ func (r *Runner) SetViewportSize(w, h int) {
 }
 
 // SetFixedBackdrop draws a fixed presentation surface's opaque backdrop before the world; ordinary cameras do not get one.
-// When coverage-free additive needs it, backdrop and world share a linear composite.
 func (r *Runner) SetFixedBackdrop(draw func(*render.ViewFrame)) { r.fixedBackdrop = draw }
 
-// SetPreview2DIn3D includes ordinary 2D sprites in a 3D editor preview. It
-// does not change the scene or the behaviour of runtime cameras.
+// SetPreview2DIn3D includes ordinary 2D sprites in a 3D editor preview. It does not change the scene or the behaviour of runtime cameras.
 func (r *Runner) SetPreview2DIn3D(enabled bool) { r.preview2DIn3D = enabled }
 
 func (r *Runner) Preview2DIn3D() bool { return r.preview2DIn3D }
@@ -208,8 +203,7 @@ func (r *Runner) Renderer() *render.Renderer {
 	return r.render
 }
 
-// SpriteSampler returns the cached filter override for a sprite draw. A zero
-// handle selects the renderer's default nearest sampler.
+// SpriteSampler returns the cached filter override for a sprite draw. A zero handle selects the renderer's default nearest sampler.
 func (r *Runner) SpriteSampler(filter gpu.FilterMode) gpu.SamplerHandle {
 	if r.render == nil || filter == gpu.FilterNearest {
 		return gpu.SamplerHandle{}
@@ -297,7 +291,6 @@ func (r *Runner) AddView(v view.View, order int32) {
 
 func (r *Runner) push(v view.View, order int32) {
 	// A full logical clear on the owned pool target also clears padding.
-	// Keep sub-viewports and external/shared attachments isolated, including multiple cameras on one output.
 	if (r.pooledTarget || r.scaling) && v.Target == r.target && v.TargetSubresource == (gpu.TextureSubresource{}) &&
 		v.DoClear && v.Clear.A >= 1 && v.Viewport == (mathx.Rect{W: float32(r.vpW), H: float32(r.vpH)}) {
 		v.ClearWholeTarget = true
@@ -352,8 +345,7 @@ func (r *Runner) Prepare(pixelW, pixelH int, scale float32) {
 	r.push(v, 0)
 }
 
-// PostPreview affects one presentation runner's primary output only. It is
-// never written to a component, asset, replay or the game settings.
+// PostPreview affects one presentation runner's primary output only. It is never written to a component, asset, replay or the game settings.
 type PostPreview struct {
 	Bypass   bool
 	Camera   ids.NodeID
@@ -409,7 +401,6 @@ func (r *Runner) Submit(dst *render.Renderer) {
 		owners := 0
 		var owner ids.NodeID
 		// All cameras of one output compose in linear space before one resolve, including earlier Unlit cameras when later cameras have Lit receivers.
-		// Material and painter order stay unchanged.
 		for _, other := range r.perm {
 			if r.views[other].OutputID != v.OutputID {
 				continue

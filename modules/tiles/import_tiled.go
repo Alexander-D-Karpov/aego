@@ -260,7 +260,6 @@ func ImportTiledJSON(data []byte, resolveImage func(path string) ids.AssetID) (*
 }
 
 // ImportTiledFile reads a TMX or TMJ map and its external tilesets from the project.
-// Image paths passed to resolveImage are relative to the root of files.
 func ImportTiledFile(files fs.FS, name string, resolveImage func(string) ids.AssetID) (*ImportedMap, error) {
 	if files == nil || !fs.ValidPath(name) {
 		return nil, fmt.Errorf("TIL004: invalid project map path %q", name)

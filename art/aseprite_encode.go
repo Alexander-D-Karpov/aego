@@ -9,9 +9,7 @@ import (
 	"aego/art/internal/aseprite"
 )
 
-// AsepriteExportDiagnostic describes data that a plain Aseprite interchange
-// file cannot retain. This is not a substitute for a versioned Aego metadata
-// contract and must be shown before the caller writes an interchange copy.
+// AsepriteExportDiagnostic reports data that plain Aseprite interchange cannot preserve.
 type AsepriteExportDiagnostic struct {
 	Code    string
 	Entity  ID
@@ -80,8 +78,7 @@ func (a *aseEncoder) prepare() error {
 			return fmt.Errorf("palette name is not a valid Aseprite string")
 		}
 	}
-	// The core stores siblings in their draw order but does not require children
-	// to be adjacent to their parent. Aseprite requires a depth-first sequence.
+	// The core stores siblings in their draw order but does not require children to be adjacent to their parent. Aseprite requires a depth-first sequence.
 	children := make(map[ID][]Layer)
 	for _, layer := range s.Layers {
 		if !aseStringOK(layer.Name) {
@@ -125,9 +122,7 @@ func (a *aseEncoder) prepare() error {
 			return fmt.Errorf("tag name is not a valid Aseprite string")
 		}
 	}
-	// Aseprite slices use persistent keyframes. Aego's frame-specific slices
-	// have exact-frame semantics, so writing them as persistent keys would
-	// silently change other frames. Static, uniquely named slices are safe.
+	// Persistent Aseprite slice keys would leak exact-frame slices into later frames.
 	names := make(map[string]bool)
 	for _, slice := range s.Slices {
 		if !aseStringOK(slice.Name) {

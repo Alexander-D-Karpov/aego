@@ -19,8 +19,7 @@ import (
 	"math"
 )
 
-// Dock panels follow the focused art document. All edits use that document's
-// canonical binding and history; panels never own a second document/session.
+// Dock panels follow the focused art document. All edits use that document's canonical binding and history; panels never own a second document/session.
 type artDocks struct {
 	reg                *ext.Registry
 	active             *artPanel

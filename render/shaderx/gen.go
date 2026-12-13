@@ -11,8 +11,7 @@ import (
 
 var genLoc = Loc{File: -1}
 
-// GeneratorVersion invalidates import caches when generated ABI glue changes
-// without changing a project's source or any of its includes.
+// GeneratorVersion invalidates import caches when generated ABI glue changes without changing a project's source or any of its includes.
 const GeneratorVersion = 8
 
 type builder struct {

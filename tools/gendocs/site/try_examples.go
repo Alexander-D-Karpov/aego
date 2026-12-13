@@ -102,8 +102,7 @@ func (b *builder) writeTryExamples() error {
 				Window: project.WindowSettings{Width: 960, Height: 540, Title: e.Title}}
 			files[project.FileName] = p.Encode()
 		}
-		// Archive provenance does not grant a license that the source checkout
-		// did not contain. Snapshot builds state this uncertainty explicitly.
+		// Archive provenance does not grant a license that the source checkout did not contain.
 		revision := b.opt.Commit
 		if revision == "" {
 			revision = "not provided"

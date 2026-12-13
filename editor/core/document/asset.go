@@ -36,12 +36,10 @@ type AssetDocument struct {
 	Note                 string
 	// SourceHint supplies Code view context in the current UI language.
 	SourceHint i18n.Text
-	// Transient documents have no indexed source yet. Path is a display name,
-	// not a filesystem path; their binding must provide an explicit first Save.
+	// Transient documents have no indexed source yet. Path is a display name, not a filesystem path; their binding must provide an explicit first Save.
 	Transient      bool
 	WorkingPreview MetadataPreviewState
-	// Bindings adapt an already existing structured editor without duplicating
-	// its mutable document model or introducing another tab manager.
+	// Bindings adapt an already existing structured editor without duplicating its mutable document model or introducing another tab manager.
 	Binding AssetBinding
 }
 
@@ -52,8 +50,7 @@ type MetadataPreviewState struct {
 	Error    string
 }
 
-// EditAction routes shared Edit commands to the focused structured document.
-// A missing action must not fall through to a scene behind that document.
+// EditAction routes shared Edit commands to the focused structured document. A missing action must not fall through to a scene behind that document.
 type EditAction uint8
 
 const (
@@ -78,8 +75,7 @@ type AssetBinding struct {
 	// SaveGuard snapshots owner-thread state across saves; CloseGuard is the fallback, not a filesystem CAS.
 	SaveGuard func() func() bool
 	Recovery  func() ([]byte, error)
-	// PendingRecovery is a previously saved recovery awaiting an explicit
-	// user decision. Discarding the current document must not erase it.
+	// PendingRecovery is a previously saved recovery awaiting an explicit user decision. Discarding the current document must not erase it.
 	PendingRecovery func() bool
 	PreviewRevision func() uint64
 	PreviewSource   func() []byte
@@ -87,9 +83,7 @@ type AssetBinding struct {
 	PreviewSnapshot func() ([]byte, uint64, error)
 	PreviewCurrent  func(uint64) bool
 	Dirty           func() bool
-	// BeforeSave must not write; it protects structured inputs before metadata
-	// or source buffers are saved. SaveUnchanged supports an explicit first Save
-	// for an in-memory source without falsely marking the document dirty.
+	// BeforeSave must not write; it protects structured inputs before metadata or source buffers are saved.
 	BeforeSave    func() error
 	SaveUnchanged bool
 	Save          func() error
@@ -105,8 +99,7 @@ func (b *AssetBinding) saveGuard() func() func() bool {
 	return b.CloseGuard
 }
 
-// ErrSavePending means a user decision is required and no save has completed.
-// In particular, Save All / Quit must not treat a queued path prompt as success.
+// ErrSavePending means a user decision is required and no save has completed. In particular, Save All / Quit must not treat a queued path prompt as success.
 var ErrSavePending = errors.New("save is waiting for a user decision")
 
 func (d *AssetDocument) Dirty() bool {
@@ -129,8 +122,7 @@ func (d *AssetDocument) HasVolatileHistory() bool {
 	return d.volatileHistory()
 }
 
-// A text view may save one member of an asset directly. It must not publish
-// that member while another member carries unsupported structured changes.
+// A text view may save one member of an asset directly. It must not publish that member while another member carries unsupported structured changes.
 func (m *Manager) relatedVolatile(d *ScriptDocument) bool {
 	for _, a := range m.assets {
 		if (a.Source == d || a.Metadata == d) && a.volatileDirty() {
@@ -164,9 +156,7 @@ func validProjectPath(p string) bool {
 	return p != "" && p != "." && !strings.HasPrefix(p, "/") && p != ".." && !strings.HasPrefix(p, "../") && !strings.Contains(p, ":")
 }
 
-// NewTransientAsset registers an in-memory document in the normal manager so
-// dirty state, history, close and recovery are not bypassed. It creates no
-// source or metadata file. The caller owns the binding and its Save workflow.
+// NewTransientAsset registers an in-memory document in the normal manager so dirty state, history, close and recovery are not bypassed.
 func (m *Manager) NewTransientAsset(id ids.AssetID, title, handler string, kind asset.ArtifactKind, capabilities Capabilities) (*AssetDocument, error) {
 	if m == nil || id.IsZero() || title == "" || handler == "" || !capabilities.Has(View|EditSource) || m.AssetDocument(id) != nil {
 		return nil, fmt.Errorf("invalid or already open in-memory asset document")
@@ -179,7 +169,6 @@ func (m *Manager) NewTransientAsset(id ids.AssetID, title, handler string, kind 
 }
 
 // AcquireAsset loads the shared model without activating its presentation.
-// Inspectors use it as well as OpenAsset; neither creates a private file cache.
 func (m *Manager) AcquireAsset(req AssetRequest) (*AssetDocument, error) {
 	if req.Asset.IsZero() {
 		return nil, fmt.Errorf("asset document needs a stable AssetID")

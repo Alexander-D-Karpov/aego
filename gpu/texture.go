@@ -17,8 +17,7 @@ func (f TextureFormat) StorageBytesPerPixel() int {
 	return 0
 }
 
-// UploadBytesPerPixel describes the client-memory representation. RGBA16F uses
-// four float32 values on upload/readback but stores four half-floats on the GPU.
+// UploadBytesPerPixel describes the client-memory representation.
 func (f TextureFormat) UploadBytesPerPixel() int {
 	if f == TexRGBA16F {
 		return 16

@@ -1,10 +1,8 @@
 // Forward 2D: each receiver evaluates sources with its own surface normal.
-// Normal images are linear, +Y image-up; source-local UV is image-down.
 #if AEGO_FRAGMENT && defined(AEGO_LIGHTING)
 vec3 aego_surface_normal(float strength) {
 #ifdef AEGO_MESH_SURFACE
-    // Derivatives must be evaluated before per-fragment early returns: GLSL
-    // leaves them undefined in non-uniform control flow around trim edges.
+    // Derivatives must be evaluated before per-fragment early returns: GLSL leaves them undefined in non-uniform control flow around trim edges.
     vec2 dx = dFdx(aego_surface_local_position);
     vec2 dy = dFdy(aego_surface_local_position);
     vec2 ux = dFdx(aego_local);
@@ -28,8 +26,7 @@ vec3 aego_surface_normal(float strength) {
     if (dot(n,n) < 1e-10) { n = vec3(0.0,0.0,1.0); }
     n = normalize(n);
 #ifdef AEGO_MESH_SURFACE
-    // Reconstruct the basis from actual geometry and UV. Degenerate UV has an
-    // explicit flat fallback, never a NaN or an arbitrary highlight direction.
+    // Reconstruct the basis from actual geometry and UV. Degenerate UV has an explicit flat fallback, never a NaN or an arbitrary highlight direction.
     float detUV = ux.x * uy.y - ux.y * uy.x;
     if (abs(detUV) < 1e-10) { return vec3(0.0,0.0,1.0); }
     vec2 tx = (dx * uy.y - dy * ux.y) / detUV;
@@ -42,8 +39,7 @@ vec3 aego_surface_normal(float strength) {
     mat2 basis = mat2(aego_surface_basis.xy,aego_surface_basis.zw)*mat2(tx,ty);
 #else
     mat2 basis = mat2(aego_surface_basis.xy,aego_surface_basis.zw);
-    // UV sampling is already reflected. Reflect vector orientation exactly
-    // once, independently from a reflected parent/node affine matrix.
+    // UV sampling is already reflected. Reflect vector orientation exactly once, independently from a reflected parent/node affine matrix.
     n.xy *= sign(aego_local_rect.zw - aego_local_rect.xy);
 #endif
     if (abs(determinant(basis)) < 1e-8) { return vec3(0.0,0.0,1.0); }
@@ -68,8 +64,7 @@ float aego_shadow_visibility(int i, vec2 position) {
     return visibility/9.0;
 }
 
-// A typed call fixes only per-draw control flow. All light parameters, shadow
-// and cookie samples, attenuation arithmetic and accumulation order stay live.
+// A typed call fixes only per-draw control flow.
 void aego_apply_light(int i, int lightType, bool shadowed, vec3 normal, bool receiveShadows, inout vec3 result) {
     vec4 pose = aego_light_pose[i];
     vec4 color = aego_light_color[i];
@@ -97,8 +92,7 @@ void aego_apply_light(int i, int lightType, bool shadowed, vec3 normal, bool rec
             vec2 local = vec2(dot(-delta,cone.xy),dot(-delta,vec2(-cone.y,cone.x)))/(2.0*color.w)+0.5;
             attenuation *= texture(aego_cookies,vec3(clamp(local,vec2(0.0),vec2(1.0)),cookieLayer)).r;
         }
-        // The direct term is exactly zero behind a receiver or outside its
-        // spot/cookie. Skip the PCF reads for those fragments.
+        // The direct term is exactly zero behind a receiver or outside its spot/cookie. Skip the PCF reads for those fragments.
         if (attenuation == 0.0 || dot(normal,direction) <= 0.0) { return; }
         if (receiveShadows && shadowed) { attenuation *= aego_shadow_visibility(i,aego_surface_world.xy); }
     }
@@ -119,8 +113,6 @@ vec3 aego_lighting(vec3 normal, bool receiveShadows) {
 }
 
 // Emission RGB is straight color; an emission mask is an independent scalar.
-// The source canvas, trim and atlas rectangle belong to this channel, not to
-// albedo. Coverage is applied exactly once by aego_lit, from the albedo alpha.
 vec3 aego_emission(vec3 color, float intensity) {
     vec3 value = color * max(intensity,0.0);
 #ifdef AEGO_SURFACE_CHANNELS

@@ -61,8 +61,7 @@ func pendingArtRecovery(t *testing.T) (*document.Manager, *document.AssetDocumen
 	if err != nil {
 		t.Fatal(err)
 	}
-	// A second manager represents a fresh process; the first is deliberately
-	// not closed as though it had terminated without cleanup.
+	// A second manager represents a fresh process; the first is deliberately not closed as though it had terminated without cleanup.
 	m, assetDoc, model := open()
 	if !model.PendingRecovery {
 		t.Fatal("recovery was not offered")
@@ -77,8 +76,7 @@ func TestPendingArtRecoveryCannotBeOverwrittenByNewEdits(t *testing.T) {
 	if _, err := b.Execute(context.Background(), art.Operation{Kind: "stroke", Points: []image.Point{{X: 2, Y: 2}}, Brush: art.Brush{Size: 1, Paint: art.Paint{Color: art.Color{G: 255, A: 255}}}}); err == nil {
 		t.Fatal("editing was allowed before resolving the previous recovery")
 	}
-	// A direct session caller could still dirty the model; the recovery writer
-	// itself must guard the old copy even when normal editor actions are blocked.
+	// A direct session caller could still dirty the model; the recovery writer itself must guard the old copy even when normal editor actions are blocked.
 	if _, err := b.Session.Execute(context.Background(), art.Operation{Kind: "stroke", Points: []image.Point{{X: 2, Y: 2}}, Brush: art.Brush{Size: 1, Paint: art.Paint{Color: art.Color{G: 255, A: 255}}}}); err != nil {
 		t.Fatal(err)
 	}
@@ -104,8 +102,7 @@ func TestPendingArtRecoveryCannotBeOverwrittenByNewEdits(t *testing.T) {
 
 func TestClosingOrDiscardingAnUnrelatedEditPreservesPendingArtRecovery(t *testing.T) {
 	m, d, b, file, before := pendingArtRecovery(t)
-	// Simulate an unexpected dirty session even though normal art edits are
-	// blocked, then exercise the actual Discard-on-Quit cleanup path.
+	// Simulate an unexpected dirty session even though normal art edits are blocked, then exercise the actual Discard-on-Quit cleanup path.
 	if _, err := b.Session.Execute(context.Background(), art.Operation{Kind: "stroke", Points: []image.Point{{X: 2, Y: 2}}, Brush: art.Brush{Size: 1, Paint: art.Paint{Color: art.Color{G: 255, A: 255}}}}); err != nil {
 		t.Fatal(err)
 	}

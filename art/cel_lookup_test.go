@@ -32,8 +32,7 @@ func TestCelLookupHintFollowsRangeReorder(t *testing.T) {
 	if err := e.SetPixel(cels[0], 1, 1, Paint{Color: red}, nil, false); err != nil {
 		t.Fatal(err)
 	}
-	// The most recently written cel starts at slot1. Moving slot0 over slot2
-	// puts it in slot1 and shifts the hinted cel to slot0 within this draft.
+	// The most recently written cel starts at slot1.
 	if err := e.SetPixel(cels[1], 2, 2, Paint{Color: red}, nil, false); err != nil {
 		t.Fatal(err)
 	}
@@ -57,8 +56,7 @@ func TestCelLookupHintRejectsRemovedOrTruncatedSlot(t *testing.T) {
 		if _, err := e.Pixel(cels[index], 1, 1); err != nil {
 			t.Fatal(err)
 		}
-		// First deletion replaces a still-in-range slot; the second truncates
-		// the hinted last slot. Neither may resolve to another cel or panic.
+		// First deletion replaces a still-in-range slot; the second truncates the hinted last slot. Neither may resolve to another cel or panic.
 		if err := e.DeleteFrame(frames[index]); err != nil {
 			t.Fatal(err)
 		}

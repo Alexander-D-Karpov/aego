@@ -16,8 +16,7 @@ void main() {
     straight*=params.x;
     if (params.y>0.5) { straight=straight/(vec3(1.0)+straight); }
     straight=clamp(straight,vec3(0.0),vec3(1.0));
-    // RGBA8 display outputs need explicit encoding. sRGB attachments and the
-    // browser/native presentation path perform their own single conversion.
+    // RGBA8 display outputs need explicit encoding. sRGB attachments and the browser/native presentation path perform their own single conversion.
     if (params.w>0.5) { straight=encodeSRGB(straight); }
     color=vec4(straight*coverage,coverage);
 }

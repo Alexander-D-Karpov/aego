@@ -1,9 +1,6 @@
 package art
 
-// retainedChangeBytes conservatively charges metadata and pixel storage which
-// differs between two immutable states. Imported COW tiles and deleted layers
-// must be charged too: counting only draft-owned writes lets repeated paste or
-// deletion retain an unbounded amount of pixels through Undo.
+// retainedChangeBytes charges changed metadata and pixels, including imported COW tiles and removed layers.
 func retainedChangeBytes(before, after *state) int64 {
 	estimate := func(s *state) int64 {
 		n := int64(1024 + len(s.Cels)*128 + len(s.Layers)*192 + len(s.Frames)*64 + len(s.Images)*96 + len(s.Tags)*96 + len(s.Slices)*128 + len(s.Palette)*64)

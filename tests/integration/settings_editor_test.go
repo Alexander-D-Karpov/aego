@@ -119,8 +119,7 @@ func TestAnimationSettingsEditUndoRedoAndApply(t *testing.T) {
 		t.Fatal("duplicate event names must not be saved")
 	}
 
-	// Continue through the real controls after the first Apply. Changes remain
-	// drafts until Apply, and invalid input must not overwrite the project file.
+	// Continue through the real controls after the first Apply. Changes remain drafts until Apply, and invalid input must not overwrite the project file.
 	apply := func() {
 		t.Helper()
 		click(t, s, mathx.Vec2{X: r.X + th.Padding + 45, Y: r.Y + th.Padding + th.RowHeight/2})

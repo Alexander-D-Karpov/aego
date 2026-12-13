@@ -1,5 +1,4 @@
-// Package artedit binds CPU art documents to Aego's existing document lifecycle
-// and history. The native client never creates an art.Journal.
+// Package artedit binds CPU art documents to Aego's existing document lifecycle and history. The native client never creates an art.Journal.
 package artedit
 
 import (

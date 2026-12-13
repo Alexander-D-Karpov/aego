@@ -22,8 +22,7 @@ uniform highp sampler2DArray tex9;
 #define aego_shadow_masks tex8
 #define aego_cookies tex9`
 
-// The first two fields retain the AESH3 Mesh2D normal layout. AESH4 extends it
-// with independent emission mapping and a per-batch semantic discriminator.
+// The first two fields retain the AESH3 Mesh2D normal layout.
 const SurfaceBlock = `layout(std140) uniform ub5 {
     vec4 aego_surface_normal_uv;
     vec4 aego_surface_normal_local;
@@ -53,8 +52,7 @@ func PutLightingVec4(dst []byte, offset int, value [4]float32) {
 	}
 }
 
-// LightingOffsets exposes the expected layout for CPU tests and linked GPU
-// reflection. The shader may optimize whole unused groups, but never move them.
+// LightingOffsets exposes the expected layout for CPU tests and linked GPU reflection. The shader may optimize whole unused groups, but never move them.
 var LightingOffsets = [...]struct {
 	Name   string
 	Offset int

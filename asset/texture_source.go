@@ -11,8 +11,7 @@ import (
 	"aego/format/aetext"
 )
 
-// TextureRole is authoring meaning; a height source can produce a normal
-// artifact, so source role and runtime TextureSemantic are intentionally separate.
+// TextureRole is authoring meaning; a height source can produce a normal artifact, so source role and runtime TextureSemantic are intentionally separate.
 type TextureRole string
 
 const (
@@ -34,8 +33,7 @@ type TextureSettingSpec struct {
 	Roles   []TextureRole `json:"roles,omitempty"`
 }
 
-// TextureSettings is the common Inspector/CLI/importer schema. Unknown keys
-// remain semantic data, but typed mutations only author registered settings.
+// TextureSettings is the common Inspector/CLI/importer schema. Unknown keys remain semantic data, but typed mutations only author registered settings.
 func TextureSettings() []TextureSettingSpec {
 	return []TextureSettingSpec{
 		{Name: "role", Type: "enum", Default: aetext.Ident("auto"), Choices: []string{"auto", "color", "normal", "height", "emission-rgb", "emission-mask", "cookie-mask", "data", "mask"}},
@@ -142,8 +140,7 @@ func textureProblem(field, message string) TextureSourceProblem {
 	return TextureSourceProblem{Code: "TEX001", Field: field, Message: message, Error: true}
 }
 
-// TextureChannel reads an explicit source/frame association. An explicit zero
-// disables that channel; absence is inheritance/discovery, not a zero value.
+// TextureChannel reads an explicit source/frame association.
 func TextureChannel(m *SourceMeta, frame ids.AssetID, channel string) (ids.AssetID, bool, error) {
 	if channel != "normal" && channel != "height" && channel != "emission" {
 		return ids.AssetID{}, false, fmt.Errorf("unsupported surface channel %q", channel)
@@ -252,8 +249,7 @@ func SetTextureChannel(m *SourceMeta, frame ids.AssetID, channel string, target 
 	return nil
 }
 
-// ValidateTextureSource does not require a GPU or importer. Missing explicit
-// references are diagnostics while their IDs remain valid authoring data.
+// ValidateTextureSource does not require a GPU or importer.
 func ValidateTextureSource(m *SourceMeta, name string, width, height int, resolve func(ids.AssetID) (TextureSourceInfo, bool)) []TextureSourceProblem {
 	var problems []TextureSourceProblem
 	add := func(field, msg string) { problems = append(problems, textureProblem(field, msg)) }
@@ -414,8 +410,7 @@ func ValidateTextureSource(m *SourceMeta, name string, width, height int, resolv
 	return problems
 }
 
-// TextureSource describes one stable source/frame identity without loading GPU
-// artifacts. Top-left is the source-image origin; rect is never atlas UV.
+// TextureSource describes one stable source/frame identity without loading GPU artifacts. Top-left is the source-image origin; rect is never atlas UV.
 func TextureSource(m *SourceMeta, name string, width, height int, id ids.AssetID) (TextureSourceInfo, bool) {
 	role, err := TextureRoleOf(name, m.Settings)
 	if err != nil {

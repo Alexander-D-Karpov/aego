@@ -11,7 +11,6 @@ import (
 )
 
 // Capabilities describe supported authoring operations, not file extensions.
-// In particular, viewing a PNG does not make its source pixels editable.
 type Capabilities uint8
 
 const (
@@ -38,20 +37,18 @@ func (c Capabilities) Names() []string {
 }
 
 // Handler registers a presentation; TextSource promises UTF-8 source, and Roles specialize same-kind handlers by semantic role.
-// The manager neither guesses text from bytes nor opens unregistered binaries in the code editor.
 type Handler struct {
-	ID           string
-	Name         i18n.Text
-	Icon         string
-	Kinds        []asset.ArtifactKind
-	Extensions   []string
-	Roles        []string
-	// SourceExtensionsOnly specializes a source editor without claiming every
-	// prepared resource of the same kind (for example every PNG texture).
+	ID         string
+	Name       i18n.Text
+	Icon       string
+	Kinds      []asset.ArtifactKind
+	Extensions []string
+	Roles      []string
+	// SourceExtensionsOnly specializes a source editor without claiming every prepared resource of the same kind (for example every PNG texture).
 	SourceExtensionsOnly bool
-	Capabilities Capabilities
-	TextSource   bool
-	Open         func(*AssetDocument) error
+	Capabilities         Capabilities
+	TextSource           bool
+	Open                 func(*AssetDocument) error
 }
 
 type HandlerRegistry struct{ entries []Handler }

@@ -1,5 +1,4 @@
 // Real exported Materials demo: static files only, sequential browser contexts.
-// Captures are inspected in memory; the report contains measurements, not images.
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -77,8 +76,7 @@ async function animation(page, result, label) {
         await frames(page, shots.at(-1).frame + 20);
         shots.push(await capture(page));
     }
-    // These are non-overlapped portions of the two animated sprites in the
-    // documented 1280x720 demo. The static third A sprite is outside both.
+    // These are non-overlapped portions of the two animated sprites in the documented 1280x720 demo.
     const regions = { flash: [150, 315, 100, 100], dissolve: [395, 325, 34, 110] };
     const changes = Object.fromEntries(Object.entries(regions).map(([name, rect]) => [name,
         Math.max(...shots.slice(1).map(s => changed(shots[0].image, s.image, rect)))]));

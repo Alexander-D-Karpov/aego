@@ -54,8 +54,7 @@ func TestArtCanvasDoesNotRecreateClosedAuthoringDocks(t *testing.T) {
 		}
 	}
 	for _, id := range []string{workspace.Design, workspace.Art, workspace.Animation, workspace.VFX} {
-		// A non-nil empty Slots map is required for an explicit empty layout.
-		// A nil map falls back to the panels' default slots instead.
+		// A non-nil empty Slots map is required for an explicit empty layout. A nil map falls back to the panels' default slots instead.
 		if err := w.RegisterPreset(workspace.Preset{ID: id, Explicit: true, Slots: map[string]workspace.Slot{}}); err != nil {
 			t.Fatal(err)
 		}

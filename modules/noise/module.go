@@ -141,8 +141,7 @@ func profile(l *data.Library, id ids.AssetID) (*core.Config, error) {
 	return (*core.Config)(rec.Ptr), nil
 }
 
-// The last effective profile is shared by samplers on the world thread. Reading
-// the resolved profile first also picks up inherited and live-edited fields.
+// The last effective profile is shared by samplers on the world thread.
 const samplerService = ID + ".sampler"
 
 type samplerCache struct {

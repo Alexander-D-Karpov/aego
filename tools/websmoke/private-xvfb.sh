@@ -1,7 +1,5 @@
 #!/bin/sh
 # WebGL tests use a separate X server, never the user's active desktop.
-# Firefox can lack WebGL2 in headless mode; an unavailable Xvfb is a failure,
-# not permission to omit Firefox or silently use a different rendering path.
 set -eu
 
 if [ "$#" -eq 0 ]; then

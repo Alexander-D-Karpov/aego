@@ -191,8 +191,7 @@ func (l *Launcher) Result() (string, bool) {
 	return l.result, l.result != ""
 }
 
-// ResultEntry identifies a remote manifest's entry scene. Local projects keep
-// their existing startup behavior; opening a remote project never starts Play.
+// ResultEntry identifies a remote manifest's entry scene. Local projects keep their existing startup behavior; opening a remote project never starts Play.
 func (l *Launcher) ResultEntry() (string, bool) { return l.resultEntry, l.resultRemote }
 
 func (l *Launcher) Recent() []Entry {
@@ -753,8 +752,7 @@ func (l *Launcher) location(ui *core.Context) {
 }
 
 func (l *Launcher) examplesTab(ui *core.Context) {
-	// A protocol request must show its origin immediately, even when many
-	// installed example cards would otherwise push the confirmation offscreen.
+	// A protocol request must show its origin immediately, even when many installed example cards would otherwise push the confirmation offscreen.
 	if l.remote.fromLink && (l.remote.pending != nil || l.remote.job != nil) {
 		l.remoteTab(ui)
 		return

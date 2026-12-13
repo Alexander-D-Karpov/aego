@@ -14,8 +14,7 @@ import (
 	"aego/engine/i18n"
 )
 
-// A PNG is not an Art Document. Conversion creates a separate source and does
-// not replace the original or reassign any SpriteRenderer or sliced frames.
+// A PNG is not an Art Document. Conversion creates a separate source and does not replace the original or reassign any SpriteRenderer or sliced frames.
 func canCopyPNGToArt(ed *context.Editor, doc *document.AssetDocument) bool {
 	if ed == nil || ed.Pipeline == nil || ed.Docs == nil || doc == nil || !strings.EqualFold(path.Ext(doc.Path), ".png") {
 		return false
@@ -81,8 +80,7 @@ func askPNGArtCopy(ed *context.Editor, doc *document.AssetDocument) error {
 				fail(err)
 				return
 			}
-			// Keep the original image unchanged throughout import, not just while
-			// the confirmation dialog is open.
+			// Keep the original image unchanged throughout import, not just while the confirmation dialog is open.
 			edits = append(edits, pipeline.SourceEdit{Path: doc.Path, Before: before, After: before})
 			batch, err := pl.ApplySources(edits, false)
 			if err != nil {

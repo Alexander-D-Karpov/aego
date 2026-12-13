@@ -65,8 +65,7 @@ type DataSource interface {
 	Table(id ids.AssetID) ([]byte, bool)
 }
 
-// MaterialSource is optional so resolvers for scenes without materials remain
-// valid. Runtime loaders expose only prepared definitions through this API.
+// MaterialSource is optional so resolvers for scenes without materials remain valid. Runtime loaders expose only prepared definitions through this API.
 type MaterialSource interface {
 	Material(id ids.AssetID) (*material.Material, bool)
 }
@@ -76,7 +75,6 @@ type ShaderSource interface {
 }
 
 // NormalSource optionally associates a prepared asset; an unresolved saved normal reference retains its nonzero ID.
-// Normal regions have their own atlas UV and original-canvas trim mapping; do not sample them with albedo atlas coordinates.
 type NormalSource interface {
 	NormalFor(albedo ids.AssetID) (normalID ids.AssetID, region texture.Region, ok bool)
 }
@@ -92,8 +90,7 @@ type TextureMetadataSource interface {
 	TextureMetadata(ids.AssetID) (TextureMetadata, bool)
 }
 
-// EmissionSource exposes prepared independent region mappings. A nonzero ID
-// survives a missing source; callers use uniform emission as the fallback.
+// EmissionSource exposes prepared independent region mappings.
 type EmissionSource interface {
 	EmissionFor(albedo ids.AssetID) (ids.AssetID, texture.Emission, bool)
 }
@@ -103,7 +100,6 @@ type TileSetSource interface {
 }
 
 // SceneReadSource captures an indexed, prepared artifact on the owner thread.
-// The returned reader may run on a worker without touching the loader caches.
 type SceneReadSource interface {
 	PrepareSceneRead(ids.AssetID) (func() ([]byte, error), error)
 }

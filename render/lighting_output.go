@@ -260,7 +260,6 @@ func (r *Renderer) resolveLighting(f *ViewFrame) {
 	defer func() { r.stats.LightingResolveNS += uint64(time.Since(start)) }()
 	o.pending = false
 	// A driver can lose its context inside the preceding sprite/material pass.
-	// A fresh frame will produce this logical output after restoration.
 	if r.contextLost() {
 		return
 	}
@@ -281,8 +280,7 @@ func (r *Renderer) resolveLighting(f *ViewFrame) {
 		}
 		return
 	}
-	// A display RGBA image cannot represent background-independent emitted
-	// energy with zero coverage. Keep it linear until its final opaque composite.
+	// A display RGBA image cannot represent background-independent emitted energy with zero coverage.
 	if o.additive && !o.opaque && !(f.postProcess != nil && o.fxOpaque) {
 		r.lightingFailure(fmt.Errorf("LGT008: transparent display output with Additive needs a linear RGBA16F intermediate or an opaque background before resolve"))
 		return

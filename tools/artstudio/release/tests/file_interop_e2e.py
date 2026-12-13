@@ -24,9 +24,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-# Keep the native producer's source inventory valid without excluding files:
-# this interpreter imports browser_context, and child snapshot interpreters
-# import worktree_manifest. Existing bytecode remains visible to the guard.
+# Keep the native producer's source inventory valid without excluding files: this interpreter imports browser_context, and child snapshot interpreters import worktree_manifest.
 sys.dont_write_bytecode = True
 os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
 
@@ -41,8 +39,7 @@ def digest(data):
 
 
 def read_state(page):
-    # aegoArt.hash(frameID, channel) is the shared Go Document.Render hash,
-    # including every frame even when another frame is currently selected.
+    # aegoArt.hash(frameID, channel) is the shared Go Document.Render hash, including every frame even when another frame is currently selected.
     return page.evaluate('''async () => {
         const result=JSON.parse(aegoArt.request('{"action":"state"}'));
         if(result.error)throw new Error(result.error);
@@ -241,8 +238,7 @@ def main():
                 finally:
                     browsers.close()
                     (directory/'browser.json').write_text(json.dumps(browser_report,indent=2)+'\n')
-                # Only the normal local-file return is installed in a disposable
-                # copy. Original .meta and scene bytes are copied verbatim.
+                # Only the normal local-file return is installed in a disposable copy. Original .meta and scene bytes are copied verbatim.
                 shutil.copytree(producer/'project',directory/'project')
                 (directory/'project'/witness['sourcePath']).write_bytes((directory/'browser-return.aeart').read_bytes())
                 environment=os.environ.copy()
@@ -284,8 +280,7 @@ def main():
                     try:
                         server.wait(timeout=10)
                     except subprocess.TimeoutExpired:
-                        # Stop only this Popen child; never use broad process
-                        # names or unrelated PIDs from another namespace.
+                        # Stop only this Popen child; never use broad process names or unrelated PIDs from another namespace.
                         report['ownedServer']['forcedStop']=True
                         server.kill()
                         server.wait(timeout=10)

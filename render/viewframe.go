@@ -122,8 +122,7 @@ func (f *ViewFrame) End() {
 	r.resolveLighting(f)
 }
 
-// Lighting supplies presentation descriptors for this view. It must precede
-// drawable submission and remains borrowed until End returns.
+// Lighting supplies presentation descriptors for this view. It must precede drawable submission and remains borrowed until End returns.
 func (f *ViewFrame) Lighting(input *lighting.Input) error {
 	f.lighting = input
 	f.trackResolveBounds = f.submission == 0 && input != nil && !input.Disabled && f.r.caps.ESSL && !f.r.customPasses && f.view.Target.IsZero() && !f.view.Is3D() && f.view.DoClear && f.view.Clear.A == 1 && !f.view.DeferResolve

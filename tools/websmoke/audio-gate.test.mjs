@@ -1,5 +1,4 @@
-// Run the real browser-audio gate with a deterministic fake page. This checks
-// policy only; it does not replace the actual browser/audio smoke tests.
+// Run the real browser-audio gate with a deterministic fake page. This checks policy only; it does not replace the actual browser/audio smoke tests.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {test} from 'node:test';

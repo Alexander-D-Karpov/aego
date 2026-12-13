@@ -1,5 +1,4 @@
 # Use directly, or include in the repository's existing Makefile after review.
-# This does not replace Aego's Makefile or install another CI provider.
 ARTSTUDIO_OUT ?= .cache/artstudio-release
 ARTSTUDIO_ID ?= local
 ARTSTUDIO_APP_ORIGIN ?= http://127.0.0.1:8097

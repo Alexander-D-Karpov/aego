@@ -1,12 +1,9 @@
-// Package docicons holds the built-in documentation icon policy at the
-// application composition boundary. Modules and editor panels do not depend on
-// this policy; it is supplied to the documentation registry by the host.
+// Package docicons holds the built-in documentation icon policy at the application composition boundary.
 package docicons
 
 import "maps"
 
-// These maps mirror tools/gendocs/site/icons.go; the parity test checks every
-// key and value, including module-owned guides, API packages and settings.
+// These maps mirror tools/gendocs/site/icons.go; the parity test checks every key and value, including module-owned guides, API packages and settings.
 var taskIcons = map[string]string{
 	"install": "file.download", "quickstart": "doc.project", "platformer": "doc.tutorial",
 	"platformer-effects": "render2d.point_light", "credits": "help.about", "recipes": "doc.recipe",

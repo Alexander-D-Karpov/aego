@@ -77,8 +77,7 @@ func acquireIndexLock(dir string) (func(), bool) {
 			info, statErr := f.Stat()
 			closeErr := f.Close()
 			if writeErr != nil || statErr != nil || closeErr != nil {
-				// A partially written lock is not proof of ownership and may need
-				// manual inspection; never remove an unknown replacement here.
+				// A partially written lock is not proof of ownership and may need manual inspection; never remove an unknown replacement here.
 				return func() {}, false
 			}
 			retained = true
@@ -92,8 +91,7 @@ func acquireIndexLock(dir string) (func(), bool) {
 			}, true
 		}
 		if !os.IsExist(err) {
-			// Failure to create a lock is not ownership. In particular, recovery
-			// must never write sources while another owner may be active.
+			// Failure to create a lock is not ownership. In particular, recovery must never write sources while another owner may be active.
 			return func() {}, false
 		}
 		info, data, stale := staleLock(path)
@@ -123,8 +121,7 @@ func staleLock(path string) (os.FileInfo, []byte, bool) {
 	pid, host, _ := strings.Cut(strings.TrimSpace(string(data)), "\n")
 	n, err := strconv.Atoi(strings.TrimSpace(pid))
 	if err != nil || n <= 0 {
-		// Another process may have created this file but not yet written its
-		// PID. An invalid or partial lock must not be assumed stale.
+		// Another process may have created this file but not yet written its PID. An invalid or partial lock must not be assumed stale.
 		return nil, nil, false
 	}
 	me, _ := os.Hostname()
@@ -134,8 +131,7 @@ func staleLock(path string) (os.FileInfo, []byte, bool) {
 	return info, data, n != os.Getpid() && !processAlive(n)
 }
 
-// The inode and byte checks are best-effort protection against replacing an
-// active lock. The final remove is not an atomic compare-and-delete.
+// The inode and byte checks are best-effort protection against replacing an active lock.
 func removeUnchangedLock(path string, expected os.FileInfo, data []byte) bool {
 	info, err := os.Lstat(path)
 	if err != nil || !info.Mode().IsRegular() || !os.SameFile(expected, info) {

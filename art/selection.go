@@ -8,7 +8,6 @@ import (
 )
 
 // Selection is a canvas-space mask, independent of the document's pixels.
-// A nil selection means unrestricted; an allocated empty mask means no pixels.
 type Selection struct {
 	Width, Height int
 	bits          []uint64
@@ -85,9 +84,7 @@ func LassoSelection(w, h int, points []image.Point) (*Selection, error) {
 			return nil, ErrLimit
 		}
 	}
-	// Scanline crossings preserve the same even/odd rule at pixel centers as
-	// the point-in-polygon test, without retesting every edge for every pixel.
-	// This matters for pointer lassos on large canvases.
+	// Scanline crossings preserve the same even/odd rule at pixel centers as the point-in-polygon test, without retesting every edge for every pixel.
 	crossings := make([]float64, 0, len(points))
 	for y := 0; y < h; y++ {
 		crossings = crossings[:0]

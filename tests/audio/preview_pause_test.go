@@ -15,8 +15,7 @@ import (
 	audiomod "aego/modules/audio"
 )
 
-// The embedded Resolver methods are not used by audio.Module. Audio provides
-// only the immutable synthetic artifact for this test.
+// The embedded Resolver methods are not used by audio.Module. Audio provides only the immutable synthetic artifact for this test.
 type previewPauseResolver struct {
 	asset.Resolver
 	id  ids.AssetID

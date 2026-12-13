@@ -58,8 +58,7 @@ func artSampleOperation(tool int) (string, []image.Point, bool) {
 	}
 }
 
-// Generate an example with the actual Core operations in a small, private
-// document. The active layer, selection, pixels and Undo history are untouched.
+// Generate an example with the actual Core operations in a small, private document.
 func artRenderToolSample(s *art.Session, brush art.Brush, tool int, filled bool) (*image.NRGBA, error) {
 	kind, points, ok := artSampleOperation(tool)
 	if !ok {
@@ -87,8 +86,7 @@ func artRenderToolSample(s *art.Session, brush art.Brush, tool int, filled bool)
 	}
 	cel := info.Cels[0].ID
 	if tool == 1 {
-		// Erasing transparent pixels is invisible, so show it on a neutral
-		// opaque sample; the checkerboard behind the sample reveals the result.
+		// Erasing transparent pixels is invisible, so show it on a neutral opaque sample; the checkerboard behind the sample reveals the result.
 		if err := edit.Fill(context.Background(), cel, 0, 0, 0, art.Paint{Color: art.Color{R: 112, G: 146, B: 184, A: 255}}, nil, true); err != nil {
 			return nil, err
 		}

@@ -71,8 +71,7 @@ func TestPakBuildReadAndCorruptRejection(t *testing.T) {
 	}
 }
 
-// Keep closed handles reachable as a paused editor or rewind history can do.
-// Releasing them must drop both the archive and the decoded entry.
+// Keep closed handles reachable as a paused editor or rewind history can do. Releasing them must drop both the archive and the decoded entry.
 func TestReleasedLevelHandlesDropArchive(t *testing.T) {
 	core, err := Build([]InputFile{{Path: "shared", Data: []byte("shared material")}})
 	if err != nil {

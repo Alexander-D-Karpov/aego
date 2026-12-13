@@ -480,9 +480,7 @@ func (a *App) closeActive() error {
 			if close, ok := panel.(workspace.Closer); ok {
 				close.RequestClose()
 			} else {
-				// Persistent views such as the table editor can be hidden without
-				// discarding their shared document. Never close the active scene
-				// in response to Ctrl+W in another asset's editor.
+				// Persistent views such as the table editor can be hidden without discarding their shared document. Never close the active scene in response to Ctrl+W in another asset's editor.
 				if a.ws.Visible(a.ws.Focused()) {
 					a.ws.Toggle(a.ws.Focused())
 				}

@@ -175,8 +175,7 @@ func TestTileNavigationResolvesWalkableAlternativeAndRemap(t *testing.T) {
 	}
 }
 
-// Queries share a warmed 256x256 grid. A wall across the middle has a
-// four-cell opening; each start and goal lie on opposite sides of it.
+// Queries share a warmed 256x256 grid. A wall across the middle has a four-cell opening; each start and goal lie on opposite sides of it.
 func BenchmarkNavGridHundredQueries(b *testing.B) {
 	g := NewNavGrid2D(DefaultGridSpec(), CellRect{MaxX: 255, MaxY: 255})
 	for y := int32(0); y < 256; y++ {

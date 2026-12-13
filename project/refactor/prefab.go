@@ -87,8 +87,7 @@ func Locate(s *scene.Scene, node ids.NodeID, key prefab.Key) (scene.NodeHandle, 
 	return root, pi, key, nil
 }
 
-// keepAddedIDs maps newly inherited keys back to the nodes that already exist
-// in the edited scene. A placed prefab has its own map of descendant identities.
+// keepAddedIDs maps newly inherited keys back to the nodes that already exist in the edited scene.
 func keepAddedIDs(b *baker, owner ids.AssetID, additions []prefab.NodeAdd, keep map[prefab.Key]ids.NodeID) error {
 	model, _ := b.Prefab(owner)
 	result, _, err := prefab.Expand(b, model, nil)
@@ -140,8 +139,7 @@ func PlanApply(s *scene.Scene, lib *sceneio.Library, c PrefabChange) (*ApplyPlan
 	if err != nil {
 		return nil, err
 	}
-	// A node-level edit to a newly placed instance applies its placement to
-	// the containing prefab. Property edits still address the instance itself.
+	// A node-level edit to a newly placed instance applies its placement to the containing prefab.
 	if c.Level == prefab.LevelNode && c.Key == "" && s.ID(root) == c.Node {
 		if outer, owner, ok := sceneio.OwnerRoot(s, s.Parent(root)); ok && !owner.Missing {
 			if _, inherited := owner.Keys[c.Node]; !inherited {
@@ -287,7 +285,6 @@ func ApplyPrefab(doc *mutate.Document, lib *sceneio.Library, src refs.Source, c 
 	for i, id := range others {
 		res.Inverse.Ops[n-2-i].Fragment = string(blocks[id])
 		// Newly inherited descendants acquire scene IDs on their first expansion.
-		// Replay the published mapping to keep references stable across Redo.
 		res.Redo.Ops[i+1].Fragment = string(sceneio.SaveSubtreeWith(doc.Scene, doc.Scene.Handle(id), lib))
 	}
 	return &PrefabResult{Edits: edits, Result: res}, nil

@@ -62,8 +62,7 @@ func (p *shadowResourcePreview) syncChoices(s *scene.Scene) {
 			p.choices[i] = choice
 		}
 	}
-	// Show the layer only for names that collide. Keep ordinary names legible
-	// in a narrow Inspector and restore short labels when a light disappears.
+	// Show the layer only for names that collide. Keep ordinary names legible in a narrow Inspector and restore short labels when a light disappears.
 	for i := range p.layers {
 		choice := p.choices[i]
 		if choice.name == "" {
@@ -103,7 +102,6 @@ func (p *shadowResourcePreview) draw(ed *context.Editor) {
 		p.index, p.light = 0, ids.NodeID{}
 	}
 	// The renderer can reorder layers as lights enter or leave the view.
-	// Selection is a stable light ID. The widgets receive its current index.
 	var activeScene *scene.Scene
 	if ed.Docs != nil && ed.Doc() != nil {
 		activeScene = ed.Doc().Scene()
@@ -133,8 +131,7 @@ func (p *shadowResourcePreview) draw(ed *context.Editor) {
 		if p.target != target || p.output != id || p.light != light || ed.SceneLighting.LightingOutput() != id {
 			return
 		}
-		// Layers can be reused between the UI and render phases. Resolve the
-		// stable light ID again instead of previewing another light's old slot.
+		// Layers can be reused between the UI and render phases.
 		var storage [lighting.MaxShadows]render.ShadowInfo
 		layer := -1
 		for _, info := range r.LightingShadowLayers(id, storage[:0]) {

@@ -81,8 +81,7 @@ func (p *Panel) Provider() string {
 	return ""
 }
 
-// SelectProvider starts an independent conversation while preserving saved logs.
-// A running turn must finish or be stopped before switching.
+// SelectProvider starts an independent conversation while preserving saved logs. A running turn must finish or be stopped before switching.
 func (p *Panel) SelectProvider(provider string) error {
 	h, ok := p.d.Host.(agentui.ProviderHost)
 	if !ok || providerLabel(provider) == "" {

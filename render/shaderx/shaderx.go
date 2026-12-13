@@ -13,8 +13,7 @@ const (
 	Header        = "#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\n"
 )
 
-// The profile is deliberately conservative. The reference compiler validates
-// every generated stage and variant after these portable-surface diagnostics.
+// The profile is deliberately conservative. The reference compiler validates every generated stage and variant after these portable-surface diagnostics.
 func unsupportedToken(s string) bool {
 	switch s {
 	case "texture2D", "texture1D", "texture1DProj", "texture2DRect", "textureQueryLevels", "textureQueryLod",

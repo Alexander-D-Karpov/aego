@@ -6,8 +6,7 @@ package sdl
 #include <SDL3/SDL.h>
 #include <stdlib.h>
 
-// SDL_Event is a union. Clear the whole object, including fields of the
-// selected event variant, before pushing a synthetic event.
+// Clear the entire SDL_Event union before pushing a synthetic event.
 static float test_pointer_x, test_pointer_y;
 static bool push_pointer(float x,float y,int kind,int button) {
 	SDL_Event e;
@@ -52,8 +51,7 @@ static bool push_wheel(float x, float y, float steps) {
 	e.wheel.y = steps;
 	return SDL_PushEvent(&e);
 }
-// SDL3's text event holds a pointer. Keep storage alive until the test drives
-// the next event loop step; tests push one text event at a time.
+// Keep the SDL3 text pointer alive until the next event loop step.
 static char test_text[256];
 static bool push_text(const char *text) {
 	SDL_Event e;

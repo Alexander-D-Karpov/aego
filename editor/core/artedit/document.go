@@ -15,9 +15,7 @@ import (
 	"aego/engine/i18n"
 )
 
-// Document is owned by AssetBinding.Model. View panels, Inspector and agents
-// resolve this same object, including unsaved pixels, instead of reopening disk.
-// Session and History calls are serialized on Aego's UI/mutation thread.
+// Document shares the open AssetBinding model and its dirty pixels through UI-thread Session and History operations.
 type Document struct {
 	Asset                               *document.AssetDocument
 	Session                             *art.Session
@@ -53,9 +51,7 @@ func Bind(m *document.Manager, d *document.AssetDocument) (*Document, error) {
 	return bindPixels(m, d, source, pixels, "", nil)
 }
 
-// BindImported takes ownership of pixels, including on error. The original
-// source is only a baseline for recovery/conflict checks, never a save target.
-// inputHash covers all importer inputs; verify guards them before recovery.
+// BindImported takes pixel ownership even on failure and guards recovery against changes to any importer input.
 func BindImported(m *document.Manager, d *document.AssetDocument, pixels *art.Document, expected []byte, inputHash string, verify func() error) (*Document, error) {
 	if pixels == nil {
 		return nil, fmt.Errorf("art: imported pixels are required")
@@ -79,9 +75,7 @@ func BindImported(m *document.Manager, d *document.AssetDocument, pixels *art.Do
 	return bindPixels(m, d, source, pixels, inputHash, verify)
 }
 
-// BindNew takes ownership of an in-memory document. Its stable recovery key
-// and read-only validation belong to the host; there is no disk source to read
-// or overwrite before an explicit first Save.
+// BindNew takes ownership of an unsaved document with host-provided recovery identity and validation.
 func BindNew(m *document.Manager, d *document.AssetDocument, pixels *art.Document, recoveryKey string, verify func() error) (*Document, error) {
 	if pixels == nil {
 		return nil, fmt.Errorf("art: new pixels are required")
@@ -182,8 +176,6 @@ func (b *Document) guardClose(saveMark bool) func() bool {
 }
 
 // RebindSaved moves the same session and history to a newly published source.
-// It does not write or remove any file. Callers retain the old binding if any
-// guard fails, even if the preceding transaction already published a copy.
 func (b *Document) RebindSaved(dst *document.AssetDocument, snapshot *art.Snapshot) error {
 	if b.closed || !b.Draft || b.PendingRecovery || b.Session.Info().Gesture || dst == nil || b.manager.AssetDocument(dst.Asset) != dst || dst.Binding.Model != nil || !dst.Capabilities.Has(document.EditSource) {
 		return fmt.Errorf("art: cannot transfer the imported drawing to this source")
@@ -261,10 +253,7 @@ func (b *Document) install(d *art.Document, dirty bool) error {
 		return err
 	}
 	if b.Session != nil {
-		// Recovery replaces the pixel document, not the user's navigation.
-		// A layer or frame may legitimately have been deleted in the recovered
-		// copy; retain each still-valid selection independently and otherwise
-		// keep the new session's safe default.
+		// Keep each valid selection after recovery and use session defaults for deleted layers and frames.
 		_ = s.Select(b.Session.Layer, "", "")
 		_ = s.Select("", b.Session.Frame, "")
 		_ = s.Select("", "", b.Session.Channel)
@@ -299,8 +288,7 @@ func (b *Document) checkEdit() error {
 	return nil
 }
 
-// CheckDraftInputs is read-only. It allows other authoring workflows to reject
-// a draft whose original image, slicing or surface inputs have changed.
+// CheckDraftInputs is read-only. It allows other authoring workflows to reject a draft whose original image, slicing or surface inputs have changed.
 func (b *Document) CheckDraftInputs() error {
 	if b.closed {
 		return art.ErrClosed
@@ -378,8 +366,7 @@ func (b *Document) Execute(ctx context.Context, op art.Operation) (art.ID, error
 	return b.Session.Execute(ctx, op)
 }
 
-// Proposal is prepared without mutation. Accept must be routed through the
-// existing confirmation/Mutation Service; it is not an implicit auto-approval.
+// Proposal is prepared without mutation. Accept must be routed through the existing confirmation/Mutation Service; it is not an implicit auto-approval.
 type Proposal struct {
 	owner    *Document
 	change   *art.Change

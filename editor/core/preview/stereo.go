@@ -138,8 +138,7 @@ func (s *Service) StereoPeaksWindow(id ids.AssetID, start, end int64, cols int) 
 	return s.channelPeaksWindow(id, start, end, cols, 2)
 }
 
-// MonoPeaksWindow is the equivalent bounded imported-artifact view for a mono
-// document. It does not change the compact Inspector's existing peak cache.
+// MonoPeaksWindow is the equivalent bounded imported-artifact view for a mono document.
 func (s *Service) MonoPeaksWindow(id ids.AssetID, start, end int64, cols int) ([]float32, bool) {
 	return s.channelPeaksWindow(id, start, end, cols, 1)
 }
@@ -239,9 +238,7 @@ func wavePeakColumns(pyramid audioedit.Pyramid, start, end int64, cols, channels
 	span := end - start
 	width := int64(cols)
 	whole, remainder := span/width, span%width
-	// Calculate pixel boundaries without multiplying the entire frame span by
-	// the column number. That also preserves a partial first/last bucket in
-	// its actual position, rather than stretching both buckets equally.
+	// Calculate pixel boundaries without multiplying the entire frame span by the column number.
 	offset := func(col int64) int64 {
 		return whole*col + remainder*col/width
 	}

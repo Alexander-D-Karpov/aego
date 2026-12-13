@@ -20,8 +20,7 @@ var preparedFixtures embed.FS
 func RunSurfaceResources(g *Rig, report *Report) {
 	RunEmissionChannels(g, report)
 	report.Case("normal-own-atlas-region-trim-and-frame-mapping", func() error {
-		// An unrelated island intentionally surrounds the normal. Sampling the
-		// albedo UV or reading past the normal rectangle gives a distinct normal.
+		// An unrelated island intentionally surrounds the normal.
 		pixels := make([]byte, 16*8*4)
 		for y := 0; y < 8; y++ {
 			for x := 0; x < 16; x++ {

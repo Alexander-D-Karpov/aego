@@ -9,8 +9,7 @@ import (
 	"aego/render/text"
 )
 
-// TestDrawnItem identifies a rendered label or texture and its effective clip
-// in the native GUI acceptance tests. Coordinates are logical window pixels.
+// TestDrawnItem identifies a rendered label or texture and its effective clip in the native GUI acceptance tests.
 type TestDrawnItem struct {
 	Text         string
 	Bounds, Clip mathx.Rect

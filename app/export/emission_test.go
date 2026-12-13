@@ -62,8 +62,7 @@ func TestEmissionExportAcceptsTypedAtlasAndBlocksUnresolvedCurrentReferences(t *
 			t.Fatalf("%s exported missing emission: %+v", profile, ds)
 		}
 	}
-	// Independent sprite channel references are strict too, even with no explicit
-	// material map. Editing keeps the saved ID; export cannot hide missing source.
+	// Independent sprite channel references are strict too, even with no explicit material map. Editing keeps the saved ID; export cannot hide missing source.
 	writeMaterialExportSource(t, p.Root, "assets/lit.aemat", fmt.Sprintf(`material version=1 shader=asset(%q) {}`, asset.BuiltinShaderLit.String()))
 	am.Settings["emission"] = aetext.AssetRef(missing.String())
 	if err := pl.SetSettings(albedo, am.Settings); err != nil {

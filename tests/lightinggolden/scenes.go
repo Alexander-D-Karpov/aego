@@ -34,8 +34,7 @@ func (g *Rig) imageCase(report *Report, name string, in lighting.Input, surface 
 	})
 }
 
-// Run exercises the same GPU commands and independently computed image on both
-// real drivers. Context loss is added by the browser harness, not simulated here.
+// Run exercises the same GPU commands and independently computed image on both real drivers.
 func Run(g *Rig, report *Report) {
 	for _, entry := range []struct {
 		name string
@@ -82,9 +81,7 @@ func Run(g *Rig, report *Report) {
 		{"rotation", [4]float32{0, 1, -1, 0}, false, false},
 		{"negative-scale", [4]float32{-1, 0, 0, 1}, false, false},
 		{"nonuniform-scale", [4]float32{.75, 0, 0, 1.25}, false, false},
-		// Exact binary coordinates, with pixel centers > 0.068 pixels from
-		// edges, keep this a lighting test instead of testing implementation-
-		// dependent subpixel raster rounding on almost-on-edge samples.
+		// Exact binary coordinates, with pixel centers > 0.068 pixels from edges, keep this a lighting test instead of testing implementation- dependent subpixel raster rounding on almost-on-edge samples.
 		{"parent-shear-reflection", [4]float32{-.75, .125, .25, .875}, false, false},
 		{"reflection-and-flip", [4]float32{-.75, .125, .25, .875}, true, true},
 	} {
@@ -106,8 +103,7 @@ func Run(g *Rig, report *Report) {
 		in := Input(lighting.LDR)
 		in.Debug = lighting.DebugNormals
 		g.imageCase(report, "normal-"+entry.name, in, s, func(v *render.ViewFrame) { v.Sprite(d) })
-		// Evaluate actual lighting too; a debug-normal image alone does not prove
-		// that the diffuse loop consumes the receiver's normal.
+		// Evaluate actual lighting too; a debug-normal image alone does not prove that the diffuse loop consumes the receiver's normal.
 		l := Light(lighting.Point)
 		l.Position = mathx.Vec2{X: 8, Y: 7}
 		in = Input(lighting.LDR, l)
@@ -198,8 +194,7 @@ func runAlphaOrder(g *Rig, report *Report) {
 		if err := report.Image("mixed-sprite-mesh-lit-unlit-A-B-A-painter-order", got, want, 2); err != nil {
 			return err
 		}
-		// Checkerboard uses the actual PMA output. Save it as a second visual so
-		// coverage mistakes cannot hide against an opaque black background.
+		// Checkerboard uses the actual PMA output. Save it as a second visual so coverage mistakes cannot hide against an opaque black background.
 		report.Images["mixed-A-B-A-checkerboard"] = Checkerboard(got)
 		return nil
 	})

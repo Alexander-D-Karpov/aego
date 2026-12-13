@@ -15,8 +15,7 @@ import (
 	"aego/render/sprite"
 )
 
-// Embed the real GL33 device so optional interfaces and all rendering still
-// reach the real driver; only count calls to its shader creation entry point.
+// Embed the real GL33 device so optional interfaces and all rendering still reach the real driver; only count calls to its shader creation entry point.
 type postFXCompileCounter struct {
 	*gl33.Device
 	calls map[string]int

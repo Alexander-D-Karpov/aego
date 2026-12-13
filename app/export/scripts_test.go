@@ -75,8 +75,7 @@ script Mover {
 		t.Fatalf("unknown script warning was lost: %+v", ds)
 	}
 
-	// Execute those same frozen bytes through the player's Link -> scene Load
-	// -> Instantiate order. Schema-only acceptance must not hide an inert script.
+	// Execute those same frozen bytes through the player's Link -> scene Load -> Instantiate order. Schema-only acceptance must not hide an inert script.
 	types, err := assembly.NewTypes()
 	if err != nil {
 		t.Fatal(err)

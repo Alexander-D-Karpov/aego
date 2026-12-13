@@ -1,5 +1,4 @@
-// Package cli exposes the data-only remote example transport. It never starts
-// Aego, a shell, a module installer, or a project script.
+// Package cli exposes the data-only remote example transport. It never starts Aego, a shell, a module installer, or a project script.
 package cli
 
 import (
@@ -29,9 +28,7 @@ func result(c remoteexample.Copy) copyResult {
 	return copyResult{c.ID, c.Manifest.ExampleID, c.Manifest.Version, c.Directory, c.Entry, c.ManifestURL}
 }
 
-// Options supplies the actual host compatibility data. The standalone tool can
-// explicitly opt into overrides; the installed editor CLI cannot misrepresent
-// its engine or built-in module set.
+// Options supplies the actual host compatibility data. The standalone tool can explicitly opt into overrides; the installed editor CLI cannot misrepresent its engine or built-in module set.
 type Options struct {
 	CommandName                 string
 	EngineVersion               string

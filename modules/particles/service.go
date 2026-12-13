@@ -128,7 +128,6 @@ func (s *Service) close() {
 }
 
 // PreviewReducedMotion applies the reduced-motion policy to this world only.
-// The user's accessibility preference continues to take precedence when enabled.
 func (s *Service) PreviewReducedMotion(on bool) { s.previewReduced = on }
 
 func (s *Service) reduceMotion() bool { return s.reduced || s.previewReduced }

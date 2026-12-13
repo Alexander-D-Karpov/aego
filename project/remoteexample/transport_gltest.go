@@ -10,10 +10,7 @@ import (
 	"net/url"
 )
 
-// GLTestLoopbackClient keeps all manifest, origin, redirect and archive checks
-// but replaces publicDial with httptest's certificate-trusting TLS transport.
-// This test-only adapter cannot be built into the normal editor. Production
-// NewClient rejects loopback hosts and never uses this transport.
+// GLTestLoopbackClient trusts the test TLS transport while keeping origin, redirect, manifest and archive checks.
 func GLTestLoopbackClient(p Policy, server *httptest.Server) (*Client, error) {
 	if server == nil || server.TLS == nil {
 		return nil, fmt.Errorf("TLS test server required")

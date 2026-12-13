@@ -153,8 +153,7 @@ func mib(b uint64) string {
 }
 
 type MemStats struct {
-	// Mapped is Go-managed address space. Process is reserved for callers
-	// supplying their own process measurement (for example, process RSS).
+	// Mapped is Go-managed address space. Process is reserved for callers supplying their own process measurement (for example, process RSS).
 	Mapped     uint64
 	Live       uint64
 	Heap       uint64

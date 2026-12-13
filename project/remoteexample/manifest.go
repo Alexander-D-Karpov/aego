@@ -1,6 +1,4 @@
-// Package remoteexample installs data-only, versioned example projects.
-// No operation executes code, installs modules, launches the engine, or mutates
-// an existing local copy. A caller must request those actions separately.
+// Package remoteexample installs versioned data-only projects in fresh directories without running project code.
 package remoteexample
 
 import (
@@ -77,7 +75,6 @@ type Manifest struct {
 	EntryScene string        `json:"entryScene"`
 	Modules    []string      `json:"requiredModules"`
 	// AssetRefs inventories source dependencies, including stable built-ins.
-	// Older manifests can omit it; files and hashes remain authoritative.
 	AssetRefs []string `json:"assetRefs,omitempty"`
 	Files     []File   `json:"files"`
 	Archive   Archive  `json:"archive"`
@@ -105,8 +102,6 @@ func version(v string) ([3]uint64, error) {
 }
 
 // engineVersion accepts a running engine's SemVer prerelease/build suffixes.
-// Published example versions and manifest compatibility bounds remain strict
-// release triplets and continue to be validated by version above.
 func engineVersion(v string) ([3]uint64, bool, error) {
 	invalid := func() ([3]uint64, bool, error) {
 		return [3]uint64{}, false, fmt.Errorf("invalid engine version %q", v)
@@ -167,9 +162,7 @@ func (m Manifest) CheckEngine(current string, installed []string) error {
 	if e != nil {
 		return e
 	}
-	// A prerelease is below its matching release, so it cannot meet that
-	// release's minimum. For the exclusive upper bound, conservatively reject
-	// prereleases of the next version as well as that version's release.
+	// A prerelease is below its matching release, so it cannot meet that release's minimum.
 	if less(v, lo) || prerelease && v == lo || !less(v, hi) {
 		return fmt.Errorf("example needs engine [%s,%s), got %s", m.Engine.Min, m.Engine.MaxExclusive, current)
 	}
@@ -198,8 +191,7 @@ func httpsURL(raw string) (*url.URL, error) {
 	}
 	host := u.Hostname()
 	if _, err := netip.ParseAddr(host); err != nil {
-		// Accept DNS names in their explicit ASCII/IDNA form, never patterns,
-		// escaped hosts, underscores or ambiguous empty labels.
+		// Accept DNS names in their explicit ASCII/IDNA form, never patterns, escaped hosts, underscores or ambiguous empty labels.
 		if len(host) > 253 || strings.HasSuffix(u.Host, ":") {
 			return nil, fmt.Errorf("invalid HTTPS hostname")
 		}

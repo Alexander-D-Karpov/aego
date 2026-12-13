@@ -11,7 +11,6 @@ import (
 const MaxOperationBytes = 2 << 20
 
 // DecodeOperations is the bounded wire decoder used by agent/CLI transports.
-// The algorithms and transaction state remain in the ordinary art core.
 func DecodeOperations(data []byte) ([]Operation, error) {
 	if len(data) == 0 || len(data) > MaxOperationBytes {
 		return nil, ErrLimit
@@ -32,9 +31,7 @@ func DecodeOperations(data []byte) ([]Operation, error) {
 	return ops, nil
 }
 
-// A batch can name a newly created entity with As and use "$name" in later
-// entity fields. These are local result references, never external paths or
-// selectors. No caller needs to predict the engine's stable entity IDs.
+// Later batch operations can reference newly created entities by $name within this batch only.
 func resolveOperation(op Operation, names map[string]ID) (Operation, error) {
 	resolve := func(id *ID) error {
 		if !strings.HasPrefix(string(*id), "$") {

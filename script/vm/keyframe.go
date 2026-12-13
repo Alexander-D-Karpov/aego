@@ -39,8 +39,7 @@ func (m *Machine) Capture(dst *State) {
 	dst.objs = append(dst.objs[:0], h.objs...)
 	dst.elems, dst.lens, dst.caps = dst.elems[:0], dst.lens[:0], dst.caps[:0]
 	dst.sliceCount = h.sliceCount
-	// String-only heaps have no mutable slice payloads to detach. In particular,
-	// dead objects have nil elems because collection clears them before reuse.
+	// String-only heaps have no mutable slice payloads to detach. In particular, dead objects have nil elems because collection clears them before reuse.
 	if h.sliceCount != 0 {
 		for i := range dst.objs {
 			o := &dst.objs[i]

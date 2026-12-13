@@ -17,9 +17,7 @@ func (b *builder) searchEntry(e *Entry, url string) searchItem {
 		ID: e.ID, Icon: b.entryIcon(e), Version: b.docsVersion(), BuildID: b.buildID}
 }
 
-// Index explanations and headings, never scene dumps or executable examples.
-// Link labels and inline identifiers remain useful; destinations and raw HTML
-// are not article text and must not become accidental search keywords.
+// Index headings, explanations, labels and identifiers while excluding scene dumps, code, URLs and markup.
 func searchProse(markdown string) string {
 	source := []byte(markdown)
 	doc := goldmark.New(goldmark.WithExtensions(extension.GFM)).Parser().Parse(text.NewReader(source))

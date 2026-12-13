@@ -81,9 +81,7 @@ func (f *FindPanel) changed(now float64) {
 	f.editedAt = now
 }
 
-// A replaced source invalidates both displayed locations and a search whose
-// owner-thread callback may still be queued. Ordinary searches are restarted;
-// usages must be requested again against a fresh analysis snapshot.
+// Source replacement invalidates queued results. Restart searches and require fresh analysis for usages.
 func (f *FindPanel) sourceReplaced() {
 	f.gen++
 	f.running, f.truncated = false, false

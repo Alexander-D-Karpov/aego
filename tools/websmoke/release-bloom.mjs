@@ -12,8 +12,7 @@ function menuRecording(route) {
     assert(index >= 0, "recording does not contain the project's Pause action");
     const samples = lines.filter(line => line.startsWith("s ")).map(line => line.split(" "));
     assert(!samples.some(s => Number(s[2]) === index && Number(s[1]) <= 83), "fixture already contains a Pause here");
-    // Leave all gameplay samples in the canonical playback; add one real button press
-    // after the world screenshot. The game's own player script opens its settings.
+    // Leave all gameplay samples in the canonical playback; add one real button press after the world screenshot.
     samples.push(["s", "79", String(index), "3", "3f800000", "0"], ["s", "80", String(index), "4", "0", "0"]);
     samples.sort((a, b) => Number(a[1]) - Number(b[1]) || Number(a[2]) - Number(b[2]));
     return [...lines.filter(l => !l.startsWith("s ")), ...samples.map(s => s.join(" ")), ""].join("\n");
@@ -21,8 +20,7 @@ function menuRecording(route) {
 
 const viewport = { width: 1280, height: 720 };
 const menu = [226, 66, 1054, 654];
-// The native production replay projects the visible sprite into this conservative
-// box at tick 75. Test for light in the surrounding ring, outside the sprite box.
+// The native production replay projects the visible sprite into this conservative box at tick 75.
 const lantern = [666, 446, 678, 479];
 const haloRing = [659, 441, 685, 484];
 const inside = (rect, x, y) => x >= rect[0] && x < rect[2] && y >= rect[1] && y < rect[3];

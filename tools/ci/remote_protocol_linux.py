@@ -68,8 +68,7 @@ def main():
         record = sandbox / 'argv.json'
         child_log = out / 'linux-protocol-editor.log'
         launcher = prefix / 'bin/aego'
-        # The wrapper records argv and a Linux process start time without
-        # interpreting the URI; execv preserves argument boundaries and PID.
+        # The wrapper records argv and a Linux process start time without interpreting the URI; execv preserves argument boundaries and PID.
         launcher.write_text(
             f'#!{sys.executable}\nimport json, os, sys\n'
             "s=open('/proc/self/stat').read(); start=s[s.rfind(')')+2:].split()[19]\n"

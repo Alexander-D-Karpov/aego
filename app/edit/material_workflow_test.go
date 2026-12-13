@@ -23,8 +23,7 @@ import (
 	"aego/schema"
 )
 
-// The headless workflow exercises the editor's commands, dirty documents, History, importer and Play world;
-// native/browser integration tests separately establish driver compilation and pixel output.
+// The headless workflow exercises the editor's commands, dirty documents, History, importer and Play world; native/browser integration tests separately establish driver compilation and pixel output.
 func TestMaterialAuthoringWorkflowHeadless(t *testing.T) {
 	materialAuthoringWorkflow(t, headless())
 }
@@ -60,8 +59,7 @@ func materialAuthoringWorkflow(t *testing.T, cfg Config) {
 		t.Fatal("native workflow requires an actual graphics device")
 	}
 
-	// Invoke the same registry action as Create -> Material. Both sources must
-	// land in the persistent Assets history, not an abandoned local undo stack.
+	// Invoke the same registry action as Create -> Material. Both sources must land in the persistent Assets history, not an abandoned local undo stack.
 	created := false
 	for _, action := range ed.CreateActions {
 		if action.Key == "render2d.material" {
@@ -231,8 +229,7 @@ func materialAuthoringWorkflow(t *testing.T, cfg Config) {
 		t.Fatal("Play animation changed or dirtied EditScene")
 	}
 
-	// Saving current source imports a candidate; publication is still atomic at
-	// the renderer boundary. A newer invalid edit must cancel an older candidate.
+	// Saving current source imports a candidate; publication is still atomic at the renderer boundary. A newer invalid edit must cancel an older candidate.
 	sd, err := ed.Docs.OpenScript(shaderPath)
 	if err != nil {
 		t.Fatal(err)

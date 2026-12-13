@@ -193,8 +193,7 @@ func (v *transport) sampleThumbnail() {
 		return
 	}
 
-	// A short burst may be gone by the standard sample, or may be scheduled
-	// much later. Fast-forward the same schedule to its next birth.
+	// A short burst may be gone by the standard sample, or may be scheduled much later. Fast-forward the same schedule to its next birth.
 	v.restart()
 	if v.sim.Count() != 0 {
 		return
@@ -229,8 +228,7 @@ func (v *transport) sampleThumbnail() {
 	if math.IsInf(next, 1) {
 		return
 	}
-	// Splitting just before the birth keeps the bounded catch-up policy from
-	// dropping a very sparse event along with whole empty cycles.
+	// Splitting just before the birth keeps the bounded catch-up policy from dropping a very sparse event along with whole empty cycles.
 	before := math.Nextafter(next, 0)
 	if before > 0 {
 		v.sim.Step(before, pose)

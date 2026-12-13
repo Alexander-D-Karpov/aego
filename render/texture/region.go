@@ -85,7 +85,6 @@ func (r Region) Trimmed() bool {
 }
 
 // LocalRect gives source-original normalized UV endpoints for the packed quad.
-// Reversed endpoints preserve FlipX/Y while atlas coordinates remain separate.
 func (r Region) LocalRect() [4]float32 {
 	out := [4]float32{0, 0, 1, 1}
 	if r.Trimmed() {

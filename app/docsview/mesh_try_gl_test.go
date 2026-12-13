@@ -15,8 +15,7 @@ import (
 	"aego/engine/docs"
 )
 
-// These run the actual docs renderer in SDL/OpenGL; Set and Reset use the
-// existing Try session. They do not claim a physical GPU or OS pointer input.
+// These run the actual docs renderer in SDL/OpenGL; Set and Reset use the existing Try session.
 func TestMesh2DTryNativeVisibleOrderAndReset(t *testing.T) {
 	tryVisibleOrderAndReset(t, "engine.Mesh2D", 0, "AEGO_MESH_TRY_SHOTS")
 }

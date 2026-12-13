@@ -421,9 +421,7 @@ func (s *Session) SetString(component, field, value string) error {
 	})
 }
 
-// SetStringList uses the same property history as the Inspector. Bound bridge
-// input independently of scene loading, and never accept malformed tag names
-// which would be silently ignored by the runtime tag index.
+// SetStringList bounds and validates tags before applying them through Inspector property history.
 func (s *Session) SetStringList(component, field string, values []string) error {
 	return s.set(component, field, func(fd *schema.FieldDescriptor) (schema.Value, error) {
 		if fd.Kind != schema.KindList || fd.Elem != schema.KindString {
@@ -448,8 +446,7 @@ func (s *Session) SetStringList(component, field string, values []string) error 
 	})
 }
 
-// SetScriptEnabled performs the same undoable operation as the Inspector's
-// attachment switch, on the single selected node and an existing script only.
+// SetScriptEnabled performs the same undoable operation as the Inspector's attachment switch, on the single selected node and an existing script only.
 func (s *Session) SetScriptEnabled(name string, enabled bool) error {
 	if s.doc == nil {
 		return errs.New(errs.EditorDocument, "no scene is loaded")
@@ -518,8 +515,7 @@ func (s *Session) set(component, field string, value func(*schema.FieldDescripto
 	return s.doc.Props.Set(nil, nodes, td.ID, fd.ID, val)
 }
 
-// Read the final authored value for both forward edits and Undo. Structural
-// changes and fields with startup semantics require a fresh play world.
+// Read the final authored value for both forward edits and Undo. Structural changes and fields with startup semantics require a fresh play world.
 func (s *Session) edited(cmds []history.Command) {
 	s.dirty = true
 	if s.rebuild {

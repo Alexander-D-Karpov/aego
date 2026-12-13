@@ -6,8 +6,7 @@ import (
 	"testing"
 )
 
-// A registered importer can request a larger bounded source transaction
-// without raising the limit for all source and metadata files.
+// A registered importer can request a larger bounded source transaction without raising the limit for all source and metadata files.
 type largerSourceImporter struct {
 	fakeImporter
 	limit int64
@@ -26,8 +25,7 @@ func TestSourceEditLimitIsBoundedAndDoesNotExpandMetadata(t *testing.T) {
 		t.Fatal(err)
 	}
 	meta := &largerMetaImporter{largerSourceImporter{fakeImporter: fakeImporter{version: 1}, limit: 64 << 20}}
-	// Deliberately claim the metadata extension in a separate registry to prove
-	// the pipeline's sidecar bound still wins.
+	// Deliberately claim the metadata extension in a separate registry to prove the pipeline's sidecar bound still wins.
 	metaRegistry := NewImporterRegistry()
 	if err := metaRegistry.Register(meta); err != nil {
 		t.Fatal(err)

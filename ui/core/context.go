@@ -646,8 +646,7 @@ func (c *Context) CancelFocus() {
 	c.comp, c.compCursor = "", 0
 }
 
-// DiscardTextEdit abandons the active edit and any queued focus-loss commits.
-// Use it only when an explicit action replaces the document being edited.
+// DiscardTextEdit abandons the active edit and any queued focus-loss commits. Use it only when an explicit action replaces the document being edited.
 func (c *Context) DiscardTextEdit() {
 	c.CancelFocus()
 	c.lost, c.lostText, c.lostHasText = 0, "", false

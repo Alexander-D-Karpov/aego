@@ -119,8 +119,7 @@ func (d driver) Update(float64) {
 func (driver) Render(float64) {}
 func (driver) Shutdown()      {}
 
-// Mount opens a game data directory. Unmount bundle.Scheme when its player
-// or inspection session closes to release the native archive descriptor.
+// Mount opens a game data directory. Unmount bundle.Scheme when its player or inspection session closes to release the native archive descriptor.
 func Mount(dir string) (*bundle.Data, *vfs.VFS, error) {
 	f, err := osfs.Dir{Root: dir}.Open(bundle.ManifestFile)
 	if err != nil {

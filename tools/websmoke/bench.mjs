@@ -102,8 +102,7 @@ function probe(exact) {
         m.last = 0;
         for (const cb of m.held.splice(0)) raf(wrap(cb));
     };
-    // The first recovered frame owns the clock check. Keep the subsequent
-    // frames for input delivery and liveness, including on slow renderers.
+    // The first recovered frame owns the clock check.
     m.watchSteps = (count, save) => {
         const g = globalThis.aegoGame;
         const first = g.frames() + 1;

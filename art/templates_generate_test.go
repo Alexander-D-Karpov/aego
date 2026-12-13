@@ -12,7 +12,6 @@ import (
 )
 
 // This is an opt-in source-art generator, not a runtime brush or renderer.
-// Every mark goes through the same validated Edit operations as the editor.
 func TestGenerateEffectTemplates(t *testing.T) {
 	if os.Getenv("AEGO_GENERATE_EFFECT_TEMPLATES") != "1" {
 		t.Skip("set AEGO_GENERATE_EFFECT_TEMPLATES=1 to regenerate source art")

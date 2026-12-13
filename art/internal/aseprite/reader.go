@@ -47,8 +47,7 @@ func ReadHeader(data []byte) (Header, error) {
 	return h, r.Err()
 }
 
-// Reader reads little-endian fields from a bounded input, retaining the first
-// read error. Take returns a view into the input, not a copy.
+// Reader reads little-endian fields from a bounded input, retaining the first read error. Take returns a view into the input, not a copy.
 type Reader struct {
 	b   []byte
 	at  int
@@ -104,8 +103,6 @@ func (r *Reader) Text() string {
 }
 
 // ReadFrames walks a file after the caller has validated its fixed-size header.
-// Frame and chunk callbacks run in file order, with chunk payloads referencing
-// data. Framing limits and errors are independent of Art document types.
 func ReadFrames(data []byte, frames, speed int, frameFn func(int), chunkFn func(int, uint16, []byte) error) error {
 	off := HeaderSize
 	totalChunks := uint64(0)
@@ -165,8 +162,7 @@ func ReadFrames(data []byte, frames, speed int, frameFn func(int), chunkFn func(
 	return nil
 }
 
-// InflateExact allows one extra decoded byte to detect overflow, and rejects
-// both truncated output and bytes after the zlib stream.
+// InflateExact allows one extra decoded byte to detect overflow, and rejects both truncated output and bytes after the zlib stream.
 func InflateExact(raw []byte, n int64) ([]byte, error) {
 	source := bytes.NewReader(raw)
 	z, err := zlib.NewReader(source)

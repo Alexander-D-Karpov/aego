@@ -265,8 +265,7 @@ check_glibc() {
 }
 
 install_desktop() {
-	# Both desktop entries contain the prefix in Exec. Refuse ambiguous field
-	# codes, quoting or control characters rather than emit a broken command.
+	# Both desktop entries contain the prefix in Exec.
 	case "$prefix" in
 	*\"*|*\\*|*\$*|*\`*|*%*)
 		printf '%s\n' 'install.sh: desktop registration skipped for an unsafe Exec path' >&2

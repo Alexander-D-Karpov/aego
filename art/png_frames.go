@@ -8,10 +8,7 @@ import (
 	"image/png"
 )
 
-// ImportPNGFrames creates an independent RGBA document from equally sized
-// source rectangles, in the supplied order. Rectangles may overlap or omit
-// pixels. The caller must make that choice explicit: this does not import the
-// PNG's metadata, surface channels, animation timing or engine asset identities.
+// ImportPNGFrames builds an RGBA animation from ordered equal-size rectangles, allowing gaps and overlaps.
 func ImportPNGFrames(data []byte, rects []image.Rectangle, durationMS int, limits Limits) (*Document, error) {
 	l := limitsOrDefault(limits)
 	if int64(len(data)) > l.MaxFileBytes || len(rects) == 0 || len(rects) > l.MaxFrames || len(rects) > l.MaxCels {
@@ -42,8 +39,7 @@ func ImportPNGFrames(data []byte, rects []image.Rectangle, durationMS int, limit
 			return nil, fmt.Errorf("art: PNG frames must have the same dimensions")
 		}
 	}
-	// Account conservatively for dense output before decoding or allocating it;
-	// allocateTile also enforces the actual tiled allocation limit.
+	// Account conservatively for dense output before decoding or allocating it; allocateTile also enforces the actual tiled allocation limit.
 	if int64(w)*int64(h) > l.MaxPixelBytes/4/int64(len(rects)) {
 		return nil, ErrLimit
 	}
@@ -83,8 +79,6 @@ func ImportPNGFrames(data []byte, rects []image.Rectangle, durationMS int, limit
 		}
 		ci, _ := e.work.cel(cel)
 		// This is a new document and the image is private to this transaction.
-		// Build its tiles directly: calling raw for each pixel would repeatedly
-		// scan every previously imported cel, quadratic in the frame count.
 		p := newPixels(w, h)
 		e.work.Images[e.work.Cels[ci].Image] = p
 		for y := 0; y < h; y++ {

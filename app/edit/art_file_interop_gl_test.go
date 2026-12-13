@@ -32,8 +32,7 @@ import (
 	"aego/scene"
 )
 
-// These are evidence records, not another document format. The transferred
-// source is the exact .aeart written by the normal editor Save command.
+// These are evidence records, not another document format.
 type artInteropState struct {
 	Document     art.Info                          `json:"document"`
 	FrameHashes  map[art.ID]map[art.Channel]string `json:"frameHashes"`
@@ -256,9 +255,7 @@ func artFileInteropSourceNative(t *testing.T, s *Session, panelID string) {
 	doc := s.App.Context().Docs.AssetDocument(id)
 	model := doc.Binding.Model.(*artedit.Document)
 	interopMaximize(t, s, panelID)
-	// The existing workflow just proved a two-frame dirty preview. Return to
-	// its saved, SDL-painted first frame through common Undo, then author all
-	// seven new frames with real Timeline controls, including a linked pair.
+	// The existing workflow just proved a two-frame dirty preview.
 	for n := 0; len(model.Session.Document.Info().Frames) > 1 && n < 8; n++ {
 		interopKey(t, s, input.KeyZ, true)
 	}
@@ -411,8 +408,7 @@ func artFileInteropReturnNative(t *testing.T, root string) {
 	if s.App.Workspace().Tree.Maximized() != workspace.Assets || !tileVisible || currentTile != tile {
 		failOpen("single Assets click changed the explicitly maximized layout or tile")
 	}
-	// A real user double-clicks at the same position. Do not reacquire or
-	// compensate for a moved tile: automatic inspection must not move it.
+	// A real user double-clicks at the same position. Do not reacquire or compensate for a moved tile: automatic inspection must not move it.
 	interopClick(t, s, tile.X+tile.W/2, tile.Y+tile.H/2)
 	doc := ed.Docs.AssetDocument(id)
 	if doc == nil || doc.Dirty() || !s.App.Workspace().Visible("render2d.art/"+id.String()) {
@@ -431,10 +427,7 @@ func artFileInteropReturnNative(t *testing.T, root string) {
 	}
 	canvasPanel := interopMaximize(t, s, "render2d.art/"+id.String())
 	interopShot(t, s, filepath.Join(root, "native-reopened.png"))
-	// The independently reopened document has its own zoom/pan. Locate the
-	// actual rendered Canvas texture, then a visible opaque pixel of the
-	// selected cel through read-only sampling; never reuse producer coordinates
-	// or mutate the document to make an input target convenient.
+	// Locate an opaque cel pixel on the reopened canvas using its own zoom and pan.
 	initial := after.State.FrameHashes
 	interopKey(t, s, input.KeyE, false)
 	ui := ed.UI
@@ -495,9 +488,7 @@ func artFileInteropReturnNative(t *testing.T, root string) {
 	if sampleErr != nil || restored != originalPaint || model.History.Cursor() != 0 || doc.Dirty() || !reflect.DeepEqual(interopState(t, model, nil).FrameHashes, initial) {
 		t.Fatal("common native Undo did not restore the exact browser-returned pixels")
 	}
-	// Only automatic selection preserves maximize. Explicit asset inspection
-	// (the same callback as readonly document fallback) must still reveal the
-	// Inspector, and explicit Inspector focus must retain its normal behavior.
+	// Automatic selection preserves maximize, while explicit inspection must reveal the Inspector.
 	interopMaximize(t, s, workspace.Assets)
 	ed.InspectAsset(id)
 	interopStep(t, s)

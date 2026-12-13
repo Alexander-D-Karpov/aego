@@ -8,18 +8,14 @@ import (
 	"aego/art"
 )
 
-// ArtHost is supplied only by the running editor. Offline commands must not
-// reopen files and silently replace the user's dirty graphical documents.
-// Like Host.ApplyScene, these calls run on the editor mutation thread.
+// ArtHost edits the open document on the editor mutation thread so offline callers cannot overwrite dirty pixels.
 type ArtHost interface {
 	ReadArt(file, section string, offset, limit int) (*Output, error)
 	CaptureArt(file string, frame art.ID, channel art.Channel) (*Output, error)
 	PrepareArt(file string, revision uint64, label string, ops []art.Operation) (*Output, error)
 }
 
-// ArtProposal is an opaque, prepared transaction carried by the existing agent
-// proposal queue. Commit is invoked only after its normal approval decision.
-// Keeping the prepared transaction also preserves IDs returned by its preview.
+// ArtProposal retains the prepared transaction and preview IDs until the proposal queue approves commit.
 type ArtProposal interface {
 	Commit() (*Output, error)
 	RetainedBytes() int64

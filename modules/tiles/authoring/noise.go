@@ -7,8 +7,7 @@ import (
 	"aego/scene/mutate"
 )
 
-// ElevationOps prepares one document transaction for the logical mask, visual tiles,
-// profile, and ownership records. Locked and manually edited cells retain their values.
+// ElevationOps prepares one document transaction for the logical mask, visual tiles, profile, and ownership records.
 func ElevationOps(ref string, tm *tiles.Tilemap2D, profile ids.AssetID, r tiles.ElevationRecipe, values map[tiles.CellCoord]int32) ([]mutate.Op, error) {
 	recipe, err := r.Encode()
 	if err != nil {

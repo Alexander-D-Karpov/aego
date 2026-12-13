@@ -12,8 +12,7 @@ import (
 	"testing"
 )
 
-// Check the wire header and decompressed cel independently of ImportAseprite;
-// a self-consistent pair of incorrect codecs must not pass by itself.
+// Check the wire header and decompressed cel independently of ImportAseprite; a self-consistent pair of incorrect codecs must not pass by itself.
 func TestAsepriteEncoderWritesRealHeaderAndCelBytes(t *testing.T) {
 	for _, tc := range []struct {
 		mode  Mode

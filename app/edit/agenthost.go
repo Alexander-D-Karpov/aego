@@ -446,8 +446,7 @@ func problemTexts(out *agent.Output) []string {
 	return list
 }
 
-// Poll the shared editor bridge for outside proposals, including before the
-// panel's first conversation. An idle frame must never start a listener.
+// Poll the shared editor bridge for outside proposals, including before the panel's first conversation. An idle frame must never start a listener.
 func (h *agentHost) canPollBridge() bool {
 	if h.bridge != nil {
 		return true

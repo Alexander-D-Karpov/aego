@@ -114,8 +114,7 @@ func TestMaterialExportChecksCurrentSourceWithoutDiscardingLastGood(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
-	// This occurs before the watcher/importer sees the edit. A valid cached
-	// program and a clean asset index must not authorize a stale export.
+	// This occurs before the watcher/importer sees the edit. A valid cached program and a clean asset index must not authorize a stale export.
 	writeMaterialExportSource(t, p.Root, "assets/material.aeshader", strings.Replace(exportShaderSource, "materialFactor()*Speed", "undefinedSymbol", 1))
 	if ds := checkMaterialSources(s); !hasExportError(ds, CodeShader, "last-good cannot be exported") {
 		t.Fatalf("broken current source exported the previous artifact: %+v", ds)
@@ -191,8 +190,7 @@ func TestMaterialExportSnapshotOwnsArtifactRevision(t *testing.T) {
 	}
 }
 
-// This fixture deliberately assigns validation provenance without invoking a
-// driver. It tests the export gate, not GLSL/ESSL compile/link itself.
+// This fixture deliberately assigns validation provenance without invoking a driver.
 func preparedMaterialSnapshot(t *testing.T, params, variants string) (*Snapshot, map[string][]byte, ids.AssetID) {
 	t.Helper()
 	u, ds := shaderx.Parse([]byte(strings.Replace(exportShaderSource, "#include \"shared.glsl\"", "float materialFactor(){return 1.;}", 1)), "fixture.aeshader", nil)

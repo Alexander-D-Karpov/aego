@@ -32,8 +32,7 @@ func (t ElevationThresholds) Class(unit float32) int32 {
 	}
 }
 
-// PrepareNoiseMask compares the last generated cells with the current logical
-// layer. Locked, hand-painted and hand-erased cells survive regeneration.
+// PrepareNoiseMask compares the last generated cells with the current logical layer.
 func PrepareNoiseMask(tm *Tilemap2D, generated map[CellCoord]int32) (gridData, ownedData string, err error) {
 	if len(generated) > 256*256 {
 		return "", "", fmt.Errorf("noise mask exceeds 256×256 cells")

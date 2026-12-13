@@ -7,14 +7,12 @@ import (
 	"aego/ui/widgets"
 )
 
-// ShowPopup prepares the same searchable items for a non-modal popup. The
-// caller owns the popup and must hide the palette when the popup closes.
+// ShowPopup prepares the same searchable items for a non-modal popup. The caller owns the popup and must hide the palette when the popup closes.
 func (p *Palette) ShowPopup(ui *core.Context) {
 	p.show(ui, true)
 }
 
-// DrawPopup draws inside an already begun popup, using a bounded, scrollable
-// list instead of the modal palette's two-column layout.
+// DrawPopup draws inside an already begun popup, using a bounded, scrollable list instead of the modal palette's two-column layout.
 func (p *Palette) DrawPopup(ui *core.Context, maxListHeight float32) Result {
 	res := Result{Pick: -1, Star: -1}
 	if !p.open || !p.popup {

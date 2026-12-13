@@ -9,8 +9,7 @@ import (
 	"aego/schema"
 )
 
-// An editor can change exported fields, including unknown fields retained
-// for another module, after the timeline has already captured them.
+// An editor can change exported fields, including unknown fields retained for another module, after the timeline has already captured them.
 func TestScriptKeyframeOwnsNestedPropertiesAndUnknownFields(t *testing.T) {
 	types := scene.NewTypes(schema.NewRegistry())
 	if err := Register(types); err != nil {

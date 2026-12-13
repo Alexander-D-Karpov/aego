@@ -25,8 +25,7 @@ func iconsUsage() string {
 
 func editorIcons() []module.IconUse {
 	out := iconuse.Uses()
-	// Module-provided editor icons belong in the application composition, not
-	// in the module-independent editor's icon registry.
+	// Module-provided editor icons belong in the application composition, not in the module-independent editor's icon registry.
 	out = append(out,
 		module.IconUse{ID: "render2d.normals", Owner: iconuse.Owner, Size: 16, By: "Scene View: surface normals"},
 		module.IconUse{ID: "render2d.point_light", Owner: iconuse.Owner, Size: 16, By: "Scene View: lighting preview"},

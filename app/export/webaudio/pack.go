@@ -18,8 +18,7 @@ const (
 	MaxReactorBytes = 32 << 20
 )
 
-// Build compiles the reactor from the same engine tree as the game. A private
-// temporary output avoids replacing an existing artifact on build failure.
+// Build compiles the reactor from the same engine tree as the game. A private temporary output avoids replacing an existing artifact on build failure.
 func Build(engine, out string, release bool) error {
 	if engine == "" || out == "" {
 		return fmt.Errorf("web audio needs an engine and output directory")
@@ -78,8 +77,7 @@ func Build(engine, out string, release bool) error {
 	return nil
 }
 
-// Scripts copies the host and Worker from the exact tree used for the reactor.
-// Both are read before writing, so a missing source cannot create half a pair.
+// Scripts copies the host and Worker from the exact tree used for the reactor. Both are read before writing, so a missing source cannot create half a pair.
 func Scripts(engine, out string) (host, worker []byte, err error) {
 	host, err = os.ReadFile(filepath.Join(engine, "platform", "web", "audio_worker_host.js"))
 	if err != nil {

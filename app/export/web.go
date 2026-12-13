@@ -233,8 +233,7 @@ func (j *job) compressWeb(brotli string) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
-		// The artifact directory accepts arbitrary prepared formats, but
-		// an encoding sidecar is never itself a source for another one.
+		// The artifact directory accepts arbitrary prepared formats, but an encoding sidecar is never itself a source for another one.
 		ext := filepath.Ext(p)
 		if p == wasm || ext == ".gz" || ext == ".br" || (!webCompressed[ext] && filepath.Dir(p) != art) {
 			return nil

@@ -2,8 +2,7 @@
   "use strict";
   window.AegoRemote = window.AegoRemote || {};
 
-  // The command queue has one request in flight. A reconnect resends the
-  // caller's unchanged JSON so the host can return its stored acknowledgement.
+  // The command queue has one request in flight. A reconnect resends the caller's unchanged JSON so the host can return its stored acknowledgement.
   window.AegoRemote.createCommandSocket = function (session) {
     let socket = null, ready = null, pending = null;
     function connect() {

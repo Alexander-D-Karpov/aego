@@ -10,8 +10,7 @@ import (
 	"testing"
 )
 
-// Run the real publication script in a temporary tree with fake builders and
-// a fake API. No release, tag, installer or network service is touched.
+// Run the real publication script in a temporary tree with fake builders and a fake API.
 func TestStableChannelRequiresEveryReleaseAsset(t *testing.T) {
 	for _, tc := range []struct {
 		name                                                                      string

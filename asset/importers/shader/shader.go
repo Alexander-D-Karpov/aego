@@ -36,8 +36,7 @@ const (
 type Importer struct {
 	Validator string
 	Require   bool
-	// DisableExternal prevents validator processes in untrusted remote projects.
-	// Schema parsing still runs, but the result is never marked reference-checked.
+	// DisableExternal prevents validator processes in untrusted remote projects. Schema parsing still runs, but the result is never marked reference-checked.
 	DisableExternal bool
 	mu              sync.Mutex
 	diags           map[string][]shaderx.Diag
@@ -107,8 +106,7 @@ func includePath(owner, p string) (string, error) {
 		}
 		return root + local, nil
 	}
-	// Bare paths retain the original shared include-root contract. Explicit
-	// relative paths never fall back to this namespace when their file is absent.
+	// Bare paths retain the original shared include-root contract. Explicit relative paths never fall back to this namespace when their file is absent.
 	clean := path.Clean(p)
 	if clean != p || strings.HasPrefix(clean, "../") {
 		return "", errors.New("an include is a relative .glsl path that does not leave its root")
@@ -145,7 +143,6 @@ func parse(ctx *pipeline.ImportContext) (*shaderx.Unit, []ids.AssetID, []shaderx
 }
 
 // CacheSalt hashes transitive sources, including engine:// files without AssetIDs, before artifact reuse.
-// Changes in validator availability/version invalidate an unchecked cache.
 func (i *Importer) CacheSalt(ctx *pipeline.ImportContext) ([]byte, error) {
 	u, _, diags := parse(ctx)
 	if len(diags) > 0 {

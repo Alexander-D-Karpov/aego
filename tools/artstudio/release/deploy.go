@@ -294,8 +294,7 @@ func activateRelease(root, id, expected string, rollback bool) error {
 	if old == id {
 		return nil
 	}
-	// Open and synchronize the audit file before touching active links. A bad
-	// log path must never produce a failed command after an unnoticed switch.
+	// Open and synchronize the audit file before touching active links. A bad log path must never produce a failed command after an unnoticed switch.
 	logPath := filepath.Join(root, "deployments.jsonl")
 	if st, e := os.Lstat(logPath); e == nil && !st.Mode().IsRegular() {
 		return errors.New("deployment log is not a regular file")

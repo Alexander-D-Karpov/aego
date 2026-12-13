@@ -13,8 +13,7 @@ import (
 	"aego/engine/docs/democheck"
 )
 
-// A standalone sprite once hid an empty tile layer in this example. Check the
-// actual Game View after each edit and pixel-identical restoration after Reset.
+// A standalone sprite once hid an empty tile layer in this example.
 func TestAqueductTileEditsChangeGameView(t *testing.T) {
 	testRenderedPropertyActions(t, "tiles.Tilemap2D", "", "")
 }

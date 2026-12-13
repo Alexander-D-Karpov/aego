@@ -38,8 +38,7 @@ func resolveTileSurface(res asset.Resolver, alt *asset.TileAlternative, layer *m
 	if !s.lit {
 		return s, true
 	}
-	// Material maps address the whole local quad. Maps paired to a sprite
-	// or authored on the TileSet share its source-canvas crop.
+	// Material maps address the whole local quad. Maps paired to a sprite or authored on the TileSet share its source-canvas crop.
 	normal, explicit, _ := s.material.Normal()
 	if !explicit {
 		if !alt.Normal.IsZero() {

@@ -13,8 +13,7 @@ import (
 	"aego/platform/sdl"
 )
 
-// The menu is opened with SDL pointer events and the file action and prompt
-// are operated with SDL keyboard events, with no scene open.
+// The menu is opened with SDL pointer events and the file action and prompt are operated with SDL keyboard events, with no scene open.
 func TestCreateMenuFilePromptKeepsNativeKeyboardFocus(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()

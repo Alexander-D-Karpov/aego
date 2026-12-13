@@ -1,5 +1,4 @@
 // Package silhouette converts alpha coverage to bounded, interior-disjoint rectangles.
-// Coordinates are on the original pixel canvas, not the atlas page.
 package silhouette
 
 import "errors"
@@ -12,8 +11,7 @@ type Shape struct {
 	Parts []Rect
 }
 
-// Trace merges identical horizontal runs vertically. Unlike tracing one outer hull,
-// it preserves holes, disconnected islands and the runner's gap between its legs.
+// Trace merges identical horizontal runs vertically.
 func Trace(pixels []byte, pw, ph int, cut Rect, canvasW, canvasH, dx, dy int) (Shape, error) {
 	if pw <= 0 || ph <= 0 || pw > len(pixels)/4/ph || cut.W <= 0 || cut.H <= 0 || cut.W > 512 || cut.H > 512 || cut.X < 0 || cut.Y < 0 || cut.X > pw-cut.W || cut.Y > ph-cut.H || dx < 0 || dy < 0 || dx > canvasW-cut.W || dy > canvasH-cut.H {
 		return Shape{}, errors.New("invalid or oversize sprite shadow frame (maximum 512x512 stored pixels)")

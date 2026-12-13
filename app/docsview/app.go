@@ -169,8 +169,7 @@ func New(opt Options) (*App, error) {
 		AfterStart: a.watchSignals,
 		BeforeStart: func() {
 			a.events.clear()
-			// Each Try run owns its ephemeral saves. A worker from a previous
-			// run can finish without writing into the replacement scene's store.
+			// Each Try run owns its ephemeral saves. A worker from a previous run can finish without writing into the replacement scene's store.
 			playmods.UseMemorySaves(a.e)
 		},
 		OnChange: func(t []byte) {
@@ -306,10 +305,7 @@ func (a *App) Event(ev platform.Event) {
 	}
 }
 
-// Capture a click on the already presented game view before the next scene
-// tick. A short key tap can arrive in the same platform frame as the click;
-// waiting for game.Draw to capture would otherwise discard its edge. Leave
-// focused text and active UI interactions to their normal commit/routing path.
+// Capture Game View clicks before the next tick to keep same-frame key taps while respecting active controls.
 func (a *App) captureGameOnPointerDown(pos mathx.Vec2) {
 	if a.ui == nil || a.session == nil || a.session.Controller().Captured() ||
 		a.ui.Focus() != 0 || a.ui.Active() != 0 || a.ui.Captured() != 0 ||
@@ -330,8 +326,7 @@ func (a *App) captureGameOnPointerDown(pos mathx.Vec2) {
 	a.session.Controller().SetCapture(true, mathx.Vec2{X: game.X, Y: game.Y}, mathx.Vec2{X: game.W, Y: game.H})
 }
 
-// Fence only clicks in the Inspector actually presented at the current size.
-// Keyboard input after a game-view click must not be delayed by this path.
+// Fence only clicks in the Inspector actually presented at the current size. Keyboard input after a game-view click must not be delayed by this path.
 func (a *App) fenceInspectorClick(pos mathx.Vec2, release bool) bool {
 	if a.ui == nil || a.session == nil || !a.session.State().Loaded || a.ui.ModalActive() || a.ui.AnyPopup() ||
 		(!release && (a.ui.Active() != 0 || a.ui.Captured() != 0)) {

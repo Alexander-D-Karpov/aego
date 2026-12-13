@@ -10,9 +10,7 @@ import (
 	"aego/engine/i18n"
 )
 
-// desktopFileArg converts a single local file URI from an OS desktop entry.
-// Remote hosts, credentials, flags and ambiguous query/fragment data are not
-// project paths and must never be interpreted as editor commands.
+// desktopFileArg accepts one unambiguous local file URI without credentials, query or fragment.
 func desktopFileArg(args []string) (string, error) {
 	if len(args) != 1 || len(args[0]) > 32768 {
 		return "", errors.New(i18n.Tr("cli.edit.desktop.one_uri", "A desktop file request requires exactly one local URI."))

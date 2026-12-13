@@ -80,8 +80,7 @@ func TestPlatformerLightingGLRoute(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer a.Close()
-			// The recording starts with a zero-delta frame. Enable lockstep
-			// after that frame so its input samples land on the recorded ticks.
+			// The recording starts with a zero-delta frame. Enable lockstep after that frame so its input samples land on the recorded ticks.
 			report.Renderer = a.Engine.Caps().Renderer
 			pf := &platformer{app: a, root: root, player: a.Scene.Find(a.Scene.Root(), "Player")}
 			pf.pid, _ = a.Scripts.InstanceOf(pf.player, playerType)

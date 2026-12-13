@@ -16,8 +16,7 @@ def make_handler(site, app_origin):
     class Handler(SimpleHTTPRequestHandler):
         def translate_path(self, request_path):
             resolved = super().translate_path(request_path)
-            # A page and a directory of its child pages may share the name.
-            # Prefer the page for /physics instead of redirecting to a listing.
+            # A page and a directory of its child pages may share the name. Prefer the page for /physics instead of redirecting to a listing.
             if not Path(resolved).is_file() and Path(resolved + '.html').is_file():
                 return resolved + '.html'
             return resolved
@@ -40,9 +39,7 @@ def make_handler(site, app_origin):
             return None
 
         def end_headers(self):
-            # The bundled Go Web Audio backend creates its AudioWorklet module
-            # as a blob. Permit that module without enabling unsafe-eval, file:
-            # access, wildcard origins or external network connections.
+            # The bundled Go Web Audio backend creates its AudioWorklet module as a blob.
             self.send_header('Content-Security-Policy',
                 "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; "
                 "worker-src 'self' blob:; "

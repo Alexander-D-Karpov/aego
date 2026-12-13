@@ -1,5 +1,4 @@
-// Documentation layout regression: keep wide tables at the original measure,
-// and contain horizontal scrolling inside their region rather than the page.
+// Documentation layout regression: keep wide tables at the original measure, and contain horizontal scrolling inside their region rather than the page.
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";

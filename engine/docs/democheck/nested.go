@@ -7,8 +7,7 @@ import (
 	"slices"
 )
 
-// Find explicit typed edits in the action fixtures. A list without an element
-// and an omitted object property cannot exercise a newly registered member.
+// Find explicit typed edits in the action fixtures. A list without an element and an omitted object property cannot exercise a newly registered member.
 func collectMemberPaths(value any, path string, found map[string]bool) {
 	switch value := value.(type) {
 	case []any:

@@ -1,5 +1,4 @@
-/* Thin, versioned adapter to the existing classic-script presentation. The
- * document remains in aegoArt/Go. Native documents/History are not touched. */
+/* The versioned adapter presents the Go document in the classic browser UI. */
 'use strict';
 (function () {
   const config = window.AegoStudioRelease;
@@ -69,8 +68,7 @@
     return {info,bytes,id};
   }
   function resetExample(example) {
-    // A reset never guesses that the current tab is the example. The exact
-    // original handle must still be open, and confirmation is required if dirty.
+    // A reset never guesses that the current tab is the example. The exact original handle must still be open, and confirmation is required if dirty.
     if (!finishPendingFields()) throw new Error(document.getElementById('status').textContent);
     const r=status(),tab=r.tabs.find(t=>t.key===example.info.handle);
     if(!tab)throw new Error('The example document was closed. Load it as a new document.');

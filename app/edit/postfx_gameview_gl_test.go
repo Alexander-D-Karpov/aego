@@ -296,7 +296,6 @@ func TestPostFXAndParticlePresetThumbnails(t *testing.T) {
 }
 
 // Exercise first thumbnail generation, shader/material selection and the document tab on a real GPU.
-// A sprite fallback is also colourful, so compare Cold with the same shader at Strength=0 in linear colour.
 func TestColdPostMaterialPreviewAndThumbnail(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -394,8 +393,7 @@ func TestColdPostMaterialPreviewAndThumbnail(t *testing.T) {
 	if strings.Contains(messages.String(), "MAT004") || strings.Contains(messages.String(), "SHD009") {
 		t.Fatalf("valid PostFX usages raised a driver error: %s", messages.String())
 	}
-	// The negative control deliberately submits the material as a sprite. It
-	// must report a MAT004 draw mismatch and keep the shader usable for PostFX.
+	// The negative control deliberately submits the material as a sprite. It must report a MAT004 draw mismatch and keep the shader usable for PostFX.
 	m, ok := ed.Loader.Material(coldID)
 	if !ok {
 		t.Fatal("Cold material unavailable")

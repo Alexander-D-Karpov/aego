@@ -32,8 +32,7 @@ import (
 	"aego/ui/widgets"
 )
 
-// The drawing and preset controls use synthetic SDL input, and the displayed
-// preset uses the real CPU particle preview. Opening documents uses Go APIs.
+// The drawing and preset controls use synthetic SDL input, and the displayed preset uses the real CPU particle preview.
 func TestVFXCanvasAndParticlePresetNative(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -197,8 +196,7 @@ func TestVFXCanvasAndParticlePresetNative(t *testing.T) {
 	}
 	after := capture("preset-after")
 	changed := 0
-	// Only the top preview square is compared; other editor regions cannot
-	// accidentally satisfy this check through blinking cursors or layout changes.
+	// Only the top preview square is compared; other editor regions cannot accidentally satisfy this check through blinking cursors or layout changes.
 	for yy := int(preview.Y + 5); yy < int(preview.Y+160) && yy < after.Bounds().Max.Y; yy++ {
 		for xx := int(preview.X + 5); xx < int(preview.X+min(preview.W-5, 155)) && xx < after.Bounds().Max.X; xx++ {
 			if before.RGBAAt(xx, yy) != after.RGBAAt(xx, yy) {
@@ -209,9 +207,7 @@ func TestVFXCanvasAndParticlePresetNative(t *testing.T) {
 	if changed < 20 {
 		t.Fatalf("particle preview did not visibly animate: %d changed pixels", changed)
 	}
-	// Change pixels in a saved frame, wait for the actual working generation,
-	// then select this drawing and apply its existing frame identities using
-	// the visible preset UI. No source is saved by the assignment.
+	// Change pixels in a saved frame, wait for the actual working generation, then select this drawing and apply its existing frame identities using the visible preset UI.
 	for i := range 3 {
 		if !sdl.TestPointerEvent(x, y, i) || !s.Step() {
 			t.Fatal("SDL could not draw before assigning the particle flipbook")
@@ -301,8 +297,7 @@ func TestVFXCanvasAndParticlePresetNative(t *testing.T) {
 	if red < 3 || green < 3 {
 		t.Fatalf("particle preview did not show both authored frames: red=%d green=%d", red, green)
 	}
-	// A frame added only to the working document cannot be written as a durable
-	// preset reference. The UI rejects it until the user saves the drawing.
+	// A frame added only to the working document cannot be written as a durable preset reference.
 	timeline, visible := ws.Tree.PanelRect("art.timeline")
 	if !visible {
 		t.Fatal("asset timeline is not visible in VFX")
@@ -406,8 +401,7 @@ func TestVFXCanvasAndParticlePresetNative(t *testing.T) {
 	}
 }
 
-// Exercises SDL/OpenGL Game View and CPU particles. Drawing and assignment use
-// Go APIs, not the interactive VFX workspace.
+// Exercises SDL/OpenGL Game View and CPU particles. Drawing and assignment use Go APIs, not the interactive VFX workspace.
 func TestAuthoredFlipbookParticleGameViewNative(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -597,8 +591,7 @@ func TestAuthoredFlipbookParticleGameViewNative(t *testing.T) {
 	for i, color := range colors {
 		if i != 0 {
 			s.App.Play().Pause()
-			// At four frames per second, fifteen lockstep ticks advance one
-			// authored frame. Capture is paused, so UI work cannot skip frames.
+			// At four frames per second, fifteen lockstep ticks advance one authored frame. Capture is paused, so UI work cannot skip frames.
 			for range 15 {
 				if !s.Step() {
 					t.Fatal("editor stopped while particle flipbook advanced")

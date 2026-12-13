@@ -6,8 +6,7 @@ import (
 	"aego/ui/dock"
 )
 
-// Factory-only composition. No revision bump: saved user layouts remain intact.
-// Asset Timeline is a separate panel from the existing scene Animation panel.
+// Factory-only composition. No revision bump: saved user layouts remain intact. Asset Timeline is a separate panel from the existing scene Animation panel.
 func authoringWorkspaces() []workspace.Preset {
 	left, center, bottom, right := workspace.SlotLeft, workspace.SlotCenter, workspace.SlotBottom, workspace.SlotRight
 	artScope := map[string]workspace.Slot{"render2d.art": center}

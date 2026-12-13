@@ -9,8 +9,7 @@ import (
 	"aego/engine/res"
 )
 
-// Check the embedded images, not just the SVG source or the icon-use list: a
-// missing or blank baked region otherwise silently becomes a letter fallback.
+// Check the embedded images, not just the SVG source or the icon-use list: a missing or blank baked region otherwise silently becomes a letter fallback.
 func TestArtIconsAreBakedAtBothScales(t *testing.T) {
 	ids := []string{
 		"file.art", "panel.art_tools", "panel.art_timeline", "ui.hidden",

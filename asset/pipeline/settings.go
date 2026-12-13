@@ -134,8 +134,7 @@ func (p *Pipeline) checkMetadataSnapshot(r *record) error {
 	return nil
 }
 
-// ReloadMetadata reconciles a sidecar already atomically saved by the common
-// document/file transaction. It never writes the sidecar or invents frame IDs.
+// ReloadMetadata reconciles a sidecar already atomically saved by the common document/file transaction. It never writes the sidecar or invents frame IDs.
 func (p *Pipeline) ReloadMetadata(id ids.AssetID) (*Batch, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()

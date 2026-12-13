@@ -19,8 +19,7 @@ func (m *Material) RetainUnknown(v Value, t Tex, resolved bool) bool {
 	return true
 }
 
-// ResolveRetainedTexture updates a dependency without changing shader/schema
-// state. The loader calls this on a staged CPU definition, not on a live frame.
+// ResolveRetainedTexture updates a dependency without changing shader/schema state.
 func (m *Material) ResolveRetainedTexture(name string, t Tex) bool {
 	v, ok := m.values[name]
 	if !ok || v.pending == nil || !v.pending.Asset {

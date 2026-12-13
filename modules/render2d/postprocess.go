@@ -27,8 +27,7 @@ type PostProcess struct {
 	Effects []postfx.Instance `aego:"effects,noscript"`
 }
 
-// Authored 2D cameras contribute to the runner's default output. Runtime
-// checks their actual OutputIDs again after native camera adjustments.
+// Authored 2D cameras contribute to the runner's default output.
 func authoredOutputOpaque(sc *scene.Scene, node scene.NodeHandle, owner *Camera2D) bool {
 	if !owner.Active || !sc.EffectiveEnabled(node) || scene.Store[Camera2D](sc).Len() == 1 {
 		return owner.Clear && owner.ClearColor.A >= 1
@@ -42,8 +41,7 @@ func authoredOutputOpaque(sc *scene.Scene, node scene.NodeHandle, owner *Camera2
 		if vp.W <= 0 || vp.H <= 0 {
 			vp = mathx.Rect{W: 1, H: 1}
 		}
-		// Export has normalized coordinates only; pixels outside the output
-		// do not participate. Runtime checks the final rasterized rectangles.
+		// Export has normalized coordinates only; pixels outside the output do not participate. Runtime checks the final rasterized rectangles.
 		x, y := max(float32(0), vp.X), max(float32(0), vp.Y)
 		vp = mathx.Rect{X: x, Y: y, W: max(float32(0), min(float32(1), vp.X+vp.W)-x), H: max(float32(0), min(float32(1), vp.Y+vp.H)-y)}
 		coverage.Add(view.View{Viewport: vp, DoClear: c.Clear, Clear: c.ClearColor}, c.Order)

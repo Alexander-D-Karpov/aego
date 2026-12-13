@@ -12,8 +12,7 @@ import (
 	"aego/project/remoteexample/cli"
 )
 
-// Remote-example operations only prepare or inspect data. Opening the returned
-// project in the editor remains a separate explicit action.
+// Remote-example operations only prepare or inspect data. Opening the returned project in the editor remains a separate explicit action.
 func cmdRemoteExamples(args []string) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()

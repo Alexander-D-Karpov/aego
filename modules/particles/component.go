@@ -194,8 +194,7 @@ func (c *ParticleSystem2D) Validate() error {
 	return nil
 }
 
-// InvalidFields identifies individual authoring fields that violate the same
-// constraints as Validate. It does not change the emitter or discard data.
+// InvalidFields identifies individual authoring fields that violate the same constraints as Validate.
 func (c *ParticleSystem2D) InvalidFields() map[string]bool {
 	bad := make(map[string]bool)
 	mark := func(condition bool, names ...string) {

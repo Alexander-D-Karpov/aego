@@ -21,7 +21,6 @@ type Tex struct {
 }
 
 // storedValue keeps explicit values independently of the current GPU layout.
-// Removed fields remain here and can be restored by a later compatible reload.
 type storedValue struct {
 	kind     shader.Kind
 	words    [4]uint32
@@ -82,8 +81,7 @@ func (m *Material) Failed() bool        { return m.failed }
 // Generation changes only when a new shader/schema is committed.
 func (m *Material) Generation() uint64 { return m.generation }
 
-// DefaultLanes returns effective material values, including explicit values of
-// instance-overridable parameters. Callers copy it before applying node overrides.
+// DefaultLanes returns effective material values, including explicit values of instance-overridable parameters. Callers copy it before applying node overrides.
 func (m *Material) DefaultLanes() *[16]float32 { return &m.lanes }
 func (m *Material) Explicit(name string) bool  { _, ok := m.values[name]; return ok }
 
@@ -258,8 +256,7 @@ func textureCompatible(p *shader.Param, t Tex) bool {
 	return true
 }
 
-// SetUnresolvedTexture preserves an explicit missing surface-channel reference. The
-// inspector reports it and strict export rejects its missing dependency.
+// SetUnresolvedTexture preserves an explicit missing surface-channel reference.
 func (m *Material) SetUnresolvedTexture(name string, id ids.AssetID) bool {
 	p, ok := m.shader.Schema.Param(name)
 	if !ok || (!p.Normal && !p.Emission) {
@@ -281,8 +278,7 @@ func textureIndex(slot int) int {
 	return slot - shader.TexUser
 }
 
-// Normal distinguishes absence from an explicit unresolved map. A material map
-// owns its mapping; a sprite-frame pair is considered only when explicit is false.
+// Normal distinguishes absence from an explicit unresolved map. A material map owns its mapping; a sprite-frame pair is considered only when explicit is false.
 func (m *Material) Normal() (region texture.Region, explicit, resolved bool) {
 	for _, i := range m.shader.Schema.Textures {
 		p := &m.shader.Schema.Params[i]
@@ -302,8 +298,7 @@ func (m *Material) Normal() (region texture.Region, explicit, resolved bool) {
 	return texture.Region{}, false, false
 }
 
-// Emission follows the same explicit/inherited policy as Normal and retains its
-// own source-canvas mapping. RGB and scalar masks cannot be confused by filename.
+// Emission follows the same explicit/inherited policy as Normal and retains its own source-canvas mapping. RGB and scalar masks cannot be confused by filename.
 func (m *Material) Emission() (value texture.Emission, explicit, resolved bool) {
 	for _, i := range m.shader.Schema.Textures {
 		p := &m.shader.Schema.Params[i]
@@ -445,7 +440,6 @@ func (m *Material) promote(sh *Shader, _ int) error {
 }
 
 // CloneDefinition copies only CPU material state, including unknown explicit data.
-// It owns no GPU resources and may be staged for a transactional source edit.
 func (m *Material) CloneDefinition() (*Material, error) { return m.prepare(m.shader) }
 
 func (m *Material) UsesTexture(h gpu.TextureHandle) bool {

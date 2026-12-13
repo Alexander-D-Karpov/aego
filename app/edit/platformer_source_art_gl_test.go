@@ -171,8 +171,7 @@ func TestPlatformerEditSourceArtNative(t *testing.T) {
 			if !ok || selected.Node != sc.ID(player) {
 				t.Fatal("opening source art lost the selected canonical Player")
 			}
-			// Frame Selection is the ordinary editor action. The previous test
-			// left the camera elsewhere and only photographed shared consumers.
+			// Frame Selection is the ordinary editor action. The previous test left the camera elsewhere and only photographed shared consumers.
 			if err := ed.Commands.Run(command.SceneFrame); err != nil {
 				t.Fatal("Frame Selection could not focus the actual Player", err)
 			}
@@ -232,9 +231,7 @@ func TestPlatformerEditSourceArtNative(t *testing.T) {
 			if displayed.W <= 0 || displayed.H <= 0 {
 				t.Fatal("actual Game View texture is absent from the native UI")
 			}
-			// Compare every pixel in the projected Player rectangle against
-			// the actual presented native frame. Offscreen capture must have
-			// the same upright orientation, not merely an equal frame average.
+			// Compare every pixel in the projected Player rectangle against the actual presented native frame. Offscreen capture must have the same upright orientation, not merely an equal frame average.
 			for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 				for x := bounds.Min.X; x < bounds.Max.X; x++ {
 					r, g, b, _ := pixels.At(x, y).RGBA()

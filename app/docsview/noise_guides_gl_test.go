@@ -12,8 +12,7 @@ import (
 	"aego/app/playground"
 )
 
-// Compare only the pixels inside the shared Game View. Reversing chunk order
-// must leave the contour unchanged while moving the sampled origin must change it.
+// Compare only the pixels inside the shared Game View. Reversing chunk order must leave the contour unchanged while moving the sampled origin must change it.
 func TestNoiseGuideGameViews(t *testing.T) {
 	p, err := playground.New()
 	if err != nil {

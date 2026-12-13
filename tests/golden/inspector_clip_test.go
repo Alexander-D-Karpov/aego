@@ -49,8 +49,7 @@ func TestEditorInspectorClip(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Open through the registered audio handler: the document tab and Inspector
-	// must see one metadata journal from their very first presentation.
+	// Open through the registered audio handler: the document tab and Inspector must see one metadata journal from their very first presentation.
 	session, err := edit.Open(p, edit.Config{Headless: true, NoWatch: true, Logger: log.Nop()})
 	if err != nil {
 		t.Fatal(err)
@@ -86,8 +85,7 @@ func TestEditorInspectorClip(t *testing.T) {
 		Frames: art.Frames, Seconds: clip.Seconds, LoopStart: art.LoopStart, LoopEnd: art.LoopEnd,
 		Peaks: peaks, PeaksDone: true, Settings: parsed.Settings, Position: 0.4, Playing: true,
 	}
-	// The document/importer are real. Only the waveform and transport position
-	// are fixed here, so checking this panel does not depend on audio playback.
+	// The document/importer are real. Only the waveform and transport position are fixed here, so checking this panel does not depend on audio playback.
 	env := newEditorEnv(t)
 	prevUI := ctx.UI
 	ctx.UI = env.ui

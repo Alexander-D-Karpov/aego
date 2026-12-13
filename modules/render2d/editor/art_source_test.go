@@ -73,8 +73,7 @@ func linkedSourcePrompt(t *testing.T, ed *context.Editor) context.Question {
 	return qs[0]
 }
 
-// Keep exercising the earlier explicit linker independently of the default
-// PNG-open route, which now creates only an in-memory draft until Save.
+// Keep exercising the earlier explicit linker independently of the default PNG-open route, which now creates only an in-memory draft until Save.
 func askLegacyLinkedSource(t *testing.T, ed *context.Editor, id ids.AssetID) {
 	t.Helper()
 	doc, err := ed.DocumentForAsset(id)
@@ -221,8 +220,7 @@ func TestOpeningLegacyLinkedSourceWarnsWithoutChangingFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Exercise the compatibility branch without changing the test project's
-	// metadata: only the parsed link passed to the opener is made legacy-like.
+	// Exercise the compatibility branch without changing the test project's metadata: only the parsed link passed to the opener is made legacy-like.
 	link.LayoutSHA256 = ""
 	if err := openLinkedArtFrame(ed, link, frames[1]); err != nil {
 		t.Fatal(err)

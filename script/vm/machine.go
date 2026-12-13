@@ -214,8 +214,7 @@ func (m *Machine) NewString(s string) Value {
 	return m.heap.newString(s)
 }
 
-// HostString reuses recent immutable strings read from host components. The
-// bounded cache is not a GC root, and stale handles are checked before reuse.
+// HostString reuses recent immutable strings read from host components. The bounded cache is not a GC root, and stale handles are checked before reuse.
 func (m *Machine) HostString(s string) Value {
 	if s == "" {
 		return Value{}

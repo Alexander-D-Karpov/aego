@@ -240,8 +240,7 @@ func (p *Pool) Burst(c *ParticleSystem2D, n int, pose mathx.Mat3) {
 	add(&p.Dropped, uint64(n-accepted))
 }
 
-// Particles that die inside this step still occupy a slot until their precise
-// death time. Keep only those times; survivors stay in stable birth order.
+// Particles that die inside this step still occupy a slot until their precise death time. Keep only those times; survivors stay in stable birth order.
 func (p *Pool) expires(t float64) {
 	ds := append(p.deaths, t)
 	i := len(ds) - 1

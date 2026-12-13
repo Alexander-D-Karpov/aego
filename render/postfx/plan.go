@@ -60,8 +60,7 @@ func (d *Descriptor) materialFor(e *Instance, src MaterialSource) *material.Mate
 	return m
 }
 
-// Phase returns the phase declared by a Custom material. Older postfx shaders
-// and newly added, unassigned Custom instances use the display-linear phase.
+// Phase returns the phase declared by a Custom material.
 func (p Pass) Phase() Phase {
 	if p.Descriptor.UsesMaterial && p.Material != nil {
 		s := p.Material.Shader()
@@ -188,7 +187,6 @@ func (p Pass) neutral() bool {
 }
 
 // UpdateParameters updates the uniforms of a structurally unchanged effect.
-// False requests full validation for a changed shape, invalid value or bypass transition.
 func (p *Plan) UpdateParameters(i int, d *Descriptor, e *Instance) bool {
 	s := p.States[i]
 	if s.State == Unknown || s.State == Disabled && !e.Enabled {

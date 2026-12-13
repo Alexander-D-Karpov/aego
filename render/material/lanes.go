@@ -46,8 +46,7 @@ func (c *Cache) bindDomain(p gpu.Pass, m *Material, domain shader.Domain, trim, 
 	return c.bind(p, m, trim, aux)
 }
 
-// DomainMismatch rejects a draw, not a shader program. The same material
-// can remain valid in its own domain (notably a full-screen PostFX pass).
+// DomainMismatch rejects a draw, not a shader program.
 type DomainMismatch struct{ Actual, Required shader.Domain }
 
 func (e DomainMismatch) Error() string {
@@ -59,8 +58,7 @@ type domainFailure struct {
 	domain shader.Domain
 }
 
-// BindLanes is the single-instance path for Mesh2D. Sprites use the batched lane
-// stream instead. The scratch buffer is retained, so steady-state draws allocate nothing.
+// BindLanes is the single-instance path for Mesh2D.
 func (c *Cache) BindLanes(p gpu.Pass, m *Material, lanes *[16]float32) bool {
 	if m.Lanes() == 0 {
 		return true

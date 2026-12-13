@@ -61,8 +61,7 @@ func TestCreateSourcesAtomicPairHistoryAndDirtyBinaryGuard(t *testing.T) {
 		}
 	}
 	dirty = false
-	// A recovery awaiting an explicit user decision is not represented by
-	// Dirty(), but removing its source would still destroy a valid recovery path.
+	// A recovery awaiting an explicit user decision is not represented by Dirty(), but removing its source would still destroy a valid recovery path.
 	doc.Binding.PendingRecovery = func() bool { return true }
 	if err := ops.Undo(ctx); err == nil || !ops.CanUndo() || ops.CanRedo() {
 		t.Fatal("creation undo accepted an unresolved recovery")

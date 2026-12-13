@@ -1,7 +1,6 @@
 //go:build ignore
 
-// genweblighting prepares the shared GPU integration fixture. Browser/player
-// code embeds AESH only and never imports shaderx or expands source includes.
+// genweblighting prepares the shared GPU integration fixture. Browser/player code embeds AESH only and never imports shaderx or expands source includes.
 package main
 
 import (

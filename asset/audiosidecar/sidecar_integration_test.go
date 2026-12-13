@@ -15,8 +15,7 @@ import (
 	"aego/audio/edit/codecsource"
 )
 
-// In-memory integration only: the production importer and Save paths still
-// reject the version-2 metadata rather than applying this edit.
+// In-memory integration only: the production importer and Save paths still reject the version-2 metadata rather than applying this edit.
 func TestSidecarAndEditedDecoderSyntheticWAV(t *testing.T) {
 	samples := []float32{.1, .2, .3, .4, .5, .6, .7, .8}
 	raw := wav.Encode(samples, 8000, 1, wav.EncodeOptions{Float: true})

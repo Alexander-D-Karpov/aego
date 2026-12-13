@@ -1,5 +1,4 @@
 // Package art owns CPU pixel documents and reversible authoring operations.
-// It has no dependency on an editor, graphics API, browser, or file system.
 package art
 
 import (
@@ -208,8 +207,7 @@ func (s *state) clone() *state {
 	return &q
 }
 
-// Info is a detached metadata snapshot. IDs are strings, so the JS bridge cannot
-// round an entity ID through an IEEE-754 number.
+// Info is a detached metadata snapshot. IDs are strings, so the JS bridge cannot round an entity ID through an IEEE-754 number.
 type Info struct {
 	ID         string            `json:"id"`
 	Revision   uint64            `json:"revision"`
@@ -223,8 +221,7 @@ type Info struct {
 	Properties map[string]string `json:"properties"`
 }
 
-// FramePivot resolves the existing named pivot slices. A frame-specific pivot
-// overrides the document-wide pivot regardless of their serialized order.
+// FramePivot resolves the existing named pivot slices.
 func (i Info) FramePivot(frame ID) (image.Point, bool) {
 	var global, specific image.Point
 	hasGlobal, hasSpecific := false, false

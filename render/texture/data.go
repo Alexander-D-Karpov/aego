@@ -91,8 +91,7 @@ func (d *Data) Premultiply() {
 			continue
 		}
 		if a == 0 {
-			// Every finite color becomes zero at zero alpha, including hidden
-			// RGB in transparent PNG pixels. Avoid costly sRGB conversions.
+			// Every finite color becomes zero at zero alpha, including hidden RGB in transparent PNG pixels. Avoid costly sRGB conversions.
 			d.Pixels[i], d.Pixels[i+1], d.Pixels[i+2] = 0, 0, 0
 			continue
 		}

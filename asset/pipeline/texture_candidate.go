@@ -11,8 +11,7 @@ import (
 	"aego/vfs"
 )
 
-// PreviewMetadata builds an Undo/Redo surface generation for saved metadata using existing importers and group finalizers; artifacts live in a private VFS.
-// Source, persistent import keys, index, sidecars and disk cache stay unchanged; callers must check document revision and device/context generation before publishing.
+// PreviewMetadata builds a private surface generation for metadata Undo and Redo using the normal import pipeline.
 func (p *Pipeline) PreviewMetadata(id ids.AssetID, metadata []byte, overlay func(string) ([]byte, bool)) (*Batch, vfs.FS, error) {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
@@ -183,7 +182,6 @@ func (p *Pipeline) PreviewMetadata(id ids.AssetID, metadata []byte, overlay func
 	selected := working
 	groups := map[string]bool{}
 	// Close both sides of surface relationships and every affected atlas group.
-	// Unrelated invalid images do not prevent a valid working generation.
 	for changed := true; changed; {
 		changed = false
 		mark := func(source ids.AssetID) {
@@ -296,8 +294,7 @@ func (p *Pipeline) PreviewMetadata(id ids.AssetID, metadata []byte, overlay func
 	return batch, files, nil
 }
 
-// candidateFiles is a private artifact overlay, not a second asset pipeline.
-// It exists only as long as a loader retains the published working generation.
+// candidateFiles is a private artifact overlay, not a second asset pipeline. It exists only as long as a loader retains the published working generation.
 type candidateFiles struct {
 	data     map[string][]byte
 	fallback vfs.FS

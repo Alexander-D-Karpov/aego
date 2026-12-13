@@ -17,8 +17,7 @@ import (
 	"aego/render/shaderx"
 )
 
-// RunExtendedPostProcess exercises the engine's actual fullscreen passes, not
-// a standalone copy of their GLSL. The same cases run on GL33 and WebGL2.
+// RunExtendedPostProcess exercises the engine's actual fullscreen passes, not a standalone copy of their GLSL.
 func RunExtendedPostProcess(g *Rig, report *Report) {
 	reg := postfx.NewRegistry()
 	desc := func(id string) *postfx.Descriptor {
@@ -42,8 +41,7 @@ func RunExtendedPostProcess(g *Rig, report *Report) {
 		}
 		return slices.Clone(pixels), err
 	}
-	// An active identity pass traverses the same linear/display resolve as the
-	// effects. A bare view bypasses that resolve and is not a pixel reference.
+	// An active identity pass traverses the same linear/display resolve as the effects.
 	identity := postfx.Plan{Passes: []postfx.Pass{{Descriptor: &postfx.Descriptor{
 		ID: "test.extended-identity", Phase: postfx.DisplayLinear,
 		Fragment: `vec4 aego_effect(vec4 c,vec2 uv,vec2 size,vec4 p[4]) { return c; }`,

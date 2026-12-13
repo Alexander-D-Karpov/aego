@@ -58,8 +58,7 @@ func DevImporters(ws *workspace.Workspace, man *module.Manifest) (*pipeline.Impo
 	return imps, nil
 }
 
-// disableExternalImportTools affects the existing importers for the entire
-// editor session, including later reimports, not only the initial scan.
+// disableExternalImportTools affects the existing importers for the entire editor session, including later reimports, not only the initial scan.
 func disableExternalImportTools(imps *pipeline.ImporterRegistry) {
 	if imp, ok := imps.ByID("shader"); ok {
 		if shader, ok := imp.(*shaderImporter.Importer); ok {

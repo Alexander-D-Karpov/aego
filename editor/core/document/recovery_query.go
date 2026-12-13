@@ -8,9 +8,7 @@ import (
 	"aego/core/ids"
 )
 
-// HasAssetRecovery and HasScriptRecovery are presence checks, not recovery
-// operations. Even an old, unreadable or symlinked entry must block a delayed
-// replacement: it may belong to another session and must never be discarded.
+// HasAssetRecovery and HasScriptRecovery block replacement on any journal entry, even a symlink or unreadable file.
 func (m *Manager) HasAssetRecovery(id ids.AssetID) (bool, error) {
 	if m == nil || id.IsZero() {
 		return false, fmt.Errorf("invalid asset recovery identity")

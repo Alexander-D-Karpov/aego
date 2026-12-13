@@ -41,8 +41,7 @@ func (s *Service) extract(r *frame.Runner) {
 	m.ExtractNS = uint64(time.Since(start).Nanoseconds()) - m.SortNS
 }
 
-// AppendToView draws an already-simulated PlayWorld in another view without
-// advancing it or adding editor work to the game's particle counters.
+// AppendToView draws an already-simulated PlayWorld in another view without advancing it or adding editor work to the game's particle counters.
 func (s *Service) AppendToView(r *frame.Runner) {
 	if r == nil || r.Scene() != s.scene || r.Renderer() == nil || !s.enabled || s.world.Replaying() || len(s.systems) == 0 {
 		return
@@ -97,8 +96,7 @@ func (e *emitter) sortFor(v view.View, pose mathx.Mat3) {
 	}
 }
 
-// drawMaterial returns nil for the renderer's ordinary sprite fallback. An
-// invalid explicit asset still rejects the emitter instead of changing its look.
+// drawMaterial returns nil for the renderer's ordinary sprite fallback.
 func drawMaterial(c *ParticleSystem2D, res asset.Resolver) (*material.Material, bool) {
 	if !c.Material.IsZero() {
 		m, ok := c.Material.Material(res)
@@ -113,8 +111,7 @@ func drawMaterial(c *ParticleSystem2D, res asset.Resolver) (*material.Material, 
 	return nil, true
 }
 
-// Prepare the scene's particle programs while it is loading. Manual bursts
-// also need a prepared material, even when nothing has been born yet.
+// Prepare the scene's particle programs while it is loading.
 func (s *Service) prepareMaterials() {
 	if !s.enabled || s.world.Replaying() {
 		return

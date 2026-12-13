@@ -506,8 +506,7 @@ func (s *Service) presentEvents(h scene.NodeHandle, c *AnimationPlayer, p *playe
 	}
 }
 
-// Resource generation changes are resolved before sampling. A removed field
-// invalidates its binding; retained fields continue at the current play time.
+// Resource generation changes are resolved before sampling.
 func (s *Service) refreshProperties() {
 	for _, p := range s.list {
 		for i := range p.binds {

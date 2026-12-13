@@ -103,8 +103,7 @@ func (p *adapter) askNewEffect(dir string) error {
 				created, err = create(edits)
 				if err == nil {
 					p.reg.SelectWorkspace(workspace.VFX)
-					// Open both existing authoring panels. The scene and its
-					// shared materials are untouched until an explicit assignment.
+					// Open both existing authoring panels. The scene and its shared materials are untouched until an explicit assignment.
 					_, err = ed.OpenAsset(created[1])
 					if err == nil {
 						_, err = ed.OpenAsset(created[0])
@@ -120,8 +119,6 @@ func (p *adapter) askNewEffect(dir string) error {
 }
 
 // effectSourceEdits prepares source identities before either document exists.
-// Stable frame references therefore survive import, creation Undo/Redo, save
-// and restart. The existing pipeline imports the whole group transactionally.
 func effectSourceEdits(ed *context.Editor, rel, templateID string) ([]pipeline.SourceEdit, error) {
 	if ed == nil || ed.Pipeline == nil || ed.Types == nil {
 		return nil, fmt.Errorf("effect: project services are unavailable")

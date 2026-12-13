@@ -97,8 +97,7 @@ func (g *NavGrid2D) SetCell(c CellCoord, walkable bool, cost float32, tags uint3
 	g.RevisionCounter++
 }
 
-// SetLoadedBounds publishes the resident rectangle and invalidates paths that
-// depend on the old extent. Nil marks the entire navigation grid as resident.
+// SetLoadedBounds publishes the resident rectangle and invalidates paths that depend on the old extent.
 func (g *NavGrid2D) SetLoadedBounds(bounds *CellRect) {
 	g.searchMu.Lock()
 	defer g.searchMu.Unlock()

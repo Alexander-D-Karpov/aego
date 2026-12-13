@@ -249,13 +249,11 @@ func (p *Panel) folderStack(dir string, img mathx.Rect) {
 		cr := mathx.Rect{X: x0 + float32(k)*step, Y: at.Y + icon*0.02 - lift, W: cs, H: cs}
 		fill, border := folderSheetColors(th)
 		ui.Rect(cr, fill)
-		// The front of the folder covers the lower part of each sheet. Use
-		// the visible portion for the preview instead of a thin strip.
+		// The front of the folder covers the lower part of each sheet. Use the visible portion for the preview instead of a thin strip.
 		in := mathx.Rect{X: cr.X + 2, Y: cr.Y + 2, W: cr.W - 4, H: max(1, cr.H*0.72-2)}
 		ready := false
 		if it.Kind == asset.ArtAudio {
-			// A tiny folder sheet must not decode a potentially long track.
-			// Reuse an already displayed waveform, or show the audio icon.
+			// A tiny folder sheet must not decode a potentially long track. Reuse an already displayed waveform, or show the audio icon.
 			ready = p.drawWave(it, in, p.d.Thumbs.CachedPeaks(it.ID, waveCols))
 		} else {
 			ready = p.thumb(it, in)

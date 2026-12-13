@@ -46,8 +46,7 @@ type Config struct {
 	Platform           platform.Platform
 	Profile            string
 	NoProfile          bool
-	// NoExternalImportTools prevents project assets from starting external
-	// converters and validators, including on later reimport.
+	// NoExternalImportTools prevents project assets from starting external converters and validators, including on later reimport.
 	NoExternalImportTools bool
 	// SharedIndex opens the asset index read-only without a warning when another process, the editor, holds it.
 	SharedIndex bool

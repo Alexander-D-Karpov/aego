@@ -16,8 +16,7 @@ import (
 	"aego/core/ids"
 )
 
-// Comparing the prepared artifacts, rather than only the edit model, catches
-// changes in channel semantics and hidden RGB used by the real runner shader.
+// Comparing the prepared artifacts, rather than only the edit model, catches changes in channel semantics and hidden RGB used by the real runner shader.
 func TestRunnerSurfaceArtifactsKeepFramePixels(t *testing.T) {
 	root := filepath.Join("..", "..", "..", "examples", "platformer", "assets", "surfaces")
 	read := func(name string) []byte {

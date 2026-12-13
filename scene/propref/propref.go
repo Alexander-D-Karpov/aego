@@ -246,8 +246,7 @@ func laneOf(s string) int8 {
 	return -1
 }
 
-// Resolve the Go-style spelling without allocating a temporary string for
-// ordinary field and shader parameter names. Field also honours registered aliases.
+// Resolve the Go-style spelling without allocating a temporary string for ordinary field and shader parameter names.
 func fieldWithLowerInitial(td *schema.TypeDescriptor, name string) (*schema.FieldDescriptor, bool) {
 	c, n := utf8.DecodeRuneInString(name)
 	lower := unicode.ToLower(c)
@@ -655,7 +654,6 @@ func (r *Resolver) Write(t *Ref, h scene.NodeHandle, l [4]float32) bool {
 }
 
 // ReadInt and WriteInt preserve integer bits for discrete animation keyframes.
-// Interpolating tweens still use the numeric Read/Write lane API.
 func (r *Resolver) ReadInt(t *Ref, h scene.NodeHandle) (int64, bool) {
 	if t.shape != Int || t.lane >= 0 {
 		return 0, false
@@ -790,8 +788,7 @@ func lanesValue(l [4]float32, k schema.Kind) schema.Value {
 	}
 }
 
-// Refresh checks an asset-driven property before a tween/animation sampling
-// pass. Name resolution only runs when its resource generation changed.
+// Refresh checks an asset-driven property before a tween/animation sampling pass. Name resolution only runs when its resource generation changed.
 func (r *Resolver) Refresh(t *Ref, h scene.NodeHandle) bool {
 	if t.dynamic.Access == nil {
 		return true

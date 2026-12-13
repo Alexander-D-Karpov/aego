@@ -131,8 +131,7 @@ async function run(browser, label, headers, wantShared, depth = 0) {
     }
 }
 
-// Installed before the tone/demo loads. Long tasks and timer gaps are main-thread
-// diagnostics, not proof of an audio stall's cause.
+// Installed before the tone/demo loads. Long tasks and timer gaps are main-thread diagnostics, not proof of an audio stall's cause.
 function installAudioTiming() {
     const timing = {
         available: false, count: 0, maxMS: 0, tasks: [],
@@ -238,8 +237,7 @@ async function demo(browser, label, headers, wantShared) {
                 console.log(`${label}: underrun timing unavailable`);
             }
         }
-        // The product mixer must keep feeding its worklet while a genuine
-        // page-thread stall exceeds either transport's unchanged reserve.
+        // The product mixer must keep feeding its worklet while a genuine page-thread stall exceeds either transport's unchanged reserve.
         const stallMS = await js(`(() => {
             const start = performance.now();
             while (performance.now() - start < 500) {}

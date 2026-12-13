@@ -403,7 +403,6 @@ func (m *Module) pace(dt float64) {
 	}
 	block := float64(m.spec.Frames) / float64(m.spec.SampleRate)
 	// A late frame needs additional audio before its next render begins.
-	// Raise the reserve immediately and release it on subsequent healthy frames.
 	dt = min(dt, float64(maxBlocks)*block)
 	if dt > m.frameDt {
 		m.frameDt = dt

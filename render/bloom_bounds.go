@@ -10,8 +10,7 @@ import (
 	"aego/render/sprite"
 )
 
-// Only byte-verified stock Lit is eligible: opaque normalized albedo without emission bounds RGB by tint times incident energy.
-// Shadow, normal, cookie, cone and distance attenuation only reduce it; unknown or additive draws contribute their full geometry.
+// Only verified stock Lit shaders with normalized opaque albedo and no emission can use this RGB bound.
 func (f *ViewFrame) belowBloomThreshold(d *sprite.Draw) bool {
 	m, in := d.Material, f.lighting
 	if m == nil || !m.Shader().StockLit || m.Blend() != shader.BlendPremultiplied || !d.Lighting || d.Tint.A != 1 ||
@@ -22,8 +21,7 @@ func (f *ViewFrame) belowBloomThreshold(d *sprite.Draw) bool {
 	if lanes == nil {
 		lanes = m.DefaultLanes()
 	}
-	// Runtime submissions may supply arbitrary lanes and a very ill-conditioned
-	// affine basis. Keep non-finite normals/emission out of the interval proof.
+	// Runtime submissions may supply arbitrary lanes and a very ill-conditioned affine basis.
 	for _, v := range lanes {
 		if !(v >= -65504 && v <= 65504) {
 			return false
@@ -55,8 +53,7 @@ func (f *ViewFrame) belowBloomThreshold(d *sprite.Draw) bool {
 		if h.IsZero() {
 			continue
 		}
-		// Even zero emission times infinity would produce NaN with an
-		// unbounded source. The normal must also be finite before normalization.
+		// Even zero emission times infinity would produce NaN with an unbounded source. The normal must also be finite before normalization.
 		info, known := proof.TextureInfo(h)
 		if !known || info.Format != gpu.TexRGBA8 && info.Format != gpu.TexSRGBA8 && info.Format != gpu.TexR8 {
 			return false
@@ -66,8 +63,7 @@ func (f *ViewFrame) belowBloomThreshold(d *sprite.Draw) bool {
 	if in.HasEnvironment {
 		env = in.Environment
 	}
-	// Invalid inputs are rejected by prepareLighting. Qualify a finite,
-	// nonnegative subset here as well, before the GPU scene is prepared.
+	// Invalid inputs are rejected by prepareLighting. Qualify a finite, nonnegative subset here as well, before the GPU scene is prepared.
 	if !boundedEnergy(env.Ambient, env.AmbientIntensity) {
 		return false
 	}
@@ -80,8 +76,7 @@ func (f *ViewFrame) belowBloomThreshold(d *sprite.Draw) bool {
 		if !boundedEnergy(l.Color, l.Intensity) {
 			return false
 		}
-		// Normal directions are uploaded normalized (zero maps to +X). Leave
-		// very large inputs and degenerate local attenuation to the full kernel.
+		// Normal directions are uploaded normalized (zero maps to +X).
 		if !(mathx.Abs(l.Direction.X) <= 2 && mathx.Abs(l.Direction.Y) <= 2) {
 			return false
 		}
@@ -96,8 +91,7 @@ func (f *ViewFrame) belowBloomThreshold(d *sprite.Draw) bool {
 	}
 	tint := d.Tint.PackRGBA8()
 	luma := (.2126*float32(byte(tint))*red + .7152*float32(byte(tint>>8))*green + .0722*float32(byte(tint>>16))*blue) / 255
-	// Cover shader normalization, interpolation, one RT storage rounding
-	// (binary16 or UNORM8), and extraction filtering with generous headroom.
+	// Cover shader normalization, interpolation, one RT storage rounding (binary16 or UNORM8), and extraction filtering with generous headroom.
 	return luma >= 0 && luma*1.02+2.0/255 < f.brightThreshold
 }
 
@@ -106,8 +100,7 @@ func boundedEnergy(color mathx.Color, intensity float32) bool {
 		color.B >= 0 && color.B <= 65504 && intensity >= 0 && intensity <= 65504
 }
 
-// A handful of world rectangles keeps distant, short platforms from forcing a
-// tall backdrop's entire width through the HDR resolve. Unions only overdraw.
+// A handful of world rectangles keeps distant, short platforms from forcing a tall backdrop's entire width through the HDR resolve. Unions only overdraw.
 type sceneGroups struct {
 	box   [4]mathx.AABB2
 	count int

@@ -1,6 +1,4 @@
-// The WASI mixer runs in a dedicated Worker, never in the AudioWorklet. This
-// is the worker-side transport; the browser backend must not select it until
-// startup, source lifetime, mute/visibility and failure handling are wired.
+// Run the WASI mixer in a dedicated Worker and enable it only with full lifecycle and failure handling.
 'use strict';
 
 (() => {
@@ -159,9 +157,7 @@
         const q = queued();
         const capacity = shared ? ring.length / 2 : target + block;
         if (!Number.isSafeInteger(q) || q < 0 || q > capacity) throw new Error('invalid audio queue state');
-        // Like the local pump this is a prediction, not a substitute for the
-        // worklet's actual underrun counter. The last acknowledged batch is a
-        // bounded, possibly stale observation of active voices.
+        // Like the local pump this is a prediction, not a substitute for the worklet's actual underrun counter.
         if (outputState === 'bound' && primed && q === 0 && knownActive > 0) estimatedUnderruns++;
         let count = Math.max(0, Math.ceil((target - q) / block));
         if (shared) count = Math.min(count, Math.floor((capacity - q) / block));
@@ -195,16 +191,12 @@
             throw new Error('audio worker statistics overflow');
         }
         primed = true;
-        // Keep mixing while the page is blocked, but never queue an
-        // unbounded series of state batches for it. Until the one outstanding
-        // batch is acknowledged, the mixer retains its bounded event and
-        // release ledgers and publishes their combined state on the next ack.
+        // Keep mixing while the page is blocked, but never queue an unbounded series of state batches for it.
         batchDirty = true;
         publishBatch();
     }
     function onOutput(boundPort, event) {
-        // Reports already queued for an old device must never advance the
-        // counters or refill the new one after a rebind.
+        // Reports already queued for an old device must never advance the counters or refill the new one after a rebind.
         if (boundPort !== port) return;
         try {
             const data = event.data;
@@ -213,8 +205,7 @@
                     !Number.isSafeInteger(data.consumed) || data.consumed < consumed || data.consumed > sent) {
                     throw new Error('invalid audio quiescence acknowledgement');
                 }
-                // Discarded PCM is not reported as consumed. Reset only the
-                // Worker's queue accounting; worklet statistics remain intact.
+                // Discarded PCM is not reported as consumed. Reset only the Worker's queue accounting; worklet statistics remain intact.
                 consumed = sent = data.consumed;
                 const id = controlID;
                 controlID = 0;
@@ -249,9 +240,7 @@
                 consumed = data.consumed;
             }
             fill();
-            // Acknowledge after publishing PCM. The worklet can request again
-            // even if a delayed refill did not rise above its threshold, with
-            // at most one threshold request outstanding while we are stalled.
+            // Acknowledge after publishing PCM. The worklet can request again even if a delayed refill did not rise above its threshold, with at most one threshold request outstanding while we are stalled.
             if (data && data.refill !== undefined && outputState === 'bound') boundPort.postMessage({refilled:data.refill});
         } catch (error) { fail(error); }
     }
@@ -308,8 +297,7 @@
         outputState = 'resuming';
         controlID = id;
         started = true;
-        // Publish fresh PCM before telling the worklet to consume again. Both
-        // messages use the same port, so pre-quiescence PCM cannot return.
+        // Publish fresh PCM before telling the worklet to consume again. Both messages use the same port, so pre-quiescence PCM cannot return.
         try {
             fill();
             port.postMessage({resume:id});
@@ -321,8 +309,7 @@
             !Number.isInteger(data.rate) || data.rate <= 0 || data.rate > 768000) {
             throw new Error('invalid audio worker rebind');
         }
-        // The caller must disconnect the old AudioWorklet first. Validate the
-        // new output before touching the current mixer or its existing port.
+        // The caller must disconnect the old AudioWorklet first. Validate the new output before touching the current mixer or its existing port.
         reactor(() => {
             if (data.rate !== rate) call(OP_SET_SAMPLE_RATE, JSON.stringify({rate:data.rate}));
             rate = data.rate;
@@ -380,8 +367,7 @@
                 result = invoke(message);
             } catch (error) {
                 postMessage({type:'reply', id:message.id, error:String(error && error.message || error)});
-                // An ABI failure can occur after the mixer has partially
-                // changed state. Only local validation errors are retryable.
+                // An ABI failure can occur after the mixer has partially changed state. Only local validation errors are retryable.
                 if (error instanceof ReactorFailure) fail(error);
                 return;
             }

@@ -15,8 +15,7 @@ import (
 	"aego/ui/widgets"
 )
 
-// RemoteExamples is backed by the existing remoteexample store and HTTPS
-// client. Implementations must not launch games, plugins or external commands.
+// RemoteExamples is backed by the existing remoteexample store and HTTPS client. Implementations must not launch games, plugins or external commands.
 type RemoteExamples interface {
 	List(context.Context) ([]RemoteCopy, error)
 	Open(context.Context, string, string, bool) (RemoteCopy, error)
@@ -80,15 +79,13 @@ func (l *Launcher) AwaitingExampleConfirmation() bool {
 	return l.remote.fromLink && l.remote.pending != nil
 }
 
-// Close cancels in-flight HTTPS before the launcher is destroyed. The worker
-// only owns its result channel and never touches UI state from another thread.
+// Close cancels in-flight HTTPS before the launcher is destroyed. The worker only owns its result channel and never touches UI state from another thread.
 func (l *Launcher) Close() {
 	l.remote.closed = true
 	l.cancelRemote()
 }
 
-// If another project was chosen while a worker was finishing, its late reply
-// must never replace the user's selection or start a different project.
+// If another project was chosen while a worker was finishing, its late reply must never replace the user's selection or start a different project.
 func (l *Launcher) cancelRemote() {
 	l.remote.pending = nil
 	if l.remote.job != nil {
@@ -108,8 +105,7 @@ func (l *Launcher) confirmRemote(kind, source, id string) {
 		return
 	}
 	l.err, l.remote.status = "", ""
-	// Freeze both URL and origin. Edits to the text field cannot silently
-	// change the operation the user is being asked to approve.
+	// Freeze both URL and origin. Edits to the text field cannot silently change the operation the user is being asked to approve.
 	l.remote.pending = &remoteRequest{kind: kind, source: source, origin: origin, id: id}
 }
 

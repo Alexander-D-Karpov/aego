@@ -28,9 +28,7 @@ func edgeKey(a, b mathx.Vec2) meshEdge {
 	return meshEdge{a, b}
 }
 
-// BakeNavMesh2D connects simple walkable outlines along their matching world
-// edges. Gaps in the supplied floor remain holes. Bounds are checked before
-// decomposition or portal allocation.
+// BakeNavMesh2D connects simple walkable outlines along their matching world edges. Gaps in the supplied floor remain holes. Bounds are checked before decomposition or portal allocation.
 func BakeNavMesh2D(outlines [][]mathx.Vec2, radius float32) (*NavMesh2D, error) {
 	if !(radius >= 0) || math.IsInf(float64(radius), 0) || len(outlines) == 0 || len(outlines) > MaxRegions {
 		return nil, fmt.Errorf("invalid navigation mesh bounds or radius")
@@ -88,9 +86,7 @@ func BakeNavMesh2D(outlines [][]mathx.Vec2, radius float32) (*NavMesh2D, error) 
 	return mesh, nil
 }
 
-// The centre of an agent can cross the band between two inset floors. Include
-// that band in both point lookup and the funnel corridor, reserving clearance
-// against every outer edge of the adjoining floors.
+// The centre of an agent can cross the band between two inset floors.
 func (m *NavMesh2D) connectFloors(first, second int, a, b mathx.Vec2, left, right []mathx.Vec2) {
 	if m.AgentRadius == 0 {
 		m.connect(first, second, a, b)

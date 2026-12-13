@@ -20,8 +20,7 @@ type Snapshot struct {
 	issues  []pipeline.MetaIssue
 	current *pipeline.Pipeline
 	capture []problems.Diagnostic
-	// DirtySources are authoring source/metadata buffers not represented by this imported
-	// snapshot. Export waits for them to be saved and validated.
+	// DirtySources are authoring source/metadata buffers not represented by this imported snapshot.
 	DirtySources []string
 }
 

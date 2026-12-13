@@ -236,9 +236,7 @@ func (s *Service) read(slot string) {
 	doc.Meta.Name = slot
 	m := s.m
 	call := func() {
-		// The load is deferred until the main thread. The requesting play world
-		// may have been stopped or replaced in the meantime; it must not apply
-		// its save to the new world or consume a later world's pending load.
+		// The load is deferred until the main thread. The requesting play world may have been stopped or replaced in the meantime; it must not apply its save to the new world or consume a later world's pending load.
 		if m.eng != nil && Of(s.world) != s {
 			return
 		}

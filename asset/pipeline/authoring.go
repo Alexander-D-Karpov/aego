@@ -1,8 +1,6 @@
 package pipeline
 
-// Structured source importers may opt into the existing working-generation
-// transaction. Texture importers remain compatible without a new method.
-// Only trusted, registered importer implementations can provide this capability.
+// Trusted structured importers can participate in the working generation transaction through this optional interface.
 type workingSourceImporter interface {
 	WorkingSourcePreview() bool
 }

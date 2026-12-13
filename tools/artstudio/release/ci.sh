@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Called by the existing trusted Aego CI. Does not deploy or change releases.
-# A failed gate is a warning; only a fully successful run writes gate.json.
+# Called by the existing trusted Aego CI. Does not deploy or change releases. A failed gate is a warning; only a fully successful run writes gate.json.
 set -euo pipefail
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)"
 cd "$root"
@@ -8,8 +7,7 @@ cd "$root"
 : "${ARTSTUDIO_EVIDENCE:?Use a new evidence directory outside the artifact}"
 : "${ARTSTUDIO_APP_URL:?Exact pinned HTTP(S) artifact URL for browser tests}"
 : "${ARTSTUDIO_DOCS_URL:?HTTP(S) URL serving the same build guide integration}"
-# This gate can open real game scenes; never send their audio to a physical
-# output. Browser processes additionally request their own muted audio modes.
+# This gate can open real game scenes; never send their audio to a physical output.
 export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy
 export PYTHONDONTWRITEBYTECODE=1
 python="${ARTSTUDIO_PYTHON:-python3}"
@@ -19,8 +17,7 @@ native_runner=(bash "$root/tools/acceptance-check.sh" artstudio-native)
 docs_runner=(bash "$root/tools/acceptance-check.sh" artstudio-docs)
 if [[ -n "${AEGO_NATIVE_SCENARIO_RUNNER:-}" ]]; then native_runner=("$AEGO_NATIVE_SCENARIO_RUNNER"); fi
 if [[ -n "${AEGO_DOCS_INTEGRATION_RUNNER:-}" ]]; then docs_runner=("$AEGO_DOCS_INTEGRATION_RUNNER"); fi
-# The built-in runner compares the pinned WASM against native Go after every
-# replay operation. A caller may supply another real runner, never a stub.
+# The built-in runner compares the pinned WASM against native Go after every replay operation. A caller may supply another real runner, never a stub.
 if [[ -n "${AEGO_WASM_PARITY_RUNNER:-}" ]]; then
   parity_runner=("$AEGO_WASM_PARITY_RUNNER")
 else
@@ -30,8 +27,7 @@ fi
 for runner in "${AEGO_NATIVE_SCENARIO_RUNNER:-}" "${AEGO_COMPONENT_TRY_RUNNER:-}" "$AEGO_WASM_PARITY_RUNNER" "${AEGO_DOCS_INTEGRATION_RUNNER:-}"; do
   [[ -z "$runner" || ( -f "$runner" && -x "$runner" ) ]] || { printf 'Required executable missing: %s\n' "$runner" >&2; exit 2; }
 done
-# The artifact is immutable; evidence must not create files inside it. Resolve
-# the existing parent, but allocate the final output directory exclusively.
+# The artifact is immutable; evidence must not create files inside it.
 ARTSTUDIO_ARTIFACT="$(cd -- "$ARTSTUDIO_ARTIFACT" && pwd -P)"
 ARTSTUDIO_EVIDENCE="$("$python" -B - "$ARTSTUDIO_ARTIFACT" "$ARTSTUDIO_EVIDENCE" <<'PY'
 from pathlib import Path
@@ -109,8 +105,7 @@ done
 # Both browser runs exercise those docs; artifact bytes are checked separately.
 run_gate http-bytes go run ./tools/artstudio/release check-http -dir "$ARTSTUDIO_ARTIFACT" -url "$ARTSTUDIO_APP_URL"
 run_gate budgets "$python" tools/artstudio/release/tests/budgets.py --artifact "$ARTSTUDIO_ARTIFACT"
-# make ci already executes the complete registry once. Preserve its evidence in
-# this fresh release directory, then independently verify it on the same tree.
+# make ci already executes the complete registry once.
 : "${COMPONENT_TRY_SITE:=$root/site}"
 : "${COMPONENT_TRY_REPORT:=$ARTSTUDIO_EVIDENCE/component-try-report.json}"
 : "${COMPONENT_TRY_EVIDENCE:=$ARTSTUDIO_EVIDENCE/component-try-observations}"

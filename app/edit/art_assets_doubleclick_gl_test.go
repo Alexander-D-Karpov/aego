@@ -18,9 +18,7 @@ import (
 	"aego/ui/dock"
 )
 
-// Reproduces the reported layout: Inspector is a tab beside Assets, not a
-// separate dock. Both clicks use the same SDL coordinates and the source is a
-// generated fixture, never a user's project. This is synthetic UI coverage.
+// Reproduce double-clicking the asset at fixed SDL coordinates with Inspector and Assets sharing a dock.
 func TestArtPNGDoubleClickWithInspectorInAssetsDock(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()

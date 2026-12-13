@@ -12,8 +12,7 @@ import (
 	"aego/render/texture"
 )
 
-// The reference values are derived from authoring channel semantics. They do
-// not read generated GLSL or bless a backend's output as another backend's golden.
+// The reference values are derived from authoring channel semantics.
 func RunEmissionChannels(g *Rig, report *Report) {
 	defer g.Lit.Reset("EmissionColor")
 	defer g.Lit.Reset("EmissionIntensity")

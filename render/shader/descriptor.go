@@ -6,8 +6,7 @@ import (
 	"hash"
 )
 
-// ValidationFlags records checks actually performed. Reference validation never
-// implies that a driver linked the shader on either graphics backend.
+// ValidationFlags records checks actually performed. Reference validation never implies that a driver linked the shader on either graphics backend.
 type ValidationFlags uint8
 
 const (
@@ -19,8 +18,7 @@ const (
 
 const AllValidationFlags = SchemaChecked | ReferenceChecked | GL33Linked | WebGL2Linked
 
-// Dependency is an exact source-content dependency, including engine includes
-// which do not have a project AssetID.
+// Dependency is an exact source-content dependency, including engine includes which do not have a project AssetID.
 type Dependency struct {
 	Path string
 	Hash [32]byte
@@ -52,8 +50,7 @@ const (
 
 const AllFeatures = FeatureLighting | FeatureAffine | FeatureSurfaceChannels | FeaturePostSceneLinear | FeaturePixelCoverage
 
-// Source is implemented by the dev generator. Runtime assets accept this
-// interface without importing the generator or compiler packages.
+// Source is implemented by the dev generator. Runtime assets accept this interface without importing the generator or compiler packages.
 type Source interface {
 	Descriptor() Descriptor
 	Source(fragment, es bool, mask uint32) (string, []Loc)
@@ -70,8 +67,7 @@ func hashString(h hash.Hash, s string) {
 	h.Write([]byte(s))
 }
 
-// LayoutHash includes full-width offsets and the shader ABI. Default values and
-// UI hints do not change storage layout.
+// LayoutHash includes full-width offsets and the shader ABI. Default values and UI hints do not change storage layout.
 func LayoutHash(domain Domain, params []Param, size, lanes int) [32]byte {
 	h := sha256.New()
 	hashUint(h, ABI)
@@ -98,7 +94,6 @@ func LayoutHash(domain Domain, params []Param, size, lanes int) [32]byte {
 }
 
 // FeatureLayoutHash preserves legacy AESH2 hashes when no extension is present.
-// Prepared AESH3 programs include optional engine resources in their ABI identity.
 func FeatureLayoutHash(domain Domain, params []Param, size, lanes int, features Features) [32]byte {
 	base := LayoutHash(domain, params, size, lanes)
 	if features == 0 {

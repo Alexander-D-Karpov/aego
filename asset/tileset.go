@@ -175,8 +175,7 @@ func writeTileShapes(w *aeshW, list []TileShape) {
 	}
 }
 
-// Every alternative stores five 16-byte references, even when they are empty.
-// Use this lower bound for both tile and alternative tables before allocation.
+// Every alternative stores five 16-byte references, even when they are empty. Use this lower bound for both tile and alternative tables before allocation.
 const minTileReferencesBytes = 5 * 16
 
 func tileCount(r *aeshR, limit, minimumBytes int) int {

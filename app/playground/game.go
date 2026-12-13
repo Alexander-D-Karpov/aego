@@ -176,8 +176,7 @@ func newGame(cfg GameConfig, types *scene.Types, reg *bind.Registry, man *module
 	return g, nil
 }
 
-// Problems returns the modules' current aggregate, including diagnostics from
-// presentation/extraction that are intentionally not logged every frame.
+// Problems returns the modules' current aggregate, including diagnostics from presentation/extraction that are intentionally not logged every frame.
 func (g *Game) Problems() []problems.Diagnostic {
 	if g.problems == nil {
 		return nil
@@ -226,8 +225,7 @@ func (g *Game) Scene() *scene.Scene {
 	return g.scene
 }
 
-// Playground scenes are ephemeral, not project assets. A save may reload
-// the currently running source only; it must not select arbitrary asset IDs.
+// Playground scenes are ephemeral, not project assets. A save may reload the currently running source only; it must not select arbitrary asset IDs.
 func (g *Game) SceneID() ids.AssetID { return ids.AssetID{} }
 
 func (g *Game) LoadScene(id ids.AssetID) error {

@@ -36,8 +36,7 @@ func errField(err error, key string) string {
 func (m *Module) shaderError(sh *material.Shader, variant int, err error) {
 	var mismatch material.DomainMismatch
 	if errors.As(err, &mismatch) {
-		// A wrong geometry assignment must not evict driver diagnostics or
-		// label a successfully linked shader as a rejected reload candidate.
+		// A wrong geometry assignment must not evict driver diagnostics or label a successfully linked shader as a rejected reload candidate.
 		m.eng.Log().With(log.Render).Error("material cannot be used on this geometry", log.F("code", material.MAT004), log.F("file", sh.Name), log.F("err", mismatch.Error()), log.F("asset", sh.ID.String()))
 		m.shaders.diags = append(m.shaders.diags, problems.Diagnostic{Code: material.MAT004, Severity: problems.Error, Owner: "render", Message: mismatch.Error(), Subject: problems.Subject{Kind: problems.SubjectAsset, Asset: sh.ID, File: sh.Name}})
 		m.shaders.rev++

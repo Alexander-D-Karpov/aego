@@ -91,8 +91,7 @@ func TestWindowsNullDACLIsRejected(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Create the fixture with a null DACL from the outset. Attempting to
-	// replace an inherited DACL can require extra privileges on hosted runners.
+	// Create the fixture with a null DACL from the outset. Attempting to replace an inherited DACL can require extra privileges on hosted runners.
 	var sd struct {
 		revision, reserved uint8
 		control            uint16

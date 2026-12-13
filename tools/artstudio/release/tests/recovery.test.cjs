@@ -6,7 +6,6 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 // Exercise the shipped recovery scheduler with faulting asynchronous storage.
-// The browser E2E separately covers real IndexedDB, reload and site-data denial.
 const source = fs.readFileSync(path.join(__dirname, '../../web/studio.js'), 'utf8');
 const code = source.slice(source.indexOf('function queueRecovery('), source.indexOf('async function showRecovery('));
 assert(code.includes('function flushRecovery('));
@@ -74,8 +73,7 @@ test('gesture deferral and a completed save do not suppress later recovery',asyn
   assert.deepEqual(h.exported,['b','a','a']);
 });
 
-// Run the shipped handlers, including their async boundaries. Storage is shared
-// between two independent page contexts, as it is for same-origin IndexedDB.
+// Run the shipped handlers, including their async boundaries.
 const restoreCode = source.slice(source.indexOf('async function showRecovery('), source.indexOf("window.addEventListener('pagehide'"));
 const closeCode = source.slice(source.indexOf('function closeDocument('), source.indexOf('\n\nconst t ='));
 const openCode = source.slice(source.indexOf('async function openFile('), source.indexOf("\n$('file-input')"));

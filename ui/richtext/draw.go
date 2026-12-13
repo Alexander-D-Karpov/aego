@@ -48,7 +48,6 @@ type Text struct {
 	Highlight  Highlighter
 	RunButtons bool
 	// CullClipped avoids submitting lines wholly outside the current parent clip.
-	// The document layout, scrolling and link identities remain unchanged.
 	CullClipped bool
 	Scroll      float32
 	blocks      []Block
@@ -58,9 +57,7 @@ type Text struct {
 	fs          fonts
 }
 
-// clipMargins bounds paint extending above or below a line. Glyph bounds are
-// conservative across each font, including fallback and later replacements;
-// the half-line allowance accounts for the centering of fonts within a line.
+// clipMargins bounds paint extending above or below a line.
 func clipMargins(fs *fonts, rowHeight float32) (float32, float32) {
 	top, bottom := float32(CodePad), max(float32(CodePad), rowHeight+2)
 	for _, f := range fs.face {
@@ -224,8 +221,7 @@ func (t *Text) Draw(ui *core.Context, id core.ID, r mathx.Rect) Action {
 	ox, oy := r.X+pad, r.Y+pad-t.Scroll
 	ui.PushClip(r)
 	visible, topMargin, bottomMargin := r, float32(CodePad), float32(CodePad)
-	// An active link or Run button must still see its release even when the
-	// parent clip moves away between press and release.
+	// An active link or Run button must still see its release even when the parent clip moves away between press and release.
 	if t.CullClipped && ui.Active() == 0 {
 		visible, _ = ui.ClipRect()
 		topMargin, bottomMargin = clipMargins(fs, th.RowHeight)

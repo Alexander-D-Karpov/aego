@@ -13,8 +13,7 @@ import (
 	"aego/scene"
 )
 
-// This executes the real docs Try session with its existing loader, editor
-// mutation and reset. A headless run does not prove GPU or browser rendering.
+// This executes the real docs Try session with its existing loader, editor mutation and reset.
 func TestMesh2DTryLoadsEditsAndResets(t *testing.T) {
 	p, err := playground.New()
 	if err != nil {

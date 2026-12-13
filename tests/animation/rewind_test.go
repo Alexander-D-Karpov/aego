@@ -8,8 +8,7 @@ import (
 	"aego/scene"
 )
 
-// A script can change a property after animation writes it. A restored animation
-// must make the same decision about its cached write as the original run.
+// A script can change a property after animation writes it. A restored animation must make the same decision about its cached write as the original run.
 func TestRewindPreservesLastAnimatedWrite(t *testing.T) {
 	for _, animator := range []bool{false, true} {
 		name := "player"

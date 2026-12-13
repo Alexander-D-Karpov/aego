@@ -283,8 +283,7 @@ func (b *builder) writeLang() error {
 		e := b.byID[id]
 		item := b.searchEntry(e, cleanURL(b.lang+"/"+u))
 		if gi, ok := b.groupOf[id]; ok {
-			// Section is a stable search/ranking key; only its displayed label
-			// is translated by the page. Localizing the key loses its category.
+			// Section is a stable search/ranking key; only its displayed label is translated by the page. Localizing the key loses its category.
 			item.Group, item.Section = b.groups[gi].Title, b.groups[gi].Section
 		}
 		search = append(search, item)
@@ -324,9 +323,7 @@ func (b *builder) pageLang() string {
 
 var headingID = regexp.MustCompile(`(<(?:h[1-6][^>]*|span class="legacy-anchor") id=")([^"]*)(")`)
 
-// sameIDs gives translated prose headings the English ids, so links to a
-// section work in both languages. Explicit ids already present in both pages
-// must not be reassigned just because translated sections have moved.
+// sameIDs shares English heading anchors across translations while preserving explicit IDs.
 func sameIDs(page, en string) string {
 	english := headingID.FindAllStringSubmatch(en, -1)
 	translated := headingID.FindAllStringSubmatch(page, -1)

@@ -13,8 +13,7 @@ import (
 	"aego/scene"
 )
 
-// The example requests a real looped voice at moderate volume. The color reads the
-// audio service's actual SourcePlaying state, not the editable checkbox.
+// The example requests a real looped voice at moderate volume.
 func TestAudioSourceTryStartsLoopAndResets(t *testing.T) {
 	p, err := playground.New()
 	if err != nil {

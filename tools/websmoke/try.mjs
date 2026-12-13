@@ -73,8 +73,7 @@ const frameNow = async () => (await call("state")).state.frames;
 
 async function clickTryCanvas() {
     const canvas = page.locator(".try canvas");
-    // Guide examples can be below the viewport. Pointer coordinates from an
-    // unscrolled bounding box do not represent a click on the canvas.
+    // Guide examples can be below the viewport. Pointer coordinates from an unscrolled bounding box do not represent a click on the canvas.
     await canvas.scrollIntoViewIfNeeded();
     const box = await canvas.boundingBox();
     if (!box) throw new Error("Try canvas has no clickable bounds");
@@ -148,8 +147,7 @@ async function audible() {
     }, null, { timeout: 10000 });
 }
 
-// The worklet reports cumulative RMS and consumed stereo frames. Subtract
-// their energies to measure only the samples played after each edit.
+// The worklet reports cumulative RMS and consumed stereo frames. Subtract their energies to measure only the samples played after each edit.
 async function currentRMS() {
     const read = () => page.evaluate(() => JSON.parse(globalThis.aegoAudioStats()));
     const first = await read();
@@ -435,8 +433,7 @@ async function manualPersist() {
     }
 }
 
-// Check the focused component's actual body, then retain the original guide's
-// keyboard, input hint, Reset and golden-image checks.
+// Check the focused component's actual body, then retain the original guide's keyboard, input hint, Reset and golden-image checks.
 async function motion() {
     await startTry("/ref/gameplay.Motion2D.html");
     const origin = (await call("pose", { node: "Runner" })).pose;
@@ -467,8 +464,7 @@ async function motion() {
     if (!(await page.locator(".try[data-input]").count())) fail("the Motion 2D try block does not ask for input");
     if (!(await page.locator(".try .try-input").count())) fail("the Motion 2D try scene shows no input hint");
     const from = (await call("pose", { node: "Player" })).pose;
-    // The Inspector and game share one canvas. Clicking the Inspector focuses
-    // that canvas but must not dismiss the hint or route keys into the game.
+    // The Inspector and game share one canvas. Clicking the Inspector focuses that canvas but must not dismiss the hint or route keys into the game.
     await clickTryInspector();
     if (!(await page.locator(".try .try-input").count())) fail("clicking the Inspector hid the game input hint");
     await page.keyboard.down("ArrowRight");
@@ -524,9 +520,7 @@ async function motion() {
     await golden("try-motion2d", PNG.sync.read(shot));
 }
 
-// A real pointerdown and a key tap in the same browser task must reach the
-// freshly focused game. Holding B or injecting input after several frames
-// would miss the first-frame routing regression this checks.
+// A real pointerdown and a key tap in the same browser task must reach the freshly focused game.
 async function focusAndTap() {
     await startTry("/animation/player.html");
     const component = "animation.AnimationPlayer", field = `${component}.Speed`;
@@ -566,9 +560,7 @@ async function focusAndTap() {
     console.log(`try: Animation Player first focused tap reversed speed ${before} -> ${await speed()}`);
 }
 
-// The Inspector is drawn inside the canvas. A real click can be followed by
-// text, Backspace and Enter before the next frame; exercise their ordering,
-// then use the visible Undo, Redo and Reset controls on the actual guide.
+// Send Inspector click, text, Backspace and Enter in one frame to check canvas event ordering.
 async function inspectorQuickText() {
     await startTry("/ru/gameplay/health.html");
     const component = "gameplay.Health";
@@ -648,8 +640,7 @@ async function inspectorQuickText() {
         await page.keyboard.type(String(value));
         await waitFrames(4);
     };
-    // Reset must discard a focused, uncommitted edit, even if the canvas is
-    // later focused and Enter is pressed. Actions here use real browser input.
+    // Reset must discard a focused, uncommitted edit, even if the canvas is later focused and Enter is pressed.
     await startPendingEdit(9);
     if ((await page.locator(field).textContent()) !== "5") throw new Error("try Inspector edit committed before Reset");
     await reset.click();
@@ -658,8 +649,7 @@ async function inspectorQuickText() {
     await waitFrames(30);
     await waitValue(5, -1, "reset");
 
-    // Repeat with the in-canvas Reset button, starting from a real committed
-    // edit so a missed toolbar click cannot pass as a successful reset.
+    // Repeat with the in-canvas Reset button, starting from a real committed edit so a missed toolbar click cannot pass as a successful reset.
     const beforeToolbarEdit = (await call("state")).state.restarts;
     await startPendingEdit(2);
     await page.keyboard.press("Enter");
@@ -784,10 +774,7 @@ async function lightingAndMaterials() {
                 });
                 if (reset.error || !reset.state?.paused || reset.state.frames !== 0)
                     throw new Error("try MaterialOverride: could not pause the reset scene");
-                // A frame number is not an animation time: under different
-                // render pacing, frames 12 and 50 can show the same phase.
-                // Observe actual Flash and pause in the same page turn, then
-                // check the real Game View without reducing its pixel limit.
+                // A frame number is not an animation time: under different render pacing, frames 12 and 50 can show the same phase.
                 const sample = async (relation, threshold) => {
                     const resumed = await call("play");
                     if (resumed.error || !resumed.state?.running || resumed.state.paused)

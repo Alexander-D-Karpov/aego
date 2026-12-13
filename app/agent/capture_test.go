@@ -52,8 +52,7 @@ func (w *captureReplacementWriter) Close() error {
 	if err := w.file.Close(); err != nil {
 		return err
 	}
-	// Keep the opened file under another name, then simulate an external
-	// process creating a replacement before error cleanup can run.
+	// Keep the opened file under another name, then simulate an external process creating a replacement before error cleanup can run.
 	if err := os.Rename(w.path, w.original); err != nil {
 		return err
 	}

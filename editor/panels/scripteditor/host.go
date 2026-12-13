@@ -624,12 +624,9 @@ func (h *Host) eachView(d *document.ScriptDocument, fn func(*Panel)) {
 	}
 }
 
-// A shared Code journal may be replaced outside the Code tab, for example when
-// an asset is discarded. Invalidate every open view before accepting results
-// from the replacement. This is owner-thread state, not a filesystem guard.
+// Invalidate all views on the owner thread when another tab replaces the shared Code journal.
 func (h *Host) scriptReplaced(d *document.ScriptDocument) {
 	// Replace All can leave a working overlay without opening a Code panel.
-	// An existing workspace entry may also come from a non-script text view.
 	_, known := h.ws.FileID(d.Path)
 	seen, language := false, known || strings.HasSuffix(d.Path, workspace.Ext)
 	h.eachView(d, func(p *Panel) {
@@ -643,8 +640,7 @@ func (h *Host) scriptReplaced(d *document.ScriptDocument) {
 		if seen {
 			h.ws.SetOverlay(d.Path, d.Code.Bytes())
 		} else {
-			// A clean document with no Code view no longer needs an overlay;
-			// keeping one would mask subsequent file-watcher updates.
+			// A clean document with no Code view no longer needs an overlay; keeping one would mask subsequent file-watcher updates.
 			h.ws.ClearOverlay(d.Path)
 			if d.OnDisk {
 				h.ws.Changed([]string{d.Path})
@@ -655,8 +651,7 @@ func (h *Host) scriptReplaced(d *document.ScriptDocument) {
 		h.replacedAt = h.ws.Version()
 		h.lang.Invalidate()
 		h.find.sourceReplaced()
-		// Every language snapshot describes the workspace, not just the panel's
-		// own file. Keep unrelated conflicts and per-view selections intact.
+		// Every language snapshot describes the workspace, not just the panel's own file.
 		invalidate := func(p *Panel) {
 			if p.doc == d || p.foreignSource() {
 				return
@@ -705,8 +700,7 @@ func (h *Host) Tick(now float64) {
 	}
 }
 
-// Refreshing reports whether the language workspace refresh is still in
-// flight, including its queued main-thread completion. Call on the UI thread.
+// Refreshing reports whether the language workspace refresh is still in flight, including its queued main-thread completion.
 func (h *Host) Refreshing() bool {
 	return h.refreshing
 }
@@ -748,8 +742,7 @@ func (h *Host) buildStatus() (string, bool) {
 }
 
 func (h *Host) ensure() {
-	// Ordinary edits retain their asynchronous refresh behavior. A workspace
-	// query must not, however, return a snapshot from before a replacement.
+	// Ordinary edits retain their asynchronous refresh behavior. A workspace query must not, however, return a snapshot from before a replacement.
 	if snap := h.lang.Latest(); snap == nil || snap.Gen < h.replacedAt {
 		h.lang.Refresh()
 	}

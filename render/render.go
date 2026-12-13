@@ -388,8 +388,7 @@ func (r *Renderer) SetClock(c Clock) {
 		return
 	}
 	r.clock = c
-	// A renderer can submit several worlds in one device frame. Each world's
-	// frame data must be visible before its views, without touching simulation.
+	// A renderer can submit several worlds in one device frame. Each world's frame data must be visible before its views, without touching simulation.
 	if r.frame != nil {
 		shader.PutFrame(r.frameBuf, c.Time, c.Delta, c.Unscaled, c.Frame)
 		r.dev.UpdateBuffer(r.ubFrame, 0, r.frameBuf)
@@ -542,8 +541,7 @@ func (r *Renderer) View(v view.View) *ViewFrame {
 	return f
 }
 
-// Submission finishes before the main GPU pass opens. Auxiliary targets (shadow
-// masks/cookies) can therefore be prepared without nesting framebuffer passes.
+// Submission finishes before the main GPU pass opens.
 func (r *Renderer) beginView(f *ViewFrame) {
 	if r.frame == nil {
 		return

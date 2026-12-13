@@ -301,8 +301,7 @@ func TestTarballUpdateAndRestore(t *testing.T) {
 		t.Skip("the versioned tarball install requires Unix symlink replacement; Windows uses an installer")
 	}
 	t.Setenv("APPIMAGE", "")
-	// TempDir may have a symlinked ancestor such as /var on macOS. Detect
-	// returns canonical paths, so construct the expected root the same way.
+	// TempDir may have a symlinked ancestor such as /var on macOS.
 	base, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
 		t.Fatal(err)

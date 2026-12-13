@@ -299,8 +299,7 @@ func TestVolatileRecoveryMutationsNeverPanic(t *testing.T) {
 		if recovered == nil {
 			t.Fatal("a successful decode returned no document")
 		}
-		// A valid alternate history can be constructed with a new checksum;
-		// it must still be safe to replay. The checksum is not authentication.
+		// A valid alternate history can be constructed with a new checksum; it must still be safe to replay. The checksum is not authentication.
 		for step := 0; step < 10 && recovered.Undo(); step++ {
 		}
 		for step := 0; step < 10 && recovered.Redo(); step++ {

@@ -93,8 +93,7 @@ type Meter struct {
 	nextID int
 	// open is the Messages item of the turn being answered.
 	open int
-	// message identifies the assistant message currently arriving as text deltas.
-	// streaming is separate because an empty message ID is valid.
+	// message identifies the assistant message currently arriving as text deltas. streaming is separate because an empty message ID is valid.
 	message   string
 	streaming bool
 	// starts holds each running call by id until its result comes.
@@ -365,7 +364,6 @@ func (m *Meter) Layout(dst *Layout) {
 		used = fixed + ours
 	}
 	// The provider's total is authoritative; all category values are estimates.
-	// After compaction even the previously measured fixed estimate can exceed it.
 	fixedScale := 1.0
 	if fixed > used && fixed > 0 {
 		fixedScale = float64(used) / float64(fixed)

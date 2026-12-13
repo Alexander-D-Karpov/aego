@@ -189,8 +189,7 @@ func open(t *testing.T) *fixture {
 	main := string(f.read(mainScene))
 	f.write(otherScene, []byte(strings.ReplaceAll(main, builtin, string(refs.Token(f.b)))))
 	f.write(mainScene, []byte(strings.ReplaceAll(main, builtin, string(refs.Token(f.a)))))
-	// This fixture needs a prefab sprite reference, regardless of which art
-	// the canonical platformer currently assigns to the enemy.
+	// This fixture needs a prefab sprite reference, regardless of which art the canonical platformer currently assigns to the enemy.
 	prefab, err := aetext.Parse(f.read(enemyPrefab), enemyPrefab)
 	if err != nil {
 		t.Fatal(err)

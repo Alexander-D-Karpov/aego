@@ -19,9 +19,7 @@ type diagGroup struct {
 
 var diagHeading = regexp.MustCompile(`(?s)<h([2-6]) id="([^"]+)"([^>]*)>(.*?)</h[2-6]>`)
 
-// Each diagnostic is already nested under a phase and a code heading. Keep its
-// own prose headings below those levels and give them per-code anchors, rather
-// than adding dozens of duplicate "Details" entries to the page contents.
+// Each diagnostic is already nested under a phase and a code heading.
 func diagnosticBody(id, body string) string {
 	section := 0
 	return diagHeading.ReplaceAllStringFunc(body, func(heading string) string {

@@ -36,8 +36,7 @@ import (
 	"aego/scene/sceneio"
 )
 
-// Local fake provider, actual approval/mutation bridge, actual SDL input and
-// actual Game View GPU pixels. This does not claim an authorized remote model.
+// Local fake provider, actual approval/mutation bridge, actual SDL input and actual Game View GPU pixels.
 func TestArtAgentNativeAssignGameViewUndo(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -338,8 +337,7 @@ func TestArtAgentNativeAssignGameViewUndo(t *testing.T) {
 	}
 	captureGame := func(name string) ([]byte, uint64) {
 		t.Helper()
-		// Showing an agent proposal opens its dock. Return to the same actual
-		// Game View viewport before comparing GPU pixels across that UI action.
+		// Showing an agent proposal opens its dock. Return to the same actual Game View viewport before comparing GPU pixels across that UI action.
 		maximize(workspace.Game)
 		data, tick, path, err := s.App.CaptureAgentView("game")
 		if err != nil || path != scenePath {

@@ -9,8 +9,7 @@ type ParticleMaskSource interface {
 	ParticleMask(ids.AssetID, uint8) ([]mathx.Vec2, bool)
 }
 
-// PrepareParticleMask reads prepared pixels only. Positions are centered on the
-// original logical canvas/pivot; atlas padding and packed page coordinates never escape.
+// PrepareParticleMask reads prepared pixels only. Positions are centered on the original logical canvas/pivot; atlas padding and packed page coordinates never escape.
 func PrepareParticleMask(id ids.AssetID, threshold uint8, read func(ids.AssetID, ArtifactKind) ([]byte, bool)) ([]mathx.Vec2, bool) {
 	var r *RegionArtifact
 	page := id

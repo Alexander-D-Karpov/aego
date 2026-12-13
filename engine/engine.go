@@ -240,8 +240,7 @@ func (e *Engine) initBackends(p platform.Platform) error {
 		}
 	}
 	e.plat = p
-	// Resolve the optional capability once per backend. A failed type assertion
-	// on every frame can lazily allocate a Go runtime cache after warmup.
+	// Resolve the optional capability once per backend.
 	e.clockReset, _ = p.(platform.FrameClockResetter)
 
 	win, err := p.CreateWindow(platform.WindowDesc{

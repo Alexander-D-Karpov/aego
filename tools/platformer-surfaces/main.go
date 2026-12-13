@@ -99,8 +99,7 @@ func normals(height *image.NRGBA, subs []pipeline.SubAsset) *image.NRGBA {
 
 func main() {
 	check(os.MkdirAll(output, 0o755))
-	// Albedo stays neutral, preserving each existing scene/prefab tint. Only
-	// the shallow relief changes light response; collision geometry is intact.
+	// Albedo stays neutral, preserving each existing scene/prefab tint. Only the shallow relief changes light response; collision geometry is intact.
 	ground := imageOf(128, 16, func(x, y int) color.NRGBA {
 		v := 231 + (x*17+y*11)%7
 		if y < 2 {
@@ -209,8 +208,7 @@ func main() {
 	lampMeta := meta("lamp", "color", "platformer", nil, ids.AssetID{}, false)
 	lampMeta.Settings["emission"] = aetext.AssetRef(id("lamp_em").String())
 	write("lamp", lamp, lampMeta)
-	// Emission is a scalar light-core mask, independent of albedo coverage. It
-	// deliberately leaves the lamp caps dim and does not add a halo or Bloom.
+	// Emission is a scalar light-core mask, independent of albedo coverage.
 	lampMask := imageOf(8, 16, func(x, y int) color.NRGBA {
 		if x >= 2 && x <= 5 && y >= 4 && y <= 12 {
 			return gray(255, 255)

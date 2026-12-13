@@ -11,8 +11,7 @@ import (
 	"aego/script/workspace"
 )
 
-// queuedAnalysisJobs lets a real language analysis finish while delaying its
-// owner-thread callback until after the document has been reloaded or reset.
+// queuedAnalysisJobs lets a real language analysis finish while delaying its owner-thread callback until after the document has been reloaded or reset.
 type queuedAnalysisJobs struct {
 	work []func()
 	main []func()

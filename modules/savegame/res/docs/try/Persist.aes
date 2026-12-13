@@ -6,8 +6,7 @@ import (
     "aego/save"
 )
 
-// Perform one real in-memory save and reload. OnLoad removes the temporary
-// slot, so Reset and another Try run begin independently.
+// Perform one real in-memory save and reload. OnLoad removes the temporary slot, so Reset and another Try run begin independently.
 script PersistenceProbe {
     @export var Target NodeRef
     @persist var snapshot Vec2

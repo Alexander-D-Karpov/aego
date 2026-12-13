@@ -10,8 +10,7 @@ import (
 	"aego/vfs/memfs"
 )
 
-// Export must validate the same source frame that runtime renders, rather than
-// compare its 4x4 normal with the dimensions of the entire 8x4 sheet.
+// Export must validate the same source frame that runtime renders, rather than compare its 4x4 normal with the dimensions of the entire 8x4 sheet.
 func TestExportSourceFirstFrameNormalAssociation(t *testing.T) {
 	for _, tc := range []struct {
 		name       string

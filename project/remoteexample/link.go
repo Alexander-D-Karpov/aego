@@ -10,8 +10,7 @@ type Link struct {
 	Mode        string
 }
 
-// ParseLink only produces a request. It neither grants origin trust nor starts
-// a project. A protocol handler must show the source and ask for confirmation.
+// ParseLink only produces a request. It neither grants origin trust nor starts a project. A protocol handler must show the source and ask for confirmation.
 func ParseLink(raw string) (Link, error) {
 	var l Link
 	if len(raw) > 8192 {

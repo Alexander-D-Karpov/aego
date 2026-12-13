@@ -190,8 +190,7 @@
     }
 
     async function start() {
-        // Compile alongside the game download; a failure remains a startup-only
-        // local-audio fallback and cannot replay an attached Worker.
+        // Compile alongside the game download; a failure remains a startup-only local-audio fallback and cannot replay an attached Worker.
         const list = await readJSON(`data/files.json?v=${build}`);
         const files = Object.create(null);
         const paths = new Set();

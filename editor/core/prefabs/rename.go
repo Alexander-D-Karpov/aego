@@ -89,8 +89,7 @@ func (c *prefabRename) prepare(target history.Target, forward bool) (func() (boo
 		if keep == nil {
 			keep = make(map[instanceNode]bool)
 		}
-		// Compare expanded baselines so inherited placements follow the rename,
-		// while overrides authored by intermediate prefabs keep their own name.
+		// Compare expanded baselines so inherited placements follow the rename, while overrides authored by intermediate prefabs keep their own name.
 		keysByPrefab := make(map[ids.AssetID]map[prefab.Key]bool)
 		var sourceNodes []scene.NodeHandle
 		for _, t := range c.svc.affected(lib, map[ids.AssetID]bool{c.file.id: true}, false) {

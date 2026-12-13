@@ -1,7 +1,6 @@
 //go:build js && wasm
 
-// The lazy GPU presentation runtime consumes immutable snapshots. The main
-// aegoArt runtime remains the only editable document and history owner.
+// The lazy GPU presentation runtime consumes immutable snapshots. The main aegoArt runtime remains the only editable document and history owner.
 package main
 
 import (

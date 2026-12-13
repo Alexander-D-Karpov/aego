@@ -58,7 +58,6 @@ func (p *Pipeline) Entry(id ids.AssetID) (asset.Entry, bool) {
 }
 
 // PrimaryArtifact returns a value snapshot while the pipeline index is locked.
-// A thumbnail worker needs no access to the editor's mutable source-file map.
 func (p *Pipeline) PrimaryArtifact(id ids.AssetID) (asset.Artifact, bool) {
 	p.mu.RLock()
 	defer p.mu.RUnlock()

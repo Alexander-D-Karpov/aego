@@ -1,5 +1,4 @@
 // The additional pre-touch observation changes the timing of this diagnostic.
-// Keep the unmodified demo.mjs run as the independent production gate.
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";

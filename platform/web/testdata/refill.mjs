@@ -70,8 +70,7 @@ for (const shared of [false, true]) {
     assert.ok(messages.length > previous);
 }
 
-// The direct producer port receives the same real consumption reports as the
-// main page. A stalled or disconnected producer still causes real underruns.
+// The direct producer port receives the same real consumption reports as the main page.
 for (const shared of [false, true]) {
     let Worklet;
     const mainReports = [], workerReports = [];
@@ -112,9 +111,7 @@ for (const shared of [false, true]) {
     assert.equal(workerReports.at(-1).consumed,mainReports.at(-1).consumed);
 }
 
-// If a late refill arrives when the queue is already below the threshold, it
-// may never cross above that threshold. The acknowledgement must re-arm the
-// request without flooding a stalled producer or concealing real underruns.
+// Acknowledge late refills to re-arm requests below the threshold without flooding a stalled producer.
 for (const shared of [false, true]) {
     let Worklet;
     const workerReports = [];
@@ -161,8 +158,7 @@ for (const shared of [false, true]) {
     assert.deepEqual(requests(),[1,2,3]);
 }
 
-// Quiescing is explicit silence, not a counter reset: old PCM is discarded,
-// new PCM waits until resume, and genuine underruns before and after remain.
+// Quiescing is explicit silence, not a counter reset: old PCM is discarded, new PCM waits until resume, and genuine underruns before and after remain.
 for (const shared of [false, true]) {
     let Worklet;
     const pageReports=[],workerReports=[];
@@ -207,8 +203,7 @@ for (const shared of [false, true]) {
     assert.equal(worklet.underruns,2,'real starvation after resume was hidden');
 }
 
-// A replacement is quiet from its very first producer attachment. Skips and
-// re-priming may finish before it consumes any output, even on a running context.
+// A replacement is quiet from its very first producer attachment. Skips and re-priming may finish before it consumes any output, even on a running context.
 for (const shared of [false,true]) {
     let Worklet;
     const pageReports=[],workerReports=[];

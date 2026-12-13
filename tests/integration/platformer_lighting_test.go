@@ -31,8 +31,7 @@ const lightingRouteFile = "testdata/platformer_lighting_route.aeinput"
 const lightingRouteFrames = 2400
 const lightingFinishTick = 1810
 
-// gameplayDigest excludes presentation-only lighting nodes and rendering
-// caches. It compares actual actors, physics, health and player gameplay state.
+// gameplayDigest excludes presentation-only lighting nodes and rendering caches.
 func gameplayDigest(pf *platformer) uint64 {
 	h := fnv.New64a()
 	s := pf.app.Scene
@@ -168,8 +167,7 @@ type checkpointReached struct {
 	tick      uint64
 }
 
-// Observe the actual authored Checkpoint2D.Reached signal. A waypoint or an
-// X-coordinate alone does not prove that Respawn took this checkpoint.
+// Observe the actual authored Checkpoint2D.Reached signal.
 func observePlayerCheckpoints(t *testing.T, pf *platformer, hits *[]checkpointReached) func() {
 	t.Helper()
 	s, w := pf.app.Scene, pf.app.Engine.MainWorld()
@@ -270,8 +268,7 @@ func TestPlatformerLightingRoutePreservesGameplay(t *testing.T) {
 				}
 			}
 		}
-		// Separately, after the complete unmodified replay, exercise the stock
-		// respawn behavior. Sample the return before gravity settles the player.
+		// Separately, after the complete unmodified replay, exercise the stock respawn behavior. Sample the return before gravity settles the player.
 		want := s.WorldPosition(finish)
 		if spawn, ok := cp.SpawnPoint.Resolve(s); ok {
 			want = s.WorldPosition(spawn)
@@ -312,8 +309,7 @@ func TestPlatformerRunnerNormalsFollowAnimation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The project sheet retains exactly the eight original 16×16 silhouettes;
-	// every animation frame has a separate normal reference and original canvas.
+	// The project sheet retains exactly the eight original 16×16 silhouettes; every animation frame has a separate normal reference and original canvas.
 	for i := 0; i < 8; i++ {
 		original, exists := asset.BuiltinTexture(asset.BuiltinRunner(i))
 		if !exists {

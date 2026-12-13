@@ -16,7 +16,6 @@ import (
 )
 
 // TryArtifacts is a bounded prepared payload for documentation sessions, not a game archive; exports still use their directory manifest.
-// Items contain the asset loader's runtime artifacts; SourceHash covers the source/meta manifest and importer versions at build time.
 type TryArtifacts struct {
 	SourceHash [32]byte
 	Assets     []TryAsset
@@ -76,7 +75,6 @@ func validTryName(name string) bool {
 }
 
 // TryArtifactCodec delegates prepared animation validation to the animation layer.
-// A zero codec supports the asset layer's built-in formats.
 type TryArtifactCodec struct {
 	Animation func(TryArtifact, func(ids.AssetID) error) error
 }
@@ -247,8 +245,7 @@ func (codec TryArtifactCodec) validate(bundle *TryArtifacts) error {
 	return nil
 }
 
-// EncodeTryArtifacts canonicalizes entry/dependency order and checks every
-// prepared decoder. Hashes cover source provenance, descriptors and all bytes.
+// EncodeTryArtifacts canonicalizes entry/dependency order and checks every prepared decoder.
 func EncodeTryArtifacts(bundle *TryArtifacts) ([]byte, error) {
 	return (TryArtifactCodec{}).Encode(bundle)
 }
@@ -374,8 +371,7 @@ func (r *tryArtifactReader) kind() ArtifactKind {
 	return tryKinds[b]
 }
 
-// DecodeTryArtifacts borrows immutable artifact bytes from data. It checks
-// bounds before allocating, verifies all hashes and validates dependency closure.
+// DecodeTryArtifacts borrows immutable artifact bytes from data. It checks bounds before allocating, verifies all hashes and validates dependency closure.
 func DecodeTryArtifacts(data []byte) (*TryArtifacts, error) {
 	return (TryArtifactCodec{}).Decode(data)
 }
