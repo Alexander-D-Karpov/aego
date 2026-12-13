@@ -6,3 +6,6 @@ exports
 **/.aego
 *.test
 .claude
+**/__pycache__
+**/*.pyc
+**/node_modules

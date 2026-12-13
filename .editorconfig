@@ -1,9 +1,30 @@
 root = true
 
 [*]
-insert_final_newline = true
 end_of_line = lf
 charset = utf-8
+insert_final_newline = true
 
-[*.go]
+[*.{go,aes,mod,sum}]
 indent_style = tab
+
+[{Makefile,*.mk}]
+indent_style = tab
+
+[*.{py,cjs,mjs}]
+indent_style = space
+indent_size = 4
+
+[modules/*/res/docs/**.aes]
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml,json,aego,aetext,aescene,aeprefab,aetileset,aestamp,aedata,aeanim,aectrl,aemat,aepreset,aeinput,meta}]
+indent_style = space
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[tools/gendocs/site/static/fonts/IBM-Plex-OFL.txt]
+end_of_line = crlf

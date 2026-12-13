@@ -19,7 +19,9 @@ tools/genicons/genicons
 tools/websmoke/node_modules/
 # Prepared CI uses a link to the same generated dependency directory.
 tools/websmoke/node_modules
-/tools/websmoke/__pycache__/
+__pycache__/
+*.pyc
+*.pyo
 tools/websmoke/golden/actual-*.png
 
 # build output belongs in .cache/bin; these catch stray builds in the root
@@ -29,3 +31,9 @@ tools/websmoke/golden/actual-*.png
 *.pprof
 /data*.txt
 *.key
+
+# Local editor and operating system files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
