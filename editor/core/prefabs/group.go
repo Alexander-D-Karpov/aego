@@ -13,7 +13,6 @@ import (
 	"aego/core/ids"
 	"aego/editor/core/context"
 	"aego/editor/core/document"
-	"aego/editor/core/history"
 	"aego/editor/core/history/commands"
 	"aego/engine/i18n"
 	"aego/format/aetext"
@@ -71,46 +70,8 @@ type target struct {
 }
 
 type group struct {
-	svc     *Service
-	label   string
-	files   []fileChange
-	src     *source
-	applied bool
-}
-
-type groupCmd struct {
-	g *group
-}
-
-func (c *groupCmd) Label() string {
-	return c.g.label
-}
-
-func (c *groupCmd) Do(history.Target) error {
-	if c.g.applied {
-		return nil
-	}
-	return c.g.run(true)
-}
-
-func (c *groupCmd) Undo(history.Target) error {
-	if !c.g.applied {
-		return nil
-	}
-	return c.g.run(false)
-}
-
-func (c *groupCmd) Merge(history.Command) bool {
-	return false
-}
-
-// Refuse legacy group transitions until instance replacement has a callback-safe commit boundary.
-func (c *groupCmd) PrepareUndo(history.Target) (func() (bool, error), error) {
-	return nil, errs.New(errs.EditorHistory, "prefab Undo is temporarily unavailable while instance updates are guarded")
-}
-
-func (c *groupCmd) PrepareRedo(history.Target) (func() (bool, error), error) {
-	return nil, errs.New(errs.EditorHistory, "prefab Redo is temporarily unavailable while instance updates are guarded")
+	svc   *Service
+	files []fileChange
 }
 
 func readFile(abs string) ([]byte, error) {
@@ -228,15 +189,7 @@ func (g *group) changed() map[ids.AssetID]bool {
 	return out
 }
 
-func (g *group) ids() []ids.AssetID {
-	out := make([]ids.AssetID, len(g.files))
-	for i, f := range g.files {
-		out[i] = f.id
-	}
-	return out
-}
-
-func (g *group) write(forward bool) error {
+func (g *group) write() error {
 	pl := g.svc.ctx.Pipeline
 	if pl == nil || len(g.files) != 1 {
 		return errs.New(errs.EditorDocument, "multi-file prefab changes are temporarily unavailable")
@@ -246,9 +199,6 @@ func (g *group) write(forward bool) error {
 		return fmt.Errorf("prefab identity changed: %s", f.rel)
 	}
 	before, data := f.before, f.after
-	if !forward {
-		before, data = f.after, f.before
-	}
 	if err := pl.GuardAssetSourceWrite(f.rel, f.id, func() error {
 		current, err := os.ReadFile(pl.Abs(f.rel))
 		if err != nil {
@@ -262,11 +212,10 @@ func (g *group) write(forward bool) error {
 		return err
 	}
 	// Do not overwrite newer external work when a post-publication import or callback fails.
-	g.applied = forward
 	return g.svc.reimport(f.id, f.rel, data)
 }
 
-func (g *group) run(forward bool) error {
+func (g *group) run() error {
 	svc := g.svc
 	if svc == nil || svc.ctx == nil || svc.ctx.Docs == nil || svc.ctx.Pipeline == nil || svc.ctx.Loader == nil || svc.fixed != nil {
 		return errs.New(errs.EditorDocument, "prefab publication is unavailable")
@@ -311,7 +260,7 @@ func (g *group) run(forward bool) error {
 	if !current() {
 		return errs.New(errs.EditorDocument, "documents changed while preparing the prefab")
 	}
-	if err := g.write(forward); err != nil {
+	if err := g.write(); err != nil {
 		return err
 	}
 	if !current() {
@@ -336,7 +285,7 @@ func (s *Service) commit(label string, files []fileChange, src *source) error {
 		}
 		return errs.New(errs.EditorDocument, "prefab apply is temporarily unavailable while instance updates are guarded")
 	}
-	return (&group{svc: s, label: label, files: files}).run(true)
+	return (&group{svc: s, files: files}).run()
 }
 
 func (s *Service) External(b *pipeline.Batch) func() {

@@ -40,7 +40,7 @@ func ScatterOps(ctx context.Context, sc *scene.Scene, parent scene.NodeHandle, p
 		return nil, err
 	}
 	layer := sc.ID(parent)
-	owner := ids.DeriveNodeID(layer, ids.NodeID{Hi: prefab.Hi, Lo: prefab.Lo})
+	owner := ids.DeriveNodeID(layer, ids.NodeID(prefab))
 	parentRef := "#" + layer.String()
 	spec := tm.GridSpec()
 	locks, err := tm.LockedMapChecked()

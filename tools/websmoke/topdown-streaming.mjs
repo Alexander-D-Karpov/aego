@@ -28,6 +28,33 @@ for (const name of requested.length ? requested : ["chromium", "firefox"]) {
         }, visited, {timeout: 90000, polling: 50});
         await waitForRegions(0);
         await page.locator("#game").click();
+        await page.evaluate(() => {
+            if (!PerformanceObserver.supportedEntryTypes.includes("longtask")) return;
+            const summary = {count: 0, longestMs: 0};
+            const collect = entries => {
+                for (const entry of entries) {
+                    summary.count++;
+                    summary.longestMs = Math.max(summary.longestMs, entry.duration);
+                }
+            };
+            const observer = new PerformanceObserver(list => collect(list.getEntries()));
+            observer.observe({type: "longtask"});
+            window.readStreamingTasks = () => {
+                collect(observer.takeRecords());
+                return summary;
+            };
+        });
+        const samples = [];
+        async function sample(phase) {
+            const state = await page.evaluate(() => {
+                const {ticks, frames, heapBytes, gc, moduleCounters} = JSON.parse(aegoGame.stats());
+                return {ticks, frames, heapBytes, gc, active: moduleCounters["tiles.levels.active"],
+                    visited: moduleCounters["tiles.levels.visited"], timeMs: performance.now(),
+                    longTasks: window.readStreamingTasks?.() ?? null};
+            });
+            samples.push({phase, ...state});
+        }
+        await sample("start");
         await page.keyboard.press("F5");
         await page.waitForFunction(() => {
             const slot = aegoGame.userRead("saves/quick.aesave");
@@ -36,15 +63,19 @@ for (const name of requested.length ? requested : ["chromium", "firefox"]) {
         await page.keyboard.down("w");
         await waitForRegions(1);
         await page.keyboard.up("w");
+        await sample("departed");
         await page.keyboard.down("s");
         await waitForRegions(2);
         await page.keyboard.up("s");
+        await sample("returned");
         await page.keyboard.press("F9");
         await page.waitForFunction(() => {
             const stats = JSON.parse(aegoGame.stats()).moduleCounters;
             return stats?.["tiles.levels.active"] === 1 && stats["tiles.levels.visited"] === 1;
         }, null, {timeout: 30000});
         assert.deepEqual(errors, []);
+        await sample("restored");
+        console.log(JSON.stringify({browser: name, version: browser.version(), samples}));
         console.log(name, browser.version(), "saved, visited two regions and restored the earlier slot");
     } finally {
         await browser.close();

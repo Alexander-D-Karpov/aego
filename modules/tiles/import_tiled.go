@@ -905,7 +905,7 @@ func (ts xmlTileset) definition() (tiledTilesetJSON, error) {
 			}
 		}
 		for _, f := range t.Frames {
-			tile.Animation = append(tile.Animation, tiledAnimJSON{TileID: f.TileID, Duration: f.Duration})
+			tile.Animation = append(tile.Animation, tiledAnimJSON(f))
 		}
 		def.Tiles = append(def.Tiles, tile)
 	}

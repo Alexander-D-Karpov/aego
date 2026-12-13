@@ -41,7 +41,12 @@ func TestHitstopHistoryBudgetAndBranch(t *testing.T) {
 		t.Fatal("over-budget hitstop partially recorded")
 	}
 	h = recorded(1)
-	if !h.add(.01, tm, stepNone, &in) || !h.add(.01, tm, stepNone, &in) || h.bytes != initial+2*frameSize+hitSize+len("combat") {
+	for range 2 {
+		if !h.add(.01, tm, stepNone, &in) {
+			t.Fatal("hitstop frame was not recorded")
+		}
+	}
+	if h.bytes != initial+2*frameSize+hitSize+len("combat") {
 		t.Fatal("repeated hitstop charged more than once")
 	}
 	if !tm.ReleaseHitstop(token) || !h.add(.01, tm, stepNone, &in) {

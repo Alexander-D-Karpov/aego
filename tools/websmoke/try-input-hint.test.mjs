@@ -73,6 +73,7 @@ function fixture() {
     let canvas;
     let viewport = { x: 0, y: 28, width: 320, height: 372, canvasWidth: 600, canvasHeight: 400 };
     const api = { call(method) {
+        if (method === "state") return JSON.stringify({state: {running: true, frames: 1}});
         if (method === "viewport") return JSON.stringify({ viewport });
         if (method === "load") return JSON.stringify({ text: "scene" });
         return "{}";
@@ -87,11 +88,11 @@ function fixture() {
             return element;
         },
     };
-    const context = { document, Number, JSON, Map, Promise, setTimeout, clearInterval, setInterval,
+    const context = { document, window: new Element(), performance, Number, JSON, Map, Promise, setTimeout, clearInterval, setInterval,
         aegoRuntime: () => Promise.resolve(api), aegoRuntimeCached: () => Promise.resolve(false) };
     context.globalThis = context;
     vm.runInNewContext(readFileSync(new URL("../gendocs/site/static/try.js", import.meta.url), "utf8"), context);
-    return { blocks, get canvas() { return canvas; }, setViewport(v) { viewport = v; } };
+    return { blocks, window: context.window, get canvas() { return canvas; }, setViewport(v) { viewport = v; } };
 }
 
 async function start(f, index = 0) {
@@ -135,6 +136,16 @@ test("stacked mobile Inspector does not dismiss the Game View hint", async () =>
     f.canvas.emit("pointerdown", { button: 0, isPrimary: true, clientX: 200, clientY: 350 });
     assert.ok(f.blocks[0].stage.querySelector(".try-input"));
     f.canvas.emit("pointerdown", { button: 0, isPrimary: true, clientX: 200, clientY: 120 });
+    assert.equal(f.blocks[0].stage.querySelector(".try-input"), null);
+});
+
+test("leaving the page disposes the example and its Game View listener", async () => {
+    const f = fixture();
+    await start(f);
+    assert.equal(f.blocks[0].dataset.state, "running");
+    f.window.emit("pagehide");
+    assert.equal(f.blocks[0].dataset.state, "disposed");
+    assert.equal(f.canvas.listeners.get("pointerdown").size, 0);
     assert.equal(f.blocks[0].stage.querySelector(".try-input"), null);
 });
 

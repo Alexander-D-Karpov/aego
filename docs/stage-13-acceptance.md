@@ -56,6 +56,14 @@ The two new SpriteRenderer depth experiments and the Tilemap2D depth-origin and 
 
 The elevation recipe now stores custom water and mountain thresholds. Undo, Redo, save, reopen and source-free host/web export passed on the custom-threshold fixture. Chromium 158 and Firefox 157 each matched all 256 rendered cells to the editor. The navigation mesh triangulates a concave walkable outline and respects its cutout with zero and positive clearance. Race and Node/WASM tests passed. A Scene View pointer test covers line preview, commit, cancellation on leaving the view and Escape. Numeric and pointer terrain lines share the same History operation.
 
+## Verification on 13 December 2026
+
+- [x] Reproduce the bottom-left corner trap from Gitea run 655. Six out of ten seed-4 runs and all three direct corner probes failed before the change. Grunts now retreat while the hero recovers from contact damage. Both games passed six runs of all eight seeds, including the corner regression and the patrol/chase/attack replay.
+- [x] Pin the two-level source and website scenes independently. Reconstruct the original platformer benchmark from the historical scene and file list and check its original project digest. The site graph exercises the playground build tag and the Remote Art browser test. All fixture tests, fast CI, both staticcheck passes and the editor and tile packages passed locally.
+- [ ] Verify all 52 components in one run. The 590a154c run was interrupted during Animator and produced no final report. Recheck both published languages after deployment.
+
+Warm headless Go 1.27.4, Linux amd64, i7-1260P, GOMAXPROCS=3, 300 ms benchmark samples. A 9×9 brush across four chunks took 0.170 ms including layer serialization and rebuild. Decoding a million cells at 15% occupancy took 7.24 ms. The 32×32 biome recipe with seed -9007199254740993 took 0.958 ms to generate, 0.203 ms to prepare and 0.0105 ms to activate. The 100-query grid benchmark took 114.85 ms for the batch with median 0.901 ms and p95 2.885 ms per query. These measurements cover CPU work on a shared development machine. The tick budget needs separate verification.
+
 ## Open work
 
 The first full catalog run reached its 45-minute deadline with 14 of 52 components verified in all three environments. Three earlier failures were reproducible in camera output selection, following a moving target and switching light occluder geometry. The browser harness advanced multiple simulation frames per draw, while the camera's follow pose is evaluated during rendering. Presenting each controlled frame matched the native sequence. The three affected contracts then passed on both language pages in Chromium (658 s total) and Firefox (268 s total) with the original numeric and pixel limits.

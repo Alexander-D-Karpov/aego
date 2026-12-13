@@ -131,14 +131,14 @@ func prepareTiledLayer(tm *Tilemap2D, m *ImportedMap, source string, layerID int
 	prev := &TilemapLayer{}
 	if tm.TiledImportData != "" {
 		if len(tm.TiledImportData) > 16<<20 {
-			return result, fmt.Errorf("Tiled baseline exceeds 16 MiB")
+			return result, fmt.Errorf("saved Tiled baseline exceeds 16 MiB")
 		}
 		var saved tiledLayerBaseline
 		if err := json.Unmarshal([]byte(tm.TiledImportData), &saved); err != nil {
-			return result, fmt.Errorf("Tiled baseline: %w", err)
+			return result, fmt.Errorf("saved Tiled baseline: %w", err)
 		}
 		if saved.Map != source || saved.Layer != layerID {
-			return result, fmt.Errorf("Tiled baseline belongs to another map or layer")
+			return result, fmt.Errorf("saved Tiled baseline belongs to another map or layer")
 		}
 		baseline.Appearance = saved.Appearance
 		switch saved.Version {
@@ -156,7 +156,7 @@ func prepareTiledLayer(tm *Tilemap2D, m *ImportedMap, source string, layerID int
 			return result, fmt.Errorf("unsupported Tiled baseline version %d", saved.Version)
 		}
 		if err := DecodeLayerChunks(prev, saved.Chunks); err != nil {
-			return result, fmt.Errorf("Tiled baseline: %w", err)
+			return result, fmt.Errorf("saved Tiled baseline: %w", err)
 		}
 	}
 	keys := m.TiledSourceKeys()
@@ -228,7 +228,7 @@ func prepareTiledLayer(tm *Tilemap2D, m *ImportedMap, source string, layerID int
 				n, ok := set.localIDs[v.Ref.Tile]
 				tile := asset.TileID(n + 1)
 				if !ok || tile == 0 || !available[dest][tile] {
-					return result, fmt.Errorf("Tiled local tile %d has no destination TileID %d", n, tile)
+					return result, fmt.Errorf("local Tiled tile %d has no destination TileID %d", n, tile)
 				}
 				v.Ref.Tileset, v.Ref.Tile = dest, tile
 				next.SetCell(CellFromChunk(cc, x, y), v)
@@ -250,7 +250,7 @@ func prepareTiledLayer(tm *Tilemap2D, m *ImportedMap, source string, layerID int
 	baseline.Chunks = EncodeLayerChunks(next)
 	b, err := json.Marshal(baseline)
 	if len(b) > 16<<20 {
-		return TiledLayerImport{}, fmt.Errorf("Tiled baseline exceeds 16 MiB")
+		return TiledLayerImport{}, fmt.Errorf("saved Tiled baseline exceeds 16 MiB")
 	}
 	result.Baseline = string(b)
 	return result, err

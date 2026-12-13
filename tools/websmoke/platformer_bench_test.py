@@ -99,6 +99,28 @@ class PlatformerBenchTest(unittest.TestCase):
                 bench.copy_tracked_project(self.root, self.dest)
         self.assertEqual(scene.read_bytes(), b'concurrent edit')
 
+    def test_historical_workload_excludes_later_levels_and_keeps_the_scene(self):
+        scene = 'examples/platformer/scenes/main.aescene'
+        scene_path = self.project / 'scenes/main.aescene'
+        original = self.root / 'original.aescene'
+        original.write_bytes(scene_path.read_bytes())
+        files = self.root / 'files.txt'
+        inputs = self.git('ls-files', 'examples/platformer').decode().splitlines()
+        files.write_text('\n'.join(inputs))
+        expected = {name: bench.digest(self.root / name) for name in inputs}
+        scene_path.write_text('new level with portal')
+        (self.project / 'scenes/cavern.aescene').write_text('second level')
+        self.git('add', '.')
+        self.git('commit', '-qm', 'second level')
+        copied = bench.copy_tracked_project(self.root, self.dest)
+        with patch.multiple(bench, ORIGINAL_SCENE=original, ORIGINAL_FILES=files,
+                            PROJECT_SHA256=bench.inventory_digest(expected)):
+            digest = bench.restore_original_workload(self.dest, copied)
+        self.assertEqual(digest, expected[scene])
+        self.assertEqual((self.dest / 'scenes/main.aescene').read_bytes(), original.read_bytes())
+        self.assertFalse((self.dest / 'scenes/cavern.aescene').exists())
+        self.assertEqual(scene_path.read_text(), 'new level with portal')
+
     def test_received_bytes_and_complete_samples_are_required(self):
         demo = Path(self.tmp.name) / 'demo'
         (demo / 'data').mkdir(parents=True)

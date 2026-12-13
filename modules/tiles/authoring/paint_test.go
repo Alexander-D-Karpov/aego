@@ -79,3 +79,29 @@ func TestFreehandBrushInterpolatesCornersAndRepeatedVisits(t *testing.T) {
 		t.Fatal("stroke cut the corner")
 	}
 }
+
+// Measure the editor brush and layer rebuild across both chunk axes.
+func BenchmarkPaintRectangle9x9(b *testing.B) {
+	tm := tiles.DefaultTilemap2D()
+	tm.Tileset.ID = ids.AssetID{Lo: 1}
+	value := tiles.CellValue{Ref: tiles.TileRef{Tileset: tm.Tileset.ID, Tile: 1}}
+	start := tiles.CellCoord{X: -4, Y: -4}
+	end := tiles.CellCoord{X: 4, Y: 4}
+	paint := func() {
+		ops, err := PaintOps(b.Context(), "Ground", &tm, PaintRectangle, start, end, value)
+		if err != nil || len(ops) != 1 {
+			b.Fatalf("expected a single layer update, got %d: %v", len(ops), err)
+		}
+		tm.ChunkData = ops[0].Value.Str
+		layer, err := tm.LayerStateChecked()
+		if err != nil || layer.GetCell(start) != value || layer.GetCell(end) != value {
+			b.Fatal("brush did not update both corners", err)
+		}
+		value.Transform ^= tiles.TransformFlipH
+	}
+	paint()
+	b.ReportAllocs()
+	for b.Loop() {
+		paint()
+	}
+}

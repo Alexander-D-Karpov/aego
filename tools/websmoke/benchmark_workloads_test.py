@@ -14,8 +14,8 @@ import stage12_bench
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE_BASELINE = ROOT / 'tools/websmoke/bench-site-demo-baseline.json'
-SOURCE_SCENE_SHA256 = '6b3fd161a9638356cb413e2daf2c5efd68d218962fcc969b18d162a8c38926d7'
-SITE_SCENE_SHA256 = '55c4f1f73436cd4cbb87346ef8d25261ce730d265ab6873188e5d41f22576870'
+SOURCE_SCENE_SHA256 = '4549d1000527b8961ac1409dc0f1bb9991f2d91b30b49b5e7c00273d96eed117'
+SITE_SCENE_SHA256 = '40798763ae8c77965fcc9036b81feaed98781f8f4cef34404b0aac3d034e1009'
 
 
 class BenchmarkWorkloadsTest(unittest.TestCase):

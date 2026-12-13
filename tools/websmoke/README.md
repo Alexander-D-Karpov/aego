@@ -73,7 +73,8 @@ unchanged allocation, frame-byte and WebGL gates apply.
 
 `make web-bench-platformer` separately exports the original tracked platformer
 and compares it to the unchanged `bench-platformer-head-baseline.json`. It pins
-the original project inputs and replay, rejects modified tracked inputs,
+the original project inputs and replay. The private benchmark copy uses the
+file list and main scene from `a46347e2` in `fixtures/`. The test rejects modified tracked inputs,
 excludes untracked assets and recovery, and verifies the WASM/manifest bytes
 received by Chromium. `make web-bench-stage12` remains a separate gate using
 its historical fixture and reference. Run both in a protected checkout with

@@ -23,6 +23,9 @@ REPLAY_SHA256 = 'a59af4a9456873767ff6b84dd3944e585849b99a9c7726983d960ffd7acafeb
 # This tracked input set is byte-identical to the platformer at a46347e2,
 # where the original platformer reference was recorded.
 PROJECT_SHA256 = '8b4ceeff7b06ca3e7a4eb043d21ba8f9d89f63f7e5e5c38284bef677880d6ce7'
+FIXTURES = ROOT / 'tools/websmoke/fixtures'
+ORIGINAL_SCENE = FIXTURES / 'platformer-main.aescene'
+ORIGINAL_FILES = FIXTURES / 'platformer-files.txt'
 MAX_FILE_BYTES = 64 * 1024 * 1024
 MAX_PROJECT_BYTES = 256 * 1024 * 1024
 MAX_FILES = 10000
@@ -113,6 +116,25 @@ def inventory_digest(copied):
     return h.hexdigest()
 
 
+def restore_original_workload(project, copied):
+    """Use the original first level and its dependencies in the private copy."""
+    files = set(ORIGINAL_FILES.read_text(encoding='utf-8').splitlines())
+    scene = PROJECT + '/scenes/main.aescene'
+    if not files <= copied.keys() or scene not in files:
+        raise ValueError('missing original platformer inputs')
+    original = {name: copied[name] for name in files}
+    original[scene] = digest(ORIGINAL_SCENE, MAX_FILE_BYTES)
+    if inventory_digest(original) != PROJECT_SHA256:
+        raise ValueError('tracked platformer differs from the original baseline workload')
+    for name in copied.keys() - files:
+        (project / Path(name).relative_to(PROJECT)).unlink()
+    target = project / 'scenes/main.aescene'
+    target.write_bytes(ORIGINAL_SCENE.read_bytes())
+    if digest(target, MAX_FILE_BYTES) != original[scene]:
+        raise ValueError('original scene changed during restoration')
+    return original[scene]
+
+
 def verify_receipts(report, demo, runs):
     expected = {'game.wasm': digest(demo / 'game.wasm'),
                 'manifest.aetext': digest(demo / 'data/manifest.aetext')}
@@ -137,11 +159,11 @@ def main():
     env = dict(os.environ, AEGO_CI_REQUIRE_WEB_BASELINE='1', GOWORK='off')
     with tempfile.TemporaryDirectory(prefix='aego-platformer-bench-') as temp:
         work = Path(temp)
-        project = work / 'project'
-        project.mkdir()
+        # Keep the project-relative ../.. replacement inside the private workspace.
+        project = work / PROJECT
+        project.mkdir(parents=True)
         copied = copy_tracked_project(ROOT, project)
-        if inventory_digest(copied) != PROJECT_SHA256:
-            raise ValueError('tracked platformer differs from the original baseline workload')
+        scene_digest = restore_original_workload(project, copied)
         subprocess.run(['go', 'work', 'init', str(ROOT), str(project)], cwd=work, env=env, check=True)
         env['GOWORK'] = str(work / 'go.work')
         module = json.loads(subprocess.check_output(['go', 'list', '-m', '-json', 'aego'], cwd=project, env=env))
@@ -161,7 +183,7 @@ def main():
             raise ValueError('original baseline, replay or tracked project changed during the benchmark')
         print('Original tracked platformer, baseline and HTTP receipts verified: ' + json.dumps({
             'runs': args.runs, 'baselineSHA256': BASELINE_SHA256, 'replaySHA256': REPLAY_SHA256,
-            'projectSHA256': PROJECT_SHA256, 'sceneSHA256': copied['examples/platformer/scenes/main.aescene'],
+            'projectSHA256': PROJECT_SHA256, 'sceneSHA256': scene_digest,
             'receipts': receipts,
         }, sort_keys=True), flush=True)
 

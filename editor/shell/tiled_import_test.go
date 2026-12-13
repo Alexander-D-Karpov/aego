@@ -214,7 +214,7 @@ func TestTiledObjectLayerHistoryAndConflicts(t *testing.T) {
 		}
 	}
 	write("Pier", 8, "")
-	a, d, tm := importTestDocument(t, root)
+	a, d, _ := importTestDocument(t, root)
 	apply := a.newNavigationPanel().Deps.ImportTiled
 	sc := d.Scene()
 	parent := sc.Find(sc.Root(), "River")
@@ -230,7 +230,7 @@ func TestTiledObjectLayerHistoryAndConflicts(t *testing.T) {
 	if !ok || len(mesh.Vertices) != 4 || sc.Local(n).Position != mathx.V2(2, -1) {
 		t.Fatal("lost editable rectangle or layer offset")
 	}
-	tm, _ = scene.Get[tiles.Tilemap2D](sc, parent)
+	tm, _ := scene.Get[tiles.Tilemap2D](sc, parent)
 	gate := sc.Find(parent, "Gate")
 	if gate.IsZero() || !strings.Contains(tm.TiledImportData, sc.ID(gate).String()) {
 		t.Fatalf("missing gate %v in baseline %s", gate, tm.TiledImportData)

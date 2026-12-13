@@ -25,7 +25,7 @@ class SiteBuildGraphTest(unittest.TestCase):
         self.write('bin/go', '''#!/bin/sh
 set -eu
 case "$*" in
-  'list -deps ./cmd/aego-playground')
+  'list -tags aego_playground -deps ./cmd/aego-playground')
     [ "$GOOS" = js ] && [ "$GOARCH" = wasm ] || exit 90
     printf 'guard\\n' >> "$TRACE"
     case "${GRAPH_MODE:-good}" in
@@ -35,6 +35,9 @@ case "$*" in
       error) printf 'list failed\\n' >&2; exit 74 ;;
       *) exit 91 ;;
     esac ;;
+  'test -count=1 -run ^TestTabletBrowserDrawUndoSave$ -v ./tools/artstudio/remote')
+    [ "$AEGO_REMOTE_BROWSER" = 1 ] || exit 94
+    printf 'remote-browser\\n' >> "$TRACE" ;;
   'build -o .cache/bin/aego ./cmd/aego') printf 'cli\\n' >> "$TRACE" ;;
   *) printf 'unexpected go command: %s\\n' "$*" >&2; exit 92 ;;
 esac
@@ -109,7 +112,8 @@ with Path(os.environ['TRACE']).open('a') as out:
                 if target == 'web-smoke':
                     self.assertIn('webbudget', trace)
                 if target == 'component-try':
-                    self.assertIn('acceptance component-try', trace)
+                    self.assertEqual(trace.count('remote-browser'), 1, trace)
+                    self.assertLess(trace.index('remote-browser'), trace.index('acceptance component-try'))
                 expected_installs = 1 if target in ('web-smoke', 'component-try') else 0
                 self.assertEqual(trace.count('npm ci --no-audit --no-fund'), expected_installs, trace)
 

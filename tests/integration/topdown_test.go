@@ -156,6 +156,27 @@ func TestTopdownExample(t *testing.T) {
 	}
 }
 
+func TestTopdownHeroCanLeaveCornerAfterContact(t *testing.T) {
+	td := openTopdown(t)
+	sc := td.app.Scene
+	grunt := sc.Find(sc.Root(), "GruntC")
+	sc.SetPosition(td.hero, mathx.V2(-11.59, 6.59))
+	sc.SetPosition(grunt, mathx.V2(-10.89, 6.19))
+	td.step()
+	hp, ok := scene.Get[gameplay.Health](sc, td.hero)
+	if !ok || hp.Current >= hp.Max {
+		t.Fatal("expected contact damage at the corner")
+	}
+	start := sc.WorldPosition(td.hero)
+	td.set(1, "MoveY", -1)
+	for range 20 {
+		td.step()
+	}
+	if end := sc.WorldPosition(td.hero); start.Y-end.Y < 0.5 {
+		t.Fatalf("hero trapped between the walls and GruntC: %v -> %v", start, end)
+	}
+}
+
 func TestTopdownStreamsFourRegionsAndRestoresEdits(t *testing.T) {
 	td := openTopdown(t)
 	sc := td.app.Scene

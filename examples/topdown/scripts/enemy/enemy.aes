@@ -50,7 +50,12 @@ script Grunt {
 			node.Get<StateMachine>().Go("Patrol")
 			return
 		}
-		node.Get<Motion2D>().MoveDir(math.Normalize(toPlayer()))
+		// Give the hero room to leave a corner after a contact hit.
+		direction := math.Normalize(toPlayer())
+		if Player.Get<Health>().Invulnerable {
+			direction = direction * -1
+		}
+		node.Get<Motion2D>().MoveDir(direction)
 	}
 
 	func EnterChase() {
