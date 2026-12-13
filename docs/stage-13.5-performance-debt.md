@@ -1,55 +1,19 @@
-# Stage 13.5 — открытый performance debt
+# Web performance / Производительность веб-версии
 
-Исторические отчёты Stage 12a, включая неуспешные прогоны и измерения, сохранены в [истории проекта](https://git.akarpov.ru/sanspie/aego/src/commit/5eb1832907d1409ddd9b74e13b20fb6f5b99a7f2/docs).
+## Measurements to repeat / Что измерить
 
-## Web demo на Chromium / SwiftShader
+| Check / Проверка | Target / Цель | Previous observation / Прошлое измерение |
+| --- | --- | --- |
+| Chromium, SwiftShader, 30 FPS cap | 26–32 FPS | Linux 11.3 FPS, Windows 20.7–22.0 FPS |
+| Keyframe capture / Запись ключевого кадра | ≤ 1 ms | Measure on the release build / Измерить на релизной сборке |
+| Draw calls per frame / Вызовы отрисовки за кадр | Profile lighting, particles and PostFX / Измерить вклад освещения, частиц и PostFX | Median 3.307 → 18.985 |
+| WebGL calls per frame / Вызовы WebGL за кадр | Compare the same scene / Сравнить на одной сцене | Median 52.487 → 250.555 |
 
-Штатный `make web-smoke` включает `tools/websmoke/demo.mjs` с принудительным
-SwiftShader и проверкой ограничения 30 FPS. На локальном Linux-окружении
-3 ноября 2026 года повторная проверка неизменённого release export дала
-**11,3 FPS при допустимых 26–32 FPS — FAIL**. В том же прогоне прошли
-сравнение изображения, сохранение профиля, touch, fullscreen и ограничение
-DPR; они не отменяют отказ FPS. Аппаратные измерения на других GPU и хостах
-не заменяют этот software-rendering gate.
+## Interpretation / Интерпретация
 
-На Windows с RTX 5070 тот же строгий smoke с принудительным SwiftShader
-показал **20,7 FPS**, затем **22,0 FPS** при допустимых 26–32 — оба прогона
-остаются FAIL. Отдельная аппаратная диагностическая проверка ограничителя дала
-30,0 FPS; повторные аппаратная проба и пять пар PostFX прошли, но не заменяют
-SwiftShader-проверку. Первоначальные тайм-ауты этих аппаратных проб сохранены.
-
-По согласованной политике `make ci` этот низкий FPS только на подтверждённом
-SwiftShader записывается как **WARN**, а не как пройденная проверка. Прямой
-`make web-smoke` остаётся строгим. Верхняя граница FPS, ошибки изображения,
-другие renderer и остальные проверки по-прежнему останавливают CI.
-
-Также `make ci` сообщает **WARN**, если Firefox не успевает подготовить проверку
-visibility: в таком случае hide/resume не проверен. Тайм-ауты и ошибки уже
-начатого измерения, как и ошибки Chromium, остаются блокирующими; прямой
-`make stage12-release-check` остаётся строгим.
-
-Задача для Stage 13.5 Performance Pass: найти и устранить причину, затем
-повторить штатный smoke на сопоставимом окружении и записать фактические
-результаты. Не снижать порог, не отключать проверку и не ухудшать визуальное
-качество, разрешение, PixelSnap, источники освещения или разрешение теней для
-её прохождения. Отдельное функциональное принятие Stage 12 с оговорённым
-исключением не превращает этот FAIL в PASS. Лимит keyframe capture остаётся
-1 мс.
-
-## Смена web benchmark baseline после Stage 12
-
-В полном локальном CI от 3 ноября старый пользовательский Chromium/SwiftShader
-baseline от 27 октября дал **FAIL**: медиана draw calls изменилась с 3,307 до
-18,985 на кадр, WebGL calls — с 52,487 до 250,555. Сцена теперь содержит
-освещение, частицы и PostFX; смена baseline не доказывает, что стоимость этих
-возможностей оптимальна. Старый baseline в `.cache` сохранён, отказ не
-переписывается задним числом. Исследование и оптимизация нагрузки без ухудшения
-качества остаются задачей Stage 13.5.
-
-Счётчик байтов кадра отдельно исправлен: `runtime/metrics` публикует часть
-небольших аллокаций при сбросе allocator cache и мог приписывать их другому
-кадру. Новый probe берёт актуальные значения `runtime.ReadMemStats`; он
-останавливает Go runtime во время измерения и не включён в обычной игре.
-Значения памяти и тайминги старого и нового методов напрямую не сопоставимы.
-Для CI используется новый версионированный baseline, но точные сравнения
-счётчиков, нулевой лимит неразрешённых аллокаций и допуск +24 байта сохранены.
+- Keep the scene, resolution, shadows, PixelSnap and quality settings fixed. Record the renderer, hardware and build ID. Compare software and hardware results separately.
+  Сохраните сцену, разрешение, тени, PixelSnap и настройки качества. Запишите рендерер, оборудование и ID сборки. Разделяйте результаты программного и аппаратного рендеринга.
+- Direct `make web-smoke` enforces the FPS range. In `make ci`, a low FPS warning applies only to confirmed SwiftShader. A Firefox visibility setup timeout leaves hide/resume unverified.
+  Прямой запуск `make web-smoke` проверяет диапазон FPS. В `make ci` низкий FPS допускает предупреждение только при подтверждённом SwiftShader. Тайм-аут подготовки Firefox оставляет скрытие и возврат вкладки непроверенными.
+- Compare allocation counts only within the same baseline version. The current probe uses `runtime.ReadMemStats`, which pauses the runtime. Keep the zero unexpected allocations limit and the 24-byte tolerance.
+  Сравнивайте аллокации в пределах одной версии эталона. Текущий замер через `runtime.ReadMemStats` приостанавливает выполнение. Сохраняйте лимит в ноль непредусмотренных аллокаций и допуск 24 байта.

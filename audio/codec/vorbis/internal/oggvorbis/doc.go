@@ -1,4 +1,2 @@
-/*
-Package oggvorbis decodes audio from ogg/vorbis files.
-*/
+// Package oggvorbis decodes Ogg Vorbis audio.
 package oggvorbis

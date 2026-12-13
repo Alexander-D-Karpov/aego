@@ -9,8 +9,7 @@ import (
 	"testing"
 )
 
-// Read enough real Ogg packets to exercise changing short/long Vorbis blocks.
-// This parses the fixture container only; the production reader is unchanged.
+// Read real fixture packets spanning both short and long Vorbis blocks.
 func fixturePackets(data []byte, want int) ([][]byte, error) {
 	var packets [][]byte
 	var packet []byte

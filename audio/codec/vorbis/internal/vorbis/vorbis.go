@@ -33,8 +33,7 @@ type Decoder struct {
 	submapBuffers [][]float32
 }
 
-// The Bitrate of a vorbis stream.
-// Some or all of the fields can be zero.
+// Bitrate holds the stream rates, which may be zero.
 type Bitrate struct {
 	Nominal int
 	Minimum int
@@ -47,17 +46,13 @@ type CommentHeader struct {
 	Comments []string
 }
 
-// SampleRate returns the sample rate of the vorbis stream.
-// This will be zero if the headers have not been read yet.
+// SampleRate returns the stream rate, or zero before the headers are read.
 func (d *Decoder) SampleRate() int { return d.sampleRate }
 
-// Channels returns the number of channels of the vorbis stream.
-// This will be zero if the headers have not been read yet.
+// Channels returns the channel count, or zero before the headers are read.
 func (d *Decoder) Channels() int { return d.channels }
 
-// BufferSize returns the highest amount of data that can be decoded from a single packet.
-// The result is already multiplied with the number of channels.
-// This will be zero if the headers have not been read yet.
+// BufferSize returns the maximum interleaved values per packet, or zero before the headers are read.
 func (d *Decoder) BufferSize() int {
 	return d.blocksize[1] / 2 * d.channels
 }
@@ -73,8 +68,7 @@ func IsHeader(packet []byte) bool {
 		packet[6] == 's'
 }
 
-// ReadHeader reads a vorbis header.
-// Three headers (identification, comment, and setup) must be read before any samples can be decoded.
+// ReadHeader processes one of the three required headers in order (identification, comment, setup).
 func (d *Decoder) ReadHeader(header []byte) error {
 	if !IsHeader(header) {
 		return errors.New("vorbis: invalid header")
@@ -108,8 +102,7 @@ func (d *Decoder) HeadersRead() bool {
 	return d.headerRead && d.setupRead
 }
 
-// Decode decodes a packet and returns the result as an interleaved float slice.
-// The number of samples decoded varies and can be zero, but will be at most BufferSize()
+// Decode returns up to BufferSize() interleaved values from a packet and may produce no samples.
 func (d *Decoder) Decode(in []byte) ([]float32, error) {
 	if !d.HeadersRead() {
 		return nil, errors.New("vorbis: missing headers")
@@ -120,9 +113,7 @@ func (d *Decoder) Decode(in []byte) ([]float32, error) {
 	return out, err
 }
 
-// DecodeInto decodes a packet and stores the result in the given buffer.
-// The size of the buffer must be at least BufferSize().
-// The method will always return a slice of the buffer or nil.
+// DecodeInto requires at least BufferSize() values of storage and returns a slice of that buffer or nil.
 func (d *Decoder) DecodeInto(in []byte, buffer []float32) ([]float32, error) {
 	if !d.HeadersRead() {
 		return nil, errors.New("vorbis: missing headers")

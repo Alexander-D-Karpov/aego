@@ -20,9 +20,7 @@ type Reader struct {
 	length int64
 }
 
-// NewReader creates a new Reader.
-// Some of the returned reader's methods will only work if in also implements
-// io.Seeker
+// NewReader decodes from in and supports seeking when in implements io.Seeker.
 func NewReader(in io.Reader) (*Reader, error) {
 	r := new(Reader)
 	r.r.source = in
@@ -56,8 +54,7 @@ func (r *Reader) init() error {
 	}
 	r.originalBuffer = make([]float32, r.dec.BufferSize())
 
-	// read the first two packets, because the data might not start at position zero, see:
-	// https://xiph.org/vorbis/doc/Vorbis_I_spec.html#x1-132000A.2
+	// Read two packets to locate a nonzero start (https://xiph.org/vorbis/doc/Vorbis_I_spec.html#x1-132000A.2).
 	err := r.fillBuffer()
 	if err != nil {
 		return err
@@ -90,13 +87,10 @@ func (r *Reader) Position() int64 {
 	return r.position - int64(len(r.buffer)/r.Channels()) + int64(r.toSkip/r.Channels())
 }
 
-// Length returns the length of the audio data in samples.
-// A return value of zero means the length is unknown, probably because the
-// underlying reader is not seekable.
+// Length returns the sample count, or zero if unknown.
 func (r *Reader) Length() int64 { return r.length }
 
-// SetPosition seeks to a position in samples.
-// It will return an error if the underlying reader is not seekable.
+// SetPosition seeks by sample index and fails for nonseekable input.
 func (r *Reader) SetPosition(pos int64) error {
 	if r.r.seeker == nil {
 		return errors.New("oggvorbis: reader is not seekable")
@@ -119,12 +113,7 @@ func (r *Reader) SetPosition(pos int64) error {
 	return nil
 }
 
-// Read reads and decodes audio data and stores the result in p.
-//
-// It returns the number of values decoded (number of samples * channels) and
-// any error encountered, similarly to an io.Reader's Read method.
-//
-// The number of values produced will always be a multiple of Channels().
+// Read decodes whole frames into p and returns the number of interleaved values and any error.
 func (r *Reader) Read(p []float32) (int, error) {
 	if r.r.lastPacket && len(r.buffer) == 0 {
 		return 0, io.EOF
