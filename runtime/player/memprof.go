@@ -102,16 +102,23 @@ func memDiff(a, b map[[32]uintptr]memCount) AllocReport {
 		}
 		r.Sites = append(r.Sites, AllocSite{Stack: lines, Objects: d.objects, Bytes: d.bytes, InFrame: inFrame, Truncated: truncated})
 	}
+	r.selectSites()
+	return r
+}
+
+func (r *AllocReport) selectSites() {
 	sort.Slice(r.Sites, func(i, j int) bool {
 		if r.Sites[i].InFrame != r.Sites[j].InFrame {
 			return r.Sites[i].InFrame
 		}
 		return r.Sites[i].Objects > r.Sites[j].Objects
 	})
-	if len(r.Sites) > siteTop {
-		r.Sites = r.Sites[:siteTop]
+	// The web gate classifies every in-frame stack against FrameObjects, including rare sites beyond the display limit.
+	limit := min(siteTop, len(r.Sites))
+	for limit < len(r.Sites) && r.Sites[limit].InFrame {
+		limit++
 	}
-	return r
+	r.Sites = r.Sites[:limit]
 }
 
 func (p *Player) Allocs() *AllocReport {
