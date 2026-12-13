@@ -58,6 +58,12 @@ The elevation recipe now stores custom water and mountain thresholds. Undo, Redo
 
 ## Verification on 13 December 2026
 
+- [x] Compare documentation screenshots with `shotdiff`. One X11 run stalled on a slow-frame notice. SDL offscreen with llvmpipe and six raster workers completed both themes. Programming now shows the cavern script folder and the new documentation groups. The dark image changed by 3.26% and the light image by 2.67%. After updating the pair, all 48 captures passed the original 3% comparison limit.
+
+- [x] Gitea run 663 on `9d01ed9c` failed on five editor images after the palette groups and Design layout changed. The same five failed locally. Added the missing Levels and Navigation icons and Russian labels, reviewed the affected images and reran the full golden suite on the `1d070dc4` sources. It passed in 98.43 s with the original tolerances. The eight integration race groups in 663 ran with skips. Linux, Windows, macOS arm64 and macOS amd64 passed in GitHub run 49106333481 on `9d01ed9c`.
+- [x] Verify TileSet availability during export in `44c362f4`. The export snapshot now supplies prepared TileSet bytes to validators. The two-set regression reports zero warnings for valid tiles and one per scene and prefab after removing a tile from the second set. All six example checks passed. The web export on `1d070dc4` no longer reported the seven spurious TIL001 warnings in the cavern.
+- [x] Build the local site on `1d070dc4`. The 104 component pages matched all 486 action IDs per language, their typed payloads, input sequences and observed field lists. This checks the generated pages before interactive browser execution.
+
 - [x] Separate shared projection into `core/grid2d` and resumable search into `navigation/grid` in `05248561`. The tile module retains the component API. Native race and WASM tests cover cancellation, revision changes and different search budgets. All 17 WASM package runs passed.
 - [x] Recheck gameplay after the split. The native integration subset passed in 61.317 s including both games across eight seeds, cavern controls and camera, top-down saves and source-free execution.
 - [x] Verify top-down region changes, F5 and F9 in Chromium and Firefox. An idle rerun reported no Chromium long tasks over 50 ms. The loaded run recorded 52 and 59 ms. Firefox did not provide long-task measurements. The remote drawing tests passed with simulated pen input in both browsers.

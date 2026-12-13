@@ -124,7 +124,7 @@ type browserTryRunner struct {
 
 func (r *browserTryRunner) payload(c democheck.Contract) (map[string]any, error) {
 	e, ok := r.p.Docs().Get(c.ComponentID)
-	if !ok || e.Try == "" || e.TrySelect != c.ComponentID {
+	if !ok || e.Try == "" || e.TrySelect != c.ComponentID || e.Demo == nil {
 		return nil, fmt.Errorf("component Try is missing or selects a different component")
 	}
 	matched := false
@@ -145,7 +145,12 @@ func (r *browserTryRunner) payload(c democheck.Contract) (map[string]any, error)
 			return nil, err
 		}
 	}
-	return map[string]any{"scene": e.Try, "select": e.TrySelect, "code": code, "prefabs": e.TryPrefabs, "artifacts": e.TryArtifacts}, nil
+	// Compare the full selector even when the caller probes just one action.
+	experiments := make([]string, len(e.Demo.Actions))
+	for i, a := range e.Demo.Actions {
+		experiments[i] = a.ID
+	}
+	return map[string]any{"experiments": experiments, "scene": e.Try, "select": e.TrySelect, "code": code, "prefabs": e.TryPrefabs, "artifacts": e.TryArtifacts}, nil
 }
 
 func (r *browserTryRunner) Open(ctx context.Context, c democheck.Contract, env string) (democheck.Instance, error) {

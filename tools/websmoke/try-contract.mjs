@@ -199,7 +199,7 @@ async function open(req) {
             };
         });
         if (published.lang !== lang) throw new Error(`${lang}: wrong page language ${published.lang}`);
-        if (JSON.stringify(published.experiments) !== JSON.stringify(contract.actions.map(a => a.id)))
+        if (JSON.stringify(published.experiments) !== JSON.stringify(req.payload.experiments))
             throw new Error(`${lang}: missing, reordered or stale experiments for ${contract.componentID}`);
         if (JSON.stringify(normalizedPayload(published.payload)) !== JSON.stringify(normalizedPayload(req.payload)))
             throw new Error(`${lang}: published Try payload does not match the registry`);
