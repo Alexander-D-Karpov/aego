@@ -498,14 +498,14 @@ script VisitLedger {
 	if err := td.in.Inject(0, "QuickSave", 1); err != nil {
 		t.Fatal(err)
 	}
-	for range 600 {
-		td.step()
-		if store.Exists(slot) {
-			break
+	// The save worker commits on disk time, independently of the headless simulation.
+	td.step()
+	deadline := time.Now().Add(10 * time.Second)
+	for !store.Exists(slot) {
+		if time.Now().After(deadline) {
+			t.Fatal("quick save did not reach the slot store within 10s")
 		}
-	}
-	if !store.Exists(slot) {
-		t.Fatal("save request did not write slot")
+		time.Sleep(time.Millisecond)
 	}
 	broken, err := store.Load(slot)
 	if err != nil {

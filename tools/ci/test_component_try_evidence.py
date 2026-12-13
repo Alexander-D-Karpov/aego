@@ -13,6 +13,17 @@ from worktree_manifest import inventory
 
 
 class ComponentEvidenceTests(unittest.TestCase):
+    def test_vector_readback_tolerance(self):
+        actual = [Number("0"), Number("0.2501583"), Number("1"), Number("1")]
+        expected = [Number("0"), Number("0.25"), Number("1"), Number("1")]
+        self.assertTrue(matches(actual, expected, 0.001))
+        self.assertTrue(matches([actual], [expected], 0.001))
+        self.assertFalse(matches(actual, expected, 0))
+        self.assertFalse(matches(actual, expected, 0.0001))
+        self.assertFalse(matches(actual, expected[:-1], 0.001))
+        self.assertFalse(matches(actual, [*expected[:-1], True], 0.001))
+        self.assertFalse(matches({"color": actual}, {"color": expected}, 0.001))
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

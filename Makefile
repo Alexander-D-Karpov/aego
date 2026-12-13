@@ -493,6 +493,7 @@ ci: web-platformer-fixture-test web-bench-platformer
 
 .PHONY: ci-infrastructure-test
 ci-infrastructure-test:
+	python3 -B -m unittest discover -s tools/ci -p test_component_try_evidence.py
 	bash -n tools/acceptance-check.sh
 	bash -n tools/ci/artstudio_snapshot_e2e.sh
 	sh -n tools/affected.sh

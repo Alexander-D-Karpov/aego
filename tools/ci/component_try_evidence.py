@@ -91,6 +91,10 @@ def identities(values, name, nullable=False):
 
 
 def matches(a, b, tolerance):
+    # Mirror democheck.comparableValue for vectors and nested arrays, keeping objects exact.
+    if tolerance and isinstance(a, list):
+        return (isinstance(b, list) and len(a) == len(b) and
+                all(matches(x, y, tolerance) for x, y in zip(a, b)))
     if tolerance and isinstance(a, Number) and isinstance(b, Number):
         return abs(number(a, "observation") - number(b, "expectation")) <= tolerance
     return a == b
