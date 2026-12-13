@@ -106,6 +106,9 @@ func TestStreamStartRejectsInvalidFrameAndFailedSeek(t *testing.T) {
 func TestStreamStartCombinesSkipDuringInitialSeek(t *testing.T) {
 	d := startDecoder(1000)
 	d.block.Store(true)
+	// Mix releases the hold before it reads ahead. Keep the second seek blocked until Mix returns so the test owns the first PCM read.
+	d.nextGate = make(chan struct{})
+	releaseSeek := sync.OnceFunc(func() { close(d.nextGate) })
 	s := mix.NewStream(48000, 1, 64)
 	cancel := make(chan struct{})
 	done := Stream(d, s, StreamOptions{StartFrame: 400, Chunk: 16}, cancel)
@@ -113,6 +116,7 @@ func TestStreamStartCombinesSkipDuringInitialSeek(t *testing.T) {
 	openGate := func() { once.Do(func() { close(d.gate) }) }
 	t.Cleanup(func() {
 		openGate()
+		releaseSeek()
 		close(cancel)
 		if err := streamResult(t, done); err != nil {
 			t.Errorf("stream: %v", err)
@@ -152,6 +156,7 @@ func TestStreamStartCombinesSkipDuringInitialSeek(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("combined seek did not begin")
 	}
+	releaseSeek()
 	waitStreamRing(t, s, 16)
 	pcm := make([]float32, 16)
 	if n := s.Ring.Read(pcm); n != len(pcm) {
