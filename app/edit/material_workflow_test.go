@@ -23,7 +23,7 @@ import (
 	"aego/schema"
 )
 
-// The headless workflow exercises the editor's commands, dirty documents, History, importer and Play world; native/browser integration tests separately establish driver compilation and pixel output.
+// Headless tests cover editor commands, dirty state, History, imports and Play. Native and browser tests check compilation and pixels.
 func TestMaterialAuthoringWorkflowHeadless(t *testing.T) {
 	materialAuthoringWorkflow(t, headless())
 }

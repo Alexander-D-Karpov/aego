@@ -28,7 +28,7 @@ func edgeKey(a, b mathx.Vec2) meshEdge {
 	return meshEdge{a, b}
 }
 
-// BakeNavMesh2D connects simple walkable outlines along their matching world edges. Gaps in the supplied floor remain holes. Bounds are checked before decomposition or portal allocation.
+// BakeNavMesh2D checks bounds before allocation and joins matching world edges, leaving gaps as holes.
 func BakeNavMesh2D(outlines [][]mathx.Vec2, radius float32) (*NavMesh2D, error) {
 	if !(radius >= 0) || math.IsInf(float64(radius), 0) || len(outlines) == 0 || len(outlines) > MaxRegions {
 		return nil, fmt.Errorf("invalid navigation mesh bounds or radius")

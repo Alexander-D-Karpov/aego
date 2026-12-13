@@ -20,7 +20,7 @@ type specKey struct {
 	lights LightSignature
 }
 
-// BindSpriteLightSet specializes only opt-in typed light-call shaders; its bounded cache falls back to the general forward program for older assets, unsupported layouts or failed optional compilation.
+// BindSpriteLightSet specializes opt-in light calls with a bounded cache and falls back to forward shading for unsupported or failed variants.
 func (c *Cache) BindSpriteLightSet(p gpu.Pass, m *Material, trim, aux, opaque bool, sig LightSignature) bool {
 	if m == nil || m.shader == nil || c.lost() {
 		return false

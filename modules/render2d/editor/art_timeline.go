@@ -403,7 +403,7 @@ func (p *artPanel) timeline(ui *core.Context, r mathx.Rect, editable bool) {
 	toolbar.W = min(toolbar.W, 400)
 	controls.W = min(controls.W, 480)
 	details.W = min(details.W, 480)
-	// Commit a pending text edit before frame controls can change selection. Otherwise clicking Add or another frame writes the old frame's value to the newly selected frame on the release event.
+	// Commit text before switching frames to keep the edit on the original frame.
 	for _, frame := range info.Document.Frames {
 		if frame.ID == s.Frame {
 			if v.durationFrame != frame.ID || v.durationMS != frame.DurationMS {

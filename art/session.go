@@ -7,7 +7,7 @@ import (
 	"image"
 )
 
-// HistoryHost makes the same interaction controller usable with the editor's history.History or the standalone Journal. There is never a second active undo stack for a native document.
+// HistoryHost lets the controller use either editor History or the standalone Journal with one undo stack per document.
 type HistoryHost interface {
 	Exec(*Change) error
 	Undo() error

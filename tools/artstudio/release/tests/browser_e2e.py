@@ -123,7 +123,7 @@ def main() -> int:
         page.locator('#fg-alpha').press('Tab')
         page.locator('#toggle-side').click()
         assert 'open' not in page.locator('#sidebar').get_attribute('class').split()
-        # On narrow screens Tool Options are a separately opened left dock. Exercise its real toggle and hit-test the same brush control before returning to the canvas; do not treat the hidden control as a skip.
+        # Open Tool Options on narrow screens and hit-test the same brush control before returning to the canvas.
         assert_reachable(page,'#toggle-tools',samples)
         page.locator('#toggle-tools').click()
         assert page.locator('#toggle-tools').get_attribute('aria-expanded') == 'true'
@@ -165,7 +165,7 @@ def main() -> int:
             }])
         ))''')
     def wait_async_condition(page, predicate, arg, description, timeout_ms=30000):
-        # Playwright's wait_for_function treats a Promise as a truthy return before its value resolves. Evaluate the real asynchronous result on each poll; a resolved false must never acknowledge a storage commit.
+        # Await each poll result because wait_for_function can treat a pending Promise as a successful storage commit.
         deadline = time.monotonic() + timeout_ms / 1000
         while True:
             result = page.evaluate(predicate, arg)
@@ -371,7 +371,7 @@ def main() -> int:
             assert summary(page)['pixelHash'] == recovered_hash
             checked('indexeddb-dirty-recovery-after-reload')
             page.screenshot(path=str(args.evidence/'standalone.png'),full_page=True)
-            # Two ordinary same-origin windows may both see the same recovery snapshot. Restoring it must create separate writable copies, and closing one document must not remove the other window's backup.
+            # Two windows restoring one snapshot need independent writable copies and separate backup lifetimes.
             peer = context.new_page()
             peer_dialogs = []
             accept_peer_confirm = {'value': True}
@@ -638,7 +638,7 @@ def main() -> int:
                         assert response and response.status == 200, (language, component)
                         assert reference.locator(f'a[href$="/asset-studio/{language}/{lesson}/"]').count() > 0, (language, component, lesson)
                         assert len(reference.frames) == 1, 'Component reference must not eagerly load Studio'
-                    # Existing gendocs pager links omit .html. The docs server must resolve these real navigations as the site's nginx does, rather than masking 404s in a synthetic page.
+                    # Resolve extensionless pager links as production nginx does so real navigation exposes broken links.
                     reference.goto(docs+f'{prefix}ref/engine.SpriteRenderer.html')
                     href = reference.locator('.pager a.next').get_attribute('href')
                     assert href, (language, 'missing next-page link')

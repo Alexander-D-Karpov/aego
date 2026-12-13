@@ -22,7 +22,7 @@ func (p *Pipeline) PreviewWithMetadata(rel string, source, metadata []byte, over
 	return p.preview(context.Background(), rel, source, metadata, overlay, false)
 }
 
-// PreviewWithMetadataContext permits cancellation of a guarded private preview. Cancellation is cooperative and cannot interrupt a mutex wait, parser, importer, or decoder call already in progress.
+// PreviewWithMetadataContext checks cancellation between operations. It cannot interrupt a lock wait, parse, import or decode.
 func (p *Pipeline) PreviewWithMetadataContext(ctx context.Context, rel string, source, metadata []byte, overlay func(string) ([]byte, bool)) (*Result, error) {
 	return p.preview(ctx, rel, source, metadata, overlay, false)
 }

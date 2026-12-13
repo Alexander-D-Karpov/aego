@@ -338,7 +338,7 @@ func cmdEdit(args []string) int {
 		}
 		return 0
 	}
-	// AppImage desktops use %u for both protocol links and ordinary project files. A file URI gets its own exact-argument entry; it is never parsed as editor flags or accepted as a remote filesystem location.
+	// Treat AppImage %u file URIs as a single local project argument. Reject remote hosts and editor flags.
 	if len(args) > 0 && args[0] == "--file-link" {
 		file, err := desktopFileArg(args[1:])
 		if err != nil {

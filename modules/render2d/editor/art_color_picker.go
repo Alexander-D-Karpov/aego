@@ -106,7 +106,7 @@ func (p *artPanel) alphaPicker(ui *core.Context) {
 		p.setForegroundColor(color, edit.End)
 		v.pickerLast = artColorBytes(v.color)
 	}
-	// The track supersedes uncommitted text in this same alpha field. Cancel it explicitly: a focus-loss commit is otherwise delivered next frame, after a press and release that can both occur in this frame.
+	// Cancel pending alpha text so next frame's focus-loss commit cannot overwrite a same-frame track click.
 	if _, active := ui.Drag(id, bar); active {
 		if ui.MousePressed(input.MouseLeft) && ui.Focus() == numberID {
 			ui.CancelFocus()

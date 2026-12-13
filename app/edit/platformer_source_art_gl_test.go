@@ -231,7 +231,7 @@ func TestPlatformerEditSourceArtNative(t *testing.T) {
 			if displayed.W <= 0 || displayed.H <= 0 {
 				t.Fatal("actual Game View texture is absent from the native UI")
 			}
-			// Compare every pixel in the projected Player rectangle against the actual presented native frame. Offscreen capture must have the same upright orientation, not merely an equal frame average.
+			// Compare every Player pixel with the presented frame to catch vertically flipped captures.
 			for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 				for x := bounds.Min.X; x < bounds.Max.X; x++ {
 					r, g, b, _ := pixels.At(x, y).RGBA()

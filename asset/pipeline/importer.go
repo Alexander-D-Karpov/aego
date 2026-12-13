@@ -75,7 +75,7 @@ type CacheSalter interface {
 	CacheSalt(ctx *ImportContext) ([]byte, error)
 }
 
-// SourceDependencySalter says CacheSalt covers all current dependency sources. Such importers store references, not compiled dependency data, and cannot depend on artifact import order.
+// SourceDependencySalter covers dependency sources in CacheSalt. Store references so artifact import order cannot affect the result.
 type SourceDependencySalter interface {
 	CacheSalter
 	SourceDependencies() bool

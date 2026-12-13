@@ -146,7 +146,7 @@ func (p *artPanel) Draw(f *services.Frame, area mathx.Rect) {
 			ui.ReleaseMouse()
 		}
 		if ui.Primary() && editable {
-			// The shell already dispatches shared document Undo/Redo/Save and clipboard actions once, before drawing. Only hosts without its command service need the local fallback. Deselect is Art-specific.
+			// The shell handles document and clipboard commands once before drawing. Only Deselect and hosts without that service need local handling.
 			if ui.KeyPressed(input.KeyD) {
 				p.deselect()
 			}

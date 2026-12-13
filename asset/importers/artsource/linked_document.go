@@ -13,7 +13,7 @@ import (
 	"aego/format/aetext"
 )
 
-// ImportTextureDocument copies unpacked source pixels into Art Core while retaining the original region IDs in a separate mapping. Callers must guard every source and metadata read while publishing the link.
+// ImportTextureDocument unpacks pixels and maps original region IDs. Guard all source and metadata reads when publishing the link.
 func ImportTextureDocument(ctx *pipeline.ImportContext) (*art.Document, []TextureLinkFrame, error) {
 	if ctx == nil || ctx.Meta == nil || ctx.ID.IsZero() || ctx.Meta.ID != ctx.ID {
 		return nil, nil, fmt.Errorf("artsource: an indexed texture source is required")

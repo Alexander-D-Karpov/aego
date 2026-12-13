@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-// Holding the stable guard represents another process between inspecting a stale marker and removing it. The contender must not acquire the index lock in that interval, even when no PID marker exists yet.
+// Hold the guard across stale marker removal to exclude contenders even when the PID marker is absent.
 func TestIndexGuardSerializesCompetingAcquisition(t *testing.T) {
 	dir := t.TempDir()
 	guard, err := os.OpenFile(filepath.Join(dir, "index.guard"), os.O_CREATE|os.O_RDWR, 0600)

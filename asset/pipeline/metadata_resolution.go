@@ -36,7 +36,7 @@ func (p *Pipeline) resolveMetadata(r *record, ctx *ImportContext) error {
 	transactionPath := r.path + MetaSuffix
 	if p.sourceTransactionMetas != nil {
 		if _, guarded := p.sourceTransactionMetas[transactionPath]; !guarded {
-			// Dependencies and cache-salted sources are also reimported during ApplySources. Their sidecars are not automatically part of the caller's history or rollback: never silently normalize one here.
+			// ApplySources may reimport dependencies whose sidecars lie outside the caller's history and rollback. Never normalize them here.
 			return errs.New(errs.AssetBadMeta, "dependent metadata needs an explicit source transaction guard before references can be resolved", log.F("path", transactionPath))
 		}
 	}

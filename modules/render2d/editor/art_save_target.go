@@ -199,7 +199,7 @@ func (d *artSaveTarget) verify() error {
 	}
 	for _, name := range []string{d.path, d.path + pipeline.MetaSuffix} {
 		if script := d.docs.Script(name); script != nil {
-			// A clean metadata document may have been acquired by Inspector, without the drawing itself being opened. Replacement keeps its exact metadata bytes, so reuse it only while its baseline agrees.
+			// Reuse Inspector's clean metadata document only if its baseline still matches the exact bytes kept by replacement.
 			if !d.replacement || name == d.path || script.Dirty() || script.Conflict {
 				return fmt.Errorf("art: close or resolve the open destination before saving: %s", name)
 			}

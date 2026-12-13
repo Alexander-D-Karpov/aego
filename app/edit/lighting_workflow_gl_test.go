@@ -94,7 +94,7 @@ func TestLightingAuthoringWorkflowNative(t *testing.T) {
 	checkSceneViewLitAdditiveBackdrop(t)
 }
 
-// A Lit receiver opts Scene View into a linear intermediate; the additive sprite needs the real opaque editor grid. Read the panel attachment so chrome or overlays cannot produce a false pass.
+// Read the panel attachment to isolate the Lit linear pass and additive blending over the opaque editor grid.
 func checkSceneViewLitAdditiveBackdrop(t *testing.T) {
 	t.Helper()
 	p := newProject(t)

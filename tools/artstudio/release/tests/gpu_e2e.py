@@ -85,7 +85,7 @@ def main():
                 return hashlib.sha256(image).hexdigest()
             def capture_pixels(name):
                 digest=capture(name)
-                # Decode the actual browser screenshot for numerical pixel assertions. This canvas is a test-side PNG reader, never a substitute preview renderer or an authoring implementation.
+                # Use the canvas only to decode screenshot pixels for numeric checks.
                 page.evaluate('''async ({name,png}) => {
                   const bytes=Uint8Array.from(atob(png),c=>c.charCodeAt(0));
                   const image=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
@@ -111,7 +111,7 @@ def main():
                 page.locator('#gpu-mode').select_option(mode)
                 ready(mode)
             def sample_shadows():
-                # Renderer counters describe one frame. Observe before the input: checking only after a locator click can miss the sole dirty-mask frame and then see only valid cache hits.
+                # Start observing before input because the click can outlive the only frame that redraws the dirty mask.
                 page.evaluate('''() => {
                   window.artShadowSamples=[];
                   const token={};window.artShadowSampling=token;

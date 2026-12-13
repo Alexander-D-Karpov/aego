@@ -1,4 +1,4 @@
-// Main-thread half of the audio Worker transport. It owns one Worker and one outstanding RPC. The caller owns the mixer and startup/RPC deadlines, applies batches before acking them and handles failures.
+// The host allows one Worker RPC at a time. The caller owns deadlines, mixing, failure handling and applying batches before ACK.
 'use strict';
 
 (() => {

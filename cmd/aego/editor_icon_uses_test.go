@@ -367,7 +367,7 @@ func TestDocsNavigationIconsAreListed(t *testing.T) {
 	}
 	for id, at := range found {
 		drawn := id
-		// Only code.timer is an explicitly optional website icon in the panel: when it is not baked, availableIcon uses play.speed. If it becomes available, its own use must be registered instead.
+		// Audit code.timer when baked and its play.speed fallback otherwise.
 		if id == "code.timer" && !provided[id] {
 			drawn = "play.speed"
 		}
@@ -379,7 +379,7 @@ func TestDocsNavigationIconsAreListed(t *testing.T) {
 		}
 	}
 
-	// Built-in docs can also supply group and entry icons as metadata. They must be provided and used in the composed audit; plug-in icons remain dynamic and retain the panel's normal missing-icon fallback.
+	// Audit built-in group and entry icons while allowing dynamic plugin icons to use the panel fallback.
 	reg, err := docstool.Registry(nil, nil)
 	if err != nil {
 		t.Fatal(err)

@@ -54,7 +54,7 @@ function exactFrames(replay) {
     const canonicalStart = typeof replay === "object";
     globalThis.aegoReplay = canonicalStart ? replay.data : replay;
     if (canonicalStart) {
-        // Bench mode normally enables lockstep before the first frame, but the recording starts at tick 0. Preserve the loader callback and select the recorded clock before Run, then switch to lockstep at frame 1.
+        // Keep the loader callback, run the recorded clock from tick zero and switch to lockstep at frame one.
         let started;
         const wrapped = function (...args) {
             if (typeof started === "function") started.apply(this, args);

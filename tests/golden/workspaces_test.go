@@ -46,7 +46,7 @@ func goldenWorkspace(t *testing.T, authoring bool) *workspace.Workspace {
 		{Panel: panelStub(watch.ID), Slot: workspace.SlotBottom, Order: 176},
 	}
 	if authoring {
-		// Mirror the registered Art docks and an open art document when checking the new factory layouts; empty placeholder workspaces would not exercise the panels or the dynamic document scope at all.
+		// Use the registered Art docks and an open document to exercise panel layout and document scope.
 		descs = append(descs,
 			workspace.Desc{Panel: artDocumentStub{panelStub("render2d.art/fixture")}, Slot: workspace.SlotCenter},
 			workspace.Desc{Panel: panelStub("art.tools"), Slot: workspace.SlotLeft},

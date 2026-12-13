@@ -988,7 +988,7 @@ function flushRecovery() {
     let key = recoveryKeys.get(tab.key);
     if (!key) { key = `${browserSession}/${tab.key}`; recoveryKeys.set(tab.key, key); }
     if (!tab.dirty) { recoveryVersions.delete(tab.key); queueRecovery(() => recoveryStore.remove(key)); continue; }
-    // Do not serialize every unchanged dirty tab after a stroke in another document. Coalesce pending writes; a failed storage job clears its version for retry and never marks the document as saved.
+    // Coalesce writes per dirty tab. Clear the pending version on failure so retries work without marking the document saved.
     const previous = recoveryVersions.get(tab.key);
     if (previous?.revision === tab.revision && previous.name === tab.name) continue;
     if (status.active === tab.key && status.state?.gesture) continue;

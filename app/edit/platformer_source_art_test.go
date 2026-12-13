@@ -52,7 +52,7 @@ func assertPlayerLinkPending(t *testing.T, s *Session, pngBefore, metaBefore []b
 	}
 }
 
-// Native callers supply real Inspector and canvas SDL interactions. This shared test always uses the canonical platformer scene, imported PNG and Animator, rather than replacing Player with a synthetic art-only fixture.
+// Exercise the real platformer PNG and Animator with native Inspector and SDL canvas input.
 func platformerSourceArtWorkflow(t *testing.T, cfg Config, open func(*testing.T, *Session, ids.AssetID), paint func(*testing.T, *Session, string, *artedit.Document), observe func(*testing.T, *Session, string, string)) {
 	t.Helper()
 	p := platformerAuthoringProject(t)
@@ -359,7 +359,7 @@ func platformerSourceArtWorkflow(t *testing.T, cfg Config, open func(*testing.T,
 		}
 		pc.Pause()
 		observe(t, s, panelID, "game-painted")
-		// The two current changes are albedo and emission. Undo both through the same authoring command, compare the Player's paused GPU region, then restore both before saving the intended authored source.
+		// Undo albedo and emission together, check the paused Player pixels, then redo both edits before saving.
 		for range 2 {
 			previous = doc.WorkingPreview.Applied
 			run(command.EditUndo)

@@ -213,7 +213,7 @@ func TestArtEffectTemplateNative(t *testing.T) {
 		if !visible {
 			t.Fatal("Assets is unavailable for file history")
 		}
-		// File commands use the actual panel under the pointer as their scope. Focus it through SDL, as a user does, rather than changing only the workspace's focus bookkeeping while leaving the mouse over Canvas.
+		// Focus the panel under the pointer through SDL so file commands reach the intended document.
 		click(area.X+area.W-20, area.Y+area.H-20)
 		if ws.Focused() != workspace.Assets || ws.Hovered() != workspace.Assets {
 			t.Fatalf("SDL did not focus Assets: focus=%s hover=%s", ws.Focused(), ws.Hovered())

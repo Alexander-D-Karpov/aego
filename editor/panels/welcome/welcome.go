@@ -30,8 +30,7 @@ import (
 	"aego/math"
 )
 
-// Spinner turns its node and moves it with A/D or the arrow keys.
-// Attach it to a node, press Play, then change Speed in the Inspector.
+// Press Play to rotate the node, move with A/D or arrows and adjust Speed in the Inspector.
 script Spinner {
 	// Turn speed in degrees per second.
 	@export(min=0, max=720, unit="deg/s")

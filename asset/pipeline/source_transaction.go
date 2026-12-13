@@ -425,7 +425,7 @@ func (p *Pipeline) applySourcesLocked(edits []SourceEdit, back bool, checkOwner 
 			}
 			return &Batch{}, nil
 		}
-		// A batch includes dependent imports and sub-assets as well as the explicitly edited sources. Accepting only the main AssetID failures can publish an incomplete generation while reporting success.
+		// Reject failures in dependencies and sub-assets too, or the batch can publish an incomplete generation.
 		failed := make([]ids.AssetID, 0, len(b.Failed))
 		for id := range b.Failed {
 			failed = append(failed, id)

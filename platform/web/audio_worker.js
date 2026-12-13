@@ -240,7 +240,7 @@
                 consumed = data.consumed;
             }
             fill();
-            // Acknowledge after publishing PCM. The worklet can request again even if a delayed refill did not rise above its threshold, with at most one threshold request outstanding while we are stalled.
+            // Acknowledge after publishing PCM so a low buffer can request another refill with at most one request outstanding.
             if (data && data.refill !== undefined && outputState === 'bound') boundPort.postMessage({refilled:data.refill});
         } catch (error) { fail(error); }
     }

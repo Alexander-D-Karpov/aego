@@ -81,7 +81,7 @@ func Run(g *Rig, report *Report) {
 		{"rotation", [4]float32{0, 1, -1, 0}, false, false},
 		{"negative-scale", [4]float32{-1, 0, 0, 1}, false, false},
 		{"nonuniform-scale", [4]float32{.75, 0, 0, 1.25}, false, false},
-		// Exact binary coordinates, with pixel centers > 0.068 pixels from edges, keep this a lighting test instead of testing implementation- dependent subpixel raster rounding on almost-on-edge samples.
+		// Keep pixel centers over 0.068 pixels from edges with exact binary coordinates to avoid raster rounding differences.
 		{"parent-shear-reflection", [4]float32{-.75, .125, .25, .875}, false, false},
 		{"reflection-and-flip", [4]float32{-.75, .125, .25, .875}, true, true},
 	} {

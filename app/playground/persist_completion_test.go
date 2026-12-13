@@ -11,7 +11,7 @@ import (
 	"aego/platform"
 )
 
-// delayedSaveFS exposes the save bytes but holds the worker before Write returns. Loading can then finish before the save-completion callback is queued. All storage is private to the test.
+// delayedSaveFS exposes private save bytes before Write returns so load completion can precede the save callback.
 type delayedSaveFS struct {
 	mu      sync.RWMutex
 	files   map[string][]byte

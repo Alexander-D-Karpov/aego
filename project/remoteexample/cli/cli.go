@@ -28,7 +28,7 @@ func result(c remoteexample.Copy) copyResult {
 	return copyResult{c.ID, c.Manifest.ExampleID, c.Manifest.Version, c.Directory, c.Entry, c.ManifestURL}
 }
 
-// Options supplies the actual host compatibility data. The standalone tool can explicitly opt into overrides; the installed editor CLI cannot misrepresent its engine or built-in module set.
+// Options describes the actual host. Only the standalone tool may override engine or module compatibility.
 type Options struct {
 	CommandName                 string
 	EngineVersion               string

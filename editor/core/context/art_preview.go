@@ -12,7 +12,7 @@ import (
 	"aego/editor/core/document"
 )
 
-// workingPreviewAsset resolves a generated frame that exists only in the loader's published working generation. It never treats an unrelated or stale loader entry as an editable source.
+// workingPreviewAsset accepts only generated frames from the loader's current published working generation.
 func (e *Editor) workingPreviewAsset(id ids.AssetID) (document.AssetRequest, bool) {
 	if e.Pipeline == nil || e.Loader == nil || e.Loader.Index() == nil || e.Docs == nil || e.metadata == nil || e.metadata.closed {
 		return document.AssetRequest{}, false

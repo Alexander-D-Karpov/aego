@@ -170,7 +170,7 @@ func compositeRegion(s *state, frame ID, dst *image.NRGBA, r image.Rectangle, o 
 				}
 				continue
 			}
-			// Canonical pixels are sparse tiles. Tiles do not overlap, so their map iteration order cannot affect source-over ordering between layers. Empty canvas areas need neither sampling nor palette lookup.
+			// Sparse tiles never overlap, so map order is immaterial and empty areas need no palette lookup.
 			cs := s.forChannel(cel.Channel)
 			for key, block := range p.Tiles {
 				x0, y0 := key.X*TileSize, key.Y*TileSize
