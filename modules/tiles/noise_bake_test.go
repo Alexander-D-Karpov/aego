@@ -8,7 +8,7 @@ import (
 )
 
 func TestNoiseMaskOwnership(t *testing.T) {
-	manual, erased, changed, obsolete, locked := CellCoord{-3, 0}, CellCoord{-2, 0}, CellCoord{-1, 0}, CellCoord{0, 0}, CellCoord{1, 0}
+	manual, erased, changed, obsolete, locked := CellCoord{X: -3, Y: 0}, CellCoord{X: -2, Y: 0}, CellCoord{X: -1, Y: 0}, CellCoord{X: 0, Y: 0}, CellCoord{X: 1, Y: 0}
 	tm := Tilemap2D{IntGridData: EncodeIntGrid(map[CellCoord]int32{manual: 9}), LockedData: EncodeLockedCells(map[CellCoord]bool{locked: true})}
 	area := map[CellCoord]int32{manual: 1, erased: 2, changed: 3, obsolete: 2, locked: 3}
 	bake := func(cells map[CellCoord]int32) {

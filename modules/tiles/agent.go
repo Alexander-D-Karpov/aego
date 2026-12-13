@@ -34,9 +34,9 @@ type NavAgent2D struct {
 	PatrolOffset     mathx.Vec2   `aego:"patrolOffset,omitempty"`
 	Profile          QueryProfile `aego:"-"`
 
-	gridQuery       *gridSearchProgress
+	gridQuery       *NavGridQuery
 	meshQuery       *NavMeshQuery
-	meshSequence    uint64
+	querySequence   uint64
 	waitingForGrid  bool
 	patrolOrigin    mathx.Vec2
 	patrolStarted   bool
@@ -350,8 +350,8 @@ func (b *agentQueryBudget) QueryPath(start, goal mathx.Vec2, profile QueryProfil
 		a.gridQuery = nil
 		q := a.meshQuery
 		if !q.Matches(surface.mesh, start, goal, profile) {
-			a.meshSequence++
-			q = surface.mesh.BeginPath(a.meshSequence, surface.Revision(), start, goal, profile)
+			a.querySequence++
+			q = surface.mesh.BeginPath(a.querySequence, surface.Revision(), start, goal, profile)
 		}
 		path = q.Step(work, dst)
 		a.meshQuery = nil
@@ -362,11 +362,13 @@ func (b *agentQueryBudget) QueryPath(start, goal mathx.Vec2, profile QueryProfil
 		a := b.agent
 		a.meshQuery = nil
 		q := a.gridQuery
-		if q == nil || q.placement != placed || q.revision != placed.Revision() || q.start != start || q.goal != goal || q.profile != profile {
-			q = &gridSearchProgress{placement: placed, revision: placed.Revision(), start: start, goal: goal, profile: profile}
+		localStart, localGoal := placed.inverse.Apply(start), placed.inverse.Apply(goal)
+		profile.AgentRadius *= placed.clearanceScale
+		if !q.Matches(placed.grid, localStart, localGoal, profile) {
+			a.querySequence++
+			q = placed.grid.BeginPath(a.querySequence, placed.Revision(), localStart, localGoal, profile)
 		}
-		profile.MaxExpansions = work
-		path = placed.queryPath(start, goal, profile, dst, q)
+		path = placed.toWorld(q.Step(work, dst))
 		a.gridQuery = nil
 		if path.Status == NavRunning {
 			a.gridQuery = q

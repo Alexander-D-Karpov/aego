@@ -139,7 +139,7 @@ func (r ElevationRecipe) Generate(ctx context.Context) (map[CellCoord]int32, err
 			if r.Config.OutputRange == noise.Signed {
 				n = .5 + .5*n
 			}
-			out[CellCoord{int32(g.X) + int32(x), int32(g.Y) + int32(y)}] = thresholds.Class(n)
+			out[CellCoord{X: int32(g.X) + int32(x), Y: int32(g.Y) + int32(y)}] = thresholds.Class(n)
 		}
 	}
 	return out, nil

@@ -116,7 +116,7 @@ func (f *NoiseField) IntGridChunk(ctx context.Context, bounds CellRect, chunk Ch
 			return nil, err
 		}
 		for cx := x0; cx <= x1; cx++ {
-			c := CellCoord{int32(cx), int32(cy)}
+			c := CellCoord{X: int32(cx), Y: int32(cy)}
 			if locks[c] {
 				continue
 			}

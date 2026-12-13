@@ -64,7 +64,7 @@ func TestRoomGeneratorCrossesNegativeChunkSeam(t *testing.T) {
 func TestCaveRegenerationOwnsOnlyGeneratedTiles(t *testing.T) {
 	tm := DefaultTilemap2D()
 	tm.Tileset.ID = ids.AssetID{Lo: 1}
-	foreign, erased, edge := CellCoord{0, 0}, CellCoord{1, 0}, CellCoord{31, 0}
+	foreign, erased, edge := CellCoord{X: 0, Y: 0}, CellCoord{X: 1, Y: 0}, CellCoord{X: 31, Y: 0}
 	manual := CellValue{Ref: TileRef{Tileset: tm.Tileset.ID, Tile: 77}}
 	tm.LayerState().SetCell(foreign, manual)
 	if err := tm.MarkModifiedChecked(); err != nil {

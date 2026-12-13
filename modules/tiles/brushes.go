@@ -9,51 +9,6 @@ const DefaultFloodFillMaxCells = 65536
 
 var ErrFloodFillBudget = errors.New("flood fill exceeds maximum cell budget or has unbounded empty layer")
 
-// BresenhamLine interpolates all cells between a and b without gaps on fast pointer movement.
-func BresenhamLine(a, b CellCoord, dst []CellCoord) []CellCoord {
-	x0, y0 := a.X, a.Y
-	x1, y1 := b.X, b.Y
-	dx := x1 - x0
-	if dx < 0 {
-		dx = -dx
-	}
-	dy := y1 - y0
-	if dy > 0 {
-		dy = -dy
-	}
-	sx := int32(-1)
-	if x0 < x1 {
-		sx = 1
-	}
-	sy := int32(-1)
-	if y0 < y1 {
-		sy = 1
-	}
-	err := dx + dy
-	for {
-		dst = append(dst, CellCoord{X: x0, Y: y0})
-		if x0 == x1 && y0 == y1 {
-			break
-		}
-		e2 := 2 * err
-		if e2 >= dy {
-			if x0 == x1 {
-				break
-			}
-			err += dy
-			x0 += sx
-		}
-		if e2 <= dx {
-			if y0 == y1 {
-				break
-			}
-			err += dx
-			y0 += sy
-		}
-	}
-	return dst
-}
-
 // StrokeAccumulator keeps the first Before and last After per cell, deduplicating Undo and omitting no-ops.
 type StrokeAccumulator struct {
 	layer  *TilemapLayer

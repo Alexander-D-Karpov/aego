@@ -6,12 +6,14 @@ import (
 	"aego/asset"
 	"aego/core/ids"
 	"aego/core/mathx"
+	"aego/navigation/grid"
 	"aego/scene"
 )
 
 // PlacedTileNavigation queries a tile grid using world-space points and clearance.
 type PlacedTileNavigation struct {
 	grid            *NavGrid2D
+	layer           *TilemapLayer
 	world, inverse  mathx.Mat3
 	clearanceScale  float32
 	revision        uint64
@@ -21,6 +23,11 @@ type PlacedTileNavigation struct {
 
 // NewPlacedTileNavigation builds a world-space view for a nonsingular tilemap placement.
 func NewPlacedTileNavigation(layer *TilemapLayer, bounds CellRect, world mathx.Mat3) (*PlacedTileNavigation, bool) {
+	return NewResolvedTileNavigation(layer, bounds, world, nil)
+}
+
+// NewResolvedTileNavigation applies walkability, cost and tags from the selected tile alternatives.
+func NewResolvedTileNavigation(layer *TilemapLayer, bounds CellRect, world mathx.Mat3, res asset.Resolver) (*PlacedTileNavigation, bool) {
 	inverse, ok := world.Inverse()
 	if !ok || layer == nil {
 		return nil, false
@@ -28,18 +35,16 @@ func NewPlacedTileNavigation(layer *TilemapLayer, bounds CellRect, world mathx.M
 	// The largest singular value of the inverse preserves clearance under nonuniform scale.
 	a, b, c, d := float64(inverse[0]), float64(inverse[1]), float64(inverse[3]), float64(inverse[4])
 	scale := (math.Hypot(a+d, b-c) + math.Hypot(a-d, b+c)) / 2
-	return &PlacedTileNavigation{grid: NewTileNavigation(layer, bounds), world: world, inverse: inverse, clearanceScale: float32(scale), revision: layer.Revision}, true
-}
-
-// NewResolvedTileNavigation applies the authored walkability, weight and tags of the exact tile alternative used by each occupied cell.
-func NewResolvedTileNavigation(layer *TilemapLayer, bounds CellRect, world mathx.Mat3, res asset.Resolver) (*PlacedTileNavigation, bool) {
-	nav, ok := NewPlacedTileNavigation(layer, bounds, world)
-	if !ok || res == nil {
-		return nav, ok
+	nav := &PlacedTileNavigation{
+		layer: layer, world: world, inverse: inverse,
+		clearanceScale: float32(scale), revision: layer.Revision,
+	}
+	if res == nil {
+		nav.grid = NewTileNavigation(layer, bounds)
+		return nav, true
 	}
 	nav.assetGeneration = res.Generation()
-	g := nav.grid
-	g.tileMetadata = make(map[TileRef]GridCellMeta)
+	g := &tileCells{layer: layer, metadata: make(map[TileRef]GridCellMeta), minCost: 1}
 	docs := make(map[ids.AssetID]*asset.TileSetDoc)
 	for _, chunk := range layer.chunks {
 		for _, slot := range chunk.cells {
@@ -47,7 +52,7 @@ func NewResolvedTileNavigation(layer *TilemapLayer, bounds CellRect, world mathx
 				continue
 			}
 			ref := chunk.palette[slot-1]
-			if _, cached := g.tileMetadata[ref]; cached {
+			if _, cached := g.metadata[ref]; cached {
 				continue
 			}
 			doc, cached := docs[ref.Tileset]
@@ -67,20 +72,20 @@ func NewResolvedTileNavigation(layer *TilemapLayer, bounds CellRect, world mathx
 					g.minCost = min(g.minCost, cost)
 				}
 			}
-			g.tileMetadata[ref] = meta
+			g.metadata[ref] = meta
 		}
 	}
+	nav.grid = grid.NewFromSource(layer.Grid, bounds, layer.Revision, g)
 	return nav, true
 }
 
 func (g *PlacedTileNavigation) Revision() uint64 { return g.revision }
 func (g *PlacedTileNavigation) QueryPath(start, goal mathx.Vec2, p QueryProfile, dst []mathx.Vec2) PathResult {
-	return g.queryPath(start, goal, p, dst, nil)
+	p.AgentRadius *= g.clearanceScale
+	return g.toWorld(g.grid.QueryPath(g.inverse.Apply(start), g.inverse.Apply(goal), p, dst))
 }
 
-func (g *PlacedTileNavigation) queryPath(start, goal mathx.Vec2, p QueryProfile, dst []mathx.Vec2, progress *gridSearchProgress) PathResult {
-	p.AgentRadius *= g.clearanceScale
-	r := g.grid.queryPath(g.inverse.Apply(start), g.inverse.Apply(goal), p, dst, progress)
+func (g *PlacedTileNavigation) toWorld(r PathResult) PathResult {
 	for i := range r.Waypoints {
 		r.Waypoints[i] = g.world.Apply(r.Waypoints[i])
 	}
@@ -125,7 +130,7 @@ func (m *LevelManager) prepareNavigation() {
 			return
 		}
 		world := sc.World(h)
-		if g == nil || g.grid.tileLayer != layer || g.grid.Revision() != layer.Revision || g.grid.Grid != layer.Grid || g.world != world || g.assetGeneration != generation {
+		if g == nil || g.layer != layer || g.grid.Revision() != layer.Revision || g.grid.Grid != layer.Grid || g.world != world || g.assetGeneration != generation {
 			bounds, ok := layer.Bounds()
 			if !ok {
 				return

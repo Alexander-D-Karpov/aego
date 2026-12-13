@@ -39,7 +39,7 @@ func TestDocumentedTerrainBake(t *testing.T) {
 	if ds := module.ValidateScene(s, nil); len(ds) != 1 || ds[0].Code != CodeMissingTerrain {
 		t.Fatalf("diagnostics %+v", ds)
 	}
-	cell := CellCoord{-1, 4}
+	cell := CellCoord{X: -1, Y: 4}
 	if _, err = PrepareTerrainBake(tm); err == nil || tm.ChunkData != "" {
 		t.Fatal("missing pattern changed the layer")
 	}
@@ -92,7 +92,7 @@ func TestRegenerateTerrainPreservesRepaintedAndErasedTiles(t *testing.T) {
 	tm := DefaultTilemap2D()
 	tm.Tileset.ID.Lo = 9
 	tm.TerrainPatterns = []TerrainPattern{{Value: 2, Tile: 1}}
-	a, b, c, d := CellCoord{-33, 1}, CellCoord{-32, 1}, CellCoord{-31, 1}, CellCoord{-30, 1}
+	a, b, c, d := CellCoord{X: -33, Y: 1}, CellCoord{X: -32, Y: 1}, CellCoord{X: -31, Y: 1}, CellCoord{X: -30, Y: 1}
 	grid := map[CellCoord]int32{a: 2, b: 2, c: 2, d: 2}
 	bake := func() {
 		t.Helper()

@@ -12,57 +12,6 @@ import (
 	"aego/core/mathx"
 )
 
-func TestNavGridSearchReuseAndEpochWrap(t *testing.T) {
-	g := NewNavGrid2D(DefaultGridSpec(), CellRect{MinX: -4, MinY: -4, MaxX: 4, MaxY: 4})
-	for y := int32(-4); y <= 4; y++ {
-		for x := int32(-4); x <= 4; x++ {
-			g.SetCell(CellCoord{X: x, Y: y}, true, 1, 0)
-		}
-	}
-	profile := DefaultQueryProfile()
-	profile.Diagonal = DiagNever
-	profile.SmoothPath = false
-	start, goal := mathx.V2(-3.5, -3.5), mathx.V2(3.5, 3.5)
-	result := g.QueryPath(start, goal, profile, make([]mathx.Vec2, 0, 81))
-	if result.Status != NavSuccess || result.TotalCost != 14 || len(result.Waypoints) != 15 {
-		t.Fatalf("unexpected path: %+v", result)
-	}
-	want := slices.Clone(result.Waypoints)
-	for range 3 {
-		result = g.QueryPath(start, goal, profile, result.Waypoints[:0])
-		if result.Status != NavSuccess || result.TotalCost != 14 || !slices.Equal(result.Waypoints, want) {
-			t.Fatalf("reused search changed result: %+v", result)
-		}
-	}
-	if n := testing.AllocsPerRun(20, func() {
-		result = g.QueryPath(start, goal, profile, result.Waypoints[:0])
-	}); n != 0 {
-		t.Fatalf("repeated path query allocated: %v", n)
-	}
-	g.searchEpoch = math.MaxUint32
-	result = g.QueryPath(start, goal, profile, result.Waypoints[:0])
-	if result.Status != NavSuccess || !slices.Equal(result.Waypoints, want) || g.searchEpoch != 1 {
-		t.Fatalf("search changed after epoch wrap: %+v", result)
-	}
-
-	g.SetDynamicObstacle(CellCoord{X: 0, Y: 0}, true)
-	profile.SmoothPath = true
-	result = g.QueryPath(start, goal, profile, result.Waypoints[:0])
-	if result.Status != NavSuccess || result.SourceRevision != g.Revision() {
-		t.Fatalf("search after obstacle update: %+v", result)
-	}
-	for _, waypoint := range result.Waypoints {
-		if g.Grid.LocalToCell(waypoint) == (CellCoord{X: 0, Y: 0}) {
-			t.Fatal("path used a blocked cell")
-		}
-	}
-	if n := testing.AllocsPerRun(20, func() {
-		result = g.QueryPath(start, goal, profile, result.Waypoints[:0])
-	}); n != 0 {
-		t.Fatalf("repeated smoothed path query allocated: %v", n)
-	}
-}
-
 func TestNavGridConcurrentQueriesUseIndependentResults(t *testing.T) {
 	g := NewNavGrid2D(DefaultGridSpec(), CellRect{MinX: 0, MinY: 0, MaxX: 7, MaxY: 7})
 	for y := int32(0); y < 8; y++ {
@@ -271,7 +220,7 @@ func TestPlacedGridCompletesInterleavedAgentQueries(t *testing.T) {
 		step(&a, from, to, status)
 		step(&b, to, from, status)
 		if i == 6 {
-			snapshot.gridQuery = a.gridQuery.clone()
+			snapshot.gridQuery = a.gridQuery.Clone()
 		}
 	}
 	for i := 7; i < 20; i++ {

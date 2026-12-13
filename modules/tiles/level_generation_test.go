@@ -34,7 +34,7 @@ func TestStreamedElevationFromPackedRecipe(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	drawn := CellCoord{-33, 0}
+	drawn := CellCoord{X: -33, Y: 0}
 	layer.IntGridData = EncodeIntGrid(map[CellCoord]int32{drawn: 17})
 	layer.NoiseProfile.ID = ids.NewAssetID()
 	src.Flush()
@@ -61,8 +61,8 @@ func TestStreamedElevationFromPackedRecipe(t *testing.T) {
 			t.Fatalf("visit %d: region differs from canonical generation", visit)
 		}
 		if visit == 0 {
-			delete(want, CellCoord{-34, 2})
-			delete(got.IntGridMap(), CellCoord{-34, 2})
+			delete(want, CellCoord{X: -34, Y: 2})
+			delete(got.IntGridMap(), CellCoord{X: -34, Y: 2})
 		}
 		if !m.UnloadLevelInstance(instance) {
 			t.Fatal("cannot save region on unload")

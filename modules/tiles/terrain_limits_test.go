@@ -12,7 +12,7 @@ func TestTerrainAtCoordinateLimits(t *testing.T) {
 	layer := NewTilemapLayer("ground", DefaultGridSpec())
 	ref := TileRef{Tileset: ids.NewAssetID(), Tile: 11}
 	for c := range grid {
-		region := CellRect{c.X, c.Y, c.X, c.Y}
+		region := CellRect{MinX: c.X, MinY: c.Y, MaxX: c.X, MaxY: c.Y}
 		if got := layer.FillRect(region, CellValue{Ref: ref}); got != 1 {
 			t.Fatalf("painted %d cells at %v", got, c)
 		}

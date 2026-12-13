@@ -277,7 +277,7 @@ func (Module) Register(r *module.Registry) error {
 			*dst = *src
 			dst.waypoints = slices.Clone(src.waypoints)
 			dst.meshQuery = src.meshQuery.Clone()
-			dst.gridQuery = src.gridQuery.clone()
+			dst.gridQuery = src.gridQuery.Clone()
 		}),
 		schema.Space(schema.Space2D),
 		schema.Doc("Follows paths on tile grids or polygon navigation meshes and sends movement intents to the motion receiver."),
@@ -1137,7 +1137,7 @@ func (e *extractSystem) Run(ctx *engine.Context) {
 			var minCX, maxCX, minCY, maxCY int32
 			useRange := true
 			for i, point := range corners {
-				cell, ok := layer.Grid.localToCellChecked(point)
+				cell, ok := layer.Grid.LocalToCellChecked(point)
 				if !ok {
 					useRange = false
 					break

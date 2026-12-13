@@ -1,4 +1,4 @@
-package tiles
+package grid
 
 // Search entries use an epoch so a new query does not clear the whole table.
 type navSearchEntry struct {
