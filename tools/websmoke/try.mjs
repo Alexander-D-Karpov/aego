@@ -318,6 +318,20 @@ async function healthEventLog() {
     }
 }
 
+function verifyEditedArchive(file, entry, snapshot) {
+    const verify = `
+import json, sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    files = archive.namelist()
+    if len(files) != len(set(files)) or archive.testzip() is not None:
+        sys.exit("Duplicate or corrupt project archive entry")
+    if archive.read(sys.argv[2]) != sys.stdin.buffer.read():
+        sys.exit("Downloaded project differs from the edited scene")
+    print(json.dumps(files))
+`;
+    return JSON.parse(execFileSync("python3", ["-c", verify, file, entry], {input: snapshot, encoding: "utf8"}));
+}
+
 async function aqueductAuthoring() {
     const component = "tiles.Tilemap2D";
     const masonry = "aef20000000000000000000000000002";
@@ -347,9 +361,8 @@ async function aqueductAuthoring() {
                     page.waitForEvent("download"), block.locator(".try-edited-project").click(),
                 ]);
                 const file = await download.path();
-                const files = execFileSync("unzip", ["-Z1", file], {encoding: "utf8"}).split("\n");
-                if (!files.some(f => f.endsWith("/parapet.tmj")) || !files.some(f => f.endsWith("/basin.ldtk")) ||
-                    execFileSync("unzip", ["-p", file, entry], {encoding: "utf8"}) !== snapshot)
+                const files = verifyEditedArchive(file, entry, snapshot);
+                if (!files.some(f => f.endsWith("/parapet.tmj")) || !files.some(f => f.endsWith("/basin.ldtk")))
                     throw new Error("Aqueduct archive lost the edited layer or import sources");
             }
             await block.locator(".try-reset").click();
@@ -372,10 +385,9 @@ async function downloadEditedProject() {
         page.click(".try .try-edited-project"),
     ]);
     const file = await download.path();
-    if (!file || !download.suggestedFilename().endsWith(".zip") ||
-        execFileSync("unzip", ["-p", file, entry], {encoding: "utf8"}) !== snapshot)
-        throw new Error("Downloaded project differs from the edited scene");
-    execFileSync("unzip", ["-tq", file]);
+    if (!file || !download.suggestedFilename().endsWith(".zip"))
+        throw new Error("Expected a downloaded project ZIP");
+    verifyEditedArchive(file, entry, snapshot);
     console.log("Current project download contains the edited Inspector document");
 }
 
