@@ -97,17 +97,22 @@ esac
 
     def test_job_chain_retains_all_required_gates(self):
         all_jobs = jobs()
-        self.assertEqual(list(all_jobs), ['checks', 'native-authoring', 'build', 'release'])
+        self.assertEqual(list(all_jobs), ['fast', 'checks', 'native-authoring', 'build', 'release'])
         checks = all_jobs['checks']
         native = all_jobs['native-authoring']
         self.assertIn('timeout-minutes: 165', checks)
         self.assertIn('needs: checks', native)
-        for job in (checks, all_jobs['build']):
+        fast = all_jobs['fast']
+        self.assertIn('run: make ci-fast', fast)
+        self.assertIn('timeout-minutes: 10', fast)
+        self.assertIn('--cpus=2', fast)
+        self.assertIn(next(line for line in checks.splitlines() if 'image: ' in line), fast)
+        for job in (fast, checks, all_jobs['build']):
             self.assertNotRegex(job, r'(?m)^    needs:')
             self.assertIn("if: github.server_url != 'https://github.com'", job)
         self.assertNotIn('needs.', all_jobs['build'])
         self.assertIn('--cpus=4', all_jobs['build'])
-        self.assertIn('needs: [checks, native-authoring, build]', all_jobs['release'])
+        self.assertIn('needs: [fast, checks, native-authoring, build]', all_jobs['release'])
         self.assertIn('if: ${{ false }}', all_jobs['release'])
         self.assertIn('bash tools/ci/artstudio_snapshot_e2e.sh', checks)
         self.assertIn('ARTSTUDIO_SNAPSHOT_CORE: defer-to-make-ci', checks)

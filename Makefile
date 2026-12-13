@@ -483,7 +483,7 @@ web-try-pulse-test:
 
 .PHONY: web-try-input-test
 web-try-input-test:
-	node --test tools/websmoke/try-input-hint.test.mjs tools/websmoke/persist-cycle.test.mjs tools/websmoke/try-capture.test.mjs
+	node --test tools/websmoke/try-input-hint.test.mjs tools/websmoke/persist-cycle.test.mjs tools/websmoke/try-capture.test.mjs tools/websmoke/try-archive.test.mjs
 
 ci: web-warning-policy-test web-bench-baseline-test web-audio-policy-test web-visibility-lifecycle-test web-private-xvfb-test web-try-pulse-test web-try-input-test web-stage12-fixture-test shader-validator materials-check build vet lint depcheck i18n-check test test-nonative test-editor test-runtime test-wasm runtime smoke fuzz golden shots-check test-gl cli playground web-smoke web-bench-stage12 site-check example example-platformer check-all export-smoke test-update $(MODULE_CI) bench-allocs
 ci: site-demo-prepare-test
@@ -520,8 +520,10 @@ ci-plan: export AEGO_CI_PLAN_BASE := $(if $(BASE),$(BASE),origin/master)
 ci-plan:
 	@python3 -B tools/ci/change_plan.py --base="$$AEGO_CI_PLAN_BASE"
 
-ci-fast: ci-infrastructure-test web-warning-policy-test web-bench-baseline-test web-audio-policy-test web-visibility-lifecycle-test web-private-xvfb-test web-try-pulse-test web-try-input-test
-	@echo 'Fast checks passed; full Go, browser, native and release gates have not been run.'
+ci-fast: ci-infrastructure-test web-platformer-fixture-test web-stage12-fixture-test site-demo-prepare-test web-warning-policy-test web-bench-baseline-test web-audio-policy-test web-visibility-lifecycle-test web-private-xvfb-test web-try-pulse-test web-try-input-test
+	node --check tools/websmoke/try.mjs
+	go test -tags aego_nonative ./core/clock ./core/noise
+	@echo 'Fast checks passed. Full CI runs separately.'
 
 SUITE ?=
 ci-suite: export AEGO_CI_SUITE := $(SUITE)
@@ -728,7 +730,7 @@ help:
 	@printf "  make test-editor      Build & test editor, app, sdk, modules\n"
 	@printf "  make check-remoteart  Format, vet, lint & race-test Remote Art + Art Studio\n"
 	@printf "  make i18n-check       Verify i18n catalogs match code\n"
-	@printf "  make ci-fast          Run fast infrastructure & web policy checks\n"
+	@printf "  make ci-fast          Check CI, web fixtures, Try ZIPs, clocks and noise\n"
 	@printf "  make ci               Run full CI gate\n"
 
 fmt:

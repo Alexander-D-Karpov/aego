@@ -21,6 +21,23 @@ env:
     libasound2-dev libpulse-dev libdrm-dev libgbm-dev libudev-dev libdbus-1-dev libibus-1.0-dev
 
 jobs:
+  fast:
+    if: github.server_url != 'https://github.com'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container:
+      image: git.akarpov.ru/sanspie/aego-ci-env@sha256:333d35cd33c2813e4a4ed9c1499344e036d3c67b5e0818da87ad5717d1e14d50
+      options: --cpus=2
+    env:
+      AEGO_CI_PREPARED: "1"
+      GOMAXPROCS: "2"
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check CI, web fixtures, Try downloads, clocks and noise
+        shell: bash
+        run: make ci-fast
+
   # Build and test one Studio snapshot in the same job as the full regression.
   checks:
     if: github.server_url != 'https://github.com'
@@ -437,7 +454,7 @@ jobs:
           key: aego-go-build-v1-${{ steps.go_cache_key.outputs.fingerprint }}-${{ github.sha }}
 
   release:
-    needs: [checks, native-authoring, build]
+    needs: [fast, checks, native-authoring, build]
     # Pause all automatic releases until the reviewed nightly/stable pipeline enforces native gates and preserves existing tags and release assets.
     if: ${{ false }}
     runs-on: ubuntu-24.04

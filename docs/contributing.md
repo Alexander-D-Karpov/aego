@@ -21,7 +21,7 @@ make cli
 
 `tools/affected.sh [base]` lists host Go packages (default base `origin/master`, uncommitted files included). It rejects non-Go changes, nested modules, deleted packages, shallow checkouts and incomplete dependency graphs instead of silently reporting success. It does not cover other platforms, build tags, browsers or asset-specific gates; run the relevant checks and the full `make ci` in a protected snapshot. The CI server always runs the full `make ci`.
 
-`make ci-fast` runs infrastructure and web-policy unit tests only. For one focused set, use `make ci-suite SUITE=integration-race`, `studio-core`, `component-try`, `gl`, `web`, `web-gpu`, `web-materials`, `web-lighting`, `web-particles`, `stage12-release`, `remote-examples`, `editor`, `nonative`, `lint`, `depcheck` or `infra`. Some suites generate files and must run in a protected snapshot. Neither shortcut is full acceptance; `make ci-full` is an alias for `make ci`.
+`make ci-fast` checks CI scripts, web policies, demo fixtures, Try project ZIPs, clocks and noise. In Gitea the `fast` job runs alongside `checks` and the Linux build with a 10-minute timeout. For one focused set, use `make ci-suite SUITE=integration-race`, `studio-core`, `component-try`, `gl`, `web`, `web-gpu`, `web-materials`, `web-lighting`, `web-particles`, `stage12-release`, `remote-examples`, `editor`, `nonative`, `lint`, `depcheck` or `infra`. Some suites generate files and must run in a protected snapshot. Use `make ci-full` for the full `make ci` suite.
 
 ## Rules for engine code
 
