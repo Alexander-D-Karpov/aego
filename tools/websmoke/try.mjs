@@ -265,6 +265,32 @@ async function retryFailedBoot() {
     }
 }
 
+async function guidedMovement() {
+    for (const prefix of ["", "/ru"]) {
+        await startTry(prefix + "/ref/gameplay.Motion2D.html");
+        const panel = page.locator(".try-experiment");
+        const run = panel.locator(".try-run");
+        const choices = panel.locator("select");
+        const output = panel.locator("output");
+        const target = await choices.locator('[data-action="run"]').evaluate(option => option.index);
+        await choices.selectOption({index: target});
+        await run.click();
+        await page.waitForFunction(() => document.querySelector(".try-experiment select")?.disabled === false, null, {timeout: 60000});
+        const text = await output.innerText();
+        if (!text.includes(prefix ? "До → После" : "Before → After") || !/Velocity.*→ \[7,0\]/.test(text) || !/Method.Count:Move.*→ 32/.test(text))
+            throw new Error("Movement experiment did not produce the live velocity and method count: " + text);
+        if ((await call("state")).control.enabled) throw new Error("Movement experiment retained control");
+        await page.click(".try .try-reset");
+        if (await output.innerText()) throw new Error("Reset retained stale experiment results");
+        await run.click();
+        await page.click(".try .try-reset");
+        const {control} = await call("state");
+        if (control.enabled || control.remaining || await choices.isDisabled() || await output.innerText())
+            throw new Error("Reset did not cancel a running experiment");
+        console.log(prefix || "/en", "movement experiment, method count and reset passed");
+    }
+}
+
 async function healthEventLog() {
     for (const prefix of ["", "/ru"]) {
         await startTry(prefix + "/ref/gameplay.Health.html");
@@ -882,7 +908,9 @@ const cell = '.try .st-fields .v[data-k$="component:physics.BoxCollider2D/restit
 const restitution = () => page.locator(cell).first().textContent();
 
 try {
-    if (opts["events-only"] === "true") {
+    if (opts["experiment-only"] === "true") {
+        await guidedMovement();
+    } else if (opts["events-only"] === "true") {
         await healthEventLog();
     } else if (opts["aqueduct-only"] === "true") {
         await aqueductAuthoring();
@@ -969,6 +997,7 @@ try {
     await retryFailedBoot();
     await downloadEditedProject();
     await aqueductAuthoring();
+    await guidedMovement();
     await healthEventLog();
     await cameraZoneTravel();
     await lifetimePause();

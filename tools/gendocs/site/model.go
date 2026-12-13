@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"os"
 	"strings"
+
+	"aego/engine/docs/democheck"
 )
 
 const (
@@ -41,19 +43,8 @@ type Snippet struct {
 	Line  int
 }
 
-// DemoText is the user-facing part of the existing component demo contract. The behavioral gate remains in the engine; the site only presents its hints.
-type DemoText struct {
-	Title       string `json:"title"`
-	Description string `json:"description"`
-	Input       string `json:"input"`
-}
-
-type DemoInfo struct {
-	Dependencies []string                     `json:"dependencies,omitempty"`
-	AuthorTools  []struct{ ID, Label string } `json:"authorTools,omitempty"`
-	DemoID       string                       `json:"demoID"`
-	Languages    map[string]DemoText          `json:"languages"`
-}
+type DemoText = democheck.Text
+type DemoInfo = democheck.Contract
 
 type TrySource struct {
 	EntryScene string

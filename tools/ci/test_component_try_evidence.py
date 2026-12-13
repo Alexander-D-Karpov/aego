@@ -63,6 +63,43 @@ class ComponentEvidenceTests(unittest.TestCase):
     def verify(self):
         return verify(self.root, self.report, self.evidence, self.wasm, True)
 
+    def test_missing_registered_method_or_signal_rejects_an_otherwise_valid_run(self):
+        for kind in ("Methods", "Signals"):
+            with self.subTest(kind=kind):
+                component = self.registry["components"][0]
+                component[kind] = ["render.Sprite.Activated"]
+                self.write_json(self.evidence / "registry.json", self.registry)
+                with self.assertRaisesRegex(InvalidEvidence, "no functional check"):
+                    self.verify()
+                del component[kind]
+
+    def test_coverage_links_effects_and_typed_members_to_their_actions(self):
+        component = self.registry["components"][0]
+        component.update(Methods=["render.Sprite.Apply"], Signals=["render.Sprite.Changed"],
+                         Members={"Opacity": ["[].value"]})
+        action = self.contract["actions"][0]
+        action["value"] = [{"value": 1}]
+        keys = ["render.Sprite.Method.Count:Apply", "render.Sprite.Signal.Count:Changed"]
+        for key in keys:
+            action["expected"].append({"observable": key, "changes": True, "equals": 1})
+        self.write_json(self.evidence / "registry.json", self.registry)
+        for env in ("native", "chromium", "firefox"):
+            for index, count in enumerate((0, 1, 0)):
+                name = "Observables" if env == "native" else "observables"
+                self.mutate_observation(env, index, lambda o: o["observation"][name].update(dict.fromkeys(keys, count)))
+        with self.assertRaisesRegex(InvalidEvidence, "nested action report"):
+            self.verify()
+        report = json.loads(self.report.read_text())
+        report["results"][0]["nestedActions"] = {"Opacity[].value": ["opacity"]}
+        self.write_json(self.report, report)
+        row, = self.verify()["componentCoverage"]
+        self.assertEqual(row["methodAndSignalActions"], dict.fromkeys(keys, ["opacity"]))
+        self.assertEqual(row["nestedActions"], {"Opacity[].value": ["opacity"]})
+        action["value"] = []
+        self.write_json(self.evidence / "registry.json", self.registry)
+        with self.assertRaisesRegex(InvalidEvidence, "missing typed edit"):
+            self.verify()
+
     def test_complete_evidence_rechecks_pixels_observations_and_source(self):
         result = self.verify()
         self.assertEqual(result["result"], "PASS")

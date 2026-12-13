@@ -191,6 +191,7 @@ async function open(req) {
             if (!b) throw new Error("Try block missing");
             return {
                 lang: document.documentElement.lang,
+                experiments: Array.from(b.querySelectorAll(".try-experiment option"), option => option.dataset.action),
                 payload: { scene: b.dataset.scene, select: b.dataset.select, code: b.dataset.code, prefabs: b.dataset.prefabs ? JSON.parse(b.dataset.prefabs) : {}, artifacts: b.dataset.artifacts },
                 title: b.querySelector(".try-demo-title")?.textContent,
                 description: b.querySelector(".try-demo-description")?.textContent,
@@ -198,6 +199,8 @@ async function open(req) {
             };
         });
         if (published.lang !== lang) throw new Error(`${lang}: wrong page language ${published.lang}`);
+        if (JSON.stringify(published.experiments) !== JSON.stringify(contract.actions.map(a => a.id)))
+            throw new Error(`${lang}: missing, reordered or stale experiments for ${contract.componentID}`);
         if (JSON.stringify(normalizedPayload(published.payload)) !== JSON.stringify(normalizedPayload(req.payload)))
             throw new Error(`${lang}: published Try payload does not match the registry`);
         for (const key of ["title", "description", "input"]) {

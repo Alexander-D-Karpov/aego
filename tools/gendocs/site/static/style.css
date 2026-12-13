@@ -382,6 +382,12 @@ table.fields tr:target td { background: var(--accent-soft); }
 .try-bar button .ic { color: var(--fg-muted); width: 14px; height: 14px; }
 .try-bar button:hover, .try-bar a.button:hover { background: var(--bg-hover); text-decoration: none; }
 .try-bar button:disabled { opacity: 0.5; cursor: default; }
+.try-experiment { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px; }
+.try-experiment .try-bar { margin: 0 0 6px; }
+.try-experiment label { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 235px; }
+.try-experiment select { min-width: 0; flex: 1; background: var(--bg); color: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 6px; font: inherit; }
+.try-experiment small { color: var(--fg-muted); }
+.try-experiment output:not(:empty) { display: block; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 10px; font: 13px/1.6 monospace; max-height: 15em; overflow: auto; }
 .try-status { color: var(--fg-muted); }
 .try-bar .try-sound .ic { position: relative; }
 .try-bar .try-sound[data-state="on"] .ic { color: var(--accent); }

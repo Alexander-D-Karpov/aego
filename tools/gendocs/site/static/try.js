@@ -153,7 +153,118 @@
         soundTimer = setInterval(() => syncSound(b), 400);
     }
 
+    let experiment = null;
+
+    function stopExperiment(b, reset) {
+        const panel = b.querySelector(".try-experiment");
+        if (!panel) return;
+        const output = panel.querySelector("output");
+        output.textContent = "";
+        output.classList.remove("error");
+        if (experiment?.block !== b) return;
+        cancelAnimationFrame(experiment.frame);
+        experiment = null;
+        panel.querySelector("select").disabled = false;
+        panel.querySelector(".try-run").textContent = t("Run from start", "Запустить с начала");
+        b.querySelector(".try-stage").inert = false;
+        for (const button of b.querySelectorAll("[data-tile-tool]")) button.disabled = false;
+        if (reset && b === active && api) {
+            const reply = call("reset");
+            call("control", {enabled: false});
+            if (reply.error) status(b, reply.error, true);
+            else show(b, reply.text, reply.values);
+        }
+    }
+
+    async function runExperiment(b, panel) {
+        if (active !== b || !api) return;
+        if (experiment) {
+            stopExperiment(b, true);
+            return;
+        }
+        const select = panel.querySelector("select");
+        const output = panel.querySelector("output");
+        const trial = JSON.parse(select.value);
+        const warmup = Number(panel.dataset.warmup);
+        const component = b.dataset.select;
+        const job = {block: b, frame: 0};
+        experiment = job;
+        select.disabled = true;
+        panel.querySelector(".try-run").textContent = t("Cancel", "Отменить");
+        output.classList.remove("error");
+        output.textContent = t("Running…", "Выполняется…");
+        b.querySelector(".try-stage").inert = true;
+        for (const button of b.querySelectorAll("[data-tile-tool]")) button.disabled = true;
+
+        function command(method, params) {
+            if (job !== experiment) throw new Error("cancelled");
+            const reply = method === "set" ? JSON.parse(api.call(method, params)) : call(method, params);
+            if (reply.error) throw new Error(reply.error);
+            if (reply.text) show(b, reply.text, reply.values);
+            return reply;
+        }
+        async function advance(frames, keys) {
+            command("advance", {frames, keys});
+            const deadline = performance.now() + 120000;
+            do {
+                await new Promise(resolve => { job.frame = requestAnimationFrame(resolve); });
+                if (performance.now() > deadline) throw new Error(t("Frame timeout", "Истекло время ожидания кадра"));
+            } while (command("state").control.remaining > 0);
+        }
+        async function settle() {
+            if (component !== "save.Persist") return;
+            let saved = false, loaded = false;
+            for (let i = 0; i < 150; i++) {
+                for (const line of command("log").log || []) {
+                    if (line.error) throw new Error(line.text);
+                    saved ||= line.text === "game saved";
+                    loaded ||= line.text === "game loaded";
+                }
+                await advance(4);
+                if (saved && loaded) return;
+            }
+            throw new Error(t("Save or load did not complete", "Сохранение или загрузка не завершились"));
+        }
+        function observe() {
+            const result = command("inspect", {component, fields: trial.fields}).inspection;
+            if (!result?.runtimeExecuting) throw new Error(t("Scene is stopped", "Сцена остановлена"));
+            return result.observables;
+        }
+        try {
+            command("control", {enabled: true, framesPerDraw: 1});
+            if (component === "save.Persist") command("log");
+            command("reset");
+            await advance(warmup);
+            await settle();
+            for (const edit of trial.setup || []) {
+                command("set", edit);
+                await advance(warmup);
+            }
+            const before = observe();
+            if (trial.tool) command("tileAuthor", {operation: trial.tool});
+            if (trial.toggle) command("scriptEnabled", trial.toggle);
+            if (trial.edit) command("set", trial.edit);
+            for (const step of trial.inputs) await advance(step.frames, step.keys);
+            await settle();
+            const after = observe();
+            command("control", {enabled: false});
+            stopExperiment(b, false);
+            output.textContent = [t("Before → After", "До → После"), ...trial.fields.map(key => {
+                const label = key.startsWith(component + ".") ? key.slice(component.length + 1) : key;
+                return label + "   " + JSON.stringify(before[key]) + " → " + JSON.stringify(after[key]);
+            })].join("\n");
+        } catch (error) {
+            if (experiment !== job) return;
+            stopExperiment(b, true);
+            output.classList.add("error");
+            output.textContent = error.message;
+        }
+    }
+
     function release(b) {
+        stopExperiment(b, false);
+        const panel = b.querySelector(".try-experiment");
+        if (panel) panel.hidden = true;
         b.dataset.state = "idle";
         if (active === b && api) call("unload");
         clearInterval(eventTimer);
@@ -325,6 +436,8 @@
             if (currentProject) currentProject.disabled = false;
             const events = b.querySelector(".try-events");
             if (events) events.hidden = false;
+            const panel = b.querySelector(".try-experiment");
+            if (panel) panel.hidden = false;
             watchSound(b);
             if ("input" in b.dataset) inputHint(stage);
             status(b, t("Edit a field in the Inspector. Live settings take effect during play. Click the view to control the scene.", "Измените поле в Инспекторе. Параметры с поддержкой редактирования во время игры применяются сразу. Нажмите на сцену для управления."));
@@ -404,7 +517,12 @@
         starters.set(b, [...b.querySelector(".try-stage").childNodes]);
         texts.set(b, b.dataset.scene);
         b.querySelector(".try-start").addEventListener("click", () => activate(b));
+        const panel = b.querySelector(".try-experiment");
+        panel?.querySelector(".try-run").addEventListener("click", () => runExperiment(b, panel));
+        panel?.querySelector("select").addEventListener("change", () => stopExperiment(b, true));
         b.querySelector(".try-reset").addEventListener("click", () => {
+            if (experiment?.block === b) return stopExperiment(b, true);
+            stopExperiment(b, false);
             if (active !== b || !api) return;
             const res = call("reset");
             if (res.error) status(b, res.error, true);

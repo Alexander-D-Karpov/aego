@@ -58,6 +58,11 @@ The elevation recipe now stores custom water and mountain thresholds. Undo, Redo
 
 ## Verification on 13 December 2026
 
+- [x] Separate shared projection into `core/grid2d` and resumable search into `navigation/grid` in `05248561`. The tile module retains the component API. Native race and WASM tests cover cancellation, revision changes and different search budgets. All 17 WASM package runs passed.
+- [x] Recheck gameplay after the split. The native integration subset passed in 61.317 s including both games across eight seeds, cavern controls and camera, top-down saves and source-free execution.
+- [x] Verify top-down region changes, F5 and F9 in Chromium and Firefox. An idle rerun reported no Chromium long tasks over 50 ms. The loaded run recorded 52 and 59 ms. Firefox did not provide long-task measurements. The remote drawing tests passed with simulated pen input in both browsers.
+- [x] Match the inventory to the contracts. The 52 components declare 413 properties, 33 nested paths, 100 methods and 26 signals across 486 actions. Of these, 226 request frame comparisons. The Motion2D selector test observed [7, 0], 32 calls to Move and release after Reset on EN and RU in both browsers. Per-component results come from `componentCoverage` in the verified report.
+
 - [x] Reproduce the bottom-left corner trap from Gitea run 655. Six out of ten seed-4 runs and all three direct corner probes failed before the change. Grunts now retreat while the hero recovers from contact damage. Both games passed six runs of all eight seeds, including the corner regression and the patrol/chase/attack replay.
 - [x] Pin the two-level source and website scenes independently. Reconstruct the original platformer benchmark from the historical scene and file list and check its original project digest. The site graph exercises the playground build tag and the Remote Art browser test. All fixture tests, fast CI, both staticcheck passes and the editor and tile packages passed locally.
 - [ ] Verify all 52 components in one run. The 590a154c run was interrupted during Animator and produced no final report. Recheck both published languages after deployment.
@@ -75,7 +80,7 @@ Use this list for current work. The requirement table and component matrix below
 
 - [x] Cover all 13 SpriteRenderer properties with edits, engine readback, Game View pixel comparisons and Reset on native.
 - [x] Exercise 14 Tilemap2D settings in the native aqueduct scene, including actual stone sampling and placing a keystone from a second TileSet. Verify the prepared Inspector picker, Undo/Redo and the downloaded project.
-- [ ] Complete every remaining component Try contract and run its semantic checks in all three environments.
+- [ ] Run every component contract on native, Chromium and Firefox on the same commit.
 - [x] Verify all declared property actions for Hurtbox2D and Checkpoint2D on native, Chromium and Firefox, including both local page languages and Reset.
 - [x] Verify all seven CameraZone2D settings and ten actions on native, Chromium and Firefox. Exercise keyboard traversal and Reset on both local page languages.
 - [x] Verify closed spline mesh/collision seams, corner limits and concave collision decomposition at small and translated coordinates on native and WASM.
@@ -110,7 +115,7 @@ Use this list for current work. The requirement table and component matrix below
 - [ ] Run Remote Art on physical Android and iPad styluses, including pressure, sleep and reconnect (T27–T29).
 - [x] Extract the grid/mesh query contract and scene-independent mesh solver. Existing tile components retain serialized identities. Clearance, portals and incremental search passed under native race and Node/WASM.
 - [x] Switch the active desktop document during a real tablet stroke. The stroke completes on its original document, and desktop Undo and remote Redo restore the same pixels. Local desktop gestures retain their switch guard.
-- [ ] Migrate the module layout before running the complete acceptance suite on one revision (T30).
+- [ ] Run the complete acceptance suite on one revision (T30), build the release, deploy the website and verify both published languages.
 
 ## Verification on 12 December 2026
 
@@ -317,7 +322,7 @@ The earlier static audit reported the following missing top-level field records.
 | `tiles.Portal2D` | 3 |
 | `tiles.Tilemap2D` | 9 |
 
-## Catalog verification matrix
+## Historical catalog verification matrix
 
 The published site served build `4a32b816933e02930662f6a443cb25abe6050d090c55e237cbff5c44ae9b25f8` (commit `df3a92324e408774b060b335a9e50cfeafd05e93`). Of 104 RU/EN URLs, 86 served HTML with the expected Try target and 18 returned HTTP 404. The final column records only that HTTP and markup check. Published runtime interactions are pending.
 

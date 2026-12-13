@@ -166,6 +166,62 @@ def validate_observation(observation, contract, environment):
     require(isinstance(field(observation, "observables"), dict), "missing observed state")
 
 
+def member_paths(value, prefix=""):
+    if isinstance(value, list):
+        for item in value:
+            yield from member_paths(item, prefix + "[]")
+    elif isinstance(value, dict):
+        for name, item in value.items():
+            path = prefix + "." + name
+            yield path
+            yield from member_paths(item, path)
+
+
+def component_coverage(component, contract, result):
+    cid = component["ID"]
+    actions = contract["actions"]
+    members = component.get("Members", {})
+    require(isinstance(members, dict), f"{cid}: invalid member registry")
+    nested = {}
+    for prop, paths in members.items():
+        require(prop in (component.get("Fields") or []), f"{cid}: unknown nested field {prop}")
+        for leaf in identities(paths, "nested paths"):
+            edits = [a["id"] for a in actions if a.get("field") == prop and leaf in member_paths(a.get("value"))]
+            require(edits, f"{cid}: missing typed edit for {prop}{leaf}")
+            nested[prop + leaf] = edits
+    require(field(result, "nestedActions", {}) == nested, f"{cid}: nested action report differs from typed edits")
+
+    api = {}
+    for kind in ("Method", "Signal"):
+        for name in identities(component.get(kind + "s"), kind, nullable=True):
+            key = cid + "." + kind + ".Count:" + name.removeprefix(cid + ".")
+            api[key] = []
+    for action in actions:
+        receipts = []
+        effect = action.get("visual") is not None
+        for expected in action["expected"]:
+            key = expected["observable"]
+            if ".Method.Count:" not in key and ".Signal.Count:" not in key:
+                effect |= expected.get("changes") is True
+                continue
+            require(key in api, f"{cid}: unknown call or signal {key}")
+            if (expected.get("changes") is True and integer(expected["equals"], key) > 0
+                    and number(expected.get("tolerance", 0), "counter tolerance") == 0):
+                receipts.append(key)
+        if effect:
+            for key in receipts:
+                api[key].append(action["id"])
+    for key, ids in api.items():
+        require(ids, f"{cid}: no functional check for {key}")
+    return {
+        "componentID": cid, "demoID": contract["demoID"], "identity": contract["identity"],
+        "scenarios": [a["id"] for a in actions], "properties": component.get("Fields") or [],
+        "runtimeProperties": component.get("RuntimeFields") or [], "nestedActions": nested,
+        "methodAndSignalActions": api, "environments": list(ENVIRONMENTS),
+        "languages": sorted(contract["languages"]), "dependencies": contract.get("dependencies") or [],
+    }
+
+
 def verify(root, report_path, evidence, wasm_path, allow_unborn=False, during_gate=False):
     evidence = Path(evidence).resolve(strict=True)
     require(not Path(report_path).is_symlink(), "report must be a regular file")
@@ -209,7 +265,7 @@ def verify(root, report_path, evidence, wasm_path, allow_unborn=False, during_ga
     by_id = {c["ID"]: c for c in components}
     report_ids = {field(r, "componentID"): r for r in results}
     count, frame_pairs, expanded = 0, 0, 0
-    observations_used, summaries = set(), []
+    observations_used, summaries, coverage = set(), [], []
     for contract in contracts:
         cid, demo = contract["componentID"], contract["demoID"]
         require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,159}", demo) is not None, "unsafe DemoID evidence path")
@@ -322,8 +378,9 @@ def verify(root, report_path, evidence, wasm_path, allow_unborn=False, during_ga
                         require(delta >= minimum and restored <= maximum, f"{environment}/{demo}: RGBA action/reset failed ({delta}/{restored})")
                         frame_pairs += 2
                         summaries.append({"componentID": cid, "environment": environment, "action": action["id"], "language": "native" if environment == "native" else ("en", "ru")[language], "changedPixels": delta, "resetDifferencePixels": restored})
+        coverage.append(component_coverage(component, contract, result))
     require(set(evidence.glob("*/**/observation-*.json.gz")) == observations_used, "unexpected or stale observations")
-    return {"schema": 1, "result": "SUITE_VERIFIED" if during_gate else "PASS", "runID": run_id, "sourceFingerprint": before["worktreeSHA256"], "head": before["head"], "wasmSHA256": wasm_sha, "goVersion": registry["goVersion"], "browserVersions": versions, "publicComponents": len(components), "verifiedComponents": len(components), "environments": list(ENVIRONMENTS), "observations": count, "rawRGBAFrameComparisons": frame_pairs, "decompressedBytes": expanded, "visualResults": summaries}
+    return {"schema": 1, "result": "SUITE_VERIFIED" if during_gate else "PASS", "runID": run_id, "sourceFingerprint": before["worktreeSHA256"], "head": before["head"], "wasmSHA256": wasm_sha, "goVersion": registry["goVersion"], "browserVersions": versions, "publicComponents": len(components), "verifiedComponents": len(components), "environments": list(ENVIRONMENTS), "observations": count, "rawRGBAFrameComparisons": frame_pairs, "decompressedBytes": expanded, "visualResults": summaries, "componentCoverage": coverage}
 
 
 def main():

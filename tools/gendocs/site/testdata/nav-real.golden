@@ -95,6 +95,11 @@ Guides
     Data assets -> data.html
     CPU particle effects -> particles.html
     Settings -> settings.html
+    Tilemaps, levels and navigation -> tiles.html
+    Noise fields -> noise.html
+      Field transects -> noise/field.html
+      Two chunks at one boundary -> noise/chunks.html
+      Water and uplands -> noise/biomes.html
   Physics 2D -> physics.html
     Units and axes -> physics/units.html
     Components -> physics/components.html
@@ -155,6 +160,7 @@ Reference
     aego/curve -> ref/aego/curve.html
     aego/data -> ref/aego/data.html
       AudioEvent -> ref/aego/data.AudioEvent.html
+      NoiseProfile -> ref/aego/data.NoiseProfile.html
     aego/debug -> ref/aego/debug.html
     aego/input -> ref/aego/input.html
     aego/lighting -> ref/aego/lighting.html
@@ -162,6 +168,7 @@ Reference
     aego/material -> ref/aego/material.html
       Vec4 -> ref/aego/material.Vec4.html
     aego/math -> ref/aego/math.html
+    aego/noise -> ref/aego/noise.html
     aego/particles -> ref/aego/particles.html
     aego/physics -> ref/aego/physics.html
       Contact -> ref/aego/physics.Contact.html
@@ -171,6 +178,7 @@ Reference
     aego/scene -> ref/aego/scene.html
     aego/settings -> ref/aego/settings.html
     aego/testing -> ref/aego/testing.html
+    aego/tiles -> ref/aego/tiles.html
     aego/time -> ref/aego/time.html
     aego/timer -> ref/aego/timer.html
       Timer -> ref/aego/timer.Timer.html
@@ -205,6 +213,16 @@ Reference
       Camera Shake 2D -> ref/camera.CameraShake2D.html
       Camera Zone 2D -> ref/camera.CameraZone2D.html
       Virtual Camera 2D -> ref/camera.VirtualCamera2D.html
+    Tiles & Navigation 2D -> ref/module/tiles.html
+      Nav Agent 2D -> ref/tiles.NavAgent2D.html
+      Polygon Mesh 2D -> ref/tiles.PolygonMesh2D.html
+      Portal 2D -> ref/tiles.Portal2D.html
+      Scene Instance -> ref/tiles.SceneInstance.html
+      Spawn Point 2D -> ref/tiles.SpawnPoint2D.html
+      Spline Mesh 2D -> ref/tiles.SplineMesh2D.html
+      Streaming Area 2D -> ref/tiles.StreamingArea2D.html
+      Tilemap 2D -> ref/tiles.Tilemap2D.html
+      Tilemap Collider 2D -> ref/tiles.TilemapCollider2D.html
     Gameplay -> ref/module/gameplay.html
       Checkpoint 2D -> ref/gameplay.Checkpoint2D.html
       Health -> ref/gameplay.Health.html
