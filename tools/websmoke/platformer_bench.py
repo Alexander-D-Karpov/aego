@@ -15,7 +15,7 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PROJECT = 'examples/platformer'
+PROJECT = 'examples/platformer-stable'
 BASELINE = ROOT / 'tools/websmoke/bench-platformer-head-baseline.json'
 BASELINE_SHA256 = '15eaf504785fb0b4c4468ee18a52a7fee4a6060dcce3091ceab64f2f38d6bea5'
 REPLAY = ROOT / 'tests/integration/testdata/platformer_run.aeinput'
@@ -103,7 +103,7 @@ def copy_tracked_project(root, dest):
             raise ValueError('tracked project changed while being copied: ' + name)
         os.chmod(target, 0o755 if fields[0] == b'100755' else 0o644)
         copied[name] = before
-    if 'examples/platformer/go.mod' not in copied or 'examples/platformer/scenes/main.aescene' not in copied:
+    if 'examples/platformer-stable/go.mod' not in copied or 'examples/platformer-stable/scenes/main.aescene' not in copied:
         raise ValueError('tracked platformer inputs are incomplete')
     return copied
 
@@ -111,7 +111,9 @@ def copy_tracked_project(root, dest):
 def inventory_digest(copied):
     h = hashlib.sha256()
     for name, value in sorted(copied.items()):
-        h.update(name.encode('utf-8'))
+        # The recorded digest includes the original repository prefix.
+        relative = PurePosixPath(name).relative_to(PROJECT)
+        h.update(('examples/platformer/' + relative.as_posix()).encode('utf-8'))
         h.update(b'\0')
         h.update(value.encode('ascii'))
         h.update(b'\n')
@@ -120,7 +122,8 @@ def inventory_digest(copied):
 
 def restore_original_workload(project, copied):
     """Use the original first level and its dependencies in the private copy."""
-    files = set(ORIGINAL_FILES.read_text(encoding='utf-8').splitlines())
+    files = {PROJECT + '/' + PurePosixPath(name).relative_to('examples/platformer').as_posix()
+             for name in ORIGINAL_FILES.read_text(encoding='utf-8').splitlines()}
     scene = PROJECT + '/scenes/main.aescene'
     if not files <= copied.keys() or not ORIGINAL_INPUTS.keys() <= files:
         raise ValueError('missing original platformer inputs')

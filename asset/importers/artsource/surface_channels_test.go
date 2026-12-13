@@ -18,7 +18,7 @@ import (
 
 // Comparing the prepared artifacts, rather than only the edit model, catches changes in channel semantics and hidden RGB used by the real runner shader.
 func TestRunnerSurfaceArtifactsKeepFramePixels(t *testing.T) {
-	root := filepath.Join("..", "..", "..", "examples", "platformer", "assets", "surfaces")
+	root := filepath.Join("..", "..", "..", "examples", "platformer-stable", "assets", "surfaces")
 	read := func(name string) []byte {
 		t.Helper()
 		b, err := os.ReadFile(filepath.Join(root, name))

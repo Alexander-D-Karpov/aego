@@ -14,7 +14,7 @@ spec.loader.exec_module(prepare)
 
 class SiteDemoPrepareTests(unittest.TestCase):
     def test_only_staged_scene_changes_and_original_pit_remains(self):
-        original = (ROOT / 'examples/platformer/scenes/main.aescene').read_bytes()
+        original = (ROOT / 'examples/platformer-stable/scenes/main.aescene').read_bytes()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / 'source'
@@ -34,7 +34,7 @@ class SiteDemoPrepareTests(unittest.TestCase):
             self.assertIn('position=[21.5, 4]', result)
 
     def test_changed_ground_fails_closed(self):
-        scene = (ROOT / 'examples/platformer/scenes/main.aescene').read_text()
+        scene = (ROOT / 'examples/platformer-stable/scenes/main.aescene').read_text()
         with self.assertRaises(ValueError):
             prepare.close_checkpoint_gap(scene.replace('size=[10, 1]', 'size=[9, 1]', 1))
         with self.assertRaises(ValueError):

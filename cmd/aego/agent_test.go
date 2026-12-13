@@ -1,6 +1,7 @@
 package main
 
 import (
+	"aego/app/projects"
 	"bytes"
 	"encoding/json"
 	"flag"
@@ -61,7 +62,7 @@ func checkTable(t *testing.T, name, want string) {
 
 func copyProject(t *testing.T, name string) string {
 	t.Helper()
-	src := filepath.Join("..", "..", "examples", name)
+	src := projects.ExampleDir(filepath.Join("..", ".."), name)
 	dst := t.TempDir()
 	err := filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {

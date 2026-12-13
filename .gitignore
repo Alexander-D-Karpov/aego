@@ -37,3 +37,6 @@ tools/websmoke/golden/actual-*.png
 Thumbs.db
 *.swp
 *.swo
+
+# Local platformer sandbox
+/examples/platformer/

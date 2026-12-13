@@ -7,11 +7,11 @@ order: 4
 ---
 # Platformer lighting and effects
 
-This guide explores the finished `examples/platformer` project. To build the basic game from scratch, start with [Platformer from scratch](ref:platformer).
+This guide explores the finished `examples/platformer-stable` project. To build the basic game from scratch, start with [Platformer from scratch](ref:platformer).
 
 ## Lighting and surface assets
 
-Open `examples/platformer` to inspect the complete lighting example. The level, collisions and controls remain the gameplay example; surface assets and lights make normal mapping, shadows and emission visible in that same level. F6 toggles lighting for the view. F7 cycles the lighting, normal and shadow views. Both keys are registered Input Actions and do not change materials or simulation state.
+Open `examples/platformer-stable` to inspect the complete lighting example. The level, collisions and controls remain the gameplay example; surface assets and lights make normal mapping, shadows and emission visible in that same level. F6 toggles lighting for the view. F7 cycles the lighting, normal and shadow views. Both keys are registered Input Actions and do not change materials or simulation state.
 
 | Existing asset | Surface association |
 |---|---|

@@ -300,7 +300,7 @@ func TestPlatformerEnemyPrefabs(t *testing.T) {
 		t.Fatal(err)
 	}
 	reg := types.Schema()
-	dir := filepath.Join("..", "..", "examples", "platformer")
+	dir := filepath.Join("..", "..", "examples", "platformer-stable")
 	lib := sceneio.NewLibrary(reg, nil)
 	for rel, guid := range map[string]string{"prefabs/enemy.aeprefab": enemyGUID, "prefabs/fast_enemy.aeprefab": fastGUID} {
 		data, err := os.ReadFile(filepath.Join(dir, rel))

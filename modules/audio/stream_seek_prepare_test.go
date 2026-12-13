@@ -124,7 +124,7 @@ func TestPrepareStreamSeekSupportsTailAndRejectsInvalidRequests(t *testing.T) {
 
 func TestPrepareStreamSeekLongVorbisMatchesSequentialPCM(t *testing.T) {
 	// Decode the tracked fixture without opening an audio output or writing it.
-	data, err := os.ReadFile("../../examples/platformer/assets/audio/glorious-morning.ogg")
+	data, err := os.ReadFile("../../examples/platformer-stable/assets/audio/glorious-morning.ogg")
 	if err != nil {
 		t.Fatal(err)
 	}

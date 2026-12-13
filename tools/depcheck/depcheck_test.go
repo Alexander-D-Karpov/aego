@@ -145,7 +145,7 @@ func TestNoLegacyPackages(t *testing.T) {
 			return err
 		}
 		if d.IsDir() {
-			if n := d.Name(); path != root && (strings.HasPrefix(n, ".") || n == "third_party" || n == "depcheck") {
+			if n := d.Name(); path != root && (path == filepath.Join(root, "examples", "platformer") || strings.HasPrefix(n, ".") || n == "third_party" || n == "depcheck") {
 				return filepath.SkipDir
 			}
 			return nil

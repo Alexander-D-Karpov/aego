@@ -25,7 +25,7 @@ func TestSlicedPNGAnimationCopyPreservesRealRunnerAndGuardsChanges(t *testing.T)
 	for _, scenario := range []string{"copy", "cancel", "source changed", "metadata changed", "metadata buffer changed", "target appeared", "target metadata appeared", "document closed", "invalid duration"} {
 		t.Run(scenario, func(t *testing.T) {
 			ed, _, p := importTestEditor(t)
-			sourceDir := filepath.Join("..", "..", "..", "examples", "platformer", "assets", "surfaces")
+			sourceDir := filepath.Join("..", "..", "..", "examples", "platformer-stable", "assets", "surfaces")
 			for _, name := range []string{"runner.png", "runner.png.meta", "runner_n.png", "runner_n.png.meta"} {
 				b, err := os.ReadFile(filepath.Join(sourceDir, name))
 				if err != nil {

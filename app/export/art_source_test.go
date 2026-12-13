@@ -33,7 +33,7 @@ func TestLinkedPlatformerArtExportDesktopAndWeb(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, name := range []string{"assets/surfaces/runner.png", "assets/surfaces/runner.png.meta", "assets/surfaces/runner_n.png", "assets/surfaces/runner_n.png.meta", "assets/anim/player_run.aeanim", "assets/anim/player_run.aeanim.meta"} {
-		data, err := os.ReadFile(filepath.Join("..", "..", "examples", "platformer", filepath.FromSlash(name)))
+		data, err := os.ReadFile(filepath.Join("..", "..", "examples", "platformer-stable", filepath.FromSlash(name)))
 		if err != nil {
 			t.Fatal(err)
 		}

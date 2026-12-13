@@ -316,7 +316,7 @@ func TestAudioSeekRejectsChangedPreviewSource(t *testing.T) {
 
 func TestAudioRulerSeeksLongVorbisPreviewAt100Seconds(t *testing.T) {
 	// Decode the tracked licensed fixture with dummy audio and temporary project/sidecars.
-	source, err := os.ReadFile(filepath.Join("..", "..", "..", "examples", "platformer", "assets", "audio", "glorious-morning.ogg"))
+	source, err := os.ReadFile(filepath.Join("..", "..", "..", "examples", "platformer-stable", "assets", "audio", "glorious-morning.ogg"))
 	if err != nil {
 		t.Fatal(err)
 	}

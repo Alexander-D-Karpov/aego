@@ -44,7 +44,7 @@ class BenchmarkWorkloadsTest(unittest.TestCase):
         self.assertEqual(stage12_bench.digest(stage12_bench.FIXTURE), stage12_bench.FIXTURE_SHA256)
 
     def test_site_scene_and_its_reference_are_independently_pinned(self):
-        scene = (ROOT / 'examples/platformer/scenes/main.aescene').read_bytes()
+        scene = (ROOT / 'examples/platformer-stable/scenes/main.aescene').read_bytes()
         self.assertEqual(hashlib.sha256(scene).hexdigest(), SOURCE_SCENE_SHA256)
         spec = importlib.util.spec_from_file_location('site_demo_prepare', ROOT / 'tools/site_demo_prepare.py')
         prepare = importlib.util.module_from_spec(spec)

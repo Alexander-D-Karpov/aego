@@ -7,7 +7,7 @@ import (
 )
 
 func TestRunnerEveryOpaquePixel(t *testing.T) {
-	f, e := os.Open("../../examples/platformer/assets/surfaces/runner.png")
+	f, e := os.Open("../../examples/platformer-stable/assets/surfaces/runner.png")
 	if e != nil {
 		t.Fatal(e)
 	}

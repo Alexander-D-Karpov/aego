@@ -292,7 +292,7 @@ func TestNoCodeOutsideFakeModule(t *testing.T) {
 			return err
 		}
 		if e.IsDir() {
-			if n := e.Name(); p != root && (strings.HasPrefix(n, ".") || n == "third_party" || n == "node_modules") {
+			if n := e.Name(); p != root && (p == filepath.Join(root, "examples", "platformer") || strings.HasPrefix(n, ".") || n == "third_party" || n == "node_modules") {
 				return filepath.SkipDir
 			}
 			return nil

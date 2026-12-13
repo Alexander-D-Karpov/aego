@@ -52,7 +52,7 @@ func (platformerAuthoringModule) Register(r *sdk.Registry) error {
 
 func platformerAuthoringProject(t *testing.T) *project.Project {
 	t.Helper()
-	source := filepath.Join("..", "..", "examples", "platformer")
+	source := filepath.Join("..", "..", "examples", "platformer-stable")
 	root := t.TempDir()
 	if err := filepath.WalkDir(source, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {

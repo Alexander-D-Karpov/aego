@@ -62,7 +62,7 @@ def main():
     report = {}
     for mode in ["production", "particles-off", "masks-off", "unlit-hdr", "unlit-direct"]:
         source = out / "projects" / mode
-        shutil.copytree(engine / "examples/platformer", source,
+        shutil.copytree(engine / "examples/platformer-stable", source,
                         ignore=shutil.ignore_patterns(".git", ".cache", ".aego", "build"))
         module_file = source / "go.mod"
         module_file.write_text(changed(module_file.read_text(), "replace aego => ../..", "replace aego => " + json.dumps(str(engine))))

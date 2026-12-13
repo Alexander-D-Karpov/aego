@@ -1,4 +1,4 @@
-// Run against a static development export of examples/platformer.
+// Run against a static development export of examples/platformer-stable.
 import assert from "node:assert/strict";
 import { chromium, firefox } from "playwright-core";
 

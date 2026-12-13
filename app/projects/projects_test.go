@@ -166,3 +166,29 @@ func TestTemplatePreviewIsNotCopied(t *testing.T) {
 		}
 	}
 }
+
+func TestPlatformerSandboxIsolation(t *testing.T) {
+	root := t.TempDir()
+	for _, dir := range []string{"platformer", "platformer-stable"} {
+		path := filepath.Join(root, "examples", dir)
+		if err := os.MkdirAll(path, 0755); err != nil {
+			t.Fatal(err)
+		}
+		for _, name := range []string{project.FileName, projects.PreviewFile} {
+			if err := os.WriteFile(filepath.Join(path, name), []byte(dir), 0644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		names := projects.Examples(root)
+		preview, err := projects.ExamplePreview(root, "platformer")
+		if dir == "platformer" {
+			if len(names) != 0 || !os.IsNotExist(err) {
+				t.Fatalf("published sandbox: %v, %v", names, err)
+			}
+			continue
+		}
+		if len(names) != 1 || names[0] != "platformer" || err != nil || string(preview) != dir {
+			t.Fatalf("examples %v, preview %q, error %v", names, preview, err)
+		}
+	}
+}

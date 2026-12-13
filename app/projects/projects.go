@@ -170,8 +170,16 @@ func TemplatePreview(id string) ([]byte, error) {
 	return fs.ReadFile(res.FS(), path.Join(templatesDir, id, PreviewFile))
 }
 
+// ExampleDir resolves public example names independently of local working copies.
+func ExampleDir(engine, name string) string {
+	if name == "platformer" {
+		name = "platformer-stable"
+	}
+	return filepath.Join(engine, "examples", name)
+}
+
 func ExamplePreview(engine, name string) ([]byte, error) {
-	return os.ReadFile(filepath.Join(engine, "examples", name, PreviewFile))
+	return os.ReadFile(filepath.Join(ExampleDir(engine, name), PreviewFile))
 }
 
 func TemplateFiles(id string) []string {
@@ -299,7 +307,7 @@ func fromExample(abs, module string, opt Options) (*project.Project, error) {
 	if opt.Engine == "" {
 		return nil, errs.New(errs.ProjectBadFile, "examples need the engine source tree, pass --engine or set AEGO_ROOT")
 	}
-	src := filepath.Join(opt.Engine, "examples", opt.Example)
+	src := ExampleDir(opt.Engine, opt.Example)
 	old, err := project.Load(src)
 	if err != nil {
 		return nil, errs.Wrap(err, errs.ProjectNotFound, "unknown example "+opt.Example).With(log.F("examples", strings.Join(Examples(opt.Engine), ", ")))
@@ -368,8 +376,15 @@ func Examples(engine string) []string {
 		if !e.IsDir() {
 			continue
 		}
-		if _, err := os.Stat(filepath.Join(engine, "examples", e.Name(), project.FileName)); err == nil {
-			out = append(out, e.Name())
+		name := e.Name()
+		switch name {
+		case "platformer":
+			continue
+		case "platformer-stable":
+			name = "platformer"
+		}
+		if _, err := os.Stat(filepath.Join(ExampleDir(engine, name), project.FileName)); err == nil {
+			out = append(out, name)
 		}
 	}
 	return out

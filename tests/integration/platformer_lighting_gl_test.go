@@ -54,7 +54,7 @@ func TestPlatformerLightingGLRoute(t *testing.T) {
 		InputFrames  int       `json:"inputFrames"`
 		NativeWidth  int       `json:"width"`
 		NativeHeight int       `json:"height"`
-	}{Project: "examples/platformer", Seed: 42, InputFrames: 1840}
+	}{Project: "examples/platformer-stable", Seed: 42, InputFrames: 1840}
 	hash := sha256.Sum256(data)
 	report.RouteSHA256 = hex.EncodeToString(hash[:])
 	frames := []int{400, 1039, 1216, 1840}

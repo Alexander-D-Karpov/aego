@@ -20,7 +20,7 @@ import (
 	"aego/format/aetext"
 )
 
-const output = "examples/platformer/assets/surfaces"
+const output = "examples/platformer-stable/assets/surfaces"
 
 func id(name string) ids.AssetID {
 	h := sha256.Sum256([]byte("aego.platformer.12b/" + name))

@@ -24,7 +24,7 @@ if (scenario === "topdown" && !/\n  module="topdown"/.test(manifest)) throw new 
 const listing = JSON.parse(fs.readFileSync(path.join(root, "data/files.json"), "utf8"));
 fs.mkdirSync(out, { recursive: true });
 const report = {
-    project: scenario === "topdown" ? "examples/topdown" : "examples/platformer", scenario, root, routeSHA256: scenario === "topdown" ? undefined : hash(route), seed: 42,
+    project: scenario === "topdown" ? "examples/topdown" : "examples/platformer-stable", scenario, root, routeSHA256: scenario === "topdown" ? undefined : hash(route), seed: 42,
     manifestSHA256: hash(fs.readFileSync(path.join(root, "data/manifest.aetext"))),
     exportHash: manifest.match(/\bhash="([a-f0-9]+)"/)?.[1],
     wasmSHA256: hash(fs.readFileSync(path.join(root, "game.wasm"))),

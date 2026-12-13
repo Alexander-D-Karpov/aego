@@ -19,7 +19,7 @@ fs.mkdirSync(out, { recursive: true });
 const limit = JSON.parse(fs.readFileSync(new URL("./bench-gates.json", import.meta.url))).hiddenClampedS;
 const digests = Object.fromEntries(["game.wasm", "data/manifest.aetext"].map(name =>
     [name, createHash("sha256").update(fs.readFileSync(path.join(root, name))).digest("hex")]));
-const report = { project: "examples/platformer", root, seed: 42, digests, browsers: [] };
+const report = { project: "examples/platformer-stable", root, seed: 42, digests, browsers: [] };
 
 function wrapper(title) {
     // The actual exported shell, loader, data and WASM are served unchanged.

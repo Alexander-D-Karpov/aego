@@ -47,7 +47,7 @@ func Scan(root string) (map[string]*Key, []error) {
 			return err
 		}
 		if d.IsDir() {
-			if p != root && (skipDirs[d.Name()] || hasMod(p)) {
+			if p != root && (p == filepath.Join(root, "examples", "platformer") || skipDirs[d.Name()] || hasMod(p)) {
 				return filepath.SkipDir
 			}
 			return nil

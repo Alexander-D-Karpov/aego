@@ -1,6 +1,7 @@
 package integration
 
 import (
+	"aego/app/projects"
 	"flag"
 	"os"
 	"path/filepath"
@@ -27,7 +28,7 @@ func TestExamplesCanonical(t *testing.T) {
 		{"topdown", nil},
 	} {
 		t.Run(tc.dir, func(t *testing.T) {
-			canonicalExample(t, filepath.Join("..", "..", "examples", tc.dir), tc.mods)
+			canonicalExample(t, projects.ExampleDir(filepath.Join("..", ".."), tc.dir), tc.mods)
 		})
 	}
 }

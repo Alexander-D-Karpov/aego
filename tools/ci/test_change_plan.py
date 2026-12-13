@@ -31,7 +31,7 @@ class ChangePlanTest(unittest.TestCase):
                         set(result['suggested_make_targets']))
 
     def test_unmapped_assets_and_build_configuration_always_escalate(self):
-        for path in ('examples/platformer/assets/hero.png', 'tools/websmoke/package-lock.json',
+        for path in ('examples/platformer-stable/assets/hero.png', 'tools/websmoke/package-lock.json',
                      '.github/workflows/ci.yml', 'tools/gendocs/site/static/generated.sh', 'random.file'):
             with self.subTest(path=path):
                 self.assertIn('ci-full', PLAN.plan(ROOT, [path])['suggested_make_targets'])

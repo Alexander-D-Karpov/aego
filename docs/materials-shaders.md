@@ -302,7 +302,7 @@ Loss of a WebGL context invalidates pending generations and restores light UBOs,
 
 Profiler counters distinguish selected sets, unique lights dropped by budget, receiver assignments dropped, shadow cache hits, dirty masks, lighting batch splits, uploads and target storage. CPU timings are labeled CPU: select, shadow geometry, auxiliary submission, scene submission and resolve submission. The existing asynchronous GPU interval covers the first scene pass only, not shadow/resolve passes; disjoint/context-canceled samples are invalid and unavailable extensions remain unavailable. Do not substitute CPU wall time for GPU time. `BenchmarkLightingRender` checks cached, moving and sixteen-source stress paths with gpu/null; this is CPU preparation evidence, not a hardware GPU result.
 
-The canonical demonstration is [examples/platformer](../engine/res/docs/platformer.md). It keeps the existing game and compares updated assets with Lighting Off/On, the old short replay and a full route to Finish. Native/web exports and the site's demo use this same project.
+The canonical demonstration is [examples/platformer-stable](../engine/res/docs/platformer.md). It keeps the existing game and compares updated assets with Lighting Off/On, the old short replay and a full route to Finish. Native/web exports and the site's demo use this same project.
 
 ## Prepared artifacts and exported runtime
 

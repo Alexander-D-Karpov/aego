@@ -25,7 +25,7 @@ class PlatformerBenchTest(unittest.TestCase):
                         GIT_AUTHOR_NAME='Test', GIT_AUTHOR_EMAIL='test@example.invalid',
                         GIT_COMMITTER_NAME='Test', GIT_COMMITTER_EMAIL='test@example.invalid')
         self.git('init', '-q')
-        self.project = self.root / 'examples/platformer'
+        self.project = self.root / 'examples/platformer-stable'
         (self.project / 'scenes').mkdir(parents=True)
         (self.project / 'assets').mkdir()
         (self.project / 'go.mod').write_text('module example.invalid/game\n')
@@ -46,7 +46,7 @@ class PlatformerBenchTest(unittest.TestCase):
         copied = bench.copy_tracked_project(self.root, self.dest)
         self.assertEqual((self.dest / 'scenes/main.aescene').read_bytes(), b'original scene\n')
         self.assertEqual((self.dest / 'assets/tracked.png').read_bytes(), b'tracked pixels\n')
-        self.assertNotIn('examples/platformer/assets/user.png', copied)
+        self.assertNotIn('examples/platformer-stable/assets/user.png', copied)
         self.assertFalse((self.dest / 'assets/user.png').exists())
         self.assertFalse((self.dest / '.aego').exists())
         self.assertEqual((self.project / '.aego/recovery').read_bytes(), b'user recovery')
@@ -57,7 +57,7 @@ class PlatformerBenchTest(unittest.TestCase):
         scene.write_bytes(b'changed')
         with self.assertRaisesRegex(ValueError, 'match HEAD'):
             bench.copy_tracked_project(self.root, self.dest)
-        self.git('add', 'examples/platformer/scenes/main.aescene')
+        self.git('add', 'examples/platformer-stable/scenes/main.aescene')
         scene.write_bytes(b'original scene\n')  # Worktree matches HEAD but index is different.
         with self.assertRaisesRegex(ValueError, 'match HEAD'):
             bench.copy_tracked_project(self.root, self.dest)
@@ -68,7 +68,7 @@ class PlatformerBenchTest(unittest.TestCase):
         tracked = self.project / 'assets/tracked.png'
         tracked.unlink()
         tracked.symlink_to('../go.mod')
-        self.git('add', 'examples/platformer/assets/tracked.png')
+        self.git('add', 'examples/platformer-stable/assets/tracked.png')
         self.git('commit', '-qm', 'tracked symlink')
         with self.assertRaisesRegex(ValueError, 'regular'):
             bench.copy_tracked_project(self.root, self.dest)
@@ -100,13 +100,13 @@ class PlatformerBenchTest(unittest.TestCase):
         self.assertEqual(scene.read_bytes(), b'concurrent edit')
 
     def test_historical_workload_excludes_later_levels_and_keeps_the_scene(self):
-        scene = 'examples/platformer/scenes/main.aescene'
+        scene = 'examples/platformer-stable/scenes/main.aescene'
         scene_path = self.project / 'scenes/main.aescene'
         original = self.root / 'original.aescene'
         original.write_bytes(scene_path.read_bytes())
         files = self.root / 'files.txt'
-        inputs = self.git('ls-files', 'examples/platformer').decode().splitlines()
-        files.write_text('\n'.join(inputs))
+        inputs = self.git('ls-files', 'examples/platformer-stable').decode().splitlines()
+        files.write_text('\n'.join(inputs).replace('examples/platformer-stable/', 'examples/platformer/'))
         expected = {name: bench.digest(self.root / name) for name in inputs}
         scene_path.write_text('new level with portal')
         (self.project / 'scenes/cavern.aescene').write_text('second level')
@@ -144,10 +144,10 @@ class PlatformerBenchTest(unittest.TestCase):
         self.assertEqual(bench.digest(bench.REPLAY), bench.REPLAY_SHA256)
 
     def test_inventory_hash_is_order_independent_and_content_sensitive(self):
-        first = {'examples/platformer/a': '1' * 64, 'examples/platformer/b': '2' * 64}
+        first = {'examples/platformer-stable/a': '1' * 64, 'examples/platformer-stable/b': '2' * 64}
         second = dict(reversed(list(first.items())))
         self.assertEqual(bench.inventory_digest(first), bench.inventory_digest(second))
-        second['examples/platformer/a'] = '3' * 64
+        second['examples/platformer-stable/a'] = '3' * 64
         self.assertNotEqual(bench.inventory_digest(first), bench.inventory_digest(second))
 
 

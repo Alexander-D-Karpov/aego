@@ -31,7 +31,7 @@ func (d *heldVorbisDecoder) SeekFrame(frame int64) error {
 }
 
 func TestHeldVorbisCombinedSeekAndLoopPCM(t *testing.T) {
-	data, err := os.ReadFile("../../examples/platformer/assets/audio/glorious-morning.ogg")
+	data, err := os.ReadFile("../../examples/platformer-stable/assets/audio/glorious-morning.ogg")
 	if err != nil {
 		t.Fatal(err)
 	}

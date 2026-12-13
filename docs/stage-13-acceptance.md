@@ -17,7 +17,7 @@ Record the commit, platform, command and result with each CI artifact. A skipped
 
 ## Playthroughs / Игровые сценарии
 
-- **[Platformer](../examples/platformer/)** — Enter the cavern, walk and jump, check camera tracking and return through the portal. Verify one persistent player after loading a save.
+- **[Platformer](../examples/platformer-stable/)** — Enter the cavern, walk and jump, check camera tracking and return through the portal. Verify one persistent player after loading a save.
   Войдите в пещеру, проверьте движение, прыжок и камеру. Вернитесь через портал. После загрузки сохранения должен остаться один игрок.
 - **[Top-down](../examples/topdown/)** — Cross all four regions, change a tile, unload the region and restore the change from a save. Check both grid and mesh paths.
   Посетите четыре региона, измените тайл, выгрузите регион и восстановите правку из сохранения. Проверьте маршруты по сетке и навигационной сетке полигонов.

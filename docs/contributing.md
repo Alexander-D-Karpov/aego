@@ -5,6 +5,7 @@
 ```sh
 bash tools/bootstrap-native.sh
 make cli
+[ -d examples/platformer ] || make platformer-sandbox
 .cache/bin/aego edit examples/platformer
 ```
 

@@ -55,7 +55,7 @@ func main() {
 		run("template "+t.ID, projects.Options{Template: t.ID}, filepath.Join(abs, "engine", "res", "templates", t.ID, projects.PreviewFile))
 	}
 	for _, ex := range projects.Examples(abs) {
-		run("example "+ex, projects.Options{Example: ex, Engine: abs}, filepath.Join(abs, "examples", ex, projects.PreviewFile))
+		run("example "+ex, projects.Options{Example: ex, Engine: abs}, filepath.Join(projects.ExampleDir(abs, ex), projects.PreviewFile))
 	}
 	if bad {
 		os.Exit(1)

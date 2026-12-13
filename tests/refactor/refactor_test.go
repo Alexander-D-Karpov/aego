@@ -46,7 +46,7 @@ type fixture struct {
 
 func copyExample(t *testing.T, name string) string {
 	t.Helper()
-	src := filepath.Join("..", "..", "examples", name)
+	src := projects.ExampleDir(filepath.Join("..", ".."), name)
 	dst := t.TempDir()
 	err := filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {

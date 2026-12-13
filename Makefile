@@ -22,9 +22,9 @@ EXPORT_HOME = $(CURDIR)/.cache/export-home
 CHROMIUM ?= $(shell command -v chromium || command -v chromium-browser || command -v google-chrome)
 WEB_SMOKE = cd tools/websmoke && CHROMIUM=$(CHROMIUM) node smoke.mjs --site=$(CURDIR)/site
 WASM_BUDGET = 8388608
-WEB_DEMO_PROJECT ?= examples/platformer
+WEB_DEMO_PROJECT ?= examples/platformer-stable
 WEB_DEMO = cd tools/websmoke && CHROMIUM=$(CHROMIUM) node demo.mjs --site=$(CURDIR)/site
-WEB_DEMO_EXPORT = sh tools/site-demo.sh site/demo $(if $(filter examples/platformer,$(WEB_DEMO_PROJECT)),--fix-checkpoint-gap,)
+WEB_DEMO_EXPORT = sh tools/site-demo.sh site/demo $(if $(filter examples/platformer-stable,$(WEB_DEMO_PROJECT)),--fix-checkpoint-gap,)
 WEB_DEMO_BUDGET = @size=$$(stat -c %s site/demo/game.wasm.gz); echo "demo game.wasm.gz: $$size bytes"; \
 	if [ $$size -gt $(WASM_BUDGET) ]; then echo "the web demo is over the 8 MB gzip budget"; exit 1; fi
 TRY_BUDGET = 10485760
@@ -387,13 +387,18 @@ icons: cli
 example: cli
 	.cache/bin/aego run examples/native-rotator --headless --frames 120
 
+.PHONY: platformer-sandbox
+platformer-sandbox:
+	@mkdir examples/platformer || { echo "Cannot create examples/platformer. Existing files are left untouched." >&2; exit 1; }
+	git archive HEAD:examples/platformer-stable | tar -xf - -C examples/platformer
+
 example-platformer: cli
-	.cache/bin/aego run examples/platformer --headless --frames 600
+	.cache/bin/aego run examples/platformer-stable --headless --frames 600
 
 check-all: cli
 	.cache/bin/aego check examples/native-rotator
-	.cache/bin/aego check examples/platformer
-	.cache/bin/aego test examples/platformer
+	.cache/bin/aego check examples/platformer-stable
+	.cache/bin/aego test examples/platformer-stable
 	.cache/bin/aego check examples/topdown
 	.cache/bin/aego check examples/native-settings
 	.cache/bin/aego check examples/native-editor
@@ -571,7 +576,7 @@ endif
 SHOTS_RUN = set -eu; mkdir -p "$(SHOTS_TMP)"; \
 	shots_work="$$(mktemp -d '$(SHOTS_TMP)/$(or $(2),dark).XXXXXX')"; \
 	trap 'rm -rf "$$shots_work"' 0; \
-	mkdir -p "$$shots_work/home"; cp -R examples/platformer "$$shots_work/project"; \
+	mkdir -p "$$shots_work/home"; cp -R examples/platformer-stable "$$shots_work/project"; \
 	rm -rf "$$shots_work/project/.aego" "$$shots_work/project/exports" "$$shots_work/project/scripts/platform"; \
 	cp tools/shots/testdata/main.aescene "$$shots_work/project/scenes/main.aescene"; \
 	cp tools/shots/testdata/player_hurt.aeanim "$$shots_work/project/assets/anim/player_hurt.aeanim"; \
@@ -597,7 +602,7 @@ runtime: bootstrap
 export-smoke: cli
 	rm -rf $(EXPORT_SMOKE) $(EXPORT_HOME)
 	mkdir -p $(EXPORT_HOME)
-	.cache/bin/aego export examples/platformer --development --out $(EXPORT_SMOKE)
+	.cache/bin/aego export examples/platformer-stable --development --out $(EXPORT_SMOKE)
 	cd $(EXPORT_HOME) && env -i PATH=/usr/bin:/bin HOME=$(EXPORT_HOME) XDG_CONFIG_HOME=$(EXPORT_HOME) $(EXPORT_SMOKE)/platformer --headless --frames 120
 
 # macOS only: Aego Editor.app with the native menu bar.
@@ -692,7 +697,7 @@ STAGE12_RELEASE_DIR = $(CURDIR)/.cache/stage12/releases
 STAGE12_WEB_BROWSERS ?= chromium,firefox
 .PHONY: stage12-release-check
 stage12-release-check: cli web-deps
-	.cache/bin/aego export examples/platformer --target web --release --out "$(STAGE12_RELEASE_DIR)/platformer"
+	.cache/bin/aego export examples/platformer-stable --target web --release --out "$(STAGE12_RELEASE_DIR)/platformer"
 	.cache/bin/aego export examples/topdown --target web --release --out "$(STAGE12_RELEASE_DIR)/topdown"
 	@cd tools/websmoke; failed=0; checks="$(STAGE12_RELEASE_DIR)/checks"; mkdir -p "$$checks"; \
 	for scenario in lighting finish restore topdown bloom; do \

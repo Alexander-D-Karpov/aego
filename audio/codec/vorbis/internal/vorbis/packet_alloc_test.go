@@ -43,7 +43,7 @@ func fixturePackets(data []byte, want int) ([][]byte, error) {
 }
 
 func TestStereoVorbisSteadyPacketDecodeDoesNotAllocate(t *testing.T) {
-	file := filepath.Join("..", "..", "..", "..", "..", "examples", "platformer", "assets", "audio", "glorious-morning.ogg")
+	file := filepath.Join("..", "..", "..", "..", "..", "examples", "platformer-stable", "assets", "audio", "glorious-morning.ogg")
 	data, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)

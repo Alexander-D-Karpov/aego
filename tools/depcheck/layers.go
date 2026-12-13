@@ -390,7 +390,7 @@ func checkSources(root string) ([]string, error) {
 		}
 		name := d.Name()
 		if d.IsDir() {
-			if path != root && (strings.HasPrefix(name, ".") || name == "third_party" || name == "testdata" || name == "node_modules") {
+			if path != root && (path == filepath.Join(root, "examples", "platformer") || strings.HasPrefix(name, ".") || name == "third_party" || name == "testdata" || name == "node_modules") {
 				return filepath.SkipDir
 			}
 			return nil

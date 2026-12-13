@@ -11,7 +11,9 @@ This guide builds a small platformer in an empty 2D project: a character that ru
 
 Start with [Your first project](ref:quickstart) if you have not opened the editor yet.
 
-The finished example is a separate, more detailed project at `examples/platformer`. Open it with `aego edit examples/platformer` and load its main scene to inspect the game used by the website demo. Move with A/D or the arrow keys, jump with Space, attack with J and open settings with Esc. F6 toggles lighting and F7 cycles its debug views.
+The finished example is a separate, more detailed project at `examples/platformer-stable`. The website demo uses its main scene. Move with A/D or the arrow keys, jump with Space, attack with J and open settings with Esc. F6 toggles lighting and F7 cycles its debug views.
+
+For local experiments in a source checkout, run `make platformer-sandbox` once, then `aego edit examples/platformer`. Git ignores this copy. The command never replaces an existing project. Back up your work before cleaning ignored files.
 
 This guide starts from simpler shapes rather than reproducing every asset in the finished project. For its lighting, surface maps, particles and post-processing, see [Platformer lighting and effects](ref:platformer-effects).
 
@@ -652,4 +654,4 @@ scene version=1 {
 - [Gameplay kit](ref:gameplay): every gameplay component in one place.
 - [Animation](ref:animation): sprite animation and state machines for the player.
 - [Platformer lighting and effects](ref:platformer-effects): surface maps, lights, particles and camera post-processing in the finished example.
-- `examples/platformer` in the engine source is this game grown further: animation, sound, stomping, saves, settings and 2D lighting.
+- `examples/platformer-stable` in the engine source is this game grown further: animation, sound, stomping, saves, settings and 2D lighting.

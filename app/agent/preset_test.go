@@ -86,7 +86,7 @@ component "render2d.PostProcess" version=1 {enabled=true effects=[{typeID="postf
 			bad, good := source(asset.BuiltinMaterialUnlit.String()), source(asset.BuiltinMaterialPostTint.String())
 			write(ref, bad)
 			for _, suffix := range []string{"", ".meta"} {
-				b, err := os.ReadFile("../../examples/platformer/assets/postfx/identity16.png" + suffix)
+				b, err := os.ReadFile("../../examples/platformer-stable/assets/postfx/identity16.png" + suffix)
 				if err != nil {
 					t.Fatal(err)
 				}

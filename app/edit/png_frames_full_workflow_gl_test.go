@@ -44,7 +44,7 @@ func preparePlatformerNativeExportProject(t *testing.T, p *project.Project) {
 		t.Fatal(err)
 	}
 	for _, rel := range []string{"go.mod", "native/module.go"} {
-		data, err := os.ReadFile(filepath.Join(root, "examples", "platformer", rel))
+		data, err := os.ReadFile(filepath.Join(root, "examples", "platformer-stable", rel))
 		if err != nil {
 			t.Fatal(err)
 		}

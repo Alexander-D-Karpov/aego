@@ -17,6 +17,7 @@ The native entry point uses that same `art` package and document operations:
 
 ```sh
 go build -o .cache/bin/aego ./cmd/aego
+[ -d examples/platformer ] || make platformer-sandbox
 .cache/bin/aego edit examples/platformer
 ```
 

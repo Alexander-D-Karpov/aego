@@ -96,7 +96,7 @@ var events = []event{
 }
 
 func main() {
-	out := flag.String("out", "examples/platformer/assets/audio", "directory for the clips, events and their .meta files")
+	out := flag.String("out", "examples/platformer-stable/assets/audio", "directory for the clips, events and their .meta files")
 	ffmpeg := flag.String("ffmpeg", "ffmpeg", "ffmpeg binary for the ogg music")
 	flag.Parse()
 	if err := os.MkdirAll(*out, 0o755); err != nil {

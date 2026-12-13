@@ -9,3 +9,6 @@ exports
 **/__pycache__
 **/*.pyc
 **/node_modules
+
+# Local platformer sandbox
+examples/platformer
