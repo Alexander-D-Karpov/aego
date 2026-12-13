@@ -122,6 +122,28 @@ func warmupFrames(c democheck.Contract) int {
 	return 4
 }
 
+// SDL mixes on the device clock, so lockstep source playback must not outrun its audio samples.
+func (p *nativeTryInstance) stepFrames(ctx context.Context, frames int) error {
+	if p.contract.ComponentID != "audio.AudioSource2D" || frames < 2 {
+		return p.app.Step(frames)
+	}
+	tick := time.NewTicker(time.Duration(float64(time.Second) / p.app.e.Config().FixedHz))
+	defer tick.Stop()
+	for i := 0; i < frames; i++ {
+		if i > 0 {
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			case <-tick.C:
+			}
+		}
+		if err := p.app.Step(1); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (p *nativeTryInstance) advance(ctx context.Context, frames int, keys []string) error {
 	if err := ctx.Err(); err != nil {
 		return err
@@ -133,7 +155,7 @@ func (p *nativeTryInstance) advance(ctx context.Context, frames int, keys []stri
 	if reply := p.app.Call("advance", request); reply.Error != "" {
 		return fmt.Errorf("advance: %s", reply.Error)
 	}
-	if err := p.app.Step(frames); err != nil {
+	if err := p.stepFrames(ctx, frames); err != nil {
 		return err
 	}
 	if p.app.control.Remaining != 0 {

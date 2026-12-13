@@ -81,7 +81,7 @@ def ci_ready():
         return False
     statuses = source("commits/" + source_sha + "/status").get("statuses", [])
     states = {s.get("context"): s.get("status") for s in statuses}
-    checks = states.get("ci / checks (push)") == "success"
+    checks = all(states.get(f"ci / {job} (push)") == "success" for job in ("fast", "checks", "native-authoring"))
     builds = [v for k, v in states.items() if isinstance(k, str) and k.startswith("ci / build (") and k.endswith("(push)")]
     if not checks or not builds or any(state != "success" for state in builds):
         print("Release mirror paused: Gitea Linux CI has not passed")

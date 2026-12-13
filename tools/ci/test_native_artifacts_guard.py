@@ -42,6 +42,7 @@ RUN = {
         "branch": {"name": "master", "isDeleted": False},
     },
     "jobs": [
+        {"jobId": "fast", "status": "success"},
         {"jobId": "checks", "status": "success"},
         {"jobId": "native-authoring", "status": "success"},
         {"jobId": "build", "status": "success"},

@@ -208,7 +208,8 @@ class ReleaseMirrorTests(unittest.TestCase):
     def test_current_ci_must_pass_on_both_servers(self):
         run = {"id": 42, "head_sha": SHA, "status": "completed", "conclusion": "success", "event": "push", "run_attempt": 1}
         jobs = [{"name": n, "run_attempt": 1, "status": "completed", "conclusion": "success"} for n in mirror.NATIVE_JOBS]
-        statuses = [{"context": "ci / checks (push)", "status": "success"}, {"context": "ci / build (linux) (push)", "status": "success"}]
+        statuses = [{"context": f"ci / {job} (push)", "status": "success"}
+                    for job in ("fast", "checks", "native-authoring", "build (linux)")]
 
         def source(path):
             return {"commit": {"id": SHA}} if path == "branches/master" else {"statuses": statuses}
@@ -216,6 +217,12 @@ class ReleaseMirrorTests(unittest.TestCase):
         with patch.object(mirror, "source", side_effect=source), patch.object(mirror, "github", return_value={"commit": {"sha": SHA}}), \
                 patch.object(mirror, "pages", side_effect=[[run], jobs]), silence():
             self.assertTrue(mirror.ci_ready())
+        for status in statuses:
+            status["status"] = "failure"
+            with patch.object(mirror, "source", side_effect=source), patch.object(mirror, "github", return_value={"commit": {"sha": SHA}}), \
+                    patch.object(mirror, "pages", side_effect=[[run], jobs]), silence():
+                self.assertFalse(mirror.ci_ready(), status["context"])
+            status["status"] = "success"
         jobs[0]["conclusion"] = "failure"
         with patch.object(mirror, "source", side_effect=source), patch.object(mirror, "github", return_value={"commit": {"sha": SHA}}), \
                 patch.object(mirror, "pages", side_effect=[[run], jobs]), silence():

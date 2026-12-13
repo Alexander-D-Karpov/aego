@@ -12,7 +12,7 @@ import urllib.request
 import mirror_releases
 
 ROOT = Path(__file__).resolve().parents[2]
-REQUIRED_JOBS = {"checks", "native-authoring", "build"}
+REQUIRED_JOBS = {"fast", "checks", "native-authoring", "build"}
 RUN_URL = "https://git.akarpov.ru/sanspie/aego/actions/runs/"
 
 
