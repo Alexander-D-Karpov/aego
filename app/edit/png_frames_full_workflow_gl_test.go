@@ -31,6 +31,7 @@ import (
 	"aego/platform/sdl"
 	"aego/project"
 	"aego/runtime/bundle"
+	"aego/runtime/player"
 	"aego/scene"
 	"aego/schema"
 )
@@ -237,13 +238,13 @@ func platformerSlicedPNGGameUndoExport(t *testing.T, p *project.Project, s *Sess
 	if err != nil || report.Blocked {
 		t.Fatalf("actual native export failed: %+v, %v", report, err)
 	}
-	manifest, err := os.ReadFile(filepath.Join(out, bundle.DataDir, bundle.ManifestFile))
+	data, files, err := player.Mount(filepath.Join(out, bundle.DataDir))
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, err := bundle.DecodeData(manifest, bundle.ManifestFile)
-	if err != nil {
-		t.Fatal(err)
+	defer files.Unmount(bundle.Scheme)
+	if data.Archive == "" {
+		t.Fatal("release export did not create a game archive")
 	}
 	sceneID, ok := s.Pipeline.Lookup(sceneDoc.Path)
 	if !ok {
@@ -267,7 +268,7 @@ func platformerSlicedPNGGameUndoExport(t *testing.T, p *project.Project, s *Sess
 			if err != nil {
 				t.Fatal(err)
 			}
-			got, err := os.ReadFile(filepath.Join(out, bundle.DataDir, strings.TrimPrefix(artifact.Path, "data://")))
+			got, err := files.ReadFile(artifact.Path)
 			if err != nil || !bytes.Equal(got, want) {
 				t.Fatalf("exported bytes differ for %s/%s: %v", id, artifact.Kind, err)
 			}

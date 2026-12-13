@@ -238,8 +238,13 @@ async function retryFailedBoot() {
     try {
         await page.goto(base + "/ru/ref/camera.CameraZone2D.html");
         const block = page.locator(".try").first();
-        await block.locator(".try-start").click();
+        // On a warm page scrolling starts the runtime, so a click can retry before we inspect the failure.
+        const warm = await page.evaluate(() => globalThis.aegoRuntimeCached("try", "aego-docs.wasm"));
+        if (warm) await block.locator(".try-stage").scrollIntoViewIfNeeded();
+        else await block.locator(".try-start").click();
         await block.locator(".try-status.error").waitFor();
+        if (attempts !== 1 || await block.getAttribute("data-state") !== "failed")
+            throw new Error("Corrupt WASM did not fail the first boot");
         const firstURL = page.url();
         const required = await block.getAttribute("data-required-assets");
         if (!required) throw new Error("Demo has no dependency manifest");
@@ -917,6 +922,7 @@ try {
     } else if (opts["camera-zone-only"] === "true") {
         await cameraZoneTravel();
     } else if (opts["try-retry-only"] === "true") {
+        await retryFailedBoot();
         await retryFailedBoot();
     } else if (opts["project-download-only"] === "true") {
         await downloadEditedProject();

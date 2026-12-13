@@ -53,7 +53,7 @@ func remoteFixtureAt(t *testing.T, root string) (launcherRemote, string, string,
 	archiveHash := sha256.Sum256([]byte("archive"))
 	copy := remoteexample.Copy{ID: id, ManifestURL: source, Created: time.Now().UTC(), Manifest: remoteexample.Manifest{
 		Format: 1, ExampleID: "example", Version: "1.0.0", Origin: origin, License: "MIT",
-		Engine: remoteexample.Compatibility{Min: "0.12.1", MaxExclusive: "0.13.0"}, EntryScene: "scenes/demo.aescene", Files: files,
+		Engine: remoteexample.Compatibility{Min: "0.13.0", MaxExclusive: "0.14.0"}, EntryScene: "scenes/demo.aescene", Files: files,
 		Archive: remoteexample.Archive{URL: origin + "/demo.zip", Size: 7, SHA256: hex.EncodeToString(archiveHash[:])},
 	}}
 	data, err := json.Marshal(copy)

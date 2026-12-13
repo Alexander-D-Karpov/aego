@@ -86,7 +86,7 @@ func TestRemoteLauncherClonesOverLocalTLS(t *testing.T) {
 	hash := sha256.Sum256(packed.Bytes())
 	manifest, err = json.Marshal(remoteexample.Manifest{
 		Format: 1, ExampleID: "tls-example", Version: "1.0.0", Origin: server.URL,
-		License: "MIT", Engine: remoteexample.Compatibility{Min: "0.12.1", MaxExclusive: "0.13.0"},
+		License: "MIT", Engine: remoteexample.Compatibility{Min: "0.13.0", MaxExclusive: "0.14.0"},
 		EntryScene: "scenes/demo.aescene", Files: manifestFiles,
 		Archive: remoteexample.Archive{URL: server.URL + "/example.zip", Size: int64(packed.Len()), SHA256: hex.EncodeToString(hash[:])},
 	})
