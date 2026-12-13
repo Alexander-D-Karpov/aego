@@ -214,6 +214,10 @@ func (r *resolver) Prefab(id ids.AssetID) ([]byte, bool) {
 	return r.blob(id, asset.ArtPrefab)
 }
 
+func (r *resolver) TileSet(id ids.AssetID) ([]byte, bool) {
+	return r.blob(id, asset.ArtTileSet)
+}
+
 func (r *resolver) Generation() uint32 {
 	return 1
 }
@@ -223,3 +227,4 @@ func (r *resolver) Subscribe(func(asset.Reloaded)) func() {
 }
 
 var _ asset.Resolver = (*resolver)(nil)
+var _ asset.TileSetSource = (*resolver)(nil)

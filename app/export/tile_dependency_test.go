@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"aego/asset"
@@ -63,6 +64,11 @@ func TestTilePaletteSceneAndPrefabPackedDependencies(t *testing.T) {
 			t.Fatalf("unexpected dependencies: %+v", e)
 		}
 	}
+	for _, d := range validate(Take(pl), false) {
+		if d.Code == tiles.CodeMissingTile {
+			t.Errorf("valid palette: %s", d.Message)
+		}
+	}
 	for _, target := range []Target{{OS: "linux", Arch: "amd64"}, webTarget} {
 		t.Run(target.String(), func(t *testing.T) {
 			j := job{p: p, snap: Take(pl), t: target, profile: bundle.Release, rep: &Report{}, l: layoutFor(target, t.TempDir(), p)}
@@ -112,5 +118,23 @@ func TestTilePaletteSceneAndPrefabPackedDependencies(t *testing.T) {
 				}
 			}
 		})
+	}
+
+	writeMaterialExportSource(t, p.Root, "assets/set1.aetileset", `tileset version=1 tileWidth=8 tileHeight=8 nextTileID=3 { tile id=2 { name="Wood" } }`)
+	if b, err := pl.Reimport(second); err != nil || len(b.Failed) != 0 {
+		t.Fatalf("reimport: %+v %v", b, err)
+	}
+	warnings := 0
+	for _, d := range validate(Take(pl), false) {
+		if d.Code != tiles.CodeMissingTile {
+			continue
+		}
+		if !strings.Contains(d.Message, second.String()) || !strings.Contains(d.Message, "tile 1,") {
+			t.Errorf("wrong missing tile: %s", d.Message)
+		}
+		warnings++
+	}
+	if warnings != 2 {
+		t.Fatalf("got %d missing tile warnings, want one each for the scene and prefab", warnings)
 	}
 }
