@@ -622,6 +622,7 @@ async function inspectorQuickText() {
         throw new Error("try Health Inspector has an unexpected desktop layout");
     const point = (x, y) => ({ x: x * box.width / viewport.canvasWidth, y: y * box.height / viewport.canvasHeight });
     const scroll = point(viewport.x + viewport.width + 300, viewport.y + viewport.height * 0.7);
+    const maxField = point(viewport.x + viewport.width + 270, 183);
     await page.mouse.move(box.x + scroll.x, box.y + scroll.y);
     for (let i = 0; i < 2; i++) {
         const before = await frameNow();
@@ -639,7 +640,7 @@ async function inspectorQuickText() {
                     element.dispatchEvent(new KeyboardEvent(type, { bubbles: true, cancelable: true, key, code }));
         }, { once: true });
     });
-    await canvas.click({ position: point(viewport.x + viewport.width + 270, 137) });
+    await canvas.click({ position: maxField });
     const pointer = await page.evaluate(() => globalThis.__aegoInspectorProbe);
     if (!pointer?.trusted || !pointer.primary || pointer.button !== 0)
         throw new Error(`try Inspector pointer was not a trusted primary click: ${JSON.stringify(pointer)}`);
@@ -666,7 +667,7 @@ async function inspectorQuickText() {
             frame + count, { timeout: 30000, polling: 50 });
     };
     const startPendingEdit = async value => {
-        await canvas.click({ position: point(viewport.x + viewport.width + 270, 137) });
+        await canvas.click({ position: maxField });
         await waitFrames(3);
         await page.keyboard.type(String(value));
         await waitFrames(4);
