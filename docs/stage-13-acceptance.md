@@ -58,6 +58,11 @@ The elevation recipe now stores custom water and mountain thresholds. Undo, Redo
 
 ## Verification on 13 December 2026
 
+- [x] Reproduce the production image failure on `b585a8ee`. Dependency collection for Tilemap2D pulled SDL and OpenGL into the docs compiler. On `b75ad7f2` the collector lives in `modules/tiles/tiledeps`. The project dependency rules, Try artifacts and generator packages passed. The latter two ran with cgo disabled. The dependency checker itself requires a native toolchain to inspect all build variants.
+- [x] Check the native failures from `b585a8ee` after updating the fixtures in `6ab91bfd`. The platformer test mounted the release archive, compared the exported assets with the editor cache and ran the game for 120 frames. The launcher downloaded the current example over loopback TLS. All five focused editor tests passed in 22.754 seconds.
+- [x] Reproduce a Retry race on a warm Chromium page. Auto-start had already failed when the first click started a second request. The focused cold and warm runs on the local site each rejected corrupt WASM, diagnosed the missing dependency, recovered on the same page and passed Pause and Resume.
+- [ ] Rebuild and serve the production container on the candidate revision and check the release manifest, both language catalogs and WASM hashes.
+
 - [x] Compare documentation screenshots with `shotdiff`. One X11 run stalled on a slow-frame notice. SDL offscreen with llvmpipe and six raster workers completed both themes. Programming now shows the cavern script folder and the new documentation groups. The dark image changed by 3.26% and the light image by 2.67%. After updating the pair, all 48 captures passed the original 3% comparison limit.
 
 - [x] Gitea run 663 on `9d01ed9c` failed on five editor images after the palette groups and Design layout changed. The same five failed locally. Added the missing Levels and Navigation icons and Russian labels, reviewed the affected images and reran the full golden suite on the `1d070dc4` sources. It passed in 98.43 s with the original tolerances. The eight integration race groups in 663 ran with skips. Linux, Windows, macOS arm64 and macOS amd64 passed in GitHub run 49106333481 on `9d01ed9c`.
