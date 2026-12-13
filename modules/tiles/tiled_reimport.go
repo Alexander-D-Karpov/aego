@@ -12,6 +12,7 @@ import (
 	"aego/asset"
 	"aego/core/ids"
 	"aego/format/aetext"
+	"aego/modules/tiles/tiledeps"
 )
 
 // tiledLayerBaseline is stored with the tilemap so edits and their baseline move together through scene saves, Undo and Redo.
@@ -256,21 +257,5 @@ func prepareTiledLayer(tm *Tilemap2D, m *ImportedMap, source string, layerID int
 
 // CollectTilemapDependencies records references encoded in occupied tilemap cells.
 func CollectTilemapDependencies(n *aetext.Node, out map[ids.AssetID]bool) error {
-	if n.Head == "component" && n.Label == NameTilemap {
-		if v, ok := n.Field("chunkData"); ok {
-			if v.Kind != aetext.VString {
-				return fmt.Errorf("Tilemap2D.chunkData must be a string")
-			}
-			if err := asset.WalkTileChunks(v.Str, func(c asset.TileChunkView) {
-				for i := range c.CellCount() {
-					_, p, _ := c.Cell(i)
-					id, _, _ := c.Ref(int(p) - 1)
-					out[id] = true
-				}
-			}); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
+	return tiledeps.CollectTilemapDependencies(n, out)
 }

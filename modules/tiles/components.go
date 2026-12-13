@@ -13,13 +13,14 @@ import (
 	"aego/core/mathx"
 	"aego/core/noise"
 	"aego/data"
+	"aego/modules/tiles/tiledeps"
 
 	"aego/gpu"
 	"aego/render/sprite"
 )
 
 const (
-	NameTilemap         = "tiles.Tilemap2D"
+	NameTilemap         = tiledeps.NameTilemap
 	NameTilemapCollider = "tiles.TilemapCollider2D"
 	NamePolygonMesh     = "tiles.PolygonMesh2D"
 	NameSplineMesh      = "tiles.SplineMesh2D"

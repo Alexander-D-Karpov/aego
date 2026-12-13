@@ -27,7 +27,7 @@ import (
 	"aego/asset/trybundle"
 	"aego/core/ids"
 	"aego/core/log"
-	"aego/modules/tiles"
+	"aego/modules/tiles/tiledeps"
 	"aego/project"
 	"aego/render/shader"
 	"aego/render/shaderx"
@@ -100,7 +100,7 @@ func Prepare(source string) ([]byte, error) {
 		return nil, err
 	}
 	imps := pipeline.NewImporterRegistry()
-	for _, imp := range []pipeline.Importer{animclip.New(), animctrl.New(), obj.New(), atlas.Wrap(teximp.New()), matimp.New(), shaderimp.New(), shaderimp.NewInclude(), tileset.New(), datafile.NewData(), scenefile.NewScene().WithComponentDeps(tiles.CollectTilemapDependencies)} {
+	for _, imp := range []pipeline.Importer{animclip.New(), animctrl.New(), obj.New(), atlas.Wrap(teximp.New()), matimp.New(), shaderimp.New(), shaderimp.NewInclude(), tileset.New(), datafile.NewData(), scenefile.NewScene().WithComponentDeps(tiledeps.CollectTilemapDependencies)} {
 		if err := imps.Register(imp); err != nil {
 			return nil, err
 		}

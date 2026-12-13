@@ -668,7 +668,7 @@ ci: lighting-smoke web-lighting
 
 .PHONY: try-artifacts-check
 try-artifacts-check:
-	cd tools/gendocs && go run . -check-try-tree ../../modules
+	cd tools/gendocs && CGO_ENABLED=0 go run . -check-try-tree ../../modules
 
 ci site-check: try-artifacts-check
 
