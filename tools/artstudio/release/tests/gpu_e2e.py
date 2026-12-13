@@ -339,8 +339,7 @@ def main():
               for(let y=0;y<a.height;y++)for(let x=0;x<a.width;x++){
                 if(x>=x0-2&&x<=x1+2&&y>=y0-2&&y<=y1+2)continue;
                 const i=(y*a.width+x)*4;
-                // Subtract the Bloom contribution of ordinary Lit pixels.
-                // Only the additional halo caused by authored emission counts.
+                // Subtract ordinary Lit bloom to count only the halo from authored emission.
                 const extra=Math.max(...[0,1,2].map(k=>(d.data[i+k]-b.data[i+k])-(c.data[i+k]-a.data[i+k])));
                 if(extra>8)halo++;
               }

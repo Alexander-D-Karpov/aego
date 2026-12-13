@@ -27,8 +27,7 @@ INSTRUMENT = r"""() => {
     p.events.push(row);p.active=row;rows.set(e,row);
   }
   function finished(e){const row=rows.get(e);if(row){row.handlerMS=performance.now()-row.start;if(p.active===row)p.active=null;}}
-  // A browser may run a microtask checkpoint after each event listener. Keep
-  // the sample through the actual target handler and end at window bubbling.
+  // End on window bubbling because browsers may run microtasks before the target handler.
   for(const name of ['pointerdown','pointermove','pointerup','click']){
     window.addEventListener(name,capture,true);window.addEventListener(name,finished,false);
   }

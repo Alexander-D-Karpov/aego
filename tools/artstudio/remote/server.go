@@ -57,9 +57,7 @@ type writerLease struct {
 	expiresAt    time.Time
 }
 
-// DocumentProvider abstracts access to the currently open Art Studio documents (either standalone host.Documents or the live desktop editor's artedit.Document sessions).
-
-// DocumentActivator is optionally implemented by DocumentProvider to switch the active art document tab in the native editor when selected remotely.
+// DocumentActivator lets a remote selection switch the native document tab.
 type DocumentActivator interface {
 	SetActive(key string) error
 }
@@ -70,6 +68,7 @@ type ToolStateProvider interface {
 	WriteToolState(docKey string, st ToolState) bool
 }
 
+// DocumentProvider exposes the open Art sessions in the standalone host or desktop editor.
 type DocumentProvider interface {
 	Active() string
 	Session(key string) (*art.Session, error)
