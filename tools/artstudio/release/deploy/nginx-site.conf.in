@@ -1,5 +1,4 @@
-# Include inside the existing nginx http{} context after substituting reviewed
-# values. Independent root only. Do not replace the existing Docs/Demo server.
+# Substitute reviewed values and include in http{} with a separate Studio root alongside Docs/Demo.
 map $uri $aeditor_cache {
     default "no-cache";
     "~\.[a-f0-9]{16}\.(js|css|wasm)(\.gz)?$" "public, max-age=31536000, immutable";

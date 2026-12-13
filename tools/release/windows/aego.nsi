@@ -1,5 +1,4 @@
-; Per-user installer for the Aego editor and CLI; running it again updates the installation.
-; makensis -DVERSION=0.10.0 -DSRC=<dir with aego.exe, aego-editor.exe, VERSION, README.txt> -DOUT=<setup.exe> aego.nsi
+; Build the per-user installer with makensis -DVERSION=<version> -DSRC=<staging dir> -DOUT=<setup.exe> aego.nsi.
 Unicode true
 SetCompressor /SOLID lzma
 RequestExecutionLevel user
@@ -92,9 +91,7 @@ Section "Aego" SecMain
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd
 
-; Optional rather than silently taking an existing URL scheme from another
-; installation. The CLI still validates the single untrusted URL and asks for
-; confirmation before network/project activity.
+; Opt in to URL handling, preserve existing handlers and require CLI validation and confirmation before use.
 Section /o "Handle aego: example links" SecProtocol
   ReadRegStr $0 HKCU "${CLASSES}\aego\shell\open\command" ""
   StrCmp $0 '"$INSTDIR\aego-editor.exe" --example-link "%1"' protocol_write

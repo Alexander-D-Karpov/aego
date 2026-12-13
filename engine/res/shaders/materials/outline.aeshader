@@ -6,8 +6,7 @@ uniform float Thickness; // @instance @default(1) @range(0, 8) @unit("region tex
 uniform vec4 OutlineColor; // @instance @color @default(0, 0, 0, 1)
 uniform float Opacity; // @instance @default(1) @range(0, 1)
 #pragma end
-// Interior alpha outline. Geometry and culling bounds stay unchanged; samples
-// outside this region are transparent and never read a neighbouring atlas tile.
+// Keep geometry bounds unchanged and sample transparent pixels beyond this atlas region.
 void fragment() {
     vec4 color = aego_sample();
     vec2 offsetUV = aego_texel() * max(Thickness, 0.0);

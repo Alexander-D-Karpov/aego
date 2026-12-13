@@ -9,8 +9,7 @@ uniform float Opacity; // @instance @default(1) @range(0, 1)
 void vertex() {
     vec4 clip = aego_view_proj * vec4(aego_world, 1.0);
     vec2 size = max(aego_viewport.zw, vec2(1.0));
-    // Viewport is already measured in physical target pixels, including DPR and
-    // offscreen render scale. Applying aego_pixel_scale again would double it.
+    // Physical viewport pixels already include DPR and offscreen render scale.
     vec2 direction = vec2(1.0, aego_clip_to_pixel_y < 0.0 ? -1.0 : 1.0);
     vec2 pixel = (clip.xy / clip.w * direction * 0.5 + 0.5) * size + aego_viewport.xy;
     float grid = max(GridPixels, 1.0);
