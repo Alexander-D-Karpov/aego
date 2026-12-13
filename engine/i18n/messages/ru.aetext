@@ -1801,8 +1801,14 @@ messages version=1 lang=ru {
   msg "editor.category.input" {
     text="Ввод"
   }
+  msg "editor.category.levels" {
+    text="Уровни"
+  }
   msg "editor.category.lights" {
     text="Свет"
+  }
+  msg "editor.category.navigation" {
+    text="Навигация"
   }
   msg "editor.category.node" {
     text="Узел"

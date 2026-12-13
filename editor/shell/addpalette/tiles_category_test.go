@@ -1,9 +1,26 @@
 package addpalette
 
-import "testing"
+import (
+	"aego/engine/i18n"
+	"testing"
+)
 
 func TestTilesCategoryIcon(t *testing.T) {
-	if got := CategoryIcon("Tiles"); got != "cat.tiles" {
-		t.Fatalf("Tiles category icon = %q, want cat.tiles", got)
+	bundle := i18n.Default()
+	defer bundle.SetLanguage(bundle.Language())
+	for _, category := range []struct{ en, ru, icon string }{
+		{"Tiles", "Тайлы", "cat.tiles"},
+		{"Levels", "Уровни", "tiles.level"},
+		{"Navigation", "Навигация", "tiles.agent"},
+	} {
+		if got := CategoryIcon(category.en); got != category.icon {
+			t.Errorf("%s category icon = %q, want %q", category.en, got, category.icon)
+		}
+		for lang, title := range map[string]string{i18n.English: category.en, i18n.Russian: category.ru} {
+			bundle.SetLanguage(lang)
+			if got := CategoryTitle(category.en); got != title {
+				t.Errorf("%s category in %s = %q, want %q", category.en, lang, got, title)
+			}
+		}
 	}
 }

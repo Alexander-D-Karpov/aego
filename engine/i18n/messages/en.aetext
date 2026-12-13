@@ -2705,8 +2705,14 @@ messages version=1 lang=en {
   msg "editor.category.input" {
     text="Input"
   }
+  msg "editor.category.levels" {
+    text="Levels"
+  }
   msg "editor.category.lights" {
     text="Lights"
+  }
+  msg "editor.category.navigation" {
+    text="Navigation"
   }
   msg "editor.category.node" {
     text="Node"
