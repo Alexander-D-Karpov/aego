@@ -102,8 +102,11 @@ esac
         native = all_jobs['native-authoring']
         self.assertIn('timeout-minutes: 165', checks)
         self.assertIn('needs: checks', native)
-        self.assertIn('needs: [checks, native-authoring]', all_jobs['build'])
-        self.assertIn('always() && github.server_url', all_jobs['build'])
+        for job in (checks, all_jobs['build']):
+            self.assertNotRegex(job, r'(?m)^    needs:')
+            self.assertIn("if: github.server_url != 'https://github.com'", job)
+        self.assertNotIn('needs.', all_jobs['build'])
+        self.assertIn('--cpus=4', all_jobs['build'])
         self.assertIn('needs: [checks, native-authoring, build]', all_jobs['release'])
         self.assertIn('if: ${{ false }}', all_jobs['release'])
         self.assertIn('bash tools/ci/artstudio_snapshot_e2e.sh', checks)

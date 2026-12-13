@@ -321,9 +321,8 @@ jobs:
           key: aego-go-v1-${{ steps.go_cache_key.outputs.fingerprint }}-${{ github.sha }}
 
   build:
-    # Run after the other jobs even on failure, without overlapping heavy work.
-    needs: [checks, native-authoring]
-    if: ${{ always() && github.server_url != 'https://github.com' }}
+    # This job uses only the checkout and runs alongside checks.
+    if: github.server_url != 'https://github.com'
     strategy:
       fail-fast: false
       matrix:
@@ -332,12 +331,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     container:
       image: git.akarpov.ru/sanspie/aego-ci-env@sha256:333d35cd33c2813e4a4ed9c1499344e036d3c67b5e0818da87ad5717d1e14d50
-      options: --shm-size=1g
+      options: --shm-size=1g --cpus=4
     defaults:
       run:
         shell: bash
     env:
       CGO_ENABLED: "1"
+      GOMAXPROCS: "4"
+      LP_NUM_THREADS: "2"
       AEGO_CI_PREPARED: "1"
       ARTSTUDIO_PYTHON: /opt/aego/python/bin/python
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
@@ -379,8 +380,9 @@ jobs:
           path: |
             ${{ steps.go_cache_key.outputs.path }}
             ${{ steps.go_cache_key.outputs.modules }}
-          key: aego-go-v1-${{ steps.go_cache_key.outputs.fingerprint }}-${{ github.sha }}
+          key: aego-go-build-v1-${{ steps.go_cache_key.outputs.fingerprint }}-${{ github.sha }}
           restore-keys: |
+            aego-go-build-v1-${{ steps.go_cache_key.outputs.fingerprint }}-
             aego-go-v1-${{ steps.go_cache_key.outputs.fingerprint }}-
       - name: build
         run: go build ./...
@@ -432,7 +434,7 @@ jobs:
           path: |
             ${{ steps.go_cache_key.outputs.path }}
             ${{ steps.go_cache_key.outputs.modules }}
-          key: aego-go-v1-${{ steps.go_cache_key.outputs.fingerprint }}-${{ github.sha }}
+          key: aego-go-build-v1-${{ steps.go_cache_key.outputs.fingerprint }}-${{ github.sha }}
 
   release:
     needs: [checks, native-authoring, build]

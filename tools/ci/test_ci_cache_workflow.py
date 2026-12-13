@@ -33,8 +33,13 @@ class CacheWorkflowTest(unittest.TestCase):
                 self.assertIn('tools/ci/env/preflight.py', body)
                 self.assertIn('uses: actions/cache/restore@v4', body)
                 self.assertIn('uses: actions/cache/save@v4', body)
-                self.assertEqual(body.count('key: aego-go-v1-${{ steps.go_cache_key.outputs.fingerprint }}-${{ github.sha }}'), 2)
-                self.assertIn('aego-go-v1-${{ steps.go_cache_key.outputs.fingerprint }}-', body)
+                prefix = 'aego-go-build-v1-' if name == 'build' else 'aego-go-v1-'
+                key = prefix + '${{ steps.go_cache_key.outputs.fingerprint }}-'
+                self.assertEqual(body.count('key: ' + key + '${{ github.sha }}'), 2)
+                self.assertIn('            ' + key + '\n', body)
+                if name == 'build':
+                    fallback = '            aego-go-v1-${{ steps.go_cache_key.outputs.fingerprint }}-'
+                    self.assertLess(body.index('            ' + key), body.index(fallback))
                 self.assertIn("steps.go_cache_size.outputs.save == 'yes'", body)
                 self.assertIn("steps.go_cache.outputs.cache-hit != 'true'", body)
                 for step in ('Identify Go build cache', 'Restore Go build cache',
