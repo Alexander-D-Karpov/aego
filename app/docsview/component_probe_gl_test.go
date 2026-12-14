@@ -22,6 +22,7 @@ import (
 	"aego/engine"
 	"aego/engine/docs/democheck"
 	"aego/gpu"
+	"aego/modules/audio"
 	"aego/modules/savegame"
 	"aego/save"
 )
@@ -230,6 +231,28 @@ func (p *nativeTryInstance) ObserveAction(ctx context.Context, action democheck.
 	return p.observe(ctx, []democheck.Action{action})
 }
 
+// The zone's blue bar reads the device mix in Update, independently of the lockstep clock.
+func (p *nativeTryInstance) syncZoneMeter(ctx context.Context) error {
+	mixer := audio.ModuleOf(p.app.e).Mixer()
+	service := audio.Of(p.app.session.Controller().World())
+	if mixer == nil || service == nil {
+		return fmt.Errorf("audio zone requires a running mixer and world")
+	}
+	target := service.WorldBusGain(audio.BusMusic)
+	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	tick := time.NewTicker(5 * time.Millisecond)
+	defer tick.Stop()
+	for mixer.BusGain(int(audio.BusMusic)) != target {
+		select {
+		case <-ctx.Done():
+			return fmt.Errorf("music gain %g did not reach %g: %w", mixer.BusGain(int(audio.BusMusic)), target, ctx.Err())
+		case <-tick.C:
+		}
+	}
+	return p.advance(ctx, 1, nil)
+}
+
 func (p *nativeTryInstance) observe(ctx context.Context, actions []democheck.Action) (democheck.Observation, error) {
 	if err := ctx.Err(); err != nil {
 		return democheck.Observation{}, err
@@ -244,6 +267,11 @@ func (p *nativeTryInstance) observe(ctx context.Context, actions []democheck.Act
 				seen[expected.Observable] = true
 				fields = append(fields, expected.Observable)
 			}
+		}
+	}
+	if visual && p.contract.ComponentID == "audio.AudioZone2D" {
+		if err := p.syncZoneMeter(ctx); err != nil {
+			return democheck.Observation{}, err
 		}
 	}
 	inspection, err := p.app.inspectTry(p.contract.ComponentID, fields, p.contract.Dependencies)
