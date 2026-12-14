@@ -94,6 +94,9 @@ func (f *ViewFrame) End() {
 	r.sprites3d.Sort()
 	r.meshes.Sort()
 	r.stats.ZClamped += r.batcher.Clamped()
+	if f.drawCanvas() {
+		return
+	}
 	if !r.prepareLighting(f) {
 		return
 	}

@@ -27,6 +27,10 @@ What the browser build (`GOOS=js GOARCH=wasm`, `platform/web` + `gpu/webgl2`) su
 | Player profile, saves | works | `localStorage`, limited to a few MB; a full store reports a write error |
 | Files outside the bundle | missing | no OS file system |
 
+## Canvas 2D fallback
+
+If WebGL 2 context creation returns null or throws, the web player and Try runtime request a 2D context on the same canvas. Check `canvas.dataset.aegoRenderer === "canvas2d"` to detect this mode. Simulation, saves, input and controls use the same WASM game. The fallback draws sprite batches, tile layers, UI, offscreen 2D views and debug segments. Point and spot lights use simplified gradients. Meshes, 3D, custom shaders, shadows, PostFX and GPU profiling require WebGL 2. A context lost after startup still uses the WebGL restoration path. Re-export older games to include this fallback.
+
 ## GPU
 
 | Feature | Web | Notes |

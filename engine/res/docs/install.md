@@ -72,7 +72,9 @@ make bootstrap && make cli
 
 ## Requirements
 
-The desktop renderer requires OpenGL 3.3 and a driver that exposes it to the application. Browser builds require WebGL2 enabled in the browser. Hardware age alone does not establish compatibility: virtual machines, remote desktops and disabled browser acceleration may not provide the required API. Check the release's OS and CPU architecture before downloading. If startup reports an OpenGL error, check the driver and graphics environment; do not assume the project is damaged.
+The desktop renderer needs OpenGL 3.3. Check your OS, CPU architecture and graphics driver before installing. Virtual machines and remote desktops can restrict graphics access.
+
+The online demo and Try it prefer WebGL 2. If the browser blocks it, they switch to **Canvas 2D** automatically. Sprites, tiles, input and the Inspector still work. Lights are simplified. Meshes, 3D, shadows and shader effects need WebGL 2. To see them, enable browser graphics acceleration and restart the browser. If both rendering modes are blocked, download the project and open it in the desktop editor.
 
 ## Native Go extensions
 

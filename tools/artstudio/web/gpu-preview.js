@@ -79,6 +79,7 @@
       canvas.classList.toggle('gpu-failed', failed);
       if (lastStatus.state === 'context-lost') message(ru() ? 'Контекст WebGL потерян; ожидается восстановление.' : 'WebGL context lost; waiting for restoration.', true);
       else if (lastStatus.error) message(lastStatus.error, true);
+      else if (lastStatus.renderer === 'Canvas 2D') message(ru() ? 'Canvas 2D · Упрощённый просмотр без шейдеров и теней' : 'Canvas 2D · Simplified preview without shaders or shadows');
       else {status.title = lastStatus.renderer || ''; message(`WebGL2 · ${ru() ? 'Готово' : 'Ready'}${mode.value === 'particles' ? ` · ${lastStatus.particlePreset || 'ParticleSystem2D'} · ${lastStatus.particles || 0} ${ru() ? 'частиц' : 'particles'}` : ''}`);}
     } catch (error) { fail(error); }
   }

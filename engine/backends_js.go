@@ -23,6 +23,9 @@ func newNativeDevice(win platform.Window, cfg Config, l *log.Logger) (gpu.Device
 	if !ok {
 		return nil, nil
 	}
+	if w, ok := win.(*web.Window); ok && !w.WebGL2().Truthy() {
+		return newCanvasDevice(w.Canvas()), nil
+	}
 	d, err := webgl2.New(s, webgl2.Options{Debug: cfg.Debug, Log: l})
 	if err != nil {
 		return nil, err

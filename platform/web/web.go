@@ -161,17 +161,33 @@ func (p *Platform) canvas() js.Value {
 	return c
 }
 
+// Privacy settings can throw a DOMException instead of returning a null context.
+func canvasContext(c js.Value, name string, options map[string]any) (ctx js.Value) {
+	defer func() {
+		if r := recover(); r != nil {
+			if _, ok := r.(js.Error); !ok {
+				panic(r)
+			}
+			ctx = js.Undefined()
+		}
+	}()
+	return c.Call("getContext", name, options)
+}
+
 func (p *Platform) CreateWindow(desc platform.WindowDesc) (platform.Window, error) {
 	if p.win != nil {
 		return nil, errs.New(errs.PlatformWindow, "only one window is supported")
 	}
 	c := p.canvas()
-	ctx := c.Call("getContext", contextName, map[string]any{
+	ctx := canvasContext(c, contextName, map[string]any{
 		"alpha": false, "antialias": false, "depth": false, "stencil": false,
 		"premultipliedAlpha": false, "preserveDrawingBuffer": false, "powerPreference": "high-performance",
 	})
 	if !ctx.Truthy() {
-		return nil, errs.New(errs.PlatformContext, "this browser has no WebGL2")
+		if !canvasContext(c, "2d", map[string]any{"alpha": false}).Truthy() {
+			return nil, errs.New(errs.PlatformContext, "browser denied both WebGL2 and Canvas 2D")
+		}
+		c.Call("setAttribute", "data-aego-renderer", "canvas2d")
 	}
 	w := &Window{p: p, canvas: c, style: c.Get("style"), ctx: ctx, cursor: 255}
 	c.Set("tabIndex", 0)

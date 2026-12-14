@@ -107,3 +107,10 @@ func AuxLayout(l gpu.VertexLayout) gpu.VertexLayout {
 	l.PerInstance[AuxSlot] = true
 	return l
 }
+
+// BatchAffine returns the full basis for a sorted instance in an auxiliary batch.
+func (b *Batcher) BatchAffine(i int) [4]float32 {
+	a := b.auxOut[i].Affine
+	a[0]++
+	return a
+}

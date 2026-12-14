@@ -30,7 +30,9 @@
 
     function status(b, text, error) {
         const s = b.querySelector(".try-status");
-        s.textContent = text;
+        const limited = !error && b.querySelector('canvas[data-aego-renderer="canvas2d"]');
+        s.textContent = limited ? t("Canvas 2D · Simplified view. Meshes, 3D and shader effects require WebGL 2. ",
+            "Canvas 2D · Упрощённый режим. Для мешей, 3D и шейдерных эффектов нужен WebGL 2. ") + text : text;
         s.classList.toggle("error", !!error);
     }
 

@@ -301,3 +301,15 @@ func Layout() gpu.VertexLayout {
 		Strides: [gpu.MaxVertexSlots]uint16{VertexStride},
 	}
 }
+
+// Segments borrows the line pairs of a space until the next submission or reset.
+func (d *Draw) Segments(s Space) []Vertex {
+	switch s {
+	case Screen:
+		return d.screen
+	case Overlay:
+		return d.overlay
+	default:
+		return d.world
+	}
+}

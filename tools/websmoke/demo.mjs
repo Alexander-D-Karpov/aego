@@ -1,3 +1,4 @@
+import { canvasFallback } from "./canvas-fallback.mjs";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -221,6 +222,7 @@ try {
     await touchPad();
     await frameLimit();
     await pixelRatio();
+    await canvasFallback(browser, base);
 } catch (e) {
     fail(e.message);
 } finally {

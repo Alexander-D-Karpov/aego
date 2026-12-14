@@ -39,6 +39,16 @@
     globalThis.aegoFail = fail;
     globalThis.aegoStarted = function () {
         window.aegoBoot = Math.round(performance.now() - started);
+        if (canvas.dataset.aegoRenderer === "canvas2d") {
+            const note = document.createElement("div");
+            note.setAttribute("role", "status");
+            note.style.cssText = "position:fixed;left:8px;top:8px;max-width:65%;padding:4px 8px;border-radius:4px;color:white;background:#101722da;pointer-events:none;font-size:12px";
+            note.textContent = navigator.language.startsWith("ru")
+                ? "Canvas 2D · Упрощённая графика без WebGL 2"
+                : "Canvas 2D · Simplified graphics without WebGL 2";
+            document.body.appendChild(note);
+            setTimeout(() => note.remove(), 4500);
+        }
         loader.classList.add("done");
         setTimeout(() => {
             if (errorBox.hidden) loader.remove();
