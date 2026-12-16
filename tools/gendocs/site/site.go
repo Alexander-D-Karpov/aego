@@ -103,36 +103,35 @@ type Report struct {
 }
 
 type layoutData struct {
-	AssetV       string
-	BuildID      string
-	DocsVersion  string
-	Background   template.CSS
-	LightBack    template.CSS
-	CSS          template.CSS
-	Root         string
-	Title        string
-	PageTitle    string
-	Description  string
-	Site         string
-	Playground   bool
-	Studio       bool
-	StudioURL    string
-	StudioGuides bool
-	PlayVersion  string
-	TryVersion   string
-	PlaySize     int64
-	TrySize      int64
-	PlayGzip     int64
-	TryGzip      int64
-	Repo         string
-	Demo         bool
-	Home         bool
-	Lang         string
-	Nav          template.HTML
-	Content      template.HTML
-	Toc          template.HTML
-	Pager        template.HTML
-	Footer       template.HTML
+	AssetV      string
+	BuildID     string
+	DocsVersion string
+	Background  template.CSS
+	LightBack   template.CSS
+	CSS         template.CSS
+	Root        string
+	Title       string
+	PageTitle   string
+	Description string
+	Site        string
+	Playground  bool
+	Studio      bool
+	StudioURL   string
+	PlayVersion string
+	TryVersion  string
+	PlaySize    int64
+	TrySize     int64
+	PlayGzip    int64
+	TryGzip     int64
+	Repo        string
+	Demo        bool
+	Home        bool
+	Lang        string
+	Nav         template.HTML
+	Content     template.HTML
+	Toc         template.HTML
+	Pager       template.HTML
+	Footer      template.HTML
 	// Markdown is the page's Markdown copy, for rel="alternate".
 	Markdown string
 	// T translates the layout's own text; Search is the search index; HrefEN and HrefRU are the page in both languages, Alt the other one.
@@ -1234,34 +1233,33 @@ func (b *builder) emit(rel, title, current, content string, e *Entry) error {
 		return `<div class="table-scroll" role="region" tabindex="0" aria-label="` + esc(b.tr("Data table")) + `">` + table + `</div>`
 	})
 	data := layoutData{
-		AssetV:       b.assetV,
-		BuildID:      b.buildID,
-		DocsVersion:  b.docsVersion(),
-		Background:   template.CSS(pageBackground()),
-		LightBack:    template.CSS(pageBackgroundLight()),
-		CSS:          template.CSS(strings.ReplaceAll(b.css, "url(fonts/", "url("+root+"assets/fonts/")),
-		Root:         root,
-		Title:        title,
-		PageTitle:    title + " · " + b.exp.Title,
-		Description:  b.tr(homeLead),
-		Site:         b.exp.Title,
-		Playground:   b.opt.Playground,
-		Studio:       b.opt.Studio || b.opt.StudioURL != "",
-		StudioURL:    b.opt.StudioURL,
-		StudioGuides: b.opt.StudioGuides,
-		PlayVersion:  b.opt.PlayVersion,
-		TryVersion:   b.opt.TryVersion,
-		PlaySize:     fileSize(filepath.Join(b.out, "play", "aego.wasm")),
-		TrySize:      fileSize(filepath.Join(b.out, "try", "aego-docs.wasm")),
-		PlayGzip:     fileSize(filepath.Join(b.out, "play", "aego.wasm.gz")),
-		TryGzip:      fileSize(filepath.Join(b.out, "try", "aego-docs.wasm.gz")),
-		Repo:         b.opt.Repo,
-		Demo:         b.opt.Demo,
-		Home:         current == "",
-		Lang:         b.pageLang(),
-		Nav:          template.HTML(b.nav(root, current)),
-		Content:      template.HTML(content),
-		Footer:       template.HTML(b.footer(e, root)),
+		AssetV:      b.assetV,
+		BuildID:     b.buildID,
+		DocsVersion: b.docsVersion(),
+		Background:  template.CSS(pageBackground()),
+		LightBack:   template.CSS(pageBackgroundLight()),
+		CSS:         template.CSS(strings.ReplaceAll(b.css, "url(fonts/", "url("+root+"assets/fonts/")),
+		Root:        root,
+		Title:       title,
+		PageTitle:   title + " · " + b.exp.Title,
+		Description: b.tr(homeLead),
+		Site:        b.exp.Title,
+		Playground:  b.opt.Playground,
+		Studio:      b.opt.Studio || b.opt.StudioURL != "",
+		StudioURL:   b.opt.StudioURL,
+		PlayVersion: b.opt.PlayVersion,
+		TryVersion:  b.opt.TryVersion,
+		PlaySize:    fileSize(filepath.Join(b.out, "play", "aego.wasm")),
+		TrySize:     fileSize(filepath.Join(b.out, "try", "aego-docs.wasm")),
+		PlayGzip:    fileSize(filepath.Join(b.out, "play", "aego.wasm.gz")),
+		TryGzip:     fileSize(filepath.Join(b.out, "try", "aego-docs.wasm.gz")),
+		Repo:        b.opt.Repo,
+		Demo:        b.opt.Demo,
+		Home:        current == "",
+		Lang:        b.pageLang(),
+		Nav:         template.HTML(b.nav(root, current)),
+		Content:     template.HTML(content),
+		Footer:      template.HTML(b.footer(e, root)),
 	}
 	data.T = b.tr
 	data.Search = b.langPath("search.json")

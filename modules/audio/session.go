@@ -8,6 +8,7 @@ import (
 
 	"aego/asset"
 	"aego/audio/mix"
+	"aego/contracts/persistence"
 	"aego/core/ids"
 	"aego/engine/module"
 	"aego/schema"
@@ -83,6 +84,7 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 	}
 	s := NewService(m, ctx.Scene, ctx.World)
 	ctx.World.SetService(ServiceID, s)
+	ctx.World.SetView(persistence.PortalMusicID, s)
 	if s.hub != nil {
 		s.hub.Probe(typeSound, s.alive)
 	}
@@ -103,6 +105,7 @@ func (m *Module) DetachWorld(ctx *module.AttachContext) {
 			m.worlds = slices.DeleteFunc(m.worlds, func(x *Service) bool { return x == s })
 		}
 		ctx.World.RemoveService(ServiceID)
+		ctx.World.RemoveService(persistence.PortalMusicID)
 	}
 	ctx.World.RemoveService(MixerID)
 }

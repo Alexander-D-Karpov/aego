@@ -143,6 +143,7 @@ class NginxFixture(unittest.TestCase):
         docs = replace_once(docs, '    listen 80;\n', f'    listen 127.0.0.1:{args.docs_port};\n')
         site = cls.root / "site"
         write_file(site / "asset-studio/ru/first-sprite/index.html", b"pinned lesson")
+        write_file(site / "asset-studio/ru/guide/basics/index.html", b"manual")
         docs = replace_once(docs, '/usr/share/nginx/html', str(site))
         cls.docs = args.docs_port
         docs_dir = cls.root / "docs"
@@ -237,22 +238,28 @@ class NginxFixture(unittest.TestCase):
                 self.assertIn("frame-ancestors 'none'", policy)
                 self.assertNotIn("'unsafe-inline'", policy)
 
+    def test_edge_retires_lesson_bookmarks(self):
+        for page in ("ru/first-sprite/", "en/animation", "ru/export/index.html"):
+            status, headers, _ = self.request(self.docs_edge, "/asset-studio/" + page)
+            self.assertEqual(status, 302)
+            self.assertEqual(headers["Location"], "https://aeditor.akarpov.ru/")
+
     def test_docs_guide_csp(self):
         for port in (self.docs, self.docs_edge):
             with self.subTest(port=port):
-                status, headers, body = self.request(port, "/asset-studio/ru/first-sprite/")
-                self.assertEqual((status, body), (200, b"pinned lesson"))
+                status, headers, body = self.request(port, "/asset-studio/ru/guide/basics/")
+                self.assertEqual((status, body), (200, b"manual"))
                 self.assertIn("frame-src https://aeditor.akarpov.ru blob:;", headers["Content-Security-Policy"])
                 self.assertNotIn("https://aestudio.akarpov.ru", headers["Content-Security-Policy"])
                 self.assertIn("script-src 'self'", headers["Content-Security-Policy"])
                 self.assertNotIn("'unsafe-inline'", headers["Content-Security-Policy"])
 
-    def test_lesson_without_trailing_slash_redirects(self):
+    def test_manual_without_trailing_slash_redirects(self):
         for port in (self.docs, self.docs_edge):
             with self.subTest(port=port):
-                status, headers, _ = self.request(port, "/asset-studio/ru/first-sprite")
+                status, headers, _ = self.request(port, "/asset-studio/ru/guide/basics")
                 self.assertEqual(status, 301)
-                self.assertTrue(headers["Location"].endswith("/asset-studio/ru/first-sprite/"))
+                self.assertTrue(headers["Location"].endswith("/asset-studio/ru/guide/basics/"))
 
 
 if __name__ == "__main__":

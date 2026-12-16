@@ -29,7 +29,10 @@ var updateLightingRoute = flag.Bool("update-lighting-route", false, "record the 
 
 const lightingRouteFile = "testdata/platformer_lighting_route.aeinput"
 const lightingRouteFrames = 2400
-const lightingFinishTick = 1810
+const lightingFinishTick = 1811
+
+// Stop on the checkpoint before the portal changes scenes.
+func insideFinish(x float32) bool { return x >= 65.5 && x < 65.7 }
 
 // gameplayDigest excludes presentation-only lighting nodes and rendering caches.
 func gameplayDigest(pf *platformer) uint64 {
@@ -118,7 +121,8 @@ func recordLightingRoute(t *testing.T) []byte {
 			g := waypoints[phase]
 			tolerance := float32(.5)
 			if phase == len(waypoints)-1 {
-				tolerance = .1
+				// Brake inside the checkpoint before entering the portal.
+				tolerance = 1.52
 			}
 			if mathx.Abs(p.X-g.x) < tolerance && m.Grounded && p.Y <= g.y+.13 {
 				phase++
@@ -155,7 +159,7 @@ func recordLightingRoute(t *testing.T) []byte {
 		}
 	}
 	pf.noFaults(t)
-	if p := pf.app.Scene.WorldPosition(pf.player); p.X < 66.5 || phase != len(waypoints) {
+	if p := pf.app.Scene.WorldPosition(pf.player); !insideFinish(p.X) || phase != len(waypoints) {
 		t.Fatalf("full lighting route did not reach Finish: phase=%d position=%v stats=%+v", phase, p, gameplay.Of(pf.app.Engine.MainWorld()).Stats())
 	}
 	t.Logf("full route gameplay stats: %+v", gameplay.Of(pf.app.Engine.MainWorld()).Stats())
@@ -248,7 +252,7 @@ func TestPlatformerLightingRoutePreservesGameplay(t *testing.T) {
 		if !ok || len(hits) < 2 || hits[len(hits)-1].point != s.ID(finish) {
 			t.Fatalf("lighting=%v did not actually activate intermediate checkpoints and Finish: %+v", enabled, hits)
 		}
-		if p := pf.app.Scene.WorldPosition(pf.player); p.X < 66.5 || !pf.motion().Grounded {
+		if p := pf.app.Scene.WorldPosition(pf.player); !insideFinish(p.X) || !pf.motion().Grounded {
 			t.Fatalf("lighting enabled=%v route missed Finish: %v", enabled, p)
 		}
 		if stats := gameplay.Of(pf.app.Engine.MainWorld()).Stats(); stats.Respawns != 0 {

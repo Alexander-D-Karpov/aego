@@ -24,6 +24,13 @@ type Host interface {
 	LoadScene(scene ids.AssetID) error
 }
 
+// PortalMusic holds the active loop across synchronous world replacement.
+type PortalMusic interface {
+	HoldPortalMusic() func(destination *engine.World)
+}
+
+const PortalMusicID = "portal.music"
+
 type Section interface {
 	Version() int
 	Save(w *engine.World, out *save.Writer) error

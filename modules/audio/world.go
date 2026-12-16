@@ -126,19 +126,21 @@ type playReq struct {
 }
 
 type Service struct {
-	m       *Module
-	scene   *scene.Scene
-	world   *engine.World
-	hub     signals.Hub
-	rng     *rng.Source
-	recs    []voiceRec
-	zones   []zoneState
-	cool    []coolEntry
-	pending []scene.NodeHandle
-	worldG  [busCount]float32
-	fades   [busCount]float32
-	music   mix.VoiceID
-	listen  mathx.Vec2
+	m              *Module
+	scene          *scene.Scene
+	world          *engine.World
+	hub            signals.Hub
+	rng            *rng.Source
+	recs           []voiceRec
+	zones          []zoneState
+	cool           []coolEntry
+	pending        []scene.NodeHandle
+	worldG         [busCount]float32
+	fades          [busCount]float32
+	music          mix.VoiceID
+	musicClip      ids.AssetID
+	inheritedMusic bool
+	listen         mathx.Vec2
 	// listenerNode is zero when the last update used the camera or default-position fallback.
 	listenerNode scene.NodeHandle
 	time         float64
@@ -505,11 +507,52 @@ func (s *Service) allow(id ids.AssetID, ev *Event) bool {
 	}
 }
 
+func (s *Service) CurrentMusic() Sound {
+	return soundFor(s.music)
+}
+
+// HoldPortalMusic keeps the mixer voice and stream feeder alive while the scene detaches.
+func (s *Service) HoldPortalMusic() func(*engine.World) {
+	i := s.find(s.music)
+	if i < 0 || s.recs[i].stopped {
+		return nil
+	}
+	rec, clip := s.recs[i], s.musicClip
+	s.recs = slices.Delete(s.recs, i, i+1)
+	s.music = mix.VoiceID{}
+	return func(w *engine.World) {
+		if !rec.id.Valid() {
+			return
+		}
+		defer func() { rec.id = mix.VoiceID{} }()
+		dst := Of(w)
+		if dst == nil || dst.m != s.m || dst.music.Valid() {
+			if mx := s.mixer(); mx != nil {
+				mx.Stop(rec.id, OwnerFade)
+			}
+			s.finish(&rec, false)
+			return
+		}
+		dst.born++
+		rec.born = dst.born
+		dst.recs = append(dst.recs, rec)
+		dst.music, dst.musicClip = rec.id, clip
+		dst.inheritedMusic = dst != s
+	}
+}
+
 func (s *Service) Music(clip ids.AssetID, fade float32) Sound {
+	if s.inheritedMusic {
+		s.inheritedMusic = false
+		if i := s.find(s.music); i >= 0 && !s.recs[i].stopped && s.musicClip == clip {
+			return s.CurrentMusic()
+		}
+	}
 	s.StopMusic(fade)
 	r := playReq{clip: clip, volume: 1, pitch: 1, bus: int(BusMusic), loop: true, fade: fade, prio: musicPriority, music: true}
 	snd := s.start(&r)
 	s.music = snd.voice()
+	s.musicClip = clip
 	return snd
 }
 

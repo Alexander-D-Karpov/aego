@@ -15,10 +15,9 @@ func TestGraphicComponentsUsePinnedLocalizedStudioExamples(t *testing.T) {
 		b := builder{lang: lang, opt: Options{StudioURL: base}}
 		for id, lesson := range lessons {
 			got := b.componentStudioLinks(&Entry{ID: id, Component: &ComponentInfo{}}, "../")
-			for _, want := range []string{base + "examples/" + lesson + "/?lang=" + lang, base + "docs/" + lang + "/" + lesson + "/"} {
-				if !strings.Contains(got, `href="`+want+`"`) {
-					t.Errorf("%s %s missing pinned link %s: %s", lang, id, want, got)
-				}
+			want := base + "examples/" + lesson + "/?lang=" + lang
+			if !strings.Contains(got, `href="`+want+`"`) || strings.Contains(got, "/docs/") {
+				t.Errorf("%s %s unexpected Studio link: %s", lang, id, got)
 			}
 			if strings.Contains(got, "<iframe") || strings.Contains(got, "<canvas") {
 				t.Fatal("component page introduced a second editor surface")
@@ -30,7 +29,7 @@ func TestGraphicComponentsUsePinnedLocalizedStudioExamples(t *testing.T) {
 	}
 }
 
-func TestComponentStudioLinksRespectAvailableSurfacesAndIntegratedGuides(t *testing.T) {
+func TestComponentStudioLinksRespectAvailableSurfacesWithoutLessons(t *testing.T) {
 	e := &Entry{ID: "engine.SpriteRenderer", Component: &ComponentInfo{}}
 	b := builder{}
 	if b.componentStudioLinks(e, "../") != "" {
@@ -44,8 +43,8 @@ func TestComponentStudioLinksRespectAvailableSurfacesAndIntegratedGuides(t *test
 	b.opt = Options{StudioURL: "https://aeditor.akarpov.ru/r/checked/", StudioGuides: true}
 	b.lang = "ru"
 	got = b.componentStudioLinks(e, "../../")
-	if !strings.Contains(got, `href="../../asset-studio/ru/first-sprite/"`) {
-		t.Fatal("did not use integrated pinned guide", got)
+	if strings.Contains(got, "asset-studio/") || !strings.Contains(got, "/examples/first-sprite/?lang=ru") {
+		t.Fatal("expected only the editable example", got)
 	}
 	if b.componentStudioLinks(&Entry{ID: "physics.Body2D", Component: &ComponentInfo{}}, "../") != "" {
 		t.Fatal("unrelated component was given a graphic authoring link")

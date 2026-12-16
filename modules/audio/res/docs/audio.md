@@ -157,7 +157,7 @@ title: Music, pause and rewind
 ---
 # Music, pause and rewind
 
-`audio.Music(Theme, 1.5)` loops a clip on the music bus and crossfades from the music that played before; `audio.StopMusic(1)` fades it out. Music keeps playing while the game is paused.
+`audio.Music(Theme, 1.5)` loops a clip on the music bus and crossfades from the music that played before; `audio.StopMusic(1)` fades it out. Music keeps playing while the game is paused. When a portal changes scenes, the music keeps playing. If the new scene first calls `audio.Music` with the same clip, it continues from the current position. A different clip crossfades as usual.
 
 Pausing the world pauses sounds whose Pause With is `game` and leaves those with `never`; `PlayOptions.Unscaled` does the same for a single play. A sound stops with a short fade when the node that played it is destroyed.
 

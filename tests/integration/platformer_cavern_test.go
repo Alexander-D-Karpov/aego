@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"aego/core/mathx"
+	"aego/modules/audio"
 	"aego/modules/camera"
 	"aego/modules/tiles"
 	"aego/render/view"
@@ -15,8 +16,30 @@ func TestPlatformerCavernPatrolAndReturn(t *testing.T) {
 	sc := pf.app.Scene
 	entry := sc.Find(sc.Root(), "CavernPortal")
 	pf.step(35)
-	sc.SetPosition(pf.player, sc.WorldPosition(entry))
+	if sc.WorldPosition(entry).X != sc.WorldPosition(sc.Find(sc.Root(), "Finish")).X {
+		t.Fatal("portal is not aligned with Finish")
+	}
+	voice := audio.Of(pf.app.Engine.MainWorld()).CurrentMusic()
+	checkMusic := func() {
+		t.Helper()
+		s := audio.Of(pf.app.Engine.MainWorld())
+		if voice == 0 || s.CurrentMusic() != voice || !s.Playing(voice) {
+			t.Fatalf("theme changed from %v to %v", voice, s.CurrentMusic())
+		}
+	}
+	checkMusic()
+	sc.SetPosition(pf.player, mathx.V2(65.5, 2.97))
+	if err := actionsOf(t, pf).Inject(0, "Move", 1); err != nil {
+		t.Fatal(err)
+	}
+	for range 120 {
+		pf.step(1)
+		if pf.app.Scene != sc {
+			break
+		}
+	}
 	pf.step(5)
+	checkMusic()
 	sc = pf.app.Scene
 	scout := sc.Find(sc.Root(), "CavernScout")
 	agent, ok := scene.Get[tiles.NavAgent2D](sc, scout)
@@ -87,6 +110,8 @@ func TestPlatformerCavernPatrolAndReturn(t *testing.T) {
 			if pf.app.Scene.Find(pf.app.Scene.Root(), "CavernPortal").IsZero() {
 				t.Fatal("return portal did not load the first level")
 			}
+			pf.step(5)
+			checkMusic()
 			return
 		}
 	}
@@ -110,17 +135,19 @@ func TestApproachingCavernStreamsSceneryWithOnePlayer(t *testing.T) {
 	if !active || pf.app.Scene != sc {
 		t.Fatal("approach failed to load in the foundry")
 	}
-	var players, galleries int
+	var players, lamps int
 	for _, h := range sc.PreOrder() {
 		switch sc.Name(h) {
 		case "Player":
 			players++
-		case "Gallery beyond the gate":
-			galleries++
+		case "Gallery beyond the gate", "FoundryArchPoly", "FoundryCableSpline":
+			t.Fatalf("unexpected foreground at the exit: %s", sc.Name(h))
+		case "Gate lamp":
+			lamps++
 		}
 	}
-	if players != 1 || galleries != 1 {
-		t.Fatalf("players=%d galleries=%d", players, galleries)
+	if players != 1 || lamps != 1 {
+		t.Fatalf("players=%d lamps=%d", players, lamps)
 	}
 	pf.noFaults(t)
 }

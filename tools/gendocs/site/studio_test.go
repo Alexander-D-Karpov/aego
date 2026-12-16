@@ -40,7 +40,7 @@ func TestStudioIsOptionalLazyAndMustExist(t *testing.T) {
 	}
 }
 
-func TestPinnedStudioLinksUseIntegratedGuidesWithoutLocalWASM(t *testing.T) {
+func TestPinnedStudioLinksHideLessonsWithoutLocalWASM(t *testing.T) {
 	dir := t.TempDir()
 	for _, lang := range []string{"en", "ru"} {
 		path := filepath.Join(dir, "asset-studio", lang, "first-sprite")
@@ -63,11 +63,8 @@ func TestPinnedStudioLinksUseIntegratedGuidesWithoutLocalWASM(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !strings.Contains(string(b), `href="`+pinned+`editor/"`) || !strings.Contains(string(b), spec.guide) || !strings.Contains(string(b), spec.label) {
-			t.Fatalf("%s does not link pinned editor and localized guide", spec.page)
-		}
-		if !strings.Contains(string(b), `<a class="button" href="`+pinned+`editor/">`+spec.action+`</a>`) {
-			t.Fatalf("%s does not show a localized Studio launch button", spec.page)
+		if !strings.Contains(string(b), `href="`+pinned+`editor/"`) || strings.Contains(string(b), spec.guide) || strings.Contains(string(b), spec.label) || strings.Contains(string(b), spec.action) {
+			t.Fatalf("%s must link Studio in navigation without lessons or a second launch button", spec.page)
 		}
 		if strings.Contains(string(b), `href="studio/"`) || strings.Contains(string(b), `href="../studio/"`) {
 			t.Fatalf("%s links to the legacy local Studio", spec.page)

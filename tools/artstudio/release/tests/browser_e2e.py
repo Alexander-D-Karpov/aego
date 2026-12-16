@@ -636,7 +636,8 @@ def main() -> int:
                         prefix = 'ru/' if language == 'ru' else ''
                         response = reference.goto(docs+f'{prefix}ref/{component}.html')
                         assert response and response.status == 200, (language, component)
-                        assert reference.locator(f'a[href$="/asset-studio/{language}/{lesson}/"]').count() > 0, (language, component, lesson)
+                        assert reference.locator('a[href*="asset-studio/"]').count() == 0, (language, component)
+                        assert reference.locator(f'.component-studio a[href$="/examples/{lesson}/?lang={language}"]').count() == 1, (language, component, lesson)
                         assert len(reference.frames) == 1, 'Component reference must not eagerly load Studio'
                     # Resolve extensionless pager links as production nginx does so real navigation exposes broken links.
                     reference.goto(docs+f'{prefix}ref/engine.SpriteRenderer.html')
@@ -647,7 +648,7 @@ def main() -> int:
                     response = reference.goto(target, wait_until='load')
                     assert response and response.status == 200, (language, target, response.status if response else None)
                 reference.close()
-                checked('real-component-docs-link-localized-lazy-lessons')
+                checked('real-component-docs-link-localized-lazy-examples')
                 checked('real-component-docs-extensionless-navigation')
             else:
                 report['limits'].append('Standalone preview does not contain the real generated component reference pages.')

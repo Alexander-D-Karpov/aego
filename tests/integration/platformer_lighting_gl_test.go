@@ -143,7 +143,7 @@ func TestPlatformerLightingGLRoute(t *testing.T) {
 				t.Logf("%s frame=%d player=%v drawCalls=%d lights=%d shadowMasks=%d outputBytes=%d", name, frame, a.Scene.WorldPosition(pf.player), c.Stats.DrawCalls, c.Stats.SelectedLights, c.Stats.DirtyShadowMasks, c.Stats.LightingTargetBytes)
 			}
 			pf.noFaults(t)
-			if at := a.Scene.WorldPosition(pf.player); at.X < 66.5 || !pf.motion().Grounded {
+			if at := a.Scene.WorldPosition(pf.player); !insideFinish(at.X) || !pf.motion().Grounded {
 				t.Fatalf("native GPU replay missed Finish: %v", at)
 			}
 			finish := a.Scene.Find(a.Scene.Root(), "Finish")

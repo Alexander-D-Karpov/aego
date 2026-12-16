@@ -1063,18 +1063,6 @@ scene version=1 {
       rotation=0
       scale=[1, 1]
     }
-    component "engine.SpriteRenderer" version=1 {
-      sprite=asset("ae900000000000000000000000000010")
-      layer=0
-      order=1
-      tint=#facc15ff
-      origin=[0.5, 0.5]
-      size=[0.15, 2]
-      flipX=false
-      flipY=false
-      blend=premultiplied
-      filter=nearest
-    }
     component "gameplay.Checkpoint2D" version=1 {
       area=[-1, -2, 2, 4]
       priority=0
@@ -1765,7 +1753,7 @@ scene version=1 {
   }
   node "d2000000000000000000000000000002" name="CavernPortal" enabled=true layers=1 {
     transform {
-      position=[69.5, 2.6]
+      position=[66.5, 2.15]
       rotation=0
       scale=[1, 1]
     }
@@ -1775,7 +1763,7 @@ scene version=1 {
       order=2
       tint=#ffffffff
       origin=[0.5, 0.5]
-      size=[1.7, 1.7]
+      size=[2.6, 2.6]
       flipX=false
       flipY=false
       blend=premultiplied
@@ -1805,14 +1793,14 @@ scene version=1 {
       targetScene=asset("d2011000000000000000000000000001")
       targetInstance="foundry-entrance"
       bounds=[-4, -6, 8, 12]
-      loadMargin=2.5
+      loadMargin=4.3
       unloadMargin=8
       keepLoaded=false
     }
   }
   node "d2000000000000000000000000000004" name="CavernApproach" enabled=true layers=1 {
     transform {
-      position=[71.5, 0]
+      position=[66.5, 0]
       rotation=0
       scale=[1, 1]
     }
@@ -1821,31 +1809,6 @@ scene version=1 {
       instanceID="foundry-entrance"
       loadMode=streamed
       keepLoaded=false
-    }
-  }
-  node "d2000000000000000000000000000005" name="FoundryArchPoly" enabled=true layers=1 {
-    transform {
-      position=[71, -1.5]
-      rotation=0
-      scale=[1, 1]
-    }
-    component "tiles.PolygonMesh2D" version=1 {
-      vertices=[{ id=1 position=[-0.5, -0.5] uv=[0, 0] color=#ffffffff }, { id=2 position=[0.5, -0.5] uv=[1, 0] color=#ffffffff }, { id=3 position=[0.5, 0.5] uv=[1, 1] color=#ffffffff }, { id=4 position=[-0.5, 0.5] uv=[0, 1] color=#ffffffff }]
-      generateCollision=false
-      nextVertexID=5
-    }
-  }
-  node "d2000000000000000000000000000006" name="FoundryCableSpline" enabled=true layers=1 {
-    transform {
-      position=[71, -2.5]
-      rotation=0
-      scale=[1, 1]
-    }
-    component "tiles.SplineMesh2D" version=1 {
-      curve={ points=[{ position=[-1, 0] in=[-0.25, 0] out=[0.25, 0] mode=mirrored }, { position=[1, 0] in=[-0.25, 0] out=[0.25, 0] mode=mirrored }] closed=false subdivisions=16 }
-      width=0.25
-      miterLimit=2
-      generateCollision=false
     }
   }
 }

@@ -1477,13 +1477,18 @@ func (m *LevelManager) stepPortals(ctx *engine.Context, sc *scene.Scene) bool {
 		m.portalQueued = false
 		m.pendingPortal = nil
 		m.portalCooldown = 60
+		world := sourceWorld
+		if music, ok := engine.ServiceOf[persistence.PortalMusic](world, persistence.PortalMusicID); ok {
+			if resume := music.HoldPortalMusic(); resume != nil {
+				defer func() { resume(world) }()
+			}
+		}
 		if err := host.LoadScene(targetID); err != nil {
 			if eng != nil {
 				eng.Log().Log("tiles", log.Error, CodeMissingPortal+" portal destination failed to load", log.F("error", err.Error()))
 			}
 			return
 		}
-		world := sourceWorld
 		// Editor Play replaces its world when switching documents.
 		if owner, ok := host.(interface{ World() *engine.World }); ok {
 			world = owner.World()
