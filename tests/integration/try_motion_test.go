@@ -6,9 +6,11 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"aego/app/run"
 	"aego/contracts/physics2d"
@@ -213,9 +215,23 @@ func mash(t *testing.T, app *run.App, name string, keys []input.Scancode, seed i
 		}
 		platform.ApplyInput(app.Engine.Input(), platform.Event{Kind: kind, Key: input.KeyEvent{Scan: k}})
 	}
+	// A streaming barrier pumps frames without moving the player or advancing fixed time.
+	clock := app.Engine.MainWorld().Time
 	step := func(n int) {
-		for i := 0; i < n; i++ {
-			app.Engine.Step(d)
+		t.Helper()
+		target := clock.Tick() + uint64(n)
+		deadline := time.Now().Add(10 * time.Second)
+		for clock.Tick() < target {
+			before := clock.Tick()
+			if !app.Engine.Step(d) {
+				t.Fatal("game stopped during movement probe")
+			}
+			if clock.Tick() == before {
+				if time.Now().After(deadline) {
+					t.Fatalf("simulation stopped at tick %d, barrier=%v", before, clock.Barrier())
+				}
+				runtime.Gosched()
+			}
 		}
 	}
 	m, _ := scene.Get[gameplay.Motion2D](sc, player)

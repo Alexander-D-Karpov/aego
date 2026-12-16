@@ -11,7 +11,15 @@ scene version=1 {
       intensity=0.8
       range=3.5
       height=2
+      innerAngle=0.3926991
+      outerAngle=0.7853982
+      elevation=0.7853982
+      falloff=2
+      layers=-1
+      shadowCasterMask=-1
       shadows=false
+      shadowSoftness=0
+      priority=0
     }
   }
 }

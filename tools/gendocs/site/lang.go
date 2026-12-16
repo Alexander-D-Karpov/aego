@@ -49,7 +49,6 @@ var ruChrome = map[string]string{
 	"Character animation":          "Анимация персонажа",
 	"Explosion flipbook":           "Покадровый взрыв",
 	"Emission and normal channels": "Emission и normal-каналы",
-	"Export and use in Aego":       "Экспорт и использование в Aego",
 	"Functions":                    "Функции",
 	"Filter":                       "Найти среди",
 	"members of":                   "членов",
