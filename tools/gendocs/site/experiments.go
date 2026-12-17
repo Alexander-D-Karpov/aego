@@ -35,7 +35,7 @@ func (b *builder) experiments(c *strings.Builder, demo *DemoInfo) {
 		return string(data)
 	}
 	var options strings.Builder
-	for i, a := range demo.Actions {
+	for _, a := range demo.Actions {
 		trial := experiment{Toggle: a.ScriptToggle, Tool: a.Author}
 		for _, e := range a.Setup {
 			trial.Setup = append(trial.Setup, edit(e.Field, e.Value))
@@ -72,6 +72,15 @@ func (b *builder) experiments(c *strings.Builder, demo *DemoInfo) {
 		if a.ScriptToggle != nil {
 			label = b.tr("Script") + " · " + a.ScriptToggle.Script
 		}
+		title := a.Title[b.lang]
+		if title == "" {
+			title = a.Title["en"]
+		}
+		if title != "" {
+			label = title
+		} else if a.Field == "" && a.ScriptToggle == nil && a.Author == "" {
+			label = strings.ReplaceAll(a.ID, "-", " ") + " · " + label
+		}
 		var shortcuts []string
 		for _, step := range trial.Inputs {
 			if len(step.Keys) != 0 {
@@ -85,7 +94,17 @@ func (b *builder) experiments(c *strings.Builder, demo *DemoInfo) {
 		if err != nil {
 			panic(err)
 		}
-		fmt.Fprintf(&options, `<option data-action="%s" value="%s">%d. %s</option>`, esc(a.ID), esc(string(data)), i+1, esc(label))
+		kind := "action"
+		if a.Field != "" {
+			kind = "field"
+		}
+		fmt.Fprintf(&options, `<option data-action="%s" value="%s" data-kind="%s" data-featured="%t">%s</option>`, esc(a.ID), esc(string(data)), kind, title != "", esc(label))
 	}
-	fmt.Fprintf(c, `<div class="try-experiment" hidden data-warmup="%d"><div class="try-bar"><label>%s <select>%s</select></label><button type="button" class="try-run">%s</button></div><small>%s</small><output></output></div>`, warmup, b.tr("Experiment"), options.String(), b.tr("Run from start"), b.tr("Each run resets the scene and replaces your edits."))
+	fmt.Fprintf(c, `<section class="try-experiment" hidden data-warmup="%d" aria-label="%s">
+<div class="try-filters"><strong>%s</strong>`, warmup, b.tr("Experiment"), b.tr("Experiment"))
+	for _, filter := range []struct{ id, label string }{{"all", "All"}, {"featured", "Highlights"}, {"field", "Properties"}, {"action", "Actions"}} {
+		fmt.Fprintf(c, `<button type="button" data-filter="%s" aria-pressed="%t">%s</button>`, filter.id, filter.id == "all", b.tr(filter.label))
+	}
+	fmt.Fprintf(c, `</div><div class="try-choices"><button type="button" data-step="-1" aria-label="%s">‹</button><select aria-label="%s">%s</select><button type="button" data-step="1" aria-label="%s">›</button><button type="button" class="try-run">%s</button></div>
+<small>%s</small><output></output></section>`, b.tr("Previous experiment"), b.tr("Experiment"), options.String(), b.tr("Next experiment"), b.tr("Run from start"), b.tr("Each run resets the scene and replaces your edits."))
 }

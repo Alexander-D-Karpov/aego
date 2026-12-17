@@ -22,6 +22,8 @@ import (
 	"aego/engine/i18n"
 	"aego/engine/module"
 	"aego/format/aetext"
+	"aego/modules/particles"
+	particlecontrols "aego/modules/particles/editor/controls"
 	"aego/modules/physics"
 	scriptsystems "aego/modules/scripting/systems"
 	"aego/platform"
@@ -220,6 +222,11 @@ func (a *App) initPanels() error {
 		return err
 	}
 	reg.SetEditor(ctx)
+	if td, ok := a.types.Schema().ByName(particles.NameSystem); ok {
+		if err := reg.RegisterCustomID(td.ID, particlecontrols.NewInspector(td)); err != nil {
+			return err
+		}
+	}
 	ids := make([]string, len(a.man.Modules))
 	for i, m := range a.man.Modules {
 		ids[i] = m.ID

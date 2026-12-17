@@ -896,8 +896,8 @@ func (b *builder) tryBlock(c *strings.Builder, e *Entry, root string) {
 		c.WriteString(`<p class="try-caption">` + esc(b.tr("Change the example parameters and compare the result. Reset restores the initial scene.")) + `</p>` + "\n")
 	}
 	c.WriteString(`<div class="try-stage"><button type="button" class="try-start">` + b.icon(root, "play.start", "") + b.tr("Try it") + `</button><span class="try-hint">` + b.tr("Starts the scene; open the example parameters to experiment.") + `</span></div>` + "\n")
-	c.WriteString(`<div class="try-bar">` + exampleButtons + `<button type="button" class="try-download">` + b.icon(root, "file.save", "") + b.tr(openLabel) + `</button><button type="button" class="try-copy">` + b.icon(root, "edit.copy", "") + b.tr("Copy as .aescene") + `</button><button type="button" class="try-reset" disabled>` + b.icon(root, "ui.reset", "") + b.tr("Reset") + `</button>` + b.soundButton(e, root) + `<span class="try-status" role="status"></span></div>` + "\n")
 	b.experiments(c, e.Demo)
+	c.WriteString(`<div class="try-bar">` + exampleButtons + `<button type="button" class="try-download">` + b.icon(root, "file.save", "") + b.tr(openLabel) + `</button><button type="button" class="try-copy">` + b.icon(root, "edit.copy", "") + b.tr("Copy as .aescene") + `</button><button type="button" class="try-reset" disabled>` + b.icon(root, "ui.reset", "") + b.tr("Reset") + `</button>` + b.soundButton(e, root) + `<span class="try-status" role="status"></span></div>` + "\n")
 	if e.Demo != nil && len(e.Demo.AuthorTools) > 0 {
 		c.WriteString(`<div class="try-bar">`)
 		for _, tool := range e.Demo.AuthorTools {

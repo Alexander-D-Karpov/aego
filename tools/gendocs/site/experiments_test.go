@@ -43,3 +43,22 @@ func TestExperimentSelector(t *testing.T) {
 		}
 	}
 }
+
+func TestExperimentTitlesAndFilters(t *testing.T) {
+	var demo DemoInfo
+	if err := json.Unmarshal([]byte(`{"componentID":"demo.C","actions":[
+ {"id":"burst","title":{"en":"Fire <24> sparks","ru":"Залп <24> искр"},"keys":["B"],"expected":[{"observable":"demo.C.Count"}]},
+ {"id":"edit-rate","field":"demo.C.Rate","value":10,"expected":[{"observable":"demo.C.Rate"}]}
+ ]}`), &demo); err != nil {
+		t.Fatal(err)
+	}
+	for lang, title := range map[string]string{"": "Fire &lt;24&gt; sparks", "ru": "Залп &lt;24&gt; искр"} {
+		var buf strings.Builder
+		(&builder{lang: lang}).experiments(&buf, &demo)
+		for _, want := range []string{title + " · B", `data-kind="action" data-featured="true"`, `data-kind="field" data-featured="false"`, "Rate = 10"} {
+			if !strings.Contains(buf.String(), want) {
+				t.Errorf("%q missing %q in %s", lang, want, buf.String())
+			}
+		}
+	}
+}

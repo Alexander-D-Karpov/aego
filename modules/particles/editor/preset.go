@@ -16,6 +16,7 @@ import (
 	"aego/engine/i18n"
 	"aego/format/aetext"
 	"aego/modules/particles"
+	"aego/modules/particles/editor/controls"
 	"aego/platform/input"
 	"aego/scene/sceneio"
 	"aego/schema"
@@ -183,7 +184,7 @@ type presetPanel struct {
 	d                   *document.AssetDocument
 	v                   transport
 	surf                surface
-	grad                GradientEditor
+	grad                controls.GradientEditor
 	drawing             drawingPicker
 	rev                 uint64
 	generation          uint32

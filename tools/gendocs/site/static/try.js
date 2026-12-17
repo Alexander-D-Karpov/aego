@@ -155,6 +155,82 @@
         soundTimer = setInterval(() => syncSound(b), 400);
     }
 
+    function setupExperiments(b, panel) {
+        const select = panel.querySelector("select");
+        const options = [...select.options];
+        const filters = panel.querySelectorAll("[data-filter]");
+        for (const button of filters) {
+            const kind = button.dataset.filter;
+            const choices = options.filter(o => kind === "all" || o.dataset.kind === kind ||
+                (kind === "featured" && o.dataset.featured === "true"));
+            if (!choices.length || (kind !== "all" && choices.length === options.length)) {
+                button.hidden = true;
+                continue;
+            }
+            button.textContent += " · " + choices.length;
+            button.addEventListener("click", () => {
+                if (button.getAttribute("aria-pressed") === "true") return;
+                stopExperiment(b, false);
+                for (const tab of filters) tab.setAttribute("aria-pressed", String(button === tab));
+                select.replaceChildren(...choices);
+                select.selectedIndex = 0;
+                for (const step of panel.querySelectorAll("[data-step]")) step.hidden = choices.length < 2;
+            });
+        }
+        for (const step of panel.querySelectorAll("[data-step]")) {
+            step.hidden = options.length < 2;
+            step.addEventListener("click", () => {
+                select.selectedIndex = (select.selectedIndex + Number(step.dataset.step) + select.length) % select.length;
+                stopExperiment(b, false);
+            });
+        }
+        panel.querySelector(".try-run").addEventListener("click", () => runExperiment(b, panel));
+        select.addEventListener("change", () => stopExperiment(b, true));
+    }
+
+    function experimentBusy(panel, busy) {
+        for (const control of panel.querySelectorAll("select, [data-step], [data-filter]")) control.disabled = busy;
+        panel.querySelector(".try-run").textContent = busy ? t("Cancel", "Отменить") : t("Run from start", "Запустить с начала");
+    }
+
+    function reading(value) {
+        if (typeof value === "boolean") return value ? t("Yes", "Да") : t("No", "Нет");
+        if (typeof value === "string") return value || t("(empty)", "(пусто)");
+        return JSON.stringify(value, (_, v) =>
+            typeof v === "number" && !Number.isInteger(v) ? Number(v.toPrecision(7)) : v) ?? "—";
+    }
+
+    function showComparison(output, component, keys, before, after) {
+        const title = document.createElement("strong");
+        title.textContent = t("Before → After", "До → После");
+        output.replaceChildren(title);
+        for (const key of keys) {
+            const label = key.startsWith(component + ".") ? key.slice(component.length + 1) : key;
+            const row = document.createElement("span");
+            row.className = "try-reading";
+            const name = document.createElement("span");
+            name.textContent = ({
+                LiveParticles: t("Live sparks", "Живые искры"),
+                "Particles.Emitting": t("Emitting", "Выпуск частиц"),
+                "Particles.Playing": t("Playing", "Воспроизведение")
+            })[label] || label;
+            name.title = label;
+            const old = document.createElement("span");
+            const current = document.createElement("span");
+            old.textContent = reading(before[key]);
+            current.textContent = reading(after[key]);
+            old.title = JSON.stringify(before[key]) ?? "—";
+            current.title = JSON.stringify(after[key]) ?? "—";
+            if (old.title !== current.title && old.textContent === current.textContent) {
+                old.textContent = old.title;
+                current.textContent = current.title;
+            }
+            if (old.textContent !== current.textContent) current.className = "changed";
+            row.append(name, " ", old, " → ", current);
+            output.append(row);
+        }
+    }
+
     let experiment = null;
 
     function stopExperiment(b, reset) {
@@ -166,8 +242,7 @@
         if (experiment?.block !== b) return;
         cancelAnimationFrame(experiment.frame);
         experiment = null;
-        panel.querySelector("select").disabled = false;
-        panel.querySelector(".try-run").textContent = t("Run from start", "Запустить с начала");
+        experimentBusy(panel, false);
         b.querySelector(".try-stage").inert = false;
         for (const button of b.querySelectorAll("[data-tile-tool]")) button.disabled = false;
         if (reset && b === active && api) {
@@ -191,8 +266,7 @@
         const component = b.dataset.select;
         const job = {block: b, frame: 0};
         experiment = job;
-        select.disabled = true;
-        panel.querySelector(".try-run").textContent = t("Cancel", "Отменить");
+        experimentBusy(panel, true);
         output.classList.remove("error");
         output.textContent = t("Running…", "Выполняется…");
         b.querySelector(".try-stage").inert = true;
@@ -251,10 +325,7 @@
             const after = observe();
             command("control", {enabled: false});
             stopExperiment(b, false);
-            output.textContent = [t("Before → After", "До → После"), ...trial.fields.map(key => {
-                const label = key.startsWith(component + ".") ? key.slice(component.length + 1) : key;
-                return label + "   " + JSON.stringify(before[key]) + " → " + JSON.stringify(after[key]);
-            })].join("\n");
+            showComparison(output, component, trial.fields, before, after);
         } catch (error) {
             if (experiment !== job) return;
             stopExperiment(b, true);
@@ -326,7 +397,7 @@
         const hint = document.createElement("div");
         hint.className = "try-input";
         const keys = stage.closest(".try").dataset.input;
-        hint.textContent = t("Click the canvas, then use WASD / arrows", "Нажмите на сцену, затем WASD / стрелки") + (keys ? ", " + keys : "");
+        hint.textContent = t("Click the game to use the keyboard", "Нажмите на сцену для управления") + (keys ? " · " + keys : "");
         stage.appendChild(hint);
         const done = () => {
             hint.remove();
@@ -520,8 +591,7 @@
         texts.set(b, b.dataset.scene);
         b.querySelector(".try-start").addEventListener("click", () => activate(b));
         const panel = b.querySelector(".try-experiment");
-        panel?.querySelector(".try-run").addEventListener("click", () => runExperiment(b, panel));
-        panel?.querySelector("select").addEventListener("change", () => stopExperiment(b, true));
+        if (panel) setupExperiments(b, panel);
         b.querySelector(".try-reset").addEventListener("click", () => {
             if (experiment?.block === b) return stopExperiment(b, true);
             stopExperiment(b, false);

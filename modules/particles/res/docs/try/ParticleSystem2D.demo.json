@@ -4,7 +4,7 @@
   "demoID": "particles.ParticleSystem2D.fountain",
   "documentID": "particles.ParticleSystem2D",
   "scene": "particles.ParticleSystem2D/try",
-  "identity": "1b31828e4405ca3f40a571e74f0f44059e58f79b653378ec9c7ba0688ec9b943",
+  "identity": "95b5b734e7bc055318e030c0cdc53082ba88f724a79c62c6ef9251428c3d8043",
   "dependencies": [
     "ae900000000000000000000000000010",
     "ae900000000000000000000000000d00",
@@ -67,6 +67,7 @@
   "actions": [
     {
       "id": "edit-rate",
+      "title": {"en": "Thin the fountain to 10 sparks per second", "ru": "Уменьшить поток до 10 искр в секунду"},
       "field": "particles.ParticleSystem2D.Rate",
       "value": 10,
       "expected": [
@@ -84,6 +85,7 @@
     },
     {
       "id": "edit-maxparticles",
+      "title": {"en": "Limit the pool to seven sparks", "ru": "Ограничить число искр до семи"},
       "field": "particles.ParticleSystem2D.MaxParticles",
       "value": 7,
       "expected": [
@@ -347,6 +349,7 @@
     },
     {
       "id": "edit-spread",
+      "title": {"en": "Open the jet into a wide fan", "ru": "Раскрыть струю широким веером"},
       "field": "particles.ParticleSystem2D.Spread",
       "value": 4,
       "expected": [
@@ -391,6 +394,7 @@
     },
     {
       "id": "edit-gravity",
+      "title": {"en": "Reverse gravity", "ru": "Развернуть гравитацию"},
       "field": "particles.ParticleSystem2D.Gravity",
       "value": [
         0,
@@ -465,6 +469,7 @@
     },
     {
       "id": "edit-bursts",
+      "title": {"en": "Add two timed bursts", "ru": "Добавить два залпа по таймеру"},
       "field": "particles.ParticleSystem2D.Bursts",
       "value": [
         [
@@ -534,6 +539,7 @@
     },
     {
       "id": "edit-frames",
+      "title": {"en": "Animate each spark with two frames", "ru": "Чередовать два кадра на каждой искре"},
       "field": "particles.ParticleSystem2D.Frames",
       "value": [
         "ae900000000000000000000000000d00",
@@ -655,6 +661,7 @@
     },
     {
       "id": "edit-mask",
+      "title": {"en": "Emit from a sprite silhouette", "ru": "Выпускать искры по силуэту спрайта"},
       "field": "particles.ParticleSystem2D.Mask",
       "value": "ae900000000000000000000000000b02",
       "expected": [
@@ -847,6 +854,7 @@
     },
     {
       "id": "edit-space",
+      "title": {"en": "Move the nozzle with its sparks", "ru": "Переместить сопло вместе с искрами"},
       "field": "particles.ParticleSystem2D.Space",
       "value": 0,
       "expected": [
@@ -1057,6 +1065,7 @@
     },
     {
       "id": "edit-coloroverlife",
+      "title": {"en": "Change colour as sparks age", "ru": "Менять цвет искр с возрастом"},
       "field": "particles.ParticleSystem2D.ColorOverLife",
       "value": [
         {
@@ -1246,6 +1255,7 @@
     },
     {
       "id": "stop-and-clear",
+      "title": {"en": "Stop and remove every spark", "ru": "Остановить и убрать все искры"},
       "keys": [
         "X"
       ],
@@ -1265,6 +1275,7 @@
     },
     {
       "id": "drain",
+      "title": {"en": "Stop emitting and let sparks fade", "ru": "Остановить поток и дождаться затухания"},
       "keys": [
         "S"
       ],
@@ -1284,6 +1295,7 @@
     },
     {
       "id": "isolated-burst",
+      "title": {"en": "Fire a single burst of 24 sparks", "ru": "Выпустить один залп из 24 искр"},
       "inputs": [
         {
           "keys": [
@@ -1339,6 +1351,7 @@
     },
     {
       "id": "resume-emission",
+      "title": {"en": "Resume emission after a stop", "ru": "Возобновить поток после остановки"},
       "inputs": [
         {
           "keys": [
@@ -1373,6 +1386,7 @@
     },
     {
       "id": "restart-schedule",
+      "title": {"en": "Restart the fountain from the same seed", "ru": "Перезапустить фонтан с тем же seed"},
       "inputs": [
         {
           "keys": [
@@ -1407,6 +1421,7 @@
     },
     {
       "id": "clear-live-pool",
+      "title": {"en": "Clear sparks while emission continues", "ru": "Очистить искры без остановки потока"},
       "inputs": [
         {
           "keys": [
@@ -1435,6 +1450,7 @@
     },
     {
       "id": "finish-one-shot",
+      "title": {"en": "Watch one cycle finish", "ru": "Дождаться завершения одного цикла"},
       "inputs": [
         {
           "keys": [

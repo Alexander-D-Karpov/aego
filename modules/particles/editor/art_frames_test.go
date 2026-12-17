@@ -29,6 +29,7 @@ import (
 	"aego/project"
 	"aego/render/texture"
 	"aego/scene"
+	"aego/schema"
 	"aego/ui/core"
 	"aego/ui/widgets"
 )
@@ -330,9 +331,10 @@ func TestSceneParticleDrawingPickerViaUI(t *testing.T) {
 	td, _ := f.ed.Types.Schema().ByName(particles.NameSystem)
 	ui := core.New(nil)
 	f.ed.UI = ui
-	w := particleInspector{parent: inertPreview{}, td: td}
-	for i := range w.closed {
-		w.closed[i] = i != 6
+	var picker drawingPicker
+	w := desktopInspector(td, &picker)
+	for i := range w.Closed {
+		w.Closed[i] = i != 6
 	}
 	var events input.State
 	var combo, assign mathx.Rect
@@ -348,7 +350,7 @@ func TestSceneParticleDrawingPickerViaUI(t *testing.T) {
 		ui.Begin(&events, mathx.V2(800, 600), 1)
 		ui.PushCursor(core.Cursor{X: 10, Y: 12, W: 400, RowH: 18, Space: 2})
 		w.Draw(f.ed, []ids.NodeID{node}, func() {
-			if w.section == 6 {
+			if w.FieldVisible(nil, nil, &schema.FieldDescriptor{Name: "sprite"}) {
 				cur := *ui.Cursor()
 				r := cur.Next(0)
 				lw := widgets.LabelWidth(r.W)
@@ -374,8 +376,8 @@ func TestSceneParticleDrawingPickerViaUI(t *testing.T) {
 		t.Fatal("particle inspector drawing picker did not open")
 	}
 	click(mathx.V2(combo.X+20, combo.Y+combo.H+ui.Theme.Padding+ui.Theme.RowHeight+ui.Theme.Spacing+ui.Theme.RowHeight/2))
-	if w.drawing.selected != f.doc.Asset {
-		t.Fatalf("picker selected %s, want %s", w.drawing.selected, f.doc.Asset)
+	if picker.selected != f.doc.Asset {
+		t.Fatalf("picker selected %s, want %s", picker.selected, f.doc.Asset)
 	}
 	click(mathx.V2(assign.X+assign.W/2, assign.Y+assign.H/2))
 	c, _ := scene.Get[particles.ParticleSystem2D](sc, h)

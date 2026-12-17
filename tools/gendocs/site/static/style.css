@@ -366,7 +366,7 @@ table.fields tr:target td { background: var(--accent-soft); }
     position: relative; height: 560px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px;
     background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; color: var(--fg);
 }
-.try-input { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 8px 14px; border-radius: var(--radius); background: color-mix(in oklch, var(--bg) 70%, transparent); color: var(--fg); font-size: 14px; pointer-events: none; }
+.try-input { position: absolute; bottom: 8px; max-width: calc(100% - 20px); padding: 5px 10px; border-radius: var(--radius); background: color-mix(in oklch, var(--bg) 90%, transparent); color: var(--fg); font-size: 12px; pointer-events: none; }
 .try-stage canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
 .try-start { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 20px; font: inherit; font-weight: 600; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: var(--radius); cursor: pointer; }
 .try-start:hover { background: color-mix(in oklch, var(--accent) 88%, white); }
@@ -381,12 +381,31 @@ table.fields tr:target td { background: var(--accent-soft); }
 .try-bar button .ic { color: var(--fg-muted); width: 14px; height: 14px; }
 .try-bar button:hover, .try-bar a.button:hover { background: var(--bg-hover); text-decoration: none; }
 .try-bar button:disabled { opacity: 0.5; cursor: default; }
-.try-experiment { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px; }
-.try-experiment .try-bar { margin: 0 0 6px; }
-.try-experiment label { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 235px; }
-.try-experiment select { min-width: 0; flex: 1; background: var(--bg); color: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 6px; font: inherit; }
-.try-experiment small { color: var(--fg-muted); }
-.try-experiment output:not(:empty) { display: block; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 10px; font: 13px/1.6 monospace; max-height: 15em; overflow: auto; }
+.try-experiment { margin: 10px 0 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-raised); font-size: 14px; }
+.try-filters, .try-choices { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.try-filters { margin-bottom: 10px; }
+.try-filters strong { margin-right: auto; padding-right: 12px; }
+.try-experiment button, .try-experiment select { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; height: 36px; padding: 0 10px; cursor: pointer; }
+.try-experiment select { flex: 1 1 0; min-width: 0; width: 0; }
+.try-filters button { font-size: 13px; color: var(--fg-muted); border-color: transparent; background: transparent; height: 30px; }
+.try-filters button[aria-pressed=true] { background: var(--accent-soft); color: var(--link); }
+.try-choices [data-step] { font-size: 22px; line-height: 1; }
+.try-choices .try-run { font-weight: 600; padding: 0 16px; background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.try-experiment button:enabled:hover { border-color: var(--fg-muted); }
+.try-experiment :disabled { opacity: .55; cursor: wait; }
+.try-experiment small { display: block; margin-top: 6px; color: var(--fg-muted); font-size: 13px; }
+.try-experiment output:not(:empty) { display: block; overflow-wrap: anywhere; margin-top: 12px; max-height: 16em; overflow: auto; }
+.try-experiment output.error { color: var(--error); }
+.try-reading { display: block; padding: 6px 0; border-top: 1px solid var(--line); color: var(--fg-muted); font: 13px/1.5 "JetBrains Mono", monospace; }
+.try-reading span { display: inline-block; vertical-align: top; width: 26%; }
+.try-reading span:first-child { width: 38%; color: var(--fg); }
+.try-reading .changed { color: var(--link); font-weight: 600; }
+@media (max-width: 680px) {
+    .try-filters strong, .try-choices .try-run { width: 100%; }
+    .try-filters button { padding: 0 6px; }
+    .try-reading span:first-child { display: block; width: 100%; }
+    .try-reading span { width: 42%; }
+}
 .try-status { color: var(--fg-muted); }
 .try-bar .try-sound .ic { position: relative; }
 .try-bar .try-sound[data-state="on"] .ic { color: var(--accent); }

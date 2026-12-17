@@ -49,12 +49,13 @@ type FieldEdit struct {
 }
 
 type Action struct {
-	Author          string          `json:"author,omitempty"`
-	ExpectedWarning string          `json:"expectedWarning,omitempty"`
-	Setup           []FieldEdit     `json:"setup,omitempty"`
-	ID              string          `json:"id"`
-	Field           string          `json:"field,omitempty"`
-	Value           json.RawMessage `json:"value,omitempty"`
+	Title           map[string]string `json:"title,omitempty"`
+	Author          string            `json:"author,omitempty"`
+	ExpectedWarning string            `json:"expectedWarning,omitempty"`
+	Setup           []FieldEdit       `json:"setup,omitempty"`
+	ID              string            `json:"id"`
+	Field           string            `json:"field,omitempty"`
+	Value           json.RawMessage   `json:"value,omitempty"`
 	// ScriptToggle is the Inspector's attachment Enabled switch on the selected component's node, not a synthetic field on the demonstrated component.
 	ScriptToggle *ScriptToggle `json:"scriptToggle,omitempty"`
 	Expected     []Expectation `json:"expected"`

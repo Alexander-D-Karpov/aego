@@ -3,23 +3,42 @@ scene version=1 {
     transform { position=[0, 0] rotation=0 scale=[1, 1] }
     component "particles.ParticleSystem2D" version=1 {
       playOnStart=true loop=true duration=1 prewarm=0.7 seed=42
-      rate=48 maxParticles=128 shape=edge edgeA=[-2, 0] edgeB=[2, 0]
-      lifetime=[1, 1.4] speed=[3, 4.5] size=[0.15, 0.32]
-      direction=-1.57 spread=0.8
-      gravity=[0, 5] color=#ff9639ff space=world
+      rate=48 maxParticles=128 shape=edge edgeA=[-0.24, 0] edgeB=[0.24, 0]
+      lifetime=[1, 1.4] speed=[4.5, 6.6] size=[0.25, 0.48]
+      direction=-1.57 spread=1.05
+      gravity=[0, 7.5] color=#ffffffff
+      colorOverLife=[{ time=0 color=#fff7caff }, { time=0.35 color=#ffbf53ff }, { time=0.76 color=#ff6740ff }, { time=1 color=#d34365ff }]
+      sizeOverLife={ keys=[[0, 1, 0, 0, linear, auto], [1, 0.3, 0, 0, linear, auto]] }
+      alphaOverLife={ keys=[[0, 1, 0, 0, linear, auto], [0.7, 1, 0, 0, linear, auto], [1, 0, 0, 0, linear, auto]] } space=world
       sprite=asset("ae900000000000000000000000000d01")
       mask=asset("ae900000000000000000000000000d00")
       material=asset("ae900000000000000000000000000c01")
       order=2
     }
     component "engine.Script" version=1 { script "game.demo.Fountain" enabled=true {} }
-  }
-  node "aace0000000000000000000000000002" name="Nozzle" enabled=true layers=1 {
-    transform { position=[0, 0] rotation=0 scale=[1, 1] }
-    component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") size=[4.4,0.5] tint=#48657dff order=1 }
+    node "aace0000000000000000000000000002" name="Nozzle" enabled=true layers=1 {
+      transform { position=[0, 0.18] rotation=0 scale=[1, 1] }
+      component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") size=[0.86,0.38] tint=#29405bff order=0 }
+    }
+    node "aace0000000000000000000000000003" name="Foot" enabled=true layers=1 {
+      transform { position=[0, 0.39] rotation=0 scale=[1, 1] }
+      component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") size=[1.24,0.12] tint=#435d77ff order=0 }
+    }
+    node "aace0000000000000000000000000004" name="Rim" enabled=true layers=1 {
+      transform { position=[0, 0.04] rotation=0 scale=[1, 1] }
+      component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") size=[0.94,0.09] tint=#8ca8c6ff order=0 }
+    }
+    node "aace0000000000000000000000000005" name="Vent" enabled=true layers=1 {
+      transform { position=[0, 0.005] rotation=0 scale=[1, 1] }
+      component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000010") size=[0.51,0.085] tint=#ffbd54ff order=0 }
+    }
+    node "aace0000000000000000000000000006" name="Glow" enabled=true layers=1 {
+      transform { position=[0, -0.08] rotation=0 scale=[1, 1] }
+      component "engine.SpriteRenderer" version=1 { sprite=asset("ae900000000000000000000000000d00") size=[0.95,0.75] tint=#ff8d3530 order=1 }
+    }
   }
   node "aace0000000000000000000000000001" name="Camera" enabled=true layers=1 {
-    transform { position=[0, 0] rotation=0 scale=[1, 1] }
-    component "engine.Camera2D" version=1 { active=true zoom=76 viewport=[0, 0, 1, 1] mask=-1 clear=true clearColor=#17212fff }
+    transform { position=[0, -1.2] rotation=0 scale=[1, 1] }
+    component "engine.Camera2D" version=1 { active=true zoom=68 viewport=[0, 0, 1, 1] mask=-1 clear=true clearColor=#0b1423ff }
   }
 }
