@@ -1,0 +1,23 @@
+project version=1 {
+  name="Signal Station"
+  module="station"
+  mainScene=asset("14000000000000000000000000000001")
+  native=false
+  window {
+    width=1280
+    height=720
+    title="Signal Station"
+  }
+  input version=2 {
+    stack=[Gameplay]
+    action {
+      name=Jump
+      type=button
+      bind=["Key.Enter", "Pad.A"]
+    }
+    context {
+      name=Gameplay
+      actions=[Jump]
+    }
+  }
+}

@@ -1,5 +1,23 @@
 messages version=1 lang=ru {
   msg "editor.art.blank_title" { text="Рисунок без названия" }
+  msg "editor.gameui.action" {
+    text="Действие"
+  }
+  msg "editor.gameui.extension" {
+    text="Выберите путь с расширением .aeui."
+  }
+  msg "editor.gameui.need_project" {
+    text="Сначала откройте проект в режиме редактирования."
+  }
+  msg "editor.gameui.new" {
+    text="Игровой экран (.aeui)…"
+  }
+  msg "editor.gameui.screen" {
+    text="Игровой экран"
+  }
+  msg "editor.gameui.text" {
+    text="Текст"
+  }
   msg "editor.noise.seed" {
     text="Зерно (seed)"
   }

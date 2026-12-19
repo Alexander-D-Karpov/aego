@@ -1,0 +1,14 @@
+scene version=1 {
+  node "14000000000000000000000000001001" name="Camera" {
+    component "engine.Camera2D" { zoom=42 clearColor=#0f1c2eff scale=fitVirtual virtual=[960,540] active=true }
+  }
+  node "14000000000000000000000000001002" name="Console" {
+    transform { position=[0,0] scale=[1,1] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.45,0.45] tint=#4bdcc3ff }
+    component "gameui.UIRoot" { document=asset("14000000000000000000000000000002") player=-1 visible=true order=0 scale=1 }
+    component "engine.Script" version=1 { script "game.demo.Console" enabled=true {} }
+  }
+  node "14000000000000000000000000001003" name="Standby" {
+    component "gameui.UIRoot" { document=asset("14000000000000000000000000000004") player=-1 visible=true order=-1 scale=1 }
+  }
+}

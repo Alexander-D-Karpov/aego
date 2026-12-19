@@ -29,6 +29,10 @@ func controlKey(name string) (input.Scancode, bool) {
 		return input.KeyA + input.Scancode(name[0]-'A'), true
 	}
 	switch name {
+	case "Tab":
+		return input.KeyTab, true
+	case "Enter":
+		return input.KeyEnter, true
 	case "Space":
 		return input.KeySpace, true
 	case "Left":

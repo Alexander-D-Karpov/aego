@@ -24,14 +24,25 @@ func sprintf(format string, args ...any) string {
 }
 
 type parser struct {
-	lex  *lexer
-	tok  token
-	peek token
-	has  bool
+	limits       Limits
+	depth, items int
+	lex          *lexer
+	tok          token
+	peek         token
+	has          bool
 }
 
 func Parse(src []byte, name string) (*Node, error) {
-	p := &parser{lex: newLexer(src, name)}
+	return ParseLimited(src, name, Limits{})
+}
+
+// Limits bound object and value construction before recursion. Zero leaves a limit unset.
+type Limits struct {
+	MaxDepth, MaxItems int
+}
+
+func ParseLimited(src []byte, name string, limits Limits) (*Node, error) {
+	p := &parser{lex: newLexer(src, name), limits: limits}
 	if err := p.advance(); err != nil {
 		return nil, err
 	}
@@ -103,7 +114,23 @@ func (p *parser) expectPunct(s string) *Diag {
 	return p.advance()
 }
 
+func (p *parser) enter() *Diag {
+	p.items++
+	if p.limits.MaxItems > 0 && p.items > p.limits.MaxItems {
+		return p.errorf("document exceeds %d objects and values", p.limits.MaxItems)
+	}
+	if p.limits.MaxDepth > 0 && p.depth >= p.limits.MaxDepth {
+		return p.errorf("document nesting exceeds %d levels", p.limits.MaxDepth)
+	}
+	p.depth++
+	return nil
+}
+
 func (p *parser) parseObject() (*Node, *Diag) {
+	if err := p.enter(); err != nil {
+		return nil, err
+	}
+	defer func() { p.depth-- }()
 	if p.tok.kind != tokIdent {
 		return nil, p.errorf("expected object name, got %s", describe(p.tok))
 	}
@@ -174,6 +201,10 @@ func (p *parser) parseObject() (*Node, *Diag) {
 }
 
 func (p *parser) parseValue() (Value, *Diag) {
+	if err := p.enter(); err != nil {
+		return Value{}, err
+	}
+	defer func() { p.depth-- }()
 	t := p.tok
 	switch t.kind {
 	case tokInt:

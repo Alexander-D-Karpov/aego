@@ -1,0 +1,44 @@
+# Game UI acceptance / Приёмка игрового интерфейса
+
+Record the tree, command, device, backend, locale, input and observed result for each run. Keep the exported games and screenshots outside the source tree. A skipped case needs a separate run.
+
+Для каждого прогона запишите дерево Git, команду, устройство, способ отрисовки, язык, ввод и результат. Храните экспортированные игры и снимки вне дерева исходников. Пропущенные случаи проверьте отдельно.
+
+## Screen lifecycle / Жизненный цикл экрана
+
+Run from a clean checkout with the native dependencies prepared. The editor tests create temporary projects. For manual tests, copy the example with its .meta files first.
+
+Используйте чистую копию с подготовленными нативными зависимостями. Тесты редактора создают временные проекты. Перед ручной проверкой скопируйте пример вместе с файлами .meta.
+
+```sh
+make test-gameui
+go test -count=1 ./app/export -run TestScreenExportRequiresCurrentSourceGraph
+go test -race ./format/uidoc ./modules/gameui/... ./modules/input/...
+make depcheck
+make test-wasm
+```
+
+| ID | Exercise / Действие | Observe / Результат |
+|---|---|---|
+| A01 | Create a game screen in Assets, edit a button, save and reopen twice. / Создайте игровой экран, измените кнопку и дважды сохраните и откройте файл. | The same IDs, text and actions survive. / ID, текст и действия сохраняются. |
+| A02 | Run TestBranchIdentity and TestScreenDocumentLifecycle. / Проверьте копирование ветки и отмену правки. | A copy keeps its internal focus links. Removing a referenced target reports the sources. Undo restores the previous bytes. / Внутренние ссылки ведут к копиям. При удалении видны входящие ссылки. Отмена восстанавливает прежние байты. |
+| A03 | Run TestBoundedExpansion and TestStagedReloadAndIndependentRoots. / Проверьте повторное размещение и два корня. | Separate hit targets and drafts for the two owners. / У каждого игрока свои цели нажатия и черновики. |
+| A04 | Break the included source after a successful import, then introduce an include cycle. / Испортьте вложенный файл после успешного импорта, затем создайте цикл. | Release export rejects both revisions. / Экспорт с профилем release отклоняет оба варианта. |
+| A05 | Run TestGameUIScreenWorkingAssetInPlay and the staged reload tests. / Проверьте Play с несохранённым документом и перезагрузку. | Play uses the edited action. An invalid candidate preserves the previous tree. Stop releases the screen. / Play использует изменённое действие. При ошибке остаётся рабочее дерево. Stop освобождает экран. |
+| A06 | Check the platform graphs, then run the example, Try and both exports. / Проверьте зависимости, пример, Try и обе сборки. | The packaged game starts from its output directory with the checkout unavailable. / Игра запускается из каталога поставки без доступа к исходникам. |
+
+## Signal Station
+
+Open the copy of `examples/ui-coop`. In Assets open `console.aeui`. Change the left button's action to `right` and leave it unsaved. In Play focus the game and press Enter once. The marker moves right. Stop, undo and save. Reopen and verify that the original left button moves the marker back after clicking Right. Press inside a button and release outside it. The marker stays put. TestGameUIScreenAction checks the callback count and Jump input.
+
+Откройте копию `examples/ui-coop`. В списке ресурсов откройте `console.aeui`. Измените действие левой кнопки на `right` и оставьте правку несохранённой. В Play передайте фокус игре и нажмите Enter один раз. Маркер переместится вправо. Остановите игру, отмените правку и сохраните файл. Откройте его снова. После нажатия Right левая кнопка должна возвращать маркер назад. Нажмите кнопку и отпустите указатель за её пределами. Маркер должен остаться на месте. TestGameUIScreenAction проверяет число вызовов и действие Jump.
+
+Use a fresh output directory for each export. Serve the web output over loopback HTTP and run both browsers once with WebGL2 and once with WebGL2 disabled. Confirm the actual canvas context before clicking. Use the same built documentation for both Try browser passes.
+
+Для каждой сборки выберите новый каталог. Раздайте веб-сборку локально по HTTP. В обоих браузерах проверьте WebGL2 и запуск с отключённым WebGL2. До нажатия проверьте фактический контекст холста. Для обоих браузеров используйте одну сборку документации.
+
+```sh
+.cache/bin/aego export examples/ui-coop --target host --release --out "$OUT/host"
+.cache/bin/aego export examples/ui-coop --target web --release --out "$OUT/web"
+make try-experiment COMPONENT=gameui.UIRoot TRY_ENVIRONMENT=all COMPONENT_TRY_SITE="$OUT/site"
+```

@@ -1,0 +1,252 @@
+// Package editor provides the asset document view for game screens.
+package editor
+
+import (
+	"bytes"
+	"fmt"
+
+	"aego/asset"
+	"aego/core/ids"
+	"aego/core/mathx"
+	"aego/editor/core/context"
+	"aego/editor/core/document"
+	"aego/editor/core/services"
+	"aego/editor/ext"
+	"aego/engine/i18n"
+	"aego/format/aetext"
+	"aego/format/uidoc"
+	"aego/modules/gameui"
+	"aego/scene"
+	"aego/ui/core"
+	"aego/ui/widgets"
+)
+
+const handlerID = gameui.ID + ".screen"
+
+func Hook(r *ext.Registry) error {
+	if err := registerCreate(r); err != nil {
+		return err
+	}
+	if err := r.AssetDrop(string(asset.ArtUIDocument), scene.Space2D, func(sc *scene.Scene, h scene.NodeHandle, id ids.AssetID) {
+		c := scene.Add[gameui.UIRoot](sc, h)
+		*c = gameui.DefaultRoot()
+		c.Document = asset.NewRef[asset.UIDocument](id)
+	}); err != nil {
+		return err
+	}
+	return r.DocumentHandler(document.Handler{
+		ID: handlerID, Name: i18n.T("editor.gameui.screen", "Game screen"), Icon: "panel.game", Kinds: []asset.ArtifactKind{asset.ArtUIDocument}, Extensions: []string{".aeui"},
+		Capabilities: document.View | document.EditSource | document.EditMetadata | document.Preview | document.RevealSource, TextSource: true,
+		Open: func(d *document.AssetDocument) error {
+			if d.Source == nil {
+				return r.DocumentInspector()(d)
+			}
+			bindDocument(r.Editor(), d)
+			return r.DocumentView(func(doc *document.AssetDocument) func(*services.Frame, mathx.Rect) {
+				v := &screenView{ed: r.Editor(), doc: doc}
+				return v.draw
+			})(d)
+		},
+	})
+}
+
+func bindDocument(ed *context.Editor, d *document.AssetDocument) {
+	src := d.Source
+	src.ExplicitSave = true
+	src.ValidateSave = func(b []byte) error {
+		doc, err := uidoc.Parse(b, d.Path)
+		if err != nil {
+			return err
+		}
+		view := &screenView{ed: ed, doc: d, candidate: doc}
+		_, err = uidoc.Expand(d.Asset, view)
+		return err
+	}
+	b := &d.Binding
+	b.CanUndo = src.Code.CanUndo
+	b.CanRedo = src.Code.CanRedo
+	b.Dirty = src.Dirty
+	b.PreviewSource = src.Code.Bytes
+	b.PreviewRevision = src.Code.Rev
+	b.PreviewSnapshot = func() ([]byte, uint64, error) {
+		data := src.Code.Bytes()
+		return data, src.Code.Rev(), src.ValidateSave(data)
+	}
+	b.PreviewCurrent = func(rev uint64) bool {
+		return ed.Docs.AssetDocument(d.Asset) == d && d.Source == src && !src.Conflict && src.Code.Rev() == rev
+	}
+	history := func(step func() bool) error {
+		if !src.ReadOnly && !ed.Docs.InPlay() && step() {
+			return preview(ed, d)
+		}
+		return nil
+	}
+	b.Undo = func() error { return history(src.Code.Undo) }
+	b.Redo = func() error { return history(src.Code.Redo) }
+}
+
+func preview(ed *context.Editor, d *document.AssetDocument) error {
+	if d.Metadata == nil || ed.Pipeline == nil || ed.Loader == nil {
+		return nil
+	}
+	return ed.ApplyMetadataPreview(d.Asset)
+}
+
+type screenView struct {
+	ed                 *context.Editor
+	doc                *document.AssetDocument
+	selected           uidoc.ElementID
+	rev, assets        uint64
+	current, candidate *uidoc.Document
+	tpl                *uidoc.Template
+	boxes              []uidoc.Box
+	problem, errorEdit error
+	loaded             bool
+}
+
+func (v *screenView) UIDocument(id ids.AssetID) ([]byte, bool) {
+	if v.candidate != nil && id == v.doc.Asset {
+		return v.candidate.Binary(), true
+	}
+	if d := v.ed.Docs.AssetDocument(id); d != nil && d.Source != nil && d.Kind == asset.ArtUIDocument {
+		src, err := uidoc.Parse(d.Source.Code.Bytes(), d.Path)
+		if err != nil {
+			return nil, false
+		}
+		return src.Binary(), true
+	}
+	if v.ed.Loader == nil {
+		return nil, false
+	}
+	return v.ed.Loader.UIDocument(id)
+}
+
+func (v *screenView) refresh() {
+	src := v.doc.Source
+	if v.loaded && v.rev == src.Code.Rev() && v.assets == v.ed.AssetRev {
+		return
+	}
+	v.loaded, v.rev, v.assets = true, src.Code.Rev(), v.ed.AssetRev
+	v.current, v.problem = uidoc.Parse(src.Code.Bytes(), v.doc.Path)
+	if v.problem != nil {
+		return
+	}
+	v.tpl, v.problem = uidoc.Expand(v.doc.Asset, v)
+	if _, ok := v.current.Lookup(v.selected); !ok {
+		v.selected = v.current.Root
+		for _, item := range v.current.Elements {
+			if item.Kind == "button" {
+				v.selected = item.ID
+				break
+			}
+		}
+	}
+}
+
+func (v *screenView) edit(id uidoc.ElementID, field, value string) error {
+	if v.current == nil {
+		return fmt.Errorf("no valid screen")
+	}
+	n := v.current.Source()
+	for i, e := range v.current.Elements {
+		if e.ID != id {
+			continue
+		}
+		old, _ := n.Blocks[i].Field(field)
+		if old.Str == value {
+			return nil
+		}
+		n.Blocks[i].SetField(field, aetext.String(value))
+		return Apply(v.ed, v.doc, v.rev, aetext.Write(n))
+	}
+	return fmt.Errorf("element %s is no longer available", id)
+}
+
+// Apply commits one candidate against the live journal shared by the tab and automation.
+func Apply(ed *context.Editor, d *document.AssetDocument, revision uint64, data []byte) error {
+	if d == nil || d.Handler != handlerID || ed.Docs.AssetDocument(d.Asset) != d || ed.Docs.InPlay() || !d.Capabilities.Has(document.EditSource) {
+		return fmt.Errorf("cannot edit a closed or read-only screen")
+	}
+	src := d.Source
+	if src == nil || src.ReadOnly || src.Conflict || src.Code.Rev() != revision || src.ValidateSave == nil {
+		return fmt.Errorf("cannot edit a stale or conflicted screen")
+	}
+	if err := src.ValidateSave(data); err != nil {
+		return err
+	}
+	if bytes.Equal(data, src.Code.Bytes()) {
+		return nil
+	}
+	src.Code.ReplaceSnapshot(data, false)
+	return preview(ed, d)
+}
+
+func (v *screenView) draw(f *services.Frame, area mathx.Rect) {
+	ui := f.UI
+	v.refresh()
+	if v.problem != nil {
+		widgets.LabelWrapped(ui, v.problem.Error(), true)
+		return
+	}
+	th := &ui.Theme
+	canvas := area
+	canvas.H = max(0, area.H-th.RowHeight*5-6*th.Spacing)
+	size := v.current.Size
+	scale := min(canvas.W/size.X, canvas.H/size.Y)
+	ui.List().Rect(canvas, th.Background)
+	v.boxes = v.tpl.Arrange(v.boxes, canvas, scale)
+	ui.PushClip(canvas)
+	for i, w := range v.boxes {
+		if !w.Visible || w.Clip.W <= 0 || w.Clip.H <= 0 {
+			continue
+		}
+		p := &v.tpl.Items[i]
+		e := &p.Element
+		ui.PushClip(w.Clip)
+		if e.Kind == "button" {
+			ui.List().Rect(w.Bounds, th.Widget)
+		}
+		ui.TextIn(w.Bounds, e.Text, th.Text, core.AlignCenter)
+		if e.ID == v.selected && p.Document == v.doc.Asset {
+			ui.List().RectOutline(w.Bounds, th.Accent, 2)
+		}
+		ui.PopClip()
+	}
+	ui.PopClip()
+	if ui.Pressed(ui.ID("canvas"), canvas) {
+		for i := len(v.boxes) - 1; i >= 0; i-- {
+			p := &v.tpl.Items[i]
+			if p.Document == v.doc.Asset && v.boxes[i].Visible && v.boxes[i].Clip.Contains(ui.Mouse()) {
+				v.selected = p.Element.ID
+				break
+			}
+		}
+	}
+	ui.Cursor().Next(canvas.H)
+	e, ok := v.current.Lookup(v.selected)
+	if !ok {
+		return
+	}
+	widgets.Label(ui, e.Name+" · "+e.Kind+" · "+e.ID.Short())
+	if v.doc.Source.ReadOnly || v.ed.Docs.InPlay() {
+		return
+	}
+	ui.PushID(e.ID.String())
+	defer ui.PopID()
+	field := func(key, label, value string) {
+		if _, commit := widgets.TextFieldRect(ui, ui.ID(key), widgets.Field(ui, label), &value, false); commit {
+			v.errorEdit = v.edit(e.ID, key, value)
+		}
+	}
+	if e.Kind == "button" || e.Kind == "label" {
+		field("text", i18n.Tr("editor.gameui.text", "Text"), e.Text)
+	}
+	if e.Kind == "button" {
+		field("action", i18n.Tr("editor.gameui.action", "Action"), e.Action)
+	}
+	if v.errorEdit != nil {
+		widgets.LabelWrapped(ui, v.errorEdit.Error(), true)
+	} else if err := v.doc.WorkingPreview.Error; err != "" {
+		widgets.LabelWrapped(ui, err, true)
+	}
+}

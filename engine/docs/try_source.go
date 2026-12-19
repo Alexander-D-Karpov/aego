@@ -305,7 +305,7 @@ func (r *Registry) checkTrySource(s *TrySource) error {
 			continue
 		}
 		switch path.Ext(name) {
-		case ".aego", ".aescene", ".aeprefab", ".aeanim", ".aectrl", ".aedata", ".aetable", ".aemat", ".aetileset", ".aepreset", ".aeanimator", ".aemixer":
+		case ".aego", ".aescene", ".aeprefab", ".aeanim", ".aectrl", ".aedata", ".aetable", ".aemat", ".aetileset", ".aeui", ".aepreset", ".aeanimator", ".aemixer":
 			doc, err := aetext.Parse(data, name)
 			if err != nil {
 				return err

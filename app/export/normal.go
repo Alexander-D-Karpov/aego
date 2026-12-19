@@ -42,7 +42,7 @@ func (r *resolver) TextureMetadata(id ids.AssetID) (asset.TextureMetadata, bool)
 }
 
 // Compare the complete frozen dependency closure.
-func (r *resolver) verifyCurrentTexture(id ids.AssetID) error {
+func (r *resolver) verifyCurrentDependencies(id ids.AssetID) error {
 	if r.s.current == nil {
 		return nil
 	}
@@ -119,7 +119,7 @@ func checkNormalAssociations(s *Snapshot) []problems.Diagnostic {
 			case !aok || !compatible || albedo.w != target.w || albedo.h != target.h:
 				out = append(out, diag(CodeMaterial, problems.Error, "paired "+channel.name+" needs compatible semantics and the same logical canvas: "+channel.id.String(), e.Source))
 			default:
-				if err := r.verifyCurrentTexture(e.ID); err != nil {
+				if err := r.verifyCurrentDependencies(e.ID); err != nil {
 					out = append(out, diag(CodeMaterial, problems.Error, channel.name+" association is not current: "+err.Error(), e.Source))
 				}
 			}

@@ -6,6 +6,7 @@ import (
 	"aego/core/log"
 	"aego/engine"
 	"aego/engine/module"
+	"aego/scene/frame"
 )
 
 const (
@@ -113,7 +114,22 @@ func (frameSystem) Run(ctx *engine.Context) {
 		ck.Next = t.Tick() + 1
 		ck.Barrier = t.Barrier()
 	}
-	s.Frame(ctx.Input(), ck)
+	router, _ := engine.ServiceOf[inputactions.Router](ctx.World, inputactions.RouterID)
+	if router != nil {
+		var surface inputactions.Surface
+		if ctx.Engine != nil {
+			m := ctx.Engine.Metrics()
+			surface = inputactions.Surface{Width: m.PixelW, Height: m.PixelH, Density: m.Density()}
+		}
+		if runner := frame.Of(ctx); runner != nil {
+			out := runner.Output()
+			if !out.Target.IsZero() || ctx.Engine == nil {
+				surface = inputactions.Surface{Width: out.W, Height: out.H, Density: out.Scale}
+			}
+		}
+		router.BeginInput(surface)
+	}
+	s.frameInput(ctx.Input(), ck, router)
 }
 
 type tickSystem struct{}

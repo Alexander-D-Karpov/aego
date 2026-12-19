@@ -3716,6 +3716,24 @@ messages version=1 lang=en {
   msg "editor.fieldgizmo.fields" {
     text="Fields"
   }
+  msg "editor.gameui.action" {
+    text="Action"
+  }
+  msg "editor.gameui.extension" {
+    text="Choose a path ending in .aeui."
+  }
+  msg "editor.gameui.need_project" {
+    text="Open a project in edit mode first."
+  }
+  msg "editor.gameui.new" {
+    text="Game screen (.aeui)…"
+  }
+  msg "editor.gameui.screen" {
+    text="Game screen"
+  }
+  msg "editor.gameui.text" {
+    text="Text"
+  }
   msg "editor.gameview.a_key_every_formatuint_ticks" {
     text="\na key every {formatuint} ticks"
   }

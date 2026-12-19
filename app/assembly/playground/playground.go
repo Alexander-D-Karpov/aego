@@ -24,7 +24,7 @@ import (
 	"aego/script/vm"
 )
 
-func Catalog() assembly.Catalog {
+func baseCatalog() assembly.Catalog {
 	return assembly.Catalog{
 		{ID: base.CoreID, New: func(assembly.Options) module.Module { return base.Core{} }},
 		{ID: inputmod.ID, New: func(assembly.Options) module.Module { return inputmod.New() }},

@@ -1,0 +1,9 @@
+ui version=1 {
+  root=node("14200000000000000000000000000001")
+  size=[640, 360]
+  button "Standby" version=1 id=node("14200000000000000000000000000001") {
+    rect=[188, 216, 264, 42]
+    enabled=false
+    text="Offline"
+  }
+}

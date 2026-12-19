@@ -1595,6 +1595,9 @@ messages version=1 lang=en {
   msg "api.events.OnTriggerExit" {
     text="Runs when the overlap with a trigger ends."
   }
+  msg "api.events.OnUIAction" {
+    text="Receives the button action and player on the screen owner at the next fixed tick."
+  }
   msg "api.gameplay.Checkpoint2D.Reached" {
     text="Fires when a node takes this checkpoint."
   }
@@ -1705,6 +1708,12 @@ messages version=1 lang=en {
   }
   msg "api.gameplay.StateMachine.TimeIn" {
     text="Returns the seconds spent in the current state."
+  }
+  msg "api.gameui.UIRoot.Close" {
+    text="Hides the screen and releases its focus."
+  }
+  msg "api.gameui.UIRoot.Open" {
+    text="Shows the document on the next UI update."
   }
   msg "api.particles.ColorKey" {
     text="A normalized age and its straight linear color."
@@ -2866,6 +2875,9 @@ messages version=1 lang=en {
   }
   msg "docs.module.gameplay" {
     text="Gameplay"
+  }
+  msg "docs.module.gameui" {
+    text="Game UI"
   }
   msg "docs.module.particles" {
     text="Particles"
@@ -4903,6 +4915,42 @@ messages version=1 lang=en {
   }
   msg "schema.gameplay.StateMachine.time.doc" {
     text="Seconds of fixed steps spent in the current state."
+  }
+  msg "schema.gameui.UIRoot" {
+    text="UI Root"
+  }
+  msg "schema.gameui.UIRoot.doc" {
+    text="Displays a game screen and sends button actions to scripts on this node."
+  }
+  msg "schema.gameui.UIRoot.document" {
+    text="Document"
+  }
+  msg "schema.gameui.UIRoot.document.doc" {
+    text="The screen to display. Choose an imported .aeui document."
+  }
+  msg "schema.gameui.UIRoot.order" {
+    text="Order"
+  }
+  msg "schema.gameui.UIRoot.order.doc" {
+    text="Larger values draw in front and receive input first."
+  }
+  msg "schema.gameui.UIRoot.player" {
+    text="Player"
+  }
+  msg "schema.gameui.UIRoot.player.doc" {
+    text="Input owner. Use −1 for a shared screen or a slot from 0 to 3."
+  }
+  msg "schema.gameui.UIRoot.scale" {
+    text="Scale"
+  }
+  msg "schema.gameui.UIRoot.scale.doc" {
+    text="Multiplier on the fitted logical screen size."
+  }
+  msg "schema.gameui.UIRoot.visible" {
+    text="Visible"
+  }
+  msg "schema.gameui.UIRoot.visible.doc" {
+    text="Open the screen while this node is enabled."
   }
   msg "schema.noise.NoiseProfile" {
     text="Noise Profile"

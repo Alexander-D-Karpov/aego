@@ -11,6 +11,7 @@ import (
 
 	"aego/core/ids"
 	"aego/format/aetext"
+	"aego/format/uidoc"
 	"aego/gpu"
 	"aego/render/mesh"
 )
@@ -43,7 +44,7 @@ const (
 	tryArtifactsHeader   = 76
 )
 
-var tryKinds = [...]ArtifactKind{"", ArtTexture, ArtAtlasPage, ArtSpriteRegion, ArtMaterial, ArtShader, ArtTileSet, ArtData, ArtScene, ArtMesh, ArtAnim, ArtCtrl}
+var tryKinds = [...]ArtifactKind{"", ArtTexture, ArtAtlasPage, ArtSpriteRegion, ArtMaterial, ArtShader, ArtTileSet, ArtData, ArtScene, ArtMesh, ArtAnim, ArtCtrl, ArtUIDocument}
 
 func tryKindCode(kind ArtifactKind) byte {
 	for i, candidate := range tryKinds {
@@ -185,6 +186,16 @@ func (codec TryArtifactCodec) validate(bundle *TryArtifacts) error {
 							if err = require(id); err != nil {
 								break
 							}
+						}
+					}
+				}
+			case ArtUIDocument:
+				var doc *uidoc.Document
+				doc, err = uidoc.Decode(artifact.Data, entry.Name)
+				if err == nil {
+					for _, id := range doc.Dependencies {
+						if err = require(id); err != nil {
+							break
 						}
 					}
 				}

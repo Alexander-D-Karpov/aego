@@ -19,6 +19,7 @@ import (
 	"aego/modules/audio"
 	"aego/modules/camera"
 	"aego/modules/gameplay"
+	"aego/modules/gameui"
 	"aego/modules/particles"
 	"aego/modules/physics"
 	physworld "aego/modules/physics/world"
@@ -166,6 +167,12 @@ func (a *App) observeValue(sc *scene.Scene, node scene.NodeHandle, component, fi
 				}
 			}
 		}
+	case "Screen.Buttons":
+		return gameui.Of(w).Inspect(node).Buttons, nil
+	case "Screen.Front":
+		return gameui.Of(w).Inspect(node).Front, nil
+	case "Screen.Focused":
+		return gameui.Of(w).Inspect(node).Focused[0], nil
 	case "Node.X":
 		return float64(sc.WorldPosition(node).X), nil
 	case "Node.Y":

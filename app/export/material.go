@@ -121,7 +121,7 @@ func checkMaterialArtifacts(s *Snapshot) []problems.Diagnostic {
 				out = append(out, diag(CodeMaterial, problems.Error, "texture "+name+" requires emission RGB or mask semantics: "+id.String(), e.Source))
 				continue
 			}
-			if err := r.verifyCurrentTexture(id); err != nil {
+			if err := r.verifyCurrentDependencies(id); err != nil {
 				out = append(out, diag(CodeMaterial, problems.Error, "texture "+name+" is not current: "+err.Error(), e.Source))
 			}
 		}

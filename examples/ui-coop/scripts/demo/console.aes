@@ -1,0 +1,15 @@
+package demo
+
+script Console {
+    var presses int
+
+    func OnUIAction(action string, player int) {
+        presses += 1
+        if action == "left" {
+            node.SetPosition(Vec2{-2, 0})
+        }
+        if action == "right" {
+            node.SetPosition(Vec2{2, 0})
+        }
+    }
+}

@@ -2,6 +2,7 @@ package app
 
 import (
 	"aego/asset/importers/preset"
+	"aego/asset/importers/uidoc"
 	"sort"
 
 	"aego/asset/importers/artsource"
@@ -31,7 +32,7 @@ func CoreImporters() (*pipeline.ImporterRegistry, error) {
 		shaderImporter.New(),
 		shaderImporter.NewInclude(),
 		matImporter.New(),
-		tilesetImporter.New(), tilesetImporter.Stamp{},
+		tilesetImporter.New(), tilesetImporter.Stamp{}, uidoc.Importer{},
 	} {
 		if err := reg.Register(imp); err != nil {
 			return nil, err

@@ -435,6 +435,8 @@ func (l *Loader) Table(id ids.AssetID) ([]byte, bool) {
 	return l.blob(id, asset.ArtTable)
 }
 
+func (l *Loader) UIDocument(id ids.AssetID) ([]byte, bool) { return l.blob(id, asset.ArtUIDocument) }
+
 func (l *Loader) TileSet(id ids.AssetID) ([]byte, bool) {
 	return l.blob(id, asset.ArtTileSet)
 }
@@ -615,6 +617,8 @@ func (l *Loader) Preload(list ...ids.AssetID) error {
 			_, ok = l.Shader(id)
 		case asset.ArtMaterial:
 			_, ok = l.Material(id)
+		case asset.ArtUIDocument:
+			_, ok = l.UIDocument(id)
 		case asset.ArtTileSet:
 			_, ok = l.TileSet(id)
 		}
@@ -679,7 +683,7 @@ func (l *Loader) prepare(e *asset.Entry) (staged, bool, error) {
 	case asset.ArtScript:
 		return staged{id: e.ID, kind: e.Kind}, true, nil
 	case asset.ArtSpriteRegion, asset.ArtScene, asset.ArtPrefab, asset.ArtPreset, asset.ArtData, asset.ArtTable, asset.ArtAudio, asset.ArtAnim, asset.ArtCtrl,
-		asset.ArtShader, asset.ArtShaderInclude, asset.ArtMaterial, asset.ArtTileSet:
+		asset.ArtShader, asset.ArtShaderInclude, asset.ArtMaterial, asset.ArtTileSet, asset.ArtUIDocument:
 		art, ok := e.Artifact(e.Kind)
 		if !ok {
 			return staged{}, false, errs.New(errs.AssetBadArtifact, "entry has no artifact of its own kind", log.F("asset", e.ID.String()))
@@ -716,7 +720,7 @@ func (l *Loader) prepare(e *asset.Entry) (staged, bool, error) {
 // Compare mounted identities because a direct scene load can bypass a reimported dependency blob.
 func (l *Loader) sameUncachedBlob(next *asset.Entry, art asset.Artifact, size int) bool {
 	switch next.Kind {
-	case asset.ArtScene, asset.ArtPrefab, asset.ArtPreset, asset.ArtData, asset.ArtTable, asset.ArtAudio, asset.ArtAnim, asset.ArtCtrl:
+	case asset.ArtScene, asset.ArtPrefab, asset.ArtPreset, asset.ArtData, asset.ArtTable, asset.ArtAudio, asset.ArtAnim, asset.ArtCtrl, asset.ArtUIDocument:
 	default:
 		return false
 	}

@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "componentID": "gameui.UIRoot",
+  "demoID": "gameui.UIRoot.signal-station",
+  "documentID": "gameui.UIRoot",
+  "scene": "gameui.UIRoot/try",
+  "identity": "48cda58b07061d754f051d7ce3cf97e163d87514871e5de139b80f5f592bccbc",
+  "dependencies": [
+    "ae900000000000000000000000000010",
+    "14000000000000000000000000000002",
+    "14000000000000000000000000000003",
+    "14000000000000000000000000000004"
+  ],
+  "editableFields": [
+    "gameui.UIRoot.Document",
+    "gameui.UIRoot.Order",
+    "gameui.UIRoot.Player",
+    "gameui.UIRoot.Scale",
+    "gameui.UIRoot.Visible"
+  ],
+  "actions": [
+    {
+      "id": "right",
+      "title": {
+        "en": "Focus the second button and send its action",
+        "ru": "Перейти ко второй кнопке и отправить действие"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Node.X",
+          "equals": 2,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "Tab"
+          ],
+          "frames": 2
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 4
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "swap",
+      "title": {
+        "en": "Reverse the first button",
+        "ru": "Поменять направление первой кнопки"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Node.X",
+          "equals": 2,
+          "changes": true
+        }
+      ],
+      "keys": [
+        "Enter"
+      ],
+      "frames": 4,
+      "field": "gameui.UIRoot.Document",
+      "value": "14000000000000000000000000000003",
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "standby",
+      "title": {
+        "en": "Bring the standby layer forward",
+        "ru": "Вывести резервный слой вперёд"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Front",
+          "equals": false,
+          "changes": true
+        }
+      ],
+      "field": "gameui.UIRoot.Order",
+      "value": -2,
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "owner",
+      "title": {
+        "en": "Move control to player two",
+        "ru": "Передать управление второму игроку"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Focused",
+          "equals": false,
+          "changes": true
+        }
+      ],
+      "field": "gameui.UIRoot.Player",
+      "value": 1,
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "scale",
+      "title": {
+        "en": "Shrink the button area",
+        "ru": "Уменьшить кнопки"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Scale",
+          "equals": 0.75,
+          "changes": true
+        }
+      ],
+      "field": "gameui.UIRoot.Scale",
+      "value": 0.75,
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "hide",
+      "title": {
+        "en": "Start with the controls hidden",
+        "ru": "Запустить со скрытыми кнопками"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Buttons",
+          "equals": 0,
+          "changes": true
+        }
+      ],
+      "field": "gameui.UIRoot.Visible",
+      "value": false,
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "close",
+      "title": {
+        "en": "Close the active screen",
+        "ru": "Закрыть активный экран"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Buttons",
+          "equals": 0,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Method.Count:Close",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "keys": [
+        "H"
+      ],
+      "frames": 4,
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "open",
+      "title": {
+        "en": "Show a hidden screen",
+        "ru": "Открыть скрытый экран"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Buttons",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Method.Count:Open",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "setup": [
+        {
+          "field": "gameui.UIRoot.Visible",
+          "value": false
+        }
+      ],
+      "keys": [
+        "S"
+      ],
+      "frames": 4,
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    }
+  ],
+  "reset": "reset",
+  "languages": {
+    "en": {
+      "title": "Route a signal with two buttons",
+      "description": "The amber outline follows keyboard focus. The teal marker moves when the screen sends an action to the scene.",
+      "input": "Click Right, then press Tab and Enter to return. H hides the controls and reveals the standby panel. S opens them again. Choose the reverse document to swap directions, or assign Player 1 to reserve input for the second player."
+    },
+    "ru": {
+      "title": "Переключение сигнала двумя кнопками",
+      "description": "Жёлтая рамка показывает фокус клавиатуры. Бирюзовый маркер перемещается, когда экран отправляет действие в сцену.",
+      "input": "Нажмите Right, затем Tab и Enter, чтобы вернуться. H скроет кнопки и покажет резервную панель. S вернёт управление. Выберите документ reverse для смены направлений или назначьте игрока 1, чтобы передать управление второму игроку."
+    }
+  },
+  "environments": {
+    "native": {
+      "mode": "runtime"
+    },
+    "chromium": {
+      "mode": "runtime"
+    },
+    "firefox": {
+      "mode": "runtime"
+    }
+  }
+}

@@ -197,3 +197,20 @@ func (m *mask) take(a *Action, pads uint8, owner int8) {
 		}
 	}
 }
+
+// Negative ownership distinguishes routing from numbered action contexts.
+func (m *mask) Key(k raw.Scancode) {
+	if int(k) < len(m.keys) {
+		m.keys[k] = -1
+	}
+}
+func (m *mask) Mouse(b raw.Button) {
+	if int(b) < len(m.mouse) {
+		m.mouse[b] = -1
+	}
+}
+func (m *mask) Pad(slot int, b raw.PadButton) {
+	if uint(slot) < uint(len(m.pbtn)) && int(b) < len(m.pbtn[slot]) {
+		m.pbtn[slot][b] = -1
+	}
+}

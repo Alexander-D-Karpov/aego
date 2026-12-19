@@ -96,6 +96,7 @@ Guides
     CPU particle effects -> particles.html
     Settings -> settings.html
     Tilemaps, levels and navigation -> tiles.html
+    Game screens and button actions -> game-screens.html
     Noise fields -> noise.html
       Field transects -> noise/field.html
       Two chunks at one boundary -> noise/chunks.html
@@ -223,6 +224,8 @@ Reference
       Streaming Area 2D -> ref/tiles.StreamingArea2D.html
       Tilemap 2D -> ref/tiles.Tilemap2D.html
       Tilemap Collider 2D -> ref/tiles.TilemapCollider2D.html
+    Game UI -> ref/module/gameui.html
+      UI Root -> ref/gameui.UIRoot.html
     Gameplay -> ref/module/gameplay.html
       Checkpoint 2D -> ref/gameplay.Checkpoint2D.html
       Health -> ref/gameplay.Health.html

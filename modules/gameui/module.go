@@ -1,0 +1,143 @@
+// Package gameui binds retained screens to the scene and the world's input and render phases.
+package gameui
+
+import (
+	"fmt"
+	"math"
+
+	"aego/asset"
+	"aego/contracts/inputactions"
+	"aego/contracts/scriptevents"
+	"aego/core/log"
+	"aego/engine"
+	"aego/engine/module"
+	"aego/engine/problems"
+	"aego/format/uidoc"
+	"aego/scene/frame"
+	"aego/schema"
+	"aego/script/abi"
+	"aego/script/bind"
+)
+
+const (
+	ID           = "gameui"
+	NameRoot     = ID + ".UIRoot"
+	ServiceID    = ID + ".host"
+	SystemDraw   = ID + ".draw"
+	CodeDocument = "GUI001"
+)
+
+type UIRoot struct {
+	Document asset.Ref[asset.UIDocument] `aego:"document,asset=uidoc"`
+	Player   int32                       `aego:"player,min=-1,max=3"`
+	Order    int32                       `aego:"order"`
+	Visible  bool                        `aego:"visible"`
+	Scale    float32                     `aego:"scale,min=0.25,max=4"`
+}
+
+func DefaultRoot() UIRoot { return UIRoot{Player: -1, Visible: true, Scale: 1} }
+
+func (r *UIRoot) validate() error {
+	if r.Player < -1 || r.Player > 3 {
+		return fmt.Errorf("player must be -1 or a slot from 0 to 3")
+	}
+	if math.IsNaN(float64(r.Scale)) || r.Scale < 0.25 || r.Scale > 4 {
+		return fmt.Errorf("screen scale must be between 0.25 and 4")
+	}
+	return nil
+}
+
+type Module struct{ action scriptevents.EventID }
+
+func New() *Module { return &Module{action: scriptevents.NoEvent} }
+
+func (*Module) Info() module.Info {
+	return module.Info{ID: ID, Version: engine.Version, Builtin: true, Requires: []string{"input", "script"}, DisplayName: "Game UI", DocsIcon: "panel.game", DocsOrder: 46, Codes: []string{CodeDocument}}
+}
+
+func (m *Module) Register(r *module.Registry) error {
+	root := module.Component[UIRoot](r, schema.Name(NameRoot),
+		schema.Doc("Displays a game screen and sends button actions to scripts on this node."),
+		schema.FieldDoc("document", "The screen to display. Choose an imported .aeui document."),
+		schema.FieldDoc("player", "Input owner. Use −1 for a shared screen or a slot from 0 to 3."),
+		schema.FieldDoc("order", "Larger values draw in front and receive input first."),
+		schema.FieldDoc("visible", "Open the screen while this node is enabled."),
+		schema.FieldDoc("scale", "Multiplier on the fitted logical screen size."),
+	).Category("Game UI").Display("UI Root").Default(DefaultRoot).Icon("panel.game").NodeIcon(25).CheckEdit((*UIRoot).validate).Validate(validateRoot).Template("UI Root", nil)
+	root.Proc0("Open", func(_ *bind.Ctx, c *UIRoot) { c.Visible = true }, bind.Doc("Open shows the document on the next UI update."))
+	root.Proc0("Close", func(_ *bind.Ctx, c *UIRoot) { c.Visible = false }, bind.Doc("Close hides the screen and releases its focus."))
+	if err := root.Err(); err != nil {
+		return err
+	}
+	r.Validator(string(asset.ArtUIDocument), checkDocument)
+	m.action = r.ScriptEvent(scriptevents.Event{Name: "OnUIAction", Params: []abi.TypeRef{abi.T(abi.String), abi.T(abi.Int)}, Names: []string{"action", "player"}, Doc: "OnUIAction receives the button action and player on the screen owner at the next fixed tick."})
+	r.System(engine.SystemDesc{ID: ID + ".actions", Phase: engine.PhaseFixedBegin, Scope: engine.ScopePlay, System: actionsSystem{}})
+	r.System(engine.SystemDesc{ID: SystemDraw, Phase: engine.PhaseRenderUI, Scope: engine.ScopePlay, Pause: engine.PauseAlways, After: []string{frame.SystemPresent}, Before: []string{frame.SystemOverlays}, System: drawSystem{}})
+	registerDocs(r)
+	return nil
+}
+
+func validateRoot(c module.ValidateContext, root *UIRoot) []problems.Diagnostic {
+	err := root.validate()
+	if err == nil {
+		if root.Document.IsZero() {
+			err = fmt.Errorf("choose an imported .aeui document for UI Root")
+		} else if resolver, ok := c.Scene.Resolver().(uidoc.Source); ok {
+			if _, ok := resolver.UIDocument(root.Document.ID); !ok {
+				err = fmt.Errorf("UI document %s is missing or has the wrong type", root.Document.ID)
+			}
+		}
+	}
+	if err == nil {
+		return nil
+	}
+	return []problems.Diagnostic{{Code: CodeDocument, Severity: problems.Error, BlocksPlay: true, Message: err.Error()}}
+}
+
+func checkDocument(c *module.AssetCheck) []problems.Diagnostic {
+	src, _ := c.Data.(uidoc.Source)
+	if _, err := uidoc.Expand(c.ID, src); err != nil {
+		return []problems.Diagnostic{{Code: CodeDocument, Severity: problems.Error, BlocksPlay: true, Subject: problems.Subject{Kind: problems.SubjectAsset, File: c.Path, Asset: c.ID}, Message: err.Error()}}
+	}
+	return nil
+}
+
+func (m *Module) AttachWorld(ctx *module.AttachContext) error {
+	if !ctx.Play || ctx.Scene == nil || ctx.World == nil {
+		return nil
+	}
+	h := &Host{scene: ctx.Scene, world: ctx.World, action: m.action}
+	if ctx.Log != nil {
+		h.log = ctx.Log.With(log.Engine)
+	}
+	ctx.World.SetView(ServiceID, h)
+	ctx.World.SetView(inputactions.RouterID, inputactions.Router(h))
+	return nil
+}
+
+func (m *Module) DetachWorld(ctx *module.AttachContext) {
+	if ctx.World == nil || !ctx.Play {
+		return
+	}
+	if h := Of(ctx.World); h != nil {
+		h.close()
+	}
+	ctx.World.RemoveService(inputactions.RouterID)
+	ctx.World.RemoveService(ServiceID)
+}
+
+func Of(w *engine.World) *Host {
+	if w == nil {
+		return nil
+	}
+	h, _ := engine.ServiceOf[*Host](w, ServiceID)
+	return h
+}
+
+type actionsSystem struct{}
+
+func (actionsSystem) Run(ctx *engine.Context) {
+	if h := Of(ctx.World); h != nil {
+		h.dispatch()
+	}
+}

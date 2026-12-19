@@ -12,6 +12,8 @@ import (
 	debugeditor "aego/modules/debug/editor"
 	"aego/modules/gameplay"
 	gameplayeditor "aego/modules/gameplay/editor"
+	"aego/modules/gameui"
+	gameuieditor "aego/modules/gameui/editor"
 	inputmod "aego/modules/input"
 	inputeditor "aego/modules/input/editor"
 	"aego/modules/particles"
@@ -34,6 +36,7 @@ func With(c assembly.Catalog) assembly.Catalog {
 		With(physics.ID, physicseditor.Hook).
 		With(camera.ID, cameraeditor.Hook).
 		With(gameplay.ID, gameplayeditor.Hook).
+		With(gameui.ID, gameuieditor.Hook).
 		With(audio.ID, audioeditor.Hook).
 		With(debug.ID, debugeditor.Hook)
 }

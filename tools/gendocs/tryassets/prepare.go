@@ -23,6 +23,7 @@ import (
 	shaderimp "aego/asset/importers/shader"
 	teximp "aego/asset/importers/texture"
 	"aego/asset/importers/tileset"
+	"aego/asset/importers/uidoc"
 	"aego/asset/pipeline"
 	"aego/asset/trybundle"
 	"aego/core/ids"
@@ -80,6 +81,9 @@ func Prepare(source string) ([]byte, error) {
 		if total > asset.MaxTryArtifactsBytes {
 			return fmt.Errorf("try source byte budget exceeded")
 		}
+		if filepath.Ext(name) == ".aeui" {
+			fmt.Fprintf(hash, "uidoc=%d;", uidoc.Importer{}.Version())
+		}
 		if filepath.Ext(name) == ".aetileset" {
 			fmt.Fprintf(hash, "tileset=%d;", tileset.Version)
 		}
@@ -100,7 +104,7 @@ func Prepare(source string) ([]byte, error) {
 		return nil, err
 	}
 	imps := pipeline.NewImporterRegistry()
-	for _, imp := range []pipeline.Importer{animclip.New(), animctrl.New(), obj.New(), atlas.Wrap(teximp.New()), matimp.New(), shaderimp.New(), shaderimp.NewInclude(), tileset.New(), datafile.NewData(), scenefile.NewScene().WithComponentDeps(tiledeps.CollectTilemapDependencies)} {
+	for _, imp := range []pipeline.Importer{animclip.New(), animctrl.New(), obj.New(), atlas.Wrap(teximp.New()), matimp.New(), shaderimp.New(), shaderimp.NewInclude(), tileset.New(), uidoc.Importer{}, datafile.NewData(), scenefile.NewScene().WithComponentDeps(tiledeps.CollectTilemapDependencies)} {
 		if err := imps.Register(imp); err != nil {
 			return nil, err
 		}

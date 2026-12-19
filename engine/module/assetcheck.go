@@ -51,7 +51,7 @@ func (d storeData) blob(id ids.AssetID, kind asset.ArtifactKind) ([]byte, bool) 
 		return nil, false
 	}
 	e, ok := idx.Lookup(id)
-	if !ok || e.Missing || e.Kind != kind {
+	if !ok || e.Missing || e.Error != "" || e.Kind != kind {
 		return nil, false
 	}
 	a, ok := e.Artifact(kind)
@@ -60,6 +60,10 @@ func (d storeData) blob(id ids.AssetID, kind asset.ArtifactKind) ([]byte, bool) 
 	}
 	data, err := d.s.Artifacts().ReadFile(a.Path)
 	return data, err == nil
+}
+
+func (d storeData) UIDocument(id ids.AssetID) ([]byte, bool) {
+	return d.blob(id, asset.ArtUIDocument)
 }
 
 func (d storeData) Data(id ids.AssetID) ([]byte, bool) {

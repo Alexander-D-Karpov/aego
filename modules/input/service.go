@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 
+	"aego/contracts/inputactions"
 	"aego/core/errs"
 	"aego/core/ids"
 	"aego/core/mathx"
@@ -278,6 +279,10 @@ func (s *Service) Contexts() []string {
 }
 
 func (s *Service) Frame(in *raw.State, ck Clock) {
+	s.frameInput(in, ck, nil)
+}
+
+func (s *Service) frameInput(in *raw.State, ck Clock, router inputactions.Router) {
 	s.in, s.clock = in, ck
 	s.frame++
 	s.fixed = false
@@ -301,15 +306,18 @@ func (s *Service) Frame(in *raw.State, ck Clock) {
 			s.activity(in)
 		}
 		for p := 0; p < s.players; p++ {
-			s.evalPlayer(p, in)
+			s.evalPlayer(p, in, router)
 		}
 	}
 	s.post()
 }
 
-func (s *Service) evalPlayer(p int, in *raw.State) {
+func (s *Service) evalPlayer(p int, in *raw.State, router inputactions.Router) {
 	s.mask = mask{}
 	r := reader{in: in, kbm: s.devs[p]&1 != 0, pads: s.devs[p] >> 1}
+	if router != nil && in != nil && !s.clock.Barrier && !s.rebind.on {
+		router.Route(p, r.kbm, r.pads, in, &s.mask)
+	}
 	n := len(s.cfg.Actions)
 	base := p * n
 	for _, ci := range s.order {
@@ -801,8 +809,11 @@ func (s *Service) Each(p int, fn func(Info)) {
 		if st.via > 0 {
 			info.Context = s.cfg.Contexts[st.via-1].Name
 		}
-		if st.blockedBy > 0 {
-			info.Blocked = s.cfg.Contexts[st.blockedBy-1].Name
+		if st.blockedBy != 0 {
+			info.Blocked = "UI"
+			if st.blockedBy > 0 {
+				info.Blocked = s.cfg.Contexts[st.blockedBy-1].Name
+			}
 			if int(st.why) < len(a.Bindings) {
 				info.Why = a.Bindings[st.why].String()
 			}

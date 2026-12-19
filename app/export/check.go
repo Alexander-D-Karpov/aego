@@ -13,6 +13,7 @@ import (
 	"aego/core/ids"
 	"aego/engine/module"
 	"aego/engine/problems"
+	"aego/modules/gameui"
 	"aego/modules/particles"
 	"aego/project"
 	"aego/render/mesh"
@@ -105,6 +106,11 @@ func Check(p *project.Project, s *Snapshot, profile string, partial bool) []prob
 	s.idx.Each(func(e *asset.Entry) {
 		if e.Missing || s.exportSkip(e) {
 			return
+		}
+		if e.Kind == asset.ArtUIDocument && profile == bundle.Release {
+			if err := (&resolver{s: s}).verifyCurrentDependencies(e.ID); err != nil {
+				out = append(out, diag(gameui.CodeDocument, problems.Error, "cannot verify the current screen: "+err.Error(), e.Source))
+			}
 		}
 		for _, d := range e.Deps {
 			if !resolves(s.idx, d) {
@@ -213,6 +219,8 @@ func (r *resolver) Scene(id ids.AssetID) ([]byte, bool) {
 func (r *resolver) Prefab(id ids.AssetID) ([]byte, bool) {
 	return r.blob(id, asset.ArtPrefab)
 }
+
+func (r *resolver) UIDocument(id ids.AssetID) ([]byte, bool) { return r.blob(id, asset.ArtUIDocument) }
 
 func (r *resolver) TileSet(id ids.AssetID) ([]byte, bool) {
 	return r.blob(id, asset.ArtTileSet)

@@ -371,11 +371,19 @@ func (r sources) Mesh(ids.AssetID) (*mesh.Mesh, bool) {
 }
 
 func (r sources) TileSet(id ids.AssetID) ([]byte, bool) {
+	return r.prepared(id, asset.ArtTileSet)
+}
+
+func (r sources) UIDocument(id ids.AssetID) ([]byte, bool) {
+	return r.prepared(id, asset.ArtUIDocument)
+}
+
+func (r sources) prepared(id ids.AssetID, kind asset.ArtifactKind) ([]byte, bool) {
 	entry, ok := r.pl.Entry(id)
 	if !ok || entry.Missing || entry.Error != "" {
 		return nil, false
 	}
-	artifact, ok := entry.Artifact(asset.ArtTileSet)
+	artifact, ok := entry.Artifact(kind)
 	if !ok {
 		return nil, false
 	}

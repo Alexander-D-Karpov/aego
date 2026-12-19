@@ -1553,6 +1553,9 @@ messages version=1 lang=ru {
   msg "api.events.OnTriggerExit" {
     text="Вызывается, когда пересечение с триггером заканчивается."
   }
+  msg "api.events.OnUIAction" {
+    text="На следующем фиксированном такте узел экрана получает действие кнопки и номер игрока."
+  }
   msg "api.gameplay.Checkpoint2D.Reached" {
     text="Срабатывает, когда узел берёт эту контрольную точку."
   }
@@ -1663,6 +1666,12 @@ messages version=1 lang=ru {
   }
   msg "api.gameplay.StateMachine.TimeIn" {
     text="Возвращает секунды, проведённые в текущем состоянии."
+  }
+  msg "api.gameui.UIRoot.Close" {
+    text="Скрывает экран и снимает фокус."
+  }
+  msg "api.gameui.UIRoot.Open" {
+    text="Показывает документ при следующем обновлении интерфейса."
   }
   msg "api.particles.ColorKey" {
     text="Нормализованный возраст и соответствующий ему линейный цвет без предварительного умножения на альфу."
@@ -2711,6 +2720,9 @@ messages version=1 lang=ru {
   msg "docs.module.gameplay" {
     text="Геймплей"
   }
+  msg "docs.module.gameui" {
+    text="Игровой интерфейс"
+  }
   msg "docs.module.particles" {
     text="Частицы"
   }
@@ -2983,6 +2995,42 @@ messages version=1 lang=ru {
   msg "enum.noise.Fractal.none" { text="Один слой" }
   msg "enum.noise.OutputRange.signed" { text="От −1 до 1" }
   msg "enum.noise.OutputRange.unit" { text="От 0 до 1" }
+  msg "schema.gameui.UIRoot" {
+    text="Корень интерфейса"
+  }
+  msg "schema.gameui.UIRoot.doc" {
+    text="Показывает игровой экран и передаёт действия кнопок скриптам этого узла."
+  }
+  msg "schema.gameui.UIRoot.document" {
+    text="Документ"
+  }
+  msg "schema.gameui.UIRoot.document.doc" {
+    text="Выберите импортированный документ .aeui для отображения на экране."
+  }
+  msg "schema.gameui.UIRoot.order" {
+    text="Порядок"
+  }
+  msg "schema.gameui.UIRoot.order.doc" {
+    text="Экраны с большим значением рисуются поверх остальных и получают ввод первыми."
+  }
+  msg "schema.gameui.UIRoot.player" {
+    text="Игрок"
+  }
+  msg "schema.gameui.UIRoot.player.doc" {
+    text="Владелец ввода. Укажите −1 для общего экрана или номер игрока от 0 до 3."
+  }
+  msg "schema.gameui.UIRoot.scale" {
+    text="Масштаб"
+  }
+  msg "schema.gameui.UIRoot.scale.doc" {
+    text="Множитель масштаба после подгонки экрана под область вывода."
+  }
+  msg "schema.gameui.UIRoot.visible" {
+    text="Видимость"
+  }
+  msg "schema.gameui.UIRoot.visible.doc" {
+    text="Показывать экран, пока узел включён."
+  }
   msg "schema.noise.NoiseProfile" { text="Профиль шума" }
   msg "schema.noise.NoiseProfile.doc" { text="Параметры детерминированного поля шума на CPU." }
   msg "schema.noise.NoiseProfile.algorithm" { text="Алгоритм" }

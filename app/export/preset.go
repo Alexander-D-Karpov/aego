@@ -75,7 +75,7 @@ func (r *resolver) checkParticleInputs(sc *scene.Scene, file string, seen map[id
 			return
 		}
 		seen[id] = true
-		if err := r.verifyCurrentTexture(id); err != nil {
+		if err := r.verifyCurrentDependencies(id); err != nil {
 			out = append(out, diag(CodeDirtySource, problems.Error, "particle texture changed since import: "+err.Error(), file))
 		}
 	}
