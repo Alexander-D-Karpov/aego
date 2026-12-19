@@ -96,7 +96,13 @@ func validateRoot(c module.ValidateContext, root *UIRoot) []problems.Diagnostic 
 
 func checkDocument(c *module.AssetCheck) []problems.Diagnostic {
 	src, _ := c.Data.(uidoc.Source)
-	if _, err := uidoc.Expand(c.ID, src); err != nil {
+	tpl, err := uidoc.Expand(c.ID, src)
+	if err == nil {
+		var fonts fontStore
+		source, _ := c.Data.(fontSource)
+		err = fonts.check(source, tpl, 0, true)
+	}
+	if err != nil {
 		return []problems.Diagnostic{{Code: CodeDocument, Severity: problems.Error, BlocksPlay: true, Subject: problems.Subject{Kind: problems.SubjectAsset, File: c.Path, Asset: c.ID}, Message: err.Error()}}
 	}
 	return nil

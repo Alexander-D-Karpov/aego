@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 
+	"aego/asset"
 	"aego/contracts/inputactions"
 	"aego/contracts/scriptevents"
 	"aego/core/handle"
@@ -13,6 +14,8 @@ import (
 	"aego/core/mathx"
 	"aego/engine"
 	"aego/format/uidoc"
+	"aego/platform"
+	"aego/render/text/shaped"
 	"aego/scene"
 	"aego/script/vm"
 	"aego/ui/draw"
@@ -24,22 +27,27 @@ const maxCommands = 256
 type slot = handle.Handle[screen]
 
 type screen struct {
-	node          scene.NodeHandle
-	id            ids.NodeID
-	seen          bool
-	root          UIRoot
-	revision      uint32
-	mounted       ids.AssetID
-	template      *uidoc.Template
-	state         []widget
-	boxes         []uidoc.Box
-	err           error
-	scale         float32
-	width, height int
+	node        scene.NodeHandle
+	id          ids.NodeID
+	seen        bool
+	root        UIRoot
+	revision    uint32
+	mounted     ids.AssetID
+	template    *uidoc.Template
+	state       []widget
+	boxes       []uidoc.Box
+	err         error
+	scale       float32
+	viewport    uidoc.Viewport
+	layoutDirty bool
 }
 
 type widget struct {
 	draft  string
+	layout *shaped.Layout
+	run    shaped.Request
+	bitmap string
+	size   mathx.Vec2
 	scroll mathx.Vec2
 }
 
@@ -63,23 +71,34 @@ type playerState struct {
 }
 
 type Host struct {
-	scene   *scene.Scene
-	world   *engine.World
-	action  scriptevents.EventID
-	log     *log.ChannelLogger
-	arena   handle.Arena[screen]
-	order   []slot
-	roots   map[scene.NodeHandle]slot
-	inputs  [4]playerState
-	surface inputactions.Surface
-	pending []command
-	args    [2]vm.Value
-	list    *draw.List
-	dirty   bool
-	full    bool
+	assets                 asset.Resolver
+	fonts                  fontStore
+	contrast               bool
+	cursor                 platform.Cursorer
+	scene                  *scene.Scene
+	world                  *engine.World
+	action                 scriptevents.EventID
+	log                    *log.ChannelLogger
+	arena                  handle.Arena[screen]
+	order                  []slot
+	roots                  map[scene.NodeHandle]slot
+	inputs                 [4]playerState
+	surface                inputactions.Surface
+	pending                []command
+	args                   [2]vm.Value
+	list                   *draw.List
+	dirty                  bool
+	full                   bool
+	outputs                [4]mathx.Rect
+	textScale, safePadding float32
 }
 
 func (h *Host) close() {
+	if h.cursor != nil {
+		h.cursor.SetCursor(platform.CursorDefault)
+		h.cursor = nil
+	}
+	h.fonts.close()
 	h.arena.Clear()
 	*h = Host{}
 }
@@ -88,6 +107,7 @@ func (h *Host) BeginInput(surface inputactions.Surface) {
 	if h.scene == nil {
 		return
 	}
+	h.assets = h.scene.Resolver()
 	h.surface = surface
 	for _, key := range h.order {
 		s, _ := h.arena.Get(key)
@@ -167,7 +187,8 @@ func (h *Host) sync(node scene.NodeHandle, root *UIRoot) {
 		return
 	}
 	src, _ := r.(uidoc.Source)
-	if s.mounted == root.Document.ID && s.template.Current(src) && r.Generation() == revision {
+	fonts, _ := r.(fontSource)
+	if s.mounted == root.Document.ID && s.template.Current(src) && h.fonts.current(fonts, s.template) && r.Generation() == revision {
 		s.revision, s.err = revision, nil
 		return
 	}
@@ -185,6 +206,9 @@ func (h *Host) sync(node scene.NodeHandle, root *UIRoot) {
 	if next == nil {
 		var err error
 		next, err = uidoc.Expand(root.Document.ID, src)
+		if err == nil {
+			err = h.fonts.check(fonts, next, revision, false)
+		}
 		if err != nil {
 			s.revision = revision
 			s.err = err
@@ -211,7 +235,7 @@ func (h *Host) replace(key slot, s *screen, next *uidoc.Template) {
 		}
 		for i, p := range s.template.Items {
 			if j, ok := byID[p.Key]; ok && next.Items[j].Element.Kind == p.Element.Kind {
-				state[j] = s.state[i]
+				state[j].draft, state[j].scroll = s.state[i].draft, s.state[i].scroll
 			}
 		}
 		for i := range h.inputs {

@@ -189,3 +189,11 @@ func (d *Document) CopyTo(id ElementID, dst *Document, parent ElementID, positio
 	}
 	return next, m, nil
 }
+
+// ResetStyle removes one local override without copying the value from the theme.
+func (d *Document) ResetStyle(id ElementID, name string) (*Document, error) {
+	if Properties[name] == 0 {
+		return nil, fmt.Errorf("unknown style property %q", name)
+	}
+	return d.Change(id, func(n *aetext.Node) { n.RemoveField(name) })
+}

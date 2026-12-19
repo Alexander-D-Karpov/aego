@@ -4,6 +4,7 @@ package editor
 import (
 	"bytes"
 	"fmt"
+	"strings"
 
 	"aego/asset"
 	"aego/core/ids"
@@ -17,7 +18,6 @@ import (
 	"aego/format/uidoc"
 	"aego/modules/gameui"
 	"aego/scene"
-	"aego/ui/core"
 	"aego/ui/widgets"
 )
 
@@ -44,6 +44,13 @@ func Hook(r *ext.Registry) error {
 			bindDocument(r.Editor(), d)
 			return r.DocumentView(func(doc *document.AssetDocument) func(*services.Frame, mathx.Rect) {
 				v := &screenView{ed: r.Editor(), doc: doc}
+				closePrevious := doc.Binding.Close
+				doc.Binding.Close = func() {
+					v.preview.Close()
+					if closePrevious != nil {
+						closePrevious()
+					}
+				}
 				return v.draw
 			})(d)
 		},
@@ -102,6 +109,10 @@ type screenView struct {
 	boxes              []uidoc.Box
 	problem, errorEdit error
 	loaded             bool
+	preview            gameui.Preview
+	editColor          mathx.Color
+	colorTarget        uidoc.ElementID
+	colorRev           uint64
 }
 
 func (v *screenView) UIDocument(id ids.AssetID) ([]byte, bool) {
@@ -190,12 +201,19 @@ func (v *screenView) draw(f *services.Frame, area mathx.Rect) {
 	}
 	th := &ui.Theme
 	canvas := area
-	canvas.H = max(0, area.H-th.RowHeight*5-6*th.Spacing)
+	canvas.H = max(0, area.H-th.RowHeight*10-11*th.Spacing)
 	size := v.current.Size
 	scale := min(canvas.W/size.X, canvas.H/size.Y)
 	ui.List().Rect(canvas, th.Background)
-	v.boxes = v.tpl.Arrange(v.boxes, canvas, scale)
 	ui.PushClip(canvas)
+	var drawErr error
+	var src asset.Resolver
+	if v.ed.Loader != nil {
+		src = v.ed.Loader
+	}
+	v.boxes, drawErr = v.preview.Draw(ui.List(), canvas, scale, v.boxes, v.tpl, v.ed.Engine, v.ed.Renderer, src)
+	var selected *uidoc.Placement
+	var fallback bool
 	for i, w := range v.boxes {
 		if !w.Visible || w.Clip.W <= 0 || w.Clip.H <= 0 {
 			continue
@@ -203,11 +221,9 @@ func (v *screenView) draw(f *services.Frame, area mathx.Rect) {
 		p := &v.tpl.Items[i]
 		e := &p.Element
 		ui.PushClip(w.Clip)
-		if e.Kind == "button" {
-			ui.List().Rect(w.Bounds, th.Widget)
-		}
-		ui.TextIn(w.Bounds, e.Text, th.Text, core.AlignCenter)
 		if e.ID == v.selected && p.Document == v.doc.Asset {
+			selected = p
+			fallback = w.PercentFallback
 			ui.List().RectOutline(w.Bounds, th.Accent, 2)
 		}
 		ui.PopClip()
@@ -228,6 +244,13 @@ func (v *screenView) draw(f *services.Frame, area mathx.Rect) {
 		return
 	}
 	widgets.Label(ui, e.Name+" · "+e.Kind+" · "+e.ID.Short())
+	switch e.Layout.Flow {
+	case "row", "column", "grid", "stack":
+		widgets.LabelWrapped(ui, i18n.Tr("editor.gameui.managed", "Layout controls child positions and distributes available space."), false)
+	}
+	if fallback {
+		widgets.LabelWrapped(ui, i18n.Tr("editor.gameui.percent", "Auto size uses the child's natural size before applying percentages."), true)
+	}
 	if v.doc.Source.ReadOnly || v.ed.Docs.InPlay() {
 		return
 	}
@@ -244,9 +267,71 @@ func (v *screenView) draw(f *services.Frame, area mathx.Rect) {
 	if e.Kind == "button" {
 		field("action", i18n.Tr("editor.gameui.action", "Action"), e.Action)
 	}
+	if selected != nil {
+		var layers []string
+		fieldName, bit, label := "fill", uidoc.Fill, i18n.Tr("editor.gameui.fill", "Fill")
+		if e.Kind == "label" {
+			fieldName, bit, label = "ink", uidoc.Ink, i18n.Tr("editor.gameui.ink", "Text color")
+		}
+		if e.Kind == "image" {
+			fieldName, bit, label = "tint", uidoc.Tint, i18n.Tr("editor.gameui.tint", "Tint")
+		}
+		local := false
+		st := selected.Style(0, func(layer string, props uidoc.Property) {
+			if props&bit == 0 {
+				return
+			}
+			switch layer {
+			case "base":
+				layers = append(layers, i18n.Tr("editor.gameui.default", "Default"))
+			case "theme":
+				layers = append(layers, i18n.Tr("editor.gameui.theme", "Theme"))
+			case "variant":
+				layers = append(layers, e.Appearance.Variant)
+			case "local":
+				local = true
+				layers = append(layers, i18n.Tr("editor.gameui.local", "Override"))
+			}
+		})
+		if v.colorTarget != e.ID || v.colorRev != v.rev {
+			v.colorTarget, v.colorRev = e.ID, v.rev
+			v.editColor = st.Fill
+			if bit == uidoc.Ink {
+				v.editColor = st.Ink
+			}
+			if bit == uidoc.Tint {
+				v.editColor = st.Tint
+			}
+		}
+		edit := widgets.ColorField(ui, ui.ID(fieldName), widgets.Field(ui, label), &v.editColor, false)
+		if edit.End {
+			v.errorEdit = v.applyStyle(e.ID, fieldName, &v.editColor)
+		}
+		widgets.Label(ui, strings.Join(layers, " → "))
+		if local && widgets.Button(ui, i18n.Tr("editor.gameui.reset", "Reset override")) {
+			v.errorEdit = v.applyStyle(e.ID, fieldName, nil)
+		}
+	}
+	if drawErr != nil {
+		widgets.LabelWrapped(ui, drawErr.Error(), true)
+	}
 	if v.errorEdit != nil {
 		widgets.LabelWrapped(ui, v.errorEdit.Error(), true)
 	} else if err := v.doc.WorkingPreview.Error; err != "" {
 		widgets.LabelWrapped(ui, err, true)
 	}
+}
+
+func (v *screenView) applyStyle(id uidoc.ElementID, name string, color *mathx.Color) error {
+	var next *uidoc.Document
+	var err error
+	if color == nil {
+		next, err = v.current.ResetStyle(id, name)
+	} else {
+		next, err = v.current.Change(id, func(n *aetext.Node) { n.SetField(name, aetext.Color(color.SRGBA32())) })
+	}
+	if err != nil {
+		return err
+	}
+	return Apply(v.ed, v.doc, v.rev, next.Text())
 }

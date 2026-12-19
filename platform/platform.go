@@ -53,6 +53,7 @@ type WindowMetrics struct {
 	PixelW, PixelH     int
 	PixelDensity       float32
 	DisplayScale       float32
+	SafeInsets         [4]float32 // Left, top, right and bottom in window coordinates.
 }
 
 func (m WindowMetrics) Aspect() float32 {

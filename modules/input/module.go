@@ -119,7 +119,7 @@ func (frameSystem) Run(ctx *engine.Context) {
 		var surface inputactions.Surface
 		if ctx.Engine != nil {
 			m := ctx.Engine.Metrics()
-			surface = inputactions.Surface{Width: m.PixelW, Height: m.PixelH, Density: m.Density()}
+			surface = inputactions.Surface{Width: m.PixelW, Height: m.PixelH, Density: m.Density(), LogicalW: m.LogicalW, LogicalH: m.LogicalH, SafeInsets: m.SafeInsets}
 		}
 		if runner := frame.Of(ctx); runner != nil {
 			out := runner.Output()

@@ -15,6 +15,7 @@ import (
 	"aego/core/log"
 	"aego/engine"
 	"aego/format/aetext"
+	"aego/format/fontpack"
 	"aego/runtime/bundle"
 	"aego/vfs/pakfs"
 )
@@ -91,6 +92,22 @@ func (j *job) data() error {
 			if err != nil {
 				failed = errs.Wrap(err, errs.AssetLoadFailed, "cannot read an artifact").With(log.F("asset", e.ID.String()), log.F("path", a.Path))
 				return
+			}
+			if a.Kind == asset.ArtFont {
+				_, notice, err := fontpack.Decode(raw)
+				if err != nil {
+					failed = err
+					return
+				}
+				if len(notice) > 0 {
+					dir := filepath.Join(j.out, "licenses")
+					if failed = os.MkdirAll(dir, 0755); failed != nil {
+						return
+					}
+					if failed = os.WriteFile(filepath.Join(dir, "font-"+e.ID.String()+".txt"), notice, 0644); failed != nil {
+						return
+					}
+				}
 			}
 			sum := sha256.Sum256(raw)
 			name := hex.EncodeToString(sum[:12]) + "." + string(a.Kind)
@@ -205,7 +222,7 @@ func (j *job) manifest() error {
 
 func (j *job) sdlLicense() string {
 	cands, _ := filepath.Glob(filepath.Join(j.opt.Engine, ".cache", "build", "sdl-*", "src", "LICENSE.txt"))
-	cands = append(cands, filepath.Join(j.opt.Engine, "third_party", "sdl", "LICENSE.txt"))
+	cands = append(cands, filepath.Join(j.opt.Engine, ".cache", "native", j.t.OS+"_"+j.t.Arch, "share", "licenses", "SDL3", "LICENSE.txt"), filepath.Join(j.opt.Engine, "third_party", "sdl", "LICENSE.txt"))
 	for _, c := range cands {
 		if _, err := os.Stat(c); err == nil {
 			return c
@@ -246,8 +263,22 @@ func (j *job) license(lib bundle.Lib, src, name string) bundle.Lib {
 
 func (j *job) libs() []bundle.Lib {
 	vorbis := j.license(bundle.Lib{Name: "oggvorbis", Link: "static"}, filepath.Join(j.opt.Engine, "audio", "codec", "vorbis", "internal", "oggvorbis", "LICENSE"), "oggvorbis.txt")
+	var host bundle.Lib
 	if j.t.Web() {
-		return []bundle.Lib{j.license(bundle.Lib{Name: "Go wasm_exec.js", Link: "script", File: webExec}, goLicense(j.goroot), "Go.txt"), vorbis}
+		host = j.license(bundle.Lib{Name: "Go wasm_exec.js", Link: "script", File: webExec}, goLicense(j.goroot), "Go.txt")
+	} else {
+		host = j.license(bundle.Lib{Name: "SDL3", Link: "static"}, j.sdlLicense(), "SDL3.txt")
 	}
-	return []bundle.Lib{j.license(bundle.Lib{Name: "SDL3", Link: "static"}, j.sdlLicense(), "SDL3.txt"), vorbis}
+	libs := []bundle.Lib{host, vorbis}
+	root := filepath.Join(j.opt.Engine, "render", "text", "internal", "typelib")
+	for _, notice := range []struct{ name, path, file string }{
+		{"go-text", "typesetting/LICENSE", "go-text.txt"},
+		{"HarfBuzz", "typesetting/harfbuzz/LICENSE", "harfbuzz.txt"},
+		{"Unicode", "Unicode.txt", "Unicode.txt"},
+		{"x/image", "ximage/LICENSE", "x-image.txt"},
+		{"x/image patent grant", "ximage/PATENTS", "x-image-patents.txt"},
+	} {
+		libs = append(libs, j.license(bundle.Lib{Name: notice.name, Link: "static"}, filepath.Join(root, notice.path), notice.file))
+	}
+	return libs
 }

@@ -3719,8 +3719,23 @@ messages version=1 lang=en {
   msg "editor.gameui.action" {
     text="Action"
   }
+  msg "editor.gameui.default" {
+    text="Default"
+  }
   msg "editor.gameui.extension" {
     text="Choose a path ending in .aeui."
+  }
+  msg "editor.gameui.fill" {
+    text="Fill"
+  }
+  msg "editor.gameui.ink" {
+    text="Text color"
+  }
+  msg "editor.gameui.local" {
+    text="Override"
+  }
+  msg "editor.gameui.managed" {
+    text="Layout controls child positions and distributes available space."
   }
   msg "editor.gameui.need_project" {
     text="Open a project in edit mode first."
@@ -3728,11 +3743,23 @@ messages version=1 lang=en {
   msg "editor.gameui.new" {
     text="Game screen (.aeui)…"
   }
+  msg "editor.gameui.percent" {
+    text="Auto size uses the child's natural size before applying percentages."
+  }
+  msg "editor.gameui.reset" {
+    text="Reset override"
+  }
   msg "editor.gameui.screen" {
     text="Game screen"
   }
   msg "editor.gameui.text" {
     text="Text"
+  }
+  msg "editor.gameui.theme" {
+    text="Theme"
+  }
+  msg "editor.gameui.tint" {
+    text="Tint"
   }
   msg "editor.gameview.a_key_every_formatuint_ticks" {
     text="\na key every {formatuint} ticks"

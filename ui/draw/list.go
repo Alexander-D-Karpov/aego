@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"aego/core/mathx"
+	"aego/gpu"
 	"aego/render"
 	"aego/render/sprite"
 	"aego/render/text"
@@ -39,6 +40,7 @@ type command struct {
 	color   mathx.Color
 	edge    mathx.Color
 	region  texture.Region
+	sampler gpu.SamplerHandle
 	textAt  int
 	textN   int
 	order   int16
@@ -130,9 +132,35 @@ func (l *List) PopLayer() {
 	}
 }
 
+// AppendScaled projects a screen's command list into the current layer of a preview.
+func (l *List) AppendScaled(src *List, offset mathx.Vec2, scale float32) {
+	if src == nil || src == l || scale <= 0 {
+		return
+	}
+	base := len(l.chars)
+	l.chars = append(l.chars, src.chars...)
+	for _, stream := range src.streams {
+		for _, c := range stream {
+			c.rect.X = offset.X + scale*c.rect.X
+			c.rect.Y = offset.Y + scale*c.rect.Y
+			c.rect.W *= scale
+			c.rect.H *= scale
+			c.radius *= scale
+			c.blur *= scale
+			c.dy *= scale
+			if c.kind == cmdText {
+				c.textAt += base
+			}
+			l.add(c)
+		}
+	}
+}
+
 func (l *List) add(c command) {
 	if c.kind != cmdPushClip && c.kind != cmdPopClip && c.kind != cmdPushClipAbs {
-		l.order[l.layer]++
+		if l.order[l.layer] < math.MaxInt16 {
+			l.order[l.layer]++
+		}
 		c.order = l.order[l.layer]
 	}
 	l.streams[l.layer] = append(l.streams[l.layer], c)
@@ -216,13 +244,17 @@ func (l *List) Texture(reg texture.Region, r mathx.Rect, tint mathx.Color) {
 	l.add(command{kind: cmdTexture, rect: r, color: tint, region: reg})
 }
 
-func (l *List) Text(s string, pos mathx.Vec2, c mathx.Color) {
+func (l *List) Sampled(reg texture.Region, r mathx.Rect, tint mathx.Color, sampler gpu.SamplerHandle) {
+	l.add(command{kind: cmdTexture, region: reg, rect: r, color: tint, sampler: sampler})
+}
+func (l *List) Text(s string, pos mathx.Vec2, c mathx.Color) { l.TextScaled(s, pos, c, 1) }
+func (l *List) TextScaled(s string, pos mathx.Vec2, c mathx.Color, scale float32) {
 	if s == "" {
 		return
 	}
 	at := len(l.chars)
 	l.chars = append(l.chars, s...)
-	l.add(command{kind: cmdText, rect: mathx.Rect{X: pos.X, Y: pos.Y}, color: c, textAt: at, textN: len(s), font: l.font})
+	l.add(command{kind: cmdText, rect: mathx.Rect{X: pos.X, Y: pos.Y}, color: c, textAt: at, textN: len(s), font: l.font, radius: scale})
 }
 
 func (l *List) PushClip(r mathx.Rect) {
@@ -353,7 +385,7 @@ func (l *List) Flush(f *render.ViewFrame, font *text.Font, white texture.Region,
 				})
 			case cmdTexture:
 				f.Sprite(sprite.Draw{
-					Region:   c.region,
+					Region: c.region, Sampler: c.sampler,
 					Position: mathx.Vec2{X: c.rect.X, Y: c.rect.Y},
 					Size:     mathx.Vec2{X: c.rect.W, Y: c.rect.H},
 					Tint:     c.color,
@@ -369,7 +401,7 @@ func (l *List) Flush(f *render.ViewFrame, font *text.Font, white texture.Region,
 					continue
 				}
 				s := unsafeString(l.chars[c.textAt : c.textAt+c.textN])
-				f.TextFont(fnt, s, snap(mathx.Vec2{X: c.rect.X, Y: c.rect.Y}, fnt.Scale), 1, c.color, lay, c.order)
+				f.TextFont(fnt, s, snap(mathx.Vec2{X: c.rect.X, Y: c.rect.Y}, fnt.Scale), c.radius, c.color, lay, c.order)
 			case cmdRound:
 				l.round(f, c.rect, c.radius, c.color, c.corners, white, lay, c.order)
 			case cmdBox:

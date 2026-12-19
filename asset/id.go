@@ -25,9 +25,10 @@ type Material struct{}
 type Shader struct{}
 type TileSet struct{}
 type UIDocument struct{}
+type Font struct{}
 
 type Kind interface {
-	Texture | Scene | Prefab | Mesh | Material | Shader | TileSet | UIDocument
+	Texture | Scene | Prefab | Mesh | Material | Shader | TileSet | UIDocument | Font
 }
 
 func kindName[T Kind]() string {
@@ -45,6 +46,8 @@ func kindName[T Kind]() string {
 		return "material"
 	case Shader:
 		return "shader"
+	case Font:
+		return string(ArtFont)
 	case UIDocument:
 		return string(ArtUIDocument)
 	case TileSet:

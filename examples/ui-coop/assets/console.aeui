@@ -1,21 +1,47 @@
 ui version=1 {
   root=node("14100000000000000000000000000001")
   size=[640, 360]
+  responsive=true
+  scaleMode=match
+  matchHeight=0.5
+  styles=[
+    {kind=button fill=#193450ff border=#537795ff borderWidth=1 focusColor=#ffbf59ff ink=#f8faffff cursor=hand},
+    {kind=button state=hover fill=#265077ff},
+    {kind=button state=pressed fill=#0b2038ff},
+    {kind=button state=disabled fill=#282f38ff ink=#adb4bbff},
+    {kind=label ink=#f5f9ffff fontSize=20}
+  ]
   panel "Console" version=1 id=node("14100000000000000000000000000001") {
-    children=[node("14100000000000000000000000000002"), node("14100000000000000000000000000003"), node("14100000000000000000000000000004")]
+    children=[node("14100000000000000000000000000002"), node("14100000000000000000000000000003"), node("14100000000000000000000000000004"), node("14100000000000000000000000000005")]
   }
   label "Channel" version=1 id=node("14100000000000000000000000000002") {
-    rect=[160, 96, 320, 44]
+    anchors=[0.5, 0.5, 0.5, 0.5]
+    pivot=[0.5, 0.5]
+    rect=[0, -108, 220, 38]
     text="Signal Station"
   }
   button "Switch" version=1 id=node("14100000000000000000000000000003") {
-    rect=[188, 216, 124, 42]
+    anchors=[0.5, 0.5, 0.5, 0.5]
+    pivot=[1, 0]
+    rect=[-8, 36, 124, 42]
     text="Left"
     action="left"
   }
   button "Switch" version=1 id=node("14100000000000000000000000000004") {
-    rect=[328, 216, 124, 42]
+    anchors=[0.5, 0.5, 0.5, 0.5]
+    rect=[8, 36, 124, 42]
     text="Right"
     action="right"
+  }
+  label "Greeting" version=1 id=node("14100000000000000000000000000005") {
+    anchors=[0.5, 0.5, 0.5, 0.5]
+    pivot=[0.5, 0.5]
+    rect=[0, -61, 216, 66]
+    font=asset("14000000000000000000000000000006")
+    fontSize=32
+    ink=#ffbf59ff
+    rtl=true
+    language="ar"
+    text="سَلَام"
   }
 }

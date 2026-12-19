@@ -8,12 +8,15 @@ const RouterID = "inputactions.router"
 type Claims interface {
 	Key(input.Scancode)
 	Mouse(input.Button)
+	Wheel()
 	Pad(slot int, button input.PadButton)
 }
 
 type Surface struct {
-	Width, Height int
-	Density       float32
+	Width, Height      int
+	Density            float32
+	LogicalW, LogicalH int
+	SafeInsets         [4]float32
 }
 
 // Router sees each player's current assignment before action recording and fixed buffering.

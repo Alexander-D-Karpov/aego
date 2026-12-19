@@ -28,6 +28,7 @@ const (
 	ArtMaterial      ArtifactKind = "material"
 	ArtTileSet       ArtifactKind = "tileset"
 	ArtUIDocument    ArtifactKind = "uidoc"
+	ArtFont          ArtifactKind = "font"
 	ArtStamp         ArtifactKind = "stamp"
 )
 

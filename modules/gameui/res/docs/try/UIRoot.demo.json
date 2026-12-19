@@ -4,7 +4,7 @@
   "demoID": "gameui.UIRoot.signal-station",
   "documentID": "gameui.UIRoot",
   "scene": "gameui.UIRoot/try",
-  "identity": "48cda58b07061d754f051d7ce3cf97e163d87514871e5de139b80f5f592bccbc",
+  "identity": "1cc312b44dfd67813361cb2a9393491abbd79f0b9ad695b9958d5f8c02c1f8dd",
   "dependencies": [
     "ae900000000000000000000000000010",
     "14000000000000000000000000000002",
@@ -221,12 +221,12 @@
     "en": {
       "title": "Route a signal with two buttons",
       "description": "The amber outline follows keyboard focus. The teal marker moves when the screen sends an action to the scene.",
-      "input": "Click Right, then press Tab and Enter to return. H hides the controls and reveals the standby panel. S opens them again. Choose the reverse document to swap directions, or assign Player 1 to reserve input for the second player."
+      "input": "Click Right, then press Tab and Enter to return. H hides the controls and reveals the standby panel. S opens them again. Choose the purple reverse layout to swap directions, or assign Player 1 to reserve input for the second player."
     },
     "ru": {
       "title": "Переключение сигнала двумя кнопками",
       "description": "Жёлтая рамка показывает фокус клавиатуры. Бирюзовый маркер перемещается, когда экран отправляет действие в сцену.",
-      "input": "Нажмите Right, затем Tab и Enter, чтобы вернуться. H скроет кнопки и покажет резервную панель. S вернёт управление. Выберите документ reverse для смены направлений или назначьте игрока 1, чтобы передать управление второму игроку."
+      "input": "Нажмите Right, затем Tab и Enter, чтобы вернуться. H скроет кнопки и покажет резервную панель. S вернёт управление. Выберите фиолетовую тему документа reverse для смены направлений или назначьте игрока 1, чтобы передать управление второму игроку."
     }
   },
   "environments": {

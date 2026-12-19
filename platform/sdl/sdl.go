@@ -335,6 +335,7 @@ func (w *Window) refresh() {
 		PixelH:       int(m.ph),
 		PixelDensity: float32(m.density),
 		DisplayScale: float32(m.scale),
+		SafeInsets:   [4]float32{float32(m.safe.x), float32(m.safe.y), float32(m.lw - m.safe.x - m.safe.w), float32(m.lh - m.safe.y - m.safe.h)},
 	}
 }
 

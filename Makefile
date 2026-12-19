@@ -97,7 +97,7 @@ endif
 
 NONATIVE_PKGS = $$(go list ./... | grep -v -e '/platform/sdl$$' -e '/gpu/gl33$$' -e '/gpu/gl33/gl$$')
 VET_PKGS = $$(go list ./... | grep -v -e '/gpu/gl33/gl$$')
-LINT_PKGS = $$(go list ./... | grep -v -e '/gpu/gl33/gl$$' -e '/audio/codec/vorbis/internal/')
+LINT_PKGS = $$(go list ./... | grep -v -e '/gpu/gl33/gl$$' -e '/audio/codec/vorbis/internal/' -e '/render/text/internal/typelib/')
 
 bootstrap: $(STAMP)
 
@@ -110,7 +110,7 @@ build: bootstrap
 # Every package minus the dev-only ones, as defined by depcheck runtimeForbidden.
 RUNTIME_PKGS = $$(go run -tags aego_nonative ./tools/depcheck -runtime-pkgs .)
 WASM_EXEC = $(shell go env GOROOT)/lib/wasm/go_js_wasm_exec
-WASM_TEST_PKGS = ./tests/wasm ./platform/input ./gpu/internal/glstate ./audio/workerproto ./core/noise ./core/grid2d ./navigation/ai ./navigation/grid ./navigation/mesh ./modules/tiles ./format/uidoc ./modules/gameui
+WASM_TEST_PKGS = ./tests/wasm ./platform/input ./gpu/internal/glstate ./audio/workerproto ./core/noise ./core/grid2d ./navigation/ai ./navigation/grid ./navigation/mesh ./modules/tiles ./format/uidoc ./render/text/shaped ./modules/gameui
 
 # The full integration package can exceed a cumulative 30-minute -race limit on smaller runners.
 .PHONY: test-race-packages test-race-integration

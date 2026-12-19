@@ -98,6 +98,9 @@ aego_metrics aego_window_metrics(SDL_Window* w) {
 	memset(&m, 0, sizeof(m));
 	SDL_GetWindowSize(w, &m.lw, &m.lh);
 	SDL_GetWindowSizeInPixels(w, &m.pw, &m.ph);
+	if (!SDL_GetWindowSafeArea(w, &m.safe) || m.safe.w <= 0 || m.safe.h <= 0) {
+		m.safe = (SDL_Rect){0, 0, m.lw, m.lh};
+	}
 	m.density = SDL_GetWindowPixelDensity(w);
 	m.scale = SDL_GetWindowDisplayScale(w);
 	return m;
@@ -135,6 +138,7 @@ int aego_poll(aego_event* e) {
 		e->kind = AEGO_EV_QUIT;
 		break;
 	case SDL_EVENT_WINDOW_RESIZED:
+	case SDL_EVENT_WINDOW_SAFE_AREA_CHANGED:
 	case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
 	case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
 	case SDL_EVENT_WINDOW_ENTER_FULLSCREEN:

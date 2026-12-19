@@ -2,7 +2,6 @@ package res
 
 import (
 	"bytes"
-	"embed"
 	"io"
 	"io/fs"
 
@@ -10,13 +9,6 @@ import (
 	"aego/core/log"
 	"aego/vfs"
 )
-
-//go:embed shaders
-//go:embed fonts
-//go:embed docs
-//go:embed all:templates
-//go:embed icons/*.png icons/*.json
-var files embed.FS
 
 type source struct{}
 

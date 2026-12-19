@@ -29,6 +29,8 @@ type Element struct {
 	Name, Kind       string
 	Children         []ElementID
 	Bounds           mathx.Rect
+	Layout           Layout
+	Appearance       Appearance
 	Text, Action     string
 	Visible, Enabled bool
 	FocusNext        ElementID
@@ -38,6 +40,8 @@ type Element struct {
 type Document struct {
 	Root         ElementID
 	Size         mathx.Vec2
+	Scaling      Scaling
+	Styles       ThemeSheet
 	Theme        ids.AssetID
 	Domain       string
 	Elements     []Element
@@ -110,8 +114,11 @@ func build(n *aetext.Node) (*Document, error) {
 	}
 	size, _ := n.Field("size")
 	var sz [2]float32
-	if !numbers(size, sz[:]) || sz[0] <= 0 || sz[1] <= 0 {
+	if !numbers(size, sz[:]) || sz[0] < 1 || sz[1] < 1 {
 		return nil, fmt.Errorf("size must contain two positive logical dimensions")
+	}
+	if err := d.Scaling.parse(n); err != nil {
+		return nil, err
 	}
 	d.Size = mathx.Vec2{X: sz[0], Y: sz[1]}
 	if t, ok := n.Field("theme"); ok {
@@ -119,6 +126,11 @@ func build(n *aetext.Node) (*Document, error) {
 			return nil, fmt.Errorf("theme requires an asset reference")
 		}
 		d.Theme, _ = ids.ParseAssetID(t.Str)
+	}
+	if styles, ok := n.Field("styles"); ok {
+		if err := d.Styles.parse(styles); err != nil {
+			return nil, err
+		}
 	}
 	if dom, ok := n.Field("domain"); ok {
 		if dom.Kind != aetext.VString {
@@ -229,7 +241,7 @@ func parseElement(n *aetext.Node) (Element, error) {
 		return e, err
 	}
 	switch e.Kind {
-	case "panel", "button", "label":
+	case "panel", "button", "label", "image":
 	case "include":
 		ref, _ := n.Field("document")
 		if ref.Kind != aetext.VAsset {
@@ -282,6 +294,12 @@ func parseElement(n *aetext.Node) (Element, error) {
 				return e, err
 			}
 		}
+	}
+	if err := e.Appearance.parse(n); err != nil {
+		return e, err
+	}
+	if err := e.Layout.parse(n); err != nil {
+		return e, err
 	}
 	return e, nil
 }

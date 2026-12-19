@@ -72,6 +72,7 @@ typedef struct {
 
 typedef struct {
 	int lw, lh, pw, ph;
+	SDL_Rect safe;
 	float density, scale;
 } aego_metrics;
 

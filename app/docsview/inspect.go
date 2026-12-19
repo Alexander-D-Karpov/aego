@@ -79,6 +79,8 @@ func (a *App) inspectTry(component string, fields, dependencies []string) (*Insp
 			}
 		case asset.ArtData:
 			_, resolved = a.loader.Data(id)
+		case asset.ArtFont:
+			_, resolved = a.loader.FontData(id)
 		case asset.ArtUIDocument:
 			_, resolved = a.loader.UIDocument(id)
 		case asset.ArtTileSet:

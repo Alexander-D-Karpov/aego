@@ -28,7 +28,9 @@ func canvasColor(p uint32) string {
 	if a == 0 {
 		return "transparent"
 	}
-	return fmt.Sprintf("#%02x%02x%02x", min(255, (p&255)*255/a), min(255, (p>>8&255)*255/a), min(255, (p>>16&255)*255/a))
+	// Sprite tint is premultiplied linear RGBA. Canvas takes a straight sRGB color and a separate globalAlpha.
+	straight := mathx.Color{R: float32(p&255) / float32(a), G: float32(p>>8&255) / float32(a), B: float32(p>>16&255) / float32(a), A: 1}
+	return fmt.Sprintf("#%06x", straight.SRGBA32()>>8)
 }
 
 func (f *ViewFrame) drawCanvas() bool {

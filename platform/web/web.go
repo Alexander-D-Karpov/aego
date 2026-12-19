@@ -364,6 +364,7 @@ func (w *Window) refresh(push bool) {
 		PixelH:       max(1, int(math.Round(ch*dpr))),
 		PixelDensity: float32(dpr),
 		DisplayScale: float32(dpr),
+		SafeInsets:   w.safeInsets(r),
 	}
 	if m == w.metrics {
 		return
@@ -378,6 +379,25 @@ func (w *Window) refresh(push bool) {
 	if push {
 		w.p.push(platform.Event{Kind: platform.EvWindowResized})
 	}
+}
+
+// Measure env() only on resize. A canvas embedded inside a page can already be inside the cutout.
+func (w *Window) safeInsets(rect js.Value) [4]float32 {
+	g := w.p.global
+	body := w.p.doc.Get("body")
+	if !body.Truthy() || !g.Get("getComputedStyle").Truthy() {
+		return [4]float32{}
+	}
+	probe := w.p.doc.Call("createElement", "div")
+	probe.Get("style").Set("cssText", "position:fixed;visibility:hidden;pointer-events:none;inset:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)")
+	body.Call("appendChild", probe)
+	defer probe.Call("remove")
+	style := g.Call("getComputedStyle", probe)
+	read := func(prop string, offset float64) float32 {
+		px, _ := strconv.ParseFloat(strings.TrimSuffix(style.Get(prop).String(), "px"), 64)
+		return float32(max(0, px-max(offset, 0)))
+	}
+	return [4]float32{read("paddingLeft", rect.Get("left").Float()), read("paddingTop", rect.Get("top").Float()), read("paddingRight", g.Get("innerWidth").Float()-rect.Get("right").Float()), read("paddingBottom", g.Get("innerHeight").Float()-rect.Get("bottom").Float())}
 }
 
 func (w *Window) pos(e js.Value) mathx.Vec2 {

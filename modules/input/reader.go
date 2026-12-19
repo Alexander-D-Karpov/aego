@@ -199,6 +199,7 @@ func (m *mask) take(a *Action, pads uint8, owner int8) {
 }
 
 // Negative ownership distinguishes routing from numbered action contexts.
+func (m *mask) Wheel() { m.maxis[MouseWheel] = -1 }
 func (m *mask) Key(k raw.Scancode) {
 	if int(k) < len(m.keys) {
 		m.keys[k] = -1

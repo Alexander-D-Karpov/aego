@@ -17,6 +17,7 @@ import (
 	"aego/asset/importers/animctrl"
 	"aego/asset/importers/atlas"
 	"aego/asset/importers/datafile"
+	"aego/asset/importers/fontface"
 	matimp "aego/asset/importers/material"
 	"aego/asset/importers/obj"
 	"aego/asset/importers/scenefile"
@@ -81,6 +82,9 @@ func Prepare(source string) ([]byte, error) {
 		if total > asset.MaxTryArtifactsBytes {
 			return fmt.Errorf("try source byte budget exceeded")
 		}
+		if filepath.Ext(name) == ".ttf" || filepath.Ext(name) == ".otf" {
+			fmt.Fprintf(hash, "font=%d;", fontface.Importer{}.Version())
+		}
 		if filepath.Ext(name) == ".aeui" {
 			fmt.Fprintf(hash, "uidoc=%d;", uidoc.Importer{}.Version())
 		}
@@ -104,7 +108,7 @@ func Prepare(source string) ([]byte, error) {
 		return nil, err
 	}
 	imps := pipeline.NewImporterRegistry()
-	for _, imp := range []pipeline.Importer{animclip.New(), animctrl.New(), obj.New(), atlas.Wrap(teximp.New()), matimp.New(), shaderimp.New(), shaderimp.NewInclude(), tileset.New(), uidoc.Importer{}, datafile.NewData(), scenefile.NewScene().WithComponentDeps(tiledeps.CollectTilemapDependencies)} {
+	for _, imp := range []pipeline.Importer{animclip.New(), animctrl.New(), obj.New(), atlas.Wrap(teximp.New()), matimp.New(), shaderimp.New(), shaderimp.NewInclude(), tileset.New(), uidoc.Importer{}, fontface.Importer{}, datafile.NewData(), scenefile.NewScene().WithComponentDeps(tiledeps.CollectTilemapDependencies)} {
 		if err := imps.Register(imp); err != nil {
 			return nil, err
 		}

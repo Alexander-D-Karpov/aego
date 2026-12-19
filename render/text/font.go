@@ -281,9 +281,21 @@ func LoadFont(files vfs.FS, up *texture.Uploader, pngPath, jsonPath string) (*Fo
 		return nil, err
 	}
 	whole := texture.Whole(tex, data.Width, data.Height)
+	return fj.prepare(whole), nil
+}
+
+// BakedMetrics decodes the same advances and kerning for layout without a device.
+func BakedMetrics(meta []byte) (*Font, error) {
+	var fj fontFileJSON
+	if err := json.Unmarshal(meta, &fj); err != nil {
+		return nil, err
+	}
+	return fj.prepare(texture.Region{}), nil
+}
+func (fj *fontFileJSON) prepare(whole texture.Region) *Font {
 	f := NewFont(fj.Size, fj.Scale, fj.LineHeight, fj.Ascent)
 	f.Name = fj.Name
-	f.Texture = tex
+	f.Texture = whole.Texture
 	for _, g := range fj.Glyphs {
 		fg := FontGlyph{
 			Offset:  mathx.Vec2{X: g.OffX, Y: g.OffY},
@@ -304,5 +316,5 @@ func LoadFont(files vfs.FS, up *texture.Uploader, pngPath, jsonPath string) (*Fo
 	if f.LineHeight <= 0 {
 		f.LineHeight = f.Size * 1.25
 	}
-	return f, nil
+	return f
 }

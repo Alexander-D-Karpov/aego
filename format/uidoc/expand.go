@@ -18,6 +18,7 @@ type Placement struct {
 	Namespace, Key ElementID
 	Parent         int
 	Element        Element
+	theme          *ThemeSheet
 }
 
 type Template struct {
@@ -84,6 +85,12 @@ func Expand(id ids.AssetID, src Source) (*Template, error) {
 			return size{}, err
 		}
 		docs[asset] = d
+		if !d.Theme.IsZero() {
+			if _, err := measure(d.Theme, level+1); err != nil {
+				return size{}, fmt.Errorf("theme of %s: %w", asset, err)
+			}
+			d.Styles.base = &docs[d.Theme].Styles
+		}
 		inputs = append(inputs, inputRevision{asset, sha256.Sum256(data)})
 		var walk func(ElementID, int) (size, error)
 		walk = func(key ElementID, depth int) (size, error) {
@@ -129,7 +136,7 @@ func Expand(id ids.AssetID, src Source) (*Template, error) {
 		e, _ := docs[doc].Lookup(key)
 		i := len(t.Items)
 		identity := ids.DeriveNodeID(ns, key)
-		t.Items = append(t.Items, Placement{Document: doc, Namespace: ns, Key: identity, Parent: parent, Element: e})
+		t.Items = append(t.Items, Placement{Document: doc, Namespace: ns, Key: identity, Parent: parent, Element: e, theme: &docs[doc].Styles})
 		for _, child := range e.Children {
 			emit(doc, child, ns, i)
 		}

@@ -374,6 +374,8 @@ func (r sources) TileSet(id ids.AssetID) ([]byte, bool) {
 	return r.prepared(id, asset.ArtTileSet)
 }
 
+func (r sources) FontData(id ids.AssetID) ([]byte, bool) { return r.prepared(id, asset.ArtFont) }
+
 func (r sources) UIDocument(id ids.AssetID) ([]byte, bool) {
 	return r.prepared(id, asset.ArtUIDocument)
 }

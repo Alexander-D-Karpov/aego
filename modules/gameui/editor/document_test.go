@@ -7,6 +7,7 @@ import (
 
 	"aego/asset"
 	"aego/core/ids"
+	"aego/core/mathx"
 	"aego/editor/core/context"
 	"aego/editor/core/document"
 	"aego/editor/core/templates"
@@ -88,4 +89,27 @@ func TestScreenDocumentLifecycle(t *testing.T) {
 	if err != nil || !bytes.Equal(parsed.Text(), after) || parsed.Elements[1].ID != button {
 		t.Fatal("round trip", err)
 	}
+	v = screenView{ed: ed, doc: d}
+	v.refresh()
+	initial := v.tpl.Items[1].Style(0, nil).Fill
+	color := mathx.ColorRGB8(94, 33, 201)
+	check := func(want mathx.Color, err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		v.refresh()
+		if got := v.tpl.Items[1].Style(0, nil).Fill; got.SRGBA32() != want.SRGBA32() {
+			t.Fatalf("override %v, want %v", got, want)
+		}
+	}
+	check(color, v.applyStyle(button, "fill", &color))
+	check(initial, v.applyStyle(button, "fill", nil))
+	check(color, d.Binding.Undo())
+	check(initial, d.Binding.Undo())
+	if !bytes.Equal(after, d.Source.Code.Bytes()) || d.Dirty() {
+		t.Fatal("style undo lost saved checkpoint")
+	}
+	check(color, d.Binding.Redo())
+	check(initial, d.Binding.Redo())
 }

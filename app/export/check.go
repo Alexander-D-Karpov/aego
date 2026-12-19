@@ -220,6 +220,8 @@ func (r *resolver) Prefab(id ids.AssetID) ([]byte, bool) {
 	return r.blob(id, asset.ArtPrefab)
 }
 
+func (r *resolver) FontData(id ids.AssetID) ([]byte, bool) { return r.blob(id, asset.ArtFont) }
+
 func (r *resolver) UIDocument(id ids.AssetID) ([]byte, bool) { return r.blob(id, asset.ArtUIDocument) }
 
 func (r *resolver) TileSet(id ids.AssetID) ([]byte, bool) {

@@ -42,3 +42,9 @@ Use a fresh output directory for each export. Serve the web output over loopback
 .cache/bin/aego export examples/ui-coop --target web --release --out "$OUT/web"
 make try-experiment COMPONENT=gameui.UIRoot TRY_ENVIRONMENT=all COMPONENT_TRY_SITE="$OUT/site"
 ```
+
+## Layout and type / Вёрстка и текст
+
+For A07–A09 run `make test-gameui`. Open Signal Station at 1280×720, 1920×1080, 360×800 and 800×360. Check the greeting, marker and both buttons after each resize. The Arabic greeting uses the project font. Compare a frame before and after WebGL context restoration, then repeat the interaction in Canvas 2D. Check the font notice under `licenses` in both exports. Change a button fill, reset the override and undo twice. The original document must be clean.
+
+Для A07–A09 выполните `make test-gameui`. Откройте Signal Station при 1280×720, 1920×1080, 360×800 и 800×360. При каждой смене размера проверьте приветствие, маркер и обе кнопки. Для арабского текста используется проектный шрифт. Сравните кадры до и после восстановления контекста WebGL и повторите действия в Canvas 2D. Проверьте лицензию шрифта в каталоге `licenses` обеих сборок. Измените заливку кнопки, сбросьте переопределение и дважды отмените действие. Документ должен вернуться к сохранённой версии.

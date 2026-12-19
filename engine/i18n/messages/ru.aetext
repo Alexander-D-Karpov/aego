@@ -3,8 +3,23 @@ messages version=1 lang=ru {
   msg "editor.gameui.action" {
     text="Действие"
   }
+  msg "editor.gameui.default" {
+    text="По умолчанию"
+  }
   msg "editor.gameui.extension" {
     text="Выберите путь с расширением .aeui."
+  }
+  msg "editor.gameui.fill" {
+    text="Заливка"
+  }
+  msg "editor.gameui.ink" {
+    text="Цвет текста"
+  }
+  msg "editor.gameui.local" {
+    text="Локальное значение"
+  }
+  msg "editor.gameui.managed" {
+    text="Контейнер задаёт позиции дочерних элементов и распределяет свободное место."
   }
   msg "editor.gameui.need_project" {
     text="Сначала откройте проект в режиме редактирования."
@@ -12,11 +27,23 @@ messages version=1 lang=ru {
   msg "editor.gameui.new" {
     text="Игровой экран (.aeui)…"
   }
+  msg "editor.gameui.percent" {
+    text="При автоматическом размере сначала учитывается естественный размер элемента, затем применяются проценты."
+  }
+  msg "editor.gameui.reset" {
+    text="Сбросить переопределение"
+  }
   msg "editor.gameui.screen" {
     text="Игровой экран"
   }
   msg "editor.gameui.text" {
     text="Текст"
+  }
+  msg "editor.gameui.theme" {
+    text="Тема"
+  }
+  msg "editor.gameui.tint" {
+    text="Оттенок"
   }
   msg "editor.noise.seed" {
     text="Зерно (seed)"

@@ -22,7 +22,10 @@ func (h *Host) hit(player int, pos mathx.Vec2) target {
 		if s.scale <= 0 || s.root.Player >= 0 && int(s.root.Player) != player {
 			continue
 		}
-		local := pos.Scale(1 / s.scale)
+		local, inside := s.viewport.Pointer(pos)
+		if !inside {
+			continue
+		}
 		for j := len(s.boxes) - 1; j >= 0; j-- {
 			if s.button(j) && s.boxes[j].Clip.Contains(local) {
 				return s.at(key, j)
@@ -79,7 +82,10 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 		p.focus = h.next(player, target{}, 1)
 	}
 	if keyboard {
-		p.hover = h.hit(player, in.MousePos().Scale(h.surface.Density))
+		if delta := in.Wheel(); delta != (mathx.Vec2{}) && h.scrollAt(player, in.MousePos(), delta.Scale(-36)) {
+			claims.Wheel()
+		}
+		p.hover = h.hit(player, in.MousePos())
 		if !p.capture.slot.IsZero() {
 			if s, ok := h.resolve(p.capture); !ok || !s.button(p.capture.index) {
 				p.capture = target{}
@@ -130,4 +136,44 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 			p.pads[i] = in.PadDown(i, raw.PadA)
 		}
 	}
+}
+
+func (h *Host) scrollAt(player int, at, delta mathx.Vec2) bool {
+	for i := len(h.order) - 1; i >= 0; i-- {
+		s, _ := h.arena.Get(h.order[i])
+		if s.scale <= 0 || s.root.Player >= 0 && int(s.root.Player) != player {
+			continue
+		}
+		local, ok := s.viewport.Pointer(at)
+		if !ok {
+			continue
+		}
+		for j := len(s.boxes) - 1; j >= 0; j-- {
+			w := &s.boxes[j]
+			if !w.Visible || !w.Enabled || !w.Clip.Contains(local) {
+				continue
+			}
+			for ; j >= 0; j = s.template.Items[j].Parent {
+				l := &s.template.Items[j].Element.Layout
+				if l.Flow != "scroll" && l.Overflow != "scroll" {
+					continue
+				}
+				w = &s.boxes[j]
+				dx, dy := max(0, w.Extent.X-w.Bounds.W), max(0, w.Extent.Y-w.Bounds.H)
+				step := delta
+				if dy == 0 && step.X == 0 {
+					step.X = step.Y
+				}
+				offset := mathx.Vec2{X: max(0, min(dx, w.Scroll.X+step.X)), Y: max(0, min(dy, w.Scroll.Y+step.Y))}
+				if offset != w.Scroll {
+					s.state[j].scroll = offset
+					s.layoutDirty = true
+					h.layout(h.surface.Width, h.surface.Height)
+					return true
+				}
+			}
+			break
+		}
+	}
+	return false
 }

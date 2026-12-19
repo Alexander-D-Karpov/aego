@@ -62,6 +62,8 @@ func (d storeData) blob(id ids.AssetID, kind asset.ArtifactKind) ([]byte, bool) 
 	return data, err == nil
 }
 
+func (d storeData) FontData(id ids.AssetID) ([]byte, bool) { return d.blob(id, asset.ArtFont) }
+
 func (d storeData) UIDocument(id ids.AssetID) ([]byte, bool) {
 	return d.blob(id, asset.ArtUIDocument)
 }

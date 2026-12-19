@@ -1,9 +1,11 @@
 package app
 
 import (
+	"sort"
+
+	"aego/asset/importers/fontface"
 	"aego/asset/importers/preset"
 	"aego/asset/importers/uidoc"
-	"sort"
 
 	"aego/asset/importers/artsource"
 	"aego/asset/importers/atlas"
@@ -32,7 +34,7 @@ func CoreImporters() (*pipeline.ImporterRegistry, error) {
 		shaderImporter.New(),
 		shaderImporter.NewInclude(),
 		matImporter.New(),
-		tilesetImporter.New(), tilesetImporter.Stamp{}, uidoc.Importer{},
+		tilesetImporter.New(), tilesetImporter.Stamp{}, uidoc.Importer{}, fontface.Importer{},
 	} {
 		if err := reg.Register(imp); err != nil {
 			return nil, err
