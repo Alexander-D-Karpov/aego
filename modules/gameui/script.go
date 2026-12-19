@@ -8,6 +8,7 @@ import (
 const ScriptModule = "aego/ui"
 
 func installScript(m *bind.Module) {
+	installLanguage(m)
 	bind.Handle(m, "Element", false, func(k uint64) ElementRef { return ElementRef(k) }, func(v ElementRef) uint64 { return uint64(v) }, bind.Doc("Element identifies a placement while its UI root is mounted. Find it again after closing or loading a new document."))
 	bind.Func1(m, "Open", func(c *bind.Ctx, n scene.NodeHandle) ElementRef { return Of(c.World).Open(n) }, bind.Params("owner"), bind.Doc("Open shows the UI Root on the owner node and returns its root element."))
 	bind.Func2(m, "Find", func(c *bind.Ctx, e ElementRef, name string) ElementRef { return Of(c.World).Find(e, name) }, bind.Params("parent", "idOrName"), bind.Doc("Find returns a descendant by placement ID or unique name. An ambiguous name returns nil."))

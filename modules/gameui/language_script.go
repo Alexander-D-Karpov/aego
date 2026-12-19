@@ -1,0 +1,42 @@
+package gameui
+
+import (
+	"aego/core/ids"
+	"aego/format/locales"
+	"aego/script/bind"
+)
+
+func installLanguage(m *bind.Module) {
+	bind.Func0(m, "Language", func(c *bind.Ctx) string { return Of(c.World).Language() }, bind.Doc("Language returns the active project tag after fallback, or an empty string without a catalog."))
+	bind.Func1(m, "SetLanguage", func(c *bind.Ctx, tag string) bool { return Of(c.World).SetLanguage(tag) == nil }, bind.Params("tag"), bind.Doc("SetLanguage selects a language or auto for this world. Use the language setting to persist the choice."))
+	bind.Func1(m, "Translate", func(c *bind.Ctx, key string) string { return Of(c.World).Translate(key, nil).Text }, bind.Params("key"), bind.Doc("Translate resolves domain.name or domain.name@context. Missing translations show the key in brackets."))
+	bind.Func3(m, "CountText", func(c *bind.Ctx, key, name string, n int64) string {
+		return Of(c.World).Translate(key, locales.Args{name: locales.Int(n)}).Text
+	}, bind.Params("key", "name", "value"), bind.Doc("CountText selects a grammatical form for an exact integer and substitutes the named count."))
+	bind.Func3(m, "DecimalText", func(c *bind.Ctx, key, name, value string) string {
+		return Of(c.World).Translate(key, locales.Args{name: locales.Decimal(value)}).Text
+	}, bind.Params("key", "name", "value"), bind.Doc("DecimalText preserves each typed decimal place in a number such as 1.0. Use a dot for input."))
+	bind.Func3(m, "NamedText", func(c *bind.Ctx, key, name, value string) string {
+		return Of(c.World).Translate(key, locales.Args{name: locales.Text(value)}).Text
+	}, bind.Params("key", "name", "value"), bind.Doc("NamedText substitutes one named string literally. Braces inside the value never expand."))
+	bind.Func2(m, "FormatText", func(c *bind.Ctx, key, data string) string {
+		args, err := locales.ParseArgs(data)
+		if err != nil {
+			c.Fail(err.Error())
+			return ""
+		}
+		return Of(c.World).Translate(key, args).Text
+	}, bind.Params("key", "arguments"), bind.Doc("FormatText formats multiple named arguments encoded as a JSON object. Each value supplies Type and Text strings, including exact int64 values."))
+	bind.Func1(m, "LocalizedAsset", func(c *bind.Ctx, base string) string {
+		id, err := ids.ParseAssetID(base)
+		if err != nil {
+			c.Fail(err.Error())
+			return ""
+		}
+		found := Of(c.World).Media(id)
+		if found.IsZero() {
+			return ""
+		}
+		return found.String()
+	}, bind.Params("id"), bind.Doc("LocalizedAsset resolves a texture or voice asset ID in the current language. An unavailable optional voice returns an empty string."))
+}

@@ -1,8 +1,9 @@
 package settings
 
 import (
-	"aego/engine/i18n"
+	"aego/contracts/localization"
 	"aego/platform"
+
 	"aego/schema"
 	"slices"
 
@@ -29,24 +30,16 @@ const (
 	KeyLanguage  = ID + ".language"
 )
 
-// languages are the choices of the game's language setting; English and Russian name themselves.
-var languages = []es.Choice{
-	{Name: i18n.Auto, Label: "Automatic", Value: schema.Enum(0)},
-	{Name: i18n.English, Label: "English", Value: schema.Enum(1)},
-	{Name: i18n.Russian, Label: "Русский", Value: schema.Enum(2)},
-}
-
 type Module struct {
-	st      *es.Store
-	draft   *es.Tx
-	now     float64
-	touched float64
-	unsub   func()
-	ev      scriptevents.EventID
-	worlds  []*engine.World
-	arg     [1]vm.Value
-	editor  bool
-	locales []string
+	preferences []string
+	st          *es.Store
+	draft       *es.Tx
+	now         float64
+	touched     float64
+	unsub       func()
+	ev          scriptevents.EventID
+	worlds      []*engine.World
+	arg         [1]vm.Value
 }
 
 func New() *Module {
@@ -63,10 +56,12 @@ func (m *Module) Register(r *module.Registry) error {
 		Actions:  []inputactions.Action{{Name: ActionToggle, Type: "button", Bindings: []string{"Key.F10"}}},
 		Contexts: []inputactions.Context{{Name: ContextView, Priority: 1000, Consume: true, Actions: []string{ActionToggle}, Default: true}},
 	})
+	r.Provide(localization.PreferenceKind, KeyLanguage)
+	r.SettingsVersion(2, migrateLanguage)
 	r.Setting(es.Desc{
-		ID: KeyLanguage, Kind: schema.KindEnum, Default: schema.Enum(0), Title: "Language",
+		ID: KeyLanguage, Kind: schema.KindString, Default: schema.String("auto"), Title: "Language",
 		Doc:      "Language of the settings and of the game's translated texts. Automatic follows the system.",
-		Category: es.CategoryLanguage, Order: 10, Flags: es.User | es.Project, Choices: languages, Apply: m.applyLanguage,
+		Category: es.CategoryLanguage, Order: 10, Flags: es.User | es.Project, Suggestions: m.languageChoices, Validate: language,
 	})
 	m.ev = r.ScriptEvent(scriptevents.Event{
 		Name:   EventChanged,
@@ -87,32 +82,14 @@ func (m *Module) Register(r *module.Registry) error {
 
 func (m *Module) Init(ctx *module.InitContext) error {
 	m.st = ctx.Settings
-	m.editor = ctx.Editor
 	if ctx.Engine != nil {
 		if l, ok := ctx.Engine.Window().(platform.Localer); ok {
-			m.locales = l.PreferredLocales()
+			m.preferences = l.PreferredLocales()
 		}
 	}
 	if m.st != nil {
 		m.unsub = m.st.Subscribe(0, m.changed)
-		if k := m.st.Key(KeyLanguage); k != 0 {
-			_ = m.applyLanguage(m.st.Value(k))
-		}
 	}
-	return nil
-}
-
-// applyLanguage switches the game's texts; inside the editor the editor's own language stays.
-func (m *Module) applyLanguage(v schema.Value) error {
-	if m.editor {
-		return nil
-	}
-	pref := i18n.Auto
-	if i := int(v.I); i >= 0 && i < len(languages) {
-		pref = languages[i].Name
-	}
-	b := i18n.Default()
-	b.SetLanguage(i18n.Resolve(pref, m.locales, b.Languages()))
 	return nil
 }
 
@@ -131,6 +108,7 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 		return nil
 	}
 	v := NewView(m.st, ctx.World)
+	v.platformLanguages = m.preferences
 	ctx.World.SetService(ServiceView, v)
 	ctx.World.SetView(inputactions.SystemMenuID, inputactions.SystemMenu(v))
 	m.worlds = append(m.worlds, ctx.World)

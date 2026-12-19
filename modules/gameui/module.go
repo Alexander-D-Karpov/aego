@@ -7,13 +7,16 @@ import (
 
 	"aego/asset"
 	"aego/contracts/inputactions"
+	"aego/contracts/localization"
 	"aego/contracts/scriptevents"
 	"aego/core/log"
 	"aego/engine"
+	"aego/engine/i18n"
 	"aego/engine/module"
 	"aego/engine/problems"
 	"aego/engine/settings"
 	"aego/format/uidoc"
+	"aego/platform"
 	"aego/scene/frame"
 	"aego/schema"
 	"aego/script/abi"
@@ -49,12 +52,25 @@ func (r *UIRoot) validate() error {
 }
 
 type Module struct {
-	action, commandEvent scriptevents.EventID
-	settings             *settings.Store
+	action, commandEvent, languageEvent scriptevents.EventID
+	languages                           []string
+	languageKey                         string
+	settings                            *settings.Store
 }
 
-func (m *Module) Init(ctx *module.InitContext) error { m.settings = ctx.Settings; return nil }
-func (m *Module) Shutdown()                          { m.settings = nil }
+func (m *Module) Init(ctx *module.InitContext) error {
+	m.settings = ctx.Settings
+	if p := ctx.Provided(localization.PreferenceKind); len(p) == 1 {
+		m.languageKey, _ = p[0].Value.(string)
+	}
+	if ctx.Engine != nil {
+		if src, ok := ctx.Engine.Window().(platform.Localer); ok {
+			m.languages = src.PreferredLocales()
+		}
+	}
+	return nil
+}
+func (m *Module) Shutdown() { m.settings = nil }
 
 func New() *Module { return &Module{action: scriptevents.NoEvent} }
 
@@ -77,6 +93,7 @@ func (m *Module) Register(r *module.Registry) error {
 		return err
 	}
 	r.Validator(string(asset.ArtUIDocument), checkDocument)
+	m.languageEvent = r.ScriptEvent(scriptevents.Event{Name: "OnLanguageChanged", Params: []abi.TypeRef{abi.T(abi.String)}, Names: []string{"language"}, Doc: "OnLanguageChanged receives the effective language once the world has adopted a new catalog selection."})
 	m.action = r.ScriptEvent(scriptevents.Event{Name: "OnUIAction", Params: []abi.TypeRef{abi.T(abi.String), abi.T(abi.Int)}, Names: []string{"action", "player"}, Doc: "OnUIAction receives the button action and player on the screen owner at the next fixed tick."})
 	m.commandEvent = r.ScriptEvent(scriptevents.Event{Name: "OnUICommand", Params: []abi.TypeRef{abi.T(abi.String), abi.T(abi.Int), abi.T(abi.String), abi.T(abi.String), abi.T(abi.Float), abi.T(abi.Bool), abi.T(abi.Int), abi.T(abi.Int)}, Names: []string{"sender", "player", "action", "key", "value", "checked", "sequence", "tick"}, Doc: "OnUICommand delivers the placement ID, player, action, selected key or text, numeric and toggle values, unique command number and fixed tick. Handle either OnUICommand or OnUIAction for a single game effect."})
 	r.System(engine.SystemDesc{ID: ID + ".presentation", Phase: engine.PhaseAnimation, Scope: engine.ScopePlay, Pause: engine.PauseAlways, System: presentationSystem{}})
@@ -127,6 +144,10 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 	if ctx.Log != nil {
 		h.log = ctx.Log.With(log.Engine)
 	}
+	if err := h.startTranslations(m); err != nil {
+		h.close()
+		return err
+	}
 	ctx.World.SetService(ServiceID, h)
 	ctx.World.SetView(inputactions.RouterID, inputactions.Router(h))
 	return nil
@@ -140,6 +161,8 @@ func (m *Module) DetachWorld(ctx *module.AttachContext) {
 		h.close()
 	}
 	ctx.World.RemoveService(inputactions.RouterID)
+	ctx.World.RemoveService(localization.ServiceID)
+	ctx.World.RemoveService(i18n.GameService)
 	ctx.World.RemoveService(ServiceID)
 }
 

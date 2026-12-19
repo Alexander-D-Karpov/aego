@@ -86,6 +86,8 @@ type Desc struct {
 	Choices     []Choice
 	ChoicesFrom schema.HintSource
 	ChoicesWhen func(*Store) []Choice
+	// Suggestions offers UI choices without invalidating stored preferences when that list changes.
+	Suggestions func(*Store) []Choice
 	EnabledWhen func(*Store) bool
 	Validate    func(schema.Value) error
 	Supports    func(schema.Value) bool

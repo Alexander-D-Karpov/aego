@@ -27,6 +27,7 @@ const (
 	ArtShaderInclude ArtifactKind = "shaderinclude"
 	ArtMaterial      ArtifactKind = "material"
 	ArtTileSet       ArtifactKind = "tileset"
+	ArtLocales       ArtifactKind = "locales"
 	ArtUIDocument    ArtifactKind = "uidoc"
 	ArtFont          ArtifactKind = "font"
 	ArtStamp         ArtifactKind = "stamp"

@@ -15,6 +15,7 @@ type Source interface {
 // Placement is in paint order. Parent is -1 for the root of the screen.
 type Placement struct {
 	Document       ids.AssetID
+	Domain         string
 	Namespace, Key ElementID
 	Parent         int
 	Element        Element
@@ -136,7 +137,7 @@ func Expand(id ids.AssetID, src Source) (*Template, error) {
 		e, _ := docs[doc].Lookup(key)
 		i := len(t.Items)
 		identity := ids.DeriveNodeID(ns, key)
-		t.Items = append(t.Items, Placement{Document: doc, Namespace: ns, Key: identity, Parent: parent, Element: e, theme: &docs[doc].Styles})
+		t.Items = append(t.Items, Placement{Document: doc, Domain: docs[doc].Domain, Namespace: ns, Key: identity, Parent: parent, Element: e, theme: &docs[doc].Styles})
 		for _, child := range e.Children {
 			emit(doc, child, ns, i)
 		}

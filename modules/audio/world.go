@@ -6,6 +6,7 @@ import (
 	"aego/asset"
 	"aego/audio/mix"
 	"aego/contracts/camera2d"
+	"aego/contracts/localization"
 	"aego/contracts/scriptwait"
 	"aego/contracts/signals"
 	"aego/core/clock"
@@ -68,6 +69,7 @@ type Options struct {
 }
 
 type voiceRec struct {
+	clip     ids.AssetID
 	id       mix.VoiceID
 	owner    scene.NodeHandle
 	event    ids.AssetID
@@ -210,6 +212,7 @@ func (s *Service) posOf(owner scene.NodeHandle, at mathx.Vec2, follow bool) math
 }
 
 type VoiceInfo struct {
+	Clip                 ids.AssetID
 	Pan, Pitch           float32
 	Bus                  Bus
 	Loop, PausedWithGame bool
@@ -247,7 +250,7 @@ func (s *Service) EachVoice(fn func(VoiceInfo)) {
 		if r.stopped {
 			continue
 		}
-		fn(VoiceInfo{Position: s.posOf(r.owner, r.at, r.follow), Gain: r.sentG, Pan: r.sentP, Pitch: r.pitch, Bus: r.bus, Loop: r.loop, PausedWithGame: r.game, Spatial: r.spatial, Source: r.source, Owner: r.owner})
+		fn(VoiceInfo{Clip: r.clip, Position: s.posOf(r.owner, r.at, r.follow), Gain: r.sentG, Pan: r.sentP, Pitch: r.pitch, Bus: r.bus, Loop: r.loop, PausedWithGame: r.game, Spatial: r.spatial, Source: r.source, Owner: r.owner})
 	}
 }
 
@@ -287,6 +290,17 @@ func (s *Service) start(r *playReq) Sound {
 	if s.replaying() {
 		return 0
 	}
+	// A voice keeps the decoder or PCM selected at start through completion.
+	if s.world != nil {
+		if media, ok := engine.ServiceOf[localization.Media](s.world, localization.ServiceID); ok {
+			resolved := *r
+			resolved.clip = media.Media(r.clip)
+			if resolved.clip.IsZero() {
+				return 0
+			}
+			r = &resolved
+		}
+	}
 	c, err := s.m.clip(s.resolver(), r.clip)
 	if err != nil {
 		s.m.warnAsset(r.clip, err)
@@ -323,7 +337,8 @@ func (s *Service) start(r *playReq) Sound {
 	}
 	s.born++
 	rec := voiceRec{
-		id: id, owner: r.owner, event: r.event, sp: r.sp, at: r.at, volume: vol, clipGain: c.Gain,
+		clip: r.clip,
+		id:   id, owner: r.owner, event: r.event, sp: r.sp, at: r.at, volume: vol, clipGain: c.Gain,
 		sentG: gain, sentP: pan, pitch: r.pitch, bus: Bus(bus), loop: r.loop, born: s.born, cancel: cancel, source: r.source, spatial: r.spatial,
 		follow: r.follow, game: r.game, music: r.music, length: c.Seconds,
 	}

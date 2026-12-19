@@ -1,0 +1,661 @@
+{
+  "Version": 1,
+  "Default": "en",
+  "Languages": [
+    {
+      "Tag": "en"
+    },
+    {
+      "Tag": "ru"
+    },
+    {
+      "Tag": "ar",
+      "Fonts": [
+        "14000000000000000000000000000006"
+      ]
+    }
+  ],
+  "Entries": [
+    {
+      "ID": "14f10000000000000000000000000001",
+      "Domain": "station",
+      "Name": "title",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Signal Station"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Радиостанция"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "محطة الإشارة"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000002",
+      "Domain": "station",
+      "Name": "left",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Left"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Влево"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "يسار"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000003",
+      "Domain": "station",
+      "Name": "right",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Right"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Вправо"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "يمين"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000004",
+      "Domain": "station",
+      "Name": "settings",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Station settings"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Настройки станции"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "إعدادات المحطة"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000005",
+      "Domain": "station",
+      "Name": "boost",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Boost"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Усилить"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "تعزيز"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000006",
+      "Domain": "station",
+      "Name": "power",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Power"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Сигнал"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "طاقة"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000007",
+      "Domain": "station",
+      "Name": "install",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Select a cell and a free socket"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Вставьте элемент в гнездо"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "اختر خلية ومقبسا فارغا"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000008",
+      "Domain": "station",
+      "Name": "spare",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Spare"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Запас"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "احتياطي"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000009",
+      "Domain": "station",
+      "Name": "socket",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Socket"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Гнездо"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "مقبس"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f1000000000000000000000000000a",
+      "Domain": "station",
+      "Name": "aerial",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Aerial"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Антенна"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "هوائي"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f1000000000000000000000000000b",
+      "Domain": "station",
+      "Name": "back",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Back"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Назад"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "رجوع"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f1000000000000000000000000000c",
+      "Domain": "station",
+      "Name": "hint",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "P / Start   ·   Pause and cargo"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "P / Start   ·   Пауза и груз"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "P / Start   ·   الإيقاف والحمولة"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f1000000000000000000000000000d",
+      "Domain": "station",
+      "Name": "paused",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Paused  ·  Cargo"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Пауза  ·  Груз"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "توقف  ·  الحمولة"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f1000000000000000000000000000e",
+      "Domain": "station",
+      "Name": "rack",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Rack"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Стойка"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "رف"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f1000000000000000000000000000f",
+      "Domain": "station",
+      "Name": "panel",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Panel"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Панель"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "لوحة"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000010",
+      "Domain": "station",
+      "Name": "resume",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Resume"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Дальше"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "متابعة"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000011",
+      "Domain": "station",
+      "Name": "music",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Music"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Музыка"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "موسيقى"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000012",
+      "Domain": "station",
+      "Name": "apply",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Apply"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Принять"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "تطبيق"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000020",
+      "Domain": "station",
+      "Name": "items",
+      "Params": [
+        {
+          "Name": "n",
+          "Type": "number"
+        }
+      ],
+      "Count": "n",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "one": "{n} item",
+            "other": "{n} items"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "one": "{n} предмет",
+            "few": "{n} предмета",
+            "many": "{n} предметов",
+            "other": "{n} предмета"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000021",
+      "Domain": "station",
+      "Name": "language",
+      "Translations": {
+        "en": {
+          "Revision": 1,
+          "Source": 1,
+          "State": "ready",
+          "Forms": {
+            "other": "Change language"
+          }
+        },
+        "ru": {
+          "Revision": 1,
+          "Source": 1,
+          "State": "ready",
+          "Forms": {
+            "other": "Сменить язык"
+          }
+        },
+        "ar": {
+          "Revision": 1,
+          "Source": 1,
+          "State": "ready",
+          "Forms": {
+            "other": "تغيير اللغة"
+          }
+        }
+      }
+    }
+  ],
+  "Media": [
+    {
+      "Kind": "texture",
+      "Base": "14000000000000000000000000000040",
+      "Variants": {
+        "ru": "14000000000000000000000000000041"
+      },
+      "Optional": false
+    },
+    {
+      "Kind": "voice",
+      "Base": "14000000000000000000000000000050",
+      "Variants": {
+        "ru": "14000000000000000000000000000051"
+      },
+      "Optional": true
+    }
+  ]
+}

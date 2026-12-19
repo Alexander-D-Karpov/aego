@@ -51,6 +51,14 @@ func (p fields) paths(b *uidoc.Binding) ([]string, map[string]schema.Kind) {
 	}
 	var types []*schema.TypeDescriptor
 	switch b.Source {
+	case "locale":
+		if p.table != nil {
+			for _, e := range p.table.Entries {
+				if len(e.Params) == 0 {
+					add(e.Key(), schema.KindString)
+				}
+			}
+		}
 	case "component":
 		if p.ed.Types != nil {
 			types = p.ed.Types.Schema().Components()
@@ -105,7 +113,7 @@ func (v *screenView) sampleValue(b uidoc.Binding, x schema.Value) {
 	v.sampleVersion++
 }
 func (p fields) sampleField(b uidoc.Binding, k schema.Kind) {
-	if b.Path == "" {
+	if b.Path == "" || b.Source == "locale" {
 		return
 	}
 	ui := p.ui
@@ -211,6 +219,7 @@ func (p fields) bindings() {
 func (p fields) simulate() {
 	ui, v := p.ui, p.screenView
 	widgets.Combo(ui, ui.ID("screen"), widgets.Field(ui, i18n.Tr("editor.gameui.device", "Screen")), &v.deviceIndex, []string{i18n.Tr("editor.gameui.original", "Document size"), "1920 × 1080", "844 × 390", "1024 × 768", "3440 × 1440"}, false)
+	p.languageOptions()
 	widgets.Combo(ui, ui.ID("owner"), widgets.Field(ui, i18n.Tr("editor.gameui.player", "Player")), &v.player, []string{"1", "2", "3", "4"}, false)
 	widgets.Checkbox(ui, i18n.Tr("editor.gameui.portrait", "Portrait"), &v.portrait)
 	widgets.Checkbox(ui, i18n.Tr("editor.gameui.split", "Split screen"), &v.split)

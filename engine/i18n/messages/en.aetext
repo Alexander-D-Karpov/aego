@@ -3719,14 +3719,26 @@ messages version=1 lang=en {
   msg "editor.gameui.accept" {
     text="Accepted type"
   }
+  msg "editor.gameui.access_key" {
+    text="Accessible name key"
+  }
   msg "editor.gameui.accessible" {
     text="Accessible name"
   }
   msg "editor.gameui.action" {
     text="Action"
   }
+  msg "editor.gameui.add_key" {
+    text="Add key"
+  }
+  msg "editor.gameui.add_language" {
+    text="Add language"
+  }
   msg "editor.gameui.align" {
     text="Align"
+  }
+  msg "editor.gameui.all_keys" {
+    text="All keys"
   }
   msg "editor.gameui.anchors" {
     text="Anchors"
@@ -3736,6 +3748,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.apply_binding" {
     text="Apply binding"
+  }
+  msg "editor.gameui.apply_import" {
+    text="Apply import"
   }
   msg "editor.gameui.aspect" {
     text="Aspect ratio"
@@ -3758,6 +3773,12 @@ messages version=1 lang=en {
   msg "editor.gameui.canvas" {
     text="Canvas"
   }
+  msg "editor.gameui.catalog" {
+    text="Game translations"
+  }
+  msg "editor.gameui.catalog_conflict" {
+    text="The file changed on disk. Resolve the conflict before editing."
+  }
   msg "editor.gameui.change_flow" {
     text="Change layout?"
   }
@@ -3779,14 +3800,26 @@ messages version=1 lang=en {
   msg "editor.gameui.confirm" {
     text="Confirmation dialog"
   }
+  msg "editor.gameui.confirm_edit" {
+    text="Apply changes"
+  }
   msg "editor.gameui.consumed" {
     text="Handled by UI"
+  }
+  msg "editor.gameui.context" {
+    text="Context"
+  }
+  msg "editor.gameui.continue" {
+    text="Continue"
   }
   msg "editor.gameui.contrast" {
     text="High contrast"
   }
   msg "editor.gameui.copy_screen" {
     text="Save screen as…"
+  }
+  msg "editor.gameui.count_param" {
+    text="Count parameter (optional)"
   }
   msg "editor.gameui.cursor" {
     text="Cursor"
@@ -3812,6 +3845,9 @@ messages version=1 lang=en {
   msg "editor.gameui.dispatched" {
     text="Command dispatched"
   }
+  msg "editor.gameui.domain" {
+    text="Domain"
+  }
   msg "editor.gameui.duplicate" {
     text="Duplicate"
   }
@@ -3836,14 +3872,29 @@ messages version=1 lang=en {
   msg "editor.gameui.events" {
     text="Events"
   }
+  msg "editor.gameui.exchange" {
+    text="Translation exchange"
+  }
+  msg "editor.gameui.exchange_path" {
+    text="File in project"
+  }
+  msg "editor.gameui.export" {
+    text="Export copy"
+  }
   msg "editor.gameui.export_dirty" {
-    text="Unsaved game screens"
+    text="Unsaved screens or translations"
   }
   msg "editor.gameui.extension" {
     text="Choose a path ending in .aeui."
   }
+  msg "editor.gameui.fallback" {
+    text="Fallback tags (comma separated)"
+  }
   msg "editor.gameui.fill" {
     text="Fill"
+  }
+  msg "editor.gameui.fill_drafts" {
+    text="Fill drafts"
   }
   msg "editor.gameui.fit" {
     text="Fit"
@@ -3911,6 +3962,9 @@ messages version=1 lang=en {
   msg "editor.gameui.image_mode" {
     text="Image mode"
   }
+  msg "editor.gameui.import" {
+    text="Preview import"
+  }
   msg "editor.gameui.initial" {
     text="Initial focus"
   }
@@ -3919,6 +3973,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.insert" {
     text="Insert"
+  }
+  msg "editor.gameui.intentional_empty" {
+    text="Leave intentionally blank"
   }
   msg "editor.gameui.interact" {
     text="Interact"
@@ -3938,11 +3995,17 @@ messages version=1 lang=en {
   msg "editor.gameui.key" {
     text="Key"
   }
+  msg "editor.gameui.language" {
+    text="Language"
+  }
   msg "editor.gameui.layout" {
     text="Layout"
   }
   msg "editor.gameui.leading" {
     text="Line height"
+  }
+  msg "editor.gameui.loc_extension" {
+    text="Choose a path ending in .aeloc."
   }
   msg "editor.gameui.local" {
     text="Override"
@@ -3971,6 +4034,9 @@ messages version=1 lang=en {
   msg "editor.gameui.min_column" {
     text="Min column"
   }
+  msg "editor.gameui.missing" {
+    text="Missing"
+  }
   msg "editor.gameui.missing_path" {
     text="Enter a path to the model field."
   }
@@ -3995,11 +4061,20 @@ messages version=1 lang=en {
   msg "editor.gameui.new_binding" {
     text="New binding"
   }
+  msg "editor.gameui.new_catalog" {
+    text="Game translations (.aeloc)…"
+  }
   msg "editor.gameui.no_source" {
     text="No compatible field in the current model."
   }
   msg "editor.gameui.no_wrap" {
     text="Stop at ends"
+  }
+  msg "editor.gameui.not_ready" {
+    text="Needs review"
+  }
+  msg "editor.gameui.note" {
+    text="Translator note"
   }
   msg "editor.gameui.offsets" {
     text="Offsets"
@@ -4055,6 +4130,9 @@ messages version=1 lang=en {
   msg "editor.gameui.placeholder" {
     text="Placeholder"
   }
+  msg "editor.gameui.placeholder_key" {
+    text="Placeholder key"
+  }
   msg "editor.gameui.player" {
     text="Player"
   }
@@ -4070,11 +4148,20 @@ messages version=1 lang=en {
   msg "editor.gameui.pressed" {
     text="Pressed"
   }
+  msg "editor.gameui.preview_issues" {
+    text="Preview issues"
+  }
   msg "editor.gameui.properties" {
     text="Properties"
   }
   msg "editor.gameui.range" {
     text="Range"
+  }
+  msg "editor.gameui.references" {
+    text="References"
+  }
+  msg "editor.gameui.rename_key" {
+    text="Rename and keep alias"
   }
   msg "editor.gameui.request_pause" {
     text="Pause game"
@@ -4088,11 +4175,17 @@ messages version=1 lang=en {
   msg "editor.gameui.reset_rule" {
     text="Reset theme property"
   }
+  msg "editor.gameui.review" {
+    text="Approve translation"
+  }
   msg "editor.gameui.ring" {
     text="Focus ring"
   }
   msg "editor.gameui.round" {
     text="Rounding"
+  }
+  msg "editor.gameui.rtl" {
+    text="Right to left"
   }
   msg "editor.gameui.rule" {
     text="Theme rule"
@@ -4104,10 +4197,13 @@ messages version=1 lang=en {
     text="Sample"
   }
   msg "editor.gameui.save_export" {
-    text="Save screens and export"
+    text="Save changes and export"
   }
   msg "editor.gameui.saved_only" {
     text="Export saved versions"
+  }
+  msg "editor.gameui.scan" {
+    text="Find uses"
   }
   msg "editor.gameui.screen" {
     text="Game screen"
@@ -4136,11 +4232,17 @@ messages version=1 lang=en {
   msg "editor.gameui.source" {
     text="Open source element"
   }
+  msg "editor.gameui.source_language" {
+    text="Source language"
+  }
   msg "editor.gameui.split" {
     text="Split screen"
   }
   msg "editor.gameui.sprite" {
     text="Image"
+  }
+  msg "editor.gameui.stale" {
+    text="Out of date"
   }
   msg "editor.gameui.start_button" {
     text="Start button"
@@ -4150,6 +4252,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.step" {
     text="Step"
+  }
+  msg "editor.gameui.stretch" {
+    text="Pseudo-localization"
   }
   msg "editor.gameui.style" {
     text="Style"
@@ -4171,6 +4276,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.tint" {
     text="Tint"
+  }
+  msg "editor.gameui.tip_key" {
+    text="Tooltip key"
   }
   msg "editor.gameui.to" {
     text="Target"
@@ -4198,6 +4306,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.unreachable" {
     text="Tab cannot reach this element from the initial focus."
+  }
+  msg "editor.gameui.unused" {
+    text="No known uses"
   }
   msg "editor.gameui.update" {
     text="Update"

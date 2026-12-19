@@ -13,8 +13,8 @@ Open **examples/ui-coop** and play the main scene. Click **Right** to move the m
 ## Change a button
 
 1. Open **assets/console.aeui** in Assets. Click the left button on the canvas.
-2. Change **Text** to **East** and **Action** to **right**. The label is for the player. The action is the string sent to the script.
-3. Start Play and press Enter once. The left button now moves the marker to the right. Stop and undo twice to restore both settings.
+2. Under **Binding**, remove the translation binding for this button. Change **Text** to **East** and **Action** to **right**. The label is for the player. The action is the string sent to the script.
+3. Start Play and press Enter once. The left button now moves the marker to the right. Stop and undo three times to restore the text, action and binding.
 4. Save the document and reopen it. Its IDs remain stable when you rename a button. The current focus and pressed state belong to Play.
 
 In a new project, use **Create → Game screen (.aeui)** and choose a path under assets. Drag the file onto a 2D scene to add a node with a UI Root. You can also add the component to an existing node and choose the document in the Inspector. Attach a script to that node and handle `OnUIAction(action string, player int)`. The Console script uses OnUICommand for the extended payload. Use the action name **start** for the starter button. Scene commands reach the script on a fixed tick.
@@ -145,3 +145,27 @@ In narrow tabs switch between Canvas, Tree and Properties from the toolbar. **Pr
 Release game input and choose **UI** on the Game View toolbar. Pick an element. The hit list includes covered and clipped elements. Choose a row to compare its authored rectangle with its layout, inspect bindings and follow **Open source element**. Switch sides with the arrow button when the inspector covers the target. Use the triangle button to record an interaction and release game input again. The Events tab keeps the last 128 receipts, including which placement received the event and the fixed tick of each command. Closing inspection clears the trace.
 
 Run `aego test examples/ui-coop -run station` from the repository. The same fixture runs through `aego scene run --project examples/ui-coop --ui station --frames 120 --json`. The driver resolves stable screen, element and placement IDs. Give an included control its chain of include IDs and a repeated row its item key. Call scrollTo for an offscreen row. A click goes through hit testing and separate press and release frames. A blocked or ambiguous target fails with a diagnostic. See **tests/ui/station.ui.json** in the project for a complete example.
+
+## Translate a running game
+
+Click the **EN** badge in Signal Station. The labels, badge and next announcement switch to Russian. Click twice more for Arabic and English. Open the station menu and type a call sign. Changing language leaves that text and the selected control intact.
+
+1. In Assets, choose **Game translations**. Each project uses one `.aeloc` table. Choose a source language when creating it. In the example, open **assets/station.aeloc**.
+2. Choose a language column or add a tag such as `pt-BR`. **Fill drafts** copies source text for missing rows in the current filter. Edit a translation, then press Enter. Approve reviewed drafts before shipping. Use **Leave intentionally blank** to distinguish a blank label from a missing translation.
+3. On a screen, select a label. In **Binding** choose **locale** for the source and **text** for the target. Pick a key and apply. The document’s domain lets you write `left` for `station.left`. A context disambiguates keys, for example `menu.open@verb`.
+4. In **Preview**, choose the language, +30% or +100% expansion and text direction. Compare the result with Play. Search by message, key or context. **Find uses** opens a screen or script from its reference. Declare dynamic prefixes under `Dynamic` in the table. An unused result only describes known references. Renames keep the entry ID and an alias for older clients. Undo reverts the rename.
+5. Save the table. Play uses the working copy. Export checks the saved catalog, fonts, images and sounds. Resolve any external edit conflict before saving.
+
+Use `ui.SetLanguage("ru")` for the current world. The setting `settings.language` stores a tag or `auto`. Old choices 0, 1 and 2 map to auto, en and ru. The editor language stays independent. Auto tries platform preferences in order. Each lookup tries the exact tag, ordered explicit fallbacks, compatible parent tags and finally the project source. An explicit script is preserved. Unsupported selections remain in the profile so they can work again after a content update.
+
+### Counts and parameters
+
+With the `aego/ui` import, `ui.CountText("station.items", "n", 21)` selects the form for the translation actually found. English yields **21 items**. `ui.DecimalText("station.items", "n", "1.0")` preserves one displayed decimal place. In Russian it produces **1,0 предмета**. Select a form from the count menu. Mark the count parameter optional in the source schema to omit its placeholder in a form. Escape literal braces with `{{` and `}}`. Use `ui.NamedText` for user text and `ui.FormatText` for multiple arguments. Each name maps to an object like `{"Type":"int64","Text":"9007199254740993"}`. Other types are `string`, finite decimal `number` and `formatted` for preformatted strings. Values are inserted literally.
+
+A language may specify ordered `Fonts` by ID. In `Media`, a `texture` or `voice` has a `Base` asset ID and a `Variants` object keyed by tag. A running voice keeps its clip. A missing optional voice falls back to the next variant or remains silent. Labels resolve independently. Mandatory assets must exist. Use `ui.LocalizedAsset` for an explicit lookup.
+
+### Exchange files
+
+Choose CSV, JSON or PO. **Export copy** writes a new project-relative file. **Preview import** compares translations before one undoable apply. Use the full JSON format for typed entries. CSV includes key, domain, context, locale, form, text, note, state, ID, parameter schema, count name, source and translation revisions and aliases. Keep the header and IDs. UTF-8 BOM and multiline quoted fields are accepted.
+
+PO exchanges one language with existing keys. Preserve `msgctxt` (qualified key), source singular and plural, and the AEGO comment containing revision data and categories without an integer index. The supplied integer formulas map to one/other for en, de, es, it, nl, sv and fi, one/few/many for ru and uk, zero/one/two/few/many/other for ar and other for ja, zh and ko. Unknown formulas stop import. Fuzzy translations require review.

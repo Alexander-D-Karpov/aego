@@ -12,6 +12,7 @@ import (
 	"aego/core/ids"
 	"aego/format/aetext"
 	"aego/format/fontpack"
+	"aego/format/locales"
 	"aego/format/uidoc"
 	"aego/gpu"
 	"aego/render/mesh"
@@ -45,7 +46,7 @@ const (
 	tryArtifactsHeader   = 76
 )
 
-var tryKinds = [...]ArtifactKind{"", ArtTexture, ArtAtlasPage, ArtSpriteRegion, ArtMaterial, ArtShader, ArtTileSet, ArtData, ArtScene, ArtMesh, ArtAnim, ArtCtrl, ArtUIDocument, ArtFont}
+var tryKinds = [...]ArtifactKind{"", ArtTexture, ArtAtlasPage, ArtSpriteRegion, ArtMaterial, ArtShader, ArtTileSet, ArtData, ArtScene, ArtMesh, ArtAnim, ArtCtrl, ArtUIDocument, ArtFont, ArtLocales}
 
 func tryKindCode(kind ArtifactKind) byte {
 	for i, candidate := range tryKinds {
@@ -192,6 +193,18 @@ func (codec TryArtifactCodec) validate(bundle *TryArtifacts) error {
 				}
 			case ArtFont:
 				_, _, err = fontpack.Decode(artifact.Data)
+			case ArtLocales:
+				var p *locales.Prepared
+				p, err = locales.Decode(artifact.Data)
+				if err == nil {
+					for _, r := range p.Resources {
+						if !r.Optional {
+							if err = require(r.ID); err != nil {
+								break
+							}
+						}
+					}
+				}
 			case ArtUIDocument:
 				var doc *uidoc.Document
 				doc, err = uidoc.Decode(artifact.Data, entry.Name)

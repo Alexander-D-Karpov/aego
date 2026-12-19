@@ -101,7 +101,7 @@ func (s *screen) text(i int) string {
 			return w.draft
 		}
 		if w.committed == "" {
-			return e.Control.Placeholder
+			return w.placeholder
 		}
 		return w.committed
 	case "dropdown":

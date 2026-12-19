@@ -3,14 +3,26 @@ messages version=1 lang=ru {
   msg "editor.gameui.accept" {
     text="Принимаемый тип"
   }
+  msg "editor.gameui.access_key" {
+    text="Ключ доступного имени"
+  }
   msg "editor.gameui.accessible" {
     text="Доступное имя"
   }
   msg "editor.gameui.action" {
     text="Действие"
   }
+  msg "editor.gameui.add_key" {
+    text="Добавить ключ"
+  }
+  msg "editor.gameui.add_language" {
+    text="Добавить язык"
+  }
   msg "editor.gameui.align" {
     text="Выравнивание"
+  }
+  msg "editor.gameui.all_keys" {
+    text="Все ключи"
   }
   msg "editor.gameui.anchors" {
     text="Якоря"
@@ -20,6 +32,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.apply_binding" {
     text="Применить привязку"
+  }
+  msg "editor.gameui.apply_import" {
+    text="Применить импорт"
   }
   msg "editor.gameui.aspect" {
     text="Пропорции"
@@ -42,6 +57,12 @@ messages version=1 lang=ru {
   msg "editor.gameui.canvas" {
     text="Холст"
   }
+  msg "editor.gameui.catalog" {
+    text="Переводы игры"
+  }
+  msg "editor.gameui.catalog_conflict" {
+    text="Файл изменился на диске. Разрешите конфликт перед редактированием."
+  }
   msg "editor.gameui.change_flow" {
     text="Изменить компоновку?"
   }
@@ -63,14 +84,26 @@ messages version=1 lang=ru {
   msg "editor.gameui.confirm" {
     text="Диалог подтверждения"
   }
+  msg "editor.gameui.confirm_edit" {
+    text="Применить изменения"
+  }
   msg "editor.gameui.consumed" {
     text="Обработано интерфейсом"
+  }
+  msg "editor.gameui.context" {
+    text="Контекст"
+  }
+  msg "editor.gameui.continue" {
+    text="Продолжить"
   }
   msg "editor.gameui.contrast" {
     text="Высокий контраст"
   }
   msg "editor.gameui.copy_screen" {
     text="Сохранить экран как…"
+  }
+  msg "editor.gameui.count_param" {
+    text="Имя параметра количества (необязательно)"
   }
   msg "editor.gameui.cursor" {
     text="Курсор"
@@ -96,6 +129,9 @@ messages version=1 lang=ru {
   msg "editor.gameui.dispatched" {
     text="Команда отправлена"
   }
+  msg "editor.gameui.domain" {
+    text="Домен"
+  }
   msg "editor.gameui.duplicate" {
     text="Дублировать"
   }
@@ -120,14 +156,29 @@ messages version=1 lang=ru {
   msg "editor.gameui.events" {
     text="События"
   }
+  msg "editor.gameui.exchange" {
+    text="Обмен переводами"
+  }
+  msg "editor.gameui.exchange_path" {
+    text="Файл в проекте"
+  }
+  msg "editor.gameui.export" {
+    text="Экспорт копии"
+  }
   msg "editor.gameui.export_dirty" {
-    text="Несохранённые игровые экраны"
+    text="Несохранённые экраны или переводы"
   }
   msg "editor.gameui.extension" {
     text="Выберите путь с расширением .aeui."
   }
+  msg "editor.gameui.fallback" {
+    text="Резервные языки через запятую"
+  }
   msg "editor.gameui.fill" {
     text="Заливка"
+  }
+  msg "editor.gameui.fill_drafts" {
+    text="Заполнить черновики"
   }
   msg "editor.gameui.fit" {
     text="Вписать"
@@ -195,6 +246,9 @@ messages version=1 lang=ru {
   msg "editor.gameui.image_mode" {
     text="Режим изображения"
   }
+  msg "editor.gameui.import" {
+    text="Проверить импорт"
+  }
   msg "editor.gameui.initial" {
     text="Начальный фокус"
   }
@@ -203,6 +257,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.insert" {
     text="Вставить"
+  }
+  msg "editor.gameui.intentional_empty" {
+    text="Оставить пустым"
   }
   msg "editor.gameui.interact" {
     text="Проверить"
@@ -222,11 +279,17 @@ messages version=1 lang=ru {
   msg "editor.gameui.key" {
     text="Ключ"
   }
+  msg "editor.gameui.language" {
+    text="Язык"
+  }
   msg "editor.gameui.layout" {
     text="Компоновка"
   }
   msg "editor.gameui.leading" {
     text="Высота строки"
+  }
+  msg "editor.gameui.loc_extension" {
+    text="Укажите путь с расширением .aeloc."
   }
   msg "editor.gameui.local" {
     text="Локальное значение"
@@ -255,6 +318,9 @@ messages version=1 lang=ru {
   msg "editor.gameui.min_column" {
     text="Мин. ширина столбца"
   }
+  msg "editor.gameui.missing" {
+    text="Нет перевода"
+  }
   msg "editor.gameui.missing_path" {
     text="Укажите путь к полю модели."
   }
@@ -279,11 +345,20 @@ messages version=1 lang=ru {
   msg "editor.gameui.new_binding" {
     text="Новая привязка"
   }
+  msg "editor.gameui.new_catalog" {
+    text="Переводы игры (.aeloc)…"
+  }
   msg "editor.gameui.no_source" {
     text="В текущей модели нет подходящего поля."
   }
   msg "editor.gameui.no_wrap" {
     text="Остановиться на краях"
+  }
+  msg "editor.gameui.not_ready" {
+    text="Нужна проверка"
+  }
+  msg "editor.gameui.note" {
+    text="Заметка переводчику"
   }
   msg "editor.gameui.offsets" {
     text="Смещения"
@@ -339,6 +414,9 @@ messages version=1 lang=ru {
   msg "editor.gameui.placeholder" {
     text="Подсказка ввода"
   }
+  msg "editor.gameui.placeholder_key" {
+    text="Ключ подсказки для ввода"
+  }
   msg "editor.gameui.player" {
     text="Игрок"
   }
@@ -354,11 +432,20 @@ messages version=1 lang=ru {
   msg "editor.gameui.pressed" {
     text="Нажатие"
   }
+  msg "editor.gameui.preview_issues" {
+    text="Ошибки предпросмотра"
+  }
   msg "editor.gameui.properties" {
     text="Свойства"
   }
   msg "editor.gameui.range" {
     text="Диапазон"
+  }
+  msg "editor.gameui.references" {
+    text="Ссылки"
+  }
+  msg "editor.gameui.rename_key" {
+    text="Переименовать и сохранить старое имя"
   }
   msg "editor.gameui.request_pause" {
     text="Приостановить игру"
@@ -372,11 +459,17 @@ messages version=1 lang=ru {
   msg "editor.gameui.reset_rule" {
     text="Сбросить свойство темы"
   }
+  msg "editor.gameui.review" {
+    text="Утвердить перевод"
+  }
   msg "editor.gameui.ring" {
     text="Рамка фокуса"
   }
   msg "editor.gameui.round" {
     text="Округление"
+  }
+  msg "editor.gameui.rtl" {
+    text="Справа налево"
   }
   msg "editor.gameui.rule" {
     text="Правило темы"
@@ -388,10 +481,13 @@ messages version=1 lang=ru {
     text="Пример"
   }
   msg "editor.gameui.save_export" {
-    text="Сохранить экраны и экспортировать"
+    text="Сохранить изменения и экспортировать"
   }
   msg "editor.gameui.saved_only" {
     text="Экспортировать сохранённые версии"
+  }
+  msg "editor.gameui.scan" {
+    text="Найти ссылки"
   }
   msg "editor.gameui.screen" {
     text="Игровой экран"
@@ -420,11 +516,17 @@ messages version=1 lang=ru {
   msg "editor.gameui.source" {
     text="Открыть исходный элемент"
   }
+  msg "editor.gameui.source_language" {
+    text="Исходный язык"
+  }
   msg "editor.gameui.split" {
     text="Разделённый экран"
   }
   msg "editor.gameui.sprite" {
     text="Изображение"
+  }
+  msg "editor.gameui.stale" {
+    text="Устаревшие"
   }
   msg "editor.gameui.start_button" {
     text="Кнопка старта"
@@ -434,6 +536,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.step" {
     text="Шаг"
+  }
+  msg "editor.gameui.stretch" {
+    text="Псевдолокализация"
   }
   msg "editor.gameui.style" {
     text="Стиль"
@@ -455,6 +560,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.tint" {
     text="Оттенок"
+  }
+  msg "editor.gameui.tip_key" {
+    text="Ключ подсказки"
   }
   msg "editor.gameui.to" {
     text="Назначение"
@@ -482,6 +590,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.unreachable" {
     text="Переход по Tab из начальной точки сюда невозможен."
+  }
+  msg "editor.gameui.unused" {
+    text="Нет известных ссылок"
   }
   msg "editor.gameui.update" {
     text="Обновление"

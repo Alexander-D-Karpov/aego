@@ -2,6 +2,7 @@ package settings
 
 import (
 	"aego/engine/i18n"
+	"aego/format/locales"
 	"slices"
 
 	"aego/core/clock"
@@ -25,22 +26,23 @@ import (
 const uiScaleKey = "display.uiScale"
 
 type View struct {
-	st          *es.Store
-	world       *engine.World
-	ui          *core.Context
-	in          raw.State
-	ed          settingsui.Editor
-	bar         widgets.ScrollState
-	open        bool
-	openedFrame uint64
-	pauseToken  clock.PauseToken
-	cat         string
-	keys        []es.Key
-	draft       map[es.Key]schema.Value
-	scroll      float32
-	content     float32
-	note        string
-	uiKey       es.Key
+	st                *es.Store
+	world             *engine.World
+	ui                *core.Context
+	in                raw.State
+	ed                settingsui.Editor
+	platformLanguages []string
+	bar               widgets.ScrollState
+	open              bool
+	openedFrame       uint64
+	pauseToken        clock.PauseToken
+	cat               string
+	keys              []es.Key
+	draft             map[es.Key]schema.Value
+	scroll            float32
+	content           float32
+	note              string
+	uiKey             es.Key
 }
 
 func NewView(st *es.Store, w *engine.World) *View {
@@ -179,6 +181,11 @@ func (v *View) setup(e *engine.Engine, r *render.Renderer) {
 }
 
 func (v *View) draw(ctx *engine.Context, fr *frame.Runner) {
+	if g, ok := engine.ServiceOf[*i18n.Game](v.world, i18n.GameService); ok {
+		v.ed.Language = locales.Base(g.Language())
+	} else {
+		v.ed.Language = i18n.Resolve(v.st.Value(v.st.Key(KeyLanguage)).S, v.platformLanguages, []string{"en", "ru"})
+	}
 	rnd := fr.Renderer()
 	out := fr.Output()
 	if out.W <= 0 || out.H <= 0 {
@@ -235,7 +242,7 @@ func (v *View) layout(size mathx.Vec2) {
 	ui.Box(r, th.Radius.Popup, th.Panel, th.Border)
 	pad := th.Padding * 2
 	head := mathx.Rect{X: r.X + pad, Y: r.Y + pad, W: r.W - 2*pad, H: th.RowHeight}
-	ui.Text(i18n.Tr("settings.title", "Settings"), mathx.Vec2{X: head.X, Y: ui.TextY(head)}, th.Text)
+	ui.Text(i18n.T("settings.title", "Settings").In(v.ed.Language), mathx.Vec2{X: head.X, Y: ui.TextY(head)}, th.Text)
 	tabs := mathx.Rect{X: head.X, Y: head.Y + head.H + th.Spacing*3, W: head.W, H: th.RowHeight}
 	tabs.H = v.tabs(ui, tabs)
 	foot := mathx.Rect{X: head.X, Y: r.Y + r.H - pad - th.RowHeight, W: head.W, H: th.RowHeight}
@@ -254,7 +261,7 @@ func (v *View) layout(size mathx.Vec2) {
 func (v *View) tabs(ui *core.Context, r mathx.Rect) float32 {
 	x, y := r.X, r.Y
 	for i, c := range v.cats() {
-		label := es.CategoryText(c)
+		label := es.CategoryIn(c, v.ed.Language)
 		w := min(ui.TextSize(label).X+24, r.W)
 		if x > r.X && x+w > r.X+r.W {
 			x, y = r.X, y+r.H+4
@@ -318,11 +325,11 @@ func (v *View) list(ui *core.Context, r mathx.Rect) {
 func (v *View) confirm(ui *core.Context, r mathx.Rect, left float64) {
 	th := &ui.Theme
 	bw := float32(90)
-	ui.Text(i18n.Tr("settings.keep_display", "Keep these display settings? Reverting in {n} s", i18n.Int("n", int64(left)+1)), mathx.Vec2{X: r.X, Y: ui.TextY(r)}, th.Warn)
-	if widgets.ButtonRect(ui, ui.ID("keep"), mathx.Rect{X: r.X + r.W - 2*bw - 4, Y: r.Y, W: bw, H: r.H}, i18n.Tr("settings.keep", "Keep")) {
+	ui.Text(i18n.T("settings.keep_display", "Keep these display settings? Reverting in {n} s").In(v.ed.Language, i18n.Int("n", int64(left)+1)), mathx.Vec2{X: r.X, Y: ui.TextY(r)}, th.Warn)
+	if widgets.ButtonRect(ui, ui.ID("keep"), mathx.Rect{X: r.X + r.W - 2*bw - 4, Y: r.Y, W: bw, H: r.H}, i18n.T("settings.keep", "Keep").In(v.ed.Language)) {
 		v.st.Confirm()
 	}
-	if widgets.ButtonRect(ui, ui.ID("undo"), mathx.Rect{X: r.X + r.W - bw, Y: r.Y, W: bw, H: r.H}, i18n.Tr("settings.revert", "Revert")) {
+	if widgets.ButtonRect(ui, ui.ID("undo"), mathx.Rect{X: r.X + r.W - bw, Y: r.Y, W: bw, H: r.H}, i18n.T("settings.revert", "Revert").In(v.ed.Language)) {
 		_ = v.st.RevertPending()
 	}
 }
@@ -337,20 +344,20 @@ func (v *View) footer(ui *core.Context, r mathx.Rect) {
 		x -= 4
 		return hit
 	}
-	if button("close", i18n.Tr("settings.close", "Close")) {
+	if button("close", i18n.T("settings.close", "Close").In(v.ed.Language)) {
 		v.Close()
 		return
 	}
-	if button("defaults", i18n.Tr("settings.defaults", "Defaults")) {
+	if button("defaults", i18n.T("settings.defaults", "Defaults").In(v.ed.Language)) {
 		for _, k := range v.keys {
 			v.draft[k] = v.st.Base(k)
 		}
 	}
-	if button("revert", i18n.Tr("settings.revert", "Revert")) {
+	if button("revert", i18n.T("settings.revert", "Revert").In(v.ed.Language)) {
 		clear(v.draft)
 		v.note = ""
 	}
-	if button("apply", i18n.Tr("settings.apply", "Apply")) && len(v.draft) > 0 {
+	if button("apply", i18n.T("settings.apply", "Apply").In(v.ed.Language)) && len(v.draft) > 0 {
 		v.apply()
 	}
 	if v.note != "" {
@@ -383,7 +390,7 @@ func (v *View) apply() {
 	clear(v.draft)
 	v.note = ""
 	if v.st.NeedsRestart() {
-		v.note = i18n.Tr("settings.restart", "Some changes apply after a restart")
+		v.note = i18n.T("settings.restart", "Some changes apply after a restart").In(v.ed.Language)
 	}
 }
 

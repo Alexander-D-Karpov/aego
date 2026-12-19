@@ -34,9 +34,10 @@ func keysOf(d *Desc) *descKeys {
 }
 
 // Text is the setting's title in the current language.
-func (d *Desc) Text() string {
+func (d *Desc) Text() string { return d.TextIn("") }
+func (d *Desc) TextIn(lang string) string {
 	k := keysOf(d)
-	return i18n.Lookup(k.title, k.en)
+	return (i18n.Text{Key: k.title, En: k.en}).In(lang)
 }
 
 // Help is the setting's description in the current language.
@@ -48,7 +49,8 @@ func (d *Desc) Help() string {
 }
 
 // ChoiceText is a choice's label in the current language; a choice without a label shows its name.
-func (d *Desc) ChoiceText(c Choice) string {
+func (d *Desc) ChoiceText(c Choice) string { return d.ChoiceIn(c, "") }
+func (d *Desc) ChoiceIn(c Choice, lang string) string {
 	en := c.Label
 	if en == "" {
 		en = c.Name
@@ -66,11 +68,12 @@ func (d *Desc) ChoiceText(c Choice) string {
 		k.choices[c.Name] = key
 		keyMu.Unlock()
 	}
-	return i18n.Lookup(key, en)
+	return (i18n.Text{Key: key, En: en}).In(lang)
 }
 
 // CategoryText is a settings category in the current language.
-func CategoryText(c string) string {
+func CategoryText(c string) string { return CategoryIn(c, "") }
+func CategoryIn(c, lang string) string {
 	keyMu.RLock()
 	key, ok := catKeyMap[c]
 	keyMu.RUnlock()
@@ -80,5 +83,5 @@ func CategoryText(c string) string {
 		catKeyMap[c] = key
 		keyMu.Unlock()
 	}
-	return i18n.Lookup(key, c)
+	return (i18n.Text{Key: key, En: c}).In(lang)
 }

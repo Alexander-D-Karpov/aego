@@ -1403,6 +1403,12 @@ messages version=1 lang=en {
   msg "api.aego/ui.Close" {
     text="Hides the owning screen and invalidates its element handles."
   }
+  msg "api.aego/ui.CountText" {
+    text="Selects a grammatical form for an exact integer and substitutes the named count."
+  }
+  msg "api.aego/ui.DecimalText" {
+    text="Preserves each typed decimal place in a number such as 1.0. Use a dot for input."
+  }
   msg "api.aego/ui.Element" {
     text="Element identifies a placement while its UI root is mounted. Find it again after closing or loading a new document."
   }
@@ -1411,6 +1417,18 @@ messages version=1 lang=en {
   }
   msg "api.aego/ui.Focus" {
     text="Reveals an enabled control for its player. A modal outside that control blocks the request."
+  }
+  msg "api.aego/ui.FormatText" {
+    text="Formats multiple named arguments encoded as a JSON object. Each value supplies Type and Text strings, including exact int64 values."
+  }
+  msg "api.aego/ui.Language" {
+    text="Returns the active project tag after fallback, or an empty string without a catalog."
+  }
+  msg "api.aego/ui.LocalizedAsset" {
+    text="Resolves a texture or voice asset ID in the current language. An unavailable optional voice returns an empty string."
+  }
+  msg "api.aego/ui.NamedText" {
+    text="Substitutes one named string literally. Braces inside the value never expand."
   }
   msg "api.aego/ui.Open" {
     text="Shows the UI Root on the owner node and returns its root element."
@@ -1424,6 +1442,9 @@ messages version=1 lang=en {
   msg "api.aego/ui.SetFlag" {
     text="Sets a boolean parameter in the owning screen."
   }
+  msg "api.aego/ui.SetLanguage" {
+    text="Selects a language or auto for this world. Use the language setting to persist the choice."
+  }
   msg "api.aego/ui.SetNumber" {
     text="Sets a finite float parameter in the owning screen."
   }
@@ -1432,6 +1453,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/ui.Sort" {
     text="Orders choices by label and key while preserving the selected key."
+  }
+  msg "api.aego/ui.Translate" {
+    text="Resolves domain.name or domain.name@context. Missing translations show the key in brackets."
   }
   msg "api.aego/ui.Valid" {
     text="Reports whether the screen still owns this element."
@@ -1621,6 +1645,9 @@ messages version=1 lang=en {
   }
   msg "api.events.OnDespawned" {
     text="Runs on every script of a pooled copy when it is despawned, before its coroutines and connections end."
+  }
+  msg "api.events.OnLanguageChanged" {
+    text="Receives the effective language once the world has adopted a new catalog selection."
   }
   msg "api.events.OnLoad" {
     text="Runs after Ready on every script that has it when a saved game is loaded; read values with save.Get*."
@@ -6512,17 +6539,8 @@ messages version=1 lang=en {
   msg "setting.settings.language" {
     text="Language"
   }
-  msg "setting.settings.language.auto" {
-    text="Automatic"
-  }
   msg "setting.settings.language.doc" {
     text="Language of the settings and of the game's translated texts. Automatic follows the system."
-  }
-  msg "setting.settings.language.en" {
-    text="English"
-  }
-  msg "setting.settings.language.ru" {
-    text="Русский"
   }
   msg "setting.update.channel" {
     text="Update channel"

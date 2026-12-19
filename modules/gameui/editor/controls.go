@@ -29,6 +29,11 @@ func (p fields) control() {
 	p.flag("visible", i18n.Tr("editor.gameui.visible", "Visible"), e.Visible)
 	p.flag("enabled", i18n.Tr("editor.gameui.enabled", "Enabled"), e.Enabled)
 	p.text("accessibleName", i18n.Tr("editor.gameui.accessible", "Accessible name"), c.Name)
+	p.text("accessibleKey", i18n.Tr("editor.gameui.access_key", "Accessible name key"), c.NameKey)
+	p.text("tooltipKey", i18n.Tr("editor.gameui.tip_key", "Tooltip key"), c.TooltipKey)
+	if e.Kind == "textInput" {
+		p.text("placeholderKey", i18n.Tr("editor.gameui.placeholder_key", "Placeholder key"), c.PlaceholderKey)
+	}
 	p.text("tooltip", i18n.Tr("editor.gameui.tooltip", "Tooltip"), c.Tooltip)
 	if c.Tooltip != "" {
 		p.number("tooltipDelay", i18n.Tr("editor.gameui.hold", "Delay (s)"), c.Delay)

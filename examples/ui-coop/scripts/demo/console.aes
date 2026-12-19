@@ -1,8 +1,12 @@
 package demo
 
-import "aego/ui"
+import (
+    "aego/audio"
+    "aego/ui"
+)
 
 script Console {
+    @export var StationVoice AssetRef<Clip>
     @export var Power float = 40
     @export var CallSign string
     var moves int
@@ -24,6 +28,12 @@ script Console {
     func OnUICommand(sender string, player int, action string, key string, value float, checked bool, sequence int, tick int) {
         if sequence <= lastCommand { return }
         lastCommand = sequence
+        if action == "language" {
+            lang := "en"
+            if ui.Language() == "en" { lang = "ru" }
+            if ui.Language() == "ru" { lang = "ar" }
+            if ui.SetLanguage(lang) { audio.Play(StationVoice) }
+        }
         if action == "move" { moves += 1 }
         presses += 1
         if action == "left" {

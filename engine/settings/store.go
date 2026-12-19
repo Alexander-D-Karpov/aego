@@ -314,6 +314,9 @@ func (s *Store) Enabled(k Key) bool {
 
 func (s *Store) Choices(k Key) []Choice {
 	if e := s.at(k); e != nil {
+		if e.d.Suggestions != nil {
+			return e.d.Suggestions(s)
+		}
 		return s.choices(e)
 	}
 	return nil

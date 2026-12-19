@@ -48,7 +48,8 @@ type screen struct {
 }
 
 type widget struct {
-	bound *viewValue
+	accessible, placeholder, tooltip string
+	bound                            *viewValue
 	motion
 	controlState
 	lifetime float32
@@ -58,6 +59,7 @@ type widget struct {
 	scroll mathx.Vec2
 }
 type textRun struct {
+	truncated     bool
 	layout        *shaped.Layout
 	run           shaped.Request
 	bitmap, align string
@@ -105,7 +107,7 @@ type Host struct {
 	dispatching            bool
 	commandArgs            [8]vm.Value
 	settings               *settings.Store
-	translate              func(string) (string, bool)
+	lang                   translations
 	reduced                bool
 	finished, interrupted  uint64
 	assets                 asset.Resolver
@@ -135,6 +137,9 @@ type Host struct {
 }
 
 func (h *Host) close() {
+	if h.lang.unsubscribe != nil {
+		h.lang.unsubscribe()
+	}
 	for _, k := range h.order {
 		s, _ := h.arena.Get(k)
 		h.releaseModals(s)
@@ -198,6 +203,7 @@ func (h *Host) BeginInput(surface inputactions.Surface) {
 		h.flushModel(s)
 	}
 	h.layout(surface.Width, surface.Height)
+	h.notifyLanguage()
 }
 
 func (s *screen) priority() int {
@@ -386,6 +392,7 @@ func (h *Host) replace(key slot, s *screen, next *uidoc.Template) {
 	s.generation = h.generation
 	s.byID = byID
 	s.bind()
+	h.localizeControls(s)
 	for i := range state {
 		if next.Items[i].Element.Kind == "tabs" {
 			s.syncTabs(i)

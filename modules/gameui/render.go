@@ -216,7 +216,7 @@ func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags ui
 				l.Rect(box, st.Fill)
 			}
 			if !st.Sprite.IsZero() && h.assets != nil {
-				if src, ok := h.assets.Texture(st.Sprite); ok {
+				if src, ok := h.assets.Texture(h.Media(st.Sprite)); ok {
 					sampler := h.fonts.linear
 					if e.Appearance.PixelArt {
 						sampler = h.fonts.nearest

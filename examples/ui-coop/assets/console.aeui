@@ -2,6 +2,7 @@ ui version=1 {
   root=node("14100000000000000000000000000001")
   size=[640, 360]
   responsive=true
+  domain="station"
   scaleMode=match
   matchHeight=0.5
   styles=[
@@ -12,25 +13,30 @@ ui version=1 {
     {kind=label ink=#f5f9ffff fontSize=20}
   ]
   panel "Console" version=1 id=node("14100000000000000000000000000001") {
-    children=[node("14100000000000000000000000000002"), node("14100000000000000000000000000003"), node("14100000000000000000000000000004"), node("14100000000000000000000000000005"), node("14100000000000000000000000000006"), node("14100000000000000000000000000007"), node("14100000000000000000000000000020"),node("14100000000000000000000000000021"),node("14100000000000000000000000000022"),node("14100000000000000000000000000023")]
+    children=[node("14100000000000000000000000000002"), node("14100000000000000000000000000003"), node("14100000000000000000000000000004"), node("14100000000000000000000000000005"), node("14100000000000000000000000000006"), node("14100000000000000000000000000007"), node("14100000000000000000000000000020"),node("14100000000000000000000000000021"),node("14100000000000000000000000000022"),node("14100000000000000000000000000023"),node("14100000000000000000000000000040")]
+  }
+  button "Language" version=1 id=node("14100000000000000000000000000040") {
+    anchors=[1,0,1,0] pivot=[1,0] rect=[-20,18,64,28]
+    sprite=asset("14000000000000000000000000000040") imageMode=contain
+    action="language" accessibleKey="language" tooltipKey="language"
   }
   label "Channel" version=1 id=node("14100000000000000000000000000002") {
     anchors=[0.5, 0.5, 0.5, 0.5]
     pivot=[0.5, 0.5]
     rect=[0, -108, 220, 38]
-    text="Signal Station"
+    text="Signal Station" bindings=[{source=locale path="title" target=text}]
   }
   button "Switch" version=1 id=node("14100000000000000000000000000003") {
     anchors=[0.5, 0.5, 0.5, 0.5]
     pivot=[1, 0]
     rect=[-8, 36, 124, 42]
-    text="Left"
+    text="Left" bindings=[{source=locale path="left" target=text}]
     action="left"
   }
   button "Switch" version=1 id=node("14100000000000000000000000000004") {
     anchors=[0.5, 0.5, 0.5, 0.5]
     rect=[8, 36, 124, 42]
-    text="Right"
+    text="Right" bindings=[{source=locale path="right" target=text}]
     action="right"
   }
   label "Greeting" version=1 id=node("14100000000000000000000000000005") {
@@ -45,22 +51,22 @@ ui version=1 {
     text="سَلَام"
   }
   button "Open station panel" version=1 id=node("14100000000000000000000000000006") {
-    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,92,264,36] text="Station settings" target=node("14100000000000000000000000000007") tooltip="Choose a band and transfer a cell"
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,92,264,36] text="Station settings" bindings=[{source=locale path="settings" target=text}] target=node("14100000000000000000000000000007") tooltip="Choose a band and transfer a cell"
   }
   dialog "Station" version=1 id=node("14100000000000000000000000000007") {
     anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0.5] rect=[0,0,300,306] fill=#12283fff border=#53809aff borderWidth=1 children=[node("14100000000000000000000000000008"), node("14100000000000000000000000000009"), node("14100000000000000000000000000010"), node("14100000000000000000000000000011"), node("14100000000000000000000000000012"), node("14100000000000000000000000000013"), node("14100000000000000000000000000014"), node("14100000000000000000000000000015"), node("14100000000000000000000000000016"), node("14100000000000000000000000000017"), node("14100000000000000000000000000018"), node("14100000000000000000000000000019")]
   }
   label "Heading" version=1 id=node("14100000000000000000000000000008") {
-    rect=[16,10,268,32] text="Station settings" fontSize=19
+    rect=[16,10,268,32] text="Station settings" bindings=[{source=locale path="settings" target=text}] fontSize=19
   }
   dropdown "Band" version=1 id=node("14100000000000000000000000000009") {
     rect=[16,50,126,36] options=[{id="fm" label="FM 90.5"},{id="am" label="AM 810"},{id="sw" label="SW 12.2"}] initialFocus=true action="tune"
   }
   checkbox "Boost" version=1 id=node("14100000000000000000000000000010") {
-    rect=[152,50,132,36] text="Boost" checked=true action="boost"
+    rect=[152,50,132,36] text="Boost" bindings=[{source=locale path="boost" target=text}] checked=true action="boost"
   }
   label "Level" version=1 id=node("14100000000000000000000000000011") {
-    rect=[12,94,80,36] text="Power" fontSize=15
+    rect=[12,94,80,36] text="Power" bindings=[{source=locale path="power" target=text}] fontSize=15
   }
   slider "Power" version=1 id=node("14100000000000000000000000000012") {
     rect=[98,94,186,36] range=[0,100] step=5 value=40 action="power" bindings=[{source=script path="Console.Power" target=value mode=commit}]
@@ -69,22 +75,22 @@ ui version=1 {
     rect=[16,138,268,34] placeholder="Call sign" validator=required maxLength=20 action="name" bindings=[{source=script path="Console.CallSign" target=text mode=commit}]
   }
   label "Instructions" version=1 id=node("14100000000000000000000000000014") {
-    rect=[16,178,268,26] fontSize=14 text="Select a cell and a free socket"
+    rect=[16,178,268,26] fontSize=14 text="Select a cell and a free socket" bindings=[{source=locale path="install" target=text}]
   }
   slot "Source" version=1 id=node("14100000000000000000000000000015") {
-    rect=[16,208,83,34] item="Cell" itemType="power" text="Spare" accept="power" action="dock"
+    rect=[16,208,83,34] item="Cell" itemType="power" text="Spare" bindings=[{source=locale path="spare" target=text}] accept="power" action="dock"
   }
   slot "Socket" version=1 id=node("14100000000000000000000000000016") {
-    rect=[108,208,84,34] text="Socket" accept="power" action="dock"
+    rect=[108,208,84,34] text="Socket" bindings=[{source=locale path="socket" target=text}] accept="power" action="dock"
   }
   slot "Aerial" version=1 id=node("14100000000000000000000000000017") {
-    rect=[201,208,83,34] text="Aerial" accept="wire" tooltip="Needs a cable"
+    rect=[201,208,83,34] text="Aerial" bindings=[{source=locale path="aerial" target=text}] accept="wire" tooltip="Needs a cable"
   }
   separator "Divider" version=1 id=node("14100000000000000000000000000018") {
     rect=[16,252,268,1] fill=#38506aff
   }
   button "Close" version=1 id=node("14100000000000000000000000000019") {
-    rect=[16,262,268,32] text="Back" close=true
+    rect=[16,262,268,32] text="Back" bindings=[{source=locale path="back" target=text}] close=true
   }
   progress "Hull" version=1 id=node("14100000000000000000000000000020") {
     anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,-146,150,5]
@@ -95,7 +101,7 @@ ui version=1 {
     bindings=[{source=component path="gameplay.Health.current" target=text format="HULL   {value}"}]
   }
   label "Pause hint" version=1 id=node("14100000000000000000000000000022") {
-    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,132,320,20] fontSize=12 ink=#94afcaff text="P / Start   ·   Pause and cargo"
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,132,320,20] fontSize=12 ink=#94afcaff text="P / Start   ·   Pause and cargo" bindings=[{source=locale path="hint" target=text}]
   }
   dialog "Cargo" version=1 id=node("14100000000000000000000000000023") {
     menu=true pause=true duration=0.12
@@ -103,28 +109,28 @@ ui version=1 {
     children=[node("14100000000000000000000000000024"),node("14100000000000000000000000000025"),node("14100000000000000000000000000026"),node("14100000000000000000000000000027"),node("14100000000000000000000000000029"),node("14100000000000000000000000000030"),node("14100000000000000000000000000031"),node("14100000000000000000000000000028")]
   }
   label "Pause title" version=1 id=node("14100000000000000000000000000024") {
-    rect=[12,10,262,34] text="Paused  ·  Cargo"
+    rect=[12,10,262,34] text="Paused  ·  Cargo" bindings=[{source=locale path="paused" target=text}]
   }
   list "Manifest" version=1 id=node("14100000000000000000000000000025") {
     rect=[22,54,242,84] rowHeight=28 fontSize=14 action="cargo"
   }
   slot "Rack" version=1 id=node("14100000000000000000000000000026") {
-    rect=[22,152,114,34] item="Fuse" itemType="fuse" accept="fuse" text="Rack" action="move"
+    rect=[22,152,114,34] item="Fuse" itemType="fuse" accept="fuse" text="Rack" bindings=[{source=locale path="rack" target=text}] action="move"
   }
   slot "Panel" version=1 id=node("14100000000000000000000000000027") {
-    rect=[150,152,114,34] text="Panel" accept="fuse" action="move"
+    rect=[150,152,114,34] text="Panel" bindings=[{source=locale path="panel" target=text}] accept="fuse" action="move"
   }
   button "Resume" version=1 id=node("14100000000000000000000000000028") {
-    rect=[150,250,114,36] text="Resume" close=true settingsAction=cancel
+    rect=[150,250,114,36] text="Resume" bindings=[{source=locale path="resume" target=text}] close=true settingsAction=cancel
   }
   label "Music label" version=1 id=node("14100000000000000000000000000029") {
-    rect=[22,201,70,34] text="Music" fontSize=14
+    rect=[22,201,70,34] text="Music" bindings=[{source=locale path="music" target=text}] fontSize=14
   }
   slider "Music" version=1 id=node("14100000000000000000000000000030") {
     rect=[94,201,170,34] range=[0,1] step=0.05
     bindings=[{source=setting path="audio.bus.music.volume" target=value mode=commit}]
   }
   button "Apply" version=1 id=node("14100000000000000000000000000031") {
-    rect=[22,250,114,36] text="Apply" settingsAction=apply
+    rect=[22,250,114,36] text="Apply" bindings=[{source=locale path="apply" target=text}] settingsAction=apply
   }
 }

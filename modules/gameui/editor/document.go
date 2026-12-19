@@ -46,6 +46,9 @@ func Hook(r *ext.Registry) error {
 	}
 	clipboard := &selectionCopy{}
 	views := map[*document.AssetDocument]*screenView{}
+	if err := registerCatalog(r, views); err != nil {
+		return err
+	}
 	if ed := r.Editor(); ed != nil {
 		installProbe(ed, views)
 	}
@@ -87,6 +90,11 @@ func bindDocument(ed *context.Editor, d *document.AssetDocument) {
 		_, err = uidoc.Expand(d.Asset, view)
 		return err
 	}
+	bindJournal(ed, d)
+}
+
+func bindJournal(ed *context.Editor, d *document.AssetDocument) {
+	src := d.Source
 	b := &d.Binding
 	b.CanUndo = src.Code.CanUndo
 	b.CanRedo = src.Code.CanRedo
@@ -123,6 +131,7 @@ type dependency struct {
 }
 type screenView struct {
 	authoring
+	localePanel
 	issues             map[elementID]string
 	dependencies       map[ids.AssetID]dependency
 	ed                 *context.Editor
@@ -224,7 +233,11 @@ func (v *screenView) edit(id uidoc.ElementID, field, value string) error {
 
 // Apply commits one candidate against the live journal shared by the tab and automation.
 func Apply(ed *context.Editor, d *document.AssetDocument, revision uint64, data []byte) error {
-	if d == nil || d.Handler != handlerID || ed.Docs.AssetDocument(d.Asset) != d || ed.Docs.InPlay() || !d.Capabilities.Has(document.EditSource) {
+	return applyDocument(ed, d, handlerID, revision, data)
+}
+
+func applyDocument(ed *context.Editor, d *document.AssetDocument, handler string, revision uint64, data []byte) error {
+	if d == nil || d.Handler != handler || ed.Docs.AssetDocument(d.Asset) != d || ed.Docs.InPlay() || !d.Capabilities.Has(document.EditSource) {
 		return fmt.Errorf("cannot edit a closed or read-only screen")
 	}
 	src := d.Source

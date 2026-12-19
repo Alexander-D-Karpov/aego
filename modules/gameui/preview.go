@@ -5,6 +5,8 @@ import (
 	nav "aego/contracts/inputactions"
 	"aego/core/mathx"
 	"aego/engine"
+	"aego/engine/i18n"
+	"aego/format/locales"
 	"aego/format/uidoc"
 	raw "aego/platform/input"
 	"aego/render"
@@ -21,9 +23,13 @@ type Preview struct {
 	options PreviewOptions
 	scale   float32
 	last    string
+	catalog *i18n.GameCatalog
 }
 
 type PreviewOptions struct {
+	Catalog                     *i18n.GameCatalog
+	Language                    string
+	Pseudo                      locales.Pseudo
 	Size                        mathx.Vec2
 	Safe                        [4]float32
 	Player                      int
@@ -71,6 +77,9 @@ func (p *Preview) mount(t *uidoc.Template, rev uint32) *screen {
 	s.values = map[string]scalar{}
 	for i := range s.readers {
 		r := &s.readers[i]
+		if r.source == "locale" {
+			continue
+		}
 		key := r.source + "." + r.path
 		if sample, ok := p.options.Inputs[key]; ok {
 			s.values[key] = convert(sample)
@@ -79,6 +88,9 @@ func (p *Preview) mount(t *uidoc.Template, rev uint32) *screen {
 	}
 	for i := range s.links {
 		b := &s.links[i]
+		if b.spec.Source == "locale" {
+			continue
+		}
 		b.spec.Source = "param"
 		b.spec.Optional = true
 		r := &s.readers[b.reader]
@@ -119,7 +131,21 @@ func (p *Preview) Draw(dst *draw.List, area mathx.Rect, scale float32, boxes []u
 	if assets != nil {
 		rev = assets.Generation()
 	}
+	if o := p.options; o.Catalog != p.catalog || o.Language != h.lang.preference || o.Pseudo != h.lang.pseudo {
+		if o.Catalog != nil {
+			if err := h.useCatalog(o.Catalog, o.Language, o.Pseudo); err != nil {
+				return boxes[:0], err
+			}
+		} else if p.catalog != nil {
+			h.lang = translations{}
+			if old, ok := h.arena.Get(p.key); ok {
+				old.template = nil
+			}
+		}
+		p.catalog = o.Catalog
+	}
 	s := p.mount(t, rev)
+	h.flushModel(s)
 	size := p.options.Size
 	if size.X <= 0 || size.Y <= 0 {
 		size = mathx.Vec2{X: area.W / scale, Y: area.H / scale}

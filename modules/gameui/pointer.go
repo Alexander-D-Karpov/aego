@@ -128,7 +128,7 @@ func (h *Host) pointer(player int, in *raw.State, claims inputactions.Claims, dt
 			p.repeatFired = true
 			h.submit(player, t, &local)
 		case released && p.hover == t && !p.repeatFired:
-			if p.touch && e.Control.Tooltip != "" && p.held >= max(.55, e.Control.Delay) {
+			if p.touch && (e.Control.Tooltip != "" || e.Control.TooltipKey != "") && p.held >= max(.55, e.Control.Delay) {
 				p.tip = t
 				p.tipTime = p.held
 			} else {

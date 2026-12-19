@@ -112,6 +112,7 @@ type Control struct {
 	Navigation
 	Range
 	Focusable, Decorative, Hidden, Checked, Multiline, Repeat, Close, Open, ReadOnly bool
+	NameKey, TooltipKey, PlaceholderKey                                              string
 	Name, Hit, Tooltip, Placeholder, Validator, TextAlign                            string
 	Item, ItemType, Accept, Group, Key                                               string
 	Target                                                                           ElementID
@@ -158,6 +159,12 @@ func (e *Element) parseControl(n *aetext.Node, k Kind) error {
 			if err := e.parseBindings(v); err != nil {
 				return err
 			}
+		case "accessibleKey":
+			str = &a.NameKey
+		case "placeholderKey":
+			str = &a.PlaceholderKey
+		case "tooltipKey":
+			str = &a.TooltipKey
 		case "accessibleName":
 			str = &a.Name
 		case "placeholder":

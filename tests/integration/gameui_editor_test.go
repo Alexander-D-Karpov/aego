@@ -6,6 +6,8 @@ import (
 	"time"
 
 	"aego/app/edit"
+	"aego/asset"
+	"aego/core/ids"
 	"aego/core/log"
 	"aego/core/mathx"
 	"aego/format/uidoc"
@@ -60,8 +62,12 @@ func TestGameUIScreenWorkingAssetInPlay(t *testing.T) {
 		t.Helper()
 		bin, ok := ed.Loader.UIDocument(id)
 		doc, err := uidoc.Decode(bin, path)
-		if !ok || err != nil || doc.Elements[2].Action != want {
-			t.Fatalf("expected %s in working loader, got %+v, %v (%+v)", want, doc, err, d.WorkingPreview)
+		if !ok || err != nil {
+			t.Fatalf("working document: %v (%+v)", err, d.WorkingPreview)
+		}
+		left, _ := ids.ParseNodeID("14100000000000000000000000000003")
+		if e, exists := doc.Lookup(left); !exists || e.Action != want {
+			t.Fatalf("expected %s on %s, got %q", want, left, e.Action)
 		}
 		if readRel(t, ed, path) != string(original) {
 			t.Fatal("preview wrote source")
@@ -83,8 +89,8 @@ func TestGameUIScreenWorkingAssetInPlay(t *testing.T) {
 	if probe == nil {
 		t.Fatal("unavailable UI inspector")
 	}
-	if host == nil || host.Inspect(node).Buttons != 3 {
-		t.Fatal("Play failed to mount the two directions and the settings button")
+	if host == nil || host.Inspect(node).Buttons != 4 {
+		t.Fatal("Play failed to mount the two directions, language and settings buttons")
 	}
 	pc.SetCapture(true, mathx.Vec2{}, mathx.Vec2{X: 1280, Y: 720})
 	in := session.Engine.Input()
@@ -196,4 +202,71 @@ func TestGameUIScreenEditorSeekAcrossMenu(t *testing.T) {
 		check(target.pauses, target.hp)
 	}
 	t.Logf("timeline %+v", pc.Timeline())
+}
+
+func TestGameUIScreenWorkingLanguages(t *testing.T) {
+	root := copyExample(t, "ui-coop")
+	p, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session, err := edit.Open(p, edit.Config{Headless: true, NoWatch: true, Logger: log.Nop(), OpenPath: "scenes/main.aescene"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+	session.Step()
+	ed := session.App.Context()
+	level := ed.Docs.Find("scenes/main.aescene")
+	const path = "assets/station.aeloc"
+	id := assetAt(t, ed, path)
+	d, err := ed.OpenAsset(id)
+	if err != nil || d.Source == nil {
+		t.Fatalf("open catalog: %v", err)
+	}
+	original := bytes.Clone(d.Source.Code.Bytes())
+	updated := bytes.Replace(original, []byte("Signal Station"), []byte("Night Shift"), 1)
+	if err = screen.ApplyCatalog(ed, d, d.Source.Code.Rev(), updated); err != nil {
+		t.Fatal(err)
+	}
+	wait := func(want string) {
+		t.Helper()
+		deadline := time.Now().Add(5 * time.Second)
+		for d.WorkingPreview.Pending && time.Now().Before(deadline) {
+			session.Step()
+			time.Sleep(time.Millisecond)
+		}
+		table, err := asset.ProjectCatalog(ed.Loader)
+		if err != nil || table == nil || table.Entries[0].Translations["en"].Forms["other"] != want {
+			t.Fatalf("wanted %q, %v, preview %+v", want, err, d.WorkingPreview)
+		}
+	}
+	wait("Night Shift")
+	pc := session.App.Play()
+	if err = pc.Start(level); err != nil {
+		t.Fatal(err)
+	}
+	pc.Tick(1.0 / 60)
+	h := gameui.Of(pc.World())
+	if got := h.Translate("station.title", nil); got.Text != "Night Shift" {
+		t.Fatalf("stale translation %+v", got)
+	}
+	pc.Stop()
+	if err = d.Binding.Undo(); err != nil {
+		t.Fatal(err)
+	}
+	wait("Signal Station")
+	if err = d.Binding.Redo(); err != nil {
+		t.Fatal(err)
+	}
+	wait("Night Shift")
+	if readRel(t, ed, path) != string(original) {
+		t.Fatal("preview saved the source")
+	}
+	if err = ed.Docs.SaveAsset(d); err != nil {
+		t.Fatal(err)
+	}
+	if readRel(t, ed, path) != string(updated) {
+		t.Fatal("missing saved translation")
+	}
 }

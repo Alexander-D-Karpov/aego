@@ -38,9 +38,11 @@ const (
 	One
 	Few
 	Many
+	Zero
+	Two
 )
 
-var formNames = [...]string{"other", "one", "few", "many"}
+var formNames = [...]string{"other", "one", "few", "many", "zero", "two"}
 
 func (f Form) String() string { return formNames[f] }
 
@@ -90,7 +92,7 @@ func Parse(data []byte, name string) (*Catalog, error) {
 				m.Text = f.Value.Str
 			case "context":
 				m.Context = f.Value.Str
-			case "one", "few", "many", "other":
+			case "zero", "one", "two", "few", "many", "other":
 				if m.Plural == nil {
 					m.Plural = map[Form]string{}
 				}
@@ -137,7 +139,7 @@ func Write(c *Catalog) []byte {
 		if m.Plural == nil {
 			n.Fields = append(n.Fields, aetext.Field{Name: "text", Value: aetext.String(m.Text)})
 		}
-		for _, f := range []Form{One, Few, Many, Other} {
+		for _, f := range []Form{Zero, One, Two, Few, Many, Other} {
 			if v, ok := m.Plural[f]; ok {
 				n.Fields = append(n.Fields, aetext.Field{Name: f.String(), Value: aetext.String(v)})
 			}
@@ -150,6 +152,10 @@ func Write(c *Catalog) []byte {
 // PluralForm is the CLDR category of an integer count in a language.
 func PluralForm(lang string, n int64) Form {
 	if n < 0 {
+		if n < -100 {
+			n %= 100
+			n -= 100
+		}
 		n = -n
 	}
 	switch lang {
@@ -566,7 +572,18 @@ type Text struct {
 // T declares a translatable text; tools/i18n extract reads its literals.
 func T(key, en string) Text { return Text{Key: key, En: en} }
 
-// String is the text in the current language; a Text with no key is its English as is.
+// In renders a declared label for a world or falls back to the editor language when unspecified.
+func (t Text) In(language string, args ...Arg) string {
+	if language == "" {
+		return def.Tr(t.Key, t.En, args...)
+	}
+	text := def.In(language, t.Key, t.En)
+	if len(args) == 0 {
+		return text
+	}
+	return def.fill(t.Key, text, args)
+}
+
 func (t Text) String() string {
 	if t.Key == "" {
 		return t.En

@@ -1352,6 +1352,30 @@ messages version=1 lang=ru {
   msg "api.aego/tween.Tween.Unscaled" {
     text="Выполняет твин в реальном времени, в том числе пока игра на паузе."
   }
+  msg "api.aego/ui.CountText" {
+    text="CountText выбирает форму по целому количеству и подставляет его в именованный параметр."
+  }
+  msg "api.aego/ui.DecimalText" {
+    text="DecimalText сохраняет число видимых десятичных разрядов в строке вроде 1.0. При вводе используйте точку."
+  }
+  msg "api.aego/ui.FormatText" {
+    text="FormatText подставляет несколько именованных аргументов из объекта JSON. Каждое значение содержит строки Type и Text, в том числе для точного int64."
+  }
+  msg "api.aego/ui.Language" {
+    text="Language возвращает фактический язык игры с учётом замен или пустую строку при отсутствии каталога."
+  }
+  msg "api.aego/ui.LocalizedAsset" {
+    text="LocalizedAsset возвращает ID картинки или озвучки для текущего языка. Если необязательной записи нет, возвращает пустую строку."
+  }
+  msg "api.aego/ui.NamedText" {
+    text="NamedText подставляет строку буквально. Фигурные скобки внутри значения сохраняются."
+  }
+  msg "api.aego/ui.SetLanguage" {
+    text="SetLanguage выбирает язык или auto для данного мира. Для сохранения выбора используйте настройку языка."
+  }
+  msg "api.aego/ui.Translate" {
+    text="Translate получает строку по ключу домен.имя или домен.имя@контекст. Если перевод отсутствует, виден ключ в квадратных скобках."
+  }
   msg "api.aego/update.Apply" {
     text="Устанавливает скачанную версию и перезапускает на ней игру; сначала сохраните прогресс игрока."
   }
@@ -1534,6 +1558,9 @@ messages version=1 lang=ru {
   }
   msg "api.events.OnDespawned" {
     text="Вызывается в каждом скрипте экземпляра из пула, когда его убирают, до завершения его корутин и подключений."
+  }
+  msg "api.events.OnLanguageChanged" {
+    text="OnLanguageChanged получает фактический язык после успешной смены локали мира."
   }
   msg "api.events.OnLoad" {
     text="Вызывается после Ready в каждом скрипте, где он есть, при загрузке сохранённой игры; значения читаются через save.Get*."
@@ -5782,17 +5809,8 @@ messages version=1 lang=ru {
   msg "setting.settings.language" {
     text="Язык"
   }
-  msg "setting.settings.language.auto" {
-    text="Автоматически"
-  }
   msg "setting.settings.language.doc" {
     text="Язык настроек и переведённых текстов игры. «Автоматически» — как в системе."
-  }
-  msg "setting.settings.language.en" {
-    text="English"
-  }
-  msg "setting.settings.language.ru" {
-    text="Русский"
   }
   msg "setting.update.channel" {
     text="Канал обновлений"

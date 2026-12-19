@@ -70,3 +70,11 @@ Run `go test ./tests/integration -run 'TestGameUIScreen|TestPlatformerPauseOpens
 Run `go test ./modules/gameui/... ./tests/integration -run 'TestGameUIScreen|TestCanvas|TestDirtyInclusion|TestPreviewIsolated|TestStableUI|TestInspectCovered|TestAddressed'`. The negative fixture in `tests/integration/testdata/ui/blocked.ui.json` expects a covered button to accept a click. The test requires the same failure twice and then corrects only the assertion in memory. Both runs must report step 2, a modal hit, focus and event history. The failure log excludes text from editable widgets.
 
 Проверьте сцену станции в Play. Откройте настройки, освободите ввод, включите UI в окне игры и выберите кнопку под диалогом. Перейдите из списка попаданий к исходному элементу. Проверьте ссылку на документ и идентификатор кнопки. Внесите правку на вкладке экрана после Stop, запустите проверку экспорта. Несохранённый экран должен попасть в список. Отмена не меняет файл.
+
+### Game language / Локализация игры
+
+Run `go test ./engine/i18n ./format/locales ./format/locindex ./modules/settings ./modules/gameui/... ./tests/integration -run 'TestGame|TestLanguage|TestExchange|TestTranslations|TestUses' -count=1`. In Signal Station, compare the EN and РУС badge sizes, the translated menu and the next announcement. Keep an input draft while switching the language from the driver. Check the first clip still plays once. Use an isolated audio sink.
+
+Проверьте открытый каталог в Play до сохранения и после отмены и повтора. Экспортируйте PO, измените формулу и убедитесь, что импорт остановлен. Для проверки конфликта измените один перевод в таблице и во внешней копии. Включите удлинение и направление справа налево. Проверьте ID проблемного элемента и повторите после исправления ширины.
+
+The example includes two synthetic station announcements rendered with eSpeak (English and Russian) and language badges typeset with DejaVu Sans Mono Bold. Обе реплики примера синтезированы в eSpeak, для значков использован DejaVu Sans Mono Bold.

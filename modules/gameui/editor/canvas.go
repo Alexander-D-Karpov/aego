@@ -347,6 +347,7 @@ func (v *screenView) paintCanvas(f *services.Frame, area mathx.Rect) error {
 			o.State = styleStates[v.inspectors.state]
 		}
 	}
+	v.localize(&o)
 	v.preview.Configure(o)
 	var err error
 	v.boxes, err = v.preview.Draw(ui.List(), area, scale, v.boxes, v.tpl, v.ed.Engine, v.ed.Renderer, src)

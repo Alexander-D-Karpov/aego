@@ -103,6 +103,12 @@ func (h *Host) measureRun(s *screen, i int, width float32, state *textRun, conte
 	st := p.Style(0, nil)
 	pad := st.Inset
 	req := shaped.Request{Text: content, Language: e.Appearance.Language, Size: min(512, max(1, st.FontSize*s.viewport.TextScale)), Leading: st.Leading, RTL: e.Appearance.RTL}
+	if h.lang.game != nil {
+		if req.Language == "" {
+			req.Language = h.Language()
+		}
+		req.RTL = req.RTL || h.lang.game.RTL()
+	}
 	limit := e.Control.MaxLines
 	if e.Kind == "textInput" {
 		limit = 0
@@ -112,13 +118,26 @@ func (h *Host) measureRun(s *screen, i int, width float32, state *textRun, conte
 	}
 	if state.run != req {
 		state.run = req
+		state.truncated = false
 		state.layout = nil
-		if !st.Font.IsZero() {
+		if !st.Font.IsZero() || len(h.lang.faces) > 0 {
 			src, _ := h.assets.(fontSource)
-			face, err := h.fonts.load(src, st.Font, s.revision)
+			font := st.Font
+			if font.IsZero() {
+				font = h.lang.faces[0]
+			}
+			face, err := h.fonts.load(src, font, s.revision)
+			family := shaped.Family{face}
+			for _, id := range h.lang.faces {
+				if id == font || err != nil {
+					continue
+				}
+				var extra *shaped.Face
+				extra, err = h.fonts.load(src, id, s.revision)
+				family = append(family, extra)
+			}
 			if err == nil {
 				var result shaped.Layout
-				family := shaped.Family{face}
 				result, err = h.fonts.shaper.Layout(family, req)
 				if err == nil && limit > 0 && req.Width > 0 && (len(result.Lines) > limit || result.Width > req.Width) {
 					suffix := "…"
@@ -130,6 +149,7 @@ func (h *Host) measureRun(s *screen, i int, width float32, state *textRun, conte
 						result, err = h.fonts.shaper.Layout(family, req)
 						return err == nil && len(result.Lines) <= limit && result.Width <= req.Width
 					}
+					state.truncated = true
 					fit(ellipsize(content, suffix, fit))
 				}
 				if err == nil {
@@ -154,6 +174,7 @@ func (h *Host) measureRun(s *screen, i int, width float32, state *textRun, conte
 							if _, ok := f.Glyph('…'); !ok {
 								suffix = "..."
 							}
+							state.truncated = true
 							state.bitmap = ellipsize(state.bitmap, suffix, fits)
 						}
 					}

@@ -215,8 +215,8 @@ func (h *Host) paintOverlays(key slot, s *screen) {
 			h.bubble(s, t.index, s.boxes[dst.index].Clip, &h.dragRuns[j], label, 5)
 		} else if t := p.tip; t.slot == key && t.index < len(s.state) && s.template.Items[t.index].Key == t.key && s.boxes[t.index].Visible {
 			c := &s.template.Items[t.index].Element.Control
-			if c.Tooltip != "" && p.tipTime >= c.Delay {
-				h.bubble(s, t.index, s.boxes[t.index].Clip, &h.tipRuns[j], c.Tooltip, c.Gap)
+			if tip := s.state[t.index].tooltip; tip != "" && p.tipTime >= c.Delay {
+				h.bubble(s, t.index, s.boxes[t.index].Clip, &h.tipRuns[j], tip, c.Gap)
 			}
 		}
 	}

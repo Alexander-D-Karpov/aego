@@ -57,15 +57,17 @@ func (v scalar) label() string {
 type route struct{ source, path string }
 type source struct {
 	route
-	owner, field string
-	component    schema.TypeID
-	fd           *schema.FieldDescriptor
-	node         scene.NodeHandle
-	ref          scriptfields.Ref
-	setting      settings.Key
-	current      scalar
-	revision     uint64
-	readonly     bool
+	owner, field     string
+	component        schema.TypeID
+	fd               *schema.FieldDescriptor
+	node             scene.NodeHandle
+	ref              scriptfields.Ref
+	setting          settings.Key
+	current          scalar
+	revision         uint64
+	readonly         bool
+	languageRevision uint64
+	localized        scalar
 }
 
 type projection struct {
@@ -111,6 +113,9 @@ func (s *screen) bind() {
 		w.bound = &viewValue{bounds: e.Control.Range, write: -1}
 		for _, b := range e.Bindings {
 			k := route{b.Source, b.Path}
+			if k.source == "locale" && p.Domain != "" && !strings.Contains(k.path, ".") && len(k.path) != 32 {
+				k.path = p.Domain + "." + k.path
+			}
 			j, ok := cache[k]
 			if !ok {
 				j = len(s.readers)
@@ -163,10 +168,12 @@ func (h *Host) readSource(s *screen, r *source) scalar {
 			return convert(schema.Bool(a.HeldP(max(0, int(s.root.Player)), r.path)))
 		}
 	case "locale":
-		if h.translate != nil {
-			if text, ok := h.translate(r.path); ok {
-				return convert(schema.String(text))
+		if h.lang.game != nil {
+			if r.languageRevision != h.lang.game.Revision() {
+				r.languageRevision = h.lang.game.Revision()
+				r.localized = convert(schema.String(h.Translate(r.path, nil).Text))
 			}
+			return r.localized
 		}
 	case "component", "script":
 		n := s.modelNode(h.scene)

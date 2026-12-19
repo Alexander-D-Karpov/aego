@@ -1,7 +1,9 @@
 package integration
 
 import (
+	"aego/core/ids"
 	"aego/core/rewind"
+	"aego/modules/audio"
 	"aego/scene"
 	"bytes"
 	"fmt"
@@ -11,6 +13,8 @@ import (
 	"aego/core/clock"
 	"aego/core/mathx"
 	"aego/engine"
+	"aego/engine/i18n"
+	"aego/format/locales"
 	"aego/modules/gameui"
 	actions "aego/modules/input"
 	"aego/platform"
@@ -471,5 +475,71 @@ func TestGameUIScreenRewindPendingTransfer(t *testing.T) {
 		if tm.Paused() || s.field("moves").Int() != 1 || s.get(0x27).Item != "Fuse" {
 			t.Fatalf("run %d, pause %d moves %d", run, tm.PauseCount(), s.field("moves").Int())
 		}
+	}
+}
+
+func TestGameUIScreenIndependentLanguages(t *testing.T) {
+	a, b := startStation(t), startStation(t)
+	first, second := gameui.Of(a.world), gameui.Of(b.world)
+	initial := i18n.Default().Language()
+	defer i18n.Default().SetLanguage(initial)
+	i18n.Default().SetLanguage("ru")
+	a.step()
+	b.step()
+	if first.Language() != "en" || second.Language() != "en" {
+		t.Fatalf("language changed with editor: %s %s", first.Language(), second.Language())
+	}
+	a.tap(6)
+	a.tap(0x13)
+	e := platform.Event{Kind: platform.EvTextInput}
+	e.TextN = uint8(copy(e.Text[:], "Алла"))
+	a.step(e)
+	for _, lang := range []string{"ru", "ar", "en", "ru"} {
+		if err := first.SetLanguage(lang); err != nil {
+			t.Fatal(err)
+		}
+		a.step()
+		b.step()
+		if first.Language() != lang || second.Language() != "en" || b.get(3).Text != "Left" || i18n.Default().Language() != "ru" {
+			t.Fatal("languages leaked")
+		}
+		if x := a.get(0x13); !x.Editing || !x.Focus[0] || x.Text != "Алла" {
+			t.Fatalf("lost draft on %s: %+v", lang, x)
+		}
+	}
+	if a.get(3).Text != "Влево" || a.get(0x10).Text != "Усилить" {
+		t.Fatal("stale labels", a.get(3).Text, a.get(0x10).Text)
+	}
+	if text := first.Translate("station.items", locales.Args{"n": locales.Int(21)}).Text; text != "21 предмет" {
+		t.Fatal(text)
+	}
+}
+
+func TestGameUIScreenLocalizedMedia(t *testing.T) {
+	s := startStation(t)
+	host := gameui.Of(s.world)
+	voices := audio.Of(s.world)
+	base, _ := ids.ParseAssetID("14000000000000000000000000000050")
+	variant, _ := ids.ParseAssetID("14000000000000000000000000000051")
+	badge := s.get(0x40)
+	first := voices.Play(base, audio.Options{}, s.root)
+	if first == 0 {
+		t.Fatal("no first voice")
+	}
+	s.tap(0x40)
+	if host.Language() != "ru" || s.get(0x40).Style.Sprite == badge.Style.Sprite || s.get(0x40).Name != "Сменить язык" {
+		t.Fatalf("button did not set language, got %s %q", host.Language(), s.get(0x40).Name)
+	}
+	clips := map[ids.AssetID]int{}
+	voices.EachVoice(func(v audio.VoiceInfo) { clips[v.Clip]++ })
+	if !voices.Playing(first) || clips[base] != 1 || clips[variant] != 1 {
+		t.Fatalf("expected overlapping, distinct clips: %v", clips)
+	}
+	s.tap(0x40)
+	if host.Language() != "ar" || s.get(0x40).Style.Sprite != badge.Style.Sprite {
+		t.Fatal("expected base badge for Arabic")
+	}
+	if host.Translate("station.title", nil).Text != "محطة الإشارة" {
+		t.Fatal("missing independent subtitle")
 	}
 }

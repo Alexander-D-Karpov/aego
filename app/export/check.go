@@ -107,9 +107,9 @@ func Check(p *project.Project, s *Snapshot, profile string, partial bool) []prob
 		if e.Missing || s.exportSkip(e) {
 			return
 		}
-		if e.Kind == asset.ArtUIDocument && profile == bundle.Release {
+		if (e.Kind == asset.ArtUIDocument || e.Kind == asset.ArtLocales) && profile == bundle.Release {
 			if err := (&resolver{s: s}).verifyCurrentDependencies(e.ID); err != nil {
-				out = append(out, diag(gameui.CodeDocument, problems.Error, "cannot verify the current screen: "+err.Error(), e.Source))
+				out = append(out, diag(gameui.CodeDocument, problems.Error, "cannot verify the current UI resource: "+err.Error(), e.Source))
 			}
 		}
 		for _, d := range e.Deps {
@@ -118,6 +118,9 @@ func Check(p *project.Project, s *Snapshot, profile string, partial bool) []prob
 			}
 		}
 	})
+	if _, err := asset.ProjectCatalog(&resolver{s: s}); err != nil {
+		out = append(out, diag(CodeImport, problems.Error, err.Error(), project.FileName))
+	}
 	if p.Icon != "" {
 		if _, err := icon.Load(filepath.Join(p.Root, filepath.FromSlash(p.Icon))); err != nil {
 			out = append(out, diag(CodeIcon, problems.Error, err.Error(), project.FileName))
@@ -222,6 +225,8 @@ func (r *resolver) Prefab(id ids.AssetID) ([]byte, bool) {
 
 func (r *resolver) FontData(id ids.AssetID) ([]byte, bool) { return r.blob(id, asset.ArtFont) }
 
+func (r *resolver) Index() *asset.Index                      { return r.s.idx }
+func (r *resolver) LocaleData(id ids.AssetID) ([]byte, bool) { return r.blob(id, asset.ArtLocales) }
 func (r *resolver) UIDocument(id ids.AssetID) ([]byte, bool) { return r.blob(id, asset.ArtUIDocument) }
 
 func (r *resolver) TileSet(id ids.AssetID) ([]byte, bool) {

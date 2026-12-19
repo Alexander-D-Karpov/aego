@@ -4,6 +4,7 @@ import (
 	"sort"
 
 	"aego/asset/importers/fontface"
+	"aego/asset/importers/localization"
 	"aego/asset/importers/preset"
 	"aego/asset/importers/uidoc"
 
@@ -34,7 +35,7 @@ func CoreImporters() (*pipeline.ImporterRegistry, error) {
 		shaderImporter.New(),
 		shaderImporter.NewInclude(),
 		matImporter.New(),
-		tilesetImporter.New(), tilesetImporter.Stamp{}, uidoc.Importer{}, fontface.Importer{},
+		tilesetImporter.New(), tilesetImporter.Stamp{}, uidoc.Importer{}, localization.Importer{}, fontface.Importer{},
 	} {
 		if err := reg.Register(imp); err != nil {
 			return nil, err
