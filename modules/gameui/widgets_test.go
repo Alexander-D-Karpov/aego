@@ -1,0 +1,231 @@
+package gameui
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+
+	"aego/contracts/inputactions"
+	"aego/core/mathx"
+	"aego/format/uidoc"
+	raw "aego/platform/input"
+	"aego/ui/draw"
+)
+
+type testInput struct {
+	cmd              inputactions.Navigation
+	strength         float32
+	pressed, blocked bool
+}
+
+func (*testInput) Key(raw.Scancode)             {}
+func (*testInput) Pad(int, raw.PadButton)       {}
+func (*testInput) Mouse(raw.Button)             {}
+func (*testInput) Wheel()                       {}
+func (*testInput) Take(inputactions.Navigation) {}
+func (*testInput) Glyph(string) string          { return "B" }
+func (n *testInput) Read(cmd inputactions.Navigation) inputactions.Signal {
+	if cmd != n.cmd {
+		return inputactions.Signal{}
+	}
+	return inputactions.Signal{Pressed: n.pressed, Strength: n.strength}
+}
+func (n *testInput) BlockGameplay() { n.blocked = true }
+
+func controls(t *testing.T, source string) (*Host, slot, *screen) {
+	t.Helper()
+	h, m, nodes := newScreens(t)
+	t.Cleanup(h.close)
+	d, err := uidoc.Parse([]byte(source), "controls.aeui")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.gen++
+	m.blob = d.Binary()
+	h.BeginInput(inputactions.Surface{Width: 400, Height: 240, Density: 1, Seconds: .05})
+	k := h.roots[nodes[0]]
+	s, _ := h.arena.Get(k)
+	if s.err != nil {
+		t.Fatal(s.err)
+	}
+	h.list = draw.NewList(16)
+	return h, k, s
+}
+func controlSource(items ...string) string {
+	var children, body []string
+	for i, src := range items {
+		ref := fmt.Sprintf("node(%q)", fmt.Sprintf("%032x", i+1))
+		children = append(children, ref)
+		kind, params, _ := strings.Cut(src, " ")
+		body = append(body, kind+" "+strconv.Quote(kind)+" version=1 id="+ref+" { "+params+" }")
+	}
+	return fmt.Sprintf("ui version=1 {root=node(%q) size=[400,240] panel version=1 id=node(%q) {children=[%s]} %s}", fmt.Sprintf("%032x", 999), fmt.Sprintf("%032x", 999), strings.Join(children, ","), strings.Join(body, "\n"))
+}
+func (h *Host) sendTest(cmd inputactions.Navigation) {
+	var in raw.State
+	n := testInput{cmd: cmd, strength: 1, pressed: true}
+	h.BeginInput(h.surface)
+	h.Route(0, true, 0, &in, &n)
+	h.BeginInput(h.surface)
+	h.Route(0, true, 0, &in, &testInput{})
+}
+
+func TestVirtualRowsRebindByKey(t *testing.T) {
+	h, k, s := controls(t, controlSource("list rect=[0,0,160,160] rowHeight=20 action=\"pick\""))
+	at := s.at(k, 1)
+	for _, n := range []int{1000, 10000} {
+		options := make([]uidoc.Choice, n)
+		for i := range options {
+			options[i] = uidoc.Choice{Key: strconv.Itoa(i + 1), Label: "same"}
+		}
+		if err := h.ReplaceChoices(s.node, at.key, options); err != nil {
+			t.Fatal(err)
+		}
+		h.sendTest(inputactions.End)
+		h.list.Reset()
+		h.paint(k, s)
+		w := &s.state[1]
+		if len(w.rows) != 8 || w.first != n-8 || w.selected().Key != strconv.Itoa(n) {
+			t.Fatal(n, w.first, len(w.rows), w.selected())
+		}
+		var in raw.State
+		in.ApplyMouseDown(mathx.V2(20, 15), raw.MouseLeft)
+		h.Route(0, true, 0, &in, &testInput{})
+		if h.inputs[0].capture != at {
+			t.Fatal("no capture")
+		}
+		slices.Reverse(options)
+		count := len(h.pending)
+		if err := h.ReplaceChoices(s.node, at.key, options); err != nil {
+			t.Fatal(err)
+		}
+		in.BeginFrame()
+		in.ApplyMouseUp(mathx.V2(20, 15), raw.MouseLeft)
+		h.Route(0, true, 0, &in, &testInput{})
+		if w.chosen != 0 || w.first != 0 || w.selected().Key != strconv.Itoa(n) || len(h.pending) != count {
+			t.Fatal("stale row callback")
+		}
+		if err := h.ReplaceChoices(s.node, at.key, options[1:]); err != nil {
+			t.Fatal(err)
+		}
+		if w.selected().Key != options[1].Key {
+			t.Fatal("selection after removal")
+		}
+		if err := h.ReplaceChoices(s.node, at.key, []uidoc.Choice{options[0], options[0]}); err == nil || w.selected().Key != options[1].Key {
+			t.Fatal("bad replacement published")
+		}
+	}
+}
+
+func TestTabsNavigationAndDeviceRepeat(t *testing.T) {
+	h, k, s := controls(t, controlSource(
+		"tabs rect=[10,10,360,32] options=[{id=\"one\" panel=node(\"00000000000000000000000000000002\")},{id=\"two\" panel=node(\"00000000000000000000000000000003\")}]",
+		"panel rect=[0,50,100,50] hit=block", "panel rect=[100,50,100,50] hit=block",
+		"button rect=[10,110,80,40] disabledExtension=true enabled=false",
+		"button rect=[110,110,80,40] tabOrder=2", "button rect=[210,110,80,40] tabOrder=1"))
+	if !s.boxes[2].Visible || s.boxes[3].Visible {
+		t.Fatal("initial tab")
+	}
+	h.sendTest(inputactions.Right)
+	if s.boxes[2].Visible || !s.boxes[3].Visible || !h.hit(0, mathx.V2(50, 75)).slot.IsZero() {
+		t.Fatal("inactive panel intercepted a click")
+	}
+	h.sendTest(inputactions.Next)
+	if h.inputs[0].focus != s.at(k, 6) {
+		t.Fatal("tab order")
+	}
+	h.sendTest(inputactions.Previous)
+	if h.inputs[0].focus != s.at(k, 1) {
+		t.Fatal("reverse focus")
+	}
+	h.sendTest(inputactions.Next)
+	var input raw.State
+	for i, v := range []float32{.2, .31, .29, .51, .63, .48, .36, .35, .4, .34, .39} {
+		h.Route(0, true, 0, &input, &testInput{cmd: inputactions.Left, strength: v})
+		want := 6
+		if i >= 4 {
+			want = 5
+		}
+		if h.inputs[0].focus.index != want {
+			t.Fatal("hysteresis", i, h.inputs[0].focus.index)
+		}
+	}
+}
+
+func TestSlotTransferIsAtomicAtTick(t *testing.T) {
+	h, k, s := controls(t, controlSource("slot rect=[0,0,100,60] item=\"core\" itemType=\"chip\"", "slot rect=[120,0,100,60] accept=\"chip\""))
+	for i := range 2 {
+		h.sendTest(inputactions.Submit)
+		h.sendTest(inputactions.Right)
+		h.sendTest(inputactions.Submit)
+		if s.state[1].item != "core" || s.state[2].item != "" || len(h.pending) != 1 {
+			t.Fatal("changed before tick")
+		}
+		if i == 0 {
+			s.state[2].revision++
+		} else {
+			h.pending = append(h.pending, h.pending[0])
+		}
+		h.dispatch()
+		if i == 0 {
+			if s.state[1].item != "core" || s.state[2].item != "" {
+				t.Fatal("stale transfer applied")
+			}
+			h.sendTest(inputactions.Left)
+		}
+	}
+	if s.state[2].item != "core" || s.state[1].item != "" || s.state[1].revision != 1 {
+		t.Fatal("duplicate transfer", h.inputs[0].focus == s.at(k, 1))
+	}
+}
+
+func TestTouchReleaseThenMotionAndPopup(t *testing.T) {
+	h, k, s := controls(t, controlSource(
+		"button rect=[325,190,70,40] tooltip=\"More\" target=node(\"00000000000000000000000000000002\")",
+		"popup rect=[0,0,150,100] tooltipGap=5",
+		"notice rect=[0,10,150,30] open=true",
+	))
+	var in raw.State
+	touch := raw.MouseEvent{Pos: mathx.V2(351, 210), PointerID: 42, Touch: true}
+	in.ApplyPointer(touch, true)
+	in.ApplyPointer(touch, false)
+	in.ApplyMouseMove(mathx.V2(32, 32), mathx.V2(-319, -178))
+	h.Route(0, true, 0, &in, &testInput{})
+	want := mathx.Rect{X: 250, Y: 85, W: 150, H: 100}
+	if s.modal() != 2 || !s.boxes[2].Visible || s.boxes[2].Clip != want {
+		t.Fatal(s.modal(), s.boxes[2])
+	}
+	if !s.state[3].open {
+		t.Fatal("notice missing")
+	}
+	for range 22 {
+		s.layoutDirty = true
+		h.BeginInput(h.surface)
+	}
+	if s.boxes[2].Clip != want || s.state[3].open || s.boxes[3].Visible {
+		t.Fatal("incorrect timer or drift")
+	}
+	h.sendTest(inputactions.Cancel)
+	if s.modal() >= 0 || h.inputs[0].focus != s.at(k, 1) {
+		t.Fatal("focus not restored")
+	}
+}
+
+func TestEllipsisLeavesWholeGraphemes(t *testing.T) {
+	for _, cluster := range []string{"e\u0301", "👩‍🚀", "🇧🇷"} {
+		for n := 1; n <= len([]rune(cluster)); n++ {
+			got := ellipsize(cluster+"abcdef", "…", func(v string) bool { return len([]rune(v)) <= n })
+			if got != "…" {
+				t.Fatalf("%q split at %d into %q", cluster, n, got)
+			}
+		}
+	}
+	h, _, s := controls(t, controlSource("label rect=[0,0,95,46] maxLines=1 text=\"many words go here\""))
+	w := s.state[1]
+	if w.size.X > 95 || strings.Contains(w.bitmap, "\n") || !(strings.HasSuffix(w.bitmap, "…") || strings.HasSuffix(w.bitmap, "...")) {
+		t.Fatalf("%q %v", w.bitmap, w.size)
+	}
+	h.paint(h.order[0], s)
+}

@@ -407,7 +407,7 @@ func (e *Env) tryApp(dir string) (string, error) {
 		return "", err
 	}
 	wasm := filepath.Join(dir, "aego-docs.wasm")
-	if err := e.goCmd(e.Engine, []string{"GOOS=js", "GOARCH=wasm"}, "build", "-tags", "aego_editor", "-trimpath", "-ldflags", "-s -w", "-o", wasm, "./cmd/aego-try"); err != nil {
+	if err := e.goCmd(e.Engine, []string{"GOOS=js", "GOARCH=wasm"}, "build", "-tags", "aego_editor,aego_try", "-trimpath", "-ldflags", "-s -w", "-o", wasm, "./cmd/aego-try"); err != nil {
 		return "", fmt.Errorf("docs runtime build failed: %w", err)
 	}
 	if _, err := gzipCopy(wasm); err != nil {

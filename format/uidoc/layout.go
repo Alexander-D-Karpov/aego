@@ -24,6 +24,7 @@ type Pass struct {
 	Canvas, Safe, Output mathx.Rect
 	Measure              Measure
 	Scroll               func(int) mathx.Vec2
+	Collapsed            func(int) bool
 	PixelScale           float32
 }
 
@@ -72,7 +73,7 @@ func (t *Template) Layout(dst []Box, in Pass) []Box {
 		item := &t.Items[i]
 		e := &item.Element
 		b := &dst[i]
-		*b = Box{first: -1, last: -1, next: -1, Visible: e.Visible && in.Canvas.W >= e.Layout.HideBelow, Enabled: e.Enabled, flow: e.Layout.Flow}
+		*b = Box{first: -1, last: -1, next: -1, Visible: e.Visible && in.Canvas.W >= e.Layout.HideBelow && (p.Collapsed == nil || !p.Collapsed(i)), Enabled: e.Enabled, flow: e.Layout.Flow}
 		if item.Parent >= 0 {
 			parent := &dst[item.Parent]
 			b.Visible = b.Visible && parent.Visible
@@ -448,6 +449,22 @@ func (p *layoutPass) flex(first, stop int, y bool, start, span float32, l *Layou
 	}
 }
 
+// PlacePopup relocates the subtree as one overlay and recomputes clips from the new bounds.
+func (t *Template) PlacePopup(boxes []Box, index int, safe, anchor mathx.Rect, gap float32) {
+	if len(t.Items) != len(boxes) || uint(index) >= uint(len(boxes)) {
+		return
+	}
+	old := boxes[index].Bounds
+	dst := PopupBounds(safe, anchor, mathx.Vec2{X: old.W, Y: old.H}, gap)
+	boxes[index].Bounds, boxes[index].Clip = dst, dst
+	for i := index + 1; i < len(boxes) && t.Items[i].Parent >= index; i++ {
+		b := &boxes[i]
+		b.Bounds.X += dst.X - old.X
+		b.Bounds.Y += dst.Y - old.Y
+		b.Clip = intersect(boxes[t.Items[i].Parent].Clip, b.Bounds)
+	}
+}
+
 func (p *layoutPass) finish() {
 	for i := range p.boxes {
 		b := &p.boxes[i]
@@ -470,6 +487,11 @@ func (p *layoutPass) finish() {
 	for i := range p.boxes {
 		b := &p.boxes[i]
 		if !b.Visible {
+			continue
+		}
+		if p.Items[i].Element.Control.Hidden || p.Items[i].Parent >= 0 && !p.boxes[p.Items[i].Parent].Visible {
+			b.Visible = false
+			b.Enabled = false
 			continue
 		}
 		clip := p.Output

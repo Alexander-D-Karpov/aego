@@ -166,6 +166,7 @@ var rules = []rule{
 	// The metadata coordinator passes a private prepared-artifact VFS to the existing runtime loader.
 	{"editor/core/context", with(editorAllow, "vfs"), nil},
 	{"editor/panels/animation", with(editorAllow, "anim"), nil},
+	{"editor/panels/gameview", with(editorAllow, "contracts/inputactions"), nil},
 	{"editor/panels/animator", with(editorAllow, "anim"), nil},
 	{"editor/...", editorAllow, nil},
 	{"editor/core/code/...", with(editorAllow, "script/token"), nil},

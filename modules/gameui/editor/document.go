@@ -245,7 +245,7 @@ func (v *screenView) draw(f *services.Frame, area mathx.Rect) {
 	}
 	widgets.Label(ui, e.Name+" · "+e.Kind+" · "+e.ID.Short())
 	switch e.Layout.Flow {
-	case "row", "column", "grid", "stack":
+	case "row", "column", "grid", "overlay":
 		widgets.LabelWrapped(ui, i18n.Tr("editor.gameui.managed", "Layout controls child positions and distributes available space."), false)
 	}
 	if fallback {

@@ -590,6 +590,8 @@ func (c *Controller) syncInput() {
 		return
 	}
 	f.MousePos = pos
+	f.PressPos = f.PressPos.Sub(c.origin)
+	f.ReleasePos = f.ReleasePos.Sub(c.origin)
 	c.input.Restore(f)
 	c.input.CopyPads(in)
 }

@@ -43,23 +43,23 @@ func installRaw(m *bind.Module) {
 		bind.Const(m, "Mouse"+b.Name, raw.Button(b.Value), bind.Doc("The "+b.Name+" mouse button."))
 	}
 	bind.Func1(m, "Down", func(c *bind.Ctx, k raw.Scancode) bool {
-		return c.Input != nil && c.Input.KeyDown(k)
+		return c.Input != nil && keyAvailable(c, k) && c.Input.KeyDown(k)
 	}, bind.Doc("Down reports whether a raw key is held. For prototypes; release builds use actions."), bind.Params("key"),
 		bind.Example("if input.Down(input.KeyShift) {"))
 	bind.Func1(m, "KeyPressed", func(c *bind.Ctx, k raw.Scancode) bool {
-		return c.Input != nil && c.Input.KeyPressed(k)
+		return c.Input != nil && keyAvailable(c, k) && c.Input.KeyPressed(k)
 	}, bind.Doc("KeyPressed reports whether a raw key went down this frame. For prototypes."), bind.Params("key"),
 		bind.Example("if input.KeyPressed(input.KeyF5) {"))
 	bind.Func1(m, "KeyReleased", func(c *bind.Ctx, k raw.Scancode) bool {
-		return c.Input != nil && c.Input.KeyReleased(k)
+		return c.Input != nil && keyAvailable(c, k) && c.Input.KeyReleased(k)
 	}, bind.Doc("KeyReleased reports whether a raw key went up this frame. For prototypes."), bind.Params("key"),
 		bind.Example("if input.KeyReleased(input.KeySpace) {"))
 	bind.Func1(m, "MouseDown", func(c *bind.Ctx, b raw.Button) bool {
-		return c.Input != nil && c.Input.ButtonDown(b)
+		return c.Input != nil && mouseAvailable(c, b) && c.Input.ButtonDown(b)
 	}, bind.Doc("MouseDown reports whether a mouse button is held."), bind.Params("button"),
 		bind.Example("if input.MouseDown(input.MouseLeft) {"))
 	bind.Func1(m, "MousePressed", func(c *bind.Ctx, b raw.Button) bool {
-		return c.Input != nil && c.Input.ButtonPressed(b)
+		return c.Input != nil && mouseAvailable(c, b) && c.Input.ButtonPressed(b)
 	}, bind.Doc("MousePressed reports whether a mouse button went down this frame."), bind.Params("button"),
 		bind.Example("if input.MousePressed(input.MouseRight) {"))
 	bind.Func0(m, "MousePos", func(c *bind.Ctx) mathx.Vec2 {
@@ -79,6 +79,15 @@ func installRaw(m *bind.Module) {
 		p, _ := r.ScreenToWorld(c.Input.MousePos().Scale(r.PixelScale()))
 		return p
 	}, bind.Doc("MouseWorld returns the cursor in world units through the camera under it."), bind.Example("target := input.MouseWorld()"))
+}
+
+func keyAvailable(c *bind.Ctx, k raw.Scancode) bool {
+	s := Of(c.World)
+	return s == nil || k.Valid() && s.rawOwner.keys[k] == 0
+}
+func mouseAvailable(c *bind.Ctx, b raw.Button) bool {
+	s := Of(c.World)
+	return s == nil || int(b) < len(s.rawOwner.mouse) && s.rawOwner.mouse[b] == 0
 }
 
 func lookup(c *bind.Ctx, p int64, name string) (*Service, int, bool) {

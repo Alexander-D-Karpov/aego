@@ -40,6 +40,7 @@ func (p *Platform) listenWindow(w *Window) {
 	p.listen(c, "pointerdown", false, func(e js.Value) { p.button(e, true) })
 	p.listen(c, "pointerup", false, func(e js.Value) { p.button(e, false) })
 	p.listen(c, "pointercancel", true, p.cancel)
+	p.listen(c, "lostpointercapture", true, p.cancel)
 	p.listen(c, "pointermove", true, p.move)
 	p.listen(c, "wheel", false, p.wheel)
 	p.listen(c, "contextmenu", false, prevent)
@@ -48,7 +49,7 @@ func (p *Platform) listenWindow(w *Window) {
 	for _, event := range []string{"webglcontextlost", "webglcontextrestored"} {
 		p.listen(c, event, true, func(js.Value) { p.resetFrameClock = true })
 	}
-	p.listen(c, "blur", true, func(js.Value) { p.push(platform.Event{Kind: platform.EvWindowFocusLost}) })
+	p.listen(c, "blur", true, func(js.Value) { w.primaryHeld = false; p.push(platform.Event{Kind: platform.EvWindowFocusLost}) })
 	p.listen(p.doc, "paste", true, p.paste)
 	p.listen(p.doc, "pointerlockchange", true, p.lockChanged)
 	p.listen(p.global, "resize", true, func(js.Value) {
@@ -119,6 +120,16 @@ func (p *Platform) button(e js.Value, down bool) {
 	if !ok {
 		return
 	}
+	id := int32(e.Get("pointerId").Int())
+	if w.primaryHeld && id != w.ownerID {
+		return
+	}
+	if b == input.MouseLeft {
+		if !down && !w.primaryHeld {
+			return
+		}
+		w.ownerID, w.primaryHeld = id, down
+	}
 	if !w.locked {
 		w.last = w.pos(e)
 	}
@@ -130,18 +141,22 @@ func (p *Platform) button(e js.Value, down bool) {
 		e.Call("preventDefault")
 		w.gesture()
 	}
-	p.push(platform.Event{Kind: kind, Mouse: input.MouseEvent{Pos: w.last, Button: b}})
+	p.push(platform.Event{Kind: kind, Mouse: input.MouseEvent{Pos: w.last, Button: b, PointerID: id, Touch: e.Get("pointerType").String() == "touch"}})
 }
 
 func (p *Platform) cancel(e js.Value) {
-	if w := p.win; w != nil && e.Get("isPrimary").Truthy() {
-		p.push(platform.Event{Kind: platform.EvMouseUp, Mouse: input.MouseEvent{Pos: w.last, Button: input.MouseLeft}})
+	if w := p.win; w != nil && w.primaryHeld && int32(e.Get("pointerId").Int()) == w.ownerID {
+		w.primaryHeld = false
+		p.push(platform.Event{Kind: platform.EvMouseUp, Mouse: input.MouseEvent{Pos: w.last, Button: input.MouseLeft, PointerID: w.ownerID, Cancelled: true}})
 	}
 }
 
 func (p *Platform) move(e js.Value) {
 	w := p.win
 	if w == nil || !e.Get("isPrimary").Truthy() {
+		return
+	}
+	if w.primaryHeld && int32(e.Get("pointerId").Int()) != w.ownerID {
 		return
 	}
 	if !w.locked {

@@ -1,0 +1,142 @@
+// Signal Station in a static web export. All actions pass through the canvas.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { PNG } from "pngjs";
+
+const { chromium, firefox } = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright-core");
+const root = fs.realpathSync(process.argv[2]);
+const results = path.resolve(process.argv[3]);
+fs.mkdirSync(results, { recursive: true });
+const mime = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".json": "application/json" };
+const server = http.createServer((req, res) => {
+    const url = new URL(req.url, "http://localhost");
+    const name = url.pathname === "/" ? "/index.html" : url.pathname;
+    const file = path.resolve(root, "." + name);
+    if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile() ||
+        !fs.realpathSync(file).startsWith(root + path.sep)) {
+        res.writeHead(404).end();
+        return;
+    }
+    res.writeHead(200, { "Content-Type": mime[path.extname(file)] ?? "application/octet-stream", "Content-Length": fs.statSync(file).size });
+    fs.createReadStream(file).pipe(res);
+});
+
+async function advance(page, frames = 4) {
+    const before = await page.evaluate(() => aegoGame.frames());
+    await page.waitForFunction(n => aegoGame.frames() >= n, before + frames, { timeout: 20000 });
+}
+
+function count(image, x, y, w, h, test) {
+    let n = 0;
+    for (let j = y; j < y + h; j++) {
+        for (let i = x; i < x + w; i++) {
+            const k = 4 * (j * image.width + i);
+            if (test(image.data[k], image.data[k+1], image.data[k+2])) n++;
+        }
+    }
+    return n;
+}
+const teal = (r,g,b) => g > 145 && g-r > 50 && b > 110;
+const gold = (r,g,b) => r > 160 && r-b > 70;
+const white = (r,g,b) => Math.min(r,g,b) > 170;
+
+async function run(browser, name, fallback) {
+    const id = name + (fallback ? "-canvas" : "-webgl");
+    const errors = [];
+    const page = await browser.newPage({ viewport: { width: 960, height: 540 }, hasTouch: true });
+    page.on("pageerror", e => errors.push(e.message));
+    const capture = async label => {
+        await advance(page);
+        return PNG.sync.read(await page.screenshot({ path: path.join(results, id + "-" + label + ".png") }));
+    };
+    if (fallback) await page.addInitScript(() => {
+        const original = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+            return kind === "webgl2" ? null : original.call(this, kind, ...args);
+        };
+    });
+    await page.goto("http://127.0.0.1:" + server.address().port + "/");
+    await page.waitForFunction(() => globalThis.aegoGame?.frames() >= 10, null, { timeout: 60000 });
+    const canvas = page.locator("canvas[data-aego]").first();
+    const info = await canvas.evaluate(c => ({
+        userAgent: navigator.userAgent, dpr: devicePixelRatio, visibility: document.visibilityState,
+        viewport: [innerWidth,innerHeight], backing: [c.width,c.height], maxTouchPoints: navigator.maxTouchPoints,
+        renderer: c.getContext("webgl2") ? "webgl2" : c.getContext("2d") ? "canvas" : "unknown"
+    }));
+    assert.equal(info.renderer, fallback ? "canvas" : "webgl2");
+    assert.equal(info.visibility, "visible");
+    const before = await capture("before");
+    const ink = count(before,395,130,170,96,gold);
+    assert.ok(ink > 120, "Arabic greeting missing");
+    assert.ok(count(before,375,236,40,68,teal)>200, "initial marker");
+    await page.mouse.click(582,355);
+    assert.ok(count(await capture("right"),543,236,40,68,teal)>200, "pointer did not move the marker");
+    await canvas.focus();
+    await page.keyboard.press("ArrowLeft");
+    await advance(page);
+    await page.keyboard.press("Enter");
+    assert.ok(count(await capture("left"),375,236,40,68,teal)>200, "keyboard did not move the marker");
+    if (!fallback) {
+        const restored = await canvas.evaluate(c => {
+            const extension = c.getContext("webgl2").getExtension("WEBGL_lose_context");
+            if (!extension) return false;
+            return new Promise(resolve => {
+                c.addEventListener("webglcontextlost", event => {
+                    event.preventDefault();
+                    requestAnimationFrame(() => extension.restoreContext());
+                }, { once: true });
+                c.addEventListener("webglcontextrestored", () => resolve(true), { once: true });
+                setTimeout(() => resolve(false), 8000);
+                extension.loseContext();
+            });
+        });
+        assert.ok(restored, "context restoration");
+        assert.equal(count(await capture("restored"),395,130,170,96,gold),ink,"atlas after restoration");
+    }
+    await page.touchscreen.tap(480,435);
+    const neutral = async () => { await advance(page); await page.mouse.move(753,266); };
+    await neutral();
+    const menu = await capture("menu");
+    assert.ok(count(menu,410,50,140,54,white)>120, "menu title");
+    const checked = count(menu,498,116,55,52,teal);
+    assert.ok(checked>15, "initial check mark");
+    await page.touchscreen.tap(371,142);
+    const options = await capture("options");
+    assert.ok(count(options,300,225,100,35,white)>count(menu,300,225,100,35,white), "dropdown missing");
+    await page.touchscreen.tap(582,142);
+    await neutral();
+    assert.equal(count(await capture("outside"),498,116,55,52,teal),checked,"dropdown click leaked");
+    await page.touchscreen.tap(582,142);
+    await neutral();
+    assert.equal(count(await capture("unchecked"),498,116,55,52,teal),0, "toggle");
+    await page.touchscreen.tap(340,378);
+    await advance(page);
+    await page.touchscreen.tap(480,378);
+    const after = await capture("transfer");
+    assert.ok(count(after,293,355,94,44,white)>count(menu,293,355,94,44,white), "source slot not emptied");
+    assert.ok(count(after,430,355,100,44,white)<count(menu,430,355,100,44,white), "destination not filled");
+    await page.touchscreen.tap(480,457);
+    assert.ok(count(await capture("closed"),375,236,40,68,teal)>200, "return from settings");
+    for (const [width,height] of [[360,800],[800,360]]) {
+        await page.setViewportSize({width,height});
+        const frame = await capture(String(width));
+        assert.ok(count(frame,width/2-120,height/2-100,240,85,gold)>60, "resized greeting");
+    }
+    assert.deepEqual(errors,[]);
+    console.log(JSON.stringify({ id, version: browser.version(), ...info, ink, checked, touch:"Playwright" }));
+    await page.close();
+}
+
+await new Promise(resolve => server.listen(0,"127.0.0.1",resolve));
+try {
+    for (const name of ["chromium","firefox"]) {
+        const browser = name === "firefox" ?
+            await firefox.launch({firefoxUserPrefs:{"media.volume_scale":"0.0","webgl.force-enabled":true}}) :
+            await chromium.launch({executablePath:process.env.CHROMIUM || "/usr/bin/chromium",args:["--mute-audio","--enable-unsafe-swiftshader","--use-angle=swiftshader"]});
+        try {
+            for (const fallback of [false,true]) await run(browser,name,fallback);
+        } finally { await browser.close(); }
+    }
+} finally { server.close(); }

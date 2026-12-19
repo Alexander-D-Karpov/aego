@@ -46,9 +46,9 @@ func (p *Preview) Draw(dst *draw.List, area mathx.Rect, scale float32, boxes []u
 	if t.Root.Scaling.Responsive {
 		canvas = full
 	}
-	if s.layoutDirty || s.viewport.Canvas != canvas || s.viewport.Output != full || len(s.boxes) == 0 {
-		s.viewport.Canvas, s.viewport.Output = canvas, full
-		s.boxes = t.Layout(s.boxes, uidoc.Pass{Canvas: canvas, Safe: full, Output: full, PixelScale: scale, Measure: func(i int, width float32) mathx.Vec2 { return h.measure(s, i, width) }})
+	if s.layoutDirty || s.viewport.Canvas != canvas || s.viewport.Output != area || len(s.boxes) == 0 {
+		s.viewport.Canvas, s.viewport.Output, s.viewport.Safe = canvas, area, full
+		s.boxes = t.Layout(s.boxes, uidoc.Pass{Canvas: canvas, Safe: full, Output: full, Collapsed: s.collapsed, PixelScale: scale, Measure: func(i int, width float32) mathx.Vec2 { return h.measure(s, i, width) }})
 		s.layoutDirty = false
 	}
 	h.list.Reset()

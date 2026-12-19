@@ -1,4 +1,4 @@
-//go:build !aego_runtime
+//go:build !aego_runtime && !aego_try
 
 package tiles
 
@@ -16,13 +16,4 @@ func registerDocs(r *module.Registry) {
 	if sub, err := fs.Sub(docFiles, "res/docs"); err == nil {
 		r.Docs(sub)
 	}
-}
-
-// AqueductImports contains the source maps distributed with the Tilemap2D example.
-func AqueductImports() fs.FS {
-	sub, err := fs.Sub(docFiles, "res/docs/try/Tilemap2D.assets/imports")
-	if err != nil {
-		panic(err)
-	}
-	return sub
 }

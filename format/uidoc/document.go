@@ -4,6 +4,7 @@ package uidoc
 import (
 	"fmt"
 	"math"
+	"slices"
 	"unicode/utf8"
 
 	"aego/core/ids"
@@ -31,6 +32,7 @@ type Element struct {
 	Bounds           mathx.Rect
 	Layout           Layout
 	Appearance       Appearance
+	Control          Control
 	Text, Action     string
 	Visible, Enabled bool
 	FocusNext        ElementID
@@ -240,22 +242,22 @@ func parseElement(n *aetext.Node) (Element, error) {
 	if e.ID, err = reference(id); err != nil {
 		return e, err
 	}
-	switch e.Kind {
-	case "panel", "button", "label", "image":
-	case "include":
+	kind, ok := Describe(e.Kind)
+	if !ok {
+		return e, fmt.Errorf("unknown required element type %q", n.Head)
+	}
+	if e.Kind == "include" {
 		ref, _ := n.Field("document")
 		if ref.Kind != aetext.VAsset {
 			return e, fmt.Errorf("include needs a document")
 		}
 		e.Include, _ = ids.ParseAssetID(ref.Str)
-	default:
-		return e, fmt.Errorf("unknown required element type %q", n.Head)
 	}
 	for _, f := range n.Fields {
 		v := f.Value
 		switch f.Name {
 		case "children":
-			if v.Kind != aetext.VList || e.Kind != "panel" || len(v.List) > MaxElements {
+			if v.Kind != aetext.VList || !kind.Container || len(v.List) > MaxElements {
 				return e, fmt.Errorf("invalid children")
 			}
 			for _, r := range v.List {
@@ -301,7 +303,7 @@ func parseElement(n *aetext.Node) (Element, error) {
 	if err := e.Layout.parse(n); err != nil {
 		return e, err
 	}
-	return e, nil
+	return e, e.parseControl(n, kind)
 }
 
 func (d *Document) validateTree() error {
@@ -310,6 +312,10 @@ func (d *Document) validateTree() error {
 		return fmt.Errorf("missing root %s", d.Root)
 	}
 	seen := make([]bool, len(d.Elements))
+	panels := map[ElementID]bool{}
+	radios := map[[2]string]bool{}
+	active := map[string]bool{}
+	items := map[string]bool{}
 	var walk func(int, int) error
 	walk = func(i, depth int) error {
 		e := d.Elements[i]
@@ -320,8 +326,41 @@ func (d *Document) validateTree() error {
 			return fmt.Errorf("element %s has a cycle or multiple parents", e.ID)
 		}
 		seen[i] = true
-		if _, ok := d.index[e.FocusNext]; !ok && !e.FocusNext.IsZero() {
-			return fmt.Errorf("element %s has missing focus target %s", e.ID, e.FocusNext)
+		c := &e.Control
+		for _, id := range [...]ElementID{e.FocusNext, c.Left, c.Right, c.Up, c.Down, c.Previous} {
+			if _, ok := d.index[id]; !ok && !id.IsZero() {
+				return fmt.Errorf("element %s has missing focus target %s", e.ID, id)
+			}
+		}
+		if !c.Target.IsZero() {
+			t, ok := d.index[c.Target]
+			if !ok || !slices.Contains([]string{"popup", "dialog", "notice"}, d.Elements[t].Kind) {
+				return fmt.Errorf("element %s has invalid popup target %s", e.ID, c.Target)
+			}
+		}
+		if e.Kind == "radio" {
+			key := [2]string{c.Group, c.Key}
+			if radios[key] || c.Checked && active[c.Group] {
+				return fmt.Errorf("ambiguous radio %q in group %q", c.Key, c.Group)
+			}
+			radios[key] = true
+			active[c.Group] = active[c.Group] || c.Checked
+		}
+		if e.Kind == "slot" && c.Item != "" {
+			if items[c.Item] {
+				return fmt.Errorf("duplicate item %q", c.Item)
+			}
+			items[c.Item] = true
+		}
+		for _, choice := range c.Options {
+			if choice.Panel.IsZero() {
+				continue
+			}
+			t, ok := d.index[choice.Panel]
+			if e.Kind != "tabs" || !ok || d.Elements[t].Kind != "panel" || panels[choice.Panel] || choice.Panel == d.Root {
+				return fmt.Errorf("element %s has invalid or shared tab panel %s", e.ID, choice.Panel)
+			}
+			panels[choice.Panel] = true
 		}
 		for _, child := range e.Children {
 			j, ok := d.index[child]

@@ -48,3 +48,13 @@ make try-experiment COMPONENT=gameui.UIRoot TRY_ENVIRONMENT=all COMPONENT_TRY_SI
 For A07–A09 run `make test-gameui`. Open Signal Station at 1280×720, 1920×1080, 360×800 and 800×360. Check the greeting, marker and both buttons after each resize. The Arabic greeting uses the project font. Compare a frame before and after WebGL context restoration, then repeat the interaction in Canvas 2D. Check the font notice under `licenses` in both exports. Change a button fill, reset the override and undo twice. The original document must be clean.
 
 Для A07–A09 выполните `make test-gameui`. Откройте Signal Station при 1280×720, 1920×1080, 360×800 и 800×360. При каждой смене размера проверьте приветствие, маркер и обе кнопки. Для арабского текста используется проектный шрифт. Сравните кадры до и после восстановления контекста WebGL и повторите действия в Canvas 2D. Проверьте лицензию шрифта в каталоге `licenses` обеих сборок. Измените заливку кнопки, сбросьте переопределение и дважды отмените действие. Документ должен вернуться к сохранённой версии.
+
+## Controls and input / Управление и ввод
+
+Run `make test-gameui` and `go test ./modules/input`. TestGameUIScreenControllerOnly and TestGameUIScreenTapCancelAndDrop use simulated input on the running station (B01–B04, B13–B14, C01–C04). TestVirtualRowsRebindByKey changes the model during capture (B09). TestTouchReleaseThenMotionAndPopup checks the release point, placement and return focus (B15). TestSubmitWaitsForNeutralPerPlayer checks two action maps and 0, 1 and 4 ticks per frame (part of C05). Hardware tests are separate.
+
+Выполните `make test-gameui` и `go test ./modules/input`. В Signal Station переключите Boost, закройте список внешним нажатием и перенесите батарею. Проверьте, что фокус вернулся в меню, а второй игрок сохранил управление. Автотесты используют программную подачу событий. Для проверки браузеров укажите каталог веб-экспорта и пустой каталог для снимков.
+
+```sh
+make test-gameui-web GAMEUI_EXPORT="$OUT/web" GAMEUI_SHOTS="$OUT/shots"
+```

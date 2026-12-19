@@ -77,10 +77,8 @@ func ApplyInput(s *input.State, ev Event) {
 		s.ApplyKeyUp(ev.Key.Scan, ev.Key.Key, ev.Key.Mods)
 	case EvMouseMove:
 		s.ApplyMouseMove(ev.Mouse.Pos, ev.Mouse.Delta)
-	case EvMouseDown:
-		s.ApplyMouseDown(ev.Mouse.Pos, ev.Mouse.Button)
-	case EvMouseUp:
-		s.ApplyMouseUp(ev.Mouse.Pos, ev.Mouse.Button)
+	case EvMouseDown, EvMouseUp:
+		s.ApplyPointer(ev.Mouse, ev.Kind == EvMouseDown)
 	case EvMouseWheel:
 		s.ApplyScroll(ev.Mouse.Pos, ev.Mouse.Wheel, ev.Mouse.Precise, ev.Mouse.Flipped)
 	case EvPadAdded:

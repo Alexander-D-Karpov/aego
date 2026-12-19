@@ -1,4 +1,4 @@
-//go:build !aego_runtime && !aego_playground
+//go:build !aego_runtime && !aego_playground && !aego_try
 
 package res
 

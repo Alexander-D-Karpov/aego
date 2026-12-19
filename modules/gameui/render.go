@@ -73,7 +73,13 @@ func (h *Host) layout(width, height int) {
 		}
 		s.scale, s.viewport, s.layoutDirty = v.Scale, v, false
 		area := mathx.Rect{X: out.X / v.Scale, Y: out.Y / v.Scale, W: out.W / v.Scale, H: out.H / v.Scale}
-		s.boxes = s.template.Layout(s.boxes, uidoc.Pass{Canvas: v.Canvas, Safe: v.Safe, Output: area, PixelScale: v.Scale, Measure: func(i int, width float32) mathx.Vec2 { return h.measure(s, i, width) }, Scroll: func(i int) mathx.Vec2 { return s.state[i].scroll }})
+		s.boxes = s.template.Layout(s.boxes, uidoc.Pass{Canvas: v.Canvas, Safe: v.Safe, Output: area, Collapsed: s.collapsed, PixelScale: v.Scale, Measure: func(i int, width float32) mathx.Vec2 { return h.measure(s, i, width) }, Scroll: func(i int) mathx.Vec2 { return s.state[i].scroll }})
+		for _, i := range s.modals {
+			anchor := s.state[i].returnTo
+			if anchor.slot == key && s.template.Items[i].Element.Kind == "popup" {
+				s.template.PlacePopup(s.boxes, i, v.Safe, s.boxes[anchor.index].Clip, s.template.Items[i].Element.Control.Gap)
+			}
+		}
 		for i := range s.state {
 			l := &s.template.Items[i].Element.Layout
 			if l.Flow == "scroll" || l.Overflow == "scroll" {
@@ -87,7 +93,7 @@ type drawSystem struct{}
 
 func (drawSystem) Run(ctx *engine.Context) {
 	h := Of(ctx.World)
-	if h == nil || len(h.order) == 0 && h.cursor == nil {
+	if h == nil || len(h.order) == 0 && h.cursor == nil && h.textDevice == nil {
 		return
 	}
 	fr := frame.Of(ctx)
@@ -98,6 +104,7 @@ func (drawSystem) Run(ctx *engine.Context) {
 	if ctx.Engine != nil && out.Target.IsZero() {
 		cursor, _ := ctx.Engine.Window().(platform.Cursorer)
 		h.updateCursor(cursor)
+		h.syncTextInput(ctx.Engine.Window())
 	}
 	if len(h.order) == 0 {
 		return
@@ -146,6 +153,9 @@ func (h *Host) state(key slot, s *screen, i int) uidoc.State {
 	if h.contrast {
 		state |= uidoc.Contrast
 	}
+	if s.state[i].checked || s.state[i].open {
+		state |= uidoc.Selected
+	}
 	t := s.at(key, i)
 	for j := range h.inputs {
 		p := &h.inputs[j]
@@ -164,46 +174,68 @@ func (h *Host) state(key slot, s *screen, i int) uidoc.State {
 
 func (h *Host) paint(key slot, s *screen) {
 	l := h.list
-	for i := range s.template.Items {
-		p := &s.template.Items[i]
-		w := &s.boxes[i]
-		if !w.Visible || w.Clip.W <= 0 || w.Clip.H <= 0 {
-			continue
-		}
-		e := &p.Element
-		state := h.state(key, s, i)
-		st := p.Style(state, nil)
-		box := w.Bounds
-		l.PushClip(w.Clip)
-		if st.Fill.A > 0 {
-			l.Rect(box, st.Fill)
-		}
-		if !st.Sprite.IsZero() && h.assets != nil {
-			if src, ok := h.assets.Texture(st.Sprite); ok {
-				sampler := h.fonts.linear
-				if e.Appearance.PixelArt {
-					sampler = h.fonts.nearest
-				}
-				var parts [9]imagePart
-				n := imageParts(&parts, src, box, e.Appearance, s.scale)
-				for j := range parts[:n] {
-					l.Sampled(parts[j].region, parts[j].rect, st.Tint, sampler)
-				}
-			}
-		}
-		if st.BorderWidth > 0 && st.Border.A > 0 {
-			l.RectOutline(box, st.Border, min(st.BorderWidth, box.W/2, box.H/2))
-		}
-		if e.Text != "" {
-			if err := h.fonts.paint(l, box, &s.state[i], st, s.scale); err != nil {
-				s.err = err
-			}
-		}
-		if state&uidoc.Focus != 0 && w.Enabled {
-			l.RectOutline(box, st.Focus, min(2, box.W/2, box.H/2))
-		}
-		l.PopClip()
+	modal := s.modal()
+	passes := 1
+	if modal >= 0 {
+		passes = 2
 	}
+	for pass := 0; pass < passes; pass++ {
+		if pass == 1 {
+			out := s.viewport.Output
+			out.X /= s.scale
+			out.Y /= s.scale
+			out.W /= s.scale
+			out.H /= s.scale
+			l.Rect(out, mathx.ColorRGBA8(3, 9, 16, 150))
+		}
+		for i := range s.template.Items {
+			if modal >= 0 && s.descendant(i, modal) != (pass == 1) {
+				continue
+			}
+			p := &s.template.Items[i]
+			w := &s.boxes[i]
+			if !w.Visible || w.Clip.W <= 0 || w.Clip.H <= 0 {
+				continue
+			}
+			e := &p.Element
+			state := h.state(key, s, i)
+			st := p.Style(state, nil)
+			box := w.Bounds
+			l.PushClip(w.Clip)
+			if st.Fill.A > 0 {
+				l.Rect(box, st.Fill)
+			}
+			if !st.Sprite.IsZero() && h.assets != nil {
+				if src, ok := h.assets.Texture(st.Sprite); ok {
+					sampler := h.fonts.linear
+					if e.Appearance.PixelArt {
+						sampler = h.fonts.nearest
+					}
+					var parts [9]imagePart
+					n := imageParts(&parts, src, box, e.Appearance, s.scale)
+					for j := range parts[:n] {
+						l.Sampled(parts[j].region, parts[j].rect, st.Tint, sampler)
+					}
+				}
+			}
+			if st.BorderWidth > 0 && st.Border.A > 0 {
+				l.RectOutline(box, st.Border, min(st.BorderWidth, box.W/2, box.H/2))
+			}
+			h.paintControl(s, i, box, st, state)
+			if state&uidoc.Focus != 0 && w.Enabled {
+				l.RectOutline(box, st.Focus, min(2, box.W/2, box.H/2))
+			}
+			l.PopClip()
+		}
+	}
+	for i := range s.boxes {
+		if b := &s.boxes[i]; s.scrollable(i) && b.Visible && b.Clip.W > 0 && b.Clip.H > 0 && s.scoped(i) {
+			l.PushClip(b.Clip)
+			h.scrollBar(b.Bounds, b.Bounds.H, b.Extent.Y, b.Scroll.Y)
+			l.PopClip()
+		}
+	}
+	h.paintOverlays(key, s)
 }
 
 func (h *Host) prepare(e *engine.Engine, rnd *render.Renderer) {

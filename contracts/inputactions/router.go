@@ -1,11 +1,22 @@
 package inputactions
 
-import "aego/platform/input"
+import (
+	"aego/core/mathx"
+	"aego/platform/input"
+)
+
+type TextEditor interface {
+	TextInput() (bool, mathx.Rect, int)
+}
 
 const RouterID = "inputactions.router"
 
 // Claims hide specific controls during action evaluation without mutating platform input.
 type Claims interface {
+	Read(Navigation) Signal
+	Take(Navigation)
+	BlockGameplay()
+	Glyph(string) string
 	Key(input.Scancode)
 	Mouse(input.Button)
 	Wheel()
@@ -13,6 +24,7 @@ type Claims interface {
 }
 
 type Surface struct {
+	Seconds            float32
 	Width, Height      int
 	Density            float32
 	LogicalW, LogicalH int

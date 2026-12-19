@@ -10,3 +10,9 @@ test-gameui-fast:
 test-gameui:
 	go test -count=1 ./format/uidoc ./render/text/shaped ./modules/gameui/...
 	go test -count=1 -run '^TestGameUIScreen' ./tests/integration
+
+.PHONY: test-gameui-web
+
+test-gameui-web:
+	@test -n "$(GAMEUI_EXPORT)" && test -n "$(GAMEUI_SHOTS)"
+	xvfb-run -a env MOZ_WEBRENDER=1 node tools/websmoke/gameui.mjs "$(GAMEUI_EXPORT)" "$(GAMEUI_SHOTS)"

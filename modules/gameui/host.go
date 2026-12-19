@@ -27,28 +27,36 @@ const maxCommands = 256
 type slot = handle.Handle[screen]
 
 type screen struct {
-	node        scene.NodeHandle
-	id          ids.NodeID
-	seen        bool
-	root        UIRoot
-	revision    uint32
-	mounted     ids.AssetID
-	template    *uidoc.Template
-	state       []widget
-	boxes       []uidoc.Box
-	err         error
-	scale       float32
-	viewport    uidoc.Viewport
-	layoutDirty bool
+	node                   scene.NodeHandle
+	id                     ids.NodeID
+	seen                   bool
+	root                   UIRoot
+	revision               uint32
+	mounted                ids.AssetID
+	template               *uidoc.Template
+	state                  []widget
+	byID                   map[uidoc.ElementID]int
+	modals, hints, notices []int
+	boxes                  []uidoc.Box
+	err                    error
+	scale                  float32
+	viewport               uidoc.Viewport
+	layoutDirty            bool
 }
 
 type widget struct {
-	draft  string
-	layout *shaped.Layout
-	run    shaped.Request
-	bitmap string
-	size   mathx.Vec2
+	controlState
+	lifetime float32
+	draft    string
+	textRun
+	rows   []textRun
 	scroll mathx.Vec2
+}
+type textRun struct {
+	layout        *shaped.Layout
+	run           shaped.Request
+	bitmap, align string
+	size          mathx.Vec2
 }
 
 type target struct {
@@ -58,16 +66,23 @@ type target struct {
 }
 
 type command struct {
+	drop   *transfer
 	at     target
 	action string
 	player int
 }
 
 type playerState struct {
-	focus, hover, capture target
-	pointerOwned          bool
-	keys                  [4]bool
-	pads                  [4]bool
+	focus, hover, capture         target
+	pointerOwned, fromKeys        bool
+	dropdown, tip                 target
+	press, previous               mathx.Vec2
+	pointerID                     int32
+	touch, scrolling, repeatFired bool
+	original, tipTime, held       float32
+	drag                          drag
+	pads                          uint8
+	nav                           [inputactions.NavigationCount]navHold
 }
 
 type Host struct {
@@ -75,6 +90,8 @@ type Host struct {
 	fonts                  fontStore
 	contrast               bool
 	cursor                 platform.Cursorer
+	textDevice             platform.TextInputer
+	clipboard              platform.Clipboard
 	scene                  *scene.Scene
 	world                  *engine.World
 	action                 scriptevents.EventID
@@ -91,6 +108,8 @@ type Host struct {
 	full                   bool
 	outputs                [4]mathx.Rect
 	textScale, safePadding float32
+	tipRuns                [4]textRun
+	dragRuns               [4]textRun
 }
 
 func (h *Host) close() {
@@ -98,6 +117,7 @@ func (h *Host) close() {
 		h.cursor.SetCursor(platform.CursorDefault)
 		h.cursor = nil
 	}
+	h.syncTextInput(nil)
 	h.fonts.close()
 	h.arena.Clear()
 	*h = Host{}
@@ -108,10 +128,25 @@ func (h *Host) BeginInput(surface inputactions.Surface) {
 		return
 	}
 	h.assets = h.scene.Resolver()
+	if h.surface.Width != surface.Width || h.surface.Height != surface.Height || h.surface.Density != surface.Density || h.surface.LogicalW != surface.LogicalW || h.surface.LogicalH != surface.LogicalH {
+		for i := range h.inputs {
+			h.cancelGesture(i)
+		}
+	}
 	h.surface = surface
 	for _, key := range h.order {
 		s, _ := h.arena.Get(key)
 		s.seen = false
+		for _, i := range s.notices {
+			w := &s.state[i]
+			if w.open {
+				w.lifetime -= min(.1, max(0, surface.Seconds))
+				if w.lifetime <= 0 {
+					w.open = false
+					s.layoutDirty = true
+				}
+			}
+		}
 	}
 	scene.Query1[UIRoot](h.scene).Each(h.sync)
 	alive := h.order[:0]
@@ -129,10 +164,28 @@ func (h *Host) BeginInput(surface inputactions.Surface) {
 	if len(alive) < maxScreens {
 		h.full = false
 	}
+	h.sortScreens()
+	h.layout(surface.Width, surface.Height)
+}
+
+func (s *screen) priority() int {
+	if s.modal() < 0 {
+		return 0
+	}
+	if s.root.Player < 0 {
+		return 2
+	}
+	return 1
+}
+
+func (h *Host) sortScreens() {
 	if h.dirty {
 		slices.SortFunc(h.order, func(a, b slot) int {
 			x, _ := h.arena.Get(a)
 			y, _ := h.arena.Get(b)
+			if c := cmp.Compare(x.priority(), y.priority()); c != 0 {
+				return c
+			}
 			if c := cmp.Compare(x.root.Order, y.root.Order); c != 0 {
 				return c
 			}
@@ -143,7 +196,6 @@ func (h *Host) BeginInput(surface inputactions.Surface) {
 		})
 		h.dirty = false
 	}
-	h.layout(surface.Width, surface.Height)
 }
 
 func (h *Host) sync(node scene.NodeHandle, root *UIRoot) {
@@ -179,6 +231,7 @@ func (h *Host) sync(node scene.NodeHandle, root *UIRoot) {
 		h.dirty = true
 	}
 	if s.root.Player != root.Player {
+		h.dirty = true
 		h.cancel(key)
 	}
 	reload := s.root.Document.ID != root.Document.ID || revision != s.revision
@@ -228,21 +281,43 @@ func (h *Host) sync(node scene.NodeHandle, root *UIRoot) {
 
 func (h *Host) replace(key slot, s *screen, next *uidoc.Template) {
 	state := make([]widget, len(next.Items))
-	if s.template != nil {
-		byID := make(map[uidoc.ElementID]int, len(next.Items))
-		for i, p := range next.Items {
-			byID[p.Key] = i
+	byID := make(map[uidoc.ElementID]int, len(next.Items))
+	h.dirty = true
+	s.modals = s.modals[:0]
+	s.hints = s.hints[:0]
+	s.notices = s.notices[:0]
+	for i := range next.Items {
+		item := &next.Items[i]
+		byID[item.Key] = i
+		state[i].controlState = initControl(&item.Element)
+		if item.Element.Kind == "notice" {
+			s.notices = append(s.notices, i)
+			state[i].lifetime = max(1, item.Element.Control.Delay)
 		}
+		if item.Element.Kind == "hint" {
+			s.hints = append(s.hints, i)
+		}
+		if state[i].open && (item.Element.Kind == "dialog" || item.Element.Kind == "popup") {
+			s.modals = append(s.modals, i)
+		}
+	}
+	if s.template != nil {
 		for i, p := range s.template.Items {
 			if j, ok := byID[p.Key]; ok && next.Items[j].Element.Kind == p.Element.Kind {
 				state[j].draft, state[j].scroll = s.state[i].draft, s.state[i].scroll
+				if s.state[i].editing {
+					state[j].edit, state[j].editing = s.state[i].edit, true
+				}
+				if selected := s.state[i].selected().Key; selected != "" {
+					state[j].choose(selected)
+				}
 			}
 		}
 		for i := range h.inputs {
 			p := &h.inputs[i]
 			if p.focus.slot == key {
 				j, ok := byID[p.focus.key]
-				if ok && next.Items[j].Element.Kind == "button" {
+				if ok && next.Items[j].Element.Control.Focusable {
 					p.focus.index = j
 				} else {
 					p.focus = target{}
@@ -251,13 +326,23 @@ func (h *Host) replace(key slot, s *screen, next *uidoc.Template) {
 			if p.hover.slot == key {
 				p.hover = target{}
 			}
-			if p.capture.slot == key {
-				p.capture = target{}
+			if p.capture.slot == key || p.drag.source.slot == key {
+				h.cancelGesture(i)
+			}
+			if p.dropdown.slot == key {
+				p.dropdown = target{}
 			}
 		}
 		h.dropCommands(key)
 	}
 	s.template, s.state, s.err = next, state, nil
+	s.byID = byID
+	for i := range state {
+		if next.Items[i].Element.Kind == "tabs" {
+			s.syncTabs(i)
+		}
+	}
+	s.layoutDirty = true
 	s.scale = 0
 }
 
@@ -274,8 +359,11 @@ func (h *Host) cancel(key slot) {
 		if p.hover.slot == key {
 			p.hover = target{}
 		}
-		if p.capture.slot == key {
-			p.capture = target{}
+		if p.capture.slot == key || p.drag.source.slot == key {
+			h.cancelGesture(i)
+		}
+		if p.dropdown.slot == key {
+			p.dropdown = target{}
 		}
 	}
 	h.dropCommands(key)
@@ -313,16 +401,20 @@ func (h *Host) dispatch() {
 	}
 	sink, _ := engine.ServiceOf[scriptevents.Sink](h.world, scriptevents.ServiceID)
 	strings, ok := sink.(scriptevents.Strings)
-	if ok {
-		for _, cmd := range h.pending {
-			s, valid := h.resolve(cmd.at)
-			if !valid || !h.scene.EffectiveEnabled(s.node) {
-				continue
-			}
-			h.args[0] = strings.Intern(cmd.action)
-			h.args[1] = vm.Int(int64(cmd.player))
-			sink.Emit(s.node, h.action, h.args[:])
+	for _, cmd := range h.pending {
+		s, valid := h.resolve(cmd.at)
+		if !valid || !h.scene.EffectiveEnabled(s.node) {
+			continue
 		}
+		if cmd.drop != nil && !h.applyDrop(cmd) {
+			continue
+		}
+		if !ok || cmd.action == "" {
+			continue
+		}
+		h.args[0] = strings.Intern(cmd.action)
+		h.args[1] = vm.Int(int64(cmd.player))
+		sink.Emit(s.node, h.action, h.args[:])
 	}
 	clear(h.pending)
 	h.pending = h.pending[:0]

@@ -76,8 +76,8 @@ func TestGameUIScreenWorkingAssetInPlay(t *testing.T) {
 	node := sc.Find(sc.Root(), "Console")
 	pc.Tick(1.0 / 60)
 	host := gameui.Of(pc.World())
-	if host == nil || host.Inspect(node).Buttons != 2 {
-		t.Fatal("Play failed to mount both controls")
+	if host == nil || host.Inspect(node).Buttons != 3 {
+		t.Fatal("Play failed to mount the two directions and the settings button")
 	}
 	pc.SetCapture(true, mathx.Vec2{}, mathx.Vec2{X: 1280, Y: 720})
 	in := session.Engine.Input()

@@ -127,6 +127,7 @@ func (frameSystem) Run(ctx *engine.Context) {
 				surface = inputactions.Surface{Width: out.W, Height: out.H, Density: out.Scale}
 			}
 		}
+		surface.Seconds = float32(min(.1, max(0, ck.Dt)))
 		router.BeginInput(surface)
 	}
 	s.frameInput(ctx.Input(), ck, router)

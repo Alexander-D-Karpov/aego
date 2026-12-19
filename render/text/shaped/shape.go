@@ -43,6 +43,12 @@ func Open(data []byte) (result *Face, err error) {
 	return &Face{f}, nil
 }
 
+// Supports checks the font character map before inserting presentation punctuation.
+func (f *Face) Supports(r rune) bool {
+	_, ok := f.face.NominalGlyph(r)
+	return ok
+}
+
 type Family []*Face
 
 func (f Family) ResolveFace(r rune) *font.Face {

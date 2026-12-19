@@ -89,18 +89,27 @@ func (f *fontStore) load(src fontSource, id ids.AssetID, rev uint32) (*shaped.Fa
 }
 
 func (h *Host) measure(s *screen, i int, width float32) mathx.Vec2 {
-	p := &s.template.Items[i]
-	e := &p.Element
-	if e.Text == "" {
+	return h.measureRun(s, i, width, &s.state[i].textRun, s.text(i))
+}
+
+func (h *Host) measureRun(s *screen, i int, width float32, state *textRun, content string) mathx.Vec2 {
+	if content == "" {
+		*state = textRun{}
 		return mathx.Vec2{}
 	}
+	p := &s.template.Items[i]
+	e := &p.Element
+	state.align = e.Control.TextAlign
 	st := p.Style(0, nil)
 	pad := st.Inset
-	req := shaped.Request{Text: e.Text, Language: e.Appearance.Language, Size: min(512, max(1, st.FontSize*s.viewport.TextScale)), Leading: st.Leading, RTL: e.Appearance.RTL}
-	if e.Appearance.Wrap && width >= 0 {
+	req := shaped.Request{Text: content, Language: e.Appearance.Language, Size: min(512, max(1, st.FontSize*s.viewport.TextScale)), Leading: st.Leading, RTL: e.Appearance.RTL}
+	limit := e.Control.MaxLines
+	if e.Kind == "textInput" {
+		limit = 0
+	}
+	if (e.Appearance.Wrap || limit > 0) && width >= 0 {
 		req.Width = max(1, width-pad.Left-pad.Right)
 	}
-	state := &s.state[i]
 	if state.run != req {
 		state.run = req
 		state.layout = nil
@@ -109,7 +118,20 @@ func (h *Host) measure(s *screen, i int, width float32) mathx.Vec2 {
 			face, err := h.fonts.load(src, st.Font, s.revision)
 			if err == nil {
 				var result shaped.Layout
-				result, err = h.fonts.shaper.Layout(shaped.Family{face}, req)
+				family := shaped.Family{face}
+				result, err = h.fonts.shaper.Layout(family, req)
+				if err == nil && limit > 0 && req.Width > 0 && (len(result.Lines) > limit || result.Width > req.Width) {
+					suffix := "…"
+					if !face.Supports('…') {
+						suffix = "..."
+					}
+					fit := func(content string) bool {
+						req.Text = content
+						result, err = h.fonts.shaper.Layout(family, req)
+						return err == nil && len(result.Lines) <= limit && result.Width <= req.Width
+					}
+					fit(ellipsize(content, suffix, fit))
+				}
 				if err == nil {
 					state.layout = &result
 					state.size = mathx.Vec2{X: result.Width, Y: result.Height}
@@ -123,13 +145,42 @@ func (h *Host) measure(s *screen, i int, width float32) mathx.Vec2 {
 			if f := h.fonts.metrics(); f != nil {
 				state.bitmap = req.Text
 				if req.Width > 0 {
-					state.bitmap = wrapWords(f, state.bitmap, req.Width*f.Size/req.Size)
+					width := req.Width * f.Size / req.Size
+					state.bitmap = wrapWords(f, state.bitmap, width)
+					if limit > 0 {
+						fits := func(s string) bool { return strings.Count(s, "\n") < limit && f.Measure(s).X <= width }
+						if !fits(state.bitmap) {
+							suffix := "…"
+							if _, ok := f.Glyph('…'); !ok {
+								suffix = "..."
+							}
+							state.bitmap = ellipsize(state.bitmap, suffix, fits)
+						}
+					}
 				}
 				state.size = f.Measure(state.bitmap).Scale(req.Size / f.Size)
 			}
 		}
 	}
 	return mathx.Vec2{X: state.size.X + pad.Left + pad.Right, Y: state.size.Y + pad.Top + pad.Bottom}
+}
+
+func ellipsize(content, suffix string, fits func(string) bool) string {
+	runes := []rune(content)
+	edges := shaped.Boundaries(runes, nil)
+	low, high := 0, len(edges)-1
+	if !fits(suffix) {
+		return ""
+	}
+	for low+1 < high {
+		mid := (low + high) / 2
+		if fits(string(runes[:edges[mid]]) + suffix) {
+			low = mid
+		} else {
+			high = mid
+		}
+	}
+	return string(runes[:edges[low]]) + suffix
 }
 
 func wrapWords(f *text.Font, s string, width float32) string {
@@ -155,13 +206,19 @@ func wrapWords(f *text.Font, s string, width float32) string {
 	return b.String()
 }
 
-func (f *fontStore) paint(list *draw.List, b mathx.Rect, w *widget, style uidoc.Style, scale float32) error {
+func (f *fontStore) paint(list *draw.List, b mathx.Rect, w *textRun, style uidoc.Style, scale float32) error {
 	inset := style.Inset
 	b.X += inset.Left
 	b.Y += inset.Top
 	b.W = max(0, b.W-inset.Left-inset.Right)
 	b.H = max(0, b.H-inset.Top-inset.Bottom)
 	pos := b.Center().Sub(w.size.Scale(.5))
+	switch w.align {
+	case "start":
+		pos.X = b.X
+	case "end":
+		pos.X = b.X + b.W - w.size.X
+	}
 	if w.layout == nil {
 		if f.baked != nil {
 			list.SetFont(f.baked)

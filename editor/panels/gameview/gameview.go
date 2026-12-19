@@ -1,6 +1,7 @@
 package gameview
 
 import (
+	"aego/contracts/inputactions"
 	"aego/core/mathx"
 	"aego/editor/core/command"
 	"aego/editor/core/context"
@@ -149,6 +150,13 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		p.play.SetCapture(true, origin, mathx.Vec2{X: r.W, Y: r.H})
 	}
 	if p.play.Captured() {
+		if router, ok := engine.ServiceOf[inputactions.TextEditor](p.play.World(), inputactions.RouterID); ok {
+			if want, area, cursor := router.TextInput(); want {
+				area.X += origin.X
+				area.Y += origin.Y
+				ui.WantTextInput(area, cursor)
+			}
+		}
 		ui.List().RectOutline(r, th.Accent, 2)
 		if hint := p.play.ReleaseHint(); hint != "" {
 			hr := mathx.Rect{X: r.X, Y: r.Y + r.H - th.RowHeight, W: r.W, H: th.RowHeight}

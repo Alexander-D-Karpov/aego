@@ -12,7 +12,7 @@ ui version=1 {
     {kind=label ink=#f5f9ffff fontSize=20}
   ]
   panel "Console" version=1 id=node("14100000000000000000000000000001") {
-    children=[node("14100000000000000000000000000002"), node("14100000000000000000000000000003"), node("14100000000000000000000000000004"), node("14100000000000000000000000000005")]
+    children=[node("14100000000000000000000000000002"), node("14100000000000000000000000000003"), node("14100000000000000000000000000004"), node("14100000000000000000000000000005"), node("14100000000000000000000000000006"), node("14100000000000000000000000000007")]
   }
   label "Channel" version=1 id=node("14100000000000000000000000000002") {
     anchors=[0.5, 0.5, 0.5, 0.5]
@@ -43,5 +43,47 @@ ui version=1 {
     rtl=true
     language="ar"
     text="سَلَام"
+  }
+  button "Open station panel" version=1 id=node("14100000000000000000000000000006") {
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,92,264,36] text="Station settings" target=node("14100000000000000000000000000007") tooltip="Choose a band and transfer a cell"
+  }
+  dialog "Station" version=1 id=node("14100000000000000000000000000007") {
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0.5] rect=[0,0,300,306] fill=#12283fff border=#53809aff borderWidth=1 children=[node("14100000000000000000000000000008"), node("14100000000000000000000000000009"), node("14100000000000000000000000000010"), node("14100000000000000000000000000011"), node("14100000000000000000000000000012"), node("14100000000000000000000000000013"), node("14100000000000000000000000000014"), node("14100000000000000000000000000015"), node("14100000000000000000000000000016"), node("14100000000000000000000000000017"), node("14100000000000000000000000000018"), node("14100000000000000000000000000019")]
+  }
+  label "Heading" version=1 id=node("14100000000000000000000000000008") {
+    rect=[16,10,268,32] text="Station settings" fontSize=19
+  }
+  dropdown "Band" version=1 id=node("14100000000000000000000000000009") {
+    rect=[16,50,126,36] options=[{id="fm" label="FM 90.5"},{id="am" label="AM 810"},{id="sw" label="SW 12.2"}] initialFocus=true action="tune"
+  }
+  checkbox "Boost" version=1 id=node("14100000000000000000000000000010") {
+    rect=[152,50,132,36] text="Boost" checked=true action="boost"
+  }
+  label "Level" version=1 id=node("14100000000000000000000000000011") {
+    rect=[12,94,80,36] text="Power" fontSize=15
+  }
+  slider "Power" version=1 id=node("14100000000000000000000000000012") {
+    rect=[98,94,186,36] range=[0,100] step=5 value=40 action="power"
+  }
+  textInput "Call sign" version=1 id=node("14100000000000000000000000000013") {
+    rect=[16,138,268,34] placeholder="Call sign" validator=required maxLength=20 action="name"
+  }
+  label "Instructions" version=1 id=node("14100000000000000000000000000014") {
+    rect=[16,178,268,26] fontSize=14 text="Select a cell and a free socket"
+  }
+  slot "Source" version=1 id=node("14100000000000000000000000000015") {
+    rect=[16,208,83,34] item="Cell" itemType="power" text="Spare" accept="power" action="dock"
+  }
+  slot "Socket" version=1 id=node("14100000000000000000000000000016") {
+    rect=[108,208,84,34] text="Socket" accept="power" action="dock"
+  }
+  slot "Aerial" version=1 id=node("14100000000000000000000000000017") {
+    rect=[201,208,83,34] text="Aerial" accept="wire" tooltip="Needs a cable"
+  }
+  separator "Divider" version=1 id=node("14100000000000000000000000000018") {
+    rect=[16,252,268,1] fill=#38506aff
+  }
+  button "Close" version=1 id=node("14100000000000000000000000000019") {
+    rect=[16,262,268,32] text="Back" close=true
   }
 }

@@ -107,6 +107,8 @@ type Service struct {
 	fixed     bool
 	barrier   bool
 	mask      mask
+	ui        navigationFrame
+	rawOwner  mask
 	in        *raw.State
 	clock     Clock
 	inj       []injection
@@ -285,6 +287,7 @@ func (s *Service) Frame(in *raw.State, ck Clock) {
 func (s *Service) frameInput(in *raw.State, ck Clock, router inputactions.Router) {
 	s.in, s.clock = in, ck
 	s.frame++
+	s.rawOwner = mask{}
 	s.fixed = false
 	s.changed = false
 	for i := range s.states {
@@ -316,7 +319,18 @@ func (s *Service) evalPlayer(p int, in *raw.State, router inputactions.Router) {
 	s.mask = mask{}
 	r := reader{in: in, kbm: s.devs[p]&1 != 0, pads: s.devs[p] >> 1}
 	if router != nil && in != nil && !s.clock.Barrier && !s.rebind.on {
-		router.Route(p, r.kbm, r.pads, in, &s.mask)
+		s.ui = navigationFrame{mask: &s.mask, s: s, p: p, r: r}
+		router.Route(p, r.kbm, r.pads, in, &s.ui)
+		if r.kbm {
+			s.rawOwner.keys, s.rawOwner.mouse = s.mask.keys, s.mask.mouse
+		}
+		if s.ui.block {
+			for i := range s.cfg.Actions {
+				st := &s.states[p*len(s.cfg.Actions)+i]
+				*st = state{blockedBy: -1, pressAt: math.Inf(-1)}
+			}
+			return
+		}
 	}
 	n := len(s.cfg.Actions)
 	base := p * n
@@ -425,6 +439,7 @@ func (s *Service) binding(b *Binding, a *Action, r *reader) (v mathx.Vec2, down,
 }
 
 func (s *Service) evalAction(st *state, a *Action, r *reader) {
+	waitForNeutral := st.blockedBy < 0 && a.Kind == Button
 	st.release = false
 	st.blockedBy, st.why = 0, 0
 	var v mathx.Vec2
@@ -480,6 +495,10 @@ func (s *Service) evalAction(st *state, a *Action, r *reader) {
 			v = v.Scale(1 / l)
 		}
 		rawDown = v.Len() >= PressPoint
+	}
+	if st.blockedBy < 0 && !rawDown && !tap && v == (mathx.Vec2{}) || waitForNeutral && rawDown && !fresh {
+		*st = state{visit: s.frame, blockedBy: -1, why: st.why, pressAt: math.Inf(-1)}
+		return
 	}
 	if a.Smoothing > 0 && a.Kind != Button && a.Kind != Pointer {
 		t := float32(1 - math.Exp(-s.clock.Dt/float64(a.Smoothing)))

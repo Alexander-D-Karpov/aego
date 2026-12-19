@@ -41,25 +41,30 @@ type KeyEvent struct {
 }
 
 type MouseEvent struct {
-	Pos     mathx.Vec2
-	Delta   mathx.Vec2
-	Wheel   mathx.Vec2
-	Button  Button
-	Precise bool
-	Flipped bool
+	PointerID        int32
+	Touch, Cancelled bool
+	Pos              mathx.Vec2
+	Delta            mathx.Vec2
+	Wheel            mathx.Vec2
+	Button           Button
+	Precise          bool
+	Flipped          bool
 }
 
 type Frame struct {
-	Keys         [ScancodeCount]uint8
-	Buttons      [ButtonCount]uint8
-	MousePos     mathx.Vec2
-	MouseDelta   mathx.Vec2
-	Wheel        mathx.Vec2
-	WheelPrecise mathx.Vec2
-	WheelFlipped bool
-	Mods         Mods
-	Text         [TextCapacity]byte
-	TextN        uint8
+	Keys                    [ScancodeCount]uint8
+	Buttons                 [ButtonCount]uint8
+	MousePos                mathx.Vec2
+	PressPos, ReleasePos    mathx.Vec2
+	PointerID               int32
+	Touch, PointerCancelled bool
+	MouseDelta              mathx.Vec2
+	Wheel                   mathx.Vec2
+	WheelPrecise            mathx.Vec2
+	WheelFlipped            bool
+	Mods                    Mods
+	Text                    [TextCapacity]byte
+	TextN                   uint8
 }
 
 type State struct {
@@ -83,10 +88,13 @@ func (s *State) BeginFrame() {
 	s.f.MouseDelta = mathx.Vec2{}
 	s.clearWheel()
 	s.f.TextN = 0
+	s.f.PointerCancelled = false
 	s.beginPads()
 }
 
 func (s *State) Reset() {
+	s.f.PointerCancelled = true
+	s.f.TextN = 0
 	for i, v := range s.f.Keys {
 		if v&flagDown != 0 {
 			s.f.Keys[i] = (v &^ (flagDown | flagRepeat)) | flagReleased
@@ -132,20 +140,40 @@ func (s *State) ApplyMouseMove(pos, delta mathx.Vec2) {
 	s.f.MouseDelta = s.f.MouseDelta.Add(delta)
 }
 
+func (s *State) Pointer() (id int32, touch, cancelled bool) {
+	return s.f.PointerID, s.f.Touch, s.f.PointerCancelled
+}
+func (s *State) ReleasePos() mathx.Vec2 { return s.f.ReleasePos }
+func (s *State) PressPos() mathx.Vec2   { return s.f.PressPos }
 func (s *State) ApplyMouseDown(pos mathx.Vec2, b Button) {
+	s.ApplyPointer(MouseEvent{Pos: pos, Button: b}, true)
+}
+
+func (s *State) ApplyPointer(e MouseEvent, down bool) {
+	pos, b := e.Pos, e.Button
+	if b == MouseLeft {
+		if s.ButtonDown(b) && s.f.PointerID != e.PointerID {
+			return
+		}
+		if down && !s.ButtonDown(b) {
+			s.f.PressPos, s.f.PointerID, s.f.Touch = pos, e.PointerID, e.Touch
+		}
+		if !down && s.ButtonDown(b) {
+			s.f.ReleasePos = pos
+		}
+		if e.Cancelled {
+			s.f.PointerCancelled = true
+		}
+	}
 	s.f.MousePos = pos
 	if int(b) >= ButtonCount {
 		return
 	}
-	apply(&s.f.Buttons[b], true)
+	apply(&s.f.Buttons[b], down)
 }
 
 func (s *State) ApplyMouseUp(pos mathx.Vec2, b Button) {
-	s.f.MousePos = pos
-	if int(b) >= ButtonCount {
-		return
-	}
-	apply(&s.f.Buttons[b], false)
+	s.ApplyPointer(MouseEvent{Pos: pos, Button: b}, false)
 }
 
 func (s *State) ApplyWheel(pos, wheel mathx.Vec2) {

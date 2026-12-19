@@ -176,7 +176,9 @@ func (s *ThemeSheet) parse(entries aetext.Value) error {
 				if v.Kind != aetext.VIdent || k.state != "" || !slices.ContainsFunc(stateOrder[:], func(it struct {
 					flag State
 					name string
-				}) bool { return it.name == v.Ident }) {
+				}) bool {
+					return it.name == v.Ident
+				}) {
 					return fmt.Errorf("invalid style state")
 				}
 				k.state = v.Ident
@@ -306,7 +308,13 @@ func (p *Placement) Style(state State, trace Trace) Style {
 	if state&Disabled != 0 {
 		state &^= Hover | Pressed | Focus
 	}
-	if p.Element.Kind == "button" {
+	switch p.Element.Kind {
+	case "separator":
+		a.Fill = buttonColors[3]
+	case "progress", "dialog", "popup", "notice":
+		a.Fill = buttonColors[2]
+	}
+	if p.Element.Control.Focusable || p.Element.Kind == "button" {
 		a.Cursor = "hand"
 		a.Fill = buttonColors[0]
 		switch {

@@ -144,8 +144,8 @@ test-wasm:
 	GOOS=js GOARCH=wasm go build ./cmd/aego-playground ./platform/web ./gpu/webgl2 ./engine
 	GOOS=js GOARCH=wasm go build -tags aego_runtime -o /dev/null ./cmd/aego-runtime
 	@if GOOS=js GOARCH=wasm go list -tags aego_runtime -deps ./cmd/aego-runtime | grep -E '^aego/(platform/sdl|gpu/gl33|asset/pipeline|asset/importers|editor)'; then echo "the web runtime pulls a native, pipeline or editor package"; exit 1; fi
-	GOOS=js GOARCH=wasm go build -tags aego_editor -o /dev/null ./cmd/aego-try
-	@if GOOS=js GOARCH=wasm go list -tags aego_editor -deps ./cmd/aego-try | grep -E '^aego/(platform/sdl|gpu/gl33|editor/shell|editor/panels/|asset/importers/script)' | grep -vE '^aego/editor/panels/(inspector|gameview)$$'; then echo "the docs runtime pulls a native, shell or extra panel package"; exit 1; fi
+	GOOS=js GOARCH=wasm go build -tags aego_editor,aego_try -o /dev/null ./cmd/aego-try
+	@if GOOS=js GOARCH=wasm go list -tags aego_editor,aego_try -deps ./cmd/aego-try | grep -E '^aego/(platform/sdl|gpu/gl33|editor/shell|editor/panels/|asset/importers/script)' | grep -vE '^aego/editor/panels/(inspector|gameview)$$'; then echo "the docs runtime pulls a native, shell or extra panel package"; exit 1; fi
 	GOOS=js GOARCH=wasm go vet ./platform/web ./gpu/webgl2
 	GOOS=js GOARCH=wasm go test -count=1 -exec="env GOMAXPROCS=1 $(WASM_EXEC)" $(WASM_TEST_PKGS)
 	GOOS=js GOARCH=wasm go test -count=1 -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -run '^TestNoiseField' ./modules/tiles
@@ -335,7 +335,7 @@ playground-size:
 
 try-size:
 	mkdir -p .cache
-	GOOS=js GOARCH=wasm go build -tags aego_editor -trimpath -o .cache/aego-try.wasm ./cmd/aego-try
+	GOOS=js GOARCH=wasm go build -tags aego_editor,aego_try -trimpath -o .cache/aego-try.wasm ./cmd/aego-try
 	go run ./tools/wasmsize -top 40 .cache/aego-try.wasm
 	go run ./tools/wasmsize -top 15 -depth 2 -prev .cache/aego-try.size.json .cache/aego-try.wasm
 

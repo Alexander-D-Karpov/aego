@@ -305,27 +305,29 @@ type memory struct {
 }
 
 type Window struct {
-	p         *Platform
-	canvas    js.Value
-	style     js.Value
-	ctx       js.Value
-	observer  js.Value
-	resize    js.Func
-	observing bool
-	dark      js.Value
-	metrics   platform.WindowMetrics
-	dpr       float64
-	rawDPR    float64
-	maxDPR    float64
-	last      mathx.Vec2
-	textInput bool
-	fence     inputFence
-	cursor    platform.CursorShape
-	wantLock  bool
-	locked    bool
-	wantFull  bool
-	clip      memory
-	closed    bool
+	p           *Platform
+	canvas      js.Value
+	style       js.Value
+	ctx         js.Value
+	observer    js.Value
+	resize      js.Func
+	observing   bool
+	dark        js.Value
+	metrics     platform.WindowMetrics
+	dpr         float64
+	rawDPR      float64
+	maxDPR      float64
+	last        mathx.Vec2
+	ownerID     int32
+	primaryHeld bool
+	textInput   bool
+	fence       inputFence
+	cursor      platform.CursorShape
+	wantLock    bool
+	locked      bool
+	wantFull    bool
+	clip        memory
+	closed      bool
 }
 
 func (w *Window) WebGL2() js.Value {

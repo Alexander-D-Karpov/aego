@@ -8,7 +8,7 @@ order: 46
 
 # Game screens and button actions
 
-Open **examples/ui-coop** and play the main scene. Click **Right** to move the marker. Press Tab and Enter to move it back. The outline shows which button receives Enter. The scene listens for one action when you release the pointer over the same button. Drag away before release to cancel.
+Open **examples/ui-coop** and play the main scene. Click **Right** to move the marker. Press Left and Enter to move it back. The outline shows which button receives Enter. The scene listens for one action when you release the pointer over the same button. Drag away before release to cancel.
 
 ## Change a button
 
@@ -75,3 +75,29 @@ For images choose native, contain, cover, stretch or nine in imageMode. Supply s
 ## Supply a font
 
 Place a single-face TTF or OTF beside a matching notice such as NotoSansArabic-Regular.ttf.license.txt. Keep the generated .meta with the font. Reference the font asset in a label and set language, rtl and wrapText where needed. The importer retains substitutions and outlines in AEFN so the game needs no system font. An outline face can be up to 24 MiB. A world can cache 32 faces totaling up to 64 MiB and four 1024 × 1024 glyph pages. The default UI font is a baked bitmap. The example uses an unmodified [Noto Sans Arabic](https://github.com/notofonts/arabic) under the [SIL Open Font License](https://openfontlicense.org/).
+
+## Operate the station
+
+Open **Station settings**. Pick a frequency with the D-pad and A. B cancels the list. A tap outside closes the list and leaves **Boost** unchanged. Adjust **Power** with Left and Right, or drag its thumb. Enter a **Call sign** and press Enter. A blank name keeps the field open. Press Escape to discard it.
+
+Select **Cell** and **Socket** in turn, or drag between them. The power cell moves once. **Aerial** takes a wire, so dropping the cell there leaves it in place. Use **Back** to return to the button that opened the dialog. Try these actions with one finger on the canvas.
+
+## Choose a control
+
+Each element has an ID within its document. An include gives each placement a distinct identity. Set accessibleName when the visible name is insufficient. Use decorative for a purely visual element. A disabled button keeps its place. hidden=true reserves a blank space. visible=false collapses it. hit=pass lets lower elements receive the pointer, and hit=block stops the pointer.
+
+| Kind | Configure and try |
+|---|---|
+| panel, scroll, spacer, separator | Group children in a panel. A scroll container clips its children and reveals the focus target. Drag at least six logical units to scroll by touch. A spacer reserves space. |
+| label, image, hint | Use textAlign=start, center or end. Set maxLines to limit wrapped labels with a cluster-safe ellipsis. A hint reads the current binding for its action. |
+| button | Assign action. Press and release inside to send it once. Set repeat=true for a repeating control. |
+| checkbox, toggle, radio | Set checked for an initial check mark. Give radio buttons one group and distinct keys. Selecting one clears the others. |
+| slider, stepper, progress | Use range=[0,100], step=5 and value=50. Set direction to right, left, up or down. Home and End reach the exact limits. Progress is read-only and uses an empty bar for equal limits. |
+| textInput | Set placeholder, maxLength and validator to none, required or integer. In multiline mode Enter adds a line and Ctrl+Enter commits. Use Shift with arrows to extend the selection. |
+| dropdown, list, tabs | Give each entry in options a stable id and a label. Use key for the initial selection and rowHeight for list rows. A tab can name a panel. Left and Right change tabs. Page Up and Page Down move through a list. |
+| dialog, popup, notice | Set a button's target to the element ID. Add close=true to a return button. A popup follows the invoking button. A notice stays for at least one second. |
+| slot | Use item for the object key, itemType for its type, and accept for the destination type. Escape cancels a pending transfer. |
+
+Set initialFocus on the first useful control. Tab and Shift+Tab follow tabOrder and then document order. Use noWrap to stop at the ends. For arrows, focusLeft, focusRight, focusUp and focusDown override the geometric search. The stick engages at 0.56 and releases at 0.32. The first repeat takes 0.38 seconds and further repeats take 0.09 seconds. A tooltip uses tooltipDelay in seconds and tooltipGap in logical units.
+
+Input actions named UISubmit, UICancel, UINext, UIPrevious, UILeft, UIRight, UIUp and UIDown override the defaults. A dialog covers its player's controls. A shared dialog takes priority over local dialogs. Release the confirmation button before using it again for a gameplay action.

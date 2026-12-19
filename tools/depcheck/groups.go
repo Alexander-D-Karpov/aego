@@ -195,7 +195,7 @@ var wasmRoots = []struct {
 }{
 	{variant: "wasm", root: "cmd/aego-playground"},
 	{variant: "wasm-runtime", root: "cmd/aego-runtime", tags: "aego_runtime"},
-	{variant: "wasm-try", root: "cmd/aego-try", tags: "aego_editor", allow: []string{"asset/pipeline", "asset/importers/...", "modules/*/editor/...", "modules/*/dev/..."}},
+	{variant: "wasm-try", root: "cmd/aego-try", tags: "aego_editor,aego_try", allow: []string{"asset/pipeline", "asset/importers/...", "modules/*/editor/...", "modules/*/dev/..."}},
 }
 
 var wasmExtra = []string{
