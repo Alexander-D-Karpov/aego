@@ -90,37 +90,39 @@ type ContextInfo struct {
 }
 
 type Service struct {
-	base      Config
-	cfg       Config
-	acts      map[string]int
-	ctxs      map[string]int
-	ctxActs   [][]int
-	players   int
-	states    []state
-	stack     []int
-	order     []int
-	devs      [MaxPlayers]uint8
-	device    [MaxPlayers]int8
-	padsOn    [raw.MaxPads]bool
-	changed   bool
-	frame     uint64
-	fixed     bool
-	barrier   bool
-	mask      mask
-	ui        navigationFrame
-	rawOwner  mask
-	in        *raw.State
-	clock     Clock
-	inj       []injection
-	rec       *Recording
-	play      *replay
-	rebind    rebind
-	keys      UserKeys
-	look      look
-	unsub     func()
-	events    *recorder.Recorder
-	detail    [MaxPlayers][2]string
-	listeners []func(player, device int)
+	menu          inputactions.SystemMenu
+	systemBlocked bool
+	base          Config
+	cfg           Config
+	acts          map[string]int
+	ctxs          map[string]int
+	ctxActs       [][]int
+	players       int
+	states        []state
+	stack         []int
+	order         []int
+	devs          [MaxPlayers]uint8
+	device        [MaxPlayers]int8
+	padsOn        [raw.MaxPads]bool
+	changed       bool
+	frame         uint64
+	fixed         bool
+	barrier       bool
+	mask          mask
+	ui            navigationFrame
+	rawOwner      mask
+	in            *raw.State
+	clock         Clock
+	inj           []injection
+	rec           *Recording
+	play          *replay
+	rebind        rebind
+	keys          UserKeys
+	look          look
+	unsub         func()
+	events        *recorder.Recorder
+	detail        [MaxPlayers][2]string
+	listeners     []func(player, device int)
 }
 
 func NewService(c Config, keys UserKeys) *Service {
@@ -308,6 +310,12 @@ func (s *Service) frameInput(in *raw.State, ck Clock, router inputactions.Router
 			}
 			s.activity(in)
 		}
+		s.systemBlocked = s.routeSystem(in)
+		if s.systemBlocked {
+			if ui, ok := router.(inputactions.Suspender); ok {
+				ui.SuspendInput()
+			}
+		}
 		for p := 0; p < s.players; p++ {
 			s.evalPlayer(p, in, router)
 		}
@@ -318,9 +326,13 @@ func (s *Service) frameInput(in *raw.State, ck Clock, router inputactions.Router
 func (s *Service) evalPlayer(p int, in *raw.State, router inputactions.Router) {
 	s.mask = mask{}
 	r := reader{in: in, kbm: s.devs[p]&1 != 0, pads: s.devs[p] >> 1}
-	if router != nil && in != nil && !s.clock.Barrier && !s.rebind.on {
+	if s.systemBlocked || router != nil && in != nil && !s.clock.Barrier && !s.rebind.on {
 		s.ui = navigationFrame{mask: &s.mask, s: s, p: p, r: r}
-		router.Route(p, r.kbm, r.pads, in, &s.ui)
+		if s.systemBlocked {
+			s.ui.BlockGameplay()
+		} else {
+			router.Route(p, r.kbm, r.pads, in, &s.ui)
+		}
 		if r.kbm {
 			s.rawOwner.keys, s.rawOwner.mouse = s.mask.keys, s.mask.mouse
 		}

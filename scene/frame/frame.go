@@ -25,6 +25,7 @@ const (
 	SystemTransform = "engine.transform"
 	SystemSubmit    = "engine.views_submit"
 	SystemPresent   = "engine.present"
+	SystemMenus     = "engine.menus"
 	SystemOverlays  = "engine.overlays"
 	ServiceID       = "scene.runner"
 )
@@ -546,6 +547,12 @@ func Register(reg *engine.Registry) error {
 		Scope:  engine.ScopeWorld,
 		Before: end,
 		System: present{},
+	}); err != nil {
+		return err
+	}
+	if err := sys.Register(engine.SystemDesc{
+		ID: SystemMenus, Phase: engine.PhaseRenderUI, Scope: engine.ScopeWorld,
+		After: []string{SystemPresent}, Before: []string{SystemOverlays}, System: anchor{},
 	}); err != nil {
 		return err
 	}

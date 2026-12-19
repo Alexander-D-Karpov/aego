@@ -1394,6 +1394,51 @@ messages version=1 lang=en {
   msg "api.aego/tween.Tween.Unscaled" {
     text="Runs the tween in real time, also while the game is paused."
   }
+  msg "api.aego/ui.ApplySettings" {
+    text="Commits the screen's draft when apply is true and discards it otherwise."
+  }
+  msg "api.aego/ui.Attach" {
+    text="Reads component and script bindings from a scene node. The default is the UI Root owner."
+  }
+  msg "api.aego/ui.Close" {
+    text="Hides the owning screen and invalidates its element handles."
+  }
+  msg "api.aego/ui.Element" {
+    text="Element identifies a placement while its UI root is mounted. Find it again after closing or loading a new document."
+  }
+  msg "api.aego/ui.Find" {
+    text="Returns a descendant by placement ID or unique name. An ambiguous name returns nil."
+  }
+  msg "api.aego/ui.Focus" {
+    text="Reveals an enabled control for its player. A modal outside that control blocks the request."
+  }
+  msg "api.aego/ui.Open" {
+    text="Shows the UI Root on the owner node and returns its root element."
+  }
+  msg "api.aego/ui.Put" {
+    text="Inserts a choice or replaces the label for an existing key."
+  }
+  msg "api.aego/ui.Remove" {
+    text="Deletes one choice by key and cancels a pending pointer selection."
+  }
+  msg "api.aego/ui.SetFlag" {
+    text="Sets a boolean parameter in the owning screen."
+  }
+  msg "api.aego/ui.SetNumber" {
+    text="Sets a finite float parameter in the owning screen."
+  }
+  msg "api.aego/ui.SetText" {
+    text="Sets a named string parameter in the owning screen."
+  }
+  msg "api.aego/ui.Sort" {
+    text="Orders choices by label and key while preserving the selected key."
+  }
+  msg "api.aego/ui.Valid" {
+    text="Reports whether the screen still owns this element."
+  }
+  msg "api.aego/ui.Visible" {
+    text="Reports whether the last layout gives the element a nonempty visible area."
+  }
   msg "api.aego/update.Apply" {
     text="Installs the downloaded version and restarts the game on it; save the player's progress first."
   }
@@ -1597,6 +1642,9 @@ messages version=1 lang=en {
   }
   msg "api.events.OnUIAction" {
     text="Receives the button action and player on the screen owner at the next fixed tick."
+  }
+  msg "api.events.OnUICommand" {
+    text="Delivers the placement ID, player, action, selected key or text, numeric and toggle values, unique command number and fixed tick. Handle either OnUICommand or OnUIAction for a single game effect."
   }
   msg "api.gameplay.Checkpoint2D.Reached" {
     text="Fires when a node takes this checkpoint."

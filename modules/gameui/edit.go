@@ -36,6 +36,16 @@ func (h *Host) editInput(t target, player int, commit bool) {
 	w.edit = &textEdit{cursor: end, anchor: end}
 	s.layoutDirty = true
 }
+func validInput(text, validator string) bool {
+	switch validator {
+	case "required":
+		return strings.TrimSpace(text) != ""
+	case "integer":
+		_, err := strconv.ParseInt(text, 10, 64)
+		return err == nil
+	}
+	return true
+}
 func (h *Host) stopEdit(t target, commit bool) bool {
 	s, ok := h.resolve(t)
 	if !ok {
@@ -47,13 +57,7 @@ func (h *Host) stopEdit(t target, commit bool) bool {
 	}
 	if commit {
 		c := &s.template.Items[t.index].Element.Control
-		switch c.Validator {
-		case "required":
-			w.edit.invalid = strings.TrimSpace(w.draft) == ""
-		case "integer":
-			_, err := strconv.ParseInt(w.draft, 10, 64)
-			w.edit.invalid = err != nil
-		}
+		w.edit.invalid = !validInput(w.draft, c.Validator)
 		if w.edit.invalid {
 			return false
 		}

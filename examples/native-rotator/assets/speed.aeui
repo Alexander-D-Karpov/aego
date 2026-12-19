@@ -1,0 +1,21 @@
+ui version=1 {
+  root=node("14d00000000000000000000000000001")
+  size=[640,360]
+  panel "Controls" version=1 id=node("14d00000000000000000000000000001") {
+    anchors=[0.5,1,0.5,1] pivot=[0.5,1] rect=[0,-22,340,76]
+    fill=#162338ff
+    children=[node("14d00000000000000000000000000002"),node("14d00000000000000000000000000003"),node("14d00000000000000000000000000004")]
+  }
+  label "Speed" version=1 id=node("14d00000000000000000000000000002") {
+    rect=[10,8,150,24] fontSize=14
+    bindings=[{source=component path="game.Rotator.speed" target=text format="{value} rad/s"}]
+  }
+  label "Direction" version=1 id=node("14d00000000000000000000000000003") {
+    rect=[176,8,154,24] fontSize=14 ink=#ffa84cff
+    bindings=[{source=param path=motion target=text optional=true fallback="Stopped"}]
+  }
+  slider "Angular speed" version=1 id=node("14d00000000000000000000000000004") {
+    rect=[16,34,308,32] range=[-4,4] step=0.25
+    bindings=[{source=component path="game.Rotator.speed" target=value mode=commit}]
+  }
+}

@@ -2,7 +2,7 @@ ui version=1 {
   root=node("14100000000000000000000000000001")
   size=[640, 360]
   panel "Console" version=1 id=node("14100000000000000000000000000001") {
-    children=[node("14100000000000000000000000000002"), node("14100000000000000000000000000003"), node("14100000000000000000000000000004"), node("14100000000000000000000000000006"), node("14100000000000000000000000000007")]
+    children=[node("14100000000000000000000000000002"), node("14100000000000000000000000000003"), node("14100000000000000000000000000004"), node("14100000000000000000000000000006"), node("14100000000000000000000000000007"), node("14100000000000000000000000000020"), node("14100000000000000000000000000021")]
   }
   label "Channel" version=1 id=node("14100000000000000000000000000002") {
     rect=[160, 96, 320, 44]
@@ -59,5 +59,13 @@ ui version=1 {
   }
   button "Close" version=1 id=node("14100000000000000000000000000019") {
     rect=[16,262,268,32] text="Back" close=true
+  }
+  progress "Hull" version=1 id=node("14100000000000000000000000000020") {
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,-146,150,5]
+    bindings=[{source=component path="gameplay.Health.max" target=max},{source=component path="gameplay.Health.current" target=value}]
+  }
+  label "Hull readout" version=1 id=node("14100000000000000000000000000021") {
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,-170,160,22] fontSize=13
+    bindings=[{source=component path="gameplay.Health.current" target=text format="HULL   {value}"}]
   }
 }

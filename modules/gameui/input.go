@@ -18,6 +18,7 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 	if len(h.order) == 0 && *p == (playerState{}) {
 		return
 	}
+	before := p.focus
 	dt := min(.1, max(0, h.surface.Seconds))
 	connected := uint8(0)
 	for i := 0; i < raw.MaxPads; i++ {
@@ -36,7 +37,13 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 	if !p.dropdown.slot.IsZero() && (!h.usable(player, p.dropdown, true) || p.focus != p.dropdown) {
 		h.fold(player)
 	}
-	modal := !h.modal(player).slot.IsZero() || !p.dropdown.slot.IsZero()
+	top := h.modal(player)
+	modal := !top.slot.IsZero() || !p.dropdown.slot.IsZero()
+	if s, ok := h.resolve(top); ok && s.state[top.index].closing {
+		h.cancelGesture(player)
+		claims.BlockGameplay()
+		return
+	}
 	if keyboard {
 		h.pointer(player, in, claims, dt)
 		h.typeText(player, in, claims)
@@ -44,7 +51,7 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 	enabled := !p.focus.slot.IsZero() || modal
 	for cmd := nav.Navigation(0); cmd < nav.NavigationCount; cmd++ {
 		hold := &p.nav[cmd]
-		if !enabled && !hold.active && !hold.claimed {
+		if !enabled && cmd != nav.Menu && !hold.active && !hold.claimed {
 			continue
 		}
 		sig := claims.Read(cmd)
@@ -61,7 +68,7 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 				}
 			}
 		}
-		if trigger && enabled && h.navigate(player, cmd, in) {
+		if trigger && (enabled || cmd == nav.Menu) && h.navigate(player, cmd, in) {
 			p.fromKeys = true
 			p.hover = target{}
 			hold.claimed = true
@@ -74,6 +81,10 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 	}
 	if modal || !h.modal(player).slot.IsZero() || !p.dropdown.slot.IsZero() {
 		claims.BlockGameplay()
+	}
+	if p.focus != before {
+		h.notify(before, player, Blur)
+		h.notify(p.focus, player, Focus)
 	}
 	tip := p.hover
 	if tip.slot.IsZero() {
@@ -126,7 +137,36 @@ func (h *Host) navigate(player int, cmd nav.Navigation, in *raw.State) bool {
 	p := &h.inputs[player]
 	t := p.focus
 	s, ok := h.resolve(t)
+	if cmd == nav.Menu {
+		if !h.modal(player).slot.IsZero() {
+			return h.dismiss(player)
+		}
+		for n := len(h.order) - 1; n >= 0; n-- {
+			key := h.order[n]
+			other, _ := h.arena.Get(key)
+			if other.scale <= 0 || other.root.Player >= 0 && int(other.root.Player) != player {
+				continue
+			}
+			for j := range other.state {
+				e := &other.template.Items[j].Element
+				if e.Control.Menu && e.Kind == "dialog" && other.template.Items[j].Parent == 0 {
+					from := other.at(key, 0)
+					if t.slot == key {
+						from = t
+					}
+					return h.show(from, player, e.ID)
+				}
+				if e.Control.Menu && other.eligible(j, true) {
+					return h.show(other.at(key, j), player, e.Control.Target)
+				}
+			}
+		}
+		return false
+	}
 	if cmd == nav.Cancel {
+		if ok && !h.notify(t, player, Cancel) {
+			return true
+		}
 		switch {
 		case p.pointerOwned || !p.drag.source.slot.IsZero():
 			h.cancelGesture(player)
@@ -200,10 +240,10 @@ func (h *Host) navigate(player int, cmd nav.Navigation, in *raw.State) bool {
 			}
 			v := w.value + float32(d)*e.Control.Step
 			if cmd == nav.Home {
-				v = e.Control.Min
+				v = s.numeric(i).Min
 			}
 			if cmd == nav.End {
-				v = e.Control.Max
+				v = s.numeric(i).Max
 			}
 			h.adjust(t, player, v, true)
 			return true
@@ -273,5 +313,16 @@ func (h *Host) cycleTabs(t target, player, d int) {
 			}
 		}
 		return
+	}
+}
+
+// SuspendInput releases transient ownership while a system dialog is above the screen.
+func (h *Host) SuspendInput() {
+	for i := range h.inputs {
+		h.cancelGesture(i)
+		h.fold(i)
+		p := &h.inputs[i]
+		h.stopEdit(p.focus, false)
+		*p = playerState{focus: p.focus}
 	}
 }

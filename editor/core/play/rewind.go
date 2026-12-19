@@ -3,7 +3,6 @@ package play
 import (
 	"strconv"
 
-	"aego/core/clock"
 	"aego/core/errs"
 	"aego/editor/core/context"
 	"aego/engine/i18n"
@@ -209,11 +208,12 @@ func (c *Controller) replay(to int) {
 	for c.cursor < to {
 		f := &h.frames[c.cursor]
 		t := w.Time
-		var hits clock.HitstopState
+		var hits controls
 		if f.hitstop > 0 {
 			hits = h.hitstops[f.hitstop-1]
 		}
-		t.RestoreHitstops(hits, f.mono)
+		t.RestoreHitstops(hits.HitstopState, f.mono)
+		t.RestorePauses(hits.pauses)
 		t.SetScale(f.scale)
 		t.SetPaused(f.paused)
 		switch f.step {

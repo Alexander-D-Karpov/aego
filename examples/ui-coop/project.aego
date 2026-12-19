@@ -15,9 +15,14 @@ project version=1 {
       type=button
       bind=["Key.Enter", "Pad.A"]
     }
+    action {
+      name=UIMenu
+      type=button
+      bind=["Key.P", "Pad.Start"]
+    }
     context {
       name=Gameplay
-      actions=[Jump]
+      actions=[Jump,UIMenu]
     }
   }
 }

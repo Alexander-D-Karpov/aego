@@ -4,7 +4,9 @@ import (
 	"aego/engine/i18n"
 	"slices"
 
+	"aego/core/clock"
 	"aego/core/mathx"
+	"aego/core/rewind"
 	"aego/engine"
 	es "aego/engine/settings"
 	"aego/engine/settings/settingsui"
@@ -31,7 +33,7 @@ type View struct {
 	bar         widgets.ScrollState
 	open        bool
 	openedFrame uint64
-	paused      bool
+	pauseToken  clock.PauseToken
 	cat         string
 	keys        []es.Key
 	draft       map[es.Key]schema.Value
@@ -45,6 +47,38 @@ func NewView(st *es.Store, w *engine.World) *View {
 	return &View{st: st, world: w, draft: map[es.Key]schema.Value{}, uiKey: st.Key(uiScaleKey)}
 }
 
+type menuKey struct {
+	token       clock.PauseToken
+	openedFrame uint64
+}
+
+func (*menuKey) Size() int { return 16 }
+func (v *View) Capture(reuse rewind.Key) rewind.Key {
+	k, _ := reuse.(*menuKey)
+	if k == nil {
+		k = &menuKey{}
+	}
+	k.token, k.openedFrame = v.pauseToken, v.openedFrame
+	return k
+}
+func (v *View) Restore(key rewind.Key) {
+	k := key.(*menuKey)
+	v.pauseToken, v.openedFrame = k.token, k.openedFrame
+	v.open = k.token != 0
+	v.ed.Cancel()
+	clear(v.draft)
+	v.note = ""
+	if v.open {
+		v.refresh()
+	}
+}
+func (v *View) Hash(h *rewind.Hasher) {
+	if v.open {
+		h.String("settings.menu")
+		h.U64(uint64(v.pauseToken))
+	}
+}
+
 func (v *View) Opened() bool {
 	return v.open
 }
@@ -56,8 +90,11 @@ func (v *View) Open() {
 	v.open = true
 	if t := v.world.Time; t != nil {
 		v.openedFrame = t.Frame()
-		v.paused = t.Paused()
-		t.SetPaused(true)
+		v.pauseToken = t.AcquirePause()
+		if v.pauseToken == 0 {
+			v.open = false
+			return
+		}
 	}
 	if cats := v.cats(); v.cat == "" && len(cats) > 0 {
 		v.cat = cats[0]
@@ -74,7 +111,21 @@ func (v *View) Close() {
 	clear(v.draft)
 	v.note = ""
 	if t := v.world.Time; t != nil {
-		t.SetPaused(v.paused)
+		t.ReleasePause(v.pauseToken)
+		v.pauseToken = 0
+	}
+}
+
+func (v *View) Shortcut() string { return ActionToggle }
+
+func (v *View) HandleInput(in *raw.State, toggle bool) {
+	if v.ed.Capturing() {
+		return
+	}
+	if toggle {
+		v.Toggle()
+	} else if v.open && in.KeyPressed(raw.KeyEscape) && (v.world.Time == nil || v.world.Time.Frame() != v.openedFrame) {
+		v.Close()
 	}
 }
 

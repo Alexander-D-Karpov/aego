@@ -12,7 +12,7 @@ ui version=1 {
     {kind=label ink=#f5f9ffff fontSize=20}
   ]
   panel "Console" version=1 id=node("14100000000000000000000000000001") {
-    children=[node("14100000000000000000000000000002"), node("14100000000000000000000000000003"), node("14100000000000000000000000000004"), node("14100000000000000000000000000005"), node("14100000000000000000000000000006"), node("14100000000000000000000000000007")]
+    children=[node("14100000000000000000000000000002"), node("14100000000000000000000000000003"), node("14100000000000000000000000000004"), node("14100000000000000000000000000005"), node("14100000000000000000000000000006"), node("14100000000000000000000000000007"), node("14100000000000000000000000000020"),node("14100000000000000000000000000021"),node("14100000000000000000000000000022"),node("14100000000000000000000000000023")]
   }
   label "Channel" version=1 id=node("14100000000000000000000000000002") {
     anchors=[0.5, 0.5, 0.5, 0.5]
@@ -63,10 +63,10 @@ ui version=1 {
     rect=[12,94,80,36] text="Power" fontSize=15
   }
   slider "Power" version=1 id=node("14100000000000000000000000000012") {
-    rect=[98,94,186,36] range=[0,100] step=5 value=40 action="power"
+    rect=[98,94,186,36] range=[0,100] step=5 value=40 action="power" bindings=[{source=script path="Console.Power" target=value mode=commit}]
   }
   textInput "Call sign" version=1 id=node("14100000000000000000000000000013") {
-    rect=[16,138,268,34] placeholder="Call sign" validator=required maxLength=20 action="name"
+    rect=[16,138,268,34] placeholder="Call sign" validator=required maxLength=20 action="name" bindings=[{source=script path="Console.CallSign" target=text mode=commit}]
   }
   label "Instructions" version=1 id=node("14100000000000000000000000000014") {
     rect=[16,178,268,26] fontSize=14 text="Select a cell and a free socket"
@@ -85,5 +85,46 @@ ui version=1 {
   }
   button "Close" version=1 id=node("14100000000000000000000000000019") {
     rect=[16,262,268,32] text="Back" close=true
+  }
+  progress "Hull" version=1 id=node("14100000000000000000000000000020") {
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,-146,150,5]
+    bindings=[{source=component path="gameplay.Health.max" target=max},{source=component path="gameplay.Health.current" target=value}]
+  }
+  label "Hull readout" version=1 id=node("14100000000000000000000000000021") {
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,-170,160,22] fontSize=13
+    bindings=[{source=component path="gameplay.Health.current" target=text format="HULL   {value}"}]
+  }
+  label "Pause hint" version=1 id=node("14100000000000000000000000000022") {
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,132,320,20] fontSize=12 ink=#94afcaff text="P / Start   ·   Pause and cargo"
+  }
+  dialog "Cargo" version=1 id=node("14100000000000000000000000000023") {
+    menu=true pause=true duration=0.12
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0.5] rect=[0,0,286,302] fill=#12283fff border=#53809aff borderWidth=1
+    children=[node("14100000000000000000000000000024"),node("14100000000000000000000000000025"),node("14100000000000000000000000000026"),node("14100000000000000000000000000027"),node("14100000000000000000000000000029"),node("14100000000000000000000000000030"),node("14100000000000000000000000000031"),node("14100000000000000000000000000028")]
+  }
+  label "Pause title" version=1 id=node("14100000000000000000000000000024") {
+    rect=[12,10,262,34] text="Paused  ·  Cargo"
+  }
+  list "Manifest" version=1 id=node("14100000000000000000000000000025") {
+    rect=[22,54,242,84] rowHeight=28 fontSize=14 action="cargo"
+  }
+  slot "Rack" version=1 id=node("14100000000000000000000000000026") {
+    rect=[22,152,114,34] item="Fuse" itemType="fuse" accept="fuse" text="Rack" action="move"
+  }
+  slot "Panel" version=1 id=node("14100000000000000000000000000027") {
+    rect=[150,152,114,34] text="Panel" accept="fuse" action="move"
+  }
+  button "Resume" version=1 id=node("14100000000000000000000000000028") {
+    rect=[150,250,114,36] text="Resume" close=true settingsAction=cancel
+  }
+  label "Music label" version=1 id=node("14100000000000000000000000000029") {
+    rect=[22,201,70,34] text="Music" fontSize=14
+  }
+  slider "Music" version=1 id=node("14100000000000000000000000000030") {
+    rect=[94,201,170,34] range=[0,1] step=0.05
+    bindings=[{source=setting path="audio.bus.music.volume" target=value mode=commit}]
+  }
+  button "Apply" version=1 id=node("14100000000000000000000000000031") {
+    rect=[22,250,114,36] text="Apply" settingsAction=apply
   }
 }

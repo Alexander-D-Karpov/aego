@@ -130,7 +130,9 @@ func (frameSystem) Run(ctx *engine.Context) {
 		surface.Seconds = float32(min(.1, max(0, ck.Dt)))
 		router.BeginInput(surface)
 	}
+	s.menu, _ = engine.ServiceOf[inputactions.SystemMenu](ctx.World, inputactions.SystemMenuID)
 	s.frameInput(ctx.Input(), ck, router)
+	s.menu = nil
 }
 
 type tickSystem struct{}
@@ -138,6 +140,9 @@ type tickSystem struct{}
 func (tickSystem) Run(ctx *engine.Context) {
 	if s := Of(ctx.World); s != nil {
 		s.Tick()
+		if ui, ok := engine.ServiceOf[inputactions.CommandReceiver](ctx.World, inputactions.RouterID); ok {
+			ui.FixedInput(s)
+		}
 	}
 }
 

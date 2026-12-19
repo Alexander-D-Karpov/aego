@@ -88,6 +88,7 @@ type Time struct {
 	spans         [DomainCount]Span
 	scale         float64
 	paused        bool
+	pauses        PauseState
 	barrier       bool
 	pending       step
 	acc           float64
@@ -160,11 +161,11 @@ func (t *Time) Scale() float64 {
 }
 
 func (t *Time) Paused() bool {
-	return t.paused
+	return t.paused || t.pauses.count != 0
 }
 
 func (t *Time) IsPaused() bool {
-	return t.paused
+	return t.Paused()
 }
 
 func (t *Time) Barrier() bool {
@@ -232,13 +233,13 @@ func (t *Time) SetPaused(on bool) {
 }
 
 func (t *Time) StepFixed() {
-	if t.paused {
+	if t.Paused() {
 		t.pending = stepFixed
 	}
 }
 
 func (t *Time) StepFrame() {
-	if t.paused {
+	if t.Paused() {
 		t.pending = stepFrame
 	}
 }
@@ -344,7 +345,7 @@ func (t *Time) FinishTicks(executed int) {
 		if t.acc >= fd {
 			t.acc = math.Mod(t.acc, fd)
 		}
-		if t.paused || t.barrier {
+		if t.Paused() || t.barrier {
 			// A breakpoint or streaming barrier can interrupt a planned frame.
 			unrun := float64(t.plannedSteps-executed) * fd
 			if t.spans[Game].Delta >= unrun {
@@ -412,7 +413,7 @@ func (t *Time) Begin(real float64) Plan {
 	case t.barrier:
 		plan.Paused = true
 		plan.Barrier = true
-	case !t.paused:
+	case !t.Paused():
 		game = real * effScale
 		t.acc += game
 		plan.Update = true
@@ -440,7 +441,7 @@ func (t *Time) Begin(real float64) Plan {
 		t.updates++
 	}
 	if !t.barrier {
-		plan.Paused = t.paused && !plan.Update
+		plan.Paused = t.Paused() && !plan.Update
 	}
 
 	t.set(Real, real)
@@ -448,7 +449,7 @@ func (t *Time) Begin(real float64) Plan {
 	t.set(Audio, real)
 
 	g := &t.spans[Game]
-	g.Delta, g.Scale, g.Paused = game, effScale, t.paused || t.barrier
+	g.Delta, g.Scale, g.Paused = game, effScale, t.Paused() || t.barrier
 	if plan.Update {
 		g.Elapsed += game
 	} else if t.stepStepped {
@@ -456,7 +457,7 @@ func (t *Time) Begin(real float64) Plan {
 	}
 
 	f := &t.spans[Fixed]
-	f.Delta, f.Scale, f.Paused = fd, effScale, t.paused || t.barrier
+	f.Delta, f.Scale, f.Paused = fd, effScale, t.Paused() || t.barrier
 
 	// Preview alpha assuming all planned steps execute; BeginTick and FinishTicks keep it exact.
 	rem := t.acc

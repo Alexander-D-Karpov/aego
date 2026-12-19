@@ -141,18 +141,45 @@ func (l *List) AppendScaled(src *List, offset mathx.Vec2, scale float32) {
 	l.chars = append(l.chars, src.chars...)
 	for _, stream := range src.streams {
 		for _, c := range stream {
-			c.rect.X = offset.X + scale*c.rect.X
-			c.rect.Y = offset.Y + scale*c.rect.Y
-			c.rect.W *= scale
-			c.rect.H *= scale
-			c.radius *= scale
-			c.blur *= scale
-			c.dy *= scale
+			c.transform(offset, scale)
 			if c.kind == cmdText {
 				c.textAt += base
 			}
 			l.add(c)
 		}
+	}
+}
+
+func (c *command) transform(offset mathx.Vec2, scale float32) {
+	c.rect.X = offset.X + scale*c.rect.X
+	c.rect.Y = offset.Y + scale*c.rect.Y
+	c.rect.W *= scale
+	c.rect.H *= scale
+	if c.kind == cmdLine {
+		c.rect.W += offset.X
+		c.rect.H += offset.Y
+	}
+	c.radius *= scale
+	c.blur *= scale
+	c.dy *= scale
+}
+
+// Mark returns the current position within the active layer.
+func (l *List) Mark() int { return len(l.streams[l.layer]) }
+
+// TransformSince applies a presentation transform to a balanced group in the same layer.
+func (l *List) TransformSince(mark int, center, offset mathx.Vec2, scale, opacity float32) {
+	commands := l.streams[l.layer]
+	if mark < 0 || mark >= len(commands) || !(scale > 0 && scale <= 64) {
+		return
+	}
+	shift := center.Scale(1 - scale).Add(offset)
+	alpha := max(0, min(1, opacity))
+	for i := mark; i < len(commands); i++ {
+		c := &commands[i]
+		c.transform(shift, scale)
+		c.color.A *= alpha
+		c.edge.A *= alpha
 	}
 }
 

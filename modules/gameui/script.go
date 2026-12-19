@@ -1,0 +1,36 @@
+package gameui
+
+import (
+	"aego/scene"
+	"aego/script/bind"
+)
+
+const ScriptModule = "aego/ui"
+
+func installScript(m *bind.Module) {
+	bind.Handle(m, "Element", false, func(k uint64) ElementRef { return ElementRef(k) }, func(v ElementRef) uint64 { return uint64(v) }, bind.Doc("Element identifies a placement while its UI root is mounted. Find it again after closing or loading a new document."))
+	bind.Func1(m, "Open", func(c *bind.Ctx, n scene.NodeHandle) ElementRef { return Of(c.World).Open(n) }, bind.Params("owner"), bind.Doc("Open shows the UI Root on the owner node and returns its root element."))
+	bind.Func2(m, "Find", func(c *bind.Ctx, e ElementRef, name string) ElementRef { return Of(c.World).Find(e, name) }, bind.Params("parent", "idOrName"), bind.Doc("Find returns a descendant by placement ID or unique name. An ambiguous name returns nil."))
+	bind.Func1(m, "Valid", func(c *bind.Ctx, e ElementRef) bool { return Of(c.World).Valid(e) }, bind.Params("element"), bind.Doc("Valid reports whether the screen still owns this element."))
+	bind.Func1(m, "Visible", func(c *bind.Ctx, e ElementRef) bool { return Of(c.World).Visible(e) }, bind.Params("element"), bind.Doc("Visible reports whether the last layout gives the element a nonempty visible area."))
+	bind.Func2(m, "Focus", func(c *bind.Ctx, e ElementRef, p int64) bool {
+		return p >= 0 && p < 4 && Of(c.World).RequestFocus(e, int(p))
+	}, bind.Params("element", "player"), bind.Doc("Focus reveals an enabled control for its player. A modal outside that control blocks the request."))
+	bind.Func1(m, "Close", func(c *bind.Ctx, e ElementRef) bool { return Of(c.World).CloseScreen(e) }, bind.Params("element"), bind.Doc("Close hides the owning screen and invalidates its element handles."))
+	bind.Func2(m, "Attach", func(c *bind.Ctx, e ElementRef, n scene.NodeHandle) bool { return Of(c.World).AttachModel(e, n) }, bind.Params("element", "model"), bind.Doc("Attach reads component and script bindings from a scene node. The default is the UI Root owner."))
+	bind.Func3(m, "SetText", func(c *bind.Ctx, e ElementRef, k, v string) bool {
+		return Of(c.World).SetText(e, k, v) == nil
+	}, bind.Params("element", "name", "value"), bind.Doc("SetText sets a named string parameter in the owning screen."))
+	bind.Func3(m, "SetNumber", func(c *bind.Ctx, e ElementRef, k string, v float32) bool {
+		return Of(c.World).SetNumber(e, k, v) == nil
+	}, bind.Params("element", "name", "value"), bind.Doc("SetNumber sets a finite float parameter in the owning screen."))
+	bind.Func3(m, "SetFlag", func(c *bind.Ctx, e ElementRef, k string, v bool) bool {
+		return Of(c.World).SetFlag(e, k, v) == nil
+	}, bind.Params("element", "name", "value"), bind.Doc("SetFlag sets a boolean parameter in the owning screen."))
+	bind.Func3(m, "Put", func(c *bind.Ctx, e ElementRef, k, label string) bool {
+		return Of(c.World).Put(e, k, label)
+	}, bind.Params("list", "key", "label"), bind.Doc("Put inserts a choice or replaces the label for an existing key."))
+	bind.Func2(m, "Remove", func(c *bind.Ctx, e ElementRef, k string) bool { return Of(c.World).Remove(e, k) }, bind.Params("list", "key"), bind.Doc("Remove deletes one choice by key and cancels a pending pointer selection."))
+	bind.Func1(m, "Sort", func(c *bind.Ctx, e ElementRef) bool { return Of(c.World).Sort(e) }, bind.Params("list"), bind.Doc("Sort orders choices by label and key while preserving the selected key."))
+	bind.Func2(m, "ApplySettings", func(c *bind.Ctx, e ElementRef, apply bool) bool { return Of(c.World).ApplySettings(e, apply) == nil }, bind.Params("element", "apply"), bind.Doc("ApplySettings commits the screen's draft when apply is true and discards it otherwise."))
+}

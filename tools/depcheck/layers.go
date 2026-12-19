@@ -191,7 +191,7 @@ var rules = []rule{
 	{"modules/physics/editor", with(editorAllow, "modules/physics", "modules/physics/components", "modules/physics/systems", "modules/physics/world", "modules/physics/settings", "contracts/..."), nil},
 	{"modules/input", []string{"core/...", "engine", "engine/module", "engine/recorder", "engine/settings", "format/...", "platform/input", "scene", "scene/frame", "schema", "script/bind", "script/abi", "script/vm", "contracts/inputactions"}, nil},
 	{"contracts/inputactions", []string{"core/...", "platform/input"}, nil},
-	{"modules/gameui", []string{"core/...", "asset", "contracts/...", "engine", "engine/module", "engine/problems", "engine/res", "gpu", "format/uidoc", "platform", "platform/input", "render", "render/...", "scene", "scene/frame", "schema", "script/abi", "script/bind", "script/vm", "ui/draw"}, nil},
+	{"modules/gameui", []string{"format/aetext", "engine/settings", "core/...", "asset", "contracts/...", "engine", "engine/module", "engine/problems", "engine/res", "gpu", "format/uidoc", "platform", "platform/input", "render", "render/...", "scene", "scene/frame", "schema", "script/abi", "script/bind", "script/vm", "ui/draw"}, nil},
 	{"modules/input/editor", with(editorAllow, "modules/input"), nil},
 	{"modules/debug", []string{"core/...", "engine", "engine/module", "scene", "scene/frame", "schema", "render", "render/...", "script/bind", "script/vm", "contracts/..."}, nil},
 	{"modules/debug/editor", with(editorAllow, "modules/debug", "contracts/..."), nil},

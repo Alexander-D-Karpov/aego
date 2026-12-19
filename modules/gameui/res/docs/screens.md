@@ -17,7 +17,7 @@ Open **examples/ui-coop** and play the main scene. Click **Right** to move the m
 3. Start Play and press Enter once. The left button now moves the marker to the right. Stop and undo twice to restore both settings.
 4. Save the document and reopen it. Its IDs remain stable when you rename a button. The current focus and pressed state belong to Play.
 
-In a new project, use **Create → Game screen (.aeui)** and choose a path under assets. Drag the file onto a 2D scene to add a node with a UI Root. You can also add the component to an existing node and choose the document in the Inspector. Attach a script to that node and handle `OnUIAction(action string, player int)`. See the Console script in the example. Use the action name **start** for the starter button. Scene commands reach the script on a fixed tick.
+In a new project, use **Create → Game screen (.aeui)** and choose a path under assets. Drag the file onto a 2D scene to add a node with a UI Root. You can also add the component to an existing node and choose the document in the Inspector. Attach a script to that node and handle `OnUIAction(action string, player int)`. The Console script uses OnUICommand for the extended payload. Use the action name **start** for the starter button. Scene commands reach the script on a fixed tick.
 
 ## Choose the input owner
 
@@ -101,3 +101,29 @@ Each element has an ID within its document. An include gives each placement a di
 Set initialFocus on the first useful control. Tab and Shift+Tab follow tabOrder and then document order. Use noWrap to stop at the ends. For arrows, focusLeft, focusRight, focusUp and focusDown override the geometric search. The stick engages at 0.56 and releases at 0.32. The first repeat takes 0.38 seconds and further repeats take 0.09 seconds. A tooltip uses tooltipDelay in seconds and tooltipGap in logical units.
 
 Input actions named UISubmit, UICancel, UINext, UIPrevious, UILeft, UIRight, UIUp and UIDown override the defaults. A dialog covers its player's controls. A shared dialog takes priority over local dialogs. Release the confirmation button before using it again for a gameplay action.
+
+## Bind a value and confirm an edit
+
+Play the station. **Right** damages the hull, **Left** repairs it. Inspect Hull and Hull readout in the screen asset. Both read gameplay.Health.current on Console. The progress bar also reads gameplay.Health.max. Change Max on the component before Play to rescale the bar. In [aego/ui](ref:aego/ui), Attach changes the model for one instance. The document keeps working when another scene uses the same screen.
+
+Inside an element, add a bindings list such as `bindings=[{source=script path="Console.Power" target=value mode=commit}]`. Use a separate entry for each target. A missing optional value can show a fallback, for instance `optional=true fallback="Waiting"`. Inspect Issue in the element readout for missing required values and invalid types.
+
+| Field | Choices |
+| --- | --- |
+| source and path | param reads a named screen parameter, component a Type.field path, script an exported Script.Field, setting a settings ID, action the held state of an input action and locale a string key. |
+| target | text, checked, value, min, max, selection, enabled or visible. A selection uses a stable key. |
+| mode | read follows changes. once keeps the first resolved value. commit writes a confirmed edit. Each control can have one write target. |
+| transform | positive tests a number against zero, invert flips a boolean, normalize scales a read-only value into the unit interval using its bounds. |
+| format and round | Use a text format such as "Hull {value}". For a numeric edit targeting an integer choose nearest, floor, ceil or truncate. |
+
+**Station settings** opens a dialog. Set Power and enter a call sign. Press Enter to commit or Escape to cancel the text edit. An external change leaves your draft on screen. If you confirm a stale draft the game preserves the newer model value and reports a conflict. Model refreshes never send gameplay actions.
+
+## Pause and replay
+
+Press P or Start for cargo. The list is populated by key from Console.Ready. Select Fuse, then Panel. Resume to finish the transfer once. While paused move Music, which edits a draft of audio.bus.music.volume. Apply saves the change to the settings store. Resume or Escape discards outstanding changes. In a custom dialog use settingsAction=apply and settingsAction=cancel on the buttons. F10 can open a second menu without releasing the first pause.
+
+Use menu=true for a dialog bound to UIMenu. Set pause=true for a world pause and duration in seconds for an opening and closing transition. Game-time motion stops with the game. Use the default unscaled clock for the pause dialog. Changing direction starts at the displayed position. Reduced motion makes the change immediate.
+
+Component and script writes take effect on a fixed tick. Version 3 input recordings contain accepted commands and their payloads. Replay skips the original gesture. Versions 1 and 2 remain readable. Recordings can contain submitted text, so use test data when sharing them. Rewind restores the pending transfer and the selection. A user's saved preferences stay current.
+
+For Go, open **examples/native-rotator**. Move the speed slider across zero. The direction comes from sdk.GameUIOf and SetText, and the rotation reads the same Speed field as the slider. Listen accepts a node, placement ID, event kind, phase and handler. Keep the returned unsubscribe function. Use UIApplied for game effects and UICommitted for local presentation.

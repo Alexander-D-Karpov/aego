@@ -29,12 +29,17 @@ type frameRec struct {
 	step    uint8
 }
 
+type controls struct {
+	clock.HitstopState
+	pauses clock.PauseState
+}
+
 type recording struct {
 	data     []byte
 	name     string
 	frames   []frameRec
 	inputs   []input.State
-	hitstops []clock.HitstopState
+	hitstops []controls
 	hitBytes int
 	bytes    int
 	limit    int
@@ -45,7 +50,7 @@ type recording struct {
 var (
 	frameSize = int(unsafe.Sizeof(frameRec{}))
 	inputSize = int(unsafe.Sizeof(input.State{}))
-	hitSize   = int(unsafe.Sizeof(clock.HitstopState{}))
+	hitSize   = int(unsafe.Sizeof(controls{}))
 )
 
 func newHistory(data []byte, name string, limit int) *recording {
@@ -95,8 +100,8 @@ func (h *recording) add(dt float64, t *clock.Time, step uint8, in *input.State) 
 	if h.end >= 0 {
 		return false
 	}
-	hits := t.Hitstops()
-	var prev clock.HitstopState
+	hits := controls{t.Hitstops(), t.Pauses()}
+	var prev controls
 	if n := len(h.hitstops); n > 0 {
 		prev = h.hitstops[n-1]
 	}
@@ -125,7 +130,7 @@ func (h *recording) add(dt float64, t *clock.Time, step uint8, in *input.State) 
 		h.hitBytes += hitCost
 		h.bytes += hitCost
 	}
-	h.frames = append(h.frames, frameRec{dt: dt, scale: t.BaseScale(), paused: t.Paused(), step: step, input: int32(idx), hitstop: int32(len(h.hitstops)), mono: t.Monotonic()})
+	h.frames = append(h.frames, frameRec{dt: dt, scale: t.BaseScale(), paused: t.ManualPaused(), step: step, input: int32(idx), hitstop: int32(len(h.hitstops)), mono: t.Monotonic()})
 	h.bytes += frameSize
 	return true
 }

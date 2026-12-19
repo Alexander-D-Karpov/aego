@@ -107,3 +107,38 @@ func (n *navigationFrame) Take(cmd inputactions.Navigation) {
 		n.set(Control{Device: DevPadAxis, Code: uint16(axis)}, n.r.pads, -1)
 	}
 }
+
+// routeSystem consumes both opening and closing edges before any player buffers them.
+func (s *Service) routeSystem(in *raw.State) bool {
+	m := s.menu
+	if m == nil {
+		return false
+	}
+	open := m.Opened()
+	if in == nil || s.clock.Barrier || s.rebind.on {
+		return open
+	}
+	toggle := false
+	if index, ok := s.acts[m.Shortcut()]; ok {
+		action := &s.cfg.Actions[index]
+		for p := 0; p < s.players && !toggle; p++ {
+			st := &s.states[p*len(s.cfg.Actions)+index]
+			if st.inj && st.injVal.Len() >= PressPoint && !st.down {
+				toggle = true
+				break
+			}
+			r := reader{in: in, kbm: s.devs[p]&1 != 0, pads: s.devs[p] >> 1}
+			for j := range action.Bindings {
+				_, _, pressed, _ := s.binding(&action.Bindings[j], action, &r)
+				if pressed {
+					toggle = true
+					break
+				}
+			}
+		}
+	}
+	if open || toggle {
+		m.HandleInput(in, toggle)
+	}
+	return open || toggle || m.Opened()
+}

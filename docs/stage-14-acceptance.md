@@ -58,3 +58,9 @@ Run `make test-gameui` and `go test ./modules/input`. TestGameUIScreenController
 ```sh
 make test-gameui-web GAMEUI_EXPORT="$OUT/web" GAMEUI_SHOTS="$OUT/shots"
 ```
+
+### Commands and history / Команды и история
+
+Run `go test ./tests/integration -run 'TestGameUIScreen|TestPlatformerPauseOpensSettings' -count=1 -v` and `go test ./modules/gameui ./modules/input ./core/clock ./modules/settings`. In TestGameUIScreenCommandReplay one capture at 60 FPS drives 30, 60 and 144 FPS sessions. Compare action, sequence, player, payload and tick. The state digest covers the station script counters, power, health, inventory and tick 60. It excludes rendering and input sampling. TestGameUIScreenEditorSeekAcrossMenu seeks across two independent pause tokens in the editor timeline. TestGameUIScreenRewindPendingTransfer restores the same pending request twice. TestGameUIScreenSettingsTransaction checks Apply and cancellation with the real settings service. For the Go extension, check and run examples/native-rotator in a fresh copy and move the slider to both sides of zero.
+
+Повторите запись на частотах 30, 60 и 144 кадра в секунду. Сверьте действия, порядок, игрока, параметры и такты. Хеш состояния станции на такте 60 учитывает счётчики скрипта, мощность, прочность и содержимое слотов. В редакторе войдите в меню груза по P, откройте и закройте F10, продолжите игру и перемотайте историю к обеим паузам. После закрытия настроек груз всё ещё виден. Отдельно проверьте отмену и подтверждение громкости. Для примера на Go в чистой копии запустите examples/native-rotator и переведите скорость через ноль.

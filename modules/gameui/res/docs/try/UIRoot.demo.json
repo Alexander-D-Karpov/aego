@@ -4,7 +4,7 @@
   "demoID": "gameui.UIRoot.signal-station",
   "documentID": "gameui.UIRoot",
   "scene": "gameui.UIRoot/try",
-  "identity": "416893bebc5910474ac3cca08e53cc15d658d5419a33cfe57360848612321137",
+  "identity": "2bd1b22463138b3b38c87945d4b0cf43d5f7af8c67beb501d01647b04377d529",
   "dependencies": [
     "ae900000000000000000000000000010",
     "14000000000000000000000000000002",
@@ -221,12 +221,12 @@
     "en": {
       "title": "Route a signal with two buttons",
       "description": "The amber outline follows keyboard focus. The teal marker moves when the screen sends an action to the scene.",
-      "input": "Click Right, then press Left and Enter to return. Open Station settings, select Cell and then Socket. Escape closes the dialog. H hides the controls and reveals the standby panel. S opens them again. Choose the purple reverse layout to swap directions, or assign Player 1 to reserve input for the second player."
+      "input": "Click Right to damage the hull. Press Left and Enter to repair it. Open Station settings, select Cell and then Socket. Escape closes the dialog. H hides the controls and reveals the standby panel. S opens them again. Choose the purple reverse layout to swap directions, or assign Player 1 to reserve input for the second player."
     },
     "ru": {
       "title": "Переключение сигнала двумя кнопками",
       "description": "Жёлтая рамка показывает фокус клавиатуры. Бирюзовый маркер перемещается, когда экран отправляет действие в сцену.",
-      "input": "Нажмите Right, затем стрелку влево и Enter, чтобы вернуться. В Station settings выберите Cell, затем Socket. Escape закрывает окно. H скроет кнопки и покажет резервную панель. S вернёт управление. Выберите фиолетовую тему документа reverse для смены направлений или назначьте игрока 1, чтобы передать управление второму игроку."
+      "input": "Нажмите Right, чтобы повредить корпус. Нажмите стрелку влево и Enter для ремонта. В Station settings выберите Cell, затем Socket. Escape закрывает окно. H скроет кнопки и покажет резервную панель. S вернёт управление. Выберите фиолетовую тему документа reverse для смены направлений или назначьте игрока 1, чтобы передать управление второму игроку."
     }
   },
   "environments": {

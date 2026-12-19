@@ -11,12 +11,18 @@ type transfer struct {
 }
 
 func (h *Host) dropReason(player int, dest target, x transfer) string {
+	return h.validateDrop(player, dest, x, true)
+}
+func (h *Host) validateDrop(player int, dest target, x transfer, visible bool) string {
 	s, ok := h.resolve(x.source)
 	if !ok || dest.slot != x.source.slot || dest == x.source {
 		return "source"
 	}
-	if !h.usable(player, dest, true) || !h.usable(player, x.source, true) {
+	if s.root.Player >= 0 && int(s.root.Player) != player || visible && (!h.usable(player, dest, true) || !h.usable(player, x.source, true)) {
 		return "owner"
+	}
+	if !s.accepts(player, x.source.index) || !s.accepts(player, dest.index) {
+		return "disabled"
 	}
 	a, b := &s.state[x.source.index], &s.state[dest.index]
 	if a.revision != x.revision || b.revision != x.destination || a.item != x.item || a.itemType != x.kind || x.item == "" {
@@ -46,14 +52,22 @@ func (h *Host) pickOrDrop(t target, player int) {
 	}
 	x := transfer{p.drag, w.revision}
 	p.drag = drag{}
-	if h.dropReason(player, t, x) != "" || len(h.pending) >= maxCommands {
+	ev := s.event(t.index, player, DropRequest)
+	ev.Key = x.item
+	if why := h.dropReason(player, t, x); why != "" || len(h.pending) >= maxCommands {
+		ev.Kind, ev.Reason = Rejected, why
+		h.emit(t, ev)
 		return
 	}
-	h.pending = append(h.pending, command{at: t, player: player, action: s.template.Items[t.index].Element.Action, drop: &x})
+	if !h.emit(t, ev) {
+		return
+	}
+	ev.Kind = Applied
+	h.enqueue(t, player, ev, &x)
 }
 func (h *Host) applyDrop(cmd command) bool {
 	x := cmd.drop
-	if h.dropReason(cmd.player, cmd.at, *x) != "" {
+	if h.validateDrop(cmd.player, cmd.at, *x, false) != "" {
 		return false
 	}
 	s, _ := h.resolve(cmd.at)

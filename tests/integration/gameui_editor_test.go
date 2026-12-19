@@ -105,3 +105,81 @@ func TestGameUIScreenWorkingAssetInPlay(t *testing.T) {
 	wait()
 	check("right")
 }
+
+func TestGameUIScreenEditorSeekAcrossMenu(t *testing.T) {
+	p, err := project.Load(copyExample(t, "ui-coop"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	session, err := edit.Open(p, edit.Config{Headless: true, NoWatch: true, Logger: log.Nop(), OpenPath: "scenes/main.aescene"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+	session.Step()
+	pc := session.App.Play()
+	pc.SetKeyEvery(1)
+	if err = pc.Start(session.App.Context().Docs.Find("scenes/main.aescene")); err != nil {
+		t.Fatal(err)
+	}
+	defer pc.Stop()
+	pc.SetCapture(true, mathx.Vec2{}, mathx.Vec2{X: 1280, Y: 720})
+	in := session.Engine.Input()
+	frame := func(k input.Scancode, press bool) {
+		in.BeginFrame()
+		if k != 0 {
+			if press {
+				in.ApplyKeyDown(k, 0, 0, false)
+			} else {
+				in.ApplyKeyUp(k, 0, 0)
+			}
+		}
+		pc.Tick(1. / 60)
+	}
+	tap := func(k input.Scancode) { frame(k, true); frame(k, false) }
+	frame(0, false)
+	tap(input.KeyRight)
+	tap(input.KeyEnter)
+	check := func(pauses int, health float32) {
+		t.Helper()
+		sc := pc.Scene()
+		root := sc.Find(sc.Root(), "Console")
+		if got := pc.World().Time.PauseCount(); got != pauses {
+			t.Fatalf("expected %d pause owners, got %d frame %d", pauses, got, pc.Timeline().Cursor)
+		}
+		for _, e := range gameui.Of(pc.World()).Elements(root) {
+			if e.Element.Lo == 0x20 {
+				if e.Value != health {
+					t.Fatal("damage count", e.Value, health)
+				}
+				return
+			}
+		}
+		t.Fatal("missing health")
+	}
+	check(0, 7)
+	tap(input.KeyP)
+	for range 10 {
+		frame(0, false)
+	}
+	tap(input.KeyF10)
+	during := pc.Timeline().Cursor
+	check(2, 7)
+	tap(input.KeyF10)
+	tap(input.KeyP)
+	for range 10 {
+		frame(0, false)
+	}
+	check(0, 7)
+	end := pc.Timeline().Cursor
+	for _, target := range []struct {
+		index, pauses int
+		hp            float32
+	}{{during, 2, 7}, {2, 0, 8}, {end, 0, 7}, {during, 2, 7}, {end, 0, 7}} {
+		if err := pc.Seek(target.index); err != nil {
+			t.Fatal(err)
+		}
+		check(target.pauses, target.hp)
+	}
+	t.Logf("timeline %+v", pc.Timeline())
+}

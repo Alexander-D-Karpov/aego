@@ -12,6 +12,7 @@ import (
 	"aego/engine"
 	"aego/engine/module"
 	"aego/engine/problems"
+	"aego/engine/settings"
 	"aego/format/uidoc"
 	"aego/scene/frame"
 	"aego/schema"
@@ -47,7 +48,13 @@ func (r *UIRoot) validate() error {
 	return nil
 }
 
-type Module struct{ action scriptevents.EventID }
+type Module struct {
+	action, commandEvent scriptevents.EventID
+	settings             *settings.Store
+}
+
+func (m *Module) Init(ctx *module.InitContext) error { m.settings = ctx.Settings; return nil }
+func (m *Module) Shutdown()                          { m.settings = nil }
 
 func New() *Module { return &Module{action: scriptevents.NoEvent} }
 
@@ -71,9 +78,13 @@ func (m *Module) Register(r *module.Registry) error {
 	}
 	r.Validator(string(asset.ArtUIDocument), checkDocument)
 	m.action = r.ScriptEvent(scriptevents.Event{Name: "OnUIAction", Params: []abi.TypeRef{abi.T(abi.String), abi.T(abi.Int)}, Names: []string{"action", "player"}, Doc: "OnUIAction receives the button action and player on the screen owner at the next fixed tick."})
-	r.System(engine.SystemDesc{ID: ID + ".actions", Phase: engine.PhaseFixedBegin, Scope: engine.ScopePlay, System: actionsSystem{}})
-	r.System(engine.SystemDesc{ID: SystemDraw, Phase: engine.PhaseRenderUI, Scope: engine.ScopePlay, Pause: engine.PauseAlways, After: []string{frame.SystemPresent}, Before: []string{frame.SystemOverlays}, System: drawSystem{}})
+	m.commandEvent = r.ScriptEvent(scriptevents.Event{Name: "OnUICommand", Params: []abi.TypeRef{abi.T(abi.String), abi.T(abi.Int), abi.T(abi.String), abi.T(abi.String), abi.T(abi.Float), abi.T(abi.Bool), abi.T(abi.Int), abi.T(abi.Int)}, Names: []string{"sender", "player", "action", "key", "value", "checked", "sequence", "tick"}, Doc: "OnUICommand delivers the placement ID, player, action, selected key or text, numeric and toggle values, unique command number and fixed tick. Handle either OnUICommand or OnUIAction for a single game effect."})
+	r.System(engine.SystemDesc{ID: ID + ".presentation", Phase: engine.PhaseAnimation, Scope: engine.ScopePlay, Pause: engine.PauseAlways, System: presentationSystem{}})
+	r.System(engine.SystemDesc{ID: SystemDraw, Phase: engine.PhaseRenderUI, Scope: engine.ScopePlay, Pause: engine.PauseAlways, After: []string{frame.SystemPresent}, Before: []string{frame.SystemMenus}, System: drawSystem{}})
 	registerDocs(r)
+	if r.Bindings() != nil {
+		installScript(r.ScriptModule(ScriptModule))
+	}
 	return nil
 }
 
@@ -112,11 +123,11 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 	if !ctx.Play || ctx.Scene == nil || ctx.World == nil {
 		return nil
 	}
-	h := &Host{scene: ctx.Scene, world: ctx.World, action: m.action}
+	h := &Host{settings: m.settings, scene: ctx.Scene, world: ctx.World, action: m.action, commandEvent: m.commandEvent}
 	if ctx.Log != nil {
 		h.log = ctx.Log.With(log.Engine)
 	}
-	ctx.World.SetView(ServiceID, h)
+	ctx.World.SetService(ServiceID, h)
 	ctx.World.SetView(inputactions.RouterID, inputactions.Router(h))
 	return nil
 }
@@ -138,12 +149,4 @@ func Of(w *engine.World) *Host {
 	}
 	h, _ := engine.ServiceOf[*Host](w, ServiceID)
 	return h
-}
-
-type actionsSystem struct{}
-
-func (actionsSystem) Run(ctx *engine.Context) {
-	if h := Of(ctx.World); h != nil {
-		h.dispatch()
-	}
 }

@@ -26,6 +26,7 @@ type frameSample struct {
 }
 
 type Recording struct {
+	commandTrack
 	meta                    RecordMeta
 	start                   uint64
 	frames                  uint32
@@ -39,6 +40,7 @@ type Recording struct {
 }
 
 type replay struct {
+	commandTrack
 	fixedTrack   bool
 	tick         uint32
 	fixedSamples []frameSample
@@ -65,12 +67,21 @@ func (s *Service) Recording() bool {
 }
 
 func (s *Service) StopRecording() []byte {
+	data, _ := s.FinishRecording()
+	return data
+}
+
+// FinishRecording reports an incomplete capture instead of returning a partial replay.
+func (s *Service) FinishRecording() ([]byte, error) {
 	r := s.rec
 	s.rec = nil
 	if r == nil {
-		return nil
+		return nil, recErr("no recording in progress")
 	}
-	return r.Encode()
+	if r.overflow {
+		return nil, recErr("UI command track is incomplete")
+	}
+	return r.Encode(), nil
 }
 
 func (r *Recording) capture(s *Service) {
@@ -110,9 +121,15 @@ func flags(x frameSample) uint64 {
 }
 
 func (r *Recording) Encode() []byte {
+	if r.overflow {
+		return nil
+	}
 	header := legacyRecordHeader
 	if r.fixedTrack {
 		header = recordHeader
+		if len(r.commands) > 0 {
+			header = commandHeader
+		}
 	}
 	b := []byte(header + "\n")
 	b = append(b, "project "+r.meta.Project+"\n"...)
@@ -126,7 +143,7 @@ func (r *Recording) Encode() []byte {
 	b = strconv.AppendUint(b, uint64(r.frames), 10)
 	b = append(b, '\n')
 	b = appendSamples(b, 's', r.samples)
-	return appendSamples(b, 't', r.fixedSamples)
+	return r.commandTrack.encode(appendSamples(b, 't', r.fixedSamples))
 }
 
 func appendSamples(b []byte, kind byte, samples []frameSample) []byte {
@@ -152,10 +169,11 @@ func recErr(msg string) error {
 
 func DecodeRecording(data []byte) (*Recording, error) {
 	lines := strings.Split(string(data), "\n")
-	if len(lines) == 0 || (strings.TrimSpace(lines[0]) != recordHeader && strings.TrimSpace(lines[0]) != legacyRecordHeader) {
+	if len(lines) == 0 || (strings.TrimSpace(lines[0]) != commandHeader && strings.TrimSpace(lines[0]) != recordHeader && strings.TrimSpace(lines[0]) != legacyRecordHeader) {
 		return nil, recErr("unsupported aeinput header")
 	}
-	r := &Recording{fixedTrack: strings.TrimSpace(lines[0]) == recordHeader}
+	v3 := strings.TrimSpace(lines[0]) == commandHeader
+	r := &Recording{fixedTrack: v3 || strings.TrimSpace(lines[0]) == recordHeader}
 	for i, l := range lines[1:] {
 		f := strings.Fields(l)
 		if len(f) == 0 {
@@ -180,6 +198,13 @@ func DecodeRecording(data []byte) (*Recording, error) {
 			var n uint64
 			n, err = strconv.ParseUint(f[1], 10, 32)
 			r.frames = uint32(n)
+		case "c":
+			if !v3 || len(f) != 2 {
+				return nil, recErr("unexpected command")
+			}
+			if err := r.commandTrack.decode(f[1]); err != nil {
+				return nil, err
+			}
 		case "s", "t":
 			if f[0] == "t" && !r.fixedTrack {
 				return nil, recErr("unexpected fixed tick sample")
@@ -212,6 +237,9 @@ func DecodeRecording(data []byte) (*Recording, error) {
 		if err != nil {
 			return nil, recErr(err.Error())
 		}
+	}
+	if err := r.checkCommands(); err != nil {
+		return nil, err
 	}
 	return r, nil
 }
@@ -247,7 +275,7 @@ func (s *Service) Replay(data []byte) (RecordMeta, error) {
 		*st = state{pressAt: math.Inf(-1)}
 	}
 	s.inj = s.inj[:0]
-	s.play = &replay{fixedTrack: r.fixedTrack, fixedSamples: r.fixedSamples, samples: r.samples, start: s.frame}
+	s.play = &replay{commandTrack: r.commandTrack, fixedTrack: r.fixedTrack, fixedSamples: r.fixedSamples, samples: r.samples, start: s.frame}
 	return r.meta, nil
 }
 

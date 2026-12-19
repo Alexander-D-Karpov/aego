@@ -60,7 +60,7 @@ func (h *Host) paintControl(s *screen, i int, r mathx.Rect, st uidoc.Style, stat
 			}
 		}
 		l.Rect(b, track)
-		value := c.Fraction(w.value)
+		value := s.numeric(i).Fraction(w.value)
 		fill := b
 		if c.Vertical {
 			fill.H *= value

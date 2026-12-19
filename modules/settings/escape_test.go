@@ -49,3 +49,24 @@ func TestEscapeOpeningEdgeDoesNotAlsoCloseView(t *testing.T) {
 		t.Fatal("a fresh Escape tap while paused must close the menu and resume gameplay")
 	}
 }
+
+func TestSettingsOwnOnlyTheirPause(t *testing.T) {
+	w := engine.NewWorld("game")
+	v := NewView(&es.Store{}, w)
+	w.Time.SetScale(.25)
+	var in raw.State
+	v.HandleInput(&in, true)
+	if !v.Opened() || w.Time.PauseCount() != 1 {
+		t.Fatal("F10 did not pause")
+	}
+	w.Time.SetPaused(true)
+	confirm := w.Time.AcquirePause()
+	v.HandleInput(&in, true)
+	if v.Opened() || !w.Time.ManualPaused() || w.Time.PauseCount() != 1 {
+		t.Fatal("F10 took another pause")
+	}
+	w.Time.SetPaused(false)
+	if !w.Time.Paused() || !w.Time.ReleasePause(confirm) || w.Time.Paused() || w.Time.Scale() != .25 {
+		t.Fatal("wrong final time")
+	}
+}

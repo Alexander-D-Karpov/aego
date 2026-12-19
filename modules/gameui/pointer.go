@@ -58,6 +58,9 @@ func (h *Host) pointer(player int, in *raw.State, claims inputactions.Claims, dt
 		default:
 			p.pointerOwned = true
 			if s, ok := h.resolve(down); ok && s.boxes[down.index].Enabled {
+				if !h.notify(down, player, Press) {
+					break
+				}
 				if p.focus != down {
 					h.stopEdit(p.focus, false)
 				}
@@ -101,7 +104,8 @@ func (h *Host) pointer(player int, in *raw.State, claims inputactions.Claims, dt
 			if c.Reverse {
 				u = 1 - u
 			}
-			h.adjust(t, player, c.Min+min(1, max(0, u))*(c.Max-c.Min), false)
+			bounds := s.numeric(i)
+			h.adjust(t, player, bounds.Min+min(1, max(0, u))*(bounds.Max-bounds.Min), false)
 			if released && s.state[i].value != p.original {
 				h.activate(t, player)
 			}

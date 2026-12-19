@@ -73,7 +73,7 @@ func (h *Host) layout(width, height int) {
 		}
 		s.scale, s.viewport, s.layoutDirty = v.Scale, v, false
 		area := mathx.Rect{X: out.X / v.Scale, Y: out.Y / v.Scale, W: out.W / v.Scale, H: out.H / v.Scale}
-		s.boxes = s.template.Layout(s.boxes, uidoc.Pass{Canvas: v.Canvas, Safe: v.Safe, Output: area, Collapsed: s.collapsed, PixelScale: v.Scale, Measure: func(i int, width float32) mathx.Vec2 { return h.measure(s, i, width) }, Scroll: func(i int) mathx.Vec2 { return s.state[i].scroll }})
+		s.boxes = s.template.Layout(s.boxes, uidoc.Pass{Canvas: v.Canvas, Safe: v.Safe, Output: area, Collapsed: s.collapsed, Disabled: func(i int) bool { v := s.state[i].bound; return v != nil && v.disabled }, PixelScale: v.Scale, Measure: func(i int, width float32) mathx.Vec2 { return h.measure(s, i, width) }, Scroll: func(i int) mathx.Vec2 { return s.state[i].scroll }})
 		for _, i := range s.modals {
 			anchor := s.state[i].returnTo
 			if anchor.slot == key && s.template.Items[i].Element.Kind == "popup" {
@@ -180,6 +180,7 @@ func (h *Host) paint(key slot, s *screen) {
 		passes = 2
 	}
 	for pass := 0; pass < passes; pass++ {
+		group := l.Mark()
 		if pass == 1 {
 			out := s.viewport.Output
 			out.X /= s.scale
@@ -200,6 +201,11 @@ func (h *Host) paint(key slot, s *screen) {
 			e := &p.Element
 			state := h.state(key, s, i)
 			st := p.Style(state, nil)
+			mark := l.Mark()
+			m := &s.state[i].motion
+			if m.hover != nil {
+				st.Fill = m.hover.tint
+			}
 			box := w.Bounds
 			l.PushClip(w.Clip)
 			if st.Fill.A > 0 {
@@ -226,6 +232,16 @@ func (h *Host) paint(key slot, s *screen) {
 				l.RectOutline(box, st.Focus, min(2, box.W/2, box.H/2))
 			}
 			l.PopClip()
+			if m.hover != nil && m.hover.press != 0 {
+				l.TransformSince(mark, box.Center(), mathx.Vec2{Y: m.hover.press}, 1-.035*m.hover.press, 1)
+			}
+		}
+		if pass == 1 {
+			m := &s.state[modal].motion
+			if m.active {
+				u := m.progress
+				l.TransformSince(group, s.boxes[modal].Bounds.Center(), mathx.Vec2{Y: 12 * (1 - u)}, .96+.04*u, u)
+			}
 		}
 	}
 	for i := range s.boxes {

@@ -77,7 +77,7 @@ func (m *Module) Register(r *module.Registry) error {
 	r.System(engine.SystemDesc{ID: SystemTick, Phase: engine.PhaseFrameBegin, Scope: engine.ScopeFrame, System: tickSystem{m: m}})
 	r.System(engine.SystemDesc{
 		ID: SystemDraw, Phase: engine.PhaseRenderUI, Scope: engine.ScopePlay,
-		After: []string{frame.SystemPresent}, Before: []string{frame.SystemOverlays}, System: drawSystem{},
+		After: []string{frame.SystemMenus}, Before: []string{frame.SystemOverlays}, System: drawSystem{},
 	})
 	if r.Bindings() != nil {
 		installScript(r.ScriptModule(ScriptModule), m)
@@ -130,7 +130,9 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 	if !ctx.Play || ctx.World == nil || m.st == nil {
 		return nil
 	}
-	ctx.World.SetView(ServiceView, NewView(m.st, ctx.World))
+	v := NewView(m.st, ctx.World)
+	ctx.World.SetService(ServiceView, v)
+	ctx.World.SetView(inputactions.SystemMenuID, inputactions.SystemMenu(v))
 	m.worlds = append(m.worlds, ctx.World)
 	return nil
 }
@@ -142,6 +144,7 @@ func (m *Module) DetachWorld(ctx *module.AttachContext) {
 	if v := Of(ctx.World); v != nil {
 		v.Close()
 	}
+	ctx.World.RemoveService(inputactions.SystemMenuID)
 	ctx.World.RemoveService(ServiceView)
 	m.worlds = slices.DeleteFunc(m.worlds, func(w *engine.World) bool { return w == ctx.World })
 }
@@ -180,9 +183,6 @@ func (drawSystem) Run(ctx *engine.Context) {
 	v := Of(ctx.World)
 	if v == nil {
 		return
-	}
-	if r, ok := engine.ServiceOf[inputactions.Reader](ctx.World, inputactions.ReaderID); ok && r.Pressed(ActionToggle) {
-		v.Toggle()
 	}
 	if !v.open {
 		return

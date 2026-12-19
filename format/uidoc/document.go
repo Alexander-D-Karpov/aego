@@ -26,6 +26,7 @@ const (
 type ElementID = ids.NodeID
 
 type Element struct {
+	Bindings         []Binding
 	ID               ElementID
 	Name, Kind       string
 	Children         []ElementID

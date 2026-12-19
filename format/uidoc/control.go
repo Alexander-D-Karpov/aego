@@ -107,6 +107,8 @@ type Navigation struct {
 }
 
 type Control struct {
+	Settings              string
+	Pause, Menu, GameTime bool
 	Navigation
 	Range
 	Focusable, Decorative, Hidden, Checked, Multiline, Repeat, Close, Open, ReadOnly bool
@@ -141,6 +143,21 @@ func (e *Element) parseControl(n *aetext.Node, k Kind) error {
 		var enum *string
 		var names []string
 		switch f.Name {
+		case "settingsAction":
+			if e.Kind != "button" {
+				return bad()
+			}
+			enum, names = &a.Settings, []string{"apply", "cancel"}
+		case "pause":
+			flag = &a.Pause
+		case "menu":
+			flag = &a.Menu
+		case "gameTime":
+			flag = &a.GameTime
+		case "bindings":
+			if err := e.parseBindings(v); err != nil {
+				return err
+			}
 		case "accessibleName":
 			str = &a.Name
 		case "placeholder":
@@ -315,6 +332,15 @@ func (e *Element) parseControl(n *aetext.Node, k Kind) error {
 	}
 	if a.Decorative || a.ReadOnly || a.Hit == "pass" {
 		a.Focusable = false
+	}
+	if a.Pause && e.Kind != "dialog" && e.Kind != "popup" {
+		return fmt.Errorf("pause requires dialog or popup")
+	}
+	if a.Menu && e.Kind != "dialog" && (e.Kind != "button" || a.Target.IsZero()) {
+		return fmt.Errorf("menu requires a dialog or a button with a target")
+	}
+	if a.Pause && a.GameTime {
+		return fmt.Errorf("pause transition requires unscaled time")
 	}
 	if e.Kind == "progress" && !a.ReadOnly {
 		return fmt.Errorf("progress is read-only")

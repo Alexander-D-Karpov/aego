@@ -24,7 +24,7 @@ type Pass struct {
 	Canvas, Safe, Output mathx.Rect
 	Measure              Measure
 	Scroll               func(int) mathx.Vec2
-	Collapsed            func(int) bool
+	Collapsed, Disabled  func(int) bool
 	PixelScale           float32
 }
 
@@ -73,7 +73,7 @@ func (t *Template) Layout(dst []Box, in Pass) []Box {
 		item := &t.Items[i]
 		e := &item.Element
 		b := &dst[i]
-		*b = Box{first: -1, last: -1, next: -1, Visible: e.Visible && in.Canvas.W >= e.Layout.HideBelow && (p.Collapsed == nil || !p.Collapsed(i)), Enabled: e.Enabled, flow: e.Layout.Flow}
+		*b = Box{first: -1, last: -1, next: -1, Visible: e.Visible && in.Canvas.W >= e.Layout.HideBelow && (p.Collapsed == nil || !p.Collapsed(i)), Enabled: e.Enabled && (p.Disabled == nil || !p.Disabled(i)), flow: e.Layout.Flow}
 		if item.Parent >= 0 {
 			parent := &dst[item.Parent]
 			b.Visible = b.Visible && parent.Visible

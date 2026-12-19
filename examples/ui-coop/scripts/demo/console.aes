@@ -1,15 +1,38 @@
 package demo
 
+import "aego/ui"
+
 script Console {
+    @export var Power float = 40
+    @export var CallSign string
+    var moves int
+    var lastCommand int
+
+    func Ready() {
+        root := ui.Open(node)
+        choices := ui.Find(root, "Manifest")
+        ui.Put(choices, "fuse", "Power fuse")
+        ui.Put(choices, "empty", "Spare")
+        ui.Put(choices, "cell", "Cell")
+        ui.Remove(choices, "empty")
+        ui.Put(choices, "wire", "Cable")
+        ui.Sort(choices)
+    }
+
     var presses int
 
-    func OnUIAction(action string, player int) {
+    func OnUICommand(sender string, player int, action string, key string, value float, checked bool, sequence int, tick int) {
+        if sequence <= lastCommand { return }
+        lastCommand = sequence
+        if action == "move" { moves += 1 }
         presses += 1
         if action == "left" {
             node.SetPosition(Vec2{-2, 0})
+            node.Get<Health>().Heal(1)
         }
         if action == "right" {
             node.SetPosition(Vec2{2, 0})
+            node.Get<Health>().Damage(1, node)
         }
     }
 }

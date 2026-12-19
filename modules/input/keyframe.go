@@ -10,22 +10,23 @@ import (
 var _ rewind.Keyframer = (*Service)(nil)
 
 type inputKey struct {
-	states    []state
-	stack     []int
-	order     []int
-	inj       []injection
-	devs      [MaxPlayers]uint8
-	device    [MaxPlayers]int8
-	padsOn    [raw.MaxPads]bool
-	rebind    rebind
-	clock     Clock
-	frame     uint64
-	next      int
-	fixedNext int
-	playTick  uint32
-	changed   bool
-	fixed     bool
-	barrier   bool
+	states      []state
+	stack       []int
+	order       []int
+	inj         []injection
+	devs        [MaxPlayers]uint8
+	device      [MaxPlayers]int8
+	padsOn      [raw.MaxPads]bool
+	rebind      rebind
+	clock       Clock
+	frame       uint64
+	next        int
+	fixedNext   int
+	commandNext int
+	playTick    uint32
+	changed     bool
+	fixed       bool
+	barrier     bool
 }
 
 func (k *inputKey) Size() int {
@@ -45,9 +46,10 @@ func (s *Service) Capture(reuse rewind.Key) rewind.Key {
 	k.devs, k.device, k.padsOn = s.devs, s.device, s.padsOn
 	k.rebind, k.clock, k.frame = s.rebind, s.clock, s.frame
 	k.changed, k.fixed, k.barrier = s.changed, s.fixed, s.barrier
-	k.next, k.fixedNext, k.playTick = 0, 0, 0
+	k.next, k.fixedNext, k.playTick, k.commandNext = 0, 0, 0, 0
 	if s.play != nil {
 		k.next = s.play.next
+		k.commandNext = s.play.commandNext
 		k.fixedNext, k.playTick = s.play.fixedNext, s.play.tick
 	}
 	return k
@@ -65,6 +67,7 @@ func (s *Service) Restore(key rewind.Key) {
 	s.rec = nil
 	if s.play != nil {
 		s.play.next = k.next
+		s.play.commandNext = k.commandNext
 		s.play.fixedNext, s.play.tick = k.fixedNext, k.playTick
 	}
 }

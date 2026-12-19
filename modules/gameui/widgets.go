@@ -64,7 +64,7 @@ func (s *screen) locate(i int, id uidoc.ElementID) int {
 
 func (s *screen) collapsed(i int) bool {
 	w := &s.state[i]
-	if w.inactive {
+	if w.inactive || w.bound != nil && w.bound.collapsed {
 		return true
 	}
 	switch s.template.Items[i].Element.Kind {
@@ -73,6 +73,15 @@ func (s *screen) collapsed(i int) bool {
 	}
 	return false
 }
+func (s *screen) checkRadio(i int) {
+	for j := range s.state {
+		other := &s.template.Items[j]
+		if other.Namespace == s.template.Items[i].Namespace && other.Element.Kind == "radio" && other.Element.Control.Group == s.template.Items[i].Element.Control.Group {
+			s.state[j].checked = j == i
+		}
+	}
+}
+
 func (s *screen) syncTabs(i int) {
 	w := &s.state[i]
 	for j, q := range w.options {
@@ -109,6 +118,9 @@ func (s *screen) text(i int) string {
 		if w.hint != "" {
 			return w.hint
 		}
+	}
+	if w.bound != nil && w.bound.hasText {
+		return w.bound.text
 	}
 	return e.Text
 }
@@ -157,11 +169,18 @@ func (h *Host) show(from target, player int, id uidoc.ElementID) bool {
 		return false
 	}
 	i := s.locate(from.index, id)
-	if i < 0 || s.state[i].open {
+	if i < 0 || s.state[i].open && !s.state[i].closing {
 		return false
 	}
 	w := &s.state[i]
 	e := &s.template.Items[i].Element
+	if w.closing {
+		if i != s.modal() {
+			return false
+		}
+		h.transition(s, i, player, true)
+		return true
+	}
 	w.open = true
 	s.layoutDirty = true
 	if e.Kind == "notice" {
@@ -177,6 +196,14 @@ func (h *Host) show(from target, player int, id uidoc.ElementID) bool {
 		s.layoutDirty = true
 		return false
 	}
+	if !h.lockModal(w, e.Control.Pause) {
+		w.open = false
+		s.modals = s.modals[:len(s.modals)-1]
+		s.layoutDirty = true
+		return false
+	}
+	h.transition(s, i, player, true)
+	h.notify(s.at(from.slot, i), player, Opened)
 	h.dirty = true
 	h.sortScreens()
 	p := &h.inputs[player]
@@ -191,10 +218,31 @@ func (h *Host) dismiss(player int) bool {
 		return false
 	}
 	w := &s.state[t.index]
+	if w.closing {
+		return true
+	}
+	if h.transition(s, t.index, player, false) {
+		return true
+	}
+	h.finishDismiss(t, player)
+	h.sortScreens()
+	return true
+}
+
+func (h *Host) finishDismiss(t target, player int) {
+	s, ok := h.resolve(t)
+	if !ok || s.modal() != t.index {
+		return
+	}
+	w := &s.state[t.index]
+	h.unlockModal(w)
 	w.open = false
+	if s.draft != nil && !s.draft.Done() && s.draftOwner == t.key {
+		s.draft.Revert()
+		h.flushModel(s)
+	}
 	s.modals = s.modals[:len(s.modals)-1]
 	h.dirty = true
-	h.sortScreens()
 	s.layoutDirty = true
 	h.layout(h.surface.Width, h.surface.Height)
 	for i := range h.inputs {
@@ -208,7 +256,8 @@ func (h *Host) dismiss(player int) bool {
 		}
 	}
 	w.returnTo = target{}
-	return true
+	w.closing = false
+	h.notify(t, player, Closed)
 }
 
 func (s *screen) optionsArea(i int) mathx.Rect {
@@ -307,6 +356,7 @@ func (h *Host) selectOption(t target, player, index int) bool {
 	}
 	s.layoutDirty = true
 	if changed || e.Kind == "list" {
+		h.notify(t, player, Select)
 		h.activate(t, player)
 	}
 	return true
@@ -317,11 +367,12 @@ func (h *Host) adjust(t target, player int, v float32, commit bool) {
 		return
 	}
 	w := &s.state[t.index]
-	n := s.template.Items[t.index].Element.Control.Snap(v)
+	n := s.numeric(t.index).Snap(v)
 	if n == w.value {
 		return
 	}
 	w.value = n
+	h.notify(t, player, Change)
 	s.layoutDirty = s.layoutDirty || s.template.Items[t.index].Element.Kind == "stepper"
 	if commit {
 		h.activate(t, player)
@@ -337,6 +388,9 @@ func (h *Host) submit(player int, t target, at *mathx.Vec2) {
 	w := &s.state[i]
 	e := &s.template.Items[i].Element
 	c := &e.Control
+	if !h.notify(t, player, Activate) || !h.usable(player, t, true) {
+		return
+	}
 	p := &h.inputs[player]
 	switch e.Kind {
 	case "checkbox", "toggle":
@@ -345,12 +399,7 @@ func (h *Host) submit(player int, t target, at *mathx.Vec2) {
 		if w.checked {
 			return
 		}
-		for j := range s.state {
-			other := &s.template.Items[j]
-			if other.Namespace == s.template.Items[i].Namespace && other.Element.Kind == "radio" && other.Element.Control.Group == c.Group {
-				s.state[j].checked = j == i
-			}
-		}
+		s.checkRadio(i)
 	case "textInput":
 		h.editInput(t, player, w.editing)
 		return
@@ -382,6 +431,15 @@ func (h *Host) submit(player int, t target, at *mathx.Vec2) {
 	case "slot":
 		h.pickOrDrop(t, player)
 		return
+	}
+	if c.Settings != "" {
+		if err := h.ApplySettings(s.reference(i), c.Settings == "apply"); err != nil {
+			ev := s.event(i, player, Rejected)
+			ev.Reason = err.Error()
+			h.emit(t, ev)
+			return
+		}
+		h.flushModel(s)
 	}
 	if !c.Target.IsZero() {
 		h.show(t, player, c.Target)

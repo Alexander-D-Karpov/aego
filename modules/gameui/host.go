@@ -13,6 +13,7 @@ import (
 	"aego/core/log"
 	"aego/core/mathx"
 	"aego/engine"
+	"aego/engine/settings"
 	"aego/format/uidoc"
 	"aego/platform"
 	"aego/render/text/shaped"
@@ -27,24 +28,28 @@ const maxCommands = 256
 type slot = handle.Handle[screen]
 
 type screen struct {
-	node                   scene.NodeHandle
-	id                     ids.NodeID
-	seen                   bool
-	root                   UIRoot
-	revision               uint32
-	mounted                ids.AssetID
-	template               *uidoc.Template
-	state                  []widget
-	byID                   map[uidoc.ElementID]int
-	modals, hints, notices []int
-	boxes                  []uidoc.Box
-	err                    error
-	scale                  float32
-	viewport               uidoc.Viewport
-	layoutDirty            bool
+	generation uint64
+	model
+	node                             scene.NodeHandle
+	id                               ids.NodeID
+	seen                             bool
+	root                             UIRoot
+	revision                         uint32
+	mounted                          ids.AssetID
+	template                         *uidoc.Template
+	state                            []widget
+	byID                             map[uidoc.ElementID]int
+	modals, hints, notices, animated []int
+	boxes                            []uidoc.Box
+	err                              error
+	scale                            float32
+	viewport                         uidoc.Viewport
+	layoutDirty                      bool
 }
 
 type widget struct {
+	bound *viewValue
+	motion
 	controlState
 	lifetime float32
 	draft    string
@@ -66,10 +71,13 @@ type target struct {
 }
 
 type command struct {
-	drop   *transfer
-	at     target
-	action string
-	player int
+	expected uint64
+	replay   bool
+	event    UIEvent
+	drop     *transfer
+	at       target
+	action   string
+	player   int
 }
 
 type playerState struct {
@@ -86,6 +94,19 @@ type playerState struct {
 }
 
 type Host struct {
+	restoring  *uiKey
+	generation uint64
+	events
+	commandEvent           scriptevents.EventID
+	issued, applied        uint64
+	replayError            error
+	delivering             []command
+	dispatching            bool
+	commandArgs            [8]vm.Value
+	settings               *settings.Store
+	translate              func(string) (string, bool)
+	reduced                bool
+	finished, interrupted  uint64
 	assets                 asset.Resolver
 	fonts                  fontStore
 	contrast               bool
@@ -113,6 +134,10 @@ type Host struct {
 }
 
 func (h *Host) close() {
+	for _, k := range h.order {
+		s, _ := h.arena.Get(k)
+		h.releaseModals(s)
+	}
 	if h.cursor != nil {
 		h.cursor.SetCursor(platform.CursorDefault)
 		h.cursor = nil
@@ -156,7 +181,9 @@ func (h *Host) BeginInput(surface inputactions.Surface) {
 			alive = append(alive, key)
 			continue
 		}
+		h.releaseModals(s)
 		h.cancel(key)
+		h.forget(key)
 		delete(h.roots, s.node)
 		h.arena.Free(key)
 	}
@@ -165,6 +192,10 @@ func (h *Host) BeginInput(surface inputactions.Surface) {
 		h.full = false
 	}
 	h.sortScreens()
+	for _, k := range h.order {
+		s, _ := h.arena.Get(k)
+		h.flushModel(s)
+	}
 	h.layout(surface.Width, surface.Height)
 }
 
@@ -275,6 +306,10 @@ func (h *Host) sync(node scene.NodeHandle, root *UIRoot) {
 		return
 	}
 	s.revision = revision
+	if s.mounted != root.Document.ID {
+		h.invalidate(key, s)
+		s.root = *root
+	}
 	s.mounted = root.Document.ID
 	h.replace(key, s, next)
 }
@@ -282,14 +317,19 @@ func (h *Host) sync(node scene.NodeHandle, root *UIRoot) {
 func (h *Host) replace(key slot, s *screen, next *uidoc.Template) {
 	state := make([]widget, len(next.Items))
 	byID := make(map[uidoc.ElementID]int, len(next.Items))
+	h.releaseModals(s)
 	h.dirty = true
 	s.modals = s.modals[:0]
 	s.hints = s.hints[:0]
+	s.animated = s.animated[:0]
 	s.notices = s.notices[:0]
 	for i := range next.Items {
 		item := &next.Items[i]
 		byID[item.Key] = i
 		state[i].controlState = initControl(&item.Element)
+		if item.Style(0, nil).Duration > 0 || item.Style(uidoc.Hover, nil).Duration > 0 || item.Style(uidoc.Pressed, nil).Duration > 0 {
+			s.animated = append(s.animated, i)
+		}
 		if item.Element.Kind == "notice" {
 			s.notices = append(s.notices, i)
 			state[i].lifetime = max(1, item.Element.Control.Delay)
@@ -298,7 +338,11 @@ func (h *Host) replace(key slot, s *screen, next *uidoc.Template) {
 			s.hints = append(s.hints, i)
 		}
 		if state[i].open && (item.Element.Kind == "dialog" || item.Element.Kind == "popup") {
-			s.modals = append(s.modals, i)
+			if h.lockModal(&state[i], item.Element.Control.Pause) {
+				s.modals = append(s.modals, i)
+			} else {
+				state[i].open = false
+			}
 		}
 	}
 	if s.template != nil {
@@ -334,9 +378,13 @@ func (h *Host) replace(key slot, s *screen, next *uidoc.Template) {
 			}
 		}
 		h.dropCommands(key)
+		h.forget(key)
 	}
 	s.template, s.state, s.err = next, state, nil
+	h.generation++
+	s.generation = h.generation
 	s.byID = byID
+	s.bind()
 	for i := range state {
 		if next.Items[i].Element.Kind == "tabs" {
 			s.syncTabs(i)
@@ -382,9 +430,12 @@ func (h *Host) activate(t target, player int) {
 	if !ok {
 		return
 	}
-	action := s.template.Items[t.index].Element.Action
-	if action == "" {
-		return
+	ev := s.event(t.index, player, Applied)
+	_, fixed := s.writeRevision(t.index)
+	if !fixed {
+		if !h.commit(s, t, ev, 0) || ev.Action == "" {
+			return
+		}
 	}
 	if len(h.pending) >= maxCommands {
 		if h.log != nil {
@@ -392,32 +443,91 @@ func (h *Host) activate(t target, player int) {
 		}
 		return
 	}
-	h.pending = append(h.pending, command{at: t, player: player, action: action})
+	h.enqueue(t, player, ev, nil)
 }
 
-func (h *Host) dispatch() {
+func (h *Host) enqueue(t target, player int, event UIEvent, x *transfer) {
+	if len(h.pending) >= maxCommands {
+		return
+	}
+	h.issued++
+	event.Sequence = h.issued
+	s, ok := h.resolve(t)
+	if !ok {
+		return
+	}
+	expected, _ := s.writeRevision(t.index)
+	h.pending = append(h.pending, command{at: t, player: player, action: event.Action, event: event, drop: x, expected: expected})
+}
+
+func (h *Host) dispatch() { h.FixedInput(nil) }
+
+func (h *Host) FixedInput(track inputactions.CommandTrack) {
+	if h.dispatching {
+		return
+	}
+	if track != nil && track.Replaying() {
+		h.readCommands(track)
+	}
 	if len(h.pending) == 0 {
 		return
 	}
 	sink, _ := engine.ServiceOf[scriptevents.Sink](h.world, scriptevents.ServiceID)
 	strings, ok := sink.(scriptevents.Strings)
-	for _, cmd := range h.pending {
+	h.dispatching = true
+	h.pending, h.delivering = h.delivering[:0], h.pending
+	for _, cmd := range h.delivering {
+		if !cmd.replay && cmd.event.Sequence <= h.applied {
+			continue
+		}
+		h.applied = cmd.event.Sequence
+		if h.world != nil && h.world.Time != nil {
+			cmd.event.Tick = h.world.Time.Tick()
+		}
 		s, valid := h.resolve(cmd.at)
-		if !valid || !h.scene.EffectiveEnabled(s.node) {
+		if !valid || !h.scene.EffectiveEnabled(s.node) || !s.accepts(cmd.player, cmd.at.index) {
 			continue
 		}
-		if cmd.drop != nil && !h.applyDrop(cmd) {
+		if cmd.replay && !s.restoreInput(&cmd) {
+			h.invalidCommand(cmd.event.Sequence)
 			continue
 		}
+		if _, fixed := s.writeRevision(cmd.at.index); fixed && !h.commit(s, cmd.at, cmd.event, cmd.expected) {
+			continue
+		}
+		if cmd.drop != nil {
+			if !h.applyDrop(cmd) {
+				if cmd.replay {
+					h.invalidCommand(cmd.event.Sequence)
+				}
+				h.notify(cmd.at, cmd.player, Rejected)
+				continue
+			}
+			h.notify(cmd.at, cmd.player, Dropped)
+		}
+		if track != nil && track.Recording() {
+			track.RecordCommand(s.recordCommand(cmd))
+		}
+		h.emit(cmd.at, cmd.event)
 		if !ok || cmd.action == "" {
 			continue
 		}
 		h.args[0] = strings.Intern(cmd.action)
 		h.args[1] = vm.Int(int64(cmd.player))
 		sink.Emit(s.node, h.action, h.args[:])
+		if listener, yes := sink.(scriptevents.Listener); yes && listener.ListensOn(s.node, h.commandEvent) {
+			ev := cmd.event
+			payload := ev.Key
+			if s.template.Items[cmd.at.index].Element.Kind == "textInput" {
+				payload = ev.Text
+			}
+			h.commandArgs = [8]vm.Value{strings.Intern(ev.Sender.String()), h.args[1], h.args[0], scriptString(strings, payload), vm.Float(ev.Value), vm.Bool(ev.Checked), vm.Int(int64(ev.Sequence)), vm.Int(int64(ev.Tick))}
+			sink.Emit(s.node, h.commandEvent, h.commandArgs[:])
+		}
 	}
-	clear(h.pending)
-	h.pending = h.pending[:0]
+	clear(h.delivering)
+	h.delivering = h.delivering[:0]
+	h.dispatching = false
 }
 
 func (h *Host) ScreenError(node scene.NodeHandle) error {

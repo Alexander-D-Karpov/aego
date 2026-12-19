@@ -9,6 +9,16 @@ type TextEditor interface {
 	TextInput() (bool, mathx.Rect, int)
 }
 
+const SystemMenuID = "inputactions.systemMenu"
+
+type SystemMenu interface {
+	Shortcut() string
+	Opened() bool
+	HandleInput(*input.State, bool)
+}
+
+type Suspender interface{ SuspendInput() }
+
 const RouterID = "inputactions.router"
 
 // Claims hide specific controls during action evaluation without mutating platform input.

@@ -35,6 +35,12 @@ scene version=1 {
       blend=premultiplied
       filter=nearest
     }
+    component "gameui.UIRoot" version=1 {
+      document=asset("14d00000000000000000000000000000")
+      player=-1
+      visible=true
+      scale=1
+    }
     component "game.Rotator" version=1 {
       speed=1.5
     }

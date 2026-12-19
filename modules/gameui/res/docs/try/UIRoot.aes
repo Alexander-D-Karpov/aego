@@ -10,7 +10,13 @@ script Console {
     }
 
     func OnUIAction(action string, player int) {
-        if action == "left" { node.SetPosition(Vec2{-2, 0}) }
-        if action == "right" { node.SetPosition(Vec2{2, 0}) }
+        if action == "left" {
+            node.SetPosition(Vec2{-2, 0})
+            node.Get<Health>().Heal(1)
+        }
+        if action == "right" {
+            node.SetPosition(Vec2{2, 0})
+            node.Get<Health>().Damage(1, node)
+        }
     }
 }
