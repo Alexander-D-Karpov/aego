@@ -47,7 +47,7 @@ func (b *Bridge) ApplyScript(e agent.ScriptEdit, label string) error {
 		}
 	}
 	if e.New {
-		if ext := filepath.Ext(e.Rel); ext == ".aemat" || ext == ".aeshader" {
+		if ext := filepath.Ext(e.Rel); ext == ".aemat" || ext == ".aeshader" || ext == ".aeui" {
 			ops := &assetops.Ops{}
 			if _, err := ops.CreateFile(b.ctx, e.Rel, []byte(e.After)); err != nil {
 				return err

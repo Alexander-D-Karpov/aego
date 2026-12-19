@@ -7,6 +7,9 @@ import (
 )
 
 func installLanguage(m *bind.Module) {
+	bind.Func2(m, "PreviewLanguage", func(c *bind.Ctx, expansion int64, rtl bool) bool {
+		return expansion >= 0 && expansion <= 100 && Of(c.World).PreviewLanguage(int(expansion), rtl) == nil
+	}, bind.Params("expansion", "rtl"), bind.Doc("PreviewLanguage stretches translated literals by 0–100 percent and can mirror layout. Pass 0 and false to restore the active language."))
 	bind.Func0(m, "Language", func(c *bind.Ctx) string { return Of(c.World).Language() }, bind.Doc("Language returns the active project tag after fallback, or an empty string without a catalog."))
 	bind.Func1(m, "SetLanguage", func(c *bind.Ctx, tag string) bool { return Of(c.World).SetLanguage(tag) == nil }, bind.Params("tag"), bind.Doc("SetLanguage selects a language or auto for this world. Use the language setting to persist the choice."))
 	bind.Func1(m, "Translate", func(c *bind.Ctx, key string) string { return Of(c.World).Translate(key, nil).Text }, bind.Params("key"), bind.Doc("Translate resolves domain.name or domain.name@context. Missing translations show the key in brackets."))

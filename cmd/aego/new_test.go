@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -9,6 +10,7 @@ import (
 	"aego/app/bootstrap"
 	"aego/app/run"
 	"aego/core/log"
+	"aego/format/uidoc"
 	"aego/project"
 )
 
@@ -42,6 +44,63 @@ func TestNewProjectRendersPlaceholder(t *testing.T) {
 	if st.Sprites != 1 || st.MissingAssets != 0 {
 		t.Fatalf("sprites=%d missing=%d", st.Sprites, st.MissingAssets)
 	}
+}
+
+func TestNewGameUIScreenGuide(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "radio")
+	if cmdNew([]string{root, "--template", "2d"}) != 0 {
+		t.Fatal("new radio")
+	}
+	runCommand := func(args ...string) {
+		t.Helper()
+		code, out := captureStdout(t, func() int { return dispatch(append(args, "--json", "--project", root)) })
+		if code != 0 {
+			t.Fatalf("%v returned %d: %s", args, code, out)
+		}
+	}
+	const mainScene = "scenes/main.aescene"
+	ids := make(map[string]string)
+	for _, example := range []struct{ preset, owner string }{{"hud", "Sprite"}, {"pause", "Menu"}} {
+		path := "assets/" + example.preset + ".aeui"
+		runCommand("ui", "create", path, "--template", example.preset)
+		if example.owner == "Sprite" {
+			runCommand("scene", "add-comp", mainScene, example.owner, "gameplay.Health")
+		} else {
+			runCommand("scene", "add-node", mainScene, example.owner)
+		}
+		runCommand("scene", "add-comp", mainScene, example.owner, "gameui.UIRoot")
+		runCommand("scene", "set", mainScene, example.owner, "gameui.UIRoot.document", path)
+		src, err := os.ReadFile(filepath.Join(root, path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		doc, err := uidoc.Parse(src, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, el := range doc.Elements {
+			ids[el.Name] = el.ID.String()
+		}
+	}
+	scenario := fmt.Sprintf(`{"version":1,"seed":14,"fps":60,"steps":[
+        {"do":"viewport","x":1280,"y":720,"dpi":1},
+        {"do":"assert","name":"errors","want":"0"},
+        {"do":"assert","name":"text","at":{"element":%q},"want":"HP  3"},
+        {"do":"click","at":{"element":%q}},
+        {"do":"wait","name":"focus","want":"true","frames":15,"at":{"element":%q}},
+        {"do":"assert","name":"paused","want":"true"},
+        {"do":"click","at":{"element":%q}},
+        {"do":"wait","name":"paused","want":"false","frames":15},
+        {"do":"assert","name":"errors","want":"0"}
+    ]}`, ids["Health"], ids["Pause"], ids["Resume"], ids["Resume"])
+	dir := filepath.Join(root, "tests", "ui")
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "guide.ui.json"), []byte(scenario), 0644); err != nil {
+		t.Fatal(err)
+	}
+	runCommand("scene", "run", "--ui", "guide", "--frames", "90")
 }
 
 func TestNewNativeProjectPointsAtEngine(t *testing.T) {

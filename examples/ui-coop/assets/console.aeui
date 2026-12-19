@@ -60,6 +60,7 @@ ui version=1 {
     text="سَلَام"
   }
   button "Open station panel" version=1 id=node("14100000000000000000000000000006") {
+    sprite=asset("14000000000000000000000000000074") pixelArt=true imageMode=nine slice=[14,14,14,14]
     anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,92,264,36] text="Station settings" bindings=[{source=locale path="settings" target=text}] target=node("14100000000000000000000000000007") tooltip="Choose a band and transfer a cell"
   }
   dialog "Station" version=1 id=node("14100000000000000000000000000007") {

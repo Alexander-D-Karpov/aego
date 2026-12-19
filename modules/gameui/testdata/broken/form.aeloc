@@ -1,0 +1,7 @@
+{
+ "Version": 1, "Default": "en", "Languages": [{"Tag":"en"}],
+ "Entries":[
+  {"ID":"14f30000000000000000000000000005","Domain":"menu","Name":"resume",
+   "Translations":{"en":{"State":"ready","Revision":1,"Source":1,"Forms":{"wrong":"Resume transmission"}}}}
+ ]
+}

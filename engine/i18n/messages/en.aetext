@@ -206,7 +206,7 @@ messages version=1 lang=en {
     text="unknown command {name}"
   }
   msg "cli.usage" {
-    text="aego <command> [flags]\n\n  new <dir> [--template empty|2d|2.5d|3d] [--module m] [--example name] [--native]\n                         create a project from a template or an engine example\n  run [dir]              import assets and run the game\n  edit [dir|file] [--launcher recent|new]\n                         open a project, or one of its scenes, in the editor; without a project opens the launcher\n  build [dir]            build the native binary\n  export [dir] [--target host|linux|windows|darwin] [--release|--development] [--out dir] [--check] [--json]\n                         build a distributable game that runs without Go and project sources\n  bootstrap [dir]        regenerate .aego/generated for the native module without building\n  import [dir] [--force] reimport all assets\n  check [dir] [--manifest file] [--explain] [--ensure-meta]  parse every document, audit .meta files and type-check scripts\n  icons [check|list] [dir] [--json] [--out file]  check icon use against the icon sources, or print the manifest\n  test [dir] [-run name] [-v] [--determinism [--frames n] [--every n] [--seed s] [--scene file]]\n                         run *_test.aes script tests headless, or run the game twice and compare state hashes\n  dump script <pkg|Type> [--func name]  disassemble a script package with source lines\n  docs export|check|build|serve  documentation registry, site and playground\n  mcp [--project dir] [--watch]   serve the project to an AI agent over MCP (stdio)\n  update [status|check|apply|restore] [--channel stable|nightly]   check for and install a new Aego, or go back to the previous one\n  release keygen|manifest ...     make a signing key and the signed release.json of a release\n  scene|prefab|data|refs|asset|schema|project <verb> ...   edit project files without the editor, see aego scene help\n  version                print the engine version and the commit it was built from\n"
+    text="aego <command> [flags]\n\n  new <dir> [--template empty|2d|2.5d|3d] [--module m] [--example name] [--native]\n                         create a project from a template or an engine example\n  run [dir]              import assets and run the game\n  edit [dir|file] [--launcher recent|new]\n                         open a project, or one of its scenes, in the editor; without a project opens the launcher\n  build [dir]            build the native binary\n  export [dir] [--target host|linux|windows|darwin] [--release|--development] [--out dir] [--check] [--json]\n                         build a distributable game that runs without Go and project sources\n  bootstrap [dir]        regenerate .aego/generated for the native module without building\n  import [dir] [--force] reimport all assets\n  check [dir] [--manifest file] [--explain] [--ensure-meta]  parse every document, audit .meta files and type-check scripts\n  icons [check|list] [dir] [--json] [--out file]  check icon use against the icon sources, or print the manifest\n  test [dir] [-run name] [-v] [--determinism [--frames n] [--every n] [--seed s] [--scene file]]\n                         run *_test.aes script tests headless, or run the game twice and compare state hashes\n  dump script <pkg|Type> [--func name]  disassemble a script package with source lines\n  docs export|check|build|serve  documentation registry, site and playground\n  mcp [--project dir] [--watch]   serve the project to an AI agent over MCP (stdio)\n  update [status|check|apply|restore] [--channel stable|nightly]   check for and install a new Aego, or go back to the previous one\n  release keygen|manifest ...     make a signing key and the signed release.json of a release\n  scene|prefab|data|refs|asset|schema|project|ui|locale <verb> ...   edit project files without the editor, see aego scene help\n  version                print the engine version and the commit it was built from\n"
   }
   msg "editor.addpalette.add_changes" {
     one="Add {name} changes {n} node."
@@ -3761,11 +3761,17 @@ messages version=1 lang=en {
   msg "editor.gameui.aspect" {
     text="Aspect ratio"
   }
+  msg "editor.gameui.atlasStats" {
+    text="Glyphs {hits} hits, {misses} misses, {pages} textures, {kb} KiB"
+  }
   msg "editor.gameui.available" {
     text="Compatible fields"
   }
   msg "editor.gameui.binding" {
     text="Binding"
+  }
+  msg "editor.gameui.bindingStats" {
+    text="{sources} sources, {links} bindings, {listeners} listeners"
   }
   msg "editor.gameui.bleed" {
     text="Full bleed"
@@ -3856,6 +3862,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.dispatched" {
     text="Command dispatched"
+  }
+  msg "editor.gameui.displayChanged" {
+    text="Viewport or scale"
   }
   msg "editor.gameui.domain" {
     text="Domain"
@@ -4010,6 +4019,9 @@ messages version=1 lang=en {
   msg "editor.gameui.ink" {
     text="Text color"
   }
+  msg "editor.gameui.inputs" {
+    text="Input and focus {input} µs, bindings {bind} µs"
+  }
   msg "editor.gameui.insert" {
     text="Insert"
   }
@@ -4018,6 +4030,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.interact" {
     text="Interact"
+  }
+  msg "editor.gameui.invalidation" {
+    text="Content or interaction"
   }
   msg "editor.gameui.isolated" {
     text="Interact changes only this preview. Use Play to test gameplay and saved settings."
@@ -4040,8 +4055,14 @@ messages version=1 lang=en {
   msg "editor.gameui.language" {
     text="Language"
   }
+  msg "editor.gameui.lastBinding" {
+    text="Last binding {element}"
+  }
   msg "editor.gameui.layout" {
     text="Layout"
+  }
+  msg "editor.gameui.layoutCosts" {
+    text="Layout {layout} µs, text {text} µs, atlas {atlas} µs"
   }
   msg "editor.gameui.leading" {
     text="Line height"
@@ -4069,6 +4090,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.max" {
     text="Maximum"
+  }
+  msg "editor.gameui.measure" {
+    text="Measure cumulative CPU time"
   }
   msg "editor.gameui.menu" {
     text="Menu shortcut"
@@ -4147,6 +4171,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.overflow" {
     text="Overflow"
+  }
+  msg "editor.gameui.ownerNode" {
+    text="Owner {node}"
   }
   msg "editor.gameui.pad" {
     text="Gamepad"
@@ -4238,11 +4265,17 @@ messages version=1 lang=en {
   msg "editor.gameui.round" {
     text="Rounding"
   }
+  msg "editor.gameui.rowStats" {
+    text="Rows visible {visible}, retained {held}, created {total}"
+  }
   msg "editor.gameui.rtl" {
     text="Right to left"
   }
   msg "editor.gameui.rule" {
     text="Theme rule"
+  }
+  msg "editor.gameui.runStats" {
+    text="{measure} measures, {shape} text runs, {hits} reused"
   }
   msg "editor.gameui.safe" {
     text="Safe area"
@@ -4262,6 +4295,12 @@ messages version=1 lang=en {
   msg "editor.gameui.screen" {
     text="Game screen"
   }
+  msg "editor.gameui.screenStats" {
+    text="{passes} passes, {batches} batches, {calls} GPU draws"
+  }
+  msg "editor.gameui.seatStats" {
+    text="Player {n}"
+  }
   msg "editor.gameui.selected" {
     text="Selected"
   }
@@ -4270,6 +4309,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.settings_action" {
     text="Apply settings"
+  }
+  msg "editor.gameui.sharedStats" {
+    text="Shared"
   }
   msg "editor.gameui.show" {
     text="Show"
@@ -4315,6 +4357,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.style" {
     text="Style"
+  }
+  msg "editor.gameui.submitTime" {
+    text="Commands {paint} µs, submit {send} µs"
   }
   msg "editor.gameui.text" {
     text="Text"
@@ -4373,6 +4418,12 @@ messages version=1 lang=en {
   msg "editor.gameui.update" {
     text="Update"
   }
+  msg "editor.gameui.updates" {
+    text="{layouts} layout passes, {views} viewport changes, {updates} binding updates"
+  }
+  msg "editor.gameui.uploadStats" {
+    text="Font data {font} B, {uploads} uploads, {bytes} B uploaded"
+  }
   msg "editor.gameui.upright" {
     text="Upright"
   }
@@ -4393,6 +4444,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.width" {
     text="Width"
+  }
+  msg "editor.gameui.work" {
+    text="{screens} screens, {items} elements, {commands} commands"
   }
   msg "editor.gameui.workspace" {
     text="Game UI"

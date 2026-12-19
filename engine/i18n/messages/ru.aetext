@@ -45,11 +45,17 @@ messages version=1 lang=ru {
   msg "editor.gameui.aspect" {
     text="Пропорции"
   }
+  msg "editor.gameui.atlasStats" {
+    text="Глифы из кэша {hits}, новых {misses}, текстур {pages}, {kb} КиБ"
+  }
   msg "editor.gameui.available" {
     text="Подходящие поля"
   }
   msg "editor.gameui.binding" {
     text="Привязка"
+  }
+  msg "editor.gameui.bindingStats" {
+    text="Источников {sources}, привязок {links}, подписок {listeners}"
   }
   msg "editor.gameui.bleed" {
     text="На всю область"
@@ -140,6 +146,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.dispatched" {
     text="Команда отправлена"
+  }
+  msg "editor.gameui.displayChanged" {
+    text="Область вывода или масштаб"
   }
   msg "editor.gameui.domain" {
     text="Домен"
@@ -294,6 +303,9 @@ messages version=1 lang=ru {
   msg "editor.gameui.ink" {
     text="Цвет текста"
   }
+  msg "editor.gameui.inputs" {
+    text="Ввод и фокус {input} мкс, привязки {bind} мкс"
+  }
   msg "editor.gameui.insert" {
     text="Вставить"
   }
@@ -302,6 +314,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.interact" {
     text="Проверить"
+  }
+  msg "editor.gameui.invalidation" {
+    text="Содержимое или действие"
   }
   msg "editor.gameui.isolated" {
     text="Действия меняют только предпросмотр. Для проверки игры и сохранённых настроек запустите Play."
@@ -324,8 +339,14 @@ messages version=1 lang=ru {
   msg "editor.gameui.language" {
     text="Язык"
   }
+  msg "editor.gameui.lastBinding" {
+    text="Последняя привязка {element}"
+  }
   msg "editor.gameui.layout" {
     text="Компоновка"
+  }
+  msg "editor.gameui.layoutCosts" {
+    text="Вёрстка {layout} мкс, текст {text} мкс, атлас {atlas} мкс"
   }
   msg "editor.gameui.leading" {
     text="Высота строки"
@@ -353,6 +374,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.max" {
     text="Максимум"
+  }
+  msg "editor.gameui.measure" {
+    text="Измерять суммарное время ЦП"
   }
   msg "editor.gameui.menu" {
     text="Клавиша меню"
@@ -431,6 +455,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.overflow" {
     text="Переполнение"
+  }
+  msg "editor.gameui.ownerNode" {
+    text="Владелец {node}"
   }
   msg "editor.gameui.pad" {
     text="Геймпад"
@@ -522,11 +549,17 @@ messages version=1 lang=ru {
   msg "editor.gameui.round" {
     text="Округление"
   }
+  msg "editor.gameui.rowStats" {
+    text="Строк видно {visible}, в памяти {held}, создано {total}"
+  }
   msg "editor.gameui.rtl" {
     text="Справа налево"
   }
   msg "editor.gameui.rule" {
     text="Правило темы"
+  }
+  msg "editor.gameui.runStats" {
+    text="Измерений {measure}, фрагментов текста {shape}, повторно {hits}"
   }
   msg "editor.gameui.safe" {
     text="Безопасная область"
@@ -546,6 +579,12 @@ messages version=1 lang=ru {
   msg "editor.gameui.screen" {
     text="Игровой экран"
   }
+  msg "editor.gameui.screenStats" {
+    text="Проходов {passes}, пакетов {batches}, отрисовок GPU {calls}"
+  }
+  msg "editor.gameui.seatStats" {
+    text="Игрок {n}"
+  }
   msg "editor.gameui.selected" {
     text="Выбрано"
   }
@@ -554,6 +593,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.settings_action" {
     text="Настройки"
+  }
+  msg "editor.gameui.sharedStats" {
+    text="Общий экран"
   }
   msg "editor.gameui.show" {
     text="Показать"
@@ -599,6 +641,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.style" {
     text="Стиль"
+  }
+  msg "editor.gameui.submitTime" {
+    text="Команды {paint} мкс, отправка {send} мкс"
   }
   msg "editor.gameui.text" {
     text="Текст"
@@ -657,6 +702,12 @@ messages version=1 lang=ru {
   msg "editor.gameui.update" {
     text="Обновление"
   }
+  msg "editor.gameui.updates" {
+    text="Расчётов раскладки {layouts}, изменений области {views}, обновлений привязок {updates}"
+  }
+  msg "editor.gameui.uploadStats" {
+    text="Шрифты {font} Б, загрузок {uploads}, передано {bytes} Б"
+  }
   msg "editor.gameui.upright" {
     text="Прямой"
   }
@@ -677,6 +728,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.width" {
     text="Ширина"
+  }
+  msg "editor.gameui.work" {
+    text="Экранов {screens}, элементов {items}, команд {commands}"
   }
   msg "editor.gameui.workspace" {
     text="Интерфейс игры"

@@ -4,7 +4,7 @@
   "demoID": "gameui.UIRoot.signal-station",
   "documentID": "gameui.UIRoot",
   "scene": "gameui.UIRoot/try",
-  "identity": "4f5e76f9ad9db00f58b9db415a3f5efd540f0109bf2050a219b523a7212b4eff",
+  "identity": "2b0a6314f16d38d832ddd85773d29312e3ccab4ca8e4dddf8168577c1796f60d",
   "dependencies": [
     "ae900000000000000000000000000010",
     "14000000000000000000000000000002",
@@ -12,7 +12,9 @@
     "14000000000000000000000000000004",
     "14000000000000000000000000000071",
     "14000000000000000000000000000072",
-    "ae900000000000000000000000000a03"
+    "ae900000000000000000000000000a03",
+    "14000000000000000000000000000073",
+    "14000000000000000000000000000074"
   ],
   "editableFields": [
     "gameui.UIRoot.Document",
@@ -194,7 +196,7 @@
       "expected": [
         {
           "observable": "gameui.UIRoot.Screen.Buttons",
-          "equals": 4,
+          "equals": 5,
           "changes": true
         },
         {
@@ -215,6 +217,757 @@
       "frames": 4,
       "visual": {
         "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "mirrored",
+      "title": {
+        "en": "Mirror the translated layout and tap the first switch",
+        "ru": "Отразить интерфейс и нажать первый переключатель"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Text:14100000000000000000000000000002",
+          "equals": "[Sígnál Státíön]",
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "R"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "resume",
+      "title": {
+        "en": "Dismiss both layers to return to the station",
+        "ru": "Закрыть оба уровня и вернуться к станции"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Paused",
+          "equals": false,
+          "changes": false
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Focus:14100000000000000000000000000006",
+          "equals": true,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "O"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        },
+        {
+          "frames": 2
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Escape"
+          ],
+          "frames": 3
+        },
+        {
+          "frames": 2
+        },
+        {
+          "keys": [
+            "Escape"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "pseudo",
+      "title": {
+        "en": "Find the stretched bulletin that needs more room",
+        "ru": "Найти место, где длинной сводке тесно"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Overflow",
+          "equals": true,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "F"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "P"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "repair",
+      "title": {
+        "en": "Return to the short signal count",
+        "ru": "Вернуться к короткому счётчику сигналов"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Overflow",
+          "equals": false,
+          "changes": false
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Text:14100000000000000000000000000023",
+          "equals": "[1 ssííggnnááll]",
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "F"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "P"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "F"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "tabs",
+      "title": {
+        "en": "Tune the repeater on the second tab",
+        "ru": "Выбрать ретранслятор на второй вкладке"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Paused",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Selection:14100000000000000000000000000008",
+          "equals": "am",
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "O"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Up"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Right"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "reserve",
+      "title": {
+        "en": "Fit the HUD around a left and right inset",
+        "ru": "Освободить место по краям экрана"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.SafeWidth",
+          "equals": 68,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "M"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "asymmetric",
+      "title": {
+        "en": "Move the frame away from the right cutout",
+        "ru": "Сдвинуть рамку от выреза справа"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.SafeWidth",
+          "equals": 72,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "M"
+          ],
+          "frames": 3
+        },
+        {
+          "frames": 2
+        },
+        {
+          "keys": [
+            "M"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "damage",
+      "title": {
+        "en": "Remove one hull point and check the gauge",
+        "ru": "Нанести единицу урона и проверить полосу"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Value:14100000000000000000000000000020",
+          "equals": 7,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Text:14100000000000000000000000000021",
+          "equals": "HULL   7",
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Text:14100000000000000000000000000023",
+          "equals": "Signal Station   /   -1 HP   #1",
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "D"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "source",
+      "title": {
+        "en": "Attach the gauge to the reserve hull",
+        "ru": "Перевести индикатор на резервный корпус"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Value:14100000000000000000000000000020",
+          "equals": 4,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Text:14100000000000000000000000000021",
+          "equals": "HULL   4",
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "B"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "band",
+      "title": {
+        "en": "Pause and open the frequency list",
+        "ru": "Поставить игру на паузу и раскрыть частоты"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Paused",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Open:14100000000000000000000000000009",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Focus:14100000000000000000000000000009",
+          "equals": true,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "O"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        },
+        {
+          "frames": 2
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "dial",
+      "title": {
+        "en": "Cancel the list and leave focus on the receiver",
+        "ru": "Закрыть только список и оставить фокус на приёмнике"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Paused",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Open:14100000000000000000000000000009",
+          "equals": false,
+          "changes": false
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Focus:14100000000000000000000000000009",
+          "equals": true,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "O"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        },
+        {
+          "frames": 2
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Escape"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "dock",
+      "title": {
+        "en": "Transfer a cell to the free socket",
+        "ru": "Перенести батарею в свободное гнездо"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Item:14100000000000000000000000000015",
+          "equals": "",
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Item:14100000000000000000000000000016",
+          "equals": "Cell",
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "I"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        },
+        {
+          "frames": 2
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Right"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "abort",
+      "title": {
+        "en": "Cancel the transfer before changing either slot",
+        "ru": "Отменить перенос до изменения слотов"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Open:14100000000000000000000000000025",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Item:14100000000000000000000000000015",
+          "equals": "Cell",
+          "changes": false
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Item:14100000000000000000000000000016",
+          "equals": "",
+          "changes": false
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "I"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        },
+        {
+          "frames": 2
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Right"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Escape"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "reject",
+      "title": {
+        "en": "Try dropping a cell onto an occupied aerial",
+        "ru": "Попытаться положить батарею на занятую антенну"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Open:14100000000000000000000000000025",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Focus:14100000000000000000000000000017",
+          "equals": true,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Item:14100000000000000000000000000015",
+          "equals": "Cell",
+          "changes": false
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Item:14100000000000000000000000000017",
+          "equals": "Wire",
+          "changes": false
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "I"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        },
+        {
+          "frames": 2
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Right"
+          ],
+          "frames": 3
+        },
+        {
+          "frames": 2
+        },
+        {
+          "keys": [
+            "Right"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "signals",
+      "title": {
+        "en": "Choose the Russian plural form for two signals",
+        "ru": "Проверить форму числа для двух сигналов"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Language",
+          "equals": "ru",
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Text:14100000000000000000000000000023",
+          "equals": "2 сигнала",
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "L"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "N"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "fallback",
+      "title": {
+        "en": "Read a bulletin available only in English",
+        "ru": "Прочитать сводку только с английским переводом"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Language",
+          "equals": "ru",
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Text:14100000000000000000000000000023",
+          "equals": "Emergency broadcast in progress",
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "L"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "F"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "access",
+      "title": {
+        "en": "Raise contrast and display a silent radio caption",
+        "ru": "Увеличить контраст и показать субтитр без звука"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Caption",
+          "equals": true,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "T"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 36,
         "maxResetDifferencePixels": 0
       }
     },
@@ -285,76 +1038,6 @@
           "keys": [
             "Right",
             "M"
-          ],
-          "frames": 3
-        }
-      ],
-      "visual": {
-        "minChangedPixels": 60,
-        "maxResetDifferencePixels": 0
-      }
-    },
-    {
-      "id": "reserve",
-      "title": {
-        "en": "Disconnect the keyboard gamepad and keep its seat",
-        "ru": "Отключить виртуальный геймпад и сохранить место"
-      },
-      "expected": [
-        {
-          "observable": "gameui.UIRoot.Screen.Reserved",
-          "equals": 1,
-          "changes": true
-        },
-        {
-          "observable": "gameui.UIRoot.Screen.FocusCount",
-          "equals": 1,
-          "changes": true
-        },
-        {
-          "observable": "gameui.UIRoot.Screen.Cameras",
-          "equals": 2,
-          "changes": true
-        },
-        {
-          "observable": "gameui.UIRoot.Audio.Voices",
-          "equals": 1,
-          "changes": true
-        }
-      ],
-      "inputs": [
-        {
-          "keys": [
-            "C"
-          ],
-          "frames": 3
-        },
-        {
-          "keys": [
-            "Enter",
-            "J"
-          ],
-          "frames": 3
-        },
-        {
-          "frames": 3
-        },
-        {
-          "keys": [
-            "Space",
-            "K"
-          ],
-          "frames": 3
-        },
-        {
-          "keys": [
-            "V"
-          ],
-          "frames": 3
-        },
-        {
-          "keys": [
-            "U"
           ],
           "frames": 3
         }
@@ -452,14 +1135,14 @@
   "reset": "reset",
   "languages": {
     "en": {
-      "title": "Route a signal with two buttons",
-      "description": "The amber outline follows keyboard focus. The teal marker moves when the screen sends an action to the scene.",
-      "input": "Click Right to damage the hull. Press Left and Enter to repair it. Open Station settings, select Cell and then Socket. Escape closes the dialog. In Profile, search for Jump, change its binding and try Revert. H hides the controls and reveals the standby panel. S opens them again. Choose the purple reverse layout to swap directions, or assign Player 1 to reserve input for the second player. Press C for co-op. Join with Enter, then Space. J then K adds an emulated gamepad. Use arrows and Enter on one side, I/M and K on the other. V rotates the split. U disconnects the pad. Press J twice, then K to return."
+      "title": "Run the radio station",
+      "description": "The outline marks focus. Watch the hull gauge above the signal marker, then open the receiver and move its power cell.",
+      "input": "M cycles three safe frames. D damages the hull, A repairs it, X increases capacity and B switches the gauge to the backup. L changes language, N counts signals and F switches to an English bulletin. P stretches the text, R mirrors it and T tries contrast, reduced motion and captions. Press O and Enter to pause and tune the receiver. I and Enter opens the kit. Type a call sign or move Cell to Socket. Escape backs out one step. Profile edits bindings. H hides the HUD and S restores it. For co-op press C, Enter, Space, J and K. J/K emulate a pad. V rotates the split. U disconnects the pad. J, J, K rejoins."
     },
     "ru": {
-      "title": "Переключение сигнала двумя кнопками",
-      "description": "Жёлтая рамка показывает фокус клавиатуры. Бирюзовый маркер перемещается, когда экран отправляет действие в сцену.",
-      "input": "Нажмите Right, чтобы повредить корпус. Нажмите стрелку влево и Enter для ремонта. В Station settings выберите Cell, затем Socket. Escape закрывает окно. В Profile найдите Jump, измените привязку и попробуйте отменить изменения. H скроет кнопки и покажет резервную панель. S вернёт управление. Выберите фиолетовую тему документа reverse для смены направлений или назначьте игрока 1, чтобы передать управление второму игроку. Нажмите C для совместной игры, Enter и Space для входа. J и K подключат виртуальный геймпад. Первый игрок использует стрелки и Enter, второй — I/M и K. V поворачивает экраны. U отключает геймпад. Для возврата нажмите J дважды и K."
+      "title": "Управление радиостанцией",
+      "description": "Рамка показывает фокус. Проверьте прочность корпуса над маркером сигнала, затем откройте приёмник и перенесите батарею.",
+      "input": "M меняет отступы экрана. D наносит урон, A чинит корпус, X увеличивает запас прочности, B переключает индикатор на резервный корпус. L меняет язык, N считает сигналы, F открывает сводку на английском. P удлиняет текст, R отражает интерфейс, T включает контраст, ограничивает движение и показывает субтитры. Нажмите O и Enter для паузы и настройки частоты. I и Enter открывают снаряжение. Введите позывной или положите Cell в Socket. Escape возвращает на шаг назад. Привязки меняются в Profile. H прячет HUD, S показывает. Для игры вдвоём нажмите C, Enter, пробел, J и K. J и K имитируют геймпад. V меняет разделение экрана, U отключает геймпад. J, J, K вернут его."
     }
   },
   "environments": {

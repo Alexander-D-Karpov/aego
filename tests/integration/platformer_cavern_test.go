@@ -6,6 +6,7 @@ import (
 	"aego/core/mathx"
 	"aego/modules/audio"
 	"aego/modules/camera"
+	"aego/modules/gameui"
 	"aego/modules/tiles"
 	"aego/render/view"
 	"aego/scene"
@@ -28,6 +29,19 @@ func TestPlatformerCavernPatrolAndReturn(t *testing.T) {
 		}
 	}
 	checkMusic()
+	checkPlayerHUD := func() {
+		t.Helper()
+		count := 0
+		scene.Query1[gameui.UIRoot](pf.app.Scene).Each(func(n scene.NodeHandle, c *gameui.UIRoot) {
+			if c.Visible {
+				count++
+			}
+		})
+		if count != 1 || !hudElement(t, pf.app, "Player", "1002").Visible {
+			t.Fatalf("player HUDs: %d", count)
+		}
+	}
+	checkPlayerHUD()
 	sc.SetPosition(pf.player, mathx.V2(65.5, 2.97))
 	if err := actionsOf(t, pf).Inject(0, "Move", 1); err != nil {
 		t.Fatal(err)
@@ -40,6 +54,7 @@ func TestPlatformerCavernPatrolAndReturn(t *testing.T) {
 	}
 	pf.step(5)
 	checkMusic()
+	checkPlayerHUD()
 	sc = pf.app.Scene
 	scout := sc.Find(sc.Root(), "CavernScout")
 	agent, ok := scene.Get[tiles.NavAgent2D](sc, scout)
@@ -112,6 +127,7 @@ func TestPlatformerCavernPatrolAndReturn(t *testing.T) {
 			}
 			pf.step(5)
 			checkMusic()
+			checkPlayerHUD()
 			return
 		}
 	}

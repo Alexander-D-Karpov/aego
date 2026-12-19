@@ -1,7 +1,10 @@
 package integration
 
 import (
+	"archive/zip"
 	"bytes"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -15,7 +18,87 @@ import (
 	screen "aego/modules/gameui/editor"
 	"aego/platform/input"
 	"aego/project"
+	"aego/scene"
 )
+
+func TestGameUIStationProjects(t *testing.T) {
+	check := func(t *testing.T, root string, scale float32) {
+		t.Helper()
+		p, err := project.Load(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		session, err := edit.Open(p, edit.Config{Headless: true, NoWatch: true, Logger: log.Nop(), OpenPath: "scenes/main.aescene"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer session.Close()
+		session.Step()
+		ed := session.App.Context()
+		level := ed.Docs.Find("scenes/main.aescene")
+		if level == nil {
+			t.Fatal("missing station scene")
+		}
+		pc := session.App.Play()
+		if err = pc.Start(level); err != nil {
+			t.Fatal(err)
+		}
+		sc := pc.Scene()
+		node := sc.Find(sc.Root(), "Console")
+		pc.Tick(1.0 / 60)
+		u, ok := scene.Get[gameui.UIRoot](sc, node)
+		if !ok || u.Scale != scale {
+			t.Fatalf("reopened station root %+v, want scale %g", u, scale)
+		}
+		host := gameui.Of(pc.World())
+		if host == nil || host.Inspect(node).Buttons == 0 {
+			t.Fatal("station screen did not mount")
+		}
+		if err := host.ScreenError(node); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if downloads := os.Getenv("AEGO_STATION_DOWNLOADS"); downloads != "" {
+		for _, lang := range []string{"en", "ru"} {
+			for _, variant := range []string{"original", "current"} {
+				t.Run(lang+"/"+variant, func(t *testing.T) {
+					zipFile, err := zip.OpenReader(filepath.Join(downloads, lang, variant+".zip"))
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer zipFile.Close()
+					root := t.TempDir()
+					if err := os.CopyFS(root, zipFile); err != nil {
+						t.Fatal(err)
+					}
+					scale := float32(1)
+					if variant == "current" {
+						scale = 1.125
+					}
+					check(t, root, scale)
+				})
+			}
+		}
+		return
+	}
+	src := "../../modules/gameui/res/docs/try/UIRoot"
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS(src+".assets")); err != nil {
+		t.Fatal(err)
+	}
+	code, err := os.ReadFile(src + ".aes")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(root, "scripts", "demo")
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "main.aes"), code, 0644); err != nil {
+		t.Fatal(err)
+	}
+	check(t, root, 1)
+}
 
 func TestGameUIScreenWorkingAssetInPlay(t *testing.T) {
 	root := copyExample(t, "ui-coop")

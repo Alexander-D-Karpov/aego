@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SITE_BASELINE = ROOT / 'tools/websmoke/bench-site-demo-baseline.json'
 SOURCE_SCENE_SHA256 = '6cea61e2a9b69c3dcbf80c3944ae7545e4f6874881a8131f52f6643ec667ecec'
 SITE_SCENE_SHA256 = 'f82f78d1518de6bd533af873038f9fc0792e197b457bcdb487d34fe0adfcf22b'
+HUD = platformer_bench.HUD
 
 
 class BenchmarkWorkloadsTest(unittest.TestCase):
@@ -33,24 +34,32 @@ class BenchmarkWorkloadsTest(unittest.TestCase):
             self.assertEqual(len(targets), 1, targets)
             deps = set(targets[0].split()[1:])
             self.assertTrue({'web-smoke', 'web-bench-platformer', 'web-bench-stage12',
-                             'web-platformer-fixture-test', 'web-stage12-fixture-test'} <= deps)
+                             'web-platformer-fixture-test', 'web-stage12-fixture-test', 'web-bench-legacy-site'} <= deps)
             assignments = [line for line in lines if line.startswith('ci: WEB_BENCH_BASELINE := ')]
             self.assertEqual(assignments, ['ci: WEB_BENCH_BASELINE := ' + str(SITE_BASELINE)])
+            current = SITE_BASELINE.with_name('bench-site-hud-baseline.json')
+            self.assertIn('ci: WEB_CURRENT_BASELINE := ' + str(current), lines)
 
     def test_original_baselines_and_replay_remain_pinned(self):
         self.assertEqual(platformer_bench.digest(platformer_bench.BASELINE), platformer_bench.BASELINE_SHA256)
         self.assertEqual(platformer_bench.digest(platformer_bench.REPLAY), platformer_bench.REPLAY_SHA256)
+        self.assertEqual(platformer_bench.digest(SITE_BASELINE), platformer_bench.SITE_BASELINE_SHA256)
         self.assertEqual(stage12_bench.digest(stage12_bench.BASELINE), stage12_bench.BASELINE_SHA256)
         self.assertEqual(stage12_bench.digest(stage12_bench.FIXTURE), stage12_bench.FIXTURE_SHA256)
 
     def test_site_scene_and_its_reference_are_independently_pinned(self):
         scene = (ROOT / 'examples/platformer-stable/scenes/main.aescene').read_bytes()
-        self.assertEqual(hashlib.sha256(scene).hexdigest(), SOURCE_SCENE_SHA256)
+        self.assertEqual(scene.count(HUD), 1)
+        self.assertEqual(hashlib.sha256(scene.replace(HUD, b'')).hexdigest(), SOURCE_SCENE_SHA256)
+        self.assertEqual(hashlib.sha256(scene).hexdigest(),
+                         '0cdbbab1511fdaa85b4b0a0c10051a4d299b588739472889be26e14442cf455b')
         spec = importlib.util.spec_from_file_location('site_demo_prepare', ROOT / 'tools/site_demo_prepare.py')
         prepare = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(prepare)
         prepared = prepare.close_checkpoint_gap(scene.decode('utf-8')).encode('utf-8')
-        self.assertEqual(hashlib.sha256(prepared).hexdigest(), SITE_SCENE_SHA256)
+        self.assertEqual(hashlib.sha256(prepared.replace(HUD, b'')).hexdigest(), SITE_SCENE_SHA256)
+        self.assertEqual(hashlib.sha256(prepared).hexdigest(),
+                         'bf2bfe0f40296bc602d544117be1f3b8679406fff5113fb5dce8c5ccff54c9c3')
         baseline = json.loads(SITE_BASELINE.read_text())['swiftshader']
         self.assertEqual(baseline['meta']['viewport'], '1280x720')
         self.assertEqual((baseline['meta']['warmup'], baseline['meta']['frames']), (120, 600))

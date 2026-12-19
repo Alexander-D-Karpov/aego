@@ -31,3 +31,7 @@ Everything the editor does to a project is also available from the `aego` comman
 - `aego docs export --out docs.json` writes the whole documentation registry as JSON: guides, every script function, component, field and diagnostic, and the doc comments of your own scripts. Give an agent this file instead of the website.
 - The site publishes `llms.txt`, a plain list of every page with its group and summary.
 - Diagnostics have stable codes such as `AES2050`; the Diagnostics reference explains each one and how to fix it.
+
+## A release build with a menu
+
+From the repository root run `aego check examples/ui-coop` and `aego export examples/ui-coop --release --target web --out relay-web`. Serve the whole output directory over HTTP. Change the language, read the sign and open the [controls](ref:game-screens). A referenced theme, image or font needs its source and sidecar during export. Keep the font notice with the font.

@@ -26,6 +26,7 @@ import (
 const handlerID = gameui.ID + ".screen"
 
 func Hook(r *ext.Registry) error {
+	r.Profiler(i18n.T("editor.gameui.workspace", "Game UI"), true, drawProfile)
 	if err := r.Workspace(workspace.Preset{ID: "screens", Title: i18n.Tr("editor.gameui.workspace", "Game UI"), Order: 23, Explicit: true,
 		Slots:  map[string]workspace.Slot{workspace.Scene: workspace.SlotCenter, workspace.Game: workspace.SlotCenter, workspace.Assets: workspace.SlotBrowser, workspace.Hierarchy: workspace.SlotLeft, workspace.Inspector: workspace.SlotRight, workspace.Problems: workspace.SlotBottom, workspace.Console: workspace.SlotBottom},
 		Scopes: map[string]workspace.Slot{handlerID: workspace.SlotCenter}, LeftRatio: .14, CenterRatio: .8,
@@ -103,6 +104,8 @@ func bindJournal(ed *context.Editor, d *document.AssetDocument) {
 	b.CanRedo = src.Code.CanRedo
 	b.Dirty = src.Dirty
 	b.PreviewSource = src.Code.Bytes
+	handler := d.Handler
+	b.ApplySource = func(revision uint64, data []byte) error { return applyDocument(ed, d, handler, revision, data) }
 	b.PreviewRevision = src.Code.Rev
 	b.PreviewSnapshot = func() ([]byte, uint64, error) {
 		data := src.Code.Bytes()

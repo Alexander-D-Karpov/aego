@@ -230,6 +230,10 @@ aego examples check --id LOCAL_COPY_ID --approve-origin https://example.org
 | `aego data reset <file> <path> [--row v] [--dry-run]` | удалить поле, чтобы оно бралось из базы или значения по умолчанию |
 | `aego data rows <file>` | id строк таблицы |
 | `aego data set <file> <path> <value> [--row v] [--dry-run]` | задать поле |
+| `aego locale export <file> [--format v] [--language v]` | Выгрузить таблицу текстом с учётом несохранённых правок. |
+| `aego locale get <file>` | Показать языки, сообщения, состояние переводов, зависимости и ревизию таблицы. |
+| `aego locale import <file> [--revision v] [--format v] [--text v] [--baseline v] [--dry-run]` | Посмотреть изменения переводов с --dry-run или применить проверенные изменения. |
+| `aego locale patch <file> [--revision v] [--edits v] [--dry-run]` | Изменить сообщения и языки за один шаг. Используйте op add, language, set или rename и поля key, name, domain, context, language, form, text и state. |
 | `aego material apply <file> [--tx v] [--expected v] [--dry-run]` | атомарно применяет транзакцию материала через общие с Inspector mutations и сериализацию |
 | `aego material assign <file> <node> <material> [--dry-run]` | назначает совместимый материал SpriteRenderer или Mesh2D через Mutation Service сцены |
 | `aego material create <file> <shader> [--dry-run]` | создаёт материал, наследующий значения по умолчанию из шейдера |
@@ -264,7 +268,7 @@ aego examples check --id LOCAL_COPY_ID --approve-origin https://example.org
 | `aego scene remove-node <file> <node> [--dry-run]` | удалить узел вместе с детьми |
 | `aego scene rename <file> <node> <name> [--dry-run]` | переименовать узел |
 | `aego scene reset <file> <node> <path> [--dry-run]` | сбросить поле на значение по умолчанию, часть трансформации — на единичную |
-| `aego scene run [<file>] [--frames v] [--seed v] [--watch v] [--input v] [--assert v] [--camera v] [--shot v] [--scale v]` | запустить сцену без окна и вывести журнал, хеш состояния и где побывали отслеживаемые узлы; `--input` нажимает действия, `--assert` проверяет значения, `--shot` снимает кадры |
+| `aego scene run [<file>] [--frames v] [--seed v] [--ui v] [--watch v] [--input v] [--assert v] [--camera v] [--shot v] [--scale v]` | запустить сцену без окна и вывести журнал, хеш состояния и где побывали отслеживаемые узлы; `--input` нажимает действия, `--assert` проверяет значения, `--shot` снимает кадры |
 | `aego scene set <file> <node> <path> <value> [--dry-run]` | задать поле |
 | `aego scene tree <file> [--node v]` | дерево узлов с ID, компонентами, скриптами и связями с префабами; `--node` — только поддерево узла |
 | `aego scene validate <file>` | проблемы загрузки и ссылки на узлы, которых нет в сцене |
@@ -300,6 +304,12 @@ aego examples check --id LOCAL_COPY_ID --approve-origin https://example.org
 | `aego tiles query-path <file> <node> [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--radius v] [--mask v]` | Выполнить ограниченный поиск пути A* по Tilemap2D / NavGrid2D узла |
 | `aego tiles scatter-prefabs <file> <node> [--prefab v] [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--seed v] [--rate v] [--spacing v] [--dry-run]` | Разместить экземпляры префаба по полю плотности в прямоугольной области клеток |
 | `aego tiles set-cell <file> <node> <x> <y> <tile> [--alt v] [--transform v] [--dry-run]` | Закрасить или очистить клетку (x, y) в компоненте Tilemap2D узла одним шагом Undo |
+| `aego ui create <file> [--template v] [--dry-run]` | Создать редактируемый экран из шаблона редактора. |
+| `aego ui get <file>` | Прочитать дерево, события, привязки, исходный текст и ревизию экрана. |
+| `aego ui layout <file> [--profile v]` | Рассчитать границы, порядок фокуса и элементы под указателем в заданной области. |
+| `aego ui list` | Показать экраны и таблицы переводов в индексе с ID ресурсов и ошибками импорта. |
+| `aego ui patch <file> [--revision v] [--edits v] [--dry-run]` | Применить insert, set, move и delete за один шаг. В каждой строке JSON укажите op, id, parent, position, kind, name и fields со строковыми выражениями AEGO. |
+| `aego ui save <file> [--revision v] [--dry-run]` | Сохранить открытый экран или таблицу переводов заданной ревизии. Изменения с диска CLI сохраняет при применении. |
 <!-- agent:end -->
 
 ## aego docs

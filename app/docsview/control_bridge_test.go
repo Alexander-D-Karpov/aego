@@ -311,3 +311,33 @@ func TestBatchedTryFramesPreserveGameInput(t *testing.T) {
 		t.Fatalf("player positions for identical inputs: %v versus %v", single, batched)
 	}
 }
+
+func TestControlledAdvanceRetainsEdgesAcrossStreamingBarrier(t *testing.T) {
+	a := stationTry(t)
+	if err := a.Step(3); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.setControl(true, 4); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.advanceControl(4, []string{"H"}); err != nil {
+		t.Fatal(err)
+	}
+	w := a.session.Controller().World()
+	w.Time.SetBarrier(true)
+	for range 3 {
+		a.tickSession(0)
+		if a.control.started || !a.control.waiting || a.control.Remaining != 4 {
+			t.Fatal("lost input while waiting", a.control)
+		}
+	}
+	w.Time.SetBarrier(false)
+	if err := a.Step(4); err != nil || a.control.Remaining != 0 {
+		t.Fatal(err, a.control)
+	}
+	sc := a.session.Controller().Scene()
+	buttons, err := a.observeValue(sc, sc.Find(sc.Root(), "Console"), "gameui.UIRoot", "Screen.Buttons")
+	if err != nil || buttons != 0 {
+		t.Fatal("H did not reach the scene", buttons, err)
+	}
+}

@@ -114,13 +114,25 @@ func (h *Host) useCatalog(c *i18n.GameCatalog, pref string, profile locales.Pseu
 
 // SetLanguage affects this world. Use the language setting to persist a project preference.
 func (h *Host) SetLanguage(pref string) error {
+	return h.changeLanguage(pref, h.lang.pseudo)
+}
+
+// PreviewLanguage expands literals and mirrors navigation without persisting a language setting.
+func (h *Host) PreviewLanguage(expansion int, rtl bool) error {
+	if expansion < 0 || expansion > 100 {
+		return fmt.Errorf("expansion must be between 0 and 100 percent")
+	}
+	return h.changeLanguage(h.lang.preference, locales.Pseudo{Expansion: expansion, RTL: rtl})
+}
+
+func (h *Host) changeLanguage(pref string, profile locales.Pseudo) error {
 	if h.lang.game == nil {
 		return fmt.Errorf("project has no translation table")
 	}
-	if err := h.lang.game.Change(pref, h.lang.platform, h.lang.pseudo, h.hasResource); err != nil {
+	if err := h.lang.game.Change(pref, h.lang.platform, profile, h.hasResource); err != nil {
 		return err
 	}
-	h.lang.preference = pref
+	h.lang.preference, h.lang.pseudo = pref, profile
 	h.updateLanguage()
 	h.lang.pending = true
 	return nil

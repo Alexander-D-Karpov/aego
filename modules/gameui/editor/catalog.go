@@ -98,20 +98,20 @@ func registerCatalog(r *ext.Registry, views map[*document.AssetDocument]*screenV
 }
 
 type catalogView struct {
-	ed                               *context.Editor
-	doc                              *document.AssetDocument
-	views                            map[*document.AssetDocument]*screenView
-	rev, assets                      uint64
-	table                            *locales.Prepared
-	index                            *locindex.Index
-	locations                        map[string]ids.AssetID
-	query, language, key, form, note string
-	selected, filter, format         int
-	loaded                           bool
-	problem, issue                   error
-	plan                             *locales.Plan
-	scroll, height, details          float32
-	bar, side                        widgets.ScrollState
+	ed                          *context.Editor
+	doc                         *document.AssetDocument
+	views                       map[*document.AssetDocument]*screenView
+	rev, assets                 uint64
+	table                       *locales.Prepared
+	index                       *locindex.Index
+	locations                   map[string]ids.AssetID
+	query, language, form, note string
+	selected, filter, format    int
+	loaded                      bool
+	problem, issue              error
+	plan                        *locales.Plan
+	scroll, height, details     float32
+	bar, side                   widgets.ScrollState
 }
 
 func (v *catalogView) refresh() {

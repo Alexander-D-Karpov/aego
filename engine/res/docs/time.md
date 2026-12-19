@@ -65,3 +65,7 @@ Play history records the base speed and the active hitstop tokens for each frame
 - `@pause("whenPaused")`: Update runs only while paused.
 
 FixedUpdate always follows fixed steps. `yield wait(s)` counts game seconds and stands still while paused; `yield waitUnscaled(s)` counts real seconds and keeps running while paused. `frames(n)` counts game frames, `fixed(n)` counts fixed steps.
+
+## Nested dialogs
+
+Open the [pause menu](ref:game-screens) in **examples/platformer-stable**, then press F10. Closing settings releases only the pause held by settings. Resume releases the menu's pause. A pending gameplay command runs on the next available fixed tick. Keep inventory transfers outside a paused dialog when players need immediate feedback.

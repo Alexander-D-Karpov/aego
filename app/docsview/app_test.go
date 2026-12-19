@@ -15,6 +15,7 @@ import (
 	"aego/engine/docs"
 	"aego/engine/i18n"
 	"aego/modules/camera"
+	"aego/modules/gameui"
 	"aego/platform"
 	"aego/platform/headless"
 	"aego/platform/input"
@@ -393,13 +394,12 @@ func stationTry(t *testing.T) *App {
 	return a
 }
 
-func TestStationTryPractice(t *testing.T) {
-	a := stationTry(t)
+func stationKeys(t *testing.T, a *App) func(input.Scancode) {
 	if err := a.Step(5); err != nil {
 		t.Fatal(err)
 	}
 	backend := a.e.Platform().(*headless.Platform)
-	tap := func(scan input.Scancode) {
+	return func(scan input.Scancode) {
 		t.Helper()
 		a.session.Controller().SetCapture(true, mathx.Vec2{}, mathx.Vec2{X: 500, Y: 440})
 		k := input.KeyEvent{Scan: scan}
@@ -410,6 +410,57 @@ func TestStationTryPractice(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestStationTryCallSign(t *testing.T) {
+	a := stationTry(t)
+	tap := stationKeys(t, a)
+	pc := a.session.Controller()
+	sc := pc.Scene()
+	node := sc.Find(sc.Root(), "Console")
+	field := func() gameui.ElementInfo {
+		t.Helper()
+		for _, e := range gameui.Of(pc.World()).Elements(node) {
+			if e.Name == "Call sign" {
+				return e
+			}
+		}
+		t.Fatal("missing name field")
+		return gameui.ElementInfo{}
+	}
+	tap(input.KeyI)
+	tap(input.KeyEnter)
+	tap(input.KeyUp)
+	if !field().Focus[0] {
+		t.Fatal("name not reachable from slot", field())
+	}
+	if !field().Editing {
+		tap(input.KeyEnter)
+	}
+	ev := platform.Event{Kind: platform.EvTextInput}
+	ev.TextN = uint8(copy(ev.Text[:], "РАДИО"))
+	a.e.Platform().(*headless.Platform).Push(ev)
+	if err := a.Step(2); err != nil {
+		t.Fatal(err)
+	}
+	tap(input.KeyEnter)
+	if f := field(); f.Editing || f.Text != "РАДИО" {
+		t.Fatalf("call sign commit: %+v", f)
+	}
+	if _, err := a.observeValue(sc, node, gameui.NameRoot, "Screen.Text:Call sign"); err == nil {
+		t.Fatal("field leaked to telemetry")
+	}
+	tap(input.KeyEscape)
+	tap(input.KeyI)
+	tap(input.KeyEnter)
+	if f := field(); !f.Visible || f.Text != "РАДИО" {
+		t.Fatalf("reopen: %+v", f)
+	}
+}
+
+func TestStationTryPractice(t *testing.T) {
+	a := stationTry(t)
+	tap := stationKeys(t, a)
 	check := func(counts map[string]int) {
 		t.Helper()
 		sc := a.session.Controller().Scene()

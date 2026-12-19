@@ -1,38 +1,50 @@
 ui version=1 {
   root=node("14100000000000000000000000000001")
   size=[640, 360]
+  responsive=true
+  domain="radio"
+  styles=[
+    {kind=label ink=#b3def5ff fontSize=18},
+    {kind=button fill=#17425bff ink=#e3f5ffff border=#40718eff borderWidth=1 focusColor=#ffca71ff},
+    {kind=button state=hover fill=#276284ff},
+    {kind=button state=pressed fill=#0a3350ff}
+  ]
   panel "Console" version=1 id=node("14100000000000000000000000000001") {
-    children=[node("14100000000000000000000000000002"), node("14100000000000000000000000000003"), node("14100000000000000000000000000004"), node("14100000000000000000000000000006"), node("14100000000000000000000000000007"), node("14100000000000000000000000000020"), node("14100000000000000000000000000021"),node("14100000000000000000000000000022"),node("14100000000000000000000000000071")]
+    sprite=asset("14000000000000000000000000000074") pixelArt=true imageMode=nine slice=[14,14,14,14]
+    children=[node("14100000000000000000000000000002"),node("14100000000000000000000000000023"), node("14100000000000000000000000000003"), node("14100000000000000000000000000004"), node("14100000000000000000000000000006"), node("14100000000000000000000000000007"), node("14100000000000000000000000000020"), node("14100000000000000000000000000021"),node("14100000000000000000000000000022"),node("14100000000000000000000000000024"),node("14100000000000000000000000000025"),node("14100000000000000000000000000071")]
   }
   button "Player settings" version=1 id=node("14100000000000000000000000000022") {
-    rect=[12,12,148,44] text="Profile" action="pref.open"
+    rect=[17,12,98,36] text="Profile" action="pref.open"
   }
   include "Preferences" version=1 id=node("14100000000000000000000000000071") { document=asset("14000000000000000000000000000071") }
   label "Channel" version=1 id=node("14100000000000000000000000000002") {
-    rect=[160, 96, 320, 44]
-    text="Signal Station"
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,-118,324,36] fontSize=23
+    text="Signal Station" bindings=[{source=locale path="beacon" target=text}]
+  }
+  label "Signals" version=1 id=node("14100000000000000000000000000023") {
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,-79,312,30] ink=#67dcc6ff bindings=[{source=param path="status" target=text optional=true fallback=""}]
   }
   button "Switch" version=1 id=node("14100000000000000000000000000003") {
-    rect=[188, 216, 124, 42]
+    anchors=[0.5,0.5,0.5,0.5] pivot=[1,0] rect=[-8,36,124,42] initialFocus=true
     text="Left"
     action="left"
   }
   button "Switch" version=1 id=node("14100000000000000000000000000004") {
-    rect=[328, 216, 124, 42]
+    anchors=[0.5,0.5,0.5,0.5] rect=[8,36,124,42]
     text="Right"
     action="right"
   }
   button "Open station panel" version=1 id=node("14100000000000000000000000000006") {
-    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,92,264,36] text="Station settings" target=node("14100000000000000000000000000007") tooltip="Choose a band and transfer a cell"
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,92,264,36] text="Station settings" target=node("14100000000000000000000000000007") tooltip="Pause and choose a frequency"
   }
   dialog "Station" version=1 id=node("14100000000000000000000000000007") {
-    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0.5] rect=[0,0,300,306] fill=#12283fff border=#53809aff borderWidth=1 children=[node("14100000000000000000000000000008"), node("14100000000000000000000000000009"), node("14100000000000000000000000000010"), node("14100000000000000000000000000011"), node("14100000000000000000000000000012"), node("14100000000000000000000000000013"), node("14100000000000000000000000000014"), node("14100000000000000000000000000015"), node("14100000000000000000000000000016"), node("14100000000000000000000000000017"), node("14100000000000000000000000000018"), node("14100000000000000000000000000019")]
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0.5] menu=true pause=true rect=[0,0,300,196] fill=#12283fff border=#53809aff borderWidth=1 children=[node("14100000000000000000000000000008"), node("14100000000000000000000000000009"), node("14100000000000000000000000000010"), node("14100000000000000000000000000011"), node("14100000000000000000000000000012"), node("14100000000000000000000000000019")]
   }
-  label "Heading" version=1 id=node("14100000000000000000000000000008") {
-    rect=[16,10,268,32] text="Station settings" fontSize=19
+  tabs "Heading" version=1 id=node("14100000000000000000000000000008") {
+    rect=[16,10,268,32] options=[{id="fm" label="Receiver"},{id="am" label="Repeater"}] action="mode" focusDown=node("14100000000000000000000000000009")
   }
   dropdown "Band" version=1 id=node("14100000000000000000000000000009") {
-    rect=[16,50,126,36] options=[{id="fm" label="FM 90.5"},{id="am" label="AM 810"},{id="sw" label="SW 12.2"}] initialFocus=true action="tune"
+    rect=[16,50,126,36] options=[{id="fm" label="FM 90.5"},{id="am" label="AM 810"},{id="sw" label="SW 12.2"}] initialFocus=true action="tune" focusDown=node("14100000000000000000000000000012") focusUp=node("14100000000000000000000000000008")
   }
   checkbox "Boost" version=1 id=node("14100000000000000000000000000010") {
     rect=[152,50,132,36] text="Boost" checked=true action="boost"
@@ -43,26 +55,35 @@ ui version=1 {
   slider "Power" version=1 id=node("14100000000000000000000000000012") {
     rect=[98,94,186,36] range=[0,100] step=5 value=40 action="power"
   }
+  button "Inventory" version=1 id=node("14100000000000000000000000000024") {
+    anchors=[1,0,1,0] pivot=[1,0] rect=[-17,12,98,36] text="Kit" target=node("14100000000000000000000000000025")
+  }
+  dialog "Equipment" version=1 id=node("14100000000000000000000000000025") {
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0.5] rect=[0,0,300,204] fill=#12283fff border=#53809aff borderWidth=1 children=[node("14100000000000000000000000000013"),node("14100000000000000000000000000014"),node("14100000000000000000000000000015"),node("14100000000000000000000000000016"),node("14100000000000000000000000000017"),node("14100000000000000000000000000018"),node("14100000000000000000000000000026")]
+  }
+  button "Close kit" version=1 id=node("14100000000000000000000000000026") {
+    rect=[16,158,268,32] text="Back" close=true
+  }
   textInput "Call sign" version=1 id=node("14100000000000000000000000000013") {
-    rect=[16,138,268,34] placeholder="Call sign" validator=required maxLength=20 action="name"
+    rect=[16,16,268,34] placeholder="Call sign" validator=required maxLength=20 action="name"
   }
   label "Instructions" version=1 id=node("14100000000000000000000000000014") {
-    rect=[16,178,268,26] fontSize=14 text="Select a cell and a free socket"
+    rect=[16,64,268,26] fontSize=14 text="Select a cell and a free socket"
   }
   slot "Source" version=1 id=node("14100000000000000000000000000015") {
-    rect=[16,208,83,34] item="Cell" itemType="power" text="Spare" accept="power" action="dock"
+    rect=[16,100,83,34] initialFocus=true item="Cell" itemType="power" text="Spare" accept="power" action="dock"
   }
   slot "Socket" version=1 id=node("14100000000000000000000000000016") {
-    rect=[108,208,84,34] text="Socket" accept="power" action="dock"
+    rect=[108,100,84,34] text="Socket" accept="power" action="dock"
   }
   slot "Aerial" version=1 id=node("14100000000000000000000000000017") {
-    rect=[201,208,83,34] text="Aerial" accept="wire" tooltip="Needs a cable"
+    rect=[201,100,83,34] text="Aerial" item="Wire" itemType="wire" accept="wire" tooltip="Needs a cable"
   }
   separator "Divider" version=1 id=node("14100000000000000000000000000018") {
-    rect=[16,252,268,1] fill=#38506aff
+    rect=[16,146,268,1] fill=#38506aff
   }
   button "Close" version=1 id=node("14100000000000000000000000000019") {
-    rect=[16,262,268,32] text="Back" close=true
+    rect=[16,146,268,32] text="Back" close=true
   }
   progress "Hull" version=1 id=node("14100000000000000000000000000020") {
     anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0] rect=[0,-146,150,5]

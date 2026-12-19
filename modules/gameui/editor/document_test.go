@@ -1,6 +1,7 @@
 package editor
 
 import (
+	presetsrc "aego/modules/gameui/authoring"
 	"bytes"
 	"os"
 	"testing"
@@ -25,7 +26,7 @@ func TestScreenDocumentLifecycle(t *testing.T) {
 	if err := r.Run("gameui", Hook); err != nil {
 		t.Fatal(err)
 	}
-	before, err := starter()
+	before, err := presetsrc.Preset(0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +117,7 @@ func TestScreenDocumentLifecycle(t *testing.T) {
 
 func TestScreenPresets(t *testing.T) {
 	for i := range 8 {
-		data, err := screenPreset(i)
+		data, err := presetsrc.Preset(i)
 		if err != nil {
 			t.Fatal(i, err)
 		}
@@ -124,7 +125,7 @@ func TestScreenPresets(t *testing.T) {
 		if err != nil {
 			t.Fatal(i, err)
 		}
-		again, err := screenPreset(i)
+		again, err := presetsrc.Preset(i)
 		if err != nil || bytes.Equal(data, again) || len(a.Dependencies) != 0 {
 			t.Fatal("reused identity or required dependency", i)
 		}

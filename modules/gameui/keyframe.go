@@ -15,6 +15,7 @@ import (
 type screenKey struct {
 	original     slot
 	owner, model ids.NodeID
+	margins      [4]float32
 	generation   uint64
 	document     ids.AssetID
 	params       map[string]scalar
@@ -95,6 +96,7 @@ func (h *Host) Capture(reuse rewind.Key) rewind.Key {
 		sk := &k.roots[n]
 		n++
 		sk.original, sk.owner, sk.document, sk.generation = key, s.id, s.mounted, s.generation
+		sk.margins = s.margins
 		sk.model, sk.params = s.target.ID, maps.Clone(s.values)
 		for name, v := range sk.params {
 			k.bytes += len(name) + len(v.text) + int(unsafe.Sizeof(v)) + 32
@@ -219,6 +221,8 @@ func (h *Host) AfterRestore() {
 		s.generation = sk.generation
 		s.target = scene.NodeRef{ID: sk.model}
 		s.values = maps.Clone(sk.params)
+		s.margins = sk.margins
+		s.layoutDirty = true
 		s.modals = append(s.modals[:0], sk.modals...)
 		for j := range sk.controls {
 			c := &sk.controls[j]

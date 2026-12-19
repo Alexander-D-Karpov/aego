@@ -73,3 +73,7 @@ Read through a `Key` in frame code; it does not allocate.
 - Camera shake multiplies its strength by `accessibility.screenShake`.
 - With `accessibility.reducedMotion` on, cameras, particles and transitions cut large or fast motion.
 - A quality option registers `Presets` per preset name; `display.preset` sets them, and a manual change makes the preset Custom.
+
+## Settings inside a scene
+
+Include **Player settings** in a [game screen](ref:game-screens). F10 opens that document when available. The profile stores the language, accessibility and control bindings separately from game saves. To try an occupied binding, select another action's key and review the conflict. Revert discards the draft.

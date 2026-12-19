@@ -271,6 +271,13 @@ scene version=1 {
       noTransform=false
       noEnabled=false
     }
+    component "gameui.UIRoot" version=1 {
+      document=asset("14a1000000000000000000000000ff02")
+      player=-1
+      order=1
+      visible=true
+      scale=1
+    }
     component "engine.Script" version=1 {
       script "mygame.player.PlayerController" enabled=true {
         EnemyA=node("c0000000000000000000000000000004")

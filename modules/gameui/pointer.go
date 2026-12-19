@@ -198,7 +198,7 @@ func (h *Host) scroll(s *screen, j int, delta mathx.Vec2) bool {
 		if offset != w.Scroll {
 			s.state[j].scroll = offset
 			s.layoutDirty = true
-			h.layout(h.surface.Width, h.surface.Height)
+			h.arrange(h.surface.Width, h.surface.Height, s)
 			return true
 		}
 	}

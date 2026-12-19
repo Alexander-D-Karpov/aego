@@ -288,3 +288,7 @@ title: Go
 `Service` has `Active`, `BlendTo`, `Release`, `Shake`, `Trauma`, `Logical`, `Render`, `View` and `Snap`, all keyed by output name; `""` is the main output.
 
 The module publishes the `camera2d.adjust` contract; `render2d.cameras` asks it to adjust the view of every Camera 2D. The system `camera.update` (PostUpdate, also while paused) picks cameras, advances blends and zones and fades trauma; follow and the final pose are computed when the view is built, once per output and frame. A module can scale the shake by providing `camera2d.accessibility` with the IDs of its settings.
+
+## A camera for each player
+
+Open **examples/ui-coop** and inspect the two camera brains. Output `seat0` follows the first seat, `seat1` the second. Keep the shared camera on the default output. Switch the viewport layout and check that each [personal HUD](ref:game-screens) stays inside its owner's view. Player numbers start at zero.

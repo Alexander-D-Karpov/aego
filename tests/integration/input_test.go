@@ -214,7 +214,12 @@ func TestPlatformerPauseOpensSettings(t *testing.T) {
 		pf.step(1)
 	}
 	press("Pause")
-	if !view.Opened() || !w.Time.Paused() || !slices.Contains(s.Contexts(), settingsmod.ContextView) {
+	if view.Opened() || !hudElement(t, pf.app, "Player", "1012").Focus[0] || !w.Time.Paused() {
+		t.Fatalf("Pause must open the menu with Resume focused, paused %v", w.Time.Paused())
+	}
+	tick0 := w.Time.Tick()
+	press(settingsmod.ActionToggle)
+	if !view.InDocument() || !view.Opened() || !w.Time.Paused() || !slices.Contains(s.Contexts(), settingsmod.ContextView) {
 		t.Fatalf("open %v paused %v stack %v", view.Opened(), w.Time.Paused(), s.Contexts())
 	}
 	tick := w.Time.Tick()
@@ -223,8 +228,12 @@ func TestPlatformerPauseOpensSettings(t *testing.T) {
 		t.Fatal("fixed steps ran with the settings screen open")
 	}
 	press(settingsmod.ActionToggle)
+	if view.Opened() || !w.Time.Paused() || w.Time.Tick() != tick0 {
+		t.Fatalf("toggle did not return to pause: open %v paused %v", view.Opened(), w.Time.Paused())
+	}
+	press("Pause")
 	if view.Opened() || w.Time.Paused() {
-		t.Fatalf("toggle did not close the screen: open %v paused %v", view.Opened(), w.Time.Paused())
+		t.Fatal("second Pause did not resume gameplay")
 	}
 	pf.noFaults(t)
 }

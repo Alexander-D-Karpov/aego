@@ -35,6 +35,35 @@ import (
 // observeValue reads actual runtime state; it does not execute an action or manufacture a result for the contract harness.
 func (a *App) observeValue(sc *scene.Scene, node scene.NodeHandle, component, field string) (any, error) {
 	w := a.session.Controller().World()
+	if prefix, id, ok := strings.Cut(field, ":"); ok && strings.HasPrefix(prefix, "Screen.") {
+		host := gameui.Of(w)
+		placed := host.Placement(host.Find(host.Root(node), id))
+		for _, el := range host.Elements(node) {
+			if el.Placement != placed {
+				continue
+			}
+			switch prefix {
+			case "Screen.Text":
+				if el.Role == "textInput" {
+					return nil, fmt.Errorf("private text field")
+				}
+				return el.Text, nil
+			case "Screen.Item":
+				return el.Item, nil
+			case "Screen.Open":
+				return el.Open, nil
+			case "Screen.Focus":
+				return el.Focus[0], nil
+			case "Screen.Selection":
+				return el.Selection, nil
+			case "Screen.Value":
+				return el.Value, nil
+			case "Screen.Width":
+				return el.Bounds.W, nil
+			}
+		}
+		return nil, fmt.Errorf("unavailable UI observable %s", field)
+	}
 	if name, ok := strings.CutPrefix(field, "Parameter:"); ok {
 		td, registered := sc.Registry().ByName(component)
 		if !registered {
@@ -168,6 +197,26 @@ func (a *App) observeValue(sc *scene.Scene, node scene.NodeHandle, component, fi
 				}
 			}
 		}
+	case "Screen.Overflow":
+		for _, issue := range gameui.Of(w).AuditText(node) {
+			if issue.Reason == "overflow" {
+				return true, nil
+			}
+		}
+		return false, nil
+	case "Screen.SafeWidth":
+		v := gameui.Of(w).Inspect(node)
+		if v.Canvas.W <= 0 {
+			return 0, nil
+		}
+		return int(math.Round(100 * float64(v.Safe.W/v.Canvas.W))), nil
+	case "Screen.Language":
+		return gameui.Of(w).Language(), nil
+	case "Screen.Caption":
+		_, active := gameui.Of(w).ActiveCaption(-1)
+		return active, nil
+	case "Screen.Paused":
+		return w.Time.Paused(), nil
 	case "Screen.Buttons":
 		return gameui.Of(w).Inspect(node).Buttons, nil
 	case "Screen.Front":

@@ -1,0 +1,209 @@
+{
+  "Version": 1,
+  "Default": "en",
+  "Languages": [
+    {
+      "Tag": "en"
+    },
+    {
+      "Tag": "ru"
+    }
+  ],
+  "Entries": [
+    {
+      "ID": "14a10000000000000000000000000001",
+      "Domain": "foundry",
+      "Name": "kills",
+      "Params": [
+        {
+          "Name": "n",
+          "Type": "number"
+        }
+      ],
+      "Count": "n",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "one": "{n} foe down",
+            "other": "{n} foes down"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "one": "Побеждён {n} враг",
+            "few": "Побеждено {n} врага",
+            "many": "Побеждено {n} врагов",
+            "other": "Побеждено {n} врага"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14a10000000000000000000000000002",
+      "Domain": "foundry",
+      "Name": "pause",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Paused"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Пауза"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14a10000000000000000000000000003",
+      "Domain": "foundry",
+      "Name": "resume",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Resume"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Продолжить"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14a10000000000000000000000000004",
+      "Domain": "foundry",
+      "Name": "settings",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Settings & controls"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Настройки и управление"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14a10000000000000000000000000005",
+      "Domain": "foundry",
+      "Name": "jump",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Jump"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Прыжок"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14a10000000000000000000000000006",
+      "Domain": "foundry",
+      "Name": "attack",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Attack"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Удар"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14a10000000000000000000000000007",
+      "Domain": "foundry",
+      "Name": "loaded",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Quick save loaded"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Сохранение загружено"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14a10000000000000000000000000008",
+      "Domain": "foundry",
+      "Name": "hurt",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Hit!"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Урон!"
+          }
+        }
+      }
+    }
+  ]
+}

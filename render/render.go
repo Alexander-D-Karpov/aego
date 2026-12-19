@@ -684,3 +684,11 @@ func (r *Renderer) Close() {
 
 // Stats returns the current (or most recently completed) render frame counters.
 func (r *Renderer) Stats() Stats { return r.stats }
+
+// SubmissionCounts samples the current frame around a synchronous group of views.
+func (r *Renderer) SubmissionCounts() (batches, draws uint32) {
+	if r.frame == nil {
+		return r.stats.Batches, 0
+	}
+	return r.stats.Batches, r.frame.Stats().DrawCalls
+}

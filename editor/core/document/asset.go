@@ -79,6 +79,7 @@ type AssetBinding struct {
 	PendingRecovery func() bool
 	PreviewRevision func() uint64
 	PreviewSource   func() []byte
+	ApplySource     func(revision uint64, data []byte) error
 	// PreviewSnapshot captures immutable bytes; PreviewCurrent guards publication.
 	PreviewSnapshot func() ([]byte, uint64, error)
 	PreviewCurrent  func(uint64) bool

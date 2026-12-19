@@ -1040,8 +1040,24 @@ scene version=1 {
       rotation=0
       scale=[1, 1]
     }
+    component "gameui.UIRoot" version=1 {
+      document=asset("14a2000000000000000000000000ff02")
+      player=-1
+      order=1
+      visible=true
+      scale=1
+    }
+    component "save.Persist" version=1 {
+      noTransform=true
+      noEnabled=true
+    }
     component "engine.Script" version=1 {
       script "topdown.hud.Coins" enabled=true {
+        Hero=node("70d00000000000000000000000000010")
+        West=node("70d0000000000000000000000000c001")
+        North=node("70d0000000000000000000000000c002")
+        East=node("70d0000000000000000000000000c003")
+        Relay=node("70d0000000000000000000000000c004")
         C1=node("70d00000000000000000000000000040")
         C2=node("70d00000000000000000000000000041")
         C3=node("70d00000000000000000000000000042")

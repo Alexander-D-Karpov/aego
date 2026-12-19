@@ -1,0 +1,109 @@
+{
+  "Version": 1,
+  "Default": "en",
+  "Languages": [
+    {
+      "Tag": "en"
+    },
+    {
+      "Tag": "ru"
+    }
+  ],
+  "Entries": [
+    {
+      "ID": "14f20000000000000000000000000001",
+      "Domain": "radio",
+      "Name": "signals",
+      "Params": [
+        {
+          "Name": "n",
+          "Type": "number"
+        }
+      ],
+      "Count": "n",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "one": "{n} signal",
+            "other": "{n} signals"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "one": "{n} сигнал",
+            "few": "{n} сигнала",
+            "many": "{n} сигналов",
+            "other": "{n} сигнала"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f20000000000000000000000000002",
+      "Domain": "radio",
+      "Name": "beacon",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Signal Station"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Радиостанция"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f20000000000000000000000000003",
+      "Domain": "radio",
+      "Name": "channel",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Emergency broadcast in progress"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f20000000000000000000000000004",
+      "Domain": "radio",
+      "Name": "relay",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Backup antenna ready"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Резервная антенна готова"
+          }
+        }
+      }
+    }
+  ]
+}

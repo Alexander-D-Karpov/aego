@@ -76,6 +76,7 @@ func catalog() []*Command {
 	out = append(out, textureCommands()...)
 	out = append(out, artCommands()...)
 	out = append(out, tilesCommands()...)
+	out = append(out, interfaceCommands()...)
 	out = append(out, schemaCommands()...)
 	out = append(out, projectCommands()...)
 	out = append(out, scriptCommands()...)

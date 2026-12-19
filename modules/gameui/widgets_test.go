@@ -11,6 +11,7 @@ import (
 	"aego/core/mathx"
 	"aego/format/uidoc"
 	raw "aego/platform/input"
+	"aego/schema"
 	"aego/ui/draw"
 )
 
@@ -87,6 +88,9 @@ func TestVirtualRowsRebindByKey(t *testing.T) {
 		h.list.Reset()
 		h.paint(k, s)
 		w := &s.state[1]
+		if p := h.Profile(); p.Rows != 8 || p.RowCapacity != 8 || p.RowsCreated != 8 {
+			t.Fatalf("%d choices: visible %d, retained %d, created %d", n, p.Rows, p.RowCapacity, p.RowsCreated)
+		}
 		if len(w.rows) != 8 || w.first != n-8 || w.selected().Key != strconv.Itoa(n) {
 			t.Fatal(n, w.first, len(w.rows), w.selected())
 		}
@@ -242,5 +246,34 @@ func TestRestoringInventoryInvalidatesOldTransfer(t *testing.T) {
 	h.dispatch()
 	if s.state[1].item != "core" || s.state[2].item != "adapter" || !h.SetSlot(dest, "", "") || len(h.pending) != 0 {
 		t.Fatal("restoring a slot applied a stale transfer or emitted a command")
+	}
+}
+
+func TestFocusSurvivesMessageReflow(t *testing.T) {
+	source := controlSource(
+		"label height=auto min=[0,180] text=\"Profile\"",
+		"label height=auto min=[0,80] text=\"Changes pending\" bindings=[{source=param path=dirty target=visible optional=true fallback=false}]",
+		"button height=auto min=[0,48] width=fill text=\"Post-processing\"",
+		"button height=auto min=[0,48] width=fill text=\"Reset\"")
+	h, k, s := controls(t, strings.Replace(source, "{children=", "{flow=column overflow=scroll children=", 1))
+	check := s.at(k, 3)
+	h.inputs[0].focus = check
+	if !h.usable(0, check, true) {
+		t.Fatal("unreachable checkbox", s.boxes[3])
+	}
+	if err := h.SetParameter(s.reference(0), "dirty", schema.Bool(true)); err != nil {
+		t.Fatal(err)
+	}
+	h.BeginInput(h.surface)
+	h.Route(0, true, 0, &raw.State{}, &testInput{})
+	if h.inputs[0].focus != check || !h.usable(0, check, true) {
+		t.Fatalf("message moved focus to %d, control %+v", h.inputs[0].focus.index, s.boxes[3])
+	}
+	h.sendTest(inputactions.Next)
+	if h.inputs[0].focus != s.at(k, 4) {
+		t.Fatal("next did not reveal Reset")
+	}
+	if !h.scroll(s, 0, mathx.V2(0, -200)) || s.boxes[0].Scroll.Y != 0 {
+		t.Fatal("wheel must still scroll away from focus")
 	}
 }

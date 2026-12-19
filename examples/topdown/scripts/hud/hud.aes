@@ -1,12 +1,17 @@
 package hud
 
 import (
-	"aego/camera"
-	"aego/debug"
+	"aego/input"
+	"aego/ui"
 )
 
-// Coins counts the collected coins and writes the count in the corner of the view.
 script Coins {
+	@export var Hero NodeRef
+	@export var West NodeRef
+	@export var North NodeRef
+	@export var East NodeRef
+	@export var Relay NodeRef
+
 	@export
 	var C1 NodeRef
 
@@ -19,7 +24,11 @@ script Coins {
 	@export
 	var C4 NodeRef
 
-	var coins int
+	@persist var coins int
+	var lastCoins int = -1
+	var lastRegion string
+	var lastLanguage string
+	var hideObjective bool
 	var k1 Connection
 	var k2 Connection
 	var k3 Connection
@@ -36,8 +45,39 @@ script Coins {
 		coins++
 	}
 
+	func inside(area NodeRef) bool {
+		p := Hero.WorldPosition() - area.WorldPosition()
+		b := area.Get<StreamingArea2D>().Bounds
+		return p.X >= b.X && p.Y >= b.Y && p.X < b.X + b.W && p.Y < b.Y + b.H
+	}
+
+	func district() string {
+		if inside(West) { return "district.west" }
+		if inside(North) { return "district.north" }
+		if inside(East) { return "district.east" }
+		if inside(Relay) { return "district.relay" }
+		return "district.center"
+	}
+
 	func Update(dt float) {
-		p := camera.LogicalPose().Position
-		debug.Text(Vec2{p.X - 12, p.Y - 6.5}, "coins " + string(coins) + " / 4", Color{1, 0.85, 0.2, 1})
+		if input.Pressed("Objective") {
+			hideObjective = !hideObjective
+			lastCoins = -1
+		}
+		region := district()
+		language := ui.Language()
+		if region != lastRegion || language != lastLanguage {
+			ui.SetText(ui.Open(node), "region", ui.Translate(region))
+			lastRegion = region
+		}
+		if coins != lastCoins || language != lastLanguage {
+			ui.SetText(ui.Open(node), "total", ui.Translate("district.coins") + "   " + string(coins) + " / 4")
+			text := ui.Translate("district.objective")
+			if coins >= 4 { text = ui.Translate("district.done") }
+			if hideObjective { text = "" }
+			ui.SetText(ui.Open(node), "objective", text)
+			lastCoins = coins
+		}
+		lastLanguage = language
 	}
 }

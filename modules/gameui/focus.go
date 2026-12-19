@@ -80,7 +80,7 @@ func (h *Host) candidate(reveal bool, key slot, s *screen, i int) target {
 		return s.at(key, i)
 	}
 	if s.bring(i) {
-		h.layout(h.surface.Width, h.surface.Height)
+		h.arrange(h.surface.Width, h.surface.Height, s)
 	}
 	if !s.eligible(i, true) {
 		return target{}

@@ -9,6 +9,7 @@ import (
 	"aego/math"
 	"aego/save"
 	"aego/settings"
+	"aego/ui"
 	"mygame/enemy"
 )
 
@@ -52,6 +53,12 @@ script PlayerController {
 	var hit int
 	var motionPhase float
 	var stompBouncing bool
+	var notice float
+	var message string
+	var lastHint string
+	var lastAction string
+	var lastCount int = -1
+	var lastLanguage string
 
 	func Ready() {
 		watch(EnemyA)
@@ -119,6 +126,8 @@ script PlayerController {
 
 	func OnDamaged(amount int, source NodeRef) {
 		audio.PlayEvent(HitSound)
+		message = "foundry.hurt"
+		notice = 0.7
 		node.Get<Animator>().SetTrigger("Hurt")
 	}
 
@@ -195,9 +204,41 @@ script PlayerController {
 		if input.Pressed("QuickLoad") && save.Exists("quick") {
 			save.Load("quick")
 		}
-		if input.Pressed("Pause") {
-			settings.OpenView()
+		refreshHUD(dt)
+	}
+
+	func OnLoad() {
+		message = "foundry.loaded"
+		notice = 2.5
+		lastCount = -1
+		lastHint = ""
+	}
+
+	func refreshHUD(dt float) {
+		count := save.GlobalInt("kills", kills)
+		language := ui.Language()
+		if count != lastCount || language != lastLanguage {
+			ui.SetText(ui.Open(node), "defeated", ui.CountText("foundry.kills", "n", count))
+			lastCount = count
 		}
+		action := "Jump"
+		key := "foundry.jump"
+		if !node.Get<Motion2D>().Grounded {
+			action = "Attack"
+			key = "foundry.attack"
+		}
+		glyph := input.Glyph(action)
+		if glyph != lastHint || action != lastAction || language != lastLanguage {
+			ui.SetText(ui.Open(node), "hint", glyph + "    " + ui.Translate(key))
+			lastHint = glyph
+			lastAction = action
+		}
+		if notice > 0 {
+			ui.SetText(ui.Open(node), "receipt", ui.Translate(message))
+			notice -= dt
+			if notice <= 0 { ui.SetText(ui.Open(node), "receipt", "") }
+		}
+		lastLanguage = language
 	}
 
 	func OnSettingChanged(id string) {

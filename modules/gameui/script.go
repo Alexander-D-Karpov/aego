@@ -32,6 +32,15 @@ func installScript(m *bind.Module) {
 	}, bind.Params("element", "player"), bind.Doc("Focus reveals an enabled control for its player. A modal outside that control blocks the request."))
 	bind.Func1(m, "Close", func(c *bind.Ctx, e ElementRef) bool { return Of(c.World).CloseScreen(e) }, bind.Params("element"), bind.Doc("Close hides the owning screen and invalidates its element handles."))
 	bind.Func2(m, "Attach", func(c *bind.Ctx, e ElementRef, n scene.NodeHandle) bool { return Of(c.World).AttachModel(e, n) }, bind.Params("element", "model"), bind.Doc("Attach reads component and script bindings from a scene node. The default is the UI Root owner."))
+	bind.Func5(m, "SetMargins", func(c *bind.Ctx, root ElementRef, left, top, right, bottom float32) bool {
+		return Of(c.World).SetMargins(root, left, top, right, bottom)
+	}, bind.Params("element", "left", "top", "right", "bottom"), bind.Doc("SetMargins reserves fractions of the owning screen’s safe area. Each pair of opposite margins must sum to less than one."))
+	bind.Proc3(m, "PreviewAccess", func(c *bind.Ctx, contrast, reduce, captions bool) {
+		h := Of(c.World)
+		h.SetHighContrast(contrast)
+		h.SetReducedMotion(reduce)
+		h.EnableCaptions(captions, captions)
+	}, bind.Params("contrast", "reducedMotion", "captions"), bind.Doc("PreviewAccess tries contrast, reduced motion and captions in this world without saving the profile."))
 	bind.Func3(m, "SetSlot", func(c *bind.Ctx, e ElementRef, item, kind string) bool { return Of(c.World).SetSlot(e, item, kind) }, bind.Params("slot", "item", "kind"), bind.Doc("SetSlot restores a compatible item without triggering a drop. Clear a slot with two empty strings."))
 	bind.Func3(m, "SetText", func(c *bind.Ctx, e ElementRef, k, v string) bool {
 		return Of(c.World).SetText(e, k, v) == nil

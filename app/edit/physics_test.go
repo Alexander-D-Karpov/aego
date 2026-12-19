@@ -179,7 +179,7 @@ func TestProfilerSectionsFollowPlay(t *testing.T) {
 		s.Step()
 	}
 	drawPanel(s, prof)
-	expectSections(t, prof.Sections(), "Frame", "Materials and shaders", "Memory", "Game", "Scripts", "Lighting", "Physics", "Audio", "Camera", "Gameplay", "Particles")
+	expectSections(t, prof.Sections(), "Frame", "Materials and shaders", "Memory", "Game", "Scripts", "Lighting", "Physics", "Audio", "Camera", "Gameplay", "Particles", "Game UI")
 	if _, err := ctx.Docs.Open("scenes/other.aescene"); err != nil {
 		t.Fatal(err)
 	}

@@ -119,9 +119,16 @@ func (b *builder) writeTryExamples() error {
 			return fmt.Errorf("%s reserves EXAMPLE-NOTICE.txt", identity)
 		}
 		files["EXAMPLE-NOTICE.txt"] = []byte(notice)
+		compat := remoteexample.Compatibility{Min: "0.13.0", MaxExclusive: "0.15.0"}
+		for file := range files {
+			switch strings.ToLower(filepath.Ext(file)) {
+			case ".aeui", ".aeloc", ".aefamily":
+				compat.Min = "0.14.0"
+			}
+		}
 		m := remoteexample.Manifest{
 			Format: remoteexample.FormatVersion, ExampleID: name, Version: version,
-			Engine:     remoteexample.Compatibility{Min: "0.13.0", MaxExclusive: "0.14.0"},
+			Engine:     compat,
 			EntryScene: s.EntryScene, Modules: s.Modules, AssetRefs: s.AssetRefs,
 			Archive: remoteexample.Archive{URL: archiveURL}, Origin: origin, License: license,
 		}

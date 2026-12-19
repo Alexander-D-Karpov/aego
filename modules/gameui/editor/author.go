@@ -23,7 +23,6 @@ type dragState struct {
 	start          mathx.Vec2
 	rev            uint64
 	originals      map[elementID]uidoc.FrameEdit
-	target         elementID
 	guideX, guideY float32
 }
 type authoring struct {

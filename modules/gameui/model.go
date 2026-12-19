@@ -60,6 +60,7 @@ type source struct {
 	owner, field     string
 	component        schema.TypeID
 	fd               *schema.FieldDescriptor
+	readback         schema.Value
 	node             scene.NodeHandle
 	ref              scriptfields.Ref
 	setting          settings.Key
@@ -199,9 +200,9 @@ func (h *Host) readSource(s *screen, r *source) scalar {
 				r.readonly = r.fd.Flags.Has(schema.FlagReadOnly) || r.fd.Set == nil
 			}
 			if p, ok := h.scene.GetByType(n, r.component); ok {
-				var v schema.Value
-				r.fd.Get(p, &v)
-				return convert(v)
+				r.readback = schema.Value{}
+				r.fd.Get(p, &r.readback)
+				return convert(r.readback)
 			}
 			return scalar{}
 		}
@@ -252,6 +253,10 @@ func (h *Host) poll(s *screen, r *source) {
 }
 
 func (h *Host) flushModel(s *screen) {
+	timing := &h.profile.Timing
+	if timing.Enabled && len(s.readers) > 0 {
+		defer timing.end(timing.begin(), &timing.Bind)
+	}
 	for i := range s.readers {
 		h.poll(s, &s.readers[i])
 	}
@@ -278,6 +283,7 @@ func (h *Host) flushModel(s *screen) {
 		p.seen = r.revision
 		val := r.current
 		b := &p.spec
+		previous := p.issue
 		p.issue = ""
 		fallback := val.kind == schema.KindInvalid
 		if fallback {
@@ -304,8 +310,18 @@ func (h *Host) flushModel(s *screen) {
 		if !s.project(p, val, fallback) {
 			p.issue = fmt.Sprintf("%s (%s) cannot supply %s", b.Path, val.kind, b.Target)
 		}
+		h.profile.Bindings++
+		h.profile.Element = s.template.Items[p.index].Element.ID
+		if p.issue != "" && p.issue != previous && !fallback {
+			h.report(s, h.profile.Element, p.issue)
+		}
 		p.done = b.Mode == "once" && !fallback && p.issue == ""
-		s.layoutDirty = true
+		switch b.Target {
+		case "min", "max", "value", "checked":
+			// Numeric fills and check marks use the existing box at paint time.
+		default:
+			s.layoutDirty = true
+		}
 	}
 }
 

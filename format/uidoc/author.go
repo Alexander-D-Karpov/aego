@@ -27,11 +27,18 @@ func nums(ns ...float32) aetext.Value {
 }
 
 func (d *Document) Insert(parent ElementID, position int, kind string, rect mathx.Rect, init func(*aetext.Node)) (*Document, ElementID, error) {
+	return d.InsertWithID(ids.NewNodeID(), parent, position, kind, rect, init)
+}
+
+// InsertWithID keeps the same element identity through dry-run, approval and history.
+func (d *Document) InsertWithID(id, parent ElementID, position int, kind string, rect mathx.Rect, init func(*aetext.Node)) (*Document, ElementID, error) {
+	if _, ok := d.Lookup(id); id.IsZero() || ok {
+		return nil, ElementID{}, fmt.Errorf("empty or duplicate element ID %s", id)
+	}
 	if _, ok := Describe(kind); !ok {
 		return nil, ElementID{}, fmt.Errorf("unknown control %q", kind)
 	}
 	n := d.Source()
-	id := ids.NewNodeID()
 	if err := d.attach(n, parent, id, position); err != nil {
 		return nil, ElementID{}, err
 	}

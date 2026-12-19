@@ -377,6 +377,62 @@ async function downloadEditedProject() {
     console.log("Current project download contains the edited Inspector document");
 }
 
+async function stationProjects() {
+    const viewport = page.viewportSize();
+    try {
+        for (const lang of ["", "/ru"]) {
+            await page.setViewportSize(lang ? {width: 390, height: 830} : viewport);
+            await startTry(lang + "/ref/gameui.UIRoot.html");
+            const block = page.locator(".try").first();
+            const data = await block.evaluate(b => ({
+                scene: b.dataset.scene, entry: b.dataset.exampleEntry,
+                manifest: new URL(b.dataset.exampleManifest, location.href).pathname,
+                open: b.querySelector(".try-open").href,
+                overflow: b.scrollWidth > b.clientWidth + 1,
+            }));
+            const link = new URL(data.open);
+            const manifest = new URL(link.searchParams.get("manifest"));
+            if (link.protocol !== "aego:" || link.hostname !== "example" || manifest.protocol !== "https:" ||
+                manifest.pathname !== data.manifest || data.overflow)
+                throw new Error("Signal Station launch or layout " + JSON.stringify({...data, scene: undefined}));
+            await block.locator(".try-open").click();
+            await block.locator(".try-status").filter({hasText: "project.aego"}).waitFor();
+            const original = (await call("text")).text;
+            const result = await call("set", {component: "gameui.UIRoot", field: "Scale", value: 1.125});
+            const snapshot = (await call("text")).text;
+            if (result.error || !snapshot || snapshot === original || !snapshot.includes("1.125"))
+                throw new Error(result.error || "Station scale did not change");
+            for (const [variant, selector, expected] of [
+                ["original", ".try-project", data.scene], ["current", ".try-edited-project", snapshot],
+                ["scene", ".try-download", snapshot],
+            ]) {
+                const [download] = await Promise.all([
+                    page.waitForEvent("download"), block.locator(selector).click(),
+                ]);
+                const file = await download.path();
+                if (variant === "scene") {
+                    if (fs.readFileSync(file, "utf8") !== expected) throw new Error("Stale Station scene");
+                    await block.locator(".try-status").filter({hasText: /without dependencies|без зависимостей/}).waitFor();
+                    continue;
+                }
+                const names = verifyEditedArchive(file, data.entry, expected);
+                for (const name of ["project.aego", "scripts/demo/main.aes", "assets/console.aeui", "assets/corners.png", "assets/radio.aeloc"])
+                    if (!names.includes(name)) throw new Error("Station archive lost " + name);
+                if (opts["station-out"]) {
+                    const dir = path.join(opts["station-out"], lang ? "ru" : "en");
+                    fs.mkdirSync(dir, {recursive: true});
+                    await download.saveAs(path.join(dir, variant + ".zip"));
+                }
+            }
+            await block.locator(".try-reset").click();
+            await page.waitForFunction(text => JSON.parse(globalThis.aegoDocs.call("text", "{}")).text === text, original);
+            console.log("Signal Station", lang || "/en", "launch, original, current, scene, Reset passed");
+        }
+    } finally {
+        await page.setViewportSize(viewport);
+    }
+}
+
 async function lifetimePause() {
     await startTry("/ru/ref/gameplay.Lifetime.html");
     const component = "gameplay.Lifetime";
@@ -923,6 +979,8 @@ try {
     } else if (opts["try-retry-only"] === "true") {
         await retryFailedBoot();
         await retryFailedBoot();
+    } else if (opts["station-only"] === "true") {
+        await stationProjects();
     } else if (opts["project-download-only"] === "true") {
         await downloadEditedProject();
     } else if (opts["noise-only"] === "true") {
@@ -1001,6 +1059,7 @@ try {
     await manualPersist();
     await retryFailedBoot();
     await downloadEditedProject();
+    await stationProjects();
     await aqueductAuthoring();
     await guidedMovement();
     await healthEventLog();

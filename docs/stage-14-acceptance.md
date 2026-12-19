@@ -78,3 +78,19 @@ Run `go test ./engine/i18n ./format/locales ./format/locindex ./modules/settings
 Проверьте открытый каталог в Play до сохранения и после отмены и повтора. Экспортируйте PO, измените формулу и убедитесь, что импорт остановлен. Для проверки конфликта измените один перевод в таблице и во внешней копии. Включите удлинение и направление справа налево. Проверьте ID проблемного элемента и повторите после исправления ширины.
 
 The example includes two synthetic station announcements rendered with eSpeak (English and Russian) and language badges typeset with DejaVu Sans Mono Bold. Обе реплики примера синтезированы в eSpeak, для значков использован DejaVu Sans Mono Bold.
+
+### Games and Try / Игры и Try
+
+Run `go test ./tests/integration -run 'Test(GameUI|Platformer|Topdown)' -count=1` with an isolated profile and dummy audio. In platformer-stable use Pause, Settings and Back. Check the selected button, resume, save, cross the portal, load and check that there is one player and one HUD. In topdown toggle the objective with M, travel through all four regions and check the label after a save and reload. Try the two-controller and practice modes separately in ui-coop. Use `aego scene run --project examples/ui-coop --ui relay --frames 200 --json` for the scripted route.
+
+Откройте Try для `gameui.UIRoot` на обоих языках. Выберите эксперимент, сравните показания до и после, сбросьте пример. Измените масштаб в инспекторе, скачайте исходный и текущий проекты, распакуйте в разные каталоги и проверьте каждый через `aego check`. Сверьте масштаб после повторного открытия. Для отдельного прогона используйте `make try-experiment COMPONENT=gameui.UIRoot TRY_ENVIRONMENT=all`. Отрицательные примеры лежат в `modules/gameui/testdata/broken`. Проверьте их через `go test ./modules/gameui -run TestScreenAuthoringDiagnostics`.
+
+### Starter and migration / Новый и старый проект
+
+`go test ./cmd/aego -run '^TestNewGameUIScreenGuide$'` creates a fresh 2D project through the public command catalog, assigns both screens and runs a nine-step fixture on its new IDs. In an external directory repeat the terminal recipe in **Game screens and button actions**. Export with both profiles. In a 1280×720 desktop window click Pause, check the focus outline, press Enter and compare with the first frame.
+
+Для миграции сохраните отдельную копию проекта 0.13, настроек и слотов игры. Сначала проверьте копию без изменения исходников, затем откройте её в редакторе, сохраните, переоткройте и повторите сохранение. Сравните изменения. Для отката откройте сохранённую копию в старом редакторе. В `tests/integration/testdata/platformer-0.13` лежат файлы, записанные версией 0.13.0 из `6d21a603`. В `TestGameUIPlatformerLegacySave` ожидаются 2 HP, одна победа, X = −2 и громкость 0,375. Старый проект без экрана сохраняет прежний ввод.
+
+Use `xvfb-run -a node tools/websmoke/gameui.mjs /path/to/web /path/to/shots radio` to check the recipe on both engines and backends. Replace `radio` with `classic` for the unmodified 0.13 starter. The test exercises a 960×540 viewport with simulated touch. The web toolbar occupies the top 48 CSS pixels. Keep hardware evidence separate.
+
+The historical platformer and site measurements use isolated copies with the exact pre-HUD player script. The pre-HUD website input digest covers all 157 tracked source files. The current website has its own capture and workload. Keep all three comparisons and the original Stage 12 fixture when reviewing a visual change.

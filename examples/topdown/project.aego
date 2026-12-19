@@ -55,9 +55,14 @@ project version=1 {
       type=button
       bind=["Key.F9"]
     }
+    action {
+      name=Objective
+      type=button
+      bind=["Key.M", "Pad.Y"]
+    }
     context {
       name=Gameplay
-      actions=[MoveX, MoveY, AimX, AimY, Attack, Pause, QuickSave, QuickLoad]
+      actions=[MoveX, MoveY, AimX, AimY, Attack, Pause, QuickSave, QuickLoad, Objective]
     }
     context {
       name=Menu

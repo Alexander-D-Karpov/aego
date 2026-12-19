@@ -11,7 +11,7 @@ import (
 )
 
 func profileHost(t *testing.T) (*Host, *screen) {
-	data, err := os.ReadFile("editor/templates/profile.aeui")
+	data, err := os.ReadFile("authoring/templates/profile.aeui")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -28,8 +28,12 @@ func profileHost(t *testing.T) (*Host, *screen) {
 	}
 	h.settings.Start()
 	h.BeginInput(nav.Surface{Width: 854, Height: 580, Density: 1})
-	if !h.OpenPreferences() || !h.OpenPreferences() {
+	if !h.OpenPreferences() {
 		t.Fatal("profile not opened")
+	}
+	first := h.preferences
+	if !h.OpenPreferences() || h.preferences != first {
+		t.Fatal("reopening replaced the profile draft")
 	}
 	s, _ := h.resolve(h.preferences.dialog)
 	if len(s.modals) != 1 {

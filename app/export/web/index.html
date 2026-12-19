@@ -6,6 +6,7 @@
 <title>{{.Title}}</title>
 {{if .Icon}}<link rel="icon" href="favicon.png">{{else}}<link rel="icon" href="data:,">{{end}}
 <style>
+:root { --aego-ui-top: 48px; }
 html, body { margin: 0; height: 100%; background: #0d0e10; color: #e4e3df; overflow: hidden; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
 .loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #0d0e10; transition: opacity 0.25s; }

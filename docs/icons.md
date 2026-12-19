@@ -141,7 +141,7 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `panel.events` | engine | 16 | Event Monitor tab | ok |
 | `panel.favorites` | engine | 16 | Favorites tab | ok |
 | `panel.find` | engine | 16 | Find in Scripts tab | ok |
-| `panel.game` | engine | 16 | Game tab | ok |
+| `panel.game` | engine | 16 | Game tab; component gameui.UIRoot; template gameui.ui root | ok |
 | `panel.health` | engine | 16 | Project Health tab | ok |
 | `panel.hierarchy` | engine | 16 | Hierarchy tab | ok |
 | `panel.history` | engine | 16 | Undo History tab | ok |

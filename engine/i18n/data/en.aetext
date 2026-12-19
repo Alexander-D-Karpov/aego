@@ -1499,6 +1499,12 @@ messages version=1 lang=en {
   msg "api.aego/ui.Open" {
     text="Shows the UI Root on the owner node and returns its root element."
   }
+  msg "api.aego/ui.PreviewAccess" {
+    text="Tries contrast, reduced motion and captions in this world without saving the profile."
+  }
+  msg "api.aego/ui.PreviewLanguage" {
+    text="Stretches translated literals by 0–100 percent and can mirror layout. Pass 0 and false to restore the active language."
+  }
   msg "api.aego/ui.Put" {
     text="Inserts a choice or replaces the label for an existing key."
   }
@@ -1510,6 +1516,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/ui.SetLanguage" {
     text="Selects a language or auto for this world. Use the language setting to persist the choice."
+  }
+  msg "api.aego/ui.SetMargins" {
+    text="Reserves fractions of the owning screen’s safe area. Each pair of opposite margins must sum to less than one."
   }
   msg "api.aego/ui.SetNumber" {
     text="Sets a finite float parameter in the owning screen."
@@ -2132,6 +2141,18 @@ messages version=1 lang=en {
   msg "cli.agent.data.set" {
     text="set a field"
   }
+  msg "cli.agent.locale.export" {
+    text="Export the current table as text, including unsaved changes."
+  }
+  msg "cli.agent.locale.get" {
+    text="Read languages, messages, translation status, dependencies and revision of a language table."
+  }
+  msg "cli.agent.locale.import" {
+    text="Preview a translation diff with --dry-run or merge reviewed changes."
+  }
+  msg "cli.agent.locale.patch" {
+    text="Edit messages and languages as one operation. Use op add, language, set or rename with key, name, domain, context, language, form, text and state."
+  }
   msg "cli.agent.material.apply" {
     text="apply a material transaction atomically, using the same mutations and serialization as Inspector"
   }
@@ -2341,6 +2362,24 @@ messages version=1 lang=en {
   }
   msg "cli.agent.tiles.set-cell" {
     text="Paint or clear a cell (x, y) on a node's Tilemap2D component as one Undo step"
+  }
+  msg "cli.agent.ui.create" {
+    text="Create an editable screen from an editor template."
+  }
+  msg "cli.agent.ui.get" {
+    text="Inspect a screen source, stable tree, event vocabulary, bindings, origin and revision."
+  }
+  msg "cli.agent.ui.layout" {
+    text="Resolve includes, compute hit stack, focus paths and bounds on a logical viewport."
+  }
+  msg "cli.agent.ui.list" {
+    text="List indexed screens and language tables with asset IDs and import diagnostics."
+  }
+  msg "cli.agent.ui.patch" {
+    text="Validate and apply insert, set, move and delete as one edit. Each JSON row uses op, id, parent, position, kind, name and fields (AEGO expressions as strings)."
+  }
+  msg "cli.agent.ui.save" {
+    text="Save an open screen or language table at the given revision. CLI edits on disk are saved on apply."
   }
   msg "diag.AES1001" {
     text="This character cannot appear here."

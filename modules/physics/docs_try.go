@@ -1,0 +1,19 @@
+//go:build aego_try && !aego_runtime
+
+package physics
+
+import (
+	"embed"
+	"io/fs"
+
+	"aego/engine/module"
+)
+
+//go:embed res/i18n
+var translations embed.FS
+
+func registerDocs(r *module.Registry) {
+	if files, err := fs.Sub(translations, "res/i18n"); err == nil {
+		r.Messages(files)
+	}
+}

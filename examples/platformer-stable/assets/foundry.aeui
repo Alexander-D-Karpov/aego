@@ -1,0 +1,42 @@
+ui version=1 {
+  root=node("14a10000000000000000000000001000")
+  size=[960,540] responsive=true scaleMode=match matchHeight=0.45
+  domain="foundry"
+  styles=[
+    {kind=label ink=#ffefd4ff fontSize=16},
+    {kind=button fill=#353644ff border=#755b42ff borderWidth=1 ink=#fff3d9ff focusColor=#ffc452ff},
+    {kind=button state=hover fill=#55423aff}
+  ]
+  panel "Foundry" version=1 id=node("14a10000000000000000000000001000") {
+    children=[node("14a10000000000000000000000001001"),node("14a10000000000000000000000001006"),node("14a10000000000000000000000001007"),node("14a10000000000000000000000001010"),node("14a10000000000000000000000001020")]
+  }
+  panel "Vitals" version=1 id=node("14a10000000000000000000000001001") {
+    rect=[16,14,162,60] fill=#171821ea border=#a27042ff borderWidth=1 children=[node("14a10000000000000000000000001002"),node("14a10000000000000000000000001003")]
+  }
+  progress "Health" version=1 id=node("14a10000000000000000000000001002") {
+    rect=[12,11,138,10] fill=#f57947ff bindings=[{source=component path="gameplay.Health.max" target=max},{source=component path="gameplay.Health.current" target=value}]
+  }
+  label "Defeated" version=1 id=node("14a10000000000000000000000001003") {
+    rect=[4,25,154,30] bindings=[{source=param path="defeated" target=text optional=true fallback=""}]
+  }
+  label "Hint" version=1 id=node("14a10000000000000000000000001006") {
+    anchors=[1,0,1,0] pivot=[1,0] rect=[-16,14,194,36] fill=#171821ea bindings=[{source=param path="hint" target=text optional=true fallback=""}]
+  }
+  label "Receipt" version=1 id=node("14a10000000000000000000000001007") {
+    anchors=[0.5,0,0.5,0] pivot=[0.5,0] rect=[0,82,340,44] fontSize=20 ink=#ffce72ff bindings=[{source=param path="receipt" target=text optional=true fallback=""}]
+  }
+  dialog "Pause" version=1 id=node("14a10000000000000000000000001010") {
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0.5] rect=[0,0,340,206] menu=true pause=true fill=#181922ff border=#cb8c4bff borderWidth=2
+    children=[node("14a10000000000000000000000001011"),node("14a10000000000000000000000001012"),node("14a10000000000000000000000001013")]
+  }
+  label "Title" version=1 id=node("14a10000000000000000000000001011") {
+    rect=[16,14,308,42] text="Paused" fontSize=25 bindings=[{source=locale path="pause" target=text}]
+  }
+  button "Resume" version=1 id=node("14a10000000000000000000000001012") {
+    rect=[30,68,280,48] close=true initialFocus=true text="Resume" bindings=[{source=locale path="resume" target=text}]
+  }
+  button "Options" version=1 id=node("14a10000000000000000000000001013") {
+    rect=[30,130,280,48] text="Settings & controls" action="pref.open" bindings=[{source=locale path="settings" target=text}]
+  }
+  include "Player preferences" version=1 id=node("14a10000000000000000000000001020") { document=asset("14a1000000000000000000000000ff03") }
+}

@@ -1,0 +1,171 @@
+package integration
+
+import (
+	"os"
+	"strings"
+	"testing"
+
+	"aego/app/run"
+	"aego/contracts/persistence"
+	"aego/modules/gameui"
+	"aego/modules/savegame"
+	"aego/platform"
+	"aego/platform/headless"
+	raw "aego/platform/input"
+	"aego/save"
+)
+
+func exampleKey(app *run.App, k raw.Scancode) {
+	for _, event := range []platform.EventKind{platform.EvKeyDown, platform.EvKeyUp} {
+		app.Engine.Platform().(*headless.Platform).Push(platform.Event{Kind: event, Key: raw.KeyEvent{Scan: k}})
+		app.Engine.Step(app.Driver())
+	}
+}
+
+func hudElement(t *testing.T, app *run.App, name string, suffix string) gameui.ElementInfo {
+	t.Helper()
+	host := gameui.Of(app.Engine.MainWorld())
+	root := app.Scene.Find(app.Scene.Root(), name)
+	if err := host.ScreenError(root); err != nil {
+		t.Fatal(err)
+	}
+	for _, el := range host.Elements(root) {
+		if strings.HasSuffix(el.Element.String(), suffix) {
+			if el.Invalid {
+				t.Fatal(el.Name, el.Issue)
+			}
+			return el
+		}
+	}
+	t.Fatalf("missing %s element %s", name, suffix)
+	return gameui.ElementInfo{}
+}
+
+func TestGameUIPlatformerLegacySave(t *testing.T) {
+	const fixture = "testdata/platformer-0.13"
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS(fixture)); err != nil {
+		t.Fatal(err)
+	}
+	pf := openPlatformer(t)
+	pf.app.Engine.SetService(persistence.StoreID, save.NewStore(root))
+	pf.step(30)
+	settings := pf.app.Settings
+	data, err := os.ReadFile(root + "/music.profile")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := settings.LoadProfile(data, "old"); err != nil {
+		t.Fatal(err)
+	}
+	if v := settings.Value(settings.Key("audio.bus.music.volume")).F; v != 0.375 {
+		t.Fatalf("music = %g", v)
+	}
+	before := pf.app.Scene
+	if err := savegame.Of(pf.app.Engine.MainWorld()).Load("demo"); err != nil {
+		t.Fatal(err)
+	}
+	pf.step(3)
+	sc := pf.app.Scene
+	player := sc.Find(sc.Root(), "Player")
+	if before == sc || sc.Local(player).Position.X != -2 {
+		t.Fatal("player position was not restored")
+	}
+	if hp := hudElement(t, pf.app, "Player", "1002").Value; hp != 2 {
+		t.Fatalf("old health = %g", hp)
+	}
+	if count := hudElement(t, pf.app, "Player", "1003").Text; count != "1 foe down" {
+		t.Fatalf("old score = %q", count)
+	}
+	pf.noFaults(t)
+}
+
+func TestGameUIPlatformer(t *testing.T) {
+	pf := openPlatformer(t)
+	pf.app.Engine.SetService(persistence.StoreID, save.NewStore(t.TempDir()))
+	pf.step(40)
+	w := pf.app.Engine.MainWorld()
+	host := gameui.Of(w)
+	get := func(id string) gameui.ElementInfo { t.Helper(); return hudElement(t, pf.app, "Player", id) }
+	tap := func(key raw.Scancode) { exampleKey(pf.app, key); pf.noFaults(t) }
+	if v := get("1003"); !v.Visible || v.Text != "0 foes down" {
+		t.Fatalf("counter %q visible %v", v.Text, v.Visible)
+	}
+	if v := get("1006"); !strings.HasSuffix(v.Text, " Jump") {
+		t.Fatal(v.Text)
+	}
+	tap(raw.KeyEscape)
+	if !get("1012").Focus[0] || w.Time.PauseCount() != 1 {
+		t.Fatal("pause did not focus Resume", w.Time.PauseCount())
+	}
+	tick := w.Time.Tick()
+	tap(raw.KeyDown)
+	tap(raw.KeyEnter)
+	if !host.PreferencesOpen() {
+		t.Fatal("settings not available through menu")
+	}
+	tap(raw.KeyEscape)
+	if host.PreferencesOpen() || !get("1013").Focus[0] || tick != w.Time.Tick() {
+		t.Fatal("nested settings did not restore focus and pause")
+	}
+	tap(raw.KeyEscape)
+	if w.Time.PauseCount() != 0 || get("1010").Visible {
+		t.Fatal("pause did not close")
+	}
+	tap(raw.KeyF10)
+	if !host.PreferencesOpen() {
+		t.Fatal("F10 did not open bindings")
+	}
+	tap(raw.KeyF10)
+	if host.PreferencesOpen() || w.Time.PauseCount() != 0 {
+		t.Fatal("F10 left pause owner")
+	}
+	hp := get("1002").Value
+	tap(raw.KeyF5)
+	pf.step(3)
+	pf.hitPlayer(t)
+	pf.step(2)
+	if get("1002").Value != hp-1 || get("1007").Text != "Hit!" {
+		t.Fatal("damage", hp, get("1002").Value, get("1007").Text)
+	}
+	pf.health().Kill(pf.enemy)
+	pf.step(3)
+	if get("1002").Value != 0 {
+		t.Fatal("HUD still shows health after death")
+	}
+	pf.step(45)
+	if get("1002").Value != hp {
+		t.Fatal("respawn did not restore health")
+	}
+	before := pf.app.Scene
+	tap(raw.KeyF9)
+	for i := 0; i < 120 && pf.app.Scene == before; i++ {
+		pf.step(1)
+	}
+	pf.step(3)
+	if pf.app.Scene == before || get("1002").Value != hp || get("1007").Text != "Quick save loaded" {
+		t.Fatal("load", pf.app.Scene == before, get("1002").Value, get("1007").Text)
+	}
+	pf.noFaults(t)
+}
+
+func TestGameUITopdown(t *testing.T) {
+	td := openTopdown(t)
+	td.step()
+	td.step()
+	get := func() string { return hudElement(t, td.app, "Hud", "1003").Text }
+	if get() != "Find all four coins" {
+		t.Fatal("missing objective", get())
+	}
+	exampleKey(td.app, raw.KeyM)
+	if get() != "" {
+		t.Fatal("objective still visible", get())
+	}
+	if err := gameui.Of(td.app.Engine.MainWorld()).SetLanguage("ru"); err != nil {
+		t.Fatal(err)
+	}
+	exampleKey(td.app, raw.KeyM)
+	if get() != "Соберите четыре монеты" {
+		t.Fatal("objective", get())
+	}
+}

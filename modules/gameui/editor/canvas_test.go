@@ -1,6 +1,7 @@
 package editor
 
 import (
+	presetsrc "aego/modules/gameui/authoring"
 	"bytes"
 	"testing"
 
@@ -48,7 +49,7 @@ func screenTab(t *testing.T) (*screenView, func([]byte) *screenView) {
 		}
 		return v
 	}
-	data, err := starter()
+	data, err := presetsrc.Preset(0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +136,7 @@ func TestCanvasLongDragTransactions(t *testing.T) {
 func TestDirtyInclusionAndInspector(t *testing.T) {
 	src, open := screenTab(t)
 	root := src.current.Root
-	base, _ := starter()
+	base, _ := presetsrc.Preset(0)
 	d, err := uidoc.Parse(base, "host.aeui")
 	if err != nil {
 		t.Fatal(err)

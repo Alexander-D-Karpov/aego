@@ -393,7 +393,7 @@ func (w *Window) safeInsets(rect js.Value) [4]float32 {
 		return [4]float32{}
 	}
 	probe := w.p.doc.Call("createElement", "div")
-	probe.Get("style").Set("cssText", "position:fixed;visibility:hidden;pointer-events:none;inset:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)")
+	probe.Get("style").Set("cssText", "position:fixed;visibility:hidden;pointer-events:none;inset:0;padding:max(env(safe-area-inset-top,0px),var(--aego-ui-top,0px)) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)")
 	body.Call("appendChild", probe)
 	defer probe.Call("remove")
 	style := g.Call("getComputedStyle", probe)

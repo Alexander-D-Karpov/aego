@@ -143,6 +143,7 @@ func (h *Host) paintOptions(s *screen, i int, st uidoc.Style) {
 		w.first = 0
 	}
 	if cap(w.rows) < n {
+		h.profile.RowsCreated += uint64(n)
 		w.rows = make([]textRun, n)
 	}
 	w.rows = w.rows[:n]

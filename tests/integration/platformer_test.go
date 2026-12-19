@@ -277,6 +277,10 @@ func TestPlatformerStompEmitsDied(t *testing.T) {
 	if sc.IsAlive(pf.enemy) {
 		t.Fatal("the stomped enemy is still alive")
 	}
+	pf.step(2)
+	if v := hudElement(t, pf.app, "Player", "1003"); v.Text != "1 foe down" {
+		t.Fatal(v.Text)
+	}
 	pf.noFaults(t)
 }
 

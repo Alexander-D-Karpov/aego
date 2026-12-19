@@ -46,7 +46,7 @@ func EventSink(w *engine.World) scriptevents.Sink {
 	return sink{w: w}
 }
 
-func (s sink) NewString(str string) vm.Value { return fields{w: s.w}.NewString(str) }
+func (s sink) NewString(str string) vm.Value { return fields(s).NewString(str) }
 
 func (s sink) Intern(str string) vm.Value {
 	if rt := s.runtime(); rt != nil {

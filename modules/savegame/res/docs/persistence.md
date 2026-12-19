@@ -79,3 +79,7 @@ A module saves its own state with a section:
     r.SaveSection("mygame.quests", questSection{})
 
 A section has `Version`, `Save(world, w)`, `Load(world, r)` and `Migrate(node, from, to)`, which runs when a save was written by another version of the section. Sections of modules that are not loaded are kept and written back unchanged.
+
+## HUD after a load
+
+Save the number of collected coins on a persistent script. On load, bind the [HUD](ref:game-screens) to the current actor and display that number again. Keep slot contents on the actor and restore them with SetSlot. An element handle expires when its document unmounts. In **examples/topdown**, visit four districts and save. After loading, the district follows the hero's location and the count follows the saved game.

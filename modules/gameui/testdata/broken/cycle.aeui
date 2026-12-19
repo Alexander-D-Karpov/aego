@@ -1,0 +1,8 @@
+ui version=1 {
+    root=node("14f30000000000000000000000000001")
+    size=[400,240]
+    panel "Loop" version=1 id=node("14f30000000000000000000000000001") {
+        children=[node("14f30000000000000000000000000002")]
+    }
+    include "Again" version=1 id=node("14f30000000000000000000000000002") {document=asset("14f300000000000000000000000000ff")}
+}

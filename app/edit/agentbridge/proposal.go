@@ -41,6 +41,7 @@ type undoRef struct {
 	script  *scriptUndo
 	drawing *drawingCommand
 	art     *artUndo
+	source  *sourceUndo
 }
 
 // Proposal is one write call from the model, previewed as a dry run and waiting for the user (D342).
@@ -329,6 +330,10 @@ func (b *Bridge) CanUndo(id int) bool {
 	if p == nil || p.undo == nil || p.State != Applied {
 		return false
 	}
+	if u := p.undo.source; u != nil {
+		t, err := b.interfaceTarget(u.path)
+		return err == nil && t.asset != nil && t.revision() == u.version && t.available("undo")
+	}
 	if p.undo.art != nil {
 		return b.canUndoArt(p.undo.art)
 	}
@@ -356,6 +361,20 @@ func (b *Bridge) Undo(id int) error {
 		return errors.New("this change is no longer the last step; undo it with Edit → Undo")
 	}
 	p := b.find(id)
+	if u := p.undo.source; u != nil {
+		t, err := b.interfaceTarget(u.path)
+		if err != nil {
+			return err
+		}
+		if t.asset == nil || t.revision() != u.version {
+			return errors.New("document has changed")
+		}
+		if err := b.applyDocumentOperation(t, "undo"); err != nil {
+			return err
+		}
+		p.State = Undone
+		return nil
+	}
 	if p.undo.art != nil {
 		if err := b.undoArt(p.undo.art); err != nil {
 			return err

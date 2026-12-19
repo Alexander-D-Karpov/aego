@@ -296,3 +296,7 @@ The system `audio.ready` (PreUpdate) starts Play On Start sources on the first f
 Bind actors with `input.SeatActor`. Call `audio.ListenLocal("auto", -1)` for the session owner in shared view and joint listening in split view. Use `primary` and a seat number to choose one listener. If it disappears the lowest available player takes over. In `joint`, each spatial voice uses the gain and pan of its loudest listener. A tie goes to the lower seat. The gain is zero when all listeners disappear. Each update moves gain and pan toward their targets by the fraction min(1, unscaled seconds / 0.05).
 
 Play music once for the world. `audio.PlayFor(clip, player)` uses the player's notification level on the UI bus. For an accessible cue, also call `ui.SoundCaption` for that player even if audio is muted.
+
+## Captions and split screen
+
+In **examples/ui-coop** join the two seats. Both views share one music stream. Turn down the sound and enable speech and sound captions in the profile. Move the power cell to see its sound description. Post the [caption](ref:aego/ui) when the game accepts the move so that a cancelled drag stays silent.

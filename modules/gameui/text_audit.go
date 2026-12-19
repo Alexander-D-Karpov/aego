@@ -2,6 +2,8 @@ package gameui
 
 import (
 	"strings"
+
+	"aego/scene"
 )
 
 // TextIssue locates an observed layout or localization issue in an actual preview.
@@ -12,8 +14,16 @@ type TextIssue struct {
 }
 
 func (p *Preview) AuditText() []TextIssue {
-	h := &p.host
-	s, ok := h.arena.Get(p.key)
+	return p.host.audit(p.key)
+}
+
+// AuditText checks the measured runtime layout without exposing user-entered text.
+func (h *Host) AuditText(node scene.NodeHandle) []TextIssue {
+	return h.audit(h.roots[node])
+}
+
+func (h *Host) audit(k slot) []TextIssue {
+	s, ok := h.arena.Get(k)
 	if !ok || s.template == nil || len(s.boxes) != len(s.state) {
 		return nil
 	}

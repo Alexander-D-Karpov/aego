@@ -1,4 +1,4 @@
-// Signal Station in a static web export. All actions pass through the canvas.
+// Exercise exported games exclusively through the canvas and runtime counters.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
@@ -8,6 +8,11 @@ import { PNG } from "pngjs";
 const { chromium, firefox } = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright-core");
 const root = fs.realpathSync(process.argv[2]);
 const results = path.resolve(process.argv[3]);
+const scenario = process.argv[4] || "station";
+const release = fs.readFileSync(path.join(root,"export.aetext"),"utf8").includes('profile="release"');
+assert.ok(["classic","radio","platformer","topdown","station"].includes(scenario));
+let partial = false;
+const archive = [];
 fs.mkdirSync(results, { recursive: true });
 const mime = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".json": "application/json" };
 const server = http.createServer((req, res) => {
@@ -18,6 +23,20 @@ const server = http.createServer((req, res) => {
         !fs.realpathSync(file).startsWith(root + path.sep)) {
         res.writeHead(404).end();
         return;
+    }
+    if (file.endsWith(".aepak")) {
+        const size = fs.statSync(file).size;
+        const range = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range ?? "");
+        if (partial && range) {
+            const start = Number(range[1]), end = Number(range[2]);
+            if (start > end || end >= size) { res.writeHead(416).end(); return; }
+            archive.push({status:206, start, end, size});
+            res.writeHead(206, { "Content-Type": "application/octet-stream", "Content-Length": end - start + 1,
+                "Content-Range": `bytes ${start}-${end}/${size}`, "Accept-Ranges": "bytes" });
+            fs.createReadStream(file, {start,end}).pipe(res);
+            return;
+        }
+        archive.push({status:200, size, requestedRange:!!range});
     }
     res.writeHead(200, { "Content-Type": mime[path.extname(file)] ?? "application/octet-stream", "Content-Length": fs.statSync(file).size });
     fs.createReadStream(file).pipe(res);
@@ -38,12 +57,15 @@ function count(image, x, y, w, h, test) {
     }
     return n;
 }
+// The export toolbar reserves the first 48 CSS pixels. World coordinates remain unchanged.
+const toolbar = 48;
+const centerY = y => y + toolbar / 2;
 const teal = (r,g,b) => g > 145 && g-r > 50 && b > 110;
 const gold = (r,g,b) => r > 160 && r-b > 70;
 const white = (r,g,b) => Math.min(r,g,b) > 170;
 
 async function editName(page) {
-    await page.mouse.click(380,272);
+    await page.mouse.click(380,centerY(272));
     const el = page.locator("textarea[data-aego-input]");
     await el.waitFor({state:"attached"});
     const x = async () => {
@@ -101,7 +123,7 @@ async function editName(page) {
 async function relay(page, capture, fallback) {
     await page.setViewportSize({width:960,height:540});
     await advance(page);
-    await page.touchscreen.tap(120,94);
+    await page.touchscreen.tap(120,94+toolbar);
     await advance(page);
     const key = async k => { await page.keyboard.press(k); await advance(page,3); };
     const button = async index => {
@@ -158,8 +180,53 @@ async function relay(page, capture, fallback) {
     assert.ok(count(await capture("rejoin"),400,322,160,60,white)>35,"personal menu unavailable after rejoin");
 }
 
+async function checkExport(page, canvas, capture, before) {
+    const multi = scenario === "platformer" || scenario === "topdown";
+    const stats = () => page.evaluate(() => JSON.parse(aegoGame.stats()));
+    const start = await stats();
+    assert.ok(start.ticks > 0, "no simulation ticks");
+    if (release) assert.ok(archive.length, "no prepared archive");
+    if (multi) {
+        if (release) assert.ok(archive.some(r => partial ? r.status === 206 : r.requestedRange), "no archive range request");
+        await canvas.focus();
+        await page.keyboard.down("d");
+        await advance(page, 15);
+        await page.keyboard.up("d");
+        const moved = await capture("walk");
+        assert.ok(!moved.data.equals(before.data), "game view unchanged");
+        assert.ok((await stats()).ticks > start.ticks, "input stopped time");
+        if (scenario === "topdown") return;
+    } else {
+        await page.context().setOffline(true);
+        assert.ok(count(before,405,205,150,130,(r,g,b)=>r>180&&r-g>55&&b<90)>5000,"missing 2D starter sprite");
+        if (scenario === "classic") {
+            await advance(page);
+            assert.ok((await stats()).ticks > start.ticks, "legacy project stopped offline");
+            return;
+        }
+        assert.ok(count(before,24,51+toolbar,180,11,(r,g,b)=>g-r>80 && g>115 && b>95)>1000, "missing Health HUD");
+    }
+    if (scenario === "radio") await page.mouse.click(876,42+toolbar);
+    else await page.keyboard.press("Escape");
+    await advance(page,15);
+    const paused = await stats();
+    const dialog = await capture("pause");
+    assert.ok((await stats()).ticks === paused.ticks, "pause did not freeze simulation");
+    assert.ok(!dialog.data.equals(before.data), "menu was invisible");
+    await page.keyboard.press("Enter");
+    await advance(page,15);
+    assert.ok((await stats()).ticks > paused.ticks, "resume did not restart simulation");
+    if (scenario === "radio") {
+        await page.mouse.move(10,10);
+        const resumed = await capture("resume");
+        assert.ok(resumed.data.equals(before.data),"resume changed the starter screen");
+    }
+}
+
 async function run(browser, name, fallback) {
     const id = name + (fallback ? "-canvas" : "-webgl");
+    archive.length = 0;
+    partial = !fallback;
     const errors = [];
     const page = await browser.newPage({ viewport: { width: 960, height: 540 }, hasTouch: true });
     page.on("pageerror", e => errors.push(e.message));
@@ -177,17 +244,28 @@ async function run(browser, name, fallback) {
     await page.waitForFunction(() => globalThis.aegoGame?.frames() >= 10, null, { timeout: 60000 });
     const canvas = page.locator("canvas[data-aego]").first();
     const info = await canvas.evaluate(c => ({
+        backend: c.dataset.aegoRenderer || null,
+        initialBytes: performance.getEntriesByType("resource").reduce((sum, e) => sum + e.transferSize, 0),
         userAgent: navigator.userAgent, dpr: devicePixelRatio, visibility: document.visibilityState,
         viewport: [innerWidth,innerHeight], backing: [c.width,c.height], maxTouchPoints: navigator.maxTouchPoints,
         renderer: c.getContext("webgl2") ? "webgl2" : c.getContext("2d") ? "canvas" : "unknown"
     }));
     assert.equal(info.renderer, fallback ? "canvas" : "webgl2");
     assert.equal(info.visibility, "visible");
+    if (release) assert.ok(archive.length > 0, "export did not fetch its package");
     const before = await capture("before");
-    const ink = count(before,395,130,170,96,gold);
+    if (scenario !== "station") {
+        await checkExport(page, canvas, capture, before);
+        assert.deepEqual(errors,[]);
+        console.log(JSON.stringify({scenario, release, id, ...info, archive, version:browser.version()}));
+        await page.close();
+        return;
+    }
+    const ink = count(before,395,centerY(130),170,96,gold);
     assert.ok(ink > 120, "Arabic greeting missing");
     assert.ok(count(before,375,236,40,68,teal)>200, "initial marker");
-    await page.mouse.click(582,355);
+    await page.context().setOffline(true);
+    await page.mouse.click(582,centerY(355));
     assert.ok(count(await capture("right"),543,236,40,68,teal)>200, "pointer did not move the marker");
     await canvas.focus();
     await page.keyboard.press("ArrowLeft");
@@ -209,32 +287,32 @@ async function run(browser, name, fallback) {
             });
         });
         assert.ok(restored, "context restoration");
-        assert.equal(count(await capture("restored"),395,130,170,96,gold),ink,"atlas after restoration");
+        assert.equal(count(await capture("restored"),395,centerY(130),170,96,gold),ink,"atlas after restoration");
     }
-    await page.touchscreen.tap(480,435);
+    await page.touchscreen.tap(480,centerY(435));
     const neutral = async () => { await advance(page); await page.mouse.move(753,266); };
     await neutral();
     const menu = await capture("menu");
-    assert.ok(count(menu,410,50,140,54,white)>120, "menu title");
-    const checked = count(menu,498,116,55,52,teal);
+    assert.ok(count(menu,410,centerY(50),140,54,white)>120, "menu title");
+    const checked = count(menu,498,centerY(116),55,52,teal);
     assert.ok(checked>15, "initial check mark");
-    await page.touchscreen.tap(371,142);
+    await page.touchscreen.tap(371,centerY(142));
     const options = await capture("options");
-    assert.ok(count(options,300,225,100,35,white)>count(menu,300,225,100,35,white), "dropdown missing");
-    await page.touchscreen.tap(582,142);
+    assert.ok(count(options,300,centerY(225),100,35,white)>count(menu,300,centerY(225),100,35,white), "dropdown missing");
+    await page.touchscreen.tap(582,centerY(142));
     await neutral();
-    assert.equal(count(await capture("outside"),498,116,55,52,teal),checked,"dropdown click leaked");
-    await page.touchscreen.tap(582,142);
+    assert.equal(count(await capture("outside"),498,centerY(116),55,52,teal),checked,"dropdown click leaked");
+    await page.touchscreen.tap(582,centerY(142));
     await neutral();
-    assert.equal(count(await capture("unchecked"),498,116,55,52,teal),0, "toggle");
-    await page.touchscreen.tap(340,378);
+    assert.equal(count(await capture("unchecked"),498,centerY(116),55,52,teal),0, "toggle");
+    await page.touchscreen.tap(340,centerY(378));
     await advance(page);
-    await page.touchscreen.tap(480,378);
+    await page.touchscreen.tap(480,centerY(378));
     const after = await capture("transfer");
-    assert.ok(count(after,293,355,94,44,white)>count(menu,293,355,94,44,white), "source slot not emptied");
-    assert.ok(count(after,430,355,100,44,white)<count(menu,430,355,100,44,white), "destination not filled");
+    assert.ok(count(after,293,centerY(355),94,44,white)>count(menu,293,centerY(355),94,44,white), "source slot not emptied");
+    assert.ok(count(after,430,centerY(355),100,44,white)<count(menu,430,centerY(355),100,44,white), "destination not filled");
     await editName(page);
-    await page.touchscreen.tap(480,457);
+    await page.touchscreen.tap(480,centerY(457));
     assert.ok(count(await capture("closed"),375,236,40,68,teal)>200, "return from settings");
     if (!fallback) {
         const press = async key => { await page.keyboard.press(key); await advance(page, 2); };
@@ -244,7 +322,7 @@ async function run(browser, name, fallback) {
         const pad = page.locator("#vpad");
         await pad.waitFor({state:"hidden",timeout:3000});
         const profile = await capture("profile");
-        assert.ok(count(profile, 27, 420, 52, 74, teal) > 10, "profile must show the enabled camera effect");
+        assert.ok(count(profile, 27, 420 + toolbar, 52, 74, teal) > 10, "profile must show the enabled camera effect");
         await press("Tab");
         await press("Enter");
         for (let i = 0; i < 4; ++i) await press("Tab");
@@ -253,6 +331,7 @@ async function run(browser, name, fallback) {
             Storage.prototype.setItem = function (k, value) {
                 if (k.endsWith("/settings.aetext")) {
                     Storage.prototype.setItem = original;
+                    globalThis.aegoQuotaFailure = true;
                     throw new DOMException("Quota exhausted", "QuotaExceededError");
                 }
                 return original.call(this, k, value);
@@ -260,23 +339,26 @@ async function run(browser, name, fallback) {
         });
         await press("Enter");
         await capture("quota");
+        assert.ok(await page.evaluate(() => globalThis.aegoQuotaFailure), "Apply did not reach profile storage");
         assert.deepEqual(await saved(), [], "failed write changed the profile");
         await press("Enter");
         assert.equal((await saved()).length, 1, "retry the retained draft");
         await press("F10");
+        await page.context().setOffline(false);
         await page.reload();
         await page.waitForFunction(() => globalThis.aegoGame?.frames() >= 10, null, { timeout: 60000 });
         await canvas.focus();
         await press("F10");
         await pad.waitFor({state:"hidden",timeout:3000});
-        assert.equal(count(await capture("reopened"), 27, 420, 52, 74, teal), 0, "profile preference didn't survive restart");
+        assert.equal(count(await capture("reopened"), 27, 420 + toolbar, 52, 74, teal), 0, "profile preference didn't survive restart");
         await press("F10");
     }
     for (const [width,height] of [[360,800],[800,360]]) {
         await page.setViewportSize({width,height});
         const frame = await capture(String(width));
-        assert.ok(count(frame,width/2-120,height/2-100,240,85,gold)>60, "resized greeting");
+        assert.ok(count(frame,width/2-120,centerY(height/2-100),240,85,gold)>60, "resized greeting");
     }
+    await page.context().setOffline(true);
     await relay(page,capture,fallback);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({ id, version: browser.version(), ...info, ink, checked, touch:"Playwright" }));

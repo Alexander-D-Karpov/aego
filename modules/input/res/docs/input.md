@@ -150,3 +150,9 @@ How module actions combine with the project:
 In the editor, Escape goes to the game, so pause menus work in Play. **Shift+Esc** or a click outside the Game View returns input to the editor; the binding is the command Release Game Input and can be changed in the keymap.
 
 `Inject(0, action, v)` applies on the next frame. Use it while game time is paused or scaled to 0, when fixed steps do not advance.
+
+## Menu controls
+
+[Game screens](ref:game-screens) receive navigation before gameplay. Bind UIMenu to a button or keep the existing Pause action. The screen uses Pause when UIMenu is absent. Remove any script that also opens a menu on that press. UI confirmation consumes its button until release.
+
+In **examples/ui-coop** use Enter and Space for player one. With a connected pad, press Start and then A to join and get ready. The player keeps the same seat after reconnecting and confirming the reservation.

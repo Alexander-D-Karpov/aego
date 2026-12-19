@@ -7,11 +7,81 @@ import (
 )
 
 script Console {
+    @export var Reserve NodeRef
     @export var LeftEye NodeRef
     @export var RightEye NodeRef
     @export var Theme AssetRef<Clip>
     var started bool
     var vertical bool
+
+    var count int = 1
+    var margin int
+    var backup bool
+    var pseudo bool
+    var mirror bool
+    var contrast bool
+    var bulletin bool
+    var damageEvents int
+    var hit Connection
+
+    func Ready() {
+        hit = node.Get<Health>().Damaged.Connect(OnDamage)
+    }
+
+    func OnDamage(amount int, source NodeRef) {
+        damageEvents++
+        ui.SetText(ui.Open(node), "status", ui.Translate("radio.beacon") + "   /   -" + string(amount) + " HP   #" + string(damageEvents))
+    }
+
+    func refresh() {
+        line := ui.CountText("radio.signals", "n", count)
+        if bulletin { line = ui.Translate("radio.channel") }
+        ui.SetText(ui.Open(node), "status", line)
+    }
+
+    func experiment() {
+        root := ui.Open(node)
+        if input.KeyPressed(input.KeyM) {
+            margin = (margin + 1) % 3
+            if margin == 0 { ui.SetMargins(root, 0, 0, 0, 0) }
+            if margin == 1 { ui.SetMargins(root, 0.16, 0, 0.16, 0) }
+            if margin == 2 { ui.SetMargins(root, 0.04, 0.05, 0.24, 0.01) }
+        }
+        if input.KeyPressed(input.KeyD) { node.Get<Health>().Damage(1,node) }
+        if input.KeyPressed(input.KeyA) { node.Get<Health>().Heal(1) }
+        if input.KeyPressed(input.KeyX) { node.Get<Health>().Max = 12 }
+        if input.KeyPressed(input.KeyB) {
+            backup = !backup
+            if backup { ui.Attach(root,Reserve) } else { ui.Attach(root,node) }
+        }
+        if input.KeyPressed(input.KeyL) {
+            if ui.Language() == "ru" { ui.SetLanguage("en") } else { ui.SetLanguage("ru") }
+            refresh()
+        }
+        if input.KeyPressed(input.KeyN) {
+            count++
+            refresh()
+        }
+        if input.KeyPressed(input.KeyF) {
+            bulletin = !bulletin
+            refresh()
+        }
+        if input.KeyPressed(input.KeyP) || input.KeyPressed(input.KeyR) {
+            if input.KeyPressed(input.KeyR) { mirror = !mirror }
+            if input.KeyPressed(input.KeyP) { pseudo = !pseudo }
+            expansion := 0
+            if pseudo { expansion = 100 }
+            ui.PreviewLanguage(expansion, mirror)
+            refresh()
+        }
+        if input.KeyPressed(input.KeyT) {
+            contrast = !contrast
+            ui.PreviewAccess(contrast, contrast, contrast)
+            if contrast { ui.Subtitle("backup", "Radio", "radio.relay", 0.0, -1) } else { ui.ClearCaption("backup") }
+        }
+        if input.KeyPressed(input.KeyI) { ui.Focus(ui.Find(root, "Inventory"),0) }
+        if input.KeyPressed(input.KeyO) { ui.Focus(ui.Find(root, "Open station panel"),0) }
+    }
 
     func Practice() {
         if input.KeyPressed(input.KeyV) {
@@ -43,6 +113,7 @@ script Console {
             Practice()
             return
         }
+        if screen.Visible { experiment() }
         if input.KeyPressed(input.KeyH) { screen.Close() }
         if input.KeyPressed(input.KeyS) { screen.Open() }
     }

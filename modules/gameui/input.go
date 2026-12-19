@@ -11,6 +11,10 @@ type navHold struct {
 }
 
 func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claims nav.Claims) {
+	timing := &h.profile.Timing
+	if timing.Enabled {
+		defer timing.end(timing.begin(), &timing.Input)
+	}
 	if uint(player) >= uint(len(h.inputs)) || in == nil {
 		return
 	}
@@ -59,6 +63,7 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 		composing = h.typeText(player, in, claims, before != p.focus)
 	}
 	enabled := !p.focus.slot.IsZero() || modal
+	cancelled := false
 	for cmd := nav.Navigation(0); cmd < nav.NavigationCount; cmd++ {
 		hold := &p.nav[cmd]
 		if !enabled && cmd != nav.Menu && !hold.active && !hold.claimed {
@@ -81,7 +86,15 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 		if composing && (active || trigger) {
 			hold.claimed = true
 		}
+		// Escape can back both Cancel and the project's Pause action.
+		if cmd == nav.Menu && cancelled && trigger {
+			hold.claimed = true
+			trigger = false
+		}
 		if !composing && trigger && (enabled || cmd == nav.Menu) && h.navigate(player, cmd, in) {
+			if cmd == nav.Cancel {
+				cancelled = true
+			}
 			if h.trace != nil {
 				h.record(Receipt{Kind: "navigation", Player: player, Sender: before.key, Receiver: p.focus.key, Consumed: true})
 			}

@@ -1436,8 +1436,17 @@ messages version=1 lang=ru {
   msg "api.aego/ui.NamedText" {
     text="NamedText подставляет строку буквально. Фигурные скобки внутри значения сохраняются."
   }
+  msg "api.aego/ui.PreviewAccess" {
+    text="Включает в этом мире предпросмотр контраста, ограничения движения и субтитров без сохранения в профиль."
+  }
+  msg "api.aego/ui.PreviewLanguage" {
+    text="Удлиняет постоянную часть переводов на 0–100 процентов и может отразить раскладку. Передайте 0 и false для возврата к активному языку."
+  }
   msg "api.aego/ui.SetLanguage" {
     text="SetLanguage выбирает язык или auto для данного мира. Для сохранения выбора используйте настройку языка."
+  }
+  msg "api.aego/ui.SetMargins" {
+    text="Освобождает часть безопасной области экрана с каждой стороны. Сумма каждой пары противоположных отступов должна быть меньше единицы."
   }
   msg "api.aego/ui.SetSlot" {
     text="Восстанавливает подходящий предмет без события переноса. Чтобы очистить ячейку, передайте две пустые строки."
@@ -2045,6 +2054,18 @@ messages version=1 lang=ru {
   msg "cli.agent.data.set" {
     text="задать поле"
   }
+  msg "cli.agent.locale.export" {
+    text="Выгрузить таблицу текстом с учётом несохранённых правок."
+  }
+  msg "cli.agent.locale.get" {
+    text="Показать языки, сообщения, состояние переводов, зависимости и ревизию таблицы."
+  }
+  msg "cli.agent.locale.import" {
+    text="Посмотреть изменения переводов с --dry-run или применить проверенные изменения."
+  }
+  msg "cli.agent.locale.patch" {
+    text="Изменить сообщения и языки за один шаг. Используйте op add, language, set или rename и поля key, name, domain, context, language, form, text и state."
+  }
   msg "cli.agent.material.apply" {
     text="атомарно применяет транзакцию материала через общие с Inspector mutations и сериализацию"
   }
@@ -2185,6 +2206,24 @@ messages version=1 lang=ru {
   }
   msg "cli.agent.shader.validate" {
     text="проверяет текущий исходник общим importer; разделяет schema/reference validation и линковку на GPU"
+  }
+  msg "cli.agent.ui.create" {
+    text="Создать редактируемый экран из шаблона редактора."
+  }
+  msg "cli.agent.ui.get" {
+    text="Прочитать дерево, события, привязки, исходный текст и ревизию экрана."
+  }
+  msg "cli.agent.ui.layout" {
+    text="Рассчитать границы, порядок фокуса и элементы под указателем в заданной области."
+  }
+  msg "cli.agent.ui.list" {
+    text="Показать экраны и таблицы переводов в индексе с ID ресурсов и ошибками импорта."
+  }
+  msg "cli.agent.ui.patch" {
+    text="Применить insert, set, move и delete за один шаг. В каждой строке JSON укажите op, id, parent, position, kind, name и fields со строковыми выражениями AEGO."
+  }
+  msg "cli.agent.ui.save" {
+    text="Сохранить открытый экран или таблицу переводов заданной ревизии. Изменения с диска CLI сохраняет при применении."
   }
   msg "diag.AES1001" {
     text="Здесь не может стоять такой символ."

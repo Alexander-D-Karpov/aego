@@ -69,10 +69,11 @@ type note struct {
 }
 
 type tool struct {
-	Name        string         `json:"name"`
-	Description string         `json:"description"`
-	InputSchema map[string]any `json:"inputSchema"`
-	Annotations map[string]any `json:"annotations,omitempty"`
+	Name         string         `json:"name"`
+	Description  string         `json:"description"`
+	InputSchema  map[string]any `json:"inputSchema"`
+	OutputSchema map[string]any `json:"outputSchema,omitempty"`
+	Annotations  map[string]any `json:"annotations,omitempty"`
 }
 
 type resource struct {
@@ -277,10 +278,11 @@ func (s *Server) tools() []tool {
 	var list []tool
 	for _, c := range agent.Commands() {
 		list = append(list, tool{
-			Name:        c.Tool(),
-			Description: c.Doc + "\nCLI: aego " + c.Usage(),
-			InputSchema: c.Schema(),
-			Annotations: map[string]any{"readOnlyHint": !c.Write, "destructiveHint": c.Destroys, "openWorldHint": false},
+			Name:         c.Tool(),
+			Description:  c.Doc + "\nCLI: aego " + c.Usage(),
+			InputSchema:  c.Schema(),
+			OutputSchema: c.ResultSchema(),
+			Annotations:  map[string]any{"readOnlyHint": !c.Write, "destructiveHint": c.Destroys, "openWorldHint": false},
 		})
 	}
 	ro := map[string]any{"readOnlyHint": true, "openWorldHint": false}

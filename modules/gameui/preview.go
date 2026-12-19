@@ -45,6 +45,9 @@ func (p *Preview) Close()                  { p.host.close(); *p = Preview{} }
 func (p *Preview) Scale() float32          { return p.scale }
 func (p *Preview) LastAction() string      { return p.last }
 func (p *Preview) Elements() []ElementInfo { return p.host.Elements(scene.NodeHandle{}) }
+func (p *Preview) HitStack(point mathx.Vec2) []Hit {
+	return p.host.HitStack(p.options.Player, point)
+}
 func (p *Preview) Configure(o PreviewOptions) {
 	if o.Interact != p.options.Interact || o.Generation != p.options.Generation || o.Reveal != p.options.Reveal || o.Player != p.options.Player {
 		if s, ok := p.host.arena.Get(p.key); ok {

@@ -26,11 +26,22 @@ FIXTURES = ROOT / 'tools/websmoke/fixtures'
 ORIGINAL_INPUTS = {
     PROJECT + '/scenes/main.aescene': FIXTURES / 'platformer-main.aescene',
     PROJECT + '/scripts/lightingdemo/lighting.aes': FIXTURES / 'platformer-lighting.aes',
+    PROJECT + '/scripts/player/player.aes': FIXTURES / 'platformer-player.aes',
 }
 ORIGINAL_FILES = FIXTURES / 'platformer-files.txt'
 MAX_FILE_BYTES = 64 * 1024 * 1024
 MAX_PROJECT_BYTES = 256 * 1024 * 1024
 MAX_FILES = 10000
+SITE_BASELINE_SHA256 = '1c0112634b1dda865be0900710864a5821649bcccb3637badda2c3216c1b735f'
+SITE_INPUTS_SHA256 = '439c42a0d494cd19271f5382dc0251c509dd6159546921526600c93461b05a38'
+HUD = b"""    component "gameui.UIRoot" version=1 {
+      document=asset("14a1000000000000000000000000ff02")
+      player=-1
+      order=1
+      visible=true
+      scale=1
+    }
+"""
 
 
 def digest(path, limit=None):
@@ -142,6 +153,28 @@ def restore_original_workload(project, copied):
     return original[scene]
 
 
+def restore_site_workload(project, copied):
+    """Rebuild the 0.13 website inputs in the private copy and verify every byte before export."""
+    paths = set(copied)
+    for name in ('foundry.aeui', 'player-profile.aeui', 'foundry.aeloc'):
+        for suffix in ('', '.meta'):
+            rel = 'assets/' + name + suffix
+            paths.remove(PROJECT + '/' + rel)
+            (project / rel).unlink()
+    for name in ('main', 'cavern'):
+        scene = project / 'scenes' / (name + '.aescene')
+        data = scene.read_bytes()
+        if data.count(HUD) != 1:
+            raise ValueError('expected the player HUD in ' + name)
+        scene.write_bytes(data.replace(HUD, b''))
+    script = 'scripts/player/player.aes'
+    (project / script).write_bytes(ORIGINAL_INPUTS[PROJECT + '/' + script].read_bytes())
+    inputs = {name: digest(project / Path(name).relative_to(PROJECT), MAX_FILE_BYTES) for name in paths}
+    if inventory_digest(inputs) != SITE_INPUTS_SHA256:
+        raise ValueError('0.13 site input inventory differs from the pinned project')
+    return inputs[PROJECT + '/scenes/main.aescene']
+
+
 def verify_receipts(report, demo, runs):
     expected = {'game.wasm': digest(demo / 'game.wasm'),
                 'manifest.aetext': digest(demo / 'data/manifest.aetext')}
@@ -155,10 +188,14 @@ def verify_receipts(report, demo, runs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runs', type=int, default=1, help='five runs also compare timing')
+    parser.add_argument('--site-baseline', type=Path, help='also support the pinned pre-HUD website workload')
     args = parser.parse_args()
+    baseline = args.site_baseline or BASELINE
+    baseline_hash = SITE_BASELINE_SHA256 if args.site_baseline else BASELINE_SHA256
+    project_hash = SITE_INPUTS_SHA256 if args.site_baseline else PROJECT_SHA256
     if not 1 <= args.runs <= 20:
         parser.error('--runs must be between 1 and 20')
-    if digest(BASELINE) != BASELINE_SHA256 or digest(REPLAY) != REPLAY_SHA256:
+    if digest(baseline) != baseline_hash or digest(REPLAY) != REPLAY_SHA256:
         raise ValueError('original platformer baseline or replay changed; review it independently')
     cli = ROOT / '.cache/bin/aego'
     if not cli.is_file():
@@ -170,27 +207,29 @@ def main():
         project = work / PROJECT
         project.mkdir(parents=True)
         copied = copy_tracked_project(ROOT, project)
-        scene_digest = restore_original_workload(project, copied)
+        restore = restore_site_workload if args.site_baseline else restore_original_workload
+        scene_digest = restore(project, copied)
+        prepare = ['--fix-checkpoint-gap'] if args.site_baseline else []
         subprocess.run(['go', 'work', 'init', str(ROOT), str(project)], cwd=work, env=env, check=True)
         env['GOWORK'] = str(work / 'go.work')
         module = json.loads(subprocess.check_output(['go', 'list', '-m', '-json', 'aego'], cwd=project, env=env))
         if module.get('Path') != 'aego' or not module.get('Main') or Path(module.get('Dir', '')).resolve() != ROOT:
             raise ValueError('original workload is not using the current engine workspace')
         demo = work / 'demo'
-        subprocess.run(['sh', str(ROOT / 'tools/site-demo.sh'), str(demo), str(cli), 'export', str(project),
+        subprocess.run(['sh', str(ROOT / 'tools/site-demo.sh'), str(demo), *prepare, str(cli), 'export', str(project),
                         '--target', 'web', '--release', '--engine', str(ROOT)], cwd=ROOT, env=env, check=True)
         report = work / 'bench.json'
         subprocess.run(['node', 'bench.mjs', '--root=' + str(demo), '--replay=' + str(REPLAY),
-                        '--out=' + str(report), '--baseline=' + str(BASELINE), '--browsers=chromium',
+                        '--out=' + str(report), '--baseline=' + str(baseline), '--browsers=chromium',
                         '--runs=' + str(args.runs), '--profile=true', '--receipts=true', '--gate'],
                        cwd=ROOT / 'tools/websmoke', env=env, check=True)
         receipts = verify_receipts(json.loads(report.read_text()), demo, args.runs)
-        if (digest(BASELINE) != BASELINE_SHA256 or digest(REPLAY) != REPLAY_SHA256 or
+        if (digest(baseline) != baseline_hash or digest(REPLAY) != REPLAY_SHA256 or
                 any(digest(ROOT / name, MAX_FILE_BYTES) != h for name, h in copied.items())):
             raise ValueError('original baseline, replay or tracked project changed during the benchmark')
         print('Original tracked platformer, baseline and HTTP receipts verified: ' + json.dumps({
-            'runs': args.runs, 'baselineSHA256': BASELINE_SHA256, 'replaySHA256': REPLAY_SHA256,
-            'projectSHA256': PROJECT_SHA256, 'sceneSHA256': scene_digest,
+            'runs': args.runs, 'baselineSHA256': baseline_hash, 'replaySHA256': REPLAY_SHA256,
+            'projectSHA256': project_hash, 'sceneSHA256': scene_digest,
             'receipts': receipts,
         }, sort_keys=True), flush=True)
 

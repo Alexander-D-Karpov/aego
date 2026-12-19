@@ -15,13 +15,18 @@ import (
 )
 
 func TestScreenExportRequiresCurrentSourceGraph(t *testing.T) {
+	for _, panel := range []string{"assets/panel.aeui", "assets/z-panel.aeui"} {
+		t.Run(panel, func(t *testing.T) { checkScreenSourceGraph(t, panel) })
+	}
+}
+
+func checkScreenSourceGraph(t *testing.T, panel string) {
 	p, err := project.Create(t.TempDir(), "Screen export", false)
 	if err != nil {
 		t.Fatal(err)
 	}
 	root, child := ids.NewAssetID(), ids.NewAssetID()
 	const screen = "assets/screen.aeui"
-	const panel = "assets/panel.aeui"
 	const template = `ui version=1 {
   root=node("17000000000000000000000000000001")
   size=[640,360]

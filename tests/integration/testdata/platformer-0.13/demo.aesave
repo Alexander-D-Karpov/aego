@@ -1,0 +1,94 @@
+save version=1 {
+  destroyed=[node("c0000000000000000000000000000004")]
+  meta {
+    name="demo"
+    game="mygame@0.1.0"
+    engine="0.13.0"
+    scene=asset("7a1e0c5b3d9f4a2e8c6b1d0f9e8a7c01")
+    date="2026-12-19T20:08:56Z"
+    playtime=1.4
+    objects=6
+    counter=0
+  }
+  node "c0000000000000000000000000000003" {
+    enabled=true
+    transform {
+      position=[-2, 1]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "gameplay.Health" {
+      current=2
+    }
+    script "mygame.player.PlayerController" {
+      kills=1
+    }
+  }
+  node "c0000000000000000000000000000007" {
+    enabled=true
+    transform {
+      position=[10.458408, 3.05]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "gameplay.Health" {
+      current=1
+    }
+  }
+  node "4720057df0fc23fd6d40fa576517dbf4" {
+    enabled=true
+    transform {
+      position=[26.499786, 3.05]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "gameplay.Health" {
+      current=1
+    }
+  }
+  node "f0c73b3de9a4bdf82092d4d8b2da6929" {
+    enabled=true
+    transform {
+      position=[35.08339, 1.05]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "gameplay.Health" {
+      current=1
+    }
+  }
+  node "84cff6f51b094bcda3dbea9b125a35b8" {
+    enabled=true
+    transform {
+      position=[61.500427, 3.05]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "gameplay.Health" {
+      current=1
+    }
+  }
+  node "ac6647b148bdc288bd17e9489d968421" {
+    enabled=true
+    transform {
+      position=[61.08351, 3.05]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "gameplay.Health" {
+      current=1
+    }
+  }
+  global {
+    kills=1
+  }
+  section "tiles.levels" version=1 {}
+  section "gameplay.respawn" version=1 {
+    respawn {
+      node=node("c0000000000000000000000000000003")
+      point=[-13, 2.9027247]
+      priority=0
+      ranked=false
+    }
+  }
+}

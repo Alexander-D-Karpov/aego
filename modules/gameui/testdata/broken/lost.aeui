@@ -1,0 +1,17 @@
+ui version=1 {
+    root=node("14f30000000000000000000000000001")
+    domain="menu"
+    size=[400,240]
+    panel "Menu" version=1 id=node("14f30000000000000000000000000001") {
+        children=[node("14f30000000000000000000000000002"),node("14f30000000000000000000000000003"),node("14f30000000000000000000000000004")]
+    }
+    label "Unavailable" version=1 id=node("14f30000000000000000000000000002") {
+        rect=[10,10,100,30] bindings=[{source=component path="gameui.UIRoot.lost" target=text}]
+    }
+    label "Missing" version=1 id=node("14f30000000000000000000000000003") {
+        rect=[10,60,360,40] bindings=[{source=locale path="missing" target=text}]
+    }
+    button "Truncated" version=1 id=node("14f30000000000000000000000000004") {
+        rect=[10,120,30,40] bindings=[{source=locale path="resume" target=text}]
+    }
+}

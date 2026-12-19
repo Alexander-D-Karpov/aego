@@ -93,8 +93,14 @@ func (h *Host) openPreferences(restored target, player int, owner slot) bool {
 				}
 			}
 			p.render(h, s)
-			if restored.slot.IsZero() && !h.show(s.at(k, i), p.player, e.ID) {
-				continue
+			if restored.slot.IsZero() {
+				origin := h.inputs[p.player].focus
+				if !h.show(s.at(k, i), p.player, e.ID) {
+					continue
+				}
+				if origin.slot == k {
+					s.state[i].returnTo = origin
+				}
 			}
 			h.preferences = p
 			return true

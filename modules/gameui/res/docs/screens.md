@@ -222,3 +222,44 @@ In the [UI Root example](ref:gameui.UIRoot), focus the game and press C. Release
 4. Press U. The second receiver keeps its switches while offline. Press J to select the reserved seat, J again to reclaim it and K to confirm. Reset returns to the station.
 
 The downloaded project uses two players and starts in title mode. Calling `input.StartLobby("practice")` maps the last gamepad slot on a private input frame. A physical controller in that slot always takes precedence. Use mixed or pads in the game you ship.
+
+## A menu in a new game
+
+1. Run `aego new radio --template 2d` and `aego edit radio`. In **Create → Game screen (.aeui)** choose **Pause menu**. Save it as `assets/pause.aeui`. Drag it into the scene and save the scene.
+2. Press Play and choose **Pause**. The dialog focuses **Resume**. Confirm with Enter. For a hardware shortcut add a button action named `UIMenu` to the active input context and bind it to Escape or Start.
+3. Create a **Health display**. Add UI Root to the player with [Health](ref:gameplay.Health) and assign the new document. The two bindings read Current and Max from the player. In **examples/platformer-stable**, take a hit and check the bar, then use `F5` and `F9` to restore health and the localized count.
+4. Use **examples/ui-coop/assets/station.aeloc** as a reference. In a language table add a message with domain `menu`, name `resume`, English **Resume** and Russian **Продолжить**. On the Resume button bind text to the locale path `menu.resume`. Preview both languages and check the narrowest screen with expansion at 100%.
+5. Save all three assets and the scene. Run `aego check radio`, then `aego export radio --target web --release --out radio-web`. Serve that directory over HTTP and try Pause again. For a desktop build use `--target host` and a different output directory.
+
+## A check without a window
+
+From the repository root run `aego scene run --project examples/ui-coop --ui relay --frames 200 --json`. Compare the final door and slot state with the assertions in `tests/ui/relay.ui.json`. For a single layout use `aego ui layout assets/console.aeui --project examples/ui-coop --profile '{"width":960,"height":540,"catalog":"assets/station.aeloc","language":"ru","expansion":30}' --json`. Inspect Issues for text measurements and Elements for focus neighbors. Follow the [editing instructions](ref:agents) to apply changes.
+
+## Measure a screen
+
+In Play, open **Profiler → Game UI**. Compare measures, text runs and binding updates before and after changing HP. A fixed-width bar can change its fill without laying out the screen again. Scroll the pack and compare visible rows with retained capacity. Font data and glyph textures are shared by the outputs of this world.
+
+Enable **Measure cumulative CPU time** to start a measurement. Switch it off and on to start again. Commands and renderer submission are reported separately for the shared screen and each player. Submission measures CPU work up to the end of the view. GPU draws count submitted calls. Timings overlap when layout shapes text or painting fills the atlas. Compare deltas over the same number of frames and exclude warm-up.
+
+## Build both screens from the terminal
+
+To repeat the setup from an empty folder, use these commands in order. The 2D template provides the Sprite node. The HUD reads the Health on that same node. The menu has its own node so closing it keeps the health bar visible.
+
+```sh
+aego new radio --template 2d
+cd radio
+aego ui create assets/hud.aeui --template hud
+aego scene add-comp scenes/main.aescene Sprite gameplay.Health
+aego scene add-comp scenes/main.aescene Sprite gameui.UIRoot
+aego scene set scenes/main.aescene Sprite gameui.UIRoot.document assets/hud.aeui
+aego ui create assets/pause.aeui --template pause
+aego scene add-node scenes/main.aescene Menu
+aego scene add-comp scenes/main.aescene Menu gameui.UIRoot
+aego scene set scenes/main.aescene Menu gameui.UIRoot.document assets/pause.aeui
+aego check .
+aego edit .
+```
+
+Play the scene. The HUD shows **HP  3**. Click **Pause**, check that **Resume** has focus, then press Enter. Stop Play before modifying the source. Set **Health → Max** on Sprite to 5 and play again. The label and the bar now use the new value. For a standalone build run `aego export . --release --target host --out ../radio-host` in the project folder.
+
+The standard web launcher reserves 48 CSS pixels at the top for its controls. Keep interactive elements inside the safe rectangle. For a custom launcher set the CSS property `--aego-ui-top` on the document root to the height occupied by its toolbar. Device insets still apply. The game camera uses the full canvas.

@@ -231,6 +231,10 @@ These commands read and change scenes, prefabs, data assets and references witho
 | `aego data reset <file> <path> [--row v] [--dry-run]` | remove a field so it falls back to the base or the default |
 | `aego data rows <file>` | row ids of a table |
 | `aego data set <file> <path> <value> [--row v] [--dry-run]` | set a field |
+| `aego locale export <file> [--format v] [--language v]` | Export the current table as text, including unsaved changes. |
+| `aego locale get <file>` | Read languages, messages, translation status, dependencies and revision of a language table. |
+| `aego locale import <file> [--revision v] [--format v] [--text v] [--baseline v] [--dry-run]` | Preview a translation diff with --dry-run or merge reviewed changes. |
+| `aego locale patch <file> [--revision v] [--edits v] [--dry-run]` | Edit messages and languages as one operation. Use op add, language, set or rename with key, name, domain, context, language, form, text and state. |
 | `aego material apply <file> [--tx v] [--expected v] [--dry-run]` | apply a material transaction atomically, using the same mutations and serialization as Inspector |
 | `aego material assign <file> <node> <material> [--dry-run]` | assign a compatible material to SpriteRenderer or Mesh2D through the scene mutation service |
 | `aego material create <file> <shader> [--dry-run]` | create a material inheriting defaults from a shader |
@@ -265,7 +269,7 @@ These commands read and change scenes, prefabs, data assets and references witho
 | `aego scene remove-node <file> <node> [--dry-run]` | remove a node with its children |
 | `aego scene rename <file> <node> <name> [--dry-run]` | rename a node |
 | `aego scene reset <file> <node> <path> [--dry-run]` | reset a field to its default, a transform part to identity |
-| `aego scene run [<file>] [--frames v] [--seed v] [--watch v] [--input v] [--assert v] [--camera v] [--shot v] [--scale v]` | run a scene headless and report the log, the state hash and where the watched nodes went |
+| `aego scene run [<file>] [--frames v] [--seed v] [--ui v] [--watch v] [--input v] [--assert v] [--camera v] [--shot v] [--scale v]` | run a scene headless and report the log, the state hash and where the watched nodes went |
 | `aego scene set <file> <node> <path> <value> [--dry-run]` | set a field |
 | `aego scene tree <file> [--node v]` | node tree with IDs, components, scripts and prefab links |
 | `aego scene validate <file>` | load problems and references to nodes the scene does not have |
@@ -301,6 +305,12 @@ These commands read and change scenes, prefabs, data assets and references witho
 | `aego tiles query-path <file> <node> [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--radius v] [--mask v]` | Run a bounded A* path query on a node's Tilemap2D / NavGrid2D |
 | `aego tiles scatter-prefabs <file> <node> [--prefab v] [--from-x v] [--from-y v] [--to-x v] [--to-y v] [--seed v] [--rate v] [--spacing v] [--dry-run]` | Place linked prefabs using a density field in an inclusive cell rectangle |
 | `aego tiles set-cell <file> <node> <x> <y> <tile> [--alt v] [--transform v] [--dry-run]` | Paint or clear a cell (x, y) on a node's Tilemap2D component as one Undo step |
+| `aego ui create <file> [--template v] [--dry-run]` | Create an editable screen from an editor template. |
+| `aego ui get <file>` | Inspect a screen source, stable tree, event vocabulary, bindings, origin and revision. |
+| `aego ui layout <file> [--profile v]` | Resolve includes, compute hit stack, focus paths and bounds on a logical viewport. |
+| `aego ui list` | List indexed screens and language tables with asset IDs and import diagnostics. |
+| `aego ui patch <file> [--revision v] [--edits v] [--dry-run]` | Validate and apply insert, set, move and delete as one edit. Each JSON row uses op, id, parent, position, kind, name and fields (AEGO expressions as strings). |
+| `aego ui save <file> [--revision v] [--dry-run]` | Save an open screen or language table at the given revision. CLI edits on disk are saved on apply. |
 <!-- agent:end -->
 
 ## aego docs

@@ -3,6 +3,9 @@
 package docsview
 
 import (
+	"fmt"
+	"time"
+
 	"aego/app/assembly"
 	playmods "aego/app/assembly/playground"
 	"aego/asset"
@@ -303,9 +306,20 @@ func (a *App) Run() error {
 }
 
 func (a *App) Step(n int) error {
-	for i := 0; i < n; i++ {
+	var deadline time.Time
+	for i := 0; i < n; {
 		if !a.e.Step(a) {
 			return a.e.Err()
+		}
+		if !a.control.waiting {
+			i++
+			continue
+		}
+		if deadline.IsZero() {
+			deadline = time.Now().Add(5 * time.Second)
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("component Try stalled on a level preparation barrier with %d frames left", a.control.Remaining)
 		}
 	}
 	return nil

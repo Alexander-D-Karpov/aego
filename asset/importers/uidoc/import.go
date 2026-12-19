@@ -17,6 +17,11 @@ func (Importer) Extensions() []string        { return []string{".aeui"} }
 func (Importer) Defaults() pipeline.Settings { return pipeline.Settings{} }
 func (Importer) WorkingSourcePreview() bool  { return true }
 func (Importer) SourceEditLimit() int64      { return uidoc.MaxSource }
+
+// The payload stores IDs. Export verifies each referenced artifact separately.
+func (Importer) SourceDependencies() bool                          { return true }
+func (Importer) CacheSalt(*pipeline.ImportContext) ([]byte, error) { return nil, nil }
+
 func (Importer) Import(ctx *pipeline.ImportContext) (*pipeline.Result, error) {
 	d, err := uidoc.Parse(ctx.Source, ctx.Path)
 	if err != nil {

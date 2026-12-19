@@ -21,8 +21,15 @@ func (Importer) Extensions() []string        { return []string{".ttf", ".otf", "
 func (Importer) WorkingSourcePreview() bool  { return true }
 func (Importer) SourceEditLimit() int64      { return fontpack.MaxBytes }
 func (Importer) Defaults() pipeline.Settings { return pipeline.Settings{} }
+
+func (Importer) SourceDependencies() bool { return true }
+
 func (Importer) CacheSalt(c *pipeline.ImportContext) ([]byte, error) {
-	if c.Read == nil || strings.EqualFold(filepath.Ext(c.Path), ".aefamily") {
+	if strings.EqualFold(filepath.Ext(c.Path), ".aefamily") {
+		_, err := family(c)
+		return nil, err
+	}
+	if c.Read == nil {
 		return nil, nil
 	}
 	b, err := c.Read(c.Path + ".license.txt")
@@ -35,27 +42,35 @@ func (Importer) CacheSalt(c *pipeline.ImportContext) ([]byte, error) {
 	return b, err
 }
 
+func family(c *pipeline.ImportContext) (fontpack.Profile, error) {
+	p, err := fontpack.ParseProfile(c.Source)
+	if err != nil {
+		return p, err
+	}
+	for _, id := range p.IDs() {
+		if id == c.ID {
+			return p, fmt.Errorf("a font profile cannot reference itself")
+		}
+		if c.SourcePath != nil {
+			path, ok := c.SourcePath(id)
+			switch strings.ToLower(filepath.Ext(path)) {
+			case ".ttf", ".otf":
+			default:
+				ok = false
+			}
+			if !ok {
+				return p, fmt.Errorf("font profile requires a TTF or OTF face for %s", id)
+			}
+		}
+	}
+	return p, nil
+}
+
 func (imp Importer) Import(c *pipeline.ImportContext) (*pipeline.Result, error) {
 	if strings.EqualFold(filepath.Ext(c.Path), ".aefamily") {
-		p, err := fontpack.ParseProfile(c.Source)
+		p, err := family(c)
 		if err != nil {
 			return nil, err
-		}
-		for _, id := range p.IDs() {
-			if id == c.ID {
-				return nil, fmt.Errorf("a font profile cannot reference itself")
-			}
-			if c.SourcePath != nil {
-				path, ok := c.SourcePath(id)
-				switch strings.ToLower(filepath.Ext(path)) {
-				case ".ttf", ".otf":
-				default:
-					ok = false
-				}
-				if !ok {
-					return nil, fmt.Errorf("font profile requires a TTF or OTF face for %s", id)
-				}
-			}
 		}
 		data, err := p.Binary()
 		if err != nil {

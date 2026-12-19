@@ -348,3 +348,7 @@ The gauge in the header shows how much of the model's context window the session
 - **Send with every message** adds the open scene and the selection to each message, so the agent knows what you look at.
 - **Read limits** keep large reads small: a scene tree up to a number of nodes and levels, with the rest counted, a documentation search up to a number of results, and a script longer than the limit read in parts. They are kept in `prefs.aetext`.
 - **New Session with Summary** asks the agent for a summary of the session, starts a new one and sends the summary, with the names of the nodes the session changed, with your next message.
+
+## Game screens
+
+Use **Create → Game screen (.aeui)** and drag the asset into a scene. The [screen workspace](ref:game-screens) previews edits before saving. During Play, open **Profiler → Game UI** to see layout passes, viewport changes, binding updates and the most recent owner. For a broken document, open the Console entry and use its agent action to share the asset ID and revision.

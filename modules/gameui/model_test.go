@@ -36,8 +36,12 @@ func TestProjectionRevisionAndRounding(t *testing.T) {
 	if s.text(1) != "x4" || s.text(2) != "4" || s.state[4].value != .5 || s.numeric(4).Fraction(.5) != .5 {
 		t.Fatal(s.text(1), s.text(2), s.state[4].value)
 	}
+	s.layoutDirty = false
 	set("capacity", 16)
 	h.flushModel(s)
+	if s.layoutDirty {
+		t.Fatal("range-only update invalidated layout")
+	}
 	if s.state[4].value != .25 || commits != 0 {
 		t.Fatal("model refresh emitted commit or stale ratio")
 	}

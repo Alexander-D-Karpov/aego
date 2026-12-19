@@ -125,3 +125,11 @@ The editor and the agent can work on the same project. While the editor is open,
 - Follow mode shows where an outside agent works, the same as the panel's agent.
 - Commands that create assets work: the editor creates them. `prefab_create` on an open scene with unsaved changes makes the prefab and links the node as an Undo step; the scene stays unsaved.
 - When the editor does not answer, the CLI works on the files itself. A scene, prefab or data asset changed on disk reloads in the editor when it has no unsaved changes; with unsaved changes the editor asks whether to reload or keep its version.
+
+## Editing a live HUD
+
+Run `aego ui get assets/console.aeui --project examples/ui-coop --json`. The result includes the asset, root, element IDs, bindings, events, origin and revision. An open tab reports `live` and includes unsaved text. A closed document read from a project directory reports `disk`. Use the full revision string.
+
+Send `ui_patch` the file, revision and a JSON string in edits. Each row uses an op of insert, move, set or delete and the element ID. Insert requires a fresh 32-digit hexadecimal ID, parent, kind and position. Express fields as strings in Aego source syntax. Set `dry-run` first. A confirmed batch makes one Undo step. A changed revision requires another read. Save with `ui_save` and the latest revision.
+
+Read translations with `locale_get`. Renaming with `locale_patch` retains the old key as an alias. To compare concurrent edits, pass the previous JSON export in baseline and the new JSON, CSV or PO text in text to `locale_import`. Resolve conflicts before applying. Check the [layout](ref:game-screens) at the target size.

@@ -19,6 +19,7 @@ type ControlState struct {
 	keys          []input.Scancode
 	held          []input.Scancode
 	started       bool
+	waiting       bool
 	framesPerDraw int
 }
 
@@ -29,6 +30,8 @@ func controlKey(name string) (input.Scancode, bool) {
 		return input.KeyA + input.Scancode(name[0]-'A'), true
 	}
 	switch name {
+	case "Escape":
+		return input.KeyEscape, true
 	case "Tab":
 		return input.KeyTab, true
 	case "Enter":
@@ -99,12 +102,24 @@ func (a *App) advanceControl(frames int, names []string) error {
 	return nil
 }
 
+func (a *App) streamingBarrier() bool {
+	w := a.session.Controller().World()
+	return w != nil && w.Time != nil && w.Time.Barrier()
+}
+
 func (a *App) tickSession(dt float64) {
+	a.control.waiting = false
 	if !a.control.Enabled {
 		a.session.Tick(dt)
 		return
 	}
 	if a.control.Remaining == 0 {
+		return
+	}
+	// A preparation barrier advances the loader but must not spend the next scripted input frame.
+	if a.streamingBarrier() {
+		a.control.waiting = true
+		a.session.Tick(0)
 		return
 	}
 	if len(a.control.keys) > 0 || len(a.control.held) > 0 {
@@ -135,7 +150,7 @@ func (a *App) tickSession(dt float64) {
 	// One host presentation may advance several game frames.
 	in := a.e.Input()
 	first := *in
-	for i := 1; i < n && time.Since(started) < 8*time.Millisecond; i++ {
+	for i := 1; i < n && !a.streamingBarrier() && time.Since(started) < 8*time.Millisecond; i++ {
 		in.BeginFrame()
 		a.session.Tick(1.0 / 60.0)
 		a.control.Remaining--

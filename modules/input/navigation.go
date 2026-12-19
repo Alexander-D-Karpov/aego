@@ -29,12 +29,27 @@ func (n *navigationFrame) BlockGameplay() {
 	}
 }
 
+// Legacy projects expose Pause. An explicit UIMenu action always takes priority.
+func (n *navigationFrame) navigationAction(cmd inputactions.Navigation) (int, bool) {
+	i, ok := n.s.acts[cmd.Name()]
+	if !ok && cmd == inputactions.Menu {
+		i, ok = n.s.acts["Pause"]
+	}
+	return i, ok
+}
+
 func (n *navigationFrame) Read(cmd inputactions.Navigation) inputactions.Signal {
 	var sig inputactions.Signal
 	if cmd >= inputactions.NavigationCount {
 		return sig
 	}
-	if i, ok := n.s.acts[cmd.Name()]; ok {
+	if i, ok := n.navigationAction(cmd); ok {
+		st := &n.s.states[n.p*len(n.s.cfg.Actions)+i]
+		if st.inj {
+			sig.Strength = mathx.Abs(st.injVal.X)
+			sig.Pressed = sig.Strength >= PressPoint && !st.down
+			return sig
+		}
 		a := n.s.action(n.p, i)
 		for j := range a.Bindings {
 			v, _, p, _ := n.s.binding(&a.Bindings[j], a, &n.r)
@@ -73,7 +88,7 @@ func (n *navigationFrame) Take(cmd inputactions.Navigation) {
 	if cmd >= inputactions.NavigationCount {
 		return
 	}
-	if i, ok := n.s.acts[cmd.Name()]; ok {
+	if i, ok := n.navigationAction(cmd); ok {
 		n.mask.take(n.s.action(n.p, i), n.r.pads, -1)
 		return
 	}

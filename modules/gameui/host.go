@@ -30,6 +30,7 @@ const maxCommands = 256
 type slot = handle.Handle[screen]
 
 type screen struct {
+	margins    [4]float32
 	generation uint64
 	model
 	node                             scene.NodeHandle
@@ -101,6 +102,7 @@ type playerState struct {
 }
 
 type Host struct {
+	profile Profile
 	accessState
 	captions     captions
 	preferences  *preferences
@@ -328,9 +330,7 @@ func (h *Host) sync(node scene.NodeHandle, root *UIRoot) {
 		if err != nil {
 			s.revision = revision
 			s.err = err
-			if h.log != nil {
-				h.log.Error(CodeDocument+" "+err.Error(), log.F("node", s.id.String()))
-			}
+			h.report(s, uidoc.ElementID{}, err.Error())
 			return
 		}
 	}
@@ -578,9 +578,10 @@ func (h *Host) ScreenError(node scene.NodeHandle) error {
 
 // ScreenInfo describes a mounted screen after layout, without retaining the live tree.
 type ScreenInfo struct {
-	Buttons int
-	Front   bool
-	Focused [localplay.MaxSeats]bool
+	Safe, Canvas mathx.Rect
+	Buttons      int
+	Front        bool
+	Focused      [localplay.MaxSeats]bool
 }
 
 func (h *Host) Inspect(node scene.NodeHandle) ScreenInfo {
@@ -596,6 +597,7 @@ func (h *Host) Inspect(node scene.NodeHandle) ScreenInfo {
 	if !ok || s.template == nil || s.scale <= 0 {
 		return out
 	}
+	out.Safe, out.Canvas = s.viewport.Safe, s.viewport.Canvas
 	for i := range s.boxes {
 		if s.button(i) {
 			out.Buttons++

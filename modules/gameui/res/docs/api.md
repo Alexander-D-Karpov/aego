@@ -59,3 +59,15 @@ script Captions {
 ```
 
 In Go, pass sdk.UICaption to GameUI.ShowCaption. Start is a delay in seconds. Unscaled selects presentation time. Args holds translation parameters. Style can override size, colors, alignment, line count and speaker visibility. The queue keeps 32 cues ordered by descending Priority then ascending ID. Check CaptionDrops for overflow. ReserveCaptionHUD takes the fraction of the output height to keep clear at the bottom. ActiveCaption returns the current translated text. Semantics returns the visible tree. SetSpeech accepts a provider of Speak and Stop. Pass nil to detach it.
+
+## Layout and accessibility previews
+
+Use these calls in a settings preview. They affect the current world. Apply the player's confirmed options through the [settings profile](ref:settings).
+
+| Call | Effect |
+|---|---|
+| `ui.SetMargins(root, left, top, right, bottom)` | Reserves fractions of the safe area inside the owning screen. Pass zeroes to clear. Returns false for an expired handle, a negative fraction or a pair adding up to one or more. |
+| `ui.PreviewLanguage(percent, rtl)` | Expands translated literals by 0 to 100 percent and optionally mirrors automatic layouts. Returns false without a game catalog. Restore the current language with `0, false`. |
+| `ui.PreviewAccess(contrast, reducedMotion, captions)` | Sets high contrast, reduced motion and both speech and sound captions for the world. Use the previous values when cancelling the preview. |
+
+In the [radio station](ref:gameui.UIRoot), press `M` three times and watch the corners of the nine-slice frame. Press `F` and `P` for a long English bulletin, then `F` again to fit the shorter count. The number keeps its shape. `R` tests right-to-left text. `T` enables a silent radio caption.

@@ -537,7 +537,7 @@
 
     function download(b) {
         saveBlob(new Blob([texts.get(b) || b.dataset.scene], {type: "text/plain"}), (b.dataset.name || "scene") + ".aescene");
-        status(b, t("Edited scene downloaded.", "Изменённая сцена скачана."));
+        status(b, t("Scene saved without dependencies. Download the current project for scripts and assets.", "Сцена сохранена без зависимостей. Скрипты и ресурсы входят в текущий проект."));
     }
 
     async function downloadCurrent(b, button) {

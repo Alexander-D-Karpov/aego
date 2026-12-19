@@ -1,0 +1,198 @@
+{
+  "Version": 1,
+  "Default": "en",
+  "Languages": [
+    {
+      "Tag": "en"
+    },
+    {
+      "Tag": "ru"
+    }
+  ],
+  "Entries": [
+    {
+      "ID": "14a20000000000000000000000000001",
+      "Domain": "district",
+      "Name": "west",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "West cache"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Западный склад"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14a20000000000000000000000000002",
+      "Domain": "district",
+      "Name": "north",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "North relay"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Северное реле"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14a20000000000000000000000000003",
+      "Domain": "district",
+      "Name": "east",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "East cache"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Восточный склад"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14a20000000000000000000000000004",
+      "Domain": "district",
+      "Name": "relay",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "East relay"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Восточное реле"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14a20000000000000000000000000005",
+      "Domain": "district",
+      "Name": "center",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Central yard"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Центральный двор"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14a20000000000000000000000000006",
+      "Domain": "district",
+      "Name": "coins",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Coins"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Монеты"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14a20000000000000000000000000007",
+      "Domain": "district",
+      "Name": "objective",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Find all four coins"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Соберите четыре монеты"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14a20000000000000000000000000008",
+      "Domain": "district",
+      "Name": "done",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "All coins found"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Все монеты собраны"
+          }
+        }
+      }
+    }
+  ]
+}

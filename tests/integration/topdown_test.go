@@ -233,6 +233,9 @@ func TestTopdownStreamsFourRegionsAndRestoresEdits(t *testing.T) {
 		}
 		sc.SetPosition(td.hero, sc.WorldPosition(areaNode))
 		root := waitFor(id, true)
+		if got, want := hudElement(t, td.app, "Hud", "1001").Text, []string{"West cache", "North relay", "East cache", "East relay"}[i]; got != want {
+			t.Fatalf("inside %s got district %q, want %q", name, got, want)
+		}
 		marker := sc.Find(root, name+" marking 0")
 		if marker.IsZero() {
 			t.Fatal("region has no visible marking")

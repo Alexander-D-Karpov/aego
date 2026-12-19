@@ -25,6 +25,16 @@ func (h *Host) SetOutput(player int, area mathx.Rect) bool {
 	return true
 }
 
+// SetMargins reserves fractions of a screen's safe frame for other HUD layers.
+func (h *Host) SetMargins(e ElementRef, left, top, right, bottom float32) bool {
+	_, s := h.lookup(e)
+	if s == nil || !(left >= 0 && top >= 0 && right >= 0 && bottom >= 0 && left+right < 1 && top+bottom < 1) {
+		return false
+	}
+	s.margins = [4]float32{left, top, right, bottom}
+	return true
+}
+
 func (h *Host) SetReadability(textScale, safePadding float32) bool {
 	if !(textScale >= .5 && textScale <= 4 && safePadding >= 0 && safePadding <= 4096) {
 		return false
@@ -34,6 +44,10 @@ func (h *Host) SetReadability(textScale, safePadding float32) bool {
 }
 
 func (h *Host) layout(width, height int) {
+	h.arrange(width, height, nil)
+}
+
+func (h *Host) arrange(width, height int, scrolling *screen) {
 	in := h.surface
 	ratio := in.Density
 	if ratio <= 0 {
@@ -70,6 +84,12 @@ func (h *Host) layout(width, height int) {
 			}
 		}
 		v := s.template.Root.Viewport(display, out, s.root.Scale*h.interfaceScale(), textScale, h.safePadding)
+		if m := s.margins; m != [4]float32{} {
+			v.Safe.X += m[0] * v.Safe.W
+			v.Safe.Y += m[1] * v.Safe.H
+			v.Safe.W *= 1 - (m[0] + m[2])
+			v.Safe.H *= 1 - (m[1] + m[3])
+		}
 		if v.Scale <= 0 {
 			s.scale = 0
 			h.cancel(key)
@@ -78,9 +98,35 @@ func (h *Host) layout(width, height int) {
 		if s.scale > 0 && v == s.viewport && !s.layoutDirty {
 			continue
 		}
+		p := &h.profile
+		start := p.Timing.begin()
+		p.Layouts++
+		p.Document, p.Owner = s.mounted, s.id
+		p.ViewChanged = v != s.viewport
+		if p.ViewChanged {
+			p.Viewports++
+		}
+		// Keep the active control in view when a status message or a resize moves it.
+		focused := -1
+		if scrolling != s {
+			for i := range h.inputs {
+				t := h.inputs[i].focus
+				if t.slot == key && t.index >= 0 && t.index < len(s.boxes) && h.usable(i, t, true) {
+					focused = t.index
+					break
+				}
+			}
+		}
 		s.scale, s.viewport, s.layoutDirty = v.Scale, v, false
 		area := mathx.Rect{X: out.X / v.Scale, Y: out.Y / v.Scale, W: out.W / v.Scale, H: out.H / v.Scale}
-		s.boxes = s.template.Layout(s.boxes, uidoc.Pass{RTL: h.lang.game != nil && h.lang.game.RTL(), Canvas: v.Canvas, Safe: v.Safe, Output: area, Collapsed: s.collapsed, Disabled: func(i int) bool { v := s.state[i].bound; return v != nil && v.disabled }, PixelScale: v.Scale, Measure: func(i int, width float32) mathx.Vec2 { return h.measure(s, i, width) }, Scroll: func(i int) mathx.Vec2 { return s.state[i].scroll }})
+		pass := uidoc.Pass{RTL: h.lang.game != nil && h.lang.game.RTL(), Canvas: v.Canvas, Safe: v.Safe, Output: area, Collapsed: s.collapsed, Disabled: func(i int) bool { v := s.state[i].bound; return v != nil && v.disabled }, PixelScale: v.Scale, Measure: func(i int, width float32) mathx.Vec2 { return h.measure(s, i, width) }, Scroll: func(i int) mathx.Vec2 { return s.state[i].scroll }}
+		s.boxes = s.template.Layout(s.boxes, pass)
+		if focused >= 0 && s.eligible(focused, false) && s.bring(focused) {
+			s.layoutDirty = false
+			s.boxes = s.template.Layout(s.boxes, pass)
+			p.Layouts++
+		}
+		p.Timing.end(start, &p.Timing.Layout)
 		for _, i := range s.modals {
 			anchor := s.state[i].returnTo
 			if anchor.slot == key && s.template.Items[i].Element.Kind == "popup" {
@@ -126,9 +172,15 @@ func (drawSystem) Run(ctx *engine.Context) {
 	rnd := fr.Renderer()
 	font := rnd.UIFont()
 	h.prepare(ctx.Engine, rnd)
-	flush := func(scale float32) {
+	timing := &h.profile.Timing
+	h.fonts.timing = timing
+	flush := func(scale float32, owner int) {
 		if h.list.Empty() {
 			return
+		}
+		if timing.Enabled {
+			batches, draws := rnd.SubmissionCounts()
+			defer timing.output(owner).submitted(rnd, timing.begin(), batches, draws)
 		}
 		sv := view.ScreenView(out.W, out.H, scale)
 		sv.Target, sv.TargetW, sv.TargetH = out.Target, out.TargetW, out.TargetH
@@ -148,13 +200,18 @@ func (drawSystem) Run(ctx *engine.Context) {
 			continue
 		}
 		h.list.Reset()
+		start := timing.begin()
 		h.paint(key, s)
-		flush(s.scale)
+		owner := int(s.root.Player)
+		timing.end(start, &timing.output(owner).Paint)
+		flush(s.scale, owner)
 	}
 	if len(h.captions.queue) > 0 {
 		h.list.Reset()
+		start := timing.begin()
 		h.paintCaptions(out.W, out.H)
-		flush(max(1, h.surface.Density))
+		timing.end(start, &timing.Shared.Paint)
+		flush(max(1, h.surface.Density), -1)
 	}
 }
 

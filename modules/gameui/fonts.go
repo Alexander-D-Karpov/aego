@@ -37,6 +37,7 @@ type fontStore struct {
 	profiles        map[ids.AssetID]loadedProfile
 	shaper          shaped.Shaper
 	atlas           shaped.Atlas
+	timing          *Timing
 	bytes           int
 }
 
@@ -90,6 +91,7 @@ func (f *fontStore) load(src fontSource, id ids.AssetID, rev uint32) (*shaped.Fa
 }
 
 func (h *Host) measure(s *screen, i int, width float32) mathx.Vec2 {
+	h.profile.Measures++
 	w := &s.state[i]
 	content := s.text(i)
 	if w.edit != nil && w.edit.pre.Text != "" {
@@ -147,7 +149,14 @@ func (h *Host) measureRun(s *screen, i int, width float32, state *textRun, conte
 func (h *Host) typeset(state *textRun, req shaped.Request, st uidoc.Style, limit int, revision uint32, issue *error) mathx.Vec2 {
 	pad := st.Inset
 	content := req.Text
-	if state.run != req || state.lines != limit || state.fontRevision != revision {
+	if state.run == req && state.lines == limit && state.fontRevision == revision {
+		h.profile.TextHits++
+	} else {
+		h.profile.Shapes++
+		timing := &h.profile.Timing
+		if timing.Enabled {
+			defer timing.end(timing.begin(), &timing.Shape)
+		}
 		state.lines, state.fontRevision = limit, revision
 		state.run = req
 		state.truncated = false
@@ -275,7 +284,11 @@ func (f *fontStore) paint(list *draw.List, b mathx.Rect, w *textRun, style uidoc
 	for _, line := range w.layout.Lines {
 		left := pos.X + shaped.LineOffset(line.Width, w.size.X, w.align)
 		for _, g := range w.layout.Glyphs[line.First : line.First+line.Count] {
+			begin := f.timing.begin()
 			spr, err := f.atlas.Glyph(g, px)
+			if f.timing != nil {
+				f.timing.end(begin, &f.timing.Atlas)
+			}
 			if err != nil {
 				return err
 			}

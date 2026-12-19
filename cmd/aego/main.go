@@ -147,7 +147,7 @@ func usage() {
   mcp [--project dir] [--watch]   serve the project to an AI agent over MCP (stdio)
   update [status|check|apply|restore] [--channel stable|nightly]   check for and install a new Aego, or go back to the previous one
   release keygen|manifest ...     make a signing key and the signed release.json of a release
-  scene|prefab|data|refs|asset|schema|project <verb> ...   edit project files without the editor, see aego scene help
+  scene|prefab|data|refs|asset|schema|project|ui|locale <verb> ...   edit project files without the editor, see aego scene help
   version                print the engine version and the commit it was built from
 `))
 	fmt.Fprintln(os.Stderr, i18n.Tr("cli.pak.usage", "  pak list|info|verify|extract <archive>  inspect game archives; pak report [dir] lists project dependencies"))
@@ -179,6 +179,10 @@ func projectFlag(args []string) string {
 }
 
 func cmdAgent(args []string) int {
+	if len(args) > 1 && args[1] == "help" {
+		agent.Usage(os.Stdout)
+		return 0
+	}
 	p, err := openProject(projectFlag(args))
 	if err != nil {
 		return fail(err)
