@@ -2,6 +2,7 @@ package agent
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"os"
 	"path"
@@ -42,6 +43,7 @@ const (
 )
 
 type RunRequest struct {
+	UI     string `json:"ui,omitempty"`
 	Camera string `json:"camera,omitempty"`
 	Scene  string `json:"scene,omitempty"`
 	Frames int    `json:"frames"`
@@ -87,6 +89,7 @@ type Track struct {
 }
 
 type RunReport struct {
+	UI       json.RawMessage   `json:"ui,omitempty"`
 	Frames   int               `json:"frames"`
 	Hash     string            `json:"hash"`
 	Counters map[string]uint64 `json:"counters,omitempty"`

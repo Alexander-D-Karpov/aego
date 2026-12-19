@@ -93,6 +93,7 @@ import (
 	"aego/save"
 	"aego/scene"
 	"aego/scene/frame"
+	"aego/schema"
 	"aego/ui/core"
 	"aego/ui/dnd"
 	"aego/ui/draw"
@@ -367,12 +368,17 @@ func (a *App) Init(e *engine.Engine) error {
 		sourceWrite = a.opt.Pipeline.GuardSourceWrite
 	}
 	a.ctx = &context.Editor{
-		Engine:      e,
-		Renderer:    r,
-		Project:     p,
-		Pipeline:    a.opt.Pipeline,
-		Loader:      a.opt.Loader,
-		Types:       a.opt.Types,
+		Engine:   e,
+		Renderer: r,
+		Project:  p,
+		Pipeline: a.opt.Pipeline,
+		Loader:   a.opt.Loader,
+		Types:    a.opt.Types,
+		SettingTypes: func(visit func(string, schema.Kind)) {
+			if s := a.opt.Settings; s != nil {
+				s.Each(func(_ settings.Key, d *settings.Desc) { visit(d.ID, d.Kind) })
+			}
+		},
 		Docs:        document.NewManager(document.Options{Root: p.Root, Types: a.opt.Types, Resolver: res, Log: lg, OnChange: module.RunChanged, SourceWrite: sourceWrite}),
 		Selection:   selection.New(),
 		Commands:    command.New(),
@@ -871,6 +877,7 @@ func (a *App) Init(e *engine.Engine) error {
 			a.ctx.Notify(context.LevelError, i18n.Note("editor.shell.extension_owner_failed_to_register", "extension {owner} failed to register: {error}", i18n.Str("owner", h.Owner), i18n.Str("error", err.Error())))
 		}
 	}
+	a.viewport.GameProbe = a.ctx.GameProbe
 	a.registerSlicer()
 	if err := vectors.Register(a.ctx, a.shapes); err != nil {
 		return err

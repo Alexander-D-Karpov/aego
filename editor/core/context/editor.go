@@ -11,6 +11,7 @@ import (
 	"aego/asset/pipeline"
 	"aego/core/ids"
 	"aego/core/log"
+	"aego/core/mathx"
 	"aego/data"
 	"aego/editor/core/animedit"
 	"aego/editor/core/command"
@@ -165,7 +166,12 @@ type ScriptHost interface {
 	Watch(w *engine.World, node scene.NodeHandle, script, field string, lane int) (text string, num float64, isNum bool, ok bool)
 }
 
+type GameProbe interface {
+	Draw(*core.Context, mathx.Rect)
+	Close()
+}
 type Editor struct {
+	GameProbe      func(*engine.World) GameProbe
 	ScenePreviews  []func(*frame.Runner)
 	CameraPreview  func() *scene.Scene
 	EffectPreview  func() (ids.NodeID, string)
@@ -185,6 +191,7 @@ type Editor struct {
 	DnD            *dnd.State
 	Clipboard      DataClipboard
 	Log            *log.ChannelLogger
+	SettingTypes   func(func(id string, kind schema.Kind))
 	Settings       SceneSettings
 	ImageContent   func(ids.AssetID, string) (image.Image, string, error)
 	// Explicit source editing is separate from viewing prepared image pixels.

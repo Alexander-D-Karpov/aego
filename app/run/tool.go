@@ -123,7 +123,7 @@ func toolTest(p *project.Project, args []string, stdout, stderr io.Writer, mods 
 	if rep.Failed > 0 {
 		return 1
 	}
-	return 0
+	return testUI(p, *filter, stdout, stderr, mods)
 }
 
 func Dump(ws *workspace.Workspace, target, fn string, stdout, stderr io.Writer) int {

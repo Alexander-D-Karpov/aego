@@ -58,6 +58,21 @@ func (b *Bridge) sceneRun(a agent.Args) (*agent.Output, error) {
 			}
 		}
 		overlay = b.playOverlay()
+		if req.UI != "" {
+			if a.Str("file") != "" {
+				ferr = errors.New("the UI fixture specifies its own scene")
+				return
+			}
+			for _, d := range b.ctx.Docs.Docs() {
+				if d.Dirty() {
+					if overlay == nil {
+						overlay = map[string][]byte{project.FileName: b.Project().Encode()}
+					}
+					overlay[d.Path] = b.ctx.Docs.Snapshot(d)
+				}
+			}
+			return
+		}
 		if len(overlay) == 0 {
 			req.Scene, notes, temporary, ferr = b.runScene(file)
 			return
@@ -88,7 +103,7 @@ func (b *Bridge) sceneRun(a agent.Args) (*agent.Output, error) {
 			return nil, err
 		}
 		defer os.RemoveAll(tmp)
-		if err = materializePlay(target.Root, tmp, overlay); err != nil {
+		if err = materializeScenario(target.Root, tmp, overlay, req.UI != ""); err != nil {
 			return nil, err
 		}
 		target, err = project.Load(tmp)

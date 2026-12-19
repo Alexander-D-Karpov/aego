@@ -125,3 +125,22 @@ func TestMaterializePlayCaseAliasDoesNotOverwriteSource(t *testing.T) {
 		t.Fatalf("case alias modified the source: %q, %v", got, err)
 	}
 }
+
+func TestScenarioIncludesWorkingScreen(t *testing.T) {
+	root, dst := t.TempDir(), t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "tests", "ui"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	rel := "tests/ui/run.ui.json"
+	if err := os.WriteFile(filepath.Join(root, rel), []byte("{}"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := materializeScenario(root, dst, map[string][]byte{"assets/screen.aeui": []byte("working")}, true); err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string]string{rel: "{}", "assets/screen.aeui": "working"} {
+		if b, err := os.ReadFile(filepath.Join(dst, path)); err != nil || string(b) != want {
+			t.Fatal(path, err)
+		}
+	}
+}

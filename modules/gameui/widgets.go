@@ -432,7 +432,7 @@ func (h *Host) submit(player int, t target, at *mathx.Vec2) {
 		h.pickOrDrop(t, player)
 		return
 	}
-	if c.Settings != "" {
+	if c.Settings != "" && h.scene != nil {
 		if err := h.ApplySettings(s.reference(i), c.Settings == "apply"); err != nil {
 			ev := s.event(i, player, Rejected)
 			ev.Reason = err.Error()

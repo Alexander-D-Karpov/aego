@@ -60,12 +60,25 @@ func (x *exporter) Prepare() any {
 	if x.dirtySources != nil {
 		for _, rel := range x.dirtySources() {
 			switch strings.ToLower(filepath.Ext(rel)) {
-			case ".aemat", ".aeshader", ".glsl", ".vert", ".frag", ".meta", ".aepreset", ".aeart":
+			case ".aemat", ".aeshader", ".glsl", ".vert", ".frag", ".meta", ".aepreset", ".aeart", ".aeui":
 				snapshot.DirtySources = append(snapshot.DirtySources, rel)
 			}
 		}
 	}
 	return snapshot
+}
+
+// PrepareSaved uses only the saved artifacts explicitly selected for this export.
+func (x *exporter) PrepareSaved(paths map[string]bool) any {
+	s := x.Prepare().(*export.Snapshot)
+	keep := s.DirtySources[:0]
+	for _, rel := range s.DirtySources {
+		if !paths[rel] || !strings.EqualFold(filepath.Ext(rel), ".aeui") {
+			keep = append(keep, rel)
+		}
+	}
+	s.DirtySources = keep
+	return s
 }
 
 func (x *exporter) Check(prep any, profile string) []problems.Diagnostic {

@@ -98,6 +98,7 @@ type Viewport struct {
 	RenderWorld   func(w *engine.World)
 	CameraPreview func() *scene.Scene
 	EffectPreview func() (ids.NodeID, string)
+	GameProbe     func(*engine.World) context.GameProbe
 	GameHUD       []func(ui *core.Context, r mathx.Rect)
 	Bare          bool
 }

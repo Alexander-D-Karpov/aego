@@ -12,18 +12,28 @@ import (
 	"aego/editor/core/context"
 	"aego/editor/core/document"
 	"aego/editor/core/services"
+	"aego/editor/core/workspace"
 	"aego/editor/ext"
 	"aego/engine/i18n"
 	"aego/format/aetext"
 	"aego/format/uidoc"
 	"aego/modules/gameui"
 	"aego/scene"
+	"aego/ui/dock"
 	"aego/ui/widgets"
 )
 
 const handlerID = gameui.ID + ".screen"
 
 func Hook(r *ext.Registry) error {
+	if err := r.Workspace(workspace.Preset{ID: "screens", Title: i18n.Tr("editor.gameui.workspace", "Game UI"), Order: 23, Explicit: true,
+		Slots:  map[string]workspace.Slot{workspace.Scene: workspace.SlotCenter, workspace.Game: workspace.SlotCenter, workspace.Assets: workspace.SlotBrowser, workspace.Hierarchy: workspace.SlotLeft, workspace.Inspector: workspace.SlotRight, workspace.Problems: workspace.SlotBottom, workspace.Console: workspace.SlotBottom},
+		Scopes: map[string]workspace.Slot{handlerID: workspace.SlotCenter}, LeftRatio: .14, CenterRatio: .8,
+		Splits:      []workspace.PanelSplit{{Panel: workspace.Game, Anchor: workspace.Scene, Side: dock.SideBottom, Ratio: .72}},
+		FrontScopes: []string{handlerID}, Front: []string{workspace.Game, workspace.Problems},
+	}); err != nil {
+		return err
+	}
 	if err := registerCreate(r); err != nil {
 		return err
 	}
@@ -34,6 +44,11 @@ func Hook(r *ext.Registry) error {
 	}); err != nil {
 		return err
 	}
+	clipboard := &selectionCopy{}
+	views := map[*document.AssetDocument]*screenView{}
+	if ed := r.Editor(); ed != nil {
+		installProbe(ed, views)
+	}
 	return r.DocumentHandler(document.Handler{
 		ID: handlerID, Name: i18n.T("editor.gameui.screen", "Game screen"), Icon: "panel.game", Kinds: []asset.ArtifactKind{asset.ArtUIDocument}, Extensions: []string{".aeui"},
 		Capabilities: document.View | document.EditSource | document.EditMetadata | document.Preview | document.RevealSource, TextSource: true,
@@ -43,9 +58,12 @@ func Hook(r *ext.Registry) error {
 			}
 			bindDocument(r.Editor(), d)
 			return r.DocumentView(func(doc *document.AssetDocument) func(*services.Frame, mathx.Rect) {
-				v := &screenView{ed: r.Editor(), doc: doc}
+				v := &screenView{ed: r.Editor(), doc: doc, authoring: authoring{copy: clipboard, showSnap: true}}
+				views[doc] = v
+				v.actions()
 				closePrevious := doc.Binding.Close
 				doc.Binding.Close = func() {
+					delete(views, doc)
 					v.preview.Close()
 					if closePrevious != nil {
 						closePrevious()
@@ -99,7 +117,14 @@ func preview(ed *context.Editor, d *document.AssetDocument) error {
 	return ed.ApplyMetadataPreview(d.Asset)
 }
 
+type dependency struct {
+	tab *document.AssetDocument
+	rev uint64
+}
 type screenView struct {
+	authoring
+	issues             map[elementID]string
+	dependencies       map[ids.AssetID]dependency
 	ed                 *context.Editor
 	doc                *document.AssetDocument
 	selected           uidoc.ElementID
@@ -119,7 +144,11 @@ func (v *screenView) UIDocument(id ids.AssetID) ([]byte, bool) {
 	if v.candidate != nil && id == v.doc.Asset {
 		return v.candidate.Binary(), true
 	}
-	if d := v.ed.Docs.AssetDocument(id); d != nil && d.Source != nil && d.Kind == asset.ArtUIDocument {
+	d := v.ed.Docs.AssetDocument(id)
+	if v.dependencies != nil && id != v.doc.Asset {
+		v.dependencies[id] = v.dependency(id)
+	}
+	if d != nil && d.Source != nil && d.Kind == asset.ArtUIDocument {
 		src, err := uidoc.Parse(d.Source.Code.Bytes(), d.Path)
 		if err != nil {
 			return nil, false
@@ -132,17 +161,37 @@ func (v *screenView) UIDocument(id ids.AssetID) ([]byte, bool) {
 	return v.ed.Loader.UIDocument(id)
 }
 
+func (v *screenView) dependency(id ids.AssetID) dependency {
+	d := v.ed.Docs.AssetDocument(id)
+	if d == nil || d.Source == nil {
+		return dependency{}
+	}
+	return dependency{d, d.Source.Code.Rev()}
+}
+func (v *screenView) dependenciesChanged() bool {
+	for id, old := range v.dependencies {
+		if v.dependency(id) != old {
+			return true
+		}
+	}
+	return false
+}
 func (v *screenView) refresh() {
 	src := v.doc.Source
-	if v.loaded && v.rev == src.Code.Rev() && v.assets == v.ed.AssetRev {
+	if v.loaded && v.rev == src.Code.Rev() && v.assets == v.ed.AssetRev && !v.dependenciesChanged() {
 		return
 	}
 	v.loaded, v.rev, v.assets = true, src.Code.Rev(), v.ed.AssetRev
+	v.dependencies = map[ids.AssetID]dependency{}
+	v.tpl = nil
+	v.boxes = v.boxes[:0]
+	v.errorEdit = nil
 	v.current, v.problem = uidoc.Parse(src.Code.Bytes(), v.doc.Path)
 	if v.problem != nil {
 		return
 	}
 	v.tpl, v.problem = uidoc.Expand(v.doc.Asset, v)
+	v.auditNavigation()
 	if _, ok := v.current.Lookup(v.selected); !ok {
 		v.selected = v.current.Root
 		for _, item := range v.current.Elements {
@@ -192,53 +241,14 @@ func Apply(ed *context.Editor, d *document.AssetDocument, revision uint64, data 
 	return preview(ed, d)
 }
 
-func (v *screenView) draw(f *services.Frame, area mathx.Rect) {
+func (v *screenView) properties(f *services.Frame) {
 	ui := f.UI
-	v.refresh()
-	if v.problem != nil {
-		widgets.LabelWrapped(ui, v.problem.Error(), true)
-		return
-	}
-	th := &ui.Theme
-	canvas := area
-	canvas.H = max(0, area.H-th.RowHeight*10-11*th.Spacing)
-	size := v.current.Size
-	scale := min(canvas.W/size.X, canvas.H/size.Y)
-	ui.List().Rect(canvas, th.Background)
-	ui.PushClip(canvas)
-	var drawErr error
-	var src asset.Resolver
-	if v.ed.Loader != nil {
-		src = v.ed.Loader
-	}
-	v.boxes, drawErr = v.preview.Draw(ui.List(), canvas, scale, v.boxes, v.tpl, v.ed.Engine, v.ed.Renderer, src)
 	var selected *uidoc.Placement
-	var fallback bool
-	for i, w := range v.boxes {
-		if !w.Visible || w.Clip.W <= 0 || w.Clip.H <= 0 {
-			continue
-		}
-		p := &v.tpl.Items[i]
-		e := &p.Element
-		ui.PushClip(w.Clip)
-		if e.ID == v.selected && p.Document == v.doc.Asset {
-			selected = p
-			fallback = w.PercentFallback
-			ui.List().RectOutline(w.Bounds, th.Accent, 2)
-		}
-		ui.PopClip()
+	fallback := false
+	if i := v.at(v.selected); i >= 0 && i < len(v.boxes) {
+		selected = &v.tpl.Items[i]
+		fallback = v.boxes[i].PercentFallback
 	}
-	ui.PopClip()
-	if ui.Pressed(ui.ID("canvas"), canvas) {
-		for i := len(v.boxes) - 1; i >= 0; i-- {
-			p := &v.tpl.Items[i]
-			if p.Document == v.doc.Asset && v.boxes[i].Visible && v.boxes[i].Clip.Contains(ui.Mouse()) {
-				v.selected = p.Element.ID
-				break
-			}
-		}
-	}
-	ui.Cursor().Next(canvas.H)
 	e, ok := v.current.Lookup(v.selected)
 	if !ok {
 		return
@@ -251,7 +261,7 @@ func (v *screenView) draw(f *services.Frame, area mathx.Rect) {
 	if fallback {
 		widgets.LabelWrapped(ui, i18n.Tr("editor.gameui.percent", "Auto size uses the child's natural size before applying percentages."), true)
 	}
-	if v.doc.Source.ReadOnly || v.ed.Docs.InPlay() {
+	if !v.writable() || v.locked[v.selected] {
 		return
 	}
 	ui.PushID(e.ID.String())
@@ -311,14 +321,6 @@ func (v *screenView) draw(f *services.Frame, area mathx.Rect) {
 		if local && widgets.Button(ui, i18n.Tr("editor.gameui.reset", "Reset override")) {
 			v.errorEdit = v.applyStyle(e.ID, fieldName, nil)
 		}
-	}
-	if drawErr != nil {
-		widgets.LabelWrapped(ui, drawErr.Error(), true)
-	}
-	if v.errorEdit != nil {
-		widgets.LabelWrapped(ui, v.errorEdit.Error(), true)
-	} else if err := v.doc.WorkingPreview.Error; err != "" {
-		widgets.LabelWrapped(ui, err, true)
 	}
 }
 

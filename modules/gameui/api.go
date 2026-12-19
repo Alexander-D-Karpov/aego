@@ -20,7 +20,7 @@ func (s *screen) reference(i int) ElementRef {
 }
 
 func (h *Host) lookup(ref ElementRef) (target, *screen) {
-	if h != nil && ref != 0 {
+	if h != nil && h.scene != nil && ref != 0 {
 		for _, key := range h.order {
 			s, ok := h.arena.Get(key)
 			if !ok || s.generation != uint64(ref)>>16 {

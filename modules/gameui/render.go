@@ -172,7 +172,8 @@ func (h *Host) state(key slot, s *screen, i int) uidoc.State {
 	return state
 }
 
-func (h *Host) paint(key slot, s *screen) {
+func (h *Host) paint(key slot, s *screen) { h.paintSample(key, s, uidoc.ElementID{}, 0) }
+func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags uidoc.State) {
 	l := h.list
 	modal := s.modal()
 	passes := 1
@@ -200,6 +201,9 @@ func (h *Host) paint(key slot, s *screen) {
 			}
 			e := &p.Element
 			state := h.state(key, s, i)
+			if flags != 0 && p.Key == sample {
+				state |= flags
+			}
 			st := p.Style(state, nil)
 			mark := l.Mark()
 			m := &s.state[i].motion

@@ -29,21 +29,6 @@ func (n *navigationFrame) BlockGameplay() {
 	}
 }
 
-var defaultsUI = [inputactions.NavigationCount]struct {
-	key raw.Scancode
-	pad raw.PadButton
-}{
-	inputactions.Cancel: {raw.KeyEscape, raw.PadB}, inputactions.Menu: {0, raw.PadStart},
-	inputactions.Previous: {raw.KeyTab, raw.PadButtonCount}, inputactions.Next: {raw.KeyTab, raw.PadButtonCount},
-	inputactions.Left: {raw.KeyLeft, raw.PadLeft}, inputactions.Right: {raw.KeyRight, raw.PadRight},
-	inputactions.Up: {raw.KeyUp, raw.PadUp}, inputactions.Down: {raw.KeyDown, raw.PadDown},
-	inputactions.Home: {raw.KeyHome, raw.PadButtonCount}, inputactions.End: {raw.KeyEnd, raw.PadButtonCount},
-	inputactions.PageUp: {raw.KeyPageUp, raw.PadButtonCount}, inputactions.PageDown: {raw.KeyPageDown, raw.PadButtonCount},
-	inputactions.PriorTab: {0, raw.PadLB}, inputactions.NextTab: {0, raw.PadRB},
-	inputactions.Decrease: {0, raw.PadButtonCount}, inputactions.Increase: {0, raw.PadButtonCount},
-	inputactions.Submit: {raw.KeyEnter, raw.PadA}, inputactions.Join: {0, raw.PadStart},
-}
-
 func (n *navigationFrame) Read(cmd inputactions.Navigation) inputactions.Signal {
 	var sig inputactions.Signal
 	if cmd >= inputactions.NavigationCount {
@@ -58,15 +43,15 @@ func (n *navigationFrame) Read(cmd inputactions.Navigation) inputactions.Signal 
 		}
 		return sig
 	}
-	d := defaultsUI[cmd]
-	if n.r.kbm && d.key != 0 && (d.key != raw.KeyTab || (n.r.in.Mods()&raw.ModShift != 0) == (cmd == inputactions.Previous)) {
-		if n.r.in.KeyDown(d.key) {
+	d := inputactions.DefaultNavigation(cmd)
+	if n.r.kbm && d.Key != 0 && (d.Key != raw.KeyTab || (n.r.in.Mods()&raw.ModShift != 0) == (cmd == inputactions.Previous)) {
+		if n.r.in.KeyDown(d.Key) {
 			sig.Strength = 1
 		}
-		sig.Pressed = n.r.in.KeyPressed(d.key)
+		sig.Pressed = n.r.in.KeyPressed(d.Key)
 	}
-	if d.pad < raw.PadButtonCount {
-		b := n.r.read(Control{Device: DevPadButton, Code: uint16(d.pad)})
+	if d.Pad < raw.PadButtonCount {
+		b := n.r.read(Control{Device: DevPadButton, Code: uint16(d.Pad)})
 		sig.Strength = max(sig.Strength, b.v)
 		sig.Pressed = sig.Pressed || b.pressed
 	}
@@ -92,12 +77,12 @@ func (n *navigationFrame) Take(cmd inputactions.Navigation) {
 		n.mask.take(&n.s.cfg.Actions[i], n.r.pads, -1)
 		return
 	}
-	d := defaultsUI[cmd]
-	if n.r.kbm && d.key != 0 {
-		n.Key(d.key)
+	d := inputactions.DefaultNavigation(cmd)
+	if n.r.kbm && d.Key != 0 {
+		n.Key(d.Key)
 	}
-	if d.pad < raw.PadButtonCount {
-		n.set(Control{Device: DevPadButton, Code: uint16(d.pad)}, n.r.pads, -1)
+	if d.Pad < raw.PadButtonCount {
+		n.set(Control{Device: DevPadButton, Code: uint16(d.Pad)}, n.r.pads, -1)
 	}
 	if cmd >= inputactions.Left && cmd <= inputactions.Down {
 		axis := raw.PadLeftX

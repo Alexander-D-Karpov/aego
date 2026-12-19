@@ -23,6 +23,7 @@ const (
 var profiles = []string{Development, Release}
 
 type Deps struct {
+	Review     func(ready func(useSaved map[string]bool))
 	Exporter   services.Exporter
 	Tasks      *tasks.Queue
 	PickFolder func(start string, done func(string))
@@ -112,9 +113,27 @@ func (p *Panel) check() {
 }
 
 func (p *Panel) export(out string) {
-	x := p.d.Exporter
-	prep := x.Prepare()
 	req := services.ExportRequest{Target: p.target, Profile: p.profile, Out: out}
+	ready := func(paths map[string]bool) {
+		if p.running == nil {
+			p.startExport(req, paths)
+		}
+	}
+	if p.d.Review != nil {
+		p.d.Review(ready)
+	} else {
+		ready(nil)
+	}
+}
+func (p *Panel) startExport(req services.ExportRequest, paths map[string]bool) {
+	x := p.d.Exporter
+	var prep any
+	if saved, ok := x.(interface{ PrepareSaved(map[string]bool) any }); ok && len(paths) > 0 {
+		prep = saved.PrepareSaved(paths)
+	} else {
+		prep = x.Prepare()
+	}
+	out := req.Out
 	var rep services.ExportReport
 	var err error
 	p.stage.Store("starting")

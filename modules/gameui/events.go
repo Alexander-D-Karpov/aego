@@ -105,6 +105,9 @@ func (h *Host) forget(key slot) {
 }
 
 func (h *Host) emit(t target, e UIEvent) bool {
+	if h.trace != nil && h.restoring == nil && !t.key.IsZero() {
+		h.record(Receipt{Kind: e.Kind, Sender: t.key, Receiver: t.key, Player: e.Player, Phase: AtTarget, Sequence: e.Sequence})
+	}
 	if len(h.listeners) == 0 || h.restoring != nil {
 		return true
 	}
@@ -131,6 +134,9 @@ func (h *Host) emit(t target, e UIEvent) bool {
 			l := h.listeners[j]
 			if l.fn != nil && l.root == t.slot && l.key == key && l.phase == phase && (l.kind == "" || l.kind == e.Kind) {
 				l.fn(&e)
+				if h.trace != nil && (key != t.key || e.stop || e.prevent) {
+					h.record(Receipt{Kind: e.Kind, Player: e.Player, Phase: phase, Sender: t.key, Receiver: key, Consumed: e.stop || e.prevent, Sequence: e.Sequence})
+				}
 				if e.stop {
 					break
 				}
@@ -166,7 +172,7 @@ func (s *screen) event(i int, player int, kind EventKind) UIEvent {
 }
 
 func (h *Host) notify(t target, player int, kind EventKind) bool {
-	if len(h.listeners) == 0 {
+	if len(h.listeners) == 0 && h.trace == nil {
 		return true
 	}
 	s, ok := h.resolve(t)

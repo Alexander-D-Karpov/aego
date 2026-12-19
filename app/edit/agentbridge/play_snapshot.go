@@ -49,6 +49,9 @@ func (b *Bridge) playOverlay() map[string][]byte {
 	return out
 }
 func materializePlay(root, dst string, overlay map[string][]byte) error {
+	return materializeScenario(root, dst, overlay, false)
+}
+func materializeScenario(root, dst string, overlay map[string][]byte, ui bool) error {
 	src, err := os.OpenRoot(root)
 	if err != nil {
 		return err
@@ -87,7 +90,11 @@ func materializePlay(root, dst string, overlay map[string][]byte) error {
 		}
 		return e
 	}
-	for _, dir := range project.DefaultDirs {
+	dirs := project.DefaultDirs
+	if ui {
+		dirs = append(append([]string(nil), dirs...), "tests/ui")
+	}
+	for _, dir := range dirs {
 		err = fs.WalkDir(src.FS(), dir, func(rel string, d fs.DirEntry, e error) error {
 			if e != nil {
 				if rel == dir && errors.Is(e, fs.ErrNotExist) {

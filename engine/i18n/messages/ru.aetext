@@ -1,10 +1,127 @@
 messages version=1 lang=ru {
   msg "editor.art.blank_title" { text="Рисунок без названия" }
+  msg "editor.gameui.accept" {
+    text="Принимаемый тип"
+  }
+  msg "editor.gameui.accessible" {
+    text="Доступное имя"
+  }
   msg "editor.gameui.action" {
     text="Действие"
   }
+  msg "editor.gameui.align" {
+    text="Выравнивание"
+  }
+  msg "editor.gameui.anchors" {
+    text="Якоря"
+  }
+  msg "editor.gameui.apply" {
+    text="Применить"
+  }
+  msg "editor.gameui.apply_binding" {
+    text="Применить привязку"
+  }
+  msg "editor.gameui.aspect" {
+    text="Пропорции"
+  }
+  msg "editor.gameui.available" {
+    text="Подходящие поля"
+  }
+  msg "editor.gameui.binding" {
+    text="Привязка"
+  }
+  msg "editor.gameui.bleed" {
+    text="На всю область"
+  }
+  msg "editor.gameui.border" {
+    text="Обводка"
+  }
+  msg "editor.gameui.breakpoint" {
+    text="В столбец при ширине меньше"
+  }
+  msg "editor.gameui.canvas" {
+    text="Холст"
+  }
+  msg "editor.gameui.change_flow" {
+    text="Изменить компоновку?"
+  }
+  msg "editor.gameui.char_limit" {
+    text="Лимит символов"
+  }
+  msg "editor.gameui.checked" {
+    text="Отмечено"
+  }
+  msg "editor.gameui.choose_default" {
+    text="Выбрать по умолчанию"
+  }
+  msg "editor.gameui.close" {
+    text="Закрыть диалог"
+  }
+  msg "editor.gameui.columns" {
+    text="Столбцы"
+  }
+  msg "editor.gameui.confirm" {
+    text="Диалог подтверждения"
+  }
+  msg "editor.gameui.consumed" {
+    text="Обработано интерфейсом"
+  }
+  msg "editor.gameui.contrast" {
+    text="Высокий контраст"
+  }
+  msg "editor.gameui.copy_screen" {
+    text="Сохранить экран как…"
+  }
+  msg "editor.gameui.cursor" {
+    text="Курсор"
+  }
+  msg "editor.gameui.debug" {
+    text="Проверить интерфейс без передачи кликов в игру"
+  }
   msg "editor.gameui.default" {
     text="По умолчанию"
+  }
+  msg "editor.gameui.delete" {
+    text="Удалить"
+  }
+  msg "editor.gameui.device" {
+    text="Экран"
+  }
+  msg "editor.gameui.direction" {
+    text="Направление"
+  }
+  msg "editor.gameui.disabled" {
+    text="Недоступно"
+  }
+  msg "editor.gameui.dispatched" {
+    text="Команда отправлена"
+  }
+  msg "editor.gameui.duplicate" {
+    text="Дублировать"
+  }
+  msg "editor.gameui.duration" {
+    text="Переход (с)"
+  }
+  msg "editor.gameui.edit" {
+    text="Правка"
+  }
+  msg "editor.gameui.embed" {
+    text="Вставка экрана"
+  }
+  msg "editor.gameui.empty" {
+    text="Пустой экран"
+  }
+  msg "editor.gameui.empty_refs" {
+    text="Создайте ещё один экран для вставки."
+  }
+  msg "editor.gameui.enabled" {
+    text="Включено"
+  }
+  msg "editor.gameui.events" {
+    text="События"
+  }
+  msg "editor.gameui.export_dirty" {
+    text="Несохранённые игровые экраны"
   }
   msg "editor.gameui.extension" {
     text="Выберите путь с расширением .aeui."
@@ -12,14 +129,146 @@ messages version=1 lang=ru {
   msg "editor.gameui.fill" {
     text="Заливка"
   }
+  msg "editor.gameui.fit" {
+    text="Вписать"
+  }
+  msg "editor.gameui.flip_x" {
+    text="Отразить по X"
+  }
+  msg "editor.gameui.flip_y" {
+    text="Отразить по Y"
+  }
+  msg "editor.gameui.flow" {
+    text="Компоновка"
+  }
+  msg "editor.gameui.flow_warning" {
+    text="Положение дочерних элементов изменится. Свободные отступы сохранятся в документе."
+  }
+  msg "editor.gameui.focus" {
+    text="Фокус"
+  }
+  msg "editor.gameui.font" {
+    text="Шрифт"
+  }
+  msg "editor.gameui.font_size" {
+    text="Размер шрифта"
+  }
+  msg "editor.gameui.format" {
+    text="Формат"
+  }
+  msg "editor.gameui.from" {
+    text="Источник"
+  }
+  msg "editor.gameui.frozen" {
+    text="Правки заблокированы. Снимите блокировку или вернитесь в режим редактирования."
+  }
+  msg "editor.gameui.game_clock" {
+    text="Игровое время"
+  }
+  msg "editor.gameui.gap" {
+    text="Интервал"
+  }
+  msg "editor.gameui.group" {
+    text="Группа"
+  }
+  msg "editor.gameui.height" {
+    text="Высота"
+  }
+  msg "editor.gameui.hide" {
+    text="Скрыть"
+  }
+  msg "editor.gameui.hide_below" {
+    text="Скрыть при ширине меньше"
+  }
+  msg "editor.gameui.hit" {
+    text="Обработка нажатий"
+  }
+  msg "editor.gameui.hold" {
+    text="Задержка (с)"
+  }
+  msg "editor.gameui.hover" {
+    text="Наведение"
+  }
+  msg "editor.gameui.hud" {
+    text="Индикатор здоровья"
+  }
+  msg "editor.gameui.image_mode" {
+    text="Режим изображения"
+  }
+  msg "editor.gameui.initial" {
+    text="Начальный фокус"
+  }
   msg "editor.gameui.ink" {
     text="Цвет текста"
+  }
+  msg "editor.gameui.insert" {
+    text="Вставить"
+  }
+  msg "editor.gameui.interact" {
+    text="Проверить"
+  }
+  msg "editor.gameui.isolated" {
+    text="Действия меняют только предпросмотр. Для проверки игры и сохранённых настроек запустите Play."
+  }
+  msg "editor.gameui.item" {
+    text="Предмет"
+  }
+  msg "editor.gameui.item_type" {
+    text="Тип предмета"
+  }
+  msg "editor.gameui.justify" {
+    text="Распределение"
+  }
+  msg "editor.gameui.key" {
+    text="Ключ"
+  }
+  msg "editor.gameui.layout" {
+    text="Компоновка"
+  }
+  msg "editor.gameui.leading" {
+    text="Высота строки"
   }
   msg "editor.gameui.local" {
     text="Локальное значение"
   }
+  msg "editor.gameui.lock" {
+    text="Блокировать"
+  }
+  msg "editor.gameui.loop" {
+    text="Переход по Tab зациклен."
+  }
   msg "editor.gameui.managed" {
     text="Контейнер задаёт позиции дочерних элементов и распределяет свободное место."
+  }
+  msg "editor.gameui.margin" {
+    text="Внешние отступы"
+  }
+  msg "editor.gameui.max" {
+    text="Максимум"
+  }
+  msg "editor.gameui.menu" {
+    text="Клавиша меню"
+  }
+  msg "editor.gameui.min" {
+    text="Минимум"
+  }
+  msg "editor.gameui.min_column" {
+    text="Мин. ширина столбца"
+  }
+  msg "editor.gameui.missing_path" {
+    text="Укажите путь к полю модели."
+  }
+  msg "editor.gameui.multiline" {
+    text="Несколько строк"
+  }
+  msg "editor.gameui.name" {
+    text="Имя"
+  }
+  msg "editor.gameui.navigation" {
+    text="Навигация"
+  }
+  msg "editor.gameui.nearest" {
+    text="Пиксельная графика"
   }
   msg "editor.gameui.need_project" {
     text="Сначала откройте проект в режиме редактирования."
@@ -27,23 +276,239 @@ messages version=1 lang=ru {
   msg "editor.gameui.new" {
     text="Игровой экран (.aeui)…"
   }
+  msg "editor.gameui.new_binding" {
+    text="Новая привязка"
+  }
+  msg "editor.gameui.no_source" {
+    text="В текущей модели нет подходящего поля."
+  }
+  msg "editor.gameui.no_wrap" {
+    text="Остановиться на краях"
+  }
+  msg "editor.gameui.offsets" {
+    text="Смещения"
+  }
+  msg "editor.gameui.open" {
+    text="Открывать сразу"
+  }
+  msg "editor.gameui.opens" {
+    text="Открывает"
+  }
+  msg "editor.gameui.option" {
+    text="Пункт"
+  }
+  msg "editor.gameui.optional" {
+    text="Необязательная привязка"
+  }
+  msg "editor.gameui.order" {
+    text="Порядок Tab"
+  }
+  msg "editor.gameui.original" {
+    text="Размер документа"
+  }
+  msg "editor.gameui.overflow" {
+    text="Переполнение"
+  }
+  msg "editor.gameui.pad" {
+    text="Геймпад"
+  }
+  msg "editor.gameui.padding" {
+    text="Внутренние отступы"
+  }
+  msg "editor.gameui.palette" {
+    text="Палитра"
+  }
+  msg "editor.gameui.parent" {
+    text="Родитель"
+  }
+  msg "editor.gameui.path" {
+    text="Путь к полю"
+  }
+  msg "editor.gameui.pause" {
+    text="Меню паузы"
+  }
   msg "editor.gameui.percent" {
     text="При автоматическом размере сначала учитывается естественный размер элемента, затем применяются проценты."
+  }
+  msg "editor.gameui.pick" {
+    text="Выберите элемент в окне игры. Escape возвращает управление игре."
+  }
+  msg "editor.gameui.pick_neighbor" {
+    text="Выберите направление и нажмите на цель на холсте. Крестик возвращает автоматический выбор."
+  }
+  msg "editor.gameui.placeholder" {
+    text="Подсказка ввода"
+  }
+  msg "editor.gameui.player" {
+    text="Игрок"
+  }
+  msg "editor.gameui.portrait" {
+    text="Книжная ориентация"
+  }
+  msg "editor.gameui.preferred" {
+    text="Желаемый размер"
+  }
+  msg "editor.gameui.preset" {
+    text="Шаблон"
+  }
+  msg "editor.gameui.pressed" {
+    text="Нажатие"
+  }
+  msg "editor.gameui.properties" {
+    text="Свойства"
+  }
+  msg "editor.gameui.range" {
+    text="Диапазон"
+  }
+  msg "editor.gameui.request_pause" {
+    text="Приостановить игру"
   }
   msg "editor.gameui.reset" {
     text="Сбросить переопределение"
   }
+  msg "editor.gameui.reset_preview" {
+    text="Сбросить предпросмотр"
+  }
+  msg "editor.gameui.reset_rule" {
+    text="Сбросить свойство темы"
+  }
+  msg "editor.gameui.ring" {
+    text="Рамка фокуса"
+  }
+  msg "editor.gameui.round" {
+    text="Округление"
+  }
+  msg "editor.gameui.rule" {
+    text="Правило темы"
+  }
+  msg "editor.gameui.safe" {
+    text="Безопасная область"
+  }
+  msg "editor.gameui.sample" {
+    text="Пример"
+  }
+  msg "editor.gameui.save_export" {
+    text="Сохранить экраны и экспортировать"
+  }
+  msg "editor.gameui.saved_only" {
+    text="Экспортировать сохранённые версии"
+  }
   msg "editor.gameui.screen" {
     text="Игровой экран"
+  }
+  msg "editor.gameui.selected" {
+    text="Выбрано"
+  }
+  msg "editor.gameui.settings" {
+    text="Управление громкостью"
+  }
+  msg "editor.gameui.settings_action" {
+    text="Настройки"
+  }
+  msg "editor.gameui.show" {
+    text="Показать"
+  }
+  msg "editor.gameui.shrink" {
+    text="Сжатие"
+  }
+  msg "editor.gameui.simulation" {
+    text="Предпросмотр"
+  }
+  msg "editor.gameui.snap" {
+    text="Привязка"
+  }
+  msg "editor.gameui.source" {
+    text="Открыть исходный элемент"
+  }
+  msg "editor.gameui.split" {
+    text="Разделённый экран"
+  }
+  msg "editor.gameui.sprite" {
+    text="Изображение"
+  }
+  msg "editor.gameui.start_button" {
+    text="Кнопка старта"
+  }
+  msg "editor.gameui.state" {
+    text="Состояние"
+  }
+  msg "editor.gameui.step" {
+    text="Шаг"
+  }
+  msg "editor.gameui.style" {
+    text="Стиль"
   }
   msg "editor.gameui.text" {
     text="Текст"
   }
+  msg "editor.gameui.text_scale" {
+    text="Масштаб текста"
+  }
   msg "editor.gameui.theme" {
     text="Тема"
   }
+  msg "editor.gameui.theme_source" {
+    text="Открыть исходник темы"
+  }
+  msg "editor.gameui.thickness" {
+    text="Толщина обводки"
+  }
   msg "editor.gameui.tint" {
     text="Оттенок"
+  }
+  msg "editor.gameui.to" {
+    text="Назначение"
+  }
+  msg "editor.gameui.tooltip" {
+    text="Подсказка"
+  }
+  msg "editor.gameui.trace_play" {
+    text="Передавать ввод игре и записывать события интерфейса до освобождения ввода"
+  }
+  msg "editor.gameui.transform" {
+    text="Преобразование"
+  }
+  msg "editor.gameui.tree" {
+    text="Дерево"
+  }
+  msg "editor.gameui.unbind" {
+    text="Удалить привязку"
+  }
+  msg "editor.gameui.unfocusable" {
+    text="Элемент не может получить фокус."
+  }
+  msg "editor.gameui.unlock" {
+    text="Разблокировать"
+  }
+  msg "editor.gameui.unreachable" {
+    text="Переход по Tab из начальной точки сюда невозможен."
+  }
+  msg "editor.gameui.update" {
+    text="Обновление"
+  }
+  msg "editor.gameui.validate" {
+    text="Проверка"
+  }
+  msg "editor.gameui.value" {
+    text="Значение"
+  }
+  msg "editor.gameui.variant" {
+    text="Вариант"
+  }
+  msg "editor.gameui.visible" {
+    text="Видимость"
+  }
+  msg "editor.gameui.weight" {
+    text="Вес"
+  }
+  msg "editor.gameui.width" {
+    text="Ширина"
+  }
+  msg "editor.gameui.workspace" {
+    text="Интерфейс игры"
+  }
+  msg "editor.gameui.wrap" {
+    text="Перенос строк"
   }
   msg "editor.noise.seed" {
     text="Зерно (seed)"

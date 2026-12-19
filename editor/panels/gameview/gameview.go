@@ -28,6 +28,8 @@ import (
 const CommandOverlays = context.OverlayGame
 
 type Panel struct {
+	probe         context.GameProbe
+	probeWorld    *engine.World
 	play          *play.Controller
 	vp            *services.Viewport
 	pool          *rt.Pool
@@ -75,11 +77,20 @@ func (p *Panel) Title() string {
 	return i18n.Tr("editor.gameview.title", "Game")
 }
 
+func (p *Panel) stopProbe() {
+	if p.probe != nil {
+		p.probe.Close()
+	}
+	p.probe = nil
+	p.probeWorld = nil
+}
 func (p *Panel) Release() {
+	p.stopProbe()
 	p.play.SetCapture(false, mathx.Vec2{}, mathx.Vec2{})
 }
 
 func (p *Panel) Close() {
+	p.stopProbe()
 	p.releasePreview()
 	if p.pool == nil {
 		return
@@ -94,6 +105,9 @@ func (p *Panel) Close() {
 func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	ui := f.UI
 	p.tl.Apply()
+	if p.probe != nil && (p.play.State() == play.Stopped || p.play.World() != p.probeWorld) {
+		p.stopProbe()
+	}
 	th := &ui.Theme
 	if p.pool == nil {
 		p.hook = p.render
@@ -140,6 +154,14 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	}
 	m := ui.Mouse()
 	onBar := p.bar.Contains(m) || p.tl.Holds(m)
+	if p.probe != nil && !p.play.Captured() {
+		if ui.KeyPressed(input.KeyEscape) {
+			p.stopProbe()
+		} else {
+			p.probe.Draw(ui, r)
+		}
+		return
+	}
 	switch {
 	case p.play.Captured():
 		p.play.SetCapture(true, origin, mathx.Vec2{X: r.W, Y: r.H})
@@ -188,6 +210,13 @@ func (p *Panel) toolbar(ui *core.Context, r mathx.Rect) {
 		fx = i18n.Tr("editor.gameview.postfx_off", "PostFX: bypass")
 	}
 	w := ui.TextSize(overlays).X + ui.TextSize(vecs).X + ui.TextSize(fx).X + 66
+	probe := p.vp.GameProbe != nil && p.play.State() != play.Stopped
+	if probe {
+		w += 56
+		if p.probe != nil {
+			w += 48
+		}
+	}
 	bar := mathx.Rect{X: r.X + 6, Y: r.Y + 6, W: min(w, r.W-12), H: th.BarHeight}
 	ui.PushClip(r)
 	tb := widgets.BeginToolbar(ui, bar)
@@ -203,6 +232,25 @@ func (p *Panel) toolbar(ui *core.Context, r mathx.Rect) {
 	}
 	if clicked, _ := tb.TextButton(ui.ID("postfx-preview"), fx, i18n.Tr("editor.gameview.postfx_bypass", "Compare the authored camera output with effects bypassed in this Game View")); clicked {
 		p.bypassFX = !p.bypassFX
+	}
+	if probe {
+		label := "UI"
+		if p.probe != nil {
+			if clicked, _ := tb.TextButton(ui.ID("probe-record"), "▶", i18n.Tr("editor.gameui.trace_play", "Send input to the game and record UI events until you release input")); clicked {
+				p.play.SetCapture(true, mathx.Vec2{X: r.X, Y: r.Y}, mathx.Vec2{X: r.W, Y: r.H})
+			}
+		}
+		if p.probe != nil {
+			label = "× UI"
+		}
+		if clicked, _ := tb.TextButton(ui.ID("game-probe"), label, i18n.Tr("editor.gameui.debug", "Inspect game UI without sending clicks to gameplay")); clicked {
+			if p.probe == nil {
+				p.probeWorld = p.play.World()
+				p.probe = p.vp.GameProbe(p.probeWorld)
+			} else {
+				p.stopProbe()
+			}
+		}
 	}
 	ui.PopClip()
 	p.bar = bar

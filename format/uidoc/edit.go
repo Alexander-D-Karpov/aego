@@ -24,22 +24,6 @@ func edited(n *aetext.Node) (*Document, error) {
 	return Parse(aetext.Write(n), "screen")
 }
 
-func (d *Document) branch(id ElementID) (map[ElementID]bool, error) {
-	if _, ok := d.index[id]; !ok {
-		return nil, fmt.Errorf("no element %s", id)
-	}
-	set := make(map[ElementID]bool)
-	var visit func(ElementID)
-	visit = func(at ElementID) {
-		set[at] = true
-		for _, c := range d.Elements[d.index[at]].Children {
-			visit(c)
-		}
-	}
-	visit(id)
-	return set, nil
-}
-
 // visitRefs includes extension properties and nested lists that use the node reference type.
 func visitRefs(n *aetext.Node, fn func(string, *aetext.Value, ElementID)) {
 	var walk func(string, *aetext.Value)
@@ -128,30 +112,16 @@ func (d *Document) Move(id, parent ElementID, position int) (*Document, error) {
 }
 
 func (d *Document) Delete(id ElementID) (*Document, error) {
-	set, err := d.branch(id)
-	if err != nil {
-		return nil, err
-	}
-	if err = d.conflicts(set, true, false); err != nil {
-		return nil, err
-	}
-	n := d.Source()
-	if err = d.detach(n, id); err != nil {
-		return nil, err
-	}
-	keep := n.Blocks[:0]
-	for i, b := range n.Blocks {
-		if !set[d.Elements[i].ID] {
-			keep = append(keep, b)
-		}
-	}
-	n.Blocks = keep
-	return edited(n)
+	return d.DeleteMany([]ElementID{id})
 }
 
 // CopyTo remaps references inside the branch. A different destination cannot inherit local links.
 func (d *Document) CopyTo(id ElementID, dst *Document, parent ElementID, position int) (*Document, map[ElementID]ElementID, error) {
-	set, err := d.branch(id)
+	return d.CopyManyTo([]ElementID{id}, dst, parent, position)
+}
+
+func (d *Document) CopyManyTo(keys []ElementID, dst *Document, parent ElementID, position int) (*Document, map[ElementID]ElementID, error) {
+	roots, set, err := d.selection(keys)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -168,8 +138,10 @@ func (d *Document) CopyTo(id ElementID, dst *Document, parent ElementID, positio
 		m[old] = ids.NewNodeID()
 	}
 	n := dst.Source()
-	if err = dst.attach(n, parent, m[id], position); err != nil {
-		return nil, nil, err
+	for j, id := range roots {
+		if err = dst.attach(n, parent, m[id], position+j); err != nil {
+			return nil, nil, err
+		}
 	}
 	for i, e := range d.Elements {
 		if !set[e.ID] {

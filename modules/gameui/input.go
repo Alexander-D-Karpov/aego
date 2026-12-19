@@ -15,6 +15,9 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 		return
 	}
 	p := &h.inputs[player]
+	if h.trace != nil {
+		h.trace.keyboard[player] = keyboard
+	}
 	if len(h.order) == 0 && *p == (playerState{}) {
 		return
 	}
@@ -69,6 +72,9 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 			}
 		}
 		if trigger && (enabled || cmd == nav.Menu) && h.navigate(player, cmd, in) {
+			if h.trace != nil {
+				h.record(Receipt{Kind: "navigation", Player: player, Sender: before.key, Receiver: p.focus.key, Consumed: true})
+			}
 			p.fromKeys = true
 			p.hover = target{}
 			hold.claimed = true

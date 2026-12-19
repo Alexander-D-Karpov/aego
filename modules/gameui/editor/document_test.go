@@ -113,3 +113,20 @@ func TestScreenDocumentLifecycle(t *testing.T) {
 	check(color, d.Binding.Redo())
 	check(initial, d.Binding.Redo())
 }
+
+func TestScreenPresets(t *testing.T) {
+	for i := range 6 {
+		data, err := screenPreset(i)
+		if err != nil {
+			t.Fatal(i, err)
+		}
+		a, err := uidoc.Parse(data, "preset.aeui")
+		if err != nil {
+			t.Fatal(i, err)
+		}
+		again, err := screenPreset(i)
+		if err != nil || bytes.Equal(data, again) || len(a.Dependencies) != 0 {
+			t.Fatal("reused identity or required dependency", i)
+		}
+	}
+}

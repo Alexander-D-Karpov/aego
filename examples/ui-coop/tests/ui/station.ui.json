@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "seed": 1405,
+  "fps": 60,
+  "steps": [
+    {"do":"viewport", "x":960, "y":540, "dpi":1.5, "safe":[20,8,20,8]},
+    {"do":"assert", "name":"errors", "want":"0"},
+    {"do":"click", "at":{"element":"14100000000000000000000000000003"}},
+    {"do":"assert", "name":"commands", "want":"1", "at":{"element":"14100000000000000000000000000003"}},
+    {"do":"click", "touch":true, "device":2, "at":{"element":"14100000000000000000000000000006"}},
+    {"do":"wait", "frames":12, "name":"focus", "want":"true", "at":{"element":"14100000000000000000000000000009"}},
+    {"do":"assert", "name":"clickable", "want":"false", "at":{"element":"14100000000000000000000000000003"}},
+    {"do":"click", "at":{"element":"14100000000000000000000000000009"}},
+    {"do":"click", "at":{"element":"14100000000000000000000000000009", "item":"am"}},
+    {"do":"assert", "name":"selection", "want":"am", "at":{"element":"14100000000000000000000000000009"}},
+    {"do":"key", "name":"Escape"},
+    {"do":"wait", "frames":30, "name":"clickable", "want":"true", "at":{"element":"14100000000000000000000000000003"}},
+    {"do":"assert", "name":"errors", "want":"0"}
+  ]
+}

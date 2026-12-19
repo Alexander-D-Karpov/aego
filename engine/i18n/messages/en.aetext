@@ -3716,11 +3716,128 @@ messages version=1 lang=en {
   msg "editor.fieldgizmo.fields" {
     text="Fields"
   }
+  msg "editor.gameui.accept" {
+    text="Accepted type"
+  }
+  msg "editor.gameui.accessible" {
+    text="Accessible name"
+  }
   msg "editor.gameui.action" {
     text="Action"
   }
+  msg "editor.gameui.align" {
+    text="Align"
+  }
+  msg "editor.gameui.anchors" {
+    text="Anchors"
+  }
+  msg "editor.gameui.apply" {
+    text="Apply"
+  }
+  msg "editor.gameui.apply_binding" {
+    text="Apply binding"
+  }
+  msg "editor.gameui.aspect" {
+    text="Aspect ratio"
+  }
+  msg "editor.gameui.available" {
+    text="Compatible fields"
+  }
+  msg "editor.gameui.binding" {
+    text="Binding"
+  }
+  msg "editor.gameui.bleed" {
+    text="Full bleed"
+  }
+  msg "editor.gameui.border" {
+    text="Border"
+  }
+  msg "editor.gameui.breakpoint" {
+    text="Stack below"
+  }
+  msg "editor.gameui.canvas" {
+    text="Canvas"
+  }
+  msg "editor.gameui.change_flow" {
+    text="Change layout?"
+  }
+  msg "editor.gameui.char_limit" {
+    text="Character limit"
+  }
+  msg "editor.gameui.checked" {
+    text="Checked"
+  }
+  msg "editor.gameui.choose_default" {
+    text="Make default"
+  }
+  msg "editor.gameui.close" {
+    text="Close dialog"
+  }
+  msg "editor.gameui.columns" {
+    text="Columns"
+  }
+  msg "editor.gameui.confirm" {
+    text="Confirmation dialog"
+  }
+  msg "editor.gameui.consumed" {
+    text="Handled by UI"
+  }
+  msg "editor.gameui.contrast" {
+    text="High contrast"
+  }
+  msg "editor.gameui.copy_screen" {
+    text="Save screen as…"
+  }
+  msg "editor.gameui.cursor" {
+    text="Cursor"
+  }
+  msg "editor.gameui.debug" {
+    text="Inspect game UI without sending clicks to gameplay"
+  }
   msg "editor.gameui.default" {
     text="Default"
+  }
+  msg "editor.gameui.delete" {
+    text="Delete"
+  }
+  msg "editor.gameui.device" {
+    text="Screen"
+  }
+  msg "editor.gameui.direction" {
+    text="Direction"
+  }
+  msg "editor.gameui.disabled" {
+    text="Disabled"
+  }
+  msg "editor.gameui.dispatched" {
+    text="Command dispatched"
+  }
+  msg "editor.gameui.duplicate" {
+    text="Duplicate"
+  }
+  msg "editor.gameui.duration" {
+    text="Transition (s)"
+  }
+  msg "editor.gameui.edit" {
+    text="Edit"
+  }
+  msg "editor.gameui.embed" {
+    text="Insert screen"
+  }
+  msg "editor.gameui.empty" {
+    text="Empty screen"
+  }
+  msg "editor.gameui.empty_refs" {
+    text="Create another screen to use it here."
+  }
+  msg "editor.gameui.enabled" {
+    text="Enabled"
+  }
+  msg "editor.gameui.events" {
+    text="Events"
+  }
+  msg "editor.gameui.export_dirty" {
+    text="Unsaved game screens"
   }
   msg "editor.gameui.extension" {
     text="Choose a path ending in .aeui."
@@ -3728,14 +3845,146 @@ messages version=1 lang=en {
   msg "editor.gameui.fill" {
     text="Fill"
   }
+  msg "editor.gameui.fit" {
+    text="Fit"
+  }
+  msg "editor.gameui.flip_x" {
+    text="Flip X"
+  }
+  msg "editor.gameui.flip_y" {
+    text="Flip Y"
+  }
+  msg "editor.gameui.flow" {
+    text="Layout mode"
+  }
+  msg "editor.gameui.flow_warning" {
+    text="Child positions will be recalculated. Free offsets stay in the document."
+  }
+  msg "editor.gameui.focus" {
+    text="Focus"
+  }
+  msg "editor.gameui.font" {
+    text="Font"
+  }
+  msg "editor.gameui.font_size" {
+    text="Font size"
+  }
+  msg "editor.gameui.format" {
+    text="Format"
+  }
+  msg "editor.gameui.from" {
+    text="Source"
+  }
+  msg "editor.gameui.frozen" {
+    text="Editing is locked. Unlock the item or return to Edit mode."
+  }
+  msg "editor.gameui.game_clock" {
+    text="Use game time"
+  }
+  msg "editor.gameui.gap" {
+    text="Spacing"
+  }
+  msg "editor.gameui.group" {
+    text="Group"
+  }
+  msg "editor.gameui.height" {
+    text="Height"
+  }
+  msg "editor.gameui.hide" {
+    text="Hide"
+  }
+  msg "editor.gameui.hide_below" {
+    text="Hide below"
+  }
+  msg "editor.gameui.hit" {
+    text="Hit test"
+  }
+  msg "editor.gameui.hold" {
+    text="Delay (s)"
+  }
+  msg "editor.gameui.hover" {
+    text="Hover"
+  }
+  msg "editor.gameui.hud" {
+    text="Health display"
+  }
+  msg "editor.gameui.image_mode" {
+    text="Image mode"
+  }
+  msg "editor.gameui.initial" {
+    text="Initial focus"
+  }
   msg "editor.gameui.ink" {
     text="Text color"
+  }
+  msg "editor.gameui.insert" {
+    text="Insert"
+  }
+  msg "editor.gameui.interact" {
+    text="Interact"
+  }
+  msg "editor.gameui.isolated" {
+    text="Interact changes only this preview. Use Play to test gameplay and saved settings."
+  }
+  msg "editor.gameui.item" {
+    text="Item"
+  }
+  msg "editor.gameui.item_type" {
+    text="Item type"
+  }
+  msg "editor.gameui.justify" {
+    text="Justify"
+  }
+  msg "editor.gameui.key" {
+    text="Key"
+  }
+  msg "editor.gameui.layout" {
+    text="Layout"
+  }
+  msg "editor.gameui.leading" {
+    text="Line height"
   }
   msg "editor.gameui.local" {
     text="Override"
   }
+  msg "editor.gameui.lock" {
+    text="Lock"
+  }
+  msg "editor.gameui.loop" {
+    text="Tab focus is trapped in a cycle."
+  }
   msg "editor.gameui.managed" {
     text="Layout controls child positions and distributes available space."
+  }
+  msg "editor.gameui.margin" {
+    text="Margin"
+  }
+  msg "editor.gameui.max" {
+    text="Maximum"
+  }
+  msg "editor.gameui.menu" {
+    text="Menu shortcut"
+  }
+  msg "editor.gameui.min" {
+    text="Minimum"
+  }
+  msg "editor.gameui.min_column" {
+    text="Min column"
+  }
+  msg "editor.gameui.missing_path" {
+    text="Enter a path to the model field."
+  }
+  msg "editor.gameui.multiline" {
+    text="Multiple lines"
+  }
+  msg "editor.gameui.name" {
+    text="Name"
+  }
+  msg "editor.gameui.navigation" {
+    text="Navigation"
+  }
+  msg "editor.gameui.nearest" {
+    text="Pixel art"
   }
   msg "editor.gameui.need_project" {
     text="Open a project in edit mode first."
@@ -3743,23 +3992,239 @@ messages version=1 lang=en {
   msg "editor.gameui.new" {
     text="Game screen (.aeui)…"
   }
+  msg "editor.gameui.new_binding" {
+    text="New binding"
+  }
+  msg "editor.gameui.no_source" {
+    text="No compatible field in the current model."
+  }
+  msg "editor.gameui.no_wrap" {
+    text="Stop at ends"
+  }
+  msg "editor.gameui.offsets" {
+    text="Offsets"
+  }
+  msg "editor.gameui.open" {
+    text="Open initially"
+  }
+  msg "editor.gameui.opens" {
+    text="Opens"
+  }
+  msg "editor.gameui.option" {
+    text="Option"
+  }
+  msg "editor.gameui.optional" {
+    text="Optional"
+  }
+  msg "editor.gameui.order" {
+    text="Tab order"
+  }
+  msg "editor.gameui.original" {
+    text="Document size"
+  }
+  msg "editor.gameui.overflow" {
+    text="Overflow"
+  }
+  msg "editor.gameui.pad" {
+    text="Gamepad"
+  }
+  msg "editor.gameui.padding" {
+    text="Padding"
+  }
+  msg "editor.gameui.palette" {
+    text="Palette"
+  }
+  msg "editor.gameui.parent" {
+    text="Parent"
+  }
+  msg "editor.gameui.path" {
+    text="Model path"
+  }
+  msg "editor.gameui.pause" {
+    text="Pause menu"
+  }
   msg "editor.gameui.percent" {
     text="Auto size uses the child's natural size before applying percentages."
+  }
+  msg "editor.gameui.pick" {
+    text="Pick an element in Game View. Escape returns control to the game."
+  }
+  msg "editor.gameui.pick_neighbor" {
+    text="Choose a direction, then click the destination on the canvas. The cross restores automatic navigation."
+  }
+  msg "editor.gameui.placeholder" {
+    text="Placeholder"
+  }
+  msg "editor.gameui.player" {
+    text="Player"
+  }
+  msg "editor.gameui.portrait" {
+    text="Portrait"
+  }
+  msg "editor.gameui.preferred" {
+    text="Preferred"
+  }
+  msg "editor.gameui.preset" {
+    text="Preset"
+  }
+  msg "editor.gameui.pressed" {
+    text="Pressed"
+  }
+  msg "editor.gameui.properties" {
+    text="Properties"
+  }
+  msg "editor.gameui.range" {
+    text="Range"
+  }
+  msg "editor.gameui.request_pause" {
+    text="Pause game"
   }
   msg "editor.gameui.reset" {
     text="Reset override"
   }
+  msg "editor.gameui.reset_preview" {
+    text="Reset preview"
+  }
+  msg "editor.gameui.reset_rule" {
+    text="Reset theme property"
+  }
+  msg "editor.gameui.ring" {
+    text="Focus ring"
+  }
+  msg "editor.gameui.round" {
+    text="Rounding"
+  }
+  msg "editor.gameui.rule" {
+    text="Theme rule"
+  }
+  msg "editor.gameui.safe" {
+    text="Safe area"
+  }
+  msg "editor.gameui.sample" {
+    text="Sample"
+  }
+  msg "editor.gameui.save_export" {
+    text="Save screens and export"
+  }
+  msg "editor.gameui.saved_only" {
+    text="Export saved versions"
+  }
   msg "editor.gameui.screen" {
     text="Game screen"
+  }
+  msg "editor.gameui.selected" {
+    text="Selected"
+  }
+  msg "editor.gameui.settings" {
+    text="Volume controls"
+  }
+  msg "editor.gameui.settings_action" {
+    text="Apply settings"
+  }
+  msg "editor.gameui.show" {
+    text="Show"
+  }
+  msg "editor.gameui.shrink" {
+    text="Shrink"
+  }
+  msg "editor.gameui.simulation" {
+    text="Preview"
+  }
+  msg "editor.gameui.snap" {
+    text="Snap"
+  }
+  msg "editor.gameui.source" {
+    text="Open source element"
+  }
+  msg "editor.gameui.split" {
+    text="Split screen"
+  }
+  msg "editor.gameui.sprite" {
+    text="Image"
+  }
+  msg "editor.gameui.start_button" {
+    text="Start button"
+  }
+  msg "editor.gameui.state" {
+    text="Preview state"
+  }
+  msg "editor.gameui.step" {
+    text="Step"
+  }
+  msg "editor.gameui.style" {
+    text="Style"
   }
   msg "editor.gameui.text" {
     text="Text"
   }
+  msg "editor.gameui.text_scale" {
+    text="Text scale"
+  }
   msg "editor.gameui.theme" {
     text="Theme"
   }
+  msg "editor.gameui.theme_source" {
+    text="Open theme source"
+  }
+  msg "editor.gameui.thickness" {
+    text="Border width"
+  }
   msg "editor.gameui.tint" {
     text="Tint"
+  }
+  msg "editor.gameui.to" {
+    text="Target"
+  }
+  msg "editor.gameui.tooltip" {
+    text="Tooltip"
+  }
+  msg "editor.gameui.trace_play" {
+    text="Send input to the game and record UI events until you release input"
+  }
+  msg "editor.gameui.transform" {
+    text="Transform"
+  }
+  msg "editor.gameui.tree" {
+    text="Tree"
+  }
+  msg "editor.gameui.unbind" {
+    text="Remove binding"
+  }
+  msg "editor.gameui.unfocusable" {
+    text="This element does not accept focus."
+  }
+  msg "editor.gameui.unlock" {
+    text="Unlock"
+  }
+  msg "editor.gameui.unreachable" {
+    text="Tab cannot reach this element from the initial focus."
+  }
+  msg "editor.gameui.update" {
+    text="Update"
+  }
+  msg "editor.gameui.validate" {
+    text="Validation"
+  }
+  msg "editor.gameui.value" {
+    text="Value"
+  }
+  msg "editor.gameui.variant" {
+    text="Variant"
+  }
+  msg "editor.gameui.visible" {
+    text="Visible"
+  }
+  msg "editor.gameui.weight" {
+    text="Weight"
+  }
+  msg "editor.gameui.width" {
+    text="Width"
+  }
+  msg "editor.gameui.workspace" {
+    text="Game UI"
+  }
+  msg "editor.gameui.wrap" {
+    text="Wrap text"
   }
   msg "editor.gameview.a_key_every_formatuint_ticks" {
     text="\na key every {formatuint} ticks"

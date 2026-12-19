@@ -94,6 +94,7 @@ type playerState struct {
 }
 
 type Host struct {
+	trace      *traceBuffer
 	restoring  *uiKey
 	generation uint64
 	events
@@ -507,6 +508,9 @@ func (h *Host) FixedInput(track inputactions.CommandTrack) {
 		}
 		if track != nil && track.Recording() {
 			track.RecordCommand(s.recordCommand(cmd))
+		}
+		if h.trace != nil {
+			h.record(Receipt{Kind: cmd.event.Kind, Sender: cmd.at.key, Receiver: cmd.at.key, Player: cmd.player, Command: true, Sequence: cmd.event.Sequence})
 		}
 		h.emit(cmd.at, cmd.event)
 		if !ok || cmd.action == "" {

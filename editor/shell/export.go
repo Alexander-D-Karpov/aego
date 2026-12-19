@@ -1,11 +1,15 @@
 package shell
 
 import (
+	"aego/asset"
 	"aego/editor/core/command"
+	"aego/editor/core/context"
+	"aego/editor/core/document"
 	core "aego/editor/core/health"
 	exportpanel "aego/editor/panels/export"
 	"aego/engine/i18n"
 	"aego/engine/problems"
+	"strings"
 )
 
 const CommandExport = "file.export"
@@ -15,7 +19,7 @@ func (a *App) initExport() error {
 	if x == nil {
 		return nil
 	}
-	a.exportP = exportpanel.New(exportpanel.Deps{Exporter: x, Tasks: a.tasks, PickFolder: a.pickFolder})
+	a.exportP = exportpanel.New(exportpanel.Deps{Review: a.reviewWorkingScreens, Exporter: x, Tasks: a.tasks, PickFolder: a.pickFolder})
 	return a.ctx.Commands.Register(command.Desc{
 		ID: CommandExport, Name: "Export…", Category: "File", Order: 820, Icon: "file.export",
 		Run: func() error {
@@ -43,4 +47,60 @@ func (a *App) exportWork() func() []core.Item {
 		}
 		return out
 	}
+}
+
+func (a *App) reviewWorkingScreens(ready func(map[string]bool)) {
+	docs := a.ctx.Docs
+	var dirty []*document.AssetDocument
+	var revs []uint64
+	var names []string
+	for _, d := range docs.AssetDocuments() {
+		if d.Kind == asset.ArtUIDocument && d.Source != nil && d.Source.Dirty() {
+			dirty = append(dirty, d)
+			revs = append(revs, d.Source.Code.Rev())
+			names = append(names, d.Path)
+		}
+	}
+	if len(dirty) == 0 {
+		ready(nil)
+		return
+	}
+	a.ctx.Ask(context.Question{
+		Title:      i18n.Tr("editor.gameui.export_dirty", "Unsaved game screens"),
+		Message:    strings.Join(names, "\n"),
+		Buttons:    []string{i18n.Tr("editor.gameui.save_export", "Save screens and export"), i18n.Tr("editor.gameui.saved_only", "Export saved versions"), i18n.Tr("editor.art.cancel", "Cancel")},
+		SafeChoice: true,
+		Then: func(choice int) {
+			if a.ctx.Docs != docs || choice < 0 || choice > 1 {
+				return
+			}
+			paths := map[string]bool{}
+			for i, d := range dirty {
+				if docs.AssetDocument(d.Asset) != d || d.Source == nil || d.Source.Code.Rev() != revs[i] || d.Path != names[i] {
+					return
+				}
+				if choice == 1 {
+					paths[d.Path] = true
+					continue
+				}
+				if d.Source.Conflict || d.Source.ReadOnly || d.Binding.PreviewSnapshot == nil {
+					a.ctx.Notify(context.LevelError, d.Path)
+					return
+				}
+				if _, _, err := d.Binding.PreviewSnapshot(); err != nil {
+					a.ctx.Notify(context.LevelError, err.Error())
+					return
+				}
+			}
+			if choice == 0 {
+				for _, d := range dirty {
+					if err := a.ctx.SaveAsset(d); err != nil {
+						a.ctx.Notify(context.LevelError, err.Error())
+						return
+					}
+				}
+			}
+			ready(paths)
+		},
+	})
 }

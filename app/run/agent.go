@@ -45,6 +45,18 @@ func AgentRunner(mods ...sdk.Module) agent.Runner {
 		if seed == 0 {
 			seed = 1
 		}
+		if r.UI != "" {
+			if r.Input != "" || len(r.Shots)+len(r.Asserts)+len(r.Watch) != 0 || r.Scene != "" || r.Camera != "" {
+				return agent.RunReport{}, fmt.Errorf("use a standalone UI fixture with a frame budget")
+			}
+			res, err := runNamedUI(p, r.UI, frames, mods...)
+			data, _ := json.Marshal(res)
+			rep := agent.RunReport{UI: data, Frames: res.Frames}
+			if err != nil {
+				rep.Error = err.Error()
+			}
+			return rep, nil
+		}
 		steps, err := parseInput(r.Input)
 		if err != nil {
 			return agent.RunReport{}, err

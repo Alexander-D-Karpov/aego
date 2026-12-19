@@ -30,31 +30,36 @@ func (h *Host) Elements(node scene.NodeHandle) []ElementInfo {
 	}
 	out := make([]ElementInfo, len(s.state))
 	for i := range s.state {
-		p := &s.template.Items[i]
-		e := &p.Element
-		b := &s.boxes[i]
-		w := &s.state[i]
-		x := &out[i]
-		*x = ElementInfo{Document: p.Document, Element: e.ID, Placement: p.Key, Name: e.Control.Name, Role: e.Kind, Text: s.text(i), Action: e.Action, Selection: w.selected().Key, Item: w.item, Owner: int(s.root.Player), Enabled: b.Enabled, Visible: b.Visible && b.Clip.W > 0 && b.Clip.H > 0, Interactive: s.eligible(i, true), Checked: w.checked, Open: w.open, Editing: w.editing, Invalid: w.edit != nil && w.edit.invalid, Value: w.value, Bounds: b.Bounds, Clip: b.Clip, Style: p.Style(h.state(key, s, i), nil)}
-		if w.bound != nil {
-			x.Issue = w.bound.issue
-			for j := range s.links {
-				if s.links[j].index == i && x.Issue == "" {
-					x.Issue = s.links[j].issue
-				}
-			}
-			x.Invalid = x.Invalid || x.Issue != ""
-		}
-		if p.Parent >= 0 {
-			x.Parent = s.template.Items[p.Parent].Key
-		}
-		if x.Visible && (e.Kind == "list" || e.Kind == "dropdown" && w.open) {
-			x.FirstRow, x.VisibleRows = w.first, min(len(w.options)-w.first, s.window(i))
-		}
-		for j := range h.inputs {
-			t := s.at(key, i)
-			x.Focus[j], x.Capture[j] = h.inputs[j].focus == t, h.inputs[j].capture == t
-		}
+		out[i] = h.element(key, s, i)
 	}
 	return out
+}
+func (h *Host) element(key slot, s *screen, i int) ElementInfo {
+	var item ElementInfo
+	p := &s.template.Items[i]
+	e := &p.Element
+	b := &s.boxes[i]
+	w := &s.state[i]
+	x := &item
+	*x = ElementInfo{Document: p.Document, Element: e.ID, Placement: p.Key, Name: e.Control.Name, Role: e.Kind, Text: s.text(i), Action: e.Action, Selection: w.selected().Key, Item: w.item, Owner: int(s.root.Player), Enabled: b.Enabled, Visible: b.Visible && b.Clip.W > 0 && b.Clip.H > 0, Interactive: s.eligible(i, true), Checked: w.checked, Open: w.open, Editing: w.editing, Invalid: w.edit != nil && w.edit.invalid, Value: w.value, Bounds: b.Bounds, Clip: b.Clip, Style: p.Style(h.state(key, s, i), nil)}
+	if w.bound != nil {
+		x.Issue = w.bound.issue
+		for j := range s.links {
+			if s.links[j].index == i && x.Issue == "" {
+				x.Issue = s.links[j].issue
+			}
+		}
+		x.Invalid = x.Invalid || x.Issue != ""
+	}
+	if p.Parent >= 0 {
+		x.Parent = s.template.Items[p.Parent].Key
+	}
+	if x.Visible && (e.Kind == "list" || e.Kind == "dropdown" && w.open) {
+		x.FirstRow, x.VisibleRows = w.first, min(len(w.options)-w.first, s.window(i))
+	}
+	for j := range h.inputs {
+		t := s.at(key, i)
+		x.Focus[j], x.Capture[j] = h.inputs[j].focus == t, h.inputs[j].capture == t
+	}
+	return item
 }

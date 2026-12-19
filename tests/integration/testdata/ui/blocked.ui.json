@@ -1,0 +1,7 @@
+{
+  "version":1, "seed":1405,
+  "steps":[
+    {"do":"click","at":{"element":"14100000000000000000000000000006"}},
+    {"do":"assert","name":"clickable","want":"true","at":{"element":"14100000000000000000000000000003"}}
+  ]
+}

@@ -76,6 +76,13 @@ func TestGameUIScreenWorkingAssetInPlay(t *testing.T) {
 	node := sc.Find(sc.Root(), "Console")
 	pc.Tick(1.0 / 60)
 	host := gameui.Of(pc.World())
+	if ed.GameProbe == nil {
+		t.Fatal("missing Game View inspection provider")
+	}
+	probe := ed.GameProbe(pc.World())
+	if probe == nil {
+		t.Fatal("unavailable UI inspector")
+	}
 	if host == nil || host.Inspect(node).Buttons != 3 {
 		t.Fatal("Play failed to mount the two directions and the settings button")
 	}
@@ -87,6 +94,13 @@ func TestGameUIScreenWorkingAssetInPlay(t *testing.T) {
 	in.BeginFrame()
 	in.ApplyKeyUp(input.KeyEnter, 0, 0)
 	pc.Tick(1.0 / 60)
+	if len(host.Receipts()) == 0 {
+		t.Fatal("no live interaction trace")
+	}
+	probe.Close()
+	if host.Receipts() != nil {
+		t.Fatal("trace retained after inspection")
+	}
 	if got := sc.Local(node).Position.X; got != 2 {
 		t.Fatalf("Play used the wrong button or did not dispatch it, got x=%v, capture=%t, screen=%+v", got, pc.Captured(), host.Inspect(node))
 	}

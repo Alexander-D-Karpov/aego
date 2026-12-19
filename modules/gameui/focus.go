@@ -69,8 +69,15 @@ func (s *screen) bring(i int) bool {
 	return dirty
 }
 func (h *Host) revealed(key slot, s *screen, i int) target {
+	return h.candidate(true, key, s, i)
+}
+
+func (h *Host) candidate(reveal bool, key slot, s *screen, i int) target {
 	if i < 0 || !s.eligible(i, false) {
 		return target{}
+	}
+	if !reveal {
+		return s.at(key, i)
 	}
 	if s.bring(i) {
 		h.layout(h.surface.Width, h.surface.Height)
@@ -82,6 +89,9 @@ func (h *Host) revealed(key slot, s *screen, i int) target {
 }
 
 func (h *Host) next(player int, from target, delta int) target {
+	return h.tabTarget(player, from, delta, true)
+}
+func (h *Host) tabTarget(player int, from target, delta int, reveal bool) target {
 	modal := h.modal(player)
 	for j := len(h.order) - 1; j >= 0; j-- {
 		key := h.order[j]
@@ -101,7 +111,7 @@ func (h *Host) next(player int, from target, delta int) target {
 			if delta < 0 {
 				id = e.Control.Previous
 			}
-			if t := h.revealed(key, s, s.locate(start, id)); !t.slot.IsZero() {
+			if t := h.candidate(reveal, key, s, s.locate(start, id)); !t.slot.IsZero() {
 				return t
 			}
 			for i := start; i >= 0; i = s.template.Items[i].Parent {
@@ -123,7 +133,7 @@ func (h *Host) next(player int, from target, delta int) target {
 				continue
 			}
 			if start < 0 && s.template.Items[i].Element.Control.Initial {
-				if t := h.revealed(key, s, i); !t.slot.IsZero() {
+				if t := h.candidate(reveal, key, s, i); !t.slot.IsZero() {
 					return t
 				}
 			}
@@ -140,7 +150,7 @@ func (h *Host) next(player int, from target, delta int) target {
 			}
 			best = first
 		}
-		if t := h.revealed(key, s, best); !t.slot.IsZero() {
+		if t := h.candidate(reveal, key, s, best); !t.slot.IsZero() {
 			return t
 		}
 	}
@@ -148,13 +158,16 @@ func (h *Host) next(player int, from target, delta int) target {
 }
 
 func (h *Host) direction(t target, dir nav.Navigation) target {
+	return h.arrowTarget(t, dir, true)
+}
+func (h *Host) arrowTarget(t target, dir nav.Navigation, reveal bool) target {
 	s, ok := h.resolve(t)
 	if !ok {
 		return t
 	}
 	c := &s.template.Items[t.index].Element.Control
 	id := [4]uidoc.ElementID{c.Left, c.Right, c.Up, c.Down}[dir-nav.Left]
-	if dst := h.revealed(t.slot, s, s.locate(t.index, id)); !dst.slot.IsZero() {
+	if dst := h.candidate(reveal, t.slot, s, s.locate(t.index, id)); !dst.slot.IsZero() {
 		return dst
 	}
 	vertical, reverse := dir >= nav.Up, dir == nav.Left || dir == nav.Up
@@ -169,7 +182,7 @@ func (h *Host) direction(t target, dir nav.Navigation) target {
 			best, score = i, rank
 		}
 	}
-	if dst := h.revealed(t.slot, s, best); !dst.slot.IsZero() {
+	if dst := h.candidate(reveal, t.slot, s, best); !dst.slot.IsZero() {
 		return dst
 	}
 	return t
