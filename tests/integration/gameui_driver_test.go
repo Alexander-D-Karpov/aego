@@ -45,4 +45,12 @@ func TestGameUIScreenDiagnosticReplay(t *testing.T) {
 	if _, err = run.RunUIFixture(p, scenario, 60); err != nil {
 		t.Fatal(err)
 	}
+	pair, err := os.ReadFile(filepath.Join(root, "tests", "ui", "relay.ui.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	report, err := run.RunUIFixture(p, pair, 200)
+	if err != nil || report.Layout != "vertical" || report.Owner != 0 || len(report.Seats) != 2 || report.Seats[1].Camera != "seat1" || report.Seats[0].Area.W != 640 || report.Seats[1].Area.W != 641 {
+		t.Fatal(err, report.Seats)
+	}
 }

@@ -68,11 +68,38 @@ const (
 )
 
 type pad struct {
-	on      bool
-	id      uint32
-	name    string
-	buttons [PadButtonCount]uint8
-	axes    [PadAxisCount]float32
+	on         bool
+	id         uint32
+	name       string
+	generation uint64
+	order      [PadButtonCount]uint16
+	buttons    [PadButtonCount]uint8
+	axes       [PadAxisCount]float32
+}
+
+// MapPad overlays a keyboard adapter on a private frame, leaving occupied hardware slots intact.
+func (s *State) MapPad(index int, epoch uint64, buttons [PadButtonCount]Scancode) bool {
+	if index < 0 || index >= MaxPads || s.PadConnected(index) || epoch == 0 {
+		return false
+	}
+	p := &s.pads[index]
+	*p = pad{on: true, name: "Keyboard gamepad", generation: epoch | 1<<63}
+	for i, k := range buttons {
+		if k == 0 {
+			continue
+		}
+		if s.KeyDown(k) {
+			p.buttons[i] |= padDown
+		}
+		if s.KeyPressed(k) {
+			p.buttons[i] |= padPressed
+			p.order[i] = s.KeyPressOrder(k)
+		}
+		if s.KeyReleased(k) {
+			p.buttons[i] |= padReleased
+		}
+	}
+	return true
 }
 
 func (s *State) padSlot(id uint32) int {
@@ -90,7 +117,8 @@ func (s *State) ApplyPadAdded(id uint32, name string) int {
 	}
 	for i := range s.pads {
 		if !s.pads[i].on {
-			s.pads[i] = pad{on: true, id: id, name: name}
+			s.padSequence++
+			s.pads[i] = pad{on: true, id: id, name: name, generation: s.padSequence}
 			return i
 		}
 	}
@@ -122,6 +150,10 @@ func (s *State) ApplyPadButton(id uint32, b PadButton, down bool) {
 	v := &s.pads[i].buttons[b]
 	switch {
 	case down && *v&padDown == 0:
+		if *v&padPressed == 0 {
+			s.sequence++
+			s.pads[i].order[b] = s.sequence
+		}
 		*v |= padDown | padPressed
 	case !down && *v&padDown != 0:
 		*v = (*v &^ padDown) | padReleased
@@ -200,4 +232,23 @@ func (s *State) PadAxisValue(i int, a PadAxis) float32 {
 
 func (s *State) CopyPads(src *State) {
 	s.pads = src.pads
+}
+
+func (s *State) PadGeneration(i int) uint64 {
+	if !s.PadConnected(i) {
+		return 0
+	}
+	return s.pads[i].generation
+}
+func (s *State) PadPressOrder(i int, b PadButton) uint16 {
+	if !s.PadConnected(i) || b >= PadButtonCount {
+		return 0
+	}
+	return s.pads[i].order[b]
+}
+func (s *State) KeyPressOrder(k Scancode) uint16 {
+	if !k.Valid() {
+		return 0
+	}
+	return s.keyOrder[k]
 }

@@ -44,7 +44,16 @@ type UIStep struct {
 	Device     uint32
 	Touch      bool
 }
+type UISeat struct {
+	Player, Device              int
+	State, Epoch, Actor, Camera string
+	Area                        mathx.Rect
+}
+
 type UIResult struct {
+	Layout       string
+	Owner        int
+	Seats        []UISeat
 	Step, Frames int
 	Seed, Tick   uint64
 	Paused       bool
@@ -149,6 +158,20 @@ func (d *UIDriver) result(err error) UIResult {
 	r.Tick = t.Tick()
 	r.Paused = t.Paused()
 	r.Viewport = d.host.InputSize()
+	if s := input.Of(d.app.Engine.MainWorld()); s != nil {
+		r.Layout, r.Owner = s.Layout(), s.SessionOwner()
+		for p := range s.Players() {
+			v := s.Seat(p)
+			info := UISeat{Player: p, Device: s.ActiveDevice(p), State: v.Status, Epoch: fmt.Sprint(v.Epoch), Area: s.Output(p, int(r.Viewport.X), int(r.Viewport.Y))}
+			if !v.Actor.IsZero() {
+				info.Actor = v.Actor.String()
+			}
+			if v.Occupied() && r.Layout != "shared" {
+				info.Camera = fmt.Sprintf("seat%d", p)
+			}
+			r.Seats = append(r.Seats, info)
+		}
+	}
 	if err != nil {
 		r.Failure = err.Error()
 		r.Tree = d.host.Outline(0, 128)
@@ -178,7 +201,7 @@ func (d *UIDriver) Perform(s UIStep) error {
 	if s.At.Player != nil {
 		p = *s.At.Player
 	}
-	if uint(p) >= 4 || s.Frames < 0 || s.Frames > d.maxFrames {
+	if uint(p) >= input.MaxPlayers || s.Frames < 0 || s.Frames > d.maxFrames {
 		return fmt.Errorf("player or frame count outside budget")
 	}
 	d.report.Player = p
@@ -355,6 +378,16 @@ func (d *UIDriver) Perform(s UIStep) error {
 			return nil
 		}
 		return fmt.Errorf("unknown key")
+	case "padAxis":
+		if !(s.X >= -1 && s.X <= 1) {
+			return fmt.Errorf("pad axis is outside [-1,1]")
+		}
+		for a := raw.PadAxis(0); a < raw.PadAxisCount; a++ {
+			if a.String() == s.Name {
+				return d.Frame(platform.Event{Kind: platform.EvPadAxis, Pad: raw.PadEvent{ID: s.Device, Axis: a, Value: s.X}})
+			}
+		}
+		return fmt.Errorf("unknown pad axis")
 	case "connect", "disconnect", "pad", "padDown", "padUp":
 		ev := platform.Event{Kind: platform.EvPadAdded, Pad: raw.PadEvent{ID: s.Device, Name: "test pad"}}
 		if s.Do == "connect" {
@@ -418,6 +451,23 @@ func (d *UIDriver) assert(s UIStep, p int) error {
 	switch s.Name {
 	case "tick":
 		actual = t.Tick()
+	case "seat", "device", "epoch", "sessionOwner", "layout":
+		a := input.Of(d.app.Engine.MainWorld())
+		if a == nil || p >= a.Players() {
+			return fmt.Errorf("unknown player %d", p)
+		}
+		switch s.Name {
+		case "seat":
+			actual = a.Seat(p).Status
+		case "device":
+			actual = a.ActiveDevice(p)
+		case "epoch":
+			actual = a.Seat(p).Epoch
+		case "sessionOwner":
+			actual = a.SessionOwner()
+		case "layout":
+			actual = a.Layout()
+		}
 	case "paused":
 		actual = t.Paused()
 	case "errors":

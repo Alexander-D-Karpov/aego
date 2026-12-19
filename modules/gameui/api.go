@@ -262,3 +262,28 @@ func (h *Host) updateList(ref ElementRef, operation, key, label string) bool {
 	}
 	return h.ReplaceChoices(s.node, t.key, next) == nil
 }
+
+// SetSlot restores the inventory model without generating a drop or user command.
+func (h *Host) SetSlot(ref ElementRef, item, kind string) bool {
+	t, s := h.lookup(ref)
+	if s == nil || len(item) > 4096 || len(kind) > 256 || item == "" && kind != "" {
+		return false
+	}
+	e := &s.template.Items[t.index].Element
+	if e.Kind != "slot" || item != "" && e.Control.Accept != "" && kind != e.Control.Accept {
+		return false
+	}
+	w := &s.state[t.index]
+	if w.item == item && w.itemType == kind {
+		return true
+	}
+	for p := range h.inputs {
+		if h.inputs[p].drag.source == t {
+			h.cancelGesture(p)
+		}
+	}
+	w.item, w.itemType = item, kind
+	w.revision++
+	s.layoutDirty = true
+	return true
+}

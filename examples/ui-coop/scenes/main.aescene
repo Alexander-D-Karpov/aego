@@ -1,12 +1,195 @@
 scene version=1 {
   node "14000000000000000000000000001001" name="Camera" {
-    component "engine.Camera2D" { zoom=42 clearColor=#0f1c2eff scale=fitVirtual virtual=[960,540] active=true }
+    component "engine.Camera2D" { zoom=42 mask=1 clearColor=#0f1c2eff scale=fitVirtual virtual=[960,540] active=true }
   }
   node "14000000000000000000000000001002" name="Console" {
     transform { position=[-2,0] scale=[1,1] }
     component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.45,0.45] tint=#4bdcc3ff }
     component "gameui.UIRoot" { document=asset("14000000000000000000000000000002") player=-1 visible=true order=0 scale=1 }
     component "gameplay.Health" { max=8 destroyOnDeath=false }
-    component "engine.Script" version=1 { script "station.demo.Console" enabled=true { StationVoice=asset("14000000000000000000000000000050") } }
+    component "engine.Script" version=1 { script "station.demo.Console" enabled=true { StationVoice=asset("14000000000000000000000000000050") Deck=node("14000000000000000000000000001003") One=node("14000000000000000000000000001004") Two=node("14000000000000000000000000001005") Gate=node("14000000000000000000000000001006") LeftEye=node("14000000000000000000000000001020") RightEye=node("14000000000000000000000000001021") Beacon=node("14000000000000000000000000001022") } }
+  }
+  node "14000000000000000000000000001020" name="Pilot 1 view" {
+    component "engine.Camera2D" { zoom=42 mask=3 clearColor=#0c2532ff active=false }
+    component "camera.CameraBrain2D" { output="seat0" }
+    component "camera.VirtualCamera2D" { priority=0 output="seat0" zoom=42 blendTime=0 }
+    component "camera.CameraShake2D" { decay=2 maxOffset=[0.12,0.08] maxAngle=0.015 frequency=18 exponent=2 }
+    component "render2d.PostProcess" {
+      enabled=true
+      effects=[{ typeID="postfx.bloom" instanceID="14000000000000000000000000001029" enabled=true version=1 parameters=[
+        {name="Threshold" kind=float value=[0.58,0,0,0]},
+        {name="Intensity" kind=float value=[0.45,0,0,0]},
+        {name="Radius" kind=float value=[6,0,0,0]}
+      ]}]
+    }
+  }
+  node "14000000000000000000000000001021" name="Pilot 2 view" {
+    component "engine.Camera2D" { zoom=42 mask=1 clearColor=#211c30ff active=false }
+    component "camera.CameraBrain2D" { output="seat1" }
+  }
+  node "14000000000000000000000000001022" name="P1 beacon" layers=2 {
+    transform { position=[-2,-40] scale=[1,1] }
+    component "engine.Light2D" { type=point color=#7bffffff intensity=4 range=2.4 height=0.8 layers=2 shadows=false }
+    component "engine.SpriteRenderer" {
+      sprite=asset("ae900000000000000000000000000010") material=asset("ae900000000000000000000000000c06")
+      size=[1.3,0.18] tint=#55efe4ff order=2
+    }
+  }
+  node "14000000000000000000000000001003" name="Relay deck" {
+    transform { position=[0,32] scale=[1,1] }
+    component "gameui.UIRoot" { document=asset("14000000000000000000000000000080") player=-1 visible=false order=1 scale=1 }
+    node "14000000000000000000000000001100" name="Truss" {
+      transform { position=[0,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[36,0.68] tint=#203b56ff order=-3 }
+    }
+    node "14000000000000000000000000001101" name="Deck light" {
+      transform { position=[0,0.77] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[36,0.04] tint=#5398b0ff order=-2 }
+    }
+    node "14000000000000000000000000001102" name="Distance -10" {
+      transform { position=[-10,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.31] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001103" name="Distance -9" {
+      transform { position=[-9,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001104" name="Distance -8" {
+      transform { position=[-8,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001105" name="Distance -7" {
+      transform { position=[-7,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001106" name="Distance -6" {
+      transform { position=[-6,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001107" name="Distance -5" {
+      transform { position=[-5,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.31] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001108" name="Distance -4" {
+      transform { position=[-4,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001109" name="Distance -3" {
+      transform { position=[-3,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001110" name="Distance -2" {
+      transform { position=[-2,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001111" name="Distance -1" {
+      transform { position=[-1,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001112" name="Distance 0" {
+      transform { position=[0,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.31] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001113" name="Distance 1" {
+      transform { position=[1,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001114" name="Distance 2" {
+      transform { position=[2,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001115" name="Distance 3" {
+      transform { position=[3,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001116" name="Distance 4" {
+      transform { position=[4,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001117" name="Distance 5" {
+      transform { position=[5,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.31] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001118" name="Distance 6" {
+      transform { position=[6,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001119" name="Distance 7" {
+      transform { position=[7,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001120" name="Distance 8" {
+      transform { position=[8,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001121" name="Distance 9" {
+      transform { position=[9,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.13] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001122" name="Distance 10" {
+      transform { position=[10,1.06] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.05,0.31] tint=#477191ff order=-1 }
+    }
+    node "14000000000000000000000000001006" name="Gate" {
+      component "save.Persist" {}
+      transform { position=[0,-0.37] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.34,2.2] tint=#ffc96bff order=1 }
+    }
+    node "14000000000000000000000000001123" name="Relay 1" {
+      transform { position=[-5,0.61] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[1.45,0.18] tint=#40e6c9ff order=0 }
+    }
+    node "14000000000000000000000000001124" name="Receiver 1" {
+      transform { position=[-5,0.37] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.18,0.17] tint=#40e6c9ff order=0 }
+    }
+    node "14000000000000000000000000001004" name="Pilot 1" {
+      transform { position=[-2,0] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.77,1] tint=#40e6c9ff order=3 }
+      component "gameplay.Health" { max=5 destroyOnDeath=false }
+      component "save.Persist" {}
+      component "gameui.UIRoot" { document=asset("14000000000000000000000000000081") player=0 visible=false order=2 scale=1 }
+      component "engine.Script" version=1 { script "station.demo.Pilot" enabled=true { Seat=0 Chime=asset("14000000000000000000000000000050") } }
+      node "14000000000000000000000000001125" name="Visor" {
+        transform { position=[0,-0.11] scale=[1,1] }
+        component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.46,0.21] tint=#14283cff order=4 }
+      }
+      node "14000000000000000000000000001126" name="Lens" {
+        transform { position=[0.1,-0.11] scale=[1,1] }
+        component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.13,0.11] tint=#ffffffff order=5 }
+      }
+      node "14000000000000000000000000001127" name="Badge" {
+        transform { position=[0,0.21] scale=[1,1] }
+        component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.33,0.08] tint=#1b3b4aff order=5 }
+      }
+    }
+    node "14000000000000000000000000001128" name="Relay 2" {
+      transform { position=[5,0.61] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[1.45,0.18] tint=#ff995aff order=0 }
+    }
+    node "14000000000000000000000000001129" name="Receiver 2" {
+      transform { position=[5,0.37] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.18,0.17] tint=#ff995aff order=0 }
+    }
+    node "14000000000000000000000000001005" name="Pilot 2" {
+      transform { position=[2,0] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.77,1] tint=#ff995aff order=3 }
+      component "gameplay.Health" { max=5 destroyOnDeath=false }
+      component "save.Persist" {}
+      component "gameui.UIRoot" { document=asset("14000000000000000000000000000081") player=1 visible=false order=2 scale=1 }
+      component "engine.Script" version=1 { script "station.demo.Pilot" enabled=true { Seat=1 Chime=asset("14000000000000000000000000000050") } }
+      node "14000000000000000000000000001130" name="Visor" {
+        transform { position=[0,-0.11] scale=[1,1] }
+        component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.46,0.21] tint=#14283cff order=4 }
+      }
+      node "14000000000000000000000000001131" name="Lens" {
+        transform { position=[-0.1,-0.11] scale=[1,1] }
+        component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.13,0.11] tint=#ffffffff order=5 }
+      }
+      node "14000000000000000000000000001132" name="Badge" {
+        transform { position=[0,0.21] scale=[1,1] }
+        component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.33,0.08] tint=#1b3b4aff order=5 }
+      }
+    }
   }
 }

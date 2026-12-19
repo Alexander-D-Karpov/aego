@@ -9,6 +9,7 @@ import (
 	"aego/core/errs"
 	"aego/core/ids"
 	"aego/core/mathx"
+	"aego/engine"
 	"aego/engine/recorder"
 	raw "aego/platform/input"
 )
@@ -101,6 +102,11 @@ type Service struct {
 	players       int
 	states        []state
 	stack         []int
+	local         [MaxPlayers][]int
+	effective     [MaxPlayers][]int
+	lobby         *lobby
+	practice      *raw.State
+	world         *engine.World
 	order         []int
 	devs          [MaxPlayers]uint8
 	device        [MaxPlayers]int8
@@ -135,7 +141,10 @@ func NewService(c Config, keys UserKeys) *Service {
 		s.unsub = keys.Store.Subscribe(0, s.settingChanged)
 	}
 	s.build()
-	if s.players == 1 {
+	if c.Lobby != "" && c.Lobby != "title" {
+		s.lobby = newLobby()
+		s.lobby.mode = c.Lobby
+	} else if s.players == 1 || c.Lobby == "title" {
 		s.devs[0] = devAll
 	} else {
 		s.devs[0] = 1
@@ -244,6 +253,9 @@ func (s *Service) sortStack() {
 	slices.SortStableFunc(s.order, func(a, b int) int {
 		return s.cfg.Contexts[b].Priority - s.cfg.Contexts[a].Priority
 	})
+	for p := range s.players {
+		s.sortSeat(p)
+	}
 }
 
 func (s *Service) PushContext(name string) bool {
@@ -300,6 +312,7 @@ func (s *Service) Frame(in *raw.State, ck Clock) {
 }
 
 func (s *Service) frameInput(in *raw.State, ck Clock, router inputactions.Router) {
+	in = s.practiceFrame(in)
 	s.in, s.clock = in, ck
 	s.frame++
 	s.rawOwner = mask{}
@@ -316,12 +329,18 @@ func (s *Service) frameInput(in *raw.State, ck Clock, router inputactions.Router
 	switch {
 	case s.play != nil:
 		s.replayFrame()
+		r := s.play
+		s.replaySeats(r.seats.frames, &r.seats.frameNext, uint32(s.frame-r.start), router)
 	default:
 		if in != nil {
 			if s.rebind.on {
 				s.pollRebind(in)
 			}
-			s.activity(in)
+			if s.lobby != nil {
+				s.routeLobby(in, router)
+			} else {
+				s.activity(in)
+			}
 		}
 		s.systemBlocked = s.routeSystem(in)
 		if s.systemBlocked {
@@ -338,6 +357,10 @@ func (s *Service) frameInput(in *raw.State, ck Clock, router inputactions.Router
 
 func (s *Service) evalPlayer(p int, in *raw.State, router inputactions.Router) {
 	s.mask = mask{}
+	if s.lobby != nil && !s.acceptSeat(p) || s.lobby == nil && s.cfg.Lobby == "title" && p != 0 {
+		s.flushSeat(p)
+		return
+	}
 	r := reader{in: in, kbm: s.devs[p]&1 != 0, pads: s.devs[p] >> 1}
 	if s.systemBlocked || router != nil && in != nil && !s.clock.Barrier && !s.rebind.on {
 		s.ui = navigationFrame{mask: &s.mask, s: s, p: p, r: r}
@@ -359,7 +382,7 @@ func (s *Service) evalPlayer(p int, in *raw.State, router inputactions.Router) {
 	}
 	n := len(s.cfg.Actions)
 	base := p * n
-	for _, ci := range s.order {
+	for _, ci := range s.contextOrder(p) {
 		for _, ai := range s.ctxActs[ci] {
 			st := &s.states[base+ai]
 			if st.visit == s.frame {
@@ -650,6 +673,7 @@ func (s *Service) Tick() {
 	s.fixed = true
 	if r := s.play; r != nil && r.fixedTrack {
 		r.tick++
+		s.replaySeats(r.seats.ticks, &r.seats.tickNext, r.tick, nil)
 		for i := range s.states {
 			st := &s.states[i]
 			st.fPressed, st.fReleased, st.fConsumed = false, false, false
@@ -678,6 +702,7 @@ func (s *Service) Tick() {
 	}
 	if r := s.rec; r != nil {
 		r.tick++
+		r.recordSeats(s, r.tick, true)
 		r.fixedSamples = captureSamples(s.states, r.fixedLast, r.fixedSamples, r.tick, true)
 	}
 }
@@ -938,6 +963,9 @@ func (s *Service) claim(dev int) int {
 }
 
 func (s *Service) Assign(p, dev int) {
+	if s.lobby != nil {
+		return
+	}
 	if p < 0 || p >= s.players || dev < 0 || dev > raw.MaxPads {
 		return
 	}

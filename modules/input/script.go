@@ -16,6 +16,7 @@ func InstallBindings(r *bind.Registry) {
 func installScript(m *bind.Module) {
 	installRaw(m)
 	installActions(m)
+	installSeats(m)
 }
 
 func installRaw(m *bind.Module) {
@@ -99,7 +100,7 @@ func lookup(c *bind.Ctx, p int64, name string) (*Service, int, bool) {
 		c.Failf("unknown input action %q, declare it in Project Settings → Input", name)
 		return nil, 0, false
 	}
-	if p < 0 || int(p) >= s.Players() {
+	if p < 0 || p >= int64(s.Players()) {
 		c.Failf("input player %d is out of range, the project has %d", p, s.Players())
 		return nil, 0, false
 	}

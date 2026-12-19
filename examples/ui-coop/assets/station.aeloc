@@ -669,6 +669,502 @@
           }
         }
       }
+    },
+    {
+      "ID": "14f10000000000000000000000000100",
+      "Domain": "station",
+      "Name": "mixed",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Keyboard + pad"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Клавиши + геймпад"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "لوحة مفاتيح ويد"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000101",
+      "Domain": "station",
+      "Name": "pads",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Two gamepads"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Два геймпада"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "وحدتا تحكم"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000102",
+      "Domain": "station",
+      "Name": "joinMixed",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Join with Enter / Start, then ready with Space / A"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Вход по Enter / Start, готовность по пробелу / A"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "للدخول Enter أو Start ثم Space أو A"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000103",
+      "Domain": "station",
+      "Name": "joinPads",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Press Start on each pad, then A to get ready"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "На каждом геймпаде нажмите Start, затем A"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "اضغط Start على كل يد ثم A"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000104",
+      "Domain": "station",
+      "Name": "free",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Open"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Свободно"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "شاغر"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000105",
+      "Domain": "station",
+      "Name": "joined",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Joined"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "В игре"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "انضم"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000106",
+      "Domain": "station",
+      "Name": "ready",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Ready"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Готов"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "جاهز"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000107",
+      "Domain": "station",
+      "Name": "reserved",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Disconnected"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Отключён"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "منقطع"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000108",
+      "Domain": "station",
+      "Name": "full",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Session full"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Свободных мест нет"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "لا مقاعد شاغرة"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000109",
+      "Domain": "station",
+      "Name": "confirm",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Left / Right to pick, Start to rejoin"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Выбор влево / вправо, Start для входа"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "اختر مقعدًا ثم Start"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000110",
+      "Domain": "station",
+      "Name": "relay",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Stand on both switches   ·   V / Y changes view"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Встаньте на обе плиты   ·   V / Y меняет вид"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "قفا على المفتاحين معًا"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000111",
+      "Domain": "station",
+      "Name": "unlocked",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Gate open   ·   V / Y changes view"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Ворота открыты   ·   V / Y меняет вид"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "البوابة مفتوحة"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000112",
+      "Domain": "station",
+      "Name": "personal",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "My pack"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Мой рюкзак"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "حقيبتي"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000113",
+      "Domain": "station",
+      "Name": "exitseat",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Leave…"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Выйти…"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "مغادرة"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000114",
+      "Domain": "station",
+      "Name": "confirmexit",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Leave my seat"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Освободить место"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "اترك مقعدي"
+          }
+        }
+      }
+    },
+    {
+      "ID": "14f10000000000000000000000000115",
+      "Domain": "station",
+      "Name": "cancel",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Cancel"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Отмена"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "إلغاء"
+          }
+        }
+      }
     }
   ],
   "Media": [

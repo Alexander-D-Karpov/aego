@@ -103,6 +103,18 @@ Raw keys (`Down`, `KeyPressed`, `KeyReleased`, `MouseDown`, `MousePressed`, `Mou
 - A gamepad goes to the first player without a device on its first press.
 - In Go, `Assign(player, device)` fixes the mapping.
 
+### Start a local session
+
+In **Project Settings → Input**, set two to four players. Leave the join policy on automatic for first-input assignment. Choose `mixed` for keyboard and mouse at seat 0 with gamepads at the remaining seats, or `pads` for gamepads only. With `title`, every device controls seat 0 on the start screen until the game calls `input.StartLobby("mixed")` or `input.StartLobby("pads")`.
+
+Press **Enter** or **Start** to join. Release it, then press **Space** or **A** to get ready. Only ready players send game actions. The first join owns shared controls. If that player leaves or disconnects, the lowest connected seat takes over. A disconnected seat remains reserved. On the returning pad press Start, choose a seat with Left or Right, then Start again to confirm or B to cancel. The keyboard confirms seat 0 with Enter. A confirmed Leave button calls `input.LeaveP(player)`. Other seat numbers stay fixed.
+
+Read `input.SeatState(p)` and `input.SeatEpoch(p)` to detect changes. Use `input.LobbyNotice()` for the last transition or a full session and `input.RejoinSelection(device)` for the proposed seat. Only use `input.ActiveDeviceP(p)` for the current connection. `input.SetContextP(p, "Inventory")` adds an overlay to that player's context order. Pass an empty string to remove it. `GlyphP` follows the selected device. `RemapP` applies a slot to the current profile with reject, swap or replace conflict handling.
+
+In Go, `sdk.Actions(world)` provides the same operations, including `SetContextsP` for several overlays. Read `Seat(p)` and call `SeatActor` with the stable node ID. In scripts pass the actor node itself.
+
+A save stores seat numbers, state, actor IDs, ownership and layout. During an in-process scene switch the new scene can inherit existing controller leases and bind its own actors. On a fresh load without those leases, reconnect explicitly. Recordings with logical seat changes use `aeinput 4` with separate frame and tick tracks. Versions 1–3 remain readable.
+
 ## Recording and tests
 
     s := sdk.Actions(world)

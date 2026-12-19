@@ -7,6 +7,7 @@ import (
 
 	"aego/asset"
 	"aego/contracts/inputactions"
+	"aego/contracts/localplay"
 	"aego/contracts/scriptevents"
 	"aego/core/handle"
 	"aego/core/ids"
@@ -133,17 +134,19 @@ type Host struct {
 	arena                  handle.Arena[screen]
 	order                  []slot
 	roots                  map[scene.NodeHandle]slot
-	inputs                 [4]playerState
+	session                localplay.Session
+	lastSubmit             target
+	inputs                 [localplay.MaxSeats]playerState
 	surface                inputactions.Surface
 	pending                []command
 	args                   [2]vm.Value
 	list                   *draw.List
 	dirty                  bool
 	full                   bool
-	outputs                [4]mathx.Rect
+	outputs                [localplay.MaxSeats]mathx.Rect
 	textScale, safePadding float32
-	tipRuns                [4]textRun
-	dragRuns               [4]textRun
+	tipRuns                [localplay.MaxSeats]textRun
+	dragRuns               [localplay.MaxSeats]textRun
 }
 
 func (h *Host) close() {
@@ -171,6 +174,10 @@ func (h *Host) close() {
 }
 
 func (h *Host) BeginInput(surface inputactions.Surface) {
+	h.lastSubmit = target{}
+	if h.world != nil {
+		h.session, _ = engine.ServiceOf[localplay.Session](h.world, localplay.ServiceID)
+	}
 	if h.scene == nil {
 		return
 	}
@@ -573,7 +580,7 @@ func (h *Host) ScreenError(node scene.NodeHandle) error {
 type ScreenInfo struct {
 	Buttons int
 	Front   bool
-	Focused [4]bool
+	Focused [localplay.MaxSeats]bool
 }
 
 func (h *Host) Inspect(node scene.NodeHandle) ScreenInfo {

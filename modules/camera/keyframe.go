@@ -10,6 +10,7 @@ import (
 var _ rewind.Keyframer = (*Service)(nil)
 
 type camKey struct {
+	framing framing
 	outs    []output
 	follows []follow
 	zones   []zone
@@ -27,6 +28,7 @@ func (s *Service) Capture(reuse rewind.Key) rewind.Key {
 	if k == nil {
 		k = &camKey{}
 	}
+	k.framing = s.local.framing
 	k.outs = k.outs[:0]
 	for _, o := range s.outputs {
 		c := *o
@@ -41,6 +43,7 @@ func (s *Service) Capture(reuse rewind.Key) rewind.Key {
 
 func (s *Service) Restore(key rewind.Key) {
 	k := key.(*camKey)
+	s.local = localViews{framing: k.framing}
 	outs := make([]*output, len(k.outs))
 	for i, c := range k.outs {
 		if cur := s.find(c.name); cur != nil {
@@ -64,6 +67,12 @@ func hashNode(h *rewind.Hasher, n scene.NodeHandle) {
 }
 
 func (s *Service) Hash(h *rewind.Hasher) {
+	if f := s.local.framing; f.Max > 0 {
+		h.String("framing")
+		h.F32(f.Min)
+		h.F32(f.Max)
+		h.F32(f.Margin)
+	}
 	h.String("camera")
 	h.Int(len(s.outputs))
 	for _, o := range s.outputs {

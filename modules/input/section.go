@@ -66,6 +66,8 @@ func Decode(n *aetext.Node, c *Config) error {
 	*c = Config{Players: 1, Deadzone: DefaultDeadzone}
 	for _, f := range n.Fields {
 		switch f.Name {
+		case "lobby":
+			c.Lobby = nameOf(f.Value)
 		case "players":
 			c.Players = int(f.Value.AsInt())
 		case "deadzone":
@@ -169,6 +171,9 @@ func field(name string, v aetext.Value) aetext.Field {
 }
 
 func Encode(c *Config, n *aetext.Node) {
+	if c.Lobby != "" {
+		n.Fields = append(n.Fields, field("lobby", aetext.Ident(c.Lobby)))
+	}
 	if c.Players > 1 {
 		n.Fields = append(n.Fields, field("players", aetext.Int(int64(c.Players))))
 	}

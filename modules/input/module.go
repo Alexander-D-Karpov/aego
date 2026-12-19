@@ -2,6 +2,7 @@ package input
 
 import (
 	"aego/contracts/inputactions"
+	"aego/contracts/localplay"
 	"aego/core/clock"
 	"aego/core/log"
 	"aego/engine"
@@ -32,6 +33,7 @@ func (*Module) Info() module.Info {
 
 func (m *Module) Register(r *module.Registry) error {
 	r.ProjectSection(Section())
+	r.SaveSection(ID+".seats", seatSection{m})
 	r.System(engine.SystemDesc{ID: SystemFrame, Phase: engine.PhaseInput, Scope: engine.ScopePlay, Pause: engine.PauseAlways, System: frameSystem{}})
 	r.System(engine.SystemDesc{ID: SystemTick, Phase: engine.PhaseFixedBegin, Scope: engine.ScopePlay, System: tickSystem{}})
 	r.System(engine.SystemDesc{ID: SystemTickEnd, Phase: engine.PhaseFixedEnd, Scope: engine.ScopePlay, System: tickEndSystem{}})
@@ -74,8 +76,15 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 		return nil
 	}
 	s := NewService(m.cfg, m.keys)
+	s.world = ctx.World
 	s.SetRecorder(ctx.World.Recorder)
 	ctx.World.SetService(ServiceID, s)
+	if s.players > 1 {
+		ctx.World.SetView(localplay.HandoffID, localplay.Session(s))
+	}
+	if s.lobby != nil {
+		ctx.World.SetView(localplay.ServiceID, localplay.Session(s))
+	}
 	ctx.World.SetView(inputactions.ReaderID, inputactions.Reader(s))
 	ctx.World.SetView(inputactions.BindingEditorID, inputactions.BindingEditor(s))
 	return nil
@@ -89,6 +98,8 @@ func (m *Module) DetachWorld(ctx *module.AttachContext) {
 		s.Close()
 	}
 	ctx.World.RemoveService(ServiceID)
+	ctx.World.RemoveService(localplay.HandoffID)
+	ctx.World.RemoveService(localplay.ServiceID)
 	ctx.World.RemoveService(inputactions.ReaderID)
 	ctx.World.RemoveService(inputactions.BindingEditorID)
 }

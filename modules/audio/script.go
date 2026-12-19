@@ -2,6 +2,7 @@ package audio
 
 import (
 	"aego/asset"
+	"aego/contracts/localplay"
 	"aego/core/mathx"
 	"aego/data"
 	"aego/script/abi"
@@ -35,6 +36,16 @@ func installScript(m *bind.Module, mod *Module) {
 	bind.Handle(m, "Sound", true, soundOf, Sound.key,
 		bind.Doc("Sound is a playing sound. yield s waits until it ends; a nil or finished sound is done. It is a presentation event: wait for game logic with a timer, not a sound."))
 
+	bind.Func2(m, "ListenLocal", func(c *bind.Ctx, mode string, player int64) bool {
+		s := need(c)
+		return s != nil && player >= -1 && player < localplay.MaxSeats && s.ListenLocal(mode, int(player))
+	}, bind.Doc("ListenLocal selects auto, primary or joint stereo listening. Use -1 to follow the session owner."), bind.Params("mode", "player"), bind.Example("audio.ListenLocal(\"joint\", -1)"))
+	bind.Func2(m, "PlayFor", func(c *bind.Ctx, clip ClipRef, player int64) Sound {
+		if s := need(c); s != nil && player >= 0 && player < localplay.MaxSeats {
+			return s.PlayFor(clip.ID, int(player), c.Node)
+		}
+		return 0
+	}, bind.Doc("PlayFor plays a personal cue once on the UI bus at the selected seat's notification volume."), bind.Params("clip", "player"), bind.Example("audio.PlayFor(Coin, 0)"))
 	bind.Func1(m, "Play", func(c *bind.Ctx, clip ClipRef) Sound {
 		if s := need(c); s != nil {
 			return s.Play(clip.ID, Options{}, c.Node)

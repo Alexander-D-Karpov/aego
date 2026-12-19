@@ -23,3 +23,11 @@ type Accessibility struct {
 	ScreenShake   string
 	ReducedMotion string
 }
+
+// Layout chooses a complete set of views before a renderer extracts any of them.
+type Layout interface {
+	LocalViews() bool
+	OutputSeat(scene.NodeHandle) int
+	BeginViews(active uint8)
+	Place(node scene.NodeHandle, v view.View, width, height int) (view.View, bool)
+}

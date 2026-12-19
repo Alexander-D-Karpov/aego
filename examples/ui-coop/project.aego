@@ -9,6 +9,8 @@ project version=1 {
     title="Signal Station"
   }
   input version=2 {
+    players=2
+    lobby=title
     stack=[Gameplay]
     action {
       name=Jump
@@ -20,9 +22,24 @@ project version=1 {
       type=button
       bind=["Key.P", "Pad.Start"]
     }
+    action {
+      name=Thrust
+      type=axis1
+      bind=["Key.A/Key.D", "Key.Left/Key.Right", "Pad.LeftX"]
+    }
+    action {
+      name=View
+      type=button
+      bind=["Key.V","Pad.Y"]
+    }
+    action {
+      name=Beacon
+      type=button
+      bind=["Key.L", "Pad.X"]
+    }
     context {
       name=Gameplay
-      actions=[Jump,UIMenu]
+      actions=[Jump,UIMenu,Thrust,View,Beacon]
     }
   }
 }

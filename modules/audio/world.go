@@ -69,6 +69,7 @@ type Options struct {
 }
 
 type voiceRec struct {
+	personal int
 	clip     ids.AssetID
 	id       mix.VoiceID
 	owner    scene.NodeHandle
@@ -108,26 +109,28 @@ type coolEntry struct {
 }
 
 type playReq struct {
-	clip    ids.AssetID
-	event   ids.AssetID
-	owner   scene.NodeHandle
-	sp      Spatial
-	at      mathx.Vec2
-	volume  float32
-	pitch   float32
-	pan     float32
-	fade    float32
-	bus     int
-	prio    int32
-	source  bool
-	spatial bool
-	follow  bool
-	loop    bool
-	game    bool
-	music   bool
+	personal int
+	clip     ids.AssetID
+	event    ids.AssetID
+	owner    scene.NodeHandle
+	sp       Spatial
+	at       mathx.Vec2
+	volume   float32
+	pitch    float32
+	pan      float32
+	fade     float32
+	bus      int
+	prio     int32
+	source   bool
+	spatial  bool
+	follow   bool
+	loop     bool
+	game     bool
+	music    bool
 }
 
 type Service struct {
+	local          listeners
 	m              *Module
 	scene          *scene.Scene
 	world          *engine.World
@@ -312,8 +315,12 @@ func (s *Service) start(r *playReq) Sound {
 	}
 	vol := r.volume * c.Gain
 	gain, pan := vol, r.pan
+	if r.personal > 0 {
+		gain *= s.cueGain(r.personal - 1)
+	}
 	if r.spatial {
-		g, p := r.sp.At(s.listen, s.posOf(r.owner, r.at, r.follow))
+		s.prepareListeners()
+		g, p := s.spatialAt(r.sp, s.posOf(r.owner, r.at, r.follow))
 		gain, pan = vol*g, p
 	}
 	p := mix.PlayParams{Bus: bus, Gain: gain, Pan: pan, Pitch: r.pitch, Priority: r.prio, Loop: r.loop, FadeIn: r.fade}
@@ -337,8 +344,8 @@ func (s *Service) start(r *playReq) Sound {
 	}
 	s.born++
 	rec := voiceRec{
-		clip: r.clip,
-		id:   id, owner: r.owner, event: r.event, sp: r.sp, at: r.at, volume: vol, clipGain: c.Gain,
+		clip: r.clip, personal: r.personal,
+		id: id, owner: r.owner, event: r.event, sp: r.sp, at: r.at, volume: vol, clipGain: c.Gain,
 		sentG: gain, sentP: pan, pitch: r.pitch, bus: Bus(bus), loop: r.loop, born: s.born, cancel: cancel, source: r.source, spatial: r.spatial,
 		follow: r.follow, game: r.game, music: r.music, length: c.Seconds,
 	}
@@ -835,7 +842,9 @@ func (s *Service) update(ctx *engine.Context) {
 		s.time += t.Span(clock.Game).Delta
 		s.paused = t.Paused()
 	}
-	s.listen = s.listener()
+	if !s.prepareListeners() {
+		s.listen = s.listener()
+	}
 	s.updateZones()
 	mx := s.mixer()
 	if mx == nil {
@@ -851,15 +860,23 @@ func (s *Service) update(ctx *engine.Context) {
 			continue
 		}
 		s.syncPause(r)
-		if r.spatial {
-			g, p := r.sp.At(s.listen, s.posOf(r.owner, r.at, r.follow))
-			g *= r.volume
-			if mathx.Abs(g-r.sentG) > epsilon {
-				mx.SetGain(r.id, g, 0)
+		if r.personal > 0 {
+			g := r.volume * s.cueGain(r.personal-1)
+			if mathx.Abs(g-r.sentG) > epsilon && mx.SetGain(r.id, g, 0.01) {
 				r.sentG = g
 			}
-			if mathx.Abs(p-r.sentP) > epsilon {
-				mx.SetPan(r.id, p)
+		} else if r.spatial {
+			g, p := s.spatialAt(r.sp, s.posOf(r.owner, r.at, r.follow))
+			g *= r.volume
+			if s.local.enabled {
+				a := min(1, max(0, ctx.Unscaled)/.05)
+				g = r.sentG + (g-r.sentG)*float32(a)
+				p = r.sentP + (p-r.sentP)*float32(a)
+			}
+			if mathx.Abs(g-r.sentG) > epsilon && mx.SetGain(r.id, g, 0) {
+				r.sentG = g
+			}
+			if mathx.Abs(p-r.sentP) > epsilon && mx.SetPan(r.id, p) {
 				r.sentP = p
 			}
 		}

@@ -23,6 +23,7 @@ type preferences struct {
 	draft                                      *es.Draft
 	player                                     int
 	editor                                     nav.BindingEditor
+	personal                                   interface{ PreferenceSeat(es.Key) int }
 	controls                                   map[es.Key]nav.ControlInfo
 	onlyBindings                               bool
 	capture                                    nav.CaptureSession
@@ -33,7 +34,16 @@ type preferences struct {
 	seconds                                    int
 }
 
-func (h *Host) OpenPreferences() bool { return h.openPreferences(target{}, -1, slot{}) }
+func (h *Host) OpenPreferences() bool {
+	player := -1
+	if h.session != nil {
+		player = h.session.SessionOwner()
+		if player < 0 {
+			return false
+		}
+	}
+	return h.openPreferences(target{}, player, slot{})
+}
 func (h *Host) openPreferences(restored target, player int, owner slot) bool {
 	if h.PreferencesOpen() {
 		return true
@@ -73,6 +83,7 @@ func (h *Host) openPreferences(restored target, player int, owner slot) bool {
 				continue
 			}
 			p.editor, _ = engine.ServiceOf[nav.BindingEditor](h.world, nav.BindingEditorID)
+			p.personal, _ = h.session.(interface{ PreferenceSeat(es.Key) int })
 			p.controls = map[es.Key]nav.ControlInfo{}
 			if p.editor != nil {
 				for _, x := range p.editor.Controls(p.player) {
@@ -142,6 +153,9 @@ func (h *Host) routePreferences(player int, in *raw.State, c nav.Claims) bool {
 		return false
 	}
 	if p.player != player {
+		if s, ok := h.resolve(p.dialog); ok && s.root.Player >= 0 {
+			return false
+		}
 		c.BlockGameplay()
 		return true
 	}
@@ -195,6 +209,9 @@ func (p *preferences) accept(h *Host, changes []nav.Replacement) error {
 	return nil
 }
 func (p *preferences) allowed(d *es.Desc, k es.Key) bool {
+	if p.personal != nil && p.personal.PreferenceSeat(k) != -1 && p.personal.PreferenceSeat(k) != p.player {
+		return false
+	}
 	if !d.Flags.Has(es.User) {
 		return false
 	}
@@ -284,7 +301,7 @@ func (h *Host) preferenceAction(t target, ev UIEvent) bool {
 		}
 		p.confirm = ""
 		st.Each(func(k es.Key, desc *es.Desc) {
-			if p.allowed(desc, k) && (name == "defaults" || name == "section" && d != nil && d.Category == desc.Category || name == "reset" && p.key == k) {
+			if p.allowed(desc, k) && p.disabled(h, k) == "" && (name == "defaults" || name == "section" && d != nil && d.Category == desc.Category || name == "reset" && p.key == k) {
 				p.draft.Reset(k)
 			}
 		})
@@ -388,7 +405,7 @@ func (p *preferences) render(h *Host, s *screen) {
 			detail += "\n" + i18n.T("settings.restart", "Some changes apply after a restart").In(lang)
 		}
 		controls, rebind := p.controls[p.key]
-		if why := st.DisabledReason(p.key, lang); why != "" {
+		if why := p.disabled(h, p.key); why != "" {
 			detail += "\n" + why
 		} else if rebind {
 			detail += "\n" + controls.Kind + "   " + strings.Join(controls.Contexts, " / ") + "   " + strings.Join(controls.Glyphs, "  ")

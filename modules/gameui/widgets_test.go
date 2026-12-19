@@ -229,3 +229,18 @@ func TestEllipsisLeavesWholeGraphemes(t *testing.T) {
 	}
 	h.paint(h.order[0], s)
 }
+
+func TestRestoringInventoryInvalidatesOldTransfer(t *testing.T) {
+	h, _, s := controls(t, controlSource("slot rect=[0,0,100,60] item=\"core\" itemType=\"chip\"", "slot rect=[120,0,100,60] accept=\"chip\""))
+	h.sendTest(inputactions.Submit)
+	h.sendTest(inputactions.Right)
+	h.sendTest(inputactions.Submit)
+	dest := s.reference(2)
+	if len(h.pending) != 1 || h.SetSlot(dest, "cell", "battery") || !h.SetSlot(dest, "adapter", "chip") {
+		t.Fatal("type or restoration")
+	}
+	h.dispatch()
+	if s.state[1].item != "core" || s.state[2].item != "adapter" || !h.SetSlot(dest, "", "") || len(h.pending) != 0 {
+		t.Fatal("restoring a slot applied a stale transfer or emitted a command")
+	}
+}

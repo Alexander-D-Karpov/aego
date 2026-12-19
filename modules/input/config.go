@@ -1,13 +1,14 @@
 package input
 
 import (
+	"aego/contracts/localplay"
 	"aego/core/errs"
 )
 
 const (
 	ID              = "input"
 	ScriptModule    = "aego/input"
-	MaxPlayers      = 4
+	MaxPlayers      = localplay.MaxSeats
 	DefaultContext  = "Default"
 	DefaultDeadzone = 0.2
 )
@@ -97,6 +98,7 @@ type Context struct {
 
 type Config struct {
 	Players  int
+	Lobby    string
 	Deadzone float32
 	Stack    []string
 	Actions  []Action
@@ -154,6 +156,9 @@ func validName(s string) bool {
 func (c *Config) Validate() error {
 	if c.Players < 1 || c.Players > MaxPlayers {
 		return bad("players must be from 1 to 4")
+	}
+	if c.Lobby != "" && (c.Players < 2 || c.Lobby != "mixed" && c.Lobby != "pads" && c.Lobby != "title") {
+		return bad("lobby expects mixed, pads or title and at least two players")
 	}
 	if c.Deadzone < 0 || c.Deadzone >= 1 {
 		return bad("deadzone must be in [0, 1)")

@@ -59,8 +59,15 @@ func (h *Host) layout(width, height int) {
 			continue
 		}
 		out := physical
-		if p := s.root.Player; p >= 0 && h.outputs[p].W > 0 {
-			out = uidoc.Fraction(physical, h.outputs[p])
+		if p := int(s.root.Player); p >= 0 {
+			out = h.outputArea(p, width, height)
+			if out.W == 0 || out.H == 0 {
+				if s.scale > 0 {
+					h.cancel(key)
+				}
+				s.scale = 0
+				continue
+			}
 		}
 		v := s.template.Root.Viewport(display, out, s.root.Scale*h.interfaceScale(), textScale, h.safePadding)
 		if v.Scale <= 0 {

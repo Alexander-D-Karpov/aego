@@ -29,6 +29,7 @@ type UserKeys struct {
 	InvertY     settings.Key
 	Deadzone    settings.Key
 	Bind        map[string]settings.Key
+	cueGain     [MaxPlayers]settings.Key
 	seats       [MaxPlayers]map[string]settings.Key
 }
 
@@ -70,6 +71,11 @@ func (m *Module) registerSettings(ctx *module.InitContext) error {
 	m.keys.Deadzone = add(settings.Desc{ID: KeyDeadzone, Kind: schema.KindFloat64, Default: schema.Float64(float64(m.cfg.Deadzone)), Title: "Stick Dead Zone",
 		Category: cat, Order: 30, Flags: both, Min: 0, Max: 0.95, HasMin: true, HasMax: true, Step: 0.01})
 	m.keys.Bind = map[string]settings.Key{}
+	if m.cfg.Players > 1 {
+		for i := range m.cfg.Players {
+			m.keys.cueGain[i] = add(settings.Desc{ID: ID + ".seat" + strconv.Itoa(i) + ".notifications", Kind: schema.KindFloat64, Default: schema.Float64(1), Title: "Notification volume", Category: cat, Order: 50 + i, Flags: settings.User, Min: 0, Max: 1, HasMin: true, HasMax: true, Step: .05})
+		}
+	}
 	for p := 1; p < m.cfg.Players; p++ {
 		m.keys.seats[p] = map[string]settings.Key{}
 	}
@@ -319,4 +325,24 @@ func (s *Service) SaveBindings() error {
 		return nil
 	}
 	return s.keys.Store.Save()
+}
+
+func (s *Service) PreferenceSeat(k settings.Key) int {
+	if k != 0 {
+		for p := range s.players {
+			if s.keys.cueGain[p] == k {
+				return p
+			}
+		}
+	}
+	return -1
+}
+func (s *Service) CueGain(p int) float32 {
+	if p < 0 || p >= s.players {
+		return 0
+	}
+	if k := s.keys.cueGain[p]; k != 0 {
+		return float32(s.keys.Store.Float(k))
+	}
+	return 1
 }

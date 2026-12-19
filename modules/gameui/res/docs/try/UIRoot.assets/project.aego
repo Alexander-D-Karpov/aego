@@ -1,1 +1,3 @@
-project version=1 { name="Signal Station" module="game" mainScene=asset("14000000000000000000000000000001") native=false }
+project version=1 { name="Signal Station" module="game" mainScene=asset("14000000000000000000000000000001") native=false
+  input version=2 { players=2 lobby=title }
+}

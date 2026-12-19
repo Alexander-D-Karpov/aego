@@ -104,6 +104,28 @@ func installScript(m *bind.Module) {
 		}
 		return Pose{}
 	}, bind.Doc("RenderPose returns the pose the main output was drawn with in the last frame."))
+	bind.Func3(m, "FramePlayers", func(c *bind.Ctx, low, high, padding float32) bool {
+		s := need(c)
+		return s != nil && s.FramePlayers(low, high, padding)
+	}, bind.Doc("FramePlayers bounds shared camera zoom in pixels per unit and sets a margin in world units."), bind.Params("minZoom", "maxZoom", "margin"), bind.Example("camera.FramePlayers(12.0, 48.0, 2.0)"))
+	bind.Func2(m, "WorldToScreenOn", func(c *bind.Ctx, name string, p mathx.Vec2) mathx.Vec2 {
+		if s := need(c); s != nil {
+			if point, ok := s.WorldToScreenOn(name, p); ok {
+				return point
+			}
+			c.Fail("camera output is not visible")
+		}
+		return mathx.Vec2{}
+	}, bind.Doc("WorldToScreenOn projects a world point to pixels of the last visible named output."), bind.Params("output", "point"), bind.Example("point := camera.WorldToScreenOn(\"seat0\", node.Position())"))
+	bind.Func2(m, "ScreenToWorldOn", func(c *bind.Ctx, name string, p mathx.Vec2) mathx.Vec2 {
+		if s := need(c); s != nil {
+			if point, ok := s.ScreenToWorldOn(name, p); ok {
+				return point
+			}
+			c.Fail("point is outside the named camera output")
+		}
+		return mathx.Vec2{}
+	}, bind.Doc("ScreenToWorldOn maps a pixel inside a named output back to world coordinates."), bind.Params("output", "point"), bind.Example("at := camera.ScreenToWorldOn(\"seat0\", pixel)"))
 	bind.Func1(m, "ScreenToWorld", func(c *bind.Ctx, p mathx.Vec2) mathx.Vec2 {
 		if s := live(c); s != nil {
 			if v, ok := s.View(""); ok {

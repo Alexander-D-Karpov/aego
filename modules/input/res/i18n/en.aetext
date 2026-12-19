@@ -14,6 +14,9 @@ messages version=1 lang=en {
   msg "i18n.input.add_context" {
     text="Add Context"
   }
+  msg "i18n.input.auto_assign" {
+    text="Assign on first input"
+  }
   msg "i18n.input.bindings" {
     text="Bindings"
   }
@@ -122,6 +125,12 @@ messages version=1 lang=en {
   msg "i18n.input.live_action_values_appear_here" {
     text="Live action values appear here while Play runs"
   }
+  msg "i18n.input.lobby" {
+    text="Join policy"
+  }
+  msg "i18n.input.mixed_lobby" {
+    text="Keyboard and gamepads"
+  }
   msg "i18n.input.mouse" {
     text="Mouse"
   }
@@ -133,6 +142,9 @@ messages version=1 lang=en {
   }
   msg "i18n.input.no_bindings_yet_the_action" {
     text="No bindings yet: the action never fires"
+  }
+  msg "i18n.input.pad_lobby" {
+    text="Gamepads only"
   }
   msg "i18n.input.pad_n" {
     text="Pad {n}"
@@ -187,6 +199,9 @@ messages version=1 lang=en {
   }
   msg "i18n.input.time" {
     text="Time"
+  }
+  msg "i18n.input.title_lobby" {
+    text="Shared until StartLobby"
   }
   msg "i18n.input.trigger.double_tap" {
     text="Double Tap"

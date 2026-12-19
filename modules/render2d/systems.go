@@ -25,6 +25,20 @@ func (cameras) Run(ctx *engine.Context) {
 	sc := r.Scene()
 	target, tw, th := r.Target()
 	adj, _ := engine.ServiceOf[camera2d.Adjuster](ctx.World, camera2d.ServiceID)
+	layout, _ := adj.(camera2d.Layout)
+	if layout != nil && layout.LocalViews() {
+		var active uint8
+		scene.Query1[Camera2D](sc).Each(func(h scene.NodeHandle, cam *Camera2D) {
+			if cam.Active && sc.Space(h) == scene.Space2D && !sc.Under3D(h) && sc.EffectiveEnabled(h) {
+				if p := layout.OutputSeat(h); p >= 0 {
+					active |= 1 << p
+				}
+			}
+		})
+		layout.BeginViews(active)
+	} else {
+		layout = nil
+	}
 	scene.Query1[Camera2D](sc).Each(func(h scene.NodeHandle, cam *Camera2D) {
 		if !cam.Active || sc.Space(h) != scene.Space2D || sc.Under3D(h) {
 			return
@@ -49,6 +63,14 @@ func (cameras) Run(ctx *engine.Context) {
 			Virtual: cam.Virtual,
 			Layers:  view.LayerMask(uint64(cam.Mask)),
 			Label:   sc.Name(h),
+		}
+		if layout != nil {
+			full := r.Viewport(mathx.Rect{})
+			var display bool
+			v, display = layout.Place(h, v, int(full.W), int(full.H))
+			if !display {
+				return
+			}
 		}
 		if adj != nil {
 			v = adj.Adjust(h, v)

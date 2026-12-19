@@ -52,8 +52,10 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 		return
 	}
 	composing := false
-	if keyboard {
+	if h.pointerFor(player, keyboard, in) {
 		h.pointer(player, in, claims, dt)
+	}
+	if keyboard {
 		composing = h.typeText(player, in, claims, before != p.focus)
 	}
 	enabled := !p.focus.slot.IsZero() || modal
@@ -152,13 +154,20 @@ func (h *Host) navigate(player int, cmd nav.Navigation, in *raw.State) bool {
 	t := p.focus
 	s, ok := h.resolve(t)
 	if cmd == nav.Menu {
+		if h.session != nil && player != h.session.SessionOwner() {
+			if m := h.modal(player); !m.slot.IsZero() {
+				if modal, ok := h.resolve(m); ok && modal.root.Player < 0 {
+					return true
+				}
+			}
+		}
 		if !h.modal(player).slot.IsZero() {
 			return h.dismiss(player)
 		}
 		for n := len(h.order) - 1; n >= 0; n-- {
 			key := h.order[n]
 			other, _ := h.arena.Get(key)
-			if other.scale <= 0 || other.root.Player >= 0 && int(other.root.Player) != player {
+			if other.scale <= 0 || !h.acceptOwner(player, other) || (h.session != nil && other.root.Player < 0 && player != h.session.SessionOwner()) {
 				continue
 			}
 			for j := range other.state {
@@ -178,6 +187,11 @@ func (h *Host) navigate(player int, cmd nav.Navigation, in *raw.State) bool {
 		return false
 	}
 	if cmd == nav.Cancel {
+		if h.session != nil && player != h.session.SessionOwner() {
+			if modal, ok := h.resolve(h.modal(player)); ok && modal.root.Player < 0 {
+				return true
+			}
+		}
 		if ok && !h.notify(t, player, Cancel) {
 			return true
 		}

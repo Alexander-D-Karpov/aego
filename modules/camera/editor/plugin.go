@@ -63,6 +63,9 @@ func Hook(e *ext.Registry) error {
 	if err := e.Gizmo(camera.NameFollow, followGizmo{}); err != nil {
 		return err
 	}
+	if err := e.Inspector(camera.NameBrain, inspect.CustomFunc(p.layoutInspector)); err != nil {
+		return err
+	}
 	if err := e.Inspector(camera.NameVirtual, inspect.CustomFunc(p.vcInspector)); err != nil {
 		return err
 	}
@@ -173,4 +176,22 @@ func editorSize(s *scene.Scene, h scene.NodeHandle) mathx.Vec2 {
 		virt = mathx.Vec2{X: 1280, Y: 720}
 	}
 	return mathx.Vec2{X: virt.X / zoom, Y: virt.Y / zoom}
+}
+
+func (p *plugin) layoutInspector(ctx *context.Editor, nodes []ids.NodeID, def func()) {
+	def()
+	widgets.LabelDim(ctx.UI, i18n.Tr("i18n.camera.local_output", "Local play uses seat0 to seat3. Leave Output empty for the shared camera."))
+	if svc := p.svc(); svc != nil && len(nodes) == 1 && svc.Layout() != "" {
+		modes := [...]string{"shared", "auto", "horizontal", "vertical"}
+		labels := []string{i18n.Tr("i18n.camera.shared_view", "Shared"), i18n.Tr("i18n.camera.auto_view", "Automatic"), i18n.Tr("i18n.camera.horizontal_view", "Top and bottom"), i18n.Tr("i18n.camera.vertical_view", "Side by side")}
+		index := -1
+		for i, name := range modes {
+			if name == svc.Layout() {
+				index = i
+			}
+		}
+		if widgets.Combo(ctx.UI, ctx.UI.ID("local_views"), widgets.Field(ctx.UI, i18n.Tr("i18n.camera.preview_view", "Play layout")), &index, labels, false) && index >= 0 && index < len(modes) {
+			svc.PreviewLayout(modes[index])
+		}
+	}
 }

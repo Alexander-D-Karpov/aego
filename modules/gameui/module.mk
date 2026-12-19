@@ -9,7 +9,7 @@ test-gameui-fast:
 
 test-gameui:
 	go test -count=1 ./format/uidoc ./render/text/shaped ./modules/gameui/...
-	go test -count=1 -run '^TestGameUIScreen' ./tests/integration
+	go test -count=1 -run '^TestGameUI(Screen|Relay)' ./tests/integration
 
 .PHONY: test-gameui-web
 

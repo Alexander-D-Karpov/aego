@@ -191,8 +191,9 @@ func (h *Host) captionArea(player, width, height int) mathx.Rect {
 	dpi := max(1, in.Density)
 	w, heightF := float32(width)/dpi, float32(height)/dpi
 	outer := mathx.Rect{W: w, H: heightF}
-	if player >= 0 && h.outputs[player].W > 0 {
-		outer = uidoc.Fraction(outer, h.outputs[player])
+	if player >= 0 {
+		r := h.outputArea(player, width, height)
+		outer = mathx.Rect{X: r.X / dpi, Y: r.Y / dpi, W: r.W / dpi, H: r.H / dpi}
 	}
 	safe := in.SafeInsets
 	x := max(outer.X, safe[0]) + h.safePadding

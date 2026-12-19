@@ -1,0 +1,16 @@
+ui version=1 {
+  root=node("14200000000000000000000000000070")
+  size=[320,170]
+  panel "Receiver" version=1 id=node("14200000000000000000000000000070") {
+    children=[node("14200000000000000000000000000071"),node("14200000000000000000000000000072"),node("14200000000000000000000000000073")]
+  }
+  label "Seat" version=1 id=node("14200000000000000000000000000071") {
+    rect=[10,22,300,34] fontSize=19 bindings=[{source=param path="seat" target=text optional=true fallback=""}]
+  }
+  checkbox "Signal" version=1 id=node("14200000000000000000000000000072") {
+    rect=[20,104,134,40] text="Signal" initialFocus=true
+  }
+  checkbox "Relay" version=1 id=node("14200000000000000000000000000073") {
+    rect=[166,104,134,40] text="Relay"
+  }
+}

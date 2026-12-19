@@ -98,6 +98,66 @@ async function editName(page) {
     await advance(page,2);
 }
 
+async function relay(page, capture, fallback) {
+    await page.setViewportSize({width:960,height:540});
+    await advance(page);
+    await page.touchscreen.tap(120,94);
+    await advance(page);
+    const key = async k => { await page.keyboard.press(k); await advance(page,3); };
+    const button = async index => {
+        for (const pressed of [true,false]) {
+            await page.evaluate(([i,p])=>{
+                const pad = globalThis.aegoVirtualPad;
+                pad.connected=true;
+                pad.buttons[i].pressed=p;
+                pad.buttons[i].value=Number(p);
+            },[index,pressed]);
+            await advance(page,3);
+        }
+    };
+    await key("Enter");
+    await key("Space");
+    await button(9);
+    await button(0);
+    const shared=await capture("shared");
+    assert.ok(count(shared,365,230,64,80,teal)>320,"missing pilot one");
+    assert.ok(count(shared,533,230,64,80,gold)>320,"missing pilot two");
+    await key("v");
+    const split=await capture("vertical");
+    assert.ok(count(split,208,228,64,68,teal)>290,"left camera");
+    assert.ok(count(split,688,228,64,68,gold)>290,"right camera");
+    await key("l");
+    await advance(page,25);
+    const lit=await capture("beacon");
+    const cyan=(r,g,b)=>g>120 && b>100 && g>r+40;
+    assert.ok(count(lit,190,193,100,35,cyan)>160,"beacon did not reach first view");
+    const unchanged=(x,y,w,h)=>{
+        for(let row=y;row<y+h;row++) {
+            const start=(row*960+x)*4, end=start+w*4;
+            assert.ok(split.data.subarray(start,end).equals(lit.data.subarray(start,end)), "unexpected light or shake at row "+row);
+        }
+    };
+    unchanged(480,90,480,256);
+    unchanged(84,6,255,55);
+    if (!fallback) assert.ok(count(lit,200,204,80,16,cyan)>count(lit,200,208,80,7,cyan),"bloom halo missing");
+    await button(9);
+    const pack=await capture("personal");
+    assert.ok(count(pack,580,122,275,58,white)>75,"missing personal menu");
+    assert.ok(count(pack,208,228,64,68,teal)>290,"second menu covered first pilot");
+    await button(1);
+    await key("v");
+    const rows=await capture("horizontal");
+    assert.ok(count(rows,446,99,68,82,teal)>320 && count(rows,446,369,68,82,gold)>320,"top and bottom cameras");
+    await page.evaluate(()=>{globalThis.aegoVirtualPad.connected=false});
+    await advance(page);
+    await button(9);
+    await capture("confirm");
+    await button(9);
+    await button(0);
+    await button(9);
+    assert.ok(count(await capture("rejoin"),400,322,160,60,white)>35,"personal menu unavailable after rejoin");
+}
+
 async function run(browser, name, fallback) {
     const id = name + (fallback ? "-canvas" : "-webgl");
     const errors = [];
@@ -181,6 +241,8 @@ async function run(browser, name, fallback) {
         const saved = () => page.evaluate(() => Object.keys(localStorage).filter(k => k.endsWith("/profiles/default/settings.aetext")));
         await canvas.focus();
         await press("F10");
+        const pad = page.locator("#vpad");
+        await pad.waitFor({state:"hidden",timeout:3000});
         const profile = await capture("profile");
         assert.ok(count(profile, 27, 420, 52, 74, teal) > 10, "profile must show the enabled camera effect");
         await press("Tab");
@@ -206,6 +268,7 @@ async function run(browser, name, fallback) {
         await page.waitForFunction(() => globalThis.aegoGame?.frames() >= 10, null, { timeout: 60000 });
         await canvas.focus();
         await press("F10");
+        await pad.waitFor({state:"hidden",timeout:3000});
         assert.equal(count(await capture("reopened"), 27, 420, 52, 74, teal), 0, "profile preference didn't survive restart");
         await press("F10");
     }
@@ -214,6 +277,7 @@ async function run(browser, name, fallback) {
         const frame = await capture(String(width));
         assert.ok(count(frame,width/2-120,height/2-100,240,85,gold)>60, "resized greeting");
     }
+    await relay(page,capture,fallback);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({ id, version: browser.version(), ...info, ink, checked, touch:"Playwright" }));
     await page.close();

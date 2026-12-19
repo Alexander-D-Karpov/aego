@@ -1,6 +1,7 @@
 package integration
 
 import (
+	"aego/app/run"
 	"aego/core/ids"
 	"aego/core/rewind"
 	"aego/modules/audio"
@@ -26,6 +27,8 @@ import (
 )
 
 type station struct {
+	app   *run.App
+	scene *scene.Scene
 	root  scene.NodeHandle
 	world *engine.World
 	field func(string) vm.Value
@@ -52,18 +55,22 @@ func stationAt(t *testing.T, fps int) station {
 		if !app.Engine.Step(app.Driver()) {
 			t.Fatal("step failed")
 		}
-		if err := host.ScreenError(root); err != nil {
+		shown := root
+		if u, _ := scene.Get[gameui.UIRoot](app.Scene, root); u != nil && !u.Visible {
+			shown = app.Scene.Find(app.Scene.Root(), "Relay deck")
+		}
+		if err := host.ScreenError(shown); err != nil {
 			t.Fatal(err)
 		}
 		if len(app.Scripts.Faults()) != 0 {
-			t.Fatal("script error")
+			t.Fatal("script error", app.Scripts.Faults())
 		}
 		if input.Pressed("Jump") || input.Held("Jump") || input.BufferedP(0, "Jump", 1) {
 			t.Fatal("UI confirmation leaked to gameplay")
 		}
 	}
 	step()
-	return station{root: root, t: t, step: step, world: world, field: func(key string) vm.Value {
+	return station{app: app, scene: app.Scene, root: root, t: t, step: step, world: world, field: func(key string) vm.Value {
 		t.Helper()
 		inst, ok := app.Scripts.InstanceOf(root, "station.demo.Console")
 		if !ok {

@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"aego/asset"
+	"aego/contracts/localplay"
 	"aego/core/ids"
 	"aego/core/mathx"
 	"aego/engine"
@@ -63,8 +64,20 @@ func (m *LevelManager) stepStreamingAreas(ctx *engine.Context) {
 		enabled := sc.EffectiveEnabled(h) && (!area.TargetScene.ID.IsZero() || !placementID.IsZero())
 		if enabled && !targetsReady {
 			m.targets = m.targets[:0]
+			var seats [localplay.MaxSeats]ids.NodeID
+			if ctx != nil && ctx.World != nil {
+				if session, ok := engine.ServiceOf[localplay.Session](ctx.World, localplay.ServiceID); ok {
+					for i := range session.Players() {
+						seat := session.Seat(i)
+						seats[i] = seat.Actor
+						if node := sc.Handle(seat.Actor); seat.Occupied() && !seat.Actor.IsZero() && sc.EffectiveEnabled(node) {
+							m.targets = append(m.targets, sc.WorldPosition(node))
+						}
+					}
+				}
+			}
 			for _, node := range sc.PreOrder() {
-				if sc.EffectiveEnabled(node) && (sc.Name(node) == "Player" || sc.HasTag(node, "Player") || sc.HasTag(node, "StreamTarget")) {
+				if sc.EffectiveEnabled(node) && !slices.Contains(seats[:], sc.ID(node)) && (sc.Name(node) == "Player" || sc.HasTag(node, "Player") || sc.HasTag(node, "StreamTarget")) {
 					m.targets = append(m.targets, sc.WorldPosition(node))
 				}
 			}

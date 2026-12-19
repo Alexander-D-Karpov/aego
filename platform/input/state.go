@@ -81,8 +81,11 @@ type Frame struct {
 }
 
 type State struct {
-	f    Frame
-	pads [MaxPads]pad
+	f           Frame
+	pads        [MaxPads]pad
+	padSequence uint64
+	sequence    uint16
+	keyOrder    [ScancodeCount]uint16
 }
 
 func (s *State) clearWheel() {
@@ -92,6 +95,11 @@ func (s *State) clearWheel() {
 }
 
 func (s *State) BeginFrame() {
+	s.sequence = 0
+	clear(s.keyOrder[:])
+	for i := range s.pads {
+		clear(s.pads[i].order[:])
+	}
 	for i, v := range s.f.Keys {
 		s.f.Keys[i] = v & flagDown
 	}
@@ -133,6 +141,10 @@ func (s *State) ApplyKeyDown(scan Scancode, key Keycode, mods Mods, repeat bool)
 	if repeat {
 		s.f.Keys[scan] |= flagRepeat
 		return
+	}
+	if s.f.Keys[scan]&(flagDown|flagPressed) == 0 {
+		s.sequence++
+		s.keyOrder[scan] = s.sequence
 	}
 	apply(&s.f.Keys[scan], true)
 }

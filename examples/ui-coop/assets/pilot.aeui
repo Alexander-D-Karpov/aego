@@ -1,0 +1,52 @@
+ui version=1 {
+  root=node("14900000000000000000000000000010")
+  size=[400,400] responsive=true scaleMode=match matchHeight=0.45
+  domain="station"
+  styles=[
+    {kind=button fill=#203f5fff ink=#ffffffff border=#789dbdff borderWidth=1 focusColor=#ffcd64ff},
+    {kind=button state=hover fill=#315675ff},
+    {kind=label ink=#f5f9ffff fontSize=15}
+  ]
+  panel "HUD" version=1 id=node("14900000000000000000000000000010") {
+    children=[node("14900000000000000000000000000011"),node("14900000000000000000000000000012"),node("14900000000000000000000000000013"),node("14900000000000000000000000000014"),node("14900000000000000000000000000021")]
+  }
+  label "Pilot" version=1 id=node("14900000000000000000000000000011") {
+    rect=[12,12,270,23] bindings=[{source=param path="pilot" target=text optional=true fallback=""}]
+  }
+  progress "Battery" version=1 id=node("14900000000000000000000000000012") {
+    rect=[12,40,124,6] bindings=[{source=component path="gameplay.Health.max" target=max},{source=component path="gameplay.Health.current" target=value}]
+  }
+  dialog "Pack" version=1 id=node("14900000000000000000000000000013") {
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0.5] rect=[0,0,286,236] menu=true fill=#102238ff borderWidth=1 border=#4d7b99ff children=[node("14900000000000000000000000000015"),node("14900000000000000000000000000016"),node("14900000000000000000000000000017"),node("14900000000000000000000000000018"),node("14900000000000000000000000000019"),node("14900000000000000000000000000020")]
+  }
+  include "Profile" version=1 id=node("14900000000000000000000000000014") {
+    document=asset("14000000000000000000000000000071")
+  }
+  label "Title" version=1 id=node("14900000000000000000000000000015") {
+    rect=[12,10,262,28] text="My pack" bindings=[{source=locale path="personal" target=text}]
+  }
+  slot "Rack" version=1 id=node("14900000000000000000000000000016") {
+    rect=[16,49,122,42] item="Fuse" itemType="fuse" accept="fuse" action="move" text="Rack" bindings=[{source=locale path="rack" target=text}]
+  }
+  slot "Panel" version=1 id=node("14900000000000000000000000000017") {
+    rect=[148,49,122,42] accept="fuse" action="move" text="Panel" bindings=[{source=locale path="panel" target=text}]
+  }
+  button "Settings" version=1 id=node("14900000000000000000000000000018") {
+    rect=[16,101,254,42] action="pref.open" text="Settings" bindings=[{source=locale path="settings" target=text}]
+  }
+  button "Leave" version=1 id=node("14900000000000000000000000000019") {
+    rect=[16,157,122,44] target=node("14900000000000000000000000000021") text="Leave…" bindings=[{source=locale path="exitseat" target=text}]
+  }
+  button "Back" version=1 id=node("14900000000000000000000000000020") {
+    rect=[148,157,122,44] close=true text="Back" bindings=[{source=locale path="back" target=text}]
+  }
+  dialog "Confirm" version=1 id=node("14900000000000000000000000000021") {
+    anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0.5] rect=[0,0,260,136] fill=#17283aff children=[node("14900000000000000000000000000022"),node("14900000000000000000000000000023")]
+  }
+  button "Cancel" version=1 id=node("14900000000000000000000000000022") {
+    rect=[16,16,228,44] close=true text="Cancel" bindings=[{source=locale path="cancel" target=text}]
+  }
+  button "Leave seat" version=1 id=node("14900000000000000000000000000023") {
+    rect=[16,76,228,44] action="leave" text="Leave my seat" bindings=[{source=locale path="confirmexit" target=text}]
+  }
+}

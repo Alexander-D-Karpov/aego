@@ -290,3 +290,9 @@ title: Go
 `Service` has `Play`, `PlayAt`, `PlayEvent`, `PlayEventAt`, `Trigger` and `TriggerAt` for an event value built in Go, `Music`, `StopMusic`, `Stop`, `Pause`, `SetVolume`, `SetPitch`, `SetPan`, `Done`, `Playing`, `Position` and `PauseAll`. Each play world has its own service; the module, found with `audio.ModuleOf(engine)`, owns the mixer, the session volumes and the clip cache.
 
 The system `audio.ready` (PreUpdate) starts Play On Start sources on the first frame; `audio.world` (PostUpdate, also while paused) moves spatial voices, follows the listener and applies zones. The mixer runs on its own thread and takes commands through a ring buffer, so the game thread never waits for it.
+
+## Local stereo
+
+Bind actors with `input.SeatActor`. Call `audio.ListenLocal("auto", -1)` for the session owner in shared view and joint listening in split view. Use `primary` and a seat number to choose one listener. If it disappears the lowest available player takes over. In `joint`, each spatial voice uses the gain and pan of its loudest listener. A tie goes to the lower seat. The gain is zero when all listeners disappear. Each update moves gain and pan toward their targets by the fraction min(1, unscaled seconds / 0.05).
+
+Play music once for the world. `audio.PlayFor(clip, player)` uses the player's notification level on the UI bus. For an accessible cue, also call `ui.SoundCaption` for that player even if audio is muted.

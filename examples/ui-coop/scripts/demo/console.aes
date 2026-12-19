@@ -2,6 +2,9 @@ package demo
 
 import (
     "aego/audio"
+    "aego/input"
+    "aego/camera"
+    "aego/math"
     "aego/ui"
 )
 
@@ -11,6 +14,99 @@ script Console {
     @export var CallSign string
     var moves int
     var lastCommand int
+    @export var Deck NodeRef
+    @export var One NodeRef
+    @export var Two NodeRef
+    @export var Gate NodeRef
+    @export var LeftEye NodeRef
+    @export var RightEye NodeRef
+    @export var Beacon NodeRef
+    var lit bool
+    @persist var playing bool
+    @persist var unlocked bool
+    @persist var policy string
+    var joinHint string
+
+    func start(mode string) {
+        if !input.StartLobby(mode) { return }
+        policy = mode
+        playing = true
+        ui.Close(ui.Open(node))
+        node.SetPosition(Vec2{0, 24})
+        Deck.SetPosition(Vec2{0, 0})
+        input.SeatActor(0, One)
+        input.SeatActor(1, Two)
+        LeftEye.Get<Camera2D>().Active = true
+        RightEye.Get<Camera2D>().Active = true
+        camera.FramePlayers(12, 44, 5)
+        audio.ListenLocal("auto", -1)
+        joinHint = ui.Translate("station.joinMixed")
+        if mode == "pads" { joinHint = ui.Translate("station.joinPads") }
+        ui.Open(Deck)
+    }
+
+    func OnLoad() {
+        if playing { start(policy) }
+    }
+
+    func updatePilot(actor NodeRef, seat int, dt float) {
+        if input.SeatState(seat) != "ready" { return }
+        p := actor.Position()
+        p.X = math.Clamp(p.X + input.AxisP(seat, "Thrust") * dt * 4, -8, 8)
+        actor.SetPosition(p)
+        if input.PressedP(seat, "View") && seat == input.SessionOwner() {
+            mode := input.Layout()
+            if mode == "shared" { input.SetLayout("vertical") }
+            if mode == "vertical" { input.SetLayout("horizontal") }
+            if mode == "horizontal" { input.SetLayout("shared") }
+        }
+    }
+
+    func FixedUpdate(dt float) {
+        if !playing { return }
+        updatePilot(One, 0, dt)
+        updatePilot(Two, 1, dt)
+        if input.PressedP(0, "Beacon") {
+            lit = !lit
+            if lit { LeftEye.Get<CameraShake2D>().Add(0.7) }
+        }
+        if lit { Beacon.SetPosition(One.WorldPosition() + Vec2{0, -1.4}) }
+        if !lit { Beacon.SetPosition(Vec2{0, -40}) }
+        if input.SeatState(0) != "ready" || input.SeatState(1) != "ready" { return }
+        if !unlocked && math.Abs(One.Position().X + 5) < 0.75 && math.Abs(Two.Position().X - 5) < 0.75 {
+            unlocked = true
+            audio.PlayAt(StationVoice, Gate.WorldPosition())
+            ui.Subtitle("relay", "AEGO", "station.title", 3.0, -1)
+        }
+        if unlocked {
+            Gate.SetPosition(Vec2{0, math.Clamp(Gate.Position().Y - dt * 3, -3, -0.37)})
+        }
+    }
+
+    func state(p int) string {
+        return ui.Translate("station." + input.SeatState(p))
+    }
+
+    func Update(dt float) {
+        if !playing { return }
+        board := ui.Open(Deck)
+        hint := joinHint
+        if input.SeatState(0) == "ready" && input.SeatState(1) == "ready" {
+            hint = ui.Translate("station.relay")
+            if unlocked { hint = ui.Translate("station.unlocked") }
+        }
+        if input.LobbyNotice() == "full" { hint = ui.Translate("station.full") }
+        for d := 0; d <= 4; d++ {
+            place := input.RejoinSelection(d)
+            if place >= 0 {
+                hint = ui.Translate("station.confirm") + " P" + string(place+1)
+            }
+        }
+        ui.SetText(board, "mission", hint)
+        pair := "P1   " + state(0) + "     /     P2   " + state(1)
+        if input.SeatState(0) == "ready" && input.SeatState(1) == "ready" { pair = "" }
+        ui.SetText(board, "pair", pair)
+    }
 
     func Ready() {
         root := ui.Open(node)
@@ -28,6 +124,10 @@ script Console {
     func OnUICommand(sender string, player int, action string, key string, value float, checked bool, sequence int, tick int) {
         if sequence <= lastCommand { return }
         lastCommand = sequence
+        if action == "mixed" || action == "pads" {
+            start(action)
+            return
+        }
         if action == "language" {
             lang := "en"
             if ui.Language() == "en" { lang = "ru" }
@@ -49,6 +149,44 @@ script Console {
         if action == "right" {
             node.SetPosition(Vec2{2, 0})
             node.Get<Health>().Damage(1, node)
+        }
+    }
+}
+
+script Pilot {
+    @export var Seat int
+    @export var Chime AssetRef<Clip>
+    var online bool
+    @persist var hasFuse bool
+
+    func Update(dt float) {
+        ready := input.SeatState(Seat) == "ready" && input.SeatEpoch(Seat) > 0
+        if !online && ready {
+            screen := ui.Open(node)
+            if hasFuse {
+                ui.SetSlot(ui.Find(screen, "Rack"), "", "")
+                ui.SetSlot(ui.Find(screen, "Panel"), "Fuse", "fuse")
+            }
+            online = true
+        }
+        if online && !ready {
+            ui.Close(ui.Open(node))
+            online = false
+        }
+        if online {
+            ui.SetText(ui.Open(node), "pilot", "P" + string(Seat+1) + "   " + input.GlyphP(Seat, "Thrust") + "    " + input.GlyphP(Seat, "UIMenu"))
+        }
+    }
+
+    func OnUICommand(sender string, player int, action string, key string, value float, checked bool, sequence int, tick int) {
+        if player != Seat { return }
+        if action == "leave" { input.LeaveP(Seat) }
+        if action == "move" {
+            hasFuse = !hasFuse
+            audio.PlayFor(Chime, Seat)
+            ui.SoundCaption("rack", "station.latch", 2.0, Seat)
+            if hasFuse { node.Get<Health>().Damage(1, node) }
+            if !hasFuse { node.Get<Health>().Heal(1) }
         }
     }
 }

@@ -93,6 +93,7 @@ type zone struct {
 }
 
 type Service struct {
+	local      localViews
 	scene      *scene.Scene
 	world      *engine.World
 	hub        signals.Hub
@@ -309,11 +310,14 @@ func (s *Service) Adjust(node scene.NodeHandle, v view.View) view.View {
 	o.frame = s.ticks
 	base := v
 	if o.active.IsZero() || !s.scene.IsAlive(o.active) {
-		o.logical = poseOf(base.Camera)
+		o.logical = s.trackSeat(name, base, poseOf(base.Camera))
 		o.render = o.logical
+		if s.local.session != nil {
+			o.render = s.shaken(o, o.logical)
+		}
 	} else {
 		s.stepFollows(o, base)
-		p := s.vcPose(o.active, o.zone, base)
+		p := s.trackSeat(name, base, s.vcPose(o.active, o.zone, base))
 		if o.blend.on && o.blend.stale {
 			o.blend.from, o.blend.stale = p, false
 			if s.scene.IsAlive(o.blend.prev) {

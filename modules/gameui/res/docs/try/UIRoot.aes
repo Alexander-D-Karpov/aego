@@ -1,10 +1,48 @@
 package demo
 
-import "aego/input"
+import (
+    "aego/input"
+    "aego/audio"
+    "aego/ui"
+)
 
 script Console {
+    @export var LeftEye NodeRef
+    @export var RightEye NodeRef
+    @export var Theme AssetRef<Clip>
+    var started bool
+    var vertical bool
+
+    func Practice() {
+        if input.KeyPressed(input.KeyV) {
+            vertical = !vertical
+            if vertical { input.SetLayout("vertical") } else { input.SetLayout("horizontal") }
+        }
+        a := "Enter / Space"
+        b := "J / K"
+        if input.SeatState(0) == "joined" { a = "Space" }
+        if input.SeatState(1) == "joined" { b = "K" }
+        if input.SeatState(0) == "ready" { a = "Ready" }
+        if input.SeatState(1) == "ready" { b = "Ready" }
+        if input.SeatState(1) == "reserved" { b = "Offline   J / J / K" }
+        ui.SetText(ui.Open(LeftEye), "seat", "P1   " + a)
+        ui.SetText(ui.Open(RightEye), "seat", "P2   " + b)
+    }
+
     func Update(dt float) {
         screen := node.Get<UIRoot>()
+        if !started && input.KeyPressed(input.KeyC) && input.StartLobby("practice") {
+            started = true
+            screen.Close()
+            LeftEye.Get<Camera2D>().Active = true
+            RightEye.Get<Camera2D>().Active = true
+            input.SetLayout("horizontal")
+            audio.Music(Theme, 0.15)
+        }
+        if started {
+            Practice()
+            return
+        }
         if input.KeyPressed(input.KeyH) { screen.Close() }
         if input.KeyPressed(input.KeyS) { screen.Open() }
     }

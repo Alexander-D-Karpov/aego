@@ -249,6 +249,17 @@ func (p *Page) general(ui *core.Context, c *input.Config) bool {
 		c.Players = int(n)
 		changed = true
 	}
+	if c.Players > 1 {
+		modes := []string{"", "mixed", "pads", "title"}
+		labels := []string{i18n.Tr("i18n.input.auto_assign", "Assign on first input"), i18n.Tr("i18n.input.mixed_lobby", "Keyboard and gamepads"), i18n.Tr("i18n.input.pad_lobby", "Gamepads only"), i18n.Tr("i18n.input.title_lobby", "Shared until StartLobby")}
+		mode := max(0, slices.Index(modes, c.Lobby))
+		if widgets.Combo(ui, ui.ID("lobby"), widgets.Field(ui, i18n.Tr("i18n.input.lobby", "Join policy")), &mode, labels, false) {
+			c.Lobby = modes[mode]
+			changed = true
+		}
+	} else if changed {
+		c.Lobby = ""
+	}
 	changed = num(ui, i18n.Tr("i18n.input.dead_zone", "Dead Zone"), &c.Deadzone, 0, 0.95, "") || changed
 	names := contextNames(c)
 	if len(names) == 0 {

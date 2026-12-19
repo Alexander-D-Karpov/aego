@@ -7,9 +7,19 @@ scene version=1 {
     component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.45,0.45] tint=#4bdcc3ff }
     component "gameui.UIRoot" { document=asset("14000000000000000000000000000002") player=-1 visible=true order=0 scale=1 }
     component "gameplay.Health" { max=8 destroyOnDeath=false }
-    component "engine.Script" version=1 { script "game.demo.Console" enabled=true {} }
+    component "engine.Script" version=1 { script "game.demo.Console" enabled=true { LeftEye=node("14000000000000000000000000001010") RightEye=node("14000000000000000000000000001011") Theme=asset("ae900000000000000000000000000a03") } }
   }
   node "14000000000000000000000000001003" name="Standby" {
     component "gameui.UIRoot" { document=asset("14000000000000000000000000000004") player=-1 visible=true order=-1 scale=1 }
+  }
+  node "14000000000000000000000000001010" name="Seat0" {
+    component "engine.Camera2D" { zoom=30 clearColor=#0c3541ff active=false }
+    component "camera.CameraBrain2D" { output="seat0" }
+    component "gameui.UIRoot" { document=asset("14000000000000000000000000000072") player=0 visible=false order=1 scale=1 }
+  }
+  node "14000000000000000000000000001011" name="Seat1" {
+    component "engine.Camera2D" { zoom=30 clearColor=#422241ff active=false }
+    component "camera.CameraBrain2D" { output="seat1" }
+    component "gameui.UIRoot" { document=asset("14000000000000000000000000000072") player=1 visible=false order=1 scale=1 }
   }
 }

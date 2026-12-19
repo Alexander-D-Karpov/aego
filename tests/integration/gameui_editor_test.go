@@ -89,8 +89,8 @@ func TestGameUIScreenWorkingAssetInPlay(t *testing.T) {
 	if probe == nil {
 		t.Fatal("unavailable UI inspector")
 	}
-	if host == nil || host.Inspect(node).Buttons != 4 {
-		t.Fatal("Play failed to mount the two directions, language and settings buttons")
+	if host == nil || host.Inspect(node).Buttons != 6 {
+		t.Fatal("Play failed to mount the two directions, language, settings and both co-op buttons")
 	}
 	pc.SetCapture(true, mathx.Vec2{}, mathx.Vec2{X: 1280, Y: 720})
 	in := session.Engine.Input()

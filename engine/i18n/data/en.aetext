@@ -53,6 +53,9 @@ messages version=1 lang=en {
   msg "api.aego/audio.BusVolume" {
     text="Returns the session volume of a bus set by SetBusVolume; the player's settings are separate."
   }
+  msg "api.aego/audio.ListenLocal" {
+    text="Selects auto, primary or joint stereo listening. Use -1 to follow the session owner."
+  }
   msg "api.aego/audio.ListenerPosition" {
     text="Returns the last effective listener position in world space, or zero outside Play. It includes the camera fallback when no listener is active."
   }
@@ -82,6 +85,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/audio.PlayEventAt" {
     text="Plays an audio event at a world position."
+  }
+  msg "api.aego/audio.PlayFor" {
+    text="Plays a personal cue once on the UI bus at the selected seat's notification volume."
   }
   msg "api.aego/audio.PlayOptions" {
     text="PlayOptions tune one play. Volume and Pitch 0 mean 1; Bus Master plays on the bus of the clip; Unscaled keeps playing while the game is paused."
@@ -251,6 +257,9 @@ messages version=1 lang=en {
   msg "api.aego/camera.Cut" {
     text="Makes vc active at once, without a blend."
   }
+  msg "api.aego/camera.FramePlayers" {
+    text="Bounds shared camera zoom in pixels per unit and sets a margin in world units."
+  }
   msg "api.aego/camera.LogicalPose" {
     text="Returns the pose of the main output without shake and pixel snapping."
   }
@@ -266,6 +275,9 @@ messages version=1 lang=en {
   msg "api.aego/camera.ScreenToWorld" {
     text="Converts output pixels to world units with the last drawn view of the main output."
   }
+  msg "api.aego/camera.ScreenToWorldOn" {
+    text="Maps a pixel inside a named output back to world coordinates."
+  }
   msg "api.aego/camera.Shake" {
     text="Adds trauma to the main output; shake grows with trauma, which is capped at 1 and fades over time."
   }
@@ -277,6 +289,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/camera.WorldToScreen" {
     text="Converts world units to output pixels with the last drawn view of the main output."
+  }
+  msg "api.aego/camera.WorldToScreenOn" {
+    text="Projects a world point to pixels of the last visible named output."
   }
   msg "api.aego/curve.Duration" {
     text="Returns the time between the first and the last key, 1 for a preset."
@@ -416,6 +431,9 @@ messages version=1 lang=en {
   msg "api.aego/input.ActiveDevice" {
     text="Returns the device player 0 used last: -1 none, 0 keyboard and mouse, 1 to 4 a gamepad."
   }
+  msg "api.aego/input.ActiveDeviceP" {
+    text="Reports the current device index or -1. Use seat numbers for persistent identity."
+  }
   msg "api.aego/input.Axis" {
     text="Returns the value of an axis action from -1 to 1, or the press strength of a button action."
   }
@@ -448,6 +466,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/input.Glyph" {
     text="Returns the binding of the action for the active device as text, like [Space] or [A]."
+  }
+  msg "api.aego/input.GlyphP" {
+    text="Returns the binding hint for the player's active device."
   }
   msg "api.aego/input.Held" {
     text="Reports whether the action is active."
@@ -725,6 +746,15 @@ messages version=1 lang=en {
   msg "api.aego/input.KeyZ" {
     text="The Z key."
   }
+  msg "api.aego/input.Layout" {
+    text="Returns the selected local viewport mode."
+  }
+  msg "api.aego/input.LeaveP" {
+    text="Releases one confirmed lobby seat and keeps the other seat numbers."
+  }
+  msg "api.aego/input.LobbyNotice" {
+    text="Returns the latest seat transition or confirm, taken or full."
+  }
   msg "api.aego/input.MouseDown" {
     text="Reports whether a mouse button is held."
   }
@@ -752,6 +782,9 @@ messages version=1 lang=en {
   msg "api.aego/input.MouseX2" {
     text="The X2 mouse button."
   }
+  msg "api.aego/input.Players" {
+    text="Returns the number of configured seats including free places."
+  }
   msg "api.aego/input.Pointer" {
     text="Returns the cursor in logical pixels."
   }
@@ -770,17 +803,26 @@ messages version=1 lang=en {
   msg "api.aego/input.PushContext" {
     text="Puts an input context on top of the stack."
   }
+  msg "api.aego/input.ReadyP" {
+    text="Changes readiness for a connected lobby seat."
+  }
   msg "api.aego/input.RebindConflict" {
     text="Names the action that already used the new control, or explains why it was refused."
   }
   msg "api.aego/input.Rebinding" {
     text="Reports whether a rebind waits for input."
   }
+  msg "api.aego/input.RejoinSelection" {
+    text="Returns the proposed seat for a device or -1 outside confirmation."
+  }
   msg "api.aego/input.Released" {
     text="Reports whether the action ended this frame or fixed step."
   }
   msg "api.aego/input.ReleasedP" {
     text="Is Released for one player."
+  }
+  msg "api.aego/input.RemapP" {
+    text="Saves a slot after checking the reject, replace or swap conflict policy. A failed change leaves the profile intact."
   }
   msg "api.aego/input.ResetBinding" {
     text="Restores the project bindings of the action."
@@ -791,8 +833,29 @@ messages version=1 lang=en {
   msg "api.aego/input.SaveBindings" {
     text="Writes the player's settings profile now; changes are also saved on their own."
   }
+  msg "api.aego/input.SeatActor" {
+    text="Links a seat to a stable actor ID for framing, streaming and listening."
+  }
+  msg "api.aego/input.SeatEpoch" {
+    text="Increases when the seat joins, changes readiness, disconnects or leaves."
+  }
+  msg "api.aego/input.SeatState" {
+    text="Reports free, joined, ready or reserved for a logical player."
+  }
+  msg "api.aego/input.SessionOwner" {
+    text="Returns the seat controlling shared settings or -1 while nobody is connected."
+  }
   msg "api.aego/input.SetContext" {
     text="Replaces the whole stack with one context."
+  }
+  msg "api.aego/input.SetContextP" {
+    text="Adds a personal context over the shared stack. An empty name removes the personal context."
+  }
+  msg "api.aego/input.SetLayout" {
+    text="Selects shared, auto, horizontal or vertical views in a local session."
+  }
+  msg "api.aego/input.StartLobby" {
+    text="Switches a project with at least two players to explicit join using mixed, pads or practice (keyboard gamepad with J to join, K to confirm and U to disconnect)."
   }
   msg "api.aego/lighting.Debug" {
     text="Returns this world's view debug display: lighting, normals or shadows."
@@ -1450,6 +1513,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/ui.SetNumber" {
     text="Sets a finite float parameter in the owning screen."
+  }
+  msg "api.aego/ui.SetSlot" {
+    text="Restores a compatible item without triggering a drop. Clear a slot with two empty strings."
   }
   msg "api.aego/ui.SetText" {
     text="Sets a named string parameter in the owning screen."

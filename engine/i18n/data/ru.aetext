@@ -53,6 +53,9 @@ messages version=1 lang=ru {
   msg "api.aego/audio.BusVolume" {
     text="Возвращает громкость шины на этот сеанс, заданную SetBusVolume; настройки игрока хранятся отдельно."
   }
+  msg "api.aego/audio.ListenLocal" {
+    text="Выбирает режим прослушивания auto, primary или joint. Значение -1 привязывает слушателя к владельцу сессии."
+  }
   msg "api.aego/audio.ListenerPosition" {
     text="Возвращает последнюю вычисленную позицию слушателя в мировых координатах или ноль вне игры. Если активного слушателя нет, используется позиция камеры."
   }
@@ -82,6 +85,9 @@ messages version=1 lang=ru {
   }
   msg "api.aego/audio.PlayEventAt" {
     text="Проигрывает звуковое событие в точке мира."
+  }
+  msg "api.aego/audio.PlayFor" {
+    text="Один раз проигрывает сигнал на шине UI с громкостью уведомлений выбранного игрока."
   }
   msg "api.aego/audio.PlayOptions" {
     text="PlayOptions задаёт параметры одного воспроизведения. Значение 0 для Volume и Pitch означает 1; Bus Master использует шину клипа; Unscaled продолжает воспроизведение на паузе игры."
@@ -251,6 +257,9 @@ messages version=1 lang=ru {
   msg "api.aego/camera.Cut" {
     text="Делает vc активной сразу, без перехода."
   }
+  msg "api.aego/camera.FramePlayers" {
+    text="Ограничивает масштаб общей камеры в пикселях на единицу и задаёт отступ в единицах мира."
+  }
   msg "api.aego/camera.LogicalPose" {
     text="Возвращает положение основного вывода без тряски и привязки к пикселям."
   }
@@ -266,6 +275,9 @@ messages version=1 lang=ru {
   msg "api.aego/camera.ScreenToWorld" {
     text="Переводит пиксели вывода в мировые единицы по последнему нарисованному виду основного вывода."
   }
+  msg "api.aego/camera.ScreenToWorldOn" {
+    text="Переводит пиксель внутри указанного выхода в координаты мира."
+  }
   msg "api.aego/camera.Shake" {
     text="Добавляет травму основному выводу; тряска растёт с травмой, которая ограничена 1 и со временем спадает."
   }
@@ -277,6 +289,9 @@ messages version=1 lang=ru {
   }
   msg "api.aego/camera.WorldToScreen" {
     text="Переводит мировые единицы в пиксели вывода по последнему нарисованному виду основного вывода."
+  }
+  msg "api.aego/camera.WorldToScreenOn" {
+    text="Переводит точку мира в пиксели последнего видимого выхода с указанным именем."
   }
   msg "api.aego/curve.Duration" {
     text="Возвращает время между первым и последним ключом, 1 для пресета."
@@ -413,6 +428,9 @@ messages version=1 lang=ru {
   msg "api.aego/input.ActiveDevice" {
     text="Возвращает устройство, которым игрок 0 пользовался последним: -1 — никакое, 0 — клавиатура и мышь, от 1 до 4 — геймпад."
   }
+  msg "api.aego/input.ActiveDeviceP" {
+    text="ActiveDeviceP возвращает текущий индекс устройства или −1. Для сохранений используйте номер места."
+  }
   msg "api.aego/input.Axis" {
     text="Возвращает значение действия-оси от -1 до 1 или силу нажатия действия-кнопки."
   }
@@ -445,6 +463,9 @@ messages version=1 lang=ru {
   }
   msg "api.aego/input.Glyph" {
     text="Возвращает назначение действия для активного устройства в виде текста, например [Space] или [A]."
+  }
+  msg "api.aego/input.GlyphP" {
+    text="GlyphP возвращает подсказку привязки для активного устройства игрока."
   }
   msg "api.aego/input.Held" {
     text="Сообщает, активно ли действие."
@@ -722,6 +743,15 @@ messages version=1 lang=ru {
   msg "api.aego/input.KeyZ" {
     text="Клавиша Z."
   }
+  msg "api.aego/input.Layout" {
+    text="Возвращает текущую раскладку локальных игроков."
+  }
+  msg "api.aego/input.LeaveP" {
+    text="LeaveP освобождает подтверждённое место в лобби. Номера остальных игроков остаются прежними."
+  }
+  msg "api.aego/input.LobbyNotice" {
+    text="Возвращает последнее изменение места или сообщение confirm, taken или full."
+  }
   msg "api.aego/input.MouseDown" {
     text="Сообщает, удерживается ли кнопка мыши."
   }
@@ -749,6 +779,9 @@ messages version=1 lang=ru {
   msg "api.aego/input.MouseX2" {
     text="Кнопка мыши X2."
   }
+  msg "api.aego/input.Players" {
+    text="Players возвращает число мест в проекте, включая свободные."
+  }
   msg "api.aego/input.Pointer" {
     text="Возвращает положение курсора в логических пикселях."
   }
@@ -767,17 +800,26 @@ messages version=1 lang=ru {
   msg "api.aego/input.PushContext" {
     text="Кладёт контекст ввода на вершину стека."
   }
+  msg "api.aego/input.ReadyP" {
+    text="ReadyP меняет готовность подключённого участника лобби."
+  }
   msg "api.aego/input.RebindConflict" {
     text="Называет действие, которому уже было назначено новое управление, или объясняет, почему назначение отклонено."
   }
   msg "api.aego/input.Rebinding" {
     text="Сообщает, ждёт ли переназначение ввода."
   }
+  msg "api.aego/input.RejoinSelection" {
+    text="Возвращает предложенное устройству место либо -1, если подтверждение не требуется."
+  }
   msg "api.aego/input.Released" {
     text="Сообщает, закончилось ли действие в этом кадре или фиксированном шаге."
   }
   msg "api.aego/input.ReleasedP" {
     text="То же, что Released, для одного игрока."
+  }
+  msg "api.aego/input.RemapP" {
+    text="RemapP сохраняет привязку после проверки конфликтов по правилу reject, replace или swap. При отказе профиль остаётся прежним."
   }
   msg "api.aego/input.ResetBinding" {
     text="Возвращает назначения действия из проекта."
@@ -788,8 +830,29 @@ messages version=1 lang=ru {
   msg "api.aego/input.SaveBindings" {
     text="Сразу записывает профиль настроек игрока; изменения сохраняются и сами."
   }
+  msg "api.aego/input.SeatActor" {
+    text="SeatActor связывает место со стабильным ID персонажа для камеры, стриминга и звука."
+  }
+  msg "api.aego/input.SeatEpoch" {
+    text="SeatEpoch растёт при входе, смене готовности, отключении или выходе с места."
+  }
+  msg "api.aego/input.SeatState" {
+    text="SeatState возвращает состояние места игрока. Возможны free, joined, ready и reserved."
+  }
+  msg "api.aego/input.SessionOwner" {
+    text="SessionOwner возвращает номер места владельца общих настроек или −1, когда никого нет."
+  }
   msg "api.aego/input.SetContext" {
     text="Заменяет весь стек одним контекстом."
+  }
+  msg "api.aego/input.SetContextP" {
+    text="SetContextP добавляет личный контекст поверх общего стека. Пустое имя снимает личный контекст."
+  }
+  msg "api.aego/input.SetLayout" {
+    text="SetLayout выбирает режим экрана локальной сессии. Доступны shared, auto, horizontal и vertical."
+  }
+  msg "api.aego/input.StartLobby" {
+    text="Переключает проект с двумя и более местами на явное присоединение в режиме mixed, pads или practice. В последнем режиме J подключает виртуальный геймпад, K подтверждает выбор, U отключает устройство."
   }
   msg "api.aego/log.Debug" {
     text="Пишет сообщение в Консоль. Отладочные сообщения скрыты, если редактор запущен без -debug."
@@ -1375,6 +1438,9 @@ messages version=1 lang=ru {
   }
   msg "api.aego/ui.SetLanguage" {
     text="SetLanguage выбирает язык или auto для данного мира. Для сохранения выбора используйте настройку языка."
+  }
+  msg "api.aego/ui.SetSlot" {
+    text="Восстанавливает подходящий предмет без события переноса. Чтобы очистить ячейку, передайте две пустые строки."
   }
   msg "api.aego/ui.SoundCaption" {
     text="SoundCaption показывает локализованное описание звука независимо от воспроизведения и громкости."

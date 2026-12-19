@@ -106,6 +106,9 @@ func (s *Service) routeSystem(in *raw.State) bool {
 	toggle := false
 	if index, ok := s.acts[m.Shortcut()]; ok {
 		for p := 0; p < s.players && !toggle; p++ {
+			if s.lobby != nil && (p != s.SessionOwner() || !s.acceptSeat(p)) {
+				continue
+			}
 			action := s.action(p, index)
 			st := &s.states[p*len(s.cfg.Actions)+index]
 			if st.inj && st.injVal.Len() >= PressPoint && !st.down {

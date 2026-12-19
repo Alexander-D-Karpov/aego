@@ -368,7 +368,8 @@ func TestUnloadDropsTryWorldAndRestartsSameScene(t *testing.T) {
 	}
 }
 
-func TestStationTryProfileLifecycle(t *testing.T) {
+func stationTry(t *testing.T) *App {
+	t.Helper()
 	p, err := playground.New()
 	if err != nil {
 		t.Fatal(err)
@@ -389,6 +390,52 @@ func TestStationTryProfileLifecycle(t *testing.T) {
 	if x := a.Call("load", req); x.Error != "" {
 		t.Fatal(x.Error)
 	}
+	return a
+}
+
+func TestStationTryPractice(t *testing.T) {
+	a := stationTry(t)
+	if err := a.Step(5); err != nil {
+		t.Fatal(err)
+	}
+	backend := a.e.Platform().(*headless.Platform)
+	tap := func(scan input.Scancode) {
+		t.Helper()
+		a.session.Controller().SetCapture(true, mathx.Vec2{}, mathx.Vec2{X: 500, Y: 440})
+		k := input.KeyEvent{Scan: scan}
+		for _, kind := range []platform.EventKind{platform.EvKeyDown, platform.EvKeyUp} {
+			backend.Push(platform.Event{Kind: kind, Key: k})
+			if err := a.Step(2); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	check := func(counts map[string]int) {
+		t.Helper()
+		sc := a.session.Controller().Scene()
+		for field, want := range counts {
+			got, err := a.observeValue(sc, sc.Find(sc.Root(), "Console"), "gameui.UIRoot", field)
+			if err != nil || got != want {
+				t.Errorf("%s=%v, want %d (%v, %v)", field, got, want, err, errorsOf(a))
+			}
+		}
+	}
+	for _, key := range []input.Scancode{input.KeyC, input.KeyEnter, input.KeySpace, input.KeyJ, input.KeyK} {
+		tap(key)
+	}
+	check(map[string]int{"Screen.Seats": 2, "Screen.FocusCount": 2, "Audio.Voices": 1})
+	tap(input.KeyV)
+	tap(input.KeyU)
+	check(map[string]int{"Screen.Reserved": 1, "Screen.FocusCount": 1, "Audio.Voices": 1})
+	tap(input.KeyJ)
+	tap(input.KeyJ)
+	tap(input.KeyK)
+	check(map[string]int{"Screen.Seats": 2, "Screen.Reserved": 0, "Screen.FocusCount": 2, "Audio.Voices": 1})
+}
+
+func TestStationTryProfileLifecycle(t *testing.T) {
+	a := stationTry(t)
+	var err error
 	for range 2 {
 		if err = a.Step(5); err != nil {
 			t.Fatal(err)

@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"aego/asset"
+	"aego/contracts/localplay"
 	"aego/contracts/motion2d"
 	"aego/contracts/persistence"
 	"aego/contracts/physics2d"
@@ -1483,6 +1484,10 @@ func (m *LevelManager) stepPortals(ctx *engine.Context, sc *scene.Scene) bool {
 				defer func() { resume(world) }()
 			}
 		}
+		var carry func(localplay.Session)
+		if current, ok := engine.ServiceOf[localplay.Handoff](world, localplay.ServiceID); ok {
+			carry = current.KeepSeats()
+		}
 		if err := host.LoadScene(targetID); err != nil {
 			if eng != nil {
 				eng.Log().Log("tiles", log.Error, CodeMissingPortal+" portal destination failed to load", log.F("error", err.Error()))
@@ -1492,6 +1497,11 @@ func (m *LevelManager) stepPortals(ctx *engine.Context, sc *scene.Scene) bool {
 		// Editor Play replaces its world when switching documents.
 		if owner, ok := host.(interface{ World() *engine.World }); ok {
 			world = owner.World()
+		}
+		if carry != nil {
+			if next, ok := engine.ServiceOf[localplay.Session](world, localplay.HandoffID); ok {
+				carry(next)
+			}
 		}
 		if dest := LevelsOf(world); dest != nil && dest.scene != sc {
 			dest.arrivalSpawn = spawn

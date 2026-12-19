@@ -65,7 +65,15 @@ canvas { display: block; width: 100%; height: 100%; outline: none; touch-action:
   const root = document.getElementById("vpad");
   // Pad gestures belong to the game even when a toolbar button had keyboard focus.
   root.addEventListener("pointerdown", () => document.getElementById("game").focus({preventScroll: true}), true);
-  const show = (on) => { root.hidden = !on; pad.connected = on; };
+  const resetPad = () => {
+    release();
+    for (const el of root.querySelectorAll(".btn.held")) el.dispatchEvent(new Event("pointercancel"));
+  };
+  const show = (on) => {
+    if (!on && pad.connected) resetPad();
+    root.hidden = !on;
+    pad.connected = on;
+  };
   const loader = document.getElementById("loader");
   const ready = () => loader.classList.contains("done");
   let touch = matchMedia("(pointer: coarse)").matches;
@@ -75,7 +83,7 @@ canvas { display: block; width: 100%; height: 100%; outline: none; touch-action:
     const g = globalThis.aegoGame;
     if (root.hidden || !g || !g.menuOpen) return;
     const open = !!g.menuOpen();
-    if (open && !root.classList.contains("menu")) for (const el of root.querySelectorAll(".btn.held")) el.dispatchEvent(new Event("pointercancel"));
+    if (open && !root.classList.contains("menu")) resetPad();
     root.classList.toggle("menu", open);
   }, 200);
   new MutationObserver(update).observe(loader, { attributes: true, attributeFilter: ["class"] });
@@ -101,7 +109,7 @@ canvas { display: block; width: 100%; height: 100%; outline: none; touch-action:
   stick.addEventListener("pointerdown", (e) => { e.preventDefault(); id = e.pointerId; stick.setPointerCapture(id); move(e); });
   stick.addEventListener("pointermove", (e) => { if (e.pointerId === id) move(e); });
   for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) stick.addEventListener(t, (e) => { if (e.pointerId === id) release(); });
-  addEventListener("blur", () => { release(); for (const el of root.querySelectorAll(".btn.held")) el.dispatchEvent(new Event("pointercancel")); });
+  addEventListener("blur", resetPad);
 })();
 </script>
 <script src="wasm_exec.js?v={{.Build}}"></script>

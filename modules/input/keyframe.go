@@ -3,6 +3,7 @@ package input
 import (
 	"unsafe"
 
+	lp "aego/contracts/localplay"
 	"aego/core/rewind"
 	raw "aego/platform/input"
 )
@@ -10,27 +11,37 @@ import (
 var _ rewind.Keyframer = (*Service)(nil)
 
 type inputKey struct {
-	states      []state
-	stack       []int
-	order       []int
-	inj         []injection
-	devs        [MaxPlayers]uint8
-	device      [MaxPlayers]int8
-	padsOn      [raw.MaxPads]bool
-	rebind      rebind
-	clock       Clock
-	frame       uint64
-	next        int
-	fixedNext   int
-	commandNext int
-	playTick    uint32
-	changed     bool
-	fixed       bool
-	barrier     bool
+	local               [MaxPlayers][]int
+	lobby               *lobby
+	states              []state
+	stack               []int
+	order               []int
+	inj                 []injection
+	devs                [MaxPlayers]uint8
+	device              [MaxPlayers]int8
+	padsOn              [raw.MaxPads]bool
+	rebind              rebind
+	clock               Clock
+	frame               uint64
+	next                int
+	fixedNext           int
+	commandNext         int
+	seatFrame, seatTick int
+	playTick            uint32
+	changed             bool
+	fixed               bool
+	barrier             bool
 }
 
 func (k *inputKey) Size() int {
-	return int(unsafe.Sizeof(*k)) + len(k.states)*int(unsafe.Sizeof(state{})) + 8*(len(k.stack)+len(k.order)) +
+	extra := 0
+	for _, a := range k.local {
+		extra += len(a) * int(unsafe.Sizeof(int(0)))
+	}
+	if k.lobby != nil {
+		extra += int(unsafe.Sizeof(*k.lobby))
+	}
+	return extra + int(unsafe.Sizeof(*k)) + len(k.states)*int(unsafe.Sizeof(state{})) + 8*(len(k.stack)+len(k.order)) +
 		len(k.inj)*int(unsafe.Sizeof(injection{}))
 }
 
@@ -38,6 +49,17 @@ func (s *Service) Capture(reuse rewind.Key) rewind.Key {
 	k, _ := reuse.(*inputKey)
 	if k == nil {
 		k = &inputKey{}
+	}
+	for p := range s.local {
+		k.local[p] = append(k.local[p][:0], s.local[p]...)
+	}
+	if s.lobby != nil {
+		if k.lobby == nil {
+			k.lobby = &lobby{}
+		}
+		*k.lobby = *s.lobby
+	} else {
+		k.lobby = nil
 	}
 	k.states = append(k.states[:0], s.states...)
 	k.stack = append(k.stack[:0], s.stack...)
@@ -50,16 +72,38 @@ func (s *Service) Capture(reuse rewind.Key) rewind.Key {
 	if s.play != nil {
 		k.next = s.play.next
 		k.commandNext = s.play.commandNext
+		k.seatFrame, k.seatTick = s.play.seats.frameNext, s.play.seats.tickNext
 		k.fixedNext, k.playTick = s.play.fixedNext, s.play.tick
 	}
 	return k
 }
 
+func (s *Service) restoreLobby(source *lobby) {
+	if source != nil {
+		if s.lobby == nil {
+			s.lobby = newLobby()
+			if s.world != nil {
+				s.world.SetView(lp.ServiceID, lp.Session(s))
+			}
+		}
+		*s.lobby = *source
+	} else if s.lobby != nil {
+		s.lobby = nil
+		if s.world != nil {
+			s.world.RemoveService(lp.ServiceID)
+		}
+	}
+}
 func (s *Service) Restore(key rewind.Key) {
 	k := key.(*inputKey)
 	s.states = append(s.states[:0], k.states...)
 	s.stack = append(s.stack[:0], k.stack...)
 	s.order = append(s.order[:0], k.order...)
+	for p := range k.local {
+		s.local[p] = append(s.local[p][:0], k.local[p]...)
+		s.sortSeat(p)
+	}
+	s.restoreLobby(k.lobby)
 	s.inj = append(s.inj[:0], k.inj...)
 	s.devs, s.device, s.padsOn = k.devs, k.device, k.padsOn
 	s.rebind, s.clock, s.frame = k.rebind, k.clock, k.frame
@@ -68,6 +112,7 @@ func (s *Service) Restore(key rewind.Key) {
 	if s.play != nil {
 		s.play.next = k.next
 		s.play.commandNext = k.commandNext
+		s.play.seats.frameNext, s.play.seats.tickNext = k.seatFrame, k.seatTick
 		s.play.fixedNext, s.play.tick = k.fixedNext, k.playTick
 	}
 }
@@ -103,12 +148,39 @@ func (s *Service) Hash(h *rewind.Hasher) {
 	for _, c := range s.stack {
 		h.Int(c)
 	}
-	for p := range s.devs {
-		h.U32(uint32(s.devs[p]))
-		h.I64(int64(s.device[p]))
+	if l := s.lobby; l != nil {
+		h.Int(l.owner)
+		h.String(l.layout)
+		h.String(l.mode)
+		for p := range s.players {
+			a := l.slots[p]
+			h.String(a.Status)
+			h.U64(a.Epoch)
+			h.String(a.Actor.String())
+			h.Bool(l.blocked[p])
+			r := l.manual[p]
+			hashVec(h, r.X, r.Y)
+			hashVec(h, r.W, r.H)
+		}
 	}
-	for _, on := range s.padsOn {
-		h.Bool(on)
+	for p := range s.devs {
+		if len(s.local[p]) > 0 {
+			h.String("local")
+			h.Int(p)
+			h.Int(len(s.local[p]))
+			for _, ci := range s.local[p] {
+				h.Int(ci)
+			}
+		}
+		if s.lobby == nil {
+			h.U32(uint32(s.devs[p]))
+			h.I64(int64(s.device[p]))
+		}
+	}
+	if s.lobby == nil {
+		for _, on := range s.padsOn {
+			h.Bool(on)
+		}
 	}
 	h.Int(len(s.inj))
 	for _, x := range s.inj {

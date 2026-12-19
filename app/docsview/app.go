@@ -22,6 +22,7 @@ import (
 	"aego/engine/i18n"
 	"aego/engine/module"
 	"aego/format/aetext"
+	actions "aego/modules/input"
 	"aego/modules/particles"
 	particlecontrols "aego/modules/particles/editor/controls"
 	"aego/modules/physics"
@@ -116,6 +117,10 @@ func New(opt Options) (*App, error) {
 	sections, err := a.man.LoadSections(noBlock, coreBlocks...)
 	if err != nil {
 		return nil, err
+	}
+	// Title mode keeps controls shared until a sample explicitly requests a lobby.
+	if c, ok := module.SectionValue[actions.Config](sections, actions.ID); ok {
+		c.Players, c.Lobby = 2, "title"
 	}
 	if err := a.types.Schema().Freeze(); err != nil {
 		return nil, err

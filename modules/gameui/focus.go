@@ -36,7 +36,7 @@ func (s *screen) scrollable(i int) bool {
 }
 func (h *Host) usable(player int, t target, visible bool) bool {
 	s, ok := h.resolve(t)
-	if !ok || s.root.Player >= 0 && int(s.root.Player) != player || !s.eligible(t.index, visible) {
+	if !ok || !h.acceptOwner(player, s) || !s.eligible(t.index, visible) {
 		return false
 	}
 	modal := h.modal(player)
@@ -99,7 +99,7 @@ func (h *Host) tabTarget(player int, from target, delta int, reveal bool) target
 			continue
 		}
 		s, _ := h.arena.Get(key)
-		if s.scale <= 0 || s.root.Player >= 0 && int(s.root.Player) != player {
+		if s.scale <= 0 || !h.acceptOwner(player, s) {
 			continue
 		}
 		start := -1
@@ -208,7 +208,7 @@ func (h *Host) hit(player int, pos mathx.Vec2) target {
 			continue
 		}
 		s, _ := h.arena.Get(key)
-		if s.scale <= 0 || s.root.Player >= 0 && int(s.root.Player) != player {
+		if s.scale <= 0 || !h.acceptOwner(player, s) {
 			continue
 		}
 		local, inside := s.viewport.Pointer(pos)

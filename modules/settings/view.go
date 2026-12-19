@@ -43,6 +43,7 @@ type View struct {
 	search            string
 	defaultsPending   bool
 	screen            inputactions.SettingsScreen
+	owner             int
 	scroll            float32
 	content           float32
 	note              string
@@ -92,6 +93,12 @@ func (v *View) Hash(h *rewind.Hasher) {
 	}
 }
 
+func (v *View) SetOwner(p int) {
+	if v.owner != p && v.open {
+		v.Close()
+	}
+	v.owner = p
+}
 func (v *View) Opened() bool {
 	return v.open
 }

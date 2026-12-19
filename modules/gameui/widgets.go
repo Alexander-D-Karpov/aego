@@ -174,6 +174,9 @@ func (h *Host) show(from target, player int, id uidoc.ElementID) bool {
 	}
 	w := &s.state[i]
 	e := &s.template.Items[i].Element
+	if h.session != nil && s.root.Player < 0 && e.Kind == "dialog" && h.session.SessionOwner() != player {
+		return false
+	}
 	if w.closing {
 		if i != s.modal() {
 			return false
@@ -392,6 +395,12 @@ func (h *Host) submit(player int, t target, at *mathx.Vec2) {
 	w := &s.state[i]
 	e := &s.template.Items[i].Element
 	c := &e.Control
+	if s.root.Player < 0 && h.session != nil {
+		if h.lastSubmit == t {
+			return
+		}
+		h.lastSubmit = t
+	}
 	if !h.notify(t, player, Activate) || !h.usable(player, t, true) {
 		return
 	}

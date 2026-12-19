@@ -27,6 +27,7 @@ type frameSample struct {
 
 type Recording struct {
 	commandTrack
+	seats                   seatTrack
 	meta                    RecordMeta
 	start                   uint64
 	frames                  uint32
@@ -41,6 +42,10 @@ type Recording struct {
 
 type replay struct {
 	commandTrack
+	seats        seatTrack
+	live         *lobby
+	devices      [MaxPlayers]int8
+	assignments  [MaxPlayers]uint8
 	fixedTrack   bool
 	tick         uint32
 	fixedSamples []frameSample
@@ -79,7 +84,7 @@ func (s *Service) FinishRecording() ([]byte, error) {
 		return nil, recErr("no recording in progress")
 	}
 	if r.overflow {
-		return nil, recErr("UI command track is incomplete")
+		return nil, recErr("command or seat track is incomplete")
 	}
 	return r.Encode(), nil
 }
@@ -87,6 +92,7 @@ func (s *Service) FinishRecording() ([]byte, error) {
 func (r *Recording) capture(s *Service) {
 	f := uint32(s.frame - r.start)
 	r.frames = f
+	r.recordSeats(s, f, false)
 	r.samples = captureSamples(s.states, r.last, r.samples, f, false)
 }
 
@@ -130,6 +136,9 @@ func (r *Recording) Encode() []byte {
 		if len(r.commands) > 0 {
 			header = commandHeader
 		}
+		if len(r.seats.frames) > 0 || len(r.seats.ticks) > 0 {
+			header = seatHeader
+		}
 	}
 	b := []byte(header + "\n")
 	b = append(b, "project "+r.meta.Project+"\n"...)
@@ -143,7 +152,10 @@ func (r *Recording) Encode() []byte {
 	b = strconv.AppendUint(b, uint64(r.frames), 10)
 	b = append(b, '\n')
 	b = appendSamples(b, 's', r.samples)
-	return r.commandTrack.encode(appendSamples(b, 't', r.fixedSamples))
+	b = appendSamples(b, 't', r.fixedSamples)
+	b = appendSeats(b, 'l', r.seats.frames)
+	b = appendSeats(b, 'j', r.seats.ticks)
+	return r.commandTrack.encode(b)
 }
 
 func appendSamples(b []byte, kind byte, samples []frameSample) []byte {
@@ -169,10 +181,11 @@ func recErr(msg string) error {
 
 func DecodeRecording(data []byte) (*Recording, error) {
 	lines := strings.Split(string(data), "\n")
-	if len(lines) == 0 || (strings.TrimSpace(lines[0]) != commandHeader && strings.TrimSpace(lines[0]) != recordHeader && strings.TrimSpace(lines[0]) != legacyRecordHeader) {
+	v4 := strings.TrimSpace(lines[0]) == seatHeader
+	if !v4 && (strings.TrimSpace(lines[0]) != commandHeader && strings.TrimSpace(lines[0]) != recordHeader && strings.TrimSpace(lines[0]) != legacyRecordHeader) {
 		return nil, recErr("unsupported aeinput header")
 	}
-	v3 := strings.TrimSpace(lines[0]) == commandHeader
+	v3 := v4 || strings.TrimSpace(lines[0]) == commandHeader
 	r := &Recording{fixedTrack: v3 || strings.TrimSpace(lines[0]) == recordHeader}
 	for i, l := range lines[1:] {
 		f := strings.Fields(l)
@@ -198,6 +211,13 @@ func DecodeRecording(data []byte) (*Recording, error) {
 			var n uint64
 			n, err = strconv.ParseUint(f[1], 10, 32)
 			r.frames = uint32(n)
+		case "l", "j":
+			if !v4 || len(f) != 2 {
+				return nil, recErr("unexpected seat record")
+			}
+			if err := r.decodeSeat(f[0], f[1]); err != nil {
+				return nil, err
+			}
 		case "c":
 			if !v3 || len(f) != 2 {
 				return nil, recErr("unexpected command")
@@ -238,6 +258,21 @@ func DecodeRecording(data []byte) (*Recording, error) {
 			return nil, recErr(err.Error())
 		}
 	}
+	if v4 {
+		if len(r.seats.frames)+len(r.seats.ticks) == 0 {
+			return nil, recErr("missing seat records")
+		}
+		for _, row := range r.seats.frames {
+			if row.Step > r.frames || row.State.Count != r.players {
+				return nil, recErr("invalid seat frame")
+			}
+		}
+		for _, row := range r.seats.ticks {
+			if row.State.Count != r.players {
+				return nil, recErr("invalid seat tick")
+			}
+		}
+	}
 	if err := r.checkCommands(); err != nil {
 		return nil, err
 	}
@@ -270,12 +305,25 @@ func (s *Service) Replay(data []byte) (RecordMeta, error) {
 			samples[i].slot = uint32(p*n + remap[a])
 		}
 	}
+	for _, rows := range [][]seatChange{r.seats.frames, r.seats.ticks} {
+		for _, row := range rows {
+			if s.lobby != nil && row.State.Mode != s.lobby.mode {
+				return r.meta, recErr("recording requires a different lobby mode")
+			}
+		}
+	}
+	s.StopReplay()
 	for i := range s.states {
 		st := &s.states[i]
 		*st = state{pressAt: math.Inf(-1)}
 	}
 	s.inj = s.inj[:0]
-	s.play = &replay{commandTrack: r.commandTrack, fixedTrack: r.fixedTrack, fixedSamples: r.fixedSamples, samples: r.samples, start: s.frame}
+	var live *lobby
+	if s.lobby != nil {
+		l := *s.lobby
+		live = &l
+	}
+	s.play = &replay{live: live, devices: s.device, assignments: s.devs, seats: r.seats, commandTrack: r.commandTrack, fixedTrack: r.fixedTrack, fixedSamples: r.fixedSamples, samples: r.samples, start: s.frame}
 	return r.meta, nil
 }
 
@@ -284,6 +332,17 @@ func (s *Service) Replaying() bool {
 }
 
 func (s *Service) StopReplay() {
+	if r := s.play; r != nil && (s.lobby != nil || r.live != nil) {
+		s.restoreLobby(r.live)
+		s.device, s.devs = r.devices, r.assignments
+		for p := range s.players {
+			s.flushSeat(p)
+			if s.lobby != nil {
+				s.lobby.changed[p] = true
+				s.lobby.blocked[p] = true
+			}
+		}
+	}
 	s.play = nil
 }
 

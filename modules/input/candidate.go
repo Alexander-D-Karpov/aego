@@ -68,7 +68,7 @@ type capture struct {
 	player        int
 	devices       uint8
 	connected     uint8
-	instance      [raw.MaxPads]uint32
+	instance      [raw.MaxPads]uint64
 	mode          string
 	kind          Kind
 	binding       Binding
@@ -105,7 +105,7 @@ func (s *Service) BeginCapture(p int, action, mode string, in *raw.State) (nav.C
 	for i := 0; i < raw.MaxPads; i++ {
 		if c.devices&(2<<i) != 0 && in.PadConnected(i) {
 			c.connected |= 1 << i
-			c.instance[i] = in.PadIdentity(i)
+			c.instance[i] = in.PadGeneration(i)
 		}
 	}
 	if c.devices&1 == 0 && c.connected == 0 {
@@ -166,7 +166,7 @@ func (c *capture) Poll(in *raw.State, seconds float32) (string, error) {
 			c.Cancel()
 			return "", bad("binding cancelled")
 		}
-		if c.connected&(1<<i) != 0 && (!in.PadConnected(i) || in.PadIdentity(i) != c.instance[i]) {
+		if c.connected&(1<<i) != 0 && (!in.PadConnected(i) || in.PadGeneration(i) != c.instance[i]) {
 			c.Cancel()
 			return "", bad("controller disconnected")
 		}
@@ -211,14 +211,14 @@ func (c *capture) Poll(in *raw.State, seconds float32) (string, error) {
 	return b.String(), nil
 }
 
-func (s *Service) coactive(i, j int) bool {
+func (s *Service) coactive(p, i, j int) bool {
 	left, right := false, false
 	for ci, row := range s.ctxActs {
 		l, r := slices.Contains(row, i), slices.Contains(row, j)
 		if l && r {
 			return true
 		}
-		if slices.Contains(s.stack, ci) {
+		if slices.Contains(s.contextOrder(p), ci) {
 			left = left || l
 			right = right || r
 		}
@@ -291,7 +291,7 @@ func (s *Service) Plan(p int, action string, slot int, candidate string, current
 	ai := s.acts[action]
 	swapIndex := -1
 	for j := range s.cfg.Actions {
-		if ai != j && !s.coactive(ai, j) {
+		if ai != j && !s.coactive(p, ai, j) {
 			continue
 		}
 		other := s.action(p, j)
@@ -337,7 +337,7 @@ func (s *Service) Plan(p int, action string, slot int, candidate string, current
 	}
 	if len(out.Swap) > 0 {
 		for j, a := range s.cfg.Actions {
-			if !s.coactive(swapIndex, j) {
+			if !s.coactive(p, swapIndex, j) {
 				continue
 			}
 			slots := current(seatID(p, a.Name))

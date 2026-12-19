@@ -201,3 +201,24 @@ In Signal Station, mute the audio. Enable sound captions and leave speech subtit
 Set subtitle size, alignment, line count, speaker name, ink, background and opacity in the profile. Increase text size separately from UI scale. Use high contrast for a stronger outline. Reduce flashing keeps button highlights steady. Reduced motion limits panel and press animation. Screen shake has its own strength.
 
 The semantic view reports visible roles, labels, states, actions and bounds in reading order for a player. A modal hides the background. A speech provider can announce focus, confirmations and notices. Private text stays out of announcements. Without a provider the game still accepts input.
+
+## Give each player a pack
+
+Use one UI Root per actor. Set Player to its seat index and reuse the same document across the roots. Use Player −1 for a single shared message or pause screen. The owner manages global dialogs and display, language and master volume. Players can change their own bindings and notification volume. Losing the owner's controller closes the affected dialog and releases its pause.
+
+Open `examples/ui-coop` and choose **Keyboard + pad**. Join with Enter and Start, then press Space and A. Move with A/D and the left stick. Put both pilots on their color switches. Press P or Start to open a personal pack, move the fuse and try a binding. The other pilot can keep moving. Cancel the exit prompt or confirm Leave. Replay the same route with `aego scene run --project examples/ui-coop --ui relay --frames 200 --json`.
+
+### Restore a pack
+
+Persist the inventory on the actor. When reopening the screen after loading or reconnecting, call `ui.SetSlot(ui.Find(screen, "Panel"), "Fuse", "fuse")` for the occupied slot and pass two empty strings for each vacated slot. The function rejects incompatible items and refreshes the display without emitting a transfer or playing a sound. Use the same `SetSlot` method on `sdk.GameUIOf(ctx)` in Go.
+
+### Two players on a keyboard
+
+In the [UI Root example](ref:gameui.UIRoot), focus the game and press C. Release each key before the next step.
+
+1. Press Enter, then Space. The first receiver reads **P1 Ready**.
+2. Press J, then K. The second receiver reads **P2 Ready**. This is an emulated gamepad. Use I and M to move its focus, K to toggle a switch. Use the arrow keys and Enter for the first receiver.
+3. Press V to move the cameras side by side. Each player keeps a separate focus. Both hear the same music stream.
+4. Press U. The second receiver keeps its switches while offline. Press J to select the reserved seat, J again to reclaim it and K to confirm. Reset returns to the station.
+
+The downloaded project uses two players and starts in title mode. Calling `input.StartLobby("practice")` maps the last gamepad slot on a private input frame. A physical controller in that slot always takes precedence. Use mixed or pads in the game you ship.

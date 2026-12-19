@@ -20,6 +20,7 @@ import (
 	"aego/modules/camera"
 	"aego/modules/gameplay"
 	"aego/modules/gameui"
+	actions "aego/modules/input"
 	"aego/modules/particles"
 	"aego/modules/physics"
 	physworld "aego/modules/physics/world"
@@ -171,6 +172,41 @@ func (a *App) observeValue(sc *scene.Scene, node scene.NodeHandle, component, fi
 		return gameui.Of(w).Inspect(node).Buttons, nil
 	case "Screen.Front":
 		return gameui.Of(w).Inspect(node).Front, nil
+	case "Screen.Seats", "Screen.Reserved":
+		s := actions.Of(w)
+		count := 0
+		if s != nil {
+			for p := range s.Players() {
+				seat := s.Seat(p)
+				if field == "Screen.Seats" && seat.Status == "ready" || field == "Screen.Reserved" && seat.Status == "reserved" {
+					count++
+				}
+			}
+		}
+		return count, nil
+	case "Screen.Cameras", "Screen.Columns":
+		count := 0
+		var x float32
+		if c := camera.Of(w); c != nil {
+			for p := range 4 {
+				if v, ok := c.View("seat" + strconv.Itoa(p)); ok {
+					if count == 0 || field == "Screen.Cameras" || v.Viewport.X != x {
+						count++
+					}
+					x = v.Viewport.X
+				}
+			}
+		}
+		return count, nil
+	case "Screen.FocusCount":
+		count := 0
+		scene.Query1[gameui.UIRoot](sc).Each(func(n scene.NodeHandle, c *gameui.UIRoot) {
+			f := gameui.Of(w).Inspect(n).Focused
+			if c.Player >= 0 && int(c.Player) < len(f) && f[c.Player] {
+				count++
+			}
+		})
+		return count, nil
 	case "Screen.Focused":
 		return gameui.Of(w).Inspect(node).Focused[0], nil
 	case "Node.X":

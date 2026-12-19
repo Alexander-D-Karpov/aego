@@ -1,6 +1,7 @@
 package savegame
 
 import (
+	"aego/contracts/localplay"
 	"aego/contracts/persistence"
 	"aego/contracts/scriptevents"
 	"aego/core/errs"
@@ -241,8 +242,12 @@ func (s *Service) read(slot string) {
 			return
 		}
 		m.pending = doc
+		if current, ok := engine.ServiceOf[localplay.Handoff](s.world, localplay.ServiceID); ok {
+			m.seats = current.KeepSeats()
+		}
 		if err := host.LoadScene(doc.Meta.Scene); err != nil {
 			m.pending = nil
+			m.seats = nil
 			m.finish(Result{Slot: slot, Load: true, Err: err})
 		}
 	}

@@ -6637,6 +6637,9 @@ messages version=1 lang=ru {
   msg "editor.projectsettings.profile_override" {
     text="Действует временное значение сеанса."
   }
+  msg "settings.owner_only" {
+    text="Общие настройки может менять только владелец сессии."
+  }
   msg "settings.press_a_key" {
     text="Нажмите клавишу…"
   }

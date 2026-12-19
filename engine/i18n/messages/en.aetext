@@ -8687,6 +8687,9 @@ messages version=1 lang=en {
   msg "settings.on" {
     text="On"
   }
+  msg "settings.owner_only" {
+    text="Only the session owner can change shared settings."
+  }
   msg "settings.press_a_key" {
     text="Press a key…"
   }

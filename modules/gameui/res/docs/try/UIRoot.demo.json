@@ -4,13 +4,15 @@
   "demoID": "gameui.UIRoot.signal-station",
   "documentID": "gameui.UIRoot",
   "scene": "gameui.UIRoot/try",
-  "identity": "e75522cf8efee85859dbb25d4f69c44f3b52feeb5b592c5ad3cdf231bc1f9040",
+  "identity": "4f5e76f9ad9db00f58b9db415a3f5efd540f0109bf2050a219b523a7212b4eff",
   "dependencies": [
     "ae900000000000000000000000000010",
     "14000000000000000000000000000002",
     "14000000000000000000000000000003",
     "14000000000000000000000000000004",
-    "14000000000000000000000000000071"
+    "14000000000000000000000000000071",
+    "14000000000000000000000000000072",
+    "ae900000000000000000000000000a03"
   ],
   "editableFields": [
     "gameui.UIRoot.Document",
@@ -215,6 +217,236 @@
         "minChangedPixels": 60,
         "maxResetDifferencePixels": 0
       }
+    },
+    {
+      "id": "pair",
+      "title": {
+        "en": "Join the station and switch to side by side",
+        "ru": "Подключить второго игрока и поставить экраны рядом"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Seats",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.FocusCount",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Cameras",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Columns",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Audio.Voices",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "C"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Enter",
+            "J"
+          ],
+          "frames": 3
+        },
+        {
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Space",
+            "K"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "V"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Right",
+            "M"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "reserve",
+      "title": {
+        "en": "Disconnect the keyboard gamepad and keep its seat",
+        "ru": "Отключить виртуальный геймпад и сохранить место"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Reserved",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.FocusCount",
+          "equals": 1,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Cameras",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Audio.Voices",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "C"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Enter",
+            "J"
+          ],
+          "frames": 3
+        },
+        {
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Space",
+            "K"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "V"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "U"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
+    },
+    {
+      "id": "rejoin",
+      "frames": 3,
+      "title": {
+        "en": "Reclaim the reserved seat with the keyboard gamepad",
+        "ru": "Вернуть занятое место виртуальному геймпаду"
+      },
+      "expected": [
+        {
+          "observable": "gameui.UIRoot.Screen.Reserved",
+          "equals": 0
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Seats",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.FocusCount",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Screen.Cameras",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "gameui.UIRoot.Audio.Voices",
+          "equals": 1,
+          "changes": true
+        }
+      ],
+      "inputs": [
+        {
+          "keys": [
+            "C"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Enter",
+            "J"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "U"
+          ],
+          "frames": 3
+        },
+        {
+          "keys": [
+            "Space",
+            "J"
+          ],
+          "frames": 3
+        },
+        {
+          "frames": 3
+        },
+        {
+          "keys": [
+            "J"
+          ],
+          "frames": 3
+        },
+        {
+          "frames": 3
+        },
+        {
+          "keys": [
+            "K"
+          ],
+          "frames": 3
+        }
+      ],
+      "visual": {
+        "minChangedPixels": 60,
+        "maxResetDifferencePixels": 0
+      }
     }
   ],
   "reset": "reset",
@@ -222,12 +454,12 @@
     "en": {
       "title": "Route a signal with two buttons",
       "description": "The amber outline follows keyboard focus. The teal marker moves when the screen sends an action to the scene.",
-      "input": "Click Right to damage the hull. Press Left and Enter to repair it. Open Station settings, select Cell and then Socket. Escape closes the dialog. In Profile, search for Jump, change its binding and try Revert. H hides the controls and reveals the standby panel. S opens them again. Choose the purple reverse layout to swap directions, or assign Player 1 to reserve input for the second player."
+      "input": "Click Right to damage the hull. Press Left and Enter to repair it. Open Station settings, select Cell and then Socket. Escape closes the dialog. In Profile, search for Jump, change its binding and try Revert. H hides the controls and reveals the standby panel. S opens them again. Choose the purple reverse layout to swap directions, or assign Player 1 to reserve input for the second player. Press C for co-op. Join with Enter, then Space. J then K adds an emulated gamepad. Use arrows and Enter on one side, I/M and K on the other. V rotates the split. U disconnects the pad. Press J twice, then K to return."
     },
     "ru": {
       "title": "Переключение сигнала двумя кнопками",
       "description": "Жёлтая рамка показывает фокус клавиатуры. Бирюзовый маркер перемещается, когда экран отправляет действие в сцену.",
-      "input": "Нажмите Right, чтобы повредить корпус. Нажмите стрелку влево и Enter для ремонта. В Station settings выберите Cell, затем Socket. Escape закрывает окно. В Profile найдите Jump, измените привязку и попробуйте отменить изменения. H скроет кнопки и покажет резервную панель. S вернёт управление. Выберите фиолетовую тему документа reverse для смены направлений или назначьте игрока 1, чтобы передать управление второму игроку."
+      "input": "Нажмите Right, чтобы повредить корпус. Нажмите стрелку влево и Enter для ремонта. В Station settings выберите Cell, затем Socket. Escape закрывает окно. В Profile найдите Jump, измените привязку и попробуйте отменить изменения. H скроет кнопки и покажет резервную панель. S вернёт управление. Выберите фиолетовую тему документа reverse для смены направлений или назначьте игрока 1, чтобы передать управление второму игроку. Нажмите C для совместной игры, Enter и Space для входа. J и K подключат виртуальный геймпад. Первый игрок использует стрелки и Enter, второй — I/M и K. V поворачивает экраны. U отключает геймпад. Для возврата нажмите J дважды и K."
     }
   },
   "environments": {

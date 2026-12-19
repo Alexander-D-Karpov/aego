@@ -3,6 +3,7 @@ package savegame
 import (
 	"strings"
 
+	"aego/contracts/localplay"
 	"aego/contracts/persistence"
 	"aego/contracts/scriptevents"
 	"aego/core/log"
@@ -48,6 +49,7 @@ type Module struct {
 	log      *log.ChannelLogger
 	global   aetext.Node
 	pending  *save.Doc
+	seats    func(localplay.Session)
 	unknown  []save.Section
 	playtime float64
 	autosave float64
@@ -117,6 +119,12 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 	ctx.World.SetService(persistence.ServiceID, s)
 	if doc := m.pending; doc != nil {
 		m.pending = nil
+		if m.seats != nil {
+			if next, ok := engine.ServiceOf[localplay.Session](ctx.World, localplay.HandoffID); ok {
+				m.seats(next)
+			}
+			m.seats = nil
+		}
 		m.finish(Result{Slot: doc.Meta.Name, Load: true, Err: s.applyPrepared(doc)})
 	}
 	return nil
