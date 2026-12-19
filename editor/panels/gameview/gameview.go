@@ -214,7 +214,7 @@ func (p *Panel) toolbar(ui *core.Context, r mathx.Rect) {
 	if probe {
 		w += 56
 		if p.probe != nil {
-			w += 48
+			w += ui.TextSize(i18n.Tr("editor.gameui.trace_record", "Rec")).X + 32
 		}
 	}
 	bar := mathx.Rect{X: r.X + 6, Y: r.Y + 6, W: min(w, r.W-12), H: th.BarHeight}
@@ -236,7 +236,7 @@ func (p *Panel) toolbar(ui *core.Context, r mathx.Rect) {
 	if probe {
 		label := "UI"
 		if p.probe != nil {
-			if clicked, _ := tb.TextButton(ui.ID("probe-record"), "▶", i18n.Tr("editor.gameui.trace_play", "Send input to the game and record UI events until you release input")); clicked {
+			if clicked, _ := tb.TextButton(ui.ID("probe-record"), i18n.Tr("editor.gameui.trace_record", "Rec"), i18n.Tr("editor.gameui.trace_play", "Send input to the game and record UI events until you release input")); clicked {
 				p.play.SetCapture(true, mathx.Vec2{X: r.X, Y: r.Y}, mathx.Vec2{X: r.W, Y: r.H})
 			}
 		}

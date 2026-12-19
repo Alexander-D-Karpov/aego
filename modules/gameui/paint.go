@@ -3,6 +3,7 @@ package gameui
 import (
 	"aego/core/mathx"
 	"aego/format/uidoc"
+	"aego/ui/draw"
 )
 
 var (
@@ -10,6 +11,23 @@ var (
 	accent = mathx.ColorRGB8(52, 201, 179)
 	reject = mathx.ColorRGB8(250, 115, 97)
 )
+
+type paintList struct {
+	*draw.List
+	pixel float32
+}
+
+// Keep control edges visible when a screen is reduced to fit a player viewport or preview.
+func (l paintList) outline(r mathx.Rect, color mathx.Color, width float32) {
+	if r.W <= 0 || r.H <= 0 {
+		return
+	}
+	l.RectOutline(r, color, min(r.W/2, r.H/2, max(l.pixel, width)))
+}
+
+func insetMark(r mathx.Rect, d float32) mathx.Rect {
+	return mathx.Rect{X: r.X + d, Y: r.Y + d, W: r.W - 2*d, H: r.H - 2*d}
+}
 
 func (h *Host) drawRun(s *screen, r mathx.Rect, w *textRun, st uidoc.Style) {
 	if w.run.Text == "" {
@@ -20,10 +38,9 @@ func (h *Host) drawRun(s *screen, r mathx.Rect, w *textRun, st uidoc.Style) {
 	}
 }
 
-func (h *Host) paintControl(s *screen, i int, r mathx.Rect, st uidoc.Style, state uidoc.State) {
+func (h *Host) paintControl(l paintList, s *screen, i int, r mathx.Rect, st uidoc.Style, state uidoc.State) {
 	e := &s.template.Items[i].Element
 	w := &s.state[i]
-	l := h.list
 	c := &e.Control
 	line := accent
 	if state&uidoc.Contrast != 0 {
@@ -34,25 +51,45 @@ func (h *Host) paintControl(s *screen, i int, r mathx.Rect, st uidoc.Style, stat
 	}
 	switch e.Kind {
 	case "checkbox", "toggle", "radio":
-		m := min(18, r.H*.6, r.W*.25)
-		b := mathx.Rect{X: r.X + 8, Y: r.Center().Y - m/2, W: m, H: m}
+		mark := markWidth(e.Kind)
+		gap := min(8, r.W*.15)
+		m := min(18, r.H*.6, (r.W-2*gap)*18/mark)
+		b := mathx.Rect{X: r.X + gap, Y: r.Center().Y - m/2, W: m * mark / 18, H: m}
 		if w.run.RTL {
-			b.X = r.X + r.W - m - 8
+			b.X = r.X + r.W - b.W - gap
 		}
-		l.RectOutline(b, st.Ink, 1)
-		if w.checked {
-			if e.Kind == "radio" {
-				l.Box(b, m*.5, line, st.Ink)
-			} else {
+		switch e.Kind {
+		case "toggle":
+			fill := track
+			thumb := b
+			thumb.W = m
+			if w.checked {
+				fill = line
+			}
+			if w.checked != w.run.RTL {
+				thumb.X += b.W - m
+			}
+			l.Box(b, m*.5, fill, mathx.Color{})
+			l.Box(insetMark(thumb, m*.12), m*.38, st.Ink, mathx.Color{})
+		case "radio":
+			l.Box(b, m*.5, st.Ink, mathx.Color{})
+			l.Box(insetMark(b, min(m*.25, max(1, l.pixel))), m*.5, track, mathx.Color{})
+			if w.checked {
+				l.Box(insetMark(b, m*.29), m*.21, line, mathx.Color{})
+			}
+		default:
+			l.outline(b, st.Ink, 1)
+			if w.checked {
 				x, y := b.X, b.Y
-				l.Line(mathx.Vec2{X: x + m*.15, Y: y + m*.5}, mathx.Vec2{X: x + m*.42, Y: y + m*.76}, 2, line)
-				l.Line(mathx.Vec2{X: x + m*.42, Y: y + m*.76}, mathx.Vec2{X: x + m*.86, Y: y + m*.18}, 2, line)
+				width := max(2, l.pixel)
+				l.Line(mathx.Vec2{X: x + m*.15, Y: y + m*.5}, mathx.Vec2{X: x + m*.42, Y: y + m*.76}, width, line)
+				l.Line(mathx.Vec2{X: x + m*.42, Y: y + m*.76}, mathx.Vec2{X: x + m*.86, Y: y + m*.18}, width, line)
 			}
 		}
 		if !w.run.RTL {
-			r.X += m + 14
+			r.X += mark + 14
 		}
-		r.W = max(0, r.W-m-16)
+		r.W = labelWidth(e.Kind, r.W)
 	case "slider", "progress":
 		b := r
 		if e.Kind == "slider" {
@@ -112,7 +149,7 @@ func (h *Host) paintControl(s *screen, i int, r mathx.Rect, st uidoc.Style, stat
 			st.Ink.A *= .68
 		}
 	case "tabs", "list":
-		h.paintOptions(s, i, st)
+		h.paintOptions(l, s, i, st)
 		return
 	case "dropdown":
 		x, y := r.X+r.W-12, r.Center().Y
@@ -121,7 +158,7 @@ func (h *Host) paintControl(s *screen, i int, r mathx.Rect, st uidoc.Style, stat
 		r.W = max(0, r.W-18)
 	case "slot":
 		if w.item == "" {
-			l.RectOutline(r, st.Ink, 1)
+			l.outline(r, st.Ink, 1)
 		}
 	case "spacer":
 		return
@@ -129,8 +166,7 @@ func (h *Host) paintControl(s *screen, i int, r mathx.Rect, st uidoc.Style, stat
 	h.drawRun(s, r, &w.textRun, st)
 }
 
-func (h *Host) paintOptions(s *screen, i int, st uidoc.Style) {
-	l := h.list
+func (h *Host) paintOptions(l paintList, s *screen, i int, st uidoc.Style) {
 	e := &s.template.Items[i].Element
 	w := &s.state[i]
 	box := s.optionsArea(i)
@@ -163,7 +199,7 @@ func (h *Host) paintOptions(s *screen, i int, st uidoc.Style) {
 			l.Rect(part, st.Fill.Lerp(accent, .28))
 		}
 		if k == w.cursor {
-			l.RectOutline(part, st.Focus, 1)
+			l.outline(part, st.Focus, 1)
 		}
 		row := &w.rows[j]
 		h.measureRun(s, i, part.W, row, option.Label)
@@ -187,8 +223,7 @@ func (h *Host) scrollBar(r mathx.Rect, size, total, start float32) {
 	h.list.Rect(mathx.Rect{X: r.X + r.W - 5, Y: r.Y + (r.H-height)*start/(total-size), W: 4, H: height}, accent)
 }
 
-func (h *Host) paintOverlays(key slot, s *screen) {
-	l := h.list
+func (h *Host) paintOverlays(l paintList, key slot, s *screen) {
 	l.PushClip(s.viewport.Safe)
 	defer l.PopClip()
 	for j := range h.inputs {
@@ -197,8 +232,8 @@ func (h *Host) paintOverlays(key slot, s *screen) {
 			st := s.template.Items[t.index].Style(0, nil)
 			r := s.optionsArea(t.index)
 			l.Rect(r, track)
-			h.paintOptions(s, t.index, st)
-			l.RectOutline(r, st.Focus, 1)
+			h.paintOptions(l, s, t.index, st)
+			l.outline(r, st.Focus, 1)
 			continue
 		}
 		if t := p.drag.source; t.slot == key {
@@ -214,28 +249,28 @@ func (h *Host) paintOverlays(key slot, s *screen) {
 					color = reject
 					label += " · " + reason
 				}
-				l.RectOutline(s.boxes[dst.index].Clip, color, 2)
+				l.outline(s.boxes[dst.index].Clip, color, 2)
 			} else {
 				dst = t
 			}
-			h.bubble(s, t.index, s.boxes[dst.index].Clip, &h.dragRuns[j], label, 5)
+			h.bubble(l, s, t.index, s.boxes[dst.index].Clip, &h.dragRuns[j], label, 5)
 		} else if t := p.tip; t.slot == key && t.index < len(s.state) && s.template.Items[t.index].Key == t.key && s.boxes[t.index].Visible {
 			c := &s.template.Items[t.index].Element.Control
 			if tip := s.state[t.index].tooltip; tip != "" && p.tipTime >= c.Delay {
-				h.bubble(s, t.index, s.boxes[t.index].Clip, &h.tipRuns[j], tip, c.Gap)
+				h.bubble(l, s, t.index, s.boxes[t.index].Clip, &h.tipRuns[j], tip, c.Gap)
 			}
 		}
 	}
 }
 
-func (h *Host) bubble(s *screen, i int, anchor mathx.Rect, tex *textRun, msg string, gap float32) {
+func (h *Host) bubble(l paintList, s *screen, i int, anchor mathx.Rect, tex *textRun, msg string, gap float32) {
 	st := s.template.Items[i].Style(0, nil)
 	size := h.measureRun(s, i, min(320, s.viewport.Safe.W), tex, msg)
 	r := uidoc.PopupBounds(s.viewport.Safe, anchor, size.Add(mathx.Vec2{X: 20, Y: 14}), gap)
-	h.list.PushClip(r)
-	h.list.Rect(r, track)
-	h.list.RectOutline(r, st.Focus, 1)
+	l.PushClip(r)
+	l.Rect(r, track)
+	l.outline(r, st.Focus, 1)
 	st.Ink = mathx.White
 	h.drawRun(s, r, tex, st)
-	h.list.PopClip()
+	l.PopClip()
 }

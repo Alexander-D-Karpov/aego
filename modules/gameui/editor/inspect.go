@@ -89,6 +89,16 @@ func (v *screenView) inspect(f *services.Frame, r mathx.Rect) {
 	case v.section == 5:
 		p.simulate()
 	case v.locked[e.ID] || !v.writable():
+		widgets.LabelWrapped(ui, e.Name+" · "+e.Kind+" · "+e.ID.String(), false)
+		if e.Text != "" {
+			widgets.LabelWrapped(ui, i18n.Tr("editor.gameui.text", "Text")+" · "+e.Text, false)
+		}
+		if e.Action != "" {
+			widgets.LabelWrapped(ui, i18n.Tr("editor.gameui.action", "Action")+" · "+e.Action, false)
+		}
+		for _, b := range e.Bindings {
+			widgets.LabelWrapped(ui, b.Target+" ← "+b.Source+" · "+b.Path+" ("+b.Mode+")", false)
+		}
 		widgets.LabelWrapped(ui, i18n.Tr("editor.gameui.frozen", "Editing is locked. Unlock the item or return to Edit mode."), false)
 	case v.section == 0:
 		v.properties(f)
@@ -214,7 +224,21 @@ func (p fields) hierarchy() {
 		return
 	}
 	preset := 0
-	if widgets.Combo(ui, ui.ID("pin"), widgets.Field(ui, i18n.Tr("editor.gameui.anchors", "Anchors")), &preset, []string{"…", "↖", "↑", "↗", "←", "◎", "→", "↙", "↓", "↘", "↔", "↕", "↔ ↕"}, false) && preset > 0 {
+	if widgets.Combo(ui, ui.ID("pin"), widgets.Field(ui, i18n.Tr("editor.gameui.anchors", "Anchors")), &preset, []string{
+		"…",
+		i18n.Tr("editor.gameui.pin_nw", "Top left"),
+		i18n.Tr("editor.gameui.pin_n", "Top center"),
+		i18n.Tr("editor.gameui.pin_ne", "Top right"),
+		i18n.Tr("editor.gameui.pin_w", "Middle left"),
+		i18n.Tr("editor.gameui.pin_middle", "Center"),
+		i18n.Tr("editor.gameui.pin_e", "Middle right"),
+		i18n.Tr("editor.gameui.pin_sw", "Bottom left"),
+		i18n.Tr("editor.gameui.pin_s", "Bottom center"),
+		i18n.Tr("editor.gameui.pin_se", "Bottom right"),
+		i18n.Tr("editor.gameui.pin_wide", "Stretch horizontally"),
+		i18n.Tr("editor.gameui.pin_tall", "Stretch vertically"),
+		i18n.Tr("editor.gameui.pin_full", "Stretch both ways"),
+	}, false) && preset > 0 {
 		a := mathx.Vec2{X: float32((preset-1)%3) * .5, Y: float32((preset-1)/3) * .5}
 		b := a
 		if preset > 9 {
@@ -232,7 +256,12 @@ func (p fields) hierarchy() {
 	}
 	for _, axis := range []string{"X", "Y"} {
 		ui.PushID(axis)
-		if i := bar(ui, widgets.Field(ui, axis), "⊢", "⊥", "⊣", "⋯"); i >= 0 {
+		if i := bar(ui, widgets.Field(ui, axis),
+			i18n.Tr("editor.gameui.align_start", "Start"),
+			i18n.Tr("editor.gameui.align_middle", "Center"),
+			i18n.Tr("editor.gameui.align_end", "End"),
+			i18n.Tr("editor.gameui.align_spacing", "Space"),
+		); i >= 0 {
 			p.align(axis == "Y", i)
 		}
 		ui.PopID()

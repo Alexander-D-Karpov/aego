@@ -164,7 +164,7 @@ func (p *Preview) Draw(dst *draw.List, area mathx.Rect, scale float32, boxes []u
 	p.scale = scale
 	if r != nil && e != nil && dst != nil {
 		h.list.Reset()
-		h.paintSample(p.key, s, p.options.Reveal, p.options.State)
+		h.paintSample(p.key, s, p.options.Reveal, p.options.State, scale)
 		dst.AppendScaled(h.list, mathx.Vec2{X: area.X, Y: area.Y}, scale)
 	}
 	boxes = append(boxes[:0], s.boxes...)

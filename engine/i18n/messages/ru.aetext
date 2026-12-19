@@ -30,6 +30,60 @@ messages version=1 lang=ru {
   msg "editor.gameui.anchors" {
     text="Якоря"
   }
+  msg "editor.gameui.pin_nw" {
+    text="Сверху слева"
+  }
+  msg "editor.gameui.pin_n" {
+    text="Сверху по центру"
+  }
+  msg "editor.gameui.pin_ne" {
+    text="Сверху справа"
+  }
+  msg "editor.gameui.pin_w" {
+    text="Слева по центру"
+  }
+  msg "editor.gameui.pin_middle" {
+    text="По центру"
+  }
+  msg "editor.gameui.pin_e" {
+    text="Справа по центру"
+  }
+  msg "editor.gameui.pin_sw" {
+    text="Снизу слева"
+  }
+  msg "editor.gameui.pin_s" {
+    text="Снизу по центру"
+  }
+  msg "editor.gameui.pin_se" {
+    text="Снизу справа"
+  }
+  msg "editor.gameui.pin_wide" {
+    text="По ширине"
+  }
+  msg "editor.gameui.pin_tall" {
+    text="По высоте"
+  }
+  msg "editor.gameui.pin_full" {
+    text="Растянуть по обеим осям"
+  }
+  msg "editor.gameui.align_start" {
+    text="Начало"
+  }
+  msg "editor.gameui.align_middle" {
+    text="Центр"
+  }
+  msg "editor.gameui.align_end" {
+    text="Конец"
+  }
+  msg "editor.gameui.align_spacing" {
+    text="Поровну"
+  }
+  msg "editor.gameui.trace_record" {
+    text="Зап."
+  }
+  msg "editor.gameui.flip_panel" {
+    text="Сторона"
+  }
   msg "editor.gameui.append_face" {
     text="Добавить запасной шрифт…"
   }
@@ -280,7 +334,7 @@ messages version=1 lang=ru {
     text="Скрыть при ширине меньше"
   }
   msg "editor.gameui.hit" {
-    text="Обработка нажатий"
+    text="Попадание"
   }
   msg "editor.gameui.hold" {
     text="Задержка (с)"

@@ -90,6 +90,23 @@ func (f *fontStore) load(src fontSource, id ids.AssetID, rev uint32) (*shaped.Fa
 	return old.face, nil
 }
 
+// Reserve the same leading space for layout, wrapping, overflow checks and painting.
+func markWidth(kind string) float32 {
+	switch kind {
+	case "checkbox", "radio":
+		return 18
+	case "toggle":
+		return 29
+	}
+	return 0
+}
+func labelWidth(kind string, width float32) float32 {
+	if mark := markWidth(kind); mark > 0 && width >= 0 {
+		return max(0, width-mark-16)
+	}
+	return width
+}
+
 func (h *Host) measure(s *screen, i int, width float32) mathx.Vec2 {
 	h.profile.Measures++
 	w := &s.state[i]
@@ -98,7 +115,12 @@ func (h *Host) measure(s *screen, i int, width float32) mathx.Vec2 {
 		content = w.edit.preview
 	}
 	before := w.run
-	result := h.measureRun(s, i, width, &w.textRun, content)
+	kind := s.template.Items[i].Element.Kind
+	result := h.measureRun(s, i, labelWidth(kind, width), &w.textRun, content)
+	if mark := markWidth(kind); mark > 0 {
+		result.X += mark + 16
+		result.Y = max(result.Y, 30)
+	}
 	if w.run != before {
 		w.carets = nil
 	}

@@ -307,6 +307,10 @@ async function run(browser, name, fallback) {
         assert.ok(archive.some(req => req.status === status && (status === 206 || req.requestedRange === multi)),
             "missing expected package transfer " + JSON.stringify(archive));
     }
+    // Let the renderer notice disappear before comparing full frames for movement or resume.
+    if (fallback && scenario !== "station") {
+        await page.getByRole("status").filter({hasText: "Canvas 2D"}).waitFor({state: "detached", timeout: 15000});
+    }
     const before = await capture("before");
     if (scenario !== "station") {
         await checkExport(page, canvas, capture, before);

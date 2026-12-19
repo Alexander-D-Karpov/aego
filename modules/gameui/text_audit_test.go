@@ -7,6 +7,30 @@ import (
 	"testing"
 )
 
+func TestIndicatorSpaceInTextLayout(t *testing.T) {
+	h, k, s := controls(t, controlSource(
+		`toggle rect=[0,0,64,38] text="Test"`,
+		`checkbox rect=[0,40,140,44] text="Test"`,
+		`radio rect=[0,90,140,44] group="route" key="a" text="Test"`,
+		`toggle rect=[0,140,80,90] text="Test Test" wrapText=true`,
+	))
+	for i, space := range []float32{45, 34, 34} {
+		size := h.measure(s, i+1, -1)
+		if size.X < s.state[i+1].size.X+space || size.Y < 30 {
+			t.Fatalf("missing space for control %d: %v", i+1, size)
+		}
+	}
+	if got := s.state[4].run.Width; got <= 0 || got > 35 {
+		t.Fatalf("label can overlap switch, wrapping width %v", got)
+	}
+	for _, v := range h.audit(k) {
+		if v.Element == s.template.Items[1].Element.ID.String() && v.Reason == "overflow" && v.Available <= 19 {
+			return
+		}
+	}
+	t.Fatal("audit missed text under a switch")
+}
+
 func TestGameLanguagePreviewsAndOverflow(t *testing.T) {
 	table := &locales.Table{Version: 1, Default: "en", Languages: []locales.Language{{Tag: "en"}, {Tag: "ru"}}}
 	if err := table.Add("menu", "go", "", "Launch"); err != nil {

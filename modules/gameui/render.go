@@ -254,9 +254,9 @@ func (h *Host) paintStyle(s *screen, i int, state uidoc.State) uidoc.Style {
 	}
 	return st
 }
-func (h *Host) paint(key slot, s *screen) { h.paintSample(key, s, uidoc.ElementID{}, 0) }
-func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags uidoc.State) {
-	l := h.list
+func (h *Host) paint(key slot, s *screen) { h.paintSample(key, s, uidoc.ElementID{}, 0, s.scale) }
+func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags uidoc.State, scale float32) {
+	l := paintList{h.list, 1 / scale}
 	modal := s.modal()
 	passes := 1
 	if modal >= 0 {
@@ -312,11 +312,11 @@ func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags ui
 				}
 			}
 			if st.BorderWidth > 0 && st.Border.A > 0 {
-				l.RectOutline(box, st.Border, min(st.BorderWidth, box.W/2, box.H/2))
+				l.outline(box, st.Border, st.BorderWidth)
 			}
-			h.paintControl(s, i, box, st, state)
+			h.paintControl(l, s, i, box, st, state)
 			if state&uidoc.Focus != 0 && w.Enabled {
-				l.RectOutline(box, st.Focus, min(2, box.W/2, box.H/2))
+				l.outline(box, st.Focus, 2)
 			}
 			l.PopClip()
 			if m.hover != nil && m.hover.press != 0 && !h.reduced {
@@ -338,7 +338,7 @@ func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags ui
 			l.PopClip()
 		}
 	}
-	h.paintOverlays(key, s)
+	h.paintOverlays(l, key, s)
 }
 
 func (h *Host) prepare(e *engine.Engine, rnd *render.Renderer) {

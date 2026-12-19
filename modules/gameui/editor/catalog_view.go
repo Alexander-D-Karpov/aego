@@ -237,7 +237,7 @@ func (v *catalogView) grid(ui *core.Context, r mathx.Rect, row float32) {
 			if ok && (tr.State != locales.Ready || e.Stale(tag, v.table.Default)) {
 				text = "! " + text
 			}
-			if widgets.ButtonRect(ui, ui.ID(tag), cell(k+1, y), strings.ReplaceAll(text, "\n", " ↵ ")) {
+			if widgets.ButtonRect(ui, ui.ID(tag), cell(k+1, y), strings.ReplaceAll(text, "\n", ` \n `)) {
 				v.selected = i
 				v.language = tag
 				v.details = 0
@@ -270,7 +270,7 @@ func (v *catalogView) detail(ui *core.Context, r mathx.Rect, row float32) {
 	defer ui.PopCursor()
 	defer func() { v.height = ui.Cursor().Y - r.Y + ui.Theme.Padding }()
 	if p := v.plan; p != nil {
-		widgets.LabelWrapped(ui, fmt.Sprintf("+%d   Δ %d   = %d   ! %d", p.Added, p.Replaced, p.Skipped, p.Conflicts), false)
+		widgets.LabelWrapped(ui, fmt.Sprintf("+%d   ~ %d   = %d   ! %d", p.Added, p.Replaced, p.Skipped, p.Conflicts), false)
 		if p.Conflicts == 0 && widgets.Button(ui, i18n.Tr("editor.gameui.apply_import", "Apply import")) {
 			v.applyPlan()
 		}

@@ -2,11 +2,13 @@ package integration
 
 import (
 	"flag"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"aego/core/mathx"
+	"aego/core/rewind"
 	"aego/modules/gameplay"
 	"aego/modules/input"
 	"aego/scene"
@@ -168,6 +170,96 @@ func TestPlatformerRunReplays(t *testing.T) {
 	b := replayRun(t, data)
 	if a.h200 != b.h200 || a.hEnd != b.hEnd {
 		t.Fatal("two replays of the run differ")
+	}
+}
+
+// Version 1 stores input frames. The Jump edge stays on frame 31, independent of tick count.
+func TestLegacyFramesAtRenderCaps(t *testing.T) {
+	data, err := os.ReadFile(runFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	type sample struct {
+		move           float32
+		press, release bool
+	}
+	var baseline [runFrames]sample
+	for _, fps := range []int{60, 30, 144} {
+		t.Run(fmt.Sprintf("%dFPS", fps), func(t *testing.T) {
+			app := openAtFrameRate(t, copyExample(t, "platformer"), fps, combatModule{})
+			pf := &platformer{app: app}
+			s := actionsOf(t, pf)
+			if _, err := s.Replay(data); err != nil {
+				t.Fatal(err)
+			}
+			for i := range baseline {
+				pf.step(1)
+				got := sample{s.Axis("Move"), s.Pressed("Jump"), s.Released("Jump")}
+				if fps == 60 {
+					baseline[i] = got
+				} else if got != baseline[i] {
+					t.Fatalf("different input on frame %d: %+v, expected %+v", i+1, got, baseline[i])
+				}
+			}
+			if !baseline[30].press || baseline[31].press || baseline[0].move != 1 {
+				t.Fatal("expected Move on frame 1 and Jump edge on frame 31")
+			}
+			pf.noFaults(t)
+		})
+	}
+}
+
+// Recorded by recordRun on 6d21a603, before the UI command track.
+func TestLegacyRunAtRenderCaps(t *testing.T) {
+	data, err := os.ReadFile("testdata/platformer_v2.aeinput")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var baseline [runFrames / 60][32]byte
+	for _, fps := range []int{60, 30, 144} {
+		t.Run(fmt.Sprintf("%dFPS", fps), func(t *testing.T) {
+			app := openAtFrameRate(t, copyExample(t, "platformer"), fps, combatModule{})
+			player := app.Scene.Find(app.Scene.Root(), "Player")
+			id, ok := app.Scripts.InstanceOf(player, playerType)
+			if !ok {
+				t.Fatal("missing player controller")
+			}
+			pf := &platformer{app: app, player: player, pid: id}
+			if meta, err := actionsOf(t, pf).Replay(data); err != nil || meta.FixedHz != 60 || meta.Project != "platformer" {
+				t.Fatal(meta, err)
+			}
+			clock := app.Engine.MainWorld().Time
+			for i := range baseline {
+				tick := uint64((i + 1) * 60)
+				for n := 0; n <= fps && clock.Tick() < tick; n++ {
+					pf.step(1)
+				}
+				if clock.Tick() != tick {
+					t.Fatalf("wanted tick %d, got %d", tick, clock.Tick())
+				}
+				pos := app.Scene.WorldPosition(player)
+				m := pf.motion()
+				h := rewind.NewHasher()
+				h.U64(tick)
+				h.F32(pos.X)
+				h.F32(pos.Y)
+				h.F32(m.Velocity.X)
+				h.F32(m.Velocity.Y)
+				h.Bool(m.Grounded)
+				h.I64(pf.field("kills").Int())
+				got := h.Sum()
+				if fps == 60 {
+					baseline[i] = got
+				} else if got != baseline[i] {
+					t.Fatalf("legacy replay diverged at tick %d, got %x, expected %x", tick, got, baseline[i])
+				}
+			}
+			if x := app.Scene.WorldPosition(player).X; x < runEnd || pf.field("kills").Int() != 2 {
+				t.Fatal("legacy run stopped before exit", x)
+			}
+			pf.noFaults(t)
+			t.Logf("tick %d player digest %x", clock.Tick(), baseline[len(baseline)-1])
+		})
 	}
 }
 

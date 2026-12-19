@@ -137,7 +137,7 @@ func (v *screenView) tree(ui *core.Context, r mathx.Rect) {
 		if ui.MouseOver(id, row) {
 			ui.Rect(row, ui.Theme.Border)
 		}
-		ui.TextIn(row, "＋ "+kind, ui.Theme.Text, core.AlignLeft)
+		ui.TextIn(row, "+ "+kind, ui.Theme.Text, core.AlignLeft)
 		if ui.Pressed(id, row) {
 			ui.CaptureMouse(id)
 			v.chosenKind = kind

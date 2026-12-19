@@ -48,10 +48,10 @@ func (h *Host) audit(k slot) []TextIssue {
 			}
 		}
 		st := placement.Style(0, nil)
-		available := max(0, box.Clip.W-st.Inset.Left-st.Inset.Right)
+		available := max(0, labelWidth(e.Kind, box.Clip.W)-st.Inset.Left-st.Inset.Right)
 		sample := s.text(i)
 		var run textRun
-		h.measureRun(s, i, box.Bounds.W, &run, sample)
+		h.measureRun(s, i, labelWidth(e.Kind, box.Bounds.W), &run, sample)
 		issue := TextIssue{Document: placement.Document.String(), Element: e.ID.String(), Key: key, Locale: h.Language(), Actual: run.size.X, Available: available, Width: h.surface.Width, Height: h.surface.Height}
 		report := func(reason string) { item := issue; item.Reason = reason; results = append(results, item) }
 		scrolling := false

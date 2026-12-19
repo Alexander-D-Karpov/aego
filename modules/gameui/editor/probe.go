@@ -101,7 +101,7 @@ func (p *inspectorProbe) Draw(ui *core.Context, area mathx.Rect) {
 	ui.Outline(side, ui.Theme.Border)
 	head := side
 	head.H = ui.Theme.RowHeight
-	switch bar(ui, head, i18n.Tr("editor.gameui.hit", "Hit test"), i18n.Tr("editor.gameui.tree", "Tree"), i18n.Tr("editor.gameui.events", "Events"), fmt.Sprintf("P%d", p.player), "↔") {
+	switch bar(ui, head, i18n.Tr("editor.gameui.hit", "Hit test"), i18n.Tr("editor.gameui.tree", "Tree"), i18n.Tr("editor.gameui.events", "Events"), fmt.Sprintf("P%d", p.player), i18n.Tr("editor.gameui.flip_panel", "Side")) {
 	case 0:
 		p.page = 0
 		p.scroll = 0
@@ -170,7 +170,7 @@ func (p *inspectorProbe) Draw(ui *core.Context, area mathx.Rect) {
 			line("Rect %v → %v", info.Authored, e.Bounds)
 			line("Clip %v", e.Clip)
 			for _, clip := range info.Ancestors {
-				line("↳ %.8s %v", clip.Placement, clip.Clip)
+				line("  • %.8s %v", clip.Placement, clip.Clip)
 			}
 			l := info.Layout
 			line("Padding %v · X %v Y %v", l.Padding, l.X, l.Y)
@@ -178,7 +178,7 @@ func (p *inspectorProbe) Draw(ui *core.Context, area mathx.Rect) {
 			line("#%08x · #%08x · %.1f px", e.Style.Fill.SRGBA32(), e.Style.Ink.SRGBA32(), e.Style.FontSize)
 			line("Font %s · %s · %d missing", info.Font, info.Language, info.Missing)
 			line("Focus %v · Capture %v", e.Focus, e.Capture)
-			line("↳ %s", strings.Join(info.FocusPath, " → "))
+			line("  • %s", strings.Join(info.FocusPath, " → "))
 			n := info.Neighbors
 			line("← %s  → %s  ↑ %s  ↓ %s  Tab %s", n.Left.Short(), n.Right.Short(), n.Up.Short(), n.Down.Short(), n.Next.Short())
 			line("P%d · Keyboard %t · Pads %04b · %v", p.player, info.Keyboard, info.Pads, info.Contexts)
