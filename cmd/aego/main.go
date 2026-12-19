@@ -482,18 +482,25 @@ func cmdCheck(args []string) int {
 	if err != nil {
 		return fail(err)
 	}
+	var explanations []diag.Diagnostic
+	addCode := func(code string) {
+		if *explain {
+			explanations = append(explanations, diag.Diagnostic{Code: code})
+		}
+	}
 	for _, is := range issues {
+		addCode(is.Code())
 		fmt.Fprintf(os.Stderr, "%s: %s %s\n", is.Path, is.Code(), is.Message())
 		problems++
 	}
-	problems += projects.CheckAssets(p, imps, mode, os.Stderr)
+	problems += projects.CheckAssetsWithCodes(p, imps, mode, os.Stderr, addCode)
 	snap := ws.Snapshot()
 	diag.Print(os.Stderr, snap.Sources, snap.Diagnostics)
-	if *explain && len(snap.Diagnostics) > 0 {
+	if *explain && len(explanations)+len(snap.Diagnostics) > 0 {
 		if reg, err := docstool.Registry(nil, nil); err != nil {
 			fmt.Fprintln(os.Stderr, "aego: explain:", err)
 		} else {
-			docstool.Explain(os.Stderr, reg, snap.Diagnostics)
+			docstool.Explain(os.Stderr, reg, append(explanations, snap.Diagnostics...))
 		}
 	}
 	if n := snap.Errors(); n > 0 {

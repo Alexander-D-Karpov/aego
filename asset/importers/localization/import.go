@@ -10,6 +10,8 @@ import (
 
 type Importer struct{}
 
+func (Importer) ImportErrorCode() string { return asset.CodeGameDocument }
+
 func (Importer) ID() string                  { return string(asset.ArtLocales) }
 func (Importer) Version() int                { return locales.Version }
 func (Importer) Extensions() []string        { return []string{".aeloc"} }

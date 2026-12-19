@@ -7,6 +7,8 @@ import (
 	"aego/render/texture"
 )
 
+const CodeGameDocument = "GUI001"
+
 type ArtifactKind string
 
 const (

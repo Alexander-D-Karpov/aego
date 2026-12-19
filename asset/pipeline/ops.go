@@ -21,12 +21,13 @@ import (
 )
 
 type AssetInfo struct {
-	ID       ids.AssetID
-	Path     string
-	Name     string
-	Kind     asset.ArtifactKind
-	Importer string
-	Error    string
+	ID        ids.AssetID
+	Path      string
+	Name      string
+	Kind      asset.ArtifactKind
+	Importer  string
+	Error     string
+	ErrorCode string
 }
 
 func (p *Pipeline) Assets() []AssetInfo {
@@ -37,6 +38,9 @@ func (p *Pipeline) Assets() []AssetInfo {
 		info := AssetInfo{ID: r.id, Path: r.path, Name: assetName(r.path), Error: r.err}
 		if r.importer != nil {
 			info.Importer = r.importer.ID()
+			if r.err != "" {
+				info.ErrorCode = ImportErrorCode(r.importer)
+			}
 		}
 		if e, ok := p.index.Lookup(r.id); ok {
 			info.Kind = e.Kind

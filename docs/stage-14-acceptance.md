@@ -94,3 +94,51 @@ Run `go test ./tests/integration -run 'Test(GameUI|Platformer|Topdown)' -count=1
 Use `xvfb-run -a node tools/websmoke/gameui.mjs /path/to/web /path/to/shots radio` to check the recipe on both engines and backends. Replace `radio` with `classic` for the unmodified 0.13 starter. The test exercises a 960×540 viewport with simulated touch. The web toolbar occupies the top 48 CSS pixels. Keep hardware evidence separate.
 
 The historical platformer and site measurements use isolated copies with the exact pre-HUD player script. The pre-HUD website input digest covers all 157 tracked source files. The current website has its own capture and workload. Keep all three comparisons and the original Stage 12 fixture when reviewing a visual change.
+
+Для проверки инструкции в обоих браузерах и с обоими способами отрисовки запустите команду выше. Параметр `classic` выбирает исходный проект 0.13. Касание эмулируется. В браузере под кнопки управления зарезервированы верхние 48 CSS-пикселей. Снимки прежнего платформера и сайта строятся из отдельной копии с исходным скриптом героя. Проверка сверяет все 157 файлов. Сравнивайте новый HUD с отдельной записью текущего сайта, сохраняя два прежних замера и исходный пример Stage 12.
+
+## Evidence and release checks / Протокол проверки
+
+[The case inventory](../tools/ci/gameui_cases.tsv) maps A01–H13 to exact tests, actions and expected observations. Run the commands below in a clean, disposable Linux clone. Use the supported Go toolchain, pinned SDL, shader validator, Xvfb, Chromium and Playwright Firefox. Keep desktop audio on a dummy sink. Set a private user profile for exports and games. Reuse a prepared CI image only after its dependency check succeeds. Capture stdout, stderr, start and end time, hardware, graphics driver, cold and warm cache conditions and any skipped subtests.
+
+[Таблица сценариев](../tools/ci/gameui_cases.tsv) связывает A01–H13 с тестами, действиями и результатами. Запускайте команды в отдельной чистой копии на Linux. Нужны штатная версия Go, SDL, проверка шейдеров, Xvfb, Chromium и Firefox из Playwright. Изолируйте профиль пользователя и используйте виртуальный звуковой выход. Для подготовленного CI сначала проверьте зависимости образа. Сохраните оба потока вывода, время начала и окончания, конфигурацию машины, драйвер, состояние кэшей и пропуски.
+
+```sh
+export SDL_AUDIODRIVER=dummy SDL_AUDIO_DRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1
+out="$PWD/.cache/stage14/$(git rev-parse HEAD)"
+report() { python3 -B tools/ci/gameui_acceptance.py "$out" "$@"; }
+report plan
+make ci-plan BASE=origin/master
+make ci-fast
+make bootstrap
+report go headless
+report go editor
+SDL_VIDEODRIVER=offscreen AEGO_SCREEN_SHOTS="$out/editor" report go gl33
+make ci-full
+report verify --partial
+```
+
+The plan identifies each required run before capture. A Go row passes only if its test stream contains the run and pass events without skipped or failing children. For an external observation, choose the exact key from `summary.jsonl`. Record the actual command or an identified protocol with the tested revision, device, steps and observations. For example, after inspecting the release log and screenshots use the following command with the variables set to the measured facts.
+
+План создаётся до испытаний. Для Go учитываются фактический запуск, завершение и пропуски дочерних тестов. Для внешнего наблюдения выберите точный ключ из `summary.jsonl`. Приложите команду или протокол с указанием ревизии, устройства, действий и результата. Например, после просмотра кадров и журнала release укажите измеренные данные в переменных.
+
+```sh
+report record H09/station-release/chromium/webgl2 PASS --executed \
+  --command "$command" --actual "$observation" --files "$log" "$frame"
+report verify
+```
+
+Attach original evidence even for a failure. Use BLOCKED for an unavailable device with an inventory log. Preserve NOT_RUN for pending work. The tool keeps previous attempts, checks the source revision, file digests and all combinations, and reports a completed ID only when every variant passes. The default verifier exits unsuccessfully on incomplete coverage. Archive the whole report directory.
+
+Приложите исходные свидетельства и при ошибке. Для недоступного устройства укажите BLOCKED и приложите список оборудования. Оставляйте NOT_RUN для ожидающих проверок. Инструмент хранит предыдущие попытки, сверяет ревизию, контрольные суммы и набор комбинаций. ID зачтён только после прохождения всех вариантов. Обычный режим проверки возвращает ошибку при неполном покрытии. Сохраните каталог отчёта целиком.
+
+### Platform procedures / Проверка платформ
+
+* **A06, H06–H09.** Run the dependency checks, component Try and exports from the same tree. Build host and web games in both profiles into new directories. Move the outputs away from engine sources, run the native player and serve the web output with `tools/websmoke/gameui.mjs`. Select `station`, `platformer`, `topdown`, `radio` or `classic`. Use a copy to remove a required source and another to damage a package. Verify that each failure names the offending asset. Test the CLI explanation by changing a child ID in a disposable HUD, running `aego check . --explain`, then restoring the ID.
+* **C03, E13, H10.** Check visible output, composition, cancelled clicks, language switches offline, restart and player ownership. Run platformer and topdown to exercise HTTP 206 on WebGL2 and the whole-file HTTP 200 response to a range request on forced Canvas. Single-scene exports fetch one complete package. Record DPR, backing size, browser version and context. Compare GL restoration with initial Canvas fallback separately. Visibility events in the station test are synthetic. Capture trusted tab events with the headed release visibility test. Canvas has no GPU timer or bloom.
+* **H11.** Run `bash tools/ci/github-cli-smoke.sh` on each desktop runner in an isolated clone. It tests an SDL window, injected keyboard events, shaping, settings and the game driver. For hardware verification, type into the station's call sign using an OS IME, commit one candidate and cancel the next. Join with two physical controllers, open separate menus, unplug one, then reconnect and confirm its seat. On a touchscreen tap, scroll, rotate and cancel a slot drag. Record the device and the resulting owner, text or item. Mark emulated input separately.
+* **H12–H13.** Record the 200-element HUD and visible list counters, two and four outputs, 100 open/close cycles, retained resources, native and browser frame distributions, gzip and transfer sizes. Compare signed-off workloads separately. Keep the final local log and each required CI job with its SHA and artifacts.
+
+Соберите каждый проект для компьютера и браузера в обоих профилях. Проверьте запуск вне дерева исходников, отсутствие обязательного файла и повреждение копии пакета. Для GUI001 подмените ID дочернего элемента в копии HUD и проверьте объяснение ошибки после импорта и восстановление после исправления. В браузерах проверьте отмену захвата, композицию текста, языки без сети, восстановление контекста и принадлежность устройств. На платформере и topdown проверьте ответ на запрос диапазона через HTTP 206 для WebGL2 и полный ответ 200 для Canvas. Проекты с одной сценой сразу загружают пакет целиком. Синтетические события видимости дополните переключением настоящих вкладок. В Canvas нет таймера GPU и свечения.
+
+На каждой ОС отделяйте запуск SDL со сгенерированным вводом от проверки устройств. На станции подтвердите один вариант IME и отмените следующий. Подключите два контроллера, откройте личные меню, отключите один контроллер и верните его с подтверждением места. На сенсорном экране проверьте касание, прокрутку, поворот и отмену переноса. Для производительности запишите данные 200 элементов, видимого окна списка, двух и четырёх выходов, 100 циклов открытия, удерживаемых ресурсов, времени кадров, размера gzip и сетевой передачи. Сохраните SHA и результаты каждого обязательного задания CI.

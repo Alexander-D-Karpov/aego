@@ -1,4 +1,4 @@
-//go:build aego_gltest && linux && cgo && !aego_nonative
+//go:build aego_gltest && (linux || darwin || windows) && cgo && !aego_nonative
 
 package sdl
 
@@ -84,10 +84,27 @@ static bool push_drop_file(const char *path, float x, float y) {
 import "C"
 
 import (
+	"fmt"
 	"unsafe"
 
 	"aego/platform/input"
 )
+
+// TestInputWindow keeps SDL input smoke independent of the runner's OpenGL driver.
+func (p *Platform) TestInputWindow() (*Window, error) {
+	if p.win != nil {
+		return nil, fmt.Errorf("input window already open")
+	}
+	title := C.CString("Aego input")
+	defer C.free(unsafe.Pointer(title))
+	sw := C.SDL_CreateWindow(title, 640, 360, C.SDL_WINDOW_HIDDEN|C.SDL_WINDOW_HIGH_PIXEL_DENSITY)
+	if sw == nil {
+		return nil, fmt.Errorf("create input window: %s", lastError())
+	}
+	p.win = &Window{p: p, win: sw}
+	p.win.refresh()
+	return p.win, nil
+}
 
 func TestPointerEvent(x, y float32, kind int) bool {
 	return bool(C.push_pointer(C.float(x), C.float(y), C.int(kind), C.SDL_BUTTON_LEFT))

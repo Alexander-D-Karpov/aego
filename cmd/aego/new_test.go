@@ -101,6 +101,32 @@ func TestNewGameUIScreenGuide(t *testing.T) {
 		t.Fatal(err)
 	}
 	runCommand("scene", "run", "--ui", "guide", "--frames", "90")
+
+	path := filepath.Join(root, "assets", "hud.aeui")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const missing = "10000000000000000000000000000009"
+	broken := strings.Replace(string(data), ids["Health"], missing, 1)
+	if err := os.WriteFile(path, []byte(broken), 0644); err != nil {
+		t.Fatal(err)
+	}
+	code, out := captureStdout(t, func() int {
+		stderr := os.Stderr
+		defer func() { os.Stderr = stderr }()
+		os.Stderr = os.Stdout
+		return cmdCheck([]string{root, "--explain"})
+	})
+	if code != 1 || !strings.Contains(string(out), missing) || !strings.Contains(string(out), "hud.aeui: error GUI001:") || !strings.Contains(string(out), "\nGUI001\n") {
+		t.Fatalf("wanted a source diagnostic with an explanation, got %d: %s", code, out)
+	}
+	if err := os.WriteFile(path, data, 0644); err != nil {
+		t.Fatal(err)
+	}
+	if code := cmdCheck([]string{root}); code != 0 {
+		t.Fatalf("restored document still fails with %d", code)
+	}
 }
 
 func TestNewNativeProjectPointsAtEngine(t *testing.T) {

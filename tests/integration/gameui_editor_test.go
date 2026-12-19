@@ -353,3 +353,53 @@ func TestGameUIScreenWorkingLanguages(t *testing.T) {
 		t.Fatal("missing saved translation")
 	}
 }
+
+func TestGameUIScreenImportProblems(t *testing.T) {
+	root := copyExample(t, "ui-coop")
+	p, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session, err := edit.Open(p, edit.Config{Headless: true, NoWatch: true, Logger: log.Nop(), OpenPath: "scenes/main.aescene"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+	session.Step()
+	ed := session.App.Context()
+	const path = "assets/console.aeui"
+	id := assetAt(t, ed, path)
+	file := filepath.Join(root, path)
+	base, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const missing = "14100000000000000000000000000099"
+	broken := bytes.Replace(base, []byte("14100000000000000000000000000003"), []byte(missing), 1)
+	for _, step := range []struct {
+		src []byte
+		bad bool
+	}{{broken, true}, {base, false}} {
+		if err := os.WriteFile(file, step.src, 0644); err != nil {
+			t.Fatal(err)
+		}
+		batch, err := ed.Pipeline.Import(id)
+		if err != nil || len(batch.Retry) != 0 || (batch.Failed[id] != nil) != step.bad {
+			t.Fatalf("import %+v %v", batch, err)
+		}
+		problems, _ := ed.Problems.Collect()
+		found := false
+		for _, issue := range problems {
+			if issue.Code != gameui.CodeDocument || issue.Subject.Asset != id {
+				continue
+			}
+			if !issue.BlocksPlay || issue.Subject.File != path || !bytes.Contains([]byte(issue.Message), []byte(missing)) {
+				t.Fatalf("incomplete problem %+v", issue)
+			}
+			found = true
+		}
+		if found != step.bad {
+			t.Fatalf("broken=%v, problems %+v", step.bad, problems)
+		}
+	}
+}

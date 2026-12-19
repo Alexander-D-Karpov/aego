@@ -55,8 +55,14 @@ script PlayerController {
 	var stompBouncing bool
 	var notice float
 	var message string
-	var lastHint string
+	var jumpButton string
+	var attackButton string
+	var jumpPrompt string
+	var attackPrompt string
+	var lastGlyph string
 	var lastAction string
+	var scoreBase int
+	var scores []string
 	var lastCount int = -1
 	var lastLanguage string
 
@@ -211,26 +217,41 @@ script PlayerController {
 		message = "foundry.loaded"
 		notice = 2.5
 		lastCount = -1
-		lastHint = ""
+		lastAction = ""
 	}
 
 	func refreshHUD(dt float) {
 		count := save.GlobalInt("kills", kills)
 		language := ui.Language()
 		if count != lastCount || language != lastLanguage {
-			ui.SetText(ui.Open(node), "defeated", ui.CountText("foundry.kills", "n", count))
+			// Prepare the current score and both watched enemies' defeat messages together.
+			if language != lastLanguage || count < scoreBase || count - scoreBase >= len(scores) {
+				scoreBase = count
+				var labels []string
+				for i := 0; i <= 2; i++ {
+					labels = append(labels, ui.CountText("foundry.kills", "n", count + i))
+				}
+				scores = labels
+			}
+			ui.SetText(ui.Open(node), "defeated", scores[count - scoreBase])
 			lastCount = count
 		}
 		action := "Jump"
-		key := "foundry.jump"
-		if !node.Get<Motion2D>().Grounded {
-			action = "Attack"
-			key = "foundry.attack"
-		}
+		if !node.Get<Motion2D>().Grounded { action = "Attack" }
 		glyph := input.Glyph(action)
-		if glyph != lastHint || action != lastAction || language != lastLanguage {
-			ui.SetText(ui.Open(node), "hint", glyph + "    " + ui.Translate(key))
-			lastHint = glyph
+		if glyph != lastGlyph || action != lastAction || language != lastLanguage {
+			jump := input.Glyph("Jump")
+			attack := input.Glyph("Attack")
+			if language != lastLanguage || jump != jumpButton || attack != attackButton {
+				jumpButton = jump
+				attackButton = attack
+				jumpPrompt = jump + "    " + ui.Translate("foundry.jump")
+				attackPrompt = attack + "    " + ui.Translate("foundry.attack")
+			}
+			label := jumpPrompt
+			if action == "Attack" { label = attackPrompt }
+			ui.SetText(ui.Open(node), "hint", label)
+			lastGlyph = glyph
 			lastAction = action
 		}
 		if notice > 0 {

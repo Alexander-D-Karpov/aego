@@ -29,7 +29,7 @@ const (
 	NameRoot     = ID + ".UIRoot"
 	ServiceID    = ID + ".host"
 	SystemDraw   = ID + ".draw"
-	CodeDocument = "GUI001"
+	CodeDocument = asset.CodeGameDocument
 )
 
 type UIRoot struct {

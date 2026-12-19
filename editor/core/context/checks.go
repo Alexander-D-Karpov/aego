@@ -8,6 +8,22 @@ import (
 	"aego/scene/sceneio"
 )
 
+func (e *Editor) ImportChecks() problems.Source {
+	return problems.Source{
+		Revision: e.Pipeline.Revision,
+		Append: func(dst []problems.Diagnostic) []problems.Diagnostic {
+			for _, a := range e.Pipeline.Assets() {
+				if a.ErrorCode != "" && a.Error != "" {
+					dst = append(dst, problems.Diagnostic{Owner: a.Importer, Code: a.ErrorCode,
+						Severity: problems.Error, BlocksPlay: true, Message: a.Error,
+						Subject: problems.Subject{Kind: problems.SubjectAsset, Asset: a.ID, File: a.Path}})
+				}
+			}
+			return dst
+		},
+	}
+}
+
 func (e *Editor) SceneChecks() problems.Source {
 	return problems.Source{
 		Revision: func() uint64 {

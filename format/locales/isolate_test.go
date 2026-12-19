@@ -14,3 +14,18 @@ func TestIsolateDynamicNames(t *testing.T) {
 		}
 	}
 }
+
+func TestLiteralLabelAllocations(t *testing.T) {
+	p, err := compile("Прыжок", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := testing.AllocsPerRun(100, func() {
+		label, err := p.Format("ru-RU", nil, Pseudo{})
+		if err != nil || label != "Прыжок" || RTL("ar-Latn-EG") || !RTL("az-Arab-IR") || !RTL("ar-EG") {
+			t.Fatal("literal or script direction changed")
+		}
+	}); n != 0 {
+		t.Fatalf("literal lookup allocated %v times", n)
+	}
+}

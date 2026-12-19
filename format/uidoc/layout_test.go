@@ -3,6 +3,7 @@ package uidoc
 import (
 	"aego/core/ids"
 	"aego/core/mathx"
+	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -105,20 +106,22 @@ func TestViewportInputAndSplit(t *testing.T) {
 	d := mustParse(t, sample)
 	for _, r := range []mathx.Rect{box(0, 0, 1280, 720), box(0, 0, 1920, 1080), box(0, 0, 360, 800), box(0, 0, 800, 360), box(0, 0, 391, 457)} {
 		for _, dpr := range []float32{1, 1.25, 2} {
-			s := Surface{Input: box(17, 85, r.W/dpr, r.H/dpr), Pixels: r}
-			v := d.Viewport(s, r, 1, 1, 0)
-			if r.W == 1920 && v.Scale != 1.5 {
-				t.Fatal(v.Scale)
-			}
-			for _, point := range []mathx.Vec2{v.Canvas.Center(), {X: v.Canvas.X + 100, Y: v.Canvas.Y + 22}} {
-				back, ok := v.Pointer(v.ToInput(point))
-				if !ok || math.Abs(float64(back.X-point.X))+math.Abs(float64(back.Y-point.Y)) > .001 {
-					t.Fatal("pointer", v, point, back)
+			t.Run(fmt.Sprintf("%gx%g-%g", r.W, r.H, dpr), func(t *testing.T) {
+				s := Surface{Input: box(17, 85, r.W/dpr, r.H/dpr), Pixels: r}
+				v := d.Viewport(s, r, 1, 1, 0)
+				if r.W == 1920 && v.Scale != 1.5 {
+					t.Fatal(v.Scale)
 				}
-			}
-			if _, ok := v.Pointer(mathx.Vec2{}); ok {
-				t.Fatal("outside panel")
-			}
+				for _, point := range []mathx.Vec2{v.Canvas.Center(), {X: v.Canvas.X + 100, Y: v.Canvas.Y + 22}} {
+					back, ok := v.Pointer(v.ToInput(point))
+					if !ok || math.Abs(float64(back.X-point.X))+math.Abs(float64(back.Y-point.Y)) > .001 {
+						t.Fatal("pointer", v, point, back)
+					}
+				}
+				if _, ok := v.Pointer(mathx.Vec2{}); ok {
+					t.Fatal("outside panel")
+				}
+			})
 		}
 	}
 	r := box(0, 0, 1001, 720)

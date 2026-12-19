@@ -553,6 +553,7 @@ func (p *Pipeline) importIDs(list ...ids.AssetID) (*Batch, error) {
 		return nil, err
 	}
 	batch := &Batch{Failed: map[ids.AssetID]error{}}
+	clearedError := false
 	groupsTouched := map[string]bool{}
 	for g := range p.stale {
 		groupsTouched[g] = true
@@ -575,6 +576,8 @@ func (p *Pipeline) importIDs(list ...ids.AssetID) (*Batch, error) {
 			p.log.Error("import failed", log.F("path", r.path), log.F("err", err.Error()))
 			continue
 		}
+		// Restoring previously compiled bytes can clear an error without writing an artifact.
+		clearedError = clearedError || r.err != ""
 		r.err = ""
 		if res == nil {
 			continue
@@ -636,7 +639,7 @@ func (p *Pipeline) importIDs(list ...ids.AssetID) (*Batch, error) {
 		batch.Imported = append(batch.Imported, entries...)
 	}
 
-	if len(batch.Imported) > 0 || len(batch.Failed) > 0 {
+	if clearedError || len(batch.Imported) > 0 || len(batch.Failed) > 0 {
 		p.rev++
 	}
 	p.index.Sort()

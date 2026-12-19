@@ -403,6 +403,9 @@ func (a *App) Init(e *engine.Engine) error {
 		a.ctx.Problems = problems.New()
 	}
 	a.ctx.Problems.Add(a.ctx.SceneChecks())
+	if a.ctx.Pipeline != nil {
+		a.ctx.Problems.Add(a.ctx.ImportChecks())
+	}
 	a.ctx.Commands.OnError = func(id string, err error) {
 		a.ctx.Notify(context.LevelError, err.Error())
 	}

@@ -65,6 +65,14 @@ type Importer interface {
 	Import(ctx *ImportContext) (*Result, error)
 }
 
+// ImportErrorCode returns the importer's registered diagnostic, if available.
+func ImportErrorCode(imp Importer) string {
+	if c, ok := imp.(interface{ ImportErrorCode() string }); ok {
+		return c.ImportErrorCode()
+	}
+	return ""
+}
+
 // SourceEditLimiter lets a trusted registered importer request a specific bound for guarded source transactions.
 type SourceEditLimiter interface {
 	SourceEditLimit() int64

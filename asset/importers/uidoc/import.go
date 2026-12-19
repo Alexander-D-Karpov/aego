@@ -11,6 +11,8 @@ import (
 
 type Importer struct{}
 
+func (Importer) ImportErrorCode() string { return asset.CodeGameDocument }
+
 func (Importer) ID() string                  { return string(asset.ArtUIDocument) }
 func (Importer) Version() int                { return uidoc.Version }
 func (Importer) Extensions() []string        { return []string{".aeui"} }

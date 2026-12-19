@@ -68,15 +68,16 @@ func Canonical(s string) (string, error) {
 }
 func Base(lang string) string { b, _, _ := strings.Cut(lang, "-"); return b }
 func RTL(lang string) bool {
-	parts := strings.Split(lang, "-")
-	if len(parts) > 1 && len(parts[1]) == 4 {
-		switch parts[1] {
+	base, rest, _ := strings.Cut(lang, "-")
+	script, _, _ := strings.Cut(rest, "-")
+	if len(script) == 4 {
+		switch script {
 		case "Arab", "Hebr", "Thaa", "Syrc", "Nkoo", "Adlm":
 			return true
 		}
 		return false
 	}
-	switch parts[0] {
+	switch base {
 	case "ar", "he", "fa", "ur", "ps", "yi", "dv":
 		return true
 	}

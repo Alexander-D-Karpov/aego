@@ -13,3 +13,10 @@ go build -trimpath -o "$exe" ./cmd/aego
 "$exe" run "$root/project" --headless --frames 60
 "$exe" check examples/platformer-stable
 "$exe" run examples/platformer-stable --headless --frames 120
+"$exe" check examples/ui-coop
+"$exe" scene run --project examples/ui-coop --ui station --frames 200 --json
+go test -v -count=1 ./engine/settings ./render/text/shaped -run '^Test(ProfileAtomicEditing|PortableTextAndBreaks)$'
+if [[ "$(go env GOOS)" == linux && -z "${DISPLAY:-}" ]]; then
+    export SDL_VIDEODRIVER=offscreen
+fi
+go run -tags aego_gltest ./tools/ci/windowcheck

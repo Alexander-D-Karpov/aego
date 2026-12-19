@@ -170,10 +170,15 @@ func Verify(p *project.Project, w io.Writer) error {
 
 type failure struct {
 	path string
+	code string
 	msg  string
 }
 
 func CheckAssets(p *project.Project, imps *pipeline.ImporterRegistry, mode pipeline.MetaMode, w io.Writer) int {
+	return CheckAssetsWithCodes(p, imps, mode, w, nil)
+}
+
+func CheckAssetsWithCodes(p *project.Project, imps *pipeline.ImporterRegistry, mode pipeline.MetaMode, w io.Writer, report func(string)) int {
 	types, err := assembly.NewTypes()
 	if err != nil {
 		fmt.Fprintln(w, "aego:", err)
@@ -214,14 +219,25 @@ func CheckAssets(p *project.Project, imps *pipeline.ImporterRegistry, mode pipel
 		if !ok {
 			path = id.String()
 		}
-		failed = append(failed, failure{path: path, msg: ierr.Error()})
+		imp, _ := imps.ForPath(path)
+		failed = append(failed, failure{path: path, code: pipeline.ImportErrorCode(imp), msg: ierr.Error()})
 	}
 	slices.SortFunc(failed, func(a, b failure) int { return strings.Compare(a.path, b.path) })
 	for _, f := range failed {
-		fmt.Fprintf(w, "%s: error: %s\n", f.path, f.msg)
+		if f.code == "" {
+			fmt.Fprintf(w, "%s: error: %s\n", f.path, f.msg)
+			continue
+		}
+		fmt.Fprintf(w, "%s: error %s: %s\n", f.path, f.code, f.msg)
+		if report != nil {
+			report(f.code)
+		}
 	}
 	n := len(failed)
 	for _, d := range man.ValidateAssets(types.Schema(), pl, bootstrap.NeedsNative(p), nil) {
+		if report != nil && d.Code != "" {
+			report(d.Code)
+		}
 		sev := "warning"
 		if d.Severity == problems.Error {
 			sev = "error"

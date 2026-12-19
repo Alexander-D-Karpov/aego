@@ -64,6 +64,54 @@ const teal = (r,g,b) => g > 145 && g-r > 50 && b > 110;
 const gold = (r,g,b) => r > 160 && r-b > 70;
 const white = (r,g,b) => Math.min(r,g,b) > 170;
 
+async function captureLoss(page, capture) {
+    for (const reason of ["outside", "blur", "visibility"]) {
+        await page.mouse.move(582, centerY(355));
+        await page.mouse.down();
+        await advance(page, 2);
+        if (reason === "outside") {
+            await page.mouse.move(772, 260);
+        } else if (reason === "blur") {
+            await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+        } else {
+            await page.evaluate(() => {
+                Object.defineProperty(document, "hidden", {configurable:true, value:true});
+                document.dispatchEvent(new Event("visibilitychange"));
+            });
+            await page.waitForTimeout(150);
+            await page.evaluate(() => {
+                delete document.hidden;
+                document.dispatchEvent(new Event("visibilitychange"));
+            });
+        }
+        await page.mouse.up();
+        const after = await capture("cancel-" + reason);
+        assert.ok(count(after, 375,236,40,68,teal)>200, reason + " activated cancelled press");
+    }
+}
+
+async function languages(page, capture) {
+    const button = page.locator("#mute");
+    if (await button.getAttribute("aria-label") === "Unmute") await button.click();
+    const change = async label => {
+        const start = Date.now();
+        await page.mouse.click(880, 94);
+        await page.mouse.move(740, 232);
+        const sample = await capture(label);
+        return { ms: Date.now()-start, ink: count(sample,345,112,270,42,white) };
+    };
+    const before = await page.evaluate(() => performance.getEntriesByType("resource").length);
+    const ru = await change("language-ru");
+    const ar = await change("language-ar");
+    const en = await change("language-en");
+    assert.ok(Math.min(ru.ink, ar.ink, en.ink)>40 && new Set([ru.ink,ar.ink,en.ink]).size===3,
+        "language changes did not reach title " + JSON.stringify({ru,ar,en}));
+    const bytes = await page.evaluate(n => performance.getEntriesByType("resource").slice(n)
+        .reduce((s, e) => s + e.transferSize, 0), before);
+    assert.equal(bytes, 0, "language switch fetched data while offline");
+    return {ru,ar,en,bytes};
+}
+
 async function editName(page) {
     await page.mouse.click(380,centerY(272));
     const el = page.locator("textarea[data-aego-input]");
@@ -228,11 +276,12 @@ async function run(browser, name, fallback) {
     archive.length = 0;
     partial = !fallback;
     const errors = [];
-    const page = await browser.newPage({ viewport: { width: 960, height: 540 }, hasTouch: true });
+    const page = await browser.newPage({ viewport: { width: 960, height: 540 }, hasTouch: true,
+        deviceScaleFactor: fallback && scenario === "station" ? 1.25 : 1 });
     page.on("pageerror", e => errors.push(e.message));
     const capture = async label => {
         await advance(page);
-        return PNG.sync.read(await page.screenshot({ path: path.join(results, id + "-" + label + ".png") }));
+        return PNG.sync.read(await page.screenshot({ scale:"css", path: path.join(results, id + "-" + label + ".png") }));
     };
     if (fallback) await page.addInitScript(() => {
         const original = HTMLCanvasElement.prototype.getContext;
@@ -252,7 +301,12 @@ async function run(browser, name, fallback) {
     }));
     assert.equal(info.renderer, fallback ? "canvas" : "webgl2");
     assert.equal(info.visibility, "visible");
-    if (release) assert.ok(archive.length > 0, "export did not fetch its package");
+    if (release) {
+        const multi = scenario === "platformer" || scenario === "topdown";
+        const status = multi && !fallback ? 206 : 200;
+        assert.ok(archive.some(req => req.status === status && (status === 206 || req.requestedRange === multi)),
+            "missing expected package transfer " + JSON.stringify(archive));
+    }
     const before = await capture("before");
     if (scenario !== "station") {
         await checkExport(page, canvas, capture, before);
@@ -265,6 +319,7 @@ async function run(browser, name, fallback) {
     assert.ok(ink > 120, "Arabic greeting missing");
     assert.ok(count(before,375,236,40,68,teal)>200, "initial marker");
     await page.context().setOffline(true);
+    await captureLoss(page,capture);
     await page.mouse.click(582,centerY(355));
     assert.ok(count(await capture("right"),543,236,40,68,teal)>200, "pointer did not move the marker");
     await canvas.focus();
@@ -353,15 +408,16 @@ async function run(browser, name, fallback) {
         assert.equal(count(await capture("reopened"), 27, 420 + toolbar, 52, 74, teal), 0, "profile preference didn't survive restart");
         await press("F10");
     }
+    await page.context().setOffline(true);
+    const locale = await languages(page, capture);
     for (const [width,height] of [[360,800],[800,360]]) {
         await page.setViewportSize({width,height});
         const frame = await capture(String(width));
         assert.ok(count(frame,width/2-120,centerY(height/2-100),240,85,gold)>60, "resized greeting");
     }
-    await page.context().setOffline(true);
     await relay(page,capture,fallback);
     assert.deepEqual(errors,[]);
-    console.log(JSON.stringify({ id, version: browser.version(), ...info, ink, checked, touch:"Playwright" }));
+    console.log(JSON.stringify({ id, version: browser.version(), ...info, ink, checked, locale, archive, visibilityEvent:"synthetic", touch:"Playwright" }));
     await page.close();
 }
 

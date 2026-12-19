@@ -230,6 +230,9 @@ func (p Pattern) Format(lang string, args Args, profile Pseudo) (string, error) 
 		return "", fmt.Errorf("expansion out of range")
 	}
 	expanded := profile.Expansion > 0 || profile.RTL
+	if !expanded && len(p) == 1 && p[0].param == "" && len(p[0].literal) <= 4*maxText {
+		return p[0].literal, nil
+	}
 	if expanded && len(p) > 0 {
 		out.WriteRune('[')
 	}

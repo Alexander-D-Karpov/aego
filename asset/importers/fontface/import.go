@@ -15,6 +15,8 @@ import (
 
 type Importer struct{}
 
+func (Importer) ImportErrorCode() string { return asset.CodeGameDocument }
+
 func (Importer) ID() string                  { return string(asset.ArtFont) }
 func (Importer) Version() int                { return fontpack.Version }
 func (Importer) Extensions() []string        { return []string{".ttf", ".otf", ".aefamily"} }
