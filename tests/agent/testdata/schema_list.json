@@ -415,6 +415,14 @@
       "doc": "Emits visual sprites from a bounded CPU pool. World-space particles stay at their birth location when the emitter moves."
     },
     {
+      "name": "gameui.UIRoot",
+      "kind": "component",
+      "display": "UI Root",
+      "category": "Game UI",
+      "owner": "gameui",
+      "doc": "Displays a game screen and sends button actions to scripts on this node."
+    },
+    {
       "name": "noise.NoiseProfile",
       "kind": "data",
       "display": "Noise Profile",

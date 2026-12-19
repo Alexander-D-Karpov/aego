@@ -26,6 +26,8 @@ func releaseGitFixture(t *testing.T) (string, string) {
 	root := siteInputSourceFixture(t)
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	// Keep the Go telemetry subprocess from recreating XDG_CONFIG_HOME during cleanup.
+	t.Setenv("TEST_TELEMETRY_DIR", os.DevNull)
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
 	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 	t.Setenv("GIT_OPTIONAL_LOCKS", "0")
