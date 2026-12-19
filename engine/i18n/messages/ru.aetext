@@ -117,6 +117,9 @@ messages version=1 lang=ru {
   msg "editor.gameui.border" {
     text="Обводка"
   }
+  msg "editor.gameui.both_events" {
+    text="Оба обработчика"
+  }
   msg "editor.gameui.breakpoint" {
     text="В столбец при ширине меньше"
   }
@@ -635,6 +638,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.screenStats" {
     text="Проходов {passes}, пакетов {batches}, отрисовок GPU {calls}"
+  }
+  msg "editor.gameui.script_event" {
+    text="Событие скрипта"
   }
   msg "editor.gameui.seatStats" {
     text="Игрок {n}"

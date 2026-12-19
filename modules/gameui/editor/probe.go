@@ -165,6 +165,9 @@ func (p *inspectorProbe) Draw(ui *core.Context, area mathx.Rect) {
 				widgets.LabelWrapped(ui, e.Issue, true)
 			}
 			line("%s · %s", e.Role, e.Element.String())
+			if e.ScriptEvent != "" {
+				line("%s → %s", e.Action, e.ScriptEvent)
+			}
 			line("Screen %s · %d/%d", info.Address.Screen, info.Layer, info.Order)
 			line("Output %v · ×%.3g", info.Viewport.Output, info.Viewport.Scale)
 			line("Rect %v → %v", info.Authored, e.Bounds)

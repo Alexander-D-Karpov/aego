@@ -12,7 +12,7 @@ type ElementInfo struct {
 	Issue                                                          string
 	Document                                                       ids.AssetID
 	Element, Placement, Parent                                     uidoc.ElementID
-	Name, Role, Text, Action, Selection, Item                      string
+	Name, Role, Text, Action, ScriptEvent, Selection, Item         string
 	Owner                                                          int
 	Enabled, Visible, Interactive, Checked, Open, Editing, Invalid bool
 	Value                                                          float32
@@ -41,7 +41,7 @@ func (h *Host) element(key slot, s *screen, i int) ElementInfo {
 	b := &s.boxes[i]
 	w := &s.state[i]
 	x := &item
-	*x = ElementInfo{Document: p.Document, Element: e.ID, Placement: p.Key, Name: w.accessible, Role: e.Kind, Text: s.text(i), Action: e.Action, Selection: w.selected().Key, Item: w.item, Owner: int(s.root.Player), Enabled: b.Enabled, Visible: b.Visible && b.Clip.W > 0 && b.Clip.H > 0, Interactive: s.eligible(i, true), Checked: w.checked, Open: w.open, Editing: w.editing, Invalid: w.edit != nil && w.edit.invalid, Value: w.value, Bounds: b.Bounds, Clip: b.Clip, Style: p.Style(h.state(key, s, i), nil)}
+	*x = ElementInfo{Document: p.Document, Element: e.ID, Placement: p.Key, Name: w.accessible, Role: e.Kind, Text: s.text(i), Action: e.Action, ScriptEvent: e.Control.ScriptEvent, Selection: w.selected().Key, Item: w.item, Owner: int(s.root.Player), Enabled: b.Enabled, Visible: b.Visible && b.Clip.W > 0 && b.Clip.H > 0, Interactive: s.eligible(i, true), Checked: w.checked, Open: w.open, Editing: w.editing, Invalid: w.edit != nil && w.edit.invalid, Value: w.value, Bounds: b.Bounds, Clip: b.Clip, Style: p.Style(h.state(key, s, i), nil)}
 	x.Style.Sprite = h.Media(x.Style.Sprite)
 	if w.bound != nil {
 		x.Issue = w.bound.issue

@@ -69,6 +69,29 @@ func TestRoundTrip(t *testing.T) {
 		t.Fatal("accepted bad checksum")
 	}
 }
+func TestScriptEvent(t *testing.T) {
+	const action = `action="accept"`
+	for _, event := range []string{ScriptCommand, ScriptAction} {
+		src := strings.Replace(sample, action, action+" scriptEvent="+event, 1)
+		next, err := Decode(mustParse(t, src).Binary(), "screen")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if next.Elements[1].Control.ScriptEvent != event || next.Elements[2].Control.ScriptEvent != "" {
+			t.Fatal("wrong event after import")
+		}
+	}
+	for _, src := range []string{
+		strings.Replace(sample, action, action+" scriptEvent=OnTypo", 1),
+		strings.Replace(sample, action, action+` scriptEvent="OnUICommand"`, 1),
+		strings.Replace(sample, "children=", "scriptEvent=OnUIAction children=", 1),
+	} {
+		if _, err := Parse([]byte(src), "bad.aeui"); err == nil || !strings.Contains(err.Error(), "scriptEvent") {
+			t.Fatalf("missing field diagnostic: %v", err)
+		}
+	}
+}
+
 func TestInvalidDocuments(t *testing.T) {
 	for _, p := range [][2]string{
 		{"version=1", "version=2"}, {"button", "unknown"}, {"1280", "-1"}, {"300", "true"}, {"300", "1e100"},

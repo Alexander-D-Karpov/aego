@@ -106,7 +106,14 @@ type Navigation struct {
 	Left, Right, Up, Down, Previous ElementID
 }
 
+// An omitted scriptEvent keeps both script callbacks available.
+const (
+	ScriptAction  = "OnUIAction"
+	ScriptCommand = "OnUICommand"
+)
+
 type Control struct {
+	ScriptEvent           string
 	Settings              string
 	Pause, Menu, GameTime bool
 	Navigation
@@ -144,6 +151,11 @@ func (e *Element) parseControl(n *aetext.Node, k Kind) error {
 		var enum *string
 		var names []string
 		switch f.Name {
+		case "scriptEvent":
+			if !k.Focusable {
+				return bad()
+			}
+			enum, names = &a.ScriptEvent, []string{ScriptAction, ScriptCommand}
 		case "settingsAction":
 			if e.Kind != "button" {
 				return bad()

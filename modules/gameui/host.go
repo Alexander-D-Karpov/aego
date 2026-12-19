@@ -553,11 +553,15 @@ func (h *Host) FixedInput(track inputactions.CommandTrack) {
 		}
 		h.args[0] = strings.Intern(cmd.action)
 		h.args[1] = vm.Int(int64(cmd.player))
-		sink.Emit(s.node, h.action, h.args[:])
-		if listener, yes := sink.(scriptevents.Listener); yes && listener.ListensOn(s.node, h.commandEvent) {
+		element := &s.template.Items[cmd.at.index].Element
+		event := element.Control.ScriptEvent
+		if event != uidoc.ScriptCommand {
+			sink.Emit(s.node, h.action, h.args[:])
+		}
+		if listener, yes := sink.(scriptevents.Listener); event != uidoc.ScriptAction && yes && listener.ListensOn(s.node, h.commandEvent) {
 			ev := cmd.event
 			payload := ev.Key
-			if s.template.Items[cmd.at.index].Element.Kind == "textInput" {
+			if element.Kind == "textInput" {
 				payload = ev.Text
 			}
 			h.commandArgs = [8]vm.Value{strings.Intern(ev.Sender.String()), h.args[1], h.args[0], scriptString(strings, payload), vm.Float(ev.Value), vm.Bool(ev.Checked), vm.Int(int64(ev.Sequence)), vm.Int(int64(ev.Tick))}

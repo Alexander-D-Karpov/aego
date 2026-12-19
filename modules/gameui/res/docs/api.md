@@ -38,6 +38,8 @@ By default the owner supplies component and script fields. Attach chooses a diff
 
 A command carries the placement ID, player, action, key or committed text, numeric value, check mark, sequence and fixed tick. Choose one handler for each effect. OnUIAction supplies the action and player. OnUICommand also supplies the typed values captured at confirmation. The sequence increases within a world.
 
+For a control with an action, `scriptEvent=OnUICommand` or `scriptEvent=OnUIAction` selects one script callback. **Both callbacks** removes the field and preserves the original dispatch order, action first and command second. Use a single callback if both functions would trigger the same effect. The choice applies to the fixed tick, leaving Go event routing and data binding unchanged.
+
 ## Speech and sound captions
 
 In examples/ui-coop, set the script on the Console node. Enable both caption types in the profile. Reusing an ID replaces the previous cue. Use a duration in seconds or zero to keep the cue until ClearCaption. Player −1 is global. Players 0–3 target their own output.

@@ -17,13 +17,13 @@ import (
 
 // Preview owns a disposable instance with sample values and no gameplay or profile services.
 type Preview struct {
-	host    Host
-	key     slot
-	input   raw.State
-	options PreviewOptions
-	scale   float32
-	last    string
-	catalog *i18n.GameCatalog
+	host            Host
+	key             slot
+	input           raw.State
+	options         PreviewOptions
+	scale           float32
+	last, lastEvent string
+	catalog         *i18n.GameCatalog
 }
 
 type PreviewOptions struct {
@@ -44,6 +44,7 @@ type PreviewOptions struct {
 func (p *Preview) Close()                  { p.host.close(); *p = Preview{} }
 func (p *Preview) Scale() float32          { return p.scale }
 func (p *Preview) LastAction() string      { return p.last }
+func (p *Preview) LastScriptEvent() string { return p.lastEvent }
 func (p *Preview) Elements() []ElementInfo { return p.host.Elements(scene.NodeHandle{}) }
 func (p *Preview) HitStack(point mathx.Vec2) []Hit {
 	return p.host.HitStack(p.options.Player, point)
@@ -53,7 +54,7 @@ func (p *Preview) Configure(o PreviewOptions) {
 		if s, ok := p.host.arena.Get(p.key); ok {
 			p.host.invalidate(p.key, s)
 		}
-		p.last = ""
+		p.last, p.lastEvent = "", ""
 		p.host.inputs = [4]playerState{}
 	}
 	p.options = o
@@ -201,6 +202,7 @@ func (p *Preview) Interact(in *raw.State, area mathx.Rect, dt float32) {
 	for _, c := range h.pending {
 		if c.drop == nil || h.applyDrop(c) {
 			p.last = c.action
+			p.lastEvent = s.template.Items[c.at.index].Element.Control.ScriptEvent
 		}
 	}
 	clear(h.pending)

@@ -496,6 +496,9 @@ func (v *screenView) draw(f *services.Frame, area mathx.Rect) {
 	info := fmt.Sprintf("%.0f%%   ·   %s   ·   %d", v.scale*100, v.selected.Short(), len(v.extra)+1)
 	if v.interact {
 		info += "   " + v.preview.LastAction()
+		if event := v.preview.LastScriptEvent(); event != "" {
+			info += " → " + event
+		}
 	}
 	col := ui.Theme.TextDim
 	if err := v.doc.WorkingPreview.Error; err != "" {

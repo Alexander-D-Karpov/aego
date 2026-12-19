@@ -46,7 +46,7 @@ ui version=1 {
     anchors=[0.5, 0.5, 0.5, 0.5]
     rect=[8, 36, 124, 42]
     text="Right" bindings=[{source=locale path="right" target=text}]
-    action="right"
+    action="right" scriptEvent=OnUICommand
   }
   label "Greeting" version=1 id=node("14100000000000000000000000000005") {
     anchors=[0.5, 0.5, 0.5, 0.5]

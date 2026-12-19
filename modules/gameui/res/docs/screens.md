@@ -19,6 +19,8 @@ Open **examples/ui-coop** and play the main scene. Click **Right** to move the m
 
 In a new project, use **Create → Game screen (.aeui)** and choose a path under assets. Drag the file onto a 2D scene to add a node with a UI Root. You can also add the component to an existing node and choose the document in the Inspector. Attach a script to that node and handle `OnUIAction(action string, player int)`. The Console script uses OnUICommand for the extended payload. Use the action name **start** for the starter button. Scene commands reach the script on a fixed tick.
 
+Select **Right** in `assets/console.aeui`. In **Properties**, **Script event** is set to `OnUICommand`. Try **Interact** to see the action and callback in the status bar. In **Play**, open the UI inspector and click the button to check the same pair. For a button that only needs the name and player, choose `OnUIAction` and implement that function on the owner.
+
 ## Choose the input owner
 
 Use **Player** −1 for a shared screen, or 0 through 3 for a particular player. **Order** controls stacking. Higher values draw last and get the first opportunity to handle the pointer. **Visible** controls the initial state. Call `Open()` or `Close()` on the UI Root to change it from a script. **Scale** multiplies the fitted size and accepts 0.25 through 4.

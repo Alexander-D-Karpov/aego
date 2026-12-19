@@ -25,6 +25,16 @@ func (p fields) control() {
 			p.text("action", i18n.Tr("editor.gameui.action", "Action"), e.Action)
 		}
 		widgets.LabelWrapped(ui, k.Events, false)
+		if k.Focusable && e.Action != "" {
+			both := i18n.Tr("editor.gameui.both_events", "Both callbacks")
+			if x, ok := p.options("scriptEvent", i18n.Tr("editor.gameui.script_event", "Script event"), c.ScriptEvent, both, uidoc.ScriptAction, uidoc.ScriptCommand); ok {
+				if x == both {
+					p.change("scriptEvent", aetext.Value{})
+				} else {
+					p.change("scriptEvent", aetext.Ident(x))
+				}
+			}
+		}
 	}
 	p.flag("visible", i18n.Tr("editor.gameui.visible", "Visible"), e.Visible)
 	p.flag("enabled", i18n.Tr("editor.gameui.enabled", "Enabled"), e.Enabled)

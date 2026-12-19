@@ -3833,6 +3833,9 @@ messages version=1 lang=en {
   msg "editor.gameui.border" {
     text="Border"
   }
+  msg "editor.gameui.both_events" {
+    text="Both callbacks"
+  }
   msg "editor.gameui.breakpoint" {
     text="Stack below"
   }
@@ -4351,6 +4354,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.screenStats" {
     text="{passes} passes, {batches} batches, {calls} GPU draws"
+  }
+  msg "editor.gameui.script_event" {
+    text="Script event"
   }
   msg "editor.gameui.seatStats" {
     text="Player {n}"

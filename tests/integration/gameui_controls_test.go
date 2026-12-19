@@ -8,6 +8,7 @@ import (
 	"aego/scene"
 	"bytes"
 	"fmt"
+	"path/filepath"
 	"slices"
 	"testing"
 
@@ -41,7 +42,10 @@ func startStation(t *testing.T) station {
 	return stationAt(t, 60)
 }
 func stationAt(t *testing.T, fps int) station {
-	app := openAtFrameRate(t, copyExample(t, "ui-coop"), fps)
+	return openStationAt(t, copyExample(t, "ui-coop"), fps)
+}
+func openStationAt(t *testing.T, dir string, fps int) station {
+	app := openAtFrameRate(t, dir, fps)
 	world := app.Engine.MainWorld()
 	host := gameui.Of(world)
 	input := actions.Of(world)
@@ -116,6 +120,38 @@ func (s station) contact(id uint64, pointer int32, down, cancel bool) {
 	s.step(platform.Event{Kind: kind, Mouse: raw.MouseEvent{Pos: x.Clip.Center().Scale(2), Button: raw.MouseLeft, PointerID: pointer, Touch: true, Cancelled: cancel}})
 }
 func (s station) tap(id uint64) { s.contact(id, 42, true, false); s.contact(id, 42, false, false) }
+func TestGameUIScreenScriptEvent(t *testing.T) {
+	for _, tc := range []struct {
+		event             string
+		actions, commands int64
+	}{{"OnUICommand", 0, 1}, {"OnUIAction", 1, 0}, {"", 1, 1}} {
+		t.Run("callback_"+tc.event, func(t *testing.T) {
+			dir := copyExample(t, "ui-coop")
+			field := ""
+			if tc.event != "" {
+				field = "scriptEvent=" + tc.event
+			}
+			patch(t, filepath.Join(dir, "assets/console.aeui"), "scriptEvent=OnUICommand", field)
+			patch(t, filepath.Join(dir, "scripts/demo/console.aes"), "var presses int", `var presses int
+    var actionCalls int
+    func OnUIAction(action string, player int) {
+        if action == "right" && player == 0 { actionCalls += 1 }
+    }`)
+			s := openStationAt(t, dir, 60)
+			if got := s.get(4).ScriptEvent; got != tc.event {
+				t.Fatal("inspector", got)
+			}
+			s.tap(4)
+			s.step()
+			s.step()
+			a, c := s.field("actionCalls").Int(), s.field("presses").Int()
+			if a != tc.actions || c != tc.commands {
+				t.Fatalf("OnUIAction %d, OnUICommand %d, want %d and %d", a, c, tc.actions, tc.commands)
+			}
+		})
+	}
+}
+
 func TestGameUIScreenControllerOnly(t *testing.T) {
 	s := startStation(t)
 	s.step(platform.Event{Kind: platform.EvPadAdded, Pad: raw.PadEvent{ID: 64, Name: "fixture"}})
