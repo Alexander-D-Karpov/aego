@@ -183,3 +183,21 @@ Left and Right move across visual caret stops. Up and Down choose the nearest po
 An IME preview is underlined. Enter confirms the composition first. Escape cancels the composition first. Click outside to discard the draft. In a multiline field Enter inserts a line break and Ctrl+Enter submits. The browser uses one temporary textarea while typing. Leaving the field removes its input session.
 
 An RTL locale mirrors automatic rows, columns and grids, including horizontal focus links. Absolute placements stay fixed. Turn on **Mirror icon in RTL** for a directional arrow. Leave it off for logos and physical button labels. Tabs in shaped text use four spaces. The Signal Station outlines are derived from [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) and [Noto Sans CJK JP](https://github.com/notofonts/noto-cjk) with the script in tools/genfont/station.py. The project and exports include their notices.
+
+## Remap a control
+
+1. Add a game screen with **Player settings** or **Remap controls**. Assign it to UI Root or include it in a larger document. Keep the dialog action `pref.settings` or `pref.controls` and the child actions when editing the layout.
+2. In examples/ui-coop press F10. The settings module pauses simulation until the dialog closes. Existing games without a mounted template keep the built-in panel. A button with action `pref.open` opens the template on its own screen. This uses the pause policy of the dialog.
+3. Search for Jump and press Enter. You can search by name, ID or translated help. Review the current source, effective value, default, availability and restart hint. Use Tab to move between fields and arrows to select a slot.
+4. Choose a single control, chord or directions. Start recording, release the opening button and enter each part separately. Escape or Back on the assigned pad cancels. Disconnecting or waiting 15 seconds discards the candidate.
+5. If a binding overlaps, cancel, replace the conflicting slot or swap compatible slots. The menu keeps a way back. Choose **Apply** and reopen the game. A seat keeps its binding when the pad index changes.
+
+Revert reloads the current profile. Reset one field, a category or all fields by confirming the reset and applying it. If another screen has saved first, revert before editing again. Correct invalid fields before applying. Storage errors leave the draft open. On desktop, keep a supported display change within 15 seconds or the old mode returns. Browser games cannot change monitors. Project Settings edits the project layer through editor history. The running game writes the profile only.
+
+## Show captions without sound
+
+In Signal Station, mute the audio. Enable sound captions and leave speech subtitles off. Press P, move the fuse from Rack to Panel and resume to see the latch cue. Enable subtitles and change the language to hear or read the station identification. Both cues come from gameplay, including when Web Audio is blocked.
+
+Set subtitle size, alignment, line count, speaker name, ink, background and opacity in the profile. Increase text size separately from UI scale. Use high contrast for a stronger outline. Reduce flashing keeps button highlights steady. Reduced motion limits panel and press animation. Screen shake has its own strength.
+
+The semantic view reports visible roles, labels, states, actions and bounds in reading order for a player. A modal hides the background. A speech provider can announce focus, confirmations and notices. Private text stays out of announcements. Without a provider the game still accepts input.

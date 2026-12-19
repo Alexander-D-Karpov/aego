@@ -3821,6 +3821,9 @@ messages version=1 lang=en {
   msg "editor.gameui.contrast" {
     text="High contrast"
   }
+  msg "editor.gameui.controls" {
+    text="Remap controls"
+  }
   msg "editor.gameui.copy_screen" {
     text="Save screen as…"
   }
@@ -4195,6 +4198,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.preview_issues" {
     text="Preview issues"
+  }
+  msg "editor.gameui.profile" {
+    text="Player settings"
   }
   msg "editor.gameui.properties" {
     text="Properties"
@@ -6808,6 +6814,18 @@ messages version=1 lang=en {
   msg "editor.projectsettings.player_setting" {
     text="player setting {id}"
   }
+  msg "editor.projectsettings.profile_newer" {
+    text="This profile needs a newer version."
+  }
+  msg "editor.projectsettings.profile_override" {
+    text="A session override is active."
+  }
+  msg "editor.projectsettings.profile_unregistered" {
+    text="The module is unavailable."
+  }
+  msg "editor.projectsettings.profile_unsupported" {
+    text="Unavailable on this device or in the current mode."
+  }
   msg "editor.projectsettings.project_aego_changed_while_project" {
     text="project.aego changed while Project Settings has unapplied changes: Apply overwrites it, Revert loads it"
   }
@@ -8609,14 +8627,47 @@ messages version=1 lang=en {
   msg "launcher.workspace_not_saved" {
     text="The project was created, but its workspace was not saved: {error}"
   }
+  msg "settings.add_binding" {
+    text="Add binding"
+  }
+  msg "settings.all" {
+    text="All categories"
+  }
   msg "settings.apply" {
     text="Apply"
+  }
+  msg "settings.cancel" {
+    text="Cancel"
+  }
+  msg "settings.capture" {
+    text="Release, then press a control. Esc or Pad Back cancels."
+  }
+  msg "settings.checked" {
+    text="On"
+  }
+  msg "settings.chord" {
+    text="Chord"
   }
   msg "settings.close" {
     text="Close"
   }
+  msg "settings.confirm_reset" {
+    text="Reset?"
+  }
+  msg "settings.confirmed" {
+    text="Confirmed"
+  }
+  msg "settings.conflict" {
+    text="Already used by"
+  }
   msg "settings.defaults" {
     text="Defaults"
+  }
+  msg "settings.directions" {
+    text="Directions"
+  }
+  msg "settings.field" {
+    text="Reset field"
   }
   msg "settings.keep" {
     text="Keep"
@@ -8639,6 +8690,15 @@ messages version=1 lang=en {
   msg "settings.press_a_key" {
     text="Press a key…"
   }
+  msg "settings.rebind" {
+    text="Rebind"
+  }
+  msg "settings.replace" {
+    text="Replace"
+  }
+  msg "settings.reset_all" {
+    text="Reset all"
+  }
   msg "settings.reset_to" {
     text="Reset to {value}"
   }
@@ -8648,7 +8708,28 @@ messages version=1 lang=en {
   msg "settings.revert" {
     text="Revert"
   }
+  msg "settings.search" {
+    text="Search settings"
+  }
+  msg "settings.section" {
+    text="Reset section"
+  }
+  msg "settings.single" {
+    text="Button, axis or stick"
+  }
+  msg "settings.stale" {
+    text="The profile changed. Revert to reload."
+  }
+  msg "settings.swap" {
+    text="Swap"
+  }
   msg "settings.title" {
     text="Settings"
+  }
+  msg "settings.unchecked" {
+    text="Off"
+  }
+  msg "settings.unsaved" {
+    text="Changes pending"
   }
 }

@@ -33,6 +33,9 @@ type controlKey struct {
 }
 
 type uiKey struct {
+	preferences     target
+	profilePlayer   int
+	cues            []timedCue
 	issued, applied uint64
 	roots           []screenKey
 	pending         []command
@@ -58,6 +61,15 @@ func (h *Host) Capture(reuse rewind.Key) rewind.Key {
 	}
 	k.issued, k.applied = h.issued, h.applied
 	k.bytes = int(unsafe.Sizeof(*k))
+	k.preferences = target{}
+	if h.PreferencesOpen() {
+		k.preferences = h.preferences.dialog
+		k.profilePlayer = h.preferences.player
+	}
+	k.cues = append(k.cues[:0], h.captions.queue...)
+	for _, q := range k.cues {
+		k.bytes += int(unsafe.Sizeof(q)) + q.bytes
+	}
 	for p := range h.inputs {
 		k.focus[p], k.dropdown[p] = h.inputs[p].focus, h.inputs[p].dropdown
 	}
@@ -128,6 +140,13 @@ func (h *Host) AfterRestore() {
 		return
 	}
 	defer func() { h.restoring = nil }()
+	h.StopSpeech()
+	if h.preferences != nil && h.preferences.capture != nil {
+		h.preferences.capture.Cancel()
+	}
+	h.preferences = nil
+	h.profileInput = nil
+	h.captions.queue = append(h.captions.queue[:0], k.cues...)
 	h.inputs = [4]playerState{}
 	h.replayError = nil
 	h.issued, h.applied = k.issued, k.applied
@@ -216,8 +235,12 @@ func (h *Host) AfterRestore() {
 		h.flushModel(s)
 		s.layoutDirty = true
 	}
+	if d := remap(k.preferences); !d.slot.IsZero() {
+		h.openPreferences(d, k.profilePlayer, slot{})
+	}
 	for p := range h.inputs {
 		h.inputs[p].focus = remap(k.focus[p])
+		h.said[p] = h.inputs[p].focus
 		h.inputs[p].dropdown = remap(k.dropdown[p])
 	}
 	for _, c := range k.pending {

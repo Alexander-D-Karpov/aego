@@ -302,3 +302,86 @@ func (s *Store) LoadProfile(data []byte, name string) error {
 	}
 	return nil
 }
+
+func (s *Store) EditText(k Key, v schema.Value) string {
+	e := s.at(k)
+	if e == nil {
+		return ""
+	}
+	if e.d.Kind == schema.KindString {
+		return v.S
+	}
+	return aetext.FormatValue(s.encode(e, v))
+}
+
+func (s *Store) ParseEntry(k Key, text string) (schema.Value, error) {
+	e := s.at(k)
+	if e == nil || len(text) > 64<<10 {
+		return schema.Value{}, bad("profile", "invalid input")
+	}
+	if e.d.Kind == schema.KindString {
+		return s.Check(k, schema.String(text))
+	}
+	a, err := aetext.ParseValue([]byte(text), e.d.ID)
+	if err != nil {
+		return schema.Value{}, err
+	}
+	if e.d.Kind == schema.KindInt64 && a.Kind != aetext.VInt {
+		return schema.Value{}, bad(e.d.ID, "expects an integer")
+	}
+	v, err := s.decode(e, a)
+	if err != nil {
+		return schema.Value{}, err
+	}
+	return s.Check(k, v)
+}
+
+// SwitchProfile stages migration and validation without mixing unknown sections or writing into the previous slot.
+func (s *Store) SwitchProfile(data []byte, name string, persist func([]byte) error) error {
+	if s.confirm != nil {
+		return bad("profile", "is awaiting display confirmation")
+	}
+	if s.dirty {
+		if err := s.Save(); err != nil {
+			return err
+		}
+	}
+	next := *s
+	next.list = append([]entry(nil), s.list...)
+	next.owners = make(map[string]*owner)
+	for n, o := range s.owners {
+		v := *o
+		v.userExtra = nil
+		v.newer = nil
+		next.owners[n] = &v
+	}
+	next.diags = nil
+	next.unknownUser = nil
+	next.readOnly = false
+	var keys []Key
+	for i := range next.list {
+		e := &next.list[i]
+		if e.d.Flags.Has(User) {
+			e.hasUser = false
+			e.user = schema.Value{}
+			e.recompute()
+			keys = append(keys, Key(i+1))
+		}
+	}
+	if err := next.LoadProfile(data, name); err != nil {
+		return err
+	}
+	return s.publish(keys, func() {
+		for _, k := range keys {
+			e, n := s.at(k), next.at(k)
+			e.user, e.hasUser = n.user, n.hasUser
+		}
+	}, func() error {
+		s.owners, s.readOnly, s.unknownUser = next.owners, next.readOnly, next.unknownUser
+		s.persist, s.dirty = persist, false
+		s.diags = append(s.diags, next.diags...)
+		s.rev = next.rev
+		s.revision++
+		return nil
+	})
+}

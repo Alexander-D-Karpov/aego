@@ -185,6 +185,7 @@ func (h *Host) show(from target, player int, id uidoc.ElementID) bool {
 	s.layoutDirty = true
 	if e.Kind == "notice" {
 		w.lifetime = max(1, e.Control.Delay)
+		h.announce(s.text(i), player, "notice")
 		return true
 	}
 	w.returnTo = from
@@ -242,6 +243,9 @@ func (h *Host) finishDismiss(t target, player int) {
 		h.flushModel(s)
 	}
 	s.modals = s.modals[:len(s.modals)-1]
+	if h.preferences != nil && h.preferences.dialog == t {
+		h.releasePreferences()
+	}
 	h.dirty = true
 	s.layoutDirty = true
 	h.layout(h.surface.Width, h.surface.Height)

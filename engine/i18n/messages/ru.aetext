@@ -105,6 +105,9 @@ messages version=1 lang=ru {
   msg "editor.gameui.contrast" {
     text="Высокий контраст"
   }
+  msg "editor.gameui.controls" {
+    text="Назначение кнопок"
+  }
   msg "editor.gameui.copy_screen" {
     text="Сохранить экран как…"
   }
@@ -479,6 +482,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.preview_issues" {
     text="Ошибки предпросмотра"
+  }
+  msg "editor.gameui.profile" {
+    text="Настройки игрока"
   }
   msg "editor.gameui.properties" {
     text="Свойства"
@@ -6565,14 +6571,47 @@ messages version=1 lang=ru {
   msg "launcher.workspace_not_saved" {
     text="Проект создан, но его раскладку не удалось сохранить: {error}"
   }
+  msg "settings.add_binding" {
+    text="Добавить привязку"
+  }
+  msg "settings.all" {
+    text="Все разделы"
+  }
   msg "settings.apply" {
     text="Применить"
+  }
+  msg "settings.cancel" {
+    text="Отмена"
+  }
+  msg "settings.capture" {
+    text="Отпустите кнопку и нажмите нужную. Esc или Back на геймпаде отменяет захват."
+  }
+  msg "settings.checked" {
+    text="Вкл."
+  }
+  msg "settings.chord" {
+    text="Аккорд"
   }
   msg "settings.close" {
     text="Закрыть"
   }
+  msg "settings.confirm_reset" {
+    text="Сбросить?"
+  }
+  msg "settings.confirmed" {
+    text="Подтверждено"
+  }
+  msg "settings.conflict" {
+    text="Уже используется"
+  }
   msg "settings.defaults" {
     text="По умолчанию"
+  }
+  msg "settings.directions" {
+    text="Направления"
+  }
+  msg "settings.field" {
+    text="Сбросить поле"
   }
   msg "settings.keep" {
     text="Оставить"
@@ -6586,14 +6625,29 @@ messages version=1 lang=ru {
   msg "settings.muted" {
     text="Звук выключен"
   }
+  msg "editor.projectsettings.profile_newer" {
+    text="Профилю нужна более новая версия."
+  }
   msg "settings.off" {
     text="Выкл."
   }
   msg "settings.on" {
     text="Вкл."
   }
+  msg "editor.projectsettings.profile_override" {
+    text="Действует временное значение сеанса."
+  }
   msg "settings.press_a_key" {
     text="Нажмите клавишу…"
+  }
+  msg "settings.rebind" {
+    text="Назначить"
+  }
+  msg "settings.replace" {
+    text="Заменить"
+  }
+  msg "settings.reset_all" {
+    text="Сбросить всё"
   }
   msg "settings.reset_to" {
     text="Сбросить на {value}"
@@ -6603,6 +6657,21 @@ messages version=1 lang=ru {
   }
   msg "settings.revert" {
     text="Отменить"
+  }
+  msg "settings.search" {
+    text="Поиск настройки"
+  }
+  msg "settings.section" {
+    text="Сбросить раздел"
+  }
+  msg "settings.single" {
+    text="Кнопка, ось или стик"
+  }
+  msg "settings.stale" {
+    text="Профиль изменён. Отмените правки, чтобы перечитать его."
+  }
+  msg "settings.swap" {
+    text="Обменять"
   }
   msg "settings.title" {
     text="Настройки"
@@ -7564,4 +7633,16 @@ messages version=1 lang=ru {
   msg "editor.tiles.weight" { text="Вес выбора" }
   msg "editor.tiles.tags" { text="Теги через запятую" }
   msg "editor.tiles.tag_limit" { text="У тайла может быть до 64 тегов." }
+  msg "settings.unchecked" {
+    text="Выкл."
+  }
+  msg "editor.projectsettings.profile_unregistered" {
+    text="Модуль недоступен."
+  }
+  msg "settings.unsaved" {
+    text="Изменения ожидают применения"
+  }
+  msg "editor.projectsettings.profile_unsupported" {
+    text="Недоступно на этом устройстве или в текущем режиме."
+  }
 }

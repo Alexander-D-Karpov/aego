@@ -142,7 +142,13 @@ func (h *Host) measureRun(s *screen, i int, width float32, state *textRun, conte
 	if (e.Appearance.Wrap || limit > 0 || e.Kind == "textInput" && e.Control.Multiline) && width >= 0 {
 		req.Width = max(1, width-pad.Left-pad.Right)
 	}
-	if state.run != req {
+	return h.typeset(state, req, st, limit, s.revision, &s.err)
+}
+func (h *Host) typeset(state *textRun, req shaped.Request, st uidoc.Style, limit int, revision uint32, issue *error) mathx.Vec2 {
+	pad := st.Inset
+	content := req.Text
+	if state.run != req || state.lines != limit || state.fontRevision != revision {
+		state.lines, state.fontRevision = limit, revision
 		state.run = req
 		state.truncated = false
 		state.layout = nil
@@ -152,7 +158,7 @@ func (h *Host) measureRun(s *screen, i int, width float32, state *textRun, conte
 			if font.IsZero() {
 				font = h.lang.faces[0]
 			}
-			family, err := h.fonts.resolve(src, font, h.lang.faces, s.revision)
+			family, err := h.fonts.resolve(src, font, h.lang.faces, revision)
 			if err == nil {
 				var result shaped.Layout
 				result, err = h.fonts.shaper.Layout(family, req)
@@ -175,7 +181,7 @@ func (h *Host) measureRun(s *screen, i int, width float32, state *textRun, conte
 				}
 			}
 			if err != nil {
-				s.err = err
+				*issue = err
 			}
 		}
 		if state.layout == nil {

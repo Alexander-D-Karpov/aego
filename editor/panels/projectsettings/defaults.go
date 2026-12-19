@@ -147,7 +147,7 @@ func (p *Panel) drawRegistry(ui *core.Context) bool {
 	owner, shown := "", 0
 	st.Each(func(k es.Key, d *es.Desc) {
 		label := d.Text()
-		if q != "" && !strings.Contains(strings.ToLower(d.ID), q) && !strings.Contains(strings.ToLower(label), q) && !strings.Contains(strings.ToLower(d.Category), q) {
+		if !d.Matches(q, "") {
 			return
 		}
 		if d.Owner != owner {
@@ -200,7 +200,14 @@ func (p *Panel) drawRegistry(ui *core.Context) bool {
 			ui.RoundRect(badge, th.Radius.Button, bg)
 		}
 		ui.TextIn(badge, src.String(), sourceColor(th, src), core.AlignCenter)
-		widgets.Tooltip(ui, id, d.ID)
+		hint := d.ID + " · " + i18n.Tr("editor.projectsettings.tab_defaults", "Defaults") + " " + st.FormatValue(k, d.Default)
+		if help := d.Help(); help != "" {
+			hint += "\n" + help
+		}
+		if why := st.DisabledReason(k, ""); why != "" {
+			hint += "\n" + why
+		}
+		widgets.Tooltip(ui, id, hint)
 	})
 	if shown == 0 {
 		widgets.LabelDim(ui, i18n.Tr("editor.projectsettings.no_setting_matches", "No setting matches"))

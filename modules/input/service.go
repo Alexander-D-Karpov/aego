@@ -94,6 +94,7 @@ type Service struct {
 	systemBlocked bool
 	base          Config
 	cfg           Config
+	seats         [MaxPlayers][]Action
 	acts          map[string]int
 	ctxs          map[string]int
 	ctxActs       [][]int
@@ -165,7 +166,7 @@ func (s *Service) build() {
 		}
 		s.look.invX, s.look.invY = st.Bool(s.keys.InvertX), st.Bool(s.keys.InvertY)
 		for i := range s.cfg.Actions {
-			s.userBindings(&s.cfg.Actions[i])
+			s.userBindings(0, &s.cfg.Actions[i])
 		}
 	}
 	s.acts = make(map[string]int, len(c.Actions))
@@ -183,6 +184,12 @@ func (s *Service) build() {
 		}
 	}
 	s.players = max(c.Players, 1)
+	for p := 1; p < s.players; p++ {
+		s.seats[p] = slices.Clone(s.base.Actions)
+		for i := range s.seats[p] {
+			s.userBindings(p, &s.seats[p][i])
+		}
+	}
 	if n := s.players * len(c.Actions); len(s.states) != n {
 		s.states = make([]state, n)
 		for i := range s.states {
@@ -198,6 +205,12 @@ func (s *Service) build() {
 	}
 }
 
+func (s *Service) action(p, ai int) *Action {
+	if p == 0 {
+		return &s.cfg.Actions[ai]
+	}
+	return &s.seats[p][ai]
+}
 func (s *Service) Config() *Config {
 	return &s.cfg
 }
@@ -354,11 +367,11 @@ func (s *Service) evalPlayer(p int, in *raw.State, router inputactions.Router) {
 			}
 			st.visit = s.frame
 			st.via = int8(ci + 1)
-			s.evalAction(st, &s.cfg.Actions[ai], &r)
+			s.evalAction(st, s.action(p, ai), &r)
 		}
 		if s.cfg.Contexts[ci].Consume {
 			for _, ai := range s.ctxActs[ci] {
-				s.mask.take(&s.cfg.Actions[ai], r.pads, int8(ci+1))
+				s.mask.take(s.action(p, ai), r.pads, int8(ci+1))
 			}
 		}
 	}
@@ -678,7 +691,7 @@ func (s *Service) slot(p int, name string) (*state, *Action) {
 	if !ok || p < 0 || p >= s.players {
 		return nil, nil
 	}
-	return &s.states[p*len(s.cfg.Actions)+ai], &s.cfg.Actions[ai]
+	return &s.states[p*len(s.cfg.Actions)+ai], s.action(p, ai)
 }
 
 func (s *Service) PressedP(p int, name string) bool {
@@ -834,7 +847,7 @@ func (s *Service) Each(p int, fn func(Info)) {
 	}
 	n := len(s.cfg.Actions)
 	for ai := range s.cfg.Actions {
-		a := &s.cfg.Actions[ai]
+		a := s.action(p, ai)
 		st := &s.states[p*n+ai]
 		info := Info{Name: a.Name, Kind: a.Kind, Active: st.active, Down: st.down, Value: st.value, Glyph: s.GlyphP(p, a.Name)}
 		if st.via > 0 {

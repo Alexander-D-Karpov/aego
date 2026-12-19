@@ -91,6 +91,7 @@ func (presentationSystem) Run(c *engine.Context) {
 }
 
 func (h *Host) present(real, game float32) {
+	h.advanceCaptions(real, game)
 	real = min(.1, max(0, real))
 	for n := 0; n < len(h.order); n++ {
 		key := h.order[n]
@@ -156,4 +157,5 @@ func (h *Host) present(real, game float32) {
 	}
 	h.sortScreens()
 	h.layout(h.surface.Width, h.surface.Height)
+	h.speakFocus()
 }

@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"strings"
 
+	access "aego/contracts/accessibility"
 	"aego/engine"
 	"aego/engine/module"
 	"aego/engine/settings"
@@ -55,6 +56,7 @@ func enum(name, label string, v int) settings.Choice {
 }
 
 func (m *Module) Register(r *module.Registry) error {
+	r.Provide(access.ScaleKind, KeyUIScale)
 	both := settings.User | settings.Project
 	r.Setting(settings.Desc{
 		ID: KeyMode, Kind: schema.KindEnum, Default: schema.Enum(int64(platform.Windowed)),
@@ -68,7 +70,7 @@ func (m *Module) Register(r *module.Registry) error {
 	})
 	r.Setting(settings.Desc{
 		ID: KeyMonitor, Kind: schema.KindInt64, Title: "Monitor", Category: settings.CategoryDisplay, Order: 20,
-		Flags: both | settings.Confirm, ChoicesWhen: m.monitors, Apply: m.applyWindow,
+		Flags: both | settings.Confirm, ChoicesWhen: m.monitors, EnabledWhen: func(*settings.Store) bool { return !m.live || m.disp != nil && len(m.disp.Displays()) > 0 }, Doc: "Monitor selection requires a desktop window and an available display.", Apply: m.applyWindow,
 	})
 	r.Setting(settings.Desc{
 		ID: KeyResolution, Kind: schema.KindString, Title: "Resolution", Category: settings.CategoryDisplay, Order: 30,

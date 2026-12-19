@@ -165,6 +165,13 @@ func (s *State) PadConnected(i int) bool {
 	return i >= 0 && i < MaxPads && s.pads[i].on
 }
 
+// PadIdentity changes on reconnection and is never a persistent player ID.
+func (s *State) PadIdentity(i int) uint32 {
+	if s.PadConnected(i) {
+		return s.pads[i].id
+	}
+	return 0
+}
 func (s *State) PadName(i int) string {
 	if !s.PadConnected(i) {
 		return ""

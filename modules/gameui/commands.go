@@ -43,6 +43,7 @@ func (h *Host) commit(s *screen, t target, ev UIEvent, expected uint64) bool {
 	}
 	ev.Kind = Commit
 	h.emit(t, ev)
+	h.announceControl(t, ev.Player, "confirm")
 	_, ok := h.resolve(t)
 	return ok
 }

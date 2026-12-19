@@ -638,6 +638,37 @@
           }
         }
       }
+    },
+    {
+      "ID": "14f10000000000000000000000000071",
+      "Domain": "station",
+      "Name": "latch",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "[Latch clicks on the left]"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "[Слева щёлкнула защёлка]"
+          }
+        },
+        "ar": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "[نقرة على اليسار]"
+          }
+        }
+      }
     }
   ],
   "Media": [

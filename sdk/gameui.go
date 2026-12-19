@@ -1,18 +1,24 @@
 package sdk
 
 import (
+	"aego/contracts/accessibility"
 	"aego/modules/gameui"
 )
 
 type (
-	GameUI        = gameui.Host
-	UIRoot        = gameui.UIRoot
-	UIElement     = gameui.ElementRef
-	UIEvent       = gameui.UIEvent
-	UIEventKind   = gameui.EventKind
-	UIEventPhase  = gameui.EventPhase
-	UIChoice      = gameui.Choice
-	UIElementInfo = gameui.ElementInfo
+	GameUI         = gameui.Host
+	UICaption      = gameui.Caption
+	UICaptionStyle = gameui.CaptionStyle
+	UISemanticNode = gameui.SemanticNode
+	UISpeech       = accessibility.Speech
+	UIAnnouncement = accessibility.Announcement
+	UIRoot         = gameui.UIRoot
+	UIElement      = gameui.ElementRef
+	UIEvent        = gameui.UIEvent
+	UIEventKind    = gameui.EventKind
+	UIEventPhase   = gameui.EventPhase
+	UIChoice       = gameui.Choice
+	UIElementInfo  = gameui.ElementInfo
 )
 
 const (

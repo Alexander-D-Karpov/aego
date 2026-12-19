@@ -1,6 +1,7 @@
 package editor
 
 import (
+	_ "embed"
 	"fmt"
 	"path"
 	"slices"
@@ -13,6 +14,12 @@ import (
 	"aego/engine/i18n"
 	"aego/format/uidoc"
 )
+
+//go:embed templates/profile.aeui
+var preferences []byte
+
+//go:embed templates/controls.aeui
+var controls []byte
 
 func starter() ([]byte, error) {
 	root, button := ids.NewNodeID(), ids.NewNodeID()
@@ -45,6 +52,7 @@ func registerCreate(r *ext.Registry) error {
 		i18n.Tr("editor.gameui.pause", "Pause menu"),
 		i18n.Tr("editor.gameui.settings", "Volume controls"),
 		i18n.Tr("editor.gameui.confirm", "Confirmation dialog"),
+		i18n.Tr("editor.gameui.profile", "Player settings"), i18n.Tr("editor.gameui.controls", "Remap controls"),
 	}
 	ask := func(dir string) error {
 		docs, pl := ed.Docs, ed.Pipeline
@@ -84,6 +92,21 @@ func registerCreate(r *ext.Registry) error {
 func screenPreset(preset int) ([]byte, error) {
 	if preset == 0 {
 		return starter()
+	}
+	if preset == 6 || preset == 7 {
+		data := preferences
+		if preset == 7 {
+			data = controls
+		}
+		doc, err := uidoc.Parse(data, "preferences.aeui")
+		if err != nil {
+			return nil, err
+		}
+		doc, err = doc.Instantiate()
+		if err != nil {
+			return nil, err
+		}
+		return doc.Text(), nil
 	}
 	if preset < 1 || preset > 5 {
 		return nil, fmt.Errorf("invalid screen preset")

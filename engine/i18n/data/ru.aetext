@@ -1352,6 +1352,9 @@ messages version=1 lang=ru {
   msg "api.aego/tween.Tween.Unscaled" {
     text="Выполняет твин в реальном времени, в том числе пока игра на паузе."
   }
+  msg "api.aego/ui.ClearCaption" {
+    text="ClearCaption убирает видимую или отложенную подпись с этим ID."
+  }
   msg "api.aego/ui.CountText" {
     text="CountText выбирает форму по целому количеству и подставляет его в именованный параметр."
   }
@@ -1372,6 +1375,12 @@ messages version=1 lang=ru {
   }
   msg "api.aego/ui.SetLanguage" {
     text="SetLanguage выбирает язык или auto для данного мира. Для сохранения выбора используйте настройку языка."
+  }
+  msg "api.aego/ui.SoundCaption" {
+    text="SoundCaption показывает локализованное описание звука независимо от воспроизведения и громкости."
+  }
+  msg "api.aego/ui.Subtitle" {
+    text="Subtitle выводит перевод реплики по игровому времени. При нулевой длительности уберите реплику вручную. Для общего экрана укажите игрока −1."
   }
   msg "api.aego/ui.Translate" {
     text="Translate получает строку по ключу домен.имя или домен.имя@контекст. Если перевод отсутствует, виден ключ в квадратных скобках."
@@ -5611,6 +5620,12 @@ messages version=1 lang=ru {
   msg "setting.accessibility.highContrast" {
     text="Высокий контраст"
   }
+  msg "setting.accessibility.reduceFlashing" {
+    text="Уменьшить мигание"
+  }
+  msg "setting.accessibility.reduceFlashing.doc" {
+    text="При нажатии подсветка остаётся ровной."
+  }
   msg "setting.accessibility.reducedMotion" {
     text="Меньше движения"
   }
@@ -5623,8 +5638,50 @@ messages version=1 lang=ru {
   msg "setting.accessibility.screenShake.doc" {
     text="Масштаб тряски камеры; 0 выключает её."
   }
+  msg "setting.accessibility.showSpeaker" {
+    text="Имя говорящего"
+  }
+  msg "setting.accessibility.soundCaptions" {
+    text="Подписи звуков"
+  }
+  msg "setting.accessibility.soundCaptions.doc" {
+    text="Показывать важные звуки даже при отключённом аудио."
+  }
+  msg "setting.accessibility.subtitleAlignment" {
+    text="Выравнивание субтитров"
+  }
+  msg "setting.accessibility.subtitleAlignment.center" {
+    text="По центру"
+  }
+  msg "setting.accessibility.subtitleAlignment.end" {
+    text="В конце строки"
+  }
+  msg "setting.accessibility.subtitleAlignment.start" {
+    text="В начале строки"
+  }
+  msg "setting.accessibility.subtitleBackground" {
+    text="Фон субтитров"
+  }
+  msg "setting.accessibility.subtitleColor" {
+    text="Цвет субтитров"
+  }
+  msg "setting.accessibility.subtitleLines" {
+    text="Максимум строк субтитров"
+  }
+  msg "setting.accessibility.subtitleOpacity" {
+    text="Непрозрачность фона"
+  }
+  msg "setting.accessibility.subtitleSize" {
+    text="Размер субтитров"
+  }
   msg "setting.accessibility.subtitles" {
     text="Субтитры"
+  }
+  msg "setting.accessibility.textScale" {
+    text="Размер текста"
+  }
+  msg "setting.accessibility.textScale.doc" {
+    text="Меняет размер текста независимо от масштаба интерфейса."
   }
   msg "setting.audio.bufferSize" {
     text="Аудиобуфер"
@@ -5787,6 +5844,9 @@ messages version=1 lang=ru {
   }
   msg "setting.display.window.monitor" {
     text="Монитор"
+  }
+  msg "setting.display.window.monitor.doc" {
+    text="Выбор монитора доступен в настольном окне при наличии подключённого экрана."
   }
   msg "setting.display.window.resolution" {
     text="Разрешение"

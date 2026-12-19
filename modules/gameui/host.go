@@ -16,6 +16,7 @@ import (
 	"aego/engine/settings"
 	"aego/format/uidoc"
 	"aego/platform"
+	raw "aego/platform/input"
 	"aego/render/text/shaped"
 	"aego/scene"
 	"aego/script/vm"
@@ -60,6 +61,8 @@ type widget struct {
 	scroll mathx.Vec2
 }
 type textRun struct {
+	lines         int
+	fontRevision  uint32
 	truncated     bool
 	layout        *shaped.Layout
 	run           shaped.Request
@@ -97,9 +100,13 @@ type playerState struct {
 }
 
 type Host struct {
-	trace      *traceBuffer
-	restoring  *uiKey
-	generation uint64
+	accessState
+	captions     captions
+	preferences  *preferences
+	profileInput *raw.State
+	trace        *traceBuffer
+	restoring    *uiKey
+	generation   uint64
 	events
 	commandEvent           scriptevents.EventID
 	issued, applied        uint64
@@ -140,6 +147,9 @@ type Host struct {
 }
 
 func (h *Host) close() {
+	h.releasePreferences()
+	h.StopSpeech()
+	h.captions = captions{}
 	if h.lang.unsubscribe != nil {
 		h.lang.unsubscribe()
 	}
@@ -164,6 +174,7 @@ func (h *Host) BeginInput(surface inputactions.Surface) {
 	if h.scene == nil {
 		return
 	}
+	h.syncAccess()
 	h.assets = h.scene.Resolver()
 	if h.surface.Width != surface.Width || h.surface.Height != surface.Height || h.surface.Density != surface.Density || h.surface.LogicalW != surface.LogicalW || h.surface.LogicalH != surface.LogicalH {
 		for i := range h.inputs {
@@ -210,6 +221,7 @@ func (h *Host) BeginInput(surface inputactions.Surface) {
 	}
 	h.layout(surface.Width, surface.Height)
 	h.notifyLanguage()
+	h.refreshPreferences()
 }
 
 func (s *screen) priority() int {
@@ -445,6 +457,9 @@ func (h *Host) activate(t target, player int) {
 		return
 	}
 	ev := s.event(t.index, player, Applied)
+	if h.preferenceAction(t, ev) {
+		return
+	}
 	_, fixed := s.writeRevision(t.index)
 	if !fixed {
 		if !h.commit(s, t, ev, 0) || ev.Action == "" {

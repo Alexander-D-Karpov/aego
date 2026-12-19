@@ -162,7 +162,7 @@ func (drawSystem) Run(ctx *engine.Context) {
 	if v == nil {
 		return
 	}
-	if !v.open {
+	if !v.open || v.InDocument() {
 		return
 	}
 	if fr := frame.Of(ctx); fr != nil && fr.Renderer() != nil {

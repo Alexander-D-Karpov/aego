@@ -1400,6 +1400,9 @@ messages version=1 lang=en {
   msg "api.aego/ui.Attach" {
     text="Reads component and script bindings from a scene node. The default is the UI Root owner."
   }
+  msg "api.aego/ui.ClearCaption" {
+    text="Removes the pending or visible cue with this ID."
+  }
   msg "api.aego/ui.Close" {
     text="Hides the owning screen and invalidates its element handles."
   }
@@ -1453,6 +1456,12 @@ messages version=1 lang=en {
   }
   msg "api.aego/ui.Sort" {
     text="Orders choices by label and key while preserving the selected key."
+  }
+  msg "api.aego/ui.SoundCaption" {
+    text="Posts a localized description of a sound independently of audio playback, even while muted."
+  }
+  msg "api.aego/ui.Subtitle" {
+    text="Posts a localized game-time speech cue. Use a duration of zero for manual removal and player −1 for shared output."
   }
   msg "api.aego/ui.Translate" {
     text="Resolves domain.name or domain.name@context. Missing translations show the key in brackets."
@@ -6341,6 +6350,12 @@ messages version=1 lang=en {
   msg "setting.accessibility.highContrast" {
     text="High Contrast"
   }
+  msg "setting.accessibility.reduceFlashing" {
+    text="Reduce flashing"
+  }
+  msg "setting.accessibility.reduceFlashing.doc" {
+    text="Keep highlights steady while a control is pressed."
+  }
   msg "setting.accessibility.reducedMotion" {
     text="Reduce Motion"
   }
@@ -6353,8 +6368,50 @@ messages version=1 lang=en {
   msg "setting.accessibility.screenShake.doc" {
     text="Scales camera shake; 0 turns it off."
   }
+  msg "setting.accessibility.showSpeaker" {
+    text="Show speaker"
+  }
+  msg "setting.accessibility.soundCaptions" {
+    text="Sound captions"
+  }
+  msg "setting.accessibility.soundCaptions.doc" {
+    text="Show cues for important sounds even when audio is muted."
+  }
+  msg "setting.accessibility.subtitleAlignment" {
+    text="Subtitle alignment"
+  }
+  msg "setting.accessibility.subtitleAlignment.center" {
+    text="Center"
+  }
+  msg "setting.accessibility.subtitleAlignment.end" {
+    text="End"
+  }
+  msg "setting.accessibility.subtitleAlignment.start" {
+    text="Start"
+  }
+  msg "setting.accessibility.subtitleBackground" {
+    text="Subtitle background"
+  }
+  msg "setting.accessibility.subtitleColor" {
+    text="Subtitle text"
+  }
+  msg "setting.accessibility.subtitleLines" {
+    text="Maximum subtitle lines"
+  }
+  msg "setting.accessibility.subtitleOpacity" {
+    text="Background opacity"
+  }
+  msg "setting.accessibility.subtitleSize" {
+    text="Subtitle size"
+  }
   msg "setting.accessibility.subtitles" {
     text="Subtitles"
+  }
+  msg "setting.accessibility.textScale" {
+    text="Text size"
+  }
+  msg "setting.accessibility.textScale.doc" {
+    text="Scale text separately from interface geometry."
   }
   msg "setting.audio.bufferSize" {
     text="Audio Buffer"
@@ -6517,6 +6574,9 @@ messages version=1 lang=en {
   }
   msg "setting.display.window.monitor" {
     text="Monitor"
+  }
+  msg "setting.display.window.monitor.doc" {
+    text="Monitor selection requires a desktop window and an available display."
   }
   msg "setting.display.window.resolution" {
     text="Resolution"

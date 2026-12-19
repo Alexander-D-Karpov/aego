@@ -6,6 +6,7 @@ import (
 	"math"
 
 	"aego/asset"
+	access "aego/contracts/accessibility"
 	"aego/contracts/inputactions"
 	"aego/contracts/localization"
 	"aego/contracts/scriptevents"
@@ -52,6 +53,8 @@ func (r *UIRoot) validate() error {
 }
 
 type Module struct {
+	preferences                         access.Preferences
+	scaleKey                            string
 	action, commandEvent, languageEvent scriptevents.EventID
 	languages                           []string
 	languageKey                         string
@@ -60,6 +63,12 @@ type Module struct {
 
 func (m *Module) Init(ctx *module.InitContext) error {
 	m.settings = ctx.Settings
+	if v := ctx.Provided(access.ProfileKind); len(v) == 1 {
+		m.preferences, _ = v[0].Value.(access.Preferences)
+	}
+	if v := ctx.Provided(access.ScaleKind); len(v) == 1 {
+		m.scaleKey, _ = v[0].Value.(string)
+	}
 	if p := ctx.Provided(localization.PreferenceKind); len(p) == 1 {
 		m.languageKey, _ = p[0].Value.(string)
 	}
@@ -155,6 +164,8 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 		h.close()
 		return err
 	}
+	h.accessKeys, h.scaleKey = m.preferences, m.scaleKey
+	h.setupAccess()
 	ctx.World.SetService(ServiceID, h)
 	ctx.World.SetView(inputactions.RouterID, inputactions.Router(h))
 	return nil

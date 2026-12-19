@@ -13,13 +13,14 @@ type change struct {
 }
 
 type Tx struct {
-	s    *Store
-	list []change
-	done bool
+	s        *Store
+	list     []change
+	done     bool
+	revision uint64
 }
 
 func (s *Store) Begin() *Tx {
-	return &Tx{s: s}
+	return &Tx{s: s, revision: s.revision}
 }
 
 func (t *Tx) find(k Key) int {
@@ -90,18 +91,41 @@ func (t *Tx) Revert() {
 }
 
 func (t *Tx) Apply() error {
-	return t.apply(0)
+	return t.apply(0, false)
 }
 
 func (t *Tx) ApplyWithConfirm(seconds float64) error {
-	return t.apply(seconds)
+	return t.apply(seconds, false)
 }
 
-func (t *Tx) apply(confirm float64) error {
+// ApplyProfile is the optimistic, durable path for a player editing a snapshot.
+func (t *Tx) ApplyProfile() error {
+	if t.s.revision != t.revision {
+		return bad("profile", "changed during editing. Revert and try again")
+	}
+	if t.s.readOnly {
+		return bad("profile", "is read-only")
+	}
+	trial := float64(0)
+	for _, c := range t.list {
+		d := t.s.Desc(c.k)
+		if !d.Flags.Has(User) || t.s.owners[d.Owner].newer != nil {
+			return bad(d.ID, "is read-only")
+		}
+		if d.Flags.Has(Confirm) {
+			trial = DefaultConfirm
+		}
+	}
+	return t.apply(trial, true)
+}
+func (t *Tx) apply(confirm float64, durable bool) error {
 	s := t.s
 	if t.done || len(t.list) == 0 {
 		t.done = true
 		return nil
+	}
+	if s.confirm != nil {
+		return bad("profile", "is awaiting display confirmation")
 	}
 	t.done = true
 	t.expandPreset()
@@ -113,7 +137,8 @@ func (t *Tx) apply(confirm float64) error {
 		keys = append(keys, s.preset)
 	}
 	snap := s.snapshot(keys)
-	err := s.commit(keys, func() {
+	before := pending{deadline: s.now + confirm, snap: snap, dirty: s.dirty, restart: s.restart, durable: durable}
+	return s.publish(keys, func() {
 		for _, c := range t.list {
 			e := s.at(c.k)
 			if c.reset {
@@ -123,11 +148,14 @@ func (t *Tx) apply(confirm float64) error {
 			}
 		}
 		s.matchPreset(t)
+	}, func() error {
+		if confirm > 0 {
+			s.confirm = &before
+		} else if durable && s.dirty {
+			return s.Save()
+		}
+		return nil
 	})
-	if err == nil && confirm > 0 {
-		s.confirm = &pending{deadline: s.now + confirm, snap: snap}
-	}
-	return err
 }
 
 func (t *Tx) expandPreset() {

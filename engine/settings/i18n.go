@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"strings"
 	"sync"
 
 	"aego/engine/i18n"
@@ -41,11 +42,24 @@ func (d *Desc) TextIn(lang string) string {
 }
 
 // Help is the setting's description in the current language.
-func (d *Desc) Help() string {
+func (d *Desc) Matches(query, lang string) bool {
+	q := strings.ToLower(strings.TrimSpace(query))
+	if q == "" {
+		return true
+	}
+	for _, v := range []string{d.ID, d.Label(), d.Doc, d.Category, d.TextIn(lang), d.HelpIn(lang), CategoryIn(d.Category, lang)} {
+		if strings.Contains(strings.ToLower(v), q) {
+			return true
+		}
+	}
+	return false
+}
+func (d *Desc) Help() string { return d.HelpIn("") }
+func (d *Desc) HelpIn(lang string) string {
 	if d.Doc == "" {
 		return ""
 	}
-	return i18n.Lookup(keysOf(d).doc, d.Doc)
+	return (i18n.Text{Key: keysOf(d).doc, En: d.Doc}).In(lang)
 }
 
 // ChoiceText is a choice's label in the current language; a choice without a label shows its name.

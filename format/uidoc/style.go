@@ -385,7 +385,7 @@ func (p *Placement) Style(state State, trace Trace) Style {
 			a.Ink = mathx.Gray(.55)
 		}
 		if state&Pressed != 0 {
-			a.Ink, a.Fill = mathx.Gray(0), mathx.White
+			a.Ink, a.Fill, a.Focus = mathx.Gray(0), mathx.White, mathx.Gray(0)
 		}
 		a.BorderWidth = max(a.BorderWidth, 2)
 		if trace != nil {

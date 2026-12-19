@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"aego/contracts/inputactions"
 	"aego/engine/i18n"
 	"aego/format/locales"
 	"slices"
@@ -38,7 +39,10 @@ type View struct {
 	pauseToken        clock.PauseToken
 	cat               string
 	keys              []es.Key
-	draft             map[es.Key]schema.Value
+	draft             *es.Draft
+	search            string
+	defaultsPending   bool
+	screen            inputactions.SettingsScreen
 	scroll            float32
 	content           float32
 	note              string
@@ -46,29 +50,36 @@ type View struct {
 }
 
 func NewView(st *es.Store, w *engine.World) *View {
-	return &View{st: st, world: w, draft: map[es.Key]schema.Value{}, uiKey: st.Key(uiScaleKey)}
+	return &View{st: st, world: w, draft: st.Edit(), uiKey: st.Key(uiScaleKey)}
 }
 
 type menuKey struct {
+	document    bool
 	token       clock.PauseToken
 	openedFrame uint64
 }
 
-func (*menuKey) Size() int { return 16 }
+func (*menuKey) Size() int { return 24 }
 func (v *View) Capture(reuse rewind.Key) rewind.Key {
 	k, _ := reuse.(*menuKey)
 	if k == nil {
 		k = &menuKey{}
 	}
 	k.token, k.openedFrame = v.pauseToken, v.openedFrame
+	k.document = v.InDocument()
 	return k
 }
 func (v *View) Restore(key rewind.Key) {
 	k := key.(*menuKey)
 	v.pauseToken, v.openedFrame = k.token, k.openedFrame
 	v.open = k.token != 0
+	v.screen = nil
+	if k.document && v.open {
+		v.screen, _ = engine.ServiceOf[inputactions.SettingsScreen](v.world, inputactions.RouterID)
+	}
 	v.ed.Cancel()
-	clear(v.draft)
+	v.draft.Revert()
+	v.defaultsPending = false
 	v.note = ""
 	if v.open {
 		v.refresh()
@@ -98,6 +109,11 @@ func (v *View) Open() {
 			return
 		}
 	}
+	v.draft.Revert()
+	if router, ok := engine.ServiceOf[inputactions.SettingsScreen](v.world, inputactions.RouterID); ok && router.OpenPreferences() {
+		v.screen = router
+		return
+	}
 	if cats := v.cats(); v.cat == "" && len(cats) > 0 {
 		v.cat = cats[0]
 	}
@@ -109,8 +125,13 @@ func (v *View) Close() {
 		return
 	}
 	v.open = false
+	if v.screen != nil {
+		v.screen.ClosePreferences()
+		v.screen = nil
+	}
 	v.ed.Cancel()
-	clear(v.draft)
+	v.draft.Revert()
+	v.defaultsPending = false
 	v.note = ""
 	if t := v.world.Time; t != nil {
 		t.ReleasePause(v.pauseToken)
@@ -118,9 +139,17 @@ func (v *View) Close() {
 	}
 }
 
+func (v *View) InDocument() bool { return v.screen != nil && v.screen.PreferencesOpen() }
+
 func (v *View) Shortcut() string { return ActionToggle }
 
 func (v *View) HandleInput(in *raw.State, toggle bool) {
+	if v.screen != nil {
+		if toggle || !v.screen.PreferencesOpen() {
+			v.Close()
+		}
+		return
+	}
 	if v.ed.Capturing() {
 		return
 	}
@@ -158,7 +187,7 @@ func (v *View) cats() []string {
 func (v *View) refresh() {
 	v.keys = v.keys[:0]
 	v.st.Each(func(k es.Key, d *es.Desc) {
-		if v.shows(d, v.cat) {
+		if v.search == "" && v.shows(d, v.cat) || v.search != "" && d.Flags.Has(es.User) && d.Matches(v.search, v.ed.Language) {
 			v.keys = append(v.keys, k)
 		}
 	})
@@ -243,6 +272,9 @@ func (v *View) layout(size mathx.Vec2) {
 	pad := th.Padding * 2
 	head := mathx.Rect{X: r.X + pad, Y: r.Y + pad, W: r.W - 2*pad, H: th.RowHeight}
 	ui.Text(i18n.T("settings.title", "Settings").In(v.ed.Language), mathx.Vec2{X: head.X, Y: ui.TextY(head)}, th.Text)
+	if widgets.SearchField(ui, ui.ID("filter"), mathx.Rect{X: head.X + head.W*.43, Y: head.Y, W: head.W * .57, H: head.H}, &v.search) {
+		v.refresh()
+	}
 	tabs := mathx.Rect{X: head.X, Y: head.Y + head.H + th.Spacing*3, W: head.W, H: th.RowHeight}
 	tabs.H = v.tabs(ui, tabs)
 	foot := mathx.Rect{X: head.X, Y: r.Y + r.H - pad - th.RowHeight, W: head.W, H: th.RowHeight}
@@ -269,6 +301,7 @@ func (v *View) tabs(ui *core.Context, r mathx.Rect) float32 {
 		on := c == v.cat
 		if widgets.ToggleButton(ui, core.IDSeq(ui.ID("tab"), i), mathx.Rect{X: x, Y: y, W: w, H: r.H}, label, &on) && c != v.cat {
 			v.cat = c
+			v.search = ""
 			v.ed.Cancel()
 			v.refresh()
 		}
@@ -288,30 +321,35 @@ func (v *View) list(ui *core.Context, r mathx.Rect) {
 	ui.PushClip(r)
 	ui.PushCursor(core.Cursor{X: r.X, Y: r.Y - v.scroll, W: r.W - th.ScrollbarW, RowH: th.RowHeight, Pad: th.Padding, Space: th.Spacing + 2})
 	start := ui.Cursor().Y
-	value := func(k es.Key) schema.Value {
-		if val, ok := v.draft[k]; ok {
-			return val
-		}
-		return v.st.Value(k)
+	value := v.draft.Value
+	if len(v.keys) == 0 {
+		widgets.LabelDim(ui, i18n.T("editor.projectsettings.no_setting_matches", "No setting matches").In(v.ed.Language))
 	}
 	for _, k := range v.keys {
-		if settingsui.Paired(v.st, k) {
+		if v.search == "" && settingsui.Paired(v.st, k) {
 			continue
 		}
 		d := v.st.Desc(k)
 		ui.PushID(d.ID)
 		val := value(k)
-		if m := settingsui.Partner(v.st, k); m != 0 {
+		if m := settingsui.Partner(v.st, k); m != 0 && v.search == "" {
 			mv := value(m)
 			vc, mc := v.ed.Pair(ui, v.st, k, &val, m, &mv)
 			if vc {
-				v.draft[k] = val
+				v.set(k, val)
 			}
 			if mc {
-				v.draft[m] = mv
+				v.set(m, mv)
 			}
 		} else if v.ed.Field(ui, v.st, k, &val) {
-			v.draft[k] = val
+			v.set(k, val)
+		}
+		if v.search != "" {
+			label := d.ID + " · " + v.st.Source(k).String() + " " + v.st.Format(k) + " · " + i18n.T("settings.defaults", "Defaults").In(v.ed.Language) + " " + v.st.FormatValue(k, d.Default)
+			if why := v.st.DisabledReason(k, v.ed.Language); why != "" {
+				label += " · " + why
+			}
+			widgets.LabelDim(ui, label)
 		}
 		ui.PopID()
 	}
@@ -327,7 +365,10 @@ func (v *View) confirm(ui *core.Context, r mathx.Rect, left float64) {
 	bw := float32(90)
 	ui.Text(i18n.T("settings.keep_display", "Keep these display settings? Reverting in {n} s").In(v.ed.Language, i18n.Int("n", int64(left)+1)), mathx.Vec2{X: r.X, Y: ui.TextY(r)}, th.Warn)
 	if widgets.ButtonRect(ui, ui.ID("keep"), mathx.Rect{X: r.X + r.W - 2*bw - 4, Y: r.Y, W: bw, H: r.H}, i18n.T("settings.keep", "Keep").In(v.ed.Language)) {
-		v.st.Confirm()
+		if err := v.st.Keep(); err != nil {
+			v.note = err.Error()
+			v.draft.Revert()
+		}
 	}
 	if widgets.ButtonRect(ui, ui.ID("undo"), mathx.Rect{X: r.X + r.W - bw, Y: r.Y, W: bw, H: r.H}, i18n.T("settings.revert", "Revert").In(v.ed.Language)) {
 		_ = v.st.RevertPending()
@@ -348,16 +389,24 @@ func (v *View) footer(ui *core.Context, r mathx.Rect) {
 		v.Close()
 		return
 	}
-	if button("defaults", i18n.T("settings.defaults", "Defaults").In(v.ed.Language)) {
-		for _, k := range v.keys {
-			v.draft[k] = v.st.Base(k)
+	label := i18n.T("settings.defaults", "Defaults").In(v.ed.Language)
+	if v.defaultsPending {
+		label = i18n.T("settings.confirm_reset", "Reset?").In(v.ed.Language)
+	}
+	if button("defaults", label) {
+		if v.defaultsPending {
+			for _, k := range v.keys {
+				v.draft.Reset(k)
+			}
 		}
+		v.defaultsPending = !v.defaultsPending
 	}
 	if button("revert", i18n.T("settings.revert", "Revert").In(v.ed.Language)) {
-		clear(v.draft)
+		v.draft.Revert()
+		v.defaultsPending = false
 		v.note = ""
 	}
-	if button("apply", i18n.T("settings.apply", "Apply").In(v.ed.Language)) && len(v.draft) > 0 {
+	if button("apply", i18n.T("settings.apply", "Apply").In(v.ed.Language)) && v.draft.Dirty() {
 		v.apply()
 	}
 	if v.note != "" {
@@ -367,27 +416,17 @@ func (v *View) footer(ui *core.Context, r mathx.Rect) {
 	}
 }
 
+func (v *View) set(k es.Key, val schema.Value) {
+	if err := v.draft.Set(k, val); err != nil {
+		v.note = err.Error()
+	}
+}
 func (v *View) apply() {
-	tx := v.st.Begin()
-	confirm := false
-	for k, val := range v.draft {
-		if err := tx.Set(k, val); err != nil {
-			v.note = err.Error()
-			return
-		}
-		confirm = confirm || v.st.Desc(k).Flags.Has(es.Confirm)
-	}
-	var err error
-	if confirm {
-		err = tx.ApplyWithConfirm(es.DefaultConfirm)
-	} else {
-		err = tx.Apply()
-	}
-	if err != nil {
+	if err := v.draft.Apply(); err != nil {
 		v.note = err.Error()
 		return
 	}
-	clear(v.draft)
+	v.defaultsPending = false
 	v.note = ""
 	if v.st.NeedsRestart() {
 		v.note = i18n.T("settings.restart", "Some changes apply after a restart").In(v.ed.Language)

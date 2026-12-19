@@ -176,6 +176,39 @@ async function run(browser, name, fallback) {
     await editName(page);
     await page.touchscreen.tap(480,457);
     assert.ok(count(await capture("closed"),375,236,40,68,teal)>200, "return from settings");
+    if (!fallback) {
+        const press = async key => { await page.keyboard.press(key); await advance(page, 2); };
+        const saved = () => page.evaluate(() => Object.keys(localStorage).filter(k => k.endsWith("/profiles/default/settings.aetext")));
+        await canvas.focus();
+        await press("F10");
+        const profile = await capture("profile");
+        assert.ok(count(profile, 27, 420, 52, 74, teal) > 10, "profile must show the enabled camera effect");
+        await press("Tab");
+        await press("Enter");
+        for (let i = 0; i < 4; ++i) await press("Tab");
+        await page.evaluate(() => {
+            const original = Storage.prototype.setItem;
+            Storage.prototype.setItem = function (k, value) {
+                if (k.endsWith("/settings.aetext")) {
+                    Storage.prototype.setItem = original;
+                    throw new DOMException("Quota exhausted", "QuotaExceededError");
+                }
+                return original.call(this, k, value);
+            };
+        });
+        await press("Enter");
+        await capture("quota");
+        assert.deepEqual(await saved(), [], "failed write changed the profile");
+        await press("Enter");
+        assert.equal((await saved()).length, 1, "retry the retained draft");
+        await press("F10");
+        await page.reload();
+        await page.waitForFunction(() => globalThis.aegoGame?.frames() >= 10, null, { timeout: 60000 });
+        await canvas.focus();
+        await press("F10");
+        assert.equal(count(await capture("reopened"), 27, 420, 52, 74, teal), 0, "profile preference didn't survive restart");
+        await press("F10");
+    }
     for (const [width,height] of [[360,800],[800,360]]) {
         await page.setViewportSize({width,height});
         const frame = await capture(String(width));

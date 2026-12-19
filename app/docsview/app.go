@@ -155,10 +155,17 @@ func New(opt Options) (*App, error) {
 	a.e.SetService(loader.ServiceID, a.loader)
 	playmods.UseMemorySaves(a.e)
 	a.e.SetService(renderhost.ServiceID, a.renderer)
-	if err := a.man.Init(&module.InitContext{Engine: a.e, Assets: a.loader, Log: a.log, Editor: true, Sections: sections}); err != nil {
+	profile, err := a.man.NewSettings()
+	if err != nil {
 		a.Close()
 		return nil, err
 	}
+	if err := a.man.Init(&module.InitContext{Engine: a.e, Assets: a.loader, Log: a.log, Editor: true, Sections: sections, Settings: profile}); err != nil {
+		a.Close()
+		return nil, err
+	}
+	profile.Freeze()
+	profile.Start()
 	a.initUI()
 	a.scripts = &scriptHost{onComponentCall: a.events.methodCalled, reg: reg, types: a.types, man: a.man, log: a.log}
 	a.session = docsession.New(docsession.Options{
@@ -171,6 +178,12 @@ func New(opt Options) (*App, error) {
 		AfterStart: a.watchSignals,
 		BeforeStart: func() {
 			a.events.clear()
+			// The documentation runtime never mounts a player's on-disk profile.
+			if profile.Dirty() {
+				if err := profile.SwitchProfile(nil, "try", nil); err != nil {
+					a.log.With(log.Engine).Warn(err.Error())
+				}
+			}
 			// Each Try run owns its ephemeral saves. A worker from a previous run can finish without writing into the replacement scene's store.
 			playmods.UseMemorySaves(a.e)
 		},

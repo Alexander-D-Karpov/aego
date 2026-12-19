@@ -32,9 +32,15 @@ script Console {
             lang := "en"
             if ui.Language() == "en" { lang = "ru" }
             if ui.Language() == "ru" { lang = "ar" }
-            if ui.SetLanguage(lang) { audio.Play(StationVoice) }
+            if ui.SetLanguage(lang) {
+                ui.Subtitle("radio", "AEGO", "station.title", 3.0, -1)
+                audio.Play(StationVoice)
+            }
         }
-        if action == "move" { moves += 1 }
+        if action == "move" {
+            ui.SoundCaption("rack", "station.latch", 2.0, player)
+            moves += 1
+        }
         presses += 1
         if action == "left" {
             node.SetPosition(Vec2{-2, 0})

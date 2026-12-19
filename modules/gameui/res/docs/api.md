@@ -37,3 +37,25 @@ Open returns a reference to the configured root. Look up a unique descendant nam
 By default the owner supplies component and script fields. Attach chooses a different model node. SetText, SetNumber and SetFlag set typed parameters. ApplySettings takes true to submit the draft and false to discard it. See [Game screens](ref:game-screens) for binding fields.
 
 A command carries the placement ID, player, action, key or committed text, numeric value, check mark, sequence and fixed tick. Choose one handler for each effect. OnUIAction supplies the action and player. OnUICommand also supplies the typed values captured at confirmation. The sequence increases within a world.
+
+## Speech and sound captions
+
+In examples/ui-coop, set the script on the Console node. Enable both caption types in the profile. Reusing an ID replaces the previous cue. Use a duration in seconds or zero to keep the cue until ClearCaption. Player −1 is global. Players 0–3 target their own output.
+
+```aes check
+package demo
+
+import "aego/ui"
+
+script Captions {
+    func Ready() {
+        ui.Subtitle("radio", "AEGO", "station.title", 3.0, -1)
+        ui.SoundCaption("latch", "station.latch", 0.0, 0)
+    }
+    func CloseLatch() {
+        ui.ClearCaption("latch")
+    }
+}
+```
+
+In Go, pass sdk.UICaption to GameUI.ShowCaption. Start is a delay in seconds. Unscaled selects presentation time. Args holds translation parameters. Style can override size, colors, alignment, line count and speaker visibility. The queue keeps 32 cues ordered by descending Priority then ascending ID. Check CaptionDrops for overflow. ReserveCaptionHUD takes the fraction of the output height to keep clear at the bottom. ActiveCaption returns the current translated text. Semantics returns the visible tree. SetSpeech accepts a provider of Speak and Stop. Pass nil to detach it.

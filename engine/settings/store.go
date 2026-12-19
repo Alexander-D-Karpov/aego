@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -63,8 +64,9 @@ type saved struct {
 }
 
 type pending struct {
-	deadline float64
-	snap     []saved
+	deadline                float64
+	snap                    []saved
+	dirty, restart, durable bool
 }
 
 type Store struct {
@@ -87,6 +89,7 @@ type Store struct {
 	readOnly       bool
 	diags          []problems.Diagnostic
 	rev            uint64
+	revision       uint64
 	unknownUser    []*aetext.Node
 	unknownProject []*aetext.Node
 }
@@ -396,8 +399,15 @@ func (s *Store) check(e *entry, v schema.Value) (schema.Value, error) {
 	}
 	if d.Kind == schema.KindInt64 || d.Kind == schema.KindFloat64 {
 		f := numOf(n)
-		if (d.HasMin && f < d.Min) || (d.HasMax && f > d.Max) {
+		if math.IsNaN(f) || math.IsInf(f, 0) || (d.HasMin && f < d.Min) || (d.HasMax && f > d.Max) {
 			return v, bad(d.ID, "is out of range: "+strconv.FormatFloat(f, 'g', -1, 64))
+		}
+	}
+	if d.Kind == schema.KindVec2 || d.Kind == schema.KindColor {
+		for _, c := range [...]float32{n.V.X, n.V.Y, n.C.R, n.C.G, n.C.B, n.C.A} {
+			if !(c >= -math.MaxFloat32 && c <= math.MaxFloat32) {
+				return v, bad(d.ID, "requires finite components")
+			}
 		}
 	}
 	if d.Kind != schema.KindList {
@@ -463,37 +473,64 @@ func (s *Store) markDirty(snap []saved) {
 	}
 }
 
+func (s *Store) Revision() uint64 { return s.revision }
+
 func (s *Store) commit(keys []Key, mutate func()) error {
+	return s.publish(keys, mutate, nil)
+}
+
+func (s *Store) publish(keys []Key, mutate func(), finalize func() error) error {
 	snap := s.snapshot(keys)
+	dirty := s.dirty
+	rollback := func(applied []Key) {
+		s.restore(snap)
+		s.recompute(keys)
+		s.dirty = dirty
+		for _, b := range applied {
+			if be := s.at(b); be.d.Apply != nil {
+				_ = be.d.Apply(be.eff)
+			}
+		}
+	}
 	mutate()
 	changed := s.recompute(keys)
+	applied := changed
 	if !s.started {
-		s.markDirty(snap)
-		return nil
+		applied = nil
 	}
-	for i, k := range changed {
+	for i, k := range applied {
 		e := s.at(k)
 		if e.d.Apply == nil {
 			continue
 		}
 		if err := e.d.Apply(e.eff); err != nil {
-			s.restore(snap)
-			s.recompute(keys)
-			for _, b := range changed[:i+1] {
-				if be := s.at(b); be.d.Apply != nil {
-					_ = be.d.Apply(be.eff)
-				}
-			}
+			rollback(applied[:i+1])
 			s.report("CFG003", problems.Error, e.d.ID+" could not be applied: "+err.Error()+"; the previous settings are back", e.d.ID)
 			return bad(e.d.ID, "could not be applied: "+err.Error())
 		}
+	}
+	s.markDirty(snap)
+	if finalize != nil {
+		if err := finalize(); err != nil {
+			rollback(applied)
+			return err
+		}
+	}
+	for _, prev := range snap {
+		e := s.at(prev.k)
+		if e.hasUser != prev.hu || e.hasProject != prev.hp || e.hasSession != prev.hs || !Equal(prev.user, e.user) || !Equal(prev.project, e.project) || !Equal(prev.session, e.session) {
+			s.revision++
+			break
+		}
+	}
+	if !s.started {
+		return nil
 	}
 	for _, k := range changed {
 		if s.at(k).d.Flags.Has(Restart) {
 			s.restart = true
 		}
 	}
-	s.markDirty(snap)
 	s.notify(changed)
 	return nil
 }
@@ -595,8 +632,25 @@ func (s *Store) Pending() (float64, bool) {
 	return max(0, s.confirm.deadline-s.now), true
 }
 
-func (s *Store) Confirm() {
+func (s *Store) Confirm() { _ = s.Keep() }
+
+// Keep commits the display trial only after the profile has been written.
+func (s *Store) Keep() error {
+	p := s.confirm
+	if p == nil {
+		return nil
+	}
 	s.confirm = nil
+	if p.durable {
+		if err := s.Save(); err != nil {
+			s.confirm = p
+			if undo := s.RevertPending(); undo != nil {
+				return undo
+			}
+			return err
+		}
+	}
+	return nil
 }
 
 func (s *Store) RevertPending() error {
@@ -609,7 +663,18 @@ func (s *Store) RevertPending() error {
 	for i, x := range p.snap {
 		keys[i] = x.k
 	}
-	return s.commit(keys, func() { s.restore(p.snap) })
+	err := s.publish(keys, func() {
+		for _, x := range p.snap {
+			e := s.at(x.k)
+			e.user, e.hasUser = x.user, x.hu
+		}
+	}, func() error { s.dirty = p.dirty; return nil })
+	if err != nil {
+		s.confirm = p
+		return err
+	}
+	s.restart = p.restart
+	return nil
 }
 
 func (s *Store) NeedsRestart() bool {
@@ -625,7 +690,7 @@ func (s *Store) ReadOnly() bool {
 }
 
 func (s *Store) Save() error {
-	if s.persist == nil || s.readOnly {
+	if s.persist == nil || s.readOnly || s.confirm != nil {
 		return nil
 	}
 	if err := s.persist(s.EncodeProfile()); err != nil {

@@ -35,7 +35,7 @@ func (n *navigationFrame) Read(cmd inputactions.Navigation) inputactions.Signal 
 		return sig
 	}
 	if i, ok := n.s.acts[cmd.Name()]; ok {
-		a := &n.s.cfg.Actions[i]
+		a := n.s.action(n.p, i)
 		for j := range a.Bindings {
 			v, _, p, _ := n.s.binding(&a.Bindings[j], a, &n.r)
 			sig.Strength = max(sig.Strength, mathx.Abs(v.X))
@@ -74,7 +74,7 @@ func (n *navigationFrame) Take(cmd inputactions.Navigation) {
 		return
 	}
 	if i, ok := n.s.acts[cmd.Name()]; ok {
-		n.mask.take(&n.s.cfg.Actions[i], n.r.pads, -1)
+		n.mask.take(n.s.action(n.p, i), n.r.pads, -1)
 		return
 	}
 	d := inputactions.DefaultNavigation(cmd)
@@ -105,8 +105,8 @@ func (s *Service) routeSystem(in *raw.State) bool {
 	}
 	toggle := false
 	if index, ok := s.acts[m.Shortcut()]; ok {
-		action := &s.cfg.Actions[index]
 		for p := 0; p < s.players && !toggle; p++ {
+			action := s.action(p, index)
 			st := &s.states[p*len(s.cfg.Actions)+index]
 			if st.inj && st.injVal.Len() >= PressPoint && !st.down {
 				toggle = true
@@ -124,6 +124,11 @@ func (s *Service) routeSystem(in *raw.State) bool {
 	}
 	if open || toggle {
 		m.HandleInput(in, toggle)
+	}
+	if !toggle && open && m.Opened() {
+		if v, ok := m.(inputactions.MenuRouting); ok && v.InDocument() {
+			return false
+		}
 	}
 	return open || toggle || m.Opened()
 }

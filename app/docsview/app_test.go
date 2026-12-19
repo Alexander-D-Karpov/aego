@@ -9,7 +9,9 @@ import (
 	"testing"
 
 	"aego/app/playground"
+	"aego/contracts/inputactions"
 	"aego/core/mathx"
+	"aego/engine"
 	"aego/engine/docs"
 	"aego/engine/i18n"
 	"aego/modules/camera"
@@ -362,6 +364,45 @@ func TestUnloadDropsTryWorldAndRestartsSameScene(t *testing.T) {
 		}
 		if result := a.Call("reset", nil); result.Error == "" {
 			t.Fatal("Reset resurrected the unloaded document")
+		}
+	}
+}
+
+func TestStationTryProfileLifecycle(t *testing.T) {
+	p, err := playground.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry, ok := p.Docs().Get("gameui.UIRoot")
+	if !ok {
+		t.Fatal("missing example")
+	}
+	code, err := p.TryCode(entry.TryScript)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, err := json.Marshal(map[string]any{"scene": entry.Try, "select": entry.TrySelect, "code": code, "artifacts": entry.TryArtifacts})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := newHeadless(t)
+	if x := a.Call("load", req); x.Error != "" {
+		t.Fatal(x.Error)
+	}
+	for range 2 {
+		if err = a.Step(5); err != nil {
+			t.Fatal(err)
+		}
+		w := a.session.Controller().World()
+		view, ok := engine.ServiceOf[inputactions.SettingsScreen](w, inputactions.RouterID)
+		if !ok || view.PreferencesOpen() || !view.OpenPreferences() {
+			t.Fatal("profile could not be mounted", errorsOf(a))
+		}
+		if err = a.Step(2); err != nil || !view.PreferencesOpen() {
+			t.Fatal(err)
+		}
+		if err = a.session.Reset(); err != nil {
+			t.Fatal(err)
 		}
 	}
 }

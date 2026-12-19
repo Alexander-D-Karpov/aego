@@ -115,7 +115,7 @@ func TestScreenDocumentLifecycle(t *testing.T) {
 }
 
 func TestScreenPresets(t *testing.T) {
-	for i := range 6 {
+	for i := range 8 {
 		data, err := screenPreset(i)
 		if err != nil {
 			t.Fatal(i, err)

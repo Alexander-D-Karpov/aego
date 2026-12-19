@@ -77,6 +77,7 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 	s.SetRecorder(ctx.World.Recorder)
 	ctx.World.SetService(ServiceID, s)
 	ctx.World.SetView(inputactions.ReaderID, inputactions.Reader(s))
+	ctx.World.SetView(inputactions.BindingEditorID, inputactions.BindingEditor(s))
 	return nil
 }
 
@@ -89,6 +90,7 @@ func (m *Module) DetachWorld(ctx *module.AttachContext) {
 	}
 	ctx.World.RemoveService(ServiceID)
 	ctx.World.RemoveService(inputactions.ReaderID)
+	ctx.World.RemoveService(inputactions.BindingEditorID)
 }
 
 func Of(w *engine.World) *Service {

@@ -62,7 +62,7 @@ func (h *Host) layout(width, height int) {
 		if p := s.root.Player; p >= 0 && h.outputs[p].W > 0 {
 			out = uidoc.Fraction(physical, h.outputs[p])
 		}
-		v := s.template.Root.Viewport(display, out, s.root.Scale, textScale, h.safePadding)
+		v := s.template.Root.Viewport(display, out, s.root.Scale*h.interfaceScale(), textScale, h.safePadding)
 		if v.Scale <= 0 {
 			s.scale = 0
 			h.cancel(key)
@@ -93,7 +93,7 @@ type drawSystem struct{}
 
 func (drawSystem) Run(ctx *engine.Context) {
 	h := Of(ctx.World)
-	if h == nil || len(h.order) == 0 && h.cursor == nil && h.textDevice == nil {
+	if h == nil || len(h.order) == 0 && len(h.captions.queue) == 0 && h.cursor == nil && h.textDevice == nil {
 		return
 	}
 	fr := frame.Of(ctx)
@@ -106,7 +106,7 @@ func (drawSystem) Run(ctx *engine.Context) {
 		h.updateCursor(cursor)
 		defer h.syncTextInput(ctx.Engine.Window())
 	}
-	if len(h.order) == 0 {
+	if len(h.order) == 0 && len(h.captions.queue) == 0 {
 		return
 	}
 	h.layout(out.W, out.H)
@@ -119,17 +119,11 @@ func (drawSystem) Run(ctx *engine.Context) {
 	rnd := fr.Renderer()
 	font := rnd.UIFont()
 	h.prepare(ctx.Engine, rnd)
-	for _, key := range h.order {
-		s, _ := h.arena.Get(key)
-		if s.scale <= 0 {
-			continue
-		}
-		h.list.Reset()
-		h.paint(key, s)
+	flush := func(scale float32) {
 		if h.list.Empty() {
-			continue
+			return
 		}
-		sv := view.ScreenView(out.W, out.H, s.scale)
+		sv := view.ScreenView(out.W, out.H, scale)
 		sv.Target, sv.TargetW, sv.TargetH = out.Target, out.TargetW, out.TargetH
 		sv.DoClear = false
 		sv.Label = SystemDraw
@@ -140,6 +134,20 @@ func (drawSystem) Run(ctx *engine.Context) {
 		}
 		h.list.Flush(vf, font, white, 0)
 		vf.End()
+	}
+	for _, key := range h.order {
+		s, _ := h.arena.Get(key)
+		if s.scale <= 0 {
+			continue
+		}
+		h.list.Reset()
+		h.paint(key, s)
+		flush(s.scale)
+	}
+	if len(h.captions.queue) > 0 {
+		h.list.Reset()
+		h.paintCaptions(out.W, out.H)
+		flush(max(1, h.surface.Density))
 	}
 }
 
@@ -172,6 +180,16 @@ func (h *Host) state(key slot, s *screen, i int) uidoc.State {
 	return state
 }
 
+func (h *Host) paintStyle(s *screen, i int, state uidoc.State) uidoc.Style {
+	if h.noFlash {
+		state &^= uidoc.Hover | uidoc.Pressed
+	}
+	st := s.template.Items[i].Style(state, nil)
+	if hover := s.state[i].motion.hover; hover != nil && !h.noFlash && !h.contrast {
+		st.Fill = hover.tint
+	}
+	return st
+}
 func (h *Host) paint(key slot, s *screen) { h.paintSample(key, s, uidoc.ElementID{}, 0) }
 func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags uidoc.State) {
 	l := h.list
@@ -204,12 +222,9 @@ func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags ui
 			if flags != 0 && p.Key == sample {
 				state |= flags
 			}
-			st := p.Style(state, nil)
+			st := h.paintStyle(s, i, state)
 			mark := l.Mark()
 			m := &s.state[i].motion
-			if m.hover != nil {
-				st.Fill = m.hover.tint
-			}
 			box := w.Bounds
 			l.PushClip(w.Clip)
 			if st.Fill.A > 0 {
@@ -240,7 +255,7 @@ func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags ui
 				l.RectOutline(box, st.Focus, min(2, box.W/2, box.H/2))
 			}
 			l.PopClip()
-			if m.hover != nil && m.hover.press != 0 {
+			if m.hover != nil && m.hover.press != 0 && !h.reduced {
 				l.TransformSince(mark, box.Center(), mathx.Vec2{Y: m.hover.press}, 1-.035*m.hover.press, 1)
 			}
 		}

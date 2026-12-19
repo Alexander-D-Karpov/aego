@@ -3,6 +3,7 @@ package input
 import (
 	"errors"
 	"slices"
+	"strconv"
 
 	"aego/core/mathx"
 	"aego/engine/module"
@@ -28,6 +29,7 @@ type UserKeys struct {
 	InvertY     settings.Key
 	Deadzone    settings.Key
 	Bind        map[string]settings.Key
+	seats       [MaxPlayers]map[string]settings.Key
 }
 
 type look struct {
@@ -68,14 +70,23 @@ func (m *Module) registerSettings(ctx *module.InitContext) error {
 	m.keys.Deadzone = add(settings.Desc{ID: KeyDeadzone, Kind: schema.KindFloat64, Default: schema.Float64(float64(m.cfg.Deadzone)), Title: "Stick Dead Zone",
 		Category: cat, Order: 30, Flags: both, Min: 0, Max: 0.95, HasMin: true, HasMax: true, Step: 0.01})
 	m.keys.Bind = map[string]settings.Key{}
+	for p := 1; p < m.cfg.Players; p++ {
+		m.keys.seats[p] = map[string]settings.Key{}
+	}
 	for i := range m.cfg.Actions {
 		a := &m.cfg.Actions[i]
 		if a.Kind == Pointer || a.Kind == PointerDelta || !settings.ValidPath(a.Name) {
 			continue
 		}
 		if k := add(settings.Desc{ID: BindPrefix + a.Name, Kind: schema.KindList, Default: bindingList(a.Bindings), Title: a.Name,
-			Category: cat, Order: 100 + i, Flags: settings.User | settings.Controls}); k != 0 {
+			Category: cat, Order: 100 + i, Flags: settings.User | settings.Controls, Validate: validateBindings(a.Kind)}); k != 0 {
 			m.keys.Bind[a.Name] = k
+			for p := 1; p < m.cfg.Players; p++ {
+				key := add(settings.Desc{ID: seatID(p, a.Name), Kind: schema.KindList, Default: bindingList(a.Bindings), Title: "P" + strconv.Itoa(p+1) + " · " + a.Name, Category: cat, Order: 100 + p*len(m.cfg.Actions) + i, Flags: settings.User | settings.Controls, Validate: validateBindings(a.Kind)})
+				if key != 0 {
+					m.keys.seats[p][a.Name] = key
+				}
+			}
 		}
 	}
 	return errors.Join(all...)
@@ -147,9 +158,13 @@ func (s *Service) Close() {
 	}
 }
 
-func (s *Service) userBindings(a *Action) {
+func (s *Service) userBindings(p int, a *Action) {
 	st := s.keys.Store
-	k, ok := s.keys.Bind[a.Name]
+	keys := s.keys.Bind
+	if p > 0 && len(s.keys.seats[p]) > 0 {
+		keys = s.keys.seats[p]
+	}
+	k, ok := keys[a.Name]
 	if st == nil || !ok || st.Source(k) == settings.LayerDefault {
 		return
 	}

@@ -127,6 +127,7 @@ func (h *Host) SetLanguage(pref string) error {
 }
 
 func (h *Host) updateLanguage() {
+	h.StopSpeech()
 	h.lang.faces = h.lang.game.Fonts()
 	clear(h.tipRuns[:])
 	clear(h.dragRuns[:])

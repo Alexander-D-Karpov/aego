@@ -14,9 +14,11 @@ import (
 	"aego/core/mathx"
 	"aego/engine"
 	"aego/engine/i18n"
+	es "aego/engine/settings"
 	"aego/format/locales"
 	"aego/modules/gameui"
 	actions "aego/modules/input"
+	"aego/modules/settings"
 	"aego/platform"
 	"aego/platform/headless"
 	raw "aego/platform/input"
@@ -541,5 +543,73 @@ func TestGameUIScreenLocalizedMedia(t *testing.T) {
 	}
 	if host.Translate("station.title", nil).Text != "محطة الإشارة" {
 		t.Fatal("missing independent subtitle")
+	}
+}
+
+func TestGameUIScreenPreferences(t *testing.T) {
+	s := startStation(t)
+	ui := gameui.Of(s.world)
+	view := settings.Of(s.world)
+	if view == nil {
+		t.Fatal("missing settings.OpenView service")
+	}
+	s.key(raw.KeyF10)
+	check := func() {
+		if !view.Opened() || !ui.PreferencesOpen() || !view.InDocument() || s.world.Time.PauseCount() != 1 {
+			t.Fatalf("menu %v document %v owner %v pause count %d", view.Opened(), ui.PreferencesOpen(), view.InDocument(), s.world.Time.PauseCount())
+		}
+	}
+	check()
+	view.Open()
+	check()
+	st, ok := engine.ServiceOf[*es.Store](s.world, es.ServiceID)
+	if !ok {
+		t.Fatal("settings store unavailable")
+	}
+	var saved []byte
+	st.SetPersist(func(data []byte) error { saved = bytes.Clone(data); return nil })
+	target := func(action string) gameui.ElementRef {
+		t.Helper()
+		for _, x := range ui.Elements(s.root) {
+			if x.Action == "pref."+action {
+				return ui.Find(ui.Root(s.root), x.Placement.String())
+			}
+		}
+		t.Fatalf("missing field %s", action)
+		return 0
+	}
+	press := func(action string) {
+		t.Helper()
+		if !ui.RequestFocus(target(action), 0) {
+			t.Fatal("focus failed", action)
+		}
+		s.key(raw.KeyEnter)
+	}
+	press("search")
+	var text platform.Event
+	text.Kind = platform.EvTextInput
+	text.SetText("accessibility.highContrast")
+	s.step(text)
+	s.key(raw.KeyEnter)
+	check()
+	press("toggle")
+	if st.Bool(st.Key("accessibility.highContrast")) {
+		t.Fatal("unapplied setting leaked")
+	}
+	press("apply")
+	if !st.Bool(st.Key("accessibility.highContrast")) || !bytes.Contains(saved, []byte("highContrast")) {
+		t.Fatalf("could not save edit %s", saved)
+	}
+	s.key(raw.KeyEscape)
+	s.step()
+	if view.Opened() || ui.PreferencesOpen() || s.world.Time.PauseCount() != 0 {
+		t.Fatal("escape did not release system menu")
+	}
+	view.Open()
+	check()
+	view.Close()
+	s.step()
+	if ui.PreferencesOpen() || s.world.Time.PauseCount() != 0 {
+		t.Fatal("CloseView did not release modal")
 	}
 }

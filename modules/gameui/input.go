@@ -14,6 +14,9 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 	if uint(player) >= uint(len(h.inputs)) || in == nil {
 		return
 	}
+	if h.routePreferences(player, in, claims) {
+		return
+	}
 	p := &h.inputs[player]
 	if h.trace != nil {
 		h.trace.keyboard[player] = keyboard
@@ -249,7 +252,7 @@ func (h *Host) navigate(player int, cmd nav.Navigation, in *raw.State) bool {
 			if e.Control.Reverse {
 				d = -d
 			}
-			v := w.value + float32(d)*e.Control.Step
+			v := w.value + float32(d)*s.numeric(i).Step
 			if cmd == nav.Home {
 				v = s.numeric(i).Min
 			}

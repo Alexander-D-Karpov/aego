@@ -169,3 +169,22 @@ func (d *Document) ResetStyle(id ElementID, name string) (*Document, error) {
 	}
 	return d.Change(id, func(n *aetext.Node) { n.RemoveField(name) })
 }
+
+// Instantiate copies a document template into an independent set of stable element identities.
+func (d *Document) Instantiate() (*Document, error) {
+	n := d.Source()
+	table := make(map[ElementID]ElementID, len(d.Elements))
+	for _, e := range d.Elements {
+		table[e.ID] = ids.NewNodeID()
+	}
+	replace := func(_ string, v *aetext.Value, id ElementID) {
+		if next, ok := table[id]; ok {
+			v.Str = next.String()
+		}
+	}
+	visitRefs(n, replace)
+	for _, x := range n.Blocks {
+		visitRefs(x, replace)
+	}
+	return edited(n)
+}

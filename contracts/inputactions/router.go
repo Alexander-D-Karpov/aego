@@ -17,6 +17,14 @@ type SystemMenu interface {
 	HandleInput(*input.State, bool)
 }
 
+// SettingsScreen lets a retained modal take ownership of the system menu when mounted.
+type SettingsScreen interface {
+	OpenPreferences() bool
+	PreferencesOpen() bool
+	ClosePreferences()
+}
+type MenuRouting interface{ InDocument() bool }
+
 type Suspender interface{ SuspendInput() }
 
 const RouterID = "inputactions.router"

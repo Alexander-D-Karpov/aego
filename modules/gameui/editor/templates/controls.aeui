@@ -1,0 +1,29 @@
+ui version=1 {
+  size=[854, 580] responsive=true scaleMode=match matchHeight=0.6
+  root=node("14820000000000000000000000000024")
+  styles=[{kind=button fill=#203f5fff ink=#ffffffff border=#789dbdff borderWidth=1 focusColor=#ffcd64ff},{kind=button state=hover fill=#315675ff},{kind=label ink=#f5f9ffff}]
+  panel "Player profile" version=1 id=node("14820000000000000000000000000024") { children=[node("14820000000000000000000000000023")] }
+  dialog "controls" version=1 id=node("14820000000000000000000000000023") { action="pref.controls" flow=column align=stretch overflow=scroll gap=8 padding=[16,16,16,16] fill=#0d1b2bff children=[node("14820000000000000000000000000004"),node("14820000000000000000000000000005"),node("14820000000000000000000000000006"),node("14820000000000000000000000000007"),node("14820000000000000000000000000011"),node("14820000000000000000000000000015"),node("14820000000000000000000000000019"),node("14820000000000000000000000000022")] }
+  panel "Player profile" version=1 id=node("14820000000000000000000000000022") { flow=row align=stretch height=auto width=fill columnBelow=510 gap=8 children=[node("14820000000000000000000000000020"),node("14820000000000000000000000000021")] }
+  button "Revert" version=1 id=node("14820000000000000000000000000021") { action="pref.revert" text="Revert" width=fill height=auto min=[0,44] fontSize=16 wrapText=true  }
+  button "Apply" version=1 id=node("14820000000000000000000000000020") { action="pref.apply" text="Apply" width=fill height=auto min=[0,44] fontSize=16 wrapText=true  }
+  panel "Player profile" version=1 id=node("14820000000000000000000000000019") { flow=row align=stretch height=auto width=fill columnBelow=510 gap=8 children=[node("14820000000000000000000000000016"),node("14820000000000000000000000000017"),node("14820000000000000000000000000018")] }
+  button "Reset all" version=1 id=node("14820000000000000000000000000018") { action="pref.defaults" text="Reset all" width=fill height=auto min=[0,44] fontSize=16 wrapText=true  }
+  button "Reset section" version=1 id=node("14820000000000000000000000000017") { action="pref.section" text="Reset section" width=fill height=auto min=[0,44] fontSize=16 wrapText=true  }
+  button "Reset field" version=1 id=node("14820000000000000000000000000016") { action="pref.reset" text="Reset field" width=fill height=auto min=[0,44] fontSize=16 wrapText=true  }
+  panel "Player profile" version=1 id=node("14820000000000000000000000000015") { flow=row align=stretch height=auto width=fill columnBelow=510 gap=8 children=[node("14820000000000000000000000000012"),node("14820000000000000000000000000013"),node("14820000000000000000000000000014")] }
+  button "Cancel" version=1 id=node("14820000000000000000000000000014") { action="pref.cancel" text="Cancel" width=fill height=auto min=[0,44] fontSize=16 wrapText=true  }
+  button "Swap" version=1 id=node("14820000000000000000000000000013") { action="pref.swap" text="Swap" width=fill height=auto min=[0,44] fontSize=16 wrapText=true  }
+  button "Replace" version=1 id=node("14820000000000000000000000000012") { action="pref.replace" text="Replace" width=fill height=auto min=[0,44] fontSize=16 wrapText=true  }
+  panel "Player profile" version=1 id=node("14820000000000000000000000000011") { flow=row align=stretch height=auto width=fill columnBelow=510 gap=8 children=[node("14820000000000000000000000000008"),node("14820000000000000000000000000009"),node("14820000000000000000000000000010")] }
+  button "Rebind" version=1 id=node("14820000000000000000000000000010") { action="pref.record" text="Rebind" width=fill height=auto min=[0,44] fontSize=16 wrapText=true  }
+  dropdown "mode" version=1 id=node("14820000000000000000000000000009") { action="pref.mode" width=fill height=auto min=[0,44] fontSize=16 wrapText=true rowHeight=44 }
+  dropdown "slot" version=1 id=node("14820000000000000000000000000008") { action="pref.slot" width=fill height=auto min=[0,44] fontSize=16 wrapText=true rowHeight=44 }
+  label "Changes" version=1 id=node("14820000000000000000000000000007") { action="pref.status" text="Changes" width=fill height=auto min=[0,44] fontSize=16 wrapText=true  }
+  label "Setting" version=1 id=node("14820000000000000000000000000006") { action="pref.detail" text="Setting" width=fill height=auto min=[0,44] fontSize=16 wrapText=true  }
+  list "list" version=1 id=node("14820000000000000000000000000005") { action="pref.list" width=fill height=auto min=[0,44] fontSize=16 wrapText=true rowHeight=44 initialFocus=true preferred=[0,132] max=[0,132] }
+  panel "Player profile" version=1 id=node("14820000000000000000000000000004") { flow=row align=stretch height=auto width=fill columnBelow=510 gap=8 children=[node("14820000000000000000000000000001"),node("14820000000000000000000000000002"),node("14820000000000000000000000000003")] }
+  button "Close" version=1 id=node("14820000000000000000000000000003") { action="pref.close" text="Close" width=fill height=auto min=[0,44] fontSize=16 wrapText=true  }
+  dropdown "category" version=1 id=node("14820000000000000000000000000002") { action="pref.category" width=fill height=auto min=[0,44] fontSize=16 wrapText=true rowHeight=44 }
+  textInput "search" version=1 id=node("14820000000000000000000000000001") { action="pref.search" width=fill height=auto min=[0,44] fontSize=16 wrapText=true placeholder="Search" }
+}

@@ -200,7 +200,7 @@ func (h *Host) ApplySettings(ref ElementRef, apply bool) error {
 		return nil
 	}
 	if apply {
-		return s.draft.Apply()
+		return s.draft.ApplyProfile()
 	}
 	s.draft.Revert()
 	return nil
