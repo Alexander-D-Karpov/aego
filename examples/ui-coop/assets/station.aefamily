@@ -1,0 +1,26 @@
+{
+  "Version": 1,
+  "Size": 16,
+  "Leading": 1,
+  "Weight": 400,
+  "Italic": false,
+  "Faces": [
+    {
+      "Asset": "14000000000000000000000000000060",
+      "Weight": 400,
+      "Italic": false
+    },
+    {
+      "Asset": "14000000000000000000000000000006",
+      "Weight": 400,
+      "Italic": false
+    },
+    {
+      "Asset": "14000000000000000000000000000061",
+      "Weight": 400,
+      "Italic": false
+    }
+  ],
+  "Samples": "Signal Station • École • Радиостанция\n你好世界。日本語「東京駅」 한국어 설정\nسَلَام (A12)",
+  "Input": "0123456789-+.,!? A–Z a–z Ёё Йй е́ é … 中国語 日本語 한국어 سلام"
+}

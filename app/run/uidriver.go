@@ -383,25 +383,15 @@ func (d *UIDriver) Perform(s UIStep) error {
 		}
 		return fmt.Errorf("unknown pad button")
 	case "text", "compose":
-		if !utf8.ValidString(s.Want) || len(s.Want) > 4096 {
+		if !utf8.ValidString(s.Want) || len(s.Want) > 256<<10 {
 			return fmt.Errorf("invalid text")
 		}
 		if s.Do == "compose" {
 			return d.Frame(platform.Event{Kind: platform.EvTextEditing, Str: s.Want, EditStart: int32(s.X), EditLen: int32(s.Y)})
 		}
-		for text := s.Want; text != ""; {
-			ev := platform.Event{Kind: platform.EvTextInput}
-			n := min(len(ev.Text), len(text))
-			for n < len(text) && !utf8.RuneStart(text[n]) {
-				n--
-			}
-			ev.TextN = uint8(copy(ev.Text[:], text[:n]))
-			text = text[n:]
-			if err := d.Frame(ev); err != nil {
-				return err
-			}
-		}
-		return nil
+		ev := platform.Event{Kind: platform.EvTextInput}
+		ev.SetText(s.Want)
+		return d.Frame(ev)
 	case "assert", "wait":
 		for i := 0; ; i++ {
 			err := d.assert(s, p)

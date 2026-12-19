@@ -19,7 +19,27 @@ import (
 	"aego/render/text/internal/typelib/ximage/math/fixed"
 )
 
-type Face struct{ face *font.Face }
+type Face struct {
+	face   *font.Face
+	ranges []fontpack.Range
+}
+
+func (f *Face) Limit(ranges []fontpack.Range) *Face {
+	if len(ranges) == 0 {
+		return f
+	}
+	return &Face{face: f.face, ranges: slices.Clone(ranges)}
+}
+
+type Metrics struct {
+	Units                uint16
+	Ascent, Descent, Gap float32
+}
+
+func (f *Face) Metrics() Metrics {
+	m, _ := f.face.FontHExtents()
+	return Metrics{f.face.Upem(), m.Ascender, m.Descender, m.LineGap}
+}
 
 // Open keeps a reference to the immutable font bytes. A face and its caches have a single owner.
 func Open(data []byte) (result *Face, err error) {
@@ -40,11 +60,14 @@ func Open(data []byte) (result *Face, err error) {
 	if f.Upem() < 16 || f.Upem() > 16384 {
 		return nil, fmt.Errorf("invalid units per em")
 	}
-	return &Face{f}, nil
+	return &Face{face: f}, nil
 }
 
 // Supports checks the font character map before inserting presentation punctuation.
 func (f *Face) Supports(r rune) bool {
+	if len(f.ranges) != 0 && !slices.ContainsFunc(f.ranges, func(span fontpack.Range) bool { return r >= span.First && r <= span.Last }) {
+		return false
+	}
 	_, ok := f.face.NominalGlyph(r)
 	return ok
 }
@@ -53,7 +76,7 @@ type Family []*Face
 
 func (f Family) ResolveFace(r rune) *font.Face {
 	for _, a := range f {
-		if _, ok := a.face.NominalGlyph(r); ok {
+		if a.Supports(r) {
 			return a.face
 		}
 	}
@@ -68,6 +91,7 @@ type Request struct {
 
 type Glyph struct {
 	ID            uint32
+	RTL           bool
 	Face          *Face
 	Start, End    int // Source rune interval.
 	X, Y, Advance float32
@@ -75,6 +99,7 @@ type Glyph struct {
 
 type Line struct {
 	First, Count            int
+	Start                   int
 	Baseline, Width, Height float32
 }
 
@@ -116,12 +141,15 @@ func (s *Shaper) Layout(f Family, r Request) (out Layout, err error) {
 	offset := 0
 	for para := range strings.SplitSeq(r.Text, "\n") {
 		if para == "" {
-			out.Lines = append(out.Lines, Line{First: len(out.Glyphs), Height: r.Size + r.Leading, Baseline: out.Height + r.Size})
+			out.Lines = append(out.Lines, Line{First: len(out.Glyphs), Start: offset, Height: r.Size + r.Leading, Baseline: out.Height + r.Size})
 			out.Height += r.Size + r.Leading
 			offset++
 			continue
 		}
-		runes := []rune(para)
+		raw := []rune(para)
+		prepared := f.prepare(raw)
+		runes := prepared.runes
+		out.Missing += prepared.lost
 		runs := s.seg.Split(shaping.Input{Text: runes, RunEnd: len(runes), Size: fixed.Int26_6(math.Round(float64(r.Size) * 64)), Direction: dir, Face: f[0].face, Language: language.NewLanguage(r.Language)}, f)
 		shaped := make([]shaping.Output, len(runs))
 		for i, run := range runs {
@@ -155,11 +183,11 @@ func (s *Shaper) Layout(f Family, r Request) (out Layout, err error) {
 					if len(out.Glyphs) >= 65536 {
 						return Layout{}, fmt.Errorf("text exceeds glyph budget")
 					}
-					start := offset + g.TextIndex()
+					start, end := prepared.source(g.TextIndex(), g.TextIndex()+g.RunesCount())
 					if g.GlyphID == 0 {
 						out.Missing++
 					}
-					out.Glyphs = append(out.Glyphs, Glyph{ID: uint32(g.GlyphID), Face: face, Start: start, End: start + g.RunesCount(), X: l.Width + px(g.XOffset), Y: l.Baseline - px(g.YOffset), Advance: px(g.Advance)})
+					out.Glyphs = append(out.Glyphs, Glyph{ID: uint32(g.GlyphID), RTL: run.Direction == di.DirectionRTL, Face: face, Start: offset + start, End: offset + end, X: l.Width + px(g.XOffset), Y: l.Baseline - px(g.YOffset), Advance: px(g.Advance)})
 					l.Width += px(g.Advance)
 				}
 			}
@@ -168,7 +196,7 @@ func (s *Shaper) Layout(f Family, r Request) (out Layout, err error) {
 			out.Width = max(out.Width, l.Width)
 			out.Height += l.Height
 		}
-		offset += len(runes) + 1
+		offset += len(raw) + 1
 	}
 	return out, nil
 }

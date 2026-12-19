@@ -93,7 +93,7 @@ func (j *job) data() error {
 				failed = errs.Wrap(err, errs.AssetLoadFailed, "cannot read an artifact").With(log.F("asset", e.ID.String()), log.F("path", a.Path))
 				return
 			}
-			if a.Kind == asset.ArtFont {
+			if a.Kind == asset.ArtFont && !fontpack.IsProfile(raw) {
 				_, notice, err := fontpack.Decode(raw)
 				if err != nil {
 					failed = err

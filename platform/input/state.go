@@ -1,6 +1,9 @@
 package input
 
-import "aego/core/mathx"
+import (
+	"aego/core/mathx"
+	"unicode/utf8"
+)
 
 type Button uint8
 
@@ -51,6 +54,12 @@ type MouseEvent struct {
 	Flipped          bool
 }
 
+type Composition struct {
+	Updated       bool
+	Text          string
+	Start, Length int
+}
+
 type Frame struct {
 	Keys                    [ScancodeCount]uint8
 	Buttons                 [ButtonCount]uint8
@@ -65,6 +74,10 @@ type Frame struct {
 	Mods                    Mods
 	Text                    [TextCapacity]byte
 	TextN                   uint8
+	TextOverflow            string
+	Preedit                 Composition
+	// Boundaries holds three little-endian bytes per inter-commit offset.
+	Boundaries string
 }
 
 type State struct {
@@ -87,14 +100,14 @@ func (s *State) BeginFrame() {
 	}
 	s.f.MouseDelta = mathx.Vec2{}
 	s.clearWheel()
-	s.f.TextN = 0
+	s.clearText()
 	s.f.PointerCancelled = false
 	s.beginPads()
 }
 
 func (s *State) Reset() {
 	s.f.PointerCancelled = true
-	s.f.TextN = 0
+	s.clearText()
 	for i, v := range s.f.Keys {
 		if v&flagDown != 0 {
 			s.f.Keys[i] = (v &^ (flagDown | flagRepeat)) | flagReleased
@@ -116,11 +129,20 @@ func (s *State) ApplyKeyDown(scan Scancode, key Keycode, mods Mods, repeat bool)
 	if !scan.Valid() {
 		return
 	}
+	s.f.Keys[scan] = s.f.Keys[scan]&15 | uint8(mods)<<4
 	if repeat {
 		s.f.Keys[scan] |= flagRepeat
 		return
 	}
 	apply(&s.f.Keys[scan], true)
+}
+
+// KeyMods preserves Shift, Ctrl, Alt and Super at press time, even across a same-frame keyup.
+func (s *State) KeyMods(k Scancode) Mods {
+	if s.KeyRepeated(k) {
+		return Mods(s.f.Keys[k] >> 4)
+	}
+	return s.f.Mods
 }
 
 func (s *State) KeyRepeated(k Scancode) bool {
@@ -203,12 +225,58 @@ func (s *State) WheelFlipped() bool {
 	return s.f.WheelFlipped
 }
 
+func (s *State) clearText() {
+	s.f.TextN, s.f.TextOverflow, s.f.Preedit, s.f.Boundaries = 0, "", Composition{}, ""
+}
+
+func (s *State) ApplyEditing(text string, start, length int) {
+	if len(text) <= 256<<10 && utf8.ValidString(text) {
+		s.f.Preedit = Composition{true, text, start, length}
+	}
+}
+func (s *State) Editing() Composition { return s.f.Preedit }
+
 func (s *State) ApplyText(text []byte) {
-	if s.f.TextN >= TextCapacity {
+	f := &s.f
+	n := int(f.TextN) + len(f.TextOverflow)
+	if len(text) == 0 || len(text) > (256<<10)-n || len(f.Boundaries) >= 3*255 || !utf8.Valid(text) {
 		return
 	}
-	n := copy(s.f.Text[s.f.TextN:], text)
-	s.f.TextN += uint8(n)
+	if n > 0 {
+		f.Boundaries += string([]byte{byte(n), byte(n >> 8), byte(n >> 16)})
+	}
+	if n+len(text) <= TextCapacity {
+		f.TextN += uint8(copy(f.Text[n:], text))
+	} else if f.TextOverflow != "" {
+		f.TextOverflow += string(text)
+	} else {
+		f.TextOverflow = string(f.Text[:n]) + string(text)
+		f.TextN = 0
+	}
+	if f.Preedit.Updated {
+		f.Preedit = Composition{Updated: true}
+	}
+}
+
+// ForEachCommit preserves operation boundaries even when several commits shared a frame.
+func (s *State) ForEachCommit(fn func(string)) {
+	if s.f.TextN == 0 && s.f.TextOverflow == "" {
+		return
+	}
+	str := s.f.TextOverflow
+	if str == "" {
+		str = string(s.f.Text[:s.f.TextN])
+	}
+	prev := 0
+	for b := s.f.Boundaries; len(b) >= 3; b = b[3:] {
+		n := int(b[0]) | int(b[1])<<8 | int(b[2])<<16
+		if n <= prev || n >= len(str) {
+			return
+		}
+		fn(str[prev:n])
+		prev = n
+	}
+	fn(str[prev:])
 }
 
 func apply(flags *uint8, down bool) {
@@ -264,6 +332,9 @@ func (s *State) ButtonReleased(b Button) bool {
 }
 
 func (s *State) Text() []byte {
+	if s.f.TextOverflow != "" {
+		return []byte(s.f.TextOverflow)
+	}
 	return s.f.Text[:s.f.TextN]
 }
 

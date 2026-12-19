@@ -211,6 +211,9 @@ func (p *Platform) translate() (platform.Event, bool) {
 			ev.Text[i] = byte(c.text[i])
 		}
 		ev.TextN = uint8(n)
+		if n == 0 {
+			ev.Str = goStr(c.data)
+		}
 	case C.AEGO_EV_TEXT_EDITING:
 		ev.Kind = platform.EvTextEditing
 		ev.Str = goStr(c.data)

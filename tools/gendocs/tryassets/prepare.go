@@ -83,7 +83,7 @@ func Prepare(source string) ([]byte, error) {
 		if total > asset.MaxTryArtifactsBytes {
 			return fmt.Errorf("try source byte budget exceeded")
 		}
-		if filepath.Ext(name) == ".ttf" || filepath.Ext(name) == ".otf" {
+		if filepath.Ext(name) == ".ttf" || filepath.Ext(name) == ".otf" || filepath.Ext(name) == ".aefamily" {
 			fmt.Fprintf(hash, "font=%d;", fontface.Importer{}.Version())
 		}
 		if filepath.Ext(name) == ".aeloc" {

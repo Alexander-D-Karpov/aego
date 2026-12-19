@@ -167,6 +167,7 @@ var rules = []rule{
 	// The metadata coordinator passes a private prepared-artifact VFS to the existing runtime loader.
 	{"editor/core/context", with(editorAllow, "vfs"), nil},
 	{"editor/panels/animation", with(editorAllow, "anim"), nil},
+	{"editor/core/play", with(editorAllow, "contracts/inputactions"), nil},
 	{"editor/panels/gameview", with(editorAllow, "contracts/inputactions"), nil},
 	{"editor/panels/animator", with(editorAllow, "anim"), nil},
 	{"editor/...", editorAllow, nil},
@@ -192,7 +193,7 @@ var rules = []rule{
 	{"modules/physics/editor", with(editorAllow, "modules/physics", "modules/physics/components", "modules/physics/systems", "modules/physics/world", "modules/physics/settings", "contracts/..."), nil},
 	{"modules/input", []string{"core/...", "engine", "engine/module", "engine/recorder", "engine/settings", "format/...", "platform/input", "scene", "scene/frame", "schema", "script/bind", "script/abi", "script/vm", "contracts/inputactions"}, nil},
 	{"contracts/inputactions", []string{"core/...", "platform/input"}, nil},
-	{"modules/gameui", []string{"format/locales", "engine/i18n", "format/aetext", "engine/settings", "core/...", "asset", "contracts/...", "engine", "engine/module", "engine/problems", "engine/res", "gpu", "format/uidoc", "platform", "platform/input", "render", "render/...", "scene", "scene/frame", "schema", "script/abi", "script/bind", "script/vm", "ui/draw"}, nil},
+	{"modules/gameui", []string{"format/fontpack", "format/locales", "engine/i18n", "format/aetext", "engine/settings", "core/...", "asset", "contracts/...", "engine", "engine/module", "engine/problems", "engine/res", "gpu", "format/uidoc", "platform", "platform/input", "render", "render/...", "scene", "scene/frame", "schema", "script/abi", "script/bind", "script/vm", "ui/draw"}, nil},
 	{"modules/input/editor", with(editorAllow, "modules/input"), nil},
 	{"modules/debug", []string{"core/...", "engine", "engine/module", "scene", "scene/frame", "schema", "render", "render/...", "script/bind", "script/vm", "contracts/..."}, nil},
 	{"modules/debug/editor", with(editorAllow, "modules/debug", "contracts/..."), nil},

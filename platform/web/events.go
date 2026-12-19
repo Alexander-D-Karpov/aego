@@ -49,8 +49,12 @@ func (p *Platform) listenWindow(w *Window) {
 	for _, event := range []string{"webglcontextlost", "webglcontextrestored"} {
 		p.listen(c, event, true, func(js.Value) { p.resetFrameClock = true })
 	}
-	p.listen(c, "blur", true, func(js.Value) { w.primaryHeld = false; p.push(platform.Event{Kind: platform.EvWindowFocusLost}) })
-	p.listen(p.doc, "paste", true, p.paste)
+	p.listen(c, "blur", true, func(e js.Value) {
+		if !w.ownsInput(e.Get("relatedTarget")) {
+			p.blur()
+		}
+	})
+	p.listen(p.doc, "paste", false, p.paste)
 	p.listen(p.doc, "pointerlockchange", true, p.lockChanged)
 	p.listen(p.global, "resize", true, func(js.Value) {
 		if p.win != nil {
@@ -96,14 +100,22 @@ func (p *Platform) key(e js.Value, down bool) {
 		}
 	}
 	p.push(ev)
-	if down && w.textInput {
+	if down && w.textInput && !w.ime.input.Truthy() {
 		if s, ok := textOf(key, mods); ok {
 			ev := platform.Event{Kind: platform.EvTextInput}
 			ev.TextN = uint8(copy(ev.Text[:], s))
 			p.push(ev)
 		}
 	}
-	if !browserKey(code, mods) {
+	editing := w.ime.input.Truthy()
+	_, printable := textOf(key, mods)
+	if editing && (printable || key == "Dead" || key == "Process") {
+		if down {
+			w.gesture()
+		}
+		return
+	}
+	if !browserKey(code, mods) || editing && shortcut(mods) && (code == "KeyA" || code == "KeyZ" || code == "KeyY") {
 		e.Call("preventDefault")
 	}
 	if down {
@@ -136,7 +148,11 @@ func (p *Platform) button(e js.Value, down bool) {
 	kind := platform.EvMouseUp
 	if down {
 		kind = platform.EvMouseDown
-		try(w.canvas, "focus")
+		if w.textHit != nil && w.textHit(w.last) {
+			w.openIME()
+		} else if !w.ime.input.Truthy() {
+			try(w.canvas, "focus")
+		}
 		try(w.canvas, "setPointerCapture", e.Get("pointerId"))
 		e.Call("preventDefault")
 		w.gesture()
@@ -182,8 +198,27 @@ func (p *Platform) paste(e js.Value) {
 	if p.win == nil {
 		return
 	}
-	if d := e.Get("clipboardData"); d.Truthy() {
-		p.win.clip = memory{text: d.Call("getData", MimeText).String()}
+	w := p.win
+	if !w.focused() {
+		return
+	}
+	if w.ownsInput(e.Get("target")) {
+		prevent(e)
+	}
+	w.clip = memory{}
+	d := e.Get("clipboardData")
+	if !d.Truthy() {
+		w.pasteFailure()
+		return
+	}
+	data := try(d, "getData", MimeText)
+	if data.Type() != js.TypeString || len(data.String()) > 256<<10 {
+		w.pasteFailure()
+		return
+	}
+	w.clip.text = data.String()
+	if w.ownsInput(e.Get("target")) {
+		w.commitText(w.clip.text)
 	}
 }
 

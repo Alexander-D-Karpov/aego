@@ -192,7 +192,19 @@ func (codec TryArtifactCodec) validate(bundle *TryArtifacts) error {
 					}
 				}
 			case ArtFont:
-				_, _, err = fontpack.Decode(artifact.Data)
+				if fontpack.IsProfile(artifact.Data) {
+					var p fontpack.Profile
+					p, err = fontpack.DecodeProfile(artifact.Data)
+					if err == nil {
+						for _, id := range p.IDs() {
+							if err = require(id); err != nil {
+								break
+							}
+						}
+					}
+				} else {
+					err = fontpack.Validate(artifact.Data)
+				}
 			case ArtLocales:
 				var p *locales.Prepared
 				p, err = locales.Decode(artifact.Data)

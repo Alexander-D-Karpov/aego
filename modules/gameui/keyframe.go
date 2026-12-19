@@ -96,6 +96,7 @@ func (h *Host) Capture(reuse rewind.Key) rewind.Key {
 			x.hover = nil
 			if x.edit != nil {
 				x.editState = *x.edit
+				k.bytes += x.editState.clone()
 				x.edit = nil
 			}
 			sk.controls = append(sk.controls, x)
@@ -206,6 +207,7 @@ func (h *Host) AfterRestore() {
 			*w = widget{controlState: c.controlState, motion: c.motion, scroll: c.scroll, draft: c.draft, lifetime: c.lifetime}
 			if w.editing {
 				edit := c.editState
+				edit.clone()
 				w.edit = &edit
 			}
 			w.returnTo, w.lastFocus = remap(w.returnTo), remap(w.lastFocus)

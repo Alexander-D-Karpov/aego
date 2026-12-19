@@ -98,8 +98,8 @@ func TestText(t *testing.T) {
 	for i := 0; i < TextCapacity; i++ {
 		s.ApplyText([]byte("x"))
 	}
-	if len(s.Text()) != TextCapacity {
-		t.Fatalf("text capacity overflow: %d", len(s.Text()))
+	if len(s.Text()) != TextCapacity+3 || string(s.Text()[:3]) != "hi!" {
+		t.Fatalf("text lost on inline overflow: %d", len(s.Text()))
 	}
 	s.BeginFrame()
 	if len(s.Text()) != 0 {

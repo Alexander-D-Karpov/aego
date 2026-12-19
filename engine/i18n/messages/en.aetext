@@ -3728,6 +3728,9 @@ messages version=1 lang=en {
   msg "editor.gameui.action" {
     text="Action"
   }
+  msg "editor.gameui.add_font" {
+    text="First import a TTF or OTF in Assets."
+  }
   msg "editor.gameui.add_key" {
     text="Add key"
   }
@@ -3742,6 +3745,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.anchors" {
     text="Anchors"
+  }
+  msg "editor.gameui.append_face" {
+    text="Add a fallback…"
   }
   msg "editor.gameui.apply" {
     text="Apply"
@@ -3839,6 +3845,9 @@ messages version=1 lang=en {
   msg "editor.gameui.direction" {
     text="Direction"
   }
+  msg "editor.gameui.directional" {
+    text="Mirror icon in RTL"
+  }
   msg "editor.gameui.disabled" {
     text="Disabled"
   }
@@ -3887,8 +3896,20 @@ messages version=1 lang=en {
   msg "editor.gameui.extension" {
     text="Choose a path ending in .aeui."
   }
+  msg "editor.gameui.face" {
+    text="Typeface"
+  }
+  msg "editor.gameui.face_stats" {
+    text="Priority %d · %d glyphs · %d units/em · ascent %.0f · descent %.0f · gap %.0f"
+  }
   msg "editor.gameui.fallback" {
     text="Fallback tags (comma separated)"
+  }
+  msg "editor.gameui.family" {
+    text="Font family"
+  }
+  msg "editor.gameui.family_path" {
+    text="Choose a face and a path ending in .aefamily."
   }
   msg "editor.gameui.fill" {
     text="Fill"
@@ -3917,8 +3938,23 @@ messages version=1 lang=en {
   msg "editor.gameui.font" {
     text="Font"
   }
+  msg "editor.gameui.font_details" {
+    text="Face, style and ranges…"
+  }
+  msg "editor.gameui.font_sample" {
+    text="Sample text"
+  }
+  msg "editor.gameui.font_settings" {
+    text="Size, weight and samples…"
+  }
   msg "editor.gameui.font_size" {
     text="Font size"
+  }
+  msg "editor.gameui.font_stats" {
+    text="%d pages · %.2f MiB · %d missing"
+  }
+  msg "editor.gameui.font_weight" {
+    text="Weight (1–1000)"
   }
   msg "editor.gameui.format" {
     text="Format"
@@ -3983,6 +4019,9 @@ messages version=1 lang=en {
   msg "editor.gameui.isolated" {
     text="Interact changes only this preview. Use Play to test gameplay and saved settings."
   }
+  msg "editor.gameui.italic" {
+    text="Italic"
+  }
   msg "editor.gameui.item" {
     text="Item"
   }
@@ -4003,6 +4042,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.leading" {
     text="Line height"
+  }
+  msg "editor.gameui.leading_px" {
+    text="Extra line spacing (px)"
   }
   msg "editor.gameui.loc_extension" {
     text="Choose a path ending in .aeloc."
@@ -4063,6 +4105,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.new_catalog" {
     text="Game translations (.aeloc)…"
+  }
+  msg "editor.gameui.new_family" {
+    text="Font family (.aefamily)…"
   }
   msg "editor.gameui.no_source" {
     text="No compatible field in the current model."
@@ -4166,6 +4211,9 @@ messages version=1 lang=en {
   msg "editor.gameui.request_pause" {
     text="Pause game"
   }
+  msg "editor.gameui.required_symbols" {
+    text="Required input characters"
+  }
   msg "editor.gameui.reset" {
     text="Reset override"
   }
@@ -4225,6 +4273,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.simulation" {
     text="Preview"
+  }
+  msg "editor.gameui.size_px" {
+    text="Size (px)"
   }
   msg "editor.gameui.snap" {
     text="Snap"
@@ -4301,6 +4352,9 @@ messages version=1 lang=en {
   msg "editor.gameui.unfocusable" {
     text="This element does not accept focus."
   }
+  msg "editor.gameui.unicode_ranges" {
+    text="Ranges (0041-005A, 00C1) · blank for all"
+  }
   msg "editor.gameui.unlock" {
     text="Unlock"
   }
@@ -4312,6 +4366,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.update" {
     text="Update"
+  }
+  msg "editor.gameui.upright" {
+    text="Upright"
   }
   msg "editor.gameui.validate" {
     text="Validation"

@@ -96,7 +96,7 @@ func New(opt Options) (*Platform, error) {
 	p.listen(doc, "visibilitychange", true, p.visibility)
 	p.listen(g, "gamepadconnected", true, func(js.Value) { p.padLive++ })
 	p.listen(g, "gamepaddisconnected", true, func(js.Value) { p.padLive = max(0, p.padLive-1) })
-	p.listen(g, "blur", true, func(js.Value) { p.push(platform.Event{Kind: platform.EvWindowFocusLost}) })
+	p.listen(g, "blur", true, func(js.Value) { p.blur() })
 	return p, nil
 }
 
@@ -120,7 +120,7 @@ func (p *Platform) visibility(js.Value) {
 	t := p.ms()
 	if hidden {
 		p.hiddenAt = t
-		p.push(platform.Event{Kind: platform.EvWindowFocusLost})
+		p.blur()
 	} else {
 		p.hiddenFor += t - p.hiddenAt
 		// Do not charge an incomplete foreground frame to the next simulation tick.
@@ -214,14 +214,14 @@ func (p *Platform) PollEvents(fn func(platform.Event)) {
 		if len(p.deferred) != 0 {
 			p.deferred = append(p.deferred, p.queue...)
 			p.queue = p.queue[:0]
-			focused := p.doc.Get("activeElement").Equal(w.canvas)
+			focused := w.focused()
 			n := w.fence.dispatch(p.deferred, focused, w.textInput, fn)
 			copy(p.deferred, p.deferred[n:])
 			p.deferred = p.deferred[:len(p.deferred)-n]
 			return
 		}
 		p.spare, p.queue = p.queue, p.spare[:0]
-		focused := p.doc.Get("activeElement").Equal(w.canvas)
+		focused := w.focused()
 		n := w.fence.dispatch(p.spare, focused, w.textInput, fn)
 		p.deferred = append(p.deferred[:0], p.spare[n:]...)
 		p.spare = p.spare[:0]
@@ -321,6 +321,8 @@ type Window struct {
 	ownerID     int32
 	primaryHeld bool
 	textInput   bool
+	ime         browserInput
+	textHit     func(mathx.Vec2) bool
 	fence       inputFence
 	cursor      platform.CursorShape
 	wantLock    bool
@@ -452,10 +454,14 @@ func (w *Window) SwapBuffers() {}
 
 func (w *Window) StartTextInput() {
 	w.textInput = true
+	if w.focused() {
+		w.openIME()
+	}
 }
 
 func (w *Window) StopTextInput() {
 	w.textInput = false
+	w.closeIME()
 }
 
 // FenceTextInputClicks preserves input after text-region clicks; hit tests the last presented layout with release set only for pointerup.
@@ -478,8 +484,6 @@ func (w *Window) CancelTextInputFence() {
 	}
 	w.fence.reset()
 }
-
-func (w *Window) SetTextInputArea(mathx.Rect, int) {}
 
 func textMime(m string) bool {
 	return m == MimeText || strings.HasPrefix(m, MimeText+";")
@@ -554,6 +558,7 @@ func (w *Window) Close() {
 		return
 	}
 	w.closed = true
+	w.StopTextInput()
 	if w.observing {
 		w.observer.Call("disconnect")
 		w.resize.Release()

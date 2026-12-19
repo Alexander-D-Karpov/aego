@@ -73,7 +73,7 @@ func (h *Host) layout(width, height int) {
 		}
 		s.scale, s.viewport, s.layoutDirty = v.Scale, v, false
 		area := mathx.Rect{X: out.X / v.Scale, Y: out.Y / v.Scale, W: out.W / v.Scale, H: out.H / v.Scale}
-		s.boxes = s.template.Layout(s.boxes, uidoc.Pass{Canvas: v.Canvas, Safe: v.Safe, Output: area, Collapsed: s.collapsed, Disabled: func(i int) bool { v := s.state[i].bound; return v != nil && v.disabled }, PixelScale: v.Scale, Measure: func(i int, width float32) mathx.Vec2 { return h.measure(s, i, width) }, Scroll: func(i int) mathx.Vec2 { return s.state[i].scroll }})
+		s.boxes = s.template.Layout(s.boxes, uidoc.Pass{RTL: h.lang.game != nil && h.lang.game.RTL(), Canvas: v.Canvas, Safe: v.Safe, Output: area, Collapsed: s.collapsed, Disabled: func(i int) bool { v := s.state[i].bound; return v != nil && v.disabled }, PixelScale: v.Scale, Measure: func(i int, width float32) mathx.Vec2 { return h.measure(s, i, width) }, Scroll: func(i int) mathx.Vec2 { return s.state[i].scroll }})
 		for _, i := range s.modals {
 			anchor := s.state[i].returnTo
 			if anchor.slot == key && s.template.Items[i].Element.Kind == "popup" {
@@ -104,7 +104,7 @@ func (drawSystem) Run(ctx *engine.Context) {
 	if ctx.Engine != nil && out.Target.IsZero() {
 		cursor, _ := ctx.Engine.Window().(platform.Cursorer)
 		h.updateCursor(cursor)
-		h.syncTextInput(ctx.Engine.Window())
+		defer h.syncTextInput(ctx.Engine.Window())
 	}
 	if len(h.order) == 0 {
 		return
@@ -222,7 +222,11 @@ func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags ui
 						sampler = h.fonts.nearest
 					}
 					var parts [9]imagePart
-					n := imageParts(&parts, src, box, e.Appearance, s.scale)
+					appearance := e.Appearance
+					if appearance.Directional && h.lang.game != nil && h.lang.game.RTL() {
+						appearance.FlipX = !appearance.FlipX
+					}
+					n := imageParts(&parts, src, box, appearance, s.scale)
 					for j := range parts[:n] {
 						l.Sampled(parts[j].region, parts[j].rect, st.Tint, sampler)
 					}

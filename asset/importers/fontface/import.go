@@ -9,16 +9,20 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"path/filepath"
+	"strings"
 )
 
 type Importer struct{}
 
 func (Importer) ID() string                  { return string(asset.ArtFont) }
 func (Importer) Version() int                { return fontpack.Version }
-func (Importer) Extensions() []string        { return []string{".ttf", ".otf"} }
+func (Importer) Extensions() []string        { return []string{".ttf", ".otf", ".aefamily"} }
+func (Importer) WorkingSourcePreview() bool  { return true }
+func (Importer) SourceEditLimit() int64      { return fontpack.MaxBytes }
 func (Importer) Defaults() pipeline.Settings { return pipeline.Settings{} }
 func (Importer) CacheSalt(c *pipeline.ImportContext) ([]byte, error) {
-	if c.Read == nil {
+	if c.Read == nil || strings.EqualFold(filepath.Ext(c.Path), ".aefamily") {
 		return nil, nil
 	}
 	b, err := c.Read(c.Path + ".license.txt")
@@ -32,6 +36,33 @@ func (Importer) CacheSalt(c *pipeline.ImportContext) ([]byte, error) {
 }
 
 func (imp Importer) Import(c *pipeline.ImportContext) (*pipeline.Result, error) {
+	if strings.EqualFold(filepath.Ext(c.Path), ".aefamily") {
+		p, err := fontpack.ParseProfile(c.Source)
+		if err != nil {
+			return nil, err
+		}
+		for _, id := range p.IDs() {
+			if id == c.ID {
+				return nil, fmt.Errorf("a font profile cannot reference itself")
+			}
+			if c.SourcePath != nil {
+				path, ok := c.SourcePath(id)
+				switch strings.ToLower(filepath.Ext(path)) {
+				case ".ttf", ".otf":
+				default:
+					ok = false
+				}
+				if !ok {
+					return nil, fmt.Errorf("font profile requires a TTF or OTF face for %s", id)
+				}
+			}
+		}
+		data, err := p.Binary()
+		if err != nil {
+			return nil, err
+		}
+		return &pipeline.Result{Kind: asset.ArtFont, Deps: p.IDs(), Artifacts: []pipeline.Produced{{Kind: asset.ArtFont, Data: data}}}, nil
+	}
 	notice, err := imp.CacheSalt(c)
 	if err != nil {
 		return nil, err

@@ -93,6 +93,13 @@ func (m *Module) Register(r *module.Registry) error {
 		return err
 	}
 	r.Validator(string(asset.ArtUIDocument), checkDocument)
+	r.Validator(string(asset.ArtLocales), func(c *module.AssetCheck) []problems.Diagnostic {
+		src, _ := c.Data.(fontSource)
+		if err := checkProjectFonts(src); err != nil {
+			return []problems.Diagnostic{{Code: CodeDocument, Severity: problems.Error, BlocksPlay: true, Subject: problems.Subject{Kind: problems.SubjectAsset, File: c.Path, Asset: c.ID}, Message: err.Error()}}
+		}
+		return nil
+	})
 	m.languageEvent = r.ScriptEvent(scriptevents.Event{Name: "OnLanguageChanged", Params: []abi.TypeRef{abi.T(abi.String)}, Names: []string{"language"}, Doc: "OnLanguageChanged receives the effective language once the world has adopted a new catalog selection."})
 	m.action = r.ScriptEvent(scriptevents.Event{Name: "OnUIAction", Params: []abi.TypeRef{abi.T(abi.String), abi.T(abi.Int)}, Names: []string{"action", "player"}, Doc: "OnUIAction receives the button action and player on the screen owner at the next fixed tick."})
 	m.commandEvent = r.ScriptEvent(scriptevents.Event{Name: "OnUICommand", Params: []abi.TypeRef{abi.T(abi.String), abi.T(abi.Int), abi.T(abi.String), abi.T(abi.String), abi.T(abi.Float), abi.T(abi.Bool), abi.T(abi.Int), abi.T(abi.Int)}, Names: []string{"sender", "player", "action", "key", "value", "checked", "sequence", "tick"}, Doc: "OnUICommand delivers the placement ID, player, action, selected key or text, numeric and toggle values, unique command number and fixed tick. Handle either OnUICommand or OnUIAction for a single game effect."})

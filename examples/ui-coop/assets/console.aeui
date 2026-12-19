@@ -72,7 +72,7 @@ ui version=1 {
     rect=[98,94,186,36] range=[0,100] step=5 value=40 action="power" bindings=[{source=script path="Console.Power" target=value mode=commit}]
   }
   textInput "Call sign" version=1 id=node("14100000000000000000000000000013") {
-    rect=[16,138,268,34] placeholder="Call sign" validator=required maxLength=20 action="name" bindings=[{source=script path="Console.CallSign" target=text mode=commit}]
+    rect=[16,138,268,34] font=asset("14000000000000000000000000000052") placeholder="Call sign" validator=required maxLength=20 action="name" bindings=[{source=script path="Console.CallSign" target=text mode=commit}]
   }
   label "Instructions" version=1 id=node("14100000000000000000000000000014") {
     rect=[16,178,268,26] fontSize=14 text="Select a cell and a free socket" bindings=[{source=locale path="install" target=text}]

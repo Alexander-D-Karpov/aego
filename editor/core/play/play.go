@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"aego/asset"
+	"aego/contracts/inputactions"
 	"aego/contracts/persistence"
 	"aego/core/clock"
 	"aego/core/errs"
@@ -22,6 +23,7 @@ import (
 	"aego/engine"
 	"aego/engine/i18n"
 	"aego/engine/recorder"
+	"aego/platform"
 	"aego/platform/input"
 	"aego/render/rt"
 	"aego/render/view"
@@ -561,6 +563,11 @@ func (c *Controller) SetCapture(on bool, origin, size mathx.Vec2) {
 	if c.state == Stopped {
 		on = false
 	}
+	if c.captured && !on {
+		if router, ok := engine.ServiceOf[inputactions.Suspender](c.world, inputactions.RouterID); ok {
+			router.SuspendInput()
+		}
+	}
 	c.captured = on
 	c.origin, c.size = origin, size
 	if !on {
@@ -583,9 +590,20 @@ func (c *Controller) syncInput() {
 	pos := f.MousePos.Sub(c.origin)
 	outside := pos.X < 0 || pos.Y < 0 || pos.X >= c.size.X || pos.Y >= c.size.Y
 	click := in.ButtonPressed(input.MouseLeft) || in.ButtonPressed(input.MouseRight) || in.ButtonPressed(input.MouseMiddle)
-	if c.ReleasePressed(in) || (outside && click) {
-		c.captured = false
-		c.input = input.State{}
+	release := c.ReleasePressed(in)
+	if router, ok := engine.ServiceOf[inputactions.TextEditor](c.world, inputactions.RouterID); ok {
+		if sink, ok := router.(interface{ SetTextClipboard(platform.Clipboard) }); ok {
+			clip, _ := c.ctx.Engine.Window().(platform.Clipboard)
+			sink.SetTextClipboard(clip)
+		}
+		if release && in.KeyPressed(input.KeyEscape) {
+			if editing, _, _ := router.TextInput(); editing {
+				release = false
+			}
+		}
+	}
+	if release || outside && click {
+		c.SetCapture(false, mathx.Vec2{}, mathx.Vec2{})
 		c.input.CopyPads(in)
 		return
 	}

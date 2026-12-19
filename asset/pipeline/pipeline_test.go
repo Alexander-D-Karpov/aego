@@ -11,6 +11,7 @@ import (
 	"aego/core/log"
 	"aego/format/aetext"
 	"aego/project"
+	"aego/vfs"
 )
 
 type fakeImporter struct {
@@ -418,5 +419,52 @@ func TestWatchRecoversFromPartialWrite(t *testing.T) {
 		case <-deadline:
 			t.Fatal("the final content was never imported")
 		}
+	}
+}
+
+func TestCachedIdentityReplacedBetweenScans(t *testing.T) {
+	p := newProject(t)
+	src := write(t, p, "assets/family.txt", "test")
+	pl := openPipeline(t, p, &fakeImporter{version: 1})
+	added, _, err := pl.Scan()
+	if err != nil || len(added) != 1 {
+		t.Fatal(err)
+	}
+	if _, err := pl.ImportAll(); err != nil {
+		t.Fatal(err)
+	}
+	pl.Close()
+	raw, err := os.ReadFile(src + MetaSuffix)
+	if err != nil {
+		t.Fatal(err)
+	}
+	meta, err := ParseMeta(raw, "family.txt.meta")
+	if err != nil {
+		t.Fatal(err)
+	}
+	meta.ID = ids.NewAssetID()
+	if err = os.WriteFile(src+MetaSuffix, WriteMeta(meta), 0644); err != nil {
+		t.Fatal(err)
+	}
+	reopened := openPipeline(t, p, &fakeImporter{version: 1})
+	if _, _, err := reopened.Scan(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := reopened.ImportAll(); err != nil {
+		t.Fatal(err)
+	}
+	entry, ok := reopened.Index().Lookup(added[0])
+	if !ok || entry.Missing {
+		t.Fatal("live entry lost before metadata repair")
+	}
+	var snapshot *asset.Index
+	reopened.ReadSnapshot(func(index *asset.Index, _ vfs.FS) { snapshot = index })
+	old, ok := snapshot.Lookup(added[0])
+	if !ok || !old.Missing {
+		t.Fatal("orphan cached identity still exportable")
+	}
+	cur, ok := snapshot.Lookup(meta.ID)
+	if !ok || cur.Missing {
+		t.Fatal("valid replacement unavailable")
 	}
 }

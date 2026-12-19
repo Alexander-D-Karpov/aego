@@ -206,7 +206,17 @@ func (p *Pipeline) Artifacts() vfs.FS {
 func (p *Pipeline) ReadSnapshot(read func(*asset.Index, vfs.FS)) {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
-	read(p.index.Clone(), p.artifacts)
+	// Keep stale IDs in the live index for metadata repair, but never export their cached artifacts.
+	idx := p.index.Clone()
+	for _, issue := range p.issues {
+		if issue.Kind != MetaStale || p.byID[issue.ID] != nil || p.subs[issue.ID] != nil {
+			continue
+		}
+		if e, ok := idx.Lookup(issue.ID); ok && e.Source == issue.Path {
+			e.Missing = true
+		}
+	}
+	read(idx, p.artifacts)
 }
 
 func (p *Pipeline) Revision() uint64 {

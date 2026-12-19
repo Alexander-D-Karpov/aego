@@ -34,6 +34,7 @@ type fontStore struct {
 	linear, nearest gpu.SamplerHandle
 	baked           *text.Font
 	faces           map[ids.AssetID]loadedFace
+	profiles        map[ids.AssetID]loadedProfile
 	shaper          shaped.Shaper
 	atlas           shaped.Atlas
 	bytes           int
@@ -89,7 +90,17 @@ func (f *fontStore) load(src fontSource, id ids.AssetID, rev uint32) (*shaped.Fa
 }
 
 func (h *Host) measure(s *screen, i int, width float32) mathx.Vec2 {
-	return h.measureRun(s, i, width, &s.state[i].textRun, s.text(i))
+	w := &s.state[i]
+	content := s.text(i)
+	if w.edit != nil && w.edit.pre.Text != "" {
+		content = w.edit.preview
+	}
+	before := w.run
+	result := h.measureRun(s, i, width, &w.textRun, content)
+	if w.run != before {
+		w.carets = nil
+	}
+	return result
 }
 
 func (h *Host) measureRun(s *screen, i int, width float32, state *textRun, content string) mathx.Vec2 {
@@ -101,6 +112,13 @@ func (h *Host) measureRun(s *screen, i int, width float32, state *textRun, conte
 	e := &p.Element
 	state.align = e.Control.TextAlign
 	st := p.Style(0, nil)
+	if !st.Font.IsZero() {
+		if _, ok := h.fonts.profiles[st.Font]; !ok {
+			src, _ := h.assets.(fontSource)
+			_, _ = h.fonts.family(src, st.Font, s.revision)
+		}
+		h.fonts.defaults(p, &st)
+	}
 	pad := st.Inset
 	req := shaped.Request{Text: content, Language: e.Appearance.Language, Size: min(512, max(1, st.FontSize*s.viewport.TextScale)), Leading: st.Leading, RTL: e.Appearance.RTL}
 	if h.lang.game != nil {
@@ -109,11 +127,19 @@ func (h *Host) measureRun(s *screen, i int, width float32, state *textRun, conte
 		}
 		req.RTL = req.RTL || h.lang.game.RTL()
 	}
+	if req.RTL {
+		switch state.align {
+		case "start":
+			state.align = "end"
+		case "end":
+			state.align = "start"
+		}
+	}
 	limit := e.Control.MaxLines
 	if e.Kind == "textInput" {
 		limit = 0
 	}
-	if (e.Appearance.Wrap || limit > 0) && width >= 0 {
+	if (e.Appearance.Wrap || limit > 0 || e.Kind == "textInput" && e.Control.Multiline) && width >= 0 {
 		req.Width = max(1, width-pad.Left-pad.Right)
 	}
 	if state.run != req {
@@ -126,22 +152,13 @@ func (h *Host) measureRun(s *screen, i int, width float32, state *textRun, conte
 			if font.IsZero() {
 				font = h.lang.faces[0]
 			}
-			face, err := h.fonts.load(src, font, s.revision)
-			family := shaped.Family{face}
-			for _, id := range h.lang.faces {
-				if id == font || err != nil {
-					continue
-				}
-				var extra *shaped.Face
-				extra, err = h.fonts.load(src, id, s.revision)
-				family = append(family, extra)
-			}
+			family, err := h.fonts.resolve(src, font, h.lang.faces, s.revision)
 			if err == nil {
 				var result shaped.Layout
 				result, err = h.fonts.shaper.Layout(family, req)
 				if err == nil && limit > 0 && req.Width > 0 && (len(result.Lines) > limit || result.Width > req.Width) {
 					suffix := "…"
-					if !face.Supports('…') {
+					if !family[0].Supports('…') {
 						suffix = "..."
 					}
 					fit := func(content string) bool {
@@ -250,7 +267,7 @@ func (f *fontStore) paint(list *draw.List, b mathx.Rect, w *textRun, style uidoc
 	px := int(math.Round(float64(max(1, min(512, w.run.Size*scale)))))
 	factor := w.run.Size / float32(px)
 	for _, line := range w.layout.Lines {
-		left := pos.X + (w.size.X-line.Width)*.5
+		left := pos.X + shaped.LineOffset(line.Width, w.size.X, w.align)
 		for _, g := range w.layout.Glyphs[line.First : line.First+line.Count] {
 			spr, err := f.atlas.Glyph(g, px)
 			if err != nil {
@@ -277,7 +294,17 @@ func (f *fontStore) current(src fontSource, t *uidoc.Template) bool {
 			return false
 		}
 		raw, ok := src.FontData(id)
-		if !ok || sha256.Sum256(raw) != f.faces[id].hash {
+		if profile, exists := f.profiles[id]; exists {
+			if !ok || sha256.Sum256(raw) != profile.hash {
+				return false
+			}
+			for _, member := range profile.profile.IDs() {
+				data, ok := src.FontData(member)
+				if !ok || sha256.Sum256(data) != f.faces[member].hash {
+					return false
+				}
+			}
+		} else if !ok || sha256.Sum256(raw) != f.faces[id].hash {
 			return false
 		}
 		if seen == nil {
@@ -295,15 +322,22 @@ func (f *fontStore) check(src fontSource, t *uidoc.Template, rev uint32, coverag
 		if style.Font.IsZero() {
 			continue
 		}
-		face, err := f.load(src, style.Font, rev)
+		family, err := f.family(src, style.Font, rev)
 		if err != nil {
 			return fmt.Errorf("%s (%s): %w", p.Element.Name, p.Element.ID, err)
+		}
+		if coverage {
+			if profile := f.profiles[style.Font]; profile.profile.Input != "" {
+				if err := f.checkString(family, p.Element.Appearance.Language, p.Element.Name, profile.profile.Input); err != nil {
+					return err
+				}
+			}
 		}
 		if !coverage || p.Element.Text == "" {
 			continue
 		}
 		a := &p.Element.Appearance
-		l, err := f.shaper.Layout(shaped.Family{face}, shaped.Request{Text: p.Element.Text, Language: a.Language, Size: style.FontSize, RTL: a.RTL})
+		l, err := f.shaper.Layout(family, shaped.Request{Text: p.Element.Text, Language: a.Language, Size: style.FontSize, RTL: a.RTL})
 		if err != nil {
 			return fmt.Errorf("text on %s: %w", p.Element.ID, err)
 		}

@@ -141,6 +141,7 @@ func (p fields) style() {
 		s := e.Appearance.Slice
 		p.number("slice", "9-slice", float32(s[0]), float32(s[1]), float32(s[2]), float32(s[3]))
 	}
+	p.flag("directional", i18n.Tr("editor.gameui.directional", "Mirror icon in RTL"), e.Appearance.Directional)
 	p.flag("flipX", i18n.Tr("editor.gameui.flip_x", "Flip X"), e.Appearance.FlipX)
 	p.flag("flipY", i18n.Tr("editor.gameui.flip_y", "Flip Y"), e.Appearance.FlipY)
 	p.flag("pixelArt", i18n.Tr("editor.gameui.nearest", "Pixel art"), e.Appearance.PixelArt)

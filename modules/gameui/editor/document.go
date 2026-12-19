@@ -46,6 +46,9 @@ func Hook(r *ext.Registry) error {
 	}
 	clipboard := &selectionCopy{}
 	views := map[*document.AssetDocument]*screenView{}
+	if err := registerFamily(r); err != nil {
+		return err
+	}
 	if err := registerCatalog(r, views); err != nil {
 		return err
 	}

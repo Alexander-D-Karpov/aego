@@ -71,6 +71,7 @@ type Appearance struct {
 	Variant                string
 	Language               string
 	RTL                    bool
+	Directional            bool
 	Wrap                   bool
 	ScaleMode              string
 	Slice                  [4]int
@@ -213,13 +214,15 @@ func (a *Appearance) parse(n *aetext.Node) error {
 			} else {
 				a.Language = v.Str
 			}
-		case "rtl", "wrapText", "flipX", "flipY", "pixelArt":
+		case "rtl", "directional", "wrapText", "flipX", "flipY", "pixelArt":
 			if v.Kind != aetext.VBool {
 				return bad()
 			}
 			switch f.Name {
 			case "rtl":
 				a.RTL = v.Bool
+			case "directional":
+				a.Directional = v.Bool
 			case "wrapText":
 				a.Wrap = v.Bool
 			case "flipX":

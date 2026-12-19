@@ -15,6 +15,9 @@ type Mask struct {
 }
 
 func (f *Face) Raster(id uint32, pixels int) (m Mask, err error) {
+	if id == uint32(font.EmptyGlyph) {
+		return m, nil
+	}
 	if f == nil || pixels < 1 || pixels > 512 || id > 65535 {
 		return m, fmt.Errorf("invalid outline request")
 	}

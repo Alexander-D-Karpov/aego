@@ -35,6 +35,7 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 	}
 	p.pads = connected & pads
 	if !h.usable(player, p.focus, true) {
+		h.stopEdit(p.focus, false)
 		p.focus = h.next(player, p.focus, 1)
 	}
 	if !p.dropdown.slot.IsZero() && (!h.usable(player, p.dropdown, true) || p.focus != p.dropdown) {
@@ -47,9 +48,10 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 		claims.BlockGameplay()
 		return
 	}
+	composing := false
 	if keyboard {
 		h.pointer(player, in, claims, dt)
-		h.typeText(player, in, claims)
+		composing = h.typeText(player, in, claims, before != p.focus)
 	}
 	enabled := !p.focus.slot.IsZero() || modal
 	for cmd := nav.Navigation(0); cmd < nav.NavigationCount; cmd++ {
@@ -71,7 +73,10 @@ func (h *Host) Route(player int, keyboard bool, pads uint8, in *raw.State, claim
 				}
 			}
 		}
-		if trigger && (enabled || cmd == nav.Menu) && h.navigate(player, cmd, in) {
+		if composing && (active || trigger) {
+			hold.claimed = true
+		}
+		if !composing && trigger && (enabled || cmd == nav.Menu) && h.navigate(player, cmd, in) {
 			if h.trace != nil {
 				h.record(Receipt{Kind: "navigation", Player: player, Sender: before.key, Receiver: p.focus.key, Consumed: true})
 			}
@@ -192,7 +197,7 @@ func (h *Host) navigate(player int, cmd nav.Navigation, in *raw.State) bool {
 	e := &s.template.Items[i].Element
 	w := &s.state[i]
 	if w.editing {
-		if cmd == nav.Submit && (e.Control.Multiline && in.Mods()&raw.ModCtrl == 0) {
+		if cmd == nav.Submit && (e.Control.Multiline && in.KeyMods(raw.KeyEnter)&raw.ModCtrl == 0) {
 			h.insertText(t, "\n")
 			return true
 		}

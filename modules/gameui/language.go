@@ -74,7 +74,7 @@ func (h *Host) hasResource(id ids.AssetID, kind string) bool {
 	switch kind {
 	case "font":
 		src, _ := h.assets.(fontSource)
-		_, err := h.fonts.load(src, id, h.assets.Generation())
+		_, err := h.fonts.family(src, id, h.assets.Generation())
 		return err == nil
 	case "texture":
 		// Headless worlds can verify prepared assets without a GPU.
@@ -139,6 +139,7 @@ func (h *Host) updateLanguage() {
 		s.layoutDirty = true
 		for i := range s.state {
 			s.state[i].textRun = textRun{}
+			s.state[i].carets = nil
 			clear(s.state[i].rows)
 		}
 		for i := range s.links {

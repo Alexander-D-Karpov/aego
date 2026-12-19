@@ -54,6 +54,7 @@ type widget struct {
 	controlState
 	lifetime float32
 	draft    string
+	carets   *caretMap
 	textRun
 	rows   []textRun
 	scroll mathx.Vec2
@@ -115,6 +116,8 @@ type Host struct {
 	contrast               bool
 	cursor                 platform.Cursorer
 	textDevice             platform.TextInputer
+	hitInstalled           bool
+	textOwner              *textEdit
 	clipboard              platform.Clipboard
 	scene                  *scene.Scene
 	world                  *engine.World
@@ -147,6 +150,9 @@ func (h *Host) close() {
 	if h.cursor != nil {
 		h.cursor.SetCursor(platform.CursorDefault)
 		h.cursor = nil
+	}
+	if w, ok := h.clipboard.(interface{ SetTextInputHitTest(func(mathx.Vec2) bool) }); ok && h.hitInstalled {
+		w.SetTextInputHitTest(nil)
 	}
 	h.syncTextInput(nil)
 	h.fonts.close()

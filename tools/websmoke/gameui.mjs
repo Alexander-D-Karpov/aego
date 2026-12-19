@@ -42,6 +42,62 @@ const teal = (r,g,b) => g > 145 && g-r > 50 && b > 110;
 const gold = (r,g,b) => r > 160 && r-b > 70;
 const white = (r,g,b) => Math.min(r,g,b) > 170;
 
+async function editName(page) {
+    await page.mouse.click(380,272);
+    const el = page.locator("textarea[data-aego-input]");
+    await el.waitFor({state:"attached"});
+    const x = async () => {
+        await advance(page,2);
+        return el.evaluate(t => {
+            if (document.activeElement !== t) throw new Error("lost IME focus");
+            return t.getBoundingClientRect().left;
+        });
+    };
+    const compose = async (str,submit) => {
+        await el.evaluate((t,[data,ok]) => {
+            const send = (type,data) => t.dispatchEvent(new CompositionEvent(type,{data,bubbles:true}));
+            send("compositionstart","");
+            send("compositionupdate",data);
+            t.dispatchEvent(new KeyboardEvent("keydown",{code:"Enter",key:"Enter",isComposing:true,bubbles:true}));
+            send("compositionend",ok?data:"");
+            if (ok) t.dispatchEvent(new InputEvent("input",{inputType:"insertFromComposition",data,bubbles:true}));
+        },[str,submit]);
+    };
+    const a = await x();
+    assert.ok(a>240 && a<360, "candidate outside input "+a);
+    await compose("文",false);
+    assert.equal(await x(),a,"cancelled composition");
+    await compose("X",true);
+    const b = await x();
+    assert.ok(b>a,"commit did not move caret");
+    await compose("X",true);
+    const c = await x();
+    assert.ok(Math.abs((c-b)-(b-a))<2,"repeated composition");
+    await page.keyboard.press("Control+z");
+    assert.equal(await x(),b,"composition committed twice");
+    await page.keyboard.press("x");
+    const before = await x();
+    assert.ok(before>b,"beforeinput");
+    await el.evaluate(t => {
+        const d = new DataTransfer();
+        d.setData("text/plain","И".repeat(15)+"A駅"+"語".repeat(5000));
+        const paste = new ClipboardEvent("paste",{clipboardData:d,bubbles:true,cancelable:true});
+        // Firefox constructs an empty clipboard for synthetic paste events.
+        if (paste.clipboardData !== d) Object.defineProperty(paste,"clipboardData",{value:d});
+        t.dispatchEvent(paste);
+    });
+    assert.ok(await x()>before+50,"paste");
+    await page.keyboard.press("Control+z");
+    assert.equal(await x(),before,"paste split across history");
+    await page.keyboard.insertText("e\u0301");
+    await advance(page,2);
+    await page.keyboard.press("Backspace");
+    assert.equal(await x(),before,"grapheme split");
+    await page.keyboard.press("Enter");
+    await el.waitFor({state:"detached"});
+    await advance(page,2);
+}
+
 async function run(browser, name, fallback) {
     const id = name + (fallback ? "-canvas" : "-webgl");
     const errors = [];
@@ -117,6 +173,7 @@ async function run(browser, name, fallback) {
     const after = await capture("transfer");
     assert.ok(count(after,293,355,94,44,white)>count(menu,293,355,94,44,white), "source slot not emptied");
     assert.ok(count(after,430,355,100,44,white)<count(menu,430,355,100,44,white), "destination not filled");
+    await editName(page);
     await page.touchscreen.tap(480,457);
     assert.ok(count(await capture("closed"),375,236,40,68,teal)>200, "return from settings");
     for (const [width,height] of [[360,800],[800,360]]) {

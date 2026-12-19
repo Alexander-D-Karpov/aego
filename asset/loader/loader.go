@@ -717,7 +717,7 @@ func (l *Loader) prepare(e *asset.Entry) (staged, bool, error) {
 			}
 		}
 		if e.Kind == asset.ArtFont {
-			if _, _, err := fontpack.Decode(data); err != nil {
+			if err := fontpack.Validate(data); err != nil {
 				return staged{}, false, err
 			}
 		}

@@ -46,6 +46,7 @@ func (h *Host) pointer(player int, in *raw.State, claims inputactions.Claims, dt
 			h.fold(player)
 			p.pointerOwned = true
 		case down.slot.IsZero():
+			h.stopEdit(p.focus, false)
 			if m := h.modal(player); !m.slot.IsZero() {
 				p.pointerOwned = true
 				if s, ok := h.resolve(m); ok && s.template.Items[m.index].Element.Kind == "popup" {
@@ -71,6 +72,12 @@ func (h *Host) pointer(player int, in *raw.State, claims inputactions.Claims, dt
 				p.press, _ = s.viewport.Pointer(in.PressPos())
 				p.previous = p.press
 				p.original = s.state[down.index].value
+				if s.template.Items[down.index].Element.Kind == "textInput" && p.focus == down {
+					if !s.state[down.index].editing {
+						h.editInput(down, player, false)
+					}
+					h.placeCaret(s, down.index, p.press, true)
+				}
 			}
 		}
 	}
@@ -95,6 +102,10 @@ func (h *Host) pointer(player int, in *raw.State, claims inputactions.Claims, dt
 		switch {
 		case !b.Visible || !b.Enabled || !s.scoped(i):
 			h.cancelGesture(player)
+		case e.Kind == "textInput":
+			if moved {
+				h.placeCaret(s, i, local, false)
+			}
 		case e.Kind == "slider" && s.eligible(i, true):
 			u := (local.X - b.Bounds.X) / b.Bounds.W
 			c := &e.Control

@@ -8,7 +8,6 @@ import (
 
 	"aego/contracts/inputactions"
 	"aego/core/mathx"
-	"aego/format/uidoc"
 	"aego/platform"
 	raw "aego/platform/input"
 	"aego/render/text/shaped"
@@ -17,6 +16,13 @@ import (
 type textEdit struct {
 	cursor, anchor int
 	invalid        bool
+	visual         int
+	pre            raw.Composition
+	preRunes       int
+	preview        string
+	click          float32
+	last           mathx.Vec2
+	undo, redo     []editPoint
 }
 
 func (h *Host) editInput(t target, player int, commit bool) {
@@ -105,37 +111,126 @@ func (h *Host) insertText(t target, insert string) {
 	if len(next) > 65536 || len(string(next)) > 65536 {
 		return
 	}
+	if string(next) != w.draft {
+		w.edit.undo = pushPoint(w.edit.undo, w)
+		w.edit.redo = nil
+	}
+	w.edit.visual = -1
 	w.draft = string(next)
 	end, _ := slices.BinarySearch(boundaries, lo+len(part))
 	w.edit.cursor, w.edit.anchor, w.edit.invalid = boundaries[end], boundaries[end], false
 	s.layoutDirty = true
 }
 
-func (h *Host) typeText(player int, in *raw.State, claims inputactions.Claims) {
+type editPoint struct {
+	text           string
+	cursor, anchor int
+}
+
+func (e *textEdit) clone() int {
+	n := len(e.preview) + len(e.pre.Text)
+	e.undo = slices.Clone(e.undo)
+	e.redo = slices.Clone(e.redo)
+	for _, points := range [][]editPoint{e.undo, e.redo} {
+		for _, p := range points {
+			n += len(p.text) + 32
+		}
+	}
+	return n
+}
+
+func pushPoint(points []editPoint, w *widget) []editPoint {
+	points = append(points, editPoint{w.draft, w.edit.cursor, w.edit.anchor})
+	used := 0
+	for i := len(points) - 1; i >= 0; i-- {
+		used += len(points[i].text)
+		if used > 256<<10 || len(points)-i > 64 {
+			clear(points[:i+1])
+			return points[i+1:]
+		}
+	}
+	return points
+}
+
+func undoEdit(w *widget, redo bool) bool {
+	e := w.edit
+	from, to := &e.undo, &e.redo
+	if redo {
+		from, to = to, from
+	}
+	if len(*from) == 0 {
+		return false
+	}
+	*to = pushPoint(*to, w)
+	i := len(*from) - 1
+	p := (*from)[i]
+	(*from)[i] = editPoint{}
+	*from = (*from)[:i]
+	w.draft, e.cursor, e.anchor, e.visual, e.invalid = p.text, p.cursor, p.anchor, -1, false
+	return true
+}
+
+func (h *Host) typeText(player int, in *raw.State, claims inputactions.Claims, changed bool) bool {
 	t := h.inputs[player].focus
 	s, ok := h.resolve(t)
 	if !ok {
-		return
+		return false
 	}
 	w := &s.state[t.index]
 	if !w.editing {
-		return
+		return false
 	}
 	claims.BlockGameplay()
 	if _, _, cancelled := in.Pointer(); cancelled {
 		h.stopEdit(t, false)
-		return
-	}
-	if len(in.Text()) > 0 {
-		h.insertText(t, string(in.Text()))
+		return true
 	}
 	edit := w.edit
-	if in.Mods()&(raw.ModCtrl|raw.ModSuper) != 0 {
+	edit.click = max(0, edit.click-max(0, h.surface.Seconds))
+	pre := in.Editing()
+	composing := edit.pre.Text != "" || pre.Updated
+	if changed && h.textOwner != nil && h.textOwner != edit {
+		return true
+	}
+	typed := false
+	in.ForEachCommit(func(str string) {
+		typed = true
+		h.insertText(t, str)
+	})
+	if composing {
+		if in.KeyPressed(raw.KeyEscape) || typed && !pre.Updated {
+			pre = raw.Composition{Updated: true}
+		}
+		if pre.Updated {
+			preeditText(w, pre)
+			s.layoutDirty = true
+		}
+		return true
+	}
+	if typed {
+		return true
+	}
+	mods := in.Mods()
+	for _, key := range [...]raw.Scancode{raw.KeyA, raw.KeyZ, raw.KeyY, raw.KeyV, raw.KeyC, raw.KeyX} {
+		if in.KeyPressed(key) {
+			mods = in.KeyMods(key)
+			break
+		}
+	}
+	if mods&(raw.ModCtrl|raw.ModSuper) != 0 {
 		switch {
 		case in.KeyPressed(raw.KeyA):
 			edit.anchor, edit.cursor = 0, utf8.RuneCountInString(w.draft)
+		case in.KeyPressed(raw.KeyZ) || in.KeyPressed(raw.KeyY):
+			if undoEdit(w, in.KeyPressed(raw.KeyY) || mods&raw.ModShift != 0) {
+				s.layoutDirty = true
+			}
 		case in.KeyPressed(raw.KeyV) && h.clipboard != nil:
-			h.insertText(t, h.clipboard.ClipboardText())
+			if _, nativePaste := h.clipboard.(interface{ PasteAsTextEvent() }); !nativePaste {
+				if str := h.clipboard.ClipboardText(); str != "" {
+					h.insertText(t, str)
+				}
+			}
 		case (in.KeyPressed(raw.KeyC) || in.KeyPressed(raw.KeyX)) && h.clipboard != nil:
 			lo, hi := min(edit.cursor, edit.anchor), max(edit.cursor, edit.anchor)
 			if lo != hi {
@@ -144,55 +239,82 @@ func (h *Host) typeText(player int, in *raw.State, claims inputactions.Claims) {
 					h.insertText(t, "")
 				}
 			}
+		default:
+			return false
 		}
-		return
+		return true
 	}
-	for _, key := range [...]raw.Scancode{raw.KeyLeft, raw.KeyRight, raw.KeyHome, raw.KeyEnd, raw.KeyBackspace, raw.KeyDelete} {
+	for _, key := range [...]raw.Scancode{raw.KeyLeft, raw.KeyRight, raw.KeyUp, raw.KeyDown, raw.KeyHome, raw.KeyEnd, raw.KeyBackspace, raw.KeyDelete} {
 		if !in.KeyRepeated(key) {
 			continue
 		}
-		boundaries := shaped.Boundaries([]rune(w.draft), nil)
-		index, _ := slices.BinarySearch(boundaries, edit.cursor)
-		switch key {
-		case raw.KeyLeft, raw.KeyBackspace:
-			index = max(0, index-1)
-		case raw.KeyRight, raw.KeyDelete:
-			index = min(len(boundaries)-1, index+1)
-		case raw.KeyHome:
-			index = 0
-		case raw.KeyEnd:
-			index = len(boundaries) - 1
-		}
 		if key == raw.KeyBackspace || key == raw.KeyDelete {
 			if edit.anchor == edit.cursor {
+				boundaries := shaped.Boundaries([]rune(w.draft), nil)
+				index, _ := slices.BinarySearch(boundaries, edit.cursor)
+				if key == raw.KeyBackspace {
+					index = max(0, index-1)
+				} else {
+					index = min(len(boundaries)-1, index+1)
+				}
 				edit.anchor = boundaries[index]
 			}
 			h.insertText(t, "")
 		} else {
-			edit.cursor = boundaries[index]
-			if in.Mods()&raw.ModShift == 0 {
+			h.positions(w).move(edit, key)
+			if in.KeyMods(key)&raw.ModShift == 0 {
 				edit.anchor = edit.cursor
 			}
 		}
+		return true
 	}
+	return false
 }
 
-func (h *Host) TextInput() (bool, mathx.Rect, int) {
+func (h *Host) focusedEdit() (*screen, int) {
 	for i := range h.inputs {
 		t := h.inputs[i].focus
 		if s, ok := h.resolve(t); ok && s.state[t.index].editing {
-			r := s.boxes[t.index].Clip
-			a, b := s.viewport.ToInput(mathx.Vec2{X: r.X, Y: r.Y}), s.viewport.ToInput(mathx.Vec2{X: r.X + r.W, Y: r.Y + r.H})
-			return true, mathx.Rect{X: a.X, Y: a.Y, W: b.X - a.X, H: b.Y - a.Y}, s.state[t.index].edit.cursor
+			return s, t.index
 		}
 	}
-	return false, mathx.Rect{}, 0
+	return nil, 0
 }
 
+func (h *Host) TextInput() (bool, mathx.Rect, int) {
+	s, i := h.focusedEdit()
+	if s == nil {
+		return false, mathx.Rect{}, 0
+	}
+	w := &s.state[i]
+	_, r := h.geometry(w, editArea(s.boxes[i].Bounds), s.template.Items[i].Style(0, nil).FontSize*s.viewport.TextScale)
+	a, b := s.viewport.ToInput(mathx.Vec2{X: r.X, Y: r.Y}), s.viewport.ToInput(mathx.Vec2{X: r.X + r.W, Y: r.Y + r.H})
+	return true, mathx.Rect{X: a.X, Y: a.Y, W: max(1, b.X-a.X), H: max(1, b.Y-a.Y)}, 0
+}
+
+// SetTextClipboard connects an offscreen Game View to its owning window.
+func (h *Host) SetTextClipboard(c platform.Clipboard) { h.clipboard = c }
+
+func (h *Host) hitText(p mathx.Vec2) bool {
+	t := h.hit(0, p)
+	s, ok := h.resolve(t)
+	return ok && s.template.Items[t.index].Element.Kind == "textInput" && s.boxes[t.index].Enabled
+}
 func (h *Host) syncTextInput(window platform.Window) {
 	h.clipboard, _ = window.(platform.Clipboard)
+	if w, ok := window.(interface{ SetTextInputHitTest(func(mathx.Vec2) bool) }); ok {
+		if !h.hitInstalled {
+			w.SetTextInputHitTest(h.hitText)
+			h.hitInstalled = true
+		}
+	}
 	want, area, cursor := h.TextInput()
-	if !want || any(h.textDevice) != window {
+	var owner *textEdit
+	if s, i := h.focusedEdit(); s != nil {
+		owner = s.state[i].edit
+	}
+	if !want || any(h.textDevice) != window || owner != h.textOwner {
+		h.textOwner = owner
 		if h.textDevice != nil {
 			h.textDevice.StopTextInput()
 			h.textDevice = nil
@@ -210,89 +332,4 @@ func (h *Host) syncTextInput(window platform.Window) {
 		t.StartTextInput()
 	}
 	h.textDevice.SetTextInputArea(area, cursor)
-}
-
-func (h *Host) caret(w *widget, index int) mathx.Rect {
-	r := mathx.Rect{W: 1.5, H: max(1, w.run.Size)}
-	if w.layout != nil {
-		for _, line := range w.layout.Lines {
-			r.H = line.Height
-			start := (w.size.X - line.Width) * .5
-			for _, g := range w.layout.Glyphs[line.First : line.First+line.Count] {
-				if index >= g.Start && index <= g.End {
-					f := float32(index-g.Start) / float32(max(1, g.End-g.Start))
-					if w.run.RTL {
-						f = 1 - f
-					}
-					r.X = start + g.X + f*g.Advance
-					return r
-				}
-			}
-			r.Y += line.Height
-		}
-		return r
-	}
-	if f := h.fonts.baked; f != nil {
-		scale := w.run.Size / f.Size
-		r.H = f.LineHeight * scale
-		prev := rune(-1)
-		for _, c := range w.draft {
-			if index <= 0 {
-				break
-			}
-			if c == '\n' {
-				r.Y += r.H
-				r.X = 0
-				prev = -1
-			} else {
-				if prev != -1 {
-					r.X += f.Kern(prev, c) * scale
-				}
-				r.X += f.Advance(c) * scale
-				prev = c
-			}
-			index--
-		}
-	}
-	return r
-}
-
-func (h *Host) paintEdit(s *screen, i int, r mathx.Rect, st uidoc.Style) {
-	w := &s.state[i]
-	a := h.caret(w, w.edit.anchor)
-	b := h.caret(w, w.edit.cursor)
-	if w.draft == "" {
-		b.H = max(b.H, st.FontSize*s.viewport.TextScale)
-	}
-	area := mathx.Rect{X: r.X + 6, Y: r.Y + 2, W: max(0, r.W-12), H: max(0, r.H-4)}
-	w.scroll.X = max(0, min(b.X, max(w.scroll.X, b.X+b.W-area.W)))
-	w.scroll.Y = max(0, min(b.Y, max(w.scroll.Y, b.Y+b.H-area.H)))
-	box := mathx.Rect{X: area.X - w.scroll.X, Y: area.Y - w.scroll.Y + max(0, (area.H-max(b.H, w.size.Y))/2), W: w.size.X, H: w.size.Y}
-	l := h.list
-	l.PushClip(area)
-	st.Inset = uidoc.Insets{}
-	if w.edit.anchor != w.edit.cursor {
-		if a.Y > b.Y {
-			a, b = b, a
-		}
-		for y := a.Y; y <= b.Y; y += max(1, a.H) {
-			x, end := float32(0), w.size.X
-			if y == a.Y {
-				x = a.X
-			}
-			if y+a.H > b.Y {
-				end = b.X
-			}
-			l.Rect(mathx.Rect{X: box.X + min(x, end), Y: box.Y + y, W: mathx.Abs(end - x), H: a.H}, mathx.ColorRGBA8(59, 119, 187, 180))
-		}
-		b = h.caret(w, w.edit.cursor)
-	}
-	h.drawRun(s, box, &w.textRun, st)
-	b.X += box.X
-	b.Y += box.Y
-	l.Rect(b, st.Ink)
-	l.PopClip()
-	if w.edit.invalid {
-		l.Rect(mathx.Rect{X: r.X, Y: r.Y + r.H - 4, W: r.W, H: 3}, reject)
-	}
 }

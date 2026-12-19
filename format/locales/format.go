@@ -244,7 +244,18 @@ func (p Pattern) Format(lang string, args Args, profile Pseudo) (string, error) 
 			if !ok {
 				return "", fmt.Errorf("missing {%s}", part.param)
 			}
-			out.WriteString(val.display(lang))
+			value := val.display(lang)
+			if val.Type == String && value != "" && (RTL(lang) || profile.RTL || strings.ContainsFunc(value, func(r rune) bool { return r >= 0x590 && r <= 0x8ff })) {
+				out.WriteRune('\u2068')
+				for _, r := range value {
+					if (r < 0x2066 || r > 0x2069) && (r < 0x202a || r > 0x202e) {
+						out.WriteRune(r)
+					}
+				}
+				out.WriteRune('\u2069')
+			} else {
+				out.WriteString(value)
+			}
 		}
 		if out.Len() > 4*maxText {
 			return "", fmt.Errorf("formatted text exceeds limit")

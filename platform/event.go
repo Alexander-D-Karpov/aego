@@ -65,7 +65,20 @@ type Event struct {
 	Audio     AudioDevice
 }
 
+// SetText keeps one submission intact when it exceeds the inline storage.
+func (e *Event) SetText(text string) {
+	e.Str, e.TextN = "", 0
+	if len(text) > len(e.Text) {
+		e.Str = text
+		return
+	}
+	e.TextN = uint8(copy(e.Text[:], text))
+}
+
 func (e *Event) TextBytes() []byte {
+	if e.Str != "" {
+		return []byte(e.Str)
+	}
 	return e.Text[:e.TextN]
 }
 
@@ -92,7 +105,9 @@ func ApplyInput(s *input.State, ev Event) {
 	case EvPadAxis:
 		s.ApplyPadAxis(ev.Pad.ID, ev.Pad.Axis, ev.Pad.Value)
 	case EvTextInput:
-		s.ApplyText(ev.Text[:ev.TextN])
+		s.ApplyText(ev.TextBytes())
+	case EvTextEditing:
+		s.ApplyEditing(ev.Str, int(ev.EditStart), int(ev.EditLen))
 	case EvWindowFocusLost:
 		s.Reset()
 	}

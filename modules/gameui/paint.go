@@ -36,6 +36,9 @@ func (h *Host) paintControl(s *screen, i int, r mathx.Rect, st uidoc.Style, stat
 	case "checkbox", "toggle", "radio":
 		m := min(18, r.H*.6, r.W*.25)
 		b := mathx.Rect{X: r.X + 8, Y: r.Center().Y - m/2, W: m, H: m}
+		if w.run.RTL {
+			b.X = r.X + r.W - m - 8
+		}
 		l.RectOutline(b, st.Ink, 1)
 		if w.checked {
 			if e.Kind == "radio" {
@@ -46,7 +49,9 @@ func (h *Host) paintControl(s *screen, i int, r mathx.Rect, st uidoc.Style, stat
 				l.Line(mathx.Vec2{X: x + m*.42, Y: y + m*.76}, mathx.Vec2{X: x + m*.86, Y: y + m*.18}, 2, line)
 			}
 		}
-		r.X += m + 14
+		if !w.run.RTL {
+			r.X += m + 14
+		}
 		r.W = max(0, r.W-m-16)
 	case "slider", "progress":
 		b := r

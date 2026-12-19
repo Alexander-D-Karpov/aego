@@ -9,6 +9,7 @@ type Box struct {
 	Bounds, Clip      mathx.Rect
 	Visible, Enabled  bool
 	PercentFallback   bool
+	Mirrored          bool
 	Extent, Scroll    mathx.Vec2
 	first, next, last int
 	flow              string
@@ -26,6 +27,7 @@ type Pass struct {
 	Scroll               func(int) mathx.Vec2
 	Collapsed, Disabled  func(int) bool
 	PixelScale           float32
+	RTL                  bool
 }
 
 type layoutPass struct {
@@ -109,6 +111,9 @@ func (t *Template) Layout(dst []Box, in Pass) []Box {
 		for i := range dst {
 			if dst[i].Visible && dst[i].first >= 0 {
 				p.distribute(i, vertical)
+				if !vertical && in.RTL {
+					p.mirror(i)
+				}
 			}
 		}
 	}
@@ -268,6 +273,19 @@ func (p *layoutPass) cross(j int, y bool, start, span float32, align string) {
 	available := max(0, span-before-after)
 	n = resolved(a, n, available, align == "stretch")
 	p.boxes[j].set(y, aligned(start+before, available-n, align), n)
+}
+
+func (p *layoutPass) mirror(i int) {
+	b := &p.boxes[i]
+	if b.flow != "row" && b.flow != "grid" && b.flow != "column" {
+		return
+	}
+	r := p.Items[i].Element.Layout.Padding.inset(b.Bounds)
+	for j := b.first; j >= 0; j = p.boxes[j].next {
+		q := &p.boxes[j]
+		q.Mirrored = true
+		q.Bounds.X = 2*r.X + r.W - q.Bounds.X - q.Bounds.W
+	}
 }
 
 func (p *layoutPass) distribute(i int, y bool) {

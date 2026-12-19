@@ -169,7 +169,10 @@ int aego_poll(aego_event* e) {
 		e->kind = AEGO_EV_TEXT;
 		if (ev.text.text) {
 			size_t n = strlen(ev.text.text);
-			if (n > AEGO_TEXT_CAPACITY) n = AEGO_TEXT_CAPACITY;
+			if (n > AEGO_TEXT_CAPACITY) {
+				e->data = ev.text.text;
+				break;
+			}
 			memcpy(e->text, ev.text.text, n);
 			e->textn = (int)n;
 		}

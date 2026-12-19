@@ -12,6 +12,9 @@ messages version=1 lang=ru {
   msg "editor.gameui.action" {
     text="Действие"
   }
+  msg "editor.gameui.add_font" {
+    text="Сначала импортируйте TTF или OTF через панель ресурсов."
+  }
   msg "editor.gameui.add_key" {
     text="Добавить ключ"
   }
@@ -26,6 +29,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.anchors" {
     text="Якоря"
+  }
+  msg "editor.gameui.append_face" {
+    text="Добавить запасной шрифт…"
   }
   msg "editor.gameui.apply" {
     text="Применить"
@@ -123,6 +129,9 @@ messages version=1 lang=ru {
   msg "editor.gameui.direction" {
     text="Направление"
   }
+  msg "editor.gameui.directional" {
+    text="Зеркально отразить значок для письма справа налево"
+  }
   msg "editor.gameui.disabled" {
     text="Недоступно"
   }
@@ -171,8 +180,20 @@ messages version=1 lang=ru {
   msg "editor.gameui.extension" {
     text="Выберите путь с расширением .aeui."
   }
+  msg "editor.gameui.face" {
+    text="Начертание"
+  }
+  msg "editor.gameui.face_stats" {
+    text="Приоритет %d · глифов %d · %d ед./em · верх %.0f · низ %.0f · интервал %.0f"
+  }
   msg "editor.gameui.fallback" {
     text="Резервные языки через запятую"
+  }
+  msg "editor.gameui.family" {
+    text="Семейство шрифтов"
+  }
+  msg "editor.gameui.family_path" {
+    text="Выберите начертание и путь с расширением .aefamily."
   }
   msg "editor.gameui.fill" {
     text="Заливка"
@@ -201,8 +222,23 @@ messages version=1 lang=ru {
   msg "editor.gameui.font" {
     text="Шрифт"
   }
+  msg "editor.gameui.font_details" {
+    text="Начертание, стиль и диапазоны…"
+  }
+  msg "editor.gameui.font_sample" {
+    text="Образец текста"
+  }
+  msg "editor.gameui.font_settings" {
+    text="Размер, насыщенность и образцы…"
+  }
   msg "editor.gameui.font_size" {
     text="Размер шрифта"
+  }
+  msg "editor.gameui.font_stats" {
+    text="Страниц %d · %.2f МиБ · пропущено %d"
+  }
+  msg "editor.gameui.font_weight" {
+    text="Насыщенность (1–1000)"
   }
   msg "editor.gameui.format" {
     text="Формат"
@@ -267,6 +303,9 @@ messages version=1 lang=ru {
   msg "editor.gameui.isolated" {
     text="Действия меняют только предпросмотр. Для проверки игры и сохранённых настроек запустите Play."
   }
+  msg "editor.gameui.italic" {
+    text="Курсив"
+  }
   msg "editor.gameui.item" {
     text="Предмет"
   }
@@ -287,6 +326,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.leading" {
     text="Высота строки"
+  }
+  msg "editor.gameui.leading_px" {
+    text="Добавочный интервал между строками (пкс)"
   }
   msg "editor.gameui.loc_extension" {
     text="Укажите путь с расширением .aeloc."
@@ -347,6 +389,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.new_catalog" {
     text="Переводы игры (.aeloc)…"
+  }
+  msg "editor.gameui.new_family" {
+    text="Семейство шрифтов (.aefamily)…"
   }
   msg "editor.gameui.no_source" {
     text="В текущей модели нет подходящего поля."
@@ -450,6 +495,9 @@ messages version=1 lang=ru {
   msg "editor.gameui.request_pause" {
     text="Приостановить игру"
   }
+  msg "editor.gameui.required_symbols" {
+    text="Обязательные символы для ввода"
+  }
   msg "editor.gameui.reset" {
     text="Сбросить переопределение"
   }
@@ -509,6 +557,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.simulation" {
     text="Предпросмотр"
+  }
+  msg "editor.gameui.size_px" {
+    text="Размер (пкс)"
   }
   msg "editor.gameui.snap" {
     text="Привязка"
@@ -585,6 +636,9 @@ messages version=1 lang=ru {
   msg "editor.gameui.unfocusable" {
     text="Элемент не может получить фокус."
   }
+  msg "editor.gameui.unicode_ranges" {
+    text="Диапазоны (0041-005A, 00C1) · пусто для всех"
+  }
   msg "editor.gameui.unlock" {
     text="Разблокировать"
   }
@@ -596,6 +650,9 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.update" {
     text="Обновление"
+  }
+  msg "editor.gameui.upright" {
+    text="Прямой"
   }
   msg "editor.gameui.validate" {
     text="Проверка"

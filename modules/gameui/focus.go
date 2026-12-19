@@ -166,7 +166,11 @@ func (h *Host) arrowTarget(t target, dir nav.Navigation, reveal bool) target {
 		return t
 	}
 	c := &s.template.Items[t.index].Element.Control
-	id := [4]uidoc.ElementID{c.Left, c.Right, c.Up, c.Down}[dir-nav.Left]
+	left, right := c.Left, c.Right
+	if s.boxes[t.index].Mirrored {
+		left, right = right, left
+	}
+	id := [4]uidoc.ElementID{left, right, c.Up, c.Down}[dir-nav.Left]
 	if dst := h.candidate(reveal, t.slot, s, s.locate(t.index, id)); !dst.slot.IsZero() {
 		return dst
 	}

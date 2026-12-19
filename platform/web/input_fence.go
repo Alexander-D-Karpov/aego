@@ -109,7 +109,7 @@ func (f *inputFence) dispatch(events []platform.Event, focused, textInput bool, 
 			}
 		case platform.EvKeyUp:
 			keyboard = true
-		case platform.EvTextInput:
+		case platform.EvTextInput, platform.EvTextEditing:
 			keyboard = true
 			action = true
 		}
@@ -136,7 +136,7 @@ func discardHeldInput(events []platform.Event) []platform.Event {
 
 func isHeldInput(kind platform.EventKind) bool {
 	switch kind {
-	case platform.EvKeyDown, platform.EvTextInput, platform.EvMouseDown, platform.EvMouseMove, platform.EvMouseWheel:
+	case platform.EvKeyDown, platform.EvTextInput, platform.EvTextEditing, platform.EvMouseDown, platform.EvMouseMove, platform.EvMouseWheel:
 		return true
 	}
 	return false

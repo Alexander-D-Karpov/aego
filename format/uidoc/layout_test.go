@@ -150,3 +150,18 @@ func TestLayoutValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestRTLFlowPreservesManualPlacement(t *testing.T) {
+	t1 := templateFor(t, strings.Replace(sample, "children=", "flow=row children=", 1))
+	r := pass(700, 200)
+	ltr := t1.Layout(nil, r)
+	r.RTL = true
+	rtl := t1.Layout(nil, r)
+	if !rtl[1].Mirrored || rtl[1].Bounds.X <= rtl[2].Bounds.X || ltr[1].Bounds.X >= ltr[2].Bounds.X {
+		t.Fatal("row order", ltr, rtl)
+	}
+	t2 := templateFor(t, sample)
+	if b := t2.Layout(nil, r); b[1].Mirrored || b[1].Bounds != t2.Layout(nil, pass(700, 200))[1].Bounds {
+		t.Fatal("manual placement mirrored")
+	}
+}
