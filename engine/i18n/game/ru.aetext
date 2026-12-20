@@ -1,0 +1,527 @@
+messages version=1 lang=ru {
+  msg "editor.projectsettings.apply" {
+    text="Применить"
+  }
+  msg "editor.projectsettings.col_setting" {
+    text="Настройка"
+  }
+  msg "editor.projectsettings.col_source" {
+    text="Источник"
+  }
+  msg "editor.projectsettings.col_value" {
+    text="Значение"
+  }
+  msg "editor.projectsettings.default_for_players" {
+    text="по умолчанию для игроков"
+  }
+  msg "editor.projectsettings.default_space" {
+    text="Пространство по умолчанию"
+  }
+  msg "editor.projectsettings.direct_touch" {
+    text="Касания без геймпада в веб-игре"
+  }
+  msg "editor.projectsettings.game_title" {
+    text="Заголовок"
+  }
+  msg "editor.projectsettings.height" {
+    text="Высота"
+  }
+  msg "editor.projectsettings.module" {
+    text="Модуль"
+  }
+  msg "editor.projectsettings.name" {
+    text="Имя"
+  }
+  msg "editor.projectsettings.no_project" {
+    text="Нет проекта"
+  }
+  msg "editor.projectsettings.no_setting_matches" {
+    text="Нет подходящих настроек"
+  }
+  msg "editor.projectsettings.off" {
+    text="Выкл."
+  }
+  msg "editor.projectsettings.on" {
+    text="Вкл."
+  }
+  msg "editor.projectsettings.page_project" {
+    text="Проект"
+  }
+  msg "editor.projectsettings.page_registry" {
+    text="Реестр настроек"
+  }
+  msg "editor.projectsettings.player_setting" {
+    text="настройка игрока {id}"
+  }
+  msg "editor.projectsettings.profile_newer" {
+    text="Профилю нужна более новая версия."
+  }
+  msg "editor.projectsettings.profile_override" {
+    text="Действует временное значение сеанса."
+  }
+  msg "editor.projectsettings.profile_unregistered" {
+    text="Модуль недоступен."
+  }
+  msg "editor.projectsettings.profile_unsupported" {
+    text="Недоступно на этом устройстве или в текущем режиме."
+  }
+  msg "editor.projectsettings.project_aego_changed_while_project" {
+    text="project.aego изменился, пока в настройках проекта есть неприменённые изменения: «Применить» перезапишет его, «Вернуть» загрузит"
+  }
+  msg "editor.projectsettings.revert" {
+    text="Вернуть"
+  }
+  msg "editor.projectsettings.saved_project_aego_note" {
+    text="project.aego сохранён, {note}"
+  }
+  msg "editor.projectsettings.saved_project_aego_settings_apply" {
+    text="project.aego сохранён, настройки применятся при следующем запуске игры"
+  }
+  msg "editor.projectsettings.starting_values_of_player_settings" {
+    text="Начальные значения настроек игрока. Игроки меняют их в настройках игры; эта страница задаёт, что получит новый игрок."
+  }
+  msg "editor.projectsettings.startup_scene" {
+    text="Стартовая сцена"
+  }
+  msg "editor.projectsettings.tab_defaults" {
+    text="По умолчанию"
+  }
+  msg "editor.projectsettings.tab_settings" {
+    text="Настройки"
+  }
+  msg "editor.projectsettings.title" {
+    text="Настройки проекта"
+  }
+  msg "editor.projectsettings.unsaved_changes" {
+    text="Несохранённые изменения"
+  }
+  msg "editor.projectsettings.width" {
+    text="Ширина"
+  }
+  msg "editor.projectsettings.window" {
+    text="Окно"
+  }
+  msg "setting.accessibility.colorblindPalette" {
+    text="Палитра для дальтоников"
+  }
+  msg "setting.accessibility.colorblindPalette.deuteranopia" {
+    text="Дейтеранопия"
+  }
+  msg "setting.accessibility.colorblindPalette.none" {
+    text="Нет"
+  }
+  msg "setting.accessibility.colorblindPalette.protanopia" {
+    text="Протанопия"
+  }
+  msg "setting.accessibility.colorblindPalette.tritanopia" {
+    text="Тританопия"
+  }
+  msg "setting.accessibility.highContrast" {
+    text="Высокий контраст"
+  }
+  msg "setting.accessibility.reduceFlashing" {
+    text="Уменьшить мигание"
+  }
+  msg "setting.accessibility.reduceFlashing.doc" {
+    text="При нажатии подсветка остаётся ровной."
+  }
+  msg "setting.accessibility.reducedMotion" {
+    text="Меньше движения"
+  }
+  msg "setting.accessibility.reducedMotion.doc" {
+    text="Камеры, частицы и переходы убирают крупное или быстрое движение."
+  }
+  msg "setting.accessibility.screenShake" {
+    text="Тряска экрана"
+  }
+  msg "setting.accessibility.screenShake.doc" {
+    text="Масштаб тряски камеры; 0 выключает её."
+  }
+  msg "setting.accessibility.showSpeaker" {
+    text="Имя говорящего"
+  }
+  msg "setting.accessibility.soundCaptions" {
+    text="Подписи звуков"
+  }
+  msg "setting.accessibility.soundCaptions.doc" {
+    text="Показывать важные звуки даже при отключённом аудио."
+  }
+  msg "setting.accessibility.subtitleAlignment" {
+    text="Выравнивание субтитров"
+  }
+  msg "setting.accessibility.subtitleAlignment.center" {
+    text="По центру"
+  }
+  msg "setting.accessibility.subtitleAlignment.end" {
+    text="В конце строки"
+  }
+  msg "setting.accessibility.subtitleAlignment.start" {
+    text="В начале строки"
+  }
+  msg "setting.accessibility.subtitleBackground" {
+    text="Фон субтитров"
+  }
+  msg "setting.accessibility.subtitleColor" {
+    text="Цвет субтитров"
+  }
+  msg "setting.accessibility.subtitleLines" {
+    text="Максимум строк субтитров"
+  }
+  msg "setting.accessibility.subtitleOpacity" {
+    text="Непрозрачность фона"
+  }
+  msg "setting.accessibility.subtitleSize" {
+    text="Размер субтитров"
+  }
+  msg "setting.accessibility.subtitles" {
+    text="Субтитры"
+  }
+  msg "setting.accessibility.textScale" {
+    text="Размер текста"
+  }
+  msg "setting.accessibility.textScale.doc" {
+    text="Меняет размер текста независимо от масштаба интерфейса."
+  }
+  msg "setting.audio.bufferSize" {
+    text="Аудиобуфер"
+  }
+  msg "setting.audio.bufferSize.doc" {
+    text="Кадров в аудиоблоке. Меньшие блоки снижают задержку, большие переживают медленные кадры."
+  }
+  msg "setting.audio.bufferSize.frames1024" {
+    text="1024"
+  }
+  msg "setting.audio.bufferSize.frames2048" {
+    text="2048"
+  }
+  msg "setting.audio.bufferSize.frames256" {
+    text="256"
+  }
+  msg "setting.audio.bufferSize.frames512" {
+    text="512"
+  }
+  msg "setting.audio.bus.ambience.mute" {
+    text="Без звуков окружения"
+  }
+  msg "setting.audio.bus.ambience.volume" {
+    text="Громкость окружения"
+  }
+  msg "setting.audio.bus.master.mute" {
+    text="Без звука"
+  }
+  msg "setting.audio.bus.master.volume" {
+    text="Общая громкость"
+  }
+  msg "setting.audio.bus.music.mute" {
+    text="Без музыки"
+  }
+  msg "setting.audio.bus.music.volume" {
+    text="Громкость музыки"
+  }
+  msg "setting.audio.bus.sfx.mute" {
+    text="Без эффектов"
+  }
+  msg "setting.audio.bus.sfx.volume" {
+    text="Громкость эффектов"
+  }
+  msg "setting.audio.bus.ui.mute" {
+    text="Без звуков интерфейса"
+  }
+  msg "setting.audio.bus.ui.volume" {
+    text="Громкость интерфейса"
+  }
+  msg "setting.audio.bus.voice.mute" {
+    text="Без голоса"
+  }
+  msg "setting.audio.bus.voice.volume" {
+    text="Громкость голоса"
+  }
+  msg "setting.audio.enabled" {
+    text="Звук"
+  }
+  msg "setting.audio.enabled.doc" {
+    text="Выключает весь звук, не закрывая аудиовыход."
+  }
+  msg "setting.audio.sampleRate" {
+    text="Частота дискретизации"
+  }
+  msg "setting.audio.sampleRate.auto" {
+    text="Авто"
+  }
+  msg "setting.audio.sampleRate.doc" {
+    text="«Авто» берёт частоту устройства вывода."
+  }
+  msg "setting.audio.sampleRate.hz44100" {
+    text="44100"
+  }
+  msg "setting.audio.sampleRate.hz48000" {
+    text="48000"
+  }
+  msg "setting.category.Accessibility" {
+    text="Доступность"
+  }
+  msg "setting.category.Audio" {
+    text="Звук"
+  }
+  msg "setting.category.Display" {
+    text="Экран"
+  }
+  msg "setting.category.Gameplay" {
+    text="Геймплей"
+  }
+  msg "setting.category.Graphics" {
+    text="Графика"
+  }
+  msg "setting.category.Input" {
+    text="Управление"
+  }
+  msg "setting.category.Language" {
+    text="Язык"
+  }
+  msg "setting.category.Updates" {
+    text="Обновления"
+  }
+  msg "setting.display.frameLimit" {
+    text="Ограничение кадров"
+  }
+  msg "setting.display.frameLimit.doc" {
+    text="Ограничивает частоту кадров, пока VSync выключен, а на платформах, которые сами задают темп кадров, — всегда. Ноль — без ограничения."
+  }
+  msg "setting.display.maxPixelRatio" {
+    text="Предел плотности пикселей"
+  }
+  msg "setting.display.maxPixelRatio.doc" {
+    text="Наибольшая плотность пикселей экрана, с которой рисует игра. Меньшие значения рисуют меньше пикселей на экранах высокой плотности."
+  }
+  msg "setting.display.preset" {
+    text="Качество"
+  }
+  msg "setting.display.preset.Custom" {
+    text="Своё"
+  }
+  msg "setting.display.preset.High" {
+    text="Высокое"
+  }
+  msg "setting.display.preset.Low" {
+    text="Низкое"
+  }
+  msg "setting.display.preset.Medium" {
+    text="Среднее"
+  }
+  msg "setting.display.preset.Ultra" {
+    text="Максимальное"
+  }
+  msg "setting.display.renderScale" {
+    text="Масштаб рендера"
+  }
+  msg "setting.display.uiScale" {
+    text="Масштаб интерфейса"
+  }
+  msg "setting.display.vsync" {
+    text="VSync"
+  }
+  msg "setting.display.vsync.adaptive" {
+    text="Адаптивная"
+  }
+  msg "setting.display.vsync.off" {
+    text="Выкл."
+  }
+  msg "setting.display.vsync.on" {
+    text="Вкл."
+  }
+  msg "setting.display.window.mode" {
+    text="Режим окна"
+  }
+  msg "setting.display.window.mode.borderless" {
+    text="Без рамки"
+  }
+  msg "setting.display.window.mode.fullscreen" {
+    text="Полный экран"
+  }
+  msg "setting.display.window.mode.windowed" {
+    text="В окне"
+  }
+  msg "setting.display.window.monitor" {
+    text="Монитор"
+  }
+  msg "setting.display.window.monitor.doc" {
+    text="Выбор монитора доступен в настольном окне при наличии подключённого экрана."
+  }
+  msg "setting.display.window.resolution" {
+    text="Разрешение"
+  }
+  msg "setting.display.window.resolution.doc" {
+    text="Размер окна или режим экрана в полноэкранном режиме. Пусто — размер окна из проекта."
+  }
+  msg "setting.narrative.auto" {
+    text="Переходить к следующей реплике автоматически"
+  }
+  msg "setting.narrative.auto.doc" {
+    text="Продолжать после паузы для чтения. Ответ всегда выбирает игрок."
+  }
+  msg "setting.narrative.hold" {
+    text="Пауза для чтения"
+  }
+  msg "setting.narrative.hold.doc" {
+    text="Минимальное время чтения полностью открытой строки перед автоматическим переходом."
+  }
+  msg "setting.narrative.rate" {
+    text="Скорость вывода реплик"
+  }
+  msg "setting.narrative.rate.doc" {
+    text="Количество графем в секунду. Укажите ноль, чтобы сразу показывать реплику целиком."
+  }
+  msg "setting.particles.enabled" {
+    text="Эффекты частиц"
+  }
+  msg "setting.particles.enabled.doc" {
+    text="Показывать эффекты частиц. При выключении живые частицы удаляются, а игровой процесс остаётся прежним."
+  }
+  msg "setting.render2d.postProcessing" {
+    text="Постобработка камер"
+  }
+  msg "setting.render2d.postProcessing.doc" {
+    text="Применять эффекты постобработки камер."
+  }
+  msg "setting.settings.language" {
+    text="Язык"
+  }
+  msg "setting.settings.language.doc" {
+    text="Язык настроек и переведённых текстов игры. «Автоматически» — как в системе."
+  }
+  msg "setting.update.channel" {
+    text="Канал обновлений"
+  }
+  msg "setting.update.channel.doc" {
+    text="Стабильные версии или сборки, которые издатель выпускает между ними."
+  }
+  msg "setting.update.channel.nightly" {
+    text="Ночной"
+  }
+  msg "setting.update.channel.stable" {
+    text="Стабильный"
+  }
+  msg "setting.update.mode" {
+    text="Обновления"
+  }
+  msg "setting.update.mode.ask" {
+    text="Спрашивать перед загрузкой"
+  }
+  msg "setting.update.mode.auto" {
+    text="Скачивать и устанавливать при перезапуске"
+  }
+  msg "setting.update.mode.doc" {
+    text="Как игра обновляется от своего издателя."
+  }
+  msg "setting.update.mode.off" {
+    text="Выключены"
+  }
+  msg "settings.add_binding" {
+    text="Добавить привязку"
+  }
+  msg "settings.all" {
+    text="Все разделы"
+  }
+  msg "settings.apply" {
+    text="Применить"
+  }
+  msg "settings.cancel" {
+    text="Отмена"
+  }
+  msg "settings.capture" {
+    text="Отпустите кнопку и нажмите нужную. Esc или Back на геймпаде отменяет захват."
+  }
+  msg "settings.checked" {
+    text="Вкл."
+  }
+  msg "settings.chord" {
+    text="Аккорд"
+  }
+  msg "settings.close" {
+    text="Закрыть"
+  }
+  msg "settings.confirm_reset" {
+    text="Сбросить?"
+  }
+  msg "settings.confirmed" {
+    text="Подтверждено"
+  }
+  msg "settings.conflict" {
+    text="Уже используется"
+  }
+  msg "settings.defaults" {
+    text="По умолчанию"
+  }
+  msg "settings.directions" {
+    text="Направления"
+  }
+  msg "settings.field" {
+    text="Сбросить поле"
+  }
+  msg "settings.keep" {
+    text="Оставить"
+  }
+  msg "settings.keep_display" {
+    text="Оставить эти настройки экрана? Возврат через {n} с"
+  }
+  msg "settings.mute" {
+    text="Без звука"
+  }
+  msg "settings.muted" {
+    text="Звук выключен"
+  }
+  msg "settings.off" {
+    text="Выкл."
+  }
+  msg "settings.on" {
+    text="Вкл."
+  }
+  msg "settings.owner_only" {
+    text="Общие настройки может менять только владелец сессии."
+  }
+  msg "settings.press_a_key" {
+    text="Нажмите клавишу…"
+  }
+  msg "settings.rebind" {
+    text="Назначить"
+  }
+  msg "settings.replace" {
+    text="Заменить"
+  }
+  msg "settings.reset_all" {
+    text="Сбросить всё"
+  }
+  msg "settings.reset_to" {
+    text="Сбросить на {value}"
+  }
+  msg "settings.restart" {
+    text="Часть изменений вступит в силу после перезапуска"
+  }
+  msg "settings.revert" {
+    text="Отменить"
+  }
+  msg "settings.search" {
+    text="Поиск настройки"
+  }
+  msg "settings.section" {
+    text="Сбросить раздел"
+  }
+  msg "settings.single" {
+    text="Кнопка, ось или стик"
+  }
+  msg "settings.stale" {
+    text="Профиль изменён. Отмените правки, чтобы перечитать его."
+  }
+  msg "settings.swap" {
+    text="Обменять"
+  }
+  msg "settings.title" {
+    text="Настройки"
+  }
+  msg "settings.unchecked" {
+    text="Выкл."
+  }
+  msg "settings.unsaved" {
+    text="Изменения ожидают применения"
+  }
+}

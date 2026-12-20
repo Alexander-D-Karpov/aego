@@ -1,0 +1,527 @@
+messages version=1 lang=en {
+  msg "editor.projectsettings.apply" {
+    text="Apply"
+  }
+  msg "editor.projectsettings.col_setting" {
+    text="Setting"
+  }
+  msg "editor.projectsettings.col_source" {
+    text="Source"
+  }
+  msg "editor.projectsettings.col_value" {
+    text="Value"
+  }
+  msg "editor.projectsettings.default_for_players" {
+    text="default for players"
+  }
+  msg "editor.projectsettings.default_space" {
+    text="Default Space"
+  }
+  msg "editor.projectsettings.direct_touch" {
+    text="Web touch without virtual gamepad"
+  }
+  msg "editor.projectsettings.game_title" {
+    text="Title"
+  }
+  msg "editor.projectsettings.height" {
+    text="Height"
+  }
+  msg "editor.projectsettings.module" {
+    text="Module"
+  }
+  msg "editor.projectsettings.name" {
+    text="Name"
+  }
+  msg "editor.projectsettings.no_project" {
+    text="No project"
+  }
+  msg "editor.projectsettings.no_setting_matches" {
+    text="No setting matches"
+  }
+  msg "editor.projectsettings.off" {
+    text="Off"
+  }
+  msg "editor.projectsettings.on" {
+    text="On"
+  }
+  msg "editor.projectsettings.page_project" {
+    text="Project"
+  }
+  msg "editor.projectsettings.page_registry" {
+    text="Settings Registry"
+  }
+  msg "editor.projectsettings.player_setting" {
+    text="player setting {id}"
+  }
+  msg "editor.projectsettings.profile_newer" {
+    text="This profile needs a newer version."
+  }
+  msg "editor.projectsettings.profile_override" {
+    text="A session override is active."
+  }
+  msg "editor.projectsettings.profile_unregistered" {
+    text="The module is unavailable."
+  }
+  msg "editor.projectsettings.profile_unsupported" {
+    text="Unavailable on this device or in the current mode."
+  }
+  msg "editor.projectsettings.project_aego_changed_while_project" {
+    text="project.aego changed while Project Settings has unapplied changes: Apply overwrites it, Revert loads it"
+  }
+  msg "editor.projectsettings.revert" {
+    text="Revert"
+  }
+  msg "editor.projectsettings.saved_project_aego_note" {
+    text="Saved project.aego, {note}"
+  }
+  msg "editor.projectsettings.saved_project_aego_settings_apply" {
+    text="Saved project.aego, settings apply on the next Play"
+  }
+  msg "editor.projectsettings.starting_values_of_player_settings" {
+    text="Starting values of player settings. Players change them in the game settings; this page sets what a new player gets."
+  }
+  msg "editor.projectsettings.startup_scene" {
+    text="Startup Scene"
+  }
+  msg "editor.projectsettings.tab_defaults" {
+    text="Defaults"
+  }
+  msg "editor.projectsettings.tab_settings" {
+    text="Settings"
+  }
+  msg "editor.projectsettings.title" {
+    text="Project Settings"
+  }
+  msg "editor.projectsettings.unsaved_changes" {
+    text="Unsaved changes"
+  }
+  msg "editor.projectsettings.width" {
+    text="Width"
+  }
+  msg "editor.projectsettings.window" {
+    text="Window"
+  }
+  msg "setting.accessibility.colorblindPalette" {
+    text="Colorblind Palette"
+  }
+  msg "setting.accessibility.colorblindPalette.deuteranopia" {
+    text="Deuteranopia"
+  }
+  msg "setting.accessibility.colorblindPalette.none" {
+    text="None"
+  }
+  msg "setting.accessibility.colorblindPalette.protanopia" {
+    text="Protanopia"
+  }
+  msg "setting.accessibility.colorblindPalette.tritanopia" {
+    text="Tritanopia"
+  }
+  msg "setting.accessibility.highContrast" {
+    text="High Contrast"
+  }
+  msg "setting.accessibility.reduceFlashing" {
+    text="Reduce flashing"
+  }
+  msg "setting.accessibility.reduceFlashing.doc" {
+    text="Keep highlights steady while a control is pressed."
+  }
+  msg "setting.accessibility.reducedMotion" {
+    text="Reduce Motion"
+  }
+  msg "setting.accessibility.reducedMotion.doc" {
+    text="Cameras, particles and transitions cut large or fast motion."
+  }
+  msg "setting.accessibility.screenShake" {
+    text="Screen Shake"
+  }
+  msg "setting.accessibility.screenShake.doc" {
+    text="Scales camera shake; 0 turns it off."
+  }
+  msg "setting.accessibility.showSpeaker" {
+    text="Show speaker"
+  }
+  msg "setting.accessibility.soundCaptions" {
+    text="Sound captions"
+  }
+  msg "setting.accessibility.soundCaptions.doc" {
+    text="Show cues for important sounds even when audio is muted."
+  }
+  msg "setting.accessibility.subtitleAlignment" {
+    text="Subtitle alignment"
+  }
+  msg "setting.accessibility.subtitleAlignment.center" {
+    text="Center"
+  }
+  msg "setting.accessibility.subtitleAlignment.end" {
+    text="End"
+  }
+  msg "setting.accessibility.subtitleAlignment.start" {
+    text="Start"
+  }
+  msg "setting.accessibility.subtitleBackground" {
+    text="Subtitle background"
+  }
+  msg "setting.accessibility.subtitleColor" {
+    text="Subtitle text"
+  }
+  msg "setting.accessibility.subtitleLines" {
+    text="Maximum subtitle lines"
+  }
+  msg "setting.accessibility.subtitleOpacity" {
+    text="Background opacity"
+  }
+  msg "setting.accessibility.subtitleSize" {
+    text="Subtitle size"
+  }
+  msg "setting.accessibility.subtitles" {
+    text="Subtitles"
+  }
+  msg "setting.accessibility.textScale" {
+    text="Text size"
+  }
+  msg "setting.accessibility.textScale.doc" {
+    text="Scale text separately from interface geometry."
+  }
+  msg "setting.audio.bufferSize" {
+    text="Audio Buffer"
+  }
+  msg "setting.audio.bufferSize.doc" {
+    text="Frames per audio block. Smaller blocks lower the latency, larger ones survive slow frames."
+  }
+  msg "setting.audio.bufferSize.frames1024" {
+    text="1024"
+  }
+  msg "setting.audio.bufferSize.frames2048" {
+    text="2048"
+  }
+  msg "setting.audio.bufferSize.frames256" {
+    text="256"
+  }
+  msg "setting.audio.bufferSize.frames512" {
+    text="512"
+  }
+  msg "setting.audio.bus.ambience.mute" {
+    text="Mute Ambience"
+  }
+  msg "setting.audio.bus.ambience.volume" {
+    text="Ambience Volume"
+  }
+  msg "setting.audio.bus.master.mute" {
+    text="Mute Master"
+  }
+  msg "setting.audio.bus.master.volume" {
+    text="Master Volume"
+  }
+  msg "setting.audio.bus.music.mute" {
+    text="Mute Music"
+  }
+  msg "setting.audio.bus.music.volume" {
+    text="Music Volume"
+  }
+  msg "setting.audio.bus.sfx.mute" {
+    text="Mute Effects"
+  }
+  msg "setting.audio.bus.sfx.volume" {
+    text="Effects Volume"
+  }
+  msg "setting.audio.bus.ui.mute" {
+    text="Mute Interface"
+  }
+  msg "setting.audio.bus.ui.volume" {
+    text="Interface Volume"
+  }
+  msg "setting.audio.bus.voice.mute" {
+    text="Mute Voice"
+  }
+  msg "setting.audio.bus.voice.volume" {
+    text="Voice Volume"
+  }
+  msg "setting.audio.enabled" {
+    text="Sound"
+  }
+  msg "setting.audio.enabled.doc" {
+    text="Turns all sound off without closing the audio output."
+  }
+  msg "setting.audio.sampleRate" {
+    text="Sample Rate"
+  }
+  msg "setting.audio.sampleRate.auto" {
+    text="Auto"
+  }
+  msg "setting.audio.sampleRate.doc" {
+    text="Auto uses the rate of the output device."
+  }
+  msg "setting.audio.sampleRate.hz44100" {
+    text="44100"
+  }
+  msg "setting.audio.sampleRate.hz48000" {
+    text="48000"
+  }
+  msg "setting.category.Accessibility" {
+    text="Accessibility"
+  }
+  msg "setting.category.Audio" {
+    text="Audio"
+  }
+  msg "setting.category.Display" {
+    text="Display"
+  }
+  msg "setting.category.Gameplay" {
+    text="Gameplay"
+  }
+  msg "setting.category.Graphics" {
+    text="Graphics"
+  }
+  msg "setting.category.Input" {
+    text="Input"
+  }
+  msg "setting.category.Language" {
+    text="Language"
+  }
+  msg "setting.category.Updates" {
+    text="Updates"
+  }
+  msg "setting.display.frameLimit" {
+    text="Frame Limit"
+  }
+  msg "setting.display.frameLimit.doc" {
+    text="Caps the frame rate while VSync is off, or always on platforms that pace frames themselves. Zero means no limit."
+  }
+  msg "setting.display.maxPixelRatio" {
+    text="Pixel Ratio Limit"
+  }
+  msg "setting.display.maxPixelRatio.doc" {
+    text="Highest screen pixel density the game renders at. Lower values draw fewer pixels on high-density screens."
+  }
+  msg "setting.display.preset" {
+    text="Quality Preset"
+  }
+  msg "setting.display.preset.Custom" {
+    text="Custom"
+  }
+  msg "setting.display.preset.High" {
+    text="High"
+  }
+  msg "setting.display.preset.Low" {
+    text="Low"
+  }
+  msg "setting.display.preset.Medium" {
+    text="Medium"
+  }
+  msg "setting.display.preset.Ultra" {
+    text="Ultra"
+  }
+  msg "setting.display.renderScale" {
+    text="Render Scale"
+  }
+  msg "setting.display.uiScale" {
+    text="UI Scale"
+  }
+  msg "setting.display.vsync" {
+    text="VSync"
+  }
+  msg "setting.display.vsync.adaptive" {
+    text="Adaptive"
+  }
+  msg "setting.display.vsync.off" {
+    text="Off"
+  }
+  msg "setting.display.vsync.on" {
+    text="On"
+  }
+  msg "setting.display.window.mode" {
+    text="Window Mode"
+  }
+  msg "setting.display.window.mode.borderless" {
+    text="Borderless"
+  }
+  msg "setting.display.window.mode.fullscreen" {
+    text="Fullscreen"
+  }
+  msg "setting.display.window.mode.windowed" {
+    text="Windowed"
+  }
+  msg "setting.display.window.monitor" {
+    text="Monitor"
+  }
+  msg "setting.display.window.monitor.doc" {
+    text="Monitor selection requires a desktop window and an available display."
+  }
+  msg "setting.display.window.resolution" {
+    text="Resolution"
+  }
+  msg "setting.display.window.resolution.doc" {
+    text="Window size, or the screen mode in fullscreen. Empty uses the project window size."
+  }
+  msg "setting.narrative.auto" {
+    text="Advance dialogue automatically"
+  }
+  msg "setting.narrative.auto.doc" {
+    text="Continue after the reading interval. Answers still require a choice."
+  }
+  msg "setting.narrative.hold" {
+    text="Reading pause"
+  }
+  msg "setting.narrative.hold.doc" {
+    text="Minimum time to read a fully visible line before automatic advance."
+  }
+  msg "setting.narrative.rate" {
+    text="Dialogue speed"
+  }
+  msg "setting.narrative.rate.doc" {
+    text="Graphemes per second. Set to zero to reveal the entire line immediately."
+  }
+  msg "setting.particles.enabled" {
+    text="Particle Effects"
+  }
+  msg "setting.particles.enabled.doc" {
+    text="Show particle effects. Turning this off clears live particles without changing gameplay."
+  }
+  msg "setting.render2d.postProcessing" {
+    text="Camera Post-processing"
+  }
+  msg "setting.render2d.postProcessing.doc" {
+    text="Apply the camera's post-processing effects."
+  }
+  msg "setting.settings.language" {
+    text="Language"
+  }
+  msg "setting.settings.language.doc" {
+    text="Language of the settings and of the game's translated texts. Automatic follows the system."
+  }
+  msg "setting.update.channel" {
+    text="Update channel"
+  }
+  msg "setting.update.channel.doc" {
+    text="Stable versions, or builds the publisher makes between them."
+  }
+  msg "setting.update.channel.nightly" {
+    text="Nightly"
+  }
+  msg "setting.update.channel.stable" {
+    text="Stable"
+  }
+  msg "setting.update.mode" {
+    text="Updates"
+  }
+  msg "setting.update.mode.ask" {
+    text="Ask before downloading"
+  }
+  msg "setting.update.mode.auto" {
+    text="Download and install on restart"
+  }
+  msg "setting.update.mode.doc" {
+    text="How the game updates itself from its publisher."
+  }
+  msg "setting.update.mode.off" {
+    text="Off"
+  }
+  msg "settings.add_binding" {
+    text="Add binding"
+  }
+  msg "settings.all" {
+    text="All categories"
+  }
+  msg "settings.apply" {
+    text="Apply"
+  }
+  msg "settings.cancel" {
+    text="Cancel"
+  }
+  msg "settings.capture" {
+    text="Release, then press a control. Esc or Pad Back cancels."
+  }
+  msg "settings.checked" {
+    text="On"
+  }
+  msg "settings.chord" {
+    text="Chord"
+  }
+  msg "settings.close" {
+    text="Close"
+  }
+  msg "settings.confirm_reset" {
+    text="Reset?"
+  }
+  msg "settings.confirmed" {
+    text="Confirmed"
+  }
+  msg "settings.conflict" {
+    text="Already used by"
+  }
+  msg "settings.defaults" {
+    text="Defaults"
+  }
+  msg "settings.directions" {
+    text="Directions"
+  }
+  msg "settings.field" {
+    text="Reset field"
+  }
+  msg "settings.keep" {
+    text="Keep"
+  }
+  msg "settings.keep_display" {
+    text="Keep these display settings? Reverting in {n} s"
+  }
+  msg "settings.mute" {
+    text="Mute"
+  }
+  msg "settings.muted" {
+    text="Muted"
+  }
+  msg "settings.off" {
+    text="Off"
+  }
+  msg "settings.on" {
+    text="On"
+  }
+  msg "settings.owner_only" {
+    text="Only the session owner can change shared settings."
+  }
+  msg "settings.press_a_key" {
+    text="Press a key…"
+  }
+  msg "settings.rebind" {
+    text="Rebind"
+  }
+  msg "settings.replace" {
+    text="Replace"
+  }
+  msg "settings.reset_all" {
+    text="Reset all"
+  }
+  msg "settings.reset_to" {
+    text="Reset to {value}"
+  }
+  msg "settings.restart" {
+    text="Some changes apply after a restart"
+  }
+  msg "settings.revert" {
+    text="Revert"
+  }
+  msg "settings.search" {
+    text="Search settings"
+  }
+  msg "settings.section" {
+    text="Reset section"
+  }
+  msg "settings.single" {
+    text="Button, axis or stick"
+  }
+  msg "settings.stale" {
+    text="The profile changed. Revert to reload."
+  }
+  msg "settings.swap" {
+    text="Swap"
+  }
+  msg "settings.title" {
+    text="Settings"
+  }
+  msg "settings.unchecked" {
+    text="Off"
+  }
+  msg "settings.unsaved" {
+    text="Changes pending"
+  }
+}

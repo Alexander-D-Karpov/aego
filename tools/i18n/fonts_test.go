@@ -15,6 +15,8 @@ func TestCatalogGlyphs(t *testing.T) {
 	cats, _ := filepath.Glob(filepath.Join(root, engineDir, "*.aetext"))
 	mods, _ := filepath.Glob(filepath.Join(root, "modules", "*", "res", "i18n", "*.aetext"))
 	cats = append(cats, mods...)
+	game, _ := filepath.Glob(filepath.Join(root, gameDir, "*.aetext"))
+	cats = append(cats, game...)
 	need := map[rune]string{}
 	for _, f := range cats {
 		data, err := os.ReadFile(f)

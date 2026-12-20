@@ -239,19 +239,17 @@ func NewBundle() *Bundle {
 	return b
 }
 
-//go:embed messages/*.aetext data/*.aetext
-var messages embed.FS
+//go:embed game/*.aetext
+var gameMessages embed.FS
 
 var def = engineBundle()
 
 func engineBundle() *Bundle {
 	b := NewBundle()
-	if err := b.LoadOnce("engine", messages, "messages", ""); err != nil {
+	if err := b.LoadOnce("game settings", gameMessages, "game", ""); err != nil {
 		panic("i18n: " + err.Error())
 	}
-	if err := b.LoadOnce("engine data", messages, "data", ""); err != nil {
-		panic("i18n: " + err.Error())
-	}
+	loadAuthoring(b)
 	return b
 }
 

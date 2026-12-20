@@ -171,11 +171,11 @@ func TestWriteRoundTrip(t *testing.T) {
 func TestNoteLogsEnglish(t *testing.T) {
 	def.SetLanguage(Russian)
 	defer def.SetLanguage(English)
-	shown := Note("editor.problems.no_problems", "No problems")
-	if shown == "No problems" {
-		t.Skip("no ru text for the key")
+	shown := Note("settings.apply", "Apply")
+	if shown == "Apply" {
+		t.Fatal("missing Russian settings translation")
 	}
-	if got := EnglishOf(shown); got != "No problems" {
+	if got := EnglishOf(shown); got != "Apply" {
 		t.Fatalf("EnglishOf(%q) = %q", shown, got)
 	}
 	if got := EnglishOf("unrelated"); got != "unrelated" {
