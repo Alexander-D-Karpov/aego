@@ -1,0 +1,35 @@
+sequence version=1 {
+  duration=564480000 fps=60
+  role id="Mira" {kind="actor"}
+  role id="Bridge" {kind="camera"}
+  role id="HUD" {kind="screen"}
+  track id="Cut" {kind="camera" role="Bridge" property="active"
+    clip id="Station" {start=0 end=176400000}
+    clip id="Archive" {start=176400000 end=388080000}
+    clip id="Platform" {start=388080000 end=564480000}
+  }
+  track id="Lever" {kind="pose" role="Mira" property="angle"
+    clip id="Press" {start=35280000 end=141120000
+      key {at=0 value=0}
+      key {at=105840000 value=90}
+    }
+  }
+  track id="Face" {kind="animation" role="Mira" property="expression"
+    clip id="Smile" {start=35280000 end=141120000 asset=asset("15d10000000000000000000000000005")}
+  }
+  track id="Log" {kind="subtitle" role="HUD" property="caption"
+    clip id="LogEntry" {start=176400000 end=388080000 text="radio.incident"}
+  }
+  marker id="question" {at=0 kind="choice" target="decision" choices=["open","seal"]}
+  marker id="alarm" {at=0 order=1 kind="signal" target="alarm" branch="open"}
+  marker id="seal" {at=0 order=2 kind="set" target="status" value="Sealed" group="sealed" scope="attempt" branch="seal"}
+  marker id="release" {at=141120000 kind="set" target="unlocked" value=true group="openGate" scope="attempt" branch="open"}
+  marker id="gate" {at=141120000 order=1 kind="set" target="gateOpen" value=true when="unlocked" equals=true group="openGate" scope="attempt" branch="open"}
+  marker id="flash" {at=176400000 kind="signal" target="spark" branch="open"}
+  marker id="pay" {at=423360000 kind="add" target="coins" value=5 group="reward" scope="attempt" branch="open" when="gateOpen" equals=true}
+  marker id="issue" {at=423360000 order=1 kind="add" target="rewardCount" value=1 group="reward" scope="attempt" branch="open" when="gateOpen" equals=true}
+  marker id="confirm" {at=423360000 order=2 kind="set" target="status" value="Completed" group="reward" scope="attempt" branch="open" when="gateOpen" equals=true}
+  marker id="enter" {at=493920000 kind="request" target="yard" branch="open" when="status" equals="Completed"}
+  marker id="lights" {at=564480000 kind="signal" target="calm" branch="open"}
+  marker id="arrive" {at=564480000 order=1 kind="set" target="inYard" value=true group="arrive" scope="attempt" branch="open"}
+}

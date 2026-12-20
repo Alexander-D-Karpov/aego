@@ -1,0 +1,401 @@
+package sequence
+
+import (
+	"cmp"
+	"crypto/sha256"
+	"fmt"
+	"math"
+	"slices"
+	"sort"
+	"strings"
+	"unicode/utf8"
+
+	"aego/core/curve"
+	"aego/core/ids"
+	media "aego/core/mediatime"
+	"aego/format/aetext"
+)
+
+const (
+	Version       = 1
+	MaxTracks     = 256
+	MaxClips      = 32768
+	MaxKeys       = 131072
+	MaxEvents     = 32768
+	MaxRoles      = 256
+	MaxIterations = 1024
+	MaxBatch      = 64
+	MaxSource     = 16 << 20
+)
+
+type Role struct {
+	ID, Kind string
+	Optional bool
+}
+
+type Key struct {
+	At    media.Tick
+	Value float32
+	Ease  curve.Easing
+}
+
+type Clip struct {
+	ID              string
+	Window          Window
+	Asset           ids.AssetID
+	Key             string
+	FadeIn, FadeOut media.Tick
+	Keys            []Key
+}
+
+type Track struct {
+	ID, Kind, Role, Property string
+	Priority                 int
+	Muted                    bool
+	Clips                    []Clip
+}
+
+// Marker order is independent of visual track order. All writes in a group share one commit.
+type Marker struct {
+	ID, Kind, Group, Scope, Target, Branch, When string
+	At                                           media.Tick
+	Order                                        int
+	Value, Equals                                aetext.Value
+	Choices                                      []string
+}
+
+type Score struct {
+	Duration   media.Tick
+	Rate       media.Rate
+	Iterations int
+	Roles      []Role
+	Tracks     []Track
+	Markers    []Marker
+}
+
+type Program struct {
+	score    Score
+	revision [32]byte
+}
+
+func (p *Program) Revision() [32]byte   { return p.revision }
+func (p *Program) Duration() media.Tick { return p.score.Duration }
+func (p *Program) Rate() media.Rate     { return p.score.Rate }
+func (p *Program) Roles() []Role        { return slices.Clone(p.score.Roles) }
+
+func valid(s string) bool {
+	if len(s) < 1 || len(s) > 96 {
+		return false
+	}
+	for _, r := range s {
+		if r >= 'A' && r <= 'Z' || r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '_' || r == '-' || r == '.' {
+			continue
+		}
+		return false
+	}
+	return true
+}
+
+const receiptPrefix = "_sequence_"
+
+func validFact(s string) bool {
+	return valid(s) && (s[0] == '_' || s[0] >= 'a' && s[0] <= 'z' || s[0] >= 'A' && s[0] <= 'Z') && !strings.Contains(s, "-") && !strings.HasPrefix(s, receiptPrefix)
+}
+
+func scalar(v aetext.Value) bool {
+	if len(v.Obj) != 0 || len(v.List) != 0 {
+		return false
+	}
+	switch v.Kind {
+	case aetext.VString:
+		return utf8.ValidString(v.Str) && len(v.Str) <= 1024
+	case aetext.VBool, aetext.VInt:
+		return true
+	case aetext.VFloat:
+		return !math.IsNaN(v.Float) && !math.IsInf(v.Float, 0)
+	}
+	return false
+}
+
+func roleKind(track string) string {
+	switch track {
+	case "camera":
+		return "camera"
+	case "pose", "property", "animation":
+		return "actor"
+	case "sound", "music":
+		return "bus"
+	case "voice", "dialogue", "subtitle", "overlay", "video":
+		return "screen"
+	case "nested":
+		return "sequence"
+	}
+	return ""
+}
+
+func keySort(a, b Key) int { return cmp.Compare(a.At, b.At) }
+
+func Compile(s Score) (*Program, error) {
+	if s.Duration <= 0 || s.Rate.Num == 0 || s.Rate.Den == 0 || uint64(s.Rate.Num) > uint64(s.Rate.Den)*1000 || s.Iterations < 1 || s.Iterations > MaxIterations {
+		return nil, fmt.Errorf("sequence: invalid duration, frame rate or iteration count")
+	}
+	if _, err := s.Rate.Nearest(s.Duration); err != nil {
+		return nil, err
+	}
+	if len(s.Tracks) > MaxTracks || len(s.Roles) > MaxRoles || len(s.Markers) > MaxEvents {
+		return nil, fmt.Errorf("sequence: role, track or marker limit exceeded")
+	}
+	taken := map[string]bool{}
+	register := func(id string) error {
+		if !valid(id) || taken[id] {
+			return fmt.Errorf("sequence: invalid or repeated ID %q", id)
+		}
+		taken[id] = true
+		return nil
+	}
+	s.Roles = slices.Clone(s.Roles)
+	roles := map[string]string{}
+	for _, r := range s.Roles {
+		if err := register(r.ID); err != nil {
+			return nil, err
+		}
+		switch r.Kind {
+		case "actor", "camera", "screen", "bus", "output", "sequence":
+		default:
+			return nil, fmt.Errorf("sequence: unsupported role %q", r.Kind)
+		}
+		roles[r.ID] = r.Kind
+	}
+	type channel struct {
+		role, property string
+		priority       int
+	}
+	layers := map[channel][]Window{}
+	s.Tracks = slices.Clone(s.Tracks)
+	clips, keys := 0, 0
+	for i := range s.Tracks {
+		t := &s.Tracks[i]
+		if err := register(t.ID); err != nil {
+			return nil, err
+		}
+		if roleKind(t.Kind) == "" || roles[t.Role] != roleKind(t.Kind) || !valid(t.Property) || t.Priority < -32768 || t.Priority > 32767 {
+			return nil, fmt.Errorf("sequence: track %q needs a compatible role, property and signed 16-bit priority", t.ID)
+		}
+		if len(t.Clips) > MaxClips-clips {
+			return nil, fmt.Errorf("sequence: clip limit exceeded")
+		}
+		clips += len(t.Clips)
+		t.Clips = slices.Clone(t.Clips)
+		slices.SortFunc(t.Clips, func(a, b Clip) int { return cmp.Compare(a.Window.Start, b.Window.Start) })
+		lane := channel{t.Role, t.Property, t.Priority}
+		for j := range t.Clips {
+			c := &t.Clips[j]
+			if err := register(c.ID); err != nil {
+				return nil, err
+			}
+			w := c.Window
+			if err := w.Valid(); err != nil {
+				return nil, fmt.Errorf("clip %q: %w", c.ID, err)
+			}
+			if w.End > s.Duration || c.FadeIn < 0 || c.FadeOut < 0 || c.FadeIn > w.End-w.Start || c.FadeOut > w.End-w.Start {
+				return nil, fmt.Errorf("clip %q exceeds its interval", c.ID)
+			}
+			if j > 0 && t.Clips[j-1].Window.End > w.Start {
+				return nil, fmt.Errorf("overlap on track %q at %q", t.ID, c.ID)
+			}
+			if !t.Muted {
+				layers[lane] = append(layers[lane], w)
+			}
+			if len(c.Keys) > MaxKeys-keys {
+				return nil, fmt.Errorf("sequence: key limit exceeded")
+			}
+			keys += len(c.Keys)
+			if len(c.Key) > 256 || !utf8.ValidString(c.Key) {
+				return nil, fmt.Errorf("invalid text key on %q", c.ID)
+			}
+			switch t.Kind {
+			case "property", "pose", "overlay":
+				if len(c.Keys) == 0 {
+					return nil, fmt.Errorf("clip %q needs keys", c.ID)
+				}
+			case "subtitle":
+				if c.Key == "" {
+					return nil, fmt.Errorf("caption %q needs a translation key", c.ID)
+				}
+			case "animation", "sound", "voice", "music", "video", "nested", "dialogue":
+				if c.Asset.IsZero() {
+					return nil, fmt.Errorf("clip %q needs an asset", c.ID)
+				}
+			}
+			c.Keys = slices.Clone(c.Keys)
+			slices.SortFunc(c.Keys, keySort)
+			for k, key := range c.Keys {
+				if key.At < 0 || key.Ease >= curve.EasingCount || !(key.Value >= -1e12 && key.Value <= 1e12) || k > 0 && c.Keys[k-1].At == key.At {
+					return nil, fmt.Errorf("invalid or duplicate key on %q", c.ID)
+				}
+			}
+		}
+	}
+	for _, t := range s.Tracks {
+		lane := channel{t.Role, t.Property, t.Priority}
+		ws := layers[lane]
+		delete(layers, lane)
+		slices.SortFunc(ws, func(a, b Window) int { return cmp.Compare(a.Start, b.Start) })
+		for i := 1; i < len(ws); i++ {
+			if ws[i].Start < ws[i-1].End {
+				return nil, fmt.Errorf("ambiguous priority for %s.%s", t.Role, t.Property)
+			}
+		}
+	}
+	slices.SortFunc(s.Tracks, func(a, b Track) int {
+		if c := strings.Compare(a.Role, b.Role); c != 0 {
+			return c
+		}
+		if c := strings.Compare(a.Property, b.Property); c != 0 {
+			return c
+		}
+		if c := cmp.Compare(b.Priority, a.Priority); c != 0 {
+			return c
+		}
+		return strings.Compare(a.ID, b.ID)
+	})
+	s.Markers = slices.Clone(s.Markers)
+	slices.SortFunc(s.Markers, func(a, b Marker) int {
+		if c := cmp.Compare(a.At, b.At); c != 0 {
+			return c
+		}
+		return cmp.Compare(a.Order, b.Order)
+	})
+	groups := map[string]bool{}
+	groupSize := 0
+	answers, payloadBytes := 0, 0
+	for i := range s.Markers {
+		m := &s.Markers[i]
+		answers += len(m.Choices)
+		payloadBytes += len(m.Value.Str) + len(m.Equals.Str)
+		if answers > MaxEvents || payloadBytes > MaxSource {
+			return nil, fmt.Errorf("sequence: marker payload limit exceeded")
+		}
+		if err := register(m.ID); err != nil {
+			return nil, err
+		}
+		if m.At < 0 || m.At > s.Duration || m.Order < 0 || m.Order > math.MaxInt32 || i > 0 && s.Markers[i-1].At == m.At && s.Markers[i-1].Order == m.Order {
+			return nil, fmt.Errorf("ambiguous or out-of-bounds marker %q", m.ID)
+		}
+		if m.Branch != "" && !valid(m.Branch) || m.When != "" && (!validFact(m.When) || !scalar(m.Equals)) || m.When == "" && m.Equals.Kind != aetext.VInvalid {
+			return nil, fmt.Errorf("invalid condition on marker %q", m.ID)
+		}
+		if !valid(m.Target) {
+			return nil, fmt.Errorf("marker %q needs a target", m.ID)
+		}
+		if m.Kind != "choice" && len(m.Choices) != 0 {
+			return nil, fmt.Errorf("unexpected answers on %q", m.ID)
+		}
+		switch m.Kind {
+		case "set", "add":
+			if !validFact(m.Target) || !scalar(m.Value) || m.Kind == "add" && m.Value.Kind != aetext.VInt || !valid(m.Group) || !slices.Contains([]string{"attempt", "run", "iteration", "world"}, m.Scope) {
+				return nil, fmt.Errorf("invalid assignment or scope on %q", m.ID)
+			}
+			if i > 0 && s.Markers[i-1].Group == m.Group {
+				prev := &s.Markers[i-1]
+				if m.At != prev.At || m.Scope != prev.Scope || m.Branch != prev.Branch {
+					return nil, fmt.Errorf("inconsistent commit group %q", m.Group)
+				}
+				groupSize++
+			} else {
+				if groups[m.Group] {
+					return nil, fmt.Errorf("split commit group %q", m.Group)
+				}
+				groups[m.Group] = true
+				groupSize = 1
+			}
+			if groupSize > MaxBatch {
+				return nil, fmt.Errorf("commit group %q exceeds %d writes", m.Group, MaxBatch)
+			}
+		case "choice", "request", "signal":
+			if m.Group != "" || m.Scope != "" {
+				return nil, fmt.Errorf("unsupported group or scope on %q", m.ID)
+			}
+			if m.Kind == "choice" {
+				if len(m.Choices) == 0 || len(m.Choices) > 64 || m.Value.Kind != aetext.VInvalid {
+					return nil, fmt.Errorf("choice %q needs 1..64 answers", m.ID)
+				}
+				m.Choices = slices.Clone(m.Choices)
+				for k, name := range m.Choices {
+					if !valid(name) || slices.Contains(m.Choices[:k], name) {
+						return nil, fmt.Errorf("invalid or duplicate answer on %q", m.ID)
+					}
+				}
+			} else if m.Value.Kind != aetext.VInvalid && !scalar(m.Value) {
+				return nil, fmt.Errorf("invalid payload on %q", m.ID)
+			}
+		default:
+			return nil, fmt.Errorf("unregistered operation %q on %q", m.Kind, m.ID)
+		}
+	}
+	p := &Program{score: s}
+	blob := p.Binary()
+	if len(blob) > MaxSource {
+		return nil, fmt.Errorf("sequence: prepared document exceeds size limit")
+	}
+	p.revision = sha256.Sum256(blob)
+	return p, nil
+}
+
+type Sample struct {
+	Track, Clip, Kind, Role, Property, Key string
+	Asset                                  ids.AssetID
+	Source                                 media.Tick
+	Value, Weight                          float32
+}
+
+func valueAt(keys []Key, at media.Tick) float32 {
+	i := sort.Search(len(keys), func(i int) bool { return keys[i].At > at })
+	if i == 0 {
+		return keys[0].Value
+	}
+	a := keys[i-1]
+	if i == len(keys) || a.Ease == curve.None {
+		return a.Value
+	}
+	b := keys[i]
+	t := float32(float64(at-a.At) / float64(b.At-a.At))
+	return a.Value + (b.Value-a.Value)*curve.Ease(a.Ease, t)
+}
+
+// Evaluate samples presentation only. It cannot dispatch even when scrubbing through markers.
+func (p *Program) Evaluate(dst []Sample, at media.Tick) []Sample {
+	dst = dst[:0]
+	if at < 0 || at >= p.score.Duration {
+		return dst
+	}
+	var role, property string
+	for i := range p.score.Tracks {
+		t := &p.score.Tracks[i]
+		if t.Muted || t.Role == role && t.Property == property {
+			continue
+		}
+		j := sort.Search(len(t.Clips), func(j int) bool { return t.Clips[j].Window.End > at })
+		if j == len(t.Clips) {
+			continue
+		}
+		c := &t.Clips[j]
+		pos, err := c.Window.Sample(at)
+		if err != nil {
+			continue
+		}
+		role, property = t.Role, t.Property
+		s := Sample{Track: t.ID, Clip: c.ID, Kind: t.Kind, Role: t.Role, Property: t.Property, Key: c.Key, Asset: c.Asset, Source: pos, Value: 1, Weight: 1}
+		if len(c.Keys) > 0 {
+			s.Value = valueAt(c.Keys, pos)
+		}
+		if c.FadeIn > 0 && at-c.Window.Start < c.FadeIn {
+			s.Weight = float32(at-c.Window.Start) / float32(c.FadeIn)
+		}
+		if c.FadeOut > 0 && c.Window.End-at < c.FadeOut {
+			s.Weight = min(s.Weight, float32(c.Window.End-at)/float32(c.FadeOut))
+		}
+		dst = append(dst, s)
+	}
+	return dst
+}

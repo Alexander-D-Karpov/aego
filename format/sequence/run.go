@@ -1,0 +1,405 @@
+package sequence
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"math"
+	"slices"
+	"strconv"
+	"strings"
+
+	media "aego/core/mediatime"
+	"aego/format/aetext"
+)
+
+type Facts interface {
+	Global(string) (aetext.Value, bool)
+	ApplyFacts([]aetext.Field) error
+}
+
+// Identity belongs to the restored save branch. Retry, locale and device changes retain it.
+type Identity struct {
+	Story, Quest, Attempt, Run string
+}
+
+type Phase string
+
+const (
+	Playing   Phase = "play"
+	Choosing  Phase = "choice"
+	Waiting   Phase = "request"
+	Failed    Phase = "failed"
+	Completed Phase = "completed"
+	Cancelled Phase = "cancelled"
+)
+
+var (
+	ErrStale  = errors.New("sequence: stale or foreign confirmation")
+	ErrAnswer = errors.New("sequence: unknown answer")
+	ErrState  = errors.New("sequence: inconsistent saved cursor or revision")
+)
+
+type State struct {
+	Version         int
+	Revision        [32]byte
+	Identity        Identity
+	Phase           Phase
+	Cursor          media.Tick
+	Iteration, Next int
+	Branch          string
+	Skip            bool
+	Tries           uint32
+}
+
+type Run struct {
+	p          *Program
+	facts      Facts
+	state      State
+	generation uint64
+}
+
+// Ticket is valid only in the issuing world. Key survives restore and retry at an external barrier.
+type Ticket struct {
+	Key        string
+	Generation uint64
+	Try        uint32
+}
+
+type Barrier struct {
+	Ticket           Ticket
+	ID, Kind, Target string
+	Value            aetext.Value
+	Choices          []string
+}
+
+type Signal struct {
+	ID, Target string
+	Value      aetext.Value
+	Iteration  int
+	At         media.Tick
+}
+
+type Result struct {
+	Signals   []Signal
+	Finished  bool
+	More      bool
+	Remaining media.Tick
+}
+
+func (id Identity) valid() bool {
+	return valid(id.Story) && valid(id.Quest) && valid(id.Attempt) && valid(id.Run)
+}
+
+func (p *Program) New(id Identity, generation uint64, facts Facts) (*Run, error) {
+	if !id.valid() || generation == 0 || facts == nil {
+		return nil, ErrState
+	}
+	return &Run{p: p, facts: facts, state: State{Version: Version, Revision: p.revision, Identity: id, Phase: Playing}, generation: generation}, nil
+}
+
+func (r *Run) Snapshot() State { return r.state }
+
+func (p *Program) Restore(s State, generation uint64, facts Facts) (*Run, error) {
+	events := p.score.Markers
+	if s.Version != Version || s.Revision != p.revision || s.Cursor < 0 || s.Cursor > p.Duration() || s.Iteration < 0 || s.Iteration >= p.score.Iterations || s.Next < 0 || s.Next > len(events) {
+		return nil, ErrState
+	}
+	if s.Next > 0 && events[s.Next-1].At > s.Cursor {
+		return nil, ErrState
+	}
+	if s.Next < len(events) {
+		m := events[s.Next]
+		if m.At < s.Cursor || m.Group != "" && s.Next > 0 && events[s.Next-1].Group == m.Group {
+			return nil, ErrState
+		}
+	}
+	if s.Branch != "" {
+		found := false
+		for _, m := range events[:s.Next] {
+			if m.Kind == "choice" && slices.Contains(m.Choices, s.Branch) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return nil, ErrState
+		}
+	}
+	if (s.Phase == Cancelled || s.Phase == Completed) && s.Skip {
+		return nil, ErrState
+	}
+	if s.Phase != Waiting && s.Phase != Failed && s.Tries != 0 {
+		return nil, ErrState
+	}
+	switch s.Phase {
+	case Playing, Cancelled:
+	case Completed:
+		if s.Cursor != p.Duration() || s.Next != len(events) || s.Iteration+1 != p.score.Iterations {
+			return nil, ErrState
+		}
+	case Waiting, Failed, Choosing:
+		if s.Next == len(events) {
+			return nil, ErrState
+		}
+		m := events[s.Next]
+		if m.At != s.Cursor || m.Branch != "" && m.Branch != s.Branch {
+			return nil, ErrState
+		}
+		if s.Phase == Choosing {
+			if m.Kind != "choice" || s.Skip {
+				return nil, ErrState
+			}
+		} else if m.Kind != "request" || s.Tries == 0 {
+			return nil, ErrState
+		}
+	default:
+		return nil, ErrState
+	}
+	r, err := p.New(s.Identity, generation, facts)
+	if err != nil {
+		return nil, err
+	}
+	r.state = s
+	return r, nil
+}
+
+func (r *Run) key(scope, name string) string {
+	s := r.state
+	id := s.Identity
+	parts := []string{id.Story, id.Quest, scope, name}
+	if scope != "world" {
+		parts = append(parts, id.Attempt)
+	}
+	if scope == "run" || scope == "iteration" || scope == "barrier" {
+		parts = append(parts, id.Run)
+	}
+	if scope == "iteration" || scope == "barrier" {
+		parts = append(parts, strconv.Itoa(s.Iteration))
+	}
+	sum := sha256.Sum256([]byte(strings.Join(parts, "/")))
+	return receiptPrefix + hex.EncodeToString(sum[:])
+}
+
+func (r *Run) Pending() (Barrier, bool) {
+	switch r.state.Phase {
+	case Waiting, Failed, Choosing:
+	default:
+		return Barrier{}, false
+	}
+	m := r.p.score.Markers[r.state.Next]
+	return Barrier{Ticket: Ticket{Key: r.key("barrier", m.ID), Generation: r.generation, Try: r.state.Tries}, ID: m.ID, Kind: m.Kind, Target: m.Target, Value: m.Value, Choices: slices.Clone(m.Choices)}, true
+}
+
+func (r *Run) Choose(t Ticket, answer string) error {
+	b, ok := r.Pending()
+	if !ok || r.state.Phase != Choosing || b.Ticket != t {
+		return ErrStale
+	}
+	if !slices.Contains(b.Choices, answer) {
+		return ErrAnswer
+	}
+	m := r.p.score.Markers[r.state.Next]
+	if !allows(r.facts, nil, m) {
+		return ErrStale
+	}
+	r.state.Branch = answer
+	r.state.Next++
+	r.state.Phase = Playing
+	return nil
+}
+
+func (r *Run) Confirm(t Ticket, success bool) error {
+	b, ok := r.Pending()
+	if !ok || r.state.Phase != Waiting || b.Ticket != t {
+		return ErrStale
+	}
+	if !success {
+		r.state.Phase = Failed
+		return nil
+	}
+	r.state.Next++
+	r.state.Tries = 0
+	r.state.Phase = Playing
+	return nil
+}
+
+func (r *Run) Retry(t Ticket) error {
+	b, ok := r.Pending()
+	if !ok || r.state.Phase != Failed || b.Ticket != t || t.Try == math.MaxUint32 {
+		return ErrStale
+	}
+	r.state.Tries++
+	r.state.Phase = Waiting
+	return nil
+}
+
+func (r *Run) Cancel() bool {
+	if r.state.Phase == Completed || r.state.Phase == Cancelled {
+		return false
+	}
+	r.state.Phase = Cancelled
+	r.state.Tries = 0
+	r.state.Skip = false
+	return true
+}
+
+func read(f Facts, draft []aetext.Field, name string) (aetext.Value, bool) {
+	for i := len(draft) - 1; i >= 0; i-- {
+		if draft[i].Name == name {
+			return draft[i].Value, true
+		}
+	}
+	return f.Global(name)
+}
+
+func allows(f Facts, draft []aetext.Field, m Marker) bool {
+	if m.When == "" {
+		return true
+	}
+	v, ok := read(f, draft, m.When)
+	if !ok || v.Kind != m.Equals.Kind {
+		return false
+	}
+	switch v.Kind {
+	case aetext.VInt:
+		return v.Int == m.Equals.Int
+	case aetext.VBool:
+		return v.Bool == m.Equals.Bool
+	case aetext.VFloat:
+		return v.Float == m.Equals.Float
+	case aetext.VString:
+		return v.Str == m.Equals.Str
+	}
+	return false
+}
+
+func (r *Run) commit(events []Marker) error {
+	first := events[0]
+	key := r.key(first.Scope, first.Group)
+	if v, ok := r.facts.Global(key); ok {
+		if v.Kind != aetext.VBool || !v.Bool {
+			return fmt.Errorf("sequence: corrupt receipt for %s", first.Group)
+		}
+		return nil
+	}
+	draft := make([]aetext.Field, 0, len(events)+1)
+	for _, m := range events {
+		if !allows(r.facts, draft, m) {
+			continue
+		}
+		prev, exists := read(r.facts, draft, m.Target)
+		v := m.Value
+		if exists && prev.Kind != v.Kind {
+			return fmt.Errorf("sequence: type mismatch at %s", m.ID)
+		}
+		if m.Kind == "add" {
+			if !exists {
+				return fmt.Errorf("sequence: missing integer %q", m.Target)
+			}
+			if v.Int > 0 && prev.Int > math.MaxInt64-v.Int || v.Int < 0 && prev.Int < math.MinInt64-v.Int {
+				return fmt.Errorf("sequence: integer overflow at %s", m.ID)
+			}
+			v.Int += prev.Int
+		}
+		draft = append(draft, aetext.Field{Name: m.Target, Value: v})
+	}
+	if len(draft) == 0 {
+		return nil
+	}
+	return r.facts.ApplyFacts(append(draft, aetext.Field{Name: key, Value: aetext.Bool(true)}))
+}
+
+// Advance starts at zero. A barrier discards the unspent step, so waiting never causes catch-up.
+func (r *Run) Advance(delta media.Tick) (Result, error) {
+	if delta < 0 {
+		return Result{}, errors.New("sequence: restore a checkpoint to move backwards")
+	}
+	return r.walk(delta)
+}
+
+func (r *Run) Skip() (Result, error) {
+	if r.state.Phase == Playing {
+		r.state.Skip = true
+	}
+	return r.walk(0)
+}
+
+func (r *Run) walk(delta media.Tick) (Result, error) {
+	s := &r.state
+	var out Result
+	if s.Phase != Playing {
+		return out, nil
+	}
+	events := r.p.score.Markers
+	duration := r.p.Duration()
+	const maxCrossings = 512
+	work := 0
+	for {
+		from := s.Cursor
+		step := min(delta, duration-s.Cursor)
+		if s.Skip {
+			step = duration - s.Cursor
+		}
+		target := s.Cursor + step
+		for s.Next < len(events) && events[s.Next].At <= target {
+			if work >= maxCrossings {
+				out.More = true
+				if !s.Skip {
+					out.Remaining = delta - (s.Cursor - from)
+				}
+				return out, nil
+			}
+			m := events[s.Next]
+			s.Cursor = m.At
+			end := s.Next + 1
+			if m.Group != "" {
+				for end < len(events) && events[end].Group == m.Group {
+					end++
+				}
+			}
+			if m.Branch == "" || m.Branch == s.Branch {
+				if m.Group != "" {
+					if err := r.commit(events[s.Next:end]); err != nil {
+						return out, err
+					}
+				} else if allows(r.facts, nil, m) {
+					switch m.Kind {
+					case "choice":
+						s.Skip = false
+						s.Phase = Choosing
+						return out, nil
+					case "request":
+						s.Tries = 1
+						s.Phase = Waiting
+						return out, nil
+					case "signal":
+						if !s.Skip {
+							out.Signals = append(out.Signals, Signal{ID: m.ID, Target: m.Target, Value: m.Value, Iteration: s.Iteration, At: m.At})
+						}
+					}
+				}
+			}
+			work += end - s.Next
+			s.Next = end
+		}
+		s.Cursor = target
+		if s.Cursor != duration {
+			return out, nil
+		}
+		if s.Iteration+1 == r.p.score.Iterations {
+			s.Phase = Completed
+			s.Skip = false
+			out.Finished = true
+			return out, nil
+		}
+		if !s.Skip {
+			delta -= step
+		}
+		s.Iteration++
+		s.Next = 0
+		s.Cursor = 0
+		s.Branch = ""
+	}
+}

@@ -1,0 +1,367 @@
+package sequence
+
+import (
+	"fmt"
+	"math"
+	"slices"
+	"unicode/utf8"
+
+	"aego/core/curve"
+	"aego/core/ids"
+	media "aego/core/mediatime"
+	"aego/format/aetext"
+)
+
+type Source interface {
+	Sequence(ids.AssetID) ([]byte, bool)
+}
+
+type Document struct {
+	source  *aetext.Node
+	program *Program
+}
+
+func (d *Document) Source() *aetext.Node { return d.source.Clone() }
+func (d *Document) Text() []byte         { return aetext.Write(d.source) }
+func (d *Document) Program() *Program    { return d.program }
+func (d *Document) Binary() []byte       { return d.program.Binary() }
+
+func Parse(data []byte, name string) (*Document, error) {
+	if len(data) > MaxSource || !utf8.Valid(data) {
+		return nil, fmt.Errorf("%s: invalid or oversized sequence", name)
+	}
+	root, err := aetext.ParseLimited(data, name, aetext.Limits{MaxItems: 1 << 20, MaxDepth: 10})
+	if err != nil {
+		return nil, err
+	}
+	p, err := compileDocument(root)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	}
+	return &Document{root, p}, nil
+}
+
+func Decode(data []byte, name string) (*Program, error) {
+	if len(data) > MaxSource {
+		return nil, fmt.Errorf("%s: oversized sequence", name)
+	}
+	root, err := aetext.DecodeAESC(data, name)
+	if err != nil {
+		return nil, err
+	}
+	return compileDocument(root)
+}
+
+func newBlock(parent *aetext.Node, head, id string) *aetext.Node {
+	n := &aetext.Node{Head: head, Attrs: []aetext.Field{{Name: "id", Value: aetext.String(id)}}}
+	parent.Blocks = append(parent.Blocks, n)
+	return n
+}
+
+func put(n *aetext.Node, key, val string) {
+	if val != "" {
+		n.SetField(key, aetext.String(val))
+	}
+}
+
+func (p *Program) Binary() []byte {
+	s := &p.score
+	root := &aetext.Node{Head: "sequence", Attrs: []aetext.Field{{Name: "version", Value: aetext.Int(Version)}}}
+	root.SetField("duration", aetext.Int(int64(s.Duration)))
+	root.SetField("fps", aetext.Int(int64(s.Rate.Num)))
+	root.SetField("den", aetext.Int(int64(s.Rate.Den)))
+	root.SetField("iterations", aetext.Int(int64(s.Iterations)))
+	for _, r := range s.Roles {
+		n := newBlock(root, "role", r.ID)
+		put(n, "kind", r.Kind)
+		if r.Optional {
+			n.SetField("optional", aetext.Bool(true))
+		}
+	}
+	for _, t := range s.Tracks {
+		n := newBlock(root, "track", t.ID)
+		put(n, "kind", t.Kind)
+		put(n, "role", t.Role)
+		put(n, "property", t.Property)
+		n.SetField("priority", aetext.Int(int64(t.Priority)))
+		if t.Muted {
+			n.SetField("muted", aetext.Bool(true))
+		}
+		for _, c := range t.Clips {
+			b := newBlock(n, "clip", c.ID)
+			w := c.Window
+			b.SetField("start", aetext.Int(int64(w.Start)))
+			b.SetField("end", aetext.Int(int64(w.End)))
+			if w.In > 0 {
+				b.SetField("in", aetext.Int(int64(w.In)))
+			}
+			if w.Loop > 0 {
+				b.SetField("loop", aetext.Int(int64(w.Loop)))
+			}
+			if w.Speed.Num != 1 {
+				b.SetField("speed", aetext.Int(int64(w.Speed.Num)))
+			}
+			if w.Speed.Den != 1 {
+				b.SetField("den", aetext.Int(int64(w.Speed.Den)))
+			}
+			if w.Phase != 0 {
+				b.SetField("phase", aetext.Int(int64(w.Phase)))
+			}
+			if !c.Asset.IsZero() {
+				b.SetField("asset", aetext.AssetRef(c.Asset.String()))
+			}
+			put(b, "text", c.Key)
+			if c.FadeIn != 0 {
+				b.SetField("fadeIn", aetext.Int(int64(c.FadeIn)))
+			}
+			if c.FadeOut != 0 {
+				b.SetField("fadeOut", aetext.Int(int64(c.FadeOut)))
+			}
+			for _, k := range c.Keys {
+				key := &aetext.Node{Head: "key"}
+				key.SetField("at", aetext.Int(int64(k.At)))
+				key.SetField("value", aetext.Float32(k.Value))
+				put(key, "ease", k.Ease.String())
+				b.Blocks = append(b.Blocks, key)
+			}
+		}
+	}
+	for _, m := range s.Markers {
+		b := newBlock(root, "marker", m.ID)
+		put(b, "kind", m.Kind)
+		put(b, "target", m.Target)
+		put(b, "group", m.Group)
+		put(b, "scope", m.Scope)
+		put(b, "branch", m.Branch)
+		put(b, "when", m.When)
+		if m.When != "" {
+			b.SetField("equals", m.Equals)
+		}
+		b.SetField("at", aetext.Int(int64(m.At)))
+		b.SetField("order", aetext.Int(int64(m.Order)))
+		if m.Value.Kind != aetext.VInvalid {
+			b.SetField("value", m.Value)
+		}
+		if len(m.Choices) > 0 {
+			choices := make([]aetext.Value, len(m.Choices))
+			for i, v := range m.Choices {
+				choices[i] = aetext.String(v)
+			}
+			b.SetField("choices", aetext.List(choices...))
+		}
+	}
+	return aetext.EncodeAESC(root)
+}
+
+type reader struct {
+	n   *aetext.Node
+	err error
+}
+
+func check(n *aetext.Node, fields ...string) *reader {
+	r := &reader{n: n}
+	if len(n.Fields) > len(fields) {
+		r.err = fmt.Errorf("%s: unexpected fields", n.Head)
+		return r
+	}
+	for i, f := range n.Fields {
+		if !slices.Contains(fields, f.Name) {
+			r.err = fmt.Errorf("unknown %s field %q", n.Head, f.Name)
+			break
+		}
+		for _, p := range n.Fields[:i] {
+			if f.Name == p.Name {
+				r.err = fmt.Errorf("duplicate field %q", f.Name)
+			}
+		}
+	}
+	return r
+}
+func (r *reader) id() string {
+	v, ok := r.n.Attr("id")
+	if len(r.n.Attrs) != 1 || !ok || v.Kind != aetext.VString {
+		r.bad("id")
+	}
+	return v.Str
+}
+func (r *reader) bad(key string) {
+	if r.err == nil {
+		r.err = fmt.Errorf("invalid %s.%s at line %d", r.n.Head, key, r.n.Pos.Line)
+	}
+}
+func (r *reader) str(key string) string {
+	v, ok := r.n.Field(key)
+	if ok && (v.Kind != aetext.VString || v.Str == "") {
+		r.bad(key)
+	}
+	return v.Str
+}
+func (r *reader) flag(key string) bool {
+	v, ok := r.n.Field(key)
+	if ok && v.Kind != aetext.VBool {
+		r.bad(key)
+	}
+	return v.Bool
+}
+func (r *reader) number(key string, def int64) int64 {
+	v, ok := r.n.Field(key)
+	if !ok {
+		return def
+	}
+	if v.Kind != aetext.VInt {
+		r.bad(key)
+	}
+	return v.Int
+}
+func (r *reader) u32(key string, def int64) uint32 {
+	v := r.number(key, def)
+	if v < 0 || v > math.MaxUint32 {
+		r.bad(key)
+	}
+	return uint32(v)
+}
+func (r *reader) tick(key string) media.Tick { return media.Tick(r.number(key, 0)) }
+func (r *reader) requiredTick(key string) media.Tick {
+	v := r.number(key, -1)
+	if v < 0 {
+		r.bad(key)
+	}
+	return media.Tick(v)
+}
+
+func compileDocument(root *aetext.Node) (*Program, error) {
+	v, _ := root.Attr("version")
+	if root.Head != "sequence" || len(root.Attrs) != 1 || v.Kind != aetext.VInt || v.Int != Version {
+		return nil, fmt.Errorf("expected sequence version=%d", Version)
+	}
+	r := check(root, "duration", "fps", "den", "iterations")
+	s := Score{Duration: r.requiredTick("duration"), Rate: media.Rate{Num: r.u32("fps", 0), Den: r.u32("den", 1)}, Iterations: int(r.u32("iterations", 1))}
+	if r.err != nil {
+		return nil, r.err
+	}
+	clips, keys := 0, 0
+	for _, n := range root.Blocks {
+		if n.Head != "track" && len(n.Blocks) > 0 {
+			return nil, fmt.Errorf("unexpected child of %s", n.Head)
+		}
+		switch n.Head {
+		case "role":
+			if len(s.Roles) >= MaxRoles {
+				return nil, fmt.Errorf("role limit exceeded")
+			}
+			r := check(n, "kind", "optional")
+			role := Role{ID: r.id(), Kind: r.str("kind"), Optional: r.flag("optional")}
+			if r.err != nil {
+				return nil, r.err
+			}
+			s.Roles = append(s.Roles, role)
+		case "track":
+			if len(s.Tracks) >= MaxTracks || len(n.Blocks) > MaxClips-clips {
+				return nil, fmt.Errorf("track or clip limit exceeded")
+			}
+			clips += len(n.Blocks)
+			r := check(n, "kind", "role", "property", "priority", "muted")
+			priority := r.number("priority", 0)
+			if priority < math.MinInt16 || priority > math.MaxInt16 {
+				r.bad("priority")
+			}
+			t := Track{ID: r.id(), Kind: r.str("kind"), Role: r.str("role"), Property: r.str("property"), Priority: int(priority), Muted: r.flag("muted")}
+			if r.err != nil {
+				return nil, r.err
+			}
+			for _, b := range n.Blocks {
+				if b.Head != "clip" || len(b.Blocks) > MaxKeys-keys {
+					return nil, fmt.Errorf("track %q: expected clips with bounded keys", t.ID)
+				}
+				keys += len(b.Blocks)
+				clip, err := readClip(b)
+				if err != nil {
+					return nil, err
+				}
+				t.Clips = append(t.Clips, clip)
+			}
+			s.Tracks = append(s.Tracks, t)
+		case "marker":
+			if len(s.Markers) >= MaxEvents {
+				return nil, fmt.Errorf("marker limit exceeded")
+			}
+			r := check(n, "kind", "target", "group", "scope", "branch", "when", "equals", "at", "order", "value", "choices")
+			m := Marker{ID: r.id(), Kind: r.str("kind"), Target: r.str("target"), Group: r.str("group"), Scope: r.str("scope"), Branch: r.str("branch"), When: r.str("when"), At: r.requiredTick("at"), Order: int(r.u32("order", 0))}
+			m.Value, _ = n.Field("value")
+			m.Equals, _ = n.Field("equals")
+			if v, ok := n.Field("choices"); ok {
+				if v.Kind != aetext.VList || len(v.List) == 0 || len(v.List) > 64 {
+					r.bad("choices")
+				} else {
+					for _, answer := range v.List {
+						if answer.Kind != aetext.VString {
+							r.bad("choices")
+							break
+						}
+						m.Choices = append(m.Choices, answer.Str)
+					}
+				}
+			}
+			if r.err != nil {
+				return nil, r.err
+			}
+			s.Markers = append(s.Markers, m)
+		default:
+			return nil, fmt.Errorf("unknown sequence block %q", n.Head)
+		}
+	}
+	return Compile(s)
+}
+
+func readClip(b *aetext.Node) (Clip, error) {
+	r := check(b, "start", "end", "in", "loop", "speed", "den", "phase", "text", "asset", "fadeIn", "fadeOut")
+	w := Window{Start: r.requiredTick("start"), End: r.requiredTick("end"), In: r.tick("in"), Loop: r.tick("loop"), Speed: media.Rate{Num: r.u32("speed", 1), Den: r.u32("den", 1)}, Phase: r.u32("phase", 0)}
+	c := Clip{ID: r.id(), Window: w, Key: r.str("text"), FadeIn: r.tick("fadeIn"), FadeOut: r.tick("fadeOut")}
+	if v, ok := b.Field("asset"); ok {
+		id, err := ids.ParseAssetID(v.Str)
+		if err != nil || v.Kind != aetext.VAsset || id.IsZero() {
+			r.bad("asset")
+		}
+		c.Asset = id
+	}
+	if r.err != nil {
+		return c, r.err
+	}
+	for _, k := range b.Blocks {
+		if k.Head != "key" || len(k.Blocks) != 0 || len(k.Attrs) != 0 {
+			return c, fmt.Errorf("clip %q: expected key", c.ID)
+		}
+		r := check(k, "at", "value", "ease")
+		v, _ := k.Field("value")
+		if v.Kind != aetext.VInt && v.Kind != aetext.VFloat {
+			r.bad("value")
+		}
+		ease := curve.Linear
+		if name := r.str("ease"); name != "" {
+			var ok bool
+			ease, ok = curve.ParseEasing(name)
+			if !ok {
+				r.bad("ease")
+			}
+		}
+		c.Keys = append(c.Keys, Key{At: r.requiredTick("at"), Value: float32(v.AsFloat()), Ease: ease})
+		if r.err != nil {
+			return c, r.err
+		}
+	}
+	return c, nil
+}
+
+func (p *Program) Dependencies() []ids.AssetID {
+	var deps []ids.AssetID
+	seen := map[ids.AssetID]bool{}
+	for i := range p.score.Tracks {
+		for _, c := range p.score.Tracks[i].Clips {
+			if !c.Asset.IsZero() && !seen[c.Asset] {
+				deps = append(deps, c.Asset)
+				seen[c.Asset] = true
+			}
+		}
+	}
+	return deps
+}
