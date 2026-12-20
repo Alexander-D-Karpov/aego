@@ -103,3 +103,44 @@ for (const mode of ["range", "full", "wrong offset"]) {
         assert.equal(await finished, "running");
     });
 }
+
+for (const full of [false,true]) {
+    test("a cold ranged game retains starting dependencies when offline, full response " + full, async () => {
+        const requests = [];
+        let online = true;
+        const {finished} = launch({
+            listing: {...index, files: [{...archive, startup: [[3, 2], [7, 1]]}]},
+            responses: { ["data/" + archive.path]: (_, headers) => {
+                if (!online) throw new Error("offline");
+                requests.push(headers.Range);
+                const bytes = Uint8Array.from({length: archive.size}, (_,i)=>i);
+                if (full) return new Response(bytes);
+                const [,a,b] = /bytes=(\d+)-(\d+)/.exec(headers.Range).map(Number);
+                return new Response(bytes.slice(a,b+1), {status:206, headers:{"Content-Range": "bytes "+a+"-"+b+"/"+bytes.length}});
+            }},
+            async run(context) {
+                const read = context.aegoData.readArchive;
+                online = false;
+                assert.deepEqual(requests,full ? ["bytes=3-4"] : ["bytes=3-4","bytes=7-7"]);
+                for (let i=0;i<2;i++) {
+                    assert.deepEqual([...await read(3,2)],[3,4]);
+                    assert.deepEqual([...await read(7,1)],[7]);
+                }
+                if (!full) await assert.rejects(read(3,3),/offline/);
+                online = true;
+                assert.deepEqual([...await read(9,3)],[9,10,11]);
+                assert.equal(requests.length,full ? 1 : 3);
+            }
+        });
+        assert.equal(await finished,"running");
+    });
+}
+
+test("refuses invalid, overlapping and oversized preload lists before any range download", async () => {
+    for (const startup of [false, [[1]], [[0,0]], [[-1,2]], [[3,2],[4,1]], [[9,4]], Array(2049).fill([2,1]), [[0,33554433]]]) {
+        const size = startup?.[0]?.[1] === 33554433 ? 33554434 : archive.size;
+        const {finished,calls} = launch({listing:{...index,files:[{...archive,size,startup}]}});
+        assert.match(await finished,/Invalid startup/);
+        assert.equal(calls.some(url=>url.endsWith(".aepak")),false);
+    }
+});

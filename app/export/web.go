@@ -46,9 +46,10 @@ var webIndexTmpl = template.Must(template.ParseFS(webFS, "web/"+webIndex))
 var webCompressed = map[string]bool{".wasm": true, ".js": true, ".html": true, ".json": true, ".aetext": true}
 
 type webFile struct {
-	Path  string `json:"path"`
-	Size  int64  `json:"size"`
-	Range bool   `json:"range,omitempty"`
+	Path    string      `json:"path"`
+	Size    int64       `json:"size"`
+	Range   bool        `json:"range,omitempty"`
+	Startup [][2]uint64 `json:"startup,omitempty"`
 }
 
 type webList struct {

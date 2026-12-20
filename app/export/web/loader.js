@@ -173,18 +173,45 @@
         }
     }
 
-    function archiveReader(file) {
+    async function archiveReader(file) {
         let full;
-        return async (at, length) => {
+        const ready = new Map();
+        async function get(at, length) {
             if (!Number.isSafeInteger(at) || !Number.isSafeInteger(length) || at < 0 ||
                 length <= 0 || at + length > file.size) throw new Error("Invalid archive range");
+            const hit = ready.get(at);
+            if (hit?.length === length) return hit;
             if (!full) {
                 const bytes = await read(`data/${file.path}`, file.size, { at, length });
                 if (bytes.length !== file.size) return bytes;
                 full = bytes;
+                ready.clear();
             }
             return full.subarray(at, at + length);
+        }
+        const startup = file.startup ?? [];
+        let size = 0, end = 0;
+        if (!Array.isArray(startup) || startup.length > 2048) throw new Error("Invalid startup plan");
+        for (const item of startup) {
+            if (!Array.isArray(item) || item.length !== 2) throw new Error("Invalid startup range");
+            const [at, length] = item;
+            if (!Number.isSafeInteger(at) || !Number.isSafeInteger(length) || at < end || length <= 0 ||
+                at > file.size - length || (size += length) > 32 * 1024 * 1024) throw new Error("Invalid startup range");
+            end = at + length;
+        }
+        total += size;
+        wire += size;
+        const retain = async ([at, length]) => {
+            const bytes = await get(at, length);
+            if (!full) ready.set(at, bytes);
+            progress(length);
         };
+        if (startup.length) {
+            await retain(startup[0]);
+            if (!full) await each(startup.slice(1), retain);
+            else progress(size - startup[0][1]);
+        }
+        return get;
     }
 
     async function readJSON(url) {
@@ -227,15 +254,16 @@
         total = list.wasm + data;
         if (!Number.isSafeInteger(total) || total > 2 ** 32) throw new Error("Game download exceeds WASM memory");
         wire = (list.wasmGzip || list.wasm) + data;
-        const [bytes, manifest, audio] = await Promise.all([
+        const [bytes, manifest, audio, readArchive] = await Promise.all([
             read(`game.wasm?v=${build}`, list.wasm),
             read(`data/${list.manifest.path}?v=${build}`, list.manifest.size),
             typeof globalThis.AegoPrepareAudioWorker === "function"
                 ? globalThis.AegoPrepareAudioWorker(`audio-mixer.wasm?v=${build}`, `audio-worker.js?v=${build}`)
                 : null,
+            remote.length ? archiveReader(remote[0]) : undefined,
             each(initialFiles, async (f) => { files[f.path] = await read(`data/${f.path}`, f.size); }),
         ]);
-        globalThis.aegoData = { manifest, files, archive: remote[0], readArchive: remote.length ? archiveReader(remote[0]) : undefined };
+        globalThis.aegoData = { manifest, files, archive: remote[0], readArchive };
         globalThis.aegoAudioWorkerConfig = audio;
         status.textContent = "Starting…";
         bar.style.width = "";

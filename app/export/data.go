@@ -171,7 +171,11 @@ func (j *job) data() error {
 			return errs.Wrap(err, errs.VFSIO, "cannot write release archive")
 		}
 		total = int64(len(raw))
-		j.files = append(j.files, webFile{Path: archive, Size: total, Range: scenes > 1})
+		file := webFile{Path: archive, Size: total, Range: scenes > 1}
+		if file.Range && j.t.Web() {
+			file.Startup = startupRanges(idx, j.p.MainScene, pak)
+		}
+		j.files = append(j.files, file)
 	}
 	raw, err := bundle.EncodeData(&bundle.Data{Archive: archive, Engine: engine.Version, Profile: j.profile, Target: j.t.String(), Game: j.game(), Index: idx})
 	if err != nil {
@@ -281,4 +285,49 @@ func (j *job) libs() []bundle.Lib {
 		libs = append(libs, j.license(bundle.Lib{Name: notice.name, Link: "static"}, filepath.Join(root, notice.path), notice.file))
 	}
 	return libs
+}
+
+// Prefetch the entry scene and its dependencies without crossing another scene boundary.
+func startupRanges(idx *asset.Index, start ids.AssetID, pak *pakfs.Archive) [][2]uint64 {
+	const byteBudget = 32 << 20
+	const maxRanges = 2048
+	seen := map[ids.AssetID]bool{start: true}
+	paths := map[string]bool{}
+	queue := []ids.AssetID{start}
+	for i := 0; i < len(queue); i++ {
+		id := queue[i]
+		e, ok := idx.Lookup(id)
+		if !ok || (e.Kind == asset.ArtScene && id != start) {
+			continue
+		}
+		for _, dep := range e.Deps {
+			if !seen[dep] {
+				seen[dep] = true
+				queue = append(queue, dep)
+			}
+		}
+		for _, a := range e.Artifacts {
+			paths[strings.TrimPrefix(a.Path, bundle.Scheme+"://")] = true
+		}
+	}
+	idx.Each(func(e *asset.Entry) {
+		if e.Kind == asset.ArtLocales || e.Kind == asset.ArtScript {
+			for _, a := range e.Artifacts {
+				paths[strings.TrimPrefix(a.Path, bundle.Scheme+"://")] = true
+			}
+		}
+	})
+	var result [][2]uint64
+	var used uint64
+	for _, e := range pak.Entries {
+		if !paths[e.Path] || e.CompressedSize == 0 || e.CompressedSize > byteBudget-used {
+			continue
+		}
+		used += e.CompressedSize
+		result = append(result, [2]uint64{e.Offset, e.CompressedSize})
+		if len(result) == maxRanges {
+			break
+		}
+	}
+	return result
 }

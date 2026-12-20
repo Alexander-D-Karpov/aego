@@ -11,6 +11,7 @@ const results = path.resolve(process.argv[3]);
 const scenario = process.argv[4] || "station";
 const release = fs.readFileSync(path.join(root,"export.aetext"),"utf8").includes('profile="release"');
 assert.ok(["classic","radio","platformer","topdown","station","last-signal"].includes(scenario));
+const multi = ["platformer", "topdown", "last-signal"].includes(scenario);
 let partial = false;
 const archive = [];
 let delivery = { bytes: 0 };
@@ -359,7 +360,6 @@ async function lastSignal(page, canvas, capture) {
 }
 
 async function checkExport(page, canvas, capture, before) {
-    const multi = scenario === "platformer" || scenario === "topdown";
     const stats = () => page.evaluate(() => JSON.parse(aegoGame.stats()));
     const start = await stats();
     assert.ok(start.ticks > 0, "no simulation ticks");
@@ -439,7 +439,6 @@ async function run(browser, name, fallback) {
     assert.equal(info.renderer, fallback ? "canvas" : "webgl2");
     assert.equal(info.visibility, "visible");
     if (release) {
-        const multi = scenario === "platformer" || scenario === "topdown";
         const status = multi && !fallback ? 206 : 200;
         assert.ok(archive.some(req => req.status === status && (status === 206 || req.requestedRange === multi)),
             "missing expected package transfer " + JSON.stringify(archive));
