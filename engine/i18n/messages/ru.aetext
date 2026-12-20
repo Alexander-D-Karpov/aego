@@ -204,6 +204,72 @@ messages version=1 lang=ru {
   msg "editor.dialogue.visited_node" {
     text="Узел посещён"
   }
+  msg "editor.dialogue.empty_lines" {
+    text="Добавьте реплику или выбор ответа."
+  }
+  msg "editor.dialogue.lines" {
+    text="Реплики"
+  }
+  msg "editor.dialogue.no_catalog" {
+    text="Сначала создайте таблицу переводов в ресурсах."
+  }
+  msg "editor.dialogue.open_key" {
+    text="Перевод"
+  }
+  msg "editor.dialogue.select_line" {
+    text="К реплике"
+  }
+  msg "editor.dialogue.add_role" {
+    text="+ Персонаж"
+  }
+  msg "editor.dialogue.add_sprite" {
+    text="Сначала импортируйте изображение портрета в ресурсы."
+  }
+  msg "editor.dialogue.clip" {
+    text="Анимация"
+  }
+  msg "editor.dialogue.emotion" {
+    text="Эмоция"
+  }
+  msg "editor.dialogue.facing" {
+    text="Ориентация"
+  }
+  msg "editor.dialogue.flipped" {
+    text="Отразить"
+  }
+  msg "editor.dialogue.image" {
+    text="Открыть изображение"
+  }
+  msg "editor.dialogue.name_key" {
+    text="Ключ имени"
+  }
+  msg "editor.dialogue.narration" {
+    text="Рассказчик"
+  }
+  msg "editor.dialogue.new_portrait" {
+    text="+ Портрет"
+  }
+  msg "editor.dialogue.none" {
+    text="Нет"
+  }
+  msg "editor.dialogue.original" {
+    text="Оригинал"
+  }
+  msg "editor.dialogue.placement" {
+    text="Положение"
+  }
+  msg "editor.dialogue.portrait" {
+    text="Портрет"
+  }
+  msg "editor.dialogue.role" {
+    text="Персонаж"
+  }
+  msg "editor.dialogue.sprite" {
+    text="Изображение"
+  }
+  msg "editor.dialogue.empty" {
+    text="Пустой граф"
+  }
   msg "editor.dialogue.action" {
     text="Команда"
   }

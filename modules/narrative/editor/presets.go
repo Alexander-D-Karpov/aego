@@ -4,6 +4,12 @@ import (
 	"aego/engine/i18n"
 )
 
+const emptyGraph = `dialogue version=1 {
+ entry "Start" id="begin" { name="start" position=[0,0] next={id="exit" to="finish"} }
+ end "End" id="finish" { result="done" position=[226,0] }
+}
+`
+
 const greeting = `dialogue version=1 {
  entry id="begin" { name="start" position=[0,0] next={id="listen" to="voice"} }
  line id="voice" { text="dialogue.greeting" position=[226,0] next={id="leave" to="done"} }
@@ -58,10 +64,11 @@ const cutscene = `dialogue version=1 {
 
 func presets() ([]string, []string) {
 	return []string{
+		i18n.Tr("editor.dialogue.empty", "Empty graph"),
 		i18n.Tr("editor.dialogue.greeting", "Single line"),
 		i18n.Tr("editor.dialogue.answers", "Two replies"),
 		i18n.Tr("editor.dialogue.gated", "Conditional dialogue"),
 		i18n.Tr("editor.dialogue.offer", "Quest offer"),
 		i18n.Tr("editor.dialogue.cinematic", "Play a cutscene"),
-	}, []string{greeting, starter, gated, questOffer, cutscene}
+	}, []string{emptyGraph, greeting, starter, gated, questOffer, cutscene}
 }

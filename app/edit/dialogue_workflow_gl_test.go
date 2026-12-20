@@ -112,6 +112,45 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 		t.Fatalf("missing visible action %q", label)
 	}
 	initial := bytes.Clone(tab.Source.Code.Bytes())
+	clickLabel(i18n.Tr("editor.dialogue.lines", "Lines"))
+	shot("lines")
+	rowClicked := false
+	for _, item := range s.App.UIList().TestDrawnItems(screen, ui.Font(), "power", 0, 0) {
+		pt := item.Bounds.Center()
+		if item.Text == "power" && item.Clip.Contains(pt) && pt.Y > screen.H*.5 && pt.X < screen.W*.5 {
+			interopClick(t, s, pt.X, pt.Y)
+			frame()
+			rowClicked = true
+			break
+		}
+	}
+	if !rowClicked {
+		t.Fatal("missing power in the lines table")
+	}
+	shot("speaker")
+	clickLabel("radio.operator")
+	for range 2 {
+		frame()
+	}
+	locID, ok := s.Pipeline.Lookup("assets/radio.aeloc")
+	if !ok || ed.Docs.AssetDocument(locID) == nil {
+		t.Fatal("speaker translation did not open")
+	}
+	shot("translation")
+	if err = ed.Docs.CloseAsset(locID, false); err != nil {
+		t.Fatal(err)
+	}
+	tab, err = ed.OpenAsset(id)
+	if err != nil || tab.RevealElement == nil || !tab.RevealElement("incoming") {
+		t.Fatal("missing dialogue link", err)
+	}
+	for range 2 {
+		frame()
+	}
+	clickLabel(i18n.Tr("editor.dialogue.lines", "Lines"))
+	if tab.Dirty() || !bytes.Equal(initial, tab.Source.Code.Bytes()) {
+		t.Fatal("navigation changed dialogue")
+	}
 	clickLabel(i18n.Tr("editor.dialogue.insert", "Insert"))
 	changed := bytes.Clone(tab.Source.Code.Bytes())
 	updated, err := dialogue.Parse(changed, tab.Path)

@@ -219,7 +219,8 @@ func (v *catalogView) grid(ui *core.Context, r mathx.Rect, row float32) {
 		i := visible[j]
 		e := v.table.Entries[i]
 		ui.PushID(e.ID)
-		if widgets.ButtonRect(ui, ui.ID("key"), cell(0, y), e.Key()) {
+		key := cell(0, y)
+		if widgets.ButtonRect(ui, ui.ID("key"), key, widgets.Elide(ui, e.Key(), key.W-2*ui.Theme.Padding)) {
 			v.selected = i
 			v.details = 0
 			v.form = locales.Other
@@ -237,7 +238,9 @@ func (v *catalogView) grid(ui *core.Context, r mathx.Rect, row float32) {
 			if ok && (tr.State != locales.Ready || e.Stale(tag, v.table.Default)) {
 				text = "! " + text
 			}
-			if widgets.ButtonRect(ui, ui.ID(tag), cell(k+1, y), strings.ReplaceAll(text, "\n", ` \n `)) {
+			slot := cell(k+1, y)
+			label := strings.ReplaceAll(text, "\n", ` \n `)
+			if widgets.ButtonRect(ui, ui.ID(tag), slot, widgets.Elide(ui, label, slot.W-2*ui.Theme.Padding)) {
 				v.selected = i
 				v.language = tag
 				v.details = 0

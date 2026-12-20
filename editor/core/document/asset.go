@@ -33,7 +33,9 @@ type AssetDocument struct {
 	Source, Metadata     *ScriptDocument
 	Scene                *SceneDocument
 	View                 any
-	Note                 string
+	// RevealElement selects a stable document-local ID without modifying the source.
+	RevealElement func(string) bool
+	Note          string
 	// SourceHint supplies Code view context in the current UI language.
 	SourceHint i18n.Text
 	// Transient documents have no indexed source yet. Path is a display name, not a filesystem path; their binding must provide an explicit first Save.
@@ -208,6 +210,7 @@ func (m *Manager) AcquireAsset(req AssetRequest) (*AssetDocument, error) {
 	d.Path, d.Selected, d.Subasset, d.Role, d.Kind = req.Path, req.Selected, req.Subasset, req.Role, req.Kind
 	if !fresh && d.Handler != h.ID {
 		d.SourceHint = i18n.Text{}
+		d.RevealElement = nil
 	}
 	d.Handler, d.Capabilities = h.ID, h.Capabilities
 	d.Name, d.Icon = h.Name, h.Icon

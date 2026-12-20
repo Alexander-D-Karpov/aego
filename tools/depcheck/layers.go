@@ -62,7 +62,7 @@ var rules = []rule{
 	{"format/tileset", []string{"core/...", "format/aetext", "contracts/shapes2d"}, nil},
 	{"format/dialogue", []string{"core/ids", "format/aetext"}, nil},
 	{"format/uidoc", []string{"core/...", "format/aetext"}, nil},
-	{"format/locindex", []string{"format/locales", "format/uidoc"}, nil},
+	{"format/locindex", []string{"format/locales", "format/uidoc", "format/dialogue"}, nil},
 	{"format/pixelart", []string{"core/...", "format/svg"}, nil},
 	{"format/...", []string{"core/...", "schema"}, nil},
 	{"platform", []string{"core/...", "platform/input"}, nil},

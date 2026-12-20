@@ -9,7 +9,7 @@ import (
 
 func TestNewDialoguePresets(t *testing.T) {
 	labels, sources := presets()
-	if len(labels) != 5 || len(sources) != len(labels) {
+	if len(labels) != 6 || len(sources) != len(labels) {
 		t.Fatal(labels)
 	}
 	for i, src := range sources {

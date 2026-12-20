@@ -1,0 +1,34 @@
+package narrative
+
+import (
+	"aego/asset"
+	"aego/core/ids"
+	"aego/format/dialogue"
+	"fmt"
+	"testing"
+)
+
+func TestValidatePortraitKinds(t *testing.T) {
+	for _, tc := range []struct {
+		sprite, anim ids.AssetID
+		ok           bool
+	}{
+		{asset.BuiltinRunner(1), asset.BuiltinRunClip, true},
+		{asset.BuiltinRunner(1), asset.BuiltinRunner(1), false},
+		{asset.BuiltinCube, asset.BuiltinRunClip, false},
+		{ids.AssetID{Lo: 42}, asset.BuiltinRunClip, false},
+	} {
+		text := fmt.Sprintf(`dialogue version=1{
+ speakers=[{id="player" name="cast.player" portraits=[{emotion="neutral" sprite=asset("%s") clip=asset("%s")}]}]
+ entry id="start"{name="start" next={id="finish" to="out"}}
+ end id="out"{result="stop"}
+ }`, tc.sprite.String(), tc.anim.String())
+		d, err := dialogue.Parse([]byte(text), "role")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = checkPortraits(d.Graph(), nil); (err == nil) != tc.ok {
+			t.Error(tc, err)
+		}
+	}
+}

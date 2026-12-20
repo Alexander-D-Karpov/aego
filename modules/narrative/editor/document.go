@@ -87,7 +87,12 @@ func Hook(r *ext.Registry) error {
 			d.Source.ValidateSave = func(data []byte) error { _, err := dialogue.Parse(data, d.Path); return err }
 			ed.BindSourceJournal(d)
 			return r.DocumentView(func(doc *document.AssetDocument) func(*services.Frame, mathx.Rect) {
+				if current, ok := doc.View.(*graphView); ok {
+					return current.draw
+				}
 				v := &graphView{doc: doc, ed: ed, clipboard: clip}
+				doc.View = v
+				doc.RevealElement = v.reveal
 				return v.draw
 			})(d)
 		},

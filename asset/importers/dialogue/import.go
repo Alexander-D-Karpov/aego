@@ -28,7 +28,7 @@ func (Importer) Import(ctx *pipeline.ImportContext) (*pipeline.Result, error) {
 	deps := d.Graph().Dependencies()
 	for _, id := range deps {
 		if id == ctx.ID {
-			return nil, fmt.Errorf("%s: screen cannot refer to its own dialogue", ctx.Path)
+			return nil, fmt.Errorf("%s: dialogue cannot depend on itself", ctx.Path)
 		}
 	}
 	return &pipeline.Result{Kind: asset.ArtDialogue, Deps: deps, Artifacts: []pipeline.Produced{{Kind: asset.ArtDialogue, Data: d.Binary()}}}, nil

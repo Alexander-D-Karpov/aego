@@ -446,6 +446,9 @@ messages version=1 lang=ru {
   msg "api.aego/dialogue.Count" {
     text="Возвращает число предложенных ответов."
   }
+  msg "api.aego/dialogue.Emotion" {
+    text="Emotion возвращает выбранное выражение лица с учётом замены на нейтральное."
+  }
   msg "api.aego/dialogue.Event" {
     text="Возвращает имя ожидаемого события или пустую строку."
   }
@@ -472,6 +475,12 @@ messages version=1 lang=ru {
   }
   msg "api.aego/dialogue.SignalText" {
     text="Передаёт проверенную строку, элемент перечисления или постоянную ссылку ожидающему узлу."
+  }
+  msg "api.aego/dialogue.Speaker" {
+    text="Speaker возвращает постоянный ID говорящего или пустую строку для закадрового текста."
+  }
+  msg "api.aego/dialogue.SpeakerName" {
+    text="SpeakerName возвращает ключ перевода для отображаемого имени говорящего."
   }
   msg "api.aego/dialogue.Start" {
     text="Запускает разговор с выбранной точки входа для одного игрока и возвращает ID запуска. Разговор принадлежит вызвавшему узлу."

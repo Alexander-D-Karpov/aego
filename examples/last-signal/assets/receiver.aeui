@@ -33,7 +33,7 @@ ui version=1 {
     rect=[124,110,456,25] fontSize=14 ink=#59e4d6ff text="AIRLOCK   /   CH 07" bindings=[{source=locale path="channel" target=text}]
   }
   label "operator" version=1 id=node("15100000000000000000000000000007") {
-    rect=[124,145,456,26] fontSize=17 ink=#f1b665ff text="MIRA   ·   Station operator" bindings=[{source=locale path="operator" target=text}]
+    rect=[124,145,456,26] fontSize=17 ink=#f1b665ff text="MIRA   ·   Station operator" bindings=[{source=param path="speaker" target=text optional=true fallback="MIRA"}]
   }
   label "message" version=1 id=node("15100000000000000000000000000008") {
     rect=[104,181,496,46] fontSize=16 ink=#f4f2e5ff text="Incoming call from the airlock." bindings=[{source=param path="message" target=text optional=true fallback=""}]

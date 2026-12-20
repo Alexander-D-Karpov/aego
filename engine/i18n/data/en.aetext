@@ -449,6 +449,9 @@ messages version=1 lang=en {
   msg "api.aego/dialogue.Count" {
     text="Returns how many answers the current choice offers."
   }
+  msg "api.aego/dialogue.Emotion" {
+    text="Returns the resolved facial expression, including the neutral fallback."
+  }
   msg "api.aego/dialogue.Event" {
     text="Returns the event ID on a waiting node or an empty string for a timer."
   }
@@ -475,6 +478,12 @@ messages version=1 lang=en {
   }
   msg "api.aego/dialogue.SignalText" {
     text="Delivers a validated string, enum member or stable reference to a waiting node."
+  }
+  msg "api.aego/dialogue.Speaker" {
+    text="Returns the stable speaker ID or an empty string for narration."
+  }
+  msg "api.aego/dialogue.SpeakerName" {
+    text="Returns the localization key for the speaker's display name."
   }
   msg "api.aego/dialogue.Start" {
     text="Runs a named entry for one player and returns its run ID. The calling node owns the conversation."

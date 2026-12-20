@@ -96,3 +96,13 @@ dialogue version=1 {
 Use `save.GlobalInt("station.fuses", 1)` to read the same fact from script. A player fact has the prefix `player.0.` for player zero. Session variables survive calls. Locals and read-only parameters get a fresh frame on each call. An integer may be converted to a single-precision float. An integer overflow or a nonfinite sum stops the current chain before it writes any facts.
 
 Waits use fixed ticks. An input on the last tick wins. A wait with an event and no timeout lasts until the event or cancellation. Read Event to discover its ID. Call Signal with the run, token, player and event. With a `receive` variable, send its value with SignalInt, SignalBool, SignalFloat or SignalText. For example, a wait with `event="access" receive="granted"` takes `dialogue.SignalBool(run, token, player, "access", true)` when granted is a writable boolean. A stale token, wrong payload type or different event leaves the wait intact. To test a route in Go, call `Graph.Explore` with trial facts, a seed and a state budget. Pass the returned steps and corresponding trial to `Graph.Replay`. The search uses isolated storage. A missing transition in a limited search can still be reachable.
+
+## Speakers and translations
+
+Select a line and click **+ Speaker**. Give the role a stable ID such as `mira`, a display name key such as `radio.operator`, a position and an orientation. Editing the role updates all its lines in one undo step. Choose **Narration** to clear the speaker from just one line. Copying a branch to another document includes its roles. The editor reports a conflict if the destination uses an ID with different settings.
+
+Import an image and choose **+ Portrait** to define `neutral` first. You can then add other expressions, assign an animation clip to each and select an expression on the line. A missing expression generates a warning and falls back to neutral. The graph includes the image and animation in its export dependencies. The presenter decides how to display them.
+
+Click **Lines** to see the text keys and English and Russian translations. Click the ID to locate the line or choice, or click the key to open its translation. Find also searches unsaved translations. The translation catalog lists lines, options, locked hints and speaker names among the uses of a key.
+
+During a line, `dialogue.Speaker(run)` identifies the role, `dialogue.SpeakerName(run)` returns its translation key and `dialogue.Emotion(run)` reports the resolved expression. For narration or outside a line these return empty strings. In **Last Signal**, change the language while Mira speaks. The label updates without restarting the conversation.

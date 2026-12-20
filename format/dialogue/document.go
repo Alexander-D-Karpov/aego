@@ -27,6 +27,7 @@ type Source interface {
 }
 
 type Graph struct {
+	speakers  map[string]speaker
 	variables []variable
 	vars      map[string]int
 	warnings  []string
@@ -39,6 +40,7 @@ type Graph struct {
 }
 
 type node struct {
+	speaker, emotion                                   string
 	sample                                             int
 	output                                             int
 	slot                                               int
@@ -73,6 +75,7 @@ func (g *Graph) LogicRevision() [32]byte { return g.logic }
 func logicRevision(n *aetext.Node) [32]byte {
 	model := n.Clone()
 	model.RemoveField("screen")
+	model.RemoveField("speakers")
 	byID := func(a, b *aetext.Node) int { return strings.Compare(identity(a), identity(b)) }
 	sortFields := func(b *aetext.Node) {
 		slices.SortFunc(b.Fields, func(a, c aetext.Field) int { return strings.Compare(a.Name, c.Name) })
@@ -80,6 +83,8 @@ func logicRevision(n *aetext.Node) [32]byte {
 	slices.SortFunc(model.Blocks, byID)
 	for _, node := range model.Blocks {
 		node.RemoveField("text")
+		node.RemoveField("speaker")
+		node.RemoveField("emotion")
 		if node.Head == "entry" {
 			node.RemoveField("name")
 		}
@@ -96,12 +101,6 @@ func logicRevision(n *aetext.Node) [32]byte {
 
 func (g *Graph) Revision() [32]byte  { return g.revision }
 func (g *Graph) Screen() ids.AssetID { return g.screen }
-func (g *Graph) Dependencies() []ids.AssetID {
-	if g.screen.IsZero() {
-		return nil
-	}
-	return []ids.AssetID{g.screen}
-}
 
 type Document struct {
 	source   *aetext.Node
@@ -239,10 +238,13 @@ func compile(n *aetext.Node, name string, layout bool) (*Graph, error) {
 	if len(n.Blocks) == 0 || len(n.Blocks) > MaxNodes {
 		return nil, fmt.Errorf("%s: expected 1..%d dialogue nodes", name, MaxNodes)
 	}
-	if err := checkFields(n, false, "screen", "variables"); err != nil {
+	if err := checkFields(n, false, "screen", "variables", "speakers"); err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}
 	g := &Graph{nodes: make([]node, len(n.Blocks)), entries: make(map[string]int), index: make(map[string]int, len(n.Blocks))}
+	if err := g.cast(n); err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	}
 	if err := g.declarations(n); err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}
@@ -330,7 +332,10 @@ func (c *compiler) node(i int, b *aetext.Node) error {
 	case "jump":
 		allowed = []string{"next"}
 	case "line":
-		allowed = []string{"text", "next"}
+		allowed = []string{"text", "next", "speaker", "emotion"}
+		if err := c.graph.speaking(n, b); err != nil {
+			return err
+		}
 		n.text = stringField(b, "text")
 		if !validID(n.text) {
 			return fmt.Errorf("expected a localized text key")

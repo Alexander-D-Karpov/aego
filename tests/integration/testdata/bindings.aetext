@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="ef17d9dd263b46d96f2f474f5e6bb787d229841f246129b7cebbacbf3f047d08"
+  abi="b5ee6f1f07b56fd6f7cb887750ba1415983c77e053c2e4d27495ca5565b98ab5"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -604,6 +604,12 @@ manifest version=6 {
       names=["run"]
       doc="Count returns how many answers the current choice offers."
     }
+    func "Emotion" {
+      params=["int"]
+      result="string"
+      names=["run"]
+      doc="Emotion returns the resolved facial expression, including the neutral fallback."
+    }
     func "Event" {
       params=["int"]
       result="string"
@@ -657,6 +663,18 @@ manifest version=6 {
       result="bool"
       names=["run", "token", "player", "event", "value"]
       doc="SignalText delivers a validated string, enum member or stable reference to a waiting node."
+    }
+    func "Speaker" {
+      params=["int"]
+      result="string"
+      names=["run"]
+      doc="Speaker returns the stable speaker ID or an empty string for narration."
+    }
+    func "SpeakerName" {
+      params=["int"]
+      result="string"
+      names=["run"]
+      doc="SpeakerName returns the localization key for the speaker's display name."
     }
     func "Start" {
       params=["AssetRef<dialogue>", "string", "int"]

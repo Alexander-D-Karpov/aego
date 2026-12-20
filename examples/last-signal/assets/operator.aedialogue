@@ -1,11 +1,12 @@
 dialogue "Operator" version=1 {
+  speakers=[{id="mira" name="radio.operator"}]
   screen=asset("15000000000000000000000000000002")
   entry "Incoming" id="incoming" {
     name="start" position=[24,76]
     next={id="connect" to="power"}
   }
   line "Restore power" id="power" {
-    text="radio.request" position=[240,76]
+    speaker="mira" text="radio.request" position=[240,76]
     next={id="listen" to="answer"}
   }
   choice "Acknowledge" id="answer" {

@@ -91,6 +91,9 @@ script Receiver {
         if writing != 0 { caption = "radio.saving" }
         if writeFailed { caption = "radio.retry" }
         ui.SetText(view, "save", ui.Translate(caption))
+        speaker := dialogue.SpeakerName(run)
+        if speaker == "" { speaker = "radio.operator" }
+        ui.SetText(view, "speaker", ui.Translate(speaker))
         message := "radio.standby"
         action := "radio.call"
         if stage == "line" {

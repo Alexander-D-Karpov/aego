@@ -24,6 +24,7 @@ type card struct {
 }
 
 type graphView struct {
+	lines          lineSheet
 	panel          sidebarState
 	group          map[string]bool
 	clipboard      *clipboard
@@ -64,6 +65,7 @@ func (v *graphView) refresh() {
 	}
 	v.parsed = doc.Source()
 	v.graph = doc.Graph()
+	v.lines.index(v.parsed)
 	v.preview = nil
 	v.report = nil
 	v.index = make(map[string]int, len(v.parsed.Blocks))
@@ -75,7 +77,7 @@ func (v *graphView) refresh() {
 		if p, ok := n.Field("position"); ok {
 			c.pos = mathx.V2(float32(p.List[0].AsFloat()), float32(p.List[1].AsFloat()))
 		}
-		for _, name := range []string{"name", "text", "command", "result", "var", "event", "entry", "value"} {
+		for _, name := range []string{"name", "speaker", "emotion", "text", "command", "result", "var", "event", "entry", "value"} {
 			if f, ok := n.Field(name); ok {
 				if f.Kind == aetext.VString {
 					c.detail = append(c.detail, f.Str)
@@ -315,16 +317,24 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 	head.W = min(118, head.W)
 	area.Y += row + 5
 	area.H -= row*2 + 10
+	footerY := area.Y + area.H + 5
 	fit := widgets.ButtonRect(ui, ui.ID("fit"), head, i18n.Tr("editor.dialogue.fit", "Fit graph")) || v.zoom == 0
 	selected := &v.cards[v.index[v.selected]]
 	narrow := area.W < 525
+	if area.W >= 420 && area.H >= row*6 {
+		head.X += head.W + 4
+		head.W = 90
+		if widgets.ToggleButton(ui, ui.ID("sheet"), head, i18n.Tr("editor.dialogue.lines", "Lines"), &v.lines.visible) {
+			fit = true
+		}
+	}
 	if narrow {
 		head.W = min(head.W, area.W*.5-2)
 		head.X += head.W + 4
 		head.W = min(area.W-head.W-4, 148)
 		widgets.ToggleButton(ui, ui.ID("details"), head, i18n.Tr("editor.dialogue.details", "Details"), &v.panel.narrow)
 	}
-	if area.W > 320 {
+	if area.X+area.W-head.X-head.W > 154 {
 		head.X += head.W + 8
 		head.W = 84
 		ui.TextIn(head, i18n.Tr("editor.dialogue.name", "Label"), ui.Theme.TextDim, core.AlignLeft)
@@ -347,6 +357,13 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 			area.W -= side.W + 6
 			v.sidebar(ui, side)
 		}
+		if v.lines.visible && area.H >= row*6 {
+			sheet := area
+			sheet.H = min(240, area.H*.42)
+			sheet.Y += area.H - sheet.H
+			area.H -= sheet.H + 4
+			v.drawLines(ui, sheet)
+		}
 		if fit {
 			v.fit(area)
 		}
@@ -359,7 +376,7 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 			v.overview(ui, area, mapRect)
 		}
 	}
-	status := mathx.Rect{X: area.X, Y: area.Y + area.H + 5, W: area.W, H: row}
+	status := mathx.Rect{X: area.X, Y: footerY, W: area.W, H: row}
 	text := v.selected + "  ·  " + i18n.Tr("editor.dialogue.usage", "Drag nodes to arrange them. Pan with the middle mouse button and zoom with the wheel.")
 	color := ui.Theme.TextDim
 	if e := v.doc.WorkingPreview.Error; e != "" {
@@ -370,5 +387,5 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 		text = v.editErr.Error()
 		color = ui.Theme.Accent
 	}
-	ui.TextIn(status, text, color, core.AlignLeft)
+	ui.TextIn(status, widgets.Elide(ui, text, status.W-6), color, core.AlignLeft)
 }

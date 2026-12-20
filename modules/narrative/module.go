@@ -61,6 +61,9 @@ func validate(c *module.AssetCheck) []problems.Diagnostic {
 			err = fmt.Errorf("missing screen %s", g.Screen().String())
 		}
 	}
+	if err == nil {
+		err = checkPortraits(g, c.Data)
+	}
 	subject := problems.Subject{Asset: c.ID, File: c.Path, Kind: problems.SubjectAsset}
 	if err != nil {
 		return []problems.Diagnostic{{Code: asset.CodeDialogue, Severity: problems.Error, BlocksPlay: true, Subject: subject, Message: err.Error()}}

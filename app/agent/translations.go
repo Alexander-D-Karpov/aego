@@ -25,6 +25,15 @@ func (s *Session) localeReferences(c *locales.Prepared) (*locindex.Index, error)
 	budget := 64 << 20
 	for _, asset := range s.Pipeline.Assets() {
 		switch path.Ext(asset.Path) {
+		case ".aedialogue":
+			v, err := s.interfaceSource(asset.Path, ".aedialogue")
+			if err != nil {
+				return nil, err
+			}
+			budget -= len(v.data)
+			if err := idx.Dialogue(v.Path, v.data); err != nil {
+				return nil, err
+			}
 		case ".aeui":
 			v, err := s.interfaceSource(asset.Path, ".aeui")
 			if err != nil {

@@ -1,4 +1,5 @@
 dialogue "Emergency power" version=1 {
+  speakers=[{id="mira" name="radio.operator"}]
   screen=asset("15000000000000000000000000000002")
   variables=[
     {name="status" scope="global" type="enum" members=["Offered","Active","Ready","Failed","Opening","Completed","Sealed"] default="Offered"},
@@ -76,9 +77,9 @@ dialogue "Emergency power" version=1 {
   end "Release" id="open" {position=[920,780] result="opening"}
   set "Keep sealed" id="stayClosed" {position=[690,930] var="status" value="Sealed" next={id="closed" to="sealed"}}
   end "Sealed" id="sealed" {position=[920,930] result="sealed"}
-  line "Instructions" id="location" {position=[690,1090] text="radio.hint" next={id="afterHint" to="discussion"}}
+  line "Instructions" id="location" {position=[690,1090] speaker="mira" text="radio.hint" next={id="afterHint" to="discussion"}}
   set "Asked once" id="recordCause" {position=[690,1260] var="asked" value=true next={id="reply" to="incident"}}
-  line "The storm" id="incident" {position=[920,1260] text="radio.storm" next={id="afterStorm" to="discussion"}}
+  line "The storm" id="incident" {position=[920,1260] speaker="mira" text="radio.storm" next={id="afterStorm" to="discussion"}}
   end "Resume work" id="back" {position=[690,1430] result="back"}
 
   entry "Test outage" id="cutPower" {name="fail" position=[0,1590] next={id="canFail" to="working"}}

@@ -93,6 +93,7 @@ func (v *graphView) sidebar(ui *core.Context, area mathx.Rect) {
 }
 
 func (v *graphView) findNext() {
+	v.readLanguages()
 	query := strings.ToLower(strings.TrimSpace(v.search))
 	if query == "" {
 		return
@@ -100,7 +101,7 @@ func (v *graphView) findNext() {
 	for step := 1; step <= len(v.cards); step++ {
 		i := (v.index[v.selected] + step) % len(v.cards)
 		c := &v.cards[i]
-		if strings.Contains(strings.ToLower(c.id+" "+c.title+" "+c.kind+" "+strings.Join(c.detail, " ")), query) {
+		if strings.Contains(strings.ToLower(c.id+" "+c.title+" "+c.kind+" "+strings.Join(c.detail, " ")), query) || v.lines.match(c.id, query) {
 			v.focusCard(c.id)
 			return
 		}
@@ -220,6 +221,9 @@ func (v *graphView) properties(c *column) {
 			v.editErr = nil
 			return
 		}
+	}
+	if n.Head == "line" {
+		v.rolePicker(c, n)
 	}
 	var links []port
 	ports(n, func(_ *aetext.Node, p port) { links = append(links, p) })

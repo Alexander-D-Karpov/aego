@@ -3416,6 +3416,57 @@ messages version=1 lang=en {
   msg "editor.datatable.v_more_issue_s" {
     text="{v} more issue(s)"
   }
+  msg "editor.dialogue.add_role" {
+    text="+ Speaker"
+  }
+  msg "editor.dialogue.add_sprite" {
+    text="Import a portrait image in Assets first."
+  }
+  msg "editor.dialogue.clip" {
+    text="Animation"
+  }
+  msg "editor.dialogue.emotion" {
+    text="Expression"
+  }
+  msg "editor.dialogue.facing" {
+    text="Orientation"
+  }
+  msg "editor.dialogue.flipped" {
+    text="Mirrored"
+  }
+  msg "editor.dialogue.image" {
+    text="Open image"
+  }
+  msg "editor.dialogue.name_key" {
+    text="Display name key"
+  }
+  msg "editor.dialogue.narration" {
+    text="Narration"
+  }
+  msg "editor.dialogue.new_portrait" {
+    text="+ Portrait"
+  }
+  msg "editor.dialogue.none" {
+    text="None"
+  }
+  msg "editor.dialogue.original" {
+    text="Original"
+  }
+  msg "editor.dialogue.placement" {
+    text="Position"
+  }
+  msg "editor.dialogue.portrait" {
+    text="Portrait"
+  }
+  msg "editor.dialogue.role" {
+    text="Speaker"
+  }
+  msg "editor.dialogue.sprite" {
+    text="Image"
+  }
+  msg "editor.dialogue.empty" {
+    text="Empty graph"
+  }
   msg "editor.dialogue.action" {
     text="Command"
   }
@@ -3494,6 +3545,9 @@ messages version=1 lang=en {
   msg "editor.dialogue.edit" {
     text="Edit"
   }
+  msg "editor.dialogue.empty_lines" {
+    text="Insert a line or choice to start the script."
+  }
   msg "editor.dialogue.enabled" {
     text="Enabled when"
   }
@@ -3542,6 +3596,9 @@ messages version=1 lang=en {
   msg "editor.dialogue.line" {
     text="Line"
   }
+  msg "editor.dialogue.lines" {
+    text="Lines"
+  }
   msg "editor.dialogue.literal" {
     text="Constant"
   }
@@ -3563,6 +3620,9 @@ messages version=1 lang=en {
   msg "editor.dialogue.new_variable" {
     text="New variable"
   }
+  msg "editor.dialogue.no_catalog" {
+    text="Create a translation catalog in Assets first."
+  }
   msg "editor.dialogue.no_link" {
     text="Do not link"
   }
@@ -3577,6 +3637,9 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.once" {
     text="Once per conversation"
+  }
+  msg "editor.dialogue.open_key" {
+    text="Translation"
   }
   msg "editor.dialogue.paste" {
     text="Paste"
@@ -3598,6 +3661,9 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.sandbox" {
     text="Private test · no game writes"
+  }
+  msg "editor.dialogue.select_line" {
+    text="Select line"
   }
   msg "editor.dialogue.selection" {
     text="Selection"

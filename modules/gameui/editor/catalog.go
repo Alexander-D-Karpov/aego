@@ -90,7 +90,12 @@ func registerCatalog(r *ext.Registry, views map[*document.AssetDocument]*screenV
 			d.Source.ValidateSave = func(src []byte) error { _, err := locales.Parse(src); return err }
 			ed.BindSourceJournal(d)
 			return r.DocumentView(func(doc *document.AssetDocument) func(*services.Frame, mathx.Rect) {
+				if current, ok := doc.View.(*catalogView); ok {
+					return current.draw
+				}
 				v := &catalogView{ed: ed, doc: doc, views: views}
+				doc.View = v
+				doc.RevealElement = v.revealKey
 				return v.draw
 			})(d)
 		},
@@ -142,7 +147,7 @@ func (v *catalogView) scan() {
 	}
 	for _, a := range v.ed.Pipeline.Assets() {
 		ext := path.Ext(a.Path)
-		if ext != ".aeui" && ext != ".aes" {
+		if ext != ".aeui" && ext != ".aes" && ext != ".aedialogue" {
 			continue
 		}
 		v.locations[a.Path] = a.ID
@@ -160,6 +165,8 @@ func (v *catalogView) scan() {
 		if err == nil {
 			if ext == ".aes" {
 				err = v.index.Script(a.Path, b)
+			} else if ext == ".aedialogue" {
+				err = v.index.Dialogue(a.Path, b)
 			} else {
 				var d *uidoc.Document
 				d, err = uidoc.Parse(b, a.Path)
@@ -187,6 +194,23 @@ func (v *catalogView) read(rel string) ([]byte, error) {
 	return b, err
 }
 
+func (v *catalogView) revealKey(key string) bool {
+	v.refresh()
+	if v.problem != nil || v.table == nil {
+		return false
+	}
+	index, ok := v.table.Keys[key]
+	if !ok {
+		return false
+	}
+	v.query = v.table.Entries[index].Key()
+	v.filter, v.scroll, v.details = 0, 0, 0
+	v.selected = index
+	v.form = locales.Other
+	v.scan()
+	return true
+}
+
 func (v *catalogView) jump(u locindex.Use) {
 	if u.Line != 0 && v.ed.OpenScript != nil {
 		v.ed.OpenScript(u.Path, u.Line)
@@ -195,6 +219,9 @@ func (v *catalogView) jump(u locindex.Use) {
 	doc, err := v.ed.OpenAsset(v.locations[u.Path])
 	if err != nil {
 		v.issue = err
+		return
+	}
+	if doc.RevealElement != nil && doc.RevealElement(u.Element) {
 		return
 	}
 	if screen := v.views[doc]; screen != nil {

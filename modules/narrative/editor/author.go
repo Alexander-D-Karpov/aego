@@ -211,6 +211,7 @@ func (v *graphView) moveOption(id string, from, to int) error {
 type clipboard struct {
 	asset ids.AssetID
 	nodes []*aetext.Node
+	roles []aetext.Value
 }
 
 func (v *graphView) copySelection() clipboard {
@@ -220,6 +221,16 @@ func (v *graphView) copySelection() clipboard {
 		n := v.parsed.Blocks[j].Clone()
 		place(n, v.cards[j].pos)
 		clip.nodes = append(clip.nodes, n)
+	}
+	cast, _ := v.parsed.Field("speakers")
+	for _, role := range cast.List {
+		id := stringValue(&aetext.Node{Fields: role.Obj}, "id")
+		for _, n := range clip.nodes {
+			if n.Head == "line" && stringValue(n, "speaker") == id {
+				clip.roles = append(clip.roles, role.Clone())
+				break
+			}
+		}
 	}
 	return clip
 }
@@ -247,6 +258,11 @@ func (v *graphView) paste(clip clipboard, external string) (map[string]string, e
 		names[attr(n)] = fresh()
 	}
 	err := v.change(func(doc *aetext.Node) error {
+		if clip.asset != v.doc.Asset {
+			if err := mergeRoles(doc, clip.roles); err != nil {
+				return err
+			}
+		}
 		for _, source := range clip.nodes {
 			n := source.Clone()
 			id := names[attr(n)]
