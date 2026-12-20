@@ -179,7 +179,7 @@
             } else {
                 s.since=now;
                 s.encoder.resume();
-                s.next=s.elapsed;
+                s.next=Math.max(s.next,s.elapsed+s.period);
             }
             s.paused=paused;
             refresh();
@@ -197,7 +197,15 @@
             elapsed:0,since:performance.now(),period:1000/fps,next:0,manual:false,paused:false,reason:""};
         active=s;
         try {
-            s.stream=s.layer.captureStream(fps);
+            // Request only frames the game has finished copying. An independent capture timer
+            // can deliver the old and new pictures together across a recording pause.
+            s.stream=s.layer.captureStream(0);
+            const [track]=s.stream.getVideoTracks();
+            if (typeof track?.requestFrame==="function") s.video=track;
+            else {
+                track?.stop();
+                s.stream=s.layer.captureStream(fps);
+            }
             if (audio) {
                 s.audio=s.tap.context.createMediaStreamDestination();
                 s.tap.connect(s.audio);
@@ -239,7 +247,7 @@
         const late=Math.floor((time-s.next)/s.period);
         s.missed+=late;
         s.next+=(1+late)*s.period;
-        try { copy(s);s.frames++; } catch(e) { complete(s,e); }
+        try { copy(s);s.video?.requestFrame();s.frames++; } catch(e) { complete(s,e); }
     };
     globalThis.aegoRecordingOutput=gain=>{
         if (active?.audio && output!==gain) finish(interrupted);

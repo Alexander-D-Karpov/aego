@@ -11,7 +11,15 @@ function media(file, sound, muted = false) {
     assert.ok(v && Number(v.nb_read_frames) >= 2, JSON.stringify(probe));
     assert.deepEqual([v.width,v.height],[1280,720]);
     assert.equal(!!a,sound);
-    const rgb = execFileSync("ffmpeg",["-v","error","-nostdin","-i",file,"-vf","scale=320:180","-fps_mode","passthrough","-pix_fmt","rgb24","-f","rawvideo","-"],{maxBuffer:64000000});
+    const packets = JSON.parse(execFileSync("ffprobe", ["-v","error","-show_entries","packet=stream_index,pts","-of","json",file]));
+    const last = new Map();
+    for (const {stream_index: stream, pts} of packets.packets) {
+        assert.ok(Number.isSafeInteger(pts) && pts > (last.get(stream) ?? -Infinity), "unordered presentation times in " + file);
+        last.set(stream, pts);
+    }
+    assert.ok(last.has(v.index) && (!a || last.has(a.index)), "missing stream timestamps");
+    // Give the raw RGB pipe a unique counter per decoded image after checking source timestamps.
+    const rgb = execFileSync("ffmpeg",["-v","error","-nostdin","-i",file,"-vf","scale=320:180,settb=1/30,setpts=N","-enc_time_base","1:30","-fps_mode","passthrough","-pix_fmt","rgb24","-f","rawvideo","-"],{maxBuffer:64000000});
     const size=320*180*3;
     assert.equal(rgb.length,size*Number(v.nb_read_frames));
     for (const picture of [rgb.subarray(0,size),rgb.subarray(-size)]) {
