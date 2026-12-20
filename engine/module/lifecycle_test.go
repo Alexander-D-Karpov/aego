@@ -176,3 +176,47 @@ func TestNestedEngineSystemsUseOwnerPrefix(t *testing.T) {
 		t.Fatalf("want a prefix error, got %v", err)
 	}
 }
+
+type restoringRec struct {
+	*rec
+	fail bool
+}
+
+func (r restoringRec) RestoreWorld(c *module.AttachContext) error {
+	*r.log = append(*r.log, "restore "+r.id)
+	if _, ok := c.World.ServiceAny("screen.state"); !ok {
+		return errors.New("screen absent")
+	}
+	if r.fail {
+		return errors.New("bad snapshot")
+	}
+	return nil
+}
+
+func TestRestoreAfterAllProvidersAndRollback(t *testing.T) {
+	for _, fail := range []bool{false, true} {
+		var trace []string
+		m := manifest(t, restoringRec{&rec{id: "save", log: &trace}, fail}, &rec{id: "screen", log: &trace})
+		w := engine.NewWorld("play")
+		undo, err := m.Attach(&module.AttachContext{World: w, Play: true})
+		if fail {
+			if err == nil || !strings.Contains(err.Error(), "bad snapshot") || undo != nil {
+				t.Fatalf("expected rollback, got %v", err)
+			}
+		} else {
+			if err != nil {
+				t.Fatal(err)
+			}
+			undo()
+			undo()
+		}
+		if !slices.Equal(trace, []string{"attach save", "attach screen", "restore save", "detach screen", "detach save"}) {
+			t.Fatal(trace)
+		}
+		for _, id := range []string{"save", "screen"} {
+			if _, ok := w.ServiceAny(id + ".state"); ok {
+				t.Fatal("retained service", id)
+			}
+		}
+	}
+}

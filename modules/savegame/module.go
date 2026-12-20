@@ -119,17 +119,29 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 	}
 	s := NewService(m, ctx.World, ctx.Scene)
 	ctx.World.SetService(persistence.ServiceID, s)
-	if doc := m.pending; doc != nil {
-		m.pending = nil
-		if m.seats != nil {
-			if next, ok := engine.ServiceOf[localplay.Session](ctx.World, localplay.HandoffID); ok {
-				m.seats(next)
-			}
-			m.seats = nil
-		}
-		m.finish(Result{Slot: doc.Meta.Name, Load: true, Err: s.applyPrepared(doc)})
-	}
+	s.pending, s.seats = m.pending, m.seats
+	m.pending, m.seats = nil, nil
 	return nil
+}
+
+func (m *Module) RestoreWorld(ctx *module.AttachContext) error {
+	if !ctx.Play || ctx.World == nil || ctx.Scene == nil {
+		return nil
+	}
+	s := Of(ctx.World)
+	if s == nil || s.pending == nil {
+		return nil
+	}
+	doc, seats := s.pending, s.seats
+	s.pending, s.seats = nil, nil
+	if seats != nil {
+		if next, ok := engine.ServiceOf[localplay.Session](ctx.World, localplay.HandoffID); ok {
+			seats(next)
+		}
+	}
+	err := s.applyPrepared(doc)
+	m.finish(Result{Slot: doc.Meta.Name, Load: true, Err: err})
+	return err
 }
 
 func (*Module) DetachWorld(ctx *module.AttachContext) {

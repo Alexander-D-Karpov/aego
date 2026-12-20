@@ -36,6 +36,12 @@ type WorldAttacher interface {
 	DetachWorld(ctx *AttachContext)
 }
 
+// WorldRestorer applies a pending snapshot after all providers have attached and before play begins.
+type WorldRestorer interface {
+	WorldAttacher
+	RestoreWorld(ctx *AttachContext) error
+}
+
 type Reconfigurer interface {
 	Reconfigure(ctx *AttachContext) error
 }

@@ -418,6 +418,14 @@ func (m *Manifest) Attach(ctx *AttachContext) (func(), error) {
 			return nil, errs.Wrap(err, errs.EngineModule, "module "+e.info.ID+" failed to attach").With(log.F("module", e.info.ID))
 		}
 	}
+	for _, at := range tried {
+		if r, ok := at.(WorldRestorer); ok {
+			if err := r.RestoreWorld(ctx); err != nil {
+				detach()
+				return nil, errs.Wrap(err, errs.EngineModule, "world restore failed")
+			}
+		}
+	}
 	return detach, nil
 }
 

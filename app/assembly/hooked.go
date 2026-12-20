@@ -33,6 +33,13 @@ func (h hooked) AttachWorld(ctx *module.AttachContext) error {
 	return nil
 }
 
+func (h hooked) RestoreWorld(ctx *module.AttachContext) error {
+	if r, ok := h.inner.(module.WorldRestorer); ok {
+		return r.RestoreWorld(ctx)
+	}
+	return nil
+}
+
 func (h hooked) DetachWorld(ctx *module.AttachContext) {
 	if at, ok := h.inner.(module.WorldAttacher); ok {
 		at.DetachWorld(ctx)

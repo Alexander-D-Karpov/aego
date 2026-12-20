@@ -67,6 +67,8 @@ type Service struct {
 	applied     bool
 	capturing   bool
 	loadingSlot bool
+	pending     *save.Doc
+	seats       func(localplay.Session)
 	vals        []persistence.ScriptValue
 }
 
