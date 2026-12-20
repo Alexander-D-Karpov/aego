@@ -2,32 +2,89 @@ package radio
 
 import (
     "aego/dialogue"
+    "aego/input"
     "aego/save"
     "aego/ui"
 )
 
 script Receiver {
     @export var Contact AssetRef<Dialogue>
+    @export var Repairs AssetRef<Dialogue>
     @persist var run int
-    @persist var coins int = 7
-    @persist var accepted bool
-    @persist var rewardCount int
-    @persist var relayMask int
-    @persist var gateOpen bool
+    @persist var host int
+    @persist var coop bool
+    var crewHint string
     var offer int
     var lastCommand int
     var canLoad bool
     var writing int
     var writeFailed bool
 
+    func status() string {
+        return save.GlobalString("status", "Offered")
+    }
+
+    func lead() int {
+        if !coop { return 0 }
+        leader := input.SessionOwner()
+        if leader >= 0 && input.SeatState(leader) == "ready" { return leader }
+        if input.SeatState(0) == "ready" { return 0 }
+        if input.SeatState(1) == "ready" { return 1 }
+        return -1
+    }
+
+    func choiceKey(index int) string {
+        return string(offer) + "/" + dialogue.ChoiceID(run, index)
+    }
+
+    func crew() {
+        leader := lead()
+        hint := ui.Translate("radio.join")
+        if leader >= 0 {
+            hint = ui.Translate("radio.leader") + " P" + string(leader + 1)
+            if input.SeatState(0) != "ready" { hint = hint + "    ·    " + ui.Translate("radio.keyboard") }
+            if input.SeatState(1) != "ready" { hint = hint + "    ·    " + ui.Translate("radio.controller") }
+            if input.SeatState(0) == "ready" && input.SeatState(1) == "ready" {
+                hint = hint + "    ·    P1   " + input.GlyphP(0,"RelayA") + " / " + input.GlyphP(0,"RelayB") + "    ·    P2   " + input.GlyphP(1,"RelayA") + " / " + input.GlyphP(1,"RelayB")
+            }
+        }
+        if crewHint != hint {
+            ui.SetText(ui.Open(node),"crewHint",hint)
+            crewHint = hint
+        }
+    }
+
+    func showOption(index int, slot string) {
+        view := ui.Open(node)
+        active := dialogue.ChoiceID(run, index) != ""
+        ui.SetFlag(view, slot + "Visible", active)
+        if active {
+            ui.SetText(view, slot + "Key", choiceKey(index))
+            ui.SetText(view, slot, ui.Translate(dialogue.ChoiceText(run, index)))
+            ui.SetFlag(view, slot + "Allowed", dialogue.ChoiceReason(run, index) == "")
+        }
+    }
+
     func display() {
         view := ui.Open(node)
         stage := dialogue.Phase(run)
+        state := status()
+        mask := save.GlobalInt("relayMask", 0)
         choices := stage == "choice"
-        ui.SetFlag(view, "single", !choices && !accepted)
-        ui.SetFlag(view, "choice", choices)
+        initial := state == "Offered"
+        working := state == "Active" || state == "Ready"
+        idle := stage == "end" || stage == ""
+        ui.SetFlag(view, "single", stage == "line" || (idle && !working))
+        ui.SetFlag(view, "choice", choices && initial)
+        ui.SetFlag(view, "controls", working && idle)
+        ui.SetFlag(view, "canJoin", working && idle && !coop)
+        ui.SetFlag(view, "coop", coop)
+        ui.SetText(view, "attempt", string(save.GlobalInt("attempt", 0)))
+        ui.SetText(view, "callKey", string(offer))
         ui.SetFlag(view, "canLoad", canLoad && writing == 0)
-        ui.SetFlag(view, "canSave", writing == 0)
+        ui.SetFlag(view, "canSave", writing == 0 && stage != "action")
+        ui.SetFlag(view, "boardVisible", !initial)
+        ui.SetFlag(view, "outage", working && idle)
         caption := "radio.save"
         if writing != 0 { caption = "radio.saving" }
         if writeFailed { caption = "radio.retry" }
@@ -38,28 +95,68 @@ script Receiver {
             message = dialogue.Text(run)
             action = "radio.next"
         }
-        if choices {
+        if choices && initial {
             message = "radio.request"
+            ui.SetText(view, "firstKey", choiceKey(0))
+            ui.SetText(view, "secondKey", choiceKey(1))
             ui.SetText(view, "first", ui.Translate(dialogue.ChoiceText(run, 0)))
             ui.SetText(view, "second", ui.Translate(dialogue.ChoiceText(run, 1)))
+        }
+        if choices && !initial {
+            message = dialogue.ChoiceReason(run, 0)
+            if message == "" { message = "radio.decide" }
+        }
+        for i := 0; i < 5; i++ {
+            slot := "option" + string(i)
+            if choices && !initial { showOption(i, slot) }
+            if !choices || initial { ui.SetFlag(view, slot + "Visible", false) }
         }
         if stage == "end" {
             message = "radio." + dialogue.Result(run)
             action = "radio.repeat"
+            if working {
+                message = "radio.accepted"
+                if mask != 0 { message = "radio.half" }
+                if mask == 3 { message = "radio.powered" }
+            }
+            if state == "Failed" { action = "radio.restart" }
+            if state == "Opening" { action = "radio.resume" }
+        }
+        if !initial {
+            a := ui.Translate("radio.relayA")
+            b := ui.Translate("radio.relayB")
+            if mask == 1 || mask == 3 { a = a + "  /  " + ui.Translate("radio.on") }
+            if mask >= 2 { b = b + "  /  " + ui.Translate("radio.on") }
+            count := 0
+            if mask > 0 { count = 1 }
+            if mask == 3 { count = 2 }
+            ui.SetText(view, "relayA", a)
+            ui.SetText(view, "relayB", b)
+            ui.SetText(view, "board", ui.Translate("radio.goal") + "   " + string(count) + " / 2     •     " + ui.Translate("radio.coins") + "   " + string(save.GlobalInt("coins", 7)))
         }
         ui.SetText(view, "message", ui.Translate(message))
         ui.SetText(view, "call", ui.Translate(action))
     }
 
     func Ready() {
+        if save.GlobalString("status","") == "" {
+            save.SetGlobalInt("coins",7)
+            save.SetGlobalInt("rewardCount",0)
+            save.SetGlobalBool("gateOpen",false)
+            save.SetGlobalInt("relayMask",0)
+            save.SetGlobalString("status","Offered")
+        }
         canLoad = save.Exists("receiver")
         display()
     }
 
     func OnLoad() {
+        if coop { input.StartLobby("mixed") }
+        crewHint = ""
         canLoad = true
         writing = 0
         writeFailed = false
+        offer = dialogue.Token(run)
         display()
     }
 
@@ -69,15 +166,28 @@ script Receiver {
         display()
     }
 
+    func begin(entry string, player int) {
+        host = player
+        run = dialogue.Start(Repairs, entry, player)
+        offer = 0
+    }
+
     func OnDialogueCommand(session int, token int, command string, argument string) {
         if session != run { return }
         ok := command == "accept" && argument == "relays"
-        if dialogue.Resolve(run, token, ok) && ok { accepted = true }
+        if dialogue.Resolve(run, token, ok) && ok { begin("accept", host) }
+    }
+
+    func relay(source string, player int, attempt string) {
+        if attempt != string(save.GlobalInt("attempt",0)) || status() != "Active" { return }
+        begin("relay",player)
+        dialogue.SignalText(run,dialogue.Token(run),player,"relay",source)
     }
 
     func OnUICommand(sender string, player int, action string, key string, value float, checked bool, sequence int, tick int) {
         if sequence <= lastCommand { return }
         lastCommand = sequence
+        if coop && player != lead() && action != "relayA" && action != "relayB" { return }
         if action == "language" {
             lang := "ru"
             if ui.Language() == "ru" { lang = "en" }
@@ -85,7 +195,7 @@ script Receiver {
             return
         }
         if action == "save" {
-            if writing != 0 { return }
+            if writing != 0 || dialogue.Phase(run) == "action" { return }
             writing = save.RequestWrite("receiver")
             writeFailed = false
             display()
@@ -95,28 +205,77 @@ script Receiver {
             save.Load("receiver")
             return
         }
-        if accepted { return }
         stage := dialogue.Phase(run)
-        if action == "call" {
-            if run == 0 || stage == "end" {
-                run = dialogue.Start(Contact, "start", player)
-            } else if stage == "line" {
-                dialogue.Advance(run, offer, player)
+        if action == "call" && key != string(offer) { return }
+        if stage == "line" && action == "call" {
+            dialogue.Advance(run, offer, player)
+            return
+        }
+        if stage == "choice" {
+            if action == "first" && key == choiceKey(0) { dialogue.Choose(run, offer, player, "yes") }
+            if action == "second" && key == choiceKey(1) { dialogue.Choose(run, offer, player, "later") }
+            for i := 0; i < 5; i++ {
+                if action == "option" + string(i) && key == choiceKey(i) {
+                    dialogue.Choose(run, offer, player, dialogue.ChoiceID(run, i))
+                    return
+                }
+            }
+            return
+        }
+        if run != 0 && stage != "end" { return }
+        state := status()
+        if state == "Active" || state == "Ready" {
+            if key != string(save.GlobalInt("attempt",0)) { return }
+            if action == "coop" && !coop {
+                coop = input.StartLobby("mixed")
+                if coop { crew() }
+                display()
+            }
+            if action == "relayA" || action == "relayB" { relay(action,player,key) }
+            if action == "talk" || action == "fail" { begin(action, player) }
+            return
+        }
+        if action != "call" { return }
+        if state == "Offered" {
+            host = player
+            run = dialogue.Start(Contact, "start", player)
+        }
+        if state == "Failed" { begin("accept", player) }
+        if state == "Opening" {
+            if save.GlobalBool("gateOpen", false) {
+                begin("finish", player)
+            } else {
+                begin("unlock", player)
             }
         }
-        if stage == "choice" && (action == "first" || action == "second") {
-            index := 0
-            if action == "second" { index = 1 }
-            dialogue.Choose(run, offer, player, dialogue.ChoiceID(run, index))
+        if state == "Completed" || state == "Sealed" { begin("talk", player) }
+    }
+
+    func FixedUpdate(dt float) {
+        if coop {
+            leader := lead()
+            if leader >= 0 && leader != host && dialogue.Transfer(run,offer,host,leader) {
+                host = leader
+                offer = 0
+                return
+            }
+        }
+        if status() != "Active" || dialogue.Phase(run) != "end" { return }
+        for i := 0; i < 2; i++ {
+            if i == 0 || coop {
+                if input.PressedP(i,"RelayA") { relay("relayA",i,string(save.GlobalInt("attempt",0))) }
+                if input.PressedP(i,"RelayB") { relay("relayB",i,string(save.GlobalInt("attempt",0))) }
+            }
         }
     }
 
     func Update(dt float) {
+        if coop { crew() }
         if writing == 0 { return }
-        status := save.WriteStatus(writing)
-        if status == "pending" { return }
+        statusWrite := save.WriteStatus(writing)
+        if statusWrite == "pending" { return }
         writing = 0
-        writeFailed = status != "saved"
+        writeFailed = statusWrite != "saved"
         canLoad = !writeFailed || save.Exists("receiver")
         display()
     }

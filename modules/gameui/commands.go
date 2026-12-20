@@ -133,6 +133,8 @@ func (s *screen) restoreInput(cmd *command) bool {
 	w := &s.state[i]
 	e := &s.template.Items[i].Element
 	switch e.Kind {
+	case "button":
+		return ev.Key == s.event(i, cmd.player, Applied).Key
 	case "slot":
 		x := cmd.drop
 		a := &s.state[x.source.index]

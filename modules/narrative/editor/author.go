@@ -141,6 +141,13 @@ func (v *graphView) insert(p port, kind, key string) error {
 	case "action":
 		n.SetField("command", aetext.String(key))
 		n.SetField("failed", route(fresh(), p.to))
+	case "set", "add":
+		vars := destinations(variables(v.parsed), kind)
+		if len(vars) == 0 {
+			return errors.New("no writable variable of the required type")
+		}
+		n.SetField("var", aetext.String(stringValue(vars[0], "name")))
+		n.SetField("value", operandDefault(kind, vars[0]))
 	case "wait":
 		n.SetField("ticks", aetext.Int(60))
 	case "choice":
@@ -154,12 +161,7 @@ func (v *graphView) insert(p port, kind, key string) error {
 	case "end":
 		n.SetField("result", aetext.String(key))
 	case "branch":
-		vars := variables(v.parsed)
-		if len(vars) == 0 {
-			return errors.New("no variable available for condition")
-		}
-		val, _ := vars[0].Field("default")
-		n.SetField("if", comparison(stringValue(vars[0], "name"), "eq", val))
+		n.SetField("if", firstTest(variables(v.parsed), p.owner))
 		n.SetField("otherwise", route(fresh(), p.to))
 	case "jump":
 	default:

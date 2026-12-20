@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="05487441c3384a0b328ac0421342a1319a1c506574f5261da43491063e7dbfcf"
+  abi="ef17d9dd263b46d96f2f474f5e6bb787d229841f246129b7cebbacbf3f047d08"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -675,6 +675,12 @@ manifest version=6 {
       result="int"
       names=["run"]
       doc="Token returns the presentation token for the current step. Capture it when presenting an answer."
+    }
+    func "Transfer" {
+      params=["int", "int", "int", "int"]
+      result="bool"
+      names=["run", "token", "from", "to"]
+      doc="Transfer hands a line or choice to another player, refreshes player facts and issues a new token. A stale token or busy destination leaves the conversation unchanged."
     }
   }
   module "aego/input" {

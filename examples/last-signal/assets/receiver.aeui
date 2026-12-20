@@ -9,7 +9,13 @@ ui version=1 {
     {kind=button state=disabled fill=#15222bff ink=#83949fff}
   ]
   panel "Receiver" version=1 id=node("15100000000000000000000000000001") {
-    children=[node("15100000000000000000000000000012"), node("15100000000000000000000000000013"), node("15100000000000000000000000000002"), node("15100000000000000000000000000003"), node("15100000000000000000000000000004"), node("15100000000000000000000000000005"), node("15100000000000000000000000000006"), node("15100000000000000000000000000007"), node("15100000000000000000000000000008"), node("15100000000000000000000000000009"), node("15100000000000000000000000000010"), node("15100000000000000000000000000011")]
+    children=[node("15100000000000000000000000000012"), node("15100000000000000000000000000013"), node("15100000000000000000000000000002"), node("15100000000000000000000000000003"), node("15100000000000000000000000000004"), node("15100000000000000000000000000005"), node("15100000000000000000000000000006"), node("15100000000000000000000000000007"), node("15100000000000000000000000000008"), node("15100000000000000000000000000009"), node("15100000000000000000000000000010"), node("15100000000000000000000000000011"), node("15100000000000000000000000000014"), node("15100000000000000000000000000015"), node("15100000000000000000000000000016"), node("15100000000000000000000000000017"), node("15100000000000000000000000000018"), node("15100000000000000000000000000019"), node("15100000000000000000000000000020"), node("15100000000000000000000000000021"), node("15100000000000000000000000000022"), node("15100000000000000000000000000023"), node("15100000000000000000000000000024"), node("15100000000000000000000000000025")]
+  }
+  button "coop" version=1 id=node("15100000000000000000000000000024") {
+    rect=[247,242,210,40] fontSize=15 action="coop" text="Local co-op" bindings=[{source=param path="attempt" target=payload optional=true fallback=""}, {source=locale path="coop" target=text},{source=param path="canJoin" target=visible optional=true fallback=false}]
+  }
+  label "crew" version=1 id=node("15100000000000000000000000000025") {
+    rect=[28,361,648,31] fontSize=14 ink=#59e4d6ff text="Crew" bindings=[{source=param path="crewHint" target=text optional=true fallback=""},{source=param path="coop" target=visible optional=true fallback=false}]
   }
   label "title" version=1 id=node("15100000000000000000000000000002") {
     rect=[32,21,260,37] fontSize=26 ink=#f4f2e5ff text="Last Signal" bindings=[{source=locale path="title" target=text}]
@@ -33,18 +39,48 @@ ui version=1 {
     rect=[104,181,496,46] fontSize=16 ink=#f4f2e5ff text="Incoming call from the airlock." bindings=[{source=param path="message" target=text optional=true fallback=""}]
   }
   button "call" version=1 id=node("15100000000000000000000000000009") {
-    rect=[243,257,218,48] fontSize=17 action="call" text="Answer" bindings=[{source=param path="call" target=text optional=true fallback=""}, {source=param path="single" target=visible optional=true fallback=true}]
+    rect=[243,257,218,48] fontSize=17 action="call" text="Answer" bindings=[{source=param path="callKey" target=payload optional=true fallback=""}, {source=param path="call" target=text optional=true fallback=""}, {source=param path="single" target=visible optional=true fallback=true}]
   }
   button "first" version=1 id=node("15100000000000000000000000000010") {
-    rect=[126,257,218,48] fontSize=17 action="first" text="I’ll do it" bindings=[{source=param path="first" target=text optional=true fallback=""}, {source=param path="choice" target=visible optional=true fallback=false}]
+    rect=[126,257,218,48] fontSize=17 action="first" text="I’ll do it" bindings=[{source=param path="firstKey" target=payload optional=true fallback=""}, {source=param path="first" target=text optional=true fallback=""}, {source=param path="choice" target=visible optional=true fallback=false}]
   }
   button "second" version=1 id=node("15100000000000000000000000000011") {
-    rect=[360,257,218,48] fontSize=17 action="second" text="Not yet" bindings=[{source=param path="second" target=text optional=true fallback=""}, {source=param path="choice" target=visible optional=true fallback=false}]
+    rect=[360,257,218,48] fontSize=17 action="second" text="Not yet" bindings=[{source=param path="secondKey" target=payload optional=true fallback=""}, {source=param path="second" target=text optional=true fallback=""}, {source=param path="choice" target=visible optional=true fallback=false}]
   }
   panel "contact" version=1 id=node("15100000000000000000000000000012") {
-    rect=[88,92,528,244] fill=#132731ff
+    rect=[88,92,528,264] fill=#132731ff
   }
   panel "marker" version=1 id=node("15100000000000000000000000000013") {
-    rect=[88,92,5,244] fill=#59e4d6ff
+    rect=[88,92,5,264] fill=#59e4d6ff
+  }
+  label "board" version=1 id=node("15100000000000000000000000000014") {
+    rect=[94,62,377,25] fontSize=14 ink=#59e4d6ff text="Relays" bindings=[{source=param path="board" target=text optional=true fallback=""}, {source=param path="boardVisible" target=visible optional=true fallback=false}]
+  }
+  button "relayA" version=1 id=node("15100000000000000000000000000015") {
+    rect=[119,302,147,36] fontSize=14 action="relayA" text="Relay A" bindings=[{source=param path="attempt" target=payload optional=true fallback=""}, {source=param path="relayA" target=text optional=true fallback=""}, {source=param path="controls" target=visible optional=true fallback=false}]
+  }
+  button "relayB" version=1 id=node("15100000000000000000000000000016") {
+    rect=[278,302,147,36] fontSize=14 action="relayB" text="Relay B" bindings=[{source=param path="attempt" target=payload optional=true fallback=""}, {source=param path="relayB" target=text optional=true fallback=""}, {source=param path="controls" target=visible optional=true fallback=false}]
+  }
+  button "talk" version=1 id=node("15100000000000000000000000000017") {
+    rect=[437,302,147,36] fontSize=14 action="talk" text="Call Mira" bindings=[{source=param path="attempt" target=payload optional=true fallback=""}, {source=locale path="talk" target=text}, {source=param path="controls" target=visible optional=true fallback=false}]
+  }
+  button "fail" version=1 id=node("15100000000000000000000000000018") {
+    rect=[485,59,117,28] fontSize=13 action="fail" text="Test outage" bindings=[{source=param path="attempt" target=payload optional=true fallback=""}, {source=locale path="fail" target=text}, {source=param path="outage" target=visible optional=true fallback=false}]
+  }
+  button "option0" version=1 id=node("15100000000000000000000000000019") {
+    rect=[119,239,227,38] fontSize=14 action="option0" text="Reply" bindings=[{source=param path="option0Key" target=payload optional=true fallback=""}, {source=param path="option0" target=text optional=true fallback=""}, {source=param path="option0Visible" target=visible optional=true fallback=false}, {source=param path="option0Allowed" target=enabled optional=true fallback=false}]
+  }
+  button "option1" version=1 id=node("15100000000000000000000000000020") {
+    rect=[357,239,227,38] fontSize=14 action="option1" text="Reply" bindings=[{source=param path="option1Key" target=payload optional=true fallback=""}, {source=param path="option1" target=text optional=true fallback=""}, {source=param path="option1Visible" target=visible optional=true fallback=false}, {source=param path="option1Allowed" target=enabled optional=true fallback=false}]
+  }
+  button "option2" version=1 id=node("15100000000000000000000000000021") {
+    rect=[119,289,147,38] fontSize=14 action="option2" text="Reply" bindings=[{source=param path="option2Key" target=payload optional=true fallback=""}, {source=param path="option2" target=text optional=true fallback=""}, {source=param path="option2Visible" target=visible optional=true fallback=false}, {source=param path="option2Allowed" target=enabled optional=true fallback=false}]
+  }
+  button "option3" version=1 id=node("15100000000000000000000000000022") {
+    rect=[278,289,147,38] fontSize=14 action="option3" text="Reply" bindings=[{source=param path="option3Key" target=payload optional=true fallback=""}, {source=param path="option3" target=text optional=true fallback=""}, {source=param path="option3Visible" target=visible optional=true fallback=false}, {source=param path="option3Allowed" target=enabled optional=true fallback=false}]
+  }
+  button "option4" version=1 id=node("15100000000000000000000000000023") {
+    rect=[437,289,147,38] fontSize=14 action="option4" text="Reply" bindings=[{source=param path="option4Key" target=payload optional=true fallback=""}, {source=param path="option4" target=text optional=true fallback=""}, {source=param path="option4Visible" target=visible optional=true fallback=false}, {source=param path="option4Allowed" target=enabled optional=true fallback=false}]
   }
 }

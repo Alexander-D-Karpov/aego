@@ -18,6 +18,12 @@ func installScript(m *bind.Module) {
 		}
 		return id
 	}, bind.Params("graph", "entry", "player"), bind.Doc("Start runs a named entry for one player and returns its run ID. The calling node owns the conversation."))
+	bind.Func4(m, "Transfer", func(c *bind.Ctx, id, token, from, to int64) bool {
+		if from < 0 || from >= 4 || to < 0 || to >= 4 {
+			return false
+		}
+		return Of(c.World).Transfer(c.Node, id, token, int(from), int(to))
+	}, bind.Params("run", "token", "from", "to"), bind.Doc("Transfer hands a line or choice to another player, refreshes player facts and issues a new token. A stale token or busy destination leaves the conversation unchanged."))
 	bind.Func1(m, "Token", func(c *bind.Ctx, id int64) int64 {
 		if x := Of(c.World).lookup(c.Node, id); x != nil {
 			return x.token

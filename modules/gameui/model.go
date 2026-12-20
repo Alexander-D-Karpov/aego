@@ -93,7 +93,7 @@ type viewValue struct {
 	raw                          float32
 	bounds                       uidoc.Range
 	write                        int
-	text                         string
+	text, payload                string
 	hasText, disabled, collapsed bool
 	issue                        string
 }
@@ -317,6 +317,14 @@ func (h *Host) flushModel(s *screen) {
 		}
 		p.done = b.Mode == "once" && !fallback && p.issue == ""
 		switch b.Target {
+		case "payload":
+			// A release must still refer to the offer that received the press.
+			for j := range h.inputs {
+				t := h.inputs[j].capture
+				if t.index == p.index && !t.slot.IsZero() && t.slot == h.roots[s.node] {
+					h.cancelGesture(j)
+				}
+			}
 		case "min", "max", "value", "checked":
 			// Numeric fills and check marks use the existing box at paint time.
 		default:
@@ -332,6 +340,8 @@ func (s *screen) initial(p *projection) scalar {
 		return convert(schema.Bool(e.Visible))
 	case "enabled":
 		return convert(schema.Bool(e.Enabled))
+	case "payload":
+		return convert(schema.String(""))
 	case "text":
 		return convert(schema.String(e.Text))
 	case "selection":
@@ -351,6 +361,12 @@ func (s *screen) project(p *projection, v scalar, fallback bool) bool {
 	w := &s.state[i]
 	dest := w.bound
 	switch b.Target {
+	case "payload":
+		dest.payload = ""
+		if v.kind != schema.KindString || len(v.text) > 65536 {
+			return false
+		}
+		dest.payload = v.text
 	case "text":
 		if b.Editable() && v.kind != schema.KindString {
 			return false

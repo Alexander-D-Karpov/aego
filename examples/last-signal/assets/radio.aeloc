@@ -423,6 +423,719 @@
           }
         }
       }
+    },
+    {
+      "ID": "15f10000000000000000000000000019",
+      "Domain": "radio",
+      "Name": "relayA",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Relay A"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Узел A"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000020",
+      "Domain": "radio",
+      "Name": "relayB",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Relay B"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Узел B"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000021",
+      "Domain": "radio",
+      "Name": "on",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "On"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Вкл."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000022",
+      "Domain": "radio",
+      "Name": "goal",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Relays"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Питание"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000023",
+      "Domain": "radio",
+      "Name": "coins",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Coins"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Монеты"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000024",
+      "Domain": "radio",
+      "Name": "talk",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Call Mira"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Связь"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000025",
+      "Domain": "radio",
+      "Name": "fail",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Test outage"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Сбой сети"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000026",
+      "Domain": "radio",
+      "Name": "open",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Open airlock"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Открыть шлюз"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000027",
+      "Domain": "radio",
+      "Name": "seal",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Keep sealed"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Не открывать"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000028",
+      "Domain": "radio",
+      "Name": "location",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Where?"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Где узлы?"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000029",
+      "Domain": "radio",
+      "Name": "cause",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "What happened?"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Что случилось?"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000030",
+      "Domain": "radio",
+      "Name": "return",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Back to work"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "К работе"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000031",
+      "Domain": "radio",
+      "Name": "locked",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Restore both relays before opening the airlock."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Для открытия шлюза нужны оба узла."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000032",
+      "Domain": "radio",
+      "Name": "hint",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "On your panel. Switch on A and B in any order."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Включи на панели A и B в любом порядке."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000033",
+      "Domain": "radio",
+      "Name": "storm",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "A solar flare knocked out the station’s main grid."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Вспышка на Солнце вывела сеть станции из строя."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000034",
+      "Domain": "radio",
+      "Name": "decide",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Power restored. Should I open the airlock?"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Питание есть. Открыть шлюз?"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000035",
+      "Domain": "radio",
+      "Name": "half",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "One relay online. We need the other one."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Один узел в сети. Остался второй."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000036",
+      "Domain": "radio",
+      "Name": "powered",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Both relays online. Call me to confirm."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Оба узла в сети. Выйди на связь."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000037",
+      "Domain": "radio",
+      "Name": "failed",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Overload. Start a new attempt to reset the relays."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Перегрузка. Запусти питание заново."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000038",
+      "Domain": "radio",
+      "Name": "restart",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Restart repair"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Начать заново"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000039",
+      "Domain": "radio",
+      "Name": "opening",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Release sequence authorised."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Открытие разрешено."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000040",
+      "Domain": "radio",
+      "Name": "unlocked",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Airlock unlocked. Confirm the repair."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Шлюз открыт. Подтверди ремонт."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000041",
+      "Domain": "radio",
+      "Name": "resume",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Continue"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Продолжить"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000042",
+      "Domain": "radio",
+      "Name": "completed",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Safe passage. Your crew earned five coins."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Путь свободен. Вы получили пять монет."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000043",
+      "Domain": "radio",
+      "Name": "sealed",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Airlock secured. Thanks for staying with us."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Шлюз закрыт. Спасибо, что остались."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000044",
+      "Domain": "radio",
+      "Name": "back",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Standing by."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Жду вызова."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000045",
+      "Domain": "radio",
+      "Name": "coop",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Local co-op"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Играть вдвоём"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000046",
+      "Domain": "radio",
+      "Name": "join",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "P1   Enter → Space     ·     P2   Start → A"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "И1   Enter → Пробел     ·     И2   Start → A"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000047",
+      "Domain": "radio",
+      "Name": "leader",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Radio"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Связь"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000048",
+      "Domain": "radio",
+      "Name": "keyboard",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Join with Enter → Space"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Войти с Enter → Пробел"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000049",
+      "Domain": "radio",
+      "Name": "controller",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Join with Start → A"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Войти с Start → A"
+          }
+        }
+      }
     }
   ]
 }

@@ -19,6 +19,8 @@ func bindingTargets(e *uidoc.Element) []string {
 		keys = []string{"value", "min", "max"}
 	case "checkbox", "toggle":
 		keys = []string{"checked"}
+	case "button":
+		return []string{"text", "visible", "enabled", "payload"}
 	case "list", "dropdown", "tabs":
 		keys = []string{"selection"}
 	}
@@ -30,7 +32,7 @@ func accepts(b *uidoc.Binding, k schema.Kind) bool {
 	switch b.Target {
 	case "text":
 		return k == schema.KindString || !b.Editable() && (k == schema.KindBool || number)
-	case "selection":
+	case "selection", "payload":
 		return k == schema.KindString
 	case "checked", "visible", "enabled":
 		if b.Transform == "positive" {
@@ -125,7 +127,7 @@ func (p fields) sampleField(b uidoc.Binding, k schema.Kind) {
 			k = schema.KindFloat32
 		case b.Target == "checked" || b.Target == "enabled" || b.Target == "visible":
 			k = schema.KindBool
-		case b.Target == "text" || b.Target == "selection":
+		case b.Target == "text" || b.Target == "selection" || b.Target == "payload":
 			k = schema.KindString
 		default:
 			k = schema.KindFloat32

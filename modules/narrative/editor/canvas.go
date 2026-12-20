@@ -75,9 +75,13 @@ func (v *graphView) refresh() {
 		if p, ok := n.Field("position"); ok {
 			c.pos = mathx.V2(float32(p.List[0].AsFloat()), float32(p.List[1].AsFloat()))
 		}
-		for _, name := range []string{"name", "text", "command", "result", "var", "event", "entry"} {
+		for _, name := range []string{"name", "text", "command", "result", "var", "event", "entry", "value"} {
 			if f, ok := n.Field(name); ok {
-				c.detail = append(c.detail, f.Str)
+				if f.Kind == aetext.VString {
+					c.detail = append(c.detail, f.Str)
+				} else {
+					c.detail = append(c.detail, aetext.FormatValue(f))
+				}
 			}
 		}
 		edge := func(n *aetext.Node, name string) {
@@ -205,6 +209,12 @@ func kindTitle(kind string) string {
 		return i18n.Tr("editor.dialogue.choice", "Choice")
 	case "wait":
 		return i18n.Tr("editor.dialogue.wait", "Wait")
+	case "set":
+		return i18n.Tr("editor.dialogue.set", "Set value")
+	case "add":
+		return i18n.Tr("editor.dialogue.add", "Add value")
+	case "switch":
+		return i18n.Tr("editor.dialogue.switch", "Switch")
 	case "branch":
 		return i18n.Tr("editor.dialogue.branch", "Branch")
 	case "call":

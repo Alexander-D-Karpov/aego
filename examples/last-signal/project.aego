@@ -9,4 +9,12 @@ project version=1 {
     title="Last Signal"
     directTouch=true
   }
+  input version=2 {
+    players=2
+    lobby=title
+    stack=[Radio]
+    action {name=RelayA type=button bind=["Key.A","Pad.X"]}
+    action {name=RelayB type=button bind=["Key.B","Pad.Y"]}
+    context {name=Radio actions=[RelayA,RelayB]}
+  }
 }

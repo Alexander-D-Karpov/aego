@@ -485,6 +485,9 @@ messages version=1 lang=en {
   msg "api.aego/dialogue.Token" {
     text="Returns the presentation token for the current step. Capture it when presenting an answer."
   }
+  msg "api.aego/dialogue.Transfer" {
+    text="Hands a line or choice to another player, refreshes player facts and issues a new token. A stale token or busy destination leaves the conversation unchanged."
+  }
   msg "api.aego/input.ActiveDevice" {
     text="Returns the device player 0 used last: -1 none, 0 keyboard and mouse, 1 to 4 a gamepad."
   }

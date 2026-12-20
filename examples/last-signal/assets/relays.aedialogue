@@ -1,0 +1,109 @@
+dialogue "Emergency power" version=1 {
+  screen=asset("15000000000000000000000000000002")
+  variables=[
+    {name="status" scope="global" type="enum" members=["Offered","Active","Ready","Failed","Opening","Completed","Sealed"] default="Offered"},
+    {name="source" scope="session" type="enum" members=["relayA","relayB"] default="relayA"},
+    {name="attempt" scope="global" type="int" default=0},
+    {name="relayMask" scope="global" type="int" default=0},
+    {name="asked" scope="global" type="bool" default=false},
+    {name="coins" scope="global" type="int" default=7},
+    {name="gateOpen" scope="global" type="bool" default=false},
+    {name="rewardCount" scope="global" type="int" default=0}
+  ]
+
+  entry "Begin repair" id="acceptEntry" {name="accept" position=[0,0] next={id="checkOffer" to="offered"}}
+  branch "New or retry?" id="offered" {
+    position=[230,0]
+    if={any=[{var="status" op="eq" value="Offered"},{var="status" op="eq" value="Failed"}]}
+    next={id="beginRepair" to="newAttempt"} otherwise={id="alreadyAccepted" to="unchanged"}
+  }
+  add "Attempt" id="newAttempt" {position=[460,0] var="attempt" value=1 next={id="clearRelays" to="clear"}}
+  set "Reset circuit" id="clear" {position=[690,0] var="relayMask" value=0 next={id="resetDone" to="powerUp"}}
+  set "Start work" id="powerUp" {position=[920,0] var="status" value="Active" next={id="startWork" to="accepted"}}
+  end "Begin" id="accepted" {position=[1150,0] result="accepted"}
+  end "No change" id="unchanged" {position=[460,160] result="unchanged"}
+
+  entry "Relay panel" id="relayInput" {name="relay" position=[-460,460] next={id="listenPanel" to="panel"}}
+  wait "Read source" id="panel" {position=[-230,460] event="relay" receive="source" ticks=60 timeout={id="lateRelay" to="unchanged"} next={id="identify" to="relaySource"}}
+  switch "Which relay?" id="relaySource" {
+    position=[0,460] var="source" default={id="unknownRelay" to="unchanged"}
+    case {value="relayA" next={id="sourceA" to="offlineA"}}
+    case {value="relayB" next={id="sourceB" to="offlineB"}}
+  }
+  branch "A offline?" id="offlineA" {
+    position=[230,360]
+    if={all=[{var="status" op="eq" value="Active"},{any=[{var="relayMask" op="eq" value=0},{var="relayMask" op="eq" value=2}]}]}
+    next={id="sendA" to="connectA"} otherwise={id="ignoreA" to="unchanged"}
+  }
+  add "Power A" id="connectA" {position=[460,360] var="relayMask" value=1 next={id="litA" to="checkPower"}}
+  branch "B offline?" id="offlineB" {
+    position=[230,560]
+    if={all=[{var="status" op="eq" value="Active"},{var="relayMask" op="le" value=1}]}
+    next={id="sendB" to="connectB"} otherwise={id="ignoreB" to="unchanged"}
+  }
+  add "Power B" id="connectB" {position=[460,560] var="relayMask" value=2 next={id="litB" to="checkPower"}}
+  branch "Both relays?" id="checkPower" {
+    position=[690,460] if={var="relayMask" op="eq" value=3}
+    next={id="hasPower" to="ready"} otherwise={id="one" to="half"}
+  }
+  end "One relay" id="half" {position=[920,600] result="half"}
+  set "Mark ready" id="ready" {position=[920,360] var="status" value="Ready" next={id="mark" to="powered"}}
+  end "Both relays" id="powered" {position=[1150,360] result="powered"}
+
+  entry "Ask Mira" id="contact" {name="talk" position=[0,940] next={id="chooseTopic" to="topic"}}
+  switch "Outcome" id="topic" {
+    position=[230,940] var="status" default={id="inProgress" to="discussion"}
+    case {value="Completed" next={id="finalOpen" to="online"}}
+    case {value="Sealed" next={id="finalClosed" to="sealed"}}
+    case {value="Failed" next={id="retry" to="failed"}}
+  }
+  choice "Talk to Mira" id="discussion" {
+    position=[460,910] fallback={id="stop" to="back"}
+    option id="release" {
+      text="radio.open"
+      enabled={all=[{var="status" op="eq" value="Ready"},{var="relayMask" op="eq" value=3}]}
+      reason="radio.locked" next={id="chooseOpen" to="opening"}
+    }
+    option id="seal" {
+      text="radio.seal" visible={var="status" op="eq" value="Ready"}
+      next={id="chooseClosed" to="stayClosed"}
+    }
+    option id="repeatHint" {text="radio.location" next={id="explain" to="location"}}
+    option id="askCause" {text="radio.cause" visible={var="asked" op="eq" value=false} next={id="askOnce" to="recordCause"}}
+    option id="return" {text="radio.return" next={id="resumeWork" to="back"}}
+  }
+  set "Record decision" id="opening" {position=[690,780] var="status" value="Opening" next={id="beginSequence" to="open"}}
+  end "Release" id="open" {position=[920,780] result="opening"}
+  set "Keep sealed" id="stayClosed" {position=[690,930] var="status" value="Sealed" next={id="closed" to="sealed"}}
+  end "Sealed" id="sealed" {position=[920,930] result="sealed"}
+  line "Instructions" id="location" {position=[690,1090] text="radio.hint" next={id="afterHint" to="discussion"}}
+  set "Asked once" id="recordCause" {position=[690,1260] var="asked" value=true next={id="reply" to="incident"}}
+  line "The storm" id="incident" {position=[920,1260] text="radio.storm" next={id="afterStorm" to="discussion"}}
+  end "Resume work" id="back" {position=[690,1430] result="back"}
+
+  entry "Test outage" id="cutPower" {name="fail" position=[0,1590] next={id="canFail" to="working"}}
+  branch "In progress?" id="working" {
+    position=[230,1590] if={any=[{var="status" op="eq" value="Active"},{var="status" op="eq" value="Ready"}]}
+    next={id="outage" to="failure"} otherwise={id="keepStatus" to="unchanged"}
+  }
+  set "Overload" id="failure" {position=[460,1590] var="status" value="Failed" next={id="overloaded" to="failed"}}
+  end "Restart available" id="failed" {position=[690,1590] result="failed"}
+
+  entry "Unlock" id="unlock" {name="unlock" position=[0,1800] next={id="validateOpening" to="chosen"}}
+  branch "Opening?" id="chosen" {
+    position=[230,1800] if={all=[{var="status" op="eq" value="Opening"},{var="gateOpen" op="eq" value=false}]}
+    next={id="openGate" to="releaseLock"} otherwise={id="noUnlock" to="unchanged"}
+  }
+  set "Release lock" id="releaseLock" {position=[460,1800] var="gateOpen" value=true next={id="released" to="unlocked"}}
+  end "Gate open" id="unlocked" {position=[690,1800] result="unlocked"}
+
+  entry "Turn in" id="finish" {name="finish" position=[0,2000] next={id="validateReward" to="eligible"}}
+  branch "First claim?" id="eligible" {
+    position=[230,2000] if={all=[{var="status" op="eq" value="Opening"},{var="gateOpen" op="eq" value=true},{var="rewardCount" op="eq" value=0}]}
+    next={id="grant" to="pay"} otherwise={id="noReward" to="unchanged"}
+  }
+  add "Pay" id="pay" {position=[460,2000] var="coins" value=5 next={id="paid" to="receipt"}}
+  set "Issue receipt" id="receipt" {position=[690,2000] var="rewardCount" value=1 next={id="stamp" to="complete"}}
+  set "Complete" id="complete" {position=[920,2000] var="status" value="Completed" next={id="report" to="online"}}
+  end "Restored" id="online" {position=[1150,2000] result="completed"}
+}

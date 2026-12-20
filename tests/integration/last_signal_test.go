@@ -1,0 +1,325 @@
+package integration
+
+import (
+	"os"
+	"testing"
+	"time"
+
+	"aego/contracts/localplay"
+	"aego/contracts/persistence"
+	"aego/format/aetext"
+	"aego/format/dialogue"
+	"aego/modules/gameui"
+	actions "aego/modules/input"
+	"aego/modules/savegame"
+	"aego/platform"
+	"aego/platform/headless"
+	raw "aego/platform/input"
+	"aego/save"
+)
+
+func TestDialogueLastSignalOutcomes(t *testing.T) {
+	raw, err := os.ReadFile("../../examples/last-signal/assets/relays.aedialogue")
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, err := dialogue.Parse(raw, "relays.aedialogue")
+	if err != nil {
+		t.Fatal(err)
+	}
+	g, err := dialogue.Decode(doc.Binary(), "relays")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, finish := range []string{"release", "seal"} {
+		t.Run(finish, func(t *testing.T) {
+			s := startStation(t)
+			store := savegame.Of(s.world)
+			var serial int64
+			play := func(entry string, player int) *dialogue.Run {
+				t.Helper()
+				serial++
+				source := entry
+				if entry == "relayA" || entry == "relayB" {
+					entry = "relay"
+				}
+				r, err := g.StartWith(entry, serial, 1, player, store, nil)
+				if err == nil && entry == "relay" {
+					ticket := r.Ticket()
+					if r.Deliver(ticket, "relay", aetext.String("unknown")) == nil {
+						t.Fatal("unknown relay accepted")
+					}
+					err = r.Deliver(ticket, "relay", aetext.String(source))
+					if r.Deliver(ticket, "relay", aetext.String(source)) != dialogue.ErrStale {
+						t.Fatal("reused relay ticket")
+					}
+				}
+				if err != nil {
+					t.Fatal(entry, err)
+				}
+				return r
+			}
+			verify := func(r *dialogue.Run, status string, mask, coins, reward, attempt int64, open bool) {
+				t.Helper()
+				for name, want := range map[string]int64{"coins": coins, "rewardCount": reward, "attempt": attempt, "relayMask": mask} {
+					if got, err := r.Value(name); err != nil || got.Int != want {
+						t.Fatalf("%s %s=%d, want %d: %v", r.Node(), name, got.Int, want, err)
+					}
+				}
+				st, _ := r.Value("status")
+				gate, _ := r.Value("gateOpen")
+				if st.Str != status || gate.Bool != open {
+					t.Fatalf("%s: %q %t", r.Node(), st.Str, gate.Bool)
+				}
+			}
+			verify(play("relayA", 1), "Offered", 0, 7, 0, 0, false)
+			verify(play("accept", 0), "Active", 0, 7, 0, 1, false)
+			verify(play("accept", 1), "Active", 0, 7, 0, 1, false)
+			verify(play("relayA", 1), "Active", 1, 7, 0, 1, false)
+			verify(play("relayA", 0), "Active", 1, 7, 0, 1, false)
+			verify(play("fail", 0), "Failed", 1, 7, 0, 1, false)
+			verify(play("accept", 1), "Active", 0, 7, 0, 2, false)
+			verify(play("relayB", 1), "Active", 2, 7, 0, 2, false)
+			r := play("talk", 0)
+			if opt, ok := r.Offer(0); !ok || opt.Enabled || opt.Reason != "radio.locked" || r.Choose(r.Ticket(), "release") != dialogue.ErrOption {
+				t.Fatal("premature open", opt)
+			}
+			for _, q := range []string{"repeatHint", "repeatHint", "askCause"} {
+				if err := r.Choose(r.Ticket(), q); err != nil {
+					t.Fatal(err)
+				}
+				if err := r.Advance(r.Ticket()); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if r.Choose(r.Ticket(), "askCause") != dialogue.ErrOption {
+				t.Fatal("asked twice")
+			}
+			verify(play("relayA", 1), "Ready", 3, 7, 0, 2, false)
+			if err := r.Choose(r.Ticket(), finish); err != dialogue.ErrChanged {
+				t.Fatal("expected stale list", err)
+			}
+			r = play("talk", 0)
+			peer := play("talk", 1)
+			if r.Choose(r.Ticket(), "askCause") != dialogue.ErrOption {
+				t.Fatal("reopened question")
+			}
+			if err := r.Choose(r.Ticket(), finish); err != nil {
+				t.Fatal("decision", err)
+			}
+			if err := peer.Choose(peer.Ticket(), "release"); err == nil {
+				t.Fatal("stale decision by second player")
+			}
+			if finish == "seal" {
+				verify(r, "Sealed", 3, 7, 0, 2, false)
+				for _, entry := range []string{"finish", "unlock", "accept", "fail", "talk"} {
+					verify(play(entry, 0), "Sealed", 3, 7, 0, 2, false)
+				}
+				return
+			}
+			verify(play("finish", 0), "Opening", 3, 7, 0, 2, false)
+			verify(play("unlock", 1), "Opening", 3, 7, 0, 2, true)
+			verify(play("unlock", 0), "Opening", 3, 7, 0, 2, true)
+			verify(play("finish", 0), "Completed", 3, 12, 1, 2, true)
+			for _, entry := range []string{"finish", "unlock", "accept", "fail", "talk"} {
+				verify(play(entry, 1), "Completed", 3, 12, 1, 2, true)
+			}
+		})
+	}
+}
+
+func TestDialogueLastSignalPanel(t *testing.T) {
+	t.Run("restore", func(t *testing.T) { runRelayPanel(t, false) })
+	t.Run("crew", func(t *testing.T) { runRelayPanel(t, true) })
+}
+
+func runRelayPanel(t *testing.T, coop bool) {
+	app, _ := openExample(t, "last-signal")
+	st := save.NewMemoryStore()
+	app.Engine.SetService(persistence.StoreID, st)
+	p := app.Engine.Platform().(*headless.Platform)
+	step := func() {
+		t.Helper()
+		if !app.Engine.Step(app.Driver()) {
+			t.Fatal(app.Engine.Err())
+		}
+		if len(app.Scripts.Faults()) > 0 {
+			t.Fatal(app.Scripts.Faults())
+		}
+	}
+	elements := func() []gameui.ElementInfo {
+		return gameui.Of(app.Engine.MainWorld()).Elements(app.Scene.Find(app.Scene.Root(), "Receiver"))
+	}
+	wait := func(action, text string, enabled bool) gameui.ElementInfo {
+		t.Helper()
+		for until := time.Now().Add(4 * time.Second); time.Now().Before(until); {
+			for _, item := range elements() {
+				if item.Visible && item.Action == action && (text == "" || text == item.Text) && (action == "" || item.Enabled == enabled) {
+					return item
+				}
+			}
+			step()
+			time.Sleep(time.Millisecond)
+		}
+		for _, i := range elements() {
+			if i.Visible {
+				t.Log(i.Action, i.Text, i.Enabled, i.Issue)
+			}
+		}
+		t.Fatalf("missing %s %q", action, text)
+		return gameui.ElementInfo{}
+	}
+	tap := func(action string) {
+		t.Helper()
+		item := wait(action, "", true)
+		pt, err := gameui.Of(app.Engine.MainWorld()).ClickPoint(gameui.Address{Element: item.Element.String()})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, ev := range []platform.EventKind{platform.EvMouseDown, platform.EvMouseUp} {
+			p.Push(platform.Event{Kind: ev, Mouse: raw.MouseEvent{Pos: pt, Button: raw.MouseLeft, PointerID: 7, Touch: true}})
+			step()
+		}
+		for range 8 {
+			step()
+		}
+	}
+	verify := func(name string, want int64) {
+		t.Helper()
+		x, ok := savegame.Of(app.Engine.MainWorld()).Global(name)
+		if !ok || x.Int != want {
+			t.Fatal(name, x, want)
+		}
+	}
+	for range 5 {
+		step()
+	}
+	if wait("language", "", true).Text == "EN" {
+		tap("language")
+	}
+	tap("call")
+	tap("call")
+	tap("second")
+	wait("call", "Call back", true)
+	tap("call")
+	tap("call")
+	tap("first")
+	wait("talk", "Call Mira", true)
+	if coop {
+		tap("coop")
+		seats := actions.Of(app.Engine.MainWorld())
+		pad := func(b raw.PadButton) {
+			for _, kind := range []platform.EventKind{platform.EvPadButtonDown, platform.EvPadButtonUp} {
+				p.Push(platform.Event{Kind: kind, Pad: raw.PadEvent{ID: 64, Button: b}})
+				step()
+			}
+			for range 3 {
+				step()
+			}
+		}
+		p.Push(platform.Event{Kind: platform.EvPadAdded, Pad: raw.PadEvent{ID: 64, Name: "Relay"}})
+		step()
+		pad(raw.PadStart)
+		pad(raw.PadA)
+		exampleKey(app, raw.KeyEnter)
+		exampleKey(app, raw.KeySpace)
+		step()
+		if seats.Seat(1).Status != localplay.Ready || seats.Seat(0).Status != localplay.Ready || seats.SessionOwner() != 1 {
+			t.Fatal(seats.Seat(0), seats.Seat(1), seats.SessionOwner())
+		}
+		pad(raw.PadX)
+		verify("relayMask", 1)
+		exampleKey(app, raw.KeyA)
+		step()
+		verify("relayMask", 1)
+		exampleKey(app, raw.KeyB)
+		step()
+		verify("relayMask", 3)
+		wait("talk", "Call Mira", true)
+		tap("talk")
+		wait("option0", "Open airlock", true)
+		p.Push(platform.Event{Kind: platform.EvPadRemoved, Pad: raw.PadEvent{ID: 64}})
+		for range 8 {
+			step()
+		}
+		if seats.Seat(1).Status != localplay.Reserved || seats.SessionOwner() != 0 || app.Engine.MainWorld().Time.Paused() {
+			t.Fatal("missing handover", seats.Seat(1), seats.SessionOwner())
+		}
+		panel := gameui.Of(app.Engine.MainWorld())
+		panel.Trace(true)
+		tap("option1")
+		accepted := 0
+		for _, receipt := range panel.Receipts() {
+			if receipt.Command {
+				accepted++
+				if receipt.Player != 0 {
+					t.Fatal("disconnected seat received the decision")
+				}
+			}
+		}
+		if accepted != 1 {
+			t.Fatal("expected one answer", accepted)
+		}
+		wait("", "Airlock secured. Thanks for staying with us.", true)
+		verify("relayMask", 3)
+		verify("coins", 7)
+		verify("rewardCount", 0)
+		return
+	}
+	tap("relayA")
+	tap("relayA")
+	verify("relayMask", 1)
+	wait("", "Relays   1 / 2     •     Coins   7", true)
+	tap("save")
+	wait("load", "Load", true)
+	if !st.Exists("receiver") {
+		t.Fatal("missing mid-quest save")
+	}
+	tap("relayB")
+	verify("relayMask", 3)
+	before := app.Scene
+	tap("load")
+	if before == app.Scene {
+		t.Fatal("did not reload")
+	}
+	tap("relayA")
+	verify("relayMask", 1)
+	tap("talk")
+	wait("option0", "Open airlock", false)
+	wait("", "Restore both relays before opening the airlock.", true)
+	tap("option2")
+	wait("", "A solar flare knocked out the station’s main grid.", true)
+	tap("call")
+	wait("option2", "Back to work", true)
+	tap("option2")
+	tap("fail")
+	tap("call")
+	verify("attempt", 2)
+	verify("relayMask", 0)
+	tap("relayB")
+	tap("relayA")
+	tap("talk")
+	wait("option0", "Open airlock", true)
+	wait("option1", "Keep sealed", true)
+	wait("option3", "Back to work", true)
+	tap("option0")
+	tap("call")
+	gate, _ := savegame.Of(app.Engine.MainWorld()).Global("gateOpen")
+	if !gate.Bool {
+		t.Fatal("gate stayed closed")
+	}
+	tap("call")
+	verify("rewardCount", 1)
+	verify("coins", 12)
+	tap("save")
+	wait("load", "Load", true)
+	before = app.Scene
+	tap("load")
+	if before == app.Scene {
+		t.Fatal("did not reload final state")
+	}
+	tap("call")
+	verify("rewardCount", 1)
+	verify("coins", 12)
+	wait("", "Safe passage. Your crew earned five coins.", true)
+}

@@ -50,11 +50,15 @@ In **Edit**, hold Shift to select several nodes. Move them together and undo the
 
 Try **Conditional dialogue** in a new file. Set `station.power` in the test panel and start again. **Check** explores the reachable outcomes up to the displayed state limit. **Replay** retests the recorded decisions and initial values against the current document. Removing a chosen reply stops the replay at the changed step.
 
+Open **Variables** to declare a fact, set its type and scope, and choose its default. Add a Branch to the graph. Choose **Visited node** to test the route, or **Compare a variable** to compare a fact against a constant or a compatible variable. Wrap the test in **All conditions**, **Any condition** or **Not**. Use **Add condition** to extend a group. These edits also work for reply visibility and availability. You can undo each change.
+
 ## Responses
 
 Start takes an entry name and a local player from 0 to 3. Keep the returned run ID on the node that started the dialogue. OnDialogue supplies a new token for each prompt. Keep this token with the buttons so that a late click cannot answer the next question.
 
 Use Phase to check the current step. For a line, translate Text with [ui.Translate](ref:aego/ui) and call Advance to continue. For a choice, use Count and read ChoiceID and ChoiceText at each index starting from zero. Give Choose the reply ID and the player who confirmed it.
+
+In local co-op, call `dialogue.Transfer(run, token, from, to)` when control of the radio moves to another player. Only a line or a choice can move. The destination must be free. On success, discard the old buttons and wait for OnDialogue with the new token. The conversation keeps its place and reads the new player's facts. On failure, the original player keeps control.
 
 ## Commands and saves
 

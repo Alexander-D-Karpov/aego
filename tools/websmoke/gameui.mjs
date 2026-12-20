@@ -281,7 +281,50 @@ async function lastSignal(page, canvas, capture) {
     await click(235,280);
     const accepted = await capture("accepted");
     assert.ok(!message(accepted).equals(message(refused)) && ink(accepted,120,181,464,46)>200,"operator failed to confirm the task");
-    assert.equal(ink(accepted,132,264,435,31),0,"consumed answer is still available");
+    assert.equal(ink(accepted,132,282,435,16),0,"consumed answer is still available");
+    const relay = (image,u) => ink(image,u,310,137,21);
+    assert.ok(relay(accepted,124)>20 && relay(accepted,283)>20,"relay switches are missing");
+    await click(189,319);
+    const half = await capture("one");
+    assert.ok(relay(half,124)>relay(accepted,124),"relay A did not light up");
+    await click(189,319);
+    assert.ok(message(half).equals(message(await capture("repeated"))),"same relay counted twice");
+    await click(506,319);
+    const locked = await capture("locked");
+    assert.ok(!message(locked).equals(message(half)),"missing reason for the disabled answer");
+    await click(222,258);
+    assert.ok(message(locked).equals(message(await capture("denied"))),"opened without relay B");
+    await click(352,307);
+    const resumed = await capture("resumed");
+    assert.ok(message(half).equals(message(resumed)) && relay(resumed,283)>20,"return did not restore the relay panel");
+    await click(352,319);
+    const power = await capture("both");
+    assert.ok(!message(half).equals(message(power)) && relay(power,283)>relay(half,283),"relay B did not power the station");
+    await click(508,319);
+    const decision = await capture("decision");
+    assert.ok(ink(decision,136,246,190,24)>50 && ink(decision,364,246,200,24)>50,"missing final decision");
+    await click(222,258);
+    const releasing = await capture("opening");
+    assert.ok(!message(releasing).equals(message(decision)) && ink(releasing,300,268,104,25)>45,"no unlock confirmation");
+    await click(352,280);
+    const unlocked = await capture("unlocked");
+    await click(352,280);
+    const paid = await capture("paid");
+    assert.ok(!message(unlocked).equals(message(releasing)) && !message(paid).equals(message(unlocked)),"unlock did not complete");
+    const board = image => {
+        const data = [];
+        for (let j=y(63);j<y(87);j++) data.push(image.data.subarray(4*(j*image.width+x(96)),4*(j*image.width+x(468))));
+        return Buffer.concat(data);
+    };
+    assert.ok(!board(unlocked).equals(board(paid)),"missing reward");
+    const readSlot = () => page.evaluate(()=>Object.entries(localStorage).find(([k])=>k.endsWith("/receiver.aesave"))?.[1]);
+    const previous = await readSlot();
+    await click(370,40);
+    await page.waitForFunction(old=>Object.entries(localStorage).some(([k,v])=>k.endsWith("/receiver.aesave") && v!==old),previous);
+    await click(506,40);
+    await click(352,280);
+    const restored = await capture("restored");
+    assert.ok(board(paid).equals(board(restored)) && message(paid).equals(message(restored)),"reward or outcome changed on return");
 }
 
 async function checkExport(page, canvas, capture, before) {

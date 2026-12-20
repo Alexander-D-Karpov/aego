@@ -18,6 +18,12 @@ On Linux use an SDL OpenGL context for the editor test. Verify the test actually
 
 В Linux тест редактора требует контекста SDL OpenGL. Убедитесь, что тест выполнился. После экспорта для Web запустите `node tools/websmoke/gameui.mjs "$export" "$evidence" last-signal` с подготовленными зависимостями браузеров. В каждом браузере проверяются WebGL 2 и резервный Canvas. Эмуляция нажатия проверяет попадание по кнопке. Физический сенсорный экран проверяется отдельно.
 
+## Relay panel / Панель питания
+
+Run `go test -tags aego_nonative -count=1 -run '^TestDialogueLastSignal' ./tests/integration`. Check both endings and the restored panel in the example README. The crew test connects a simulated pad first and disconnects it at the shared decision. Check the new owner, a single command receipt, two powered relays, seven coins and zero payouts after keeping the gate closed. The browser run uses the other ending. Compare the saved screenshots for the blocked choice, return to work, both relays, unlock, payment and reload.
+
+Запустите команду выше и проверьте оба исхода по инструкции в примере. Тест экипажа первым подключает виртуальный геймпад и отключает его во время общего выбора. Проверьте смену владельца, одну принятую команду, два работающих узла, семь монет и ноль выдач после отказа открыть шлюз. Браузер проходит другую ветку. Сравните снимки недоступного ответа, возврата к работе, двух узлов, открытия, выдачи и повторной загрузки.
+
 ## Media compatibility / Совместимость медиа
 
 Run `bash tools/mediaprobe/check.sh` on Linux with FFmpeg, ffprobe, SDL, OpenGL, Go and the prepared browser tools. Keep the directory printed at startup. The script creates an independent 160 × 90, 30 fps, one-second fixture. It checks the exported frame count and the impulse at stereo sample 4800 at 48 kHz. Compare the native and browser files byte for byte. Preserve the separate WebCodecs and MediaRecorder results per browser. This short clip tests format interchange. Long recording, device latency and playback inside exported levels need their own runs.

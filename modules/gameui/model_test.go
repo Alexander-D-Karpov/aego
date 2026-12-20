@@ -119,6 +119,37 @@ func TestEventRouteAndOwnerLifetime(t *testing.T) {
 		t.Fatal("mount generation")
 	}
 }
+func TestButtonCarriesPresentedIdentity(t *testing.T) {
+	h, k, s := controls(t, controlSource(`button action="reply" bindings=[{source=param path=token target=payload optional=true fallback=""}]`))
+	root, x := s.reference(0), s.at(k, 1)
+	set := func(token string) {
+		t.Helper()
+		if err := h.SetText(root, "token", token); err != nil {
+			t.Fatal(err)
+		}
+		h.flushModel(s)
+	}
+	set("9223372036854775807/accept")
+	h.submit(0, x, nil)
+	if len(h.pending) != 1 || h.pending[0].event.Key != "9223372036854775807/accept" || !s.restoreInput(&h.pending[0]) {
+		t.Fatal("missing answer", h.pending)
+	}
+	h.inputs[0].capture = x
+	set("9223372036854775807/accept")
+	if h.inputs[0].capture != x {
+		t.Fatal("unchanged answer lost capture")
+	}
+	set("2/decline")
+	if !h.inputs[0].capture.slot.IsZero() || s.restoreInput(&h.pending[0]) || h.pending[0].event.Key != "9223372036854775807/accept" {
+		t.Fatal("a new answer reused the old input")
+	}
+	for _, field := range []string{`button bindings=[{source=param path=token target=payload mode=commit}]`, `label bindings=[{source=param path=token target=payload}]`, `button bindings=[{source=param path=token target=payload fallback=1}]`} {
+		if _, err := uidoc.Parse([]byte(controlSource(field)), "bad.aeui"); err == nil {
+			t.Fatal(field)
+		}
+	}
+}
+
 func TestBindingImportRejectsUnsafeRoutes(t *testing.T) {
 	for _, field := range []string{"source=script path=bad target=value", "source=param path=k target=value mode=commit round=auto", "source=action path=jump target=value mode=commit", "source=param path=n target=value fallback=false", "source=param path=n target=value transform=exec"} {
 		code := controlSource("slider bindings=[{" + field + "}]")

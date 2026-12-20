@@ -7,6 +7,16 @@ Open `project.aego` in Aego and open `assets/operator.aedialogue` in Assets. Fol
 3. Switch between English and Russian. Choose **Not yet** and check that Mira offers to call back.
 4. Load the slot and choose **I’ll do it**. Mira confirms the task. The consumed replies disappear.
 
+## Restore power
+
+Switch on **Relay A** twice. The counter stays at **1 / 2**. Choose **Call Mira**. **Open airlock** is disabled until both relays are on. Ask **What happened?** and continue. That question disappears. **Where?** stays available.
+
+Return to work and save. Use **Test outage** and **Restart repair** to reset the circuit, then load to recover the first relay. Turn on B and call Mira again. **Keep sealed** ends the mission with 7 coins. **Open airlock** starts the release. Press **Continue** once to unlock the gate and again to receive the reward. The counter reaches 12. Save, load and call Mira again. The balance stays at 12.
+
+For **Local co-op** use a keyboard and gamepad. Join and confirm with Enter and Space or Start and A. Use A and B on the keyboard or X and Y on the pad. The relays, mission and coins belong to the crew. The radio operator decides for the crew. Disconnect the operator’s gamepad at the decision and confirm with the remaining player.
+
+To adjust the reward, open `assets/relays.aedialogue`, select **Pay** and change the amount added to `coins`. Try the `finish` entry in the route tester with `status=Opening`, `gateOpen=true` and `rewardCount=0`. Set the count to 1 and repeat. The guard routes the claim to **No change**. **A offline?** and **B offline?** control which signals count. Change the tests there to require a particular activation order.
+
 The **Save** button writes the project's `receiver` slot. The automated scenarios use separate in-memory slots. From the repository root run `aego test examples/last-signal` to replay the three paths with the game UI driver.
 
 # Последний сигнал
@@ -17,5 +27,15 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 2. Выберите **Ответить**, затем **Дальше**. Сохранитесь, пока видны оба ответа.
 3. Переключите язык на английский и обратно. Нажмите **Позже** и проверьте, что можно вызвать Миру снова.
 4. Загрузите сохранение и выберите **Беру на себя**. Мира подтвердит задание. Кнопки ответа исчезнут.
+
+## Восстановление питания
+
+Дважды нажмите **Узел A**. Счётчик останется на **1 / 2**. Нажмите **Связь**. До включения обоих узлов ответ **Открыть шлюз** недоступен. Спросите **Что случилось?** и продолжите. Этот вопрос исчезнет, а **Где узлы?** можно задавать повторно.
+
+Вернитесь к работе и сохранитесь. Нажмите **Сбой сети**, затем **Начать заново**. Оба узла отключатся. Загрузите сохранение, чтобы вернуть первый узел. Включите B и вызовите Миру. Ответ **Не открывать** завершает задание с 7 монетами. Если выбрали **Открыть шлюз**, нажмите **Продолжить** для разблокировки, затем ещё раз для получения награды. Баланс вырастет до 12 монет. Сохранитесь, загрузите игру и снова свяжитесь с Мирой. На счету останется 12 монет.
+
+Для режима **Играть вдвоём** нужны клавиатура и геймпад. Войдите в игру и подтвердите готовность через Enter и Пробел либо Start и A. Включайте узлы кнопками A и B на клавиатуре либо X и Y на геймпаде. Питание, задание и монеты общие. За команду отвечает игрок у рации. Если отключить его геймпад во время выбора, ответит оставшийся игрок.
+
+Чтобы изменить награду, откройте `assets/relays.aedialogue`, выберите **Pay** и поменяйте прибавку к `coins`. Проверьте вход `finish` в тестовом режиме с `status=Opening`, `gateOpen=true` и `rewardCount=0`. Поставьте счётчик в 1 и повторите. Условие направит повторную заявку к **No change**. Правила зачёта сигналов находятся в **A offline?** и **B offline?**. Измените эти условия, чтобы задать порядок включения узлов.
 
 Кнопка **Сохранить** записывает слот `receiver` этого проекта. Автоматические сценарии используют отдельные слоты в памяти. Для проверки трёх маршрутов через игровой интерфейс выполните `aego test examples/last-signal` из корня репозитория.

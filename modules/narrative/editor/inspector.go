@@ -15,6 +15,7 @@ import (
 )
 
 type sidebarState struct {
+	declarations   declarationForm
 	offset, height float32
 	scroll         widgets.ScrollState
 	kind, entry    int
@@ -196,6 +197,14 @@ func (v *graphView) properties(c *column) {
 	if v.doc.Source.ReadOnly || v.ed.Docs.InPlay() {
 		return
 	}
+	widgets.ToggleButton(ui, ui.ID("variables"), c.row(), i18n.Tr("editor.dialogue.variables", "Variables"), &v.panel.declarations.show)
+	if v.panel.declarations.show {
+		v.variableForm(c)
+		return
+	}
+	if n.Head == "set" || n.Head == "add" {
+		v.writeEditor(c, n)
+	}
 	for _, key := range []string{"name", "text", "command", "argument", "result", "event"} {
 		v.field(c, n, key)
 	}
@@ -234,9 +243,15 @@ func (v *graphView) properties(c *column) {
 			v.editErr = v.redirect(p, targets[target])
 			return
 		}
-		kinds := []string{"line", "choice", "action", "wait", "jump", "end"}
-		if len(variables(v.parsed)) > 0 {
-			kinds = append(kinds, "branch")
+		kinds := []string{"line", "choice", "action", "wait", "jump", "end", "branch"}
+		vars := variables(v.parsed)
+		if len(vars) > 0 {
+
+			for _, kind := range []string{"set", "add"} {
+				if len(destinations(vars, kind)) > 0 {
+					kinds = append(kinds, kind)
+				}
+			}
 		}
 		v.panel.kind = min(v.panel.kind, len(kinds)-1)
 		opts := make([]string, len(kinds))

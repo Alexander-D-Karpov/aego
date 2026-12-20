@@ -3416,6 +3416,66 @@ messages version=1 lang=en {
   msg "editor.datatable.v_more_issue_s" {
     text="{v} more issue(s)"
   }
+  msg "editor.dialogue.add" {
+    text="Add value"
+  }
+  msg "editor.dialogue.add_variable" {
+    text="Add variable"
+  }
+  msg "editor.dialogue.enum_list" {
+    text="Members separated by commas"
+  }
+  msg "editor.dialogue.initial" {
+    text="Default value"
+  }
+  msg "editor.dialogue.literal" {
+    text="Constant"
+  }
+  msg "editor.dialogue.new_variable" {
+    text="New variable"
+  }
+  msg "editor.dialogue.remove_variable" {
+    text="Remove unused variable"
+  }
+  msg "editor.dialogue.set" {
+    text="Set value"
+  }
+  msg "editor.dialogue.switch" {
+    text="Switch"
+  }
+  msg "editor.dialogue.variables" {
+    text="Variables"
+  }
+  msg "editor.dialogue.write" {
+    text="Write to"
+  }
+  msg "editor.dialogue.add_test" {
+    text="Add condition"
+  }
+  msg "editor.dialogue.all_of" {
+    text="All conditions"
+  }
+  msg "editor.dialogue.any_of" {
+    text="Any condition"
+  }
+  msg "editor.dialogue.compare" {
+    text="Compare a variable"
+  }
+  msg "editor.dialogue.negate" {
+    text="Not"
+  }
+  msg "editor.dialogue.remove_test" {
+    text="Remove"
+  }
+  msg "editor.dialogue.ungroup" {
+    text="Ungroup"
+  }
+  msg "editor.dialogue.unwrap" {
+    text="Remove negation"
+  }
+  msg "editor.dialogue.visited_node" {
+    text="Visited node"
+  }
   msg "editor.dialogue.action" {
     text="Command"
   }

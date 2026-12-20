@@ -144,6 +144,66 @@ messages version=1 lang=ru {
   msg "editor.dialogue.visible" {
     text="Показывать, если"
   }
+  msg "editor.dialogue.add" {
+    text="Прибавить"
+  }
+  msg "editor.dialogue.add_variable" {
+    text="Добавить переменную"
+  }
+  msg "editor.dialogue.enum_list" {
+    text="Значения через запятую"
+  }
+  msg "editor.dialogue.initial" {
+    text="Значение по умолчанию"
+  }
+  msg "editor.dialogue.literal" {
+    text="Константа"
+  }
+  msg "editor.dialogue.new_variable" {
+    text="Новая переменная"
+  }
+  msg "editor.dialogue.remove_variable" {
+    text="Удалить неиспользуемую"
+  }
+  msg "editor.dialogue.set" {
+    text="Присвоить"
+  }
+  msg "editor.dialogue.switch" {
+    text="По значению"
+  }
+  msg "editor.dialogue.variables" {
+    text="Переменные"
+  }
+  msg "editor.dialogue.write" {
+    text="Записать в"
+  }
+  msg "editor.dialogue.add_test" {
+    text="Добавить условие"
+  }
+  msg "editor.dialogue.all_of" {
+    text="Все условия"
+  }
+  msg "editor.dialogue.any_of" {
+    text="Любое условие"
+  }
+  msg "editor.dialogue.compare" {
+    text="Сравнить переменную"
+  }
+  msg "editor.dialogue.negate" {
+    text="Отрицание"
+  }
+  msg "editor.dialogue.remove_test" {
+    text="Удалить"
+  }
+  msg "editor.dialogue.ungroup" {
+    text="Разгруппировать"
+  }
+  msg "editor.dialogue.unwrap" {
+    text="Снять отрицание"
+  }
+  msg "editor.dialogue.visited_node" {
+    text="Узел посещён"
+  }
   msg "editor.dialogue.action" {
     text="Команда"
   }

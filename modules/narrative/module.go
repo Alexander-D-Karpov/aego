@@ -197,6 +197,32 @@ func (s *Service) lookup(owner scene.NodeHandle, id int64) *session {
 	return nil
 }
 
+// Transfer reissues an existing line or choice without replaying the path to it.
+func (s *Service) Transfer(owner scene.NodeHandle, id, token int64, from, to int) bool {
+	x := s.lookup(owner, id)
+	if x == nil || x.token != token || x.run.Ticket().Player != from || from == to || uint(to) >= uint(len(s.sessions)) || s.tokens == math.MaxInt64 {
+		return false
+	}
+	if phase := x.run.Phase(); phase != dialogue.Line && phase != dialogue.Choice {
+		return false
+	}
+	next := &s.sessions[to]
+	if next.run != nil && !next.run.Done() && s.sc.IsAlive(next.owner) {
+		return false
+	}
+	state := x.run.Snapshot()
+	state.Player = to
+	run, err := x.graph.RestoreWith(state, s.tokens+1, s.facts())
+	if err != nil {
+		return false
+	}
+	s.tokens++
+	*next = *x
+	next.run, next.token, next.notify, next.revision = run, s.tokens, true, s.factRevision()
+	*x = session{}
+	return true
+}
+
 func (s *Service) respond(x *session, token, player int64, op string, arg string, ok bool) bool {
 	return s.input(x, token, player, op, arg, ok, aetext.Value{})
 }

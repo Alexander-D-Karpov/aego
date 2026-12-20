@@ -163,6 +163,10 @@ func (s *screen) event(i int, player int, kind EventKind) UIEvent {
 	e := &s.template.Items[i].Element
 	ev := UIEvent{Kind: kind, Player: player, Action: e.Action, Key: w.selected().Key, Text: w.committed, Checked: w.checked, Value: w.value, Sender: s.template.Items[i].Key, Owner: s.node}
 	switch e.Kind {
+	case "button":
+		if w.bound != nil {
+			ev.Key = w.bound.payload
+		}
 	case "radio":
 		ev.Key = e.Control.Key
 	case "slot":

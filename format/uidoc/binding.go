@@ -94,6 +94,10 @@ func (b Binding) validate(kind string) error {
 	}
 	writable := false
 	switch b.Target {
+	case "payload":
+		if kind != "button" {
+			return fmt.Errorf("expected a button")
+		}
 	case "text":
 		writable = kind == "textInput"
 	case "checked":
@@ -147,7 +151,7 @@ func (b Binding) validate(kind string) error {
 			if x != aetext.VFloat && x != aetext.VInt {
 				return fmt.Errorf("expected number fallback")
 			}
-		case "text", "selection":
+		case "text", "selection", "payload":
 			if x != aetext.VString {
 				return fmt.Errorf("expected string fallback")
 			}
