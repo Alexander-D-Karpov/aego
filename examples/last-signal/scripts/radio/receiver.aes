@@ -64,7 +64,7 @@ script Receiver {
         useLens := filming && !outside && !arrived
         Desk.Get<Camera2D>().Active = restoringYard || (!useLens && !outside && !arrived)
         Airlock.Get<Camera2D>().Active = useLens
-        Door.SetEnabled(useLens && !opened)
+        Door.SetEnabled(!opened)
     }
 
     func launch() {

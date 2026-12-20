@@ -7,6 +7,9 @@ import (
 
 	"aego/contracts/localplay"
 	"aego/contracts/persistence"
+	"aego/contracts/physics2d"
+	"aego/core/mathx"
+	"aego/engine"
 	"aego/format/aetext"
 	"aego/format/dialogue"
 	"aego/modules/gameui"
@@ -237,6 +240,17 @@ func runRelayPanel(t *testing.T, mode string) {
 			step()
 		}
 	}
+	checkSeal := func(want bool) {
+		t.Helper()
+		q, ok := engine.ServiceOf[physics2d.Queries](app.Engine.MainWorld(), physics2d.ServiceID)
+		if !ok {
+			t.Fatal("no physics service")
+		}
+		hit, ok := q.Raycast(mathx.Vec2{X: 1}, mathx.Vec2{X: 1}, 4, physics2d.QueryFilter{LayerMask: ^uint32(0)})
+		if ok != want || ok && app.Scene.Name(hit.Node) != "Door" {
+			t.Fatalf("airlock, collision = %v, want %v, hit=%+v", ok, want, hit)
+		}
+	}
 	verify := func(name string, want int64) {
 		t.Helper()
 		x, ok := savegame.Of(app.Engine.MainWorld()).Global(name)
@@ -298,6 +312,7 @@ func runRelayPanel(t *testing.T, mode string) {
 		tap("call")
 	}
 	answer()
+	checkSeal(true)
 	tap("second")
 	wait("call", "Call back", true)
 	answer()
@@ -381,6 +396,7 @@ func runRelayPanel(t *testing.T, mode string) {
 		verify("relayMask", 3)
 		verify("coins", 7)
 		verify("rewardCount", 0)
+		checkSeal(true)
 		return
 	}
 	tap("relayA")
@@ -431,6 +447,7 @@ func runRelayPanel(t *testing.T, mode string) {
 		tap("skip")
 	} else {
 		wait("", "Pressure equalized. The door is open.", true)
+		checkSeal(false)
 		if !gateOpen() {
 			t.Fatal("gate stayed closed")
 		}
@@ -472,6 +489,7 @@ func runRelayPanel(t *testing.T, mode string) {
 		if !gateOpen() {
 			t.Fatal("missing gate")
 		}
+		checkSeal(false)
 		verify("arrivals", 1)
 		verify("rewardCount", 1)
 		verify("coins", 12)
