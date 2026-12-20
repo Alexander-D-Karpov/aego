@@ -51,7 +51,7 @@ func zoneIdentity(ref aetext.Value) (string, bool) {
 	case aetext.VNode:
 		id = ref.Str
 	case aetext.VStruct:
-		if len(ref.Obj) != 2 {
+		if len(ref.Obj) != 2 || ref.Obj[0].Name == ref.Obj[1].Name {
 			return "", false
 		}
 		for _, f := range ref.Obj {
@@ -124,6 +124,7 @@ func (zoneSection) LoadAbsent(w *engine.World) {
 }
 
 func (s *Service) restoreZones(zones []zoneState) {
+	s.restoreRooms()
 	s.zones, s.seq = zones, uint64(len(zones))
 	for i := range s.worldG {
 		s.worldG[i] = -1

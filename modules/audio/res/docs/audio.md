@@ -129,6 +129,12 @@ While the listener is inside the [Area](ref:audio.AudioZone2D.Area) of an [Audio
 - Zones act on the world layer of the mixer, under the player's settings and the session, and end with the world.
 - A zone changes the whole bus, not one source: use it for muffling music indoors or quieting ambience near a menu.
 
+**Room and listener.** In Try it set [Room](ref:audio.AudioZone2D.Room) to `hall`, [Send](ref:audio.AudioZone2D.Send) to 0.75 and [Edge Width](ref:audio.AudioZone2D.EdgeWidth) to 1. Walk out of the purple area. The send returns to its project level across the last local unit. The other prepared returns are `small` and `tunnel`. In your own project, use the ID of a return with reverb fed by the selected Bus. Keep the UI bus dry by leaving it out of the sends.
+
+- At distance `d` from the nearest inside edge, the weight is `t²(3 − 2t)` with `t = min(1, d / Edge Width)`. Width 0 keeps the full rectangle. The weight blends the world gain from 1 to Gain and the send from its project level to Send. The Scene View draws the inner edge, a weight bar and an orange outline when several zones compete.
+- [Enter Time](ref:audio.AudioZone2D.EnterTime) and [Exit Time](ref:audio.AudioZone2D.ExitTime) set separate ramps in seconds. Zero uses Fade Time. A new winner sets the entry time. Leaving the last zone uses its exit time.
+- [Listener](ref:audio.AudioZone2D.Listener) 0 follows the primary listener. Values 1–4 track a local seat. A disconnected seat contributes no weight. In split screen this choice controls the shared room. Each spatial source still plays once.
+
 In Try it, the music bus drops to a fifth while the listening ball rolls through the purple area, and comes back when it leaves. Set Gain to 0 to silence the music inside, or raise Fade Time for a slower change.
 
 ---

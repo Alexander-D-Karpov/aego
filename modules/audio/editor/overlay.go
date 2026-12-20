@@ -8,16 +8,33 @@ import (
 	"aego/scene"
 )
 
-func drawZones(d *debug.Draw, s *scene.Scene, col mathx.Color) {
+func drawZones(d *debug.Draw, s *scene.Scene, svc *audio.Service, col mathx.Color) {
 	scene.Query1[audio.AudioZone2D](s).Each(func(h scene.NodeHandle, z *audio.AudioZone2D) {
 		if !s.EffectiveEnabled(h) {
 			return
 		}
-		m := s.World(h)
+		m := s.RenderWorld(h)
 		a := z.Area
 		pts := [4]mathx.Vec2{{X: a.X, Y: a.Y}, {X: a.X + a.W, Y: a.Y}, {X: a.X + a.W, Y: a.Y + a.H}, {X: a.X, Y: a.Y + a.H}}
+		tint := col
+		if svc != nil && svc.Scene() == s {
+			v := svc.Zone(h)
+			if v.Winner {
+				tint = colEar
+				if v.Competing > 1 {
+					tint = mathx.Color{R: 1, G: .53, B: .13, A: 1}
+				}
+				d.Line(m.Apply(mathx.V2(a.X, a.Y+a.H*.5)), m.Apply(mathx.V2(a.X+a.W*v.Weight, a.Y+a.H*.5)), tint)
+			}
+		}
 		for i := range pts {
-			d.Line(m.Apply(pts[i]), m.Apply(pts[(i+1)%4]), col)
+			d.Line(m.Apply(pts[i]), m.Apply(pts[(i+1)%4]), tint)
+		}
+		if w := min(z.EdgeWidth, a.W*.5, a.H*.5); w > 0 {
+			inner := zonePoints(mathx.Rect{X: a.X + w, Y: a.Y + w, W: a.W - 2*w, H: a.H - 2*w})
+			for i := range 4 {
+				d.Line(m.Apply(inner[i]), m.Apply(inner[(i+1)%4]), colDim)
+			}
 		}
 	})
 }
@@ -27,7 +44,7 @@ func (p *plugin) sceneOverlay(c *shape.OverlayCtx) {
 		return
 	}
 	s := c.Scene
-	drawZones(c.Debug, s, colDim)
+	drawZones(c.Debug, s, audio.Of(c.World), colDim)
 	scene.Query1[audio.AudioSource2D](s).Each(func(h scene.NodeHandle, src *audio.AudioSource2D) {
 		if src.Spatial && s.EffectiveEnabled(h) {
 			c.Debug.Circle(s.WorldPosition(h), src.MaxDistance, 48, colDim)
@@ -55,6 +72,6 @@ func (p *plugin) gameOverlay(c *shape.OverlayCtx) {
 		c.Debug.Line(v.Position, ear, col)
 	})
 	if c.Scene != nil {
-		drawZones(c.Debug, c.Scene, colZone)
+		drawZones(c.Debug, c.Scene, svc, colZone)
 	}
 }

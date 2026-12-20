@@ -12,6 +12,7 @@ import (
 	"unicode/utf8"
 
 	"aego/asset"
+	"aego/modules/audio"
 	"aego/project"
 	"aego/project/remoteexample"
 )
@@ -100,6 +101,9 @@ func (b *builder) writeTryExamples() error {
 			}
 			p := project.Project{Name: e.Title, Module: "game", MainScene: meta.ID,
 				Window: project.WindowSettings{Width: 960, Height: 540, Title: e.Title}}
+			if e.Demo != nil && e.Demo.ComponentID == audio.NameZone {
+				p.Extra = append(p.Extra, audio.ExampleMixer())
+			}
 			files[project.FileName] = p.Encode()
 		}
 		// Archive provenance does not grant a license that the source checkout did not contain.

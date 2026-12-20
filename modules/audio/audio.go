@@ -102,6 +102,9 @@ type Module struct {
 	dirtyUser       uint64
 	dirtySession    uint64
 	dirtySolo       uint64
+	dirtyRoom       uint64
+	roomBase        [mix.MaxBuses]int
+	pendingRoom     [mix.MaxSends]roomControl
 	snapshots       snapshotState
 	pump            *pump.Pump
 	worker          workerBackend
@@ -277,6 +280,12 @@ func (m *Module) Init(ctx *module.InitContext) error {
 		return err
 	}
 	m.routes = routes
+	m.dirtyRoom = 0
+	count := 0
+	for i, r := range routes {
+		m.roomBase[i] = count
+		count += len(r.Sends)
+	}
 	m.voiceBus = BusVoice
 	if routing != nil && routing.Voice != "" {
 		m.voiceBus = Bus(slices.Index(routing.Names(), routing.Voice))
@@ -447,6 +456,7 @@ func (m *Module) update(dt float64) {
 		return
 	}
 	m.retryControls()
+	m.retryRooms()
 	m.flushMix()
 	if m.worker != nil {
 		m.worker.Tick()

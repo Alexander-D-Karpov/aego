@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="f42229104a671fc20068346f08b366602ce41f750009029842691e6b20b607bd"
+  abi="60320db71caa17a4ced9c33929a887770c2e2075f32a9e94fa8b3e00742c3f61"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -42,6 +42,13 @@ manifest version=6 {
     }
   }
   module "aego/audio" {
+    func "ApplyMix" {
+      params=["string", "int", "float"]
+      result="Handle<aego/audio.Mix>"
+      names=["name", "priority", "weight"]
+      doc="ApplyMix fades in conversation, room or pause with weight 0 to 1. Higher priority blends last. Removing the owner releases its layer."
+      example="audio.ApplyMix(\"room\", 1, 0.5)"
+    }
     func "Builtin" {
       params=["string"]
       result="AssetRef<audio>"
@@ -66,6 +73,12 @@ manifest version=6 {
       params=[]
       result="Vec2"
       doc="ListenerPosition returns the last effective listener position in world space, or zero outside Play. It includes the camera fallback when no listener is active."
+    }
+    func "MixWeight" {
+      params=["Handle<aego/audio.Mix>", "float"]
+      result="bool"
+      names=["mix", "weight"]
+      doc="MixWeight changes the weight of a live snapshot from 0 to 1. It returns false for invalid weights and expired handles."
     }
     func "MixerBusGain" {
       params=["enum:aego/audio.Bus"]
@@ -131,6 +144,12 @@ manifest version=6 {
       names=["clip", "options"]
       doc="PlayWith plays a clip with options."
       example="audio.PlayWith(Step, audio.PlayOptions{Volume: 0.5, Pitch: 1.1})"
+    }
+    func "ReleaseMix" {
+      params=["Handle<aego/audio.Mix>"]
+      result="bool"
+      names=["mix"]
+      doc="ReleaseMix fades out this snapshot without restoring an old player volume. Releasing it twice returns false."
     }
     func "SetBusVolume" {
       params=["enum:aego/audio.Bus", "float"]
@@ -2627,6 +2646,122 @@ manifest version=6 {
       example="n := scene.WithTag(\"Enemy\", enemies)"
     }
   }
+  module "aego/sequence" {
+    func "Bind" {
+      params=["int", "string", "NodeRef"]
+      result="bool"
+      names=["run", "role", "target"]
+      doc="Bind assigns an enabled node to a declared role before playback. Returns false for an incompatible target."
+    }
+    func "ChoiceID" {
+      params=["int", "int"]
+      result="string"
+      names=["run", "index"]
+      doc="ChoiceID returns the answer ID at a zero-based index. An empty string ends the list."
+    }
+    func "Choose" {
+      params=["int", "int", "string"]
+      result="bool"
+      names=["run", "token", "answer"]
+      doc="Choose accepts a listed answer once for the current choice token."
+    }
+    func "Clip" {
+      params=["int", "string"]
+      result="string"
+      names=["run", "track"]
+      doc="Clip returns the active clip ID on a track, or an empty string in a gap."
+    }
+    func "Marker" {
+      params=["int"]
+      result="string"
+      names=["run"]
+      doc="Marker returns the current blocking marker ID or an empty string."
+    }
+    func "Pause" {
+      params=["int"]
+      result="bool"
+      names=["run"]
+      doc="Pause freezes this run without pausing the world."
+    }
+    func "Phase" {
+      params=["int"]
+      result="string"
+      names=["run"]
+      doc="Phase returns prepared, play, paused, pending, choice, request, failed, error, completed or cancelled for the owner."
+    }
+    func "Play" {
+      params=["int"]
+      result="bool"
+      names=["run"]
+      doc="Play checks all required roles and schedules the first markers for the next fixed step."
+    }
+    func "Position" {
+      params=["int"]
+      result="int"
+      names=["run"]
+      doc="Position returns the timeline cursor in ticks at 70560000 ticks per second. An unknown run returns -1."
+    }
+    func "Prepare" {
+      params=["AssetRef<sequence>", "string", "string"]
+      result="int"
+      names=["timeline", "quest", "attempt"]
+      doc="Prepare reserves a run for this node without advancing the timeline. Keep the same quest and attempt IDs for retries."
+    }
+    func "RequestKey" {
+      params=["int"]
+      result="string"
+      names=["run"]
+      doc="RequestKey identifies one external operation across retry and restore. Use it to recognize a previously completed request."
+    }
+    func "Resolve" {
+      params=["int", "int", "bool"]
+      result="bool"
+      names=["run", "token", "success"]
+      doc="Resolve confirms a request after the destination is ready. Report false to expose a retry."
+    }
+    func "Resume" {
+      params=["int"]
+      result="bool"
+      names=["run"]
+      doc="Resume continues from the suspended cursor."
+    }
+    func "Retry" {
+      params=["int", "int"]
+      result="bool"
+      names=["run", "token"]
+      doc="Retry resumes a failed action or resends the same request with a fresh token."
+    }
+    func "Skip" {
+      params=["int"]
+      result="bool"
+      names=["run"]
+      doc="Skip advances to the end or next decision. Required actions still run and external requests must be confirmed."
+    }
+    func "Stop" {
+      params=["int"]
+      result="bool"
+      names=["run"]
+      doc="Stop cancels playback on the next fixed step. Already committed groups remain in the save."
+    }
+    func "Target" {
+      params=["int"]
+      result="string"
+      names=["run"]
+      doc="Target returns the requested destination or the name of the pending choice."
+    }
+    func "Token" {
+      params=["int"]
+      result="int"
+      names=["run"]
+      doc="Token returns the current decision or request token. Zero means no reply is expected."
+    }
+    func "Value" {
+      params=["int", "string"]
+      result="float"
+      names=["run", "track"]
+      doc="Value reads the current keyframe value of a track. Check Clip first to distinguish a gap from zero."
+    }
+  }
   module "aego/settings" {
     func "Apply" {
       params=[]
@@ -3564,6 +3699,9 @@ manifest version=6 {
   handle "aego/action.Action" await=true {
     doc="Action runs tweens, timers and other actions one after another or together; yield a waits until it ends."
   }
+  handle "aego/audio.Mix" await=false {
+    doc="Mix identifies a temporary mixer snapshot owned by a node in this world."
+  }
   handle "aego/audio.Sound" await=true {
     doc="Sound is a playing sound. yield s waits until it ends; a nil or finished sound is done. It is a presentation event: wait for game logic with a timer, not a sound."
   }
@@ -3631,6 +3769,11 @@ manifest version=6 {
     params=["int", "int", "string", "string"]
     names=["run", "token", "command", "argument"]
     doc="OnDialogueCommand requests a named operation. Confirm it with dialogue.Resolve on this owner."
+  }
+  event "OnSequence" {
+    params=["int", "int", "string", "string"]
+    names=["run", "token", "phase", "target"]
+    doc="OnSequence delivers a choice, external request, failure, signal or terminal result to its owner."
   }
   event "OnSave" {
     params=[]
@@ -6021,6 +6164,36 @@ manifest version=6 {
       type="float"
       readonly=false
       doc="Seconds to fade in and out of the zone."
+    }
+    field "EdgeWidth" {
+      type="float"
+      readonly=false
+      doc="Inner transition band in local units. Zero keeps the full rectangle."
+    }
+    field "EnterTime" {
+      type="float"
+      readonly=false
+      doc="Seconds to enter. Zero uses Fade Time."
+    }
+    field "ExitTime" {
+      type="float"
+      readonly=false
+      doc="Seconds to leave. Zero uses Fade Time."
+    }
+    field "Room" {
+      type="string"
+      readonly=false
+      doc="Return bus ID of a prepared room send from Bus. Empty keeps the project mix."
+    }
+    field "Send" {
+      type="float"
+      readonly=false
+      doc="Linear level sent to the selected room at full weight."
+    }
+    field "Listener" {
+      type="int"
+      readonly=false
+      doc="Zero follows the primary listener. Values 1 to 4 select a local seat."
     }
   }
   component "animation.AnimationPlayer" {

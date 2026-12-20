@@ -10,14 +10,15 @@ import (
 var _ rewind.Keyframer = (*Service)(nil)
 
 type audioKey struct {
-	mode    string
-	primary int
-	cool    []coolEntry
-	zones   []zoneState
-	rng     rng.Source
-	time    float64
-	seq     uint64
-	ready   bool
+	mode         string
+	primary      int
+	cool         []coolEntry
+	zones        []zoneState
+	fades, exits [busCount]float32
+	rng          rng.Source
+	time         float64
+	seq          uint64
+	ready        bool
 }
 
 func (k *audioKey) Size() int {
@@ -32,6 +33,7 @@ func (s *Service) Capture(reuse rewind.Key) rewind.Key {
 	k.cool = append(k.cool[:0], s.cool...)
 	k.zones = append(k.zones[:0], s.zones...)
 	k.mode, k.primary = s.local.mode, s.local.primary
+	k.fades, k.exits = s.fades, s.exits
 	k.rng = *s.rng
 	k.time, k.seq, k.ready = s.time, s.seq, s.ready
 	return k
@@ -40,10 +42,12 @@ func (s *Service) Capture(reuse rewind.Key) rewind.Key {
 func (s *Service) Restore(key rewind.Key) {
 	k := key.(*audioKey)
 	s.pruneMix(true)
+	s.restoreRooms()
 	s.drop(true, 0)
 	s.cool = append(s.cool[:0], k.cool...)
 	s.zones = append(s.zones[:0], k.zones...)
 	s.local = listeners{mode: k.mode, primary: k.primary}
+	s.fades, s.exits = k.fades, k.exits
 	*s.rng = k.rng
 	s.time, s.seq, s.ready = k.time, k.seq, k.ready
 	for b := range s.worldG {

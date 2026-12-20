@@ -99,10 +99,13 @@ type voiceRec struct {
 }
 
 type zoneState struct {
-	node   scene.NodeHandle
-	inside bool
-	seen   bool
-	seq    uint64
+	weight    float32
+	winner    bool
+	competing int
+	node      scene.NodeHandle
+	inside    bool
+	seen      bool
+	seq       uint64
 }
 
 type coolEntry struct {
@@ -145,6 +148,9 @@ type Service struct {
 	pending        []scene.NodeHandle
 	worldG         [busCount]float32
 	fades          [busCount]float32
+	exits          [busCount]float32
+	roomTargets    [mix.MaxSends]float32
+	roomActive     uint64
 	music          mix.VoiceID
 	musicClip      ids.AssetID
 	inheritedMusic bool
@@ -790,14 +796,10 @@ func (s *Service) updateZones() {
 		s.zones[i].seen = false
 	}
 	scene.Query1[AudioZone2D](s.scene).Each(func(h scene.NodeHandle, z *AudioZone2D) {
-		in := false
-		if s.scene.EffectiveEnabled(h) && z.Area.W > 0 && z.Area.H > 0 {
-			if inv, ok := s.scene.World(h).Inverse(); ok {
-				p, a := inv.Apply(s.listen), z.Area
-				in = p.X >= a.X && p.X <= a.X+a.W && p.Y >= a.Y && p.Y <= a.Y+a.H
-			}
-		}
 		st := s.zoneFor(h)
+		st.winner, st.competing = false, 0
+		st.weight = s.zoneWeight(h, z)
+		in := st.weight > 0
 		st.seen = true
 		if in && !st.inside {
 			s.seq++
@@ -822,6 +824,8 @@ func (s *Service) applyZones() {
 		target := float32(1)
 		var best *AudioZone2D
 		var bestSeq uint64
+		var winner *zoneState
+		var competing int
 		for i := range s.zones {
 			z := &s.zones[i]
 			if !z.inside {
@@ -831,12 +835,22 @@ func (s *Service) applyZones() {
 			if !ok || int(c.Bus) != b {
 				continue
 			}
+			competing++
 			if best == nil || c.Priority > best.Priority || (c.Priority == best.Priority && z.seq > bestSeq) {
-				best, bestSeq = c, z.seq
+				best, bestSeq, winner = c, z.seq, z
 			}
 		}
+		s.fades[b] = s.exits[b]
 		if best != nil {
-			target, s.fades[b] = best.Gain, best.FadeTime
+			winner.winner, winner.competing = true, competing
+			target = 1 + (best.Gain-1)*winner.weight
+			if winner.weight == 1 {
+				target = best.Gain
+			}
+			s.fades[b], s.exits[b] = zoneTime(best.EnterTime, best.FadeTime), zoneTime(best.ExitTime, best.FadeTime)
+		}
+		if mx != nil && !s.replaying() {
+			s.applyRoom(b, best, winner)
 		}
 		if target == s.worldG[b] || mx == nil || s.replaying() {
 			continue
@@ -973,6 +987,7 @@ func (s *Service) drop(kill bool, fade float32) {
 
 func (s *Service) close() {
 	s.pruneMix(true)
+	s.restoreRooms()
 	s.drop(false, OwnerFade)
 	if mx := s.mixer(); mx != nil {
 		for b := range s.worldG {

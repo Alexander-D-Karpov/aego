@@ -110,11 +110,17 @@ type AudioSource2D struct {
 }
 
 type AudioZone2D struct {
-	Area     mathx.Rect `aego:"area"`
-	Bus      Bus        `aego:"bus"`
-	Gain     float32    `aego:"gain,min=0,max=1"`
-	Priority int32      `aego:"priority"`
-	FadeTime float32    `aego:"fadeTime,min=0"`
+	Area      mathx.Rect `aego:"area"`
+	Bus       Bus        `aego:"bus"`
+	Gain      float32    `aego:"gain,min=0,max=1"`
+	Priority  int32      `aego:"priority"`
+	FadeTime  float32    `aego:"fadeTime,min=0"`
+	EdgeWidth float32    `aego:"edgeWidth,min=0"`
+	EnterTime float32    `aego:"enterTime,min=0,max=60"`
+	ExitTime  float32    `aego:"exitTime,min=0,max=60"`
+	Room      string     `aego:"room"`
+	Send      float32    `aego:"send,min=0,max=1"`
+	Listener  int32      `aego:"listener,min=0,max=4"`
 }
 
 func DefaultRolloff() curve.Curve {
@@ -290,6 +296,12 @@ func (m *Module) registerTypes(r *module.Registry) error {
 		schema.FieldDoc("gain", "Volume of the bus inside the zone, 0 to 1."),
 		schema.FieldDoc("priority", "Among overlapping zones on one bus the highest priority wins, then the one entered later."),
 		schema.FieldDoc("fadeTime", "Seconds to fade in and out of the zone."),
+		schema.FieldDoc("edgeWidth", "Inner transition band in local units. Zero keeps the full rectangle."),
+		schema.FieldDoc("enterTime", "Seconds to enter. Zero uses Fade Time."),
+		schema.FieldDoc("exitTime", "Seconds to leave. Zero uses Fade Time."),
+		schema.FieldDoc("room", "Return bus ID of a prepared room send from Bus. Empty keeps the project mix."),
+		schema.FieldDoc("send", "Linear level sent to the selected room at full weight."),
+		schema.FieldDoc("listener", "Zero follows the primary listener. Values 1 to 4 select a local seat."),
 	).Category(Category).Display("Audio Zone 2D").Icon("audio.zone").Default(DefaultZone)
 	list = append(list, ev.Err(), lis.Err(), src.Err(), zone.Err())
 	return errors.Join(list...)

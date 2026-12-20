@@ -25,6 +25,7 @@ import (
 	"aego/engine/i18n"
 	"aego/engine/module"
 	"aego/format/aetext"
+	"aego/modules/audio"
 	actions "aego/modules/input"
 	"aego/modules/particles"
 	particlecontrols "aego/modules/particles/editor/controls"
@@ -98,7 +99,10 @@ type App struct {
 	viewport Viewport
 }
 
-func noBlock(string) *aetext.Node {
+func trySection(id string) *aetext.Node {
+	if id == audio.RoutingID {
+		return audio.ExampleMixer()
+	}
 	return nil
 }
 
@@ -117,7 +121,7 @@ func New(opt Options) (*App, error) {
 	if a.man, err = playmods.Catalog().Load(a.types, reg, assembly.Options{Seed: 1}); err != nil {
 		return nil, err
 	}
-	sections, err := a.man.LoadSections(noBlock, coreBlocks...)
+	sections, err := a.man.LoadSections(trySection, coreBlocks...)
 	if err != nil {
 		return nil, err
 	}

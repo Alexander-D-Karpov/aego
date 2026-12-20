@@ -3983,6 +3983,24 @@ messages version=1 lang=en {
   msg "schema.audio.AudioZone2D.doc" {
     text="While the listener is inside Area, Bus is turned to Gain."
   }
+  msg "schema.audio.AudioZone2D.edgeWidth" {
+    text="Edge Width"
+  }
+  msg "schema.audio.AudioZone2D.edgeWidth.doc" {
+    text="Inner transition band in local units. Zero keeps the full rectangle."
+  }
+  msg "schema.audio.AudioZone2D.enterTime" {
+    text="Enter Time"
+  }
+  msg "schema.audio.AudioZone2D.enterTime.doc" {
+    text="Seconds to enter. Zero uses Fade Time."
+  }
+  msg "schema.audio.AudioZone2D.exitTime" {
+    text="Exit Time"
+  }
+  msg "schema.audio.AudioZone2D.exitTime.doc" {
+    text="Seconds to leave. Zero uses Fade Time."
+  }
   msg "schema.audio.AudioZone2D.fadeTime" {
     text="Fade Time"
   }
@@ -3995,11 +4013,29 @@ messages version=1 lang=en {
   msg "schema.audio.AudioZone2D.gain.doc" {
     text="Volume of the bus inside the zone, 0 to 1."
   }
+  msg "schema.audio.AudioZone2D.listener" {
+    text="Listener"
+  }
+  msg "schema.audio.AudioZone2D.listener.doc" {
+    text="Zero follows the primary listener. Values 1 to 4 select a local seat."
+  }
   msg "schema.audio.AudioZone2D.priority" {
     text="Priority"
   }
   msg "schema.audio.AudioZone2D.priority.doc" {
     text="Among overlapping zones on one bus the highest priority wins, then the one entered later."
+  }
+  msg "schema.audio.AudioZone2D.room" {
+    text="Room"
+  }
+  msg "schema.audio.AudioZone2D.room.doc" {
+    text="Return bus ID of a prepared room send from Bus. Empty keeps the project mix."
+  }
+  msg "schema.audio.AudioZone2D.send" {
+    text="Send"
+  }
+  msg "schema.audio.AudioZone2D.send.doc" {
+    text="Linear level sent to the selected room at full weight."
   }
   msg "schema.camera.CameraBrain2D" {
     text="Camera Output Selector 2D"

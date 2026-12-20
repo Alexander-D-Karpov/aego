@@ -14,7 +14,13 @@
     "audio.AudioZone2D.Bus",
     "audio.AudioZone2D.Gain",
     "audio.AudioZone2D.Priority",
-    "audio.AudioZone2D.FadeTime"
+    "audio.AudioZone2D.FadeTime",
+    "audio.AudioZone2D.EdgeWidth",
+    "audio.AudioZone2D.EnterTime",
+    "audio.AudioZone2D.ExitTime",
+    "audio.AudioZone2D.Room",
+    "audio.AudioZone2D.Send",
+    "audio.AudioZone2D.Listener"
   ],
   "actions": [
     {
@@ -146,6 +152,150 @@
           "tolerance": 0.0001
         }
       ]
+    },
+    {
+      "id": "zone-edgewidth",
+      "title": {
+        "en": "Fade near the edge",
+        "ru": "Переход у края"
+      },
+      "field": "audio.AudioZone2D.EdgeWidth",
+      "value": 3,
+      "expected": [
+        {
+          "observable": "audio.AudioZone2D.EdgeWidth",
+          "equals": 3,
+          "changes": true
+        },
+        {
+          "observable": "audio.AudioZone2D.Audio.ZoneWeight",
+          "equals": 0.5,
+          "changes": true,
+          "tolerance": 0.0001
+        }
+      ]
+    },
+    {
+      "id": "zone-entertime",
+      "title": {
+        "en": "Fade in over 250 ms",
+        "ru": "Вход за 250 мс"
+      },
+      "field": "audio.AudioZone2D.EnterTime",
+      "value": 0.25,
+      "expected": [
+        {
+          "observable": "audio.AudioZone2D.EnterTime",
+          "equals": 0.25,
+          "changes": true
+        },
+        {
+          "observable": "audio.AudioZone2D.Audio.ZoneFade",
+          "equals": 0.25,
+          "changes": true,
+          "tolerance": 0.0001
+        }
+      ]
+    },
+    {
+      "id": "zone-exittime",
+      "title": {
+        "en": "Extend the exit fade",
+        "ru": "Увеличить время выхода"
+      },
+      "field": "audio.AudioZone2D.ExitTime",
+      "value": 1.25,
+      "expected": [
+        {
+          "observable": "audio.AudioZone2D.ExitTime",
+          "equals": 1.25,
+          "changes": true
+        },
+        {
+          "observable": "audio.AudioZone2D.Audio.ZoneExit",
+          "equals": 1.25,
+          "changes": true,
+          "tolerance": 0.0001
+        }
+      ]
+    },
+    {
+      "id": "zone-room",
+      "title": {
+        "en": "Send music into the hall",
+        "ru": "Направить музыку в зал"
+      },
+      "field": "audio.AudioZone2D.Room",
+      "value": "hall",
+      "expected": [
+        {
+          "observable": "audio.AudioZone2D.Room",
+          "equals": "hall",
+          "changes": true
+        },
+        {
+          "observable": "audio.AudioZone2D.Audio.ZoneSend",
+          "equals": 0.75,
+          "changes": true,
+          "tolerance": 0.0001
+        }
+      ],
+      "setup": [
+        {
+          "field": "audio.AudioZone2D.Send",
+          "value": 0.75
+        }
+      ]
+    },
+    {
+      "id": "zone-send",
+      "title": {
+        "en": "Raise the tunnel return",
+        "ru": "Усилить эхо тоннеля"
+      },
+      "field": "audio.AudioZone2D.Send",
+      "value": 0.5625,
+      "expected": [
+        {
+          "observable": "audio.AudioZone2D.Send",
+          "equals": 0.5625,
+          "changes": true
+        },
+        {
+          "observable": "audio.AudioZone2D.Audio.ZoneSend",
+          "equals": 0.5625,
+          "changes": true,
+          "tolerance": 0.0001
+        }
+      ],
+      "setup": [
+        {
+          "field": "audio.AudioZone2D.Room",
+          "value": "tunnel"
+        }
+      ]
+    },
+    {
+      "id": "zone-listener",
+      "title": {
+        "en": "Select an empty second seat",
+        "ru": "Выбрать свободное второе место"
+      },
+      "field": "audio.AudioZone2D.Listener",
+      "value": 2,
+      "expected": [
+        {
+          "observable": "audio.AudioZone2D.Listener",
+          "equals": 2,
+          "changes": true
+        },
+        {
+          "observable": "audio.AudioZone2D.Audio.MusicTarget",
+          "equals": 1,
+          "changes": true,
+          "tolerance": 0.0001
+        }
+      ]
     }
   ],
   "reset": "reset",
@@ -153,12 +303,12 @@
     "en": {
       "title": "Walk between two audio zones",
       "description": "Enable sound to hear a quiet loop. The yellow bar shows the music target. The blue bar follows the mixer gain as it fades. A and D move the listener.",
-      "input": "Walk right into the overlap. The teal zone wins at priority 1. Set the purple zone’s Priority to 2 and repeat. Move its Area or change its Bus to hear which zone controls the music. Set Fade Time to 2 seconds and walk left out of the purple zone."
+      "input": "Walk right into the overlap. The teal zone wins at priority 1. Set the purple zone’s Priority to 2 and repeat. Move its Area or change its Bus to hear which zone controls the music. Set Fade Time to 2 seconds and walk left out of the purple zone. Try Room hall with Send 0.75. Set Edge Width to 1 and walk out of the purple zone. Enter Time and Exit Time override Fade Time. Listener 0 follows the main listener."
     },
     "ru": {
       "title": "Переход между двумя звуковыми зонами",
       "description": "Включите звук, чтобы услышать тихий гул. Жёлтая полоса показывает целевую громкость музыки, голубая — текущую громкость микшера. A и D перемещают слушателя.",
-      "input": "Пройдите вправо до пересечения зон. Бирюзовая зона побеждает с приоритетом 1. Задайте фиолетовой приоритет 2 и повторите. Переместите её Area или измените Bus и послушайте результат. Поставьте Fade Time 2 секунды и выйдите из фиолетовой зоны влево."
+      "input": "Пройдите вправо до пересечения зон. Бирюзовая зона побеждает с приоритетом 1. Задайте фиолетовой приоритет 2 и повторите. Переместите её Area или измените Bus и послушайте результат. Поставьте Fade Time 2 секунды и выйдите из фиолетовой зоны влево. Выберите Room hall и Send 0,75. Задайте Edge Width 1 и выйдите из фиолетовой зоны. Enter Time и Exit Time меняют общую длительность Fade Time для входа и выхода. Listener 0 соответствует основному слушателю."
     }
   },
   "environments": {

@@ -452,6 +452,20 @@ func (a *App) observeValue(sc *scene.Scene, node scene.NodeHandle, component, fi
 		if s := audio.Of(w); s != nil {
 			return s.ListenerNode() == node, nil
 		}
+	case "Audio.ZoneSend", "Audio.ZoneWeight", "Audio.ZoneFade", "Audio.ZoneExit":
+		if s := audio.Of(w); s != nil {
+			z := s.Zone(node)
+			switch field {
+			case "Audio.ZoneSend":
+				return z.Send, nil
+			case "Audio.ZoneWeight":
+				return z.Weight, nil
+			case "Audio.ZoneFade":
+				return z.Fade, nil
+			default:
+				return z.Exit, nil
+			}
+		}
 	case "Audio.MusicTarget":
 		if s := audio.Of(w); s != nil {
 			return float64(s.WorldBusGain(audio.BusMusic)), nil

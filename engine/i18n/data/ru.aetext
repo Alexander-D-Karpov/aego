@@ -3817,6 +3817,42 @@ messages version=1 lang=ru {
   msg "schema.audio.AudioZone2D.doc" {
     text="Пока слушатель в Области, громкость Шины равна Уровню."
   }
+  msg "schema.audio.AudioZone2D.edgeWidth" {
+    text="Ширина перехода"
+  }
+  msg "schema.audio.AudioZone2D.edgeWidth.doc" {
+    text="Ширина внутренней полосы перехода в локальных единицах. При нуле действует весь прямоугольник."
+  }
+  msg "schema.audio.AudioZone2D.enterTime" {
+    text="Время входа"
+  }
+  msg "schema.audio.AudioZone2D.enterTime.doc" {
+    text="Длительность входа в секундах. При нуле используется общее время перехода."
+  }
+  msg "schema.audio.AudioZone2D.exitTime" {
+    text="Время выхода"
+  }
+  msg "schema.audio.AudioZone2D.exitTime.doc" {
+    text="Длительность выхода в секундах. При нуле используется общее время перехода."
+  }
+  msg "schema.audio.AudioZone2D.room" {
+    text="Помещение"
+  }
+  msg "schema.audio.AudioZone2D.room.doc" {
+    text="ID шины возврата с настроенным посылом из выбранной шины. Пустое значение сохраняет микс проекта."
+  }
+  msg "schema.audio.AudioZone2D.send" {
+    text="Посыл"
+  }
+  msg "schema.audio.AudioZone2D.send.doc" {
+    text="Линейный уровень посыла в выбранное помещение при полном весе."
+  }
+  msg "schema.audio.AudioZone2D.listener" {
+    text="Слушатель"
+  }
+  msg "schema.audio.AudioZone2D.listener.doc" {
+    text="Ноль выбирает основного слушателя. Значения от 1 до 4 задают место локального игрока."
+  }
   msg "schema.audio.AudioZone2D.fadeTime" {
     text="Время перехода"
   }
