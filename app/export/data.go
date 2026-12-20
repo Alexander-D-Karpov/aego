@@ -307,6 +307,9 @@ func startupRanges(idx *asset.Index, start ids.AssetID, pak *pakfs.Archive) [][2
 			}
 		}
 		for _, a := range e.Artifacts {
+			if a.Kind == asset.ArtVideoPage {
+				continue
+			}
 			paths[strings.TrimPrefix(a.Path, bundle.Scheme+"://")] = true
 		}
 	}

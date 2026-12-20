@@ -70,6 +70,8 @@ func kindIcon(k asset.ArtifactKind) string {
 		return "file.tileset"
 	case asset.ArtDialogue:
 		return "file.dialogue"
+	case asset.ArtVideo:
+		return "file.video"
 	case asset.ArtSequence:
 		return "file.sequence"
 	case asset.ArtUIDocument:
@@ -84,7 +86,7 @@ func kindIcon(k asset.ArtifactKind) string {
 
 func (p *Panel) useDocumentIcon(k asset.ArtifactKind) bool {
 	switch k {
-	case asset.ArtUIDocument, asset.ArtLocales, asset.ArtFont, asset.ArtDialogue, asset.ArtSequence:
+	case asset.ArtUIDocument, asset.ArtLocales, asset.ArtFont, asset.ArtDialogue, asset.ArtSequence, asset.ArtVideo:
 		return !p.d.Thumbs.HasHandler(k)
 	}
 	return false

@@ -72,6 +72,14 @@ func (m *Movie) FrameAt(ns int64) int {
 }
 
 func (m *Movie) Decode(index int) (image.Image, error) {
+	r, err := m.picture(index)
+	if err != nil {
+		return nil, err
+	}
+	return jpeg.Decode(r)
+}
+
+func (m *Movie) picture(index int) (*io.SectionReader, error) {
 	if uint(index) >= uint(len(m.video)) {
 		return nil, errTime
 	}
@@ -87,7 +95,7 @@ func (m *Movie) Decode(index int) (image.Image, error) {
 	if _, err = r.Seek(0, io.SeekStart); err != nil {
 		return nil, err
 	}
-	return jpeg.Decode(r)
+	return r, nil
 }
 
 // ReadPCM reads whole interleaved frames starting at a per-channel sample index.

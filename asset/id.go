@@ -27,10 +27,11 @@ type TileSet struct{}
 type UIDocument struct{}
 type Dialogue struct{}
 type Sequence struct{}
+type Video struct{}
 type Font struct{}
 
 type Kind interface {
-	Texture | Scene | Prefab | Mesh | Material | Shader | TileSet | UIDocument | Dialogue | Sequence | Font
+	Texture | Scene | Prefab | Mesh | Material | Shader | TileSet | UIDocument | Dialogue | Sequence | Video | Font
 }
 
 func kindName[T Kind]() string {
@@ -50,6 +51,8 @@ func kindName[T Kind]() string {
 		return "shader"
 	case Font:
 		return string(ArtFont)
+	case Video:
+		return string(ArtVideo)
 	case Sequence:
 		return string(ArtSequence)
 	case Dialogue:

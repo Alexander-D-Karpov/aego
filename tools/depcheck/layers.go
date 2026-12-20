@@ -109,7 +109,7 @@ var rules = []rule{
 	{"asset/animdata", []string{"asset", "anim", "core/ids"}, nil},
 	{"asset/trybundle", []string{"asset", "anim", "core/ids"}, nil},
 	{"asset/audiosidecar", []string{"asset", "audio/edit", "format/aetext"}, nil},
-	{"asset/loader", []string{"core/...", "anim", "gpu", "vfs", "asset", "asset/silhouette", "format/aetext", "format/fontpack", "render/texture", "render/mesh", "render/shader", "render/material"}, nil},
+	{"asset/loader", []string{"core/...", "anim", "gpu", "vfs", "asset", "asset/silhouette", "format/aetext", "format/fontpack", "format/matroska", "render/texture", "render/mesh", "render/shader", "render/material"}, nil},
 	{"asset/pipeline", []string{"core/...", "asset", "asset/audiosidecar", "format/...", "project", "vfs", "render/texture", "engine/res"}, nil},
 	{"asset/importers/shader", []string{"core/...", "asset", "asset/pipeline", "render/shader", "render/shaderx", "render/material"}, nil},
 	{"asset/importers/fontface", []string{"asset", "asset/pipeline", "format/fontpack", "render/text/shaped"}, nil},

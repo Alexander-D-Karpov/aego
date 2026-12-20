@@ -3374,6 +3374,7 @@ messages version=1 lang=ru {
   msg "enum.physics.MassMode.override" {
     text="задать вручную"
   }
+  msg "api.aego/data.MusicScore" { text="MusicScore содержит число секций, дорожек, маркеров и переходов. Для воспроизведения передайте ссылку на ресурс в audio.PlayScore." }
   msg "api.aego/data.NoiseProfile" { text="Профиль детерминированного поля шума." }
   msg "api.aego/noise.Perlin2" { text="Вычисляет знаковый Perlin v1 в точке двумерной решётки." }
   msg "api.aego/noise.Perlin3" { text="Вычисляет знаковый Perlin v1 в точке трёхмерной решётки." }

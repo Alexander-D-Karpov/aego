@@ -9,6 +9,7 @@ import (
 	"aego/asset/importers/preset"
 	"aego/asset/importers/sequence"
 	"aego/asset/importers/uidoc"
+	"aego/asset/importers/video"
 
 	"aego/asset/importers/artsource"
 	"aego/asset/importers/atlas"
@@ -37,7 +38,7 @@ func CoreImporters() (*pipeline.ImporterRegistry, error) {
 		shaderImporter.New(),
 		shaderImporter.NewInclude(),
 		matImporter.New(),
-		tilesetImporter.New(), tilesetImporter.Stamp{}, uidoc.Importer{}, dialogue.Importer{}, sequence.Importer{}, localization.Importer{}, fontface.Importer{},
+		tilesetImporter.New(), tilesetImporter.Stamp{}, uidoc.Importer{}, dialogue.Importer{}, sequence.Importer{}, video.Importer{}, localization.Importer{}, fontface.Importer{},
 	} {
 		if err := reg.Register(imp); err != nil {
 			return nil, err

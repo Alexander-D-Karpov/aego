@@ -105,7 +105,7 @@ messages version=1 lang=en {
     text="PlayOptions tune one play. Volume and Pitch 0 mean 1; Bus Master plays on the bus of the clip; Unscaled keeps playing while the game is paused."
   }
   msg "api.aego/audio.PlayScore" {
-    text="Starts an adaptive score or requests a section change. Empty section uses the entry. Equal or higher priority replaces a pending request."
+    text="Starts an adaptive score or requests a section change. Empty section uses the entry. Equal or higher priority replaces a pending request. Returns false when the output, voice budget or priority prevents playback."
   }
   msg "api.aego/audio.PlayWith" {
     text="Plays a clip with options."
@@ -397,6 +397,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/data.AudioEvent" {
     text="AudioEvent is an audio event asset."
+  }
+  msg "api.aego/data.MusicScore" {
+    text="MusicScore reports section, stem, marker and transition counts. Pass the asset reference to audio.PlayScore."
   }
   msg "api.aego/data.NoiseProfile" {
     text="NoiseProfile configures a deterministic positional field."

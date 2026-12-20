@@ -34,6 +34,7 @@ var (
 	tMesh     = reflect.TypeFor[asset.Ref[asset.Mesh]]()
 	tMaterial = reflect.TypeFor[asset.Ref[asset.Material]]()
 	tSequence = reflect.TypeFor[asset.Ref[asset.Sequence]]()
+	tVideo    = reflect.TypeFor[asset.Ref[asset.Video]]()
 	tDialogue = reflect.TypeFor[asset.Ref[asset.Dialogue]]()
 	tShader   = reflect.TypeFor[asset.Ref[asset.Shader]]()
 	tCurve    = reflect.TypeFor[Curve]()

@@ -284,7 +284,7 @@ func Assignable(from, to *Type) bool {
 	return false
 }
 
-var assetKinds = map[string]string{"Texture": "texture", "Scene": "scene", "Prefab": "prefab", "Mesh": "mesh", "Clip": "audio", "AnimClip": "anim", "AnimController": "animctrl", "Dialogue": "dialogue", "Sequence": "sequence"}
+var assetKinds = map[string]string{"Texture": "texture", "Scene": "scene", "Prefab": "prefab", "Mesh": "mesh", "Clip": "audio", "AnimClip": "anim", "AnimController": "animctrl", "Dialogue": "dialogue", "Sequence": "sequence", "Video": "video"}
 
 // AssetTypeName is the script name of an asset kind: "anim" is AnimClip.
 func AssetTypeName(kind string) (string, bool) {

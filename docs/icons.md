@@ -162,6 +162,7 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `file.texture` | engine | 24 | Assets: texture tiles | ok |
 | `file.tileset` | engine | 24 | Assets: TileSet asset tiles | ok |
 | `file.unknown` | engine | 24 | Assets: tiles of other kinds | ok |
+| `file.video` | engine | 24 | Assets and the video viewer | ok |
 | `gameplay.checkpoint` | engine | 16 | component gameplay.Checkpoint2D; template gameplay.checkpoint | ok |
 | `gameplay.fsm` | engine | 16 | component gameplay.StateMachine | ok |
 | `gameplay.health` | engine | 16 | component gameplay.Health | ok |

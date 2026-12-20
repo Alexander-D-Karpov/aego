@@ -127,6 +127,7 @@ var Editor = []module.IconUse{
 	use("file.locales", 24, "Assets, Create and Agent: game translations"),
 	use("file.screen", 24, "Assets, Create, Agent and documentation: game screens"),
 	use("file.dialogue", 24, "Assets, Create, dialogue graphs and API navigation"),
+	use("file.video", 24, "Assets and the video viewer"),
 	use("file.sequence", 24, "Assets, Create, cinematic sequences and API navigation"),
 	use("cat.narrative", 16, "Dialogue documentation"),
 	use("cue.first", 16, "Sequence editor, First frame"),

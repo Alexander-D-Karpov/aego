@@ -237,7 +237,7 @@ func laneAsset(kind string) asset.ArtifactKind {
 	case "dialogue":
 		return asset.ArtDialogue
 	case "video":
-		return "video"
+		return asset.ArtVideo
 	}
 	return ""
 }

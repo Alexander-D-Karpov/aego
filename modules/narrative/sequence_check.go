@@ -35,7 +35,7 @@ func validateSequence(c *module.AssetCheck) []problems.Diagnostic {
 			case "nested":
 				expected = asset.ArtSequence
 			case "video":
-				expected = "video"
+				expected = asset.ArtVideo
 			default:
 				return fmt.Errorf("unsupported asset on %q track", track)
 			}
