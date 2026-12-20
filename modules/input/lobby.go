@@ -30,7 +30,7 @@ type lobby struct {
 }
 
 func validMode(mode string) bool {
-	return mode == "mixed" || mode == "pads" || mode == "practice"
+	return mode == "mixed" || mode == "mixedTouch" || mode == "pads" || mode == "practice"
 }
 
 // practiceFrame sends the second keyboard layout through the normal gamepad path.
@@ -264,6 +264,17 @@ func (s *Service) chooseSeat(dev, step int) {
 }
 func (s *Service) routeLobby(in *raw.State, router inputactions.Router) {
 	l := s.lobby
+	_, touch, cancelled := in.Pointer()
+	// Shared taps belong to the playing crew as soon as a seat is ready.
+	touchJoin := l.mode == "mixedTouch" && touch && !cancelled && in.ButtonPressed(raw.MouseLeft)
+	if touchJoin {
+		for p := range s.players {
+			if l.slots[p].Status == lp.Ready {
+				touchJoin = false
+				break
+			}
+		}
+	}
 	for p := range s.players {
 		seat, dev := l.slots[p], l.device[p]
 		if !seat.Connected() {
@@ -278,7 +289,7 @@ func (s *Service) routeLobby(in *raw.State, router inputactions.Router) {
 		}
 		if l.blocked[p] {
 			if dev == 0 {
-				l.blocked[p] = in.KeyDown(raw.KeyEnter) || in.KeyDown(raw.KeySpace)
+				l.blocked[p] = in.KeyDown(raw.KeyEnter) || in.KeyDown(raw.KeySpace) || l.mode == "mixedTouch" && touch && in.ButtonDown(raw.MouseLeft) && !in.ButtonPressed(raw.MouseLeft)
 			} else {
 				l.blocked[p] = in.PadDown(dev-1, raw.PadStart) || in.PadDown(dev-1, raw.PadA)
 			}
@@ -286,14 +297,14 @@ func (s *Service) routeLobby(in *raw.State, router inputactions.Router) {
 				continue
 			}
 		}
-		if seat.Status == lp.Joined && (dev == 0 && in.KeyPressed(raw.KeySpace) || dev > 0 && in.PadPressed(dev-1, raw.PadA)) {
+		if seat.Status == lp.Joined && (dev == 0 && (in.KeyPressed(raw.KeySpace) || touchJoin) || dev > 0 && in.PadPressed(dev-1, raw.PadA)) {
 			s.ReadyP(p, true)
 		}
 	}
 	if !s.clock.Barrier {
 		var pending [raw.MaxPads + 1]int
 		n := 0
-		if s.lobby.mode != "pads" && in.KeyPressed(raw.KeyEnter) && s.owner(0) < 0 {
+		if l.mode != "pads" && (in.KeyPressed(raw.KeyEnter) || touchJoin) && s.owner(0) < 0 {
 			pending[n] = 0
 			n++
 		}

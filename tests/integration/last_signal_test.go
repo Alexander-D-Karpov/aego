@@ -129,11 +129,12 @@ func TestDialogueLastSignalOutcomes(t *testing.T) {
 }
 
 func TestDialogueLastSignalPanel(t *testing.T) {
-	t.Run("restore", func(t *testing.T) { runRelayPanel(t, false) })
-	t.Run("crew", func(t *testing.T) { runRelayPanel(t, true) })
+	t.Run("restore", func(t *testing.T) { runRelayPanel(t, "restore") })
+	t.Run("crew", func(t *testing.T) { runRelayPanel(t, "crew") })
+	t.Run("touch", func(t *testing.T) { runRelayPanel(t, "touch") })
 }
 
-func runRelayPanel(t *testing.T, coop bool) {
+func runRelayPanel(t *testing.T, mode string) {
 	app, _ := openExample(t, "last-signal")
 	st := save.NewMemoryStore()
 	app.Engine.SetService(persistence.StoreID, st)
@@ -205,7 +206,26 @@ func runRelayPanel(t *testing.T, coop bool) {
 	tap("call")
 	tap("first")
 	wait("talk", "Call Mira", true)
-	if coop {
+	if mode == "touch" {
+		tap("coop")
+		seats := actions.Of(app.Engine.MainWorld())
+		if seats.SessionOwner() != -1 {
+			t.Fatal("lobby did not open")
+		}
+		tap("relayA")
+		if seats.Seat(0).Status != localplay.Joined {
+			t.Fatal("cannot join on touch screen", seats.Seat(0))
+		}
+		tap("relayA")
+		if seats.Seat(0).Status != localplay.Ready {
+			t.Fatal("cannot confirm by touch", seats.Seat(0))
+		}
+		verify("relayMask", 0)
+		tap("relayB")
+		verify("relayMask", 2)
+		return
+	}
+	if mode == "crew" {
 		tap("coop")
 		seats := actions.Of(app.Engine.MainWorld())
 		pad := func(b raw.PadButton) {

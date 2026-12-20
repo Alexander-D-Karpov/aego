@@ -113,10 +113,12 @@ Inside an element, add a bindings list such as `bindings=[{source=script path="C
 | Field | Choices |
 | --- | --- |
 | source and path | param reads a named screen parameter, component a Type.field path, script an exported Script.Field, setting a settings ID, action the held state of an input action and locale a string key. |
-| target | text, checked, value, min, max, selection, enabled or visible. A selection uses a stable key. |
+| target | text, checked, value, min, max, selection, payload, enabled or visible. A selection uses a stable key. |
 | mode | read follows changes. once keeps the first resolved value. commit writes a confirmed edit. Each control can have one write target. |
 | transform | positive tests a number against zero, invert flips a boolean, normalize scales a read-only value into the unit interval using its bounds. |
 | format and round | Use a text format such as "Hull {value}". For a numeric edit targeting an integer choose nearest, floor, ceil or truncate. |
+
+Use `bindings=[{source=param path="reply" target=payload}]` on a button to send a string in the key argument of OnUICommand. In `examples/last-signal` the key combines a prompt token and a reply ID. Changing the payload while a pointer is held cancels the press. Check the key against the current offer before accepting a queued command. Replay also checks the recorded key. The payload is read-only and limited to 65,536 bytes.
 
 **Station settings** opens a dialog. Set Power and enter a call sign. Press Enter to commit or Escape to cancel the text edit. An external change leaves your draft on screen. If you confirm a stale draft the game preserves the newer model value and reports a conflict. Model refreshes never send gameplay actions.
 

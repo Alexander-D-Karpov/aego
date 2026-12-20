@@ -58,7 +58,7 @@ func installSeats(m *bind.Module) {
 	bind.Func1(m, "StartLobby", func(c *bind.Ctx, mode string) bool {
 		s := Of(c.World)
 		return s != nil && s.StartLobby(mode)
-	}, bind.Params("mode"), bind.Doc("StartLobby switches a project with at least two players to explicit join using mixed, pads or practice (keyboard gamepad with J to join, K to confirm and U to disconnect)."), bind.Example("input.StartLobby(\"mixed\")"))
+	}, bind.Params("mode"), bind.Doc("StartLobby enables explicit join for two or more seats. Use mixed, pads, mixedTouch or practice. In mixedTouch, tap to join seat zero and tap again to confirm while no player is ready. In practice, J joins a simulated pad, K confirms and U disconnects."), bind.Example("input.StartLobby(\"mixed\")"))
 	bind.Func0(m, "LobbyNotice", func(c *bind.Ctx) string {
 		if s := Of(c.World); s != nil {
 			_, msg := s.LobbyNotice()

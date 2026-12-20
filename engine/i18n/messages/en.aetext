@@ -3416,77 +3416,32 @@ messages version=1 lang=en {
   msg "editor.datatable.v_more_issue_s" {
     text="{v} more issue(s)"
   }
+  msg "editor.dialogue.action" {
+    text="Command"
+  }
   msg "editor.dialogue.add" {
     text="Add value"
-  }
-  msg "editor.dialogue.add_variable" {
-    text="Add variable"
-  }
-  msg "editor.dialogue.enum_list" {
-    text="Members separated by commas"
-  }
-  msg "editor.dialogue.initial" {
-    text="Default value"
-  }
-  msg "editor.dialogue.literal" {
-    text="Constant"
-  }
-  msg "editor.dialogue.new_variable" {
-    text="New variable"
-  }
-  msg "editor.dialogue.remove_variable" {
-    text="Remove unused variable"
-  }
-  msg "editor.dialogue.set" {
-    text="Set value"
-  }
-  msg "editor.dialogue.switch" {
-    text="Switch"
-  }
-  msg "editor.dialogue.variables" {
-    text="Variables"
-  }
-  msg "editor.dialogue.write" {
-    text="Write to"
   }
   msg "editor.dialogue.add_test" {
     text="Add condition"
   }
-  msg "editor.dialogue.all_of" {
-    text="All conditions"
-  }
-  msg "editor.dialogue.any_of" {
-    text="Any condition"
-  }
-  msg "editor.dialogue.compare" {
-    text="Compare a variable"
-  }
-  msg "editor.dialogue.negate" {
-    text="Not"
-  }
-  msg "editor.dialogue.remove_test" {
-    text="Remove"
-  }
-  msg "editor.dialogue.ungroup" {
-    text="Ungroup"
-  }
-  msg "editor.dialogue.unwrap" {
-    text="Remove negation"
-  }
-  msg "editor.dialogue.visited_node" {
-    text="Visited node"
-  }
-  msg "editor.dialogue.action" {
-    text="Command"
+  msg "editor.dialogue.add_variable" {
+    text="Add variable"
   }
   msg "editor.dialogue.align" {
     text="Align"
+  }
+  msg "editor.dialogue.all_of" {
+    text="All conditions"
   }
   msg "editor.dialogue.always" {
     text="Always"
   }
   msg "editor.dialogue.answers" {
     text="Two replies"
+  }
+  msg "editor.dialogue.any_of" {
+    text="Any condition"
   }
   msg "editor.dialogue.apply" {
     text="Apply"
@@ -3511,6 +3466,9 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.cinematic" {
     text="Play a cutscene"
+  }
+  msg "editor.dialogue.compare" {
+    text="Compare a variable"
   }
   msg "editor.dialogue.condition" {
     text="Condition"
@@ -3545,6 +3503,9 @@ messages version=1 lang=en {
   msg "editor.dialogue.entry" {
     text="Entry"
   }
+  msg "editor.dialogue.enum_list" {
+    text="Members separated by commas"
+  }
   msg "editor.dialogue.extension" {
     text="Choose a path ending in .aedialogue."
   }
@@ -3563,6 +3524,9 @@ messages version=1 lang=en {
   msg "editor.dialogue.greeting" {
     text="Single line"
   }
+  msg "editor.dialogue.initial" {
+    text="Default value"
+  }
   msg "editor.dialogue.insert" {
     text="Insert"
   }
@@ -3578,17 +3542,26 @@ messages version=1 lang=en {
   msg "editor.dialogue.line" {
     text="Line"
   }
+  msg "editor.dialogue.literal" {
+    text="Constant"
+  }
   msg "editor.dialogue.missing" {
     text="Untried edges"
   }
   msg "editor.dialogue.name" {
     text="Label"
   }
+  msg "editor.dialogue.negate" {
+    text="Not"
+  }
   msg "editor.dialogue.new" {
     text="Dialogue graph (.aedialogue)…"
   }
   msg "editor.dialogue.new_option" {
     text="Add reply"
+  }
+  msg "editor.dialogue.new_variable" {
+    text="New variable"
   }
   msg "editor.dialogue.no_link" {
     text="Do not link"
@@ -3611,6 +3584,12 @@ messages version=1 lang=en {
   msg "editor.dialogue.remove" {
     text="Remove reply"
   }
+  msg "editor.dialogue.remove_test" {
+    text="Remove"
+  }
+  msg "editor.dialogue.remove_variable" {
+    text="Remove unused variable"
+  }
   msg "editor.dialogue.repeat" {
     text="Replay"
   }
@@ -3623,6 +3602,9 @@ messages version=1 lang=en {
   msg "editor.dialogue.selection" {
     text="Selection"
   }
+  msg "editor.dialogue.set" {
+    text="Set value"
+  }
   msg "editor.dialogue.stale" {
     text="The document changed. Review your text before applying it again."
   }
@@ -3631,6 +3613,9 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.states" {
     text="States"
+  }
+  msg "editor.dialogue.switch" {
+    text="Switch"
   }
   msg "editor.dialogue.test" {
     text="Test route"
@@ -3641,11 +3626,20 @@ messages version=1 lang=en {
   msg "editor.dialogue.title" {
     text="Dialogue graph"
   }
+  msg "editor.dialogue.ungroup" {
+    text="Ungroup"
+  }
+  msg "editor.dialogue.unwrap" {
+    text="Remove negation"
+  }
   msg "editor.dialogue.up" {
     text="Move up"
   }
   msg "editor.dialogue.usage" {
     text="Drag nodes to arrange them. Pan with the middle mouse button and zoom with the wheel."
+  }
+  msg "editor.dialogue.variables" {
+    text="Variables"
   }
   msg "editor.dialogue.visible" {
     text="Visible when"
@@ -3653,8 +3647,14 @@ messages version=1 lang=en {
   msg "editor.dialogue.visited" {
     text="Visited"
   }
+  msg "editor.dialogue.visited_node" {
+    text="Visited node"
+  }
   msg "editor.dialogue.wait" {
     text="Wait"
+  }
+  msg "editor.dialogue.write" {
+    text="Write to"
   }
   msg "editor.docs.documentation_is_not_loaded" {
     text="Documentation is not loaded."

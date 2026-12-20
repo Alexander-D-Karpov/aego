@@ -40,6 +40,8 @@ script Receiver {
     func crew() {
         leader := lead()
         hint := ui.Translate("radio.join")
+        if leader < 0 && input.SeatState(0) == "joined" { hint = ui.Translate("radio.confirmSeat") }
+        if leader < 0 && input.SeatState(0) == "reserved" { hint = ui.Translate("radio.resumeSeat") }
         if leader >= 0 {
             hint = ui.Translate("radio.leader") + " P" + string(leader + 1)
             if input.SeatState(0) != "ready" { hint = hint + "    ·    " + ui.Translate("radio.keyboard") }
@@ -151,7 +153,7 @@ script Receiver {
     }
 
     func OnLoad() {
-        if coop { input.StartLobby("mixed") }
+        if coop { input.StartLobby("mixedTouch") }
         crewHint = ""
         canLoad = true
         writing = 0
@@ -227,7 +229,7 @@ script Receiver {
         if state == "Active" || state == "Ready" {
             if key != string(save.GlobalInt("attempt",0)) { return }
             if action == "coop" && !coop {
-                coop = input.StartLobby("mixed")
+                coop = input.StartLobby("mixedTouch")
                 if coop { crew() }
                 display()
             }

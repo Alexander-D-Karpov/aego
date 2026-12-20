@@ -1055,7 +1055,7 @@
           "Source": 1,
           "Revision": 1,
           "Forms": {
-            "other": "P1   Enter → Space     ·     P2   Start → A"
+            "other": "P1   Tap twice or Enter → Space     ·     P2   Start → A"
           }
         },
         "ru": {
@@ -1063,7 +1063,7 @@
           "Source": 1,
           "Revision": 1,
           "Forms": {
-            "other": "И1   Enter → Пробел     ·     И2   Start → A"
+            "other": "И1   Два касания или Enter → Пробел     ·     И2   Start → A"
           }
         }
       }
@@ -1133,6 +1133,52 @@
           "Revision": 1,
           "Forms": {
             "other": "Войти с Start → A"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000050",
+      "Domain": "radio",
+      "Name": "confirmSeat",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Tap again or press Space to confirm"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Коснитесь ещё раз или нажмите пробел"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000051",
+      "Domain": "radio",
+      "Name": "resumeSeat",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Tap or press Enter to reclaim P1. Confirm the seat when prompted."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Коснитесь экрана или нажмите Enter для возврата. Подтвердите выбор."
           }
         }
       }
