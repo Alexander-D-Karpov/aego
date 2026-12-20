@@ -60,6 +60,13 @@ func (t *OutputTap) push(pcm []float32) {
 	t.dropped.Add(uint64(n - wrote))
 }
 
+// Discard advances the capture cursor without copying output during a long pause.
+func (t *OutputTap) Discard(frames int64) {
+	if frames > 0 {
+		t.read += frames
+	}
+}
+
 // Read advances by len(dst)/2 frames and returns how many frames were filled with silence.
 func (t *OutputTap) Read(dst []float32) int {
 	clear(dst)

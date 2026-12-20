@@ -1,0 +1,235 @@
+package recording
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"image"
+	"image/color"
+	"io"
+	"slices"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	media "aego/core/mediatime"
+	"aego/format/capture"
+	"aego/format/matroska"
+)
+
+type tone struct {
+	frame   int64
+	stopped atomic.Bool
+}
+
+func (*tone) SampleRate() int   { return 48000 }
+func (f *tone) Stop()           { f.stopped.Store(true) }
+func (f *tone) Discard(n int64) { f.frame += n }
+func (f *tone) Read(p []float32) int {
+	for i := 0; i < len(p); i += 2 {
+		if f.frame%48000 == 0 {
+			p[i], p[i+1] = .25, -.5
+		} else {
+			p[i], p[i+1] = 0, 0
+		}
+		f.frame++
+	}
+	return 0
+}
+
+func preset() capture.Config {
+	return capture.Config{Format: matroska.Format{Width: 32, Height: 18, Channels: 2, Rate: 48000}, FPS: media.Rate{Num: 30, Den: 1}, Out: 10 * media.Second}
+}
+func paint(img *image.RGBA) error { img.SetRGBA(0, 0, color.RGBA{255, 255, 255, 255}); return nil }
+func wait(t *testing.T, r *Live) Status {
+	t.Helper()
+	select {
+	case <-time.After(10 * time.Second):
+		t.Fatal("writer stuck")
+	case <-r.Done():
+	}
+	return r.Status()
+}
+func checkMovie(t *testing.T, b *matroska.Buffer) *matroska.Movie {
+	t.Helper()
+	m, err := matroska.Open(bytes.NewReader(b.Bytes()), int64(len(b.Bytes())))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return m
+}
+func TestLivePauseTrimsAudioAndPicture(t *testing.T) {
+	a := &tone{}
+	b := matroska.NewBuffer(2 << 20)
+	zero := 3 * time.Second
+	r, err := Start(t.Context(), b, preset(), a, zero)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Cancel()
+	if err = r.Capture(zero, paint); err != nil {
+		t.Fatal(err)
+	}
+	if err = r.Pause(zero+200*time.Millisecond, true); err != nil {
+		t.Fatal(err)
+	}
+	if err = r.Capture(zero+500*time.Millisecond, func(*image.RGBA) error { t.Fatal("paused read"); return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if r.Status().Duration != 200*time.Millisecond {
+		t.Fatal(r.Status())
+	}
+	if err = r.Pause(zero+time.Second, false); err != nil {
+		t.Fatal(err)
+	}
+	if err = r.Capture(zero+time.Second, paint); err != nil {
+		t.Fatal(err)
+	}
+	if err = r.Stop(zero + 1100*time.Millisecond); err != nil {
+		t.Fatal(err)
+	}
+	st := wait(t, r)
+	if !a.stopped.Load() || st.Err != nil || st.Duration != 300*time.Millisecond || st.Frames != 2 || st.SilentSamples != 0 || st.Bytes != int64(len(b.Bytes())) {
+		t.Fatal(st)
+	}
+	m := checkMovie(t, b)
+	if m.PTS(1) != 200000000 || m.Samples() != 14400 || m.Duration() != 300000000 {
+		t.Fatal(m.PTS(1), m.Samples(), m.Duration())
+	}
+	data := make([]int16, 28800)
+	if _, err = m.ReadPCM(data, 0); err != nil {
+		t.Fatal(err)
+	}
+	for i, s := range data {
+		expected := int16(0)
+		switch i {
+		case 0, 19200:
+			expected = 8192
+		case 1, 19201:
+			expected = -16384
+		}
+		if s != expected {
+			t.Fatal(i, s, expected)
+		}
+	}
+}
+
+type blockedWriter struct {
+	*matroska.Buffer
+	resume chan struct{}
+}
+
+func (w blockedWriter) Write(p []byte) (int, error) {
+	<-w.resume
+	return w.Buffer.Write(p)
+}
+func TestPressurePreservesEnd(t *testing.T) {
+	w := blockedWriter{matroska.NewBuffer(4 << 20), make(chan struct{})}
+	a := &tone{}
+	cfg := preset()
+	cfg.Out = 4 * media.Second
+	r, err := Start(t.Context(), w, cfg, a, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Cancel()
+	reads := 0
+	for i := range 241 {
+		err = r.Capture(time.Second*time.Duration(i)/60, func(*image.RGBA) error { reads++; return nil })
+		if i == 240 && errors.Is(err, ErrStopped) {
+			break
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	close(w.resume)
+	st := wait(t, r)
+	if st.Err != nil || reads != frameBuffers || st.Frames+st.Dropped != 120 || st.SilentSamples < 100000 || st.Peak > frameBuffers+audioBuffers {
+		t.Fatal(st, reads)
+	}
+	m := checkMovie(t, w.Buffer)
+	if m.Duration() != 4*matroska.Second || m.Samples() != 192000 || m.Frames() != frameBuffers {
+		t.Fatal(m.Duration(), m.Samples(), m.Frames())
+	}
+}
+func TestLifecycle(t *testing.T) {
+	for range 5 {
+		b := matroska.NewBuffer(1 << 20)
+		r, err := Start(t.Context(), b, preset(), nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = r.Stop(0); err != nil {
+			t.Fatal(err)
+		}
+		if !errors.Is(wait(t, r).Err, ErrEmpty) {
+			t.Fatal(r.Status())
+		}
+	}
+	w := blockedWriter{matroska.NewBuffer(1 << 20), make(chan struct{})}
+	r, err := Start(t.Context(), w, preset(), nil, time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Capture(0, paint) != ErrClock {
+		t.Fatal("time reversal")
+	}
+	if err = r.Capture(time.Second, paint); err != nil {
+		t.Fatal(err)
+	}
+	if err = r.Stop(2 * time.Second); err != nil {
+		t.Fatal(err)
+	}
+	r.Cancel()
+	close(w.resume)
+	if !errors.Is(wait(t, r).Err, context.Canceled) {
+		t.Fatal(r.Status())
+	}
+}
+func TestDeviceUnavailableAndNoAudio(t *testing.T) {
+	for _, sound := range []bool{true, false} {
+		cfg := preset()
+		if !sound {
+			cfg.Format.Channels, cfg.Format.Rate = 0, 0
+		}
+		b := matroska.NewBuffer(1 << 20)
+		r, err := Start(t.Context(), b, cfg, nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = r.Capture(0, paint); err != nil {
+			t.Fatal(err)
+		}
+		if err = r.Stop(time.Second); err != nil {
+			t.Fatal(err)
+		}
+		if st := wait(t, r); st.Err != nil || st.SilentSamples != int64(cfg.Format.Rate) {
+			t.Fatal(st)
+		}
+		m := checkMovie(t, b)
+		if m.Samples() != int64(cfg.Format.Rate) {
+			t.Fatal(m.Samples())
+		}
+		if sound {
+			data := make([]int16, 96000)
+			if _, err = m.ReadPCM(data, 0); err != nil || slices.ContainsFunc(data, func(n int16) bool { return n != 0 }) {
+				t.Fatal(err, "unexpected audio")
+			}
+		}
+	}
+}
+
+type shortFile struct{ *matroska.Buffer }
+
+func (s shortFile) Write(p []byte) (int, error) { return 0, io.ErrShortWrite }
+func TestDeviceWriteError(t *testing.T) {
+	a := &tone{}
+	r, err := Start(t.Context(), shortFile{matroska.NewBuffer(512)}, preset(), a, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st := wait(t, r); !errors.Is(st.Err, io.ErrShortWrite) || !a.stopped.Load() {
+		t.Fatal(st)
+	}
+}

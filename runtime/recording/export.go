@@ -10,7 +10,9 @@ import (
 	"fmt"
 	"image"
 	"image/png"
+	"io"
 	"os"
+	"time"
 
 	"strconv"
 
@@ -18,6 +20,12 @@ import (
 	"aego/format/capture"
 	"aego/vfs/osfs"
 )
+
+func StartFile(ctx context.Context, dest string, cfg capture.Config, feed AudioFeed, now time.Duration) (*Live, error) {
+	return start(ctx, func(ctx context.Context, encode func(io.WriteSeeker) error) error {
+		return osfs.PublishFile(ctx, dest, func(f *os.File) error { return encode(f) })
+	}, cfg, feed, now)
+}
 
 func SavePNG(ctx context.Context, dest string, picture image.Image) error {
 	if picture == nil || picture.Bounds().Empty() {

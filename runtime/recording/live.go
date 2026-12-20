@@ -1,0 +1,356 @@
+package recording
+
+import (
+	"context"
+	"errors"
+	"image"
+	"io"
+	"math"
+	"sync/atomic"
+	"time"
+
+	media "aego/core/mediatime"
+	"aego/format/capture"
+	"aego/format/matroska"
+)
+
+var (
+	ErrEmpty   = errors.New("recording: stopped before the first picture")
+	ErrStopped = errors.New("recording: stopped")
+	ErrClock   = errors.New("recording: non-monotonic capture time")
+)
+
+// AudioFeed provides stereo output after all user gains, once per audio interval.
+type AudioFeed interface {
+	SampleRate() int
+	Discard(int64)
+	Read([]float32) int
+	Stop()
+}
+
+type Status struct {
+	Duration                              time.Duration
+	Frames, Dropped, SilentSamples, Bytes int64
+	Queued, Peak                          int
+	Paused, Stopping, Done                bool
+	Err                                   error
+}
+
+type packet struct {
+	img   *image.RGBA
+	pts   int64
+	pcm   []int16
+	first int64
+}
+
+// Live accepts commands from the render thread. Only Cancel and Done may be used from other threads.
+type Live struct {
+	ctx                      context.Context
+	cancel                   context.CancelFunc
+	plan                     capture.Plan
+	input                    AudioFeed
+	now, timePaused, started time.Duration
+	paused, closing          bool
+	count, peak              int
+	lastPTS                  int64
+	next                     int64
+	missing, skipped         int64
+	queue                    chan packet
+	pictures                 chan *image.RGBA
+	buffers                  chan []int16
+	scratch                  []float32
+	samples, wall            int64
+	finished                 chan struct{}
+	written, size            atomic.Int64
+	final                    error
+}
+
+type destination func(context.Context, func(io.WriteSeeker) error) error
+
+// Start writes to caller-owned staging storage. The caller must discard it on failure or cancellation.
+func Start(ctx context.Context, dst io.WriteSeeker, cfg capture.Config, feed AudioFeed, now time.Duration) (*Live, error) {
+	if dst == nil {
+		return nil, capture.ErrFormat
+	}
+	return start(ctx, func(_ context.Context, encode func(io.WriteSeeker) error) error { return encode(dst) }, cfg, feed, now)
+}
+
+const audioBlock = 2048
+const audioBuffers = 32
+const frameBuffers = 3
+
+func start(ctx context.Context, dst destination, cfg capture.Config, feed AudioFeed, now time.Duration) (*Live, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	p, err := capture.NewPlan(cfg)
+	if err != nil {
+		return nil, err
+	}
+	f := cfg.Format
+	if now < 0 || now > time.Duration(math.MaxInt64)-24*time.Hour || cfg.In != 0 || f.Channels == 1 || feed != nil && (f.Channels != 2 || feed.SampleRate() != f.Rate) {
+		return nil, capture.ErrFormat
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	r := &Live{ctx: ctx, cancel: cancel, plan: p, input: feed, started: now, now: now, lastPTS: -1, finished: make(chan struct{}),
+		queue: make(chan packet, audioBuffers+frameBuffers), pictures: make(chan *image.RGBA, frameBuffers)}
+	for range frameBuffers {
+		r.pictures <- image.NewRGBA(image.Rect(0, 0, f.Width, f.Height))
+	}
+	if feed != nil {
+		r.scratch = make([]float32, 2*audioBlock)
+		r.buffers = make(chan []int16, audioBuffers)
+		for range audioBuffers {
+			r.buffers <- make([]int16, 2*audioBlock)
+		}
+	}
+	go func() {
+		defer close(r.finished)
+		defer cancel()
+		r.final = dst(ctx, r.encode)
+		if r.input != nil {
+			r.input.Stop()
+		}
+	}()
+	return r, nil
+}
+
+func (r *Live) Done() <-chan struct{} { return r.finished }
+func (r *Live) Cancel()               { r.cancel() }
+
+func (r *Live) duration() time.Duration {
+	return min(r.now-r.started-r.timePaused, time.Duration(r.plan.DurationNS()))
+}
+
+func (r *Live) Status() Status {
+	st := Status{Duration: r.duration(), Paused: r.paused, Stopping: r.closing, Frames: r.written.Load(), Bytes: r.size.Load(), Queued: len(r.queue), Peak: r.peak, Dropped: r.skipped, SilentSamples: r.missing}
+	select {
+	case <-r.finished:
+		st.Done = true
+		st.Err = r.final
+		st.Bytes = r.size.Load()
+		st.Frames = r.written.Load()
+	default:
+	}
+	return st
+}
+
+func (r *Live) enqueue(b packet) {
+	r.queue <- b
+	r.peak = max(r.peak, len(r.queue))
+}
+
+func (r *Live) tick(now time.Duration) error {
+	if r.closing {
+		return ErrStopped
+	}
+	if err := r.ctx.Err(); err != nil {
+		return err
+	}
+	if now < r.now || now-r.now > 24*time.Hour {
+		return ErrClock
+	}
+	if r.paused {
+		r.timePaused += now - r.now
+	}
+	r.now = now
+	r.sound()
+	if r.duration() >= time.Duration(r.plan.DurationNS()) {
+		r.end()
+		return ErrStopped
+	}
+	return nil
+}
+
+func (r *Live) Pause(now time.Duration, paused bool) error {
+	if err := r.tick(now); err != nil {
+		return err
+	}
+	r.paused = paused
+	return nil
+}
+
+func (r *Live) end() {
+	r.closing = true
+	close(r.queue)
+}
+
+func (r *Live) Stop(now time.Duration) error {
+	if r.closing {
+		return nil
+	}
+	if err := r.tick(now); err != nil {
+		if err == ErrStopped {
+			return nil
+		}
+		return err
+	}
+	r.end()
+	return nil
+}
+
+// Capture calls draw only for a scheduled frame with a free buffer. The destination size is fixed until Stop.
+func (r *Live) Capture(now time.Duration, draw func(*image.RGBA) error) error {
+	if draw == nil {
+		return capture.ErrFormat
+	}
+	if err := r.tick(now); err != nil {
+		return err
+	}
+	if r.paused {
+		return nil
+	}
+	elapsed := int64(r.duration())
+	if elapsed < r.next {
+		return nil
+	}
+	cfg := r.plan.Config()
+	k, _ := media.Rescale(elapsed, int64(cfg.FPS.Num), 1e9*int64(cfg.FPS.Den))
+	at := func(n int64) int64 {
+		v, _ := media.Rescale(n, 1e9*int64(cfg.FPS.Den), int64(cfg.FPS.Num))
+		return v
+	}
+	if at(k) > elapsed {
+		k--
+	}
+	if int(k) < r.count {
+		return nil
+	}
+	r.skipped += k - int64(r.count)
+	r.count = int(k) + 1
+	r.next = at(k + 1)
+	select {
+	case picture := <-r.pictures:
+		if err := draw(picture); err != nil {
+			r.pictures <- picture
+			r.Cancel()
+			return err
+		}
+		pts := at(k)
+		if r.lastPTS < 0 {
+			pts = 0
+		}
+		r.lastPTS = pts
+		r.enqueue(packet{img: picture, pts: pts})
+	default:
+		r.skipped++
+	}
+	return nil
+}
+
+func (r *Live) sound() {
+	rate := r.plan.Config().Format.Rate
+	if rate == 0 {
+		return
+	}
+	total, _ := media.Rescale(int64(r.duration()), int64(rate), 1e9)
+	wall, _ := media.Rescale(int64(r.now-r.started), int64(rate), 1e9)
+	count := total - r.samples
+	if r.paused {
+		count = wall - r.wall
+	}
+	r.wall = wall
+	if r.input == nil {
+		r.missing += total - r.samples
+		r.samples = total
+		return
+	}
+	if count > audioBuffers*audioBlock {
+		// Limit work on the render thread, including a long sleep or paused interval.
+		r.input.Discard(count - audioBuffers*audioBlock)
+		if !r.paused {
+			r.samples += count - audioBuffers*audioBlock
+			r.missing += count - audioBuffers*audioBlock
+		}
+		count = audioBuffers * audioBlock
+	}
+	for count > 0 {
+		n := min(count, audioBlock)
+		p := r.scratch[:2*n]
+		lost := r.input.Read(p)
+		if !r.paused {
+			select {
+			case b := <-r.buffers:
+				for i, s := range p {
+					if math.IsNaN(float64(s)) {
+						s = 0
+					}
+					b[i] = int16(math.Round(float64(min(max(s, -1), 1)) * 32767))
+				}
+				r.enqueue(packet{pcm: b[:2*n], first: r.samples})
+				r.missing += int64(lost)
+			default:
+				r.missing += n
+			}
+			r.samples += n
+		}
+		count -= n
+	}
+}
+
+func (r *Live) encode(dst io.WriteSeeker) error {
+	f := r.plan.Config().Format
+	w, err := matroska.NewWriter(dst, f)
+	if err != nil {
+		return err
+	}
+	var next int64
+	var silence [2 * audioBlock]int16
+	fill := func(to int64) error {
+		for next < to {
+			if err := r.ctx.Err(); err != nil {
+				return err
+			}
+			n := min(to-next, audioBlock)
+			if err := w.Audio(silence[:n*2]); err != nil {
+				return err
+			}
+			next += n
+		}
+		return nil
+	}
+	updateSize := func() {
+		if pos, err := dst.Seek(0, io.SeekCurrent); err == nil {
+			r.size.Store(pos)
+		}
+	}
+	for {
+		select {
+		case <-r.ctx.Done():
+			return r.ctx.Err()
+		case b, ok := <-r.queue:
+			if !ok {
+				if r.written.Load() == 0 || r.duration() == 0 {
+					return ErrEmpty
+				}
+				if err = fill(r.samples); err != nil {
+					return err
+				}
+				if err = w.Close(max(int64(r.duration()), r.lastPTS+1)); err != nil {
+					return err
+				}
+				updateSize()
+				return r.ctx.Err()
+			}
+			if b.img != nil {
+				err = w.Frame(b.pts, b.img)
+				r.pictures <- b.img
+				if err != nil {
+					return err
+				}
+				r.written.Add(1)
+			} else {
+				if err = fill(b.first); err != nil {
+					return err
+				}
+				err = w.Audio(b.pcm)
+				next += int64(len(b.pcm) / 2)
+				r.buffers <- b.pcm[:cap(b.pcm)]
+				if err != nil {
+					return err
+				}
+			}
+			updateSize()
+		}
+	}
+}
