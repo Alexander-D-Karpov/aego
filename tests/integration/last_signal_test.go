@@ -11,11 +11,14 @@ import (
 	"aego/contracts/persistence"
 	"aego/contracts/physics2d"
 	"aego/core/mathx"
+	media "aego/core/mediatime"
 	"aego/engine"
 	"aego/format/aetext"
 	"aego/format/dialogue"
+	"aego/format/sequence"
 	"aego/modules/gameui"
 	actions "aego/modules/input"
+	"aego/modules/narrative"
 	"aego/modules/savegame"
 	"aego/modules/tiles"
 	"aego/platform"
@@ -197,6 +200,7 @@ func (f *interruptedYard) Open(path string) (vfs.File, error) {
 }
 
 func TestDialogueLastSignalPanel(t *testing.T) {
+	t.Run("boundaries", func(t *testing.T) { runRelayPanel(t, "boundaries") })
 	t.Run("retry", func(t *testing.T) { runRelayPanel(t, "retry") })
 	t.Run("retryAfterLoad", func(t *testing.T) { runRelayPanel(t, "retryAfterLoad") })
 	t.Run("stopEarly", func(t *testing.T) { runRelayPanel(t, "stopEarly") })
@@ -462,7 +466,117 @@ func runRelayPanel(t *testing.T, mode string) {
 	if gateOpen() {
 		t.Fatal("gate opened before marker")
 	}
-	if mode == "retry" || mode == "retryAfterLoad" {
+	if mode == "boundaries" {
+		read := func() (scene.NodeHandle, int64, sequence.State) {
+			t.Helper()
+			h := app.Scene.Find(app.Scene.Root(), "Receiver")
+			inst, ok := app.Scripts.InstanceOf(h, "signal.radio.Receiver")
+			if !ok {
+				t.Fatal("receiver disconnected")
+			}
+			run, ok := app.Scripts.Field(inst, "film")
+			if !ok || run.Int() <= 0 {
+				t.Fatal("missing film")
+			}
+			cur, ok := narrative.Of(app.Engine.MainWorld()).SequenceState(h, run.Int())
+			if !ok {
+				t.Fatal("missing run", run.Int())
+			}
+			return h, run.Int(), cur
+		}
+		checkpoint := func() {
+			t.Helper()
+			const slot = "boundary"
+			_, _, cur := read()
+			svc := savegame.Of(app.Engine.MainWorld())
+			doc, err := svc.Capture(slot)
+			if err != nil {
+				t.Fatal(cur, err)
+			}
+			if err := st.Write(slot, save.Encode(doc), nil); err != nil {
+				t.Fatal(err)
+			}
+			old := app.Scene
+			if err := svc.Load(slot); err != nil {
+				t.Fatal(err)
+			}
+			svc.Flush()
+			for range 60 {
+				step()
+				if app.Scene != old {
+					_, _, now := read()
+					if now.Identity != cur.Identity || now.Revision != cur.Revision || now.Cursor < cur.Cursor || now.Cursor > cur.Cursor+media.Second/60 || now.Next < cur.Next {
+						t.Fatalf("restore: %+v -> %+v", cur, now)
+					}
+					return
+				}
+			}
+			t.Fatal("boundary load never committed", cur)
+		}
+		seek := func(tick media.Tick, phase sequence.Phase) {
+			t.Helper()
+			for range 600 {
+				_, _, cur := read()
+				if cur.Cursor == tick && cur.Phase == phase {
+					return
+				}
+				if cur.Cursor > tick {
+					t.Fatalf("passed %d/%s: %+v", tick, phase, cur)
+				}
+				step()
+			}
+			_, _, cur := read()
+			t.Fatalf("stalled before %d/%s: %+v", tick, phase, cur)
+		}
+		const frame = media.Second / 60
+		seek(2*media.Second-frame, sequence.Playing)
+		checkSeal(true)
+		if gateOpen() {
+			t.Fatal("opened early")
+		}
+		seek(2*media.Second, sequence.Playing)
+		if !gateOpen() {
+			t.Fatal("missing gate command")
+		}
+		checkSeal(false)
+		checkpoint()
+		seek(6*media.Second-frame, sequence.Playing)
+		verify("coins", 7)
+		verify("rewardCount", 0)
+		seek(6*media.Second, sequence.Playing)
+		verify("coins", 12)
+		verify("rewardCount", 1)
+		checkpoint()
+		seek(7*media.Second, sequence.Waiting)
+		verify("rewardCount", 1)
+		checkpoint()
+		for range 240 {
+			if x, ok := savegame.Of(app.Engine.MainWorld()).Global("arrivals"); ok && x.Int > 0 {
+				break
+			}
+			step()
+		}
+		verify("arrivals", 1)
+		if _, _, cur := read(); cur.Cursor >= 8*media.Second {
+			t.Fatal("arrival delayed until end", cur)
+		}
+		checkpoint()
+		seek(8*media.Second-frame, sequence.Playing)
+		h, run, _ := read()
+		service := narrative.Of(app.Engine.MainWorld())
+		for range 2 {
+			if !service.ControlSequence(h, run, 0, "skip", "") {
+				t.Fatal("skip rejected at last frame")
+			}
+		}
+		step()
+		if _, _, cur := read(); cur.Phase != sequence.Completed || cur.Cursor != 8*media.Second {
+			t.Fatal(cur)
+		}
+		if service.ControlSequence(h, run, 0, "skip", "") {
+			t.Fatal("accepted skip after completion")
+		}
+	} else if mode == "retry" || mode == "retryAfterLoad" {
 		yard, ok := app.Pipeline.Lookup("scenes/yard.aescene")
 		if !ok {
 			t.Fatal("missing yard")
