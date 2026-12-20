@@ -18,6 +18,52 @@ import (
 	"aego/save"
 )
 
+func TestDialogueRelayRoutePayloads(t *testing.T) {
+	data, err := os.ReadFile("../../examples/last-signal/assets/relays.aedialogue")
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, err := dialogue.Parse(data, "relays")
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := doc.Graph()
+	trial := dialogue.Trial{Entry: "relay", Globals: []aetext.Field{
+		{Name: "status", Value: aetext.String("Active")},
+		{Name: "relayMask", Value: aetext.Int(1)},
+	}}
+	report, err := g.Explore([]dialogue.Trial{trial}, 29, 128)
+	if err != nil || report.Truncated || report.DeadEnd != nil {
+		t.Fatal(report, err)
+	}
+	found := false
+	for _, r := range report.Finals {
+		if r.Result != "powered" {
+			continue
+		}
+		if len(r.Steps) != 1 || r.Steps[0].Payload != "\"relayB\"" {
+			t.Fatal(r)
+		}
+		run, n, err := g.Replay(trial, r.Steps)
+		if err != nil || n != 1 || run.Result() != "powered" {
+			t.Fatal(n, err)
+		}
+		r.Steps[0].Event = "other"
+		if _, n, err := g.Replay(trial, r.Steps); err == nil || n != 0 {
+			t.Fatal("event mismatch", n, err)
+		}
+		r.Steps[0].Event = "relay"
+		r.Steps[0].Payload = "\"relayC\""
+		if run, n, err := g.Replay(trial, r.Steps); err == nil || n != 0 || run.Node() != "panel" {
+			t.Fatal("payload mismatch", n, err)
+		}
+		found = true
+	}
+	if !found {
+		t.Fatal(report)
+	}
+}
+
 func TestDialogueLastSignalOutcomes(t *testing.T) {
 	raw, err := os.ReadFile("../../examples/last-signal/assets/relays.aedialogue")
 	if err != nil {

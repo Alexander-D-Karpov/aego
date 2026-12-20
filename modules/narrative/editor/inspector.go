@@ -16,6 +16,7 @@ import (
 
 type sidebarState struct {
 	debug          routeDebug
+	payload        aetext.Value
 	declarations   declarationForm
 	offset, height float32
 	scroll         widgets.ScrollState

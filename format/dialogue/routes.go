@@ -14,6 +14,7 @@ import (
 // RouteStep addresses a wait and its outgoing edge by stable ID. A timeout advances to the last tick.
 type RouteStep struct {
 	Node, Edge, Option string
+	Event, Payload     string
 }
 
 type Trial struct {
@@ -80,8 +81,29 @@ func (r *Run) Routes() []RouteStep {
 	var steps []RouteStep
 	push := func(e edge, id string) { steps = append(steps, RouteStep{Node: n.id, Edge: e.id, Option: id}) }
 	switch r.Phase() {
-	case Line, Wait:
+	case Line:
 		push(n.next, "")
+	case Wait:
+		if n.sample < 0 {
+			push(n.next, "")
+			steps[0].Event = n.operation
+			break
+		}
+		v := &r.graph.variables[n.sample]
+		offer := func(val aetext.Value) {
+			steps = append(steps, RouteStep{Node: n.id, Edge: n.next.id, Event: n.operation, Payload: aetext.FormatValue(val)})
+		}
+		switch v.kind {
+		case "enum":
+			for _, s := range v.choices {
+				offer(aetext.String(s))
+			}
+		case "bool":
+			offer(aetext.Bool(false))
+			offer(aetext.Bool(true))
+		default:
+			offer(v.initial)
+		}
 	case Command:
 		push(n.next, "")
 		push(n.failed, "")
@@ -105,10 +127,20 @@ func (r *Run) Routes() []RouteStep {
 }
 
 func (r *Run) replay(step RouteStep) error {
+	n := &r.graph.nodes[r.at]
+	if r.Phase() == Wait && n.sample >= 0 && step.Node == n.id && step.Edge == n.next.id && step.Event == n.operation && step.Option == "" {
+		if len(step.Payload) > MaxString*6+2 {
+			return fmt.Errorf("at %q: oversized payload", n.id)
+		}
+		value, err := aetext.ParseValue([]byte(step.Payload), n.id)
+		if err != nil {
+			return fmt.Errorf("at %q: %w", n.id, err)
+		}
+		return r.Deliver(r.Ticket(), step.Event, value)
+	}
 	if r.Done() || step.Node != r.Node() || !slices.Contains(r.Routes(), step) {
 		return fmt.Errorf("at node %q, missing transition %q from %q for answer %q", r.Node(), step.Edge, step.Node, step.Option)
 	}
-	n := &r.graph.nodes[r.at]
 	t := r.Ticket()
 	if step.Edge == n.timeout.id || r.Phase() == Wait && n.operation == "" {
 		r.state.Remaining = 1
@@ -122,9 +154,6 @@ func (r *Run) replay(step RouteStep) error {
 	case Command:
 		return r.Resolve(t, step.Edge == n.next.id)
 	case Wait:
-		if n.sample >= 0 {
-			return r.Deliver(t, r.Event(), r.graph.variables[n.sample].initial)
-		}
 		return r.Signal(t, r.Event())
 	}
 	return ErrStale
@@ -233,7 +262,7 @@ func (g *Graph) Explore(trials []Trial, seed uint64, budget int) (Report, error)
 			out.Truncated = true
 			return
 		}
-		memory += a.run.Size() + len(a.route.Steps)*48 + len(a.run.facts.(*sandbox).Fields)*160
+		memory += a.run.Size() + len(a.route.Steps)*80 + len(a.run.facts.(*sandbox).Fields)*160
 		if memory > 32<<20 {
 			out.Truncated = true
 			return

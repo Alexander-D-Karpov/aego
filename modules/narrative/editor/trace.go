@@ -72,11 +72,11 @@ func (v *graphView) tracePanel(c *column) {
 	s := &visits[d.at]
 	c.title(fmt.Sprintf("%d / %d  ·  %s  ·  %s", d.at+1, len(visits), s.Kind, s.Node))
 	a, b := halves(c.row())
-	if widgets.ButtonRect(c.ui, c.ui.ID("prevNode"), a, i18n.Tr("editor.dialogue.prev_node", "← Node")) {
+	if d.at > 0 && widgets.ButtonRect(c.ui, c.ui.ID("prevNode"), a, i18n.Tr("editor.dialogue.prev_node", "← Node")) {
 		v.showVisit(d.at - 1)
 		return
 	}
-	if widgets.ButtonRect(c.ui, c.ui.ID("nextNode"), b, i18n.Tr("editor.dialogue.next_node", "Node →")) {
+	if d.at+1 < len(visits) && widgets.ButtonRect(c.ui, c.ui.ID("nextNode"), b, i18n.Tr("editor.dialogue.next_node", "Node →")) {
 		v.showVisit(d.at + 1)
 		return
 	}
@@ -121,10 +121,10 @@ func (v *graphView) tracePanel(c *column) {
 	for i := max(0, d.at-3); i < min(len(visits), d.at+6); i++ {
 		prefix := "   "
 		if i == d.at {
-			prefix = "▶ "
+			prefix = "> "
 		}
 		if d.breaks[visits[i].Node] {
-			prefix += "● "
+			prefix += "* "
 		}
 		if c.button(fmt.Sprintf("goVisit:%d", i), fmt.Sprintf("%s%d · %s", prefix, i+1, visits[i].Node)) {
 			v.showVisit(i)
@@ -168,7 +168,7 @@ func (v *graphView) liveRoute(c *column) bool {
 		v.focusCard(x.State.Node)
 	}
 	if x.Wait != "" {
-		c.title("⏸ " + x.Wait)
+		c.title("|| " + x.Wait)
 	}
 	if x.State.Remaining > 0 {
 		c.title(fmt.Sprintf("%d %s", x.State.Remaining, i18n.Tr("editor.dialogue.ticks", "ticks left")))
@@ -181,7 +181,7 @@ func (v *graphView) liveRoute(c *column) bool {
 		c.title(label)
 	}
 	for _, f := range x.State.Stack {
-		c.title("↳ " + f.Call)
+		c.title("→ " + f.Call)
 	}
 	for _, f := range variables(v.parsed) {
 		name := stringValue(f, "name")

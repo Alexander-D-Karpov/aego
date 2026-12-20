@@ -61,7 +61,7 @@ func (v *graphView) testPanel(c *column) {
 		}
 		state := r.Snapshot()
 		if event := r.Event(); event != "" {
-			c.title("⏸ " + event)
+			c.title("|| " + event)
 		}
 		if state.Remaining > 0 {
 			c.title(fmt.Sprintf("%d %s", state.Remaining, i18n.Tr("editor.dialogue.ticks", "ticks left")))
@@ -84,9 +84,9 @@ func (v *graphView) testPanel(c *column) {
 			c.title(i18n.Tr("editor.dialogue.mock", "Choose a simulated outcome"))
 		}
 		if result := r.Result(); result != "" {
-			c.title("✓ " + result)
+			c.title("→ " + result)
 		}
-		for _, step := range r.Routes() {
+		for routeIndex, step := range r.Routes() {
 			name := step.Edge
 			if step.Option != "" {
 				name = step.Option
@@ -99,7 +99,11 @@ func (v *graphView) testPanel(c *column) {
 					}
 				}
 			}
-			if c.button("take:"+step.Edge, name) {
+			if step.Payload != "" {
+				v.editSample(c, r, &step)
+				name = step.Event + " " + step.Payload
+			}
+			if c.button(fmt.Sprintf("take:%s:%d", step.Edge, routeIndex), name) {
 				prev := len(p.debug.log.Visits)
 				p.path = append(p.path[:p.at], step)
 				v.replayTrial(p.path)
@@ -117,7 +121,7 @@ func (v *graphView) testPanel(c *column) {
 			return
 		}
 		for _, f := range state.Stack {
-			c.title("↳ " + f.Call)
+			c.title("→ " + f.Call)
 		}
 		for _, field := range variables(v.parsed) {
 			name := stringValue(field, "name")
@@ -127,7 +131,7 @@ func (v *graphView) testPanel(c *column) {
 		}
 		c.title(fmt.Sprintf("%s · %d", i18n.Tr("editor.dialogue.visited", "Visited"), len(state.Visited)))
 		for _, s := range p.path[max(0, p.at-12):p.at] {
-			c.title(s.Node + " → " + s.Edge)
+			c.title(s.Node + " → " + s.Edge + " " + s.Payload)
 		}
 	}
 	if v.selected != "" {
@@ -147,7 +151,7 @@ func (v *graphView) testPanel(c *column) {
 			c.title(i18n.Tr("editor.dialogue.limited", "Search limit reached"))
 		}
 		for i, route := range report.Finals {
-			if c.button(fmt.Sprintf("route:%d", i), "▶ "+route.Result) {
+			if c.button(fmt.Sprintf("route:%d", i), "→ "+route.Result) {
 				v.recordTrial(route.Steps)
 			}
 		}
@@ -161,6 +165,32 @@ func (v *graphView) testPanel(c *column) {
 		for _, cond := range report.Conditions {
 			c.title(cond)
 		}
+	}
+}
+
+func (v *graphView) editSample(c *column, r *dialogue.Run, step *dialogue.RouteStep) {
+	node := v.parsed.Blocks[v.index[r.Node()]]
+	name := stringValue(node, "receive")
+	for _, field := range variables(v.parsed) {
+		if stringValue(field, "name") != name {
+			continue
+		}
+		switch stringValue(field, "type") {
+		case "bool", "enum":
+			return
+		}
+		p := &v.panel
+		if p.payload.Kind == aetext.VInvalid {
+			p.payload, _ = field.Field("default")
+		}
+		c.title(name)
+		if value, changed, err := scalar(c, "payload:"+name, field, p.payload); err != nil {
+			v.editErr = err
+		} else if changed {
+			p.payload = value
+		}
+		step.Payload = aetext.FormatValue(p.payload)
+		return
 	}
 }
 
@@ -181,6 +211,7 @@ func (v *graphView) replayTrial(path []dialogue.RouteStep) {
 	}
 	run, at, log, err := v.graph.Inspect(scenario, path)
 	v.panel.debug.log = log
+	v.panel.payload = aetext.Value{}
 	v.panel.debug.inside = false
 	v.panel.at = at
 	v.preview = run

@@ -9,7 +9,7 @@ import (
 func TestInspectDecisionsAndFrames(t *testing.T) {
 	g := program(t, exchange)
 	trial := Trial{Entry: "main"}
-	steps := []RouteStep{{Node: "ask", Edge: "pay", Option: "buy"}, {Node: "confirm", Edge: "e7"}, {Node: "timer", Edge: "e12"}}
+	steps := []RouteStep{{Node: "ask", Edge: "pay", Option: "buy"}, {Node: "confirm", Edge: "e7", Event: "debit"}, {Node: "timer", Edge: "e12"}}
 	r, n, p, err := g.Inspect(trial, steps)
 	if err != nil || r.trace != nil || p.Truncated || n != 3 || r.Result() != "done" {
 		t.Fatal(n, p, err)
