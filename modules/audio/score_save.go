@@ -109,6 +109,9 @@ func (musicSection) Save(w *engine.World, out *save.Writer) error {
 }
 
 func readMusic(n *aetext.Node) (*musicState, error) {
+	if n != nil && len(n.Fields) == 0 && len(n.Blocks) == 0 {
+		return nil, nil
+	}
 	invalid := errors.New("audio: invalid score save")
 	if n == nil || len(n.Fields) != 6 || len(n.Blocks) > maxStems {
 		return nil, invalid

@@ -260,3 +260,28 @@ func TestScoreSaveRewindResume(t *testing.T) {
 		t.Fatal("negative phase accepted")
 	}
 }
+
+func TestScoreEmptySectionRoundTrip(t *testing.T) {
+	s, mx, _, _ := stereoFixture(t)
+	s.world.SetService(ServiceID, s)
+	sec := musicSection{}
+	n := &aetext.Node{}
+	if err := sec.Save(s.world, save.NewWriter(n, nil)); err != nil {
+		t.Fatal(err)
+	}
+	slot, err := save.Decode(save.Encode(&save.Doc{Sections: []save.Section{{ID: "audio.score", Version: 1, Node: n}}}), "slot")
+	if err != nil {
+		t.Fatal(err)
+	}
+	n = slot.Sections[0].Node
+	if err := sec.ValidateSaved(n); err != nil {
+		t.Fatal(err)
+	}
+	if err := sec.Load(s.world, save.NewReader(n, nil)); err != nil || mx.Active() != 0 {
+		t.Fatal(err)
+	}
+	n.SetField("phase", aetext.Int(0))
+	if err := sec.ValidateSaved(n); err == nil {
+		t.Fatal("partial section accepted")
+	}
+}
