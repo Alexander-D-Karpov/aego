@@ -1,6 +1,7 @@
 package sequence
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"slices"
@@ -11,6 +12,47 @@ import (
 	media "aego/core/mediatime"
 	"aego/format/aetext"
 )
+
+func WriteWindow(n *aetext.Node, w Window) {
+	set := func(name string, value, def int64) {
+		if value != def {
+			n.SetField(name, aetext.Int(value))
+		} else {
+			n.RemoveField(name)
+		}
+	}
+	set("start", int64(w.Start), -1)
+	set("end", int64(w.End), -1)
+	set("in", int64(w.In), 0)
+	set("speed", int64(w.Speed.Num), 1)
+	set("den", int64(w.Speed.Den), 1)
+	set("phase", int64(w.Phase), 0)
+	set("loop", int64(w.Loop), 0)
+}
+
+var ErrFadeCut = errors.New("sequence: cut lies inside a fade")
+
+// SplitClip edits the left clip and returns its right half after validating both windows.
+func SplitClip(b *aetext.Node, at media.Tick, id string) (*aetext.Node, error) {
+	c, err := ReadClip(b)
+	if err != nil {
+		return nil, err
+	}
+	left, right, err := c.Window.Split(at)
+	if err != nil {
+		return nil, err
+	}
+	if left.End-left.Start < c.FadeIn || right.End-right.Start < c.FadeOut {
+		return nil, ErrFadeCut
+	}
+	other := b.Clone()
+	other.Attrs = []aetext.Field{{Name: "id", Value: aetext.String(id)}}
+	WriteWindow(b, left)
+	WriteWindow(other, right)
+	b.RemoveField("fadeOut")
+	other.RemoveField("fadeIn")
+	return other, nil
+}
 
 type Source interface {
 	Sequence(ids.AssetID) ([]byte, bool)

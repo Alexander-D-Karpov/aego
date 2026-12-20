@@ -303,7 +303,7 @@ func (v *videoView) insert(t *timeline, rev uint64, laneID string, at media.Tick
 			return err
 		}
 		clip := &aetext.Node{Head: "clip", Attrs: identity("Video_" + fresh()[:8])}
-		writeWindow(clip, sequence.Window{Start: at, End: at + media.Tick(duration), Speed: media.Rate{Num: 1, Den: 1}})
+		sequence.WriteWindow(clip, sequence.Window{Start: at, End: at + media.Tick(duration), Speed: media.Rate{Num: 1, Den: 1}})
 		clip.SetField("asset", aetext.AssetRef(v.doc.Asset.String()))
 		track.Blocks = append(track.Blocks, clip)
 		_, err := sequence.Parse(aetext.Write(n), t.doc.Path)

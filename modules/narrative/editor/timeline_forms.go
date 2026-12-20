@@ -365,7 +365,7 @@ func (v *timeline) clipForm(l *lane, c *sequence.Clip, assetID ids.AssetID) {
 				}
 			}
 			b.Attrs = identity(s[0])
-			writeWindow(b, next)
+			sequence.WriteWindow(b, next)
 			b.SetField("fadeIn", aetext.Int(int64(fades[0])))
 			b.SetField("fadeOut", aetext.Int(int64(fades[1])))
 			if need != "" {

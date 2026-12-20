@@ -1,0 +1,200 @@
+package agent
+
+import (
+	"fmt"
+	"regexp"
+	"slices"
+
+	"aego/format/aetext"
+	"aego/format/dialogue"
+	"aego/format/sequence"
+	"aego/scene/mutate"
+)
+
+type storyEdit struct {
+	Op, ID, Parent, Source, Field, Value, Delta, At, NewID string
+}
+
+var storyField = regexp.MustCompile("^[a-zA-Z_][a-zA-Z_0-9]*$")
+
+func storyFind(root *aetext.Node, id string) (*aetext.Node, *aetext.Node, error) {
+	if id == "" {
+		return root, nil, nil
+	}
+	var node, parent *aetext.Node
+	count := 0
+	var visit func(*aetext.Node)
+	visit = func(n *aetext.Node) {
+		for _, b := range n.Blocks {
+			if storyID(b) == id {
+				node, parent = b, n
+				count++
+			}
+			visit(b)
+		}
+	}
+	visit(root)
+	if count != 1 {
+		return nil, nil, fmt.Errorf("expected one block with ID %q, found %d", id, count)
+	}
+	return node, parent, nil
+}
+
+func (e storyEdit) apply(root *aetext.Node) (mutate.Change, error) {
+	var change mutate.Change
+	target := e.ID
+	if e.Op == "insert" {
+		if e.ID != "" {
+			return change, fmt.Errorf("insert uses parent and source with its own ID")
+		}
+		target = e.Parent
+	} else if e.Parent != "" {
+		return change, fmt.Errorf("parent is only used for insert")
+	}
+	n, parent, err := storyFind(root, target)
+	if err != nil {
+		return change, err
+	}
+	for _, b := range []*aetext.Node{n, parent} {
+		if b == nil || b.Head != "track" {
+			continue
+		}
+		locked, _ := b.Field("locked")
+		if locked.Bool && !(b == n && e.Field == "locked" && (e.Op == "set" || e.Op == "remove")) {
+			return change, fmt.Errorf("track %s is locked", storyID(b))
+		}
+	}
+	change = mutate.Change{Op: e.Op, Node: target, Path: e.Field}
+	switch e.Op {
+	case "insert":
+		child, err := aetext.ParseLimited([]byte(e.Source), "insert", aetext.Limits{MaxDepth: 10, MaxItems: 32768})
+		if err != nil {
+			return change, err
+		}
+		if storyID(child) == "" || len(child.Blocks) > 0 && n != root {
+			return change, fmt.Errorf("insert requires a block ID and a valid nesting depth")
+		}
+		n.Blocks = append(n.Blocks, child)
+		change.Node = storyID(child)
+		change.Path = target
+		change.After = string(aetext.Write(child))
+	case "set", "remove":
+		if e.Field == "" && e.Op == "remove" {
+			if parent == nil {
+				return change, fmt.Errorf("cannot remove document root")
+			}
+			change.Before = string(aetext.Write(n))
+			index := slices.Index(parent.Blocks, n)
+			parent.Blocks = slices.Delete(parent.Blocks, index, index+1)
+			break
+		}
+		if !storyField.MatchString(e.Field) || e.Field == "id" {
+			return change, fmt.Errorf("invalid field %q", e.Field)
+		}
+		before, ok := n.Field(e.Field)
+		if ok {
+			change.Before = aetext.FormatValue(before)
+		}
+		if e.Op == "remove" {
+			if !n.RemoveField(e.Field) {
+				return change, fmt.Errorf("no field %q on %q", e.Field, target)
+			}
+			break
+		}
+		literal, err := storyLiteral(e.Value)
+		if err != nil {
+			return change, err
+		}
+		n.SetField(e.Field, literal)
+		change.After = aetext.FormatValue(literal)
+	case "move", "split":
+		if root.Head != "sequence" || n.Head != "clip" || parent == nil || parent.Head != "track" {
+			return change, fmt.Errorf("expected a sequence clip")
+		}
+		change.Before = string(aetext.Write(n))
+		if e.Op == "move" {
+			d, err := storyTick(e.Delta)
+			if err != nil {
+				return change, err
+			}
+			clip, err := sequence.ReadClip(n)
+			if err != nil {
+				return change, err
+			}
+			window, err := clip.Window.Move(d)
+			if err != nil {
+				return change, err
+			}
+			sequence.WriteWindow(n, window)
+			change.After = string(aetext.Write(n))
+		} else {
+			if e.NewID == "" {
+				return change, fmt.Errorf("split needs newId")
+			}
+			at, err := storyTick(e.At)
+			if err != nil {
+				return change, err
+			}
+			right, err := sequence.SplitClip(n, at, e.NewID)
+			if err != nil {
+				return change, err
+			}
+			index := slices.Index(parent.Blocks, n)
+			parent.Blocks = slices.Insert(parent.Blocks, index+1, right)
+			change.After = string(aetext.Write(n)) + string(aetext.Write(right))
+		}
+	default:
+		return change, fmt.Errorf("unknown story edit %q", e.Op)
+	}
+	return change, nil
+}
+
+func (s *Session) storyPatch(a Args) (*Output, error) {
+	ext, err := storyExtension(a)
+	if err != nil {
+		return nil, err
+	}
+	v, err := s.editing(a, ext)
+	if err != nil {
+		return nil, err
+	}
+	edits, err := parseChanges[storyEdit](a.Str("edits"))
+	if err != nil {
+		return nil, err
+	}
+	root, err := aetext.ParseLimited(v.data, v.Path, aetext.Limits{MaxItems: 1 << 20, MaxDepth: 12})
+	if err != nil {
+		return nil, err
+	}
+	out := &Output{Value: v}
+	size := 0
+	for i, e := range edits {
+		change, err := e.apply(root)
+		if err != nil {
+			return nil, fmt.Errorf("edit %d: %w", i+1, err)
+		}
+		size += len(change.Before) + len(change.After)
+		if size > 8<<20 {
+			return nil, fmt.Errorf("story diff exceeds 8 MiB")
+		}
+		out.Changes = append(out.Changes, change)
+	}
+	after := aetext.Write(root)
+	if ext == storyGraph {
+		if _, err = dialogue.Parse(after, v.Path); err != nil {
+			return nil, err
+		}
+	} else {
+		doc, err := sequence.Parse(after, v.Path)
+		if err != nil {
+			return nil, err
+		}
+		if _, err = s.linkStory(v, doc); err != nil {
+			return nil, err
+		}
+	}
+	if _, err = s.Pipeline.Preview(v.Path, after, s.sourceOverlay); err != nil {
+		return nil, err
+	}
+	return s.publishInterface(a, v, after, out)
+}

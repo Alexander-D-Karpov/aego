@@ -23,23 +23,6 @@ type copiedClip struct {
 	window sequence.Window
 }
 
-func writeWindow(n *aetext.Node, w sequence.Window) {
-	set := func(name string, value, def int64) {
-		if value != def {
-			n.SetField(name, aetext.Int(value))
-		} else {
-			n.RemoveField(name)
-		}
-	}
-	set("start", int64(w.Start), -1)
-	set("end", int64(w.End), -1)
-	set("in", int64(w.In), 0)
-	set("speed", int64(w.Speed.Num), 1)
-	set("den", int64(w.Speed.Den), 1)
-	set("phase", int64(w.Phase), 0)
-	set("loop", int64(w.Loop), 0)
-}
-
 func requireEditable(t *aetext.Node) error {
 	if enabled(t, "locked") {
 		return errors.New(i18n.Tr("editor.sequence.locked", "Track {track} is locked.", i18n.Str("track", attr(t))))
@@ -95,32 +78,26 @@ func (v *timeline) editClips(g clipGesture) error {
 				if g.kind == "delete" {
 					continue
 				}
-				c, err := sequence.ReadClip(b)
-				if err != nil {
-					return err
-				}
 				if g.kind == "split" {
-					left, right, err := c.Window.Split(g.base)
+					b2, err := sequence.SplitClip(b, g.base, fresh())
+					if errors.Is(err, sequence.ErrFadeCut) {
+						return errors.New(i18n.Tr("editor.sequence.split_fade", "Move the cut outside the fade."))
+					}
 					if err != nil {
 						return err
 					}
-					if left.End-left.Start < c.FadeIn || right.End-right.Start < c.FadeOut {
-						return errors.New(i18n.Tr("editor.sequence.split_fade", "Move the cut outside the fade."))
-					}
-					b2 := b.Clone()
-					b2.Attrs = identity(fresh())
-					writeWindow(b, left)
-					writeWindow(b2, right)
-					b.RemoveField("fadeOut")
-					b2.RemoveField("fadeIn")
 					clips = append(clips, b, b2)
 					continue
+				}
+				c, err := sequence.ReadClip(b)
+				if err != nil {
+					return err
 				}
 				w, err := shiftWindow(c.Window, g.kind, g.delta)
 				if err != nil {
 					return err
 				}
-				writeWindow(b, w)
+				sequence.WriteWindow(b, w)
 				clips = append(clips, b)
 			}
 			t.Blocks = clips
@@ -176,7 +153,7 @@ func (v *timeline) paste(at media.Tick) error {
 			focus = fresh()
 			selected[focus] = true
 			b.Attrs = identity(focus)
-			writeWindow(b, w)
+			sequence.WriteWindow(b, w)
 			t.Blocks = append(t.Blocks, b)
 		}
 		return nil

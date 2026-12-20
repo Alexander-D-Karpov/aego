@@ -33,12 +33,12 @@ func (b *Bridge) interfaceTarget(rel string) (documentTarget, error) {
 	return t, nil
 }
 
-func (b *Bridge) InterfaceSource(rel string) ([]byte, string, bool, error) {
+func (b *Bridge) InterfaceSource(rel string) ([]byte, string, bool, bool, error) {
 	t, err := b.interfaceTarget(rel)
 	if err != nil || t.asset == nil {
-		return nil, "", false, err
+		return nil, "", false, false, err
 	}
-	return bytes.Clone(t.asset.Binding.PreviewSource()), t.revision(), true, nil
+	return bytes.Clone(t.asset.Binding.PreviewSource()), t.revision(), true, t.asset.Dirty(), nil
 }
 
 func (b *Bridge) editInterface(rel, version string) (documentTarget, error) {

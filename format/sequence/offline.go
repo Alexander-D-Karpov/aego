@@ -103,6 +103,18 @@ func (p *Rehearsal) Global(key string) (aetext.Value, bool) { return p.values.Gl
 func (p *Rehearsal) State() State                           { return p.run.Snapshot() }
 
 func (p *Rehearsal) Seek(ctx context.Context, at media.Tick) ([]Signal, error) {
+	return p.runTo(ctx, at, false)
+}
+
+// Skip keeps the same request and choice policy as Seek, including nested pauses.
+func (p *Rehearsal) Skip(ctx context.Context) error {
+	_, err := p.runTo(ctx, p.program.Duration(), true)
+	return err
+}
+
+func (p *Rehearsal) Facts() map[string]aetext.Value { return maps.Clone(p.values) }
+
+func (p *Rehearsal) runTo(ctx context.Context, at media.Tick, skip bool) ([]Signal, error) {
 	if at < p.start.Cursor || at > p.program.Duration() {
 		return nil, ErrState
 	}
@@ -143,7 +155,13 @@ func (p *Rehearsal) Seek(ctx context.Context, at media.Tick) ([]Signal, error) {
 				return nil, ErrState
 			}
 		}
-		result, err := p.run.Advance(at - p.State().Cursor)
+		var result Result
+		var err error
+		if skip {
+			result, err = p.run.Skip()
+		} else {
+			result, err = p.run.Advance(at - p.State().Cursor)
+		}
 		if err != nil {
 			return nil, err
 		}

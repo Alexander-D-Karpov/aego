@@ -15,7 +15,7 @@ import (
 
 // InterfaceHost provides snapshots of open game screens and language tables on the editor thread.
 type InterfaceHost interface {
-	InterfaceSource(rel string) (data []byte, version string, open bool, err error)
+	InterfaceSource(rel string) (data []byte, version string, open, dirty bool, err error)
 	ApplyInterface(rel, version string, source []byte) error
 	SaveInterface(rel, version string) error
 }
@@ -25,6 +25,7 @@ type interfaceSource struct {
 	Asset    string `json:"asset"`
 	Origin   string `json:"origin"`
 	Revision string `json:"revision"`
+	Dirty    bool   `json:"dirty"`
 	version  string
 	data     []byte
 	id       ids.AssetID
@@ -43,7 +44,7 @@ func (s *Session) interfaceSource(name, ext string) (interfaceSource, error) {
 	v.Path, v.Asset, v.Origin, v.id = rel, id.String(), "disk", id
 	if host, ok := s.host.(InterfaceHost); ok {
 		var open bool
-		v.data, v.version, open, err = host.InterfaceSource(rel)
+		v.data, v.version, open, v.Dirty, err = host.InterfaceSource(rel)
 		if err != nil {
 			return v, err
 		}
@@ -107,8 +108,13 @@ func (s *Session) saveInterface(a Args) (*Output, error) {
 	rel := a.Str("file")
 	ext := path.Ext(rel)
 	if ext != ".aeui" && ext != ".aeloc" {
-		return nil, fmt.Errorf("expected .aeui or .aeloc path")
+		return nil, fmt.Errorf("expected a screen or translation document")
 	}
+	return s.saveInterfaceDocument(a, ext)
+}
+
+func (s *Session) saveInterfaceDocument(a Args, ext string) (*Output, error) {
+	rel := a.Str("file")
 	v, err := s.editing(a, ext)
 	if err != nil {
 		return nil, err
@@ -186,12 +192,12 @@ func (c *Command) ResultSchema() map[string]any {
 	str := map[string]any{"type": "string"}
 	list := map[string]any{"type": []string{"array", "null"}}
 	boolean := map[string]any{"type": "boolean"}
-	fields := map[string]any{"asset": str, "path": str, "origin": map[string]any{"enum": []string{"live", "disk"}}, "revision": str}
+	fields := map[string]any{"asset": str, "path": str, "dirty": boolean, "origin": map[string]any{"enum": []string{"live", "disk"}}, "revision": str}
 	var value any = map[string]any{"type": "object", "properties": fields, "required": []string{"asset", "path", "origin", "revision"}}
 	switch c.Name {
 	case "ui.list":
 		value = list
-	case "ui.create":
+	case "story.create", "ui.create":
 		value = map[string]any{"type": "object", "properties": map[string]any{"file": str, "source": str}}
 	case "ui.get":
 		fields["Root"], fields["Source"], fields["Palette"], fields["Elements"] = str, str, list, list
@@ -206,7 +212,11 @@ func (c *Command) ResultSchema() map[string]any {
 		fields["Text"] = str
 	case "locale.import":
 		fields["Diff"] = map[string]any{"type": "object"}
-	case "ui.patch", "locale.patch", "ui.save":
+	case "story.get":
+		fields["source"], fields["blocks"], fields["inputs"], fields["active"], fields["keys"] = str, list, map[string]any{"type": "object"}, list, list
+	case "story.route":
+		fields["dialogue"], fields["sequence"] = map[string]any{"type": "object"}, map[string]any{"type": "object"}
+	case "story.patch", "story.save", "ui.patch", "locale.patch", "ui.save":
 	default:
 		return nil
 	}
