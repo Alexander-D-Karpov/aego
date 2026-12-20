@@ -173,6 +173,9 @@ messages version=1 lang=en {
   msg "i18n.audio.room_predelay" {
     text="Pre-delay (s)"
   }
+  msg "i18n.audio.room_settings" {
+    text="Room response"
+  }
   msg "i18n.audio.room_size" {
     text="Room size"
   }

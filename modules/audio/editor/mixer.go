@@ -246,12 +246,21 @@ func (m *mixerPanel) snapshots(ui *core.Context, mod *audio.Module) {
 	if row.W < 260 {
 		return
 	}
-	names := []string{i18n.Tr("i18n.audio.snapshot_conversation", "Conversation"), i18n.Tr("i18n.audio.snapshot_room", "Indoors"), i18n.Tr("i18n.audio.snapshot_pause", "Pause")}
+	names := []widgets.IconOption{
+		{Icon: "mixer.voice", Label: i18n.Tr("i18n.audio.snapshot_conversation", "Conversation")},
+		{Icon: "mixer.room", Label: i18n.Tr("i18n.audio.snapshot_room", "Indoors")},
+		{Icon: "play.pause", Label: i18n.Tr("i18n.audio.snapshot_pause", "Pause")},
+	}
+	if row.W >= 480 && widgets.HasIcon(ui, "mixer.snapshot") {
+		widgets.IconIn(ui, mathx.Rect{X: row.X, Y: row.Y, W: row.H, H: row.H}, "mixer.snapshot", ui.Theme.TextDim)
+		row.X += row.H + 4
+		row.W -= row.H + 4
+	}
 	preset := []string{"conversation", "room", "pause"}
 	menu := row
 	menu.W = min(174, row.W*.32)
 	enabled := m.preview.Active()
-	if widgets.Combo(ui, ui.ID("preset"), menu, &m.preset, names, false) && enabled {
+	if widgets.IconCombo(ui, ui.ID("preset"), menu, &m.preset, names) && enabled {
 		m.preview.Release()
 	}
 	btn := row

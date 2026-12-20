@@ -114,7 +114,7 @@ func (p *routingPage) draw(ed *context.Editor, draft any) bool {
 		c := &s.Children[i]
 		ui.PushID(c.ID)
 		widgets.Separator(ui)
-		widgets.Label(ui, c.ID+" → "+c.Parent)
+		widgets.HeaderIcon(ui, "mixer.bus", c.ID+" → "+c.Parent, false)
 		choose("parent", i18n.Tr("i18n.audio.mix_parent", "Main output"), &c.Parent, names)
 		if button("delete", i18n.Tr("i18n.audio.mix_remove", "Remove bus")) {
 			if refs := references(ed, s, c.ID); len(refs) > 0 {
@@ -145,7 +145,7 @@ func (p *routingPage) draw(ed *context.Editor, draft any) bool {
 	for i := range s.Sends {
 		ui.PushIDInt(i)
 		r := &s.Sends[i]
-		widgets.Label(ui, r.From+" ↗ "+r.To)
+		widgets.HeaderIcon(ui, "mixer.send", r.From+" → "+r.To, false)
 		choose("from", i18n.Tr("i18n.audio.mix_from", "Send from"), &r.From, names[1:])
 		choose("to", i18n.Tr("i18n.audio.mix_to", "Return to"), &r.To, names)
 		number(gain, &r.Gain, 1)
@@ -168,6 +168,7 @@ func (p *routingPage) draw(ed *context.Editor, draft any) bool {
 			changed = true
 		}
 		if r.Room == "custom" {
+			widgets.HeaderIcon(ui, "mixer.room", i18n.Tr("i18n.audio.room_settings", "Room response"), false)
 			bounded(i18n.Tr("i18n.audio.room_predelay", "Pre-delay (s)"), &r.Custom.PreDelay, 0, 0.25)
 			bounded(i18n.Tr("i18n.audio.room_decay", "Decay (s)"), &r.Custom.Decay, 0.1, 8)
 			bounded(i18n.Tr("i18n.audio.room_damping", "High-frequency damping"), &r.Custom.Damping, 0, 1)
@@ -194,7 +195,7 @@ func (p *routingPage) draw(ed *context.Editor, draft any) bool {
 	for i := range s.Ducks {
 		ui.PushIDInt(i)
 		r := &s.Ducks[i]
-		widgets.Label(ui, r.Source+" ↓ "+r.Target)
+		widgets.HeaderIcon(ui, "mixer.duck", r.Source+" → "+r.Target, false)
 		choose("source", i18n.Tr("i18n.audio.mix_source", "Trigger bus"), &r.Source, names[1:])
 		choose("target", i18n.Tr("i18n.audio.mix_target", "Attenuated bus"), &r.Target, names[1:])
 		number(gain, &r.Gain, 1)

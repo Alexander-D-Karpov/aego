@@ -59,6 +59,9 @@ messages version=1 lang=ru {
   msg "i18n.audio.mix_remove" {
     text="Удалить шину"
   }
+  msg "i18n.audio.room_settings" {
+    text="Акустика помещения"
+  }
   msg "i18n.audio.room_custom" {
     text="Свои параметры"
   }

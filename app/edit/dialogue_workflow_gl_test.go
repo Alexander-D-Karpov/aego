@@ -486,6 +486,15 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	wait("", "Safe passage. Your crew earned five coins.")
 	face("")
 	shot("paid")
+	for _, key := range []string{"mixer.bus", "mixer.send", "mixer.duck", "mixer.room", "mixer.snapshot", "mixer.voice", "cat.narrative", "file.sequence", "file.dialogue"} {
+		if !ed.UI.Icons.Has(key) {
+			t.Errorf("missing editor icon %q", key)
+		}
+	}
+	s.App.Workspace().Switch(workspace.Audio)
+	s.App.Workspace().Show(workspace.Mixer)
+	frame()
+	shot("mixer")
 	pc.Stop()
 	frame()
 	if scene.Dirty() {

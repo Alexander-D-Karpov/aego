@@ -158,6 +158,12 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `log.error` | engine | 16 | Console: errors | ok |
 | `log.info` | engine | 16 | Console: info | ok |
 | `log.warn` | engine | 16 | Console: warnings | ok |
+| `mixer.bus` | engine | 16 | Mixer routing, child buses | ok |
+| `mixer.duck` | engine | 16 | Mixer routing, sidechain ducking | ok |
+| `mixer.room` | engine | 16 | Mixer routing, room response and indoor preview | ok |
+| `mixer.send` | engine | 16 | Mixer routing, parallel sends | ok |
+| `mixer.snapshot` | engine | 16 | Mixer snapshot controls | ok |
+| `mixer.voice` | engine | 16 | Mixer snapshot for dialogue | ok |
 | `nav.back` | engine | 16 | Documentation and code: back | ok |
 | `nav.forward` | engine | 16 | Documentation and code: forward | ok |
 | `node.empty` | engine | 16 | Documentation navigation: components group and node reference fields; template engine.empty; template engine.empty3d | ok |
