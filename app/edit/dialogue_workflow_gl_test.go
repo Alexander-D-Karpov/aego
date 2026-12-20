@@ -619,8 +619,23 @@ func checkSequenceEditing(t *testing.T, s *Session, shot func(string)) {
 	}
 	interopStep(t, s)
 	click("Press")
-	click("M >")
-	click("K >")
+	// Follow the first two transport rows and check the editor clock after every seek.
+	seek := func(column, row int, expected string) {
+		t.Helper()
+		first := find(i18n.Tr("editor.sequence.play", "Play"))
+		second := find(i18n.Tr("editor.sequence.stop", "Stop"))
+		interopClick(t, s, first.X+float32(column-2)*(second.X-first.X), first.Y+float32(row)*(ui.Theme.RowHeight+4))
+		interopStep(t, s)
+		find(expected)
+	}
+	seek(0, 0, "00:00:00.000")
+	seek(4, 0, "00:00:00.017")
+	seek(1, 0, "00:00:00.000")
+	seek(1, 1, "00:00:00.500")
+	seek(3, 1, "00:00:02.000")
+	seek(2, 1, "00:00:00.000")
+	seek(5, 0, "00:00:08.000")
+	seek(0, 1, "00:00:02.000")
 	click(i18n.Tr("editor.sequence.play", "Play"))
 	for range 3 {
 		interopStep(t, s)

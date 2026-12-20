@@ -1521,6 +1521,60 @@ messages version=1 lang=ru {
   msg "editor.art.eraser_smudge" { text="Размазывание" }
   msg "editor.art.eraser_strength" { text="Сила (%)" }
   msg "editor.art.eraser_indexed" { text="В индексном режиме промежуточные цвета ограничены существующей палитрой." }
+  msg "editor.sequence.first_frame" {
+    text="Первый кадр"
+  }
+  msg "editor.sequence.last_frame" {
+    text="Последний кадр"
+  }
+  msg "editor.sequence.lock" {
+    text="Заблокировать дорожку"
+  }
+  msg "editor.sequence.move_down" {
+    text="Переместить дорожку вниз"
+  }
+  msg "editor.sequence.move_up" {
+    text="Переместить дорожку вверх"
+  }
+  msg "editor.sequence.mute" {
+    text="Отключить дорожку"
+  }
+  msg "editor.sequence.new_clip" {
+    text="Добавить клип"
+  }
+  msg "editor.sequence.new_marker" {
+    text="Добавить маркер"
+  }
+  msg "editor.sequence.new_track" {
+    text="Добавить дорожку"
+  }
+  msg "editor.sequence.next_frame" {
+    text="Следующий кадр"
+  }
+  msg "editor.sequence.prev_frame" {
+    text="Предыдущий кадр"
+  }
+  msg "editor.sequence.solo" {
+    text="Оставить только эту дорожку"
+  }
+  msg "editor.sequence.zoom_in" {
+    text="Увеличить масштаб"
+  }
+  msg "editor.sequence.zoom_out" {
+    text="Уменьшить масштаб"
+  }
+  msg "editor.sequence.prev_key" {
+    text="Предыдущий ключ"
+  }
+  msg "editor.sequence.next_key" {
+    text="Следующий ключ"
+  }
+  msg "editor.sequence.prev_marker" {
+    text="Предыдущий маркер"
+  }
+  msg "editor.sequence.next_marker" {
+    text="Следующий маркер"
+  }
   msg "editor.sequence.add_track" {
     text="Добавить дорожку и назначить роль"
   }

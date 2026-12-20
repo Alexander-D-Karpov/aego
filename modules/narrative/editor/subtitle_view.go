@@ -47,7 +47,11 @@ func (v *graphView) drawTitles(ui *core.Context, area mathx.Rect) {
 	r := col.row()
 	button := func(key, label string, i, num int) bool {
 		b := cell(r, i, num)
-		return widgets.ButtonRect(ui, ui.ID("titles."+key), b, widgets.Elide(ui, label, b.W-8))
+		icon := transportIcons[key]
+		if key == "play" && s.playing {
+			icon = "play.pause"
+		}
+		return captionButton(ui, ui.ID("titles."+key), b, icon, label)
 	}
 	if button("back", i18n.Tr("editor.dialogue.close_titles", "Back to graph"), 0, 4) || ui.KeyPressed(input.KeyEscape) && !ui.AnyPopup() && !ui.ModalActive() && !ui.WantsKeyboard() {
 		v.titles = subtitleEdit{}

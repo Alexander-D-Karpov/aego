@@ -88,9 +88,9 @@ func (a *App) openDataDocument(d *document.AssetDocument) error {
 		d.Capabilities &^= document.EditSource
 		d.Note = err.Error()
 	} else {
-		d.Binding = a.data.DocBinding(dd)
-		if dd.Type != nil && dd.Type.Icon != "" {
-			d.Icon = dd.Type.Icon
+		// dataedit.Doc keeps the model, history and typed icon bound to this document.
+		if d.Binding.Model != dd {
+			return fmt.Errorf("data document %s could not be bound", d.Path)
 		}
 	}
 	return a.ext.DocumentView(func(doc *document.AssetDocument) func(*services.Frame, mathx.Rect) {
@@ -101,13 +101,7 @@ func (a *App) openDataDocument(d *document.AssetDocument) error {
 			if !ok {
 				v = &noisePreview{device: a.ctx.Engine.GPU()}
 				doc.View = v
-			}
-			previousClose := doc.Binding.Close
-			doc.Binding.Close = func() {
-				v.close()
-				if previousClose != nil {
-					previousClose()
-				}
+				doc.Binding.Close = v.close
 			}
 			return func(f *services.Frame, r mathx.Rect) {
 				current, err := a.data.Doc(doc.Asset)
@@ -118,6 +112,19 @@ func (a *App) openDataDocument(d *document.AssetDocument) error {
 				target, recipe, bake := a.noiseMaskTarget(doc.Asset)
 				v.followRecipe(recipe)
 				v.draw(f, r, current, doc.Capabilities.Has(document.EditSource) && !a.data.InPlay(), func(area mathx.Rect) { p.DrawAsset(f, area, doc.Asset) }, target, bake)
+			}
+		}
+		if dd != nil && a.ext.HasDataPreview(dd.Type) {
+			doc.Capabilities |= document.Preview
+			return func(f *services.Frame, r mathx.Rect) {
+				if current, err := a.data.Doc(doc.Asset); err == nil && current.Type == dd.Type && !a.data.InPlay() {
+					r = a.ext.DrawDataPreview(f, r, doc, current)
+				}
+				f.UI.PushClip(r)
+				defer f.UI.PopClip()
+				f.UI.Region(r)
+				defer f.UI.PopCursor()
+				p.DrawAsset(f, r, doc.Asset)
 			}
 		}
 		return func(f *services.Frame, r mathx.Rect) { p.DrawAsset(f, r, doc.Asset) }

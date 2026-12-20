@@ -200,9 +200,22 @@ func (s *Service) bindDoc(d *Doc) {
 	if s.ctx.Docs == nil {
 		return
 	}
-	if owner, err := s.ctx.DocumentForAsset(d.ID); err == nil {
-		owner.Binding = s.DocBinding(d)
+	owner := s.ctx.Docs.AssetDocument(d.ID)
+	if owner == nil || owner.Path != d.Path {
+		var err error
+		if owner, err = s.ctx.DocumentForAsset(d.ID); err != nil {
+			return
+		}
 	}
+	if d.Type.Icon != "" {
+		owner.Icon = d.Type.Icon
+	}
+	if owner.Binding.Model == d {
+		return
+	}
+	closeView := owner.Binding.Close
+	owner.Binding = s.DocBinding(d)
+	owner.Binding.Close = closeView
 }
 
 func (s *Service) bindTable(t *Table) {
@@ -284,7 +297,7 @@ func (s *Service) RevertTable(id ids.AssetID) {
 func (s *Service) clearBinding(id ids.AssetID) {
 	if s.ctx.Docs != nil {
 		if owner := s.ctx.Docs.AssetDocument(id); owner != nil {
-			owner.Binding = document.AssetBinding{}
+			owner.Binding = document.AssetBinding{Close: owner.Binding.Close}
 		}
 	}
 }

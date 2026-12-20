@@ -130,6 +130,7 @@ type Module struct {
 	smute           [mix.MaxBuses]bool
 	clips           map[clipCacheKey]*Clip
 	warned          map[ids.AssetID]bool
+	scorePreview    *Service
 	preview         mix.VoiceID
 	previewCancel   chan struct{}
 	previewPaused   bool
@@ -419,6 +420,7 @@ func (m *Module) Reopen(want platform.AudioSpec) error {
 }
 
 func (m *Module) Shutdown() {
+	m.stopScorePreview()
 	m.endPreview()
 	for _, s := range m.worlds {
 		s.drop(true, 0)
@@ -479,6 +481,9 @@ func (m *Module) update(dt float64) {
 		}
 		m.pump.Fill()
 	}
+	if m.scorePreview != nil {
+		m.scorePreview.updateScore()
+	}
 	m.pollStreamSeek()
 	q := m.mixer.Events()
 	for {
@@ -505,6 +510,9 @@ func (m *Module) update(dt float64) {
 			} else if ev.Voice == m.preview {
 				m.endPreview()
 			}
+		}
+		if m.scorePreview != nil {
+			m.scorePreview.onEvent(ev)
 		}
 		for _, s := range m.worlds {
 			if s.onEvent(ev) {

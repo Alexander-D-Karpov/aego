@@ -44,6 +44,7 @@ type plugin struct {
 	clip          clipEdit
 	aud           audition
 	auditionOwner *plugin // document views share the registered player's audition state
+	score         scorePanel
 	workingAudio  workingAudioQueue
 	activeEdit    *activeEditPreview
 	analysis      sourceAnalysisQueue
@@ -93,9 +94,18 @@ func Hook(e *ext.Registry) error {
 		return err
 	}
 	if p.ed != nil && p.ed.Docs != nil {
+		if _, ok := sr.ByName(audio.NameScore); ok {
+			if err := ext.RegisterDataPreview(e, p.drawScore); err != nil {
+				return err
+			}
+			e.Tick(p.tickScore)
+		}
 		docs := p.ed.Docs
 		docs.Subscribe(func(ev document.Event) {
 			if ev.Kind == document.EvClosed {
+				if p.score.owner == ev.Doc {
+					p.clearScore()
+				}
 				p.closeWorkingAudio(docs, ev.Doc)
 				p.closeSourceAnalysis(docs, ev.Doc)
 			}

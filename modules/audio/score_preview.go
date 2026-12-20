@@ -1,0 +1,81 @@
+//go:build !aego_runtime
+
+package audio
+
+import (
+	"errors"
+	"slices"
+
+	"aego/asset"
+	"aego/core/ids"
+	"aego/engine"
+	"aego/scene"
+)
+
+// ScorePreview confines transport commands to a single audition and never registers a gameplay world.
+type ScorePreview struct{ service *Service }
+
+func (m *Module) PreviewScore(types *scene.Types, res asset.Resolver, id ids.AssetID, source *MusicScore, section string) (ScorePreview, error) {
+	if m == nil || m.mixer == nil {
+		return ScorePreview{}, errNoOutput
+	}
+	if source == nil || types == nil || res == nil || id.IsZero() {
+		return ScorePreview{}, errors.New("audio: missing score document")
+	}
+	if len(m.worlds) != 0 {
+		return ScorePreview{}, errors.New("audio: stop game playback before previewing music")
+	}
+	if err := source.Check(nil, nil); err != nil {
+		return ScorePreview{}, err
+	}
+	score := *source
+	score.Sections = slices.Clone(source.Sections)
+	score.Stems = slices.Clone(source.Stems)
+	score.Markers = slices.Clone(source.Markers)
+	score.Transitions = slices.Clone(source.Transitions)
+	if err := m.StopPreview(); err != nil {
+		return ScorePreview{}, err
+	}
+	sc := scene.New(types, res, scene.Options{InitialNodes: 1})
+	s := NewService(m, sc, engine.NewWorld("Music preview"))
+	if err := s.beginScore(id, &score, section, 0, nil); err != nil {
+		s.drop(true, 0)
+		return ScorePreview{}, err
+	}
+	m.scorePreview = s
+	return ScorePreview{s}, nil
+}
+
+func (p ScorePreview) Active() bool { return p.service != nil && p.service.m.scorePreview == p.service }
+func (p ScorePreview) Stop() {
+	if p.Active() {
+		p.service.m.stopScorePreview()
+	}
+}
+func (p ScorePreview) Status() MusicStatus {
+	if p.Active() {
+		return p.service.MusicStatus()
+	}
+	return MusicStatus{}
+}
+func (p ScorePreview) Section(id string) error {
+	if !p.Active() {
+		return errNoOutput
+	}
+	return p.service.changeSection(id, 0)
+}
+func (p ScorePreview) Cancel() error {
+	if !p.Active() {
+		return errNoOutput
+	}
+	return p.service.CancelSection(0)
+}
+func (p ScorePreview) Stems() []MusicStem {
+	if p.Active() && p.service.score.current != nil {
+		return slices.Clone(p.service.score.current.stems)
+	}
+	return nil
+}
+func (p ScorePreview) Stem(id string, enabled bool) bool {
+	return p.Active() && p.service.Stem(id, enabled, .03)
+}

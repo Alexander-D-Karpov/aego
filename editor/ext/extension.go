@@ -56,12 +56,13 @@ type pending struct {
 }
 
 type Registry struct {
-	deps     Deps
-	current  string
-	owned    map[string]*owned
-	disabled map[string]string
-	pending  []pending
-	ticks    []tick
+	deps         Deps
+	current      string
+	owned        map[string]*owned
+	disabled     map[string]string
+	pending      []pending
+	ticks        []tick
+	dataPreviews map[*schema.TypeDescriptor]dataPreview
 }
 
 type tick struct {

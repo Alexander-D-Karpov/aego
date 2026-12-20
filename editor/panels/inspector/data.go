@@ -18,7 +18,11 @@ import (
 )
 
 // NewAssetView shares the existing schema services and document journals while giving a document tab independent scroll/gesture state from the Inspector.
-func (p *Panel) NewAssetView() *Panel { return New(p.reg, p.d) }
+func (p *Panel) NewAssetView() *Panel {
+	v := New(p.reg, p.d)
+	v.documentView = true
+	return v
+}
 
 // DrawAsset renders one explicit data/registered asset without changing global selection or inspecting the active Scene document.
 func (p *Panel) DrawAsset(f *services.Frame, r mathx.Rect, id ids.AssetID) {
@@ -84,10 +88,14 @@ func (p *Panel) drawData(r mathx.Rect, id ids.AssetID) {
 	td := doc.Type
 	ui.PushID("data/" + id.String())
 	action := ""
-	if doc.Dirty() && !play {
+	if doc.Dirty() && !play && !p.documentView {
 		action = i18n.Tr("editor.common.save", "Save")
 	}
-	c := p.beginCard("data:"+td.FullName, p.reg.Meta(td).DisplayName, i18n.Tr("editor.inspector.data", "Data"), "cat.node", action, false)
+	icon := td.Icon
+	if icon == "" || !widgets.HasIcon(ui, icon) {
+		icon = "cat.node"
+	}
+	c := p.beginCard("data:"+td.FullName, p.reg.Meta(td).DisplayName, i18n.Tr("editor.inspector.data", "Data"), icon, action, false)
 	if c.action {
 		p.report(svc.SaveDoc(doc))
 	}
@@ -123,6 +131,12 @@ func (p *Panel) drawData(r mathx.Rect, id ids.AssetID) {
 
 func (p *Panel) dataHeader(doc *dataedit.Doc, play bool) {
 	ui := p.f.UI
+	if p.documentView && !play {
+		if doc.Dirty() && widgets.Button(ui, i18n.Tr("editor.inspector.revert", "Revert")) {
+			p.d.Data.RevertDoc(doc.ID)
+		}
+		return
+	}
 	widgets.LabelDim(ui, doc.Path)
 	if play {
 		widgets.LabelDim(ui, i18n.Tr("editor.inspector.play_live_fields_apply_now", "Play: live fields apply now, Stop asks whether to keep them"))

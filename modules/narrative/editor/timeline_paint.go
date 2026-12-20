@@ -36,7 +36,14 @@ func (v *timeline) laneTitle(ui *core.Context, t *lane, r mathx.Rect) {
 	r.Y += r.H + 3
 	for i, action := range []string{"up", "down", "locked", "muted", "solo"} {
 		caption := []string{"↑", "↓", "L", "M", "S"}[i]
-		if timelineButton(ui, r, i, 5, id+"."+action, caption) {
+		actionKey := action
+		switch action {
+		case "up":
+			actionKey = "above"
+		case "down":
+			actionKey = "below"
+		}
+		if timelineAction(ui, ui.ID("seq."+id+"."+action), cell(r, i, 5), actionKey, caption) {
 			v.active = id
 			if action == "solo" {
 				if v.solo == id {

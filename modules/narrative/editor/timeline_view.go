@@ -49,15 +49,15 @@ func (v *timeline) draw(f *services.Frame, area mathx.Rect) {
 
 func timelineButton(ui *core.Context, r mathx.Rect, index, n int, key, label string) bool {
 	b := cell(r, index, n)
-	return widgets.ButtonRect(ui, ui.ID("seq."+key), b, widgets.Elide(ui, label, b.W-8))
+	return timelineAction(ui, ui.ID("seq."+key), b, key, label)
 }
 
 func (v *timeline) transport(col *column) {
 	ui, r := col.ui, col.row()
 	button := func(i int, key, label string) bool { return timelineButton(ui, r, i, 10, key, label) }
-	play := i18n.Tr("editor.sequence.play", "Play")
+	playKey, play := "play", i18n.Tr("editor.sequence.play", "Play")
 	if v.playing {
-		play = i18n.Tr("editor.dialogue.pause", "Pause")
+		playKey, play = "pause", i18n.Tr("editor.dialogue.pause", "Pause")
 	}
 	if button(0, "start", "|<") {
 		v.seek(0)
@@ -65,7 +65,7 @@ func (v *timeline) transport(col *column) {
 	if button(1, "prev", "-1") {
 		v.step(-1)
 	}
-	if button(2, "play", play) {
+	if button(2, playKey, play) {
 		v.toggle(ui.Time)
 	}
 	if button(3, "stop", i18n.Tr("editor.sequence.stop", "Stop")) {
@@ -125,14 +125,14 @@ func (v *timeline) toolbar(col *column) {
 	if button(1, "clip", i18n.Tr("editor.sequence.clip", "Clip")) {
 		v.clipDialog(false)
 	}
-	if button(2, "add", "+ "+i18n.Tr("editor.sequence.clip", "Clip")) {
+	if button(2, "add", i18n.Tr("editor.sequence.new_clip", "Add clip")) {
 		v.clipDialog(true)
 	}
-	key := i18n.Tr("editor.sequence.key", "Key")
+	action, key := "addKey", i18n.Tr("editor.sequence.key", "Key")
 	if v.soundSelected() {
-		key = i18n.Tr("editor.sequence.listen", "Listen")
+		action, key = "listen", i18n.Tr("editor.sequence.listen", "Listen")
 	}
-	if button(3, "addKey", key) {
+	if button(3, action, key) {
 		if v.soundSelected() {
 			v.editErr = v.listen()
 		} else {
@@ -236,7 +236,7 @@ func (v *timeline) lanes(f *services.Frame, r mathx.Rect) {
 	}
 	v.scroll = min(last, max(0, v.scroll))
 	controls := mathx.Rect{X: r.X, Y: r.Y, W: left - 4, H: h}
-	if timelineButton(ui, controls, 0, 2, "newTrack", "+ "+i18n.Tr("editor.sequence.track", "Track")) {
+	if timelineButton(ui, controls, 0, 2, "newTrack", i18n.Tr("editor.sequence.new_track", "Add track")) {
 		v.newTrack()
 	}
 	if timelineButton(ui, controls, 1, 2, "newMarker", "+ M") {

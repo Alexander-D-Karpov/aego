@@ -95,6 +95,24 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `control.tabs` | engine | 16 | Screen editor tree and palette: tabs | ok |
 | `control.text_input` | engine | 16 | Screen editor tree and palette: textInput | ok |
 | `control.toggle` | engine | 16 | Screen editor tree and palette: toggle | ok |
+| `cue.branch` | engine | 16 | Dialogue branch | ok |
+| `cue.call` | engine | 16 | Call a dialogue | ok |
+| `cue.captions` | engine | 16 | Subtitle track and subtitle editor | ok |
+| `cue.choice` | engine | 16 | Dialogue choice | ok |
+| `cue.command` | engine | 16 | Dialogue command | ok |
+| `cue.first` | engine | 16 | Sequence editor, First frame | ok |
+| `cue.jump` | engine | 16 | Jump to a node | ok |
+| `cue.last` | engine | 16 | Sequence editor, Last frame | ok |
+| `cue.nested` | engine | 16 | Nested sequence | ok |
+| `cue.next_key` | engine | 16 | Sequence editor, Next key | ok |
+| `cue.next_marker` | engine | 16 | Sequence editor, Next marker | ok |
+| `cue.prev_key` | engine | 16 | Sequence editor, Previous key | ok |
+| `cue.prev_marker` | engine | 16 | Sequence editor, Previous marker | ok |
+| `cue.return` | engine | 16 | Return to caller | ok |
+| `cue.switch` | engine | 16 | Dialogue switch | ok |
+| `cue.transition` | engine | 16 | Music section transition | ok |
+| `cue.video` | engine | 16 | Video track | ok |
+| `cue.wait` | engine | 16 | Timed wait | ok |
 | `dbg.aabbs` | engine | 16 | AABBs debug overlay | ok |
 | `dbg.broadphase` | engine | 16 | Broadphase Tree debug overlay | ok |
 | `dbg.contacts` | engine | 16 | Contacts debug overlay; Vectors → Contact Impulses | ok |

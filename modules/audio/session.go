@@ -84,6 +84,7 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 	if !ctx.Play || ctx.Scene == nil {
 		return nil
 	}
+	m.stopScorePreview()
 	s := NewService(m, ctx.Scene, ctx.World)
 	ctx.World.SetService(ServiceID, s)
 	ctx.World.SetView(persistence.PortalMusicID, s)
@@ -234,7 +235,15 @@ func (m *Module) previewClip(c *Clip, loop bool) error {
 func (m *Module) PreviewSession() uint64 { return m.previewSession }
 
 // StopPreview retains ownership and live streams until Stop is queued or the voice ends; retry if the queue is full.
+func (m *Module) stopScorePreview() {
+	if s := m.scorePreview; s != nil {
+		m.scorePreview = nil
+		s.drop(true, 0)
+	}
+}
+
 func (m *Module) StopPreview() error {
+	m.stopScorePreview()
 	m.cancelStreamSeekPreparation()
 	m.reconcileStreamSeek()
 	if m.mixer != nil {

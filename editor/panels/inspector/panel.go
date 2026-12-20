@@ -115,6 +115,7 @@ type Panel struct {
 	dataMenuID   core.ID
 	dataMenu     string
 	dataStep     bool
+	documentView bool
 }
 
 const (

@@ -8167,6 +8167,9 @@ messages version=1 lang=en {
   msg "editor.sequence.fade_out" {
     text="Fade out"
   }
+  msg "editor.sequence.first_frame" {
+    text="First frame"
+  }
   msg "editor.sequence.fit" {
     text="Fit"
   }
@@ -8182,8 +8185,14 @@ messages version=1 lang=en {
   msg "editor.sequence.key" {
     text="Key"
   }
+  msg "editor.sequence.last_frame" {
+    text="Last frame"
+  }
   msg "editor.sequence.listen" {
     text="Listen"
+  }
+  msg "editor.sequence.lock" {
+    text="Lock track"
   }
   msg "editor.sequence.locked" {
     text="Track {track} is locked."
@@ -8194,11 +8203,38 @@ messages version=1 lang=en {
   msg "editor.sequence.missing_role" {
     text="Drag the node for {role} onto its track name."
   }
+  msg "editor.sequence.move_down" {
+    text="Move track down"
+  }
+  msg "editor.sequence.move_up" {
+    text="Move track up"
+  }
+  msg "editor.sequence.mute" {
+    text="Mute track"
+  }
   msg "editor.sequence.need_scene" {
     text="Open a scene and stop Play before previewing."
   }
   msg "editor.sequence.new" {
     text="Cinematic sequence (.aesequence)…"
+  }
+  msg "editor.sequence.new_clip" {
+    text="Add clip"
+  }
+  msg "editor.sequence.new_marker" {
+    text="Add marker"
+  }
+  msg "editor.sequence.new_track" {
+    text="Add track"
+  }
+  msg "editor.sequence.next_frame" {
+    text="Next frame"
+  }
+  msg "editor.sequence.next_key" {
+    text="Next key"
+  }
+  msg "editor.sequence.next_marker" {
+    text="Next marker"
   }
   msg "editor.sequence.once" {
     text="Once"
@@ -8214,6 +8250,15 @@ messages version=1 lang=en {
   }
   msg "editor.sequence.play" {
     text="Play"
+  }
+  msg "editor.sequence.prev_frame" {
+    text="Previous frame"
+  }
+  msg "editor.sequence.prev_key" {
+    text="Previous key"
+  }
+  msg "editor.sequence.prev_marker" {
+    text="Previous marker"
   }
   msg "editor.sequence.preview" {
     text="Preview"
@@ -8247,6 +8292,9 @@ messages version=1 lang=en {
   }
   msg "editor.sequence.scope" {
     text="Scope"
+  }
+  msg "editor.sequence.solo" {
+    text="Solo track"
   }
   msg "editor.sequence.source" {
     text="Source in"
@@ -8286,6 +8334,12 @@ messages version=1 lang=en {
   }
   msg "editor.sequence.value" {
     text="Value"
+  }
+  msg "editor.sequence.zoom_in" {
+    text="Zoom in"
+  }
+  msg "editor.sequence.zoom_out" {
+    text="Zoom out"
   }
   msg "editor.shell.about_aego" {
     text="About Aego"

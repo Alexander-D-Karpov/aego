@@ -101,6 +101,36 @@ messages version=1 lang=ru {
   msg "i18n.audio.edit_wave" {
     text="Монтаж фрагмента"
   }
+  msg "i18n.audio.score_at" {
+    text=" → {section} на сэмпле {sample}"
+  }
+  msg "i18n.audio.score_cancel" {
+    text="Отменить запланированный переход"
+  }
+  msg "i18n.audio.score_hint" {
+    text="Выберите секцию и нажмите «Играть». Правки партитуры останавливают воспроизведение."
+  }
+  msg "i18n.audio.score_locked" {
+    text="Дождитесь конца перехода, чтобы переключать дорожки."
+  }
+  msg "i18n.audio.score_muted" {
+    text="Без звука"
+  }
+  msg "i18n.audio.score_on" {
+    text="Вкл."
+  }
+  msg "i18n.audio.score_play" {
+    text="Проиграть секцию с начала"
+  }
+  msg "i18n.audio.score_queue" {
+    text="Перейти к выбранной секции по правилу перехода"
+  }
+  msg "i18n.audio.score_sections" {
+    text="Для прослушивания создайте от 1 до 128 секций."
+  }
+  msg "i18n.audio.score_wait" {
+    text="Подготовка звука"
+  }
   msg "i18n.audio.seek_decoded" {
     text="Звук декодирован, ждём микшер"
   }

@@ -293,6 +293,36 @@ messages version=1 lang=en {
   msg "i18n.audio.save_to_profile" {
     text="Save to Profile"
   }
+  msg "i18n.audio.score_at" {
+    text=" → {section} at sample {sample}"
+  }
+  msg "i18n.audio.score_cancel" {
+    text="Cancel pending transition"
+  }
+  msg "i18n.audio.score_hint" {
+    text="Choose a section and press Play. Editing the score stops playback."
+  }
+  msg "i18n.audio.score_locked" {
+    text="Wait for the transition to finish before changing stems."
+  }
+  msg "i18n.audio.score_muted" {
+    text="Muted"
+  }
+  msg "i18n.audio.score_on" {
+    text="On"
+  }
+  msg "i18n.audio.score_play" {
+    text="Play this section from the start"
+  }
+  msg "i18n.audio.score_queue" {
+    text="Queue the selected section using its transition"
+  }
+  msg "i18n.audio.score_sections" {
+    text="Set up 1 to 128 sections to preview this score."
+  }
+  msg "i18n.audio.score_wait" {
+    text="Preparing audio"
+  }
   msg "i18n.audio.seek_decoded" {
     text="Decoded, waiting for the mixer"
   }

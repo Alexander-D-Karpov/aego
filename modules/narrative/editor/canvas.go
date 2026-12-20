@@ -361,7 +361,7 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 	area.Y += row + 5
 	area.H -= row*2 + 10
 	footerY := area.Y + area.H + 5
-	fit := widgets.ButtonRect(ui, ui.ID("fit"), head, i18n.Tr("editor.dialogue.fit", "Fit graph")) || v.zoom == 0
+	fit := captionButton(ui, ui.ID("fit"), head, "view.zoom", i18n.Tr("editor.dialogue.fit", "Fit graph")) || v.zoom == 0
 	selected := &v.cards[v.index[v.selected]]
 	narrow := area.W < 525
 	if area.W >= 420 && area.H >= row*6 {
@@ -374,7 +374,7 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 	if selected.kind == "line" && !narrow && !v.runner && !v.doc.Source.ReadOnly && !v.ed.Docs.InPlay() {
 		head.X += head.W + 4
 		head.W = 108
-		if widgets.ButtonRect(ui, ui.ID("titles"), head, i18n.Tr("editor.dialogue.titles", "Subtitles")) {
+		if captionButton(ui, ui.ID("titles"), head, "cue.captions", i18n.Tr("editor.dialogue.titles", "Subtitles")) {
 			v.openTitles(selected.id)
 			return
 		}
@@ -382,7 +382,7 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 	if !narrow && !v.runner && !v.doc.Source.ReadOnly && !v.ed.Docs.InPlay() {
 		head.X += head.W + 4
 		head.W = 105
-		if widgets.ButtonRect(ui, ui.ID("booth"), head, i18n.Tr("editor.dialogue.recordings", "Recordings")) {
+		if captionButton(ui, ui.ID("booth"), head, "mixer.voice", i18n.Tr("editor.dialogue.recordings", "Recordings")) {
 			v.booth = recordingView{open: true}
 			v.editErr = nil
 			return

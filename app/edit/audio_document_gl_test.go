@@ -3,7 +3,10 @@
 package edit
 
 import (
+	"aego/editor/core/dataedit"
+	"aego/schema"
 	"bytes"
+	"fmt"
 	"image"
 	"image/png"
 	"math"
@@ -258,4 +261,178 @@ func TestAudioDocumentWaveNative(t *testing.T) {
 		t.Fatal("visible beat missing from grid", visible(), d.Downbeat, d.BeatsPerBar, ed.UI.Size())
 	}
 	checkFiles()
+}
+
+func TestAudioDocumentScoreNative(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	t.Setenv("SDL_AUDIODRIVER", "dummy")
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
+	bundle := i18n.Default()
+	oldLanguage := bundle.Language()
+	defer bundle.SetLanguage(oldLanguage)
+	bundle.SetLanguage(i18n.English)
+	p := newProject(t)
+	s, err := Open(p, Config{Hidden: true, NoWatch: true, Width: 1280, Height: 900, Logger: log.Nop()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	interopStep(t, s)
+	ed, ws := s.App.Context(), s.App.Workspace()
+	if !ws.Switch(workspace.Audio) {
+		t.Fatal("Audio workspace is unavailable")
+	}
+	pcm := make([]float32, 48000*2)
+	for frame := range 48000 {
+		pcm[frame*2] = .6 * float32(math.Sin(float64(frame)*.03))
+		pcm[frame*2+1] = .2 * float32(math.Sin(float64(frame)*.05))
+	}
+	source := wav.Encode(pcm, 48000, 2, wav.EncodeOptions{Float: true})
+	const name = "assets/generated-audio.wav"
+	id, err := assetops.CreateFile(ed, name, source)
+	if err != nil {
+		t.Fatal("create and import synthetic audio", err)
+	}
+	raw := fmt.Sprintf(`data version=1 type="audio.MusicScore" {
+ entry="dock"
+ sections=[{id="dock" snapshot=conversation milliBPM=120000 beats=4 unit=4}, {id="tower" milliBPM=120000 beats=4 unit=4}]
+ stems=[{section="dock" id="waves" output="music" clip=asset("%[1]s") gain=0.5 enabled=true}, {section="dock" id="drums" output="music" clip=asset("%[1]s") gain=0.2}, {section="tower" id="radio" output="music" clip=asset("%[1]s") gain=0.3 enabled=true}]
+ transitions=[{from="dock" to="tower" boundary="now" curve="crossfade" fade=0.02}]
+}`, id.String())
+	scoreID, err := assetops.CreateFile(ed, "assets/harbor.aedata", []byte(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, err := ed.OpenAsset(scoreID)
+	if err != nil || doc == nil || !doc.Capabilities.Has(document.Preview) {
+		t.Fatal("missing score document", err)
+	}
+	panelID := "asset.document/" + scoreID.String()
+	if !ws.Visible(panelID) || !ws.ToggleMaximize(panelID) {
+		t.Fatal("score not visible")
+	}
+	mod := audio.ModuleOf(s.Engine)
+	if mod == nil || mod.Mixer() == nil {
+		t.Fatal("missing audio")
+	}
+	step := func() { interopStep(t, s); interopStep(t, s) }
+	step()
+	lookup := func(prefix string) (mathx.Rect, bool) {
+		panel, _ := ws.Tree.PanelRect(panelID)
+		ui := ed.UI
+		var best mathx.Rect
+		for _, item := range s.App.UIList().TestDrawnItems(mathx.Rect{W: ui.Size().X, H: ui.Size().Y}, ui.Font(), prefix, 0, 0) {
+			mid := item.Bounds.Center()
+			if panel.Contains(mid) && item.Clip.Contains(mid) && (best.H == 0 || item.Bounds.Y < best.Y) {
+				best = item.Bounds
+			}
+		}
+		return best, best.H != 0
+	}
+	label := func(prefix string) mathx.Rect {
+		t.Helper()
+		if r, ok := lookup(prefix); ok {
+			return r
+		}
+		t.Fatalf("missing score label %q", prefix)
+		return mathx.Rect{}
+	}
+	hint := label("Choose a section")
+	first := label("dock")
+	if first.Y >= hint.Y || label("Music Score").Y <= hint.Y || doc.Icon != "audio.score" || ws.Tree.Icon(panelID) != doc.Icon || !doc.Capabilities.Has(document.Preview) {
+		t.Fatal("score controls obscured or icon missing", first, hint, doc.Icon)
+	}
+	w := ed.UI.Theme.RowHeight + 4
+	button := func(i int) {
+		t.Helper()
+		interopClick(t, s, hint.X+6+w*(float32(i)+.5), first.Center().Y)
+		step()
+	}
+	button(0)
+	drums := label("drums · Muted")
+	interopClick(t, s, drums.Center().X, drums.Center().Y)
+	step()
+	label("drums · On")
+	if path := os.Getenv("AEGO_SCORE_WORKSPACE_SHOT"); path != "" {
+		var shot *image.RGBA
+		var shotErr error
+		s.Engine.CaptureFrame(func(img *image.RGBA, err error) { shot, shotErr = img, err })
+		interopStep(t, s)
+		if shotErr != nil || shot == nil {
+			t.Fatal("audio workspace capture failed", shotErr)
+		}
+		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := png.Encode(f, shot); err != nil {
+			f.Close()
+			t.Fatal(err)
+		}
+		if err := f.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	interopClick(t, s, first.Center().X, first.Center().Y)
+	step()
+	to := label("tower")
+	if to.Y > first.Y+ed.UI.Theme.RowHeight*5 {
+		t.Fatal("section picker failed to open", first, to)
+	}
+	interopClick(t, s, to.Center().X, to.Center().Y)
+	step()
+	button(2)
+	label("radio · On")
+	model, ok := doc.Binding.Model.(*dataedit.Doc)
+	if !ok {
+		t.Fatal("missing effective score")
+	}
+	entry, ok := model.Type.Field("entry")
+	if !ok {
+		t.Fatal("no entry")
+	}
+	if err = model.Set(entry, schema.String("tower"), true); err != nil {
+		t.Fatal(err)
+	}
+	step()
+	label("Choose a section")
+	button(0)
+	label("radio · On")
+	if err = ed.UndoAsset(doc); err != nil {
+		t.Fatal(err)
+	}
+	step()
+	button(0)
+	label("drums · Muted")
+	if err = ed.RedoAsset(doc); err != nil {
+		t.Fatal(err)
+	}
+	step()
+	if err = ed.SaveAsset(doc); err != nil {
+		t.Fatal(err)
+	}
+	step()
+	button(0)
+	label("radio · On")
+	if err = ed.Docs.CloseAsset(scoreID, false); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(time.Second * 3)
+	for mod.Mixer().Active() > 0 && time.Now().Before(deadline) {
+		interopStep(t, s)
+	}
+	if mod.Mixer().Active() != 0 {
+		t.Fatal("score still playing after close")
+	}
+	reopened, err := ed.OpenAsset(scoreID)
+	if err != nil || reopened == nil {
+		t.Fatal("reopen", err)
+	}
+	saved := (*audio.MusicScore)(reopened.Binding.Model.(*dataedit.Doc).Ptr())
+	if saved.Entry != "tower" || saved.Sections[0].Snapshot != audio.MixConversation || saved.Stems[0].Output != "music" || saved.Stems[1].Enabled || saved.Transitions[0].Curve != "crossfade" {
+		t.Fatalf("reopened %+v", saved)
+	}
 }

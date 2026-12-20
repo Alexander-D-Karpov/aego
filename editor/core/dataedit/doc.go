@@ -156,6 +156,9 @@ func (d *Doc) apply(key string, step bool, ops ...mutate.Op) error {
 	return d.load()
 }
 
+// Revision changes whenever the effective record is recomposed, including Undo and Redo.
+func (d *Doc) Revision() uint64 { return d.edits }
+
 func (d *Doc) Ptr() unsafe.Pointer {
 	return d.ptr
 }
