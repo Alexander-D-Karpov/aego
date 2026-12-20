@@ -13,6 +13,21 @@ import (
 // lineTicks advances only on executed fixed ticks after the line is presented.
 const maxLineTicks = 1<<48 - 1
 
+func (s *Service) presentationTick(x *session) mediatime.Tick {
+	if s.world == nil {
+		return 0
+	}
+	offset := s.voices[x.run.Ticket().Player].captionStart
+	tick := math.Round(float64(x.lineTicks-offset) * s.world.Time.FixedDelta() * float64(mediatime.Second))
+	if tick >= 1<<63 {
+		return math.MaxInt64
+	}
+	if !(tick > 0) {
+		return 0
+	}
+	return mediatime.Tick(tick)
+}
+
 func (s *Service) hasTrack(x *session) bool {
 	return x.run != nil && x.run.Phase() == dialogue.Line && x.graph.Captions(x.run.Node()) != nil &&
 		s.sc.IsAlive(x.owner) && s.sc.EffectiveEnabled(x.owner)
@@ -38,12 +53,9 @@ func (s *Service) CurrentCaption(player int, top bool) (access.Caption, bool) {
 	}
 	// The engine stores FixedDelta as float64. Convert the absolute boundary once, never add rounded periods.
 	p := s.voices[player]
-	tick := math.Round(float64(x.lineTicks-p.captionStart) * s.world.Time.FixedDelta() * float64(mediatime.Second))
-	if !(tick >= 0 && tick < 1<<63) {
-		return out, false
-	}
+	tick := s.presentationTick(x)
 	line := x.run.CurrentLine()
-	cue, ok := x.graph.Captions(line.LineID).At(mediatime.Tick(tick), top)
+	cue, ok := x.graph.Captions(line.LineID).At(tick, top)
 	if !ok {
 		return out, false
 	}

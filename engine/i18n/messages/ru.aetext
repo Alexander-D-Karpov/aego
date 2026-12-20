@@ -579,6 +579,9 @@ messages version=1 lang=ru {
   msg "editor.dialogue.too_many_lines" {
     text="Более трёх строк"
   }
+  msg "editor.dialogue.at_cursor" {
+    text="Выбрать эмоцию"
+  }
   msg "editor.dialogue.action" {
     text="Команда"
   }

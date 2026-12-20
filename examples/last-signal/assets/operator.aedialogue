@@ -11,6 +11,7 @@ dialogue "Operator" version=1 {
   }
   line "Restore power" id="power" {
     speaker="mira" emotion="concern" text="radio.request"
+    expressions=[{at=105840000 emotion="neutral"}]
     takes=[
       {id="radio" language="en" clip=asset("15a10000000000000000000000000001") revision=1 active=true},
       {id="radio" language="ru" clip=asset("15a10000000000000000000000000002") revision=1 active=true}

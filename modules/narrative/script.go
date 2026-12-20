@@ -44,7 +44,6 @@ func installScript(m *bind.Module) {
 		{"Event", "Event returns the event ID on a waiting node or an empty string for a timer.", func(x *session) string { return x.run.Event() }},
 		{"Speaker", "Speaker returns the stable speaker ID or an empty string for narration.", func(x *session) string { return x.run.CurrentSpeaker().SpeakerID }},
 		{"SpeakerName", "SpeakerName returns the localization key for the speaker's display name.", func(x *session) string { return x.run.CurrentSpeaker().NameKey }},
-		{"Emotion", "Emotion returns the resolved facial expression, including the neutral fallback.", func(x *session) string { return x.run.CurrentSpeaker().Emotion }},
 		{"Text", "Text returns the translation key for the current line.", func(x *session) string { return x.run.Text() }},
 		{"Result", "Result returns the author's result ID after an end node.", func(x *session) string { return x.run.Result() }},
 	} {
@@ -55,6 +54,14 @@ func installScript(m *bind.Module) {
 			return ""
 		}, bind.Params("run"), bind.Doc(q.doc))
 	}
+	bind.Func1(m, "Emotion", func(c *bind.Ctx, id int64) string {
+		s := Of(c.World)
+		if x := s.lookup(c.Node, id); x != nil {
+			face, _ := x.run.SpeakerAt(s.presentationTick(x))
+			return face.Emotion
+		}
+		return ""
+	}, bind.Params("run"), bind.Doc("Emotion returns the resolved facial expression, including the neutral fallback."))
 	bind.Func1(m, "HistoryCount", func(c *bind.Ctx, id int64) int64 {
 		if x := Of(c.World).lookup(c.Node, id); x != nil {
 			return int64(x.run.HistoryCount())

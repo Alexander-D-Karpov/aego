@@ -103,9 +103,13 @@ Select a line and click **+ Speaker**. Give the role a stable ID such as `mira`,
 
 Import an image and choose **+ Portrait** to define `neutral` first. You can then add other expressions, assign an animation clip to each and select an expression on the line. A missing expression generates a warning and falls back to neutral. The graph includes the image and animation in its export dependencies. On an **Image** in your UI document choose **Speaker portrait**. Use `active` for a single portrait, or `left`, `center` or `right` for a specific placement. Assign a speaker to the question to keep them visible while awaiting a reply. The screen reads the conversation of its model node or the UI root. A personal HUD uses its seat. A shared screen needs a single conversation on that owner. Empty or ambiguous slots clear the previous sprite.
 
-A portrait clip samples the root sprite track at the current line time. Other tracks and events have no effect on the scene. Choices hold the first frame. Reduced motion uses the static image. Keep a static sprite in the document to preview its dimensions in the editor.
+A portrait clip samples the root sprite track at the current line time. Other tracks and events have no effect on the scene. The portrait keeps animating while you choose a reply. Reduced motion uses the static image. Keep a static sprite in the document to preview its dimensions in the editor.
 
 Click **Lines** to see the text keys and English and Russian translations. Click the ID to locate the line or choice, or click the key to open its translation. Find also searches unsaved translations. The translation catalog lists lines, options, locked hints and speaker names among the uses of a key.
+
+To change an expression during speech, open **Subtitles**, position the playhead after the start and use **Set expression**. The arrow buttons seek to adjacent markers. At a marker, choose another expression or delete the marker. Change the starting expression in the graph. Each change uses the same Undo history. Switching to a different speaker clears the previous speaker’s markers.
+
+In source, `expressions=[{at=105840000 emotion="neutral"}]` switches at 1.5 seconds. Times are positive, increasing media ticks (70,560,000 per second). A line supports 128 markers. Each marker restarts the selected clip. Replay restarts both captions and expressions while leaving the answer deadline unchanged.
 
 During a line, `dialogue.Speaker(run)` identifies the role, `dialogue.SpeakerName(run)` returns its translation key and `dialogue.Emotion(run)` reports the resolved expression. For narration or outside a line these return empty strings. In **Last Signal**, change the language while Mira speaks. The label updates without restarting the conversation.
 

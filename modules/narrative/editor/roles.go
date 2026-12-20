@@ -41,6 +41,9 @@ func mergeRoles(doc *aetext.Node, roles []aetext.Value) error {
 
 func (v *graphView) assign(id, role, emotion string) error {
 	return v.edit(id, func(n *aetext.Node) {
+		if role != stringValue(n, "speaker") {
+			n.RemoveField("expressions")
+		}
 		n.RemoveField("speaker")
 		n.RemoveField("emotion")
 		if role != "" {
@@ -111,6 +114,7 @@ func (v *graphView) roleDialog(line, existing string) {
 					if existing != "" && stringValue(n, "speaker") == existing || existing == "" && attr(n) == line {
 						n.SetField("speaker", aetext.String(id))
 						if existing == "" {
+							n.RemoveField("expressions")
 							n.RemoveField("emotion")
 						}
 					}
@@ -202,7 +206,18 @@ func (v *graphView) portraitDialog(role, expression string) {
 				if at >= 0 {
 					list.List[at] = obj
 					for _, line := range doc.Blocks {
-						if (line.Head == "line" || line.Head == "choice") && stringValue(line, "speaker") == role && stringValue(line, "emotion") == expression {
+						if stringValue(line, "speaker") != role {
+							continue
+						}
+						markers, _ := line.Field("expressions")
+						for i, x := range markers.List {
+							mark := record(x)
+							if stringValue(mark, "emotion") == expression {
+								mark.SetField("emotion", aetext.String(emotion))
+								markers.List[i] = aetext.Struct(mark.Fields...)
+							}
+						}
+						if stringValue(line, "emotion") == expression {
 							line.SetField("emotion", aetext.String(emotion))
 						}
 					}

@@ -3467,6 +3467,9 @@ messages version=1 lang=en {
   msg "editor.dialogue.assign" {
     text="Assign"
   }
+  msg "editor.dialogue.at_cursor" {
+    text="Set expression"
+  }
   msg "editor.dialogue.audio_folder" {
     text="Imported audio folder"
   }

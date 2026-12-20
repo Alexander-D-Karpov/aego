@@ -251,6 +251,8 @@ async function lastSignal(page, canvas, capture) {
     if (await mute.getAttribute("aria-label") === "Mute") await mute.click();
     assert.equal(await mute.getAttribute("aria-label"), "Unmute");
     assert.equal(await page.evaluate(() => aegoAudioMute()), true);
+    await canvas.focus();
+    await advance(page, 3);
     const answer = image => ink(image,406,268,126,25);
     const first = image => ink(image,165,268,126,25);
     const message = image => {
@@ -288,6 +290,8 @@ async function lastSignal(page, canvas, capture) {
     await mute.click();
     assert.equal(await page.evaluate(() => aegoAudioMute()), false);
     assert.equal(await mute.getAttribute("aria-label"), "Mute");
+    await canvas.focus();
+    await advance(page, 3);
     await click(639,40);
     const translated = await capture("translated");
     assert.ok(!message(translated).equals(message(prompt)) && answer(translated)>45,"language change dismissed the question or left its text unchanged");

@@ -25,7 +25,11 @@ func (v *graphView) drawTitles(ui *core.Context, area mathx.Rect) {
 	v.readLanguages()
 	tr := v.titleTrack()
 	cues := tr.Cues()
+	marks := v.graph.Expressions(s.line)
 	end := 4 * media.Second
+	if len(marks) > 0 {
+		end = max(end, marks[len(marks)-1].At)
+	}
 	for _, c := range cues {
 		end = max(end, c.End)
 	}
@@ -123,6 +127,7 @@ func (v *graphView) drawTitles(ui *core.Context, area mathx.Rect) {
 	line := func(at media.Tick, color mathx.Color) {
 		ui.Line(mathx.V2(pos(at), timeline.Y), mathx.V2(pos(at), timeline.Y+timeline.H), 2, color)
 	}
+	drawExpressions(ui, timeline, marks, pos)
 	if s.marker >= 0 && s.marker <= end {
 		line(s.marker, ui.Theme.TextDim)
 	}
@@ -141,6 +146,7 @@ func (v *graphView) drawTitles(ui *core.Context, area mathx.Rect) {
 			s.selectCue(cue.ID, ui.Mods().Has(input.ModShift))
 		}
 	}
+	v.expressionRow(&col, marks)
 	r = col.row()
 	if button("insert", i18n.Tr("editor.dialogue.add_cue", "+ Cue"), 0, 5) {
 		v.editErr = v.addTitle()

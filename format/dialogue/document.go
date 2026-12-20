@@ -41,6 +41,7 @@ type Graph struct {
 }
 
 type node struct {
+	expressions                                        []Expression
 	takes                                              []Take
 	captions                                           *captions.Track
 	speaker, emotion                                   string
@@ -88,6 +89,7 @@ func logicRevision(n *aetext.Node) [32]byte {
 		node.RemoveField("text")
 		node.RemoveField("speaker")
 		node.RemoveField("emotion")
+		node.RemoveField("expressions")
 		node.RemoveField("captions")
 		node.RemoveField("takes")
 		if node.Head == "entry" {
@@ -347,7 +349,7 @@ func (c *compiler) node(i int, b *aetext.Node) error {
 	case "jump":
 		allowed = []string{"next"}
 	case "line":
-		allowed = []string{"text", "next", "speaker", "emotion", "captions", "takes"}
+		allowed = []string{"text", "next", "speaker", "emotion", "expressions", "captions", "takes"}
 		track, err := readCues(b)
 		if err != nil {
 			return err
@@ -358,6 +360,9 @@ func (c *compiler) node(i int, b *aetext.Node) error {
 			return err
 		}
 		if err := c.graph.speaking(n, b); err != nil {
+			return err
+		}
+		if err := c.graph.readExpressions(n, b); err != nil {
 			return err
 		}
 		n.text = stringField(b, "text")

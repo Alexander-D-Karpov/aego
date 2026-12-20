@@ -154,10 +154,7 @@ func (g *Graph) speaking(n *node, b *aetext.Node) error {
 		if !validID(n.emotion) {
 			return fmt.Errorf("invalid emotion for %q", n.speaker)
 		}
-		if _, found := actor.portraits[n.emotion]; !found && n.emotion != "neutral" {
-			g.warnings = append(g.warnings, fmt.Sprintf("line %q: speaker %q has no %q portrait, using neutral", n.id, n.speaker, n.emotion))
-			n.emotion = "neutral"
-		}
+		n.emotion = g.resolveEmotion(n, actor, n.emotion)
 	}
 	return nil
 }

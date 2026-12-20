@@ -83,7 +83,7 @@ func stateOf(b *save.Reader) (dialogue.State, error) {
 	st.Run, st.Step = number("run"), number("step")
 	st.Entry, st.Node = b.String("entry", ""), b.String("point", "")
 	st.Phase = dialogue.Phase(b.String("phase", ""))
-	if v, ok := b.Value("lineTicks"); ok && (v.Kind != aetext.VInt || v.Int < 0 || v.Int > maxLineTicks || st.Phase != dialogue.Line) {
+	if v, ok := b.Value("lineTicks"); ok && (v.Kind != aetext.VInt || v.Int < 0 || v.Int > maxLineTicks || st.Phase != dialogue.Line && st.Phase != dialogue.Choice) {
 		return st, errors.New("invalid dialogue line clock")
 	}
 	v, _ := b.Value("used")

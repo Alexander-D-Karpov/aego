@@ -49,7 +49,8 @@ func (*voiceLog) Intern(string) vm.Value                                    { re
 func TestVoiceLanguageTransferAndRestore(t *testing.T) {
 	d, err := dialogue.Parse([]byte(`dialogue version=1 {
  entry id="start" {name="start" next={id="first" to="a"}}
- line id="a" {text="radio.hail" captions=[
+ speakers=[{id="mira" name="radio.operator" portraits=[{emotion="neutral" sprite=asset("15000000000000000000000000000001")},{emotion="alert" sprite=asset("15000000000000000000000000000002")}]}]
+ line id="a" {text="radio.hail" speaker="mira" expressions=[{at=1176000 emotion="alert"}] captions=[
  {id="intro" key="radio.hello" start=0 end=1176000},
  {id="outro" key="radio.bye" start=1176000 end=3528000}] next={id="second" to="b"} takes=[
  {id="studio" language="ru" clip=asset("00100000000000000000000000000001") revision=1 active=true},
@@ -109,6 +110,11 @@ func TestVoiceLanguageTransferAndRestore(t *testing.T) {
 	}
 	caption := func(player int, id, key string) {
 		t.Helper()
+		x := &s.sessions[player]
+		p, _ := x.run.SpeakerAt(s.presentationTick(x))
+		if (p.Emotion == "alert") != (id == "outro") {
+			t.Fatalf("expression out of sync with %s: %s", id, p.Emotion)
+		}
 		c, ok := s.CurrentCaption(player, false)
 		if !ok || c.ID != id || c.Key != key {
 			t.Fatalf("caption %+v, want %s %s", c, id, key)

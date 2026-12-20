@@ -327,7 +327,8 @@ func (s *Service) publish() {
 		// Input already ran this tick. Newly presented choices get their full first tick.
 		if !x.notify && !x.run.Done() && s.tokens < math.MaxInt64 {
 			ticket := x.run.Ticket()
-			if x.run.Phase() == dialogue.Line && x.lineTicks < maxLineTicks {
+			phase := x.run.Phase()
+			if (phase == dialogue.Line || phase == dialogue.Choice && !x.run.CurrentSpeaker().Portrait.Animation.IsZero()) && x.lineTicks < maxLineTicks {
 				x.lineTicks++
 			}
 			err := x.run.Tick(ticket)
