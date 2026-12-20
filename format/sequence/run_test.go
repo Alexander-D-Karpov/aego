@@ -38,7 +38,7 @@ func fresh() *store {
 }
 func airlock(t *testing.T) *Program {
 	t.Helper()
-	data, err := os.ReadFile("testdata/airlock.aesequence")
+	data, err := os.ReadFile("../../examples/last-signal/assets/airlock.aesequence")
 	if err != nil {
 		t.Fatal(err)
 	}

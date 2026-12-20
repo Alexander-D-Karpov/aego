@@ -5,10 +5,24 @@ import (
     "aego/input"
     "aego/save"
     "aego/settings"
+    "aego/sequence"
     "aego/ui"
 )
 
 script Receiver {
+    @export var Opening AssetRef<Sequence>
+    @export var Airlock NodeRef
+    @export var Desk NodeRef
+    @export var Door NodeRef
+    @export var Handle NodeRef
+    @persist var film int
+    @persist var arrived bool
+    var waiting int
+    var restoringYard bool
+    var projection string
+    @persist var calling bool
+    var balance int
+    var latch bool
     @export var Contact AssetRef<Dialogue>
     @export var MinLineMs int = 4000
     @export var Repairs AssetRef<Dialogue>
@@ -31,6 +45,95 @@ script Receiver {
     var canLoad bool
     var writing int
     var writeFailed bool
+
+    func shot() string {
+        if film == 0 { return "" }
+        return sequence.Phase(film)
+    }
+
+    func showing() bool {
+        p := shot()
+        return p != "" && p != "completed" && p != "cancelled"
+    }
+
+    func stageView() {
+        opened := save.GlobalBool("gateOpen", false)
+        outside := save.GlobalBool("inYard", false)
+        filming := showing()
+        useLens := filming && !outside && !arrived
+        Desk.Get<Camera2D>().Active = restoringYard || (!useLens && !outside && !arrived)
+        Airlock.Get<Camera2D>().Active = useLens
+        Door.SetEnabled(useLens && !opened)
+        if !useLens { Handle.SetRotation(0) }
+    }
+
+    func launch() {
+        film = sequence.Prepare(Opening, "east", string(save.GlobalInt("attempt", 0)))
+        if sequence.Bind(film, "Bridge", Airlock) && sequence.Bind(film, "Mira", Handle) && sequence.Bind(film, "HUD", node) {
+            sequence.Play(film)
+            stageView()
+        } else {
+            sequence.Stop(film)
+        }
+        display()
+    }
+
+    func OnSequence(id int, token int, phase string, target string) {
+        if id != film { return }
+        if phase == "choice" && token == sequence.Token(film) {
+            if status() == "Opening" && save.GlobalInt("relayMask", 0) == 3 {
+                sequence.Choose(film, token, "open")
+            } else {
+                sequence.Stop(film)
+            }
+        }
+        if phase == "request" && target == "yard" && token == sequence.Token(film) {
+            node.Get<SceneInstance>().RequestLoad()
+            waiting = token
+            return
+        }
+        if phase == "completed" || phase == "cancelled" { waiting = 0 }
+        stageView()
+        display()
+    }
+
+    func project() {
+        if restoringYard {
+            room := node.Get<SceneInstance>()
+            if room.State == 3 || room.State == 4 {
+                restoringYard = false
+                stageView()
+                display()
+            }
+        }
+        p := shot()
+        if p == "play" {
+            if sequence.Clip(film, "Lever") != "" {
+                Handle.SetRotation(sequence.Value(film, "Lever") * 0.0174532925)
+            } else {
+                Handle.SetRotation(0)
+            }
+        }
+        if waiting != 0 && p == "request" {
+            placement := node.Get<SceneInstance>()
+            if placement.State == 3 || placement.State == 4 {
+                ok := placement.State == 3
+                if sequence.Resolve(film, waiting, ok) && ok {
+                    arrived = true
+                    receipt := save.GlobalInt("arrivals", 0)
+                    save.SetGlobalInt("arrivals", receipt + 1)
+                }
+                waiting = 0
+            }
+        }
+        if p != projection || latch != save.GlobalBool("gateOpen",false) || balance != save.GlobalInt("coins",7) {
+            projection = p
+            latch = save.GlobalBool("gateOpen",false)
+            balance = save.GlobalInt("coins",7)
+            stageView()
+            display()
+        }
+    }
 
     func status() string {
         return save.GlobalString("status", "Offered")
@@ -83,7 +186,6 @@ script Receiver {
         view := ui.Open(node)
         rows := ui.Find(view, "15100000000000000000000000000030")
         count := dialogue.HistoryCount(run)
-        ui.SetFlag(view, "hasHistory", count > 0)
         for i := count; i < oldRows; i++ { ui.Remove(rows, string(i)) }
         for i := 0; i < count; i++ {
             index := count - i - 1
@@ -106,12 +208,34 @@ script Receiver {
         initial := state == "Offered"
         working := state == "Active" || state == "Ready"
         idle := stage == "end" || stage == ""
-        ui.SetFlag(view, "single", idle && !working)
+        roomFailed := arrived && node.Get<SceneInstance>().State == 4
+        wide := showing() || restoringYard || roomFailed
+        outside := save.GlobalBool("inYard",false) && idle && !calling && !wide
+        ui.SetFlag(view, "wide", wide || outside)
+        ui.SetFlag(view, "desk", !wide && !outside)
+        ui.SetFlag(view, "hasHistory", oldRows > 0 && !wide && !outside)
+        ui.SetFlag(view, "coop", coop && !wide && !outside)
+        ui.SetFlag(view, "wideAction", wide && (roomFailed || shot() == "play" || shot() == "failed" || shot() == "error"))
+        ui.SetFlag(view, "onPlatform", outside)
+        ui.SetFlag(view, "stopAllowed", wide && state == "Opening")
+        ui.SetText(view, "runID", string(film))
+        line := "radio.command"
+        if save.GlobalBool("gateOpen",false) { line = "radio.released" }
+        if state == "Completed" { line = "radio.account" }
+        if restoringYard || shot() == "request" { line = "radio.transfer" }
+        button := "radio.proceed"
+        if roomFailed || shot() == "failed" || shot() == "error" {
+            button = "radio.tryAgain"
+            line = "radio.transferError"
+        }
+        if outside { line = "radio.completed" }
+        ui.SetText(view, "wideMessage", ui.Translate(line))
+        ui.SetText(view, "skipText", ui.Translate(button))
+        ui.SetFlag(view, "single", idle && !working && !wide && !outside)
         ui.SetFlag(view, "printing", false)
         ui.SetFlag(view, "choice", choices && initial)
         ui.SetFlag(view, "controls", working && idle)
         ui.SetFlag(view, "canJoin", working && idle && !coop)
-        ui.SetFlag(view, "coop", coop)
         ui.SetText(view, "attempt", string(save.GlobalInt("attempt", 0)))
         ui.SetText(view, "callKey", string(offer))
         ui.SetFlag(view, "canLoad", canLoad && writing == 0)
@@ -212,12 +336,17 @@ script Receiver {
             save.SetGlobalString("status","Offered")
         }
         canLoad = save.Exists("receiver")
+        stageView()
         display()
     }
 
     func OnLoad() {
         if coop { input.StartLobby("mixedTouch") }
         crewHint = ""
+        waiting = 0
+        restoringYard = arrived || save.GlobalBool("inYard",false)
+        if restoringYard { node.Get<SceneInstance>().RequestLoad() }
+        stageView()
         canLoad = true
         writing = 0
         writeFailed = false
@@ -233,6 +362,10 @@ script Receiver {
         if phase == "line" && !restoringLine && offer != token && offer != 0 { lineKey = "" }
         restoringLine = false
         offer = token
+        if phase == "end" && status() == "Opening" && film == 0 {
+            launch()
+            return
+        }
         display()
     }
 
@@ -254,9 +387,9 @@ script Receiver {
         dialogue.SignalText(run,dialogue.Token(run),player,"relay",source)
     }
 
-    func OnUICommand(sender string, player int, action string, key string, value float, checked bool, sequence int, tick int) {
-        if sequence <= lastCommand { return }
-        lastCommand = sequence
+    func OnUICommand(sender string, player int, action string, key string, value float, checked bool, commandID int, tick int) {
+        if commandID <= lastCommand { return }
+        lastCommand = commandID
         if coop && player != lead() && action != "relayA" && action != "relayB" { return }
         if action == "language" {
             lang := "ru"
@@ -273,6 +406,30 @@ script Receiver {
         }
         if action == "load" && canLoad && writing == 0 {
             save.Load("receiver")
+            return
+        }
+        if action == "skip" && arrived && node.Get<SceneInstance>().State == 4 && key == string(film) {
+            restoringYard = true
+            node.Get<SceneInstance>().RequestLoad()
+            display()
+            return
+        }
+        if showing() {
+            if key != string(film) { return }
+            if action == "stopFilm" && status() == "Opening" { sequence.Stop(film) }
+            if action == "skip" {
+                if shot() == "failed" || shot() == "error" {
+                    sequence.Retry(film,sequence.Token(film))
+                } else {
+                    sequence.Skip(film)
+                }
+            }
+            return
+        }
+        if action == "radio" && save.GlobalBool("inYard",false) {
+            calling = true
+            save.SetGlobalBool("onCall",true)
+            begin("talk", player)
             return
         }
         stage := dialogue.Phase(run)
@@ -336,16 +493,20 @@ script Receiver {
         }
         if state == "Failed" { begin("accept", player) }
         if state == "Opening" {
-            if save.GlobalBool("gateOpen", false) {
-                begin("finish", player)
-            } else {
-                begin("unlock", player)
-            }
+            launch()
+            return
+        }
+        if calling {
+            calling = false
+            save.SetGlobalBool("onCall",false)
+            display()
+            return
         }
         if state == "Completed" || state == "Sealed" { begin("talk", player) }
     }
 
     func FixedUpdate(dt float) {
+        if film != 0 { project() }
         if lineKey != "" && dialogue.Phase(run) == "line" && offer == dialogue.Token(run) {
             delta := int(dt * 1000000.0 + 0.5)
             elapsed = elapsed + delta

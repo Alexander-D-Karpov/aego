@@ -21,6 +21,7 @@ import (
 	"aego/modules/audio"
 	"aego/modules/gameui"
 	"aego/modules/narrative"
+	"aego/modules/savegame"
 	"aego/platform/input"
 	"aego/platform/sdl"
 	"aego/project"
@@ -467,10 +468,18 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	face("1")
 	shot("decision")
 	click("option0")
-	wait("", "Release sequence authorised.")
-	click("call")
-	wait("", "Airlock unlocked. Confirm the repair.")
-	click("call")
+	wait("skip", "Skip scene")
+	shot("airlock")
+	for deadline := time.Now().Add(6 * time.Second); time.Now().Before(deadline); {
+		if open, _ := savegame.Of(pc.World()).Global("gateOpen"); open.Bool {
+			break
+		}
+		frame()
+	}
+	wait("", "Pressure equalized. The door is open.")
+	shot("unlocked")
+	click("skip")
+	wait("radio", "Call back")
 	wait("", "Relays   2 / 2     •     Coins   12")
 	wait("", "Safe passage. Your crew earned five coins.")
 	face("")

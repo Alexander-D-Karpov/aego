@@ -29,13 +29,15 @@ Select **Reading** and open **Accessibility** to change dialogue speed, the read
 
 Switch on **Relay A** twice. The counter stays at **1 / 2**. Choose **Call Mira**. **Open airlock** is disabled until both relays are on. Ask **What happened?** and continue. That question disappears. **Where?** stays available.
 
-Return to work and save. Use **Test outage** and **Restart repair** to reset the circuit, then load to recover the first relay. Turn on B and call Mira again. **Keep sealed** ends the mission with 7 coins. **Open airlock** starts the release. Press **Continue** once to unlock the gate and again to receive the reward. The counter reaches 12. Save, load and call Mira again. The balance stays at 12.
+Return to work and save. Use **Test outage** and **Restart repair** to reset the circuit, then load to recover the first relay. Turn on B and call Mira again. **Keep sealed** ends the mission with 7 coins. **Open airlock** switches to the airlock camera. The lever moves and the door opens two seconds into the eight-second sequence. Press **Stop** after the door opens, then **Continue** to resume the repair. You can also save and load during playback.
+
+**Skip scene** applies the remaining actions and waits for the east platform to load. The crew receives five coins at six seconds, once per attempt. Move the cart with A and D or the left stick, save, load and call Mira from the platform. The balance stays at 12.
 
 For **Local co-op** pair a keyboard or touch screen with a gamepad. Before anyone is ready, tap once to join the first seat and again to confirm. Reclaiming a reserved seat takes an extra tap. Join and confirm with Enter and Space or Start and A. Use A and B on the keyboard or X and Y on the pad. The relays, mission and coins belong to the crew. The radio operator decides for the crew. Disconnect the operator’s gamepad at the decision and confirm with the remaining player.
 
-To adjust the reward, open `assets/relays.aedialogue`, select **Pay** and change the amount added to `coins`. Try the `finish` entry in the route tester with `status=Opening`, `gateOpen=true` and `rewardCount=0`. Set the count to 1 and repeat. The guard routes the claim to **No change**. **A offline?** and **B offline?** control which signals count. Change the tests there to require a particular activation order.
+To adjust the reward in Play, edit the `pay` marker in `assets/airlock.aesequence`. To test the equivalent condition in the dialogue editor, open `assets/relays.aedialogue` and try the `finish` entry in the route tester with `status=Opening`, `gateOpen=true` and `rewardCount=0`. Set the count to 1 and repeat. The guard routes the claim to **No change**. **A offline?** and **B offline?** control which signals count. Change the tests there to require a particular activation order.
 
-The **Save** button writes the project's `receiver` slot. The automated scenarios use separate in-memory slots. From the repository root run `aego test examples/last-signal` to replay the three paths with the game UI driver.
+The **Save** button writes the project's `receiver` slot. The automated scenarios use separate in-memory slots. From the repository root run `aego test examples/last-signal` to replay the six scenarios with the game UI driver.
 
 # Последний сигнал
 
@@ -68,13 +70,15 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 
 Дважды нажмите **Узел A**. Счётчик останется на **1 / 2**. Нажмите **Связь**. До включения обоих узлов ответ **Открыть шлюз** недоступен. Спросите **Что случилось?** и продолжите. Этот вопрос исчезнет, а **Где узлы?** можно задавать повторно.
 
-Вернитесь к работе и сохранитесь. Нажмите **Сбой сети**, затем **Начать заново**. Оба узла отключатся. Загрузите сохранение, чтобы вернуть первый узел. Включите B и вызовите Миру. Ответ **Не открывать** завершает задание с 7 монетами. Если выбрали **Открыть шлюз**, нажмите **Продолжить** для разблокировки, затем ещё раз для получения награды. Баланс вырастет до 12 монет. Сохранитесь, загрузите игру и снова свяжитесь с Мирой. На счету останется 12 монет.
+Вернитесь к работе и сохранитесь. Нажмите **Сбой сети**, затем **Начать заново**. Оба узла отключатся. Загрузите сохранение, чтобы вернуть первый узел. Включите B и вызовите Миру. Ответ **Не открывать** завершает задание с 7 монетами. Ответ **Открыть шлюз** переключает камеру на дверь. Рычаг поворачивается, через две секунды дверь открывается. Нажмите **Стоп** после открытия двери, затем **Продолжить**. Во время воспроизведения можно сохраниться и загрузить игру.
+
+Кнопка **Пропустить** применяет оставшиеся действия и ждёт загрузки восточной платформы. На шестой секунде команда получает пять монет один раз за попытку. Подвигайте вагонетку клавишами A и D или левым стиком, сохранитесь, загрузите игру и вызовите Миру с платформы. Баланс останется равным 12.
 
 Для режима **Играть вдвоём** используйте клавиатуру или сенсорный экран вместе с геймпадом. До подтверждения готовности можно занять первое место касанием. Коснитесь экрана снова для подтверждения. Если место зарезервировано, потребуется дополнительное касание. Войдите в игру и подтвердите готовность через Enter и Пробел либо Start и A. Включайте узлы кнопками A и B на клавиатуре либо X и Y на геймпаде. Питание, задание и монеты общие. За команду отвечает игрок у рации. Если отключить его геймпад во время выбора, ответит оставшийся игрок.
 
-Чтобы изменить награду, откройте `assets/relays.aedialogue`, выберите **Pay** и поменяйте прибавку к `coins`. Проверьте вход `finish` в тестовом режиме с `status=Opening`, `gateOpen=true` и `rewardCount=0`. Поставьте счётчик в 1 и повторите. Условие направит повторную заявку к **No change**. Правила зачёта сигналов находятся в **A offline?** и **B offline?**. Измените эти условия, чтобы задать порядок включения узлов.
+Чтобы изменить награду в игре, укажите сумму в маркере `pay` файла `assets/airlock.aesequence`. Для проверки условия в редакторе диалогов откройте `assets/relays.aedialogue`. Проверьте вход `finish` в тестовом режиме с `status=Opening`, `gateOpen=true` и `rewardCount=0`. Поставьте счётчик в 1 и повторите. Условие направит повторную заявку к **No change**. Правила зачёта сигналов находятся в **A offline?** и **B offline?**. Измените эти условия, чтобы задать порядок включения узлов.
 
-Кнопка **Сохранить** записывает слот `receiver` этого проекта. Автоматические сценарии используют отдельные слоты в памяти. Для проверки трёх маршрутов через игровой интерфейс выполните `aego test examples/last-signal` из корня репозитория.
+Кнопка **Сохранить** записывает слот `receiver` этого проекта. Автоматические сценарии используют отдельные слоты в памяти. Для проверки шести сценариев через игровой интерфейс выполните `aego test examples/last-signal` из корня репозитория.
 
 ## Yard radio / Радиосвязь на станции
 

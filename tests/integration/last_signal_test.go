@@ -12,10 +12,12 @@ import (
 	"aego/modules/gameui"
 	actions "aego/modules/input"
 	"aego/modules/savegame"
+	"aego/modules/tiles"
 	"aego/platform"
 	"aego/platform/headless"
 	raw "aego/platform/input"
 	"aego/save"
+	"aego/scene"
 	"aego/schema"
 )
 
@@ -177,6 +179,7 @@ func TestDialogueLastSignalOutcomes(t *testing.T) {
 
 func TestDialogueLastSignalPanel(t *testing.T) {
 	t.Run("restore", func(t *testing.T) { runRelayPanel(t, "restore") })
+	t.Run("skip", func(t *testing.T) { runRelayPanel(t, "skip") })
 	t.Run("crew", func(t *testing.T) { runRelayPanel(t, "crew") })
 	t.Run("touch", func(t *testing.T) { runRelayPanel(t, "touch") })
 	t.Run("reading", func(t *testing.T) { runRelayPanel(t, "reading") })
@@ -419,14 +422,82 @@ func runRelayPanel(t *testing.T, mode string) {
 	wait("option1", "Keep sealed", true)
 	wait("option3", "Back to work", true)
 	tap("option0")
-	tap("call")
-	gate, _ := savegame.Of(app.Engine.MainWorld()).Global("gateOpen")
-	if !gate.Bool {
-		t.Fatal("gate stayed closed")
+	wait("skip", "Skip scene", true)
+	gateOpen := func() bool { v, _ := savegame.Of(app.Engine.MainWorld()).Global("gateOpen"); return v.Bool }
+	if gateOpen() {
+		t.Fatal("gate opened before marker")
 	}
-	tap("call")
-	verify("rewardCount", 1)
-	verify("coins", 12)
+	if mode == "skip" {
+		tap("skip")
+	} else {
+		wait("", "Pressure equalized. The door is open.", true)
+		if !gateOpen() {
+			t.Fatal("gate stayed closed")
+		}
+		verify("coins", 7)
+		verify("rewardCount", 0)
+		tap("stopFilm")
+		wait("call", "", true)
+		if !gateOpen() {
+			t.Fatal("abort rolled back committed gate")
+		}
+		tap("call")
+		wait("skip", "Skip scene", true)
+		tap("save")
+		wait("load", "Load", true)
+		old := app.Scene
+		tap("load")
+		if old == app.Scene {
+			t.Fatal("save inside movie not restored")
+		}
+		wait("skip", "Skip scene", true)
+	}
+	wait("radio", "Call back", true)
+	checkRoom := func() {
+		t.Helper()
+		h := app.Scene.Find(app.Scene.Root(), "Receiver")
+		inst, ok := scene.Get[tiles.SceneInstance](app.Scene, h)
+		if !ok || inst.State != tiles.LevelActive {
+			t.Fatal("yard did not activate", inst)
+		}
+		n := 0
+		for _, h := range app.Scene.PreOrder() {
+			if app.Scene.Name(h) == "Relay cart" {
+				n++
+			}
+		}
+		if n != 1 {
+			t.Fatal("expected one cart", n)
+		}
+		if !gateOpen() {
+			t.Fatal("missing gate")
+		}
+		verify("arrivals", 1)
+		verify("rewardCount", 1)
+		verify("coins", 12)
+	}
+	checkRoom()
+	cartX := func() float32 {
+		t.Helper()
+		for _, h := range app.Scene.PreOrder() {
+			if app.Scene.Name(h) == "Relay cart" {
+				return app.Scene.WorldPosition(h).X
+			}
+		}
+		t.Fatal("missing cart")
+		return 0
+	}
+	x := cartX()
+	p.Push(platform.Event{Kind: platform.EvKeyDown, Key: raw.KeyEvent{Scan: raw.KeyD}})
+	for range 30 {
+		step()
+	}
+	p.Push(platform.Event{Kind: platform.EvKeyUp, Key: raw.KeyEvent{Scan: raw.KeyD}})
+	step()
+	moved := cartX()
+	if moved < x+2 || moved > x+4 {
+		t.Fatal("control not released to the cart", x, moved)
+	}
 	tap("save")
 	wait("load", "Load", true)
 	before = app.Scene
@@ -434,8 +505,12 @@ func runRelayPanel(t *testing.T, mode string) {
 	if before == app.Scene {
 		t.Fatal("did not reload final state")
 	}
-	tap("call")
-	verify("rewardCount", 1)
-	verify("coins", 12)
+	wait("radio", "Call back", true)
+	checkRoom()
+	if got := cartX(); got != moved {
+		t.Fatal("cart position was lost", got, moved)
+	}
+	tap("radio")
 	wait("", "Safe passage. Your crew earned five coins.", true)
+	checkRoom()
 }

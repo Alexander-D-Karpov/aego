@@ -1400,7 +1400,7 @@
           "Source": 1,
           "Revision": 1,
           "Forms": {
-            "other": "Move the relay cart with Left or Right"
+            "other": "Move the cart with A / D or the left stick"
           }
         },
         "ru": {
@@ -1408,7 +1408,7 @@
           "Source": 1,
           "Revision": 1,
           "Forms": {
-            "other": "Управляйте тележкой стрелками влево и вправо"
+            "other": "Управляйте вагонеткой клавишами A / D или левым стиком"
           }
         }
       }
@@ -1455,6 +1455,190 @@
           "Revision": 1,
           "Forms": {
             "other": "Восточный узел снова в сети."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15e10000000000000000000000000010",
+      "Domain": "radio",
+      "Name": "proceed",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Skip scene"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Пропустить"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15e10000000000000000000000000011",
+      "Domain": "radio",
+      "Name": "transfer",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Switching to the east platform…"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Переход на восточную платформу…"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15e10000000000000000000000000012",
+      "Domain": "radio",
+      "Name": "transferError",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "No signal from the platform. Try again."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Нет связи с платформой. Повторите запрос."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15e10000000000000000000000000013",
+      "Domain": "radio",
+      "Name": "tryAgain",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Retry"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Повторить"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15e10000000000000000000000000014",
+      "Domain": "radio",
+      "Name": "command",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Opening the airlock. Stand clear."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Открываю шлюз. Отойдите от двери."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15e10000000000000000000000000015",
+      "Domain": "radio",
+      "Name": "released",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Pressure equalized. The door is open."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Давление выровнено. Дверь открыта."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15e10000000000000000000000000016",
+      "Domain": "radio",
+      "Name": "abort",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Stop"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Стоп"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15e10000000000000000000000000017",
+      "Domain": "radio",
+      "Name": "account",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Five coins credited. Connecting to the yard."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Начислено пять монет. Соединяюсь с платформой."
           }
         }
       }

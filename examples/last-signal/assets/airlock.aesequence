@@ -18,7 +18,7 @@ sequence version=1 {
     clip id="Smile" {start=35280000 end=141120000 asset=asset("15d10000000000000000000000000005")}
   }
   track id="Log" {kind="subtitle" role="HUD" property="caption"
-    clip id="LogEntry" {start=176400000 end=388080000 text="radio.incident"}
+    clip id="LogEntry" {start=176400000 end=388080000 text="radio.storm"}
   }
   marker id="question" {at=0 kind="choice" target="decision" choices=["open","seal"]}
   marker id="alarm" {at=0 order=1 kind="signal" target="alarm" branch="open"}

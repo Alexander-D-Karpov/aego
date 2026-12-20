@@ -3,15 +3,35 @@ package radio
 import (
     "aego/input"
     "aego/math"
+    "aego/save"
     "aego/ui"
 )
 
 script Cart {
+    var hidden bool
+
     func Ready() {
+        if save.GlobalString("status", "") == "Completed" {
+            ui.Close(ui.Open(node))
+            hidden = true
+            return
+        }
         ui.Subtitle("east", "Mira", "radio.cartReport", 6.0, -1)
     }
 
     func FixedUpdate(dt float) {
+        if save.GlobalString("status", "") == "Completed" {
+            active := save.GlobalBool("inYard",false) && !save.GlobalBool("onCall",false)
+            if !active {
+                if !hidden { ui.Close(ui.Open(node)) }
+                hidden = true
+                return
+            }
+            if hidden {
+                ui.Open(node)
+                hidden = false
+            }
+        }
         p := node.Position()
         p.X = math.Clamp(p.X + input.Axis("Drive") * dt * 6, -8, 8)
         node.SetPosition(p)

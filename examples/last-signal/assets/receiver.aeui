@@ -9,7 +9,7 @@ ui version=1 {
     {kind=button state=disabled fill=#15222bff ink=#83949fff}
   ]
   panel "Receiver" version=1 id=node("15100000000000000000000000000001") {
-    children=[node("15100000000000000000000000000012"),node("15100000000000000000000000000032"), node("15100000000000000000000000000026"), node("15100000000000000000000000000013"), node("15100000000000000000000000000002"), node("15100000000000000000000000000003"), node("15100000000000000000000000000004"), node("15100000000000000000000000000005"), node("15100000000000000000000000000006"), node("15100000000000000000000000000007"), node("15100000000000000000000000000008"), node("15100000000000000000000000000009"), node("15100000000000000000000000000033"), node("15100000000000000000000000000034"), node("15100000000000000000000000000035"), node("15100000000000000000000000000010"), node("15100000000000000000000000000011"), node("15100000000000000000000000000014"), node("15100000000000000000000000000015"), node("15100000000000000000000000000016"), node("15100000000000000000000000000017"), node("15100000000000000000000000000018"), node("15100000000000000000000000000019"), node("15100000000000000000000000000020"), node("15100000000000000000000000000021"), node("15100000000000000000000000000022"), node("15100000000000000000000000000023"), node("15100000000000000000000000000024"), node("15100000000000000000000000000025"),node("15100000000000000000000000000027"),node("15100000000000000000000000000028")]
+    children=[node("15100000000000000000000000000012"),node("15100000000000000000000000000032"), node("15100000000000000000000000000026"), node("15100000000000000000000000000013"), node("15100000000000000000000000000002"), node("15100000000000000000000000000003"), node("15100000000000000000000000000004"), node("15100000000000000000000000000005"), node("15100000000000000000000000000006"), node("15100000000000000000000000000007"), node("15100000000000000000000000000008"), node("15100000000000000000000000000009"), node("15100000000000000000000000000033"), node("15100000000000000000000000000034"), node("15100000000000000000000000000035"), node("15100000000000000000000000000010"), node("15100000000000000000000000000011"), node("15100000000000000000000000000014"), node("15100000000000000000000000000015"), node("15100000000000000000000000000016"), node("15100000000000000000000000000017"), node("15100000000000000000000000000018"), node("15100000000000000000000000000019"), node("15100000000000000000000000000020"), node("15100000000000000000000000000021"), node("15100000000000000000000000000022"), node("15100000000000000000000000000023"), node("15100000000000000000000000000024"), node("15100000000000000000000000000025"),node("15100000000000000000000000000027"),node("15100000000000000000000000000028"),node("15100000000000000000000000000036"),node("15100000000000000000000000000037"),node("15100000000000000000000000000038"),node("15100000000000000000000000000039")]
   }
   image "Operator portrait" version=1 id=node("15100000000000000000000000000032") {
     rect=[101,101,72,72] imageMode=contain portrait=active sprite=asset("15d10000000000000000000000000001")
@@ -52,13 +52,13 @@ ui version=1 {
     rect=[445,25,125,30] fontSize=14 action="load" text="Load" bindings=[{source=locale path="load" target=text}, {source=param path="canLoad" target=enabled optional=true fallback=false}]
   }
   label "channel" version=1 id=node("15100000000000000000000000000006") {
-    rect=[174,110,164,25] fontSize=14 ink=#59e4d6ff text="AIRLOCK   /   CH 07" bindings=[{source=locale path="channel" target=text}]
+    rect=[174,110,164,25] fontSize=14 ink=#59e4d6ff text="AIRLOCK   /   CH 07" bindings=[{source=param path="desk" target=visible optional=true fallback=true},{source=locale path="channel" target=text}]
   }
   label "operator" version=1 id=node("15100000000000000000000000000007") {
-    rect=[174,145,414,26] fontSize=17 ink=#f1b665ff text="MIRA   ·   Station operator" bindings=[{source=param path="speaker" target=text optional=true fallback="MIRA"}]
+    rect=[174,145,414,26] fontSize=17 ink=#f1b665ff text="MIRA   ·   Station operator" bindings=[{source=param path="desk" target=visible optional=true fallback=true},{source=param path="speaker" target=text optional=true fallback="MIRA"}]
   }
   label "message" version=1 id=node("15100000000000000000000000000008") {
-    rect=[104,181,496,46] fontSize=16 ink=#f4f2e5ff text="Incoming call from the airlock." bindings=[{source=param path="message" target=text optional=true fallback=""}]
+    rect=[104,181,496,46] fontSize=16 ink=#f4f2e5ff text="Incoming call from the airlock." bindings=[{source=param path="desk" target=visible optional=true fallback=true},{source=param path="message" target=text optional=true fallback=""}]
   }
   button "call" version=1 id=node("15100000000000000000000000000009") {
     rect=[243,257,218,48] fontSize=17 action="call" initialFocus=true focusNext=node("15100000000000000000000000000033") scriptEvent=OnUICommand text="Answer" bindings=[{source=param path="callKey" target=payload optional=true fallback=""}, {source=param path="call" target=text optional=true fallback=""}, {source=param path="single" target=visible optional=true fallback=true}]
@@ -79,10 +79,10 @@ ui version=1 {
     rect=[360,257,218,48] fontSize=17 action="second" focusNext=node("15100000000000000000000000000009") scriptEvent=OnUICommand text="Not yet" bindings=[{source=param path="secondKey" target=payload optional=true fallback=""}, {source=param path="second" target=text optional=true fallback=""}, {source=param path="choice" target=visible optional=true fallback=false}]
   }
   panel "contact" version=1 id=node("15100000000000000000000000000012") {
-    rect=[88,92,528,264] fill=#132731ff
+    rect=[88,92,528,264] fill=#132731ff bindings=[{source=param path="desk" target=visible optional=true fallback=true}]
   }
   panel "marker" version=1 id=node("15100000000000000000000000000013") {
-    rect=[88,92,5,264] fill=#59e4d6ff
+    rect=[88,92,5,264] fill=#59e4d6ff bindings=[{source=param path="desk" target=visible optional=true fallback=true}]
   }
   label "board" version=1 id=node("15100000000000000000000000000014") {
     rect=[94,62,377,25] fontSize=14 ink=#59e4d6ff text="Relays" bindings=[{source=param path="board" target=text optional=true fallback=""}, {source=param path="boardVisible" target=visible optional=true fallback=false}]
@@ -113,5 +113,17 @@ ui version=1 {
   }
   button "option4" version=1 id=node("15100000000000000000000000000023") {
     rect=[437,289,147,38] fontSize=14 action="option4" scriptEvent=OnUICommand text="Reply" bindings=[{source=param path="option4Key" target=payload optional=true fallback=""}, {source=param path="option4" target=text optional=true fallback=""}, {source=param path="option4Visible" target=visible optional=true fallback=false}, {source=param path="option4Allowed" target=enabled optional=true fallback=false}]
+  }
+  label "Transmission" version=1 id=node("15100000000000000000000000000036") {
+    rect=[100,292,504,36] fontSize=15 fill=#0b1c26ef ink=#f4f2e5ff text="Connecting" bindings=[{source=param path="wideMessage" target=text optional=true fallback=""},{source=param path="wide" target=visible optional=true fallback=false}]
+  }
+  button "Skip scene" version=1 id=node("15100000000000000000000000000037") {
+    rect=[462,338,150,38] fontSize=15 action="skip" scriptEvent=OnUICommand text="Skip scene" bindings=[{source=param path="skipText" target=text optional=true fallback=""},{source=param path="wideAction" target=visible optional=true fallback=false},{source=param path="runID" target=payload optional=true fallback=""}]
+  }
+  button "Stop" version=1 id=node("15100000000000000000000000000038") {
+    rect=[92,338,145,38] fontSize=15 action="stopFilm" scriptEvent=OnUICommand text="Stop" bindings=[{source=locale path="abort" target=text},{source=param path="stopAllowed" target=visible optional=true fallback=false},{source=param path="runID" target=payload optional=true fallback=""}]
+  }
+  button "Call from platform" version=1 id=node("15100000000000000000000000000039") {
+    rect=[244,338,216,38] fontSize=15 action="radio" scriptEvent=OnUICommand text="Call back" bindings=[{source=locale path="repeat" target=text},{source=param path="onPlatform" target=visible optional=true fallback=false}]
   }
 }

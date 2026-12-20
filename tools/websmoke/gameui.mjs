@@ -335,14 +335,22 @@ async function lastSignal(page, canvas, capture) {
     await click(508,319);
     const decision = await capture("decision");
     assert.ok(ink(decision,136,246,190,24)>50 && ink(decision,364,246,200,24)>50,"missing final decision");
+    await page.evaluate(() => aegoGame.lockstep(true));
     await click(222,258);
     const releasing = await capture("opening");
-    assert.ok(!message(releasing).equals(message(decision)) && ink(releasing,300,268,104,25)>45,"no unlock confirmation");
-    await click(352,280);
+    const gate = image => count(image,x(426),y(144),Math.round(64*scale),Math.round(108*scale),
+        (r,g,b)=>r<115 && g>174 && b>140);
+    assert.ok(ink(releasing,475,341,121,30)>45 && gate(releasing)<20,"missing Skip or premature gate");
+    for (let i=0;i<5;i++) await advance(page,25);
     const unlocked = await capture("unlocked");
-    await click(352,280);
+    assert.ok(gate(unlocked)>1400,"open gate missing from the airlock camera");
+    await click(530,355);
+    await page.evaluate(() => aegoGame.lockstep(false));
+    await advance(page,15);
     const paid = await capture("paid");
-    assert.ok(!message(unlocked).equals(message(releasing)) && !message(paid).equals(message(unlocked)),"unlock did not complete");
+    const room = image => count(image,x(60),y(226),Math.round(584*scale),Math.round(14*scale),
+        (r,g,b)=>r<50 && g>66 && g<105 && b>86 && b<123);
+    assert.ok(room(paid)>300 && ink(paid,250,341,205,30)>50,"missing track or radio after the scene transition");
     const board = image => {
         const data = [];
         for (let j=y(63);j<y(87);j++) data.push(image.data.subarray(4*(j*image.width+x(96)),4*(j*image.width+x(468))));
@@ -354,9 +362,12 @@ async function lastSignal(page, canvas, capture) {
     await click(370,40);
     await page.waitForFunction(old=>Object.entries(localStorage).some(([k,v])=>k.endsWith("/receiver.aesave") && v!==old),previous);
     await click(506,40);
-    await click(352,280);
+    await advance(page,15);
     const restored = await capture("restored");
-    assert.ok(board(paid).equals(board(restored)) && message(paid).equals(message(restored)),"reward or outcome changed on return");
+    assert.ok(board(paid).equals(board(restored)) && room(restored)>300,"reward or platform lost after load");
+    await click(352,355);
+    const final = await capture("return-call");
+    assert.ok(board(paid).equals(board(final)) && ink(final,110,181,470,46)>150,"call back changed the reward or lost the final line");
 }
 
 async function checkExport(page, canvas, capture, before) {

@@ -52,7 +52,7 @@ func TestTrackCompositionAndImport(t *testing.T) {
 	if r.Snapshot() != first || len(db.applied) != 0 {
 		t.Fatal("scrub changed gameplay")
 	}
-	input, err := os.ReadFile("testdata/airlock.aesequence")
+	input, err := os.ReadFile("../../examples/last-signal/assets/airlock.aesequence")
 	if err != nil {
 		t.Fatal(err)
 	}

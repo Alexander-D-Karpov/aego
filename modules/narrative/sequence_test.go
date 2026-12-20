@@ -58,7 +58,7 @@ func (m movieRefs) ResolveRef(v aetext.Value) (scene.NodeHandle, bool) {
 
 func movieService(t *testing.T) (*Service, scene.NodeHandle, *scriptFacts) {
 	t.Helper()
-	b, err := os.ReadFile("../../format/sequence/testdata/airlock.aesequence")
+	b, err := os.ReadFile("../../examples/last-signal/assets/airlock.aesequence")
 	if err != nil {
 		t.Fatal(err)
 	}

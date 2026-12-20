@@ -11,7 +11,7 @@ ui version=1 {
     text="Are you receiving me?" bindings=[{source=locale path="cartCall" target=text}]
   }
   label "Movement" version=1 id=node("15200000000000000000000000000203") {
-    anchors=[0.5,0,0.5,0] pivot=[0.5,0] rect=[0,34,560,26] fontSize=14 ink=#f1b665ff
-    text="Move with Left and Right" bindings=[{source=locale path="cartMove" target=text}]
+    anchors=[0.5,0,0.5,0] pivot=[0.5,0] rect=[0,248,560,26] fontSize=14 ink=#f1b665ff
+    text="Move with A / D" bindings=[{source=locale path="cartMove" target=text}]
   }
 }
