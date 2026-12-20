@@ -16,6 +16,7 @@ import (
 	"aego/platform/headless"
 	raw "aego/platform/input"
 	"aego/save"
+	"aego/schema"
 )
 
 func TestDialogueRelayRoutePayloads(t *testing.T) {
@@ -178,9 +179,11 @@ func TestDialogueLastSignalPanel(t *testing.T) {
 	t.Run("restore", func(t *testing.T) { runRelayPanel(t, "restore") })
 	t.Run("crew", func(t *testing.T) { runRelayPanel(t, "crew") })
 	t.Run("touch", func(t *testing.T) { runRelayPanel(t, "touch") })
+	t.Run("reading", func(t *testing.T) { runRelayPanel(t, "reading") })
 }
 
 func runRelayPanel(t *testing.T, mode string) {
+	isolatedReadingProfile(t)
 	app, _ := openExample(t, "last-signal")
 	st := save.NewMemoryStore()
 	app.Engine.SetService(persistence.StoreID, st)
@@ -244,11 +247,50 @@ func runRelayPanel(t *testing.T, mode string) {
 	if wait("language", "", true).Text == "EN" {
 		tap("language")
 	}
+	if mode == "reading" {
+		tx := app.Settings.Begin()
+		for id, value := range map[string]int64{"narrative.rate": 0, "narrative.hold": 500} {
+			if err := tx.SetID(id, schema.Int64(value)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := tx.Apply(); err != nil {
+			t.Fatal(err)
+		}
+		tap("call")
+		wait("call", "Continue", true)
+		wait("auto", "Manual", true)
+		tap("auto")
+		wait("auto", "Auto", true)
+		for range 90 {
+			step()
+		}
+		wait("call", "Continue", true)
+		for range 190 {
+			step()
+		}
+		wait("first", "I’ll do it", true)
+		for range 310 {
+			step()
+		}
+		wait("second", "Not yet", true)
+		tap("second")
+		wait("call", "Call back", true)
+		tap("call")
+		wait("auto", "Auto", true)
+		tap("auto")
+		wait("auto", "Manual", true)
+		for range 310 {
+			step()
+		}
+		wait("call", "Continue", true)
+		return
+	}
 	answer := func() {
 		t.Helper()
 		tap("call")
-		wait("call", "Show full line", true)
-		tap("call")
+		wait("reveal", "Show full line", true)
+		tap("reveal")
 		wait("call", "Continue", true)
 		tap("call")
 	}
@@ -361,7 +403,7 @@ func runRelayPanel(t *testing.T, mode string) {
 	wait("", "Restore both relays before opening the airlock.", true)
 	tap("option2")
 	wait("", "A solar flare knocked out the station’s main grid.", true)
-	tap("call")
+	tap("reveal")
 	wait("call", "Continue", true)
 	tap("call")
 	wait("option2", "Back to work", true)

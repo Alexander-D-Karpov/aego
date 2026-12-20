@@ -378,6 +378,10 @@ func (s *screen) project(p *projection, v scalar, fallback bool) bool {
 			}
 			text = strings.ReplaceAll(b.Format, "{value}", text)
 		}
+		if w.reading != nil && w.reading.text != text {
+			w.reading = nil
+			w.reveal = 0
+		}
 		dest.text, dest.hasText, w.committed = text, true, text
 	case "checked", "visible", "enabled":
 		flag := v.n != 0

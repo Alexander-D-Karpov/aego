@@ -1,0 +1,19 @@
+package radio
+
+import (
+    "aego/input"
+    "aego/math"
+    "aego/ui"
+)
+
+script Cart {
+    func Ready() {
+        ui.Subtitle("east", "Mira", "radio.cartReport", 6.0, -1)
+    }
+
+    func FixedUpdate(dt float) {
+        p := node.Position()
+        p.X = math.Clamp(p.X + input.Axis("Drive") * dt * 6, -8, 8)
+        node.SetPosition(p)
+    }
+}

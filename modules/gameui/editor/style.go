@@ -136,6 +136,16 @@ func (p fields) style() {
 	p.number("borderWidth", i18n.Tr("editor.gameui.thickness", "Border width"), st.BorderWidth)
 	p.enum("cursor", i18n.Tr("editor.gameui.cursor", "Cursor"), st.Cursor, "arrow", "hand", "text", "crosshair")
 	p.flag("wrapText", i18n.Tr("editor.gameui.wrap", "Wrap text"), e.Appearance.Wrap)
+	if e.Kind == "label" {
+		pos := e.Appearance.CaptionRegion
+		if pos == "" {
+			pos = "none"
+		}
+		p.enum("captionRegion", i18n.Tr("editor.gameui.caption_region", "Subtitle region"), pos, "none", "top", "bottom")
+	}
+	if e.Kind == "notice" {
+		p.flag("worldAnchor", i18n.Tr("editor.gameui.world_anchor", "Follow world position"), e.Appearance.WorldAnchor)
+	}
 	if e.Kind == "image" {
 		pos := e.Appearance.Portrait
 		if pos == "" {

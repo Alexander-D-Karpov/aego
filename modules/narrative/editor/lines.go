@@ -82,6 +82,11 @@ func (s *lineSheet) translated(key, tag string) string {
 	if i, ok := s.table.Keys[key]; ok {
 		e := &s.table.Entries[i]
 		if text := e.Translations[tag].Forms[locales.Other]; text != "" {
+			if p, ok := s.table.Patterns[text]; ok {
+				if formatted, err := p.Format(tag, nil, locales.Pseudo{}); err == nil {
+					text = formatted
+				}
+			}
 			if e.Stale(tag, s.table.Default) {
 				return "⟳ " + text
 			}

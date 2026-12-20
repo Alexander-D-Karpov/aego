@@ -4418,6 +4418,9 @@ messages version=1 lang=en {
   msg "editor.gameui.canvas" {
     text="Canvas"
   }
+  msg "editor.gameui.caption_region" {
+    text="Subtitle region"
+  }
   msg "editor.gameui.catalog" {
     text="Game translations"
   }
@@ -5131,6 +5134,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.workspace" {
     text="Game UI"
+  }
+  msg "editor.gameui.world_anchor" {
+    text="Follow world position"
   }
   msg "editor.gameui.wrap" {
     text="Wrap text"

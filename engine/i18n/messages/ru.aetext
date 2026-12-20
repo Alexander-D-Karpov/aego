@@ -1416,6 +1416,12 @@ messages version=1 lang=ru {
   msg "editor.gameui.workspace" {
     text="Интерфейс игры"
   }
+  msg "editor.gameui.caption_region" {
+    text="Область субтитров"
+  }
+  msg "editor.gameui.world_anchor" {
+    text="Следовать за позицией в мире"
+  }
   msg "editor.gameui.wrap" {
     text="Перенос строк"
   }

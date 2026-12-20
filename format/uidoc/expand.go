@@ -146,5 +146,20 @@ func Expand(id ids.AssetID, src Source) (*Template, error) {
 		}
 	}
 	emit(id, t.Root.Root, ElementID(id), -1)
+	var top, bottom bool
+	for i := range t.Items {
+		r := t.Items[i].Element.Appearance.CaptionRegion
+		if r == "" {
+			continue
+		}
+		if (r == "top" && top) || (r == "bottom" && bottom) {
+			return nil, fmt.Errorf("multiple caption labels for region %s", r)
+		}
+		if r == "top" {
+			top = true
+		} else {
+			bottom = true
+		}
+	}
 	return t, nil
 }

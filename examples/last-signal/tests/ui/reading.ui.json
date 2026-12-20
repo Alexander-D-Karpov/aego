@@ -1,0 +1,17 @@
+{"version":1,"seed":1505,"fps":60,"steps":[
+  {"do":"viewport","x":1280,"y":720,"dpi":1},
+  {"do":"locale","want":"en"},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000009"},"name":"text","want":"Answer"},
+  {"do":"click","at":{"element":"15100000000000000000000000000009"}},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000033"},"name":"text","want":"Show full line"},
+  {"do":"click","at":{"element":"15100000000000000000000000000003"}},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000033"},"name":"text","want":"Показать целиком"},
+  {"do":"wait","frames":180,"at":{"element":"15100000000000000000000000000009"},"name":"text","want":"Дальше"},
+  {"do":"click","at":{"element":"15100000000000000000000000000003"}},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000009"},"name":"text","want":"Continue"},
+  {"do":"click","at":{"element":"15100000000000000000000000000009"}},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000010"},"name":"clickable","want":"true"},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000010"},"name":"text","want":"I’ll do it"},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000011"},"name":"text","want":"Not yet"},
+  {"do":"assert","name":"errors","want":"0"}
+]}

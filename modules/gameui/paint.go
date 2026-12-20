@@ -164,6 +164,10 @@ func (h *Host) paintControl(l paintList, s *screen, i int, r mathx.Rect, st uido
 		return
 	}
 	w.textRun.revealed = w.controlState.reveal
+	w.highlight = nil
+	if w.reading != nil && w.reading.text == w.run.Text {
+		w.highlight = w.reading
+	}
 	h.drawRun(s, r, &w.textRun, st)
 }
 

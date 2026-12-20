@@ -1,0 +1,26 @@
+scene version=1 {
+  node "15200000000000000000000000000001" name="Yard camera" {
+    component "engine.Camera2D" { zoom=48 mask=1 clearColor=#0a141dff scale=fitVirtual virtual=[960,540] active=true }
+  }
+  node "15200000000000000000000000000002" name="Rail" {
+    transform { position=[0,0.96] scale=[1,1] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[18,0.065] tint=#245064ff }
+  }
+  node "15200000000000000000000000000003" name="Relay cart" {
+    transform { position=[-2.5,0] scale=[1,1] }
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[1.28,1.79] tint=#163748ff }
+    component "gameui.UIRoot" { document=asset("15200000000000000000000000000102") player=-1 visible=true order=0 scale=1 }
+    component "engine.Script" version=1 { script "signal.radio.Cart" enabled=true {} }
+    node "15200000000000000000000000000004" name="Signal" {
+      transform { position=[0,-0.17] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("15d10000000000000000000000000001") size=[1.1,1.1] order=1 }
+    }
+    node "15200000000000000000000000000005" name="Ready" {
+      transform { position=[0,0.65] scale=[1,1] }
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.78,0.08] tint=#59e4d6ff order=1 }
+    }
+  }
+  node "15200000000000000000000000000006" name="Yard subtitles" {
+    component "gameui.UIRoot" { document=asset("15200000000000000000000000000103") player=-1 visible=true order=1 scale=1 }
+  }
+}

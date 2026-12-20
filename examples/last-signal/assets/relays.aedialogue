@@ -4,6 +4,7 @@ dialogue "Emergency power" version=1 {
     {emotion="concern" sprite=asset("15d10000000000000000000000000002")},
     {emotion="relief" sprite=asset("15d10000000000000000000000000003")}
   ]}]
+  presenter={message="message" speaker="speaker" advance="call" answers=["option0","option1","option2","option3","option4"]}
   screen=asset("15000000000000000000000000000002")
   variables=[
     {name="status" scope="global" type="enum" members=["Offered","Active","Ready","Failed","Opening","Completed","Sealed"] default="Offered"},

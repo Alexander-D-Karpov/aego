@@ -185,6 +185,11 @@ func (s *Service) prepare(in *save.Reader, resolve bool, facts dialogue.Facts) (
 				return next, fmt.Errorf("dialogue: missing owner for player %d", st.Player)
 			}
 			x.owner = h
+			if !x.run.Done() {
+				if err := s.checkView(h, x.graph, st.Player); err != nil {
+					return next, err
+				}
+			}
 		}
 		x.notify = !x.run.Done()
 	}

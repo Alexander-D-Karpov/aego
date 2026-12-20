@@ -172,6 +172,7 @@ func (drawSystem) Run(ctx *engine.Context) {
 	rnd := fr.Renderer()
 	font := rnd.UIFont()
 	h.prepare(ctx.Engine, rnd)
+	h.placeWorldNotices(fr.Views(), fr.ViewOrder)
 	timing := &h.profile.Timing
 	h.fonts.timing = timing
 	flush := func(scale float32, owner int) {
@@ -282,6 +283,9 @@ func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags ui
 				continue
 			}
 			e := &p.Element
+			if h.scene != nil && e.Appearance.CaptionRegion != "" {
+				continue
+			}
 			state := h.state(key, s, i)
 			if flags != 0 && p.Key == sample {
 				state |= flags

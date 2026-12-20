@@ -12,6 +12,7 @@ import (
 )
 
 type controlState struct {
+	reading                          *reading
 	reveal                           uint32
 	value                            float32
 	checked, open, inactive, editing bool

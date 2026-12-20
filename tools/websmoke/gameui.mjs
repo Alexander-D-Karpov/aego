@@ -272,12 +272,13 @@ async function lastSignal(page, canvas, capture) {
     assert.ok(portrait(typing)>400,"missing operator portrait during muted playback");
     await click(352,280);
     const request = await capture("request");
-    assert.ok(!message(request).equals(message(typing)) && answer(request)+first(request)===0,"first advance must reveal only the current line");
+    assert.ok(!message(request).equals(message(typing)) && ink(request,300,268,104,25)>45,"first advance must reveal the current line with Continue");
+    assert.ok(ink(request,472,268,115,25)>20 && ink(request,118,268,113,25)>20,"reading controls are missing from the line");
     assert.ok(ink(request,120,181,464,46)>200,"missing operator line");
     await click(352,280);
     const prompt = await capture("answers");
     await page.evaluate(() => aegoGame.lockstep(false));
-    assert.ok(answer(prompt)>45 && first(prompt)>45,"missing answers");
+    assert.ok(answer(prompt)>45 && first(prompt)>45 && ink(prompt,302,268,101,25)===0,"answer pair did not replace Continue");
     assert.ok(portrait(prompt)>400, "missing portrait on choice");
     await click(396,124);
     const transcript = await capture("transcript");

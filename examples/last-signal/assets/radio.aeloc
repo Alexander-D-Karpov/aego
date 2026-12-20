@@ -204,7 +204,7 @@
           "Source": 1,
           "Revision": 1,
           "Forms": {
-            "other": "No power at the airlock. Can you restart both relays?"
+            "other": "No power at the airlock.{@pause=230} Can you restart {@speed=21}{@em}both relays{@/em}{@normal}?"
           }
         },
         "ru": {
@@ -212,7 +212,7 @@
           "Source": 1,
           "Revision": 1,
           "Forms": {
-            "other": "Шлюз обесточен. Перезапустишь оба ретранслятора?"
+            "other": "Шлюз обесточен.{@pause=230} Перезапустишь {@speed=21}{@em}оба ретранслятора{@/em}{@normal}?"
           }
         }
       }
@@ -733,7 +733,7 @@
           "Source": 1,
           "Revision": 1,
           "Forms": {
-            "other": "On your panel. Switch on A and B in any order."
+            "other": "On your panel. Switch on {@instant}A and B{@normal} in any order."
           }
         },
         "ru": {
@@ -741,7 +741,7 @@
           "Source": 1,
           "Revision": 1,
           "Forms": {
-            "other": "Включи на панели A и B в любом порядке."
+            "other": "Включи на панели {@instant}A и B{@normal} в любом порядке."
           }
         }
       }
@@ -1317,6 +1317,144 @@
           "Revision": 1,
           "Forms": {
             "other": "Вы"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f1000000000000000000000000ab14",
+      "Domain": "radio",
+      "Name": "preferences",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Reading"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Чтение"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f1000000000000000000000000ab15",
+      "Domain": "radio",
+      "Name": "manual",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Manual"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Вручную"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f1000000000000000000000000ab16",
+      "Domain": "radio",
+      "Name": "automatic",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Auto"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Авто"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f1000000000000000000000000ac00",
+      "Domain": "radio",
+      "Name": "cartMove",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Move the relay cart with Left or Right"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Управляйте тележкой стрелками влево и вправо"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f1000000000000000000000000ac01",
+      "Domain": "radio",
+      "Name": "cartCall",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Are you receiving me?"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Вы меня слышите?"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f1000000000000000000000000ac02",
+      "Domain": "radio",
+      "Name": "cartReport",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "The eastern relay is online."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Восточный узел снова в сети."
           }
         }
       }

@@ -7,6 +7,7 @@ import (
 
 	"aego/asset"
 	access "aego/contracts/accessibility"
+	"aego/contracts/dialogueui"
 	"aego/contracts/inputactions"
 	"aego/contracts/localization"
 	"aego/contracts/scriptevents"
@@ -167,6 +168,7 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 	h.accessKeys, h.scaleKey = m.preferences, m.scaleKey
 	h.setupAccess()
 	ctx.World.SetService(ServiceID, h)
+	ctx.World.SetView(dialogueui.ServiceID, dialogueui.View(h))
 	ctx.World.SetView(inputactions.RouterID, inputactions.Router(h))
 	ctx.World.SetView(access.LineService, access.LineReader(h))
 	return nil
@@ -179,6 +181,7 @@ func (m *Module) DetachWorld(ctx *module.AttachContext) {
 	if h := Of(ctx.World); h != nil {
 		h.close()
 	}
+	ctx.World.RemoveService(dialogueui.ServiceID)
 	ctx.World.RemoveService(inputactions.RouterID)
 	ctx.World.RemoveService(access.LineService)
 	ctx.World.RemoveService(localization.ServiceID)

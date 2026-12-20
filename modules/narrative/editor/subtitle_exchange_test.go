@@ -17,6 +17,9 @@ func TestSubtitleFileExchange(t *testing.T) {
 	table := &locales.Table{Version: locales.Version, Default: "en", Languages: []locales.Language{{Tag: "en"}, {Tag: "ru"}}}
 	for _, name := range []string{"hail", "hello", "role"} {
 		text := "No power"
+		if name == "hail" {
+			text = "No {@em}power{@/em}{@pause=150}"
+		}
 		if name == "role" {
 			text = "Mira"
 		}
@@ -38,6 +41,9 @@ func TestSubtitleFileExchange(t *testing.T) {
 	for _, format := range []captions.Format{captions.WebVTT, captions.SubRip} {
 		name := "take." + string(format)
 		data, err := localizedExport(original, catalog, "en", format)
+		if bytes.Contains(data.Data, []byte("{@")) {
+			t.Fatal("typing marker in subtitles")
+		}
 		if err != nil || len(data.Losses) != 2 {
 			t.Fatal(err, data)
 		}

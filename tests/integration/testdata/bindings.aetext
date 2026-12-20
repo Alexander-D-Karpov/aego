@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="fb05a330488b5343f5a35940b9b023f1a77d8c8e2e269994cb1751504b54c131"
+  abi="f42229104a671fc20068346f08b366602ce41f750009029842691e6b20b607bd"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -3060,6 +3060,12 @@ manifest version=6 {
       result="string"
       doc="Language returns the active project tag after fallback, or an empty string without a catalog."
     }
+    func "LineTime" {
+      params=["Handle<aego/ui.Element>", "int"]
+      result="bool"
+      names=["label", "elapsed"]
+      doc="LineTime seeks a prepared label to an absolute time in microseconds. Returns true once all text is visible."
+    }
     func "LocalizedAsset" {
       params=["string"]
       result="string"
@@ -3095,6 +3101,12 @@ manifest version=6 {
       result="bool"
       names=["list", "key", "label"]
       doc="Put inserts a choice or replaces the label for an existing key."
+    }
+    func "QueueButton" {
+      params=["Handle<aego/ui.Element>", "string", "string", "int"]
+      result="bool"
+      names=["root", "action", "payload", "player"]
+      doc="QueueButton queues a visible command button for the next input tick. Requires a unique action, matching nonempty payload and scriptEvent=OnUICommand. Playback uses recorded input."
     }
     func "Remove" {
       params=["Handle<aego/ui.Element>", "string"]
@@ -3173,6 +3185,12 @@ manifest version=6 {
       result="string"
       names=["key"]
       doc="Translate resolves domain.name or domain.name@context. Missing translations show the key in brackets."
+    }
+    func "TypeLine" {
+      params=["string", "Handle<aego/ui.Element>", "string", "int", "int"]
+      result="int"
+      names=["key", "label", "arguments", "rate", "player"]
+      doc="TypeLine prepares a translated label with pauses, speed, emphasis and action hints. Pass empty arguments or FormatText JSON. The rate is 0–240 graphemes per second, with 0 revealing everything. Returns the duration in microseconds."
     }
     func "Valid" {
       params=["Handle<aego/ui.Element>"]

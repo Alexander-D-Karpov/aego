@@ -7,6 +7,26 @@ import (
 )
 
 func installLanguage(m *bind.Module) {
+	bind.Func5(m, "TypeLine", func(c *bind.Ctx, key string, label ElementRef, raw string, rate, player int64) int64 {
+		var args locales.Args
+		if raw != "" {
+			parsed, err := locales.ParseArgs(raw)
+			if err != nil {
+				c.Fail(err.Error())
+				return -1
+			}
+			args = parsed
+		}
+		duration, err := Of(c.World).TypeLine(key, label, args, rate, player)
+		if err != nil {
+			c.Fail(err.Error())
+			return -1
+		}
+		return duration
+	}, bind.Params("key", "label", "arguments", "rate", "player"), bind.Doc("TypeLine prepares a translated label with pauses, speed, emphasis and action hints. Pass empty arguments or FormatText JSON. The rate is 0–240 graphemes per second, with 0 revealing everything. Returns the duration in microseconds."))
+	bind.Func2(m, "LineTime", func(c *bind.Ctx, label ElementRef, elapsed int64) bool {
+		return Of(c.World).LineTime(label, elapsed)
+	}, bind.Params("label", "elapsed"), bind.Doc("LineTime seeks a prepared label to an absolute time in microseconds. Returns true once all text is visible."))
 	bind.Func2(m, "PreviewLanguage", func(c *bind.Ctx, expansion int64, rtl bool) bool {
 		return expansion >= 0 && expansion <= 100 && Of(c.World).PreviewLanguage(int(expansion), rtl) == nil
 	}, bind.Params("expansion", "rtl"), bind.Doc("PreviewLanguage stretches translated literals by 0–100 percent and can mirror layout. Pass 0 and false to restore the active language."))

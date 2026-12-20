@@ -1,0 +1,13 @@
+ui version=1 {
+  root=node("15200000000000000000000000000301")
+  size=[704,396] scaleMode=fit
+  domain="radio"
+  styles=[{kind=label fontSize=16 fill=#122b39ff border=#59e4d6ff borderWidth=1 ink=#fff5ddff}]
+  panel "Cinematic titles" version=1 id=node("15200000000000000000000000000301") {
+    children=[node("15200000000000000000000000000302")]
+  }
+  label "Dialogue" version=1 id=node("15200000000000000000000000000302") {
+    captionRegion=bottom anchors=[0.5,1,0.5,1] pivot=[0.5,1] rect=[0,-22,610,56]
+    text="Mira — The eastern relay is online."
+  }
+}

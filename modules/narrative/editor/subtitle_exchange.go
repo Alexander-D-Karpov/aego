@@ -119,6 +119,9 @@ func titleText(table *locales.Prepared, lang, key string) (string, error) {
 	if t == "" {
 		return "", fmt.Errorf("missing translation %s / %s", key, lang)
 	}
+	if pattern, ok := table.Patterns[t]; ok {
+		return pattern.Format(lang, nil, locales.Pseudo{})
+	}
 	return t, nil
 }
 
@@ -132,7 +135,7 @@ func matchText(table *locales.Prepared, lang, text, current string) (string, err
 	var found string
 	for i := range table.Entries {
 		entry := &table.Entries[i]
-		if entry.Translations[lang].Forms[locales.Other] != text {
+		if t, err := titleText(table, lang, entry.Key()); err != nil || t != text {
 			continue
 		}
 		if found != "" {

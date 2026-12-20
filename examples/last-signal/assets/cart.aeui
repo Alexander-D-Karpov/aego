@@ -1,0 +1,17 @@
+ui version=1 {
+  root=node("15200000000000000000000000000201")
+  size=[704,396] scaleMode=fit
+  domain="radio"
+  panel "Yard" version=1 id=node("15200000000000000000000000000201") {
+    children=[node("15200000000000000000000000000202"),node("15200000000000000000000000000203")]
+  }
+  notice "Incoming" version=1 id=node("15200000000000000000000000000202") {
+    worldAnchor=true open=true tooltipDelay=6 tooltipGap=46
+    rect=[172,96,360,46] fontSize=16 fill=#143545ff border=#59e4d6ff borderWidth=1 ink=#f3f6efff
+    text="Are you receiving me?" bindings=[{source=locale path="cartCall" target=text}]
+  }
+  label "Movement" version=1 id=node("15200000000000000000000000000203") {
+    anchors=[0.5,0,0.5,0] pivot=[0.5,0] rect=[0,34,560,26] fontSize=14 ink=#f1b665ff
+    text="Move with Left and Right" bindings=[{source=locale path="cartMove" target=text}]
+  }
+}

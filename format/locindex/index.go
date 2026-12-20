@@ -78,7 +78,7 @@ func (i *Index) Script(path string, src []byte) error {
 	sc.Init(bytes.NewReader(src))
 	var issue error
 	sc.Error = func(s *scanner.Scanner, msg string) { issue = fmt.Errorf("%s:%d: %s", path, s.Line, msg) }
-	names := []string{"Translate", "CountText", "NamedText", "DecimalText", "FormatText"}
+	names := []string{"Translate", "CountText", "NamedText", "DecimalText", "FormatText", "TypeLine"}
 	for k := sc.Scan(); k != scanner.EOF; k = sc.Scan() {
 		if k != scanner.Ident || !slices.Contains(names, sc.TokenText()) {
 			continue

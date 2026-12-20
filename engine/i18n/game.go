@@ -218,6 +218,20 @@ func (g *Game) Phrase(key string) (text, language string) {
 }
 
 func (g *Game) Translate(key string, args locales.Args) Result {
+	return g.translate(key, args, nil, nil)
+}
+
+// Present uses the same locale and plural fallback as Translate, returning a detached list of typing directions.
+func (g *Game) Present(key string, args locales.Args, glyph func(string) string) (Result, []locales.Command) {
+	var commands []locales.Command
+	r := g.translate(key, args, glyph, &commands)
+	if !r.Found {
+		commands = nil
+	}
+	return r, commands
+}
+
+func (g *Game) translate(key string, args locales.Args, glyph func(string) string, commands *[]locales.Command) Result {
 	failed := func(code, message string) Result {
 		if g != nil && g.reported != nil && !g.reported[key] && len(g.reported) < 1024 {
 			g.reported[key] = true
@@ -258,7 +272,10 @@ func (g *Game) Translate(key string, args locales.Args) Result {
 		if !ok {
 			continue
 		}
-		text, err := c.data.Patterns[pattern].Format(lang, args, g.pseudo)
+		if commands != nil {
+			*commands = (*commands)[:0]
+		}
+		text, err := c.data.Patterns[pattern].Present(lang, args, g.pseudo, glyph, commands)
 		if err == nil {
 			return Result{text, lang, category, true}
 		}

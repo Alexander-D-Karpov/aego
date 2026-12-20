@@ -270,8 +270,15 @@ func (h *Host) paintCaption(p, region int, r mathx.Rect, c VisibleCaption) {
 	if r.W < 32 || r.H < 20 {
 		return
 	}
+	box, style, custom := h.captionPanel(p, region, r)
+	if custom {
+		r = box
+	}
 	run := &h.captions.runs[p+1][region]
 	a := c.Style
+	if custom {
+		a = h.captionTheme(style, a)
+	}
 	run.align = a.Align
 	size := min(a.Size*max(1, h.textScale), r.H*.65)
 	req := shaped.Request{Text: c.Text, Language: h.Language(), RTL: h.lang.game != nil && h.lang.game.RTL(), Size: size, Width: max(1, r.W-28)}
@@ -283,7 +290,7 @@ func (h *Host) paintCaption(p, region int, r mathx.Rect, c VisibleCaption) {
 			run.align = "start"
 		}
 	}
-	st := uidoc.Style{Ink: a.Ink}
+	st := uidoc.Style{Ink: a.Ink, Font: style.Font}
 	var rev uint32
 	if h.assets != nil {
 		rev = h.assets.Generation()
@@ -300,6 +307,10 @@ func (h *Host) paintCaption(p, region int, r mathx.Rect, c VisibleCaption) {
 	panel := mathx.Rect{X: r.X + 4, Y: y, W: r.W - 8, H: min(r.H, b.Y+12)}
 	h.list.PushClip(r)
 	h.list.Rect(panel, a.Background)
+	if custom && style.BorderWidth > 0 && style.Border.A > 0 {
+		l := paintList{h.list, 1 / max(1, h.surface.Density)}
+		l.outline(panel, style.Border, style.BorderWidth)
+	}
 	panel.X += 10
 	panel.W -= 20
 	if err := h.fonts.paint(h.list, panel, run, st, max(1, h.surface.Density)); err != nil {

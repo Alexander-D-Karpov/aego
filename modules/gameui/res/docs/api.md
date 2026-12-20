@@ -73,3 +73,56 @@ Use these calls in a settings preview. They affect the current world. Apply the 
 | `ui.PreviewAccess(contrast, reducedMotion, captions)` | Sets high contrast, reduced motion and both speech and sound captions for the world. Use the previous values when cancelling the preview. |
 
 In the [radio station](ref:gameui.UIRoot), press `M` three times and watch the corners of the nine-slice frame. Press `F` and `P` for a long English bulletin, then `F` again to fit the shorter count. The number keeps its shape. `R` tests right-to-left text. `T` enables a silent radio caption.
+
+## Timed text
+
+Bind a label to a text parameter such as `message`. `ui.TextTarget` finds the unique matching label in a subtree. `ui.TypeLine` resolves a translation, prepares the whole line for layout and returns the reading time in microseconds. Give it an empty argument string or the same JSON arguments as `ui.FormatText`. The last two arguments set the initial rate in graphemes per second and the player whose controls supply action hints. Set the rate to zero to show everything immediately. Valid nonzero rates range from 1 through 240.
+
+```aes check
+package demo
+
+import "aego/ui"
+
+script RadioLine {
+    var elapsed int
+    var duration int
+
+    func Ready() {
+        text := ui.TextTarget(ui.Open(node), "message")
+        if ui.Valid(text) {
+            duration = ui.TypeLine("radio.request", text, "", 34, 0)
+        }
+    }
+
+    func FixedUpdate(dt float) {
+        if elapsed >= duration { return }
+        elapsed = elapsed + int(dt * 1000000.0 + 0.5)
+        ui.LineTime(ui.TextTarget(ui.Open(node), "message"), elapsed)
+    }
+}
+```
+
+`ui.LineTime` seeks directly in either direction and returns true once the line is complete. For instant reveal, seek to the duration. The first press can finish the line and a separate press can advance the conversation. Rebuild with `ui.TypeLine` after changing the binding or language, then seek to the same fraction of the new duration. A completed line should stay complete.
+
+| Translation fragment | Effect |
+|---|---|
+| `{@pause=230}` | Wait 230 milliseconds before the next grapheme. The range is 1–60,000 ms. |
+| `{@speed=21}` | Show 21 graphemes per second. |
+| `{@instant}A and B{@normal}` | Reveal the phrase in one step and return to the initial speed. |
+| `{@em}both relays{@/em}` | Underline a phrase without moving the text. |
+| `{@br}` | Insert a line break. |
+| `{@glyph=RelayA}` | Insert the current binding for RelayA, or its name in brackets if unassigned. |
+
+The catalog validates the directions at import. Double the braces to print a literal command, for instance `{{@br}}`. Named arguments always render as data. Captions, speech and transcript text omit timing controls. A label uses the full line for wrapping and alignment even when only its first few graphemes are visible.
+
+### Schedule a command during playback
+
+`ui.QueueButton(root, action, payload, player)` queues a visible, enabled button within a subtree. Use a unique action, `scriptEvent=OnUICommand` and a nonempty payload bound to the current presentation token. A modal outside the button blocks delivery. A repeated request for a pending button returns false. A changed token or a closed screen cancels delivery.
+
+For example, when the reading interval ends, call `ui.QueueButton(root, "call", string(offer), host)`. Return true means the command is queued. In `OnUICommand`, check the payload and player again before advancing. The input recorder stores the accepted command at its fixed tick. While replaying, live requests return false and the recorded command drives the conversation.
+
+## Speech in the scene
+
+In the UI editor, add a **Notice** and enable **Follow world position** to project the UI Root or its model above a scene object. Give the notice a size, set `open=true`, and use `tooltipDelay` in seconds and `tooltipGap` in UI units. Set **Player** to the owner of the camera viewport. The notice uses the highest priority matching 2D camera, stays inside the safe frame, hides off screen and passes input through. Higher UI Root orders take priority when more than 32 notices compete for one output.
+
+For cinematic subtitles, add a passive label to the same player’s UI Root and choose **Subtitle region** → **Top** or **Bottom**. The editor displays its sample text. Play uses the current localized caption and the label’s frame, font and theme. Use at most one label per region in a document, including nested screens. Higher UI Root orders take precedence. Disabling subtitles hides the label. Player settings and high contrast take priority over authored colors. If the label is missing, hidden or too small, the standard caption area remains available.

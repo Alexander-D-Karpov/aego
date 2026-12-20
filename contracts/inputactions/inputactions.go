@@ -28,6 +28,9 @@ type Set struct {
 
 const ReaderID = "inputactions.reader"
 
+// GlyphSource resolves the active device and binding at the time a prompt is shown.
+type GlyphSource interface{ GlyphP(int, string) string }
+
 type Reader interface {
 	Has(action string) bool
 	Pressed(action string) bool

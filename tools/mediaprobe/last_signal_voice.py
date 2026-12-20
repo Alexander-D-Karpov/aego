@@ -1,6 +1,7 @@
 """Regenerate the shipped Last Signal radio performances with eSpeak NG 1.52.0."""
 
 import json
+import re
 from pathlib import Path
 import subprocess
 import wave
@@ -18,6 +19,9 @@ def main():
     for line, key in ROLES:
         for language, voice, rate in [("en", "en-us", 151), ("ru", "ru", 164)]:
             text = radio[key][language]["Forms"]["other"]
+            text = re.sub(r"\{@(?:pause=\d+|speed=\d+|/?em|normal|instant)\}", "", text)
+            if "{@" in text:
+                raise ValueError(f"Unsupported speech direction in {key} ({language})")
             text = text.replace(" A и B ", " эй и би ").replace(" A and B ", " ay and bee ")
             path = out / f"{line}.{language}.radio.wav"
             subprocess.run(

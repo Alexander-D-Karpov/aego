@@ -4,11 +4,13 @@ import (
     "aego/dialogue"
     "aego/input"
     "aego/save"
+    "aego/settings"
     "aego/ui"
 )
 
 script Receiver {
     @export var Contact AssetRef<Dialogue>
+    @export var MinLineMs int = 4000
     @export var Repairs AssetRef<Dialogue>
     @persist var run int
     @persist var host int
@@ -17,6 +19,10 @@ script Receiver {
     @persist var lineKey string
     @persist var progress int
     @persist var length int
+    @persist var held int
+    @persist var elapsed int
+    var readingSettings bool
+    var queuedOffer int
     var oldRows int
     var restoringLine bool
     var crewHint string
@@ -100,7 +106,8 @@ script Receiver {
         initial := state == "Offered"
         working := state == "Active" || state == "Ready"
         idle := stage == "end" || stage == ""
-        ui.SetFlag(view, "single", stage == "line" || (idle && !working))
+        ui.SetFlag(view, "single", idle && !working)
+        ui.SetFlag(view, "printing", false)
         ui.SetFlag(view, "choice", choices && initial)
         ui.SetFlag(view, "controls", working && idle)
         ui.SetFlag(view, "canJoin", working && idle && !coop)
@@ -165,24 +172,29 @@ script Receiver {
         }
         ui.SetFlag(view, "lineActive", stage == "line")
         ui.SetText(view, "replay", ui.Translate("radio.replay") + "  " + dialogue.VoiceLanguage(run))
-        full := ui.Translate(message)
-        ui.SetText(view, "message", full)
         label := ui.TextTarget(view, "message")
         if stage == "line" {
-            count := ui.Graphemes(full)
+            duration := ui.TypeLine(message, label, "", settings.GetInt("narrative.rate"), host)
+            mode := "radio.manual"
+            if settings.GetBool("narrative.auto") { mode = "radio.automatic" }
+            ui.SetText(view,"mode",ui.Translate(mode))
             if lineRun != run || lineKey != message {
                 progress = 0
+                elapsed = 0
+                held = 0
                 lineRun = run
                 lineKey = message
-            } else if count != length && length > 0 {
-                progress = progress * count / length
+            } else if progress >= length {
+                progress = duration
+            } else if duration != length {
+                progress = progress * duration / length
             }
-            length = count
-            if progress < length {
-                action = "radio.show"
-                ui.Reveal(label, progress)
-            } else { ui.Reveal(label, -1) }
+            length = duration
+            done := ui.LineTime(label, progress)
+            ui.SetFlag(view, "printing", !done)
+            ui.SetFlag(view, "single", done)
         } else {
+            ui.SetText(view, "message", ui.Translate(message))
             lineKey = ""
             length = 0
             progress = 0
@@ -211,6 +223,7 @@ script Receiver {
         writeFailed = false
         offer = dialogue.Token(run)
         oldRows = 64
+        queuedOffer = 0
         restoringLine = true
         display()
     }
@@ -264,17 +277,32 @@ script Receiver {
         }
         stage := dialogue.Phase(run)
         if action == "replay" {
-            if key == string(offer) && dialogue.RestartVoice(run, offer, player) { display() }
+            if key == string(offer) && dialogue.RestartVoice(run, offer, player) {
+                elapsed = 0
+                held = 0
+                display()
+            }
             return
         }
-        if action == "call" && key != string(offer) { return }
-        if stage == "line" && action == "call" {
-            if progress < length {
+        if (action == "call" || action == "reveal") && key != string(offer) { return }
+        if stage == "line" {
+            if action == "reveal" {
                 progress = length
+                held = 0
                 display()
-                return
             }
-            dialogue.Advance(run, offer, player)
+            if action == "call" { dialogue.Advance(run, offer, player) }
+            if action == "reading" {
+                readingSettings = true
+                settings.OpenView()
+            }
+            if action == "auto" {
+                settings.SetBool("narrative.auto", !settings.GetBool("narrative.auto"))
+                if settings.Apply() {
+                    held = 0
+                    display()
+                }
+            }
             return
         }
         if stage == "choice" {
@@ -318,11 +346,23 @@ script Receiver {
     }
 
     func FixedUpdate(dt float) {
-        if progress < length && dialogue.Phase(run) == "line" {
-            progress = progress + 1
-            view := ui.Open(node)
-            ui.Reveal(ui.TextTarget(view, "message"), progress)
-            if progress >= length { ui.SetText(view, "call", ui.Translate("radio.next")) }
+        if lineKey != "" && dialogue.Phase(run) == "line" && offer == dialogue.Token(run) {
+            delta := int(dt * 1000000.0 + 0.5)
+            elapsed = elapsed + delta
+            if progress < length {
+                progress = progress + delta
+                view := ui.Open(node)
+                if ui.LineTime(ui.TextTarget(view, "message"), progress) {
+                    progress = length
+                    ui.SetFlag(view, "printing", false)
+                    ui.SetFlag(view, "single", true)
+                }
+            } else if settings.GetBool("narrative.auto") && lead() == host && !readingSettings {
+                held = held + delta
+                if queuedOffer != offer && elapsed / 1000 >= MinLineMs && held >= settings.GetInt("narrative.hold") * 1000 {
+                    if ui.QueueButton(ui.Open(node), "call", string(offer), host) { queuedOffer = offer }
+                }
+            }
         }
         if coop {
             leader := lead()
@@ -343,6 +383,11 @@ script Receiver {
 
     func Update(dt float) {
         if coop { crew() }
+        if readingSettings && !settings.ViewOpen() {
+            readingSettings = false
+            held = 0
+            display()
+        }
         if writing == 0 { return }
         statusWrite := save.WriteStatus(writing)
         if statusWrite == "pending" { return }

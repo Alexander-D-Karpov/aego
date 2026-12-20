@@ -17,6 +17,7 @@ import (
 	"aego/engine/problems"
 	"aego/format/aetext"
 	"aego/format/dialogue"
+	"aego/format/uidoc"
 	"aego/scene"
 	"aego/script/abi"
 	"aego/script/vm"
@@ -40,6 +41,7 @@ func (*Module) Info() module.Info {
 
 func (m *Module) Register(r *module.Registry) error {
 	registerDocs(r)
+	readingSettings(r)
 	r.Validator(string(asset.ArtDialogue), validate)
 	m.change = r.ScriptEvent(scriptevents.Event{Name: "OnDialogue", Params: []abi.TypeRef{abi.T(abi.Int), abi.T(abi.Int), abi.T(abi.String), abi.T(abi.String)}, Names: []string{"run", "token", "phase", "point"}, Doc: "OnDialogue receives the current presentation token, phase and graph node ID on the owner."})
 	m.command = r.ScriptEvent(scriptevents.Event{Name: "OnDialogueCommand", Params: []abi.TypeRef{abi.T(abi.Int), abi.T(abi.Int), abi.T(abi.String), abi.T(abi.String)}, Names: []string{"run", "token", "command", "argument"}, Doc: "OnDialogueCommand requests a named operation. Confirm it with dialogue.Resolve on this owner."})
@@ -54,11 +56,15 @@ func (m *Module) Register(r *module.Registry) error {
 func validate(c *module.AssetCheck) []problems.Diagnostic {
 	g, err := dialogue.Decode(c.Source, c.Path)
 	if err == nil && !g.Screen().IsZero() {
-		src, ok := c.Data.(interface {
-			UIDocument(ids.AssetID) ([]byte, bool)
-		})
+		src, ok := c.Data.(uidoc.Source)
 		if !ok {
 			err = errors.New("no screen resolver")
+		} else if p, required := g.Presenter(); required {
+			var t *uidoc.Template
+			t, err = uidoc.Expand(g.Screen(), src)
+			if err == nil {
+				err = checkRoles(p, t)
+			}
 		} else if _, ok := src.UIDocument(g.Screen()); !ok {
 			err = fmt.Errorf("missing screen %s", g.Screen().String())
 		}
@@ -187,6 +193,9 @@ func (s *Service) StartWith(owner scene.NodeHandle, id ids.AssetID, entry string
 	if err != nil {
 		return 0, err
 	}
+	if err := s.checkView(owner, graph, player); err != nil {
+		return 0, err
+	}
 	r, err := graph.StartWith(entry, s.runs+1, s.tokens+1, player, s.facts(), params)
 	if err != nil {
 		return 0, err
@@ -222,6 +231,9 @@ func (s *Service) Transfer(owner scene.NodeHandle, id, token int64, from, to int
 	}
 	next := &s.sessions[to]
 	if next.run != nil && !next.run.Done() && s.sc.IsAlive(next.owner) {
+		return false
+	}
+	if s.checkView(owner, x.graph, to) != nil {
 		return false
 	}
 	state := x.run.Snapshot()

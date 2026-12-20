@@ -8,7 +8,11 @@ import (
 const ScriptModule = "aego/ui"
 
 func installScript(m *bind.Module) {
+	bind.Handle(m, "Element", false, func(k uint64) ElementRef { return ElementRef(k) }, func(v ElementRef) uint64 { return uint64(v) }, bind.Doc("Element identifies a placement while its UI root is mounted. Find it again after closing or loading a new document."))
 	installLanguage(m)
+	bind.Func4(m, "QueueButton", func(c *bind.Ctx, root ElementRef, action, payload string, player int64) bool {
+		return player >= 0 && player < 4 && Of(c.World).QueueButton(root, action, payload, int(player))
+	}, bind.Params("root", "action", "payload", "player"), bind.Doc("QueueButton queues a visible command button for the next input tick. Requires a unique action, matching nonempty payload and scriptEvent=OnUICommand. Playback uses recorded input."))
 	bind.Func5(m, "Subtitle", func(c *bind.Ctx, id, speaker, key string, seconds float32, p int64) bool {
 		if p < -1 || p >= 4 {
 			return false
@@ -22,7 +26,6 @@ func installScript(m *bind.Module) {
 		return Of(c.World).ShowCaption(Caption{ID: id, Key: key, Duration: seconds, Player: int(p), Sound: true}) == nil
 	}, bind.Params("id", "key", "seconds", "player"), bind.Doc("SoundCaption posts a localized description of a sound independently of audio playback, even while muted."))
 	bind.Func1(m, "ClearCaption", func(c *bind.Ctx, id string) bool { return Of(c.World).ClearCaption(id) }, bind.Params("id"), bind.Doc("ClearCaption removes the pending or visible cue with this ID."))
-	bind.Handle(m, "Element", false, func(k uint64) ElementRef { return ElementRef(k) }, func(v ElementRef) uint64 { return uint64(v) }, bind.Doc("Element identifies a placement while its UI root is mounted. Find it again after closing or loading a new document."))
 	bind.Func1(m, "Open", func(c *bind.Ctx, n scene.NodeHandle) ElementRef { return Of(c.World).Open(n) }, bind.Params("owner"), bind.Doc("Open shows the UI Root on the owner node and returns its root element."))
 	bind.Func2(m, "Find", func(c *bind.Ctx, e ElementRef, name string) ElementRef { return Of(c.World).Find(e, name) }, bind.Params("parent", "idOrName"), bind.Doc("Find returns a descendant by placement ID or unique name. An ambiguous name returns nil."))
 	bind.Func2(m, "TextTarget", func(c *bind.Ctx, ref ElementRef, name string) ElementRef { return Of(c.World).TextTarget(ref, name) }, bind.Params("parent", "parameter"), bind.Doc("TextTarget finds the unique label bound to a text parameter in a screen or subtree. Missing and ambiguous roles return nil."))

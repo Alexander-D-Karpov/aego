@@ -303,6 +303,7 @@ func (f *fontStore) paint(list *draw.List, b mathx.Rect, w *textRun, style uidoc
 		if f.baked != nil {
 			list.SetFont(f.baked)
 			list.TextScaled(w.visibleBitmap(limit), pos, style.Ink, w.run.Size/f.baked.Size)
+			f.underlineBitmap(list, pos, w, limit, style.Ink)
 		}
 		return nil
 	}
@@ -313,6 +314,10 @@ func (f *fontStore) paint(list *draw.List, b mathx.Rect, w *textRun, style uidoc
 		for _, g := range w.layout.Glyphs[line.First : line.First+line.Count] {
 			if limit >= 0 && g.End > limit {
 				continue
+			}
+			if w.highlight.highlighted(g.Start, g.End) && g.Advance != 0 {
+				x := left + g.X
+				list.Line(mathx.V2(x, pos.Y+line.Baseline+2), mathx.V2(x+g.Advance, pos.Y+line.Baseline+2), max(1, w.run.Size/12), style.Ink)
 			}
 			begin := f.timing.begin()
 			spr, err := f.atlas.Glyph(g, px)
@@ -395,4 +400,30 @@ func (f *fontStore) check(src fontSource, t *uidoc.Template, rev uint32, coverag
 		}
 	}
 	return nil
+}
+
+func (f *fontStore) underlineBitmap(list *draw.List, pos mathx.Vec2, w *textRun, limit int, ink mathx.Color) {
+	if w.highlight == nil || len(w.highlight.emphasis) == 0 {
+		return
+	}
+	scale := w.run.Size / f.baked.Size
+	x, y := pos.X, pos.Y+f.baked.LineHeight*scale-1
+	prev := rune(-1)
+	i := 0
+	for _, r := range w.visibleBitmap(limit) {
+		if r == '\n' {
+			x, y = pos.X, y+f.baked.LineHeight*scale
+			prev = -1
+		} else {
+			if prev >= 0 {
+				x += f.baked.Kern(prev, r) * scale
+			}
+			to := x + f.baked.Advance(r)*scale
+			if to > x && w.highlight.highlighted(i, i+1) {
+				list.Line(mathx.V2(x, y), mathx.V2(to, y), max(1, w.run.Size/12), ink)
+			}
+			x, prev = to, r
+		}
+		i++
+	}
 }

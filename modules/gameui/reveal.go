@@ -40,13 +40,15 @@ func Graphemes(text string) int {
 	return len(shaped.Boundaries([]rune(text), nil)) - 1
 }
 
-// Reveal changes paint only. The zero value of the stored count leaves ordinary labels unrestricted.
+// Reveal switches from timed presentation to manual grapheme counts.
 func (h *Host) Reveal(ref ElementRef, count int64) bool {
 	at, s := h.lookup(ref)
 	if s == nil || count < -1 || count > 65536 || s.template.Items[at.index].Element.Kind != "label" {
 		return false
 	}
-	s.state[at.index].reveal = uint32(count + 1)
+	w := &s.state[at.index]
+	w.reading = nil
+	w.reveal = uint32(count + 1)
 	return true
 }
 

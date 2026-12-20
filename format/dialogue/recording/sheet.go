@@ -63,6 +63,11 @@ func Sheet(graph ids.AssetID, scene string, root *aetext.Node, g *dialogue.Graph
 				r.Revision = t.Revision
 				r.Source = e.Translations[table.Default].Revision
 				r.Text = t.Forms[locales.Other]
+				if p, ok := table.Patterns[r.Text]; ok {
+					if formatted, err := p.Format(lang.Tag, nil, locales.Pseudo{}); err == nil {
+						r.Text = formatted
+					}
+				}
 				if r.Text != "" {
 					r.State = t.State
 					if e.Stale(lang.Tag, table.Default) {

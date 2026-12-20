@@ -68,6 +68,8 @@ type ThemeSheet struct {
 	base  *ThemeSheet
 }
 type Appearance struct {
+	CaptionRegion          string
+	WorldAnchor            bool
 	Portrait               string
 	Variant                string
 	Language               string
@@ -233,6 +235,18 @@ func (a *Appearance) parse(n *aetext.Node) error {
 			case "pixelArt":
 				a.PixelArt = v.Bool
 			}
+		case "captionRegion":
+			if n.Head != "label" || v.Kind != aetext.VIdent || !slices.Contains([]string{"none", "top", "bottom"}, v.Ident) {
+				return bad()
+			}
+			if v.Ident != "none" {
+				a.CaptionRegion = v.Ident
+			}
+		case "worldAnchor":
+			if n.Head != "notice" || v.Kind != aetext.VBool {
+				return bad()
+			}
+			a.WorldAnchor = v.Bool
 		case "portrait":
 			if n.Head != "image" || v.Kind != aetext.VIdent || !slices.Contains([]string{"none", "left", "center", "right", "active"}, v.Ident) {
 				return bad()

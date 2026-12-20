@@ -4,6 +4,7 @@ dialogue "Operator" version=1 {
     {emotion="concern" sprite=asset("15d10000000000000000000000000002")},
     {emotion="relief" sprite=asset("15d10000000000000000000000000003")}
   ]}]
+  presenter={message="message" speaker="speaker" advance="call" answers=["first","second"]}
   screen=asset("15000000000000000000000000000002")
   entry "Incoming" id="incoming" {
     name="start" position=[24,76]

@@ -139,7 +139,7 @@ Insert **Switch** to compare a variable with distinct values. The default edge h
 
 Bind a label's text to the string parameter `message`. Find the label with `ui.TextTarget(root, "message")` and check `ui.Valid`. The lookup fails when a subtree has multiple labels for the same parameter. Give each role its own parameter or narrow the lookup to one subtree.
 
-Set the entire translated string once with `ui.SetText`. Count it with `ui.Graphemes`. Call `ui.Reveal(label, count)` as the line progresses and pass −1 to show it immediately. Line breaks, alignment and focus stay in place. The renderer shows a ligature as a unit. The script in `examples/last-signal` preserves the fraction already shown when switching languages. Pressing the action during typing reveals the text. A separate press continues the dialogue.
+Set the entire translated string once with `ui.SetText`. Count it with `ui.Graphemes`. Call `ui.Reveal(label, count)` as the line progresses and pass −1 to show it immediately. Line breaks, alignment and focus stay in place. The renderer shows a ligature as a unit. For scripted pauses and emphasis, `examples/last-signal` uses `ui.TypeLine` and passes elapsed microseconds to `ui.LineTime`. A language change preserves the fraction of the reading time that has elapsed. A fully visible line stays visible. Calling `ui.Reveal` returns the label to manual mode and removes the emphasis. Pressing the action during typing reveals the text. A separate press continues the dialogue.
 
 ## Time subtitles to a line
 
@@ -172,3 +172,13 @@ In **Last Signal**, answer the call, switch languages during Mira's first line a
 `dialogue.HistoryCount(run)` counts the last 64 presented lines and accepted replies in one run. Index 0 is the earliest retained entry. For each index, pass `run, index` to `dialogue.HistoryText` and translate the returned key. Use `dialogue.HistorySpeaker` for the name key. A nonempty `dialogue.HistoryAnswer` identifies a reply, even when two options have identical wording. Narration has no speaker or reply ID. Out-of-range reads return empty strings.
 
 History saves node and answer IDs. A language change uses the current translations. Loading a save, transferring control and rewinding restore the available entries. Reading one leaves the active token, commands and timers alone. Starting another run on that seat replaces the log. The **Log** in Last Signal uses a dialog and a scrollable list, newest first.
+
+## Reading settings
+
+The **Accessibility** category stores three profile settings for dialogue screens. In `examples/last-signal`, **Reading** opens the settings. The script reads `settings.GetInt("narrative.rate")` for `ui.TypeLine` (0–240 graphemes per second, default 34, zero reveals immediately). `narrative.auto` starts off. When it is on, `narrative.hold` sets a pause of 500–20,000 ms after the text is visible, initially 2,500 ms. The example also waits for its four-second recording window. It queues **Continue** through `ui.QueueButton` so the input track remembers the accepted tick. It never queues a choice. On a custom screen, use separate actions to reveal and to continue so a change in speed cannot turn one into the other.
+
+## Bind a custom screen
+
+In a dialogue with a `screen` reference, add `presenter={message="body" speaker="name" advance="next" answers=["yes","no"]}`. Bind the text of one label to the **body** parameter. To display the speaker, bind a second label to **name**. You can omit the speaker role. Supply one **OnUICommand** button for each action, with text and payload parameters. Bind payloads to the current presentation token and include the stable answer ID for each choice. Reserve enough buttons for the largest choice and hide unused ones. See `examples/last-signal/assets/operator.aedialogue` and `receiver.aeui` for the two-answer layout.
+
+Element names and nesting can change. Each action must occur exactly once in the expanded screen. Mount the document on a visible UI Root on the session owner. Choose **Player −1** for shared play or the slot that owns the dialogue. A missing role or a wrong slot prevents start or transfer. Headless drivers may supply their own template through `dialogueui.View`. Graphs without a role map still support script-only presentation.

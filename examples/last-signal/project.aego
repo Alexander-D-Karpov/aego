@@ -15,6 +15,7 @@ project version=1 {
     stack=[Radio]
     action {name=RelayA type=button bind=["Key.A","Pad.X"]}
     action {name=RelayB type=button bind=["Key.B","Pad.Y"]}
-    context {name=Radio actions=[RelayA,RelayB]}
+    action {name=Drive type=axis1 bind=["Key.Left/Key.Right","Pad.LeftX"]}
+    context {name=Radio actions=[RelayA,RelayB,Drive]}
   }
 }

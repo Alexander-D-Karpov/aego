@@ -19,6 +19,12 @@ The six WAV files in `assets/voice` contain original dialogue from `assets/radio
 
 Choose **Not yet**, then open **Log**. Read your answer and Mira’s request. Scroll with the arrow keys or mouse wheel. Press Escape or **Close** to return to the same prompt. Switch languages to reread the text. **Call back** starts a fresh conversation.
 
+## Set the reading pace
+
+While a line appears, **Show full line** reveals the rest immediately. A separate **Continue** command advances the conversation. **Manual** switches to **Auto**, which advances finished lines and always stops at a choice. Opening **Log** blocks automatic continuation until the dialog closes.
+
+Select **Reading** and open **Accessibility** to change dialogue speed, the reading pause or automatic advance. Set the speed to zero for instant text. These settings belong to the player profile. Change `MinLineMs` on the Receiver script to vary the minimum window for the example's recordings. It defaults to four seconds. Replaying a take restarts this window. The caller waits for both the window and the pause after full reveal. Input recording stores the actual tick of each continuation, independently of the audio driver.
+
 ## Restore power
 
 Switch on **Relay A** twice. The counter stays at **1 / 2**. Choose **Call Mira**. **Open airlock** is disabled until both relays are on. Ask **What happened?** and continue. That question disappears. **Where?** stays available.
@@ -52,6 +58,12 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 
 Выберите **Позже**, затем откройте **Историю**. Перечитайте свой ответ и просьбу Миры. Прокручивайте список стрелками или колёсиком мыши. Нажмите Escape или **Закрыть**, чтобы вернуться к тому же вопросу. Смените язык для просмотра перевода. Повторный вызов начинает новую историю.
 
+## Настройка чтения
+
+Пока строка печатается, нажмите **Показать целиком**. Для перехода нажмите **Дальше** отдельно. Нажмите **Вручную**, чтобы перейти в режим **Авто**. Реплики продолжатся после паузы. На вопрос всегда отвечает игрок. Открытое окно **История** блокирует автоматическое продолжение.
+
+Нажмите **Чтение** и откройте настройки доступности. В профиле игрока сохраняются скорость печати, пауза для чтения и автопереход. Укажите нулевую скорость для мгновенного показа. Параметр `MinLineMs` скрипта Receiver задаёт минимальное время для записи. В примере это четыре секунды. При повторном прослушивании отсчёт начинается заново. Скрипт ждёт и окончания этого окна, и завершения паузы после раскрытия текста. В записи ввода сохраняется фактический такт перехода независимо от аудиодрайвера.
+
 ## Восстановление питания
 
 Дважды нажмите **Узел A**. Счётчик останется на **1 / 2**. Нажмите **Связь**. До включения обоих узлов ответ **Открыть шлюз** недоступен. Спросите **Что случилось?** и продолжите. Этот вопрос исчезнет, а **Где узлы?** можно задавать повторно.
@@ -63,3 +75,9 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 Чтобы изменить награду, откройте `assets/relays.aedialogue`, выберите **Pay** и поменяйте прибавку к `coins`. Проверьте вход `finish` в тестовом режиме с `status=Opening`, `gateOpen=true` и `rewardCount=0`. Поставьте счётчик в 1 и повторите. Условие направит повторную заявку к **No change**. Правила зачёта сигналов находятся в **A offline?** и **B offline?**. Измените эти условия, чтобы задать порядок включения узлов.
 
 Кнопка **Сохранить** записывает слот `receiver` этого проекта. Автоматические сценарии используют отдельные слоты в памяти. Для проверки трёх маршрутов через игровой интерфейс выполните `aego test examples/last-signal` из корня репозитория.
+
+## Yard radio / Радиосвязь на станции
+
+Open `scenes/yard.aescene` and play the current scene with subtitles enabled. Hold Left or Right or use the left stick during the opening six seconds. The radio message follows the cart and the caption stays at the bottom. Edit the notice in `assets/cart.aeui` and the lower caption frame in `assets/subtitles.aeui`. The main project still starts at the receiver.
+
+Откройте `scenes/yard.aescene` и запустите текущую сцену с включёнными субтитрами. В первые шесть секунд удерживайте стрелку влево или вправо либо отклоните левый стик. Реплика перемещается вместе с тележкой, а субтитры остаются внизу. Уведомление редактируется в `assets/cart.aeui`, нижняя область субтитров в `assets/subtitles.aeui`. При запуске всего проекта первым открывается приёмник.

@@ -1,0 +1,22 @@
+{"version":1,"seed":1506,"fps":60,"steps":[
+  {"do":"viewport","x":1280,"y":720,"dpi":1},
+  {"do":"locale","want":"en"},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000009"},"name":"text","want":"Answer"},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000009"},"name":"focus","want":"true"},
+  {"do":"key","name":"Enter"},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000033"},"name":"text","want":"Show full line"},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000033"},"name":"focus","want":"true"},
+  {"do":"key","name":"Enter"},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000009"},"name":"text","want":"Continue"},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000009"},"name":"focus","want":"true"},
+  {"do":"key","name":"Enter"},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000010"},"name":"text","want":"I’ll do it"},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000010"},"name":"focus","want":"true"},
+  {"do":"key","name":"Right"},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000011"},"name":"text","want":"Not yet"},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000011"},"name":"focus","want":"true"},
+  {"do":"key","name":"Enter"},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000009"},"name":"text","want":"Call back"},
+  {"do":"wait","frames":30,"at":{"element":"15100000000000000000000000000009"},"name":"focus","want":"true"},
+  {"do":"assert","name":"errors","want":"0"}
+]}

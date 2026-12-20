@@ -1586,6 +1586,9 @@ messages version=1 lang=en {
   msg "api.aego/ui.Language" {
     text="Returns the active project tag after fallback, or an empty string without a catalog."
   }
+  msg "api.aego/ui.LineTime" {
+    text="Seeks a prepared label to an absolute time in microseconds. Returns true once all text is visible."
+  }
   msg "api.aego/ui.LocalizedAsset" {
     text="Resolves a texture or voice asset ID in the current language. An unavailable optional voice returns an empty string."
   }
@@ -1603,6 +1606,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/ui.Put" {
     text="Inserts a choice or replaces the label for an existing key."
+  }
+  msg "api.aego/ui.QueueButton" {
+    text="Queues a visible command button for the next input tick. Requires a unique action, matching nonempty payload and scriptEvent=OnUICommand. Playback uses recorded input."
   }
   msg "api.aego/ui.Remove" {
     text="Deletes one choice by key and cancels a pending pointer selection."
@@ -1642,6 +1648,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/ui.Translate" {
     text="Resolves domain.name or domain.name@context. Missing translations show the key in brackets."
+  }
+  msg "api.aego/ui.TypeLine" {
+    text="Prepares a translated label with pauses, speed, emphasis and action hints. Pass empty arguments or FormatText JSON. The rate is 0–240 graphemes per second, with 0 revealing everything. Returns the duration in microseconds."
   }
   msg "api.aego/ui.Valid" {
     text="Reports whether the screen still owns this element."
@@ -6796,6 +6805,24 @@ messages version=1 lang=en {
   }
   msg "setting.display.window.resolution.doc" {
     text="Window size, or the screen mode in fullscreen. Empty uses the project window size."
+  }
+  msg "setting.narrative.auto" {
+    text="Advance dialogue automatically"
+  }
+  msg "setting.narrative.auto.doc" {
+    text="Continue after the reading interval. Answers still require a choice."
+  }
+  msg "setting.narrative.hold" {
+    text="Reading pause"
+  }
+  msg "setting.narrative.hold.doc" {
+    text="Minimum time to read a fully visible line before automatic advance."
+  }
+  msg "setting.narrative.rate" {
+    text="Dialogue speed"
+  }
+  msg "setting.narrative.rate.doc" {
+    text="Graphemes per second. Set to zero to reveal the entire line immediately."
   }
   msg "setting.particles.enabled" {
     text="Particle Effects"

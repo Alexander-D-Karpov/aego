@@ -28,6 +28,7 @@ type Source interface {
 }
 
 type Graph struct {
+	presenter Presenter
 	speakers  map[string]speaker
 	variables []variable
 	vars      map[string]int
@@ -79,6 +80,7 @@ func (g *Graph) LogicRevision() [32]byte { return g.logic }
 func logicRevision(n *aetext.Node) [32]byte {
 	model := n.Clone()
 	model.RemoveField("screen")
+	model.RemoveField("presenter")
 	model.RemoveField("speakers")
 	byID := func(a, b *aetext.Node) int { return strings.Compare(identity(a), identity(b)) }
 	sortFields := func(b *aetext.Node) {
@@ -255,7 +257,7 @@ func compile(n *aetext.Node, name string, layout bool) (*Graph, error) {
 	if len(n.Blocks) == 0 || len(n.Blocks) > MaxNodes {
 		return nil, fmt.Errorf("%s: expected 1..%d dialogue nodes", name, MaxNodes)
 	}
-	if err := checkFields(n, false, "screen", "variables", "speakers"); err != nil {
+	if err := checkFields(n, false, "screen", "variables", "speakers", "presenter"); err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}
 	g := &Graph{nodes: make([]node, len(n.Blocks)), entries: make(map[string]int), index: make(map[string]int, len(n.Blocks))}
@@ -288,6 +290,9 @@ func compile(n *aetext.Node, name string, layout bool) (*Graph, error) {
 		if err := c.node(i, b); err != nil {
 			return nil, fmt.Errorf("%s:%d: %s %q: %w", name, b.Pos.Line, b.Head, g.nodes[i].id, err)
 		}
+	}
+	if err := g.readPresenter(n); err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
 	}
 	if err := g.checkCalls(); err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)

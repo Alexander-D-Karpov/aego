@@ -139,7 +139,10 @@ func Cardinal(lang string, v Value) (string, error) {
 	return Other, nil
 }
 
-type fragment struct{ literal, param string }
+type fragment struct {
+	literal, param string
+	command        Command
+}
 type Pattern []fragment
 
 func compile(text string, params map[string]Param) (Pattern, error) {
@@ -147,6 +150,7 @@ func compile(text string, params map[string]Param) (Pattern, error) {
 		return nil, fmt.Errorf("message exceeds limit or invalid UTF-8")
 	}
 	used := map[string]bool{}
+	var open bool
 	var out Pattern
 	var buf strings.Builder
 	for i := 0; i < len(text); {
@@ -168,16 +172,29 @@ func compile(text string, params map[string]Param) (Pattern, error) {
 		if !ok {
 			return nil, fmt.Errorf("byte %d: missing }", i+1)
 		}
-		if _, ok := params[k]; !ok {
-			return nil, fmt.Errorf("byte %d: undeclared parameter %q", i+1, k)
+		part := fragment{literal: buf.String()}
+		if strings.HasPrefix(k, "@") {
+			op, err := parseCommand(k, &open)
+			if err != nil {
+				return nil, fmt.Errorf("byte %d: %w", i+1, err)
+			}
+			part.command = op
+		} else {
+			if _, ok := params[k]; !ok {
+				return nil, fmt.Errorf("byte %d: undeclared parameter %q", i+1, k)
+			}
+			used[k] = true
+			part.param = k
 		}
-		used[k] = true
-		out = append(out, fragment{buf.String(), k})
+		out = append(out, part)
 		buf.Reset()
 		if len(out) > 512 {
 			return nil, fmt.Errorf("more than 512 substitutions")
 		}
 		i += len(k) + 2
+	}
+	if open {
+		return nil, fmt.Errorf("unclosed emphasis")
 	}
 	if buf.Len() > 0 {
 		out = append(out, fragment{literal: buf.String()})
@@ -225,23 +242,54 @@ func pseudo(literal string, expansion int) string {
 }
 
 func (p Pattern) Format(lang string, args Args, profile Pseudo) (string, error) {
+	return p.Present(lang, args, profile, nil, nil)
+}
+
+// Present collects directions from compiled literals only. Parameter and glyph text never enter the parser.
+func (p Pattern) Present(lang string, args Args, profile Pseudo, glyph func(string) string, commands *[]Command) (string, error) {
 	var out strings.Builder
 	if profile.Expansion < 0 || profile.Expansion > 100 {
 		return "", fmt.Errorf("expansion out of range")
 	}
 	expanded := profile.Expansion > 0 || profile.RTL
-	if !expanded && len(p) == 1 && p[0].param == "" && len(p[0].literal) <= 4*maxText {
+	if !expanded && len(p) == 1 && p[0].param == "" && p[0].command.Kind == "" && len(p[0].literal) <= 4*maxText {
 		return p[0].literal, nil
 	}
 	if expanded && len(p) > 0 {
 		out.WriteRune('[')
 	}
+	var counted, runes int
 	for _, part := range p {
 		s := part.literal
 		if expanded {
 			s = pseudo(s, profile.Expansion)
 		}
 		out.WriteString(s)
+		if c := part.command; c.Kind != "" {
+			switch c.Kind {
+			case "br":
+				out.WriteByte('\n')
+			case "glyph":
+				var hint string
+				if glyph != nil {
+					hint = glyph(c.Action)
+				}
+				if hint == "" {
+					hint = "[" + c.Action + "]"
+				}
+				if len(hint) > 512 || !utf8.ValidString(hint) {
+					return "", fmt.Errorf("invalid action hint")
+				}
+				out.WriteString(hint)
+			default:
+				if commands != nil {
+					runes += utf8.RuneCountInString(out.String()[counted:])
+					counted = out.Len()
+					c.At = runes
+					*commands = append(*commands, c)
+				}
+			}
+		}
 		if part.param != "" {
 			val, ok := args[part.param]
 			if !ok {

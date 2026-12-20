@@ -304,7 +304,22 @@ func parseElement(n *aetext.Node) (Element, error) {
 	if err := e.Layout.parse(n); err != nil {
 		return e, err
 	}
-	return e, e.parseControl(n, kind)
+	if err := e.parseControl(n, kind); err != nil {
+		return e, err
+	}
+	if e.Appearance.CaptionRegion != "" {
+		if e.Control.Focusable || e.Control.Hit == "block" || len(e.Bindings) > 0 {
+			return e, fmt.Errorf("captionRegion needs a passive label without bindings")
+		}
+		e.Control.Hit = "pass"
+	}
+	if e.Appearance.WorldAnchor {
+		if e.Control.Focusable || e.Control.Hit == "block" || len(e.Children) != 0 {
+			return e, fmt.Errorf("worldAnchor requires a passive notice without children")
+		}
+		e.Control.Hit = "pass"
+	}
+	return e, nil
 }
 
 func (d *Document) validateTree() error {

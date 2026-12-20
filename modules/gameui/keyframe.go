@@ -114,6 +114,9 @@ func (h *Host) Capture(reuse rewind.Key) rewind.Key {
 			x := &sk.controls[i]
 			*x = controlKey{id: s.template.Items[i].Key, controlState: w.controlState, motion: w.motion, scroll: w.scroll, lifetime: w.lifetime, draft: w.draft}
 			x.hover = nil
+			if r := x.reading; r != nil {
+				k.bytes += int(unsafe.Sizeof(*r)) + len(r.text) + cap(r.times)*8 + cap(r.emphasis)*int(unsafe.Sizeof(highlight{}))
+			}
 			if x.edit != nil {
 				var size int
 				x.edit, size = w.edit.clone()
@@ -286,6 +289,9 @@ func (h *Host) Hash(hash *rewind.Hasher) {
 		hash.F32(cmd.event.Value)
 		hash.Bool(cmd.event.Checked)
 		hash.U64(cmd.event.Sequence)
+		if cmd.automatic {
+			hash.String("auto")
+		}
 		if cmd.drop != nil {
 			hash.U64(cmd.drop.source.key.Hi)
 			hash.U64(cmd.drop.source.key.Lo)

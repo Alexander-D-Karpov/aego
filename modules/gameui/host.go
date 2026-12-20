@@ -30,8 +30,9 @@ const maxCommands = 256
 type slot = handle.Handle[screen]
 
 type screen struct {
-	margins    [4]float32
-	generation uint64
+	captionLabels [2]int
+	margins       [4]float32
+	generation    uint64
 	model
 	node                             scene.NodeHandle
 	id                               ids.NodeID
@@ -63,6 +64,7 @@ type widget struct {
 	scroll mathx.Vec2
 }
 type textRun struct {
+	highlight     *reading
 	revealed      uint32
 	stops         []int
 	lines         int
@@ -81,13 +83,14 @@ type target struct {
 }
 
 type command struct {
-	expected uint64
-	replay   bool
-	event    UIEvent
-	drop     *transfer
-	at       target
-	action   string
-	player   int
+	expected  uint64
+	replay    bool
+	automatic bool
+	event     UIEvent
+	drop      *transfer
+	at        target
+	action    string
+	player    int
 }
 
 type playerState struct {
@@ -357,12 +360,19 @@ func (h *Host) replace(key slot, s *screen, next *uidoc.Template) {
 	s.hints = s.hints[:0]
 	s.animated = s.animated[:0]
 	s.notices = s.notices[:0]
+	s.captionLabels = [2]int{}
 	for i := range next.Items {
 		item := &next.Items[i]
 		byID[item.Key] = i
 		state[i].controlState = initControl(&item.Element)
 		if item.Style(0, nil).Duration > 0 || item.Style(uidoc.Hover, nil).Duration > 0 || item.Style(uidoc.Pressed, nil).Duration > 0 {
 			s.animated = append(s.animated, i)
+		}
+		switch item.Element.Appearance.CaptionRegion {
+		case "bottom":
+			s.captionLabels[0] = i + 1
+		case "top":
+			s.captionLabels[1] = i + 1
 		}
 		if item.Element.Kind == "notice" {
 			s.notices = append(s.notices, i)
@@ -484,18 +494,19 @@ func (h *Host) activate(t target, player int) {
 	h.enqueue(t, player, ev, nil)
 }
 
-func (h *Host) enqueue(t target, player int, event UIEvent, x *transfer) {
+func (h *Host) enqueue(t target, player int, event UIEvent, x *transfer) *command {
 	if len(h.pending) >= maxCommands {
-		return
+		return nil
 	}
 	h.issued++
 	event.Sequence = h.issued
 	s, ok := h.resolve(t)
 	if !ok {
-		return
+		return nil
 	}
 	expected, _ := s.writeRevision(t.index)
 	h.pending = append(h.pending, command{at: t, player: player, action: event.Action, event: event, drop: x, expected: expected})
+	return &h.pending[len(h.pending)-1]
 }
 
 func (h *Host) dispatch() { h.FixedInput(nil) }
@@ -524,6 +535,9 @@ func (h *Host) FixedInput(track inputactions.CommandTrack) {
 		}
 		s, valid := h.resolve(cmd.at)
 		if !valid || !h.scene.EffectiveEnabled(s.node) || !s.accepts(cmd.player, cmd.at.index) {
+			continue
+		}
+		if cmd.automatic && (!h.usable(cmd.player, cmd.at, true) || cmd.event.Key != s.event(cmd.at.index, cmd.player, Applied).Key) {
 			continue
 		}
 		if cmd.replay && !s.restoreInput(&cmd) {
