@@ -36,6 +36,7 @@ type sourceAnalysisQueue struct {
 }
 
 type sourceAnalysisRequest struct {
+	fft      int
 	ctx      context.Context
 	cancel   context.CancelFunc
 	sequence uint64
@@ -54,9 +55,10 @@ type sourceAnalysisRequest struct {
 }
 
 type sourceAnalysisResult struct {
-	request *sourceAnalysisRequest
-	value   audioedit.SignalAnalysis
-	err     error
+	spectrum *audioedit.Spectrogram
+	request  *sourceAnalysisRequest
+	value    audioedit.SignalAnalysis
+	err      error
 }
 
 func (p *plugin) cancelSourceAnalysis() {
@@ -98,13 +100,25 @@ func (p *plugin) closeSourceAnalysis(docs *document.Manager, id document.ID) {
 
 // startSourceAnalysis copies bounded WAV/OGG data on the owner thread and analyzes the source without import gain, mixer effects or EDL.
 func (p *plugin) startSourceAnalysis(ed *editorcontext.Editor, v ClipView) error {
+	return p.startAnalysis(ed, v, 0)
+}
+
+func (p *plugin) analysisRegion(frames int64, fft int) (int64, int64, bool) {
+	if fft == 0 {
+		return p.clip.waveSelection(frames)
+	}
+	a, b := audioWaveBounds(p.clip.waveStart, p.clip.waveEnd, frames)
+	return a, b, a < b
+}
+
+func (p *plugin) startAnalysis(ed *editorcontext.Editor, v ClipView, fft int) error {
 	owner := p.audioPreviewOwner()
 	owner.cancelSourceAnalysis()
 	if ed == nil || ed.Docs == nil || ed.Pipeline == nil || ed.Loader == nil || v.source == nil || v.source.Art == nil {
 		return errors.New(i18n.Tr("i18n.audio.analysis_unavailable", "Analysis requires a selected WAV or OGG source of at most 64 MiB."))
 	}
 	d := ed.Docs.AssetDocument(v.ID)
-	start, end, selected := p.clip.waveSelection(v.Frames)
+	start, end, selected := p.analysisRegion(v.Frames, fft)
 	ext := strings.ToLower(filepath.Ext(v.Path))
 	a := v.source.Art
 	if d == nil || d.Metadata == nil || d.Metadata.Code == nil || d.Metadata.Conflict || !selected || (ext != ".wav" && ext != ".ogg") ||
@@ -120,11 +134,11 @@ func (p *plugin) startSourceAnalysis(ed *editorcontext.Editor, v ClipView) error
 	id, path, wave, frames := v.ID, v.Path, p.clip.waveSource, v.Frames
 	revision, saved, assetRevision, pipelineRevision := journal.Rev(), metadata.SavedEdits, ed.AssetRev, pipe.Revision()
 	ctx, cancel := context.WithCancel(context.Background())
-	r := &sourceAnalysisRequest{ctx: ctx, cancel: cancel, sequence: owner.analysis.sequence, docs: docs, docID: d.ID,
+	r := &sourceAnalysisRequest{fft: fft, ctx: ctx, cancel: cancel, sequence: owner.analysis.sequence, docs: docs, docID: d.ID,
 		id: id, path: path, pipe: pipe, source: bytes.Clone(a.Data), rate: v.Rate, channels: v.Channels,
 		frames: frames, region: audioedit.Range{Start: start, End: end}, view: p}
 	r.current = func() bool {
-		x, y, ok := p.clip.waveSelection(frames)
+		x, y, ok := p.analysisRegion(frames, fft)
 		return ed.Docs == docs && ed.Pipeline == pipe && ed.Loader == loader && ed.Project == project &&
 			ed.AssetRev == assetRevision && pipe.Revision() == pipelineRevision && docs.AssetDocument(id) == d &&
 			d.Asset == id && d.Path == path && d.Metadata == metadata && metadata.Code == journal &&
@@ -152,6 +166,7 @@ func (q *sourceAnalysisQueue) launch(r *sourceAnalysisRequest) {
 			}
 			if err := r.ctx.Err(); err != nil {
 				result.value = audioedit.SignalAnalysis{}
+				result.spectrum = nil
 				if result.err == nil {
 					result.err = err
 				}
@@ -187,7 +202,11 @@ func (q *sourceAnalysisQueue) launch(r *sourceAnalysisRequest) {
 			result.err = err
 			return
 		}
-		result.value, result.err = audioedit.Analyze(r.ctx, reader, doc, r.region)
+		if r.fft != 0 {
+			result.spectrum, result.err = audioedit.Spectrum(r.ctx, reader, doc, r.region, r.fft, 144)
+		} else {
+			result.value, result.err = audioedit.Analyze(r.ctx, reader, doc, r.region)
+		}
 		if result.err != nil {
 			return
 		}
@@ -250,6 +269,9 @@ func (p *plugin) sourceAnalysisUI(ed *editorcontext.Editor, v ClipView) {
 	if current == nil && q.running != nil && q.running.sequence == q.sequence {
 		current = q.running
 	}
+	if current != nil && current.fft != 0 {
+		return
+	}
 	if current != nil && current.view == p {
 		if sourceAnalysisButton(ed.UI, i18n.Tr("i18n.audio.analysis_cancel", "Cancel analysis")) {
 			owner.cancelSourceAnalysis()
@@ -260,7 +282,7 @@ func (p *plugin) sourceAnalysisUI(ed *editorcontext.Editor, v ClipView) {
 			p.notify(err)
 		}
 	}
-	if q.ready == nil || q.ready.request.view != p {
+	if q.ready == nil || q.ready.spectrum != nil || q.ready.request.view != p {
 		return
 	}
 	widgets.LabelWrapped(ed.UI, i18n.Tr("i18n.audio.analysis_scope", "Loaded source before import and playback gain; full-scale samples may indicate clipping."), true)

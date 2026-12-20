@@ -364,6 +364,8 @@ func (p *plugin) drawClipDocument(ed *context.Editor, mod *audio.Module, v ClipV
 	p.transport(ed, mod, v)
 	p.importFields(ed, v.Settings)
 	p.metadataConflict(ed)
+	cur.W = waveWidth
+	p.spectrumUI(ed, v)
 }
 
 func clipDocumentWidths(width float32) (wave, controls float32) {

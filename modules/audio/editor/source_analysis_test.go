@@ -338,3 +338,38 @@ func TestSourceAnalysisRefusesUnsupportedOrOversizedSource(t *testing.T) {
 		t.Fatal("refusing analysis changed metadata", err)
 	}
 }
+
+func TestSpectrumUsesVisibleRegionAndRejectsStale(t *testing.T) {
+	f, v := sourceAnalysisFixture(t)
+	p := f.plugin
+	p.clip.waveStart, p.clip.waveEnd = 500, 1700
+	if err := p.startAnalysis(f.ed, v, 1024); err != nil {
+		t.Fatal(err)
+	}
+	waitSourceAnalysis(t, p)
+	q := &p.analysis
+	if q.ready == nil || q.ready.spectrum == nil || q.ready.spectrum.Region.Start != 500 || q.ready.spectrum.Region.End != 1700 {
+		t.Fatal("expected visible interval")
+	}
+	p.clip.waveStart = 550
+	p.pollSourceAnalysis()
+	if q.ready != nil {
+		t.Fatal("stale tile after pan")
+	}
+	if err := p.startAnalysis(f.ed, v, 4096); err != nil {
+		t.Fatal(err)
+	}
+	p.clip.waveEnd = 1500
+	if err := p.startAnalysis(f.ed, v, 256); err != nil {
+		t.Fatal(err)
+	}
+	waitSourceAnalysis(t, p)
+	if q.ready == nil || q.ready.spectrum == nil || q.ready.spectrum.Size != 256 || q.ready.spectrum.Region.End != 1500 {
+		t.Fatal("stale resolution or interval")
+	}
+	p.closeSourceAnalysis(f.ed.Docs, q.ready.request.docID)
+	if q.ready != nil {
+		t.Fatal("closed tab kept spectrum")
+	}
+	f.checkFiles(t, f.source, f.meta)
+}

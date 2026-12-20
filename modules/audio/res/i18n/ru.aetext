@@ -1,4 +1,7 @@
 messages version=1 lang=ru {
+  msg "i18n.audio.cancel_spectrum" {
+    text="Отменить расчёт спектрограммы"
+  }
   msg "i18n.audio.snapshot_conversation" {
     text="Разговор"
   }
@@ -214,6 +217,12 @@ messages version=1 lang=ru {
   }
   msg "i18n.audio.seek_tooltip" {
     text="Нажмите, чтобы перейти к позиции в прослушиваемом звуке"
+  }
+  msg "i18n.audio.spectrum" {
+    text="Спектрограмма"
+  }
+  msg "i18n.audio.spectrum_hint" {
+    text="Рассчитывает спектр видимого участка записи. Чем больше окно БПФ, тем точнее разделяются близкие частоты и тем сильнее размываются короткие звуки."
   }
   msg "i18n.audio.stats.mix" {
     text="Микширование: макс. {max} мс, в среднем {avg} мс"

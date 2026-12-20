@@ -26,6 +26,9 @@ messages version=1 lang=en {
   msg "i18n.audio.bus_volumes_saved" {
     text="Bus volumes saved to the user settings"
   }
+  msg "i18n.audio.cancel_spectrum" {
+    text="Cancel spectrogram"
+  }
   msg "i18n.audio.cmd.ranges" {
     text="Audio Ranges"
   }
@@ -214,6 +217,12 @@ messages version=1 lang=en {
   }
   msg "i18n.audio.snapshot_room" {
     text="Indoors"
+  }
+  msg "i18n.audio.spectrum" {
+    text="Spectrogram"
+  }
+  msg "i18n.audio.spectrum_hint" {
+    text="Analyze the visible source interval. A larger FFT separates nearby frequencies but blurs short sounds."
   }
   msg "i18n.audio.stats.mix" {
     text="Mix {max} ms max, {avg} ms average"
