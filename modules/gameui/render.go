@@ -146,7 +146,11 @@ type drawSystem struct{}
 
 func (drawSystem) Run(ctx *engine.Context) {
 	h := Of(ctx.World)
-	if h == nil || len(h.order) == 0 && !h.hasCaptions() && h.cursor == nil && h.textDevice == nil {
+	if h == nil {
+		return
+	}
+	if len(h.order) == 0 && !h.hasCaptions() && h.cursor == nil && h.textDevice == nil {
+		h.movies.close()
 		return
 	}
 	fr := frame.Of(ctx)
@@ -159,6 +163,8 @@ func (drawSystem) Run(ctx *engine.Context) {
 		h.updateCursor(cursor)
 		defer h.syncTextInput(ctx.Engine.Window())
 	}
+	h.movies.begin(h.world)
+	defer h.movies.end()
 	if len(h.order) == 0 && !h.hasCaptions() {
 		return
 	}
@@ -299,22 +305,20 @@ func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags ui
 			if st.Fill.A > 0 {
 				l.Rect(box, st.Fill)
 			}
-			if !st.Sprite.IsZero() && h.assets != nil {
-				if src, ok := h.assets.Texture(h.Media(st.Sprite)); ok {
-					sampler := h.fonts.linear
-					if e.Appearance.PixelArt {
-						sampler = h.fonts.nearest
-					}
-					var parts [9]imagePart
-					appearance := e.Appearance
-					appearance.FlipX = appearance.FlipX != mirror
-					if appearance.Directional && h.lang.game != nil && h.lang.game.RTL() {
-						appearance.FlipX = !appearance.FlipX
-					}
-					n := imageParts(&parts, src, box, appearance, s.scale)
-					for j := range parts[:n] {
-						l.Sampled(parts[j].region, parts[j].rect, st.Tint, sampler)
-					}
+			if src, ok := h.imageSource(s, e, &st); ok {
+				sampler := h.fonts.linear
+				if e.Appearance.PixelArt {
+					sampler = h.fonts.nearest
+				}
+				var parts [9]imagePart
+				appearance := e.Appearance
+				appearance.FlipX = appearance.FlipX != mirror
+				if appearance.Directional && h.lang.game != nil && h.lang.game.RTL() {
+					appearance.FlipX = !appearance.FlipX
+				}
+				n := imageParts(&parts, src, box, appearance, s.scale)
+				for j := range parts[:n] {
+					l.Sampled(parts[j].region, parts[j].rect, st.Tint, sampler)
 				}
 			}
 			if st.BorderWidth > 0 && st.Border.A > 0 {

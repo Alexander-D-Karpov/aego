@@ -128,6 +128,7 @@ type Host struct {
 	finished, interrupted  uint64
 	assets                 asset.Resolver
 	fonts                  fontStore
+	movies                 movieSurfaces
 	contrast               bool
 	cursor                 platform.Cursorer
 	textDevice             platform.TextInputer
@@ -175,6 +176,7 @@ func (h *Host) close() {
 		w.SetTextInputHitTest(nil)
 	}
 	h.syncTextInput(nil)
+	h.movies.close()
 	h.fonts.close()
 	h.arena.Clear()
 	*h = Host{}
