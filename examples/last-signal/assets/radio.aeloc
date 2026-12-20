@@ -1,0 +1,428 @@
+{
+  "Version": 1,
+  "Default": "en",
+  "Languages": [
+    {
+      "Tag": "en"
+    },
+    {
+      "Tag": "ru"
+    }
+  ],
+  "Entries": [
+    {
+      "ID": "15f10000000000000000000000000001",
+      "Domain": "radio",
+      "Name": "title",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Last Signal"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Последний сигнал"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000002",
+      "Domain": "radio",
+      "Name": "language",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "RU"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "EN"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000003",
+      "Domain": "radio",
+      "Name": "channel",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "AIRLOCK   /   CH 07"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "ШЛЮЗ   /   КАНАЛ 07"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000004",
+      "Domain": "radio",
+      "Name": "standby",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Incoming call from the airlock."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Входящий вызов со шлюза."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000005",
+      "Domain": "radio",
+      "Name": "call",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Answer"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Ответить"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000006",
+      "Domain": "radio",
+      "Name": "save",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Save"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Сохранить"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000007",
+      "Domain": "radio",
+      "Name": "load",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Load"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Загрузить"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000008",
+      "Domain": "radio",
+      "Name": "operator",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "MIRA   ·   Station operator"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "МИРА   ·   Диспетчер станции"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000009",
+      "Domain": "radio",
+      "Name": "request",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "No power at the airlock. Can you restart both relays?"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Шлюз обесточен. Перезапустишь оба ретранслятора?"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000010",
+      "Domain": "radio",
+      "Name": "accept",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "I’ll do it"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Беру на себя"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000011",
+      "Domain": "radio",
+      "Name": "decline",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Not yet"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Позже"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000012",
+      "Domain": "radio",
+      "Name": "accepted",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "I marked relays A and B on your panel."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Отметила на панели ретрансляторы A и B."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000013",
+      "Domain": "radio",
+      "Name": "declined",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Call me back when you’re ready."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Будешь готов — выходи на связь."
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000014",
+      "Domain": "radio",
+      "Name": "repeat",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Call back"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Вызвать снова"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000015",
+      "Domain": "radio",
+      "Name": "ready",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Channel open"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "На связи"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000016",
+      "Domain": "radio",
+      "Name": "next",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Continue"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Дальше"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000017",
+      "Domain": "radio",
+      "Name": "saving",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Saving…"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Запись…"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f10000000000000000000000000018",
+      "Domain": "radio",
+      "Name": "retry",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Retry save"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Повторить"
+          }
+        }
+      }
+    }
+  ]
+}

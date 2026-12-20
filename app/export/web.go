@@ -59,9 +59,10 @@ type webList struct {
 }
 
 type webPage struct {
-	Title string
-	Build string
-	Icon  bool
+	DirectTouch bool
+	Title       string
+	Build       string
+	Icon        bool
 }
 
 func webUnsupported(asset.ArtifactKind) bool {
@@ -217,7 +218,7 @@ func (j *job) packWeb() error {
 		return err
 	}
 	var page bytes.Buffer
-	if err := webIndexTmpl.Execute(&page, webPage{Title: j.webTitle(), Build: build, Icon: j.icon != nil}); err != nil {
+	if err := webIndexTmpl.Execute(&page, webPage{Title: j.webTitle(), Build: build, Icon: j.icon != nil, DirectTouch: j.p.Window.DirectTouch}); err != nil {
 		return err
 	}
 	if err := writeFile(filepath.Join(j.out, webIndex), page.Bytes(), webIndex); err != nil {

@@ -9,6 +9,32 @@ import (
 	"aego/core/ids"
 )
 
+func TestWebTouchSetting(t *testing.T) {
+	root := t.TempDir()
+	p, err := Create(root, "Test", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Window.DirectTouch {
+		t.Fatal("changed the default web controls")
+	}
+	p.Window.DirectTouch = true
+	if err = p.Save(); err != nil {
+		t.Fatal(err)
+	}
+	back, err := Load(root)
+	if err != nil || !back.Window.DirectTouch {
+		t.Fatal("lost directTouch setting", err)
+	}
+	bad := []byte(`project version=1 { name="Test" window { directTouch="sometimes" } }`)
+	if err = os.WriteFile(p.FilePath(), bad, 0644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = Load(root); err == nil {
+		t.Fatal("accepted non-boolean directTouch")
+	}
+}
+
 func TestCreateAndLoad(t *testing.T) {
 	root := t.TempDir()
 	p, err := Create(root, "My Game", true)

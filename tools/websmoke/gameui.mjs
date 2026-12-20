@@ -10,7 +10,7 @@ const root = fs.realpathSync(process.argv[2]);
 const results = path.resolve(process.argv[3]);
 const scenario = process.argv[4] || "station";
 const release = fs.readFileSync(path.join(root,"export.aetext"),"utf8").includes('profile="release"');
-assert.ok(["classic","radio","platformer","topdown","station"].includes(scenario));
+assert.ok(["classic","radio","platformer","topdown","station","last-signal"].includes(scenario));
 let partial = false;
 const archive = [];
 let delivery = { bytes: 0 };
@@ -234,12 +234,63 @@ async function relay(page, capture, fallback) {
     assert.ok(count(await capture("rejoin"),400,322,160,60,white)>35,"personal menu unavailable after rejoin");
 }
 
+async function lastSignal(page, canvas, capture) {
+    const bounds = await canvas.boundingBox();
+    const scale = Math.min(bounds.width/704, bounds.height/396);
+    const x = u => Math.round(bounds.x+bounds.width/2+(u-352)*scale);
+    const y = v => Math.round(bounds.y+toolbar+bounds.height/2+(v-198)*scale);
+    const click = async (u,v) => {
+        await page.mouse.click(x(u),y(v));
+        await page.mouse.move(x(300),y(90));
+        await advance(page,6);
+    };
+    const ink = (image,u,v,w,h) => count(image,x(u),y(v),Math.round(w*scale),Math.round(h*scale),white);
+    const answer = image => ink(image,406,268,126,25);
+    const first = image => ink(image,165,268,126,25);
+    const message = image => {
+        const data = [];
+        for (let j=y(182);j<y(226);j++) {
+            data.push(image.data.subarray(4*(j*image.width+x(108)),4*(j*image.width+x(596))));
+        }
+        return Buffer.concat(data);
+    };
+    await page.context().setOffline(true);
+    await canvas.focus();
+    await click(352,280);
+    assert.equal(await page.locator("#vpad").count(),0,"virtual controls obscure direct touch targets");
+    const request = await capture("request");
+    assert.ok(ink(request,120,181,464,46)>200,"missing operator line");
+    await click(352,280);
+    const prompt = await capture("answers");
+    assert.ok(answer(prompt)>45 && first(prompt)>45,"missing answers");
+    await click(639,40);
+    const translated = await capture("translated");
+    assert.ok(!message(translated).equals(message(prompt)) && answer(translated)>45,"language change dismissed the question or left its text unchanged");
+    await click(639,40);
+    await click(370,40);
+    await page.waitForFunction(()=>Object.keys(localStorage).some(k=>k.endsWith("/receiver.aesave") && localStorage.getItem(k).length>256));
+    await page.touchscreen.tap(x(470),y(280));
+    await advance(page,6);
+    const refused = await capture("later");
+    assert.equal(answer(refused)+first(refused),0,"decline did not dismiss both replies");
+    assert.ok(ink(refused,300,268,104,25)>45,"missing call back action");
+    await click(506,40);
+    const loaded = await capture("loaded");
+    assert.ok(answer(loaded)>45 && first(loaded)>45,"load did not restore the question");
+    assert.ok(message(loaded).equals(message(prompt)),"load changed the operator line");
+    await click(235,280);
+    const accepted = await capture("accepted");
+    assert.ok(!message(accepted).equals(message(refused)) && ink(accepted,120,181,464,46)>200,"operator failed to confirm the task");
+    assert.equal(ink(accepted,132,264,435,31),0,"consumed answer is still available");
+}
+
 async function checkExport(page, canvas, capture, before) {
     const multi = scenario === "platformer" || scenario === "topdown";
     const stats = () => page.evaluate(() => JSON.parse(aegoGame.stats()));
     const start = await stats();
     assert.ok(start.ticks > 0, "no simulation ticks");
     if (release) assert.ok(archive.length, "no prepared archive");
+    if (scenario === "last-signal") return lastSignal(page, canvas, capture);
     if (multi) {
         if (release) assert.ok(archive.some(r => partial ? r.status === 206 : r.requestedRange), "no archive range request");
         await canvas.focus();
@@ -390,8 +441,12 @@ async function run(browser, name, fallback) {
         const saved = () => page.evaluate(() => Object.keys(localStorage).filter(k => k.endsWith("/profiles/default/settings.aetext")));
         await canvas.focus();
         await press("F10");
-        const pad = page.locator("#vpad");
-        await pad.waitFor({state:"hidden",timeout:3000});
+        const waitForProfile = async () => {
+            await page.waitForFunction(() => globalThis.aegoGame?.menuOpen(), null, {timeout:3000});
+            // The fixed buttons can overlay the profile while their zero-height parent already counts as hidden.
+            await page.locator("#vpad .stick").waitFor({state:"hidden",timeout:3000});
+        };
+        await waitForProfile();
         const profile = await capture("profile");
         assert.ok(count(profile, 27, 420 + toolbar, 52, 74, teal) > 10, "profile must show the enabled camera effect");
         await press("Tab");
@@ -420,7 +475,7 @@ async function run(browser, name, fallback) {
         await page.waitForFunction(() => globalThis.aegoGame?.frames() >= 10, null, { timeout: 60000 });
         await canvas.focus();
         await press("F10");
-        await pad.waitFor({state:"hidden",timeout:3000});
+        await waitForProfile();
         assert.equal(count(await capture("reopened"), 27, 420 + toolbar, 52, 74, teal), 0, "profile preference didn't survive restart");
         await press("F10");
     }

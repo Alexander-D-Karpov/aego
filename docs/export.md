@@ -98,6 +98,8 @@ The exporter retains unreferenced game assets and embedded engine resources. Ins
 
 ## Web (D295)
 
+For games that use their own touch controls, turn on **Web touch without virtual gamepad** in Project Settings → Project → Window. This writes `directTouch=true` in the `window` block of `project.aego`. Export again to omit the virtual pad and its event listeners. Keyboard and connected controllers still work. Projects without this field keep the standard pad.
+
 `aego export --target web` builds the same runtime for `js/wasm` and writes a folder that any static server can host:
 
 | File | Content |

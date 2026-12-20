@@ -1,0 +1,50 @@
+ui version=1 {
+  root=node("15100000000000000000000000000001")
+  size=[704,396] scaleMode=fit
+  domain="radio"
+  styles=[
+    {kind=button fill=#1c3948ff border=#5c8894ff borderWidth=1 ink=#f4f2e5ff focusColor=#ffc26fff cursor=hand},
+    {kind=button state=hover fill=#265668ff},
+    {kind=button state=pressed fill=#112631ff},
+    {kind=button state=disabled fill=#15222bff ink=#83949fff}
+  ]
+  panel "Receiver" version=1 id=node("15100000000000000000000000000001") {
+    children=[node("15100000000000000000000000000012"), node("15100000000000000000000000000013"), node("15100000000000000000000000000002"), node("15100000000000000000000000000003"), node("15100000000000000000000000000004"), node("15100000000000000000000000000005"), node("15100000000000000000000000000006"), node("15100000000000000000000000000007"), node("15100000000000000000000000000008"), node("15100000000000000000000000000009"), node("15100000000000000000000000000010"), node("15100000000000000000000000000011")]
+  }
+  label "title" version=1 id=node("15100000000000000000000000000002") {
+    rect=[32,21,260,37] fontSize=26 ink=#f4f2e5ff text="Last Signal" bindings=[{source=locale path="title" target=text}]
+  }
+  button "language" version=1 id=node("15100000000000000000000000000003") {
+    rect=[604,25,70,30] fontSize=14 action="language" text="RU" bindings=[{source=locale path="language" target=text}]
+  }
+  button "save" version=1 id=node("15100000000000000000000000000004") {
+    rect=[310,25,125,30] fontSize=14 action="save" text="Save" bindings=[{source=param path="save" target=text optional=true fallback="Save"}, {source=param path="canSave" target=enabled optional=true fallback=true}]
+  }
+  button "load" version=1 id=node("15100000000000000000000000000005") {
+    rect=[445,25,125,30] fontSize=14 action="load" text="Load" bindings=[{source=locale path="load" target=text}, {source=param path="canLoad" target=enabled optional=true fallback=false}]
+  }
+  label "channel" version=1 id=node("15100000000000000000000000000006") {
+    rect=[124,110,456,25] fontSize=14 ink=#59e4d6ff text="AIRLOCK   /   CH 07" bindings=[{source=locale path="channel" target=text}]
+  }
+  label "operator" version=1 id=node("15100000000000000000000000000007") {
+    rect=[124,145,456,26] fontSize=17 ink=#f1b665ff text="MIRA   ·   Station operator" bindings=[{source=locale path="operator" target=text}]
+  }
+  label "message" version=1 id=node("15100000000000000000000000000008") {
+    rect=[104,181,496,46] fontSize=16 ink=#f4f2e5ff text="Incoming call from the airlock." bindings=[{source=param path="message" target=text optional=true fallback=""}]
+  }
+  button "call" version=1 id=node("15100000000000000000000000000009") {
+    rect=[243,257,218,48] fontSize=17 action="call" text="Answer" bindings=[{source=param path="call" target=text optional=true fallback=""}, {source=param path="single" target=visible optional=true fallback=true}]
+  }
+  button "first" version=1 id=node("15100000000000000000000000000010") {
+    rect=[126,257,218,48] fontSize=17 action="first" text="I’ll do it" bindings=[{source=param path="first" target=text optional=true fallback=""}, {source=param path="choice" target=visible optional=true fallback=false}]
+  }
+  button "second" version=1 id=node("15100000000000000000000000000011") {
+    rect=[360,257,218,48] fontSize=17 action="second" text="Not yet" bindings=[{source=param path="second" target=text optional=true fallback=""}, {source=param path="choice" target=visible optional=true fallback=false}]
+  }
+  panel "contact" version=1 id=node("15100000000000000000000000000012") {
+    rect=[88,92,528,244] fill=#132731ff
+  }
+  panel "marker" version=1 id=node("15100000000000000000000000000013") {
+    rect=[88,92,5,244] fill=#59e4d6ff
+  }
+}

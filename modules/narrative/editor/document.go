@@ -1,0 +1,87 @@
+// Package editor provides the dialogue document view in the desktop editor.
+package editor
+
+import (
+	"errors"
+	"path"
+	"strings"
+
+	"aego/asset"
+	"aego/core/ids"
+	"aego/core/mathx"
+	"aego/editor/core/assetops"
+	"aego/editor/core/context"
+	"aego/editor/core/document"
+	"aego/editor/core/services"
+	"aego/editor/ext"
+	"aego/engine/i18n"
+	"aego/format/dialogue"
+	"aego/modules/narrative"
+)
+
+const handlerID = narrative.ID + ".graph"
+
+const starter = `dialogue version=1 {
+  entry id="start" {
+    name="start" position=[0,64]
+    next={id="offer" to="answer"}
+  }
+  choice id="answer" {
+    position=[226,64] fallback={id="empty" to="leave"}
+    option id="yes" {text="dialogue.accept" next={id="accepted" to="stay"}}
+    option id="no" {text="dialogue.decline" next={id="declined" to="leave"}}
+  }
+  end id="stay" {result="accept" position=[452,0]}
+  end id="leave" {result="decline" position=[452,148]}
+}
+`
+
+func Hook(r *ext.Registry) error {
+	ed := r.Editor()
+	title := i18n.Tr("editor.dialogue.new", "Dialogue graph (.aedialogue)…")
+	ask := func(dir string) error {
+		docs, pl := ed.Docs, ed.Pipeline
+		if docs == nil || pl == nil || docs.InPlay() || ed.CreateAsset == nil {
+			return errors.New(i18n.Tr("editor.gameui.need_project", "Open a project in edit mode first."))
+		}
+		ed.Ask(context.Question{Title: title, Fields: []string{i18n.Tr("editor.art.source_path", "Source path")}, Values: []string{assetops.UniqueFile(ed, dir, "dialogue", ".aedialogue")},
+			Buttons: []string{i18n.Tr("editor.art.create", "Create"), i18n.Tr("editor.art.cancel", "Cancel")},
+			Submit: func(values []string) {
+				if len(values) != 1 || ed.Docs != docs || ed.Pipeline != pl || docs.InPlay() || ed.CreateAsset == nil {
+					return
+				}
+				rel := strings.TrimSpace(values[0])
+				if path.Ext(rel) != ".aedialogue" {
+					ed.Notify(context.LevelError, i18n.Tr("editor.dialogue.extension", "Choose a path ending in .aedialogue."))
+					return
+				}
+				id, err := ed.CreateAsset(rel, []byte(starter))
+				if err == nil {
+					_, err = ed.OpenAsset(id)
+				}
+				if err != nil {
+					ed.Notify(context.LevelError, err.Error())
+				}
+			}})
+		return nil
+	}
+	if err := r.CreateAction(context.CreateAction{Key: handlerID, Name: title, Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "panel.game", RunInFolder: ask, Run: func(ids.NodeID) error { return ask(ed.AssetCreateDirectory("assets")) }}); err != nil {
+		return err
+	}
+	return r.DocumentHandler(document.Handler{
+		ID: handlerID, Name: i18n.T("editor.dialogue.title", "Dialogue graph"), Icon: "panel.game", Kinds: []asset.ArtifactKind{asset.ArtDialogue}, Extensions: []string{".aedialogue"}, TextSource: true,
+		Capabilities: document.View | document.EditSource | document.Preview | document.RevealSource | document.EditMetadata,
+		Open: func(d *document.AssetDocument) error {
+			if d.Source == nil {
+				return r.DocumentInspector()(d)
+			}
+			d.Source.ExplicitSave = true
+			d.Source.ValidateSave = func(data []byte) error { _, err := dialogue.Parse(data, d.Path); return err }
+			ed.BindSourceJournal(d)
+			return r.DocumentView(func(doc *document.AssetDocument) func(*services.Frame, mathx.Rect) {
+				v := &graphView{doc: doc, ed: ed}
+				return v.draw
+			})(d)
+		},
+	})
+}

@@ -99,7 +99,7 @@ func registerFamily(r *ext.Registry) error {
 			}
 			d.Source.ExplicitSave = true
 			d.Source.ValidateSave = func(b []byte) error { _, err := fontpack.ParseProfile(b); return err }
-			bindJournal(ed, d)
+			ed.BindSourceJournal(d)
 			return r.DocumentView(func(doc *document.AssetDocument) func(*services.Frame, mathx.Rect) {
 				v := &familyView{ed: ed, d: doc}
 				closeView := doc.Binding.Close
@@ -130,7 +130,7 @@ type familyView struct {
 func (v *familyView) write(p fontpack.Profile, rev uint64) {
 	b, err := familyData(p)
 	if err == nil {
-		err = applyDocument(v.ed, v.d, familyHandler, rev, b)
+		err = v.ed.ApplyDocumentSource(v.d, familyHandler, rev, b)
 	}
 	v.issue = err
 }

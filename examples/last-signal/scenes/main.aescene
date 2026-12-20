@@ -1,0 +1,9 @@
+scene version=1 {
+  node "15000000000000000000000000000011" name="Camera" {
+    component "engine.Camera2D" { zoom=48 mask=1 clearColor=#0a141dff scale=fitVirtual virtual=[960,540] active=true }
+  }
+  node "15000000000000000000000000000012" name="Receiver" {
+    component "gameui.UIRoot" { document=asset("15000000000000000000000000000002") player=-1 visible=true order=0 scale=1 }
+    component "engine.Script" version=1 { script "signal.radio.Receiver" enabled=true { Contact=asset("15000000000000000000000000000005") } }
+  }
+}

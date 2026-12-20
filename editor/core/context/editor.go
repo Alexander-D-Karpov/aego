@@ -429,7 +429,7 @@ func AssetMatches(fieldKind string, kind asset.ArtifactKind) bool {
 		return kind == asset.ArtMesh
 	case fieldKind == "material":
 		return kind == asset.ArtMaterial
-	case fieldKind == string(asset.ArtFont), fieldKind == string(asset.ArtUIDocument), fieldKind == string(asset.ArtTileSet), fieldKind == string(asset.ArtAudio), fieldKind == string(asset.ArtAnim), fieldKind == string(asset.ArtCtrl):
+	case fieldKind == string(asset.ArtFont), fieldKind == string(asset.ArtDialogue), fieldKind == string(asset.ArtUIDocument), fieldKind == string(asset.ArtTileSet), fieldKind == string(asset.ArtAudio), fieldKind == string(asset.ArtAnim), fieldKind == string(asset.ArtCtrl):
 		return string(kind) == fieldKind
 	case fieldKind == "shader":
 		return kind == asset.ArtShader

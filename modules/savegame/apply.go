@@ -192,6 +192,11 @@ func (s *Service) prepareSections(doc *save.Doc) error {
 				return fmt.Errorf("validate save section %s: %w", o.ID, err)
 			}
 		}
+		if validator, ok := o.Section.(persistence.SectionPreflight); ok {
+			if err := validator.CheckResources(s.world, sec.Node); err != nil {
+				return fmt.Errorf("preflight save section %s: %w", o.ID, err)
+			}
+		}
 	}
 	return nil
 }
@@ -202,6 +207,9 @@ func (s *Service) loadSections(doc *save.Doc) error {
 		known[o.ID] = true
 		sec, ok := doc.Section(o.ID)
 		if !ok {
+			if missing, ok := o.Section.(persistence.AbsentSection); ok {
+				missing.LoadAbsent(s.world)
+			}
 			continue
 		}
 		if err := o.Section.Load(s.world, save.NewReader(sec.Node, s)); err != nil {

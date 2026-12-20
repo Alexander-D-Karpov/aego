@@ -11,6 +11,7 @@ import (
 
 	"aego/core/ids"
 	"aego/format/aetext"
+	"aego/format/dialogue"
 	"aego/format/fontpack"
 	"aego/format/locales"
 	"aego/format/uidoc"
@@ -46,7 +47,7 @@ const (
 	tryArtifactsHeader   = 76
 )
 
-var tryKinds = [...]ArtifactKind{"", ArtTexture, ArtAtlasPage, ArtSpriteRegion, ArtMaterial, ArtShader, ArtTileSet, ArtData, ArtScene, ArtMesh, ArtAnim, ArtCtrl, ArtUIDocument, ArtFont, ArtLocales}
+var tryKinds = [...]ArtifactKind{"", ArtTexture, ArtAtlasPage, ArtSpriteRegion, ArtMaterial, ArtShader, ArtTileSet, ArtData, ArtScene, ArtMesh, ArtAnim, ArtCtrl, ArtUIDocument, ArtFont, ArtLocales, ArtDialogue}
 
 func tryKindCode(kind ArtifactKind) byte {
 	for i, candidate := range tryKinds {
@@ -214,6 +215,16 @@ func (codec TryArtifactCodec) validate(bundle *TryArtifacts) error {
 							if err = require(r.ID); err != nil {
 								break
 							}
+						}
+					}
+				}
+			case ArtDialogue:
+				var graph *dialogue.Graph
+				graph, err = dialogue.Decode(artifact.Data, entry.Name)
+				if err == nil {
+					for _, id := range graph.Dependencies() {
+						if err = require(id); err != nil {
+							break
 						}
 					}
 				}

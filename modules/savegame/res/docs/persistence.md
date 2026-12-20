@@ -39,8 +39,12 @@ Besides that a save remembers which scene nodes were destroyed and every object 
 | `save.Load(slot)` | reload the saved scene and restore the slot |
 | `save.Checkpoint()` | save to the slot `checkpoint` |
 | `save.Autosave(seconds)` | save to `autosave` every given number of real seconds |
-| `save.Exists(slot)`, `save.Delete(slot)` | |
+| `save.RequestWrite(slot)` | schedule the same save and get a temporary integer ticket |
+| `save.WriteStatus(ticket)` | read the status of that write |
+| `save.Exists(slot)`, `save.Delete(slot)` | check or remove a slot |
 | `save.SetGlobalInt(key, v)`, `save.GlobalInt(key, def)` | game-wide progress carried by every save; also Float, Bool, String |
+
+When replacing an existing save, `Exists` can still see the old file. Use `RequestWrite` once and check its ticket in Update. While it reads `pending`, disable Save and Load. On `saved`, Load can use the new file. On `failed` or `cancelled`, offer a retry. The world retains 32 tickets. New requests reuse the oldest completed ticket and fail if all 32 are pending. An unknown ticket, an evicted result, a seek or a new world returns `expired`. Keep tickets out of saved game state. See the radio in `examples/last-signal`.
 
 Slot names use letters, digits, `-` and `_`. Saves live next to the player settings, in `saves/` of the profile.
 

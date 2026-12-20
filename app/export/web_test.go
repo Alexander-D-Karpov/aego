@@ -72,6 +72,19 @@ func TestPackWeb(t *testing.T) {
 		t.Fatal(err)
 	}
 	page, _ := os.ReadFile(filepath.Join(out, webIndex))
+	for _, text := range []string{`id="vpad"`, "globalThis.aegoVirtualPad"} {
+		if !bytes.Contains(page, []byte(text)) {
+			t.Fatal("missing standard pad", text)
+		}
+	}
+	j.p.Window.DirectTouch = true
+	if err := j.packWeb(); err != nil {
+		t.Fatal(err)
+	}
+	direct, err := os.ReadFile(filepath.Join(out, webIndex))
+	if err != nil || bytes.Contains(direct, []byte("vpad")) || bytes.Contains(direct, []byte("aegoVirtualPad")) || !bytes.Contains(direct, []byte("loader.js")) {
+		t.Fatal("incorrect direct touch page", err)
+	}
 	if !strings.Contains(string(page), "&lt;Game &amp;") || strings.Contains(string(page), "<Game") {
 		t.Fatal("the title is not escaped")
 	}

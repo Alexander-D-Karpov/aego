@@ -25,9 +25,10 @@ var (
 )
 
 type WindowSettings struct {
-	Width  int
-	Height int
-	Title  string
+	Width       int
+	Height      int
+	Title       string
+	DirectTouch bool
 }
 
 type Project struct {
@@ -222,6 +223,12 @@ func Load(root string) (*Project, error) {
 		if v, ok := w.Field("height"); ok {
 			p.Window.Height = int(v.AsInt())
 		}
+		if v, ok := w.Field("directTouch"); ok {
+			if v.Kind != aetext.VBool {
+				return nil, errs.New(errs.ProjectBadFile, "window.directTouch must be true or false")
+			}
+			p.Window.DirectTouch = v.Bool
+		}
 		if v, ok := w.Field("title"); ok {
 			p.Window.Title = v.Str
 		}
@@ -273,6 +280,9 @@ func (p *Project) Encode() []byte {
 		aetext.Field{Name: "height", Value: aetext.Int(int64(p.Window.Height))},
 		aetext.Field{Name: "title", Value: aetext.String(p.Window.Title)},
 	)
+	if p.Window.DirectTouch {
+		window.SetField("directTouch", aetext.Bool(true))
+	}
 	root.Blocks = append(root.Blocks, window)
 	if p.Settings != nil && len(p.Settings.Blocks) > 0 {
 		root.Blocks = append(root.Blocks, p.Settings)

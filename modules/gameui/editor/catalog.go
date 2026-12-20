@@ -88,7 +88,7 @@ func registerCatalog(r *ext.Registry, views map[*document.AssetDocument]*screenV
 			}
 			d.Source.ExplicitSave = true
 			d.Source.ValidateSave = func(src []byte) error { _, err := locales.Parse(src); return err }
-			bindJournal(ed, d)
+			ed.BindSourceJournal(d)
 			return r.DocumentView(func(doc *document.AssetDocument) func(*services.Frame, mathx.Rect) {
 				v := &catalogView{ed: ed, doc: doc, views: views}
 				return v.draw
@@ -300,5 +300,5 @@ func (v *catalogView) exchange(format string, write bool) {
 
 // ApplyCatalog guards structured and automated edits with the same document revision as the grid.
 func ApplyCatalog(ed *context.Editor, d *document.AssetDocument, revision uint64, data []byte) error {
-	return applyDocument(ed, d, catalogHandler, revision, data)
+	return ed.ApplyDocumentSource(d, catalogHandler, revision, data)
 }

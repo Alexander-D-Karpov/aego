@@ -1,0 +1,24 @@
+dialogue "Operator" version=1 {
+  screen=asset("15000000000000000000000000000002")
+  entry "Incoming" id="incoming" {
+    name="start" position=[24,76]
+    next={id="connect" to="power"}
+  }
+  line "Restore power" id="power" {
+    text="radio.request" position=[240,76]
+    next={id="listen" to="answer"}
+  }
+  choice "Acknowledge" id="answer" {
+    position=[456,76]
+    fallback={id="lost" to="offline"}
+    option id="yes" { text="radio.accept" next={id="offer" to="request"} }
+    option id="later" { text="radio.decline" next={id="latercall" to="offline"} }
+  }
+  action "Activate relays" id="request" {
+    command="accept" argument="relays" position=[672,12]
+    next={id="accepted" to="active"}
+    failed={id="failed" to="offline"}
+  }
+  end "On duty" id="active" { result="accepted" position=[888,12] }
+  end "Stand by" id="offline" { result="declined" position=[888,240] }
+}

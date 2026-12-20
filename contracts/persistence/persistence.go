@@ -43,6 +43,16 @@ type SectionValidator interface {
 	ValidateSaved(*aetext.Node) error
 }
 
+// SectionPreflight verifies world resources before loading a replacement scene.
+type SectionPreflight interface {
+	CheckResources(*engine.World, *aetext.Node) error
+}
+
+// AbsentSection handles older saves made before an optional module was installed.
+type AbsentSection interface {
+	LoadAbsent(*engine.World)
+}
+
 type ScriptValue struct {
 	Script string
 	Field  string

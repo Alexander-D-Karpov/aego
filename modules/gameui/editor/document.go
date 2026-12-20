@@ -2,7 +2,6 @@
 package editor
 
 import (
-	"bytes"
 	"fmt"
 	"strings"
 
@@ -94,41 +93,7 @@ func bindDocument(ed *context.Editor, d *document.AssetDocument) {
 		_, err = uidoc.Expand(d.Asset, view)
 		return err
 	}
-	bindJournal(ed, d)
-}
-
-func bindJournal(ed *context.Editor, d *document.AssetDocument) {
-	src := d.Source
-	b := &d.Binding
-	b.CanUndo = src.Code.CanUndo
-	b.CanRedo = src.Code.CanRedo
-	b.Dirty = src.Dirty
-	b.PreviewSource = src.Code.Bytes
-	handler := d.Handler
-	b.ApplySource = func(revision uint64, data []byte) error { return applyDocument(ed, d, handler, revision, data) }
-	b.PreviewRevision = src.Code.Rev
-	b.PreviewSnapshot = func() ([]byte, uint64, error) {
-		data := src.Code.Bytes()
-		return data, src.Code.Rev(), src.ValidateSave(data)
-	}
-	b.PreviewCurrent = func(rev uint64) bool {
-		return ed.Docs.AssetDocument(d.Asset) == d && d.Source == src && !src.Conflict && src.Code.Rev() == rev
-	}
-	history := func(step func() bool) error {
-		if !src.ReadOnly && !ed.Docs.InPlay() && step() {
-			return preview(ed, d)
-		}
-		return nil
-	}
-	b.Undo = func() error { return history(src.Code.Undo) }
-	b.Redo = func() error { return history(src.Code.Redo) }
-}
-
-func preview(ed *context.Editor, d *document.AssetDocument) error {
-	if d.Metadata == nil || ed.Pipeline == nil || ed.Loader == nil {
-		return nil
-	}
-	return ed.ApplyMetadataPreview(d.Asset)
+	ed.BindSourceJournal(d)
 }
 
 type dependency struct {
@@ -239,25 +204,7 @@ func (v *screenView) edit(id uidoc.ElementID, field, value string) error {
 
 // Apply commits one candidate against the live journal shared by the tab and automation.
 func Apply(ed *context.Editor, d *document.AssetDocument, revision uint64, data []byte) error {
-	return applyDocument(ed, d, handlerID, revision, data)
-}
-
-func applyDocument(ed *context.Editor, d *document.AssetDocument, handler string, revision uint64, data []byte) error {
-	if d == nil || d.Handler != handler || ed.Docs.AssetDocument(d.Asset) != d || ed.Docs.InPlay() || !d.Capabilities.Has(document.EditSource) {
-		return fmt.Errorf("cannot edit a closed or read-only screen")
-	}
-	src := d.Source
-	if src == nil || src.ReadOnly || src.Conflict || src.Code.Rev() != revision || src.ValidateSave == nil {
-		return fmt.Errorf("cannot edit a stale or conflicted screen")
-	}
-	if err := src.ValidateSave(data); err != nil {
-		return err
-	}
-	if bytes.Equal(data, src.Code.Bytes()) {
-		return nil
-	}
-	src.Code.ReplaceSnapshot(data, false)
-	return preview(ed, d)
+	return ed.ApplyDocumentSource(d, handlerID, revision, data)
 }
 
 func (v *screenView) properties(f *services.Frame) {

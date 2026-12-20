@@ -107,9 +107,13 @@ func Check(p *project.Project, s *Snapshot, profile string, partial bool) []prob
 		if e.Missing || s.exportSkip(e) {
 			return
 		}
-		if (e.Kind == asset.ArtUIDocument || e.Kind == asset.ArtLocales) && profile == bundle.Release {
+		if (e.Kind == asset.ArtDialogue || e.Kind == asset.ArtUIDocument || e.Kind == asset.ArtLocales) && profile == bundle.Release {
 			if err := (&resolver{s: s}).verifyCurrentDependencies(e.ID); err != nil {
-				out = append(out, diag(gameui.CodeDocument, problems.Error, "cannot verify the current UI resource: "+err.Error(), e.Source))
+				code, prefix := gameui.CodeDocument, "cannot verify the current UI resource: "
+				if e.Kind == asset.ArtDialogue {
+					code, prefix = asset.CodeDialogue, "cannot verify the current dialogue: "
+				}
+				out = append(out, diag(code, problems.Error, prefix+err.Error(), e.Source))
 			}
 		}
 		for _, d := range e.Deps {
@@ -227,6 +231,7 @@ func (r *resolver) FontData(id ids.AssetID) ([]byte, bool) { return r.blob(id, a
 
 func (r *resolver) Index() *asset.Index                      { return r.s.idx }
 func (r *resolver) LocaleData(id ids.AssetID) ([]byte, bool) { return r.blob(id, asset.ArtLocales) }
+func (r *resolver) Dialogue(id ids.AssetID) ([]byte, bool)   { return r.blob(id, asset.ArtDialogue) }
 func (r *resolver) UIDocument(id ids.AssetID) ([]byte, bool) { return r.blob(id, asset.ArtUIDocument) }
 
 func (r *resolver) TileSet(id ids.AssetID) ([]byte, bool) {

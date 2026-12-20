@@ -22,8 +22,9 @@ const (
 )
 
 type request struct {
-	kind reqKind
-	slot string
+	kind   reqKind
+	slot   string
+	ticket int64
 }
 
 type Service struct {
@@ -36,6 +37,7 @@ type Service struct {
 	writers     map[scene.NodeHandle]*save.Writer
 	readers     map[scene.NodeHandle]*save.Reader
 	reqs        []request
+	writes      [32]writeReceipt
 	since       float64
 	applied     bool
 	capturing   bool
@@ -186,31 +188,43 @@ func (s *Service) Flush() {
 	}
 	reqs := s.reqs
 	s.reqs = nil
-	for _, r := range reqs {
+	for i, r := range reqs {
 		if r.kind == reqLoad {
+			for _, skipped := range reqs[i+1:] {
+				s.completeWrite(skipped.ticket, "cancelled")
+			}
 			s.read(r.slot)
 			return
 		}
-		s.write(r.slot)
+		s.write(r)
 	}
 }
 
-func (s *Service) write(slot string) {
+func (s *Service) write(r request) {
 	if s.world.Replaying() {
-		s.Capture(slot)
+		s.Capture(r.slot)
+		s.completeWrite(r.ticket, "cancelled")
 		return
+	}
+	finish := func(err error) {
+		state := "saved"
+		if err != nil {
+			state = "failed"
+		}
+		s.completeWrite(r.ticket, state)
+		s.m.finish(Result{Slot: r.slot, Err: err})
 	}
 	st := s.m.store()
 	if st == nil {
-		s.m.finish(Result{Slot: slot, Err: errs.New(errs.VFSIO, "saves are not available in this run")})
+		finish(errs.New(errs.VFSIO, "saves are not available in this run"))
 		return
 	}
-	doc, err := s.Capture(slot)
+	doc, err := s.Capture(r.slot)
 	if err != nil {
-		s.m.finish(Result{Slot: slot, Err: err})
+		finish(err)
 		return
 	}
-	s.m.encode(st, slot, doc)
+	s.m.encode(st, r.slot, doc, finish)
 }
 
 func (s *Service) read(slot string) {

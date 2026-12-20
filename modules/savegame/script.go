@@ -46,6 +46,20 @@ func installScript(m *bind.Module, mod *Module) {
 			report(c, s.Save(slot))
 		}
 	}, bind.Doc("Save writes the game to a slot at the end of the frame."), bind.Params("slot"), bind.Example("save.Save(\"slot1\")"))
+	bind.Func1(m, "RequestWrite", func(c *bind.Ctx, slot string) int64 {
+		if s := serviceOf(c); s != nil {
+			id, err := s.RequestWrite(slot)
+			report(c, err)
+			return id
+		}
+		return 0
+	}, bind.Doc("RequestWrite queues a save and returns a temporary ticket for WriteStatus."), bind.Params("slot"))
+	bind.Func1(m, "WriteStatus", func(c *bind.Ctx, ticket int64) string {
+		if s := serviceOf(c); s != nil {
+			return s.WriteStatus(ticket)
+		}
+		return "expired"
+	}, bind.Doc("WriteStatus returns pending, saved, failed, cancelled or expired for a write ticket."), bind.Params("ticket"))
 	bind.Proc1(m, "Load", func(c *bind.Ctx, slot string) {
 		if s := serviceOf(c); s != nil {
 			report(c, s.Load(slot))

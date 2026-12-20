@@ -41,6 +41,9 @@ func (k saveKeys) Capture(reuse rewind.Key) rewind.Key {
 		key = &saveKey{readers: map[scene.NodeHandle]*save.Reader{}}
 	}
 	key.reqs = append(key.reqs[:0], s.reqs...)
+	for i := range key.reqs {
+		key.reqs[i].ticket = 0
+	}
 	clear(key.readers)
 	for h, r := range s.readers {
 		key.readers[h] = r
@@ -54,6 +57,7 @@ func (k saveKeys) Capture(reuse rewind.Key) rewind.Key {
 
 func (k saveKeys) Restore(r rewind.Key) {
 	s, key := k.s, r.(*saveKey)
+	clear(s.writes[:])
 	s.reqs = append(s.reqs[:0], key.reqs...)
 	clear(s.readers)
 	for h, rd := range key.readers {

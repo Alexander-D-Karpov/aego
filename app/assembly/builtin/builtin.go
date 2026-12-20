@@ -15,6 +15,7 @@ import (
 	"aego/modules/gameplay"
 	"aego/modules/gameui"
 	inputmod "aego/modules/input"
+	"aego/modules/narrative"
 	"aego/modules/noise"
 	"aego/modules/particles"
 	"aego/modules/physics"
@@ -100,6 +101,10 @@ func cameraEntry() assembly.Entry {
 	return assembly.Entry{ID: camera.ID, Requires: []string{scripting.ID}, New: func(assembly.Options) module.Module { return camera.New() }}
 }
 
+func narrativeEntry() assembly.Entry {
+	return assembly.Entry{ID: narrative.ID, Requires: []string{scripting.ID}, New: func(assembly.Options) module.Module { return narrative.New() }}
+}
+
 func uiEntry() assembly.Entry {
 	return assembly.Entry{ID: gameui.ID, Requires: []string{inputmod.ID, scripting.ID}, New: func(assembly.Options) module.Module { return gameui.New() }}
 }
@@ -130,5 +135,5 @@ func updateEntry() assembly.Entry {
 
 func Default() assembly.Catalog {
 	return assembly.Catalog{core(), dataEntry(), inputEntry(), render2dEntry(), tilesEntry(), noiseEntry(), render3dEntry(), scriptEntry(), physicsEntry(), debugEntry(),
-		displayEntry(), audioEntry(), accessibilityEntry(), settingsEntry(), tweenEntry(), animationEntry(), cameraEntry(), gameplayEntry(), spawnEntry(), savegameEntry(), updateEntry(), artEntry(), particlesEntry(), uiEntry()}
+		displayEntry(), audioEntry(), accessibilityEntry(), settingsEntry(), tweenEntry(), animationEntry(), cameraEntry(), gameplayEntry(), spawnEntry(), narrativeEntry(), savegameEntry(), updateEntry(), artEntry(), particlesEntry(), uiEntry()}
 }

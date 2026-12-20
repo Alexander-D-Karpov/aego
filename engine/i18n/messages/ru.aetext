@@ -1,5 +1,41 @@
 messages version=1 lang=ru {
   msg "editor.art.blank_title" { text="Рисунок без названия" }
+  msg "editor.dialogue.action" {
+    text="Команда"
+  }
+  msg "editor.dialogue.choice" {
+    text="Выбор"
+  }
+  msg "editor.dialogue.end" {
+    text="Конец"
+  }
+  msg "editor.dialogue.entry" {
+    text="Начало"
+  }
+  msg "editor.dialogue.extension" {
+    text="Укажите путь с расширением .aedialogue."
+  }
+  msg "editor.dialogue.fit" {
+    text="Весь граф"
+  }
+  msg "editor.dialogue.jump" {
+    text="Переход"
+  }
+  msg "editor.dialogue.line" {
+    text="Реплика"
+  }
+  msg "editor.dialogue.name" {
+    text="Подпись"
+  }
+  msg "editor.dialogue.new" {
+    text="Граф диалога (.aedialogue)…"
+  }
+  msg "editor.dialogue.title" {
+    text="Граф диалога"
+  }
+  msg "editor.dialogue.usage" {
+    text="Перетаскивайте узлы мышью. Средняя кнопка перемещает граф, колесо меняет масштаб."
+  }
   msg "editor.gameui.accept" {
     text="Принимаемый тип"
   }
@@ -244,7 +280,7 @@ messages version=1 lang=ru {
     text="Экспорт копии"
   }
   msg "editor.gameui.export_dirty" {
-    text="Несохранённые экраны или переводы"
+    text="Несохранённые экраны, переводы или диалоги"
   }
   msg "editor.gameui.extension" {
     text="Выберите путь с расширением .aeui."
@@ -5190,6 +5226,9 @@ messages version=1 lang=ru {
   }
   msg "editor.projectsettings.default_space" {
     text="Пространство по умолчанию"
+  }
+  msg "editor.projectsettings.direct_touch" {
+    text="Касания без геймпада в веб-игре"
   }
   msg "editor.projectsettings.game_title" {
     text="Заголовок"

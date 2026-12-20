@@ -1,0 +1,33 @@
+dialogue "Relay" version=1 {
+  screen=asset("a7400000000000000000000000000001")
+  entry "Arrive" id="arrival" {
+    name="start"
+    position=[24,60]
+    next={id="enter" to="radio"}
+  }
+  line "Incoming" id="radio" {
+    text="radio.hail"
+    position=[238,60]
+    next={id="offer" to="reply"}
+  }
+  choice "Reply" id="reply" {
+    position=[452,60]
+    fallback={id="exhausted" to="quiet"}
+    option id="9007199254740993" {
+      text="radio.connect" once=true
+      next={id="contact" to="relay"}
+    }
+    option id="silent" {
+      text="radio.ignore"
+      next={id="mute" to="quiet"}
+    }
+  }
+  action "Relay message" id="relay" {
+    command="relay" argument="operator"
+    position=[666,24]
+    next={id="sent" to="received"}
+    failed={id="broken" to="quiet"}
+  }
+  end "Reply received" id="received" { result="delivered" position=[880,24] }
+  end "Silence" id="quiet" { result="offline" position=[880,220] }
+}

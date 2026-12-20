@@ -17,6 +17,7 @@ import (
 	"aego/asset/importers/animctrl"
 	"aego/asset/importers/atlas"
 	"aego/asset/importers/datafile"
+	"aego/asset/importers/dialogue"
 	"aego/asset/importers/fontface"
 	"aego/asset/importers/localization"
 	matimp "aego/asset/importers/material"
@@ -89,6 +90,9 @@ func Prepare(source string) ([]byte, error) {
 		if filepath.Ext(name) == ".aeloc" {
 			fmt.Fprintf(hash, "locales=%d;", localization.Importer{}.Version())
 		}
+		if filepath.Ext(name) == ".aedialogue" {
+			fmt.Fprintf(hash, "dialogue=%d;", dialogue.Importer{}.Version())
+		}
 		if filepath.Ext(name) == ".aeui" {
 			fmt.Fprintf(hash, "uidoc=%d;", uidoc.Importer{}.Version())
 		}
@@ -112,7 +116,7 @@ func Prepare(source string) ([]byte, error) {
 		return nil, err
 	}
 	imps := pipeline.NewImporterRegistry()
-	for _, imp := range []pipeline.Importer{animclip.New(), animctrl.New(), obj.New(), atlas.Wrap(teximp.New()), matimp.New(), shaderimp.New(), shaderimp.NewInclude(), tileset.New(), uidoc.Importer{}, localization.Importer{}, fontface.Importer{}, datafile.NewData(), scenefile.NewScene().WithComponentDeps(tiledeps.CollectTilemapDependencies)} {
+	for _, imp := range []pipeline.Importer{animclip.New(), animctrl.New(), obj.New(), atlas.Wrap(teximp.New()), matimp.New(), shaderimp.New(), shaderimp.NewInclude(), tileset.New(), uidoc.Importer{}, dialogue.Importer{}, localization.Importer{}, fontface.Importer{}, datafile.NewData(), scenefile.NewScene().WithComponentDeps(tiledeps.CollectTilemapDependencies)} {
 		if err := imps.Register(imp); err != nil {
 			return nil, err
 		}

@@ -1,7 +1,6 @@
 package bind
 
 import (
-	"fmt"
 	"reflect"
 	"unsafe"
 
@@ -20,10 +19,6 @@ type codec[T any] struct {
 	put   func(m *vm.Machine, w []vm.Value, v T)
 }
 
-type integer interface {
-	int | int8 | int16 | int32 | int64 | uint8 | uint16 | uint32
-}
-
 var (
 	tVec2     = reflect.TypeFor[mathx.Vec2]()
 	tVec3     = reflect.TypeFor[mathx.Vec3]()
@@ -38,6 +33,7 @@ var (
 	tPrefab   = reflect.TypeFor[asset.Ref[asset.Prefab]]()
 	tMesh     = reflect.TypeFor[asset.Ref[asset.Mesh]]()
 	tMaterial = reflect.TypeFor[asset.Ref[asset.Material]]()
+	tDialogue = reflect.TypeFor[asset.Ref[asset.Dialogue]]()
 	tShader   = reflect.TypeFor[asset.Ref[asset.Shader]]()
 	tCurve    = reflect.TypeFor[Curve]()
 )
@@ -102,47 +98,49 @@ func AssetOf(v vm.Value) ids.AssetID {
 	return ids.AssetID{Hi: v.A, Lo: v.B}
 }
 
-func lane[T, U any](c *codec[T], k abi.Kind, of func(vm.Value) U, to func(U) vm.Value) {
-	c.ref = abi.T(k)
-	c.get = func(_ *vm.Machine, w []vm.Value) T { return cast[T](of(w[0])) }
-	c.put = func(_ *vm.Machine, w []vm.Value, v T) { w[0] = to(cast[U](v)) }
-}
-
-func transform2[T any](c *codec[T]) {
-	c.ref, c.slots = abi.T(abi.Transform2D), 3
-	c.get = func(_ *vm.Machine, w []vm.Value) T {
-		return cast[T](scene.Transform2D{Position: Vec2Of(w[0]), Rotation: w[1].Float(), Scale: Vec2Of(w[2])})
-	}
-	c.put = func(_ *vm.Machine, w []vm.Value, v T) {
-		t := cast[scene.Transform2D](v)
-		w[0], w[1], w[2] = Vec2Value(t.Position), vm.Float(t.Rotation), Vec2Value(t.Scale)
-	}
-}
-
-func transform3[T any](c *codec[T]) {
-	c.ref, c.slots = abi.T(abi.Transform3D), 3
-	c.get = func(_ *vm.Machine, w []vm.Value) T {
-		return cast[T](scene.Transform3D{Position: Vec3Of(w[0]), Rotation: QuatOf(w[1]), Scale: Vec3Of(w[2])})
-	}
-	c.put = func(_ *vm.Machine, w []vm.Value, v T) {
-		t := cast[scene.Transform3D](v)
-		w[0], w[1], w[2] = Vec3Value(t.Position), QuatValue(t.Rotation), Vec3Value(t.Scale)
-	}
-}
-
-func assetCodec[T any, K asset.Kind](c *codec[T], kind string) {
-	c.ref = abi.AssetOf(kind)
-	c.get = func(_ *vm.Machine, w []vm.Value) T { return cast[T](asset.NewRef[K](AssetOf(w[0]))) }
-	c.put = func(_ *vm.Machine, w []vm.Value, v T) { w[0] = AssetValue(cast[asset.Ref[K]](v).ID) }
-}
-
-func intCodec[T any, I integer](c *codec[T]) {
-	c.get = func(_ *vm.Machine, w []vm.Value) T { return cast[T](I(w[0].Int())) }
-	c.put = func(_ *vm.Machine, w []vm.Value, v T) { w[0] = vm.Int(int64(cast[I](v))) }
-}
-
 type outer interface {
 	outCodec(r *Registry) (any, error)
+}
+
+// Keep frequent calls direct without instantiating every conversion for every binding.
+func builtinCodec(t reflect.Type) any {
+	switch t {
+	case tCurve:
+		c := codec[Curve]{slots: 1}
+		curveCodec(&c)
+		return c
+	case reflect.TypeFor[int64]():
+		return codec[int64]{
+			ref: abi.T(abi.Int), slots: 1,
+			get: func(_ *vm.Machine, w []vm.Value) int64 { return w[0].Int() },
+			put: func(_ *vm.Machine, w []vm.Value, v int64) { w[0] = vm.Int(v) },
+		}
+	case reflect.TypeFor[bool]():
+		return codec[bool]{
+			ref: abi.T(abi.Bool), slots: 1,
+			get: func(_ *vm.Machine, w []vm.Value) bool { return w[0].Bool() },
+			put: func(_ *vm.Machine, w []vm.Value, v bool) { w[0] = vm.Bool(v) },
+		}
+	case reflect.TypeFor[float32]():
+		return codec[float32]{
+			ref: abi.T(abi.Float), slots: 1,
+			get: func(_ *vm.Machine, w []vm.Value) float32 { return w[0].Float() },
+			put: func(_ *vm.Machine, w []vm.Value, v float32) { w[0] = vm.Float(v) },
+		}
+	case reflect.TypeFor[mathx.Vec2]():
+		return codec[mathx.Vec2]{
+			ref: abi.T(abi.Vec2), slots: 1,
+			get: func(_ *vm.Machine, w []vm.Value) mathx.Vec2 { return Vec2Of(w[0]) },
+			put: func(_ *vm.Machine, w []vm.Value, v mathx.Vec2) { w[0] = Vec2Value(v) },
+		}
+	case reflect.TypeFor[scene.NodeHandle]():
+		return codec[scene.NodeHandle]{
+			ref: abi.T(abi.NodeRef), slots: 1,
+			get: func(_ *vm.Machine, w []vm.Value) scene.NodeHandle { return NodeOf(w[0]) },
+			put: func(_ *vm.Machine, w []vm.Value, v scene.NodeHandle) { w[0] = NodeValue(v) },
+		}
+	}
+	return nil
 }
 
 func codecOf[T any](r *Registry) (codec[T], error) {
@@ -158,102 +156,50 @@ func codecOf[T any](r *Registry) (codec[T], error) {
 	if h, ok := r.handles[rt]; ok {
 		return h.(codec[T]), nil
 	}
-	c := codec[T]{slots: 1}
-	switch rt {
-	case tVec2:
-		lane(&c, abi.Vec2, Vec2Of, Vec2Value)
-	case tVec3:
-		lane(&c, abi.Vec3, Vec3Of, Vec3Value)
-	case tColor:
-		lane(&c, abi.Color, ColorOf, ColorValue)
-	case tQuat:
-		lane(&c, abi.Quat, QuatOf, QuatValue)
-	case tRect:
-		lane(&c, abi.Rect, RectOf, RectValue)
-	case tNode:
-		lane(&c, abi.NodeRef, NodeOf, NodeValue)
-	case tT2:
-		transform2(&c)
-	case tT3:
-		transform3(&c)
-	case tCurve:
-		curveCodec(&c)
-	case tTex:
-		assetCodec[T, asset.Texture](&c, "texture")
-	case tScene:
-		assetCodec[T, asset.Scene](&c, "scene")
-	case tPrefab:
-		assetCodec[T, asset.Prefab](&c, "prefab")
-	case tMesh:
-		assetCodec[T, asset.Mesh](&c, "mesh")
-	case tMaterial:
-		assetCodec[T, asset.Material](&c, "material")
-	case tShader:
-		assetCodec[T, asset.Shader](&c, "shader")
-	default:
-		if d, ok := r.structs[rt]; ok {
-			structCodec(&c, d)
-			return c, nil
-		}
-		return c, scalarCodec(r, rt, &c)
+	if b := builtinCodec(rt); b != nil {
+		return b.(codec[T]), nil
 	}
-	return c, nil
-}
-
-func scalarCodec[T any](r *Registry, rt reflect.Type, c *codec[T]) error {
-	switch rt.Kind() {
-	case reflect.Bool:
-		c.ref = abi.T(abi.Bool)
-		c.get = func(_ *vm.Machine, w []vm.Value) T { return cast[T](w[0].Bool()) }
-		c.put = func(_ *vm.Machine, w []vm.Value, v T) { w[0] = vm.Bool(cast[bool](v)) }
-		return nil
-	case reflect.Float32:
-		c.ref = abi.T(abi.Float)
-		c.get = func(_ *vm.Machine, w []vm.Value) T { return cast[T](w[0].Float()) }
-		c.put = func(_ *vm.Machine, w []vm.Value, v T) { w[0] = vm.Float(cast[float32](v)) }
-		return nil
-	case reflect.Float64:
-		c.ref = abi.T(abi.Float)
-		c.get = func(_ *vm.Machine, w []vm.Value) T { return cast[T](float64(w[0].Float())) }
-		c.put = func(_ *vm.Machine, w []vm.Value, v T) { w[0] = vm.Float(float32(cast[float64](v))) }
-		return nil
-	case reflect.String:
+	c := codec[T]{slots: 1}
+	if rt.Kind() == reflect.String {
 		c.ref = abi.T(abi.String)
 		c.get = func(m *vm.Machine, w []vm.Value) T {
 			s, _ := m.Str(w[0])
 			return cast[T](s)
 		}
 		c.put = func(m *vm.Machine, w []vm.Value, v T) { w[0] = m.NewString(cast[string](v)) }
-		return nil
-	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64, reflect.Uint8, reflect.Uint16, reflect.Uint32:
-		switch name, ok := r.enums[rt]; {
-		case rt.PkgPath() == "":
-			c.ref = abi.T(abi.Int)
-		case ok:
-			c.ref = abi.EnumOf(name)
-		default:
-			return fmt.Errorf("integer type %s is neither a builtin int nor a registered enum", rt)
+	} else {
+		ref, fields, slots, err := r.valueLayout(rt)
+		if err != nil {
+			return c, err
 		}
-		switch rt.Kind() {
-		case reflect.Int:
-			intCodec[T, int](c)
-		case reflect.Int8:
-			intCodec[T, int8](c)
-		case reflect.Int16:
-			intCodec[T, int16](c)
-		case reflect.Int32:
-			intCodec[T, int32](c)
-		case reflect.Int64:
-			intCodec[T, int64](c)
-		case reflect.Uint8:
-			intCodec[T, uint8](c)
-		case reflect.Uint16:
-			intCodec[T, uint16](c)
-		default:
-			intCodec[T, uint32](c)
+		c.ref, c.slots = ref, slots
+		c.get = func(_ *vm.Machine, w []vm.Value) T {
+			var v T
+			decodeLeaves(unsafe.Pointer(&v), fields, w)
+			return v
 		}
-		return nil
+		c.put = func(_ *vm.Machine, w []vm.Value, v T) {
+			encodeLeaves(unsafe.Pointer(&v), fields, w)
+		}
 	}
-	//lint:ignore ST1005 "Go" is a proper noun
-	return fmt.Errorf("Go type %s cannot cross the script boundary", rt)
+	return c, nil
+}
+
+// Compile a single field layout at registration, shared with the struct marshaller.
+func (r *Registry) valueLayout(t reflect.Type) (abi.TypeRef, []leaf, int, error) {
+	switch t {
+	case tT2:
+		return abi.T(abi.Transform2D), []leaf{
+			{kind: lVec2, off: unsafe.Offsetof(scene.Transform2D{}.Position)},
+			{kind: lF32, off: unsafe.Offsetof(scene.Transform2D{}.Rotation), slot: 1},
+			{kind: lVec2, off: unsafe.Offsetof(scene.Transform2D{}.Scale), slot: 2},
+		}, 3, nil
+	case tT3:
+		return abi.T(abi.Transform3D), []leaf{
+			{kind: lVec3, off: unsafe.Offsetof(scene.Transform3D{}.Position)},
+			{kind: lVec4, off: unsafe.Offsetof(scene.Transform3D{}.Rotation), slot: 1},
+			{kind: lVec3, off: unsafe.Offsetof(scene.Transform3D{}.Scale), slot: 2},
+		}, 3, nil
+	}
+	return r.leafFor(t)
 }

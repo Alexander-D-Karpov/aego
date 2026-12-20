@@ -440,6 +440,7 @@ func (l *Loader) FontData(id ids.AssetID) ([]byte, bool) { return l.blob(id, ass
 
 func (l *Loader) LocaleData(id ids.AssetID) ([]byte, bool) { return l.blob(id, asset.ArtLocales) }
 
+func (l *Loader) Dialogue(id ids.AssetID) ([]byte, bool)   { return l.blob(id, asset.ArtDialogue) }
 func (l *Loader) UIDocument(id ids.AssetID) ([]byte, bool) { return l.blob(id, asset.ArtUIDocument) }
 
 func (l *Loader) TileSet(id ids.AssetID) ([]byte, bool) {
@@ -626,6 +627,8 @@ func (l *Loader) Preload(list ...ids.AssetID) error {
 			_, ok = l.FontData(id)
 		case asset.ArtLocales:
 			_, ok = l.LocaleData(id)
+		case asset.ArtDialogue:
+			_, ok = l.Dialogue(id)
 		case asset.ArtUIDocument:
 			_, ok = l.UIDocument(id)
 		case asset.ArtTileSet:
@@ -692,7 +695,7 @@ func (l *Loader) prepare(e *asset.Entry) (staged, bool, error) {
 	case asset.ArtScript:
 		return staged{id: e.ID, kind: e.Kind}, true, nil
 	case asset.ArtSpriteRegion, asset.ArtScene, asset.ArtPrefab, asset.ArtPreset, asset.ArtData, asset.ArtTable, asset.ArtAudio, asset.ArtAnim, asset.ArtCtrl,
-		asset.ArtShader, asset.ArtShaderInclude, asset.ArtMaterial, asset.ArtTileSet, asset.ArtUIDocument, asset.ArtLocales, asset.ArtFont:
+		asset.ArtShader, asset.ArtShaderInclude, asset.ArtMaterial, asset.ArtTileSet, asset.ArtDialogue, asset.ArtUIDocument, asset.ArtLocales, asset.ArtFont:
 		art, ok := e.Artifact(e.Kind)
 		if !ok {
 			return staged{}, false, errs.New(errs.AssetBadArtifact, "entry has no artifact of its own kind", log.F("asset", e.ID.String()))
@@ -734,7 +737,7 @@ func (l *Loader) prepare(e *asset.Entry) (staged, bool, error) {
 // Compare mounted identities because a direct scene load can bypass a reimported dependency blob.
 func (l *Loader) sameUncachedBlob(next *asset.Entry, art asset.Artifact, size int) bool {
 	switch next.Kind {
-	case asset.ArtScene, asset.ArtPrefab, asset.ArtPreset, asset.ArtData, asset.ArtTable, asset.ArtAudio, asset.ArtAnim, asset.ArtCtrl, asset.ArtUIDocument, asset.ArtLocales, asset.ArtFont:
+	case asset.ArtScene, asset.ArtPrefab, asset.ArtPreset, asset.ArtData, asset.ArtTable, asset.ArtAudio, asset.ArtAnim, asset.ArtCtrl, asset.ArtDialogue, asset.ArtUIDocument, asset.ArtLocales, asset.ArtFont:
 	default:
 		return false
 	}

@@ -1,0 +1,12 @@
+project version=1 {
+  name="Last Signal"
+  module="signal"
+  mainScene=asset("15000000000000000000000000000001")
+  native=false
+  window {
+    width=1280
+    height=720
+    title="Last Signal"
+    directTouch=true
+  }
+}

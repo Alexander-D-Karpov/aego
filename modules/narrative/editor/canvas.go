@@ -1,0 +1,309 @@
+package editor
+
+import (
+	"fmt"
+	"math"
+
+	"aego/core/mathx"
+	"aego/editor/core/context"
+	"aego/editor/core/document"
+	"aego/editor/core/services"
+	"aego/engine/i18n"
+	"aego/format/aetext"
+	"aego/format/dialogue"
+	"aego/platform/input"
+	"aego/ui/core"
+	"aego/ui/widgets"
+)
+
+type card struct {
+	id, kind, title string
+	pos             mathx.Vec2
+	outs            []string
+	detail          []string
+}
+
+type graphView struct {
+	doc            *document.AssetDocument
+	ed             *context.Editor
+	rev            uint64
+	parsed         *aetext.Node
+	cards          []card
+	index          map[string]int
+	issue, editErr error
+	selected       string
+	zoom           float32
+	center         mathx.Vec2
+	dragging       bool
+	down, delta    mathx.Vec2
+}
+
+func (v *graphView) refresh() {
+	rev := v.doc.Source.Code.Rev()
+	if rev == v.rev && (v.parsed != nil || v.issue != nil) {
+		return
+	}
+	v.rev = rev
+	v.dragging = false
+	v.delta = mathx.Vec2{}
+	v.parsed = nil
+	v.cards = nil
+	doc, err := dialogue.Parse(v.doc.Source.Code.Bytes(), v.doc.Path)
+	v.issue = err
+	if err != nil {
+		return
+	}
+	v.parsed = doc.Source()
+	v.index = make(map[string]int, len(v.parsed.Blocks))
+	for i, n := range v.parsed.Blocks {
+		id, _ := n.Attr("id")
+		c := card{id: id.Str, kind: n.Head, title: n.Label}
+		v.index[c.id] = i
+		c.pos = mathx.V2(float32(i%4)*226, float32(i/4)*150)
+		if p, ok := n.Field("position"); ok {
+			c.pos = mathx.V2(float32(p.List[0].AsFloat()), float32(p.List[1].AsFloat()))
+		}
+		for _, name := range []string{"name", "text", "command", "result"} {
+			if f, ok := n.Field(name); ok {
+				c.detail = append(c.detail, f.Str)
+			}
+		}
+		edge := func(n *aetext.Node, name string) {
+			if e, ok := n.Field(name); ok {
+				fields := aetext.Node{Fields: e.Obj}
+				target, _ := fields.Field("to")
+				c.outs = append(c.outs, target.Str)
+			}
+		}
+		for _, o := range n.Blocks {
+			text, _ := o.Field("text")
+			c.detail = append(c.detail, text.Str)
+			edge(o, "next")
+		}
+		for _, port := range []string{"next", "failed", "fallback"} {
+			edge(n, port)
+		}
+		v.cards = append(v.cards, c)
+	}
+	if _, ok := v.index[v.selected]; !ok {
+		v.selected = v.cards[0].id
+	}
+}
+
+func (v *graphView) edit(id string, apply func(*aetext.Node)) error {
+	i, ok := v.index[id]
+	if !ok || v.parsed == nil {
+		return fmt.Errorf("unknown dialogue node %q", id)
+	}
+	next := v.parsed.Clone()
+	apply(next.Blocks[i])
+	return v.doc.Binding.ApplySource(v.rev, aetext.Write(next))
+}
+
+const cardWidth = 184
+
+func (c *card) height() float32 { return 64 + float32(len(c.detail))*26 }
+
+func (v *graphView) fit(area mathx.Rect) {
+	lo, hi := v.cards[0].pos, v.cards[0].pos
+	for i := range v.cards {
+		c := &v.cards[i]
+		lo.X, lo.Y = min(lo.X, c.pos.X), min(lo.Y, c.pos.Y)
+		hi.X, hi.Y = max(hi.X, c.pos.X+cardWidth), max(hi.Y, c.pos.Y+c.height())
+	}
+	v.zoom = mathx.Clamp(min((area.W-20)/(hi.X-lo.X), (area.H-20)/(hi.Y-lo.Y)), 0.000001, 1.25)
+	v.center = lo.Add(hi).Scale(.5)
+}
+func (v *graphView) bounds(area mathx.Rect, i int) mathx.Rect {
+	c := &v.cards[i]
+	p := c.pos
+	if v.dragging && c.id == v.selected {
+		p = p.Add(v.delta)
+	}
+	p = area.Center().Add(p.Sub(v.center).Scale(v.zoom))
+	return mathx.Rect{X: p.X, Y: p.Y, W: cardWidth * v.zoom, H: c.height() * v.zoom}
+}
+
+func (v *graphView) interact(ui *core.Context, area mathx.Rect) {
+	id := ui.ID("links")
+	m := ui.Mouse()
+	writable := !v.doc.Source.ReadOnly && !v.ed.Docs.InPlay() && v.doc.Binding.PreviewCurrent(v.rev)
+	if ui.MouseOver(id, area) && !v.dragging {
+		if wheel := ui.ScrollY(1); wheel != 0 {
+			before := v.zoom
+			v.zoom = mathx.Clamp(before*float32(math.Pow(1.18, float64(mathx.Clamp(wheel, -6, 6)))), .000001, 2.5)
+			v.center = v.center.Add(m.Sub(area.Center()).Scale(1/before - 1/v.zoom))
+		}
+		if ui.MouseDown(input.MouseMiddle) {
+			v.center = v.center.Sub(ui.MouseDelta().Scale(1 / v.zoom))
+		}
+	}
+	if ui.Pressed(id, area) {
+		for i := len(v.cards) - 1; i >= 0; i-- {
+			if !v.bounds(area, i).Contains(m) {
+				continue
+			}
+			v.selected = v.cards[i].id
+			if writable {
+				v.dragging = true
+				v.down = m
+				ui.CaptureMouse(id)
+			}
+			break
+		}
+	}
+	if !v.dragging {
+		return
+	}
+	release := ui.MouseReleased(input.MouseLeft)
+	cancel := !writable || ui.Active() != id || ui.KeyPressed(input.KeyEscape) || !release && !ui.MouseDown(input.MouseLeft)
+	if !cancel {
+		v.delta = m.Sub(v.down).Scale(1 / v.zoom)
+		if !release {
+			return
+		}
+		if v.delta != (mathx.Vec2{}) {
+			p := v.cards[v.index[v.selected]].pos.Add(v.delta)
+			v.editErr = v.edit(v.selected, func(n *aetext.Node) {
+				n.SetField("position", aetext.List(aetext.Float32(p.X), aetext.Float32(p.Y)))
+			})
+		}
+	}
+	if ui.Active() == id {
+		ui.ReleaseMouse()
+	}
+	v.dragging = false
+	v.delta = mathx.Vec2{}
+}
+
+func kindTitle(kind string) string {
+	switch kind {
+	case "entry":
+		return i18n.Tr("editor.dialogue.entry", "Entry")
+	case "line":
+		return i18n.Tr("editor.dialogue.line", "Line")
+	case "choice":
+		return i18n.Tr("editor.dialogue.choice", "Choice")
+	case "jump":
+		return i18n.Tr("editor.dialogue.jump", "Jump")
+	case "end":
+		return i18n.Tr("editor.dialogue.end", "End")
+	case "action":
+		return i18n.Tr("editor.dialogue.action", "Command")
+	}
+	return kind
+}
+
+func (v *graphView) paint(ui *core.Context, area mathx.Rect) {
+	ui.Rect(area, ui.Theme.Background)
+	ui.PushClip(area)
+	defer ui.PopClip()
+	for i := range v.cards {
+		c := &v.cards[i]
+		r := v.bounds(area, i)
+		for j, to := range c.outs {
+			q := v.bounds(area, v.index[to])
+			start := mathx.V2(r.X+r.W, r.Y+r.H*float32(j+1)/float32(len(c.outs)+1))
+			end := mathx.V2(q.X, q.Y+q.H*.5)
+			color := ui.Theme.TextDim
+			if c.id == v.selected || to == v.selected {
+				color = ui.Theme.Accent
+			}
+			ui.Line(start, end, 1.5, color)
+			ui.Rect(mathx.Rect{X: start.X - 3, Y: start.Y - 3, W: 6, H: 6}, color)
+		}
+	}
+	for i := range v.cards {
+		c := &v.cards[i]
+		r := v.bounds(area, i)
+		if !r.ToAABB().Intersects(area.ToAABB()) {
+			continue
+		}
+		ui.Rect(r, ui.Theme.Panel)
+		bar := r
+		bar.H = min(25, r.H)
+		ui.Rect(bar, ui.Theme.PanelAlt)
+		if c.id == v.selected {
+			ui.List().RectOutline(r, ui.Theme.Accent, 2)
+		} else {
+			ui.Outline(r, ui.Theme.Border)
+		}
+		if r.W < 54 || r.H < ui.LineHeight() {
+			continue
+		}
+		ui.PushClip(r)
+		line := bar
+		line.X += 7
+		line.W -= 14
+		draw := func(text string, color mathx.Color) {
+			ui.TextIn(line, widgets.Elide(ui, text, line.W-2*ui.Theme.Padding), color, core.AlignLeft)
+		}
+		draw(kindTitle(c.kind), ui.Theme.TextDim)
+		line.Y += bar.H
+		line.H = 20
+		name := c.title
+		if name == "" {
+			name = c.id
+		}
+		if line.Y+line.H <= r.Y+r.H {
+			draw(name, ui.Theme.Text)
+		}
+		for _, s := range c.detail {
+			line.Y += 21
+			if line.Y+line.H > r.Y+r.H {
+				break
+			}
+			draw(s, ui.Theme.TextDim)
+		}
+		ui.PopClip()
+	}
+}
+
+func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
+	ui := f.UI
+	v.refresh()
+	if v.issue != nil {
+		widgets.LabelWrapped(ui, v.issue.Error(), true)
+		return
+	}
+	row := ui.Theme.RowHeight
+	if area.W < 140 || area.H < row*3 {
+		return
+	}
+	head := area
+	head.H = row
+	head.W = min(118, head.W)
+	area.Y += row + 5
+	area.H -= row*2 + 10
+	if widgets.ButtonRect(ui, ui.ID("fit"), head, i18n.Tr("editor.dialogue.fit", "Fit graph")) || v.zoom == 0 {
+		v.fit(area)
+	}
+	selected := &v.cards[v.index[v.selected]]
+	if area.W > 320 {
+		head.X += head.W + 8
+		head.W = 84
+		ui.TextIn(head, i18n.Tr("editor.dialogue.name", "Label"), ui.Theme.TextDim, core.AlignLeft)
+		head.X += head.W
+		head.W = area.X + area.W - head.X
+		label := selected.title
+		if v.doc.Source.ReadOnly || v.ed.Docs.InPlay() {
+			ui.TextIn(head, label, ui.Theme.Text, core.AlignLeft)
+		} else if _, commit := widgets.TextFieldRect(ui, ui.ID("label:"+selected.id), head, &label, false); commit && label != selected.title {
+			v.editErr = v.edit(selected.id, func(n *aetext.Node) { n.Label = label })
+		}
+	}
+	v.interact(ui, area)
+	v.paint(ui, area)
+	status := mathx.Rect{X: area.X, Y: area.Y + area.H + 5, W: area.W, H: row}
+	text := v.selected + "  ·  " + i18n.Tr("editor.dialogue.usage", "Drag nodes to arrange them. Pan with the middle mouse button and zoom with the wheel.")
+	color := ui.Theme.TextDim
+	if e := v.doc.WorkingPreview.Error; e != "" {
+		text = e
+		color = ui.Theme.Accent
+	}
+	if v.editErr != nil {
+		text = v.editErr.Error()
+		color = ui.Theme.Accent
+	}
+	ui.TextIn(status, text, color, core.AlignLeft)
+}

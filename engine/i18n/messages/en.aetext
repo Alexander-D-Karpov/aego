@@ -3716,6 +3716,42 @@ messages version=1 lang=en {
   msg "editor.fieldgizmo.fields" {
     text="Fields"
   }
+  msg "editor.dialogue.action" {
+    text="Command"
+  }
+  msg "editor.dialogue.choice" {
+    text="Choice"
+  }
+  msg "editor.dialogue.end" {
+    text="End"
+  }
+  msg "editor.dialogue.entry" {
+    text="Entry"
+  }
+  msg "editor.dialogue.extension" {
+    text="Choose a path ending in .aedialogue."
+  }
+  msg "editor.dialogue.fit" {
+    text="Fit graph"
+  }
+  msg "editor.dialogue.jump" {
+    text="Jump"
+  }
+  msg "editor.dialogue.line" {
+    text="Line"
+  }
+  msg "editor.dialogue.name" {
+    text="Label"
+  }
+  msg "editor.dialogue.new" {
+    text="Dialogue graph (.aedialogue)…"
+  }
+  msg "editor.dialogue.title" {
+    text="Dialogue graph"
+  }
+  msg "editor.dialogue.usage" {
+    text="Drag nodes to arrange them. Pan with the middle mouse button and zoom with the wheel."
+  }
   msg "editor.gameui.accept" {
     text="Accepted type"
   }
@@ -3960,7 +3996,7 @@ messages version=1 lang=en {
     text="Export copy"
   }
   msg "editor.gameui.export_dirty" {
-    text="Unsaved screens or translations"
+    text="Unsaved screens, translations or dialogues"
   }
   msg "editor.gameui.extension" {
     text="Choose a path ending in .aeui."
@@ -6894,6 +6930,9 @@ messages version=1 lang=en {
   }
   msg "editor.projectsettings.default_space" {
     text="Default Space"
+  }
+  msg "editor.projectsettings.direct_touch" {
+    text="Web touch without virtual gamepad"
   }
   msg "editor.projectsettings.game_title" {
     text="Title"

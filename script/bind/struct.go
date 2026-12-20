@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"unsafe"
 
+	"aego/asset"
 	"aego/script/abi"
 	"aego/script/vm"
 )
@@ -51,7 +52,7 @@ type leaf struct {
 	slot int
 }
 
-var assetKinds = map[reflect.Type]string{tTex: "texture", tScene: "scene", tPrefab: "prefab", tMesh: "mesh", tMaterial: "material", tShader: "shader"}
+var assetKinds = map[reflect.Type]string{tTex: "texture", tScene: "scene", tPrefab: "prefab", tMesh: "mesh", tMaterial: "material", tShader: "shader", tDialogue: string(asset.ArtDialogue)}
 
 func fieldOff(t reflect.Type, name string) uintptr {
 	f, _ := t.FieldByName(name)
@@ -150,7 +151,7 @@ func (r *Registry) leafFor(t reflect.Type) (abi.TypeRef, []leaf, int, error) {
 		return ref, []leaf{{kind: lUint, size: t.Size()}}, 1, err
 	}
 	//lint:ignore ST1005 "Go" is a proper noun
-	return abi.TypeRef{}, nil, 0, fmt.Errorf("Go type %s cannot be a field of a script struct", t)
+	return abi.TypeRef{}, nil, 0, fmt.Errorf("Go type %s cannot cross the script boundary", t)
 }
 
 func loadInt(q unsafe.Pointer, size uintptr, unsigned bool) int64 {
@@ -251,19 +252,6 @@ func decodeLeaves(p unsafe.Pointer, ls []leaf, w []vm.Value) {
 			*(*uint64)(q) = v.A
 			*(*uint64)(unsafe.Add(p, l.off2)) = v.B
 		}
-	}
-}
-
-func structCodec[T any](c *codec[T], d *StructDesc) {
-	ls := d.leaves
-	c.ref, c.slots = abi.StructOf(d.Qualified()), d.Slots
-	c.get = func(_ *vm.Machine, w []vm.Value) T {
-		var v T
-		decodeLeaves(unsafe.Pointer(&v), ls, w)
-		return v
-	}
-	c.put = func(_ *vm.Machine, w []vm.Value, v T) {
-		encodeLeaves(unsafe.Pointer(&v), ls, w)
 	}
 }
 

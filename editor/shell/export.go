@@ -55,7 +55,7 @@ func (a *App) reviewWorkingScreens(ready func(map[string]bool)) {
 	var revs []uint64
 	var names []string
 	for _, d := range docs.AssetDocuments() {
-		if (d.Kind == asset.ArtUIDocument || d.Kind == asset.ArtLocales) && d.Source != nil && d.Source.Dirty() {
+		if (d.Kind == asset.ArtDialogue || d.Kind == asset.ArtUIDocument || d.Kind == asset.ArtLocales) && d.Source != nil && d.Source.Dirty() {
 			dirty = append(dirty, d)
 			revs = append(revs, d.Source.Code.Rev())
 			names = append(names, d.Path)
@@ -66,7 +66,7 @@ func (a *App) reviewWorkingScreens(ready func(map[string]bool)) {
 		return
 	}
 	a.ctx.Ask(context.Question{
-		Title:      i18n.Tr("editor.gameui.export_dirty", "Unsaved screens or translations"),
+		Title:      i18n.Tr("editor.gameui.export_dirty", "Unsaved screens, translations or dialogues"),
 		Message:    strings.Join(names, "\n"),
 		Buttons:    []string{i18n.Tr("editor.gameui.save_export", "Save changes and export"), i18n.Tr("editor.gameui.saved_only", "Export saved versions"), i18n.Tr("editor.art.cancel", "Cancel")},
 		SafeChoice: true,

@@ -55,6 +55,7 @@ type Module struct {
 	autosave float64
 	last     Result
 	rev      uint64
+	writeID  int64
 }
 
 func New() *Module {
@@ -174,10 +175,10 @@ func (m *Module) store() *save.Store {
 	return st
 }
 
-func (m *Module) encode(st *save.Store, slot string, doc *save.Doc) {
+func (m *Module) encode(st *save.Store, slot string, doc *save.Doc, finish func(error)) {
 	run := func() {
 		err := st.Write(slot, save.Encode(doc), nil)
-		done := func() { m.finish(Result{Slot: slot, Err: err}) }
+		done := func() { finish(err) }
 		if m.eng != nil {
 			m.eng.Jobs().OnMain(done)
 			return

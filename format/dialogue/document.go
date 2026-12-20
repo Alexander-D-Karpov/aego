@@ -1,0 +1,405 @@
+// Package dialogue validates authored graphs and resolves stable references for execution.
+package dialogue
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"math"
+	"slices"
+	"strings"
+	"unicode/utf8"
+
+	"aego/core/ids"
+	"aego/format/aetext"
+)
+
+const (
+	Version     = 1
+	MaxSource   = 4 << 20
+	MaxArtifact = 8 << 20
+	MaxNodes    = 8192
+	MaxEdges    = 32768
+	MaxOptions  = 64
+)
+
+type Source interface {
+	Dialogue(ids.AssetID) ([]byte, bool)
+}
+
+type Graph struct {
+	nodes    []node
+	index    map[string]int
+	entries  map[string]int
+	screen   ids.AssetID
+	revision [32]byte
+	logic    [32]byte
+}
+
+type node struct {
+	id, kind, entry, text, operation, argument, result string
+	next, failed                                       edge
+	options                                            []option
+}
+
+type edge struct {
+	id     string
+	target int
+}
+
+type option struct {
+	id, text string
+	once     bool
+	next     edge
+}
+
+// LogicRevision excludes labels, translation keys, screen selection and the display order of answers.
+func (g *Graph) LogicRevision() [32]byte { return g.logic }
+
+func logicRevision(n *aetext.Node) [32]byte {
+	model := n.Clone()
+	model.RemoveField("screen")
+	byID := func(a, b *aetext.Node) int { return strings.Compare(identity(a), identity(b)) }
+	sortFields := func(b *aetext.Node) {
+		slices.SortFunc(b.Fields, func(a, c aetext.Field) int { return strings.Compare(a.Name, c.Name) })
+	}
+	slices.SortFunc(model.Blocks, byID)
+	for _, node := range model.Blocks {
+		node.RemoveField("text")
+		if node.Head == "entry" {
+			node.RemoveField("name")
+		}
+		sortFields(node)
+		slices.SortFunc(node.Blocks, byID)
+		for _, o := range node.Blocks {
+			o.RemoveField("text")
+			sortFields(o)
+		}
+	}
+	return sha256.Sum256(aetext.EncodeAESC(model))
+}
+
+func (g *Graph) Revision() [32]byte  { return g.revision }
+func (g *Graph) Screen() ids.AssetID { return g.screen }
+func (g *Graph) Dependencies() []ids.AssetID {
+	if g.screen.IsZero() {
+		return nil
+	}
+	return []ids.AssetID{g.screen}
+}
+
+type Document struct {
+	source   *aetext.Node
+	prepared []byte
+	graph    *Graph
+}
+
+func (d *Document) Source() *aetext.Node { return d.source.Clone() }
+func (d *Document) Text() []byte         { return aetext.Write(d.source) }
+func (d *Document) Binary() []byte       { return slices.Clone(d.prepared) }
+func (d *Document) Graph() *Graph        { return d.graph }
+
+func Parse(data []byte, name string) (*Document, error) {
+	if len(data) > MaxSource || !utf8.Valid(data) {
+		return nil, fmt.Errorf("%s: invalid UTF-8 or dialogue exceeds %d bytes", name, MaxSource)
+	}
+	n, err := aetext.ParseLimited(data, name, aetext.Limits{MaxItems: 196608, MaxDepth: 24})
+	if err != nil {
+		return nil, err
+	}
+	g, err := compile(n, name, true)
+	if err != nil {
+		return nil, err
+	}
+	prepared := n.Clone()
+	prepared.Label = ""
+	for _, b := range prepared.Blocks {
+		b.Label = ""
+		b.RemoveField("position")
+	}
+	slices.SortFunc(prepared.Blocks, func(a, b *aetext.Node) int { return strings.Compare(identity(a), identity(b)) })
+	blob := aetext.EncodeAESC(prepared)
+	if len(blob) > MaxArtifact {
+		return nil, fmt.Errorf("%s: dialogue exceeds %d prepared bytes", name, MaxArtifact)
+	}
+	g.revision = sha256.Sum256(blob)
+	g.logic = logicRevision(prepared)
+	return &Document{n, blob, g}, nil
+}
+
+func Decode(blob []byte, name string) (*Graph, error) {
+	if len(blob) > MaxArtifact {
+		return nil, fmt.Errorf("%s: dialogue exceeds %d prepared bytes", name, MaxArtifact)
+	}
+	n, err := aetext.DecodeAESC(blob, name)
+	if err != nil {
+		return nil, err
+	}
+	g, err := compile(n, name, false)
+	if err != nil {
+		return nil, err
+	}
+	g.revision = sha256.Sum256(blob)
+	g.logic = logicRevision(n)
+	return g, nil
+}
+
+func identity(n *aetext.Node) string {
+	id, _ := n.Attr("id")
+	if id.Kind == aetext.VString {
+		return id.Str
+	}
+	return ""
+}
+
+func validID(s string) bool {
+	if len(s) == 0 || len(s) > 96 {
+		return false
+	}
+	for _, c := range s {
+		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '-' || c == '.' {
+			continue
+		}
+		return false
+	}
+	return true
+}
+
+func checkFields(n *aetext.Node, layout bool, allowed ...string) error {
+	seen := make(map[string]bool)
+	for _, f := range n.Fields {
+		if seen[f.Name] {
+			return fmt.Errorf("duplicate field %q", f.Name)
+		}
+		seen[f.Name] = true
+		if layout && f.Name == "position" {
+			v := f.Value
+			if v.Kind != aetext.VList || len(v.List) != 2 {
+				return fmt.Errorf("position needs two coordinates")
+			}
+			for _, x := range v.List {
+				if (x.Kind != aetext.VFloat && x.Kind != aetext.VInt) || !(math.Abs(x.AsFloat()) <= 1<<23) {
+					return fmt.Errorf("invalid position")
+				}
+			}
+		} else if !slices.Contains(allowed, f.Name) {
+			return fmt.Errorf("unknown %s field %q", n.Head, f.Name)
+		}
+	}
+	return nil
+}
+
+func stringField(n *aetext.Node, name string) string {
+	v, _ := n.Field(name)
+	if v.Kind != aetext.VString || !utf8.ValidString(v.Str) {
+		return ""
+	}
+	return v.Str
+}
+
+type compiler struct {
+	graph  *Graph
+	used   map[string]bool
+	edges  int
+	layout bool
+}
+
+func (c *compiler) reserve(id string) error {
+	if !validID(id) {
+		return fmt.Errorf("expected an ID with 1 to 96 letters, digits, dots, underscores or hyphens")
+	}
+	if c.used[id] {
+		return fmt.Errorf("duplicate ID %q", id)
+	}
+	c.used[id] = true
+	return nil
+}
+
+func compile(n *aetext.Node, name string, layout bool) (*Graph, error) {
+	v, _ := n.Attr("version")
+	if n.Head != "dialogue" || len(n.Attrs) != 1 || v.Kind != aetext.VInt || v.Int != Version {
+		return nil, fmt.Errorf("%s: expected dialogue version=%d", name, Version)
+	}
+	if len(n.Blocks) == 0 || len(n.Blocks) > MaxNodes {
+		return nil, fmt.Errorf("%s: expected 1..%d dialogue nodes", name, MaxNodes)
+	}
+	if err := checkFields(n, false, "screen"); err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	}
+	g := &Graph{nodes: make([]node, len(n.Blocks)), entries: make(map[string]int), index: make(map[string]int, len(n.Blocks))}
+	if ref, ok := n.Field("screen"); ok {
+		id, err := ids.ParseAssetID(ref.Str)
+		if ref.Kind != aetext.VAsset || err != nil || id.IsZero() {
+			return nil, fmt.Errorf("%s: expected a UI screen asset", name)
+		}
+		g.screen = id
+	}
+	c := compiler{graph: g, used: make(map[string]bool), layout: layout}
+	for i, b := range n.Blocks {
+		id := identity(b)
+		if len(b.Attrs) != 1 {
+			return nil, fmt.Errorf("%s:%d: %s needs one id attribute", name, b.Pos.Line, b.Head)
+		}
+		if err := c.reserve(id); err != nil {
+			return nil, fmt.Errorf("%s:%d: %s: %w", name, b.Pos.Line, b.Head, err)
+		}
+		g.index[id] = i
+		g.nodes[i] = node{id: id, kind: b.Head}
+	}
+	for i, b := range n.Blocks {
+		if err := c.node(i, b); err != nil {
+			return nil, fmt.Errorf("%s:%d: %s %q: %w", name, b.Pos.Line, b.Head, g.nodes[i].id, err)
+		}
+	}
+	if err := g.checkRoutes(); err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	}
+	return g, nil
+}
+
+func (c *compiler) edge(b *aetext.Node, port string, e *edge) error {
+	if c.edges >= MaxEdges {
+		return fmt.Errorf("more than %d edges", MaxEdges)
+	}
+	c.edges++
+	v, _ := b.Field(port)
+	if v.Kind != aetext.VStruct || len(v.Obj) != 2 {
+		return fmt.Errorf("%s requires {id=... to=...}", port)
+	}
+	fields := aetext.Node{Fields: v.Obj}
+	id, to := stringField(&fields, "id"), stringField(&fields, "to")
+	if err := c.reserve(id); err != nil {
+		return fmt.Errorf("%s edge: %w", port, err)
+	}
+	target, ok := c.graph.index[to]
+	if !ok || c.graph.nodes[target].kind == "entry" {
+		return fmt.Errorf("%s edge %q has invalid target %q", port, id, to)
+	}
+	*e = edge{id, target}
+	return nil
+}
+
+func (c *compiler) node(i int, b *aetext.Node) error {
+	n := &c.graph.nodes[i]
+	if n.kind != "choice" && len(b.Blocks) != 0 {
+		return fmt.Errorf("unexpected child node")
+	}
+	var allowed []string
+	switch n.kind {
+	case "entry":
+		allowed = []string{"name", "next"}
+		n.entry = stringField(b, "name")
+		if !validID(n.entry) {
+			return fmt.Errorf("missing or invalid entry name")
+		}
+		if _, exists := c.graph.entries[n.entry]; exists {
+			return fmt.Errorf("duplicate entry name %q", n.entry)
+		}
+		c.graph.entries[n.entry] = i
+	case "jump":
+		allowed = []string{"next"}
+	case "line":
+		allowed = []string{"text", "next"}
+		n.text = stringField(b, "text")
+		if !validID(n.text) {
+			return fmt.Errorf("expected a localized text key")
+		}
+	case "choice":
+		if err := checkFields(b, c.layout, "fallback"); err != nil {
+			return err
+		}
+		if len(b.Blocks) < 1 || len(b.Blocks) > MaxOptions {
+			return fmt.Errorf("expected 1..%d ordered options", MaxOptions)
+		}
+		for _, o := range b.Blocks {
+			if o.Head != "option" || len(o.Attrs) != 1 || o.Label != "" || len(o.Blocks) != 0 {
+				return fmt.Errorf("expected option with id")
+			}
+			if err := checkFields(o, false, "text", "once", "next"); err != nil {
+				return err
+			}
+			opt := option{id: identity(o), text: stringField(o, "text")}
+			if err := c.reserve(opt.id); err != nil {
+				return fmt.Errorf("option: %w", err)
+			}
+			if !validID(opt.text) {
+				return fmt.Errorf("option %s needs a text key", opt.id)
+			}
+			if once, ok := o.Field("once"); ok {
+				if once.Kind != aetext.VBool {
+					return fmt.Errorf("option %s needs a boolean once", opt.id)
+				}
+				opt.once = once.Bool
+			}
+			if err := c.edge(o, "next", &opt.next); err != nil {
+				return fmt.Errorf("option %s: %w", opt.id, err)
+			}
+			n.options = append(n.options, opt)
+		}
+		return c.edge(b, "fallback", &n.next)
+	case "action":
+		allowed = []string{"command", "argument", "next", "failed"}
+		n.operation = stringField(b, "command")
+		if !validID(n.operation) {
+			return fmt.Errorf("invalid command")
+		}
+		if _, ok := b.Field("argument"); ok {
+			n.argument = stringField(b, "argument")
+			if !validID(n.argument) {
+				return fmt.Errorf("invalid command argument")
+			}
+		}
+		if err := c.edge(b, "failed", &n.failed); err != nil {
+			return err
+		}
+	case "end":
+		n.result = stringField(b, "result")
+		if !validID(n.result) {
+			return fmt.Errorf("expected a result ID")
+		}
+		return checkFields(b, c.layout, "result")
+	default:
+		return fmt.Errorf("unknown node type")
+	}
+	if err := checkFields(b, c.layout, allowed...); err != nil {
+		return err
+	}
+	return c.edge(b, "next", &n.next)
+}
+
+func (g *Graph) checkRoutes() error {
+	if len(g.entries) == 0 {
+		return fmt.Errorf("dialogue has no entry")
+	}
+	reverse := make([][]int, len(g.nodes))
+	var queue []int
+	for i, n := range g.nodes {
+		switch n.kind {
+		case "end":
+			queue = append(queue, i)
+			continue
+		case "action":
+			reverse[n.failed.target] = append(reverse[n.failed.target], i)
+		case "choice":
+			for _, o := range n.options {
+				reverse[o.next.target] = append(reverse[o.next.target], i)
+			}
+		}
+		reverse[n.next.target] = append(reverse[n.next.target], i)
+	}
+	exits := make([]bool, len(g.nodes))
+	for len(queue) > 0 {
+		i := queue[len(queue)-1]
+		queue = queue[:len(queue)-1]
+		if exits[i] {
+			continue
+		}
+		exits[i] = true
+		queue = append(queue, reverse[i]...)
+	}
+	for i, ok := range exits {
+		if !ok {
+			return fmt.Errorf("node %q has no path to an end", g.nodes[i].id)
+		}
+	}
+	return nil
+}

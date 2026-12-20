@@ -1,0 +1,123 @@
+package radio
+
+import (
+    "aego/dialogue"
+    "aego/save"
+    "aego/ui"
+)
+
+script Receiver {
+    @export var Contact AssetRef<Dialogue>
+    @persist var run int
+    @persist var coins int = 7
+    @persist var accepted bool
+    @persist var rewardCount int
+    @persist var relayMask int
+    @persist var gateOpen bool
+    var offer int
+    var lastCommand int
+    var canLoad bool
+    var writing int
+    var writeFailed bool
+
+    func display() {
+        view := ui.Open(node)
+        stage := dialogue.Phase(run)
+        choices := stage == "choice"
+        ui.SetFlag(view, "single", !choices && !accepted)
+        ui.SetFlag(view, "choice", choices)
+        ui.SetFlag(view, "canLoad", canLoad && writing == 0)
+        ui.SetFlag(view, "canSave", writing == 0)
+        caption := "radio.save"
+        if writing != 0 { caption = "radio.saving" }
+        if writeFailed { caption = "radio.retry" }
+        ui.SetText(view, "save", ui.Translate(caption))
+        message := "radio.standby"
+        action := "radio.call"
+        if stage == "line" {
+            message = dialogue.Text(run)
+            action = "radio.next"
+        }
+        if choices {
+            message = "radio.request"
+            ui.SetText(view, "first", ui.Translate(dialogue.ChoiceText(run, 0)))
+            ui.SetText(view, "second", ui.Translate(dialogue.ChoiceText(run, 1)))
+        }
+        if stage == "end" {
+            message = "radio." + dialogue.Result(run)
+            action = "radio.repeat"
+        }
+        ui.SetText(view, "message", ui.Translate(message))
+        ui.SetText(view, "call", ui.Translate(action))
+    }
+
+    func Ready() {
+        canLoad = save.Exists("receiver")
+        display()
+    }
+
+    func OnLoad() {
+        canLoad = true
+        writing = 0
+        writeFailed = false
+        display()
+    }
+
+    func OnDialogue(session int, token int, phase string, point string) {
+        if session != run || token != dialogue.Token(run) { return }
+        offer = token
+        display()
+    }
+
+    func OnDialogueCommand(session int, token int, command string, argument string) {
+        if session != run { return }
+        ok := command == "accept" && argument == "relays"
+        if dialogue.Resolve(run, token, ok) && ok { accepted = true }
+    }
+
+    func OnUICommand(sender string, player int, action string, key string, value float, checked bool, sequence int, tick int) {
+        if sequence <= lastCommand { return }
+        lastCommand = sequence
+        if action == "language" {
+            lang := "ru"
+            if ui.Language() == "ru" { lang = "en" }
+            if ui.SetLanguage(lang) { display() }
+            return
+        }
+        if action == "save" {
+            if writing != 0 { return }
+            writing = save.RequestWrite("receiver")
+            writeFailed = false
+            display()
+            return
+        }
+        if action == "load" && canLoad && writing == 0 {
+            save.Load("receiver")
+            return
+        }
+        if accepted { return }
+        stage := dialogue.Phase(run)
+        if action == "call" {
+            if run == 0 || stage == "end" {
+                run = dialogue.Start(Contact, "start", player)
+            } else if stage == "line" {
+                dialogue.Advance(run, offer, player)
+            }
+        }
+        if stage == "choice" && (action == "first" || action == "second") {
+            index := 0
+            if action == "second" { index = 1 }
+            dialogue.Choose(run, offer, player, dialogue.ChoiceID(run, index))
+        }
+    }
+
+    func Update(dt float) {
+        if writing == 0 { return }
+        status := save.WriteStatus(writing)
+        if status == "pending" { return }
+        writing = 0
+        writeFailed = status != "saved"
+        canLoad = !writeFailed || save.Exists("receiver")
+        display()
+    }
+}

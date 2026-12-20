@@ -264,4 +264,6 @@ aego edit .
 
 Play the scene. The HUD shows **HP  3**. Click an empty part of the Game View to capture input. Use **Shift+Esc** to return input to the editor. Click **Pause**, check that **Resume** has focus, then press Enter. Stop Play before modifying the source. Set **Health → Max** on Sprite to 5 and play again. The label and the bar now use the new value. For a standalone build run `aego export . --release --target host --out ../radio-host` in the project folder.
 
+If your game uses on-screen buttons for all actions, choose **Web touch without virtual gamepad** under **Project Settings → Project → Window** and export again. Try this with the two replies in `examples/last-signal`. The exported page sends touches directly to the screen controls. Existing projects keep the virtual pad by default.
+
 The standard web launcher reserves 48 CSS pixels at the top for its controls. Keep interactive elements inside the safe rectangle. For a custom launcher set the CSS property `--aego-ui-top` on the document root to the height occupied by its toolbar. Device insets still apply. The game camera uses the full canvas.

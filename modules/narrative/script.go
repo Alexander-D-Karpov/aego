@@ -1,0 +1,80 @@
+package narrative
+
+import (
+	"aego/asset"
+	"aego/script/bind"
+)
+
+func installScript(m *bind.Module) {
+	bind.Func3(m, "Start", func(c *bind.Ctx, graph asset.Ref[asset.Dialogue], entry string, player int64) int64 {
+		if player < 0 || player >= 4 {
+			c.Fail("dialogue: expected player 0 to 3")
+			return 0
+		}
+		id, err := Of(c.World).Start(c.Node, graph.ID, entry, int(player))
+		if err != nil {
+			c.FailErr(err)
+		}
+		return id
+	}, bind.Params("graph", "entry", "player"), bind.Doc("Start runs a named entry for one player and returns its run ID. The calling node owns the conversation."))
+	bind.Func1(m, "Token", func(c *bind.Ctx, id int64) int64 {
+		if x := Of(c.World).lookup(c.Node, id); x != nil {
+			return x.token
+		}
+		return 0
+	}, bind.Params("run"), bind.Doc("Token returns the presentation token for the current step. Capture it when presenting an answer."))
+	for _, q := range []struct {
+		name, doc string
+		get       func(*session) string
+	}{
+		{"Phase", "Phase returns line, choice, action, end, failed or cancelled for the current run.", func(x *session) string { return string(x.run.Phase()) }},
+		{"Text", "Text returns the translation key for the current line.", func(x *session) string { return x.run.Text() }},
+		{"Result", "Result returns the author's result ID after an end node.", func(x *session) string { return x.run.Result() }},
+	} {
+		bind.Func1(m, q.name, func(c *bind.Ctx, id int64) string {
+			if x := Of(c.World).lookup(c.Node, id); x != nil {
+				return q.get(x)
+			}
+			return ""
+		}, bind.Params("run"), bind.Doc(q.doc))
+	}
+	bind.Func1(m, "Count", func(c *bind.Ctx, id int64) int64 {
+		if x := Of(c.World).lookup(c.Node, id); x != nil {
+			return int64(x.run.Count())
+		}
+		return 0
+	}, bind.Params("run"), bind.Doc("Count returns how many answers the current choice offers."))
+	for _, q := range []struct{ name, doc string }{
+		{"ChoiceID", "ChoiceID returns a stable answer ID at a zero-based index, or an empty string."},
+		{"ChoiceText", "ChoiceText returns the answer's translation key at a zero-based index."},
+	} {
+		bind.Func2(m, q.name, func(c *bind.Ctx, id, index int64) string {
+			if x := Of(c.World).lookup(c.Node, id); x != nil && index >= 0 && index < int64(x.run.Count()) {
+				opt, _ := x.run.Offer(int(index))
+				if q.name == "ChoiceID" {
+					return opt.ID
+				}
+				return opt.Text
+			}
+			return ""
+		}, bind.Params("run", "index"), bind.Doc(q.doc))
+	}
+	bind.Func4(m, "Choose", func(c *bind.Ctx, id, token, player int64, option string) bool {
+		s := Of(c.World)
+		return s.respond(s.lookup(c.Node, id), token, player, "choose", option, false)
+	}, bind.Params("run", "token", "player", "option"), bind.Doc("Choose accepts an offered ID once from its owner and player. An outdated choice returns false."))
+	bind.Func3(m, "Advance", func(c *bind.Ctx, id, token, player int64) bool {
+		s := Of(c.World)
+		return s.respond(s.lookup(c.Node, id), token, player, "advance", "", false)
+	}, bind.Params("run", "token", "player"), bind.Doc("Advance confirms the current line once for the player who owns it."))
+	bind.Func2(m, "Cancel", func(c *bind.Ctx, id, token int64) bool {
+		s := Of(c.World)
+		x := s.lookup(c.Node, id)
+		return x != nil && s.respond(x, token, int64(x.run.Ticket().Player), "cancel", "", false)
+	}, bind.Params("run", "token"), bind.Doc("Cancel closes a live conversation without resolving a pending command."))
+	bind.Func3(m, "Resolve", func(c *bind.Ctx, id, token int64, success bool) bool {
+		s := Of(c.World)
+		x := s.lookup(c.Node, id)
+		return x != nil && s.respond(x, token, int64(x.run.Ticket().Player), "resolve", "", success)
+	}, bind.Params("run", "token", "success"), bind.Doc("Resolve acknowledges one OnDialogueCommand. Failure follows the error port."))
+}

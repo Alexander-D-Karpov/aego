@@ -12,6 +12,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"aego/contracts/persistence"
 	"aego/core/ids"
 	"aego/core/log"
 	"aego/core/mathx"
@@ -22,6 +23,7 @@ import (
 	"aego/platform/headless"
 	raw "aego/platform/input"
 	"aego/project"
+	"aego/save"
 	"aego/scene/mutate"
 	"aego/schema"
 	"aego/sdk"
@@ -120,11 +122,12 @@ func RunUIFixture(p *project.Project, data []byte, maxFrames int, mods ...sdk.Mo
 		}
 		f.Scene = path
 	}
-	a, err := Open(p, Config{Headless: true, Logger: log.Nop(), NoProfile: true, Seed: f.Seed, ScenePath: f.Scene, FrameTime: 1 / float64(f.FPS), SharedIndex: true}, mods...)
+	a, err := Open(p, Config{Headless: true, frameJobs: true, Logger: log.Nop(), NoProfile: true, Seed: f.Seed, ScenePath: f.Scene, FrameTime: 1 / float64(f.FPS), SharedIndex: true}, mods...)
 	if err != nil {
 		return UIResult{}, err
 	}
 	defer a.Close()
+	a.Engine.SetService(persistence.StoreID, save.NewMemoryStore())
 	d, err := NewUIDriver(a, f.Seed, maxFrames)
 	if err != nil {
 		return UIResult{}, err
@@ -190,6 +193,14 @@ func (d *UIDriver) Frame(events ...platform.Event) error {
 		return fmt.Errorf("stopped at frame %d: %v", d.report.Frames, d.app.Engine.Err())
 	}
 	d.report.Frames++
+	if h := gameui.Of(d.app.Engine.MainWorld()); h != d.host {
+		if h == nil {
+			return fmt.Errorf("game UI host lost during scene change")
+		}
+		d.host.Trace(false)
+		d.host = h
+		h.Trace(true)
+	}
 	if d.app.Scripts != nil && len(d.app.Scripts.Faults()) > 0 {
 		return fmt.Errorf("script fault at frame %d", d.report.Frames)
 	}
