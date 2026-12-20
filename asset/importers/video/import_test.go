@@ -19,6 +19,7 @@ import (
 	"aego/format/matroska"
 	"aego/vfs"
 	"aego/vfs/memfs"
+	"aego/vfs/pakfs"
 )
 
 type countedFS struct {
@@ -60,6 +61,11 @@ func videoFixture(t *testing.T) *pipeline.ImportContext {
 }
 
 func TestPreparedVideoFromVFS(t *testing.T) {
+	t.Run("development", func(t *testing.T) { checkVideoMount(t, false) })
+	t.Run("release", func(t *testing.T) { checkVideoMount(t, true) })
+}
+
+func checkVideoMount(t *testing.T, packed bool) {
 	c := videoFixture(t)
 	before := sha256.Sum256(c.Source)
 	out, err := (video.Importer{}).Import(c)
@@ -80,7 +86,32 @@ func TestPreparedVideoFromVFS(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	store, err := vfs.New(vfs.Mount{Scheme: "res", Source: memfs.New(files)})
+	mount := vfs.Mount{Scheme: "res", Source: memfs.New(files)}
+	if packed {
+		var inputs []pakfs.InputFile
+		for i, a := range out.Artifacts {
+			entry := pakfs.InputFile{Path: fmt.Sprint(i), Kind: a.Kind, Codec: pakfs.CodecFlate, Data: a.Data}
+			if a.Kind == asset.ArtVideo {
+				entry.AssetID = c.ID
+			}
+			inputs = append(inputs, entry)
+		}
+		raw, err := pakfs.Build(inputs)
+		if err != nil {
+			t.Fatal(err)
+		}
+		archive, err := pakfs.OpenBytes(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		mount.Source = archive
+		for _, entry := range archive.Entries {
+			if entry.Path == "3" {
+				files["3"] = raw[entry.Offset : entry.Offset+entry.CompressedSize]
+			}
+		}
+	}
+	store, err := vfs.New(mount)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -171,7 +171,7 @@ func (j *job) data() error {
 			return errs.Wrap(err, errs.VFSIO, "cannot write release archive")
 		}
 		total = int64(len(raw))
-		file := webFile{Path: archive, Size: total, Range: scenes > 1}
+		file := webFile{Path: archive, Size: total, Range: scenes > 1 || sizes[string(asset.ArtVideoPage)] != nil}
 		if file.Range && j.t.Web() {
 			file.Startup = startupRanges(idx, j.p.MainScene, pak)
 		}

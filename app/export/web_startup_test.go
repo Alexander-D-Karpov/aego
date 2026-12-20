@@ -18,14 +18,18 @@ func TestRangedStartupFollowsMainSceneAssetsOnly(t *testing.T) {
 		archive.Entries = append(archive.Entries, pakfs.Entry{Path: "artifacts/" + name, Offset: i * 10, CompressedSize: 5})
 	}
 	add(1, "start", asset.ArtScene, id(2), id(5), id(3))
-	add(2, "radio", asset.ArtDialogue, id(3))
+	add(2, "radio", asset.ArtDialogue, id(3), id(9))
 	add(3, "portrait", asset.ArtSpriteRegion, id(4))
 	add(4, "page", asset.ArtTexture, id(3))
 	add(5, "yard", asset.ArtScene, id(6))
 	add(6, "later", asset.ArtTexture)
 	add(7, "language", asset.ArtLocales)
 	add(8, "bytecode", asset.ArtScript)
-	want := [][2]uint64{{10, 5}, {20, 5}, {30, 5}, {40, 5}, {70, 5}, {80, 5}}
+	add(9, "film", asset.ArtVideo)
+	film, _ := idx.Lookup(id(9))
+	film.Artifacts = append(film.Artifacts, asset.Artifact{Kind: asset.ArtVideoPage, Path: "data://artifacts/movie-page"})
+	archive.Entries = append(archive.Entries, pakfs.Entry{Path: "artifacts/movie-page", Offset: 100, CompressedSize: 5})
+	want := [][2]uint64{{10, 5}, {20, 5}, {30, 5}, {40, 5}, {70, 5}, {80, 5}, {90, 5}}
 	if got := startupRanges(idx, id(1), archive); !slices.Equal(got, want) {
 		t.Fatalf("preload ranges %v", got)
 	}
