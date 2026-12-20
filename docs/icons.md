@@ -36,6 +36,7 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `cat.game` | engine | 16 | Inspector and Add Component: components of a project module without an icon of their own; Add Component and Create: category | ok |
 | `cat.gameplay` | engine | 16 | template menu Gameplay | ok |
 | `cat.gameui` | engine | 16 | Game UI category and API navigation | ok |
+| `cat.narrative` | engine | 16 | Dialogue documentation | ok |
 | `cat.node` | engine | 24 | New Project: template empty; Search: node results; Add Component and Create: category | ok |
 | `cat.particles` | engine | 16 | Add Component and Create: Effects category; template menu Effects | ok |
 | `cat.physics` | engine | 16 | Documentation navigation: physics group, script API and settings; template menu Physics | ok |
@@ -120,6 +121,7 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `file.audio` | engine | 16 | Documentation: sound clips page | ok |
 | `file.autosave` | engine | 16 | File → Autosave Scripts | ok |
 | `file.data` | engine | 24 | Assets: data asset tiles | ok |
+| `file.dialogue` | engine | 24 | Assets, Create, dialogue graphs and API navigation | ok |
 | `file.download` | engine | 16 | Documentation: Install and run page; PNG inspector: Import section | ok |
 | `file.export` | engine | 16 | File → Export and the Export panel | ok |
 | `file.family` | engine | 24 | Assets and Create: font families | ok |
@@ -135,6 +137,7 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `file.scene` | engine | 24 | Assets: scene tiles; Scene tab | ok |
 | `file.screen` | engine | 24 | Assets, Create, Agent and documentation: game screens | ok |
 | `file.script` | engine | 24 | Assets: script tiles; code tabs | ok |
+| `file.sequence` | engine | 24 | Assets, Create, cinematic sequences and API navigation | ok |
 | `file.table` | engine | 24 | Assets: table tiles | ok |
 | `file.texture` | engine | 24 | Assets: texture tiles | ok |
 | `file.tileset` | engine | 24 | Assets: TileSet asset tiles | ok |

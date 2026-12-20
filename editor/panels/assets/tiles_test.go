@@ -63,7 +63,7 @@ func TestFolderStackIncludesScriptsAndData(t *testing.T) {
 func TestDocumentIconsYieldToRegisteredPreviews(t *testing.T) {
 	thumbs := preview.New(preview.Deps{})
 	p := Panel{d: Deps{Thumbs: thumbs}}
-	for _, kind := range []asset.ArtifactKind{asset.ArtUIDocument, asset.ArtFont, asset.ArtLocales} {
+	for _, kind := range []asset.ArtifactKind{asset.ArtUIDocument, asset.ArtFont, asset.ArtLocales, asset.ArtDialogue, asset.ArtSequence} {
 		if !p.useDocumentIcon(kind) {
 			t.Fatalf("%s uses a generic text card", kind)
 		}
@@ -83,6 +83,8 @@ func TestArtSourceHasDistinctIcon(t *testing.T) {
 		kind asset.ArtifactKind
 		want string
 	}{
+		{"assets/mira.aedialogue", asset.ArtDialogue, "file.dialogue"},
+		{"assets/yard.aesequence", asset.ArtSequence, "file.sequence"},
 		{"assets/menu.aeui", asset.ArtUIDocument, "file.screen"},
 		{"assets/lang.aeloc", asset.ArtLocales, "file.locales"},
 		{"assets/book.aefamily", asset.ArtFont, "file.family"},

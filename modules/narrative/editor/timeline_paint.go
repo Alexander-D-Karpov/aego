@@ -23,10 +23,13 @@ func (v *timeline) laneTitle(ui *core.Context, t *lane, r mathx.Rect) {
 	if group := stringValue(n, "group"); group != "" {
 		label = group + " / " + label
 	}
-	if widgets.ButtonRect(ui, ui.ID("seq.title."+id), r, widgets.Elide(ui, label, r.W-8)) {
+	button := ui.ID("seq.title." + id)
+	if ui.Clicked(button, r) {
 		v.active = id
 		v.selected, v.focus = nil, ""
 	}
+	ui.Box(r, ui.Theme.Radius.Button, ui.WidgetColor(button), ui.Theme.Border)
+	drawHeading(ui, r, trackIcons[stringValue(n, "kind")], label, ui.Theme.Text)
 	if id == v.active {
 		ui.Outline(r, ui.Theme.Accent)
 	}

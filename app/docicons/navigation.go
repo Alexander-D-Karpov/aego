@@ -20,6 +20,7 @@ var taskIcons = map[string]string{
 }
 
 var refIcons = map[string]string{
+	"aego/dialogue": "file.dialogue", "aego/sequence": "file.sequence",
 	"aego/ui":      "cat.gameui",
 	"aego/builtin": "cat.node", "events": "panel.events", "aego/action": "panel.tasks", "aego/audio": "cat.audio",
 	"aego/camera": "cat.camera", "aego/curve": "ui.curve", "aego/data": "file.data", "aego/debug": "panel.debug_draw",

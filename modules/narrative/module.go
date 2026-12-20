@@ -38,8 +38,10 @@ type Module struct {
 
 func New() *Module { return &Module{} }
 
+func (*Module) IconDir() string { return "modules/narrative/res/icons/src" }
+
 func (*Module) Info() module.Info {
-	return module.Info{ID: ID, Version: engine.Version, Builtin: true, Requires: []string{"script"}, DisplayName: "Dialogue", DocsIcon: "panel.game", DocsOrder: 47, Codes: []string{asset.CodeDialogue, asset.CodeSequence}}
+	return module.Info{ID: ID, Version: engine.Version, Builtin: true, Requires: []string{"script"}, DisplayName: "Dialogue", DocsIcon: "cat.narrative", DocsOrder: 47, Codes: []string{asset.CodeDialogue, asset.CodeSequence}}
 }
 
 func (m *Module) Register(r *module.Registry) error {

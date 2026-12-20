@@ -67,11 +67,11 @@ func registerSequence(r *ext.Registry, audio *audition) error {
 		}})
 		return nil
 	}
-	if err := r.CreateAction(context.CreateAction{Key: timelineHandler, Name: title, Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "panel.game", RunInFolder: create, Run: func(ids.NodeID) error { return create(ed.AssetCreateDirectory("assets")) }}); err != nil {
+	if err := r.CreateAction(context.CreateAction{Key: timelineHandler, Name: title, Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "file.sequence", RunInFolder: create, Run: func(ids.NodeID) error { return create(ed.AssetCreateDirectory("assets")) }}); err != nil {
 		return err
 	}
 	return r.DocumentHandler(document.Handler{
-		ID: timelineHandler, Name: i18n.T("editor.sequence.title", "Cinematic sequence"), Icon: "panel.game", Kinds: []asset.ArtifactKind{asset.ArtSequence}, Extensions: []string{".aesequence"}, TextSource: true,
+		ID: timelineHandler, Name: i18n.T("editor.sequence.title", "Cinematic sequence"), Icon: "file.sequence", Kinds: []asset.ArtifactKind{asset.ArtSequence}, Extensions: []string{".aesequence"}, TextSource: true,
 		Capabilities: document.View | document.EditSource | document.Preview | document.RevealSource | document.EditMetadata,
 		Open: func(d *document.AssetDocument) error {
 			if d.Source == nil {

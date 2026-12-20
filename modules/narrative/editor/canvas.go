@@ -302,7 +302,7 @@ func (v *graphView) paint(ui *core.Context, area mathx.Rect) {
 		if c.folded {
 			kind = "+ " + kind
 		}
-		draw(kind, ui.Theme.TextDim)
+		drawHeading(ui, line, nodeIcons[c.kind], kind, ui.Theme.TextDim)
 		line.Y += bar.H
 		line.H = 20
 		name := c.title

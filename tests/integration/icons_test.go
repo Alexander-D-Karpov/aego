@@ -30,6 +30,7 @@ func TestEmbeddedIconAtlasLoads(t *testing.T) {
 		"cat.render2d", "render2d.point_light", "render2d.spot_light", "render2d.directional_light", "render2d.sprite_light", "render2d.normals", "render2d.shadow_view",
 		"animation.player", "animation.animator", "particles.system", "cat.scripts", "comp.script", "file.export",
 		"ui.search", "ui.more", "build.ok", "build.busy", "build.error",
+		"cat.narrative", "file.dialogue", "file.sequence",
 		"cat.gameui", "gameui.root", "file.screen", "file.family", "file.locales",
 	}
 	for _, k := range uidoc.Palette() {

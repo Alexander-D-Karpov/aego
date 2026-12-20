@@ -69,7 +69,7 @@ func (v *graphView) openPorts(ui *core.Context) {
 	p.Hint = i18n.Tr("editor.dialogue.port_hint", "Search by type, name or ID · Enter to apply · Esc to cancel")
 	var items []palette.Item
 	for _, kind := range v.insertKinds() {
-		items = append(items, palette.Item{Key: kind, Label: kindTitle(kind), Category: i18n.Tr("editor.dialogue.insert", "Insert"), Keywords: []string{kind}})
+		items = append(items, palette.Item{Key: kind, Icon: nodeIcons[kind], Label: kindTitle(kind), Category: i18n.Tr("editor.dialogue.insert", "Insert"), Keywords: []string{kind}})
 	}
 	v.picker = portPicker{widget: p, p: links[v.out], rev: v.rev, kinds: len(items)}
 	for _, card := range v.cards {
@@ -80,7 +80,7 @@ func (v *graphView) openPorts(ui *core.Context) {
 		if card.title != "" {
 			label = card.title + " · " + label
 		}
-		items = append(items, palette.Item{Key: card.id, Label: label, Detail: kindTitle(card.kind), Keywords: []string{card.kind, card.id}, Category: i18n.Tr("editor.dialogue.connect", "Connect to existing node")})
+		items = append(items, palette.Item{Key: card.id, Icon: nodeIcons[card.kind], Label: label, Detail: kindTitle(card.kind), Keywords: []string{card.kind, card.id}, Category: i18n.Tr("editor.dialogue.connect", "Connect to existing node")})
 	}
 	p.SetItems(items)
 	p.Show(ui)

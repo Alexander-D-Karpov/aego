@@ -78,11 +78,11 @@ func Hook(r *ext.Registry) error {
 			}})
 		return nil
 	}
-	if err := r.CreateAction(context.CreateAction{Key: handlerID, Name: title, Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "panel.game", RunInFolder: ask, Run: func(ids.NodeID) error { return ask(ed.AssetCreateDirectory("assets")) }}); err != nil {
+	if err := r.CreateAction(context.CreateAction{Key: handlerID, Name: title, Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "file.dialogue", RunInFolder: ask, Run: func(ids.NodeID) error { return ask(ed.AssetCreateDirectory("assets")) }}); err != nil {
 		return err
 	}
 	return r.DocumentHandler(document.Handler{
-		ID: handlerID, Name: i18n.T("editor.dialogue.title", "Dialogue graph"), Icon: "panel.game", Kinds: []asset.ArtifactKind{asset.ArtDialogue}, Extensions: []string{".aedialogue"}, TextSource: true,
+		ID: handlerID, Name: i18n.T("editor.dialogue.title", "Dialogue graph"), Icon: "file.dialogue", Kinds: []asset.ArtifactKind{asset.ArtDialogue}, Extensions: []string{".aedialogue"}, TextSource: true,
 		Capabilities: document.View | document.EditSource | document.Preview | document.RevealSource | document.EditMetadata,
 		Open: func(d *document.AssetDocument) error {
 			if d.Source == nil {
