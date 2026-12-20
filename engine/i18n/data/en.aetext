@@ -1760,6 +1760,45 @@ messages version=1 lang=en {
   msg "api.aego/update.Version" {
     text="Is the newer version the last check found, empty when there is none."
   }
+  msg "api.aego/video.Drift" {
+    text="Returns the latest audio offset from the playhead in nanoseconds."
+  }
+  msg "api.aego/video.Duration" {
+    text="Returns the selected clip length in nanoseconds."
+  }
+  msg "api.aego/video.Error" {
+    text="Returns the last failure for this player or an empty string."
+  }
+  msg "api.aego/video.Pause" {
+    text="Holds the displayed picture and stops its sound."
+  }
+  msg "api.aego/video.Play" {
+    text="Opens a movie on a named Image under a UI Root. The caller owns the returned player ID."
+  }
+  msg "api.aego/video.Position" {
+    text="Returns the playhead in nanoseconds from the clip In point."
+  }
+  msg "api.aego/video.Release" {
+    text="Stops playback and retires the player ID."
+  }
+  msg "api.aego/video.Resume" {
+    text="Continues from the current picture or replays a finished movie."
+  }
+  msg "api.aego/video.Retry" {
+    text="Opens the selected clip again from the start."
+  }
+  msg "api.aego/video.Seek" {
+    text="Requests a clip-relative position in nanoseconds. The end of the clip is exclusive."
+  }
+  msg "api.aego/video.Status" {
+    text="Reports preparing, ready, playing, buffering, paused, seeking, ended, stopped, failed or released."
+  }
+  msg "api.aego/video.Stop" {
+    text="Clears the picture, cancels reads and stops sound."
+  }
+  msg "api.aego/video.Volume" {
+    text="Sets the level from 0 to 100 percent before the Voice bus."
+  }
   msg "api.animation.AnimationPlayer.Event" {
     text="Runs when the clip reaches an event; anim.EventName(id) gives its name."
   }

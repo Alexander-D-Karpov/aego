@@ -115,7 +115,7 @@ func (b *builder) icon(root, name, cls string) string {
 
 // refIcons gives script packages and project settings sections the editor icon of what they cover.
 var refIcons = map[string]string{
-	"aego/dialogue": "file.dialogue", "aego/sequence": "file.sequence",
+	"aego/dialogue": "file.dialogue", "aego/sequence": "file.sequence", "aego/video": "file.video",
 	"aego/ui":      "cat.gameui",
 	"aego/builtin": "cat.node", "events": "panel.events", "aego/action": "panel.tasks", "aego/audio": "cat.audio",
 	"aego/camera": "cat.camera", "aego/curve": "ui.curve", "aego/data": "file.data", "aego/debug": "panel.debug_draw",

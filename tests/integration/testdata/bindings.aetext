@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="c5e605637f36e746386fea23914be129d7dea39a23bd5ff77f39c1f7a342e4aa"
+  abi="315f156ea15c56ff9e28727b29018493f164b9e042cef609c11b49cfdc81550d"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -3400,6 +3400,86 @@ manifest version=6 {
       result="string"
       doc="Version is the newer version the last check found, empty when there is none."
       example="label.Text = \"Version \" + update.Version() + \" is ready\""
+    }
+  }
+  module "aego/video" {
+    func "Drift" {
+      params=["int"]
+      result="int"
+      names=["player"]
+      doc="Drift returns the latest audio offset from the playhead in nanoseconds."
+    }
+    func "Duration" {
+      params=["int"]
+      result="int"
+      names=["player"]
+      doc="Duration returns the selected clip length in nanoseconds."
+    }
+    func "Error" {
+      params=["int"]
+      result="string"
+      names=["player"]
+      doc="Error returns the last failure for this player or an empty string."
+    }
+    func "Pause" {
+      params=["int"]
+      result="bool"
+      names=["player"]
+      doc="Pause holds the displayed picture and stops its sound."
+    }
+    func "Play" {
+      params=["NodeRef", "string", "AssetRef<video>"]
+      result="int"
+      names=["root", "image", "clip"]
+      doc="Play opens a movie on a named Image under a UI Root. The caller owns the returned player ID."
+    }
+    func "Position" {
+      params=["int"]
+      result="int"
+      names=["player"]
+      doc="Position returns the playhead in nanoseconds from the clip In point."
+    }
+    func "Release" {
+      params=["int"]
+      result="bool"
+      names=["player"]
+      doc="Release stops playback and retires the player ID."
+    }
+    func "Resume" {
+      params=["int"]
+      result="bool"
+      names=["player"]
+      doc="Resume continues from the current picture or replays a finished movie."
+    }
+    func "Retry" {
+      params=["int"]
+      result="bool"
+      names=["player"]
+      doc="Retry opens the selected clip again from the start."
+    }
+    func "Seek" {
+      params=["int", "int"]
+      result="bool"
+      names=["player", "nanoseconds"]
+      doc="Seek requests a clip-relative position in nanoseconds. The end of the clip is exclusive."
+    }
+    func "Status" {
+      params=["int"]
+      result="string"
+      names=["player"]
+      doc="Status reports preparing, ready, playing, buffering, paused, seeking, ended, stopped, failed or released."
+    }
+    func "Stop" {
+      params=["int"]
+      result="bool"
+      names=["player"]
+      doc="Stop clears the picture, cancels reads and stops sound."
+    }
+    func "Volume" {
+      params=["int", "int"]
+      result="bool"
+      names=["player", "percent"]
+      doc="Volume sets the level from 0 to 100 percent before the Voice bus."
     }
   }
   enum "Bus" module="aego/audio" {

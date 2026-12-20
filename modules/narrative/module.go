@@ -60,6 +60,7 @@ func (m *Module) Register(r *module.Registry) error {
 	if r.Bindings() != nil {
 		installScript(r.ScriptModule(ScriptModule))
 		installSequence(r.ScriptModule("aego/sequence"))
+		installVideo(r.ScriptModule("aego/video"))
 	}
 	return nil
 }
