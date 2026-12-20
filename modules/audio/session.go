@@ -225,8 +225,12 @@ func (m *Module) previewClip(c *Clip, loop bool) error {
 		}
 	}
 	m.bumpPreviewEpoch()
+	m.previewSession = m.previewEpoch
 	return nil
 }
+
+// PreviewSession stays stable across pause and seek, including decoder replacement.
+func (m *Module) PreviewSession() uint64 { return m.previewSession }
 
 // StopPreview retains ownership and live streams until Stop is queued or the voice ends; retry if the queue is full.
 func (m *Module) StopPreview() error {
@@ -265,6 +269,7 @@ func (m *Module) endPreview() {
 	m.closePreviewFeeder()
 	m.preview, m.previewID = mix.VoiceID{}, ids.AssetID{}
 	m.previewPaused = false
+	m.previewSession = 0
 	m.previewFrames, m.previewRate = 0, 0
 	m.previewArtifact, m.previewDigest, m.previewGuard = nil, [32]byte{}, false
 	m.previewGain, m.previewLoop, m.previewTime = 0, false, nil

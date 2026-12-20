@@ -95,6 +95,9 @@ messages version=1 lang=ru {
   msg "i18n.audio.edit_wave" {
     text="Монтаж фрагмента"
   }
+  msg "i18n.audio.seek_decoded" {
+    text="Звук декодирован, ждём микшер"
+  }
   msg "i18n.audio.snapshot_conversation" {
     text="Разговор"
   }

@@ -276,6 +276,59 @@ func TestAudioRulerClickSeeksPreviewWithoutChangingDocument(t *testing.T) {
 	}
 }
 
+func TestAudioRulerDropsSeekOnJournalChange(t *testing.T) {
+	for _, op := range []string{"close", "undo-redo", "reload", "reopen"} {
+		t.Run(op, func(t *testing.T) {
+			f := newWorkingAudioFixture(t, ".wav", true)
+			clip, err := f.module.Clip(f.ed.Loader, f.id)
+			if err != nil || f.module.Preview(f.ed.Loader, f.id, false) != nil || f.module.SetPreviewPaused(true) != nil {
+				t.Fatal("preview", err)
+			}
+			f.module.Mixer().Mix(nil)
+			v := ClipView{ID: f.id, source: clip, Rate: 48000, Frames: 48000, Playing: true}
+			for _, target := range []int64{24000, 12000} {
+				if err = f.plugin.seekAudioPreview(f.module, v, target); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if !f.module.PreviewStreamSeekPending() {
+				t.Fatal("missing pending seek")
+			}
+			switch op {
+			case "close", "reopen":
+				if err = f.ed.Docs.CloseAsset(f.id, true); err != nil {
+					t.Fatal(err)
+				}
+				if op == "reopen" {
+					if _, err = f.ed.OpenAsset(f.id); err != nil {
+						t.Fatal(err)
+					}
+				}
+			case "undo-redo":
+				if !f.doc.Metadata.Code.Undo() || !f.doc.Metadata.Code.Redo() {
+					t.Fatal("missing history")
+				}
+			case "reload":
+				if err = f.ed.Docs.ReloadScript(f.doc.Metadata); err != nil {
+					t.Fatal(err)
+				}
+			}
+			deadline := time.Now().Add(8 * time.Second)
+			for f.module.PreviewStreamSeekPending() && time.Now().Before(deadline) {
+				if !f.ed.Engine.Step(demos.Base{}) {
+					t.Fatal(f.ed.Engine.Err())
+				}
+				runtime.Gosched()
+			}
+			f.module.Mixer().Mix(nil)
+			pos, live := f.module.PreviewPosition()
+			if f.module.PreviewStreamSeekPending() || !live || pos != 0 || f.module.TakePreviewStreamSeekError() != nil {
+				t.Fatal("stale seek published", pos, live)
+			}
+		})
+	}
+}
+
 func TestAudioSeekRejectsChangedPreviewSource(t *testing.T) {
 	f := newWorkingAudioFixture(t, ".wav", false)
 	clip, err := f.module.Clip(f.ed.Loader, f.id)
@@ -315,6 +368,12 @@ func TestAudioSeekRejectsChangedPreviewSource(t *testing.T) {
 }
 
 func TestAudioRulerSeeksLongVorbisPreviewAt100Seconds(t *testing.T) {
+	testLongRuler(t, 100)
+}
+func TestAudioRulerSeeksOnlyLatestLongVorbisFrame(t *testing.T) {
+	testLongRuler(t, 101)
+}
+func testLongRuler(t *testing.T, seconds int) {
 	// Decode the tracked licensed fixture with dummy audio and temporary project/sidecars.
 	source, err := os.ReadFile(filepath.Join("..", "..", "..", "examples", "platformer-stable", "assets", "audio", "glorious-morning.ogg"))
 	if err != nil {
@@ -359,6 +418,16 @@ func TestAudioRulerSeeksLongVorbisPreviewAt100Seconds(t *testing.T) {
 	if !f.module.PreviewStreamSeekPending() {
 		t.Fatal("ruler did not start the stream seek")
 	}
+	if seconds == 101 {
+		for _, to := range []int64{4, 101} {
+			if err := f.plugin.seekAudioPreview(f.module, v, to*44100); err != nil {
+				t.Fatal(err)
+			}
+			if at, _, ok := f.module.PreviewSeekTarget(); !ok || at != to*44100 {
+				t.Fatal("lost request", to, at)
+			}
+		}
+	}
 	deadline := time.Now().Add(20 * time.Second)
 	for f.module.PreviewStreamSeekPending() && time.Now().Before(deadline) {
 		if !f.ed.Engine.Step(demos.Base{}) {
@@ -372,7 +441,7 @@ func TestAudioRulerSeeksLongVorbisPreviewAt100Seconds(t *testing.T) {
 	if err := f.module.TakePreviewStreamSeekError(); err != nil {
 		t.Fatal(err)
 	}
-	if position, live := f.module.PreviewPosition(); !live || !f.module.PreviewPaused() || math.Abs(float64(position)-100) > 1e-4 {
+	if position, live := f.module.PreviewPosition(); !live || !f.module.PreviewPaused() || math.Abs(float64(position)-float64(seconds)) > 1e-4 {
 		t.Fatalf("seek position = %v live=%v paused=%v", position, live, f.module.PreviewPaused())
 	}
 
@@ -382,7 +451,7 @@ func TestAudioRulerSeeksLongVorbisPreviewAt100Seconds(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer d.Close()
-	const target = 100 * 44100
+	target := seconds * 44100
 	buf := make([]float32, 4096*2)
 	for pos := 0; pos < target-1; {
 		n, err := d.Read(buf[:min(4096, target-1-pos)*2])
@@ -420,4 +489,66 @@ func TestAudioRulerSeeksLongVorbisPreviewAt100Seconds(t *testing.T) {
 		t.Fatal("long Vorbis seek changed shared document history")
 	}
 	f.checkFiles(t, f.source, f.meta)
+}
+
+func TestAudioRulerPrivateClipAndSeamCoordinates(t *testing.T) {
+	for _, mode := range []string{"seam", "audition", "source", "working"} {
+		t.Run(mode, func(t *testing.T) {
+			f, v := sourceAnalysisFixture(t)
+			p := f.plugin
+			p.clip.selectAnchor, p.clip.selectEnd = 500, 24500
+			if err := p.editSelection(f.ed, v, "loop", 0); err != nil {
+				t.Fatal(err)
+			}
+			if err := p.editSelection(f.ed, v, "gain", .125); err != nil {
+				t.Fatal(err)
+			}
+			var err error
+			if mode == "working" {
+				if err = p.editSelection(f.ed, v, "trim", 0); err != nil {
+					t.Fatal(err)
+				}
+				err = p.prepareWorkingAudio(f.ed, f.module, f.doc, false)
+			} else {
+				err = p.auditionSelection(f.ed, v, mode)
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			waitWorkingAudio(t, f)
+			if p.activeEdit == nil || f.module.SetPreviewPaused(true) != nil {
+				t.Fatal("missing playback")
+			}
+			f.module.Mixer().Mix(nil)
+			v.Playing = true
+			if err = p.seekAudioPreview(f.module, v, 490); err == nil {
+				t.Fatal("accepted before selection")
+			}
+			for _, frame := range []int64{5500, 18000} {
+				if err = p.seekAudioPreview(f.module, v, frame); err != nil {
+					t.Fatal(err)
+				}
+				for i := 0; f.module.PreviewStreamSeekPending() && i < 100; i++ {
+					if !f.ed.Engine.Step(demos.Base{}) {
+						t.Fatal(f.ed.Engine.Err())
+					}
+				}
+				f.module.Mixer().Mix(nil)
+				at, live := f.module.PreviewPosition()
+				want := frame - 500
+				if mode == "seam" {
+					want = (want + 12000) % 24000
+				}
+				if !live || math.Abs(float64(at)*48000-float64(want)) > .01 {
+					t.Fatal("position", frame, at, want)
+				}
+			}
+			if !f.doc.Metadata.Code.Undo() || p.activeEdit.current() {
+				t.Fatal("outdated generation")
+			}
+			if err = p.seekAudioPreview(f.module, v, 5500); err == nil {
+				t.Fatal("accepted old edit after Undo")
+			}
+		})
+	}
 }

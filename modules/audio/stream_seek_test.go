@@ -437,3 +437,48 @@ func TestStreamPreviewStopIsAtomicWhileReplacementPending(t *testing.T) {
 		})
 	}
 }
+
+func TestLatestStreamSeekReplacesWorkAndWaitsForMixer(t *testing.T) {
+	m, mx, id, _ := newStreamPreviewFixture(t, false)
+	c := &Clip{ID: id, Art: m.previewArtifact}
+	if err := m.SetPreviewPaused(true); err != nil {
+		t.Fatal(err)
+	}
+	mx.Mix(nil)
+	for _, at := range []int64{100, 4, 101} {
+		if err := m.RequestLatestPreviewStreamSeek(c, at); err != nil {
+			t.Fatal(err)
+		}
+		if target, _, ok := m.PreviewSeekTarget(); !ok || target != at {
+			t.Fatal("wrong requested frame", at, target)
+		}
+	}
+	waitStreamSeek(t, m, func() bool { return m.streamSeek.pending != nil })
+	if target, ready, ok := m.PreviewSeekTarget(); target != 101 || !ready || !ok {
+		t.Fatal("prepared wrong frame", target)
+	}
+	if err := m.RequestLatestPreviewStreamSeek(c, 230); err != nil {
+		t.Fatal(err)
+	}
+	mx.Mix(nil)
+	waitStreamSeek(t, m, func() bool { return m.streamSeek.pending != nil && m.streamSeek.pending.prepared.frame == 230 })
+	mx.Mix(nil)
+	waitStreamSeek(t, m, func() bool { return !m.PreviewStreamSeekPending() })
+	if pos, live := m.PreviewPosition(); !live || math.Abs(float64(pos)*48000-230) > .001 {
+		t.Fatal(pos, live)
+	}
+	if err := m.RequestLatestPreviewStreamSeek(c, 25); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.RequestLatestPreviewStreamSeek(c, 5); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.StopPreview(); err != nil {
+		t.Fatal(err)
+	}
+	mx.Mix(nil)
+	waitStreamSeek(t, m, func() bool { return !m.PreviewStreamSeekPending() })
+	if !m.PreviewClip().IsZero() {
+		t.Fatal("old seek reactivated clip")
+	}
+}

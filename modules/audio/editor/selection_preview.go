@@ -23,18 +23,31 @@ type activeEditPreview struct {
 	doc       document.ID
 	asset     ids.AssetID
 	mod       *audio.Module
-	epoch     uint64
-	selection selectionAudition
+	session   uint64
+	selection *selectionAudition
+	prepared  *audio.PreparedPreview
+	current   func() bool
+	trimStart int64
 }
 
 func (a *activeEditPreview) live() bool {
-	return a.mod.PreviewClip() == a.asset && a.mod.PreviewEpoch() == a.epoch
+	return a.mod.PreviewClip() == a.asset && a.mod.PreviewSession() == a.session
 }
 
 type selectionAudition struct {
 	doc           audioedit.Document
 	first, second audioedit.Range
 	valid         func() bool
+}
+
+func (a selectionAudition) localFrame(frame int64) (int64, bool) {
+	if frame >= a.first.Start && frame < a.first.End {
+		return frame - a.first.Start, true
+	}
+	if frame >= a.second.Start && frame < a.second.End {
+		return a.first.Length() + frame - a.second.Start, true
+	}
+	return 0, false
 }
 
 func (a selectionAudition) position(seconds float32) float32 {

@@ -289,7 +289,12 @@ func (p *plugin) clipInspectorView(ed *context.Editor, id ids.AssetID, documentV
 	if mod.PreviewClip() == id {
 		v.Position, v.Playing = mod.PreviewPosition()
 		if a := p.audioPreviewOwner().activeEdit; a != nil && a.asset == id && a.live() {
-			v.Position = a.selection.position(v.Position)
+			v.trimStart = a.trimStart
+			if a.selection != nil {
+				v.Position = a.selection.position(v.Position)
+			} else {
+				v.Position += float32(a.trimStart) / float32(v.Rate)
+			}
 			v.playback = nil
 		} else {
 			v.Position += float32(v.trimStart) / float32(v.Rate)
@@ -992,7 +997,14 @@ func (p *plugin) transport(ed *context.Editor, mod *audio.Module, v ClipView) {
 	if v.Preparing {
 		widgets.LabelWrapped(ui, i18n.Tr("editor.audio.preview_preparing", "Preparing preview..."), true)
 	} else if v.Playing && mod != nil && mod.PreviewStreamSeekPending() {
-		widgets.LabelWrapped(ui, i18n.Tr("i18n.audio.seek_preparing", "Seeking preview..."), true)
+		label := i18n.Tr("i18n.audio.seek_preparing", "Seeking preview...")
+		if frame, ready, ok := mod.PreviewSeekTarget(); ok && v.Rate > 0 {
+			if ready {
+				label = i18n.Tr("i18n.audio.seek_decoded", "Decoded, waiting for the mixer")
+			}
+			label += fmt.Sprintf(" %.3f s  ·  %.3f s", float64(frame+v.trimStart)/float64(v.Rate), v.Position)
+		}
+		widgets.LabelWrapped(ui, label, true)
 	} else {
 		widgets.LabelWrapped(ui, i18n.Tr("i18n.audio.position_s_of_seconds_s", "{position} s of {seconds} s", i18n.Str("position", seconds(v.Position)), i18n.Str("seconds", seconds(v.Seconds))), true)
 	}

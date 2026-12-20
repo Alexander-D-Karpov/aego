@@ -287,6 +287,9 @@ messages version=1 lang=en {
   msg "i18n.audio.save_to_profile" {
     text="Save to Profile"
   }
+  msg "i18n.audio.seek_decoded" {
+    text="Decoded, waiting for the mixer"
+  }
   msg "i18n.audio.seek_preparing" {
     text="Seeking preview..."
   }

@@ -32,28 +32,30 @@ type workingAudioQueue struct {
 }
 
 type workingAudioRequest struct {
-	ctx      stdcontext.Context
-	cancel   stdcontext.CancelFunc
-	sequence uint64
-	id       ids.AssetID
-	docID    document.ID
-	docs     *document.Manager
-	path     string
-	pipeline *pipeline.Pipeline
-	source   []byte
-	original bool
-	audition *selectionAudition
-	metadata []byte
-	edit     []byte
-	module   *audio.Module
-	rate     int
-	loop     bool
-	current  func() bool // owner thread only
+	ctx       stdcontext.Context
+	cancel    stdcontext.CancelFunc
+	sequence  uint64
+	id        ids.AssetID
+	docID     document.ID
+	docs      *document.Manager
+	path      string
+	pipeline  *pipeline.Pipeline
+	source    []byte
+	original  bool
+	audition  *selectionAudition
+	metadata  []byte
+	edit      []byte
+	module    *audio.Module
+	rate      int
+	loop      bool
+	current   func() bool // owner thread only
+	unchanged func() bool
 }
 
 type workingAudioResult struct {
 	request    *workingAudioRequest
 	prepared   *audio.PreparedPreview
+	trimStart  int64
 	verifiedAt time.Time
 	err        error
 }
@@ -137,6 +139,7 @@ func (p *plugin) queueAudition(ed *context.Editor, mod *audio.Module, d *documen
 	} else {
 		r.source = bytes.Clone(clip.Art.Data)
 	}
+	r.unchanged = docs.GuardScriptCloseDecision(metadata)
 	r.current = func() bool {
 		return ed.Pipeline == pipe && ed.Docs == docs && ed.Loader == loader && ed.Engine == eng && ed.Project == project &&
 			ed.AssetRev == assetRevision && pipe.Revision() == pipelineRevision && docs.AssetDocument(id) == d &&
@@ -232,6 +235,12 @@ func (q *workingAudioQueue) launch(r *workingAudioRequest) {
 		if r.audition != nil {
 			candidate, err = r.renderAudition()
 		} else {
+			if doc, ok, readErr := audiosidecar.Decode(metadata, r.path); readErr != nil {
+				result.err = readErr
+				return
+			} else if ok {
+				result.trimStart = doc.Trim.Start
+			}
 			candidate, err = r.pipeline.PreviewGuardedWithMetadataContext(r.ctx, r.path, r.source, metadata)
 		}
 		if err != nil {
@@ -262,6 +271,9 @@ func (q *workingAudioQueue) launch(r *workingAudioRequest) {
 }
 
 func (p *plugin) pollWorkingAudio(mod *audio.Module) {
+	if a := p.activeEdit; a != nil && !a.live() {
+		p.activeEdit = nil
+	}
 	q := &p.workingAudio
 	if q.result == nil {
 		return
@@ -304,10 +316,11 @@ func (p *plugin) pollWorkingAudio(mod *audio.Module) {
 			return
 		}
 		p.aud = audition{}
-		p.activeEdit = nil
-		if a := result.request.audition; a != nil {
-			p.activeEdit = &activeEditPreview{asset: result.request.id, doc: result.request.docID, docs: result.request.docs, mod: mod, epoch: mod.PreviewEpoch(), selection: *a}
+		a := result.request.audition
+		if a != nil {
+			a.valid = nil
 		}
+		p.activeEdit = &activeEditPreview{asset: result.request.id, doc: result.request.docID, docs: result.request.docs, mod: mod, session: mod.PreviewSession(), selection: a, prepared: result.prepared, current: result.request.unchanged, trimStart: result.trimStart}
 	default:
 	}
 }

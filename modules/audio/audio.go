@@ -134,6 +134,7 @@ type Module struct {
 	previewCancel   chan struct{}
 	previewPaused   bool
 	previewEpoch    uint64
+	previewSession  uint64
 	previewFrames   int64
 	previewRate     int
 	previewArtifact *asset.AudioArtifact
@@ -396,6 +397,7 @@ func (m *Module) Reopen(want platform.AudioSpec) error {
 	if m.mixer == nil {
 		return nil
 	}
+	m.cancelStreamSeekPreparation()
 	m.bumpPreviewEpoch()
 	if m.worker != nil {
 		return m.worker.Reopen(want)

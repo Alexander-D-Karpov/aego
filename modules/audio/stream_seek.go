@@ -49,6 +49,8 @@ type pendingStreamReplacement struct {
 // The owner thread allows at most one preparation, one queued replacement and two retiring feeders.
 type previewStreamSeek struct {
 	guard    *previewSeekGuard
+	latest   *seekDestination
+	current  func() bool
 	request  *streamSeekRequest
 	result   <-chan streamSeekResult
 	pending  *pendingStreamReplacement
@@ -96,7 +98,7 @@ func (q *previewStreamSeek) track(done <-chan struct{}) {
 
 func (q *previewStreamSeek) busy() bool {
 	q.reap()
-	return q.blocked || q.guard != nil || q.request != nil || q.pending != nil || q.draining[0] != nil || q.draining[1] != nil
+	return q.latest != nil || q.blocked || q.guard != nil || q.request != nil || q.pending != nil || q.draining[0] != nil || q.draining[1] != nil
 }
 
 // SeekPreviewStream requests one private source-frame seek on the owner thread; nil means requested, buffered output remains, and pending must clear before retry.
@@ -172,6 +174,8 @@ func (m *Module) TakePreviewStreamSeekError() error {
 
 func (m *Module) cancelStreamSeekPreparation() {
 	m.streamSeek.guard = nil
+	m.streamSeek.latest = nil
+	m.streamSeek.current = nil
 	if r := m.streamSeek.request; r != nil {
 		r.cancel()
 	}
@@ -191,7 +195,16 @@ func (m *Module) discardStreamSeek(result streamSeekResult) {
 func (m *Module) pollStreamSeek() {
 	q := &m.streamSeek
 	q.reap()
+	if q.current != nil && !q.current() {
+		m.cancelStreamSeekPreparation()
+	}
+	defer func() {
+		if q.guard == nil && q.request == nil && q.latest == nil {
+			q.current = nil
+		}
+	}()
 	m.reconcileStreamSeek()
+	m.dispatchLatestSeek()
 	m.pollPreviewSeekGuard()
 	if q.result == nil {
 		return

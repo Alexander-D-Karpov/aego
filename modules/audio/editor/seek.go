@@ -48,11 +48,40 @@ func (p *plugin) seekAudioPreview(mod *audio.Module, v ClipView, frame int64) er
 	if frame < 0 || frame >= v.Frames || v.Rate <= 0 {
 		return errors.New(i18n.Tr("i18n.audio.seek_range", "The requested preview position is outside the playable range."))
 	}
-	if v.playback != nil {
+	a := p.audioPreviewOwner().activeEdit
+	private := a != nil && a.mod == mod && a.asset == v.ID && a.live()
+	if private && (a.current == nil || !a.current()) {
+		return localizeAudioSeekError(audio.ErrPreviewSeekSourceChanged)
+	}
+	if private {
+		if a.selection != nil {
+			at, ok := a.selection.localFrame(frame)
+			if !ok {
+				return errors.New(i18n.Tr("i18n.audio.seek_range", "The requested preview position is outside the playable range."))
+			}
+			frame = at
+		} else {
+			frame -= a.trimStart
+		}
+	} else if v.playback != nil {
 		frame -= v.trimStart
 		v.source = v.playback
 		if frame < 0 || v.source.Art == nil || frame >= v.source.Art.Frames {
 			return errors.New(i18n.Tr("i18n.audio.seek_range", "The requested preview position is outside the playable range."))
+		}
+	}
+	var current func() bool
+	if ed := p.ed; ed != nil && ed.Docs != nil {
+		docs, id, rev := ed.Docs, v.ID, ed.AssetRev
+		if d := docs.AssetDocument(id); d != nil && d.Metadata != nil {
+			meta := d.Metadata
+			unchanged := docs.GuardScriptCloseDecision(meta)
+			if unchanged == nil || meta.Conflict {
+				return localizeAudioSeekError(audio.ErrPreviewSeekSourceChanged)
+			}
+			current = func() bool {
+				return ed.Docs == docs && ed.AssetRev == rev && docs.AssetDocument(id) == d && d.Metadata == meta && unchanged()
+			}
 		}
 	}
 	if frames, rate, ok := mod.PreviewMemorySeekRange(); ok {
@@ -60,9 +89,15 @@ func (p *plugin) seekAudioPreview(mod *audio.Module, v ClipView, frame int64) er
 		if !valid || mapped >= frames {
 			return errors.New(i18n.Tr("i18n.audio.seek_range", "The requested preview position is outside the playable range."))
 		}
-		return localizeAudioSeekError(mod.RequestPreviewMemorySeek(v.source, mapped))
+		if private {
+			return localizeAudioSeekError(mod.RequestPreparedSeek(a.prepared, a.session, mapped, current))
+		}
+		return localizeAudioSeekError(mod.RequestRulerSeek(v.source, mapped, false, current))
 	}
-	return localizeAudioSeekError(mod.RequestPreviewStreamSeek(v.source, frame))
+	if private {
+		return localizeAudioSeekError(mod.RequestPreparedSeek(a.prepared, a.session, frame, current))
+	}
+	return localizeAudioSeekError(mod.RequestRulerSeek(v.source, frame, true, current))
 }
 
 // seekRuler changes only an already-playing preview, independently of document selection and loop handles.

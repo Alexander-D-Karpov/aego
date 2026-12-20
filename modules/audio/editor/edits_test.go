@@ -10,6 +10,7 @@ import (
 	"aego/audio/edit/codecsource"
 	"aego/core/ids"
 	"aego/editor/core/assetops"
+	"aego/format/aetext"
 	"bytes"
 	"crypto/sha256"
 	"math"
@@ -192,6 +193,9 @@ func TestAuditionSelectionComparesEditedPCM(t *testing.T) {
 		if j.Rev() != rev {
 			t.Fatal("preview created a history entry")
 		}
+		if err := f.module.SetPreviewPaused(true); err != nil || !p.activeEdit.live() {
+			t.Fatal("paused preview lost ownership", err)
+		}
 		p.closeWorkingAudio(f.ed.Docs, f.doc.ID)
 		if p.activeEdit != nil || f.module.PreviewClip() == v.ID {
 			t.Fatal("closing the view left its preview running")
@@ -217,7 +221,7 @@ func TestGloriousMorningRealLoopSeamAndReopen(t *testing.T) {
 		t.Fatal(v.Rate, v.Frames)
 	}
 	p.clip.bindWaveSource(f.ed.Docs, c)
-	p.clip.selectAnchor, p.clip.selectEnd = 99*44100, 101*44100
+	p.clip.selectAnchor, p.clip.selectEnd = 100*44100, 102*44100
 	if err := p.editSelection(f.ed, v, "loop", 0); err != nil {
 		t.Fatal(err)
 	}
@@ -249,6 +253,44 @@ func TestGloriousMorningRealLoopSeamAndReopen(t *testing.T) {
 		t.Log("rendered loop side", at, peak)
 	}
 	f.checkFiles(t, f.source, f.meta)
+	if err = p.editSelection(f.ed, v, "fade_in", 0); err != nil {
+		t.Fatal(err)
+	}
+	faded := bytes.Clone(j.Bytes())
+	if !j.Undo() || !bytes.Equal(raw, j.Bytes()) || !j.Redo() || !bytes.Equal(faded, j.Bytes()) {
+		t.Fatal("fade history")
+	}
+	if err = p.editSelection(f.ed, v, "beat", 0); err != nil {
+		t.Fatal(err)
+	}
+	meta, err := pipeline.ParseMeta(j.Bytes(), f.doc.Metadata.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	changes := meta.Settings.Clone()
+	changes["bus"] = aetext.Ident("music")
+	p.write(f.ed, meta.Settings, changes)
+	raw = bytes.Clone(j.Bytes())
+	if err = p.auditionSelection(f.ed, v, "audition"); err != nil {
+		t.Fatal(err)
+	}
+	waitWorkingAudio(t, f)
+	window := make([]float32, len(buf)*2)
+	for at := 0; at < len(window); at += 1024 {
+		f.module.Mixer().Mix(window[at:min(at+1024, len(window))])
+	}
+	peak := func(s []float32) float64 {
+		p := 0.0
+		for _, x := range s {
+			p = max(p, math.Abs(float64(x)))
+		}
+		return p
+	}
+	lo, hi := peak(window[:4096]), peak(window[len(window)-4096:])
+	if !(lo < .05 && hi > .10) {
+		t.Fatal("wrong fade envelope", lo, hi)
+	}
+	t.Log("audition fade peaks", lo, hi)
 	batch, err := f.ed.Pipeline.SaveAudioMetadata(f.doc.Metadata.Path, sha256.Sum256(f.meta), raw, func() bool { return true })
 	if err != nil || batch == nil {
 		t.Fatal(err)
@@ -263,13 +305,47 @@ func TestGloriousMorningRealLoopSeamAndReopen(t *testing.T) {
 		t.Fatal(err)
 	}
 	d, present, err := audiosidecar.Decode(saved, v.Path)
-	if err != nil || !present || d.Loop == nil || d.Loop.Start != 99*44100 || d.Loop.End != 101*44100 {
+	if err != nil || !present || d.Loop == nil || d.Loop.Start != 100*44100 || d.Loop.End != 102*44100 {
 		t.Fatal("wrong saved loop", err)
+	}
+	if len(d.Markers) != 1 || !d.Markers[0].Beat || d.Markers[0].Frame != d.Loop.Start {
+		t.Fatal("missing beat")
+	}
+	artifact, ok := f.ed.Pipeline.PrimaryArtifact(v.ID)
+	if !ok {
+		t.Fatal("missing effective audio")
+	}
+	encoded, err := f.ed.Pipeline.Artifacts().ReadFile(artifact.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cooked, err := asset.DecodeAudio(encoded)
+	if err != nil || cooked.LoopStart != d.Loop.Start || cooked.LoopEnd != d.Loop.End || cooked.Bus != "music" {
+		t.Fatal("wrong playback metadata", err)
 	}
 	t.Logf("%s %d Hz, frames [%d, %d), source %x", v.Path, v.Rate, d.Loop.Start, d.Loop.End, sha256.Sum256(original.Data))
 	if err = f.ed.Docs.ReloadScript(f.doc.Metadata); err != nil {
 		t.Fatal(err)
 	}
+	if err = f.module.StopPreview(); err != nil {
+		t.Fatal(err)
+	}
+	f.module.Mixer().Mix(nil)
+	if err = f.ed.Docs.CloseAsset(v.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	reopened, err := f.ed.OpenAsset(v.ID)
+	if err != nil || reopened == nil || reopened == f.doc || reopened.Dirty() || !bytes.Equal(reopened.Metadata.Code.Bytes(), saved) {
+		t.Fatal("reopen", err)
+	}
+	f.doc = reopened
+	c, err = p.clip.original(f.ed.Pipeline, v.ID)
+	if err != nil || c == nil || !bytes.Equal(c.Art.Data, data) {
+		t.Fatal("recording after reopening", err)
+	}
+	v.source = c
+	p.clip.bindWaveSource(f.ed.Docs, c)
+	p.clip.selectAnchor, p.clip.selectEnd = 100*44100, 102*44100
 	if err = p.editSelection(f.ed, v, "gain", .5); err != nil {
 		t.Fatal(err)
 	}
@@ -280,6 +356,35 @@ func TestGloriousMorningRealLoopSeamAndReopen(t *testing.T) {
 	if f.module.PreviewClip() != v.ID {
 		notice, _ := f.ed.LastNotice()
 		t.Fatal("second generation failed", notice)
+	}
+	if !reopened.Metadata.Code.Undo() || reopened.Dirty() {
+		t.Fatal("second edit undo")
+	}
+	external, err := pipeline.ParseMeta(saved, reopened.Metadata.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	external.Settings["gain"] = aetext.Float64(.54321)
+	next := asset.MarshalSourceMeta(external)
+	writeExternal := func(body []byte) {
+		t.Helper()
+		if err := os.WriteFile(f.file+asset.MetaSuffix, body, 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeExternal(next)
+	reloaded, conflicts := f.ed.Docs.CheckExternalScripts()
+	if len(reloaded) != 1 || len(conflicts) != 0 || reloaded[0] != reopened.Metadata || !bytes.Equal(reopened.Metadata.Code.Bytes(), next) {
+		t.Fatal("external reload", len(reloaded), len(conflicts))
+	}
+	if err = p.editSelection(f.ed, v, "gain", .66); err != nil {
+		t.Fatal(err)
+	}
+	unsaved := bytes.Clone(reopened.Metadata.Code.Bytes())
+	writeExternal(saved)
+	reloaded, conflicts = f.ed.Docs.CheckExternalScripts()
+	if len(reloaded) != 0 || len(conflicts) != 1 || conflicts[0] != reopened.Metadata || !bytes.Equal(reopened.Metadata.Code.Bytes(), unsaved) {
+		t.Fatal("edit lost on conflict")
 	}
 	if body, err := os.ReadFile(f.file); err != nil || !bytes.Equal(body, data) {
 		t.Fatal("OGG modified", err)
