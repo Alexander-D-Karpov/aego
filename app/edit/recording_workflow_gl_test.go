@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"testing"
 	"time"
 
@@ -425,4 +426,65 @@ func TestSequenceRecordingNative(t *testing.T) {
 		t.Fatal("captions outside their cue or missing")
 	}
 	t.Logf("%d pictures, %d PCM pairs, peak %d", movie.Frames(), movie.Samples(), peak)
+
+	// Keep the same unsaved bindings and change only the answer to the operator.
+	click(i18n.Tr("editor.record.export", "Export range"))
+	for range 12 {
+		key(input.KeyTab)
+	}
+	key(input.KeyDown)
+	shot("seal-route")
+	key(input.KeyEnter)
+	if ed.SequenceCapture == nil {
+		shot("seal-failed")
+		t.Fatal("seal export did not start")
+	}
+	deadline = time.Now().Add(45 * time.Second)
+	for ed.SequenceCapture != nil {
+		if time.Now().After(deadline) {
+			t.Fatal("seal export never completed")
+		}
+		step()
+	}
+	step()
+	after, err := filepath.Glob(filepath.Join(dir, capture.Dir, "sequence-*.mkv"))
+	if err != nil || len(after) != 2 {
+		shot("seal-failed")
+		t.Fatal(after, err)
+	}
+	if after[0] != paths[0] {
+		after[0], after[1] = after[1], after[0]
+	}
+	original, err := os.ReadFile(after[0])
+	if err != nil || !bytes.Equal(original, data) {
+		t.Fatal("replaced previous recording", err)
+	}
+	sealed, err := os.ReadFile(after[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out != "" {
+		if err = os.WriteFile(filepath.Join(out, "sealed.mkv"), sealed, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	other, err := matroska.Open(bytes.NewReader(sealed), int64(len(sealed)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if other.Frames() != movie.Frames() || other.Samples() != movie.Samples() || other.Duration() != movie.Duration() {
+		t.Fatal("different timebase or extent")
+	}
+	last, err := other.Decode(other.FrameAt(other.Duration() - 1))
+	if err != nil || green(last, 300, 132) > 155 {
+		t.Fatal("second route opened door", err)
+	}
+	replay := make([]int16, len(pcm))
+	if _, err = other.ReadPCM(replay, 3*48000); err != nil || !slices.Equal(replay, pcm) {
+		t.Fatal("archive track was lost or played twice", err)
+	}
+	if !bytes.Equal(before, ed.Doc().PreviewBytes()) || tab.Dirty() || ed.Docs.InPlay() {
+		t.Fatal("seal mutated source or started Play")
+	}
+	t.Logf("last frame green at the door, open=%d seal=%d", green(end, 300, 132), green(last, 300, 132))
 }

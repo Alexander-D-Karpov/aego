@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { PNG } from "pngjs";
 
-function media(file, sound) {
+function media(file, sound, muted = false) {
     const probe = JSON.parse(execFileSync("ffprobe", ["-v","error","-count_frames","-show_streams","-of","json",file]));
     const v = probe.streams.find(s => s.codec_type === "video");
     const a = probe.streams.find(s => s.codec_type === "audio");
@@ -21,7 +21,9 @@ function media(file, sound) {
     if (a) {
         const pcm = execFileSync("ffmpeg",["-v","error","-nostdin","-i",file,"-map","0:a:0","-f","s16le","-"],{maxBuffer:16000000});
         for (let i=0;i<pcm.length;i+=2) peak=Math.max(peak,Math.abs(pcm.readInt16LE(i)));
-        assert.ok(peak>=30,"game mix is silent");
+        assert.ok(pcm.length>=4096,"missing audio packets");
+        if (muted) assert.ok(peak<=3,"muted mix leaked into the recording, peak "+peak);
+        else assert.ok(peak>=30,"game mix is silent");
     }
     return {codec:v.codec_name,frames:+v.nb_read_frames,audio:a?.codec_name,peak};
 }
@@ -30,16 +32,27 @@ export async function recording(page, id, results) {
     const btn = key => page.locator("#record-"+key);
     const click = async key => btn(key).click({timeout:12000});
     const report = () => page.evaluate(()=>aegoRecording.status());
-    const download = async extension => {
-        const file = path.join(results,id+"."+extension);
+    const download = async (extension, suffix="") => {
+        const file = path.join(results,id+suffix+"."+extension);
         const [d] = await Promise.all([page.waitForEvent("download",{timeout:12000}),click("download")]);
         await d.saveAs(file);
         assert.equal(path.extname(d.suggestedFilename()),"."+extension);
         return file;
     };
+    const icon = async key => {
+        const shape = btn(key).locator("svg:visible path");
+        assert.equal(await shape.count(),1,key+" icon");
+        return shape.evaluate(p=>{
+            const {width,height}=p.getBBox();
+            if (width<6 || height<6) throw Error("empty button path");
+            return p.getAttribute("d");
+        });
+    };
     await click("panel");
+    const shapes = [await icon("panel"),await icon("shot"),await icon("start")];
     await click("shot");
     await btn("download").waitFor({timeout:12000});
+    shapes.push(await icon("download"));
     const png = PNG.sync.read(fs.readFileSync(await download("png")));
     assert.ok(png.width>100 && png.height>100 && png.data.some((v,i)=>i%4!==3&&v>145));
     if (await page.evaluate(()=>aegoAudioMute())) await page.locator("#mute").click();
@@ -48,7 +61,11 @@ export async function recording(page, id, results) {
     await click("start");
     assert.ok((await report()).active,await btn("status").textContent());
     await page.waitForFunction(()=>aegoRecording.status().frames>=3,null,{timeout:12000});
+    shapes.push(await icon("pause"),await icon("cancel"),await icon("stop"));
     await click("pause");
+    shapes.push(await icon("pause"));
+    assert.equal(new Set(shapes).size,8);
+    await page.screenshot({path:path.join(results,id+"-paused.png")});
     const paused=await report();
     assert.equal(paused.paused,true);
     await page.waitForTimeout(400);
@@ -72,6 +89,52 @@ export async function recording(page, id, results) {
     assert.equal((await report()).active,false);
     assert.equal(await btn("download").getAttribute("download")!==null,true);
     assert.equal((await report()).ready,true);
+    const waitForEnd = async () => {
+        await page.waitForFunction(()=>!aegoRecording.status().active,null,{timeout:15000});
+        const final = await report();
+        assert.ok(final.ready && final.bytes>0,await btn("status").textContent());
+        return final;
+    };
+    const begin = async () => {
+        await click("start");
+        assert.ok((await report()).active,await btn("status").textContent());
+        await page.waitForFunction(()=>aegoRecording.status().frames>=5,null,{timeout:12000});
+    };
+    await begin();
+    // Check the host's visibility policy separately from browser tab scheduling.
+    const visibility = hidden => page.evaluate(value=>{
+        if (value) Object.defineProperty(document,"hidden",{value:true,configurable:true});
+        else delete document.hidden;
+        document.dispatchEvent(new Event("visibilitychange"));
+    },hidden);
+    await visibility(true);
+    const held = await report();
+    assert.equal(held.paused,true);
+    await page.waitForTimeout(400);
+    assert.equal((await report()).seconds,held.seconds);
+    await visibility(false);
+    await page.waitForFunction(n=>!aegoRecording.status().paused&&aegoRecording.status().frames>=n+6,held.frames,{timeout:15000});
+    await page.waitForTimeout(500);
+    await click("stop");
+    const silent = await waitForEnd();
+    assert.equal(silent.audio,false);
+    const videoOnly = media(await download("webm","-silent"),false);
+
+    await click("sound");
+    await page.locator("#mute").click();
+    await page.waitForFunction(()=>aegoAudioMute()===true);
+    await page.waitForTimeout(450);
+    await begin();
+    await page.waitForTimeout(800);
+    await click("stop");
+    const muted = await waitForEnd();
+    assert.equal(muted.audio,true);
+    const mutedMix = media(await download("webm","-muted"),true,true);
+    await page.locator("#mute").click();
+    const previous=await btn("download").getAttribute("href");
+    await page.evaluate(()=>{ aegoRecording.start({audio:false}); aegoRecording.stop(); aegoRecording.cancel(); });
+    assert.equal((await report()).active,false);
+    assert.equal(await btn("download").getAttribute("href"),previous);
     await click("panel");
-    console.log(JSON.stringify({recording:id,stats,details}));
+    console.log(JSON.stringify({recording:id,stats,details,videoOnly,mutedMix,icons:shapes.length,visibility:"synthetic"}));
 }

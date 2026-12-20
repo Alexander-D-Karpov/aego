@@ -25,6 +25,21 @@ Open both relays and choose **Open**. From 2.5 to 5.5 seconds the station camera
 
 Double-click `assets/archive.en.mkv` or `assets/archive.ru.mkv` to step through the 72 frames or change the poster. In `airlock.aesequence`, **Security** targets the **Feed** image on the receiver. **Log** uses the same interval. Both clips use original artwork generated in Go and the matching storm take from `assets/voice`. They share this example’s license. Run `go run ./tools/mediaprobe/archive` from the repository root to rebuild both files.
 
+## Export the airlock shot
+
+Open `scenes/main.aescene`, stop Play, then open `assets/airlock.aesequence`. Choose **Export range**. For a quick test enter `480x270` and `4` FPS. Keep **Sequence shots**, captions and audio enabled. Leave HUD excluded.
+
+| Role | Scene path |
+| --- | --- |
+| Handle | `/Airlock/Handle` |
+| Operator | `/Airlock/Operator` |
+| Bridge | `/Airlock` |
+| HUD | `/Receiver` |
+
+For **question** choose `open`. Include the prepared request **enter**, enter `7` for **coins** and `0` for **rewardCount**. Under **Enable node** set **gateOpen** to `!/Airlock/Door`. Leave the other initial values and node conditions empty. Click **Apply**. Watch the lever tilt, then look for the station footage and the bright opening at the end. Change **question** to `seal` and export again. The door stays closed. A missing answer stops export before it creates a file.
+
+The project enables recording in **Project Settings → Window**. In the web build, open the camera button and click **Record**. Use **Finish**, then **Save WEBM** to download. On desktop, run the exported executable with `--record airlock.mkv --record-seconds 30` to record 30 seconds of live gameplay. Use a fresh filename each time.
+
 ## Set the reading pace
 
 While a line appears, **Show full line** reveals the rest immediately. A separate **Continue** command advances the conversation. **Manual** switches to **Auto**, which advances finished lines and always stops at a choice. Opening **Log** blocks automatic continuation until the dialog closes.
@@ -75,6 +90,21 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 Включите оба ретранслятора и выберите «Открыть». С 2,5 до 5,5 секунды на записи видна солнечная вспышка. По очереди гаснут две группы огней. Мира объясняет причину аварии на выбранном языке. К началу записи шлюз уже разблокирован. При пропуске награда сохраняется.
 
 Дважды щёлкните по `assets/archive.ru.mkv` или `assets/archive.en.mkv`, чтобы пролистать 72 кадра или выбрать афишу. В `airlock.aesequence` дорожка **Security** выводит видео на элемент **Feed** приёмника. У дорожки титров **Log** те же границы. Рисунок создан программно на Go. В звуковую дорожку вошла соответствующая реплика из `assets/voice`. Лицензия примера распространяется на обе записи. Команда `go run ./tools/mediaprobe/archive` из корня репозитория пересоберёт оба файла.
+
+## Экспорт сцены шлюза
+
+Откройте `scenes/main.aescene`, остановите игру и откройте `assets/airlock.aesequence`. Выберите **Экспорт диапазона**. Для быстрой проверки задайте `480x270` и `4` кадра в секунду. Оставьте режим **Кадры последовательности**, звук и субтитры включёнными. Оставьте HUD выключенным.
+
+| Роль | Путь к узлу |
+| --- | --- |
+| Handle | `/Airlock/Handle` |
+| Operator | `/Airlock/Operator` |
+| Bridge | `/Airlock` |
+| HUD | `/Receiver` |
+
+Для **question** выберите `open`. Включите подготовленный запрос **enter**. Укажите начальные значения `7` для **coins** и `0` для **rewardCount**. В группе **Включить узел** укажите для **gateOpen** путь `!/Airlock/Door`. Остальные начальные значения и условия видимости оставьте пустыми. Нажмите **Применить**. Рычаг повернётся, появится запись с камеры, а в конце станет виден освещённый проём. Повторите с ответом `seal`. Дверь останется закрытой. Без ответа экспорт остановится до создания файла.
+
+В примере разрешена запись в настройках окна проекта. В браузере нажмите на значок камеры, затем **Записать**. Выберите **Завершить** и **Сохранить WEBM**. На компьютере запустите собранную игру с аргументами `--record airlock.mkv --record-seconds 30`, чтобы записать 30 секунд игры. Каждый раз указывайте новое имя файла.
 
 ## Настройка чтения
 
