@@ -119,9 +119,9 @@ func scalar(v aetext.Value) bool {
 
 func roleKind(track string) string {
 	switch track {
-	case "camera":
-		return "camera"
-	case "pose", "property", "animation":
+	case "shot":
+		return "shot"
+	case "pose", "property", "animClip":
 		return "actor"
 	case "sound", "music":
 		return "bus"
@@ -160,7 +160,7 @@ func Compile(s Score) (*Program, error) {
 			return nil, err
 		}
 		switch r.Kind {
-		case "actor", "camera", "screen", "bus", "output", "sequence":
+		case "actor", "shot", "screen", "bus", "output", "sequence":
 		default:
 			return nil, fmt.Errorf("sequence: unsupported role %q", r.Kind)
 		}
@@ -222,7 +222,7 @@ func Compile(s Score) (*Program, error) {
 				if c.Key == "" {
 					return nil, fmt.Errorf("caption %q needs a translation key", c.ID)
 				}
-			case "animation", "sound", "voice", "music", "video", "nested", "dialogue":
+			case "animClip", "sound", "voice", "music", "video", "nested", "dialogue":
 				if c.Asset.IsZero() {
 					return nil, fmt.Errorf("clip %q needs an asset", c.ID)
 				}

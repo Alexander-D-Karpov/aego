@@ -55,7 +55,7 @@ func (a *App) reviewWorkingScreens(ready func(map[string]bool)) {
 	var revs []uint64
 	var names []string
 	for _, d := range docs.AssetDocuments() {
-		if (d.Kind == asset.ArtDialogue || d.Kind == asset.ArtUIDocument || d.Kind == asset.ArtLocales) && d.Source != nil && d.Source.Dirty() {
+		if (d.Kind == asset.ArtDialogue || d.Kind == asset.ArtSequence || d.Kind == asset.ArtUIDocument || d.Kind == asset.ArtLocales) && d.Source != nil && d.Source.Dirty() {
 			dirty = append(dirty, d)
 			revs = append(revs, d.Source.Code.Rev())
 			names = append(names, d.Path)

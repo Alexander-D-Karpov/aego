@@ -36,13 +36,14 @@ type Module struct {
 func New() *Module { return &Module{} }
 
 func (*Module) Info() module.Info {
-	return module.Info{ID: ID, Version: engine.Version, Builtin: true, Requires: []string{"script"}, DisplayName: "Dialogue", DocsIcon: "panel.game", DocsOrder: 47, Codes: []string{asset.CodeDialogue}}
+	return module.Info{ID: ID, Version: engine.Version, Builtin: true, Requires: []string{"script"}, DisplayName: "Dialogue", DocsIcon: "panel.game", DocsOrder: 47, Codes: []string{asset.CodeDialogue, asset.CodeSequence}}
 }
 
 func (m *Module) Register(r *module.Registry) error {
 	registerDocs(r)
 	readingSettings(r)
 	r.Validator(string(asset.ArtDialogue), validate)
+	r.Validator(string(asset.ArtSequence), validateSequence)
 	m.change = r.ScriptEvent(scriptevents.Event{Name: "OnDialogue", Params: []abi.TypeRef{abi.T(abi.Int), abi.T(abi.Int), abi.T(abi.String), abi.T(abi.String)}, Names: []string{"run", "token", "phase", "point"}, Doc: "OnDialogue receives the current presentation token, phase and graph node ID on the owner."})
 	m.command = r.ScriptEvent(scriptevents.Event{Name: "OnDialogueCommand", Params: []abi.TypeRef{abi.T(abi.Int), abi.T(abi.Int), abi.T(abi.String), abi.T(abi.String)}, Names: []string{"run", "token", "command", "argument"}, Doc: "OnDialogueCommand requests a named operation. Confirm it with dialogue.Resolve on this owner."})
 	r.SaveSection(ID, saveSection{})

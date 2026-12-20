@@ -14,7 +14,7 @@ type sourceUndo struct{ path, version string }
 
 func (b *Bridge) interfaceTarget(rel string) (documentTarget, error) {
 	t := documentTarget{path: rel}
-	if b.ctx.Docs == nil || (path.Ext(rel) != ".aeui" && path.Ext(rel) != ".aeloc" && path.Ext(rel) != ".aedialogue") {
+	if b.ctx.Docs == nil || (path.Ext(rel) != ".aeui" && path.Ext(rel) != ".aeloc" && path.Ext(rel) != ".aedialogue" && path.Ext(rel) != ".aesequence") {
 		return t, fmt.Errorf("invalid interface document %s", rel)
 	}
 	for _, d := range b.ctx.Docs.AssetDocuments() {

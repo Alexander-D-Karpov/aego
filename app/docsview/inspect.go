@@ -83,6 +83,8 @@ func (a *App) inspectTry(component string, fields, dependencies []string) (*Insp
 			_, resolved = a.loader.FontData(id)
 		case asset.ArtLocales:
 			_, resolved = a.loader.LocaleData(id)
+		case asset.ArtSequence:
+			_, resolved = a.loader.Sequence(id)
 		case asset.ArtDialogue:
 			_, resolved = a.loader.Dialogue(id)
 		case asset.ArtUIDocument:

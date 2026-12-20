@@ -66,6 +66,8 @@ func dynFor(r *Registry, rt reflect.Type) (dyn, error) {
 		return dynOf[asset.Ref[asset.Mesh]](r)
 	case tMaterial:
 		return dynOf[asset.Ref[asset.Material]](r)
+	case tSequence:
+		return dynOf[asset.Ref[asset.Sequence]](r)
 	case tDialogue:
 		return dynOf[asset.Ref[asset.Dialogue]](r)
 	case tShader:

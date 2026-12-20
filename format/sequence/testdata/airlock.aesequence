@@ -1,9 +1,9 @@
 sequence version=1 {
   duration=564480000 fps=60
   role id="Mira" {kind="actor"}
-  role id="Bridge" {kind="camera"}
+  role id="Bridge" {kind="shot"}
   role id="HUD" {kind="screen"}
-  track id="Cut" {kind="camera" role="Bridge" property="active"
+  track id="Cut" {kind="shot" role="Bridge" property="active"
     clip id="Station" {start=0 end=176400000}
     clip id="Archive" {start=176400000 end=388080000}
     clip id="Platform" {start=388080000 end=564480000}
@@ -14,7 +14,7 @@ sequence version=1 {
       key {at=105840000 value=90}
     }
   }
-  track id="Face" {kind="animation" role="Mira" property="expression"
+  track id="Face" {kind="animClip" role="Mira" property="expression"
     clip id="Smile" {start=35280000 end=141120000 asset=asset("15d10000000000000000000000000005")}
   }
   track id="Log" {kind="subtitle" role="HUD" property="caption"

@@ -380,6 +380,7 @@ func (r sources) TileSet(id ids.AssetID) ([]byte, bool) {
 func (r sources) FontData(id ids.AssetID) ([]byte, bool) { return r.prepared(id, asset.ArtFont) }
 
 func (r sources) Dialogue(id ids.AssetID) ([]byte, bool) { return r.prepared(id, asset.ArtDialogue) }
+func (r sources) Sequence(id ids.AssetID) ([]byte, bool) { return r.prepared(id, asset.ArtSequence) }
 func (r sources) UIDocument(id ids.AssetID) ([]byte, bool) {
 	return r.prepared(id, asset.ArtUIDocument)
 }

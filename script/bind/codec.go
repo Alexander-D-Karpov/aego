@@ -33,6 +33,7 @@ var (
 	tPrefab   = reflect.TypeFor[asset.Ref[asset.Prefab]]()
 	tMesh     = reflect.TypeFor[asset.Ref[asset.Mesh]]()
 	tMaterial = reflect.TypeFor[asset.Ref[asset.Material]]()
+	tSequence = reflect.TypeFor[asset.Ref[asset.Sequence]]()
 	tDialogue = reflect.TypeFor[asset.Ref[asset.Dialogue]]()
 	tShader   = reflect.TypeFor[asset.Ref[asset.Shader]]()
 	tCurve    = reflect.TypeFor[Curve]()

@@ -39,7 +39,7 @@ func TestTrackCompositionAndImport(t *testing.T) {
 		pose := float32(-1)
 		for _, v := range dst {
 			switch v.Kind {
-			case "camera":
+			case "shot":
 				camera = v.Clip
 			case "pose":
 				pose = v.Value
@@ -181,11 +181,11 @@ func TestRestoreRejectsIncompatibleCursor(t *testing.T) {
 func BenchmarkSparseSequence(b *testing.B) {
 	const count = 10_000
 	const duration = 30 * 60 * sec
-	t := Track{ID: "cut", Kind: "camera", Role: "cam", Property: "active"}
+	t := Track{ID: "cut", Kind: "shot", Role: "cam", Property: "active"}
 	for i := range media.Tick(count) {
 		t.Clips = append(t.Clips, Clip{ID: fmt.Sprint("c", i), Window: Window{Start: i * duration / count, End: (i + 1) * duration / count, Speed: media.Rate{Num: 1, Den: 1}}})
 	}
-	p, err := Compile(Score{Duration: duration, Rate: media.Rate{Num: 24000, Den: 1001}, Iterations: 1, Roles: []Role{{ID: "cam", Kind: "camera"}}, Tracks: []Track{t}})
+	p, err := Compile(Score{Duration: duration, Rate: media.Rate{Num: 24000, Den: 1001}, Iterations: 1, Roles: []Role{{ID: "cam", Kind: "shot"}}, Tracks: []Track{t}})
 	if err != nil {
 		b.Fatal(err)
 	}

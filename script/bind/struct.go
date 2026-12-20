@@ -52,7 +52,7 @@ type leaf struct {
 	slot int
 }
 
-var assetKinds = map[reflect.Type]string{tTex: "texture", tScene: "scene", tPrefab: "prefab", tMesh: "mesh", tMaterial: "material", tShader: "shader", tDialogue: string(asset.ArtDialogue)}
+var assetKinds = map[reflect.Type]string{tTex: "texture", tScene: "scene", tPrefab: "prefab", tMesh: "mesh", tMaterial: "material", tShader: "shader", tDialogue: string(asset.ArtDialogue), tSequence: string(asset.ArtSequence)}
 
 func fieldOff(t reflect.Type, name string) uintptr {
 	f, _ := t.FieldByName(name)

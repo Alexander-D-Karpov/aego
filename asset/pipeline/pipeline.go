@@ -833,6 +833,8 @@ func artifactExt(kind asset.ArtifactKind) string {
 		return ".aefn"
 	case asset.ArtLocales:
 		return ".aelob"
+	case asset.ArtSequence:
+		return ".aesequenceb"
 	case asset.ArtDialogue:
 		return ".aedialogueb"
 	case asset.ArtUIDocument:

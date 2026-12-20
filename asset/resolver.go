@@ -9,6 +9,7 @@ import (
 
 const CodeGameDocument = "GUI001"
 const CodeDialogue = "DLG001"
+const CodeSequence = "SEQ001"
 
 type ArtifactKind string
 
@@ -32,6 +33,7 @@ const (
 	ArtTileSet       ArtifactKind = "tileset"
 	ArtLocales       ArtifactKind = "locales"
 	ArtDialogue      ArtifactKind = "dialogue"
+	ArtSequence      ArtifactKind = "sequence"
 	ArtUIDocument    ArtifactKind = "uidoc"
 	ArtFont          ArtifactKind = "font"
 	ArtStamp         ArtifactKind = "stamp"
