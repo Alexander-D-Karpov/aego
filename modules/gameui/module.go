@@ -83,8 +83,10 @@ func (m *Module) Shutdown() { m.settings = nil }
 
 func New() *Module { return &Module{action: scriptevents.NoEvent} }
 
+func (*Module) IconDir() string { return "modules/gameui/res/icons/src" }
+
 func (*Module) Info() module.Info {
-	return module.Info{ID: ID, Version: engine.Version, Builtin: true, Requires: []string{"input", "script"}, DisplayName: "Game UI", DocsIcon: "panel.game", DocsOrder: 46, Codes: []string{CodeDocument}}
+	return module.Info{ID: ID, Version: engine.Version, Builtin: true, Requires: []string{"input", "script"}, DisplayName: "Game UI", DocsIcon: "cat.gameui", DocsOrder: 46, Codes: []string{CodeDocument}}
 }
 
 func (m *Module) Register(r *module.Registry) error {
@@ -95,7 +97,7 @@ func (m *Module) Register(r *module.Registry) error {
 		schema.FieldDoc("order", "Larger values draw in front and receive input first."),
 		schema.FieldDoc("visible", "Open the screen while this node is enabled."),
 		schema.FieldDoc("scale", "Multiplier on the fitted logical screen size."),
-	).Category("Game UI").Display("UI Root").Default(DefaultRoot).Icon("panel.game").NodeIcon(25).CheckEdit((*UIRoot).validate).Validate(validateRoot).Template("UI Root", nil)
+	).Category("Game UI").Display("UI Root").Default(DefaultRoot).Icon("gameui.root").NodeIcon(25).CheckEdit((*UIRoot).validate).Validate(validateRoot).Template("UI Root", nil)
 	root.Proc0("Open", func(_ *bind.Ctx, c *UIRoot) { c.Visible = true }, bind.Doc("Open shows the document on the next UI update."))
 	root.Proc0("Close", func(_ *bind.Ctx, c *UIRoot) { c.Visible = false }, bind.Doc("Close hides the screen and releases its focus."))
 	if err := root.Err(); err != nil {

@@ -3,7 +3,9 @@ package integration
 import (
 	"testing"
 
+	"aego/editor/core/iconuse"
 	"aego/engine/res"
+	"aego/format/uidoc"
 	"aego/gpu/null"
 	"aego/render/icons"
 	"aego/render/texture"
@@ -20,7 +22,7 @@ func TestEmbeddedIconAtlasLoads(t *testing.T) {
 	if err != nil {
 		t.Fatalf("embedded icon atlas failed to load: %v", err)
 	}
-	for _, id := range []string{
+	required := []string{
 		"tool.select", "tool.move", "tool.rotate", "tool.scale",
 		"view.grid", "view.snap", "view.zoom",
 		"play.start", "play.pause", "play.step", "play.stop",
@@ -28,7 +30,12 @@ func TestEmbeddedIconAtlasLoads(t *testing.T) {
 		"cat.render2d", "render2d.point_light", "render2d.spot_light", "render2d.directional_light", "render2d.sprite_light", "render2d.normals", "render2d.shadow_view",
 		"animation.player", "animation.animator", "particles.system", "cat.scripts", "comp.script", "file.export",
 		"ui.search", "ui.more", "build.ok", "build.busy", "build.error",
-	} {
+		"cat.gameui", "gameui.root", "file.screen", "file.family", "file.locales",
+	}
+	for _, k := range uidoc.Palette() {
+		required = append(required, iconuse.Control(k.Name))
+	}
+	for _, id := range required {
 		if !set.Has(id) {
 			t.Fatalf("icon %q missing from the embedded atlas", id)
 		}
@@ -48,6 +55,7 @@ func TestLightingAndAnimationUseDistinctEmbeddedIcons(t *testing.T) {
 		"animation.AnimationPlayer":  "animation.player",
 		"animation.Animator":         "animation.animator",
 		"particles.ParticleSystem2D": "particles.system",
+		"gameui.UIRoot":              "gameui.root",
 	}
 	for name, icon := range wantComponents {
 		td, ok := types.Schema().ByName(name)
@@ -60,6 +68,7 @@ func TestLightingAndAnimationUseDistinctEmbeddedIcons(t *testing.T) {
 		"render2d.spot-light":        "render2d.spot_light",
 		"render2d.directional-light": "render2d.directional_light",
 		"render2d.sprite-light":      "render2d.sprite_light",
+		"gameui.ui root":             "gameui.root",
 	}
 	for _, tpl := range templates {
 		if want, ok := wantTemplates[tpl.ID]; ok {

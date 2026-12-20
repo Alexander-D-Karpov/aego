@@ -1,7 +1,7 @@
 ---
 id: game-screens
 title: Игровые экраны и действия кнопок
-icon: panel.game
+icon: file.screen
 group: gameplay
 order: 46
 ---

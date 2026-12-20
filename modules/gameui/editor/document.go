@@ -57,7 +57,7 @@ func Hook(r *ext.Registry) error {
 		installProbe(ed, views)
 	}
 	return r.DocumentHandler(document.Handler{
-		ID: handlerID, Name: i18n.T("editor.gameui.screen", "Game screen"), Icon: "panel.game", Kinds: []asset.ArtifactKind{asset.ArtUIDocument}, Extensions: []string{".aeui"},
+		ID: handlerID, Name: i18n.T("editor.gameui.screen", "Game screen"), Icon: "file.screen", Kinds: []asset.ArtifactKind{asset.ArtUIDocument}, Extensions: []string{".aeui"},
 		Capabilities: document.View | document.EditSource | document.EditMetadata | document.Preview | document.RevealSource, TextSource: true,
 		Open: func(d *document.AssetDocument) error {
 			if d.Source == nil {

@@ -2596,6 +2596,9 @@ messages version=1 lang=ru {
   msg "editor.category.gameplay" {
     text="Геймплей"
   }
+  msg "editor.category.gameui" {
+    text="Игровой интерфейс"
+  }
   msg "editor.category.input" {
     text="Ввод"
   }

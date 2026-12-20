@@ -8,6 +8,7 @@ import (
 	"aego/core/ids"
 	"aego/core/mathx"
 	"aego/editor/core/context"
+	"aego/editor/core/iconuse"
 	"aego/engine/i18n"
 	"aego/format/aetext"
 	"aego/format/uidoc"
@@ -93,10 +94,20 @@ func (v *screenView) tree(ui *core.Context, r mathx.Rect) {
 		if !e.Visible {
 			label = "— " + label
 		}
-		ev := widgets.TreeRowRect(ui, ui.ID(p.Key.String()), row, widgets.TreeRow{
-			Label: label, Depth: v.depth[index], HasChildren: len(e.Children) > 0 || !e.Include.IsZero(), Open: !v.folded[p.Key],
-			Selected: local && v.selectedID(e.ID), Dim: !local || !e.Visible, Guides: true, Marker: v.issue(e) != "",
+		icon := iconuse.Control(e.Kind)
+		if v.issue(e) != "" {
+			icon = "status.warning"
+		}
+		id := ui.ID(p.Key.String())
+		width := row.W - float32(v.depth[index]+1)*ui.Theme.Indent - 26
+		short := widgets.Elide(ui, label, max(0, width))
+		ev := widgets.TreeRowRect(ui, id, row, widgets.TreeRow{
+			Label: short, Depth: v.depth[index], HasChildren: len(e.Children) > 0 || !e.Include.IsZero(), Open: !v.folded[p.Key],
+			Selected: local && v.selectedID(e.ID), Dim: !local || !e.Visible, Guides: true, Icon: icon,
 		})
+		if short != label {
+			widgets.Tooltip(ui, id, label)
+		}
 		if ev.Toggled {
 			v.folded[p.Key] = !v.folded[p.Key]
 		} else if ev.Pressed && local {
@@ -137,7 +148,13 @@ func (v *screenView) tree(ui *core.Context, r mathx.Rect) {
 		if ui.MouseOver(id, row) {
 			ui.Rect(row, ui.Theme.Border)
 		}
-		ui.TextIn(row, "+ "+kind, ui.Theme.Text, core.AlignLeft)
+		label := row
+		if icon := iconuse.Control(kind); widgets.HasIcon(ui, icon) {
+			widgets.IconAt(ui, mathx.Rect{X: row.X + 2, Y: row.Y + (row.H-16)/2, W: 16, H: 16}, icon, ui.Theme.TextDim)
+			label.X += 22
+			label.W = max(0, label.W-22)
+		}
+		ui.TextIn(label, kind, ui.Theme.Text, core.AlignLeft)
 		if ui.Pressed(id, row) {
 			ui.CaptureMouse(id)
 			v.chosenKind = kind

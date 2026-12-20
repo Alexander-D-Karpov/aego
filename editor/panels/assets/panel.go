@@ -26,6 +26,7 @@ import (
 	"aego/editor/core/workspace"
 	"aego/platform/input"
 	"aego/project"
+	"aego/render/texture"
 	"aego/schema"
 	"aego/ui/core"
 	"aego/ui/dnd"
@@ -621,7 +622,10 @@ func (p *Panel) drawGrid(r mathx.Rect) {
 		for c := 0; c < cols; c++ {
 			idx := row*cols + c - len(p.subdirs)
 			if idx >= 0 && idx < len(p.view) {
-				p.d.Thumbs.Prefetch(p.items[p.view[idx]])
+				item := p.items[p.view[idx]]
+				if !p.useDocumentIcon(item.Kind) {
+					p.d.Thumbs.Prefetch(item)
+				}
 			}
 		}
 	}
@@ -728,7 +732,11 @@ func (p *Panel) assetTile(a *pipeline.AssetInfo, r mathx.Rect) {
 	case cell:
 		ui.RoundRect(r, th.Radius.Field, th.CardBg)
 	}
-	reg, ok := p.d.Thumbs.Get(*a)
+	var reg texture.Region
+	var ok bool
+	if !p.useDocumentIcon(a.Kind) {
+		reg, ok = p.d.Thumbs.Get(*a)
+	}
 	if ok && ui.Hot() == id {
 		if frame, found := p.d.Thumbs.HoverFrame(a.ID, p.now); found {
 			if pic, ready := p.d.Thumbs.ByID(frame); ready {

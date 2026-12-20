@@ -2702,6 +2702,9 @@ messages version=1 lang=en {
   msg "editor.category.gameplay" {
     text="Gameplay"
   }
+  msg "editor.category.gameui" {
+    text="Game UI"
+  }
   msg "editor.category.input" {
     text="Input"
   }
@@ -3740,65 +3743,23 @@ messages version=1 lang=en {
   msg "editor.gameui.align" {
     text="Align"
   }
+  msg "editor.gameui.align_end" {
+    text="End"
+  }
+  msg "editor.gameui.align_middle" {
+    text="Center"
+  }
+  msg "editor.gameui.align_spacing" {
+    text="Space"
+  }
+  msg "editor.gameui.align_start" {
+    text="Start"
+  }
   msg "editor.gameui.all_keys" {
     text="All keys"
   }
   msg "editor.gameui.anchors" {
     text="Anchors"
-  }
-  msg "editor.gameui.pin_nw" {
-    text="Top left"
-  }
-  msg "editor.gameui.pin_n" {
-    text="Top center"
-  }
-  msg "editor.gameui.pin_ne" {
-    text="Top right"
-  }
-  msg "editor.gameui.pin_w" {
-    text="Middle left"
-  }
-  msg "editor.gameui.pin_middle" {
-    text="Center"
-  }
-  msg "editor.gameui.pin_e" {
-    text="Middle right"
-  }
-  msg "editor.gameui.pin_sw" {
-    text="Bottom left"
-  }
-  msg "editor.gameui.pin_s" {
-    text="Bottom center"
-  }
-  msg "editor.gameui.pin_se" {
-    text="Bottom right"
-  }
-  msg "editor.gameui.pin_wide" {
-    text="Stretch horizontally"
-  }
-  msg "editor.gameui.pin_tall" {
-    text="Stretch vertically"
-  }
-  msg "editor.gameui.pin_full" {
-    text="Stretch both ways"
-  }
-  msg "editor.gameui.align_start" {
-    text="Start"
-  }
-  msg "editor.gameui.align_middle" {
-    text="Center"
-  }
-  msg "editor.gameui.align_end" {
-    text="End"
-  }
-  msg "editor.gameui.align_spacing" {
-    text="Space"
-  }
-  msg "editor.gameui.trace_record" {
-    text="Rec"
-  }
-  msg "editor.gameui.flip_panel" {
-    text="Side"
   }
   msg "editor.gameui.append_face" {
     text="Add a fallback…"
@@ -3988,6 +3949,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.fit" {
     text="Fit"
+  }
+  msg "editor.gameui.flip_panel" {
+    text="Side"
   }
   msg "editor.gameui.flip_x" {
     text="Flip X"
@@ -4259,6 +4223,42 @@ messages version=1 lang=en {
   msg "editor.gameui.pick_neighbor" {
     text="Choose a direction, then click the destination on the canvas. The cross restores automatic navigation."
   }
+  msg "editor.gameui.pin_e" {
+    text="Middle right"
+  }
+  msg "editor.gameui.pin_full" {
+    text="Stretch both ways"
+  }
+  msg "editor.gameui.pin_middle" {
+    text="Center"
+  }
+  msg "editor.gameui.pin_n" {
+    text="Top center"
+  }
+  msg "editor.gameui.pin_ne" {
+    text="Top right"
+  }
+  msg "editor.gameui.pin_nw" {
+    text="Top left"
+  }
+  msg "editor.gameui.pin_s" {
+    text="Bottom center"
+  }
+  msg "editor.gameui.pin_se" {
+    text="Bottom right"
+  }
+  msg "editor.gameui.pin_sw" {
+    text="Bottom left"
+  }
+  msg "editor.gameui.pin_tall" {
+    text="Stretch vertically"
+  }
+  msg "editor.gameui.pin_w" {
+    text="Middle left"
+  }
+  msg "editor.gameui.pin_wide" {
+    text="Stretch horizontally"
+  }
   msg "editor.gameui.placeholder" {
     text="Placeholder"
   }
@@ -4450,6 +4450,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.trace_play" {
     text="Send input to the game and record UI events until you release input"
+  }
+  msg "editor.gameui.trace_record" {
+    text="Rec"
   }
   msg "editor.gameui.transform" {
     text="Transform"
