@@ -119,6 +119,9 @@ func decodeClipMode(id ids.AssetID, raw []byte, rate int, withProof bool) (*Clip
 }
 
 func (c *Clip) stream(loop bool) (*mix.Stream, chan struct{}, error) {
+	return c.streamAt(loop, 0)
+}
+func (c *Clip) streamAt(loop bool, start int64) (*mix.Stream, chan struct{}, error) {
 	a := c.Art
 	d, err := codec.Open(bytes.NewReader(a.Data), "")
 	if err != nil {
@@ -126,7 +129,7 @@ func (c *Clip) stream(loop bool) (*mix.Stream, chan struct{}, error) {
 	}
 	st := mix.NewStream(a.Rate, a.Channels, a.Rate)
 	cancel := make(chan struct{})
-	o := codec.StreamOptions{Loop: loop}
+	o := codec.StreamOptions{Loop: loop, StartFrame: start}
 	if a.LoopEnd > 0 && a.LoopEnd <= a.Frames && a.LoopStart < a.LoopEnd {
 		o.LoopStart, o.LoopEnd = a.LoopStart, a.LoopEnd
 	}

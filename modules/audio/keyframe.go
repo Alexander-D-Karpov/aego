@@ -10,6 +10,7 @@ import (
 var _ rewind.Keyframer = (*Service)(nil)
 
 type audioKey struct {
+	music        *musicState
 	mode         string
 	primary      int
 	cool         []coolEntry
@@ -22,7 +23,11 @@ type audioKey struct {
 }
 
 func (k *audioKey) Size() int {
-	return int(unsafe.Sizeof(*k)) + len(k.cool)*int(unsafe.Sizeof(coolEntry{})) + len(k.zones)*int(unsafe.Sizeof(zoneState{}))
+	extra := 0
+	if k.music != nil {
+		extra = int(unsafe.Sizeof(*k.music)) + len(k.music.Enabled)*int(unsafe.Sizeof(""))
+	}
+	return extra + int(unsafe.Sizeof(*k)) + len(k.cool)*int(unsafe.Sizeof(coolEntry{})) + len(k.zones)*int(unsafe.Sizeof(zoneState{}))
 }
 
 func (s *Service) Capture(reuse rewind.Key) rewind.Key {
@@ -30,6 +35,7 @@ func (s *Service) Capture(reuse rewind.Key) rewind.Key {
 	if k == nil {
 		k = &audioKey{}
 	}
+	k.music = s.musicState()
 	k.cool = append(k.cool[:0], s.cool...)
 	k.zones = append(k.zones[:0], s.zones...)
 	k.mode, k.primary = s.local.mode, s.local.primary
@@ -44,6 +50,11 @@ func (s *Service) Restore(key rewind.Key) {
 	s.pruneMix(true)
 	s.restoreRooms()
 	s.drop(true, 0)
+	if k.music != nil {
+		if err := s.restoreMusic(k.music); err != nil {
+			s.m.warnAsset(k.music.ID, err)
+		}
+	}
 	s.cool = append(s.cool[:0], k.cool...)
 	s.zones = append(s.zones[:0], k.zones...)
 	s.local = listeners{mode: k.mode, primary: k.primary}

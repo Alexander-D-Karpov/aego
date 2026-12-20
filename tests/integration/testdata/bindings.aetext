@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="4c94288b860761c75455013a6973902547c6584f176637a516f7d9894dbe6818"
+  abi="f1c965cbd84772cd4e6dec84773a5df6eaff44e7413bf3c46c83374dbbe59de3"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -61,6 +61,12 @@ manifest version=6 {
       result="float"
       names=["bus"]
       doc="BusVolume returns the session volume of a bus set by SetBusVolume; the player's settings are separate."
+    }
+    func "CancelSection" {
+      params=["int"]
+      result="bool"
+      names=["priority"]
+      doc="CancelSection retracts a pending transition of equal or lower priority before its boundary."
     }
     func "ListenLocal" {
       params=["string", "int"]
@@ -138,6 +144,12 @@ manifest version=6 {
       doc="PlayFor plays a personal cue once on the UI bus at the selected seat's notification volume."
       example="audio.PlayFor(Coin, 0)"
     }
+    func "PlayScore" {
+      params=["AssetRef<data:MusicScore>", "string", "int"]
+      result="bool"
+      names=["score", "section", "priority"]
+      doc="PlayScore starts an adaptive score or requests a section change. Empty section uses the entry. Equal or higher priority replaces a pending request."
+    }
     func "PlayWith" {
       params=["AssetRef<audio>", "struct:aego/audio.PlayOptions"]
       result="Handle<aego/audio.Sound>"
@@ -156,6 +168,12 @@ manifest version=6 {
       result="void"
       names=["bus", "volume"]
       doc="SetBusVolume sets the session volume of a bus, on top of the player's settings; it is not saved."
+    }
+    func "Stem" {
+      params=["string", "bool", "float"]
+      result="bool"
+      names=["name", "enabled", "seconds"]
+      doc="Stem fades a synchronized layer in or out without seeking the loop. Returns false if the layer or transition is unavailable."
     }
     func "StopMusic" {
       params=["float"]

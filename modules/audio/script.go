@@ -102,6 +102,28 @@ func installScript(m *bind.Module, mod *Module) {
 		}
 		return 0
 	}, bind.Doc("PlayEventAt plays an audio event at a world position."), bind.Params("event", "position"))
+	bind.Func3(m, "PlayScore", func(c *bind.Ctx, ref data.Ref[MusicScore], section string, priority int64) bool {
+		if priority < -1<<31 || priority >= 1<<31 {
+			c.Fail("music priority exceeds int32")
+			return false
+		}
+		if s := need(c); s != nil {
+			if err := s.PlayScore(ref.ID, section, int(priority)); err != nil {
+				c.Fail(err.Error())
+				return false
+			}
+			return true
+		}
+		return false
+	}, bind.Doc("PlayScore starts an adaptive score or requests a section change. Empty section uses the entry. Equal or higher priority replaces a pending request."), bind.Params("score", "section", "priority"))
+	bind.Func3(m, "Stem", func(c *bind.Ctx, name string, on bool, seconds float32) bool {
+		s := need(c)
+		return s != nil && s.Stem(name, on, seconds)
+	}, bind.Doc("Stem fades a synchronized layer in or out without seeking the loop. Returns false if the layer or transition is unavailable."), bind.Params("name", "enabled", "seconds"))
+	bind.Func1(m, "CancelSection", func(c *bind.Ctx, priority int64) bool {
+		s := need(c)
+		return priority >= -1<<31 && priority < 1<<31 && s != nil && s.CancelSection(int(priority)) == nil
+	}, bind.Doc("CancelSection retracts a pending transition of equal or lower priority before its boundary."), bind.Params("priority"))
 	bind.Func2(m, "Music", func(c *bind.Ctx, clip ClipRef, fade float32) Sound {
 		if s := need(c); s != nil {
 			return s.Music(clip.ID, fade)

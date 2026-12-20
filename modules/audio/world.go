@@ -152,6 +152,7 @@ type Service struct {
 	exits          [busCount]float32
 	roomTargets    [mix.MaxSends]float32
 	roomActive     uint64
+	score          *scorePlayer
 	music          mix.VoiceID
 	musicClip      ids.AssetID
 	inheritedMusic bool
@@ -572,6 +573,9 @@ func (s *Service) CurrentMusic() Sound {
 
 // HoldPortalMusic keeps the mixer voice and stream feeder alive while the scene detaches.
 func (s *Service) HoldPortalMusic() func(*engine.World) {
+	if s.score != nil {
+		return s.holdScore()
+	}
 	i := s.find(s.music)
 	if i < 0 || s.recs[i].stopped {
 		return nil
@@ -601,7 +605,7 @@ func (s *Service) HoldPortalMusic() func(*engine.World) {
 }
 
 func (s *Service) Music(clip ids.AssetID, fade float32) Sound {
-	if s.inheritedMusic {
+	if s.score == nil && s.inheritedMusic {
 		s.inheritedMusic = false
 		if i := s.find(s.music); i >= 0 && !s.recs[i].stopped && s.musicClip == clip {
 			return s.CurrentMusic()
@@ -616,6 +620,15 @@ func (s *Service) Music(clip ids.AssetID, fade float32) Sound {
 }
 
 func (s *Service) StopMusic(fade float32) {
+	if s.score != nil {
+		s.score.release()
+		s.score = nil
+		for i := range s.recs {
+			if s.recs[i].music {
+				s.stopRec(i, fade)
+			}
+		}
+	}
 	if i := s.find(s.music); i >= 0 {
 		s.stopRec(i, fade)
 	}
@@ -890,6 +903,7 @@ func (s *Service) applyZones() {
 }
 
 func (s *Service) update(ctx *engine.Context) {
+	s.updateScore()
 	s.pruneMix(false)
 	if t := ctx.Time; t != nil {
 		s.time += t.Span(clock.Game).Delta
@@ -996,6 +1010,10 @@ func (s *Service) onEvent(ev mix.Event) bool {
 }
 
 func (s *Service) drop(kill bool, fade float32) {
+	if s.score != nil {
+		s.score.release()
+		s.score = nil
+	}
 	mx := s.mixer()
 	recs := s.recs
 	s.recs = nil
