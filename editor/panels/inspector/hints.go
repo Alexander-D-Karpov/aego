@@ -16,9 +16,42 @@ func hintLabel(n string, i int) string {
 	return n
 }
 
+// Named choices keep the stored ID even when a project list is reordered or a dependency goes missing.
+func namedChoices(names []string, value string) ([]string, int) {
+	opts := make([]string, 1, len(names)+2)
+	opts[0] = "—"
+	cur := 0
+	for _, name := range names {
+		if name == "" {
+			continue
+		}
+		if name == value {
+			cur = len(opts)
+		}
+		opts = append(opts, name)
+	}
+	if cur == 0 && value != "" {
+		cur = len(opts)
+		opts = append(opts, value)
+	}
+	return opts, cur
+}
+
 func (p *Panel) choices(id core.ID, r mathx.Rect, fd *schema.FieldDescriptor, v *schema.Value, mixed bool) widgets.Edit {
 	src := fd.Hints.Choices
 	names := p.d.Sections.Names(src.Section, src.List)
+	if fd.Kind == schema.KindString {
+		opts, cur := namedChoices(names, v.S)
+		if widgets.Combo(p.f.UI, id, r, &cur, opts, mixed) && cur >= 0 && cur < len(opts) {
+			selected := ""
+			if cur > 0 {
+				selected = opts[cur]
+			}
+			*v = schema.String(selected)
+			return all
+		}
+		return widgets.Edit{}
+	}
 	var opts []string
 	var idx []int64
 	cur := -1

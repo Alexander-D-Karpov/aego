@@ -20,6 +20,7 @@
     "audio.AudioSource2D.Pitch",
     "audio.AudioSource2D.Pan",
     "audio.AudioSource2D.Bus",
+    "audio.AudioSource2D.Output",
     "audio.AudioSource2D.Loop",
     "audio.AudioSource2D.Spatial",
     "audio.AudioSource2D.MinDistance",
@@ -186,6 +187,27 @@
         {
           "observable": "audio.AudioSource2D.Audio.SourceBus",
           "equals": 1,
+          "tolerance": 0.004
+        }
+      ],
+      "keys": [
+        "P"
+      ]
+    },
+    {
+      "id": "route-to-project-output",
+      "field": "audio.AudioSource2D.Output",
+      "value": "small",
+      "frames": 6,
+      "expected": [
+        {
+          "observable": "audio.AudioSource2D.Output",
+          "equals": "small",
+          "changes": true
+        },
+        {
+          "observable": "audio.AudioSource2D.Audio.SourceBus",
+          "equals": 7,
           "tolerance": 0.004
         }
       ],
@@ -458,12 +480,12 @@
     "en": {
       "title": "Stereo and spatial listening bench",
       "description": "The square is the source. The blue disc is the listener. Enable sound, focus the Game View and press P to hear a quiet looping hum.",
-      "input": "A and D move the source. Try Pan, then enable Spatial and cross the blue listener. Compare the near and far distance and pan width. Select Beep and turn Loop off to hear the clip end. S stops the voice and F fades it. The Chime event has its own UI bus and volume."
+      "input": "A and D move the source. Try Pan, then enable Spatial and cross the blue listener. Compare the near and far distance and pan width. Select Beep and turn Loop off to hear the clip end. S stops the voice and F fades it. Set Output to small and press P to route the clip through a child of ambience. Clear Output to use Bus. The Chime event has its own UI bus and volume."
     },
     "ru": {
       "title": "Стенд стереофонического и пространственного звука",
       "description": "Квадрат — источник, синий круг — слушатель. Включите звук, выберите игровую область и нажмите P, чтобы услышать тихий непрерывный гул.",
-      "input": "A и D перемещают источник. Попробуйте Pan, затем включите Spatial и пройдите через слушателя. Сравните ближнюю и дальнюю границы и ширину панорамы. У Beep выключите Loop и дождитесь окончания. S останавливает звук, F плавно приглушает. Событие Chime использует свою громкость и шину UI."
+      "input": "A и D перемещают источник. Попробуйте Pan, затем включите Spatial и пройдите через слушателя. Сравните ближнюю и дальнюю границы и ширину панорамы. У Beep выключите Loop и дождитесь окончания. S останавливает звук, F плавно приглушает. Выберите small в Output и нажмите P. Звук пойдёт через дочернюю шину ambience. Очистите Output, чтобы снова использовать Bus. Событие Chime использует свою громкость и шину UI."
     }
   },
   "environments": {

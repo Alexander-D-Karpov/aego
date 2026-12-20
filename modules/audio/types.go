@@ -73,6 +73,7 @@ type Event struct {
 	Pitch       float32     `aego:"pitch,min=0.25,max=4"`
 	PitchRand   float32     `aego:"pitchRandom,min=0,max=1"`
 	Bus         Bus         `aego:"bus"`
+	Output      string      `aego:"output"`
 	Priority    int32       `aego:"priority,min=0,max=255"`
 	MaxVoices   int32       `aego:"maxVoices,min=0,max=64"`
 	Steal       Steal       `aego:"steal"`
@@ -97,6 +98,7 @@ type AudioSource2D struct {
 	Pitch       float32         `aego:"pitch,min=0.25,max=4"`
 	Pan         float32         `aego:"pan,min=-1,max=1"`
 	Bus         Bus             `aego:"bus"`
+	Output      string          `aego:"output"`
 	Loop        bool            `aego:"loop"`
 	PlayOnStart bool            `aego:"playOnStart"`
 	Spatial     bool            `aego:"spatial"`
@@ -231,7 +233,9 @@ func (m *Module) registerTypes(r *module.Registry) error {
 		schema.FieldDoc("volumeRandom", "Each play is quieter by up to this fraction."),
 		schema.FieldDoc("pitch", "Playback speed and pitch; 2 is an octave up."),
 		schema.FieldDoc("pitchRandom", "Each play changes the pitch by up to this fraction up or down."),
-		schema.FieldDoc("bus", "Mixer bus the event plays on."),
+		schema.FieldDoc("bus", "Mixer bus the event plays on. Used when Output is empty."),
+		schema.FieldDoc("output", "Project bus ID. Clear it to use Bus."),
+		schema.ChoicesFrom("output", RoutingID, "outputs"),
 		schema.FieldDoc("priority", "When the mixer runs out of voices, lower priorities are stolen first."),
 		schema.FieldDoc("maxVoices", "Most voices of this event at once in a world; 0 is unlimited."),
 		schema.FieldDoc("steal", "What happens at Max Voices: stop the oldest, stop the quietest, or skip the new play."),
@@ -256,7 +260,9 @@ func (m *Module) registerTypes(r *module.Registry) error {
 		schema.FieldDoc("volume", "Volume before the bus: 0 is silent, 1 is the clip as recorded."),
 		schema.FieldDoc("pitch", "Playback speed and pitch together: 1 is normal, 2 an octave higher and twice as fast."),
 		schema.FieldDoc("pan", "Left -1 to right 1, for a sound that is not spatial."),
-		schema.FieldDoc("bus", "Mixer bus."),
+		schema.FieldDoc("bus", "Mixer bus. Used when Output is empty."),
+		schema.FieldDoc("output", "Project bus ID. Clear it to use Bus."),
+		schema.ChoicesFrom("output", RoutingID, "outputs"),
 		schema.FieldDoc("loop", "Loops until stopped."),
 		schema.FieldDoc("playOnStart", "Plays when Play starts."),
 		schema.FieldDoc("spatial", "Fades and pans with the distance to the listener."),
@@ -299,6 +305,7 @@ func (m *Module) registerTypes(r *module.Registry) error {
 		schema.FieldDoc("edgeWidth", "Inner transition band in local units. Zero keeps the full rectangle."),
 		schema.FieldDoc("enterTime", "Seconds to enter. Zero uses Fade Time."),
 		schema.FieldDoc("exitTime", "Seconds to leave. Zero uses Fade Time."),
+		schema.ChoicesFrom("room", RoutingID, "returns"),
 		schema.FieldDoc("room", "Return bus ID of a prepared room send from Bus. Empty keeps the project mix."),
 		schema.FieldDoc("send", "Linear level sent to the selected room at full weight."),
 		schema.FieldDoc("listener", "Zero follows the primary listener. Values 1 to 4 select a local seat."),

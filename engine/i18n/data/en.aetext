@@ -3750,7 +3750,7 @@ messages version=1 lang=en {
     text="Bus"
   }
   msg "schema.audio.AudioEvent.bus.doc" {
-    text="Mixer bus the event plays on."
+    text="Mixer bus the event plays on. Used when Output is empty."
   }
   msg "schema.audio.AudioEvent.cooldown" {
     text="Cooldown"
@@ -3784,6 +3784,12 @@ messages version=1 lang=en {
   }
   msg "schema.audio.AudioEvent.minDistance.doc" {
     text="Distance in world units up to which the sound is at full volume."
+  }
+  msg "schema.audio.AudioEvent.output" {
+    text="Output"
+  }
+  msg "schema.audio.AudioEvent.output.doc" {
+    text="Project bus ID. Clear it to use Bus."
   }
   msg "schema.audio.AudioEvent.panWidth" {
     text="Pan Width"
@@ -3870,7 +3876,7 @@ messages version=1 lang=en {
     text="Bus"
   }
   msg "schema.audio.AudioSource2D.bus.doc" {
-    text="Mixer bus."
+    text="Mixer bus. Used when Output is empty."
   }
   msg "schema.audio.AudioSource2D.clip" {
     text="Clip"
@@ -3904,6 +3910,12 @@ messages version=1 lang=en {
   }
   msg "schema.audio.AudioSource2D.minDistance.doc" {
     text="Full volume up to this distance, in world units."
+  }
+  msg "schema.audio.AudioSource2D.output" {
+    text="Output"
+  }
+  msg "schema.audio.AudioSource2D.output.doc" {
+    text="Project bus ID. Clear it to use Bus."
   }
   msg "schema.audio.AudioSource2D.pan" {
     text="Pan"

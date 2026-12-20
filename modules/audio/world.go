@@ -1,6 +1,7 @@
 package audio
 
 import (
+	"fmt"
 	"slices"
 
 	"aego/asset"
@@ -450,7 +451,29 @@ func (s *Service) TriggerAt(key ids.AssetID, ev *Event, pos mathx.Vec2, owner sc
 	return s.playResolved(key, ev, owner, pos, true, false)
 }
 
+func (s *Service) outputBus(assetID ids.AssetID, id string, fallback Bus) (int, bool) {
+	if id == "" {
+		return int(fallback), true
+	}
+	mx := s.mixer()
+	if mx == nil {
+		return 0, false
+	}
+	i, ok := mx.Bus(id)
+	if !ok {
+		s.m.warnAsset(assetID, fmt.Errorf("audio: missing output bus %q", id))
+	}
+	return i, ok
+}
+
 func (s *Service) playResolved(id ids.AssetID, ev *Event, owner scene.NodeHandle, at mathx.Vec2, positioned, source bool) Sound {
+	bus, ok := s.outputBus(id, ev.Output, ev.Bus)
+	if !ok {
+		return 0
+	}
+	if source {
+		s.StopSource(owner, stealFade)
+	}
 	if !s.allow(id, ev) {
 		return 0
 	}
@@ -461,7 +484,7 @@ func (s *Service) playResolved(id ids.AssetID, ev *Event, owner scene.NodeHandle
 	vol := ev.Volume * (1 - ev.VolumeRand*s.rng.Float32())
 	pitch := ev.Pitch * (1 + ev.PitchRand*(2*s.rng.Float32()-1))
 	r := playReq{
-		clip: clip, event: id, owner: owner, at: at, volume: vol, pitch: pitch, bus: int(ev.Bus), loop: ev.Loop,
+		clip: clip, event: id, owner: owner, at: at, volume: vol, pitch: pitch, bus: bus, loop: ev.Loop,
 		prio: ev.Priority, source: source, game: ev.PauseWith == PauseGame, spatial: ev.Spatial, follow: !positioned,
 		sp: Spatial{Min: ev.MinDistance, Max: ev.MaxDistance, Width: ev.PanWidth, Rolloff: ev.Rolloff},
 	}
@@ -691,13 +714,17 @@ func (s *Service) PlaySource(h scene.NodeHandle) Sound {
 	if !ok {
 		return 0
 	}
-	s.StopSource(h, stealFade)
 	var snd Sound
 	if !c.Event.IsZero() {
 		snd = s.playEvent(c.Event.ID, h, mathx.Vec2{}, false, true)
 	} else {
+		bus, ok := s.outputBus(c.Clip.ID, c.Output, c.Bus)
+		if !ok {
+			return 0
+		}
+		s.StopSource(h, stealFade)
 		r := playReq{
-			clip: c.Clip.ID, owner: h, source: true, volume: c.Volume, pitch: c.Pitch, pan: c.Pan, bus: int(c.Bus),
+			clip: c.Clip.ID, owner: h, source: true, volume: c.Volume, pitch: c.Pitch, pan: c.Pan, bus: bus,
 			loop: c.Loop, game: c.PauseWith == PauseGame, spatial: c.Spatial, follow: true,
 			sp: Spatial{Min: c.MinDistance, Max: c.MaxDistance, Width: c.PanWidth, Rolloff: c.Rolloff},
 		}

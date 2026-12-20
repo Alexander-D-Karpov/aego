@@ -3584,7 +3584,7 @@ messages version=1 lang=ru {
     text="Шина"
   }
   msg "schema.audio.AudioEvent.bus.doc" {
-    text="Шина микшера, на которой играет событие."
+    text="Шина микшера для события, если поле «Выход» пустое."
   }
   msg "schema.audio.AudioEvent.cooldown" {
     text="Перезарядка"
@@ -3618,6 +3618,12 @@ messages version=1 lang=ru {
   }
   msg "schema.audio.AudioEvent.minDistance.doc" {
     text="Расстояние в единицах мира, до которого звук звучит в полную громкость."
+  }
+  msg "schema.audio.AudioEvent.output" {
+    text="Выход"
+  }
+  msg "schema.audio.AudioEvent.output.doc" {
+    text="Идентификатор шины проекта. Очистите поле, чтобы использовать «Шину»."
   }
   msg "schema.audio.AudioEvent.panWidth" {
     text="Ширина панорамы"
@@ -3704,7 +3710,7 @@ messages version=1 lang=ru {
     text="Шина"
   }
   msg "schema.audio.AudioSource2D.bus.doc" {
-    text="Шина микшера."
+    text="Шина микшера, если поле «Выход» пустое."
   }
   msg "schema.audio.AudioSource2D.clip" {
     text="Клип"
@@ -3744,6 +3750,12 @@ messages version=1 lang=ru {
   }
   msg "schema.audio.AudioSource2D.pan.doc" {
     text="От −1 (слева) до 1 (справа), для непространственного звука."
+  }
+  msg "schema.audio.AudioSource2D.output" {
+    text="Выход"
+  }
+  msg "schema.audio.AudioSource2D.output.doc" {
+    text="Идентификатор шины проекта. Очистите поле, чтобы использовать «Шину»."
   }
   msg "schema.audio.AudioSource2D.panWidth" {
     text="Ширина панорамы"

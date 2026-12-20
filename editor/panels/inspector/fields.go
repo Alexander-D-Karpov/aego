@@ -432,6 +432,9 @@ func (p *Panel) scalar(d *document.SceneDocument, id core.ID, r mathx.Rect, fd *
 		}
 		return e
 	case schema.KindString:
+		if fd.Hints.Choices.Section != "" {
+			return p.choices(id, r, fd, v, mixed)
+		}
 		s := v.S
 		if mixed {
 			s = th.Mixed

@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="60320db71caa17a4ced9c33929a887770c2e2075f32a9e94fa8b3e00742c3f61"
+  abi="4c94288b860761c75455013a6973902547c6584f176637a516f7d9894dbe6818"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -6082,7 +6082,12 @@ manifest version=6 {
     field "Bus" {
       type="int"
       readonly=false
-      doc="Mixer bus."
+      doc="Mixer bus. Used when Output is empty."
+    }
+    field "Output" {
+      type="string"
+      readonly=false
+      doc="Project bus ID. Clear it to use Bus."
     }
     field "Loop" {
       type="bool"

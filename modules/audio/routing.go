@@ -37,10 +37,20 @@ func mixerSection() module.SectionDesc[MixSettings] {
 	return module.SectionDesc[MixSettings]{ID: RoutingID, Title: "Mixer routing", Order: 202,
 		Decode: decodeMixer, Encode: encodeMixer, Validate: func(s *MixSettings) error { _, err := s.Buses(); return err },
 		Names: func(s *MixSettings, list string) []string {
-			if list != "buses" {
-				return nil
+			switch list {
+			case "buses":
+				return s.Names()
+			case "outputs":
+				return s.Names()[len(Buses):]
+			case "returns":
+				var ids []string
+				for _, r := range s.Sends {
+					ids = append(ids, r.To)
+				}
+				slices.Sort(ids)
+				return slices.Compact(ids)
 			}
-			return s.Names()
+			return nil
 		}}
 }
 

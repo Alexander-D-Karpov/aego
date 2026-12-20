@@ -101,7 +101,7 @@ func (b *builder) writeTryExamples() error {
 			}
 			p := project.Project{Name: e.Title, Module: "game", MainScene: meta.ID,
 				Window: project.WindowSettings{Width: 960, Height: 540, Title: e.Title}}
-			if e.Demo != nil && e.Demo.ComponentID == audio.NameZone {
+			if e.Demo != nil && (e.Demo.ComponentID == audio.NameZone || e.Demo.ComponentID == audio.NameSource) {
 				p.Extra = append(p.Extra, audio.ExampleMixer())
 			}
 			files[project.FileName] = p.Encode()

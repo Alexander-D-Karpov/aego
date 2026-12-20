@@ -298,8 +298,9 @@ func (r *Registry) addFields(td *TypeDescriptor, rt reflect.Type, base uintptr, 
 		if h, ok := o.bitsets[fd.Name]; ok {
 			fd.Hints.Bitset = h
 		}
-		if (fd.Hints.Choices.Section != "" || fd.Hints.Bitset.Section != "") && fd.Kind != KindInt32 && fd.Kind != KindInt64 {
-			return errs.New(errs.SchemaBadField, "choices and bitset hints need an integer field", log.F("type", full), log.F("field", fd.Name))
+		integer := fd.Kind == KindInt32 || fd.Kind == KindInt64
+		if !integer && (fd.Hints.Bitset.Section != "" || fd.Hints.Choices.Section != "" && fd.Kind != KindString) {
+			return errs.New(errs.SchemaBadField, "choices require a string or integer field and bitsets require an integer field", log.F("type", full), log.F("field", fd.Name))
 		}
 		if o.runtime[fd.Name] {
 			fd.Hints.Runtime = true
