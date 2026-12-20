@@ -346,6 +346,23 @@ async function lastSignal(page, canvas, capture) {
     assert.ok(gate(unlocked)>1400,"open gate missing from the airlock camera");
     // The controls sit on the safe bottom edge. The rail uses the camera's full viewport.
     const lower = v => v - toolbar / scale;
+    const beforeMovie = archive.length;
+    if (partial) await page.context().setOffline(false);
+    const sun = image => count(image,x(414),y(56),Math.round(62*scale),Math.round(66*scale),
+        (r,g,b)=>r>200 && g>119 && r-b>48);
+    const lamps = image => count(image,x(125),y(100),Math.round(452*scale),Math.round(125*scale),
+        (r,g,b)=>r>176 && g>112 && r-b>68);
+    await advance(page,25);
+    await advance(page,25);
+    const archiveOn = await capture("archive-on");
+    assert.ok(sun(archiveOn)>80 && lamps(archiveOn)>110, "missing station recording or powered relays");
+    if (partial) assert.ok(archive.slice(beforeMovie).some(r=>r.status===206),"no movie pages fetched on demand");
+    else assert.equal(archive.length,beforeMovie,"full archive downloaded again during playback");
+    for (let i=0;i<4;i++) await advance(page,21);
+    const archiveOff = await capture("archive-off");
+    assert.ok(sun(archiveOff)>80 && lamps(archiveOff)<lamps(archiveOn)*0.5,"recording did not show the blackout");
+    assert.ok(ink(archiveOff,115,lower(295),470,29)>50,"missing station report");
+    if (partial) await page.context().setOffline(true);
     const room = image => count(image,x(480),y(lower(226)),Math.round(164*scale),Math.round(14*scale),
         (r,g,b)=>r<50 && g>66 && g<105 && b>86 && b<123);
     const board = image => {

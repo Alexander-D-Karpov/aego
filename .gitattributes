@@ -10,6 +10,8 @@
 # Editable project files and sidecars support line-based diffs and merges.
 *.aes       text diff=aegoscript
 *.aeui      text diff=aetext
+*.aesequence text diff=aetext
+*.aedialogue text diff=aetext
 *.aego      text diff=aetext
 *.aetext    text diff=aetext
 *.aescene   text=auto diff=aetext
@@ -53,6 +55,7 @@
 *.webp     binary !eol
 *.ogg      binary !eol
 *.wav      binary !eol
+*.mkv      binary !eol
 *.mp3      binary !eol
 *.flac     binary !eol
 *.ttf      binary !eol

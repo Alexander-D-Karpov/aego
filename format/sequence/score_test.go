@@ -16,8 +16,8 @@ import (
 func TestTrackCompositionAndImport(t *testing.T) {
 	p := airlock(t)
 	data := p.Binary()
-	if len(p.Dependencies()) != 1 {
-		t.Fatal("duplicated references")
+	if deps := p.Dependencies(); len(deps) != 2 || deps[0] == deps[1] {
+		t.Fatal("expected separate animation and video dependencies", deps)
 	}
 	data[9]++
 	if _, err := Decode(data, "stale"); err == nil {
@@ -32,20 +32,25 @@ func TestTrackCompositionAndImport(t *testing.T) {
 		cut   string
 		angle float32
 	}{
-		{p.Duration(), "", -1}, {p.Duration() - 1, "Platform", -1}, {5 * sec / 2, "Archive", -1}, {2 * sec, "Station", -1}, {sec * 5 / 4, "Station", 45}, {sec / 2, "Station", 0}, {sec/2 - 1, "Station", -1}, {-1, "", -1},
+		{p.Duration(), "", -1}, {p.Duration() - 1, "Platform", -1}, {11 * sec / 2, "Platform", -1}, {11*sec/2 - 1, "Archive", -1}, {5 * sec / 2, "Archive", -1}, {2 * sec, "Station", -1}, {sec * 5 / 4, "Station", 45}, {sec / 2, "Station", 0}, {sec/2 - 1, "Station", -1}, {-1, "", -1},
 	} {
 		dst = p.Evaluate(dst, tc.at)
 		var camera string
+		var movie, caption bool
 		pose := float32(-1)
 		for _, v := range dst {
 			switch v.Kind {
 			case "shot":
 				camera = v.Clip
+			case "video":
+				movie = v.Clip == "Blackout" && v.Property == "Feed" && v.Source == tc.at-5*sec/2 && v.Asset.String() == "15f20000000000000000000000000001"
+			case "subtitle":
+				caption = v.Key == "radio.storm"
 			case "pose":
 				pose = v.Value
 			}
 		}
-		if tc.cut != camera || tc.angle != pose {
+		if tc.cut != camera || tc.angle != pose || movie != (tc.cut == "Archive") || caption != movie {
 			t.Fatal(tc, dst)
 		}
 	}

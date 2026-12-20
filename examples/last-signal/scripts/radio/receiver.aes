@@ -226,6 +226,9 @@ script Receiver {
         ui.SetText(view, "runID", string(film))
         line := "radio.command"
         if save.GlobalBool("gateOpen",false) { line = "radio.released" }
+        archive := wide && sequence.Clip(film, "Security") == "Blackout"
+        ui.SetFlag(view, "footage", archive)
+        if archive { line = "radio.storm" }
         if state == "Completed" { line = "radio.account" }
         if restoringYard || shot() == "request" { line = "radio.transfer" }
         button := "radio.proceed"

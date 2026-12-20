@@ -61,6 +61,8 @@ func LocaleResourceKind(kind string, art ArtifactKind) bool {
 		return art == ArtTexture || art == ArtSpriteRegion
 	case "voice":
 		return art == ArtAudio
+	case "video":
+		return art == ArtVideo
 	}
 	return false
 }

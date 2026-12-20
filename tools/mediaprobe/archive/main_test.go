@@ -1,0 +1,91 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"testing"
+
+	"aego/asset"
+	"aego/core/ids"
+	"aego/engine/i18n"
+	"aego/format/locales"
+	"aego/format/matroska"
+)
+
+func TestStationClips(t *testing.T) {
+	t.Chdir("../../..")
+	data, err := os.ReadFile(root + "/radio.aeloc")
+	if err != nil {
+		t.Fatal(err)
+	}
+	table, err := locales.Parse(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog := i18n.NewGameCatalog(table)
+	base, err := ids.ParseAssetID("15f20000000000000000000000000001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(table.Resources) != 2 || asset.LocaleResourceKind("video", asset.ArtAudio) {
+		t.Fatal(table.Resources)
+	}
+	var previous []int16
+	for _, lang := range []string{"en", "ru"} {
+		choice, err := catalog.Select(lang, nil, locales.Pseudo{}, func(_ ids.AssetID, kind string) bool {
+			return asset.LocaleResourceKind(kind, asset.ArtVideo)
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		src := root + "/archive." + lang + ".mkv"
+		meta, err := os.ReadFile(src + ".meta")
+		if err != nil || !bytes.Contains(meta, []byte(choice.Media(base).String())) {
+			t.Fatal(lang, err, "wrong movie")
+		}
+		data, err := os.ReadFile(src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		movie, err := matroska.Open(bytes.NewReader(data), int64(len(data)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if movie.Frames() != frames || movie.Duration() != 3*matroska.Second || movie.Samples() != rate*3 {
+			t.Fatal(lang, "duration mismatch")
+		}
+		for _, tc := range []struct {
+			frame       int
+			left, right bool
+		}{{0, true, true}, {37, false, true}, {62, false, false}} {
+			img, err := movie.Decode(tc.frame)
+			if err != nil {
+				t.Fatal(err)
+			}
+			lit := func(x, y int) bool { r, _, b, _ := img.At(x, y).RGBA(); return int(r)-int(b) > 12000 }
+			if lit(95, 64) != tc.left || lit(160, 93) != tc.right {
+				t.Fatal(lang, tc.frame, "incorrect relay state")
+			}
+		}
+		pcm := make([]int16, rate*3)
+		n, err := movie.ReadPCM(pcm, 0)
+		if err != nil || n != len(pcm) {
+			t.Fatal(lang, n, err)
+		}
+		var peak int16
+		var changed int
+		for i, v := range pcm {
+			peak = max(peak, v)
+			if previous != nil && previous[i] != v {
+				changed++
+			}
+		}
+		if peak < 1000 || previous != nil && changed < rate {
+			t.Fatal("missing or repeated voice", lang, peak, changed)
+		}
+		previous = pcm
+	}
+	if _, err := catalog.Select("ru", nil, locales.Pseudo{}, func(id ids.AssetID, _ string) bool { return id == base }); err == nil {
+		t.Fatal("missing required translation accepted")
+	}
+}

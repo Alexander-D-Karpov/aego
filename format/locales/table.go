@@ -275,7 +275,7 @@ func (p *Prepared) media() error {
 	bases := map[string]bool{}
 	for i := range p.Media {
 		m := &p.Media[i]
-		if bases[m.Base] || m.Kind != "texture" && m.Kind != "voice" || m.Optional && m.Kind != "voice" {
+		if bases[m.Base] || m.Kind != "texture" && m.Kind != "voice" && m.Kind != "video" || m.Optional && m.Kind != "voice" {
 			return fmt.Errorf("duplicate or invalid localized media %s", m.Base)
 		}
 		bases[m.Base] = true

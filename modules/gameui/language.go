@@ -83,6 +83,13 @@ func (h *Host) hasResource(id ids.AssetID, kind string) bool {
 		}
 		_, ok := h.assets.Texture(id)
 		return ok
+	case "video":
+		src, ok := h.assets.(asset.VideoResolver)
+		if !ok {
+			return false
+		}
+		_, err := src.Video(id)
+		return err == nil
 	case "voice":
 		_, ok := h.assets.(interface {
 			Audio(ids.AssetID) ([]byte, bool)

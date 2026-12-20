@@ -19,6 +19,12 @@ The six WAV files in `assets/voice` contain original dialogue from `assets/radio
 
 Choose **Not yet**, then open **Log**. Read your answer and Mira’s request. Scroll with the arrow keys or mouse wheel. Press Escape or **Close** to return to the same prompt. Switch languages to reread the text. **Call back** starts a fresh conversation.
 
+## View the station recording
+
+Open both relays and choose **Open**. From 2.5 to 5.5 seconds the station camera shows a solar flare and the two relay banks going dark. Mira’s report uses the current language. The order to unlock the gate has already run. Skipping the recording preserves the reward.
+
+Double-click `assets/archive.en.mkv` or `assets/archive.ru.mkv` to step through the 72 frames or change the poster. In `airlock.aesequence`, **Security** targets the **Feed** image on the receiver. **Log** uses the same interval. Both clips use original artwork generated in Go and the matching storm take from `assets/voice`. They share this example’s license. Run `go run ./tools/mediaprobe/archive` from the repository root to rebuild both files.
+
 ## Set the reading pace
 
 While a line appears, **Show full line** reveals the rest immediately. A separate **Continue** command advances the conversation. **Manual** switches to **Auto**, which advances finished lines and always stops at a choice. Opening **Log** blocks automatic continuation until the dialog closes.
@@ -63,6 +69,12 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 Шесть WAV в `assets/voice` содержат оригинальные реплики из `assets/radio.aeloc`. Для синтеза использованы встроенные формантные голоса en-us и ru программы [eSpeak NG 1.52.0](https://github.com/espeak-ng/espeak-ng/tree/1.52.0). Записи распространяются на условиях лицензии примера. Для пересборки из репозитория движка выполните `python3 tools/mediaprobe/last_signal_voice.py`. Игра использует готовые клипы.
 
 Выберите **Позже**, затем откройте **Историю**. Перечитайте свой ответ и просьбу Миры. Прокручивайте список стрелками или колёсиком мыши. Нажмите Escape или **Закрыть**, чтобы вернуться к тому же вопросу. Смените язык для просмотра перевода. Повторный вызов начинает новую историю.
+
+## Запись с камеры станции
+
+Включите оба ретранслятора и выберите «Открыть». С 2,5 до 5,5 секунды на записи видна солнечная вспышка. По очереди гаснут две группы огней. Мира объясняет причину аварии на выбранном языке. К началу записи шлюз уже разблокирован. При пропуске награда сохраняется.
+
+Дважды щёлкните по `assets/archive.ru.mkv` или `assets/archive.en.mkv`, чтобы пролистать 72 кадра или выбрать афишу. В `airlock.aesequence` дорожка **Security** выводит видео на элемент **Feed** приёмника. У дорожки титров **Log** те же границы. Рисунок создан программно на Go. В звуковую дорожку вошла соответствующая реплика из `assets/voice`. Лицензия примера распространяется на обе записи. Команда `go run ./tools/mediaprobe/archive` из корня репозитория пересоберёт оба файла.
 
 ## Настройка чтения
 
