@@ -1,8 +1,10 @@
 package editor
 
 import (
+	"cmp"
 	"errors"
 	"path"
+	"slices"
 	"strings"
 
 	"aego/asset"
@@ -98,6 +100,7 @@ type lane struct {
 }
 
 type timeline struct {
+	curve   *keyGraph
 	preview *shotPreview
 	audio   *audition
 	actors  map[string]roleBinding
@@ -131,6 +134,7 @@ func (v *timeline) refresh() {
 	}
 	v.rev = rev
 	v.playing, v.drag = false, nil
+	v.curve = nil
 	v.source, v.program, v.tracks, v.markers = nil, nil, nil, nil
 	v.samples = nil
 	d, err := sequence.Parse(v.doc.Source.Code.Bytes(), v.doc.Path)
@@ -166,6 +170,12 @@ func (v *timeline) refresh() {
 			v.tracks = append(v.tracks, l)
 		}
 	}
+	slices.SortFunc(v.markers, func(a, b *aetext.Node) int {
+		if d := cmp.Compare(tickOf(a, "at"), tickOf(b, "at")); d != 0 {
+			return d
+		}
+		return cmp.Compare(tickOf(a, "order"), tickOf(b, "order"))
+	})
 	for id := range v.selected {
 		if !ids[id] {
 			delete(v.selected, id)

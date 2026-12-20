@@ -118,11 +118,7 @@ func (p *Program) Binary() []byte {
 				b.SetField("fadeOut", aetext.Int(int64(c.FadeOut)))
 			}
 			for _, k := range c.Keys {
-				key := &aetext.Node{Head: "key"}
-				key.SetField("at", aetext.Int(int64(k.At)))
-				key.SetField("value", aetext.Float32(k.Value))
-				put(key, "ease", k.Ease.String())
-				b.Blocks = append(b.Blocks, key)
+				b.Blocks = append(b.Blocks, KeyNode(k))
 			}
 		}
 	}
@@ -339,25 +335,73 @@ func ReadClip(b *aetext.Node) (Clip, error) {
 		if k.Head != "key" || len(k.Blocks) != 0 || len(k.Attrs) != 0 {
 			return c, fmt.Errorf("clip %q: expected key", c.ID)
 		}
-		r := check(k, "at", "value", "ease")
+		r := check(k, "at", "value", "ease", "inSlope", "outSlope", "tangent")
 		v, _ := k.Field("value")
 		if v.Kind != aetext.VInt && v.Kind != aetext.VFloat {
 			r.bad("value")
 		}
-		ease := curve.Linear
-		if name := r.str("ease"); name != "" {
+		key := Key{At: r.requiredTick("at"), Value: float32(v.AsFloat()), Ease: curve.Linear}
+		if name := r.str("ease"); name == "bezier" {
+			key.Bezier = true
+		} else if name != "" {
 			var ok bool
-			ease, ok = curve.ParseEasing(name)
+			key.Ease, ok = curve.ParseEasing(name)
 			if !ok {
 				r.bad("ease")
 			}
 		}
-		c.Keys = append(c.Keys, Key{At: r.requiredTick("at"), Value: float32(v.AsFloat()), Ease: ease})
+		if name := r.str("tangent"); name != "" {
+			var ok bool
+			key.Tangent, ok = curve.ParseTangent(name)
+			if !ok {
+				r.bad("tangent")
+			}
+		}
+		key.In = r.slope("inSlope")
+		key.Out = r.slope("outSlope")
+		c.Keys = append(c.Keys, key)
 		if r.err != nil {
 			return c, r.err
 		}
 	}
 	return c, nil
+}
+
+func (r *reader) slope(field string) float32 {
+	v, ok := r.n.Field(field)
+	if !ok {
+		return 0
+	}
+	if v.Kind != aetext.VInt && v.Kind != aetext.VFloat {
+		r.bad(field)
+	}
+	return float32(v.AsFloat())
+}
+
+func writeInterpolation(b *aetext.Node, k Key) {
+	if k.Bezier {
+		put(b, "ease", "bezier")
+	} else {
+		put(b, "ease", k.Ease.String())
+	}
+	if k.In != 0 {
+		b.SetField("inSlope", aetext.Float32(k.In))
+	}
+	if k.Out != 0 {
+		b.SetField("outSlope", aetext.Float32(k.Out))
+	}
+	if k.Tangent != curve.TangentAuto {
+		put(b, "tangent", k.Tangent.String())
+	}
+}
+
+// KeyNode is the editable representation of one source-time key.
+func KeyNode(k Key) *aetext.Node {
+	n := &aetext.Node{Head: "key"}
+	n.SetField("at", aetext.Int(int64(k.At)))
+	n.SetField("value", aetext.Float32(k.Value))
+	writeInterpolation(n, k)
+	return n
 }
 
 func (p *Program) Dependencies() []ids.AssetID {

@@ -34,9 +34,12 @@ type Role struct {
 }
 
 type Key struct {
-	At    media.Tick
-	Value float32
-	Ease  curve.Easing
+	At      media.Tick
+	Value   float32
+	Ease    curve.Easing
+	Bezier  bool
+	Tangent curve.Tangent
+	In, Out float32
 }
 
 type Clip struct {
@@ -231,7 +234,7 @@ func Compile(s Score) (*Program, error) {
 			c.Keys = slices.Clone(c.Keys)
 			slices.SortFunc(c.Keys, keySort)
 			for k, key := range c.Keys {
-				if key.At < 0 || key.Ease >= curve.EasingCount || !(key.Value >= -1e12 && key.Value <= 1e12) || k > 0 && c.Keys[k-1].At == key.At {
+				if key.Tangent > curve.TangentFree || !(key.In >= -1e12 && key.In <= 1e12) || !(key.Out >= -1e12 && key.Out <= 1e12) || key.Bezier && key.Ease != curve.Linear || key.At < 0 || key.Ease >= curve.EasingCount || !(key.Value >= -1e12 && key.Value <= 1e12) || k > 0 && c.Keys[k-1].At == key.At {
 					return nil, fmt.Errorf("invalid or duplicate key on %q", c.ID)
 				}
 			}
@@ -361,6 +364,9 @@ func valueAt(keys []Key, at media.Tick) float32 {
 	}
 	b := keys[i]
 	t := float32(float64(at-a.At) / float64(b.At-a.At))
+	if a.Bezier {
+		return curve.Hermite(t, float32(float64(b.At-a.At)/float64(media.Second)), a.Value, b.Value, a.Out, b.In)
+	}
 	return a.Value + (b.Value-a.Value)*curve.Ease(a.Ease, t)
 }
 

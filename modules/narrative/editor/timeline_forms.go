@@ -347,7 +347,11 @@ func (v *timeline) keyDialog() {
 	}
 	q.add(i18n.Tr("editor.sequence.source_tick", "Source tick"), pos)
 	q.add(i18n.Tr("editor.sequence.value", "Value"), k.Value)
-	q.add(i18n.Tr("editor.sequence.ease", "Interpolation"), k.Ease.String(), choices...)
+	name := k.Ease.String()
+	if k.Bezier {
+		name = "bezier"
+	}
+	q.add(i18n.Tr("editor.sequence.ease", "Interpolation"), name, append(choices, "bezier")...)
 	v.prompt(q, func(s []string) error {
 		tick, err := strconv.ParseInt(s[0], 10, 64)
 		if err != nil {
@@ -364,10 +368,17 @@ func (v *timeline) keyDialog() {
 			}
 			b := findTimelineNode(t, c.ID)
 			i := slices.IndexFunc(b.Blocks, func(n *aetext.Node) bool { return tickOf(n, "at") == pos })
-			key := &aetext.Node{Head: "key"}
-			key.SetField("at", aetext.Int(tick))
-			key.SetField("value", aetext.Float32(float32(value)))
-			key.SetField("ease", aetext.String(s[2]))
+			k.At, k.Value = media.Tick(tick), float32(value)
+			k.Bezier = s[2] == "bezier"
+			k.Ease = curve.Linear
+			if !k.Bezier {
+				var ok bool
+				k.Ease, ok = curve.ParseEasing(s[2])
+				if !ok {
+					return sequence.ErrWindow
+				}
+			}
+			key := sequence.KeyNode(k)
 			if i < 0 {
 				b.Blocks = append(b.Blocks, key)
 			} else {

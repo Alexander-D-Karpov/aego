@@ -274,13 +274,18 @@ func segment(a, b *Key, t float32) float32 {
 		return a.V + (b.V-a.V)*(t-a.T)/d
 	}
 	u := (t - a.T) / d
+	return Hermite(u, d, a.V, b.V, a.Out, b.In)
+}
+
+// Hermite interpolates endpoints with slopes expressed per unit of time.
+func Hermite(u, d, left, right, out, in float32) float32 {
 	u2 := u * u
 	u3 := u2 * u
 	h00 := 2*u3 - 3*u2 + 1
 	h10 := u3 - 2*u2 + u
 	h01 := 3*u2 - 2*u3
 	h11 := u3 - u2
-	return h00*a.V + h10*d*a.Out + h01*b.V + h11*d*b.In
+	return h00*left + h10*d*out + h01*right + h11*d*in
 }
 
 func (c *Curve) Normalize() {

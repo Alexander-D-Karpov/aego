@@ -1542,14 +1542,23 @@ messages version=1 lang=ru {
   msg "editor.sequence.clip_ticks" {
     text="Клип · тики"
   }
+  msg "editor.sequence.close_keys" {
+    text="У этих ключей слишком близкие позиции. Задайте точное время в тиках."
+  }
   msg "editor.sequence.copy" {
     text="Копировать"
   }
   msg "editor.sequence.cursor" {
     text="Курсор"
   }
+  msg "editor.sequence.curve" {
+    text="Кривая"
+  }
   msg "editor.sequence.ease" {
     text="Интерполяция"
+  }
+  msg "editor.sequence.easing_keys" {
+    text="Меняйте функции сглаживания через «Ключ». График поддерживает ступени, прямые и кривые Безье."
   }
   msg "editor.sequence.end" {
     text="Конец"
@@ -1670,6 +1679,9 @@ messages version=1 lang=ru {
   }
   msg "editor.sequence.track" {
     text="Дорожка"
+  }
+  msg "editor.sequence.tracks" {
+    text="Дорожки"
   }
   msg "editor.sequence.type" {
     text="Тип"

@@ -38,7 +38,11 @@ func (v *timeline) draw(f *services.Frame, area mathx.Rect) {
 	footer.Y = area.Y + area.H - 2*(h+4)
 	body := col.r
 	body.H = footer.Y - body.Y - 4
-	v.lanes(f, body)
+	if v.curve != nil {
+		v.drawKeys(ui, body)
+	} else {
+		v.lanes(f, body)
+	}
 	v.preview.update(v)
 	v.readout(ui, footer)
 }
@@ -159,6 +163,17 @@ func (v *timeline) readout(ui *core.Context, r mathx.Rect) {
 	if _, c := v.clip(v.focus); c != nil {
 		w := c.Window
 		status += fmt.Sprintf("   ·   %s   %s – %s   ×%d/%d", c.ID, stamp(w.Start), stamp(w.End), w.Speed.Num, w.Speed.Den)
+	}
+	if v.curve == nil {
+		if _, c := v.clip(v.focus); c != nil && len(c.Keys) > 0 {
+			btn := r
+			btn.W = min(118, r.W/3)
+			btn.X += r.W - btn.W
+			r.W -= btn.W + 6
+			if widgets.ButtonRect(ui, ui.ID("seq.curve"), btn, i18n.Tr("editor.sequence.curve", "Curve")) {
+				v.editErr = v.openKeys()
+			}
+		}
 	}
 	ui.TextIn(r, widgets.Elide(ui, status, r.W), ui.Theme.Text, core.AlignLeft)
 	r.Y += r.H + 4

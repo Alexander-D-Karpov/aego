@@ -8122,14 +8122,23 @@ messages version=1 lang=en {
   msg "editor.sequence.clip_ticks" {
     text="Clip · ticks"
   }
+  msg "editor.sequence.close_keys" {
+    text="Use exact tick input to edit these closely spaced keys."
+  }
   msg "editor.sequence.copy" {
     text="Copy"
   }
   msg "editor.sequence.cursor" {
     text="Cursor"
   }
+  msg "editor.sequence.curve" {
+    text="Curve"
+  }
   msg "editor.sequence.ease" {
     text="Interpolation"
+  }
+  msg "editor.sequence.easing_keys" {
+    text="Edit easing presets in Key. The graph supports Step, Linear and Bezier."
   }
   msg "editor.sequence.end" {
     text="End"
@@ -8250,6 +8259,9 @@ messages version=1 lang=en {
   }
   msg "editor.sequence.track" {
     text="Track"
+  }
+  msg "editor.sequence.tracks" {
+    text="Tracks"
   }
   msg "editor.sequence.type" {
     text="Type"

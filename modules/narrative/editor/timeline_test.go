@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"aego/asset"
+	"aego/core/curve"
 	"aego/core/ids"
 	media "aego/core/mediatime"
 	"aego/editor/core/context"
@@ -352,5 +353,48 @@ func TestSequencePreviewIsolated(t *testing.T) {
 		if v.ed.SequencePreview() != nil || v.preview.scene != nil || !bytes.Equal(original, doc.PreviewBytes()) {
 			t.Fatal("preview retained on close")
 		}
+	}
+}
+
+func TestSequenceCurvePreservesTicks(t *testing.T) {
+	v := openTimeline(t, `sequence version=1 {
+ duration=1000000000 fps=60
+ role id="lead" {kind="actor"}
+ track id="pan" {kind="pose" role="lead" property="x"
+ clip id="panKeys" {start=0 end=300000000 key {at=70560001 value=0} key {at=141120001 value=1}}}
+ }`)
+	v.choose("panKeys", false)
+	if err := v.openKeys(); err != nil {
+		t.Fatal(err)
+	}
+	g := v.curve
+	g.curve.Keys[0].Interp = curve.InterpBezier
+	g.curve.Keys[0].Tangent = curve.TangentFree
+	g.curve.Keys[0].Out = 3
+	if err := v.saveKeys(g); err != nil {
+		t.Fatal(err)
+	}
+	v.refresh()
+	_, c := v.clip("panKeys")
+	if c.Keys[0].At != 70560001 || c.Keys[1].At != 141120001 || !c.Keys[0].Bezier || c.Keys[0].Out != 3 {
+		t.Fatal(c.Keys)
+	}
+	compiled, err := sequence.Decode(v.program.Binary(), "curve")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range 101 {
+		at := media.Second + 1 + media.Second*media.Tick(i)/100
+		got := compiled.Evaluate(nil, at)
+		want := g.curve.Eval(1 + float32(i)/100)
+		if len(got) != 1 || got[0].Value-want > 1e-6 || got[0].Value-want < -1e-6 {
+			t.Fatal(at, want, got)
+		}
+	}
+	if err := v.saveKeys(g); err == nil {
+		t.Fatal("late curve gesture accepted")
+	}
+	if err := v.doc.Binding.Undo(); err != nil || v.doc.Dirty() {
+		t.Fatal("undo", err)
 	}
 }
