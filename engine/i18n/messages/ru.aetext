@@ -1554,6 +1554,9 @@ messages version=1 lang=ru {
   msg "editor.sequence.curve" {
     text="Кривая"
   }
+  msg "editor.sequence.duration" {
+    text="Длина сцены"
+  }
   msg "editor.sequence.ease" {
     text="Интерполяция"
   }
@@ -1622,6 +1625,9 @@ messages version=1 lang=ru {
   }
   msg "editor.sequence.play" {
     text="Пуск"
+  }
+  msg "editor.sequence.preview" {
+    text="Показ"
   }
   msg "editor.sequence.priority" {
     text="Приоритет"

@@ -2,6 +2,7 @@ package editor
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"slices"
 	"testing"
@@ -9,6 +10,7 @@ import (
 	"aego/asset"
 	"aego/core/curve"
 	"aego/core/ids"
+	"aego/core/mathx"
 	media "aego/core/mediatime"
 	"aego/editor/core/context"
 	"aego/editor/core/document"
@@ -246,6 +248,23 @@ func TestSequenceFormsAndSolo(t *testing.T) {
 	if len(v.markers) != 2 {
 		t.Fatal("markers")
 	}
+	v.pickCue(0)
+	submit("second")
+	submit("second", "70560000", "1", "request", "bridge", "", "", "", "OK")
+	if v.cursor != media.Second || stringValue(v.markers[1], "target") != "bridge" {
+		t.Fatal("edit grouped marker")
+	}
+	v.pickCue(0)
+	submit("second")
+	submit("second", "70560000", "1", "request", "bridge", "", "", "", "Remove")
+	if len(v.markers) != 1 || attr(v.markers[0]) != "Focus" {
+		t.Fatal("wrong marker removed")
+	}
+	v.editRange()
+	submit("70560000", "0", fmt.Sprint(v.program.Duration()), "100", "Once", "705600000", "24000/1001")
+	if v.to != 10*media.Second || v.program.Rate().Den != 1001 {
+		t.Fatal("rate", v.to, v.program.Rate())
+	}
 	if err := v.modifyTrack(v.rev, "Truck", "up"); err != nil {
 		t.Fatal(err)
 	}
@@ -275,6 +294,7 @@ func TestSequencePreviewIsolated(t *testing.T) {
    role id="Bridge" {kind="shot"}
    track id="move" {kind="pose" role="Operator" property="x"
     clip id="walk" {start=70560000 end=141120000 key {at=0 value=-1} key {at=70560000 value=1}}}
+   track id="spin" {kind="pose" role="Operator" property="angle" clip id="half" {start=70560000 end=141120000 key {at=0 value=180}}}
    track id="camera" {kind="shot" role="Bridge" property="zoom" clip id="cut" {start=70560000 end=141120000 key {at=0 value=100}}}
    marker id="loot" {at=70600000 kind="add" target="coins" value=100 group="bonus" scope="world"}
   }`)
@@ -330,6 +350,13 @@ func TestSequencePreviewIsolated(t *testing.T) {
 			}
 			if got := other.Local(other.Handle(sc.ID(lead))).Position.X; got != step.x {
 				t.Fatal("x", got)
+			}
+			angle := float32(0)
+			if step.time >= media.Second && step.time < 2*media.Second {
+				angle = mathx.Pi
+			}
+			if got := other.Local(other.Handle(sc.ID(lead))).Rotation; got != angle {
+				t.Fatal("angle", got, angle)
 			}
 			camera, ok := scene.Get[shotCamera](other, other.Handle(sc.ID(cam)))
 			if !ok || camera.Zoom != step.zoom || !camera.Active {

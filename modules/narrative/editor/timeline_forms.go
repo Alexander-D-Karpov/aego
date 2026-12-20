@@ -65,6 +65,25 @@ func parseTicks(values []string) ([]media.Tick, error) {
 	return result, nil
 }
 
+func readRate(text string) (media.Rate, error) {
+	num, den, found := strings.Cut(text, "/")
+	if !found {
+		den = "1"
+	}
+	p, err := strconv.ParseUint(num, 10, 32)
+	if err != nil {
+		return media.Rate{}, err
+	}
+	q, err := strconv.ParseUint(den, 10, 32)
+	if err != nil {
+		return media.Rate{}, err
+	}
+	if p == 0 || q == 0 {
+		return media.Rate{}, sequence.ErrWindow
+	}
+	return media.Rate{Num: uint32(p), Den: uint32(q)}, nil
+}
+
 func (v *timeline) editRange() {
 	var q sequenceForm
 	q.Title = i18n.Tr("editor.sequence.range_title", "Preview range · 70,560,000 ticks per second")
@@ -74,14 +93,43 @@ func (v *timeline) editRange() {
 	q.add("BPM", v.bpm)
 	loop := []string{i18n.Tr("editor.sequence.once", "Once"), i18n.Tr("editor.sequence.repeat", "Loop")}
 	q.add(i18n.Tr("editor.sequence.play", "Play"), loop[map[bool]int{true: 1}[v.repeat]], loop...)
+	q.add(i18n.Tr("editor.sequence.duration", "Sequence length"), v.program.Duration())
+	rate := v.program.Rate()
+	q.add("FPS (p/q)", fmt.Sprintf("%d/%d", rate.Num, rate.Den))
 	v.prompt(q, func(s []string) error {
 		values, err := parseTicks(s[:4])
 		if err != nil {
 			return err
 		}
 		at, from, to, bpm := values[0], values[1], values[2], values[3]
-		if from < 0 || from >= to || to > v.program.Duration() || at < 0 || at > v.program.Duration() || bpm < 1 || bpm > 999 {
+		length, err := strconv.ParseInt(s[5], 10, 64)
+		if err != nil {
+			return err
+		}
+		duration := media.Tick(length)
+		next, err := readRate(s[6])
+		if err != nil {
+			return err
+		}
+		if to == v.program.Duration() {
+			to = duration
+		}
+		if from < 0 || from >= to || to > duration || at < 0 || at > duration || bpm < 1 || bpm > 999 {
 			return sequence.ErrWindow
+		}
+		if duration != v.program.Duration() || rate != next {
+			if err := v.write(v.rev, func(root *aetext.Node) error {
+				root.SetField("duration", aetext.Int(length))
+				root.SetField("fps", aetext.Int(int64(next.Num)))
+				root.SetField("den", aetext.Int(int64(next.Den)))
+				return nil
+			}); err != nil {
+				return err
+			}
+			v.refresh()
+			if v.issue != nil {
+				return v.issue
+			}
 		}
 		v.seek(at)
 		v.from, v.to, v.bpm, v.repeat = from, to, uint32(bpm), s[4] == loop[1]
@@ -267,21 +315,13 @@ func (v *timeline) clipForm(l *lane, c *sequence.Clip, assetID ids.AssetID) {
 		if err != nil {
 			return err
 		}
-		num, den, found := strings.Cut(s[4], "/")
-		if !found {
-			den = "1"
-		}
-		p, err := strconv.ParseUint(num, 10, 32)
-		if err != nil {
-			return err
-		}
-		q, err := strconv.ParseUint(den, 10, 32)
+		rate, err := readRate(s[4])
 		if err != nil {
 			return err
 		}
 		next := w
 		next.Start, next.End, next.In = times[0], times[1], times[2]
-		next.Speed = media.Rate{Num: uint32(p), Den: uint32(q)}
+		next.Speed = rate
 		if next.Speed != w.Speed {
 			next.Phase = 0
 		}
@@ -389,6 +429,38 @@ func (v *timeline) keyDialog() {
 	})
 }
 
+func (v *timeline) cueEnd(first int) int {
+	t := tickOf(v.markers[first], "at")
+	j := first + 1
+	for j < len(v.markers) && tickOf(v.markers[j], "at") == t {
+		j++
+	}
+	return j
+}
+
+func (v *timeline) pickCue(first int) {
+	v.seek(tickOf(v.markers[first], "at"))
+	cues := v.markers[first:v.cueEnd(first)]
+	if len(cues) == 1 {
+		v.markerDialog(attr(cues[0]))
+		return
+	}
+	var q sequenceForm
+	q.Title = i18n.Tr("editor.sequence.marker", "Marker at cursor")
+	ids := make([]string, len(cues))
+	for i, n := range cues {
+		ids[i] = attr(n)
+	}
+	q.add("ID", ids[0], ids...)
+	v.prompt(q, func(args []string) error {
+		if !slices.Contains(ids, args[0]) {
+			return sequence.ErrOutside
+		}
+		v.markerDialog(args[0])
+		return nil
+	})
+}
+
 func (v *timeline) markerDialog(id string) {
 	var q sequenceForm
 	q.Title = i18n.Tr("editor.sequence.marker", "Marker at cursor")
@@ -418,7 +490,17 @@ func (v *timeline) markerDialog(id string) {
 	q.add(i18n.Tr("editor.sequence.payload", "Value or choices"), val)
 	q.add(i18n.Tr("editor.sequence.group", "Group"), stringValue(n, "group"))
 	q.add(i18n.Tr("editor.sequence.scope", "Scope"), stringValue(n, "scope"), "", "run", "attempt", "iteration", "world")
+	remove := i18n.Tr("editor.sequence.remove", "Remove")
+	if id != "" {
+		q.add(i18n.Tr("editor.sequence.marker", "Marker at cursor"), "OK", "OK", remove)
+	}
 	v.prompt(q, func(s []string) error {
+		if id != "" && s[8] == remove {
+			return v.write(v.rev, func(root *aetext.Node) error {
+				root.Blocks = slices.DeleteFunc(root.Blocks, func(n *aetext.Node) bool { return n.Head == "marker" && attr(n) == id })
+				return nil
+			})
+		}
 		numbers, err := parseTicks(s[1:3])
 		if err != nil {
 			return err

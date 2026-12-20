@@ -8134,6 +8134,9 @@ messages version=1 lang=en {
   msg "editor.sequence.curve" {
     text="Curve"
   }
+  msg "editor.sequence.duration" {
+    text="Sequence length"
+  }
   msg "editor.sequence.ease" {
     text="Interpolation"
   }
@@ -8202,6 +8205,9 @@ messages version=1 lang=en {
   }
   msg "editor.sequence.play" {
     text="Play"
+  }
+  msg "editor.sequence.preview" {
+    text="Preview"
   }
   msg "editor.sequence.priority" {
     text="Priority"

@@ -51,7 +51,8 @@ func (v *timeline) laneTitle(ui *core.Context, t *lane, r mathx.Rect) {
 	}
 }
 
-func (v *timeline) drawRuler(ui *core.Context, r mathx.Rect) {
+func (v *timeline) drawRuler(ui *core.Context, r mathx.Rect) int {
+	hit := -1
 	h := ui.Theme.RowHeight
 	divisions := max(1, int(r.W/112))
 	for i := 0; i <= divisions; i++ {
@@ -86,18 +87,20 @@ func (v *timeline) drawRuler(ui *core.Context, r mathx.Rect) {
 		}
 		ui.Rect(mathx.Rect{X: x, Y: r.Y + h, W: 3, H: h}, color)
 	}
-	for i, n := range v.markers {
+	for i, j := 0, 0; i < len(v.markers); i = j {
+		n := v.markers[i]
 		t := tickOf(n, "at")
+		j = v.cueEnd(i)
 		if t < v.offset || t > v.offset+v.span {
-			continue
-		}
-		if i > 0 && tickOf(v.markers[i-1], "at") == t {
 			continue
 		}
 		x := v.position(r, t)
 		width := min(float32(112), r.X+r.W-x)
-		if i+1 < len(v.markers) {
-			width = min(width, v.position(r, tickOf(v.markers[i+1], "at"))-x)
+		if j < len(v.markers) {
+			width = min(width, v.position(r, tickOf(v.markers[j], "at"))-x)
+		}
+		if (mathx.Rect{X: x - 2, Y: r.Y + h, W: max(6, width+2), H: h}).Contains(ui.Mouse()) || x >= r.X+r.W-3 && (mathx.Rect{X: x - 7, Y: r.Y + h, W: 7, H: h}).Contains(ui.Mouse()) {
+			hit = i
 		}
 		if width < 24 {
 			continue
@@ -106,8 +109,12 @@ func (v *timeline) drawRuler(ui *core.Context, r mathx.Rect) {
 		if group := stringValue(n, "group"); group != "" {
 			label = group
 		}
+		if j-i > 1 {
+			label = fmt.Sprintf("×%d %s", j-i, label)
+		}
 		ui.TextIn(mathx.Rect{X: x + 5, Y: r.Y + h, W: width - 5, H: h}, widgets.Elide(ui, label, width-8), ui.Theme.Text, core.AlignLeft)
 	}
+	return hit
 }
 
 func (v *timeline) drawClip(ui *core.Context, r mathx.Rect, c sequence.Clip, quiet bool) mathx.Rect {

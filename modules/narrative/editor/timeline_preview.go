@@ -226,7 +226,7 @@ func (p *shotPreview) apply(v *timeline) error {
 			case "y":
 				t.Position.Y = s.Value
 			case "angle":
-				t.Rotation = s.Value
+				t.Rotation = mathx.Deg2Rad(s.Value)
 			case "scaleX":
 				t.Scale.X = s.Value
 			case "scaleY":

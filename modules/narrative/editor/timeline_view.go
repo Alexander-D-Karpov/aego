@@ -245,7 +245,7 @@ func (v *timeline) lanes(f *services.Frame, r mathx.Rect) {
 	if timelineButton(ui, controls, 1, 3, "below", "↓") {
 		v.scroll = min(last, v.scroll+1)
 	}
-	if timelineButton(ui, controls, 2, 3, "shot", "◉") {
+	if timelineButton(ui, controls, 2, 3, "shot", i18n.Tr("editor.sequence.preview", "Preview")) {
 		if v.preview.owner == v {
 			v.preview.close(v)
 		} else {
@@ -267,8 +267,12 @@ func (v *timeline) lanes(f *services.Frame, r mathx.Rect) {
 	ui.PushClip(chart)
 	defer ui.PopClip()
 	ui.Rect(chart, ui.Theme.Panel)
-	v.drawRuler(ui, chart)
+	cue := v.drawRuler(ui, chart)
 	pressed := ui.Pressed(id, chart)
+	if pressed && cue >= 0 {
+		v.pickCue(cue)
+		pressed = false
+	}
 	m := ui.Mouse()
 	for i := v.scroll; i < min(len(v.tracks), v.scroll+count); i++ {
 		l := &v.tracks[i]
