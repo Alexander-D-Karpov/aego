@@ -40,3 +40,17 @@ A node owns one active run. Up to four owners can play at once. Bind every requi
 **Saving and retrying.** Persist the run ID. The current request receives a fresh token after loading, so an old button cannot answer it. For an external request, record RequestKey at the destination and call Resolve only after activation. On failure, pass false and use Retry with the new token. Keep the quest and attempt IDs unchanged when retrying a reward. A different timeline revision requires migration of the save.
 
 Skip runs required groups in authored order. Stop cancels playback and keeps committed facts. Pause holds this timeline while other actors continue to play.
+
+## Edit the airlock
+
+Open `examples/last-signal/assets/airlock.aesequence` and select **Press** in the **Lever** track. Move the playhead between 0.5 and 2 seconds. **Curve** shows the rotation in degrees. Use **Key** for exact source ticks, especially for two keys too close together to select on the graph. At a shared boundary you see the first frame of the next clip.
+
+- Click the time display for the cursor, preview range, duration, BPM and frame rate. Enter `24000/1001` for a fractional rate. Zoom under the pointer with the wheel. Use **K** and **M** arrows to jump to keys and markers. Click a marker to edit its values. At a shared time, select its ID first.
+- Drag a clip to move it or an edge to trim it. Shift selects several clips. Ctrl drags the source underneath a fixed interval. Ctrl on the right edge changes speed. Alt suspends snapping. Escape cancels the current gesture. **L**, **M** and **S** lock, mute and solo a track.
+- To preview in Game View, open the scene and stop Play. Drag the lever node from Hierarchy to the **Lever** header and the camera to **Cut**. Press **Preview**. Scrubbing the scene copy does not collect coins, send load requests or play audio. Select a sound clip and press **Listen** for up to two seconds of source audio at its original speed. Stop releases the preview.
+
+## Reuse a shot
+
+Add a `nested` track, give it a channel and drag another sequence from Assets onto the track. Select the clip and map child roles in **Clip**, for example `Guest=Mira`. Separate pairs with commas. Matching IDs need no entry. Required child roles need required parent roles of the same kind. Bind actors on the parent. A sequence channel itself needs no node.
+
+The path `Intro/Look` selects track `Look` in clip `Intro`. A repeating clip includes the zero-based loop index, as in `Intro/0/Look`. Set the source loop length to the child duration. The parent window controls repetition. Skip stops for unanswered questions and external requests in the child. Stop cancels the whole run. Attempt rewards keep the same receipt across loops of that clip. Each invocation has its own answer. The player accepts eight levels including the root, up to 64 nested questions and 1,024 passes per clip within the total work budget. It rejects cycles, incompatible roles and ambiguous priorities. Changing a linked sequence invalidates a saved playhead.

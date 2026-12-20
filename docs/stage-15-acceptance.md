@@ -45,3 +45,15 @@ GOOS=js GOARCH=wasm go test -exec="$(go env GOROOT)/lib/wasm/go_js_wasm_exec" ./
 The 70,560,000-unit clock exactly represents frames at 24000/1001 and 30000/1001 fps and samples at 44.1, 48 and 96 kHz. For other rates convert absolute boundaries with a 128-bit intermediate. Reject an out-of-range signed result.
 
 В секунде 70 560 000 единиц. Это позволяет точно представить частоты 24000/1001 и 30000/1001 кадров в секунду и сэмплы при 44,1, 48 и 96 кГц. Для остальных частот пересчитываются абсолютные границы с промежуточным произведением в 128 бит. Выход за знаковый диапазон отклоняется.
+
+### D02, D08, D09 and E06–E07. Airlock and platform / Шлюз и платформа
+
+```sh
+go test -race ./format/sequence ./modules/narrative
+go test -tags aego_nonative ./modules/narrative/editor ./tests/integration -run 'TestSequence|TestDialogueLastSignalPanel'
+GOOS=js GOARCH=wasm go test -exec="$(go env GOROOT)/lib/wasm/go_js_wasm_exec" ./format/sequence
+```
+
+TestAirlockSkipMatrix covers both decisions at 481 positions plus ticks bordering every clip and marker. TestSequenceNestedBindingUnload destroys one character while two requests wait, rejects an old token after loading and checks the surviving request. For the web export use `node tools/websmoke/gameui.mjs WEB_ROOT SCREENSHOT_DIR last-signal`. A server with range support leaves the platform unloaded. Disconnect before skipping, check the balance at 12, reconnect and select Retry. With a complete archive, stay offline. Save and reload on the platform. Check the rail, the reward and the return call.
+
+TestAirlockSkipMatrix проверяет оба решения в 481 позиции и на соседних тиках около всех клипов и маркеров. TestSequenceNestedBindingUnload удаляет одного персонажа во время двух запросов, отклоняет устаревшее подтверждение после загрузки и проверяет оставшийся запрос. Для web используйте `node tools/websmoke/gameui.mjs WEB_ROOT SCREENSHOT_DIR last-signal`. При загрузке пакета частями отключите сеть до пропуска. Должны остаться 12 монет. Восстановите сеть и нажмите кнопку повтора. С полным архивом оставьте сеть отключённой. Сохраните игру и загрузите её на платформе. Проверьте рельс, награду и обратный звонок.
