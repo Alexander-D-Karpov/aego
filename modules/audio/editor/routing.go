@@ -16,7 +16,7 @@ import (
 type routingPage struct{ name, blocked string }
 
 func references(ed *context.Editor, s *audio.MixSettings, id string) []string {
-	var uses []string
+	uses := editingOutputs(ed, id)
 	if id == s.Voice {
 		uses = append(uses, i18n.Tr("i18n.audio.mix_vo", "Dialogue output"))
 	}
@@ -37,7 +37,18 @@ func references(ed *context.Editor, s *audio.MixSettings, id string) []string {
 	}
 	if ed.Pipeline != nil {
 		ed.Pipeline.Index().Each(func(e *asset.Entry) {
-			if e.Kind != asset.ArtAudio {
+			if e.Missing {
+				return
+			}
+			switch e.Kind {
+			case asset.ArtData, asset.ArtScene, asset.ArtPrefab:
+				raw, err := ed.Pipeline.SourceBytes(e.Source)
+				if err != nil || sourceUsesOutput(raw, e.Source, e.Kind, id) {
+					uses = append(uses, e.Source)
+				}
+				return
+			case asset.ArtAudio:
+			default:
 				return
 			}
 			meta, ok := ed.Pipeline.MetaOf(e.ID)
@@ -57,7 +68,8 @@ func references(ed *context.Editor, s *audio.MixSettings, id string) []string {
 			}
 		})
 	}
-	return uses
+	slices.Sort(uses)
+	return slices.Compact(uses)
 }
 
 func (p *routingPage) draw(ed *context.Editor, draft any) bool {

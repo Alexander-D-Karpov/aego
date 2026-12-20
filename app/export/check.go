@@ -13,6 +13,7 @@ import (
 	"aego/core/ids"
 	"aego/engine/module"
 	"aego/engine/problems"
+	"aego/modules/audio"
 	"aego/modules/gameui"
 	"aego/modules/particles"
 	"aego/project"
@@ -133,10 +134,10 @@ func Check(p *project.Project, s *Snapshot, profile string, partial bool) []prob
 			out = append(out, diag(CodeIcon, problems.Error, err.Error(), project.FileName))
 		}
 	}
-	return append(out, validate(s, partial)...)
+	return append(out, validate(p, s, partial)...)
 }
 
-func validate(s *Snapshot, partial bool) []problems.Diagnostic {
+func validate(p *project.Project, s *Snapshot, partial bool) []problems.Diagnostic {
 	internal := func(err error) []problems.Diagnostic {
 		return []problems.Diagnostic{diag(CodeInternal, problems.Error, "cannot run the asset checks: "+err.Error(), "")}
 	}
@@ -155,10 +156,23 @@ func validate(s *Snapshot, partial bool) []problems.Diagnostic {
 	if err := publishScriptSchemas(s, types.Schema(), bindings.Surface()); err != nil {
 		return []problems.Diagnostic{diag(CodeScripts, problems.Error, "cannot load the compiled script schemas: "+firstLine(err.Error()), "")}
 	}
+	sections, err := man.LoadSections(p.Block)
+	if err != nil {
+		return []problems.Diagnostic{diag(CodeImport, problems.Error, firstLine(err.Error()), project.FileName)}
+	}
+	cfg, ok := module.SectionValue[audio.MixSettings](sections, audio.RoutingID)
+	if !ok {
+		return []problems.Diagnostic{diag(CodeInternal, problems.Error, "missing mixer settings", project.FileName)}
+	}
+	routing := audioRouting{names: cfg.Names(), settings: cfg}
 	out := man.ValidateAssets(types.Schema(), s, partial, nil)
 	res := &resolver{s: s}
 	checkedParticles := make(map[ids.AssetID]bool)
 	s.idx.Each(func(e *asset.Entry) {
+		if !e.Missing && e.Error == "" && (e.Kind == asset.ArtData || e.Kind == asset.ArtAudio) {
+			out = routing.checkAsset(res, e, out)
+			return
+		}
 		if e.Missing || e.Error != "" || (e.Kind != asset.ArtScene && e.Kind != asset.ArtPrefab && (e.Kind != asset.ArtPreset || s.exportSkip(e))) {
 			return
 		}
@@ -181,6 +195,7 @@ func validate(s *Snapshot, partial bool) []problems.Diagnostic {
 		if s.current != nil {
 			out = append(out, res.checkParticleInputs(sc, e.Source, checkedParticles)...)
 		}
+		out = routing.checkScene(sc, e.Source, out)
 		for _, d := range module.ValidateScene(sc, nil) {
 			if d.Subject.File == "" {
 				d.Subject.File = e.Source

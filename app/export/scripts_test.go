@@ -134,7 +134,7 @@ func TestExportRejectsMalformedCompiledScriptSchema(t *testing.T) {
 	files["invalid.aesb"] = []byte("invalid compiled script")
 	e := asset.Entry{ID: asset.BuiltinShaderUnlit, Kind: asset.ArtScript, Source: "scripts:fixture", Artifacts: []asset.Artifact{{Kind: asset.ArtScript, Name: "game", Path: "cache://invalid.aesb"}}}
 	s.idx.Put(e)
-	if ds := validate(s, false); !hasExportError(ds, CodeScripts, "cannot load the compiled script schemas") {
+	if ds := validate(&project.Project{}, s, false); !hasExportError(ds, CodeScripts, "cannot load the compiled script schemas") {
 		t.Fatalf("invalid compiled schema was accepted: %+v", ds)
 	}
 }

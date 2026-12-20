@@ -64,7 +64,7 @@ func TestTilePaletteSceneAndPrefabPackedDependencies(t *testing.T) {
 			t.Fatalf("unexpected dependencies: %+v", e)
 		}
 	}
-	for _, d := range validate(Take(pl), false) {
+	for _, d := range validate(p, Take(pl), false) {
 		if d.Code == tiles.CodeMissingTile {
 			t.Errorf("valid palette: %s", d.Message)
 		}
@@ -125,7 +125,7 @@ func TestTilePaletteSceneAndPrefabPackedDependencies(t *testing.T) {
 		t.Fatalf("reimport: %+v %v", b, err)
 	}
 	warnings := 0
-	for _, d := range validate(Take(pl), false) {
+	for _, d := range validate(p, Take(pl), false) {
 		if d.Code != tiles.CodeMissingTile {
 			continue
 		}
