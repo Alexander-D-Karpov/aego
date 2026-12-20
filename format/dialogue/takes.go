@@ -98,6 +98,25 @@ func readTakes(line *aetext.Node) ([]Take, error) {
 	return out, nil
 }
 
+// ActivateTake changes only the selected language in an editable line.
+func ActivateTake(line *aetext.Node, language, take string) error {
+	list, err := readTakes(line)
+	if err != nil {
+		return err
+	}
+	found := false
+	for i, t := range list {
+		if t.Language == language {
+			list[i].Active = t.ID == take
+			found = found || list[i].Active
+		}
+	}
+	if !found {
+		return fmt.Errorf("missing %s recording %q", language, take)
+	}
+	return SetTakes(line, list)
+}
+
 // SetTakes validates the entire replacement before touching the editable node.
 func SetTakes(line *aetext.Node, takes []Take) error {
 	if line.Head != "line" || len(takes) > MaxTakes {

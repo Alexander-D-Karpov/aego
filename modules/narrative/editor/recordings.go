@@ -57,21 +57,10 @@ func (v *graphView) activateRecording(row recording.Row) error {
 	if !ok {
 		return fmt.Errorf("missing line %s", row.LineID)
 	}
-	list := v.graph.Takes(row.LineID)
-	found := false
-	for i, t := range list {
-		if t.Language == row.Locale {
-			if t.ID == row.Take && t.Active {
-				return nil
-			}
-			list[i].Active = t.ID == row.Take
-			found = found || list[i].Active
-		}
+	if selected, ok := v.graph.ActiveTake(row.LineID, row.Locale); ok && selected.ID == row.Take {
+		return nil
 	}
-	if !found {
-		return fmt.Errorf("missing recording %s", row.Take)
-	}
-	return v.change(func(root *aetext.Node) error { return dialogue.SetTakes(root.Blocks[id], list) })
+	return v.change(func(root *aetext.Node) error { return dialogue.ActivateTake(root.Blocks[id], row.Locale, row.Take) })
 }
 
 func recordingPath(name string) bool {

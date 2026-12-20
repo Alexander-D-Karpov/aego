@@ -214,6 +214,8 @@ func (c *Command) ResultSchema() map[string]any {
 		fields["Diff"] = map[string]any{"type": "object"}
 	case "story.get":
 		fields["source"], fields["blocks"], fields["inputs"], fields["active"], fields["keys"] = str, list, map[string]any{"type": "object"}, list, list
+	case "story.sheet", "story.recordings":
+		fields["catalogRevision"], fields["text"], fields["rows"] = str, str, list
 	case "story.route":
 		fields["dialogue"], fields["sequence"] = map[string]any{"type": "object"}, map[string]any{"type": "object"}
 	case "story.patch", "story.save", "ui.patch", "locale.patch", "ui.save":

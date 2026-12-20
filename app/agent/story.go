@@ -30,15 +30,24 @@ func storyCommands() []*Command {
 		{Name: "story.get", Doc: "Read the live or disk story, dirty flag, revision, IDs, fields and translation uses. Sample active clips at an absolute sequence tick.", Args: []Arg{src, {Name: "at", Type: "string", Doc: "Sequence tick in decimal"}, {Name: "find", Type: "string", Doc: "Find matching blocks by ID, label or field text"}}, Run: (*Session).storyGet},
 		{Name: "story.route", Doc: "Rehearse in isolation. Dialogue uses entry, player, globals, parameters, steps, budget, catalog and language. Sequence compares normal playback with Skip using answers, ready, globals, expect and skipAt.", Args: []Arg{src, arg("route", "JSON route. Supply values as Aego text literals and times as decimal strings.")}, Run: (*Session).storyRoute},
 		{Name: "story.create", Doc: "Create a new dialogue or sequence under assets from a complete Aego text source.", Args: []Arg{src, arg("source", "New document text")}, Write: true, Run: (*Session).storyCreate},
-		{Name: "story.patch", Doc: "Edit by stable ID. JSON operations insert, set, remove, move or split. The whole batch is validated before publication. Use dry-run to preview.", Args: []Arg{src, rev, arg("edits", "Array of op, id, parent, source, field, value, delta, at, newId as applicable. Times and field literals are strings.")}, Write: true, Destroys: true, Run: (*Session).storyPatch},
+		{Name: "story.patch", Doc: "Edit by stable ID. JSON operations insert, set, remove, move, split, shift cues by delta, or activate a take by language. The whole batch is validated before publication. Use dry-run to preview.", Args: []Arg{src, rev, arg("edits", "Array of op, id, parent, source, field, value, delta, at, newId as applicable. Times and field literals are strings.")}, Write: true, Destroys: true, Run: (*Session).storyPatch},
 		{Name: "story.save", Doc: "Save a live dialogue or sequence at its exact revision. Disk changes are already saved.", Args: []Arg{src, rev}, Write: true, Run: (*Session).storySave},
 	}
+	catalog := arg("catalog", "Project path of the .aeloc table")
+	format := arg("format", "csv or json")
+	commands = append(commands,
+		&Command{Name: "story.sheet", Doc: "Export localized recording assignments with text revisions and stable line IDs.", Args: []Arg{src, catalog, format}, Run: (*Session).storySheet},
+		&Command{Name: "story.recordings", Doc: "Review or import a returned recording sheet against indexed audio. Dry-run lists stale rows, conflicts and missing takes.", Args: []Arg{src, rev, catalog, arg("catalogRevision", "Exact translation revision from story.sheet"), format, arg("text", "Returned recording sheet"), arg("folder", "Indexed project audio folder")}, Write: true, Run: (*Session).storyRecordings})
 	for _, c := range commands {
 		name := c.Name
 		icon := "file.dialogue"
 		switch name {
 		case "story.route":
 			icon = "cue.branch"
+		case "story.sheet":
+			icon = "file.export"
+		case "story.recordings":
+			icon = "mixer.voice"
 		case "story.save":
 			icon = "file.save"
 		case "story.patch":

@@ -13,6 +13,8 @@ import (
 	"aego/app/edit"
 	"aego/app/edit/agentbridge"
 	"aego/core/log"
+	"aego/format/dialogue"
+	"aego/format/dialogue/recording"
 	"aego/project"
 )
 
@@ -172,9 +174,10 @@ func TestStoryEditingOnDisk(t *testing.T) {
 	}
 	defer s.Close()
 	type result struct {
-		Revision, Origin, Source string
-		Active                   []json.RawMessage
-		Dialogue                 struct {
+		Revision, Origin, Source, Text, CatalogRevision string
+		Rows                                            []recording.Change
+		Active                                          []json.RawMessage
+		Dialogue                                        struct {
 			Result   string
 			Steps    int
 			Coverage struct{ Nodes []string }
@@ -247,6 +250,58 @@ func TestStoryEditingOnDisk(t *testing.T) {
 	for _, bad := range []string{"null", "{}", `{"answers":{"question":"open"}}`, `{"skipAt":1}`, `{"unknown":1}`} {
 		run("route", agent.Args{"file": file, "route": bad}, true)
 	}
+	const graph = "assets/operator.aedialogue"
+	const catalog = "assets/radio.aeloc"
+	sheet := run("sheet", agent.Args{"file": graph, "catalog": catalog, "format": "json"}, false)
+	rows, err := recording.Decode([]byte(sheet.Text), ".json")
+	if err != nil || len(rows) != 2 || rows[0].Locale != "en" || sheet.CatalogRevision == "" {
+		t.Fatal(sheet, err)
+	}
+	rows[0].Take = "pickup"
+	rows[0].File = "incident.en.radio.wav"
+	batch := agent.Args{"file": graph, "revision": sheet.Revision, "catalogRevision": sheet.CatalogRevision, "catalog": catalog, "folder": "assets/voice", "format": "json", "dry-run": true}
+	stage := func(fail bool) result {
+		t.Helper()
+		data, err := recording.Encode(rows, ".json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		batch["text"] = string(data)
+		return run("recordings", batch, fail)
+	}
+	rows[1].Revision++
+	var stale, add bool
+	for _, row := range stage(false).Rows {
+		stale = stale || row.Status == "stale"
+		add = add || row.Status == "add"
+	}
+	if !stale || !add {
+		t.Fatal("missing stale or new take")
+	}
+	batch["dry-run"] = false
+	stage(true)
+	rows[1].Revision--
+	batch["catalogRevision"] = "stale"
+	stage(true)
+	batch["catalogRevision"] = sheet.CatalogRevision
+	current := stage(false)
+	stage(true)
+	run("patch", agent.Args{"file": graph, "revision": current.Revision, "edits": `[
+ {"op":"activate","id":"power","language":"en","take":"pickup"},
+ {"op":"set","id":"power","field":"captions","value":"[{id=\"intro\" key=\"radio.request\" start=1 end=2000}]"},
+ {"op":"shift","id":"power","cues":["intro"],"delta":"1024"}]`}, false)
+	after := run("get", agent.Args{"file": graph}, false)
+	doc, err := dialogue.Parse([]byte(after.Source), graph)
+	if err != nil {
+		t.Fatal(err)
+	}
+	take, _ := doc.Graph().ActiveTake("power", "en")
+	other, _ := doc.Graph().ActiveTake("power", "ru")
+	intro, ok := doc.Graph().Captions("power").Find("intro")
+	if !ok || intro.Start != 1025 || intro.End != 3024 || take.ID != "pickup" || other.ID != "radio" {
+		t.Fatal(intro, take, other)
+	}
+	run("patch", agent.Args{"file": graph, "revision": after.Revision, "edits": `[{"op":"shift","id":"power","cues":["intro"],"delta":"-1026"}]`}, true)
 	const copyFile = "assets/backup.aedialogue"
 	src := run("get", agent.Args{"file": "assets/operator.aedialogue"}, false).Source
 	run("create", agent.Args{"file": copyFile, "source": src}, false)

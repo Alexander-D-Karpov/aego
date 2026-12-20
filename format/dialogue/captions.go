@@ -59,6 +59,22 @@ func SetCaptions(line *aetext.Node, track *captions.Track) error {
 	return nil
 }
 
+// ShiftCaptions keeps the cue identities and validates the entire shifted track.
+func ShiftCaptions(line *aetext.Node, ids []string, delta mediatime.Tick) error {
+	t, err := readCues(line)
+	if err != nil {
+		return err
+	}
+	if t == nil || len(ids) == 0 {
+		return fmt.Errorf("select at least one existing caption")
+	}
+	moved, err := t.Shift(ids, delta)
+	if err != nil {
+		return err
+	}
+	return SetCaptions(line, moved)
+}
+
 func readCues(b *aetext.Node) (*captions.Track, error) {
 	v, ok := b.Field("captions")
 	if !ok {

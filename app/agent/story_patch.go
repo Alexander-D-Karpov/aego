@@ -12,6 +12,8 @@ import (
 )
 
 type storyEdit struct {
+	Language, Take                                         string
+	Cues                                                   []string
 	Op, ID, Parent, Source, Field, Value, Delta, At, NewID string
 }
 
@@ -71,7 +73,7 @@ func (e storyEdit) apply(root *aetext.Node) (mutate.Change, error) {
 		if err != nil {
 			return change, err
 		}
-		if storyID(child) == "" || len(child.Blocks) > 0 && n != root {
+		if storyID(child) == "" || (n != root && parent != root) {
 			return change, fmt.Errorf("insert requires a block ID and a valid nesting depth")
 		}
 		n.Blocks = append(n.Blocks, child)
@@ -107,6 +109,31 @@ func (e storyEdit) apply(root *aetext.Node) (mutate.Change, error) {
 		}
 		n.SetField(e.Field, literal)
 		change.After = aetext.FormatValue(literal)
+	case "activate", "shift":
+		if n.Head != "line" {
+			return change, fmt.Errorf("expected dialogue line")
+		}
+		if e.Op == "activate" {
+			change.Path = "takes"
+		} else {
+			change.Path = "captions"
+		}
+		val, _ := n.Field(change.Path)
+		change.Before = aetext.FormatValue(val)
+		if e.Op == "activate" {
+			err = dialogue.ActivateTake(n, e.Language, e.Take)
+		} else {
+			d, parseErr := storyTick(e.Delta)
+			if parseErr != nil {
+				return change, parseErr
+			}
+			err = dialogue.ShiftCaptions(n, e.Cues, d)
+		}
+		if err != nil {
+			return change, err
+		}
+		val, _ = n.Field(change.Path)
+		change.After = aetext.FormatValue(val)
 	case "move", "split":
 		if root.Head != "sequence" || n.Head != "clip" || parent == nil || parent.Head != "track" {
 			return change, fmt.Errorf("expected a sequence clip")
