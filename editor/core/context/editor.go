@@ -171,29 +171,30 @@ type GameProbe interface {
 	Close()
 }
 type Editor struct {
-	GameProbe      func(*engine.World) GameProbe
-	ScenePreviews  []func(*frame.Runner)
-	CameraPreview  func() *scene.Scene
-	EffectPreview  func() (ids.NodeID, string)
-	GamePostOutput func(*document.SceneDocument) (*engine.World, view.ID, frame.PostPreview)
-	ImageGenerator ImageGenerator
-	BeforeSwap     func(*pipeline.Batch) func()
-	Engine         *engine.Engine
-	Renderer       *render.Renderer
-	Project        *project.Project
-	Pipeline       *pipeline.Pipeline
-	Loader         *loader.Loader
-	Types          *scene.Types
-	Docs           *document.Manager
-	Selection      *selection.Service
-	Commands       *command.Registry
-	UI             *core.Context
-	DnD            *dnd.State
-	Clipboard      DataClipboard
-	Log            *log.ChannelLogger
-	SettingTypes   func(func(id string, kind schema.Kind))
-	Settings       SceneSettings
-	ImageContent   func(ids.AssetID, string) (image.Image, string, error)
+	GameProbe       func(*engine.World) GameProbe
+	ScenePreviews   []func(*frame.Runner)
+	CameraPreview   func() *scene.Scene
+	SequencePreview func() *scene.Scene
+	EffectPreview   func() (ids.NodeID, string)
+	GamePostOutput  func(*document.SceneDocument) (*engine.World, view.ID, frame.PostPreview)
+	ImageGenerator  ImageGenerator
+	BeforeSwap      func(*pipeline.Batch) func()
+	Engine          *engine.Engine
+	Renderer        *render.Renderer
+	Project         *project.Project
+	Pipeline        *pipeline.Pipeline
+	Loader          *loader.Loader
+	Types           *scene.Types
+	Docs            *document.Manager
+	Selection       *selection.Service
+	Commands        *command.Registry
+	UI              *core.Context
+	DnD             *dnd.State
+	Clipboard       DataClipboard
+	Log             *log.ChannelLogger
+	SettingTypes    func(func(id string, kind schema.Kind))
+	Settings        SceneSettings
+	ImageContent    func(ids.AssetID, string) (image.Image, string, error)
 	// Explicit source editing is separate from viewing prepared image pixels.
 	EditSourceArt    func(ids.AssetID) error
 	CanEditSourceArt func(ids.AssetID) bool

@@ -70,13 +70,16 @@ func (s *Service) score(id ids.AssetID) (*sequence.Program, error) {
 	return load()
 }
 
-func (s *Service) matches(h scene.NodeHandle, role string) bool {
-	if h.IsZero() {
+func (s *Service) matches(h scene.NodeHandle, role string) bool { return MatchesRole(s.sc, h, role) }
+
+// MatchesRole validates both editor bindings and runtime targets without changing the scene.
+func MatchesRole(sc *scene.Scene, h scene.NodeHandle, role string) bool {
+	if sc == nil || h.IsZero() {
 		return false
 	}
 	// Save restoration can bind roles before the first transform pass.
-	for node := h; !node.IsZero(); node = s.sc.Parent(node) {
-		if !s.sc.IsAlive(node) || !s.sc.Enabled(node) {
+	for node := h; !node.IsZero(); node = sc.Parent(node) {
+		if !sc.IsAlive(node) || !sc.Enabled(node) {
 			return false
 		}
 	}
@@ -89,11 +92,11 @@ func (s *Service) matches(h scene.NodeHandle, role string) bool {
 	default:
 		return true
 	}
-	t, ok := s.sc.Registry().ByName(name)
+	t, ok := sc.Registry().ByName(name)
 	if !ok {
 		return false
 	}
-	_, ok = s.sc.GetByType(h, t.ID)
+	_, ok = sc.GetByType(h, t.ID)
 	return ok
 }
 

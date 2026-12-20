@@ -8101,6 +8101,159 @@ messages version=1 lang=en {
   msg "editor.search.this_action_is_not_available" {
     text="This action is not available right now"
   }
+  msg "editor.sequence.add_track" {
+    text="Add track and bind a role"
+  }
+  msg "editor.sequence.asset" {
+    text="Asset"
+  }
+  msg "editor.sequence.bad_asset" {
+    text="Choose an asset compatible with this track."
+  }
+  msg "editor.sequence.bad_binding" {
+    text="Drop one compatible scene node on the track name."
+  }
+  msg "editor.sequence.caption" {
+    text="Caption key"
+  }
+  msg "editor.sequence.clip" {
+    text="Clip"
+  }
+  msg "editor.sequence.clip_ticks" {
+    text="Clip · ticks"
+  }
+  msg "editor.sequence.copy" {
+    text="Copy"
+  }
+  msg "editor.sequence.cursor" {
+    text="Cursor"
+  }
+  msg "editor.sequence.ease" {
+    text="Interpolation"
+  }
+  msg "editor.sequence.end" {
+    text="End"
+  }
+  msg "editor.sequence.enlarge" {
+    text="Enlarge the sequence tab to edit."
+  }
+  msg "editor.sequence.extension" {
+    text="Choose a path ending in .aesequence."
+  }
+  msg "editor.sequence.fade_in" {
+    text="Fade in"
+  }
+  msg "editor.sequence.fade_out" {
+    text="Fade out"
+  }
+  msg "editor.sequence.fit" {
+    text="Fit"
+  }
+  msg "editor.sequence.free" {
+    text="No snapping"
+  }
+  msg "editor.sequence.group" {
+    text="Group"
+  }
+  msg "editor.sequence.hint" {
+    text="Shift selects a group. Alt disables snapping. Ctrl drags source time or stretches the right edge."
+  }
+  msg "editor.sequence.key" {
+    text="Key"
+  }
+  msg "editor.sequence.locked" {
+    text="Track {track} is locked."
+  }
+  msg "editor.sequence.marker" {
+    text="Marker at cursor"
+  }
+  msg "editor.sequence.missing_role" {
+    text="Drag the node for {role} onto its track name."
+  }
+  msg "editor.sequence.need_scene" {
+    text="Open a scene and stop Play before previewing."
+  }
+  msg "editor.sequence.new" {
+    text="Cinematic sequence (.aesequence)…"
+  }
+  msg "editor.sequence.once" {
+    text="Once"
+  }
+  msg "editor.sequence.order" {
+    text="Order"
+  }
+  msg "editor.sequence.paste" {
+    text="Paste"
+  }
+  msg "editor.sequence.payload" {
+    text="Value or choices"
+  }
+  msg "editor.sequence.play" {
+    text="Play"
+  }
+  msg "editor.sequence.priority" {
+    text="Priority"
+  }
+  msg "editor.sequence.property" {
+    text="Property"
+  }
+  msg "editor.sequence.range" {
+    text="Range"
+  }
+  msg "editor.sequence.range_title" {
+    text="Preview range · 70,560,000 ticks per second"
+  }
+  msg "editor.sequence.rate" {
+    text="Speed (p/q)"
+  }
+  msg "editor.sequence.remove" {
+    text="Remove"
+  }
+  msg "editor.sequence.repeat" {
+    text="Loop"
+  }
+  msg "editor.sequence.role" {
+    text="Role"
+  }
+  msg "editor.sequence.scope" {
+    text="Scope"
+  }
+  msg "editor.sequence.source" {
+    text="Source in"
+  }
+  msg "editor.sequence.source_tick" {
+    text="Source tick"
+  }
+  msg "editor.sequence.split" {
+    text="Split"
+  }
+  msg "editor.sequence.split_fade" {
+    text="Move the cut outside the fade."
+  }
+  msg "editor.sequence.stale" {
+    text="The sequence changed. Select the clips again."
+  }
+  msg "editor.sequence.start" {
+    text="Start"
+  }
+  msg "editor.sequence.stop" {
+    text="Stop"
+  }
+  msg "editor.sequence.target" {
+    text="Target"
+  }
+  msg "editor.sequence.title" {
+    text="Cinematic sequence"
+  }
+  msg "editor.sequence.track" {
+    text="Track"
+  }
+  msg "editor.sequence.type" {
+    text="Type"
+  }
+  msg "editor.sequence.value" {
+    text="Value"
+  }
   msg "editor.shell.about_aego" {
     text="About Aego"
   }

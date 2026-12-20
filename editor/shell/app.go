@@ -615,6 +615,11 @@ func (a *App) Init(e *engine.Engine) error {
 			return ids.NodeID{}, ""
 		},
 		CameraPreview: func() *scene.Scene {
+			if view := a.ctx.SequencePreview; view != nil {
+				if timeline := view(); timeline != nil {
+					return timeline
+				}
+			}
 			if a.ctx.CameraPreview != nil {
 				return a.ctx.CameraPreview()
 			}

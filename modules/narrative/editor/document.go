@@ -38,6 +38,9 @@ const starter = `dialogue version=1 {
 `
 
 func Hook(r *ext.Registry) error {
+	if err := registerSequence(r); err != nil {
+		return err
+	}
 	ed := r.Editor()
 	clip := new(clipboard)
 	audio := new(audition)

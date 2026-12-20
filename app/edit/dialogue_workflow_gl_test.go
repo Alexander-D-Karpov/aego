@@ -18,6 +18,7 @@ import (
 	"aego/editor/core/workspace"
 	"aego/engine/i18n"
 	"aego/format/dialogue"
+	"aego/format/sequence"
 	"aego/modules/audio"
 	"aego/modules/gameui"
 	"aego/modules/narrative"
@@ -278,6 +279,7 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	if err = ed.Docs.CloseAsset(id, false); err != nil {
 		t.Fatal(err)
 	}
+	checkSequenceEditing(t, s, shot)
 	pc := s.App.Play()
 	if err = pc.Start(scene); err != nil {
 		t.Fatal(err)
@@ -488,5 +490,117 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	frame()
 	if scene.Dirty() {
 		t.Fatal("Play dirtied the level")
+	}
+}
+
+func checkSequenceEditing(t *testing.T, s *Session, shot func(string)) {
+	t.Helper()
+	ed := s.App.Context()
+	id, ok := s.Pipeline.Lookup("assets/airlock.aesequence")
+	if !ok {
+		t.Fatal("missing timeline")
+	}
+	tab, err := ed.OpenAsset(id)
+	if err != nil || tab.Source == nil {
+		t.Fatal(err)
+	}
+	for range 3 {
+		interopStep(t, s)
+	}
+	shot("sequence")
+	ui := ed.UI
+	screen := mathx.Rect{W: ui.Size().X, H: ui.Size().Y}
+	find := func(text string) mathx.Vec2 {
+		t.Helper()
+		panel, ok := s.App.Workspace().Tree.PanelRect("asset.document/" + id.String())
+		if ok {
+			for _, item := range s.App.UIList().TestDrawnItems(screen, ui.Font(), text, 0, 0) {
+				p := item.Bounds.Center()
+				if item.Text == text && item.Clip.Contains(p) && panel.Contains(p) {
+					return p
+				}
+			}
+		}
+		t.Fatalf("missing timeline control %q", text)
+		return mathx.Vec2{}
+	}
+	click := func(label string) {
+		t.Helper()
+		p := find(label)
+		interopClick(t, s, p.X, p.Y)
+		interopStep(t, s)
+	}
+	pointer := func(p mathx.Vec2, kind int) {
+		t.Helper()
+		if !sdl.TestPointerEvent(p.X, p.Y, kind) {
+			t.Fatal("timeline pointer")
+		}
+		interopStep(t, s)
+	}
+	drag := func(cancel bool) {
+		t.Helper()
+		p := find("Press")
+		pointer(p, 0)
+		pointer(p, 1)
+		for range 4 {
+			p.X += 9
+			pointer(p, 0)
+			if tab.Dirty() {
+				t.Fatal("drag wrote multiple snapshots")
+			}
+		}
+		if cancel {
+			interopKey(t, s, input.KeyEscape, false)
+		}
+		pointer(p, 2)
+		interopStep(t, s)
+	}
+	before := bytes.Clone(tab.Source.Code.Bytes())
+	drag(true)
+	if tab.CanUndo() || tab.Dirty() || !bytes.Equal(tab.Source.Code.Bytes(), before) {
+		t.Fatal("escape committed drag")
+	}
+	drag(false)
+	moved := bytes.Clone(tab.Source.Code.Bytes())
+	if !tab.Dirty() || !tab.CanUndo() {
+		t.Fatal("timeline drag did not change clip")
+	}
+	after, err := sequence.Parse(moved, tab.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original, err := sequence.Parse(before, tab.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if original.Program().Revision() == after.Program().Revision() {
+		t.Fatal("timeline changed only presentation")
+	}
+	shot("sequence-drag")
+	if err := tab.Binding.Undo(); err != nil || tab.Dirty() || tab.CanUndo() || !bytes.Equal(tab.Source.Code.Bytes(), before) {
+		t.Fatal("one gesture must undo in one step", err)
+	}
+	interopStep(t, s)
+	if err := tab.Binding.Redo(); err != nil || !bytes.Equal(tab.Source.Code.Bytes(), moved) {
+		t.Fatal("redo changed movement", err)
+	}
+	interopStep(t, s)
+	if err := tab.Binding.Undo(); err != nil {
+		t.Fatal(err)
+	}
+	interopStep(t, s)
+	click("Press")
+	click("M >")
+	click("K >")
+	click(i18n.Tr("editor.sequence.play", "Play"))
+	for range 3 {
+		interopStep(t, s)
+	}
+	click(i18n.Tr("editor.sequence.stop", "Stop"))
+	if tab.Dirty() || tab.CanUndo() {
+		t.Fatal("scrub changed the document")
+	}
+	if err = ed.Docs.CloseAsset(id, false); err != nil {
+		t.Fatal(err)
 	}
 }

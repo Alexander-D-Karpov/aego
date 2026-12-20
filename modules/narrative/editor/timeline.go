@@ -1,0 +1,236 @@
+package editor
+
+import (
+	"errors"
+	"path"
+	"strings"
+
+	"aego/asset"
+	"aego/core/ids"
+	"aego/core/mathx"
+	media "aego/core/mediatime"
+	"aego/editor/core/assetops"
+	"aego/editor/core/context"
+	"aego/editor/core/document"
+	"aego/editor/core/services"
+	"aego/editor/ext"
+	"aego/engine/i18n"
+	"aego/format/aetext"
+	"aego/format/sequence"
+	"aego/modules/narrative"
+)
+
+const timelineHandler = narrative.ID + ".timeline"
+
+const firstSequence = `sequence version=1 {
+  duration=352800000 fps=30
+  role id="Lead" {kind="actor"}
+  track id="Pan" {kind="pose" role="Lead" property="x"
+    clip id="Approach" {start=0 end=141120000
+      key {at=0 value=-1}
+      key {at=141120000 value=1}
+    }
+  }
+  marker id="Focus" {at=70560000 kind="signal" target="focus"}
+}
+`
+
+func registerSequence(r *ext.Registry) error {
+	ed := r.Editor()
+	session := &shotPreview{ed: ed}
+	ed.SequencePreview = session.current
+	r.Tick(session.tick)
+	title := i18n.Tr("editor.sequence.new", "Cinematic sequence (.aesequence)…")
+	create := func(dir string) error {
+		docs, pl := ed.Docs, ed.Pipeline
+		if docs == nil || pl == nil || docs.InPlay() || ed.CreateAsset == nil {
+			return errors.New(i18n.Tr("editor.gameui.need_project", "Open a project in edit mode first."))
+		}
+		ed.Ask(context.Question{Title: title, Fields: []string{i18n.Tr("editor.art.source_path", "Source path")}, Values: []string{assetops.UniqueFile(ed, dir, "sequence", ".aesequence")}, Buttons: []string{i18n.Tr("editor.art.create", "Create"), i18n.Tr("editor.art.cancel", "Cancel")}, Submit: func(args []string) {
+			if len(args) != 1 || ed.Docs != docs || ed.Pipeline != pl || docs.InPlay() || ed.CreateAsset == nil {
+				return
+			}
+			rel := strings.TrimSpace(args[0])
+			if path.Ext(rel) != ".aesequence" {
+				ed.Notify(context.LevelError, i18n.Tr("editor.sequence.extension", "Choose a path ending in .aesequence."))
+				return
+			}
+			id, err := ed.CreateAsset(rel, []byte(firstSequence))
+			if err == nil {
+				_, err = ed.OpenAsset(id)
+			}
+			if err != nil {
+				ed.Notify(context.LevelError, err.Error())
+			}
+		}})
+		return nil
+	}
+	if err := r.CreateAction(context.CreateAction{Key: timelineHandler, Name: title, Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "panel.game", RunInFolder: create, Run: func(ids.NodeID) error { return create(ed.AssetCreateDirectory("assets")) }}); err != nil {
+		return err
+	}
+	return r.DocumentHandler(document.Handler{
+		ID: timelineHandler, Name: i18n.T("editor.sequence.title", "Cinematic sequence"), Icon: "panel.game", Kinds: []asset.ArtifactKind{asset.ArtSequence}, Extensions: []string{".aesequence"}, TextSource: true,
+		Capabilities: document.View | document.EditSource | document.Preview | document.RevealSource | document.EditMetadata,
+		Open: func(d *document.AssetDocument) error {
+			if d.Source == nil {
+				return r.DocumentInspector()(d)
+			}
+			d.Source.ExplicitSave = true
+			d.Source.ValidateSave = func(data []byte) error { _, err := sequence.Parse(data, d.Path); return err }
+			ed.BindSourceJournal(d)
+			return r.DocumentView(func(doc *document.AssetDocument) func(*services.Frame, mathx.Rect) {
+				if current, ok := doc.View.(*timeline); ok {
+					return current.draw
+				}
+				v := &timeline{doc: doc, ed: ed, preview: session}
+				v.installActions()
+				doc.View = v
+				doc.RevealElement = v.reveal
+				return v.draw
+			})(d)
+		},
+	})
+}
+
+type lane struct {
+	node  *aetext.Node
+	clips []sequence.Clip
+}
+
+type timeline struct {
+	preview *shotPreview
+	actors  map[string]roleBinding
+
+	doc                            *document.AssetDocument
+	ed                             *context.Editor
+	rev                            uint64
+	source                         *aetext.Node
+	program                        *sequence.Program
+	tracks                         []lane
+	markers                        []*aetext.Node
+	issue, editErr                 error
+	active, focus, solo            string
+	selected                       map[string]bool
+	copies                         []copiedClip
+	cursor, offset, span, from, to media.Tick
+	grid                           int
+	bpm                            uint32
+	scroll                         int
+	playing, repeat                bool
+	start                          float64
+	anchor                         media.Tick
+	drag                           *clipGesture
+	samples                        []sequence.Sample
+}
+
+func (v *timeline) refresh() {
+	rev := v.doc.Source.Code.Rev()
+	if rev == v.rev && (v.source != nil || v.issue != nil) {
+		return
+	}
+	v.rev = rev
+	v.playing, v.drag = false, nil
+	v.source, v.program, v.tracks, v.markers = nil, nil, nil, nil
+	v.samples = nil
+	d, err := sequence.Parse(v.doc.Source.Code.Bytes(), v.doc.Path)
+	v.issue = err
+	if err != nil {
+		return
+	}
+	v.program, v.source = d.Program(), d.Source()
+	duration := v.program.Duration()
+	if v.span <= 0 || v.span > duration {
+		v.span = duration
+	}
+	v.offset = min(v.offset, duration-v.span)
+	v.cursor = min(v.cursor, duration)
+	if v.to <= v.from || v.to > duration {
+		v.from, v.to = 0, duration
+	}
+	if v.bpm == 0 {
+		v.bpm = 120
+	}
+	ids := make(map[string]bool)
+	for _, n := range v.source.Blocks {
+		switch n.Head {
+		case "marker":
+			v.markers = append(v.markers, n)
+		case "track":
+			l := lane{node: n}
+			for _, b := range n.Blocks {
+				c, _ := sequence.ReadClip(b)
+				l.clips = append(l.clips, c)
+				ids[c.ID] = true
+			}
+			v.tracks = append(v.tracks, l)
+		}
+	}
+	for id := range v.selected {
+		if !ids[id] {
+			delete(v.selected, id)
+		}
+	}
+	if !v.selected[v.focus] {
+		v.focus = ""
+	}
+	if v.track(v.solo) == nil {
+		v.solo = ""
+	}
+	if v.track(v.active) == nil {
+		v.active = ""
+		if len(v.tracks) > 0 {
+			v.active = attr(v.tracks[0].node)
+		}
+	}
+}
+
+func (v *timeline) track(id string) *lane {
+	for i := range v.tracks {
+		if attr(v.tracks[i].node) == id {
+			return &v.tracks[i]
+		}
+	}
+	return nil
+}
+
+func (v *timeline) clip(id string) (*lane, *sequence.Clip) {
+	for i := range v.tracks {
+		t := &v.tracks[i]
+		for j := range t.clips {
+			if t.clips[j].ID == id {
+				return t, &t.clips[j]
+			}
+		}
+	}
+	return nil, nil
+}
+
+func tickOf(n *aetext.Node, key string) media.Tick { x, _ := n.Field(key); return media.Tick(x.Int) }
+func enabled(n *aetext.Node, key string) bool      { x, _ := n.Field(key); return x.Bool }
+func (v *timeline) choose(id string, extend bool) {
+	t, c := v.clip(id)
+	if c == nil {
+		return
+	}
+	if !extend || v.selected == nil {
+		v.selected = map[string]bool{}
+	}
+	if extend && v.selected[id] {
+		delete(v.selected, id)
+		v.focus = ""
+		return
+	}
+	v.selected[id] = true
+	v.focus, v.active = id, attr(t.node)
+}
+
+func (v *timeline) write(rev uint64, apply func(*aetext.Node) error) error {
+	if rev != v.rev || v.source == nil || !v.doc.Binding.PreviewCurrent(rev) {
+		return errors.New(i18n.Tr("editor.sequence.stale", "The sequence changed. Select the clips again."))
+	}
+	next := v.source.Clone()
+	if err := apply(next); err != nil {
+		return err
+	}
+	return v.doc.Binding.ApplySource(rev, aetext.Write(next))
+}

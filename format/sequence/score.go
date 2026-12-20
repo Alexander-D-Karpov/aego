@@ -117,7 +117,8 @@ func scalar(v aetext.Value) bool {
 	return false
 }
 
-func roleKind(track string) string {
+// RoleKind returns the binding type required by a track, or an empty string for unknown tracks.
+func RoleKind(track string) string {
 	switch track {
 	case "shot":
 		return "shot"
@@ -178,7 +179,7 @@ func Compile(s Score) (*Program, error) {
 		if err := register(t.ID); err != nil {
 			return nil, err
 		}
-		if roleKind(t.Kind) == "" || roles[t.Role] != roleKind(t.Kind) || !valid(t.Property) || t.Priority < -32768 || t.Priority > 32767 {
+		if RoleKind(t.Kind) == "" || roles[t.Role] != RoleKind(t.Kind) || !valid(t.Property) || t.Priority < -32768 || t.Priority > 32767 {
 			return nil, fmt.Errorf("sequence: track %q needs a compatible role, property and signed 16-bit priority", t.ID)
 		}
 		if len(t.Clips) > MaxClips-clips {
@@ -365,6 +366,11 @@ func valueAt(keys []Key, at media.Tick) float32 {
 
 // Evaluate samples presentation only. It cannot dispatch even when scrubbing through markers.
 func (p *Program) Evaluate(dst []Sample, at media.Tick) []Sample {
+	return p.EvaluateSolo(dst, at, "")
+}
+
+// EvaluateSolo restricts presentation to a single unmuted track before resolving priorities.
+func (p *Program) EvaluateSolo(dst []Sample, at media.Tick, solo string) []Sample {
 	dst = dst[:0]
 	if at < 0 || at >= p.score.Duration {
 		return dst
@@ -372,7 +378,7 @@ func (p *Program) Evaluate(dst []Sample, at media.Tick) []Sample {
 	var role, property string
 	for i := range p.score.Tracks {
 		t := &p.score.Tracks[i]
-		if t.Muted || t.Role == role && t.Property == property {
+		if t.Muted || solo != "" && solo != t.ID || t.Role == role && t.Property == property {
 			continue
 		}
 		j := sort.Search(len(t.Clips), func(j int) bool { return t.Clips[j].Window.End > at })

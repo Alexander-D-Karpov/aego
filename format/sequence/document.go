@@ -260,7 +260,11 @@ func compileDocument(root *aetext.Node) (*Program, error) {
 				return nil, fmt.Errorf("track or clip limit exceeded")
 			}
 			clips += len(n.Blocks)
-			r := check(n, "kind", "role", "property", "priority", "muted")
+			r := check(n, "kind", "role", "property", "priority", "muted", "locked", "group")
+			r.flag("locked")
+			if len(r.str("group")) > 128 {
+				r.bad("group")
+			}
 			priority := r.number("priority", 0)
 			if priority < math.MinInt16 || priority > math.MaxInt16 {
 				r.bad("priority")
@@ -274,7 +278,7 @@ func compileDocument(root *aetext.Node) (*Program, error) {
 					return nil, fmt.Errorf("track %q: expected clips with bounded keys", t.ID)
 				}
 				keys += len(b.Blocks)
-				clip, err := readClip(b)
+				clip, err := ReadClip(b)
 				if err != nil {
 					return nil, err
 				}
@@ -313,7 +317,11 @@ func compileDocument(root *aetext.Node) (*Program, error) {
 	return Compile(s)
 }
 
-func readClip(b *aetext.Node) (Clip, error) {
+// ReadClip decodes a single source clip for non-destructive timeline editing.
+func ReadClip(b *aetext.Node) (Clip, error) {
+	if b == nil || b.Head != "clip" || len(b.Blocks) > MaxKeys {
+		return Clip{}, fmt.Errorf("expected a clip with bounded keys")
+	}
 	r := check(b, "start", "end", "in", "loop", "speed", "den", "phase", "text", "asset", "fadeIn", "fadeOut")
 	w := Window{Start: r.requiredTick("start"), End: r.requiredTick("end"), In: r.tick("in"), Loop: r.tick("loop"), Speed: media.Rate{Num: r.u32("speed", 1), Den: r.u32("den", 1)}, Phase: r.u32("phase", 0)}
 	c := Clip{ID: r.id(), Window: w, Key: r.str("text"), FadeIn: r.tick("fadeIn"), FadeOut: r.tick("fadeOut")}
