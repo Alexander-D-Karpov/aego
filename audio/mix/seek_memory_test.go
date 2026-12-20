@@ -129,3 +129,18 @@ func TestSeekMemoryDoesNotMutateStreamOrBypassBackpressure(t *testing.T) {
 		t.Fatal("accepted an invalid voice ID")
 	}
 }
+
+func TestLoopPositionAtBlockEnd(t *testing.T) {
+	src := sine(431, 256, 1, .2)
+	src.LoopStart, src.LoopEnd = 8, 48
+	a, b := newMixer(t), newMixer(t)
+	play := PlayParams{Memory: src, Gain: 1, Loop: true}
+	rendered, skipped := a.Play(play), b.Play(play)
+	for _, n := range []int{48, 40, 40, 80} {
+		render(a, n)
+		b.Skip(n)
+		if pos := a.Position(rendered); pos != float32(8)/rate || pos != b.Position(skipped) {
+			t.Fatalf("at loop wrap: render %v, skip %v, want start %v", pos, b.Position(skipped), float32(8)/rate)
+		}
+	}
+}

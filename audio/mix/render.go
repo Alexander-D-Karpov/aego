@@ -526,6 +526,10 @@ func (m *Mixer) renderMemoryDirect(v *voice, acc []float32, n int) bool {
 		f += run
 		i += int64(run)
 	}
+	// A block ending on the exclusive loop bound must report the next frame, as Skip does.
+	if v.loop && i == v.le {
+		i = v.ls
+	}
 	v.pos = float64(i)
 	return false
 }
