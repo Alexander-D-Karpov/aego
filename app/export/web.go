@@ -7,6 +7,8 @@ import (
 	"embed"
 	"encoding/hex"
 	"encoding/json"
+	"encoding/xml"
+	"fmt"
 	"html/template"
 	"io/fs"
 	"os"
@@ -20,6 +22,7 @@ import (
 	"aego/core/errs"
 	"aego/core/log"
 	"aego/engine/problems"
+	"aego/engine/res"
 	"aego/runtime/bundle"
 )
 
@@ -60,11 +63,37 @@ type webList struct {
 }
 
 type webPage struct {
-	DirectTouch bool
-	Recording   bool
-	Title       string
-	Build       string
-	Icon        bool
+	DirectTouch    bool
+	Recording      bool
+	RecordingIcons map[string]string
+	Title          string
+	Build          string
+	Icon           bool
+}
+
+// Reuse only the shape of each bundled icon. The web template owns the SVG and its attributes.
+func recordingIcons() (map[string]string, error) {
+	out := make(map[string]string)
+	for _, name := range []string{"view.recording", "view.capture", "anim.record", "play.pause", "play.start", "play.stop", "ui.close", "file.download"} {
+		data, err := fs.ReadFile(res.FS(), "icons/src/"+name+".svg")
+		if err != nil {
+			return nil, err
+		}
+		var svg struct {
+			ViewBox string `xml:"viewBox,attr"`
+			Paths   []struct {
+				D string `xml:"d,attr"`
+			} `xml:"path"`
+		}
+		if err := xml.Unmarshal(data, &svg); err != nil {
+			return nil, err
+		}
+		if svg.ViewBox != "0 0 16 16" || len(svg.Paths) != 1 || svg.Paths[0].D == "" {
+			return nil, fmt.Errorf("invalid recording icon %q", name)
+		}
+		out[name] = svg.Paths[0].D
+	}
+	return out, nil
 }
 
 func webUnsupported(asset.ArtifactKind) bool {
@@ -227,7 +256,13 @@ func (j *job) packWeb() error {
 		return err
 	}
 	var page bytes.Buffer
-	if err := webIndexTmpl.Execute(&page, webPage{Title: j.webTitle(), Build: build, Icon: j.icon != nil, DirectTouch: j.p.Window.DirectTouch, Recording: j.p.Window.AllowRecording}); err != nil {
+	params := webPage{Title: j.webTitle(), Build: build, Icon: j.icon != nil, DirectTouch: j.p.Window.DirectTouch, Recording: j.p.Window.AllowRecording}
+	if params.Recording {
+		if params.RecordingIcons, err = recordingIcons(); err != nil {
+			return err
+		}
+	}
+	if err := webIndexTmpl.Execute(&page, params); err != nil {
 		return err
 	}
 	if err := writeFile(filepath.Join(j.out, webIndex), page.Bytes(), webIndex); err != nil {

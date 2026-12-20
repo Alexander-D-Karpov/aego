@@ -21,10 +21,10 @@
     panel.title = tr("Game recording", "Запись игры");
     panel.setAttribute("aria-label", panel.title);
     element("sound-label").textContent = tr("Sound", "Звук");
-    element("shot").textContent = tr("PNG snapshot", "Снять PNG");
-    element("start").textContent = tr("Record", "Записать");
-    element("stop").textContent = tr("Finish", "Завершить");
-    element("cancel").textContent = tr("Discard", "Отменить");
+    element("shot").querySelector("span").textContent = tr("PNG snapshot", "Снять PNG");
+    element("start").querySelector("span").textContent = tr("Record", "Записать");
+    element("stop").querySelector("span").textContent = tr("Finish", "Завершить");
+    element("cancel").querySelector("span").textContent = tr("Discard", "Отменить");
     panel.onclick = () => {
         controls.hidden = !controls.hidden;
         panel.setAttribute("aria-expanded", String(!controls.hidden));
@@ -40,7 +40,8 @@
         element("start").disabled = busy || !mime(sound.checked);
         element("stop").hidden = element("cancel").hidden = element("pause").hidden = !running;
         element("stop").disabled = element("pause").disabled = !!active?.ending;
-        element("pause").textContent = active?.manual ? tr("Resume","Продолжить") : tr("Pause","Пауза");
+        element("pause").classList.toggle("paused", !!active?.manual);
+        element("pause").querySelector("span").textContent = active?.manual ? tr("Resume","Продолжить") : tr("Pause","Пауза");
         if (!busy) message(mime(sound.checked) ? idle : unavailable);
     }
     function mime(audio) {
@@ -63,7 +64,7 @@
         url = URL.createObjectURL(blob);
         link.href = url;
         link.download = "aego-" + Date.now() + "." + extension;
-        link.textContent = tr("Save ", "Сохранить ") + extension.toUpperCase();
+        link.querySelector("span").textContent = tr("Save ", "Сохранить ") + extension.toUpperCase();
         link.hidden = false;
         message(tr("Ready", "Готово") + " · " + (blob.size / 1048576).toFixed(2) + " MiB");
     }

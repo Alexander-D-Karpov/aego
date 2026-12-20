@@ -94,6 +94,15 @@ func TestPackWeb(t *testing.T) {
 	if err != nil || !bytes.Contains(script, []byte("new MediaRecorder")) || !bytes.Contains(direct, []byte("aego-record")) {
 		t.Fatal("capture missing", err)
 	}
+	icons, err := recordingIcons()
+	if err != nil || len(icons) != 8 {
+		t.Fatal(icons, err)
+	}
+	for name, d := range icons {
+		if !bytes.Contains(direct, []byte(`d="`+d+`"`)) || bytes.Contains(page, []byte(`d="`+d+`"`)) {
+			t.Errorf("recording icon %s is missing or leaked into the default page", name)
+		}
+	}
 	if !strings.Contains(string(page), "&lt;Game &amp;") || strings.Contains(string(page), "<Game") {
 		t.Fatal("the title is not escaped")
 	}

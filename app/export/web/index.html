@@ -43,11 +43,16 @@ canvas { display: block; width: 100%; height: 100%; outline: none; touch-action:
 {{if .Recording}}
 #aego-record { position:fixed; right:94px; top:10px; font-size:13px; text-align:right; max-width:calc(100% - 100px); }
 #aego-record button,#aego-record a { background:#0b1019b8; color:#fff; cursor:pointer; padding:6px 9px; font:inherit; border:0; border-radius:6px; min-height:36px; }
-#aego-record svg { width:18px; height:18px; display:block; }
+#aego-record svg { width:16px; height:16px; display:inline-block; vertical-align:middle; }
+#record-panel svg { display:block; width:18px; height:18px; }
+#record-controls :is(button,a):not([hidden]) { display:inline-flex; gap:6px; align-items:center; vertical-align:middle; }
+#record-pause:not(.paused) svg + svg, #record-pause.paused svg:first-child { display:none; }
+#record-start svg { color:#ff795e; }
+#record-download { text-decoration:none; }
 #aego-record button:hover,#aego-record a:hover { background:#253044; }
 #aego-record button:focus-visible,#aego-record a:focus-visible { outline:2px solid #f78b3f; }
 #aego-record button[aria-expanded=true] { background:#ae3a28; }
-#aego-record aside { margin-top:6px; background:#161b24f5; color:#fff; padding:10px; border:1px solid #454b57; border-radius:8px; max-width:320px; }
+#aego-record aside { margin-top:6px; background:#161b24f5; color:#fff; padding:10px; border:1px solid #454b57; border-radius:8px; max-width:320px; max-height:calc(100dvh - 82px); overflow:auto; }
 #aego-record aside>* { margin:3px; }
 #aego-record output { display:block; white-space:normal; }
 #aego-record button:disabled { opacity:.5; cursor:default; }
@@ -131,16 +136,16 @@ canvas { display: block; width: 100%; height: 100%; outline: none; touch-action:
 {{end}}
 {{if .Recording}}
 <div id="aego-record" hidden>
-  <button type="button" id="record-panel" aria-controls="record-controls" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M1 3H11V6L15 3.75V12.25L11 10V13H1Z M2.5 4.5V11.5H9.5V4.5Z M11 7.75V8.25L13.5 9.7V6.3Z M4 8A2 2 0 1 0 8 8A2 2 0 1 0 4 8Z"/></svg></button>
+  <button type="button" id="record-panel" aria-controls="record-controls" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="{{index .RecordingIcons "view.recording"}}"/></svg></button>
   <aside id="record-controls" hidden>
     <output id="record-status" aria-live="polite"></output>
     <label><input id="record-sound" type="checkbox" checked><span id="record-sound-label"></span></label>
-    <button type="button" id="record-shot"></button>
-    <button type="button" id="record-start"></button>
-    <button type="button" id="record-pause" hidden></button>
-    <button type="button" id="record-stop" hidden></button>
-    <button type="button" id="record-cancel" hidden></button>
-    <a id="record-download" hidden></a>
+    <button type="button" id="record-shot"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="{{index .RecordingIcons "view.capture"}}"/></svg><span></span></button>
+    <button type="button" id="record-start"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="{{index .RecordingIcons "anim.record"}}"/></svg><span></span></button>
+    <button type="button" id="record-pause" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="{{index .RecordingIcons "play.pause"}}"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="{{index .RecordingIcons "play.start"}}"/></svg><span></span></button>
+    <button type="button" id="record-stop" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="{{index .RecordingIcons "play.stop"}}"/></svg><span></span></button>
+    <button type="button" id="record-cancel" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="{{index .RecordingIcons "ui.close"}}"/></svg><span></span></button>
+    <a id="record-download" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="{{index .RecordingIcons "file.download"}}"/></svg><span></span></a>
   </aside>
 </div>
 {{end}}
