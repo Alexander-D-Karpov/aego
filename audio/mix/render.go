@@ -9,7 +9,7 @@ import (
 func (m *Mixer) Mix(out []float32) {
 	m.drain()
 	for len(out) >= 2 {
-		n := min(len(out)/2, m.cfg.Block)
+		n := m.span(min(len(out)/2, m.cfg.Block))
 		m.chunk(out[:n*2], n)
 		out = out[n*2:]
 	}
@@ -116,13 +116,16 @@ func (m *Mixer) voiceCmd(c *Command) {
 	}
 	v := &m.voices[vi]
 	switch c.Kind {
+	case CmdAutomateVoice, CmdCancelVoiceAutomation:
+		m.automateVoice(v, c)
 	case CmdKill:
 		m.end(vi, EvFinished)
 	case CmdStop:
-		if v.state == voicePaused {
+		if v.state == voicePaused || v.start != 0 {
 			m.end(vi, EvFinished)
 			return
 		}
+		m.cancelAutomation(v)
 		v.stopping = true
 		v.rampTo(0, m.seconds(c.Fade, gainRamp))
 	case CmdSetGain:
@@ -205,11 +208,17 @@ func (m *Mixer) play(c *Command) {
 	if c.Fade > 0 {
 		v.gain = 0
 		v.rampTo(g, float64(c.Fade)*m.rate)
+		if c.EqualPower {
+			v.powerFrames = v.ramp
+		}
 	} else {
 		v.gain, v.target = g, g
 	}
 	h.voice = int32(vi)
-	if c.Kind != CmdReplaceStream {
+	if c.At > m.transport.Load() && c.Kind == CmdPlay {
+		v.start = c.At
+		m.scheduled++
+	} else if c.Kind != CmdReplaceStream {
 		h.started.Store(true)
 	}
 }
@@ -294,6 +303,10 @@ func (m *Mixer) reject(id VoiceID) {
 
 func (m *Mixer) end(vi int, kind EventKind) {
 	v := &m.voices[vi]
+	if v.start != 0 {
+		m.scheduled--
+	}
+	m.cancelAutomation(v)
 	m.events.push(Event{Kind: kind, Voice: v.id})
 	if v.st != nil {
 		v.st.inUse = false
@@ -386,7 +399,7 @@ func (m *Mixer) chunk(out []float32, n int) {
 			continue
 		}
 		active++
-		if v.state != voicePlaying || m.paused {
+		if v.state != voicePlaying || m.paused || v.start != 0 {
 			continue
 		}
 		acc := m.buses[v.bus].acc[:n*2]
@@ -411,7 +424,7 @@ func (m *Mixer) chunk(out []float32, n int) {
 	}
 	m.active.Store(int32(active))
 	m.sum(out, n)
-	m.clock += uint64(n)
+	m.advanceTransport(n)
 }
 
 func (m *Mixer) renderMemory(v *voice, acc []float32, n int) bool {
@@ -569,12 +582,23 @@ func (m *Mixer) Skip(frames int) {
 	frames = max(frames, 0)
 	if m.discard != nil && frames > 0 {
 		for frames > 0 {
-			n := min(frames, m.cfg.Block)
+			n := m.span(min(frames, m.cfg.Block))
 			m.chunk(m.discard[:2*n], n)
 			frames -= n
 		}
 		return
 	}
+	for {
+		n := m.span(frames)
+		m.skipSpan(n)
+		frames -= n
+		if frames == 0 {
+			return
+		}
+	}
+}
+
+func (m *Mixer) skipSpan(frames int) {
 	active := 0
 	for vi := range m.voices {
 		v := &m.voices[vi]
@@ -582,7 +606,7 @@ func (m *Mixer) Skip(frames int) {
 			continue
 		}
 		active++
-		if v.state != voicePlaying || m.paused || frames == 0 {
+		if v.state != voicePlaying || m.paused || frames == 0 || v.start != 0 {
 			continue
 		}
 		if m.skipVoice(v, frames) {
@@ -597,7 +621,7 @@ func (m *Mixer) Skip(frames int) {
 		m.buses[i].voices = 0
 		m.idle(&m.buses[i], frames)
 	}
-	m.clock += uint64(frames)
+	m.advanceTransport(frames)
 }
 
 // skipVoice ends a voice when the mixer would within n frames, which checks the end before each frame, so a voice reaching it on the last frame ends on the next call.
@@ -607,10 +631,7 @@ func (m *Mixer) skipVoice(v *voice, n int) bool {
 	}
 	if v.ramp > 0 {
 		k := min(v.ramp, n)
-		v.gain += v.delta * float32(k)
-		if v.ramp -= k; v.ramp == 0 {
-			v.gain = v.target
-		}
+		v.advanceRamp(k)
 	}
 	to := v.pos + v.step*float64(n)
 	if v.mem == nil {

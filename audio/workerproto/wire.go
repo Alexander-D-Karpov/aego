@@ -29,7 +29,7 @@ const (
 )
 
 // Version changes on transport/reactor wire or ABI incompatibility and is checked before playback.
-const Version = 5
+const Version = 6
 
 const MaxJSON = 1 << 20
 
@@ -37,23 +37,25 @@ var ErrMessage = errors.New("audio worker: invalid message")
 
 // Wide integers use decimal strings to avoid JS precision loss; raw float bits preserve NaNs, infinities and signed zero.
 type CommandMessage struct {
-	Sequence  uint64          `json:"sequence,string,omitempty"`
-	Kind      mix.CommandKind `json:"kind,omitempty"`
-	Index     uint32          `json:"index,omitempty"`
-	Gen       uint32          `json:"gen,omitempty"`
-	Bus       int32           `json:"bus,omitempty"`
-	Layer     uint8           `json:"layer,omitempty"`
-	Source    uint64          `json:"source,string,omitempty"`
-	GainBits  uint32          `json:"gainBits,omitempty"`
-	PanBits   uint32          `json:"panBits,omitempty"`
-	PitchBits uint32          `json:"pitchBits,omitempty"`
-	FadeBits  uint32          `json:"fadeBits,omitempty"`
-	Priority  int32           `json:"priority,omitempty"`
-	Flag      bool            `json:"flag,omitempty"`
-	Frame     int64           `json:"frame,string,omitempty"`
-	PrevIndex uint32          `json:"prevIndex,omitempty"`
-	PrevGen   uint32          `json:"prevGen,omitempty"`
-	Paused    bool            `json:"paused,omitempty"`
+	At         uint64          `json:"at,string,omitempty"`
+	EqualPower bool            `json:"equalPower,omitempty"`
+	Sequence   uint64          `json:"sequence,string,omitempty"`
+	Kind       mix.CommandKind `json:"kind,omitempty"`
+	Index      uint32          `json:"index,omitempty"`
+	Gen        uint32          `json:"gen,omitempty"`
+	Bus        int32           `json:"bus,omitempty"`
+	Layer      uint8           `json:"layer,omitempty"`
+	Source     uint64          `json:"source,string,omitempty"`
+	GainBits   uint32          `json:"gainBits,omitempty"`
+	PanBits    uint32          `json:"panBits,omitempty"`
+	PitchBits  uint32          `json:"pitchBits,omitempty"`
+	FadeBits   uint32          `json:"fadeBits,omitempty"`
+	Priority   int32           `json:"priority,omitempty"`
+	Flag       bool            `json:"flag,omitempty"`
+	Frame      int64           `json:"frame,string,omitempty"`
+	PrevIndex  uint32          `json:"prevIndex,omitempty"`
+	PrevGen    uint32          `json:"prevGen,omitempty"`
+	Paused     bool            `json:"paused,omitempty"`
 }
 
 type Request struct {
@@ -83,6 +85,7 @@ type Event struct {
 }
 
 type Voice struct {
+	Pending      bool    `json:"pending,omitempty"`
 	ID           VoiceID `json:"id"`
 	PositionBits uint32  `json:"positionBits"`
 	GainBits     uint32  `json:"gainBits"`
@@ -100,6 +103,7 @@ type Bus struct {
 }
 
 type Batch struct {
+	Transport     uint64    `json:"transport,string"`
 	Serial        uint64    `json:"serial,string"`
 	Applied       uint64    `json:"applied,string"`
 	Events        []Event   `json:"events"`
@@ -145,7 +149,7 @@ func DecodeBatch(data []byte) (Batch, error) {
 
 func CommandFromMix(p mix.RemoteSourceCommand) CommandMessage {
 	c := p.Command
-	return CommandMessage{Sequence: p.Sequence, Kind: c.Kind, Index: c.Voice.Index, Gen: c.Voice.Gen,
+	return CommandMessage{At: c.At, EqualPower: c.EqualPower, Sequence: p.Sequence, Kind: c.Kind, Index: c.Voice.Index, Gen: c.Voice.Gen,
 		Bus: c.Bus, Layer: c.Layer, Source: p.Source, GainBits: math.Float32bits(c.Gain),
 		PanBits: math.Float32bits(c.Pan), PitchBits: math.Float32bits(c.Pitch), FadeBits: math.Float32bits(c.Fade),
 		Priority: c.Priority, Flag: c.Flag, Frame: c.Frame,
@@ -154,7 +158,7 @@ func CommandFromMix(p mix.RemoteSourceCommand) CommandMessage {
 
 func (c CommandMessage) Mix() mix.RemoteSourceCommand {
 	return mix.RemoteSourceCommand{RemoteCommand: mix.RemoteCommand{Sequence: c.Sequence, Command: mix.Command{
-		Kind: c.Kind, Voice: mix.VoiceID{Index: c.Index, Gen: c.Gen}, Bus: c.Bus, Layer: c.Layer,
+		At: c.At, EqualPower: c.EqualPower, Kind: c.Kind, Voice: mix.VoiceID{Index: c.Index, Gen: c.Gen}, Bus: c.Bus, Layer: c.Layer,
 		Gain: math.Float32frombits(c.GainBits), Pan: math.Float32frombits(c.PanBits),
 		Pitch: math.Float32frombits(c.PitchBits), Fade: math.Float32frombits(c.FadeBits),
 		Priority: c.Priority, Flag: c.Flag, Frame: c.Frame,
@@ -162,7 +166,7 @@ func (c CommandMessage) Mix() mix.RemoteSourceCommand {
 }
 
 func BatchFromMix(b mix.RemoteBatch) Batch {
-	out := Batch{Serial: b.Serial, Applied: b.Applied, EventsDropped: b.EventsDropped, Active: b.Active}
+	out := Batch{Transport: b.Transport, Serial: b.Serial, Applied: b.Applied, EventsDropped: b.EventsDropped, Active: b.Active}
 	for _, e := range b.Events {
 		out.Events = append(out.Events, Event{Kind: e.Kind, Voice: VoiceID(e.Voice)})
 	}
@@ -170,7 +174,7 @@ func BatchFromMix(b mix.RemoteBatch) Batch {
 		out.Released = append(out.Released, VoiceID(id))
 	}
 	for _, v := range b.Voices {
-		out.Voices = append(out.Voices, Voice{ID: VoiceID(v.ID),
+		out.Voices = append(out.Voices, Voice{Pending: v.Pending, ID: VoiceID(v.ID),
 			PositionBits: math.Float32bits(v.Position), GainBits: math.Float32bits(v.Gain)})
 	}
 	for _, bus := range b.Buses {
@@ -190,7 +194,7 @@ func BatchFromMix(b mix.RemoteBatch) Batch {
 
 // Mix only decodes the batch; RemoteClient.Apply must validate sequencing and handle lifetimes.
 func (b Batch) Mix() mix.RemoteBatch {
-	out := mix.RemoteBatch{Serial: b.Serial, Applied: b.Applied, EventsDropped: b.EventsDropped, Active: b.Active}
+	out := mix.RemoteBatch{Transport: b.Transport, Serial: b.Serial, Applied: b.Applied, EventsDropped: b.EventsDropped, Active: b.Active}
 	for _, e := range b.Events {
 		out.Events = append(out.Events, mix.Event{Kind: e.Kind, Voice: mix.VoiceID(e.Voice)})
 	}
@@ -198,7 +202,7 @@ func (b Batch) Mix() mix.RemoteBatch {
 		out.Released = append(out.Released, mix.VoiceID(id))
 	}
 	for _, v := range b.Voices {
-		out.Voices = append(out.Voices, mix.RemoteVoice{ID: mix.VoiceID(v.ID),
+		out.Voices = append(out.Voices, mix.RemoteVoice{Pending: v.Pending, ID: mix.VoiceID(v.ID),
 			Position: math.Float32frombits(v.PositionBits), Gain: math.Float32frombits(v.GainBits)})
 	}
 	for _, bus := range b.Buses {

@@ -13,9 +13,9 @@ import (
 func TestCommandWireRoundTripPreservesBitsAndWideIdentifiers(t *testing.T) {
 	for _, kind := range []mix.CommandKind{mix.CmdPlay, mix.CmdStop, mix.CmdSetGain, mix.CmdSetPan,
 		mix.CmdSetPitch, mix.CmdPause, mix.CmdResume, mix.CmdBusGain, mix.CmdBusMute, mix.CmdBusSolo,
-		mix.CmdPauseAll, mix.CmdResumeAll, mix.CmdBusLayer, mix.CmdKill, mix.CmdSeekMemory, mix.CmdReplaceStream, mix.CmdStopPair, mix.CmdSend, mix.CmdDuck} {
+		mix.CmdPauseAll, mix.CmdResumeAll, mix.CmdBusLayer, mix.CmdKill, mix.CmdSeekMemory, mix.CmdReplaceStream, mix.CmdStopPair, mix.CmdSend, mix.CmdDuck, mix.CmdAutomateVoice, mix.CmdCancelVoiceAutomation} {
 		packet := mix.RemoteSourceCommand{Source: 1<<53 + 19, RemoteCommand: mix.RemoteCommand{
-			Sequence: math.MaxUint64, Command: mix.Command{Kind: kind, Voice: mix.VoiceID{Index: math.MaxUint32, Gen: 9},
+			Sequence: math.MaxUint64, Command: mix.Command{At: 1<<53 + 7, EqualPower: true, Kind: kind, Voice: mix.VoiceID{Index: math.MaxUint32, Gen: 9},
 				Bus: -3, Layer: 2, Memory: &mix.Memory{}, Gain: math.Float32frombits(0x7fc01234),
 				Pan: math.Float32frombits(0x80000000), Pitch: math.Float32frombits(0x7f800000),
 				Fade: math.Float32frombits(0xff800000), Priority: -7, Flag: true, Frame: 1<<53 + 19,
@@ -47,10 +47,10 @@ func TestCommandWireRoundTripPreservesBitsAndWideIdentifiers(t *testing.T) {
 
 func TestBatchWireRoundTripPreservesOrderAndBits(t *testing.T) {
 	id1, id2 := mix.VoiceID{Index: 2, Gen: 3}, mix.VoiceID{Index: 1, Gen: 4}
-	batch := mix.RemoteBatch{Serial: 1<<53 + 1, Applied: 1<<53 + 2, EventsDropped: 1<<53 + 3, Active: 1,
+	batch := mix.RemoteBatch{Transport: 1<<53 + 9, Serial: 1<<53 + 1, Applied: 1<<53 + 2, EventsDropped: 1<<53 + 3, Active: 1,
 		Events:   []mix.Event{{Kind: mix.EvStarved, Voice: id1}, {Kind: mix.EvFinished, Voice: id2}},
 		Released: []mix.VoiceID{id2},
-		Voices:   []mix.RemoteVoice{{ID: id1, Position: math.Float32frombits(0x80000000), Gain: math.Float32frombits(0x7fc01234)}},
+		Voices:   []mix.RemoteVoice{{ID: id1, Pending: true, Position: math.Float32frombits(0x80000000), Gain: math.Float32frombits(0x7fc01234)}},
 		Buses:    []mix.RemoteBus{{Gain: math.Float32frombits(0x7f800000), Peak: math.Float32frombits(0xff800000), RMS: .25, Duck: .3, Hold: 70, Stats: mix.BusStats{Peak: [2]float32{.75, .25}, RMS: [2]float32{.5, .1}, Layers: [4]float32{1, .4, .3, .8}, Overload: true, Voices: 7}}}}
 	want := BatchFromMix(batch)
 	raw, err := json.Marshal(want)

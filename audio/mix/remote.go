@@ -15,6 +15,7 @@ type RemoteCommand struct {
 }
 
 type RemoteVoice struct {
+	Pending  bool
 	ID       VoiceID
 	Position float32
 	Gain     float32
@@ -31,6 +32,7 @@ type RemoteBus struct {
 
 // RemoteBatch acknowledges commands and records releases independently of the bounded, potentially lossy event queue.
 type RemoteBatch struct {
+	Transport     uint64
 	Serial        uint64
 	Applied       uint64
 	Events        []Event
@@ -114,7 +116,7 @@ func (c *RemoteClient) Next() (RemoteCommand, bool, error) {
 // Apply validates the whole batch before mutation; transport failures must be reported without guessing playback state.
 func (c *RemoteClient) Apply(b RemoteBatch) error {
 	if c == nil || c.m == nil || c.m.applied != 0 || c.m.clock != 0 ||
-		b.Serial != c.serial+1 || b.Applied < c.applied || b.Applied > c.sent ||
+		b.Transport < c.m.Transport() || b.Serial != c.serial+1 || b.Applied < c.applied || b.Applied > c.sent ||
 		b.EventsDropped < c.dropped || b.Active < 0 || b.Active > len(c.m.voices) ||
 		len(b.Buses) != len(c.m.buses) || len(b.Events) > queueSize ||
 		len(b.Voices) > len(c.m.voices) || len(b.Released) > len(c.m.handles) {
@@ -161,7 +163,7 @@ func (c *RemoteClient) Apply(b RemoteBatch) error {
 		h := &c.m.handles[v.ID.Index]
 		h.pos.Store(math.Float32bits(v.Position))
 		h.gain.Store(math.Float32bits(v.Gain))
-		h.started.Store(true)
+		h.started.Store(!v.Pending)
 	}
 	for i, b := range b.Buses {
 		target := &c.m.buses[i]
@@ -174,6 +176,7 @@ func (c *RemoteClient) Apply(b RemoteBatch) error {
 		c.m.buses[i].peak.Store(math.Float32bits(b.Peak))
 		c.m.buses[i].rms.Store(math.Float32bits(b.RMS))
 	}
+	c.m.transport.Store(b.Transport)
 	c.m.active.Store(int32(b.Active))
 	c.pending.Add(-int32(delta))
 	c.applied = b.Applied
@@ -272,7 +275,7 @@ func (r *RemoteMixer) Drain() (RemoteBatch, error) {
 	}
 	r.serial++
 	b := RemoteBatch{
-		Serial: r.serial, Applied: r.applied, EventsDropped: r.m.events.Dropped(), Active: r.m.Active(),
+		Transport: r.m.Transport(), Serial: r.serial, Applied: r.applied, EventsDropped: r.m.events.Dropped(), Active: r.m.Active(),
 		Released: append([]VoiceID(nil), r.releases...), Buses: make([]RemoteBus, len(r.m.buses)),
 	}
 	r.releases = r.releases[:0]
@@ -286,7 +289,7 @@ func (r *RemoteMixer) Drain() (RemoteBatch, error) {
 	for i := range r.m.voices {
 		v := &r.m.voices[i]
 		if v.state != voiceFree {
-			b.Voices = append(b.Voices, RemoteVoice{ID: v.id, Position: r.m.Position(v.id), Gain: r.m.VoiceGain(v.id)})
+			b.Voices = append(b.Voices, RemoteVoice{ID: v.id, Pending: v.start != 0, Position: r.m.Position(v.id), Gain: r.m.VoiceGain(v.id)})
 		}
 	}
 	for i := range b.Buses {

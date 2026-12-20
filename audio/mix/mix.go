@@ -99,27 +99,29 @@ type bus struct {
 }
 
 type Mixer struct {
-	cfg     Config
-	rate    float64
-	srate   atomic.Int32
-	buses   []bus
-	discard []float32
-	order   []int
-	byID    map[string]int
-	master  int
-	voices  []voice
-	freeV   []int32
-	handles []handle
-	hfree   *spsc[uint32]
-	spare   []uint32
-	cmds    CommandQueue
-	events  EventQueue
-	paused  bool
-	clock   uint64
-	ages    uint64
-	applied uint64
-	active  atomic.Int32
-	refused atomic.Uint64
+	cfg       Config
+	rate      float64
+	srate     atomic.Int32
+	buses     []bus
+	discard   []float32
+	order     []int
+	byID      map[string]int
+	master    int
+	voices    []voice
+	freeV     []int32
+	handles   []handle
+	hfree     *spsc[uint32]
+	spare     []uint32
+	cmds      CommandQueue
+	events    EventQueue
+	paused    bool
+	clock     uint64
+	transport atomic.Uint64
+	scheduled int
+	ages      uint64
+	applied   uint64
+	active    atomic.Int32
+	refused   atomic.Uint64
 	// Remote handle releases are independent of the bounded, lossy public event queue.
 	onRelease func(VoiceID)
 	remote    bool
@@ -247,6 +249,11 @@ func (m *Mixer) Reserve() VoiceID {
 }
 
 func (m *Mixer) Play(p PlayParams) VoiceID {
+	return m.PlayAt(p, 0, false)
+}
+
+// PlayAt reserves a voice now and starts at a transport frame. A late start begins on the next rendered frame.
+func (m *Mixer) PlayAt(p PlayParams, frame uint64, equalPower bool) VoiceID {
 	id := m.Reserve()
 	if !id.Valid() {
 		return id
@@ -256,7 +263,7 @@ func (m *Mixer) Play(p PlayParams) VoiceID {
 		pitch = 1
 	}
 	ok := m.cmds.Push(Command{
-		Kind: CmdPlay, Voice: id, Bus: int32(p.Bus), Memory: p.Memory, Stream: p.Stream,
+		Kind: CmdPlay, Voice: id, At: frame, EqualPower: equalPower, Bus: int32(p.Bus), Memory: p.Memory, Stream: p.Stream,
 		Gain: p.Gain, Pan: p.Pan, Pitch: pitch, Fade: p.FadeIn, Priority: p.Priority, Flag: p.Loop,
 	})
 	if !ok {

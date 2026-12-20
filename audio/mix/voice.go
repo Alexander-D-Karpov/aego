@@ -1,6 +1,10 @@
 package mix
 
-import "aego/audio/dsp"
+import (
+	"math"
+
+	"aego/audio/dsp"
+)
 
 type voiceState uint8
 
@@ -11,32 +15,37 @@ const (
 )
 
 type voice struct {
-	id        VoiceID
-	state     voiceState
-	mem       *Memory
-	st        *Stream
-	bus       int
-	ch        int
-	pos       float64
-	ratio     float64
-	step      float64
-	pitch     float32
-	gain      float32
-	target    float32
-	delta     float32
-	ramp      int
-	gl, gr    float32
-	priority  int32
-	age       uint64
-	loop      bool
-	stopping  bool
-	ls, le    int64
-	frames    int64
-	starved   bool
-	starvedAt uint64
+	id          VoiceID
+	state       voiceState
+	mem         *Memory
+	st          *Stream
+	bus         int
+	ch          int
+	pos         float64
+	ratio       float64
+	step        float64
+	pitch       float32
+	gain        float32
+	target      float32
+	delta       float32
+	ramp        int
+	gl, gr      float32
+	priority    int32
+	age         uint64
+	loop        bool
+	stopping    bool
+	ls, le      int64
+	frames      int64
+	starved     bool
+	starvedAt   uint64
+	start       uint64
+	pending     scheduledGain
+	powerFrom   float32
+	powerFrames int
 }
 
 func (v *voice) rampTo(target float32, frames float64) {
+	v.powerFrames = 0
 	v.target = target
 	n := int(frames)
 	if n < 1 {
@@ -49,13 +58,26 @@ func (v *voice) rampTo(target float32, frames float64) {
 
 func (v *voice) next() float32 {
 	if v.ramp > 0 {
-		v.gain += v.delta
-		v.ramp--
-		if v.ramp == 0 {
-			v.gain = v.target
-		}
+		v.advanceRamp(1)
 	}
 	return v.gain
+}
+
+func (v *voice) advanceRamp(n int) {
+	v.ramp -= n
+	switch {
+	case v.ramp == 0:
+		v.gain = v.target
+	case v.powerFrames > 0:
+		phase := float64(v.powerFrames-v.ramp) / float64(v.powerFrames)
+		weight := float32(math.Sin(phase * math.Pi / 2))
+		if v.target < v.powerFrom {
+			weight = 1 - float32(math.Cos(phase*math.Pi/2))
+		}
+		v.gain = v.powerFrom + (v.target-v.powerFrom)*weight
+	default:
+		v.gain += v.delta * float32(n)
+	}
 }
 
 func (v *voice) setPitch(p float32) {

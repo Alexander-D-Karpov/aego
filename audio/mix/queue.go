@@ -24,24 +24,28 @@ const (
 	CmdStopPair
 	CmdSend
 	CmdDuck
+	CmdAutomateVoice
+	CmdCancelVoiceAutomation
 )
 
 type Command struct {
-	Kind     CommandKind
-	Voice    VoiceID
-	Bus      int32
-	Layer    uint8
-	Memory   *Memory
-	Stream   *Stream
-	Gain     float32
-	Pan      float32
-	Pitch    float32
-	Fade     float32
-	Priority int32
-	Flag     bool
-	Frame    int64
-	Previous VoiceID
-	Paused   bool
+	Kind       CommandKind
+	Voice      VoiceID
+	Bus        int32
+	Layer      uint8
+	Memory     *Memory
+	Stream     *Stream
+	Gain       float32
+	Pan        float32
+	Pitch      float32
+	Fade       float32
+	Priority   int32
+	Flag       bool
+	Frame      int64
+	Previous   VoiceID
+	Paused     bool
+	At         uint64
+	EqualPower bool
 }
 
 type EventKind uint8
