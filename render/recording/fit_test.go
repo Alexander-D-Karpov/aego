@@ -29,3 +29,35 @@ func TestFitBackbuffer(t *testing.T) {
 		t.Fatal("render target inverted")
 	}
 }
+
+func TestFitSameSizeInPaddedBuffer(t *testing.T) {
+	outer := image.NewRGBA(image.Rect(0, 0, 4, 4))
+	dst := outer.SubImage(image.Rect(1, 1, 3, 3)).(*image.RGBA)
+	pix := []byte{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}
+	for _, flip := range []bool{false, true} {
+		Fit(dst, pix, 2, 2, flip)
+		for y := range 4 {
+			for x := range 4 {
+				got := outer.RGBAAt(x, y)
+				if !image.Pt(x, y).In(dst.Rect) {
+					if got.R != 0 || got.A != 0 {
+						t.Fatalf("outside at %d,%d: %v", x, y, got)
+					}
+					continue
+				}
+				row := y - 1
+				if flip {
+					row = 1 - row
+				}
+				i := 4 * (2*row + x - 1)
+				wantA := pix[i+3]
+				if flip {
+					wantA = 255
+				}
+				if got.R != pix[i] || got.G != pix[i+1] || got.B != pix[i+2] || got.A != wantA {
+					t.Fatal(flip, x, y, got)
+				}
+			}
+		}
+	}
+}

@@ -233,3 +233,63 @@ func TestDeviceWriteError(t *testing.T) {
 		t.Fatal(st)
 	}
 }
+
+func TestFinalGapIsCounted(t *testing.T) {
+	for _, d := range []time.Duration{time.Second, time.Second + time.Nanosecond, 10 * time.Second} {
+		cfg := preset()
+		buf := matroska.NewBuffer(4 << 20)
+		r, err := Start(t.Context(), buf, cfg, nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := r.Capture(0, paint); err != nil {
+			t.Fatal(err)
+		}
+		if err := r.Stop(d); err != nil {
+			t.Fatal(err)
+		}
+		st := wait(t, r)
+		expected := (int64(d)*30 + 1e9 - 1) / 1e9
+		if st.Err != nil || st.Frames != 1 || st.Dropped != expected-1 {
+			t.Fatalf("stop at %v, expected %d slots, got %+v", d, expected, st)
+		}
+	}
+}
+
+func TestCompressedFramesKeepSubmissionOrder(t *testing.T) {
+	cfg := preset()
+	cfg.Format.Channels, cfg.Format.Rate = 0, 0
+	buf := matroska.NewBuffer(4 << 20)
+	r, err := Start(t.Context(), buf, cfg, nil, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Cancel()
+	for i := range frameBuffers {
+		if err := r.Capture(time.Duration(i)*34*time.Millisecond, func(img *image.RGBA) error {
+			for j := range img.Pix {
+				img.Pix[j] = byte(40 + 80*i)
+			}
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := r.Stop(100 * time.Millisecond); err != nil {
+		t.Fatal(err)
+	}
+	if st := wait(t, r); st.Frames != 3 || st.Dropped != 0 || st.Err != nil {
+		t.Fatal(st)
+	}
+	m := checkMovie(t, buf)
+	for i := range frameBuffers {
+		img, err := m.Decode(i)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, _, _, _ := img.At(0, 0).RGBA()
+		if n := int(got>>8) - 40 - 80*i; n < -1 || n > 1 {
+			t.Fatalf("frame %d has intensity %d", i, got>>8)
+		}
+	}
+}

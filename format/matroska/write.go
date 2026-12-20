@@ -114,30 +114,77 @@ func (w *Writer) block(track byte, pts int64, data []byte) error {
 	return w.err
 }
 
-// Frame adds an opaque image at an absolute presentation timestamp in nanoseconds.
-func (w *Writer) Frame(ns int64, img image.Image) error {
+// EncodedPicture owns a reusable compressed frame. It can be prepared off the muxing thread.
+type EncodedPicture struct {
+	data          bytes.Buffer
+	width, height int
+}
+
+func (p *EncodedPicture) Encode(img image.Image) error {
+	p.width, p.height = 0, 0
+	if img == nil {
+		return errFormat
+	}
+	b := img.Bounds()
+	if !(Format{Width: b.Dx(), Height: b.Dy()}).valid() {
+		return errFormat
+	}
+	p.data.Reset()
+	if err := jpeg.Encode(&p.data, img, &jpeg.Options{Quality: 90}); err != nil {
+		return err
+	}
+	if p.data.Len() > maxJPEG {
+		return errLimit
+	}
+	p.width, p.height = b.Dx(), b.Dy()
+	return nil
+}
+
+func (w *Writer) checkPicture(ns int64) error {
 	if w.err != nil {
 		return w.err
 	}
 	if ns <= w.last || ns >= maxDuration || w.last < 0 && ns != 0 {
 		return errTime
 	}
-	if img == nil || img.Bounds().Dx() != w.fmt.Width || img.Bounds().Dy() != w.fmt.Height {
-		return errFormat
-	}
 	if len(w.cues) >= maxPictures {
 		return errLimit
 	}
-	w.buf.Reset()
-	if err := jpeg.Encode(&w.buf, img, &jpeg.Options{Quality: 90}); err != nil {
+	return nil
+}
+
+// Frame adds an opaque image at an absolute presentation timestamp in nanoseconds.
+func (w *Writer) Frame(ns int64, img image.Image) error {
+	if err := w.checkPicture(ns); err != nil {
 		return err
 	}
-	if w.buf.Len() > maxJPEG {
-		return errLimit
+	if img == nil || img.Bounds().Dx() != w.fmt.Width || img.Bounds().Dy() != w.fmt.Height {
+		return errFormat
 	}
+	p := EncodedPicture{data: w.buf}
+	err := p.Encode(img)
+	w.buf = p.data
+	if err != nil {
+		return err
+	}
+	return w.writePicture(ns, &p)
+}
+
+// WritePicture writes one complete picture. The caller may reuse it after return.
+func (w *Writer) WritePicture(ns int64, p *EncodedPicture) error {
+	if err := w.checkPicture(ns); err != nil {
+		return err
+	}
+	if p == nil || p.width != w.fmt.Width || p.height != w.fmt.Height {
+		return errFormat
+	}
+	return w.writePicture(ns, p)
+}
+
+func (w *Writer) writePicture(ns int64, p *EncodedPicture) error {
 	w.last = ns
 	w.cues = append(w.cues, cue{ns, w.offset - w.base})
-	return w.block(1, ns, w.buf.Bytes())
+	return w.block(1, ns, p.data.Bytes())
 }
 
 // Audio appends contiguous PCM. Timestamps follow the total number of complete frames.

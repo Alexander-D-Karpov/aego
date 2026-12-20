@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	goruntime "runtime"
 
+	"aego/render/recording"
 	"aego/runtime/bundle"
 	"aego/sdk"
 )
@@ -50,7 +51,14 @@ func Main(mods ...sdk.Module) {
 	seconds := fs.Int("record-seconds", 60, "stop recording after this many seconds (1–900)")
 	fps := fs.Int("record-fps", 30, "maximum live capture FPS (1–60)")
 	silent := fs.Bool("record-no-audio", false, "omit game audio from recordings")
+	quitAfter := fs.Bool("quit-after-record", false, "exit after saving the requested recording and print capture statistics")
 	fs.Parse(os.Args[1:])
+	if *quitAfter && *record == "" {
+		fail("--quit-after-record requires --record")
+	}
+	if *record != "" && (*seconds < 1 || *seconds > 900 || *fps < 1 || *fps > 60) {
+		fail("--record-seconds must be 1–900 and --record-fps must be 1–60")
+	}
 	if *windowed && *fullscreen {
 		fail("--windowed and --fullscreen cannot be used together")
 	}
@@ -77,13 +85,22 @@ func Main(mods ...sdk.Module) {
 		fail(err.Error())
 	}
 	if *record != "" {
-		if err := p.StartCapture(CaptureOptions{Path: *record, Seconds: *seconds, FPS: *fps, Audio: !*silent}); err != nil {
+		if err := p.StartCapture(CaptureOptions{Path: *record, Seconds: *seconds, FPS: *fps, Audio: !*silent, QuitAfter: *quitAfter}); err != nil {
 			p.Close()
 			fail(err.Error())
 		}
 	}
 	if err := p.Run(); err != nil {
 		fail(err.Error())
+	}
+	if *quitAfter {
+		summary := struct {
+			Rendered  uint64
+			Recording recording.Status
+		}{p.Engine.FrameNumber(), p.CaptureStatus()}
+		if err := json.NewEncoder(os.Stdout).Encode(summary); err != nil {
+			fail(err.Error())
+		}
 	}
 	if p.checkpoint != nil {
 		if err := json.NewEncoder(os.Stdout).Encode(p.checkpoint); err != nil {

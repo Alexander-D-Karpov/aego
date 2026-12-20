@@ -6,6 +6,8 @@ import (
 	"image"
 	"io"
 	"math"
+	"runtime"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -36,8 +38,14 @@ type Status struct {
 	Err                                   error
 }
 
+type picture struct {
+	image   *image.RGBA
+	encoded matroska.EncodedPicture
+	ready   chan error
+}
+
 type packet struct {
-	img   *image.RGBA
+	img   *picture
 	pts   int64
 	pcm   []int16
 	first int64
@@ -56,7 +64,8 @@ type Live struct {
 	next                     int64
 	missing, skipped         int64
 	queue                    chan packet
-	pictures                 chan *image.RGBA
+	pictures                 chan *picture
+	jobs                     chan *picture
 	buffers                  chan []int16
 	scratch                  []float32
 	samples, wall            int64
@@ -93,9 +102,9 @@ func start(ctx context.Context, dst destination, cfg capture.Config, feed AudioF
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	r := &Live{ctx: ctx, cancel: cancel, plan: p, input: feed, started: now, now: now, lastPTS: -1, finished: make(chan struct{}),
-		queue: make(chan packet, audioBuffers+frameBuffers), pictures: make(chan *image.RGBA, frameBuffers)}
+		queue: make(chan packet, audioBuffers+frameBuffers), pictures: make(chan *picture, frameBuffers), jobs: make(chan *picture, frameBuffers)}
 	for range frameBuffers {
-		r.pictures <- image.NewRGBA(image.Rect(0, 0, f.Width, f.Height))
+		r.pictures <- &picture{image: image.NewRGBA(image.Rect(0, 0, f.Width, f.Height)), ready: make(chan error, 1)}
 	}
 	if feed != nil {
 		r.scratch = make([]float32, 2*audioBlock)
@@ -106,8 +115,23 @@ func start(ctx context.Context, dst destination, cfg capture.Config, feed AudioF
 	}
 	go func() {
 		defer close(r.finished)
-		defer cancel()
+		// A packet retains its slot until the ordered writer consumes the JPEG.
+		var workers sync.WaitGroup
+		for range min(2, runtime.GOMAXPROCS(0)) {
+			workers.Go(func() {
+				for {
+					select {
+					case <-ctx.Done():
+						return
+					case p := <-r.jobs:
+						p.ready <- p.encoded.Encode(p.image)
+					}
+				}
+			})
+		}
 		r.final = dst(ctx, r.encode)
+		cancel()
+		workers.Wait()
 		if r.input != nil {
 			r.input.Stop()
 		}
@@ -170,7 +194,15 @@ func (r *Live) Pause(now time.Duration, paused bool) error {
 	return nil
 }
 
+// A stall can extend all the way to Stop without another call to Capture.
 func (r *Live) end() {
+	last := int64(r.duration())
+	fps := r.plan.Config().FPS
+	n, _ := media.Rescale(last, int64(fps.Num), 1e9*int64(fps.Den))
+	if r.frameTime(n) < last {
+		n++
+	}
+	r.skipped += max(0, min(n, int64(r.plan.Frames()))-int64(r.count))
 	r.closing = true
 	close(r.queue)
 }
@@ -187,6 +219,12 @@ func (r *Live) Stop(now time.Duration) error {
 	}
 	r.end()
 	return nil
+}
+
+func (r *Live) frameTime(n int64) int64 {
+	fps := r.plan.Config().FPS
+	v, _ := media.Rescale(n, 1e9*int64(fps.Den), int64(fps.Num))
+	return v
 }
 
 // Capture calls draw only for a scheduled frame with a free buffer. The destination size is fixed until Stop.
@@ -206,11 +244,7 @@ func (r *Live) Capture(now time.Duration, draw func(*image.RGBA) error) error {
 	}
 	cfg := r.plan.Config()
 	k, _ := media.Rescale(elapsed, int64(cfg.FPS.Num), 1e9*int64(cfg.FPS.Den))
-	at := func(n int64) int64 {
-		v, _ := media.Rescale(n, 1e9*int64(cfg.FPS.Den), int64(cfg.FPS.Num))
-		return v
-	}
-	if at(k) > elapsed {
+	if r.frameTime(k) > elapsed {
 		k--
 	}
 	if int(k) < r.count {
@@ -218,19 +252,20 @@ func (r *Live) Capture(now time.Duration, draw func(*image.RGBA) error) error {
 	}
 	r.skipped += k - int64(r.count)
 	r.count = int(k) + 1
-	r.next = at(k + 1)
+	r.next = r.frameTime(k + 1)
 	select {
 	case picture := <-r.pictures:
-		if err := draw(picture); err != nil {
+		if err := draw(picture.image); err != nil {
 			r.pictures <- picture
 			r.Cancel()
 			return err
 		}
-		pts := at(k)
+		pts := r.frameTime(k)
 		if r.lastPTS < 0 {
 			pts = 0
 		}
 		r.lastPTS = pts
+		r.jobs <- picture
 		r.enqueue(packet{img: picture, pts: pts})
 	default:
 		r.skipped++
@@ -333,7 +368,15 @@ func (r *Live) encode(dst io.WriteSeeker) error {
 				return r.ctx.Err()
 			}
 			if b.img != nil {
-				err = w.Frame(b.pts, b.img)
+				select {
+				case <-r.ctx.Done():
+					return r.ctx.Err()
+				case err = <-b.img.ready:
+					if err != nil {
+						return err
+					}
+				}
+				err = w.WritePicture(b.pts, &b.img.encoded)
 				r.pictures <- b.img
 				if err != nil {
 					return err

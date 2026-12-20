@@ -25,16 +25,18 @@ type CaptureOptions struct {
 	Width, Height int
 	FPS, Seconds  int
 	Audio         bool
+	QuitAfter     bool
 }
 
 type captureState struct {
-	request *CaptureOptions
-	epoch   time.Time
-	live    *recording.Live
-	still   chan error
-	cancel  context.CancelFunc
-	buffer  []byte
-	status  recording.Status
+	request   *CaptureOptions
+	epoch     time.Time
+	live      *recording.Live
+	still     chan error
+	cancel    context.CancelFunc
+	buffer    []byte
+	status    recording.Status
+	quitAfter bool
 }
 
 // StartCapture schedules a PNG or Matroska recording from the game thread.
@@ -60,7 +62,7 @@ func (p *Player) StartCapture(o CaptureOptions) error {
 	if (o.Width == 0) != (o.Height == 0) || o.Width < 0 || o.Height < 0 || o.Width > 4096 || o.Height > 4096 || o.FPS < 1 || o.FPS > 60 || o.Seconds < 1 || o.Seconds > 900 {
 		return capture.ErrFormat
 	}
-	*c = captureState{request: &o}
+	*c = captureState{request: &o, quitAfter: o.QuitAfter}
 	return nil
 }
 
@@ -194,6 +196,14 @@ func (c *captureState) begin(p *Player) error {
 func (d driver) FrameFinished() {
 	p := d.p
 	c := &p.capture
+	if c.quitAfter {
+		defer func() {
+			if c.status.Done {
+				c.quitAfter = false
+				p.Engine.Quit()
+			}
+		}()
+	}
 	if c.request != nil {
 		if err := c.begin(p); err != nil {
 			c.complete(err)

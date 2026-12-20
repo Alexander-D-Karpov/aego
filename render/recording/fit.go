@@ -12,8 +12,21 @@ func Fit(dst *image.RGBA, src []byte, w, h int, backbuffer bool) {
 		return
 	}
 	dw, dh := dst.Rect.Dx(), dst.Rect.Dy()
-	if !backbuffer && dw == w && dh == h && dst.Stride == dw*4 {
-		copy(dst.Pix, src)
+	if dw == w && dh == h {
+		// A native readback is bottom-up and its alpha channel is not defined.
+		for y := range h {
+			sy := y
+			if backbuffer {
+				sy = h - 1 - y
+			}
+			row := dst.Pix[y*dst.Stride : y*dst.Stride+4*w]
+			copy(row, src[4*w*sy:])
+			if backbuffer {
+				for i := 3; i < len(row); i += 4 {
+					row[i] = 255
+				}
+			}
+		}
 		return
 	}
 	draw.Draw(dst, dst.Rect, image.NewUniform(color.RGBA{A: 255}), image.Point{}, draw.Src)
