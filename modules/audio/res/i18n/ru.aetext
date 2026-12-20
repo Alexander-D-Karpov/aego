@@ -2,6 +2,99 @@ messages version=1 lang=ru {
   msg "i18n.audio.cancel_spectrum" {
     text="Отменить расчёт спектрограммы"
   }
+  msg "i18n.audio.edit_amplify" {
+    text="Усилить"
+  }
+  msg "i18n.audio.edit_audition" {
+    text="С правками"
+  }
+  msg "i18n.audio.edit_beat" {
+    text="Добавить долю"
+  }
+  msg "i18n.audio.edit_bpm" {
+    text="Темп (BPM)"
+  }
+  msg "i18n.audio.edit_channels" {
+    text="Видимые каналы"
+  }
+  msg "i18n.audio.edit_export" {
+    text="Сохранить фрагмент в WAV"
+  }
+  msg "i18n.audio.edit_fadein" {
+    text="Нарастание"
+  }
+  msg "i18n.audio.edit_fadeout" {
+    text="Затухание"
+  }
+  msg "i18n.audio.edit_first" {
+    text="Первая доля (кадр)"
+  }
+  msg "i18n.audio.edit_from" {
+    text="Первый кадр"
+  }
+  msg "i18n.audio.edit_gain" {
+    text="Усиление фрагмента"
+  }
+  msg "i18n.audio.edit_grid" {
+    text="Задать сетку"
+  }
+  msg "i18n.audio.edit_hint" {
+    text="Выделите фрагмент на волне или введите номера кадров. Ctrl и колесо меняют масштаб у курсора. «Разделить» ставит границу секции в начале выделения."
+  }
+  msg "i18n.audio.edit_loop" {
+    text="Петля по выделению"
+  }
+  msg "i18n.audio.edit_mark" {
+    text="Имя маркера"
+  }
+  msg "i18n.audio.edit_meter" {
+    text="Долей в такте"
+  }
+  msg "i18n.audio.edit_next" {
+    text="Следующий маркер"
+  }
+  msg "i18n.audio.edit_normalize" {
+    text="Нормализовать"
+  }
+  msg "i18n.audio.edit_previous" {
+    text="Предыдущий маркер"
+  }
+  msg "i18n.audio.edit_reset" {
+    text="Вернуть оригинал"
+  }
+  msg "i18n.audio.edit_reverse" {
+    text="Реверс"
+  }
+  msg "i18n.audio.edit_seam" {
+    text="Стык петли"
+  }
+  msg "i18n.audio.edit_section" {
+    text="Выбрать секцию"
+  }
+  msg "i18n.audio.edit_sfx" {
+    text="Копия для эффектов"
+  }
+  msg "i18n.audio.edit_silence" {
+    text="Тишина"
+  }
+  msg "i18n.audio.edit_snap" {
+    text="Привязка к долям"
+  }
+  msg "i18n.audio.edit_source" {
+    text="Оригинал"
+  }
+  msg "i18n.audio.edit_split" {
+    text="Разделить"
+  }
+  msg "i18n.audio.edit_trim" {
+    text="Обрезать"
+  }
+  msg "i18n.audio.edit_until" {
+    text="Конечный кадр"
+  }
+  msg "i18n.audio.edit_wave" {
+    text="Монтаж фрагмента"
+  }
   msg "i18n.audio.snapshot_conversation" {
     text="Разговор"
   }

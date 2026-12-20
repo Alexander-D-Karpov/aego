@@ -108,24 +108,27 @@ func (o Operation) Validate(frames int64) error {
 }
 
 type Marker struct {
-	ID    string `json:"id"`
-	Label string `json:"label"`
-	Frame int64  `json:"frame"`
-	Beat  bool   `json:"beat,omitempty"`
+	ID      string `json:"id"`
+	Label   string `json:"label"`
+	Frame   int64  `json:"frame"`
+	Beat    bool   `json:"beat,omitempty"`
+	Section bool   `json:"section,omitempty"`
 }
 
 // Document contains authoring metadata, not PCM or permission to overwrite the encoded source.
 type Document struct {
-	Schema     int         `json:"schema"`
-	Source     Source      `json:"source"`
-	Trim       Range       `json:"trim"`
-	Selection  *Range      `json:"selection,omitempty"`
-	Loop       *Range      `json:"loop,omitempty"`
-	Intro      *Range      `json:"intro,omitempty"`
-	BPM        float64     `json:"bpm,omitempty"`
-	Operations []Operation `json:"operations,omitempty"`
-	Markers    []Marker    `json:"markers,omitempty"`
-	Revision   uint64      `json:"revision"`
+	Schema      int         `json:"schema"`
+	Source      Source      `json:"source"`
+	Trim        Range       `json:"trim"`
+	Selection   *Range      `json:"selection,omitempty"`
+	Loop        *Range      `json:"loop,omitempty"`
+	Intro       *Range      `json:"intro,omitempty"`
+	BPM         float64     `json:"bpm,omitempty"`
+	Downbeat    int64       `json:"downbeat,omitempty"`
+	BeatsPerBar int         `json:"beats_per_bar,omitempty"`
+	Operations  []Operation `json:"operations,omitempty"`
+	Markers     []Marker    `json:"markers,omitempty"`
+	Revision    uint64      `json:"revision"`
 }
 
 func New(source Source) (Document, error) {
@@ -152,6 +155,9 @@ func (d Document) Validate() error {
 	}
 	if math.IsNaN(d.BPM) || math.IsInf(d.BPM, 0) || d.BPM < 0 || d.BPM > 999 {
 		return errors.New("invalid BPM")
+	}
+	if d.Downbeat < 0 || d.Downbeat >= d.Source.Frames || d.BeatsPerBar < 0 || d.BeatsPerBar > 32 {
+		return errors.New("invalid downbeat or meter")
 	}
 	if len(d.Operations) > maxDocumentOperations || len(d.Markers) > maxDocumentMarkers {
 		return errors.New("audio document exceeds operation or marker limit")

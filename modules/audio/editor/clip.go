@@ -9,6 +9,7 @@ import (
 
 	"aego/asset"
 	"aego/asset/pipeline"
+	"aego/audio/edit"
 	"aego/core/ids"
 	"aego/core/mathx"
 	"aego/editor/core/context"
@@ -35,30 +36,40 @@ func streamLabels() [3]string {
 }
 
 type clipEdit struct {
-	id           ids.AssetID
-	drag         int
-	orig         int64
-	acc          float32
-	start        int64
-	end          int64
-	loopSettings pipeline.Settings
-	gain         float64
-	gainOn       bool
-	gainSettings pipeline.Settings
-	loop         bool
-	waveStart    int64
-	waveEnd      int64
-	navGrab      int64
-	navigating   bool
-	selectAnchor int64
-	selectEnd    int64
-	selecting    bool
-	docScroll    float32
-	docContent   float32
-	docScrollBar widgets.ScrollState
-	waveSource   audioWaveSource
-	waveBound    bool
-	waveBlocked  bool
+	id                   ids.AssetID
+	recording            *audio.Clip
+	recordingRev         uint64
+	recordingPipe        *pipeline.Pipeline
+	recordingErr         error
+	marker               string
+	downbeat, meter      int64
+	bpm, opGain          float64
+	gridRev              uint64
+	gridLoaded, snapGrid bool
+	muted                [2]bool
+	drag                 int
+	orig                 int64
+	acc                  float32
+	start                int64
+	end                  int64
+	loopSettings         pipeline.Settings
+	gain                 float64
+	gainOn               bool
+	gainSettings         pipeline.Settings
+	loop                 bool
+	waveStart            int64
+	waveEnd              int64
+	navGrab              int64
+	navigating           bool
+	selectAnchor         int64
+	selectEnd            int64
+	selecting            bool
+	docScroll            float32
+	docContent           float32
+	docScrollBar         widgets.ScrollState
+	waveSource           audioWaveSource
+	waveBound            bool
+	waveBlocked          bool
 }
 
 // audioWaveSource keys owner-thread views by backing buffer, preserving equivalent wrappers; replacement resets source state without hashing bytes or guarding disk.
@@ -161,6 +172,9 @@ func streamMode(s pipeline.Settings) string {
 type ClipView struct {
 	ID        ids.AssetID
 	source    *audio.Clip
+	playback  *audio.Clip
+	trimStart int64
+	montage   *audioedit.Document
 	Path      string
 	Format    uint8
 	Rate      int
@@ -243,16 +257,43 @@ func (p *plugin) clipInspectorView(ed *context.Editor, id ids.AssetID, documentV
 		widgets.LabelWrapped(ui, err.Error(), true)
 		return
 	}
+	playback := c
+	if edited, err := p.clip.original(pl, id); err != nil {
+		p.clip.bindWaveSource(ed.Docs, nil)
+		widgets.LabelWrapped(ui, err.Error(), true)
+		return
+	} else if edited != nil {
+		c = edited
+	}
 	p.clip.bindWaveSource(ed.Docs, c)
 	a := c.Art
 	v := ClipView{
-		ID: id, source: c, Format: a.Format, Rate: a.Rate, Channels: a.Channels, Frames: a.Frames, Seconds: c.Seconds,
+		ID: id, source: c, playback: playback, Format: a.Format, Rate: a.Rate, Channels: a.Channels, Frames: a.Frames, Seconds: c.Seconds,
 		LoopStart: a.LoopStart, LoopEnd: a.LoopEnd, Settings: meta.Settings,
 	}
 	v.Path, _ = pl.PathOf(id)
+	if meta.AudioEdit {
+		edit, err := audioedit.Decode([]byte(meta.Settings["audioEdit"].Str))
+		if err != nil {
+			widgets.LabelWrapped(ui, err.Error(), true)
+			return
+		}
+		v.trimStart = edit.Trim.Start
+		v.montage = &edit
+		if edit.Loop != nil {
+			v.Settings["loopStart"] = aetext.Int(edit.Loop.Start)
+			v.Settings["loopEnd"] = aetext.Int(edit.Loop.End)
+		}
+	}
 	p.clipPeaks(ed, &v, documentView)
 	if mod.PreviewClip() == id {
 		v.Position, v.Playing = mod.PreviewPosition()
+		if a := p.audioPreviewOwner().activeEdit; a != nil && a.asset == id && a.live() {
+			v.Position = a.selection.position(v.Position)
+			v.playback = nil
+		} else {
+			v.Position += float32(v.trimStart) / float32(v.Rate)
+		}
 		v.Paused = v.Playing && mod.PreviewPaused()
 	}
 	if documentView {
@@ -331,7 +372,7 @@ func (p *plugin) drawClipDocument(ed *context.Editor, mod *audio.Module, v ClipV
 	if !v.WaveNav {
 		p.clip.navigating = false
 	}
-	if p.clip.drag < 0 && !p.clip.selecting && !p.clip.navigating && ui.MouseOver(ui.ID("document-scroll"), viewport) {
+	if !ui.Mods().Has(input.ModCtrl) && p.clip.drag < 0 && !p.clip.selecting && !p.clip.navigating && ui.MouseOver(ui.ID("document-scroll"), viewport) {
 		p.clip.docScroll -= ui.ScrollY(ui.Theme.RowHeight * 3)
 	}
 	p.clip.docScroll = mathx.Clamp(p.clip.docScroll, 0, max(0, p.clip.docContent-viewport.H))
@@ -366,6 +407,7 @@ func (p *plugin) drawClipDocument(ed *context.Editor, mod *audio.Module, v ClipV
 	p.metadataConflict(ed)
 	cur.W = waveWidth
 	p.spectrumUI(ed, v)
+	p.editControls(ed, v)
 }
 
 func clipDocumentWidths(width float32) (wave, controls float32) {
@@ -535,7 +577,6 @@ func audioWaveFrame(x float32, r mathx.Rect, start, end int64) (int64, bool) {
 }
 
 func (c *clipEdit) waveSelection(total int64) (int64, int64, bool) {
-	// Future edits must bind this view-only selection to the imported generation and guarded digest.
 	if total <= 0 {
 		return 0, 0, false
 	}
@@ -621,6 +662,9 @@ func (p *plugin) drawWave(ed *context.Editor, v ClipView, height float32) {
 	if len(v.StereoPeaks) > 0 && len(v.StereoPeaks)%2 == 0 {
 		cols := len(v.StereoPeaks) / 2
 		for ch := range 2 {
+			if p.clip.muted[ch] {
+				continue
+			}
 			for i := range cols {
 				if peak, ok := stereoWaveRect(r, cols, i, ch, v.StereoPeaks[i*2+ch]); ok {
 					ui.Rect(peak, th.Accent)
@@ -650,12 +694,18 @@ func (p *plugin) drawWave(ed *context.Editor, v ClipView, height float32) {
 		}
 		ui.TextIn(r, label, th.TextDim, core.AlignCenter)
 	}
+	drawBeatGrid(ui, v, r, start, end)
 	if selection.W > 0 {
 		ui.Rect(mathx.Rect{X: selection.X, Y: selection.Y, W: selection.W, H: 1}, th.Selection)
 		ui.Rect(mathx.Rect{X: selection.X, Y: selection.Y + selection.H - 1, W: selection.W, H: 1}, th.Selection)
 	}
 	if v.Frames <= 0 || r.W <= 0 {
 		return
+	}
+	if v.WaveNav && ui.Mods().Has(input.ModCtrl) && r.Contains(ui.Mouse()) && p.clip.drag < 0 && !p.clip.selecting {
+		if delta := ui.ScrollY(1); delta != 0 {
+			p.clip.waveStart, p.clip.waveEnd = zoomWaveAt(start, end, v.Frames, float64((ui.Mouse().X-r.X)/r.W), delta > 0)
+		}
 	}
 	for i, hx := range xs {
 		frame := ls
@@ -678,7 +728,7 @@ func (p *plugin) drawWave(ed *context.Editor, v ClipView, height float32) {
 				}
 			}
 			p.clip.acc += d.X
-			x := p.clip.orig + int64(p.clip.acc/k)
+			x := p.clip.snap(v, p.clip.orig+int64(p.clip.acc/k))
 			if i == 0 {
 				p.clip.start = min(max(x, 0), p.clip.end-1)
 			} else {
@@ -699,6 +749,7 @@ func (p *plugin) drawWave(ed *context.Editor, v ClipView, height float32) {
 		id := ui.ID("wave-selection")
 		if _, active := p.clip.waveDrag(ui, id, r); active {
 			if frame, ok := audioWaveFrame(ui.Mouse().X, r, start, end); ok {
+				frame = p.clip.snap(v, frame)
 				if !p.clip.selecting {
 					p.clip.selectAnchor = frame
 				}
@@ -743,6 +794,23 @@ func (p *plugin) commitLoop(ed *context.Editor, v ClipView) {
 	}
 	if before == nil {
 		// There was no captured handle gesture; never infer an old preimage.
+		return
+	}
+	if v.montage != nil {
+		j, err := editOwner(ed, v)
+		if err != nil {
+			p.notify(err)
+			return
+		}
+		m, err := pipeline.ParseMeta(j.Code.Bytes(), j.Path)
+		if err != nil || m.Settings["audioEdit"].Str != before["audioEdit"].Str {
+			p.notify(fmt.Errorf("audio edit changed during loop drag"))
+			return
+		}
+		p.notify(commitAudio(j, v.Path, *v.montage, func(d *audioedit.Document) error {
+			audioedit.SetLoop(d, &audioedit.Range{Start: start, End: end})
+			return nil
+		}))
 		return
 	}
 	n := before.Clone()

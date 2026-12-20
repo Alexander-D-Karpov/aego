@@ -1,0 +1,287 @@
+package editor
+
+import (
+	"aego/asset"
+	"aego/asset/audiosidecar"
+	"aego/asset/pipeline"
+	"aego/audio/codec"
+	"aego/audio/codec/wav"
+	"aego/audio/edit"
+	"aego/audio/edit/codecsource"
+	"aego/core/ids"
+	"aego/editor/core/assetops"
+	"bytes"
+	"crypto/sha256"
+	"math"
+	"os"
+	"testing"
+)
+
+func TestClipSelectionActionsAndHistory(t *testing.T) {
+	pcm := make([]float32, 12000)
+	for i := range pcm {
+		pcm[i] = float32(i%16+1) / 32
+	}
+	f := newWorkingAudioFixtureWithSource(t, ".wav", false, wav.Encode(pcm, 48000, 1, wav.EncodeOptions{Float: true}))
+	c, err := f.module.Clip(f.ed.Loader, f.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := f.plugin
+	p.clip.bindWaveSource(f.ed.Docs, c)
+	p.clip.selectAnchor, p.clip.selectEnd = 16, 32
+	v := ClipView{ID: f.id, Path: f.doc.Path, source: c, Rate: 48000, Channels: 1, Frames: c.Art.Frames}
+	j := f.doc.Metadata.Code
+	before := bytes.Clone(j.Bytes())
+	decoder, err := codec.Open(bytes.NewReader(f.source), v.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer decoder.Close()
+	reader, err := codecsource.New(decoder)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		action      string
+		first, last float32
+	}{
+		{"gain", 1.0 / 64, .25}, {"silence", 0, 0}, {"fade_in", 0, .5}, {"fade_out", 1.0 / 32, 0}, {"reverse", .5, 1.0 / 32}, {"normalize", .98 / 16, .98}, {"trim", 1.0 / 32, .5}, {"split", 1.0 / 32, .5}, {"loop", 1.0 / 32, .5}, {"beat", 1.0 / 32, .5},
+	} {
+		t.Run(tc.action, func(t *testing.T) {
+			if err := p.editSelection(f.ed, v, tc.action, .5); err != nil {
+				t.Fatal(err)
+			}
+			if tc.action == "normalize" {
+				waitSourceAnalysis(t, p)
+			}
+			d, err := editSnapshot(f.ed, v)
+			if err != nil {
+				t.Fatal(err)
+			}
+			r := audioedit.Range{Start: 16, End: 32}
+			if tc.action == "trim" && d.Trim != r || tc.action == "loop" && (d.Loop == nil || *d.Loop != r) || tc.action == "beat" && (len(d.Markers) != 1 || !d.Markers[0].Beat) || tc.action == "split" && d.SectionAt(18).Start != 16 {
+				t.Fatal("missing edit", tc.action)
+			}
+			got, err := audioedit.RenderWindow(t.Context(), reader, d, r, 16)
+			if err != nil || math.Abs(float64(got[0]-tc.first)) > 1e-6 || math.Abs(float64(got[15]-tc.last)) > 1e-6 {
+				t.Fatal(tc.action, got, err)
+			}
+			after := bytes.Clone(j.Bytes())
+			if bytes.Equal(after, before) || !j.Undo() || !bytes.Equal(before, j.Bytes()) || !j.Redo() || !bytes.Equal(after, j.Bytes()) || !j.Undo() {
+				t.Fatal("edit was not one undoable step")
+			}
+		})
+	}
+	f.checkFiles(t, f.source, f.meta)
+}
+
+func TestWAVSelectionAndSFXAreIndependent(t *testing.T) {
+	for _, action := range []string{"export", "sfx"} {
+		t.Run(action, func(t *testing.T) {
+			f, v := sourceAnalysisFixture(t)
+			var history assetops.Ops
+			var created string
+			f.ed.CreateAssetSources = func(edits []pipeline.SourceEdit) ([]ids.AssetID, error) {
+				created = edits[0].Path
+				ids, err := history.CreateSources(f.ed, edits)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return ids, err
+			}
+			if err := f.plugin.editSelection(f.ed, v, "gain", .5); err != nil {
+				t.Fatal(err)
+			}
+			if err := f.plugin.editSelection(f.ed, v, action, 0); err != nil {
+				t.Fatal(err)
+			}
+			waitSourceAnalysis(t, f.plugin)
+			id, ok := f.ed.Pipeline.Lookup(created)
+			if !ok || created == v.Path || id == v.ID {
+				t.Fatal("no separate asset", created)
+			}
+			m, ok := f.ed.Pipeline.MetaOf(id)
+			if !ok || m.AudioEdit || action == "sfx" && m.Settings.String("bus", "") != "sfx" {
+				t.Fatal("unexpected WAV metadata")
+			}
+			body, err := f.ed.Pipeline.SourceBytes(created)
+			if err != nil {
+				t.Fatal(err)
+			}
+			decoder, err := codec.Open(bytes.NewReader(body), created)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer decoder.Close()
+			pcm := make([]float32, 30)
+			if n, err := decoder.Read(pcm); err != nil || n != len(pcm) || decoder.Info().Frames != 3000 || math.Abs(float64(pcm[0]-.125)) > 1e-4 {
+				t.Fatal("wrong rendered selection", decoder.Info(), pcm, err)
+			}
+			if err := history.Undo(f.ed); err != nil {
+				t.Fatal(err)
+			}
+			if b, _ := f.ed.Pipeline.SourceBytes(created); b != nil {
+				t.Fatal("undo left WAV")
+			}
+			if err := history.Redo(f.ed); err != nil {
+				t.Fatal(err)
+			}
+			if b, err := f.ed.Pipeline.SourceBytes(created); err != nil || !bytes.Equal(body, b) {
+				t.Fatal("wrong WAV after redo", err)
+			}
+			if original, err := os.ReadFile(f.file); err != nil || !bytes.Equal(original, f.source) {
+				t.Fatal("changed recording", err)
+			}
+			if raw, err := os.ReadFile(f.file + asset.MetaSuffix); err != nil || !bytes.Equal(raw, f.meta) {
+				t.Fatal("changed edit metadata", err)
+			}
+		})
+	}
+}
+
+func TestEditCompletionRefusesMovedSelection(t *testing.T) {
+	f, v := sourceAnalysisFixture(t)
+	before := bytes.Clone(f.doc.Metadata.Code.Bytes())
+	for _, action := range []string{"normalize", "export", "sfx"} {
+		f.ed.CreateAssetSources = func([]pipeline.SourceEdit) ([]ids.AssetID, error) { t.Fatal("stale export"); return nil, nil }
+		if err := f.plugin.editSelection(f.ed, v, action, 0); err != nil {
+			t.Fatal(err)
+		}
+		f.plugin.clip.selectAnchor++
+		waitSourceAnalysis(t, f.plugin)
+		if !bytes.Equal(before, f.doc.Metadata.Code.Bytes()) {
+			t.Fatal("stale operation")
+		}
+	}
+	if a, b := zoomWaveAt(0, 48000, 48000, .75, true); a != 18000 || b != 42000 {
+		t.Fatal(a, b)
+	}
+}
+
+func TestAuditionSelectionComparesEditedPCM(t *testing.T) {
+	f, v := sourceAnalysisFixture(t)
+	p := f.plugin
+	p.clip.selectAnchor, p.clip.selectEnd = 500, 24500
+	if err := p.editSelection(f.ed, v, "gain", .25); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.editSelection(f.ed, v, "loop", 0); err != nil {
+		t.Fatal(err)
+	}
+	j := f.doc.Metadata.Code
+	rev := j.Rev()
+	for _, mode := range []string{"source", "audition", "seam"} {
+		if err := p.auditionSelection(f.ed, v, mode); err != nil {
+			t.Fatal(err)
+		}
+		waitWorkingAudio(t, f)
+		if f.module.PreviewClip() != v.ID || p.activeEdit == nil {
+			notice, _ := f.ed.LastNotice()
+			t.Fatal("missing preview", mode, notice)
+		}
+		buf := make([]float32, 16000)
+		f.module.Mixer().Mix(buf)
+		var peak float64
+		for _, x := range buf {
+			peak = max(peak, math.Abs(float64(x)))
+		}
+		if mode == "source" && peak < .12 || mode != "source" && (peak < .02 || peak > .08) {
+			t.Fatal(mode, peak)
+		}
+		if j.Rev() != rev {
+			t.Fatal("preview created a history entry")
+		}
+		p.closeWorkingAudio(f.ed.Docs, f.doc.ID)
+		if p.activeEdit != nil || f.module.PreviewClip() == v.ID {
+			t.Fatal("closing the view left its preview running")
+		}
+		f.module.Mixer().Mix(buf)
+	}
+	f.checkFiles(t, f.source, f.meta)
+}
+
+func TestGloriousMorningRealLoopSeamAndReopen(t *testing.T) {
+	data, err := os.ReadFile("../../../examples/platformer-stable/assets/audio/glorious-morning.ogg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := newWorkingAudioFixtureWithSource(t, ".ogg", true, data)
+	p := f.plugin
+	c, err := f.module.Clip(f.ed.Loader, f.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := ClipView{ID: f.id, Path: f.doc.Path, source: c, Rate: c.Art.Rate, Channels: c.Art.Channels, Frames: c.Art.Frames}
+	if v.Rate != 44100 || v.Channels != 2 || v.Frames < 102*44100 {
+		t.Fatal(v.Rate, v.Frames)
+	}
+	p.clip.bindWaveSource(f.ed.Docs, c)
+	p.clip.selectAnchor, p.clip.selectEnd = 99*44100, 101*44100
+	if err := p.editSelection(f.ed, v, "loop", 0); err != nil {
+		t.Fatal(err)
+	}
+	j := f.doc.Metadata.Code
+	raw := bytes.Clone(j.Bytes())
+	if !j.Undo() || !j.Redo() || !bytes.Equal(raw, j.Bytes()) {
+		t.Fatal("loop history")
+	}
+	if err := p.auditionSelection(f.ed, v, "seam"); err != nil {
+		t.Fatal(err)
+	}
+	waitWorkingAudio(t, f)
+	if p.activeEdit == nil {
+		notice, _ := f.ed.LastNotice()
+		t.Fatal("preview failed", notice)
+	}
+	buf := make([]float32, 2*f.module.Mixer().SampleRate())
+	for i := 0; i < len(buf); i += 1024 {
+		f.module.Mixer().Mix(buf[i:min(len(buf), i+1024)])
+	}
+	for _, at := range []int{len(buf)/2 - 2048, len(buf) / 2} {
+		var peak float64
+		for _, x := range buf[at : at+2048] {
+			peak = max(peak, math.Abs(float64(x)))
+		}
+		if peak < .0001 || math.IsNaN(peak) {
+			t.Fatal("silent loop edge", at, peak)
+		}
+		t.Log("rendered loop side", at, peak)
+	}
+	f.checkFiles(t, f.source, f.meta)
+	batch, err := f.ed.Pipeline.SaveAudioMetadata(f.doc.Metadata.Path, sha256.Sum256(f.meta), raw, func() bool { return true })
+	if err != nil || batch == nil {
+		t.Fatal(err)
+	}
+	f.ed.ApplyBatch(batch)
+	original, err := f.ed.Pipeline.AudioRecording(v.ID)
+	if err != nil || original == nil || !bytes.Equal(original.Data, data) {
+		t.Fatal("lost original", err)
+	}
+	saved, err := f.ed.Pipeline.SourceBytes(f.doc.Metadata.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d, present, err := audiosidecar.Decode(saved, v.Path)
+	if err != nil || !present || d.Loop == nil || d.Loop.Start != 99*44100 || d.Loop.End != 101*44100 {
+		t.Fatal("wrong saved loop", err)
+	}
+	t.Logf("%s %d Hz, frames [%d, %d), source %x", v.Path, v.Rate, d.Loop.Start, d.Loop.End, sha256.Sum256(original.Data))
+	if err = f.ed.Docs.ReloadScript(f.doc.Metadata); err != nil {
+		t.Fatal(err)
+	}
+	if err = p.editSelection(f.ed, v, "gain", .5); err != nil {
+		t.Fatal(err)
+	}
+	if err = p.prepareWorkingAudio(f.ed, f.module, f.doc, true); err != nil {
+		t.Fatal(err)
+	}
+	waitWorkingAudio(t, f)
+	if f.module.PreviewClip() != v.ID {
+		notice, _ := f.ed.LastNotice()
+		t.Fatal("second generation failed", notice)
+	}
+	if body, err := os.ReadFile(f.file); err != nil || !bytes.Equal(body, data) {
+		t.Fatal("OGG modified", err)
+	}
+}

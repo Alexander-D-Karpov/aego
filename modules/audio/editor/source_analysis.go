@@ -37,6 +37,8 @@ type sourceAnalysisQueue struct {
 
 type sourceAnalysisRequest struct {
 	fft      int
+	edit     *audioedit.Document
+	action   string
 	ctx      context.Context
 	cancel   context.CancelFunc
 	sequence uint64
@@ -55,10 +57,12 @@ type sourceAnalysisRequest struct {
 }
 
 type sourceAnalysisResult struct {
-	spectrum *audioedit.Spectrogram
-	request  *sourceAnalysisRequest
-	value    audioedit.SignalAnalysis
-	err      error
+	spectrum   *audioedit.Spectrogram
+	wav        []byte
+	multiplier float64
+	request    *sourceAnalysisRequest
+	value      audioedit.SignalAnalysis
+	err        error
 }
 
 func (p *plugin) cancelSourceAnalysis() {
@@ -112,6 +116,10 @@ func (p *plugin) analysisRegion(frames int64, fft int) (int64, int64, bool) {
 }
 
 func (p *plugin) startAnalysis(ed *editorcontext.Editor, v ClipView, fft int) error {
+	return p.analyzeOrRender(ed, v, fft, "", nil)
+}
+
+func (p *plugin) analyzeOrRender(ed *editorcontext.Editor, v ClipView, fft int, action string, edit *audioedit.Document) error {
 	owner := p.audioPreviewOwner()
 	owner.cancelSourceAnalysis()
 	if ed == nil || ed.Docs == nil || ed.Pipeline == nil || ed.Loader == nil || v.source == nil || v.source.Art == nil {
@@ -134,7 +142,7 @@ func (p *plugin) startAnalysis(ed *editorcontext.Editor, v ClipView, fft int) er
 	id, path, wave, frames := v.ID, v.Path, p.clip.waveSource, v.Frames
 	revision, saved, assetRevision, pipelineRevision := journal.Rev(), metadata.SavedEdits, ed.AssetRev, pipe.Revision()
 	ctx, cancel := context.WithCancel(context.Background())
-	r := &sourceAnalysisRequest{fft: fft, ctx: ctx, cancel: cancel, sequence: owner.analysis.sequence, docs: docs, docID: d.ID,
+	r := &sourceAnalysisRequest{fft: fft, edit: edit, action: action, ctx: ctx, cancel: cancel, sequence: owner.analysis.sequence, docs: docs, docID: d.ID,
 		id: id, path: path, pipe: pipe, source: bytes.Clone(a.Data), rate: v.Rate, channels: v.Channels,
 		frames: frames, region: audioedit.Range{Start: start, End: end}, view: p}
 	r.current = func() bool {
@@ -202,7 +210,37 @@ func (q *sourceAnalysisQueue) launch(r *sourceAnalysisRequest) {
 			result.err = err
 			return
 		}
-		if r.fft != 0 {
+		if r.edit != nil {
+			if r.edit.Source != doc.Source {
+				result.err = errors.New("audio operation source changed")
+				return
+			}
+			if r.region.Length() > 64_000_000/int64(max(1, len(r.edit.Operations))) {
+				result.err = errors.New("audio selection exceeds the render work budget")
+				return
+			}
+			switch r.action {
+			case "normalize":
+				peak, err := audioedit.MeasurePeak(r.ctx, reader, *r.edit, r.region)
+				if err != nil {
+					result.err = err
+					return
+				}
+				result.multiplier, result.err = audioedit.NormalizeMultiplier(peak, 0.98)
+			case "export", "sfx":
+				if r.region.Length() > (60<<20)/int64(2*r.channels) {
+					result.err = errors.New("WAV exceeds the history budget")
+					return
+				}
+				var buf bytes.Buffer
+				result.err = audioedit.ExportWAV16(r.ctx, &buf, reader, *r.edit, r.region)
+				if result.err == nil {
+					result.wav = buf.Bytes()
+				}
+			default:
+				result.err = errors.New("unknown audio edit")
+			}
+		} else if r.fft != 0 {
 			result.spectrum, result.err = audioedit.Spectrum(r.ctx, reader, doc, r.region, r.fft, 144)
 		} else {
 			result.value, result.err = audioedit.Analyze(r.ctx, reader, doc, r.region)
@@ -251,6 +289,10 @@ func (p *plugin) pollSourceAnalysis() {
 			if !errors.Is(result.err, context.Canceled) {
 				p.notify(fmt.Errorf("%s: %w", i18n.Tr("i18n.audio.analysis_failed", "Source analysis failed"), result.err))
 			}
+			return
+		}
+		if result.request.action != "" {
+			p.notify(result.request.view.completeEdit(result))
 			return
 		}
 		q.ready = &result

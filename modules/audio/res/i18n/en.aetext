@@ -32,6 +32,99 @@ messages version=1 lang=en {
   msg "i18n.audio.cmd.ranges" {
     text="Audio Ranges"
   }
+  msg "i18n.audio.edit_amplify" {
+    text="Apply gain"
+  }
+  msg "i18n.audio.edit_audition" {
+    text="Play edits"
+  }
+  msg "i18n.audio.edit_beat" {
+    text="Add beat"
+  }
+  msg "i18n.audio.edit_bpm" {
+    text="Tempo (BPM)"
+  }
+  msg "i18n.audio.edit_channels" {
+    text="Visible channels"
+  }
+  msg "i18n.audio.edit_export" {
+    text="Save selection as WAV"
+  }
+  msg "i18n.audio.edit_fadein" {
+    text="Fade in"
+  }
+  msg "i18n.audio.edit_fadeout" {
+    text="Fade out"
+  }
+  msg "i18n.audio.edit_first" {
+    text="First beat (frame)"
+  }
+  msg "i18n.audio.edit_from" {
+    text="Start frame"
+  }
+  msg "i18n.audio.edit_gain" {
+    text="Selection gain"
+  }
+  msg "i18n.audio.edit_grid" {
+    text="Apply grid"
+  }
+  msg "i18n.audio.edit_hint" {
+    text="Drag across the waveform or enter the start and end frames. Ctrl + wheel zooms at the pointer. Split inserts a section at the start of the selection."
+  }
+  msg "i18n.audio.edit_loop" {
+    text="Loop selection"
+  }
+  msg "i18n.audio.edit_mark" {
+    text="Marker name"
+  }
+  msg "i18n.audio.edit_meter" {
+    text="Beats per bar"
+  }
+  msg "i18n.audio.edit_next" {
+    text="Next marker"
+  }
+  msg "i18n.audio.edit_normalize" {
+    text="Normalize"
+  }
+  msg "i18n.audio.edit_previous" {
+    text="Previous marker"
+  }
+  msg "i18n.audio.edit_reset" {
+    text="Restore recording"
+  }
+  msg "i18n.audio.edit_reverse" {
+    text="Reverse"
+  }
+  msg "i18n.audio.edit_seam" {
+    text="Loop seam"
+  }
+  msg "i18n.audio.edit_section" {
+    text="Select section"
+  }
+  msg "i18n.audio.edit_sfx" {
+    text="Duplicate as SFX"
+  }
+  msg "i18n.audio.edit_silence" {
+    text="Silence"
+  }
+  msg "i18n.audio.edit_snap" {
+    text="Snap to beats"
+  }
+  msg "i18n.audio.edit_source" {
+    text="Play original"
+  }
+  msg "i18n.audio.edit_split" {
+    text="Split"
+  }
+  msg "i18n.audio.edit_trim" {
+    text="Trim"
+  }
+  msg "i18n.audio.edit_until" {
+    text="End frame"
+  }
+  msg "i18n.audio.edit_wave" {
+    text="Edit selection"
+  }
   msg "i18n.audio.events_are_heard_in_play" {
     text="Events are heard in Play; Preview plays Clip"
   }

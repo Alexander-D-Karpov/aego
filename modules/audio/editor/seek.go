@@ -48,6 +48,13 @@ func (p *plugin) seekAudioPreview(mod *audio.Module, v ClipView, frame int64) er
 	if frame < 0 || frame >= v.Frames || v.Rate <= 0 {
 		return errors.New(i18n.Tr("i18n.audio.seek_range", "The requested preview position is outside the playable range."))
 	}
+	if v.playback != nil {
+		frame -= v.trimStart
+		v.source = v.playback
+		if frame < 0 || v.source.Art == nil || frame >= v.source.Art.Frames {
+			return errors.New(i18n.Tr("i18n.audio.seek_range", "The requested preview position is outside the playable range."))
+		}
+	}
 	if frames, rate, ok := mod.PreviewMemorySeekRange(); ok {
 		mapped, valid := audioResampledFrame(frame, v.Rate, rate)
 		if !valid || mapped >= frames {

@@ -41,6 +41,8 @@ type workingAudioRequest struct {
 	path     string
 	pipeline *pipeline.Pipeline
 	source   []byte
+	original bool
+	audition *selectionAudition
 	metadata []byte
 	edit     []byte
 	module   *audio.Module
@@ -93,10 +95,14 @@ func (p *plugin) workingAudioPending(id ids.AssetID) bool {
 }
 
 func (p *plugin) prepareWorkingAudio(ed *context.Editor, mod *audio.Module, d *document.AssetDocument, loop bool) error {
+	return p.queueAudition(ed, mod, d, loop, nil)
+}
+
+func (p *plugin) queueAudition(ed *context.Editor, mod *audio.Module, d *document.AssetDocument, loop bool, sel *selectionAudition) error {
 	p.cancelWorkingAudio()
 	if ed == nil || ed.Docs == nil || ed.Pipeline == nil || ed.Loader == nil || ed.Engine == nil ||
 		mod == nil || mod.Mixer() == nil || d == nil || ed.Docs.AssetDocument(d.Asset) != d || d.Metadata == nil ||
-		d.Metadata.Code == nil || d.Metadata.ReadOnly || d.Metadata.Conflict || !d.Metadata.Dirty() {
+		d.Metadata.Code == nil || d.Metadata.ReadOnly || d.Metadata.Conflict || (sel == nil && !d.Metadata.Dirty()) {
 		return errors.New("audio: working preview needs an open, editable metadata document")
 	}
 	if audio.ModuleOf(ed.Engine) != mod {
@@ -125,12 +131,17 @@ func (p *plugin) prepareWorkingAudio(ed *context.Editor, mod *audio.Module, d *d
 	edit, _ := journal.Volatile()
 	ctx, cancel := stdcontext.WithCancel(stdcontext.Background())
 	r := &workingAudioRequest{ctx: ctx, cancel: cancel, sequence: p.workingAudio.sequence, id: id, docID: d.ID, docs: docs, path: path,
-		pipeline: pipe, source: bytes.Clone(clip.Art.Data), metadata: bytes.Clone(journal.Bytes()), edit: edit, module: mod, rate: rate, loop: loop}
+		pipeline: pipe, audition: sel, metadata: bytes.Clone(journal.Bytes()), edit: edit, module: mod, rate: rate, loop: loop}
+	if savedMeta, ok := pipe.MetaOf(id); ok && savedMeta.AudioEdit {
+		r.original = true
+	} else {
+		r.source = bytes.Clone(clip.Art.Data)
+	}
 	r.current = func() bool {
 		return ed.Pipeline == pipe && ed.Docs == docs && ed.Loader == loader && ed.Engine == eng && ed.Project == project &&
 			ed.AssetRev == assetRevision && pipe.Revision() == pipelineRevision && docs.AssetDocument(id) == d &&
 			d.Asset == id && d.Path == path && d.Metadata == metadata && metadata.Code == journal &&
-			journal.Rev() == revision && metadata.SavedEdits == saved && metadata.Dirty() && !metadata.ReadOnly && !metadata.Conflict &&
+			journal.Rev() == revision && metadata.SavedEdits == saved && (sel != nil && sel.valid() || sel == nil && metadata.Dirty()) && !metadata.ReadOnly && !metadata.Conflict &&
 			audio.ModuleOf(eng) == mod && mod.Mixer() != nil && mod.Mixer().SampleRate() == rate && mod.PreviewEpoch() == epoch
 	}
 	q := &p.workingAudio
@@ -143,6 +154,12 @@ func (p *plugin) prepareWorkingAudio(ed *context.Editor, mod *audio.Module, d *d
 }
 
 func (p *plugin) closeWorkingAudio(docs *document.Manager, id document.ID) {
+	if a := p.activeEdit; a != nil && a.docs == docs && a.doc == id {
+		if a.live() {
+			p.notify(a.mod.StopPreview())
+		}
+		p.activeEdit = nil
+	}
 	q := &p.workingAudio
 	for _, r := range []*workingAudioRequest{q.running, q.waiting} {
 		if r != nil && r.sequence == q.sequence && r.docs == docs && r.docID == id {
@@ -172,6 +189,18 @@ func (q *workingAudioQueue) launch(r *workingAudioRequest) {
 			r.cancel()
 			out <- result
 		}()
+		if r.original {
+			original, err := r.pipeline.AudioRecording(r.id)
+			if err != nil {
+				result.err = err
+				return
+			}
+			if original == nil {
+				result.err = errors.New("audio edit disappeared during preview")
+				return
+			}
+			r.source = original.Data
+		}
 		metadata := r.metadata
 		if len(r.edit) != 0 {
 			doc, err := audioedit.Decode(r.edit)
@@ -198,7 +227,13 @@ func (q *workingAudioQueue) launch(r *workingAudioRequest) {
 				return
 			}
 		}
-		candidate, err := r.pipeline.PreviewGuardedWithMetadataContext(r.ctx, r.path, r.source, metadata)
+		var candidate *pipeline.Result
+		var err error
+		if r.audition != nil {
+			candidate, err = r.renderAudition()
+		} else {
+			candidate, err = r.pipeline.PreviewGuardedWithMetadataContext(r.ctx, r.path, r.source, metadata)
+		}
 		if err != nil {
 			result.err = err
 			return
@@ -269,6 +304,10 @@ func (p *plugin) pollWorkingAudio(mod *audio.Module) {
 			return
 		}
 		p.aud = audition{}
+		p.activeEdit = nil
+		if a := result.request.audition; a != nil {
+			p.activeEdit = &activeEditPreview{asset: result.request.id, doc: result.request.docID, docs: result.request.docs, mod: mod, epoch: mod.PreviewEpoch(), selection: *a}
+		}
 	default:
 	}
 }

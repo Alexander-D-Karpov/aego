@@ -264,7 +264,7 @@ func ExportWAV16(ctx context.Context, w io.Writer, reader Reader, doc Document, 
 	var header [44]byte
 	copy(header[0:4], "RIFF")
 	binary.LittleEndian.PutUint32(header[4:8], uint32(36+size))
-	copy(header[8:12], "WAVEfmt ")
+	copy(header[8:16], "WAVEfmt ")
 	binary.LittleEndian.PutUint32(header[16:20], 16)
 	binary.LittleEndian.PutUint16(header[20:22], 1)
 	binary.LittleEndian.PutUint16(header[22:24], uint16(doc.Source.Channels))

@@ -45,6 +45,7 @@ type plugin struct {
 	aud           audition
 	auditionOwner *plugin // document views share the registered player's audition state
 	workingAudio  workingAudioQueue
+	activeEdit    *activeEditPreview
 	analysis      sourceAnalysisQueue
 }
 

@@ -8,8 +8,42 @@ import (
 	"path"
 	"strings"
 
+	"aego/asset"
 	"aego/asset/audiosidecar"
+	"aego/core/ids"
 )
+
+// AudioRecording resolves the original behind a rendered clip and checks the exact bytes against the saved edit.
+func (p *Pipeline) AudioRecording(id ids.AssetID) (*asset.AudioArtifact, error) {
+	m, ok := p.MetaOf(id)
+	if !ok || !m.AudioEdit {
+		return nil, nil
+	}
+	source, ok := p.PathOf(id)
+	if !ok {
+		return nil, errors.New("audio recording is no longer indexed")
+	}
+	doc, present, err := audiosidecar.Decode(WriteMeta(&m), source)
+	if err != nil {
+		return nil, err
+	}
+	if !present {
+		return nil, errors.New("missing recording metadata")
+	}
+	s := doc.Source
+	raw, err := p.SourceBytes(source)
+	if err != nil {
+		return nil, err
+	}
+	if s.AssetID != id.String() || s.Path != source || s.SHA256 != fmt.Sprintf("%x", sha256.Sum256(raw)) {
+		return nil, errors.New("recording changed since the last edit")
+	}
+	format := asset.AudioWAV
+	if strings.EqualFold(s.Codec, "ogg") {
+		format = asset.AudioOgg
+	}
+	return &asset.AudioArtifact{Format: format, Rate: s.SampleRate, Channels: s.Channels, Frames: s.Frames, Data: raw, LoopStart: int64(max(m.Settings.Int("loopStart", -1), 0)), LoopEnd: int64(max(m.Settings.Int("loopEnd", -1), 0))}, nil
+}
 
 // SaveAudioMetadata commits the sidecar and imports it under the source guard. A nil batch delegates ordinary settings to the caller.
 func (p *Pipeline) SaveAudioMetadata(name string, before [32]byte, data []byte, current func() bool) (*Batch, error) {

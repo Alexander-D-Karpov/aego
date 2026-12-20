@@ -95,23 +95,34 @@ func (s *Service) channelPeaks(id ids.AssetID, cols, channels int) ([]float32, b
 	}
 	it := &wavePeakItem{key: key, last: s.frame}
 	items[pk] = it
-	files := s.d.Pipeline.Artifacts()
+	pipe := s.d.Pipeline
+	files := pipe.Artifacts()
 	var out []float32
 	var pyramid audioedit.Pyramid
 	var rate int
 	spec := tasks.Spec{Title: i18n.Tr("editor.preview.waveform_name", "Waveform {name}", i18n.Str("name", filepath.Base(e.Name))), Kind: "preview", Priority: s.frame}
 	it.task = s.d.Tasks.Work(spec, func(t *tasks.Task) error {
-		f, err := files.Open(art.Path)
-		if err != nil {
-			return err
+		var a *asset.AudioArtifact
+		var err error
+		if channels != 0 {
+			a, err = pipe.AudioRecording(id)
+			if err != nil || t.Canceled() {
+				return err
+			}
 		}
-		raw, err := readWaveArtifact(f, art)
-		if err != nil || t.Canceled() {
-			return err
-		}
-		a, err := asset.DecodeAudio(raw)
-		if err != nil {
-			return err
+		if a == nil {
+			f, err := files.Open(art.Path)
+			if err != nil {
+				return err
+			}
+			raw, err := readWaveArtifact(f, art)
+			if err != nil || t.Canceled() {
+				return err
+			}
+			a, err = asset.DecodeAudio(raw)
+			if err != nil {
+				return err
+			}
 		}
 		d, err := codec.Open(bytes.NewReader(a.Data), "")
 		if err != nil {

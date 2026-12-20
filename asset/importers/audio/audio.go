@@ -38,6 +38,8 @@ func (*Importer) ID() string {
 	return "audio"
 }
 
+func (*Importer) SourceEditLimit() int64 { return 64 << 20 }
+
 func (*Importer) Version() int {
 	return Version
 }
