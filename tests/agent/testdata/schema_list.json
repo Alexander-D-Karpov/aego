@@ -430,6 +430,14 @@
       "doc": "Parameters of a deterministic CPU noise field."
     },
     {
+      "name": "audio.MusicScore",
+      "kind": "data",
+      "display": "Music Score",
+      "category": "Audio",
+      "owner": "audio",
+      "doc": "An adaptive score with synchronized looping layers and quantized section changes."
+    },
+    {
       "name": "audio.AudioEvent",
       "kind": "data",
       "display": "Audio Event",

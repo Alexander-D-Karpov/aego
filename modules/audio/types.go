@@ -117,12 +117,12 @@ type AudioZone2D struct {
 	Gain      float32    `aego:"gain,min=0,max=1"`
 	Priority  int32      `aego:"priority"`
 	FadeTime  float32    `aego:"fadeTime,min=0"`
-	EdgeWidth float32    `aego:"edgeWidth,min=0"`
-	EnterTime float32    `aego:"enterTime,min=0,max=60"`
-	ExitTime  float32    `aego:"exitTime,min=0,max=60"`
-	Room      string     `aego:"room"`
-	Send      float32    `aego:"send,min=0,max=1"`
-	Listener  int32      `aego:"listener,min=0,max=4"`
+	EdgeWidth float32    `aego:"edgeWidth,min=0,omitempty"`
+	EnterTime float32    `aego:"enterTime,min=0,max=60,omitempty"`
+	ExitTime  float32    `aego:"exitTime,min=0,max=60,omitempty"`
+	Room      string     `aego:"room,omitempty"`
+	Send      float32    `aego:"send,min=0,max=1,omitempty"`
+	Listener  int32      `aego:"listener,min=0,max=4,omitempty"`
 }
 
 func DefaultRolloff() curve.Curve {
