@@ -185,6 +185,8 @@ Reference
       Timer -> ref/aego/timer.Timer.html
     aego/tween -> ref/aego/tween.html
       Tween -> ref/aego/tween.Tween.html
+    aego/ui -> ref/aego/ui.html
+      Element -> ref/aego/ui.Element.html
     aego/update -> ref/aego/update.html
   Components
     Core -> ref/module/engine.html

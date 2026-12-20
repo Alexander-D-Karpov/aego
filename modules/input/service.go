@@ -328,7 +328,7 @@ func (s *Service) frameInput(in *raw.State, ck Clock, router inputactions.Router
 	s.applyInjections(ck.Next)
 	switch {
 	case s.play != nil:
-		s.replayFrame()
+		s.replayFrame(router)
 		r := s.play
 		s.replaySeats(r.seats.frames, &r.seats.frameNext, uint32(s.frame-r.start), router)
 	default:

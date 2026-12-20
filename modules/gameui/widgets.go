@@ -145,6 +145,15 @@ func (s *screen) scoped(i int) bool {
 	return s.modal() < 0 || s.descendant(i, s.modal())
 }
 
+func (h *Host) ModalOpen() bool {
+	for _, key := range h.order {
+		if s, ok := h.arena.Get(key); ok && s.scale > 0 && s.modal() >= 0 {
+			return true
+		}
+	}
+	return false
+}
+
 func (h *Host) modal(player int) target {
 	var local target
 	for i := len(h.order) - 1; i >= 0; i-- {

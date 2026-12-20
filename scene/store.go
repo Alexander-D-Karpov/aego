@@ -11,7 +11,8 @@ import (
 const pendingChunk = 64
 
 type sparseIndex struct {
-	dense []int32
+	dense  []int32
+	frozen *storeIndex
 }
 
 const (
@@ -27,6 +28,7 @@ func (s *sparseIndex) get(idx uint32) int32 {
 }
 
 func (s *sparseIndex) set(idx uint32, v int32) {
+	s.frozen = nil
 	for int(idx) >= len(s.dense) {
 		s.dense = append(s.dense, slotEmpty)
 	}
@@ -106,6 +108,7 @@ func (c *ComponentStore[T]) count() int {
 	return len(c.data) + len(c.pending)
 }
 
+// Nodes returns the read-only dense order. Structural edits invalidate the view.
 func (c *ComponentStore[T]) Nodes() []NodeHandle {
 	return c.nodes
 }

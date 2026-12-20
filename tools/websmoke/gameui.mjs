@@ -13,6 +13,7 @@ const release = fs.readFileSync(path.join(root,"export.aetext"),"utf8").includes
 assert.ok(["classic","radio","platformer","topdown","station"].includes(scenario));
 let partial = false;
 const archive = [];
+let delivery = { bytes: 0 };
 fs.mkdirSync(results, { recursive: true });
 const mime = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".json": "application/json" };
 const server = http.createServer((req, res) => {
@@ -24,6 +25,11 @@ const server = http.createServer((req, res) => {
         res.writeHead(404).end();
         return;
     }
+    const current = delivery;
+    const send = (status, headers) => {
+        res.once("finish", () => { current.bytes += headers["Content-Length"]; });
+        res.writeHead(status, headers);
+    };
     if (file.endsWith(".aepak")) {
         const size = fs.statSync(file).size;
         const range = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range ?? "");
@@ -31,14 +37,14 @@ const server = http.createServer((req, res) => {
             const start = Number(range[1]), end = Number(range[2]);
             if (start > end || end >= size) { res.writeHead(416).end(); return; }
             archive.push({status:206, start, end, size});
-            res.writeHead(206, { "Content-Type": "application/octet-stream", "Content-Length": end - start + 1,
+            send(206, { "Content-Type": "application/octet-stream", "Content-Length": end - start + 1,
                 "Content-Range": `bytes ${start}-${end}/${size}`, "Accept-Ranges": "bytes" });
             fs.createReadStream(file, {start,end}).pipe(res);
             return;
         }
         archive.push({status:200, size, requestedRange:!!range});
     }
-    res.writeHead(200, { "Content-Type": mime[path.extname(file)] ?? "application/octet-stream", "Content-Length": fs.statSync(file).size });
+    send(200, { "Content-Type": mime[path.extname(file)] ?? "application/octet-stream", "Content-Length": fs.statSync(file).size });
     fs.createReadStream(file).pipe(res);
 });
 
@@ -244,6 +250,8 @@ async function checkExport(page, canvas, capture, before) {
         assert.ok(!moved.data.equals(before.data), "game view unchanged");
         assert.ok((await stats()).ticks > start.ticks, "input stopped time");
         if (scenario === "topdown") return;
+        assert.ok(count(before, 16, toolbar + 14, 162, 60, (r,g,b) => r < 80 && g > 170 && b > 150) > 1000,
+            "missing platformer health bar above the post-processed world");
     } else {
         await page.context().setOffline(true);
         assert.ok(count(before,405,205,150,130,(r,g,b)=>r>180&&r-g>55&&b<90)>5000,"missing 2D starter sprite");
@@ -274,6 +282,7 @@ async function checkExport(page, canvas, capture, before) {
 async function run(browser, name, fallback) {
     const id = name + (fallback ? "-canvas" : "-webgl");
     archive.length = 0;
+    delivery = { bytes: 0 };
     partial = !fallback;
     const errors = [];
     const page = await browser.newPage({ viewport: { width: 960, height: 540 }, hasTouch: true,
@@ -293,12 +302,15 @@ async function run(browser, name, fallback) {
     await page.waitForFunction(() => globalThis.aegoGame?.frames() >= 10, null, { timeout: 60000 });
     const canvas = page.locator("canvas[data-aego]").first();
     const info = await canvas.evaluate(c => ({
+        tenFramesMs: performance.now(),
+        observedFrames: aegoGame.frames(),
         backend: c.dataset.aegoRenderer || null,
-        initialBytes: performance.getEntriesByType("resource").reduce((sum, e) => sum + e.transferSize, 0),
         userAgent: navigator.userAgent, dpr: devicePixelRatio, visibility: document.visibilityState,
         viewport: [innerWidth,innerHeight], backing: [c.width,c.height], maxTouchPoints: navigator.maxTouchPoints,
         renderer: c.getContext("webgl2") ? "webgl2" : c.getContext("2d") ? "canvas" : "unknown"
     }));
+    info.initialBytes = delivery.bytes;
+    assert.ok(info.initialBytes > 0 && info.tenFramesMs > 0);
     assert.equal(info.renderer, fallback ? "canvas" : "webgl2");
     assert.equal(info.visibility, "visible");
     if (release) {

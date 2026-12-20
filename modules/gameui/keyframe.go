@@ -27,10 +27,9 @@ type controlKey struct {
 	id uidoc.ElementID
 	controlState
 	motion
-	lifetime  float32
-	scroll    mathx.Vec2
-	draft     string
-	editState textEdit
+	lifetime float32
+	scroll   mathx.Vec2
+	draft    string
 }
 
 type uiKey struct {
@@ -67,6 +66,7 @@ func (h *Host) Capture(reuse rewind.Key) rewind.Key {
 		k.preferences = h.preferences.dialog
 		k.profilePlayer = h.preferences.player
 	}
+	clear(k.cues)
 	k.cues = append(k.cues[:0], h.captions.queue...)
 	for _, q := range k.cues {
 		k.bytes += int(unsafe.Sizeof(q)) + q.bytes
@@ -84,6 +84,7 @@ func (h *Host) Capture(reuse rewind.Key) rewind.Key {
 		}
 	}
 	k.bytes += cap(k.pending) * int(unsafe.Sizeof(command{}))
+	k.roots = slices.Grow(k.roots, max(0, len(h.order)-len(k.roots)))
 	n := 0
 	for _, key := range h.order {
 		s, _ := h.arena.Get(key)
@@ -102,18 +103,22 @@ func (h *Host) Capture(reuse rewind.Key) rewind.Key {
 			k.bytes += len(name) + len(v.text) + int(unsafe.Sizeof(v)) + 32
 		}
 		sk.modals = append(sk.modals[:0], s.modals...)
-		clear(sk.controls)
-		sk.controls = sk.controls[:0]
+		if n := len(s.state); cap(sk.controls) < n {
+			sk.controls = make([]controlKey, n)
+		} else {
+			clear(sk.controls[n:cap(sk.controls)])
+			sk.controls = sk.controls[:n]
+		}
 		for i := range s.state {
 			w := &s.state[i]
-			x := controlKey{id: s.template.Items[i].Key, controlState: w.controlState, motion: w.motion, scroll: w.scroll, lifetime: w.lifetime, draft: w.draft}
+			x := &sk.controls[i]
+			*x = controlKey{id: s.template.Items[i].Key, controlState: w.controlState, motion: w.motion, scroll: w.scroll, lifetime: w.lifetime, draft: w.draft}
 			x.hover = nil
 			if x.edit != nil {
-				x.editState = *x.edit
-				k.bytes += x.editState.clone()
-				x.edit = nil
+				var size int
+				x.edit, size = w.edit.clone()
+				k.bytes += int(unsafe.Sizeof(textEdit{})) + size
 			}
-			sk.controls = append(sk.controls, x)
 			k.bytes += len(x.item) + len(x.itemType) + len(x.draft) + len(x.committed) + len(x.hint)
 			if len(x.options) > 0 && !sameOptions(x.options, s.template.Items[i].Element.Control.Options) {
 				k.bytes += cap(x.options) * int(unsafe.Sizeof(uidoc.Choice{}))
@@ -148,6 +153,7 @@ func (h *Host) AfterRestore() {
 	}
 	h.preferences = nil
 	h.profileInput = nil
+	clear(h.captions.queue)
 	h.captions.queue = append(h.captions.queue[:0], k.cues...)
 	h.inputs = [4]playerState{}
 	h.replayError = nil
@@ -228,10 +234,8 @@ func (h *Host) AfterRestore() {
 			c := &sk.controls[j]
 			w := &s.state[j]
 			*w = widget{controlState: c.controlState, motion: c.motion, scroll: c.scroll, draft: c.draft, lifetime: c.lifetime}
-			if w.editing {
-				edit := c.editState
-				edit.clone()
-				w.edit = &edit
+			if c.edit != nil {
+				w.edit, _ = c.edit.clone()
 			}
 			w.returnTo, w.lastFocus = remap(w.returnTo), remap(w.lastFocus)
 		}

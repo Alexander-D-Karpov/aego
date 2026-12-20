@@ -1,6 +1,7 @@
 package scene
 
 import (
+	"slices"
 	"unsafe"
 
 	"aego/core/handle"
@@ -67,7 +68,9 @@ func (s *Scene) Capture(reuse rewind.Key) rewind.Key {
 		len(k.three)*int(unsafe.Sizeof(node3{}))
 	for i, st := range s.storeList {
 		k.stores[i] = st.capture(k.stores[i])
-		k.size += k.stores[i].Size()
+		if k.stores[i] != nil {
+			k.size += k.stores[i].Size()
+		}
 	}
 	return k
 }
@@ -163,10 +166,15 @@ func (s *Scene) Hash(h *rewind.Hasher) {
 	}
 }
 
-type storeKey[T any] struct {
+// Every change to the dense order also updates the sparse index. Keys share its frozen copy until that write.
+type storeIndex struct {
 	nodes  []NodeHandle
-	data   []T
 	sparse []int32
+}
+
+type storeKey[T any] struct {
+	*storeIndex
+	data []T
 }
 
 func (k *storeKey[T]) Size() int {
@@ -189,12 +197,17 @@ func cloneData[T any](dst, src []T, td *schema.TypeDescriptor) []T {
 }
 
 func (c *ComponentStore[T]) capture(reuse rewind.Key) rewind.Key {
+	if len(c.sparse.dense) == 0 && len(c.nodes) == 0 {
+		return nil
+	}
 	k, _ := reuse.(*storeKey[T])
 	if k == nil {
 		k = &storeKey[T]{}
 	}
-	k.nodes = append(k.nodes[:0], c.nodes...)
-	k.sparse = append(k.sparse[:0], c.sparse.dense...)
+	if c.sparse.frozen == nil {
+		c.sparse.frozen = &storeIndex{nodes: slices.Clone(c.nodes), sparse: slices.Clone(c.sparse.dense)}
+	}
+	k.storeIndex = c.sparse.frozen
 	k.data = cloneData(k.data, c.data, c.desc)
 	return k
 }
@@ -208,9 +221,11 @@ func (c *ComponentStore[T]) restore(key rewind.Key) {
 	k, _ := key.(*storeKey[T])
 	if k == nil {
 		clear(c.data)
+		c.sparse.frozen = nil
 		c.data, c.nodes, c.sparse.dense = c.data[:0], c.nodes[:0], c.sparse.dense[:0]
 		return
 	}
+	c.sparse.frozen = k.storeIndex
 	c.nodes = append(c.nodes[:0], k.nodes...)
 	c.sparse.dense = append(c.sparse.dense[:0], k.sparse...)
 	c.data = cloneData(c.data, k.data, c.desc)

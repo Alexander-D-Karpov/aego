@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="2322564356a476be0dee6e6198486c7d16d2db3b15279110f237cbb741c5df06"
+  abi="9723e549108f7e5a2786280d7a9ca50ed35e0feae0ad39d8ba9e4c256ffb748c"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -54,6 +54,13 @@ manifest version=6 {
       result="float"
       names=["bus"]
       doc="BusVolume returns the session volume of a bus set by SetBusVolume; the player's settings are separate."
+    }
+    func "ListenLocal" {
+      params=["string", "int"]
+      result="bool"
+      names=["mode", "player"]
+      doc="ListenLocal selects auto, primary or joint stereo listening. Use -1 to follow the session owner."
+      example="audio.ListenLocal(\"joint\", -1)"
     }
     func "ListenerPosition" {
       params=[]
@@ -111,6 +118,13 @@ manifest version=6 {
       names=["event", "position"]
       doc="PlayEventAt plays an audio event at a world position."
     }
+    func "PlayFor" {
+      params=["AssetRef<audio>", "int"]
+      result="Handle<aego/audio.Sound>"
+      names=["clip", "player"]
+      doc="PlayFor plays a personal cue once on the UI bus at the selected seat's notification volume."
+      example="audio.PlayFor(Coin, 0)"
+    }
     func "PlayWith" {
       params=["AssetRef<audio>", "struct:aego/audio.PlayOptions"]
       result="Handle<aego/audio.Sound>"
@@ -162,6 +176,13 @@ manifest version=6 {
       names=["camera"]
       doc="Cut makes vc active at once, without a blend."
     }
+    func "FramePlayers" {
+      params=["float", "float", "float"]
+      result="bool"
+      names=["minZoom", "maxZoom", "margin"]
+      doc="FramePlayers bounds shared camera zoom in pixels per unit and sets a margin in world units."
+      example="camera.FramePlayers(12.0, 48.0, 2.0)"
+    }
     func "LogicalPose" {
       params=[]
       result="struct:aego/camera.Pose"
@@ -183,6 +204,13 @@ manifest version=6 {
       result="Vec2"
       names=["point"]
       doc="ScreenToWorld converts output pixels to world units with the last drawn view of the main output."
+    }
+    func "ScreenToWorldOn" {
+      params=["string", "Vec2"]
+      result="Vec2"
+      names=["output", "point"]
+      doc="ScreenToWorldOn maps a pixel inside a named output back to world coordinates."
+      example="at := camera.ScreenToWorldOn(\"seat0\", pixel)"
     }
     func "Shake" {
       params=["float"]
@@ -207,6 +235,13 @@ manifest version=6 {
       result="Vec2"
       names=["point"]
       doc="WorldToScreen converts world units to output pixels with the last drawn view of the main output."
+    }
+    func "WorldToScreenOn" {
+      params=["string", "Vec2"]
+      result="Vec2"
+      names=["output", "point"]
+      doc="WorldToScreenOn projects a world point to pixels of the last visible named output."
+      example="point := camera.WorldToScreenOn(\"seat0\", node.Position())"
     }
   }
   module "aego/curve" {
@@ -533,6 +568,13 @@ manifest version=6 {
       doc="ActiveDevice returns the device player 0 used last: -1 none, 0 keyboard and mouse, 1 to 4 a gamepad."
       example="onPad := input.ActiveDevice() > 0"
     }
+    func "ActiveDeviceP" {
+      params=["int"]
+      result="int"
+      names=["player"]
+      doc="ActiveDeviceP reports the current device index or -1. Use seat numbers for persistent identity."
+      example="device := input.ActiveDeviceP(0)"
+    }
     func "Axis" {
       params=["string"]
       result="float"
@@ -602,6 +644,13 @@ manifest version=6 {
       doc="Glyph returns the binding of the action for the active device as text, like [Space] or [A]."
       example="hint.Text = \"Jump \" + input.Glyph(\"Jump\")"
     }
+    func "GlyphP" {
+      params=["int", "string"]
+      result="string"
+      names=["player", "action"]
+      doc="GlyphP returns the binding hint for the player's active device."
+      example="hint := input.GlyphP(0, \"Jump\")"
+    }
     func "Held" {
       params=["string"]
       result="bool"
@@ -630,6 +679,25 @@ manifest version=6 {
       doc="KeyReleased reports whether a raw key went up this frame. For prototypes."
       example="if input.KeyReleased(input.KeySpace) {"
     }
+    func "Layout" {
+      params=[]
+      result="string"
+      doc="Layout returns the selected local viewport mode."
+      example="mode := input.Layout()"
+    }
+    func "LeaveP" {
+      params=["int"]
+      result="bool"
+      names=["player"]
+      doc="LeaveP releases one confirmed lobby seat and keeps the other seat numbers."
+      example="input.LeaveP(0)"
+    }
+    func "LobbyNotice" {
+      params=[]
+      result="string"
+      doc="LobbyNotice returns the latest seat transition or confirm, taken or full."
+      example="notice := input.LobbyNotice()"
+    }
     func "MouseDown" {
       params=["enum:aego/input.Button"]
       result="bool"
@@ -655,6 +723,12 @@ manifest version=6 {
       result="Vec2"
       doc="MouseWorld returns the cursor in world units through the camera under it."
       example="target := input.MouseWorld()"
+    }
+    func "Players" {
+      params=[]
+      result="int"
+      doc="Players returns the number of configured seats including free places."
+      example="count := input.Players()"
     }
     func "Pointer" {
       params=[]
@@ -695,6 +769,13 @@ manifest version=6 {
       doc="PushContext puts an input context on top of the stack."
       example="input.PushContext(\"Menu\")"
     }
+    func "ReadyP" {
+      params=["int", "bool"]
+      result="bool"
+      names=["player", "ready"]
+      doc="ReadyP changes readiness for a connected lobby seat."
+      example="input.ReadyP(0, true)"
+    }
     func "RebindConflict" {
       params=[]
       result="string"
@@ -706,6 +787,13 @@ manifest version=6 {
       result="bool"
       doc="Rebinding reports whether a rebind waits for input."
       example="if input.Rebinding() {"
+    }
+    func "RejoinSelection" {
+      params=["int"]
+      result="int"
+      names=["device"]
+      doc="RejoinSelection returns the proposed seat for a device or -1 outside confirmation."
+      example="place := input.RejoinSelection(1)"
     }
     func "Released" {
       params=["string"]
@@ -720,6 +808,13 @@ manifest version=6 {
       names=["player", "action"]
       doc="ReleasedP is Released for one player."
       example="if input.ReleasedP(1, \"Jump\") {"
+    }
+    func "RemapP" {
+      params=["int", "string", "int", "string", "string"]
+      result="bool"
+      names=["player", "action", "slot", "binding", "policy"]
+      doc="RemapP saves a slot after checking the reject, replace or swap conflict policy. A failed change leaves the profile intact."
+      example="input.RemapP(0, \"Jump\", 0, \"Key.J\", \"reject\")"
     }
     func "ResetBinding" {
       params=["string"]
@@ -740,12 +835,60 @@ manifest version=6 {
       doc="SaveBindings writes the player's settings profile now; changes are also saved on their own."
       example="input.SaveBindings()"
     }
+    func "SeatActor" {
+      params=["int", "NodeRef"]
+      result="bool"
+      names=["player", "actor"]
+      doc="SeatActor links a seat to a stable actor ID for framing, streaming and listening."
+      example="input.SeatActor(0, node)"
+    }
+    func "SeatEpoch" {
+      params=["int"]
+      result="int"
+      names=["player"]
+      doc="SeatEpoch increases when the seat joins, changes readiness, disconnects or leaves."
+      example="epoch := input.SeatEpoch(0)"
+    }
+    func "SeatState" {
+      params=["int"]
+      result="string"
+      names=["player"]
+      doc="SeatState reports free, joined, ready or reserved for a logical player."
+      example="playing := input.SeatState(0) == \"ready\""
+    }
+    func "SessionOwner" {
+      params=[]
+      result="int"
+      doc="SessionOwner returns the seat controlling shared settings or -1 while nobody is connected."
+      example="owner := input.SessionOwner()"
+    }
     func "SetContext" {
       params=["string"]
       result="void"
       names=["context"]
       doc="SetContext replaces the whole stack with one context."
       example="input.SetContext(\"Gameplay\")"
+    }
+    func "SetContextP" {
+      params=["int", "string"]
+      result="bool"
+      names=["player", "context"]
+      doc="SetContextP adds a personal context over the shared stack. An empty name removes the personal context."
+      example="input.SetContextP(0, \"Menu\")"
+    }
+    func "SetLayout" {
+      params=["string"]
+      result="bool"
+      names=["mode"]
+      doc="SetLayout selects shared, auto, horizontal or vertical views in a local session."
+      example="input.SetLayout(\"auto\")"
+    }
+    func "StartLobby" {
+      params=["string"]
+      result="bool"
+      names=["mode"]
+      doc="StartLobby switches a project with at least two players to explicit join using mixed, pads or practice (keyboard gamepad with J to join, K to confirm and U to disconnect)."
+      example="input.StartLobby(\"mixed\")"
     }
     const "KeyA" {
       type="enum:aego/input.Key"
@@ -2663,6 +2806,181 @@ manifest version=6 {
       example="tween.ToVec3(node, \"transform.position\", Vec3{0, 2, 0}, 1, curve.InOutSine)"
     }
   }
+  module "aego/ui" {
+    func "ApplySettings" {
+      params=["Handle<aego/ui.Element>", "bool"]
+      result="bool"
+      names=["element", "apply"]
+      doc="ApplySettings commits the screen's draft when apply is true and discards it otherwise."
+    }
+    func "Attach" {
+      params=["Handle<aego/ui.Element>", "NodeRef"]
+      result="bool"
+      names=["element", "model"]
+      doc="Attach reads component and script bindings from a scene node. The default is the UI Root owner."
+    }
+    func "ClearCaption" {
+      params=["string"]
+      result="bool"
+      names=["id"]
+      doc="ClearCaption removes the pending or visible cue with this ID."
+    }
+    func "Close" {
+      params=["Handle<aego/ui.Element>"]
+      result="bool"
+      names=["element"]
+      doc="Close hides the owning screen and invalidates its element handles."
+    }
+    func "CountText" {
+      params=["string", "string", "int"]
+      result="string"
+      names=["key", "name", "value"]
+      doc="CountText selects a grammatical form for an exact integer and substitutes the named count."
+    }
+    func "DecimalText" {
+      params=["string", "string", "string"]
+      result="string"
+      names=["key", "name", "value"]
+      doc="DecimalText preserves each typed decimal place in a number such as 1.0. Use a dot for input."
+    }
+    func "Find" {
+      params=["Handle<aego/ui.Element>", "string"]
+      result="Handle<aego/ui.Element>"
+      names=["parent", "idOrName"]
+      doc="Find returns a descendant by placement ID or unique name. An ambiguous name returns nil."
+    }
+    func "Focus" {
+      params=["Handle<aego/ui.Element>", "int"]
+      result="bool"
+      names=["element", "player"]
+      doc="Focus reveals an enabled control for its player. A modal outside that control blocks the request."
+    }
+    func "FormatText" {
+      params=["string", "string"]
+      result="string"
+      names=["key", "arguments"]
+      doc="FormatText formats multiple named arguments encoded as a JSON object. Each value supplies Type and Text strings, including exact int64 values."
+    }
+    func "Language" {
+      params=[]
+      result="string"
+      doc="Language returns the active project tag after fallback, or an empty string without a catalog."
+    }
+    func "LocalizedAsset" {
+      params=["string"]
+      result="string"
+      names=["id"]
+      doc="LocalizedAsset resolves a texture or voice asset ID in the current language. An unavailable optional voice returns an empty string."
+    }
+    func "NamedText" {
+      params=["string", "string", "string"]
+      result="string"
+      names=["key", "name", "value"]
+      doc="NamedText substitutes one named string literally. Braces inside the value never expand."
+    }
+    func "Open" {
+      params=["NodeRef"]
+      result="Handle<aego/ui.Element>"
+      names=["owner"]
+      doc="Open shows the UI Root on the owner node and returns its root element."
+    }
+    func "PreviewAccess" {
+      params=["bool", "bool", "bool"]
+      result="void"
+      names=["contrast", "reducedMotion", "captions"]
+      doc="PreviewAccess tries contrast, reduced motion and captions in this world without saving the profile."
+    }
+    func "PreviewLanguage" {
+      params=["int", "bool"]
+      result="bool"
+      names=["expansion", "rtl"]
+      doc="PreviewLanguage stretches translated literals by 0–100 percent and can mirror layout. Pass 0 and false to restore the active language."
+    }
+    func "Put" {
+      params=["Handle<aego/ui.Element>", "string", "string"]
+      result="bool"
+      names=["list", "key", "label"]
+      doc="Put inserts a choice or replaces the label for an existing key."
+    }
+    func "Remove" {
+      params=["Handle<aego/ui.Element>", "string"]
+      result="bool"
+      names=["list", "key"]
+      doc="Remove deletes one choice by key and cancels a pending pointer selection."
+    }
+    func "SetFlag" {
+      params=["Handle<aego/ui.Element>", "string", "bool"]
+      result="bool"
+      names=["element", "name", "value"]
+      doc="SetFlag sets a boolean parameter in the owning screen."
+    }
+    func "SetLanguage" {
+      params=["string"]
+      result="bool"
+      names=["tag"]
+      doc="SetLanguage selects a language or auto for this world. Use the language setting to persist the choice."
+    }
+    func "SetMargins" {
+      params=["Handle<aego/ui.Element>", "float", "float", "float", "float"]
+      result="bool"
+      names=["element", "left", "top", "right", "bottom"]
+      doc="SetMargins reserves fractions of the owning screen’s safe area. Each pair of opposite margins must sum to less than one."
+    }
+    func "SetNumber" {
+      params=["Handle<aego/ui.Element>", "string", "float"]
+      result="bool"
+      names=["element", "name", "value"]
+      doc="SetNumber sets a finite float parameter in the owning screen."
+    }
+    func "SetSlot" {
+      params=["Handle<aego/ui.Element>", "string", "string"]
+      result="bool"
+      names=["slot", "item", "kind"]
+      doc="SetSlot restores a compatible item without triggering a drop. Clear a slot with two empty strings."
+    }
+    func "SetText" {
+      params=["Handle<aego/ui.Element>", "string", "string"]
+      result="bool"
+      names=["element", "name", "value"]
+      doc="SetText sets a named string parameter in the owning screen."
+    }
+    func "Sort" {
+      params=["Handle<aego/ui.Element>"]
+      result="bool"
+      names=["list"]
+      doc="Sort orders choices by label and key while preserving the selected key."
+    }
+    func "SoundCaption" {
+      params=["string", "string", "float", "int"]
+      result="bool"
+      names=["id", "key", "seconds", "player"]
+      doc="SoundCaption posts a localized description of a sound independently of audio playback, even while muted."
+    }
+    func "Subtitle" {
+      params=["string", "string", "string", "float", "int"]
+      result="bool"
+      names=["id", "speaker", "key", "seconds", "player"]
+      doc="Subtitle posts a localized game-time speech cue. Use a duration of zero for manual removal and player −1 for shared output."
+    }
+    func "Translate" {
+      params=["string"]
+      result="string"
+      names=["key"]
+      doc="Translate resolves domain.name or domain.name@context. Missing translations show the key in brackets."
+    }
+    func "Valid" {
+      params=["Handle<aego/ui.Element>"]
+      result="bool"
+      names=["element"]
+      doc="Valid reports whether the screen still owns this element."
+    }
+    func "Visible" {
+      params=["Handle<aego/ui.Element>"]
+      result="bool"
+      names=["element"]
+      doc="Visible reports whether the last layout gives the element a nonempty visible area."
+    }
+  }
   module "aego/update" {
     func "Apply" {
       params=[]
@@ -3034,6 +3352,9 @@ manifest version=6 {
   handle "aego/tween.Tween" await=true {
     doc="Tween animates one property of a node. A finished, stopped or nil tween reads as done; yield t waits until it ends."
   }
+  handle "aego/ui.Element" await=false {
+    doc="Element identifies a placement while its UI root is mounted. Find it again after closing or loading a new document."
+  }
   event "OnCollisionEnter" {
     params=["NodeRef", "struct:aego/physics.Contact"]
     names=["other", "contact"]
@@ -3084,6 +3405,21 @@ manifest version=6 {
   event "OnLoad" {
     params=[]
     doc="OnLoad runs after Ready on every script that has it when a saved game is loaded; read values with save.Get*."
+  }
+  event "OnLanguageChanged" {
+    params=["string"]
+    names=["language"]
+    doc="OnLanguageChanged receives the effective language once the world has adopted a new catalog selection."
+  }
+  event "OnUIAction" {
+    params=["string", "int"]
+    names=["action", "player"]
+    doc="OnUIAction receives the button action and player on the screen owner at the next fixed tick."
+  }
+  event "OnUICommand" {
+    params=["string", "int", "string", "string", "float", "bool", "int", "int"]
+    names=["sender", "player", "action", "key", "value", "checked", "sequence", "tick"]
+    doc="OnUICommand delivers the placement ID, player, action, selected key or text, numeric and toggle values, unique command number and fixed tick. Handle either OnUICommand or OnUIAction for a single game effect."
   }
   method "AddTag" recv="NodeRef" {
     params=["string"]
@@ -3618,6 +3954,16 @@ manifest version=6 {
     params=[]
     result="float"
     doc="TimeIn returns the seconds spent in the current state."
+  }
+  cmethod "Close" comp="gameui.UIRoot" {
+    params=[]
+    result="void"
+    doc="Close hides the screen and releases its focus."
+  }
+  cmethod "Open" comp="gameui.UIRoot" {
+    params=[]
+    result="void"
+    doc="Open shows the document on the next UI update."
   }
   cmethod "Burst" comp="particles.ParticleSystem2D" {
     params=["int"]
@@ -6445,6 +6791,37 @@ manifest version=6 {
       type="int"
       readonly=false
       doc="Painter order within the layer."
+    }
+  }
+  component "gameui.UIRoot" {
+    short="UIRoot"
+    category="gameui"
+    doc="Displays a game screen and sends button actions to scripts on this node."
+    builtin=true
+    field "Document" {
+      type="AssetRef<uidoc>"
+      readonly=false
+      doc="The screen to display. Choose an imported .aeui document."
+    }
+    field "Player" {
+      type="int"
+      readonly=false
+      doc="Input owner. Use −1 for a shared screen or a slot from 0 to 3."
+    }
+    field "Order" {
+      type="int"
+      readonly=false
+      doc="Larger values draw in front and receive input first."
+    }
+    field "Visible" {
+      type="bool"
+      readonly=false
+      doc="Open the screen while this node is enabled."
+    }
+    field "Scale" {
+      type="float"
+      readonly=false
+      doc="Multiplier on the fitted logical screen size."
     }
   }
 }

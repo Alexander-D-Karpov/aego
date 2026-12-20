@@ -8,6 +8,7 @@ import (
 	"aego/app/run"
 	"aego/contracts/persistence"
 	"aego/modules/gameui"
+	actions "aego/modules/input"
 	"aego/modules/savegame"
 	"aego/platform"
 	"aego/platform/headless"
@@ -78,6 +79,37 @@ func TestGameUIPlatformerLegacySave(t *testing.T) {
 		t.Fatalf("old score = %q", count)
 	}
 	pf.noFaults(t)
+}
+
+func TestGameUIPlatformerPauseReplay(t *testing.T) {
+	for _, version := range []string{"1", "2", "3"} {
+		t.Run("aeinput"+version, func(t *testing.T) {
+			pf := openPlatformer(t)
+			pf.step(5)
+			w := pf.app.Engine.MainWorld()
+			reader := actions.Of(w)
+			record := "aeinput " + version + "\nproject platformer\nseed 42\nfixedHz 60\nplayers 1\nactions Jump Pause\nframes 10\n" +
+				"s 2 1 3 3f800000 0\ns 3 1 4 0 0\ns 7 1 3 3f800000 0\ns 8 1 4 0 0\n"
+			if _, err := reader.Replay([]byte(record)); err != nil {
+				t.Fatal(err)
+			}
+			pf.step(2)
+			legacy := version != "3"
+			if hudElement(t, pf.app, "Player", "1012").Focus[0] != legacy || w.Time.Paused() != legacy {
+				t.Fatal("Pause must only open the menu in pre-command recordings")
+			}
+			tick := w.Time.Tick()
+			pf.step(4)
+			if (tick == w.Time.Tick()) != legacy {
+				t.Fatal("unexpected simulation time while playing menu frames")
+			}
+			pf.step(4)
+			if w.Time.Paused() || w.Time.Tick() <= tick || gameui.Of(w).ModalOpen() {
+				t.Fatal("second Pause did not restore gameplay")
+			}
+			pf.noFaults(t)
+		})
+	}
 }
 
 func TestGameUIPlatformer(t *testing.T) {

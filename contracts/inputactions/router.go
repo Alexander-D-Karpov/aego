@@ -25,6 +25,12 @@ type SettingsScreen interface {
 }
 type MenuRouting interface{ InDocument() bool }
 
+// ModalState tells the platform when a dialog owns pointer input instead of the virtual gamepad.
+type ModalState interface{ ModalOpen() bool }
+
+// MenuToggle handles a logical pause edge without polling live devices.
+type MenuToggle interface{ ToggleMenu(player int) bool }
+
 type Suspender interface{ SuspendInput() }
 
 const RouterID = "inputactions.router"

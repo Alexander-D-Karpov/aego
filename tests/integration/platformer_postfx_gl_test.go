@@ -15,6 +15,7 @@ import (
 	"aego/app/run"
 	"aego/core/log"
 	"aego/core/mathx"
+	"aego/modules/gameui"
 	"aego/modules/render2d"
 	"aego/modules/settings"
 	"aego/project"
@@ -27,7 +28,7 @@ type outputCapture struct {
 	stats               render.Stats
 }
 
-func capturePlatformerOutput(t *testing.T, mode string) outputCapture {
+func capturePlatformerOutput(t *testing.T, mode string, hud bool) outputCapture {
 	t.Helper()
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -44,6 +45,15 @@ func capturePlatformerOutput(t *testing.T, mode string) outputCapture {
 	defer app.Close()
 	app.Engine.SetLockstep(true)
 	sc := app.Scene
+	player := sc.Find(sc.Root(), "Player")
+	if _, ok := scene.Get[gameui.UIRoot](sc, player); !ok {
+		t.Fatal("expected the authored player HUD")
+	}
+	if !hud {
+		// The CPU reference covers the whole camera output before UI composition.
+		scene.Remove[gameui.UIRoot](sc, player)
+		sc.Flush()
+	}
 	camera := sc.Find(sc.Root(), "Camera")
 	fx, ok := scene.Get[render2d.PostProcess](sc, camera)
 	if !ok {
@@ -80,6 +90,9 @@ func capturePlatformerOutput(t *testing.T, mode string) outputCapture {
 			if err := os.MkdirAll(dir, 0755); err != nil {
 				t.Fatal(err)
 			}
+			if hud {
+				label = "hud-" + label
+			}
 			f, err := os.Create(filepath.Join(dir, mode+"-"+label+".png"))
 			if err != nil {
 				t.Fatal(err)
@@ -98,6 +111,9 @@ func capturePlatformerOutput(t *testing.T, mode string) outputCapture {
 	}
 	if mode == "off" {
 		v.Open()
+		if v.InDocument() != hud {
+			t.Fatalf("document settings = %v, want %v", v.InDocument(), hud)
+		}
 		out.menu = shot("menu")
 		tick := app.Engine.MainWorld().Time.Tick()
 		fx.Enabled = true
@@ -116,7 +132,7 @@ func capturePlatformerOutput(t *testing.T, mode string) outputCapture {
 func TestPlatformerPostFXGL(t *testing.T) {
 	var captures [4]outputCapture
 	for i, mode := range []string{"absent", "off", "on", "bloom"} {
-		captures[i] = capturePlatformerOutput(t, mode)
+		captures[i] = capturePlatformerOutput(t, mode, false)
 	}
 	original, off, on := captures[0], captures[1], captures[2]
 	bloom := captures[3]
@@ -169,6 +185,41 @@ func TestPlatformerPostFXGL(t *testing.T) {
 	if darkened < b.Dx()*b.Dy()/10 {
 		t.Fatalf("only %d world pixels darkened", darkened)
 	}
+	t.Run("authored HUD", func(t *testing.T) {
+		plain := capturePlatformerOutput(t, "off", true)
+		effect := capturePlatformerOutput(t, "on", true)
+		if plain.stats.PostFXPasses != 0 || effect.stats.PostFXPasses != 1 || effect.stats.PostFXFailures != 0 {
+			t.Fatal("unexpected vignette passes with player HUD")
+		}
+		if plain.world.Rect != b || effect.world.Rect != b || plain.menu.Rect != b || plain.menuOn.Rect != b {
+			t.Fatal("HUD changed the output dimensions")
+		}
+		if bytes.Equal(plain.menu.Pix, plain.world.Pix) || !bytes.Equal(plain.menu.Pix, plain.menuOn.Pix) {
+			t.Fatal("opaque settings document is missing or changed under post-processing")
+		}
+		health, exposed := 0, 0
+		for i := 0; i < len(plain.world.Pix); i += 4 {
+			pixel := plain.world.Pix[i : i+4]
+			background := off.world.Pix[i : i+4]
+			dark := on.world.Pix[i : i+4]
+			if bytes.Equal(background, dark) {
+				continue
+			}
+			if bytes.Equal(pixel, background) && bytes.Equal(effect.world.Pix[i:i+4], dark) {
+				exposed++
+			}
+			if pixel[0] < 80 && pixel[1] > 170 && pixel[2] > 150 && !bytes.Equal(pixel, background) {
+				if !bytes.Equal(pixel, effect.world.Pix[i:i+4]) {
+					t.Fatalf("health bar changed under vignette at pixel %d", i/4)
+				}
+				health++
+			}
+		}
+		if health < 1000 || exposed < darkened/2 {
+			t.Fatalf("insufficient HUD and world coverage: %d / %d", health, exposed)
+		}
+		t.Logf("unchanged health pixels %d, matching darkened scene pixels %d", health, exposed)
+	})
 	w, h := min(860, b.Dx()-32), min(620, b.Dy()-32)
 	panel := image.Rect((b.Dx()-w)/2+16, (b.Dy()-h)/2+16, (b.Dx()+w)/2-16, (b.Dy()+h)/2-16)
 	covered, visible := 0, 0

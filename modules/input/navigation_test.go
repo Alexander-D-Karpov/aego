@@ -26,6 +26,46 @@ func (m *resumeMenu) Route(p int, kbm bool, pads uint8, _ *raw.State, claims inp
 	}
 }
 
+func (m *resumeMenu) ToggleMenu(player int) bool {
+	if player != 0 {
+		return false
+	}
+	m.visible = !m.visible
+	return true
+}
+
+func TestRecordedPauseOwnership(t *testing.T) {
+	for _, tc := range []struct {
+		name, version   string
+		explicit, opens bool
+	}{
+		{"legacy", "1", false, true},
+		{"explicit menu", "2", true, false},
+		{"empty command track", "3", false, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			actions := []Action{act("Pause", Button, "Key.Escape")}
+			if tc.explicit {
+				actions = append(actions, act("UIMenu", Button, "Key.M"))
+			}
+			r := newRig(t, one(actions...))
+			menu := &resumeMenu{}
+			data := []byte("aeinput " + tc.version + "\nplayers 1\nactions Pause\nframes 1\ns 1 0 3 3f800000 0\n")
+			rec, err := DecodeRecording(data)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := r.s.Replay(rec.Encode()); err != nil {
+				t.Fatal(err)
+			}
+			r.s.frameInput(r.in, Clock{}, menu)
+			if menu.visible != tc.opens || r.s.Pressed("Pause") == tc.opens {
+				t.Fatalf("menu=%v gameplay=%v", menu.visible, r.s.Pressed("Pause"))
+			}
+		})
+	}
+}
+
 func TestSubmitWaitsForNeutralPerPlayer(t *testing.T) {
 	for _, ticks := range []int{0, 1, 4} {
 		t.Run(strconv.Itoa(ticks), func(t *testing.T) {

@@ -5,6 +5,7 @@ import (
 	"aego/engine/i18n"
 	"aego/format/locales"
 	"slices"
+	"strings"
 
 	"aego/core/clock"
 	"aego/core/mathx"
@@ -193,8 +194,9 @@ func (v *View) cats() []string {
 
 func (v *View) refresh() {
 	v.keys = v.keys[:0]
+	query := strings.TrimSpace(v.search)
 	v.st.Each(func(k es.Key, d *es.Desc) {
-		if v.search == "" && v.shows(d, v.cat) || v.search != "" && d.Flags.Has(es.User) && d.Matches(v.search, v.ed.Language) {
+		if query == "" && v.shows(d, v.cat) || query != "" && d.Flags.Has(es.User) && d.Matches(query, v.ed.Language) {
 			v.keys = append(v.keys, k)
 		}
 	})
@@ -216,11 +218,22 @@ func (v *View) setup(e *engine.Engine, r *render.Renderer) {
 	v.ui = ui
 }
 
+func (v *View) setLanguage(lang string) {
+	if v.ed.Language == lang {
+		return
+	}
+	v.ed.Language = lang
+	if strings.TrimSpace(v.search) != "" {
+		v.ed.Cancel()
+		v.refresh()
+	}
+}
+
 func (v *View) draw(ctx *engine.Context, fr *frame.Runner) {
 	if g, ok := engine.ServiceOf[*i18n.Game](v.world, i18n.GameService); ok {
-		v.ed.Language = locales.Base(g.Language())
+		v.setLanguage(locales.Base(g.Language()))
 	} else {
-		v.ed.Language = i18n.Resolve(v.st.Value(v.st.Key(KeyLanguage)).S, v.platformLanguages, []string{"en", "ru"})
+		v.setLanguage(i18n.Resolve(v.st.Value(v.st.Key(KeyLanguage)).S, v.platformLanguages, []string{"en", "ru"}))
 	}
 	rnd := fr.Renderer()
 	out := fr.Output()
@@ -280,6 +293,7 @@ func (v *View) layout(size mathx.Vec2) {
 	head := mathx.Rect{X: r.X + pad, Y: r.Y + pad, W: r.W - 2*pad, H: th.RowHeight}
 	ui.Text(i18n.T("settings.title", "Settings").In(v.ed.Language), mathx.Vec2{X: head.X, Y: ui.TextY(head)}, th.Text)
 	if widgets.SearchField(ui, ui.ID("filter"), mathx.Rect{X: head.X + head.W*.43, Y: head.Y, W: head.W * .57, H: head.H}, &v.search) {
+		v.ed.Cancel()
 		v.refresh()
 	}
 	tabs := mathx.Rect{X: head.X, Y: head.Y + head.H + th.Spacing*3, W: head.W, H: th.RowHeight}
@@ -306,11 +320,8 @@ func (v *View) tabs(ui *core.Context, r mathx.Rect) float32 {
 			x, y = r.X, y+r.H+4
 		}
 		on := c == v.cat
-		if widgets.ToggleButton(ui, core.IDSeq(ui.ID("tab"), i), mathx.Rect{X: x, Y: y, W: w, H: r.H}, label, &on) && c != v.cat {
-			v.cat = c
-			v.search = ""
-			v.ed.Cancel()
-			v.refresh()
+		if widgets.ToggleButton(ui, core.IDSeq(ui.ID("tab"), i), mathx.Rect{X: x, Y: y, W: w, H: r.H}, label, &on) && (c != v.cat || v.search != "") {
+			v.Select(c)
 		}
 		x += w + 4
 	}
@@ -329,17 +340,18 @@ func (v *View) list(ui *core.Context, r mathx.Rect) {
 	ui.PushCursor(core.Cursor{X: r.X, Y: r.Y - v.scroll, W: r.W - th.ScrollbarW, RowH: th.RowHeight, Pad: th.Padding, Space: th.Spacing + 2})
 	start := ui.Cursor().Y
 	value := v.draft.Value
+	searching := strings.TrimSpace(v.search) != ""
 	if len(v.keys) == 0 {
 		widgets.LabelDim(ui, i18n.T("editor.projectsettings.no_setting_matches", "No setting matches").In(v.ed.Language))
 	}
 	for _, k := range v.keys {
-		if v.search == "" && settingsui.Paired(v.st, k) {
+		if !searching && settingsui.Paired(v.st, k) {
 			continue
 		}
 		d := v.st.Desc(k)
 		ui.PushID(d.ID)
 		val := value(k)
-		if m := settingsui.Partner(v.st, k); m != 0 && v.search == "" {
+		if m := settingsui.Partner(v.st, k); m != 0 && !searching {
 			mv := value(m)
 			vc, mc := v.ed.Pair(ui, v.st, k, &val, m, &mv)
 			if vc {
@@ -351,7 +363,7 @@ func (v *View) list(ui *core.Context, r mathx.Rect) {
 		} else if v.ed.Field(ui, v.st, k, &val) {
 			v.set(k, val)
 		}
-		if v.search != "" {
+		if searching {
 			label := d.ID + " · " + v.st.Source(k).String() + " " + v.st.Format(k) + " · " + i18n.T("settings.defaults", "Defaults").In(v.ed.Language) + " " + v.st.FormatValue(k, d.Default)
 			if why := v.st.DisabledReason(k, v.ed.Language); why != "" {
 				label += " · " + why
@@ -447,6 +459,7 @@ func (v *View) DrawUI(ui *core.Context, size mathx.Vec2) {
 
 func (v *View) Select(cat string) {
 	v.cat = cat
+	v.search = ""
 	v.ed.Cancel()
 	v.refresh()
 }

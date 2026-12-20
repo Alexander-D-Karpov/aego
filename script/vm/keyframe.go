@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"slices"
 	"unsafe"
 
 	"aego/core/rewind"
@@ -36,13 +37,21 @@ func (s *State) Size() int {
 func (m *Machine) Capture(dst *State) {
 	h := &m.heap
 	dst.hostStrings, dst.hostNext = m.hostStrings, m.hostNext
+	if n := len(h.objs); n < len(dst.objs) {
+		clear(dst.objs[n:])
+	}
 	dst.objs = append(dst.objs[:0], h.objs...)
 	dst.elems, dst.lens, dst.caps = dst.elems[:0], dst.lens[:0], dst.caps[:0]
 	dst.sliceCount = h.sliceCount
-	// String-only heaps have no mutable slice payloads to detach. In particular, dead objects have nil elems because collection clears them before reuse.
+	// Lengths and capacities follow live slices in heap order, skipping strings and free slots.
 	if h.sliceCount != 0 {
+		dst.lens = slices.Grow(dst.lens, h.sliceCount)
+		dst.caps = slices.Grow(dst.caps, h.sliceCount)
 		for i := range dst.objs {
 			o := &dst.objs[i]
+			if !o.live || o.str {
+				continue
+			}
 			dst.lens = append(dst.lens, int32(len(o.elems)))
 			dst.caps = append(dst.caps, int32(cap(o.elems)))
 			dst.elems = append(dst.elems, o.elems...)
@@ -78,10 +87,15 @@ func (m *Machine) Restore(src *State) {
 	if src.sliceCount == 0 {
 		copy(objs, src.objs)
 	} else {
+		slot := 0
 		for i := range src.objs {
 			prev := objs[i].elems
 			objs[i] = src.objs[i]
-			ln, c := int(src.lens[i]), int(src.caps[i])
+			if !objs[i].live || objs[i].str {
+				continue
+			}
+			ln, c := int(src.lens[slot]), int(src.caps[slot])
+			slot++
 			if c > 0 {
 				e := prev
 				if cap(e) != c {

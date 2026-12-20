@@ -2,6 +2,7 @@ package settings
 
 import (
 	"bytes"
+	"slices"
 	"testing"
 
 	"aego/engine"
@@ -10,6 +11,43 @@ import (
 	"aego/format/locales"
 	"aego/schema"
 )
+
+func TestSettingsSearchChangesLanguageAndCategory(t *testing.T) {
+	st := es.New()
+	display, err := st.Register(es.Desc{ID: "display.uiScale", Title: "UI Scale", Owner: "display", Category: es.CategoryDisplay, Kind: schema.KindFloat64, Default: schema.Float64(1), Flags: es.User})
+	if err != nil {
+		t.Fatal(err)
+	}
+	audio, err := st.Register(es.Desc{ID: "audio.bus.music.volume", Title: "Music Volume", Owner: "audio", Category: es.CategoryAudio, Kind: schema.KindFloat64, Default: schema.Float64(1), Flags: es.User})
+	if err != nil {
+		t.Fatal(err)
+	}
+	st.Freeze()
+	v := NewView(st, engine.NewWorld("settings search"))
+	v.Select(es.CategoryDisplay)
+	check := func(keys ...es.Key) {
+		t.Helper()
+		if !slices.Equal(v.keys, keys) {
+			t.Fatalf("language %q, query %q, category %q: got %v, want %v", v.ed.Language, v.search, v.cat, v.keys, keys)
+		}
+	}
+	v.ed.Language = "en"
+	v.search = "audio.bus.music"
+	v.refresh()
+	check(audio)
+	v.Select(es.CategoryDisplay)
+	check(display)
+	v.search = "  "
+	v.refresh()
+	check(display)
+	v.search = "ГРОМКОСТЬ МУЗЫКИ"
+	v.refresh()
+	check()
+	v.setLanguage("ru")
+	check(audio)
+	v.setLanguage("en")
+	check()
+}
 
 func TestLanguageTagMigration(t *testing.T) {
 	m := New()

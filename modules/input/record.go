@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"aego/contracts/inputactions"
 	"aego/core/errs"
 	"aego/core/mathx"
 )
@@ -27,6 +28,7 @@ type frameSample struct {
 
 type Recording struct {
 	commandTrack
+	hasCommandTrack         bool
 	seats                   seatTrack
 	meta                    RecordMeta
 	start                   uint64
@@ -43,6 +45,7 @@ type Recording struct {
 type replay struct {
 	commandTrack
 	seats        seatTrack
+	legacyMenu   bool
 	live         *lobby
 	devices      [MaxPlayers]int8
 	assignments  [MaxPlayers]uint8
@@ -133,7 +136,7 @@ func (r *Recording) Encode() []byte {
 	header := legacyRecordHeader
 	if r.fixedTrack {
 		header = recordHeader
-		if len(r.commands) > 0 {
+		if r.hasCommandTrack || len(r.commands) > 0 {
 			header = commandHeader
 		}
 		if len(r.seats.frames) > 0 || len(r.seats.ticks) > 0 {
@@ -186,7 +189,7 @@ func DecodeRecording(data []byte) (*Recording, error) {
 		return nil, recErr("unsupported aeinput header")
 	}
 	v3 := v4 || strings.TrimSpace(lines[0]) == commandHeader
-	r := &Recording{fixedTrack: v3 || strings.TrimSpace(lines[0]) == recordHeader}
+	r := &Recording{hasCommandTrack: v3, fixedTrack: v3 || strings.TrimSpace(lines[0]) == recordHeader}
 	for i, l := range lines[1:] {
 		f := strings.Fields(l)
 		if len(f) == 0 {
@@ -323,7 +326,8 @@ func (s *Service) Replay(data []byte) (RecordMeta, error) {
 		l := *s.lobby
 		live = &l
 	}
-	s.play = &replay{live: live, devices: s.device, assignments: s.devs, seats: r.seats, commandTrack: r.commandTrack, fixedTrack: r.fixedTrack, fixedSamples: r.fixedSamples, samples: r.samples, start: s.frame}
+	_, explicitMenu := s.acts[inputactions.Menu.Name()]
+	s.play = &replay{legacyMenu: !r.hasCommandTrack && !explicitMenu, live: live, devices: s.device, assignments: s.devs, seats: r.seats, commandTrack: r.commandTrack, fixedTrack: r.fixedTrack, fixedSamples: r.fixedSamples, samples: r.samples, start: s.frame}
 	return r.meta, nil
 }
 
@@ -346,7 +350,7 @@ func (s *Service) StopReplay() {
 	s.play = nil
 }
 
-func (s *Service) replayFrame() {
+func (s *Service) replayFrame(router inputactions.Router) {
 	r := s.play
 	f := uint32(s.frame - r.start)
 	for r.next < len(r.samples) && r.samples[r.next].frame <= f {
@@ -355,5 +359,11 @@ func (s *Service) replayFrame() {
 		st.down, st.value = x.down, x.v
 		st.pressed, st.released = x.pressed, x.released
 		r.next++
+		// Old recordings store Pause before document routing. Only translate that edge, never live input or a command track.
+		if x.pressed && r.legacyMenu && s.cfg.Actions[int(x.slot)%len(s.cfg.Actions)].Name == "Pause" {
+			if m, ok := router.(inputactions.MenuToggle); ok && m.ToggleMenu(int(x.slot)/len(s.cfg.Actions)) {
+				st.pressed = false
+			}
+		}
 	}
 }

@@ -15,9 +15,10 @@ import (
 	"strings"
 	"syscall/js"
 
+	"aego/contracts/inputactions"
 	"aego/core/trace"
+	"aego/engine"
 	"aego/modules/audio"
-	"aego/modules/settings"
 	"aego/platform"
 	"aego/platform/input"
 	"aego/schema"
@@ -200,8 +201,12 @@ type contextLoser interface {
 func expose(p *Player) {
 	api := js.Global().Get("Object").New()
 	api.Set("menuOpen", js.FuncOf(func(js.Value, []js.Value) any {
-		v := settings.Of(p.Engine.MainWorld())
-		return v != nil && v.Opened()
+		world := p.Engine.MainWorld()
+		if v, ok := engine.ServiceOf[inputactions.SystemMenu](world, inputactions.SystemMenuID); ok && v.Opened() {
+			return true
+		}
+		router, ok := engine.ServiceOf[inputactions.ModalState](world, inputactions.RouterID)
+		return ok && router.ModalOpen()
 	}))
 	api.Set("frames", js.FuncOf(func(js.Value, []js.Value) any {
 		return float64(p.Engine.MainWorld().Time.Frame())

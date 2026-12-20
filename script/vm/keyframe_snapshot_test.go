@@ -93,6 +93,7 @@ func TestKeyframeAcrossStringAndSliceHeaps(t *testing.T) {
 	values := m.heap.newSlice(1, 0, 4)
 	obj := m.heap.get(values.A)
 	obj.elems = append(obj.elems, Int(3), Int(7))
+	m.NewString("between slices")
 	empty := m.heap.newSlice(1, 0, 0)
 	unused := m.heap.newSlice(1, 0, 3)
 	if m.heap.sliceCount != 3 {
@@ -100,6 +101,9 @@ func TestKeyframeAcrossStringAndSliceHeaps(t *testing.T) {
 	}
 	var withSlices State
 	m.Capture(&withSlices)
+	if len(withSlices.lens) != 3 || len(withSlices.caps) != 3 {
+		t.Fatal("stored slice metadata for unrelated heap objects")
+	}
 	slicesHash := snapshotHash(m)
 	obj.elems[0] = Int(99)
 	if !m.Collect(snapshotRoots{word, values, empty}) {

@@ -28,6 +28,8 @@ The last layer that has a value wins. A cutscene can lower the music with `Overr
 
 F10 in Play and in `aego run` opens it, or `settings.OpenView()` from a script; the game is paused while it is open. Apply sets every changed value at once: if one cannot be applied, none change. Window mode, monitor and resolution ask for confirmation and go back after 15 seconds without it.
 
+In the built-in screen, search across tabs by name, setting ID or a phrase from the translated help. Try `display.uiScale`. Each match shows the effective value, its source, the default and any reason the setting is unavailable. Selecting a tab clears the search and keeps pending changes. If you change the game language, the open search updates in that language.
+
 `display.renderScale` draws the game into an offscreen image of window size × scale and stretches it to the window in `aego run`; below 1 it trades sharpness for speed, above 1 it supersamples. The settings screen is drawn at full resolution over that image. The editor's Game View always renders at scale 1.
 
 ## Scripts

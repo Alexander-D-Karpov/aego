@@ -126,6 +126,8 @@ A save stores seat numbers, state, actor IDs, ownership and layout. During an in
 
 New `.aeinput` recordings store the action values, presses and releases seen by each fixed tick. A jump pressed on tick 50 replays on tick 50 even when the display runs at 30 or 144 FPS. The simulation must use the original fixed rate. Frame consumers, including menus, read a separate render-frame track. Existing `aeinput 1` recordings retain their original frame timing.
 
+When a project uses `Pause` as its menu shortcut, the document menu also responds to recorded `Pause` presses in `aeinput 1` and `aeinput 2`. Declaring `UIMenu` disables this fallback. Recordings with UI command tracks apply their recorded commands directly, so playback never interprets the same gesture twice.
+
 ## Actions from modules
 
 A module adds its own actions and contexts without importing the input module:

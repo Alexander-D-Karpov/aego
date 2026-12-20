@@ -94,6 +94,37 @@ func TestFieldCompositionCommitAndCancel(t *testing.T) {
 	}
 }
 
+func TestRewindEditHistoryIsolation(t *testing.T) {
+	h, k, s := controls(t, controlSource("textInput rect=[0,0,240,50] maxLength=40", "button"))
+	at := s.at(k, 1)
+	h.inputs[0].focus = at
+	idle := h.Capture(nil)
+	h.editInput(at, 0, false)
+	h.insertText(at, "first")
+	h.insertText(at, " second")
+	snap := h.Capture(nil)
+	if snap.Size() <= idle.Size() {
+		t.Fatal("edit history missing from snapshot budget")
+	}
+	for range 2 {
+		s.state[1].edit.undo[1].text = "changed"
+		s.state[1].edit.cursor = 0
+		h.Restore(snap)
+		h.AfterRestore()
+		w := &s.state[1]
+		if !w.editing || w.draft != "first second" || w.edit.cursor != 12 || w.edit.undo[1].text != "first" {
+			t.Fatal("live edit leaked into keyframe")
+		}
+	}
+	h.stopEdit(at, false)
+	snap = h.Capture(snap)
+	h.Restore(snap)
+	h.AfterRestore()
+	if s.state[1].edit != nil || snap.Size() != idle.Size() {
+		t.Fatal("reused key retained the closed edit")
+	}
+}
+
 func TestCaretPointerAndWord(t *testing.T) {
 	h, k, s := controls(t, controlSource("textInput rect=[0,0,240,50] maxLength=40 multiline=true"))
 	at := s.at(k, 1)

@@ -127,7 +127,7 @@ type editPoint struct {
 	cursor, anchor int
 }
 
-func (e *textEdit) clone() int {
+func (e textEdit) clone() (*textEdit, int) {
 	n := len(e.preview) + len(e.pre.Text)
 	e.undo = slices.Clone(e.undo)
 	e.redo = slices.Clone(e.redo)
@@ -136,7 +136,7 @@ func (e *textEdit) clone() int {
 			n += len(p.text) + 32
 		}
 	}
-	return n
+	return &e, n
 }
 
 func pushPoint(points []editPoint, w *widget) []editPoint {

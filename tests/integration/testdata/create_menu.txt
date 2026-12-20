@@ -14,6 +14,7 @@ Streaming Area 2D
 Nav Agent 2D
 Follow Camera
 Particle System
+UI Root
 3D/Empty
 3D/Camera
 3D/Cube

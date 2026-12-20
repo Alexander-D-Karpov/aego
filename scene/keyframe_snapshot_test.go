@@ -68,6 +68,45 @@ func TestSnapshotIndependentAcrossStoreGrowthAndReuse(t *testing.T) {
 	}
 }
 
+func TestSnapshotStoreIndexLifetime(t *testing.T) {
+	s := newScene(t)
+	a := s.Create(s.Root(), "a")
+	b := s.Create(s.Root(), "b")
+	Add[Health](s, a).Current = 1
+	Add[Health](s, b).Current = 2
+	s.Flush()
+	store := s.Store[Health]()
+	before := s.Capture(nil)
+	index := store.sparse.frozen
+	h, _ := Get[Health](s, b)
+	h.Current = 3
+	after := s.Capture(nil)
+	if index == nil || store.sparse.frozen != index {
+		t.Fatal("value-only edits rebuilt the index")
+	}
+	Remove[Health](s, a)
+	s.Flush()
+	moved := s.Capture(nil)
+	if store.sparse.frozen == index || len(index.nodes) != 2 || index.nodes[0] != a {
+		t.Fatal("swap removal changed a frozen index")
+	}
+	for _, tc := range []struct {
+		key      rewind.Key
+		position int32
+		value    float32
+	}{{after, 1, 3}, {moved, 0, 3}, {before, 1, 2}} {
+		s.Restore(tc.key)
+		h, ok := Get[Health](s, b)
+		if !ok || h.Current != tc.value || store.sparse.get(b.Index) != tc.position {
+			t.Fatal("restored index and live component data diverged")
+		}
+		s.Capture(nil)
+		if (store.sparse.frozen == index) != (tc.position == 1) {
+			t.Fatal("restore retained a stale dense order")
+		}
+	}
+}
+
 func TestSnapshotEmptyStoreAndSparseHistory(t *testing.T) {
 	s := newScene(t)
 	store := s.Store[Health]()

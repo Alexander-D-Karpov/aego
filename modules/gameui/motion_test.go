@@ -19,14 +19,18 @@ func TestPauseDialogReversal(t *testing.T) {
 	h.Listen(s.node, s.at(k, 2).key, TransitionEnd, AtTarget, func(*UIEvent) { end++ })
 	h.Listen(s.node, s.at(k, 2).key, TransitionCancel, AtTarget, func(*UIEvent) { cancel++ })
 	tm.SetScale(.25)
+	var modal inputactions.ModalState = h
+	if modal.ModalOpen() {
+		t.Fatal("inactive dialog hid gameplay input")
+	}
 	h.sendTest(inputactions.Menu)
 	w := &s.state[2]
-	if tm.PauseCount() != 1 || !w.active || w.closing {
+	if tm.PauseCount() != 1 || !w.active || w.closing || !modal.ModalOpen() {
 		t.Fatal("menu not opened")
 	}
 	h.present(.1, 0)
 	v := w.progress
-	if v <= 0 || v >= 1 || !h.dismiss(0) || !w.closing || w.progress != v {
+	if v <= 0 || v >= 1 || !h.dismiss(0) || !w.closing || w.progress != v || !modal.ModalOpen() {
 		t.Fatal(v, w.motion)
 	}
 	h.present(.05, 0)
@@ -48,7 +52,7 @@ func TestPauseDialogReversal(t *testing.T) {
 	}
 	tm.SetPaused(true)
 	h.SetReducedMotion(true)
-	if !h.dismiss(0) || tm.PauseCount() != 0 || !tm.Paused() || h.finished != 2 {
+	if !h.dismiss(0) || tm.PauseCount() != 0 || !tm.Paused() || h.finished != 2 || modal.ModalOpen() {
 		t.Fatal("manual pause lost")
 	}
 	tm.SetPaused(false)

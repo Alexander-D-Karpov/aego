@@ -93,8 +93,10 @@ func (c *Controller) snap(k *snapshot, frame int) {
 	k.frame, k.tick = frame, w.Time.Tick()
 	w.Time.Capture(&k.time)
 	k.rng = w.Random.State()
-	for len(k.keys) < len(c.kf) {
-		k.keys = append(k.keys, nil)
+	if len(k.keys) > len(c.kf) {
+		clear(k.keys[len(c.kf):])
+	} else {
+		k.keys = slices.Grow(k.keys, len(c.kf)-len(k.keys))
 	}
 	k.keys = k.keys[:len(c.kf)]
 	k.size = int(unsafe.Sizeof(*k))

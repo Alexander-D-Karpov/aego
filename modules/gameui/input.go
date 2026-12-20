@@ -162,43 +162,51 @@ func (h *Host) fold(player int) {
 	p.dropdown = target{}
 }
 
+func (h *Host) ToggleMenu(player int) bool {
+	if uint(player) >= uint(len(h.inputs)) {
+		return false
+	}
+	t := h.inputs[player].focus
+	if h.session != nil && player != h.session.SessionOwner() {
+		if m := h.modal(player); !m.slot.IsZero() {
+			if modal, ok := h.resolve(m); ok && modal.root.Player < 0 {
+				return true
+			}
+		}
+	}
+	if !h.modal(player).slot.IsZero() {
+		return h.dismiss(player)
+	}
+	for n := len(h.order) - 1; n >= 0; n-- {
+		key := h.order[n]
+		other, _ := h.arena.Get(key)
+		if other.scale <= 0 || !h.acceptOwner(player, other) || (h.session != nil && other.root.Player < 0 && player != h.session.SessionOwner()) {
+			continue
+		}
+		for j := range other.state {
+			e := &other.template.Items[j].Element
+			if e.Control.Menu && e.Kind == "dialog" && other.template.Items[j].Parent == 0 {
+				from := other.at(key, 0)
+				if t.slot == key {
+					from = t
+				}
+				return h.show(from, player, e.ID)
+			}
+			if e.Control.Menu && other.eligible(j, true) {
+				return h.show(other.at(key, j), player, e.Control.Target)
+			}
+		}
+	}
+	return false
+}
+
 func (h *Host) navigate(player int, cmd nav.Navigation, in *raw.State) bool {
+	if cmd == nav.Menu {
+		return h.ToggleMenu(player)
+	}
 	p := &h.inputs[player]
 	t := p.focus
 	s, ok := h.resolve(t)
-	if cmd == nav.Menu {
-		if h.session != nil && player != h.session.SessionOwner() {
-			if m := h.modal(player); !m.slot.IsZero() {
-				if modal, ok := h.resolve(m); ok && modal.root.Player < 0 {
-					return true
-				}
-			}
-		}
-		if !h.modal(player).slot.IsZero() {
-			return h.dismiss(player)
-		}
-		for n := len(h.order) - 1; n >= 0; n-- {
-			key := h.order[n]
-			other, _ := h.arena.Get(key)
-			if other.scale <= 0 || !h.acceptOwner(player, other) || (h.session != nil && other.root.Player < 0 && player != h.session.SessionOwner()) {
-				continue
-			}
-			for j := range other.state {
-				e := &other.template.Items[j].Element
-				if e.Control.Menu && e.Kind == "dialog" && other.template.Items[j].Parent == 0 {
-					from := other.at(key, 0)
-					if t.slot == key {
-						from = t
-					}
-					return h.show(from, player, e.ID)
-				}
-				if e.Control.Menu && other.eligible(j, true) {
-					return h.show(other.at(key, j), player, e.Control.Target)
-				}
-			}
-		}
-		return false
-	}
 	if cmd == nav.Cancel {
 		if h.session != nil && player != h.session.SessionOwner() {
 			if modal, ok := h.resolve(h.modal(player)); ok && modal.root.Player < 0 {
