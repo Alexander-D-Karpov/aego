@@ -25,9 +25,9 @@ import (
 	"aego/format/matroska"
 	"aego/modules/audio"
 	"aego/platform"
+	"aego/render/recording"
 	"aego/render/rt"
 	"aego/render/view"
-	"aego/runtime/recording"
 	"aego/ui/core"
 	"aego/ui/widgets"
 )

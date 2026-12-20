@@ -93,7 +93,7 @@ func TestFrameFolderAndMovie(t *testing.T) {
 	if table[p.Frames()][2] != strconv.FormatInt(p.DurationNS(), 10) {
 		t.Fatal("wrong cut")
 	}
-	dec, err := wav.Open(open(t, filepath.Join(seq, "audio.wav")))
+	dec, err := wav.Open(open(t, filepath.Join(seq, "soundtrack.wav")))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,7 +138,7 @@ func TestFrameFolderAndMovie(t *testing.T) {
 	if err = ExportFrames(t.Context(), silent, makePlan(t, false), bars{}, nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = os.Stat(filepath.Join(silent, "audio.wav")); !errors.Is(err, os.ErrNotExist) {
+	if _, err = os.Stat(filepath.Join(silent, "soundtrack.wav")); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal(err)
 	}
 }

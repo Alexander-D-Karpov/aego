@@ -12,9 +12,8 @@ import (
 	"image/png"
 	"io"
 	"os"
-	"time"
-
 	"strconv"
+	"time"
 
 	"aego/audio/codec/wav"
 	"aego/format/capture"
@@ -66,7 +65,7 @@ func writeFrames(ctx context.Context, dir *os.Root, p capture.Plan, src capture.
 	}
 	var sound *os.File
 	if f := p.Config().Format; f.Channels > 0 {
-		sound, err = dir.Create("audio.wav")
+		sound, err = dir.Create("soundtrack.wav")
 		if err != nil {
 			return err
 		}
