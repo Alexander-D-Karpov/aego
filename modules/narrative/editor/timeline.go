@@ -42,6 +42,7 @@ func registerSequence(r *ext.Registry, audio *audition) error {
 	session := &shotPreview{ed: ed}
 	ed.SequencePreview = session.current
 	r.Tick(session.tick)
+	registerTakes(r, ed)
 	title := i18n.Tr("editor.sequence.new", "Cinematic sequence (.aesequence)…")
 	create := func(dir string) error {
 		docs, pl := ed.Docs, ed.Pipeline
@@ -100,6 +101,7 @@ type lane struct {
 }
 
 type timeline struct {
+	takes   takeControls
 	curve   *keyGraph
 	preview *shotPreview
 	audio   *audition

@@ -46,7 +46,14 @@ type previewProperty struct {
 }
 
 func (v *timeline) installActions() {
-	v.doc.Binding.Close = func() { v.preview.close(v); v.stopSound(); v.playing = false; v.drag = nil; v.copies = nil }
+	v.doc.Binding.Close = func() {
+		v.takes.close(v)
+		v.preview.close(v)
+		v.stopSound()
+		v.playing = false
+		v.drag = nil
+		v.copies = nil
+	}
 	remove := func() error { return v.editClips(clipGesture{rev: v.rev, kind: "delete"}) }
 	v.doc.Binding.Actions = map[document.EditAction]func() error{
 		document.ActionCopy:   func() error { v.copySelection(); return nil },

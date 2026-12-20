@@ -26,6 +26,7 @@ type inspectorProbe struct {
 }
 
 func installProbe(ed *context.Editor, views map[*document.AssetDocument]*screenView) {
+	installSequenceLayers(ed)
 	ed.GameProbe = func(w *engine.World) context.GameProbe {
 		host := gameui.Of(w)
 		if host == nil {

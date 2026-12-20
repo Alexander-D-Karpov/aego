@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"image/draw"
 	"io"
 	"math"
 
@@ -43,7 +44,7 @@ type takeStream struct {
 	gain              float32
 	pcm               []float32
 	raw               []int16
-	picture           image.Image
+	picture           *image.RGBA
 	index             int
 }
 
@@ -170,7 +171,7 @@ func (s *takeStream) moviePosition(at media.Tick) (int64, error) {
 	return s.movie.In + ns, nil
 }
 
-func (m *takeMedia) picture(ctx context.Context, v sequence.Sample) (image.Image, error) {
+func (m *takeMedia) picture(ctx context.Context, v sequence.Sample) (*image.RGBA, error) {
 	s := m.sources[v.Asset]
 	if s == nil || s.source == nil {
 		return nil, fmt.Errorf("sequence: missing movie for %s", v.Clip)
@@ -191,7 +192,9 @@ func (m *takeMedia) picture(ctx context.Context, v sequence.Sample) (image.Image
 		if err != nil {
 			return nil, err
 		}
-		s.picture, s.index = img, i
+		pixels := image.NewRGBA(img.Bounds())
+		draw.Draw(pixels, pixels.Rect, img, img.Bounds().Min, draw.Src)
+		s.picture, s.index = pixels, i
 	}
 	return s.picture, nil
 }

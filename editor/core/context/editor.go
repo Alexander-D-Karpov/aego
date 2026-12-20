@@ -170,7 +170,29 @@ type GameProbe interface {
 	Draw(*core.Context, mathx.Rect)
 	Close()
 }
+
+// SequenceLayers renders into a private scene with no world input or profile services.
+type SequenceLayers interface {
+	Media(ids.AssetID) ids.AssetID
+	Draw(images []SequenceImage, captions []string, elapsed float32) error
+	Close()
+}
+
+type SequenceImage struct {
+	Root    scene.NodeHandle
+	Element string
+	Frame   *image.RGBA
+	Weight  float32
+}
+
+type SequenceCapture interface {
+	FrameFinished()
+	Close()
+}
+
 type Editor struct {
+	SequenceLayers  func(*engine.World, *scene.Scene, string, bool) (SequenceLayers, error)
+	SequenceCapture SequenceCapture
 	GameProbe       func(*engine.World) GameProbe
 	ScenePreviews   []func(*frame.Runner)
 	CameraPreview   func() *scene.Scene

@@ -127,6 +127,10 @@ func TestTakeMediaSampleClock(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	same, err := m.picture(ctx, sequence.Sample{Asset: vid, Source: 1})
+	if err != nil || same != still {
+		t.Fatal("decoder replaced the current frame", err)
+	}
 	if red, _, blue, _ := still.At(0, 0).RGBA(); red < 50000 || blue > 10000 {
 		t.Fatal("untrimmed frame")
 	}

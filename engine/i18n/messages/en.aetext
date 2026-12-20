@@ -7507,11 +7507,26 @@ messages version=1 lang=en {
   msg "editor.profiler.zone_dur_pct_of_the" {
     text="{zone}\n{dur}   {pct}% of the frame"
   }
+  msg "editor.record.abort" {
+    text="Cancel"
+  }
+  msg "editor.record.absolute" {
+    text="Choose an absolute output path."
+  }
   msg "editor.record.actual" {
     text="Original size"
   }
+  msg "editor.record.all_views" {
+    text="All active views"
+  }
   msg "editor.record.audio" {
     text="Audio"
+  }
+  msg "editor.record.bad_node" {
+    text="Choose a compatible node in the current scene."
+  }
+  msg "editor.record.bind" {
+    text="Node path"
   }
   msg "editor.record.cancel" {
     text="Discard the recording"
@@ -7519,14 +7534,35 @@ messages version=1 lang=en {
   msg "editor.record.captions" {
     text="Captions"
   }
+  msg "editor.record.choice" {
+    text="Choice"
+  }
   msg "editor.record.counts" {
     text="{frames} frames · {lost} dropped · queue {queue}"
+  }
+  msg "editor.record.export" {
+    text="Export range"
+  }
+  msg "editor.record.flag" {
+    text="Enable node · /path or !/path"
   }
   msg "editor.record.folder" {
     text="Choose the folder for new captures"
   }
+  msg "editor.record.format" {
+    text="File format"
+  }
   msg "editor.record.fps" {
     text="Change the picture rate"
+  }
+  msg "editor.record.include" {
+    text="Include"
+  }
+  msg "editor.record.initial" {
+    text="Initial value"
+  }
+  msg "editor.record.language" {
+    text="Language"
   }
   msg "editor.record.limit" {
     text="Change the recording limit in minutes and seconds"
@@ -7537,8 +7573,14 @@ messages version=1 lang=en {
   msg "editor.record.no_picker" {
     text="Folder selection is unavailable on this platform."
   }
+  msg "editor.record.omit" {
+    text="Exclude"
+  }
   msg "editor.record.open" {
     text="Open the last saved capture"
+  }
+  msg "editor.record.output" {
+    text="Output folder"
   }
   msg "editor.record.pause" {
     text="Pause both tracks while the game continues"
@@ -7546,14 +7588,32 @@ messages version=1 lang=en {
   msg "editor.record.paused" {
     text="Paused"
   }
+  msg "editor.record.pick" {
+    text="Choose…"
+  }
+  msg "editor.record.request" {
+    text="Prepared request"
+  }
+  msg "editor.record.resolution" {
+    text="Width × height"
+  }
+  msg "editor.record.result" {
+    text="Open result"
+  }
   msg "editor.record.resume" {
     text="Resume recording"
   }
   msg "editor.record.saving" {
     text="Saving…"
   }
+  msg "editor.record.shots" {
+    text="Sequence shots"
+  }
   msg "editor.record.size" {
     text="Cycle output sizes. Resizing the view adds bars to preserve the aspect ratio."
+  }
+  msg "editor.record.source" {
+    text="Camera output"
   }
   msg "editor.record.start" {
     text="Record a Matroska movie"
@@ -7563,6 +7623,9 @@ messages version=1 lang=en {
   }
   msg "editor.record.stop" {
     text="Stop and save the recording"
+  }
+  msg "editor.record.take_hint" {
+    text="Select a route and bind scene nodes. Blank initial values stay unset. Leave the folder blank to use .aego/captures."
   }
   msg "editor.record.title" {
     text="Game recording"

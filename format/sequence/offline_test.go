@@ -77,3 +77,17 @@ func TestRehearsalAirlock(t *testing.T) {
 		t.Fatal("receipt injected")
 	}
 }
+
+func TestTakeInputsFollowAuthoredRoute(t *testing.T) {
+	p := airlock(t)
+	in := p.TakeInputs()
+	if len(in.Choices) != 1 || in.Choices[0].ID != "question" || !slices.Equal(in.Choices[0].Options, []string{"open", "seal"}) ||
+		!slices.Equal(in.Requests, []string{"enter"}) || !slices.Equal(in.Flags, []string{"unlocked", "gateOpen", "inYard"}) ||
+		!slices.Equal(in.Globals, []string{"unlocked", "gateOpen", "coins", "rewardCount", "status"}) {
+		t.Fatalf("unexpected offline controls %+v", in)
+	}
+	in.Choices[0].Options[0] = "oops"
+	if p.TakeInputs().Choices[0].Options[0] != "open" {
+		t.Fatal("prompt mutated linked choices")
+	}
+}

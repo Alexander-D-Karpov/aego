@@ -17,6 +17,41 @@ type Route struct {
 	Ready   map[string]bool
 }
 
+// TakeInputs enumerates only the inputs needed to rehearse the linked score, including nested clips.
+type TakeInputs struct {
+	Choices  []Decision
+	Requests []string
+	Globals  []string
+	Flags    []string
+}
+
+func (p *Program) TakeInputs() TakeInputs {
+	var fields TakeInputs
+	seen := make(map[string]bool)
+	add := func(name string) {
+		if name != "" && !seen[name] {
+			seen[name] = true
+			fields.Globals = append(fields.Globals, name)
+		}
+	}
+	for _, e := range p.events() {
+		add(e.When)
+		switch e.Kind {
+		case "choice":
+			fields.Choices = append(fields.Choices, Decision{e.ID, e.Target, e.At, slices.Clone(e.Choices)})
+		case "request":
+			fields.Requests = append(fields.Requests, e.ID)
+		case "add":
+			add(e.Target)
+		case "set":
+			if e.Value.Kind == aetext.VBool && !slices.Contains(fields.Flags, e.Target) {
+				fields.Flags = append(fields.Flags, e.Target)
+			}
+		}
+	}
+	return fields
+}
+
 type Decision struct {
 	ID, Target string
 	At         media.Tick

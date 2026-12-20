@@ -1245,6 +1245,9 @@ func (a *App) PaceFrame() {
 }
 
 func (a *App) Shutdown() {
+	if c := a.ctx.SequenceCapture; c != nil {
+		c.Close()
+	}
 	a.closeRecording()
 	if a.remoteArt != nil {
 		a.remoteArt.StopServer()

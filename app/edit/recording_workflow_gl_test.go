@@ -19,34 +19,17 @@ import (
 	"aego/engine/i18n"
 	"aego/format/matroska"
 	"aego/modules/gameui"
+	"aego/platform/input"
+	"aego/platform/sdl"
 	"aego/project"
 )
 
 func TestGameRecordingNative(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	dir := t.TempDir()
-	for _, name := range []string{"assets", "scripts", "scenes"} {
-		if err := os.CopyFS(filepath.Join(dir, name), os.DirFS(filepath.Join("../../examples/last-signal", name))); err != nil {
-			t.Fatal(err)
-		}
-	}
-	data, err := os.ReadFile("../../examples/last-signal/project.aego")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err = os.WriteFile(filepath.Join(dir, "project.aego"), data, 0644); err != nil {
-		t.Fatal(err)
-	}
-	p, err := project.Load(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	s, dir := openRecordingProject(t)
 	const level = "scenes/main.aescene"
-	s, err := Open(p, Config{Hidden: true, NoWatch: true, Width: 1440, Height: 860, Logger: log.Nop(), OpenPath: level})
-	if err != nil {
-		t.Fatal(err)
-	}
+	var err error
 	defer s.Close()
 
 	step := func() {
@@ -208,7 +191,7 @@ func TestGameRecordingNative(t *testing.T) {
 		step()
 	}
 	button(2)
-	data = latest("mkv", 1)
+	data := latest("mkv", 1)
 	movie, err := matroska.Open(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
 		t.Fatal(err)
@@ -222,4 +205,224 @@ func TestGameRecordingNative(t *testing.T) {
 		}
 	}
 	t.Logf("%+v, %d frames, %d PCM pairs", movie.Format(), movie.Frames(), movie.Samples())
+}
+
+func openRecordingProject(t *testing.T) (*Session, string) {
+	t.Helper()
+	dir := t.TempDir()
+	for _, name := range []string{"assets", "scripts", "scenes"} {
+		if err := os.CopyFS(filepath.Join(dir, name), os.DirFS(filepath.Join("../../examples/last-signal", name))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	data, err := os.ReadFile("../../examples/last-signal/project.aego")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(dir, "project.aego"), data, 0644); err != nil {
+		t.Fatal(err)
+	}
+	p, err := project.Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const level = "scenes/main.aescene"
+	s, err := Open(p, Config{Hidden: true, NoWatch: true, Width: 1440, Height: 860, Logger: log.Nop(), OpenPath: level})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return s, dir
+}
+
+func TestSequenceRecordingNative(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	s, dir := openRecordingProject(t)
+	defer s.Close()
+	step := func() { t.Helper(); interopStep(t, s) }
+	for range 4 {
+		step()
+	}
+	ed := s.App.Context()
+	before := bytes.Clone(ed.Doc().PreviewBytes())
+	id, ok := s.Pipeline.Lookup("assets/airlock.aesequence")
+	if !ok {
+		t.Fatal("missing timeline")
+	}
+	tab, err := ed.OpenAsset(id)
+	if err != nil || tab.Source == nil {
+		t.Fatal(err)
+	}
+	for range 4 {
+		step()
+	}
+	screen := mathx.Rect{W: ed.UI.Size().X, H: ed.UI.Size().Y}
+	out := os.Getenv("AEGO_SCREEN_SHOTS")
+	shot := func(name string) {
+		t.Helper()
+		if out == "" {
+			return
+		}
+		if err = os.MkdirAll(out, 0755); err != nil {
+			t.Fatal(err)
+		}
+		var picture *image.RGBA
+		s.Engine.CaptureFrame(func(img *image.RGBA, e error) { picture, err = img, e })
+		step()
+		if err != nil || picture == nil {
+			t.Fatal(err)
+		}
+		f, e := os.Create(filepath.Join(out, name+".png"))
+		if e != nil {
+			t.Fatal(e)
+		}
+		defer f.Close()
+		if e = png.Encode(f, picture); e != nil {
+			t.Fatal(e)
+		}
+	}
+	click := func(label string) {
+		t.Helper()
+		for _, item := range s.App.UIList().TestDrawnItems(screen, ed.UI.Font(), label, 0, 0) {
+			p := item.Bounds.Center()
+			if item.Text == label && item.Clip.Contains(p) {
+				interopClick(t, s, p.X, p.Y)
+				step()
+				return
+			}
+		}
+		shot("missing")
+		t.Fatalf("missing %q", label)
+	}
+	key := func(k input.Scancode) { t.Helper(); interopKey(t, s, k, false) }
+	edit := func(value string) {
+		t.Helper()
+		interopKey(t, s, input.KeyA, true)
+		if !sdl.TestTextInput(value) {
+			t.Fatal("no text input")
+		}
+		step()
+	}
+	click(i18n.Tr("editor.record.export", "Export range"))
+	shot("range")
+	if !ed.UI.ModalActive() {
+		t.Fatal("range form did not open")
+	}
+	edit("480x270")
+	key(input.KeyTab)
+	edit("4")
+	for range 7 {
+		key(input.KeyTab)
+	}
+	for _, path := range []string{"/Airlock/Handle", "/Airlock/Operator", "/Airlock", "/Receiver"} {
+		edit(path)
+		key(input.KeyTab)
+	}
+	key(input.KeyEnter)
+	step()
+	if ed.SequenceCapture != nil || ed.UI.ModalActive() {
+		t.Fatal("accepted missing choice")
+	}
+	if _, err := os.Stat(filepath.Join(dir, capture.Dir)); !os.IsNotExist(err) {
+		t.Fatal("missing choice created output", err)
+	}
+	click(i18n.Tr("editor.record.export", "Export range"))
+	for range 12 {
+		key(input.KeyTab)
+	}
+	key(input.KeyDown)
+	key(input.KeyTab)
+	key(input.KeyDown)
+	shot("route")
+	key(input.KeyTab)
+	key(input.KeyTab)
+	key(input.KeyTab)
+	edit("7")
+	key(input.KeyTab)
+	edit("0")
+	for range 3 {
+		key(input.KeyTab)
+	}
+	edit("!/Airlock/Door")
+	shot("facts")
+	key(input.KeyEnter)
+	if ed.SequenceCapture == nil {
+		shot("start-failed")
+		t.Fatal("export did not start")
+	}
+	deadline := time.Now().Add(45 * time.Second)
+	for ed.SequenceCapture != nil {
+		if time.Now().After(deadline) {
+			t.Fatal("export never completed")
+		}
+		step()
+	}
+	step()
+	if !bytes.Equal(before, ed.Doc().PreviewBytes()) || tab.Dirty() || ed.Docs.InPlay() {
+		t.Fatal("render mutated source or started Play")
+	}
+	paths, err := filepath.Glob(filepath.Join(dir, capture.Dir, "sequence-*.mkv"))
+	if err != nil || len(paths) != 1 {
+		shot("render-failed")
+		t.Fatal(paths, err)
+	}
+	data, err := os.ReadFile(paths[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out != "" {
+		if err = os.WriteFile(filepath.Join(out, "airlock.mkv"), data, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	movie, err := matroska.Open(bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if movie.Frames() != 32 || movie.Samples() != 384000 || movie.Format() != (matroska.Format{Width: 480, Height: 270, Rate: 48000, Channels: 2}) {
+		t.Fatal(movie.Frames(), movie.Samples(), movie.Format())
+	}
+	pcm := make([]int16, 2*48000)
+	if _, err = movie.ReadPCM(pcm, 3*48000); err != nil {
+		t.Fatal(err)
+	}
+	var peak int16
+	for _, v := range pcm {
+		peak = max(peak, v)
+	}
+	if peak < 16 {
+		t.Fatal("silent archive")
+	}
+	frame := func(i int) image.Image {
+		t.Helper()
+		img, err := movie.Decode(i)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return img
+	}
+	start, middle, archive, end := frame(0), frame(6), frame(13), frame(31)
+	green := func(img image.Image, x, y int) int { _, g, _, _ := img.At(x, y).RGBA(); return int(g >> 8) }
+	if green(start, 300, 132) > 155 || green(end, 300, 132) < 180 || green(start, 224, 121) < 120 || green(middle, 224, 121) > 100 || green(start, 245, 133) > 100 || green(middle, 245, 133) < 120 {
+		t.Fatal("missing camera cut, lever movement or open door")
+	}
+	if green(archive, 302, 68) < 165 || green(end, 302, 68) > 155 {
+		t.Fatal("movie absent or retained after the clip")
+	}
+	white := func(img image.Image) int {
+		count := 0
+		for y := 201; y < 269; y++ {
+			for x := 0; x < 480; x++ {
+				if green(img, x, y) > 188 {
+					count++
+				}
+			}
+		}
+		return count
+	}
+	if white(archive) < 180 || white(start) > 12 || white(end) > 12 {
+		t.Fatal("captions outside their cue or missing")
+	}
+	t.Logf("%d pictures, %d PCM pairs, peak %d", movie.Frames(), movie.Samples(), peak)
 }

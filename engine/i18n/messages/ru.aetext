@@ -1497,6 +1497,69 @@ messages version=1 lang=ru {
   msg "editor.record.whole" {
     text="Все камеры"
   }
+  msg "editor.record.abort" {
+    text="Отмена"
+  }
+  msg "editor.record.export" {
+    text="Экспорт диапазона"
+  }
+  msg "editor.record.result" {
+    text="Открыть результат"
+  }
+  msg "editor.record.take_hint" {
+    text="Выберите маршрут и привяжите узлы сцены. Пустое начальное значение останется неопределённым. Если не указать папку, файлы попадут в .aego/captures."
+  }
+  msg "editor.record.resolution" {
+    text="Ширина × высота"
+  }
+  msg "editor.record.format" {
+    text="Формат файла"
+  }
+  msg "editor.record.include" {
+    text="Включить"
+  }
+  msg "editor.record.omit" {
+    text="Исключить"
+  }
+  msg "editor.record.language" {
+    text="Язык"
+  }
+  msg "editor.record.output" {
+    text="Папка вывода"
+  }
+  msg "editor.record.bind" {
+    text="Путь к узлу"
+  }
+  msg "editor.record.pick" {
+    text="Выберите…"
+  }
+  msg "editor.record.choice" {
+    text="Выбор"
+  }
+  msg "editor.record.request" {
+    text="Подготовленный запрос"
+  }
+  msg "editor.record.initial" {
+    text="Начальное значение"
+  }
+  msg "editor.record.absolute" {
+    text="Укажите абсолютный путь к папке вывода."
+  }
+  msg "editor.record.bad_node" {
+    text="Выберите совместимый узел текущей сцены."
+  }
+  msg "editor.record.flag" {
+    text="Включить узел · /путь или !/путь"
+  }
+  msg "editor.record.source" {
+    text="Вывод камер"
+  }
+  msg "editor.record.shots" {
+    text="Кадры последовательности"
+  }
+  msg "editor.record.all_views" {
+    text="Все активные камеры"
+  }
   msg "editor.remoteart.title" { text="Remote Art Studio" }
   msg "editor.remoteart.connections" { text="Сервер и устройства" }
   msg "editor.command.art.new_blank" { text="Новый пустой рисунок" }

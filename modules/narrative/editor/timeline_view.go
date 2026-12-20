@@ -154,6 +154,7 @@ func (v *timeline) toolbar(col *column) {
 }
 
 func (v *timeline) readout(ui *core.Context, r mathx.Rect) {
+	r = v.takes.draw(v, ui, r)
 	rate := v.program.Rate()
 	frame, _ := rate.Nearest(v.cursor)
 	status := fmt.Sprintf("#%d   %d   ·   %s – %s", frame, v.cursor, stamp(v.from), stamp(v.to))
