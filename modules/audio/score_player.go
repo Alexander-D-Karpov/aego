@@ -10,12 +10,15 @@ import (
 	"aego/core/ids"
 	"aego/data"
 	"aego/engine"
+	"aego/scene"
 )
 
 var errScoreBudget = errors.New("audio: no room for the whole music transition")
 var errScoreLocked = errors.New("audio: a higher priority transition is pending")
 
 type scorePlayer struct {
+	layer          SnapshotHandle
+	resumeID       ids.AssetID
 	resumeNext     string
 	resumePriority int
 	id             ids.AssetID
@@ -35,6 +38,8 @@ type scorePart struct {
 }
 
 type scorePlan struct {
+	id           ids.AssetID
+	score        *MusicScore
 	part         scorePart
 	rule         MusicTransition
 	at, deadline uint64
@@ -55,7 +60,28 @@ func (p *scorePlan) release() {
 		}
 	}
 }
-func (p *scorePlayer) release() { p.pending.release() }
+func (p *scorePlayer) release() {
+	p.pending.release()
+	p.layer.Release()
+}
+
+func (p *scorePlayer) switchMix(m *Module, next SectionMix) {
+	if p.current != nil && p.current.section.Snapshot == next && p.layer.Active() {
+		return
+	}
+	p.layer.Release()
+	p.layer = SnapshotHandle{}
+	if next == MixInherit {
+		return
+	}
+	preset, _ := SnapshotPreset(sectionMixes[next])
+	handle, err := m.applyMix(nil, scene.NodeHandle{}, preset, 0, 1)
+	if err != nil {
+		p.message = err.Error()
+		return
+	}
+	p.layer = handle
+}
 
 func scaleFrames(n uint64, from, to int) uint64 {
 	return (n*uint64(to) + uint64(from)/2) / uint64(from)
@@ -101,8 +127,20 @@ func (p *scorePart) boundary(score *MusicScore, when string, now uint64, rate in
 
 // PlayScore accepts the request after validation. Buffered streams become audible as one group.
 func (s *Service) PlayScore(id ids.AssetID, section string, priority int) error {
-	if s.score != nil && s.score.id == id {
-		return s.changeSection(section, priority)
+	s.updateScore()
+	if p := s.score; p != nil {
+		if n := p.pending; n != nil {
+			if n.id == id && (n.rule.To == section || section == "" && n.rule.To == n.score.Entry) {
+				n.priority = max(n.priority, priority)
+				return nil
+			}
+			if n.priority > priority {
+				return errScoreLocked
+			}
+		}
+		if p.id == id {
+			return s.changeSection(section, priority)
+		}
 	}
 	l, err := s.library()
 	if err != nil {
@@ -140,13 +178,31 @@ func (s *Service) beginScore(id ids.AssetID, score *MusicScore, section string, 
 	if err := p.prepare(s, MusicTransition{To: section, Boundary: "now", Curve: "cut"}, priority, saved); err != nil {
 		return err
 	}
-	if s.score != nil {
-		s.StopMusic(0)
+	n := p.pending
+	if old := s.score; old != nil {
+		cancelPriority := priority
+		if saved != nil && old.pending != nil {
+			cancelPriority = old.pending.priority
+		}
+		if err := s.CancelSection(cancelPriority); err != nil {
+			n.release()
+			return err
+		}
+		if old.current != nil {
+			// Keep the current score and mix until all replacement streams have buffered.
+			old.pending = n
+			old.message, old.resumeNext = "", ""
+			p = old
+		} else {
+			old.release()
+		}
 	}
 	s.score = p
 	s.updateScore()
-	if p.current == nil && p.pending == nil {
-		s.score = nil
+	if p.pending == nil && p.current != &n.part {
+		if p.current == nil {
+			s.score = nil
+		}
 		return errScoreBudget
 	}
 	return nil
@@ -162,7 +218,7 @@ func (s *Service) changeSection(target string, priority int) error {
 		target = p.score.Entry
 	}
 	if n := p.pending; n != nil {
-		if n.rule.To == target {
+		if n.id == p.id && n.rule.To == target {
 			n.priority = max(n.priority, priority)
 			return nil
 		}
@@ -238,7 +294,7 @@ func (p *scorePlayer) prepare(s *Service, rule MusicTransition, priority int, sa
 	if target.ID == "" {
 		return fmt.Errorf("audio: unknown section %q", rule.To)
 	}
-	n := &scorePlan{rule: rule, priority: priority, deadline: now + uint64(rate)*8, at: now}
+	n := &scorePlan{id: p.id, score: p.score, rule: rule, priority: priority, deadline: now + uint64(rate)*8, at: now}
 	defer func() {
 		if err != nil {
 			n.release()
@@ -363,7 +419,7 @@ func (s *Service) updateScore() {
 	if p != nil && p.current != nil && p.pending == nil && p.resumeNext != "" && !s.replaying() && !s.all {
 		next := p.resumeNext
 		p.resumeNext = ""
-		if err := s.changeSection(next, p.resumePriority); err != nil {
+		if err := s.PlayScore(p.resumeID, next, p.resumePriority); err != nil {
 			p.message = err.Error()
 		}
 	}
@@ -427,6 +483,8 @@ func (s *Service) updateScore() {
 		n.submitted = true
 	}
 	if now >= n.at {
+		p.switchMix(s.m, n.part.section.Snapshot)
+		p.id, p.score = n.id, n.score
 		p.current = &n.part
 		p.pending = nil
 		s.music = p.current.ids[0]

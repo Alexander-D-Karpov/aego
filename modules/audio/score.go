@@ -16,16 +16,28 @@ import (
 const NameScore = ID + ".MusicScore"
 const maxStems = 16
 
+type SectionMix uint8
+
+const (
+	MixInherit SectionMix = iota
+	MixConversation
+	MixRoom
+	MixPause
+)
+
+var sectionMixes = []string{"inherit", "conversation", "room", "pause"}
+
 // Section IDs are unique across themes. All authored positions count source frames per channel.
 type MusicSection struct {
-	ID       string  `aego:"id"`
-	Theme    string  `aego:"theme"`
-	MilliBPM int32   `aego:"milliBPM"`
-	Beats    int32   `aego:"beats"`
-	Unit     int32   `aego:"unit"`
-	First    int64   `aego:"first"`
-	Intro    ClipRef `aego:"intro"`
-	Outro    ClipRef `aego:"outro"`
+	ID       string     `aego:"id"`
+	Theme    string     `aego:"theme"`
+	Snapshot SectionMix `aego:"snapshot"`
+	MilliBPM int32      `aego:"milliBPM"`
+	Beats    int32      `aego:"beats"`
+	Unit     int32      `aego:"unit"`
+	First    int64      `aego:"first"`
+	Intro    ClipRef    `aego:"intro"`
+	Outro    ClipRef    `aego:"outro"`
 }
 
 type MusicStem struct {
@@ -66,7 +78,8 @@ func DefaultScore() MusicScore {
 
 func registerScore(r *module.Registry) error {
 	if err := errors.Join(
-		module.Struct[MusicSection](r, schema.Name(ID+".MusicSection"), schema.FieldDoc("milliBPM", "Tempo in thousandths of a denominator note per minute."), schema.FieldDoc("first", "Source frame of the first downbeat, excluding the intro.")),
+		module.Enum[SectionMix](r, ID+".SectionMix", enumOf(sectionMixes)...),
+		module.Struct[MusicSection](r, schema.Name(ID+".MusicSection"), schema.FieldDoc("snapshot", "Mixer preset held while this section plays. Inherit releases the previous section preset."), schema.FieldDoc("milliBPM", "Tempo in thousandths of a denominator note per minute."), schema.FieldDoc("first", "Source frame of the first downbeat, excluding the intro.")),
 		module.Struct[MusicStem](r, schema.Name(ID+".MusicStem"), schema.ChoicesFrom("output", RoutingID, "buses")),
 		module.Struct[MusicMarker](r, schema.Name(ID+".MusicMarker")),
 		module.Struct[MusicTransition](r, schema.Name(ID+".MusicTransition"), schema.FieldDoc("boundary", "now, beat, bar, outro or the name of a marker."), schema.FieldDoc("curve", "cut, fade or crossfade. Crossfade uses equal power.")),
@@ -124,6 +137,17 @@ func (m *MusicScore) Check(read func(ids.AssetID) (*asset.AudioArtifact, error),
 	for _, x := range m.Sections {
 		if _, ok := x.grid(48000, 0).Next(0, false); !ok || !scoreKey(x.ID) || sections[x.ID] || x.First < 0 || len(x.Theme) > 96 {
 			return fmt.Errorf("audio: invalid section ID, tempo or meter in %q", x.ID)
+		}
+		if int(x.Snapshot) >= len(sectionMixes) {
+			return fmt.Errorf("audio: invalid snapshot in section %q", x.ID)
+		}
+		if output != nil && x.Snapshot != MixInherit {
+			preset, _ := SnapshotPreset(sectionMixes[x.Snapshot])
+			for _, level := range preset.Levels {
+				if !output(level.Bus) {
+					return fmt.Errorf("audio: snapshot in %q uses missing bus %q", x.ID, level.Bus)
+				}
+			}
 		}
 		sections[x.ID] = true
 		if err := oneShot(x.Intro); err != nil {

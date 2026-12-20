@@ -17,6 +17,7 @@ type musicState struct {
 	Enabled  []string
 	Phase    uint64
 	Rate     int
+	NextID   ids.AssetID
 	Next     string
 	Priority int
 }
@@ -30,6 +31,9 @@ func (s *Service) musicState() *musicState {
 	st := &musicState{ID: p.id, Rate: s.mixer().SampleRate()}
 	if n := p.pending; n != nil {
 		st.Next, st.Priority = n.part.section.ID, n.priority
+		if n.id != p.id {
+			st.NextID = n.id
+		}
 	}
 	if c := p.current; c != nil {
 		st.Section = c.section.ID
@@ -66,13 +70,25 @@ func (s *Service) restoreMusic(st *musicState) error {
 			return fmt.Errorf("audio: saved stem %q is missing", id)
 		}
 	}
-	if st.Next != "" && !slices.ContainsFunc(m.Transitions, func(x MusicTransition) bool { return x.From == st.Section && x.To == st.Next }) {
+	if !st.NextID.IsZero() {
+		next, err := data.Get[MusicScore](l, st.NextID)
+		if err != nil {
+			return err
+		}
+		if next.section(st.Next).ID == "" {
+			return errors.New("audio: saved replacement section is missing")
+		}
+	} else if st.Next != "" && !slices.ContainsFunc(m.Transitions, func(x MusicTransition) bool { return x.From == st.Section && x.To == st.Next }) {
 		return errors.New("audio: saved music transition is missing")
 	}
 	if err = s.beginScore(st.ID, m, st.Section, 0, st); err != nil {
 		return err
 	}
 	if st.Next != "" {
+		s.score.resumeID = st.NextID
+		if st.NextID.IsZero() {
+			s.score.resumeID = st.ID
+		}
 		s.score.resumeNext = st.Next
 		s.score.resumePriority = st.Priority
 		s.updateScore()
@@ -101,6 +117,9 @@ func (musicSection) Save(w *engine.World, out *save.Writer) error {
 	out.Int("phase", int64(st.Phase))
 	out.Int("rate", int64(st.Rate))
 	out.String("next", st.Next)
+	if !st.NextID.IsZero() {
+		out.Asset("nextScore", st.NextID)
+	}
 	out.Int("priority", int64(st.Priority))
 	for _, id := range st.Enabled {
 		out.Block("stem", id)
@@ -113,11 +132,17 @@ func readMusic(n *aetext.Node) (*musicState, error) {
 		return nil, nil
 	}
 	invalid := errors.New("audio: invalid score save")
-	if n == nil || len(n.Fields) != 6 || len(n.Blocks) > maxStems {
+	if n == nil || (len(n.Fields) != 6 && len(n.Fields) != 7) || len(n.Blocks) > maxStems {
 		return nil, invalid
 	}
 	in := save.NewReader(n, nil)
 	st := &musicState{ID: in.Asset("score"), Section: in.String("section", ""), Next: in.String("next", "")}
+	if len(n.Fields) == 7 {
+		st.NextID = in.Asset("nextScore")
+		if st.NextID.IsZero() || st.NextID == st.ID || st.Section == "" || st.Next == "" {
+			return nil, invalid
+		}
+	}
 	phase, rate, priority := in.Int("phase", -1), in.Int("rate", -1), in.Int("priority", 1<<32)
 	if st.ID.IsZero() || phase < 0 || phase > 1<<41 || rate < 8000 || rate > 384000 || priority < -1<<31 || priority >= 1<<31 ||
 		st.Section == "" && st.Next == "" || st.Section != "" && !scoreKey(st.Section) || st.Next != "" && !scoreKey(st.Next) {

@@ -285,3 +285,100 @@ func TestScoreEmptySectionRoundTrip(t *testing.T) {
 		t.Fatal("partial section accepted")
 	}
 }
+
+func TestScoreMixFollowsAudibleSection(t *testing.T) {
+	s, mx, id := scoreFixture(t)
+	score := s.score.score
+	score.Sections[2].Snapshot = MixConversation
+	mx.Skip(3)
+	if err := s.PlayScore(id, "end", 1); err != nil {
+		t.Fatal(err)
+	}
+	mx.Skip(124)
+	if s.MusicStatus().Section != "dock" || len(s.m.snapshots.layers) != 0 {
+		t.Fatal("mix changed before marker")
+	}
+	mx.Skip(1)
+	if s.MusicStatus().Section != "end" || !s.score.layer.Active() {
+		t.Fatal("missing snapshot")
+	}
+	var buf [14400]float32
+	mx.Mix(buf[:])
+	if g, pcm := mx.BusGain(int(BusMusic)), buf[len(buf)-1]; g < .44999 || g > .45001 || pcm < .07954 || pcm > .07956 {
+		t.Fatalf("gain=%v pcm=%v", g, pcm)
+	}
+	d := NewService(s.m, s.scene, engine.NewWorld("next"))
+	d.world.SetService(ServiceID, d)
+	defer d.close()
+	transfer := s.HoldPortalMusic()
+	s.close()
+	transfer(d.world)
+	if !d.score.layer.Active() || len(d.m.snapshots.layers) != 1 {
+		t.Fatal("snapshot lost on transfer")
+	}
+	d.StopMusic(0)
+	mx.Skip(24000)
+	if len(d.m.snapshots.layers) != 0 || mx.BusGain(int(BusMusic)) != 1 {
+		t.Fatal("leaked snapshot")
+	}
+	score.Sections[2].Snapshot = 255
+	if score.Check(nil, nil) == nil {
+		t.Fatal("invalid snapshot accepted")
+	}
+}
+
+func TestScoreReplacementPrefillIsAtomic(t *testing.T) {
+	s, mx, original := scoreFixture(t)
+	mx.Skip(1024)
+	old, from := s.music, s.score.current
+	replacement := ids.NewAssetID()
+	score := s.score.score
+	delay := func() *mix.Stream {
+		t.Helper()
+		s.PauseAll(true)
+		if err := s.beginScore(replacement, score, "end", 7, nil); err != nil {
+			t.Fatal(err)
+		}
+		plan := s.score.pending
+		if plan == nil {
+			t.Fatal("missing replacement")
+		}
+		st := mix.NewStream(48000, 1, 4096)
+		plan.cues[0].Memory = nil
+		plan.cues[0].Stream = st
+		s.PauseAll(false)
+		s.updateScore()
+		return st
+	}
+	delay()
+	mx.Skip(1)
+	if !mx.Started(old) || mx.Active() != 2 || s.score.current != from || s.score.id != original {
+		t.Fatal("stopped music during prefill")
+	}
+	if err := s.PlayScore(original, "dock", 2); err != errScoreLocked {
+		t.Fatal(err)
+	}
+	node := &aetext.Node{}
+	if err := (musicSection{}).Save(s.world, save.NewWriter(node, nil)); err != nil {
+		t.Fatal(err)
+	}
+	state, err := readMusic(node)
+	if err != nil || state.ID != original || state.NextID != replacement || state.Section != "dock" || state.Next != "end" {
+		t.Fatal(state, err)
+	}
+	mx.Skip(48000 * 9)
+	if st := s.MusicStatus(); !strings.Contains(st.Message, "timed out") || st.Next != "" || !mx.Started(old) || mx.Active() != 2 {
+		t.Fatal(st)
+	}
+	delay()
+	if err := s.CancelSection(7); err != nil || s.score.current != from {
+		t.Fatal("cancel", err)
+	}
+	st := delay()
+	st.Ring.Write(make([]float32, 4096))
+	s.updateScore()
+	mx.Skip(32)
+	if s.score.id != replacement || s.score.current == from || mx.Active() != 1 || mx.Started(old) {
+		t.Fatal("did not switch all layers", mx.Active(), s.MusicStatus())
+	}
+}
