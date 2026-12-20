@@ -2,9 +2,11 @@ package integration
 
 import (
 	"os"
+	"sync/atomic"
 	"testing"
 	"time"
 
+	"aego/asset"
 	"aego/contracts/localplay"
 	"aego/contracts/persistence"
 	"aego/contracts/physics2d"
@@ -22,6 +24,7 @@ import (
 	"aego/save"
 	"aego/scene"
 	"aego/schema"
+	"aego/vfs"
 )
 
 func TestDialogueRelayRoutePayloads(t *testing.T) {
@@ -180,7 +183,23 @@ func TestDialogueLastSignalOutcomes(t *testing.T) {
 	}
 }
 
+type interruptedYard struct {
+	vfs.FS
+	path  string
+	reads atomic.Int32
+}
+
+func (f *interruptedYard) Open(path string) (vfs.File, error) {
+	if path == f.path && f.reads.Add(1) == 1 {
+		return nil, os.ErrNotExist
+	}
+	return f.FS.Open(path)
+}
+
 func TestDialogueLastSignalPanel(t *testing.T) {
+	t.Run("retry", func(t *testing.T) { runRelayPanel(t, "retry") })
+	t.Run("retryAfterLoad", func(t *testing.T) { runRelayPanel(t, "retryAfterLoad") })
+	t.Run("stopEarly", func(t *testing.T) { runRelayPanel(t, "stopEarly") })
 	t.Run("restore", func(t *testing.T) { runRelayPanel(t, "restore") })
 	t.Run("skip", func(t *testing.T) { runRelayPanel(t, "skip") })
 	t.Run("crew", func(t *testing.T) { runRelayPanel(t, "crew") })
@@ -443,7 +462,61 @@ func runRelayPanel(t *testing.T, mode string) {
 	if gateOpen() {
 		t.Fatal("gate opened before marker")
 	}
-	if mode == "skip" {
+	if mode == "retry" || mode == "retryAfterLoad" {
+		yard, ok := app.Pipeline.Lookup("scenes/yard.aescene")
+		if !ok {
+			t.Fatal("missing yard")
+		}
+		entry, ok := app.Pipeline.Entry(yard)
+		if !ok {
+			t.Fatal("missing yard entry")
+		}
+		part, ok := entry.Artifact(asset.ArtScene)
+		if !ok {
+			t.Fatal("missing yard artifact")
+		}
+		fs := &interruptedYard{FS: app.Pipeline.Artifacts(), path: part.Path}
+		if err := app.Loader.Mount(app.Pipeline.Index(), fs); err != nil {
+			t.Fatal(err)
+		}
+		tap("skip")
+		wait("skip", "Retry", true)
+		wait("", "No signal from the platform. Try again.", true)
+		verify("coins", 12)
+		verify("rewardCount", 1)
+		if fs.reads.Load() != 1 {
+			t.Fatal("spontaneous retry", fs.reads.Load())
+		}
+		if mode == "retryAfterLoad" {
+			tap("save")
+			wait("load", "Load", true)
+			old := app.Scene
+			tap("load")
+			if old == app.Scene {
+				t.Fatal("failed request was not restored")
+			}
+			wait("skip", "Retry", true)
+			verify("coins", 12)
+			verify("rewardCount", 1)
+		}
+		tap("skip")
+		wait("radio", "Call back", true)
+		if fs.reads.Load() != 2 {
+			t.Fatal("expected one retry", fs.reads.Load())
+		}
+	} else if mode == "stopEarly" {
+		tap("stopFilm")
+		wait("call", "", true)
+		if gateOpen() {
+			t.Fatal("cancel opened gate")
+		}
+		checkSeal(true)
+		verify("coins", 7)
+		verify("rewardCount", 0)
+		tap("call")
+		wait("skip", "Skip scene", true)
+		tap("skip")
+	} else if mode == "skip" {
 		tap("skip")
 	} else {
 		wait("", "Pressure equalized. The door is open.", true)
