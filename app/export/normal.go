@@ -2,6 +2,7 @@ package export
 
 import (
 	"fmt"
+	"slices"
 
 	"aego/asset"
 	"aego/core/ids"
@@ -66,14 +67,9 @@ func (r *resolver) verifyCurrentDependencies(id ids.AssetID) error {
 		if !haveFrozen || !haveLive || live.Missing {
 			return fmt.Errorf("asset %s disappeared from the current import index", id)
 		}
-		if frozen.Kind != live.Kind || len(frozen.Artifacts) != len(live.Artifacts) {
+		// Multiple pages share one kind. Their order is part of the movie's byte stream.
+		if frozen.Kind != live.Kind || !slices.Equal(frozen.Artifacts, live.Artifacts) || !slices.Equal(frozen.Deps, live.Deps) {
 			return fmt.Errorf("asset %s changed after the export snapshot; capture and export again", id)
-		}
-		for _, before := range frozen.Artifacts {
-			after, exists := live.Artifact(before.Kind)
-			if !exists || before.Hash != after.Hash || before.Size != after.Size {
-				return fmt.Errorf("asset %s changed after the export snapshot; capture and export again", id)
-			}
 		}
 		pending = append(pending, frozen.Deps...)
 	}

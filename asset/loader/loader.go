@@ -3,6 +3,7 @@ package loader
 import (
 	"bytes"
 	"io"
+	"slices"
 
 	"aego/anim"
 	"aego/asset"
@@ -647,13 +648,14 @@ func (l *Loader) Preload(list ...ids.AssetID) error {
 }
 
 type staged struct {
-	id        ids.AssetID
-	kind      asset.ArtifactKind
-	page      pageEntry
-	geo       *mesh.Mesh
-	blob      []byte
-	isTex     bool
-	unchanged bool
+	id           ids.AssetID
+	kind         asset.ArtifactKind
+	page         pageEntry
+	geo          *mesh.Mesh
+	blob         []byte
+	isTex        bool
+	unchanged    bool
+	pagesChanged bool
 }
 
 func (l *Loader) prepare(e *asset.Entry) (staged, bool, error) {
@@ -734,7 +736,16 @@ func (l *Loader) prepare(e *asset.Entry) (staged, bool, error) {
 				return staged{}, false, err
 			}
 		}
-		return staged{id: e.ID, kind: e.Kind, blob: data, unchanged: l.sameUncachedBlob(e, art, len(data))}, true, nil
+		s := staged{id: e.ID, kind: e.Kind, blob: data, unchanged: l.sameUncachedBlob(e, art, len(data))}
+		if e.Kind == asset.ArtVideo {
+			// Picture or PCM pages can change without altering the seek table.
+			old, ok := l.index.Lookup(e.ID)
+			s.pagesChanged = !ok || !slices.Equal(old.Artifacts, e.Artifacts)
+			if s.pagesChanged {
+				s.unchanged = false
+			}
+		}
+		return s, true, nil
 	}
 	return staged{}, false, nil
 }
@@ -813,7 +824,7 @@ func (l *Loader) Swap(entries []asset.Entry, files vfs.FS) error {
 		case s.kind == asset.ArtSpriteRegion:
 			delete(l.region, s.id)
 		default:
-			if old, ok := l.blobs[s.id]; ok && bytes.Equal(old, s.blob) {
+			if old, ok := l.blobs[s.id]; ok && !s.pagesChanged && bytes.Equal(old, s.blob) {
 				s.unchanged = true
 				continue
 			}

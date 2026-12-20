@@ -1,6 +1,7 @@
 package asset
 
 import (
+	"slices"
 	"sort"
 
 	"aego/core/errs"
@@ -57,6 +58,8 @@ func (i *Index) Clone() *Index {
 	}
 	for id, e := range i.entries {
 		cp := *e
+		cp.Artifacts = slices.Clone(e.Artifacts)
+		cp.Deps = slices.Clone(e.Deps)
 		out.entries[id] = &cp
 	}
 	return out

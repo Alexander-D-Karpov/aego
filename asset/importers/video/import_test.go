@@ -189,3 +189,54 @@ func TestRejectInvalidMovieSettings(t *testing.T) {
 		t.Fatal("truncated source")
 	}
 }
+
+func TestPageOnlyReload(t *testing.T) {
+	c := videoFixture(t)
+	out, err := (video.Importer{}).Import(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := asset.Entry{ID: c.ID, Kind: out.Kind}
+	files := map[string][]byte{}
+	for i, a := range out.Artifacts {
+		name := fmt.Sprint(i)
+		sum := sha256.Sum256(a.Data)
+		files[name] = a.Data
+		e.Artifacts = append(e.Artifacts, asset.Artifact{Kind: a.Kind, Path: "res://" + name, Size: int64(len(a.Data)), Hash: fmt.Sprintf("%x", sum[:8])})
+	}
+	index := asset.NewIndex()
+	index.Put(e)
+	store, err := vfs.New(vfs.Mount{Scheme: "res", Source: memfs.New(files)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Unmount("res")
+	l := loader.New(nil, nil, nil)
+	defer l.Close()
+	if err = l.Mount(index, store); err != nil {
+		t.Fatal(err)
+	}
+	if err = l.Preload(c.ID); err != nil {
+		t.Fatal(err)
+	}
+	gen := l.Generation()
+	if err = l.Swap([]asset.Entry{e}, nil); err != nil || l.Generation() != gen {
+		t.Fatal("unchanged reload", err)
+	}
+	last := len(e.Artifacts) - 1
+	if e.Artifacts[last].Kind != asset.ArtVideoPage {
+		t.Fatal("no movie page")
+	}
+	e.Artifacts = append([]asset.Artifact(nil), e.Artifacts...)
+	page := bytes.Clone(files[fmt.Sprint(last)])
+	page[0] ^= 1
+	sum := sha256.Sum256(page)
+	e.Artifacts[last].Hash = fmt.Sprintf("%x", sum[:8])
+	files[fmt.Sprint(last)] = page
+	if err = l.Swap([]asset.Entry{e}, nil); err != nil || l.Generation() != gen+1 {
+		t.Fatal("page-only update lost", err)
+	}
+	if err = l.Swap([]asset.Entry{e}, nil); err != nil || l.Generation() != gen+1 {
+		t.Fatal("duplicate reload", err)
+	}
+}
