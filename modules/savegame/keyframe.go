@@ -64,6 +64,7 @@ func (k saveKeys) Restore(r rewind.Key) {
 		s.readers[h] = rd
 	}
 	s.m.global.Fields = cloneFields(key.global)
+	s.m.factRevision++
 	s.m.unknown = append(s.m.unknown[:0], key.unknown...)
 	s.since, s.applied = key.since, key.applied
 	s.m.playtime, s.m.autosave = key.playtime, key.autosave

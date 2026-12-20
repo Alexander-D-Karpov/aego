@@ -1,6 +1,8 @@
 package savegame
 
 import (
+	"fmt"
+
 	"aego/contracts/localplay"
 	"aego/contracts/persistence"
 	"aego/contracts/scriptevents"
@@ -13,6 +15,29 @@ import (
 	"aego/scene"
 	"aego/schema"
 )
+
+// Global is shared by script commands and the narrative interpreter.
+func (s *Service) Global(key string) (aetext.Value, bool) { return s.m.Global(key) }
+
+func (s *Service) FactRevision() uint64 { return s.m.factRevision }
+
+// ApplyFacts validates a whole instant transition before publishing any assignments.
+func (s *Service) ApplyFacts(changes []aetext.Field) error {
+	for _, change := range changes {
+		switch change.Value.Kind {
+		case aetext.VBool, aetext.VInt, aetext.VFloat, aetext.VString:
+		default:
+			return fmt.Errorf("save: unsupported fact %q", change.Name)
+		}
+		if v, ok := s.Global(change.Name); ok && v.Kind != change.Value.Kind && !(v.Kind == aetext.VInt && change.Value.Kind == aetext.VFloat) {
+			return fmt.Errorf("save: inconsistent fact type for %q", change.Name)
+		}
+	}
+	for _, change := range changes {
+		s.m.SetGlobal(change.Name, change.Value)
+	}
+	return nil
+}
 
 type reqKind uint8
 

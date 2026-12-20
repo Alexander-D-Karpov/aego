@@ -45,7 +45,7 @@ type SectionValidator interface {
 
 // SectionPreflight verifies world resources before loading a replacement scene.
 type SectionPreflight interface {
-	CheckResources(*engine.World, *aetext.Node) error
+	CheckResources(*engine.World, *aetext.Node, []aetext.Field) error
 }
 
 // AbsentSection handles older saves made before an optional module was installed.

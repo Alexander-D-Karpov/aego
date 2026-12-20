@@ -53,3 +53,34 @@ Use Phase to check the current step. For a line, translate Text with [ui.Transla
 An action node calls OnDialogueCommand with the run, token, command and argument. Call Resolve once with true for success or false to follow the failure branch. Cancel closes a conversation without completing a pending command.
 
 Use [game saves](ref:aego/save) to resume a conversation. Mark the run ID with `@persist`. The loaded prompt gets a fresh token. Changing a command or a destination can prevent an older save from loading.
+
+## Conditions and time
+
+A choice can hide an option with `visible` or leave it on screen with an `enabled` test and a translated `reason`. Read ChoiceReason at the same index as ChoiceID. An empty key means the offered answer is available. If a fact changes, replace all buttons on the next OnDialogue event. The old token expires. With no available answers, execution follows `fallback`.
+
+This example spends a fuse only if the player has one. Both buttons can use the same UI handler. Here the fallback leads to the second ending automatically.
+
+```aetext
+dialogue version=1 {
+  variables=[{name="station.fuses" type="int" scope="global" default=1}]
+  entry id="open" {name="start" next={id="request" to="ask"}}
+  choice id="ask" {
+    ticks=300 timeout={id="expired" to="off"}
+    fallback={id="empty" to="off"}
+    option id="yes" {
+      text="radio.connect" once=true
+      enabled={var="station.fuses" op="ge" value=1}
+      reason="radio.noFuse"
+      next={id="accept" to="pay"}
+    }
+    option id="no" {text="radio.ignore" next={id="decline" to="off"}}
+  }
+  add id="pay" {var="station.fuses" value=-1 next={id="sent" to="on"}}
+  end id="on" {result="accept"}
+  end id="off" {result="decline"}
+}
+```
+
+Use `save.GlobalInt("station.fuses", 1)` to read the same fact from script. A player fact has the prefix `player.0.` for player zero. Session variables survive calls. Locals and read-only parameters get a fresh frame on each call. An integer may be converted to a single-precision float. An integer overflow or a nonfinite sum stops the current chain before it writes any facts.
+
+Waits use fixed ticks. An input on the last tick wins. A wait with an event and no timeout lasts until the event or cancellation. Read Event to discover its ID. Call Signal with the run, token, player and event. With a `receive` variable, send its value with SignalInt, SignalBool, SignalFloat or SignalText. For example, a wait with `event="access" receive="granted"` takes `dialogue.SignalBool(run, token, player, "access", true)` when granted is a writable boolean. A stale token, wrong payload type or different event leaves the wait intact. To test a route in Go, call `Graph.Explore` with trial facts, a seed and a state budget. Pass the returned steps and corresponding trial to `Graph.Replay`. The search uses isolated storage. A missing transition in a limited search can still be reachable.

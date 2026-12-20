@@ -61,6 +61,7 @@ func (saveSection) Save(w *engine.World, out *save.Writer) error {
 			used[j] = aetext.String(v)
 		}
 		b.Set("used", aetext.List(used...))
+		b.Set("cursor", r.Cursor())
 	}
 	return nil
 }
@@ -83,6 +84,10 @@ func stateOf(b *save.Reader) (dialogue.State, error) {
 		return st, errors.New("malformed dialogue cursor")
 	}
 	st.Player = int(player)
+	cursor, _ := b.Value("cursor")
+	if err := st.ReadCursor(cursor); err != nil {
+		return st, fmt.Errorf("dialogue: invalid cursor: %w", err)
+	}
 	for i, item := range v.List {
 		if item.Kind != aetext.VString || item.Str == "" || len(item.Str) > 96 || i > 0 && item.Str <= st.Used[i-1] {
 			return st, errors.New("invalid consumed option")
@@ -141,7 +146,7 @@ func (saveSection) ValidateSaved(n *aetext.Node) error {
 	return nil
 }
 
-func (s *Service) prepare(in *save.Reader, resolve bool) ([4]session, error) {
+func (s *Service) prepare(in *save.Reader, resolve bool, facts dialogue.Facts) ([4]session, error) {
 	var next [4]session
 	if s == nil || s.sc == nil || s.tokens > math.MaxInt64-4 {
 		return next, dialogue.ErrStale
@@ -162,7 +167,7 @@ func (s *Service) prepare(in *save.Reader, resolve bool) ([4]session, error) {
 			return next, fmt.Errorf("dialogue %s has changed, migrate the save before loading", x.asset.String())
 		}
 		x.token = max(s.tokens, in.Int("tokens", 0)) + int64(st.Player) + 1
-		x.run, err = x.graph.Restore(st, x.token)
+		x.run, err = x.graph.RestoreWith(st, x.token, facts)
 		if err != nil {
 			return next, err
 		}
@@ -178,8 +183,15 @@ func (s *Service) prepare(in *save.Reader, resolve bool) ([4]session, error) {
 	return next, nil
 }
 
-func (saveSection) CheckResources(w *engine.World, n *aetext.Node) error {
-	_, err := Of(w).prepare(save.NewReader(n, nil), false)
+type savedFacts struct{ aetext.Node }
+
+func (f *savedFacts) Global(key string) (aetext.Value, bool) { return f.Field(key) }
+func (*savedFacts) ApplyFacts([]aetext.Field) error {
+	return errors.New("dialogue: save validation is read-only")
+}
+
+func (saveSection) CheckResources(w *engine.World, n *aetext.Node, globals []aetext.Field) error {
+	_, err := Of(w).prepare(save.NewReader(n, nil), false, &savedFacts{aetext.Node{Fields: globals}})
 	return err
 }
 
@@ -188,7 +200,7 @@ func (sec saveSection) Load(w *engine.World, in *save.Reader) error {
 		return err
 	}
 	s := Of(w)
-	next, err := s.prepare(in, true)
+	next, err := s.prepare(in, true, s.facts())
 	if err != nil {
 		return err
 	}
@@ -202,7 +214,6 @@ func (sec saveSection) Load(w *engine.World, in *save.Reader) error {
 type checkpoint struct {
 	runs, tokens int64
 	sessions     [4]session
-	states       [4]dialogue.State
 	bytes        int
 }
 
@@ -218,9 +229,8 @@ func (s *Service) Capture(reuse rewind.Key) rewind.Key {
 		if x.run == nil {
 			continue
 		}
-		k.states[i] = x.run.Snapshot()
-		k.bytes += len(k.states[i].Used) * int(unsafe.Sizeof(""))
-		x.run = nil
+		x.run = x.run.Fork()
+		k.bytes += x.run.Size()
 	}
 	return k
 }
@@ -230,12 +240,8 @@ func (s *Service) Restore(key rewind.Key) {
 	s.runs, s.tokens, s.sessions = k.runs, k.tokens, k.sessions
 	for i := range s.sessions {
 		x := &s.sessions[i]
-		if x.graph != nil {
-			r, err := x.graph.Restore(k.states[i], x.token)
-			if err != nil {
-				panic(err)
-			}
-			x.run = r
+		if x.run != nil {
+			x.run = x.run.Fork()
 		}
 	}
 }
@@ -265,6 +271,12 @@ func (s *Service) Hash(h *rewind.Hasher) {
 		h.String(st.Entry)
 		h.String(st.Node)
 		h.String(string(st.Phase))
+		h.Bytes(aetext.Write(&aetext.Node{Head: "cursor", Fields: st.Cursor().Obj}))
+		for j := 0; j < x.run.Count(); j++ {
+			o, _ := x.run.Offer(j)
+			h.String(o.ID)
+			h.Bool(o.Enabled)
+		}
 		h.Int(len(st.Used))
 		for _, v := range st.Used {
 			h.String(v)

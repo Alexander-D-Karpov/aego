@@ -2,6 +2,7 @@ package narrative
 
 import (
 	"aego/asset"
+	"aego/format/aetext"
 	"aego/script/bind"
 )
 
@@ -27,7 +28,8 @@ func installScript(m *bind.Module) {
 		name, doc string
 		get       func(*session) string
 	}{
-		{"Phase", "Phase returns line, choice, action, end, failed or cancelled for the current run.", func(x *session) string { return string(x.run.Phase()) }},
+		{"Phase", "Phase returns line, choice, action, wait, end, failed or cancelled for the current run.", func(x *session) string { return string(x.run.Phase()) }},
+		{"Event", "Event returns the event ID on a waiting node or an empty string for a timer.", func(x *session) string { return x.run.Event() }},
 		{"Text", "Text returns the translation key for the current line.", func(x *session) string { return x.run.Text() }},
 		{"Result", "Result returns the author's result ID after an end node.", func(x *session) string { return x.run.Result() }},
 	} {
@@ -46,6 +48,7 @@ func installScript(m *bind.Module) {
 	}, bind.Params("run"), bind.Doc("Count returns how many answers the current choice offers."))
 	for _, q := range []struct{ name, doc string }{
 		{"ChoiceID", "ChoiceID returns a stable answer ID at a zero-based index, or an empty string."},
+		{"ChoiceReason", "ChoiceReason returns the translation key explaining a disabled answer. Enabled answers have an empty key."},
 		{"ChoiceText", "ChoiceText returns the answer's translation key at a zero-based index."},
 	} {
 		bind.Func2(m, q.name, func(c *bind.Ctx, id, index int64) string {
@@ -54,11 +57,30 @@ func installScript(m *bind.Module) {
 				if q.name == "ChoiceID" {
 					return opt.ID
 				}
+				if q.name == "ChoiceReason" {
+					return opt.Reason
+				}
 				return opt.Text
 			}
 			return ""
 		}, bind.Params("run", "index"), bind.Doc(q.doc))
 	}
+	bind.Func5(m, "SignalInt", func(c *bind.Ctx, id, token, player int64, event string, value int64) bool {
+		return Of(c.World).Deliver(c.Node, id, token, player, event, aetext.Int(value))
+	}, bind.Params("run", "token", "player", "event", "value"), bind.Doc("SignalInt delivers one signed integer to a wait with a matching receive field."))
+	bind.Func5(m, "SignalText", func(c *bind.Ctx, id, token, player int64, event, value string) bool {
+		return Of(c.World).Deliver(c.Node, id, token, player, event, aetext.String(value))
+	}, bind.Params("run", "token", "player", "event", "value"), bind.Doc("SignalText delivers a validated string, enum member or stable reference to a waiting node."))
+	bind.Func5(m, "SignalBool", func(c *bind.Ctx, id, token, player int64, event string, value bool) bool {
+		return Of(c.World).Deliver(c.Node, id, token, player, event, aetext.Bool(value))
+	}, bind.Params("run", "token", "player", "event", "value"), bind.Doc("SignalBool delivers a boolean to a wait with a matching receive field."))
+	bind.Func5(m, "SignalFloat", func(c *bind.Ctx, id, token, player int64, event string, value float32) bool {
+		return Of(c.World).Deliver(c.Node, id, token, player, event, aetext.Float32(value))
+	}, bind.Params("run", "token", "player", "event", "value"), bind.Doc("SignalFloat delivers a finite number to a wait with a matching receive field."))
+	bind.Func4(m, "Signal", func(c *bind.Ctx, id, token, player int64, event string) bool {
+		s := Of(c.World)
+		return s.respond(s.lookup(c.Node, id), token, player, "signal", event, false)
+	}, bind.Params("run", "token", "player", "event"), bind.Doc("Signal completes a pending wait once if the owner, player, token and event match."))
 	bind.Func4(m, "Choose", func(c *bind.Ctx, id, token, player int64, option string) bool {
 		s := Of(c.World)
 		return s.respond(s.lookup(c.Node, id), token, player, "choose", option, false)

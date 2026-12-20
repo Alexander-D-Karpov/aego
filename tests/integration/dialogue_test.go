@@ -3,12 +3,14 @@ package integration
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
 	"aego/contracts/persistence"
 	"aego/core/rewind"
 	"aego/format/aetext"
+	"aego/format/dialogue"
 	"aego/modules/narrative"
 	"aego/modules/savegame"
 	"aego/save"
@@ -24,7 +26,17 @@ func TestDialogueChoiceSaveAndCommands(t *testing.T) {
 	if err = os.WriteFile(path, relay, 0644); err != nil {
 		t.Fatal(err)
 	}
-	patch(t, path, "a7400000000000000000000000000001", "14000000000000000000000000000002")
+	patch(t, path, "a7400000000000000000000000000001", "14000000000000000000000000000002",
+		"screen=asset", `variables=[{name="radio.count" type="int" scope="global" default=0},
+ {name="operator" type="string" scope="session" default="relay"},
+ {name="granted" type="bool" scope="local" default=false}]
+ screen=asset`,
+		`text="radio.connect" once=true`, `text="radio.connect" once=true enabled={var="radio.count" op="eq" value=0} reason="radio.done"`,
+		`to="received"`, `to="wait"`,
+		`end "Reply received"`, `wait id="wait" { event="access" receive="granted" ticks=10 timeout={id="tooLate" to="quiet"} next={id="ack" to="access"}}
+ branch id="access" { if={var="granted" op="eq" value=true} next={id="accepted" to="count"} otherwise={id="denied" to="quiet"} }
+ add id="count" {var="radio.count" value=1 next={id="done" to="received"}}
+ end "Reply received"`)
 	if err = os.WriteFile(path+".meta", []byte(`meta version=1 {
  id="15000000000000000000000000000001"
  importer="dialogue"
@@ -54,6 +66,11 @@ func TestDialogueChoiceSaveAndCommands(t *testing.T) {
         }
         if phase == "choice" && dialogue.ChoiceText(run, 0) == "radio.connect" {
             offered = dialogue.Count(run)
+        }
+        if phase == "wait" {
+            if dialogue.SignalInt(run, token, 0, "access", 1) { duplicate = true }
+            dialogue.SignalBool(run, token, 0, dialogue.Event(run), true)
+            if dialogue.SignalBool(run, token, 0, "access", false) { duplicate = true }
         }
         if phase == "end" {
             delivered = dialogue.Result(run) == "delivered"
@@ -91,7 +108,7 @@ func TestDialogueChoiceSaveAndCommands(t *testing.T) {
 	tap := func(id uint64) {
 		t.Helper()
 		s.tap(id)
-		for range 4 {
+		for range 8 {
 			s.step()
 		}
 	}
@@ -121,6 +138,9 @@ func TestDialogueChoiceSaveAndCommands(t *testing.T) {
 	}
 	check := func() {
 		t.Helper()
+		if count, ok := service.Global("radio.count"); !ok || count.Kind != aetext.VInt || count.Int != 1 {
+			t.Fatal("wrong shared progress", count)
+		}
 		if s.field("replies").Int() != 1 || !s.field("delivered").Bool() || s.field("duplicate").Bool() {
 			t.Fatal("expected exactly one acknowledged message")
 		}
@@ -148,6 +168,12 @@ func TestDialogueChoiceSaveAndCommands(t *testing.T) {
 	if !ok {
 		t.Fatal("missing graph section")
 	}
+	broken.Global = append(broken.Global, aetext.Field{Name: "radio.count", Value: aetext.String("bad")})
+	if err = service.Apply(broken); err == nil || hash() != after {
+		t.Fatal("malformed saved facts changed live state", err)
+	}
+	check()
+	broken.Global = broken.Global[:len(broken.Global)-1]
 	sec.Node.Blocks[0].SetField("logic", aetext.String("ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"))
 	if err = service.Apply(broken); err == nil || hash() != after {
 		t.Fatal("incompatible save changed the running world", err)
@@ -202,5 +228,42 @@ func TestDialogueChoiceSaveAndCommands(t *testing.T) {
 	got, ok := s.app.Scripts.Field(inst, "offered")
 	if !ok || got.Int() != 2 {
 		t.Fatal("missing restored choices")
+	}
+}
+
+func TestDialogueExamplesInBothLanguages(t *testing.T) {
+	for _, suffix := range []string{"", ".ru"} {
+		src, err := os.ReadFile("../../modules/narrative/res/docs/api" + suffix + ".md")
+		if err != nil {
+			t.Fatal(err)
+		}
+		parts := strings.Split(string(src), "```aetext\n")
+		if len(parts) < 2 {
+			t.Fatal("example missing")
+		}
+		for _, part := range parts[1:] {
+			data, _, ok := strings.Cut(part, "```")
+			if !ok {
+				t.Fatal("example not terminated")
+			}
+			doc, err := dialogue.Parse([]byte(data), "api"+suffix+".md")
+			if err != nil {
+				t.Fatal(err)
+			}
+			g := doc.Graph()
+			store := savegame.Of(startStation(t).world)
+			r, err := g.StartWith("start", 1, 1, 0, store, nil)
+			if err != nil || r.Choose(r.Ticket(), "yes") != nil || r.Result() != "accept" {
+				t.Fatal(err)
+			}
+			v, ok := store.Global("station.fuses")
+			if !ok || v.Int != 0 {
+				t.Fatal("example did not consume the fuse")
+			}
+			r, err = g.StartWith("start", 2, 2, 0, store, nil)
+			if err != nil || r.Choose(r.Ticket(), "yes") != dialogue.ErrOption || r.Choose(r.Ticket(), "no") != nil {
+				t.Fatal("second attempt", err)
+			}
+		}
 	}
 }

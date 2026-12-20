@@ -42,20 +42,21 @@ type Result struct {
 }
 
 type Module struct {
-	ev       Events
-	sections []module.OwnedSection
-	game     string
-	eng      *engine.Engine
-	log      *log.ChannelLogger
-	global   aetext.Node
-	pending  *save.Doc
-	seats    func(localplay.Session)
-	unknown  []save.Section
-	playtime float64
-	autosave float64
-	last     Result
-	rev      uint64
-	writeID  int64
+	ev           Events
+	sections     []module.OwnedSection
+	game         string
+	eng          *engine.Engine
+	log          *log.ChannelLogger
+	global       aetext.Node
+	factRevision uint64
+	pending      *save.Doc
+	seats        func(localplay.Session)
+	unknown      []save.Section
+	playtime     float64
+	autosave     float64
+	last         Result
+	rev          uint64
+	writeID      int64
 }
 
 func New() *Module {
@@ -165,6 +166,7 @@ func (m *Module) Global(key string) (aetext.Value, bool) {
 
 func (m *Module) SetGlobal(key string, v aetext.Value) {
 	m.global.SetField(key, v)
+	m.factRevision++
 }
 
 func (m *Module) store() *save.Store {

@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="9723e549108f7e5a2786280d7a9ca50ed35e0feae0ad39d8ba9e4c256ffb748c"
+  abi="05487441c3384a0b328ac0421342a1319a1c506574f5261da43491063e7dbfcf"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -559,6 +559,122 @@ manifest version=6 {
       names=["p", "text", "color"]
       doc="Text draws a label at a world position; it keeps its screen size at any zoom."
       example="debug.Text(node.WorldPosition(), string(state), Color{1, 1, 1, 1})"
+    }
+  }
+  module "aego/dialogue" {
+    func "Advance" {
+      params=["int", "int", "int"]
+      result="bool"
+      names=["run", "token", "player"]
+      doc="Advance confirms the current line once for the player who owns it."
+    }
+    func "Cancel" {
+      params=["int", "int"]
+      result="bool"
+      names=["run", "token"]
+      doc="Cancel closes a live conversation without resolving a pending command."
+    }
+    func "ChoiceID" {
+      params=["int", "int"]
+      result="string"
+      names=["run", "index"]
+      doc="ChoiceID returns a stable answer ID at a zero-based index, or an empty string."
+    }
+    func "ChoiceReason" {
+      params=["int", "int"]
+      result="string"
+      names=["run", "index"]
+      doc="ChoiceReason returns the translation key explaining a disabled answer. Enabled answers have an empty key."
+    }
+    func "ChoiceText" {
+      params=["int", "int"]
+      result="string"
+      names=["run", "index"]
+      doc="ChoiceText returns the answer's translation key at a zero-based index."
+    }
+    func "Choose" {
+      params=["int", "int", "int", "string"]
+      result="bool"
+      names=["run", "token", "player", "option"]
+      doc="Choose accepts an offered ID once from its owner and player. An outdated choice returns false."
+    }
+    func "Count" {
+      params=["int"]
+      result="int"
+      names=["run"]
+      doc="Count returns how many answers the current choice offers."
+    }
+    func "Event" {
+      params=["int"]
+      result="string"
+      names=["run"]
+      doc="Event returns the event ID on a waiting node or an empty string for a timer."
+    }
+    func "Phase" {
+      params=["int"]
+      result="string"
+      names=["run"]
+      doc="Phase returns line, choice, action, wait, end, failed or cancelled for the current run."
+    }
+    func "Resolve" {
+      params=["int", "int", "bool"]
+      result="bool"
+      names=["run", "token", "success"]
+      doc="Resolve acknowledges one OnDialogueCommand. Failure follows the error port."
+    }
+    func "Result" {
+      params=["int"]
+      result="string"
+      names=["run"]
+      doc="Result returns the author's result ID after an end node."
+    }
+    func "Signal" {
+      params=["int", "int", "int", "string"]
+      result="bool"
+      names=["run", "token", "player", "event"]
+      doc="Signal completes a pending wait once if the owner, player, token and event match."
+    }
+    func "SignalBool" {
+      params=["int", "int", "int", "string", "bool"]
+      result="bool"
+      names=["run", "token", "player", "event", "value"]
+      doc="SignalBool delivers a boolean to a wait with a matching receive field."
+    }
+    func "SignalFloat" {
+      params=["int", "int", "int", "string", "float"]
+      result="bool"
+      names=["run", "token", "player", "event", "value"]
+      doc="SignalFloat delivers a finite number to a wait with a matching receive field."
+    }
+    func "SignalInt" {
+      params=["int", "int", "int", "string", "int"]
+      result="bool"
+      names=["run", "token", "player", "event", "value"]
+      doc="SignalInt delivers one signed integer to a wait with a matching receive field."
+    }
+    func "SignalText" {
+      params=["int", "int", "int", "string", "string"]
+      result="bool"
+      names=["run", "token", "player", "event", "value"]
+      doc="SignalText delivers a validated string, enum member or stable reference to a waiting node."
+    }
+    func "Start" {
+      params=["AssetRef<dialogue>", "string", "int"]
+      result="int"
+      names=["graph", "entry", "player"]
+      doc="Start runs a named entry for one player and returns its run ID. The calling node owns the conversation."
+    }
+    func "Text" {
+      params=["int"]
+      result="string"
+      names=["run"]
+      doc="Text returns the translation key for the current line."
+    }
+    func "Token" {
+      params=["int"]
+      result="int"
+      names=["run"]
+      doc="Token returns the presentation token for the current step. Capture it when presenting an answer."
     }
   }
   module "aego/input" {
@@ -2329,6 +2445,12 @@ manifest version=6 {
       names=["key", "value"]
       doc="PutVec2 stores a value for this node; call it in OnSave."
     }
+    func "RequestWrite" {
+      params=["string"]
+      result="int"
+      names=["slot"]
+      doc="RequestWrite queues a save and returns a temporary ticket for WriteStatus."
+    }
     func "Save" {
       params=["string"]
       result="void"
@@ -2359,6 +2481,12 @@ manifest version=6 {
       result="void"
       names=["key", "value"]
       doc="SetGlobalString stores game-wide progress that every save carries."
+    }
+    func "WriteStatus" {
+      params=["int"]
+      result="string"
+      names=["ticket"]
+      doc="WriteStatus returns pending, saved, failed, cancelled or expired for a write ticket."
     }
   }
   module "aego/scene" {
@@ -3397,6 +3525,16 @@ manifest version=6 {
   event "OnDespawned" {
     params=[]
     doc="OnDespawned runs on every script of a pooled copy when it is despawned, before its coroutines and connections end."
+  }
+  event "OnDialogue" {
+    params=["int", "int", "string", "string"]
+    names=["run", "token", "phase", "point"]
+    doc="OnDialogue receives the current presentation token, phase and graph node ID on the owner."
+  }
+  event "OnDialogueCommand" {
+    params=["int", "int", "string", "string"]
+    names=["run", "token", "command", "argument"]
+    doc="OnDialogueCommand requests a named operation. Confirm it with dialogue.Resolve on this owner."
   }
   event "OnSave" {
     params=[]

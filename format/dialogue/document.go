@@ -27,15 +27,28 @@ type Source interface {
 }
 
 type Graph struct {
-	nodes    []node
-	index    map[string]int
-	entries  map[string]int
-	screen   ids.AssetID
-	revision [32]byte
-	logic    [32]byte
+	variables []variable
+	vars      map[string]int
+	warnings  []string
+	nodes     []node
+	index     map[string]int
+	entries   map[string]int
+	screen    ids.AssetID
+	revision  [32]byte
+	logic     [32]byte
 }
 
 type node struct {
+	sample                                             int
+	output                                             int
+	slot                                               int
+	value                                              operand
+	guard                                              condition
+	cases                                              []arm
+	ticks                                              int64
+	timeout                                            edge
+	call                                               int
+	params                                             []assignment
 	id, kind, entry, text, operation, argument, result string
 	next, failed                                       edge
 	options                                            []option
@@ -47,9 +60,11 @@ type edge struct {
 }
 
 type option struct {
-	id, text string
-	once     bool
-	next     edge
+	visible, enabled condition
+	reason           string
+	id, text         string
+	once             bool
+	next             edge
 }
 
 // LogicRevision excludes labels, translation keys, screen selection and the display order of answers.
@@ -72,6 +87,7 @@ func logicRevision(n *aetext.Node) [32]byte {
 		slices.SortFunc(node.Blocks, byID)
 		for _, o := range node.Blocks {
 			o.RemoveField("text")
+			o.RemoveField("reason")
 			sortFields(o)
 		}
 	}
@@ -197,10 +213,11 @@ func stringField(n *aetext.Node, name string) string {
 }
 
 type compiler struct {
-	graph  *Graph
-	used   map[string]bool
-	edges  int
-	layout bool
+	conditions int
+	graph      *Graph
+	used       map[string]bool
+	edges      int
+	layout     bool
 }
 
 func (c *compiler) reserve(id string) error {
@@ -222,10 +239,13 @@ func compile(n *aetext.Node, name string, layout bool) (*Graph, error) {
 	if len(n.Blocks) == 0 || len(n.Blocks) > MaxNodes {
 		return nil, fmt.Errorf("%s: expected 1..%d dialogue nodes", name, MaxNodes)
 	}
-	if err := checkFields(n, false, "screen"); err != nil {
+	if err := checkFields(n, false, "screen", "variables"); err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}
 	g := &Graph{nodes: make([]node, len(n.Blocks)), entries: make(map[string]int), index: make(map[string]int, len(n.Blocks))}
+	if err := g.declarations(n); err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	}
 	if ref, ok := n.Field("screen"); ok {
 		id, err := ids.ParseAssetID(ref.Str)
 		if ref.Kind != aetext.VAsset || err != nil || id.IsZero() {
@@ -243,12 +263,15 @@ func compile(n *aetext.Node, name string, layout bool) (*Graph, error) {
 			return nil, fmt.Errorf("%s:%d: %s: %w", name, b.Pos.Line, b.Head, err)
 		}
 		g.index[id] = i
-		g.nodes[i] = node{id: id, kind: b.Head}
+		g.nodes[i] = node{id: id, kind: b.Head, output: -1, sample: -1}
 	}
 	for i, b := range n.Blocks {
 		if err := c.node(i, b); err != nil {
 			return nil, fmt.Errorf("%s:%d: %s %q: %w", name, b.Pos.Line, b.Head, g.nodes[i].id, err)
 		}
+	}
+	if err := g.checkCalls(); err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
 	}
 	if err := g.checkRoutes(); err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
@@ -280,13 +303,20 @@ func (c *compiler) edge(b *aetext.Node, port string, e *edge) error {
 
 func (c *compiler) node(i int, b *aetext.Node) error {
 	n := &c.graph.nodes[i]
-	if n.kind != "choice" && len(b.Blocks) != 0 {
+	if n.kind != "choice" && n.kind != "switch" && len(b.Blocks) != 0 {
 		return fmt.Errorf("unexpected child node")
 	}
 	var allowed []string
 	switch n.kind {
 	case "entry":
-		allowed = []string{"name", "next"}
+		allowed = []string{"name", "next", "returns"}
+		if _, ok := b.Field("returns"); ok {
+			slot, err := c.graph.slot(stringField(b, "returns"))
+			if err != nil {
+				return err
+			}
+			n.output = slot
+		}
 		n.entry = stringField(b, "name")
 		if !validID(n.entry) {
 			return fmt.Errorf("missing or invalid entry name")
@@ -295,6 +325,8 @@ func (c *compiler) node(i int, b *aetext.Node) error {
 			return fmt.Errorf("duplicate entry name %q", n.entry)
 		}
 		c.graph.entries[n.entry] = i
+	case "set", "add", "branch", "switch", "wait", "call", "return":
+		return c.instruction(n, b)
 	case "jump":
 		allowed = []string{"next"}
 	case "line":
@@ -304,7 +336,10 @@ func (c *compiler) node(i int, b *aetext.Node) error {
 			return fmt.Errorf("expected a localized text key")
 		}
 	case "choice":
-		if err := checkFields(b, c.layout, "fallback"); err != nil {
+		if err := checkFields(b, c.layout, "fallback", "ticks", "timeout"); err != nil {
+			return err
+		}
+		if err := c.deadline(n, b); err != nil {
 			return err
 		}
 		if len(b.Blocks) < 1 || len(b.Blocks) > MaxOptions {
@@ -314,7 +349,7 @@ func (c *compiler) node(i int, b *aetext.Node) error {
 			if o.Head != "option" || len(o.Attrs) != 1 || o.Label != "" || len(o.Blocks) != 0 {
 				return fmt.Errorf("expected option with id")
 			}
-			if err := checkFields(o, false, "text", "once", "next"); err != nil {
+			if err := checkFields(o, false, "text", "once", "next", "visible", "enabled", "reason"); err != nil {
 				return err
 			}
 			opt := option{id: identity(o), text: stringField(o, "text")}
@@ -323,6 +358,9 @@ func (c *compiler) node(i int, b *aetext.Node) error {
 			}
 			if !validID(opt.text) {
 				return fmt.Errorf("option %s needs a text key", opt.id)
+			}
+			if err := c.guard(o, &opt); err != nil {
+				return fmt.Errorf("option %q: %w", opt.id, err)
 			}
 			if once, ok := o.Field("once"); ok {
 				if once.Kind != aetext.VBool {
@@ -337,7 +375,10 @@ func (c *compiler) node(i int, b *aetext.Node) error {
 		}
 		return c.edge(b, "fallback", &n.next)
 	case "action":
-		allowed = []string{"command", "argument", "next", "failed"}
+		allowed = []string{"command", "argument", "next", "failed", "ticks", "timeout"}
+		if err := c.deadline(n, b); err != nil {
+			return err
+		}
 		n.operation = stringField(b, "command")
 		if !validID(n.operation) {
 			return fmt.Errorf("invalid command")
@@ -352,11 +393,18 @@ func (c *compiler) node(i int, b *aetext.Node) error {
 			return err
 		}
 	case "end":
+		if _, ok := b.Field("value"); ok {
+			slot, err := c.graph.slot(stringField(b, "value"))
+			if err != nil {
+				return err
+			}
+			n.output = slot
+		}
 		n.result = stringField(b, "result")
 		if !validID(n.result) {
 			return fmt.Errorf("expected a result ID")
 		}
-		return checkFields(b, c.layout, "result")
+		return checkFields(b, c.layout, "result", "value")
 	default:
 		return fmt.Errorf("unknown node type")
 	}
@@ -364,42 +412,4 @@ func (c *compiler) node(i int, b *aetext.Node) error {
 		return err
 	}
 	return c.edge(b, "next", &n.next)
-}
-
-func (g *Graph) checkRoutes() error {
-	if len(g.entries) == 0 {
-		return fmt.Errorf("dialogue has no entry")
-	}
-	reverse := make([][]int, len(g.nodes))
-	var queue []int
-	for i, n := range g.nodes {
-		switch n.kind {
-		case "end":
-			queue = append(queue, i)
-			continue
-		case "action":
-			reverse[n.failed.target] = append(reverse[n.failed.target], i)
-		case "choice":
-			for _, o := range n.options {
-				reverse[o.next.target] = append(reverse[o.next.target], i)
-			}
-		}
-		reverse[n.next.target] = append(reverse[n.next.target], i)
-	}
-	exits := make([]bool, len(g.nodes))
-	for len(queue) > 0 {
-		i := queue[len(queue)-1]
-		queue = queue[:len(queue)-1]
-		if exits[i] {
-			continue
-		}
-		exits[i] = true
-		queue = append(queue, reverse[i]...)
-	}
-	for i, ok := range exits {
-		if !ok {
-			return fmt.Errorf("node %q has no path to an end", g.nodes[i].id)
-		}
-	}
-	return nil
 }

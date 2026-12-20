@@ -7,11 +7,13 @@ import (
 	"math"
 
 	"aego/asset"
+	"aego/contracts/persistence"
 	"aego/contracts/scriptevents"
 	"aego/core/ids"
 	"aego/engine"
 	"aego/engine/module"
 	"aego/engine/problems"
+	"aego/format/aetext"
 	"aego/format/dialogue"
 	"aego/scene"
 	"aego/script/abi"
@@ -59,10 +61,16 @@ func validate(c *module.AssetCheck) []problems.Diagnostic {
 			err = fmt.Errorf("missing screen %s", g.Screen().String())
 		}
 	}
-	if err == nil {
-		return nil
+	subject := problems.Subject{Asset: c.ID, File: c.Path, Kind: problems.SubjectAsset}
+	if err != nil {
+		return []problems.Diagnostic{{Code: asset.CodeDialogue, Severity: problems.Error, BlocksPlay: true, Subject: subject, Message: err.Error()}}
 	}
-	return []problems.Diagnostic{{Code: asset.CodeDialogue, Severity: problems.Error, BlocksPlay: true, Message: err.Error()}}
+	var findings []problems.Diagnostic
+	for _, msg := range g.Warnings() {
+		subject.Field = msg
+		findings = append(findings, problems.Diagnostic{Code: asset.CodeDialogue, Severity: problems.Warning, Subject: subject, Message: msg})
+	}
+	return findings
 }
 
 func (m *Module) AttachWorld(c *module.AttachContext) error {
@@ -84,12 +92,13 @@ func (m *Module) DetachWorld(c *module.AttachContext) {
 }
 
 type session struct {
-	owner  scene.NodeHandle
-	asset  ids.AssetID
-	graph  *dialogue.Graph
-	run    *dialogue.Run
-	token  int64
-	notify bool
+	owner    scene.NodeHandle
+	asset    ids.AssetID
+	graph    *dialogue.Graph
+	run      *dialogue.Run
+	token    int64
+	notify   bool
+	revision uint64
 }
 
 type Service struct {
@@ -134,7 +143,23 @@ func (s *Service) load(id ids.AssetID) (*dialogue.Graph, error) {
 	return load()
 }
 
+func (s *Service) facts() dialogue.Facts {
+	f, _ := engine.ServiceOf[dialogue.Facts](s.world, persistence.ServiceID)
+	return f
+}
+
+func (s *Service) factRevision() uint64 {
+	if f, ok := s.facts().(interface{ FactRevision() uint64 }); ok {
+		return f.FactRevision()
+	}
+	return 0
+}
+
 func (s *Service) Start(owner scene.NodeHandle, id ids.AssetID, entry string, player int) (int64, error) {
+	return s.StartWith(owner, id, entry, player, nil)
+}
+
+func (s *Service) StartWith(owner scene.NodeHandle, id ids.AssetID, entry string, player int, params []aetext.Field) (int64, error) {
 	if s == nil || s.sc == nil || !s.sc.IsAlive(owner) || uint(player) >= uint(len(s.sessions)) {
 		return 0, dialogue.ErrStale
 	}
@@ -149,13 +174,13 @@ func (s *Service) Start(owner scene.NodeHandle, id ids.AssetID, entry string, pl
 	if err != nil {
 		return 0, err
 	}
-	r, err := graph.Start(entry, s.runs+1, s.tokens+1, player)
+	r, err := graph.StartWith(entry, s.runs+1, s.tokens+1, player, s.facts(), params)
 	if err != nil {
 		return 0, err
 	}
 	s.runs++
 	s.tokens++
-	*x = session{owner, id, graph, r, s.tokens, true}
+	*x = session{owner: owner, asset: id, graph: graph, run: r, token: s.tokens, notify: true, revision: s.factRevision()}
 	return s.runs, nil
 }
 
@@ -173,6 +198,14 @@ func (s *Service) lookup(owner scene.NodeHandle, id int64) *session {
 }
 
 func (s *Service) respond(x *session, token, player int64, op string, arg string, ok bool) bool {
+	return s.input(x, token, player, op, arg, ok, aetext.Value{})
+}
+
+func (s *Service) Deliver(owner scene.NodeHandle, id, token, player int64, event string, value aetext.Value) bool {
+	return s.input(s.lookup(owner, id), token, player, "signal", event, false, value)
+}
+
+func (s *Service) input(x *session, token, player int64, op string, arg string, ok bool, payload aetext.Value) bool {
 	if x == nil || x.run.Done() || x.token != token || s.tokens == math.MaxInt64 {
 		return false
 	}
@@ -185,6 +218,8 @@ func (s *Service) respond(x *session, token, player int64, op string, arg string
 	switch op {
 	case "choose":
 		err = r.Choose(t, arg)
+	case "signal":
+		err = r.Deliver(t, arg, payload)
 	case "advance":
 		err = r.Advance(t)
 	case "resolve":
@@ -194,11 +229,12 @@ func (s *Service) respond(x *session, token, player int64, op string, arg string
 	default:
 		return false
 	}
-	if err != nil && r.Phase() != dialogue.Failed {
+	if err != nil && err != dialogue.ErrChanged && r.Phase() != dialogue.Failed {
 		return false
 	}
 	s.tokens++
 	x.token = s.tokens
+	x.revision = s.factRevision()
 	x.notify = true
 	return err == nil
 }
@@ -222,7 +258,31 @@ func (s *Service) publish() {
 			*x = session{}
 			continue
 		}
-		if !x.notify || !s.sc.EffectiveEnabled(x.owner) {
+		if !s.sc.EffectiveEnabled(x.owner) {
+			continue
+		}
+		if x.run.Phase() == dialogue.Choice && s.tokens < math.MaxInt64 {
+			if rev := s.factRevision(); rev != x.revision {
+				changed, err := x.run.Refresh(x.run.Ticket())
+				x.revision = s.factRevision()
+				if changed || err != nil {
+					s.tokens++
+					x.token = s.tokens
+					x.notify = true
+				}
+			}
+		}
+		// Input already ran this tick. Newly presented choices get their full first tick.
+		if !x.notify && !x.run.Done() && s.tokens < math.MaxInt64 {
+			ticket := x.run.Ticket()
+			err := x.run.Tick(ticket)
+			if err != nil || x.run.Ticket() != ticket {
+				s.tokens++
+				x.token = s.tokens
+				x.notify = true
+			}
+		}
+		if !x.notify {
 			continue
 		}
 		sink, _ := engine.ServiceOf[scriptevents.Sink](s.world, scriptevents.ServiceID)

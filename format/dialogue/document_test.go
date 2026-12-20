@@ -1,11 +1,12 @@
 package dialogue
 
 import (
-	"aego/format/aetext"
 	"bytes"
 	"os"
 	"strings"
 	"testing"
+
+	"aego/format/aetext"
 )
 
 func fixture(t *testing.T) []byte {

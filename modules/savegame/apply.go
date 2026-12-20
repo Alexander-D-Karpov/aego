@@ -75,6 +75,7 @@ func (s *Service) applyPrepared(doc *save.Doc) error {
 		s.applySpawnContent(p)
 	}
 	s.m.global.Fields = cloneFields(doc.Global)
+	s.m.factRevision++
 	s.loadingSlot = true
 	err := s.loadSections(doc)
 	s.loadingSlot = false
@@ -193,7 +194,7 @@ func (s *Service) prepareSections(doc *save.Doc) error {
 			}
 		}
 		if validator, ok := o.Section.(persistence.SectionPreflight); ok {
-			if err := validator.CheckResources(s.world, sec.Node); err != nil {
+			if err := validator.CheckResources(s.world, sec.Node, doc.Global); err != nil {
 				return fmt.Errorf("preflight save section %s: %w", o.ID, err)
 			}
 		}
