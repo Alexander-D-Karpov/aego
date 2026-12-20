@@ -13,6 +13,11 @@ script Receiver {
     @persist var run int
     @persist var host int
     @persist var coop bool
+    @persist var lineRun int
+    @persist var lineKey string
+    @persist var progress int
+    @persist var length int
+    var restoringLine bool
     var crewHint string
     var offer int
     var lastCommand int
@@ -139,7 +144,29 @@ script Receiver {
             ui.SetText(view, "relayB", b)
             ui.SetText(view, "board", ui.Translate("radio.goal") + "   " + string(count) + " / 2     •     " + ui.Translate("radio.coins") + "   " + string(save.GlobalInt("coins", 7)))
         }
-        ui.SetText(view, "message", ui.Translate(message))
+        full := ui.Translate(message)
+        ui.SetText(view, "message", full)
+        label := ui.TextTarget(view, "message")
+        if stage == "line" {
+            count := ui.Graphemes(full)
+            if lineRun != run || lineKey != message {
+                progress = 0
+                lineRun = run
+                lineKey = message
+            } else if count != length && length > 0 {
+                progress = progress * count / length
+            }
+            length = count
+            if progress < length {
+                action = "radio.show"
+                ui.Reveal(label, progress)
+            } else { ui.Reveal(label, -1) }
+        } else {
+            lineKey = ""
+            length = 0
+            progress = 0
+            ui.Reveal(label, -1)
+        }
         ui.SetText(view, "call", ui.Translate(action))
     }
 
@@ -162,11 +189,14 @@ script Receiver {
         writing = 0
         writeFailed = false
         offer = dialogue.Token(run)
+        restoringLine = true
         display()
     }
 
     func OnDialogue(session int, token int, phase string, point string) {
         if session != run || token != dialogue.Token(run) { return }
+        if phase == "line" && !restoringLine && offer != token && offer != 0 { lineKey = "" }
+        restoringLine = false
         offer = token
         display()
     }
@@ -213,6 +243,11 @@ script Receiver {
         stage := dialogue.Phase(run)
         if action == "call" && key != string(offer) { return }
         if stage == "line" && action == "call" {
+            if progress < length {
+                progress = length
+                display()
+                return
+            }
             dialogue.Advance(run, offer, player)
             return
         }
@@ -257,6 +292,12 @@ script Receiver {
     }
 
     func FixedUpdate(dt float) {
+        if progress < length && dialogue.Phase(run) == "line" {
+            progress = progress + 1
+            view := ui.Open(node)
+            ui.Reveal(ui.TextTarget(view, "message"), progress)
+            if progress >= length { ui.SetText(view, "call", ui.Translate("radio.next")) }
+        }
         if coop {
             leader := lead()
             if leader >= 0 && leader != host && dialogue.Transfer(run,offer,host,leader) {

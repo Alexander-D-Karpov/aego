@@ -284,6 +284,9 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	}
 	wait("call", "Answer")
 	click("call")
+	wait("call", "Show full line")
+	shot("typing")
+	click("call")
 	wait("call", "Continue")
 	click("call")
 	wait("first", "I’ll do it")
@@ -338,6 +341,8 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	click("language")
 	wait("option2", "What happened?")
 	click("option2")
+	wait("call", "Show full line")
+	click("call")
 	wait("call", "Continue")
 	click("call")
 	wait("option2", "Back to work")

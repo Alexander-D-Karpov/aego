@@ -244,12 +244,18 @@ func runRelayPanel(t *testing.T, mode string) {
 	if wait("language", "", true).Text == "EN" {
 		tap("language")
 	}
-	tap("call")
-	tap("call")
+	answer := func() {
+		t.Helper()
+		tap("call")
+		wait("call", "Show full line", true)
+		tap("call")
+		wait("call", "Continue", true)
+		tap("call")
+	}
+	answer()
 	tap("second")
 	wait("call", "Call back", true)
-	tap("call")
-	tap("call")
+	answer()
 	tap("first")
 	wait("talk", "Call Mira", true)
 	if mode == "touch" {
@@ -355,6 +361,8 @@ func runRelayPanel(t *testing.T, mode string) {
 	wait("", "Restore both relays before opening the airlock.", true)
 	tap("option2")
 	wait("", "A solar flare knocked out the station’s main grid.", true)
+	tap("call")
+	wait("call", "Continue", true)
 	tap("call")
 	wait("option2", "Back to work", true)
 	tap("option2")

@@ -1182,6 +1182,29 @@
           }
         }
       }
+    },
+    {
+      "ID": "15f1000000000000000000000000abcd",
+      "Domain": "radio",
+      "Name": "show",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Show full line"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Показать целиком"
+          }
+        }
+      }
     }
   ]
 }

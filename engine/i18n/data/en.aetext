@@ -1562,6 +1562,9 @@ messages version=1 lang=en {
   msg "api.aego/ui.FormatText" {
     text="Formats multiple named arguments encoded as a JSON object. Each value supplies Type and Text strings, including exact int64 values."
   }
+  msg "api.aego/ui.Graphemes" {
+    text="Counts extended grapheme clusters in a UI string. Invalid text or a string over 65536 bytes returns −1."
+  }
   msg "api.aego/ui.Language" {
     text="Returns the active project tag after fallback, or an empty string without a catalog."
   }
@@ -1585,6 +1588,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/ui.Remove" {
     text="Deletes one choice by key and cancels a pending pointer selection."
+  }
+  msg "api.aego/ui.Reveal" {
+    text="Shows the first count graphemes of a label without changing its layout. A ligature appears as a unit. Use −1 to show the whole label."
   }
   msg "api.aego/ui.SetFlag" {
     text="Sets a boolean parameter in the owning screen."
@@ -1612,6 +1618,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/ui.Subtitle" {
     text="Posts a localized game-time speech cue. Use a duration of zero for manual removal and player −1 for shared output."
+  }
+  msg "api.aego/ui.TextTarget" {
+    text="Finds the unique label bound to a text parameter in a screen or subtree. Missing and ambiguous roles return nil."
   }
   msg "api.aego/ui.Translate" {
     text="Resolves domain.name or domain.name@context. Missing translations show the key in brackets."

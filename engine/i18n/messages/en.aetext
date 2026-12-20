@@ -3416,170 +3416,17 @@ messages version=1 lang=en {
   msg "editor.datatable.v_more_issue_s" {
     text="{v} more issue(s)"
   }
-  msg "editor.dialogue.add_role" {
-    text="+ Speaker"
-  }
-  msg "editor.dialogue.add_sprite" {
-    text="Import a portrait image in Assets first."
-  }
-  msg "editor.dialogue.clip" {
-    text="Animation"
-  }
-  msg "editor.dialogue.emotion" {
-    text="Expression"
-  }
-  msg "editor.dialogue.facing" {
-    text="Orientation"
-  }
-  msg "editor.dialogue.flipped" {
-    text="Mirrored"
-  }
-  msg "editor.dialogue.image" {
-    text="Open image"
-  }
-  msg "editor.dialogue.name_key" {
-    text="Display name key"
-  }
-  msg "editor.dialogue.narration" {
-    text="Narration"
-  }
-  msg "editor.dialogue.new_portrait" {
-    text="+ Portrait"
-  }
-  msg "editor.dialogue.none" {
-    text="None"
-  }
-  msg "editor.dialogue.original" {
-    text="Original"
-  }
-  msg "editor.dialogue.placement" {
-    text="Position"
-  }
-  msg "editor.dialogue.portrait" {
-    text="Portrait"
-  }
-  msg "editor.dialogue.role" {
-    text="Speaker"
-  }
-  msg "editor.dialogue.sprite" {
-    text="Image"
-  }
-  msg "editor.dialogue.empty" {
-    text="Empty graph"
-  }
-  msg "editor.dialogue.comment" {
-    text="Comment"
-  }
-  msg "editor.dialogue.duplicate" {
-    text="Duplicate"
-  }
-  msg "editor.dialogue.fold" {
-    text="Fold / open"
-  }
-  msg "editor.dialogue.frame" {
-    text="Group frame"
-  }
-  msg "editor.dialogue.keys" {
-    text="Arrows select · F fit · / find · L lines · Space fold · D duplicate · G frame"
-  }
-  msg "editor.dialogue.select_group" {
-    text="Select group"
-  }
-  msg "editor.dialogue.choice_index" {
-    text="Decision"
-  }
-  msg "editor.dialogue.continue" {
-    text="Continue"
-  }
-  msg "editor.dialogue.depth" {
-    text="Depth"
-  }
-  msg "editor.dialogue.fresh" {
-    text="Fresh stack and visits, current inputs"
-  }
-  msg "editor.dialogue.from" {
-    text="Start here"
-  }
-  msg "editor.dialogue.live" {
-    text="Live game · read only"
-  }
-  msg "editor.dialogue.mock" {
-    text="Choose a simulated outcome"
-  }
-  msg "editor.dialogue.next_node" {
-    text="Node →"
-  }
-  msg "editor.dialogue.no_live" {
-    text="No matching session"
-  }
-  msg "editor.dialogue.other_build" {
-    text="The game uses a different revision"
-  }
-  msg "editor.dialogue.prev_node" {
-    text="← Node"
-  }
-  msg "editor.dialogue.preview" {
-    text="To preview"
-  }
-  msg "editor.dialogue.rolled" {
-    text="Failed step rolled back"
-  }
-  msg "editor.dialogue.stepout" {
-    text="Step out of call"
-  }
-  msg "editor.dialogue.stop_cond" {
-    text="Break on conditions"
-  }
-  msg "editor.dialogue.stop_node" {
-    text="Break at"
-  }
-  msg "editor.dialogue.trace" {
-    text="Step through nodes"
-  }
-  msg "editor.dialogue.trace_limit" {
-    text="Trace limit reached"
-  }
-  msg "editor.dialogue.delay" {
-    text="Duration in fixed ticks"
-  }
-  msg "editor.dialogue.new_case" {
-    text="Add case"
-  }
-  msg "editor.dialogue.no_case" {
-    text="No unused case value available"
-  }
-  msg "editor.dialogue.no_payload" {
-    text="No event payload"
-  }
-  msg "editor.dialogue.remove_case" {
-    text="Remove case"
-  }
-  msg "editor.dialogue.timeout" {
-    text="Timeout edge"
-  }
-  msg "editor.dialogue.to_entry" {
-    text="Go to called entry"
-  }
-  msg "editor.dialogue.use_argument" {
-    text="Command argument"
-  }
-  msg "editor.dialogue.wait_event" {
-    text="Wait for event"
-  }
-  msg "editor.dialogue.connect" {
-    text="Connect to existing node"
-  }
-  msg "editor.dialogue.lookup_port" {
-    text="Find node at port · P"
-  }
-  msg "editor.dialogue.port_hint" {
-    text="Search by type, name or ID · Enter to apply · Esc to cancel"
-  }
   msg "editor.dialogue.action" {
     text="Command"
   }
   msg "editor.dialogue.add" {
     text="Add value"
+  }
+  msg "editor.dialogue.add_role" {
+    text="+ Speaker"
+  }
+  msg "editor.dialogue.add_sprite" {
+    text="Import a portrait image in Assets first."
   }
   msg "editor.dialogue.add_test" {
     text="Add condition"
@@ -3623,8 +3470,17 @@ messages version=1 lang=en {
   msg "editor.dialogue.choice" {
     text="Choice"
   }
+  msg "editor.dialogue.choice_index" {
+    text="Decision"
+  }
   msg "editor.dialogue.cinematic" {
     text="Play a cutscene"
+  }
+  msg "editor.dialogue.clip" {
+    text="Animation"
+  }
+  msg "editor.dialogue.comment" {
+    text="Comment"
   }
   msg "editor.dialogue.compare" {
     text="Compare a variable"
@@ -3635,11 +3491,23 @@ messages version=1 lang=en {
   msg "editor.dialogue.confirm" {
     text="Apply or discard the pending edit first."
   }
+  msg "editor.dialogue.connect" {
+    text="Connect to existing node"
+  }
+  msg "editor.dialogue.continue" {
+    text="Continue"
+  }
   msg "editor.dialogue.copy" {
     text="Copy"
   }
   msg "editor.dialogue.defaults" {
     text="Reset test values"
+  }
+  msg "editor.dialogue.delay" {
+    text="Duration in fixed ticks"
+  }
+  msg "editor.dialogue.depth" {
+    text="Depth"
   }
   msg "editor.dialogue.details" {
     text="Details"
@@ -3647,11 +3515,20 @@ messages version=1 lang=en {
   msg "editor.dialogue.discard" {
     text="Discard"
   }
+  msg "editor.dialogue.duplicate" {
+    text="Duplicate"
+  }
   msg "editor.dialogue.edge" {
     text="Outgoing edge"
   }
   msg "editor.dialogue.edit" {
     text="Edit"
+  }
+  msg "editor.dialogue.emotion" {
+    text="Expression"
+  }
+  msg "editor.dialogue.empty" {
+    text="Empty graph"
   }
   msg "editor.dialogue.empty_lines" {
     text="Insert a line or choice to start the script."
@@ -3674,17 +3551,38 @@ messages version=1 lang=en {
   msg "editor.dialogue.external" {
     text="Target for external edges"
   }
+  msg "editor.dialogue.facing" {
+    text="Orientation"
+  }
   msg "editor.dialogue.find" {
     text="Find"
   }
   msg "editor.dialogue.fit" {
     text="Fit graph"
   }
+  msg "editor.dialogue.flipped" {
+    text="Mirrored"
+  }
+  msg "editor.dialogue.fold" {
+    text="Fold / open"
+  }
+  msg "editor.dialogue.frame" {
+    text="Group frame"
+  }
+  msg "editor.dialogue.fresh" {
+    text="Fresh stack and visits, current inputs"
+  }
+  msg "editor.dialogue.from" {
+    text="Start here"
+  }
   msg "editor.dialogue.gated" {
     text="Conditional dialogue"
   }
   msg "editor.dialogue.greeting" {
     text="Single line"
+  }
+  msg "editor.dialogue.image" {
+    text="Open image"
   }
   msg "editor.dialogue.initial" {
     text="Default value"
@@ -3698,6 +3596,9 @@ messages version=1 lang=en {
   msg "editor.dialogue.jump" {
     text="Jump"
   }
+  msg "editor.dialogue.keys" {
+    text="Arrows select · F fit · / find · L lines · Space fold · D duplicate · G frame"
+  }
   msg "editor.dialogue.limited" {
     text="Search limit reached"
   }
@@ -3710,11 +3611,26 @@ messages version=1 lang=en {
   msg "editor.dialogue.literal" {
     text="Constant"
   }
+  msg "editor.dialogue.live" {
+    text="Live game · read only"
+  }
+  msg "editor.dialogue.lookup_port" {
+    text="Find node at port · P"
+  }
   msg "editor.dialogue.missing" {
     text="Untried edges"
   }
+  msg "editor.dialogue.mock" {
+    text="Choose a simulated outcome"
+  }
   msg "editor.dialogue.name" {
     text="Label"
+  }
+  msg "editor.dialogue.name_key" {
+    text="Display name key"
+  }
+  msg "editor.dialogue.narration" {
+    text="Narration"
   }
   msg "editor.dialogue.negate" {
     text="Not"
@@ -3722,11 +3638,23 @@ messages version=1 lang=en {
   msg "editor.dialogue.new" {
     text="Dialogue graph (.aedialogue)…"
   }
+  msg "editor.dialogue.new_case" {
+    text="Add case"
+  }
   msg "editor.dialogue.new_option" {
     text="Add reply"
   }
+  msg "editor.dialogue.new_portrait" {
+    text="+ Portrait"
+  }
   msg "editor.dialogue.new_variable" {
     text="New variable"
+  }
+  msg "editor.dialogue.next_node" {
+    text="Node →"
+  }
+  msg "editor.dialogue.no_case" {
+    text="No unused case value available"
   }
   msg "editor.dialogue.no_catalog" {
     text="Create a translation catalog in Assets first."
@@ -3734,8 +3662,17 @@ messages version=1 lang=en {
   msg "editor.dialogue.no_link" {
     text="Do not link"
   }
+  msg "editor.dialogue.no_live" {
+    text="No matching session"
+  }
+  msg "editor.dialogue.no_payload" {
+    text="No event payload"
+  }
   msg "editor.dialogue.nodes" {
     text="Nodes"
+  }
+  msg "editor.dialogue.none" {
+    text="None"
   }
   msg "editor.dialogue.not_found" {
     text="No match for"
@@ -3749,11 +3686,35 @@ messages version=1 lang=en {
   msg "editor.dialogue.open_key" {
     text="Translation"
   }
+  msg "editor.dialogue.original" {
+    text="Original"
+  }
+  msg "editor.dialogue.other_build" {
+    text="The game uses a different revision"
+  }
   msg "editor.dialogue.paste" {
     text="Paste"
   }
+  msg "editor.dialogue.placement" {
+    text="Position"
+  }
+  msg "editor.dialogue.port_hint" {
+    text="Search by type, name or ID · Enter to apply · Esc to cancel"
+  }
+  msg "editor.dialogue.portrait" {
+    text="Portrait"
+  }
+  msg "editor.dialogue.prev_node" {
+    text="← Node"
+  }
+  msg "editor.dialogue.preview" {
+    text="To preview"
+  }
   msg "editor.dialogue.remove" {
     text="Remove reply"
+  }
+  msg "editor.dialogue.remove_case" {
+    text="Remove case"
   }
   msg "editor.dialogue.remove_test" {
     text="Remove"
@@ -3767,8 +3728,17 @@ messages version=1 lang=en {
   msg "editor.dialogue.return" {
     text="Return"
   }
+  msg "editor.dialogue.role" {
+    text="Speaker"
+  }
+  msg "editor.dialogue.rolled" {
+    text="Failed step rolled back"
+  }
   msg "editor.dialogue.sandbox" {
     text="Private test · no game writes"
+  }
+  msg "editor.dialogue.select_group" {
+    text="Select group"
   }
   msg "editor.dialogue.select_line" {
     text="Select line"
@@ -3779,6 +3749,9 @@ messages version=1 lang=en {
   msg "editor.dialogue.set" {
     text="Set value"
   }
+  msg "editor.dialogue.sprite" {
+    text="Image"
+  }
   msg "editor.dialogue.stale" {
     text="The document changed. Review your text before applying it again."
   }
@@ -3787,6 +3760,15 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.states" {
     text="States"
+  }
+  msg "editor.dialogue.stepout" {
+    text="Step out of call"
+  }
+  msg "editor.dialogue.stop_cond" {
+    text="Break on conditions"
+  }
+  msg "editor.dialogue.stop_node" {
+    text="Break at"
   }
   msg "editor.dialogue.switch" {
     text="Switch"
@@ -3797,8 +3779,20 @@ messages version=1 lang=en {
   msg "editor.dialogue.ticks" {
     text="ticks left"
   }
+  msg "editor.dialogue.timeout" {
+    text="Timeout edge"
+  }
   msg "editor.dialogue.title" {
     text="Dialogue graph"
+  }
+  msg "editor.dialogue.to_entry" {
+    text="Go to called entry"
+  }
+  msg "editor.dialogue.trace" {
+    text="Step through nodes"
+  }
+  msg "editor.dialogue.trace_limit" {
+    text="Trace limit reached"
   }
   msg "editor.dialogue.ungroup" {
     text="Ungroup"
@@ -3811,6 +3805,9 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.usage" {
     text="Drag nodes to arrange them. Pan with the middle mouse button and zoom with the wheel."
+  }
+  msg "editor.dialogue.use_argument" {
+    text="Command argument"
   }
   msg "editor.dialogue.variables" {
     text="Variables"
@@ -3826,6 +3823,9 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.wait" {
     text="Wait"
+  }
+  msg "editor.dialogue.wait_event" {
+    text="Wait for event"
   }
   msg "editor.dialogue.write" {
     text="Write to"

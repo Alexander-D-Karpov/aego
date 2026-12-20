@@ -163,6 +163,7 @@ func (h *Host) paintControl(l paintList, s *screen, i int, r mathx.Rect, st uido
 	case "spacer":
 		return
 	}
+	w.textRun.revealed = w.controlState.reveal
 	h.drawRun(s, r, &w.textRun, st)
 }
 

@@ -63,6 +63,8 @@ type widget struct {
 	scroll mathx.Vec2
 }
 type textRun struct {
+	revealed      uint32
+	stops         []int
 	lines         int
 	fontRevision  uint32
 	truncated     bool

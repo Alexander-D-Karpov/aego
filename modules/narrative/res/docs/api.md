@@ -128,3 +128,9 @@ To test a wait, send the event with its sample value or take the timeout edge. F
 Click a square on the right edge of a node or select an outgoing edge and press **P**. Type a node type to insert it or find an existing destination by name or ID. **Call** adds a new entry and return together. Follow **Go to called entry** to edit that branch. Declare a parameter in **Variables**, then select it on the call to pass a literal or a compatible variable. Leaving it off uses its default.
 
 Insert **Switch** to compare a variable with distinct values. The default edge handles any remaining value. On a **Wait**, use ticks for a delay or enable **Wait for event** and choose a writable variable for its payload. Choices, commands and event waits can have a **Timeout edge**. Set its duration in fixed ticks and connect it to the fallback path you want.
+
+## Reveal a line
+
+Bind a label's text to the string parameter `message`. Find the label with `ui.TextTarget(root, "message")` and check `ui.Valid`. The lookup fails when a subtree has multiple labels for the same parameter. Give each role its own parameter or narrow the lookup to one subtree.
+
+Set the entire translated string once with `ui.SetText`. Count it with `ui.Graphemes`. Call `ui.Reveal(label, count)` as the line progresses and pass −1 to show it immediately. Line breaks, alignment and focus stay in place. The renderer shows a ligature as a unit. The script in `examples/last-signal` preserves the fraction already shown when switching languages. Pressing the action during typing reveals the text. A separate press continues the dialogue.

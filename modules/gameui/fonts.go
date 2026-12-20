@@ -183,6 +183,7 @@ func (h *Host) typeset(state *textRun, req shaped.Request, st uidoc.Style, limit
 		state.run = req
 		state.truncated = false
 		state.layout = nil
+		state.stops = nil
 		if !st.Font.IsZero() || len(h.lang.faces) > 0 {
 			src, _ := h.assets.(fontSource)
 			font := st.Font
@@ -294,10 +295,14 @@ func (f *fontStore) paint(list *draw.List, b mathx.Rect, w *textRun, style uidoc
 	case "end":
 		pos.X = b.X + b.W - w.size.X
 	}
+	limit := w.visibleLimit()
+	if limit == 0 {
+		return nil
+	}
 	if w.layout == nil {
 		if f.baked != nil {
 			list.SetFont(f.baked)
-			list.TextScaled(w.bitmap, pos, style.Ink, w.run.Size/f.baked.Size)
+			list.TextScaled(w.visibleBitmap(limit), pos, style.Ink, w.run.Size/f.baked.Size)
 		}
 		return nil
 	}
@@ -306,6 +311,9 @@ func (f *fontStore) paint(list *draw.List, b mathx.Rect, w *textRun, style uidoc
 	for _, line := range w.layout.Lines {
 		left := pos.X + shaped.LineOffset(line.Width, w.size.X, w.align)
 		for _, g := range w.layout.Glyphs[line.First : line.First+line.Count] {
+			if limit >= 0 && g.End > limit {
+				continue
+			}
 			begin := f.timing.begin()
 			spr, err := f.atlas.Glyph(g, px)
 			if f.timing != nil {

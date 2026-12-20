@@ -3,7 +3,7 @@
 Open `project.aego` in Aego and open `assets/operator.aedialogue` in Assets. Follow the two replies from **Acknowledge**. The first leads to the `accept` command in `scripts/radio/receiver.aes`. The second ends the call.
 
 1. Open the main scene, start Play and click the Game view.
-2. Choose **Answer**, then **Continue**. Save while the replies are visible.
+2. Choose **Answer**. Press **Show full line** during typing or wait for the complete sentence. Press **Continue** separately to see the replies. Save while both are visible.
 3. Switch between English and Russian. Choose **Not yet** and check that Mira offers to call back.
 4. Load the slot and choose **I’ll do it**. Mira confirms the task. The consumed replies disappear.
 
@@ -24,7 +24,7 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 Откройте `project.aego` в Aego. В панели ресурсов откройте `assets/operator.aedialogue`. Проследите две ветки от узла **Acknowledge**. Первая вызывает команду `accept` в `scripts/radio/receiver.aes`. Вторая завершает разговор.
 
 1. Откройте главную сцену, запустите игру и щёлкните в окне игры.
-2. Выберите **Ответить**, затем **Дальше**. Сохранитесь, пока видны оба ответа.
+2. Выберите **Ответить**. Во время печати нажмите **Показать целиком** или дождитесь полной фразы. Отдельно нажмите **Дальше**, чтобы увидеть варианты. Сохранитесь, пока видны оба ответа.
 3. Переключите язык на английский и обратно. Нажмите **Позже** и проверьте, что можно вызвать Миру снова.
 4. Загрузите сохранение и выберите **Беру на себя**. Мира подтвердит задание. Кнопки ответа исчезнут.
 

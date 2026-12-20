@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="b5ee6f1f07b56fd6f7cb887750ba1415983c77e053c2e4d27495ca5565b98ab5"
+  abi="7cac4fba68028415189488a5bf4b22cf702f223521884f965445b252a203a32c"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -3013,6 +3013,12 @@ manifest version=6 {
       names=["key", "arguments"]
       doc="FormatText formats multiple named arguments encoded as a JSON object. Each value supplies Type and Text strings, including exact int64 values."
     }
+    func "Graphemes" {
+      params=["string"]
+      result="int"
+      names=["text"]
+      doc="Graphemes counts extended grapheme clusters in a UI string. Invalid text or a string over 65536 bytes returns −1."
+    }
     func "Language" {
       params=[]
       result="string"
@@ -3059,6 +3065,12 @@ manifest version=6 {
       result="bool"
       names=["list", "key"]
       doc="Remove deletes one choice by key and cancels a pending pointer selection."
+    }
+    func "Reveal" {
+      params=["Handle<aego/ui.Element>", "int"]
+      result="bool"
+      names=["label", "count"]
+      doc="Reveal shows the first count graphemes of a label without changing its layout. A ligature appears as a unit. Use −1 to show the whole label."
     }
     func "SetFlag" {
       params=["Handle<aego/ui.Element>", "string", "bool"]
@@ -3113,6 +3125,12 @@ manifest version=6 {
       result="bool"
       names=["id", "speaker", "key", "seconds", "player"]
       doc="Subtitle posts a localized game-time speech cue. Use a duration of zero for manual removal and player −1 for shared output."
+    }
+    func "TextTarget" {
+      params=["Handle<aego/ui.Element>", "string"]
+      result="Handle<aego/ui.Element>"
+      names=["parent", "parameter"]
+      doc="TextTarget finds the unique label bound to a text parameter in a screen or subtree. Missing and ambiguous roles return nil."
     }
     func "Translate" {
       params=["string"]

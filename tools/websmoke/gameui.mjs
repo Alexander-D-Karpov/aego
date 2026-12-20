@@ -256,12 +256,18 @@ async function lastSignal(page, canvas, capture) {
     };
     await page.context().setOffline(true);
     await canvas.focus();
+    // One tick per frame keeps the first line in progress during screenshot capture on software renderers.
+    await page.evaluate(() => aegoGame.lockstep(true));
     await click(352,280);
     assert.equal(await page.locator("#vpad").count(),0,"virtual controls obscure direct touch targets");
+    const typing = await capture("typing");
+    await click(352,280);
     const request = await capture("request");
+    assert.ok(!message(request).equals(message(typing)) && answer(request)+first(request)===0,"first advance must reveal only the current line");
     assert.ok(ink(request,120,181,464,46)>200,"missing operator line");
     await click(352,280);
     const prompt = await capture("answers");
+    await page.evaluate(() => aegoGame.lockstep(false));
     assert.ok(answer(prompt)>45 && first(prompt)>45,"missing answers");
     await click(639,40);
     const translated = await capture("translated");
