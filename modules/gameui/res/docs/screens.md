@@ -1,7 +1,7 @@
 ---
 id: game-screens
 title: Game screens and button actions
-icon: panel.game
+icon: file.screen
 group: gameplay
 order: 46
 ---

@@ -1,6 +1,9 @@
 package iconuse
 
-import "aego/engine/module"
+import (
+	"aego/engine/module"
+	"aego/format/uidoc"
+)
 
 const Owner = "editor"
 
@@ -12,8 +15,18 @@ type Reservation struct {
 
 var Reserved = []Reservation{}
 
+func Control(kind string) string {
+	if kind == "textInput" {
+		return "control.text_input"
+	}
+	return "control." + kind
+}
+
 func Uses() []module.IconUse {
 	out := append([]module.IconUse(nil), Editor...)
+	for _, k := range uidoc.Palette() {
+		out = append(out, use(Control(k.Name), 16, "Screen editor tree and palette: "+k.Name))
+	}
 	for _, r := range Reserved {
 		out = append(out, module.IconUse{ID: r.ID, Owner: Owner, By: "reserved until Stage " + r.Until + ": " + r.Reason, Size: 16})
 	}
@@ -110,6 +123,10 @@ var Editor = []module.IconUse{
 	use("file.script", 24, "Assets: script tiles; code tabs"),
 	use("file.table", 24, "Assets: table tiles"),
 	use("file.texture", 24, "Assets: texture tiles"),
+	use("file.family", 24, "Assets and Create: font families"),
+	use("file.locales", 24, "Assets, Create and Agent: game translations"),
+	use("file.screen", 24, "Assets, Create, Agent and documentation: game screens"),
+	use("cat.gameui", 16, "Game UI category and API navigation"),
 	use("file.tileset", 24, "Assets: TileSet asset tiles"),
 	use("file.unknown", 24, "Assets: tiles of other kinds"),
 	use("help.about", 16, "Help → About Aego"),

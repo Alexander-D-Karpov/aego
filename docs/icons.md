@@ -35,6 +35,7 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `cat.engine` | engine | 14 | Agent panel: steps that read component types | ok |
 | `cat.game` | engine | 16 | Inspector and Add Component: components of a project module without an icon of their own; Add Component and Create: category | ok |
 | `cat.gameplay` | engine | 16 | template menu Gameplay | ok |
+| `cat.gameui` | engine | 16 | Game UI category and API navigation | ok |
 | `cat.node` | engine | 24 | New Project: template empty; Search: node results; Add Component and Create: category | ok |
 | `cat.particles` | engine | 16 | Add Component and Create: Effects category; template menu Effects | ok |
 | `cat.physics` | engine | 16 | Documentation navigation: physics group, script API and settings; template menu Physics | ok |
@@ -68,6 +69,29 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `comp.tags` | engine | 16 | component engine.Tags | ok |
 | `comp.vcam` | engine | 16 | component camera.VirtualCamera2D | ok |
 | `comp.zone` | engine | 16 | component camera.CameraZone2D | ok |
+| `control.button` | engine | 16 | Screen editor tree and palette: button | ok |
+| `control.checkbox` | engine | 16 | Screen editor tree and palette: checkbox | ok |
+| `control.dialog` | engine | 16 | Screen editor tree and palette: dialog | ok |
+| `control.dropdown` | engine | 16 | Screen editor tree and palette: dropdown | ok |
+| `control.hint` | engine | 16 | Screen editor tree and palette: hint | ok |
+| `control.image` | engine | 16 | Screen editor tree and palette: image | ok |
+| `control.include` | engine | 16 | Screen editor tree and palette: include | ok |
+| `control.label` | engine | 16 | Screen editor tree and palette: label | ok |
+| `control.list` | engine | 16 | Screen editor tree and palette: list | ok |
+| `control.notice` | engine | 16 | Screen editor tree and palette: notice | ok |
+| `control.panel` | engine | 16 | Screen editor tree and palette: panel | ok |
+| `control.popup` | engine | 16 | Screen editor tree and palette: popup | ok |
+| `control.progress` | engine | 16 | Screen editor tree and palette: progress | ok |
+| `control.radio` | engine | 16 | Screen editor tree and palette: radio | ok |
+| `control.scroll` | engine | 16 | Screen editor tree and palette: scroll | ok |
+| `control.separator` | engine | 16 | Screen editor tree and palette: separator | ok |
+| `control.slider` | engine | 16 | Screen editor tree and palette: slider | ok |
+| `control.slot` | engine | 16 | Screen editor tree and palette: slot | ok |
+| `control.spacer` | engine | 16 | Screen editor tree and palette: spacer | ok |
+| `control.stepper` | engine | 16 | Screen editor tree and palette: stepper | ok |
+| `control.tabs` | engine | 16 | Screen editor tree and palette: tabs | ok |
+| `control.text_input` | engine | 16 | Screen editor tree and palette: textInput | ok |
+| `control.toggle` | engine | 16 | Screen editor tree and palette: toggle | ok |
 | `dbg.aabbs` | engine | 16 | AABBs debug overlay | ok |
 | `dbg.broadphase` | engine | 16 | Broadphase Tree debug overlay | ok |
 | `dbg.contacts` | engine | 16 | Contacts debug overlay; Vectors → Contact Impulses | ok |
@@ -98,7 +122,9 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `file.data` | engine | 24 | Assets: data asset tiles | ok |
 | `file.download` | engine | 16 | Documentation: Install and run page; PNG inspector: Import section | ok |
 | `file.export` | engine | 16 | File → Export and the Export panel | ok |
+| `file.family` | engine | 24 | Assets and Create: font families | ok |
 | `file.folder` | engine | 24 | Assets: folders | ok |
+| `file.locales` | engine | 24 | Assets, Create and Agent: game translations | ok |
 | `file.mesh` | engine | 24 | Assets: mesh tiles | ok |
 | `file.open` | engine | 16 | Assets menu: Open | ok |
 | `file.package` | engine | 16 | Assets → New → Script Package | ok |
@@ -107,6 +133,7 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `file.reveal` | engine | 16 | Assets menu: Reveal in File Manager | ok |
 | `file.save` | engine | 16 | toolbar: Save | ok |
 | `file.scene` | engine | 24 | Assets: scene tiles; Scene tab | ok |
+| `file.screen` | engine | 24 | Assets, Create, Agent and documentation: game screens | ok |
 | `file.script` | engine | 24 | Assets: script tiles; code tabs | ok |
 | `file.table` | engine | 24 | Assets: table tiles | ok |
 | `file.texture` | engine | 24 | Assets: texture tiles | ok |
@@ -122,6 +149,7 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `gameplay.motion` | engine | 16 | component gameplay.Motion2D; template gameplay.platform; template gameplay.platformer; template gameplay.topdown | ok |
 | `gameplay.pickup` | engine | 16 | component gameplay.Pickup2D; template gameplay.pickup | ok |
 | `gameplay.respawn` | engine | 16 | component gameplay.Respawn | ok |
+| `gameui.root` | engine | 16 | component gameui.UIRoot; template gameui.ui root | ok |
 | `help.about` | engine | 16 | Help → About Aego | ok |
 | `help.book` | engine | 16 | Documentation tab | ok |
 | `log.error` | engine | 16 | Console: errors | ok |
@@ -141,7 +169,7 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `panel.events` | engine | 16 | Event Monitor tab | ok |
 | `panel.favorites` | engine | 16 | Favorites tab | ok |
 | `panel.find` | engine | 16 | Find in Scripts tab | ok |
-| `panel.game` | engine | 16 | Game tab; component gameui.UIRoot; template gameui.ui root | ok |
+| `panel.game` | engine | 16 | Game tab | ok |
 | `panel.health` | engine | 16 | Project Health tab | ok |
 | `panel.hierarchy` | engine | 16 | Hierarchy tab | ok |
 | `panel.history` | engine | 16 | Undo History tab | ok |

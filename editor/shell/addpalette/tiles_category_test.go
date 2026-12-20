@@ -5,11 +5,12 @@ import (
 	"testing"
 )
 
-func TestTilesCategoryIcon(t *testing.T) {
+func TestCategoryIconsAndTitles(t *testing.T) {
 	bundle := i18n.Default()
 	defer bundle.SetLanguage(bundle.Language())
 	for _, category := range []struct{ en, ru, icon string }{
 		{"Tiles", "Тайлы", "cat.tiles"},
+		{"Game UI", "Игровой интерфейс", "cat.gameui"},
 		{"Levels", "Уровни", "tiles.level"},
 		{"Navigation", "Навигация", "tiles.agent"},
 	} {

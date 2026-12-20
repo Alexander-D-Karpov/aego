@@ -68,8 +68,22 @@ func kindIcon(k asset.ArtifactKind) string {
 		return "cat.audio"
 	case asset.ArtTileSet:
 		return "file.tileset"
+	case asset.ArtUIDocument:
+		return "file.screen"
+	case asset.ArtLocales:
+		return "file.locales"
+	case asset.ArtFont:
+		return "file.family"
 	}
 	return "file.unknown"
+}
+
+func (p *Panel) useDocumentIcon(k asset.ArtifactKind) bool {
+	switch k {
+	case asset.ArtUIDocument, asset.ArtLocales, asset.ArtFont:
+		return !p.d.Thumbs.HasHandler(k)
+	}
+	return false
 }
 
 func assetIcon(a *pipeline.AssetInfo) string {
@@ -143,6 +157,9 @@ func (p *Panel) schematic(a *pipeline.AssetInfo, img mathx.Rect) {
 	icon := min(card.W*0.38, 32)
 	cy := card.Y + 3 + (card.H-3-icon)/2
 	var small float32
+	if !showSub && card.W >= 60 && p.useDocumentIcon(a.Kind) {
+		cy -= 6
+	}
 	if showSub {
 		ui.PushFont(ui.FontAt(11))
 		small = ui.LineHeight()
@@ -255,7 +272,7 @@ func (p *Panel) folderStack(dir string, img mathx.Rect) {
 		if it.Kind == asset.ArtAudio {
 			// A tiny folder sheet must not decode a potentially long track. Reuse an already displayed waveform, or show the audio icon.
 			ready = p.drawWave(it, in, p.d.Thumbs.CachedPeaks(it.ID, waveCols))
-		} else {
+		} else if !p.useDocumentIcon(it.Kind) {
 			ready = p.thumb(it, in)
 		}
 		if !ready {

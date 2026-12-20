@@ -39,6 +39,12 @@ type Handler struct {
 	Render     func(asset.Entry, int) (Surface, error)
 }
 
+// HasHandler distinguishes a custom preview from a generic artifact summary.
+func (s *Service) HasHandler(kind asset.ArtifactKind) bool {
+	_, ok := s.handlers[kind]
+	return ok
+}
+
 func (s *Service) Register(kind asset.ArtifactKind, h Handler) error {
 	if kind == "" || h.Version == "" || (h.Render == nil && h.Build == nil) {
 		return errors.New("invalid thumbnail handler")

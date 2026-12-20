@@ -2702,6 +2702,9 @@ messages version=1 lang=en {
   msg "editor.category.gameplay" {
     text="Gameplay"
   }
+  msg "editor.category.gameui" {
+    text="Game UI"
+  }
   msg "editor.category.input" {
     text="Input"
   }

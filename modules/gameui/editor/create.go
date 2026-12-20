@@ -58,5 +58,5 @@ func registerCreate(r *ext.Registry) error {
 		})
 		return nil
 	}
-	return r.CreateAction(context.CreateAction{Key: "gameui.screen", Name: title, Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "panel.game", RunInFolder: ask, Run: func(ids.NodeID) error { return ask(ed.AssetCreateDirectory("assets")) }})
+	return r.CreateAction(context.CreateAction{Key: "gameui.screen", Name: title, Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "file.screen", RunInFolder: ask, Run: func(ids.NodeID) error { return ask(ed.AssetCreateDirectory("assets")) }})
 }

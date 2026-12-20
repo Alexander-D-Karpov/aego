@@ -76,11 +76,11 @@ func registerCatalog(r *ext.Registry, views map[*document.AssetDocument]*screenV
 			}})
 		return nil
 	}
-	if err := r.CreateAction(context.CreateAction{Key: catalogHandler, Name: name, Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "panel.game", RunInFolder: ask, Run: func(ids.NodeID) error { return ask(ed.AssetCreateDirectory("assets")) }}); err != nil {
+	if err := r.CreateAction(context.CreateAction{Key: catalogHandler, Name: name, Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "file.locales", RunInFolder: ask, Run: func(ids.NodeID) error { return ask(ed.AssetCreateDirectory("assets")) }}); err != nil {
 		return err
 	}
 	return r.DocumentHandler(document.Handler{
-		ID: catalogHandler, Name: i18n.T("editor.gameui.catalog", "Game translations"), Icon: "panel.game", Kinds: []asset.ArtifactKind{asset.ArtLocales}, Extensions: []string{".aeloc"}, TextSource: true,
+		ID: catalogHandler, Name: i18n.T("editor.gameui.catalog", "Game translations"), Icon: "file.locales", Kinds: []asset.ArtifactKind{asset.ArtLocales}, Extensions: []string{".aeloc"}, TextSource: true,
 		Capabilities: document.View | document.EditSource | document.Preview | document.RevealSource | document.EditMetadata,
 		Open: func(d *document.AssetDocument) error {
 			if d.Source == nil {

@@ -86,11 +86,11 @@ func registerFamily(r *ext.Registry) error {
 			}})
 		return nil
 	}
-	if err := r.CreateAction(context.CreateAction{Key: familyHandler, Name: title, Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "panel.game", RunInFolder: ask, Run: func(ids.NodeID) error { return ask(ed.AssetCreateDirectory("assets")) }}); err != nil {
+	if err := r.CreateAction(context.CreateAction{Key: familyHandler, Name: title, Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "file.family", RunInFolder: ask, Run: func(ids.NodeID) error { return ask(ed.AssetCreateDirectory("assets")) }}); err != nil {
 		return err
 	}
 	return r.DocumentHandler(document.Handler{
-		ID: familyHandler, Name: i18n.T("editor.gameui.family", "Font family"), Icon: "panel.game",
+		ID: familyHandler, Name: i18n.T("editor.gameui.family", "Font family"), Icon: "file.family",
 		Kinds: []asset.ArtifactKind{asset.ArtFont}, Extensions: []string{".aefamily"}, SourceExtensionsOnly: true, TextSource: true,
 		Capabilities: document.View | document.EditSource | document.RevealSource | document.EditMetadata | document.Preview,
 		Open: func(d *document.AssetDocument) error {

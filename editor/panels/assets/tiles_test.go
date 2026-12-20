@@ -7,6 +7,7 @@ import (
 	"aego/asset/pipeline"
 	"aego/core/ids"
 	"aego/editor/core/code/highlight"
+	"aego/editor/core/preview"
 	"aego/ui/theme"
 )
 
@@ -59,12 +60,32 @@ func TestFolderStackIncludesScriptsAndData(t *testing.T) {
 	}
 }
 
+func TestDocumentIconsYieldToRegisteredPreviews(t *testing.T) {
+	thumbs := preview.New(preview.Deps{})
+	p := Panel{d: Deps{Thumbs: thumbs}}
+	for _, kind := range []asset.ArtifactKind{asset.ArtUIDocument, asset.ArtFont, asset.ArtLocales} {
+		if !p.useDocumentIcon(kind) {
+			t.Fatalf("%s uses a generic text card", kind)
+		}
+		err := thumbs.Register(kind, preview.Handler{Version: "1", Build: func(*preview.Card) (bool, error) { return true, nil }})
+		if err != nil || p.useDocumentIcon(kind) {
+			t.Fatal(kind, err)
+		}
+	}
+	if p.useDocumentIcon(asset.ArtTexture) {
+		t.Fatal("texture preview hidden")
+	}
+}
+
 func TestArtSourceHasDistinctIcon(t *testing.T) {
 	for _, tc := range []struct {
 		path string
 		kind asset.ArtifactKind
 		want string
 	}{
+		{"assets/menu.aeui", asset.ArtUIDocument, "file.screen"},
+		{"assets/lang.aeloc", asset.ArtLocales, "file.locales"},
+		{"assets/book.aefamily", asset.ArtFont, "file.family"},
 		{"assets/hero.aeart", asset.ArtTexture, "file.art"},
 		{"assets/HERO.AEART", asset.ArtTexture, "file.art"},
 		{"assets/hero.png", asset.ArtTexture, "file.texture"},

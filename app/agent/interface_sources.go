@@ -162,7 +162,11 @@ func interfaceCommands() []*Command {
 	}
 	for _, c := range commands {
 		name := c.Name
-		c.Look = Look{Icon: "panel.game", Title: func(a Args) string { return name + " " + file(a) }, Summary: changes}
+		icon := "file.screen"
+		if strings.HasPrefix(name, "locale.") {
+			icon = "file.locales"
+		}
+		c.Look = Look{Icon: icon, Title: func(a Args) string { return name + " " + file(a) }, Summary: changes}
 	}
 	return commands
 }
