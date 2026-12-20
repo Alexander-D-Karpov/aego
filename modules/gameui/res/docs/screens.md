@@ -206,7 +206,7 @@ The semantic view reports visible roles, labels, states, actions and bounds in r
 
 ## Give each player a pack
 
-Use one UI Root per actor. Set Player to its seat index and reuse the same document across the roots. Use Player −1 for a single shared message or pause screen. The owner manages global dialogs and display, language and master volume. Players can change their own bindings and notification volume. Losing the owner's controller closes the affected dialog and releases its pause.
+Use one UI Root per actor. Set Player to its seat index and reuse the same document across the roots. Use Player −1 for a single shared message or pause screen. The owner manages global dialogs and display, language and master volume. Players can change their own bindings and notification volume. Losing the owner's controller closes the affected dialog and releases its pause. A tap on a shared button goes to the session owner even if the button lies over a disconnected player's reserved area. Personal buttons only accept touches in their player's area.
 
 Open `examples/ui-coop` and choose **Keyboard + pad**. Join with Enter and Start, then press Space and A. Move with A/D and the left stick. Put both pilots on their color switches. Press P or Start to open a personal pack, move the fuse and try a binding. The other pilot can keep moving. Cancel the exit prompt or confirm Leave. Replay the same route with `aego scene run --project examples/ui-coop --ui relay --frames 200 --json`.
 

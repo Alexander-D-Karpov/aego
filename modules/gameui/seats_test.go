@@ -84,6 +84,37 @@ func TestOneSharedActionAndDisconnect(t *testing.T) {
 	}
 }
 
+func TestSharedTouchFollowsOwnerAcrossReservedArea(t *testing.T) {
+	h, k, s := controls(t, controlSource(`button rect=[285,30,80,40] action="reply"`))
+	h.order = []slot{k}
+	s.root.Player = -1
+	lobby := &sessionFixture{owner: 1}
+	h.session = lobby
+	var in raw.State
+	tap := func(id int32) {
+		e := raw.MouseEvent{Pos: mathx.Vec2{X: 320, Y: 50}, Button: raw.MouseLeft, PointerID: id, Touch: true}
+		for _, down := range []bool{true, false} {
+			h.lastSubmit = target{}
+			in.BeginFrame()
+			in.ApplyPointer(e, down)
+			h.Route(0, true, 0, &in, &testInput{})
+			if lobby.owner == 1 {
+				h.Route(1, false, 0, &in, &testInput{})
+			}
+		}
+	}
+	tap(7)
+	if len(h.pending) != 1 || h.pending[0].player != 1 {
+		t.Fatal("wrong first owner", h.pending)
+	}
+	lobby.owner = 0
+	h.SeatChanged(1, lp.Seat{Status: lp.Reserved}, 0)
+	tap(8)
+	if len(h.pending) != 2 || h.pending[1].player != 0 {
+		t.Fatal("unreachable shared button after disconnect", h.pending)
+	}
+}
+
 func TestGlobalPauseLosesOwner(t *testing.T) {
 	h, k, s := controls(t, controlSource(
 		"button rect=[0,0,80,40] menu=true target=node(\"00000000000000000000000000000002\")",

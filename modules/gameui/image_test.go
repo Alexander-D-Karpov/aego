@@ -55,6 +55,27 @@ func TestNineSliceAtlas(t *testing.T) {
 	}
 }
 
+func TestImageModesPreserveFittedEdge(t *testing.T) {
+	var parts [9]imagePart
+	for _, sample := range []struct {
+		mode string
+		w, h uint16
+		want mathx.Rect
+	}{
+		{"contain", 14, 7, mathx.Rect{X: 2.5, Y: 4.5 + 7.75, W: 31, H: 15.5}},
+		{"contain", 7, 14, mathx.Rect{X: 2.5 + 7.75, Y: 4.5, W: 15.5, H: 31}},
+		{"cover", 14, 7, mathx.Rect{X: 2.5 - 15.5, Y: 4.5, W: 62, H: 31}},
+		{"cover", 7, 14, mathx.Rect{X: 2.5, Y: 4.5 - 15.5, W: 31, H: 62}},
+		{"cover", 7, 7, mathx.Rect{X: 2.5, Y: 4.5, W: 31, H: 31}},
+	} {
+		src := texture.Region{W: sample.w, H: sample.h}
+		box := mathx.Rect{X: 2.5, Y: 4.5, W: 31, H: 31}
+		if n := imageParts(&parts, src, box, uidoc.Appearance{ScaleMode: sample.mode}, 1); n != 1 || parts[0].rect != sample.want {
+			t.Errorf("%s %dx%d: got %+v, want %+v", sample.mode, sample.w, sample.h, parts[0].rect, sample.want)
+		}
+	}
+}
+
 func TestImageModes(t *testing.T) {
 	var dst [9]imagePart
 	reg := texture.Region{W: 48, H: 24, UVMax: mathx.Vec2{X: 1, Y: 1}}
