@@ -394,12 +394,24 @@ func (p *plugin) drawClipDocument(ed *context.Editor, mod *audio.Module, v ClipV
 	}()
 	width := cur.W
 	waveWidth, controlsWidth := clipDocumentWidths(width)
+	waveX := cur.X
+	side := width-waveWidth >= 320
+	if side {
+		cur.X += waveWidth + 12
+		cur.W = min(440, width-waveWidth-12)
+		p.editControls(ed, v)
+		bottom := cur.Y
+		defer func() { cur.Y = max(cur.Y, bottom) }()
+		cur.X = waveX
+		cur.Y = top - p.clip.docScroll
+	}
 	cur.W = waveWidth
 	widgets.LabelWrapped(ui, fmt.Sprintf("%s, %d Hz, %s, %s s", formatName(v.Format), v.Rate, channels(v.Channels), seconds(v.Seconds)), false)
 	if v.WaveNav {
 		p.waveNavigation(ed, v)
 		r := drawAudioRuler(ui, v)
 		p.seekRuler(ui, mod, v, r)
+		drawMusicRuler(ui, v)
 	}
 	p.drawWave(ed, v, clipDocumentWaveHeight(viewport.H, width, cur.RowH, cur.Space))
 	if v.WaveNav || v.WaveSelect {
@@ -412,7 +424,9 @@ func (p *plugin) drawClipDocument(ed *context.Editor, mod *audio.Module, v ClipV
 	p.metadataConflict(ed)
 	cur.W = waveWidth
 	p.spectrumUI(ed, v)
-	p.editControls(ed, v)
+	if !side {
+		p.editControls(ed, v)
+	}
 }
 
 func clipDocumentWidths(width float32) (wave, controls float32) {

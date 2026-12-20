@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"aego/asset"
+	"aego/asset/audiosidecar"
 	"aego/asset/pipeline"
 	"aego/audio/codec"
 	"aego/core/errs"
@@ -18,11 +19,9 @@ import (
 )
 
 const (
-	Version     = 1
-	CodeFormat  = "AUD001"
-	streamBytes = 2 << 20
-	streamSecs  = 10
-	readFrames  = 4096
+	Version    = 1
+	CodeFormat = "AUD001"
+	readFrames = 4096
 )
 
 type Importer struct {
@@ -116,22 +115,9 @@ func (i *Importer) Import(ctx *pipeline.ImportContext) (*pipeline.Result, error)
 	art := asset.EncodeAudio(&asset.AudioArtifact{
 		Format: format, Rate: info.SampleRate, Channels: info.Channels, Frames: frames,
 		LoopStart: ls, LoopEnd: le, Gain: float32(s.Float("gain", 1)), Bus: s.String("bus", "sfx"),
-		Stream: streamed(s, len(src), frames, info.SampleRate), Data: src,
+		Stream: audiosidecar.Streamed(s, len(src), frames, info.SampleRate), Data: src,
 	})
 	return &pipeline.Result{Kind: asset.ArtAudio, Artifacts: []pipeline.Produced{{Kind: asset.ArtAudio, Data: art}}}, nil
-}
-
-func streamed(s pipeline.Settings, size int, frames int64, rate int) bool {
-	if v, ok := s["stream"]; ok && v.Kind == aetext.VBool {
-		return v.Bool
-	}
-	switch s.String("stream", "auto") {
-	case "on", "true":
-		return true
-	case "off", "false":
-		return false
-	}
-	return size > streamBytes || float64(frames) > streamSecs*float64(rate)
 }
 
 func count(d codec.Decoder, ch int) (int64, error) {

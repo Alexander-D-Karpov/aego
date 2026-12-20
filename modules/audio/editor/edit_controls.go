@@ -15,21 +15,77 @@ import (
 
 type editChoice struct{ key, label string }
 
+func editIcon(action string) string {
+	switch action {
+	case "source":
+		return "file.audio"
+	case "audition":
+		return "play.start"
+	case "seam", "loop":
+		return "wave.loop"
+	case "trim":
+		return "wave.trim"
+	case "fade_in":
+		return "wave.fade_in"
+	case "fade_out":
+		return "wave.fade_out"
+	case "silence":
+		return "wave.silence"
+	case "reverse":
+		return "wave.reverse"
+	case "normalize":
+		return "wave.normalize"
+	case "beat":
+		return "wave.beat"
+	case "split":
+		return "edit.cut"
+	case "gain":
+		return "panel.mixer"
+	case "export":
+		return "file.export"
+	case "sfx":
+		return "edit.duplicate"
+	case "reset":
+		return "ui.reset"
+	case "grid":
+		return "view.grid"
+	case "section":
+		return "edit.select_all"
+	case "prev":
+		return "anim.to_start"
+	case "next":
+		return "anim.to_end"
+	}
+	return ""
+}
+
 func editButtons(ui *core.Context, items ...editChoice) string {
 	row := ui.Cursor().Next(0)
 	x := row.X
 	for _, item := range items {
-		w := min(max(0, row.W), ui.TextSize(item.label).X+2*ui.Theme.Padding+8)
+		icon := editIcon(item.key)
+		space := float32(0)
+		if row.W >= 64 && widgets.HasIcon(ui, icon) {
+			space = 20
+		}
+		w := min(max(0, row.W), ui.TextSize(item.label).X+2*ui.Theme.Padding+8+space)
 		if x > row.X && x+w > row.X+row.W {
 			row = ui.Cursor().Next(0)
 			x = row.X
 		}
 		id := ui.ID(item.key)
 		r := mathx.Rect{X: x, Y: row.Y, W: w, H: row.H}
-		if widgets.ButtonRect(ui, id, r, widgets.Elide(ui, item.label, max(0, w-8))) {
+		clicked := widgets.ButtonRect(ui, id, r, "")
+		widgets.Tooltip(ui, id, item.label)
+		if space > 0 {
+			widgets.IconIn(ui, mathx.Rect{X: r.X + 5, Y: r.Y, W: space, H: r.H}, icon, ui.Theme.TextDim)
+			r.X += space
+			r.W -= space
+		}
+		ui.TextIn(r, widgets.Elide(ui, item.label, max(0, r.W-8)), ui.Theme.Text, core.AlignCenter)
+		if clicked {
 			return item.key
 		}
-		widgets.Tooltip(ui, id, item.label)
 		x += w + 4
 	}
 	return ""
@@ -58,7 +114,7 @@ func (p *plugin) editControls(ed *context.Editor, v ClipView) {
 			c.bpm, c.meter, c.downbeat = v.montage.BPM, int64(v.montage.Meter()), v.montage.Downbeat
 		}
 	}
-	widgets.LabelWrapped(ui, i18n.Tr("i18n.audio.edit_wave", "Edit selection"), false)
+	widgets.HeaderIcon(ui, "wave.trim", i18n.Tr("i18n.audio.edit_wave", "Edit selection"), false)
 	widgets.LabelWrapped(ui, i18n.Tr("i18n.audio.edit_hint", "Drag across the waveform or enter the start and end frames. Ctrl + wheel zooms at the pointer. Split inserts a section at the start of the selection."), true)
 	integer := func(id, label string, x *int64, lo, hi int64) {
 		widgets.DragInt64(ui, ui.ID(id), widgets.Field(ui, label), x, widgets.NumberOpts{Speed: 1, HasMin: true, Min: float64(lo), HasMax: true, Max: float64(hi), Int: true})
@@ -112,9 +168,9 @@ func (p *plugin) editControls(ed *context.Editor, v ClipView) {
 	if v.Channels == 2 {
 		r := widgets.Field(ui, i18n.Tr("i18n.audio.edit_channels", "Visible channels"))
 		r.W = max(0, (r.W-4)*.5)
-		for i, label := range []string{"L", "R"} {
+		for i, label := range []string{i18n.Tr("i18n.audio.channel_left", "Left"), i18n.Tr("i18n.audio.channel_right", "Right")} {
 			visible := !c.muted[i]
-			if widgets.ToggleButton(ui, ui.ID(label), r, label, &visible) {
+			if widgets.ToggleButton(ui, core.IDSeq(ui.ID("visible-channel"), i), r, widgets.Elide(ui, label, max(0, r.W-6)), &visible) {
 				c.muted[i] = !visible
 				c.muted[1-i] = false
 			}
@@ -171,35 +227,14 @@ func drawBeatGrid(ui *core.Context, v ClipView, r mathx.Rect, start, end int64) 
 		return
 	}
 	k := float64(r.W) / float64(end-start)
-	if d.BPM > 0 {
-		step := float64(v.Rate) * 60 / d.BPM
-		n := int64(math.Floor(float64(start-d.Downbeat) / step))
-		stride := int64(1)
-		if step*k < 10 {
-			stride = int64(d.Meter())
+	eachVisibleBeat(*d, start, end, r, func(n int64, x float32) {
+		col := ui.Theme.TextDim
+		col.A = .18
+		if n%int64(d.Meter()) == 0 {
+			col.A = .55
 		}
-		for step*k*float64(stride) < 10 && stride < 1<<40 {
-			stride *= 2
-		}
-		n -= n % stride
-		for i := 0; i < 512; i++ {
-			beat := n + int64(i)*stride
-			frame, ok := d.BeatFrame(beat)
-			if !ok || frame < start {
-				continue
-			}
-			if frame > end {
-				break
-			}
-			x := r.X + float32(float64(frame-start)*k)
-			col := ui.Theme.TextDim
-			col.A = .18
-			if beat%int64(d.Meter()) == 0 {
-				col.A = .55
-			}
-			ui.Rect(mathx.Rect{X: x, Y: r.Y, W: 1, H: r.H}, col)
-		}
-	}
+		ui.Rect(mathx.Rect{X: x, Y: r.Y, W: 1, H: r.H}, col)
+	})
 	for _, m := range d.Markers {
 		if m.Frame < start || m.Frame > end {
 			continue

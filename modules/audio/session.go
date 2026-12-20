@@ -215,6 +215,7 @@ func (m *Module) previewClip(c *Clip, loop bool) error {
 	m.preview, m.previewID, m.previewCancel = voice, c.ID, cancel
 	if hasArtifact {
 		m.previewArtifact = &snapshot
+		m.previewDecoder = c.decoder
 		m.previewDigest, m.previewGuard = digest, guard
 	}
 	m.previewGain, m.previewLoop = c.Gain, loop
@@ -270,6 +271,7 @@ func (m *Module) endPreview() {
 	m.preview, m.previewID = mix.VoiceID{}, ids.AssetID{}
 	m.previewPaused = false
 	m.previewSession = 0
+	m.previewDecoder = nil
 	m.previewFrames, m.previewRate = 0, 0
 	m.previewArtifact, m.previewDigest, m.previewGuard = nil, [32]byte{}, false
 	m.previewGain, m.previewLoop, m.previewTime = 0, false, nil

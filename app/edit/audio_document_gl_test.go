@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"aego/asset/audiosidecar"
 	"aego/audio/codec/wav"
 	"aego/audio/mix"
 	"aego/core/log"
@@ -22,6 +23,7 @@ import (
 	"aego/editor/core/workspace"
 	"aego/engine/i18n"
 	"aego/modules/audio"
+	"aego/platform/sdl"
 )
 
 // Exercise the real document factory and workspace with synthetic PCM and dummy audio.
@@ -187,6 +189,50 @@ func TestAudioDocumentWaveNative(t *testing.T) {
 		}
 	}
 	checkFiles()
+	if err := mod.StopPreview(); err != nil {
+		t.Fatal(err)
+	}
+	interopStep(t, s)
+	clickLabel := func(name string) {
+		t.Helper()
+		rect, ok := findText(name)
+		if !ok {
+			t.Fatalf("missing audio control %q", name)
+		}
+		interopClick(t, s, rect.Center().X, rect.Center().Y)
+		interopStep(t, s)
+	}
+	for _, point := range []struct {
+		x    float32
+		kind int
+	}{{200, 0}, {200, 1}, {650, 0}, {650, 2}} {
+		if !sdl.TestPointerEvent(left.X+point.x, left.Center().Y, point.kind) {
+			t.Fatal("cannot select PCM")
+		}
+		interopStep(t, s)
+	}
+	clickLabel("Loop selection")
+	clickLabel("Fade in")
+	read := func() (ops int, loop bool, bpm float64) {
+		t.Helper()
+		d, present, err := audiosidecar.Decode(doc.Metadata.Code.Bytes(), doc.Path)
+		if err != nil || !present {
+			t.Fatalf("missing edits %v", err)
+		}
+		return len(d.Operations), d.Loop != nil, d.BPM
+	}
+	if ops, loop, _ := read(); ops != 1 || !loop {
+		t.Fatal("missing loop or edit", ops, loop)
+	}
+	clickLabel("Undo")
+	if ops, loop, _ := read(); ops != 0 || !loop {
+		t.Fatal("undo changed loop", ops, loop)
+	}
+	clickLabel("Redo")
+	clickLabel("Apply grid")
+	if ops, loop, bpm := read(); ops != 1 || !loop || bpm != 120 {
+		t.Fatal("missing beat grid", ops, loop, bpm)
+	}
 	if path := os.Getenv("AEGO_AUDIO_WORKSPACE_SHOT"); path != "" {
 		var shot *image.RGBA
 		var shotErr error
@@ -206,6 +252,10 @@ func TestAudioDocumentWaveNative(t *testing.T) {
 		if err := f.Close(); err != nil {
 			t.Fatal(err)
 		}
+	}
+	if _, ok := findText("1.2"); !ok {
+		d, _, _ := audiosidecar.Decode(doc.Metadata.Code.Bytes(), doc.Path)
+		t.Fatal("visible beat missing from grid", visible(), d.Downbeat, d.BeatsPerBar, ed.UI.Size())
 	}
 	checkFiles()
 }

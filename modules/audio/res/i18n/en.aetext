@@ -29,6 +29,12 @@ messages version=1 lang=en {
   msg "i18n.audio.cancel_spectrum" {
     text="Cancel spectrogram"
   }
+  msg "i18n.audio.channel_left" {
+    text="Left"
+  }
+  msg "i18n.audio.channel_right" {
+    text="Right"
+  }
   msg "i18n.audio.cmd.ranges" {
     text="Audio Ranges"
   }

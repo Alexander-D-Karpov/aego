@@ -35,6 +35,7 @@ type Clip struct {
 	Gain    float32
 	Seconds float32
 	proof   memoryPreviewProof
+	decoder previewDecoder
 }
 
 // memoryPreviewProof binds decoded memory to its source and layout, not in-place PCM or concurrent slice mutations.
@@ -123,7 +124,7 @@ func (c *Clip) stream(loop bool) (*mix.Stream, chan struct{}, error) {
 }
 func (c *Clip) streamAt(loop bool, start int64) (*mix.Stream, chan struct{}, error) {
 	a := c.Art
-	d, err := codec.Open(bytes.NewReader(a.Data), "")
+	d, err := c.decoder.open(a.Data)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -133,8 +134,18 @@ func (c *Clip) streamAt(loop bool, start int64) (*mix.Stream, chan struct{}, err
 	if a.LoopEnd > 0 && a.LoopEnd <= a.Frames && a.LoopStart < a.LoopEnd {
 		o.LoopStart, o.LoopEnd = a.LoopStart, a.LoopEnd
 	}
-	codec.Stream(d, st, o, cancel)
+	done := codec.Stream(d, st, o, cancel)
+	go func() { <-done; _ = d.Close() }()
 	return st, cancel, nil
+}
+
+type previewDecoder func([]byte) (codec.Decoder, error)
+
+func (open previewDecoder) open(data []byte) (codec.Decoder, error) {
+	if open != nil {
+		return open(data)
+	}
+	return codec.Open(bytes.NewReader(data), "")
 }
 
 type cachedDecoder interface {

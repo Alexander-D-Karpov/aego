@@ -51,7 +51,8 @@ func (s *Service) channelPeaks(id ids.AssetID, cols, channels int) ([]float32, b
 	if !ok || e.Kind != asset.ArtAudio || s.d.Tasks == nil || s.d.Pipeline == nil || cols <= 0 || cols > 4096 {
 		return nil, true
 	}
-	key, ok := s.Key(e)
+	// Waveform buckets describe the indexed recording. Unsaved operations and loop handles are overlays.
+	key, ok := s.contentKey(e, false)
 	if !ok {
 		return nil, true
 	}
@@ -153,7 +154,7 @@ func (s *Service) channelPeaks(id ids.AssetID, cols, channels int) ([]float32, b
 			delete(items, pk)
 			return
 		}
-		currentKey, ok := s.Key(current)
+		currentKey, ok := s.contentKey(current, false)
 		if !ok || currentKey+suffix+strconv.Itoa(cols) != it.key {
 			delete(items, pk)
 			return

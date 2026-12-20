@@ -301,3 +301,12 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `view.vectors` | engine | 16 | Scene View toolbar: vectors | ok |
 | `view.zen` | engine | 16 | Scripts → Zen Mode | ok |
 | `view.zoom` | engine | 16 | menus: Frame Selection | ok |
+| `wave.beat` | engine | 16 | Audio editor, Beat marker | ok |
+| `wave.fade_in` | engine | 16 | Audio editor, Fade in | ok |
+| `wave.fade_out` | engine | 16 | Audio editor, Fade out | ok |
+| `wave.loop` | engine | 16 | Audio editor, Loop selection and seam | ok |
+| `wave.normalize` | engine | 16 | Audio editor, Normalize selection | ok |
+| `wave.reverse` | engine | 16 | Audio editor, Reverse selection | ok |
+| `wave.silence` | engine | 16 | Audio editor, Silence selection | ok |
+| `wave.spectrum` | engine | 16 | Audio editor, Spectrogram analysis | ok |
+| `wave.trim` | engine | 16 | Audio editor, Trim to selection | ok |

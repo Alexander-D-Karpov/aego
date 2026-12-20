@@ -2,6 +2,12 @@ messages version=1 lang=ru {
   msg "i18n.audio.cancel_spectrum" {
     text="Отменить расчёт спектрограммы"
   }
+  msg "i18n.audio.channel_left" {
+    text="Левый"
+  }
+  msg "i18n.audio.channel_right" {
+    text="Правый"
+  }
   msg "i18n.audio.edit_amplify" {
     text="Усилить"
   }

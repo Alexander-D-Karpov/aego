@@ -39,11 +39,16 @@ func (p *plugin) spectrumUI(ed *context.Editor, v ClipView) {
 	w := min(float32(64), (row.W-65)/3)
 	label := row
 	label.W -= 3 * w
+	if label.W >= 90 && widgets.HasIcon(ui, "wave.spectrum") {
+		widgets.IconIn(ui, mathx.Rect{X: label.X, Y: label.Y, W: 18, H: label.H}, "wave.spectrum", ui.Theme.TextDim)
+		label.X += 22
+		label.W -= 22
+	}
 	ui.TextIn(label, widgets.Elide(ui, title, label.W-5), ui.Theme.Text, core.AlignLeft)
 	for i, size := range []int{256, 1024, 4096} {
 		id := core.IDSeq(ui.ID("fft"), i)
 		rect := row
-		rect.X += label.W + float32(i)*w
+		rect.X = label.X + label.W + float32(i)*w
 		rect.W = w - 3
 		if widgets.ButtonRect(ui, id, rect, fmt.Sprint(size)) {
 			if q.ready == nil || q.ready.request.view != p || q.ready.request.fft != size {

@@ -13,6 +13,7 @@ import (
 	"aego/asset"
 	"aego/asset/audiosidecar"
 	"aego/asset/pipeline"
+	"aego/audio/codec"
 	"aego/audio/edit"
 	"aego/core/ids"
 	"aego/editor/core/context"
@@ -235,25 +236,35 @@ func (q *workingAudioQueue) launch(r *workingAudioRequest) {
 		if r.audition != nil {
 			candidate, err = r.renderAudition()
 		} else {
-			if doc, ok, readErr := audiosidecar.Decode(metadata, r.path); readErr != nil {
+			doc, settings, ok, readErr := audiosidecar.DecodePreview(metadata, r.path)
+			if readErr != nil {
 				result.err = readErr
 				return
-			} else if ok {
-				result.trimStart = doc.Trim.Start
 			}
-			candidate, err = r.pipeline.PreviewGuardedWithMetadataContext(r.ctx, r.path, r.source, metadata)
+			if ok {
+				result.trimStart = doc.Trim.Start
+				// Keep a long dirty recording encoded. The normal importer still bakes the complete clip on Save.
+				if doc.Trim.Length() > int64(doc.Source.SampleRate)*10 {
+					result.prepared, err = r.editedStream(doc, settings)
+				}
+			}
+			if result.prepared == nil && err == nil {
+				candidate, err = r.pipeline.PreviewGuardedWithMetadataContext(r.ctx, r.path, r.source, metadata)
+			}
 		}
 		if err != nil {
 			result.err = err
 			return
 		}
-		if candidate == nil || candidate.Error != nil || candidate.Kind != asset.ArtAudio || len(candidate.Artifacts) != 1 || candidate.Artifacts[0].Kind != asset.ArtAudio {
-			result.err = errors.New("audio importer returned an invalid private preview")
-			return
-		}
-		result.prepared, result.err = audio.PreparePreviewArtifact(r.ctx, r.id, candidate.Artifacts[0].Data, r.rate)
-		if result.err != nil {
-			return
+		if result.prepared == nil {
+			if candidate == nil || candidate.Error != nil || candidate.Kind != asset.ArtAudio || len(candidate.Artifacts) != 1 || candidate.Artifacts[0].Kind != asset.ArtAudio {
+				result.err = errors.New("audio importer returned an invalid private preview")
+				return
+			}
+			result.prepared, result.err = audio.PreparePreviewArtifact(r.ctx, r.id, candidate.Artifacts[0].Data, r.rate)
+			if result.err != nil {
+				return
+			}
 		}
 		if beforeVerify != nil {
 			beforeVerify()
@@ -268,6 +279,29 @@ func (q *workingAudioQueue) launch(r *workingAudioRequest) {
 			afterVerify()
 		}
 	}()
+}
+
+func (r *workingAudioRequest) editedStream(doc audioedit.Document, settings asset.ImportSettings) (*audio.PreparedPreview, error) {
+	fingerprint := pipeline.SourceFingerprint{Exists: true, Size: int64(len(r.source)), SHA256: sha256.Sum256(r.source)}
+	if err := r.pipeline.VerifyGuardedPreviewSource(r.ctx, r.id, r.path, fingerprint); err != nil {
+		return nil, err
+	}
+	if len(settings.String("bus", "sfx")) > 255 {
+		return nil, errors.New("invalid audio bus")
+	}
+	dec, err := codec.Open(bytes.NewReader(r.source), r.path)
+	if err != nil {
+		return nil, err
+	}
+	start, end, err := audiosidecar.LoopFrames(doc, settings, dec)
+	closeErr := dec.Close()
+	if err != nil {
+		return nil, err
+	}
+	if closeErr != nil {
+		return nil, closeErr
+	}
+	return audio.PrepareEditStream(r.ctx, r.id, r.source, doc, r.rate, float32(settings.Float("gain", 1)), start, end)
 }
 
 func (p *plugin) pollWorkingAudio(mod *audio.Module) {

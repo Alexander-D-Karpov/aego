@@ -138,6 +138,7 @@ type Module struct {
 	previewFrames   int64
 	previewRate     int
 	previewArtifact *asset.AudioArtifact
+	previewDecoder  previewDecoder
 	previewDigest   [32]byte
 	previewGuard    bool
 	previewGain     float32

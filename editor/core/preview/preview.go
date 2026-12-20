@@ -171,6 +171,10 @@ func (s *Service) entry(id ids.AssetID) (asset.Entry, bool) {
 }
 
 func (s *Service) Key(e asset.Entry) (string, bool) {
+	return s.contentKey(e, true)
+}
+
+func (s *Service) contentKey(e asset.Entry, working bool) (string, bool) {
 	art, ok := e.Artifact(e.Kind)
 	if (!ok || art.Hash == "") && e.Kind != asset.ArtScript && e.Source == "" && !asset.IsBuiltin(e.ID) {
 		return "", false
@@ -209,7 +213,7 @@ func (s *Service) Key(e asset.Entry) (string, bool) {
 		for _, a := range x.Artifacts {
 			fmt.Fprintf(h, "|%s:%s", a.Kind, a.Hash)
 		}
-		if doc := s.d.Docs; doc != nil {
+		if doc := s.d.Docs; working && doc != nil {
 			if a := doc.AssetDocument(x.ID); a != nil && a.Binding.PreviewSource != nil {
 				fmt.Fprintf(h, "|%x", sha256.Sum256(a.Binding.PreviewSource()))
 			}
@@ -233,7 +237,7 @@ func (s *Service) Key(e asset.Entry) (string, bool) {
 		}
 	}
 	visit(e)
-	if s.handlers[e.Kind].Render != nil && s.d.Docs != nil {
+	if working && s.handlers[e.Kind].Render != nil && s.d.Docs != nil {
 		for _, d := range s.d.Docs.Scripts() {
 			if d.Dirty() && d.Code.GLSL {
 				fmt.Fprintf(h, "|%s:%x", d.Path, sha256.Sum256(d.Code.Bytes()))

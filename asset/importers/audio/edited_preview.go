@@ -106,28 +106,10 @@ func (i *Importer) PreviewGuardedMetadata(request context.Context, ctx *pipeline
 	if err != nil {
 		return nil, fail(ctx, "cannot decode the edited source", err)
 	}
-	// Preserve the existing importer precedence when no edit-specific loop is specified, but refuse to silently crop a loop outside the edited range.
-	var loopStart, loopEnd int64
-	if loop, ok := decoder.(codec.Looper); ok {
-		if start, end, ok := loop.Loop(); ok {
-			loopStart, loopEnd = start, end
-		}
-	}
-	if value := settings.Int("loopStart", -1); value >= 0 {
-		loopStart = int64(value)
-	}
-	if value := settings.Int("loopEnd", -1); value >= 0 {
-		loopEnd = int64(value)
-	}
-	if doc.Loop != nil {
-		loopStart, loopEnd = doc.Loop.Start, doc.Loop.End
-	}
-	if loopStart != 0 || loopEnd != 0 {
-		if loopStart < doc.Trim.Start || loopEnd > doc.Trim.End || loopStart >= loopEnd {
-			decoder.Close()
-			return nil, fail(ctx, "loop is outside the edited range", nil)
-		}
-		loopStart, loopEnd = loopStart-doc.Trim.Start, loopEnd-doc.Trim.Start
+	loopStart, loopEnd, err := audiosidecar.LoopFrames(doc, settings, decoder)
+	if err != nil {
+		decoder.Close()
+		return nil, fail(ctx, err.Error(), nil)
 	}
 	edited, err := codecsource.NewEditedDecoder(request, decoder, doc)
 	if err != nil {
@@ -146,7 +128,7 @@ func (i *Importer) PreviewGuardedMetadata(request context.Context, ctx *pipeline
 	art := asset.EncodeAudio(&asset.AudioArtifact{
 		Format: asset.AudioWAV, Rate: info.SampleRate, Channels: info.Channels, Frames: info.Frames,
 		LoopStart: loopStart, LoopEnd: loopEnd, Gain: gain, Bus: bus,
-		Stream: streamed(settings, len(encoded), info.Frames, info.SampleRate), Data: encoded,
+		Stream: audiosidecar.Streamed(settings, len(encoded), info.Frames, info.SampleRate), Data: encoded,
 	})
 	return &pipeline.Result{Kind: asset.ArtAudio, Artifacts: []pipeline.Produced{{Kind: asset.ArtAudio, Data: art}}}, nil
 }

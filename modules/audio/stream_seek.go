@@ -32,6 +32,7 @@ type streamSeekRequest struct {
 	frame    int64
 	gain     float32
 	artifact asset.AudioArtifact
+	decoder  previewDecoder
 }
 
 type streamSeekResult struct {
@@ -137,7 +138,7 @@ func (m *Module) startStreamSeek(frame int64, copyArtifact asset.AudioArtifact) 
 	m.bumpPreviewEpoch()
 	r := &streamSeekRequest{ctx: ctx, cancel: cancel, mixer: m.mixer, voice: m.preview, id: m.previewID,
 		epoch: m.PreviewEpoch(), rate: m.mixer.SampleRate(), paused: m.previewPaused,
-		loop: m.previewLoop, frame: frame, gain: m.previewGain, artifact: copyArtifact}
+		loop: m.previewLoop, frame: frame, gain: m.previewGain, artifact: copyArtifact, decoder: m.previewDecoder}
 	out := make(chan streamSeekResult, 1)
 	q.request, q.result, q.err = r, out, nil
 	go func() {
@@ -153,7 +154,16 @@ func (m *Module) startStreamSeek(frame int64, copyArtifact asset.AudioArtifact) 
 			r.artifact.Data = nil
 			out <- result
 		}()
-		result.prepared, result.err = prepareStreamSeek(r.ctx, &r.artifact, r.frame, r.loop, r.rate)
+		if r.decoder != nil {
+			d, err := r.decoder.open(r.artifact.Data)
+			if err != nil {
+				result.err = err
+				return
+			}
+			result.prepared, result.err = prepareStreamSeekDecoder(r.ctx, &r.artifact, r.frame, r.loop, r.rate, d)
+		} else {
+			result.prepared, result.err = prepareStreamSeek(r.ctx, &r.artifact, r.frame, r.loop, r.rate)
+		}
 	}()
 }
 

@@ -8,14 +8,18 @@ import (
 	"aego/audio/codec/wav"
 	"aego/audio/edit"
 	"aego/audio/edit/codecsource"
+	"aego/audio/mix"
 	"aego/core/ids"
+	"aego/demos"
 	"aego/editor/core/assetops"
 	"aego/format/aetext"
+	"aego/modules/audio"
 	"bytes"
 	"crypto/sha256"
 	"math"
 	"os"
 	"testing"
+	"time"
 )
 
 func TestClipSelectionActionsAndHistory(t *testing.T) {
@@ -357,6 +361,69 @@ func TestGloriousMorningRealLoopSeamAndReopen(t *testing.T) {
 		notice, _ := f.ed.LastNotice()
 		t.Fatal("second generation failed", notice)
 	}
+	if _, _, memory := f.module.PreviewMemorySeekRange(); memory {
+		t.Fatal("long edit was fully decoded")
+	}
+	if err = f.module.SetPreviewPaused(true); err != nil {
+		t.Fatal(err)
+	}
+	mx := f.module.Mixer()
+	mx.Mix(nil)
+	v.Playing = true
+	for _, second := range []int64{100, 4, 101} {
+		if err = p.seekAudioPreview(f.module, v, second*44100); err != nil {
+			t.Fatal(err)
+		}
+	}
+	deadline := time.Now().Add(10 * time.Second)
+	for f.module.PreviewStreamSeekPending() && time.Now().Before(deadline) {
+		if !f.ed.Engine.Step(demos.Base{}) {
+			t.Fatal(f.ed.Engine.Err())
+		}
+		time.Sleep(time.Millisecond)
+	}
+	if f.module.PreviewStreamSeekPending() {
+		t.Fatal("long edit seek timed out")
+	}
+	if err = f.module.TakePreviewStreamSeekError(); err != nil {
+		t.Fatal(err)
+	}
+	if pos, playing := f.module.PreviewPosition(); !playing || math.Abs(float64(pos)-101) > .0001 {
+		t.Fatal("long edit frame", pos)
+	}
+	// The unsaved edit applies a further half gain to the samples baked before reopening.
+	sequential, err := codec.Open(bytes.NewReader(cooked.Data), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sequential.Close()
+	if err = sequential.SeekFrame(101*44100 - 1); err != nil {
+		t.Fatal(err)
+	}
+	samples := make([]float32, 256)
+	if n, err := sequential.Read(samples); err != nil || n != 128 {
+		t.Fatal(n, err)
+	}
+	ref, err := mix.New(mix.Config{SampleRate: mx.SampleRate(), Channels: 2, Voices: audio.Voices, Buses: audio.BusDescs()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	voice := ref.Play(mix.PlayParams{Memory: &mix.Memory{PCM: samples, Rate: 44100, Channels: 2}, Bus: int(audio.BusUI), Gain: cooked.Gain * .5})
+	if !voice.Valid() || !ref.SeekMemory(voice, 1) || f.module.SetPreviewPaused(false) != nil {
+		t.Fatal("cannot compare edited stream")
+	}
+	got, want := make([]float32, 128), make([]float32, 128)
+	mx.Mix(got)
+	ref.Mix(want)
+	if peak(want) < .001 {
+		t.Fatal("empty reference")
+	}
+	for i, x := range got {
+		if math.Abs(float64(x-want[i])) > .001 {
+			t.Fatalf("edited sample %d = %g, want %g", i, x, want[i])
+		}
+	}
+	t.Log("after seek to 101s unsaved and reference peaks", peak(got), peak(want))
 	if !reopened.Metadata.Code.Undo() || reopened.Dirty() {
 		t.Fatal("second edit undo")
 	}
