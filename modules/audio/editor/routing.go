@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"aego/asset"
+	"aego/audio/dsp"
 	"aego/audio/mix"
 	"aego/editor/core/context"
 	"aego/engine/i18n"
@@ -74,14 +75,15 @@ func (p *routingPage) draw(ed *context.Editor, draft any) bool {
 		}
 	}
 	button := func(id, label string) bool { return widgets.ButtonRect(ui, ui.ID(id), ui.Cursor().Next(0), label) }
-	number := func(label string, x *float32, limit float64) {
+	bounded := func(label string, x *float32, low, limit float64) {
 		v := float64(*x)
-		e := widgets.DragNumber(ui, ui.ID(label), widgets.Field(ui, label), &v, widgets.NumberOpts{Min: 0, Max: limit, HasMin: true, HasMax: true, Prec: 3, Speed: .005})
+		e := widgets.DragNumber(ui, ui.ID(label), widgets.Field(ui, label), &v, widgets.NumberOpts{Min: low, Max: limit, HasMin: true, HasMax: true, Prec: 3, Speed: .005})
 		if e.Changed {
 			*x = float32(v)
 			changed = true
 		}
 	}
+	number := func(label string, x *float32, limit float64) { bounded(label, x, 0, limit) }
 	gain := i18n.Tr("i18n.audio.gain", "Gain")
 	widgets.LabelWrapped(ui, i18n.Tr("i18n.audio.mix_apply", "Apply and reopen the project to use the new routes."), true)
 	names := s.Names()
@@ -150,11 +152,28 @@ func (p *routingPage) draw(ed *context.Editor, draft any) bool {
 		if widgets.Checkbox(ui, i18n.Tr("i18n.audio.mix_pre", "Before automation"), &r.Pre) {
 			changed = true
 		}
-		presets := []string{"bypass", "small", "hall", "tunnel"}
+		presets := []string{"bypass", "small", "hall", "tunnel", "custom"}
 		j := slices.Index(presets, r.Room)
-		if widgets.Combo(ui, ui.ID("room"), widgets.Field(ui, i18n.Tr("i18n.audio.mix_room", "Room preset")), &j, []string{i18n.Tr("i18n.audio.mix_bypass", "Dry"), i18n.Tr("i18n.audio.mix_small", "Small room"), i18n.Tr("i18n.audio.mix_hall", "Hall"), i18n.Tr("i18n.audio.mix_tunnel", "Tunnel")}, false) && j >= 0 && j < len(presets) {
+		if widgets.Combo(ui, ui.ID("room"), widgets.Field(ui, i18n.Tr("i18n.audio.mix_room", "Room preset")), &j, []string{i18n.Tr("i18n.audio.mix_bypass", "Dry"), i18n.Tr("i18n.audio.mix_small", "Small room"), i18n.Tr("i18n.audio.mix_hall", "Hall"), i18n.Tr("i18n.audio.mix_tunnel", "Tunnel"), i18n.Tr("i18n.audio.room_custom", "Custom")}, false) && j >= 0 && j < len(presets) {
+			if presets[j] == "custom" && r.Room != "custom" {
+				base := r.Room
+				if base == "bypass" {
+					base = "small"
+				}
+				r.Custom, _ = dsp.RoomPreset(base)
+			} else if presets[j] != "custom" {
+				r.Custom = dsp.Room{}
+			}
 			r.Room = presets[j]
 			changed = true
+		}
+		if r.Room == "custom" {
+			bounded(i18n.Tr("i18n.audio.room_predelay", "Pre-delay (s)"), &r.Custom.PreDelay, 0, 0.25)
+			bounded(i18n.Tr("i18n.audio.room_decay", "Decay (s)"), &r.Custom.Decay, 0.1, 8)
+			bounded(i18n.Tr("i18n.audio.room_damping", "High-frequency damping"), &r.Custom.Damping, 0, 1)
+			bounded(i18n.Tr("i18n.audio.room_size", "Room size"), &r.Custom.Size, 0, 1)
+			bounded(i18n.Tr("i18n.audio.room_width", "Stereo width"), &r.Custom.Width, 0, 1)
+			bounded(i18n.Tr("i18n.audio.room_wet", "Wet level"), &r.Custom.Wet, 0, 1)
 		}
 		if button("remove", i18n.Tr("i18n.audio.mix_delete_send", "Remove send")) {
 			s.Sends = slices.Delete(s.Sends, i, i+1)

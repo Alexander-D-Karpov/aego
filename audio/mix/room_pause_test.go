@@ -60,3 +60,14 @@ func TestRoomReopenAndIdle(t *testing.T) {
 		t.Fatal("no return after reopen")
 	}
 }
+
+func TestWetZeroIsSilent(t *testing.T) {
+	room, _ := dsp.RoomPreset("hall")
+	room.Wet = 0
+	m := newMixer(t, routing(false, room)...)
+	m.Play(PlayParams{Memory: dc(.25, 512), Gain: 1, Bus: 3, Loop: true})
+	render(m, rate/2)
+	if m.Stats(2).Peak != [2]float32{} || m.Stats(3).Peak[0] <= 0 {
+		t.Fatal("unexpected dry duplicate or lost source", m.Stats(2), m.Stats(3))
+	}
+}

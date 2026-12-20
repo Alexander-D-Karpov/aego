@@ -167,6 +167,8 @@ Open **Project Settings → Mixer routing** in Last Signal. Follow `radio → vo
 
 Each child needs a unique ID and one main output. IDs use Latin letters, underscores and digits after the first character. Up to 64 buses, 64 sends and 8 rooms share the graph. Fix missing outputs, duplicate sends and cycles before applying. Reassign sends, child outputs and clip metadata before removing a bus.
 
+Choose **Custom** to start with the selected room and edit its six parameters. Pre-delay (0–0.25 s) delays the reflections. Decay (0.1–8 s) sets the time for the feedback level to fall by 60 dB. Raise high-frequency damping for darker echoes or room size for wider spacing between reflections. Stereo width controls the difference between channels. Wet level scales the return. These four controls use 0–1. A wet level of 0 silences the return while the original source keeps playing.
+
 The send taps the signal before or after automation. Both positions respect user mute. Dry sends make a parallel copy. Small room, Hall and Tunnel feed separate reverberators. Muting the source or its parent also silences the return from that source.
 
 Voice lowers Music while dialogue is audible. Attack sets how quickly Music drops, Hold keeps the lower gain briefly across pauses and Release restores it. Times are in seconds. When voices overlap, stopping just one leaves the other active. Muted dialogue and subtitles alone do not keep music down. Disable **Automatic ducking** in the audio settings to opt out.

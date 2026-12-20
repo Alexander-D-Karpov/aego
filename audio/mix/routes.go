@@ -249,6 +249,9 @@ func (m *Mixer) sendFrame(b *bus, at int, l, r float32) {
 				a, z = 0, 0
 			}
 			a, z = s.fx.Process(a, z)
+		} else if s.room.Decay > 0 {
+			// A silent wet return must not become a dry parallel path.
+			continue
 		}
 		dst := m.buses[s.to].acc
 		dst[at] += gate * a

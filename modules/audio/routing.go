@@ -20,6 +20,7 @@ type SendRoute struct {
 	Pre      bool
 	Gain     float32
 	Room     string
+	Custom   dsp.Room
 }
 type DuckRule struct {
 	Target string
@@ -92,8 +93,13 @@ func (s *MixSettings) Buses() ([]mix.BusDesc, error) {
 			return nil, fmt.Errorf("audio: unknown send source %q", r.From)
 		}
 		room, ok := dsp.RoomPreset(r.Room)
+		if r.Room == "custom" {
+			room, ok = r.Custom, r.Custom.Decay > 0 && r.Custom.Valid()
+		} else if r.Custom != (dsp.Room{}) {
+			return nil, fmt.Errorf("audio: room parameters require custom preset on %s", r.From)
+		}
 		if !ok {
-			return nil, fmt.Errorf("audio: unknown room %q", r.Room)
+			return nil, fmt.Errorf("audio: unknown or invalid room %q", r.Room)
 		}
 		out[i].Sends = append(out[i].Sends, mix.Send{To: r.To, Gain: r.Gain, Room: room, Pre: r.Pre})
 	}
@@ -133,7 +139,7 @@ func decodeMixer(n *aetext.Node, s *MixSettings) error {
 		v.Voice = f.Value.Ident
 	}
 	for _, b := range n.Blocks {
-		if b == nil || len(b.Attrs)+len(b.Blocks) != 0 || b.Label != "" || len(b.Fields) > 6 {
+		if b == nil || len(b.Attrs)+len(b.Blocks) != 0 || b.Label != "" || len(b.Fields) > 11 {
 			return errors.New("audio: invalid mixer entry")
 		}
 		var child ChildBus
@@ -144,7 +150,9 @@ func decodeMixer(n *aetext.Node, s *MixSettings) error {
 		case "bus":
 			fields = map[string]any{"id": &child.ID, "parent": &child.Parent}
 		case "send":
-			fields = map[string]any{"from": &send.From, "to": &send.To, "gain": &send.Gain, "pre": &send.Pre, "room": &send.Room}
+			fields = map[string]any{"from": &send.From, "to": &send.To, "gain": &send.Gain, "pre": &send.Pre, "room": &send.Room,
+				"preDelay": &send.Custom.PreDelay, "decay": &send.Custom.Decay, "damping": &send.Custom.Damping, "size": &send.Custom.Size, "width": &send.Custom.Width, "wet": &send.Custom.Wet,
+			}
 		case "duck":
 			fields = map[string]any{"target": &duck.Target, "source": &duck.Source, "gain": &duck.Gain, "attack": &duck.Attack, "hold": &duck.Hold, "release": &duck.Release}
 		default:
@@ -176,6 +184,14 @@ func decodeMixer(n *aetext.Node, s *MixSettings) error {
 		if b.Head == "send" {
 			delete(fields, "pre")
 			delete(fields, "room")
+			if send.Room != "custom" {
+				for _, key := range [...]string{"preDelay", "decay", "damping", "size", "width", "wet"} {
+					if _, ok := fields[key]; !ok {
+						return fmt.Errorf("audio: %s requires custom room", key)
+					}
+					delete(fields, key)
+				}
+			}
 		}
 		if len(fields) > 0 {
 			return fmt.Errorf("audio: missing required field in %s", b.Head)
@@ -214,6 +230,14 @@ func encodeMixer(s *MixSettings, n *aetext.Node) {
 		b.SetField("pre", aetext.Bool(r.Pre))
 		b.SetField("gain", aetext.Float32(r.Gain))
 		b.SetField("room", aetext.Ident(r.Room))
+		if r.Room == "custom" {
+			b.SetField("preDelay", aetext.Float32(r.Custom.PreDelay))
+			b.SetField("decay", aetext.Float32(r.Custom.Decay))
+			b.SetField("damping", aetext.Float32(r.Custom.Damping))
+			b.SetField("size", aetext.Float32(r.Custom.Size))
+			b.SetField("width", aetext.Float32(r.Custom.Width))
+			b.SetField("wet", aetext.Float32(r.Custom.Wet))
+		}
 	}
 	for _, r := range s.Ducks {
 		b := add("duck")

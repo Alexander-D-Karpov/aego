@@ -59,6 +59,27 @@ messages version=1 lang=ru {
   msg "i18n.audio.mix_remove" {
     text="Удалить шину"
   }
+  msg "i18n.audio.room_custom" {
+    text="Свои параметры"
+  }
+  msg "i18n.audio.room_predelay" {
+    text="Предзадержка (с)"
+  }
+  msg "i18n.audio.room_decay" {
+    text="Затухание (с)"
+  }
+  msg "i18n.audio.room_damping" {
+    text="Подавление высоких частот"
+  }
+  msg "i18n.audio.room_size" {
+    text="Размер помещения"
+  }
+  msg "i18n.audio.room_width" {
+    text="Ширина стереобазы"
+  }
+  msg "i18n.audio.room_wet" {
+    text="Уровень отражений"
+  }
   msg "i18n.audio.mix_room" {
     text="Помещение"
   }

@@ -161,6 +161,27 @@ messages version=1 lang=en {
   msg "i18n.audio.resume" {
     text="Resume"
   }
+  msg "i18n.audio.room_custom" {
+    text="Custom"
+  }
+  msg "i18n.audio.room_damping" {
+    text="High-frequency damping"
+  }
+  msg "i18n.audio.room_decay" {
+    text="Decay (s)"
+  }
+  msg "i18n.audio.room_predelay" {
+    text="Pre-delay (s)"
+  }
+  msg "i18n.audio.room_size" {
+    text="Room size"
+  }
+  msg "i18n.audio.room_wet" {
+    text="Wet level"
+  }
+  msg "i18n.audio.room_width" {
+    text="Stereo width"
+  }
   msg "i18n.audio.routing_title" {
     text="Mixer routing"
   }

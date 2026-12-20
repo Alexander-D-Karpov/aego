@@ -151,3 +151,47 @@ func TestProjectVoiceReturnAndControlBackpressure(t *testing.T) {
 		t.Fatal("voice mute leaked through room")
 	}
 }
+
+func TestCustomRoomRoundTrip(t *testing.T) {
+	const route = "audio.mixer {send {from=music to=ambience gain=0.5 room=custom "
+	const params = "preDelay=0.25 decay=0.1 damping=0.25 size=1 width=0.5 wet=0"
+	load := func(text string) (MixSettings, error) {
+		var settings MixSettings
+		n, err := aetext.Parse([]byte(text), "room.aego")
+		if err == nil {
+			err = decodeMixer(n, &settings)
+		}
+		if err == nil {
+			_, err = settings.Buses()
+		}
+		return settings, err
+	}
+	src, err := load(route + params + "}}")
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := &aetext.Node{Head: RoutingID}
+	encodeMixer(&src, n)
+	dst, err := load(string(aetext.Write(n)))
+	if err != nil || !reflect.DeepEqual(src, dst) {
+		t.Fatal(err, src, dst)
+	}
+	out, err := dst.Buses()
+	if err != nil {
+		t.Fatal(err)
+	}
+	room := out[BusMusic].Sends[0].Room
+	if room.Decay != .1 || room.PreDelay != .25 || room.Damping != .25 || room.Size != 1 || room.Width != .5 || room.Wet != 0 {
+		t.Fatal(room)
+	}
+	for _, text := range []string{
+		route + "}}", route + "preDelay=0 decay=0.1 damping=0 size=0 width=0}}",
+		route + "preDelay=0 decay=9 damping=0 size=0 width=0 wet=1}}",
+		route + "preDelay=0 decay=0 damping=0 size=0 width=0 wet=0}}",
+		"audio.mixer {send {from=music to=ambience gain=0.2 room=hall wet=0}}",
+	} {
+		if _, err := load(text); err == nil {
+			t.Fatal("accepted incomplete, out-of-range or ambiguous room", text)
+		}
+	}
+}
