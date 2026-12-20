@@ -48,6 +48,7 @@ type Movie struct {
 	src               io.ReaderAt
 	fmt               Format
 	duration, samples int64
+	length            int64
 	video, audio      []packet
 }
 

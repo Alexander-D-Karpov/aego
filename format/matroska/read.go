@@ -273,7 +273,7 @@ func Open(src io.ReaderAt, length int64) (*Movie, error) {
 	if src == nil || length <= 0 || length > maxFile {
 		return nil, errLimit
 	}
-	m := &Movie{src: src}
+	m := &Movie{src: src, length: length}
 	p := parser{Movie: m, unit: 1_000_000, budget: 16 << 20}
 	header, segment := false, false
 	p.children(element{end: length}, func(f element) {
