@@ -2,6 +2,7 @@ package audio
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"io"
 	"os/exec"
@@ -63,7 +64,10 @@ func fail(ctx *pipeline.ImportContext, msg string, cause error) error {
 }
 
 func (i *Importer) Import(ctx *pipeline.ImportContext) (*pipeline.Result, error) {
-	// A version-1 sidecar cannot safely carry this reserved edit payload: legacy importers would silently publish the original, unedited audio.
+	if ctx.Meta.AudioEdit {
+		return i.PreviewGuardedMetadata(context.Background(), ctx, asset.MarshalSourceMeta(ctx.Meta))
+	}
+	// A version-1 sidecar cannot safely carry an edit payload.
 	if _, hasEdit := ctx.Meta.Settings["audioEdit"]; hasEdit {
 		return nil, fail(ctx, "audio edit needs a supported versioned metadata envelope", nil)
 	}

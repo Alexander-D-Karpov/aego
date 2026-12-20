@@ -71,14 +71,16 @@ type SourceFrame struct {
 }
 
 type SourceMeta struct {
-	ID       ids.AssetID
-	Importer string
-	Version  int
-	Settings ImportSettings
-	Subs     []SourceFrame
-	Pivot    [2]float32
-	HasPivot bool
-	unknown  *aetext.Node
+	// AudioEdit identifies a validated versioned edit envelope, independent of importer version.
+	AudioEdit bool
+	ID        ids.AssetID
+	Importer  string
+	Version   int
+	Settings  ImportSettings
+	Subs      []SourceFrame
+	Pivot     [2]float32
+	HasPivot  bool
+	unknown   *aetext.Node
 }
 
 func NewSourceMeta(importer string, version int, defaults ImportSettings) *SourceMeta {
@@ -163,7 +165,11 @@ func MarshalSourceMeta(m *SourceMeta) []byte {
 		root = &aetext.Node{Head: "meta"}
 	}
 	root.Head = "meta"
-	setSourceField(&root.Attrs, "version", aetext.Int(MetaVersion))
+	version := int64(MetaVersion)
+	if m.AudioEdit {
+		version = 2
+	}
+	setSourceField(&root.Attrs, "version", aetext.Int(version))
 	setSourceField(&root.Fields, "id", aetext.String(m.ID.String()))
 	setSourceField(&root.Fields, "importer", aetext.String(m.Importer))
 	setSourceField(&root.Fields, "importerVersion", aetext.Int(int64(m.Version)))

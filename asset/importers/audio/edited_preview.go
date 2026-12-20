@@ -34,7 +34,7 @@ func (i *Importer) GuardedMetadataCandidate(sourcePath string, metadata []byte) 
 	}
 }
 
-// PreviewGuardedMetadata renders private AEAU v1 for memory/stream playback without changing source or enabling v2 writes; callers must guard async document generations.
+// PreviewGuardedMetadata is the common renderer for import and private AEAU previews.
 func (i *Importer) PreviewGuardedMetadata(request context.Context, ctx *pipeline.ImportContext, metadata []byte) (*pipeline.Result, error) {
 	if request == nil || ctx == nil || ctx.ID.IsZero() {
 		return nil, errors.New("edited preview needs an indexed audio source")

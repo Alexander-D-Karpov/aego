@@ -47,6 +47,7 @@ func TestUnsupportedEditedSidecarCannotPublishThroughCurrentImporter(t *testing.
 			if err != nil {
 				t.Fatal(err)
 			}
+			after = bytes.Replace(after, []byte("version=2"), []byte("version=3"), 1)
 			if err := os.WriteFile(file, source, 0o644); err != nil {
 				t.Fatal(err)
 			}

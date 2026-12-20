@@ -77,6 +77,9 @@ func (p *Pipeline) SetSettings(id ids.AssetID, s Settings) error {
 		return err
 	}
 	m := *r.meta
+	if v, ok := s["audioEdit"]; m.AudioEdit && (!ok || v.Str != m.Settings["audioEdit"].Str || v.Kind != m.Settings["audioEdit"].Kind) || !m.AudioEdit && ok && m.Importer == "audio" {
+		return fmt.Errorf("audio edits require a guarded source transaction")
+	}
 	m.Settings = s.Clone()
 	m.Subs = slices.Clone(r.meta.Subs)
 	candidate := WriteMeta(&m)
@@ -123,8 +126,12 @@ func (p *Pipeline) checkMetadataSnapshot(r *record) error {
 	}
 	if sha256.Sum256(data) != r.metaHash {
 		// Unsupported or corrupt metadata is a failure, not merely a retry.
-		if _, err := ParseMeta(data, r.path+MetaSuffix); err != nil {
+		disk, err := ParseMeta(data, r.path+MetaSuffix)
+		if err != nil {
 			return err
+		}
+		if disk.AudioEdit || r.meta.AudioEdit {
+			return errs.New(errs.AssetBadMeta, "audio edit changed on disk; reload the edit and verify the original recording before importing", log.F("path", r.path))
 		}
 		return errs.New(errs.AssetSourceUnstable, "metadata changed on disk; reload it before importing or editing", log.F("path", r.path))
 	}

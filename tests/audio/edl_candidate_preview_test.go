@@ -485,8 +485,15 @@ func TestLegacyMetadataCannotSilentlyImportAudioEdit(t *testing.T) {
 		t.Fatal(err)
 	}
 	batch, err := f.pipe.ReloadMetadata(id)
-	if err != nil || batch == nil || batch.Failed[id] == nil || len(batch.Imported) != 0 || len(batch.Retry) != 0 {
-		t.Fatalf("legacy metadata silently imported unedited audio: %+v %v", batch, err)
+	if err == nil || batch != nil || !strings.Contains(err.Error(), "audio edit marker and metadata version disagree") {
+		t.Fatalf("legacy audio edit passed metadata validation: %+v %v", batch, err)
+	}
+	m, err := asset.ParseSourceMeta(legacy, f.path+asset.MetaSuffix)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out, err := audioimport.New().Import(&pipeline.ImportContext{ID: id, Path: f.path, Source: f.source, Meta: m}); err == nil || out != nil {
+		t.Fatal("legacy payload bypassed importer validation")
 	}
 	if got, err := f.pipe.Artifacts().ReadFile(prior.Path); err != nil || !bytes.Equal(got, before) {
 		t.Fatal("failed import changed the last artifact", err)
@@ -509,4 +516,81 @@ func equalAudioSamples(a, b []float32) bool {
 		}
 	}
 	return true
+}
+
+func TestEditedMetadataCommitsOnlyVerifiedSourceAndReopens(t *testing.T) {
+	for _, ext := range []string{".wav", ".ogg"} {
+		t.Run(ext, func(t *testing.T) {
+			f := newEditedPreviewFixture(t, ext, true)
+			id, _ := f.pipe.Lookup(f.path)
+			candidate, err := f.pipe.PreviewGuardedWithMetadataContext(t.Context(), f.path, f.source, f.edited)
+			if err != nil {
+				t.Fatal(err)
+			}
+			guard, err := f.pipe.FingerprintSource(t.Context(), f.path, pipeline.MaxSourceFingerprintBytes)
+			if err != nil {
+				t.Fatal(err)
+			}
+			edits := []pipeline.SourceEdit{{Path: f.path, ReadOnlyGuard: true, Fingerprint: &guard}, {Path: f.path + asset.MetaSuffix, Before: f.meta, After: f.edited}}
+			if batch, err := f.pipe.ApplySources(edits, false); err != nil || len(batch.Failed) != 0 {
+				t.Fatalf("%v %+v", err, batch)
+			}
+			verify := func(pl *pipeline.Pipeline) {
+				t.Helper()
+				if err := pl.VerifyCurrent(id); err != nil {
+					t.Fatal(err)
+				}
+				a, ok := pl.PrimaryArtifact(id)
+				if !ok {
+					t.Fatal("missing edited artifact")
+				}
+				raw, err := pl.Artifacts().ReadFile(a.Path)
+				if err != nil || !bytes.Equal(raw, candidate.Artifacts[0].Data) {
+					t.Fatal("published bytes differ from audition", err)
+				}
+				clip, err := asset.DecodeAudio(raw)
+				if err != nil || clip.Frames != 984 || clip.LoopStart != 24 || clip.LoopEnd != 884 || !clip.Stream {
+					t.Fatal("wrong effective loop", err)
+				}
+				m, ok := pl.MetaOf(id)
+				if !ok || !m.AudioEdit {
+					t.Fatal("lost edit version")
+				}
+				if err = pl.SetSettings(id, audioimport.New().Defaults()); err == nil {
+					t.Fatal("dropped edit via settings")
+				}
+				if b, err := os.ReadFile(filepath.Join(f.project.Root, f.path)); err != nil || !bytes.Equal(b, f.source) {
+					t.Fatal("source changed")
+				}
+			}
+			verify(f.pipe)
+			f.pipe.Close()
+			reg := pipeline.NewImporterRegistry()
+			if err = reg.Register(audioimport.New()); err != nil {
+				t.Fatal(err)
+			}
+			pl, err := pipeline.Open(f.project, reg, log.Nop())
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer pl.Close()
+			if _, _, err = pl.Scan(); err != nil {
+				t.Fatal(err)
+			}
+			if b, e := pl.ImportAll(); e != nil || len(b.Failed)+len(b.Retry) != 0 {
+				t.Fatal(b, e)
+			}
+			verify(pl)
+			if _, err := pl.ApplySources(edits, true); err != nil {
+				t.Fatal("undo", err)
+			}
+			if b, err := os.ReadFile(filepath.Join(f.project.Root, f.path+asset.MetaSuffix)); err != nil || !bytes.Equal(b, f.meta) {
+				t.Fatal("undo metadata differs from original")
+			}
+			if _, err := pl.ApplySources(edits, false); err != nil {
+				t.Fatal("redo", err)
+			}
+			verify(pl)
+		})
+	}
 }

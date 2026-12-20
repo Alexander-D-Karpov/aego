@@ -232,7 +232,7 @@ func (p *plugin) clipInspectorView(ed *context.Editor, id ids.AssetID, documentV
 		widgets.LabelDim(ui, i18n.Tr("i18n.audio.the_sound_is_not_imported", "The sound is not imported yet"))
 		return
 	}
-	meta, err := asset.ParseSourceMeta(doc.Metadata.Code.Bytes(), doc.Metadata.Path)
+	meta, err := pipeline.ParseMeta(doc.Metadata.Code.Bytes(), doc.Metadata.Path)
 	if err != nil {
 		widgets.LabelWrapped(ui, err.Error(), true)
 		return
@@ -760,7 +760,7 @@ func (p *plugin) write(ed *context.Editor, old, n pipeline.Settings) {
 		p.notify(fmt.Errorf("resolve the audio metadata conflict before editing"))
 		return
 	}
-	m, err := asset.ParseSourceMeta(d.Metadata.Code.Bytes(), d.Metadata.Path)
+	m, err := pipeline.ParseMeta(d.Metadata.Code.Bytes(), d.Metadata.Path)
 	if err != nil {
 		p.notify(err)
 		return

@@ -1,4 +1,4 @@
-// Package audiosidecar holds in-memory v2 edit metadata; do not persist it until save, import, runtime and stale cached readers, including older processes, are guarded.
+// Package audiosidecar validates versioned WAV and OGG editing metadata separately from legacy source settings.
 package audiosidecar
 
 import (
@@ -41,7 +41,20 @@ func Decode(raw []byte, sourcePath string) (doc audioedit.Document, present bool
 	return p.edit.Clone(), p.present, nil
 }
 
-// DecodePreview returns private cloned settings; verify the source digest and never write them as v1 metadata or publish the envelope.
+// ParseEdited requires a versioned edit envelope. The importer verifies its source digest before rendering.
+func ParseEdited(raw []byte, sourcePath string) (*asset.SourceMeta, error) {
+	p, err := parse(raw, sourcePath)
+	if err != nil {
+		return nil, err
+	}
+	if !p.present {
+		return nil, errors.New("expected an edited audio source")
+	}
+	p.meta.AudioEdit = true
+	return p.meta, nil
+}
+
+// DecodePreview returns cloned settings for rendering a candidate after verifying the source digest.
 func DecodePreview(raw []byte, sourcePath string) (audioedit.Document, asset.ImportSettings, bool, error) {
 	p, err := parse(raw, sourcePath)
 	if err != nil {
@@ -90,7 +103,7 @@ func NeedsGuardedPreview(raw []byte, sourcePath string) (bool, error) {
 	return false, nil
 }
 
-// Encode preserves unknown metadata in an in-memory v2 candidate; the marker does not guard cached readers, source or publication, so verify inputs and full format support before saving.
+// Encode preserves unknown fields. The host must verify the source before committing the candidate.
 func Encode(raw []byte, sourcePath string, doc audioedit.Document) ([]byte, error) {
 	p, err := parse(raw, sourcePath)
 	if err != nil {
