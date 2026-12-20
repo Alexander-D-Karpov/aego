@@ -311,7 +311,12 @@ func (r *Live) sound(flush bool) {
 	for count > 0 {
 		n := min(count, audioBlock)
 		p := r.scratch[:2*n]
-		lost := r.input.Read(p)
+		var lost int
+		if input, ok := r.input.(interface{ ReadPaced([]float32, int) int }); ok && !r.paused {
+			lost = input.ReadPaced(p, int(total-r.samples-n))
+		} else {
+			lost = r.input.Read(p)
+		}
 		if !r.paused {
 			select {
 			case b := <-r.buffers:

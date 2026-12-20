@@ -103,3 +103,94 @@ func TestTapConcurrent(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func TestPacedRecordingTracksDeviceClock(t *testing.T) {
+	for _, produced := range []int{1920, 2048, 2176} {
+		m := newMixer(t)
+		tap, err := m.TapOutput(65536)
+		if err != nil {
+			t.Fatal(err)
+		}
+		source := make([]float32, 2*produced)
+		out := make([]float32, 4096)
+		for i := range produced {
+			source[2*i], source[2*i+1] = 0.25, -0.5
+		}
+		tap.push(source)
+		for i := range 3000 {
+			tap.push(source)
+			if n := tap.ReadPaced(out, 2048); n != 0 {
+				t.Fatal("missing", produced, i, n)
+			}
+			for j := 0; j < len(out); j += 2 {
+				if out[j] != 0.25 || out[j+1] != -0.5 {
+					t.Fatal("stereo", produced, i, j, out[j])
+				}
+			}
+		}
+		if tap.Dropped() != 0 || tap.audio.Len() > 4096 {
+			t.Fatal(produced, tap.Dropped(), tap.audio.Len())
+		}
+		tap.Stop()
+	}
+}
+
+func TestPacedRecordingHoldsPulseTiming(t *testing.T) {
+	for _, rateScale := range []int{94, 100, 106} {
+		m := newMixer(t)
+		tap, err := m.TapOutput(65536)
+		if err != nil {
+			t.Fatal(err)
+		}
+		const n = 2048
+		const seconds = 65
+		source := make([]float32, 2*2304)
+		encoded := make([]float32, 2*n)
+		step := func(i int) {
+			start := i * n * rateScale / 100
+			end := (i + 1) * n * rateScale / 100
+			pcm := source[:(end-start)*2]
+			clear(pcm)
+			for j := start; j < end; j++ {
+				if j%(rate*rateScale/100) < 32 {
+					pcm[(j-start)*2] = 0.8
+				}
+			}
+			tap.push(pcm)
+		}
+		peak := [seconds]int{}
+		step(0)
+		for i := range rate * seconds / n {
+			step(i + 1)
+			if missing := tap.ReadPaced(encoded, n); missing != 0 {
+				t.Fatal(rateScale, i, missing)
+			}
+			for j := range n {
+				if encoded[2*j+1] != 0 {
+					t.Fatal("leak to right channel")
+				}
+				if encoded[2*j] > 0.4 {
+					at := i*n + j
+					second := (at + rate/2) / rate
+					if second < seconds {
+						offset := at - second*rate
+						if offset < -rate/30 || offset > rate/30 {
+							t.Fatal("pulse outside one video frame", rateScale, second, offset)
+						}
+						peak[second]++
+					}
+				}
+			}
+		}
+		for i, p := range peak {
+			if p < 16 || p > 48 {
+				t.Fatal("missing or duplicated pulse", rateScale, i, p)
+			}
+		}
+		clear(source)
+		if a := testing.AllocsPerRun(50, func() { tap.push(source[:n*2]); tap.ReadPaced(encoded, n) }); a != 0 {
+			t.Fatal(a)
+		}
+		tap.Stop()
+	}
+}

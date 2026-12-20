@@ -65,6 +65,9 @@ def probe(path, audio, seconds, stats):
         count = int(v["nb_read_frames"])
         check(v["codec_name"] == "mjpeg" and 2 <= count <= 30 * seconds, v)
         check(float(info["format"]["duration"]) == seconds, info["format"])
+        if audio:
+            # Reject silent gaps beyond one device callback at Stop.
+            check(stats["SilentSamples"] <= 1024, stats)
         check(stats["Duration"] == seconds * 10**9 and stats["Frames"] == count, stats)
         check(stats["Dropped"] == 30 * seconds - count and stats["Peak"] <= 35, stats)
         check(stats["Bytes"] == path.stat().st_size, stats)
