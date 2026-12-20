@@ -228,6 +228,7 @@ func (sec saveSection) Load(w *engine.World, in *save.Reader) error {
 type checkpoint struct {
 	runs, tokens int64
 	sessions     [4]session
+	director     director
 	bytes        int
 }
 
@@ -238,6 +239,9 @@ func (s *Service) Capture(reuse rewind.Key) rewind.Key {
 		k = new(checkpoint)
 	}
 	*k = checkpoint{runs: s.runs, tokens: s.tokens, sessions: s.sessions, bytes: int(unsafe.Sizeof(*k))}
+	d, extra := s.director.fork()
+	k.director = d
+	k.bytes += extra
 	for i := range k.sessions {
 		x := &k.sessions[i]
 		if x.run == nil {
@@ -251,6 +255,7 @@ func (s *Service) Capture(reuse rewind.Key) rewind.Key {
 
 func (s *Service) Restore(key rewind.Key) {
 	k := key.(*checkpoint)
+	s.director, _ = k.director.fork()
 	s.runs, s.tokens, s.sessions = k.runs, k.tokens, k.sessions
 	s.restored()
 	for i := range s.sessions {
@@ -262,6 +267,7 @@ func (s *Service) Restore(key rewind.Key) {
 }
 
 func (s *Service) Hash(h *rewind.Hasher) {
+	s.hashDirector(h)
 	h.I64(s.runs)
 	h.I64(s.tokens)
 	for i := range s.sessions {

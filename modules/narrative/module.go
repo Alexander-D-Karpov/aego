@@ -30,7 +30,7 @@ const (
 )
 
 type Module struct {
-	change, command scriptevents.EventID
+	change, command, sequence scriptevents.EventID
 }
 
 func New() *Module { return &Module{} }
@@ -46,7 +46,9 @@ func (m *Module) Register(r *module.Registry) error {
 	r.Validator(string(asset.ArtSequence), validateSequence)
 	m.change = r.ScriptEvent(scriptevents.Event{Name: "OnDialogue", Params: []abi.TypeRef{abi.T(abi.Int), abi.T(abi.Int), abi.T(abi.String), abi.T(abi.String)}, Names: []string{"run", "token", "phase", "point"}, Doc: "OnDialogue receives the current presentation token, phase and graph node ID on the owner."})
 	m.command = r.ScriptEvent(scriptevents.Event{Name: "OnDialogueCommand", Params: []abi.TypeRef{abi.T(abi.Int), abi.T(abi.Int), abi.T(abi.String), abi.T(abi.String)}, Names: []string{"run", "token", "command", "argument"}, Doc: "OnDialogueCommand requests a named operation. Confirm it with dialogue.Resolve on this owner."})
+	m.sequence = r.ScriptEvent(scriptevents.Event{Name: "OnSequence", Params: []abi.TypeRef{abi.T(abi.Int), abi.T(abi.Int), abi.T(abi.String), abi.T(abi.String)}, Names: []string{"run", "token", "phase", "target"}, Doc: "OnSequence delivers a choice, external request, failure, signal or terminal result to its owner."})
 	r.SaveSection(ID, saveSection{})
+	r.SaveSection(sequenceSectionID, sequenceSection{})
 	r.System(engine.SystemDesc{ID: ID + ".step", Phase: engine.PhasePrePhysics, Before: []string{engine.AnchorIntents}, Scope: engine.ScopePlay, System: stepSystem{}})
 	if r.Bindings() != nil {
 		installScript(r.ScriptModule(ScriptModule))
@@ -100,6 +102,7 @@ func (m *Module) DetachWorld(c *module.AttachContext) {
 		if s := Of(c.World); s != nil {
 			s.silence()
 			s.sessions = [4]session{}
+			s.director = director{}
 			s.sc = nil
 			s.world = nil
 		}
@@ -127,6 +130,7 @@ type Service struct {
 	runs, tokens int64
 	sessions     [4]session
 	voices       [4]performance
+	director     director
 }
 
 func Of(w *engine.World) *Service {
@@ -303,6 +307,7 @@ type stepSystem struct{}
 
 func (stepSystem) Run(c *engine.Context) {
 	if s := Of(c.World); s != nil {
+		s.stepSequences(c.Dt)
 		s.publish()
 	}
 }

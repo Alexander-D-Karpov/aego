@@ -399,3 +399,12 @@ func (p *Program) Evaluate(dst []Sample, at media.Tick) []Sample {
 	}
 	return dst
 }
+
+func (p *Program) OptionalRole(id string) bool {
+	for _, role := range p.score.Roles {
+		if role.ID == id {
+			return role.Optional
+		}
+	}
+	return false
+}

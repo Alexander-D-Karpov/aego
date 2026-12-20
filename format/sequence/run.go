@@ -403,3 +403,8 @@ func (r *Run) walk(delta media.Tick) (Result, error) {
 		s.Branch = ""
 	}
 }
+
+func (r *Run) Fork() *Run {
+	clone := *r
+	return &clone
+}
