@@ -37,7 +37,7 @@ ui version=1 {
     rect=[247,242,210,40] fontSize=15 action="coop" text="Local co-op" bindings=[{source=param path="attempt" target=payload optional=true fallback=""}, {source=locale path="coop" target=text},{source=param path="canJoin" target=visible optional=true fallback=false}]
   }
   label "crew" version=1 id=node("15100000000000000000000000000025") {
-    rect=[28,361,648,31] fontSize=14 ink=#59e4d6ff text="Crew" bindings=[{source=param path="crewHint" target=text optional=true fallback=""},{source=param path="coop" target=visible optional=true fallback=false}]
+    anchors=[0.5,1,0.5,1] pivot=[0.5,1] rect=[0,-1,648,21] fontSize=14 ink=#59e4d6ff text="Crew" bindings=[{source=param path="crewHint" target=text optional=true fallback=""},{source=param path="coop" target=visible optional=true fallback=false}]
   }
   label "title" version=1 id=node("15100000000000000000000000000002") {
     rect=[32,21,260,37] fontSize=26 ink=#f4f2e5ff text="Last Signal" bindings=[{source=locale path="title" target=text}]
@@ -115,15 +115,15 @@ ui version=1 {
     rect=[437,289,147,38] fontSize=14 action="option4" scriptEvent=OnUICommand text="Reply" bindings=[{source=param path="option4Key" target=payload optional=true fallback=""}, {source=param path="option4" target=text optional=true fallback=""}, {source=param path="option4Visible" target=visible optional=true fallback=false}, {source=param path="option4Allowed" target=enabled optional=true fallback=false}]
   }
   label "Transmission" version=1 id=node("15100000000000000000000000000036") {
-    rect=[100,292,504,36] fontSize=15 fill=#0b1c26ef ink=#f4f2e5ff text="Connecting" bindings=[{source=param path="wideMessage" target=text optional=true fallback=""},{source=param path="wide" target=visible optional=true fallback=false}]
+    anchors=[0.5,1,0.5,1] pivot=[0.5,1] rect=[0,-68,504,36] fontSize=15 fill=#0b1c26ef ink=#f4f2e5ff text="Connecting" bindings=[{source=param path="wideMessage" target=text optional=true fallback=""},{source=param path="wide" target=visible optional=true fallback=false}]
   }
   button "Skip scene" version=1 id=node("15100000000000000000000000000037") {
-    rect=[462,338,150,38] fontSize=15 action="skip" scriptEvent=OnUICommand text="Skip scene" bindings=[{source=param path="skipText" target=text optional=true fallback=""},{source=param path="wideAction" target=visible optional=true fallback=false},{source=param path="runID" target=payload optional=true fallback=""}]
+    anchors=[0.5,1,0.5,1] pivot=[0.5,1] rect=[185,-20,150,38] fontSize=15 action="skip" scriptEvent=OnUICommand text="Skip scene" bindings=[{source=param path="skipText" target=text optional=true fallback=""},{source=param path="wideAction" target=visible optional=true fallback=false},{source=param path="runID" target=payload optional=true fallback=""}]
   }
   button "Stop" version=1 id=node("15100000000000000000000000000038") {
-    rect=[92,338,145,38] fontSize=15 action="stopFilm" scriptEvent=OnUICommand text="Stop" bindings=[{source=locale path="abort" target=text},{source=param path="stopAllowed" target=visible optional=true fallback=false},{source=param path="runID" target=payload optional=true fallback=""}]
+    anchors=[0.5,1,0.5,1] pivot=[0.5,1] rect=[-187.5,-20,145,38] fontSize=15 action="stopFilm" scriptEvent=OnUICommand text="Stop" bindings=[{source=locale path="abort" target=text},{source=param path="stopAllowed" target=visible optional=true fallback=false},{source=param path="runID" target=payload optional=true fallback=""}]
   }
   button "Call from platform" version=1 id=node("15100000000000000000000000000039") {
-    rect=[244,338,216,38] fontSize=15 action="radio" scriptEvent=OnUICommand text="Call back" bindings=[{source=locale path="repeat" target=text},{source=param path="onPlatform" target=visible optional=true fallback=false}]
+    anchors=[0.5,1,0.5,1] pivot=[0.5,1] rect=[0,-20,216,38] fontSize=15 action="radio" scriptEvent=OnUICommand text="Call back" bindings=[{source=locale path="repeat" target=text},{source=param path="onPlatform" target=visible optional=true fallback=false}]
   }
 }
