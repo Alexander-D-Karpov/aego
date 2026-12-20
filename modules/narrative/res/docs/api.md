@@ -106,3 +106,9 @@ Import an image and choose **+ Portrait** to define `neutral` first. You can the
 Click **Lines** to see the text keys and English and Russian translations. Click the ID to locate the line or choice, or click the key to open its translation. Find also searches unsaved translations. The translation catalog lists lines, options, locked hints and speaker names among the uses of a key.
 
 During a line, `dialogue.Speaker(run)` identifies the role, `dialogue.SpeakerName(run)` returns its translation key and `dialogue.Emotion(run)` reports the resolved expression. For narration or outside a line these return empty strings. In **Last Signal**, change the language while Mira speaks. The label updates without restarting the conversation.
+
+## Arrange a conversation
+
+Choose **Empty graph** to start with a single entry and exit. Select the entry, insert a line, assign the speaker and insert a choice on the line's outgoing edge. Insert an **End** on the first answer edge and change its result. The other answer still uses the original exit. Save the graph and try each reply in **Test route**.
+
+With the graph tab focused, move between nodes with the arrow keys. Press **F** to fit, **L** for the line sheet, **/** to search and **Space** to fold the selection. Use **Shift** while clicking to select multiple nodes, then press **G** to name their frame. **N** adds a comment to the current node. Clear a name or comment to remove it. **D** duplicates the selection. Comments and frames travel with the source. The last selected node, zoom, pan, folded cards and line sheet stay in your project's local editor settings.

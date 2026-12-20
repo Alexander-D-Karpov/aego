@@ -130,6 +130,8 @@ func Parse(data []byte, name string) (*Document, error) {
 	for _, b := range prepared.Blocks {
 		b.Label = ""
 		b.RemoveField("position")
+		b.RemoveField("note")
+		b.RemoveField("frame")
 	}
 	slices.SortFunc(prepared.Blocks, func(a, b *aetext.Node) int { return strings.Compare(identity(a), identity(b)) })
 	blob := aetext.EncodeAESC(prepared)
@@ -186,7 +188,15 @@ func checkFields(n *aetext.Node, layout bool, allowed ...string) error {
 			return fmt.Errorf("duplicate field %q", f.Name)
 		}
 		seen[f.Name] = true
-		if layout && f.Name == "position" {
+		if layout && (f.Name == "note" || f.Name == "frame") {
+			limit := 1024
+			if f.Name == "frame" {
+				limit = 96
+			}
+			if f.Value.Kind != aetext.VString || len(f.Value.Str) > limit || !utf8.ValidString(f.Value.Str) {
+				return fmt.Errorf("expected %s up to %d bytes", f.Name, limit)
+			}
+		} else if layout && f.Name == "position" {
 			v := f.Value
 			if v.Kind != aetext.VList || len(v.List) != 2 {
 				return fmt.Errorf("position needs two coordinates")

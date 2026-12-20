@@ -17,6 +17,8 @@ import (
 )
 
 type card struct {
+	folded          bool
+	frame, note     string
 	id, kind, title string
 	pos             mathx.Vec2
 	outs            []string
@@ -24,6 +26,7 @@ type card struct {
 }
 
 type graphView struct {
+	layout         graphLayout
 	lines          lineSheet
 	panel          sidebarState
 	group          map[string]bool
@@ -71,11 +74,14 @@ func (v *graphView) refresh() {
 	v.index = make(map[string]int, len(v.parsed.Blocks))
 	for i, n := range v.parsed.Blocks {
 		id, _ := n.Attr("id")
-		c := card{id: id.Str, kind: n.Head, title: n.Label}
+		c := card{id: id.Str, kind: n.Head, title: n.Label, frame: stringValue(n, "frame"), note: stringValue(n, "note"), folded: v.layout.Folded[id.Str]}
 		v.index[c.id] = i
 		c.pos = mathx.V2(float32(i%4)*226, float32(i/4)*150)
 		if p, ok := n.Field("position"); ok {
 			c.pos = mathx.V2(float32(p.List[0].AsFloat()), float32(p.List[1].AsFloat()))
+		}
+		if c.note != "" {
+			c.detail = append(c.detail, "· "+c.note)
 		}
 		for _, name := range []string{"name", "speaker", "emotion", "text", "command", "result", "var", "event", "entry", "value"} {
 			if f, ok := n.Field(name); ok {
@@ -120,7 +126,12 @@ func (v *graphView) edit(id string, apply func(*aetext.Node)) error {
 
 const cardWidth = 184
 
-func (c *card) height() float32 { return 64 + float32(len(c.detail))*26 }
+func (c *card) height() float32 {
+	if c.folded {
+		return 52
+	}
+	return 64 + float32(len(c.detail))*26
+}
 
 func (v *graphView) extents() (mathx.Vec2, mathx.Vec2) {
 	lo, hi := v.cards[0].pos, v.cards[0].pos
@@ -237,6 +248,7 @@ func (v *graphView) paint(ui *core.Context, area mathx.Rect) {
 	ui.Rect(area, ui.Theme.Background)
 	ui.PushClip(area)
 	defer ui.PopClip()
+	v.paintFrames(ui, area)
 	for i := range v.cards {
 		c := &v.cards[i]
 		r := v.bounds(area, i)
@@ -280,7 +292,11 @@ func (v *graphView) paint(ui *core.Context, area mathx.Rect) {
 		draw := func(text string, color mathx.Color) {
 			ui.TextIn(line, widgets.Elide(ui, text, line.W-2*ui.Theme.Padding), color, core.AlignLeft)
 		}
-		draw(kindTitle(c.kind), ui.Theme.TextDim)
+		kind := kindTitle(c.kind)
+		if c.folded {
+			kind = "▸ " + kind
+		}
+		draw(kind, ui.Theme.TextDim)
 		line.Y += bar.H
 		line.H = 20
 		name := c.title
@@ -347,6 +363,11 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 			v.editErr = v.edit(selected.id, func(n *aetext.Node) { n.Label = label })
 		}
 	}
+	if f.Focused && !v.runner && !v.dragging && !ui.WantsKeyboard() && !ui.AnyPopup() && !ui.ModalActive() {
+		if v.key(ui) {
+			fit = true
+		}
+	}
 	if narrow && v.panel.narrow {
 		v.sidebar(ui, area)
 	} else {
@@ -379,6 +400,9 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 	status := mathx.Rect{X: area.X, Y: footerY, W: area.W, H: row}
 	text := v.selected + "  ·  " + i18n.Tr("editor.dialogue.usage", "Drag nodes to arrange them. Pan with the middle mouse button and zoom with the wheel.")
 	color := ui.Theme.TextDim
+	if f.Focused && !ui.WantsKeyboard() && !v.runner {
+		text = v.selected + " · " + i18n.Tr("editor.dialogue.keys", "Arrows select · F fit · / find · L lines · Space fold · D duplicate · G frame")
+	}
 	if e := v.doc.WorkingPreview.Error; e != "" {
 		text = e
 		color = ui.Theme.Accent

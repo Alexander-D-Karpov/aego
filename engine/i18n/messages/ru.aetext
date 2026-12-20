@@ -270,6 +270,24 @@ messages version=1 lang=ru {
   msg "editor.dialogue.empty" {
     text="Пустой граф"
   }
+  msg "editor.dialogue.comment" {
+    text="Комментарий"
+  }
+  msg "editor.dialogue.duplicate" {
+    text="Дублировать"
+  }
+  msg "editor.dialogue.fold" {
+    text="Свернуть"
+  }
+  msg "editor.dialogue.frame" {
+    text="Рамка группы"
+  }
+  msg "editor.dialogue.keys" {
+    text="Стрелки выбор · F весь граф · / поиск · L реплики · Пробел свернуть · D копия · G рамка"
+  }
+  msg "editor.dialogue.select_group" {
+    text="Выбрать группу"
+  }
   msg "editor.dialogue.action" {
     text="Команда"
   }

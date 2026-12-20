@@ -3467,6 +3467,24 @@ messages version=1 lang=en {
   msg "editor.dialogue.empty" {
     text="Empty graph"
   }
+  msg "editor.dialogue.comment" {
+    text="Comment"
+  }
+  msg "editor.dialogue.duplicate" {
+    text="Duplicate"
+  }
+  msg "editor.dialogue.fold" {
+    text="Fold / open"
+  }
+  msg "editor.dialogue.frame" {
+    text="Group frame"
+  }
+  msg "editor.dialogue.keys" {
+    text="Arrows select · F fit · / find · L lines · Space fold · D duplicate · G frame"
+  }
+  msg "editor.dialogue.select_group" {
+    text="Select group"
+  }
   msg "editor.dialogue.action" {
     text="Command"
   }

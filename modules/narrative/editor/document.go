@@ -92,6 +92,7 @@ func Hook(r *ext.Registry) error {
 				}
 				v := &graphView{doc: doc, ed: ed, clipboard: clip}
 				doc.View = v
+				v.initLayout()
 				doc.RevealElement = v.reveal
 				return v.draw
 			})(d)

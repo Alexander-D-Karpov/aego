@@ -101,7 +101,7 @@ func (v *graphView) findNext() {
 	for step := 1; step <= len(v.cards); step++ {
 		i := (v.index[v.selected] + step) % len(v.cards)
 		c := &v.cards[i]
-		if strings.Contains(strings.ToLower(c.id+" "+c.title+" "+c.kind+" "+strings.Join(c.detail, " ")), query) || v.lines.match(c.id, query) {
+		if strings.Contains(strings.ToLower(c.id+" "+c.frame+" "+c.title+" "+c.kind+" "+strings.Join(c.detail, " ")), query) || v.lines.match(c.id, query) {
 			v.focusCard(c.id)
 			return
 		}
@@ -304,6 +304,7 @@ func (v *graphView) properties(c *column) {
 		ui.PopID()
 	}
 	c.title(fmt.Sprintf("%s · %d", i18n.Tr("editor.dialogue.selection", "Selection"), len(v.selectedIDs())))
+	v.annotationControls(c)
 	a, b := halves(c.row())
 	if widgets.ButtonRect(ui, ui.ID("align"), a, i18n.Tr("editor.dialogue.align", "Align")) {
 		v.editErr = v.arrange(mathx.Vec2{}, "row")
