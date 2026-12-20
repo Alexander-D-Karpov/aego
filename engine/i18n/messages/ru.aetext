@@ -342,6 +342,42 @@ messages version=1 lang=ru {
   msg "editor.dialogue.trace_limit" {
     text="Журнал заполнен"
   }
+  msg "editor.dialogue.delay" {
+    text="Длительность в фиксированных тиках"
+  }
+  msg "editor.dialogue.new_case" {
+    text="Добавить вариант"
+  }
+  msg "editor.dialogue.no_case" {
+    text="Нет свободного значения для варианта"
+  }
+  msg "editor.dialogue.no_payload" {
+    text="Без значения события"
+  }
+  msg "editor.dialogue.remove_case" {
+    text="Удалить вариант"
+  }
+  msg "editor.dialogue.timeout" {
+    text="Связь по тайм-ауту"
+  }
+  msg "editor.dialogue.to_entry" {
+    text="Перейти к вызываемому входу"
+  }
+  msg "editor.dialogue.use_argument" {
+    text="Аргумент команды"
+  }
+  msg "editor.dialogue.wait_event" {
+    text="Ждать событие"
+  }
+  msg "editor.dialogue.connect" {
+    text="Связать с существующим узлом"
+  }
+  msg "editor.dialogue.lookup_port" {
+    text="Найти узел для порта · P"
+  }
+  msg "editor.dialogue.port_hint" {
+    text="Поиск по типу, имени или ID · Enter применить · Esc отменить"
+  }
   msg "editor.dialogue.action" {
     text="Команда"
   }

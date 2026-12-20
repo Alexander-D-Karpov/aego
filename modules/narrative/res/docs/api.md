@@ -122,3 +122,9 @@ Use **Step through nodes** to inspect the recorded route. Each stop shows the ev
 An action needs a simulated outcome in the test panel. Select the outgoing edge for success, failure or timeout. A failed chain rolls back its writes. The trace still shows the attempted changes. While playing, **Live game** shows the actual owner, node, waiting operation and available replies for the selected player. Return to the game to answer.
 
 To test a wait, send the event with its sample value or take the timeout edge. For booleans and enumerations, **Check** tries every value separately. For other types the search uses the declared default. Enter another value in the test panel to follow a specific path. **Replay** checks both the event name and the recorded payload.
+
+### Edit a connection
+
+Click a square on the right edge of a node or select an outgoing edge and press **P**. Type a node type to insert it or find an existing destination by name or ID. **Call** adds a new entry and return together. Follow **Go to called entry** to edit that branch. Declare a parameter in **Variables**, then select it on the call to pass a literal or a compatible variable. Leaving it off uses its default.
+
+Insert **Switch** to compare a variable with distinct values. The default edge handles any remaining value. On a **Wait**, use ticks for a delay or enable **Wait for event** and choose a writable variable for its payload. Choices, commands and event waits can have a **Timeout edge**. Set its duration in fixed ticks and connect it to the fallback path you want.

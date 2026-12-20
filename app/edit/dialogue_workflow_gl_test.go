@@ -19,6 +19,7 @@ import (
 	"aego/format/dialogue"
 	"aego/modules/gameui"
 	"aego/modules/narrative"
+	"aego/platform/input"
 	"aego/platform/sdl"
 	"aego/project"
 	"aego/save"
@@ -151,6 +152,29 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	clickLabel(i18n.Tr("editor.dialogue.lines", "Lines"))
 	if tab.Dirty() || !bytes.Equal(initial, tab.Source.Code.Bytes()) {
 		t.Fatal("navigation changed dialogue")
+	}
+	clickLabel(i18n.Tr("editor.dialogue.lookup_port", "Find node at port · P"))
+	for range 2 {
+		frame()
+	}
+	if !sdl.TestTextInput("call") {
+		t.Fatal("port picker input")
+	}
+	frame()
+	shot("port")
+	interopKey(t, s, input.KeyEnter, false)
+	frame()
+	calls, err := dialogue.Parse(tab.Source.Code.Bytes(), tab.Path)
+	if err != nil || !bytes.Contains(tab.Source.Code.Bytes(), []byte("return ")) {
+		t.Fatal("missing paired call", err)
+	}
+	sub, err := calls.Graph().Start("start", 1, 1, 0)
+	if err != nil || sub.Node() != "power" || len(sub.Snapshot().Stack) != 0 {
+		t.Fatal("call did not return", err)
+	}
+	clickLabel("Undo")
+	if !bytes.Equal(initial, tab.Source.Code.Bytes()) {
+		t.Fatal("undo did not remove call and entry together")
 	}
 	clickLabel(i18n.Tr("editor.dialogue.insert", "Insert"))
 	changed := bytes.Clone(tab.Source.Code.Bytes())

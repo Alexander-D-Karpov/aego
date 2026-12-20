@@ -135,6 +135,7 @@ func (v *graphView) insert(p port, kind, key string) error {
 	n := &aetext.Node{Head: kind, Attrs: identity(id)}
 	pos := v.cards[j].pos.Add(mathx.V2(212, 0))
 	place(n, pos)
+	var extra []*aetext.Node
 	switch kind {
 	case "line":
 		n.SetField("text", aetext.String(key))
@@ -150,6 +151,28 @@ func (v *graphView) insert(p port, kind, key string) error {
 		n.SetField("value", operandDefault(kind, vars[0]))
 	case "wait":
 		n.SetField("ticks", aetext.Int(60))
+	case "switch":
+		vars := variables(v.parsed)
+		if len(vars) == 0 {
+			return errors.New("switch requires a variable")
+		}
+		n.SetField("var", aetext.String(stringValue(vars[0], "name")))
+		n.SetField("default", route(fresh(), p.to))
+		n.Blocks = []*aetext.Node{caseNode(operandDefault("set", vars[0]), p.to)}
+	case "call":
+		entry, ret := fresh(), fresh()
+		n.SetField("entry", aetext.String(entry))
+		begin := &aetext.Node{Head: "entry", Attrs: identity(entry)}
+		begin.SetField("name", aetext.String("call_"+entry[:8]))
+		begin.SetField("next", route(fresh(), ret))
+		stop := &aetext.Node{Head: "return", Attrs: identity(ret)}
+		y := pos.Y + 220
+		for _, card := range v.cards {
+			y = max(y, card.pos.Y+card.height()+80)
+		}
+		place(begin, mathx.V2(pos.X, y))
+		place(stop, mathx.V2(pos.X+226, y))
+		extra = []*aetext.Node{begin, stop}
 	case "choice":
 		n.SetField("fallback", route(fresh(), p.to))
 		for _, suffix := range []string{".yes", ".no"} {
@@ -167,7 +190,7 @@ func (v *graphView) insert(p port, kind, key string) error {
 	default:
 		return fmt.Errorf("unknown node %q", kind)
 	}
-	if kind != "end" && kind != "choice" {
+	if kind != "end" && kind != "choice" && kind != "switch" {
 		n.SetField("next", route(fresh(), p.to))
 	}
 	if err := v.change(func(doc *aetext.Node) error {
@@ -188,6 +211,7 @@ func (v *graphView) insert(p port, kind, key string) error {
 			}
 		}
 		doc.Blocks = append(doc.Blocks, n)
+		doc.Blocks = append(doc.Blocks, extra...)
 		return nil
 	}); err != nil {
 		return err

@@ -177,6 +177,8 @@ func (v *graphView) key(ui *core.Context) bool {
 		ui.SetFocus(ui.ID("search"))
 	case !v.ed.Docs.InPlay() && !v.doc.Source.ReadOnly && v.panel.draft.node == "":
 		switch {
+		case ui.KeyPressed(input.KeyP):
+			v.openPorts(ui)
 		case ui.KeyPressed(input.KeyG):
 			v.annotate("frame")
 		case ui.KeyPressed(input.KeyD):

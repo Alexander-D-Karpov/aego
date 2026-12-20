@@ -27,6 +27,7 @@ type card struct {
 
 type graphView struct {
 	layout         graphLayout
+	picker         portPicker
 	lines          lineSheet
 	panel          sidebarState
 	group          map[string]bool
@@ -92,21 +93,15 @@ func (v *graphView) refresh() {
 				}
 			}
 		}
-		edge := func(n *aetext.Node, name string) {
-			if e, ok := n.Field(name); ok {
-				fields := aetext.Node{Fields: e.Obj}
-				target, _ := fields.Field("to")
-				c.outs = append(c.outs, target.Str)
+		for _, o := range n.Blocks {
+			if o.Head == "case" {
+				val, _ := o.Field("value")
+				c.detail = append(c.detail, aetext.FormatValue(val))
+			} else {
+				c.detail = append(c.detail, stringValue(o, "text"))
 			}
 		}
-		for _, o := range n.Blocks {
-			text, _ := o.Field("text")
-			c.detail = append(c.detail, text.Str)
-			edge(o, "next")
-		}
-		for _, port := range []string{"next", "failed", "fallback", "otherwise", "default", "timeout"} {
-			edge(n, port)
-		}
+		ports(n, func(_ *aetext.Node, p port) { c.outs = append(c.outs, p.to) })
 		v.cards = append(v.cards, c)
 	}
 	if _, ok := v.index[v.selected]; !ok {
@@ -172,6 +167,14 @@ func (v *graphView) interact(ui *core.Context, area mathx.Rect) {
 		}
 	}
 	if ui.Pressed(id, area) {
+		if writable && !v.runner && v.panel.draft.node == "" {
+			if i, edge, ok := v.socketAt(area, m); ok {
+				v.selectCard(v.cards[i].id, false)
+				v.out = edge
+				v.openPorts(ui)
+				return
+			}
+		}
 		for i := len(v.cards) - 1; i >= 0; i-- {
 			if !v.bounds(area, i).Contains(m) {
 				continue
@@ -254,7 +257,7 @@ func (v *graphView) paint(ui *core.Context, area mathx.Rect) {
 		r := v.bounds(area, i)
 		for j, to := range c.outs {
 			q := v.bounds(area, v.index[to])
-			start := mathx.V2(r.X+r.W, r.Y+r.H*float32(j+1)/float32(len(c.outs)+1))
+			start := socket(r, j, len(c.outs))
 			end := mathx.V2(q.X, q.Y+q.H*.5)
 			if max(start.X, end.X) < area.X || min(start.X, end.X) > area.X+area.W || max(start.Y, end.Y) < area.Y || min(start.Y, end.Y) > area.Y+area.H {
 				continue
@@ -264,7 +267,7 @@ func (v *graphView) paint(ui *core.Context, area mathx.Rect) {
 				color = ui.Theme.Accent
 			}
 			ui.Line(start, end, 1.5, color)
-			ui.Rect(mathx.Rect{X: start.X - 3, Y: start.Y - 3, W: 6, H: 6}, color)
+
 		}
 	}
 	for i := range v.cards {
@@ -294,7 +297,7 @@ func (v *graphView) paint(ui *core.Context, area mathx.Rect) {
 		}
 		kind := kindTitle(c.kind)
 		if c.folded {
-			kind = "▸ " + kind
+			kind = "+ " + kind
 		}
 		draw(kind, ui.Theme.TextDim)
 		line.Y += bar.H
@@ -314,6 +317,16 @@ func (v *graphView) paint(ui *core.Context, area mathx.Rect) {
 			draw(s, ui.Theme.TextDim)
 		}
 		ui.PopClip()
+		if v.zoom >= .35 && !v.runner {
+			for j := range c.outs {
+				pt := socket(r, j, len(c.outs))
+				color := ui.Theme.TextDim
+				if c.id == v.selected && j == v.out {
+					color = ui.Theme.Accent
+				}
+				ui.Rect(mathx.Rect{X: pt.X - 4, Y: pt.Y - 4, W: 8, H: 8}, color)
+			}
+		}
 	}
 }
 
@@ -412,4 +425,5 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 		color = ui.Theme.Accent
 	}
 	ui.TextIn(status, widgets.Elide(ui, text, status.W-6), color, core.AlignLeft)
+	v.drawPorts(ui)
 }

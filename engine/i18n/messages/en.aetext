@@ -3539,6 +3539,42 @@ messages version=1 lang=en {
   msg "editor.dialogue.trace_limit" {
     text="Trace limit reached"
   }
+  msg "editor.dialogue.delay" {
+    text="Duration in fixed ticks"
+  }
+  msg "editor.dialogue.new_case" {
+    text="Add case"
+  }
+  msg "editor.dialogue.no_case" {
+    text="No unused case value available"
+  }
+  msg "editor.dialogue.no_payload" {
+    text="No event payload"
+  }
+  msg "editor.dialogue.remove_case" {
+    text="Remove case"
+  }
+  msg "editor.dialogue.timeout" {
+    text="Timeout edge"
+  }
+  msg "editor.dialogue.to_entry" {
+    text="Go to called entry"
+  }
+  msg "editor.dialogue.use_argument" {
+    text="Command argument"
+  }
+  msg "editor.dialogue.wait_event" {
+    text="Wait for event"
+  }
+  msg "editor.dialogue.connect" {
+    text="Connect to existing node"
+  }
+  msg "editor.dialogue.lookup_port" {
+    text="Find node at port · P"
+  }
+  msg "editor.dialogue.port_hint" {
+    text="Search by type, name or ID · Enter to apply · Esc to cancel"
+  }
   msg "editor.dialogue.action" {
     text="Command"
   }

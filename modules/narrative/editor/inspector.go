@@ -249,16 +249,7 @@ func (v *graphView) properties(c *column) {
 			v.editErr = v.redirect(p, targets[target])
 			return
 		}
-		kinds := []string{"line", "choice", "action", "wait", "jump", "end", "branch"}
-		vars := variables(v.parsed)
-		if len(vars) > 0 {
-
-			for _, kind := range []string{"set", "add"} {
-				if len(destinations(vars, kind)) > 0 {
-					kinds = append(kinds, kind)
-				}
-			}
-		}
+		kinds := v.insertKinds()
 		v.panel.kind = min(v.panel.kind, len(kinds)-1)
 		opts := make([]string, len(kinds))
 		for i, k := range kinds {
@@ -273,6 +264,17 @@ func (v *graphView) properties(c *column) {
 			}
 			return
 		}
+		if c.button("searchPort", i18n.Tr("editor.dialogue.lookup_port", "Find node at port · P")) {
+			v.openPorts(ui)
+		}
+	}
+	switch n.Head {
+	case "switch":
+		v.switchPanel(c, n)
+	case "wait", "action", "choice":
+		v.deadlinePanel(c, n)
+	case "call":
+		v.callPanel(c, n)
 	}
 	if n.Head == "branch" {
 		v.guardEditor(c, n, "if", i18n.Tr("editor.dialogue.condition", "Condition"))
