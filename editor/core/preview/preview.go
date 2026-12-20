@@ -102,6 +102,7 @@ type Service struct {
 	items          map[ids.AssetID]*item
 	peaks          map[peakKey]*peakItem
 	stereoPeaks    map[peakKey]*wavePeakItem
+	timelinePeaks  map[peakKey]*wavePeakItem
 	monoWavePeaks  map[peakKey]*wavePeakItem
 	frame          int64
 	gpuOK          bool
@@ -699,7 +700,7 @@ func (s *Service) Forget(id ids.AssetID) {
 		}
 		delete(s.peaks, k)
 	}
-	for _, cache := range []map[peakKey]*wavePeakItem{s.stereoPeaks, s.monoWavePeaks} {
+	for _, cache := range []map[peakKey]*wavePeakItem{s.stereoPeaks, s.monoWavePeaks, s.timelinePeaks} {
 		for k, pk := range cache {
 			if k.id != id {
 				continue
@@ -742,7 +743,7 @@ func (s *Service) Close() {
 	for id := range s.items {
 		s.Forget(id)
 	}
-	for _, cache := range []map[peakKey]*wavePeakItem{s.stereoPeaks, s.monoWavePeaks} {
+	for _, cache := range []map[peakKey]*wavePeakItem{s.stereoPeaks, s.monoWavePeaks, s.timelinePeaks} {
 		for key, it := range cache {
 			if it.task != nil {
 				it.task.Cancel()

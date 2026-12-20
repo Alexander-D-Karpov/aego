@@ -35,7 +35,7 @@ const firstSequence = `sequence version=1 {
 }
 `
 
-func registerSequence(r *ext.Registry) error {
+func registerSequence(r *ext.Registry, audio *audition) error {
 	ed := r.Editor()
 	session := &shotPreview{ed: ed}
 	ed.SequencePreview = session.current
@@ -82,7 +82,7 @@ func registerSequence(r *ext.Registry) error {
 				if current, ok := doc.View.(*timeline); ok {
 					return current.draw
 				}
-				v := &timeline{doc: doc, ed: ed, preview: session}
+				v := &timeline{doc: doc, ed: ed, preview: session, audio: audio}
 				v.installActions()
 				doc.View = v
 				doc.RevealElement = v.reveal
@@ -99,6 +99,7 @@ type lane struct {
 
 type timeline struct {
 	preview *shotPreview
+	audio   *audition
 	actors  map[string]roleBinding
 
 	doc                            *document.AssetDocument

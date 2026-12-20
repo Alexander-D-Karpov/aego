@@ -1581,6 +1581,9 @@ messages version=1 lang=ru {
   msg "editor.sequence.key" {
     text="Ключ"
   }
+  msg "editor.sequence.listen" {
+    text="Слушать"
+  }
   msg "editor.sequence.locked" {
     text="Дорожка {track} заблокирована."
   }

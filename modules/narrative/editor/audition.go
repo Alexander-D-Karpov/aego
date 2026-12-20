@@ -12,6 +12,7 @@ import (
 	"aego/core/ids"
 	"aego/core/mathx"
 	media "aego/core/mediatime"
+	editorctx "aego/editor/core/context"
 	"aego/engine"
 	"aego/engine/i18n"
 	"aego/format/dialogue"
@@ -32,6 +33,8 @@ type auditionResult struct {
 }
 
 type audition struct {
+	timeline   *timeline
+	focus      string
 	view       *graphView
 	mixer      auditionMixer
 	epoch, rev uint64
@@ -45,15 +48,37 @@ type audition struct {
 	stopping   bool
 }
 
+func (a *audition) busy() bool { return a != nil && (a.view != nil || a.timeline != nil) }
+func (a *audition) editor() *editorctx.Editor {
+	if a.timeline != nil {
+		return a.timeline.ed
+	}
+	return a.view.ed
+}
+func (a *audition) fail(err error) {
+	if a.timeline != nil {
+		a.timeline.editErr = err
+	} else {
+		a.view.editErr = err
+	}
+}
 func (a *audition) current() bool {
+	if !a.busy() {
+		return false
+	}
+	ed := a.editor()
+	if ed.Docs == nil || ed.Docs.InPlay() || ed.Loader == nil || ed.Loader.Generation() != a.generation || a.mixer.PreviewEpoch() != a.epoch {
+		return false
+	}
+	if t := a.timeline; t != nil {
+		return t.doc.Binding.PreviewCurrent(a.rev) && t.focus == a.focus
+	}
 	v := a.view
-	return v != nil && v.ed.Docs != nil && !v.ed.Docs.InPlay() && v.ed.Docs.AssetDocument(v.doc.Asset) == v.doc &&
-		v.doc.Source != nil && v.doc.Source.Code.Rev() == a.rev && v.ed.Loader != nil && v.ed.Loader.Generation() == a.generation &&
-		v.titles.line == a.line && (a.line != "" || v.booth.open) && v.titles.language == a.language && a.mixer.PreviewEpoch() == a.epoch
+	return ed.Docs.AssetDocument(v.doc.Asset) == v.doc && v.doc.Source != nil && v.doc.Source.Code.Rev() == a.rev && v.titles.line == a.line && (a.line != "" || v.booth.open) && v.titles.language == a.language
 }
 
 func (a *audition) stop() {
-	if a == nil || a.view == nil {
+	if !a.busy() {
 		return
 	}
 	a.stopping = true
@@ -65,7 +90,7 @@ func (a *audition) stop() {
 	}
 	if a.mixer.PreviewEpoch() == a.epoch {
 		if err := a.mixer.StopPreview(); err != nil {
-			a.view.editErr = err
+			a.fail(err)
 			return
 		}
 	}
@@ -74,7 +99,7 @@ func (a *audition) stop() {
 
 // One outstanding decode per editor. A stale worker never takes the output from another preview.
 func (a *audition) tick() {
-	if a.view == nil {
+	if !a.busy() {
 		return
 	}
 	if a.stopping || !a.current() {
@@ -93,7 +118,7 @@ func (a *audition) tick() {
 				err = r.play()
 			}
 			if err != nil {
-				a.view.editErr = err
+				a.fail(err)
 				a.cancel()
 				*a = audition{}
 				return
@@ -103,7 +128,7 @@ func (a *audition) tick() {
 			return
 		}
 	}
-	if a.view == nil {
+	if !a.busy() {
 		return
 	}
 	pos, active := a.mixer.PreviewPosition()
@@ -122,11 +147,26 @@ func (a *audition) tick() {
 }
 
 func (v *graphView) auditionRange(clip ids.AssetID, src []byte, rate media.Rate, start, end media.Tick) error {
-	a := v.audio
-	if a == nil || v.ed.Engine == nil || v.ed.Loader == nil {
+	return v.audio.prepare(v, nil, clip, src, rate, start, end)
+}
+
+func (a *audition) prepare(v *graphView, t *timeline, clip ids.AssetID, src []byte, rate media.Rate, start, end media.Tick) error {
+	var owner audition
+	if v != nil {
+		owner.view = v
+		owner.rev = v.rev
+		owner.line = v.titles.line
+		owner.language = v.titles.language
+	} else {
+		owner.timeline = t
+		owner.rev = t.rev
+		owner.focus = t.focus
+	}
+	ed := owner.editor()
+	if a == nil || ed.Engine == nil || ed.Loader == nil {
 		return errors.New(i18n.Tr("editor.dialogue.no_audio", "Audio preview is unavailable."))
 	}
-	mixer, ok := engine.Service[auditionMixer](v.ed.Engine, voiceover.PreviewID)
+	mixer, ok := engine.Service[auditionMixer](ed.Engine, voiceover.PreviewID)
 	if !ok || mixer.PreviewEpoch() == math.MaxUint64 {
 		return errors.New(i18n.Tr("editor.dialogue.no_audio", "Audio preview is unavailable."))
 	}
@@ -136,15 +176,18 @@ func (v *graphView) auditionRange(clip ids.AssetID, src []byte, rate media.Rate,
 		return errors.New(i18n.Tr("editor.dialogue.bad_range", "Choose a nonempty interval inside the clip."))
 	}
 	a.stop()
-	if a.view != nil {
+	if a.busy() {
 		return errors.New(i18n.Tr("editor.dialogue.stop_pending", "Stopping the previous preview. Try again when it finishes."))
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan auditionResult, 1)
-	*a = audition{view: v, mixer: mixer, epoch: mixer.PreviewEpoch(), rev: v.rev, generation: v.ed.Loader.Generation(), clip: clip,
-		line: v.titles.line, language: v.titles.language, start: start, end: end, cancel: cancel, done: done}
+	owner.mixer, owner.epoch, owner.generation = mixer, mixer.PreviewEpoch(), ed.Loader.Generation()
+	owner.clip, owner.start, owner.end, owner.cancel, owner.done = clip, start, end, cancel, done
+	*a = owner
 	snapshot := slices.Clone(src)
-	v.titles.seek(start)
+	if v != nil {
+		v.titles.seek(start)
+	}
 	go func() {
 		play, err := mixer.PrepareAudition(ctx, clip, snapshot, first, last)
 		done <- auditionResult{play, err}

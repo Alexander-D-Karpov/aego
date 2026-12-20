@@ -5,6 +5,7 @@ import (
 	"math"
 	"strings"
 
+	"aego/asset"
 	"aego/core/mathx"
 	media "aego/core/mediatime"
 	"aego/editor/core/services"
@@ -66,6 +67,7 @@ func (v *timeline) transport(col *column) {
 	if button(3, "stop", i18n.Tr("editor.sequence.stop", "Stop")) {
 		v.seek(v.from)
 		v.preview.close(v)
+		v.stopSound()
 	}
 	if button(4, "next", "+1") {
 		v.step(1)
@@ -122,8 +124,16 @@ func (v *timeline) toolbar(col *column) {
 	if button(2, "add", "+ "+i18n.Tr("editor.sequence.clip", "Clip")) {
 		v.clipDialog(true)
 	}
-	if button(3, "addKey", i18n.Tr("editor.sequence.key", "Key")) {
-		v.keyDialog()
+	key := i18n.Tr("editor.sequence.key", "Key")
+	if v.soundSelected() {
+		key = i18n.Tr("editor.sequence.listen", "Listen")
+	}
+	if button(3, "addKey", key) {
+		if v.soundSelected() {
+			v.editErr = v.listen()
+		} else {
+			v.keyDialog()
+		}
 	}
 	if button(4, "split", i18n.Tr("editor.sequence.split", "Split")) {
 		v.editErr = v.editClips(clipGesture{rev: v.rev, kind: "split", base: v.cursor})
@@ -266,6 +276,9 @@ func (v *timeline) lanes(f *services.Frame, r mathx.Rect) {
 				continue
 			}
 			rect := v.drawClip(ui, strip, c, enabled(l.node, "muted") || v.solo != "" && v.solo != attr(l.node))
+			if laneAsset(stringValue(l.node, "kind")) == asset.ArtAudio && rect.W >= 5 {
+				v.wave(ui, rect, c)
+			}
 			if pressed && rect.Contains(m) {
 				pressed = false
 				if ui.Mods().Has(input.ModShift) || !v.selected[c.ID] {

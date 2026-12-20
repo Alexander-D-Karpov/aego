@@ -38,12 +38,12 @@ const starter = `dialogue version=1 {
 `
 
 func Hook(r *ext.Registry) error {
-	if err := registerSequence(r); err != nil {
+	audio := new(audition)
+	if err := registerSequence(r, audio); err != nil {
 		return err
 	}
 	ed := r.Editor()
 	clip := new(clipboard)
-	audio := new(audition)
 	r.Tick(audio.tick)
 	title := i18n.Tr("editor.dialogue.new", "Dialogue graph (.aedialogue)…")
 	ask := func(dir string) error {

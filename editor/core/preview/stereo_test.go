@@ -123,6 +123,27 @@ func TestStereoPeaksFollowImportedGenerationAndPreserveSource(t *testing.T) {
 	if err != nil || !bytes.Equal(actual, latest) {
 		t.Fatal("waveform analysis changed its source", err)
 	}
+	if _, _, _, done := s.TimelineAudio(id); done {
+		t.Fatal("timeline decode blocked the caller")
+	}
+	q.Tick()
+	if len(workers) != 3 {
+		t.Fatal("missing timeline task")
+	}
+	workers[2]()
+	if hz, ch, n, ready := s.TimelineAudio(id); !ready || hz != 48000 || ch != 2 || n != 4096 {
+		t.Fatal(hz, ch, n, ready)
+	}
+	for i := range 16 {
+		peaks, ready := s.TimelinePeaks(id, int64(i*50), int64(i*50+2048))
+		if !ready || len(peaks) != 1024 || peaks[0] != .125 || peaks[1] != .5 {
+			t.Fatal(i)
+		}
+	}
+	q.Tick()
+	if len(workers) != 3 {
+		t.Fatal("panning caused more audio decodes")
+	}
 	// A corrupt replacement at the same artifact path must not be published under the previous artifact hash.
 	e, ok := pl.Entry(id)
 	if !ok {
@@ -145,7 +166,7 @@ func TestStereoPeaksFollowImportedGenerationAndPreserveSource(t *testing.T) {
 		t.Fatal("corrupted artifact was not checked asynchronously")
 	}
 	q.Tick()
-	workers[2]()
+	workers[3]()
 	if data, done := s.StereoPeaks(id, 32); !done || data != nil {
 		t.Fatal("corrupt artifact produced a trusted waveform")
 	}

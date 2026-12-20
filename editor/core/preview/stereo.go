@@ -34,6 +34,8 @@ type wavePeakItem struct {
 	viewEnd   int64
 	done      bool
 	task      *tasks.Task
+	rate      int
+	last      int64
 }
 
 // StereoPeaks queues the imported artifact, discards stale results and returns nil with done=true on failure so callers retain mono fallback.
@@ -42,7 +44,7 @@ func (s *Service) StereoPeaks(id ids.AssetID, cols int) ([]float32, bool) {
 }
 
 func (s *Service) channelPeaks(id ids.AssetID, cols, channels int) ([]float32, bool) {
-	if channels != 1 && channels != 2 {
+	if channels < 0 || channels > 2 {
 		return nil, true
 	}
 	e, ok := s.entry(id)
@@ -61,6 +63,9 @@ func (s *Service) channelPeaks(id ids.AssetID, cols, channels int) ([]float32, b
 	if channels == 1 {
 		cache, suffix = &s.monoWavePeaks, "-mono-"
 	}
+	if channels == 0 {
+		cache, suffix = &s.timelinePeaks, "-timeline-"
+	}
 	key += suffix + strconv.Itoa(cols)
 	pk := peakKey{id, cols}
 	if *cache == nil {
@@ -69,16 +74,31 @@ func (s *Service) channelPeaks(id ids.AssetID, cols, channels int) ([]float32, b
 	items := *cache
 	old := items[pk]
 	if old != nil && old.key == key {
+		old.last = s.frame
 		return old.data, old.done
 	}
 	if old != nil && old.task != nil {
 		old.task.Cancel()
 	}
-	it := &wavePeakItem{key: key}
+	if channels == 0 && old == nil && len(items) >= 12 {
+		var victim peakKey
+		oldest := s.frame
+		for k, it := range items {
+			if it.done && it.last < oldest {
+				victim, oldest = k, it.last
+			}
+		}
+		if oldest == s.frame {
+			return nil, false
+		}
+		delete(items, victim)
+	}
+	it := &wavePeakItem{key: key, last: s.frame}
 	items[pk] = it
 	files := s.d.Pipeline.Artifacts()
 	var out []float32
 	var pyramid audioedit.Pyramid
+	var rate int
 	spec := tasks.Spec{Title: i18n.Tr("editor.preview.waveform_name", "Waveform {name}", i18n.Str("name", filepath.Base(e.Name))), Kind: "preview", Priority: s.frame}
 	it.task = s.d.Tasks.Work(spec, func(t *tasks.Task) error {
 		f, err := files.Open(art.Path)
@@ -99,16 +119,17 @@ func (s *Service) channelPeaks(id ids.AssetID, cols, channels int) ([]float32, b
 		}
 		defer d.Close()
 		info := d.Info()
-		if info.Channels != channels || info.Channels != a.Channels || info.SampleRate != a.Rate || info.Frames != a.Frames {
+		if channels != 0 && info.Channels != channels || info.Channels < 1 || info.Channels > 2 || info.Channels != a.Channels || info.SampleRate != a.Rate || info.Frames != a.Frames {
 			return errors.New("waveform does not match its imported artifact")
 		}
 		reader, err := codecsource.New(d)
 		if err != nil {
 			return err
 		}
-		pyramid, err = buildWavePyramid(taskPeakReader{reader: reader, task: t}, info.Frames, channels)
+		rate = info.SampleRate
+		pyramid, err = buildWavePyramid(taskPeakReader{reader: reader, task: t}, info.Frames, info.Channels)
 		if err == nil {
-			out, err = wavePeakColumns(pyramid, 0, info.Frames, cols, channels)
+			out, err = wavePeakColumns(pyramid, 0, info.Frames, cols, info.Channels)
 		}
 		return err
 	}).Then(func(t *tasks.Task) {
@@ -127,7 +148,7 @@ func (s *Service) channelPeaks(id ids.AssetID, cols, channels int) ([]float32, b
 			return
 		}
 		if t.State() == tasks.Done {
-			it.data, it.pyramid = out, pyramid
+			it.data, it.pyramid, it.rate = out, pyramid, rate
 		}
 	})
 	return nil, false
@@ -152,6 +173,9 @@ func (s *Service) channelPeaksWindow(id ids.AssetID, start, end int64, cols, cha
 		return nil, done
 	}
 	items := s.stereoPeaks
+	if channels == 0 {
+		items = s.timelinePeaks
+	}
 	if channels == 1 {
 		items = s.monoWavePeaks
 	}
@@ -165,7 +189,7 @@ func (s *Service) channelPeaksWindow(id ids.AssetID, start, end int64, cols, cha
 	if it.view != nil && it.viewStart == start && it.viewEnd == end {
 		return it.view, true
 	}
-	data, err := wavePeakColumns(it.pyramid, start, end, cols, channels)
+	data, err := wavePeakColumns(it.pyramid, start, end, cols, it.pyramid.Channels)
 	if err != nil {
 		return nil, true
 	}
@@ -259,4 +283,20 @@ func wavePeakColumns(pyramid audioedit.Pyramid, start, end int64, cols, channels
 		}
 	}
 	return out, nil
+}
+
+// TimelineAudio queues an imported clip once per artifact generation, independently of zoom.
+func (s *Service) TimelineAudio(id ids.AssetID) (rate, channels int, frames int64, done bool) {
+	data, done := s.channelPeaks(id, 512, 0)
+	if done && len(data) > 0 {
+		if item := s.timelinePeaks[peakKey{id, 512}]; item != nil && item.done && s.d.Tasks != nil && s.d.Pipeline != nil {
+			return item.rate, item.pyramid.Channels, item.pyramid.TotalFrames, true
+		}
+	}
+	return 0, 0, 0, done
+}
+
+// TimelinePeaks returns 512 columns for the given half-open range, interleaved by channel.
+func (s *Service) TimelinePeaks(id ids.AssetID, start, end int64) ([]float32, bool) {
+	return s.channelPeaksWindow(id, start, end, 512, 0)
 }
