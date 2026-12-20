@@ -43,7 +43,7 @@ func TestTrackCompositionAndImport(t *testing.T) {
 			case "shot":
 				camera = v.Clip
 			case "video":
-				movie = v.Clip == "Blackout" && v.Property == "Feed" && v.Source == tc.at-5*sec/2 && v.Asset.String() == "15f20000000000000000000000000001"
+				movie = v.Clip == "Blackout" && v.Property == "Feed" && v.Source == tc.at-5*sec/2 && v.Asset.String() == "1529ebb1b87f47ef9a223f479723fc71"
 			case "subtitle":
 				caption = v.Key == "radio.storm"
 			case "pose":

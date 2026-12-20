@@ -19,7 +19,7 @@ sequence version=1 {
     clip id="Smile" {start=35280000 end=141120000 in=98784000 asset=asset("15d10000000000000000000000000005")}
   }
   track id="Security" {kind="video" role="HUD" property="Feed"
-    clip id="Blackout" {start=176400000 end=388080000 asset=asset("15f20000000000000000000000000001")}
+    clip id="Blackout" {start=176400000 end=388080000 asset=asset("1529ebb1b87f47ef9a223f479723fc71")}
   }
   track id="Log" {kind="subtitle" role="HUD" property="caption"
     clip id="LogEntry" {start=176400000 end=388080000 text="radio.storm"}

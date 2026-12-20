@@ -23,7 +23,7 @@ func TestStationClips(t *testing.T) {
 		t.Fatal(err)
 	}
 	catalog := i18n.NewGameCatalog(table)
-	base, err := ids.ParseAssetID("15f20000000000000000000000000001")
+	base, err := ids.ParseAssetID("1529ebb1b87f47ef9a223f479723fc71")
 	if err != nil {
 		t.Fatal(err)
 	}
