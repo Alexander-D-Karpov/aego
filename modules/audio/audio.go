@@ -102,6 +102,8 @@ type Module struct {
 	dirtyUser       uint64
 	dirtySession    uint64
 	dirtySolo       uint64
+	releases        []voiceRelease
+	resetWorld      uint64
 	dirtyRoom       uint64
 	roomBase        [mix.MaxBuses]int
 	pendingRoom     [mix.MaxSends]roomControl
@@ -416,6 +418,8 @@ func (m *Module) Shutdown() {
 	m.worlds = nil
 	m.snapshots = snapshotState{serial: m.snapshots.serial}
 	m.dirtySession, m.dirtySolo, m.dirtyUser, m.dirtyDuck = 0, 0, 0, 0
+	m.releases = nil
+	m.resetWorld, m.dirtyRoom = 0, 0
 	if m.worker != nil {
 		m.worker.Close()
 		m.worker = nil
@@ -455,6 +459,7 @@ func (m *Module) update(dt float64) {
 	if m.mixer == nil {
 		return
 	}
+	m.retryReleases()
 	m.retryControls()
 	m.retryRooms()
 	m.flushMix()

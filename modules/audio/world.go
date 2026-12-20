@@ -564,7 +564,7 @@ func (s *Service) HoldPortalMusic() func(*engine.World) {
 		dst := Of(w)
 		if dst == nil || dst.m != s.m || dst.music.Valid() {
 			if mx := s.mixer(); mx != nil {
-				mx.Stop(rec.id, OwnerFade)
+				s.m.releaseVoice(rec.id, OwnerFade, false)
 			}
 			s.finish(&rec, false)
 			return
@@ -856,6 +856,7 @@ func (s *Service) applyZones() {
 			continue
 		}
 		if mx.SetBusLayer(b, mix.LayerWorld, target, s.fades[b]) {
+			s.m.resetWorld &^= 1 << b
 			s.worldG[b] = target
 		}
 	}
@@ -973,12 +974,8 @@ func (s *Service) drop(kill bool, fade float32) {
 	s.recs = nil
 	for i := range recs {
 		r := &recs[i]
-		if mx != nil {
-			if kill {
-				mx.Kill(r.id)
-			} else if !r.stopped || r.stopPending {
-				mx.Stop(r.id, fade)
-			}
+		if mx != nil && (kill || !r.stopped || r.stopPending) {
+			s.m.releaseVoice(r.id, fade, kill)
 		}
 		s.finish(r, false)
 	}
@@ -992,7 +989,7 @@ func (s *Service) close() {
 	if mx := s.mixer(); mx != nil {
 		for b := range s.worldG {
 			if s.worldG[b] != 1 {
-				mx.SetBusLayer(b, mix.LayerWorld, 1, OwnerFade)
+				pendingBus(&s.m.resetWorld, b, mx.SetBusLayer(b, mix.LayerWorld, 1, OwnerFade))
 				s.worldG[b] = 1
 			}
 		}
