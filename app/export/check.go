@@ -235,6 +235,7 @@ func (r *resolver) FontData(id ids.AssetID) ([]byte, bool) { return r.blob(id, a
 func (r *resolver) Index() *asset.Index                      { return r.s.idx }
 func (r *resolver) LocaleData(id ids.AssetID) ([]byte, bool) { return r.blob(id, asset.ArtLocales) }
 func (r *resolver) Dialogue(id ids.AssetID) ([]byte, bool)   { return r.blob(id, asset.ArtDialogue) }
+func (r *resolver) Anim(id ids.AssetID) ([]byte, bool)       { return r.blob(id, asset.ArtAnim) }
 func (r *resolver) Sequence(id ids.AssetID) ([]byte, bool)   { return r.blob(id, asset.ArtSequence) }
 func (r *resolver) UIDocument(id ids.AssetID) ([]byte, bool) { return r.blob(id, asset.ArtUIDocument) }
 

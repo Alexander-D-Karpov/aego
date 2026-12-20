@@ -50,6 +50,7 @@ type Clip struct {
 	Window          Window
 	Asset           ids.AssetID
 	Key             string
+	Events          string
 	FadeIn, FadeOut media.Tick
 	Keys            []Key
 }
@@ -65,6 +66,8 @@ type Track struct {
 type Marker struct {
 	branchSlot, choiceSlot                       uint8
 	receipt                                      string
+	actor                                        string
+	presentation                                 bool
 	ID, Kind, Group, Scope, Target, Branch, When string
 	At                                           media.Tick
 	Order                                        int
@@ -184,7 +187,7 @@ func Compile(s Score) (*Program, error) {
 	layers := map[channel][]Window{}
 	s.Tracks = slices.Clone(s.Tracks)
 	clips, keys, bindings := 0, 0, 0
-	nested := false
+	needsLink := false
 	for i := range s.Tracks {
 		t := &s.Tracks[i]
 		if err := register(t.ID); err != nil {
@@ -205,8 +208,11 @@ func Compile(s Score) (*Program, error) {
 			if err := register(c.ID); err != nil {
 				return nil, err
 			}
-			if t.Kind == "nested" {
-				nested = true
+			if c.Events != "" && (t.Kind != "animClip" || c.Events != "all" && c.Events != "gameplay" && c.Events != "presentation") {
+				return nil, fmt.Errorf("clip %q: invalid animation event policy %q", c.ID, c.Events)
+			}
+			if t.Kind == "nested" || c.Events != "" {
+				needsLink = true
 			}
 			if len(c.Bindings) > 0 {
 				if t.Kind != "nested" || len(c.Bindings) > MaxRoles || len(c.Bindings) > MaxKeys-bindings {
@@ -361,7 +367,7 @@ func Compile(s Score) (*Program, error) {
 			return nil, fmt.Errorf("unregistered operation %q on %q", m.Kind, m.ID)
 		}
 	}
-	p := &Program{score: s, unlinked: nested}
+	p := &Program{score: s, unlinked: needsLink}
 	blob := p.Binary()
 	if len(blob) > MaxSource {
 		return nil, fmt.Errorf("sequence: prepared document exceeds size limit")

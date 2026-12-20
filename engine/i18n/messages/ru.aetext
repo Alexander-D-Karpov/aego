@@ -1524,6 +1524,9 @@ messages version=1 lang=ru {
   msg "editor.sequence.add_track" {
     text="Добавить дорожку и назначить роль"
   }
+  msg "editor.sequence.anim_events" {
+    text="Передача событий анимации"
+  }
   msg "editor.sequence.asset" {
     text="Ресурс"
   }

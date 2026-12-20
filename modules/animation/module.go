@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"aego/asset"
+	"aego/contracts/cinematic"
 	"aego/contracts/portrait"
 	"aego/contracts/scriptevents"
 	"aego/core/ids"
@@ -155,6 +156,7 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 		s.log = ctx.Log.With(channel)
 	}
 	ctx.World.SetService(ServiceID, s)
+	ctx.World.SetView(cinematic.AnimationService, cinematic.Animation(s))
 	ctx.World.SetView(portrait.AnimationService, portrait.Frames(s))
 	return nil
 }
@@ -166,6 +168,7 @@ func (m *Module) DetachWorld(ctx *module.AttachContext) {
 	if s := Of(ctx.World); s != nil {
 		s.Close()
 	}
+	ctx.World.RemoveService(cinematic.AnimationService)
 	ctx.World.RemoveService(portrait.AnimationService)
 	ctx.World.RemoveService(ServiceID)
 }

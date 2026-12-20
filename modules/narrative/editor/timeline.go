@@ -148,7 +148,7 @@ func (v *timeline) refresh() {
 	if v.ed.Loader != nil {
 		src = v.ed.Loader
 	}
-	linked, e := v.program.Link(v.doc.Asset, src)
+	linked, e := narrative.LinkSequence(v.program, v.doc.Asset, src)
 	v.linkErr = e
 	if e == nil {
 		v.program = linked

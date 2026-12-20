@@ -59,3 +59,10 @@ type Layer interface {
 func (b Shot) Apply(pos mathx.Vec2, angle, zoom float32) (mathx.Vec2, float32, float32) {
 	return mathx.V2(b.X.Apply(pos.X), b.Y.Apply(pos.Y)), b.Angle.Apply(angle), b.Zoom.Apply(zoom)
 }
+
+const AnimationService = "cinematic.animation"
+
+// Animation queues registered clip events on the actor's ordinary animation service.
+type Animation interface {
+	QueueClipEvent(scene.NodeHandle, string, float32, bool)
+}

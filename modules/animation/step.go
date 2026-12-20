@@ -525,3 +525,18 @@ func (s *Service) refreshProperties() {
 		}
 	}
 }
+
+// QueueClipEvent joins the next animation dispatch after the timeline has traversed all crossed markers.
+func (s *Service) QueueClipEvent(h scene.NodeHandle, name string, payload float32, presentation bool) {
+	if s.scene == nil || !s.scene.IsAlive(h) {
+		return
+	}
+	id, ok := s.m.EventID(name)
+	if !ok {
+		if s.once(h, CodeEvent, -1) {
+			s.warn(h, CodeEvent, "timeline event "+name+" is not declared in Project Settings → Animation")
+		}
+		return
+	}
+	s.pend = append(s.pend, pending{node: h, name: name, id: id, payload: payload, pres: presentation})
+}

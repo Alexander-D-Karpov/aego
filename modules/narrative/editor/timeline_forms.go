@@ -303,6 +303,13 @@ func (v *timeline) clipForm(l *lane, c *sequence.Clip, assetID ids.AssetID) {
 			current = paths[0]
 		}
 		q.add(i18n.Tr("editor.sequence.asset", "Asset"), current, paths...)
+		if kind == "animClip" {
+			events := c.Events
+			if events == "" {
+				events = "off"
+			}
+			q.add(i18n.Tr("editor.sequence.anim_events", "Forward animation events"), events, "off", "gameplay", "presentation", "all")
+		}
 		if kind == "nested" {
 			var pairs []string
 			for _, m := range c.Bindings {
@@ -355,6 +362,13 @@ func (v *timeline) clipForm(l *lane, c *sequence.Clip, assetID ids.AssetID) {
 					return errors.New(i18n.Tr("editor.sequence.bad_asset", "Choose an asset compatible with this track."))
 				}
 				b.SetField("asset", aetext.AssetRef(id.String()))
+				if kind == "animClip" {
+					events := s[8]
+					if events == "off" {
+						events = ""
+					}
+					optionalText(b, "events", events)
+				}
 				if kind == "nested" {
 					b.RemoveField("roles")
 					if s[8] != "" {

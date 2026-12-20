@@ -170,6 +170,7 @@ func (p *Program) Link(id ids.AssetID, src Source) (*Program, error) {
 		roles[r.ID] = r.ID
 	}
 	plan := &playbackPlan{}
+	var animations animationTable
 	slots := 0
 	work := MaxClips + MaxTracks + MaxEvents + MaxKeys
 	type channel struct {
@@ -265,6 +266,11 @@ func (p *Program) Link(id ids.AssetID, src Source) (*Program, error) {
 				plan.lanes = append(plan.lanes, boundLane{track: t, path: path, id: prefix + t.ID, top: name, role: role, priority: priority + t.Priority})
 				for j := range t.Clips {
 					c := &t.Clips[j]
+					if c.Events != "" {
+						if err := animations.expand(src, plan, hash, path, role, prefix, c); err != nil {
+							return fmt.Errorf("sequence: animation %q: %w", c.ID, err)
+						}
+					}
 					a, b := project(path, c.Window.Start), project(path, c.Window.End)
 					if a < b {
 						intervals = append(intervals, interval{channel{role, t.Property, priority + t.Priority}, a, b})

@@ -111,6 +111,7 @@ func (p *Program) Binary() []byte {
 				b.SetField("asset", aetext.AssetRef(c.Asset.String()))
 			}
 			put(b, "text", c.Key)
+			put(b, "events", c.Events)
 			if len(c.Bindings) > 0 {
 				fields := make([]aetext.Value, len(c.Bindings))
 				for j, m := range c.Bindings {
@@ -325,9 +326,9 @@ func ReadClip(b *aetext.Node) (Clip, error) {
 	if b == nil || b.Head != "clip" || len(b.Blocks) > MaxKeys {
 		return Clip{}, fmt.Errorf("expected a clip with bounded keys")
 	}
-	r := check(b, "start", "end", "in", "loop", "speed", "den", "phase", "text", "asset", "fadeIn", "fadeOut", "roles")
+	r := check(b, "start", "end", "in", "loop", "speed", "den", "phase", "text", "asset", "fadeIn", "fadeOut", "roles", "events")
 	w := Window{Start: r.requiredTick("start"), End: r.requiredTick("end"), In: r.tick("in"), Loop: r.tick("loop"), Speed: media.Rate{Num: r.u32("speed", 1), Den: r.u32("den", 1)}, Phase: r.u32("phase", 0)}
-	c := Clip{ID: r.id(), Window: w, Key: r.str("text"), FadeIn: r.tick("fadeIn"), FadeOut: r.tick("fadeOut")}
+	c := Clip{ID: r.id(), Window: w, Key: r.str("text"), Events: r.str("events"), FadeIn: r.tick("fadeIn"), FadeOut: r.tick("fadeOut")}
 	if v, ok := b.Field("roles"); ok {
 		if v.Kind != aetext.VList || len(v.List) > MaxRoles {
 			return c, fmt.Errorf("clip %q: expected a role map list", c.ID)

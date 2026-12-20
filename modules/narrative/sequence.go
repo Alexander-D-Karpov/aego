@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"aego/asset"
+	"aego/contracts/cinematic"
 	"aego/contracts/scriptevents"
 	"aego/core/ids"
 	media "aego/core/mediatime"
@@ -65,13 +66,13 @@ func (s *Service) score(id ids.AssetID) (*sequence.Program, error) {
 		if !ok {
 			return nil, errors.New("sequence: unexpected cached timeline type")
 		}
-		return p.Link(id, src)
+		return LinkSequence(p, id, src)
 	}
 	p, err := load()
 	if err != nil {
 		return nil, err
 	}
-	return p.Link(id, src)
+	return LinkSequence(p, id, src)
 }
 
 func (s *Service) matches(h scene.NodeHandle, role string) bool { return MatchesRole(s.sc, h, role) }
@@ -397,9 +398,23 @@ func (s *Service) stepSequences(dt float64) {
 				out, err = x.run.Advance(media.Tick(whole))
 			}
 			x.debt = out.Remaining
-			if !s.world.Replaying() {
-				for _, sig := range out.Signals {
-					s.sequenceEvent(x, "signal", sig.Target)
+			for _, sig := range out.Signals {
+				if sig.Actor == "" {
+					if !s.world.Replaying() {
+						s.sequenceEvent(x, "signal", sig.Target)
+					}
+					continue
+				}
+				if sig.Presentation && s.world.Replaying() {
+					continue
+				}
+				if sink, ok := engine.ServiceOf[cinematic.Animation](s.world, cinematic.AnimationService); ok {
+					for _, b := range x.roles {
+						if sig.Actor == b.Role && enabledRole(s.sc, b.Target) {
+							sink.QueueClipEvent(b.Target, sig.Target, float32(sig.Value.Float), sig.Presentation)
+							break
+						}
+					}
 				}
 			}
 			if err != nil {

@@ -8104,6 +8104,9 @@ messages version=1 lang=en {
   msg "editor.sequence.add_track" {
     text="Add track and bind a role"
   }
+  msg "editor.sequence.anim_events" {
+    text="Forward animation events"
+  }
   msg "editor.sequence.asset" {
     text="Asset"
   }

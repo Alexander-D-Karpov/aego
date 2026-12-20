@@ -79,10 +79,12 @@ type Barrier struct {
 }
 
 type Signal struct {
-	ID, Target string
-	Value      aetext.Value
-	Iteration  int
-	At         media.Tick
+	Actor        string
+	Presentation bool
+	ID, Target   string
+	Value        aetext.Value
+	Iteration    int
+	At           media.Tick
 }
 
 type Result struct {
@@ -399,7 +401,7 @@ func (r *Run) walk(delta media.Tick) (Result, error) {
 						return out, nil
 					case "signal":
 						if !s.Skip {
-							out.Signals = append(out.Signals, Signal{ID: m.ID, Target: m.Target, Value: m.Value, Iteration: s.Iteration, At: m.At})
+							out.Signals = append(out.Signals, Signal{ID: m.ID, Actor: m.actor, Presentation: m.presentation, Target: m.Target, Value: m.Value, Iteration: s.Iteration, At: m.At})
 						}
 					}
 				}

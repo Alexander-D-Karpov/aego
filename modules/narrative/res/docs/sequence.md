@@ -64,3 +64,9 @@ In Last Signal, scrub to 1.25 seconds. **Handle** turns 45° and moves its child
 - For a `shot`, bind a Camera2D or a VirtualCamera2D. Set `active` to 1 to take the camera. Virtual shots follow the camera's output and use fade times to blend from and back to gameplay. Key `x`, `y`, `angle` or `zoom` for framing. Keep zoom positive. The gameplay camera continues following its target during the shot.
 
 Higher priority wins on a shared role and property. Explicit channels take precedence over the animation in that run. A more recent run layers over earlier ones. If you cancel the older run first, the newer shot stays in control. Skipping, rewinding and scrubbing never write the temporary pose into the actor's saved transform.
+
+## Forward an animation event
+
+Select an **animClip** and open **Clip → Forward animation events**. The default `off` only poses the actor. The options `gameplay` and `presentation` follow the event mode in the source clip. Use `all` to forward both. Preview-only events stay out of playback. The actor receives the ordinary `OnAnimEvent(id, payload)` callback. Declare custom events in Project Settings → Animation.
+
+Place a Hit event at 0.5 seconds. On a 60 Hz simulation it fires at tick 30 at normal speed or tick 15 at double speed. Move the key to 0.75 seconds and replay at double speed. It fires at tick 23. Splitting a clip at that key keeps one callback. Scrub and Skip do not trigger Hit. Use a required marker group for consequences that must also happen on Skip. A save from a different animation event revision is rejected before the live timeline is replaced.

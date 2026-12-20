@@ -67,6 +67,7 @@ func (d storeData) LocaleData(id ids.AssetID) ([]byte, bool) { return d.blob(id,
 func (d storeData) FontData(id ids.AssetID) ([]byte, bool)   { return d.blob(id, asset.ArtFont) }
 
 func (d storeData) Dialogue(id ids.AssetID) ([]byte, bool) { return d.blob(id, asset.ArtDialogue) }
+func (d storeData) Anim(id ids.AssetID) ([]byte, bool)     { return d.blob(id, asset.ArtAnim) }
 func (d storeData) Sequence(id ids.AssetID) ([]byte, bool) { return d.blob(id, asset.ArtSequence) }
 func (d storeData) UIDocument(id ids.AssetID) ([]byte, bool) {
 	return d.blob(id, asset.ArtUIDocument)
