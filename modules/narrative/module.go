@@ -100,6 +100,7 @@ func (m *Module) AttachWorld(c *module.AttachContext) error {
 		s := &Service{sc: c.Scene, world: c.World, module: m}
 		c.World.SetService(ServiceID, s)
 		c.World.SetView(cinematic.ServiceID, cinematic.Layer(&s.frame))
+		c.World.SetView(cinematic.VideoID, cinematic.Pictures(s))
 		c.World.SetView(portrait.ServiceID, portrait.Source(s))
 		c.World.SetView(access.DialogueCaptions, access.CaptionSource(s))
 	}
@@ -117,6 +118,7 @@ func (m *Module) DetachWorld(c *module.AttachContext) {
 			s.world = nil
 		}
 		c.World.RemoveService(cinematic.ServiceID)
+		c.World.RemoveService(cinematic.VideoID)
 		c.World.RemoveService(access.DialogueCaptions)
 		c.World.RemoveService(portrait.ServiceID)
 		c.World.RemoveService(ServiceID)
@@ -143,6 +145,7 @@ type Service struct {
 	voices       [4]performance
 	director     director
 	frame        FilmFrame
+	movies       movieDeck
 	samples      []sequence.Sample
 }
 

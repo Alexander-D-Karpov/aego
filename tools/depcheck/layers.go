@@ -202,7 +202,7 @@ var rules = []rule{
 	{"modules/input", []string{"core/...", "engine", "engine/module", "engine/recorder", "engine/settings", "format/...", "platform/input", "scene", "scene/frame", "schema", "script/bind", "script/abi", "script/vm", "contracts/inputactions", "contracts/localplay", "save"}, nil},
 	{"contracts/inputactions", []string{"core/...", "platform/input"}, nil},
 	{"contracts/localplay", []string{"core/..."}, nil},
-	{"modules/narrative", []string{"core/...", "scene/frame", "anim", "asset/animdata", "asset", "contracts/...", "engine", "engine/module", "engine/problems", "engine/settings", "schema", "format/uidoc", "format/dialogue", "format/sequence", "format/aetext", "scene", "save", "script/abi", "script/bind", "script/vm"}, nil},
+	{"modules/narrative", []string{"format/matroska", "core/...", "scene/frame", "anim", "asset/animdata", "asset", "contracts/...", "engine", "engine/module", "engine/problems", "engine/settings", "schema", "format/uidoc", "format/dialogue", "format/sequence", "format/aetext", "scene", "save", "script/abi", "script/bind", "script/vm"}, nil},
 	{"modules/gameui", []string{"format/fontpack", "format/locales", "engine/i18n", "format/aetext", "engine/settings", "core/...", "asset", "contracts/...", "engine", "engine/module", "engine/problems", "engine/res", "gpu", "format/uidoc", "platform", "platform/input", "render", "render/...", "scene", "scene/frame", "schema", "script/abi", "script/bind", "script/vm", "ui/draw"}, nil},
 	{"modules/input/editor", with(editorAllow, "modules/input"), nil},
 	{"modules/debug", []string{"core/...", "engine", "engine/module", "scene", "scene/frame", "schema", "render", "render/...", "script/bind", "script/vm", "contracts/..."}, nil},

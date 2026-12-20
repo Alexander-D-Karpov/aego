@@ -21,6 +21,7 @@ type presentSystem struct{}
 func (presentSystem) Run(c *engine.Context) {
 	if s := Of(c.World); s != nil {
 		s.drawSequences()
+		s.refreshMovies(c)
 	}
 }
 
@@ -45,6 +46,10 @@ func (f *FilmFrame) Clear() {
 	f.shots = f.shots[:0]
 }
 func (s *Service) resetPresentation() {
+	s.closeMovies()
+	s.clearFilm()
+}
+func (s *Service) clearFilm() {
 	if len(s.frame.poses) > 0 && s.sc != nil {
 		s.sc.ClearRenderLayer()
 	}
@@ -52,7 +57,8 @@ func (s *Service) resetPresentation() {
 }
 
 func (s *Service) drawSequences() {
-	s.resetPresentation()
+	s.clearFilm()
+	s.beginMovies()
 	var a [sequenceSlots]*performanceSlot
 	order := a[:0]
 	for i := range s.director.slots {
@@ -65,14 +71,20 @@ func (s *Service) drawSequences() {
 	slices.SortFunc(order, func(a, b *performanceSlot) int { return cmp.Compare(a.id, b.id) })
 	for _, x := range order {
 		s.samples = x.score.Evaluate(s.samples, x.run.Snapshot().Cursor)
-		s.frame.Compose(s.sc, s.samples, func(role string) scene.NodeHandle {
+		resolve := func(role string) scene.NodeHandle {
 			for _, b := range x.roles {
 				if b.Role == role {
 					return b.Target
 				}
 			}
 			return scene.NodeHandle{}
-		})
+		}
+		s.frame.Compose(s.sc, s.samples, resolve)
+		for _, v := range s.samples {
+			if v.Kind == "video" {
+				s.requestMovie(x, resolve(v.Role), v)
+			}
+		}
 	}
 	for h, t := range s.frame.poses {
 		s.sc.SetRenderLocal(h, t)
