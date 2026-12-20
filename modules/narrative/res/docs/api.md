@@ -160,3 +160,9 @@ Choose a take by name to make it active for that language. **Listen** previews i
 The player tries active takes in the project's language fallback order. A language switch changes the displayed text immediately. The current take finishes in its original language. The next line uses the new preference. `dialogue.VoiceLanguage(run)` reports the language that started. An empty string means no recording started. If an accessibility reader is available it can read a complete translated sentence when there is no recording. Loading a save restores the subtitle clock without replaying the sentence. Call `dialogue.RestartVoice(run, token, player)` to replay it explicitly. Subtitles restart with the new take. The response deadline stays the same. Listening again issues no commands or rewards.
 
 In **Last Signal**, answer the call, switch languages during Mira's first line and look at the language next to **Replay**. Press it once to hear the new take.
+
+## Read a conversation again
+
+`dialogue.HistoryCount(run)` counts the last 64 presented lines and accepted replies in one run. Index 0 is the earliest retained entry. For each index, pass `run, index` to `dialogue.HistoryText` and translate the returned key. Use `dialogue.HistorySpeaker` for the name key. A nonempty `dialogue.HistoryAnswer` identifies a reply, even when two options have identical wording. Narration has no speaker or reply ID. Out-of-range reads return empty strings.
+
+History saves node and answer IDs. A language change uses the current translations. Loading a save, transferring control and rewinding restore the available entries. Reading one leaves the active token, commands and timers alone. Starting another run on that seat replaces the log. The **Log** in Last Signal uses a dialog and a scrollable list, newest first.

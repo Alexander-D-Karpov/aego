@@ -39,6 +39,7 @@ type Offer struct {
 
 // State carries stable logical identities only. Asset and owner are resolved by the world.
 type State struct {
+	History     []Turn
 	Result      aetext.Value
 	Visited     []string
 	Values      []aetext.Field
@@ -57,6 +58,7 @@ type Frame struct {
 }
 
 func (s State) Clone() State {
+	s.History = slices.Clone(s.History)
 	s.Used = slices.Clone(s.Used)
 	s.Visited = slices.Clone(s.Visited)
 	s.Values = slices.Clone(s.Values)
@@ -170,12 +172,8 @@ func (r *Run) Choose(t Ticket, id string) error {
 		}
 		for _, opt := range r.graph.nodes[r.at].options {
 			if opt.id == id {
-				consumed := ""
-				if opt.once {
-					consumed = id
-				}
 				r.cross(opt.next)
-				return r.transition(opt.next.target, consumed)
+				return r.apply(opt.next.target, &opt, -1, aetext.Value{})
 			}
 		}
 	}

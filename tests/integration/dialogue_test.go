@@ -58,6 +58,8 @@ func TestDialogueChoiceSaveAndCommands(t *testing.T) {
     @persist var offered int
     var ticket int
     var duplicate bool
+    var turnCount int
+    var recordedReply bool
 
     func OnDialogue(run int, token int, phase string, point string) {
         if run != session || token != dialogue.Token(run) { return }
@@ -76,6 +78,8 @@ func TestDialogueChoiceSaveAndCommands(t *testing.T) {
             delivered = dialogue.Result(run) == "delivered"
             unanswered = dialogue.Result(run) == "offline"
         }
+        turnCount = dialogue.HistoryCount(run)
+        recordedReply = dialogue.HistoryAnswer(run, turnCount - 1) == "9007199254740993" && dialogue.HistoryText(run, turnCount - 1) == "radio.connect" && dialogue.HistorySpeaker(run, 0) == ""
         ticket = token
     }
 
@@ -120,6 +124,9 @@ func TestDialogueChoiceSaveAndCommands(t *testing.T) {
 	if s.field("offered").Int() != 2 {
 		t.Fatal("expected two answers")
 	}
+	if s.field("turnCount").Int() != 1 || s.field("recordedReply").Bool() {
+		t.Fatal("expected a single operator line")
+	}
 	ticket := s.field("ticket").Int()
 	savedTicket := ticket
 	narr := narrative.Of(s.world)
@@ -143,6 +150,9 @@ func TestDialogueChoiceSaveAndCommands(t *testing.T) {
 		}
 		if s.field("replies").Int() != 1 || !s.field("delivered").Bool() || s.field("duplicate").Bool() {
 			t.Fatal("expected exactly one acknowledged message")
+		}
+		if s.field("turnCount").Int() != 2 || !s.field("recordedReply").Bool() {
+			t.Fatal("expected a single accepted reply")
 		}
 	}
 	tap(4)
@@ -193,6 +203,9 @@ func TestDialogueChoiceSaveAndCommands(t *testing.T) {
 		}
 		if s.field("ticket").Int() == ticket || s.field("offered").Int() != 2 || s.field("replies").Int() != 0 || s.field("delivered").Bool() {
 			t.Fatal("invalid restored prompt")
+		}
+		if s.field("turnCount").Int() != 1 || s.field("recordedReply").Bool() {
+			t.Fatal("restored a future reply")
 		}
 		ticket = s.field("ticket").Int()
 	}

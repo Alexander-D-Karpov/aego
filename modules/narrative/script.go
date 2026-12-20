@@ -55,6 +55,31 @@ func installScript(m *bind.Module) {
 			return ""
 		}, bind.Params("run"), bind.Doc(q.doc))
 	}
+	bind.Func1(m, "HistoryCount", func(c *bind.Ctx, id int64) int64 {
+		if x := Of(c.World).lookup(c.Node, id); x != nil {
+			return int64(x.run.HistoryCount())
+		}
+		return 0
+	}, bind.Params("run"), bind.Doc("HistoryCount returns the number of lines and accepted answers in this conversation, up to 64."))
+	for _, q := range []struct{ name, doc string }{
+		{"HistoryText", "HistoryText returns the translation key for a line or accepted answer, oldest first. Reading it never advances the conversation."},
+		{"HistorySpeaker", "HistorySpeaker returns the speaker name key at a zero-based history index. Answers and narration have no speaker."},
+		{"HistoryAnswer", "HistoryAnswer returns the chosen option ID at a zero-based history index. Lines and invalid indices return an empty string."},
+	} {
+		bind.Func2(m, q.name, func(c *bind.Ctx, id, index int64) string {
+			if x := Of(c.World).lookup(c.Node, id); x != nil && index >= 0 && index < int64(x.run.HistoryCount()) {
+				t, name, text, _ := x.run.History(int(index))
+				switch q.name {
+				case "HistorySpeaker":
+					return name
+				case "HistoryAnswer":
+					return t.Answer
+				}
+				return text
+			}
+			return ""
+		}, bind.Params("run", "index"), bind.Doc(q.doc))
+	}
 	bind.Func1(m, "Count", func(c *bind.Ctx, id int64) int64 {
 		if x := Of(c.World).lookup(c.Node, id); x != nil {
 			return int64(x.run.Count())

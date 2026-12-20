@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="b6947075826d848250e29c63229fea83d011c50dd6f6efe89c919e09fa89475b"
+  abi="fb05a330488b5343f5a35940b9b023f1a77d8c8e2e269994cb1751504b54c131"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -615,6 +615,30 @@ manifest version=6 {
       result="string"
       names=["run"]
       doc="Event returns the event ID on a waiting node or an empty string for a timer."
+    }
+    func "HistoryAnswer" {
+      params=["int", "int"]
+      result="string"
+      names=["run", "index"]
+      doc="HistoryAnswer returns the chosen option ID at a zero-based history index. Lines and invalid indices return an empty string."
+    }
+    func "HistoryCount" {
+      params=["int"]
+      result="int"
+      names=["run"]
+      doc="HistoryCount returns the number of lines and accepted answers in this conversation, up to 64."
+    }
+    func "HistorySpeaker" {
+      params=["int", "int"]
+      result="string"
+      names=["run", "index"]
+      doc="HistorySpeaker returns the speaker name key at a zero-based history index. Answers and narration have no speaker."
+    }
+    func "HistoryText" {
+      params=["int", "int"]
+      result="string"
+      names=["run", "index"]
+      doc="HistoryText returns the translation key for a line or accepted answer, oldest first. Reading it never advances the conversation."
     }
     func "Phase" {
       params=["int"]

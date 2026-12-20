@@ -29,6 +29,13 @@ func (s State) Cursor() aetext.Value {
 		{Name: "visited", Value: aetext.List(visited...)},
 		{Name: "values", Value: aetext.Struct(vars...)},
 		{Name: "stack", Value: aetext.List(stack...)}}
+	if len(s.History) > 0 {
+		items := make([]aetext.Value, len(s.History))
+		for i, t := range s.History {
+			items[i] = aetext.List(aetext.String(t.Node), aetext.String(t.Answer))
+		}
+		fields = append(fields, aetext.Field{Name: "history", Value: aetext.List(items...)})
+	}
 	if s.Result.Kind != aetext.VInvalid {
 		fields = append(fields, aetext.Field{Name: "result", Value: s.Result})
 	}
@@ -36,7 +43,7 @@ func (s State) Cursor() aetext.Value {
 }
 
 func (s *State) ReadCursor(value aetext.Value) error {
-	if value.Kind != aetext.VStruct || (len(value.Obj) != 4 && len(value.Obj) != 5) {
+	if value.Kind != aetext.VStruct || len(value.Obj) < 4 || len(value.Obj) > 6 {
 		return ErrStale
 	}
 	n := aetext.Node{Fields: value.Obj}
@@ -48,8 +55,29 @@ func (s *State) ReadCursor(value aetext.Value) error {
 		return ErrStale
 	}
 	st := *s
+	fields := 4
 	result, ok := n.Field("result")
-	if ok != (len(value.Obj) == 5) {
+	if ok {
+		fields++
+	}
+	st.History = nil
+	if history, ok := n.Field("history"); ok {
+		fields++
+		if history.Kind != aetext.VList || len(history.List) > MaxHistory {
+			return ErrStale
+		}
+		for _, v := range history.List {
+			if v.Kind != aetext.VList || len(v.List) != 2 || v.List[0].Kind != aetext.VString || v.List[1].Kind != aetext.VString {
+				return ErrStale
+			}
+			t := Turn{Node: v.List[0].Str, Answer: v.List[1].Str}
+			if !validID(t.Node) || t.Answer != "" && !validID(t.Answer) {
+				return ErrStale
+			}
+			st.History = append(st.History, t)
+		}
+	}
+	if fields != len(value.Obj) {
 		return ErrStale
 	}
 	st.Result = result
@@ -142,6 +170,17 @@ func (g *Graph) validateState(s *State, i int) error {
 	if _, ok := slices.BinarySearch(s.Visited, s.Node); !ok {
 		return fmt.Errorf("missing visit to %q", s.Node)
 	}
+	if len(s.History) > MaxHistory || int64(len(s.History)) > s.Step {
+		return ErrStale
+	}
+	for _, t := range s.History {
+		if _, seen := slices.BinarySearch(s.Visited, t.Node); !seen {
+			return ErrStale
+		}
+		if _, _, ok := g.turnKeys(t); !ok {
+			return fmt.Errorf("invalid history entry at %q", t.Node)
+		}
+	}
 	values, err := g.cursorFields(s.Values, false)
 	if err != nil {
 		return err
@@ -182,5 +221,5 @@ func (r *Run) Size() int {
 	for i := range r.state.Stack {
 		size += cost(r.state.Stack[i].Locals)
 	}
-	return size + cost(r.state.Values)
+	return size + cost(r.state.Values) + len(r.state.History)*int(unsafe.Sizeof(Turn{}))
 }

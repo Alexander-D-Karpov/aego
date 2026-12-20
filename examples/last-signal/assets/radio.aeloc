@@ -1228,6 +1228,98 @@
           }
         }
       }
+    },
+    {
+      "ID": "15f1000000000000000000000000ab10",
+      "Domain": "radio",
+      "Name": "history",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Log"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "История"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f1000000000000000000000000ab11",
+      "Domain": "radio",
+      "Name": "historyTitle",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Conversation  ·  Latest first"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Разговор  ·  Сначала новые"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f1000000000000000000000000ab12",
+      "Domain": "radio",
+      "Name": "close",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Close"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Закрыть"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15f1000000000000000000000000ab13",
+      "Domain": "radio",
+      "Name": "you",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "You"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Вы"
+          }
+        }
+      }
     }
   ]
 }

@@ -452,6 +452,18 @@ messages version=1 lang=ru {
   msg "api.aego/dialogue.Event" {
     text="Возвращает имя ожидаемого события или пустую строку."
   }
+  msg "api.aego/dialogue.HistoryAnswer" {
+    text="HistoryAnswer возвращает ID принятого ответа по индексу с нуля. Для реплик и неверных индексов возвращает пустую строку."
+  }
+  msg "api.aego/dialogue.HistoryCount" {
+    text="HistoryCount возвращает число реплик и принятых ответов в текущем разговоре. В истории хранится до 64 записей."
+  }
+  msg "api.aego/dialogue.HistorySpeaker" {
+    text="HistorySpeaker возвращает ключ имени говорящего для записи истории. Для ответов и повествования возвращает пустую строку. Индекс начинается с нуля."
+  }
+  msg "api.aego/dialogue.HistoryText" {
+    text="HistoryText возвращает ключ перевода реплики или принятого ответа. Индекс 0 обозначает самую раннюю запись. Чтение сохраняет позицию разговора."
+  }
   msg "api.aego/dialogue.Phase" {
     text="Возвращает состояние текущего разговора — line, choice, action, wait, end, failed или cancelled."
   }

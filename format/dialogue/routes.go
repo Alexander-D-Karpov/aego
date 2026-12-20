@@ -198,7 +198,10 @@ func (r *Run) fingerprint() [32]byte {
 	n := &aetext.Node{Head: "search", Label: r.Node()}
 	n.SetField("player", aetext.Int(int64(r.state.Player)))
 	n.SetField("entry", aetext.String(r.state.Entry))
-	n.SetField("memory", r.state.Cursor())
+	// Revisiting an answer changes the transcript, but only game state can affect a future branch.
+	state := r.state
+	state.History = nil
+	n.SetField("memory", state.Cursor())
 	n.SetField("facts", aetext.Struct(globals...))
 	used := make([]aetext.Value, len(r.state.Used))
 	for i, id := range r.state.Used {

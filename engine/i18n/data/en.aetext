@@ -455,6 +455,18 @@ messages version=1 lang=en {
   msg "api.aego/dialogue.Event" {
     text="Returns the event ID on a waiting node or an empty string for a timer."
   }
+  msg "api.aego/dialogue.HistoryAnswer" {
+    text="Returns the chosen option ID at a zero-based history index. Lines and invalid indices return an empty string."
+  }
+  msg "api.aego/dialogue.HistoryCount" {
+    text="Returns the number of lines and accepted answers in this conversation, up to 64."
+  }
+  msg "api.aego/dialogue.HistorySpeaker" {
+    text="Returns the speaker name key at a zero-based history index. Answers and narration have no speaker."
+  }
+  msg "api.aego/dialogue.HistoryText" {
+    text="Returns the translation key for a line or accepted answer, oldest first. Reading it never advances the conversation."
+  }
   msg "api.aego/dialogue.Phase" {
     text="Returns line, choice, action, wait, end, failed or cancelled for the current run."
   }

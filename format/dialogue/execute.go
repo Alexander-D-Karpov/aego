@@ -143,13 +143,10 @@ func (r *Run) take(e edge) error {
 	r.cross(e)
 	return r.follow(e.target)
 }
-func (r *Run) follow(i int) error { return r.transition(i, "") }
+func (r *Run) follow(i int) error { return r.apply(i, nil, -1, aetext.Value{}) }
 
 // Stage all assignments up to the next wait. A failed instant chain publishes no writes.
-func (r *Run) transition(i int, used string) error {
-	return r.apply(i, used, -1, aetext.Value{})
-}
-func (r *Run) apply(i int, used string, slot int, value aetext.Value) error {
+func (r *Run) apply(i int, answer *option, slot int, value aetext.Value) error {
 	work := *r
 	work.state = r.state.Clone()
 	work.choices = nil
@@ -160,9 +157,12 @@ func (r *Run) apply(i int, used string, slot int, value aetext.Value) error {
 			return r.fail(err)
 		}
 	}
-	if used != "" {
-		pos, _ := slices.BinarySearch(work.state.Used, used)
-		work.state.Used = slices.Insert(work.state.Used, pos, used)
+	if answer != nil {
+		work.state.remember(Turn{Node: work.state.Node, Answer: answer.id})
+		if answer.once {
+			pos, _ := slices.BinarySearch(work.state.Used, answer.id)
+			work.state.Used = slices.Insert(work.state.Used, pos, answer.id)
+		}
 	}
 	if err := work.execute(i); err != nil {
 		return r.fail(err)
@@ -319,6 +319,8 @@ func (r *Run) execute(i int) error {
 			}
 			i = target
 			continue
+		case "line":
+			r.state.remember(Turn{Node: n.id})
 		case "choice":
 			options, active, err := r.offers(n)
 			if err != nil {
@@ -394,5 +396,5 @@ func (r *Run) Deliver(t Ticket, event string, payload aetext.Value) error {
 		return err
 	}
 	r.cross(n.next)
-	return r.apply(n.next.target, "", n.sample, value)
+	return r.apply(n.next.target, nil, n.sample, value)
 }
