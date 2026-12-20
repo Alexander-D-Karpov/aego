@@ -11,6 +11,7 @@ import (
 	scriptImporter "aego/asset/importers/script"
 	"aego/asset/pipeline"
 	"aego/core/ids"
+	"aego/data"
 	"aego/engine/module"
 	"aego/engine/problems"
 	"aego/modules/audio"
@@ -164,9 +165,9 @@ func validate(p *project.Project, s *Snapshot, partial bool) []problems.Diagnost
 	if !ok {
 		return []problems.Diagnostic{diag(CodeInternal, problems.Error, "missing mixer settings", project.FileName)}
 	}
-	routing := audioRouting{names: cfg.Names(), settings: cfg}
-	out := man.ValidateAssets(types.Schema(), s, partial, nil)
 	res := &resolver{s: s}
+	routing := audioRouting{names: cfg.Names(), settings: cfg, lib: data.NewLibrary(types.Schema(), res)}
+	out := man.ValidateAssets(types.Schema(), s, partial, nil)
 	checkedParticles := make(map[ids.AssetID]bool)
 	s.idx.Each(func(e *asset.Entry) {
 		if !e.Missing && e.Error == "" && (e.Kind == asset.ArtData || e.Kind == asset.ArtAudio) {

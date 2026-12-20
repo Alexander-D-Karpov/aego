@@ -21,6 +21,9 @@ func TestOutputReferencesProtectOverridesAndDraft(t *testing.T) {
 			t.Fatal(src)
 		}
 	}
+	if src := []byte(`data type="audio.MusicScore" { stems=[{ output="radio" }] }`); !sourceUsesOutput(src, "score", asset.ArtData, "radio") || sourceUsesOutput(src, "score", asset.ArtData, "rad") {
+		t.Fatal("score stem routing")
+	}
 	docs := document.NewManager(document.Options{Root: t.TempDir()})
 	doc, err := docs.NewTransientAsset(ids.NewAssetID(), "assets/ack.aedata", "data", asset.ArtData, document.View|document.EditSource)
 	if err != nil {

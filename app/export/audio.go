@@ -5,12 +5,15 @@ import (
 	"slices"
 
 	"aego/asset"
+	"aego/core/ids"
+	"aego/data"
 	"aego/engine/problems"
 	"aego/modules/audio"
 	"aego/scene"
 )
 
 type audioRouting struct {
+	lib      *data.Library
 	names    []string
 	settings *audio.MixSettings
 }
@@ -46,7 +49,23 @@ func (r audioRouting) checkAsset(res *resolver, e *asset.Entry, out []problems.D
 	var err error
 	switch e.Kind {
 	case asset.ArtData:
-		output, err = audio.EventOutput(raw, e.Source)
+		var doc *data.Doc
+		doc, err = data.ParseDoc(raw, e.Source)
+		if err == nil && doc.Type == audio.NameScore {
+			var score *audio.MusicScore
+			score, err = data.Get[audio.MusicScore](r.lib, e.ID)
+			if err == nil {
+				err = score.Check(func(id ids.AssetID) (*asset.AudioArtifact, error) {
+					b, ok := res.blob(id, asset.ArtAudio)
+					if !ok {
+						return nil, fmt.Errorf("missing recording %s", id.Short())
+					}
+					return asset.DecodeAudio(b)
+				}, func(name string) bool { return slices.Contains(r.names, name) })
+			}
+		} else if err == nil && doc.Type == audio.NameEvent {
+			output, err = audio.EventOutput(raw, e.Source)
+		}
 	case asset.ArtAudio:
 		var clip *asset.AudioArtifact
 		clip, err = asset.DecodeAudio(raw)
@@ -61,3 +80,6 @@ func (r audioRouting) checkAsset(res *resolver, e *asset.Entry, out []problems.D
 	}
 	return out
 }
+
+func (r *resolver) Data(id ids.AssetID) ([]byte, bool)  { return r.blob(id, asset.ArtData) }
+func (r *resolver) Table(id ids.AssetID) ([]byte, bool) { return r.blob(id, asset.ArtTable) }

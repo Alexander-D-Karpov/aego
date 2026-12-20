@@ -4,6 +4,7 @@ import (
 	"bytes"
 
 	"aego/asset"
+	"aego/data"
 	"aego/editor/core/context"
 	"aego/format/aetext"
 	"aego/modules/audio"
@@ -12,8 +13,25 @@ import (
 
 func sourceUsesOutput(raw []byte, path string, kind asset.ArtifactKind, id string) bool {
 	if kind == asset.ArtData {
-		name, err := audio.EventOutput(raw, path)
-		return err != nil || name == id
+		doc, err := data.ParseDoc(raw, path)
+		if err != nil {
+			return true
+		}
+		for _, f := range doc.Fields {
+			if doc.Type == audio.NameEvent && f.Name == "output" && f.Value.Str == id {
+				return true
+			}
+			if doc.Type == audio.NameScore && f.Name == "stems" {
+				for _, stem := range f.Value.List {
+					for _, p := range stem.Obj {
+						if p.Name == "output" && p.Value.Str == id {
+							return true
+						}
+					}
+				}
+			}
+		}
+		return false
 	}
 	if !bytes.Contains(raw, []byte(audio.NameSource)) && !bytes.Contains(raw, []byte(audio.NameZone)) {
 		return false

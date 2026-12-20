@@ -210,6 +210,9 @@ func (m *Module) Register(r *module.Registry) error {
 		Choices: []settings.Choice{choice("auto", "Auto", 0), choice("hz44100", "44100", 44100), choice("hz48000", "48000", 48000)},
 		Apply:   m.deviceApply,
 	})
+	if err := registerScore(r); err != nil {
+		return err
+	}
 	if err := m.registerTypes(r); err != nil {
 		return err
 	}
@@ -222,6 +225,7 @@ func (m *Module) Register(r *module.Registry) error {
 	if b := r.Bindings(); b != nil {
 		if err := errors.Join(
 			bind.AssetRefType[ClipRef](b, string(asset.ArtAudio)),
+			bind.AssetRefType[data.Ref[MusicScore]](b, bind.DataPrefix+"MusicScore"),
 			bind.AssetRefType[data.Ref[Event]](b, bind.DataPrefix+"AudioEvent"),
 		); err != nil {
 			return err

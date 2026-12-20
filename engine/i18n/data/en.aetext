@@ -4049,6 +4049,42 @@ messages version=1 lang=en {
   msg "schema.audio.AudioZone2D.send.doc" {
     text="Linear level sent to the selected room at full weight."
   }
+  msg "schema.audio.MusicScore" {
+    text="Music Score"
+  }
+  msg "schema.audio.MusicScore.doc" {
+    text="An adaptive score with synchronized looping layers and quantized section changes."
+  }
+  msg "schema.audio.MusicScore.entry" {
+    text="Entry"
+  }
+  msg "schema.audio.MusicScore.entry.doc" {
+    text="Initial section ID."
+  }
+  msg "schema.audio.MusicScore.markers" {
+    text="Markers"
+  }
+  msg "schema.audio.MusicScore.markers.doc" {
+    text="Named exit points within a repeating interval, in source frames."
+  }
+  msg "schema.audio.MusicScore.sections" {
+    text="Sections"
+  }
+  msg "schema.audio.MusicScore.sections.doc" {
+    text="Sections grouped by theme, each with its own meter and tempo."
+  }
+  msg "schema.audio.MusicScore.stems" {
+    text="Stems"
+  }
+  msg "schema.audio.MusicScore.stems.doc" {
+    text="Tracks in each section, including layers that start muted."
+  }
+  msg "schema.audio.MusicScore.transitions" {
+    text="Transitions"
+  }
+  msg "schema.audio.MusicScore.transitions.doc" {
+    text="Allowed changes from one section to another. Fade is in seconds."
+  }
   msg "schema.camera.CameraBrain2D" {
     text="Camera Output Selector 2D"
   }

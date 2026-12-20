@@ -3883,6 +3883,42 @@ messages version=1 lang=ru {
   msg "schema.audio.AudioZone2D.priority.doc" {
     text="Из пересекающихся зон одной шины побеждает высший приоритет, затем та, в которую вошли позже."
   }
+  msg "schema.audio.MusicScore" {
+    text="Адаптивная музыка"
+  }
+  msg "schema.audio.MusicScore.doc" {
+    text="Синхронные зацикленные дорожки с переходами между секциями по музыкальной сетке."
+  }
+  msg "schema.audio.MusicScore.entry" {
+    text="Начало"
+  }
+  msg "schema.audio.MusicScore.entry.doc" {
+    text="Идентификатор первой секции."
+  }
+  msg "schema.audio.MusicScore.markers" {
+    text="Метки"
+  }
+  msg "schema.audio.MusicScore.markers.doc" {
+    text="Именованные точки выхода внутри цикла в кадрах исходной записи."
+  }
+  msg "schema.audio.MusicScore.sections" {
+    text="Секции"
+  }
+  msg "schema.audio.MusicScore.sections.doc" {
+    text="Секции сгруппированы по темам. У каждой свой темп и размер."
+  }
+  msg "schema.audio.MusicScore.stems" {
+    text="Дорожки"
+  }
+  msg "schema.audio.MusicScore.stems.doc" {
+    text="Все дорожки секции, включая приглушённые при запуске."
+  }
+  msg "schema.audio.MusicScore.transitions" {
+    text="Переходы"
+  }
+  msg "schema.audio.MusicScore.transitions.doc" {
+    text="Разрешённые переходы между секциями. Время затухания задаётся в секундах."
+  }
   msg "schema.camera.CameraBrain2D" {
     text="Выбор выхода камеры 2D"
   }
