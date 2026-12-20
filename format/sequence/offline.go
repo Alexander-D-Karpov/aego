@@ -1,0 +1,124 @@
+package sequence
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"maps"
+	"slices"
+
+	media "aego/core/mediatime"
+	"aego/format/aetext"
+)
+
+// Route selects answers by marker ID and declares which requests an offline world can satisfy.
+type Route struct {
+	Answers map[string]string
+	Ready   map[string]bool
+}
+
+type Decision struct {
+	ID, Target string
+	At         media.Tick
+	Options    []string
+}
+
+func (d *Decision) Error() string {
+	return fmt.Sprintf("sequence: choose an answer for %s at %d from %v", d.ID, d.At, d.Options)
+}
+
+type scratchFacts map[string]aetext.Value
+
+func (f scratchFacts) Global(name string) (aetext.Value, bool) { v, ok := f[name]; return v, ok }
+func (f scratchFacts) ApplyFacts(changes []aetext.Field) error {
+	for _, v := range changes {
+		f[v.Name] = v.Value
+	}
+	return nil
+}
+
+// Rehearsal has no reference to a persistence service. A backwards seek replays from the supplied checkpoint.
+type Rehearsal struct {
+	program         *Program
+	route           Route
+	initial, values scratchFacts
+	start           State
+	run             *Run
+}
+
+func (p *Program) Rehearse(facts map[string]aetext.Value, route Route) (*Rehearsal, error) {
+	if p == nil || p.score.Iterations != 1 || len(facts) > MaxEvents || len(route.Answers) > MaxEvents || len(route.Ready) > MaxEvents {
+		return nil, ErrState
+	}
+	db := make(scratchFacts, len(facts))
+	for k, v := range facts {
+		if !validFact(k) || !scalar(v) {
+			return nil, fmt.Errorf("sequence: invalid initial value for %q", k)
+		}
+		db[k] = v
+	}
+	r, err := p.New(Identity{"offline", "preview", "take", "start"}, 1, db)
+	if err != nil {
+		return nil, err
+	}
+	return &Rehearsal{program: p, route: Route{maps.Clone(route.Answers), maps.Clone(route.Ready)}, initial: maps.Clone(db), values: db, start: r.Snapshot(), run: r}, nil
+}
+
+func (p *Rehearsal) Global(key string) (aetext.Value, bool) { return p.values.Global(key) }
+func (p *Rehearsal) State() State                           { return p.run.Snapshot() }
+
+func (p *Rehearsal) Seek(ctx context.Context, at media.Tick) ([]Signal, error) {
+	if at < p.start.Cursor || at > p.program.Duration() {
+		return nil, ErrState
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if at < p.State().Cursor {
+		db := maps.Clone(p.initial)
+		r, err := p.program.Restore(p.start, 1, db)
+		if err != nil {
+			return nil, err
+		}
+		p.run, p.values = r, db
+	}
+	var signals []Signal
+	for steps := 0; steps <= len(p.program.events())+1; steps++ {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if b, ok := p.run.Pending(); ok {
+			switch p.State().Phase {
+			case Choosing:
+				answer := p.route.Answers[b.ID]
+				if answer == "" {
+					return nil, &Decision{ID: b.ID, Target: b.Target, At: p.State().Cursor, Options: slices.Clone(b.Choices)}
+				}
+				if err := p.run.Choose(b.Ticket, answer); err != nil {
+					return nil, fmt.Errorf("sequence: %s: %w", b.ID, err)
+				}
+			case Waiting:
+				if !p.route.Ready[b.ID] {
+					return nil, fmt.Errorf("sequence: offline request %q needs prepared target %q", b.ID, b.Target)
+				}
+				if err := p.run.Confirm(b.Ticket, true); err != nil {
+					return nil, err
+				}
+			default:
+				return nil, ErrState
+			}
+		}
+		result, err := p.run.Advance(at - p.State().Cursor)
+		if err != nil {
+			return nil, err
+		}
+		signals = append(signals, result.Signals...)
+		if _, pending := p.run.Pending(); !pending && !result.More {
+			if p.State().Cursor != at {
+				return nil, ErrState
+			}
+			return signals, nil
+		}
+	}
+	return nil, errors.New("sequence: offline marker budget exhausted")
+}
