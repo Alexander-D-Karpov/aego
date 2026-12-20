@@ -9,6 +9,8 @@ func TestCategoryIconsAndTitles(t *testing.T) {
 	bundle := i18n.Default()
 	defer bundle.SetLanguage(bundle.Language())
 	for _, category := range []struct{ en, ru, icon string }{
+		{"Files", "Файлы", "file.folder"},
+		{"Assets", "Ресурсы", "panel.assets"},
 		{"Tiles", "Тайлы", "cat.tiles"},
 		{"Game UI", "Игровой интерфейс", "cat.gameui"},
 		{"Levels", "Уровни", "tiles.level"},

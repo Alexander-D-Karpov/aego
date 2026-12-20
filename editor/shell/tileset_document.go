@@ -436,5 +436,5 @@ func (a *App) registerTileSetCreate() error {
 		})
 		return nil
 	}
-	return a.ext.CreateAction(context.CreateAction{Key: "tiles.tileset", Name: i18n.Tr("editor.tiles.new", "New tile set"), Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "file.tileset", RunInFolder: ask, Run: func(ids.NodeID) error { return ask(ed.AssetCreateDirectory("assets")) }})
+	return a.ext.CreateAction(context.CreateAction{Key: "tiles.tileset", Name: i18n.Tr("editor.tiles.new", "New tile set"), Category: "Files", Icon: "file.tileset", RunInFolder: ask, Run: func(ids.NodeID) error { return ask(ed.AssetCreateDirectory("assets")) }})
 }

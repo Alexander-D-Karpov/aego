@@ -81,7 +81,7 @@ func Hook(r *ext.Registry) error {
 			}})
 		return nil
 	}
-	if err := r.CreateAction(context.CreateAction{Key: handlerID, Name: title, Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "file.dialogue", RunInFolder: ask, Run: func(ids.NodeID) error { return ask(ed.AssetCreateDirectory("assets")) }}); err != nil {
+	if err := r.CreateAction(context.CreateAction{Key: handlerID, Name: title, Category: "Files", Icon: "file.dialogue", RunInFolder: ask, Run: func(ids.NodeID) error { return ask(ed.AssetCreateDirectory("assets")) }}); err != nil {
 		return err
 	}
 	return r.DocumentHandler(document.Handler{

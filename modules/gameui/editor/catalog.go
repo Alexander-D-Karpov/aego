@@ -76,7 +76,7 @@ func registerCatalog(r *ext.Registry, views map[*document.AssetDocument]*screenV
 			}})
 		return nil
 	}
-	if err := r.CreateAction(context.CreateAction{Key: catalogHandler, Name: name, Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "file.locales", RunInFolder: ask, Run: func(ids.NodeID) error { return ask(ed.AssetCreateDirectory("assets")) }}); err != nil {
+	if err := r.CreateAction(context.CreateAction{Key: catalogHandler, Name: name, Category: "Files", Icon: "file.locales", RunInFolder: ask, Run: func(ids.NodeID) error { return ask(ed.AssetCreateDirectory("assets")) }}); err != nil {
 		return err
 	}
 	return r.DocumentHandler(document.Handler{

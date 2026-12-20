@@ -231,7 +231,7 @@ func (p *Panel) dirItems(dir string) {
 
 // FileCreateActions exposes the same valid file creators in the main Create palette, independently of scene-node templates.
 func (p *Panel) FileCreateActions() []context.CreateAction {
-	category := i18n.Tr("editor.assets.create_category", "Files")
+	category := "Files"
 	folder := func() string {
 		if p.folder == "" || sourceFolder(p.folder) {
 			return "assets"

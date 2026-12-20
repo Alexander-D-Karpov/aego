@@ -229,7 +229,7 @@ func Hook(r *ext.Registry) error {
 	}
 	if err := r.CreateAction(context.CreateAction{
 		Key: "particles.create-preset", Name: i18n.Tr("editor.particles.create_preset_file", "Particle Preset (.aepreset)…"),
-		Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "file.preset",
+		Category: "Files", Icon: "file.preset",
 		Run:         func(ids.NodeID) error { return askCreatePreset(ed, ed.AssetCreateDirectory("assets")) },
 		RunInFolder: func(dir string) error { return askCreatePreset(ed, dir) },
 	}); err != nil {

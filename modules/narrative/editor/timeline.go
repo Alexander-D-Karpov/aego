@@ -67,7 +67,7 @@ func registerSequence(r *ext.Registry, audio *audition) error {
 		}})
 		return nil
 	}
-	if err := r.CreateAction(context.CreateAction{Key: timelineHandler, Name: title, Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "file.sequence", RunInFolder: create, Run: func(ids.NodeID) error { return create(ed.AssetCreateDirectory("assets")) }}); err != nil {
+	if err := r.CreateAction(context.CreateAction{Key: timelineHandler, Name: title, Category: "Files", Icon: "file.sequence", RunInFolder: create, Run: func(ids.NodeID) error { return create(ed.AssetCreateDirectory("assets")) }}); err != nil {
 		return err
 	}
 	return r.DocumentHandler(document.Handler{

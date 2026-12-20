@@ -145,7 +145,7 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `file.download` | engine | 16 | Documentation: Install and run page; PNG inspector: Import section | ok |
 | `file.export` | engine | 16 | File → Export and the Export panel | ok |
 | `file.family` | engine | 24 | Assets and Create: font families | ok |
-| `file.folder` | engine | 24 | Assets: folders | ok |
+| `file.folder` | engine | 24 | Assets folders and the Files category in Create | ok |
 | `file.locales` | engine | 24 | Assets, Create and Agent: game translations | ok |
 | `file.mesh` | engine | 24 | Assets: mesh tiles | ok |
 | `file.open` | engine | 16 | Assets menu: Open | ok |
@@ -196,7 +196,7 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `panel.agent` | engine | 16 | Agent tab; Ask Agent in Hierarchy and Problems | ok |
 | `panel.art_timeline` | engine | 16 | Pixel Art Studio: asset timeline tab | ok |
 | `panel.art_tools` | engine | 16 | Pixel Art Studio: tools and layers tab | ok |
-| `panel.assets` | engine | 16 | Assets tab | ok |
+| `panel.assets` | engine | 16 | Assets tab and category in Create | ok |
 | `panel.console` | engine | 16 | Console tab | ok |
 | `panel.crashes` | engine | 16 | Crash Reports tab | ok |
 | `panel.debug_draw` | engine | 16 | Debug Draw tab | ok |

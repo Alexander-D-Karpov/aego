@@ -14,6 +14,7 @@ import (
 	"aego/core/ids"
 	"aego/core/log"
 	"aego/editor/core/iconuse"
+	"aego/editor/core/templates"
 	"aego/format/uidoc"
 	"aego/project"
 	"aego/ui/theme"
@@ -83,6 +84,21 @@ func TestGameUIIconsGL(t *testing.T) {
 		add := s.App.AddPalette()
 		add.AddComponent([]ids.NodeID{sc.ID(h)}, nil)
 		pal := add.Palette()
+		checkIcons := func(mode string) {
+			t.Helper()
+			if len(pal.Items()) == 0 {
+				t.Fatalf("%s palette empty", mode)
+			}
+			for _, item := range pal.Items() {
+				if item.Icon == "" || !icons.Has(item.Icon) {
+					t.Errorf("%s %s: missing icon %q", mode, item.Key, item.Icon)
+				}
+				if icon := pal.CategoryIcon(item.Category); icon == "" || !icons.Has(icon) {
+					t.Errorf("%s %s: missing category icon %q for %q", mode, item.Key, icon, item.Category)
+				}
+			}
+		}
+		checkIcons("components")
 		pal.Open["Game UI"] = true
 		pal.SetQuery("")
 		capture("categories-" + style.name)
@@ -102,6 +118,9 @@ func TestGameUIIconsGL(t *testing.T) {
 		if !found || !add.Active() {
 			t.Fatal("UI Root missing from Add Component")
 		}
+		add.Close()
+		add.CreateNode(sc.ID(h), templates.Place{}, nil, nil)
+		checkIcons("create")
 		add.Close()
 	}
 	if _, err := ctx.OpenAssetPath("assets/console.aeui"); err != nil {

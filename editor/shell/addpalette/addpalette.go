@@ -608,6 +608,8 @@ var categoryIcons = map[string]string{
 	"Debug":      "panel.debug_draw",
 	"Settings":   "cat.settings",
 	"Data":       "file.data",
+	"Files":      "file.folder",
+	"Assets":     "panel.assets",
 	scriptsCat:   "cat.scripts",
 }
 
@@ -630,6 +632,8 @@ var categoryTitles = map[string]i18n.Text{
 	"Debug":      i18n.T("editor.category.debug", "Debug"),
 	"Settings":   i18n.T("editor.category.settings", "Settings"),
 	"Data":       i18n.T("editor.category.data", "Data"),
+	"Files":      i18n.T("editor.assets.create_category", "Files"),
+	"Assets":     i18n.T("editor.art.create_category", "Assets"),
 	"UI":         i18n.T("editor.category.ui", "UI"),
 	"Lights":     i18n.T("editor.category.lights", "Lights"),
 	"Shapes":     i18n.T("editor.category.shapes", "Shapes"),

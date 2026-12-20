@@ -6,7 +6,7 @@ import "aego/core/ids"
 type CreateAction struct {
 	Key      string
 	Name     string
-	Category string
+	Category string // Stable palette key. The palette translates it when drawing the group.
 	Icon     string
 	Doc      string
 	Run      func(parent ids.NodeID) error

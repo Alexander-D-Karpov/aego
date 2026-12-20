@@ -33,7 +33,7 @@ func (p *adapter) registerEffectCreate() error {
 	}
 	return r.CreateAction(context.CreateAction{
 		Key: "particles.create-effect", Name: i18n.Tr("editor.particles.new_effect_file", "Animated Effect (.aeart + .aepreset)…"),
-		Category: i18n.Tr("editor.art.create_category", "Assets"), Icon: "particles.system",
+		Category: "Assets", Icon: "particles.system",
 		Doc:         i18n.Tr("editor.particles.new_effect_help", "Create an editable eight-frame drawing and its linked particle preset."),
 		Run:         func(ids.NodeID) error { return p.askNewEffect(ed.AssetCreateDirectory("assets")) },
 		RunInFolder: p.askNewEffect,

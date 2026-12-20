@@ -30,7 +30,7 @@ func registerArtCreate(r *ext.Registry) error {
 	}
 	if err := r.CreateAction(context.CreateAction{
 		Key: "render2d.pixel_art", Name: i18n.Tr("editor.art.new_file", "Pixel Art (.aeart)…"),
-		Category: i18n.Tr("editor.art.create_category", "Assets"), Icon: "file.art",
+		Category: "Assets", Icon: "file.art",
 		Doc:         i18n.Tr("editor.art.create_help", "Create an editable pixel art and animation source."),
 		Run:         func(ids.NodeID) error { return askNewArt(ed, ed.AssetCreateDirectory("assets")) },
 		RunInFolder: func(dir string) error { return askNewArt(ed, dir) },
@@ -39,7 +39,7 @@ func registerArtCreate(r *ext.Registry) error {
 	}
 	return r.CreateAction(context.CreateAction{
 		Key: "render2d.png", Name: i18n.Tr("editor.art.png_file", "Blank PNG (.png)…"),
-		Category: i18n.Tr("editor.assets.create_category", "Files"), Icon: "file.texture",
+		Category: "Files", Icon: "file.texture",
 		Doc:         i18n.Tr("editor.art.png_help", "Create a blank PNG and open it for drawing. The first Save asks before creating a linked source."),
 		Run:         func(ids.NodeID) error { return askNewPNG(ed, ed.AssetCreateDirectory("assets")) },
 		RunInFolder: func(dir string) error { return askNewPNG(ed, dir) },
