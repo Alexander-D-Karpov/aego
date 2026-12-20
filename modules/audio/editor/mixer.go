@@ -93,15 +93,23 @@ func (m *mixerPanel) Draw(f *services.Frame, r mathx.Rect) {
 	}
 	m.last = f.Now
 	m.drawn = true
-	m.header(ui, mod)
-	m.snapshots(ui, mod)
 	pad := ui.Theme.Padding
-	top := ui.Cursor().Y
-	body := mathx.Rect{X: r.X + pad, Y: top, W: r.W - 2*pad, H: r.Y + r.H - top - pad}
-	if body.H < 100 {
-		return
+	body := mathx.Rect{X: r.X + pad, W: r.W - 2*pad}
+	count := max(1, int((body.W+stripGap)/(stripW+stripGap)))
+	rowH := ui.Cursor().RowH + ui.Cursor().Space
+	available := r.Y + r.H - ui.Cursor().Y - pad
+	if mx.BusCount() > count {
+		available -= rowH
 	}
-	count := max(1, int(body.W/(stripW+stripGap)))
+	if available >= rowH*3 && body.W >= 2*buttonW+4 {
+		m.header(ui, mod)
+		available -= rowH
+	}
+	if available >= rowH*3 && body.W >= 260 {
+		m.snapshots(ui, mod)
+	}
+	body.Y = ui.Cursor().Y
+	body.H = r.Y + r.H - body.Y - pad
 	if mx.BusCount() > count {
 		row := ui.Cursor().Next(0)
 		m.offset = min(m.offset, mx.BusCount()-count)
@@ -117,10 +125,13 @@ func (m *mixerPanel) Draw(f *services.Frame, r mathx.Rect) {
 	} else {
 		m.offset = 0
 	}
+	if body.H < ui.Theme.RowHeight || body.W < 1 {
+		return
+	}
 	ui.PushClip(body)
 	for i := m.offset; i < min(mx.BusCount(), m.offset+count); i++ {
 		x := body.X + float32(i-m.offset)*(stripW+stripGap)
-		m.strip(ui, mod, mx, i, mathx.Rect{X: x, Y: body.Y, W: stripW, H: body.H}, dt)
+		m.strip(ui, mod, mx, i, mathx.Rect{X: x, Y: body.Y, W: min(stripW, body.W), H: body.H}, dt)
 	}
 	ui.PopClip()
 }
@@ -132,7 +143,9 @@ func (m *mixerPanel) header(ui *core.Context, mod *audio.Module) {
 		m.stats = i18n.Tr("i18n.audio.mixer_stats", "Voices {voices}   Underruns {underruns}", i18n.Int("voices", int64(st.Voices)), i18n.Int("underruns", int64(st.Underruns)))
 	}
 	row := ui.Cursor().Next(0)
-	ui.Text(m.stats, mathx.Vec2{X: row.X, Y: ui.TextY(row)}, ui.Theme.TextDim)
+	if space := row.W - 2*buttonW - 10; space > 0 {
+		ui.Text(widgets.Elide(ui, m.stats, space), mathx.Vec2{X: row.X, Y: ui.TextY(row)}, ui.Theme.TextDim)
+	}
 	save := mathx.Rect{X: row.X + row.W - buttonW, Y: row.Y, W: buttonW, H: row.H}
 	reset := mathx.Rect{X: save.X - buttonW - 4, Y: row.Y, W: buttonW, H: row.H}
 	if widgets.ButtonRect(ui, ui.ID("reset"), reset, i18n.Tr("i18n.audio.reset_session", "Reset Session")) {
@@ -170,6 +183,9 @@ func (m *mixerPanel) strip(ui *core.Context, mod *audio.Module, mx *mix.Mixer, i
 	if id := core.IDSeq(ui.ID("route"), i); ui.MouseOver(id, name) {
 		widgets.Tooltip(ui, id, mod.RouteLabel(i))
 	}
+	if r.H < 2*rh+8 {
+		return
+	}
 	btn := mathx.Rect{X: r.X + 4, Y: r.Y + r.H - rh - 4, W: (r.W - 12) / 2, H: rh}
 	muted := mod.BusMuted(b)
 	if widgets.ToggleButton(ui, core.IDSeq(ui.ID("mute"), i), btn, "M", &muted) {
@@ -183,10 +199,14 @@ func (m *mixerPanel) strip(ui *core.Context, mod *audio.Module, mx *mix.Mixer, i
 		}
 	}
 	v := mod.BusVolume(b)
-	val := mathx.Rect{X: r.X, Y: btn.Y - rh, W: r.W, H: rh}
-	ui.TextIn(val, m.pct[int(mathx.Clamp(v, 0, 1)*100+0.5)], th.TextDim, core.AlignCenter)
-	area := mathx.Rect{X: r.X + 8, Y: name.Y + rh + 4, W: r.W - 16, H: val.Y - name.Y - rh - 8}
-	if area.H < 20 {
+	value := m.pct[int(mathx.Clamp(v, 0, 1)*100+0.5)]
+	area := mathx.Rect{X: r.X + 8, Y: name.Y + rh + 3, W: r.W - 16, H: btn.Y - name.Y - rh - 6}
+	compact := area.H < rh+24
+	if !compact {
+		area.H -= rh
+		ui.TextIn(mathx.Rect{X: r.X, Y: btn.Y - rh, W: r.W, H: rh}, value, th.TextDim, core.AlignCenter)
+	}
+	if area.H < 14 || area.W < 2*meterW+16 {
 		return
 	}
 	meter := mathx.Rect{X: area.X, Y: area.Y, W: meterW, H: area.H}
@@ -216,6 +236,9 @@ func (m *mixerPanel) strip(ui *core.Context, mod *audio.Module, mx *mix.Mixer, i
 	}
 	track := mathx.Rect{X: meter.X + 6, Y: area.Y, W: area.W - (meter.X - area.X) - 6, H: area.H}
 	m.fader(ui, mod, b, i, track, v)
+	if compact {
+		ui.TextIn(track, value, th.Text, core.AlignCenter)
+	}
 }
 
 func (m *mixerPanel) fader(ui *core.Context, mod *audio.Module, b audio.Bus, i int, r mathx.Rect, v float32) {
@@ -230,7 +253,7 @@ func (m *mixerPanel) fader(ui *core.Context, mod *audio.Module, b audio.Bus, i i
 		v = 1
 		mod.SetBusVolume(b, v)
 	}
-	ky := r.Y + r.H*(1-v)
+	ky := r.Y + 5 + (r.H-10)*(1-v)
 	ui.Box(mathx.Rect{X: r.X, Y: ky - 5, W: r.W, H: 10}, th.Radius.Button, ui.WidgetColor(id), th.Border)
 }
 

@@ -498,6 +498,23 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	s.App.Workspace().Show(workspace.Mixer)
 	frame()
 	shot("mixer")
+	panel, visible := s.App.Workspace().Tree.PanelRect(workspace.Mixer)
+	if !visible {
+		t.Fatal("mixer panel not visible")
+	}
+	for _, name := range []string{"Master", "Voice", "echo", "radio"} {
+		found := false
+		for _, item := range s.App.UIList().TestDrawnItems(screen, ui.Font(), name, 0, 0) {
+			pt := item.Bounds.Center()
+			if item.Text == name && panel.Contains(pt) && item.Clip.Contains(pt) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("missing visible mixer strip %s in %v", name, panel)
+		}
+	}
 	pc.Stop()
 	frame()
 	if scene.Dirty() {
