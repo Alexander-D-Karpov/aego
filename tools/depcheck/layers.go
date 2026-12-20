@@ -86,6 +86,7 @@ var rules = []rule{
 	{"vfs/exportfs", []string{"core/...", "vfs", "vfs/osfs"}, nil},
 	{"vfs/memfs", []string{"core/...", "vfs"}, nil},
 	{"vfs/pakfs", []string{"core/...", "asset", "vfs"}, nil},
+	{"runtime/recording", []string{"core/mediatime", "format/capture", "format/matroska", "audio/codec/wav", "vfs/osfs"}, nil},
 	{"runtime/bundle", []string{"core/...", "asset", "format/..."}, nil},
 	{"runtime/player", []string{"core/...", "app/assembly", "app/assembly/builtin", "app/crash", "asset", "asset/loader",
 		"contracts/...", "engine", "engine/...", "format/...", "gpu", "modules/input", "modules/scripting/systems", "platform",
