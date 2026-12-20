@@ -223,31 +223,48 @@ func (m *Manager) SaveScript(d *ScriptDocument) error {
 	if !current() {
 		return changed()
 	}
-	calls, written := 0, false
-	if err := m.writeSource(func() error {
-		calls++
-		if calls != 1 || !current() {
-			return changed()
-		}
-		if d.Code.VolatileDirty() || m.relatedVolatile(d) {
-			return volatileSaveError()
-		}
-		if d.Conflict || !m.scriptMatchesDisk(d) {
+	var publish func()
+	if save := m.opt.SaveMetadata; save != nil && strings.HasSuffix(path, ".meta") && diskTracked && onDisk {
+		if conflict || !m.scriptMatchesDisk(d) {
 			d.Conflict = true
-			return errs.New(errs.EditorDocument, "source changed on disk; reload or explicitly keep your changes before saving").With(log.F("path", d.Path))
+			return errs.New(errs.EditorDocument, "metadata changed on disk; reload before saving").With(log.F("path", path))
 		}
-		if !current() {
+		var err error
+		publish, err = save(path, diskHash, bytes.Clone(data), func() bool { return current() && !m.relatedVolatile(d) })
+		if err != nil {
+			return err
+		}
+	}
+	if publish == nil {
+		calls, written := 0, false
+		if err := m.writeSource(func() error {
+			calls++
+			if calls != 1 || !current() {
+				return changed()
+			}
+			if d.Code.VolatileDirty() || m.relatedVolatile(d) {
+				return volatileSaveError()
+			}
+			if d.Conflict || !m.scriptMatchesDisk(d) {
+				d.Conflict = true
+				return errs.New(errs.EditorDocument, "source changed on disk; reload or explicitly keep your changes before saving").With(log.F("path", d.Path))
+			}
+			if !current() {
+				return changed()
+			}
+			if err := WriteAtomic(m.Abs(path), data); err != nil {
+				return errs.Wrap(err, errs.EditorDocument, "cannot save the script").With(log.F("path", path))
+			}
+			written = true
+			return nil
+		}); err != nil {
+			return err
+		}
+		if calls != 1 || !written {
 			return changed()
 		}
-		if err := WriteAtomic(m.Abs(path), data); err != nil {
-			return errs.Wrap(err, errs.EditorDocument, "cannot save the script").With(log.F("path", path))
-		}
-		written = true
-		return nil
-	}); err != nil {
-		return err
 	}
-	if calls != 1 || !written || !current() {
+	if !current() {
 		return changed()
 	}
 	// Preserve newer recovery state created by host callbacks after the disk write.
@@ -265,7 +282,10 @@ func (m *Manager) SaveScript(d *ScriptDocument) error {
 	if postSave == nil {
 		return changed()
 	}
-	m.emit(Event{Kind: EvSourceSaved, Doc: id, Path: path})
+	if publish != nil {
+		publish()
+	}
+	m.emit(Event{Kind: EvSourceSaved, Doc: id, Path: path, Imported: publish != nil})
 	if !postSave() {
 		return changed()
 	}

@@ -128,10 +128,11 @@ const (
 )
 
 type Event struct {
-	Kind    EventKind
-	Doc     ID
-	Path    string
-	OldPath string
+	Kind     EventKind
+	Doc      ID
+	Path     string
+	OldPath  string
+	Imported bool
 }
 
 type Conflict struct {
@@ -154,6 +155,8 @@ type Options struct {
 	OnChange func(*module.ChangeSet)
 	// SourceWrite runs a synchronous check and write under the transaction guard without events or reentry.
 	SourceWrite func(write func() error) error
+	// SaveMetadata can replace the default write with an importer transaction. The returned callback publishes after the checkpoint.
+	SaveMetadata func(path string, before [32]byte, data []byte, current func() bool) (publish func(), err error)
 }
 
 type subscriber struct {

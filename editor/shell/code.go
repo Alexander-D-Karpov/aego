@@ -15,10 +15,22 @@ import (
 	"aego/ui/widgets"
 )
 
+func (a *App) saveMetadata(name string, before [32]byte, data []byte, current func() bool) (func(), error) {
+	pl := a.ctx.Pipeline
+	if pl == nil {
+		return nil, nil
+	}
+	batch, err := pl.SaveAudioMetadata(name, before, data, func() bool { return a.ctx.Pipeline == pl && current() })
+	if err != nil || batch == nil {
+		return nil, err
+	}
+	return func() { a.ctx.ApplyBatch(batch); a.reportSavedImport(batch, nil) }, nil
+}
+
 func (a *App) attachCode() {
 	// Source Save, Autosave and Save All share the import transaction even without watching; scripts compile through the host, shader/material diagnostics through the asset pipeline.
 	a.ctx.Docs.Subscribe(func(ev document.Event) {
-		if ev.Kind != document.EvSourceSaved || a.ctx.Pipeline == nil {
+		if ev.Kind != document.EvSourceSaved || ev.Imported || a.ctx.Pipeline == nil {
 			return
 		}
 		if source, metadata := strings.CutSuffix(ev.Path, ".meta"); metadata {

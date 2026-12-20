@@ -379,7 +379,7 @@ func (a *App) Init(e *engine.Engine) error {
 				s.Each(func(_ settings.Key, d *settings.Desc) { visit(d.ID, d.Kind) })
 			}
 		},
-		Docs:        document.NewManager(document.Options{Root: p.Root, Types: a.opt.Types, Resolver: res, Log: lg, OnChange: module.RunChanged, SourceWrite: sourceWrite}),
+		Docs:        document.NewManager(document.Options{Root: p.Root, Types: a.opt.Types, Resolver: res, Log: lg, OnChange: module.RunChanged, SourceWrite: sourceWrite, SaveMetadata: a.saveMetadata}),
 		Selection:   selection.New(),
 		Commands:    command.New(),
 		UI:          ui,
