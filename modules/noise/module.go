@@ -27,8 +27,9 @@ const (
 
 type Module struct{}
 
+func (Module) IconDir() string { return "modules/noise/res/icons/src" }
 func (Module) Info() module.Info {
-	return module.Info{ID: ID, Version: engine.Version, Builtin: true, DisplayName: "Noise", DocsIcon: "view.grid", Codes: []string{CodeProfile, CodeVersion}}
+	return module.Info{ID: ID, Version: engine.Version, Builtin: true, DisplayName: "Noise", DocsIcon: "noise.profile", Codes: []string{CodeProfile, CodeVersion}}
 }
 
 func (Module) Register(r *module.Registry) error {
@@ -53,7 +54,7 @@ func (Module) Register(r *module.Registry) error {
 		schema.FieldDoc("lacunarity", "Positive frequency multiplier for each fBM layer."),
 		schema.FieldDoc("gain", "Amplitude multiplier for each fBM layer, from 0 to 1."),
 		schema.FieldDoc("outputRange", "Signed output [-1,1] or unit output [0,1]."),
-	).Display("Noise Profile").Default(core.Default).Validate(validate).Err(); err != nil {
+	).Display("Noise Profile").Icon("noise.profile").Default(core.Default).Validate(validate).Err(); err != nil {
 		return err
 	}
 	registerDocs(r)

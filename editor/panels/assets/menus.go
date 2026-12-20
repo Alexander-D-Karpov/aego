@@ -263,7 +263,7 @@ func (p *Panel) FileCreateActions() []context.CreateAction {
 		add("file.import", i18n.Tr("editor.assets.import_file", "Import File…"), "file.open", p.d.ImportFile)
 	}
 	for _, td := range p.dataTypes() {
-		add("file.data."+td.FullName, i18n.Tr("editor.assets.data_file", "Data: {type} (.aedata)…", i18n.Str("type", typeShort(td.FullName))), "file.data", func(dir string) { p.newData(dir, td, false) })
+		add("file.data."+td.FullName, i18n.Tr("editor.assets.data_file", "Data: {type} (.aedata)…", i18n.Str("type", typeShort(td.FullName))), dataIcon(td), func(dir string) { p.newData(dir, td, false) })
 		add("file.table."+td.FullName, i18n.Tr("editor.assets.table_file", "Table: {type} (.aetable)…", i18n.Str("type", typeShort(td.FullName))), "file.table", func(dir string) { p.newData(dir, td, true) })
 	}
 	return actions
@@ -330,6 +330,13 @@ func (p *Panel) newData(dir string, td *schema.TypeDescriptor, table bool) {
 	})
 }
 
+func dataIcon(td *schema.TypeDescriptor) string {
+	if td != nil && td.Icon != "" {
+		return td.Icon
+	}
+	return "file.data"
+}
+
 func (p *Panel) dataItems(dir string) {
 	types := p.dataTypes()
 	if len(types) == 0 {
@@ -339,7 +346,7 @@ func (p *Panel) dataItems(dir string) {
 	widgets.Separator(ui)
 	if widgets.SubMenuIcon(ui, i18n.Tr("editor.assets.data_asset", "Data Asset"), "file.data", 220) {
 		for _, td := range types {
-			if widgets.MenuItemIcon(ui, typeShort(td.FullName)+"…", "", "file.data", true, false) {
+			if widgets.MenuItemIcon(ui, typeShort(td.FullName)+"…", "", dataIcon(td), true, false) {
 				p.newData(dir, td, false)
 			}
 		}

@@ -56,6 +56,9 @@ messages version=1 lang=en {
   msg "api.aego/audio.BusVolume" {
     text="Returns the session volume of a bus set by SetBusVolume; the player's settings are separate."
   }
+  msg "api.aego/audio.CancelSection" {
+    text="Retracts a pending transition of equal or lower priority before its boundary."
+  }
   msg "api.aego/audio.ListenLocal" {
     text="Selects auto, primary or joint stereo listening. Use -1 to follow the session owner."
   }
@@ -100,6 +103,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/audio.PlayOptions" {
     text="PlayOptions tune one play. Volume and Pitch 0 mean 1; Bus Master plays on the bus of the clip; Unscaled keeps playing while the game is paused."
+  }
+  msg "api.aego/audio.PlayScore" {
+    text="Starts an adaptive score or requests a section change. Empty section uses the entry. Equal or higher priority replaces a pending request."
   }
   msg "api.aego/audio.PlayWith" {
     text="Plays a clip with options."
@@ -148,6 +154,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/audio.Steal" {
     text="Steal is what an audio event does at Max Voices: stop the oldest voice, stop the quietest, or skip the new play."
+  }
+  msg "api.aego/audio.Stem" {
+    text="Fades a synchronized layer in or out without seeking the loop. Returns false if the layer or transition is unavailable."
   }
   msg "api.aego/audio.StopMusic" {
     text="Fades the music out over seconds."

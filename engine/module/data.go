@@ -66,6 +66,13 @@ func (b *DataBuilder[T]) Display(name string) *DataBuilder[T] {
 	return b
 }
 
+func (b *DataBuilder[T]) Icon(name string) *DataBuilder[T] {
+	if d := b.edit(); d != nil {
+		d.Icon = name
+	}
+	return b
+}
+
 func (b *DataBuilder[T]) Category(name string) *DataBuilder[T] {
 	if d := b.edit(); d != nil {
 		d.Category = name

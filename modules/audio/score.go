@@ -80,7 +80,7 @@ func registerScore(r *module.Registry) error {
 		schema.FieldDoc("stems", "Tracks in each section, including layers that start muted."),
 		schema.FieldDoc("markers", "Named exit points within a repeating interval, in source frames."),
 		schema.FieldDoc("transitions", "Allowed changes from one section to another. Fade is in seconds."),
-	).Display("Music Score").Category(Category).Default(DefaultScore).Validate(func(score *MusicScore) []problems.Diagnostic {
+	).Display("Music Score").Icon("audio.score").Category(Category).Default(DefaultScore).Validate(func(score *MusicScore) []problems.Diagnostic {
 		if err := score.Check(nil, nil); err != nil {
 			return []problems.Diagnostic{diag(CodeEvent, problems.Error, err.Error())}
 		}

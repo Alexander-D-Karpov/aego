@@ -154,6 +154,9 @@ func (r *Registry) cycle(byID map[string]*entry, done map[string]bool) []string 
 }
 
 func (r *Registry) checkComponents(icons map[string]bool) {
+	for _, d := range r.datas {
+		r.useIcon(icons, d.Owner, d.Icon, "data "+d.FullName)
+	}
 	sr := r.Schema()
 	for _, d := range r.comps {
 		check := func(verb, name string) {

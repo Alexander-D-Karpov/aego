@@ -65,6 +65,9 @@ messages version=1 lang=ru {
   msg "api.aego/audio.BusVolume" {
     text="Возвращает громкость шины на этот сеанс, заданную SetBusVolume; настройки игрока хранятся отдельно."
   }
+  msg "api.aego/audio.CancelSection" {
+    text="Отменяет запланированный переход с таким же или меньшим приоритетом до его начала."
+  }
   msg "api.aego/audio.ListenLocal" {
     text="Выбирает режим прослушивания auto, primary или joint. Значение -1 привязывает слушателя к владельцу сессии."
   }
@@ -103,6 +106,9 @@ messages version=1 lang=ru {
   }
   msg "api.aego/audio.PlayOptions" {
     text="PlayOptions задаёт параметры одного воспроизведения. Значение 0 для Volume и Pitch означает 1; Bus Master использует шину клипа; Unscaled продолжает воспроизведение на паузе игры."
+  }
+  msg "api.aego/audio.PlayScore" {
+    text="Запускает музыку или запрашивает переход. Пустая строка выбирает начальную секцию. Запрос с тем же или более высоким приоритетом заменяет ожидающий."
   }
   msg "api.aego/audio.PlayWith" {
     text="Проигрывает звук с параметрами."
@@ -148,6 +154,9 @@ messages version=1 lang=ru {
   }
   msg "api.aego/audio.Steal" {
     text="Что делает звуковое событие при достижении «Макс. голосов»: останавливает самый старый голос, самый тихий или пропускает новый запуск."
+  }
+  msg "api.aego/audio.Stem" {
+    text="Плавно включает или выключает синхронную дорожку без перемотки цикла. Возвращает false, если дорожка или переход недоступны."
   }
   msg "api.aego/audio.StopMusic" {
     text="Плавно заглушает музыку за seconds секунд."

@@ -89,6 +89,9 @@ func (a *App) openDataDocument(d *document.AssetDocument) error {
 		d.Note = err.Error()
 	} else {
 		d.Binding = a.data.DocBinding(dd)
+		if dd.Type != nil && dd.Type.Icon != "" {
+			d.Icon = dd.Type.Icon
+		}
 	}
 	return a.ext.DocumentView(func(doc *document.AssetDocument) func(*services.Frame, mathx.Rect) {
 		p := a.inspectorPanel.NewAssetView()

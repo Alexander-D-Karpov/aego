@@ -225,3 +225,24 @@ func TestDuplicateService(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func TestDataIconIsValidated(t *testing.T) {
+	for _, id := range []string{"game.spin", "game.missing"} {
+		var log []string
+		r := newRegistry()
+		if err := r.Add(fake{info: Info{ID: "game"}, log: &log, reg: func(r *Registry) error {
+			r.Icons(icons(), "game.")
+			return DataType[dep](r, schema.Name("game.Config")).Icon(id).Err()
+		}}); err != nil {
+			t.Fatal(err)
+		}
+		_, err := r.Build()
+		if id == "game.spin" {
+			if err != nil || r.datas[0].Icon != id {
+				t.Fatal(err)
+			}
+		} else if err == nil || !strings.Contains(err.Error(), id) {
+			t.Fatalf("missing icon accepted: %v", err)
+		}
+	}
+}

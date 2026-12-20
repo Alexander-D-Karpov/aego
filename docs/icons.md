@@ -23,7 +23,9 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `animation.player` | engine | 16 | Documentation navigation: animation guide and settings; component animation.AnimationPlayer | ok |
 | `app` | engine | 16 | launcher header; colored PNGs in app/brand are the window, installer and favicon icon | ok |
 | `app.quit` | engine | 16 | File → Quit | ok |
+| `audio.event` | engine | 16 | data audio.AudioEvent | ok |
 | `audio.listener` | engine | 16 | component audio.AudioListener2D | ok |
+| `audio.score` | engine | 16 | data audio.MusicScore | ok |
 | `audio.source` | engine | 16 | component audio.AudioSource2D | ok |
 | `audio.zone` | engine | 16 | component audio.AudioZone2D | ok |
 | `build.busy` | engine | 16 | menu bar: native build running | ok |
@@ -167,6 +169,7 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `nav.back` | engine | 16 | Documentation and code: back | ok |
 | `nav.forward` | engine | 16 | Documentation and code: forward | ok |
 | `node.empty` | engine | 16 | Documentation navigation: components group and node reference fields; template engine.empty; template engine.empty3d | ok |
+| `noise.profile` | engine | 16 | data noise.NoiseProfile | ok |
 | `panel.agent` | engine | 16 | Agent tab; Ask Agent in Hierarchy and Problems | ok |
 | `panel.art_timeline` | engine | 16 | Pixel Art Studio: asset timeline tab | ok |
 | `panel.art_tools` | engine | 16 | Pixel Art Studio: tools and layers tab | ok |

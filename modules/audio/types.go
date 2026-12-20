@@ -247,7 +247,7 @@ func (m *Module) registerTypes(r *module.Registry) error {
 		schema.FieldDoc("panWidth", "How far a sound at Max Distance to the side is panned, 0 to 1."),
 		schema.FieldDoc("loop", "Loops until stopped."),
 		schema.FieldDoc("pauseWith", "game pauses with the world, never keeps playing."),
-	).Display("Audio Event").Category(Category).Default(DefaultEvent).Validate(validateEvent)
+	).Display("Audio Event").Icon("audio.event").Category(Category).Default(DefaultEvent).Validate(validateEvent)
 	space := schema.Space(schema.Space2D)
 	lis := module.Component[AudioListener2D](r, schema.Name(NameListener), space,
 		schema.Doc("Hears spatial sound from its node. Without one the camera of the main output listens."),

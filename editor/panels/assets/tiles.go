@@ -97,6 +97,17 @@ func assetIcon(a *pipeline.AssetInfo) string {
 	return kindIcon(a.Kind)
 }
 
+func (p *Panel) documentIcon(a *pipeline.AssetInfo) string {
+	if a.Kind == asset.ArtData && p.d.DataType != nil && p.d.Schema != nil {
+		if t, ok := p.d.DataType(a.ID); ok {
+			if td, known := p.d.Schema.ByName(t); known {
+				return dataIcon(td)
+			}
+		}
+	}
+	return assetIcon(a)
+}
+
 func (p *Panel) kindColor(k asset.ArtifactKind) mathx.Color {
 	th := &p.f.UI.Theme
 	c := th.TextDim
@@ -170,7 +181,7 @@ func (p *Panel) schematic(a *pipeline.AssetInfo, img mathx.Rect) {
 		ui.PopFont()
 		cy -= small / 2
 	}
-	widgets.IconAt(ui, mathx.Rect{X: card.X + (card.W-icon)/2, Y: cy, W: icon, H: icon}, assetIcon(a), tint)
+	widgets.IconAt(ui, mathx.Rect{X: card.X + (card.W-icon)/2, Y: cy, W: icon, H: icon}, p.documentIcon(a), tint)
 	if showSub {
 		ui.PushFont(ui.FontAt(11))
 		sr := mathx.Rect{X: card.X + 3, Y: cy + icon + 2, W: card.W - 6, H: small}
@@ -281,7 +292,7 @@ func (p *Panel) folderStack(dir string, img mathx.Rect) {
 		}
 		if !ready {
 			ic := cs * 0.4
-			widgets.IconAt(ui, mathx.Rect{X: cr.X + (cs-ic)/2, Y: cr.Y + 2, W: ic, H: ic}, assetIcon(it), p.kindColor(it.Kind))
+			widgets.IconAt(ui, mathx.Rect{X: cr.X + (cs-ic)/2, Y: cr.Y + 2, W: ic, H: ic}, p.documentIcon(it), p.kindColor(it.Kind))
 		}
 		ui.Outline(cr, border)
 	}
