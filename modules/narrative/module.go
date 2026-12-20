@@ -52,6 +52,7 @@ func (m *Module) Register(r *module.Registry) error {
 	m.sequence = r.ScriptEvent(scriptevents.Event{Name: "OnSequence", Params: []abi.TypeRef{abi.T(abi.Int), abi.T(abi.Int), abi.T(abi.String), abi.T(abi.String)}, Names: []string{"run", "token", "phase", "target"}, Doc: "OnSequence delivers a choice, external request, failure, signal or terminal result to its owner."})
 	r.SaveSection(ID, saveSection{})
 	r.SaveSection(sequenceSectionID, sequenceSection{})
+	r.System(engine.SystemDesc{ID: ID + ".display", Phase: engine.PhaseInput, Scope: engine.ScopePlay, Pause: engine.PauseAlwaysUnbarred, System: displaySystem{}})
 	r.System(engine.SystemDesc{ID: ID + ".step", Phase: engine.PhasePrePhysics, Before: []string{engine.AnchorIntents}, Scope: engine.ScopePlay, System: stepSystem{}})
 	r.System(engine.SystemDesc{ID: ID + ".present", Phase: engine.PhaseRenderPrepare, Before: []string{frame.SystemTransform}, Scope: engine.ScopePlay, Pause: engine.PauseAlways, System: presentSystem{}})
 	if r.Bindings() != nil {

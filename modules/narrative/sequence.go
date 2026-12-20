@@ -348,6 +348,42 @@ func (s *Service) sequenceEvent(x *performanceSlot, phase, target string) {
 	sink.Emit(x.owner, s.module.sequence, []vm.Value{vm.Int(x.id), vm.Int(x.token), pool.Intern(phase), pool.Intern(target)})
 }
 
+func (x *performanceSlot) ticks(dt float64) media.Tick {
+	duration := x.fraction + float64(media.Second)*dt
+	whole := math.Round(duration)
+	x.fraction = duration - whole
+	return media.Tick(whole)
+}
+
+type displaySystem struct{}
+
+// Sample once per frame. Only a fixed tick may consume an event, pay a reward or finish the run.
+func (displaySystem) Run(c *engine.Context) {
+	t := c.Time
+	if t == nil || t.Barrier() || t.ManualPaused() {
+		return
+	}
+	s := Of(c.World)
+	if s == nil {
+		return
+	}
+	for i := range s.director.slots {
+		x := &s.director.slots[i]
+		if x.run == nil || !x.score.Unscaled() || x.paused || x.prepared || x.stop || x.skip || x.token != 0 || x.fault != "" {
+			continue
+		}
+		st := x.run.Snapshot()
+		if st.Phase != sequence.Playing || st.Skip {
+			continue
+		}
+		remaining := x.run.AdvanceDisplay(x.ticks(c.Unscaled))
+		// A low scale can span several render frames before the next tick. A stopped world accrues no catch-up.
+		if !t.Paused() && t.Scale() > 0 {
+			x.debt = min(media.Second, x.debt+remaining)
+		}
+	}
+}
+
 func (s *Service) stepSequences(dt float64) {
 	for i := range s.director.slots {
 		x := &s.director.slots[i]
@@ -391,11 +427,10 @@ func (s *Service) stepSequences(dt float64) {
 				out, err = x.run.Skip()
 			case x.debt > 0:
 				out, err = x.run.Advance(x.debt)
+			case x.score.Unscaled() && !s.world.Time.ManualPaused():
+				out, err = x.run.Advance(0)
 			default:
-				duration := x.fraction + float64(media.Second)*dt
-				whole := math.Round(duration)
-				x.fraction = duration - whole
-				out, err = x.run.Advance(media.Tick(whole))
+				out, err = x.run.Advance(x.ticks(dt))
 			}
 			x.debt = out.Remaining
 			for _, sig := range out.Signals {

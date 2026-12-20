@@ -336,6 +336,28 @@ func (r *Run) commit(events []Marker) error {
 	return r.facts.ApplyFacts(append(draft, aetext.Field{Name: key, Value: aetext.Bool(true)}))
 }
 
+// PendingTick reports an event or loop boundary that only simulation may consume.
+func (r *Run) PendingTick() bool {
+	return r.state.Phase == Playing && r.state.Cursor == r.nextBoundary()
+}
+
+func (r *Run) nextBoundary() media.Tick {
+	if events := r.p.events(); r.state.Next < len(events) {
+		return events[r.state.Next].At
+	}
+	return r.p.Duration()
+}
+
+// AdvanceDisplay moves to the next boundary at most. The caller may submit the remainder at a permitted tick.
+func (r *Run) AdvanceDisplay(delta media.Tick) media.Tick {
+	if delta <= 0 || r.state.Phase != Playing || r.state.Skip {
+		return 0
+	}
+	step := min(delta, r.nextBoundary()-r.state.Cursor)
+	r.state.Cursor += step
+	return delta - step
+}
+
 // Advance starts at zero. A barrier discards the unspent step, so waiting never causes catch-up.
 func (r *Run) Advance(delta media.Tick) (Result, error) {
 	if delta < 0 {

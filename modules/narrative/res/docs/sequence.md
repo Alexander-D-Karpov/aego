@@ -41,6 +41,12 @@ A node owns one active run. Up to four owners can play at once. Bind every requi
 
 Skip runs required groups in authored order. Stop cancels playback and keeps committed facts. Pause holds this timeline while other actors continue to play.
 
+### Which clock drives the sequence?
+
+Click the time readout and choose **Playback clock**. The default `game` advances once per simulated step. At 0.25× a one-second shot lasts four seconds of real time. At scale zero the shot holds.
+
+Choose `unscaled` for a shot that should keep moving while a menu holds the game. The root of the source document then has `clock="unscaled"`. The shot follows the world's bounded frame delta. At the next marker or end, `sequence.Phase(run)` returns `pending` until simulation can process the event. Release the menu's pause when it accepts an answer. A long wait at scale zero adds no playback debt. A loading barrier, editor pause and **Pause** on the run all freeze the picture. A single fixed step while the editor is paused advances one step. A nested clip uses its parent's clock. Dragging the preview cursor is independent of both clocks.
+
 ## Edit the airlock
 
 Open `examples/last-signal/assets/airlock.aesequence` and select **Press** in the **Lever** track. Move the playhead between 0.5 and 2 seconds. **Curve** shows the rotation in degrees. Use **Key** for exact source ticks, especially for two keys too close together to select on the graph. At a shared boundary you see the first frame of the next clip.

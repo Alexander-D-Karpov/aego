@@ -69,10 +69,12 @@ func installSequence(m *bind.Module) {
 			return "paused"
 		case x.fault != "":
 			return "error"
+		case x.score.Unscaled() && x.run.PendingTick():
+			return "pending"
 		default:
 			return string(x.run.Snapshot().Phase)
 		}
-	}, bind.Params("run"), bind.Doc("Phase returns prepared, play, paused, choice, request, failed, error, completed or cancelled for the owner."))
+	}, bind.Params("run"), bind.Doc("Phase returns prepared, play, paused, pending, choice, request, failed, error, completed or cancelled for the owner."))
 	for _, q := range []struct{ name, doc string }{
 		{"Marker", "Marker returns the current blocking marker ID or an empty string."},
 		{"RequestKey", "RequestKey identifies one external operation across retry and restore. Use it to recognize a previously completed request."},

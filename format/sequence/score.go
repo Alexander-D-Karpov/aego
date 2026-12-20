@@ -79,6 +79,7 @@ type Score struct {
 	Duration   media.Tick
 	Rate       media.Rate
 	Iterations int
+	Unscaled   bool
 	Roles      []Role
 	Tracks     []Track
 	Markers    []Marker
@@ -93,6 +94,7 @@ type Program struct {
 
 func (p *Program) Revision() [32]byte   { return p.revision }
 func (p *Program) Duration() media.Tick { return p.score.Duration }
+func (p *Program) Unscaled() bool       { return p.score.Unscaled }
 func (p *Program) Rate() media.Rate     { return p.score.Rate }
 func (p *Program) Roles() []Role        { return slices.Clone(p.score.Roles) }
 

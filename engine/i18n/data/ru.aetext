@@ -1296,7 +1296,7 @@ messages version=1 lang=ru {
     text="Приостанавливает этот запуск. Остальной мир продолжает работать."
   }
   msg "api.aego/sequence.Phase" {
-    text="Возвращает состояние запуска для его владельца. Возможны prepared, play, paused, choice, request, failed, error, completed и cancelled."
+    text="Возвращает состояние запуска для его владельца. Возможны prepared, play, paused, pending, choice, request, failed, error, completed и cancelled."
   }
   msg "api.aego/sequence.Play" {
     text="Проверяет обязательные роли и назначает обработку первых маркеров на следующий фиксированный шаг."

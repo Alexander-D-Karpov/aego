@@ -63,6 +63,11 @@ func movieService(t *testing.T) (*Service, scene.NodeHandle, *scriptFacts) {
 		t.Fatal(err)
 	}
 	src := strings.NewReplacer(`kind="shot"}`, `kind="shot" optional=true}`, `kind="screen"}`, `kind="screen" optional=true}`).Replace(string(b))
+	return fixtureFromSource(t, src)
+}
+
+func fixtureFromSource(t *testing.T, src string) (*Service, scene.NodeHandle, *scriptFacts) {
+	t.Helper()
 	doc, err := sequence.Parse([]byte(src), "movie")
 	if err != nil {
 		t.Fatal(err)

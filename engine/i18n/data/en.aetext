@@ -1338,7 +1338,7 @@ messages version=1 lang=en {
     text="Freezes this run without pausing the world."
   }
   msg "api.aego/sequence.Phase" {
-    text="Returns prepared, play, paused, choice, request, failed, error, completed or cancelled for the owner."
+    text="Returns prepared, play, paused, pending, choice, request, failed, error, completed or cancelled for the owner."
   }
   msg "api.aego/sequence.Play" {
     text="Checks all required roles and schedules the first markers for the next fixed step."

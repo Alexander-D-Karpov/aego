@@ -71,6 +71,9 @@ func (p *Program) Binary() []byte {
 	root.SetField("fps", aetext.Int(int64(s.Rate.Num)))
 	root.SetField("den", aetext.Int(int64(s.Rate.Den)))
 	root.SetField("iterations", aetext.Int(int64(s.Iterations)))
+	if s.Unscaled {
+		put(root, "clock", "unscaled")
+	}
 	for _, r := range s.Roles {
 		n := newBlock(root, "role", r.ID)
 		put(n, "kind", r.Kind)
@@ -238,8 +241,15 @@ func compileDocument(root *aetext.Node) (*Program, error) {
 	if root.Head != "sequence" || len(root.Attrs) != 1 || v.Kind != aetext.VInt || v.Int != Version {
 		return nil, fmt.Errorf("expected sequence version=%d", Version)
 	}
-	r := check(root, "duration", "fps", "den", "iterations")
+	r := check(root, "duration", "fps", "den", "iterations", "clock")
 	s := Score{Duration: r.requiredTick("duration"), Rate: media.Rate{Num: r.u32("fps", 0), Den: r.u32("den", 1)}, Iterations: int(r.u32("iterations", 1))}
+	switch r.str("clock") {
+	case "", "game":
+	case "unscaled":
+		s.Unscaled = true
+	default:
+		r.bad("clock")
+	}
 	if r.err != nil {
 		return nil, r.err
 	}

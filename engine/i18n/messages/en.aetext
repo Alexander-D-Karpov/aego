@@ -8125,6 +8125,9 @@ messages version=1 lang=en {
   msg "editor.sequence.clip_ticks" {
     text="Clip · ticks"
   }
+  msg "editor.sequence.clock" {
+    text="Playback clock"
+  }
   msg "editor.sequence.close_keys" {
     text="Use exact tick input to edit these closely spaced keys."
   }

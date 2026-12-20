@@ -261,8 +261,8 @@ func TestSequenceFormsAndSolo(t *testing.T) {
 		t.Fatal("wrong marker removed")
 	}
 	v.editRange()
-	submit("70560000", "0", fmt.Sprint(v.program.Duration()), "100", "Once", "705600000", "24000/1001")
-	if v.to != 10*media.Second || v.program.Rate().Den != 1001 {
+	submit("70560000", "0", fmt.Sprint(v.program.Duration()), "100", "Once", "705600000", "24000/1001", "unscaled")
+	if v.to != 10*media.Second || v.program.Rate().Den != 1001 || !v.program.Unscaled() {
 		t.Fatal("rate", v.to, v.program.Rate())
 	}
 	if err := v.modifyTrack(v.rev, "Truck", "up"); err != nil {

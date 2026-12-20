@@ -96,6 +96,11 @@ func (v *timeline) editRange() {
 	q.add(i18n.Tr("editor.sequence.duration", "Sequence length"), v.program.Duration())
 	rate := v.program.Rate()
 	q.add("FPS (p/q)", fmt.Sprintf("%d/%d", rate.Num, rate.Den))
+	playback := "game"
+	if v.program.Unscaled() {
+		playback = "unscaled"
+	}
+	q.add(i18n.Tr("editor.sequence.clock", "Playback clock"), playback, "game", "unscaled")
 	v.prompt(q, func(s []string) error {
 		values, err := parseTicks(s[:4])
 		if err != nil {
@@ -117,8 +122,15 @@ func (v *timeline) editRange() {
 		if from < 0 || from >= to || to > duration || at < 0 || at > duration || bpm < 1 || bpm > 999 {
 			return sequence.ErrWindow
 		}
-		if duration != v.program.Duration() || rate != next {
+		if duration != v.program.Duration() || rate != next || playback != s[7] {
 			if err := v.write(v.rev, func(root *aetext.Node) error {
+				if playback != s[7] {
+					if s[7] == "game" {
+						root.RemoveField("clock")
+					} else {
+						root.SetField("clock", aetext.String(s[7]))
+					}
+				}
 				root.SetField("duration", aetext.Int(length))
 				root.SetField("fps", aetext.Int(int64(next.Num)))
 				root.SetField("den", aetext.Int(int64(next.Den)))

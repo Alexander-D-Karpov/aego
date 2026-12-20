@@ -1545,6 +1545,9 @@ messages version=1 lang=ru {
   msg "editor.sequence.clip_ticks" {
     text="Клип · тики"
   }
+  msg "editor.sequence.clock" {
+    text="Часы воспроизведения"
+  }
   msg "editor.sequence.close_keys" {
     text="У этих ключей слишком близкие позиции. Задайте точное время в тиках."
   }
