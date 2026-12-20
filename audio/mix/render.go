@@ -415,6 +415,11 @@ func (m *Mixer) chunk(out []float32, n int) {
 }
 
 func (m *Mixer) renderMemory(v *voice, acc []float32, n int) bool {
+	end := v.frames
+	if v.loop {
+		end = v.le
+	}
+	pcm := v.mem.PCM
 	for f := 0; f < n; f++ {
 		if v.stopping && v.ramp == 0 {
 			return true
@@ -425,10 +430,24 @@ func (m *Mixer) renderMemory(v *voice, acc []float32, n int) bool {
 		}
 		t := float32(v.pos - float64(i))
 		g := v.next()
-		l := dsp.Hermite(v.sample(i-1, 0), v.sample(i, 0), v.sample(i+1, 0), v.sample(i+2, 0), t)
-		r := l
-		if v.ch == 2 {
-			r = dsp.Hermite(v.sample(i-1, 1), v.sample(i, 1), v.sample(i+1, 1), v.sample(i+2, 1), t)
+		var l, r float32
+		// Only the two ends of the span need the loop and padding rules.
+		if i >= 1 && i+2 < end {
+			if v.ch == 1 {
+				p := pcm[i-1 : i+3]
+				l = dsp.Hermite(p[0], p[1], p[2], p[3], t)
+				r = l
+			} else {
+				p := pcm[2*i-2 : 2*i+6]
+				l = dsp.Hermite(p[0], p[2], p[4], p[6], t)
+				r = dsp.Hermite(p[1], p[3], p[5], p[7], t)
+			}
+		} else {
+			l = v.interpolate(i, 0, t)
+			r = l
+			if v.ch == 2 {
+				r = v.interpolate(i, 1, t)
+			}
 		}
 		acc[2*f] += l * g * v.gl
 		acc[2*f+1] += r * g * v.gr

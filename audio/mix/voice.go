@@ -70,6 +70,10 @@ func (v *voice) setPan(p float32) {
 	v.gl, v.gr = dsp.Pan(v.ch, p)
 }
 
+func (v *voice) interpolate(i int64, c int, t float32) float32 {
+	return dsp.Hermite(v.sample(i-1, c), v.sample(i, c), v.sample(i+1, c), v.sample(i+2, c), t)
+}
+
 func (v *voice) sample(i int64, c int) float32 {
 	if v.loop && i >= v.le {
 		i = v.ls + (i-v.ls)%(v.le-v.ls)
