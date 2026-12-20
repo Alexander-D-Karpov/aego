@@ -293,3 +293,56 @@ func TestCompressedFramesKeepSubmissionOrder(t *testing.T) {
 		}
 	}
 }
+
+func TestFastRenderDoesNotStarveDeviceBlocks(t *testing.T) {
+	for _, pause := range []bool{false, true} {
+		b := matroska.NewBuffer(4 << 20)
+		m := &callbackFeed{}
+		r, err := Start(t.Context(), b, preset(), m, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer r.Cancel()
+		for ms := 0; ms <= 200; ms++ {
+			if ms%10 == 0 {
+				m.ready = int64(ms * 48)
+			}
+			at := time.Duration(ms) * time.Millisecond
+			if pause && (ms == 70 || ms == 100) {
+				if err := r.Pause(at, ms == 70); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := r.Capture(at, paint); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := r.Stop(200 * time.Millisecond); err != nil {
+			t.Fatal(err)
+		}
+		if st := wait(t, r); st.Err != nil || st.SilentSamples != 0 || st.Peak > 12 {
+			t.Fatal(pause, st)
+		}
+		movie := checkMovie(t, b)
+		want := int64(9600)
+		if pause {
+			want -= 1440
+		}
+		if movie.Samples() != want {
+			t.Fatal(movie.Samples(), want)
+		}
+	}
+}
+
+type callbackFeed struct {
+	tone
+	ready int64
+}
+
+func (f *callbackFeed) Read(dst []float32) int {
+	n := int(min(int64(len(dst)/2), max(0, f.ready-f.frame)))
+	f.tone.Read(dst[:2*n])
+	f.frame += int64(len(dst)/2 - n)
+	clear(dst[2*n:])
+	return len(dst)/2 - n
+}

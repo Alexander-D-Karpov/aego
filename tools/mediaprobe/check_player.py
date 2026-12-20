@@ -18,7 +18,7 @@ def check(condition, message):
 
 def measure(game, frames, *args, fail=False):
     options = ["--frames", str(frames)] if frames else ["--quit-after-record"]
-    cmd = [str(game), "--windowed", *options, *args]
+    cmd = [str(game), "--windowed", "--frame-limit", "60", *options, *args]
     start = time.monotonic()
     peak = 0
     with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as p:
@@ -92,6 +92,7 @@ def exercise(game, out, seconds):
                                 "--record-fps", "30", *([] if sound else ["--record-no-audio"]))
         probe(path, sound, duration, stats)
         if sound:
+            check(frames <= 65 * (duration + 1), "60 Hz frame limit did not apply")
             measure(game, frames)
     shot = out / "still.png"
     _, still = measure(game, 0, "--record", str(shot))

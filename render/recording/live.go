@@ -164,7 +164,7 @@ func (r *Live) enqueue(b packet) {
 	r.peak = max(r.peak, len(r.queue))
 }
 
-func (r *Live) tick(now time.Duration) error {
+func (r *Live) tick(now time.Duration, flush bool) error {
 	if r.closing {
 		return ErrStopped
 	}
@@ -178,8 +178,9 @@ func (r *Live) tick(now time.Duration) error {
 		r.timePaused += now - r.now
 	}
 	r.now = now
-	r.sound()
-	if r.duration() >= time.Duration(r.plan.DurationNS()) {
+	limit := r.duration() >= time.Duration(r.plan.DurationNS())
+	r.sound(flush || limit)
+	if limit {
 		r.end()
 		return ErrStopped
 	}
@@ -187,7 +188,7 @@ func (r *Live) tick(now time.Duration) error {
 }
 
 func (r *Live) Pause(now time.Duration, paused bool) error {
-	if err := r.tick(now); err != nil {
+	if err := r.tick(now, paused != r.paused); err != nil {
 		return err
 	}
 	r.paused = paused
@@ -211,7 +212,7 @@ func (r *Live) Stop(now time.Duration) error {
 	if r.closing {
 		return nil
 	}
-	if err := r.tick(now); err != nil {
+	if err := r.tick(now, true); err != nil {
 		if err == ErrStopped {
 			return nil
 		}
@@ -232,7 +233,7 @@ func (r *Live) Capture(now time.Duration, draw func(*image.RGBA) error) error {
 	if draw == nil {
 		return capture.ErrFormat
 	}
-	if err := r.tick(now); err != nil {
+	if err := r.tick(now, false); err != nil {
 		return err
 	}
 	if r.paused {
@@ -273,7 +274,7 @@ func (r *Live) Capture(now time.Duration, draw func(*image.RGBA) error) error {
 	return nil
 }
 
-func (r *Live) sound() {
+func (r *Live) sound(flush bool) {
 	rate := r.plan.Config().Format.Rate
 	if rate == 0 {
 		return
@@ -283,6 +284,14 @@ func (r *Live) sound() {
 	count := total - r.samples
 	if r.paused {
 		count = wall - r.wall
+	}
+	// Device callbacks supply blocks. Polling at render rate would consume future samples as silence.
+	if !flush && !r.paused {
+		count -= audioBlock
+		if count < audioBlock {
+			return
+		}
+		count -= count % audioBlock
 	}
 	r.wall = wall
 	if r.input == nil {

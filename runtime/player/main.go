@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	goruntime "runtime"
 
+	"aego/platform"
 	"aego/render/recording"
 	"aego/runtime/bundle"
 	"aego/sdk"
@@ -43,6 +44,7 @@ func Main(mods ...sdk.Module) {
 	tracePath := fs.String("trace", "", "write a Chrome trace of the last frames to this file on exit")
 	replayPath := fs.String("replay", "", "replay an input recording")
 	headless := fs.Bool("headless", false, "run without a window")
+	frameLimit := fs.Int("frame-limit", 0, "temporary native FPS limit (1–1000), disables VSync for this session")
 	frames := fs.Int("frames", 0, "run a fixed number of frames and exit")
 	debugFlag := fs.Bool("debug", false, "verbose logging and gpu debug output")
 	seed := fs.Uint64("seed", 0, "world random seed")
@@ -53,6 +55,9 @@ func Main(mods ...sdk.Module) {
 	silent := fs.Bool("record-no-audio", false, "omit game audio from recordings")
 	quitAfter := fs.Bool("quit-after-record", false, "exit after saving the requested recording and print capture statistics")
 	fs.Parse(os.Args[1:])
+	if *frameLimit < 0 || *frameLimit > 1000 || *headless && *frameLimit > 0 {
+		fail("--frame-limit requires a graphical session and 1–1000 FPS")
+	}
 	if *quitAfter && *record == "" {
 		fail("--quit-after-record requires --record")
 	}
@@ -83,6 +88,13 @@ func Main(mods ...sdk.Module) {
 	p, err := Open(cfg, sdk.AdaptAll(mods)...)
 	if err != nil {
 		fail(err.Error())
+	}
+	if *frameLimit > 0 {
+		if p.Engine.SetVSync(platform.VSyncOff) != platform.VSyncOff {
+			p.Close()
+			fail("could not turn off VSync for --frame-limit")
+		}
+		p.Engine.SetFrameLimit(float64(*frameLimit))
 	}
 	if *record != "" {
 		if err := p.StartCapture(CaptureOptions{Path: *record, Seconds: *seconds, FPS: *fps, Audio: !*silent, QuitAfter: *quitAfter}); err != nil {
