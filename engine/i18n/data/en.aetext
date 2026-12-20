@@ -1319,6 +1319,63 @@ messages version=1 lang=en {
   msg "api.aego/scene.WithTag" {
     text="Writes enabled nodes with the tag into out and returns the count; Enemy also finds Enemy.Flying. Nodes come in the order they got the tag."
   }
+  msg "api.aego/sequence.Bind" {
+    text="Assigns an enabled node to a declared role before playback. Returns false for an incompatible target."
+  }
+  msg "api.aego/sequence.ChoiceID" {
+    text="Returns the answer ID at a zero-based index. An empty string ends the list."
+  }
+  msg "api.aego/sequence.Choose" {
+    text="Accepts a listed answer once for the current choice token."
+  }
+  msg "api.aego/sequence.Clip" {
+    text="Returns the active clip ID on a track, or an empty string in a gap."
+  }
+  msg "api.aego/sequence.Marker" {
+    text="Returns the current blocking marker ID or an empty string."
+  }
+  msg "api.aego/sequence.Pause" {
+    text="Freezes this run without pausing the world."
+  }
+  msg "api.aego/sequence.Phase" {
+    text="Returns prepared, play, paused, choice, request, failed, error, completed or cancelled for the owner."
+  }
+  msg "api.aego/sequence.Play" {
+    text="Checks all required roles and schedules the first markers for the next fixed step."
+  }
+  msg "api.aego/sequence.Position" {
+    text="Returns the timeline cursor in ticks at 70560000 ticks per second. An unknown run returns -1."
+  }
+  msg "api.aego/sequence.Prepare" {
+    text="Reserves a run for this node without advancing the timeline. Keep the same quest and attempt IDs for retries."
+  }
+  msg "api.aego/sequence.RequestKey" {
+    text="Identifies one external operation across retry and restore. Use it to recognize a previously completed request."
+  }
+  msg "api.aego/sequence.Resolve" {
+    text="Confirms a request after the destination is ready. Report false to expose a retry."
+  }
+  msg "api.aego/sequence.Resume" {
+    text="Continues from the suspended cursor."
+  }
+  msg "api.aego/sequence.Retry" {
+    text="Resumes a failed action or resends the same request with a fresh token."
+  }
+  msg "api.aego/sequence.Skip" {
+    text="Advances to the end or next decision. Required actions still run and external requests must be confirmed."
+  }
+  msg "api.aego/sequence.Stop" {
+    text="Cancels playback on the next fixed step. Already committed groups remain in the save."
+  }
+  msg "api.aego/sequence.Target" {
+    text="Returns the requested destination or the name of the pending choice."
+  }
+  msg "api.aego/sequence.Token" {
+    text="Returns the current decision or request token. Zero means no reply is expected."
+  }
+  msg "api.aego/sequence.Value" {
+    text="Reads the current keyframe value of a track. Check Clip first to distinguish a gap from zero."
+  }
   msg "api.aego/settings.Apply" {
     text="Applies every staged value at once; if one fails, none change."
   }
@@ -1855,6 +1912,9 @@ messages version=1 lang=en {
   }
   msg "api.events.OnSave" {
     text="Runs on every script that has it while a game is saved; write values with save.Put*."
+  }
+  msg "api.events.OnSequence" {
+    text="Delivers a choice, external request, failure, signal or terminal result to its owner."
   }
   msg "api.events.OnSettingChanged" {
     text="Runs on every script with this method after a setting's effective value changed: Apply, Revert, an override or a confirmation timeout."

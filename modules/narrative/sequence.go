@@ -26,17 +26,17 @@ type Binding struct {
 }
 
 type performanceSlot struct {
-	id         int64
-	owner      scene.NodeHandle
-	asset      ids.AssetID
-	score      *sequence.Program
-	roles      []Binding
-	run        *sequence.Run
-	fraction   float64
-	debt       media.Tick
-	skip, stop bool
-	fault      string
-	token      int64
+	id                           int64
+	owner                        scene.NodeHandle
+	asset                        ids.AssetID
+	score                        *sequence.Program
+	roles                        []Binding
+	run                          *sequence.Run
+	fraction                     float64
+	debt                         media.Tick
+	skip, stop, prepared, paused bool
+	fault                        string
+	token                        int64
 }
 
 type director struct {
@@ -136,6 +136,10 @@ func (x *performanceSlot) active() bool {
 }
 
 func (s *Service) PlaySequence(owner scene.NodeHandle, id ids.AssetID, quest, attempt string, targets []Binding) (int64, error) {
+	return s.createSequence(owner, id, quest, attempt, targets, false)
+}
+
+func (s *Service) createSequence(owner scene.NodeHandle, id ids.AssetID, quest, attempt string, targets []Binding, prepared bool) (int64, error) {
 	if s == nil || s.sc == nil || !s.sc.IsAlive(owner) || id.IsZero() || s.director.last == math.MaxInt64 {
 		return 0, errors.New("sequence: invalid owner or resource")
 	}
@@ -157,9 +161,12 @@ func (s *Service) PlaySequence(owner scene.NodeHandle, id ids.AssetID, quest, at
 	if err != nil {
 		return 0, err
 	}
-	bindings, err := s.bindRoles(p, targets)
-	if err != nil {
-		return 0, err
+	var bindings []Binding
+	if !prepared {
+		bindings, err = s.bindRoles(p, targets)
+		if err != nil {
+			return 0, err
+		}
 	}
 	next := s.director.last + 1
 	key := sequence.Identity{Story: id.String(), Quest: quest, Attempt: attempt, Run: strconv.FormatInt(next, 10)}
@@ -168,8 +175,47 @@ func (s *Service) PlaySequence(owner scene.NodeHandle, id ids.AssetID, quest, at
 		return 0, err
 	}
 	s.director.last = next
-	s.director.slots[slot] = performanceSlot{id: next, owner: owner, asset: id, score: p, roles: bindings, run: r}
+	s.director.slots[slot] = performanceSlot{id: next, owner: owner, asset: id, score: p, roles: bindings, run: r, prepared: prepared}
 	return next, nil
+}
+
+func (s *Service) bindSequence(owner scene.NodeHandle, id int64, role string, target scene.NodeHandle) bool {
+	x := s.showing(owner, id)
+	if x == nil || !x.prepared || x.stop {
+		return false
+	}
+	for _, r := range x.score.Roles() {
+		if r.ID != role {
+			continue
+		}
+		if !s.matches(target, r.Kind) {
+			return false
+		}
+		bindings := slices.Clone(x.roles)
+		for i := range bindings {
+			if bindings[i].Role == role {
+				bindings[i].Target = target
+				x.roles = bindings
+				return true
+			}
+		}
+		x.roles = append(bindings, Binding{role, target})
+		return true
+	}
+	return false
+}
+func (s *Service) startPrepared(owner scene.NodeHandle, id int64) error {
+	x := s.showing(owner, id)
+	if x == nil || !x.prepared || x.stop {
+		return sequence.ErrStale
+	}
+	roles, err := s.bindRoles(x.score, x.roles)
+	if err != nil {
+		return err
+	}
+	x.roles = roles
+	x.prepared = false
+	return nil
 }
 
 func (s *Service) showing(owner scene.NodeHandle, id int64) *performanceSlot {
@@ -188,7 +234,7 @@ func (s *Service) showing(owner scene.NodeHandle, id int64) *performanceSlot {
 // SequenceFrame reconstructs current presentation without dispatching events.
 func (s *Service) SequenceFrame(owner scene.NodeHandle, id int64, dst []sequence.Sample) []sequence.Sample {
 	x := s.showing(owner, id)
-	if x == nil || !x.active() {
+	if x == nil || !x.active() || x.prepared {
 		return dst[:0]
 	}
 	samples := x.score.Evaluate(dst, x.run.Snapshot().Cursor)
@@ -215,14 +261,25 @@ func (s *Service) ControlSequence(owner scene.NodeHandle, id, token int64, verb,
 	if x == nil || !x.active() || x.stop {
 		return false
 	}
-	switch verb {
-	case "cancel":
+	if verb == "cancel" {
 		x.stop = true
+		return true
+	}
+	if x.prepared {
+		return false
+	}
+	switch verb {
+	case "pause", "resume":
+		if x.run.Snapshot().Phase != sequence.Playing || x.fault != "" {
+			return false
+		}
+		x.paused = verb == "pause"
 		return true
 	case "skip":
 		if x.run.Snapshot().Phase != sequence.Playing || x.fault != "" {
 			return false
 		}
+		x.paused = false
 		x.skip = true
 		return true
 	}
@@ -293,12 +350,12 @@ func (s *Service) stepSequences(dt float64) {
 			x.run.Cancel()
 			x.token = 0
 			x.fault = ""
-			x.skip, x.stop = false, false
+			x.skip, x.stop, x.paused, x.prepared = false, false, false, false
 			x.debt = 0
 			s.sequenceEvent(x, string(sequence.Cancelled), "")
 			continue
 		}
-		if x.token != 0 {
+		if x.token != 0 || x.paused || x.prepared {
 			continue
 		}
 		st := x.run.Snapshot()

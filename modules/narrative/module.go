@@ -17,6 +17,7 @@ import (
 	"aego/engine/problems"
 	"aego/format/aetext"
 	"aego/format/dialogue"
+	"aego/format/sequence"
 	"aego/format/uidoc"
 	"aego/scene"
 	"aego/script/abi"
@@ -52,6 +53,7 @@ func (m *Module) Register(r *module.Registry) error {
 	r.System(engine.SystemDesc{ID: ID + ".step", Phase: engine.PhasePrePhysics, Before: []string{engine.AnchorIntents}, Scope: engine.ScopePlay, System: stepSystem{}})
 	if r.Bindings() != nil {
 		installScript(r.ScriptModule(ScriptModule))
+		installSequence(r.ScriptModule("aego/sequence"))
 	}
 	return nil
 }
@@ -131,6 +133,7 @@ type Service struct {
 	sessions     [4]session
 	voices       [4]performance
 	director     director
+	samples      []sequence.Sample
 }
 
 func Of(w *engine.World) *Service {

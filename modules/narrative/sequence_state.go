@@ -63,6 +63,8 @@ func (sequenceSection) Save(w *engine.World, out *save.Writer) error {
 		b.Bool("skipping", st.Skip)
 		b.Bool("skip", x.skip)
 		b.Bool("stop", x.stop)
+		b.Bool("paused", x.paused)
+		b.Bool("prepared", x.prepared)
 		b.Int("fractionBits", int64(math.Float64bits(x.fraction)))
 		b.Int("debt", int64(x.debt))
 		b.String("error", x.fault)
@@ -139,7 +141,7 @@ func (sequenceSection) ValidateSaved(n *aetext.Node) error {
 		if err != nil {
 			return err
 		}
-		for _, k := range []string{"skip", "stop", "skipping"} {
+		for _, k := range []string{"skip", "stop", "skipping", "prepared", "paused"} {
 			if v, _ := b.Value(k); v.Kind != aetext.VBool {
 				return sequence.ErrState
 			}
@@ -156,7 +158,10 @@ func (sequenceSection) ValidateSaved(n *aetext.Node) error {
 		if bits.Kind != aetext.VInt || math.IsNaN(frac) || math.Abs(frac) > .5 || debt < 0 || debt > int64(media.Second) || len(fault) > 4096 {
 			return sequence.ErrState
 		}
-		if st.Phase != sequence.Playing && (debt != 0 || fault != "" || b.Bool("skip", false)) {
+		if b.Bool("prepared", false) && (st.Cursor != 0 || st.Iteration != 0 || st.Next != 0 || st.Branch != "" || st.Skip || frac != 0 || debt != 0 || fault != "" || b.Bool("skip", false) || b.Bool("paused", false)) {
+			return sequence.ErrState
+		}
+		if st.Phase != sequence.Playing && (debt != 0 || fault != "" || b.Bool("skip", false) || b.Bool("paused", false) || b.Bool("prepared", false)) {
 			return sequence.ErrState
 		}
 		if st.Phase == sequence.Completed || st.Phase == sequence.Cancelled {
@@ -209,6 +214,7 @@ func (s *Service) readDirector(in *save.Reader, resolve bool, facts sequence.Fac
 		x.debt = media.Tick(b.Int("debt", 0))
 		x.skip, x.stop = b.Bool("skip", false), b.Bool("stop", false)
 		x.fault = b.String("error", "")
+		x.paused, x.prepared = b.Bool("paused", false), b.Bool("prepared", false)
 		if !resolve {
 			continue
 		}
@@ -231,6 +237,23 @@ func (s *Service) readDirector(in *save.Reader, resolve bool, facts sequence.Fac
 				return d, fmt.Errorf("sequence: missing target for %s", r.Label())
 			}
 			bindings = append(bindings, Binding{Role: r.Label(), Target: h})
+		}
+		if x.prepared {
+			roles := x.score.Roles()
+			for _, v := range bindings {
+				valid := false
+				for _, r := range roles {
+					if r.ID == v.Role && s.matches(v.Target, r.Kind) {
+						valid = true
+						break
+					}
+				}
+				if !valid {
+					return d, sequence.ErrState
+				}
+			}
+			x.roles = bindings
+			continue
 		}
 		x.roles, err = s.bindRoles(x.score, bindings)
 		if err != nil {
@@ -297,6 +320,8 @@ func (s *Service) hashDirector(h *rewind.Hasher) {
 		h.I64(int64(x.debt))
 		h.Bool(x.skip)
 		h.Bool(x.stop)
+		h.Bool(x.paused)
+		h.Bool(x.prepared)
 		h.String(x.fault)
 		h.I64(x.token)
 		if !x.active() {

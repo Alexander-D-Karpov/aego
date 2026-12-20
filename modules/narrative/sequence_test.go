@@ -233,3 +233,49 @@ func TestSequenceSuspendedCommit(t *testing.T) {
 		t.Fatal("failed to resume")
 	}
 }
+
+func TestSequencePrepareOwnership(t *testing.T) {
+	s, owner, _ := movieService(t)
+	id, err := s.createSequence(owner, ids.AssetID{Lo: 4}, "gate", "session", nil, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.startPrepared(owner, id) == nil || s.bindSequence(owner, id, "foreign", owner) || s.bindSequence(s.sc.Root(), id, "Mira", owner) {
+		t.Fatal("invalid preparation")
+	}
+	s.stepSequences(1.0 / 60)
+	if s.showing(owner, id).token != 0 || len(s.SequenceFrame(owner, id, nil)) != 0 {
+		t.Fatal("advanced before play")
+	}
+	if err := loadMovie(s, saveMovie(t, s)); err != nil {
+		t.Fatal(err)
+	}
+	k := s.Capture(nil)
+	if !s.bindSequence(owner, id, "Mira", owner) {
+		t.Fatal("bind")
+	}
+	if err := loadMovie(s, saveMovie(t, s)); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.startPrepared(owner, id); err != nil {
+		t.Fatal(err)
+	}
+	if s.bindSequence(owner, id, "Mira", s.sc.Root()) || !s.ControlSequence(owner, id, 0, "pause", "") {
+		t.Fatal("active owner")
+	}
+	if err := loadMovie(s, saveMovie(t, s)); err != nil {
+		t.Fatal(err)
+	}
+	s.stepSequences(1.0 / 60)
+	if s.showing(owner, id).token != 0 || !s.ControlSequence(owner, id, 0, "resume", "") {
+		t.Fatal("pause")
+	}
+	s.stepSequences(1.0 / 60)
+	if s.showing(owner, id).token == 0 {
+		t.Fatal("no choice")
+	}
+	s.Restore(k)
+	if s.startPrepared(owner, id) == nil {
+		t.Fatal("binding leaked into rewind")
+	}
+}
