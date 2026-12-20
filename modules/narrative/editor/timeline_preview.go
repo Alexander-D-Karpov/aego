@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"aego/contracts/cinematic"
 	"aego/core/ids"
 	"aego/core/mathx"
 	"aego/editor/core/context"
@@ -34,6 +35,7 @@ type shotPreview struct {
 	poses       map[scene.NodeHandle]scene.Transform2D
 	props       []previewProperty
 	samples     []sequence.Sample
+	frame       narrative.FilmFrame
 }
 
 type previewProperty struct {
@@ -208,54 +210,125 @@ func (p *shotPreview) apply(v *timeline) error {
 	}
 	p.props = p.props[:0]
 	p.samples = v.program.EvaluateSolo(p.samples, v.cursor, v.solo)
-	for _, s := range p.samples {
-		b := v.actors[s.Role]
-		if b.node.IsZero() || b.doc != p.source.ID {
-			continue
+	p.frame.Clear()
+	resolve := func(role string) scene.NodeHandle {
+		b := v.actors[role]
+		if b.doc != p.source.ID || b.node.IsZero() {
+			return scene.NodeHandle{}
 		}
-		h := sc.Handle(b.node)
-		if !sc.IsAlive(h) {
-			return sequence.ErrOutside
+		return sc.Handle(b.node)
+	}
+	p.frame.Compose(sc, p.samples, resolve)
+	for _, h := range sc.PreOrder() {
+		if pose, ok := p.frame.Pose(h); ok {
+			p.poses[h] = sc.Local(h)
+			sc.SetLocal(h, pose)
 		}
-		switch s.Kind {
-		case "pose":
-			t := sc.Local(h)
-			if _, ok := p.poses[h]; !ok {
-				p.poses[h] = t
-			}
-			switch s.Property {
-			case "x":
-				t.Position.X = s.Value
-			case "y":
-				t.Position.Y = s.Value
-			case "angle":
-				t.Rotation = mathx.Deg2Rad(s.Value)
-			case "scaleX":
-				t.Scale.X = s.Value
-			case "scaleY":
-				t.Scale.Y = s.Value
-			default:
-				return fmt.Errorf("sequence: unknown pose channel %q", s.Property)
-			}
-			sc.SetLocal(h, t)
-		case "property":
-			i := strings.LastIndexByte(s.Property, '.')
-			if i <= 0 {
-				return fmt.Errorf("sequence: property %q needs a component name", s.Property)
-			}
-			if err := p.set(h, s.Property[:i], s.Property[i+1:], schema.Float32(s.Value)); err != nil {
-				return err
-			}
-		case "shot":
-			value := schema.Float32(s.Value)
-			if s.Property == "active" {
-				value = schema.Bool(s.Value > 0)
-			}
-			if err := p.set(h, "engine.Camera2D", s.Property, value); err != nil {
+		if sp, ok := p.frame.Sprite(h); ok {
+			if err := p.previewSprite(h, sp); err != nil {
 				return err
 			}
 		}
 	}
+	for _, shot := range p.frame.Shots() {
+		h := shot.Node
+		name := "engine.Camera2D"
+		if shot.Virtual {
+			name = "camera.VirtualCamera2D"
+		}
+		if shot.Active != cinematic.Inherit && !shot.Virtual && shot.Weight >= .5 {
+			if err := p.set(h, name, "active", schema.Bool(shot.Active == cinematic.On)); err != nil {
+				return err
+			}
+		}
+		if shot.Zoom.Coverage > 0 {
+			current, err := p.read(h, name, "zoom")
+			if err != nil {
+				return err
+			}
+			if err := p.set(h, name, "zoom", schema.Float32(shot.Zoom.Apply(float32(current.F)))); err != nil {
+				return err
+			}
+		}
+		if shot.X.Coverage+shot.Y.Coverage+shot.Angle.Coverage > 0 {
+			t := sc.Local(h)
+			if _, ok := p.poses[h]; !ok {
+				p.poses[h] = t
+			}
+			t.Position, t.Rotation, _ = shot.Apply(t.Position, t.Rotation, 1)
+			sc.SetLocal(h, t)
+		}
+	}
+	for _, s := range p.samples {
+		if s.Kind != "property" || s.Property == "visible" || s.Property == "alpha" || strings.HasPrefix(strings.TrimPrefix(s.Property, "engine."), "SpriteRenderer.") {
+			continue
+		}
+		h := resolve(s.Role)
+		if h.IsZero() {
+			continue
+		}
+		i := strings.LastIndexByte(s.Property, '.')
+		if i <= 0 {
+			return fmt.Errorf("sequence: property %q needs a component name", s.Property)
+		}
+		name, key := s.Property[:i], s.Property[i+1:]
+		old, err := p.read(h, name, key)
+		if err != nil {
+			return err
+		}
+		if err = p.set(h, name, key, schema.Float32(float32(old.F)*(1-s.Weight)+s.Value*s.Weight)); err != nil {
+			return err
+		}
+	}
 	sc.UpdateTransforms()
+	return nil
+}
+
+func (p *shotPreview) read(h scene.NodeHandle, name, key string) (schema.Value, error) {
+	td, ok := p.scene.Registry().ByName(name)
+	if ok {
+		if fd, ok := td.Field(key); ok {
+			return p.scene.GetProperty(h, td.ID, fd.ID)
+		}
+	}
+	return schema.Value{}, fmt.Errorf("sequence: unknown channel %s.%s", name, key)
+}
+func (p *shotPreview) previewSprite(h scene.NodeHandle, b cinematic.Sprite) error {
+	const name = "engine.SpriteRenderer"
+	if !b.Frame.IsZero() {
+		if err := p.set(h, name, "sprite", schema.Asset(b.Frame)); err != nil {
+			return err
+		}
+	}
+	if b.Alpha.Coverage+b.Red.Coverage+b.Green.Coverage+b.Blue.Coverage > 0 || b.Visible == cinematic.Off {
+		v, err := p.read(h, name, "tint")
+		if err != nil {
+			return err
+		}
+		tint := b.Tint(v.C)
+		if b.Visible == cinematic.Off {
+			tint.A = 0
+		}
+		if err = p.set(h, name, "tint", schema.Color(tint)); err != nil {
+			return err
+		}
+	}
+	if b.Width.Coverage+b.Height.Coverage > 0 {
+		v, err := p.read(h, name, "size")
+		if err != nil {
+			return err
+		}
+		if err = p.set(h, name, "size", schema.Vec2(b.Size(v.V))); err != nil {
+			return err
+		}
+	}
+	if b.FlipX != cinematic.Inherit {
+		if err := p.set(h, name, "flipX", schema.Bool(b.FlipX == cinematic.On)); err != nil {
+			return err
+		}
+	}
+	if b.FlipY != cinematic.Inherit {
+		return p.set(h, name, "flipY", schema.Bool(b.FlipY == cinematic.On))
+	}
 	return nil
 }

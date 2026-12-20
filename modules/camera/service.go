@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 
+	"aego/contracts/cinematic"
 	"aego/contracts/signals"
 	"aego/core/curve"
 	"aego/core/errs"
@@ -301,11 +302,11 @@ func (s *Service) Adjust(node scene.NodeHandle, v view.View) view.View {
 	}
 	o := s.find(name)
 	if o == nil {
-		return v
+		return s.shot(node, name, v)
 	}
 	if o.hasView && o.frame == s.ticks {
 		v.Camera = o.render.camera()
-		return v
+		return s.shot(node, name, v)
 	}
 	o.frame = s.ticks
 	base := v
@@ -333,9 +334,31 @@ func (s *Service) Adjust(node scene.NodeHandle, v view.View) view.View {
 	v.Camera = o.render.camera()
 	o.view = v
 	o.hasView = true
-	return v
+	return s.shot(node, name, v)
 }
 
+// A sequence is sampled after gameplay selection. It never changes a forced camera or an in-flight blend.
+func (s *Service) shot(node scene.NodeHandle, name string, v view.View) view.View {
+	layer, ok := engine.ServiceOf[cinematic.Layer](s.world, cinematic.ServiceID)
+	if !ok {
+		return v
+	}
+	p := poseOf(v.Camera)
+	for _, b := range layer.Shots() {
+		if b.Virtual {
+			if b.Active != cinematic.On || b.Weight <= 0 || !s.usable(b.Node, name) {
+				continue
+			}
+			target := s.vcPose(b.Node, scene.NodeHandle{}, v)
+			target.Position, target.Rotation, target.Zoom = b.Apply(target.Position, target.Rotation, target.Zoom)
+			p = lerpPose(p, target, b.Weight)
+		} else if b.Node == node {
+			p.Position, p.Rotation, p.Zoom = b.Apply(p.Position, p.Rotation, p.Zoom)
+		}
+	}
+	v.Camera = p.camera()
+	return v
+}
 func (s *Service) vcPose(h, zh scene.NodeHandle, base view.View) Pose {
 	m := s.scene.RenderWorld(h)
 	p := Pose{Position: mathx.Vec2{X: m[6], Y: m[7]}, Rotation: mathx.Atan2(m[1], m[0]), Zoom: base.Camera.Zoom}

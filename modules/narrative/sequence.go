@@ -76,20 +76,32 @@ func (s *Service) score(id ids.AssetID) (*sequence.Program, error) {
 
 func (s *Service) matches(h scene.NodeHandle, role string) bool { return MatchesRole(s.sc, h, role) }
 
-// MatchesRole validates both editor bindings and runtime targets without changing the scene.
-func MatchesRole(sc *scene.Scene, h scene.NodeHandle, role string) bool {
+// Binding, restore and sampling can all run before the current transform pass.
+func enabledRole(sc *scene.Scene, h scene.NodeHandle) bool {
 	if sc == nil || h.IsZero() {
 		return false
 	}
-	// Save restoration can bind roles before the first transform pass.
 	for node := h; !node.IsZero(); node = sc.Parent(node) {
 		if !sc.IsAlive(node) || !sc.Enabled(node) {
 			return false
 		}
 	}
+	return true
+}
+
+// MatchesRole validates both editor bindings and runtime targets without changing the scene.
+func MatchesRole(sc *scene.Scene, h scene.NodeHandle, role string) bool {
+	if !enabledRole(sc, h) {
+		return false
+	}
 	var name string
 	switch role {
-	case "shot", "output":
+	case "shot":
+		if isVirtual(sc, h) {
+			return true
+		}
+		fallthrough
+	case "output":
 		name = "engine.Camera2D"
 	case "screen":
 		name = "gameui.UIRoot"

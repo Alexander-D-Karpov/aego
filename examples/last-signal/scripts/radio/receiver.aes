@@ -15,6 +15,7 @@ script Receiver {
     @export var Desk NodeRef
     @export var Door NodeRef
     @export var Handle NodeRef
+    @export var Operator NodeRef
     @persist var film int
     @persist var arrived bool
     var waiting int
@@ -64,12 +65,11 @@ script Receiver {
         Desk.Get<Camera2D>().Active = restoringYard || (!useLens && !outside && !arrived)
         Airlock.Get<Camera2D>().Active = useLens
         Door.SetEnabled(useLens && !opened)
-        if !useLens { Handle.SetRotation(0) }
     }
 
     func launch() {
         film = sequence.Prepare(Opening, "east", string(save.GlobalInt("attempt", 0)))
-        if sequence.Bind(film, "Bridge", Airlock) && sequence.Bind(film, "Mira", Handle) && sequence.Bind(film, "HUD", node) {
+        if sequence.Bind(film, "Bridge", Airlock) && sequence.Bind(film, "Handle", Handle) && sequence.Bind(film, "Operator", Operator) && sequence.Bind(film, "HUD", node) {
             sequence.Play(film)
             stageView()
         } else {
@@ -107,13 +107,6 @@ script Receiver {
             }
         }
         p := shot()
-        if p == "play" {
-            if sequence.Clip(film, "Lever") != "" {
-                Handle.SetRotation(sequence.Value(film, "Lever") * 0.0174532925)
-            } else {
-                Handle.SetRotation(0)
-            }
-        }
         if waiting != 0 && p == "request" {
             placement := node.Get<SceneInstance>()
             if placement.State == 3 || placement.State == 4 {

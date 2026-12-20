@@ -198,9 +198,9 @@ func (p *Program) Link(id ids.AssetID, src Source) (*Program, error) {
 				for i := len(path) - 1; i >= 0; i-- {
 					w := path[i]
 					c := w.clip.Window
-					end, _, _ := c.boundary(c.End)
+					end, phase, _ := c.boundary(c.End)
 					// A terminal event belongs to the outgoing clip. Other out points belong to the next clip.
-					if t > math.MaxInt64-w.origin || t+w.origin < c.In || t+w.origin > end || (t+w.origin == end && m.At != q.Duration()) {
+					if t > math.MaxInt64-w.origin || t+w.origin < c.In || t+w.origin > end || (t+w.origin == end && phase == 0 && m.At != q.Duration()) {
 						inside = false
 						break
 					}
@@ -286,7 +286,12 @@ func (p *Program) Link(id ids.AssetID, src Source) (*Program, error) {
 				}
 				first, final := media.Tick(0), media.Tick(0)
 				if w.Loop != 0 {
-					first, final = w.In/w.Loop, last/w.Loop
+					// One output tick can cross several complete iterations after a speed edit.
+					end, phase, _ := w.boundary(w.End)
+					if phase == 0 && end > last {
+						end--
+					}
+					first, final = w.In/w.Loop, end/w.Loop
 				}
 				if final-first >= MaxIterations {
 					return fmt.Errorf("sequence clip %q exceeds loop budget", c.ID)

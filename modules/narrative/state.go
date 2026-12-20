@@ -255,6 +255,7 @@ func (s *Service) Capture(reuse rewind.Key) rewind.Key {
 
 func (s *Service) Restore(key rewind.Key) {
 	k := key.(*checkpoint)
+	s.resetPresentation()
 	s.director, _ = k.director.fork()
 	s.runs, s.tokens, s.sessions = k.runs, k.tokens, k.sessions
 	s.restored()

@@ -59,3 +59,36 @@ func TestDropPresentationLocalKeepsOthers(t *testing.T) {
 		t.Fatalf("destroy dropped the wrong pose: %v %v", p, ok)
 	}
 }
+
+func TestRenderLayerRevealsCurrentPresentation(t *testing.T) {
+	sc := scene.New(scene.NewTypes(schema.NewRegistry()), nil, scene.Options{})
+	parent := sc.Create(sc.Root(), "Parent")
+	child := sc.Create(parent, "Child")
+	sc.SetPosition(child, mathx.V2(2, 0))
+	sc.Flush()
+	rev := sc.Revision()
+	t0 := scene.IdentityTransform()
+	t0.Position.X = 4
+	sc.SetPresentationLocal(parent, t0)
+	p := t0
+	p.Position.X = 9
+	sc.SetRenderLocal(parent, p)
+	key := sc.Capture(nil)
+	if sc.RenderWorld(child)[6] != 11 || sc.World(child)[6] != 2 || sc.Revision() != rev {
+		t.Fatal("pose leaked")
+	}
+	t0.Position.X = 6
+	sc.SetPresentationLocal(parent, t0)
+	if sc.RenderWorld(child)[6] != 11 {
+		t.Fatal("animation displaced overlay")
+	}
+	sc.ClearRenderLayer()
+	if sc.RenderWorld(child)[6] != 8 {
+		t.Fatal("stale fallback")
+	}
+	sc.SetRenderLocal(parent, p)
+	sc.Restore(key)
+	if sc.RenderWorld(child)[6] != 6 {
+		t.Fatal("stale overlay restored")
+	}
+}

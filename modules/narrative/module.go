@@ -8,6 +8,7 @@ import (
 
 	"aego/asset"
 	access "aego/contracts/accessibility"
+	"aego/contracts/cinematic"
 	"aego/contracts/persistence"
 	"aego/contracts/portrait"
 	"aego/contracts/scriptevents"
@@ -20,6 +21,7 @@ import (
 	"aego/format/sequence"
 	"aego/format/uidoc"
 	"aego/scene"
+	"aego/scene/frame"
 	"aego/script/abi"
 	"aego/script/vm"
 )
@@ -51,6 +53,7 @@ func (m *Module) Register(r *module.Registry) error {
 	r.SaveSection(ID, saveSection{})
 	r.SaveSection(sequenceSectionID, sequenceSection{})
 	r.System(engine.SystemDesc{ID: ID + ".step", Phase: engine.PhasePrePhysics, Before: []string{engine.AnchorIntents}, Scope: engine.ScopePlay, System: stepSystem{}})
+	r.System(engine.SystemDesc{ID: ID + ".present", Phase: engine.PhaseRenderPrepare, Before: []string{frame.SystemTransform}, Scope: engine.ScopePlay, Pause: engine.PauseAlways, System: presentSystem{}})
 	if r.Bindings() != nil {
 		installScript(r.ScriptModule(ScriptModule))
 		installSequence(r.ScriptModule("aego/sequence"))
@@ -93,6 +96,7 @@ func (m *Module) AttachWorld(c *module.AttachContext) error {
 	if c.Play && c.World != nil && c.Scene != nil {
 		s := &Service{sc: c.Scene, world: c.World, module: m}
 		c.World.SetService(ServiceID, s)
+		c.World.SetView(cinematic.ServiceID, cinematic.Layer(&s.frame))
 		c.World.SetView(portrait.ServiceID, portrait.Source(s))
 		c.World.SetView(access.DialogueCaptions, access.CaptionSource(s))
 	}
@@ -104,10 +108,12 @@ func (m *Module) DetachWorld(c *module.AttachContext) {
 		if s := Of(c.World); s != nil {
 			s.silence()
 			s.sessions = [4]session{}
+			s.resetPresentation()
 			s.director = director{}
 			s.sc = nil
 			s.world = nil
 		}
+		c.World.RemoveService(cinematic.ServiceID)
 		c.World.RemoveService(access.DialogueCaptions)
 		c.World.RemoveService(portrait.ServiceID)
 		c.World.RemoveService(ServiceID)
@@ -133,6 +139,7 @@ type Service struct {
 	sessions     [4]session
 	voices       [4]performance
 	director     director
+	frame        FilmFrame
 	samples      []sequence.Sample
 }
 

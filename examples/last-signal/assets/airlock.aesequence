@@ -1,6 +1,7 @@
 sequence version=1 {
   duration=564480000 fps=60
-  role id="Mira" {kind="actor"}
+  role id="Handle" {kind="actor"}
+  role id="Operator" {kind="actor"}
   role id="Bridge" {kind="shot"}
   role id="HUD" {kind="screen"}
   track id="Cut" {kind="shot" role="Bridge" property="active"
@@ -8,14 +9,14 @@ sequence version=1 {
     clip id="Archive" {start=176400000 end=388080000}
     clip id="Platform" {start=388080000 end=564480000}
   }
-  track id="Lever" {kind="pose" role="Mira" property="angle"
+  track id="Lever" {kind="pose" role="Handle" property="angle"
     clip id="Press" {start=35280000 end=141120000
       key {at=0 value=0}
       key {at=105840000 value=90}
     }
   }
-  track id="Face" {kind="animClip" role="Mira" property="expression"
-    clip id="Smile" {start=35280000 end=141120000 asset=asset("15d10000000000000000000000000005")}
+  track id="Face" {kind="animClip" role="Operator" property="expression"
+    clip id="Smile" {start=35280000 end=141120000 in=98784000 asset=asset("15d10000000000000000000000000005")}
   }
   track id="Log" {kind="subtitle" role="HUD" property="caption"
     clip id="LogEntry" {start=176400000 end=388080000 text="radio.storm"}

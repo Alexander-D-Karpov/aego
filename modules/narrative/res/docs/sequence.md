@@ -54,3 +54,13 @@ Open `examples/last-signal/assets/airlock.aesequence` and select **Press** in th
 Add a `nested` track, give it a channel and drag another sequence from Assets onto the track. Select the clip and map child roles in **Clip**, for example `Guest=Mira`. Separate pairs with commas. Matching IDs need no entry. Required child roles need required parent roles of the same kind. Bind actors on the parent. A sequence channel itself needs no node.
 
 The path `Intro/Look` selects track `Look` in clip `Intro`. A repeating clip includes the zero-based loop index, as in `Intro/0/Look`. Set the source loop length to the child duration. The parent window controls repetition. Skip stops for unanswered questions and external requests in the child. Stop cancels the whole run. Attempt rewards keep the same receipt across loops of that clip. Each invocation has its own answer. The player accepts eight levels including the root, up to 64 nested questions and 1,024 passes per clip within the total work budget. It rejects cycles, incompatible roles and ambiguous priorities. Changing a linked sequence invalidates a saved playhead.
+
+## Temporary pose and camera tracks
+
+In Last Signal, scrub to 1.25 seconds. **Handle** turns 45° and moves its children. **Operator** plays a separate face animation. At 2 seconds both show the current gameplay pose again. The handle collider stays in place. To change collision, use a confirmed gameplay action.
+
+- Bind an actor to a `pose` track. Key `x`, `y`, `angle` in degrees, `scaleX` or `scaleY`. Coordinates are local to its parent. Use `animClip` for an animation on that actor and its children. Its source offset, speed and loop determine which frame is visible.
+- Use a `property` track for `visible`, `alpha`, `SpriteRenderer.flipX`, `SpriteRenderer.flipY`, one of `SpriteRenderer.tint.r/g/b/a` or `SpriteRenderer.size.x/y`. For a switch, set 0 or 1. Switches change halfway through the fade.
+- For a `shot`, bind a Camera2D or a VirtualCamera2D. Set `active` to 1 to take the camera. Virtual shots follow the camera's output and use fade times to blend from and back to gameplay. Key `x`, `y`, `angle` or `zoom` for framing. Keep zoom positive. The gameplay camera continues following its target during the shot.
+
+Higher priority wins on a shared role and property. Explicit channels take precedence over the animation in that run. A more recent run layers over earlier ones. If you cancel the older run first, the newer shot stays in control. Skipping, rewinding and scrubbing never write the temporary pose into the actor's saved transform.

@@ -77,6 +77,7 @@ type Scene struct {
 	free3         []int32
 	defaultSpace  Space
 	pres          []presEntry
+	overlay       map[NodeHandle]Transform2D
 	render        []mathx.Mat3
 	presDirty     bool
 	presActive    bool
@@ -479,6 +480,7 @@ func (s *Scene) finalizeDestroy(h NodeHandle) {
 	if n.pres > 0 {
 		s.DropPresentationLocal(h)
 	}
+	delete(s.overlay, h)
 	for _, st := range s.storeList {
 		st.dropNode(h)
 	}

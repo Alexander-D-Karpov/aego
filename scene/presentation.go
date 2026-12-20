@@ -47,6 +47,7 @@ func (s *Scene) DropPresentationLocal(h NodeHandle) {
 }
 
 func (s *Scene) ClearPresentation() {
+	s.ClearRenderLayer()
 	if len(s.pres) == 0 {
 		return
 	}
@@ -60,7 +61,7 @@ func (s *Scene) ClearPresentation() {
 }
 
 func (s *Scene) HasPresentation() bool {
-	return len(s.pres) > 0
+	return len(s.pres) > 0 || len(s.overlay) != 0
 }
 
 func (s *Scene) RenderWorld(h NodeHandle) mathx.Mat3 {
@@ -78,13 +79,20 @@ func (s *Scene) RenderWorld(h NodeHandle) mathx.Mat3 {
 	return n.world
 }
 
-func (s *Scene) renderOf(n, p *nodeData, parent3 bool) {
-	if n.space != Space2D || (n.pres == 0 && p.rslot == 0) {
+func (s *Scene) renderOf(h NodeHandle, n, p *nodeData, parent3 bool) {
+	var pose Transform2D
+	var over bool
+	if len(s.overlay) > 0 {
+		pose, over = s.overlay[h]
+	}
+	if n.space != Space2D || (!over && n.pres == 0 && p.rslot == 0) {
 		n.rslot = 0
 		return
 	}
 	local := n.local
-	if n.pres > 0 {
+	if over {
+		local = pose
+	} else if n.pres > 0 {
 		local = s.pres[n.pres-1].local
 	}
 	m := local.Matrix()
@@ -97,4 +105,24 @@ func (s *Scene) renderOf(n, p *nodeData, parent3 bool) {
 	}
 	s.render = append(s.render, m)
 	n.rslot = int32(len(s.render))
+}
+
+// SetRenderLocal layers a frame pose over simulation, interpolation and animation. It is rebuilt after a restore.
+func (s *Scene) SetRenderLocal(h NodeHandle, t Transform2D) {
+	if n, ok := s.node(h); !ok || n.space != Space2D || h == s.root {
+		return
+	}
+	if s.overlay == nil {
+		s.overlay = map[NodeHandle]Transform2D{}
+	}
+	s.overlay[h] = t
+	s.presDirty = true
+}
+
+// ClearRenderLayer exposes the current underlying pose, including changes made while it was covered.
+func (s *Scene) ClearRenderLayer() {
+	if len(s.overlay) > 0 {
+		clear(s.overlay)
+		s.presDirty = true
+	}
 }

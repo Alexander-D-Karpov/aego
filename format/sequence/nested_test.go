@@ -175,3 +175,46 @@ func TestLinkedLimitsAndEdges(t *testing.T) {
 		}
 	}
 }
+
+func TestNestedSignalsCrossSeveralLoopsPerTick(t *testing.T) {
+	id := ids.AssetID{Lo: 25}
+	child, err := Parse([]byte(`sequence version=1 {duration=1 fps=24
+ marker id="a" {at=0 kind="signal" target="open"}
+ marker id="b" {at=1 kind="signal" target="close"}
+ }`), "short")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		num, den uint32
+		want     []string
+	}{
+		{3, 1, []string{"open", "close", "open", "close", "open", "close"}},
+		{5, 2, []string{"open", "close", "open", "close", "open"}},
+		{1, 2, []string{"open"}},
+	} {
+		p, err := Compile(Score{Duration: 1, Rate: media.Rate{Num: 24, Den: 1}, Iterations: 1, Roles: []Role{{ID: "inner", Kind: "sequence"}}, Tracks: []Track{{ID: "sub", Kind: "nested", Role: "inner", Property: "x", Clips: []Clip{{ID: "loop", Asset: id, Window: Window{End: 1, Loop: 1, Speed: media.Rate{Num: test.num, Den: test.den}}}}}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, err = p.Link(ids.AssetID{Lo: 11}, bank{id: child.Binary()})
+		if err != nil {
+			t.Fatal(err)
+		}
+		run, err := p.New(Identity{"ship", "quest", "world", "session"}, 1, fresh())
+		if err != nil {
+			t.Fatal(err)
+		}
+		out, err := run.Advance(1)
+		if err != nil || !out.Finished {
+			t.Fatal(err, out)
+		}
+		var got []string
+		for _, signal := range out.Signals {
+			got = append(got, signal.Target)
+		}
+		if !slices.Equal(got, test.want) {
+			t.Fatal(test, got)
+		}
+	}
+}

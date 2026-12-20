@@ -6,6 +6,7 @@ import (
 
 	"aego/asset"
 	"aego/asset/silhouette"
+	"aego/contracts/cinematic"
 	"aego/contracts/shapes2d"
 	"aego/core/ids"
 	"aego/core/mathx"
@@ -41,6 +42,7 @@ type contourCache struct {
 
 // State is attached as a view service: prepared geometry and GPU-related revisions are never simulation keyframes or gameplay RNG consumers.
 type lightingState struct {
+	film                 cinematic.Layer
 	tileRunner           *frame.Runner
 	tileVisible          func(ids.NodeID) bool
 	tileContour          func(shapes2d.ID, ids.NodeID, []mathx.Vec2, bool) bool
@@ -137,6 +139,7 @@ func (s *lightingState) diagnostic(node ids.NodeID, field, code, message string,
 }
 
 func (s *lightingState) finish() {
+	s.film = nil
 	for key, entry := range s.cache {
 		if entry.seen != s.epoch {
 			delete(s.cache, key)
@@ -183,6 +186,7 @@ func sameLightingPose(a, b mathx.Mat3) bool {
 }
 
 func (s *lightingState) prepare(r *frame.Runner, world *engine.World) {
+	s.film, _ = engine.ServiceOf[cinematic.Layer](world, cinematic.ServiceID)
 	s.epoch++
 	s.input.Reset()
 	clear(s.pending)
@@ -249,6 +253,11 @@ func (s *lightingState) prepare(r *frame.Runner, world *engine.World) {
 		if c.Source == OccluderSpriteAlpha {
 			sr, ok := scene.Get[SpriteRenderer](sc, h)
 			if !ok {
+				return
+			}
+			var local SpriteRenderer
+			sr = s.presented(h, sr, &local)
+			if sr == nil {
 				return
 			}
 			src, ok := sc.Resolver().(interface {

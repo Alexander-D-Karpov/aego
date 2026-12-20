@@ -90,6 +90,7 @@ func (s *Scene) Restore(key rewind.Key) {
 	s.three = append(s.three[:0], k.three...)
 	s.free3 = append(s.free3[:0], k.free3...)
 	s.pres = append(s.pres[:0], k.pres...)
+	clear(s.overlay)
 	s.render = s.render[:0]
 	s.presDirty, s.presActive = true, true
 	s.defaultSpace = k.space

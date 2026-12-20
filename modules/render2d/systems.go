@@ -2,6 +2,7 @@ package render2d
 
 import (
 	"aego/contracts/camera2d"
+	"aego/contracts/cinematic"
 	"aego/core/mathx"
 	"aego/engine"
 	"aego/engine/module"
@@ -25,11 +26,15 @@ func (cameras) Run(ctx *engine.Context) {
 	sc := r.Scene()
 	target, tw, th := r.Target()
 	adj, _ := engine.ServiceOf[camera2d.Adjuster](ctx.World, camera2d.ServiceID)
+	var shots []cinematic.Shot
+	if layer, ok := engine.ServiceOf[cinematic.Layer](ctx.World, cinematic.ServiceID); ok {
+		shots = layer.Shots()
+	}
 	layout, _ := adj.(camera2d.Layout)
 	if layout != nil && layout.LocalViews() {
 		var active uint8
 		scene.Query1[Camera2D](sc).Each(func(h scene.NodeHandle, cam *Camera2D) {
-			if cam.Active && sc.Space(h) == scene.Space2D && !sc.Under3D(h) && sc.EffectiveEnabled(h) {
+			if cameraEnabled(shots, h, cam.Active) && sc.Space(h) == scene.Space2D && !sc.Under3D(h) && sc.EffectiveEnabled(h) {
 				if p := layout.OutputSeat(h); p >= 0 {
 					active |= 1 << p
 				}
@@ -40,7 +45,7 @@ func (cameras) Run(ctx *engine.Context) {
 		layout = nil
 	}
 	scene.Query1[Camera2D](sc).Each(func(h scene.NodeHandle, cam *Camera2D) {
-		if !cam.Active || sc.Space(h) != scene.Space2D || sc.Under3D(h) {
+		if !cameraEnabled(shots, h, cam.Active) || sc.Space(h) != scene.Space2D || sc.Under3D(h) {
 			return
 		}
 		world := sc.RenderWorld(h)
@@ -74,6 +79,12 @@ func (cameras) Run(ctx *engine.Context) {
 		}
 		if adj != nil {
 			v = adj.Adjust(h, v)
+		} else {
+			for _, b := range shots {
+				if b.Node == h {
+					v.Camera.Position, v.Camera.Rotation, v.Camera.Zoom = b.Apply(v.Camera.Position, v.Camera.Rotation, v.Camera.Zoom)
+				}
+			}
 		}
 		r.AddView(v, cam.Order)
 	})
@@ -113,6 +124,11 @@ func collect(r *frame.Runner, b *frame.Bucket, mask uint64, ls *lightingState, c
 	sc, res, st := r.Scene(), r.Resolver(), r.Counters()
 	scene.Query1[SpriteRenderer](sc).Each(func(h scene.NodeHandle, sr *SpriteRenderer) {
 		if sc.Layers(h)&mask == 0 || sc.Space(h) != scene.Space2D || sc.Under3D(h) || r.Hidden(h) {
+			return
+		}
+		var local SpriteRenderer
+		sr = ls.presented(h, sr, &local)
+		if sr == nil {
 			return
 		}
 		region, ok := sr.Sprite.Region(res)

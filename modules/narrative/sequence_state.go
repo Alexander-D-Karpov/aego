@@ -25,6 +25,7 @@ func (sequenceSection) Migrate(_ *aetext.Node, from, to int) error {
 }
 func (sequenceSection) LoadAbsent(w *engine.World) {
 	if s := Of(w); s != nil {
+		s.resetPresentation()
 		s.director = director{token: s.director.token}
 	}
 }
@@ -284,6 +285,7 @@ func (sequenceSection) Load(w *engine.World, in *save.Reader) error {
 	if err != nil {
 		return err
 	}
+	s.resetPresentation()
 	s.director = d
 	return nil
 }

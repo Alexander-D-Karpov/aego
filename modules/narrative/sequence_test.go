@@ -103,7 +103,7 @@ func TestSequenceSaveRetryRewind(t *testing.T) {
 		t.Fatal("accepted missing role")
 	}
 	start := func() int64 {
-		id, err := s.PlaySequence(owner, movie, "gate", "first", []Binding{{Role: "Mira", Target: owner}})
+		id, err := s.PlaySequence(owner, movie, "gate", "first", []Binding{{Role: "Handle", Target: owner}, {Role: "Operator", Target: owner}})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -206,7 +206,7 @@ func TestSequenceSaveRetryRewind(t *testing.T) {
 }
 func TestSequenceSuspendedCommit(t *testing.T) {
 	s, owner, f := movieService(t)
-	id, err := s.PlaySequence(owner, ids.AssetID{Lo: 4}, "gate", "first", []Binding{{Role: "Mira", Target: owner}})
+	id, err := s.PlaySequence(owner, ids.AssetID{Lo: 4}, "gate", "first", []Binding{{Role: "Handle", Target: owner}, {Role: "Operator", Target: owner}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -240,7 +240,7 @@ func TestSequencePrepareOwnership(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.startPrepared(owner, id) == nil || s.bindSequence(owner, id, "foreign", owner) || s.bindSequence(s.sc.Root(), id, "Mira", owner) {
+	if s.startPrepared(owner, id) == nil || s.bindSequence(owner, id, "foreign", owner) || s.bindSequence(s.sc.Root(), id, "Handle", owner) {
 		t.Fatal("invalid preparation")
 	}
 	s.stepSequences(1.0 / 60)
@@ -251,7 +251,7 @@ func TestSequencePrepareOwnership(t *testing.T) {
 		t.Fatal(err)
 	}
 	k := s.Capture(nil)
-	if !s.bindSequence(owner, id, "Mira", owner) {
+	if !s.bindSequence(owner, id, "Operator", owner) || !s.bindSequence(owner, id, "Handle", owner) {
 		t.Fatal("bind")
 	}
 	if err := loadMovie(s, saveMovie(t, s)); err != nil {
@@ -260,7 +260,7 @@ func TestSequencePrepareOwnership(t *testing.T) {
 	if err := s.startPrepared(owner, id); err != nil {
 		t.Fatal(err)
 	}
-	if s.bindSequence(owner, id, "Mira", s.sc.Root()) || !s.ControlSequence(owner, id, 0, "pause", "") {
+	if s.bindSequence(owner, id, "Handle", s.sc.Root()) || !s.ControlSequence(owner, id, 0, "pause", "") {
 		t.Fatal("active owner")
 	}
 	if err := loadMovie(s, saveMovie(t, s)); err != nil {
