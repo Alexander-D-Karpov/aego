@@ -20,9 +20,6 @@ messages version=1 lang=en {
   msg "editor.projectsettings.direct_touch" {
     text="Web touch without virtual gamepad"
   }
-  msg "editor.projectsettings.recording" {
-    text="Allow local game recording"
-  }
   msg "editor.projectsettings.game_title" {
     text="Title"
   }
@@ -70,6 +67,9 @@ messages version=1 lang=en {
   }
   msg "editor.projectsettings.project_aego_changed_while_project" {
     text="project.aego changed while Project Settings has unapplied changes: Apply overwrites it, Revert loads it"
+  }
+  msg "editor.projectsettings.recording" {
+    text="Allow local game recording"
   }
   msg "editor.projectsettings.revert" {
     text="Revert"

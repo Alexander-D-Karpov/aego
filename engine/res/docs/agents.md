@@ -133,3 +133,22 @@ Run `aego ui get assets/console.aeui --project examples/ui-coop --json`. The res
 Send `ui_patch` the file, revision and a JSON string in edits. Each row uses an op of insert, move, set or delete and the element ID. Insert requires a fresh 32-digit hexadecimal ID, parent, kind and position. Express fields as strings in Aego source syntax. Set `dry-run` first. A confirmed batch makes one Undo step. A changed revision requires another read. Save with `ui_save` and the latest revision.
 
 Read translations with `locale_get`. Renaming with `locale_patch` retains the old key as an alias. To compare concurrent edits, pass the previous JSON export in baseline and the new JSON, CSV or PO text in text to `locale_import`. Resolve conflicts before applying. Check the [layout](ref:game-screens) at the target size.
+
+## Rehearse a conversation and check a cut
+
+Run these commands from `examples/last-signal`. MCP uses the same arguments with names like `story_get` and `story_route`. The first route stops at the choice so you can read the localized options, disabled reasons and outgoing edges. A route step uses node and edge IDs. Add an option ID when choosing an answer.
+
+```sh
+aego story get assets/operator.aedialogue --find power --json
+aego story route assets/operator.aedialogue --route '{"language":"ru","catalog":"assets/radio.aeloc","steps":[{"node":"power","edge":"listen"}]}' --json
+aego story route assets/airlock.aesequence --route '{"answers":{"question":"open"},"ready":{"enter":true},"globals":{"coins":"7","rewardCount":"0"},"skipAt":"176400000","expect":{"coins":"12","rewardCount":"1"}}' --json
+aego scene run scenes/main.aescene --frames 18 --shot 16 --clip 12 --media --json
+```
+
+The airlock starts with seven coins. After choosing **open**, check that `Equal` is true and `Unmet` is empty. An accidentally deleted reward can affect both runs equally. `expect` checks the intended result in each run. Pass ticks as decimal strings at 70,560,000 ticks per second and each fact as an Aego literal inside a string. The run uses private copies of the facts. Requests such as `enter` require an explicit ready flag.
+
+Read the `origin`, `dirty` and `revision` returned by `story_get`. Send that revision to `story_patch` with a JSON string in `edits`. For example, `[{"op":"split","id":"Station","at":"70560000","newId":"arrival"}]` cuts the first shot into two parts. Inspect the diff with `dry-run`, then apply once. Use `insert` with a source block and optional parent ID. For `set` supply field and value. A missing ID addresses the root. Use `remove` with a field name to clear it or with just an ID to delete the block. Supply a signed tick delta for `move`. A locked track rejects changes. A stale revision requires a fresh read. One accepted batch gives one Undo in the open document. Save its latest revision with `story_save`. Standalone disk edits write on apply.
+
+Use `story_sheet` with the dialogue, catalog and format. Send its text and both revisions to `story_recordings` with a project audio folder such as `assets/voice`. Review rows in dry-run before applying. A conflicting row blocks the batch. To choose an imported take, use `{"op":"activate","id":"power","language":"en","take":"radio"}`. To move captions on a line, use `shift` with the line ID, an array of cue IDs in `cues` and a tick delta.
+
+`story_video` checks the prepared file and reports its codecs, trim in nanoseconds and total bytes including the index and poster. The final command above needs a graphics context. It saves frame 16 and a silent 640×360 MKV of frames 7–18 in `.aego/cache/runs` and returns mixer levels and queued music. Use the Game View recorder for a clip with sound.

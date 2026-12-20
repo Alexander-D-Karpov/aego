@@ -87,7 +87,7 @@ func sceneCommands() []*Command {
 			{Name: "tx", Type: "string", Doc: "transaction text"}, {Name: "tx-file", Type: "string", Doc: "transaction file"}}, Run: (*Session).sceneApply},
 		{Name: "scene.validate", Doc: "load problems and references to nodes the scene does not have", Args: []Arg{argFile}, Run: (*Session).sceneValidate},
 		{Name: "scene.new", Doc: "create an empty scene", Write: true, Args: []Arg{{Name: "file", Type: "string", Doc: "new scene file, scenes/<name>.aescene", Required: true, Pos: true}}, Run: (*Session).sceneNew},
-		{Name: "scene.run", Doc: "run a scene headless and report the log, the state hash and where the watched nodes went", Args: []Arg{{Name: "file", Type: "string", Doc: "scene file, the main scene by default", Pos: true},
+		{Name: "scene.run", Doc: "Run a scene and report its log, state hash and watched positions. Use --media for mixer state and --clip for a short silent recording.", Args: []Arg{{Name: "file", Type: "string", Doc: "scene file, the main scene by default", Pos: true},
 			{Name: "frames", Type: "integer", Doc: "frames to run, 120 by default"}, {Name: "seed", Type: "integer", Doc: "random seed, 1 by default"},
 			{Name: "ui", Type: "string", Doc: "run tests/ui/<name>.ui.json through the game UI driver with frames as the deadline"},
 			{Name: "watch", Type: "string", Doc: "comma-separated node paths whose world positions the report samples: Player,MovingPlatform"},
@@ -95,7 +95,9 @@ func sceneCommands() []*Command {
 			{Name: "assert", Type: "string", Doc: "checks separated by ;, at a frame or at any frame: @120 Player.transform.position.y < 3; EnemyLeft.Health.hp == 0; exists Ledge; gone Coin; ~= compares numbers within 0.01"},
 			{Name: "camera", Type: "string", Doc: "optional active Camera2D node path or ID for screenshots; only filters render output"},
 			{Name: "shot", Type: "string", Doc: "comma-separated frames to capture, at most 3; the answer has the images, the full frames are under .aego/cache/runs"},
-			{Name: "scale", Type: "integer", Doc: "width the screenshots are scaled to in the answer, 640 by default"}}, Run: (*Session).sceneRun},
+			{Name: "scale", Type: "integer", Doc: "width the screenshots are scaled to in the answer, 640 by default"},
+			{Name: "media", Type: "boolean", Doc: "Report mixer buses and adaptive music queue at the end of the run"},
+			{Name: "clip", Type: "integer", Doc: "Record the final 1 to 180 frames as silent 60 fps MJPEG, up to 640x360 under .aego/cache/runs"}}, Run: (*Session).sceneRun},
 	}
 }
 
@@ -453,6 +455,12 @@ func RunOutput(rep RunReport) *Output {
 		}
 		b.WriteString("\n")
 	}
+	if rep.Clip != nil {
+		fmt.Fprintf(&b, "clip from frame %d (%d frames): %s\n", rep.Clip.First, rep.Clip.Frames, rep.Clip.Path)
+	}
+	if len(rep.Media) != 0 {
+		fmt.Fprintf(&b, "media: %s\n", rep.Media)
+	}
 	for _, s := range rep.Shots {
 		if s.Error != "" {
 			b.WriteString("shot at frame " + strconv.Itoa(s.Frame) + ": " + s.Error + "\n")
@@ -479,7 +487,11 @@ func RunOutput(rep RunReport) *Output {
 
 // RunRequestOf reads the arguments of scene.run that the CLI and the editor share.
 func RunRequestOf(a Args, frames, seed int) (RunRequest, error) {
-	req := RunRequest{UI: a.Str("ui"), Camera: a.Str("camera"), Frames: frames, Seed: uint64(seed), Watch: WatchList(a.Str("watch")), Input: a.Str("input")}
+	clip, err := a.Int("clip", 0)
+	if err != nil || a.Has("clip") && (clip < 1 || clip > 180 || clip > frames) {
+		return RunRequest{}, errors.New("clip requires 1..180 frames within the run")
+	}
+	req := RunRequest{Media: a.Bool("media"), ClipFrames: clip, UI: a.Str("ui"), Camera: a.Str("camera"), Frames: frames, Seed: uint64(seed), Watch: WatchList(a.Str("watch")), Input: a.Str("input")}
 	for _, s := range strings.FieldsFunc(a.Str("assert"), func(r rune) bool { return r == ';' || r == '\n' }) {
 		if s = strings.TrimSpace(s); s != "" {
 			req.Asserts = append(req.Asserts, s)

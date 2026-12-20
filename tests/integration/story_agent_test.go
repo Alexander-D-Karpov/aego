@@ -174,6 +174,9 @@ func TestStoryEditingOnDisk(t *testing.T) {
 	}
 	defer s.Close()
 	type result struct {
+		Bytes, Frames                                   int
+		Video, Audio                                    string
+		Scanned                                         bool
 		Revision, Origin, Source, Text, CatalogRevision string
 		Rows                                            []recording.Change
 		Active                                          []json.RawMessage
@@ -210,11 +213,18 @@ func TestStoryEditingOnDisk(t *testing.T) {
 			t.Fatal(err)
 		}
 		var v result
-		if json.Unmarshal(raw, &v) != nil || op != "create" && (v.Origin != "disk" || v.Revision == "") {
+		if json.Unmarshal(raw, &v) != nil || op != "create" && (v.Origin != "disk" && !(op == "video" && v.Origin == "prepared") || v.Revision == "") {
 			t.Fatalf("invalid result %.280s", raw)
 		}
 		return v
 	}
+	const movie = "assets/archive.en.mkv"
+	probe := run("video", agent.Args{"file": movie, "scan": true}, false)
+	if !probe.Scanned || probe.Video != "MJPEG" || probe.Frames < 2 || probe.Bytes < 1 {
+		t.Fatal(probe)
+	}
+	run("video", agent.Args{"file": movie, "budget": probe.Bytes - 1}, true)
+	run("video", agent.Args{"file": movie, "budget": probe.Bytes}, false)
 	const file = "assets/airlock.aesequence"
 	get := func() result { return run("get", agent.Args{"file": file, "at": "70560000"}, false) }
 	start := get()

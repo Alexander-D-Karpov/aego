@@ -57,3 +57,25 @@ GOOS=js GOARCH=wasm go test -exec="$(go env GOROOT)/lib/wasm/go_js_wasm_exec" ./
 TestAirlockSkipMatrix covers both decisions at 481 positions plus ticks bordering every clip and marker. TestSequenceNestedBindingUnload destroys one character while two requests wait, rejects an old token after loading and checks the surviving request. For the web export use `node tools/websmoke/gameui.mjs WEB_ROOT SCREENSHOT_DIR last-signal`. A server with range support leaves the platform unloaded. Disconnect before skipping, check the balance at 12, reconnect and select Retry. With a complete archive, stay offline. Save and reload on the platform. Check the rail, the reward and the return call.
 
 TestAirlockSkipMatrix проверяет оба решения в 481 позиции и на соседних тиках около всех клипов и маркеров. TestSequenceNestedBindingUnload удаляет одного персонажа во время двух запросов, отклоняет устаревшее подтверждение после загрузки и проверяет оставшийся запрос. Для web используйте `node tools/websmoke/gameui.mjs WEB_ROOT SCREENSHOT_DIR last-signal`. При загрузке пакета частями отключите сеть до пропуска. Должны остаться 12 монет. Восстановите сеть и нажмите кнопку повтора. С полным архивом оставьте сеть отключённой. Сохраните игру и загрузите её на платформе. Проверьте рельс, награду и обратный звонок.
+
+## Recording and story tools / Запись и команды истории
+
+```sh
+go test -count=1 ./format/capture ./format/matroska ./audio/mix ./render/recording
+go test -count=1 -tags aego_gltest -run 'Test(Game|Sequence)RecordingNative' -v ./app/edit
+go test -count=1 -run 'TestStory' -v ./tests/integration
+go test -count=1 -tags aego_gltest -run 'TestStoryAgentTakeAndMix|TestAgentRunScreenshots' -v ./tests/integration
+AEGO_RECORDING_ONLY=1 node tools/websmoke/gameui.mjs "$export" "$evidence" last-signal
+```
+
+**I01–I05.** Capture a game frame with each camera and UI selection. Compare the first and last frame of each movie. The ten-second fixture expects 300 pictures and 480,000 audio frames per channel. Test a fractional rate and a nonzero start separately. Check pause, resume, resize, muted output and a video without an audio track. Repeat the synthetic visibility exercise with an actual tab change.
+
+**I06–I10.** Run the overload, cancellation and device-error cases. Export the airlock with both answers, then omit the answer and check that the destination is untouched. Inspect the file independently with FFprobe and FFmpeg. Compare live memory, duration, missed frames and missing samples at 720p30 against the same input without capture. Keep audio device and graphics backend in the report.
+
+**J04.** In the editor, leave an unsaved change to the incoming call. Replace an answer with a conditional choice. Try a stale edit, then undo and redo once. Save, reopen and compare the revision in the agent, CLI and MCP. Check both the equality of the two airlock endings and the expected reward. Request a frame and a clip before saving. Check that the working edit remains dirty.
+
+**I01–I05.** Снимите игровой кадр с разными камерами и слоями UI. Сравните первый и последний кадр каждого ролика. У десятисекундного образца ожидаются 300 изображений и 480 000 звуковых кадров на канал. Отдельно проверьте дробную частоту и ненулевое начало, паузу, возврат, смену размера, заглушённый звук и видео без аудиодорожки. Повторите автоматическую проверку видимости с реальным переключением вкладки.
+
+**I06–I10.** Проверьте перегрузку, отмену и ошибку устройства. Экспортируйте шлюз с каждым ответом, затем без ответа. В последнем случае целевой файл должен остаться прежним. Откройте запись через FFprobe и FFmpeg. Сравните память, длительность, потери кадров и звука при 720p30 и без записи на одинаковом вводе. Запишите в отчёт аудиоустройство и графический бэкенд.
+
+**J04.** Оставьте в редакторе несохранённое изменение входящего звонка. Замените ответ условным. Передайте старую ревизию, затем отмените правку и повторите её одним действием. Сохраните и откройте снова. Сравните ревизии у агента, в CLI и MCP. Проверьте совпадение двух финалов шлюза и ожидаемую награду. До сохранения запросите кадр и фрагмент видео. Убедитесь, что правка осталась в открытом документе.

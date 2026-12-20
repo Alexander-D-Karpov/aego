@@ -10,8 +10,13 @@ import (
 
 	"aego/app/agent"
 	"aego/app/agentui/backend"
+	"aego/app/edit"
 	"aego/app/edit/agentbridge"
 	"aego/app/run"
+	"aego/core/log"
+	"aego/format/matroska"
+	"aego/project"
+	"bytes"
 )
 
 // shotRun calls scene_run through the bridge, stepping the editor while it waits, and returns the images and the report.
@@ -89,5 +94,71 @@ func TestAgentRunScreenshotsKeepTheSimulation(t *testing.T) {
 	}
 	if !same {
 		t.Fatalf("the screenshot run moved the player otherwise: %v in %d steps, without screenshots %v in %d", shot.Tracks, shot.Counters["gameplay.steps"], plain.Tracks, plain.Counters["gameplay.steps"])
+	}
+}
+
+func TestStoryAgentTakeAndMix(t *testing.T) {
+	root := copyExample(t, "last-signal")
+	p, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := edit.Open(p, edit.Config{Headless: true, NoWatch: true, Logger: log.Nop(), OpenPath: bridgeScene})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	s.Step()
+	cfg := s.AgentConfig()
+	cfg.Run = run.AgentRunner()
+	b, err := agentbridge.Start(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer b.Close()
+	ed := s.App.Context()
+	env := &bridgeEnv{root: root, s: s, ctx: ed, b: b}
+	const file = "assets/operator.aedialogue"
+	doc, err := ed.OpenAsset(assetAt(t, ed, file))
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := readRel(t, ed, file)
+	if err = doc.Binding.ApplySource(doc.Source.Code.Rev(), bytes.Replace([]byte(before), []byte("Incoming"), []byte("Live preview"), 1)); err != nil {
+		t.Fatal(err)
+	}
+	images, rep := shotRun(t, env, map[string]any{"file": bridgeScene, "frames": 18, "shot": "16", "clip": 12, "media": true})
+	if images != 1 || rep.Error != "" || rep.Clip == nil || rep.Clip.First != 7 || rep.Clip.Frames != 12 {
+		t.Fatalf("images %d, clip %+v, error %q", images, rep.Clip, rep.Error)
+	}
+	if readRel(t, ed, file) != before || !doc.Dirty() {
+		t.Fatal("capturing a clip changed the original")
+	}
+	var state struct {
+		Mixer bool
+		Buses []struct{ Name string }
+		Music struct{ Boundary string }
+	}
+	if json.Unmarshal(rep.Media, &state) != nil || !state.Mixer || len(state.Buses) < 6 || state.Buses[0].Name == "" || state.Music.Boundary == "" {
+		t.Fatalf("mixer: %.260s", rep.Media)
+	}
+	f, err := os.Open(filepath.Join(root, rep.Clip.Path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	info, err := f.Stat()
+	if err != nil {
+		t.Fatal(err)
+	}
+	video, err := matroska.Open(f, info.Size())
+	if err != nil || video.Frames() != 12 || video.Duration() != matroska.Second/5 || video.Format().Channels != 0 {
+		t.Fatal(err, rep.Clip)
+	}
+	for _, i := range []int{0, 11} {
+		pic, err := video.Decode(i)
+		if err != nil || pic.Bounds().Dx() != 640 || pic.Bounds().Dy() != 360 {
+			t.Fatal(i, err)
+		}
 	}
 }

@@ -115,6 +115,13 @@ func (b *Bridge) sceneRun(a agent.Args) (*agent.Output, error) {
 		}
 	}
 	rep, err := b.cfg.Run(target, req)
+	if err == nil && tmp != "" && rep.Clip != nil {
+		paths := []agent.Shot{{Path: rep.Clip.Path}}
+		err = keepShots(b.Project().Root, tmp, paths)
+		if err == nil {
+			rep.Clip.Path = paths[0].Path
+		}
+	}
 	if err == nil && tmp != "" && len(rep.Shots) > 0 {
 		err = keepShots(b.Project().Root, tmp, rep.Shots)
 	}

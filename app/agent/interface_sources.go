@@ -13,7 +13,7 @@ import (
 	"aego/scene/mutate"
 )
 
-// InterfaceHost provides snapshots of open game screens and language tables on the editor thread.
+// InterfaceHost provides snapshots of open screens, language tables and narrative documents on the editor thread.
 type InterfaceHost interface {
 	InterfaceSource(rel string) (data []byte, version string, open, dirty bool, err error)
 	ApplyInterface(rel, version string, source []byte) error
@@ -212,6 +212,10 @@ func (c *Command) ResultSchema() map[string]any {
 		fields["Text"] = str
 	case "locale.import":
 		fields["Diff"] = map[string]any{"type": "object"}
+	case "story.video":
+		fields["origin"] = map[string]any{"const": "prepared"}
+		fields["bytes"] = map[string]any{"type": "integer"}
+		fields["video"], fields["audio"] = str, str
 	case "story.get":
 		fields["source"], fields["blocks"], fields["inputs"], fields["active"], fields["keys"] = str, list, map[string]any{"type": "object"}, list, list
 	case "story.sheet", "story.recordings":

@@ -45,8 +45,12 @@ func AgentRunner(mods ...sdk.Module) agent.Runner {
 		if seed == 0 {
 			seed = 1
 		}
+		if r.ClipFrames < 0 || r.ClipFrames > 180 || r.ClipFrames > frames {
+			return agent.RunReport{}, errors.New("clip exceeds run budget")
+		}
+		capture := len(r.Shots) > 0 || r.ClipFrames > 0
 		if r.UI != "" {
-			if r.Input != "" || len(r.Shots)+len(r.Asserts)+len(r.Watch) != 0 || r.Scene != "" || r.Camera != "" {
+			if r.Media || capture || r.Input != "" || len(r.Shots)+len(r.Asserts)+len(r.Watch) != 0 || r.Scene != "" || r.Camera != "" {
 				return agent.RunReport{}, fmt.Errorf("use a standalone UI fixture with a frame budget")
 			}
 			res, err := runNamedUI(p, r.UI, frames, mods...)
@@ -69,14 +73,14 @@ func AgentRunner(mods ...sdk.Module) agent.Runner {
 			return agent.RunReport{}, errors.New("at most " + strconv.Itoa(maxShots) + " screenshots a run")
 		}
 		cfg := Config{Headless: true, FrameTime: defaultDetStep, Seed: seed, ScenePath: r.Scene, Logger: lg, NoProfile: true, SharedIndex: true}
-		if len(r.Shots) > 0 {
+		if capture {
 			cfg.Headless, cfg.Hidden = false, true
 			runtime.LockOSThread()
 			defer runtime.UnlockOSThread()
 		}
 		a, err := Open(p, cfg, mods...)
 		if err != nil {
-			if len(r.Shots) > 0 {
+			if capture {
 				err = fmt.Errorf("%w; screenshots need xvfb-run or a display; run without shot or install xvfb", err)
 			}
 			return agent.RunReport{Log: logLines(buf.String())}, err
@@ -101,7 +105,7 @@ func AgentRunner(mods ...sdk.Module) agent.Runner {
 		}
 		doc := mutate.Wrap(a.Scene, "run", false, mutate.Env{})
 		if r.Camera != "" {
-			if len(r.Shots) == 0 {
+			if !capture {
 				a.Close()
 				return rep, errors.New("camera requires at least one requested shot")
 			}
@@ -130,6 +134,8 @@ func AgentRunner(mods ...sdk.Module) agent.Runner {
 		for _, c := range checks {
 			c.run(doc, 0)
 		}
+		var clip runClip
+		defer clip.abort()
 		for rep.Frames < frames {
 			if feed != nil {
 				if err := feed.frame(rep.Frames); err != nil {
@@ -140,7 +146,8 @@ func AgentRunner(mods ...sdk.Module) agent.Runner {
 			var img *image.RGBA
 			var capErr error
 			shoot := slices.Contains(r.Shots, rep.Frames+1)
-			if shoot {
+			record := rep.Frames >= frames-r.ClipFrames
+			if shoot || record {
 				a.Engine.CaptureFrame(func(got *image.RGBA, e error) { img, capErr = got, e })
 			}
 			if !a.Engine.Step(driver) {
@@ -151,6 +158,16 @@ func AgentRunner(mods ...sdk.Module) agent.Runner {
 				break
 			}
 			rep.Frames++
+			if record {
+				if capErr != nil {
+					a.Close()
+					return rep, capErr
+				}
+				if err := clip.frame(p.Root, img, rep.Frames); err != nil {
+					a.Close()
+					return rep, err
+				}
+			}
 			if shoot {
 				if r.Camera != "" && len(a.Runner.Views()) == 0 {
 					a.Close()
@@ -176,7 +193,19 @@ func AgentRunner(mods ...sdk.Module) agent.Runner {
 		sum, _, _ := WorldHash(a.Engine.MainWorld(), rewind.NewHasher())
 		rep.Hash = hex.EncodeToString(sum[:])
 		rep.Counters = counters(a)
+		if r.Media {
+			rep.Media, err = mediaReport(a)
+		}
 		a.Close()
+		if err != nil {
+			return rep, err
+		}
+		if r.ClipFrames > 0 && rep.Error == "" {
+			rep.Clip, err = clip.finish()
+			if err != nil {
+				return rep, err
+			}
+		}
 		rep.Log = logLines(buf.String())
 		return rep, nil
 	}

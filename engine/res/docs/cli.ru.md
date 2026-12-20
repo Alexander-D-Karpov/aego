@@ -268,7 +268,7 @@ aego examples check --id LOCAL_COPY_ID --approve-origin https://example.org
 | `aego scene remove-node <file> <node> [--dry-run]` | удалить узел вместе с детьми |
 | `aego scene rename <file> <node> <name> [--dry-run]` | переименовать узел |
 | `aego scene reset <file> <node> <path> [--dry-run]` | сбросить поле на значение по умолчанию, часть трансформации — на единичную |
-| `aego scene run [<file>] [--frames v] [--seed v] [--ui v] [--watch v] [--input v] [--assert v] [--camera v] [--shot v] [--scale v]` | запустить сцену без окна и вывести журнал, хеш состояния и где побывали отслеживаемые узлы; `--input` нажимает действия, `--assert` проверяет значения, `--shot` снимает кадры |
+| `aego scene run [<file>] [--frames v] [--seed v] [--ui v] [--watch v] [--input v] [--assert v] [--camera v] [--shot v] [--scale v] [--media] [--clip v]` | запустить сцену без окна и вывести журнал, хеш состояния и где побывали отслеживаемые узлы; `--input` нажимает действия, `--assert` проверяет значения, `--shot` снимает кадры. Добавьте `--media` для данных микшера и `--clip` для немого фрагмента длиной до 180 кадров. |
 | `aego scene set <file> <node> <path> <value> [--dry-run]` | задать поле |
 | `aego scene tree <file> [--node v]` | дерево узлов с ID, компонентами, скриптами и связями с префабами; `--node` — только поддерево узла |
 | `aego scene validate <file>` | проблемы загрузки и ссылки на узлы, которых нет в сцене |
@@ -281,6 +281,14 @@ aego examples check --id LOCAL_COPY_ID --approve-origin https://example.org
 | `aego shader create <file> [--dry-run]` | создаёт переносимый шейдер спрайта через зарегистрированный asset importer |
 | `aego shader schema <shader>` | читает объявленные параметры, типизированные defaults, domain и варианты; проверяет текущий исходник и несохранённые includes |
 | `aego shader validate <shader>` | проверяет текущий исходник общим importer; разделяет schema/reference validation и линковку на GPU |
+| `aego story create <file> [--source v] [--dry-run]` | Создать диалог или монтаж в assets из полного текста документа. |
+| `aego story get <file> [--at v] [--find v]` | Показать ревизию в редакторе или на диске, ID и ключи. Найти блоки и показать активные клипы на заданном тике. |
+| `aego story patch <file> [--revision v] [--edits v] [--dry-run]` | Проверить массив правок JSON для заданной ревизии и применить одной операцией. |
+| `aego story recordings <file> [--revision v] [--catalog v] [--catalogRevision v] [--format v] [--text v] [--folder v] [--dry-run]` | Сопоставить ведомость с импортированным аудио. Проверить конфликты перед применением. |
+| `aego story route <file> [--route v]` | Пройти диалог по ID или сравнить обычный монтаж с пропуском. Маршрут передаётся объектом JSON. |
+| `aego story save <file> [--revision v] [--dry-run]` | Сохранить открытый диалог или монтаж с проверкой ревизии. |
+| `aego story sheet <file> [--catalog v] [--format v]` | Выгрузить ведомость озвучки по текущему диалогу и переводу в csv или json. |
+| `aego story video <file> [--budget v] [--scan]` | Проверить дорожки подготовленного MKV и бюджет в байтах. Для файлов до 16 МиБ можно проверить заголовки всех кадров. |
 | `aego texture apply <file> [--tx v] [--expected v] [--dry-run]` | атомарная типизированная транзакция метаданных текстуры; те же проверки и правила Undo, что в Inspector |
 | `aego texture channel <file> <channel> <asset> [--frame v] [--expected v] [--dry-run]` | назначить исходник или кадр normal/height/emission по стабильному AssetID; неразрешённые ID сохраняются с диагностикой |
 | `aego texture channel-reset <file> <channel> [--frame v] [--expected v] [--dry-run]` | снять явную привязку канала, не удаляя исходные ассеты |

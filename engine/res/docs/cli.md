@@ -269,7 +269,7 @@ These commands read and change scenes, prefabs, data assets and references witho
 | `aego scene remove-node <file> <node> [--dry-run]` | remove a node with its children |
 | `aego scene rename <file> <node> <name> [--dry-run]` | rename a node |
 | `aego scene reset <file> <node> <path> [--dry-run]` | reset a field to its default, a transform part to identity |
-| `aego scene run [<file>] [--frames v] [--seed v] [--ui v] [--watch v] [--input v] [--assert v] [--camera v] [--shot v] [--scale v]` | run a scene headless and report the log, the state hash and where the watched nodes went |
+| `aego scene run [<file>] [--frames v] [--seed v] [--ui v] [--watch v] [--input v] [--assert v] [--camera v] [--shot v] [--scale v] [--media] [--clip v]` | Run a scene and report its log, state hash and watched positions. Use --media for mixer state and --clip for a short silent recording. |
 | `aego scene set <file> <node> <path> <value> [--dry-run]` | set a field |
 | `aego scene tree <file> [--node v]` | node tree with IDs, components, scripts and prefab links |
 | `aego scene validate <file>` | load problems and references to nodes the scene does not have |
@@ -282,6 +282,14 @@ These commands read and change scenes, prefabs, data assets and references witho
 | `aego shader create <file> [--dry-run]` | create a portable sprite shader through the registered asset importer |
 | `aego shader schema <shader>` | declared parameters, typed defaults, domain and allowed variants; checks current source and unsaved includes |
 | `aego shader validate <shader>` | validate current source with the registered importer; reports schema/reference validation independently from GPU linking |
+| `aego story create <file> [--source v] [--dry-run]` | Create a new dialogue or sequence under assets from a complete Aego text source. |
+| `aego story get <file> [--at v] [--find v]` | Read the live or disk story, dirty flag, revision, IDs, fields and translation uses. Sample active clips at an absolute sequence tick. |
+| `aego story patch <file> [--revision v] [--edits v] [--dry-run]` | Edit by stable ID. JSON operations insert, set, remove, move, split, shift cues by delta, or activate a take by language. The whole batch is validated before publication. Use dry-run to preview. |
+| `aego story recordings <file> [--revision v] [--catalog v] [--catalogRevision v] [--format v] [--text v] [--folder v] [--dry-run]` | Review or import a returned recording sheet against indexed audio. Dry-run lists stale rows, conflicts and missing takes. |
+| `aego story route <file> [--route v]` | Rehearse in isolation. Dialogue uses entry, player, globals, parameters, steps, budget, catalog and language. Sequence compares normal playback with Skip using answers, ready, globals, expect and skipAt. |
+| `aego story save <file> [--revision v] [--dry-run]` | Save a live dialogue or sequence at its exact revision. Disk changes are already saved. |
+| `aego story sheet <file> [--catalog v] [--format v]` | Export localized recording assignments with text revisions and stable line IDs. |
+| `aego story video <file> [--budget v] [--scan]` | Check imported Matroska tracks, trim, poster, seek table and storage limits. Optional budget in bytes and full frame-header scan. |
 | `aego texture apply <file> [--tx v] [--expected v] [--dry-run]` | atomic typed texture metadata transaction; same validation and Undo rules as Inspector |
 | `aego texture channel <file> <channel> <asset> [--frame v] [--expected v] [--dry-run]` | assign a normal/height/emission source or frame by stable AssetID; unresolved IDs are retained with diagnostics |
 | `aego texture channel-reset <file> <channel> [--frame v] [--expected v] [--dry-run]` | remove the explicit channel mapping without deleting source assets |

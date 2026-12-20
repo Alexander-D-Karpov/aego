@@ -36,6 +36,7 @@ func storyCommands() []*Command {
 	catalog := arg("catalog", "Project path of the .aeloc table")
 	format := arg("format", "csv or json")
 	commands = append(commands,
+		&Command{Name: "story.video", Doc: "Check imported Matroska tracks, trim, poster, seek table and storage limits. Optional budget in bytes and full frame-header scan.", Args: []Arg{{Name: "file", Type: "string", Required: true, Pos: true, Doc: "Project path of an indexed .mkv"}, {Name: "budget", Type: "integer", Doc: "Maximum combined size of the prepared clip in bytes"}, {Name: "scan", Type: "boolean", Doc: "Read all frame headers for clips up to 16 MiB"}}, Run: (*Session).storyVideo},
 		&Command{Name: "story.sheet", Doc: "Export localized recording assignments with text revisions and stable line IDs.", Args: []Arg{src, catalog, format}, Run: (*Session).storySheet},
 		&Command{Name: "story.recordings", Doc: "Review or import a returned recording sheet against indexed audio. Dry-run lists stale rows, conflicts and missing takes.", Args: []Arg{src, rev, catalog, arg("catalogRevision", "Exact translation revision from story.sheet"), format, arg("text", "Returned recording sheet"), arg("folder", "Indexed project audio folder")}, Write: true, Run: (*Session).storyRecordings})
 	for _, c := range commands {
@@ -44,6 +45,8 @@ func storyCommands() []*Command {
 		switch name {
 		case "story.route":
 			icon = "cue.branch"
+		case "story.video":
+			icon = "file.video"
 		case "story.sheet":
 			icon = "file.export"
 		case "story.recordings":

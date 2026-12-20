@@ -532,6 +532,11 @@ type MusicStatus struct {
 
 func (s *Service) MusicStatus() MusicStatus {
 	s.updateScore()
+	return s.InspectMusic()
+}
+
+// InspectMusic reports the most recently processed queue without advancing it.
+func (s *Service) InspectMusic() MusicStatus {
 	var result MusicStatus
 	if p := s.score; p != nil {
 		result.Message = p.message

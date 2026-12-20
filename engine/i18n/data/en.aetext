@@ -2496,7 +2496,7 @@ messages version=1 lang=en {
     text="reset a field to its default, a transform part to identity"
   }
   msg "cli.agent.scene.run" {
-    text="run a scene headless and report the log, the state hash and where the watched nodes went"
+    text="Run a scene and report its log, state hash and watched positions. Use --media for mixer state and --clip for a short silent recording."
   }
   msg "cli.agent.scene.set" {
     text="set a field"
@@ -2533,6 +2533,30 @@ messages version=1 lang=en {
   }
   msg "cli.agent.shader.validate" {
     text="validate current source with the registered importer; reports schema/reference validation independently from GPU linking"
+  }
+  msg "cli.agent.story.create" {
+    text="Create a new dialogue or sequence under assets from a complete Aego text source."
+  }
+  msg "cli.agent.story.get" {
+    text="Read the live or disk story, dirty flag, revision, IDs, fields and translation uses. Sample active clips at an absolute sequence tick."
+  }
+  msg "cli.agent.story.patch" {
+    text="Edit by stable ID. JSON operations insert, set, remove, move, split, shift cues by delta, or activate a take by language. The whole batch is validated before publication. Use dry-run to preview."
+  }
+  msg "cli.agent.story.recordings" {
+    text="Review or import a returned recording sheet against indexed audio. Dry-run lists stale rows, conflicts and missing takes."
+  }
+  msg "cli.agent.story.route" {
+    text="Rehearse in isolation. Dialogue uses entry, player, globals, parameters, steps, budget, catalog and language. Sequence compares normal playback with Skip using answers, ready, globals, expect and skipAt."
+  }
+  msg "cli.agent.story.save" {
+    text="Save a live dialogue or sequence at its exact revision. Disk changes are already saved."
+  }
+  msg "cli.agent.story.sheet" {
+    text="Export localized recording assignments with text revisions and stable line IDs."
+  }
+  msg "cli.agent.story.video" {
+    text="Check imported Matroska tracks, trim, poster, seek table and storage limits. Optional budget in bytes and full frame-header scan."
   }
   msg "cli.agent.texture.apply" {
     text="atomic typed texture metadata transaction; same validation and Undo rules as Inspector"

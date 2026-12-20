@@ -43,11 +43,13 @@ const (
 )
 
 type RunRequest struct {
-	UI     string `json:"ui,omitempty"`
-	Camera string `json:"camera,omitempty"`
-	Scene  string `json:"scene,omitempty"`
-	Frames int    `json:"frames"`
-	Seed   uint64 `json:"seed"`
+	Media      bool   `json:"media,omitempty"`
+	ClipFrames int    `json:"clipFrames,omitempty"`
+	UI         string `json:"ui,omitempty"`
+	Camera     string `json:"camera,omitempty"`
+	Scene      string `json:"scene,omitempty"`
+	Frames     int    `json:"frames"`
+	Seed       uint64 `json:"seed"`
 	// Watch names nodes whose world positions the report samples through the run.
 	Watch []string `json:"watch,omitempty"`
 	// Input is the actions the run presses: "30 press Jump; 10-60 hold Right; 0-40 axis Move 1".
@@ -88,7 +90,14 @@ type Track struct {
 	Error  string       `json:"error,omitempty"`
 }
 
+type RunClip struct {
+	Path                         string `json:"path"`
+	Width, Height, First, Frames int
+}
+
 type RunReport struct {
+	Media    json.RawMessage   `json:"media,omitempty"`
+	Clip     *RunClip          `json:"clip,omitempty"`
 	UI       json.RawMessage   `json:"ui,omitempty"`
 	Frames   int               `json:"frames"`
 	Hash     string            `json:"hash"`
