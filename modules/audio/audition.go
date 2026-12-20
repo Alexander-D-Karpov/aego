@@ -12,6 +12,7 @@ import (
 	"aego/asset"
 	"aego/audio/codec"
 	"aego/audio/mix"
+	"aego/contracts/cinematic"
 	"aego/core/ids"
 )
 
@@ -71,4 +72,30 @@ func (m *Module) PrepareAudition(ctx context.Context, id ids.AssetID, raw []byte
 		}
 		return m.previewClip(clip, false)
 	}, nil
+}
+
+// PreviewVideo uses the editor's existing exclusive preview voice and decoder lifetime.
+func (m *Module) PreviewVideo(id ids.AssetID, t cinematic.AudioTrack) error {
+	if m == nil || m.mixer == nil {
+		return errNoOutput
+	}
+	if t.Reader == nil || t.Rate < 8000 || t.Rate > 192000 || t.Start < 0 || t.Start >= t.End || t.Channels < 1 || t.Channels > 2 || !(t.Gain >= 0 && t.Gain <= 1) {
+		return codec.ErrLayout
+	}
+	if err := m.StopPreview(); err != nil {
+		return err
+	}
+	st := mix.NewStream(t.Rate, t.Channels, t.Rate/4)
+	cancel := make(chan struct{})
+	codec.Stream(&movieDecoder{track: t}, st, codec.StreamOptions{Chunk: 2048}, cancel)
+	voice := m.mixer.Play(mix.PlayParams{Bus: int(BusUI), Gain: t.Gain, Pitch: 1, Priority: musicPriority, Stream: st})
+	if !voice.Valid() {
+		close(cancel)
+		return errors.New("audio: could not queue video preview")
+	}
+	m.preview, m.previewID, m.previewCancel = voice, id, cancel
+	m.previewGain = t.Gain
+	m.bumpPreviewEpoch()
+	m.previewSession = m.previewEpoch
+	return nil
 }

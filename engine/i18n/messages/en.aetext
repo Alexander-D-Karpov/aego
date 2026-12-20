@@ -9134,6 +9134,66 @@ messages version=1 lang=en {
   msg "editor.vectors.scale" {
     text="Scale {value}"
   }
+  msg "editor.video.changed" {
+    text="The video metadata belongs to another asset."
+  }
+  msg "editor.video.cover" {
+    text="Poster"
+  }
+  msg "editor.video.enlarge" {
+    text="Enlarge the tab to view the video."
+  }
+  msg "editor.video.in" {
+    text="Set In"
+  }
+  msg "editor.video.insert" {
+    text="Insert at playhead"
+  }
+  msg "editor.video.loading" {
+    text="Opening video…"
+  }
+  msg "editor.video.loop" {
+    text="Loop"
+  }
+  msg "editor.video.mute" {
+    text="Mute"
+  }
+  msg "editor.video.need_track" {
+    text="Open a sequence and add an unlocked video track. Use the image element name as its property."
+  }
+  msg "editor.video.out" {
+    text="Set Out"
+  }
+  msg "editor.video.pause" {
+    text="Pause"
+  }
+  msg "editor.video.play" {
+    text="Play"
+  }
+  msg "editor.video.poster" {
+    text="Set poster"
+  }
+  msg "editor.video.profile" {
+    text="Top left · full-range JPEG YCbCr · PTS in ns · desktop and web"
+  }
+  msg "editor.video.range" {
+    text="Select at least one frame between In and Out."
+  }
+  msg "editor.video.retry" {
+    text="Retry"
+  }
+  msg "editor.video.stale" {
+    text="Resolve pending metadata changes before editing the selection."
+  }
+  msg "editor.video.title" {
+    text="Video viewer"
+  }
+  msg "editor.video.track" {
+    text="Video track"
+  }
+  msg "editor.video.unmute" {
+    text="Enable sound"
+  }
   msg "editor.watch.add" {
     text="Add"
   }

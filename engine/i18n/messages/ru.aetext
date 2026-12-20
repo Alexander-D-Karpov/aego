@@ -7162,6 +7162,66 @@ messages version=1 lang=ru {
   msg "editor.vectors.scale" {
     text="Масштаб {value}"
   }
+  msg "editor.video.changed" {
+    text="Метаданные относятся к другому видео."
+  }
+  msg "editor.video.cover" {
+    text="Афиша"
+  }
+  msg "editor.video.enlarge" {
+    text="Увеличьте вкладку для просмотра видео."
+  }
+  msg "editor.video.in" {
+    text="Начало"
+  }
+  msg "editor.video.insert" {
+    text="Вставить под курсором"
+  }
+  msg "editor.video.loading" {
+    text="Открываем видео…"
+  }
+  msg "editor.video.loop" {
+    text="Повтор"
+  }
+  msg "editor.video.mute" {
+    text="Без звука"
+  }
+  msg "editor.video.need_track" {
+    text="Откройте секвенсор и добавьте незаблокированную видеодорожку. В поле свойства укажите имя элемента изображения."
+  }
+  msg "editor.video.out" {
+    text="Конец"
+  }
+  msg "editor.video.pause" {
+    text="Пауза"
+  }
+  msg "editor.video.play" {
+    text="Воспроизвести"
+  }
+  msg "editor.video.poster" {
+    text="Выбрать афишу"
+  }
+  msg "editor.video.profile" {
+    text="Начало слева вверху · JPEG YCbCr, полный диапазон · PTS в нс · ПК и веб"
+  }
+  msg "editor.video.range" {
+    text="Выберите хотя бы один кадр между началом и концом."
+  }
+  msg "editor.video.retry" {
+    text="Повторить"
+  }
+  msg "editor.video.stale" {
+    text="Перед редактированием выделения разрешите конфликт метаданных."
+  }
+  msg "editor.video.title" {
+    text="Просмотр видео"
+  }
+  msg "editor.video.track" {
+    text="Видеодорожка"
+  }
+  msg "editor.video.unmute" {
+    text="Включить звук"
+  }
   msg "editor.watch.add" {
     text="Добавить"
   }

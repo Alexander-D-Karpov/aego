@@ -185,6 +185,10 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `mixer.send` | engine | 16 | Mixer routing, parallel sends | ok |
 | `mixer.snapshot` | engine | 16 | Mixer snapshot controls | ok |
 | `mixer.voice` | engine | 16 | Mixer snapshot for dialogue | ok |
+| `movie.in` | engine | 16 | Video viewer, start of selection | ok |
+| `movie.insert` | engine | 16 | Video viewer, insert into sequence | ok |
+| `movie.out` | engine | 16 | Video viewer, end of selection | ok |
+| `movie.poster` | engine | 16 | Video viewer, choose poster frame | ok |
 | `nav.back` | engine | 16 | Documentation and code: back | ok |
 | `nav.forward` | engine | 16 | Documentation and code: forward | ok |
 | `node.empty` | engine | 16 | Documentation navigation: components group and node reference fields; template engine.empty; template engine.empty3d | ok |

@@ -1,53 +1,18 @@
 package gameui
 
 import (
-	"image"
-
 	"aego/contracts/cinematic"
 	"aego/engine"
 	"aego/format/uidoc"
-	"aego/gpu"
 	"aego/render/texture"
 )
 
 type movieTexture struct {
-	device gpu.Device
-	region texture.Region
-	frame  *image.RGBA
-	used   bool
+	texture.FrameTexture
+	used bool
 }
 
-func (t *movieTexture) close() {
-	if t.device != nil && !t.region.Texture.IsZero() {
-		t.device.DestroyTexture(t.region.Texture)
-	}
-	*t = movieTexture{}
-}
-
-func (t *movieTexture) upload(dev gpu.Device, img *image.RGBA) bool {
-	w, h := img.Rect.Dx(), img.Rect.Dy()
-	if dev == nil || w < 1 || h < 1 || w > 4096 || h > 4096 || img.Stride != w*4 || len(img.Pix) != w*h*4 {
-		return false
-	}
-	if dev != t.device || int(t.region.W) != w || int(t.region.H) != h {
-		t.close()
-	}
-	if t.frame != img {
-		if t.region.Texture.IsZero() {
-			tex, err := dev.CreateTexture(gpu.TextureDesc{Width: w, Height: h, Format: gpu.TexSRGBA8, Data: img.Pix, Label: "gameui.video"})
-			if err != nil {
-				return false
-			}
-			t.device = dev
-			t.region = texture.Whole(tex, w, h)
-		} else if err := dev.UpdateTextureRegion(t.region.Texture, gpu.TextureUpdate{Width: w, Height: h, Data: img.Pix}); err != nil {
-			return false
-		}
-		t.frame = img
-	}
-	t.used = true
-	return true
-}
+func (t *movieTexture) close() { t.Close(); t.used = false }
 
 type movieSurfaces struct {
 	source   cinematic.Pictures
@@ -83,7 +48,7 @@ func (h *Host) imageSource(s *screen, e *uidoc.Element, st *uidoc.Style) (textur
 			var available *movieTexture
 			for i := range h.movies.textures {
 				t := &h.movies.textures[i]
-				if t.frame == img {
+				if t.Frame == img {
 					available = t
 					break
 				}
@@ -91,9 +56,10 @@ func (h *Host) imageSource(s *screen, e *uidoc.Element, st *uidoc.Style) (textur
 					available = t
 				}
 			}
-			if available != nil && available.upload(h.fonts.device, img) {
+			if available != nil && available.Upload(h.fonts.device, img) {
+				available.used = true
 				st.Tint.A *= alpha
-				return available.region, true
+				return available.Region, true
 			}
 		}
 	}
