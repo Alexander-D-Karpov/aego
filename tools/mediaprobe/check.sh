@@ -6,6 +6,9 @@ mkdir -p .cache
 out=$(mktemp -d "$PWD/.cache/media.XXXXXXXX")
 echo "$out"
 go version
+AEGO_RECORDING_PROBE="$out/clock.mkv" go test -count=1 ./format/capture
+python3 -B tools/mediaprobe/verify_capture.py "$out/clock.mkv"
+GOOS=js GOARCH=wasm go test -exec="$(go env GOROOT)/lib/wasm/go_js_wasm_exec" -count=1 ./format/capture
 ffmpeg -version | sed -n '1p'
 ffmpeg -v error -nostdin -threads 1 \
   -f lavfi -i 'testsrc=size=160x90:rate=30:duration=1' \
