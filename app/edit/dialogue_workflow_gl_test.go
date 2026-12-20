@@ -375,7 +375,10 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 		}
 		var heard int
 		audio.Of(pc.World()).EachVoice(func(v audio.VoiceInfo) {
-			if v.Bus == audio.BusVoice {
+			if v.Clip == id && mixer.BusName(int(v.Bus)) != "radio" {
+				t.Fatalf("dialogue bypassed the radio output: %s", mixer.RouteLabel(int(v.Bus)))
+			}
+			if mixer.BusName(int(v.Bus)) == "radio" {
 				if v.Clip != id {
 					t.Fatalf("unexpected language, wanted %s, clip %s", lang, v.Clip.String())
 				}
