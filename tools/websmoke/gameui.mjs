@@ -337,29 +337,32 @@ async function lastSignal(page, canvas, capture) {
     assert.ok(ink(decision,136,246,190,24)>50 && ink(decision,364,246,200,24)>50,"missing final decision");
     await page.evaluate(() => aegoGame.lockstep(true));
     await click(222,258);
+    // Wait against a single lockstep clock. Screenshots and network fetches also consume frames.
+    const origin = await page.evaluate(() => aegoGame.frames());
+    const at = async (ticks, label) => {
+        await page.waitForFunction(f => aegoGame.frames() >= f, origin + ticks - 10, { timeout: 30000 });
+        return capture(label);
+    };
     const releasing = await capture("opening");
     const gate = image => count(image,x(426),y(144),Math.round(64*scale),Math.round(108*scale),
         (r,g,b)=>r<115 && g>174 && b>140);
     assert.ok(ink(releasing,475,341-toolbar/scale,121,30)>45 && gate(releasing)<20,"missing Skip or premature gate");
-    for (let i=0;i<5;i++) await advance(page,25);
-    const unlocked = await capture("unlocked");
+    const beforeMovie = archive.length;
+    if (partial) await page.context().setOffline(false);
+    const unlocked = await at(132,"unlocked");
     assert.ok(gate(unlocked)>1400,"open gate missing from the airlock camera");
     // The controls sit on the safe bottom edge. The rail uses the camera's full viewport.
     const lower = v => v - toolbar / scale;
-    const beforeMovie = archive.length;
-    if (partial) await page.context().setOffline(false);
-    const sun = image => count(image,x(414),y(56),Math.round(62*scale),Math.round(66*scale),
+    const sun = image => count(image,x(414),y(lower(101)),Math.round(62*scale),Math.round(66*scale),
         (r,g,b)=>r>200 && g>119 && r-b>48);
-    const lamps = image => count(image,x(125),y(100),Math.round(452*scale),Math.round(125*scale),
+    // Sample only the station windows. The camera image extends under the toolbar.
+    const lamps = image => count(image,x(125),y(lower(227)),Math.round(452*scale),Math.round(37*scale),
         (r,g,b)=>r>176 && g>112 && r-b>68);
-    await advance(page,25);
-    await advance(page,25);
-    const archiveOn = await capture("archive-on");
+    const archiveOn = await at(205,"archive-on");
     assert.ok(sun(archiveOn)>80 && lamps(archiveOn)>110, "missing station recording or powered relays");
     if (partial) assert.ok(archive.slice(beforeMovie).some(r=>r.status===206),"no movie pages fetched on demand");
     else assert.equal(archive.length,beforeMovie,"full archive downloaded again during playback");
-    for (let i=0;i<4;i++) await advance(page,21);
-    const archiveOff = await capture("archive-off");
+    const archiveOff = await at(292,"archive-off");
     assert.ok(sun(archiveOff)>80 && lamps(archiveOff)<lamps(archiveOn)*0.5,"recording did not show the blackout");
     assert.ok(ink(archiveOff,115,lower(295),470,29)>50,"missing station report");
     if (partial) await page.context().setOffline(true);
