@@ -150,3 +150,13 @@ Select the language, then **Export VTT** or **Export SRT**. Use a new path insid
 - WebVTT supports named cues, plain UTF-8 text and one voice per cue. Use the WEBVTT header and a blank line. Tags other than the voice wrapper, styles and positioning directives are rejected.
 - SRT uses consecutive numbers from 1, a comma before milliseconds and plain text. Keep the adjacent `.srt.ids.json` file with the same numbering. If you reorder cues, update the mapping too.
 - Import replaces the current line’s cues after confirmation. Existing IDs keep their style, region, priority and sound category. A new cue must match a unique string in the selected language. Add missing strings to the translations table first. Resolve ambiguous matches by assigning the ID of the corresponding cue.
+
+## Record a line in two languages
+
+Open the **Recordings** tab of a dialogue with a project translation table. Export CSV or JSON and keep the graph ID, LineID, key, locale and both revisions. The same sentence can belong to several lines. Each gets its own filename. Record the requested clips and import them in **Assets**. Choose **Import…**, enter the sheet path and the folder of imported clips, then inspect the proposed assignments. **Assign** adds the new takes together in one Undo step. Another import preserves previous assignments. If an ID, source text, translation or file has changed, check the status before assigning a replacement.
+
+Choose a take by name to make it active for that language. **Listen** previews its audio, **Audio Editor** opens the clip and **Subtitles** opens its timing alongside the waveform. Select a cue and press **Listen to cue** to play the interval from its first sample up to the end boundary. The editor limits an audition to 60 seconds and 16 MiB of decoded samples. Check wrapping in Play with the intended font, scale and viewport.
+
+The player tries active takes in the project's language fallback order. A language switch changes the displayed text immediately. The current take finishes in its original language. The next line uses the new preference. `dialogue.VoiceLanguage(run)` reports the language that started. An empty string means no recording started. If an accessibility reader is available it can read a complete translated sentence when there is no recording. Loading a save restores the subtitle clock without replaying the sentence. Call `dialogue.RestartVoice(run, token, player)` to replay it explicitly. Subtitles restart with the new take. The response deadline stays the same. Listening again issues no commands or rewards.
+
+In **Last Signal**, answer the call, switch languages during Mira's first line and look at the language next to **Replay**. Press it once to hear the new take.

@@ -9,6 +9,7 @@ import (
 	"aego/asset"
 	"aego/audio/mix"
 	"aego/contracts/persistence"
+	"aego/contracts/voiceover"
 	"aego/core/ids"
 	"aego/engine/module"
 	"aego/schema"
@@ -85,6 +86,7 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 	s := NewService(m, ctx.Scene, ctx.World)
 	ctx.World.SetService(ServiceID, s)
 	ctx.World.SetView(persistence.PortalMusicID, s)
+	ctx.World.SetView(voiceover.ServiceID, voiceover.Player(s))
 	if s.hub != nil {
 		s.hub.Probe(typeSound, s.alive)
 	}
@@ -106,6 +108,7 @@ func (m *Module) DetachWorld(ctx *module.AttachContext) {
 		}
 		ctx.World.RemoveService(ServiceID)
 		ctx.World.RemoveService(persistence.PortalMusicID)
+		ctx.World.RemoveService(voiceover.ServiceID)
 	}
 	ctx.World.RemoveService(MixerID)
 }

@@ -6,6 +6,13 @@ import "aego/core/ids"
 const ServiceID = "localization.media"
 const PreferenceKind = "localization.preference"
 
+// Lines exposes the selected locale chain and complete parameterless phrases to presenters.
+type Lines interface {
+	Language() string
+	LanguageAt(int) string
+	Phrase(key string) (text, language string)
+}
+
 type Media interface {
 	Media(base ids.AssetID) ids.AssetID
 }

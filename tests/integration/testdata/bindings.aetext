@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="7cac4fba68028415189488a5bf4b22cf702f223521884f965445b252a203a32c"
+  abi="b6947075826d848250e29c63229fea83d011c50dd6f6efe89c919e09fa89475b"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -628,6 +628,12 @@ manifest version=6 {
       names=["run", "token", "success"]
       doc="Resolve acknowledges one OnDialogueCommand. Failure follows the error port."
     }
+    func "RestartVoice" {
+      params=["int", "int", "int"]
+      result="bool"
+      names=["run", "token", "player"]
+      doc="RestartVoice stops the current voice and reads this line in the selected language without advancing the dialogue."
+    }
     func "Result" {
       params=["int"]
       result="string"
@@ -699,6 +705,12 @@ manifest version=6 {
       result="bool"
       names=["run", "token", "from", "to"]
       doc="Transfer hands a line or choice to another player, refreshes player facts and issues a new token. A stale token or busy destination leaves the conversation unchanged."
+    }
+    func "VoiceLanguage" {
+      params=["int"]
+      result="string"
+      names=["run"]
+      doc="VoiceLanguage returns the language of the take started for this line, or an empty string when no recording started."
     }
   }
   module "aego/input" {

@@ -63,7 +63,7 @@ func validate(c *module.AssetCheck) []problems.Diagnostic {
 		}
 	}
 	if err == nil {
-		err = checkPortraits(g, c.Data)
+		err = checkPresentationAssets(g, c.Data)
 	}
 	subject := problems.Subject{Asset: c.ID, File: c.Path, Kind: problems.SubjectAsset}
 	if err != nil {
@@ -89,6 +89,7 @@ func (m *Module) AttachWorld(c *module.AttachContext) error {
 func (m *Module) DetachWorld(c *module.AttachContext) {
 	if c.World != nil && c.Play {
 		if s := Of(c.World); s != nil {
+			s.silence()
 			s.sessions = [4]session{}
 			s.sc = nil
 			s.world = nil
@@ -115,6 +116,7 @@ type Service struct {
 	module       *Module
 	runs, tokens int64
 	sessions     [4]session
+	voices       [4]performance
 }
 
 func Of(w *engine.World) *Service {
@@ -188,6 +190,7 @@ func (s *Service) StartWith(owner scene.NodeHandle, id ids.AssetID, entry string
 	}
 	s.runs++
 	s.tokens++
+	s.stopVoice(player)
 	*x = session{owner: owner, asset: id, graph: graph, run: r, token: s.tokens, notify: true, revision: s.factRevision()}
 	return s.runs, nil
 }
@@ -225,6 +228,11 @@ func (s *Service) Transfer(owner scene.NodeHandle, id, token int64, from, to int
 		return false
 	}
 	s.tokens++
+	s.stopVoice(to)
+	s.voices[to], s.voices[from] = s.voices[from], performance{}
+	if s.voices[to].token != 0 {
+		s.voices[to].token = s.tokens
+	}
 	*next = *x
 	next.run, next.token, next.notify, next.revision = run, s.tokens, true, s.factRevision()
 	*x = session{}
@@ -267,6 +275,7 @@ func (s *Service) input(x *session, token, player int64, op string, arg string, 
 		return false
 	}
 	s.tokens++
+	s.stopVoice(t.Player)
 	x.token = s.tokens
 	x.lineTicks = 0
 	x.revision = s.factRevision()
@@ -290,10 +299,15 @@ func (s *Service) publish() {
 			continue
 		}
 		if !s.sc.IsAlive(x.owner) {
+			s.stopVoice(i)
 			*x = session{}
 			continue
 		}
 		if !s.sc.EffectiveEnabled(x.owner) {
+			if s.voices[i].token != 0 {
+				s.stopVoice(i)
+				s.voices[i].token = x.token
+			}
 			continue
 		}
 		if x.run.Phase() == dialogue.Choice && s.tokens < math.MaxInt64 {
@@ -317,9 +331,11 @@ func (s *Service) publish() {
 			if err != nil || x.run.Ticket() != ticket {
 				s.tokens++
 				x.token = s.tokens
+				x.lineTicks = 0
 				x.notify = true
 			}
 		}
+		s.present(i)
 		if !x.notify {
 			continue
 		}

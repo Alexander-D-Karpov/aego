@@ -23,6 +23,7 @@ func (saveSection) Migrate(_ *aetext.Node, from, to int) error {
 }
 func (saveSection) LoadAbsent(w *engine.World) {
 	if s := Of(w); s != nil {
+		s.silence()
 		s.sessions = [4]session{}
 		s.runs = 0
 	}
@@ -212,6 +213,7 @@ func (sec saveSection) Load(w *engine.World, in *save.Reader) error {
 		return err
 	}
 	s.sessions = next
+	s.restored()
 	s.runs = in.Int("runs", 0)
 	s.tokens = max(s.tokens, in.Int("tokens", 0)) + 4
 	return nil
@@ -245,6 +247,7 @@ func (s *Service) Capture(reuse rewind.Key) rewind.Key {
 func (s *Service) Restore(key rewind.Key) {
 	k := key.(*checkpoint)
 	s.runs, s.tokens, s.sessions = k.runs, k.tokens, k.sessions
+	s.restored()
 	for i := range s.sessions {
 		x := &s.sessions[i]
 		if x.run != nil {

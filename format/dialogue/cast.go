@@ -180,6 +180,7 @@ func (g *Graph) Dependencies() []ids.AssetID {
 			out = append(out, p.Animation)
 		}
 	}
+	g.EachTake(func(_ string, take Take) { out = append(out, take.Clip) })
 	slices.SortFunc(out, compareID)
 	return slices.Compact(out)
 }

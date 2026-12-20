@@ -4,7 +4,9 @@ import (
 	"math"
 
 	access "aego/contracts/accessibility"
+	"aego/contracts/localization"
 	"aego/core/mediatime"
+	"aego/engine"
 	"aego/format/dialogue"
 )
 
@@ -35,7 +37,8 @@ func (s *Service) CurrentCaption(player int, top bool) (access.Caption, bool) {
 		return out, false
 	}
 	// The engine stores FixedDelta as float64. Convert the absolute boundary once, never add rounded periods.
-	tick := math.Round(float64(x.lineTicks) * s.world.Time.FixedDelta() * float64(mediatime.Second))
+	p := s.voices[player]
+	tick := math.Round(float64(x.lineTicks-p.captionStart) * s.world.Time.FixedDelta() * float64(mediatime.Second))
 	if !(tick >= 0 && tick < 1<<63) {
 		return out, false
 	}
@@ -43,6 +46,14 @@ func (s *Service) CurrentCaption(player int, top bool) (access.Caption, bool) {
 	cue, ok := x.graph.Captions(line.LineID).At(mediatime.Tick(tick), top)
 	if !ok {
 		return out, false
+	}
+	if cue.Clip != "" && p.take.ID != "" && p.take.ID != cue.Clip {
+		return out, false
+	}
+	if !cue.Sound && p.textLanguage != "" {
+		if tr, ok := engine.ServiceOf[localization.Lines](s.world, localization.ServiceID); ok && tr.Language() != p.textLanguage {
+			cue.Key = line.TextKey
+		}
 	}
 	speaker := cue.Speaker
 	if speaker == "" && !cue.Sound {

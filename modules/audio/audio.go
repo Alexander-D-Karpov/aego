@@ -10,6 +10,7 @@ import (
 	_ "aego/audio/codec/wav"
 	"aego/audio/mix"
 	"aego/audio/pump"
+	"aego/contracts/voiceover"
 	"aego/core/ids"
 	"aego/core/log"
 	"aego/data"
@@ -270,6 +271,7 @@ func (m *Module) Init(ctx *module.InitContext) error {
 		return nil
 	}
 	ctx.Engine.SetService(MixerID, m)
+	ctx.Engine.SetService(voiceover.PreviewID, m)
 	m.eng = ctx.Engine
 	lg := ctx.Log
 	if lg == nil {

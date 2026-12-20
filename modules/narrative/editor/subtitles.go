@@ -140,11 +140,11 @@ func (v *graphView) editTitle(c captions.Cue) {
 		region = "bottom"
 	}
 	v.ed.Ask(context.Question{Title: i18n.Tr("editor.dialogue.edit_cue", "Edit subtitle"), Buttons: applyButtons(),
-		Fields:  []string{i18n.Tr("editor.dialogue.cue_key", "Translation key"), i18n.Tr("editor.dialogue.name_key", "Display name key"), i18n.Tr("editor.dialogue.category", "Category"), i18n.Tr("editor.dialogue.region", "Region"), i18n.Tr("editor.dialogue.alignment", "Alignment"), i18n.Tr("editor.dialogue.priority", "Priority")},
-		Values:  []string{c.Key, c.Speaker, kind, region, align, strconv.Itoa(c.Priority)},
-		Choices: [][]string{nil, nil, kinds, {"bottom", "top"}, {def, "start", "center", "end"}, nil},
+		Fields:  []string{i18n.Tr("editor.dialogue.cue_key", "Translation key"), i18n.Tr("editor.dialogue.name_key", "Display name key"), i18n.Tr("editor.dialogue.category", "Category"), i18n.Tr("editor.dialogue.region", "Region"), i18n.Tr("editor.dialogue.alignment", "Alignment"), i18n.Tr("editor.dialogue.priority", "Priority"), i18n.Tr("editor.dialogue.link_take", "Take ID")},
+		Values:  []string{c.Key, c.Speaker, kind, region, align, strconv.Itoa(c.Priority), c.Clip},
+		Choices: [][]string{nil, nil, kinds, {"bottom", "top"}, {def, "start", "center", "end"}, nil, nil},
 		Submit: func(fields []string) {
-			if len(fields) != 6 || v.titles.line != line {
+			if len(fields) != 7 || v.titles.line != line {
 				return
 			}
 			p, err := strconv.ParseInt(fields[5], 10, 16)
@@ -153,6 +153,7 @@ func (v *graphView) editTitle(c captions.Cue) {
 				return
 			}
 			c.Key, c.Speaker, c.Sound, c.Region, c.Style, c.Priority = strings.TrimSpace(fields[0]), strings.TrimSpace(fields[1]), fields[2] == kinds[1], fields[3], fields[4], int(p)
+			c.Clip = strings.TrimSpace(fields[6])
 			if c.Style == def {
 				c.Style = ""
 			}

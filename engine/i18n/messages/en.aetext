@@ -3431,6 +3431,9 @@ messages version=1 lang=en {
   msg "editor.dialogue.add_sprite" {
     text="Import a portrait image in Assets first."
   }
+  msg "editor.dialogue.add_take" {
+    text="New take"
+  }
   msg "editor.dialogue.add_test" {
     text="Add condition"
   }
@@ -3461,8 +3464,17 @@ messages version=1 lang=en {
   msg "editor.dialogue.arrange" {
     text="Arrange"
   }
+  msg "editor.dialogue.assign" {
+    text="Assign"
+  }
+  msg "editor.dialogue.audio_folder" {
+    text="Imported audio folder"
+  }
   msg "editor.dialogue.back" {
     text="Previous step"
+  }
+  msg "editor.dialogue.bad_range" {
+    text="Choose a nonempty interval inside the clip."
   }
   msg "editor.dialogue.branch" {
     text="Branch"
@@ -3472,6 +3484,9 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.category" {
     text="Category"
+  }
+  msg "editor.dialogue.changed" {
+    text="Outdated"
   }
   msg "editor.dialogue.check" {
     text="Check"
@@ -3512,8 +3527,14 @@ messages version=1 lang=en {
   msg "editor.dialogue.copy" {
     text="Copy"
   }
+  msg "editor.dialogue.cps" {
+    text="Characters/s"
+  }
   msg "editor.dialogue.cue_key" {
     text="Translation key"
+  }
+  msg "editor.dialogue.cue_too_long" {
+    text="The selected cue extends past the recording."
   }
   msg "editor.dialogue.defaults" {
     text="Reset test values"
@@ -3532,6 +3553,9 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.discard" {
     text="Discard"
+  }
+  msg "editor.dialogue.draft_text" {
+    text="Draft"
   }
   msg "editor.dialogue.duplicate" {
     text="Duplicate"
@@ -3581,8 +3605,14 @@ messages version=1 lang=en {
   msg "editor.dialogue.external" {
     text="Target for external edges"
   }
+  msg "editor.dialogue.extra_file" {
+    text="Extra file"
+  }
   msg "editor.dialogue.facing" {
     text="Orientation"
+  }
+  msg "editor.dialogue.filter_takes" {
+    text="Line, role, text, status"
   }
   msg "editor.dialogue.find" {
     text="Find"
@@ -3605,11 +3635,20 @@ messages version=1 lang=en {
   msg "editor.dialogue.from" {
     text="Start here"
   }
+  msg "editor.dialogue.fuzzy_text" {
+    text="Check translation"
+  }
   msg "editor.dialogue.gated" {
     text="Conditional dialogue"
   }
   msg "editor.dialogue.greeting" {
     text="Single line"
+  }
+  msg "editor.dialogue.hear_cue" {
+    text="Listen to cue"
+  }
+  msg "editor.dialogue.hear_line" {
+    text="Listen"
   }
   msg "editor.dialogue.image" {
     text="Open image"
@@ -3644,6 +3683,9 @@ messages version=1 lang=en {
   msg "editor.dialogue.jump" {
     text="Jump"
   }
+  msg "editor.dialogue.keep_take" {
+    text="Keep assigned clip"
+  }
   msg "editor.dialogue.keys" {
     text="Arrows select · F fit · / find · L lines · Space fold · D duplicate · G frame"
   }
@@ -3656,11 +3698,17 @@ messages version=1 lang=en {
   msg "editor.dialogue.lines" {
     text="Lines"
   }
+  msg "editor.dialogue.link_take" {
+    text="Take ID"
+  }
   msg "editor.dialogue.literal" {
     text="Constant"
   }
   msg "editor.dialogue.live" {
     text="Live game · read only"
+  }
+  msg "editor.dialogue.load_sheet" {
+    text="Review recording assignments"
   }
   msg "editor.dialogue.lookup_port" {
     text="Find node at port · P"
@@ -3673,6 +3721,15 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.missing" {
     text="Untried edges"
+  }
+  msg "editor.dialogue.missing_audio" {
+    text="Missing"
+  }
+  msg "editor.dialogue.missing_take" {
+    text="The active recording is missing or invalid."
+  }
+  msg "editor.dialogue.missing_text" {
+    text="Translation missing"
   }
   msg "editor.dialogue.mock" {
     text="Choose a simulated outcome"
@@ -3713,11 +3770,17 @@ messages version=1 lang=en {
   msg "editor.dialogue.next_node" {
     text="Node →"
   }
+  msg "editor.dialogue.no_audio" {
+    text="Audio preview is unavailable."
+  }
   msg "editor.dialogue.no_case" {
     text="No unused case value available"
   }
   msg "editor.dialogue.no_catalog" {
     text="Create a translation catalog in Assets first."
+  }
+  msg "editor.dialogue.no_cues" {
+    text="No subtitles"
   }
   msg "editor.dialogue.no_link" {
     text="Do not link"
@@ -3743,11 +3806,17 @@ messages version=1 lang=en {
   msg "editor.dialogue.once" {
     text="Once per conversation"
   }
+  msg "editor.dialogue.open_audio" {
+    text="Audio Editor"
+  }
   msg "editor.dialogue.open_key" {
     text="Translation"
   }
   msg "editor.dialogue.original" {
     text="Original"
+  }
+  msg "editor.dialogue.orphan" {
+    text="Unknown line"
   }
   msg "editor.dialogue.other_build" {
     text="The game uses a different revision"
@@ -3782,6 +3851,15 @@ messages version=1 lang=en {
   msg "editor.dialogue.priority" {
     text="Priority"
   }
+  msg "editor.dialogue.ready_text" {
+    text="Ready"
+  }
+  msg "editor.dialogue.recorded" {
+    text="Recorded"
+  }
+  msg "editor.dialogue.recordings" {
+    text="Recordings"
+  }
   msg "editor.dialogue.region" {
     text="Region"
   }
@@ -3806,14 +3884,29 @@ messages version=1 lang=en {
   msg "editor.dialogue.return" {
     text="Return"
   }
+  msg "editor.dialogue.review" {
+    text="Import…"
+  }
+  msg "editor.dialogue.review_audio" {
+    text="Review"
+  }
   msg "editor.dialogue.role" {
     text="Speaker"
   }
   msg "editor.dialogue.rolled" {
     text="Failed step rolled back"
   }
+  msg "editor.dialogue.safe_area" {
+    text="Check safe area in Play"
+  }
+  msg "editor.dialogue.same_take" {
+    text="Unchanged"
+  }
   msg "editor.dialogue.sandbox" {
     text="Private test · no game writes"
+  }
+  msg "editor.dialogue.save_sheet" {
+    text="Export recording sheet"
   }
   msg "editor.dialogue.select_group" {
     text="Select group"
@@ -3851,11 +3944,17 @@ messages version=1 lang=en {
   msg "editor.dialogue.stepout" {
     text="Step out of call"
   }
+  msg "editor.dialogue.stop_audio" {
+    text="Stop audio"
+  }
   msg "editor.dialogue.stop_cond" {
     text="Break on conditions"
   }
   msg "editor.dialogue.stop_node" {
     text="Break at"
+  }
+  msg "editor.dialogue.stop_pending" {
+    text="Stopping the previous preview. Try again when it finishes."
   }
   msg "editor.dialogue.switch" {
     text="Switch"
@@ -3884,11 +3983,17 @@ messages version=1 lang=en {
   msg "editor.dialogue.to_mark" {
     text="Go to mark"
   }
+  msg "editor.dialogue.too_many_lines" {
+    text="Over three lines"
+  }
   msg "editor.dialogue.trace" {
     text="Step through nodes"
   }
   msg "editor.dialogue.trace_limit" {
     text="Trace limit reached"
+  }
+  msg "editor.dialogue.two_takes" {
+    text="Duplicate assignment"
   }
   msg "editor.dialogue.ungroup" {
     text="Ungroup"

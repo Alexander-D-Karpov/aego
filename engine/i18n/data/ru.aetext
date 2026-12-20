@@ -458,6 +458,9 @@ messages version=1 lang=ru {
   msg "api.aego/dialogue.Resolve" {
     text="Подтверждает одну команду OnDialogueCommand. При неудаче диалог продолжится по ветке ошибки."
   }
+  msg "api.aego/dialogue.RestartVoice" {
+    text="RestartVoice останавливает текущий голос и читает реплику на выбранном языке, сохраняя место в диалоге."
+  }
   msg "api.aego/dialogue.Result" {
     text="Возвращает результат завершённого разговора или пустую строку."
   }
@@ -493,6 +496,9 @@ messages version=1 lang=ru {
   }
   msg "api.aego/dialogue.Transfer" {
     text="Transfer передаёт реплику или вопрос другому игроку, обновляет личные факты и выдаёт новый токен. Если токен устарел или игрок занят, разговор остаётся у прежнего игрока."
+  }
+  msg "api.aego/dialogue.VoiceLanguage" {
+    text="VoiceLanguage возвращает язык запущенного дубля или пустую строку, если запись не воспроизводилась."
   }
   msg "api.aego/input.ActiveDevice" {
     text="Возвращает устройство, которым игрок 0 пользовался последним: -1 — никакое, 0 — клавиатура и мышь, от 1 до 4 — геймпад."

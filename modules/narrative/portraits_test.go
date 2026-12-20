@@ -27,7 +27,7 @@ func TestValidatePortraitKinds(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err = checkPortraits(d.Graph(), nil); (err == nil) != tc.ok {
+		if err = checkPresentationAssets(d.Graph(), nil); (err == nil) != tc.ok {
 			t.Error(tc, err)
 		}
 	}

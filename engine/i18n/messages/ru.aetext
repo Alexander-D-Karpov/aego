@@ -474,6 +474,111 @@ messages version=1 lang=ru {
   msg "editor.dialogue.replace_titles" {
     text="Заменить все субтитры реплики? Для совпадающих ID сохранятся стиль и область."
   }
+  msg "editor.dialogue.bad_range" {
+    text="Выберите непустой интервал внутри записи."
+  }
+  msg "editor.dialogue.cue_too_long" {
+    text="Выбранный субтитр выходит за пределы записи."
+  }
+  msg "editor.dialogue.hear_cue" {
+    text="Слушать фрагмент"
+  }
+  msg "editor.dialogue.hear_line" {
+    text="Слушать"
+  }
+  msg "editor.dialogue.missing_take" {
+    text="Активная запись отсутствует или повреждена."
+  }
+  msg "editor.dialogue.no_audio" {
+    text="Прослушивание недоступно."
+  }
+  msg "editor.dialogue.open_audio" {
+    text="Аудиоредактор"
+  }
+  msg "editor.dialogue.stop_audio" {
+    text="Остановить звук"
+  }
+  msg "editor.dialogue.stop_pending" {
+    text="Предыдущее воспроизведение останавливается. Попробуйте ещё раз после остановки."
+  }
+  msg "editor.dialogue.add_take" {
+    text="Новый дубль"
+  }
+  msg "editor.dialogue.assign" {
+    text="Назначить"
+  }
+  msg "editor.dialogue.audio_folder" {
+    text="Папка импортированных записей"
+  }
+  msg "editor.dialogue.changed" {
+    text="Устарело"
+  }
+  msg "editor.dialogue.draft_text" {
+    text="Черновик"
+  }
+  msg "editor.dialogue.extra_file" {
+    text="Лишний файл"
+  }
+  msg "editor.dialogue.filter_takes" {
+    text="Реплика, роль, текст, статус"
+  }
+  msg "editor.dialogue.fuzzy_text" {
+    text="Проверить перевод"
+  }
+  msg "editor.dialogue.keep_take" {
+    text="Сохранить назначенную запись"
+  }
+  msg "editor.dialogue.load_sheet" {
+    text="Проверка привязок озвучки"
+  }
+  msg "editor.dialogue.missing_audio" {
+    text="Отсутствует"
+  }
+  msg "editor.dialogue.orphan" {
+    text="Неизвестная реплика"
+  }
+  msg "editor.dialogue.ready_text" {
+    text="Готово"
+  }
+  msg "editor.dialogue.recorded" {
+    text="Записано"
+  }
+  msg "editor.dialogue.recordings" {
+    text="Озвучка"
+  }
+  msg "editor.dialogue.review" {
+    text="Импорт…"
+  }
+  msg "editor.dialogue.review_audio" {
+    text="На проверку"
+  }
+  msg "editor.dialogue.same_take" {
+    text="Без изменений"
+  }
+  msg "editor.dialogue.save_sheet" {
+    text="Экспорт ведомости реплик"
+  }
+  msg "editor.dialogue.two_takes" {
+    text="Дублирующая привязка"
+  }
+  msg "editor.dialogue.cps" {
+    text="Символов/с"
+  }
+  msg "editor.dialogue.link_take" {
+    text="ID дубля"
+  }
+  msg "editor.dialogue.missing_text" {
+    text="Нет перевода"
+  }
+  msg "editor.dialogue.no_cues" {
+    text="Нет субтитров"
+  }
+  msg "editor.dialogue.safe_area" {
+    text="Проверьте безопасную область в игре"
+  }
+  msg "editor.dialogue.too_many_lines" {
+    text="Более трёх строк"
+  }
   msg "editor.dialogue.action" {
     text="Команда"
   }

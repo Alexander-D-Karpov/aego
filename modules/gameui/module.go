@@ -168,6 +168,7 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 	h.setupAccess()
 	ctx.World.SetService(ServiceID, h)
 	ctx.World.SetView(inputactions.RouterID, inputactions.Router(h))
+	ctx.World.SetView(access.LineService, access.LineReader(h))
 	return nil
 }
 
@@ -179,6 +180,7 @@ func (m *Module) DetachWorld(ctx *module.AttachContext) {
 		h.close()
 	}
 	ctx.World.RemoveService(inputactions.RouterID)
+	ctx.World.RemoveService(access.LineService)
 	ctx.World.RemoveService(localization.ServiceID)
 	ctx.World.RemoveService(i18n.GameService)
 	ctx.World.RemoveService(ServiceID)

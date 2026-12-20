@@ -26,6 +26,8 @@ type card struct {
 }
 
 type graphView struct {
+	booth          recordingView
+	audio          *audition
 	titles         subtitleEdit
 	layout         graphLayout
 	picker         portPicker
@@ -345,6 +347,10 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 		}
 		v.titles = subtitleEdit{}
 	}
+	if v.booth.open && !v.doc.Source.ReadOnly && !v.ed.Docs.InPlay() {
+		v.drawRecordings(ui, area)
+		return
+	}
 	row := ui.Theme.RowHeight
 	if area.W < 140 || area.H < row*3 {
 		return
@@ -370,6 +376,15 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 		head.W = 108
 		if widgets.ButtonRect(ui, ui.ID("titles"), head, i18n.Tr("editor.dialogue.titles", "Subtitles")) {
 			v.openTitles(selected.id)
+			return
+		}
+	}
+	if !narrow && !v.runner && !v.doc.Source.ReadOnly && !v.ed.Docs.InPlay() {
+		head.X += head.W + 4
+		head.W = 105
+		if widgets.ButtonRect(ui, ui.ID("booth"), head, i18n.Tr("editor.dialogue.recordings", "Recordings")) {
+			v.booth = recordingView{open: true}
+			v.editErr = nil
 			return
 		}
 	}

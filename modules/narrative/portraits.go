@@ -7,7 +7,7 @@ import (
 	"fmt"
 )
 
-func checkPortraits(g *dialogue.Graph, data any) error {
+func checkPresentationAssets(g *dialogue.Graph, data any) error {
 	var idx *asset.Index
 	if src, ok := data.(interface{ Index() *asset.Index }); ok {
 		idx = src.Index()
@@ -31,5 +31,11 @@ func checkPortraits(g *dialogue.Graph, data any) error {
 			return fmt.Errorf("missing or invalid portrait animation %s", p.Animation.String())
 		}
 	}
-	return nil
+	var missing error
+	g.EachTake(func(line string, take dialogue.Take) {
+		if missing == nil && kind(take.Clip) != asset.ArtAudio {
+			missing = fmt.Errorf("line %q, %s take %q: missing or invalid audio clip %s", line, take.Language, take.ID, take.Clip.String())
+		}
+	})
+	return missing
 }

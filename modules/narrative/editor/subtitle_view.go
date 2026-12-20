@@ -50,12 +50,15 @@ func (v *graphView) drawTitles(ui *core.Context, area mathx.Rect) {
 		v.editErr = nil
 		return
 	}
-	s.advance(ui.Time, end)
+
 	play := i18n.Tr("editor.dialogue.preview_cues", "Preview")
 	if s.playing {
 		play = i18n.Tr("editor.dialogue.pause", "Pause")
 	}
 	if button("play", play, 1, 4) {
+		if v.audio != nil && v.audio.view == v {
+			v.audio.stop()
+		}
 		if s.at >= end {
 			s.at = 0
 		}
@@ -72,6 +75,9 @@ func (v *graphView) drawTitles(ui *core.Context, area mathx.Rect) {
 	s.language = min(s.language, len(languages)-1)
 	widgets.Combo(ui, ui.ID("titles.language"), cell(r, 2, 4), &s.language, languages, false)
 	lang := languages[s.language]
+	take := v.audioTrack(lang)
+	end = max(end, take.length)
+	s.advance(ui.Time, end)
 	widgets.Combo(ui, ui.ID("titles.grid"), cell(r, 3, 4), &s.grid, []string{"ms", "24 fps", "25 fps", "23.976 fps", "29.97 fps", "60 fps", "44100 Hz", "48000 Hz"}, false)
 	r = col.row()
 	if button("before", "−1", 0, 6) {
@@ -90,7 +96,7 @@ func (v *graphView) drawTitles(ui *core.Context, area mathx.Rect) {
 	timer := cell(r, 4, 6)
 	timer.W = 2*timer.W + 4
 	ui.TextIn(timer, widgets.Elide(ui, fmt.Sprintf("%s   ·   %d", stamp(s.at), units), timer.W), ui.Theme.Text, core.AlignRight)
-	// Draw both title-safe regions directly above the timing rows.
+	v.drawTake(&col, take, end)
 	timeline := col.row()
 	timeline.H = 2 * (h + 3)
 	col.r.Y += h + 3
@@ -212,7 +218,19 @@ func (v *graphView) drawTitles(ui *core.Context, area mathx.Rect) {
 			break
 		}
 		cell := mathx.Rect{X: r.X, Y: y, W: r.W, H: h}
-		label := stamp(cue.Start) + "  →  " + stamp(cue.End) + "     " + v.lines.translated(cue.Key, lang)
+		text := v.lines.translated(cue.Key, lang)
+		speaker := cue.Speaker
+		if speaker == "" && !cue.Sound {
+			speaker = v.lines.names[stringValue(v.parsed.Blocks[v.index[s.line]], "speaker")]
+		}
+		if speaker != "" {
+			text = v.lines.translated(speaker, lang) + " · " + text
+		}
+		hint := readingHint(text, lang, cue, take.length, max(1, area.W-40), func(s string) float32 { return ui.TextSize(s).X })
+		label := stamp(cue.Start) + "  →  " + stamp(cue.End) + "    " + cue.Region + " " + cue.Style + "    " + text
+		if hint != "" {
+			label = "! " + hint + "    " + label
+		}
 		if widgets.ButtonRect(ui, ui.ID("subtitle:"+cue.ID), cell, widgets.Elide(ui, label, r.W-16)) {
 			s.selectCue(cue.ID, ui.Mods().Has(input.ModShift))
 			s.seek(cue.Start)

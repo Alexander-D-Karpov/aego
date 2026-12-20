@@ -144,6 +144,8 @@ script Receiver {
             ui.SetText(view, "relayB", b)
             ui.SetText(view, "board", ui.Translate("radio.goal") + "   " + string(count) + " / 2     •     " + ui.Translate("radio.coins") + "   " + string(save.GlobalInt("coins", 7)))
         }
+        ui.SetFlag(view, "lineActive", stage == "line")
+        ui.SetText(view, "replay", ui.Translate("radio.replay") + "  " + dialogue.VoiceLanguage(run))
         full := ui.Translate(message)
         ui.SetText(view, "message", full)
         label := ui.TextTarget(view, "message")
@@ -241,6 +243,10 @@ script Receiver {
             return
         }
         stage := dialogue.Phase(run)
+        if action == "replay" {
+            if key == string(offer) && dialogue.RestartVoice(run, offer, player) { display() }
+            return
+        }
         if action == "call" && key != string(offer) { return }
         if stage == "line" && action == "call" {
             if progress < length {

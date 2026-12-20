@@ -40,6 +40,8 @@ const starter = `dialogue version=1 {
 func Hook(r *ext.Registry) error {
 	ed := r.Editor()
 	clip := new(clipboard)
+	audio := new(audition)
+	r.Tick(audio.tick)
 	title := i18n.Tr("editor.dialogue.new", "Dialogue graph (.aedialogue)…")
 	ask := func(dir string) error {
 		docs, pl := ed.Docs, ed.Pipeline
@@ -90,7 +92,7 @@ func Hook(r *ext.Registry) error {
 				if current, ok := doc.View.(*graphView); ok {
 					return current.draw
 				}
-				v := &graphView{doc: doc, ed: ed, clipboard: clip}
+				v := &graphView{doc: doc, ed: ed, clipboard: clip, audio: audio}
 				doc.View = v
 				v.initLayout()
 				doc.RevealElement = v.reveal

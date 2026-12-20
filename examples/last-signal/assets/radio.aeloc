@@ -1205,6 +1205,29 @@
           }
         }
       }
+    },
+    {
+      "ID": "15f1000000000000000000000000aa01",
+      "Domain": "radio",
+      "Name": "replay",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Replay"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Ещё раз"
+          }
+        }
+      }
     }
   ]
 }

@@ -3,6 +3,7 @@
 package edit
 
 import (
+	"aego/modules/audio"
 	"bytes"
 	"image"
 	"image/png"
@@ -10,6 +11,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"testing"
+	"time"
 
 	"aego/contracts/persistence"
 	"aego/core/log"
@@ -130,11 +132,35 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 		t.Fatal("missing power in the lines table")
 	}
 	shot("speaker")
+	clickLabel(i18n.Tr("editor.dialogue.recordings", "Recordings"))
+	frame()
+	shot("recordings")
+	clickLabel("power · en")
+	frame()
 	clickLabel(i18n.Tr("editor.dialogue.titles", "Subtitles"))
 	clickLabel(i18n.Tr("editor.dialogue.add_cue", "+ Cue"))
 	frame()
 	if !tab.Dirty() {
 		t.Fatal("cue did not dirty graph")
+	}
+	mixer := audio.ModuleOf(s.Engine)
+	if mixer == nil {
+		t.Fatal("audio module missing")
+	}
+	clickLabel(i18n.Tr("editor.dialogue.hear_cue", "Listen to cue"))
+	for deadline := time.Now().Add(4 * time.Second); time.Now().Before(deadline); {
+		frame()
+		if _, ok := mixer.PreviewPosition(); ok {
+			break
+		}
+	}
+	expectedClip, _ := s.Pipeline.Lookup("assets/voice/power.en.radio.wav")
+	if frames, rate, ok := mixer.PreviewMemorySeekRange(); !ok || frames != 44100 || rate != 22050 || expectedClip.IsZero() || mixer.PreviewClip() != expectedClip {
+		t.Fatal("selected cue did not reach the mixer", frames, rate, ok, mixer.PreviewClip())
+	}
+	clickLabel(i18n.Tr("editor.dialogue.stop_audio", "Stop audio"))
+	if _, ok := mixer.PreviewPosition(); ok {
+		t.Fatal("preview still playing")
 	}
 	clickLabel("+1")
 	clickLabel(i18n.Tr("editor.dialogue.split", "Split"))
@@ -317,12 +343,46 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	click("call")
 	wait("call", "Show full line")
 	shot("typing")
+	wait("replay", "Replay  en")
+	service := narrative.Of(pc.World())
+	checkVoice := func(lang string) {
+		t.Helper()
+		id, ok := s.Pipeline.Lookup("assets/voice/power." + lang + ".radio.wav")
+		if !ok || !service.Voiced(0) {
+			t.Fatal("missing recording", lang)
+		}
+		var heard int
+		audio.Of(pc.World()).EachVoice(func(v audio.VoiceInfo) {
+			if v.Bus == audio.BusVoice {
+				if v.Clip != id {
+					t.Fatalf("unexpected language, wanted %s, clip %s", lang, v.Clip.String())
+				}
+				heard++
+			}
+		})
+		if heard != 1 {
+			t.Fatal("active recordings", heard)
+		}
+	}
+	checkVoice("en")
+	click("language")
+	wait("replay", "Ещё раз  en")
+	checkVoice("en")
+	click("replay")
+	wait("replay", "Ещё раз  ru")
+	checkVoice("ru")
+	shot("voice")
+	click("language")
+	wait("replay", "Replay  ru")
+	checkVoice("ru")
 	click("call")
 	wait("call", "Continue")
 	click("call")
 	wait("first", "I’ll do it")
 	wait("second", "Not yet")
-	service := narrative.Of(ed.PlayWorld())
+	if service.Voiced(0) {
+		t.Fatal("recording survived change to choice")
+	}
 	observed, ok := service.Observe(id, 0)
 	if !ok || observed.State.Node != "answer" || len(observed.Offers) != 2 || observed.Offers[0].ID != "yes" || observed.OwnerID.IsZero() {
 		t.Fatal("missing observed choice", observed)

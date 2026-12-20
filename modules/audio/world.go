@@ -69,31 +69,33 @@ type Options struct {
 }
 
 type voiceRec struct {
-	personal int
-	clip     ids.AssetID
-	id       mix.VoiceID
-	owner    scene.NodeHandle
-	event    ids.AssetID
-	sp       Spatial
-	at       mathx.Vec2
-	volume   float32
-	clipGain float32
-	sentG    float32
-	sentP    float32
-	pitch    float32
-	bus      Bus
-	loop     bool
-	born     uint64
-	cancel   chan struct{}
-	source   bool
-	spatial  bool
-	follow   bool
-	game     bool
-	held     bool
-	user     bool
-	stopped  bool
-	music    bool
-	length   float32
+	personal    int
+	clip        ids.AssetID
+	id          mix.VoiceID
+	owner       scene.NodeHandle
+	event       ids.AssetID
+	sp          Spatial
+	at          mathx.Vec2
+	volume      float32
+	clipGain    float32
+	sentG       float32
+	sentP       float32
+	pitch       float32
+	bus         Bus
+	loop        bool
+	born        uint64
+	cancel      chan struct{}
+	source      bool
+	spatial     bool
+	follow      bool
+	game        bool
+	held        bool
+	user        bool
+	stopped     bool
+	stopPending bool
+	stopFade    float32
+	music       bool
+	length      float32
 }
 
 type zoneState struct {
@@ -109,6 +111,7 @@ type coolEntry struct {
 }
 
 type playReq struct {
+	resolved bool
 	personal int
 	clip     ids.AssetID
 	event    ids.AssetID
@@ -294,7 +297,7 @@ func (s *Service) start(r *playReq) Sound {
 		return 0
 	}
 	// A voice keeps the decoder or PCM selected at start through completion.
-	if s.world != nil {
+	if !r.resolved && s.world != nil {
 		if media, ok := engine.ServiceOf[localization.Media](s.world, localization.ServiceID); ok {
 			resolved := *r
 			resolved.clip = media.Media(r.clip)
@@ -593,7 +596,8 @@ func (s *Service) stopRec(i int, fade float32) {
 	r.stopped = true
 	s.record(recStop, r.owner)
 	if mx := s.mixer(); mx != nil {
-		mx.Stop(r.id, fade)
+		r.stopPending = !mx.Stop(r.id, fade)
+		r.stopFade = fade
 	}
 }
 
@@ -853,6 +857,9 @@ func (s *Service) update(ctx *engine.Context) {
 	for i := 0; i < len(s.recs); i++ {
 		r := &s.recs[i]
 		if r.stopped {
+			if r.stopPending {
+				r.stopPending = !mx.Stop(r.id, r.stopFade)
+			}
 			continue
 		}
 		if !r.owner.IsZero() && !s.scene.IsAlive(r.owner) {
@@ -948,7 +955,7 @@ func (s *Service) drop(kill bool, fade float32) {
 		if mx != nil {
 			if kill {
 				mx.Kill(r.id)
-			} else if !r.stopped {
+			} else if !r.stopped || r.stopPending {
 				mx.Stop(r.id, fade)
 			}
 		}

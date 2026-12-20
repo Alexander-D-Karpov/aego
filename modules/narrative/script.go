@@ -24,6 +24,12 @@ func installScript(m *bind.Module) {
 		}
 		return Of(c.World).Transfer(c.Node, id, token, int(from), int(to))
 	}, bind.Params("run", "token", "from", "to"), bind.Doc("Transfer hands a line or choice to another player, refreshes player facts and issues a new token. A stale token or busy destination leaves the conversation unchanged."))
+	bind.Func1(m, "VoiceLanguage", func(c *bind.Ctx, id int64) string {
+		return Of(c.World).VoiceLanguage(c.Node, id)
+	}, bind.Params("run"), bind.Doc("VoiceLanguage returns the language of the take started for this line, or an empty string when no recording started."))
+	bind.Func3(m, "RestartVoice", func(c *bind.Ctx, id, token, player int64) bool {
+		return Of(c.World).RestartVoice(c.Node, id, token, player)
+	}, bind.Params("run", "token", "player"), bind.Doc("RestartVoice stops the current voice and reads this line in the selected language without advancing the dialogue."))
 	bind.Func1(m, "Token", func(c *bind.Ctx, id int64) int64 {
 		if x := Of(c.World).lookup(c.Node, id); x != nil {
 			return x.token

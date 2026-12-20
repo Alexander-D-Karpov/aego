@@ -60,6 +60,15 @@ func (s *Selection) Language() string {
 	}
 	return s.chain[0]
 }
+
+// LanguageAt reads the resolved fallback order without exposing mutable catalog storage.
+func (s *Selection) LanguageAt(index int) string {
+	if s == nil || uint(index) >= uint(len(s.chain)) {
+		return ""
+	}
+	return s.chain[index]
+}
+
 func (s *Selection) RTL() bool { return s != nil && (s.pseudo.RTL || locales.RTL(s.Language())) }
 func (s *Selection) Fonts() []ids.AssetID {
 	if s == nil {
@@ -201,6 +210,11 @@ func (g *Game) Change(pref string, platform []string, pseudo locales.Pseudo, che
 		return fmt.Errorf("stale language selection")
 	}
 	return nil
+}
+
+func (g *Game) Phrase(key string) (text, language string) {
+	r := g.Translate(key, nil)
+	return r.Text, r.Language
 }
 
 func (g *Game) Translate(key string, args locales.Args) Result {

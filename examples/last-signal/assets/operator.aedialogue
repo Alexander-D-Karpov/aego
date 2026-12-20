@@ -6,7 +6,12 @@ dialogue "Operator" version=1 {
     next={id="connect" to="power"}
   }
   line "Restore power" id="power" {
-    speaker="mira" text="radio.request" position=[240,76]
+    speaker="mira" text="radio.request"
+    takes=[
+      {id="radio" language="en" clip=asset("15a10000000000000000000000000001") revision=1 active=true},
+      {id="radio" language="ru" clip=asset("15a10000000000000000000000000002") revision=1 active=true}
+    ]
+    position=[240,76]
     next={id="listen" to="answer"}
   }
   choice "Acknowledge" id="answer" {

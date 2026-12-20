@@ -77,9 +77,19 @@ dialogue "Emergency power" version=1 {
   end "Release" id="open" {position=[920,780] result="opening"}
   set "Keep sealed" id="stayClosed" {position=[690,930] var="status" value="Sealed" next={id="closed" to="sealed"}}
   end "Sealed" id="sealed" {position=[920,930] result="sealed"}
-  line "Instructions" id="location" {position=[690,1090] speaker="mira" text="radio.hint" next={id="afterHint" to="discussion"}}
+  line "Instructions" id="location" {position=[690,1090] speaker="mira" text="radio.hint"
+    takes=[
+      {id="radio" language="en" clip=asset("15a10000000000000000000000000003") revision=1 active=true},
+      {id="radio" language="ru" clip=asset("15a10000000000000000000000000004") revision=1 active=true}
+    ]
+    next={id="afterHint" to="discussion"}}
   set "Asked once" id="recordCause" {position=[690,1260] var="asked" value=true next={id="reply" to="incident"}}
-  line "The storm" id="incident" {position=[920,1260] speaker="mira" text="radio.storm" next={id="afterStorm" to="discussion"}}
+  line "The storm" id="incident" {position=[920,1260] speaker="mira" text="radio.storm"
+    takes=[
+      {id="radio" language="en" clip=asset("15a10000000000000000000000000005") revision=1 active=true},
+      {id="radio" language="ru" clip=asset("15a10000000000000000000000000006") revision=1 active=true}
+    ]
+    next={id="afterStorm" to="discussion"}}
   end "Resume work" id="back" {position=[690,1430] result="back"}
 
   entry "Test outage" id="cutPower" {name="fail" position=[0,1590] next={id="canFail" to="working"}}

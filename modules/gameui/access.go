@@ -74,8 +74,26 @@ func (h *Host) StopSpeech() {
 	h.said = [4]target{}
 	h.quiet = 0
 }
+func (h *Host) ReadLine(player int, language, text string) bool {
+	if h.provider == nil || h.restoring != nil || text == "" {
+		return false
+	}
+	h.last = access.Announcement{Language: language, Player: player, Text: text, Reason: "dialogue"}
+	h.provider.Speak(h.last)
+	return true
+}
+
+func (h *Host) EndLine(player int) {
+	if h.last.Reason == "dialogue" && h.last.Player == player {
+		h.StopSpeech()
+	}
+}
+
 func (h *Host) announce(text string, player int, reason string) {
 	if h.provider == nil || h.restoring != nil || text == "" {
+		return
+	}
+	if speech, ok := engine.ServiceOf[access.DialogueVoice](h.world, access.DialogueCaptions); ok && speech.Voiced(player) {
 		return
 	}
 	a := access.Announcement{Language: h.Language(), Player: player, Text: text, Reason: reason}
