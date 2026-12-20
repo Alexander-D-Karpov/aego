@@ -109,13 +109,22 @@ func installScript(m *bind.Module, mod *Module) {
 		}
 		if s := need(c); s != nil {
 			if err := s.PlayScore(ref.ID, section, int(priority)); err != nil {
-				c.Fail(err.Error())
+				switch err {
+				case errNoOutput, errScoreBudget:
+					if s.m != nil {
+						s.m.warnAsset(ref.ID, err)
+					}
+				case errScoreLocked:
+					// The caller can retry with a higher priority.
+				default:
+					c.Fail(err.Error())
+				}
 				return false
 			}
 			return true
 		}
 		return false
-	}, bind.Doc("PlayScore starts an adaptive score or requests a section change. Empty section uses the entry. Equal or higher priority replaces a pending request."), bind.Params("score", "section", "priority"))
+	}, bind.Doc("PlayScore starts an adaptive score or requests a section change. Empty section uses the entry. Equal or higher priority replaces a pending request. Returns false when the output, voice budget or priority prevents playback."), bind.Params("score", "section", "priority"))
 	bind.Func3(m, "Stem", func(c *bind.Ctx, name string, on bool, seconds float32) bool {
 		s := need(c)
 		return s != nil && s.Stem(name, on, seconds)

@@ -16,6 +16,7 @@ import (
 	"aego/format/aetext"
 	"aego/format/dialogue"
 	"aego/format/sequence"
+	"aego/modules/audio"
 	"aego/modules/gameui"
 	actions "aego/modules/input"
 	"aego/modules/narrative"
@@ -284,6 +285,19 @@ func runRelayPanel(t *testing.T, mode string) {
 	for range 5 {
 		step()
 	}
+	music := func(want string) audio.Sound {
+		t.Helper()
+		s := audio.Of(app.Engine.MainWorld())
+		if s == nil {
+			t.Fatal("missing audio service")
+		}
+		got := s.MusicStatus()
+		if got.Section != want || got.Next != "" || !s.Playing(s.CurrentMusic()) {
+			t.Fatalf("expected %q playback, got %+v, %d voices", want, got, s.Voices())
+		}
+		return s.CurrentMusic()
+	}
+	bed := music("watch")
 	if wait("language", "", true).Text == "EN" {
 		tap("language")
 	}
@@ -425,6 +439,9 @@ func runRelayPanel(t *testing.T, mode string) {
 	tap("relayA")
 	tap("relayA")
 	verify("relayMask", 1)
+	if bed != music("watch") {
+		t.Fatal("first relay restarted the music")
+	}
 	wait("", "Relays   1 / 2     •     Coins   7", true)
 	tap("save")
 	wait("load", "Load", true)
@@ -530,6 +547,7 @@ func runRelayPanel(t *testing.T, mode string) {
 		}
 		const frame = media.Second / 60
 		seek(2*media.Second-frame, sequence.Playing)
+		music("alarm")
 		checkSeal(true)
 		if gateOpen() {
 			t.Fatal("opened early")
@@ -541,6 +559,7 @@ func runRelayPanel(t *testing.T, mode string) {
 		checkSeal(false)
 		checkpoint()
 		seek(6*media.Second-frame, sequence.Playing)
+		music("alarm")
 		verify("coins", 7)
 		verify("rewardCount", 0)
 		seek(6*media.Second, sequence.Playing)
@@ -548,6 +567,10 @@ func runRelayPanel(t *testing.T, mode string) {
 		verify("rewardCount", 1)
 		checkpoint()
 		seek(7*media.Second, sequence.Waiting)
+		state := audio.Of(app.Engine.MainWorld()).MusicStatus()
+		if state.Section != "calm" && state.Next != "calm" {
+			t.Fatal("missing reward transition", state)
+		}
 		verify("rewardCount", 1)
 		checkpoint()
 		for range 240 {
@@ -657,6 +680,10 @@ func runRelayPanel(t *testing.T, mode string) {
 		wait("skip", "Skip scene", true)
 	}
 	wait("radio", "Call back", true)
+	for range 126 {
+		step()
+	}
+	music("calm")
 	checkRoom := func() {
 		t.Helper()
 		h := app.Scene.Find(app.Scene.Root(), "Receiver")
@@ -712,6 +739,7 @@ func runRelayPanel(t *testing.T, mode string) {
 	}
 	wait("radio", "Call back", true)
 	checkRoom()
+	music("calm")
 	if got := cartX(); got != moved {
 		t.Fatal("cart position was lost", got, moved)
 	}

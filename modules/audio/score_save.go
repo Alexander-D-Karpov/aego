@@ -48,7 +48,7 @@ func (s *Service) musicState() *musicState {
 }
 
 func (s *Service) restoreMusic(st *musicState) error {
-	if st == nil {
+	if st == nil || s.mixer() == nil {
 		if s.score != nil {
 			s.StopMusic(0)
 		}

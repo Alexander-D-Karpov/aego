@@ -25,6 +25,10 @@ While a line appears, **Show full line** reveals the rest immediately. A separat
 
 Select **Reading** and open **Accessibility** to change dialogue speed, the reading pause or automatic advance. Set the speed to zero for instant text. These settings belong to the player profile. Change `MinLineMs` on the Receiver script to vary the minimum window for the example's recordings. It defaults to four seconds. Replaying a take restarts this window. The caller waits for both the window and the pause after full reveal. Input recording stores the actual tick of each continuation, independently of the audio driver.
 
+## Listen for the relay
+
+Open `assets/music/station.aedata` to audition the score. Restore one relay to bring up the synchronized beacon. Opening the airlock starts the alarm. The reward queues a calmer section on the bar, even if you skip the scene. All four loops were synthesized for this example at 120 BPM in 4/4. Each mono WAV contains two bars at 48 kHz.
+
 ## Restore power
 
 Switch on **Relay A** twice. The counter stays at **1 / 2**. Choose **Call Mira**. **Open airlock** is disabled until both relays are on. Ask **What happened?** and continue. That question disappears. **Where?** stays available.
@@ -65,6 +69,10 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 Пока строка печатается, нажмите **Показать целиком**. Для перехода нажмите **Дальше** отдельно. Нажмите **Вручную**, чтобы перейти в режим **Авто**. Реплики продолжатся после паузы. На вопрос всегда отвечает игрок. Открытое окно **История** блокирует автоматическое продолжение.
 
 Нажмите **Чтение** и откройте настройки доступности. В профиле игрока сохраняются скорость печати, пауза для чтения и автопереход. Укажите нулевую скорость для мгновенного показа. Параметр `MinLineMs` скрипта Receiver задаёт минимальное время для записи. В примере это четыре секунды. При повторном прослушивании отсчёт начинается заново. Скрипт ждёт и окончания этого окна, и завершения паузы после раскрытия текста. В записи ввода сохраняется фактический такт перехода независимо от аудиодрайвера.
+
+## Услышать сигнал реле
+
+Откройте `assets/music/station.aedata`, чтобы прослушать музыку. Починка первого реле добавит синхронную дорожку маяка. Открытие шлюза включит тревогу. После награды спокойная секция вступит на границе такта, в том числе при пропуске сцены. Четыре петли синтезированы специально для примера при 120 BPM, размер 4/4. В каждом монофайле WAV два такта при 48 кГц.
 
 ## Восстановление питания
 

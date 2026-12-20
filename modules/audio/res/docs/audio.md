@@ -192,6 +192,16 @@ Pausing the world pauses sounds whose Pause With is `game` and leaves those with
 
 Rewind and replay are silent: sounds started before a seek stop at once, nothing plays while the recording replays, and after Live new sounds play again. Sounds are not part of the state hash, so a game plays back the same with and without them. Wait for game logic with a timer, never with a sound.
 
+## Switch music when the airlock opens
+
+Open `assets/music/station.aedata` in **Last Signal**. Choose `watch` in the Inspector and press Play. Turn on `beacon` to hear a second pattern over `dusk`. Both loops stay in sync while a layer is muted. Queue `alarm`, then `calm`. The Inspector shows the planned boundary in output samples. Try cancelling before the bar. Editing the score stops the preview. Play again to hear the unsaved settings.
+
+Each section has a unique ID and a tempo in thousandths of a beat per minute. Set `milliBPM` to 120000, `beats` to 4 and `unit` to 4. At 48 kHz one beat lasts 24,000 frames per channel. With the first beat at zero, a bar change requested at 1.25 seconds begins at frame 96,000. In 6/8 each beat is an eighth note. The first beat, loop points and markers count frames in the source file. All stems in a section need the same sample rate, length and loop points.
+
+Use `now`, `beat`, `bar`, a loop marker name or `outro` as the transition boundary. The last option waits for the loop end and plays the outgoing section's ending. An optional bridge precedes the incoming intro and loop. Choose `cut`, `fade` or equal-power `crossfade`. Fade duration is in seconds. A section can also apply a mixer snapshot.
+
+In a script, export `Score` as `AssetRef<MusicScore>`. Call `audio.PlayScore(Score, "watch", 2)`, then `audio.Stem("beacon", true, 0.18)`. Request another section with PlayScore. An equal or higher priority can replace a pending request or cancel it with `audio.CancelSection(2)`. In Go, `Service.MusicStatus()` reports the current section, next section, boundary and any delay. Save stores the section, enabled stems, loop phase and pending destination. Keep rewards on the game clock even if the audio device is unavailable.
+
 ---
 id: audio/scripting
 icon: file.script

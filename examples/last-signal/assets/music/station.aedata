@@ -1,0 +1,21 @@
+data version=1 type="audio.MusicScore" {
+  entry="watch"
+  sections=[
+    {id="watch" theme="station" snapshot=room milliBPM=120000 beats=4 unit=4},
+    {id="alarm" theme="station" milliBPM=120000 beats=4 unit=4},
+    {id="calm" theme="yard" snapshot=room milliBPM=120000 beats=4 unit=4}
+  ]
+  stems=[
+    {section="watch" id="dusk" output="music" clip=asset("15f20000000000000000000000000001") gain=0.64 enabled=true},
+    {section="watch" id="beacon" output="music" clip=asset("15f20000000000000000000000000002") gain=0.42 enabled=false},
+    {section="alarm" id="pulse" output="music" clip=asset("15f20000000000000000000000000003") gain=0.68 enabled=true},
+    {section="calm" id="daybreak" output="music" clip=asset("15f20000000000000000000000000004") gain=0.64 enabled=true}
+  ]
+  markers=[{section="watch" name="reply" frame=144000}]
+  transitions=[
+    {from="watch" to="alarm" boundary="now" curve="crossfade" fade=0.12},
+    {from="alarm" to="calm" boundary="bar" curve="crossfade" fade=0.45},
+    {from="alarm" to="watch" boundary="now" curve="fade" fade=0.2},
+    {from="watch" to="calm" boundary="bar" curve="crossfade" fade=0.45}
+  ]
+}

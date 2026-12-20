@@ -9,7 +9,7 @@ import (
 	"aego/script/bind"
 )
 
-func eventLibrary(c *bind.Ctx) (*data.Library, error) {
+func audioLibrary(c *bind.Ctx) (*data.Library, error) {
 	if c.Scene == nil {
 		return nil, data.ErrNoSource
 	}
@@ -20,24 +20,41 @@ func eventLibrary(c *bind.Ctx) (*data.Library, error) {
 	return data.NewLibrary(c.Scene.Registry(), src), nil
 }
 
-func bindEvent(b *bind.Registry) error {
-	_, err := bind.DataAccess[Event](b, "AudioEvent", bind.DataLoaders[Event]{
-		Record: func(c *bind.Ctx, id ids.AssetID) (*Event, error) {
-			l, err := eventLibrary(c)
+// Only fixed-size values cross the script boundary. Playback resolves the complete score.
+type scoreInfo struct {
+	SectionCount, StemCount, MarkerCount, TransitionCount int
+}
+
+func describeScore(score *MusicScore) *scoreInfo {
+	return &scoreInfo{len(score.Sections), len(score.Stems), len(score.Markers), len(score.Transitions)}
+}
+
+func bindAudioData[T, V any](b *bind.Registry, name, fullName, doc string, view func(*T) *V) error {
+	_, err := bind.DataAccess[V](b, name, bind.DataLoaders[V]{
+		Record: func(c *bind.Ctx, id ids.AssetID) (*V, error) {
+			l, err := audioLibrary(c)
 			if err != nil {
 				return nil, err
 			}
-			return data.Get[Event](l, id)
+			value, err := data.Get[T](l, id)
+			if err != nil {
+				return nil, err
+			}
+			return view(value), nil
 		},
-		Row: func(c *bind.Ctx, id ids.AssetID, row string) (*Event, bool, error) {
-			l, err := eventLibrary(c)
+		Row: func(c *bind.Ctx, id ids.AssetID, row string) (*V, bool, error) {
+			l, err := audioLibrary(c)
 			if err != nil {
 				return nil, false, err
 			}
-			return data.Row[Event](l, id, row)
+			value, ok, err := data.Row[T](l, id, row)
+			if err != nil || !ok {
+				return nil, false, err
+			}
+			return view(value), true, nil
 		},
 		Rows: func(c *bind.Ctx, id ids.AssetID) (int, error) {
-			l, err := eventLibrary(c)
+			l, err := audioLibrary(c)
 			if err != nil {
 				return 0, err
 			}
@@ -45,11 +62,11 @@ func bindEvent(b *bind.Registry) error {
 			if err != nil {
 				return 0, err
 			}
-			if t.Type.FullName != NameEvent {
-				return 0, errors.New("table " + id.Short() + " holds " + t.Type.FullName + ", not " + NameEvent)
+			if t.Type.FullName != fullName {
+				return 0, errors.New("table " + id.Short() + " holds " + t.Type.FullName + ", not " + fullName)
 			}
 			return len(t.IDs), nil
 		},
-	}, bind.Doc("AudioEvent is an audio event asset."))
+	}, bind.Doc(doc))
 	return err
 }

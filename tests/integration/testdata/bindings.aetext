@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="f1c965cbd84772cd4e6dec84773a5df6eaff44e7413bf3c46c83374dbbe59de3"
+  abi="c5e605637f36e746386fea23914be129d7dea39a23bd5ff77f39c1f7a342e4aa"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -148,7 +148,7 @@ manifest version=6 {
       params=["AssetRef<data:MusicScore>", "string", "int"]
       result="bool"
       names=["score", "section", "priority"]
-      doc="PlayScore starts an adaptive score or requests a section change. Empty section uses the entry. Equal or higher priority replaces a pending request."
+      doc="PlayScore starts an adaptive score or requests a section change. Empty section uses the entry. Equal or higher priority replaces a pending request. Returns false when the output, voice budget or priority prevents playback."
     }
     func "PlayWith" {
       params=["AssetRef<audio>", "struct:aego/audio.PlayOptions"]
@@ -3631,6 +3631,21 @@ manifest version=6 {
     }
     field "PauseWith" {
       type="enum:aego/audio.PauseWith"
+    }
+  }
+  struct "MusicScore" module="aego/data" slots=4 {
+    doc="MusicScore reports section, stem, marker and transition counts. Pass the asset reference to audio.PlayScore."
+    field "SectionCount" {
+      type="int"
+    }
+    field "StemCount" {
+      type="int"
+    }
+    field "MarkerCount" {
+      type="int"
+    }
+    field "TransitionCount" {
+      type="int"
     }
   }
   struct "NoiseProfile" module="aego/data" slots=7 {

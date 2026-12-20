@@ -1,6 +1,7 @@
 package radio
 
 import (
+    "aego/audio"
     "aego/dialogue"
     "aego/input"
     "aego/save"
@@ -10,6 +11,9 @@ import (
 )
 
 script Receiver {
+    @export var Score AssetRef<MusicScore>
+    @persist var musicSection string
+    @persist var beacon bool
     @export var Opening AssetRef<Sequence>
     @export var Airlock NodeRef
     @export var Desk NodeRef
@@ -67,6 +71,13 @@ script Receiver {
         Door.SetEnabled(!opened)
     }
 
+    func music(section string) {
+        if musicSection == section { return }
+        musicSection = section
+        beacon = false
+        audio.PlayScore(Score, section, 2)
+    }
+
     func launch() {
         film = sequence.Prepare(Opening, "east", string(save.GlobalInt("attempt", 0)))
         if sequence.Bind(film, "Bridge", Airlock) && sequence.Bind(film, "Handle", Handle) && sequence.Bind(film, "Operator", Operator) && sequence.Bind(film, "HUD", node) {
@@ -82,7 +93,7 @@ script Receiver {
         if id != film { return }
         if phase == "choice" && token == sequence.Token(film) {
             if status() == "Opening" && save.GlobalInt("relayMask", 0) == 3 {
-                sequence.Choose(film, token, "open")
+                if sequence.Choose(film, token, "open") { music("alarm") }
             } else {
                 sequence.Stop(film)
             }
@@ -93,6 +104,7 @@ script Receiver {
             return
         }
         if phase == "completed" || phase == "cancelled" { waiting = 0 }
+        if phase == "cancelled" && status() != "Completed" { music("watch") }
         stageView()
         display()
     }
@@ -327,6 +339,7 @@ script Receiver {
             save.SetGlobalBool("gateOpen",false)
             save.SetGlobalInt("relayMask",0)
             save.SetGlobalString("status","Offered")
+            music("watch")
         }
         canLoad = save.Exists("receiver")
         stageView()
@@ -500,6 +513,14 @@ script Receiver {
 
     func FixedUpdate(dt float) {
         if film != 0 { project() }
+        if status() == "Completed" { music("calm") }
+        if musicSection == "watch" {
+            hasRelay := save.GlobalInt("relayMask", 0) != 0
+            if hasRelay != beacon {
+                beacon = hasRelay
+                audio.Stem("beacon", beacon, 0.18)
+            }
+        }
         if lineKey != "" && dialogue.Phase(run) == "line" && offer == dialogue.Token(run) {
             delta := int(dt * 1000000.0 + 0.5)
             elapsed = elapsed + delta

@@ -1,0 +1,12 @@
+meta version=1 {
+  id="15f20000000000000000000000000001"
+  importer="audio"
+  importerVersion=1
+  settings {
+    bus=music
+    gain=1
+    loopStart=0
+    loopEnd=192000
+    stream=off
+  }
+}

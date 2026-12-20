@@ -235,7 +235,10 @@ func (m *Module) Register(r *module.Registry) error {
 			return err
 		}
 		installScript(r.ScriptModule(ScriptModule), m)
-		if err := bindEvent(b); err != nil {
+		if err := bindAudioData(b, "AudioEvent", NameEvent, "AudioEvent is an audio event asset.", func(e *Event) *Event { return e }); err != nil {
+			return err
+		}
+		if err := bindAudioData(b, "MusicScore", NameScore, "MusicScore reports section, stem, marker and transition counts. Pass the asset reference to audio.PlayScore.", describeScore); err != nil {
 			return err
 		}
 	}

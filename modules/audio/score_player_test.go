@@ -382,3 +382,12 @@ func TestScoreReplacementPrefillIsAtomic(t *testing.T) {
 		t.Fatal("did not switch all layers", mx.Active(), s.MusicStatus())
 	}
 }
+
+func TestScoreRestoreWithoutOutput(t *testing.T) {
+	s, _, _ := scoreFixture(t)
+	silent := NewService(&Module{}, s.scene, engine.NewWorld("no audio"))
+	defer silent.close()
+	if err := silent.restoreMusic(s.musicState()); err != nil || silent.score != nil {
+		t.Fatal("a disabled device must not prevent loading the game", err)
+	}
+}
