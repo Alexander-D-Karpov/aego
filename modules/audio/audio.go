@@ -167,6 +167,7 @@ func choice(name, label string, v int) settings.Choice {
 
 func (m *Module) Register(r *module.Registry) error {
 	r.ProjectSection(mixerSection())
+	r.SaveSection(ID+".zones", zoneSection{})
 	both := settings.User | settings.Project
 	r.Setting(settings.Desc{
 		ID: KeyEnabled, Kind: schema.KindBool, Default: schema.Bool(true), Title: "Sound",
