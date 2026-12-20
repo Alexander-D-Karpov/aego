@@ -197,16 +197,40 @@ func (m *Mixer) setSend(c *Command) {
 }
 
 // Even pre-fader sends and an existing tail respect user mute on the entire source path.
-func (m *Mixer) prepareSends(i int) {
+func (m *Mixer) prepareSends(i, frames int) bool {
 	b := &m.buses[i]
 	gate := float32(1)
 	if !m.signalAllowed(i) {
 		gate = 0
 	}
+	active := b.live
 	for j := range b.sends {
 		s := &b.sends[j]
 		s.gate.to(gate, int(m.seconds(0, busRamp)))
-		m.buses[s.to].live = true
+		active = active || !m.paused && s.fx.Active()
+	}
+	if !active {
+		b.pre.skip(frames)
+		for j := range b.sends {
+			b.sends[j].level.skip(frames)
+			b.sends[j].gate.skip(frames)
+		}
+		return false
+	}
+	for j := range b.sends {
+		m.buses[b.sends[j].to].live = true
+	}
+	return true
+}
+
+// Match the per-sample rounding of an active route, including interrupted fades.
+func (r *ramp) skip(n int) {
+	if r.left <= n {
+		r.value, r.left = r.target, 0
+		return
+	}
+	for range n {
+		r.next()
 	}
 }
 

@@ -647,10 +647,10 @@ func (m *Mixer) sum(out []float32, n int) {
 			if b.duck != nil {
 				b.duck.apply(m)
 			}
-			if len(b.sends) > 0 || b.duck != nil {
-				b.live = true
-				m.prepareSends(bi)
-			} else if !b.live {
+			if len(b.sends) > 0 {
+				b.live = m.prepareSends(bi, n)
+			}
+			if b.duck == nil && !b.live {
 				m.idle(b, n)
 				continue
 			}
@@ -674,7 +674,7 @@ func (m *Mixer) sum(out []float32, n int) {
 				l *= g
 				r *= g
 			}
-			if len(b.sends) > 0 {
+			if b.live && len(b.sends) > 0 {
 				m.sendFrame(b, 2*f, l, r)
 			}
 			if b.detector {
