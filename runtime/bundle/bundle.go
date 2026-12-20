@@ -1,8 +1,8 @@
 package bundle
 
 import (
-	"regexp"
 	"strconv"
+	"strings"
 
 	"aego/asset"
 	"aego/core/errs"
@@ -50,7 +50,18 @@ func (g *Game) Block(head string) *aetext.Node {
 	return nil
 }
 
-var archiveName = regexp.MustCompile(`^[0-9a-f]{64}\.aepak$`)
+func validArchiveName(name string) bool {
+	digest, ok := strings.CutSuffix(name, ".aepak")
+	if !ok || len(digest) != 64 {
+		return false
+	}
+	for _, c := range digest {
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
+			return false
+		}
+	}
+	return true
+}
 
 type Data struct {
 	Archive string
@@ -171,7 +182,7 @@ func header(doc *aetext.Node, head, file string, supported int) error {
 func EncodeData(d *Data) ([]byte, error) {
 	version := Version
 	if d.Archive != "" {
-		if !archiveName.MatchString(d.Archive) {
+		if !validArchiveName(d.Archive) {
 			return nil, errs.New(errs.AssetBadIndex, "invalid game archive name")
 		}
 		version = PackedVersion
@@ -222,7 +233,7 @@ func DecodeData(src []byte, file string) (*Data, error) {
 	d.Archive = getStr(doc, "archive")
 	version, _ := doc.Attr("version")
 	if version.AsInt() == PackedVersion || d.Archive != "" {
-		if version.AsInt() != PackedVersion || !archiveName.MatchString(d.Archive) {
+		if version.AsInt() != PackedVersion || !validArchiveName(d.Archive) {
 			return nil, errs.New(errs.AssetBadIndex, "invalid game archive declaration")
 		}
 	}

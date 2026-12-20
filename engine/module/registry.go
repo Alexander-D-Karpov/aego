@@ -5,7 +5,6 @@ import (
 	"aego/format/aetext"
 	"io/fs"
 	"reflect"
-	"regexp"
 	"strings"
 
 	"aego/core/errs"
@@ -16,7 +15,20 @@ import (
 	"aego/script/bind"
 )
 
-var moduleIDPattern = regexp.MustCompile(`^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$`)
+func validModuleID(id string) bool {
+	for part := range strings.SplitSeq(id, ".") {
+		if part == "" || part[0] < 'a' || part[0] > 'z' {
+			return false
+		}
+		for i := 1; i < len(part); i++ {
+			c := part[i]
+			if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_') {
+				return false
+			}
+		}
+	}
+	return true
+}
 
 type entry struct {
 	mod  Module
@@ -148,7 +160,7 @@ func (r *Registry) Add(m Module) error {
 	if info.ID == "" {
 		return errs.New(errs.EngineModule, "module needs an id")
 	}
-	if !moduleIDPattern.MatchString(info.ID) {
+	if !validModuleID(info.ID) {
 		return errs.New(errs.EngineModule, "module id "+info.ID+" must be lowercase segments separated by dots", log.F("module", info.ID))
 	}
 	if !info.Builtin && (info.ID == "engine" || strings.HasPrefix(info.ID, "engine.")) {
