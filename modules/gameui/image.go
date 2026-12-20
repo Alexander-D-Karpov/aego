@@ -63,14 +63,15 @@ func imageParts(dst *[9]imagePart, src texture.Region, box mathx.Rect, a uidoc.A
 	}
 	if a.ScaleMode != "nine" {
 		if a.ScaleMode == "native" || a.ScaleMode == "contain" || a.ScaleMode == "cover" {
-			f := float32(1)
-			if a.ScaleMode == "contain" {
-				f = min(box.W/size.X, box.H/size.Y)
+			if a.ScaleMode != "native" {
+				// Keep the fitted edge exact and round the other dimension once before centering.
+				w, h := float64(size.X), float64(size.Y)
+				if (float64(box.W)*h <= float64(box.H)*w) == (a.ScaleMode == "contain") {
+					size.X, size.Y = box.W, float32(float64(box.W)*h/w)
+				} else {
+					size.X, size.Y = float32(float64(box.H)*w/h), box.H
+				}
 			}
-			if a.ScaleMode == "cover" {
-				f = max(box.W/size.X, box.H/size.Y)
-			}
-			size = size.Scale(f)
 			box.X += (box.W - size.X) / 2
 			box.Y += (box.H - size.Y) / 2
 			box.W, box.H = size.X, size.Y

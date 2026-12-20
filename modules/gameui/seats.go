@@ -53,8 +53,19 @@ func (h *Host) pointerFor(player int, keyboard bool, in *raw.State) bool {
 	if m, ok := h.resolve(h.modal(player)); ok && m.root.Player < 0 {
 		return player == h.session.SessionOwner()
 	}
-	r := h.outputArea(player, u.Width, u.Height)
-	return pos.X >= r.X && pos.Y >= r.Y && pos.X < r.X+r.W && pos.Y < r.Y+r.H
+	for seat := range h.session.Players() {
+		r := h.outputArea(seat, u.Width, u.Height)
+		if pos.X < r.X || pos.Y < r.Y || pos.X >= r.X+r.W || pos.Y >= r.Y+r.H {
+			continue
+		}
+		// Shared controls follow the session owner even over a disconnected player's reserved viewport.
+		hit := h.hit(seat, in.PressPos())
+		if s, ok := h.resolve(hit); ok && s.root.Player < 0 {
+			return player == h.session.SessionOwner() && h.hit(player, in.PressPos()) == hit
+		}
+		return player == seat
+	}
+	return false
 }
 
 func (h *Host) SeatChanged(player int, seat localplay.Seat, owner int) {
