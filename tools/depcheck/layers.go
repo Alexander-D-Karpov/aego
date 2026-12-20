@@ -60,7 +60,7 @@ var rules = []rule{
 	{"art/internal/aseprite", nil, nil},
 	{"schema", []string{"core/...", "engine/i18n"}, nil},
 	{"format/tileset", []string{"core/...", "format/aetext", "contracts/shapes2d"}, nil},
-	{"format/dialogue", []string{"core/ids", "format/aetext"}, nil},
+	{"format/dialogue", []string{"core/ids", "core/mediatime", "format/aetext", "format/captions"}, nil},
 	{"format/uidoc", []string{"core/...", "format/aetext"}, nil},
 	{"format/locindex", []string{"format/locales", "format/uidoc", "format/dialogue"}, nil},
 	{"format/pixelart", []string{"core/...", "format/svg"}, nil},

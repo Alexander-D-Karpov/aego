@@ -52,6 +52,9 @@ func (saveSection) Save(w *engine.World, out *save.Writer) error {
 		r := x.run.Snapshot()
 		b.Int("run", r.Run)
 		b.Int("step", r.Step)
+		if x.lineTicks != 0 {
+			b.Int("lineTicks", x.lineTicks)
+		}
 		b.Int("player", int64(i))
 		b.String("entry", r.Entry)
 		b.String("point", r.Node)
@@ -79,6 +82,9 @@ func stateOf(b *save.Reader) (dialogue.State, error) {
 	st.Run, st.Step = number("run"), number("step")
 	st.Entry, st.Node = b.String("entry", ""), b.String("point", "")
 	st.Phase = dialogue.Phase(b.String("phase", ""))
+	if v, ok := b.Value("lineTicks"); ok && (v.Kind != aetext.VInt || v.Int < 0 || v.Int > maxLineTicks || st.Phase != dialogue.Line) {
+		return st, errors.New("invalid dialogue line clock")
+	}
 	v, _ := b.Value("used")
 	if player < 0 || player >= 4 || st.Run <= 0 || st.Step <= 0 || st.Entry == "" || st.Node == "" || v.Kind != aetext.VList || len(v.List) > dialogue.MaxEdges {
 		return st, errors.New("malformed dialogue cursor")
@@ -158,6 +164,7 @@ func (s *Service) prepare(in *save.Reader, resolve bool, facts dialogue.Facts) (
 		}
 		x := &next[st.Player]
 		x.asset = b.Asset("graph")
+		x.lineTicks = b.Int("lineTicks", 0)
 		x.graph, err = s.load(x.asset)
 		if err != nil {
 			return next, err
@@ -263,6 +270,7 @@ func (s *Service) Hash(h *rewind.Hasher) {
 		rev := x.graph.Revision()
 		h.Bytes(rev[:])
 		h.I64(x.token)
+		h.I64(x.lineTicks)
 		h.Bool(x.notify)
 		st := x.run.Snapshot()
 		h.I64(st.Run)

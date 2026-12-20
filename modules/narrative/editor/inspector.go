@@ -225,6 +225,10 @@ func (v *graphView) properties(c *column) {
 		}
 	}
 	if n.Head == "line" {
+		if v.panel.narrow && c.button("titleDetails", i18n.Tr("editor.dialogue.titles", "Subtitles")) {
+			v.openTitles(attr(n))
+			return
+		}
 		v.rolePicker(c, n)
 	}
 	var links []port

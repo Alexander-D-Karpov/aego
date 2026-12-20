@@ -378,6 +378,102 @@ messages version=1 lang=ru {
   msg "editor.dialogue.port_hint" {
     text="Поиск по типу, имени или ID · Enter применить · Esc отменить"
   }
+  msg "editor.dialogue.add_cue" {
+    text="+ Подпись"
+  }
+  msg "editor.dialogue.alignment" {
+    text="Выравнивание"
+  }
+  msg "editor.dialogue.category" {
+    text="Категория"
+  }
+  msg "editor.dialogue.close_titles" {
+    text="К графу"
+  }
+  msg "editor.dialogue.cue_key" {
+    text="Ключ перевода"
+  }
+  msg "editor.dialogue.delete_cue" {
+    text="Удалить"
+  }
+  msg "editor.dialogue.edit_cue" {
+    text="Изменить субтитр"
+  }
+  msg "editor.dialogue.in_here" {
+    text="Начать здесь"
+  }
+  msg "editor.dialogue.inherit" {
+    text="Из настроек"
+  }
+  msg "editor.dialogue.join" {
+    text="Склеить"
+  }
+  msg "editor.dialogue.mark" {
+    text="Отметить"
+  }
+  msg "editor.dialogue.move_here" {
+    text="Сдвинуть сюда"
+  }
+  msg "editor.dialogue.need_next" {
+    text="Выберите первую из двух соседних подписей в одной области."
+  }
+  msg "editor.dialogue.out_here" {
+    text="Завершить здесь"
+  }
+  msg "editor.dialogue.pause" {
+    text="Пауза"
+  }
+  msg "editor.dialogue.priority" {
+    text="Приоритет"
+  }
+  msg "editor.dialogue.region" {
+    text="Область"
+  }
+  msg "editor.dialogue.sound" {
+    text="Звук"
+  }
+  msg "editor.dialogue.speech" {
+    text="Речь"
+  }
+  msg "editor.dialogue.split" {
+    text="Разрезать"
+  }
+  msg "editor.dialogue.title_hint" {
+    text="Щёлкните по шкале для перемотки. Shift и щелчок выделяют группу."
+  }
+  msg "editor.dialogue.titles" {
+    text="Субтитры"
+  }
+  msg "editor.dialogue.to_mark" {
+    text="К метке"
+  }
+  msg "editor.dialogue.preview_cues" {
+    text="Просмотр"
+  }
+  msg "editor.dialogue.export_srt" {
+    text="Экспорт SRT"
+  }
+  msg "editor.dialogue.export_titles" {
+    text="Экспорт субтитров"
+  }
+  msg "editor.dialogue.export_vtt" {
+    text="Экспорт VTT"
+  }
+  msg "editor.dialogue.import_srt" {
+    text="Импорт SRT"
+  }
+  msg "editor.dialogue.import_titles" {
+    text="Импорт субтитров"
+  }
+  msg "editor.dialogue.import_vtt" {
+    text="Импорт VTT"
+  }
+  msg "editor.dialogue.loss" {
+    text="Формат сохраняет интервалы и текст. Проверьте потерю и округление остальных данных."
+  }
+  msg "editor.dialogue.replace_titles" {
+    text="Заменить все субтитры реплики? Для совпадающих ID сохранятся стиль и область."
+  }
   msg "editor.dialogue.action" {
     text="Команда"
   }

@@ -17,6 +17,14 @@ func (d *Document) VisitKeys(visit func(id, field, key string)) {
 		n := &d.graph.nodes[i]
 		if n.kind == "line" {
 			visit(n.id, "text", n.text)
+			if n.captions != nil {
+				for _, c := range n.captions.Cues() {
+					visit(n.id, "captions."+c.ID+".key", c.Key)
+					if c.Speaker != "" {
+						visit(n.id, "captions."+c.ID+".speaker", c.Speaker)
+					}
+				}
+			}
 		}
 		for j := range n.options {
 			o := &n.options[j]

@@ -26,6 +26,7 @@ type card struct {
 }
 
 type graphView struct {
+	titles         subtitleEdit
 	layout         graphLayout
 	picker         portPicker
 	lines          lineSheet
@@ -337,6 +338,13 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 		widgets.LabelWrapped(ui, v.issue.Error(), true)
 		return
 	}
+	if v.titles.line != "" {
+		if i, ok := v.index[v.titles.line]; ok && v.cards[i].kind == "line" && !v.doc.Source.ReadOnly && !v.ed.Docs.InPlay() {
+			v.drawTitles(ui, area)
+			return
+		}
+		v.titles = subtitleEdit{}
+	}
 	row := ui.Theme.RowHeight
 	if area.W < 140 || area.H < row*3 {
 		return
@@ -355,6 +363,14 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 		head.W = 90
 		if widgets.ToggleButton(ui, ui.ID("sheet"), head, i18n.Tr("editor.dialogue.lines", "Lines"), &v.lines.visible) {
 			fit = true
+		}
+	}
+	if selected.kind == "line" && !narrow && !v.runner && !v.doc.Source.ReadOnly && !v.ed.Docs.InPlay() {
+		head.X += head.W + 4
+		head.W = 108
+		if widgets.ButtonRect(ui, ui.ID("titles"), head, i18n.Tr("editor.dialogue.titles", "Subtitles")) {
+			v.openTitles(selected.id)
+			return
 		}
 	}
 	if narrow {

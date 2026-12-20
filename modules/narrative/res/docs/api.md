@@ -134,3 +134,19 @@ Insert **Switch** to compare a variable with distinct values. The default edge h
 Bind a label's text to the string parameter `message`. Find the label with `ui.TextTarget(root, "message")` and check `ui.Valid`. The lookup fails when a subtree has multiple labels for the same parameter. Give each role its own parameter or narrow the lookup to one subtree.
 
 Set the entire translated string once with `ui.SetText`. Count it with `ui.Graphemes`. Call `ui.Reveal(label, count)` as the line progresses and pass −1 to show it immediately. Line breaks, alignment and focus stay in place. The renderer shows a ligature as a unit. The script in `examples/last-signal` preserves the fraction already shown when switching languages. Pressing the action during typing reveals the text. A separate press continues the dialogue.
+
+## Time subtitles to a line
+
+Open **Operator** in `examples/last-signal`. Select **Restore power** and choose **Subtitles**. Add a cue at zero. It uses the line’s translation key. Click halfway across the cue and split it. Change the second key with **Edit**, or keep the same key and join the pieces again. Join requires two adjacent cues with the same content and metadata. Undo restores their original IDs.
+
+Choose the unit next to the language. Click the ruler to snap to a sample or frame, or step one unit in either direction. **Mark** remembers the cursor. **Start here** and **End here** trim the selected edge. Shift-click to select a group, then click a blank part of the ruler and use **Move here**. The last selected cue anchors the move. Overlaps in the same region are rejected. Separate the speech and the sound description by putting one at the top.
+
+The first fixed tick of a line is time zero. A cue includes its start and excludes its end. Preview uses the editor clock. Game UI draws speech and sound descriptions according to the player’s settings even when the mixer is silent. A new line ends the previous track. Save, load and rewind preserve the position within the line.
+
+### Exchange timed text
+
+Select the language, then **Export VTT** or **Export SRT**. Use a new path inside the project. Review the fields that the file will omit. Timestamps are rounded independently to the nearest millisecond. A halfway value rounds up. A cue that would become empty blocks export.
+
+- WebVTT supports named cues, plain UTF-8 text and one voice per cue. Use the WEBVTT header and a blank line. Tags other than the voice wrapper, styles and positioning directives are rejected.
+- SRT uses consecutive numbers from 1, a comma before milliseconds and plain text. Keep the adjacent `.srt.ids.json` file with the same numbering. If you reorder cues, update the mapping too.
+- Import replaces the current line’s cues after confirmation. Existing IDs keep their style, region, priority and sound category. A new cue must match a unique string in the selected language. Add missing strings to the translations table first. Resolve ambiguous matches by assigning the ID of the corresponding cue.

@@ -146,7 +146,7 @@ type drawSystem struct{}
 
 func (drawSystem) Run(ctx *engine.Context) {
 	h := Of(ctx.World)
-	if h == nil || len(h.order) == 0 && len(h.captions.queue) == 0 && h.cursor == nil && h.textDevice == nil {
+	if h == nil || len(h.order) == 0 && !h.hasCaptions() && h.cursor == nil && h.textDevice == nil {
 		return
 	}
 	fr := frame.Of(ctx)
@@ -159,7 +159,7 @@ func (drawSystem) Run(ctx *engine.Context) {
 		h.updateCursor(cursor)
 		defer h.syncTextInput(ctx.Engine.Window())
 	}
-	if len(h.order) == 0 && len(h.captions.queue) == 0 {
+	if len(h.order) == 0 && !h.hasCaptions() {
 		return
 	}
 	h.layout(out.W, out.H)
@@ -206,7 +206,7 @@ func (drawSystem) Run(ctx *engine.Context) {
 		timing.end(start, &timing.output(owner).Paint)
 		flush(s.scale, owner)
 	}
-	if len(h.captions.queue) > 0 {
+	if h.hasCaptions() {
 		h.list.Reset()
 		start := timing.begin()
 		h.paintCaptions(out.W, out.H)

@@ -130,6 +130,37 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 		t.Fatal("missing power in the lines table")
 	}
 	shot("speaker")
+	clickLabel(i18n.Tr("editor.dialogue.titles", "Subtitles"))
+	clickLabel(i18n.Tr("editor.dialogue.add_cue", "+ Cue"))
+	frame()
+	if !tab.Dirty() {
+		t.Fatal("cue did not dirty graph")
+	}
+	clickLabel("+1")
+	clickLabel(i18n.Tr("editor.dialogue.split", "Split"))
+	frame()
+	shot("split")
+	halves, err := dialogue.Parse(tab.Source.Code.Bytes(), tab.Path)
+	if err != nil || halves.Graph().Captions("power") == nil || len(halves.Graph().Captions("power").Cues()) != 2 {
+		t.Fatal("split", err)
+	}
+	clickLabel(i18n.Tr("editor.dialogue.join", "Join"))
+	frame()
+	merged, err := dialogue.Parse(tab.Source.Code.Bytes(), tab.Path)
+	if err != nil || merged.Graph().Captions("power") == nil || len(merged.Graph().Captions("power").Cues()) != 1 {
+		t.Fatal("join", err)
+	}
+	clickLabel("Undo")
+	if !bytes.Equal(tab.Source.Code.Bytes(), halves.Text()) {
+		t.Fatal("undo join")
+	}
+	clickLabel("Undo")
+	clickLabel("Undo")
+	if !bytes.Equal(tab.Source.Code.Bytes(), initial) {
+		t.Fatal("undo began on wrong document")
+	}
+	clickLabel(i18n.Tr("editor.dialogue.close_titles", "Back to graph"))
+	frame()
 	clickLabel("radio.operator")
 	for range 2 {
 		frame()

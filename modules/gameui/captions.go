@@ -7,7 +7,9 @@ import (
 	"slices"
 	"unicode/utf8"
 
+	access "aego/contracts/accessibility"
 	"aego/core/mathx"
+	"aego/engine"
 	"aego/format/locales"
 	"aego/format/uidoc"
 	"aego/render/text/shaped"
@@ -38,7 +40,7 @@ type captions struct {
 	queue         []timedCue
 	speech, sound bool
 	style         CaptionStyle
-	runs          [5]textRun
+	runs          [5][2]textRun
 	gaps          [5]float32
 	skipped       uint64
 	reason        string
@@ -161,30 +163,69 @@ type VisibleCaption struct {
 }
 
 func (h *Host) ActiveCaption(player int) (VisibleCaption, bool) {
-	c := &h.captions
-	for i := range c.queue {
-		cue := &c.queue[i]
-		if cue.Player != player || cue.elapsed < float64(cue.Start) || cue.Sound && !c.sound || !cue.Sound && !c.speech {
-			continue
-		}
-		a := c.style
-		if a.Size == 0 {
-			a = defaultCaptionStyle()
-		}
-		if cue.Style != nil {
-			a = *cue.Style
-		}
-		if h.contrast {
-			a.Background = mathx.Gray(0)
-			a.Ink = mathx.White
-		}
-		text := h.Translate(cue.Key, cue.Args).Text
-		if cue.Speaker != "" && a.ShowSpeaker {
-			text = cue.Speaker + " — " + text
-		}
-		return VisibleCaption{ID: cue.ID, Text: text, Player: player, Sound: cue.Sound, Style: a}, true
+	return h.captionIn(player, false)
+}
+
+func (h *Host) hasCaptions() bool {
+	if len(h.captions.queue) > 0 {
+		return true
 	}
-	return VisibleCaption{}, false
+	src, ok := engine.ServiceOf[access.CaptionSource](h.world, access.DialogueCaptions)
+	return ok && src.HasCaptions()
+}
+
+func (h *Host) captionIn(player int, top bool) (VisibleCaption, bool) {
+	c := &h.captions
+	var current access.Caption
+	if src, ok := engine.ServiceOf[access.CaptionSource](h.world, access.DialogueCaptions); ok {
+		if cue, found := src.CurrentCaption(player, top); found && (cue.Sound && c.sound || !cue.Sound && c.speech) {
+			current = cue
+		}
+	}
+	var selected *Caption
+	if !top {
+		for i := range c.queue {
+			cue := &c.queue[i]
+			if cue.Player != player || cue.elapsed < float64(cue.Start) || cue.Sound && !c.sound || !cue.Sound && !c.speech {
+				continue
+			}
+			selected = &cue.Caption
+			break
+		}
+	}
+	var authored Caption
+	var align string
+	if current.ID != "" && (selected == nil || current.Priority > selected.Priority) {
+		authored = Caption{ID: current.ID, Key: current.Key, Sound: current.Sound, Player: player}
+		if current.SpeakerKey != "" {
+			authored.Speaker = h.Translate(current.SpeakerKey, nil).Text
+		}
+		selected = &authored
+		align = current.Alignment
+	}
+	if selected == nil {
+		return VisibleCaption{}, false
+	}
+	cue := selected
+	a := c.style
+	if a.Size == 0 {
+		a = defaultCaptionStyle()
+	}
+	if align != "" {
+		a.Align = align
+	}
+	if cue.Style != nil {
+		a = *cue.Style
+	}
+	if h.contrast {
+		a.Background = mathx.Gray(0)
+		a.Ink = mathx.White
+	}
+	text := h.Translate(cue.Key, cue.Args).Text
+	if cue.Speaker != "" && a.ShowSpeaker {
+		text = cue.Speaker + " — " + text
+	}
+	return VisibleCaption{ID: cue.ID, Text: text, Player: player, Sound: cue.Sound, Style: a}, true
 }
 func (h *Host) captionArea(player, width, height int) mathx.Rect {
 	in := h.surface
@@ -204,46 +245,65 @@ func (h *Host) captionArea(player, width, height int) mathx.Rect {
 }
 func (h *Host) paintCaptions(width, height int) {
 	for p := -1; p < 4; p++ {
-		c, ok := h.ActiveCaption(p)
-		if !ok {
+		bottom, b := h.captionIn(p, false)
+		top, t := h.captionIn(p, true)
+		if !b && !t {
 			continue
 		}
-		r := h.captionArea(p, width, height)
-		if r.W < 32 || r.H < 20 {
-			continue
+		area := h.captionArea(p, width, height)
+		if b && t {
+			area.H *= .5
 		}
-		run := &h.captions.runs[p+1]
-		a := c.Style
-		run.align = a.Align
-		size := min(a.Size*max(1, h.textScale), r.H*.65)
-		req := shaped.Request{Text: c.Text, Language: h.Language(), RTL: h.lang.game != nil && h.lang.game.RTL(), Size: size, Width: max(1, r.W-28)}
-		if req.RTL {
-			switch run.align {
-			case "start":
-				run.align = "end"
-			case "end":
-				run.align = "start"
+		if t {
+			h.paintCaption(p, 1, area, top)
+		}
+		if b {
+			if t {
+				area.Y += area.H
 			}
+			h.paintCaption(p, 0, area, bottom)
 		}
-		st := uidoc.Style{Ink: a.Ink}
-		var rev uint32
-		if h.assets != nil {
-			rev = h.assets.Generation()
-		}
-		var issue error
-		b := h.typeset(run, req, st, min(a.Lines, max(1, int((r.H-16)/(size*1.25)))), rev, &issue)
-		if issue != nil {
-			h.captions.reason = issue.Error()
-		}
-		y := r.Y + max(0, r.H-b.Y-20)
-		panel := mathx.Rect{X: r.X + 4, Y: y, W: r.W - 8, H: min(r.H, b.Y+12)}
-		h.list.PushClip(r)
-		h.list.Rect(panel, a.Background)
-		panel.X += 10
-		panel.W -= 20
-		if err := h.fonts.paint(h.list, panel, run, st, max(1, h.surface.Density)); err != nil {
-			h.captions.reason = err.Error()
-		}
-		h.list.PopClip()
 	}
+}
+
+func (h *Host) paintCaption(p, region int, r mathx.Rect, c VisibleCaption) {
+	if r.W < 32 || r.H < 20 {
+		return
+	}
+	run := &h.captions.runs[p+1][region]
+	a := c.Style
+	run.align = a.Align
+	size := min(a.Size*max(1, h.textScale), r.H*.65)
+	req := shaped.Request{Text: c.Text, Language: h.Language(), RTL: h.lang.game != nil && h.lang.game.RTL(), Size: size, Width: max(1, r.W-28)}
+	if req.RTL {
+		switch run.align {
+		case "start":
+			run.align = "end"
+		case "end":
+			run.align = "start"
+		}
+	}
+	st := uidoc.Style{Ink: a.Ink}
+	var rev uint32
+	if h.assets != nil {
+		rev = h.assets.Generation()
+	}
+	var issue error
+	b := h.typeset(run, req, st, min(a.Lines, max(1, int((r.H-16)/(size*1.25)))), rev, &issue)
+	if issue != nil {
+		h.captions.reason = issue.Error()
+	}
+	y := r.Y + max(0, r.H-b.Y-20)
+	if region == 1 {
+		y = r.Y + min(float32(8), max(0, r.H-b.Y-12))
+	}
+	panel := mathx.Rect{X: r.X + 4, Y: y, W: r.W - 8, H: min(r.H, b.Y+12)}
+	h.list.PushClip(r)
+	h.list.Rect(panel, a.Background)
+	panel.X += 10
+	panel.W -= 20
+	if err := h.fonts.paint(h.list, panel, run, st, max(1, h.surface.Density)); err != nil {
+		h.captions.reason = err.Error()
+	}
+	h.list.PopClip()
 }

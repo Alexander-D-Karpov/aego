@@ -3422,6 +3422,9 @@ messages version=1 lang=en {
   msg "editor.dialogue.add" {
     text="Add value"
   }
+  msg "editor.dialogue.add_cue" {
+    text="+ Cue"
+  }
   msg "editor.dialogue.add_role" {
     text="+ Speaker"
   }
@@ -3436,6 +3439,9 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.align" {
     text="Align"
+  }
+  msg "editor.dialogue.alignment" {
+    text="Alignment"
   }
   msg "editor.dialogue.all_of" {
     text="All conditions"
@@ -3464,6 +3470,9 @@ messages version=1 lang=en {
   msg "editor.dialogue.call" {
     text="Call"
   }
+  msg "editor.dialogue.category" {
+    text="Category"
+  }
   msg "editor.dialogue.check" {
     text="Check"
   }
@@ -3478,6 +3487,9 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.clip" {
     text="Animation"
+  }
+  msg "editor.dialogue.close_titles" {
+    text="Back to graph"
   }
   msg "editor.dialogue.comment" {
     text="Comment"
@@ -3500,11 +3512,17 @@ messages version=1 lang=en {
   msg "editor.dialogue.copy" {
     text="Copy"
   }
+  msg "editor.dialogue.cue_key" {
+    text="Translation key"
+  }
   msg "editor.dialogue.defaults" {
     text="Reset test values"
   }
   msg "editor.dialogue.delay" {
     text="Duration in fixed ticks"
+  }
+  msg "editor.dialogue.delete_cue" {
+    text="Delete"
   }
   msg "editor.dialogue.depth" {
     text="Depth"
@@ -3523,6 +3541,9 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.edit" {
     text="Edit"
+  }
+  msg "editor.dialogue.edit_cue" {
+    text="Edit subtitle"
   }
   msg "editor.dialogue.emotion" {
     text="Expression"
@@ -3544,6 +3565,15 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.enum_list" {
     text="Members separated by commas"
+  }
+  msg "editor.dialogue.export_srt" {
+    text="Export SRT"
+  }
+  msg "editor.dialogue.export_titles" {
+    text="Export subtitles"
+  }
+  msg "editor.dialogue.export_vtt" {
+    text="Export VTT"
   }
   msg "editor.dialogue.extension" {
     text="Choose a path ending in .aedialogue."
@@ -3584,6 +3614,21 @@ messages version=1 lang=en {
   msg "editor.dialogue.image" {
     text="Open image"
   }
+  msg "editor.dialogue.import_srt" {
+    text="Import SRT"
+  }
+  msg "editor.dialogue.import_titles" {
+    text="Import subtitles"
+  }
+  msg "editor.dialogue.import_vtt" {
+    text="Import VTT"
+  }
+  msg "editor.dialogue.in_here" {
+    text="Start here"
+  }
+  msg "editor.dialogue.inherit" {
+    text="Inherit"
+  }
   msg "editor.dialogue.initial" {
     text="Default value"
   }
@@ -3592,6 +3637,9 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.invalid_template" {
     text="Select a dialogue preset."
+  }
+  msg "editor.dialogue.join" {
+    text="Join"
   }
   msg "editor.dialogue.jump" {
     text="Jump"
@@ -3617,11 +3665,20 @@ messages version=1 lang=en {
   msg "editor.dialogue.lookup_port" {
     text="Find node at port · P"
   }
+  msg "editor.dialogue.loss" {
+    text="Only cue timing and text travel reliably. Review omitted or rounded fields."
+  }
+  msg "editor.dialogue.mark" {
+    text="Mark"
+  }
   msg "editor.dialogue.missing" {
     text="Untried edges"
   }
   msg "editor.dialogue.mock" {
     text="Choose a simulated outcome"
+  }
+  msg "editor.dialogue.move_here" {
+    text="Move here"
   }
   msg "editor.dialogue.name" {
     text="Label"
@@ -3631,6 +3688,9 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.narration" {
     text="Narration"
+  }
+  msg "editor.dialogue.need_next" {
+    text="Select the first of two adjacent cues in the same region."
   }
   msg "editor.dialogue.negate" {
     text="Not"
@@ -3692,8 +3752,14 @@ messages version=1 lang=en {
   msg "editor.dialogue.other_build" {
     text="The game uses a different revision"
   }
+  msg "editor.dialogue.out_here" {
+    text="End here"
+  }
   msg "editor.dialogue.paste" {
     text="Paste"
+  }
+  msg "editor.dialogue.pause" {
+    text="Pause"
   }
   msg "editor.dialogue.placement" {
     text="Position"
@@ -3710,6 +3776,15 @@ messages version=1 lang=en {
   msg "editor.dialogue.preview" {
     text="To preview"
   }
+  msg "editor.dialogue.preview_cues" {
+    text="Preview"
+  }
+  msg "editor.dialogue.priority" {
+    text="Priority"
+  }
+  msg "editor.dialogue.region" {
+    text="Region"
+  }
   msg "editor.dialogue.remove" {
     text="Remove reply"
   }
@@ -3724,6 +3799,9 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.repeat" {
     text="Replay"
+  }
+  msg "editor.dialogue.replace_titles" {
+    text="Replace all cues on this line? Existing IDs keep their style and region."
   }
   msg "editor.dialogue.return" {
     text="Return"
@@ -3748,6 +3826,15 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.set" {
     text="Set value"
+  }
+  msg "editor.dialogue.sound" {
+    text="Sound"
+  }
+  msg "editor.dialogue.speech" {
+    text="Speech"
+  }
+  msg "editor.dialogue.split" {
+    text="Split"
   }
   msg "editor.dialogue.sprite" {
     text="Image"
@@ -3785,8 +3872,17 @@ messages version=1 lang=en {
   msg "editor.dialogue.title" {
     text="Dialogue graph"
   }
+  msg "editor.dialogue.title_hint" {
+    text="Click the timeline to seek. Shift-click cues to move together."
+  }
+  msg "editor.dialogue.titles" {
+    text="Subtitles"
+  }
   msg "editor.dialogue.to_entry" {
     text="Go to called entry"
+  }
+  msg "editor.dialogue.to_mark" {
+    text="Go to mark"
   }
   msg "editor.dialogue.trace" {
     text="Step through nodes"

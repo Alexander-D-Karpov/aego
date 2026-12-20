@@ -29,3 +29,19 @@ Run `go test -tags aego_nonative -count=1 -run '^TestDialogueLastSignal' ./tests
 Run `bash tools/mediaprobe/check.sh` on Linux with FFmpeg, ffprobe, SDL, OpenGL, Go and the prepared browser tools. Keep the directory printed at startup. The script creates an independent 160 × 90, 30 fps, one-second fixture. It checks the exported frame count and the impulse at stereo sample 4800 at 48 kHz. Compare the native and browser files byte for byte. Preserve the separate WebCodecs and MediaRecorder results per browser. This short clip tests format interchange. Long recording, device latency and playback inside exported levels need their own runs.
 
 Запустите `bash tools/mediaprobe/check.sh` в Linux с FFmpeg, ffprobe, SDL, OpenGL, Go и подготовленными браузерами. Сохраните каталог, напечатанный при старте. Скрипт создаёт независимый секундный ролик 160 × 90 с частотой 30 кадров в секунду. Он проверяет число кадров и положение импульса на стереосэмпле 4800 при частоте 48 кГц. Сравните файлы native и браузеров побайтно. Сохраните отдельные результаты WebCodecs и MediaRecorder для каждого браузера. Короткий ролик проверяет обмен файлами. Длинная запись, задержка оборудования и воспроизведение внутри экспортированных уровней требуют отдельных прогонов.
+
+### C09. Subtitle exchange and editor history
+
+Open the operator graph in Last Signal and select the power request. Add a two-second cue, split it at the midpoint, then move both halves together. Join, Undo, Redo and verify both the times and the stable IDs. Export WebVTT and numbered SRT in both languages to new paths. Keep the SRT ID file. Import the same files. Change the external text to an unknown translation and confirm that import leaves the document untouched.
+
+Откройте граф оператора в «Последнем сигнале» и выберите запрос питания. Добавьте двухсекундную подпись, разделите пополам и сдвиньте обе части вместе. Склейте их, выполните отмену и повтор. Сверьте время и постоянные ID. Экспортируйте WebVTT и SRT для каждого языка в новые файлы. Сохраните таблицу ID для SRT. Загрузите те же файлы. Замените внешний текст отсутствующим переводом и убедитесь, что отказ импорта сохраняет документ.
+
+```sh
+go test -race ./core/mediatime ./format/captions ./format/dialogue
+go test -tags aego_nonative -run 'Subtitle|StaleCue|Caption|PreviewBoundaries' ./modules/narrative/... ./modules/gameui
+GOOS=js GOARCH=wasm go test -exec="$(go env GOROOT)/lib/wasm/go_js_wasm_exec" ./format/captions ./core/mediatime
+```
+
+The 70,560,000-unit clock exactly represents frames at 24000/1001 and 30000/1001 fps and samples at 44.1, 48 and 96 kHz. For other rates convert absolute boundaries with a 128-bit intermediate. Reject an out-of-range signed result.
+
+В секунде 70 560 000 единиц. Это позволяет точно представить частоты 24000/1001 и 30000/1001 кадров в секунду и сэмплы при 44,1, 48 и 96 кГц. Для остальных частот пересчитываются абсолютные границы с промежуточным произведением в 128 бит. Выход за знаковый диапазон отклоняется.

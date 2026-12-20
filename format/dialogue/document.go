@@ -11,6 +11,7 @@ import (
 
 	"aego/core/ids"
 	"aego/format/aetext"
+	"aego/format/captions"
 )
 
 const (
@@ -40,6 +41,7 @@ type Graph struct {
 }
 
 type node struct {
+	captions                                           *captions.Track
 	speaker, emotion                                   string
 	sample                                             int
 	output                                             int
@@ -85,6 +87,7 @@ func logicRevision(n *aetext.Node) [32]byte {
 		node.RemoveField("text")
 		node.RemoveField("speaker")
 		node.RemoveField("emotion")
+		node.RemoveField("captions")
 		if node.Head == "entry" {
 			node.RemoveField("name")
 		}
@@ -342,7 +345,12 @@ func (c *compiler) node(i int, b *aetext.Node) error {
 	case "jump":
 		allowed = []string{"next"}
 	case "line":
-		allowed = []string{"text", "next", "speaker", "emotion"}
+		allowed = []string{"text", "next", "speaker", "emotion", "captions"}
+		track, err := readCues(b)
+		if err != nil {
+			return err
+		}
+		n.captions = track
 		if err := c.graph.speaking(n, b); err != nil {
 			return err
 		}

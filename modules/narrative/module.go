@@ -7,6 +7,7 @@ import (
 	"math"
 
 	"aego/asset"
+	access "aego/contracts/accessibility"
 	"aego/contracts/persistence"
 	"aego/contracts/scriptevents"
 	"aego/core/ids"
@@ -78,7 +79,9 @@ func validate(c *module.AssetCheck) []problems.Diagnostic {
 
 func (m *Module) AttachWorld(c *module.AttachContext) error {
 	if c.Play && c.World != nil && c.Scene != nil {
-		c.World.SetService(ServiceID, &Service{sc: c.Scene, world: c.World, module: m})
+		s := &Service{sc: c.Scene, world: c.World, module: m}
+		c.World.SetService(ServiceID, s)
+		c.World.SetView(access.DialogueCaptions, access.CaptionSource(s))
 	}
 	return nil
 }
@@ -90,18 +93,20 @@ func (m *Module) DetachWorld(c *module.AttachContext) {
 			s.sc = nil
 			s.world = nil
 		}
+		c.World.RemoveService(access.DialogueCaptions)
 		c.World.RemoveService(ServiceID)
 	}
 }
 
 type session struct {
-	owner    scene.NodeHandle
-	asset    ids.AssetID
-	graph    *dialogue.Graph
-	run      *dialogue.Run
-	token    int64
-	notify   bool
-	revision uint64
+	lineTicks int64
+	owner     scene.NodeHandle
+	asset     ids.AssetID
+	graph     *dialogue.Graph
+	run       *dialogue.Run
+	token     int64
+	notify    bool
+	revision  uint64
 }
 
 type Service struct {
@@ -263,6 +268,7 @@ func (s *Service) input(x *session, token, player int64, op string, arg string, 
 	}
 	s.tokens++
 	x.token = s.tokens
+	x.lineTicks = 0
 	x.revision = s.factRevision()
 	x.notify = true
 	return err == nil
@@ -304,6 +310,9 @@ func (s *Service) publish() {
 		// Input already ran this tick. Newly presented choices get their full first tick.
 		if !x.notify && !x.run.Done() && s.tokens < math.MaxInt64 {
 			ticket := x.run.Ticket()
+			if x.run.Phase() == dialogue.Line && x.lineTicks < maxLineTicks {
+				x.lineTicks++
+			}
 			err := x.run.Tick(ticket)
 			if err != nil || x.run.Ticket() != ticket {
 				s.tokens++
