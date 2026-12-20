@@ -48,5 +48,5 @@ Gameplay	gameplay.Respawn	Respawn	gameplay.respawn	-
 Gameplay	gameplay.Pickup2D	Pickup 2D	gameplay.pickup	-
 Gameplay	gameplay.StateMachine	State Machine	gameplay.fsm	-
 Effects	particles.ParticleSystem2D	Particle System 2D	particles.system	-
-Game UI	gameui.UIRoot	UI Root	panel.game	-
+Game UI	gameui.UIRoot	UI Root	gameui.root	-
 game	game.Rotator	Rotator	cat.game	rotator
