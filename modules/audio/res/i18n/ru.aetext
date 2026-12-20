@@ -44,6 +44,9 @@ messages version=1 lang=ru {
   msg "i18n.audio.mixer.title" {
     text="Аудиомикшер"
   }
+  msg "i18n.audio.mixer_details" {
+    text="Голосов {voices} · Пик Л/П {left} / {right} дБ\nПользователь × Сеанс × Мир × Автоматизация\n{user} × {session} × {world} × {auto}\nПриглушение {duck} · Удержание {hold} мс"
+  }
   msg "i18n.audio.mixer_stats" {
     text="Голоса {voices}   Опустошения {underruns}"
   }

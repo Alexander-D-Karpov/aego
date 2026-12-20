@@ -26,7 +26,7 @@ const (
 type mixerPanel struct {
 	p      *plugin
 	pct    [101]string
-	hold   [6]float32
+	hold   [mix.MaxBuses][2]float32
 	last   float64
 	stats  string
 	voices int
@@ -55,6 +55,13 @@ func level(x float32) float32 {
 	}
 	db := 20 * math.Log10(float64(x))
 	return mathx.Clamp(float32((db-floorDB)/-floorDB), 0, 1)
+}
+
+func decibels(amplitude float32) string {
+	if amplitude <= 0 {
+		return "−∞"
+	}
+	return strconv.FormatFloat(20*math.Log10(float64(amplitude)), 'f', 1, 32)
 }
 
 func meterColor(lv float32) mathx.Color {
@@ -130,7 +137,12 @@ func (m *mixerPanel) strip(ui *core.Context, mod *audio.Module, mx *mix.Mixer, i
 	ui.Box(r, th.Radius.Button, th.Widget, border)
 	rh := th.RowHeight
 	name := mathx.Rect{X: r.X, Y: r.Y + 2, W: r.W, H: rh}
-	ui.TextIn(name, audio.BusTitle(i), th.Text, core.AlignCenter)
+	stats := mx.Stats(i)
+	color := th.Text
+	if stats.Overload {
+		color = th.Error
+	}
+	ui.TextIn(name, audio.BusTitle(i), color, core.AlignCenter)
 	btn := mathx.Rect{X: r.X + 4, Y: r.Y + r.H - rh - 4, W: (r.W - 12) / 2, H: rh}
 	muted := mod.BusMuted(b)
 	if widgets.ToggleButton(ui, core.IDSeq(ui.ID("mute"), i), btn, "M", &muted) {
@@ -151,14 +163,27 @@ func (m *mixerPanel) strip(ui *core.Context, mod *audio.Module, mx *mix.Mixer, i
 		return
 	}
 	meter := mathx.Rect{X: area.X, Y: area.Y, W: meterW, H: area.H}
-	peak, rms := mx.Meters(i)
-	m.hold[i] = max(level(peak), m.hold[i]-dt*holdFall)
-	ui.Rect(meter, th.Background)
-	lv := level(rms)
-	ui.Rect(mathx.Rect{X: meter.X, Y: meter.Y + meter.H*(1-lv), W: meter.W, H: meter.H * lv}, meterColor(lv))
-	ui.Rect(mathx.Rect{X: meter.X, Y: meter.Y + meter.H*(1-m.hold[i]), W: meter.W, H: 2}, meterColor(m.hold[i]))
-	ui.Outline(meter, th.Border)
-	track := mathx.Rect{X: meter.X + meter.W + 12, Y: area.Y, W: area.W - meter.W - 12, H: area.H}
+	for ch := range stats.RMS {
+		peak := max(level(stats.Peak[ch]), m.hold[i][ch]-dt*holdFall)
+		m.hold[i][ch] = peak
+		lv := level(stats.RMS[ch])
+		ui.Rect(meter, th.Background)
+		ui.Rect(mathx.Rect{X: meter.X, Y: meter.Y + meter.H*(1-lv), W: meter.W, H: meter.H * lv}, meterColor(lv))
+		if peak > 0 {
+			ui.Rect(mathx.Rect{X: meter.X, Y: meter.Y + (meter.H-2)*(1-peak), W: meter.W, H: 2}, meterColor(peak))
+		}
+		ui.Outline(meter, th.Border)
+		meter.X += meterW + 2
+	}
+	id := core.IDSeq(ui.ID("levels"), i)
+	if ui.MouseOver(id, mathx.Rect{X: area.X, Y: area.Y, W: meter.X - area.X, H: area.H}) {
+		duck, hold := mx.DuckLevel(i)
+		widgets.Tooltip(ui, id, i18n.Tr("i18n.audio.mixer_details", "Voices {voices} · L/R peak {left} / {right} dB\nUser × Session × World × Automation\n{user} × {session} × {world} × {auto}\nDucking {duck} · Hold {hold} ms",
+			i18n.Int("voices", int64(stats.Voices)), i18n.Str("left", decibels(stats.Peak[0])), i18n.Str("right", decibels(stats.Peak[1])),
+			i18n.Float("user", float64(stats.Layers[0]), 2), i18n.Float("session", float64(stats.Layers[1]), 2), i18n.Float("world", float64(stats.Layers[2]), 2), i18n.Float("auto", float64(stats.Layers[3]), 2),
+			i18n.Float("duck", float64(duck), 2), i18n.Int("hold", int64(hold)*1000/int64(mx.SampleRate()))))
+	}
+	track := mathx.Rect{X: meter.X + 6, Y: area.Y, W: area.W - (meter.X - area.X) - 6, H: area.H}
 	m.fader(ui, mod, b, i, track, v)
 }
 

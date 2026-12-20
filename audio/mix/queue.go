@@ -22,6 +22,8 @@ const (
 	CmdSeekMemory
 	CmdReplaceStream
 	CmdStopPair
+	CmdSend
+	CmdDuck
 )
 
 type Command struct {

@@ -29,7 +29,7 @@ const (
 )
 
 // Version changes on transport/reactor wire or ABI incompatibility and is checked before playback.
-const Version = 4
+const Version = 5
 
 const MaxJSON = 1 << 20
 
@@ -89,9 +89,14 @@ type Voice struct {
 }
 
 type Bus struct {
-	GainBits uint32 `json:"gainBits"`
-	PeakBits uint32 `json:"peakBits"`
-	RMSBits  uint32 `json:"rmsBits"`
+	Peaks, Levels [2]uint32
+	Layers        [4]uint32
+	Duck          uint32
+	Hold, Voices  int
+	Overload      bool
+	GainBits      uint32 `json:"gainBits"`
+	PeakBits      uint32 `json:"peakBits"`
+	RMSBits       uint32 `json:"rmsBits"`
 }
 
 type Batch struct {
@@ -169,8 +174,16 @@ func BatchFromMix(b mix.RemoteBatch) Batch {
 			PositionBits: math.Float32bits(v.Position), GainBits: math.Float32bits(v.Gain)})
 	}
 	for _, bus := range b.Buses {
-		out.Buses = append(out.Buses, Bus{GainBits: math.Float32bits(bus.Gain),
-			PeakBits: math.Float32bits(bus.Peak), RMSBits: math.Float32bits(bus.RMS)})
+		v := Bus{GainBits: math.Float32bits(bus.Gain),
+			PeakBits: math.Float32bits(bus.Peak), RMSBits: math.Float32bits(bus.RMS), Duck: math.Float32bits(bus.Duck), Hold: bus.Hold, Voices: bus.Stats.Voices, Overload: bus.Stats.Overload}
+		for k := range v.Peaks {
+			v.Peaks[k] = math.Float32bits(bus.Stats.Peak[k])
+			v.Levels[k] = math.Float32bits(bus.Stats.RMS[k])
+		}
+		for k := range v.Layers {
+			v.Layers[k] = math.Float32bits(bus.Stats.Layers[k])
+		}
+		out.Buses = append(out.Buses, v)
 	}
 	return out
 }
@@ -189,8 +202,17 @@ func (b Batch) Mix() mix.RemoteBatch {
 			Position: math.Float32frombits(v.PositionBits), Gain: math.Float32frombits(v.GainBits)})
 	}
 	for _, bus := range b.Buses {
-		out.Buses = append(out.Buses, mix.RemoteBus{Gain: math.Float32frombits(bus.GainBits),
-			Peak: math.Float32frombits(bus.PeakBits), RMS: math.Float32frombits(bus.RMSBits)})
+		v := mix.RemoteBus{Gain: math.Float32frombits(bus.GainBits),
+			Peak: math.Float32frombits(bus.PeakBits), RMS: math.Float32frombits(bus.RMSBits), Duck: math.Float32frombits(bus.Duck), Hold: bus.Hold}
+		v.Stats.Voices, v.Stats.Overload = bus.Voices, bus.Overload
+		for k := range bus.Peaks {
+			v.Stats.Peak[k] = math.Float32frombits(bus.Peaks[k])
+			v.Stats.RMS[k] = math.Float32frombits(bus.Levels[k])
+		}
+		for k := range bus.Layers {
+			v.Stats.Layers[k] = math.Float32frombits(bus.Layers[k])
+		}
+		out.Buses = append(out.Buses, v)
 	}
 	return out
 }

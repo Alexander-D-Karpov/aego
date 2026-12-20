@@ -244,7 +244,9 @@ The editor mixes, previews and draws sound: a mixer for the buses, preview butto
 
 ## Audio Mixer
 
-**Window → Audio Mixer**, or the Audio workspace, shows a meter, a fader, mute and solo for every bus, with the playing voices and the underruns. Faders change the current session. **Reset Session** sets them back; **Save to Profile** writes them into the player's settings.
+Open **Window → Audio Mixer** during Play. Each strip has separate left and right meters. The moving bars show RMS and the horizontal marks hold recent peaks. A red bus name warns that a sample exceeded full scale before clipping. Hover over either meter to see peak dB, the number of active sources and the bus gain layers. At zero amplitude the meter shows −∞ dB. At 0.5 it shows −6.0 dB.
+
+Faders change the current session. **Reset Session** restores their defaults. **Save to Profile** writes the adjusted levels to player settings. Gains multiply once per bus before the parent fader. For example, user 0.8 × session 0.5 × world 0.25 × automation 0.5 gives 0.05. A voice sidechain can reduce this further. The tooltip shows its current multiplier and the hold time left after voice playback stops.
 
 ![The Audio workspace during Play: the Mixer with a meter per bus](shots/mixer.png)
 

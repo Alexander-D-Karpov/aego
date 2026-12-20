@@ -44,6 +44,9 @@ messages version=1 lang=en {
   msg "i18n.audio.mixer.title" {
     text="Audio Mixer"
   }
+  msg "i18n.audio.mixer_details" {
+    text="Voices {voices} · L/R peak {left} / {right} dB\nUser × Session × World × Automation\n{user} × {session} × {world} × {auto}\nDucking {duck} · Hold {hold} ms"
+  }
   msg "i18n.audio.mixer_stats" {
     text="Voices {voices}   Underruns {underruns}"
   }

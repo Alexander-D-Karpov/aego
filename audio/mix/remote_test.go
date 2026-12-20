@@ -73,6 +73,16 @@ func compareRemoteBlock(t *testing.T, local, reference *Mixer, c *RemoteClient, 
 			break
 		}
 	}
+	for i := 0; i < local.BusCount(); i++ {
+		if local.Stats(i) != reference.Stats(i) {
+			t.Fatalf("remote bus %d: %+v != %+v", i, local.Stats(i), reference.Stats(i))
+		}
+		a, b := local.DuckLevel(i)
+		x, y := reference.DuckLevel(i)
+		if a != x || b != y {
+			t.Fatalf("remote envelope %g/%d != %g/%d", a, b, x, y)
+		}
+	}
 	if local.Active() != reference.Active() {
 		t.Fatalf("remote active %d, reference %d", local.Active(), reference.Active())
 	}

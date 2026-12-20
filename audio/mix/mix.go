@@ -22,6 +22,8 @@ const (
 type BusDesc struct {
 	ID     string
 	Parent string
+	Duck   *Ducking `json:"duck,omitempty"`
+	Sends  []Send   `json:"sends,omitempty"`
 }
 
 type Config struct {
@@ -57,6 +59,7 @@ const (
 	LayerUser uint8 = iota
 	LayerSession
 	LayerWorld
+	LayerAutomation
 )
 
 type handle struct {
@@ -68,24 +71,31 @@ type handle struct {
 }
 
 type bus struct {
-	id      string
-	parent  int
-	depth   int
-	user    float32
-	session float32
-	world   float32
-	mute    bool
-	solo    bool
-	audible bool
-	gain    float32
-	target  float32
-	delta   float32
-	ramp    int
-	live    bool
-	acc     []float32
-	peak    atomic.Uint32
-	rms     atomic.Uint32
-	level   atomic.Uint32
+	id         string
+	parent     int
+	depth      int
+	user       float32
+	session    float32
+	world      float32
+	automation float32
+	sends      []route
+	duck       *ducker
+	detector   bool
+	pre        ramp
+	mute       bool
+	solo       bool
+	audible    bool
+	gain       float32
+	target     float32
+	delta      float32
+	ramp       int
+	live       bool
+	acc        []float32
+	voices     int
+	meter      meter
+	peak       atomic.Uint32
+	rms        atomic.Uint32
+	level      atomic.Uint32
 }
 
 type Mixer struct {
@@ -93,6 +103,7 @@ type Mixer struct {
 	rate    float64
 	srate   atomic.Int32
 	buses   []bus
+	discard []float32
 	order   []int
 	byID    map[string]int
 	master  int
@@ -132,9 +143,15 @@ func New(cfg Config) (*Mixer, error) {
 	if len(cfg.Buses) == 0 {
 		cfg.Buses = []BusDesc{{ID: "master"}}
 	}
+	if len(cfg.Buses) > MaxBuses {
+		return nil, errors.New("mix: too many buses")
+	}
 	m := &Mixer{cfg: cfg, rate: float64(cfg.SampleRate)}
 	m.srate.Store(int32(cfg.SampleRate))
 	if err := m.initBuses(cfg.Buses); err != nil {
+		return nil, err
+	}
+	if err := m.initRoutes(cfg.Buses); err != nil {
 		return nil, err
 	}
 	m.voices = make([]voice, cfg.Voices)
@@ -176,6 +193,9 @@ func (m *Mixer) initBuses(descs []BusDesc) error {
 	for i, d := range descs {
 		b := &m.buses[i]
 		b.id, b.parent, b.user, b.session, b.world, b.gain, b.target, b.audible = d.ID, -1, 1, 1, 1, 1, 1, true
+		b.automation = 1
+		b.levels(BusStats{})
+		b.pre = ramp{value: 1, target: 1}
 		b.acc = make([]float32, m.cfg.Block*2)
 		b.level.Store(math.Float32bits(1))
 		if d.Parent == "" {
@@ -377,7 +397,7 @@ func (m *Mixer) Events() *EventQueue {
 }
 
 func (m *Mixer) SetSampleRate(rate int) {
-	if rate <= 0 {
+	if rate <= 0 || rate == m.cfg.SampleRate || m.prepareRooms(rate) != nil {
 		return
 	}
 	m.rate = float64(rate)

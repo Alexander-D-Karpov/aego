@@ -40,6 +40,14 @@ func (m *Mixer) apply(c *Command) {
 			stop.Voice = c.Previous
 			m.voiceCmd(&stop)
 		}
+	case CmdDuck:
+		if c.Bus >= 0 && int(c.Bus) < len(m.buses) {
+			if d := m.buses[c.Bus].duck; d != nil {
+				d.enabled = c.Flag
+			}
+		}
+	case CmdSend:
+		m.setSend(c)
 	case CmdBusGain, CmdBusMute, CmdBusSolo, CmdBusLayer:
 		i := int(c.Bus)
 		if i < 0 || i >= len(m.buses) {
@@ -57,6 +65,11 @@ func (m *Mixer) apply(c *Command) {
 				b.session = g
 			case LayerWorld:
 				b.world = g
+			case LayerAutomation:
+				if !(g >= 0 && g <= 4) {
+					return
+				}
+				b.automation = g
 			default:
 				b.user = g
 			}
@@ -303,8 +316,12 @@ func (m *Mixer) retarget(i int, frames float64) {
 	if b.mute || !b.audible {
 		t = 0
 	}
-	b.target = t
 	n := int(frames)
+	if len(b.sends) != 0 {
+		b.pre.to(t, n)
+	}
+	t *= b.automation
+	b.target = t
 	if n < 1 {
 		b.gain, b.ramp = t, 0
 		return
@@ -356,6 +373,7 @@ func (m *Mixer) publish(v *voice) {
 
 func (m *Mixer) chunk(out []float32, n int) {
 	for i := range m.buses {
+		m.buses[i].voices = 0
 		if m.buses[i].live {
 			clear(m.buses[i].acc[:n*2])
 			m.buses[i].live = false
@@ -373,6 +391,7 @@ func (m *Mixer) chunk(out []float32, n int) {
 		}
 		acc := m.buses[v.bus].acc[:n*2]
 		m.buses[v.bus].live = true
+		m.buses[v.bus].voices++
 		var done bool
 		if v.mem != nil {
 			if v.step == 1 && v.pos == float64(int64(v.pos)) {
@@ -529,6 +548,14 @@ func (m *Mixer) renderStream(v *voice, acc []float32, n int) bool {
 func (m *Mixer) Skip(frames int) {
 	m.drain()
 	frames = max(frames, 0)
+	if m.discard != nil && frames > 0 {
+		for frames > 0 {
+			n := min(frames, m.cfg.Block)
+			m.chunk(m.discard[:2*n], n)
+			frames -= n
+		}
+		return
+	}
 	active := 0
 	for vi := range m.voices {
 		v := &m.voices[vi]
@@ -548,6 +575,7 @@ func (m *Mixer) Skip(frames int) {
 	}
 	m.active.Store(int32(active))
 	for i := range m.buses {
+		m.buses[i].voices = 0
 		m.idle(&m.buses[i], frames)
 	}
 	m.clock += uint64(frames)
@@ -603,6 +631,7 @@ func (m *Mixer) idle(b *bus, n int) {
 			b.gain = b.target
 		}
 	}
+	b.levels(BusStats{})
 	b.peak.Store(0)
 	b.rms.Store(0)
 	b.level.Store(math.Float32bits(b.gain))
@@ -614,7 +643,13 @@ func (m *Mixer) sum(out []float32, n int) {
 		acc := b.acc[:n*2]
 		var dst []float32
 		if bi != m.master {
-			if !b.live {
+			if b.duck != nil {
+				b.duck.apply(m)
+			}
+			if len(b.sends) > 0 || b.duck != nil {
+				b.live = true
+				m.prepareSends(bi)
+			} else if !b.live {
 				m.idle(b, n)
 				continue
 			}
@@ -622,6 +657,7 @@ func (m *Mixer) sum(out []float32, n int) {
 			m.buses[b.parent].live = true
 		}
 		var peak, sq float32
+		var stats BusStats
 		for f := 0; f < n; f++ {
 			if b.ramp > 0 {
 				b.gain += b.delta
@@ -631,6 +667,18 @@ func (m *Mixer) sum(out []float32, n int) {
 				}
 			}
 			l, r := acc[2*f]*b.gain, acc[2*f+1]*b.gain
+			if b.duck != nil {
+				g := b.duck.next(m, 2*f)
+				l *= g
+				r *= g
+			}
+			if len(b.sends) > 0 {
+				m.sendFrame(b, 2*f, l, r)
+			}
+			if b.detector {
+				acc[2*f], acc[2*f+1] = l, r
+			}
+			stats.Overload = stats.Overload || abs32(l) > 1 || abs32(r) > 1
 			if dst == nil {
 				l, r = dsp.SoftClip(l), dsp.SoftClip(r)
 				out[2*f], out[2*f+1] = l, r
@@ -645,7 +693,18 @@ func (m *Mixer) sum(out []float32, n int) {
 				peak = a
 			}
 			sq += l*l + r*r
+			stats.Peak[0] = max(stats.Peak[0], abs32(l))
+			stats.Peak[1] = max(stats.Peak[1], abs32(r))
+			stats.RMS[0] += l * l
+			stats.RMS[1] += r * r
 		}
+		if b.duck != nil {
+			b.duck.publish()
+		}
+		for k := range stats.RMS {
+			stats.RMS[k] = float32(math.Sqrt(float64(stats.RMS[k]) / float64(n)))
+		}
+		b.levels(stats)
 		b.peak.Store(math.Float32bits(peak))
 		b.rms.Store(math.Float32bits(float32(math.Sqrt(float64(sq / float32(2*n))))))
 		b.level.Store(math.Float32bits(b.gain))

@@ -11,7 +11,7 @@ const {webcrypto} = require('node:crypto');
 
 const code = fs.readFileSync(path.join(__dirname, 'audio_worker.js'), 'utf8');
 
-function harness({shared = false, target = 3072, version = 4, active = 0} = {}) {
+function harness({shared = false, target = 3072, version = 5, active = 0} = {}) {
     const memory = new WebAssembly.Memory({initial:32});
     const enc = new TextEncoder(), dec = new TextDecoder();
     const messages = [], calls = [], output = [], errors = [];
@@ -75,7 +75,7 @@ function harness({shared = false, target = 3072, version = 4, active = 0} = {}) 
 }
 
 test('a mismatched reactor ABI fails before the output is attached', () => {
-    const h=harness({version:3});
+    const h=harness({version:4});
     assert.equal(h.messages.length,1);
     assert.equal(h.messages[0].type,'fatal');
     assert.match(h.messages[0].error,/ABI version mismatch/);

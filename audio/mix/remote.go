@@ -21,9 +21,12 @@ type RemoteVoice struct {
 }
 
 type RemoteBus struct {
-	Gain float32
-	Peak float32
-	RMS  float32
+	Stats BusStats
+	Duck  float32
+	Hold  int
+	Gain  float32
+	Peak  float32
+	RMS   float32
 }
 
 // RemoteBatch acknowledges commands and records releases independently of the bounded, potentially lossy event queue.
@@ -161,6 +164,12 @@ func (c *RemoteClient) Apply(b RemoteBatch) error {
 		h.started.Store(true)
 	}
 	for i, b := range b.Buses {
+		target := &c.m.buses[i]
+		target.meter.store(b.Stats)
+		if target.duck != nil {
+			target.duck.current.Store(math.Float32bits(b.Duck))
+			target.duck.left.Store(uint32(b.Hold))
+		}
 		c.m.buses[i].level.Store(math.Float32bits(b.Gain))
 		c.m.buses[i].peak.Store(math.Float32bits(b.Peak))
 		c.m.buses[i].rms.Store(math.Float32bits(b.RMS))
@@ -250,6 +259,9 @@ func (r *RemoteMixer) SetSampleRate(rate int) error {
 		return errRemoteProtocol
 	}
 	r.m.SetSampleRate(rate)
+	if r.m.SampleRate() != rate {
+		return errRemoteProtocol
+	}
 	return nil
 }
 
@@ -278,6 +290,8 @@ func (r *RemoteMixer) Drain() (RemoteBatch, error) {
 		}
 	}
 	for i := range b.Buses {
+		b.Buses[i].Stats = r.m.Stats(i)
+		b.Buses[i].Duck, b.Buses[i].Hold = r.m.DuckLevel(i)
 		b.Buses[i].Gain = r.m.BusGain(i)
 		b.Buses[i].Peak, b.Buses[i].RMS = r.m.Meters(i)
 	}
