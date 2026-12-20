@@ -99,6 +99,7 @@ type bus struct {
 }
 
 type Mixer struct {
+	tap       atomic.Pointer[OutputTap]
 	cfg       Config
 	rate      float64
 	srate     atomic.Int32

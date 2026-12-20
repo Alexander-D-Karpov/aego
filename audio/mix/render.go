@@ -7,11 +7,16 @@ import (
 )
 
 func (m *Mixer) Mix(out []float32) {
+	tap := m.tap.Load()
+	pcm := out
 	m.drain()
 	for len(out) >= 2 {
 		n := m.span(min(len(out)/2, m.cfg.Block))
 		m.chunk(out[:n*2], n)
 		out = out[n*2:]
+	}
+	if tap != nil {
+		tap.push(pcm)
 	}
 }
 
@@ -584,6 +589,9 @@ func (m *Mixer) renderStream(v *voice, acc []float32, n int) bool {
 func (m *Mixer) Skip(frames int) {
 	m.drain()
 	frames = max(frames, 0)
+	if tap := m.tap.Load(); tap != nil {
+		tap.written += int64(frames)
+	}
 	if m.discard != nil && frames > 0 {
 		for frames > 0 {
 			n := m.span(min(frames, m.cfg.Block))
