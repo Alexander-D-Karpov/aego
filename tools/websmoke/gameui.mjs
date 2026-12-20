@@ -340,22 +340,42 @@ async function lastSignal(page, canvas, capture) {
     const releasing = await capture("opening");
     const gate = image => count(image,x(426),y(144),Math.round(64*scale),Math.round(108*scale),
         (r,g,b)=>r<115 && g>174 && b>140);
-    assert.ok(ink(releasing,475,341,121,30)>45 && gate(releasing)<20,"missing Skip or premature gate");
+    assert.ok(ink(releasing,475,341-toolbar/scale,121,30)>45 && gate(releasing)<20,"missing Skip or premature gate");
     for (let i=0;i<5;i++) await advance(page,25);
     const unlocked = await capture("unlocked");
     assert.ok(gate(unlocked)>1400,"open gate missing from the airlock camera");
-    await click(530,355);
-    await page.evaluate(() => aegoGame.lockstep(false));
-    await advance(page,15);
-    const paid = await capture("paid");
-    const room = image => count(image,x(60),y(226),Math.round(584*scale),Math.round(14*scale),
+    // The controls sit on the safe bottom edge. The rail uses the camera's full viewport.
+    const lower = v => v - toolbar / scale;
+    const room = image => count(image,x(480),y(lower(226)),Math.round(164*scale),Math.round(14*scale),
         (r,g,b)=>r<50 && g>66 && g<105 && b>86 && b<123);
-    assert.ok(room(paid)>300 && ink(paid,250,341,205,30)>50,"missing track or radio after the scene transition");
     const board = image => {
         const data = [];
-        for (let j=y(63);j<y(87);j++) data.push(image.data.subarray(4*(j*image.width+x(96)),4*(j*image.width+x(468))));
-        return Buffer.concat(data);
+        // Compare the teal glyph mask. The two cameras clear to different colors.
+        for (let j=y(63);j<y(87);j++) for (let i=x(307);i<x(400);i++) {
+            const k = 4*(j*image.width+i);
+            data.push(Number(image.data[k+1]>165 && image.data[k+2]>150 && image.data[k]<140));
+        }
+        assert.ok(data.includes(1), "coin text missing");
+        return Buffer.from(data);
     };
+    const radio = image => ink(image,250,lower(341),205,30);
+    await click(530,lower(355));
+    await page.evaluate(() => aegoGame.lockstep(false));
+    await advance(page,15);
+    let paid = await capture(partial ? "offline" : "paid");
+    if (partial) {
+        assert.equal(room(paid),0,"entered the unloaded platform while offline");
+        assert.ok(ink(paid,475,lower(341),121,30)>45 && radio(paid)===0,"missing Retry after failed range request");
+        const credited = board(paid);
+        const requests = archive.length;
+        await page.context().setOffline(false);
+        await click(530,lower(355));
+        await advance(page,25);
+        paid = await capture("paid");
+        assert.ok(archive.slice(requests).some(r=>r.status===206),"Retry did not fetch missing platform data");
+        assert.ok(credited.equals(board(paid)),"retry changed the reward");
+    }
+    assert.ok(room(paid)>300 && radio(paid)>50,"missing track or radio after the scene transition");
     assert.ok(!board(unlocked).equals(board(paid)),"missing reward");
     const readSlot = () => page.evaluate(()=>Object.entries(localStorage).find(([k])=>k.endsWith("/receiver.aesave"))?.[1]);
     const previous = await readSlot();
@@ -365,7 +385,7 @@ async function lastSignal(page, canvas, capture) {
     await advance(page,15);
     const restored = await capture("restored");
     assert.ok(board(paid).equals(board(restored)) && room(restored)>300,"reward or platform lost after load");
-    await click(352,355);
+    await click(352,lower(355));
     const final = await capture("return-call");
     assert.ok(board(paid).equals(board(final)) && ink(final,110,181,470,46)>150,"call back changed the reward or lost the final line");
 }
