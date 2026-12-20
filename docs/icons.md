@@ -308,7 +308,7 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `vec.force` | engine | 16 | Vectors → Forces | ok |
 | `vec.gravity` | engine | 16 | Vectors → Gravity | ok |
 | `vec.velocity` | engine | 16 | Vectors → Velocity | ok |
-| `view.capture` | engine | 16 | Scene → Capture Scene View | ok |
+| `view.capture` | engine | 16 | Scene and Game views, capture a still image | ok |
 | `view.dock` | engine | 16 | maximized tab: restore the layout | ok |
 | `view.fullscreen` | engine | 16 | Play → Full Screen Play | ok |
 | `view.grid` | engine | 16 | Scene View toolbar: grid | ok |
@@ -317,6 +317,8 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `view.minimap` | engine | 16 | code editor: minimap | ok |
 | `view.ortho` | engine | 16 | Scene → Orthographic 3D View | ok |
 | `view.overlays` | engine | 16 | Window → Game View Overlays | ok |
+| `view.recording` | engine | 16 | Game View, recording options | ok |
+| `view.save_take` | engine | 16 | Game View, finish and save recording | ok |
 | `view.snap` | engine | 16 | Scene View toolbar: snap | ok |
 | `view.split` | engine | 16 | code editor: split | ok |
 | `view.split_down` | engine | 16 | Scripts → Split Down | ok |

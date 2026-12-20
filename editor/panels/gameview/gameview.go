@@ -27,7 +27,17 @@ import (
 
 const CommandOverlays = context.OverlayGame
 
+type Recording interface {
+	Draw(*core.Context, mathx.Rect) mathx.Rect
+	Indicator(*core.Context, mathx.Rect)
+	Layers() (hud, captions, request bool)
+	Frame(*rt.Target, []view.View)
+}
+
 type Panel struct {
+	Recording     Recording
+	capture       *rt.Target
+	controls      mathx.Rect
 	probe         context.GameProbe
 	probeWorld    *engine.World
 	play          *play.Controller
@@ -99,6 +109,10 @@ func (p *Panel) Close() {
 		p.pool.Release(p.target)
 		p.target = nil
 	}
+	if p.capture != nil {
+		p.pool.Release(p.capture)
+		p.capture = nil
+	}
 	p.pool.Close()
 }
 
@@ -130,6 +144,10 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 
 	p.previewScene = nil
 	if p.play.State() == play.Stopped {
+		if p.capture != nil {
+			p.pool.Release(p.capture)
+			p.capture = nil
+		}
 		p.bar = mathx.Rect{}
 		p.tl.Reset()
 		if p.vp.CameraPreview != nil {
@@ -153,7 +171,15 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		p.tl.Draw(ui, r)
 	}
 	m := ui.Mouse()
-	onBar := p.bar.Contains(m) || p.tl.Holds(m)
+	p.controls = mathx.Rect{}
+	if p.Recording != nil && !p.vp.Bare {
+		if p.play.Captured() || p.probe != nil {
+			p.Recording.Indicator(ui, r)
+		} else {
+			p.controls = p.Recording.Draw(ui, r)
+		}
+	}
+	onBar := p.bar.Contains(m) || p.tl.Holds(m) || p.controls.Contains(m)
 	if p.probe != nil && !p.play.Captured() {
 		if ui.KeyPressed(input.KeyEscape) {
 			p.stopProbe()
@@ -288,7 +314,30 @@ func (p *Panel) render() {
 	} else {
 		p.releasePreview()
 	}
-	p.hasCamera = p.play.RenderPreview(t, preview)
+	var capture frame.CaptureOutput
+	if p.Recording != nil && p.play.State() != play.Stopped {
+		hud, captions, want := p.Recording.Layers()
+		if want {
+			dst, err := p.pool.Resize(p.capture, t.W, t.H, false)
+			if err == nil {
+				p.capture = dst
+				capture = frame.CaptureOutput{Target: dst, HUD: hud, Captions: captions}
+			} else {
+				p.Recording.Frame(nil, nil)
+			}
+		} else if p.capture != nil {
+			p.pool.Release(p.capture)
+			p.capture = nil
+		}
+	}
+	p.hasCamera = p.play.RenderCapture(t, preview, capture)
+	if capture.Target != nil {
+		if p.hasCamera {
+			p.Recording.Frame(capture.Target, p.play.Views())
+		} else {
+			p.Recording.Frame(nil, nil)
+		}
+	}
 	p.lastScene = p.play.Scene()
 	p.lastTick = p.play.Ticks()
 	if p.play.State() != play.Stopped && p.hasCamera {

@@ -209,6 +209,7 @@ type App struct {
 	files          *assetfiles.Files
 	prefabs        *prefabs.Service
 	gameView       *gameview.Panel
+	recording      *gameRecording
 	profiler       *profiler.Panel
 	viewport       *services.Viewport
 	settings       *projectsettings.Panel
@@ -657,6 +658,7 @@ func (a *App) Init(e *engine.Engine) error {
 	a.ctx.NewScene = a.createScene
 	a.ctx.NewPrefab = a.createPrefab
 	a.gameView = gameview.New(a.play, a.viewport)
+	a.setupRecording()
 	a.ctx.GamePostOutput = a.gameView.PostOutput
 	a.profiler = profiler.New(profiler.Deps{
 		Tracer:      e.Trace(),
@@ -1243,6 +1245,7 @@ func (a *App) PaceFrame() {
 }
 
 func (a *App) Shutdown() {
+	a.closeRecording()
 	if a.remoteArt != nil {
 		a.remoteArt.StopServer()
 	}

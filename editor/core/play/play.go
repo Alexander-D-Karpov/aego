@@ -689,13 +689,21 @@ func (c *Controller) Tick(dt float64) {
 func (c *Controller) Render(t *rt.Target) bool { return c.RenderPreview(t, frame.PostPreview{}) }
 
 // RenderPreview can temporarily bypass the stack for this editor draw only.
-func (c *Controller) RenderPreview(t *rt.Target, preview frame.PostPreview) (cameras bool) {
+func (c *Controller) RenderPreview(t *rt.Target, preview frame.PostPreview) bool {
+	return c.RenderCapture(t, preview, frame.CaptureOutput{})
+}
+
+func (c *Controller) RenderCapture(t *rt.Target, preview frame.PostPreview, capture frame.CaptureOutput) (cameras bool) {
 	if c.state == Stopped || c.runner == nil || t == nil {
 		return false
 	}
 	defer c.guard("render")
 	c.runner.SetPostPreview(preview)
 	defer c.runner.SetPostPreview(frame.PostPreview{})
+	if capture.Target != nil {
+		c.runner.SetCaptureOutput(capture)
+		defer c.runner.SetCaptureOutput(frame.CaptureOutput{})
+	}
 	start := time.Now()
 	c.runner.SetPooledTarget(t)
 	c.runner.ClearFixedView()

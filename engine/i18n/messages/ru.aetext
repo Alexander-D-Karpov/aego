@@ -1428,6 +1428,75 @@ messages version=1 lang=ru {
   msg "editor.noise.seed" {
     text="Зерно (seed)"
   }
+  msg "editor.record.actual" {
+    text="Размер окна"
+  }
+  msg "editor.record.audio" {
+    text="Звук"
+  }
+  msg "editor.record.cancel" {
+    text="Отменить запись"
+  }
+  msg "editor.record.captions" {
+    text="Субтитры"
+  }
+  msg "editor.record.counts" {
+    text="Кадров {frames} · пропущено {lost} · очередь {queue}"
+  }
+  msg "editor.record.folder" {
+    text="Выбрать папку для новых записей"
+  }
+  msg "editor.record.fps" {
+    text="Изменить частоту кадров"
+  }
+  msg "editor.record.limit" {
+    text="Изменить максимальную длительность в минутах и секундах"
+  }
+  msg "editor.record.next" {
+    text="Переключаться между областями камер"
+  }
+  msg "editor.record.no_picker" {
+    text="Выбор папки недоступен на этой платформе."
+  }
+  msg "editor.record.open" {
+    text="Открыть последнюю запись"
+  }
+  msg "editor.record.pause" {
+    text="Приостановить запись обеих дорожек и продолжить игру"
+  }
+  msg "editor.record.paused" {
+    text="Пауза"
+  }
+  msg "editor.record.resume" {
+    text="Продолжить запись"
+  }
+  msg "editor.record.saving" {
+    text="Сохранение…"
+  }
+  msg "editor.record.size" {
+    text="Изменить размер кадра. При изменении пропорций окна по краям появятся поля."
+  }
+  msg "editor.record.start" {
+    text="Записать видео в формате Matroska"
+  }
+  msg "editor.record.still" {
+    text="Сохранить PNG из выбранной области игры"
+  }
+  msg "editor.record.stop" {
+    text="Остановить и сохранить запись"
+  }
+  msg "editor.record.title" {
+    text="Запись игры"
+  }
+  msg "editor.record.unavailable" {
+    text="Запись остановлена. Выбранная область игры больше не видна."
+  }
+  msg "editor.record.view" {
+    text="Камера {n}"
+  }
+  msg "editor.record.whole" {
+    text="Все камеры"
+  }
   msg "editor.remoteart.title" { text="Remote Art Studio" }
   msg "editor.remoteart.connections" { text="Сервер и устройства" }
   msg "editor.command.art.new_blank" { text="Новый пустой рисунок" }

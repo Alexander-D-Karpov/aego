@@ -30,6 +30,7 @@ func (a *App) captureTexture(tex gpu.TextureHandle, w, h int, name string) {
 
 // FrameFinished reads the target before the next UI update can resize it.
 func (a *App) FrameFinished() {
+	a.finishRecordingFrame()
 	for _, c := range a.captures {
 		a.saveCapture(c)
 	}

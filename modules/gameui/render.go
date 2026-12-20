@@ -181,7 +181,7 @@ func (drawSystem) Run(ctx *engine.Context) {
 	h.placeWorldNotices(fr.Views(), fr.ViewOrder)
 	timing := &h.profile.Timing
 	h.fonts.timing = timing
-	flush := func(scale float32, owner int) {
+	flush := func(scale float32, owner int, captions bool) {
 		if h.list.Empty() {
 			return
 		}
@@ -200,6 +200,15 @@ func (drawSystem) Run(ctx *engine.Context) {
 		}
 		h.list.Flush(vf, font, white, 0)
 		vf.End()
+		mirror := fr.CaptureOutput()
+		dst := mirror.Target
+		if dst != nil && dst.W == out.W && dst.H == out.H && ((captions && mirror.Captions) || (!captions && mirror.HUD)) {
+			sv.Target, sv.TargetW, sv.TargetH = dst.Texture, dst.BucketW, dst.BucketH
+			sv.Label = "capture.ui"
+			vf = rnd.View(sv)
+			h.list.Flush(vf, font, white, 0)
+			vf.End()
+		}
 	}
 	for _, key := range h.order {
 		s, _ := h.arena.Get(key)
@@ -211,14 +220,14 @@ func (drawSystem) Run(ctx *engine.Context) {
 		h.paint(key, s)
 		owner := int(s.root.Player)
 		timing.end(start, &timing.output(owner).Paint)
-		flush(s.scale, owner)
+		flush(s.scale, owner, false)
 	}
 	if h.hasCaptions() {
 		h.list.Reset()
 		start := timing.begin()
 		h.paintCaptions(out.W, out.H)
 		timing.end(start, &timing.Shared.Paint)
-		flush(max(1, h.surface.Density), -1)
+		flush(max(1, h.surface.Density), -1, true)
 	}
 }
 

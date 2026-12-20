@@ -183,7 +183,7 @@ var rules = []rule{
 	{"editor/...", editorAllow, nil},
 	{"editor/core/code/...", with(editorAllow, "script/token"), nil},
 	{"editor/panels/remoteart", with(editorAllow, "art", "tools/artstudio/host", "tools/artstudio/remote"), nil},
-	{"editor/shell/...", with(editorAllow, "modules/...", "art", "tools/artstudio/remote"), nil},
+	{"editor/shell/...", with(editorAllow, "modules/...", "art", "tools/artstudio/remote", "runtime/recording"), nil},
 	{"editor/panels/scripteditor", with(editorAllow, "script/langsvc", "script/workspace", "script/source", "script/diag"), nil},
 	{"app", []string{"..."}, nil},
 	{"app/docstool", []string{"..."}, nil},

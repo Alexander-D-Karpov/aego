@@ -7507,6 +7507,75 @@ messages version=1 lang=en {
   msg "editor.profiler.zone_dur_pct_of_the" {
     text="{zone}\n{dur}   {pct}% of the frame"
   }
+  msg "editor.record.actual" {
+    text="Original size"
+  }
+  msg "editor.record.audio" {
+    text="Audio"
+  }
+  msg "editor.record.cancel" {
+    text="Discard the recording"
+  }
+  msg "editor.record.captions" {
+    text="Captions"
+  }
+  msg "editor.record.counts" {
+    text="{frames} frames · {lost} dropped · queue {queue}"
+  }
+  msg "editor.record.folder" {
+    text="Choose the folder for new captures"
+  }
+  msg "editor.record.fps" {
+    text="Change the picture rate"
+  }
+  msg "editor.record.limit" {
+    text="Change the recording limit in minutes and seconds"
+  }
+  msg "editor.record.next" {
+    text="Cycle through camera viewports"
+  }
+  msg "editor.record.no_picker" {
+    text="Folder selection is unavailable on this platform."
+  }
+  msg "editor.record.open" {
+    text="Open the last saved capture"
+  }
+  msg "editor.record.pause" {
+    text="Pause both tracks while the game continues"
+  }
+  msg "editor.record.paused" {
+    text="Paused"
+  }
+  msg "editor.record.resume" {
+    text="Resume recording"
+  }
+  msg "editor.record.saving" {
+    text="Saving…"
+  }
+  msg "editor.record.size" {
+    text="Cycle output sizes. Resizing the view adds bars to preserve the aspect ratio."
+  }
+  msg "editor.record.start" {
+    text="Record a Matroska movie"
+  }
+  msg "editor.record.still" {
+    text="Save a PNG of the selected game output"
+  }
+  msg "editor.record.stop" {
+    text="Stop and save the recording"
+  }
+  msg "editor.record.title" {
+    text="Game recording"
+  }
+  msg "editor.record.unavailable" {
+    text="Recording stopped because the selected game output is no longer visible."
+  }
+  msg "editor.record.view" {
+    text="View {n}"
+  }
+  msg "editor.record.whole" {
+    text="All views"
+  }
   msg "editor.references.assets_missing_asset_s_nodes" {
     text="{assets} missing asset(s), {nodes} missing node reference(s)"
   }

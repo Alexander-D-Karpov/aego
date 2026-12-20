@@ -86,6 +86,7 @@ type Runner struct {
 	hasFixed            bool
 	preview2DIn3D       bool
 	captureView         view.ID
+	capture             CaptureOutput
 	factor              float32
 	rscale              float32
 	pooledTarget        bool
@@ -659,7 +660,34 @@ func (r *Runner) Output() Output {
 	return Output{W: r.pixelW, H: r.pixelH, TargetW: r.pixelW, TargetH: r.pixelH, Scale: r.scale}
 }
 
+// CaptureOutput mirrors the authored image before editor tools and diagnostics are drawn.
+type CaptureOutput struct {
+	Target        *rt.Target
+	HUD, Captions bool
+}
+
+func (r *Runner) SetCaptureOutput(c CaptureOutput) { r.capture = c }
+func (r *Runner) CaptureOutput() CaptureOutput     { return r.capture }
+
+func (r *Runner) mirror() {
+	dst := r.capture.Target
+	out := r.Output()
+	if r.render == nil || dst == nil || out.Target.IsZero() || out.Target == dst.Texture || out.W != dst.W || out.H != dst.H {
+		return
+	}
+	v := view.ScreenView(dst.W, dst.H, 1)
+	v.Target, v.TargetW, v.TargetH = dst.Texture, dst.BucketW, dst.BucketH
+	v.DoClear, v.Clear, v.Label = true, mathx.Color{A: 1}, "capture.world"
+	f := r.render.View(v)
+	src := rt.Target{Texture: out.Target, W: out.W, H: out.H, BucketW: out.TargetW, BucketH: out.TargetH}
+	f.Sprite(sprite.Draw{Region: src.Region(), Size: mathx.Vec2{X: float32(dst.W), Y: float32(dst.H)}, Tint: mathx.White})
+	f.End()
+}
+
 func (r *Runner) Present() {
+	if r.capture.Target != nil {
+		r.mirror()
+	}
 	if !r.scaling || r.scaled == nil || r.render == nil || r.outScale <= 0 {
 		return
 	}

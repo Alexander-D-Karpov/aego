@@ -49,6 +49,14 @@ func Encode(w, h int, rgba []byte, flip bool) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+func Prepare(root string) (string, error) {
+	dir := filepath.Join(root, filepath.FromSlash(Dir))
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return "", err
+	}
+	return dir, nil
+}
+
 func Save(root, name string, w, h int, rgba []byte, flip bool, now time.Time) (string, error) {
 	data, err := Encode(w, h, rgba, flip)
 	if err != nil {
