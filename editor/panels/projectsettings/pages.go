@@ -82,5 +82,6 @@ func (p *Panel) drawProject(ui *core.Context, pr *project.Project) bool {
 	changed = intField(ui, i18n.Tr("editor.projectsettings.height", "Height"), &pr.Window.Height, 64) || changed
 	changed = textField(ui, i18n.Tr("editor.projectsettings.game_title", "Title"), &pr.Window.Title) || changed
 	changed = widgets.Checkbox(ui, i18n.Tr("editor.projectsettings.direct_touch", "Web touch without virtual gamepad"), &pr.Window.DirectTouch) || changed
+	changed = widgets.Checkbox(ui, i18n.Tr("editor.projectsettings.recording", "Allow local game recording"), &pr.Window.AllowRecording) || changed
 	return changed
 }

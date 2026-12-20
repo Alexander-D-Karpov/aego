@@ -61,6 +61,7 @@ type webList struct {
 
 type webPage struct {
 	DirectTouch bool
+	Recording   bool
 	Title       string
 	Build       string
 	Icon        bool
@@ -184,6 +185,13 @@ func (j *job) packWeb() error {
 	if err != nil {
 		return err
 	}
+	if j.p.Window.AllowRecording {
+		recorder, err := fs.ReadFile(webFS, "web/recording.js")
+		if err != nil {
+			return err
+		}
+		loader = append(append(recorder, '\n'), loader...)
+	}
 	if err := writeFile(filepath.Join(j.out, webLoader), loader, webLoader); err != nil {
 		return err
 	}
@@ -219,7 +227,7 @@ func (j *job) packWeb() error {
 		return err
 	}
 	var page bytes.Buffer
-	if err := webIndexTmpl.Execute(&page, webPage{Title: j.webTitle(), Build: build, Icon: j.icon != nil, DirectTouch: j.p.Window.DirectTouch}); err != nil {
+	if err := webIndexTmpl.Execute(&page, webPage{Title: j.webTitle(), Build: build, Icon: j.icon != nil, DirectTouch: j.p.Window.DirectTouch, Recording: j.p.Window.AllowRecording}); err != nil {
 		return err
 	}
 	if err := writeFile(filepath.Join(j.out, webIndex), page.Bytes(), webIndex); err != nil {

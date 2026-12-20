@@ -20,6 +20,9 @@ messages version=1 lang=ru {
   msg "editor.projectsettings.direct_touch" {
     text="Касания без геймпада в веб-игре"
   }
+  msg "editor.projectsettings.recording" {
+    text="Разрешить локальную запись игры"
+  }
   msg "editor.projectsettings.game_title" {
     text="Заголовок"
   }

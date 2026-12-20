@@ -20,6 +20,9 @@ messages version=1 lang=en {
   msg "editor.projectsettings.direct_touch" {
     text="Web touch without virtual gamepad"
   }
+  msg "editor.projectsettings.recording" {
+    text="Allow local game recording"
+  }
   msg "editor.projectsettings.game_title" {
     text="Title"
   }

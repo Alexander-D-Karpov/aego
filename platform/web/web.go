@@ -190,6 +190,7 @@ func (p *Platform) CreateWindow(desc platform.WindowDesc) (platform.Window, erro
 		c.Call("setAttribute", "data-aego-renderer", "canvas2d")
 	}
 	w := &Window{p: p, canvas: c, style: c.Get("style"), ctx: ctx, cursor: 255}
+	w.capture = c.Get("aegoCaptureFrame")
 	c.Set("tabIndex", 0)
 	w.style.Set("touchAction", "none")
 	w.style.Set("outline", "none")
@@ -307,6 +308,7 @@ type memory struct {
 type Window struct {
 	p           *Platform
 	canvas      js.Value
+	capture     js.Value
 	style       js.Value
 	ctx         js.Value
 	observer    js.Value
@@ -450,7 +452,11 @@ func (w *Window) PointerLocked() bool {
 	return w.locked
 }
 
-func (w *Window) SwapBuffers() {}
+func (w *Window) SwapBuffers() {
+	if w.capture.Type() == js.TypeFunction {
+		w.capture.Invoke()
+	}
+}
 
 func (w *Window) StartTextInput() {
 	w.textInput = true

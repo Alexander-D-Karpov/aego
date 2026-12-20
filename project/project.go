@@ -25,10 +25,11 @@ var (
 )
 
 type WindowSettings struct {
-	Width       int
-	Height      int
-	Title       string
-	DirectTouch bool
+	Width          int
+	Height         int
+	Title          string
+	DirectTouch    bool
+	AllowRecording bool
 }
 
 type Project struct {
@@ -223,6 +224,12 @@ func Load(root string) (*Project, error) {
 		if v, ok := w.Field("height"); ok {
 			p.Window.Height = int(v.AsInt())
 		}
+		if v, ok := w.Field("allowRecording"); ok {
+			if v.Kind != aetext.VBool {
+				return nil, errs.New(errs.ProjectBadFile, "window.allowRecording must be true or false")
+			}
+			p.Window.AllowRecording = v.Bool
+		}
 		if v, ok := w.Field("directTouch"); ok {
 			if v.Kind != aetext.VBool {
 				return nil, errs.New(errs.ProjectBadFile, "window.directTouch must be true or false")
@@ -280,6 +287,9 @@ func (p *Project) Encode() []byte {
 		aetext.Field{Name: "height", Value: aetext.Int(int64(p.Window.Height))},
 		aetext.Field{Name: "title", Value: aetext.String(p.Window.Title)},
 	)
+	if p.Window.AllowRecording {
+		window.SetField("allowRecording", aetext.Bool(true))
+	}
 	if p.Window.DirectTouch {
 		window.SetField("directTouch", aetext.Bool(true))
 	}

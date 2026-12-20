@@ -290,6 +290,9 @@ func (a *Audio) attach() {
 	a.gain.Get("gain").Set("value", a.level())
 	node.Call("connect", a.gain)
 	a.gain.Call("connect", a.ctx.Get("destination"))
+	if f := a.g.Get("aegoRecordingOutput"); f.Type() == js.TypeFunction {
+		f.Invoke(a.gain)
+	}
 	a.ready = true
 	a.notifyWorkerState()
 }
@@ -564,6 +567,9 @@ func (a *Audio) Close() {
 	if currentAudio == a {
 		a.g.Delete("aegoAudioStats")
 		a.g.Delete("aegoAudioMute")
+		if f := a.g.Get("aegoRecordingOutput"); f.Type() == js.TypeFunction {
+			f.Invoke(js.Null())
+		}
 		currentAudio = nil
 	}
 	if !a.loading {

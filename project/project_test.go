@@ -9,6 +9,27 @@ import (
 	"aego/core/ids"
 )
 
+func TestRecordingOptIn(t *testing.T) {
+	root := t.TempDir()
+	p, err := Create(root, "Test", false)
+	if err != nil || p.Window.AllowRecording {
+		t.Fatal(err)
+	}
+	p.Window.AllowRecording = true
+	if err = p.Save(); err != nil {
+		t.Fatal(err)
+	}
+	if back, err := Load(root); err != nil || !back.Window.AllowRecording {
+		t.Fatal("lost recording opt-in", err)
+	}
+	if err = os.WriteFile(p.FilePath(), []byte(`project version=1 { name="Test" window { allowRecording="yes" } }`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = Load(root); err == nil {
+		t.Fatal("accepted invalid allowRecording")
+	}
+}
+
 func TestWebTouchSetting(t *testing.T) {
 	root := t.TempDir()
 	p, err := Create(root, "Test", false)

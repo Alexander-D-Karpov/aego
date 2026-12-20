@@ -8,6 +8,7 @@ project version=1 {
     height=720
     title="Last Signal"
     directTouch=true
+    allowRecording=true
   }
   audio.mixer {
     voice=radio
