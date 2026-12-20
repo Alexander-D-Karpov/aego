@@ -83,6 +83,11 @@ type videoView struct {
 	doc                           *document.AssetDocument
 	player                        matroska.Player
 	tex                           texture.FrameTexture
+	strip                         movieStrip
+	lines                         lineSheet
+	locale                        string
+	captionSamples                []sequence.Sample
+	anchor                        int64
 	sound                         videoMixer
 	epoch                         uint64
 	generation                    uint32
@@ -100,6 +105,9 @@ func (v *videoView) close() {
 	v.pause()
 	v.player.Close()
 	v.tex.Close()
+	v.strip.close()
+	v.lines = lineSheet{}
+	v.captionSamples = nil
 	v.started = false
 	v.summary = ""
 }
@@ -130,6 +138,7 @@ func (v *videoView) refresh() {
 		src, err := v.ed.Loader.Video(v.doc.Asset)
 		if err == nil {
 			v.bytes = src.Size()
+			v.strip.source = src
 			err = v.player.Prepare(context.Background(), untrimmed{src}, 15*time.Second)
 		}
 		v.issue = err
@@ -234,7 +243,7 @@ func (v *videoView) play(now float64) {
 		v.editErr = err
 		return
 	}
-	v.sound, v.epoch = mx, mx.PreviewEpoch()
+	v.sound, v.epoch, v.anchor = mx, mx.PreviewEpoch(), at
 }
 
 func (v *videoView) advance(now float64) {
@@ -250,7 +259,13 @@ func (v *videoView) advance(now float64) {
 	}
 	dt := int64(math.Round(max(0, now-v.last) * matroska.Second))
 	v.last = now
-	if v.player.Status().Position+dt >= v.out {
+	at := v.player.Status().Position
+	if v.sound != nil {
+		if elapsed, live := v.sound.PreviewPosition(); live && elapsed >= 0 && elapsed <= 86400 {
+			dt = max(0, v.anchor+int64(math.Round(float64(elapsed)*matroska.Second))-at)
+		}
+	}
+	if at+dt >= v.out {
 		v.pause()
 		if v.loop {
 			v.player.Seek(v.in)
@@ -271,6 +286,9 @@ func (v *videoView) step(index int) {
 }
 
 func (v *videoView) insert(t *timeline, rev uint64, laneID string, at media.Tick) error {
+	if v.doc.Dirty() || v.doc.Metadata == nil || v.doc.Metadata.Code == nil || v.doc.Metadata.Conflict || v.doc.Metadata.Code.Rev() != v.metaRev {
+		return errors.New(i18n.Tr("editor.video.save_first", "Save the video selection before inserting it."))
+	}
 	// The player applies the asset's In point, so the sequence starts at clip-relative zero.
 	duration, err := media.Rescale(v.out-v.in, int64(media.Second), matroska.Second)
 	if err != nil || duration < 1 || t.program == nil || at < 0 || media.Tick(duration) > t.program.Duration()-at {
@@ -329,7 +347,7 @@ func (v *videoView) insertDialog() {
 	q.add(i18n.Tr("editor.video.track", "Video track"), choices[0], choices...)
 	q.Buttons = applyButtons()
 	q.Submit = func(values []string) {
-		if len(values) != 1 || v.ed.Docs == nil || v.ed.Docs.AssetDocument(v.doc.Asset) != v.doc || v.metaRev != rev || v.doc.Metadata != nil && v.doc.Metadata.Code.Rev() != rev {
+		if len(values) != 1 || v.ed.Docs == nil || v.ed.Docs.AssetDocument(v.doc.Asset) != v.doc || v.metaRev != rev || v.doc.Metadata == nil || v.doc.Metadata.Code == nil || v.doc.Metadata.Code.Rev() != rev {
 			return
 		}
 		for i, name := range choices {

@@ -9134,6 +9134,9 @@ messages version=1 lang=en {
   msg "editor.vectors.scale" {
     text="Scale {value}"
   }
+  msg "editor.video.captions" {
+    text="Captions"
+  }
   msg "editor.video.changed" {
     text="The video metadata belongs to another asset."
   }
@@ -9148,6 +9151,9 @@ messages version=1 lang=en {
   }
   msg "editor.video.insert" {
     text="Insert at playhead"
+  }
+  msg "editor.video.invalid_frame" {
+    text="Enter a frame number between 1 and the last frame."
   }
   msg "editor.video.loading" {
     text="Opening video…"
@@ -9181,6 +9187,9 @@ messages version=1 lang=en {
   }
   msg "editor.video.retry" {
     text="Retry"
+  }
+  msg "editor.video.save_first" {
+    text="Save the video selection before inserting it."
   }
   msg "editor.video.stale" {
     text="Resolve pending metadata changes before editing the selection."

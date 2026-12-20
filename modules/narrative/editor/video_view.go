@@ -78,6 +78,11 @@ func (v *videoView) draw(f *services.Frame, area mathx.Rect) {
 	v.advance(ui.Time)
 	screen := col.r
 	screen.H = area.Y + area.H - screen.Y - 5*(h+4) - 8
+	stripH := float32(0)
+	if screen.H >= 240 && screen.W >= 440 {
+		stripH = min(58, screen.H*.16) + 4
+		screen.H -= stripH
+	}
 	ui.Rect(screen, mathx.ColorRGB8(12, 13, 16))
 	if img := v.player.Picture().Pixels; img != nil && v.ed.Renderer != nil && v.tex.Upload(v.ed.Renderer.Device(), img) {
 		w, ht := float32(img.Rect.Dx()), float32(img.Rect.Dy())
@@ -91,7 +96,13 @@ func (v *videoView) draw(f *services.Frame, area mathx.Rect) {
 	col.r.Y += screen.H + 4
 	at := v.player.Status().Position
 	i := c.FrameAt(at)
-	col.title(fmt.Sprintf("%s   /   %s      ·      #%d / %d      ·      %s — %s", movieTime(at), movieTime(c.Duration()), i+1, c.Frames(), movieTime(v.in), movieTime(v.out)))
+	if stripH > 0 {
+		stripRect := col.r
+		stripRect.H = stripH - 4
+		v.drawStrip(ui, stripRect, c)
+		col.r.Y += stripH
+	}
+	v.drawPosition(&col, screen, c, at, i)
 	v.scrub(&col, c, at)
 	r := col.row()
 	button := func(i, n int, id, icon, label string) bool {

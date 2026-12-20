@@ -6,6 +6,7 @@ import (
 	"aego/asset"
 	"aego/core/ids"
 	"aego/core/mathx"
+	editorctx "aego/editor/core/context"
 	"aego/editor/core/document"
 	"aego/engine/i18n"
 	"aego/format/aetext"
@@ -129,13 +130,16 @@ func (v *graphView) reveal(id string) bool {
 }
 
 func (v *graphView) readLanguages() {
-	s := &v.lines
+	v.lines.readLanguages(v.ed)
+}
+
+func (s *lineSheet) readLanguages(ed *editorctx.Editor) {
 	var gen uint32
-	if v.ed.Loader != nil {
-		gen = v.ed.Loader.Generation()
+	if ed.Loader != nil {
+		gen = ed.Loader.Generation()
 	}
 	var live *document.AssetDocument
-	for _, d := range v.ed.Docs.AssetDocuments() {
+	for _, d := range ed.Docs.AssetDocuments() {
 		if d.Kind == asset.ArtLocales && d.Source != nil {
 			live = d
 			break
@@ -155,12 +159,12 @@ func (v *graphView) readLanguages() {
 		s.table, s.issue = locales.Parse(live.Source.Code.Bytes())
 		return
 	}
-	if v.ed.Loader == nil {
+	if ed.Loader == nil {
 		return
 	}
-	s.table, s.issue = asset.ProjectCatalog(v.ed.Loader)
+	s.table, s.issue = asset.ProjectCatalog(ed.Loader)
 	if s.table != nil {
-		v.ed.Loader.Index().Each(func(e *asset.Entry) {
+		ed.Loader.Index().Each(func(e *asset.Entry) {
 			if e.Kind == asset.ArtLocales && !e.Missing {
 				s.catalog = e.ID
 			}

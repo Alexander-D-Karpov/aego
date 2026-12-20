@@ -7222,6 +7222,15 @@ messages version=1 lang=ru {
   msg "editor.video.unmute" {
     text="Включить звук"
   }
+  msg "editor.video.invalid_frame" {
+    text="Укажите номер кадра от 1 до последнего кадра."
+  }
+  msg "editor.video.captions" {
+    text="Титры"
+  }
+  msg "editor.video.save_first" {
+    text="Перед вставкой сохраните границы видео."
+  }
   msg "editor.watch.add" {
     text="Добавить"
   }

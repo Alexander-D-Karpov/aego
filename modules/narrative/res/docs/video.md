@@ -5,6 +5,10 @@ summary: Play an indexed movie on a Game UI image and control its sound on the V
 
 Import a Matroska file (.mkv) with independent Motion JPEG pictures and optional mono or stereo PCM16 little-endian audio. Aego accepts a source up to 256 MiB, dimensions up to 4096 × 4096 and sample rates from 8 to 192 kHz. Open the file in Assets to inspect the decoded pictures. Move to a frame with the scrub bar or frame buttons. Set In includes the current frame. Set Out includes that frame and ends at the next presentation timestamp. Choose a poster and save. The settings live in the metadata beside the unchanged movie.
 
+Click a thumbnail to jump across the source. For an exact frame, enter its number starting at 1 and press Enter. To preview translated captions in Last Signal, open `airlock.aesequence`, then `archive.en.mkv`. Click **Captions** to cycle through the catalog languages and turn captions off. The viewer reads the active subtitle track for the same screen role in an open sequence. It follows the first matching use of the clip. Looping sections use the first pass.
+
+Save your selection before using **Insert at playhead**. The selected duration must fit into a gap on an unlocked video track. Save the sequence separately to keep the edit. Changing a movie’s In point affects all sequences that reference it.
+
 Add an Image named `Feed` to a UI Root. Choose contain to see the entire picture, cover to fill the area with cropping, or stretch to fit the rectangle. Place playback buttons above the Image. Attach this script to the same root, assign the imported movie and set the button actions to `pause`, `resume`, `half`, `mute` and `stop`.
 
 ```aes check

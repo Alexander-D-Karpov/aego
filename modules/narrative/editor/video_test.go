@@ -15,6 +15,7 @@ import (
 	"aego/editor/core/document"
 	"aego/format/aetext"
 	"aego/format/matroska"
+	"aego/format/sequence"
 )
 
 type moviePreview struct {
@@ -22,6 +23,7 @@ type moviePreview struct {
 	jpeg  []byte
 }
 
+func (m moviePreview) Size() int64                            { return 1024 }
 func (m moviePreview) Poster(context.Context) ([]byte, error) { return m.jpeg, nil }
 func (m moviePreview) Open(context.Context) (*matroska.Clip, io.Closer, error) {
 	return &matroska.Clip{Movie: m.movie, Out: m.movie.Duration()}, nil, nil
@@ -32,6 +34,9 @@ func TestVideoDocumentHistoryAndInsert(t *testing.T) {
  duration=705600000 fps=30
  role id="Panel" {kind="screen"}
  track id="Film" {kind="video" role="Panel" property="Feed"}
+ track id="Voice" {kind="subtitle" role="Panel" property="caption"
+    clip id="Station" {start=70560000 end=77616000 text="radio.storm"}
+ }
  }`)
 	docs := timeline.ed.Docs
 	b := matroska.NewBuffer(1 << 20)
@@ -96,13 +101,36 @@ func TestVideoDocumentHistoryAndInsert(t *testing.T) {
 	if movieRate(v.player.Clip()) != "VFR" || v.out != matroska.Second {
 		t.Fatal("metadata", v.out)
 	}
-	v.step(3)
+	if err := v.seekFrame("#4"); err != nil || v.player.Status().Position != 400_000_000 {
+		t.Fatal("seek", err)
+	}
+	for _, bad := range []string{"-1", "0", " 5", "1.2", "end"} {
+		if err := v.seekFrame(bad); err == nil || v.player.Status().Position != 400_000_000 {
+			t.Fatal("invalid frame", bad)
+		}
+	}
+	strip := movieStrip{source: src}
+	strip.prepare(4)
+	for i := range 4 {
+		select {
+		case item := <-strip.ready:
+			if item.index != i || item.img == nil || int(item.img.Pix[0]) < 40*i-4 || int(item.img.Pix[0]) > 40*i+4 {
+				t.Fatal("wrong thumbnail", i)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("missing thumbnail")
+		}
+	}
+	strip.close()
 	v.step(1)
 	if v.player.Status().Position != 30_000_000 {
 		t.Fatal("previous frame did not use PTS")
 	}
 	if err := v.settings(30_000_000, 400_000_000, 2, true); err != nil || !v.doc.Dirty() {
 		t.Fatal("edit", err)
+	}
+	if err := v.insert(timeline, timeline.rev, "Film", media.Second); err == nil {
+		t.Fatal("unsaved trim applied to a different timeline")
 	}
 	code := v.doc.Metadata.Code
 	if !code.Undo() || v.doc.Dirty() {
@@ -139,6 +167,9 @@ func TestVideoDocumentHistoryAndInsert(t *testing.T) {
 		t.Fatal(err)
 	}
 	timeline.refresh()
+	if v.captionAt(timeline, meta.ID, 0) != "radio.storm" || v.captionAt(timeline, meta.ID, media.Second/10) != "" {
+		t.Fatal("caption out of sync")
+	}
 	l := timeline.track("Film")
 	if l == nil || len(l.clips) != 1 {
 		t.Fatal("missing video clip", timeline.issue)
@@ -158,5 +189,24 @@ func TestVideoDocumentHistoryAndInsert(t *testing.T) {
 	}
 	if err := docs.SaveAsset(timeline.doc); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestCaptionSourceCursor(t *testing.T) {
+	w := sequence.Window{Start: 20, End: 35, In: 7, Speed: media.Rate{Num: 1, Den: 2}}
+	for _, tc := range []struct {
+		at, expected media.Tick
+		ok           bool
+	}{{7, 20, true}, {10, 26, true}, {14, 34, true}, {6, 0, false}, {15, 0, false}} {
+		if got, ok := sourceCursor(w, tc.at); ok != tc.ok || got != tc.expected {
+			t.Fatal(tc, got, ok)
+		}
+	}
+	w.Loop = 10
+	if got, ok := sourceCursor(w, 0); !ok || got != 26 {
+		t.Fatal("loop", got, ok)
+	}
+	if _, ok := sourceCursor(w, 10); ok {
+		t.Fatal("loop end accepted")
 	}
 }
