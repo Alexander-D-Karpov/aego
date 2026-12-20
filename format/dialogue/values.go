@@ -198,6 +198,13 @@ func (r *Run) argument(target int, o operand) (aetext.Value, error) {
 }
 func (r *Run) set(slot int, value aetext.Value) error {
 	v := &r.graph.variables[slot]
+	if r.trace != nil && r.trace.record != nil {
+		before, err := r.read(slot)
+		if err != nil {
+			return err
+		}
+		r.trace.record.change(aetext.Field{Name: v.name, Value: before}, value)
+	}
 	if v.scope == "global" || v.scope == "player" {
 		if r.facts == nil {
 			return fmt.Errorf("cannot write %q without fact storage", v.name)

@@ -18,6 +18,7 @@ import (
 	"aego/engine/i18n"
 	"aego/format/dialogue"
 	"aego/modules/gameui"
+	"aego/modules/narrative"
 	"aego/platform/sdl"
 	"aego/project"
 	"aego/save"
@@ -173,6 +174,10 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	clickLabel("Undo")
 	clickLabel(i18n.Tr("editor.dialogue.test", "Test route"))
 	clickLabel(i18n.Tr("editor.dialogue.start", "Start"))
+	clickLabel(i18n.Tr("editor.dialogue.trace", "Step through nodes"))
+	clickLabel(i18n.Tr("editor.dialogue.next_node", "Node →"))
+	shot("trace")
+	clickLabel(i18n.Tr("editor.dialogue.preview", "To preview"))
 	clickLabel("listen")
 	clickLabel("yes")
 	shot("command")
@@ -259,6 +264,23 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	click("call")
 	wait("first", "I’ll do it")
 	wait("second", "Not yet")
+	service := narrative.Of(ed.PlayWorld())
+	observed, ok := service.Observe(id, 0)
+	if !ok || observed.State.Node != "answer" || len(observed.Offers) != 2 || observed.Offers[0].ID != "yes" || observed.OwnerID.IsZero() {
+		t.Fatal("missing observed choice", observed)
+	}
+	observed.Offers[0].ID = "changed"
+	observed.State.Visited[0] = "changed"
+	again, ok := service.Observe(id, 0)
+	if !ok || again.Offers[0].ID != "yes" || again.State.Visited[0] == "changed" {
+		t.Fatal("observation mutated game")
+	}
+	if _, ok := service.Observe(id, 1); ok {
+		t.Fatal("wrong player")
+	}
+	if _, ok := service.Observe(locID, 0); ok {
+		t.Fatal("wrong asset")
+	}
 	shot("choice")
 	click("language")
 	wait("first", "Беру на себя")

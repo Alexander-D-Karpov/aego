@@ -84,9 +84,9 @@ func (g *Graph) Start(entry string, run, generation int64, player int) (*Run, er
 }
 
 func (g *Graph) StartWith(entry string, run, generation int64, player int, facts Facts, params []aetext.Field) (*Run, error) {
-	return g.start(entry, run, generation, player, facts, params, nil)
+	return g.start(entry, "", run, generation, player, facts, params, nil)
 }
-func (g *Graph) start(entry string, run, generation int64, player int, facts Facts, params []aetext.Field, tr *trace) (*Run, error) {
+func (g *Graph) start(entry, from string, run, generation int64, player int, facts Facts, params []aetext.Field, tr *trace) (*Run, error) {
 	i, ok := g.entries[entry]
 	if !ok {
 		return nil, fmt.Errorf("dialogue: unknown entry %q", entry)
@@ -100,6 +100,11 @@ func (g *Graph) start(entry string, run, generation int64, player int, facts Fac
 	r.state.Values = g.defaults()
 	if err := g.assign(&r.state, params, "parameter"); err != nil {
 		return nil, err
+	}
+	if from != "" {
+		if i, ok = g.index[from]; !ok {
+			return nil, fmt.Errorf("dialogue: unknown start node %q", from)
+		}
 	}
 	if err := r.follow(i); err != nil {
 		return nil, err

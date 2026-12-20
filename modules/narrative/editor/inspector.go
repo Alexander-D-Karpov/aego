@@ -15,6 +15,7 @@ import (
 )
 
 type sidebarState struct {
+	debug          routeDebug
 	declarations   declarationForm
 	offset, height float32
 	scroll         widgets.ScrollState

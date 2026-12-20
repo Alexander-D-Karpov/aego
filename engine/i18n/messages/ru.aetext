@@ -288,6 +288,60 @@ messages version=1 lang=ru {
   msg "editor.dialogue.select_group" {
     text="Выбрать группу"
   }
+  msg "editor.dialogue.choice_index" {
+    text="Решение"
+  }
+  msg "editor.dialogue.continue" {
+    text="Продолжить"
+  }
+  msg "editor.dialogue.depth" {
+    text="Глубина"
+  }
+  msg "editor.dialogue.fresh" {
+    text="Пустой стек и история, текущие значения"
+  }
+  msg "editor.dialogue.from" {
+    text="Начать отсюда"
+  }
+  msg "editor.dialogue.live" {
+    text="В игре · только чтение"
+  }
+  msg "editor.dialogue.mock" {
+    text="Выберите тестовый результат"
+  }
+  msg "editor.dialogue.next_node" {
+    text="Узел →"
+  }
+  msg "editor.dialogue.no_live" {
+    text="Для этого игрока нет сеанса"
+  }
+  msg "editor.dialogue.other_build" {
+    text="Игра использует другую ревизию"
+  }
+  msg "editor.dialogue.prev_node" {
+    text="← Узел"
+  }
+  msg "editor.dialogue.preview" {
+    text="В предпросмотр"
+  }
+  msg "editor.dialogue.rolled" {
+    text="Изменения ошибочного шага отменены"
+  }
+  msg "editor.dialogue.stepout" {
+    text="Выйти из вызова"
+  }
+  msg "editor.dialogue.stop_cond" {
+    text="Стоп на условиях"
+  }
+  msg "editor.dialogue.stop_node" {
+    text="Стоп на узле"
+  }
+  msg "editor.dialogue.trace" {
+    text="Пройти по узлам"
+  }
+  msg "editor.dialogue.trace_limit" {
+    text="Журнал заполнен"
+  }
   msg "editor.dialogue.action" {
     text="Команда"
   }

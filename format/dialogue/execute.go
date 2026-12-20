@@ -71,7 +71,7 @@ func (r *Run) offers(n *node) ([]Offer, bool, error) {
 			return nil, false, err
 		}
 		if r.trace != nil && o.visible.op != "" {
-			r.trace.tests = append(r.trace.tests, fmt.Sprintf("%s.visible=%t", o.id, visible))
+			r.trace.test(fmt.Sprintf("%s.visible=%t", o.id, visible))
 		}
 		if !visible {
 			continue
@@ -81,7 +81,7 @@ func (r *Run) offers(n *node) ([]Offer, bool, error) {
 			return nil, false, err
 		}
 		if r.trace != nil && o.enabled.op != "" {
-			r.trace.tests = append(r.trace.tests, fmt.Sprintf("%s.enabled=%t", o.id, enabled))
+			r.trace.test(fmt.Sprintf("%s.enabled=%t", o.id, enabled))
 		}
 		reason := ""
 		if enabled {
@@ -127,11 +127,16 @@ func (r *Run) fail(err error) error {
 
 type trace struct {
 	nodes, edges, tests []string
+	record              *Inspection
 }
 
 func (r *Run) cross(e edge) {
 	if r.trace != nil {
-		r.trace.edges = append(r.trace.edges, e.id)
+		if r.trace.record == nil {
+			r.trace.edges = append(r.trace.edges, e.id)
+		} else if stop := r.trace.record.current(); stop != nil {
+			stop.Edge = e.id
+		}
 	}
 }
 func (r *Run) take(e edge) error {
@@ -193,6 +198,9 @@ func (r *Run) call(n *node) error {
 	for j := range r.graph.variables {
 		switch r.graph.variables[j].scope {
 		case "local", "parameter":
+			if r.trace != nil && r.trace.record != nil {
+				r.trace.record.change(r.state.Values[j], values[j].Value)
+			}
 			frame.Locals = append(frame.Locals, r.state.Values[j])
 			r.state.Values[j] = values[j]
 		}
@@ -221,7 +229,11 @@ func (r *Run) resume(n *node) (int, error) {
 	}
 	r.state.Stack = r.state.Stack[:i]
 	for _, old := range frame.Locals {
-		r.state.Values[r.graph.vars[old.Name]] = old
+		slot := r.graph.vars[old.Name]
+		if r.trace != nil && r.trace.record != nil {
+			r.trace.record.change(r.state.Values[slot], old.Value)
+		}
+		r.state.Values[slot] = old
 	}
 	if call.output >= 0 {
 		if err := r.set(call.output, value); err != nil {
@@ -237,7 +249,11 @@ func (r *Run) execute(i int) error {
 	for step := 0; step < MaxNodes && r.budget > 0 && r.state.Step < math.MaxInt64-1; step++ {
 		n := &r.graph.nodes[i]
 		if r.trace != nil {
-			r.trace.nodes = append(r.trace.nodes, n.id)
+			if r.trace.record == nil {
+				r.trace.nodes = append(r.trace.nodes, n.id)
+			} else {
+				r.trace.record.visit(n, len(r.state.Stack))
+			}
 		}
 		r.budget--
 		r.state.Step++
@@ -266,7 +282,7 @@ func (r *Run) execute(i int) error {
 				out = n.failed
 			}
 			if r.trace != nil {
-				r.trace.tests = append(r.trace.tests, fmt.Sprintf("%s=%t", n.id, yes))
+				r.trace.test(fmt.Sprintf("%s=%t", n.id, yes))
 			}
 			r.cross(out)
 			i = out.target
@@ -277,6 +293,9 @@ func (r *Run) execute(i int) error {
 				return err
 			}
 			out := n.next
+			if r.trace != nil && r.trace.record != nil {
+				r.trace.test(r.graph.variables[n.slot].name + "=" + aetext.FormatValue(v))
+			}
 			r.budget -= len(n.cases)
 			for j := range n.cases {
 				if compare(n.cases[j].value, v) == 0 {

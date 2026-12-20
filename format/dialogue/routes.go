@@ -17,7 +17,7 @@ type RouteStep struct {
 }
 
 type Trial struct {
-	Entry               string
+	Entry, From         string
 	Player              int
 	Parameters, Globals []aetext.Field
 }
@@ -72,7 +72,7 @@ func (g *Graph) trial(t Trial, tr *trace) (*Run, error) {
 			return nil, fmt.Errorf("unknown trial fact %q", f.Name)
 		}
 	}
-	return g.start(t.Entry, 1, 1, t.Player, store, t.Parameters, tr)
+	return g.start(t.Entry, t.From, 1, 1, t.Player, store, t.Parameters, tr)
 }
 
 func (r *Run) Routes() []RouteStep {
@@ -132,15 +132,24 @@ func (r *Run) replay(step RouteStep) error {
 
 // Replay never calls a game command or touches the author's save profile.
 func (g *Graph) Replay(t Trial, steps []RouteStep) (*Run, int, error) {
+	return g.replay(t, steps, nil)
+}
+
+func (g *Graph) replay(t Trial, steps []RouteStep, tr *trace) (*Run, int, error) {
 	if len(steps) > 4096 {
 		return nil, 0, fmt.Errorf("route exceeds 4096 steps")
 	}
-	r, err := g.trial(t, nil)
+	r, err := g.trial(t, tr)
 	if err != nil {
 		return nil, 0, err
 	}
+	r.trace = tr
+	defer func() { r.trace = nil }()
 	work := 0
 	for i, step := range steps {
+		if tr != nil {
+			tr.record.decision = i + 1
+		}
 		before := r.state.Step
 		if err = r.replay(step); err != nil {
 			return r, i, err

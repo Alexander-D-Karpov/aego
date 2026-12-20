@@ -112,3 +112,11 @@ During a line, `dialogue.Speaker(run)` identifies the role, `dialogue.SpeakerNam
 Choose **Empty graph** to start with a single entry and exit. Select the entry, insert a line, assign the speaker and insert a choice on the line's outgoing edge. Insert an **End** on the first answer edge and change its result. The other answer still uses the original exit. Save the graph and try each reply in **Test route**.
 
 With the graph tab focused, move between nodes with the arrow keys. Press **F** to fit, **L** for the line sheet, **/** to search and **Space** to fold the selection. Use **Shift** while clicking to select multiple nodes, then press **G** to name their frame. **N** adds a comment to the current node. Clear a name or comment to remove it. **D** duplicates the selection. Comments and frames travel with the source. The last selected node, zoom, pan, folded cards and line sheet stay in your project's local editor settings.
+
+## Trace a decision
+
+Choose **Test route** and a player. Select **EN** or **RU** to read the open translation table. **ID** keeps reply identifiers visible. **Start here** uses the selected node with the current inputs, an empty call stack and no previous visits. To inspect a return, start at its caller instead.
+
+Use **Step through nodes** to inspect the recorded route. Each stop shows the evaluated conditions, outgoing edge, call depth and changes to facts or local variables. Set **Break at** on a node or enable **Break on conditions** and replay the route. **Continue** finds the next stop. **Step out of call** follows the recorded return. **To preview** returns to the last decision. **Previous step** restores the earlier test state so you can pick another reply.
+
+An action needs a simulated outcome in the test panel. Select the outgoing edge for success, failure or timeout. A failed chain rolls back its writes. The trace still shows the attempted changes. While playing, **Live game** shows the actual owner, node, waiting operation and available replies for the selected player. Return to the game to answer.

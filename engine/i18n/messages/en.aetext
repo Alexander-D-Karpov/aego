@@ -3485,6 +3485,60 @@ messages version=1 lang=en {
   msg "editor.dialogue.select_group" {
     text="Select group"
   }
+  msg "editor.dialogue.choice_index" {
+    text="Decision"
+  }
+  msg "editor.dialogue.continue" {
+    text="Continue"
+  }
+  msg "editor.dialogue.depth" {
+    text="Depth"
+  }
+  msg "editor.dialogue.fresh" {
+    text="Fresh stack and visits, current inputs"
+  }
+  msg "editor.dialogue.from" {
+    text="Start here"
+  }
+  msg "editor.dialogue.live" {
+    text="Live game · read only"
+  }
+  msg "editor.dialogue.mock" {
+    text="Choose a simulated outcome"
+  }
+  msg "editor.dialogue.next_node" {
+    text="Node →"
+  }
+  msg "editor.dialogue.no_live" {
+    text="No matching session"
+  }
+  msg "editor.dialogue.other_build" {
+    text="The game uses a different revision"
+  }
+  msg "editor.dialogue.prev_node" {
+    text="← Node"
+  }
+  msg "editor.dialogue.preview" {
+    text="To preview"
+  }
+  msg "editor.dialogue.rolled" {
+    text="Failed step rolled back"
+  }
+  msg "editor.dialogue.stepout" {
+    text="Step out of call"
+  }
+  msg "editor.dialogue.stop_cond" {
+    text="Break on conditions"
+  }
+  msg "editor.dialogue.stop_node" {
+    text="Break at"
+  }
+  msg "editor.dialogue.trace" {
+    text="Step through nodes"
+  }
+  msg "editor.dialogue.trace_limit" {
+    text="Trace limit reached"
+  }
   msg "editor.dialogue.action" {
     text="Command"
   }
