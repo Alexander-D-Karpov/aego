@@ -123,7 +123,7 @@ var refIcons = map[string]string{
 	"aego/rand": "shape.dice", "aego/save": "panel.saves", "aego/scene": "file.scene", "aego/settings": "cat.settings",
 	"aego/testing": "status.ok", "aego/time": "play.speed", "aego/timer": "code.timer", "aego/tween": "vec.velocity",
 	"section/engine": "panel.settings", "section/input": "panel.input_devices", "section/render2d": "cat.rendering",
-	"section/physics": "cat.physics", "section/debug": "panel.debug_draw", "section/player": "play.start", "section/audio": "cat.audio",
+	"section/physics": "cat.physics", "section/debug": "panel.debug_draw", "section/player": "play.start", "section/audio": "cat.audio", "section/audio.mixer": "panel.mixer",
 	"section/animation": "animation.player", "section/art": "file.art", "section/update": "file.download",
 }
 

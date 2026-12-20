@@ -236,6 +236,12 @@ messages version=1 lang=en {
   msg "setting.audio.bus.voice.volume" {
     text="Voice Volume"
   }
+  msg "setting.audio.ducking" {
+    text="Automatic ducking"
+  }
+  msg "setting.audio.ducking.doc" {
+    text="Allow the project to lower other buses while dialogue is audible."
+  }
   msg "setting.audio.enabled" {
     text="Sound"
   }

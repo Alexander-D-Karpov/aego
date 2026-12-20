@@ -3281,6 +3281,12 @@ messages version=1 lang=en {
   msg "docs.page.section/art.doc" {
     text="The `art` block of `project.aego`, owned by the Art module."
   }
+  msg "docs.page.section/audio.mixer" {
+    text="Mixer routing"
+  }
+  msg "docs.page.section/audio.mixer.doc" {
+    text="The `audio.mixer` block of `project.aego`, owned by the Audio module."
+  }
   msg "docs.page.section/debug" {
     text="Debug Draw"
   }

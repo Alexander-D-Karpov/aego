@@ -140,13 +140,26 @@ title: Buses and settings
 ---
 # Buses and settings
 
-Every sound plays on a bus: Music, Effects, Interface, Ambience or Voice, all under Master. The volume of a bus is three layers multiplied:
+Master receives Music, Effects, Interface, Ambience and Voice. A bus multiplies four linear gains before feeding its parent.
 
-1. the player's settings, `audio.bus.<name>.volume` and `mute`, on the Audio page of [Settings](ref:settings); a project sets their defaults in `project.aego`;
-2. the session, from `audio.SetBusVolume` and `audio.Mute` in scripts and the faders of the Audio Mixer, never saved;
-3. the world, from audio zones.
+1. Player settings `audio.bus.<name>.volume` and `mute` live on the Audio page of [Settings](ref:settings).
+2. The session uses `audio.SetBusVolume`, `audio.Mute` and the Audio Mixer faders.
+3. Zones set the world gain.
+4. Automation changes the mix temporarily.
 
-Every change ramps, so nothing clicks. `audio.enabled` turns all sound off without closing the output; `audio.bufferSize` and `audio.sampleRate` reopen it, and playing sounds go on.
+For example, 0.8 × 0.5 × 0.25 × 0.5 gives 0.05. The meters use 20 log₁₀ of amplitude in dB. Zero reads as −∞. Hover over the stereo meter for L/R peaks, voice count, gains and ducking. Hover over the channel name to trace the route. Save to Profile stores the six built-in fader gains. Reset Session also clears mute and solo on child buses.
+
+## Route dialogue
+
+Open **Project Settings → Mixer routing** in Last Signal. Follow `radio → voice → master` and the parallel send from `radio` to `echo`. Choose a room, set the send level, apply and reopen the project. Set the dialogue output to Voice to compare the dry signal. A clip's Bus field supplies the default when the playback request leaves the bus to the clip.
+
+Each child needs a unique ID and one main output. IDs use Latin letters, underscores and digits after the first character. Up to 64 buses, 64 sends and 8 rooms share the graph. Fix missing outputs, duplicate sends and cycles before applying. Reassign sends, child outputs and clip metadata before removing a bus.
+
+The send taps the signal before or after automation. Both positions respect user mute. Dry sends make a parallel copy. Small room, Hall and Tunnel feed separate reverberators. Muting the source or its parent also silences the return from that source.
+
+Voice lowers Music while dialogue is audible. Attack sets how quickly Music drops, Hold keeps the lower gain briefly across pauses and Release restores it. Times are in seconds. When voices overlap, stopping just one leaves the other active. Muted dialogue and subtitles alone do not keep music down. Disable **Automatic ducking** in the audio settings to opt out.
+
+`audio.enabled` turns all sound off without closing the output. Changing `audio.bufferSize` or `audio.sampleRate` reopens the device.
 
 ---
 id: audio/music

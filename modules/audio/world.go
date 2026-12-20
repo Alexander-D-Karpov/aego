@@ -313,8 +313,13 @@ func (s *Service) start(r *playReq) Sound {
 		return 0
 	}
 	bus := r.bus
-	if bus < 0 || bus >= busCount {
+	if bus < 0 || bus >= mx.BusCount() {
 		bus = c.Bus
+		if c.Art != nil && c.Art.Bus != "" {
+			if idx, ok := mx.Bus(c.Art.Bus); ok {
+				bus = idx
+			}
+		}
 	}
 	vol := r.volume * c.Gain
 	gain, pan := vol, r.pan
@@ -836,8 +841,9 @@ func (s *Service) applyZones() {
 		if target == s.worldG[b] || mx == nil || s.replaying() {
 			continue
 		}
-		s.worldG[b] = target
-		mx.SetBusLayer(b, mix.LayerWorld, target, s.fades[b])
+		if mx.SetBusLayer(b, mix.LayerWorld, target, s.fades[b]) {
+			s.worldG[b] = target
+		}
 	}
 }
 

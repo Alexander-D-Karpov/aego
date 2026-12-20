@@ -9,6 +9,13 @@ project version=1 {
     title="Last Signal"
     directTouch=true
   }
+  audio.mixer {
+    voice=radio
+    bus {id=radio parent=voice}
+    bus {id=echo parent=ambience}
+    send {from=radio to=echo gain=0.22 room=tunnel}
+    duck {target=music source=voice gain=0.42 attack=0.035 hold=0.15 release=0.4}
+  }
   input version=2 {
     players=2
     lobby=title

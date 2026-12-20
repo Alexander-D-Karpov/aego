@@ -192,7 +192,7 @@ func (r *browserWorker) startWhenReady() {
 		Worker: worker, Module: r.reactor, Node: node, Data: data, Index: index,
 		Block: block, Target: target, RequireStats: true,
 		Init: workerproto.Request{Rate: spec.SampleRate, Frames: block, Voices: Voices,
-			Buses: BusDescs(), Budget: workerMemoryBudget},
+			Buses: r.m.routes, Budget: workerMemoryBudget},
 		OnReady: func() {
 			if r.constructing {
 				r.readyPending = true

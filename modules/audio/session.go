@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"math"
+	"math/bits"
 	"slices"
 
 	"aego/asset"
@@ -16,7 +17,7 @@ import (
 )
 
 func (m *Module) busOK(b Bus) bool {
-	return int(b) < busCount
+	return int(b) < busCount || (m.mixer != nil && int(b) < m.mixer.BusCount())
 }
 
 func (m *Module) applySession(b Bus) {
@@ -27,7 +28,7 @@ func (m *Module) applySession(b Bus) {
 	if m.smute[b] {
 		g = 0
 	}
-	m.mixer.SetBusLayer(int(b), mix.LayerSession, g, 0)
+	pendingBus(&m.dirtySession, int(b), m.mixer.SetBusLayer(int(b), mix.LayerSession, g, 0))
 }
 
 func (m *Module) BusVolume(b Bus) float32 {
@@ -38,7 +39,7 @@ func (m *Module) BusVolume(b Bus) float32 {
 }
 
 func (m *Module) SetBusVolume(b Bus, v float32) {
-	if !m.busOK(b) || v != v {
+	if !m.busOK(b) || v != v || math.IsInf(float64(v), 0) {
 		return
 	}
 	m.session[b] = max(v, 0)
@@ -122,7 +123,7 @@ func (m *Module) SetBusSolo(b Bus, on bool) {
 		return
 	}
 	m.solo[b] = on
-	m.mixer.SetBusSolo(int(b), on)
+	pendingBus(&m.dirtySolo, int(b), m.mixer.SetBusSolo(int(b), on))
 }
 
 func (m *Module) ResetSession() {
@@ -149,7 +150,7 @@ func (m *Module) SaveSession() error {
 	if err := tx.Apply(); err != nil {
 		return err
 	}
-	for i := range m.session {
+	for i := range Buses {
 		m.session[i] = 1
 		m.applySession(Bus(i))
 	}
@@ -373,4 +374,44 @@ func (m *Module) PreviewPaused() bool {
 // Clip decodes a separate cached editor view when game PCM lacks proof, preserving memory used by live voices.
 func (m *Module) Clip(res asset.Resolver, id ids.AssetID) (*Clip, error) {
 	return m.clipMode(res, id, true)
+}
+
+func pendingBus(mask *uint64, index int, sent bool) {
+	bit := uint64(1) << index
+	if sent {
+		*mask &^= bit
+	} else {
+		*mask |= bit
+	}
+}
+
+func (m *Module) setDucking(enabled bool) {
+	m.allowDucking = enabled
+	m.dirtyDuck = 0
+	if m.mixer == nil {
+		return
+	}
+	for i, r := range m.routes {
+		if r.Duck != nil {
+			pendingBus(&m.dirtyDuck, i, m.mixer.SetDucking(i, enabled))
+		}
+	}
+}
+
+// The producer keeps at most one retry per control and always sends its newest value.
+func (m *Module) retryControls() {
+	for mask := m.dirtyUser; mask != 0; mask &= mask - 1 {
+		m.syncBus(bits.TrailingZeros64(mask))
+	}
+	for mask := m.dirtySession; mask != 0; mask &= mask - 1 {
+		m.applySession(Bus(bits.TrailingZeros64(mask)))
+	}
+	for mask := m.dirtySolo; mask != 0; mask &= mask - 1 {
+		i := bits.TrailingZeros64(mask)
+		m.SetBusSolo(Bus(i), m.solo[i])
+	}
+	for mask := m.dirtyDuck; mask != 0; mask &= mask - 1 {
+		i := bits.TrailingZeros64(mask)
+		pendingBus(&m.dirtyDuck, i, m.mixer.SetDucking(i, m.allowDucking))
+	}
 }

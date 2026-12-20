@@ -1,4 +1,82 @@
 messages version=1 lang=ru {
+  msg "i18n.audio.mix_apply" {
+    text="Примените изменения и откройте проект заново, чтобы включить новые маршруты."
+  }
+  msg "i18n.audio.mix_attack" {
+    text="Атака (с)"
+  }
+  msg "i18n.audio.mix_bypass" {
+    text="Без обработки"
+  }
+  msg "i18n.audio.mix_channel" {
+    text="ID новой шины"
+  }
+  msg "i18n.audio.mix_create" {
+    text="Создать шину"
+  }
+  msg "i18n.audio.mix_delete_duck" {
+    text="Убрать приглушение"
+  }
+  msg "i18n.audio.mix_delete_send" {
+    text="Удалить посыл"
+  }
+  msg "i18n.audio.mix_duck" {
+    text="Добавить приглушение"
+  }
+  msg "i18n.audio.mix_from" {
+    text="Откуда"
+  }
+  msg "i18n.audio.mix_hall" {
+    text="Зал"
+  }
+  msg "i18n.audio.mix_hold" {
+    text="Удержание (с)"
+  }
+  msg "i18n.audio.mix_invalid" {
+    text="Выберите уникальный ID из латинских букв, цифр и знаков подчёркивания."
+  }
+  msg "i18n.audio.mix_parent" {
+    text="Основной выход"
+  }
+  msg "i18n.audio.mix_pre" {
+    text="До автоматизации"
+  }
+  msg "i18n.audio.mix_release" {
+    text="Восстановление (с)"
+  }
+  msg "i18n.audio.mix_remove" {
+    text="Удалить шину"
+  }
+  msg "i18n.audio.mix_room" {
+    text="Помещение"
+  }
+  msg "i18n.audio.mix_send" {
+    text="Добавить посыл"
+  }
+  msg "i18n.audio.mix_small" {
+    text="Малая комната"
+  }
+  msg "i18n.audio.mix_source" {
+    text="Управляющая шина"
+  }
+  msg "i18n.audio.mix_target" {
+    text="Приглушаемая шина"
+  }
+  msg "i18n.audio.mix_to" {
+    text="Куда"
+  }
+  msg "i18n.audio.mix_tunnel" {
+    text="Тоннель"
+  }
+  msg "i18n.audio.mix_unlink" {
+    text="Сначала переназначьте"
+  }
+  msg "i18n.audio.mix_vo" {
+    text="Выход реплик"
+  }
+  msg "i18n.audio.routing_title" {
+    text="Маршрутизация звука"
+  }
   msg "i18n.audio.analysis_cancel" {
     text="Отменить анализ"
   }

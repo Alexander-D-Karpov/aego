@@ -151,7 +151,7 @@ func New(cfg Config) (*Mixer, error) {
 	if err := m.initBuses(cfg.Buses); err != nil {
 		return nil, err
 	}
-	if err := m.initRoutes(cfg.Buses); err != nil {
+	if err := m.initRoutes(cfg.Buses, true); err != nil {
 		return nil, err
 	}
 	m.voices = make([]voice, cfg.Voices)

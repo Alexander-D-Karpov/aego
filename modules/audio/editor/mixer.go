@@ -28,6 +28,7 @@ type mixerPanel struct {
 	pct    [101]string
 	hold   [mix.MaxBuses][2]float32
 	last   float64
+	offset int
 	stats  string
 	voices int
 	under  uint64
@@ -94,12 +95,25 @@ func (m *mixerPanel) Draw(f *services.Frame, r mathx.Rect) {
 	if body.H < 100 {
 		return
 	}
-	ui.PushClip(body)
-	for i := range audio.Buses {
-		x := body.X + float32(i)*(stripW+stripGap)
-		if i > 0 {
-			x += stripGap
+	count := max(1, int(body.W/(stripW+stripGap)))
+	if mx.BusCount() > count {
+		row := ui.Cursor().Next(0)
+		m.offset = min(m.offset, mx.BusCount()-count)
+		if widgets.ButtonRect(ui, ui.ID("prev-buses"), mathx.Rect{X: row.X, Y: row.Y, W: 40, H: row.H}, "‹") {
+			m.offset = max(0, m.offset-count)
 		}
+		if widgets.ButtonRect(ui, ui.ID("next-buses"), mathx.Rect{X: row.X + row.W - 40, Y: row.Y, W: 40, H: row.H}, "›") {
+			m.offset = min(mx.BusCount()-count, m.offset+count)
+		}
+		ui.TextIn(row, strconv.Itoa(m.offset+1)+" – "+strconv.Itoa(m.offset+count)+" / "+strconv.Itoa(mx.BusCount()), ui.Theme.TextDim, core.AlignCenter)
+		body.H -= ui.Cursor().Y - body.Y
+		body.Y = ui.Cursor().Y
+	} else {
+		m.offset = 0
+	}
+	ui.PushClip(body)
+	for i := m.offset; i < min(mx.BusCount(), m.offset+count); i++ {
+		x := body.X + float32(i-m.offset)*(stripW+stripGap)
 		m.strip(ui, mod, mx, i, mathx.Rect{X: x, Y: body.Y, W: stripW, H: body.H}, dt)
 	}
 	ui.PopClip()
@@ -142,7 +156,14 @@ func (m *mixerPanel) strip(ui *core.Context, mod *audio.Module, mx *mix.Mixer, i
 	if stats.Overload {
 		color = th.Error
 	}
-	ui.TextIn(name, audio.BusTitle(i), color, core.AlignCenter)
+	title := audio.BusTitle(i)
+	if title == "" {
+		title = mod.BusName(i)
+	}
+	ui.TextIn(name, widgets.Elide(ui, title, name.W-4), color, core.AlignCenter)
+	if id := core.IDSeq(ui.ID("route"), i); ui.MouseOver(id, name) {
+		widgets.Tooltip(ui, id, mod.RouteLabel(i))
+	}
 	btn := mathx.Rect{X: r.X + 4, Y: r.Y + r.H - rh - 4, W: (r.W - 12) / 2, H: rh}
 	muted := mod.BusMuted(b)
 	if widgets.ToggleButton(ui, core.IDSeq(ui.ID("mute"), i), btn, "M", &muted) {

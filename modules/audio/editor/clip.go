@@ -965,6 +965,9 @@ func (p *plugin) importFields(ed *context.Editor, s pipeline.Settings) {
 		}
 	}
 	names := audio.Buses[1:]
+	if routed := ed.Sections.Names(audio.RoutingID, "buses"); len(routed) > 1 {
+		names = routed[1:]
+	}
 	cur = s.String("bus", "sfx")
 	sel := slices.Index(names, cur)
 	if widgets.Combo(ui, ui.ID("bus"), widgets.Field(ui, i18n.Tr("i18n.audio.bus", "Bus")), &sel, names, false) && sel >= 0 && names[sel] != cur {

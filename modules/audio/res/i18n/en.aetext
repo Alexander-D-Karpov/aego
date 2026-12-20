@@ -41,6 +41,81 @@ messages version=1 lang=en {
   msg "i18n.audio.loop" {
     text="Loop"
   }
+  msg "i18n.audio.mix_apply" {
+    text="Apply and reopen the project to use the new routes."
+  }
+  msg "i18n.audio.mix_attack" {
+    text="Attack (s)"
+  }
+  msg "i18n.audio.mix_bypass" {
+    text="Dry"
+  }
+  msg "i18n.audio.mix_channel" {
+    text="New bus ID"
+  }
+  msg "i18n.audio.mix_create" {
+    text="Create bus"
+  }
+  msg "i18n.audio.mix_delete_duck" {
+    text="Remove ducking"
+  }
+  msg "i18n.audio.mix_delete_send" {
+    text="Remove send"
+  }
+  msg "i18n.audio.mix_duck" {
+    text="Add ducking"
+  }
+  msg "i18n.audio.mix_from" {
+    text="Send from"
+  }
+  msg "i18n.audio.mix_hall" {
+    text="Hall"
+  }
+  msg "i18n.audio.mix_hold" {
+    text="Hold (s)"
+  }
+  msg "i18n.audio.mix_invalid" {
+    text="Choose a unique ID using letters A–Z, digits and underscores."
+  }
+  msg "i18n.audio.mix_parent" {
+    text="Main output"
+  }
+  msg "i18n.audio.mix_pre" {
+    text="Before automation"
+  }
+  msg "i18n.audio.mix_release" {
+    text="Release (s)"
+  }
+  msg "i18n.audio.mix_remove" {
+    text="Remove bus"
+  }
+  msg "i18n.audio.mix_room" {
+    text="Room preset"
+  }
+  msg "i18n.audio.mix_send" {
+    text="Add send"
+  }
+  msg "i18n.audio.mix_small" {
+    text="Small room"
+  }
+  msg "i18n.audio.mix_source" {
+    text="Trigger bus"
+  }
+  msg "i18n.audio.mix_target" {
+    text="Attenuated bus"
+  }
+  msg "i18n.audio.mix_to" {
+    text="Return to"
+  }
+  msg "i18n.audio.mix_tunnel" {
+    text="Tunnel"
+  }
+  msg "i18n.audio.mix_unlink" {
+    text="Reassign first"
+  }
+  msg "i18n.audio.mix_vo" {
+    text="Dialogue output"
+  }
   msg "i18n.audio.mixer.title" {
     text="Audio Mixer"
   }
@@ -85,6 +160,9 @@ messages version=1 lang=en {
   }
   msg "i18n.audio.resume" {
     text="Resume"
+  }
+  msg "i18n.audio.routing_title" {
+    text="Mixer routing"
   }
   msg "i18n.audio.save_to_profile" {
     text="Save to Profile"

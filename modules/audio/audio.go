@@ -29,6 +29,7 @@ const (
 	KeyBufferSize = ID + ".bufferSize"
 	KeySampleRate = ID + ".sampleRate"
 	KeyEnabled    = ID + ".enabled"
+	KeyDucking    = ID + ".ducking"
 	SystemUpdate  = ID + ".update"
 	MasterBus     = "master"
 	Voices        = 64
@@ -85,54 +86,58 @@ type EventCounts struct {
 }
 
 type Module struct {
-	st              *settings.Store
-	vol             []settings.Key
-	mute            []settings.Key
-	bufKey          settings.Key
-	rateKey         settings.Key
-	enabled         settings.Key
-	eng             *engine.Engine
-	log             *log.ChannelLogger
-	mixer           *mix.Mixer
-	pump            *pump.Pump
-	worker          workerBackend
-	out             platform.AudioOutput
-	spec            platform.AudioSpec
-	requested       platform.AudioSpec
-	manual          bool
-	paced           bool
-	minBlocks       int
-	frameDt         float64
-	keyRate         int
-	key             string
-	previewKeyRate  int
-	previewKey      string
-	listeners       []func(mix.Event)
-	counts          EventCounts
-	started         module.Signal0
-	finished        module.Signal1[bool]
-	worlds          []*Service
-	session         [busCount]float32
-	smute           [busCount]bool
-	clips           map[clipCacheKey]*Clip
-	warned          map[ids.AssetID]bool
-	preview         mix.VoiceID
-	previewCancel   chan struct{}
-	previewPaused   bool
-	previewEpoch    uint64
-	previewFrames   int64
-	previewRate     int
-	previewArtifact *asset.AudioArtifact
-	previewDigest   [32]byte
-	previewGuard    bool
-	previewGain     float32
-	previewLoop     bool
-	previewClose    func()
-	previewDone     <-chan struct{}
-	previewTime     *streamSeekTimeline
-	streamSeek      previewStreamSeek
-	solo            [busCount]bool
-	previewID       ids.AssetID
+	st                                            *settings.Store
+	vol                                           []settings.Key
+	mute                                          []settings.Key
+	bufKey                                        settings.Key
+	rateKey                                       settings.Key
+	enabled                                       settings.Key
+	eng                                           *engine.Engine
+	log                                           *log.ChannelLogger
+	mixer                                         *mix.Mixer
+	routes                                        []mix.BusDesc
+	voiceBus                                      Bus
+	allowDucking                                  bool
+	dirtyDuck, dirtyUser, dirtySession, dirtySolo uint64
+	pump                                          *pump.Pump
+	worker                                        workerBackend
+	out                                           platform.AudioOutput
+	spec                                          platform.AudioSpec
+	requested                                     platform.AudioSpec
+	manual                                        bool
+	paced                                         bool
+	minBlocks                                     int
+	frameDt                                       float64
+	keyRate                                       int
+	key                                           string
+	previewKeyRate                                int
+	previewKey                                    string
+	listeners                                     []func(mix.Event)
+	counts                                        EventCounts
+	started                                       module.Signal0
+	finished                                      module.Signal1[bool]
+	worlds                                        []*Service
+	session                                       [mix.MaxBuses]float32
+	smute                                         [mix.MaxBuses]bool
+	clips                                         map[clipCacheKey]*Clip
+	warned                                        map[ids.AssetID]bool
+	preview                                       mix.VoiceID
+	previewCancel                                 chan struct{}
+	previewPaused                                 bool
+	previewEpoch                                  uint64
+	previewFrames                                 int64
+	previewRate                                   int
+	previewArtifact                               *asset.AudioArtifact
+	previewDigest                                 [32]byte
+	previewGuard                                  bool
+	previewGain                                   float32
+	previewLoop                                   bool
+	previewClose                                  func()
+	previewDone                                   <-chan struct{}
+	previewTime                                   *streamSeekTimeline
+	streamSeek                                    previewStreamSeek
+	solo                                          [mix.MaxBuses]bool
+	previewID                                     ids.AssetID
 }
 
 func New() *Module {
@@ -157,12 +162,16 @@ func choice(name, label string, v int) settings.Choice {
 }
 
 func (m *Module) Register(r *module.Registry) error {
+	r.ProjectSection(mixerSection())
 	both := settings.User | settings.Project
 	r.Setting(settings.Desc{
 		ID: KeyEnabled, Kind: schema.KindBool, Default: schema.Bool(true), Title: "Sound",
 		Doc:      "Turns all sound off without closing the audio output.",
 		Category: settings.CategoryAudio, Order: -10, Flags: settings.User, Apply: m.enabledApply,
 	})
+	r.Setting(settings.Desc{ID: KeyDucking, Kind: schema.KindBool, Default: schema.Bool(true), Title: "Automatic ducking",
+		Doc: "Allow the project to lower other buses while dialogue is audible.", Category: settings.CategoryAudio, Order: -9, Flags: settings.User,
+		Apply: func(v schema.Value) error { m.setDucking(v.AsBool()); return nil }})
 	for i, b := range Buses {
 		apply := m.busApply(i)
 		r.Setting(settings.Desc{
@@ -226,8 +235,8 @@ func (m *Module) syncBus(i int) {
 	if m.mixer == nil || m.st == nil || i >= len(m.vol) {
 		return
 	}
-	m.mixer.SetBusGain(i, float32(m.st.Float(m.vol[i])))
-	m.mixer.SetBusMute(i, m.st.Bool(m.mute[i]))
+	accepted := m.mixer.SetBusGain(i, float32(m.st.Float(m.vol[i]))) && m.mixer.SetBusMute(i, m.st.Bool(m.mute[i]))
+	pendingBus(&m.dirtyUser, i, accepted)
 }
 
 func (m *Module) deviceApply(schema.Value) error {
@@ -257,6 +266,16 @@ func (m *Module) wanted() platform.AudioSpec {
 }
 
 func (m *Module) Init(ctx *module.InitContext) error {
+	routing, _ := module.SectionValue[MixSettings](ctx.Sections, RoutingID)
+	routes, err := routing.Buses()
+	if err != nil {
+		return err
+	}
+	m.routes = routes
+	m.voiceBus = BusVoice
+	if routing != nil && routing.Voice != "" {
+		m.voiceBus = Bus(slices.Index(routing.Names(), routing.Voice))
+	}
 	m.st = ctx.Settings
 	if m.st != nil {
 		m.vol, m.mute = m.vol[:0], m.mute[:0]
@@ -281,7 +300,7 @@ func (m *Module) Init(ctx *module.InitContext) error {
 	want := m.wanted()
 	out := m.open(want)
 	spec := out.Spec()
-	mx, err := mix.New(mix.Config{SampleRate: spec.SampleRate, Channels: 2, Voices: Voices, Buses: BusDescs(), Block: Block})
+	mx, err := mix.New(mix.Config{SampleRate: spec.SampleRate, Channels: 2, Voices: Voices, Buses: m.routes, Block: Block})
 	if err != nil {
 		out.Close()
 		return err
@@ -293,6 +312,7 @@ func (m *Module) Init(ctx *module.InitContext) error {
 		m.syncBus(i)
 	}
 	m.syncEnabled()
+	m.setDucking(m.st == nil || m.st.Key(KeyDucking) == 0 || m.st.Bool(m.st.Key(KeyDucking)))
 	m.worker, err = m.newWorkerBackend()
 	if err != nil {
 		m.pump.Close()
@@ -419,6 +439,7 @@ func (m *Module) update(dt float64) {
 	if m.mixer == nil {
 		return
 	}
+	m.retryControls()
 	if m.worker != nil {
 		m.worker.Tick()
 	} else if m.manual {
@@ -480,8 +501,8 @@ func (m *Module) play(mem *mix.Memory, st *mix.Stream, bus string, o PlayOptions
 	if bus == "" {
 		bus = "sfx"
 	}
-	bi := slices.Index(Buses, bus)
-	if bi < 0 {
+	bi, known := m.mixer.Bus(bus)
+	if !known {
 		return mix.VoiceID{}
 	}
 	gain := o.Gain

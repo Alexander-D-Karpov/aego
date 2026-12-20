@@ -236,6 +236,12 @@ messages version=1 lang=ru {
   msg "setting.audio.bus.voice.volume" {
     text="Громкость голоса"
   }
+  msg "setting.audio.ducking" {
+    text="Автоматическое приглушение"
+  }
+  msg "setting.audio.ducking.doc" {
+    text="Разрешить проекту снижать громкость других шин, когда слышны реплики."
+  }
   msg "setting.audio.enabled" {
     text="Звук"
   }

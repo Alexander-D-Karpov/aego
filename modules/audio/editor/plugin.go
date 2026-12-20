@@ -57,6 +57,15 @@ func lookup(sr *schema.Registry, name string) (*schema.TypeDescriptor, error) {
 }
 
 func Hook(e *ext.Registry) error {
+	title := i18n.T("i18n.audio.routing_title", "Mixer routing")
+	if err := e.SettingsPage(audio.RoutingID, (&routingPage{}).draw, title); err != nil {
+		return err
+	}
+	for i, p := range e.Editor().Pages {
+		if p.Section == audio.RoutingID {
+			e.Editor().Pages[i].Label = title
+		}
+	}
 	if err := registerEventThumbnails(e); err != nil {
 		return err
 	}

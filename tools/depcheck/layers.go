@@ -155,7 +155,7 @@ var rules = []rule{
 	{"audio/pump", []string{"core/...", "audio/mix"}, nil},
 	{"modules/animation", []string{"core/...", "asset/animdata", "anim", "asset", "asset/pipeline", "asset/importers/animclip", "asset/importers/animctrl", "contracts/...", "engine", "engine/module", "engine/problems", "engine/recorder", "format/aetext", "scene", "scene/propclaim", "scene/propref", "schema", "script/abi", "script/bind", "script/vm"}, nil},
 	{"modules/animation/editor", with(editorAllow, "modules/animation"), nil},
-	{"modules/audio", []string{"core/...", "audio/...", "asset", "asset/pipeline", "asset/importers/audio", "contracts/...", "data", "engine", "engine/module", "engine/problems", "engine/recorder", "engine/settings", "platform", "platform/headless", "scene", "schema", "script/abi", "script/bind", "script/vm"}, nil},
+	{"modules/audio", []string{"core/...", "audio/...", "asset", "asset/pipeline", "asset/importers/audio", "contracts/...", "data", "engine", "engine/module", "engine/problems", "engine/recorder", "engine/settings", "format/aetext", "platform", "platform/headless", "scene", "schema", "script/abi", "script/bind", "script/vm"}, nil},
 	{"modules/gameplay", []string{"core/...", "asset", "contracts/...", "engine", "engine/module", "engine/problems", "engine/recorder", "format/aetext", "save", "scene", "scene/propclaim", "scene/propref", "schema", "script/abi", "script/bind", "script/vm"}, nil},
 	{"modules/gameui/authoring", []string{"core/ids", "format/uidoc"}, nil},
 	{"modules/gameui/editor", with(editorAllow, "modules/gameui", "modules/gameui/authoring"), nil},

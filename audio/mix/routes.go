@@ -55,7 +55,19 @@ type route struct {
 	level, gate ramp
 }
 
-func (m *Mixer) initRoutes(descs []BusDesc) error {
+// ValidateBuses checks the graph without allocating the delay lines or starting a mixer.
+func ValidateBuses(descs []BusDesc) error {
+	if len(descs) > MaxBuses {
+		return errors.New("mix: too many buses")
+	}
+	var m Mixer
+	if err := m.initBuses(descs); err != nil {
+		return err
+	}
+	return m.initRoutes(descs, false)
+}
+
+func (m *Mixer) initRoutes(descs []BusDesc, prepare bool) error {
 	var count, rooms int
 	var targets [MaxBuses][]int
 	var nDuck int
@@ -131,6 +143,9 @@ func (m *Mixer) initRoutes(descs []BusDesc) error {
 		}
 	}
 	m.order = order
+	if !prepare {
+		return nil
+	}
 	m.discard = make([]float32, 2*m.cfg.Block)
 	return m.prepareRooms(m.cfg.SampleRate)
 }

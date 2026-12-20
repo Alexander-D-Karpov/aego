@@ -3116,6 +3116,12 @@ messages version=1 lang=ru {
   msg "docs.page.section/animation" {
     text="Анимация"
   }
+  msg "docs.page.section/audio.mixer" {
+    text="Маршрутизация звука"
+  }
+  msg "docs.page.section/audio.mixer.doc" {
+    text="Блок `audio.mixer` в `project.aego`, которым владеет модуль «Звук»."
+  }
   msg "docs.page.section/animation.doc" {
     text="Блок `animation` в `project.aego`, которым владеет модуль «Анимация»."
   }
