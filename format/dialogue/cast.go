@@ -31,6 +31,14 @@ func (r *Run) CurrentLine() Presentation {
 	if r.Phase() != Line {
 		return Presentation{}
 	}
+	return r.CurrentSpeaker()
+}
+
+// CurrentSpeaker also resolves the actor waiting for an answer.
+func (r *Run) CurrentSpeaker() Presentation {
+	if r.Phase() != Line && r.Phase() != Choice {
+		return Presentation{}
+	}
 	n := &r.graph.nodes[r.at]
 	s := r.graph.speakers[n.speaker]
 	return Presentation{LineID: n.id, TextKey: n.text, SpeakerID: n.speaker, NameKey: s.name, Position: s.position, Mirror: s.mirror, Emotion: n.emotion, Portrait: s.portraits[n.emotion]}

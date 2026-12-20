@@ -245,6 +245,12 @@ async function lastSignal(page, canvas, capture) {
         await advance(page,6);
     };
     const ink = (image,u,v,w,h) => count(image,x(u),y(v),Math.round(w*scale),Math.round(h*scale),white);
+    const portrait = image => count(image,x(101),y(101),Math.round(72*scale),Math.round(72*scale),
+        (r,g,b) => r > 130 && r-b > 70);
+    const mute = page.locator("#mute");
+    if (await mute.getAttribute("aria-label") === "Mute") await mute.click();
+    assert.equal(await mute.getAttribute("aria-label"), "Unmute");
+    assert.equal(await page.evaluate(() => aegoAudioMute()), true);
     const answer = image => ink(image,406,268,126,25);
     const first = image => ink(image,165,268,126,25);
     const message = image => {
@@ -261,6 +267,7 @@ async function lastSignal(page, canvas, capture) {
     await click(352,280);
     assert.equal(await page.locator("#vpad").count(),0,"virtual controls obscure direct touch targets");
     const typing = await capture("typing");
+    assert.ok(portrait(typing)>400,"missing operator portrait during muted playback");
     await click(352,280);
     const request = await capture("request");
     assert.ok(!message(request).equals(message(typing)) && answer(request)+first(request)===0,"first advance must reveal only the current line");
@@ -269,6 +276,18 @@ async function lastSignal(page, canvas, capture) {
     const prompt = await capture("answers");
     await page.evaluate(() => aegoGame.lockstep(false));
     assert.ok(answer(prompt)>45 && first(prompt)>45,"missing answers");
+    assert.ok(portrait(prompt)>400, "missing portrait on choice");
+    await click(396,124);
+    const transcript = await capture("transcript");
+    assert.ok(ink(transcript,82,96,536,59)>100,"no operator line in transcript");
+    await click(235,280);
+    await page.keyboard.press("Escape");
+    const back = await capture("back");
+    assert.ok(answer(back)>45 && first(back)>45 && message(back).equals(message(prompt)),
+        "a click through the transcript consumed the pending choice");
+    await mute.click();
+    assert.equal(await page.evaluate(() => aegoAudioMute()), false);
+    assert.equal(await mute.getAttribute("aria-label"), "Mute");
     await click(639,40);
     const translated = await capture("translated");
     assert.ok(!message(translated).equals(message(prompt)) && answer(translated)>45,"language change dismissed the question or left its text unchanged");
@@ -278,6 +297,7 @@ async function lastSignal(page, canvas, capture) {
     await page.touchscreen.tap(x(470),y(280));
     await advance(page,6);
     const refused = await capture("later");
+    assert.equal(portrait(refused),0,"operator remained after hanging up");
     assert.equal(answer(refused)+first(refused),0,"decline did not dismiss both replies");
     assert.ok(ink(refused,300,268,104,25)>45,"missing call back action");
     await click(506,40);

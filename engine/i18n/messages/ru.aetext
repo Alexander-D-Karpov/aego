@@ -1293,6 +1293,9 @@ messages version=1 lang=ru {
   msg "editor.gameui.source_language" {
     text="Исходный язык"
   }
+  msg "editor.gameui.speaker_portrait" {
+    text="Портрет говорящего"
+  }
   msg "editor.gameui.split" {
     text="Разделённый экран"
   }

@@ -229,6 +229,8 @@ func (v *graphView) properties(c *column) {
 			v.openTitles(attr(n))
 			return
 		}
+	}
+	if n.Head == "line" || n.Head == "choice" {
 		v.rolePicker(c, n)
 	}
 	var links []port

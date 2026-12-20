@@ -105,7 +105,7 @@ func (v *graphView) roleDialog(line, existing string) {
 				}
 				doc.SetField("speakers", aetext.List(cast.List...))
 				for _, n := range doc.Blocks {
-					if n.Head != "line" {
+					if n.Head != "line" && n.Head != "choice" {
 						continue
 					}
 					if existing != "" && stringValue(n, "speaker") == existing || existing == "" && attr(n) == line {
@@ -202,7 +202,7 @@ func (v *graphView) portraitDialog(role, expression string) {
 				if at >= 0 {
 					list.List[at] = obj
 					for _, line := range doc.Blocks {
-						if line.Head == "line" && stringValue(line, "speaker") == role && stringValue(line, "emotion") == expression {
+						if (line.Head == "line" || line.Head == "choice") && stringValue(line, "speaker") == role && stringValue(line, "emotion") == expression {
 							line.SetField("emotion", aetext.String(emotion))
 						}
 					}

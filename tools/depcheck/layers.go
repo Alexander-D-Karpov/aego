@@ -132,6 +132,7 @@ var rules = []rule{
 	{"navigation/ai", []string{"core/mathx", "core/rewind", "core/rng"}, nil},
 	{"navigation/grid", []string{"core/...", "contracts/navigation2d"}, nil},
 	{"navigation/mesh", []string{"core/...", "contracts/shapes2d", "contracts/navigation2d"}, nil},
+	{"contracts/portrait", []string{"core/..."}, nil},
 	{"contracts/navigation2d", []string{"core/..."}, nil},
 	{"modules/tiles/tiledeps", []string{"asset", "core/ids", "format/aetext"}, nil},
 	{"modules/tiles", []string{"modules/tiles/tiledeps", "navigation/ai", "navigation/grid", "navigation/mesh", "core/...", "asset", "contracts/...", "data", "engine", "engine/module", "engine/problems", "format/aetext", "gpu", "render/...", "save", "scene", "scene/frame", "scene/sceneio", "schema", "script/bind"}, nil},

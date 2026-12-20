@@ -42,9 +42,9 @@ func installScript(m *bind.Module) {
 	}{
 		{"Phase", "Phase returns line, choice, action, wait, end, failed or cancelled for the current run.", func(x *session) string { return string(x.run.Phase()) }},
 		{"Event", "Event returns the event ID on a waiting node or an empty string for a timer.", func(x *session) string { return x.run.Event() }},
-		{"Speaker", "Speaker returns the stable speaker ID or an empty string for narration.", func(x *session) string { return x.run.CurrentLine().SpeakerID }},
-		{"SpeakerName", "SpeakerName returns the localization key for the speaker's display name.", func(x *session) string { return x.run.CurrentLine().NameKey }},
-		{"Emotion", "Emotion returns the resolved facial expression, including the neutral fallback.", func(x *session) string { return x.run.CurrentLine().Emotion }},
+		{"Speaker", "Speaker returns the stable speaker ID or an empty string for narration.", func(x *session) string { return x.run.CurrentSpeaker().SpeakerID }},
+		{"SpeakerName", "SpeakerName returns the localization key for the speaker's display name.", func(x *session) string { return x.run.CurrentSpeaker().NameKey }},
+		{"Emotion", "Emotion returns the resolved facial expression, including the neutral fallback.", func(x *session) string { return x.run.CurrentSpeaker().Emotion }},
 		{"Text", "Text returns the translation key for the current line.", func(x *session) string { return x.run.Text() }},
 		{"Result", "Result returns the author's result ID after an end node.", func(x *session) string { return x.run.Result() }},
 	} {

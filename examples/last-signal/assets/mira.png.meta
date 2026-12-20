@@ -1,0 +1,30 @@
+meta version=1 {
+  id="15d10000000000000000000000000000"
+  importer="texture"
+  importerVersion=6
+  settings {
+    atlas=""
+    auto_emission=true
+    auto_normal=true
+    colorspace=auto
+    data=false
+    extrude=true
+    filter=nearest
+    generate_normal=false
+    height_channel=r
+    height_strength=1
+    mask_channel=r
+    mips=false
+    normal_y=up
+    padding=2
+    role=auto
+    rotate=false
+    semantic=auto
+    srgb=true
+    trim=false
+  }
+  sub "neutral" id="15d10000000000000000000000000001" rect=[2, 2, 623, 623] {}
+  sub "concern" id="15d10000000000000000000000000002" rect=[629, 2, 623, 623] {}
+  sub "relief" id="15d10000000000000000000000000003" rect=[2, 629, 623, 623] {}
+  sub "blink" id="15d10000000000000000000000000004" rect=[629, 629, 623, 623] {}
+}

@@ -68,6 +68,7 @@ type ThemeSheet struct {
 	base  *ThemeSheet
 }
 type Appearance struct {
+	Portrait               string
 	Variant                string
 	Language               string
 	RTL                    bool
@@ -231,6 +232,13 @@ func (a *Appearance) parse(n *aetext.Node) error {
 				a.FlipY = v.Bool
 			case "pixelArt":
 				a.PixelArt = v.Bool
+			}
+		case "portrait":
+			if n.Head != "image" || v.Kind != aetext.VIdent || !slices.Contains([]string{"none", "left", "center", "right", "active"}, v.Ident) {
+				return bad()
+			}
+			if v.Ident != "none" {
+				a.Portrait = v.Ident
 			}
 		case "imageMode":
 			if v.Kind != aetext.VIdent || !slices.Contains([]string{"native", "contain", "cover", "stretch", "nine"}, v.Ident) {

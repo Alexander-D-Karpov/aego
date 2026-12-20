@@ -1,12 +1,16 @@
 dialogue "Operator" version=1 {
-  speakers=[{id="mira" name="radio.operator"}]
+  speakers=[{id="mira" name="radio.operator" position="left" portraits=[
+    {emotion="neutral" sprite=asset("15d10000000000000000000000000001") clip=asset("15d10000000000000000000000000005")},
+    {emotion="concern" sprite=asset("15d10000000000000000000000000002")},
+    {emotion="relief" sprite=asset("15d10000000000000000000000000003")}
+  ]}]
   screen=asset("15000000000000000000000000000002")
   entry "Incoming" id="incoming" {
     name="start" position=[24,76]
     next={id="connect" to="power"}
   }
   line "Restore power" id="power" {
-    speaker="mira" text="radio.request"
+    speaker="mira" emotion="concern" text="radio.request"
     takes=[
       {id="radio" language="en" clip=asset("15a10000000000000000000000000001") revision=1 active=true},
       {id="radio" language="ru" clip=asset("15a10000000000000000000000000002") revision=1 active=true}
@@ -15,6 +19,7 @@ dialogue "Operator" version=1 {
     next={id="listen" to="answer"}
   }
   choice "Acknowledge" id="answer" {
+    speaker="mira"
     position=[456,76]
     fallback={id="lost" to="offline"}
     option id="yes" { text="radio.accept" next={id="offer" to="request"} }

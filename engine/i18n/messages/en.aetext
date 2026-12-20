@@ -5006,6 +5006,9 @@ messages version=1 lang=en {
   msg "editor.gameui.source_language" {
     text="Source language"
   }
+  msg "editor.gameui.speaker_portrait" {
+    text="Speaker portrait"
+  }
   msg "editor.gameui.split" {
     text="Split screen"
   }

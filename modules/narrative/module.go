@@ -9,6 +9,7 @@ import (
 	"aego/asset"
 	access "aego/contracts/accessibility"
 	"aego/contracts/persistence"
+	"aego/contracts/portrait"
 	"aego/contracts/scriptevents"
 	"aego/core/ids"
 	"aego/engine"
@@ -81,6 +82,7 @@ func (m *Module) AttachWorld(c *module.AttachContext) error {
 	if c.Play && c.World != nil && c.Scene != nil {
 		s := &Service{sc: c.Scene, world: c.World, module: m}
 		c.World.SetService(ServiceID, s)
+		c.World.SetView(portrait.ServiceID, portrait.Source(s))
 		c.World.SetView(access.DialogueCaptions, access.CaptionSource(s))
 	}
 	return nil
@@ -95,6 +97,7 @@ func (m *Module) DetachWorld(c *module.AttachContext) {
 			s.world = nil
 		}
 		c.World.RemoveService(access.DialogueCaptions)
+		c.World.RemoveService(portrait.ServiceID)
 		c.World.RemoveService(ServiceID)
 	}
 }

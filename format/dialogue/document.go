@@ -365,7 +365,10 @@ func (c *compiler) node(i int, b *aetext.Node) error {
 			return fmt.Errorf("expected a localized text key")
 		}
 	case "choice":
-		if err := checkFields(b, c.layout, "fallback", "ticks", "timeout"); err != nil {
+		if err := c.graph.speaking(n, b); err != nil {
+			return err
+		}
+		if err := checkFields(b, c.layout, "fallback", "ticks", "timeout", "speaker", "emotion"); err != nil {
 			return err
 		}
 		if err := c.deadline(n, b); err != nil {

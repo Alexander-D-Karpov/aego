@@ -1,0 +1,6 @@
+anim version=1 length=2.8 loop=loop {
+  frames "" {
+    sprites=[asset("15d10000000000000000000000000001"), asset("15d10000000000000000000000000004")]
+    durations=[2.68, 0.12]
+  }
+}

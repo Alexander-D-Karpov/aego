@@ -106,7 +106,7 @@ func (v *graphView) reveal(id string) bool {
 		}
 		if found == "" {
 			for _, n := range v.parsed.Blocks {
-				if n.Head == "line" && stringValue(n, "speaker") == id {
+				if (n.Head == "line" || n.Head == "choice") && stringValue(n, "speaker") == id {
 					found = attr(n)
 					break
 				}

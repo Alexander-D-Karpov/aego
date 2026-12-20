@@ -135,7 +135,14 @@ func (p fields) style() {
 	p.number("duration", i18n.Tr("editor.gameui.duration", "Transition (s)"), st.Duration)
 	p.number("borderWidth", i18n.Tr("editor.gameui.thickness", "Border width"), st.BorderWidth)
 	p.enum("cursor", i18n.Tr("editor.gameui.cursor", "Cursor"), st.Cursor, "arrow", "hand", "text", "crosshair")
-	p.flag("wrap", i18n.Tr("editor.gameui.wrap", "Wrap text"), e.Appearance.Wrap)
+	p.flag("wrapText", i18n.Tr("editor.gameui.wrap", "Wrap text"), e.Appearance.Wrap)
+	if e.Kind == "image" {
+		pos := e.Appearance.Portrait
+		if pos == "" {
+			pos = "none"
+		}
+		p.enum("portrait", i18n.Tr("editor.gameui.speaker_portrait", "Speaker portrait"), pos, "none", "active", "left", "center", "right")
+	}
 	p.enum("imageMode", i18n.Tr("editor.gameui.image_mode", "Image mode"), e.Appearance.ScaleMode, "native", "contain", "cover", "stretch", "nine")
 	if e.Appearance.ScaleMode == "nine" {
 		s := e.Appearance.Slice

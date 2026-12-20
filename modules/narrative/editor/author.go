@@ -250,7 +250,7 @@ func (v *graphView) copySelection() clipboard {
 	for _, role := range cast.List {
 		id := stringValue(&aetext.Node{Fields: role.Obj}, "id")
 		for _, n := range clip.nodes {
-			if n.Head == "line" && stringValue(n, "speaker") == id {
+			if (n.Head == "line" || n.Head == "choice") && stringValue(n, "speaker") == id {
 				clip.roles = append(clip.roles, role.Clone())
 				break
 			}

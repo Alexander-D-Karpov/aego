@@ -287,6 +287,7 @@ func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags ui
 				state |= flags
 			}
 			st := h.paintStyle(s, i, state)
+			mirror := h.applyPortrait(s, e.Appearance, &st)
 			mark := l.Mark()
 			m := &s.state[i].motion
 			box := w.Bounds
@@ -302,6 +303,7 @@ func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags ui
 					}
 					var parts [9]imagePart
 					appearance := e.Appearance
+					appearance.FlipX = appearance.FlipX != mirror
 					if appearance.Directional && h.lang.game != nil && h.lang.game.RTL() {
 						appearance.FlipX = !appearance.FlipX
 					}

@@ -3,7 +3,6 @@
 package edit
 
 import (
-	"aego/modules/audio"
 	"bytes"
 	"image"
 	"image/png"
@@ -19,6 +18,7 @@ import (
 	"aego/editor/core/workspace"
 	"aego/engine/i18n"
 	"aego/format/dialogue"
+	"aego/modules/audio"
 	"aego/modules/gameui"
 	"aego/modules/narrative"
 	"aego/platform/input"
@@ -105,9 +105,13 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	screen := mathx.Rect{W: ui.Size().X, H: ui.Size().Y}
 	clickLabel := func(label string) {
 		t.Helper()
+		panel, visible := s.App.Workspace().Tree.PanelRect("asset.document/" + id.String())
+		if !visible {
+			t.Fatal("dialogue document not visible")
+		}
 		for _, item := range s.App.UIList().TestDrawnItems(screen, ui.Font(), label, 0, 0) {
 			pt := item.Bounds.Center()
-			if item.Text == label && item.Clip.Contains(pt) && pt.Y > 100 {
+			if item.Text == label && item.Clip.Contains(pt) && panel.Contains(pt) {
 				interopClick(t, s, pt.X, pt.Y)
 				frame()
 				return
@@ -339,9 +343,24 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	if wait("language", "").Text == "EN" {
 		click("language")
 	}
+	face := func(frame string) {
+		t.Helper()
+		sc := pc.Scene()
+		for _, item := range gameui.Of(pc.World()).Elements(sc.Find(sc.Root(), "Receiver")) {
+			if item.Element.String() == "15100000000000000000000000000032" {
+				if frame == "" && item.Style.Sprite.IsZero() || frame != "" && item.Style.Sprite.String() == "15d1000000000000000000000000000"+frame {
+					return
+				}
+				t.Fatal("unexpected portrait", item.Style.Sprite, frame)
+			}
+		}
+		t.Fatal("missing portrait slot")
+	}
 	wait("call", "Answer")
+	face("")
 	click("call")
 	wait("call", "Show full line")
+	face("2")
 	shot("typing")
 	wait("replay", "Replay  en")
 	service := narrative.Of(pc.World())
@@ -399,6 +418,7 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	if _, ok := service.Observe(locID, 0); ok {
 		t.Fatal("wrong asset")
 	}
+	face("1")
 	shot("choice")
 	click("language")
 	wait("first", "Беру на себя")
@@ -412,6 +432,7 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	}
 	click("second")
 	wait("call", "Call back")
+	face("")
 	old := pc.Scene()
 	click("load")
 	wait("first", "I’ll do it")
@@ -443,6 +464,7 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	click("talk")
 	wait("option0", "Open airlock")
 	wait("option1", "Keep sealed")
+	face("1")
 	shot("decision")
 	click("option0")
 	wait("", "Release sequence authorised.")
@@ -451,6 +473,7 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	click("call")
 	wait("", "Relays   2 / 2     •     Coins   12")
 	wait("", "Safe passage. Your crew earned five coins.")
+	face("")
 	shot("paid")
 	pc.Stop()
 	frame()

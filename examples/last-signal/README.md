@@ -7,6 +7,10 @@ Open `project.aego` in Aego and open `assets/operator.aedialogue` in Assets. Fol
 3. Switch between English and Russian. Choose **Not yet** and check that Mira offers to call back.
 4. Load the slot and choose **I’ll do it**. Mira confirms the task. The consumed replies disappear.
 
+## Mira’s portrait
+
+Answer the call. Mira looks worried, then listens while you decide. In **Call Mira**, ask about the relay location and compare her expression with **What happened?** The portrait disappears at the end of the call. The original four expressions in `assets/mira.png` were generated with OpenAI's built-in image generator for this example. The sheet is included under the example license. The neutral portrait uses `assets/listen.aeanim`. Its two root sprite frames show a short blink. Reduced motion keeps the static image.
+
 ## Listen to the operator
 
 Switch languages while Mira is speaking. The line updates and **Replay** shows the language of the original recording. Press **Replay** to hear the current translation. Open **Recordings** in the operator graph to inspect the takes or audition an interval in **Subtitles**.
@@ -35,6 +39,10 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 2. Выберите **Ответить**. Во время печати нажмите **Показать целиком** или дождитесь полной фразы. Отдельно нажмите **Дальше**, чтобы увидеть варианты. Сохранитесь, пока видны оба ответа.
 3. Переключите язык на английский и обратно. Нажмите **Позже** и проверьте, что можно вызвать Миру снова.
 4. Загрузите сохранение и выберите **Беру на себя**. Мира подтвердит задание. Кнопки ответа исчезнут.
+
+## Портрет Миры
+
+Ответьте на вызов. У Миры тревожное выражение лица. Когда появятся ответы, она будет слушать. Позвоните Мире снова, спросите о расположении ретрансляторов и сравните её реакцию с ответом на вопрос о происшествии. При завершении разговора портрет исчезнет. Четыре выражения лица в `assets/mira.png` созданы для этого примера встроенным генератором изображений OpenAI. На атлас распространяется лицензия примера. Клип `assets/listen.aeanim` чередует два кадра нейтрального портрета для моргания. При снижении движения изображение остаётся неподвижным.
 
 ## Голос оператора
 
