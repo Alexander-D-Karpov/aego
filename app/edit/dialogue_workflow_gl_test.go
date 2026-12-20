@@ -3,6 +3,7 @@
 package edit
 
 import (
+	"bytes"
 	"image"
 	"image/png"
 	"os"
@@ -12,7 +13,10 @@ import (
 
 	"aego/contracts/persistence"
 	"aego/core/log"
+	"aego/core/mathx"
 	"aego/editor/core/workspace"
+	"aego/engine/i18n"
+	"aego/format/dialogue"
 	"aego/modules/gameui"
 	"aego/platform/sdl"
 	"aego/project"
@@ -93,6 +97,54 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 		frame()
 	}
 	shot("graph")
+	ui := ed.UI
+	screen := mathx.Rect{W: ui.Size().X, H: ui.Size().Y}
+	clickLabel := func(label string) {
+		t.Helper()
+		for _, item := range s.App.UIList().TestDrawnItems(screen, ui.Font(), label, 0, 0) {
+			pt := item.Bounds.Center()
+			if item.Text == label && item.Clip.Contains(pt) && pt.Y > 100 {
+				interopClick(t, s, pt.X, pt.Y)
+				frame()
+				return
+			}
+		}
+		t.Fatalf("missing visible action %q", label)
+	}
+	initial := bytes.Clone(tab.Source.Code.Bytes())
+	clickLabel(i18n.Tr("editor.dialogue.insert", "Insert"))
+	changed := bytes.Clone(tab.Source.Code.Bytes())
+	updated, err := dialogue.Parse(changed, tab.Path)
+	if err != nil || !tab.Dirty() || bytes.Equal(initial, changed) {
+		t.Fatal("insert did not update active document", err)
+	}
+	run, err := updated.Graph().Start("start", 1, 1, 0)
+	if err != nil || run.Text() != "dialogue.new" {
+		t.Fatal("insert did not preserve the edge", err)
+	}
+	shot("insert")
+	clickLabel("Undo")
+	if !bytes.Equal(initial, tab.Source.Code.Bytes()) {
+		t.Fatal("insert not undone")
+	}
+	clickLabel("Redo")
+	if !bytes.Equal(changed, tab.Source.Code.Bytes()) {
+		t.Fatal("insert not redone")
+	}
+	clickLabel("Undo")
+	clickLabel(i18n.Tr("editor.dialogue.test", "Test route"))
+	clickLabel(i18n.Tr("editor.dialogue.start", "Start"))
+	clickLabel("listen")
+	clickLabel("yes")
+	shot("command")
+	clickLabel("accepted")
+	shot("complete")
+	clickLabel(i18n.Tr("editor.dialogue.back", "Previous step"))
+	clickLabel("failed")
+	shot("failed")
+	if tab.Dirty() || !bytes.Equal(initial, tab.Source.Code.Bytes()) {
+		t.Fatal("preview modified the authoring document")
+	}
 	if err = ed.Docs.CloseAsset(id, false); err != nil {
 		t.Fatal(err)
 	}

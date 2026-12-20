@@ -3416,6 +3416,186 @@ messages version=1 lang=en {
   msg "editor.datatable.v_more_issue_s" {
     text="{v} more issue(s)"
   }
+  msg "editor.dialogue.action" {
+    text="Command"
+  }
+  msg "editor.dialogue.align" {
+    text="Align"
+  }
+  msg "editor.dialogue.always" {
+    text="Always"
+  }
+  msg "editor.dialogue.answers" {
+    text="Two replies"
+  }
+  msg "editor.dialogue.apply" {
+    text="Apply"
+  }
+  msg "editor.dialogue.arrange" {
+    text="Arrange"
+  }
+  msg "editor.dialogue.back" {
+    text="Previous step"
+  }
+  msg "editor.dialogue.branch" {
+    text="Branch"
+  }
+  msg "editor.dialogue.call" {
+    text="Call"
+  }
+  msg "editor.dialogue.check" {
+    text="Check"
+  }
+  msg "editor.dialogue.choice" {
+    text="Choice"
+  }
+  msg "editor.dialogue.cinematic" {
+    text="Play a cutscene"
+  }
+  msg "editor.dialogue.condition" {
+    text="Condition"
+  }
+  msg "editor.dialogue.confirm" {
+    text="Apply or discard the pending edit first."
+  }
+  msg "editor.dialogue.copy" {
+    text="Copy"
+  }
+  msg "editor.dialogue.defaults" {
+    text="Reset test values"
+  }
+  msg "editor.dialogue.details" {
+    text="Details"
+  }
+  msg "editor.dialogue.discard" {
+    text="Discard"
+  }
+  msg "editor.dialogue.edge" {
+    text="Outgoing edge"
+  }
+  msg "editor.dialogue.edit" {
+    text="Edit"
+  }
+  msg "editor.dialogue.enabled" {
+    text="Enabled when"
+  }
+  msg "editor.dialogue.end" {
+    text="End"
+  }
+  msg "editor.dialogue.entry" {
+    text="Entry"
+  }
+  msg "editor.dialogue.extension" {
+    text="Choose a path ending in .aedialogue."
+  }
+  msg "editor.dialogue.external" {
+    text="Target for external edges"
+  }
+  msg "editor.dialogue.find" {
+    text="Find"
+  }
+  msg "editor.dialogue.fit" {
+    text="Fit graph"
+  }
+  msg "editor.dialogue.gated" {
+    text="Conditional dialogue"
+  }
+  msg "editor.dialogue.greeting" {
+    text="Single line"
+  }
+  msg "editor.dialogue.insert" {
+    text="Insert"
+  }
+  msg "editor.dialogue.invalid_template" {
+    text="Select a dialogue preset."
+  }
+  msg "editor.dialogue.jump" {
+    text="Jump"
+  }
+  msg "editor.dialogue.limited" {
+    text="Search limit reached"
+  }
+  msg "editor.dialogue.line" {
+    text="Line"
+  }
+  msg "editor.dialogue.missing" {
+    text="Untried edges"
+  }
+  msg "editor.dialogue.name" {
+    text="Label"
+  }
+  msg "editor.dialogue.new" {
+    text="Dialogue graph (.aedialogue)…"
+  }
+  msg "editor.dialogue.new_option" {
+    text="Add reply"
+  }
+  msg "editor.dialogue.no_link" {
+    text="Do not link"
+  }
+  msg "editor.dialogue.nodes" {
+    text="Nodes"
+  }
+  msg "editor.dialogue.not_found" {
+    text="No match for"
+  }
+  msg "editor.dialogue.offer" {
+    text="Quest offer"
+  }
+  msg "editor.dialogue.once" {
+    text="Once per conversation"
+  }
+  msg "editor.dialogue.paste" {
+    text="Paste"
+  }
+  msg "editor.dialogue.remove" {
+    text="Remove reply"
+  }
+  msg "editor.dialogue.repeat" {
+    text="Replay"
+  }
+  msg "editor.dialogue.return" {
+    text="Return"
+  }
+  msg "editor.dialogue.sandbox" {
+    text="Private test · no game writes"
+  }
+  msg "editor.dialogue.selection" {
+    text="Selection"
+  }
+  msg "editor.dialogue.stale" {
+    text="The document changed. Review your text before applying it again."
+  }
+  msg "editor.dialogue.start" {
+    text="Start"
+  }
+  msg "editor.dialogue.states" {
+    text="States"
+  }
+  msg "editor.dialogue.test" {
+    text="Test route"
+  }
+  msg "editor.dialogue.ticks" {
+    text="ticks left"
+  }
+  msg "editor.dialogue.title" {
+    text="Dialogue graph"
+  }
+  msg "editor.dialogue.up" {
+    text="Move up"
+  }
+  msg "editor.dialogue.usage" {
+    text="Drag nodes to arrange them. Pan with the middle mouse button and zoom with the wheel."
+  }
+  msg "editor.dialogue.visible" {
+    text="Visible when"
+  }
+  msg "editor.dialogue.visited" {
+    text="Visited"
+  }
+  msg "editor.dialogue.wait" {
+    text="Wait"
+  }
   msg "editor.docs.documentation_is_not_loaded" {
     text="Documentation is not loaded."
   }
@@ -3716,42 +3896,6 @@ messages version=1 lang=en {
   msg "editor.fieldgizmo.fields" {
     text="Fields"
   }
-  msg "editor.dialogue.action" {
-    text="Command"
-  }
-  msg "editor.dialogue.choice" {
-    text="Choice"
-  }
-  msg "editor.dialogue.end" {
-    text="End"
-  }
-  msg "editor.dialogue.entry" {
-    text="Entry"
-  }
-  msg "editor.dialogue.extension" {
-    text="Choose a path ending in .aedialogue."
-  }
-  msg "editor.dialogue.fit" {
-    text="Fit graph"
-  }
-  msg "editor.dialogue.jump" {
-    text="Jump"
-  }
-  msg "editor.dialogue.line" {
-    text="Line"
-  }
-  msg "editor.dialogue.name" {
-    text="Label"
-  }
-  msg "editor.dialogue.new" {
-    text="Dialogue graph (.aedialogue)…"
-  }
-  msg "editor.dialogue.title" {
-    text="Dialogue graph"
-  }
-  msg "editor.dialogue.usage" {
-    text="Drag nodes to arrange them. Pan with the middle mouse button and zoom with the wheel."
-  }
   msg "editor.gameui.accept" {
     text="Accepted type"
   }
@@ -3776,65 +3920,23 @@ messages version=1 lang=en {
   msg "editor.gameui.align" {
     text="Align"
   }
+  msg "editor.gameui.align_end" {
+    text="End"
+  }
+  msg "editor.gameui.align_middle" {
+    text="Center"
+  }
+  msg "editor.gameui.align_spacing" {
+    text="Space"
+  }
+  msg "editor.gameui.align_start" {
+    text="Start"
+  }
   msg "editor.gameui.all_keys" {
     text="All keys"
   }
   msg "editor.gameui.anchors" {
     text="Anchors"
-  }
-  msg "editor.gameui.pin_nw" {
-    text="Top left"
-  }
-  msg "editor.gameui.pin_n" {
-    text="Top center"
-  }
-  msg "editor.gameui.pin_ne" {
-    text="Top right"
-  }
-  msg "editor.gameui.pin_w" {
-    text="Middle left"
-  }
-  msg "editor.gameui.pin_middle" {
-    text="Center"
-  }
-  msg "editor.gameui.pin_e" {
-    text="Middle right"
-  }
-  msg "editor.gameui.pin_sw" {
-    text="Bottom left"
-  }
-  msg "editor.gameui.pin_s" {
-    text="Bottom center"
-  }
-  msg "editor.gameui.pin_se" {
-    text="Bottom right"
-  }
-  msg "editor.gameui.pin_wide" {
-    text="Stretch horizontally"
-  }
-  msg "editor.gameui.pin_tall" {
-    text="Stretch vertically"
-  }
-  msg "editor.gameui.pin_full" {
-    text="Stretch both ways"
-  }
-  msg "editor.gameui.align_start" {
-    text="Start"
-  }
-  msg "editor.gameui.align_middle" {
-    text="Center"
-  }
-  msg "editor.gameui.align_end" {
-    text="End"
-  }
-  msg "editor.gameui.align_spacing" {
-    text="Space"
-  }
-  msg "editor.gameui.trace_record" {
-    text="Rec"
-  }
-  msg "editor.gameui.flip_panel" {
-    text="Side"
   }
   msg "editor.gameui.append_face" {
     text="Add a fallback…"
@@ -4024,6 +4126,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.fit" {
     text="Fit"
+  }
+  msg "editor.gameui.flip_panel" {
+    text="Side"
   }
   msg "editor.gameui.flip_x" {
     text="Flip X"
@@ -4295,6 +4400,42 @@ messages version=1 lang=en {
   msg "editor.gameui.pick_neighbor" {
     text="Choose a direction, then click the destination on the canvas. The cross restores automatic navigation."
   }
+  msg "editor.gameui.pin_e" {
+    text="Middle right"
+  }
+  msg "editor.gameui.pin_full" {
+    text="Stretch both ways"
+  }
+  msg "editor.gameui.pin_middle" {
+    text="Center"
+  }
+  msg "editor.gameui.pin_n" {
+    text="Top center"
+  }
+  msg "editor.gameui.pin_ne" {
+    text="Top right"
+  }
+  msg "editor.gameui.pin_nw" {
+    text="Top left"
+  }
+  msg "editor.gameui.pin_s" {
+    text="Bottom center"
+  }
+  msg "editor.gameui.pin_se" {
+    text="Bottom right"
+  }
+  msg "editor.gameui.pin_sw" {
+    text="Bottom left"
+  }
+  msg "editor.gameui.pin_tall" {
+    text="Stretch vertically"
+  }
+  msg "editor.gameui.pin_w" {
+    text="Middle left"
+  }
+  msg "editor.gameui.pin_wide" {
+    text="Stretch horizontally"
+  }
   msg "editor.gameui.placeholder" {
     text="Placeholder"
   }
@@ -4486,6 +4627,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameui.trace_play" {
     text="Send input to the game and record UI events until you release input"
+  }
+  msg "editor.gameui.trace_record" {
+    text="Rec"
   }
   msg "editor.gameui.transform" {
     text="Transform"

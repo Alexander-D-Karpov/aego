@@ -3,7 +3,7 @@ id: aego/dialogue
 summary: Offer a choice to a player and react to the answer.
 ---
 
-Create a dialogue graph in **Assets**. The starter graph offers two replies, `yes` and `no`. Drag a node to move it, scroll to zoom and press the middle mouse button to pan. Moving a node keeps the order of replies.
+Create a dialogue graph in **Assets** and select the **Two replies** preset. Its reply IDs are `yes` and `no`. Drag a node to move it, scroll to zoom and press the middle mouse button to pan. Moving a node keeps the order of replies.
 
 1. Add three buttons to a [game screen](ref:game-screens).
 2. Set their actions to `talk`, `yes` and `no`.
@@ -41,6 +41,14 @@ script Radio {
 ```
 
 The first reply sets `accepted` to true. The second leaves it false. Restart Play to try the other branch.
+
+## Edit and test a branch
+
+Select the entry, choose its outgoing edge, pick **Line** and click **Insert**. Enter a translation key in **text** and press Enter. Switch to **Test route**, click **Start** and follow the transition to the choice. Answer the question, go back one step and choose the other reply. To test a command, select the success or failure edge. The preview keeps its own facts and never runs game commands.
+
+In **Edit**, hold Shift to select several nodes. Move them together and undo the drag in one step. Use **Move up** on a reply to change its position in the list. If you paste nodes into a different file, choose the destination of any outgoing edges that leave the copied branch. Include called entries in the selection. Check for repeated commands before saving.
+
+Try **Conditional dialogue** in a new file. Set `station.power` in the test panel and start again. **Check** explores the reachable outcomes up to the displayed state limit. **Replay** retests the recorded decisions and initial values against the current document. Removing a chosen reply stops the replay at the changed step.
 
 ## Responses
 

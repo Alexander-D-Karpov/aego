@@ -1,5 +1,149 @@
 messages version=1 lang=ru {
   msg "editor.art.blank_title" { text="Рисунок без названия" }
+  msg "editor.dialogue.align" {
+    text="В ряд"
+  }
+  msg "editor.dialogue.apply" {
+    text="Применить"
+  }
+  msg "editor.dialogue.arrange" {
+    text="По сетке"
+  }
+  msg "editor.dialogue.back" {
+    text="Шаг назад"
+  }
+  msg "editor.dialogue.branch" {
+    text="Условие"
+  }
+  msg "editor.dialogue.call" {
+    text="Вызов"
+  }
+  msg "editor.dialogue.check" {
+    text="Проверка"
+  }
+  msg "editor.dialogue.confirm" {
+    text="Сначала примените или отмените незавершённую правку."
+  }
+  msg "editor.dialogue.copy" {
+    text="Копировать"
+  }
+  msg "editor.dialogue.discard" {
+    text="Сбросить"
+  }
+  msg "editor.dialogue.edge" {
+    text="Исходящий переход"
+  }
+  msg "editor.dialogue.edit" {
+    text="Правка"
+  }
+  msg "editor.dialogue.find" {
+    text="Найти"
+  }
+  msg "editor.dialogue.insert" {
+    text="Вставить"
+  }
+  msg "editor.dialogue.limited" {
+    text="Достигнут лимит поиска"
+  }
+  msg "editor.dialogue.missing" {
+    text="Непроверенные переходы"
+  }
+  msg "editor.dialogue.nodes" {
+    text="Узлы"
+  }
+  msg "editor.dialogue.not_found" {
+    text="Не найдено"
+  }
+  msg "editor.dialogue.paste" {
+    text="Вставить"
+  }
+  msg "editor.dialogue.return" {
+    text="Возврат"
+  }
+  msg "editor.dialogue.sandbox" {
+    text="Проба без записи в игру"
+  }
+  msg "editor.dialogue.selection" {
+    text="Выделено"
+  }
+  msg "editor.dialogue.stale" {
+    text="Документ изменился. Проверьте текст перед повторной правкой."
+  }
+  msg "editor.dialogue.start" {
+    text="Начать"
+  }
+  msg "editor.dialogue.states" {
+    text="Состояния"
+  }
+  msg "editor.dialogue.test" {
+    text="Маршрут"
+  }
+  msg "editor.dialogue.up" {
+    text="Выше"
+  }
+  msg "editor.dialogue.wait" {
+    text="Ожидание"
+  }
+  msg "editor.dialogue.answers" {
+    text="Два ответа"
+  }
+  msg "editor.dialogue.cinematic" {
+    text="Запуск катсцены"
+  }
+  msg "editor.dialogue.defaults" {
+    text="Вернуть исходные значения"
+  }
+  msg "editor.dialogue.details" {
+    text="Свойства"
+  }
+  msg "editor.dialogue.external" {
+    text="Цель внешних переходов"
+  }
+  msg "editor.dialogue.gated" {
+    text="Диалог с условием"
+  }
+  msg "editor.dialogue.greeting" {
+    text="Одна реплика"
+  }
+  msg "editor.dialogue.invalid_template" {
+    text="Выберите шаблон диалога."
+  }
+  msg "editor.dialogue.no_link" {
+    text="Не связывать"
+  }
+  msg "editor.dialogue.offer" {
+    text="Предложение задания"
+  }
+  msg "editor.dialogue.repeat" {
+    text="Повторить"
+  }
+  msg "editor.dialogue.ticks" {
+    text="тиков до завершения"
+  }
+  msg "editor.dialogue.visited" {
+    text="Посещено"
+  }
+  msg "editor.dialogue.always" {
+    text="Всегда"
+  }
+  msg "editor.dialogue.condition" {
+    text="Условие"
+  }
+  msg "editor.dialogue.enabled" {
+    text="Доступно, если"
+  }
+  msg "editor.dialogue.new_option" {
+    text="Добавить ответ"
+  }
+  msg "editor.dialogue.once" {
+    text="Один раз за разговор"
+  }
+  msg "editor.dialogue.remove" {
+    text="Удалить ответ"
+  }
+  msg "editor.dialogue.visible" {
+    text="Показывать, если"
+  }
   msg "editor.dialogue.action" {
     text="Команда"
   }

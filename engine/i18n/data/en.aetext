@@ -428,6 +428,63 @@ messages version=1 lang=en {
   msg "api.aego/debug.Text" {
     text="Draws a label at a world position; it keeps its screen size at any zoom."
   }
+  msg "api.aego/dialogue.Advance" {
+    text="Confirms the current line once for the player who owns it."
+  }
+  msg "api.aego/dialogue.Cancel" {
+    text="Closes a live conversation without resolving a pending command."
+  }
+  msg "api.aego/dialogue.ChoiceID" {
+    text="Returns a stable answer ID at a zero-based index, or an empty string."
+  }
+  msg "api.aego/dialogue.ChoiceReason" {
+    text="Returns the translation key explaining a disabled answer. Enabled answers have an empty key."
+  }
+  msg "api.aego/dialogue.ChoiceText" {
+    text="Returns the answer's translation key at a zero-based index."
+  }
+  msg "api.aego/dialogue.Choose" {
+    text="Accepts an offered ID once from its owner and player. An outdated choice returns false."
+  }
+  msg "api.aego/dialogue.Count" {
+    text="Returns how many answers the current choice offers."
+  }
+  msg "api.aego/dialogue.Event" {
+    text="Returns the event ID on a waiting node or an empty string for a timer."
+  }
+  msg "api.aego/dialogue.Phase" {
+    text="Returns line, choice, action, wait, end, failed or cancelled for the current run."
+  }
+  msg "api.aego/dialogue.Resolve" {
+    text="Acknowledges one OnDialogueCommand. Failure follows the error port."
+  }
+  msg "api.aego/dialogue.Result" {
+    text="Returns the author's result ID after an end node."
+  }
+  msg "api.aego/dialogue.Signal" {
+    text="Completes a pending wait once if the owner, player, token and event match."
+  }
+  msg "api.aego/dialogue.SignalBool" {
+    text="Delivers a boolean to a wait with a matching receive field."
+  }
+  msg "api.aego/dialogue.SignalFloat" {
+    text="Delivers a finite number to a wait with a matching receive field."
+  }
+  msg "api.aego/dialogue.SignalInt" {
+    text="Delivers one signed integer to a wait with a matching receive field."
+  }
+  msg "api.aego/dialogue.SignalText" {
+    text="Delivers a validated string, enum member or stable reference to a waiting node."
+  }
+  msg "api.aego/dialogue.Start" {
+    text="Runs a named entry for one player and returns its run ID. The calling node owns the conversation."
+  }
+  msg "api.aego/dialogue.Text" {
+    text="Returns the translation key for the current line."
+  }
+  msg "api.aego/dialogue.Token" {
+    text="Returns the presentation token for the current step. Capture it when presenting an answer."
+  }
   msg "api.aego/input.ActiveDevice" {
     text="Returns the device player 0 used last: -1 none, 0 keyboard and mouse, 1 to 4 a gamepad."
   }
@@ -1178,6 +1235,9 @@ messages version=1 lang=en {
   msg "api.aego/save.PutVec2" {
     text="Stores a value for this node; call it in OnSave."
   }
+  msg "api.aego/save.RequestWrite" {
+    text="Queues a save and returns a temporary ticket for WriteStatus."
+  }
   msg "api.aego/save.Save" {
     text="Writes the game to a slot at the end of the frame."
   }
@@ -1192,6 +1252,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/save.SetGlobalString" {
     text="Stores game-wide progress that every save carries."
+  }
+  msg "api.aego/save.WriteStatus" {
+    text="Returns pending, saved, failed, cancelled or expired for a write ticket."
   }
   msg "api.aego/scene.ByID" {
     text="Returns the node with this id, as written in the scene file, or nil."
@@ -1729,6 +1792,12 @@ messages version=1 lang=en {
   }
   msg "api.events.OnDespawned" {
     text="Runs on every script of a pooled copy when it is despawned, before its coroutines and connections end."
+  }
+  msg "api.events.OnDialogue" {
+    text="Receives the current presentation token, phase and graph node ID on the owner."
+  }
+  msg "api.events.OnDialogueCommand" {
+    text="Requests a named operation. Confirm it with dialogue.Resolve on this owner."
   }
   msg "api.events.OnLanguageChanged" {
     text="Receives the effective language once the world has adopted a new catalog selection."

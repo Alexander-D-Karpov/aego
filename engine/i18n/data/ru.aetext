@@ -425,6 +425,63 @@ messages version=1 lang=ru {
   msg "api.aego/debug.Text" {
     text="Рисует подпись в точке мира; её экранный размер не зависит от масштаба."
   }
+  msg "api.aego/dialogue.Advance" {
+    text="Подтверждает текущую реплику один раз от имени игрока, которому она адресована."
+  }
+  msg "api.aego/dialogue.Cancel" {
+    text="Завершает разговор без подтверждения ожидающей команды."
+  }
+  msg "api.aego/dialogue.ChoiceID" {
+    text="Возвращает постоянный ID ответа по индексу с нуля или пустую строку."
+  }
+  msg "api.aego/dialogue.ChoiceReason" {
+    text="Возвращает ключ перевода причины недоступности ответа. У доступного ответа ключ пустой."
+  }
+  msg "api.aego/dialogue.ChoiceText" {
+    text="Возвращает ключ перевода ответа по индексу с нуля."
+  }
+  msg "api.aego/dialogue.Choose" {
+    text="Принимает предложенный ответ по ID один раз от владельца и игрока. Для устаревшего выбора возвращает false."
+  }
+  msg "api.aego/dialogue.Count" {
+    text="Возвращает число предложенных ответов."
+  }
+  msg "api.aego/dialogue.Event" {
+    text="Возвращает имя ожидаемого события или пустую строку."
+  }
+  msg "api.aego/dialogue.Phase" {
+    text="Возвращает состояние текущего разговора — line, choice, action, wait, end, failed или cancelled."
+  }
+  msg "api.aego/dialogue.Resolve" {
+    text="Подтверждает одну команду OnDialogueCommand. При неудаче диалог продолжится по ветке ошибки."
+  }
+  msg "api.aego/dialogue.Result" {
+    text="Возвращает результат завершённого разговора или пустую строку."
+  }
+  msg "api.aego/dialogue.Signal" {
+    text="Завершает ожидание один раз при совпадении владельца, игрока, токена и события."
+  }
+  msg "api.aego/dialogue.SignalBool" {
+    text="Передаёт логическое значение ожидающему узлу с подходящим полем receive."
+  }
+  msg "api.aego/dialogue.SignalFloat" {
+    text="Передаёт конечное число ожидающему узлу с подходящим полем receive."
+  }
+  msg "api.aego/dialogue.SignalInt" {
+    text="Передаёт знаковое целое число ожидающему узлу с подходящим полем receive."
+  }
+  msg "api.aego/dialogue.SignalText" {
+    text="Передаёт проверенную строку, элемент перечисления или постоянную ссылку ожидающему узлу."
+  }
+  msg "api.aego/dialogue.Start" {
+    text="Запускает разговор с выбранной точки входа для одного игрока и возвращает ID запуска. Разговор принадлежит вызвавшему узлу."
+  }
+  msg "api.aego/dialogue.Text" {
+    text="Возвращает ключ перевода текущей реплики или пустую строку."
+  }
+  msg "api.aego/dialogue.Token" {
+    text="Возвращает токен текущего шага. Сохраните его при показе ответа."
+  }
   msg "api.aego/input.ActiveDevice" {
     text="Возвращает устройство, которым игрок 0 пользовался последним: -1 — никакое, 0 — клавиатура и мышь, от 1 до 4 — геймпад."
   }
@@ -1136,6 +1193,9 @@ messages version=1 lang=ru {
   msg "api.aego/save.PutVec2" {
     text="Сохраняет значение для этого узла; вызывается в OnSave."
   }
+  msg "api.aego/save.RequestWrite" {
+    text="Ставит сохранение в очередь и возвращает временный номер запроса для WriteStatus."
+  }
   msg "api.aego/save.Save" {
     text="Записывает игру в слот в конце кадра."
   }
@@ -1150,6 +1210,9 @@ messages version=1 lang=ru {
   }
   msg "api.aego/save.SetGlobalString" {
     text="Сохраняет прогресс всей игры, который попадает в каждое сохранение."
+  }
+  msg "api.aego/save.WriteStatus" {
+    text="Возвращает состояние записи по номеру запроса — pending, saved, failed, cancelled или expired."
   }
   msg "api.aego/scene.ByID" {
     text="Возвращает узел с этим id, как он записан в файле сцены, или nil."
@@ -1642,6 +1705,12 @@ messages version=1 lang=ru {
   }
   msg "api.events.OnDespawned" {
     text="Вызывается в каждом скрипте экземпляра из пула, когда его убирают, до завершения его корутин и подключений."
+  }
+  msg "api.events.OnDialogue" {
+    text="Передаёт владельцу токен текущего шага, состояние разговора и ID узла графа."
+  }
+  msg "api.events.OnDialogueCommand" {
+    text="Запрашивает выполнение именованной команды. Подтвердите её через dialogue.Resolve на том же узле."
   }
   msg "api.events.OnLanguageChanged" {
     text="OnLanguageChanged получает фактический язык после успешной смены локали мира."

@@ -4,6 +4,7 @@ package editor
 import (
 	"errors"
 	"path"
+	"slices"
 	"strings"
 
 	"aego/asset"
@@ -38,16 +39,18 @@ const starter = `dialogue version=1 {
 
 func Hook(r *ext.Registry) error {
 	ed := r.Editor()
+	clip := new(clipboard)
 	title := i18n.Tr("editor.dialogue.new", "Dialogue graph (.aedialogue)…")
 	ask := func(dir string) error {
 		docs, pl := ed.Docs, ed.Pipeline
 		if docs == nil || pl == nil || docs.InPlay() || ed.CreateAsset == nil {
 			return errors.New(i18n.Tr("editor.gameui.need_project", "Open a project in edit mode first."))
 		}
-		ed.Ask(context.Question{Title: title, Fields: []string{i18n.Tr("editor.art.source_path", "Source path")}, Values: []string{assetops.UniqueFile(ed, dir, "dialogue", ".aedialogue")},
+		names, sources := presets()
+		ed.Ask(context.Question{Title: title, Fields: []string{i18n.Tr("editor.art.source_path", "Source path"), i18n.Tr("editor.gameui.preset", "Preset")}, Values: []string{assetops.UniqueFile(ed, dir, "dialogue", ".aedialogue"), names[0]}, Choices: [][]string{nil, names},
 			Buttons: []string{i18n.Tr("editor.art.create", "Create"), i18n.Tr("editor.art.cancel", "Cancel")},
 			Submit: func(values []string) {
-				if len(values) != 1 || ed.Docs != docs || ed.Pipeline != pl || docs.InPlay() || ed.CreateAsset == nil {
+				if len(values) != 2 || ed.Docs != docs || ed.Pipeline != pl || docs.InPlay() || ed.CreateAsset == nil {
 					return
 				}
 				rel := strings.TrimSpace(values[0])
@@ -55,7 +58,12 @@ func Hook(r *ext.Registry) error {
 					ed.Notify(context.LevelError, i18n.Tr("editor.dialogue.extension", "Choose a path ending in .aedialogue."))
 					return
 				}
-				id, err := ed.CreateAsset(rel, []byte(starter))
+				i := slices.Index(names, values[1])
+				if i < 0 {
+					ed.Notify(context.LevelError, i18n.Tr("editor.dialogue.invalid_template", "Select a dialogue preset."))
+					return
+				}
+				id, err := ed.CreateAsset(rel, []byte(sources[i]))
 				if err == nil {
 					_, err = ed.OpenAsset(id)
 				}
@@ -79,7 +87,7 @@ func Hook(r *ext.Registry) error {
 			d.Source.ValidateSave = func(data []byte) error { _, err := dialogue.Parse(data, d.Path); return err }
 			ed.BindSourceJournal(d)
 			return r.DocumentView(func(doc *document.AssetDocument) func(*services.Frame, mathx.Rect) {
-				v := &graphView{doc: doc, ed: ed}
+				v := &graphView{doc: doc, ed: ed, clipboard: clip}
 				return v.draw
 			})(d)
 		},

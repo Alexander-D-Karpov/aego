@@ -24,6 +24,15 @@ type card struct {
 }
 
 type graphView struct {
+	panel          sidebarState
+	group          map[string]bool
+	clipboard      *clipboard
+	out            int
+	graph          *dialogue.Graph
+	search         string
+	preview        *dialogue.Run
+	report         *dialogue.Report
+	runner         bool
 	doc            *document.AssetDocument
 	ed             *context.Editor
 	rev            uint64
@@ -54,6 +63,9 @@ func (v *graphView) refresh() {
 		return
 	}
 	v.parsed = doc.Source()
+	v.graph = doc.Graph()
+	v.preview = nil
+	v.report = nil
 	v.index = make(map[string]int, len(v.parsed.Blocks))
 	for i, n := range v.parsed.Blocks {
 		id, _ := n.Attr("id")
@@ -63,7 +75,7 @@ func (v *graphView) refresh() {
 		if p, ok := n.Field("position"); ok {
 			c.pos = mathx.V2(float32(p.List[0].AsFloat()), float32(p.List[1].AsFloat()))
 		}
-		for _, name := range []string{"name", "text", "command", "result"} {
+		for _, name := range []string{"name", "text", "command", "result", "var", "event", "entry"} {
 			if f, ok := n.Field(name); ok {
 				c.detail = append(c.detail, f.Str)
 			}
@@ -80,7 +92,7 @@ func (v *graphView) refresh() {
 			c.detail = append(c.detail, text.Str)
 			edge(o, "next")
 		}
-		for _, port := range []string{"next", "failed", "fallback"} {
+		for _, port := range []string{"next", "failed", "fallback", "otherwise", "default", "timeout"} {
 			edge(n, port)
 		}
 		v.cards = append(v.cards, c)
@@ -104,20 +116,24 @@ const cardWidth = 184
 
 func (c *card) height() float32 { return 64 + float32(len(c.detail))*26 }
 
-func (v *graphView) fit(area mathx.Rect) {
+func (v *graphView) extents() (mathx.Vec2, mathx.Vec2) {
 	lo, hi := v.cards[0].pos, v.cards[0].pos
 	for i := range v.cards {
 		c := &v.cards[i]
 		lo.X, lo.Y = min(lo.X, c.pos.X), min(lo.Y, c.pos.Y)
 		hi.X, hi.Y = max(hi.X, c.pos.X+cardWidth), max(hi.Y, c.pos.Y+c.height())
 	}
+	return lo, hi
+}
+func (v *graphView) fit(area mathx.Rect) {
+	lo, hi := v.extents()
 	v.zoom = mathx.Clamp(min((area.W-20)/(hi.X-lo.X), (area.H-20)/(hi.Y-lo.Y)), 0.000001, 1.25)
 	v.center = lo.Add(hi).Scale(.5)
 }
 func (v *graphView) bounds(area mathx.Rect, i int) mathx.Rect {
 	c := &v.cards[i]
 	p := c.pos
-	if v.dragging && c.id == v.selected {
+	if v.dragging && v.isSelected(c.id) {
 		p = p.Add(v.delta)
 	}
 	p = area.Center().Add(p.Sub(v.center).Scale(v.zoom))
@@ -143,7 +159,13 @@ func (v *graphView) interact(ui *core.Context, area mathx.Rect) {
 			if !v.bounds(area, i).Contains(m) {
 				continue
 			}
-			v.selected = v.cards[i].id
+			key := v.cards[i].id
+			if ui.Mods().Has(input.ModShift) || !v.isSelected(key) {
+				v.selectCard(key, ui.Mods().Has(input.ModShift))
+			} else {
+				v.selected = key
+				v.out = 0
+			}
 			if writable {
 				v.dragging = true
 				v.down = m
@@ -163,10 +185,7 @@ func (v *graphView) interact(ui *core.Context, area mathx.Rect) {
 			return
 		}
 		if v.delta != (mathx.Vec2{}) {
-			p := v.cards[v.index[v.selected]].pos.Add(v.delta)
-			v.editErr = v.edit(v.selected, func(n *aetext.Node) {
-				n.SetField("position", aetext.List(aetext.Float32(p.X), aetext.Float32(p.Y)))
-			})
+			v.editErr = v.arrange(v.delta, "move")
 		}
 	}
 	if ui.Active() == id {
@@ -184,6 +203,14 @@ func kindTitle(kind string) string {
 		return i18n.Tr("editor.dialogue.line", "Line")
 	case "choice":
 		return i18n.Tr("editor.dialogue.choice", "Choice")
+	case "wait":
+		return i18n.Tr("editor.dialogue.wait", "Wait")
+	case "branch":
+		return i18n.Tr("editor.dialogue.branch", "Branch")
+	case "call":
+		return i18n.Tr("editor.dialogue.call", "Call")
+	case "return":
+		return i18n.Tr("editor.dialogue.return", "Return")
 	case "jump":
 		return i18n.Tr("editor.dialogue.jump", "Jump")
 	case "end":
@@ -205,8 +232,11 @@ func (v *graphView) paint(ui *core.Context, area mathx.Rect) {
 			q := v.bounds(area, v.index[to])
 			start := mathx.V2(r.X+r.W, r.Y+r.H*float32(j+1)/float32(len(c.outs)+1))
 			end := mathx.V2(q.X, q.Y+q.H*.5)
+			if max(start.X, end.X) < area.X || min(start.X, end.X) > area.X+area.W || max(start.Y, end.Y) < area.Y || min(start.Y, end.Y) > area.Y+area.H {
+				continue
+			}
 			color := ui.Theme.TextDim
-			if c.id == v.selected || to == v.selected {
+			if v.isSelected(c.id) || v.isSelected(to) {
 				color = ui.Theme.Accent
 			}
 			ui.Line(start, end, 1.5, color)
@@ -223,7 +253,7 @@ func (v *graphView) paint(ui *core.Context, area mathx.Rect) {
 		bar := r
 		bar.H = min(25, r.H)
 		ui.Rect(bar, ui.Theme.PanelAlt)
-		if c.id == v.selected {
+		if v.isSelected(c.id) {
 			ui.List().RectOutline(r, ui.Theme.Accent, 2)
 		} else {
 			ui.Outline(r, ui.Theme.Border)
@@ -275,10 +305,15 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 	head.W = min(118, head.W)
 	area.Y += row + 5
 	area.H -= row*2 + 10
-	if widgets.ButtonRect(ui, ui.ID("fit"), head, i18n.Tr("editor.dialogue.fit", "Fit graph")) || v.zoom == 0 {
-		v.fit(area)
-	}
+	fit := widgets.ButtonRect(ui, ui.ID("fit"), head, i18n.Tr("editor.dialogue.fit", "Fit graph")) || v.zoom == 0
 	selected := &v.cards[v.index[v.selected]]
+	narrow := area.W < 525
+	if narrow {
+		head.W = min(head.W, area.W*.5-2)
+		head.X += head.W + 4
+		head.W = min(area.W-head.W-4, 148)
+		widgets.ToggleButton(ui, ui.ID("details"), head, i18n.Tr("editor.dialogue.details", "Details"), &v.panel.narrow)
+	}
 	if area.W > 320 {
 		head.X += head.W + 8
 		head.W = 84
@@ -292,8 +327,28 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 			v.editErr = v.edit(selected.id, func(n *aetext.Node) { n.Label = label })
 		}
 	}
-	v.interact(ui, area)
-	v.paint(ui, area)
+	if narrow && v.panel.narrow {
+		v.sidebar(ui, area)
+	} else {
+		if !narrow && area.H >= 160 {
+			side := area
+			side.W = min(255, area.W*.36)
+			side.X = area.X + area.W - side.W
+			area.W -= side.W + 6
+			v.sidebar(ui, side)
+		}
+		if fit {
+			v.fit(area)
+		}
+		mapRect := v.mapRect(area)
+		if !mapRect.Contains(ui.Mouse()) || v.dragging {
+			v.interact(ui, area)
+		}
+		v.paint(ui, area)
+		if mapRect.W > 0 {
+			v.overview(ui, area, mapRect)
+		}
+	}
 	status := mathx.Rect{X: area.X, Y: area.Y + area.H + 5, W: area.W, H: row}
 	text := v.selected + "  ·  " + i18n.Tr("editor.dialogue.usage", "Drag nodes to arrange them. Pan with the middle mouse button and zoom with the wheel.")
 	color := ui.Theme.TextDim
