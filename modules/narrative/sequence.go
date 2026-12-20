@@ -65,9 +65,13 @@ func (s *Service) score(id ids.AssetID) (*sequence.Program, error) {
 		if !ok {
 			return nil, errors.New("sequence: unexpected cached timeline type")
 		}
-		return p, nil
+		return p.Link(id, src)
 	}
-	return load()
+	p, err := load()
+	if err != nil {
+		return nil, err
+	}
+	return p.Link(id, src)
 }
 
 func (s *Service) matches(h scene.NodeHandle, role string) bool { return MatchesRole(s.sc, h, role) }
@@ -116,6 +120,9 @@ func (s *Service) bindRoles(p *sequence.Program, targets []Binding) ([]Binding, 
 	for _, role := range roles {
 		h, ok := found[role.ID]
 		delete(found, role.ID)
+		if !ok && role.Kind == "sequence" {
+			continue
+		}
 		if !ok || !s.matches(h, role.Kind) {
 			if role.Optional {
 				continue

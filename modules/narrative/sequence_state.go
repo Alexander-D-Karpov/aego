@@ -56,6 +56,9 @@ func (sequenceSection) Save(w *engine.World, out *save.Writer) error {
 		b.String("attempt", st.Identity.Attempt)
 		b.String("phase", string(st.Phase))
 		b.String("branch", st.Branch)
+		if st.Answers != [sequence.MaxSubChoices]uint8{} {
+			b.String("answers", hex.EncodeToString(st.Answers[:]))
+		}
 		b.Int("cursor", int64(st.Cursor))
 		b.Int("iteration", int64(st.Iteration))
 		b.Int("next", int64(st.Next))
@@ -102,6 +105,14 @@ func cursor(b *save.Reader) (sequence.State, error) {
 	st.Cursor = media.Tick(requiredInt(b, "cursor"))
 	st.Phase = sequence.Phase(b.String("phase", ""))
 	st.Branch = b.String("branch", "")
+	if v, ok := b.Value("answers"); ok {
+		if v.Kind != aetext.VString || len(v.Str) != len(st.Answers)*2 {
+			return st, sequence.ErrState
+		}
+		if _, err := hex.Decode(st.Answers[:], []byte(v.Str)); err != nil {
+			return st, sequence.ErrState
+		}
+	}
 	st.Skip = b.Bool("skipping", false)
 	iteration, next, tries := requiredInt(b, "iteration"), requiredInt(b, "next"), requiredInt(b, "tries")
 	if requiredInt(b, "version") != sequence.Version || iteration < 0 || iteration >= sequence.MaxIterations || next < 0 || next > sequence.MaxEvents || tries < 0 || tries > math.MaxUint32 || st.Cursor < 0 || len(st.Branch) > 96 || len(st.Identity.Quest) > 96 || len(st.Identity.Attempt) > 96 {
@@ -314,6 +325,9 @@ func (s *Service) hashDirector(h *rewind.Hasher) {
 		h.Int(st.Iteration)
 		h.Int(st.Next)
 		h.String(st.Branch)
+		if st.Answers != [sequence.MaxSubChoices]uint8{} {
+			h.Bytes(st.Answers[:])
+		}
 		h.Bool(st.Skip)
 		h.U64(uint64(st.Tries))
 		h.U64(math.Float64bits(x.fraction))

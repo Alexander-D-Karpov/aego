@@ -8233,6 +8233,9 @@ messages version=1 lang=en {
   msg "editor.sequence.role" {
     text="Role"
   }
+  msg "editor.sequence.roles" {
+    text="Child=Parent, …"
+  }
   msg "editor.sequence.scope" {
     text="Scope"
   }

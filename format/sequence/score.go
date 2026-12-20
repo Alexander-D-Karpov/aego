@@ -42,7 +42,10 @@ type Key struct {
 	In, Out float32
 }
 
+type RoleMap struct{ Child, Parent string }
+
 type Clip struct {
+	Bindings        []RoleMap
 	ID              string
 	Window          Window
 	Asset           ids.AssetID
@@ -60,6 +63,8 @@ type Track struct {
 
 // Marker order is independent of visual track order. All writes in a group share one commit.
 type Marker struct {
+	branchSlot, choiceSlot                       uint8
+	receipt                                      string
 	ID, Kind, Group, Scope, Target, Branch, When string
 	At                                           media.Tick
 	Order                                        int
@@ -77,6 +82,8 @@ type Score struct {
 }
 
 type Program struct {
+	plan     *playbackPlan
+	unlinked bool
 	score    Score
 	revision [32]byte
 }
@@ -176,7 +183,8 @@ func Compile(s Score) (*Program, error) {
 	}
 	layers := map[channel][]Window{}
 	s.Tracks = slices.Clone(s.Tracks)
-	clips, keys := 0, 0
+	clips, keys, bindings := 0, 0, 0
+	nested := false
 	for i := range s.Tracks {
 		t := &s.Tracks[i]
 		if err := register(t.ID); err != nil {
@@ -196,6 +204,22 @@ func Compile(s Score) (*Program, error) {
 			c := &t.Clips[j]
 			if err := register(c.ID); err != nil {
 				return nil, err
+			}
+			if t.Kind == "nested" {
+				nested = true
+			}
+			if len(c.Bindings) > 0 {
+				if t.Kind != "nested" || len(c.Bindings) > MaxRoles || len(c.Bindings) > MaxKeys-bindings {
+					return nil, fmt.Errorf("unexpected or oversized bindings on %q", c.ID)
+				}
+				bindings += len(c.Bindings)
+				c.Bindings = slices.Clone(c.Bindings)
+				slices.SortFunc(c.Bindings, func(a, b RoleMap) int { return strings.Compare(a.Child, b.Child) })
+				for k, b := range c.Bindings {
+					if !valid(b.Child) || roles[b.Parent] == "" || k > 0 && c.Bindings[k-1].Child == b.Child {
+						return nil, fmt.Errorf("invalid role map on %q for %q", c.ID, b.Child)
+					}
+				}
 			}
 			w := c.Window
 			if err := w.Valid(); err != nil {
@@ -337,7 +361,7 @@ func Compile(s Score) (*Program, error) {
 			return nil, fmt.Errorf("unregistered operation %q on %q", m.Kind, m.ID)
 		}
 	}
-	p := &Program{score: s}
+	p := &Program{score: s, unlinked: nested}
 	blob := p.Binary()
 	if len(blob) > MaxSource {
 		return nil, fmt.Errorf("sequence: prepared document exceeds size limit")
@@ -381,6 +405,9 @@ func (p *Program) EvaluateSolo(dst []Sample, at media.Tick, solo string) []Sampl
 	if at < 0 || at >= p.score.Duration {
 		return dst
 	}
+	if p.plan != nil {
+		return p.plan.evaluate(dst, at, solo)
+	}
 	var role, property string
 	for i := range p.score.Tracks {
 		t := &p.score.Tracks[i]
@@ -392,24 +419,38 @@ func (p *Program) EvaluateSolo(dst []Sample, at media.Tick, solo string) []Sampl
 			continue
 		}
 		c := &t.Clips[j]
-		pos, err := c.Window.Sample(at)
-		if err != nil {
+		s, ok := sampleClip(t, c, at)
+		if !ok {
 			continue
 		}
 		role, property = t.Role, t.Property
-		s := Sample{Track: t.ID, Clip: c.ID, Kind: t.Kind, Role: t.Role, Property: t.Property, Key: c.Key, Asset: c.Asset, Source: pos, Value: 1, Weight: 1}
-		if len(c.Keys) > 0 {
-			s.Value = valueAt(c.Keys, pos)
-		}
-		if c.FadeIn > 0 && at-c.Window.Start < c.FadeIn {
-			s.Weight = float32(at-c.Window.Start) / float32(c.FadeIn)
-		}
-		if c.FadeOut > 0 && c.Window.End-at < c.FadeOut {
-			s.Weight = min(s.Weight, float32(c.Window.End-at)/float32(c.FadeOut))
-		}
 		dst = append(dst, s)
 	}
 	return dst
+}
+
+func sampleClip(t *Track, c *Clip, at media.Tick) (Sample, bool) {
+	pos, err := c.Window.Sample(at)
+	if err != nil {
+		return Sample{}, false
+	}
+	s := Sample{Track: t.ID, Clip: c.ID, Kind: t.Kind, Role: t.Role, Property: t.Property, Key: c.Key, Asset: c.Asset, Source: pos, Value: 1, Weight: 1}
+	if len(c.Keys) > 0 {
+		s.Value = valueAt(c.Keys, pos)
+	}
+	s.Weight = clipWeight(c, at)
+	return s, true
+}
+
+func clipWeight(c *Clip, at media.Tick) float32 {
+	weight := float32(1)
+	if c.FadeIn > 0 && at-c.Window.Start < c.FadeIn {
+		weight = float32(at-c.Window.Start) / float32(c.FadeIn)
+	}
+	if c.FadeOut > 0 && c.Window.End-at < c.FadeOut {
+		weight = min(weight, float32(c.Window.End-at)/float32(c.FadeOut))
+	}
+	return weight
 }
 
 func (p *Program) OptionalRole(id string) bool {

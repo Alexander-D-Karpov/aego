@@ -116,6 +116,9 @@ func (p *shotPreview) current() *scene.Scene {
 
 func (p *shotPreview) open(v *timeline) error {
 	p.close(p.owner)
+	if v.linkErr != nil {
+		return v.linkErr
+	}
 	d := p.ed.Doc()
 	if d == nil || p.ed.Docs.InPlay() || !v.doc.Binding.PreviewCurrent(v.rev) {
 		return errors.New(i18n.Tr("editor.sequence.need_scene", "Open a scene and stop Play before previewing."))

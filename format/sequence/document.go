@@ -111,6 +111,13 @@ func (p *Program) Binary() []byte {
 				b.SetField("asset", aetext.AssetRef(c.Asset.String()))
 			}
 			put(b, "text", c.Key)
+			if len(c.Bindings) > 0 {
+				fields := make([]aetext.Value, len(c.Bindings))
+				for j, m := range c.Bindings {
+					fields[j] = aetext.Struct(aetext.Field{Name: "child", Value: aetext.String(m.Child)}, aetext.Field{Name: "parent", Value: aetext.String(m.Parent)})
+				}
+				b.SetField("roles", aetext.List(fields...))
+			}
 			if c.FadeIn != 0 {
 				b.SetField("fadeIn", aetext.Int(int64(c.FadeIn)))
 			}
@@ -318,9 +325,25 @@ func ReadClip(b *aetext.Node) (Clip, error) {
 	if b == nil || b.Head != "clip" || len(b.Blocks) > MaxKeys {
 		return Clip{}, fmt.Errorf("expected a clip with bounded keys")
 	}
-	r := check(b, "start", "end", "in", "loop", "speed", "den", "phase", "text", "asset", "fadeIn", "fadeOut")
+	r := check(b, "start", "end", "in", "loop", "speed", "den", "phase", "text", "asset", "fadeIn", "fadeOut", "roles")
 	w := Window{Start: r.requiredTick("start"), End: r.requiredTick("end"), In: r.tick("in"), Loop: r.tick("loop"), Speed: media.Rate{Num: r.u32("speed", 1), Den: r.u32("den", 1)}, Phase: r.u32("phase", 0)}
 	c := Clip{ID: r.id(), Window: w, Key: r.str("text"), FadeIn: r.tick("fadeIn"), FadeOut: r.tick("fadeOut")}
+	if v, ok := b.Field("roles"); ok {
+		if v.Kind != aetext.VList || len(v.List) > MaxRoles {
+			return c, fmt.Errorf("clip %q: expected a role map list", c.ID)
+		}
+		for _, item := range v.List {
+			if item.Kind != aetext.VStruct || len(item.Obj) != 2 {
+				return c, fmt.Errorf("clip %q: expected child and parent roles", c.ID)
+			}
+			b := check(&aetext.Node{Head: "roles", Fields: item.Obj}, "child", "parent")
+			m := RoleMap{Child: b.str("child"), Parent: b.str("parent")}
+			if b.err != nil || m.Child == "" || m.Parent == "" {
+				return c, fmt.Errorf("clip %q: invalid role entry", c.ID)
+			}
+			c.Bindings = append(c.Bindings, m)
+		}
+	}
 	if v, ok := b.Field("asset"); ok {
 		id, err := ids.ParseAssetID(v.Str)
 		if err != nil || v.Kind != aetext.VAsset || id.IsZero() {

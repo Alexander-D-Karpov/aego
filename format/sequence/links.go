@@ -10,6 +10,10 @@ const MaxDepth = 8
 
 // CheckAssets validates reachable clips before any roles or playback resources are acquired.
 func (p *Program) CheckAssets(id ids.AssetID, src Source, check func(string, ids.AssetID) error) error {
+	return p.visitAssets(id, src, check, nil)
+}
+
+func (p *Program) visitAssets(id ids.AssetID, src Source, check func(string, ids.AssetID) error, programs map[ids.AssetID]*Program) error {
 	active := map[ids.AssetID]bool{}
 	heights := map[ids.AssetID]int{}
 	budget, clips := MaxSource*2, MaxClips
@@ -57,6 +61,9 @@ func (p *Program) CheckAssets(id ids.AssetID, src Source, check func(string, ids
 					child, err := Decode(b, c.ID)
 					if err != nil {
 						return 0, err
+					}
+					if programs != nil {
+						programs[c.Asset] = child
 					}
 					n, err = visit(child, c.Asset, depth+1)
 					if err != nil {

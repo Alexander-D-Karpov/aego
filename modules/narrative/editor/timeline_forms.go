@@ -303,6 +303,13 @@ func (v *timeline) clipForm(l *lane, c *sequence.Clip, assetID ids.AssetID) {
 			current = paths[0]
 		}
 		q.add(i18n.Tr("editor.sequence.asset", "Asset"), current, paths...)
+		if kind == "nested" {
+			var pairs []string
+			for _, m := range c.Bindings {
+				pairs = append(pairs, m.Child+"="+m.Parent)
+			}
+			q.add(i18n.Tr("editor.sequence.roles", "Child=Parent, …"), strings.Join(pairs, ", "))
+		}
 	} else if kind == "subtitle" {
 		q.add(i18n.Tr("editor.sequence.caption", "Caption key"), c.Key)
 	}
@@ -348,6 +355,20 @@ func (v *timeline) clipForm(l *lane, c *sequence.Clip, assetID ids.AssetID) {
 					return errors.New(i18n.Tr("editor.sequence.bad_asset", "Choose an asset compatible with this track."))
 				}
 				b.SetField("asset", aetext.AssetRef(id.String()))
+				if kind == "nested" {
+					b.RemoveField("roles")
+					if s[8] != "" {
+						var mappings []aetext.Value
+						for _, pair := range strings.Split(s[8], ",") {
+							child, parent, ok := strings.Cut(pair, "=")
+							if !ok {
+								return errors.New(i18n.Tr("editor.sequence.roles", "Child=Parent, …"))
+							}
+							mappings = append(mappings, aetext.Struct(aetext.Field{Name: "child", Value: aetext.String(strings.TrimSpace(child))}, aetext.Field{Name: "parent", Value: aetext.String(strings.TrimSpace(parent))}))
+						}
+						b.SetField("roles", aetext.List(mappings...))
+					}
+				}
 			} else if kind == "subtitle" {
 				b.SetField("text", aetext.String(s[7]))
 			}

@@ -41,7 +41,11 @@ var (
 	ErrState  = errors.New("sequence: inconsistent saved cursor or revision")
 )
 
+// Up to 64 independently branching nested activations can contribute choices to one playhead.
+const MaxSubChoices = 64
+
 type State struct {
+	Answers         [MaxSubChoices]uint8
 	Version         int
 	Revision        [32]byte
 	Identity        Identity
@@ -93,7 +97,7 @@ func (id Identity) valid() bool {
 }
 
 func (p *Program) New(id Identity, generation uint64, facts Facts) (*Run, error) {
-	if !id.valid() || generation == 0 || facts == nil {
+	if p.unlinked || !id.valid() || generation == 0 || facts == nil {
 		return nil, ErrState
 	}
 	return &Run{p: p, facts: facts, state: State{Version: Version, Revision: p.revision, Identity: id, Phase: Playing}, generation: generation}, nil
@@ -102,7 +106,7 @@ func (p *Program) New(id Identity, generation uint64, facts Facts) (*Run, error)
 func (r *Run) Snapshot() State { return r.state }
 
 func (p *Program) Restore(s State, generation uint64, facts Facts) (*Run, error) {
-	events := p.score.Markers
+	events := p.events()
 	if s.Version != Version || s.Revision != p.revision || s.Cursor < 0 || s.Cursor > p.Duration() || s.Iteration < 0 || s.Iteration >= p.score.Iterations || s.Next < 0 || s.Next > len(events) {
 		return nil, ErrState
 	}
@@ -115,10 +119,21 @@ func (p *Program) Restore(s State, generation uint64, facts Facts) (*Run, error)
 			return nil, ErrState
 		}
 	}
+	var options [MaxSubChoices]bool
+	for _, m := range events[:s.Next] {
+		if m.choiceSlot != 0 && m.Kind == "choice" && int(s.Answers[m.choiceSlot-1]) <= len(m.Choices) {
+			options[m.choiceSlot-1] = true
+		}
+	}
+	for i, b := range s.Answers {
+		if b != 0 && !options[i] {
+			return nil, ErrState
+		}
+	}
 	if s.Branch != "" {
 		found := false
 		for _, m := range events[:s.Next] {
-			if m.Kind == "choice" && slices.Contains(m.Choices, s.Branch) {
+			if m.choiceSlot == 0 && m.Kind == "choice" && slices.Contains(m.Choices, s.Branch) {
 				found = true
 				break
 			}
@@ -144,7 +159,7 @@ func (p *Program) Restore(s State, generation uint64, facts Facts) (*Run, error)
 			return nil, ErrState
 		}
 		m := events[s.Next]
-		if m.At != s.Cursor || m.Branch != "" && m.Branch != s.Branch {
+		if m.At != s.Cursor || !p.matches(m, &s) {
 			return nil, ErrState
 		}
 		if s.Phase == Choosing {
@@ -188,7 +203,7 @@ func (r *Run) Pending() (Barrier, bool) {
 	default:
 		return Barrier{}, false
 	}
-	m := r.p.score.Markers[r.state.Next]
+	m := r.p.events()[r.state.Next]
 	return Barrier{Ticket: Ticket{Key: r.key("barrier", m.ID), Generation: r.generation, Try: r.state.Tries}, ID: m.ID, Kind: m.Kind, Target: m.Target, Value: m.Value, Choices: slices.Clone(m.Choices)}, true
 }
 
@@ -200,11 +215,15 @@ func (r *Run) Choose(t Ticket, answer string) error {
 	if !slices.Contains(b.Choices, answer) {
 		return ErrAnswer
 	}
-	m := r.p.score.Markers[r.state.Next]
+	m := r.p.events()[r.state.Next]
 	if !allows(r.facts, nil, m) {
 		return ErrStale
 	}
-	r.state.Branch = answer
+	if m.choiceSlot == 0 {
+		r.state.Branch = answer
+	} else {
+		r.state.Answers[m.choiceSlot-1] = uint8(slices.Index(b.Choices, answer) + 1)
+	}
 	r.state.Next++
 	r.state.Phase = Playing
 	return nil
@@ -277,7 +296,11 @@ func allows(f Facts, draft []aetext.Field, m Marker) bool {
 
 func (r *Run) commit(events []Marker) error {
 	first := events[0]
-	key := r.key(first.Scope, first.Group)
+	group := first.Group
+	if first.receipt != "" {
+		group = first.receipt
+	}
+	key := r.key(first.Scope, group)
 	if v, ok := r.facts.Global(key); ok {
 		if v.Kind != aetext.VBool || !v.Bool {
 			return fmt.Errorf("sequence: corrupt receipt for %s", first.Group)
@@ -332,7 +355,7 @@ func (r *Run) walk(delta media.Tick) (Result, error) {
 	if s.Phase != Playing {
 		return out, nil
 	}
-	events := r.p.score.Markers
+	events := r.p.events()
 	duration := r.p.Duration()
 	const maxCrossings = 512
 	work := 0
@@ -359,7 +382,7 @@ func (r *Run) walk(delta media.Tick) (Result, error) {
 					end++
 				}
 			}
-			if m.Branch == "" || m.Branch == s.Branch {
+			if r.p.matches(m, s) {
 				if m.Group != "" {
 					if err := r.commit(events[s.Next:end]); err != nil {
 						return out, err
@@ -401,6 +424,7 @@ func (r *Run) walk(delta media.Tick) (Result, error) {
 		s.Next = 0
 		s.Cursor = 0
 		s.Branch = ""
+		s.Answers = [MaxSubChoices]uint8{}
 	}
 }
 

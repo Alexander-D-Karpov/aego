@@ -44,6 +44,9 @@ func validateSequence(c *module.AssetCheck) []problems.Diagnostic {
 			}
 			return nil
 		})
+		if err == nil {
+			_, err = p.Link(c.ID, src)
+		}
 	}
 	if err == nil {
 		return nil

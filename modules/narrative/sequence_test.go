@@ -279,3 +279,104 @@ func TestSequencePrepareOwnership(t *testing.T) {
 		t.Fatal("binding leaked into rewind")
 	}
 }
+
+type nestedMovieFixture struct {
+	asset.Resolver
+	programs map[ids.AssetID][]byte
+}
+
+func (f nestedMovieFixture) Sequence(id ids.AssetID) ([]byte, bool) {
+	b, ok := f.programs[id]
+	return b, ok
+}
+
+func TestSequenceNestedBindingUnload(t *testing.T) {
+	s, _, _ := movieService(t)
+	a := ids.AssetID{Lo: 21}
+	b := ids.AssetID{Lo: 22}
+	src := nestedMovieFixture{programs: map[ids.AssetID][]byte{}}
+	parse := func(text string) []byte {
+		t.Helper()
+		d, err := sequence.Parse([]byte(text), "nested")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d.Binary()
+	}
+	src.programs[a] = parse(`sequence version=1 {
+ duration=70560000 fps=30 role id="Door" {kind="actor"} role id="Slot" {kind="sequence"}
+ track id="Movie" {kind="nested" property="cut" role="Slot"
+ clip id="Play" {start=0 end=70560000 asset=asset("` + b.String() + `") roles=[{child="Actor" parent="Door"}]}}
+ marker id="Question" {at=0 kind="choice" target="ask" choices=["open","hold"]}
+ }`)
+	child := `sequence version=1 {
+ duration=70560000 fps=30 role id="Actor" {kind="actor"}
+ track id="Look" {kind="pose" role="Actor" property="angle" clip id="Pose" {start=0 end=70560000 key {at=0 value=42}}}
+ marker id="Speech" {at=0 kind="choice" target="line" choices=["yes","no"]}
+ marker id="Load" {at=0 order=1 kind="request" target="room" branch="yes"}
+ }`
+	src.programs[b] = parse(child)
+	sc := scene.New(scene.NewTypes(schema.NewRegistry()), src, scene.Options{})
+	s.sc = sc
+	owners := []scene.NodeHandle{sc.CreateWithID(sc.Root(), "first", ids.NodeID{Lo: 1}), sc.CreateWithID(sc.Root(), "second", ids.NodeID{Lo: 2})}
+	region := sc.CreateWithID(sc.Root(), "region", ids.NodeID{Lo: 3})
+	actor := sc.CreateWithID(region, "guest", ids.NodeID{Lo: 4})
+	sc.Flush()
+	var runs [2]int64
+	for i, h := range owners {
+		target := h
+		if i == 0 {
+			target = actor
+		}
+		id, err := s.PlaySequence(h, a, "work", "first", []Binding{{Role: "Door", Target: target}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		runs[i] = id
+	}
+	for _, answer := range []string{"open", "yes"} {
+		s.stepSequences(1.0 / 60)
+		for i, h := range owners {
+			x := s.showing(h, runs[i])
+			if !s.ControlSequence(h, runs[i], x.token, "choose", answer) {
+				t.Fatal("invalid answer", answer)
+			}
+		}
+	}
+	s.stepSequences(1.0 / 60)
+	save := saveMovie(t, s)
+	token := s.showing(owners[0], runs[0]).token
+	src.programs[b] = parse(strings.Replace(child, "value=42", "value=99", 1))
+	if loadMovie(s, save) == nil {
+		t.Fatal("changed child accepted")
+	}
+	src.programs[b] = parse(child)
+	if err := loadMovie(s, save); err != nil {
+		t.Fatal(err)
+	}
+	s.stepSequences(1.0 / 60)
+	for i, h := range owners {
+		frame := s.SequenceFrame(h, runs[i], nil)
+		if len(frame) != 1 || frame[0].Role != "Door" || frame[0].Value != 42 || frame[0].Track != "Play/Look" {
+			t.Fatal(frame)
+		}
+		st, _ := s.SequenceState(h, runs[i])
+		if st.Branch != "open" || st.Answers[0] != 1 || st.Phase != sequence.Waiting {
+			t.Fatal(st)
+		}
+	}
+	if s.ControlSequence(owners[0], runs[0], token, "accept", "") {
+		t.Fatal("stale delivery")
+	}
+	sc.Destroy(region)
+	sc.Flush()
+	s.stepSequences(1.0 / 60)
+	cancelled, _ := s.SequenceState(owners[0], runs[0])
+	if cancelled.Phase != sequence.Cancelled || len(s.SequenceFrame(owners[0], runs[0], nil)) != 0 {
+		t.Fatal("stuck on unload")
+	}
+	x := s.showing(owners[1], runs[1])
+	if !s.ControlSequence(owners[1], runs[1], x.token, "accept", "") {
+		t.Fatal("sibling lost its request")
+	}
+}

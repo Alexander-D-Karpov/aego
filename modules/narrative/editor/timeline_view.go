@@ -181,6 +181,10 @@ func (v *timeline) readout(ui *core.Context, r mathx.Rect) {
 		ui.TextIn(r, widgets.Elide(ui, v.editErr.Error(), r.W), ui.Theme.Error, core.AlignLeft)
 		return
 	}
+	if v.linkErr != nil {
+		ui.TextIn(r, widgets.Elide(ui, v.linkErr.Error(), r.W), ui.Theme.Error, core.AlignLeft)
+		return
+	}
 	v.samples = v.program.EvaluateSolo(v.samples, v.cursor, v.solo)
 	var info []string
 	for _, s := range v.samples {
