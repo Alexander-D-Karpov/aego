@@ -15,7 +15,7 @@ func TestDataRoundTrip(t *testing.T) {
 		Artifacts: []asset.Artifact{{Kind: asset.ArtScene, Path: ArtifactPath("abc.scene"), Hash: "00", Size: 3}}})
 	physics := &aetext.Node{Head: "physics", Fields: []aetext.Field{{Name: "gravity", Value: aetext.List(aetext.Int(0), aetext.Int(9))}}}
 	in := &Data{Engine: "x", Profile: Release, Target: "linux/amd64", Index: idx, Game: Game{
-		Name: "G", Module: "g", Version: "1.2.3", MainScene: id, Window: Window{Width: 640, Height: 360, Title: "T"},
+		Name: "G", Module: "g", Version: "1.2.3", MainScene: id, Window: Window{Width: 640, Height: 360, Title: "T", AllowRecording: true},
 		Defaults: &aetext.Node{Head: "defaults"}, Blocks: []*aetext.Node{physics},
 	}}
 	raw, err := EncodeData(in)
@@ -26,7 +26,7 @@ func TestDataRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if out.Game.MainScene != id || out.Game.Window.Width != 640 || out.Game.Version != "1.2.3" || !out.Release() {
+	if out.Game.MainScene != id || out.Game.Window.Width != 640 || !out.Game.Window.AllowRecording || out.Game.Version != "1.2.3" || !out.Release() {
 		t.Fatalf("game block did not survive: %+v", out.Game)
 	}
 	if out.Game.Block("physics") == nil || out.Game.Block("window") != nil {

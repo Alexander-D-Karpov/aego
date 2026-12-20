@@ -26,9 +26,10 @@ const (
 var CoreBlocks = []string{"window", "defaults"}
 
 type Window struct {
-	Width  int
-	Height int
-	Title  string
+	Width          int
+	Height         int
+	Title          string
+	AllowRecording bool
 }
 
 type Game struct {
@@ -205,6 +206,9 @@ func EncodeData(d *Data) ([]byte, error) {
 		integer("height", int64(d.Game.Window.Height)),
 		text("title", d.Game.Window.Title),
 	)
+	if d.Game.Window.AllowRecording {
+		win.SetField("allowRecording", aetext.Bool(true))
+	}
 	g.Blocks = append(g.Blocks, win)
 	if d.Game.Defaults != nil {
 		def := d.Game.Defaults.Clone()
@@ -249,6 +253,12 @@ func DecodeData(src []byte, file string) (*Data, error) {
 	for _, b := range g.Blocks {
 		switch b.Head {
 		case "window":
+			if v, ok := b.Field("allowRecording"); ok {
+				if v.Kind != aetext.VBool {
+					return nil, errs.New(errs.AssetBadIndex, "window.allowRecording must be boolean")
+				}
+				d.Game.Window.AllowRecording = v.Bool
+			}
 			if v := getInt(b, "width"); v > 0 {
 				d.Game.Window.Width = int(v)
 			}

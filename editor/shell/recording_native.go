@@ -7,8 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"image"
-	"image/color"
-	"image/draw"
 	"path/filepath"
 	"strconv"
 	"time"
@@ -113,27 +111,8 @@ func (r *gameRecording) read(dst *image.RGBA) error {
 	if err := r.app.ctx.Engine.GPU().ReadPixels(t.Texture, a.Min.X, a.Min.Y, a.Dx(), a.Dy(), p); err != nil {
 		return err
 	}
-	fit(dst, p, a.Dx(), a.Dy())
+	recording.Fit(dst, p, a.Dx(), a.Dy(), false)
 	return nil
-}
-
-// fit letterboxes a resized target into the dimensions agreed at Start.
-func fit(dst *image.RGBA, src []byte, w, h int) {
-	dw, dh := dst.Rect.Dx(), dst.Rect.Dy()
-	if dw == w && dh == h && dst.Stride == dw*4 {
-		copy(dst.Pix, src)
-		return
-	}
-	draw.Draw(dst, dst.Rect, image.NewUniform(color.RGBA{A: 255}), image.Point{}, draw.Src)
-	xw, yh := min(dw, max(1, dh*w/h)), min(dh, max(1, dw*h/w))
-	for y := range yh {
-		row := src[4*(y*h/yh)*w:]
-		line := dst.Pix[(y+(dh-yh)/2)*dst.Stride+4*((dw-xw)/2):]
-		for x := range xw {
-			i := x * w / xw * 4
-			copy(line[x*4:x*4+4], row[i:i+4])
-		}
-	}
 }
 
 func (r *gameRecording) begin() error {

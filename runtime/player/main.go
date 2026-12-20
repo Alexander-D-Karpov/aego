@@ -46,6 +46,10 @@ func Main(mods ...sdk.Module) {
 	debugFlag := fs.Bool("debug", false, "verbose logging and gpu debug output")
 	seed := fs.Uint64("seed", 0, "world random seed")
 	checkpoint := fs.String("observe-checkpoint", "", "observe Checkpoint2D.Reached on the given node ID and print its result as JSON on exit")
+	record := fs.String("record", "", "save the game to a new .mkv or .png if the project allows recording")
+	seconds := fs.Int("record-seconds", 60, "stop recording after this many seconds (1–900)")
+	fps := fs.Int("record-fps", 30, "maximum live capture FPS (1–60)")
+	silent := fs.Bool("record-no-audio", false, "omit game audio from recordings")
 	fs.Parse(os.Args[1:])
 	if *windowed && *fullscreen {
 		fail("--windowed and --fullscreen cannot be used together")
@@ -71,6 +75,12 @@ func Main(mods ...sdk.Module) {
 	p, err := Open(cfg, sdk.AdaptAll(mods)...)
 	if err != nil {
 		fail(err.Error())
+	}
+	if *record != "" {
+		if err := p.StartCapture(CaptureOptions{Path: *record, Seconds: *seconds, FPS: *fps, Audio: !*silent}); err != nil {
+			p.Close()
+			fail(err.Error())
+		}
 	}
 	if err := p.Run(); err != nil {
 		fail(err.Error())

@@ -43,7 +43,7 @@ func (j *job) game() bundle.Game {
 	p := j.p
 	g := bundle.Game{
 		Name: p.Name, Module: p.Module, Version: GameVersion(p), MainScene: p.MainScene,
-		Window: bundle.Window{Width: p.Window.Width, Height: p.Window.Height, Title: p.Window.Title},
+		Window: bundle.Window{Width: p.Window.Width, Height: p.Window.Height, Title: p.Window.Title, AllowRecording: p.Window.AllowRecording},
 	}
 	if p.Settings != nil {
 		g.Defaults = p.Settings.Clone()

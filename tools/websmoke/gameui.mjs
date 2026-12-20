@@ -499,6 +499,13 @@ async function run(browser, name, fallback) {
         await page.getByRole("status").filter({hasText: "Canvas 2D"}).waitFor({state: "detached", timeout: 15000});
     }
     const before = await capture("before");
+    if (scenario === "last-signal" && process.env.AEGO_RECORDING_ONLY === "1") {
+        const {recording} = await import("./recording.mjs");
+        await recording(page,id,results);
+        assert.deepEqual(errors,[]);
+        await page.close();
+        return;
+    }
     if (scenario !== "station") {
         await checkExport(page, canvas, capture, before);
         assert.deepEqual(errors,[]);

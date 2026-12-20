@@ -89,7 +89,7 @@ var rules = []rule{
 	{"runtime/bundle", []string{"core/...", "asset", "format/..."}, nil},
 	{"runtime/player", []string{"core/...", "app/assembly", "app/assembly/builtin", "app/crash", "asset", "asset/loader",
 		"contracts/...", "engine", "engine/...", "format/...", "gpu", "modules/input", "modules/scripting/systems", "platform",
-		"render", "render/host", "runtime/bundle", "save", "scene", "scene/frame", "scene/sceneio", "schema",
+		"render", "render/host", "render/recording", "runtime/bundle", "save", "scene", "scene/frame", "scene/sceneio", "schema",
 		"script/bind", "script/bytecode", "script/runtime", "script/vm", "sdk", "vfs", "vfs/..."}, nil},
 	{"app/brand", nil, nil},
 	{"app/export", []string{"..."}, nil},

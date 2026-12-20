@@ -103,6 +103,7 @@ type Player struct {
 	checkpoint *CheckpointObservation
 	memStart   map[[32]uintptr]memCount
 	allocs     *AllocReport
+	capture    captureState
 }
 
 type driver struct {
@@ -499,8 +500,13 @@ func (p *Player) LoadScene(id ids.AssetID) error {
 	return p.attach()
 }
 
-func (p *Player) Run() error {
+func (p *Player) Run() (err error) {
 	defer p.Close()
+	defer func() {
+		if e := p.finishCapture(); err == nil {
+			err = e
+		}
+	}()
 	defer func() {
 		if rec := recover(); rec != nil {
 			p.crash("panic", "run", rec, debug.Stack(), "")
@@ -538,6 +544,7 @@ func (p *Player) Close() {
 		return
 	}
 	p.closed = true
+	_ = p.finishCapture()
 	if p.detach != nil {
 		p.detach()
 		p.detach = nil
