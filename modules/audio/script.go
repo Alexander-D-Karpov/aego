@@ -36,6 +36,31 @@ func installScript(m *bind.Module, mod *Module) {
 	bind.Handle(m, "Sound", true, soundOf, Sound.key,
 		bind.Doc("Sound is a playing sound. yield s waits until it ends; a nil or finished sound is done. It is a presentation event: wait for game logic with a timer, not a sound."))
 
+	bind.Handle(m, "Mix", false, func(k uint64) mixID { return mixID(k) }, func(h mixID) uint64 { return uint64(h) },
+		bind.Doc("Mix identifies a temporary mixer snapshot owned by a node in this world."))
+	bind.Func3(m, "ApplyMix", func(c *bind.Ctx, name string, priority int64, weight float32) mixID {
+		s := need(c)
+		if s == nil || s.replaying() {
+			return 0
+		}
+		v, ok := SnapshotPreset(name)
+		if !ok || priority < -32768 || priority > 32767 {
+			c.Fail("audio: expected conversation, room or pause and a signed 16-bit priority")
+			return 0
+		}
+		h, err := s.ApplyMix(c.Node, v, int(priority), weight)
+		if err != nil {
+			c.Fail(err.Error())
+			return 0
+		}
+		return mixID(h.serial)
+	}, bind.Doc("ApplyMix fades in conversation, room or pause with weight 0 to 1. Higher priority blends last. Removing the owner releases its layer."), bind.Params("name", "priority", "weight"), bind.Example("audio.ApplyMix(\"room\", 1, 0.5)"))
+	bind.Func2(m, "MixWeight", func(c *bind.Ctx, id mixID, weight float32) bool {
+		return id.in(live(c)).SetWeight(weight)
+	}, bind.Doc("MixWeight changes the weight of a live snapshot from 0 to 1. It returns false for invalid weights and expired handles."), bind.Params("mix", "weight"))
+	bind.Func1(m, "ReleaseMix", func(c *bind.Ctx, id mixID) bool {
+		return id.in(live(c)).Release()
+	}, bind.Doc("ReleaseMix fades out this snapshot without restoring an old player volume. Releasing it twice returns false."), bind.Params("mix"))
 	bind.Func2(m, "ListenLocal", func(c *bind.Ctx, mode string, player int64) bool {
 		s := need(c)
 		return s != nil && player >= -1 && player < localplay.MaxSeats && s.ListenLocal(mode, int(player))

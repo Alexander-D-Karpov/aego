@@ -1,4 +1,16 @@
 messages version=1 lang=ru {
+  msg "i18n.audio.snapshot_conversation" {
+    text="Разговор"
+  }
+  msg "i18n.audio.snapshot_pause" {
+    text="Пауза"
+  }
+  msg "i18n.audio.snapshot_preview" {
+    text="Прослушать"
+  }
+  msg "i18n.audio.snapshot_room" {
+    text="В помещении"
+  }
   msg "i18n.audio.mix_apply" {
     text="Примените изменения и откройте проект заново, чтобы включить новые маршруты."
   }

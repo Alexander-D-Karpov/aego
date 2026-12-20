@@ -86,58 +86,62 @@ type EventCounts struct {
 }
 
 type Module struct {
-	st                                            *settings.Store
-	vol                                           []settings.Key
-	mute                                          []settings.Key
-	bufKey                                        settings.Key
-	rateKey                                       settings.Key
-	enabled                                       settings.Key
-	eng                                           *engine.Engine
-	log                                           *log.ChannelLogger
-	mixer                                         *mix.Mixer
-	routes                                        []mix.BusDesc
-	voiceBus                                      Bus
-	allowDucking                                  bool
-	dirtyDuck, dirtyUser, dirtySession, dirtySolo uint64
-	pump                                          *pump.Pump
-	worker                                        workerBackend
-	out                                           platform.AudioOutput
-	spec                                          platform.AudioSpec
-	requested                                     platform.AudioSpec
-	manual                                        bool
-	paced                                         bool
-	minBlocks                                     int
-	frameDt                                       float64
-	keyRate                                       int
-	key                                           string
-	previewKeyRate                                int
-	previewKey                                    string
-	listeners                                     []func(mix.Event)
-	counts                                        EventCounts
-	started                                       module.Signal0
-	finished                                      module.Signal1[bool]
-	worlds                                        []*Service
-	session                                       [mix.MaxBuses]float32
-	smute                                         [mix.MaxBuses]bool
-	clips                                         map[clipCacheKey]*Clip
-	warned                                        map[ids.AssetID]bool
-	preview                                       mix.VoiceID
-	previewCancel                                 chan struct{}
-	previewPaused                                 bool
-	previewEpoch                                  uint64
-	previewFrames                                 int64
-	previewRate                                   int
-	previewArtifact                               *asset.AudioArtifact
-	previewDigest                                 [32]byte
-	previewGuard                                  bool
-	previewGain                                   float32
-	previewLoop                                   bool
-	previewClose                                  func()
-	previewDone                                   <-chan struct{}
-	previewTime                                   *streamSeekTimeline
-	streamSeek                                    previewStreamSeek
-	solo                                          [mix.MaxBuses]bool
-	previewID                                     ids.AssetID
+	st              *settings.Store
+	vol             []settings.Key
+	mute            []settings.Key
+	bufKey          settings.Key
+	rateKey         settings.Key
+	enabled         settings.Key
+	eng             *engine.Engine
+	log             *log.ChannelLogger
+	mixer           *mix.Mixer
+	routes          []mix.BusDesc
+	voiceBus        Bus
+	allowDucking    bool
+	dirtyDuck       uint64
+	dirtyUser       uint64
+	dirtySession    uint64
+	dirtySolo       uint64
+	snapshots       snapshotState
+	pump            *pump.Pump
+	worker          workerBackend
+	out             platform.AudioOutput
+	spec            platform.AudioSpec
+	requested       platform.AudioSpec
+	manual          bool
+	paced           bool
+	minBlocks       int
+	frameDt         float64
+	keyRate         int
+	key             string
+	previewKeyRate  int
+	previewKey      string
+	listeners       []func(mix.Event)
+	counts          EventCounts
+	started         module.Signal0
+	finished        module.Signal1[bool]
+	worlds          []*Service
+	session         [mix.MaxBuses]float32
+	smute           [mix.MaxBuses]bool
+	clips           map[clipCacheKey]*Clip
+	warned          map[ids.AssetID]bool
+	preview         mix.VoiceID
+	previewCancel   chan struct{}
+	previewPaused   bool
+	previewEpoch    uint64
+	previewFrames   int64
+	previewRate     int
+	previewArtifact *asset.AudioArtifact
+	previewDigest   [32]byte
+	previewGuard    bool
+	previewGain     float32
+	previewLoop     bool
+	previewClose    func()
+	previewDone     <-chan struct{}
+	previewTime     *streamSeekTimeline
+	streamSeek      previewStreamSeek
+	solo            [mix.MaxBuses]bool
+	previewID       ids.AssetID
 }
 
 func New() *Module {
@@ -400,6 +404,8 @@ func (m *Module) Shutdown() {
 		s.drop(true, 0)
 	}
 	m.worlds = nil
+	m.snapshots = snapshotState{serial: m.snapshots.serial}
+	m.dirtySession, m.dirtySolo, m.dirtyUser, m.dirtyDuck = 0, 0, 0, 0
 	if m.worker != nil {
 		m.worker.Close()
 		m.worker = nil
@@ -440,6 +446,7 @@ func (m *Module) update(dt float64) {
 		return
 	}
 	m.retryControls()
+	m.flushMix()
 	if m.worker != nil {
 		m.worker.Tick()
 	} else if m.manual {

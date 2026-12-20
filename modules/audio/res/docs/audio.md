@@ -149,6 +149,12 @@ Master receives Music, Effects, Interface, Ambience and Voice. A bus multiplies 
 
 For example, 0.8 × 0.5 × 0.25 × 0.5 gives 0.05. The meters use 20 log₁₀ of amplitude in dB. Zero reads as −∞. Hover over the stereo meter for L/R peaks, voice count, gains and ducking. Hover over the channel name to trace the route. Save to Profile stores the six built-in fader gains. Reset Session also clears mute and solo on child buses.
 
+## Audition a snapshot
+
+Choose Conversation, Indoors or Pause in **Audio Mixer** and click **Audition mix**. Drag the weight from 0 to 1. Switch it off to compare with the current session. Hiding the panel releases this temporary layer. Hover over a channel meter to see the active snapshots with their priority, weight and target gain.
+
+In a script use `audio.ApplyMix("conversation", 10, 1.0)`. Keep the returned `audio.Mix` handle for `audio.MixWeight` and `audio.ReleaseMix`. The three preset IDs are `conversation`, `room` and `pause`. On each affected bus the mixer starts at 1 and blends each layer towards its gain by the specified weight. Higher priorities blend last. Equal priorities use insertion order. Other buses keep their own mix. A new fade starts from the last rendered value. Removing the owner releases its snapshots.
+
 ## Route dialogue
 
 Open **Project Settings → Mixer routing** in Last Signal. Follow `radio → voice → master` and the parallel send from `radio` to `echo`. Choose a room, set the send level, apply and reopen the project. Set the dialogue output to Voice to compare the dry signal. A clip's Bus field supplies the default when the playback request leaves the bus to the clip.

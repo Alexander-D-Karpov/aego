@@ -65,7 +65,7 @@ func (s *meter) store(v BusStats) {
 }
 
 func (b *bus) levels(v BusStats) {
-	v.Layers = [4]float32{b.user, b.session, b.world, b.automation}
+	v.Layers = [4]float32{b.user, b.session, b.world, b.automation.value}
 	v.Voices = b.voices
 	b.meter.store(v)
 }

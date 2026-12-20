@@ -848,6 +848,7 @@ func (s *Service) applyZones() {
 }
 
 func (s *Service) update(ctx *engine.Context) {
+	s.pruneMix(false)
 	if t := ctx.Time; t != nil {
 		s.time += t.Span(clock.Game).Delta
 		s.paused = t.Paused()
@@ -971,6 +972,7 @@ func (s *Service) drop(kill bool, fade float32) {
 }
 
 func (s *Service) close() {
+	s.pruneMix(true)
 	s.drop(false, OwnerFade)
 	if mx := s.mixer(); mx != nil {
 		for b := range s.worldG {

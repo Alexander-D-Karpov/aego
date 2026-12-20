@@ -231,3 +231,34 @@ func (m *Mixer) sendFrame(b *bus, at int, l, r float32) {
 		dst[at+1] += gate * z
 	}
 }
+
+// An interrupted automation curve starts at the last sample, independently of mute and volume ramps.
+type envelope struct {
+	start, value, target float32
+	age, frames          int
+	smooth               bool
+}
+
+func (e *envelope) to(target float32, frames int, smooth bool) {
+	if target == e.target {
+		return
+	}
+	e.start, e.target, e.frames, e.age, e.smooth = e.value, target, max(frames, 1), 0, smooth
+}
+
+func (e *envelope) advance(n int) float32 {
+	if e.age >= e.frames || n <= 0 {
+		return e.value
+	}
+	if n >= e.frames-e.age {
+		e.age, e.value = e.frames, e.target
+		return e.value
+	}
+	e.age += n
+	t := float32(e.age) / float32(e.frames)
+	if e.smooth {
+		t = t * t * (3 - 2*t)
+	}
+	e.value = e.start + (e.target-e.start)*t
+	return e.value
+}

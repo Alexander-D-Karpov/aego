@@ -118,3 +118,44 @@ func TestSendsRemoteAndSkip(t *testing.T) {
 		t.Fatalf("mix allocated %.1f per block", n)
 	}
 }
+
+func TestAutomationIndependentFadeAndSeek(t *testing.T) {
+	m := newMixer(t, BusDesc{ID: "master"}, BusDesc{ID: "music", Parent: "master"})
+	m.Play(PlayParams{Memory: dc(.125, 512), Gain: 1, Loop: true, Bus: 1})
+	render(m, rate/8)
+	if !m.Automate(1, 0, 1, true) {
+		t.Fatal("rejected curve")
+	}
+	render(m, rate/4)
+	if got := m.BusGain(1); math.Abs(float64(got)-.84375) > .0001 {
+		t.Fatal(got)
+	}
+	m.SetBusGain(1, .5)
+	m.Skip(rate / 4)
+	if got := m.BusGain(1); math.Abs(float64(got)-.25) > .0001 {
+		t.Fatal("user override changed automation", got)
+	}
+	m.Automate(1, .8, .25, false)
+	pcm := render(m, 1)
+	if math.Abs(float64(pcm[0])-.25*.125*math.Sqrt(.5)) > .0001 {
+		t.Fatal("discontinuity", pcm)
+	}
+	m.Skip(rate)
+	if m.BusGain(1) != .4 {
+		t.Fatal("settled", m.BusGain(1))
+	}
+	if m.Automate(1, float32(math.NaN()), 0, true) || m.Automate(1, 1, -1, false) || m.Automate(3, 0, 1, true) {
+		t.Fatal("invalid transition queued")
+	}
+	cfg := Config{SampleRate: rate, Buses: []BusDesc{{ID: "main"}}}
+	local, ref, c, remote := remotePair(t, cfg)
+	for _, m := range []*Mixer{local, ref} {
+		m.Play(PlayParams{Memory: dc(.1, 1024), Gain: 1, Loop: true})
+		m.Automate(0, .2, .3, true)
+	}
+	compareRemoteBlock(t, local, ref, c, remote, 927)
+	for _, m := range []*Mixer{local, ref} {
+		m.Automate(0, .9, .17, true)
+	}
+	compareRemoteBlock(t, local, ref, c, remote, 10872)
+}

@@ -66,10 +66,11 @@ func (m *Mixer) apply(c *Command) {
 			case LayerWorld:
 				b.world = g
 			case LayerAutomation:
-				if !(g >= 0 && g <= 4) {
+				if !(c.Gain >= 0 && g <= 4 && c.Fade >= 0 && c.Fade <= 60) {
 					return
 				}
-				b.automation = g
+				b.automation.to(g, int(m.seconds(c.Fade, busRamp)), c.Flag)
+				return
 			default:
 				b.user = g
 			}
@@ -320,7 +321,6 @@ func (m *Mixer) retarget(i int, frames float64) {
 	if len(b.sends) != 0 {
 		b.pre.to(t, n)
 	}
-	t *= b.automation
 	b.target = t
 	if n < 1 {
 		b.gain, b.ramp = t, 0
@@ -624,6 +624,7 @@ func abs32(x float32) float32 {
 
 // idle advances the gain ramp of a bus that got no samples this chunk.
 func (m *Mixer) idle(b *bus, n int) {
+	b.automation.advance(n)
 	for f := 0; f < n && b.ramp > 0; f++ {
 		b.gain += b.delta
 		b.ramp--
@@ -634,7 +635,7 @@ func (m *Mixer) idle(b *bus, n int) {
 	b.levels(BusStats{})
 	b.peak.Store(0)
 	b.rms.Store(0)
-	b.level.Store(math.Float32bits(b.gain))
+	b.level.Store(math.Float32bits(b.gain * b.automation.value))
 }
 
 func (m *Mixer) sum(out []float32, n int) {
@@ -666,7 +667,8 @@ func (m *Mixer) sum(out []float32, n int) {
 					b.gain = b.target
 				}
 			}
-			l, r := acc[2*f]*b.gain, acc[2*f+1]*b.gain
+			gain := b.gain * b.automation.advance(1)
+			l, r := acc[2*f]*gain, acc[2*f+1]*gain
 			if b.duck != nil {
 				g := b.duck.next(m, 2*f)
 				l *= g
@@ -707,6 +709,6 @@ func (m *Mixer) sum(out []float32, n int) {
 		b.levels(stats)
 		b.peak.Store(math.Float32bits(peak))
 		b.rms.Store(math.Float32bits(float32(math.Sqrt(float64(sq / float32(2*n))))))
-		b.level.Store(math.Float32bits(b.gain))
+		b.level.Store(math.Float32bits(b.gain * b.automation.value))
 	}
 }

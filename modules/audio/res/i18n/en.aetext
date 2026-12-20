@@ -179,6 +179,18 @@ messages version=1 lang=en {
   msg "i18n.audio.seek_tooltip" {
     text="Click to seek the playing preview"
   }
+  msg "i18n.audio.snapshot_conversation" {
+    text="Conversation"
+  }
+  msg "i18n.audio.snapshot_pause" {
+    text="Pause"
+  }
+  msg "i18n.audio.snapshot_preview" {
+    text="Audition mix"
+  }
+  msg "i18n.audio.snapshot_room" {
+    text="Indoors"
+  }
   msg "i18n.audio.stats.mix" {
     text="Mix {max} ms max, {avg} ms average"
   }

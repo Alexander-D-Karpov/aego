@@ -44,6 +44,9 @@ messages version=1 lang=en {
   msg "api.aego/anim.StateName" {
     text="Returns the name of a state of a controller, or an empty string."
   }
+  msg "api.aego/audio.ApplyMix" {
+    text="Fades in conversation, room or pause with weight 0 to 1. Higher priority blends last. Removing the owner releases its layer."
+  }
   msg "api.aego/audio.Builtin" {
     text="Returns a clip that ships with the engine: Beep, Click, Hum (loopable) or Melody (loopable)."
   }
@@ -58,6 +61,12 @@ messages version=1 lang=en {
   }
   msg "api.aego/audio.ListenerPosition" {
     text="Returns the last effective listener position in world space, or zero outside Play. It includes the camera fallback when no listener is active."
+  }
+  msg "api.aego/audio.Mix" {
+    text="Mix identifies a temporary mixer snapshot owned by a node in this world."
+  }
+  msg "api.aego/audio.MixWeight" {
+    text="Changes the weight of a live snapshot from 0 to 1. It returns false for invalid weights and expired handles."
   }
   msg "api.aego/audio.MixerBusGain" {
     text="Returns the current gain of a mixer bus after gain ramps and mixing layers, or zero when no mixer is active."
@@ -94,6 +103,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/audio.PlayWith" {
     text="Plays a clip with options."
+  }
+  msg "api.aego/audio.ReleaseMix" {
+    text="Fades out this snapshot without restoring an old player volume. Releasing it twice returns false."
   }
   msg "api.aego/audio.SetBusVolume" {
     text="Sets the session volume of a bus, on top of the player's settings; it is not saved."

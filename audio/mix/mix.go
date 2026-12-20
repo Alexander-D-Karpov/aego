@@ -77,7 +77,7 @@ type bus struct {
 	user       float32
 	session    float32
 	world      float32
-	automation float32
+	automation envelope
 	sends      []route
 	duck       *ducker
 	detector   bool
@@ -193,7 +193,7 @@ func (m *Mixer) initBuses(descs []BusDesc) error {
 	for i, d := range descs {
 		b := &m.buses[i]
 		b.id, b.parent, b.user, b.session, b.world, b.gain, b.target, b.audible = d.ID, -1, 1, 1, 1, 1, 1, true
-		b.automation = 1
+		b.automation.value, b.automation.target = 1, 1
 		b.levels(BusStats{})
 		b.pre = ramp{value: 1, target: 1}
 		b.acc = make([]float32, m.cfg.Block*2)
@@ -417,7 +417,17 @@ func (m *Mixer) SetSampleRate(rate int) {
 	}
 }
 
+func (m *Mixer) Automate(b int, gain, fade float32, smooth bool) bool {
+	if b < 0 || b >= len(m.buses) || !(gain >= 0 && gain <= 4 && fade >= 0 && fade <= 60) {
+		return false
+	}
+	return m.cmds.Push(Command{Kind: CmdBusLayer, Bus: int32(b), Layer: LayerAutomation, Gain: gain, Fade: fade, Flag: smooth})
+}
+
 func (m *Mixer) SetBusLayer(b int, layer uint8, gain, fade float32) bool {
+	if layer == LayerAutomation {
+		return m.Automate(b, gain, fade, false)
+	}
 	return m.cmds.Push(Command{Kind: CmdBusLayer, Bus: int32(b), Layer: layer, Gain: gain, Fade: fade})
 }
 

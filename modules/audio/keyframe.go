@@ -39,6 +39,7 @@ func (s *Service) Capture(reuse rewind.Key) rewind.Key {
 
 func (s *Service) Restore(key rewind.Key) {
 	k := key.(*audioKey)
+	s.pruneMix(true)
 	s.drop(true, 0)
 	s.cool = append(s.cool[:0], k.cool...)
 	s.zones = append(s.zones[:0], k.zones...)

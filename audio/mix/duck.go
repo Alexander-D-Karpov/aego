@@ -67,7 +67,7 @@ func (d *ducker) apply(m *Mixer) {
 	src := &m.buses[d.source]
 	d.triggered = d.enabled && src.live && m.signalAllowed(d.source)
 	for j := src.parent; d.triggered && j >= 0; j = m.buses[j].parent {
-		if m.buses[j].target == 0 {
+		if m.buses[j].target == 0 || m.buses[j].automation.value == 0 && m.buses[j].automation.target == 0 {
 			d.triggered = false
 		}
 	}

@@ -24,18 +24,22 @@ const (
 )
 
 type mixerPanel struct {
-	p      *plugin
-	pct    [101]string
-	hold   [mix.MaxBuses][2]float32
-	last   float64
-	offset int
-	stats  string
-	voices int
-	under  uint64
+	p       *plugin
+	pct     [101]string
+	hold    [mix.MaxBuses][2]float32
+	last    float64
+	offset  int
+	stats   string
+	voices  int
+	under   uint64
+	preset  int
+	weight  float32
+	preview audio.SnapshotHandle
+	drawn   bool
 }
 
 func newMixer(p *plugin) *mixerPanel {
-	m := &mixerPanel{p: p}
+	m := &mixerPanel{p: p, weight: 1}
 	for i := range m.pct {
 		m.pct[i] = strconv.Itoa(i) + "%"
 	}
@@ -88,7 +92,9 @@ func (m *mixerPanel) Draw(f *services.Frame, r mathx.Rect) {
 		dt = float32(f.Now - m.last)
 	}
 	m.last = f.Now
+	m.drawn = true
 	m.header(ui, mod)
+	m.snapshots(ui, mod)
 	pad := ui.Theme.Padding
 	top := ui.Cursor().Y
 	body := mathx.Rect{X: r.X + pad, Y: top, W: r.W - 2*pad, H: r.Y + r.H - top - pad}
@@ -199,10 +205,14 @@ func (m *mixerPanel) strip(ui *core.Context, mod *audio.Module, mx *mix.Mixer, i
 	id := core.IDSeq(ui.ID("levels"), i)
 	if ui.MouseOver(id, mathx.Rect{X: area.X, Y: area.Y, W: meter.X - area.X, H: area.H}) {
 		duck, hold := mx.DuckLevel(i)
-		widgets.Tooltip(ui, id, i18n.Tr("i18n.audio.mixer_details", "Voices {voices} · L/R peak {left} / {right} dB\nUser × Session × World × Automation\n{user} × {session} × {world} × {auto}\nDucking {duck} · Hold {hold} ms",
+		details := i18n.Tr("i18n.audio.mixer_details", "Voices {voices} · L/R peak {left} / {right} dB\nUser × Session × World × Automation\n{user} × {session} × {world} × {auto}\nDucking {duck} · Hold {hold} ms",
 			i18n.Int("voices", int64(stats.Voices)), i18n.Str("left", decibels(stats.Peak[0])), i18n.Str("right", decibels(stats.Peak[1])),
 			i18n.Float("user", float64(stats.Layers[0]), 2), i18n.Float("session", float64(stats.Layers[1]), 2), i18n.Float("world", float64(stats.Layers[2]), 2), i18n.Float("auto", float64(stats.Layers[3]), 2),
-			i18n.Float("duck", float64(duck), 2), i18n.Int("hold", int64(hold)*1000/int64(mx.SampleRate()))))
+			i18n.Float("duck", float64(duck), 2), i18n.Int("hold", int64(hold)*1000/int64(mx.SampleRate())))
+		mod.EachContribution(i, func(c audio.MixContribution) {
+			details += "\n" + c.Name + " (" + strconv.Itoa(c.Priority) + ") · " + strconv.FormatFloat(float64(c.Weight), 'f', 2, 32) + " × " + strconv.FormatFloat(float64(c.Gain), 'f', 2, 32)
+		})
+		widgets.Tooltip(ui, id, details)
 	}
 	track := mathx.Rect{X: meter.X + 6, Y: area.Y, W: area.W - (meter.X - area.X) - 6, H: area.H}
 	m.fader(ui, mod, b, i, track, v)
@@ -222,4 +232,49 @@ func (m *mixerPanel) fader(ui *core.Context, mod *audio.Module, b audio.Bus, i i
 	}
 	ky := r.Y + r.H*(1-v)
 	ui.Box(mathx.Rect{X: r.X, Y: ky - 5, W: r.W, H: 10}, th.Radius.Button, ui.WidgetColor(id), th.Border)
+}
+
+func (m *mixerPanel) tick() {
+	if !m.drawn && m.preview.Active() {
+		m.preview.Release()
+	}
+	m.drawn = false
+}
+
+func (m *mixerPanel) snapshots(ui *core.Context, mod *audio.Module) {
+	row := ui.Cursor().Next(0)
+	if row.W < 260 {
+		return
+	}
+	names := []string{i18n.Tr("i18n.audio.snapshot_conversation", "Conversation"), i18n.Tr("i18n.audio.snapshot_room", "Indoors"), i18n.Tr("i18n.audio.snapshot_pause", "Pause")}
+	preset := []string{"conversation", "room", "pause"}
+	menu := row
+	menu.W = min(174, row.W*.32)
+	enabled := m.preview.Active()
+	if widgets.Combo(ui, ui.ID("preset"), menu, &m.preset, names, false) && enabled {
+		m.preview.Release()
+	}
+	btn := row
+	btn.W = min(158, row.W*.32)
+	btn.X = row.X + row.W - btn.W
+	knob := row
+	knob.X = menu.X + menu.W + 5
+	knob.W = btn.X - knob.X - 5
+	v := float64(m.weight)
+	if widgets.DragNumber(ui, ui.ID("weight"), knob, &v, widgets.NumberOpts{Min: 0, Max: 1, HasMin: true, HasMax: true, Speed: .01, Prec: 2}).Changed {
+		m.weight = float32(v)
+		m.preview.SetWeight(m.weight)
+	}
+	if widgets.ToggleButton(ui, ui.ID("mixPreview"), btn, i18n.Tr("i18n.audio.snapshot_preview", "Audition mix"), &enabled) && !enabled {
+		m.preview.Release()
+	}
+	if enabled && !m.preview.Active() && m.preset >= 0 && m.preset < len(preset) {
+		p, _ := audio.SnapshotPreset(preset[m.preset])
+		h, err := mod.PreviewMix(p, m.weight)
+		if err != nil {
+			m.p.notify(err)
+			return
+		}
+		m.preview = h
+	}
 }
