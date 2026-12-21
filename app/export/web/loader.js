@@ -100,7 +100,10 @@
         const ctl = new AbortController();
         const abort = () => ctl.abort();
         if (downloads.signal.aborted) throw downloads.signal.reason;
+        const signal = range?.signal;
+        if (signal?.aborted) throw signal.reason;
         downloads.signal.addEventListener("abort", abort, { once: true });
+        signal?.addEventListener("abort", abort, { once: true });
         let timer = setTimeout(() => ctl.abort(), STALL);
         const kick = () => {
             clearTimeout(timer);
@@ -158,6 +161,7 @@
             if (!range) got -= counted;
             throw e;
         } finally {
+            signal?.removeEventListener("abort", abort);
             downloads.signal.removeEventListener("abort", abort);
             clearTimeout(timer);
         }
@@ -168,6 +172,7 @@
             try {
                 return await readOnce(url, i === 0 ? "default" : "reload", expected, range);
             } catch (e) {
+                if (range?.signal?.aborted) throw range.signal.reason;
                 if (downloads.signal.aborted || !(e && e.name === "AbortError") || i + 1 >= TRIES) throw e;
             }
         }
@@ -176,13 +181,15 @@
     async function archiveReader(file) {
         let full;
         const ready = new Map();
-        async function get(at, length) {
+        async function get(at, length, signal) {
+            if (signal?.aborted) throw signal.reason;
             if (!Number.isSafeInteger(at) || !Number.isSafeInteger(length) || at < 0 ||
                 length <= 0 || at + length > file.size) throw new Error("Invalid archive range");
             const hit = ready.get(at);
             if (hit?.length === length) return hit;
             if (!full) {
-                const bytes = await read(`data/${file.path}`, file.size, { at, length });
+                const bytes = await read(`data/${file.path}`, file.size, { at, length, signal });
+                if (signal?.aborted) throw signal.reason;
                 if (bytes.length !== file.size) return bytes;
                 full = bytes;
                 ready.clear();

@@ -1,6 +1,7 @@
 package vfs
 
 import (
+	"context"
 	"io"
 	"io/fs"
 	"path"
@@ -272,7 +273,24 @@ func (f *leasedFile) Close() error {
 	return err
 }
 
+// OpenContext lets a remote source cancel a pending transfer without changing local backends.
+func OpenContext(ctx context.Context, source interface{ Open(string) (File, error) }, name string) (File, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if remote, ok := source.(interface {
+		OpenContext(context.Context, string) (File, error)
+	}); ok {
+		return remote.OpenContext(ctx, name)
+	}
+	return source.Open(name)
+}
+
 func (v *VFS) Open(p string) (File, error) {
+	return v.OpenContext(context.Background(), p)
+}
+
+func (v *VFS) OpenContext(ctx context.Context, p string) (File, error) {
 	rel, mounts, err := v.lookup(p)
 	if err != nil {
 		return nil, err
@@ -280,7 +298,7 @@ func (v *VFS) Open(p string) (File, error) {
 	defer releaseMounts(mounts)
 	for i := len(mounts) - 1; i >= 0; i-- {
 		rec := mounts[i]
-		f, err := rec.mount.Source.Open(rel)
+		f, err := OpenContext(ctx, rec.mount.Source, rel)
 		if err == nil {
 			rec.leases.Add(1)
 			return &leasedFile{file: f, rec: rec, size: f.Size()}, nil

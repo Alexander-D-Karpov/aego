@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"cmp"
 	"compress/flate"
+	"context"
 	"crypto/sha256"
 	"encoding/binary"
 	"errors"
@@ -382,13 +383,33 @@ func OpenBytes(data []byte) (*Archive, error) {
 
 // ReadEntry reads, decompresses (bounded by UncompressedSize+1 to prevent zip bombs) and verifies SHA-256.
 func (a *Archive) ReadEntry(name string) ([]byte, error) {
+	return a.readEntry(context.Background(), name)
+}
+
+type contextReaderAt interface {
+	ReadAtContext(context.Context, []byte, int64) (int, error)
+}
+
+func (a *Archive) readEntry(ctx context.Context, name string) ([]byte, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	idx, ok := a.byPath[name]
 	if !ok {
 		return nil, errs.New(errs.VFSNotFound, "file not found in pak", log.F("path", name))
 	}
 	e := &a.Entries[idx]
 	comp := make([]byte, int(e.CompressedSize))
-	if _, err := a.reader.ReadAt(comp, int64(e.Offset)); err != nil {
+	var err error
+	if remote, ok := a.reader.(contextReaderAt); ok {
+		_, err = remote.ReadAtContext(ctx, comp, int64(e.Offset))
+	} else {
+		_, err = a.reader.ReadAt(comp, int64(e.Offset))
+	}
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
+	if err != nil {
 		return nil, errs.Wrap(err, errs.VFSIO, "cannot read pak entry")
 	}
 	var out []byte
@@ -437,7 +458,11 @@ func (f pakFile) Close() error { return nil }
 func (f pakFile) Size() int64  { return f.size }
 
 func (a *Archive) Open(name string) (vfs.File, error) {
-	data, err := a.ReadEntry(name)
+	return a.OpenContext(context.Background(), name)
+}
+
+func (a *Archive) OpenContext(ctx context.Context, name string) (vfs.File, error) {
+	data, err := a.readEntry(ctx, name)
 	if err != nil {
 		return nil, err
 	}

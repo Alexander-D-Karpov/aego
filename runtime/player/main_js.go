@@ -4,6 +4,7 @@ package player
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -132,6 +133,13 @@ type webArchiveReader struct {
 }
 
 func (r webArchiveReader) ReadAt(dst []byte, at int64) (int, error) {
+	return r.ReadAtContext(context.Background(), dst, at)
+}
+
+func (r webArchiveReader) ReadAtContext(ctx context.Context, dst []byte, at int64) (int, error) {
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
 	if at < 0 || at > r.size || int64(len(dst)) > r.size-at {
 		return 0, io.EOF
 	}
@@ -158,9 +166,22 @@ func (r webArchiveReader) ReadAt(dst []byte, at int64) (int, error) {
 	})
 	defer success.Release()
 	defer failure.Release()
-	r.read.Invoke(float64(at), len(dst)).Call("then", success, failure)
-	if err := <-done; err != nil {
-		return 0, err
+	var controller, signal js.Value
+	if ctx.Done() != nil {
+		controller = js.Global().Get("AbortController").New()
+		signal = controller.Get("signal")
+	}
+	r.read.Invoke(float64(at), len(dst), signal).Call("then", success, failure)
+	select {
+	case err := <-done:
+		if err != nil {
+			return 0, err
+		}
+	case <-ctx.Done():
+		controller.Call("abort")
+		// Wait for the promise to settle before releasing the callbacks and returning dst.
+		<-done
+		return 0, ctx.Err()
 	}
 	return len(dst), nil
 }

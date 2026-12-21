@@ -64,7 +64,7 @@ func (v *VideoSource) read(ctx context.Context, a asset.Artifact) ([]byte, error
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	f, err := v.files.Open(a.Path)
+	f, err := vfs.OpenContext(ctx, v.files, a.Path)
 	if err != nil {
 		return nil, err
 	}

@@ -155,3 +155,40 @@ test("refuses invalid, overlapping and oversized preload lists before any range 
         assert.equal(calls.some(url=>url.endsWith(".aepak")),false);
     }
 });
+
+for (const status of [200, 206]) {
+    test("closing a movie cancels its HTTP " + status + " body without retrying or poisoning other reads", async () => {
+        const calls = [];
+        let started;
+        const pending = new Promise(resolve => { started = resolve; });
+        const { finished, context } = launch({
+            listing: { ...index, files: [archive] },
+            responses: { ["data/" + archive.path]: (signal, headers) => {
+                calls.push(headers.Range);
+                const options = { status, headers: { "Content-Range": "bytes 3-4/12" } };
+                if (calls.length === 1) {
+                    return new Response(new ReadableStream({
+                        start(controller) {
+                            controller.enqueue(Uint8Array.of(3));
+                            signal.addEventListener("abort", () => controller.error(signal.reason), { once: true });
+                            started(signal);
+                        },
+                    }), options);
+                }
+                const bytes = Uint8Array.from({length: archive.size}, (_, i) => i);
+                return new Response(status === 206 ? bytes.slice(3,5) : bytes, options);
+            } },
+        });
+        assert.equal(await finished, "running");
+        const read = context.aegoData.readArchive;
+        const owner = new AbortController();
+        const first = read(3, 2, owner.signal);
+        const network = await pending;
+        owner.abort();
+        await assert.rejects(first, { name: "AbortError" });
+        assert.equal(network.aborted, true);
+        await assert.rejects(read(3, 2, owner.signal), { name: "AbortError" });
+        assert.deepEqual([...await read(3, 2)], [3, 4]);
+        assert.deepEqual(calls, ["bytes=3-4", "bytes=3-4"]);
+    });
+}
