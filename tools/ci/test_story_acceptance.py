@@ -356,7 +356,10 @@ class StoryValidation(unittest.TestCase):
         for branch in ("open", "seal"):
             points = [p for p in expected if p["Branch"] == branch]
             self.assertEqual([p["Frame"] for p in points if p["Frame"] >= 0], list(range(481)))
-            self.assertEqual(len(points), 495)
+            self.assertEqual(len(points), 499)
+            extra = {p["At"] for p in points if p["Frame"] == -1}
+            for boundary in (gate.SECOND, 5 * gate.SECOND):
+                self.assertTrue({boundary - 1, boundary + 1}.issubset(extra))
         for bad in (expected[1:], expected[:-1]+[expected[0]], [{**expected[0],"Coins": 7}, *expected[1:]],
                     [*expected[:-1], {**expected[-1], "GateOpen": 0}]):
             gate.save(self.sample, bad)

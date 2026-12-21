@@ -194,7 +194,7 @@ def skip_points():
     # Independent oracle for airlock.aesequence, including both endpoints.
     end = 8 * SECOND
     points = {anchor * SECOND // 2 + delta: -1
-              for anchor in (0, 1, 4, 5, 11, 12, 14, 16)
+              for anchor in (0, 1, 2, 4, 5, 10, 11, 12, 14, 16)
               for delta in (-1, 0, 1) if 0 <= anchor * SECOND // 2 + delta <= end}
     points.update({i * SECOND // 60: i for i in range(481)})
     for name in ("open", "seal"):
