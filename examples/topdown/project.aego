@@ -9,10 +9,26 @@ project version=1 {
     title="Aego Top-down"
   }
   audio.mixer {
-    bus {id=vault parent=ambience}
-    bus {id=tunnel parent=ambience}
-    send {from=music to=vault gain=0 room=hall}
-    send {from=music to=tunnel gain=0 room=tunnel}
+    bus {
+      id=vault
+      parent=ambience
+    }
+    bus {
+      id=tunnel
+      parent=ambience
+    }
+    send {
+      from=music
+      to=vault
+      gain=0
+      room=hall
+    }
+    send {
+      from=music
+      to=tunnel
+      gain=0
+      room=tunnel
+    }
   }
   input version=2 {
     stack=[Gameplay]

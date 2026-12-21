@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="8aff75dcc93899735ff6d3f2659d9322eec9a6c9e4622cf4c089f3ba20efa36f"
+  abi="331e1dade6b90801941802994523b5417cfecc86e934cfa99a08dc78cf1ef6e4"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -683,6 +683,12 @@ manifest version=6 {
       names=["run"]
       doc="Phase returns line, choice, action, wait, end, failed or cancelled for the current run."
     }
+    func "RequestedSequence" {
+      params=["int", "int"]
+      result="AssetRef<sequence>"
+      names=["run", "token"]
+      doc="RequestedSequence returns the timeline attached to this action, or an empty reference for another owner or an expired token. Pass it to sequence.Prepare before binding roles."
+    }
     func "Resolve" {
       params=["int", "int", "bool"]
       result="bool"
@@ -772,6 +778,12 @@ manifest version=6 {
       result="string"
       names=["run"]
       doc="VoiceLanguage returns the language of the take started for this line, or an empty string when no recording started."
+    }
+    func "Wait" {
+      params=["int"]
+      result="Handle<aego/dialogue.Completion>"
+      names=["run"]
+      doc="Wait returns a handle for yield. It completes on any ending, failure, cancellation or removal. Read Phase and Result after resuming."
     }
   }
   module "aego/input" {
@@ -2695,6 +2707,12 @@ manifest version=6 {
       names=["run", "track"]
       doc="Clip returns the active clip ID on a track, or an empty string in a gap."
     }
+    func "DialogueRun" {
+      params=["int", "int"]
+      result="int"
+      names=["run", "token"]
+      doc="DialogueRun identifies the conversation already opened by the pending request, including after a save is loaded. Zero means no conversation has started."
+    }
     func "Marker" {
       params=["int"]
       result="string"
@@ -2760,6 +2778,12 @@ manifest version=6 {
       result="bool"
       names=["run"]
       doc="Skip advances to the end or next decision. Required actions still run and external requests must be confirmed."
+    }
+    func "StartDialogue" {
+      params=["int", "int", "int"]
+      result="int"
+      names=["run", "token", "player"]
+      doc="StartDialogue opens the entry linked to a waiting request for this player once. Returns zero if stale, unavailable or already dispatched. Use sequence.Resolve to report the outcome."
     }
     func "Stop" {
       params=["int"]
@@ -3827,6 +3851,9 @@ manifest version=6 {
   handle "aego/camera.Blend" await=true {
     doc="Blend is a running blend between virtual cameras. yield b waits until it ends; a nil blend is done."
   }
+  handle "aego/dialogue.Completion" await=true {
+    doc="Completion is a wait for one conversation. A completed or absent run resumes on the next frame."
+  }
   handle "aego/timer.Timer" await=true {
     doc="Timer counts down and fires. yield t waits for the next fire or the end; a timer dies with the node of the script that made it."
   }
@@ -4768,6 +4795,11 @@ manifest version=6 {
     params=[]
     result="void"
     doc="Stop ends the blend at the target camera."
+  }
+  hmethod "Done" handle="aego/dialogue.Completion" {
+    params=[]
+    result="bool"
+    doc="Done reports whether the conversation ended or its owner was removed."
   }
   hmethod "Cancel" handle="aego/timer.Timer" {
     params=[]

@@ -167,6 +167,7 @@ Reference
       NoiseProfile -> ref/aego/data.NoiseProfile.html
     aego/debug -> ref/aego/debug.html
     aego/dialogue -> ref/aego/dialogue.html
+      Completion -> ref/aego/dialogue.Completion.html
     aego/input -> ref/aego/input.html
     aego/lighting -> ref/aego/lighting.html
     aego/log -> ref/aego/log.html
