@@ -105,6 +105,7 @@ func TestStoryFromNewProject(t *testing.T) {
         Contact=asset("15000000000000000000000000000005")
         Repairs=asset("15000000000000000000000000000006")
         Score=asset("15f20000000000000000000000000005")
+        Approach=asset("15e10000000000000000000000000002")
         Opening=asset("15e10000000000000000000000000001")
         Desk=node(%[5]q) Operator=node(%[6]q)
         Airlock=node(%[1]q) Handle=node(%[2]q) Door=node(%[3]q)
@@ -136,7 +137,7 @@ func TestStoryFromNewProject(t *testing.T) {
 	if err := projects.Verify(reopened, &diag); err != nil {
 		t.Fatal(err, diag.String())
 	}
-	for _, mode := range []string{"skip", "crew", "restore", "boundaries"} {
+	for _, mode := range []string{"intro", "skip", "crew", "restore", "boundaries"} {
 		t.Run(mode, func(t *testing.T) {
 			playRelayPanel(t, mode, dir, 7*media.Second/4)
 		})

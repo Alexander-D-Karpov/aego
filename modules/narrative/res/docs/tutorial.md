@@ -32,6 +32,7 @@ Drag `assets/receiver.aeui` into the scene as a top-level node. Name it **Receiv
 | Contact | `assets/operator.aedialogue` |
 | Repairs | `assets/relays.aedialogue` |
 | Score | `assets/music/station.aedata` |
+| Approach | `assets/approach.aesequence` |
 | Opening | `assets/airlock.aesequence` |
 | Desk, Airlock | Camera, Airlock |
 | Operator, Door, Handle | The three children you just made |
@@ -42,7 +43,7 @@ Leave **Lesson** empty. Save the scene. In Play choose **Answer**, reveal the li
 
 In `radio.aeloc`, edit the English and Russian translations of `radio.request`. Keep its key. The old voice recording still contains the original words. Restore the text before comparing the supplied takes or record both translations again. In the operator graph select the **power** line. In **Recordings**, listen to **studio** and select its name for English. Leave **radio** active for Russian. Change language during the call and press **Replay** to hear the other version.
 
-Open **Talk to Mira** in the repairs graph. Select the **release** reply. Set its enabled condition to **All** with two comparisons. The variable `status` must equal `Ready` and `relayMask` must equal 3. Set the reason key to `radio.locked`. In the route tester start at `talk` with mask 1. Check the unavailable reply. Try mask 3 and status Ready. Follow the enabled reply to **Record decision**. When the graph finishes with status Opening, `OnDialogue` starts the sequence. The script binds the actors, camera and screen before playback.
+Open **Talk to Mira** in the repairs graph. Select the **release** reply. Set its enabled condition to **All** with two comparisons. The variable `status` must equal `Ready` and `relayMask` must equal 3. Set the reason key to `radio.locked`. In the route tester start at `talk` with mask 1. Check the unavailable reply. Try mask 3 and status Ready. Follow the enabled reply to **Record decision**. When both relays are ready, calling Mira starts **Approach**. The shot pauses at the question, even if you skip ahead. `OnDialogue` passes your answer to the sequence. Only the **Opening** outcome starts the eight-second door sequence. The script binds the actors, camera and screen before playback.
 
 ## Retiming the shot
 
@@ -51,7 +52,7 @@ Open the [sequence](ref:aego/sequence). The **Cut** track selects the shot. **Le
 Click **openGate** at 2 seconds, choose **gate** and set **Time for the whole group** to `123480000` ticks (1.75 s). Keep the group name. **release** and **gate** must move together. Undo once, redo and save. The reward stays at 6 seconds. In the [music editor](ref:audio) audition **watch**, then **alarm**. Keep the transition from alarm to **calm** on the next bar.
 
 1. Restore only Relay A and call Mira. Read the reason why the door cannot open.
-2. Restore B, save and choose **Keep sealed**. The balance stays at 7 and the collision stays active.
+2. Restore B and call Mira again. Press **Skip scene** to reach the question. Save here, then choose **Keep sealed**. The balance stays at 7 and the collision stays active.
 3. Load and choose **Open airlock**. The handle turns, the door opens at 1.75 s and the video starts at 2.5 s. After the transition the balance is 12.
 4. Repeat from the same save with **Skip scene**. Check the balance and move the cart with A and D. Calling back never pays a second time.
 
