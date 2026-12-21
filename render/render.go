@@ -113,6 +113,7 @@ type Clock struct {
 }
 
 type Renderer struct {
+	canvasTints    canvasTints
 	inspection     passInspection
 	fx             postProcessState
 	lightState     lightingState
@@ -622,6 +623,7 @@ func (r *Renderer) destroyShader(s gpu.ShaderHandle) {
 }
 
 func (r *Renderer) Close() {
+	r.canvasTints = canvasTints{}
 	r.inspection.closeTimers()
 	r.closeShadowPreview()
 	r.closePostProcess()

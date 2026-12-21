@@ -152,6 +152,7 @@ test-wasm:
 	GOOS=js GOARCH=wasm go test -count=1 -exec="env GOMAXPROCS=1 $(WASM_EXEC)" $(WASM_TEST_PKGS)
 	GOOS=js GOARCH=wasm go test -count=1 -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -run '^TestNoiseField' ./modules/tiles
 	GOOS=js GOARCH=wasm go test -count=1 -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -run "^TestWebAudio" ./platform/web
+	GOOS=js GOARCH=wasm go test -count=1 -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -run '^TestCanvas(SurfaceRevision|TintReuse)$$' ./engine ./render
 	GOOS=js GOARCH=wasm go test -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -count=1 -run '^(TestInputFence|TestFencedWeb)' ./platform/web
 	GOOS=js GOARCH=wasm go test -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -count=1 -run '^TestDiscardTextEdit' ./ui/core
 	GOOS=js GOARCH=wasm go test -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -count=1 -run '^TestValidateVolatileStates' ./editor/core/code

@@ -10,16 +10,21 @@ import (
 	"aego/gpu/null"
 )
 
+type canvasImage struct {
+	js.Value
+	revision uint64
+}
+
 // Canvas uses the headless device's validated resource handles without compiling shaders.
 type canvasDevice struct {
 	*null.Device
 	main     js.Value
-	surfaces map[gpu.TextureHandle]js.Value
+	surfaces map[gpu.TextureHandle]*canvasImage
 	linear   map[gpu.SamplerHandle]bool
 }
 
 func newCanvasDevice(canvas js.Value) *canvasDevice {
-	return &canvasDevice{null.New(), canvas, make(map[gpu.TextureHandle]js.Value), make(map[gpu.SamplerHandle]bool)}
+	return &canvasDevice{null.New(), canvas, make(map[gpu.TextureHandle]*canvasImage), make(map[gpu.SamplerHandle]bool)}
 }
 
 func (d *canvasDevice) Caps() gpu.Capabilities {
@@ -48,22 +53,25 @@ func (d *canvasDevice) DestroySampler(h gpu.SamplerHandle) {
 
 func (d *canvasDevice) CanvasLinear(h gpu.SamplerHandle) bool { return d.linear[h] }
 
-func (d *canvasDevice) CanvasSurface(h gpu.TextureHandle) js.Value {
+func (d *canvasDevice) CanvasSurface(h gpu.TextureHandle, write bool) (js.Value, uint64) {
 	if h.IsZero() {
-		return d.main
+		return d.main, 0
 	}
-	if c, ok := d.surfaces[h]; ok {
-		return c
+	c := d.surfaces[h]
+	if c == nil {
+		t, ok := d.TextureInfo(h)
+		if !ok || t.Dimension != gpu.Texture2D || t.Format == gpu.TexDepth24Stencil8 {
+			return js.Undefined(), 0
+		}
+		c = &canvasImage{Value: js.Global().Get("document").Call("createElement", "canvas")}
+		c.Set("width", t.Width)
+		c.Set("height", t.Height)
+		d.surfaces[h] = c
 	}
-	t, ok := d.TextureInfo(h)
-	if !ok || t.Dimension != gpu.Texture2D || t.Format == gpu.TexDepth24Stencil8 {
-		return js.Undefined()
+	if write {
+		c.revision++
 	}
-	c := js.Global().Get("document").Call("createElement", "canvas")
-	c.Set("width", t.Width)
-	c.Set("height", t.Height)
-	d.surfaces[h] = c
-	return c
+	return c.Value, c.revision
 }
 
 func (d *canvasDevice) CreateTexture(t gpu.TextureDesc) (gpu.TextureHandle, error) {
@@ -86,9 +94,6 @@ func (d *canvasDevice) DestroyTexture(h gpu.TextureHandle) {
 }
 
 func (d *canvasDevice) Close() {
-	if ctx := d.main.Call("getContext", "2d"); ctx.Truthy() {
-		ctx.Delete("__aegoTint")
-	}
 	for h, c := range d.surfaces {
 		c.Set("width", 0)
 		delete(d.surfaces, h)
@@ -116,7 +121,7 @@ func (d *canvasDevice) write(h gpu.TextureHandle, format gpu.TextureFormat, x, y
 	if format != gpu.TexRGBA8 && format != gpu.TexSRGBA8 && format != gpu.TexR8 {
 		return
 	}
-	c := d.CanvasSurface(h)
+	c, _ := d.CanvasSurface(h, true)
 	if !c.Truthy() || w <= 0 || height <= 0 {
 		return
 	}
@@ -161,7 +166,8 @@ func (d *canvasDevice) ReadTexturePixels(h gpu.TextureHandle, sub gpu.TextureSub
 	if err := d.Device.ReadTexturePixels(h, sub, x, y, w, height, out); err != nil {
 		return err
 	}
-	return canvasRead(d.CanvasSurface(h), x, y, w, height, out)
+	c, _ := d.CanvasSurface(h, false)
+	return canvasRead(c, x, y, w, height, out)
 }
 
 func (d *canvasDevice) ReadTexturePixelsFloat(gpu.TextureHandle, gpu.TextureSubresource, int, int, int, int, []float32) error {

@@ -13,7 +13,7 @@ import (
 )
 
 type canvasSurface interface {
-	CanvasSurface(gpu.TextureHandle) js.Value
+	CanvasSurface(gpu.TextureHandle, bool) (js.Value, uint64)
 	CanvasLinear(gpu.SamplerHandle) bool
 }
 
@@ -40,7 +40,7 @@ func (f *ViewFrame) drawCanvas() bool {
 		return false
 	}
 	v := &f.view
-	target := d.CanvasSurface(v.Target)
+	target, _ := d.CanvasSurface(v.Target, true)
 	if !target.Truthy() {
 		return true
 	}
@@ -70,7 +70,7 @@ func (f *ViewFrame) drawCanvas() bool {
 		if batch.Texture.IsZero() {
 			continue
 		}
-		src := d.CanvasSurface(batch.Texture)
+		src, version := d.CanvasSurface(batch.Texture, false)
 		if !src.Truthy() {
 			continue
 		}
@@ -118,7 +118,7 @@ func (f *ViewFrame) drawCanvas() bool {
 			} else if q.Color&0xffffff == a*0x010101 || sw > 1024 || sh > 1024 {
 				ctx.Call("drawImage", src, x, y, sw, sh, 0, 0, 1, 1)
 			} else {
-				canvasTint(ctx, src, x, y, sw, sh, q.Color)
+				r.canvasTints.draw(ctx, src, tintKey{batch.Texture, version, x, y, sw, sh, q.Color})
 			}
 		}
 		ctx.Call("restore")
@@ -151,14 +151,55 @@ func (f *ViewFrame) drawCanvas() bool {
 	return true
 }
 
-// Reuse a bounded scratch surface per context so tinting never modifies a shared atlas.
-func canvasTint(ctx, src js.Value, x, y, w, h float32, color uint32) {
-	scratch := ctx.Get("__aegoTint")
+type tintKey struct {
+	texture    gpu.TextureHandle
+	version    uint64
+	x, y, w, h float32
+	color      uint32
+}
+
+type tintSlot struct {
+	key   tintKey
+	image js.Value
+}
+
+// Four slots per bucket keep the glyph cache under 7.1 MiB of RGBA pixels.
+type canvasTints struct {
+	buckets [32]struct {
+		slots [4]tintSlot
+		next  int
+	}
+	scratch js.Value
+}
+
+func (cache *canvasTints) draw(ctx, src js.Value, k tintKey) {
+	x, y, w, h, color := k.x, k.y, k.w, k.h, k.color
+	iw, ih := int(math.Ceil(float64(w))), int(math.Ceil(float64(h)))
+	var slot *tintSlot
+	scratch := cache.scratch
+	if iw <= 48 && ih <= 48 {
+		hash := (uint32(x)*31+uint32(y))*31 + k.texture.Index
+		hash = (hash*31 + color) * 0x9e3779b9
+		bucket := &cache.buckets[hash>>27]
+		for i := range bucket.slots {
+			if hit := &bucket.slots[i]; hit.key == k {
+				ctx.Call("drawImage", hit.image, 0, 0, iw, ih, 0, 0, 1, 1)
+				return
+			}
+		}
+		slot = &bucket.slots[bucket.next]
+		bucket.next = (bucket.next + 1) % len(bucket.slots)
+		scratch = slot.image
+	}
 	if !scratch.Truthy() {
 		scratch = js.Global().Get("document").Call("createElement", "canvas")
-		ctx.Set("__aegoTint", scratch)
+		if slot != nil {
+			// Preserve the scratch canvas width for identical nearest-neighbour sampling.
+			scratch.Set("height", 48)
+		} else {
+			cache.scratch = scratch
+		}
 	}
-	iw, ih := int(math.Ceil(float64(w))), int(math.Ceil(float64(h)))
 	if scratch.Get("width").Int() < iw {
 		scratch.Set("width", iw)
 	}
@@ -178,6 +219,9 @@ func canvasTint(ctx, src js.Value, x, y, w, h float32, color uint32) {
 	c.Call("fillRect", 0, 0, iw, ih)
 	c.Set("globalCompositeOperation", "destination-in")
 	c.Call("drawImage", src, x, y, w, h, 0, 0, iw, ih)
+	if slot != nil {
+		*slot = tintSlot{k, scratch}
+	}
 	ctx.Call("drawImage", scratch, 0, 0, iw, ih, 0, 0, 1, 1)
 }
 
