@@ -1560,6 +1560,21 @@ messages version=1 lang=ru {
   msg "editor.record.all_views" {
     text="Все активные камеры"
   }
+  msg "editor.record.profile" {
+    text="Запись игры"
+  }
+  msg "editor.record.off" {
+    text="Запись выключена"
+  }
+  msg "editor.record.performance" {
+    text="Чтение {read} мс, JPEG {encode} мс"
+  }
+  msg "editor.record.pressure" {
+    text="В очереди {count}, пик {peak}, пропущено {lost}"
+  }
+  msg "editor.record.disk" {
+    text="Записано {bytes} Б, буфер чтения {memory} Б"
+  }
   msg "editor.remoteart.title" { text="Remote Art Studio" }
   msg "editor.remoteart.connections" { text="Сервер и устройства" }
   msg "editor.command.art.new_blank" { text="Новый пустой рисунок" }
@@ -7362,6 +7377,57 @@ messages version=1 lang=ru {
   }
   msg "editor.video.save_first" {
     text="Перед вставкой сохраните границы видео."
+  }
+  msg "editor.story.profile" {
+    text="История и видео"
+  }
+  msg "editor.story.active" {
+    text="Диалогов {a}, монтажей {b}, видео {c}"
+  }
+  msg "editor.story.player" {
+    text="Игрок {player} · {node} · {phase} · {lang}"
+  }
+  msg "editor.story.step" {
+    text="Шаг {step}, глубина {depth}, ответов {count}"
+  }
+  msg "editor.story.wait" {
+    text="Ожидание {action}"
+  }
+  msg "editor.story.cursor" {
+    text="Тик {at} · {phase} · {branch}"
+  }
+  msg "editor.story.paused" {
+    text="Пауза"
+  }
+  msg "editor.story.skip" {
+    text="Пропуск"
+  }
+  msg "editor.story.debt" {
+    text="Тиков в очереди {count}"
+  }
+  msg "editor.story.barrier" {
+    text="Барьер {id} на тике {at} · {target}"
+  }
+  msg "editor.story.unconfirmed" {
+    text="Нет отметки"
+  }
+  msg "editor.story.applied" {
+    text="Применено"
+  }
+  msg "editor.story.limit" {
+    text="Показаны ближайшие 256 маркеров с каждой стороны"
+  }
+  msg "editor.story.movie" {
+    text="{name} · {phase} · {time} мс"
+  }
+  msg "editor.story.drift" {
+    text="Декодирование {time} мс, сдвиг звука {drift} мс"
+  }
+  msg "editor.story.buffer" {
+    text="Запрошено {busy}, готово {ready}, пропущено {lost}"
+  }
+  msg "editor.story.bytes" {
+    text="Источник {bytes} Б, кадр в памяти {frame} Б"
   }
   msg "editor.watch.add" {
     text="Добавить"

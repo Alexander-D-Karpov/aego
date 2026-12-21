@@ -118,6 +118,21 @@ func (p *plugin) profile(ed *context.Editor) {
 	world := 0
 	if svc := audio.Of(p.world()); svc != nil {
 		world = svc.Voices()
+		state := svc.InspectMusic()
+		if state.Section != "" || state.Next != "" {
+			widgets.Label(ui, i18n.Tr("i18n.audio.stats.music", "Music {section} → {next} at sample {at}", i18n.Str("section", state.Section), i18n.Str("next", state.Next), i18n.Str("at", strconv.FormatUint(state.Boundary, 10))))
+			if state.Waiting {
+				widgets.LabelDim(ui, i18n.Tr("i18n.audio.stats.wait", "Waiting for the next section to load"))
+			}
+		}
+		if state.Message != "" {
+			widgets.LabelDim(ui, state.Message)
+		}
+		for i := range mod.Mixer().BusCount() {
+			b := audio.Bus(i)
+			st := mod.Mixer().Stats(i)
+			widgets.LabelDim(ui, i18n.Tr("i18n.audio.stats.route", "{path} · gain {gain}, world {zone}, peak {peak}", i18n.Str("path", mod.RouteLabel(i)), i18n.Float("gain", float64(mod.BusVolume(b)), 2), i18n.Float("zone", float64(svc.WorldBusGain(b)), 2), i18n.Float("peak", float64(max(st.Peak[0], st.Peak[1])), 3)))
+		}
 	}
 	widgets.Label(ui, i18n.Tr("i18n.audio.stats.output", "Output {rate} Hz, {frames} frames per block", i18n.Int("rate", int64(spec.SampleRate)), i18n.Int("frames", int64(spec.Frames))))
 	widgets.Label(ui, i18n.Tr("i18n.audio.stats.voices", "Voices {all}, in this world {world}", i18n.Int("all", int64(st.Voices)), i18n.Int("world", int64(world))))

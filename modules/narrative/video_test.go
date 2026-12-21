@@ -158,6 +158,10 @@ func TestVideoSeekPauseAndRelease(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitPicture(t, s, h, 0)
+	stats := s.Profile()
+	if len(stats.Videos) != 1 || stats.Videos[0].Element != "Feed" || stats.Videos[0].Player.ImageBytes <= 0 || stats.Videos[0].Player.Bytes <= 0 || stats.Videos[0].Player.Position != 0 {
+		t.Fatalf("movie profile %+v", stats)
+	}
 	if !a.live || a.track.Start != 0 {
 		t.Fatal("no soundtrack")
 	}

@@ -120,8 +120,17 @@ func TestVoiceLanguageTransferAndRestore(t *testing.T) {
 			t.Fatalf("caption %+v, want %s %s", c, id, key)
 		}
 	}
+	checkProfile := func(player int, language string) {
+		t.Helper()
+		lines := s.Profile().Dialogues
+		if len(lines) != 1 || lines[0].Player != player || lines[0].Step != r.Ticket().Step || lines[0].Node != r.Node() || lines[0].VoiceLanguage != language {
+			t.Fatalf("active line after transfer/locale change: %+v", lines)
+		}
+	}
+	checkProfile(0, "ru")
 	caption(0, "outro", "radio.bye")
 	change("en")
+	checkProfile(0, "ru")
 	caption(0, "outro", "radio.hail")
 	if len(log.clips) != 1 || tr.Translate("radio.hail", nil).Text != "Hello" || s.VoiceLanguage(owner, 1) != "ru" {
 		t.Fatal(log)
@@ -136,6 +145,7 @@ func TestVoiceLanguageTransferAndRestore(t *testing.T) {
 	if !s.RestartVoice(owner, 1, 2, 1) || !slices.Equal(log.stopped, []voiceover.Handle{1}) || s.VoiceLanguage(owner, 1) != "en" {
 		t.Fatal(log)
 	}
+	checkProfile(1, "en")
 	caption(1, "intro", "radio.hello")
 	s.publish()
 	caption(1, "outro", "radio.bye")

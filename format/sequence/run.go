@@ -199,6 +199,52 @@ func (r *Run) key(scope, name string) string {
 	return receiptPrefix + hex.EncodeToString(sum[:])
 }
 
+// Progress reports the current branch without replaying actions or exposing request tickets.
+type Progress struct {
+	Next, Target, LastGroup string
+	At                      media.Tick
+	Applied, Truncated      bool
+}
+
+func (r *Run) Progress() Progress {
+	var info Progress
+	events, s := r.p.events(), &r.state
+	// Avoid scanning a whole marker sheet when the profiler is open.
+	const limit = 256
+	for i := s.Next; i < len(events); i++ {
+		if i-s.Next >= limit {
+			info.Truncated = true
+			break
+		}
+		m := events[i]
+		if (m.Kind == "choice" || m.Kind == "request") && r.p.matches(m, s) {
+			info.Next, info.At, info.Target = m.ID, m.At, m.Target
+			break
+		}
+	}
+	for i := s.Next - 1; i >= 0; i-- {
+		if s.Next-i > limit {
+			info.Truncated = true
+			break
+		}
+		m := events[i]
+		if m.Group == "" || !r.p.matches(m, s) {
+			continue
+		}
+		name := m.receipt
+		if name == "" {
+			name = m.Group
+		}
+		info.LastGroup = m.Group
+		if r.facts != nil {
+			v, ok := r.facts.Global(r.key(m.Scope, name))
+			info.Applied = ok && v.Kind == aetext.VBool && v.Bool
+		}
+		break
+	}
+	return info
+}
+
 func (r *Run) Pending() (Barrier, bool) {
 	switch r.state.Phase {
 	case Waiting, Failed, Choosing:

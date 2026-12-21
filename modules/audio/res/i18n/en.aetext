@@ -359,8 +359,14 @@ messages version=1 lang=en {
   msg "i18n.audio.stats.mix" {
     text="Mix {max} ms max, {avg} ms average"
   }
+  msg "i18n.audio.stats.music" {
+    text="Music {section} → {next} at sample {at}"
+  }
   msg "i18n.audio.stats.output" {
     text="Output {rate} Hz, {frames} frames per block"
+  }
+  msg "i18n.audio.stats.route" {
+    text="{path} · gain {gain}, world {zone}, peak {peak}"
   }
   msg "i18n.audio.stats.underruns" {
     text="Underruns {underruns}, dropped commands {dropped}, blocks {blocks}"
@@ -370,6 +376,9 @@ messages version=1 lang=en {
   }
   msg "i18n.audio.stats.voices_end" {
     text="Finished {finished}, stolen {stolen}, rejected {rejected}, starved {starved}"
+  }
+  msg "i18n.audio.stats.wait" {
+    text="Waiting for the next section to load"
   }
   msg "i18n.audio.stop" {
     text="Stop"

@@ -31,6 +31,7 @@ import (
 )
 
 type gameRecording struct {
+	readback                       time.Duration
 	app                            *App
 	expanded, hud, captions, sound bool
 	still, request                 bool
@@ -49,6 +50,18 @@ type gameRecording struct {
 func (a *App) setupRecording() {
 	a.recording = &gameRecording{app: a, hud: true, captions: true, sound: true}
 	a.gameView.Recording = a.recording
+	a.ctx.Profiler = append(a.ctx.Profiler, ed.ProfilerSection{Title: i18n.T("editor.record.profile", "Game recording"), Play: true, Draw: func() {
+		r := a.recording
+		ui := a.ctx.UI
+		if r == nil || r.live == nil {
+			widgets.LabelDim(ui, i18n.Tr("editor.record.off", "Not recording"))
+			return
+		}
+		st := r.live.Status()
+		widgets.Label(ui, i18n.Tr("editor.record.performance", "Readback {read} ms, JPEG {encode} ms", i18n.Float("read", float64(r.readback)/1e6, 2), i18n.Float("encode", float64(st.LastEncode)/1e6, 2)))
+		widgets.LabelDim(ui, i18n.Tr("editor.record.pressure", "Queued {count}, peak {peak}, dropped {lost}", i18n.Int("count", int64(st.Queued)), i18n.Int("peak", int64(st.Peak)), i18n.Int("lost", st.Dropped)))
+		widgets.LabelDim(ui, i18n.Tr("editor.record.disk", "Written {bytes} B, readback buffer {memory} B", i18n.Int("bytes", st.Bytes), i18n.Int("memory", int64(cap(r.buf)))))
+	}})
 }
 
 func (a *App) closeRecording() {
@@ -108,9 +121,11 @@ func (r *gameRecording) read(dst *image.RGBA) error {
 		r.buf = make([]byte, n)
 	}
 	p := r.buf[:n]
+	start := time.Now()
 	if err := r.app.ctx.Engine.GPU().ReadPixels(t.Texture, a.Min.X, a.Min.Y, a.Dx(), a.Dy(), p); err != nil {
 		return err
 	}
+	r.readback = time.Since(start)
 	recording.Fit(dst, p, a.Dx(), a.Dy(), false)
 	return nil
 }

@@ -7540,6 +7540,9 @@ messages version=1 lang=en {
   msg "editor.record.counts" {
     text="{frames} frames · {lost} dropped · queue {queue}"
   }
+  msg "editor.record.disk" {
+    text="Written {bytes} B, readback buffer {memory} B"
+  }
   msg "editor.record.export" {
     text="Export range"
   }
@@ -7573,6 +7576,9 @@ messages version=1 lang=en {
   msg "editor.record.no_picker" {
     text="Folder selection is unavailable on this platform."
   }
+  msg "editor.record.off" {
+    text="Not recording"
+  }
   msg "editor.record.omit" {
     text="Exclude"
   }
@@ -7588,8 +7594,17 @@ messages version=1 lang=en {
   msg "editor.record.paused" {
     text="Paused"
   }
+  msg "editor.record.performance" {
+    text="Readback {read} ms, JPEG {encode} ms"
+  }
   msg "editor.record.pick" {
     text="Choose…"
+  }
+  msg "editor.record.pressure" {
+    text="Queued {count}, peak {peak}, dropped {lost}"
+  }
+  msg "editor.record.profile" {
+    text="Game recording"
   }
   msg "editor.record.request" {
     text="Prepared request"
@@ -8977,6 +8992,57 @@ messages version=1 lang=en {
   }
   msg "editor.slice.slice_sprite_sheet" {
     text="Slice Sprite Sheet"
+  }
+  msg "editor.story.active" {
+    text="Active dialogues {a}, sequences {b}, videos {c}"
+  }
+  msg "editor.story.applied" {
+    text="Applied"
+  }
+  msg "editor.story.barrier" {
+    text="Barrier {id} at {at} · {target}"
+  }
+  msg "editor.story.buffer" {
+    text="Requested {busy}, ready {ready}, skipped {lost}"
+  }
+  msg "editor.story.bytes" {
+    text="Source {bytes} B, decoded picture {frame} B"
+  }
+  msg "editor.story.cursor" {
+    text="Tick {at} · {phase} · {branch}"
+  }
+  msg "editor.story.debt" {
+    text="Queued ticks {count}"
+  }
+  msg "editor.story.drift" {
+    text="Decode {time} ms, audio drift {drift} ms"
+  }
+  msg "editor.story.limit" {
+    text="Showing the nearest 256 markers on each side"
+  }
+  msg "editor.story.movie" {
+    text="{name} · {phase} · {time} ms"
+  }
+  msg "editor.story.paused" {
+    text="Paused"
+  }
+  msg "editor.story.player" {
+    text="Player {player} · {node} · {phase} · {lang}"
+  }
+  msg "editor.story.profile" {
+    text="Story and video"
+  }
+  msg "editor.story.skip" {
+    text="Skipping"
+  }
+  msg "editor.story.step" {
+    text="Step {step}, depth {depth}, answers {count}"
+  }
+  msg "editor.story.unconfirmed" {
+    text="No receipt"
+  }
+  msg "editor.story.wait" {
+    text="Waiting for {action}"
   }
   msg "editor.sysopen.show_in_explorer" {
     text="Show in Explorer"

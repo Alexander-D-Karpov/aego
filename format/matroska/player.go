@@ -46,25 +46,46 @@ type Playback struct {
 	Err      error
 }
 
+type PlaybackProfile struct {
+	Playback
+	Bytes, ImageBytes int64
+	DecodeTime        time.Duration
+	InFlight, Ready   int
+}
+
 type decoded struct {
-	clip  *Clip
-	frame Picture
-	err   error
+	duration time.Duration
+	clip     *Clip
+	frame    Picture
+	err      error
 }
 
 // Player is driven from one owner thread. Only the worker reads the movie and publishes immutable pictures.
 type Player struct {
-	state    Playback
-	clip     *Clip
-	picture  Picture
-	mode     Phase
-	cancel   context.CancelFunc
-	requests chan int
-	results  chan decoded
-	waiting  int
-	deadline time.Time
-	timeout  time.Duration
-	seek     bool
+	sourceBytes int64
+	decodeTime  time.Duration
+	state       Playback
+	clip        *Clip
+	picture     Picture
+	mode        Phase
+	cancel      context.CancelFunc
+	requests    chan int
+	results     chan decoded
+	waiting     int
+	deadline    time.Time
+	timeout     time.Duration
+	seek        bool
+}
+
+func (p *Player) Profile() PlaybackProfile {
+	v := PlaybackProfile{Playback: p.state, Bytes: p.sourceBytes, DecodeTime: p.decodeTime, Ready: len(p.results)}
+	if p.waiting >= 0 && p.cancel != nil {
+		v.InFlight = 1
+	}
+	if p.picture.Pixels != nil {
+		v.ImageBytes = int64(len(p.picture.Pixels.Pix))
+	}
+	return v
 }
 
 func (p *Player) Status() Playback { return p.state }
@@ -83,6 +104,9 @@ func (p *Player) Prepare(ctx context.Context, source Source, timeout time.Durati
 	*p = Player{state: Playback{Phase: Preparing}, mode: Ready, cancel: cancel, waiting: -1,
 		picture: Picture{Index: -1}, requests: make(chan int, 1), results: make(chan decoded, 1),
 		timeout: timeout, deadline: time.Now().Add(timeout)}
+	if sized, ok := source.(interface{ Size() int64 }); ok {
+		p.sourceBytes = sized.Size()
+	}
 	go decodePictures(ctx, source, p.requests, p.results)
 	return nil
 }
@@ -199,6 +223,7 @@ func (p *Player) Poll() Playback {
 			p.picture = result.frame
 		default:
 			p.waiting = -1
+			p.decodeTime = result.duration
 			i := result.frame.Index
 			// Continuous playback can present a late picture until its replacement arrives.
 			if i == p.target() || !p.seek && i < p.target() {
@@ -275,12 +300,13 @@ func decodePictures(ctx context.Context, src Source, requests <-chan int, out ch
 			if ctx.Err() != nil {
 				return
 			}
+			start := time.Now()
 			img, err := clip.Decode(i)
 			if err != nil {
 				send(decoded{err: err})
 				return
 			}
-			if !send(decoded{frame: Picture{Pixels: rgba(img), Index: i, PTS: clip.PTS(i)}}) {
+			if !send(decoded{frame: Picture{Pixels: rgba(img), Index: i, PTS: clip.PTS(i)}, duration: time.Since(start)}) {
 				return
 			}
 		}

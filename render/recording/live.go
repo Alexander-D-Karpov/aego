@@ -31,6 +31,7 @@ type AudioFeed interface {
 }
 
 type Status struct {
+	LastEncode                            time.Duration
 	Duration                              time.Duration
 	Frames, Dropped, SilentSamples, Bytes int64
 	Queued, Peak                          int
@@ -53,25 +54,25 @@ type packet struct {
 
 // Live accepts commands from the render thread. Only Cancel and Done may be used from other threads.
 type Live struct {
-	ctx                      context.Context
-	cancel                   context.CancelFunc
-	plan                     capture.Plan
-	input                    AudioFeed
-	now, timePaused, started time.Duration
-	paused, closing          bool
-	count, peak              int
-	lastPTS                  int64
-	next                     int64
-	missing, skipped         int64
-	queue                    chan packet
-	pictures                 chan *picture
-	jobs                     chan *picture
-	buffers                  chan []int16
-	scratch                  []float32
-	samples, wall            int64
-	finished                 chan struct{}
-	written, size            atomic.Int64
-	final                    error
+	ctx                       context.Context
+	cancel                    context.CancelFunc
+	plan                      capture.Plan
+	input                     AudioFeed
+	now, timePaused, started  time.Duration
+	paused, closing           bool
+	count, peak               int
+	lastPTS                   int64
+	next                      int64
+	missing, skipped          int64
+	queue                     chan packet
+	pictures                  chan *picture
+	jobs                      chan *picture
+	buffers                   chan []int16
+	scratch                   []float32
+	samples, wall             int64
+	finished                  chan struct{}
+	written, size, lastEncode atomic.Int64
+	final                     error
 }
 
 type destination func(context.Context, func(io.WriteSeeker) error) error
@@ -124,7 +125,10 @@ func start(ctx context.Context, dst destination, cfg capture.Config, feed AudioF
 					case <-ctx.Done():
 						return
 					case p := <-r.jobs:
-						p.ready <- p.encoded.Encode(p.image)
+						started := time.Now()
+						err := p.encoded.Encode(p.image)
+						r.lastEncode.Store(int64(time.Since(started)))
+						p.ready <- err
 					}
 				}
 			})
@@ -147,7 +151,7 @@ func (r *Live) duration() time.Duration {
 }
 
 func (r *Live) Status() Status {
-	st := Status{Duration: r.duration(), Paused: r.paused, Stopping: r.closing, Frames: r.written.Load(), Bytes: r.size.Load(), Queued: len(r.queue), Peak: r.peak, Dropped: r.skipped, SilentSamples: r.missing}
+	st := Status{LastEncode: time.Duration(r.lastEncode.Load()), Duration: r.duration(), Paused: r.paused, Stopping: r.closing, Frames: r.written.Load(), Bytes: r.size.Load(), Queued: len(r.queue), Peak: r.peak, Dropped: r.skipped, SilentSamples: r.missing}
 	select {
 	case <-r.finished:
 		st.Done = true

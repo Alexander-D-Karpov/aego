@@ -114,6 +114,7 @@ func (g *Graph) start(entry, from string, run, generation int64, player int, fac
 	return r, nil
 }
 
+func (r *Run) Depth() int      { return len(r.state.Stack) }
 func (r *Run) Snapshot() State { return r.state.Clone() }
 func (r *Run) Ticket() Ticket  { return Ticket{r.state.Run, r.generation, r.state.Step, r.state.Player} }
 func (r *Run) Phase() Phase    { return r.state.Phase }

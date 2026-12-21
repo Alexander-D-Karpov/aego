@@ -167,6 +167,11 @@ func TestSequenceSaveRetryRewind(t *testing.T) {
 		t.Fatal("skip did not coalesce")
 	}
 	s.stepSequences(1.0 / 60)
+	beforeProfile := movieDigest(s)
+	stats := s.Profile()
+	if len(stats.Sequences) != 1 || stats.Sequences[0].Progress.Target != "yard" || !stats.Sequences[0].Progress.Applied || stats.Sequences[0].Branch != "open" || movieDigest(s) != beforeProfile {
+		t.Fatalf("profile changed progress or missed barrier and committed reward: %+v", stats)
+	}
 	pending, ok := s.showing(owner, id).run.Pending()
 	if !ok || pending.Target != "yard" || f.paid != 1 {
 		t.Fatal("skip lost barrier or reward", pending, f.paid)

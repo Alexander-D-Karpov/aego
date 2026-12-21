@@ -38,6 +38,7 @@ const starter = `dialogue version=1 {
 `
 
 func Hook(r *ext.Registry) error {
+	r.Profiler(i18n.T("editor.story.profile", "Story and video"), true, drawStoryProfile)
 	if err := registerVideo(r); err != nil {
 		return err
 	}

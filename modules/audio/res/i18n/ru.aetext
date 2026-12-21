@@ -359,8 +359,14 @@ messages version=1 lang=ru {
   msg "i18n.audio.stats.mix" {
     text="Микширование: макс. {max} мс, в среднем {avg} мс"
   }
+  msg "i18n.audio.stats.music" {
+    text="Музыка {section} → {next} на сэмпле {at}"
+  }
   msg "i18n.audio.stats.output" {
     text="Вывод {rate} Гц, {frames} кадров на блок"
+  }
+  msg "i18n.audio.stats.route" {
+    text="{path} · громкость {gain}, мир {zone}, пик {peak}"
   }
   msg "i18n.audio.stats.underruns" {
     text="Опустошения {underruns}, отброшено команд {dropped}, блоков {blocks}"
@@ -370,6 +376,9 @@ messages version=1 lang=ru {
   }
   msg "i18n.audio.stats.voices_end" {
     text="Завершено {finished}, вытеснено {stolen}, отклонено {rejected}, без данных {starved}"
+  }
+  msg "i18n.audio.stats.wait" {
+    text="Ждём загрузки следующей секции"
   }
   msg "i18n.audio.stop" {
     text="Остановить"
