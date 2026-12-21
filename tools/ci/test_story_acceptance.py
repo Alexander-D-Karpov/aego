@@ -40,6 +40,50 @@ class StoryValidation(unittest.TestCase):
                     OS="js" if browser else "linux", Arch="wasm" if browser else "amd64",
                     browser=row["platform"], version="test", renderer=row["renderer"])
 
+    def crew_metrics(self, row):
+        _, lang, route = row["variant"].split("-", 2)
+        mask = {"reject": 0, "single-load": 1}.get(route, 3)
+        reloads = route in ("single-load", "resume-after")
+        browser = row["platform"] in gate.BROWSERS
+        end = route in ("open", "skip", "resume-after", "retry", "revisit")
+        state = {"seal": "Sealed", "cancel-before": "Opening"}.get(route, "Completed" if end else "Active")
+        renderer = "Canvas 2D" if row["renderer"] == "canvas2d" else "GL"
+        return dict(Language=lang, Route=route, Joined=True, Handover=route != "reject", Frames=720,
+                    Saved=reloads, Restored=reloads, DecisionCount=int(mask == 3), RelayMask=mask,
+                    VideoFrames=72, State=state, Coins=12 if end else 7, RewardCount=int(end), GateOpen=end,
+                    Collision=not end, Transitions=int(end), CartMotion=3 if end else 0, YardReads=2 if route == "retry" else 0,
+                    Music=["watch", "alarm", "calm"] if end else ["watch"],
+                    Caption="A solar flare knocked out the station’s main grid." if lang == "en"
+                    else "Вспышка на Солнце вывела сеть станции из строя.",
+                    Renderer="null" if row["tests"] else renderer, Draws=100, Instances=300,
+                    OS="js" if browser else "linux", Arch="wasm" if browser else "amd64",
+                    browser=row["platform"], version="test", renderer=row["renderer"])
+
+    def test_export_change(self):
+        root = self.folder / "release"
+        (root / "data").mkdir(parents=True)
+        for name in ("last-signal", "data/manifest.aetext", "data/demo.aepak"):
+            (root / name).write_bytes(b"valid")
+        (root / "export.aetext").write_text('  module="signal"\n  profile="release"\n  target="linux/amd64"\n  binary="last-signal"\n')
+        gate.save(self.folder / "source.json", dict(revision=self.revision, target="host",
+                                                   files=gate.exported_files(root, "host")))
+        gate.player_inputs(self.revision, root, "host")
+        with self.assertRaises(ValueError):
+            gate.player_inputs(self.revision, root, "web")
+        (root / "data/demo.aepak").write_bytes(b"wrong")
+        with self.assertRaisesRegex(ValueError, "export changed"):
+            gate.player_inputs(self.revision, root, "host")
+
+    def test_crew_requires_actual_results(self):
+        row = self.rows["S15-J02/coop-ru-open/chromium/webgl2"]
+        metrics = self.crew_metrics(row)
+        gate.check_crew(row, metrics)
+        for field, value in dict(Language="en", Route="seal", Joined=False, Handover=False, DecisionCount=2,
+                                 VideoFrames=1, Caption="other", Music=["watch", "calm"], State="Active",
+                                 Collision=True, Coins=7, RewardCount=2, CartMotion=0, Transitions=2).items():
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                gate.check_crew(row, {**metrics, field:value})
+
     def protocol(self, row, **changes):
         name = gate.key(row)
         actual = dict(status="PASS", executed=True, observed="verified fixture",
@@ -51,6 +95,11 @@ class StoryValidation(unittest.TestCase):
         if row["id"] == "S15-E10" and row["checks"]:
             m = self.metrics(row)
             actual = gate.replay_summary(row, m)
+            payload = self.folder / (name.replace("/", "_") + "-metrics.json")
+            gate.save(payload, m)
+        if row["id"] == "S15-J02" and row["checks"]:
+            m = self.crew_metrics(row)
+            actual = gate.crew_summary(row, m)
             payload = self.folder / (name.replace("/", "_") + "-metrics.json")
             gate.save(payload, m)
         actual.update(changes)
@@ -66,6 +115,8 @@ class StoryValidation(unittest.TestCase):
         selected = [r for r in self.rows.values() if gate.run_mode(r) == mode]
         tests = {test for row in selected for test in row["tests"]}
         replay = {gate.replay_child(row): self.metrics(row) for row in gate.replay_rows(selected)}
+        crew = {next(t for t in r["tests"] if t.startswith(gate.CREW_TEST + "/")): self.crew_metrics(r)
+                for r in gate.crew_rows(selected)}
         tape = self.folder / (mode + "-airlock.json")
         if replay:
             gate.save(tape, next(iter(replay.values()))["Trace"])
@@ -75,6 +126,9 @@ class StoryValidation(unittest.TestCase):
             for test in sorted(tests):
                 pkg, name = test.split(".Test")
                 packages.add(pkg)
+                if test in crew:
+                    line = "test.go:2: crew " + json.dumps(crew[test]) + "\n"
+                    print(json.dumps(dict(Package=pkg, Action="output", Test="Test"+name, Output=line)), file=f)
                 if test in replay:
                     replay[test]["Trace"]["Tape"] = None
                     line = "test.go:2: replay " + json.dumps(replay[test]) + "\n"

@@ -17,7 +17,20 @@ func yieldFrame() {}
 func run() {
 	dir := flag.String("data", "", "path to the exported data directory")
 	tape := flag.String("trace", "", "reference trace from TestDialogueAirlockRecording")
+	crew := flag.Bool("crew", false, "run all two-player routes using emulated inputs")
 	flag.Parse()
+	if *crew {
+		for _, lang := range []string{"en", "ru"} {
+			for _, route := range storyreplay.Routes {
+				result, err := play(player.Config{Data: *dir, Hidden: true}, request{Route: route, Language: lang, FPS: 60, Audio: true})
+				if err != nil {
+					fatal(err)
+				}
+				fmt.Println(string(result))
+			}
+		}
+		return
+	}
 	ref, err := os.ReadFile(*tape)
 	if err != nil {
 		fatal(err)
@@ -29,7 +42,7 @@ func run() {
 	for _, fps := range []int{30, 60, 144} {
 		for _, lang := range []string{"en", "ru"} {
 			for _, sound := range []bool{true, false} {
-				result, err := play(player.Config{Data: *dir, Hidden: true}, request{trace, fps, lang, sound})
+				result, err := play(player.Config{Data: *dir, Hidden: true}, request{Trace: trace, FPS: fps, Language: lang, Audio: sound})
 				if err != nil {
 					fatal(fmt.Errorf("%d/%s/audio=%t: %w", fps, lang, sound, err))
 				}

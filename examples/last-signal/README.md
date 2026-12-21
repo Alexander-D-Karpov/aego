@@ -13,7 +13,7 @@ Answer the call. Mira looks worried, then listens while you decide. In **Call Mi
 
 ## Listen to the operator
 
-Switch languages while Mira is speaking. The line updates and **Replay** shows the language of the original recording. Press **Replay** to hear the current translation. Open **Recordings** in the operator graph to inspect the takes or audition an interval in **Subtitles**.
+Switch languages while Mira is speaking. The language button updates your game settings, so loading a save keeps your current language. The line updates and **Replay** shows the language of the original recording. Press **Replay** to hear the current translation. Open **Recordings** in the operator graph to inspect the takes or audition an interval in **Subtitles**.
 
 The eight WAV files in `assets/voice` contain original dialogue from `assets/radio.aeloc`. They were synthesized offline with [eSpeak NG 1.52.0](https://github.com/espeak-ng/espeak-ng/tree/1.52.0) using the built-in en-us and ru formant voices. The WAV recordings are provided under the same license as this example. To regenerate them in an engine checkout, run `python3 tools/mediaprobe/last_signal_voice.py`. Players need only the prepared clips.
 
@@ -79,7 +79,7 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 
 ## Голос оператора
 
-Смените язык, пока Мира говорит. Текст обновится, а кнопка **Ещё раз** покажет язык начатой записи. Нажмите её, чтобы услышать текущий перевод. На вкладке **Озвучка** графа оператора можно выбрать дубль, а в **Субтитрах** прослушать фрагмент записи.
+Смените язык, пока Мира говорит. Кнопка меняет язык в настройках игры. При загрузке сохранения остаётся текущий язык. Текст обновится, а кнопка **Ещё раз** покажет язык начатой записи. Нажмите её, чтобы услышать текущий перевод. На вкладке **Озвучка** графа оператора можно выбрать дубль, а в **Субтитрах** прослушать фрагмент записи.
 
 Восемь WAV в `assets/voice` содержат оригинальные реплики из `assets/radio.aeloc`. Для синтеза использованы встроенные формантные голоса en-us и ru программы [eSpeak NG 1.52.0](https://github.com/espeak-ng/espeak-ng/tree/1.52.0). Записи распространяются на условиях лицензии примера. Для пересборки из репозитория движка выполните `python3 tools/mediaprobe/last_signal_voice.py`. Игра использует готовые клипы.
 

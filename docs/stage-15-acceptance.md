@@ -144,6 +144,21 @@ The probes use the exported data with a separate `aego_runtime` build of the pla
 
 Проверки открывают подготовленные данные экспорта в отдельной сборке плеера с тегом `aego_runtime`. Движок получает расчётные интервалы кадров для 30, 60 и 144 FPS. Фактическую скорость, физические устройства и штатный запуск релизной сборки проверяйте отдельно. Браузер использует работающий AudioContext с отключённым выводом на динамики. Оба рендерера проверяются в одном процессе браузера.
 
+## J02. Two players at the airlock / Два игрока у шлюза
+
+Run the same nine routes in English and Russian. First run the headless and nonative checks from J10. Reuse both exports from E10. The tool checks the hashes of the launcher, packages and web resources before loading them.
+
+Пройдите девять маршрутов на русском и английском. Сначала выполните проверки headless и nonative из J10. Используйте обе сборки из E10. Перед загрузкой инструмент сверит хеши плеера, пакетов игры и веб-ресурсов.
+
+```sh
+python3 -B tools/ci/story_acceptance.py crew --target host
+python3 -B tools/ci/story_acceptance.py crew --target web
+```
+
+The probe sends emulated keyboard, pointer and gamepad events to the input system. It changes the language using the on-screen button and tests the handover when the lead controller disconnects. Inspect the saved relay mask and the physical door collision after loading. On a normal crossing the archive must show multiple distinct frames and the localized caption. The mixer must reach Calm and the cart must move in response to D. For Retry, check that the first request failed, the second succeeded and only one reward was paid. Physical device results belong in J09.
+
+Проверка передаёт в систему ввода события эмулированных клавиатуры, указателя и геймпада. Она переключает язык кнопкой на экране и проверяет передачу управления при отключении ведущего. После загрузки сверьте маску ретрансляторов и коллизию двери. При обычном переходе проверьте смену кадров в архивной записи и перевод подписи. Микшер должен перейти к секции Calm, а тележка сдвинуться по нажатию D. В сценарии повтора первый запрос должен завершиться ошибкой, второй успешно, награда выдаётся один раз. Проверку физических устройств фиксируйте в J09.
+
 ## J10. Evidence for one tree / Подтверждение одного дерева
 
 Run on a clean checkout containing the integrated UI baseline. Keep evidence outside tracked directories. Use one writer per report. The default folder is `.cache/stage15/<12-digit-revision>/` under this checkout. Pass the same absolute `--dir` to every command to store it elsewhere. A rerun creates another attempt and preserves logs. Each successful collection replaces only the selected rows. Validation requires a full clone with the baseline in its history.

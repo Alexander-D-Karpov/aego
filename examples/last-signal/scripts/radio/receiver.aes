@@ -445,7 +445,8 @@ script Receiver {
         if action == "language" {
             lang := "ru"
             if ui.Language() == "ru" { lang = "en" }
-            if ui.SetLanguage(lang) { display() }
+            settings.SetString("settings.language", lang)
+            if settings.Apply() { display() }
             return
         }
         if action == "save" {
