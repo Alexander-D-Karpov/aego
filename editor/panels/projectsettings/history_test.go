@@ -10,7 +10,6 @@ import (
 	"aego/engine/i18n"
 	"aego/engine/module"
 	"aego/format/aetext"
-	"aego/modules/audio"
 	"aego/project"
 	"aego/schema"
 )
@@ -143,6 +142,7 @@ func TestAnimationEventDraftUndoRedoAndValidation(t *testing.T) {
 }
 
 func TestMixerSearchTargetsTheVisibleRow(t *testing.T) {
+	const sectionID = "audio.mixer"
 	r := newRig(t)
 	bundle := i18n.Default()
 	defer bundle.SetLanguage(bundle.Language())
@@ -153,7 +153,7 @@ func TestMixerSearchTargetsTheVisibleRow(t *testing.T) {
 		bundle.SetLanguage(tc.lang)
 		refs := make(map[string]projectsettings.Ref)
 		for _, item := range r.p.Index() {
-			if item.Page == audio.RoutingID {
+			if item.Page == sectionID {
 				refs[item.Label] = item
 			}
 		}
@@ -167,7 +167,7 @@ func TestMixerSearchTargetsTheVisibleRow(t *testing.T) {
 				wantField, wantTab = tc.routing, 0
 			}
 			r.p.FocusRef(item)
-			if page, field, tab := r.p.FocusedField(); page != audio.RoutingID || field != wantField || tab != wantTab {
+			if page, field, tab := r.p.FocusedField(); page != sectionID || field != wantField || tab != wantTab {
 				t.Fatalf("%q focused %q field %q tab %d, want %q tab %d", label, page, field, tab, wantField, wantTab)
 			}
 		}
