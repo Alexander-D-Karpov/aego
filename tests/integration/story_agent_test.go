@@ -264,9 +264,29 @@ func TestStoryEditingOnDisk(t *testing.T) {
 	const catalog = "assets/radio.aeloc"
 	sheet := run("sheet", agent.Args{"file": graph, "catalog": catalog, "format": "json"}, false)
 	rows, err := recording.Decode([]byte(sheet.Text), ".json")
-	if err != nil || len(rows) != 2 || rows[0].Locale != "en" || sheet.CatalogRevision == "" {
+	if err != nil || sheet.CatalogRevision == "" {
 		t.Fatal(sheet, err)
 	}
+	byTake := make(map[string]recording.Row)
+	for _, row := range rows {
+		if row.LineID != "power" {
+			continue
+		}
+		id := row.Locale + "." + row.Take
+		if _, exists := byTake[id]; exists {
+			t.Fatal("duplicate take", id)
+		}
+		byTake[id] = row
+	}
+	for _, lang := range []string{"en", "ru"} {
+		for _, take := range []string{"radio", "studio"} {
+			row, ok := byTake[lang+"."+take]
+			if !ok || row.Active != (take == "radio") || row.File != "power."+lang+"."+take+".wav" {
+				t.Fatalf("%s %s: %+v", lang, take, row)
+			}
+		}
+	}
+	rows = []recording.Row{byTake["en.radio"], byTake["ru.radio"]}
 	rows[0].Take = "pickup"
 	rows[0].File = "incident.en.radio.wav"
 	batch := agent.Args{"file": graph, "revision": sheet.Revision, "catalogRevision": sheet.CatalogRevision, "catalog": catalog, "folder": "assets/voice", "format": "json", "dry-run": true}

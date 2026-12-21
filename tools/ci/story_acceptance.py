@@ -56,7 +56,8 @@ def plan(revision):
         case = index[code]
         row = dict(id=case["id"], variant=variant, **revision, base_revision=BASE,
                    fixture=case["fixture"], initial="clean copy of " + case["fixture"],
-                   scenario=case["scenario"], expected=case["expected"], seed=15, fixed_hz=60,
+                   scenario=case["scenario"], expected=case["expected"], seed=42 if any(t.startswith('tests/integration.') for t in tests) else None,
+                   fixed_hz=60 if code.startswith(('D', 'E', 'J02')) else None,
                    platform=platform, renderer=renderer, tests=sorted(tests), checks=expected or {},
                    command_or_protocol=None, actual=None, evidence=[], status="NOT_RUN")
         if key(row) in rows:
@@ -273,7 +274,7 @@ def run_go(rows, revision, folder, mode):
     if mode == "wasm":
         goroot = subprocess.check_output(["go", "env", "GOROOT"], text=True).strip()
         cmd.append("-exec=" + str(Path(goroot) / "lib/wasm/go_js_wasm_exec"))
-        env.update(GOOS="js", GOARCH="wasm")
+        env.update(GOOS="js", GOARCH="wasm", GOMAXPROCS="1")
     cmd.extend(["-run", "^Test(" + "|".join(sorted(set(names))) + ")$", *paths])
     attempt = folder / f"{mode}-{time.time_ns()}"
     attempt.mkdir()
