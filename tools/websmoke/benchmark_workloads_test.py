@@ -1,4 +1,4 @@
-"""Keep the website demo and both existing benchmark workloads distinct."""
+"""Verify the current site and each historical benchmark independently."""
 import hashlib
 import importlib.util
 import json
@@ -20,7 +20,7 @@ HUD = platformer_bench.HUD
 
 
 class BenchmarkWorkloadsTest(unittest.TestCase):
-    def test_ci_keeps_three_distinct_gates(self):
+    def test_ci_keeps_distinct_gates(self):
         with tempfile.TemporaryDirectory(prefix='aego-bench-make-test-') as directory:
             env = dict(os.environ, HOME=directory, XDG_CONFIG_HOME=directory, GOTELEMETRY='off')
             for name in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'GNUMAKEFLAGS'):
@@ -34,11 +34,29 @@ class BenchmarkWorkloadsTest(unittest.TestCase):
             self.assertEqual(len(targets), 1, targets)
             deps = set(targets[0].split()[1:])
             self.assertTrue({'web-smoke', 'web-bench-platformer', 'web-bench-stage12',
-                             'web-platformer-fixture-test', 'web-stage12-fixture-test', 'web-bench-legacy-site'} <= deps)
+                             'web-platformer-fixture-test', 'web-stage12-fixture-test', 'web-bench-legacy-site',
+                             'web-bench-hud'} <= deps)
             assignments = [line for line in lines if line.startswith('ci: WEB_BENCH_BASELINE := ')]
             self.assertEqual(assignments, ['ci: WEB_BENCH_BASELINE := ' + str(SITE_BASELINE)])
-            current = SITE_BASELINE.with_name('bench-site-hud-baseline.json')
+            current = SITE_BASELINE.with_name('bench-site-scout-baseline.json')
             self.assertIn('ci: WEB_CURRENT_BASELINE := ' + str(current), lines)
+
+    def test_scout_workload_keeps_the_recorded_five_samples(self):
+        path = SITE_BASELINE.with_name('bench-site-scout-baseline.json')
+        self.assertEqual(platformer_bench.digest(path),
+                         '702080f36fbd905e25158ddc2da8c203b6ae4eeea61e1e42b67cce6ae611f9be')
+        before = json.loads(platformer_bench.HUD_BASELINE.read_text())['swiftshader']['results']['chromium']['summary']
+        data = json.loads(path.read_text())['swiftshader']
+        meta = data['meta']
+        self.assertEqual((meta['viewport'], meta['warmup'], meta['frames']), ('1280x720', 120, 600))
+        rows = data['results']['chromium']['runs']
+        self.assertEqual(len(rows), 5)
+        for sample in rows:
+            self.assertEqual(sample['frames'], 600)
+            self.assertEqual(sample['errors'], [])
+            self.assertIn('SwiftShader', sample['renderer'])
+            self.assertEqual(round((sample['drawsPerFrame'] - before['drawsPerFrame']) * 600), 80)
+            self.assertLess(sample['frameBytesPerFrame'], before['frameBytesPerFrame'])
 
     def test_original_baselines_and_replay_remain_pinned(self):
         self.assertEqual(platformer_bench.digest(platformer_bench.BASELINE), platformer_bench.BASELINE_SHA256)
@@ -47,8 +65,26 @@ class BenchmarkWorkloadsTest(unittest.TestCase):
         self.assertEqual(stage12_bench.digest(stage12_bench.BASELINE), stage12_bench.BASELINE_SHA256)
         self.assertEqual(stage12_bench.digest(stage12_bench.FIXTURE), stage12_bench.FIXTURE_SHA256)
 
+    def test_pre_hud_and_original_exports_keep_all_pinned_bytes(self):
+        for restore in (platformer_bench.restore_site_workload, platformer_bench.restore_original_workload):
+            with self.subTest(restore=restore.__name__), tempfile.TemporaryDirectory() as scratch:
+                project = Path(scratch)
+                copied = platformer_bench.copy_tracked_project(ROOT, project)
+                hud = platformer_bench.restore_hud_workload(project, copied)
+                restore(project, hud)
+
     def test_site_scene_and_its_reference_are_independently_pinned(self):
-        scene = (ROOT / 'examples/platformer-stable/scenes/main.aescene').read_bytes()
+        with tempfile.TemporaryDirectory() as scratch:
+            project = Path(scratch)
+            copied = platformer_bench.copy_tracked_project(ROOT, project)
+            current = project / 'scenes/main.aescene'
+            self.assertIn(b'name="Scout"', current.read_bytes())
+            self.assertIn(b'Briefing=asset(', current.read_bytes())
+            self.assertEqual(platformer_bench.inventory_digest(copied),
+                             'b3b19e590c6ff416ae5e0c781fa97b88b4961fdd2cd51d651d42e881f3cb101f')
+            platformer_bench.restore_hud_workload(project, copied)
+            scene = current.read_bytes()
+        self.assertEqual(platformer_bench.digest(platformer_bench.HUD_BASELINE), platformer_bench.HUD_BASELINE_SHA256)
         self.assertEqual(scene.count(HUD), 1)
         self.assertEqual(hashlib.sha256(scene.replace(HUD, b'')).hexdigest(), SOURCE_SCENE_SHA256)
         self.assertEqual(hashlib.sha256(scene).hexdigest(),

@@ -368,7 +368,10 @@ web-stage12-fixture-test:
 web-bench-platformer: cli web-deps
 	python3 -B tools/websmoke/platformer_bench.py --runs=$(WEB_PLATFORMER_BENCH_RUNS)
 
-.PHONY: web-bench-legacy-site
+.PHONY: web-bench-hud web-bench-legacy-site
+web-bench-hud: cli web-deps
+	python3 -B tools/websmoke/platformer_bench.py --hud --runs=$(WEB_PLATFORMER_BENCH_RUNS)
+
 web-bench-legacy-site: WEB_BENCH_BASELINE := $(CURDIR)/tools/websmoke/bench-site-demo-baseline.json
 web-bench-legacy-site: cli web-deps
 	python3 -B tools/websmoke/platformer_bench.py --site-baseline=$(WEB_BENCH_BASELINE) --runs=$(WEB_PLATFORMER_BENCH_RUNS)
@@ -470,7 +473,7 @@ ci: export AEGO_CI_WEB_WARN := 1
 ci: export AEGO_CI_REQUIRE_WEB_BASELINE := 1
 # The website demo has its own floor edit. Gate it against its own reference; the original platformer and historical benchmark remain independent required workloads.
 ci: WEB_BENCH_BASELINE := $(CURDIR)/tools/websmoke/bench-site-demo-baseline.json
-ci: WEB_CURRENT_BASELINE := $(CURDIR)/tools/websmoke/bench-site-hud-baseline.json
+ci: WEB_CURRENT_BASELINE := $(CURDIR)/tools/websmoke/bench-site-scout-baseline.json
 .PHONY: web-warning-policy-test
 web-warning-policy-test:
 	node --test tools/websmoke/ci-warning-policy.test.mjs
@@ -502,7 +505,7 @@ web-try-input-test:
 ci: web-warning-policy-test web-bench-baseline-test web-audio-policy-test web-visibility-lifecycle-test web-private-xvfb-test web-try-pulse-test web-try-input-test web-stage12-fixture-test shader-validator materials-check build vet lint depcheck i18n-check test test-nonative test-editor test-runtime test-wasm runtime smoke fuzz golden shots-check test-gl cli playground web-smoke web-bench-stage12 site-check example example-platformer check-all export-smoke test-update $(MODULE_CI) bench-allocs
 ci: site-demo-prepare-test
 ci: studio-web-test
-ci: web-platformer-fixture-test web-bench-platformer web-bench-legacy-site
+ci: web-platformer-fixture-test web-bench-platformer web-bench-legacy-site web-bench-hud
 	@sh tools/ci-clean-root.sh
 
 .PHONY: ci-infrastructure-test

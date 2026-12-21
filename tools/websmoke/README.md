@@ -66,19 +66,26 @@ For a paired performance conclusion, retain the same browser, driver, build flag
 
 ### Distinct benchmark workloads
 
-The website-only demo extends the floor at the checkpoint; its WebGL counters
-are not comparable to the original platformer reference. In `make ci`, the
-website export uses the separate `bench-site-demo-baseline.json`. The same
-unchanged allocation, frame-byte and WebGL gates apply.
+The site platformer extends the floor at the checkpoint and includes the scout.
+The recorded seed-42 walk passes the scout without starting a conversation.
+The additional render work totals 80 draws over 600 frames. The reference in
+`bench-site-scout-baseline.json` contains five Chromium runs from `a41d7653`
+on an i7-1260P with SwiftShader at 1280×720 after 120 warm-up frames each.
 
-`make web-bench-platformer` separately exports the original tracked platformer
-and compares it to the unchanged `bench-platformer-head-baseline.json`. It pins
-the original project inputs and replay. The private benchmark copy uses the
-file list, lighting script and main scene from `a46347e2` in `fixtures/`. The test rejects modified tracked inputs,
-excludes untracked assets and recovery, and verifies the WASM/manifest bytes
-received by Chromium. `make web-bench-stage12` remains a separate gate using
-its historical fixture and reference. Run both in a protected checkout with
-dummy or muted audio; neither writes to the user's platformer project.
+| Required check | Workload | Reference |
+| --- | --- | --- |
+| `make ci` website export | Current scene and HUD with scout | `bench-site-scout-baseline.json` |
+| `make web-bench-hud` | Site HUD at `812502ab` | `bench-site-hud-baseline.json` |
+| `make web-bench-legacy-site` | Site before the HUD | `bench-site-demo-baseline.json` |
+| `make web-bench-platformer` | Original platformer at `a46347e2` | `bench-platformer-head-baseline.json` |
+| `make web-bench-stage12` | Archived Stage 12 fixture | Its original reference |
+
+CI uses the same frame bytes, allocation and WebGL checks for each export.
+Run the GPU tests in sequence with dummy or muted audio. Historical exports
+restore only tracked inputs in a temporary project. The five HUD files in
+`fixtures/platformer-hud.zip` and the older fixture files allow shallow checkouts
+to reproduce the pinned inputs. Each check validates the replay and project
+hashes and the WASM and manifest bytes received by Chromium.
 
 ## Screenshot stability
 

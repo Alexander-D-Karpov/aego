@@ -12,6 +12,7 @@ import os
 from pathlib import Path, PurePosixPath
 import subprocess
 import tempfile
+import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,6 +29,13 @@ ORIGINAL_INPUTS = {
     PROJECT + '/scripts/lightingdemo/lighting.aes': FIXTURES / 'platformer-lighting.aes',
     PROJECT + '/scripts/player/player.aes': FIXTURES / 'platformer-player.aes',
 }
+# Five original HUD inputs from 812502ab. Other bytes come from the tracked copy.
+HUD_FIXTURE = FIXTURES / 'platformer-hud.zip'
+HUD_FILES = {'project.aego', 'scenes/main.aescene', 'assets/foundry.aeloc',
+             'assets/foundry.aeui', 'scripts/player/player.aes'}
+HUD_INPUTS_SHA256 = '4a1183987b9b5054e8cb95b7284a17d3a47685a136c9638013d6d7c66f64b63b'
+HUD_BASELINE = ROOT / 'tools/websmoke/bench-site-hud-baseline.json'
+HUD_BASELINE_SHA256 = '617e45e45470f3e33d806156226079ecfedce30e26d24a8c8a3e991916628644'
 ORIGINAL_FILES = FIXTURES / 'platformer-files.txt'
 MAX_FILE_BYTES = 64 * 1024 * 1024
 MAX_PROJECT_BYTES = 256 * 1024 * 1024
@@ -131,6 +139,27 @@ def inventory_digest(copied):
     return h.hexdigest()
 
 
+def restore_hud_workload(project, copied):
+    """Restore the pre-Scout HUD workload in a private tracked copy, even in a shallow clone."""
+    inputs = dict(copied)
+    with zipfile.ZipFile(HUD_FIXTURE) as z:
+        if len(z.infolist()) != len(HUD_FILES) or set(z.namelist()) != HUD_FILES:
+            raise ValueError('unexpected HUD fixture entries')
+        for name in sorted(HUD_FILES):
+            if z.getinfo(name).file_size > 256 * 1024 or PROJECT + '/' + name not in inputs:
+                raise ValueError('invalid HUD fixture input: ' + name)
+            target = project / name
+            target.write_bytes(z.read(name))
+            inputs[PROJECT + '/' + name] = digest(target, MAX_FILE_BYTES)
+    for suffix in ('', '.meta'):
+        name = 'assets/briefing.aesequence' + suffix
+        del inputs[PROJECT + '/' + name]
+        (project / name).unlink()
+    if inventory_digest(inputs) != HUD_INPUTS_SHA256:
+        raise ValueError('HUD project differs from the pinned inputs')
+    return inputs
+
+
 def restore_original_workload(project, copied):
     """Use the original first level and its dependencies in the private copy."""
     files = {PROJECT + '/' + PurePosixPath(name).relative_to('examples/platformer').as_posix()
@@ -188,11 +217,15 @@ def verify_receipts(report, demo, runs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runs', type=int, default=1, help='five runs also compare timing')
-    parser.add_argument('--site-baseline', type=Path, help='also support the pinned pre-HUD website workload')
+    website = parser.add_mutually_exclusive_group()
+    website.add_argument('--site-baseline', type=Path, help='run the pinned pre-HUD website workload')
+    website.add_argument('--hud', action='store_true', help='run the pinned website workload with the original HUD')
     args = parser.parse_args()
     baseline = args.site_baseline or BASELINE
     baseline_hash = SITE_BASELINE_SHA256 if args.site_baseline else BASELINE_SHA256
     project_hash = SITE_INPUTS_SHA256 if args.site_baseline else PROJECT_SHA256
+    if args.hud:
+        baseline, baseline_hash, project_hash = HUD_BASELINE, HUD_BASELINE_SHA256, HUD_INPUTS_SHA256
     if not 1 <= args.runs <= 20:
         parser.error('--runs must be between 1 and 20')
     if digest(baseline) != baseline_hash or digest(REPLAY) != REPLAY_SHA256:
@@ -207,9 +240,13 @@ def main():
         project = work / PROJECT
         project.mkdir(parents=True)
         copied = copy_tracked_project(ROOT, project)
-        restore = restore_site_workload if args.site_baseline else restore_original_workload
-        scene_digest = restore(project, copied)
-        prepare = ['--fix-checkpoint-gap'] if args.site_baseline else []
+        hud = restore_hud_workload(project, copied)
+        if args.hud:
+            scene_digest = hud[PROJECT + '/scenes/main.aescene']
+        else:
+            restore = restore_site_workload if args.site_baseline else restore_original_workload
+            scene_digest = restore(project, hud)
+        prepare = ['--fix-checkpoint-gap'] if args.hud or args.site_baseline else []
         subprocess.run(['go', 'work', 'init', str(ROOT), str(project)], cwd=work, env=env, check=True)
         env['GOWORK'] = str(work / 'go.work')
         module = json.loads(subprocess.check_output(['go', 'list', '-m', '-json', 'aego'], cwd=project, env=env))
