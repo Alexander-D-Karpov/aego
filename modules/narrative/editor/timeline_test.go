@@ -56,6 +56,31 @@ func openTimeline(t *testing.T, src string) *timeline {
 	return v
 }
 
+func TestSequenceVisibleClipsKeepSourceOrder(t *testing.T) {
+	v := openTimeline(t, `sequence version=1 {
+ duration=1000 fps=30
+ role id="lead" {kind="actor"}
+ track id="a" {kind="pose" role="lead" property="x"
+ clip id="last" {start=300 end=430 key {at=0 value=5}}
+ clip id="first" {start=30 end=200 key {at=0 value=5}}
+ clip id="mid" {start=200 end=300 key {at=0 value=5}}}
+ }`)
+	v.offset, v.span = 200, 100
+	if got := v.visibleClips(0); len(got) != 1 || got[0] != 2 {
+		t.Fatal("window", got)
+	}
+	v.choose("last", false)
+	v.drag = &clipGesture{kind: "move", delta: -95}
+	if got := v.visibleClips(0); len(got) != 2 || got[0] != 0 || got[1] != 2 {
+		t.Fatal("drag into view", got)
+	}
+	v.drag = nil
+	v.offset, v.span = 430, 100
+	if got := v.visibleClips(0); len(got) != 0 {
+		t.Fatal("gap", got)
+	}
+}
+
 func TestSequenceDocumentGroupHistory(t *testing.T) {
 	v := openTimeline(t, `sequence version=1 {
  duration=1000 fps=30

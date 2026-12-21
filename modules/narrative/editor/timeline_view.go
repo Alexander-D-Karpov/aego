@@ -292,7 +292,7 @@ func (v *timeline) lanes(f *services.Frame, r mathx.Rect) {
 		if f.DnD != nil {
 			v.itemDrop(f, l, strip)
 		}
-		for j := range l.clips {
+		for _, j := range v.visibleClips(i) {
 			c := l.clips[j]
 			if g := v.drag; g != nil && v.selected[c.ID] {
 				if w, err := shiftWindow(c.Window, g.kind, g.delta); err == nil {

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"path"
 	"slices"
+	"sort"
 	"strings"
 
 	"aego/asset"
@@ -98,6 +99,37 @@ func registerSequence(r *ext.Registry, audio *audition) error {
 type lane struct {
 	node  *aetext.Node
 	clips []sequence.Clip
+	order []int
+}
+
+type clipLocation struct{ lane, source int }
+
+// Keep the source order for clipboard, history and overlapping drag previews.
+func (v *timeline) visibleClips(index int) []int {
+	t := &v.tracks[index]
+	first := sort.Search(len(t.order), func(i int) bool {
+		return t.clips[t.order[i]].Window.End > v.offset
+	})
+	seen := v.visible[:0]
+	for _, j := range t.order[first:] {
+		if t.clips[j].Window.Start >= v.offset+v.span {
+			break
+		}
+		seen = append(seen, j)
+	}
+	if g := v.drag; g != nil && g.delta != 0 && g.kind != "scrub" && g.kind != "slip" {
+		for id := range v.selected {
+			if p, ok := v.locations[id]; ok && p.lane == index {
+				w := t.clips[p.source].Window
+				if w.End <= v.offset || w.Start >= v.offset+v.span {
+					seen = append(seen, p.source)
+				}
+			}
+		}
+	}
+	slices.Sort(seen)
+	v.visible = seen
+	return seen
 }
 
 type timeline struct {
@@ -115,6 +147,8 @@ type timeline struct {
 	source                         *aetext.Node
 	program                        *sequence.Program
 	tracks                         []lane
+	locations                      map[string]clipLocation
+	visible                        []int
 	markers                        []*aetext.Node
 	issue, editErr                 error
 	active, focus, solo            string
@@ -142,6 +176,7 @@ func (v *timeline) refresh() {
 	v.curve = nil
 	v.source, v.program, v.tracks, v.markers = nil, nil, nil, nil
 	v.samples = nil
+	v.locations = nil
 	d, err := sequence.Parse(v.doc.Source.Code.Bytes(), v.doc.Path)
 	v.issue = err
 	if err != nil {
@@ -165,18 +200,20 @@ func (v *timeline) refresh() {
 	if v.bpm == 0 {
 		v.bpm = 120
 	}
-	ids := make(map[string]bool)
+	v.locations = make(map[string]clipLocation)
 	for _, n := range v.source.Blocks {
 		switch n.Head {
 		case "marker":
 			v.markers = append(v.markers, n)
 		case "track":
-			l := lane{node: n}
+			l := lane{node: n, clips: make([]sequence.Clip, 0, len(n.Blocks)), order: make([]int, 0, len(n.Blocks))}
 			for _, b := range n.Blocks {
 				c, _ := sequence.ReadClip(b)
+				v.locations[c.ID] = clipLocation{len(v.tracks), len(l.clips)}
+				l.order = append(l.order, len(l.clips))
 				l.clips = append(l.clips, c)
-				ids[c.ID] = true
 			}
+			slices.SortFunc(l.order, func(a, b int) int { return cmp.Compare(l.clips[a].Window.Start, l.clips[b].Window.Start) })
 			v.tracks = append(v.tracks, l)
 		}
 	}
@@ -187,7 +224,7 @@ func (v *timeline) refresh() {
 		return cmp.Compare(tickOf(a, "order"), tickOf(b, "order"))
 	})
 	for id := range v.selected {
-		if !ids[id] {
+		if _, ok := v.locations[id]; !ok {
 			delete(v.selected, id)
 		}
 	}
@@ -215,15 +252,12 @@ func (v *timeline) track(id string) *lane {
 }
 
 func (v *timeline) clip(id string) (*lane, *sequence.Clip) {
-	for i := range v.tracks {
-		t := &v.tracks[i]
-		for j := range t.clips {
-			if t.clips[j].ID == id {
-				return t, &t.clips[j]
-			}
-		}
+	p, ok := v.locations[id]
+	if !ok {
+		return nil, nil
 	}
-	return nil, nil
+	t := &v.tracks[p.lane]
+	return t, &t.clips[p.source]
 }
 
 func tickOf(n *aetext.Node, key string) media.Tick { x, _ := n.Field(key); return media.Tick(x.Int) }
