@@ -59,6 +59,7 @@ func main() {
 	studio := flag.Bool("studio", false, "link an already-built Art Studio in studio/")
 	studioURL := flag.String("studio-url", "", "link a verified, version-pinned standalone Studio release")
 	studioGuides := flag.Bool("studio-guides", false, "link pre-integrated Studio guides in asset-studio/")
+	storyProject := flag.String("story-project", "", "Last Signal source directory for interactive story lessons")
 	examplesURL := flag.String("examples-url", "https://aego.akarpov.ru/", "canonical HTTPS docs root for complete source example packages; empty disables packaging")
 	examplesVersion := flag.String("examples-version", "1.0.0", "release version of the example catalog; increment when publishing changed sources")
 	examplesLicense := flag.String("examples-license", "NOASSERTION", "actual SPDX/source license of documentation examples; never inferred from dependencies")
@@ -124,7 +125,7 @@ func main() {
 		}
 	}
 	rep, err := site.Build(exp, *out, site.Options{
-		ExamplesURL: *examplesURL, ExamplesVersion: *examplesVersion, ExamplesLicense: *examplesLicense, ExamplesLicenseText: licenseText, ExamplesProduction: *examplesProduction, Channel: *channel,
+		StoryProject: *storyProject, ExamplesURL: *examplesURL, ExamplesVersion: *examplesVersion, ExamplesLicense: *examplesLicense, ExamplesLicenseText: licenseText, ExamplesProduction: *examplesProduction, Channel: *channel,
 		Playground: *play, Studio: *studio, StudioURL: *studioURL, StudioGuides: *studioGuides, Repo: *repo, Edit: *edit, Version: *version, Commit: *commit, Hero: *hero, Poster: *poster, Shots: *shots, Demo: *demo, PlayVersion: *playVersion, TryVersion: *tryVersion, Release: rel, Icons: splitList(*icons), Time: time.Now(),
 	})
 	if err != nil {

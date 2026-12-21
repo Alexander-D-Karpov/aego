@@ -57,8 +57,12 @@ func (b *builder) writeTryExamples() error {
 		return fmt.Errorf("example license text is empty, invalid UTF-8, or larger than 64 KiB")
 	}
 	b.examples = map[string]tryExample{}
-	for _, e := range b.exp.Entries {
-		if e.Try == "" {
+	entries := b.exp.Entries
+	if b.story != nil {
+		entries = append(append([]Entry(nil), entries...), Entry{ID: storyID, Title: "Last Signal", TrySource: b.story})
+	}
+	for _, e := range entries {
+		if e.Try == "" && e.ID != storyID {
 			continue
 		}
 		if e.TrySource == nil || len(e.TrySource.Files) == 0 {
@@ -123,11 +127,15 @@ func (b *builder) writeTryExamples() error {
 			return fmt.Errorf("%s reserves EXAMPLE-NOTICE.txt", identity)
 		}
 		files["EXAMPLE-NOTICE.txt"] = []byte(notice)
-		compat := remoteexample.Compatibility{Min: "0.13.0", MaxExclusive: "0.15.0"}
+		compat := remoteexample.Compatibility{Min: "0.13.0", MaxExclusive: "0.16.0"}
 		for file := range files {
 			switch strings.ToLower(filepath.Ext(file)) {
 			case ".aeui", ".aeloc", ".aefamily":
-				compat.Min = "0.14.0"
+				if compat.Min == "0.13.0" {
+					compat.Min = "0.14.0"
+				}
+			case ".aedialogue", ".aesequence", ".mkv":
+				compat.Min = "0.15.0"
 			}
 		}
 		m := remoteexample.Manifest{

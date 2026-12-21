@@ -28,6 +28,7 @@ WEB_DEMO_EXPORT = sh tools/site-demo.sh site/demo $(if $(filter examples/platfor
 WEB_DEMO_BUDGET = @size=$$(stat -c %s site/demo/game.wasm.gz); echo "demo game.wasm.gz: $$size bytes"; \
 	if [ $$size -gt $(WASM_BUDGET) ]; then echo "the web demo is over the 8 MB gzip budget"; exit 1; fi
 TRY_BUDGET = 10485760
+WEB_STORY = cd tools/websmoke && CHROMIUM=$(CHROMIUM) node story.mjs $(CURDIR)/site $(CURDIR)/.cache/story-try
 WEB_TRY = cd tools/websmoke && CHROMIUM=$(CHROMIUM) node try.mjs --site=$(CURDIR)/site
 WEB_AUDIO = cd tools/websmoke && CHROMIUM=$(CHROMIUM) node audio.mjs --site=$(CURDIR)/site
 WEB_THEME = cd tools/websmoke && CHROMIUM=$(CHROMIUM) node theme.mjs --site=$(CURDIR)/site --out=$(CURDIR)/.cache/web-theme
@@ -340,7 +341,12 @@ try-size:
 	go run ./tools/wasmsize -top 40 .cache/aego-try.wasm
 	go run ./tools/wasmsize -top 15 -depth 2 -prev .cache/aego-try.size.json .cache/aego-try.wasm
 
-web-smoke: site web-deps
+.PHONY: story-try
+story-try: site web-deps
+	$(WEB_STORY)
+	AEGO_STORY_DOWNLOADS="$(CURDIR)/.cache/story-try" go test -tags aego_nonative,aego_story_downloads -count=1 -run '^TestStoryBrowserDownloads$$' ./tests/integration
+
+web-smoke: site web-deps story-try
 	sh tools/webbudget.sh site
 	$(WEB_SMOKE) --report=$(CURDIR)/.cache/web-sprites.json
 	$(WEB_DEMO)

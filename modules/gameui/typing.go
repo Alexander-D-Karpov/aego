@@ -19,6 +19,14 @@ type reading struct {
 	emphasis []highlight
 }
 
+// RevealTimes returns per-grapheme timestamps in microseconds for a translated line.
+func RevealTimes(text string, ops []locales.Command, rate int) []int64 {
+	if len(text) > 65536 || rate < 0 {
+		return nil
+	}
+	return prepareReading(text, ops, rate).times
+}
+
 func prepareReading(text string, ops []locales.Command, rate int) *reading {
 	line := &reading{text: text}
 	runes := []rune(text)

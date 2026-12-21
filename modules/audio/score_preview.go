@@ -7,10 +7,41 @@ import (
 	"slices"
 
 	"aego/asset"
+	"aego/audio/mix"
 	"aego/core/ids"
+	"aego/data"
 	"aego/engine"
+	"aego/engine/module"
 	"aego/scene"
+	"aego/schema"
 )
+
+// NewOfflinePreview gives an editor or a headless audition its own mixer without opening an audio device.
+func NewOfflinePreview(cfg mix.Config) (*Module, error) {
+	m := New()
+	if cfg.Buses == nil {
+		cfg.Buses = BusDescs()
+	}
+	mx, err := mix.New(cfg)
+	if err != nil {
+		return nil, err
+	}
+	m.routes, m.mixer = cfg.Buses, mx
+	return m, nil
+}
+
+// LoadPreviewScore resolves the same typed data as PlayScore, including inherited fields.
+func LoadPreviewScore(src asset.DataSource, id ids.AssetID) (*scene.Types, *MusicScore, error) {
+	types := scene.NewTypes(schema.NewRegistry())
+	if err := registerScore(module.New(types, nil)); err != nil {
+		return nil, nil, err
+	}
+	if err := types.Schema().Freeze(); err != nil {
+		return nil, nil, err
+	}
+	score, err := data.Get[MusicScore](data.NewLibrary(types.Schema(), src), id)
+	return types, score, err
+}
 
 // ScorePreview confines transport commands to a single audition and never registers a gameplay world.
 type ScorePreview struct{ service *Service }

@@ -35,6 +35,9 @@ case "$*" in
       error) printf 'list failed\\n' >&2; exit 74 ;;
       *) exit 91 ;;
     esac ;;
+  'test -tags aego_nonative,aego_story_downloads -count=1 -run ^TestStoryBrowserDownloads$ ./tests/integration')
+    test -n "$AEGO_STORY_DOWNLOADS" || exit 95
+    printf 'story-downloads\\n' >> "$TRACE" ;;
   'test -count=1 -run ^TestTabletBrowserDrawUndoSave$ -v ./tools/artstudio/remote')
     [ "$AEGO_REMOTE_BROWSER" = 1 ] || exit 94
     printf 'remote-browser\\n' >> "$TRACE" ;;
@@ -85,7 +88,7 @@ with Path(os.environ['TRACE']).open('a') as out:
         env['AEGO_CI_PREPARED'] = prepared
         args = ['make', '-f', 'Makefile', '-o', 'bootstrap', 'GOOS=linux', 'GOARCH=amd64', 'XVFB=',
                 'WEB_DEMO_EXPORT=sh demo-export', 'CHROMIUM=fixture',
-                'WEB_SMOKE=true', 'WEB_DEMO=true', 'WEB_TRY=true', 'WEB_AUDIO=true',
+                'WEB_SMOKE=true', 'WEB_DEMO=true', 'WEB_TRY=true', 'WEB_AUDIO=true', 'WEB_STORY=true',
                 'WEB_THEME=true', 'WEB_BENCH=true']
         if parallel:
             args.append('-j4')

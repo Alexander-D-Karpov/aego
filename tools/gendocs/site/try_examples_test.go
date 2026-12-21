@@ -330,3 +330,38 @@ func TestRealExportHasCompleteSourcePackageForEveryPublicComponent(t *testing.T)
 		}
 	}
 }
+
+func TestStoryProjectCompatibility(t *testing.T) {
+	dir := t.TempDir()
+	_, err := Build(sourceExampleFixture(), dir, Options{Playground: true, StoryProject: "../../../examples/last-signal", ExamplesURL: "https://docs.example/"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, err := filepath.Glob(filepath.Join(dir, "examples", "last-signal-*", "manifest.json"))
+	if err != nil || len(files) != 1 {
+		t.Fatal(files, err)
+	}
+	blob, err := os.ReadFile(files[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	rel, err := filepath.Rel(dir, files[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := remoteexample.ParseManifest(blob, "https://docs.example/"+filepath.ToSlash(rel), remoteexample.Limits{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = m.CheckEngine("0.15.0", m.Modules); err != nil {
+		t.Fatal(err)
+	}
+	if m.CheckEngine("0.14.0", m.Modules) == nil || m.CheckEngine("0.15.0", nil) == nil {
+		t.Fatal("accepted unsupported engine or missing dependencies")
+	}
+	for _, file := range m.Files {
+		if strings.HasPrefix(file.Path, ".aego/") || strings.HasPrefix(file.Path, "exports/") {
+			t.Fatal(file)
+		}
+	}
+}

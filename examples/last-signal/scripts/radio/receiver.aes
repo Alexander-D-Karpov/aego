@@ -11,6 +11,19 @@ import (
 )
 
 script Receiver {
+    @export var Lesson string
+    @export var Language string
+    @export var Powered bool
+    @export var Asked bool
+    @export var Answer string
+    @export var Rate int
+    @export var Muted bool
+    @export var SkipAt int = -1
+    @export var Snapshot bool
+    @export var Layer bool
+    @export var Section string
+    @export var Captions bool = true
+    var previewTick int
     @export var Score AssetRef<MusicScore>
     @persist var musicSection string
     @persist var beacon bool
@@ -237,7 +250,11 @@ script Receiver {
             line = "radio.transferError"
         }
         if outside { line = "radio.completed" }
-        ui.SetText(view, "wideMessage", ui.Translate(line))
+        if archive && !Captions {
+            ui.SetText(view, "wideMessage", "")
+        } else {
+            ui.SetText(view, "wideMessage", ui.Translate(line))
+        }
         ui.SetText(view, "skipText", ui.Translate(button))
         ui.SetFlag(view, "single", idle && !working && !wide && !outside)
         ui.SetFlag(view, "printing", false)
@@ -306,7 +323,9 @@ script Receiver {
         ui.SetText(view, "replay", ui.Translate("radio.replay") + "  " + dialogue.VoiceLanguage(run))
         label := ui.TextTarget(view, "message")
         if stage == "line" {
-            duration := ui.TypeLine(message, label, "", settings.GetInt("narrative.rate"), host)
+            speed := settings.GetInt("narrative.rate")
+            if Rate > 0 { speed = Rate }
+            duration := ui.TypeLine(message, label, "", speed, host)
             mode := "radio.manual"
             if settings.GetBool("narrative.auto") { mode = "radio.automatic" }
             ui.SetText(view,"mode",ui.Translate(mode))
@@ -342,7 +361,25 @@ script Receiver {
             save.SetGlobalBool("gateOpen",false)
             save.SetGlobalInt("relayMask",0)
             save.SetGlobalString("status","Offered")
-            music("watch")
+            if Lesson != "mix" { music("watch") }
+            if Language != "" { ui.SetLanguage(Language) }
+            if Muted { audio.SetBusVolume(audio.Bus.Voice, 0) }
+            if Snapshot { audio.ApplyMix("pause", 4, 1) }
+            if Lesson == "line" { run = dialogue.Start(Contact, "start", 0) }
+            if Lesson == "dialogue" {
+                save.SetGlobalBool("asked", Asked)
+                save.SetGlobalString("status", "Active")
+                if Powered {
+                    save.SetGlobalInt("relayMask", 3)
+                    save.SetGlobalString("status", "Ready")
+                }
+                begin("talk", 0)
+            }
+            if Lesson == "sequence" || Lesson == "video" || Lesson == "record" {
+                save.SetGlobalString("status", "Opening")
+                save.SetGlobalInt("relayMask", 3)
+                launch()
+            }
         }
         canLoad = save.Exists("receiver")
         stageView()
@@ -371,6 +408,11 @@ script Receiver {
         if phase == "line" && !restoringLine && offer != token && offer != 0 { lineKey = "" }
         restoringLine = false
         offer = token
+        if phase == "choice" && Answer != "" {
+            selected := Answer
+            Answer = ""
+            if dialogue.Choose(run, token, host, selected) { return }
+        }
         if phase == "end" && status() == "Opening" && film == 0 {
             launch()
             return
@@ -515,10 +557,20 @@ script Receiver {
     }
 
     func FixedUpdate(dt float) {
-        if film != 0 { project() }
+        if film != 0 {
+            project()
+            if SkipAt >= 0 && shot() == "play" && sequence.Position(film) >= SkipAt * 70560 {
+                SkipAt = -1
+                sequence.Skip(film)
+            }
+        }
+        if Lesson == "music" && previewTick < 45 {
+            previewTick = previewTick + 1
+            if previewTick == 45 && Section != "" { music(Section) }
+        }
         if status() == "Completed" { music("calm") }
         if musicSection == "watch" {
-            hasRelay := save.GlobalInt("relayMask", 0) != 0
+            hasRelay := Layer || save.GlobalInt("relayMask", 0) != 0
             if hasRelay != beacon {
                 beacon = hasRelay
                 audio.Stem("beacon", beacon, 0.18)

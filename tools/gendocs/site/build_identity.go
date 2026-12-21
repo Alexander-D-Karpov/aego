@@ -36,10 +36,23 @@ func (b *builder) identifyBuild() error {
 		return err
 	}
 	b.registrySHA = digest(registry)
+	opt := b.opt
+	if opt.StoryProject != "" && opt.Playground && opt.ExamplesURL != "" {
+		b.story, err = storyProject(opt.StoryProject)
+		if err != nil {
+			return err
+		}
+		// File contents, not a checkout-specific directory, identify the packaged lesson.
+		source, err := json.Marshal(b.story.Files)
+		if err != nil {
+			return err
+		}
+		opt.StoryProject = digest(source)
+	}
 	inputs, err := json.Marshal(struct {
 		Registry, Assets, Layout string
 		Options                  Options
-	}{b.registrySHA, b.assetV, digest([]byte(layoutSrc)), b.opt})
+	}{b.registrySHA, b.assetV, digest([]byte(layoutSrc)), opt})
 	if err != nil {
 		return err
 	}

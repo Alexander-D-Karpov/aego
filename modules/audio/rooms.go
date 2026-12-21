@@ -31,7 +31,15 @@ func (s *Service) zoneWeight(h scene.NodeHandle, z *AudioZone2D) float32 {
 	if !ok {
 		return 0
 	}
-	p := inv.Apply(ear)
+	return z.WeightAt(inv.Apply(ear))
+}
+
+// WeightAt evaluates the listener in the zone's local coordinates.
+func (z *AudioZone2D) WeightAt(p mathx.Vec2) float32 {
+	a := z.Area
+	if a.W <= 0 || a.H <= 0 {
+		return 0
+	}
 	if !(p.X >= a.X && p.X <= a.X+a.W && p.Y >= a.Y && p.Y <= a.Y+a.H) {
 		return 0
 	}

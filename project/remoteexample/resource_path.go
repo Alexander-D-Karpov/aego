@@ -45,7 +45,7 @@ func cleanPath(name string) error {
 
 func allowedFile(name string) bool {
 	switch strings.ToLower(path.Ext(name)) {
-	case ".aego", ".aetext", ".aeproj", ".aeproject", ".aescene", ".aeprefab", ".aes", ".aeanim", ".aeanimator", ".aectrl", ".aemat", ".aedata", ".aetileset", ".aeui", ".aefamily", ".aeloc", ".tmj", ".ldtk", ".aeshader", ".aeshaderinc", ".aepreset", ".aetry", ".aeart", ".aemixer", ".png", ".jpg", ".jpeg", ".webp", ".ogg", ".wav", ".mp3", ".flac", ".ttf", ".otf", ".json", ".meta", ".txt", ".md", ".atlas", ".ase", ".aseprite", ".glsl", ".frag", ".vert", ".obj", ".lut", ".cube", ".csv":
+	case ".aego", ".aetext", ".aeproj", ".aeproject", ".aescene", ".aeprefab", ".aes", ".aeanim", ".aeanimator", ".aectrl", ".aemat", ".aedata", ".aetileset", ".aeui", ".aedialogue", ".aesequence", ".mkv", ".aefamily", ".aeloc", ".tmj", ".ldtk", ".aeshader", ".aeshaderinc", ".aepreset", ".aetry", ".aeart", ".aemixer", ".png", ".jpg", ".jpeg", ".webp", ".ogg", ".wav", ".mp3", ".flac", ".ttf", ".otf", ".json", ".meta", ".txt", ".md", ".atlas", ".ase", ".aseprite", ".glsl", ".frag", ".vert", ".obj", ".lut", ".cube", ".csv":
 		return true
 	}
 	switch strings.ToLower(path.Base(name)) {

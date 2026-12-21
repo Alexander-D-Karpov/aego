@@ -15,7 +15,7 @@ Answer the call. Mira looks worried, then listens while you decide. In **Call Mi
 
 Switch languages while Mira is speaking. The line updates and **Replay** shows the language of the original recording. Press **Replay** to hear the current translation. Open **Recordings** in the operator graph to inspect the takes or audition an interval in **Subtitles**.
 
-The six WAV files in `assets/voice` contain original dialogue from `assets/radio.aeloc`. They were synthesized offline with [eSpeak NG 1.52.0](https://github.com/espeak-ng/espeak-ng/tree/1.52.0) using the built-in en-us and ru formant voices. The WAV recordings are provided under the same license as this example. To regenerate them in an engine checkout, run `python3 tools/mediaprobe/last_signal_voice.py`. Players need only the prepared clips.
+The eight WAV files in `assets/voice` contain original dialogue from `assets/radio.aeloc`. They were synthesized offline with [eSpeak NG 1.52.0](https://github.com/espeak-ng/espeak-ng/tree/1.52.0) using the built-in en-us and ru formant voices. The WAV recordings are provided under the same license as this example. To regenerate them in an engine checkout, run `python3 tools/mediaprobe/last_signal_voice.py`. Players need only the prepared clips.
 
 Choose **Not yet**, then open **Log**. Read your answer and Mira’s request. Scroll with the arrow keys or mouse wheel. Press Escape or **Close** to return to the same prompt. Switch languages to reread the text. **Call back** starts a fresh conversation.
 
@@ -81,7 +81,7 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 
 Смените язык, пока Мира говорит. Текст обновится, а кнопка **Ещё раз** покажет язык начатой записи. Нажмите её, чтобы услышать текущий перевод. На вкладке **Озвучка** графа оператора можно выбрать дубль, а в **Субтитрах** прослушать фрагмент записи.
 
-Шесть WAV в `assets/voice` содержат оригинальные реплики из `assets/radio.aeloc`. Для синтеза использованы встроенные формантные голоса en-us и ru программы [eSpeak NG 1.52.0](https://github.com/espeak-ng/espeak-ng/tree/1.52.0). Записи распространяются на условиях лицензии примера. Для пересборки из репозитория движка выполните `python3 tools/mediaprobe/last_signal_voice.py`. Игра использует готовые клипы.
+Восемь WAV в `assets/voice` содержат оригинальные реплики из `assets/radio.aeloc`. Для синтеза использованы встроенные формантные голоса en-us и ru программы [eSpeak NG 1.52.0](https://github.com/espeak-ng/espeak-ng/tree/1.52.0). Записи распространяются на условиях лицензии примера. Для пересборки из репозитория движка выполните `python3 tools/mediaprobe/last_signal_voice.py`. Игра использует готовые клипы.
 
 Выберите **Позже**, затем откройте **Историю**. Перечитайте свой ответ и просьбу Миры. Прокручивайте список стрелками или колёсиком мыши. Нажмите Escape или **Закрыть**, чтобы вернуться к тому же вопросу. Смените язык для просмотра перевода. Повторный вызов начинает новую историю.
 

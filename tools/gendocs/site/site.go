@@ -73,6 +73,7 @@ type Options struct {
 	StudioURL    string
 	StudioGuides bool
 	// ExamplesURL is the canonical HTTPS site root for remote example links. Empty disables packaging for small fixture/preview builds.
+	StoryProject    string
 	ExamplesURL     string
 	ExamplesVersion string
 	ExamplesLicense string
@@ -164,6 +165,7 @@ type navGroup struct {
 
 type builder struct {
 	examples map[string]tryExample
+	story    *TrySource
 	// lightShots names the screenshots that also come in the light theme, as name-light.png (D345).
 	lightShots  map[string]bool
 	exp         *Export
@@ -964,6 +966,7 @@ func (b *builder) content(e *Entry, root string) string {
 	} else {
 		b.details(&c, e, root)
 	}
+	b.storyLessons(&c, e.ID, root)
 	if e.ID == "editor/icons" {
 		c.WriteString(b.iconCatalog(root))
 	}

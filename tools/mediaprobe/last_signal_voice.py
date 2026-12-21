@@ -23,14 +23,18 @@ def main():
             if "{@" in text:
                 raise ValueError(f"Unsupported speech direction in {key} ({language})")
             text = text.replace(" A и B ", " эй и би ").replace(" A and B ", " ay and bee ")
-            path = out / f"{line}.{language}.radio.wav"
-            subprocess.run(
-                ["espeak-ng", "-v", voice, "-s", str(rate), "-p", "62",
-                 "-a", "90", "-w", str(path), "--stdin"],
-                input=text.encode("utf-8"), check=True,
-            )
-            with wave.open(str(path), "rb") as wav:
-                print(path.name, wav.getnframes(), wav.getframerate(), text)
+            takes = [("radio", rate, 62)]
+            if line == "power":
+                takes.append(("studio", rate - 28, 39))
+            for take, speed, pitch in takes:
+                path = out / f"{line}.{language}.{take}.wav"
+                subprocess.run(
+                    ["espeak-ng", "-v", voice, "-s", str(speed), "-p", str(pitch),
+                     "-a", "90", "-w", str(path), "--stdin"],
+                    input=text.encode("utf-8"), check=True,
+                )
+                with wave.open(str(path), "rb") as wav:
+                    print(path.name, wav.getnframes(), wav.getframerate(), text)
 
 
 if __name__ == "__main__":

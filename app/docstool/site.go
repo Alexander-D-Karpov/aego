@@ -253,7 +253,7 @@ func (e *Env) Build(out string, play bool) error {
 		args = append(args, "-examples-production")
 	}
 	if play {
-		args = append(args, "-playground", "-play-version", playV, "-try-version", tryV)
+		args = append(args, "-playground", "-play-version", playV, "-try-version", tryV, "-story-project", filepath.Join(e.Engine, "examples", "last-signal"))
 		if studioURL == "" {
 			args = append(args, "-studio")
 		}
@@ -428,7 +428,18 @@ func (e *Env) tryApp(dir string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return versionOf(blob, support), nil
+	story := filepath.Join(dir, "story.wasm")
+	if err := e.goCmd(e.Engine, []string{"GOOS=js", "GOARCH=wasm"}, "build", "-tags", "aego_nonative", "-trimpath", "-ldflags", "-s -w", "-o", story, "./cmd/aego-story-try"); err != nil {
+		return "", fmt.Errorf("story lessons build failed: %w", err)
+	}
+	if _, err := gzipCopy(story); err != nil {
+		return "", err
+	}
+	lesson, err := os.ReadFile(story)
+	if err != nil {
+		return "", err
+	}
+	return versionOf(blob, support, lesson), nil
 }
 
 // gzipCopy writes path.gz next to path, the copy the site serves, and returns its size.

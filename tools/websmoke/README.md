@@ -134,3 +134,7 @@ and the same replay, seed and interval window as the main pair. Send reports as
 diagnostics. The genuine stock production export is the acceptance target.
 For a separate pre- and post-mobile-tab observation, run `postfx-tab.mjs` with
 the arguments for the demo smoke plus `--diagnose-tab=/path/to/tab.json`.
+
+## Story lessons
+
+Run `make story-try` to build the site once, exercise seven lessons in Chromium and Firefox on the English and Russian pages, and open the downloaded projects in the engine. The browser checks also run under `make web-smoke`. Use `node tools/websmoke/story.mjs site .cache/story-try` for an existing build. Then run `AEGO_STORY_DOWNLOADS="$PWD/.cache/story-try" go test -count=1 -tags aego_nonative,aego_story_downloads -run '^TestStoryBrowserDownloads$' ./tests/integration`. The directory contains local screenshots, source archives, video and PNG captures.

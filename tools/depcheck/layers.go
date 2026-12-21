@@ -188,6 +188,8 @@ var rules = []rule{
 	{"app", []string{"..."}, nil},
 	{"app/docstool", []string{"..."}, nil},
 	{"app/docsview", []string{"..."}, nil},
+	{"app/docsview/tryzip", nil, nil},
+	{"app/docsview/story", []string{"app/docsview/tryzip", "asset", "audio/...", "core/...", "format/...", "modules/audio", "modules/gameui", "render/text/shaped"}, nil},
 	{"scene/mutate", []string{"core/...", "anim", "schema", "asset", "format/...", "scene", "scene/sceneio", "scene/prefab", "scene/scriptcomp", "data", "render/material", "render/shader"}, nil},
 	{"app/edit", []string{"..."}, nil},
 	{"app/edit/...", []string{"..."}, nil},

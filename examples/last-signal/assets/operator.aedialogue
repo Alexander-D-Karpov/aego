@@ -15,7 +15,9 @@ dialogue "Operator" version=1 {
     expressions=[{at=105840000 emotion="neutral"}]
     takes=[
       {id="radio" language="en" clip=asset("15a10000000000000000000000000001") revision=1 active=true},
-      {id="radio" language="ru" clip=asset("15a10000000000000000000000000002") revision=1 active=true}
+      {id="radio" language="ru" clip=asset("15a10000000000000000000000000002") revision=1 active=true},
+      {id="studio" language="en" clip=asset("15a10000000000000000000000000007") revision=1 active=false},
+      {id="studio" language="ru" clip=asset("15a10000000000000000000000000008") revision=1 active=false}
     ]
     position=[240,76]
     next={id="listen" to="answer"}
