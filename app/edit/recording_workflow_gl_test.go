@@ -670,8 +670,21 @@ func TestSequenceRecordingNative(t *testing.T) {
 	if green(start, 300, 132) > 155 || green(end, 300, 132) < 180 || green(start, 224, 121) < 120 || green(middle, 224, 121) > 100 || green(start, 245, 133) > 100 || green(middle, 245, 133) < 120 {
 		t.Fatal("missing camera cut, lever movement or open door")
 	}
-	if green(archive, 302, 68) < 165 || green(end, 302, 68) > 155 {
-		t.Fatal("movie absent or retained after the clip")
+	// Check the bright disc, avoiding the door and the station's tiny status lamps.
+	sun := func(img image.Image) int {
+		lit := 0
+		for y := 76; y < 105; y++ {
+			for x := 274; x < 314; x++ {
+				r, g, b, _ := img.At(x, y).RGBA()
+				if r > 222*257 && g > 180*257 && b > 95*257 {
+					lit++
+				}
+			}
+		}
+		return lit
+	}
+	if during, after := sun(archive), sun(end); during < 350 || after > 20 {
+		t.Fatalf("movie absent or retained after the clip, sun pixels %d → %d", during, after)
 	}
 	white := func(img image.Image) int {
 		count := 0
