@@ -57,7 +57,7 @@ func (r *Run) Value(name string) (aetext.Value, error) {
 }
 
 func (r *Run) offers(n *node) ([]Offer, bool, error) {
-	choices := make([]Offer, 0, len(n.options))
+	choices := slices.Grow(r.spareChoices[:0], len(n.options))
 	active := false
 	for i := range n.options {
 		o := &n.options[i]
@@ -108,13 +108,14 @@ func (r *Run) Refresh(t Ticket) (bool, error) {
 		return true, r.take(n.next)
 	}
 	if slices.Equal(choices, r.choices) {
+		r.spareChoices = choices[:0]
 		return false, nil
 	}
 	if r.state.Step >= math.MaxInt64-1 {
 		return false, r.fail(fmt.Errorf("presentation limit at %q", n.id))
 	}
 	r.state.Step++
-	r.choices = choices
+	r.spareChoices, r.choices = r.choices[:0], choices
 	return true, nil
 }
 
@@ -148,7 +149,11 @@ func (r *Run) follow(i int) error { return r.apply(i, nil, -1, aetext.Value{}) }
 // Stage all assignments up to the next wait. A failed instant chain publishes no writes.
 func (r *Run) apply(i int, answer *option, slot int, value aetext.Value) error {
 	work := *r
-	work.state = r.state.Clone()
+	// The current wait stays intact until the entire chain and its facts commit.
+	work.seen = append(r.spareSeen[:0], r.seen...)
+	work.state.History = append(r.spareHistory[:0], r.state.History...)
+	work.state.Values = slices.Clone(r.state.Values)
+	work.state.Stack = slices.Clone(r.state.Stack)
 	work.choices = nil
 	work.budget = maxWork
 	work.pending = aetext.Node{}
@@ -161,7 +166,7 @@ func (r *Run) apply(i int, answer *option, slot int, value aetext.Value) error {
 		work.state.remember(Turn{Node: work.state.Node, Answer: answer.id})
 		if answer.once {
 			pos, _ := slices.BinarySearch(work.state.Used, answer.id)
-			work.state.Used = slices.Insert(work.state.Used, pos, answer.id)
+			work.state.Used = slices.Insert(slices.Clone(work.state.Used), pos, answer.id)
 		}
 	}
 	if err := work.execute(i); err != nil {
@@ -173,6 +178,9 @@ func (r *Run) apply(i int, answer *option, slot int, value aetext.Value) error {
 		}
 		work.pending.Fields = nil
 	}
+	work.spareSeen = r.seen[:0]
+	work.spareHistory = r.state.History[:0]
+	work.spareChoices = r.choices[:0]
 	*r = work
 	return nil
 }
@@ -258,9 +266,7 @@ func (r *Run) execute(i int) error {
 		r.budget--
 		r.state.Step++
 		r.at, r.state.Node = i, n.id
-		if pos, seen := slices.BinarySearch(r.state.Visited, n.id); !seen {
-			r.state.Visited = slices.Insert(r.state.Visited, pos, n.id)
-		}
+		r.seen.mark(i)
 		i = n.next.target
 		switch n.kind {
 		case "entry", "jump":

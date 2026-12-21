@@ -205,12 +205,14 @@ func (r *Run) Fork() *Run {
 	out := *r
 	out.state = r.state.Clone()
 	out.choices = slices.Clone(r.choices)
+	out.seen = slices.Clone(r.seen)
+	out.spareSeen, out.spareHistory, out.spareChoices = nil, nil, nil
 	out.pending = aetext.Node{}
 	return &out
 }
 
 func (r *Run) Size() int {
-	size := int(unsafe.Sizeof(*r)) + (len(r.state.Used)+len(r.state.Visited))*int(unsafe.Sizeof("")) + len(r.choices)*int(unsafe.Sizeof(Offer{})) + len(r.state.Stack)*int(unsafe.Sizeof(Frame{}))
+	size := int(unsafe.Sizeof(*r)) + cap(r.state.Used)*int(unsafe.Sizeof("")) + (cap(r.seen)+cap(r.spareSeen))*8 + (cap(r.choices)+cap(r.spareChoices))*int(unsafe.Sizeof(Offer{})) + len(r.state.Stack)*int(unsafe.Sizeof(Frame{}))
 	cost := func(fields []aetext.Field) int {
 		n := len(fields) * int(unsafe.Sizeof(aetext.Field{}))
 		for _, f := range fields {
@@ -221,5 +223,5 @@ func (r *Run) Size() int {
 	for i := range r.state.Stack {
 		size += cost(r.state.Stack[i].Locals)
 	}
-	return size + cost(r.state.Values) + len(r.state.History)*int(unsafe.Sizeof(Turn{}))
+	return size + cost(r.state.Values) + (cap(r.state.History)+cap(r.spareHistory))*int(unsafe.Sizeof(Turn{}))
 }

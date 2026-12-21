@@ -3,7 +3,6 @@ package dialogue
 import (
 	"cmp"
 	"fmt"
-	"slices"
 
 	"aego/format/aetext"
 )
@@ -99,8 +98,8 @@ func (r *Run) evaluate(cond *condition) (bool, error) {
 	case "":
 		return true, nil
 	case "visited":
-		_, yes := slices.BinarySearch(r.state.Visited, cond.name)
-		return yes, nil
+		i, ok := r.graph.index[cond.name]
+		return ok && r.seen.contains(i), nil
 	case "all", "any":
 		all := cond.op == "all"
 		for i := range cond.parts {

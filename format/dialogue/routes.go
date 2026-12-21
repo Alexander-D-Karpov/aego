@@ -200,6 +200,7 @@ func (r *Run) fingerprint() [32]byte {
 	n.SetField("entry", aetext.String(r.state.Entry))
 	// Revisiting an answer changes the transcript, but only game state can affect a future branch.
 	state := r.state
+	state.Visited = r.visitedNames()
 	state.History = nil
 	n.SetField("memory", state.Cursor())
 	n.SetField("facts", aetext.Struct(globals...))

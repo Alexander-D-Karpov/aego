@@ -1,9 +1,64 @@
 package dialogue
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
+
+func TestVisitBuffersArePrivateUntilCommit(t *testing.T) {
+	doc, err := Parse([]byte(`dialogue version=1 {
+        entry id="entry" {name="start" next={id="go" to="ask"}}
+        choice id="ask" {fallback={id="none" to="done"}
+            option id="again" {text="crew.repeat" next={id="back" to="ask"}}
+            option id="end" {text="crew.stop" next={id="leave" to="done"}}
+            option id="error" {text="crew.err" once=true next={id="break" to="cycle"}}
+        }
+        branch id="cycle" {if={visited="cycle"} next={id="spin" to="cycle"} otherwise={id="exit" to="done"}}
+        end id="done" { result="sent" }
+    }`), "crew")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := doc.Graph().Start("start", 1, 1, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	next := func() {
+		if err := r.Choose(r.Ticket(), "again"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for range MaxHistory + 4 {
+		next()
+	}
+	if a := testing.AllocsPerRun(100, next); a != 0 {
+		t.Fatalf("%g allocs/repeated choice", a)
+	}
+	saved := r.Snapshot()
+	peer := r.Fork()
+	if err := peer.Choose(peer.Ticket(), "end"); err != nil || !peer.Done() {
+		t.Fatal("fork", err)
+	}
+	if err := r.Choose(r.Ticket(), "error"); err == nil || !strings.Contains(err.Error(), "budget") {
+		t.Fatal("cycle", err)
+	}
+	failed := r.Snapshot()
+	if len(failed.Used) != 0 || !slices.Equal(failed.History, saved.History) || !slices.Equal(failed.Visited, []string{"ask", "entry"}) {
+		t.Fatal("failed step leaked a write", failed)
+	}
+	if !slices.Equal(peer.Snapshot().Visited, []string{"ask", "done", "entry"}) {
+		t.Fatal("fork lost progress")
+	}
+	restored, err := doc.Graph().Restore(saved, 2)
+	if err != nil || restored.Count() != 3 {
+		t.Fatal("restore", err)
+	}
+	saved.Visited[0] = "invalid"
+	if !slices.Equal(restored.Snapshot().Visited, []string{"ask", "entry"}) {
+		t.Fatal("restored visited names borrowed caller storage")
+	}
+}
 
 func TestOffersSurviveSave(t *testing.T) {
 	d, err := Parse(fixture(t), "relay")

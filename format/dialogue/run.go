@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"math/bits"
 	"slices"
 
 	"aego/format/aetext"
@@ -69,16 +70,39 @@ func (s State) Clone() State {
 	return s
 }
 
+// Only snapshots carry the sorted names. Runtime conditions read a bit by node index.
+type visits []uint64
+
+func (seen visits) mark(i int)          { seen[i/64] |= 1 << uint(i%64) }
+func (seen visits) contains(i int) bool { return seen[i/64]&(1<<uint(i%64)) != 0 }
+
+func (g *Graph) visits() visits { return make(visits, (len(g.nodes)+63)/64) }
+
+func (r *Run) visitedNames() []string {
+	var names []string
+	for i, word := range r.seen {
+		for word != 0 {
+			names = append(names, r.graph.nodes[64*i+bits.TrailingZeros64(word)].id)
+			word &= word - 1
+		}
+	}
+	slices.Sort(names)
+	return names
+}
+
 type Run struct {
-	graph      *Graph
-	generation int64
-	state      State
-	at         int
-	choices    []Offer
-	facts      Facts
-	pending    aetext.Node
-	budget     int
-	trace      *trace
+	graph           *Graph
+	generation      int64
+	state           State
+	at              int
+	choices         []Offer
+	seen, spareSeen visits
+	spareChoices    []Offer
+	spareHistory    []Turn
+	facts           Facts
+	pending         aetext.Node
+	budget          int
+	trace           *trace
 }
 
 func (g *Graph) Start(entry string, run, generation int64, player int) (*Run, error) {
@@ -96,7 +120,7 @@ func (g *Graph) start(entry, from string, run, generation int64, player int, fac
 	if run <= 0 || generation <= 0 || player < 0 || player > 3 {
 		return nil, ErrStale
 	}
-	r := &Run{graph: g, generation: generation, state: State{Entry: g.nodes[i].id, Run: run, Player: player}}
+	r := &Run{graph: g, generation: generation, seen: g.visits(), state: State{Entry: g.nodes[i].id, Run: run, Player: player}}
 	r.facts = facts
 	r.trace = tr
 	r.state.Values = g.defaults()
@@ -114,11 +138,15 @@ func (g *Graph) start(entry, from string, run, generation int64, player int, fac
 	return r, nil
 }
 
-func (r *Run) Depth() int      { return len(r.state.Stack) }
-func (r *Run) Snapshot() State { return r.state.Clone() }
-func (r *Run) Ticket() Ticket  { return Ticket{r.state.Run, r.generation, r.state.Step, r.state.Player} }
-func (r *Run) Phase() Phase    { return r.state.Phase }
-func (r *Run) Node() string    { return r.state.Node }
+func (r *Run) Depth() int { return len(r.state.Stack) }
+func (r *Run) Snapshot() State {
+	s := r.state.Clone()
+	s.Visited = r.visitedNames()
+	return s
+}
+func (r *Run) Ticket() Ticket { return Ticket{r.state.Run, r.generation, r.state.Step, r.state.Player} }
+func (r *Run) Phase() Phase   { return r.state.Phase }
+func (r *Run) Node() string   { return r.state.Node }
 func (r *Run) Done() bool {
 	return r.state.Phase == End || r.state.Phase == Cancelled || r.state.Phase == Failed
 }
@@ -241,7 +269,12 @@ func (g *Graph) RestoreWith(s State, generation int64, facts Facts) (*Run, error
 	if err := g.validateState(&s, i); err != nil {
 		return nil, err
 	}
-	r := &Run{graph: g, generation: generation, state: s.Clone(), at: i, facts: facts, budget: maxWork}
+	seen := g.visits()
+	for _, id := range s.Visited {
+		seen.mark(g.index[id])
+	}
+	s.Visited = nil
+	r := &Run{graph: g, generation: generation, seen: seen, state: s.Clone(), at: i, facts: facts, budget: maxWork}
 	if s.Phase == Choice {
 		choices, active, err := r.offers(&g.nodes[i])
 		if err != nil {
