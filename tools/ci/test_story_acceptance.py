@@ -1,5 +1,7 @@
 """Synthetic evidence exercises the validator only, never the product matrix."""
 
+import base64
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -23,6 +25,21 @@ class StoryValidation(unittest.TestCase):
     def check(self, rows=None):
         gate.validate(self.rows.values() if rows is None else rows, self.revision, self.folder)
 
+    def metrics(self, row):
+        tape = gate.TAPE.read_bytes()
+        ticks = (6, 28, 54, 74, 90, 108, 126, 146, 316, 400)
+        actions = "call reveal call first relayA relayB talk option0 skip".split()
+        trace = dict(Tape=base64.b64encode(tape).decode(),
+                     Commands=[dict(Tick=ticks[i]+2, Order=i+1, Action=a, Key=str(i)) for i,a in enumerate(actions)],
+                     Marks=[dict(Tick=n, State=f"{n:064x}") for n in ticks])
+        browser = row["platform"] in gate.BROWSERS
+        renderer = "Canvas 2D" if row["renderer"] == "canvas2d" else "GL"
+        return dict(**row["checks"], TapeHash=hashlib.sha256(tape).hexdigest(), Trace=trace,
+                    Renderer="null" if row["tests"] else renderer, Draws=100, Instances=300,
+                    Frames=1000, Blocks=100, Peak=0.3 if row["checks"]["Audio"] else 0,
+                    OS="js" if browser else "linux", Arch="wasm" if browser else "amd64",
+                    browser=row["platform"], version="test", renderer=row["renderer"])
+
     def protocol(self, row, **changes):
         name = gate.key(row)
         actual = dict(status="PASS", executed=True, observed="verified fixture",
@@ -30,24 +47,39 @@ class StoryValidation(unittest.TestCase):
                       device="fixture only", emulated=False, backend="fixture",
                       browser_version="test", versions="test", container="mkv", profile="mjpeg",
                       dimensions="320x240", time_base="1 ms", measurements="72 frames", **row["checks"])
+        payload = self.payload
+        if row["id"] == "S15-E10" and row["checks"]:
+            m = self.metrics(row)
+            actual = gate.replay_summary(row, m)
+            payload = self.folder / (name.replace("/", "_") + "-metrics.json")
+            gate.save(payload, m)
         actual.update(changes)
         output = self.folder / (name.replace("/", "_") + ".json")
         cmd = "synthetic fixture"
         proof = dict(**self.revision, key=name, actual=actual, command_or_protocol=cmd,
-                     artifacts=[gate.evidence(self.folder, self.payload)])
+                     artifacts=[gate.evidence(self.folder, payload)])
         gate.save(output, proof)
         row.update(actual=actual, command_or_protocol=cmd, status="PASS",
                    evidence=[gate.evidence(self.folder, output), *proof["artifacts"]])
 
     def go(self, mode="headless", *, skip=False, omit=False):
-        selected = [r for r in self.rows.values() if r["variant"] == "go-" + mode]
+        selected = [r for r in self.rows.values() if gate.run_mode(r) == mode]
         tests = {test for row in selected for test in row["tests"]}
+        replay = {gate.replay_child(row): self.metrics(row) for row in gate.replay_rows(selected)}
+        tape = self.folder / (mode + "-airlock.json")
+        if replay:
+            gate.save(tape, next(iter(replay.values()))["Trace"])
         log = self.folder / (mode + ".jsonl")
         packages = set()
         with log.open("w", encoding="utf-8") as f:
             for test in sorted(tests):
                 pkg, name = test.split(".Test")
                 packages.add(pkg)
+                if test in replay:
+                    replay[test]["Trace"]["Tape"] = None
+                    line = "test.go:2: replay " + json.dumps(replay[test]) + "\n"
+                    for part in (line[:200], line[200:]):
+                        print(json.dumps(dict(Package=pkg, Action="output", Test="Test"+name, Output=part)), file=f)
                 for action in ("run", "pass"):
                     if action == "pass" and skip:
                         print(json.dumps(dict(Package=pkg, Action="skip", Test="Test"+name+"/skipped")), file=f)
@@ -55,6 +87,8 @@ class StoryValidation(unittest.TestCase):
             for pkg in packages:
                 print(json.dumps(dict(Package=pkg, Action="pass")), file=f)
         samples = [gate.evidence(self.folder, self.sample)] if gate.SKIP_TEST in tests and not omit else []
+        if replay:
+            samples.append(gate.evidence(self.folder, tape))
         manifest = self.folder / (mode + ".json")
         proof = dict(revision=self.revision, mode=mode, log=gate.evidence(self.folder, log),
                      samples=samples, command="go test -json", exit=0)
@@ -63,6 +97,23 @@ class StoryValidation(unittest.TestCase):
             row.update(status="PASS", command_or_protocol=proof["command"],
                        actual=dict(executed=True, status="PASS", tests=row["tests"]),
                        evidence=[gate.evidence(self.folder, manifest), proof["log"], *samples])
+
+    def test_replay_requires_same_recording_and_output(self):
+        row = self.rows["S15-E10/replay-ru-144-silent/firefox/canvas2d"]
+        oracle = self.metrics(row)["Trace"]
+        for changes in (dict(Instances=0), dict(Peak=0.3), dict(Blocks=0), dict(Frames=201), dict(Audio=0),
+                        dict(TapeHash="0"*64), dict(browser="chromium"), dict(Language="en"),
+                        dict(Renderer="OpenGL")):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                gate.check_replay(row, {**self.metrics(row), **changes}, oracle)
+        for track, field, changed in (("Commands", "Tick", 4), ("Commands", "Key", "other"),
+                                      ("Marks", "State", "0"*64), ("Marks", "Tick", 12)):
+            result = self.metrics(row)
+            result["Trace"][track][0][field] = changed
+            with self.assertRaisesRegex(ValueError, "diverging"):
+                gate.check_replay(row, result, oracle)
+        self.go()
+        self.check()
 
     def test_full_fixture(self):
         self.assertEqual(len(gate.IDS), 100)

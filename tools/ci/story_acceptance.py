@@ -1,6 +1,8 @@
 """Plan, run and verify the story and media matrix for a clean revision."""
 
 import argparse
+import base64
+import hashlib
 from collections import Counter, defaultdict
 import csv
 from itertools import product
@@ -26,6 +28,8 @@ WEB = list(product(BROWSERS, ("webgl2", "canvas2d")))
 TAGS = {"headless": "", "nonative": "aego_nonative", "native": "aego_editor,aego_gltest",
         "release": "aego_export_smoke", "downloads": "aego_story_downloads,aego_nonative",
         "docs": "", "wasm": "aego_nonative"}
+REPLAY_TEST = "tests/integration.TestDialogueAirlockRecording"
+TAPE = ROOT / "tests/storyreplay/testdata/airlock.aeinput"
 SKIP_TEST = "format/sequence.TestAirlockSkipMatrix"
 SECOND = 70_560_000
 
@@ -56,7 +60,7 @@ def plan(revision):
         case = index[code]
         row = dict(id=case["id"], variant=variant, **revision, base_revision=BASE,
                    fixture=case["fixture"], initial="clean copy of " + case["fixture"],
-                   scenario=case["scenario"], expected=case["expected"], seed=42 if any(t.startswith('tests/integration.') for t in tests) else None,
+                   scenario=case["scenario"], expected=case["expected"], seed=42 if code == "E10" or any(t.startswith('tests/integration.') for t in tests) else None,
                    fixed_hz=60 if code.startswith(('D', 'E', 'J02')) else None,
                    platform=platform, renderer=renderer, tests=sorted(tests), checks=expected or {},
                    command_or_protocol=None, actual=None, evidence=[], status="NOT_RUN")
@@ -100,7 +104,12 @@ def plan(revision):
     hosts = [(TARGETS[0], r) for r in ("headless", "nonative", "gl33")] + WEB
     for (platform, renderer), lang in product(hosts, ("en", "ru")):
         for rate, audio in product((30, 60, 144), ("audio", "silent")):
-            add("E10", f"replay-{lang}-{rate}-{audio}", platform, renderer)
+            tests = ()
+            if renderer in ("headless", "nonative"):
+                child = f"{REPLAY_TEST}/{rate}/{lang}/audio={str(audio == 'audio').lower()}"
+                tests = (REPLAY_TEST, REPLAY_TEST + "/record", child)
+            add("E10", f"replay-{lang}-{rate}-{audio}", platform, renderer, tests,
+                dict(Language=lang, FPS=rate, Audio=audio == "audio"))
         for route, checks in (("reject", (7, 0, False, 0)), ("single-load", (7, 0, False, 0)),
                               ("seal", (7, 0, False, 0)), ("open", (12, 1, True, 1)),
                               ("skip", (12, 1, True, 1)), ("cancel-before", (7, 0, False, 0)),
@@ -111,6 +120,18 @@ def plan(revision):
     if {row["id"] for row in rows.values()} != set(IDS):
         raise ValueError("scenario with no variants")
     return rows
+
+
+def run_mode(row):
+    if not row["tests"]:
+        return None
+    if row["variant"].startswith("go-"):
+        return row["variant"][3:]
+    return row["renderer"]
+
+
+def replay_rows(rows):
+    return [row for row in rows if row["id"] == "S15-E10" and row["checks"]]
 
 
 def exact(a, b):
@@ -179,9 +200,90 @@ def check_protocol(row, actual):
                 raise ValueError(f"{name} missing media {field}")
 
 
+def read_results(log):
+    ends, output = {}, defaultdict(list)
+    with log.open(encoding="utf-8") as stream:
+        for event in map(json.loads, stream):
+            pkg = event["Package"].removeprefix("aego/")
+            name = event.get("Test")
+            if not name and event["Action"] in ("pass", "fail", "skip"):
+                if pkg in ends:
+                    raise ValueError(f"repeated result for {pkg}")
+                ends[pkg] = event["Action"]
+            if name and event["Action"] == "output" and (pkg + "." + name).startswith(REPLAY_TEST + "/"):
+                output[pkg + "." + name].append(event["Output"])
+    metrics = {}
+    for name, parts in output.items():
+        for line in "".join(parts).splitlines():
+            if ": replay {" not in line:
+                continue
+            if name in metrics:
+                raise ValueError("duplicate replay metrics for " + name)
+            metrics[name] = json.loads(line.split(": replay ", 1)[1])
+    return ends, metrics
+
+
+def replay_child(row):
+    return next(test for test in row["tests"] if "/audio=" in test)
+
+
+def check_replay(row, result, reference):
+    name = key(row)
+    for field, expected in row["checks"].items():
+        if not exact(result[field], expected):
+            raise ValueError(f"{name} wrong replay {field}")
+    trace = result["Trace"]
+    tape = TAPE.read_bytes()
+    if (trace["Tape"] != base64.b64encode(tape).decode() or
+            result["TapeHash"] != hashlib.sha256(tape).hexdigest()):
+        raise ValueError(f"{name} input recording changed")
+    actions = ["call", "reveal", "call", "first", "relayA", "relayB", "talk", "option0", "skip"]
+    ticks = [6, 28, 54, 74, 90, 108, 126, 146, 316, 400]
+    commands, marks = trace["Commands"], trace["Marks"]
+    if ([c["Action"] for c in commands] != actions or
+            not exact([c["Tick"] for c in commands], [n + 2 for n in ticks[:-1]]) or
+            not exact([c["Order"] for c in commands], list(range(1, 10))) or
+            not all(description(c["Key"]) for c in commands) or
+            not exact([m["Tick"] for m in marks], ticks) or
+            any(not re.fullmatch("[0-9a-f]{64}", m["State"]) for m in marks) or
+            len({m["State"] for m in marks}) < 2 or
+            (reference is not None and not exact(trace, reference))):
+        raise ValueError(f"{name} diverging replay decisions or states")
+    if (type(result["Blocks"]) is not int or result["Blocks"] <= 0 or
+            type(result["Frames"]) is not int or result["Frames"] < 400 * result["FPS"] // 60 or
+            type(result["Peak"]) not in (float, int) or not 0 <= result["Peak"] <= 1 or
+            (result["Peak"] > 0) != result["Audio"]):
+        raise ValueError(f"{name} invalid replay cadence or audio output")
+    if row["tests"]:
+        if result["Renderer"] != "null":
+            raise ValueError(f"{name} expected headless playback")
+    else:
+        if row["platform"] in BROWSERS:
+            if (result["browser"] != row["platform"] or result["renderer"] != row["renderer"]
+                    or (result["OS"], result["Arch"]) != ("js", "wasm")):
+                raise ValueError(f"{name} browser mismatch")
+        elif result["OS"] + "-" + result["Arch"] != row["platform"]:
+            raise ValueError(f"{name} native platform mismatch")
+        if (result["Renderer"] == "null" or not description(result["Renderer"]) or
+                type(result["Instances"]) is not int or result["Instances"] <= 0 or
+                (result["Renderer"] == "Canvas 2D") != (row["renderer"] == "canvas2d") or
+                row["renderer"] != "canvas2d" and result["Draws"] <= 0):
+            raise ValueError(f"{name} renderer mismatch")
+    return trace
+
+
+def replay_summary(row, result):
+    return dict(status="PASS", executed=True, renderer=row["renderer"],
+                environment=result["OS"] + "/" + result["Arch"], backend=result["Renderer"],
+                browser_version=result.get("version"), observed="Nine commands and ten fixed checkpoints",
+                frames=result["Frames"], blocks=result["Blocks"], peak=result["Peak"],
+                tape_hash=result["TapeHash"], **row["checks"])
+
+
 def validate(rows, revision, folder):
     planned = plan(revision)
     files, go, seen = {}, {}, set()
+    replay_logs, reference = {}, None
     for row in rows:
         name = key(row)
         if name in seen or name not in planned:
@@ -226,13 +328,11 @@ def validate(rows, revision, folder):
                 if evidence(folder, log) != manifest["log"]:
                     raise ValueError(f"{name} wrong Go log")
                 results = go_outcomes(log)
-                with log.open(encoding="utf-8") as stream:
-                    ends = {event["Package"].removeprefix("aego/"): event["Action"]
-                            for event in map(json.loads, stream)
-                            if "Test" not in event and event.get("Action") in ("pass", "fail", "skip")}
+                ends, replay_logs[log] = read_results(log)
                 go[first] = manifest, results, ends
             manifest, results, ends = go[first]
-            if (cmd != manifest["command"] or row["variant"] != "go-" + manifest["mode"]
+            log_path = folder / manifest["log"]["path"]
+            if (cmd != manifest["command"] or run_mode(row) != manifest["mode"]
                     or logs[1:] != [manifest["log"]] + manifest["samples"]):
                 raise ValueError(f"{name} mixed executions")
             tests = row["tests"]
@@ -240,7 +340,7 @@ def validate(rows, revision, folder):
                     or any(results.get(t) != "PASS" or ends.get(t.split(".Test")[0]) != "pass" for t in tests)):
                 raise ValueError(f"{name} incomplete Go run")
             if SKIP_TEST in tests:
-                if len(manifest["samples"]) != 1:
+                if not manifest["samples"] or Path(manifest["samples"][0]["path"]).name != "skip.json":
                     raise ValueError(f"{name} missing skip samples")
                 verify_skip(folder / manifest["samples"][0]["path"])
         else:
@@ -253,6 +353,26 @@ def validate(rows, revision, folder):
             if any((folder / item["path"]).resolve() == first.resolve() for item in logs[1:]):
                 raise ValueError(f"{name} protocol cannot be its own evidence")
             check_protocol(row, actual)
+        if row["id"] == "S15-E10" and row["checks"]:
+            if row["tests"]:
+                if not manifest["samples"] or not manifest["samples"][-1]["path"].endswith("airlock.json"):
+                    raise ValueError(f"{name} missing replay capture")
+                sample = folder / manifest["samples"][-1]["path"]
+                observations = replay_logs[log_path]
+                result = observations.get(replay_child(row))
+                if not result:
+                    raise ValueError(f"{name} missing replay subtest output")
+                trace = load_json(sample)
+                if result["Trace"]["Tape"] is not None:
+                    raise ValueError("unexpected inline tape")
+                result = {**result, "Trace": {**result["Trace"], "Tape": trace["Tape"]}}
+                if not exact(trace, result["Trace"]):
+                    raise ValueError(f"{name} state differs from capture")
+            else:
+                result = load_json(folder / logs[1]["path"])
+                if not exact(replay_summary(row, result), actual):
+                    raise ValueError(f"{name} inconsistent replay summary")
+            reference = check_replay(row, result, reference)
     if missing := set(planned) - seen:
         raise ValueError("missing " + ", ".join(sorted(missing)))
 
@@ -262,7 +382,7 @@ def save(path, obj):
 
 
 def run_go(rows, revision, folder, mode):
-    selected = [r for r in rows if r["variant"] == "go-" + mode]
+    selected = [r for r in rows if run_mode(r) == mode]
     tests = sorted({t for row in selected for t in row["tests"]})
     packages, names = zip(*(t.split(".Test", 1) for t in tests))
     cwd = ROOT if mode != "docs" else ROOT / "tools/gendocs"
@@ -275,12 +395,15 @@ def run_go(rows, revision, folder, mode):
         goroot = subprocess.check_output(["go", "env", "GOROOT"], text=True).strip()
         cmd.append("-exec=" + str(Path(goroot) / "lib/wasm/go_js_wasm_exec"))
         env.update(GOOS="js", GOARCH="wasm", GOMAXPROCS="1")
-    cmd.extend(["-run", "^Test(" + "|".join(sorted(set(names))) + ")$", *paths])
+    cmd.extend(["-run", "^Test(" + "|".join(sorted({name.split("/")[0] for name in names})) + ")$", *paths])
     attempt = folder / f"{mode}-{time.time_ns()}"
     attempt.mkdir()
     samples = attempt / "skip.json"
     if SKIP_TEST in tests:
         env["AEGO_SEQUENCE_REPORT"] = str(samples.resolve())
+    tape = attempt / "airlock.json"
+    if REPLAY_TEST in tests:
+        env["AEGO_STORY_TAPE"] = str(tape.resolve())
     log = attempt / "events.jsonl"
     start = time.monotonic()
     with log.open("wb") as out, (attempt / "stderr.txt").open("wb") as err:
@@ -288,7 +411,7 @@ def run_go(rows, revision, folder, mode):
     record = dict(revision=revision, mode=mode, exit=result.returncode,
                   command=shlex.join(cmd), cwd=cwd.relative_to(ROOT).as_posix(),
                   seconds=round(time.monotonic() - start, 3), log=evidence(folder, log),
-                  samples=[evidence(folder, samples)] if samples.is_file() else [])
+                  samples=[evidence(folder, p) for p in (samples, tape) if p.is_file()])
     manifest = attempt / "manifest.json"
     save(manifest, record)
     proof = [evidence(folder, manifest), record["log"], *record["samples"]]
@@ -302,16 +425,84 @@ def run_go(rows, revision, folder, mode):
             actual["reason"] = f"exit {result.returncode}, failed {failed}, skipped or missing {absent}"
         row.update(command_or_protocol=record["command"], actual=actual, evidence=proof, status=status)
     print(attempt, record["seconds"], "s")
-    return int(any(row["status"] != "PASS" for row in selected))
+    return int(bool(result.returncode) or any(row["status"] != "PASS" for row in selected))
+
+
+def run_replay(rows, revision, folder, target, export):
+    """Use the reference captured in this report and a clean, freshly prepared player."""
+    recorded = next((row for row in replay_rows(rows)
+                     if row["status"] == "PASS" and run_mode(row) == "headless"), None)
+    if not recorded:
+        raise ValueError("record the headless route first")
+    ref = folder / recorded["evidence"][-1]["path"]
+    directory = folder / f"replay-{target}-{time.time_ns()}"
+    directory.mkdir()
+    root = export.resolve()
+    source = load_json(root.parent / "source.json")
+    if not exact(source, revision):
+        raise ValueError("replay export belongs to another build")
+    selected = [r for r in replay_rows(rows) if not r["tests"] and
+                (r["platform"] in BROWSERS) == (target == "web")]
+    report = directory / "output"
+    report.mkdir()
+    export_info = root / "export.aetext"
+    declaration = export_info.read_text(encoding="utf-8")
+    if 'module="signal"' not in declaration or 'profile="release"' not in declaration:
+        raise ValueError("expected a Last Signal release export")
+    build = directory / ("story.wasm" if target == "web" else "story")
+    cmd = ["go", "build", "-trimpath", "-tags=aego_runtime", "-ldflags=-s -w", "-o", str(build), "./tools/storyreplay"]
+    env = os.environ.copy()
+    if target == "web":
+        env.update(GOOS="js", GOARCH="wasm")
+    try:
+        subprocess.run(cmd, cwd=ROOT, check=True, env=env)
+        if target == "web":
+            run = ["node", "tools/websmoke/story-replay.mjs", str(root), str(build), str(ref), str(report)]
+            subprocess.run(run, cwd=ROOT, check=True)
+        else:
+            run = [str(build), "-data", str(root / "data"), "-trace", str(ref)]
+            with (directory / "native.jsonl").open("w", encoding="utf-8") as native:
+                subprocess.run(run, cwd=ROOT, check=True, stdout=native)
+            for line in (directory / "native.jsonl").read_text(encoding="utf-8").splitlines():
+                sample = json.loads(line)
+                if sample["Language"] not in ("ru", "en") or sample["FPS"] not in (30, 60, 144):
+                    raise ValueError("unexpected native replay")
+                audio = "audio" if sample["Audio"] else "silent"
+                path = report / f"linux-amd64-gl33-{sample['Language']}-{sample['FPS']}-{audio}.json"
+                if path.exists():
+                    raise ValueError("repeated native replay")
+                save(path, sample)
+        binary = evidence(directory, build)
+    finally:
+        build.unlink(missing_ok=True)
+    if len(list(report.glob("*.json"))) != len(selected):
+        raise ValueError("incomplete playback matrix")
+    command = shlex.join(cmd) + " && " + shlex.join(run)
+    manifest = directory / "player.json"
+    save(manifest, dict(**revision, command=command, binary=binary,
+                        export=evidence(root, export_info), data=evidence(root, root / "data/manifest.aetext")))
+    for row in selected:
+        sample_id = "-".join([row["platform"], row["renderer"], row["variant"].removeprefix("replay-")])
+        metrics = report / (sample_id + ".json")
+        observation = load_json(metrics)
+        check_replay(row, observation, load_json(ref))
+        actual = replay_summary(row, observation)
+        proof = directory / (sample_id + ".json")
+        artifacts = [evidence(folder, item) for item in (metrics, ref, manifest)]
+        save(proof, dict(**revision, key=key(row), command_or_protocol=command, actual=actual, artifacts=artifacts))
+        row.update(status="PASS", command_or_protocol=command, actual=actual,
+                   evidence=[evidence(folder, proof), *artifacts])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["plan", "go", "record", "verify"])
+    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "export"])
     parser.add_argument("--dir", type=Path)
     parser.add_argument("--mode", choices=sorted(TAGS))
     parser.add_argument("--proof", type=Path, action="append")
     parser.add_argument("--partial", action="store_true")
+    parser.add_argument("--target", choices=("host", "web"))
+    parser.add_argument("--cli", type=Path, default=ROOT / ".cache/bin/aego")
     args = parser.parse_args()
     revision = identity()
     folder = (args.dir or ROOT / ".cache/stage15" / revision["source_sha"][:12]).resolve()
@@ -331,6 +522,22 @@ def main():
         if not args.mode:
             parser.error("go needs --mode")
         code = run_go(rows, revision, folder, args.mode)
+    if args.action in ("export", "replay"):
+        if not args.target:
+            parser.error("choose --target host or web")
+        parent = folder / "last-signal" / args.target
+        root = parent / "release"
+        if args.action == "export":
+            if parent.exists():
+                parser.error(f"export directory already exists: {parent}")
+            parent.mkdir(parents=True)
+            subprocess.run([str(args.cli.resolve()), "export", "examples/last-signal", "--target", args.target,
+                            "--engine", str(ROOT), "--release", "--out", str(root)], cwd=ROOT, check=True)
+            if identity() != revision:
+                parser.error("checkout changed during export")
+            save(parent / "source.json", revision)
+        else:
+            run_replay(rows, revision, folder, args.target, root)
     if args.action == "record":
         if not args.proof:
             parser.error("record needs --proof")
@@ -367,5 +574,5 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (OSError, TypeError, KeyError, ValueError) as exc:
+    except (OSError, TypeError, KeyError, IndexError, ValueError, subprocess.CalledProcessError) as exc:
         sys.exit(f"acceptance error: {exc}")

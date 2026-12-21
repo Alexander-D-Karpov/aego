@@ -125,6 +125,25 @@ Build the site and run `make story-try`. For an existing build follow [the brows
 
 Соберите сайт и выполните `make story-try`. Для готового сайта используйте [команды проверки в браузере](../tools/websmoke/README.md). На двух языках откройте страницы диалогов, монтажа, звука и видео. Семь уроков используют исходники «Последнего сигнала». У каждого своё воспроизведение и свои правки. Включите звук по кнопке. В уроке музыки включите второй слой до выбора тревоги. Измените привязку перехода, чтобы вернуться к дежурству. Заблокируйте звук и проверьте повторное включение. Распакуйте исходный и изменённый архивы в разные каталоги. Сравните сцену и изменённые ресурсы. Если скачать только сцену, понадобятся остальные файлы проекта. Проверьте PNG и обе записи с интерфейсом и без него.
 
+## E10. Replaying a call / Повтор разговора
+
+Run the plan and headless checks below first. Build the CLI from this checkout. The reference comes from ordinary pointer presses. The test compares their command track with `tests/storyreplay/testdata/airlock.aeinput`. A streaming wait may add render frames. The nine applied actions, their order, ticks and ten state hashes must match. The muted run disables speech and mutes the master bus. It still requires rendered blocks with zero peak.
+
+Сначала создайте план и выполните headless-проверки ниже. Соберите CLI из этой же ревизии. Тест сопоставляет команды от нажатий указателя с записью `tests/storyreplay/testdata/airlock.aeinput`. Ожидание загрузки может добавить кадры отрисовки. Для девяти действий должны совпасть порядок и тики, для десяти контрольных точек — хеши состояния. В тихом режиме выключены речь и общая шина. Микшер должен обработать блоки с нулевым пиком.
+
+```sh
+make cli
+for target in host web
+do
+  python3 -B tools/ci/story_acceptance.py export --target "$target" || break
+  python3 -B tools/ci/story_acceptance.py replay --target "$target" || break
+done
+```
+
+The probes use the exported data with a separate `aego_runtime` build of the player. They step the engine at 30, 60 and 144 simulated frames per second. Record wall-clock performance, physical devices and the unmodified release launcher separately. Web uses a running AudioContext, with browser output muted. Each browser process runs both rendering paths.
+
+Проверки открывают подготовленные данные экспорта в отдельной сборке плеера с тегом `aego_runtime`. Движок получает расчётные интервалы кадров для 30, 60 и 144 FPS. Фактическую скорость, физические устройства и штатный запуск релизной сборки проверяйте отдельно. Браузер использует работающий AudioContext с отключённым выводом на динамики. Оба рендерера проверяются в одном процессе браузера.
+
 ## J10. Evidence for one tree / Подтверждение одного дерева
 
 Run on a clean checkout containing the integrated UI baseline. Keep evidence outside tracked directories. Use one writer per report. The default folder is `.cache/stage15/<12-digit-revision>/` under this checkout. Pass the same absolute `--dir` to every command to store it elsewhere. A rerun creates another attempt and preserves logs. Each successful collection replaces only the selected rows. Validation requires a full clone with the baseline in its history.

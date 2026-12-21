@@ -189,6 +189,7 @@ func (p *Player) build(mods []module.Module) error {
 		Height:            g.Window.Height,
 		Headless:          p.cfg.Headless,
 		HeadlessFrameTime: p.cfg.FrameTime,
+		FixedFrameTime:    p.cfg.FrameTime,
 		Hidden:            p.cfg.Hidden,
 		Debug:             p.cfg.Debug,
 		AppID:             g.Module,
@@ -500,6 +501,11 @@ func (p *Player) LoadScene(id ids.AssetID) error {
 	return p.attach()
 }
 
+// Step advances a single frame with the same driver used by Run. The caller owns Close.
+func (p *Player) Step() bool {
+	return p.Engine.Step(driver{p: p})
+}
+
 func (p *Player) Run() (err error) {
 	defer p.Close()
 	defer func() {
@@ -514,16 +520,15 @@ func (p *Player) Run() (err error) {
 		}
 	}()
 	defer p.watchInterrupt()()
-	d := driver{p: p}
 	if p.cfg.Frames > 0 {
 		for i := 0; i < p.cfg.Frames; i++ {
-			if !p.Engine.Step(d) {
+			if !p.Step() {
 				break
 			}
 		}
 		return p.Engine.Err()
 	}
-	return p.Engine.Run(d)
+	return p.Engine.Run(driver{p: p})
 }
 
 func (p *Player) writeTrace() {
