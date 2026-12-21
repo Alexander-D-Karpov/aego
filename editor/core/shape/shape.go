@@ -33,15 +33,16 @@ type OverlayCtx struct {
 	Scene *scene.Scene
 	World *engine.World
 	// PresentationWorld owns the runner that produced this view.
-	PresentationWorld *engine.World
-	Debug             *debug.Draw
-	View              view.View
-	Mode3D            bool
-	Game              bool
-	Window            mathx.Vec2
-	Px                float32
-	Aspect            float32
-	Color             mathx.Color
+	PresentationWorld   *engine.World
+	Debug               *debug.Draw
+	View                view.View
+	Mode3D              bool
+	Game                bool
+	ViewLabel, ViewIcon string
+	Window              mathx.Vec2
+	Px                  float32
+	Aspect              float32
+	Color               mathx.Color
 }
 
 type Overlay func(*OverlayCtx)

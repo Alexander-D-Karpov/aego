@@ -36,6 +36,7 @@ type Recording interface {
 
 type Panel struct {
 	Recording     Recording
+	labels        []viewLabel
 	capture       *rt.Target
 	controls      mathx.Rect
 	probe         context.GameProbe
@@ -144,6 +145,7 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 
 	p.previewScene = nil
 	if p.play.State() == play.Stopped {
+		p.labels = nil
 		if p.capture != nil {
 			p.pool.Release(p.capture)
 			p.capture = nil
@@ -161,6 +163,11 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		}
 		ui.TextIn(r, i18n.Tr("editor.gameview.press_play", "Press Play (Ctrl+P)"), th.TextDim, core.AlignCenter)
 		return
+	}
+	if !p.vp.Bare && p.hasCamera && p.vp.Overlay.On(CommandOverlays) {
+		for _, label := range p.labels {
+			label.draw(ui, r)
+		}
 	}
 	id := ui.ID("view")
 	origin := mathx.Vec2{X: r.X, Y: r.Y}
@@ -342,7 +349,9 @@ func (p *Panel) render() {
 	p.lastTick = p.play.Ticks()
 	if p.play.State() != play.Stopped && p.hasCamera {
 		if p.vp.Overlay.On(CommandOverlays) {
-			Overlays(p.vp, p.play)
+			p.labels = drawOverlays(p.vp, p.play, p.labels[:0])
+		} else {
+			p.labels = nil
 		}
 		return
 	}
@@ -371,9 +380,13 @@ func (p *Panel) releasePreview() {
 }
 
 func Overlays(vp *services.Viewport, pc *play.Controller) {
+	drawOverlays(vp, pc, nil)
+}
+
+func drawOverlays(vp *services.Viewport, pc *play.Controller, labels []viewLabel) []viewLabel {
 	s := pc.Scene()
 	if s == nil || vp == nil || vp.Shapes == nil || vp.Renderer == nil {
-		return
+		return nil
 	}
 	col := viewportText
 	if vp.UI != nil {
@@ -393,9 +406,45 @@ func Overlays(vp *services.Viewport, pc *play.Controller) {
 		oc.Debug.Space(debug.Overlay)
 		oc.View = *fv
 		oc.Px = fv.ScreenToWorld(mathx.Vec2{X: 1}).Sub(fv.ScreenToWorld(mathx.Vec2{})).Len()
+		oc.ViewLabel, oc.ViewIcon = "", ""
 		set.Overlays(&oc)
+		if oc.ViewLabel != "" && v.Viewport.W > 0 && v.Viewport.H > 0 {
+			labels = append(labels, viewLabel{v.Viewport, oc.ViewLabel, oc.ViewIcon})
+		}
 		f.End()
 	}
+	return labels
+}
+
+type viewLabel struct {
+	viewport   mathx.Rect
+	text, icon string
+}
+
+func (l viewLabel) draw(ui *core.Context, r mathx.Rect) {
+	th := &ui.Theme
+	h := th.RowHeight
+	box := l.viewport
+	box.X = r.X + box.X/ui.Scale()
+	box.Y = r.Y + box.Y/ui.Scale()
+	box.W /= ui.Scale()
+	box.H /= ui.Scale()
+	if box.W < 80 || box.H < 3*h {
+		return
+	}
+	box.X += 6
+	box.Y += th.BarHeight + 12
+	box.W = min(box.W-12, ui.TextSize(l.text).X+32+2*th.Padding)
+	box.H = h
+	bg := th.PanelAlt
+	bg.A = 0.90
+	ui.PushClip(r)
+	ui.Rect(box, bg)
+	widgets.IconIn(ui, mathx.Rect{X: box.X + 3, Y: box.Y, W: 20, H: h}, l.icon, th.Text)
+	box.X += 23
+	box.W -= 23
+	ui.TextIn(box, widgets.Elide(ui, l.text, box.W-2*th.Padding), th.Text, core.AlignLeft)
+	ui.PopClip()
 }
 
 // viewportText labels overlays when no UI is attached; a theme gives the same colour (D345).

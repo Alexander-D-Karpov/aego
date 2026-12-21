@@ -33,26 +33,31 @@ func TestFilmShotKeepsLiveCameraAndOutput(t *testing.T) {
 	add := func(h scene.NodeHandle, k float32) {
 		list = append(list, cinematic.Shot{Node: h, Virtual: true, Active: cinematic.On, Weight: k})
 	}
-	check := func(x float32) {
+	check := func(x float32, want scene.NodeHandle) {
 		t.Helper()
 		first := frame(svc, main)
+		if owner, film := svc.FrameOwner(main); owner != want || film != (want != game) {
+			t.Fatalf("owner=%v sequence=%t, want %v", owner, film, want)
+		}
 		if first.Camera.Position.X != x || svc.Active("") != game || svc.Adjust(main, baseView()).Camera != first.Camera {
 			t.Fatal("shot", x, first.Camera, svc.Active(""))
 		}
 	}
-	check(1)
+	check(1, game)
 	add(a, .5)
-	check(3)
+	check(3, a)
 	add(b, 1)
 	add(other, 1)
-	check(9)
+	check(9, b)
 	list = list[1:]
-	check(9)
+	check(9, b)
 	sc.SetPosition(game, mathx.V2(-2, 0))
 	sc.Destroy(b)
 	sc.Flush()
 	sc.UpdateTransforms()
-	check(-2)
+	check(-2, game)
+	list = shotList{{Node: main, X: cinematic.Blend{Coverage: 1, Offset: 42}}}
+	check(42, main)
 	list = nil
-	check(-2)
+	check(-2, game)
 }

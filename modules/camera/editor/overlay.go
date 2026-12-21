@@ -3,6 +3,7 @@ package editor
 import (
 	"aego/core/mathx"
 	"aego/editor/core/shape"
+	"aego/engine/i18n"
 	"aego/modules/camera"
 	"aego/render/debug"
 	"aego/scene"
@@ -43,6 +44,20 @@ func (p *plugin) gameOverlay(c *shape.OverlayCtx) {
 	s := camera.Of(c.World)
 	if s == nil {
 		return
+	}
+	if c.Game {
+		output := c.Scene.Handle(c.View.ID.Node)
+		if owner, film := s.FrameOwner(output); c.Scene.IsAlive(owner) {
+			c.ViewIcon = "comp.camera2d"
+			c.ViewLabel = c.Scene.Name(owner)
+			if owner != output {
+				c.ViewLabel = c.Scene.Name(output) + " ← " + c.ViewLabel
+			}
+			if film {
+				c.ViewIcon = "file.sequence"
+				c.ViewLabel = i18n.Tr("i18n.camera.shot", "Sequence · {name}", i18n.Str("name", c.ViewLabel))
+			}
+		}
 	}
 	s.Outputs(func(o camera.OutputInfo) {
 		if !o.HasView || o.Active.IsZero() {

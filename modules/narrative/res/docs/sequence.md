@@ -98,3 +98,5 @@ In a browser, enable game audio first or clear **Sound**. Open the recording pan
 In Play, open Profiler → Story and video. At a question, check which player owns the line and how many answers are available. Compare the current node, step and voice language before and after handing control to another player. Changing the text language keeps the current take until it ends or you restart it.
 
 For a sequence, check the next wait and the last command group. A receipt means the action was applied. The search covers up to 256 markers in each direction and flags a partial result. Reading the panel never advances playback. If a movie falls behind, compare its decode time, skipped frames and audio drift. In the audio section, check the next music section and the peak level on its bus. During desktop capture, Game recording shows frame readback and JPEG encoding times separately.
+
+In Game View, turn on Overlays and Camera Frames. The camera icon identifies the live output and its virtual camera. The sequence icon names the last contributing shot, including during a blend. These labels stay out of gameplay recordings.

@@ -296,10 +296,7 @@ func (s *Service) blendK(o *output) float32 {
 }
 
 func (s *Service) Adjust(node scene.NodeHandle, v view.View) view.View {
-	name := ""
-	if b, ok := scene.Get[CameraBrain2D](s.scene, node); ok {
-		name = b.Output
-	}
+	name := s.outputName(node)
 	o := s.find(name)
 	if o == nil {
 		return s.shot(node, name, v)
@@ -337,6 +334,40 @@ func (s *Service) Adjust(node scene.NodeHandle, v view.View) view.View {
 	return s.shot(node, name, v)
 }
 
+func (s *Service) outputName(node scene.NodeHandle) string {
+	if b, ok := scene.Get[CameraBrain2D](s.scene, node); ok {
+		return b.Output
+	}
+	return ""
+}
+
+func (s *Service) contributes(b cinematic.Shot, node scene.NodeHandle, output string) bool {
+	if !b.Virtual {
+		return b.Node == node
+	}
+	return b.Active == cinematic.On && b.Weight > 0 && s.usable(b.Node, output)
+}
+
+// FrameOwner identifies the last layer contributing to a view without advancing gameplay selection.
+func (s *Service) FrameOwner(node scene.NodeHandle) (owner scene.NodeHandle, sequence bool) {
+	if !s.scene.IsAlive(node) {
+		return
+	}
+	name := s.outputName(node)
+	if layer, ok := engine.ServiceOf[cinematic.Layer](s.world, cinematic.ServiceID); ok {
+		shots := layer.Shots()
+		for i := len(shots) - 1; i >= 0; i-- {
+			if b := shots[i]; s.contributes(b, node, name) {
+				return b.Node, true
+			}
+		}
+	}
+	if h := s.Active(name); s.scene.IsAlive(h) {
+		return h, false
+	}
+	return node, false
+}
+
 // A sequence is sampled after gameplay selection. It never changes a forced camera or an in-flight blend.
 func (s *Service) shot(node scene.NodeHandle, name string, v view.View) view.View {
 	layer, ok := engine.ServiceOf[cinematic.Layer](s.world, cinematic.ServiceID)
@@ -345,14 +376,14 @@ func (s *Service) shot(node scene.NodeHandle, name string, v view.View) view.Vie
 	}
 	p := poseOf(v.Camera)
 	for _, b := range layer.Shots() {
+		if !s.contributes(b, node, name) {
+			continue
+		}
 		if b.Virtual {
-			if b.Active != cinematic.On || b.Weight <= 0 || !s.usable(b.Node, name) {
-				continue
-			}
 			target := s.vcPose(b.Node, scene.NodeHandle{}, v)
 			target.Position, target.Rotation, target.Zoom = b.Apply(target.Position, target.Rotation, target.Zoom)
 			p = lerpPose(p, target, b.Weight)
-		} else if b.Node == node {
+		} else {
 			p.Position, p.Rotation, p.Zoom = b.Apply(p.Position, p.Rotation, p.Zoom)
 		}
 	}
