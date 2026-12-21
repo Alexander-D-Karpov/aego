@@ -200,6 +200,18 @@ class StoryValidation(unittest.TestCase):
         directory = self.folder / row["platform"]
         path = directory / "execution.json"
         data = path.read_text()
+        movie = directory / "clock.mkv"
+        saved = movie.read_bytes()
+        movie.unlink()
+        source = self.folder / "linux-amd64"
+        source.mkdir()
+        local = source / "clock.mkv"
+        local.write_bytes(b"different recording")
+        with self.assertRaisesRegex(ValueError, "incomplete recording"):
+            gate.collect_platform(self.rows.values(), self.revision, self.folder, directory)
+        local.write_bytes(saved)
+        gate.story_platform.validate(self.revision, directory, row["platform"], local)
+        movie.write_bytes(saved)
         for wrong in (data.replace("windows-amd64", "linux-amd64"), data.replace("SDL3.txt", "missing"),
                       data.replace("144000", "143999"), data.replace(self.revision["tree_id"], "0"*40)):
             path.write_text(wrong)

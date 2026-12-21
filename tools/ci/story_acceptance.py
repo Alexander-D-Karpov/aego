@@ -637,11 +637,15 @@ def collect_platform(rows, revision, folder, source):
     platform = load_json(source / "execution.json")["Target"]
     if platform not in TARGETS:
         raise ValueError("invalid target")
-    story_platform.validate(revision, source, platform)
+    recording = source / "clock.mkv"
+    if not recording.exists():
+        # CI retains the digest of the reopened native file. Decode only a byte-identical local copy.
+        recording = folder / "linux-amd64" / "clock.mkv"
+    story_platform.validate(revision, source, platform, recording)
     directory = folder / f"native-{platform}-{time.time_ns()}"
     directory.mkdir()
     for name in story_platform.FILES:
-        shutil.copyfile(source / name, directory / name)
+        shutil.copyfile(recording if name == "clock.mkv" else source / name, directory / name)
     decoder = ROOT / "tools/mediaprobe/verify_capture.py"
     decoded = json.loads(subprocess.check_output([sys.executable, "-B", decoder, directory / "clock.mkv"], timeout=120))
     command = "tools/ci/github-cli-smoke.sh + tools/mediaprobe/verify_capture.py " + platform

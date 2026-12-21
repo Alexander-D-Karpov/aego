@@ -163,13 +163,14 @@ Every GitHub Native job exports Last Signal in release mode to a temporary folde
 Каждое задание GitHub Native экспортирует «Последний сигнал» в режиме release во временную папку вне репозитория. Сначала запускается поставляемый файл с новым домашним каталогом. Затем плеер проходит маршрут открытия шлюза на обоих языках из пакета. Проверьте шлюз, единственную награду, три части музыки, субтитры и декодированный PCM. Плеер записывает десять секунд в Matroska и после повторного открытия проверяет двенадцать переходов по времени. Исполнение идёт без окна с декодированием на CPU. Для чтения текстур GL, динамиков и физических устройств есть отдельные проверки.
 
 ```sh
-python3 -B tools/ci/story_platform.py .cache/bin/aego .cache/media-native
-python3 -B tools/ci/story_acceptance.py platform --proof .cache/media-native
+report=".cache/stage15/$(git rev-parse HEAD | cut -c1-12)"
+python3 -B tools/ci/story_platform.py .cache/bin/aego "$report/linux-amd64"
+python3 -B tools/ci/story_acceptance.py platform --proof "$report/linux-amd64"
 ```
 
-Run the second command on the machine with FFmpeg and FFprobe after J10 planning. Replace the proof path with the extracted `story` folder from the corresponding `native-logs-*` artifact. Keep each operating system and architecture separate. The importer checks the revision, platform, archive, notices and playback metrics and decodes the actual file. It rejects mismatched log directories.
+Run the second command on the machine with FFmpeg and FFprobe after J10 planning. Replace the proof path with the extracted `story` folder from the corresponding `native-logs-*` artifact. Keep each operating system and architecture separate. CI stores only logs and the digest of the reopened recording. The importer checks the revision, platform, archive, notices and playback metrics. It runs FFmpeg on the local recording only if its SHA-256 matches the native file. A mismatch stops verification.
 
-После создания плана J10 выполните вторую команду на машине с FFmpeg и FFprobe. Укажите папку `story` из соответствующего архива `native-logs-*`. Разделяйте результаты по системе и архитектуре. Импорт проверит ревизию, платформу, пакет, лицензии и измерения плеера, декодирует сам файл и отклонит несовпадающие журналы.
+После создания плана J10 выполните вторую команду на машине с FFmpeg и FFprobe. Укажите папку `story` из соответствующего архива `native-logs-*`. Разделяйте результаты по системе и архитектуре. CI сохраняет только журналы и хеш повторно открытой записи. Импорт проверяет ревизию, платформу, пакет, лицензии и измерения плеера. FFmpeg декодирует локальную запись только при совпадении SHA-256 с файлом целевой системы. При расхождении проверка завершается ошибкой.
 
 ## C10, H07, H10 and J07. Audio and video recovery / Восстановление звука и видео
 

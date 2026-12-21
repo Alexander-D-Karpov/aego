@@ -25,14 +25,14 @@ def checksum(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
-def validate(revision, directory, platform):
+def validate(revision, directory, platform, recording=None):
     data = json.loads((directory / FILES[0]).read_bytes())
     movie = data["Recording"]
     target = movie["OS"] + "-" + movie["Arch"]
     check(target == platform == data["Target"] and revision == data["Revision"], "different target or revision")
     check(movie["Renderer"] == "CPU" and movie["Uploads"] == 0 and movie["Draws"] == 0
           and movie["Instances"] == 0 and movie["Go"].startswith("go1."), "incorrect backend")
-    check(movie["SHA256"] == checksum(directory / FILES[3]) and movie["Seeks"] == 12
+    check(movie["SHA256"] == checksum(recording or directory / FILES[3]) and movie["Seeks"] == 12
           and movie["Frames"] == 300 and movie["Samples"] == 480000 and movie["Pulses"] == [48000,240000,432000]
           and movie["DurationNS"] == 10**10 and movie["LastPTS"] == 9966666667, "incomplete recording")
     check(data["LauncherExit"] == 0 and data["OutsideCheckout"] is True, "standalone launch")
@@ -69,7 +69,7 @@ def paths(platform):
     return ("last-signal.exe" if platform.startswith("windows-") else "last-signal"), "data/manifest.aetext"
 
 
-def run(cli, folder):
+def run(cli, folder, *, logs_only=False):
     def output(*args):
         return subprocess.check_output(args, cwd=ROOT, text=True).strip()
 
@@ -100,10 +100,12 @@ def run(cli, folder):
         data = json.loads(subprocess.check_output([probe, "-portable", "-data", (game / index).parent, "-movie", clip],
                                                   cwd=root, env=env, timeout=180))
         data.update(Files=files, LauncherExit=launch.returncode, OutsideCheckout=True, Revision=revision, Target=target)
-        for src in (game / FILES[1], game / index, clip):
+        for src in (game / FILES[1], game / index):
             shutil.copyfile(src, folder / src.name)
+        if not logs_only:
+            shutil.copyfile(clip, folder / clip.name)
         (folder / FILES[0]).write_text(json.dumps(data, sort_keys=True, indent=2), encoding="utf-8")
-    validate(revision, folder, target)
+        validate(revision, folder, target, clip)
     print(target, revision["source_sha"], "headless export, EN/RU archives and CPU recording passed", flush=True)
 
 
@@ -111,5 +113,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cli", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--logs-only", action="store_true", help="leave the generated media out of CI artifacts")
     args = parser.parse_args()
-    run(args.cli.resolve(), args.output.resolve())
+    run(args.cli.resolve(), args.output.resolve(), logs_only=args.logs_only)
