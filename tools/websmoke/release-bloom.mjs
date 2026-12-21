@@ -19,13 +19,36 @@ function menuRecording(route) {
 }
 
 const viewport = { width: 1280, height: 720 };
-const menu = [226, 66, 1054, 654];
+// Locate the opaque Pause dialog in the baseline. The dimmed world outside it still receives Bloom.
+function pauseBounds({data, width, height}) {
+    const border = 0xcb8c4bff;
+    const x = width >> 1, y = height >> 1;
+    const pixel = (x, y) => data.readUInt32BE(4 * (y * width + x));
+    let left = 0, top = 0, right = width - 1, bottom = height - 1;
+    while (left < x && pixel(left, y) !== border) left++;
+    while (right > x && pixel(right, y) !== border) right--;
+    while (top < y && pixel(x, top) !== border) top++;
+    while (bottom > y && pixel(x, bottom) !== border) bottom--;
+    // Foundry uses a 340 × 206 dialog on a 960 × 540 design surface.
+    assert(Math.abs(right - left + 1 - 340 * width / 960) <= 1, "unexpected Pause width");
+    assert(Math.abs(bottom - top + 1 - 206 * height / 540) <= 1, "unexpected Pause height");
+    for (let i = left; i <= right; i++) {
+        assert.equal(pixel(i, top), border, "missing top border");
+        assert.equal(pixel(i, bottom), border, "missing bottom border");
+    }
+    for (let j = top; j <= bottom; j++) {
+        assert.equal(pixel(left, j), border, "missing left border");
+        assert.equal(pixel(right, j), border, "missing right border");
+    }
+    return [left, top, right + 1, bottom + 1];
+}
 // The native production replay projects the visible sprite into this conservative box at tick 75.
 const lantern = [666, 446, 678, 479];
 const haloRing = [659, 441, 685, 484];
 const inside = (rect, x, y) => x >= rect[0] && x < rect[2] && y >= rect[1] && y < rect[3];
 
 function compareScreens(on, off) {
+    const menu = pauseBounds(off.menu);
     let halo = 0, covered = 0;
     for (let y = 0; y < viewport.height; y++) {
         for (let x = 0; x < viewport.width; x++) {

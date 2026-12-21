@@ -211,9 +211,18 @@ try {
                         document.getElementById("fullscreen").style.display = "none";
                         document.getElementById("mute").style.display = "none";
                     });
+                    let previous = 0;
                     for (const frame of [400, 1039, 1216, 1840]) {
                         console.log(`${name} ${mode}: replay to ${frame}`);
+                        // Check progress in bounded windows even on software renderers. Capture only the reference frames.
+                        for (let next = previous + 240; next < frame - 1; next += 240) {
+                            await advance(page, next);
+                            const progress = await stats(page);
+                            if (progress.frames !== next || progress.ticks !== next - 1) throw new Error(`unexpected replay clock at ${next}`);
+                            console.log(`${name} ${mode}: frame ${next}, tick ${progress.ticks}`);
+                        }
                         await advance(page, frame);
+                        previous = frame;
                         const c = await capture(page, `${name}-${mode}-${String(frame).padStart(4, "0")}.png`);
                         if (c.stats.frames !== frame || c.stats.ticks !== frame - 1) throw new Error(`unexpected replay clock at ${frame}`);
                         const checkpoint = c.stats.checkpoint;
