@@ -1,7 +1,6 @@
 package text
 
 import (
-	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -17,16 +16,9 @@ func TestMonoAtlasGrid(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		var fj fontFileJSON
-		if err := json.Unmarshal(data, &fj); err != nil {
-			t.Fatalf("%s: %v", p, err)
-		}
-		f := NewFont(fj.Size, fj.Scale, fj.LineHeight, fj.Ascent)
-		for _, g := range fj.Glyphs {
-			f.SetGlyph(rune(g.C), FontGlyph{Advance: g.Advance})
-		}
-		for _, k := range fj.Kerning {
-			f.SetKern(rune(k.A), rune(k.B), k.K)
+		f, err := BakedMetrics(data)
+		if err != nil {
+			t.Fatal(err)
 		}
 		adv := f.Advance('0')
 		for r := rune(0x20); r <= 0x7E; r++ {

@@ -87,3 +87,21 @@ func TestFontSetClosest(t *testing.T) {
 		t.Fatal("nearest size expected")
 	}
 }
+
+func TestBakedKerningRows(t *testing.T) {
+	const prefix = `{"glyphs":[{"c":65,"advance":8},{"c":86,"advance":8},{"c":1071,"advance":8}],"kerning":`
+	for _, pairs := range []string{
+		`[{"a":65,"b":86,"k":-1.5},{"a":65,"b":1071,"k":-1.5},{"a":86,"b":65,"k":0.5}]`,
+		`[{"a":65,"right":"VЯ","k":-1.5},{"a":86,"right":"A","k":0.5}]`,
+	} {
+		f, err := BakedMetrics([]byte(prefix + pairs + "}"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for text, want := range map[string]float32{"AV": 14.5, "AЯ": 14.5, "VA": 16.5, "ЯA": 16, "VЯ": 16, "AVAЯ": 29.5} {
+			if got := f.Measure(text).X; got != want {
+				t.Errorf("%s: got %g, want %g", text, got, want)
+			}
+		}
+	}
+}

@@ -49,9 +49,9 @@ type debugFontJSON struct {
 }
 
 type kernJSON struct {
-	A int32   `json:"a"`
-	B int32   `json:"b"`
-	K float32 `json:"k"`
+	A     int32   `json:"a"`
+	Right string  `json:"right"`
+	K     float32 `json:"k"`
 }
 
 type uiFontJSON struct {
@@ -337,10 +337,22 @@ func bakeUI(fnt *opentype.Font, out, name string, size, scale int, charset []run
 	for i, r := range present {
 		index[i], _ = fnt.GlyphIndex(&buf, r)
 	}
+	pairs := 0
 	for i, a := range present {
+		// Keep the first occurrence of each adjustment in glyph order.
+		rowStart := len(meta.Kerning)
 		for j, b := range present {
 			if k, err := fnt.Kern(&buf, index[i], index[j], ppem, font.HintingFull); err == nil && k != 0 {
-				meta.Kerning = append(meta.Kerning, kernJSON{A: int32(a), B: int32(b), K: float32(k) / 64 / s})
+				pairs++
+				offset := float32(k) / 64 / s
+				n := rowStart
+				for n < len(meta.Kerning) && meta.Kerning[n].K != offset {
+					n++
+				}
+				if n == len(meta.Kerning) {
+					meta.Kerning = append(meta.Kerning, kernJSON{A: int32(a), K: offset})
+				}
+				meta.Kerning[n].Right += string(b)
 			}
 		}
 	}
@@ -356,7 +368,7 @@ func bakeUI(fnt *opentype.Font, out, name string, size, scale int, charset []run
 	if err := os.WriteFile(base+".json", append(blob, '\n'), 0o644); err != nil {
 		return err
 	}
-	fmt.Printf("wrote %s (%dx%d, %d glyphs, %d kerning pairs)\n", base, w, h, len(meta.Glyphs), len(meta.Kerning))
+	fmt.Printf("wrote %s (%dx%d, %d glyphs, %d kerning pairs)\n", base, w, h, len(meta.Glyphs), pairs)
 	return nil
 }
 

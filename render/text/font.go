@@ -242,9 +242,10 @@ type fontGlyphJSON struct {
 }
 
 type kernJSON struct {
-	A int32   `json:"a"`
-	B int32   `json:"b"`
-	K float32 `json:"k"`
+	A     int32   `json:"a"`
+	B     int32   `json:"b"`
+	Right string  `json:"right"`
+	K     float32 `json:"k"`
 }
 
 type fontFileJSON struct {
@@ -308,7 +309,13 @@ func (fj *fontFileJSON) prepare(whole texture.Region) *Font {
 		f.SetGlyph(rune(g.C), fg)
 	}
 	for _, k := range fj.Kerning {
-		f.SetKern(rune(k.A), rune(k.B), k.K)
+		if k.Right == "" {
+			f.SetKern(rune(k.A), rune(k.B), k.K)
+			continue
+		}
+		for _, b := range k.Right {
+			f.SetKern(rune(k.A), b, k.K)
+		}
 	}
 	if fj.White.W > 0 && fj.White.H > 0 {
 		f.White = whole.Sub(fj.White.X, fj.White.Y, fj.White.W, fj.White.H)
