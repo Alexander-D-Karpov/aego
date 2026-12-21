@@ -57,9 +57,10 @@ type finalizer struct {
 }
 
 type DocSource struct {
-	Owner string
-	FS    fs.FS
-	Dir   string
+	Owner      string
+	FS         fs.FS
+	Dir        string
+	TrySection func(entry string) *aetext.Node `json:"-"`
 }
 
 // MessageSource is a module's translation catalogs, <lang>.aetext files in the root of FS, keys under i18n.<owner>. (D348).
@@ -232,11 +233,16 @@ func (r *Registry) Icons(fsys fs.FS, prefix string) {
 }
 
 func (r *Registry) Docs(fsys fs.FS) {
+	r.DocsWithTrySection(fsys, nil)
+}
+
+// DocsWithTrySection supplies module settings for downloadable examples without linking the site generator to the runtime.
+func (r *Registry) DocsWithTrySection(fsys fs.FS, section func(entry string) *aetext.Node) {
 	if fsys == nil {
 		r.fail("docs source is nil")
 		return
 	}
-	r.docs = append(r.docs, DocSource{Owner: r.Owner(), FS: fsys, Dir: r.docsDir()})
+	r.docs = append(r.docs, DocSource{Owner: r.Owner(), FS: fsys, Dir: r.docsDir(), TrySection: section})
 }
 
 // Messages registers the translation catalogs of the current module (D348).

@@ -12,7 +12,7 @@ import (
 	"unicode/utf8"
 
 	"aego/asset"
-	"aego/modules/audio"
+	"aego/format/aetext"
 	"aego/project"
 	"aego/project/remoteexample"
 )
@@ -105,10 +105,21 @@ func (b *builder) writeTryExamples() error {
 			}
 			p := project.Project{Name: e.Title, Module: "game", MainScene: meta.ID,
 				Window: project.WindowSettings{Width: 960, Height: 540, Title: e.Title}}
-			if e.Demo != nil && (e.Demo.ComponentID == audio.NameZone || e.Demo.ComponentID == audio.NameSource) {
-				p.Extra = append(p.Extra, audio.ExampleMixer())
-			}
 			files[project.FileName] = p.Encode()
+		}
+		if len(s.ProjectSection) != 0 {
+			section, err := aetext.Parse(s.ProjectSection, "Try project section")
+			if err != nil {
+				return fmt.Errorf("%s: %w", identity, err)
+			}
+			doc, err := aetext.Parse(files[project.FileName], project.FileName)
+			if err != nil {
+				return fmt.Errorf("%s: %w", identity, err)
+			}
+			if doc.Block(section.Head, "") == nil {
+				doc.Blocks = append(doc.Blocks, section)
+				files[project.FileName] = aetext.Write(doc)
+			}
 		}
 		// Archive provenance does not grant a license that the source checkout did not contain.
 		revision := b.opt.Commit

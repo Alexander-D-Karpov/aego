@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -15,6 +16,7 @@ import (
 	"testing"
 
 	"aego/asset"
+	"aego/format/aetext"
 	"aego/project"
 	"aego/project/remoteexample"
 )
@@ -321,6 +323,41 @@ func TestRealExportHasCompleteSourcePackageForEveryPublicComponent(t *testing.T)
 	files, err := filepath.Glob(filepath.Join(dir, "examples", "*", "manifest.json"))
 	if err != nil || len(files) < count {
 		t.Fatalf("source packages=%d public components=%d err=%v", len(files), count, err)
+	}
+	for _, component := range []string{"audio.AudioSource2D", "audio.AudioZone2D"} {
+		t.Run(component, func(t *testing.T) {
+			archives, err := filepath.Glob(filepath.Join(dir, "examples", strings.ToLower(component)+".*", "project-*.zip"))
+			if err != nil || len(archives) != 1 {
+				t.Fatal("missing audio project", archives, err)
+			}
+			z, err := zip.OpenReader(archives[0])
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer z.Close()
+			data, err := fs.ReadFile(z, project.FileName)
+			if err != nil {
+				t.Fatal(err)
+			}
+			doc, err := aetext.Parse(data, project.FileName)
+			if err != nil {
+				t.Fatal(err)
+			}
+			mixer := doc.Block("audio.mixer", "")
+			if mixer == nil {
+				t.Fatal("download omitted the lab mixer")
+			}
+			rooms := map[string]int{}
+			mixer.EachBlock("send", func(send *aetext.Node) {
+				room, _ := send.Field("room")
+				rooms[room.Ident]++
+			})
+			for _, room := range []string{"small", "hall", "tunnel"} {
+				if rooms[room] != 1 {
+					t.Fatalf("expected one send to %s, got %v", room, rooms)
+				}
+			}
+		})
 	}
 	t.Logf("%d public components have validated complete source packages (%d packages including guides)", count, len(files))
 	for _, file := range files {

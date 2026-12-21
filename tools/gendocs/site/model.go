@@ -47,10 +47,11 @@ type DemoText = democheck.Text
 type DemoInfo = democheck.Contract
 
 type TrySource struct {
-	EntryScene string
-	Files      map[string][]byte
-	Modules    []string
-	AssetRefs  []string
+	EntryScene     string
+	Files          map[string][]byte
+	Modules        []string
+	AssetRefs      []string
+	ProjectSection []byte
 }
 
 type Entry struct {

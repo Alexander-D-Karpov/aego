@@ -25,10 +25,11 @@ import (
 
 // TrySource exports build-time sources for the existing remoteexample package and project importer, not a replacement runtime format.
 type TrySource struct {
-	EntryScene string
-	Files      map[string][]byte
-	Modules    []string
-	AssetRefs  []string
+	EntryScene     string
+	Files          map[string][]byte
+	Modules        []string
+	AssetRefs      []string
+	ProjectSection []byte `json:",omitempty"`
 }
 
 type trySourceLocation struct {
@@ -74,6 +75,11 @@ func readTrySource(fsys fs.FS, name string) ([]byte, error) {
 
 func (r *Registry) exportTrySource(e Entry, loc trySourceLocation) (*TrySource, error) {
 	s := &TrySource{EntryScene: "scenes/main.aescene", Files: map[string][]byte{}}
+	if loc.src.TrySection != nil {
+		if section := loc.src.TrySection(e.ID); section != nil {
+			s.ProjectSection = aetext.Write(section)
+		}
+	}
 	base := strings.TrimSuffix(loc.scene, TryExt)
 	assetDir := base + ".assets"
 	if _, err := fs.Stat(loc.src.FS, assetDir); err == nil {
