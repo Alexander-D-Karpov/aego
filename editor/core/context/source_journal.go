@@ -11,13 +11,13 @@ import (
 func (ed *Editor) BindSourceJournal(d *document.AssetDocument) {
 	src := d.Source
 	b := &d.Binding
-	b.CanUndo = src.Code.CanUndo
-	b.CanRedo = src.Code.CanRedo
+	b.CanUndo = func() bool { return src.Code.CanUndo() }
+	b.CanRedo = func() bool { return src.Code.CanRedo() }
 	b.Dirty = src.Dirty
-	b.PreviewSource = src.Code.Bytes
+	b.PreviewSource = func() []byte { return src.Code.Bytes() }
 	handler := d.Handler
 	b.ApplySource = func(revision uint64, data []byte) error { return ed.ApplyDocumentSource(d, handler, revision, data) }
-	b.PreviewRevision = src.Code.Rev
+	b.PreviewRevision = func() uint64 { return src.Code.Rev() }
 	b.PreviewSnapshot = func() ([]byte, uint64, error) {
 		data := src.Code.Bytes()
 		return data, src.Code.Rev(), src.ValidateSave(data)

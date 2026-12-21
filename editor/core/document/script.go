@@ -319,7 +319,7 @@ func (m *Manager) DiscardScript(d *ScriptDocument) error {
 			return errs.New(errs.EditorDocument, "source document changed before discard")
 		}
 		// Discarding a removed file does not recreate it or keep hidden edits.
-		d.Code = code.New(nil)
+		d.Code = m.freshJournal(d, nil)
 		d.Code.GLSL = shaderText(d.Path)
 		d.Conflict, d.OnDisk, d.removedAck = false, false, true
 		d.diskHash, d.diskTracked = sha256.Sum256(nil), true
@@ -347,6 +347,14 @@ func (m *Manager) scriptReplaced(d *ScriptDocument) error {
 	return nil
 }
 
+func (m *Manager) freshJournal(d *ScriptDocument, data []byte) *code.Doc {
+	// Asset views use revision tokens for delayed forms. Standalone script views use journal identity.
+	if m.scriptOwned(d) {
+		return d.Code.Replacement(data)
+	}
+	return code.New(data)
+}
+
 func (m *Manager) reloadScript(d *ScriptDocument, discardVolatile bool) error {
 	if m == nil || d == nil || d.Code == nil || m.Script(d.Path) != d {
 		return errs.New(errs.EditorDocument, "source document is no longer open")
@@ -361,7 +369,7 @@ func (m *Manager) reloadScript(d *ScriptDocument, discardVolatile bool) error {
 	if !utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0 {
 		return errs.New(errs.EditorDocument, "binary source cannot replace a text document")
 	}
-	d.Code = code.New(data)
+	d.Code = m.freshJournal(d, data)
 	d.diskHash, d.diskTracked, d.Conflict = sha256.Sum256(data), true, false
 	d.Code.GLSL = shaderText(d.Path)
 	m.statScript(d)
@@ -518,18 +526,14 @@ func (m *Manager) FindScriptRecovery() []Recovery {
 			continue
 		}
 		rel := string(raw)
-		if m.Script(rel) != nil {
+		if !validProjectPath(rel) || Clean(rel) != rel || m.Script(rel) != nil {
 			continue
 		}
 		info, err := e.Info()
-		if err != nil {
+		if err != nil || !info.Mode().IsRegular() {
 			continue
 		}
 		full := filepath.Join(m.recoveryDir(), name)
-		if st, err := os.Stat(m.Abs(rel)); err == nil && !st.ModTime().Before(info.ModTime()) {
-			// Do not delete an old copy merely because the source is newer.
-			continue
-		}
 		out = append(out, Recovery{Path: rel, File: full, Time: info.ModTime()})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Path < out[j].Path })
@@ -537,20 +541,32 @@ func (m *Manager) FindScriptRecovery() []Recovery {
 }
 
 func (m *Manager) RestoreScriptRecovery(r Recovery) (*ScriptDocument, error) {
+	if !validProjectPath(r.Path) || Clean(r.Path) != r.Path || r.File != m.scriptRecoveryFile(r.Path) {
+		return nil, errs.New(errs.EditorDocument, "invalid source recovery path")
+	}
 	if d := m.Script(r.Path); d != nil {
 		return d, nil
 	}
-	data, err := os.ReadFile(r.File)
+	info, err := os.Lstat(r.File)
+	if err != nil || !info.Mode().IsRegular() || !r.Time.IsZero() && !info.ModTime().Equal(r.Time) {
+		return nil, errs.New(errs.EditorDocument, "source recovery changed or is not a regular file")
+	}
+	data, err := m.ReadSource(filepath.ToSlash(filepath.Join(RecoveryDir, filepath.Base(r.File))))
 	if err != nil {
-		return nil, errs.Wrap(err, errs.EditorDocument, "cannot read the script recovery file")
+		return nil, err
 	}
-	d := m.addScript(r.Path, data)
-	disk, _ := os.ReadFile(m.Abs(r.Path))
-	d.Code.SetSaved(disk)
-	d.diskHash, d.diskTracked = sha256.Sum256(disk), true
-	if filepath.Clean(r.File) == filepath.Clean(m.scriptRecoveryFile(r.Path)) {
-		m.trackRecovery(r.File, data)
+	disk, err := m.ReadSource(r.Path)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return nil, err
 	}
+	if !utf8.Valid(data) || bytes.IndexByte(data, 0) >= 0 || !utf8.Valid(disk) || bytes.IndexByte(disk, 0) >= 0 {
+		return nil, errs.New(errs.EditorDocument, "binary data cannot be restored in the text editor")
+	}
+	// Legacy recovery files contain only edited text. Timestamps cannot prove which disk version it replaces.
+	d := m.addScript(r.Path, disk)
+	d.Code.ReplaceSnapshot(data, false)
+	d.Conflict = d.Dirty()
+	m.trackRecovery(r.File, data)
 	return d, nil
 }
 

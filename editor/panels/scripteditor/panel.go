@@ -155,6 +155,7 @@ func newPanel(h *Host, d *document.ScriptDocument) *Panel {
 		host:       h,
 		doc:        d,
 		releaseDoc: d.RetainView(),
+		conflict:   d.Conflict,
 		fid:        core.IDOf("code/" + d.Path),
 		lastRev:    ^uint64(0),
 		sentRev:    ^uint64(0),
@@ -228,7 +229,7 @@ func (p *Panel) resync() {
 	p.peek.open = false
 	p.sig.open = false
 	p.outline.open = false
-	p.conflict = false
+	p.conflict = p.doc.Conflict
 }
 
 func (p *Panel) push() uint64 {
@@ -431,7 +432,7 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		y += bar.H
 		// Keep one text row and existing controls visible in small Code panes.
 		reserve := 2 * th.RowHeight
-		if p.conflict {
+		if p.conflict || p.doc.Conflict {
 			reserve += th.RowHeight + 4
 		}
 		if p.find.open {
@@ -442,7 +443,7 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		}
 		y += p.drawSourceHint(ui, mathx.Rect{X: r.X, Y: y, W: r.W, H: max(0, r.Y+r.H-y-reserve)})
 	}
-	if p.conflict {
+	if p.conflict || p.doc.Conflict {
 		b := mathx.Rect{X: r.X, Y: y, W: r.W, H: th.RowHeight + 4}
 		p.drawConflict(ui, b)
 		y += b.H
@@ -521,11 +522,33 @@ func (p *Panel) drawConflict(ui *core.Context, r mathx.Rect) {
 	bg := th.Warn
 	bg.A = 0.18
 	ui.Rect(r, bg)
-	ui.Text(i18n.Tr("editor.scripteditor.the_file_changed_on_disk", "The file changed on disk while you were editing it"), mathx.Vec2{X: r.X + th.Padding, Y: ui.TextY(r)}, th.Warn)
-	bw := float32(96)
+	message := i18n.Tr("editor.scripteditor.the_file_changed_on_disk", "The file on disk differs from your draft")
+	reloadLabel := i18n.Tr("editor.scripteditor.reload", "Reload")
+	keepLabel := i18n.Tr("editor.scripteditor.keep_mine", "Keep mine")
+	bw := max(float32(96), ui.TextSize(keepLabel).X+12, ui.TextSize(reloadLabel).X+12)
+	compact := 2*bw+40 > r.W
+	if compact {
+		bw = max(0, min(r.H, (r.W-12)/2))
+	}
 	keep := mathx.Rect{X: r.X + r.W - bw - 4, Y: r.Y + 2, W: bw, H: r.H - 4}
 	reload := mathx.Rect{X: keep.X - bw - 4, Y: keep.Y, W: bw, H: keep.H}
-	if widgets.ButtonRect(ui, core.IDSeq(p.fid, 2), reload, i18n.Tr("editor.scripteditor.reload", "Reload")) {
+	if reload.X-r.X >= 24 {
+		badge := mathx.Rect{X: r.X + 2, Y: r.Y, W: 20, H: r.H}
+		widgets.IconIn(ui, badge, "status.warning", th.Warn)
+		id := core.IDSeq(p.fid, 6)
+		ui.MouseOver(id, badge)
+		widgets.Tooltip(ui, id, message)
+		if ui.TextSize(message).X+28 <= reload.X-r.X {
+			ui.Text(message, mathx.Vec2{X: r.X + 24, Y: ui.TextY(r)}, th.Warn)
+		}
+	}
+	button := func(id core.ID, area mathx.Rect, label, icon string) bool {
+		if compact {
+			return widgets.IconButton(ui, id, area, icon, label)
+		}
+		return widgets.ButtonRect(ui, id, area, label)
+	}
+	if button(core.IDSeq(p.fid, 2), reload, reloadLabel, "ui.reset") {
 		if err := p.host.docs().ReloadScript(p.doc); err != nil {
 			p.host.d.Notices.Notify(context.LevelError, err.Error())
 			return
@@ -533,9 +556,9 @@ func (p *Panel) drawConflict(ui *core.Context, r mathx.Rect) {
 		p.resync()
 		p.ownSet = false
 	}
-	if widgets.ButtonRect(ui, core.IDSeq(p.fid, 3), keep, i18n.Tr("editor.scripteditor.keep_mine", "Keep mine")) {
+	if button(core.IDSeq(p.fid, 3), keep, keepLabel, "ui.check") {
 		p.host.docs().KeepScript(p.doc)
-		p.conflict = false
+		p.host.eachView(p.doc, func(view *Panel) { view.conflict = p.doc.Conflict })
 	}
 }
 

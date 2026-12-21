@@ -3405,7 +3405,7 @@ messages version=1 lang=ru {
     text="Заглушка библиотеки, созданная из привязок движка · только чтение"
   }
   msg "editor.scripteditor.the_file_changed_on_disk" {
-    text="Файл изменился на диске, пока вы его редактировали"
+    text="Файл на диске отличается от черновика"
   }
   msg "editor.scripteditor.title_matches_usage_s_in" {
     text="{title}: использований {matches} в файлах: {files}"

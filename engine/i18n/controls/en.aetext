@@ -3458,7 +3458,7 @@ messages version=1 lang=en {
     text="Library stub generated from the engine bindings · read-only"
   }
   msg "editor.scripteditor.the_file_changed_on_disk" {
-    text="The file changed on disk while you were editing it"
+    text="The file on disk differs from your draft"
   }
   msg "editor.scripteditor.title_matches_usage_s_in" {
     text="{title}: {matches} usage(s) in {files} file(s)"

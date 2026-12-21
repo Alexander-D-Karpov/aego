@@ -54,6 +54,8 @@ Try **Conditional dialogue** in a new file. Set `station.power` in the test pane
 
 Open **Variables** to declare a fact, set its type and scope, and choose its default. Add a Branch to the graph. Choose **Visited node** to test the route, or **Compare a variable** to compare a fact against a constant or a compatible variable. Wrap the test in **All conditions**, **Any condition** or **Not**. Use **Add condition** to extend a group. These edits also work for reply visibility and availability. You can undo each change.
 
+The graph and its source tab share Undo and Redo. When a recovered draft differs from the file on disk, the source tab pauses saving. **Reload** reads the disk version and discards the draft. **Keep mine** unlocks the draft. Undo once to inspect the disk version, then Redo to return to your draft before saving.
+
 ## Responses
 
 Start takes an entry name and a local player from 0 to 3. Keep the returned run ID on the node that started the dialogue. OnDialogue supplies a new token for each prompt. Keep this token with the buttons so that a late click cannot answer the next question.

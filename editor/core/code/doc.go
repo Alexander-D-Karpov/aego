@@ -109,6 +109,13 @@ func New(src []byte) *Doc {
 	return d
 }
 
+// Replacement starts a clean history without reusing revision tokens held by views of the same file.
+func (d *Doc) Replacement(src []byte) *Doc {
+	next := New(src)
+	next.rev = d.rev + 1
+	return next
+}
+
 func (d *Doc) Rev() uint64                         { return d.rev }
 func (d *Doc) Len() int                            { return d.buf.Len() }
 func (d *Doc) Bytes() []byte                       { return d.buf.Bytes() }

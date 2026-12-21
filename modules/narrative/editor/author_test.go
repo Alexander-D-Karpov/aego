@@ -20,13 +20,8 @@ import (
 func graphDocuments(t *testing.T) (*graphView, *graphView) {
 	t.Helper()
 	root := t.TempDir()
-	docs := document.NewManager(document.Options{Root: root})
-	ed := &context.Editor{Docs: docs}
-	ws := workspace.New(root, nil)
-	hooks := ext.New(ext.Deps{Editor: ed, Workspace: ws, Templates: templates.New()})
-	if err := hooks.Run(narrative.ID, Hook); err != nil {
-		t.Fatal(err)
-	}
+	ed := graphEditor(t, root)
+	docs := ed.Docs
 	clip := new(clipboard)
 	newDoc := func(path string) *graphView {
 		req := document.AssetRequest{Asset: ids.NewAssetID(), Path: path, Kind: asset.ArtDialogue}
@@ -45,6 +40,18 @@ func graphDocuments(t *testing.T) (*graphView, *graphView) {
 		return v
 	}
 	return newDoc("assets/relay.aedialogue"), newDoc("assets/other.aedialogue")
+}
+
+func graphEditor(t *testing.T, root string) *context.Editor {
+	t.Helper()
+	docs := document.NewManager(document.Options{Root: root})
+	ed := &context.Editor{Docs: docs}
+	ws := workspace.New(root, nil)
+	hooks := ext.New(ext.Deps{Editor: ed, Workspace: ws, Templates: templates.New()})
+	if err := hooks.Run(narrative.ID, Hook); err != nil {
+		t.Fatal(err)
+	}
+	return ed
 }
 
 func TestBranchEditing(t *testing.T) {
