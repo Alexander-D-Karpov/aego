@@ -189,3 +189,21 @@ func TestPracticeAdapterUsesRealSeatRouting(t *testing.T) {
 		t.Fatal("overlaid physical controller")
 	}
 }
+
+func TestSharedTitleControllerReconnect(t *testing.T) {
+	s, in, step := makeLobby(t, "title", 2)
+	for _, id := range []uint32{22, 59} {
+		in.ApplyPadAdded(id, "Radio")
+		step()
+		in.ApplyPadButton(id, raw.PadStart, true)
+		step()
+		if !s.PressedP(0, "Attack") || s.ActiveDevice(0) != 1 || s.PressedP(1, "Attack") {
+			t.Fatalf("shared title did not reclaim pad %d: devices %v, owners %v", id, s.device, s.devs)
+		}
+		in.ApplyPadRemoved(id)
+		step()
+		if s.HeldP(0, "Attack") {
+			t.Fatal("stuck title action")
+		}
+	}
+}

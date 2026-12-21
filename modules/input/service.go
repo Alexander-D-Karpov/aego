@@ -1032,7 +1032,8 @@ func (s *Service) devices(in *raw.State) {
 		detail := "pad connected"
 		if !on {
 			detail = "pad removed"
-			if s.players > 1 && p >= 0 {
+			// Shared title controls reserve every pad slot until explicit seat assignment.
+			if s.players > 1 && p >= 0 && (s.lobby != nil || s.cfg.Lobby != "title") {
 				s.devs[p] &^= uint8(1) << dev
 			}
 			for q := range s.device {
