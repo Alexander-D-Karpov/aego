@@ -218,6 +218,21 @@ Run `go test -count=1 ./tests/integration -run '^Test(StoryAgentRevisionAndSave|
 
 Выполните команду выше. Во время теста редактор остаётся открытым. CLI и MCP читают один несохранённый разговор и показывают четыре правки. Тест отклоняет первое предложение и применяет второе. Устаревшая ревизия не позволяет затереть изменения. Одна отмена сохраняет предыдущую ручную правку. Встроенный агент проверяет награду при обычном воспроизведении и пропуске, возвращает недостающее действие и проверяет Undo и Redo. Диалог явно сохраняется и открывается повторно. Кадр и микшер проверяет отдельный GL-тест `TestStoryAgentTakeAndMix`. В проверку без GUI также входят F1, поиск, ошибки форматов и компиляция фрагментов скриптов.
 
+## J01. Recreate Beacon / Сборка проекта Beacon
+
+Use the J06 downloads from this checkout. Run the following commands on Linux with SDL3, FFmpeg, Chromium and Firefox. The second command requires the successful downloads run in the same report directory.
+
+Используйте файлы J06 из этой сборки. В Linux понадобятся SDL3, FFmpeg, Chromium и Firefox. Вторая команда берёт исходный ZIP из успешной проверки загрузок в том же каталоге отчёта.
+
+```sh
+AEGO_STORY_DOWNLOADS="$PWD/.cache/story-try" python3 -B tools/ci/story_acceptance.py go --mode downloads
+python3 -B tools/ci/story_acceptance.py tutorial --cli "$PWD/.cache/bin/aego"
+```
+
+Open `tutorial-*/beacon` in the editor. Its new main scene has a different ID from Last Signal and opens the gate at 1.75 seconds. The runner exercises the introduction, skip, co-op, restore and marker boundaries, exports Linux and web builds, records the Linux player and imports the MKV into a temporary copy. Compare `first.png`, `flare.png` and `last.png` with the recording in `movie/`. Check the second language and audible output on your device.
+
+Откройте `tutorial-*/beacon` в редакторе. У главной сцены свой ID. Шлюз открывается через 1,75 секунды. Автопроверка проходит вступление, пропуск, совместную игру, восстановление и границы событий. Затем она собирает игру для Linux и браузера, записывает игру в Linux и импортирует MKV во временную копию. Сравните `first.png`, `flare.png` и `last.png` с записью в `movie/`. На своём устройстве проверьте вторую озвучку и слышимость.
+
 ## J06. Interactive lessons / Интерактивные уроки
 
 Build the site and run `make story-try`. For an existing build follow [the browser commands](../tools/websmoke/README.md). Open the dialogue, sequence, audio and video API pages in both languages. The seven lessons share the Last Signal source download. Each has separate playback and edits. Sound starts on request. For the two music layers, enable the stem before selecting Alarm. Change the quantization to restart at Watch. With sound blocked, confirm that the control allows a second attempt. Open the original and edited archives in separate directories. Inspect the entry scene and the modified resources. The single scene download needs the other project files. Check the PNG and both movies with and without the overlay.

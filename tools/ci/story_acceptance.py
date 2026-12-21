@@ -18,6 +18,7 @@ import time
 
 import story_capture
 import story_host
+import story_tutorial
 import story_web
 from gameui_acceptance import ROOT, digest, evidence, go_outcomes, identity, key
 
@@ -690,6 +691,7 @@ def run_pages(rows, revision, folder, cli):
 
 
 def validate(rows, revision, folder):
+    rows = list(rows)
     planned = plan(revision)
     files, go, seen = {}, {}, set()
     replay_logs, reference, lessons = {}, None, {}
@@ -776,6 +778,11 @@ def validate(rows, revision, folder):
             if row["variant"] == "split-dpr":
                 if not exact(actual, display_evidence(row, revision, folder, logs[1:], cmd)):
                     raise ValueError(f"{name} monitor measurements differ")
+            if row["variant"] == "tutorial":
+                archive = story_tutorial.download(rows, folder)
+                verified = story_tutorial.verify(row, archive, revision, folder, logs[1:], cmd, load_json, exported_files)
+                if not exact(actual, verified):
+                    raise ValueError(f"{name} tutorial results differ")
             if story_host.selected(row):
                 profile = story_web.profile_for(row)
                 source = player_inputs(revision, story_web.game_root(folder, profile, "host"), "host", profile)
@@ -922,14 +929,14 @@ def run_go(rows, revision, folder, mode):
     return int(bool(result.returncode) or any(row["status"] != "PASS" for row in selected))
 
 
-def exported_files(root, target, profile="release"):
+def exported_files(root, target, profile="release", module="signal"):
     """Check every file used to boot the standalone game or the recording probe."""
     declaration = (root / "export.aetext").read_text(encoding="utf-8").splitlines()
     platform = "web" if target == "web" else "linux/amd64"
-    binary = "game.wasm" if target == "web" else "last-signal"
-    for line in ['module="signal"', f'profile="{profile}"', f'target="{platform}"', f'binary="{binary}"']:
+    binary = "game.wasm" if target == "web" else "last-signal" if module == "signal" else module
+    for line in [f'module="{module}"', f'profile="{profile}"', f'target="{platform}"', f'binary="{binary}"']:
         if declaration.count("  " + line) != 1:
-            raise ValueError(f"expected a Last Signal {platform} {profile} with {line}")
+            raise ValueError(f"expected a {module} export for {platform} {profile} with {line}")
     required = {"export.aetext", "data/manifest.aetext", binary}
     if target == "web":
         required.update(("data/files.json", "wasm_exec.js", "game.wasm.gz"))
@@ -1054,7 +1061,7 @@ def run_replay(rows, revision, folder, target, export, mode):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "pages", "export", "performance", "tabs", "films", "recovery", "display", "desktop"])
+    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "pages", "export", "performance", "tabs", "films", "recovery", "display", "desktop", "tutorial"])
     parser.add_argument("--dir", type=Path)
     parser.add_argument("--mode", choices=sorted(TAGS))
     parser.add_argument("--proof", type=Path, action="append")
@@ -1104,6 +1111,8 @@ def main():
             run_replay(rows, revision, folder, args.target, root, args.action)
     if args.action == "display":
         run_replay(rows, revision, folder, "web", folder / "last-signal/web/release", "display")
+    if args.action == "tutorial":
+        story_tutorial.run(rows, revision, folder, args.cli, save, load_json, exported_files)
     if args.action == "desktop":
         root = story_web.game_root(folder, args.profile, "host")
         source = player_inputs(revision, root, "host", args.profile)

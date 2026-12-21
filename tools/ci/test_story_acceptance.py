@@ -5,12 +5,14 @@ import hashlib
 import json
 from pathlib import Path
 import shlex
+import shutil
 import tempfile
 import unittest
 
 import story_acceptance as gate
 import story_capture as stress
 import story_host
+import story_tutorial as tutorial
 import story_web
 
 
@@ -421,6 +423,78 @@ class StoryValidation(unittest.TestCase):
         with self.assertRaises(ValueError):
             gate.display_evidence(row,self.revision,self.folder,files[1:],"test")
 
+    def tutorial(self, row, cmd):
+        original = tutorial.download(self.rows.values(), self.folder)
+        out = self.folder/"tutorial"
+        for name in tutorial.TRACKED:
+            (out/name).parent.mkdir(parents=True, exist_ok=True)
+            (out/name).write_text(name)
+        main, owner = "d"*32, "1"*32
+        gate.save(out/"tutorial.json",dict(main=main,receiver=owner))
+        (out/"beacon/project.aego").write_text(f'module="beacon" mainScene=asset("{main}") directTouch=true allowRecording=true')
+        (out/"beacon/scenes/main.aescene").write_text(f'node "{owner}" name="Receiver" beacon.radio.Receiver')
+        (out/"beacon/assets/airlock.aesequence").write_text('marker { at=123480000 group="openGate" }\n'*2)
+        for name, tests in [("viewer", [tutorial.VIEWER]),
+                            ("author", [tutorial.BUILD] + [tutorial.BUILD+"/"+s for s in tutorial.ROUTES])]:
+            with (out/(name+".jsonl")).open("w") as log:
+                for test in tests:
+                    pkg, method = test.split(".")
+                    for action in ("run","pass"):
+                        print(json.dumps(dict(Action=action,Package="aego/"+pkg,Test=method)),file=log)
+        host = story_web.game_root(self.folder,"release","host")
+        self.make_export(host)
+        game, _ = self.web_fixture()
+        players = {}
+        for target, source in [("host",host),("web",game)]:
+            root = shutil.copytree(source, out/target)
+            if target == "host":
+                (root/"last-signal").rename(root/"beacon")
+            doc = root/"export.aetext"
+            doc.write_text(doc.read_text().replace('"signal"','"beacon"').replace('"last-signal"','"beacon"')
+                           + f'  startScene=asset("{main}")\n')
+            players[target] = dict(files=gate.exported_files(root,target,module="beacon"))
+        case = dict(id="S15-H10",variant="release",renderer="native")
+        _, entries = self.desktop({**case,"renderer":"test"},shlex.join(story_host.arguments("last-signal")))
+        data = gate.load_json(self.folder/entries[0]["path"])["data"]
+        for file in entries[1:]:
+            src = self.folder/file["path"]
+            shutil.copyfile(src,out/"movie"/src.name)
+        (out/"movie/open.aeinput").write_bytes(story_host.tape("beacon", owner))
+        log = out/"movie/run.log"
+        log.write_text(log.read_text().replace("last-signal","beacon"))
+        for browser in tutorial.BROWSERS:
+            _, entries = self.recovery(dict(id="fixture",**browser),cmd)
+            for file in entries[1:]:
+                src = self.folder/file["path"]
+                shutil.copyfile(src,out/"browser"/src.name)
+        files = [gate.evidence(self.folder,out/n) for n in tutorial.TRACKED]
+        manifest = out/"manifest.json"
+        gate.save(manifest,dict(revision=self.revision,command=cmd,source=gate.evidence(self.folder,original),
+                                assets=files,cli="cli",commands=tutorial.commands(out,"cli"),movie=data,
+                                runner=gate.digest(story_web.RUNNER),player=story_host.arguments("beacon"),**players))
+        files.insert(0,gate.evidence(self.folder,manifest))
+        return tutorial.verify(row,original,self.revision,self.folder,files,cmd,gate.load_json,gate.exported_files),files
+
+    def test_tutorial_rejects_unrelated_download_missing_route_and_wrong_actor(self):
+        row = next(r for r in self.rows.values() if r["variant"] == "tutorial")
+        with self.assertRaisesRegex(ValueError, "downloads first"):
+            tutorial.download(self.rows.values(),self.folder)
+        self.go("downloads")
+        original = tutorial.download(self.rows.values(),self.folder)
+        _, files = self.tutorial(row,"test")
+        wrong = self.folder/"unrelated.zip"
+        wrong.write_text("wrong")
+        with self.assertRaisesRegex(ValueError,"mixed lessons"):
+            tutorial.verify(row,wrong,self.revision,self.folder,files,"test",gate.load_json,gate.exported_files)
+        for name, before, after, reason in [("author.jsonl","/restore","/other","route"),
+                                             ("tutorial.json","1"*32,"0"*32,"tutorial changes")]:
+            file = self.folder/"tutorial"/name
+            text = file.read_text()
+            file.write_text(text.replace(before,after))
+            with self.assertRaisesRegex(ValueError,reason):
+                tutorial.verify(row,original,self.revision,self.folder,files,"test",gate.load_json,gate.exported_files)
+            file.write_text(text)
+
     def protocol(self, row, **changes):
         name = gate.key(row)
         actual = dict(status="PASS", executed=True, observed="verified fixture",
@@ -443,6 +517,8 @@ class StoryValidation(unittest.TestCase):
         files = [gate.evidence(self.folder, payload)]
         if row["variant"] == "split-dpr":
             actual, files = self.display(row,cmd)
+        if row["variant"] == "tutorial":
+            actual, files = self.tutorial(row, cmd)
         if story_host.selected(row):
             cmd = shlex.join(story_host.arguments("last-signal"))
             actual, files = self.desktop(row, cmd)
