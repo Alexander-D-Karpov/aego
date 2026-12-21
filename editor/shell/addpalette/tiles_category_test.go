@@ -1,9 +1,34 @@
 package addpalette
 
 import (
-	"aego/engine/i18n"
 	"testing"
+
+	"aego/engine/i18n"
+	"aego/engine/res"
+	"aego/gpu/null"
+	"aego/render/icons"
+	"aego/render/texture"
+	"aego/vfs"
 )
+
+func TestEveryCategoryResolvesInAtlas(t *testing.T) {
+	v, err := vfs.New(vfs.Mount{Scheme: "engine", Source: res.Source(), ReadOnly: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := icons.Load(v, texture.NewUploader(null.New()), "engine://icons")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for category := range categoryTitles {
+		id := CategoryIcon(category)
+		for _, scale := range []float32{1, 2} {
+			if _, ok := set.Region(id, 16, scale); id == "" || !set.Has(id) || !ok {
+				t.Errorf("palette category %q lacks an atlas icon at scale %v (ID %q)", category, scale, id)
+			}
+		}
+	}
+}
 
 func TestCategoryIconsAndTitles(t *testing.T) {
 	bundle := i18n.Default()
