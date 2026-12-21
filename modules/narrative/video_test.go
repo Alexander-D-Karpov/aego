@@ -29,13 +29,18 @@ type testReel struct {
 	poster    []byte
 	id        ids.AssetID
 	alternate *testReel
+	gate      *openGate
 }
 type screenProbe struct{ Player int }
 
 func (r *testReel) Size() int64                            { return int64(len(r.poster)) }
 func (r *testReel) Poster(context.Context) ([]byte, error) { return r.poster, nil }
-func (r *testReel) Open(context.Context) (*matroska.Clip, io.Closer, error) {
-	return &matroska.Clip{Movie: r.index, Out: r.index.Duration()}, nil, nil
+func (r *testReel) Open(ctx context.Context) (*matroska.Clip, io.Closer, error) {
+	clip := &matroska.Clip{Movie: r.index, Out: r.index.Duration()}
+	if r.gate != nil {
+		return r.gate.open(ctx, clip)
+	}
+	return clip, nil, nil
 }
 func (r *testReel) Video(id ids.AssetID) (asset.VideoSource, error) {
 	if r.alternate != nil && r.alternate.id == id {
