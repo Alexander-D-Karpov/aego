@@ -245,9 +245,7 @@ func (a *App) StartWatch() error {
 	if !a.cfg.Watch {
 		return nil
 	}
-	stop, err := a.Pipeline.Watch(150*time.Millisecond, func(b *pipeline.Batch) {
-		a.Engine.Jobs().OnMain(func() { a.applyBatch(b) })
-	})
+	stop, err := a.Pipeline.WatchOnMain(150*time.Millisecond, a.Engine.Jobs().OnMain, a.applyBatch)
 	if err != nil {
 		return err
 	}

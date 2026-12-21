@@ -7,6 +7,9 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
+
+	"aego/asset/pipeline"
 
 	"aego/contracts/persistence"
 	"aego/format/aetext"
@@ -14,6 +17,13 @@ import (
 	"aego/modules/savegame"
 	"aego/save"
 )
+
+type radioWatch struct{ emit func([]pipeline.Change) }
+
+func (w *radioWatch) Start(_ string, _ []string, _ time.Duration, fn func([]pipeline.Change)) (func(), error) {
+	w.emit = fn
+	return func() {}, nil
+}
 
 func TestDialogueChangedGraphAndLegacySlot(t *testing.T) {
 	root := copyExample(t, "ui-coop")
@@ -116,7 +126,75 @@ func TestDialogueChangedGraphAndLegacySlot(t *testing.T) {
  line "Operator" id="greeting" { text="radio.reply" next={id="done" to="bye"} }
  entry "In" id="entry" { name="begin" next={id="go" to="greeting"} }
 }`
-	reimport(revised)
+	checkLive := func() {
+		t.Helper()
+		before, _ := run(original).Field("revision")
+		active, _ := run(capture("live")).Field("revision")
+		if active.Str == "" || active.Str != before.Str {
+			t.Fatal("active line rebound during import", active, before)
+		}
+	}
+	func() {
+		pl := s.app.Pipeline
+		watch := new(radioWatch)
+		pl.SetWatcher(watch)
+		jobs := make(chan func(), 4)
+		applied, failed := 0, 0
+		stop, err := pl.WatchOnMain(time.Millisecond, func(job func()) { jobs <- job }, func(b *pipeline.Batch) {
+			for id := range b.Failed {
+				failed++
+				s.app.Loader.RejectSource(id)
+			}
+			if len(b.Imported) > 0 {
+				if err := s.app.Loader.Swap(b.Imported, pl.Artifacts()); err != nil {
+					t.Fatal(err)
+				}
+				applied++
+			}
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer stop()
+		notify := func(src string) func() {
+			t.Helper()
+			write(path, src)
+			watch.emit([]pipeline.Change{{Path: "assets/radio.aedialogue"}})
+			select {
+			case fn := <-jobs:
+				return fn
+			case <-time.After(5 * time.Second):
+				t.Fatal("missing worker result")
+				return nil
+			}
+		}
+		previous, ok := s.app.Loader.Dialogue(graph)
+		if !ok {
+			t.Fatal("missing prepared graph")
+		}
+		notify("invalid dialogue")()
+		s.step()
+		current, ok := s.app.Loader.Dialogue(graph)
+		if !ok || !bytes.Equal(previous, current) || failed != 1 || pl.VerifyCurrent(graph) == nil {
+			t.Fatal("failed import replaced working graph or became eligible for export")
+		}
+		checkLive()
+		lateError := notify("still invalid")
+		late := notify(strings.Replace(intro, "radio.hail", "radio.old", 1))
+		notify(revised)()
+		s.step()
+		newest, ok := s.app.Loader.Dialogue(graph)
+		if !ok || bytes.Equal(previous, newest) || pl.VerifyCurrent(graph) != nil {
+			t.Fatal("valid edit did not publish")
+		}
+		late()
+		lateError()
+		data, ok := s.app.Loader.Dialogue(graph)
+		if !ok || !bytes.Equal(newest, data) || applied != 1 || failed != 1 {
+			t.Fatalf("stale callbacks replaced new revision: %d applied, %d rejected", applied, failed)
+		}
+		checkLive()
+	}()
 	if err := load(); err != nil {
 		t.Fatal(err)
 	}

@@ -27,10 +27,11 @@ const PipelineVersion = 1
 const ServiceID = "asset.pipeline"
 
 type Batch struct {
-	Imported []asset.Entry
-	Failed   map[ids.AssetID]error
-	Removed  []ids.AssetID
-	Retry    []ids.AssetID
+	Imported  []asset.Entry
+	Failed    map[ids.AssetID]error
+	Removed   []ids.AssetID
+	Retry     []ids.AssetID
+	published map[ids.AssetID]*asset.Entry
 }
 
 func (b *Batch) Empty() bool {
@@ -871,10 +872,15 @@ func (p *Pipeline) Watch(quiet time.Duration, fn func(*Batch)) (func(), error) {
 	pending := map[string]ChangeKind{}
 	attempts := map[string]int{}
 	var timer *time.Timer
+	var stopped bool
 
 	var schedule func()
 	fire := func() {
 		p.pmu.Lock()
+		if stopped || len(pending) == 0 {
+			p.pmu.Unlock()
+			return
+		}
 		paths := make(map[string]ChangeKind, len(pending))
 		for k, v := range pending {
 			paths[k] = v
@@ -914,7 +920,7 @@ func (p *Pipeline) Watch(quiet time.Duration, fn func(*Batch)) (func(), error) {
 	schedule = func() {
 		p.pmu.Lock()
 		defer p.pmu.Unlock()
-		if len(pending) == 0 {
+		if stopped || len(pending) == 0 {
 			return
 		}
 		if timer != nil {
@@ -935,19 +941,30 @@ func (p *Pipeline) Watch(quiet time.Duration, fn func(*Batch)) (func(), error) {
 		return nil, err
 	}
 	return func() {
-		stop()
 		p.pmu.Lock()
+		stopped = true
 		if timer != nil {
 			timer.Stop()
 		}
 		p.pmu.Unlock()
+		stop()
 	}, nil
 }
 
 func (p *Pipeline) applyChanges(paths map[string]ChangeKind) (*Batch, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	return p.applyChangesLocked(paths)
+	batch, err := p.applyChangesLocked(paths)
+	if batch != nil {
+		batch.published = make(map[ids.AssetID]*asset.Entry, len(batch.Imported))
+		for _, entry := range batch.Imported {
+			batch.published[entry.ID], _ = p.index.Lookup(entry.ID)
+		}
+		for id := range batch.Failed {
+			batch.published[id], _ = p.index.Lookup(id)
+		}
+	}
+	return batch, err
 }
 
 func (p *Pipeline) applyChangesLocked(paths map[string]ChangeKind) (*Batch, error) {

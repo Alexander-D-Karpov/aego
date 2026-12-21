@@ -340,9 +340,7 @@ func (s *Session) Step() bool {
 func (s *Session) Run() error {
 	defer s.Close()
 	if !s.cfg.NoWatch && s.cfg.Frames == 0 {
-		stop, err := s.Pipeline.Watch(150*time.Millisecond, func(b *pipeline.Batch) {
-			s.Engine.Jobs().OnMain(func() { s.applyBatch(b) })
-		})
+		stop, err := s.Pipeline.WatchOnMain(150*time.Millisecond, s.Engine.Jobs().OnMain, s.applyBatch)
 		if err != nil {
 			return err
 		}

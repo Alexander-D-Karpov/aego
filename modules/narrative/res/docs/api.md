@@ -64,6 +64,8 @@ In local co-op, call `dialogue.Transfer(run, token, from, to)` when control of t
 
 ## Commands and saves
 
+A running conversation keeps the graph it started with. Save an edit and start a new conversation to try it. A failed import leaves the last working graph in use and blocks release export until you fix the source.
+
 An action node calls OnDialogueCommand with the run, token, command and argument. Call Resolve once with true for success or false to follow the failure branch. Cancel closes a conversation without completing a pending command.
 
 Use [game saves](ref:aego/save) to resume a conversation. Mark the run ID with `@persist`. The loaded prompt gets a fresh token. Changing a command or a destination can prevent an older save from loading.
