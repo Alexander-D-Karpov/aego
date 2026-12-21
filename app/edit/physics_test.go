@@ -1,6 +1,7 @@
 package edit
 
 import (
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -179,13 +180,20 @@ func TestProfilerSectionsFollowPlay(t *testing.T) {
 		s.Step()
 	}
 	drawPanel(s, prof)
-	expectSections(t, prof.Sections(), "Frame", "Materials and shaders", "Memory", "Game", "Scripts", "Lighting", "Physics", "Audio", "Camera", "Gameplay", "Particles", "Game UI")
+	playing := []string{"Frame", "Materials and shaders", "Memory", "Game", "Scripts"}
+	if runtime.GOOS != "js" {
+		playing = append(playing, "Game recording")
+	}
+	playing = append(playing, "Lighting", "Physics", "Audio", "Camera", "Gameplay", "Story and video", "Particles", "Game UI")
+	expectSections(t, prof.Sections(), playing...)
 	if _, err := ctx.Docs.Open("scenes/other.aescene"); err != nil {
 		t.Fatal(err)
 	}
 	if ctx.Docs.ActiveWorld() != nil || ctx.PlayWorld() == nil {
 		t.Fatal("the profiler must not depend on the active tab")
 	}
+	drawPanel(s, prof)
+	expectSections(t, prof.Sections(), playing...)
 	pc.Stop()
 	s.Step()
 	drawPanel(s, prof)
