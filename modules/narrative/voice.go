@@ -84,6 +84,9 @@ func (s *Service) present(i int) {
 			}
 			if h := player.StartVoice(t.Clip); h != 0 {
 				v.voice, v.take = h, t
+				if prompt, ok := engine.ServiceOf[access.SpeechInterrupt](s.world, access.LineService); ok {
+					prompt.StopSpeech()
+				}
 				return
 			}
 		}

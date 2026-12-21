@@ -231,3 +231,49 @@ func TestReducedFlashingAcrossFrames(t *testing.T) {
 		}
 	}
 }
+
+type recordedSeat int
+
+func (s recordedSeat) Voiced(p int) bool { return int(s) == p }
+
+func TestDialogueSpeechPriorityAndLabels(t *testing.T) {
+	h, k, s := controls(t, controlSource(
+		`button rect=[0,0,180,40] bindings=[{source=param path="reply" target=text optional=true fallback="Choose"}]`,
+		`button rect=[0,50,180,40] text="OK" accessibleName="Accept mission"`,
+		`textInput rect=[0,100,180,40] text="private"`,
+	))
+	h.world = engine.NewWorld("crew")
+	log := new(speechLog)
+	h.SetSpeech(log)
+	if err := h.SetText(s.reference(0), "reply", "Try again"); err != nil {
+		t.Fatal(err)
+	}
+	h.present(.01, 0)
+	for i, want := range []string{"Try again", "Accept mission", "textInput"} {
+		info := h.Elements(s.node)[i+1]
+		node, ok := h.semantic(k, s, i+1, 0)
+		if !ok || info.Name != want || node.Name != want || strings.Contains(node.Value, "private") {
+			t.Fatal(info.Name, node, want)
+		}
+	}
+	h.world.SetView(access.DialogueCaptions, recordedSeat(1))
+	before := len(log.spoken)
+	h.announceControl(s.at(k, 1), 0, "focus")
+	if h.ReadLine(0, "en", "Stand by") || len(log.spoken) != before {
+		t.Fatal("screen reader spoke over another player's recording")
+	}
+	h.world.RemoveService(access.DialogueCaptions)
+	if !h.ReadLine(0, "en", "Stand by") {
+		t.Fatal("reader was not resumed")
+	}
+	h.announce("Notice", 1, "notice")
+	h.EndLine(1)
+	if h.last.Text != "Stand by" || len(log.spoken) != before+1 {
+		t.Fatal(log)
+	}
+	h.EndLine(0)
+	h.announceControl(s.at(k, 2), 0, "focus")
+	if h.last.Text != "Accept mission" {
+		t.Fatal(log)
+	}
+}

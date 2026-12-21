@@ -74,10 +74,26 @@ func (h *Host) StopSpeech() {
 	h.said = [4]target{}
 	h.quiet = 0
 }
+
+// All seats share one speech provider and one mix.
+func (h *Host) recordedSpeech() bool {
+	if h.world != nil {
+		if speech, ok := engine.ServiceOf[access.DialogueVoice](h.world, access.DialogueCaptions); ok {
+			for player := range h.inputs {
+				if speech.Voiced(player) {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
 func (h *Host) ReadLine(player int, language, text string) bool {
-	if h.provider == nil || h.restoring != nil || text == "" {
+	if h.provider == nil || h.restoring != nil || text == "" || h.recordedSpeech() {
 		return false
 	}
+	h.StopSpeech()
 	h.last = access.Announcement{Language: language, Player: player, Text: text, Reason: "dialogue"}
 	h.provider.Speak(h.last)
 	return true
@@ -90,10 +106,7 @@ func (h *Host) EndLine(player int) {
 }
 
 func (h *Host) announce(text string, player int, reason string) {
-	if h.provider == nil || h.restoring != nil || text == "" {
-		return
-	}
-	if speech, ok := engine.ServiceOf[access.DialogueVoice](h.world, access.DialogueCaptions); ok && speech.Voiced(player) {
+	if h.provider == nil || h.restoring != nil || text == "" || h.last.Reason == "dialogue" || h.recordedSpeech() {
 		return
 	}
 	a := access.Announcement{Language: h.Language(), Player: player, Text: text, Reason: reason}
@@ -165,11 +178,8 @@ func (h *Host) semantic(key slot, s *screen, i, player int) (SemanticNode, bool)
 	if p.Parent >= 0 {
 		node.Parent = s.template.Items[p.Parent].Key
 	}
-	if node.Name == "" && e.Kind != "textInput" {
-		node.Name = s.text(i)
-	}
 	if node.Name == "" {
-		node.Name = e.Name
+		node.Name = s.accessibleName(i)
 	}
 	switch e.Kind {
 	case "textInput":
@@ -222,4 +232,14 @@ func (h *Host) Semantics(player int) []SemanticNode {
 		}
 	}
 	return out
+}
+
+func (s *screen) accessibleName(i int) string {
+	e := &s.template.Items[i].Element
+	if e.Kind != "textInput" {
+		if text := s.text(i); text != "" {
+			return text
+		}
+	}
+	return e.Name
 }

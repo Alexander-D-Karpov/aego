@@ -207,7 +207,9 @@ Edit `watch.aedialogue` for the choices and `link.aesequence` for the short rota
 
 `dialogue.HistoryCount(run)` counts the last 64 presented lines and accepted replies in one run. Index 0 is the earliest retained entry. For each index, pass `run, index` to `dialogue.HistoryText` and translate the returned key. Use `dialogue.HistorySpeaker` for the name key. A nonempty `dialogue.HistoryAnswer` identifies a reply, even when two options have identical wording. Narration has no speaker or reply ID. Out-of-range reads return empty strings.
 
-History saves node and answer IDs. A language change uses the current translations. Loading a save, transferring control and rewinding restore the available entries. Reading one leaves the active token, commands and timers alone. Starting another run on that seat replaces the log. The **Log** in Last Signal uses a dialog and a scrollable list, newest first.
+History saves node and answer IDs. A language change uses the current translations. Loading a save, transferring control and rewinding restore the available entries. Reading one leaves the active token, commands and timers alone. Starting another run on that seat replaces the log. In **Last Signal**, the receiver keeps up to 64 speaker and text keys from the latest conversation that contained a line or reply. Switching on a relay does not clear this list. Open **Log** to read it, newest first. Save, load and switch languages to read the same exchange in translation.
+
+With a speech provider installed via `GameUI.SetSpeech`, a recorded line clears queued announcements and takes priority across the shared output. If no take starts, the provider receives the full translated sentence once. When a choice opens, the provider announces the focused reply. Set `accessibleKey` or `accessibleName` to override a button's visible label.
 
 ## Reading settings
 

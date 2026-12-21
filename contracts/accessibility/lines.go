@@ -11,3 +11,8 @@ type LineReader interface {
 type DialogueVoice interface {
 	Voiced(player int) bool
 }
+
+// SpeechInterrupt lets a recorded take preempt pending screen-reader announcements.
+type SpeechInterrupt interface {
+	StopSpeech()
+}

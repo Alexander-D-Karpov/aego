@@ -42,6 +42,9 @@ func (h *Host) element(key slot, s *screen, i int) ElementInfo {
 	w := &s.state[i]
 	x := &item
 	*x = ElementInfo{Document: p.Document, Element: e.ID, Placement: p.Key, Name: w.accessible, Role: e.Kind, Text: s.text(i), Action: e.Action, ScriptEvent: e.Control.ScriptEvent, Selection: w.selected().Key, Item: w.item, Owner: int(s.root.Player), Enabled: b.Enabled, Visible: b.Visible && b.Clip.W > 0 && b.Clip.H > 0, Interactive: s.eligible(i, true), Checked: w.checked, Open: w.open, Editing: w.editing, Invalid: w.edit != nil && w.edit.invalid, Value: w.value, Bounds: b.Bounds, Clip: b.Clip, Style: p.Style(h.state(key, s, i), nil)}
+	if x.Name == "" {
+		x.Name = s.accessibleName(i)
+	}
 	h.applyPortrait(s, e.Appearance, &x.Style)
 	x.Style.Sprite = h.Media(x.Style.Sprite)
 	if h.scene != nil && e.Appearance.CaptionRegion != "" {

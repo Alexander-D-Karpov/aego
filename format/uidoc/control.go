@@ -343,11 +343,12 @@ func (e *Element) parseControl(n *aetext.Node, k Kind) error {
 			*ref = id
 		}
 	}
-	if a.Name == "" {
+	// Resolve button names after localization and data binding.
+	if a.Name == "" && e.Kind != "button" {
 		a.Name = e.Name
-	}
-	if a.Name == "" {
-		a.Name = e.Text
+		if a.Name == "" && e.Kind != "textInput" {
+			a.Name = e.Text
+		}
 	}
 	if a.Decorative || a.ReadOnly || a.Hit == "pass" {
 		a.Focusable = false
