@@ -46,6 +46,8 @@ def test_modes(test):
         return ("release",)
     if test.endswith(".TestStoryBrowserDownloads"):
         return ("downloads",)
+    if test.startswith('modules/audio.TestBrowserWorker'):
+        return ('wasm',)
     if test == SKIP_TEST:
         return ("headless", "nonative", "wasm")
     return ("headless", "nonative")

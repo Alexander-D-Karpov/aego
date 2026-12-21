@@ -6,6 +6,7 @@ import (
 	"aego/audio/mix"
 	"aego/core/ids"
 	"aego/engine"
+	"aego/scene"
 )
 
 func TestPortalMusicTransfersOnlyTheActiveLoop(t *testing.T) {
@@ -47,5 +48,37 @@ func TestPortalMusicTransfersOnlyTheActiveLoop(t *testing.T) {
 	case <-loop:
 	default:
 		t.Fatal("stream leaked after Stop")
+	}
+}
+
+func TestMusicPriorityAcrossLegacyVoices(t *testing.T) {
+	s, mx, _, clip := stereoFixture(t)
+	defer s.close()
+	theme := s.Music(clip, 0)
+	block := make([]float32, 1024)
+	mx.Mix(block)
+	play := func(priority int64) Sound {
+		t.Helper()
+		h := s.Play(clip, Options{Volume: .01, Bus: BusSfx, Loop: true, Priority: priority}, scene.NodeHandle{})
+		mx.Mix(block)
+		if h == 0 || !mx.Live(h.voice()) {
+			t.Fatal(priority, h)
+		}
+		return h
+	}
+	first := play(99)
+	play(100)
+	play(101)
+	play(99)
+	if mx.Live(first.voice()) || !mx.Live(theme.voice()) || mx.Active() != 4 {
+		t.Fatal("lost music before lower-priority voice")
+	}
+	play(101)
+	if !mx.Live(theme.voice()) {
+		t.Fatal("did not replace the remaining lower-priority voice")
+	}
+	play(100)
+	if mx.Live(theme.voice()) {
+		t.Fatal("oldest voice at priority 100 was not replaced")
 	}
 }
