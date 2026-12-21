@@ -268,14 +268,47 @@ class StoryValidation(unittest.TestCase):
         proof = dict(revision=self.revision, mode=mode, log=gate.evidence(self.folder, log),
                      samples=samples, command="go test -json", exit=0)
         gate.save(manifest, proof)
+        if gate.MIX_TEST in tests:
+            self.mixer()
         lessons = self.lessons(selected) if mode == "downloads" else {}
         for row in selected:
             actual = dict(executed=True, status="PASS", tests=row["tests"])
             extra = []
+            if gate.MIX_TEST in row["tests"]:
+                actual["mixer"], extra = gate.mixer_evidence(self.folder, self.folder)
             if gate.key(row) in lessons:
                 actual["lesson"], extra = lessons[gate.key(row)]
             row.update(status="PASS", command_or_protocol=proof["command"], actual=actual,
                        evidence=[gate.evidence(self.folder, manifest), proof["log"], *samples, *extra])
+
+    def mixer(self):
+        trial = dict(Blocks=list(range(600, 0, -1)), PeakHeap=24000, FramesRead=600*512, Underruns=0)
+        for backend in ("direct", "remote"):
+            gate.save(self.folder / f"mix-{backend}.json", dict(Backend=backend, OS="linux", Arch="amd64",
+                      Rate=48000, Frames=512, Voices=37, Warmup=120, Dropped=0, EventsLost=0, Allocs=0,
+                      BaselineHeap=1000, PreparedHeap=2000, CPUs=4, Threads=2, Go="go1.27.4", Runs=[trial]*3))
+
+    def test_mixer_observations(self):
+        self.go()
+        self.check()
+        row = next(r for r in self.rows.values() if gate.MIX_TEST in r["tests"] and r["status"] == "PASS")
+        run = row["actual"]["mixer"]["remote"]["Runs"][2]
+        self.assertEqual((run["p50_ns"], run["p95_ns"], run["p99_ns"]), (300, 570, 594))
+        run["max_ns"] = 599
+        with self.assertRaisesRegex(ValueError, "metrics differ"):
+            self.check()
+        path = self.folder / "mix-remote.json"
+        good = gate.load_json(path)
+        for changes in (dict(Backend="direct"), dict(Voices=36), dict(Allocs=1), dict(Dropped=False),
+                        dict(Runs=good["Runs"][:2])):
+            gate.save(path, {**good, **changes})
+            with self.assertRaises(ValueError):
+                gate.mixer_evidence(self.folder, self.folder)
+        for change in (dict(Blocks=[1]*599), dict(Blocks=[True]*600), dict(Underruns=1),
+                       dict(FramesRead=0), dict(Blocks=[1]*593+[10666667]*7)):
+            gate.save(path, {**good, "Runs":[*good["Runs"][:2], {**good["Runs"][2], **change}]})
+            with self.assertRaises(ValueError):
+                gate.mixer_evidence(self.folder, self.folder)
 
     def test_replay_requires_same_recording_and_output(self):
         row = self.rows["S15-E10/replay-ru-144-silent/firefox/canvas2d"]

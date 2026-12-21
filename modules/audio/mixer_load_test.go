@@ -1,8 +1,10 @@
 package audio
 
 import (
+	"encoding/json"
 	"math"
 	"os"
+	"path/filepath"
 	"runtime"
 	"slices"
 	"testing"
@@ -17,11 +19,26 @@ import (
 // The same gameplay service drives both a local mixer and the remote consumer used by the audio worker.
 func TestMixerLoad(t *testing.T) {
 	for _, backend := range []string{"direct", "remote"} {
-		t.Run(backend, func(t *testing.T) { runMixerLoad(t, backend == "remote") })
+		t.Run(backend, func(t *testing.T) { runMixerLoad(t, backend) })
 	}
 }
 
-func runMixerLoad(t *testing.T, remote bool) {
+const loadWarmup = 120
+
+type mixerRun struct {
+	Blocks                [600]time.Duration
+	FramesRead, Underruns int
+	PeakHeap              uint64
+}
+type mixerReport struct {
+	Backend, OS, Arch, Go                           string
+	Rate, Frames, Voices, Warmup, CPUs, Threads     int
+	BaselineHeap, PreparedHeap, Dropped, EventsLost uint64
+	Allocs                                          float64
+	Runs                                            [3]mixerRun
+}
+
+func runMixerLoad(t *testing.T, backend string) {
 	const rate, frames = 48000, 512
 	var begin, prepared runtime.MemStats
 	runtime.ReadMemStats(&begin)
@@ -43,7 +60,7 @@ func runMixerLoad(t *testing.T, remote bool) {
 	s.m.routes, s.m.mixer = routes, mx
 	var client *mix.RemoteClient
 	var consumer *mix.RemoteMixer
-	if remote {
+	if backend == "remote" {
 		if client, err = mix.NewRemoteClient(mx); err != nil {
 			t.Fatal(err)
 		}
@@ -128,11 +145,12 @@ func runMixerLoad(t *testing.T, remote bool) {
 	}
 	runtime.ReadMemStats(&prepared)
 	t.Logf("os=%s arch=%s go=%s heap_delta=%d B", runtime.GOOS, runtime.GOARCH, runtime.Version(), int64(prepared.HeapAlloc)-int64(begin.HeapAlloc))
-	for range 120 {
+	for range loadWarmup {
 		render()
 	}
 	ack()
-	if n := testing.AllocsPerRun(50, render); n != 0 {
+	allocs := testing.AllocsPerRun(50, render)
+	if n := allocs; n != 0 {
 		t.Fatalf("steady-state audio callback %.1f allocs", n)
 	}
 	ack()
@@ -143,27 +161,78 @@ func runMixerLoad(t *testing.T, remote bool) {
 		return
 	}
 	const window = time.Second * frames / rate
-	var samples [600]time.Duration
-	for run := range 3 {
+	report := mixerReport{
+		Backend: backend, OS: runtime.GOOS, Arch: runtime.GOARCH, Go: runtime.Version(),
+		Rate: rate, Frames: frames, Voices: mx.Active(), Warmup: loadWarmup, CPUs: runtime.NumCPU(), Threads: runtime.GOMAXPROCS(0),
+		BaselineHeap: begin.HeapAlloc, PreparedHeap: prepared.HeapAlloc, Allocs: allocs,
+	}
+	var output [2 * frames]float32
+	for run := range report.Runs {
+		trial := &report.Runs[run]
+		queue := mix.NewRing(4*frames, 2)
+		for range 3 {
+			render()
+			ack()
+			if queue.Write(pcm[:]) != frames {
+				t.Fatal("priming output")
+			}
+		}
 		late := 0
 		var sum time.Duration
-		for i := range samples {
+		// Drain on absolute device deadlines, including missed blocks during a scheduling delay.
+		epoch := time.Now()
+		consumed := 0
+		deadline := func(n int) time.Time { return epoch.Add(time.Duration(n) * frames * time.Second / rate) }
+		for i := range trial.Blocks {
+			if i%60 == 0 {
+				var m runtime.MemStats
+				runtime.ReadMemStats(&m)
+				trial.PeakHeap = max(trial.PeakHeap, m.HeapAlloc)
+			}
+			time.Sleep(time.Until(deadline(i + 1)))
 			s.update(ctx)
 			sync()
 			start := time.Now()
 			render()
 			d := time.Since(start)
-			samples[i] = d
+			trial.Blocks[i] = d
+			now := time.Now()
+			for !now.Before(deadline(consumed + 1)) {
+				n := queue.Read(output[:])
+				if n != frames {
+					trial.Underruns++
+				}
+				trial.FramesRead += n
+				consumed++
+			}
+			if queue.Write(pcm[:]) != frames {
+				t.Fatal("output overflow")
+			}
 			sum += d
 			if d >= window {
 				late++
 			}
 			ack()
 		}
+		samples := trial.Blocks
 		slices.Sort(samples[:])
+		report.Dropped, report.EventsLost = mx.Commands().Dropped(), mx.Events().Dropped()
+		t.Logf("backend=%s peak_heap=%d frames_read=%d underruns=%d events_lost=%d", backend, trial.PeakHeap, trial.FramesRead, trial.Underruns, report.EventsLost)
+		if trial.Underruns != 0 || trial.FramesRead != len(samples)*frames || report.EventsLost != 0 {
+			t.Error("paced output lost audio or events")
+		}
 		t.Logf("run=%d blocks=600 samples=512 rate=48000 voices=%d p50=%v p95=%v p99=%v max=%v slack=%v mean_window_pct=%.3f over_window=%d dropped=%d", run+1, mx.Active(), samples[299], samples[569], samples[593], samples[599], window-samples[593], 100*float64(sum)/float64(time.Duration(len(samples))*window), late, mx.Commands().Dropped())
 		if samples[593] >= window || mx.Commands().Dropped() != 0 || mx.Active() != 37 {
 			t.Error("audio budget or voice count")
+		}
+	}
+	if directory := os.Getenv("AEGO_MIXER_REPORT"); directory != "" {
+		data, err := json.Marshal(report)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(directory, "mix-"+backend+".json"), data, 0600); err != nil {
+			t.Fatal(err)
 		}
 	}
 }

@@ -75,11 +75,22 @@ TestAirlockSkipMatrix covers both decisions at 481 positions plus ticks borderin
 
 TestAirlockSkipMatrix проверяет оба решения в 481 позиции и на соседних тиках около всех клипов и маркеров. TestSequenceNestedBindingUnload удаляет одного персонажа во время двух запросов, отклоняет устаревшее подтверждение после загрузки и проверяет оставшийся запрос. Для web используйте `node tools/websmoke/gameui.mjs WEB_ROOT SCREENSHOT_DIR last-signal`. При загрузке пакета частями отключите сеть до пропуска. Должны остаться 12 монет. Восстановите сеть и нажмите кнопку повтора. С полным архивом оставьте сеть отключённой. Сохраните игру и загрузите её на платформе. Проверьте рельс, награду и обратный звонок.
 
+## F10. Mixer load / Нагрузка на микшер
+
+```sh
+out=$(mktemp -d)
+AEGO_MIXER_MEASURE=1 AEGO_MIXER_REPORT="$out" go test -count=1 -v -run '^TestMixerLoad$' ./modules/audio
+```
+
+The direct mixer and the worker's remote mixer run in the test process. Each mixes 32 spatial sources, four music stems and one voice for two listeners in overlapping zones. After 120 warm-up blocks the test checks callback allocations, then measures three sets of 600 stereo blocks at 48 kHz. The output queue holds three blocks in reserve. The reader consumes 512 frames per deadline and counts short reads. Inspect `mix-direct.json` and `mix-remote.json` for individual durations in nanoseconds, sampled heap peaks and missing frames. The matrix recalculates p50, p95, p99, maximum and spare time. Browser message delivery and physical output latency need separate measurements.
+
+В тестовом процессе работают локальный микшер и микшер аудиоворкера. Каждый обрабатывает 32 пространственных источника, четыре музыкальные партии и голос для двух слушателей в пересекающихся зонах. После 120 блоков прогрева тест проверяет аллокации и замеряет три серии по 600 стереоблоков на 48 кГц. В очереди есть запас на три блока. Читатель забирает 512 кадров в каждый срок и считает недостачи. В файлах `mix-direct.json` и `mix-remote.json` сохранены длительности в наносекундах, наблюдаемые пики размера кучи и данные о потерях. Матрица пересчитывает p50, p95, p99, максимум и запас времени. Доставку сообщений в браузере и задержку устройства вывода проверяют отдельно.
+
 ## Recording and story tools / Запись и команды истории
 
 ```sh
 go test -count=1 ./format/capture ./format/matroska ./audio/mix ./render/recording
-go test -count=1 -tags aego_gltest -run 'Test(Game|Sequence)RecordingNative' -v ./app/edit
+go test -count=1 -tags aego_gltest -run 'Test(GameRecording|SequenceRecording|SequencePreview)Native' -v ./app/edit
 go test -count=1 -run 'TestStory' -v ./tests/integration
 go test -count=1 -tags aego_gltest -run 'TestStoryAgentTakeAndMix|TestAgentRunScreenshots' -v ./tests/integration
 AEGO_RECORDING_ONLY=1 node tools/websmoke/gameui.mjs "$export" "$evidence" last-signal

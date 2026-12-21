@@ -33,6 +33,7 @@ REPLAY_TEST = "tests/integration.TestDialogueAirlockRecording"
 DOWNLOAD_TEST = "tests/integration.TestStoryBrowserDownloads"
 CREW_TEST = "tests/integration.TestLastSignalCrew"
 TAPE = ROOT / "tests/storyreplay/testdata/airlock.aeinput"
+MIX_TEST = "modules/audio.TestMixerLoad"
 SKIP_TEST = "format/sequence.TestAirlockSkipMatrix"
 SECOND = 70_560_000
 
@@ -152,6 +153,41 @@ def crew_rows(rows):
 
 def exact(a, b):
     return json.dumps(a, sort_keys=True, allow_nan=False) == json.dumps(b, sort_keys=True, allow_nan=False)
+
+
+def mixer_evidence(folder, directory):
+    def positive(x):
+        return type(x) is int and x > 0
+
+    results, files = {}, []
+    window = 512 * 1_000_000_000 // 48000
+    for backend in ("direct", "remote"):
+        path = directory / ("mix-" + backend + ".json")
+        files.append(evidence(folder, path))
+        report = load_json(path)
+        expected = dict(Backend=backend, OS="linux", Arch="amd64", Rate=48000, Frames=512,
+                        Voices=37, Warmup=120, Dropped=0, EventsLost=0, Allocs=0)
+        if (not exact({k: report.get(k) for k in expected}, expected)
+                or not str(report.get("Go")).startswith("go1.")
+                or not all(positive(report.get(k)) for k in ("CPUs", "Threads", "BaselineHeap", "PreparedHeap"))
+                or not isinstance(report.get("Runs"), list) or len(report["Runs"]) != 3):
+            raise ValueError(f"{backend} mixer configuration, losses or allocations")
+        trials = []
+        for run in report["Runs"]:
+            samples = run["Blocks"]
+            if (not isinstance(samples, list) or len(samples) != 600 or not all(map(positive, samples))
+                    or not exact(run.get("Underruns"), 0) or not exact(run.get("FramesRead"), 600*512)
+                    or not positive(run.get("PeakHeap"))):
+                raise ValueError(f"{backend} incomplete mixer run or underrun")
+            ns = sorted(samples)
+            if ns[593] >= window:
+                raise ValueError(f"{backend} mixer p99 over budget")
+            trials.append(dict(peak_heap_bytes=run["PeakHeap"], frames=run["FramesRead"], underruns=0,
+                               p50_ns=ns[299], p95_ns=ns[569], p99_ns=ns[593], max_ns=ns[-1],
+                               slack_ns=window-ns[593], over_window=sum(n >= window for n in ns),
+                               mean_window_pct=round(100*sum(ns)/(600*window), 4)))
+        results[backend] = {**report, "Runs": trials}
+    return results, files
 
 
 def skip_points():
@@ -625,6 +661,10 @@ def validate(rows, revision, folder):
                 observation, extra = lessons[first][name]
                 if not exact(actual.get("lesson"), observation):
                     raise ValueError(f"{name} lesson metrics differ")
+            if MIX_TEST in row["tests"]:
+                observation, extra = mixer_evidence(folder, first.parent)
+                if not exact(actual.get("mixer"), observation):
+                    raise ValueError(f"{name} mixer metrics differ")
             if (cmd != manifest["command"] or run_mode(row) != manifest["mode"]
                     or logs[1:] != [manifest["log"]] + manifest["samples"] + extra):
                 raise ValueError(f"{name} mixed executions")
@@ -708,6 +748,8 @@ def run_go(rows, revision, folder, mode):
     cmd.extend(["-run", "^Test(" + "|".join(sorted({name.split("/")[0] for name in names})) + ")$", *paths])
     attempt = folder / f"{mode}-{time.time_ns()}"
     attempt.mkdir()
+    if MIX_TEST in tests:
+        env.update(AEGO_MIXER_MEASURE="1", AEGO_MIXER_REPORT=str(attempt.resolve()))
     samples = attempt / "skip.json"
     if SKIP_TEST in tests:
         env["AEGO_SEQUENCE_REPORT"] = str(samples.resolve())
@@ -732,6 +774,8 @@ def run_go(rows, revision, folder, mode):
     with log.open("wb") as out, (attempt / "stderr.txt").open("wb") as err:
         result = subprocess.run(cmd, cwd=cwd, stdout=out, stderr=err, env=env)
     command = shlex.join(cmd)
+    if MIX_TEST in tests:
+        command = "AEGO_MIXER_MEASURE=1 AEGO_MIXER_REPORT=" + shlex.quote(env["AEGO_MIXER_REPORT"]) + " " + command
     if mode == "downloads":
         command = "AEGO_STORY_DOWNLOADS=" + shlex.quote(env["AEGO_STORY_DOWNLOADS"]) + " " + command
     record = dict(revision=revision, mode=mode, exit=result.returncode,
@@ -750,6 +794,12 @@ def run_go(rows, revision, folder, mode):
         if status != "PASS":
             actual["reason"] = f"exit {result.returncode}, failed {failed}, skipped or missing {absent}"
         extra = []
+        if MIX_TEST in row["tests"] and status == "PASS":
+            try:
+                actual["mixer"], extra = mixer_evidence(folder, attempt)
+            except (ValueError, OSError, KeyError, TypeError) as err:
+                status = "FAIL"
+                actual.update(status=status, reason=f"mixer evidence: {err}")
         if key(row) in lessons:
             actual["lesson"], extra = lessons[key(row)]
         row.update(command_or_protocol=record["command"], actual=actual, evidence=proof+extra, status=status)
