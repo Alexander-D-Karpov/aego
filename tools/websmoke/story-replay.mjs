@@ -7,11 +7,14 @@ import { createHash } from "node:crypto";
 const { chromium, firefox } = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright-core");
 const [dir, wasm, tape, output] = process.argv.slice(2);
 const crew = tape === "--crew";
-const trace = crew ? undefined : JSON.parse(fs.readFileSync(tape, "utf8"));
-const hash = crew ? undefined : createHash("sha256").update(Buffer.from(trace.Tape, "base64")).digest("hex");
+const movie = tape === "--movie";
+const trace = crew || movie ? undefined : JSON.parse(fs.readFileSync(tape, "utf8"));
+const hash = crew || movie ? undefined : createHash("sha256").update(Buffer.from(trace.Tape, "base64")).digest("hex");
 const cases = [];
 for (const language of ["en","ru"]) {
-    if (crew) {
+    if (movie) {
+        if (language === "en") cases.push({language, route:"clock", fps:30, audio:true});
+    } else if (crew) {
         for (const route of ["reject","single-load","seal","open","skip","cancel-before","resume-after","retry","revisit"]) {
             cases.push({language, route, fps:60, audio:true});
         }
@@ -47,7 +50,7 @@ const server = http.createServer((req, res) => {
     fs.createReadStream(file).pipe(res);
 });
 
-async function sample(page, fps, language, audio, canvas, route) {
+async function sample(page, fps, language, audio, canvas, route, id) {
     const [error, result] = await page.evaluate(async ({request, data}) => {
         const go = new Go();
         const read = async item => new Uint8Array(await (await fetch("/"+item.path)).arrayBuffer());
@@ -63,14 +66,29 @@ async function sample(page, fps, language, audio, canvas, route) {
         await aegoAudioContext.close();
         await new Promise(resolve => setTimeout(resolve, 100));
         return [globalThis.storyError, globalThis.storyResult];
-    }, {request: JSON.stringify({Trace:trace,FPS:fps,Language:language,Audio:audio,Route:route}), data});
+    }, {request: JSON.stringify({Trace:trace,FPS:fps,Language:language,Audio:audio,Movie:movie,Route:movie ? undefined : route}), data});
     if (error || !result) throw new Error(error || "missing replay result");
     const obs = JSON.parse(result);
     assert.equal(obs.OS, "js");
     assert.equal(obs.Arch, "wasm");
     assert.equal(obs.Renderer === "Canvas 2D", canvas);
     assert.ok(obs.Instances > 0);
-    assert.equal(obs.Language, language);
+    if (!movie) assert.equal(obs.Language, language);
+    if (movie) {
+        assert.equal(obs.Frames,300);
+        assert.deepEqual(obs.Pulses,[48000,240000,432000]);
+        const data = await page.evaluate(()=>{
+            const b = globalThis.clockMovie;
+            if (!b?.length || b.length > 8*1024*1024) throw Error("invalid clock recording size");
+            const parts=[];
+            for (let i=0;i<b.length;i+=24576) parts.push(btoa(String.fromCharCode(...b.subarray(i,i+24576))));
+            return parts.join("");
+        });
+        const bytes = Buffer.from(data,"base64");
+        assert.equal(createHash("sha256").update(bytes).digest("hex"),obs.SHA256);
+        fs.writeFileSync(path.join(output,id+".mkv"),bytes,{flag:"wx"});
+        return obs;
+    }
     if (crew) {
         assert.equal(obs.Route, route);
         assert.equal(obs.Joined, true);
@@ -114,10 +132,10 @@ try {
                     let timeout;
                     try {
                         const deadline = new Promise((_, reject)=>{ timeout=setTimeout(()=>reject(new Error("timeout "+id)),420000); });
-                        const obs = await Promise.race([sample(page,fps,language,audio,canvas,route),deadline]);
+                        const obs = await Promise.race([sample(page,fps,language,audio,canvas,route,id),deadline]);
                         assert.deepEqual(errors,[]);
                         fs.writeFileSync(path.join(output,id+".json"),JSON.stringify({browser:name, version:browser.version(), renderer, ...obs}));
-                        console.log("PASS",id,obs.Renderer,obs.Frames,crew ? obs.State : obs.Blocks,crew ? obs.RewardCount : obs.Peak);
+                        console.log("PASS",id,obs.Renderer,obs.Frames,movie ? obs.Samples : crew ? obs.State : obs.Blocks,movie ? obs.SHA256 : crew ? obs.RewardCount : obs.Peak);
                     } finally { clearTimeout(timeout); }
                 }
                 await page.close();

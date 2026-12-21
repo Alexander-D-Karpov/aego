@@ -30,6 +30,17 @@ Run `bash tools/mediaprobe/check.sh` on Linux with FFmpeg, ffprobe, SDL, OpenGL,
 
 Запустите `bash tools/mediaprobe/check.sh` в Linux с FFmpeg, ffprobe, SDL, OpenGL, Go и подготовленными браузерами. Сохраните каталог, напечатанный при старте. Скрипт создаёт независимый секундный ролик 160 × 90 с частотой 30 кадров в секунду. Он проверяет число кадров и положение импульса на стереосэмпле 4800 при частоте 48 кГц. Сравните файлы native и браузеров побайтно. Сохраните отдельные результаты WebCodecs и MediaRecorder для каждого браузера. Короткий ролик проверяет обмен файлами. Длинная запись, задержка оборудования и воспроизведение внутри экспортированных уровней требуют отдельных прогонов.
 
+### I02 / I09. Counter and stereo timing / Счётчик и синхронизация стереозвука
+
+After exporting both players with the E10 commands, use the same report directory. Each run opens the prepared game and records a separate test source for ten seconds. The player decodes the resulting Matroska file and reads twelve pictures back from its texture in nonsequential order. FFmpeg and ffprobe independently check all 300 frames, the moving bar, orientation, packet times, and 480,000 stereo pairs at 48 kHz. The flashes at 1, 5 and 9 seconds must line up with pulses on both channels. This measures file timing. Audio device latency needs a separate measurement.
+
+После экспорта обеих сборок командами E10 используйте тот же каталог отчёта. При каждом запуске открывается подготовленная игра и записываются десять секунд отдельного тестового сигнала. Проигрыватель декодирует полученный файл Matroska и считывает двенадцать кадров из текстуры вразброс. FFmpeg и ffprobe независимо проверяют все 300 кадров, движение полосы, ориентацию, временные метки и 480 000 пар сэмплов при 48 кГц. Вспышки на 1-й, 5-й и 9-й секундах должны совпадать с импульсами в обоих каналах. Задержку аудиоустройства измеряют отдельно.
+
+```sh
+python3 -B tools/ci/story_acceptance.py movie --target host
+python3 -B tools/ci/story_acceptance.py movie --target web
+```
+
 ### C09. Subtitle exchange and editor history
 
 Open the operator graph in Last Signal and select the power request. Add a two-second cue, split it at the midpoint, then move both halves together. Join, Undo, Redo and verify both the times and the stable IDs. Export WebVTT and numbered SRT in both languages to new paths. Keep the SRT ID file. Import the same files. Change the external text to an unknown translation and confirm that import leaves the document untouched.

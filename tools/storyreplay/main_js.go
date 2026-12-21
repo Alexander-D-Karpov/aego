@@ -11,6 +11,13 @@ import (
 
 func yieldFrame() { time.Sleep(time.Millisecond) }
 
+func publishMovie(data []byte) error {
+	v := js.Global().Get("Uint8Array").New(len(data))
+	js.CopyBytesToJS(v, data)
+	js.Global().Set("clockMovie", v)
+	return nil
+}
+
 func run() {
 	g := js.Global()
 	result, err := fromPage(g.Get("storyRequest"))

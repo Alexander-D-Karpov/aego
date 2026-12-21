@@ -23,13 +23,18 @@ type request struct {
 	Language string
 	Audio    bool
 	Route    string
+	Movie    bool
 }
 
 func play(cfg player.Config, r request) ([]byte, error) {
 	if r.Language != "en" && r.Language != "ru" {
 		return nil, fmt.Errorf("expected en or ru")
 	}
-	if r.Route == "" {
+	if r.Movie {
+		if r.FPS != 30 || !r.Audio {
+			return nil, fmt.Errorf("recording needs stereo and 30 fps")
+		}
+	} else if r.Route == "" {
 		if len(r.Trace.Tape) == 0 || r.FPS != 30 && r.FPS != 60 && r.FPS != 144 {
 			return nil, fmt.Errorf("expected a recording at 30, 60 or 144 FPS")
 		}
@@ -57,6 +62,14 @@ func play(cfg player.Config, r request) ([]byte, error) {
 		yieldFrame()
 		return ok
 	}}
+	if r.Movie {
+		for range 3 {
+			if !s.Step() {
+				return nil, fmt.Errorf("closed before movie recording")
+			}
+		}
+		return recordClock(p.Engine.GPU(), playerStats{draws, instances, runtime.GOOS, runtime.GOARCH})
+	}
 	var observation *storyreplay.Observation
 	var crew *storyreplay.CrewResult
 	var renderer string

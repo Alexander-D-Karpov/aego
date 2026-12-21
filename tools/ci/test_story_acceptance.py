@@ -84,6 +84,44 @@ class StoryValidation(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 gate.check_crew(row, {**metrics, field:value})
 
+    def clock_files(self, row, cmd):
+        prefix = gate.key(row).replace("/", "_")
+        data = self.folder / (prefix + ".mkv")
+        data.write_bytes(b"unit test placeholder")
+        sha = gate.digest(data)
+        web = row["platform"] in gate.BROWSERS
+        os_name, arch = ("js", "wasm") if web else row["platform"].split("-")
+        result = dict(Frames=300, Samples=480000, Uploads=12, Seeks=12, DurationNS=10**10, LastPTS=9966666667,
+                      Pulses=[48000,240000,432000], SHA256=sha, Go="go1.fixture", OS=os_name, Arch=arch,
+                      Renderer="Canvas 2D" if row["renderer"] == "canvas2d" else "GL", Instances=5, Draws=7,
+                      browser=row["platform"], version="test", renderer=row["renderer"])
+        decode = dict(sha256=sha, frames=300, stereo_frames=480000, pulses=result["Pulses"], first_pts=0,
+                      last_pts=9966666667, last_audio_pts=9966666666, drift_ns=1, max_pts_error_ns="2/3",
+                      padding=0, time_base="1/1000000000", video="mjpeg", audio="pcm_s16le", pixel_format="yuvj420p",
+                      width=160, height=90, sample_rate=48000, channels=2,
+                      ffmpeg="ffmpeg version test", ffprobe="ffprobe version test")
+        paths = [self.folder / (prefix + ext) for ext in (".player.json", ".ffmpeg.json", ".manifest.json")]
+        gate.save(paths[0], result)
+        gate.save(paths[1], decode)
+        files = [gate.evidence(self.folder, file) for file in (paths[0], data, paths[1])]
+        gate.save(paths[2], dict(command=cmd, revision=self.revision, outputs={paths[0].stem: files},
+                                 decoder=gate.digest(gate.ROOT / "tools/mediaprobe/verify_capture.py")))
+        return gate.movie_summary(row, result, decode, sha), [*files, gate.evidence(self.folder, paths[2])]
+
+    def test_clock_frames_audio_and_renderer(self):
+        row = self.rows["S15-I09/movie-roundtrip/firefox/canvas2d"]
+        actual, files = self.clock_files(row, "test")
+        report, playback = actual["decoded"], actual["playback"]
+        for changes in (dict(padding=1), dict(stereo_frames=480001), dict(pulses=[48000, 240000]),
+                        dict(drift_ns=5), dict(last_pts=9966666666), dict(channels=1), dict(sha256="other")):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                gate.movie_summary(row, playback, {**report, **changes}, playback["SHA256"])
+        for changes in (dict(Frames=299), dict(Seeks=0), dict(Uploads=0), dict(Renderer="GL")):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                gate.movie_summary(row, {**playback, **changes}, report, playback["SHA256"])
+        with self.assertRaisesRegex(ValueError, "mixed recording"):
+            gate.movie_evidence(row, self.revision, self.folder, files, "different")
+
     def protocol(self, row, **changes):
         name = gate.key(row)
         actual = dict(status="PASS", executed=True, observed="verified fixture",
@@ -102,11 +140,13 @@ class StoryValidation(unittest.TestCase):
             actual = gate.crew_summary(row, m)
             payload = self.folder / (name.replace("/", "_") + "-metrics.json")
             gate.save(payload, m)
+        cmd = "synthetic fixture"
+        files = [gate.evidence(self.folder, payload)]
+        if row["variant"] in ("movie-roundtrip", "ten-second-impulse"):
+            actual, files = self.clock_files(row, cmd)
         actual.update(changes)
         output = self.folder / (name.replace("/", "_") + ".json")
-        cmd = "synthetic fixture"
-        proof = dict(**self.revision, key=name, actual=actual, command_or_protocol=cmd,
-                     artifacts=[gate.evidence(self.folder, payload)])
+        proof = dict(**self.revision, key=name, actual=actual, command_or_protocol=cmd, artifacts=files)
         gate.save(output, proof)
         row.update(actual=actual, command_or_protocol=cmd, status="PASS",
                    evidence=[gate.evidence(self.folder, output), *proof["artifacts"]])

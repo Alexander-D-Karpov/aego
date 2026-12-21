@@ -398,6 +398,74 @@ def lesson_evidence(rows, folder, directory, revision):
     return checked
 
 
+def movie_summary(row, result, decoded, sha):
+    check_renderer(row, result)
+    runtime = dict(Frames=300, Uploads=12, Seeks=12, Samples=480000, DurationNS=10**10,
+                   LastPTS=9966666667, Pulses=[48000, 240000, 432000], SHA256=sha)
+    independent = dict(sha256=sha, frames=300, stereo_frames=480000, pulses=runtime["Pulses"],
+                       first_pts=0, last_pts=runtime["LastPTS"], last_audio_pts=9966666666,
+                       drift_ns=1, max_pts_error_ns="2/3", padding=0, time_base="1/1000000000",
+                       video="mjpeg", audio="pcm_s16le", pixel_format="yuvj420p", width=160, height=90,
+                       sample_rate=48000, channels=2)
+    for data, expected in ((result, runtime), (decoded, independent)):
+        for field, value in expected.items():
+            if not exact(data.get(field), value):
+                raise ValueError(f"{key(row)} clock mismatch at {field}")
+    if not result["Go"].startswith("go1.") or not all(decoded[t].startswith(t + " version ") for t in ("ffmpeg", "ffprobe")):
+        raise ValueError("missing recorder or decoder version")
+    return dict(executed=True, status="PASS", renderer=row["renderer"], backend=result["Renderer"],
+                environment=result["OS"] + "/" + result["Arch"], browser_version=result.get("version"),
+                observed="Counter, moving bar, orientation, flash and stereo pulses verified. Twelve indexed texture reads.",
+                versions=" / ".join((result["Go"], decoded["ffmpeg"], decoded["ffprobe"])), container="Matroska",
+                profile="MJPEG yuvj420p, PCM16 stereo 48 kHz", dimensions="160x90", time_base=decoded["time_base"],
+                measurements="300 frames, 480000 pairs, zero priming and padding, 1 ns max packet drift",
+                decoded=decoded, playback=result)
+
+
+def movie_evidence(row, revision, folder, logs, cmd):
+    if len(logs) != 4:
+        raise ValueError("missing recording, decoder output or player")
+    metrics, recording, independent, manifest = [folder / item["path"] for item in logs]
+    run = load_json(manifest)
+    if (run["command"] != cmd or not exact(run["revision"], revision)
+            or not exact(run["outputs"].get(metrics.stem), logs[:3])
+            or run["decoder"] != digest(ROOT / "tools/mediaprobe/verify_capture.py")):
+        raise ValueError("mixed recording runs")
+    return movie_summary(row, load_json(metrics), load_json(independent), digest(recording))
+
+
+def finish_movies(rows, folder, directory, revision, command, binary, source):
+    outputs = {}
+    manifest = directory / "player.json"
+    decoder = ROOT / "tools/mediaprobe/verify_capture.py"
+    commands = [command]
+
+    def tag_for(row):
+        return f"{row['platform']}-{row['renderer']}-en-clock" if row["platform"] in BROWSERS else "host"
+
+    for row in rows:
+        tag = tag_for(row)
+        if tag in outputs:
+            continue
+        metrics, recording, independent = [directory / "output" / (tag + ext) for ext in (".json", ".mkv", ".ffmpeg.json")]
+        check = [sys.executable, "-B", str(decoder), str(recording)]
+        commands.append(shlex.join(check))
+        with independent.open("xb") as out:
+            subprocess.run(check, stdout=out, check=True, timeout=90)
+        outputs[tag] = [evidence(folder, file) for file in (metrics, recording, independent)]
+    command = " && ".join(commands)
+    save(manifest, dict(revision=revision, command=command, binary=binary, inputs=source, outputs=outputs,
+                        decoder=digest(decoder)))
+    for row in rows:
+        tag = tag_for(row)
+        artifacts = [*outputs[tag], evidence(folder, manifest)]
+        actual = movie_evidence(row, revision, folder, artifacts, command)
+        proof = directory / f"{row['id']}-{tag}.json"
+        save(proof, dict(**revision, key=key(row), command_or_protocol=command, actual=actual, artifacts=artifacts))
+        row.update(status="PASS", command_or_protocol=command, actual=actual,
+                   evidence=[evidence(folder, proof), *artifacts])
+
+
 def validate(rows, revision, folder):
     planned = plan(revision)
     files, go, seen = {}, {}, set()
@@ -478,6 +546,10 @@ def validate(rows, revision, folder):
             if any((folder / item["path"]).resolve() == first.resolve() for item in logs[1:]):
                 raise ValueError(f"{name} protocol cannot be its own evidence")
             check_protocol(row, actual)
+            if row["variant"] in ("movie-roundtrip", "ten-second-impulse"):
+                verified = movie_evidence(row, revision, folder, logs[1:], cmd)
+                if not exact(actual, verified):
+                    raise ValueError(f"{name} recording summary differs")
         if row["id"] == "S15-E10" and row["checks"]:
             if row["tests"]:
                 if not manifest["samples"] or not manifest["samples"][-1]["path"].endswith("airlock.json"):
@@ -613,20 +685,25 @@ def player_inputs(revision, root, target):
     return source
 
 
-def run_replay(rows, revision, folder, target, export, crew=False):
+def run_replay(rows, revision, folder, target, export, mode):
     """Use the reference captured in this report and a clean, freshly prepared player."""
     recorded = next((row for row in replay_rows(rows)
                      if row["status"] == "PASS" and run_mode(row) == "headless"), None)
-    if not crew and not recorded:
+    crew = mode == "crew"
+    movie = mode == "movie"
+    if mode == "replay" and not recorded:
         raise ValueError("record the headless route first")
-    ref = None if crew else folder / recorded["evidence"][-1]["path"]
-    mode = "crew" if crew else "replay"
+    ref = folder / recorded["evidence"][-1]["path"] if mode == 'replay' else None
     directory = folder / f"{mode}-{target}-{time.time_ns()}"
     directory.mkdir()
     root = export.resolve()
     source = player_inputs(revision, root, target)
     selected = [r for r in (crew_rows(rows) if crew else replay_rows(rows)) if not r["tests"] and
                 (r["platform"] in BROWSERS) == (target == "web")]
+    if movie:
+        platforms = BROWSERS if target == "web" else TARGETS[:1]
+        selected = [r for r in rows if r["variant"] in ("movie-roundtrip", "ten-second-impulse")
+                    and r["platform"] in platforms]
     report = directory / "output"
     report.mkdir()
     build = directory / ("story.wasm" if target == "web" else "story")
@@ -637,8 +714,12 @@ def run_replay(rows, revision, folder, target, export, crew=False):
     try:
         subprocess.run(cmd, cwd=ROOT, check=True, env=env)
         if target == "web":
-            run = ["node", "tools/websmoke/story-replay.mjs", str(root), str(build), "--crew" if crew else str(ref), str(report)]
+            run = ["node", "tools/websmoke/story-replay.mjs", str(root), str(build), "--movie" if movie else "--crew" if crew else str(ref), str(report)]
             subprocess.run(run, cwd=ROOT, check=True)
+        elif movie:
+            run = [str(build), "-data", str(root / "data"), "-movie", str(report / "host.mkv")]
+            with (report / "host.json").open("xb") as native:
+                subprocess.run(run, cwd=directory, stdout=native, check=True, timeout=90)
         else:
             run = [str(build), "-data", str(root / "data")] + (["-crew"] if crew else ["-trace", str(ref)])
             with (directory / "native.jsonl").open("w", encoding="utf-8") as native:
@@ -660,12 +741,15 @@ def run_replay(rows, revision, folder, target, export, crew=False):
         binary = evidence(directory, build)
     finally:
         build.unlink(missing_ok=True)
-    if len(list(report.glob("*.json"))) != len(selected):
+    if len(list(report.glob("*.json"))) != (1 if movie and target == 'host' else len(selected)):
         raise ValueError("incomplete playback matrix")
     command = shlex.join(cmd) + " && " + shlex.join(run)
     manifest = directory / "player.json"
     if not exact(player_inputs(revision, root, target), source):
         raise ValueError("export changed during the run")
+    if movie:
+        finish_movies(selected, folder, directory, revision, command, binary, source)
+        return
     save(manifest, dict(**revision, command=command, binary=binary, inputs=source))
     for row in selected:
         sample_id = "-".join([row["platform"], row["renderer"], row["variant"].split("-", 1)[1]])
@@ -686,7 +770,7 @@ def run_replay(rows, revision, folder, target, export, crew=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "export"])
+    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "export"])
     parser.add_argument("--dir", type=Path)
     parser.add_argument("--mode", choices=sorted(TAGS))
     parser.add_argument("--proof", type=Path, action="append")
@@ -712,7 +796,7 @@ def main():
         if not args.mode:
             parser.error("go needs --mode")
         code = run_go(rows, revision, folder, args.mode)
-    if args.action in ("export", "replay", "crew"):
+    if args.action in ("export", "replay", "crew", "movie"):
         if not args.target:
             parser.error("choose --target host or web")
         parent = folder / "last-signal" / args.target
@@ -728,7 +812,7 @@ def main():
             save(parent / "source.json", dict(revision=revision, target=args.target,
                                                files=exported_files(root, args.target)))
         else:
-            run_replay(rows, revision, folder, args.target, root, crew=args.action == "crew")
+            run_replay(rows, revision, folder, args.target, root, args.action)
     if args.action == "record":
         if not args.proof:
             parser.error("record needs --proof")
