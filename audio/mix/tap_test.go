@@ -97,6 +97,7 @@ func TestTapConcurrent(t *testing.T) {
 		}
 		var p [30]float32
 		for range 100 {
+			tap.ReadyPCM(len(p) / 2)
 			tap.Read(p[:])
 		}
 		tap.Stop()
@@ -192,5 +193,39 @@ func TestPacedRecordingHoldsPulseTiming(t *testing.T) {
 			t.Fatal(a)
 		}
 		tap.Stop()
+	}
+}
+
+func TestReadyPCMCountsPublishedFrames(t *testing.T) {
+	m := newMixer(t)
+	tap, err := m.TapOutput(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tap.Stop()
+	var b [16]float32
+	for i := 0; i < 32; i++ {
+		if tap.ReadyPCM(1) {
+			t.Fatal("empty", i)
+		}
+		tap.push(b[:4])
+		tap.push(b[:8])
+		if !tap.ReadyPCM(6) || tap.ReadyPCM(7) {
+			t.Fatal("queued", i)
+		}
+		tap.Read(b[:2])
+		if !tap.ReadyPCM(5) || tap.ReadyPCM(6) {
+			t.Fatal("partial", i)
+		}
+		tap.Read(b[:8])
+		if !tap.ReadyPCM(1) || tap.ReadyPCM(2) {
+			t.Fatal("pending", i)
+		}
+		tap.Read(b[:2])
+	}
+	tap.Discard(4)
+	tap.push(b[:10])
+	if !tap.ReadyPCM(1) || tap.ReadyPCM(2) {
+		t.Fatal("discard")
 	}
 }

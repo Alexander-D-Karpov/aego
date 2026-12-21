@@ -409,3 +409,90 @@ func (f *callbackFeed) Read(dst []float32) int {
 	clear(dst[2*n:])
 	return len(dst)/2 - n
 }
+
+type delayedMix struct {
+	tone
+	ready  atomic.Bool
+	polled chan struct{}
+}
+
+func (f *delayedMix) ReadyPCM(n int) bool {
+	if n > 0 {
+		select {
+		case f.polled <- struct{}{}:
+		default:
+		}
+	}
+	return f.ready.Load()
+}
+
+func (f *delayedMix) Read(p []float32) int {
+	if !f.ready.Load() {
+		clear(p)
+		return len(p) / 2
+	}
+	for i := range p {
+		p[i] = .25
+	}
+	return 0
+}
+
+func TestLiveWaitsForLastCallbackOffRenderThread(t *testing.T) {
+	for _, mode := range []string{"stop", "limit", "absent", "cancel"} {
+		t.Run(mode, func(t *testing.T) {
+			f := &delayedMix{polled: make(chan struct{}, 1)}
+			b := matroska.NewBuffer(1 << 20)
+			cfg := preset()
+			cfg.Out = media.Second / 30
+			r, err := Start(t.Context(), b, cfg, f, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer r.Cancel()
+			if err := r.Capture(0, paint); err != nil {
+				t.Fatal(err)
+			}
+			want := int64(480)
+			switch mode {
+			case "limit":
+				if err := r.Capture(time.Second, paint); err != ErrStopped {
+					t.Fatal(err)
+				}
+				want = 1600
+			default:
+				if err := r.Stop(10 * time.Millisecond); err != nil {
+					t.Fatal(err)
+				}
+			}
+			select {
+			case <-f.polled:
+			case <-r.Done():
+				t.Fatal("did not wait for final callback", r.Status())
+			case <-time.After(time.Second):
+				t.Fatal("writer stuck")
+			}
+			switch mode {
+			case "cancel":
+				r.Cancel()
+				if !errors.Is(wait(t, r).Err, context.Canceled) {
+					t.Fatal(r.Status())
+				}
+				return
+			case "absent":
+				if st := wait(t, r); st.Err != nil || st.SilentSamples != want {
+					t.Fatal(st)
+				}
+				return
+			}
+			f.ready.Store(true)
+			if st := wait(t, r); st.Err != nil || st.SilentSamples != 0 || !f.stopped.Load() {
+				t.Fatal(st)
+			}
+			m := checkMovie(t, b)
+			var last [2]int16
+			if _, err = m.ReadPCM(last[:], want-1); err != nil || last != [2]int16{8192, 8192} || m.Samples() != want {
+				t.Fatal(last, err, m.Samples())
+			}
+		})
+	}
+}

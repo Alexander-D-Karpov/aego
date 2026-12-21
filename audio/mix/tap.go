@@ -64,6 +64,16 @@ func (t *OutputTap) push(pcm []float32) {
 	t.dropped.Add(uint64(n - wrote))
 }
 
+// ReadyPCM reports whether complete device blocks cover the next frames without advancing the cursor.
+func (t *OutputTap) ReadyPCM(frames int) bool {
+	end := t.pending.at + int64(t.pending.frames)
+	if tail := t.spans.tail.Load(); tail != t.spans.head.Load() {
+		last := t.spans.buf[(tail-1)&t.spans.mask]
+		end = last.at + int64(last.frames)
+	}
+	return frames <= 0 || end-t.read >= int64(frames)
+}
+
 // Discard advances the capture cursor without copying output during a long pause.
 func (t *OutputTap) Discard(frames int64) {
 	if frames > 0 {

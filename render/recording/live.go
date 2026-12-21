@@ -73,11 +73,17 @@ type Live struct {
 	buffers                    chan []int16
 	scratch                    []float32
 	samples, wall              int64
+	tail, tailMissing          int64
 	finished                   chan struct{}
 	written, size, lastEncode  atomic.Int64
 	totalEncode, maxEncode     atomic.Int64
 	totalReadback, maxReadback time.Duration
 	final                      error
+}
+
+type bufferedMix interface {
+	AudioFeed
+	ReadyPCM(int) bool
 }
 
 type destination func(context.Context, func(io.WriteSeeker) error) error
@@ -160,6 +166,7 @@ func (r *Live) Status() Status {
 	select {
 	case <-r.finished:
 		st.Done = true
+		st.SilentSamples += r.tailMissing
 		st.Err = r.final
 		st.Bytes = r.size.Load()
 		st.Frames = r.written.Load()
@@ -176,7 +183,7 @@ func (r *Live) enqueue(b packet) {
 	r.peak = max(r.peak, len(r.queue))
 }
 
-func (r *Live) tick(now time.Duration, flush bool) error {
+func (r *Live) tick(now time.Duration, flush, stop bool) error {
 	if r.closing {
 		return ErrStopped
 	}
@@ -191,7 +198,13 @@ func (r *Live) tick(now time.Duration, flush bool) error {
 	}
 	r.now = now
 	limit := r.duration() >= time.Duration(r.plan.DurationNS())
-	r.sound(flush || limit)
+	if _, buffered := r.input.(bufferedMix); buffered && !r.paused && (limit || stop) {
+		r.sound(false)
+		total, _ := media.Rescale(int64(r.duration()), int64(r.plan.Config().Format.Rate), 1e9)
+		r.tail = total - r.samples
+	} else {
+		r.sound(flush || limit)
+	}
 	if limit {
 		r.end()
 		return ErrStopped
@@ -200,7 +213,7 @@ func (r *Live) tick(now time.Duration, flush bool) error {
 }
 
 func (r *Live) Pause(now time.Duration, paused bool) error {
-	if err := r.tick(now, paused != r.paused); err != nil {
+	if err := r.tick(now, paused != r.paused, false); err != nil {
 		return err
 	}
 	r.paused = paused
@@ -224,7 +237,7 @@ func (r *Live) Stop(now time.Duration) error {
 	if r.closing {
 		return nil
 	}
-	if err := r.tick(now, true); err != nil {
+	if err := r.tick(now, true, true); err != nil {
 		if err == ErrStopped {
 			return nil
 		}
@@ -245,7 +258,7 @@ func (r *Live) Capture(now time.Duration, draw func(*image.RGBA) error) error {
 	if draw == nil {
 		return capture.ErrFormat
 	}
-	if err := r.tick(now, false); err != nil {
+	if err := r.tick(now, false, false); err != nil {
 		return err
 	}
 	if r.paused {
@@ -336,12 +349,7 @@ func (r *Live) sound(flush bool) {
 		if !r.paused {
 			select {
 			case b := <-r.buffers:
-				for i, s := range p {
-					if math.IsNaN(float64(s)) {
-						s = 0
-					}
-					b[i] = int16(math.Round(float64(min(max(s, -1), 1)) * 32767))
-				}
+				quantize(b, p)
 				r.enqueue(packet{pcm: b[:2*n], first: r.samples})
 				r.missing += int64(lost)
 			default:
@@ -351,6 +359,46 @@ func (r *Live) sound(flush bool) {
 		}
 		count -= n
 	}
+}
+
+func quantize(b []int16, p []float32) {
+	for i, s := range p {
+		if math.IsNaN(float64(s)) {
+			s = 0
+		}
+		b[i] = int16(math.Round(float64(min(max(s, -1), 1)) * 32767))
+	}
+}
+
+// After the queue closes, only the writer reads the tap. Bound the wait even if the device disappears.
+func (r *Live) finishAudio(w *matroska.Writer) error {
+	if r.tail == 0 {
+		return nil
+	}
+	feed := r.input.(bufferedMix)
+	ctx, cancel := context.WithTimeout(r.ctx, 50*time.Millisecond)
+	defer cancel()
+	for !feed.ReadyPCM(int(r.tail)) && ctx.Err() == nil {
+		select {
+		case <-ctx.Done():
+		case <-time.After(time.Millisecond):
+		}
+	}
+	if err := r.ctx.Err(); err != nil {
+		return err
+	}
+	var b [2 * audioBlock]int16
+	for left := r.tail; left > 0; {
+		n := min(left, audioBlock)
+		p := r.scratch[:n*2]
+		r.tailMissing += int64(feed.Read(p))
+		quantize(b[:], p)
+		if err := w.Audio(b[:n*2]); err != nil {
+			return err
+		}
+		left -= n
+	}
+	return nil
 }
 
 func (r *Live) encode(dst io.WriteSeeker) error {
@@ -389,6 +437,9 @@ func (r *Live) encode(dst io.WriteSeeker) error {
 					return ErrEmpty
 				}
 				if err = fill(r.samples); err != nil {
+					return err
+				}
+				if err = r.finishAudio(w); err != nil {
 					return err
 				}
 				if err = w.Close(max(int64(r.duration()), r.lastPTS+1)); err != nil {
