@@ -277,9 +277,17 @@
         bar.classList.add("indeterminate");
         const go = new Go();
         const { instance } = await WebAssembly.instantiate(bytes, go.importObject);
+        // addModule can settle after the entire WASM program exits.
+        let alive = true;
+        globalThis.aegoOnWorkletLoad = (pending, loaded, failed) => {
+            pending.then(value => { if (alive && !go.exited) loaded(value); },
+                         error => { if (alive && !go.exited) failed(error); });
+        };
         try {
             await go.run(instance);
         } finally {
+            alive = false;
+            delete globalThis.aegoOnWorkletLoad;
             // wasm_exec.js may leave a wakeup queued after Go exits.
             go._scheduledTimeouts?.forEach(timer => clearTimeout(timer));
             go._scheduledTimeouts?.clear();

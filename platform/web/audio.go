@@ -213,7 +213,12 @@ func OpenAudio(want platform.AudioSpec) (*Audio, error) {
 		}
 		return nil
 	})
-	ctx.Get("audioWorklet").Call("addModule", a.url).Call("then", loaded, bad)
+	pending := ctx.Get("audioWorklet").Call("addModule", a.url)
+	if handler := g.Get("aegoOnWorkletLoad"); handler.Type() == js.TypeFunction {
+		handler.Invoke(pending, loaded, bad)
+	} else {
+		pending.Call("then", loaded, bad)
+	}
 	return a, nil
 }
 

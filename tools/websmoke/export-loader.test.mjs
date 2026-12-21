@@ -192,3 +192,26 @@ for (const status of [200, 206]) {
         assert.deepEqual(calls, ["bytes=3-4", "bytes=3-4"]);
     });
 }
+
+test("late AudioWorklet callbacks stay detached once the Go player exits", async () => {
+    const results = [];
+    let succeed, fail;
+    const {context, finished} = launch({async run(g,go) {
+        const ok = value => results.push(value);
+        const bad = error => results.push(error.message);
+        g.aegoOnWorkletLoad(Promise.resolve("ready"),ok,bad);
+        g.aegoOnWorkletLoad(Promise.reject(new Error("failed")),ok,bad);
+        g.aegoOnWorkletLoad(new Promise(done => {succeed=done;}),ok,bad);
+        g.aegoOnWorkletLoad(new Promise((_, reject) => {fail=reject;}),ok,bad);
+        await Promise.resolve();
+        g.aegoOnWorkletLoad(Promise.reject(new Error("exiting")),ok,bad);
+        go.exited = true;
+    }});
+    assert.equal(await finished,"running");
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(context.aegoOnWorkletLoad, undefined);
+    succeed("late");
+    fail(new Error("closed"));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(results, ["ready","failed"]);
+});
