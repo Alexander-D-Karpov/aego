@@ -287,6 +287,27 @@ The probe sends emulated keyboard, pointer and gamepad events to the input syste
 
 Проверка передаёт в систему ввода события эмулированных клавиатуры, указателя и геймпада. Она переключает язык кнопкой на экране и проверяет передачу управления при отключении ведущего. После загрузки сверьте маску ретрансляторов и коллизию двери. При обычном переходе проверьте смену кадров в архивной записи и перевод подписи. Микшер должен перейти к секции Calm, а тележка сдвинуться по нажатию D. В сценарии повтора первый запрос должен завершиться ошибкой, второй успешно, награда выдаётся один раз. Проверку физических устройств фиксируйте в J09.
 
+## J08. Long runs / Длительные проверки
+
+Use the same clean checkout and report directory as J10. Run the three commands in sequence. Select an available GL 3.3 device for the last run. Record the renderer, CPU, audio driver and any emulation alongside the results.
+
+Используйте ту же чистую копию и каталог отчёта, что в J10. Запускайте команды по очереди. Для последней проверки нужен GL 3.3. Запишите модель CPU, рендерер, аудиодрайвер и сведения об эмуляции.
+
+```sh
+for mode in profile race stress
+do
+  python3 -B tools/ci/story_acceptance.py go --mode "$mode" || exit 1
+done
+```
+
+* **profile** measures the graph and timeline editors. The offline player mixes two music stems and one video voice at 48 kHz in blocks of 512. Each of 20 intervals switches language and seeks in a 620-second clip. The report includes the raw measurements in `events.jsonl` and a `drift.svg` plot of the largest audio/video clock difference in each interval. The dashed line marks one sample. The decoder may queue one picture and start one more. The PCM reader uses a 16,384-frame ring and a 2,048-frame read block. Device latency requires a separate measurement.
+* **race** runs the concurrent ownership and cancellation cases with the Go race detector.
+* **stress** repeats the editor Play cycle and the pending movie transitions 100 times each. It also measures idle system allocations with and without a dialogue waiting for input.
+
+* **profile** измеряет редакторы графа и монтажной шкалы. Автономный плеер сводит два музыкальных слоя и звук видео при 48 кГц блоками по 512 кадров. Для каждого из 20 интервалов выбирается другая локализация и точка в 620-секундном ролике. Измерения лежат в `events.jsonl`. График `drift.svg` показывает максимальное расхождение часов в каждом интервале. Пунктир отмечает один сэмпл. Разрешены один готовый кадр и один в обработке. Кольцевой буфер PCM вмещает 16 384 кадра, блок чтения содержит 2048 кадров. Задержку устройства измеряют отдельно.
+* **race** проверяет совместную работу и отмену с детектором гонок Go.
+* **stress** по 100 раз повторяет запуск игры в редакторе и смену состояния ещё загружаемого видео. Дополнительно измеряет выделение памяти в простое и во время ожидания ответа на реплику.
+
 ## J10. Evidence for one tree / Подтверждение одного дерева
 
 Run on a clean checkout containing the integrated UI baseline. Keep evidence outside tracked directories. Use one writer per report. The default folder is `.cache/stage15/<12-digit-revision>/` under this checkout. Pass the same absolute `--dir` to every command to store it elsewhere. A rerun creates another attempt and preserves logs. Each successful collection replaces only the selected rows. Validation requires a full clone with the baseline in its history.

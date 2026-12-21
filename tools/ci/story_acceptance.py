@@ -32,7 +32,8 @@ BROWSERS = ("chromium", "firefox")
 WEB = list(product(BROWSERS, ("webgl2", "canvas2d")))
 TAGS = {"headless": "", "nonative": "aego_nonative", "native": "aego_editor,aego_gltest",
         "release": "aego_export_smoke", "downloads": "aego_story_downloads,aego_nonative",
-        "docs": "", "wasm": "aego_nonative"}
+        "profile": "aego_nonative,aego_story_profile", "stress": "aego_editor,aego_gltest,aego_story_profile",
+        "race": "aego_nonative", "docs": "", "wasm": "aego_nonative"}
 REPLAY_TEST = "tests/integration.TestDialogueAirlockRecording"
 DOWNLOAD_TEST = "tests/integration.TestStoryBrowserDownloads"
 CREW_TEST = "tests/integration.TestLastSignalCrew"
@@ -40,6 +41,19 @@ TAPE = ROOT / "tests/storyreplay/testdata/airlock.aeinput"
 MIX_TEST = "modules/audio.TestMixerLoad"
 SKIP_TEST = "format/sequence.TestAirlockSkipMatrix"
 SECOND = 70_560_000
+MEDIA_TEST = "modules/audio.TestTenMinutesOfMedia"
+LOAD_TESTS = {
+    "lifetime-100": ("stress", ["app/edit.TestStoryPlayLifetimes", "modules/narrative.TestSequencePendingLifetime",
+                               "modules/narrative.TestIdleStoryNoAllocations"]),
+    "graph-and-timeline": ("profile", ["modules/narrative/editor.TestLargeDialogue",
+                                      "modules/narrative/editor.TestLongTimeline"]),
+    "long-media": ("profile", [MEDIA_TEST]),
+    "race": ("race", ["modules/narrative.TestSequencePendingLifetime", "audio/mix.TestTapConcurrent",
+                      "format/dialogue.TestVisitBuffersArePrivateUntilCommit", "script/bind.TestRepeatedHostLabels",
+                      "script/vm.TestHostStringCacheIsBoundedAndWeak", "modules/narrative/editor.TestLiveDialogueSearchAndUndo",
+                      "render/recording.TestCancelOnFlush"]),
+}
+
 
 
 def test_modes(test):
@@ -108,7 +122,11 @@ def plan(revision):
                 "gl33" if mode == "native" else "none", tests)
         if case["protocols"] != "-":
             for variant in case["protocols"].split():
-                add(code, variant, tests=ROUTES.get((code,variant), ()))
+                if code == "J08" and variant in LOAD_TESTS:
+                    mode, tests = LOAD_TESTS[variant]
+                    add(code, variant, renderer="gl33" if mode == "stress" else "none", tests=tests)
+                else:
+                    add(code, variant, tests=ROUTES.get((code,variant), ()))
 
     for platform, renderer in WEB:
         for code, variant in (("C10", "unlock-and-seek"), ("H03", "split-dpr"),
@@ -159,6 +177,8 @@ def plan(revision):
 def run_mode(row):
     if not row["tests"]:
         return None
+    if row["id"] == "S15-J08" and row["variant"] in LOAD_TESTS:
+        return LOAD_TESTS[row["variant"]][0]
     if (row["id"][4:],row["variant"]) in ROUTES:
         return "headless"
     if DOWNLOAD_TEST in row["tests"]:
@@ -178,6 +198,57 @@ def crew_rows(rows):
 
 def exact(a, b):
     return json.dumps(a, sort_keys=True, allow_nan=False) == json.dumps(b, sort_keys=True, allow_nan=False)
+
+
+def media_evidence(folder, log, *, write=False):
+    parts = []
+    with log.open(encoding="utf-8") as stream:
+        for event in map(json.loads, stream):
+            if (event["Action"] == "output"
+                    and event["Package"].removeprefix("aego/") + "." + event.get("Test", "") == MEDIA_TEST):
+                parts.append(event["Output"])
+    output = "".join(parts)
+    pattern = r"media segment=(\d+) locale=(\d+) seek_ns=(\d+) max_drift_ns=(\d+) heap=(\d+) ahead=(\d+)"
+    samples = [tuple(map(int, m)) for m in re.findall(pattern, output)]
+    if len(samples) != 20:
+        raise ValueError("expected 20 complete media segments")
+    for i, (segment, locale, seek, drift, heap, ahead) in enumerate(samples):
+        if (segment != i or locale != i % 2 or not seek or drift > 10**9 // 48000
+                or not 0 < heap <= samples[0][4] + 8 * 2**20 or not 4096 <= ahead <= 19456):
+            raise ValueError(f"invalid media segment {i}")
+    peak = max(s[3] for s in samples)
+    totals = re.findall(r"audio_frames=(\d+) peak_voices=(\d+) max_lead_samples=(\d+) peak_image=(\d+) "
+                        r"ready=(\d+) in_flight=(\d+) peak_heap=(\d+) drift_ns=(\d+)", output)
+    if len(totals) != 1:
+        raise ValueError("expected a single media summary")
+    frames, voices, lead, image, ready, flight, memory, drift = map(int, totals[0])
+    if (frames != 600*48000 or voices != 3 or lead != max(s[5] for s in samples)
+            or not 0 < image <= 115200 or max(ready, flight) > 1
+            or memory != max(s[4] for s in samples) or drift != peak):
+        raise ValueError("media summary differs from samples or exceeds budget")
+    metadata = dict(frames=frames, voices=voices, lead=lead, image=image, ready=ready, in_flight=flight,
+                    peak_heap=memory, max_drift_ns=peak, seek_ns=[s[2] for s in samples])
+    points = " ".join(f"{68+i*32},{218-v*180/20833:.3f}" for i, _, _, v, _, _ in samples)
+    chart = f"""<svg xmlns="http://www.w3.org/2000/svg" width="744" height="268" viewBox="0 0 744 268">
+<title>Peak absolute audio/video drift per 30 second interval, 48 kHz</title>
+<rect width="744" height="268" fill="#18222e"/>
+<g font-family="sans-serif" font-size="14" fill="#eef5fc">
+<text x="24" y="24">One sample · 20,833 ns</text>
+<path d="M68 38H676" stroke="#ff965a" stroke-dasharray="6 4"/>
+<path d="M68 38V218H676" fill="none" stroke="#9aaeca"/>
+<text x="22" y="222">0 ns</text>
+<text x="68" y="246">1</text><text x="662" y="246">20</text>
+<text x="372" y="246" text-anchor="middle">Interval · alternating languages</text>
+<text x="372" y="125" text-anchor="middle">Peak drift · {peak} ns</text>
+<polyline points="{points}" fill="none" stroke="#63ecc7" stroke-width="3"/>
+</g></svg>
+"""
+    artifact = log.parent / "drift.svg"
+    if write:
+        artifact.write_bytes(chart.encode())
+    elif artifact.read_bytes() != chart.encode():
+        raise ValueError("drift chart differs from recording")
+    return metadata, [evidence(folder, artifact)]
 
 
 def mixer_evidence(folder, directory):
@@ -754,6 +825,12 @@ def validate(rows, revision, folder):
                 observation, extra = mixer_evidence(folder, first.parent)
                 if not exact(actual.get("mixer"), observation):
                     raise ValueError(f"{name} mixer metrics differ")
+            if MEDIA_TEST in row["tests"]:
+                observation, extra = media_evidence(folder, log_path)
+                if not exact(actual.get("media"), observation):
+                    raise ValueError(f"{name} media metrics differ")
+            if run_mode(row) == "race" and "-race" not in shlex.split(cmd):
+                raise ValueError(f"{name} missing race instrumentation")
             if (cmd != manifest["command"] or run_mode(row) != manifest["mode"]
                     or logs[1:] != [manifest["log"]] + manifest["samples"] + extra):
                 raise ValueError(f"{name} mixed executions")
@@ -860,6 +937,8 @@ def run_go(rows, revision, folder, mode):
     cwd = ROOT if mode != "docs" else ROOT / "tools/gendocs"
     paths = sorted({"./" + (ROOT / pkg).relative_to(cwd).as_posix() for pkg in packages})
     cmd = ["go", "test", "-count=1", "-json", "-p=1", "-timeout=45m"]
+    if mode == "race":
+        cmd.append("-race")
     if TAGS[mode]:
         cmd.append("-tags=" + TAGS[mode])
     env = os.environ.copy()
@@ -922,6 +1001,12 @@ def run_go(rows, revision, folder, mode):
             except (ValueError, OSError, KeyError, TypeError) as err:
                 status = "FAIL"
                 actual.update(status=status, reason=f"mixer evidence: {err}")
+        if MEDIA_TEST in row["tests"] and status == "PASS":
+            try:
+                actual["media"], extra = media_evidence(folder, log, write=True)
+            except (ValueError, OSError, KeyError, TypeError) as err:
+                status = "FAIL"
+                actual.update(status=status, reason=f"media evidence: {err}")
         if key(row) in lessons:
             actual["lesson"], extra = lessons[key(row)]
         row.update(command_or_protocol=record["command"], actual=actual, evidence=proof+extra, status=status)

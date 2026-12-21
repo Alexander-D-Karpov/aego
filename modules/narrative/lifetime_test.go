@@ -9,9 +9,52 @@ import (
 
 	"aego/core/ids"
 	"aego/engine"
+	"aego/format/dialogue"
 	"aego/format/matroska"
 	"aego/scene"
+	"aego/schema"
 )
+
+func TestIdleStoryNoAllocations(t *testing.T) {
+	d, err := dialogue.Parse([]byte(`dialogue version=1 {
+  entry id="call" {name="start" next={id="incoming" to="report"}}
+  line id="report" {text="radio.hail" next={id="confirm" to="done"}}
+  end id="done" {result="sent"}
+ }`), "drone")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sc := scene.New(scene.NewTypes(schema.NewRegistry()), radioFixture{bytes: d.Binary()}, scene.Options{})
+	ownerID := ids.NodeID{Lo: 3}
+	owner := sc.CreateWithID(sc.Root(), "drone", ownerID)
+	sc.Flush()
+	world := engine.NewWorld("radio")
+	s := &Service{sc: sc, world: world, module: New()}
+	world.SetService(ServiceID, s)
+	ctx := &engine.Context{World: world, Dt: 1.0 / 60}
+	frame := func() {
+		stepSystem{}.Run(ctx)
+		displaySystem{}.Run(ctx)
+		presentSystem{}.Run(ctx)
+	}
+	measure := func(label string) {
+		t.Helper()
+		n := testing.AllocsPerRun(600, frame)
+		t.Logf("%s 600 frames %.3f allocations/frame", label, n)
+		if n != 0 || s.movies.count != 0 || len(s.sounding) != 0 {
+			t.Fatalf("unnecessary work while %s", label)
+		}
+	}
+	measure("idle")
+	id := ids.AssetID{Lo: 1}
+	if _, err := s.Start(owner, id, "start", 0); err != nil {
+		t.Fatal(err)
+	}
+	measure("waiting on a line")
+	if s.sessions[0].run == nil || s.sessions[0].run.Phase() != dialogue.Line {
+		t.Fatal("did not retain a visible line")
+	}
+}
 
 type openGate struct {
 	entered, closed chan struct{}

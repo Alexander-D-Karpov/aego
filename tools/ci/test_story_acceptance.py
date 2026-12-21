@@ -608,6 +608,13 @@ class StoryValidation(unittest.TestCase):
             for test in sorted(tests):
                 pkg, name = test.split(".Test")
                 packages.add(pkg)
+                if test == gate.MEDIA_TEST:
+                    lines = [f"media segment={i} locale={i%2} seek_ns=34000 max_drift_ns={i} heap=99999 ahead=4192"
+                             for i in range(20)]
+                    lines.append("audio_frames=28800000 peak_voices=3 max_lead_samples=4192 peak_image=57600 "
+                                 "ready=1 in_flight=1 peak_heap=99999 drift_ns=19")
+                    for line in lines:
+                        print(json.dumps(dict(Package=pkg, Action="output", Test="Test"+name, Output=line+"\n")), file=f)
                 if test in crew:
                     line = "test.go:2: crew " + json.dumps(crew[test]) + "\n"
                     print(json.dumps(dict(Package=pkg, Action="output", Test="Test"+name, Output=line)), file=f)
@@ -627,7 +634,7 @@ class StoryValidation(unittest.TestCase):
             samples.append(gate.evidence(self.folder, tape))
         manifest = self.folder / (mode + ".json")
         proof = dict(revision=self.revision, mode=mode, log=gate.evidence(self.folder, log),
-                     samples=samples, command="go test -json", exit=0)
+                     samples=samples, command="go test -json" + (" -race" if mode == "race" else ""), exit=0)
         gate.save(manifest, proof)
         if gate.MIX_TEST in tests:
             self.mixer()
@@ -637,6 +644,8 @@ class StoryValidation(unittest.TestCase):
             extra = []
             if gate.MIX_TEST in row["tests"]:
                 actual["mixer"], extra = gate.mixer_evidence(self.folder, self.folder)
+            if gate.MEDIA_TEST in row["tests"]:
+                actual["media"], extra = gate.media_evidence(self.folder, log, write=True)
             if gate.key(row) in lessons:
                 actual["lesson"], extra = lessons[gate.key(row)]
             row.update(status="PASS", command_or_protocol=proof["command"], actual=actual,
@@ -648,6 +657,20 @@ class StoryValidation(unittest.TestCase):
             gate.save(self.folder / f"mix-{backend}.json", dict(Backend=backend, OS="linux", Arch="amd64",
                       Rate=48000, Frames=512, Voices=37, Warmup=120, Dropped=0, EventsLost=0, Allocs=0,
                       BaselineHeap=1000, PreparedHeap=2000, CPUs=4, Threads=2, Go="go1.27.4", Runs=[trial]*3))
+
+    def test_media_segments_and_chart(self):
+        self.go("profile")
+        self.check()
+        log = self.folder / "profile.jsonl"
+        text = log.read_text()
+        for field in ("segment=7", "locale=1", "max_drift_ns=8", "audio_frames=28800000", "in_flight=1"):
+            log.write_text(text.replace(field, field + "99999", 1))
+            with self.assertRaisesRegex(ValueError, "media"):
+                gate.media_evidence(self.folder, log)
+        log.write_text(text)
+        (self.folder / "drift.svg").write_text("wrong")
+        with self.assertRaisesRegex(ValueError, "drift chart"):
+            gate.media_evidence(self.folder, log)
 
     def test_mixer_observations(self):
         self.go()
