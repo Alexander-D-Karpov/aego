@@ -20,6 +20,7 @@ import (
 	"aego/core/log"
 	"aego/core/mathx"
 	"aego/editor/core/artedit"
+	"aego/editor/core/code"
 	"aego/editor/core/context"
 	"aego/editor/core/document"
 	"aego/editor/core/workspace"
@@ -531,6 +532,34 @@ func TestImagePendingCandidateRejectsChangedSourceBeforeWatcherRevision(t *testi
 	}
 }
 
+func TestImagePreviewDistinguishesJournalsAtTheSameRevision(t *testing.T) {
+	f := imageAuthoringFixture(t)
+	d, err := f.ed.OpenAsset(f.height)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := d.View.(*imageState)
+	defer v.candidate.close()
+	if !waitImageCandidate(t, &v.candidate, v.inputRevision, 0, false) {
+		t.Fatal("initial candidate failed")
+	}
+	previous := d.Metadata.Code
+	meta, err := asset.ParseSourceMeta(previous.Bytes(), d.Metadata.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	meta.Settings["height_strength"] = aetext.Float32(9)
+	revision := v.inputRevision
+	d.Metadata.Code = code.New(asset.MarshalSourceMeta(meta))
+	if d.Metadata.Code.Rev() != previous.Rev() {
+		t.Fatal("expected equal local counters")
+	}
+	v.refresh(f.ed, d)
+	if v.meta.Settings.Float("height_strength", 0) != 9 || v.inputRevision == revision || !waitImageCandidate(t, &v.candidate, v.inputRevision, 0, false) {
+		t.Fatal("journal identity did not invalidate the previous metadata preview")
+	}
+}
+
 func TestImageReloadDiskReplacesMetadataIdentityAndPendingCandidate(t *testing.T) {
 	f := imageAuthoringFixture(t)
 	d, err := f.ed.OpenAsset(f.height)
@@ -543,6 +572,13 @@ func TestImageReloadDiskReplacesMetadataIdentityAndPendingCandidate(t *testing.T
 	}
 	good, previousCode, previousRevision := v.candidate.good, d.Metadata.Code, v.inputRevision
 	blocked := make(chan struct{})
+	defer func() {
+		select {
+		case <-blocked:
+		default:
+			close(blocked)
+		}
+	}()
 	v.candidate.start(v.inputRevision, 0, func() (*imagePixels, error) {
 		<-blocked
 		return normalPreviewPixels(255, 128, 128), nil
@@ -561,8 +597,8 @@ func TestImageReloadDiskReplacesMetadataIdentityAndPendingCandidate(t *testing.T
 	if v.message != "" {
 		t.Fatal(v.message)
 	}
-	if d.Metadata.Code == previousCode || d.Metadata.Code.Rev() != previousCode.Rev() {
-		t.Fatal("fixture did not replace the journal with a reused revision")
+	if d.Metadata.Code == previousCode || d.Metadata.Code.Rev() != previousCode.Rev()+1 {
+		t.Fatal("reloading an owned asset must replace its journal and advance the revision")
 	}
 	if v.meta.Settings.Float("height_strength", 0) != 9 || v.inputRevision == previousRevision || v.pendingSave || d.Dirty() {
 		t.Fatal("Reload Disk retained cached metadata or an old pending Save")
