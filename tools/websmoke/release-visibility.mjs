@@ -19,7 +19,9 @@ fs.mkdirSync(out, { recursive: true });
 const limit = JSON.parse(fs.readFileSync(new URL("./bench-gates.json", import.meta.url))).hiddenClampedS;
 const digests = Object.fromEntries(["game.wasm", "data/manifest.aetext"].map(name =>
     [name, createHash("sha256").update(fs.readFileSync(path.join(root, name))).digest("hex")]));
-const report = { project: "examples/platformer-stable", root, seed: 42, digests, browsers: [] };
+const recording = opts.recording === "1";
+const canvasOnly = recording && opts.renderer === "canvas2d";
+const report = { project: recording ? "examples/last-signal" : "examples/platformer-stable", root, seed: 42, digests, browsers: [] };
 
 function wrapper(title) {
     // The actual exported shell, loader, data and WASM are served unchanged.
@@ -27,14 +29,53 @@ function wrapper(title) {
     <style>html,body,iframe{width:100%;height:100%;margin:0;border:0}</style>
     <iframe src="/?seed=42" id="game"></iframe><script>
     const w = document.getElementById("game").contentWindow;
+    const recording = ${recording};
     function report(kind,extra={}) { navigator.sendBeacon("/__event",
-        JSON.stringify({kind,...extra,stats:JSON.parse(w.aegoGame.stats()),at:performance.now()})); }
+        JSON.stringify({kind,...extra,stats:JSON.parse(w.aegoGame.stats()),at:performance.now(),
+            audio:recording ? JSON.parse(w.aegoAudioStats()) : undefined,
+            capture:recording ? w.aegoRecording?.status() : undefined})); }
+    function failed(e) { report("capture-error",{message:String(e)}); }
+    async function finish() {
+        const recorder=w.aegoRecording;
+        const initial=recorder.status();
+        const deadline=performance.now()+30000;
+        while (recorder.status().frames<initial.frames+8 || recorder.status().seconds<initial.seconds+2.5) {
+            if (!recorder.status().active || performance.now()>deadline) throw Error("recording did not resume");
+            await new Promise(r=>setTimeout(r,100));
+        }
+        recorder.stop();
+        while (recorder.status().active) await new Promise(r=>setTimeout(r,100));
+        if (!recorder.status().ready) throw Error("recording unavailable");
+        const blob=await (await fetch(w.document.getElementById("record-download").href)).blob();
+        const response=await fetch("/__movie",{method:"POST",body:blob});
+        if (!response.ok) throw Error("capture upload "+response.status);
+        report("captured");
+    }
+    function start(e) {
+        if (e.code!=="KeyR" || !e.isTrusted || w.aegoRecording?.status().active) return;
+        e.preventDefault();
+        e.stopPropagation();
+        try {
+            w.aegoRecording.start({audio:true});
+            const timer=setInterval(()=>{
+                if (w.aegoRecording.status().frames>=8 && w.aegoRecording.status().seconds>=1.5) {
+                    clearInterval(timer);
+                    report("recording",{trusted:e.isTrusted});
+                }
+            },100);
+        } catch (err) { failed(err); }
+    }
     let interval = setInterval(()=>{
         if (!w.aegoGame || w.aegoGame.frames() < 10) return;
         clearInterval(interval);
+        if (recording) {
+            window.addEventListener("keydown",start,true);
+            w.addEventListener("keydown",start,true);
+        }
         w.document.addEventListener("visibilitychange", e => {
             report(w.document.hidden ? "hidden" : "visible",{trusted:e.isTrusted});
             if (!w.document.hidden) {
+                if (recording && w.aegoRecording.status().active) finish().catch(failed);
                 const frame=w.aegoGame.frames();
                 if (!w.aegoGame.window(frame+1,frame+2,()=>queueMicrotask(()=>report("resumed")),()=>{})) {
                     report("resume-monitor-error");
@@ -42,6 +83,16 @@ function wrapper(title) {
             }
         });
         const canvas=w.document.querySelector("canvas[data-aego]");
+        if (recording) {
+            canvas.focus();
+            w.aegoAudioMute(false);
+            const poll=setInterval(()=>{
+                if (JSON.parse(w.aegoAudioStats()).running) {
+                    clearInterval(poll);
+                    report("playing");
+                }
+            },100);
+        }
         report("ready",{viewport:[w.innerWidth,w.innerHeight],dpr:w.devicePixelRatio,drawingSize:[canvas.width,canvas.height]});
     },100);
     </script>`;
@@ -58,9 +109,34 @@ async function check(name, result) {
             req.setEncoding("utf8");
             req.on("data", part => { if (body.length < 65536) body += part; });
             req.on("end", () => {
-                try { events.push(JSON.parse(body)); res.writeHead(204); }
+                try {
+                    const data = JSON.parse(body);
+                    events.push(data);
+                    if (recording && data.capture?.frames) console.log(name, data.kind, data.capture.frames, data.audio.running);
+                    res.writeHead(204);
+                }
                 catch { res.writeHead(400); }
                 res.end();
+            });
+            return;
+        }
+        if (recording && url.pathname === "/__movie" && req.method === "POST") {
+            const chunks = [];
+            let size = 0;
+            req.on("data", part => {
+                size += part.length;
+                if (size <= 32 << 20) chunks.push(part);
+            });
+            req.on("end", () => {
+                if (size < 1 || size > 32 << 20 || result.movie) {
+                    res.writeHead(400).end();
+                    return;
+                }
+                result.movie = name + "-resumed.webm";
+                const body = Buffer.concat(chunks);
+                fs.writeFileSync(path.join(out, result.movie), body);
+                result.movieHash = createHash("sha256").update(body).digest("hex");
+                res.writeHead(204).end();
             });
             return;
         }
@@ -101,6 +177,14 @@ async function check(name, result) {
                "--ignore-gpu-blocklist", "--disable-background-networking", "--window-size=1350,840", url];
         if (firefox) fs.writeFileSync(path.join(dir, "user.js"),
             'user_pref("webgl.force-enabled",true);\nuser_pref("browser.shell.checkDefaultBrowser",false);\nuser_pref("browser.startup.firstrunSkipsHomepage",false);\n');
+        if (recording) {
+            if (firefox) fs.appendFileSync(path.join(dir, "user.js"), 'user_pref("media.volume_scale","0.0");\n');
+            else args.unshift("--mute-audio");
+            if (canvasOnly) {
+                if (firefox) fs.appendFileSync(path.join(dir,"user.js"),'user_pref("webgl.disabled",true);\n');
+                else args.unshift("--disable-webgl");
+            }
+        }
         stderr = fs.openSync(path.join(out, name + "-browser.log"), "w");
         browser = launchVisibilityBrowser(executable, args, stderr);
         await waitForVisibilityBrowser(browser);
@@ -109,6 +193,8 @@ async function check(name, result) {
             while (Date.now() < deadline) {
                 if (browser.error) throw browser.error;
                 if (browser.exited || browser.guard.exitCode !== null || browser.guard.signalCode) throw new Error("browser exited before " + kind);
+                const error = events.find(e => e.kind === "capture-error");
+                if (error) throw new Error(error.message);
                 const e = events.slice(after).find(e => e.kind === kind);
                 if (e) return e;
                 await sleep(100);
@@ -117,6 +203,7 @@ async function check(name, result) {
         }
         const ready = await wait("ready");
         result.renderer = ready.stats.renderer;
+        if (recording) assert.equal(result.renderer === "Canvas 2D", canvasOnly, result.renderer);
         const xdo = (...args) => execFileSync("xdotool", args, { encoding: "utf8", timeout: 10000 }).trim();
         const win = xdo("search", "--sync", "--onlyvisible", "--name", token).split("\n").at(-1);
         // A fresh Firefox profile may insert a Privacy Notice tab; click the game's first tab rather than assuming only two tabs exist.
@@ -131,6 +218,15 @@ async function check(name, result) {
         showGameTab();
         await wait("resumed");
         await sleep(1000);
+        if (recording) {
+            // Start audio in the game frame with a trusted gesture well away from the answer buttons.
+            xdo("mousemove", "--window", win, "120", "290");
+            xdo("click", "1");
+            await wait("playing");
+            xdo("key", "--clearmodifiers", "r");
+            const started = await wait("recording");
+            assert(started.trusted && started.capture.active && !started.capture.paused);
+        }
         const start = events.length;
         result.measuredFromEvent = start;
         xdo("key", "--clearmodifiers", "ctrl+Tab");
@@ -151,6 +247,19 @@ async function check(name, result) {
         assert(resumed.stats.clamped - hidden.stats.clamped <= limit, "hidden time caused a catch-up");
         assert.equal(resumed.stats.postFXFailures, hidden.stats.postFXFailures);
         assert.deepEqual(served, digests);
+        if (recording) {
+            const done = (await wait("captured", start)).capture;
+            assert(hidden.capture.active && hidden.capture.paused && !visible.capture.paused);
+            assert.equal(visible.capture.frames, hidden.capture.frames);
+            assert(Math.abs(visible.capture.seconds - hidden.capture.seconds) < .1);
+            assert(done.ready && !done.active && done.audio && !done.reason);
+            assert(done.frames >= hidden.capture.frames + 6 && done.seconds > hidden.capture.seconds);
+            const movie = path.join(out, result.movie);
+            assert.equal(fs.statSync(movie).size, done.bytes);
+            const {media} = await import("./recording.mjs");
+            result.decoded = media(movie, true, false, done.seconds);
+            assert(result.decoded.firstPeak > 30 && result.decoded.lastPeak > 30, "audio missing before hide or after resume");
+        }
     } catch (e) {
         failure = e;
     } finally {
@@ -185,7 +294,7 @@ for (const name of (opts.browsers ?? "chromium,firefox").split(",")) {
     catch (error) {
         result.passed = false;
         result.failure = String(error);
-        if (visibilityFailureOutcome(name, error, process.env.AEGO_CI_WEB_WARN === "1", result.measuredFromEvent !== undefined) === "warning") {
+        if (!recording && visibilityFailureOutcome(name, error, process.env.AEGO_CI_WEB_WARN === "1", result.measuredFromEvent !== undefined) === "warning") {
             result.warning = true;
             result.unverified = "Firefox did not complete visibility setup; hide/resume was not tested";
         } else process.exitCode = 1;

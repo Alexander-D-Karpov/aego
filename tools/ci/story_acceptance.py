@@ -93,7 +93,7 @@ def plan(revision):
         for code, variant in (("C10", "unlock-and-seek"), ("H03", "split-dpr"),
                               ("H07", "autoplay-hidden-recovery"), ("H09", "worker-failure"),
                               ("H10", "decode-offline"), ("I09", "movie-roundtrip"),
-                              ("J07", "dev"), ("J07", "release")):
+                              ("I04", "resize-pause-resume"), ("J07", "dev"), ("J07", "release")):
             add(code, variant, platform, renderer)
         for response in (200, 206):
             add("H08", f"http-{response}-seek-disconnect", platform, renderer)
@@ -700,6 +700,10 @@ def validate(rows, revision, folder):
             if any((folder / item["path"]).resolve() == first.resolve() for item in logs[1:]):
                 raise ValueError(f"{name} protocol cannot be its own evidence")
             check_protocol(row, actual)
+            if row["variant"] == "resize-pause-resume":
+                source = player_inputs(revision, folder / "last-signal/web/release", "web")
+                if not exact(actual, story_capture.verify_tabs(row, revision, source, folder, logs[1:], cmd, load_json)):
+                    raise ValueError(f"{name} tab measurements differ")
             if row["variant"] == "off-live-offline":
                 source = player_inputs(revision, folder / "last-signal/host/release", "host")
                 data = load_json(folder / logs[1]["path"])
@@ -942,7 +946,7 @@ def run_replay(rows, revision, folder, target, export, mode):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "pages", "export", "performance"])
+    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "pages", "export", "performance", "tabs"])
     parser.add_argument("--dir", type=Path)
     parser.add_argument("--mode", choices=sorted(TAGS))
     parser.add_argument("--proof", type=Path, action="append")
@@ -985,6 +989,9 @@ def main():
                                                files=exported_files(root, args.target)))
         else:
             run_replay(rows, revision, folder, args.target, root, args.action)
+    if args.action == "tabs":
+        root = folder / "last-signal/web/release"
+        story_capture.run_tabs(rows, revision, folder, root, player_inputs(revision, root, "web"), save, load_json)
     if args.action == "performance":
         root = folder / "last-signal/host/release"
         row = next(r for r in rows if r["variant"] == "off-live-offline")

@@ -144,3 +144,82 @@ def run(row, revision, folder, game, source, save):
     proof = directory / "performance.json"
     save(proof, dict(**revision, key=key(row), command_or_protocol=command, actual=actual, artifacts=logs))
     row.update(status="PASS", actual=actual, command_or_protocol=command, evidence=[evidence(folder, proof), *logs])
+
+
+VISIBILITY = ROOT / "tools/websmoke/release-visibility.sh"
+
+
+def hidden_summary(row, result, movie_size):
+    require(result["browser"] == row["platform"] and result["passed"] is True
+            and result["movie"] == row["platform"] + "-resumed.webm" and "failure" not in result
+            and (result["renderer"] == "Canvas 2D") == (row["renderer"] == "canvas2d"),
+            "wrong browser or renderer")
+    events = result["events"]
+    index = result["measuredFromEvent"]
+    require(index > 0 and [e["kind"] for e in events[index-1:]] ==
+            ["recording", "hidden", "visible", "resumed", "captured"], "visibility sequence")
+    start, hide, show, resumed, stop = events[index-1:]
+    require(all(e["trusted"] is True for e in (start, hide, show))
+            and show["at"] - hide["at"] >= 2000 and start["audio"]["running"] and stop["audio"]["running"],
+            "missing trusted tab switch or audio")
+    require(hide["stats"]["ticks"] == show["stats"]["ticks"]
+            and hide["stats"]["frames"] == show["stats"]["frames"] == resumed["stats"]["frames"] - 1
+            and 0 <= result["activeSecondsWhileHidden"] <= 0.05 and 0 <= result["clampedOnResume"] <= 0.05,
+            "hidden simulation advanced")
+    held, visible, final = [event["capture"] for event in (hide, show, stop)]
+    require(held["active"] and held["paused"] and not visible["paused"]
+            and held["frames"] == visible["frames"] and abs(visible["seconds"]-held["seconds"]) < .1,
+            "hidden interval entered the recording")
+    data = result["decoded"]
+    require(final["ready"] and not final["active"] and final["audio"] and not final["reason"]
+            and (final["width"], final["height"]) == (1280, 720)
+            and final["frames"] >= held["frames"] + 6 and final["seconds"] >= visible["seconds"] + 2
+            and final["bytes"] == movie_size > 0 and final["missed"] >= 0,
+            "unfinished resume")
+    require(data["frames"] >= 2 and data["firstPeak"] > 30 and data["lastPeak"] > 30
+            and abs(data["audioSeconds"] - final["seconds"]) < .5, "missing or discontinuous audio")
+    return dict(status="PASS", executed=True, renderer=row["renderer"], backend=result["renderer"],
+                browser_version=result["version"], versions=result["version"], profile=data["codec"]+" / "+data["audio"],
+                container="WebM", time_base="seconds", dimensions="1280x720", environment="Linux, Xvfb, web export",
+                observed="Trusted tab events. Engine and capture paused. Decoded image and PCM before and after resume.",
+                measurements=f"{data['frames']} decoded frames, {data['audioSeconds']} s PCM", capture=final,
+                hidden_ms=show["at"]-hide["at"], decoded=data)
+
+
+def verify_tabs(row, revision, source, folder, files, cmd, load):
+    require(len(files) == 3, "missing browser report, movie or command")
+    proof, result, movie = [folder / f["path"] for f in files]
+    manifest = load(proof)
+    require(manifest == dict(command=cmd, revision=revision, source=source, results=files[1], renderer=row["renderer"],
+                             runner=digest(VISIBILITY.with_suffix(".mjs")), decoder=digest(VISIBILITY.with_name("recording.mjs"))),
+            "wrong release or browser run")
+    raw = load(result)
+    hashes = {v["path"]: v["sha256"] for v in source["files"] if v["path"] in ("game.wasm", "data/manifest.aetext")}
+    require(raw["project"] == "examples/last-signal" and raw["digests"] == hashes and len(hashes) == 2, "wrong game")
+    selected, = [b for b in raw["browsers"] if b["browser"] == row["platform"]]
+    require(selected["served"] == hashes and movie == result.parent / selected["movie"]
+            and selected["movieHash"] == files[2]["sha256"], "unrelated recording")
+    return hidden_summary(row, selected, movie.stat().st_size)
+
+
+def run_tabs(rows, revision, folder, game, source, save, load):
+    for renderer in ("webgl2", "canvas2d"):
+        directory = folder / f"tabs-{renderer}-{time.time_ns()}"
+        args = ["bash", str(VISIBILITY), "--root="+str(game), "--out="+str(directory),
+                "--recording=1", "--renderer="+renderer]
+        cmd = shlex.join(args)
+        subprocess.run(args, cwd=ROOT, check=True, timeout=600,
+                       env={k: v for k,v in os.environ.items() if k != "WAYLAND_DISPLAY"} | {"XDG_SESSION_TYPE":"x11"})
+        manifest = directory / "manifest.json"
+        result = evidence(folder, directory / "results.json")
+        save(manifest, dict(command=cmd, revision=revision, source=source, results=result, renderer=renderer,
+                            runner=digest(VISIBILITY.with_suffix(".mjs")), decoder=digest(VISIBILITY.with_name("recording.mjs"))))
+        for row in rows:
+            if row["variant"] != "resize-pause-resume" or row["renderer"] != renderer:
+                continue
+            movie = directory / (row["platform"]+"-resumed.webm")
+            files = [evidence(folder, manifest), result, evidence(folder, movie)]
+            actual = verify_tabs(row, revision, source, folder, files, cmd, load)
+            proof = directory / (row["platform"]+".json")
+            save(proof, dict(**revision, key=key(row), command_or_protocol=cmd, actual=actual, artifacts=files))
+            row.update(status="PASS", actual=actual, command_or_protocol=cmd, evidence=[evidence(folder, proof), *files])

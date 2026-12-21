@@ -161,6 +161,56 @@ class StoryValidation(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     gate.page_summary(row, ok)
 
+    def tab_report(self, row):
+        events = []
+        for i, kind in enumerate(("recording", "hidden", "visible", "resumed", "captured")):
+            events.append(dict(kind=kind, trusted=True, at=i*2500, stats=dict(ticks=10, frames=30+int(i>=3)),
+                               audio=dict(running=True), capture=dict(paused=i==1, active=i<4, frames=10, seconds=2)))
+        events[-1]["capture"].update(ready=True, audio=True, seconds=5, width=1280, height=720,
+                                     reason="", frames=45, bytes=3, missed=1)
+        return dict(browser=row["platform"], passed=True, movie=row["platform"]+"-resumed.webm",
+                    renderer="Canvas 2D" if row["renderer"]=="canvas2d" else "GL",
+                    version="fixture", events=events, measuredFromEvent=1, clampedOnResume=0, activeSecondsWhileHidden=0,
+                    decoded=dict(codec="vp8", audio="opus", frames=40, firstPeak=800, lastPeak=700, audioSeconds=5))
+
+    def test_tabs_require_real_events_and_recovered_tracks(self):
+        row = dict(platform="chromium", renderer="webgl2")
+        raw = self.tab_report(row)
+        stress.hidden_summary(row, raw, 3)
+        for obj, field, value in ((raw["events"][1], "trusted", False),
+                                  (raw["events"][2]["capture"], "frames", 15),
+                                  (raw["decoded"], "lastPeak", 0), (raw["decoded"], "audioSeconds", 7.5)):
+            old = obj[field]
+            obj[field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                stress.hidden_summary(row, raw, 3)
+            obj[field] = old
+
+    def tabs(self, row, cmd):
+        game = self.folder / "last-signal/web/release"
+        if not game.exists():
+            (game / "data").mkdir(parents=True)
+            for file in ("data/files.json","data/manifest.aetext","data/demo.aepak","game.wasm","game.wasm.gz","wasm_exec.js"):
+                (game / file).write_bytes(b"test")
+            (game / "export.aetext").write_text('  module="signal"\n  profile="release"\n  target="web"\n  binary="game.wasm"\n')
+            gate.save(game.parent/"source.json",dict(revision=self.revision,target="web",files=gate.exported_files(game,"web")))
+        source = gate.player_inputs(self.revision, game, "web")
+        raw = self.tab_report(row)
+        directory = self.folder / (row["platform"]+"-"+row["renderer"])
+        directory.mkdir()
+        movie = directory / raw["movie"]
+        movie.write_bytes(b"tab")
+        raw["movieHash"] = gate.digest(movie)
+        hashes = {name:gate.digest(game/name) for name in ("game.wasm", "data/manifest.aetext")}
+        raw["served"] = hashes
+        data, manifest = directory / "results.json", directory / "manifest.json"
+        gate.save(data, dict(project="examples/last-signal",digests=hashes,browsers=[raw]))
+        gate.save(manifest, dict(command=cmd, revision=self.revision, source=source, results=gate.evidence(self.folder,data),
+                                 renderer=row["renderer"], runner=gate.digest(stress.VISIBILITY.with_suffix(".mjs")),
+                                 decoder=gate.digest(stress.VISIBILITY.with_name("recording.mjs"))))
+        files = [gate.evidence(self.folder, item) for item in (manifest,data,movie)]
+        return stress.hidden_summary(row,raw,3), files
+
     def stress_report(self, cmd):
         source = self.make_export(self.folder / "last-signal/host/release")
         status = dict(Done=True, Err=None, Duration=60*10**9, Frames=1800, Dropped=0, Bytes=20,
@@ -218,6 +268,8 @@ class StoryValidation(unittest.TestCase):
             gate.save(payload, m)
         cmd = "synthetic fixture"
         files = [gate.evidence(self.folder, payload)]
+        if row["variant"] == "resize-pause-resume":
+            actual, files = self.tabs(row,cmd)
         if row["variant"] == "off-live-offline":
             report = self.stress_report(cmd)
             file = self.folder / "measurements.json"

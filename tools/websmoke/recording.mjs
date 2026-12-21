@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { PNG } from "pngjs";
 
-function media(file, sound, muted = false) {
+export function media(file, sound, muted = false, seconds) {
     const probe = JSON.parse(execFileSync("ffprobe", ["-v","error","-count_frames","-show_streams","-of","json",file]));
     const v = probe.streams.find(s => s.codec_type === "video");
     const a = probe.streams.find(s => s.codec_type === "audio");
@@ -25,15 +25,22 @@ function media(file, sound, muted = false) {
     for (const picture of [rgb.subarray(0,size),rgb.subarray(-size)]) {
         assert.ok(picture.reduce((n,value)=>n+(value>170),0)>160&&picture.some(v=>v<45),"empty first or last picture");
     }
-    let peak = 0;
+    let peak = 0, firstPeak = 0, lastPeak = 0, audioSeconds;
     if (a) {
         const pcm = execFileSync("ffmpeg",["-v","error","-nostdin","-i",file,"-map","0:a:0","-f","s16le","-"],{maxBuffer:16000000});
-        for (let i=0;i<pcm.length;i+=2) peak=Math.max(peak,Math.abs(pcm.readInt16LE(i)));
+        for (let i=0;i<pcm.length;i+=2) {
+            const level = Math.abs(pcm.readInt16LE(i));
+            peak=Math.max(peak,level);
+            if (i<pcm.length/4) firstPeak=Math.max(firstPeak,level);
+            if (i>=pcm.length*3/4) lastPeak=Math.max(lastPeak,level);
+        }
+        audioSeconds = pcm.length / (2*a.channels*Number(a.sample_rate));
+        if (seconds) assert.ok(Math.abs(audioSeconds-seconds)<0.5, "PCM "+audioSeconds+"s vs active clock "+seconds+"s");
         assert.ok(pcm.length>=4096,"missing audio packets");
         if (muted) assert.ok(peak<=3,"muted mix leaked into the recording, peak "+peak);
         else assert.ok(peak>=30,"game mix is silent");
     }
-    return {codec:v.codec_name,frames:+v.nb_read_frames,audio:a?.codec_name,peak};
+    return {codec:v.codec_name,frames:+v.nb_read_frames,audio:a?.codec_name,peak,firstPeak,lastPeak,audioSeconds};
 }
 
 export async function recording(page, id, results) {
