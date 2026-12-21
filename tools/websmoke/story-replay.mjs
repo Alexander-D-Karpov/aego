@@ -6,7 +6,8 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 const { chromium, firefox } = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright-core");
 const [dir, wasm, tape, output] = process.argv.slice(2);
-const crew = tape === "--crew";
+const display = tape === "--display";
+const crew = tape === "--crew" || display;
 const movie = tape === "--movie";
 const trace = crew || movie ? undefined : JSON.parse(fs.readFileSync(tape, "utf8"));
 const hash = crew || movie ? undefined : createHash("sha256").update(Buffer.from(trace.Tape, "base64")).digest("hex");
@@ -14,6 +15,8 @@ const cases = [];
 for (const language of ["en","ru"]) {
     if (movie) {
         if (language === "en") cases.push({language, route:"clock", fps:30, audio:true});
+    } else if (display) {
+        if (language === "en") cases.push({language,route:"display",fps:60,audio:true});
     } else if (crew) {
         for (const route of ["reject","single-load","seal","open","skip","cancel-before","resume-after","retry","revisit"]) {
             cases.push({language, route, fps:60, audio:true});
@@ -89,6 +92,15 @@ async function sample(page, fps, language, audio, canvas, route, id) {
         fs.writeFileSync(path.join(output,id+".mkv"),bytes,{flag:"wx"});
         return obs;
     }
+    if (display) {
+        assert.equal(obs.Screens.length,3);
+        for (let i=0;i<3;i++) {
+            fs.writeFileSync(path.join(output,id+"-"+obs.Displays[i].Mode+".png"),Buffer.from(obs.Screens[i],"base64"),{flag:"wx"});
+        }
+        delete obs.Screens;
+        assert.deepEqual(obs.Displays.map(d=>d.Mode), ["shared","horizontal","vertical"]);
+        assert.equal(obs.State,"Completed");
+    }
     if (crew) {
         assert.equal(obs.Route, route);
         assert.equal(obs.Joined, true);
@@ -113,7 +125,7 @@ try {
         try {
             for (const canvas of [false,true]) {
                 const renderer = canvas ? "canvas2d" : "webgl2";
-                const page = await browser.newPage({viewport:{width:480,height:270}});
+                const page = await browser.newPage({viewport:display ? {width:645,height:387} : {width:480,height:270},deviceScaleFactor:display ? 2 : 1});
                 const errors = [];
                 page.on("pageerror", e=>errors.push(e.stack || e.message));
                 page.on("console", m=>{ if (m.type()==="error" || m.text().startsWith("panic:")) console.error(m.text()); });

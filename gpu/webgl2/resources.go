@@ -254,6 +254,24 @@ func (d *Device) ReadTexturePixels(th gpu.TextureHandle, sub gpu.TextureSubresou
 	if err := d.readTarget(th, sub, x, y, w, h, len(out), false); err != nil {
 		return err
 	}
+	return d.readRGBA(x, y, w, h, out)
+}
+
+// ReadBackbuffer samples the presented canvas after EndFrame and before control returns to the browser.
+func (d *Device) ReadBackbuffer(w, h int, out []byte) error {
+	if d.lost || d.inFrame || !d.window {
+		return errs.New(errs.GPUResource, "read backbuffer: expected a presented WebGL frame")
+	}
+	if w <= 0 || h <= 0 || w != d.fbW || h != d.fbH || w > len(out)/4/h || w != d.ctx.Get("drawingBufferWidth").Int() || h != d.ctx.Get("drawingBufferHeight").Int() {
+		return errs.New(errs.GPUResource, "read backbuffer: bad size", log.F("w", w), log.F("h", h))
+	}
+	d.cache.BindFramebuffer(0)
+	d.call(d.f.ReadBuffer, glBack)
+	d.call(d.f.PixelStorei, glPackAlignment, 1)
+	return d.readRGBA(0, 0, w, h, out)
+}
+
+func (d *Device) readRGBA(x, y, w, h int, out []byte) error {
 	n := w * h * 4
 	dst := d.scratch(n)
 	d.call(d.f.ReadPixels, x, y, w, h, glRGBA, glUnsignedByte, dst, 0)

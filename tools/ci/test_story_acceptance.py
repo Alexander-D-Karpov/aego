@@ -342,6 +342,36 @@ class StoryValidation(unittest.TestCase):
                 story_web.summarize(row,runs,gate.digest(game/"game.wasm"),["fixture"])
             node[field] = old
 
+    def display(self, row, cmd):
+        game, source = self.web_fixture()
+        directory = self.folder / "screens" / gate.key(row).replace("/", "-")
+        (directory/"output").mkdir(parents=True, exist_ok=True)
+        paths = gate.display_files(row, directory/"output")
+        m = self.crew_metrics(dict(row, variant="coop-en-open"))
+        m.update(Route="display", Displays=[])
+        for file, (mode, seat, ratio, rect) in zip(paths[1:], gate.DISPLAYS, strict=True):
+            w,h = 645*ratio,387*ratio
+            file.write_bytes(b"\x89PNG\r\n\x1a\n"+b"\x00\x00\x00\rIHDR"+w.to_bytes(4,"big")+h.to_bytes(4,"big"))
+            m["Displays"].append(dict(Mode=mode,Owner=seat,DPR=ratio,Width=w,Height=h,
+                                       Output=dict(zip("XYWH",rect)),ColorError=4.2,Sun=400,Stray=0))
+        gate.save(paths[0],m)
+        files = [gate.evidence(self.folder,p) for p in paths]
+        player = directory/"player.json"
+        gate.save(player,dict(**self.revision,command=cmd,binary={"sha256":"0"*64},inputs=source,outputs={gate.key(row):files}))
+        return gate.display_summary(row,m), [*files,gate.evidence(self.folder,player)]
+
+    def test_display_rejects_wrong_seat_color_and_neighbor_pixels(self):
+        row = self.rows["S15-H03/split-dpr/chromium/webgl2"]
+        actual,files = self.display(row,"test")
+        self.assertEqual(actual,gate.display_evidence(row,self.revision,self.folder,files,"test"))
+        for attr, value in dict(Owner=0,Sun=0,ColorError=13,Stray=1,DPR=1,Height=387).items():
+            m = gate.load_json(self.folder/files[0]["path"])
+            m["Displays"][1][attr] = value
+            with self.subTest(attr=attr), self.assertRaises(ValueError):
+                gate.display_summary(row,m)
+        with self.assertRaises(ValueError):
+            gate.display_evidence(row,self.revision,self.folder,files[1:],"test")
+
     def protocol(self, row, **changes):
         name = gate.key(row)
         actual = dict(status="PASS", executed=True, observed="verified fixture",
@@ -362,6 +392,8 @@ class StoryValidation(unittest.TestCase):
             gate.save(payload, m)
         cmd = "synthetic fixture"
         files = [gate.evidence(self.folder, payload)]
+        if row["variant"] == "split-dpr":
+            actual, files = self.display(row,cmd)
         if story_web.selected(row):
             actual, files = self.recovery(row,cmd)
         if row["variant"] == "bus-and-hud":

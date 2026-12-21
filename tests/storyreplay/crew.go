@@ -55,6 +55,8 @@ type CrewResult struct {
 	DecisionCount                              int
 	SkippedIntro                               bool
 	Music                                      []string
+	Displays                                   []FilmDisplay `json:",omitempty"`
+	Screens                                    [][]byte      `json:",omitempty"`
 	VideoFrames                                int
 	Caption                                    string
 	CartMotion                                 float32
@@ -75,7 +77,7 @@ type crewRun struct {
 }
 
 func (s Session) Crew(p *CrewInput, l *loader.Loader, lang, route string) (CrewResult, error) {
-	if !slices.Contains(Routes, route) || lang != "en" && lang != "ru" {
+	if (route != "display" && !slices.Contains(Routes, route)) || lang != "en" && lang != "ru" {
 		return CrewResult{}, fmt.Errorf("invalid crew route %s/%s", lang, route)
 	}
 	caps := s.Engine.Caps()
@@ -410,6 +412,8 @@ func (r *crewRun) play(l *loader.Loader) {
 		return
 	}
 	switch route {
+	case "display":
+		r.displays()
 	case "cancel-before":
 		r.tap("stopFilm")
 		r.wait("call", "resume", true)

@@ -333,6 +333,56 @@ def check_renderer(row, result):
             raise ValueError(f"{name} renderer mismatch")
 
 
+def display_summary(row, result):
+    check_renderer(row, result)
+    if (result["Route"] != "display" or result["Language"] != "en" or result["State"] != "Completed"
+            or result["Joined"] is not True or result["Handover"] is not True or result["Transitions"] != 1
+            or result["RewardCount"] != 1 or not 2 < result["CartMotion"] < 4
+            or not description(result["Caption"]) or result["VideoFrames"] < 2):
+        raise ValueError("missing split playback, skip or return to player")
+    for shot, (mode, seat, dpr, area) in zip(result["Displays"], DISPLAYS, strict=True):
+        if (shot["Mode"] != mode or (shot["Width"], shot["Height"]) != (645*dpr, 387*dpr)
+                or shot["Owner"] != seat or shot["DPR"] != dpr or shot["Stray"] != 0
+                or not exact(shot["Output"], dict(zip("XYWH",area))) or shot["Sun"] < 20
+                or not 0 <= shot["ColorError"] < 12):
+            raise ValueError("unexpected output, leaked video or color mismatch")
+    return dict(status="PASS", executed=True, renderer=row["renderer"], backend=result["Renderer"],
+                environment="Software GPU, synthetic controller and touch events",
+                browser_version=result["version"], versions=result["version"], container="Matroska",
+                profile="MJPEG, yuvj420p", dimensions="320x180", time_base="24 fps",
+                measurements="576 colors per layout, all pixels outside the output compared", layouts=result["Displays"],
+                observed="Shared, lower and left monitor. Skip leads to exactly one reward and restores control.")
+
+
+DISPLAYS = (("shared", -1, 1, (0,0,645,387)), ("horizontal", 1, 2, (0,387,1290,387)),
+            ("vertical", 0, 2, (0,0,645,774)))
+
+
+def display_files(row, directory):
+    prefix = f"{row['platform']}-{row['renderer']}-en-display"
+    return [directory / (prefix + ".json"), *(directory / f"{prefix}-{mode}.png" for mode, *_ in DISPLAYS)]
+
+
+def display_evidence(row, revision, folder, files, command):
+    manifest = folder / files[-1]["path"]
+    source = player_inputs(revision, folder / "last-signal/web/release", "web")
+    metrics = display_files(row, manifest.parent / "output")
+    saved = load_json(manifest)
+    if (not exact({**revision, "command":command, "inputs":source},
+                  {k:v for k,v in saved.items() if k not in ("binary", "outputs")})
+            or not re.fullmatch("[0-9a-f]{64}", saved["binary"]["sha256"])
+            or not exact(files[:-1], [evidence(folder, path) for path in metrics])
+            or not exact(files[:-1], saved["outputs"][key(row)])):
+        raise ValueError("unexpected split player or captures")
+    for path, (_, _, dpr, _) in zip(metrics[1:], DISPLAYS, strict=True):
+        with path.open("rb") as f:
+            head = f.read(24)
+        if (head[:8] != b"\x89PNG\r\n\x1a\n" or int.from_bytes(head[16:20],"big") != 645*dpr
+                or int.from_bytes(head[20:24],"big") != 387*dpr):
+            raise ValueError("wrong display capture size")
+    return display_summary(row, load_json(metrics[0]))
+
+
 def check_crew(row, result):
     name = key(row)
     _, lang, route = row["variant"].split("-", 2)
@@ -702,6 +752,9 @@ def validate(rows, revision, folder):
             if any((folder / item["path"]).resolve() == first.resolve() for item in logs[1:]):
                 raise ValueError(f"{name} protocol cannot be its own evidence")
             check_protocol(row, actual)
+            if row["variant"] == "split-dpr":
+                if not exact(actual, display_evidence(row, revision, folder, logs[1:], cmd)):
+                    raise ValueError(f"{name} monitor measurements differ")
             if story_web.selected(row):
                 profile = story_web.profile_for(row)
                 game = story_web.game_root(folder, profile)
@@ -882,6 +935,7 @@ def run_replay(rows, revision, folder, target, export, mode):
                      if row["status"] == "PASS" and run_mode(row) == "headless"), None)
     crew = mode == "crew"
     movie = mode == "movie"
+    display = mode == "display"
     if mode == "replay" and not recorded:
         raise ValueError("record the headless route first")
     ref = folder / recorded["evidence"][-1]["path"] if mode == 'replay' else None
@@ -895,6 +949,8 @@ def run_replay(rows, revision, folder, target, export, mode):
         platforms = BROWSERS if target == "web" else TARGETS[:1]
         selected = [r for r in rows if r["variant"] in ("movie-roundtrip", "ten-second-impulse")
                     and r["platform"] in platforms]
+    if display:
+        selected = [r for r in rows if r["variant"] == "split-dpr"]
     report = directory / "output"
     report.mkdir()
     build = directory / ("story.wasm" if target == "web" else "story")
@@ -905,7 +961,7 @@ def run_replay(rows, revision, folder, target, export, mode):
     try:
         subprocess.run(cmd, cwd=ROOT, check=True, env=env)
         if target == "web":
-            run = ["node", "tools/websmoke/story-replay.mjs", str(root), str(build), "--movie" if movie else "--crew" if crew else str(ref), str(report)]
+            run = ["node", "tools/websmoke/story-replay.mjs", str(root), str(build), "--"+mode if mode != "replay" else str(ref), str(report)]
             subprocess.run(run, cwd=ROOT, check=True)
         elif movie:
             run = [str(build), "-data", str(root / "data"), "-movie", str(report / "host.mkv")]
@@ -941,6 +997,17 @@ def run_replay(rows, revision, folder, target, export, mode):
     if movie:
         finish_movies(selected, folder, directory, revision, command, binary, source)
         return
+    if display:
+        outputs = {key(row):[evidence(folder, p) for p in display_files(row,report)] for row in selected}
+        save(manifest, dict(**revision,command=command, binary=binary, inputs=source, outputs=outputs))
+        for row in selected:
+            files = [*outputs[key(row)],evidence(folder,manifest)]
+            actual = display_evidence(row, revision, folder, files, command)
+            proof = directory / (key(row).replace("/", "-") + ".json")
+            save(proof, dict(**revision, key=key(row), command_or_protocol=command, actual=actual, artifacts=files))
+            row.update(status="PASS", command_or_protocol=command, actual=actual,
+                       evidence=[evidence(folder, proof), *files])
+        return
     save(manifest, dict(**revision, command=command, binary=binary, inputs=source))
     for row in selected:
         sample_id = "-".join([row["platform"], row["renderer"], row["variant"].split("-", 1)[1]])
@@ -961,7 +1028,7 @@ def run_replay(rows, revision, folder, target, export, mode):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "pages", "export", "performance", "tabs", "films", "recovery"])
+    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "pages", "export", "performance", "tabs", "films", "recovery", "display"])
     parser.add_argument("--dir", type=Path)
     parser.add_argument("--mode", choices=sorted(TAGS))
     parser.add_argument("--proof", type=Path, action="append")
@@ -1009,6 +1076,8 @@ def main():
                                                files=exported_files(root, args.target, args.profile)))
         else:
             run_replay(rows, revision, folder, args.target, root, args.action)
+    if args.action == "display":
+        run_replay(rows, revision, folder, "web", folder / "last-signal/web/release", "display")
     if args.action == "recovery":
         root = story_web.game_root(folder, args.profile)
         source = player_inputs(revision, root, "web", args.profile)

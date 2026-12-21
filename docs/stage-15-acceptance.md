@@ -30,6 +30,12 @@ Run `bash tools/mediaprobe/check.sh` on Linux with FFmpeg, ffprobe, SDL, OpenGL,
 
 Запустите `bash tools/mediaprobe/check.sh` в Linux с FFmpeg, ffprobe, SDL, OpenGL, Go и подготовленными браузерами. Сохраните каталог, напечатанный при старте. Скрипт создаёт независимый секундный ролик 160 × 90 с частотой 30 кадров в секунду. Он проверяет число кадров и положение импульса на стереосэмпле 4800 при частоте 48 кГц. Сравните файлы native и браузеров побайтно. Сохраните отдельные результаты WebCodecs и MediaRecorder для каждого браузера. Короткий ролик проверяет обмен файлами. Длинная запись, задержка оборудования и воспроизведение внутри экспортированных уровней требуют отдельных прогонов.
 
+### H03. Monitor output / Экран для видео
+
+After the web release export run `python3 -B tools/ci/story_acceptance.py display`. In both browsers on both renderers the crew starts on a shared screen at DPR 1. The monitor moves to the lower and then left viewport at DPR 2. The runner pauses the simulation, compares two blank frames for stability and then checks every pixel outside the player's viewport against the restored movie frame. The 32 × 18 sample grid must match the decoded picture with a mean absolute error below 12 per 8-bit channel. Skip the shot to test the button and drive the cart. Each run retains the three PNGs.
+
+После сборки релизной веб-версии выполните `python3 -B tools/ci/story_acceptance.py display`. В обоих браузерах и на обоих рендерерах игроки начинают на общем экране при DPR 1. Монитор переходит в нижнюю, затем в левую часть экрана при DPR 2. На паузе проверяются стабильность двух кадров с пустым монитором и неизменность всех пикселей вне области игрока после возврата видео. В 32 × 18 точках средняя абсолютная ошибка относительно декодированной картинки должна быть ниже 12 на 8-битный канал. После нажатия «Пропустить» проверяется управление тележкой. Сохраняются три снимка PNG.
+
 ### H04–H06. Seeking and dubbing / Перемотка и дубляж
 
 Pause a movie, seek to 550 ms and switch languages while the frame loads. Resume and switch back twice before the decoder finishes. The 30 fps fixture should keep picture 16 and start the new sound at sample 26400. After the last frame, a language change should wait for Replay. Step back through the variable-rate clip. Check the actual image at 400, 150, 30 and 0 ms. In Last Signal the original movie track stays muted while Mira narrates the log. The text follows the selected language.
