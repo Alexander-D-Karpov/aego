@@ -1,0 +1,14 @@
+dialogue "Night watch" version=1 {
+  entry "Pilot" id="call" {name="private" position=[0,0] next={id="channel" to="brief"}}
+  line "Coordinates" id="brief" {text="station.coordinates" position=[258,0] next={id="ack" to="done"}}
+  end "Copied" id="done" {result="copied" position=[520,0]}
+  entry "All hands" id="crew" {name="crew" position=[0,256] next={id="connect" to="order"}}
+  choice "Select frequency" id="order" {
+    position=[258,256]
+    fallback={id="silent" to="standby"}
+    option id="send" {text="station.send" next={id="yes" to="transmit"}}
+    option id="hold" {text="station.hold" next={id="no" to="standby"}}
+  }
+  end "Transmit" id="transmit" {result="sent" position=[526,240]}
+  end "Stand by" id="standby" {result="held" position=[526,440]}
+}

@@ -108,3 +108,13 @@ In Problems, hover a row or select it and press F1. The book opens the same refe
 | AUD008 | `modules/audio/testdata/late-stream.aetext` | TestScoreMissedBoundaryPrefillAndTimeout |
 | AUD009 | `audio/mix/testdata/feedback.json` | TestSendFeedback, TestMixerSectionRejectsAmbiguousGraph |
 | F1, RU/EN | `editor/panels/problems`, `tests/docs` | TestProblemF1AndAgentSnapshot, TestStoryHelpSearch |
+
+## J03. Existing projects / Существующие проекты
+
+`go test -tags aego_nonative -count=1 ./tests/integration -run 'Test(PlatformerScout|GameUIPlatformer|TopdownRadio|StationRadio|GameUIRelay)'`
+
+- Foundry. Wait for the landing, use E, Escape, F5 and F9. Verify the localized caption, 36 → 56 → 36 zoom, skip and restored movement. Repeat without calling the scout and compare the old replay.
+- Districts. Follow the drone lesson in the dialogue reference. Observe the music output, the active room and its send. Save a live conversation, leave the north relay, restore and acknowledge the line. Check that unloading the speaker frees the player.
+- Night Watch. Build a new project using the command in the dialogue reference. Use two controllers. Compare the private and crew channels in each layout. Remove the leader during the crew decision. Headless events cover the engine path. Record physical devices and live controller removal separately.
+
+В литейной проверьте подсказку, титр и возврат управления после загрузки, пропуска и смерти. В северном районе сохранитесь во время ответа дрона, уйдите в другой район и загрузите игру. Проверьте посыл на эффект и один активный голос на шине музыки. Для ночной смены соберите копию по справке диалогов. Сравните личный вызов и общий канал во всех раскладках. Отдельно запишите результат на физических контроллерах.

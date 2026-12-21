@@ -175,6 +175,16 @@ The player tries active takes in the project's language fallback order. A langua
 
 In **Last Signal**, answer the call, switch languages during Mira's first line and look at the language next to **Replay**. Press it once to hear the new take.
 
+## Share a decision on Signal Station
+
+From the engine checkout run `go run -tags aego_nonative ./tools/stationradio/cmd ../NightWatch`. Open the new project and choose the mixed crew or two controllers. Join using Enter then Space on the keyboard, Start then A on each pad.
+
+- Press Q or LB for a private call. Only your HUD displays the message and the other pilot can still steer. Press again to acknowledge.
+- The session owner can press E or RB to call the crew. Steering stops for both pilots. The leader sends with Q or LB and waits with E or RB. Disconnect the leader's controller while both choices are visible. The same choice now names the new leader. Only their answer is accepted.
+- With the call closed, press V or Y to change the layout. Repeat in shared, vertical and horizontal layouts.
+
+Edit `watch.aedialogue` for the choices and `link.aesequence` for the short rotation of the pilot or gate. The original `examples/ui-coop` project is unchanged.
+
 ## Read a conversation again
 
 `dialogue.HistoryCount(run)` counts the last 64 presented lines and accepted replies in one run. Index 0 is the earliest retained entry. For each index, pass `run, index` to `dialogue.HistoryText` and translate the returned key. Use `dialogue.HistorySpeaker` for the name key. A nonempty `dialogue.HistoryAnswer` identifies a reply, even when two options have identical wording. Narration has no speaker or reply ID. Out-of-range reads return empty strings.

@@ -1,0 +1,12 @@
+sequence version=1 {
+  duration=141120000 fps=60
+  role id="Antenna" {kind="actor"}
+  track id="Tune" {kind="pose" role="Antenna" property="angle"
+    clip id="Sweep" {start=0 end=141120000
+      key {at=0 value=0}
+      key {at=35280000 value=-25}
+      key {at=105840000 value=25}
+      key {at=141120000 value=0}
+    }
+  }
+}
