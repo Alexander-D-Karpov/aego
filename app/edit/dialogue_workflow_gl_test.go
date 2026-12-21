@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"aego/contracts/persistence"
+	"aego/core/ids"
 	"aego/core/log"
 	"aego/core/mathx"
 	"aego/editor/core/workspace"
@@ -163,6 +164,12 @@ func TestDialogueGraphAndChoicesNative(t *testing.T) {
 	expectedClip, _ := s.Pipeline.Lookup("assets/voice/power.en.radio.wav")
 	if frames, rate, ok := mixer.PreviewMemorySeekRange(); !ok || frames != 44100 || rate != 22050 || expectedClip.IsZero() || mixer.PreviewClip() != expectedClip {
 		t.Fatal("selected cue did not reach the mixer", frames, rate, ok, mixer.PreviewClip())
+	}
+	// Other imports can publish while the cue is playing.
+	s.App.Context().Loader.Drop(ids.NewAssetID())
+	frame()
+	if _, ok := mixer.PreviewPosition(); !ok || mixer.PreviewClip() != expectedClip {
+		t.Fatal("unrelated asset change interrupted the selected cue")
 	}
 	clickLabel(i18n.Tr("editor.dialogue.stop_audio", "Stop audio"))
 	if _, ok := mixer.PreviewPosition(); ok {

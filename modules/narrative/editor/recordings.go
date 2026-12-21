@@ -306,11 +306,13 @@ func (v *graphView) drawRecording(ui *core.Context, b mathx.Rect, i int, r recor
 		}
 	}
 	name := i18n.Tr("editor.dialogue.hear_line", "Listen")
-	playing := v.audio != nil && v.audio.view == v && v.audio.clip == selected.Clip
+	playing := v.audio != nil && v.audio.view == v && v.audio.source.clip == selected.Clip
+	action := "listen"
 	if playing {
+		action = "stop"
 		name = i18n.Tr("editor.dialogue.stop_audio", "Stop audio")
 	}
-	if btn("listen", name, 0) {
+	if btn(action, name, 0) {
 		if playing {
 			v.audio.stop()
 		} else {

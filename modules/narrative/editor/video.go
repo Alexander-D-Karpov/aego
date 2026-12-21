@@ -90,7 +90,7 @@ type videoView struct {
 	anchor                        int64
 	sound                         videoMixer
 	epoch                         uint64
-	generation                    uint32
+	source                        previewSource
 	metaRev                       uint64
 	bytes                         int64
 	in, out                       int64
@@ -104,6 +104,7 @@ type videoView struct {
 func (v *videoView) close() {
 	v.pause()
 	v.player.Close()
+	v.source = previewSource{}
 	v.tex.Close()
 	v.strip.close()
 	v.lines = lineSheet{}
@@ -126,13 +127,15 @@ func (v *videoView) pause() {
 
 func (v *videoView) refresh() {
 	if v.ed.Loader == nil {
+		if v.started {
+			v.close()
+		}
 		return
 	}
-	gen := v.ed.Loader.Generation()
-	if !v.started || gen != v.generation {
+	if !v.started || !v.source.current(v.ed.Loader) {
 		v.close()
 		v.started = true
-		v.generation = gen
+		v.source = trackPreview(v.ed.Loader, v.doc.Asset, asset.ArtVideo)
 		v.out = 0
 		v.editErr = nil
 		src, err := v.ed.Loader.Video(v.doc.Asset)

@@ -131,6 +131,9 @@ func (v *timeline) toolbar(col *column) {
 	action, key := "addKey", i18n.Tr("editor.sequence.key", "Key")
 	if v.soundSelected() {
 		action, key = "listen", i18n.Tr("editor.sequence.listen", "Listen")
+		if v.audio != nil && v.audio.timeline == v {
+			action, key = "stopSound", i18n.Tr("editor.dialogue.stop_audio", "Stop audio")
+		}
 	}
 	if button(3, action, key) {
 		if v.soundSelected() {

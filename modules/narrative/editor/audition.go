@@ -38,8 +38,7 @@ type audition struct {
 	view       *graphView
 	mixer      auditionMixer
 	epoch, rev uint64
-	generation uint32
-	clip       ids.AssetID
+	source     previewSource
 	line       string
 	language   int
 	start, end media.Tick
@@ -67,7 +66,7 @@ func (a *audition) current() bool {
 		return false
 	}
 	ed := a.editor()
-	if ed.Docs == nil || ed.Docs.InPlay() || ed.Loader == nil || ed.Loader.Generation() != a.generation || a.mixer.PreviewEpoch() != a.epoch {
+	if ed.Docs == nil || ed.Docs.InPlay() || !a.source.current(ed.Loader) || a.mixer.PreviewEpoch() != a.epoch {
 		return false
 	}
 	if t := a.timeline; t != nil {
@@ -181,8 +180,9 @@ func (a *audition) prepare(v *graphView, t *timeline, clip ids.AssetID, src []by
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan auditionResult, 1)
-	owner.mixer, owner.epoch, owner.generation = mixer, mixer.PreviewEpoch(), ed.Loader.Generation()
-	owner.clip, owner.start, owner.end, owner.cancel, owner.done = clip, start, end, cancel, done
+	owner.mixer, owner.epoch = mixer, mixer.PreviewEpoch()
+	owner.source = trackPreview(ed.Loader, clip, asset.ArtAudio)
+	owner.start, owner.end, owner.cancel, owner.done = start, end, cancel, done
 	*a = owner
 	snapshot := slices.Clone(src)
 	if v != nil {
@@ -258,10 +258,12 @@ func (v *graphView) drawTake(col *column, a audioTake, end media.Tick) {
 		btn = i18n.Tr("editor.dialogue.hear_cue", "Listen to cue")
 	}
 	playing := v.audio != nil && v.audio.view == v
+	action := "titles.listen"
 	if playing {
+		action = "titles.stop"
 		btn = i18n.Tr("editor.dialogue.stop_audio", "Stop audio")
 	}
-	if widgets.ButtonRect(ui, ui.ID("titles.listen"), cell(r, 2, 4), btn) {
+	if widgets.ButtonRect(ui, ui.ID(action), cell(r, 2, 4), btn) {
 		if playing {
 			v.audio.stop()
 		} else {
