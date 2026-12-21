@@ -96,6 +96,26 @@ func TestInspectorInputFenceStackedMobileLayout(t *testing.T) {
 	if a.fenceInspectorClick(game, false) || !a.fenceInspectorClick(inspector, false) {
 		t.Fatalf("incorrect stacked hit test: viewport=%+v game=%+v inspector=%+v", v, game, inspector)
 	}
+	before := a.session.Text()
+	for _, req := range []string{`{}`, `{"delta":8193}`, `{"delta":1e50}`} {
+		if r := a.Call("scrollInspector", []byte(req)); r.Error == "" {
+			t.Fatalf("accepted invalid scroll request %s", req)
+		}
+	}
+	down := a.Call("scrollInspector", []byte(`{"delta":8192}`)).Viewport
+	if down == nil || down.InspectorY <= v.Y+v.Height || down.Scroll <= 0 || down.Scroll != down.ScrollLimit {
+		t.Fatalf("did not reach the last property: %+v", down)
+	}
+	if err := a.Step(2); err != nil {
+		t.Fatal(err)
+	}
+	up := a.Call("scrollInspector", []byte(`{"delta":-8192}`)).Viewport
+	if up == nil || up.Scroll != 0 || a.session.State().CanUndo || string(a.session.Text()) != string(before) {
+		t.Fatalf("scroll changed the document or failed to return to the top: %+v", up)
+	}
+	if r := a.Call("focusGame", nil); r.Error != "" || !a.session.Controller().Captured() {
+		t.Fatalf("touch controls cannot focus the game: %v", r.Error)
+	}
 }
 
 // A direct game click still routes a same-frame keyboard edge without going through the Inspector's one-frame browser input fence.

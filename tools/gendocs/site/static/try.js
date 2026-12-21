@@ -12,6 +12,7 @@
     let active = null;
     let canvas = null;
     let clearInputHint = null;
+    let touch = null;
     let requestGen = 0;
 
     function boot(report) {
@@ -158,6 +159,15 @@
     function setupExperiments(b, panel) {
         const select = panel.querySelector("select");
         const options = [...select.options];
+        const picker = document.createElement("div");
+        picker.className = "try-picker";
+        const title = document.createElement("span");
+        title.setAttribute("aria-hidden", "true");
+        select.replaceWith(picker);
+        picker.append(select, title);
+        const showTitle = () => title.textContent = select.selectedOptions[0]?.textContent || "";
+        showTitle();
+        select.addEventListener("change", showTitle);
         const filters = panel.querySelectorAll("[data-filter]");
         for (const button of filters) {
             const kind = button.dataset.filter;
@@ -174,6 +184,7 @@
                 for (const tab of filters) tab.setAttribute("aria-pressed", String(button === tab));
                 select.replaceChildren(...choices);
                 select.selectedIndex = 0;
+                showTitle();
                 for (const step of panel.querySelectorAll("[data-step]")) step.hidden = choices.length < 2;
             });
         }
@@ -181,6 +192,7 @@
             step.hidden = options.length < 2;
             step.addEventListener("click", () => {
                 select.selectedIndex = (select.selectedIndex + Number(step.dataset.step) + select.length) % select.length;
+                showTitle();
                 stopExperiment(b, false);
             });
         }
@@ -244,6 +256,7 @@
         experiment = null;
         experimentBusy(panel, false);
         b.querySelector(".try-stage").inert = false;
+        for (const key of b.querySelectorAll(".try-touch button")) key.disabled = false;
         for (const button of b.querySelectorAll("[data-tile-tool]")) button.disabled = false;
         if (reset && b === active && api) {
             const reply = call("reset");
@@ -264,12 +277,14 @@
         const trial = JSON.parse(select.value);
         const warmup = Number(panel.dataset.warmup);
         const component = b.dataset.select;
+        touch?.cancel();
         const job = {block: b, frame: 0};
         experiment = job;
         experimentBusy(panel, true);
         output.classList.remove("error");
         output.textContent = t("Running…", "Выполняется…");
         b.querySelector(".try-stage").inert = true;
+        for (const key of b.querySelectorAll(".try-touch button")) key.disabled = true;
         for (const button of b.querySelectorAll("[data-tile-tool]")) button.disabled = true;
 
         function command(method, params) {
@@ -335,6 +350,8 @@
     }
 
     function release(b) {
+        touch?.dispose();
+        touch = null;
         stopExperiment(b, false);
         const panel = b.querySelector(".try-experiment");
         if (panel) panel.hidden = true;
@@ -391,6 +408,198 @@
         }
         canvas = null;
     });
+
+    // Defer the press until we can tell a tap or a horizontal edit from vertical scrolling.
+    function touchControls(b, stage) {
+        const view = canvas;
+        const listeners = new AbortController();
+        const {signal} = listeners;
+        const keys = document.createElement("div");
+        keys.className = "try-touch";
+        keys.setAttribute("role", "group");
+        keys.setAttribute("aria-label", t("Scene controls", "Управление сценой"));
+        const hint = document.createElement("span");
+        hint.textContent = t("Swipe the scene to scroll the page. Swipe the Inspector to see more fields.",
+            "Смахните по сцене для прокрутки страницы, по Инспектору — для просмотра полей.");
+        const thumb = document.createElement("span");
+        thumb.className = "try-scroll";
+        stage.appendChild(thumb);
+        stage.after(keys);
+        let gesture = null, replaying = false, fade;
+        function forward(type, e) {
+            replaying = true;
+            try {
+                view.dispatchEvent(new PointerEvent(type, e));
+            } finally {
+                replaying = false;
+            }
+        }
+        function cancel() {
+            if (gesture?.mode === "drag") forward("pointercancel", gesture.start);
+            gesture = null;
+        }
+        function position(e) {
+            const v = call("viewport").viewport;
+            const rect = view.getBoundingClientRect();
+            if (!v || !rect.width || !rect.height) return;
+            const scale = v.canvasHeight / rect.height;
+            const x = (e.clientX - rect.left) * v.canvasWidth / rect.width;
+            const y = (e.clientY - rect.top) * scale;
+            return {v, scale, inspector: x >= v.inspectorX && y >= v.inspectorY};
+        }
+        function showScroll(v) {
+            const h = v.canvasHeight - v.inspectorY;
+            const length = Math.max(24, h*h / (h + v.scrollLimit));
+            const top = v.inspectorY + (h-length) * v.scroll / v.scrollLimit;
+            thumb.style.top = top / v.canvasHeight * 100 + "%";
+            thumb.style.height = length / v.canvasHeight * 100 + "%";
+            thumb.style.opacity = "1";
+            clearTimeout(fade);
+            fade = setTimeout(() => thumb.style.opacity = "", 600);
+        }
+        function press(g) {
+            g.mode = "drag";
+            view.focus({preventScroll: true});
+            forward("pointerdown", g.start);
+        }
+        function pointer(e) {
+            if (replaying || e.pointerType !== "touch") return;
+            if (!e.isPrimary) {
+                cancel();
+                e.stopImmediatePropagation();
+                return;
+            }
+            if (e.type === "pointerdown") {
+                const p = position(e);
+                if (!p) return;
+                gesture = {...p, start: e, y: e.clientY};
+                view.setPointerCapture(e.pointerId);
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                return;
+            }
+            const g = gesture;
+            if (!g || g.start.pointerId !== e.pointerId) return;
+            if (e.type === "pointercancel" || e.type === "lostpointercapture") {
+                gesture = null;
+                return;
+            }
+            if (!g.mode) {
+                const dx = Math.abs(e.clientX - g.start.clientX);
+                const dy = Math.abs(e.clientY - g.start.clientY);
+                if (Math.max(dx, dy) < 8 && e.type !== "pointerup") {
+                    e.stopImmediatePropagation();
+                    return;
+                }
+                if (dy < 8 || dx > dy) {
+                    press(g);
+                } else {
+                    const room = e.clientY < g.y ? g.v.scroll < g.v.scrollLimit : g.v.scroll > 0;
+                    g.mode = g.v.popup ? "popup" : g.inspector && room ? "properties" : "article";
+                }
+            }
+            if (e.type === "pointerup") gesture = null;
+            if (g.mode === "drag") return;
+            e.stopImmediatePropagation();
+            const pixels = g.y - e.clientY;
+            g.y = e.clientY;
+            if (!pixels) return;
+            if (g.mode === "article") {
+                window.scrollBy({top: pixels, behavior: "instant"});
+            } else if (g.mode === "popup") {
+                view.dispatchEvent(new WheelEvent("wheel", {clientX: g.start.clientX, clientY: g.start.clientY,
+                    deltaY: pixels * g.scale, cancelable: true}));
+            } else {
+                const {viewport} = call("scrollInspector", {delta: pixels * g.scale});
+                if (viewport?.scrollLimit) showScroll(viewport);
+            }
+        }
+        for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel", "lostpointercapture"]) {
+            view.addEventListener(type, pointer, {capture: true, signal});
+        }
+        view.addEventListener("wheel", e => {
+            const p = position(e);
+            if (!p || p.v.popup) return;
+            const edge = e.deltaY < 0 ? p.v.scroll <= 0 : p.v.scroll >= p.v.scrollLimit;
+            if (e.ctrlKey || (!p.inspector && document.activeElement !== view) ||
+                (p.inspector && p.v.canvasWidth === p.v.width && edge)) e.stopImmediatePropagation();
+        }, {capture: true, passive: true, signal});
+
+        const releases = [];
+        function releaseKeys() {
+            cancel();
+            for (const finish of releases) finish();
+        }
+        const labels = {
+            Space: t("Space", "Пробел"), Up: "↑", Down: "↓", Left: "←", Right: "→"
+        };
+        const arrows = {Left: t("Left", "Влево"), Right: t("Right", "Вправо"), Up: t("Up", "Вверх"), Down: t("Down", "Вниз")};
+        for (const name of (b.dataset.input || "").split(", ")) {
+            if (!/^(?:[A-Z]|Left|Right|Up|Down|Space|Enter|Tab|Escape)$/.test(name)) continue;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = labels[name] || name;
+            button.dataset.key = name;
+            if (arrows[name]) button.setAttribute("aria-label", arrows[name]);
+            const code = name.length === 1 ? "Key" + name : /^(Left|Right|Up|Down)$/.test(name) ? "Arrow" + name : name;
+            function send(type) {
+                const key = name === "Space" ? " " : name.length === 1 ? name.toLowerCase() : code;
+                view.dispatchEvent(new KeyboardEvent(type, {key, code, cancelable: true}));
+            }
+            let held = false;
+            function down() {
+                if (experiment || held || call("focusGame").error) return;
+                view.focus({preventScroll: true});
+                held = true;
+                button.classList.add("held");
+                send("keydown");
+            }
+            function up() {
+                if (!held) return;
+                held = false;
+                button.classList.remove("held");
+                send("keyup");
+            }
+            // A quick tap sends both edges. A hold supports movement and simultaneous keys.
+            let timer, owner;
+            button.addEventListener("pointerdown", e => {
+                if (e.button !== 0 || owner !== undefined) return;
+                e.preventDefault();
+                button.setPointerCapture(e.pointerId);
+                owner = e.pointerId;
+                timer = setTimeout(down, 110);
+            });
+            function finish(e) {
+                if (e && e.pointerId !== owner) return;
+                clearTimeout(timer);
+                owner = undefined;
+                if (e?.type === "pointerup") down();
+                up();
+            }
+            for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) button.addEventListener(type, finish);
+            releases.push(finish);
+            button.addEventListener("click", e => {
+                if (!e.detail && !e.pointerType) {
+                    down();
+                    up();
+                }
+            });
+            keys.appendChild(button);
+        }
+        keys.appendChild(hint);
+        window.addEventListener("blur", releaseKeys, {signal});
+        window.addEventListener("resize", releaseKeys, {signal});
+        view.addEventListener("blur", releaseKeys, {signal});
+        document.addEventListener("visibilitychange", releaseKeys, {signal});
+        function dispose() {
+            releaseKeys();
+            listeners.abort();
+            clearTimeout(fade);
+            thumb.remove();
+            keys.remove();
+        }
+        return {cancel: releaseKeys, dispose};
+    }
 
     function inputHint(stage) {
         if (stage.querySelector(".try-input")) return;
@@ -512,6 +721,7 @@
             const panel = b.querySelector(".try-experiment");
             if (panel) panel.hidden = false;
             watchSound(b);
+            if (window.PointerEvent) touch = touchControls(b, stage);
             if ("input" in b.dataset) inputHint(stage);
             status(b, t("Edit a field in the Inspector. Live settings take effect during play. Click the view to control the scene.", "Измените поле в Инспекторе. Параметры с поддержкой редактирования во время игры применяются сразу. Нажмите на сцену для управления."));
         } catch (e) {
@@ -593,6 +803,7 @@
         const panel = b.querySelector(".try-experiment");
         if (panel) setupExperiments(b, panel);
         b.querySelector(".try-reset").addEventListener("click", () => {
+            if (active === b) touch?.cancel();
             if (experiment?.block === b) return stopExperiment(b, true);
             stopExperiment(b, false);
             if (active !== b || !api) return;

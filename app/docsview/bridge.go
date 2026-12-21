@@ -10,6 +10,7 @@ import (
 
 	playmods "aego/app/assembly/playground"
 	"aego/asset"
+	"aego/core/mathx"
 	"aego/editor/core/docsession"
 	"aego/engine/i18n"
 	"aego/scene/sceneio"
@@ -17,6 +18,7 @@ import (
 )
 
 type request struct {
+	Delta         *float32          `json:"delta"`
 	Operation     string            `json:"operation"`
 	Scene         string            `json:"scene"`
 	Select        string            `json:"select"`
@@ -75,8 +77,12 @@ func (a *App) Call(method string, payload []byte) Reply {
 		}
 		if err == nil {
 			err = s.Load([]byte(req.Scene), req.Select)
+			if err == nil && a.e.Metrics().LogicalW < stackBelow {
+				a.insp.ScrollTo(req.Select)
+			}
 		}
 	case "unload":
+		a.insp.ScrollTo("")
 		a.events.clear()
 		a.cancelControlAdvance()
 		a.control.Enabled = false
@@ -194,11 +200,35 @@ func (a *App) Call(method string, payload []byte) Reply {
 		} else {
 			err = a.setControl(*req.Enabled, req.FramesPerDraw)
 		}
-	case "viewport":
+	case "focusGame":
+		v := a.viewport
+		if !s.State().Running || a.control.Enabled || a.ui.ModalActive() || a.ui.AnyPopup() ||
+			a.ui.Active() != 0 || a.ui.Captured() != 0 || v.Width <= 0 || v.Height <= 0 {
+			return Reply{Error: "Game View is unavailable"}
+		}
+		a.ui.SetFocus(0)
+		a.cancelTextInputFence()
+		a.captureGameOnPointerDown(mathx.V2(v.X+v.Width/2, v.Y+v.Height/2))
+		if !s.Controller().Captured() {
+			return Reply{Error: "Game View is not ready"}
+		}
+		return Reply{}
+	case "viewport", "scrollInspector":
 		viewport := a.viewport
 		if _, err := viewport.pixelRect(viewport.CanvasWidth, viewport.CanvasHeight); err != nil {
 			return Reply{Error: err.Error()}
 		}
+		viewport.Popup = a.ui.AnyPopup() || a.ui.ModalActive()
+		if method == "scrollInspector" {
+			if req.Delta == nil || *req.Delta < -8192 || *req.Delta > 8192 {
+				return Reply{Error: "expected a scroll delta within 8192 pixels"}
+			}
+			if !s.State().Loaded || viewport.Popup {
+				return Reply{Error: "Inspector is unavailable"}
+			}
+			a.insp.ScrollBy(*req.Delta)
+		}
+		viewport.Scroll, viewport.ScrollLimit = a.insp.ScrollRange()
 		return Reply{Viewport: &viewport}
 	case "advance":
 		err = a.advanceControl(req.Frames, req.Keys)

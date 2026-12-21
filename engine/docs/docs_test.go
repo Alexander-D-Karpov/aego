@@ -208,8 +208,8 @@ func TestReadsInput(t *testing.T) {
 }
 
 func TestTryKeys(t *testing.T) {
-	src := "if input.KeyPressed(input.KeyJ) || input.Down(input.KeyA) || input.KeyReleased(input.KeySpace) {\n}\nx := input.KeyR"
-	if got := strings.Join(extraKeys(src), ","); got != "J,Space,R" {
-		t.Fatalf("extraKeys = %q", got)
+	src := "if input.KeyPressed(input.KeyJ) || input.Down(input.KeyA) || input.KeyReleased(input.KeySpace) {\n}\nx := input.KeyR, input.KeyLeft, input.KeyJ"
+	if got := strings.Join(tryKeys(src), ","); got != "J,A,Space,R,Left" {
+		t.Fatalf("tryKeys = %q", got)
 	}
 }

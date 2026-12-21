@@ -8,7 +8,7 @@ import (
 	"math"
 )
 
-// Viewport is the last Game View rectangle actually laid out by the Go UI. It does not include the Inspector or the document toolbar.
+// Viewport reports the Game View and adjacent Inspector in logical canvas pixels.
 type Viewport struct {
 	X            float32 `json:"x"`
 	Y            float32 `json:"y"`
@@ -16,6 +16,11 @@ type Viewport struct {
 	Height       float32 `json:"height"`
 	CanvasWidth  int     `json:"canvasWidth"`
 	CanvasHeight int     `json:"canvasHeight"`
+	InspectorX   float32 `json:"inspectorX"`
+	InspectorY   float32 `json:"inspectorY"`
+	Scroll       float32 `json:"scroll"`
+	ScrollLimit  float32 `json:"scrollLimit"`
+	Popup        bool    `json:"popup,omitempty"`
 }
 
 func (v Viewport) pixelRect(width, height int) (image.Rectangle, error) {

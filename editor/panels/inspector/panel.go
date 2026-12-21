@@ -93,6 +93,7 @@ type Panel struct {
 	agentNodes   []ids.NodeID
 	collapsed    map[core.ID]bool
 	scroll       float32
+	scrollLimit  float32
 	scrollAsset  ids.AssetID
 	content      float32
 	pick         string
@@ -189,7 +190,18 @@ func (p *Panel) scrollTarget(doc *document.SceneDocument, nodes []ids.NodeID, as
 	}
 }
 
+// ScrollBy moves the selected node's properties in logical pixels.
+func (p *Panel) ScrollBy(delta float32) {
+	p.scroll = mathx.Clamp(p.scroll+delta, 0, p.scrollLimit)
+}
+
+// ScrollRange returns the current offset and maximum offset in logical pixels.
+func (p *Panel) ScrollRange() (offset, limit float32) {
+	return p.scroll, p.scrollLimit
+}
+
 func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
+	p.scrollLimit = 0
 	p.f = f
 	p.assetBoxes = p.assetBoxes[:0]
 	ui := f.UI
@@ -252,12 +264,12 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		}
 	}
 	th := &ui.Theme
+	var wheel float32
 	if ui.MouseOver(ui.ID("scroll"), r) {
-		if w := ui.ScrollY(th.RowHeight * 3); w != 0 {
-			p.scroll -= w
-		}
+		wheel = ui.ScrollY(th.RowHeight * 3)
 	}
-	p.scroll = mathx.Clamp(p.scroll, 0, max(0, p.content-r.H+th.Padding*2))
+	p.scrollLimit = max(0, p.content-r.H+th.Padding*2)
+	p.ScrollBy(-wheel)
 	cur := ui.Cursor()
 	top := cur.Y
 	p.top = top
@@ -272,6 +284,7 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	p.addScript(d)
 	ui.PopClip()
 	p.content = cur.Y + p.scroll - top
+	p.scrollLimit = max(0, p.content-r.H+th.Padding*2)
 	p.menus(d, r)
 	p.dropScripts(r)
 }
@@ -781,7 +794,7 @@ func (p *Panel) reset(d *document.SceneDocument, td *schema.TypeDescriptor) {
 	})
 }
 
-// ScrollTo brings the card of a component type to the top on the next draw, for the documentation screenshots.
+// ScrollTo brings the requested component card to the top on the next draw.
 func (p *Panel) ScrollTo(fullName string) {
 	p.scrollTo = fullName
 }

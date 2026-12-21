@@ -97,6 +97,8 @@ type App struct {
 	events   eventJournal
 	control  ControlState
 	viewport Viewport
+
+	barHeight, rowHeight float32
 }
 
 func trySection(id string) *aetext.Node {
@@ -215,15 +217,15 @@ func (a *App) SetTheme(name string) {
 	}
 	if name == "light" {
 		a.ui.Theme = theme.Light()
-		return
+	} else {
+		a.ui.Theme = theme.Editor()
 	}
-	a.ui.Theme = theme.Editor()
+	a.barHeight, a.rowHeight = a.ui.Theme.BarHeight, a.ui.Theme.RowHeight
 }
 
 func (a *App) initUI() {
 	r := a.renderer
 	ui := core.New(r.UIFont())
-	ui.Theme = theme.Editor()
 	ui.Clipboard = a.clip
 	if sh, err := draw.NewShapes(a.e.GPU(), r.Textures()); err == nil {
 		ui.SetShapes(sh)
@@ -238,6 +240,7 @@ func (a *App) initUI() {
 		ui.Icons = set
 	}
 	a.ui = ui
+	a.SetTheme("dark")
 }
 
 func (a *App) initPanels() error {
@@ -407,7 +410,7 @@ func (a *App) FixedUpdate(float64) {}
 
 func layout(body mathx.Rect, gap float32) (game, insp mathx.Rect) {
 	if body.W < stackBelow {
-		h := body.H * gameShare
+		h := min(body.H*0.48, body.W*0.72)
 		return mathx.Rect{X: body.X, Y: body.Y, W: body.W, H: h},
 			mathx.Rect{X: body.X, Y: body.Y + h + gap, W: body.W, H: max(0, body.H-h-gap)}
 	}
@@ -428,15 +431,24 @@ func (a *App) panel(f *services.Frame, r mathx.Rect, drawFn func(*services.Frame
 func (a *App) toolbar(r mathx.Rect) {
 	ui := a.ui
 	st := a.session.State()
+	playIcon := "play.pause"
 	label, tip := i18n.Tr("editor.docsview.pause", "Pause"), i18n.Tr("editor.docsview.pause_tip", "Pause the simulation")
 	if !st.Running || st.Paused {
+		playIcon = "play.start"
 		label, tip = i18n.Tr("editor.docsview.play", "Play"), i18n.Tr("editor.docsview.play_tip", "Run the simulation")
 	}
 	tb := widgets.BeginToolbar(ui, r)
-	if c, _ := tb.TextButton(ui.ID("play"), label, tip); c {
+	button := func(id, icon string, enabled bool, label, tip string) bool {
+		if r.W < stackBelow {
+			return tb.Button(ui.ID(id), icon, tip, false, enabled)
+		}
+		clicked, _ := tb.TextButton(ui.ID(id), label, tip)
+		return enabled && clicked
+	}
+	if button("play", playIcon, true, label, tip) {
 		a.session.TogglePause()
 	}
-	if c, _ := tb.TextButton(ui.ID("reset"), i18n.Tr("editor.docsview.reset", "Reset"), i18n.Tr("editor.docsview.reset_tip", "Load the original scene again")); c {
+	if button("reset", "ui.reset", true, i18n.Tr("editor.docsview.reset", "Reset"), i18n.Tr("editor.docsview.reset_tip", "Load the original scene again")) {
 		if err := a.session.Reset(); err != nil {
 			a.session.Editor().Notify(context.LevelError, err.Error())
 		} else {
@@ -444,13 +456,13 @@ func (a *App) toolbar(r mathx.Rect) {
 			a.discardDocumentText()
 		}
 	}
-	if c, _ := tb.TextButton(ui.ID("undo"), i18n.Tr("editor.docsview.undo", "Undo"), i18n.Tr("editor.docsview.undo_tip", "Undo the last change")); c && st.CanUndo {
+	if button("undo", "nav.back", st.CanUndo, i18n.Tr("editor.docsview.undo", "Undo"), i18n.Tr("editor.docsview.undo_tip", "Undo the last change")) {
 		a.session.Undo()
 	}
-	if c, _ := tb.TextButton(ui.ID("redo"), i18n.Tr("editor.docsview.redo", "Redo"), i18n.Tr("editor.docsview.redo_tip", "Redo the change")); c && st.CanRedo {
+	if button("redo", "nav.forward", st.CanRedo, i18n.Tr("editor.docsview.redo", "Redo"), i18n.Tr("editor.docsview.redo_tip", "Redo the change")) {
 		a.session.Redo()
 	}
-	if c, _ := tb.TextButton(ui.ID("restart"), i18n.Tr("editor.docsview.restart", "Restart"), i18n.Tr("editor.docsview.restart_tip", "Restart with the current settings")); c {
+	if button("restart", "wave.loop", true, i18n.Tr("editor.docsview.restart", "Restart"), i18n.Tr("editor.docsview.restart_tip", "Restart with the current settings")) {
 		if err := a.session.Restart(); err != nil {
 			a.session.Editor().Notify(context.LevelError, err.Error())
 		} else {
@@ -459,7 +471,7 @@ func (a *App) toolbar(r mathx.Rect) {
 		}
 	}
 	if st.Paused {
-		if c, _ := tb.TextButton(ui.ID("step"), i18n.Tr("editor.docsview.step", "Step"), i18n.Tr("editor.docsview.step_tip", "Advance one simulation tick")); c {
+		if button("step", "play.step", true, i18n.Tr("editor.docsview.step", "Step"), i18n.Tr("editor.docsview.step_tip", "Advance one simulation tick")) {
 			a.session.Controller().StepFixed()
 		}
 	}
@@ -488,8 +500,13 @@ func (a *App) Update(float64) {
 	ui.Time = now
 	m := e.Metrics()
 	size := mathx.Vec2{X: float32(m.LogicalW), Y: float32(m.LogicalH)}
-	ui.Begin(e.Input(), size, m.Density())
 	th := &ui.Theme
+	th.BarHeight, th.RowHeight = a.barHeight, a.rowHeight
+	if size.X < stackBelow {
+		th.BarHeight = min(50, size.X/6+2)
+		th.RowHeight = 36
+	}
+	ui.Begin(e.Input(), size, m.Density())
 	ui.Rect(mathx.Rect{W: size.X, H: size.Y}, th.Background)
 	ctx := a.session.Editor()
 	frame := services.Frame{UI: ui, DnD: ctx.DnD, Now: now, Focused: true}
@@ -498,6 +515,7 @@ func (a *App) Update(float64) {
 	body := mathx.Rect{Y: bar.H, W: size.X, H: max(0, size.Y-bar.H)}
 	gameR, inspR := layout(body, 1)
 	a.viewport = Viewport{X: gameR.X, Y: gameR.Y, Width: gameR.W, Height: gameR.H, CanvasWidth: m.LogicalW, CanvasHeight: m.LogicalH}
+	a.viewport.InspectorX, a.viewport.InspectorY = inspR.X, inspR.Y
 	a.panel(&frame, gameR, a.game.Draw)
 	a.panel(&frame, inspR, a.insp.Draw)
 	ctx.DnD.Frame(ui)

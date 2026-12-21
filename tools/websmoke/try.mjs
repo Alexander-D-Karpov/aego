@@ -377,6 +377,108 @@ async function downloadEditedProject() {
     console.log("Current project download contains the edited Inspector document");
 }
 
+// Touch input must travel through the actual canvas, including the Inspector's one-frame input fence.
+async function mobileTry(browser, base, width, prefix, colorScheme) {
+    const page = await browser.newPage({viewport: {width, height: 844}, isMobile: true, hasTouch: true, colorScheme, deviceScaleFactor: 2});
+    const client = await page.context().newCDPSession(page);
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    const component = "particles.ParticleSystem2D";
+    const call = (method, args = {}) => page.evaluate(([m, payload]) => {
+        const reply = JSON.parse(globalThis.aegoDocs.call(m, JSON.stringify(payload)));
+        if (reply.error) throw new Error(reply.error);
+        return reply;
+    }, [method, args]);
+    const viewport = async () => (await call("viewport")).viewport;
+    const state = async () => (await call("state")).state;
+    const field = async key => {
+        const id = component + "." + key;
+        return (await call("inspect", {component, fields: [id]})).inspection.observables[id];
+    };
+    async function expect(read, test, name) {
+        const start = Date.now();
+        for (;;) {
+            const result = await read();
+            if (test(result)) return result;
+            if (Date.now() - start > 15000) throw new Error(name + " " + JSON.stringify(result));
+            await sleep(60);
+        }
+    }
+    async function drag(x, y, dx, dy, cancel = false) {
+        for (let i = 0; i <= 7; i++) {
+            const type = !i ? "touchStart" : i < 7 ? "touchMove" : cancel ? "touchCancel" : "touchEnd";
+            const touchPoints = i < 7 ? [{x: Math.round(x + dx*i/6), y: Math.round(y + dy*i/6)}] : [];
+            await client.send("Input.dispatchTouchEvent", {type, touchPoints});
+            await sleep(35);
+        }
+    }
+    try {
+        await page.goto(base + prefix + "/ref/" + component + ".html");
+        await page.locator(".try-start").tap();
+        await page.waitForFunction(() => {
+            if (document.querySelector(".try-status.error")) throw new Error(document.querySelector(".try-status").textContent);
+            return document.querySelector(".try").dataset.state === "running";
+        }, null, {timeout: 120000});
+        const canvas = page.locator(".try canvas");
+        const center = () => canvas.evaluate(c => window.scrollBy(0, c.getBoundingClientRect().y - 72));
+        const pageY = () => page.evaluate(() => window.scrollY);
+        await center();
+        const start = await expect(viewport, v => v.scroll > 0 && v.scroll < v.scrollLimit, "initial card");
+        const box = await canvas.boundingBox(), top = await pageY();
+        const x = box.x + box.width * .65, y = box.y + (start.inspectorY + 183) * box.height/start.canvasHeight;
+        const rate = await field("Rate");
+        const wrong = await page.locator(".try").evaluate(b => {
+            if (b.scrollWidth > b.clientWidth + 1) return "overflow";
+            for (const control of b.querySelectorAll(".try-touch button, .try-experiment button, .try-experiment select, .try-bar button, .try-bar a")) {
+                const r = control.getBoundingClientRect();
+                if (r.width && (r.width < 43 || r.height < 43)) return control.outerHTML.slice(0, 120);
+            }
+        });
+        if (wrong) throw new Error("mobile controls " + wrong);
+        await drag(x, y, 1, -104);
+        await expect(viewport, v => v.scroll > start.scroll + 80, "Inspector did not scroll");
+        if (await pageY() !== top || await field("Rate") !== rate || (await state()).canUndo) throw new Error("swipe changed a property or scrolled the article");
+        await drag(x, y - 104, 0, 104);
+        await expect(viewport, v => Math.abs(v.scroll - start.scroll) < 3, "reverse swipe");
+        await drag(box.x + 26, box.y + 26, 0, 0, true);
+        await drag(x, box.y + 170, 1, -90);
+        await expect(pageY, value => value > top + 70, "page trapped on canvas");
+        if (Math.abs((await viewport()).scroll - start.scroll) > 3 || (await state()).canUndo) throw new Error("page scroll moved the Inspector");
+        await center();
+        const tapTool = i => page.touchscreen.tap(box.x + 28 + i*46, box.y + 24);
+        await tapTool(0);
+        await expect(state, s => s.paused, "pause");
+        await tapTool(0);
+        await expect(state, s => !s.paused, "resume");
+        await drag(x, y, 58, 0);
+        await expect(state, s => s.canUndo, "drag a number");
+        await expect(() => field("Rate"), value => value !== rate, "emission unchanged");
+        await tapTool(2);
+        await expect(() => field("Rate"), value => value === rate, "undo");
+        await tapTool(3);
+        await expect(() => field("Rate"), value => value !== rate, "redo");
+        await page.locator('.try-touch [data-key="X"]').tap();
+        await expect(() => field("Particles.Emitting"), v => v === false, "stop emission");
+        await expect(() => field("LiveParticles"), v => v === 0, "clear particles");
+        await page.locator('.try-touch [data-key="R"]').tap();
+        await expect(() => field("LiveParticles"), v => v > 0, "restart particles");
+        const panel = page.locator(".try-experiment");
+        await panel.locator('[data-filter="field"]').tap();
+        const previous = await panel.locator("select").inputValue();
+        await panel.locator('[data-step="1"]').tap();
+        if (previous === await panel.locator("select").inputValue()) throw new Error("next experiment");
+        await panel.locator('[data-step="-1"]').tap();
+        await panel.locator(".try-run").tap();
+        await panel.locator("output .try-reading .changed").first().waitFor({timeout: 60000});
+        await page.locator(".try-bar .try-reset").tap();
+        await expect(() => field("Rate"), v => v === rate, "reset");
+        if (await panel.locator("output").textContent() || errors.length) throw new Error("reset or page error " + errors.join(", "));
+        console.log(`try: ${prefix || "/en"} touch ${width}px ${colorScheme}, swipe, drag, history, game keys and experiment passed`);
+    } finally {
+        await page.close();
+    }
+}
+
 async function stationProjects() {
     const viewport = page.viewportSize();
     try {
@@ -968,7 +1070,10 @@ const cell = '.try .st-fields .v[data-k$="component:physics.BoxCollider2D/restit
 const restitution = () => page.locator(cell).first().textContent();
 
 try {
-    if (opts["experiment-only"] === "true") {
+    if (opts["touch-only"] === "true") {
+        await mobileTry(browser, base, 320, "", "light");
+        await mobileTry(browser, base, 390, "/ru", "dark");
+    } else if (opts["experiment-only"] === "true") {
         await guidedMovement();
     } else if (opts["events-only"] === "true") {
         await healthEventLog();
@@ -1059,6 +1164,10 @@ try {
     await manualPersist();
     await retryFailedBoot();
     await downloadEditedProject();
+    if (browser.browserType() === chromium) {
+        await mobileTry(browser, base, 320, "", "light");
+        await mobileTry(browser, base, 390, "/ru", "dark");
+    }
     await stationProjects();
     await aqueductAuthoring();
     await guidedMovement();

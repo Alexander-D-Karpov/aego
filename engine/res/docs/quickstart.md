@@ -79,6 +79,12 @@ Copy the entire web output folder, rather than only its HTML or WASM file. Serve
 - [Aego Script](ref:language) — the language in one read.
 - [Working with agents](ref:agents) — let an AI agent build and check scenes with you.
 
+## Try a component on your phone
+
+Open [Particle System 2D](ref:particles.ParticleSystem2D) and tap **Try it**. Swipe vertically over the scene to scroll the article. Swipe inside the Inspector to browse properties. Drag **Rate** horizontally to change the spark count. The left and right arrows in the toolbar undo and redo your edits.
+
+Tap **X** below the scene to clear the fountain, then **R** to restart it. In **Experiment**, choose a test and tap **Run from start**. This replaces your edits, so download the current project first if you want to keep them.
+
 ## Save a Try it project
 
 Run the example, edit a property in the Inspector and click **Download current project**. Extract the ZIP and open its project in Aego. The entry scene contains the authoring settings captured when you clicked, alongside the original scripts, assets and metadata. **Download original project** gives you the starting configuration.
