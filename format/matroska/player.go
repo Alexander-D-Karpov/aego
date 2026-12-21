@@ -67,6 +67,7 @@ type Player struct {
 	state       Playback
 	clip        *Clip
 	picture     Picture
+	poster      *image.RGBA
 	mode        Phase
 	cancel      context.CancelFunc
 	requests    chan int
@@ -84,6 +85,9 @@ func (p *Player) Profile() PlaybackProfile {
 	}
 	if p.picture.Pixels != nil {
 		v.ImageBytes = int64(len(p.picture.Pixels.Pix))
+	}
+	if p.poster != nil && p.poster != p.picture.Pixels {
+		v.ImageBytes += int64(len(p.poster.Pix))
 	}
 	return v
 }
@@ -117,7 +121,12 @@ func (p *Player) finish(phase Phase, err error) {
 	if p.cancel != nil {
 		p.cancel()
 	}
-	*p = Player{state: Playback{Phase: phase, Err: err}, picture: Picture{Index: -1}, waiting: -1}
+	// A failed decode may still show the authored poster, never a stale playback frame.
+	fallback := Picture{Index: -1}
+	if phase == Failed {
+		fallback.Pixels = p.poster
+	}
+	*p = Player{state: Playback{Phase: phase, Err: err}, picture: fallback, waiting: -1}
 }
 func (p *Player) Stop()  { p.finish(Stopped, nil) }
 func (p *Player) Close() { p.finish(Released, nil) }
@@ -222,6 +231,7 @@ func (p *Player) Poll() Playback {
 			p.state.Duration = p.clip.Out - p.clip.In
 			p.request()
 		case result.frame.Index < 0:
+			p.poster = result.frame.Pixels
 			p.picture = result.frame
 		default:
 			p.waiting = -1

@@ -42,7 +42,7 @@ const server = http.createServer((req,res)=>{
     res.statusCode=status;
     res.setHeader("Content-Length",end-at);
     if (status===206) res.setHeader("Content-Range",`bytes ${at}-${end-1}/${pak.size}`);
-    if (phase==="broken" || phase==="cancel" || phase==="disconnect") {
+    if (phase==="broken" || phase==="worker-broken" || phase==="cancel" || phase==="disconnect") {
         res.write(archive.subarray(at,at+128));
         if (phase==="cancel") {
             res.on("close",()=>{row.aborted=!res.writableEnded;});
@@ -102,6 +102,11 @@ async function probe(browser,name,renderer,status) {
         assert.deepEqual(errors,[]);
         const requests=state.requests;
         if (status===206) {
+            assert.equal(report.Fallback,26);
+            assert.equal(report.Recovered,887);
+            assert.ok(report.WorkerFailure);
+            assert.equal(requests.filter(r=>r.phase==="worker-broken").length,1);
+            assert.ok(requests.some(r=>r.phase==="worker-retry"));
             assert.ok(requests.find(r=>r.phase==="cancel")?.aborted,"network transfer survived close");
             assert.equal(requests.filter(r=>r.phase==="broken").length,1);
             assert.ok(!requests.some(r=>["seek-1","seek-8"].includes(r.phase)));

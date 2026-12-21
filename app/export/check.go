@@ -109,9 +109,12 @@ func Check(p *project.Project, s *Snapshot, profile string, partial bool) []prob
 		if e.Missing || s.exportSkip(e) {
 			return
 		}
-		if (e.Kind == asset.ArtDialogue || e.Kind == asset.ArtSequence || e.Kind == asset.ArtUIDocument || e.Kind == asset.ArtLocales) && profile == bundle.Release {
+		if (e.Kind == asset.ArtDialogue || e.Kind == asset.ArtSequence || e.Kind == asset.ArtVideo || e.Kind == asset.ArtUIDocument || e.Kind == asset.ArtLocales) && profile == bundle.Release {
 			if err := (&resolver{s: s}).verifyCurrentDependencies(e.ID); err != nil {
 				code, prefix := gameui.CodeDocument, "cannot verify the current UI resource: "
+				if e.Kind == asset.ArtVideo {
+					code, prefix = asset.CodeVideo, "cannot verify the current video: "
+				}
 				if e.Kind == asset.ArtSequence {
 					code, prefix = asset.CodeSequence, "cannot verify the current sequence: "
 				}

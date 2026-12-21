@@ -506,7 +506,8 @@ def finish_movies(rows, folder, directory, revision, command, binary, source):
 
 def page_summary(row, result):
     check_renderer(row, result)
-    status = int(row["variant"].split("-")[1])
+    worker = row["variant"] == "worker-failure"
+    status = 206 if worker else int(row["variant"].split("-")[1])
     frames = [600, 600, 2399, 0, 1200, 1800, 2000, 600, 600]
     expected = dict(status=status, Cancelled=status == 206, Frames=2400, DurationNS=600_000_000_000,
                     Seeks=frames, Audio=[2000 + n for n in frames])
@@ -525,7 +526,15 @@ def page_summary(row, result):
             raise ValueError("repeated full download or missing broken transfer")
         observed = "Rejected truncated startup and retried. All nine seeks used the retained archive."
     else:
-        pages = [r for r in requests if r["phase"] != "boot"]
+        recovery = [r for r in requests if r["phase"].startswith("worker-")]
+        failed = [r for r in recovery if r["phase"] == "worker-broken"]
+        retried = [r for r in recovery if r["phase"] == "worker-retry"]
+        if (not exact(result.get("Fallback"), 26) or not exact(result.get("Recovered"), 887)
+                or not description(result.get("WorkerFailure"))
+                or len(failed) != 1 or not retried or recovery.index(failed[0]) >= recovery.index(retried[0])
+                or (failed[0]["at"], failed[0]["length"]) != (retried[0]["at"], retried[0]["length"])):
+            raise ValueError("movie worker did not recover the broken range after showing the poster")
+        pages = [r for r in requests if r["phase"] != "boot" and r not in recovery]
         if (not any(r["phase"] == "boot" for r in requests)
                 or [r["phase"] for r in pages] != ["cancel", "broken", "seek-0", "seek-2", "seek-3",
                                                    "seek-4", "seek-5", "seek-6", "seek-7"]
@@ -535,6 +544,8 @@ def page_summary(row, result):
                 or sum(r["length"] for r in pages) >= size):
             raise ValueError("missing cancellation, transfer failure, page reuse or eviction")
         observed = "Closed the first transfer, lost the second and recovered. Six distinct pages, two warm seeks and one refetch."
+    if worker:
+        observed = "Decode failed during seek. Read poster 26 from the device, reopened and read frame 887."
     return dict(executed=True, status="PASS", renderer=row["renderer"], backend=result["Renderer"],
                 environment="js/wasm", browser_version=result["version"], versions=result["Go"],
                 observed=observed, container="Matroska", profile="MJPEG, PCM16 mono 8 kHz",
@@ -564,6 +575,7 @@ def run_pages(rows, revision, folder, cli):
     runner = ROOT / "tools/websmoke/story-pages.mjs"
     generator = ROOT / "tools/mediaprobe/long/main.go"
     selected = [r for r in rows if r["id"] == "S15-H08" and r["platform"] in BROWSERS]
+    worker_rows = [r for r in rows if r["variant"] == "worker-failure"]
     commands = []
 
     def execute(*args, **env):
@@ -592,11 +604,12 @@ def run_pages(rows, revision, folder, cli):
         save(manifest, dict(revision=revision, runner=digest(runner), generator=digest(generator),
                             binary=digest(wasm), movie=digest(movie), inputs=source,
                             command=command, outputs=outputs))
-    for row in selected:
-        tag = "-".join([row["platform"], row["renderer"], row["variant"]])
+    for row in selected + worker_rows:
+        variant = "http-206-seek-disconnect" if row in worker_rows else row["variant"]
+        tag = "-".join([row["platform"], row["renderer"], variant])
         artifacts = [outputs[tag], evidence(folder, manifest)]
         actual = page_evidence(row, revision, folder, artifacts, command)
-        proof = directory / (tag + ".json")
+        proof = directory / (row["id"] + "-" + tag + ".json")
         save(proof, dict(**revision, key=key(row), command_or_protocol=command, actual=actual, artifacts=artifacts))
         row.update(status="PASS", command_or_protocol=command, actual=actual,
                    evidence=[evidence(folder, proof), *artifacts])
@@ -686,7 +699,7 @@ def validate(rows, revision, folder):
             if any((folder / item["path"]).resolve() == first.resolve() for item in logs[1:]):
                 raise ValueError(f"{name} protocol cannot be its own evidence")
             check_protocol(row, actual)
-            if row["id"] == "S15-H08" and row["platform"] in BROWSERS:
+            if row["id"] in ("S15-H08","S15-H09") and row["platform"] in BROWSERS:
                 if not exact(actual, page_evidence(row, revision, folder, logs[1:], cmd)):
                     raise ValueError(f"{name} archive measurements differ")
             if row["variant"] in ("movie-roundtrip", "ten-second-impulse"):

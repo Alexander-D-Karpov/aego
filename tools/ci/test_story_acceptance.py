@@ -123,7 +123,7 @@ class StoryValidation(unittest.TestCase):
             gate.movie_evidence(row, self.revision, self.folder, files, "different")
 
     def page_fixture(self, row):
-        status = int(row["variant"].split("-")[1])
+        status = 206 if row["variant"] == "worker-failure" else int(row["variant"].split("-")[1])
         frames = [600,600,2399,0,1200,1800,2000,600,600]
         if status == 200:
             requests = [dict(phase=phase, status=status, at=0, length=10000) for phase in ("disconnect","boot")]
@@ -133,7 +133,8 @@ class StoryValidation(unittest.TestCase):
             requests[1]["aborted"] = True
             for i in (1,2,-1):
                 requests[i]["at"] = requests[3]["at"]
-        return dict(status=status, archive=10000, requests=requests, Go="go1.test", Frames=2400,
+            requests.extend(dict(phase="worker-" + op, at=1200, length=70, status=status) for op in ("broken","retry"))
+        return dict(Fallback=26, Recovered=887, WorkerFailure="unexpected end of data", status=status, archive=10000, requests=requests, Go="go1.test", Frames=2400,
                     Seeks=frames, Audio=[2000+n for n in frames], DurationNS=600_000_000_000, Bytes=16000000,
                     Cancelled=status == 206, OS="js", Arch="wasm", Instances=5, Draws=2, version="fixture",
                     browser=row["platform"], renderer=row["renderer"],
@@ -149,6 +150,9 @@ class StoryValidation(unittest.TestCase):
                 with self.subTest(field=field,status=status), self.assertRaises(ValueError):
                     gate.page_summary(row, {**ok, field: bad})
             if status == 206:
+                for field, value in (("Fallback",887),("Recovered",26),("WorkerFailure","")):
+                    with self.assertRaisesRegex(ValueError, "movie worker"):
+                        gate.page_summary(row, {**ok, field:value})
                 ok["requests"][1]["aborted"] = False
                 with self.assertRaises(ValueError):
                     gate.page_summary(row, ok)
@@ -175,7 +179,7 @@ class StoryValidation(unittest.TestCase):
         files = [gate.evidence(self.folder, payload)]
         if row["variant"] in ("movie-roundtrip", "ten-second-impulse"):
             actual, files = self.clock_files(row, cmd)
-        if row["id"] == "S15-H08" and row["platform"] in gate.BROWSERS:
+        if row["id"] in ("S15-H08","S15-H09") and row["platform"] in gate.BROWSERS:
             metrics = self.page_fixture(row)
             actual = gate.page_summary(row, metrics)
             file = self.folder / (name.replace("/", "_") + "-page.json")

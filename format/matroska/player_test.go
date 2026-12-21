@@ -182,6 +182,15 @@ func TestPlayerTimeoutAndRetry(t *testing.T) {
 	if !errors.Is(p.Status().Err, io.ErrUnexpectedEOF) {
 		t.Fatal(p.Status())
 	}
+	if pic := p.Picture(); pic.Pixels == nil || pic.Index != -1 || p.Clip() != nil || p.Play() || p.Profile().InFlight != 0 {
+		t.Fatal("failed movie did not retain only the poster", pic, p.Status())
+	} else if _, _, blue, _ := pic.Pixels.At(0, 0).RGBA(); blue < 60000 {
+		t.Fatal("incorrect fallback poster", blue)
+	}
+	p.Close()
+	if p.Picture().Pixels != nil || p.Profile().ImageBytes != 0 {
+		t.Fatal("poster retained after close")
+	}
 	if err := p.Prepare(t.Context(), fixturePlayer(t), time.Second); err != nil {
 		t.Fatal(err)
 	}

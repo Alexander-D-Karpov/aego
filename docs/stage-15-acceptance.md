@@ -36,7 +36,11 @@ Pause a movie, seek to 550 ms and switch languages while the frame loads. Resume
 
 Остановите ролик на паузе, перейдите к 550 мс и переключите язык во время поиска. Возобновите просмотр и несколько раз смените язык до окончания загрузки. Для контрольного ролика на 30 кадрах в секунду останется кадр с индексом 16, звук начнётся с отсчёта 26400. После финального кадра смена языка ждёт повторного запуска. В ролике с переменной частотой пройдите назад через 400, 150, 30 и 0 мс. Сверьте изображение в каждой точке. В «Последнем сигнале» во время рассказа Миры собственная дорожка ролика заглушена, а текст следует выбранному языку.
 
-### H08. Seeking in a package / Перемотка видео из пакета
+### H08–H09. Seeking and recovery / Перемотка и восстановление
+
+When the decoder loses a page, the player shows the prepared poster and reports a failure. Subtitles and choices on the sequence timeline can continue. The browser check interrupts the read for frame 887, reads poster 26 back from the texture, then reopens the movie and reads frame 887. With an invalid source or an unsupported codec, release export blocks the stale import. Replace the source and reimport before exporting.
+
+Если декодер теряет страницу, плеер показывает подготовленную афишу и сообщает об ошибке. Субтитры и выбор ответа на шкале продолжают работать. Браузерный тест обрывает чтение кадра 887, считывает из текстуры афишу 26, открывает ролик заново и проверяет кадр 887. Если исходник испорчен или кодек недоступен, экспорт блокирует устаревший импорт. Замените исходник и повторите импорт перед сборкой.
 
 Run `python3 -B tools/ci/story_acceptance.py pages --cli .cache/bin/aego` after creating the plan. The check replaces the English take in a temporary copy of Last Signal, exports it for the web and runs a test player through the exported loader. Chromium and Firefox open the 2,400-frame index on both WebGL2 and Canvas 2D. Nine seeks compare the visible frame number and the corresponding mono PCM impulse. The HTTP 206 server observes a cancelled transfer and breaks the next one. The HTTP 200 server truncates the first download. After reloading, all seeks use the single complete response.
 

@@ -12,16 +12,19 @@ import (
 	"aego/core/ids"
 	"aego/core/log"
 	"aego/format/matroska"
+	"aego/render/texture"
 	"aego/runtime/player"
 )
 
 type pageResult struct {
 	playerStats
-	Renderer, Go      string
-	Bytes, DurationNS int64
-	Frames            int
-	Cancelled         bool
-	Seeks, Audio      []int
+	Renderer, Go        string
+	Bytes, DurationNS   int64
+	Frames              int
+	Cancelled           bool
+	WorkerFailure       string
+	Fallback, Recovered int
+	Seeks, Audio        []int
 }
 
 func pagedMovie(b *player.Bundle, partial bool) ([]byte, error) {
@@ -116,6 +119,84 @@ func pagedMovie(b *player.Bundle, partial bool) ([]byte, error) {
 		}
 		info.Seeks = append(info.Seeks, frame)
 		info.Audio = append(info.Audio, int(pulse[0]))
+	}
+	if partial {
+		phase("worker-init")
+		var worker matroska.Player
+		defer worker.Close()
+		var screen texture.FrameTexture
+		defer screen.Close()
+		wait := func(want matroska.Phase) error {
+			for {
+				st := worker.Poll()
+				if st.Phase == want {
+					return nil
+				}
+				if st.Err != nil {
+					return st.Err
+				}
+				if ctx.Err() != nil {
+					return ctx.Err()
+				}
+				yieldFrame()
+			}
+		}
+		frameNumber := func() (int, error) {
+			pic := worker.Picture()
+			if !screen.Upload(p.Engine.GPU(), pic.Pixels) {
+				return 0, fmt.Errorf("no worker output: %v", worker.Status())
+			}
+			var pixels [160 * 90 * 4]byte
+			if err := p.Engine.GPU().ReadPixels(screen.Region.Texture, 0, 0, 160, 90, pixels[:]); err != nil {
+				return 0, err
+			}
+			value := 0
+			for i := range 12 {
+				if pixels[(45*160+12+12*i)*4] >= 128 {
+					value |= 1 << i
+				}
+			}
+			return value, nil
+		}
+		for _, fail := range []bool{true, false} {
+			if err := worker.Prepare(ctx, source, 6*time.Second); err != nil {
+				return nil, err
+			}
+			if err := wait(matroska.Ready); err != nil {
+				return nil, err
+			}
+			if fail {
+				phase("worker-broken")
+			} else {
+				phase("worker-retry")
+			}
+			if !worker.Seek(887 * matroska.Second / 4) {
+				return nil, fmt.Errorf("worker refused seek")
+			}
+			if fail {
+				if err := wait(matroska.Failed); err != nil {
+					return nil, err
+				}
+				st := worker.Profile()
+				if st.Err == nil || st.ImageBytes != 160*90*4 || st.InFlight != 0 || worker.Clip() != nil || worker.Picture().Index != -1 || worker.Play() {
+					return nil, fmt.Errorf("failed reader retained playback: %+v", st)
+				}
+				info.WorkerFailure = st.Err.Error()
+				info.Fallback, err = frameNumber()
+				if err != nil || info.Fallback != 26 {
+					return nil, fmt.Errorf("poster %d: %v", info.Fallback, err)
+				}
+				phase("worker-reopen")
+			} else {
+				if err := wait(matroska.Ready); err != nil {
+					return nil, err
+				}
+				info.Recovered, err = frameNumber()
+				if err != nil || info.Recovered != 887 || worker.Picture().Index != 887 {
+					return nil, fmt.Errorf("recovery %d: %v", info.Recovered, err)
+				}
+			}
+		}
 	}
 	return json.Marshal(info)
 }

@@ -1,6 +1,7 @@
 package export
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"testing"
@@ -63,5 +64,24 @@ func TestMovieSnapshotVerifiesEveryPage(t *testing.T) {
 	parts[last].Hash = parts[last-1].Hash
 	if err = r.verifyCurrentDependencies(id); err == nil {
 		t.Fatal("stale tail accepted")
+	}
+	if ds := Check(p, Take(pl), "release", false); hasExportError(ds, asset.CodeVideo, "") {
+		t.Fatal("valid movie rejected", ds)
+	}
+	changed := bytes.Replace(data, []byte("V_MJPEG"), []byte("V_OTHER"), 1)
+	if bytes.Equal(changed, data) {
+		t.Fatal("codec marker missing")
+	}
+	if err := os.WriteFile(filepath.Join(p.Root, file), changed, 0644); err != nil {
+		t.Fatal(err)
+	}
+	if ds := Check(p, Take(pl), "release", false); !hasExportError(ds, asset.CodeVideo, file) || !hasExportError(ds, asset.CodeVideo, "reimport") {
+		t.Fatal("export accepted a stale movie before watcher import", ds)
+	}
+	if batch, err := pl.Import(id); err != nil || batch.Failed[id] == nil {
+		t.Fatal("expected unsupported track", batch, err)
+	}
+	if ds := Check(p, Take(pl), "release", false); !hasExportError(ds, CodeImport, "V_OTHER") {
+		t.Fatal("missing codec diagnostic", ds)
 	}
 }
