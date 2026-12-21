@@ -19,6 +19,7 @@ import (
 	"aego/editor/core/workspace"
 	"aego/engine/i18n"
 	"aego/format/matroska"
+	"aego/modules/audio"
 	"aego/modules/gameui"
 	"aego/platform/input"
 	"aego/platform/sdl"
@@ -210,9 +211,19 @@ func TestGameRecordingNative(t *testing.T) {
 
 func openRecordingProject(t *testing.T) (*Session, string) {
 	t.Helper()
+	return recordingWithCut(t, "")
+}
+
+func recordingWithCut(t *testing.T, cut string) (*Session, string) {
+	t.Helper()
 	dir := t.TempDir()
 	for _, name := range []string{"assets", "scripts", "scenes"} {
 		if err := os.CopyFS(filepath.Join(dir, name), os.DirFS(filepath.Join("../../examples/last-signal", name))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if cut != "" {
+		if err := os.WriteFile(filepath.Join(dir, "assets/airlock.aesequence"), []byte(cut), 0644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -234,6 +245,119 @@ func openRecordingProject(t *testing.T) (*Session, string) {
 	}
 
 	return s, dir
+}
+
+func TestSequencePreviewNative(t *testing.T) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	s, _ := recordingWithCut(t, `sequence version=1 {
+ duration=211680000 fps=60
+ role id="Airlock" {kind="actor"}
+ role id="Receiver" {kind="screen"}
+ track id="Move" {kind="pose" role="Airlock" property="x"
+   clip id="Travel" {start=0 end=211680000 key {at=0 value=3} key {at=70560000 value=9}}}
+ track id="Voice" {kind="voice" role="Receiver" property="line"
+   clip id="Storm" {start=0 end=211680000 asset=asset("15a10000000000000000000000000005")}}
+ marker id="loot" {at=0 kind="add" target="coins" value=100 group="bonus" scope="world"}
+}`)
+	defer s.Close()
+	step := func() { t.Helper(); interopStep(t, s) }
+	for range 5 {
+		step()
+	}
+	ed := s.App.Context()
+	doc := ed.Doc()
+	original := doc.Scene()
+	actor := original.Find(original.Root(), "Airlock")
+	original.SetPosition(actor, mathx.V2(14, 7))
+	doc.MarkDirty()
+	before := bytes.Clone(doc.PreviewBytes())
+	history := doc.History.Cursor()
+	profile := s.Settings.EncodeProfile()
+	id, ok := s.Pipeline.Lookup("assets/airlock.aesequence")
+	if !ok {
+		t.Fatal("missing cut")
+	}
+	tab, err := ed.OpenAsset(id)
+	if err != nil || tab.Source == nil {
+		t.Fatal(err)
+	}
+	for range 4 {
+		step()
+	}
+	ui := ed.UI
+	screen := mathx.Rect{W: ui.Size().X, H: ui.Size().Y}
+	center := func(label string) mathx.Vec2 {
+		t.Helper()
+		for _, item := range s.App.UIList().TestDrawnItems(screen, ui.Font(), label, 0, 0) {
+			p := item.Bounds.Center()
+			if item.Text == label && item.Clip.Contains(p) {
+				return p
+			}
+		}
+		t.Fatalf("missing %q", label)
+		return mathx.Vec2{}
+	}
+	click := func(p mathx.Vec2) { t.Helper(); interopClick(t, s, p.X, p.Y); step() }
+	check := func(x float32) {
+		t.Helper()
+		preview := ed.SequencePreview()
+		if preview == nil || preview == original {
+			t.Fatal("no isolated view")
+		}
+		if got := preview.Local(preview.Handle(original.ID(actor))).Position; got != mathx.V2(x, 7) {
+			t.Fatalf("preview %v, expected x=%v", got, x)
+		}
+		if !bytes.Equal(before, doc.PreviewBytes()) || !doc.Dirty() || tab.Dirty() {
+			t.Fatal("scrub changed source")
+		}
+	}
+	click(center(i18n.Tr("editor.sequence.preview", "Preview")))
+	check(3)
+	stop := center(i18n.Tr("editor.sequence.stop", "Stop"))
+	// The frame controls flank Play and Stop in the ten-column transport row.
+	rng := center(i18n.Tr("editor.sequence.range", "Range"))
+	width := (rng.X - stop.X) / 3
+	click(mathx.V2(stop.X+width, stop.Y))
+	check(3.1)
+	click(mathx.V2(stop.X-2*width, stop.Y))
+	check(3)
+	// Solo is the last button under the voice track title.
+	voice := center("Storm")
+	var solo mathx.Vec2
+	for _, item := range s.App.UIList().TestDrawnItems(screen, ui.Font(), "Voice  ·", 0, 0) {
+		solo = mathx.V2(item.Bounds.X-21+float32(226)*.9, item.Bounds.Center().Y+ui.Theme.RowHeight+3)
+	}
+	if solo.X == 0 {
+		t.Fatal("voice track title")
+	}
+	click(solo)
+	check(14)
+	click(solo)
+	check(3)
+	click(voice)
+	mixer := audio.ModuleOf(s.Engine)
+	if mixer == nil {
+		t.Fatal("missing mixer")
+	}
+	click(center(i18n.Tr("editor.sequence.listen", "Listen")))
+	for deadline := time.Now().Add(4 * time.Second); time.Now().Before(deadline); {
+		step()
+		if _, ok := mixer.PreviewPosition(); ok {
+			break
+		}
+	}
+	incident, _ := s.Pipeline.Lookup("assets/voice/incident.en.radio.wav")
+	if _, ok := mixer.PreviewPosition(); !ok || incident.IsZero() || mixer.PreviewClip() != incident {
+		t.Fatal("missing take", mixer.PreviewClip())
+	}
+	click(stop)
+	if _, ok := mixer.PreviewPosition(); ok || ed.SequencePreview() != nil {
+		t.Fatal("Stop left preview output")
+	}
+	if !doc.Dirty() || tab.Dirty() || history != doc.History.Cursor() || !bytes.Equal(before, doc.PreviewBytes()) || !bytes.Equal(profile, s.Settings.EncodeProfile()) {
+		t.Fatal("preview modified source, history or player settings")
+	}
 }
 
 func TestSequenceRecordingNative(t *testing.T) {

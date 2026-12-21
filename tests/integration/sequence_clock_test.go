@@ -12,6 +12,8 @@ import (
 	"aego/engine"
 	"aego/format/sequence"
 	"aego/modules/narrative"
+	"aego/modules/settings"
+	raw "aego/platform/input"
 )
 
 func TestSequenceClocks(t *testing.T) {
@@ -80,6 +82,29 @@ func TestSequenceClocks(t *testing.T) {
 				tm.SetScale(1)
 				menu := tm.AcquirePause()
 				check("menu", fps, dt, media.Second, true)
+				bindings := settings.Of(world)
+				tickAtMenu := tm.Tick()
+				exampleKey(app, raw.KeyF10)
+				if !bindings.Opened() || tm.PauseCount() != 2 {
+					t.Fatal("F10 did not add its own pause", tm.PauseCount())
+				}
+				checkSettings := func(label string) {
+					t.Helper()
+					n, err := (media.Rate{Num: uint32(fps), Den: 1}).At(2)
+					if err != nil {
+						t.Fatal(err)
+					}
+					check(label, 0, dt, n, true)
+					if tm.Tick() != tickAtMenu {
+						t.Fatal("simulated during settings", label)
+					}
+				}
+				checkSettings("show bindings")
+				exampleKey(app, raw.KeyF10)
+				if bindings.Opened() || tm.PauseCount() != 1 {
+					t.Fatal("F10 released menu pause", tm.PauseCount())
+				}
+				checkSettings("close bindings")
 				tm.SetPaused(true)
 				settings := tm.AcquirePause()
 				if !tm.ReleasePause(menu) || !tm.ReleasePause(settings) {
