@@ -27,16 +27,24 @@ func TestStationClips(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(table.Resources) != 2 || asset.LocaleResourceKind("video", asset.ArtAudio) {
+	voice, err := ids.ParseAssetID("15a10000000000000000000000000005")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(table.Resources) != 4 || asset.LocaleResourceKind("video", asset.ArtAudio) || asset.LocaleResourceKind("voice", asset.ArtVideo) {
 		t.Fatal(table.Resources)
 	}
 	var previous []int16
 	for _, lang := range []string{"en", "ru"} {
 		choice, err := catalog.Select(lang, nil, locales.Pseudo{}, func(_ ids.AssetID, kind string) bool {
-			return asset.LocaleResourceKind(kind, asset.ArtVideo)
+			return asset.LocaleResourceKind(kind, asset.ArtVideo) || asset.LocaleResourceKind(kind, asset.ArtAudio)
 		})
 		if err != nil {
 			t.Fatal(err)
+		}
+		spoken, err := os.ReadFile(root + "/voice/incident." + lang + ".radio.wav.meta")
+		if err != nil || !bytes.Contains(spoken, []byte(choice.Media(voice).String())) {
+			t.Fatal(lang, err, "wrong radio voice")
 		}
 		src := root + "/archive." + lang + ".mkv"
 		meta, err := os.ReadFile(src + ".meta")
@@ -85,7 +93,11 @@ func TestStationClips(t *testing.T) {
 		}
 		previous = pcm
 	}
-	if _, err := catalog.Select("ru", nil, locales.Pseudo{}, func(id ids.AssetID, _ string) bool { return id == base }); err == nil {
-		t.Fatal("missing required translation accepted")
+	for _, missing := range []string{"video", "voice"} {
+		if _, err := catalog.Select("ru", nil, locales.Pseudo{}, func(id ids.AssetID, kind string) bool {
+			return kind != missing || id == base || id == voice
+		}); err == nil {
+			t.Fatal("missing required translation accepted", missing)
+		}
 	}
 }
