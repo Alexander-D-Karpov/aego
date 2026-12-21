@@ -335,8 +335,10 @@ async function lastSignal(page, canvas, capture) {
     await page.evaluate(() => aegoGame.lockstep(true));
     await click(508,319);
     const intro = await capture("approach");
-    assert.ok(ink(intro,470,342,130,28)>20,"missing intro skip action");
-    await click(537,357);
+    const lower = v => v - toolbar / scale;
+    const skipText = image => ink(image,475,lower(341),121,30);
+    assert.ok(skipText(intro)>45,"missing intro skip action");
+    await click(537,lower(357));
     const decision = await capture("decision");
     assert.ok(ink(decision,136,246,190,24)>50 && ink(decision,364,246,200,24)>50,"missing final decision after skipping intro");
     await click(222,258);
@@ -349,13 +351,12 @@ async function lastSignal(page, canvas, capture) {
     const releasing = await capture("opening");
     const gate = image => count(image,x(426),y(144),Math.round(64*scale),Math.round(108*scale),
         (r,g,b)=>r<115 && g>174 && b>140);
-    assert.ok(ink(releasing,475,341-toolbar/scale,121,30)>45 && gate(releasing)<20,"missing Skip or premature gate");
+    assert.ok(skipText(releasing)>45 && gate(releasing)<20,"missing Skip or premature gate");
     const beforeMovie = archive.length;
     if (partial) await page.context().setOffline(false);
     const unlocked = await at(132,"unlocked");
     assert.ok(gate(unlocked)>1400,"open gate missing from the airlock camera");
     // The controls sit on the safe bottom edge. The rail uses the camera's full viewport.
-    const lower = v => v - toolbar / scale;
     const sun = image => count(image,x(414),y(lower(101)),Math.round(62*scale),Math.round(66*scale),
         (r,g,b)=>r>200 && g>119 && r-b>48);
     // Sample only the station windows. The camera image extends under the toolbar.
