@@ -4,6 +4,7 @@ package edit
 
 import (
 	"bytes"
+	"fmt"
 	"image"
 	"image/png"
 	"os"
@@ -224,6 +225,8 @@ func TestGameRecordingNative(t *testing.T) {
 	}
 	toggle(choice)
 	*main, *other = before, after
+	// The radio panel is the only content on the opening camera.
+	toggle("− HUD")
 	for range 3 {
 		step()
 	}
@@ -244,13 +247,65 @@ func TestGameRecordingNative(t *testing.T) {
 	}
 	pc.SetCapture(false, mathx.Vec2{}, mathx.Vec2{})
 	step()
-	button(1)
-	for range 3 {
-		step()
+	clock := func(label string) float64 {
+		t.Helper()
+		for _, item := range s.App.UIList().TestDrawnItems(mathx.Rect{W: 1440, H: 860}, ed.UI.Font(), label+" ", 0, 0) {
+			var seconds float64
+			pt := item.Bounds.Center()
+			if panel.Contains(pt) && item.Clip.Contains(pt) {
+				if _, e := fmt.Sscanf(item.Text, label+" %f s", &seconds); e == nil {
+					return seconds
+				}
+			}
+		}
+		t.Fatal("missing game recording clock", label)
+		return 0
 	}
 	button(1)
+	step()
+	held := i18n.Tr("editor.record.paused", "Paused")
+	stopped, tick := clock(held), pc.Ticks()
+	for start := time.Now(); time.Since(start) < 300*time.Millisecond; {
+		step()
+	}
+	if clock(held) != stopped || pc.Ticks() <= tick {
+		t.Fatal("recorder pause affected game clock", stopped, clock(held), tick, pc.Ticks())
+	}
+	button(1)
+	step()
+	pc.Pause()
+	step()
+	frozen, started := pc.Ticks(), clock("REC")
+	original := panel
+	for i := range 2 {
+		if ws.ToggleMaximize(workspace.Game) != (i == 0) {
+			t.Fatal("resize during capture")
+		}
+		for range 4 {
+			step()
+		}
+		panel, ok = ws.Tree.PanelRect(workspace.Game)
+		if !ok || pc.Ticks() != frozen {
+			t.Fatal("world ran while paused", ok, frozen, pc.Ticks())
+		}
+		t.Logf("paused world at tick %d, Game View %v", frozen, panel)
+		if original == panel && ws.Tree.Maximized() == workspace.Game {
+			t.Fatal("unchanged Game View during maximize")
+		}
+	}
+	for start := time.Now(); time.Since(start) < 300*time.Millisecond; {
+		step()
+	}
+	resumed := clock("REC")
+	if resumed-started < .2 || pc.Ticks() != frozen || panel != original {
+		t.Fatal("capture clock stopped with world, or layout not restored", started, resumed, frozen, pc.Ticks(), panel, original)
+	}
+	pc.Pause()
 	for range 8 {
 		step()
+	}
+	if pc.Ticks() <= frozen {
+		t.Fatal("simulation did not resume")
 	}
 	button(2)
 	data := latest("mkv", 1)
@@ -260,6 +315,28 @@ func TestGameRecordingNative(t *testing.T) {
 	}
 	if movie.Frames() < 2 || movie.Samples() < 1 || movie.Format().Channels != 2 {
 		t.Fatal(movie.Frames(), movie.Samples(), movie.Format())
+	}
+	rate := int64(movie.Format().Rate)
+	if movie.Duration() < int64((resumed-.1)*float64(matroska.Second)) || movie.Samples() != movie.Duration()*rate/matroska.Second && movie.Samples() != movie.Duration()*rate/matroska.Second+1 {
+		t.Fatal("audio and video duration disagree", movie.Duration(), movie.Samples(), resumed)
+	}
+	for index := range movie.Frames() {
+		img, e := movie.Decode(index)
+		if e != nil || img.Bounds() != all.Bounds() {
+			t.Fatal("inconsistent image dimensions", index, e)
+		}
+		lit := 0
+		for y := 0; y < img.Bounds().Dy(); y += 8 {
+			for x := 0; x < img.Bounds().Dx(); x += 8 {
+				r, g, b, _ := img.At(x, y).RGBA()
+				if max(r, g, b) > 170*257 {
+					lit++
+				}
+			}
+		}
+		if lit < 12 {
+			t.Fatal("empty frame during pause or resize", index, lit)
+		}
 	}
 	if out != "" {
 		if err = os.WriteFile(filepath.Join(out, "game.mkv"), data, 0600); err != nil {
