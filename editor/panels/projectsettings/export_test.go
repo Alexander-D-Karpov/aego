@@ -11,6 +11,10 @@ func (p *Panel) Edit(id string, fn func(d any)) {
 	p.base = p.capture()
 }
 
+func (p *Panel) FocusedField() (string, string, int) {
+	return p.page, p.flash, p.tab[p.page]
+}
+
 func (p *Panel) Draft(id string) any {
 	if p.work == nil {
 		p.reset()

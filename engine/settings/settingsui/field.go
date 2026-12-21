@@ -42,11 +42,20 @@ func Partner(st *settings.Store, k settings.Key) settings.Key {
 }
 
 func Paired(st *settings.Store, k settings.Key) bool {
+	return PairedVolume(st, k) != 0
+}
+
+// PairedVolume identifies the visible slider row for a mute toggle.
+func PairedVolume(st *settings.Store, k settings.Key) settings.Key {
 	d := st.Desc(k)
 	if d == nil || d.Kind != schema.KindBool || !strings.HasSuffix(d.ID, ".mute") {
-		return false
+		return 0
 	}
-	return Partner(st, st.Key(strings.TrimSuffix(d.ID, ".mute")+".volume")) == k
+	volume := st.Key(strings.TrimSuffix(d.ID, ".mute") + ".volume")
+	if Partner(st, volume) == k {
+		return volume
+	}
+	return 0
 }
 
 func (e *Editor) Pair(ui *core.Context, st *settings.Store, k settings.Key, v *schema.Value, m settings.Key, mv *schema.Value) (bool, bool) {

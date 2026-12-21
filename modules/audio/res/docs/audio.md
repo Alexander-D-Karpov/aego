@@ -167,7 +167,7 @@ In a script use `audio.ApplyMix("conversation", 10, 1.0)`. Keep the returned `au
 
 For an Audio Source or an Audio Event, select a project bus in **Output**. The document stores its ID, so reordering buses preserves the route. Clear **Output** to use **Bus** again. An assigned event supplies its own output. A missing output prevents playback and leaves an existing voice running.
 
-Open **Project Settings → Mixer routing** in Last Signal. Follow `radio → voice → master` and the parallel send from `radio` to `echo`. Choose a room, set the send level, apply and reopen the project. Set the dialogue output to Voice to compare the dry signal. A clip's Bus field supplies the default when the playback request leaves the bus to the clip.
+Open **Project Settings → Mixer routing** in Last Signal. Search for **Music Volume** to open the **Defaults** tab and set the initial player volume. Search for **Mixer routing** to return to the routing controls. Follow `radio → voice → master` and the parallel send from `radio` to `echo`. Choose a room, set the send level, apply and reopen the project. Set the dialogue output to Voice to compare the dry signal. A clip's Bus field supplies the default when the playback request leaves the bus to the clip.
 
 Each child needs a unique ID and one main output. IDs use Latin letters, underscores and digits after the first character. Up to 64 buses, 64 sends and 8 rooms share the graph. Fix missing outputs, duplicate sends and cycles before applying. Reassign sends, child outputs and clip metadata before removing a bus.
 
@@ -289,7 +289,7 @@ Open **Window → Audio Mixer** during Play. Each strip has separate left and ri
 
 Faders change the current session. **Reset Session** restores their defaults. **Save to Profile** writes the adjusted levels to player settings. Gains multiply once per bus before the parent fader. For example, user 0.8 × session 0.5 × world 0.25 × automation 0.5 gives 0.05. A voice sidechain can reduce this further. The tooltip shows its current multiplier and the hold time left after voice playback stops.
 
-![The Audio workspace during Play: the Mixer with a meter per bus](shots/mixer.png)
+![Audio Mixer during Play with stereo meters, snapshot preview, mute and solo controls](shots/mixer.png)
 
 ## Inspector
 

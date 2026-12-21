@@ -13,6 +13,7 @@ import (
 	"aego/editor/panels/projectsettings"
 	"aego/engine/module"
 	"aego/modules/animation"
+	"aego/modules/audio"
 	"aego/modules/physics"
 	physset "aego/modules/physics/settings"
 	"aego/platform/input"
@@ -185,10 +186,27 @@ func TestAnimationSettingsEditUndoRedoAndApply(t *testing.T) {
 }
 
 func TestSettingsSearchIndex(t *testing.T) {
-	_, panel := settingsPanel(t)
-	want := map[string]string{"Max Fixed Steps": "engine", "Music Volume": "defaults/audio", "Gravity": "physics", "Reduce Motion": "defaults/accessibility"}
+	t.Setenv("AEGO_LANG", "en")
+	s, panel := settingsPanel(t)
+	want := map[string]struct {
+		page string
+		tab  int
+	}{
+		"Max Fixed Steps": {"engine", 0},
+		"Music Volume":    {audio.RoutingID, 1},
+		"Mixer routing":   {audio.RoutingID, 0},
+		"Gravity":         {"physics", 0},
+		"Reduce Motion":   {"defaults/accessibility", 0},
+	}
 	for _, r := range panel.Index() {
-		if page, ok := want[r.Label]; ok && r.Page == page && r.Field != "" {
+		if target, ok := want[r.Label]; ok {
+			if r.Page != target.page || r.Tab != target.tab || r.Field == "" {
+				t.Fatalf("wrong settings destination for %q: %+v, want %+v", r.Label, r, target)
+			}
+			panel.FocusRef(r)
+			if !s.Step() {
+				t.Fatalf("editor quit while opening %q", r.Label)
+			}
 			delete(want, r.Label)
 		}
 	}

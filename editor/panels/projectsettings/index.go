@@ -4,6 +4,7 @@ import (
 	"aego/editor/ext/inspect"
 	"aego/engine/i18n"
 	es "aego/engine/settings"
+	"aego/engine/settings/settingsui"
 	"aego/schema"
 )
 
@@ -27,12 +28,15 @@ func (p *Panel) Index() []Ref {
 		title[pg.id] = pg.title
 	}
 	var out []Ref
-	add := func(label, page string, tab int, note string) {
+	appendRef := func(label, field, page string, tab int, note string) {
 		d := i18n.Tr("editor.projectsettings.title", "Project Settings") + " › " + title[page]
 		if note != "" {
 			d += " · " + note
 		}
-		out = append(out, Ref{Label: label, Detail: d, Page: page, Field: label, Tab: tab})
+		out = append(out, Ref{Label: label, Detail: d, Page: page, Field: field, Tab: tab})
+	}
+	add := func(label, page string, tab int, note string) {
+		appendRef(label, label, page, tab, note)
 	}
 	for _, f := range projectFields() {
 		add(f, "project", 0, "")
@@ -69,15 +73,22 @@ func (p *Panel) Index() []Ref {
 		}
 	}
 	if st := p.d.Settings; st != nil {
-		st.Each(func(_ es.Key, d *es.Desc) {
-			switch {
-			case !d.Flags.Has(es.Project):
-				add(d.Label(), "registry", 0, i18n.Tr("editor.projectsettings.player_setting", "player setting {id}", i18n.Str("id", d.ID)))
-			case sectionOf[d.Owner] != "":
-				add(d.Label(), sectionOf[d.Owner], 1, i18n.Tr("editor.projectsettings.default_for_players", "default for players"))
-			default:
-				add(d.Label(), "defaults/"+d.Owner, 0, i18n.Tr("editor.projectsettings.default_for_players", "default for players"))
+		note := i18n.Tr("editor.projectsettings.default_for_players", "default for players")
+		st.Each(func(k es.Key, d *es.Desc) {
+			label := d.Text()
+			if !d.Flags.Has(es.Project) {
+				add(label, "registry", 0, i18n.Tr("editor.projectsettings.player_setting", "player setting {id}", i18n.Str("id", d.ID)))
+				return
 			}
+			field := label
+			if v := settingsui.PairedVolume(st, k); v != 0 {
+				field = st.Desc(v).Text()
+			}
+			page, tab := sectionOf[d.Owner], 1
+			if page == "" {
+				page, tab = "defaults/"+d.Owner, 0
+			}
+			appendRef(label, field, page, tab, note)
 		})
 	}
 	return out
@@ -85,7 +96,5 @@ func (p *Panel) Index() []Ref {
 
 func (p *Panel) FocusRef(r Ref) {
 	p.Focus(r.Page, r.Field)
-	if r.Tab > 0 {
-		p.tab[r.Page] = r.Tab
-	}
+	p.tab[r.Page] = r.Tab
 }

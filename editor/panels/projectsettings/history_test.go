@@ -10,6 +10,7 @@ import (
 	"aego/engine/i18n"
 	"aego/engine/module"
 	"aego/format/aetext"
+	"aego/modules/audio"
 	"aego/project"
 	"aego/schema"
 )
@@ -138,6 +139,38 @@ func TestAnimationEventDraftUndoRedoAndValidation(t *testing.T) {
 	block.Blocks[0].Attrs[0].Value = aetext.Ident("not-a-payload")
 	if _, err := r.sections.Decode(sectionID, block); err == nil {
 		t.Fatal("section codec accepted an unknown payload")
+	}
+}
+
+func TestMixerSearchTargetsTheVisibleRow(t *testing.T) {
+	r := newRig(t)
+	bundle := i18n.Default()
+	defer bundle.SetLanguage(bundle.Language())
+	for _, tc := range []struct{ lang, volume, mute, routing string }{
+		{i18n.English, "Music Volume", "Mute Music", "Mixer routing"},
+		{i18n.Russian, "Громкость музыки", "Без музыки", "Маршрутизация звука"},
+	} {
+		bundle.SetLanguage(tc.lang)
+		refs := make(map[string]projectsettings.Ref)
+		for _, item := range r.p.Index() {
+			if item.Page == audio.RoutingID {
+				refs[item.Label] = item
+			}
+		}
+		for _, label := range []string{tc.volume, tc.mute, tc.routing} {
+			item, ok := refs[label]
+			if !ok {
+				t.Fatalf("%s: missing mixer search result %q", tc.lang, label)
+			}
+			wantField, wantTab := tc.volume, 1
+			if label == tc.routing {
+				wantField, wantTab = tc.routing, 0
+			}
+			r.p.FocusRef(item)
+			if page, field, tab := r.p.FocusedField(); page != audio.RoutingID || field != wantField || tab != wantTab {
+				t.Fatalf("%q focused %q field %q tab %d, want %q tab %d", label, page, field, tab, wantField, wantTab)
+			}
+		}
 	}
 }
 
