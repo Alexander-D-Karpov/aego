@@ -124,3 +124,27 @@ In Problems, hover a row or select it and press F1. The book opens the same refe
 Build the site and run `make story-try`. For an existing build follow [the browser commands](../tools/websmoke/README.md). Open the dialogue, sequence, audio and video API pages in both languages. The seven lessons share the Last Signal source download. Each has separate playback and edits. Sound starts on request. For the two music layers, enable the stem before selecting Alarm. Change the quantization to restart at Watch. With sound blocked, confirm that the control allows a second attempt. Open the original and edited archives in separate directories. Inspect the entry scene and the modified resources. The single scene download needs the other project files. Check the PNG and both movies with and without the overlay.
 
 Соберите сайт и выполните `make story-try`. Для готового сайта используйте [команды проверки в браузере](../tools/websmoke/README.md). На двух языках откройте страницы диалогов, монтажа, звука и видео. Семь уроков используют исходники «Последнего сигнала». У каждого своё воспроизведение и свои правки. Включите звук по кнопке. В уроке музыки включите второй слой до выбора тревоги. Измените привязку перехода, чтобы вернуться к дежурству. Заблокируйте звук и проверьте повторное включение. Распакуйте исходный и изменённый архивы в разные каталоги. Сравните сцену и изменённые ресурсы. Если скачать только сцену, понадобятся остальные файлы проекта. Проверьте PNG и обе записи с интерфейсом и без него.
+
+## J10. Evidence for one tree / Подтверждение одного дерева
+
+Run on a clean checkout containing the integrated UI baseline. Keep evidence outside tracked directories. Use one writer per report. The default folder is `.cache/stage15/<12-digit-revision>/` under this checkout. Pass the same absolute `--dir` to every command to store it elsewhere. A rerun creates another attempt and preserves logs. Each successful collection replaces only the selected rows. Validation requires a full clone with the baseline in its history.
+
+Работайте в чистой копии с принятой базой UI и её историей Git. Записывайте отчёт из одного процесса. По умолчанию данные сохраняются в `.cache/stage15/<первые 12 цифр ревизии>/` в текущей копии. Можно указать один и тот же абсолютный путь через `--dir` во всех командах. При повторном запуске сохраняются журналы и предыдущая попытка. Обновляются только выбранные строки.
+
+```sh
+python3 -B tools/ci/test_story_acceptance.py
+python3 -B tools/ci/story_acceptance.py plan
+for mode in headless nonative wasm docs
+do
+  python3 -B tools/ci/story_acceptance.py go --mode "$mode" || break
+done
+python3 -B tools/ci/story_acceptance.py verify --partial
+```
+
+Use the SDL environment and the independent MJPEG/PCM fixture from `tools/mediaprobe/check.sh` for `go --mode native` with `AEGO_TEST_MOVIE` pointing to the absolute path of `independent.mkv`. Use `go --mode release` with the host and web export toolchains. After `make story-try`, set `AEGO_STORY_DOWNLOADS` to the full path of `.cache/story-try` for `go --mode downloads`. Attach physical observations separately. A virtual gamepad, software GL or dummy audio must be labelled explicitly.
+
+Для `go --mode native` подготовьте SDL и независимый пример MJPEG/PCM из `tools/mediaprobe/check.sh`. Укажите абсолютный путь к `independent.mkv` в `AEGO_TEST_MOVIE`. Для `go --mode release` нужны средства экспорта для текущей системы и браузера. После `make story-try` передайте `go --mode downloads` полный путь к `.cache/story-try` через `AEGO_STORY_DOWNLOADS`. Физические проверки записываются отдельно. Явно отмечайте виртуальные контроллеры, программный GL и заглушку звука.
+
+For a protocol, put a JSON object inside the report folder and use `record --proof PATH`. Its fields are `source_sha`, `tree_id`, `key` (ID/variant/platform/renderer), `command_or_protocol`, `actual` and `artifacts`. Each artifact has a relative `path` and `sha256`. For PASS include `actual.status`, `executed`, `observed`, `environment`, the measured values in `checks` and the applicable device, backend, browser and media details required by `check_protocol`. For FAIL, BLOCKED or RUNNING include status and reason. Leave unstarted rows at NOT_RUN. Review observations against the procedure. Final `verify` requires every row and file. The synthetic unit test checks the reporting code only.
+
+Сохраните протокол в JSON внутри папки отчёта и выполните `record --proof ПУТЬ`. Нужны `source_sha`, `tree_id`, `key` (ID/вариант/платформа/рендерер), `command_or_protocol`, `actual` и `artifacts`. У каждого артефакта укажите относительный `path` и `sha256`. Для PASS в `actual` укажите `status`, `executed`, `observed`, `environment`, измеренные значения из `checks` и сведения об устройстве, браузере и медиа по `check_protocol`. Для FAIL, BLOCKED и RUNNING укажите статус и причину. Незапущенные строки оставьте в NOT_RUN. Сверьте наблюдения со сценарием. Итоговый `verify` требует все строки и файлы. Синтетический тест проверяет только код отчётности.
