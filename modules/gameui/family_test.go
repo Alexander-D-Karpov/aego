@@ -19,7 +19,8 @@ type testFaces struct {
 
 func (f *testFaces) FontData(id ids.AssetID) ([]byte, bool) { raw, ok := f.data[id]; return raw, ok }
 
-func TestFontProfileLanguagesAndSubstitution(t *testing.T) {
+func stationFonts(t *testing.T) (*testFaces, fontpack.Profile, *locales.Prepared, ids.AssetID) {
+	t.Helper()
 	read := func(filename string) []byte {
 		raw, err := os.ReadFile("../../examples/ui-coop/assets/" + filename)
 		if err != nil {
@@ -49,17 +50,22 @@ func TestFontProfileLanguagesAndSubstitution(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	return src, family, catalog, id
+}
+
+func TestFontProfileLanguagesAndSubstitution(t *testing.T) {
+	src, family, catalog, id := stationFonts(t)
 	var store fontStore
-	if err = store.checkCatalog(src, catalog); err != nil {
+	if err := store.checkCatalog(src, catalog); err != nil {
 		t.Fatal(err)
 	}
 	catalog.Entries[0].Translations["ru"].Forms["other"] = "Статус 🪐"
-	if err = store.checkCatalog(src, catalog); err == nil || !strings.Contains(err.Error(), "station.title") {
+	if err := store.checkCatalog(src, catalog); err == nil || !strings.Contains(err.Error(), "station.title") {
 		t.Fatal("unsupported static translation passed", err)
 	}
 	var p FontPreview
 	defer p.Close()
-	if err = p.Draw(nil, mathx.Rect{W: 520, H: 240}, nil, src, family, 1); err != nil || p.Problem != nil || p.Missing > 0 || len(p.Used) != 3 {
+	if err := p.Draw(nil, mathx.Rect{W: 520, H: 240}, nil, src, family, 1); err != nil || p.Problem != nil || p.Missing > 0 || len(p.Used) != 3 {
 		t.Fatalf("%v, %v, %d, %v", err, p.Problem, p.Missing, p.Used)
 	}
 	for _, face := range p.Used {
