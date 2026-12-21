@@ -6,7 +6,7 @@ import vm from "node:vm";
 const loader = readFileSync(new URL("../../app/export/web/loader.js", import.meta.url), "utf8");
 const index = { wasm: 3, manifest: { path: "manifest", size: 1 }, files: [{ path: "world.aepak", size: 2 }] };
 
-function launch({ listing = index, responses = {}, run = () => {} } = {}) {
+function launch({ listing = index, responses = {}, run = () => {}, navigator } = {}) {
     let finish;
     const finished = new Promise(resolve => { finish = resolve; });
     const elements = Object.create(null);
@@ -23,7 +23,7 @@ function launch({ listing = index, responses = {}, run = () => {} } = {}) {
     };
     const calls = [];
     const context = vm.createContext({
-        document, performance, AbortController, setTimeout, clearTimeout, TextDecoder, Uint8Array,
+        navigator, document, performance, AbortController, setTimeout, clearTimeout, TextDecoder, Uint8Array,
         fetch: async (url, { signal, headers }) => {
             calls.push(url);
             if (url.startsWith("data/files.json")) return new Response(JSON.stringify(listing));
@@ -36,6 +36,30 @@ function launch({ listing = index, responses = {}, run = () => {} } = {}) {
     });
     vm.runInContext(loader, context);
     return { calls, finished, context };
+}
+
+for (const [language, blocked, enabled, failed] of [
+    [undefined, "Enable sound", "Mute", "Sound unavailable"],
+    ["ru-RU", "Включить звук", "Выключить звук", "Звук недоступен"],
+]) {
+    test(`audio controls report unlock and device failure in ${language || "default locale"}`, async () => {
+        const { context, finished } = launch({ navigator: language && { language } });
+        assert.equal(await finished, "running");
+        const button = context.document.getElementById("mute");
+        const classes = new Set();
+        button.classList.toggle = (name, on) => on ? classes.add(name) : classes.delete(name);
+        button.setAttribute = (name, value) => { button[name] = value; };
+        for (const [state, unavailable, label] of [
+            ["suspended", false, blocked], ["running", false, enabled], ["closed", true, failed],
+        ]) {
+            context.aegoAudioState(state, false, unavailable);
+            assert.equal(button.title, label);
+            assert.equal(button["aria-label"], label);
+            assert.equal(button.disabled, unavailable);
+            assert.equal(classes.has("unlock"), state === "suspended");
+            assert.equal(classes.has("muted"), state !== "running");
+        }
+    });
 }
 
 test("passes decoded files with exact sizes to the web player", async () => {

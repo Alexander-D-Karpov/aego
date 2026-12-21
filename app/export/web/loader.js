@@ -11,7 +11,7 @@
     const full = document.getElementById("fullscreen");
     const mute = document.getElementById("mute");
 
-    const ru = navigator.language.toLowerCase().startsWith("ru");
+    const ru = globalThis.navigator?.language?.toLowerCase().startsWith("ru") ?? false;
     let unlockPress = false;
     globalThis.aegoAudioState = (state, muted, failed) => {
         const blocked = !muted && state !== "running" && !failed;
@@ -50,7 +50,7 @@
             const note = document.createElement("div");
             note.setAttribute("role", "status");
             note.style.cssText = "position:fixed;left:8px;top:8px;max-width:65%;padding:4px 8px;border-radius:4px;color:white;background:#101722da;pointer-events:none;font-size:12px";
-            note.textContent = navigator.language.startsWith("ru")
+            note.textContent = ru
                 ? "Canvas 2D · Упрощённая графика без WebGL 2"
                 : "Canvas 2D · Simplified graphics without WebGL 2";
             document.body.appendChild(note);
