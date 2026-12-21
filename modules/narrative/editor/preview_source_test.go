@@ -34,8 +34,10 @@ func TestPreviewTracksAllArtifactsOfOneClip(t *testing.T) {
 		live, _ := l.Index().Lookup(id)
 		live.Artifacts[len(live.Artifacts)-1].Hash = "changed"
 		l.Drop(ids.NewAssetID())
-		if s.current(l) || s.current(l) {
-			t.Fatal("reimport did not invalidate the snapshot", kind)
+		for read := range 2 {
+			if s.current(l) {
+				t.Fatal("reimport did not invalidate the snapshot", kind, read)
+			}
 		}
 		s = trackPreview(l, id, kind)
 		l.Drop(id)

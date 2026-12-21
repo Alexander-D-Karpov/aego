@@ -189,7 +189,10 @@ func TestNestedRestore(t *testing.T) {
 	}
 	r = openStore(t, g, store)
 	ticket = r.Ticket()
-	if r.Tick(ticket) != nil || r.Tick(ticket) != nil || r.Result() != "late" || r.Choose(ticket, "buy") != ErrStale {
+	if err := r.Tick(ticket); err != nil || r.Phase() != Choice {
+		t.Fatal("expired before the deadline", err, r.Phase())
+	}
+	if r.Tick(ticket) != nil || r.Result() != "late" || r.Choose(ticket, "buy") != ErrStale {
 		t.Fatal("timeout")
 	}
 }

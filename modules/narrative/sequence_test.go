@@ -163,8 +163,10 @@ func TestSequenceSaveRetryRewind(t *testing.T) {
 	if err := loadMovie(s, snap); err != nil || s.showing(owner, id).fraction != frac {
 		t.Fatal("lost time", err)
 	}
-	if !control("skip", "") || !control("skip", "") {
-		t.Fatal("skip did not coalesce")
+	for press := range 2 {
+		if !control("skip", "") {
+			t.Fatal("skip did not coalesce", press)
+		}
 	}
 	s.stepSequences(1.0 / 60)
 	beforeProfile := movieDigest(s)

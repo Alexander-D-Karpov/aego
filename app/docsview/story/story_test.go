@@ -7,6 +7,7 @@ import (
 	"os"
 	"testing"
 
+	"aego/audio/codec/wav"
 	"aego/format/matroska"
 )
 
@@ -90,6 +91,20 @@ func TestStory(t *testing.T) {
 		var old []byte
 		for _, hud := range []bool{true, false} {
 			c := settings{Lesson: "record", Language: "en", MS: 1480, HUD: hud, Mute: !hud}
+			track, err := s.audioTrack(c)
+			if err != nil || c.Mute != (len(track) == 0) {
+				t.Fatal("recording audio", err, len(track))
+			}
+			if !c.Mute {
+				dec, err := wav.Open(bytes.NewReader(track))
+				if err != nil {
+					t.Fatal(err)
+				}
+				info := dec.Info()
+				if err := dec.Close(); err != nil || info.Frames != s.movies[c.Language].Samples() || info.Channels != 1 || info.SampleRate != sampleRate {
+					t.Fatal("video audio length or format", info, err)
+				}
+			}
 			snap, err := s.png(c)
 			if err != nil || bytes.Equal(snap, old) {
 				t.Fatal(err)

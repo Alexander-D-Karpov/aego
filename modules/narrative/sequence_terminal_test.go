@@ -59,8 +59,10 @@ func TestSequenceLastTick(t *testing.T) {
 			if mode == "natural" {
 				want = append(want, "signal/tail")
 			} else {
-				if !control("skip") || !control("skip") {
-					t.Fatal("skip must coalesce")
+				for press := range 2 {
+					if !control("skip") {
+						t.Fatal("skip must coalesce", press)
+					}
 				}
 				if mode == "reload" {
 					reload()

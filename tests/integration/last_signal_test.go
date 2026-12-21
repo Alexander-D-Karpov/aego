@@ -323,7 +323,7 @@ func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
 		}
 		return s.CurrentMusic()
 	}
-	bed := music("watch")
+	music("watch")
 	if wait("language", "", true).Text == "EN" {
 		tap("language")
 	}
@@ -387,7 +387,7 @@ func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
 	}
 	wait("second", "Not yet", true)
 	checkSeal(true)
-	bed = music("watch")
+	bed := music("watch")
 	tap("first")
 	wait("talk", "Call Mira", true)
 	if mode == "touch" {

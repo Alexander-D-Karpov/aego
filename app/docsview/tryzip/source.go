@@ -12,7 +12,7 @@ import (
 
 const MaxSize = 64 << 20
 
-var invalid = errors.New("invalid editable Try archive")
+var errInvalid = errors.New("invalid editable Try archive")
 
 type Archive struct {
 	raw   []byte
@@ -26,55 +26,55 @@ type entry struct {
 // Open accepts only contiguous stored entries with a signed data descriptor, without ZIP64, extra fields or comments.
 func Open(b []byte) (*Archive, error) {
 	if len(b) < 22 || len(b) > MaxSize {
-		return nil, invalid
+		return nil, errInvalid
 	}
 	le := binary.LittleEndian
 	end := len(b) - 22
 	footer := b[end:]
 	count := int(le.Uint16(footer[10:]))
 	if le.Uint32(footer) != 0x06054b50 || le.Uint32(footer[4:]) != 0 || le.Uint16(footer[20:]) != 0 || count == 0 || count > 8192 || int(le.Uint16(footer[8:])) != count {
-		return nil, invalid
+		return nil, errInvalid
 	}
 	first := int64(le.Uint32(footer[16:]))
 	if first+int64(le.Uint32(footer[12:])) != int64(end) {
-		return nil, invalid
+		return nil, errInvalid
 	}
 	a := &Archive{raw: b}
 	seen := map[string]bool{}
 	local, central := 0, int(first)
 	for range count {
 		if central+46 > end || local+30 > int(first) {
-			return nil, invalid
+			return nil, errInvalid
 		}
 		r, h := b[central:end], b[local:first]
 		n := int(le.Uint16(r[28:]))
 		size := int64(le.Uint32(r[24:]))
 		if n == 0 || n+46 > len(r) || int64(n+46)+size > int64(len(h)) {
-			return nil, invalid
+			return nil, errInvalid
 		}
 		name := string(r[46 : 46+n])
 		if !fs.ValidPath(name) || name == "." || strings.ContainsAny(name, "\\:\x00") || seen[name] {
-			return nil, invalid
+			return nil, errInvalid
 		}
 		seen[name] = true
 		flags := le.Uint16(r[8:])
 		if le.Uint32(r) != 0x02014b50 || flags&^0x800 != 8 || le.Uint16(r[10:]) != 0 || le.Uint32(r[30:]) != 0 || le.Uint16(r[34:]) != 0 || le.Uint32(r[42:]) != uint32(local) || le.Uint32(r[20:]) != uint32(size) {
-			return nil, invalid
+			return nil, errInvalid
 		}
 		if le.Uint32(h) != 0x04034b50 || le.Uint16(h[6:]) != flags || le.Uint16(h[8:]) != 0 || le.Uint32(h[14:]) != 0 || le.Uint64(h[18:]) != 0 || le.Uint16(h[28:]) != 0 || le.Uint16(h[26:]) != uint16(n) || string(h[30:30+n]) != name {
-			return nil, invalid
+			return nil, errInvalid
 		}
 		start := local + 30 + n
 		desc := start + int(size)
 		if le.Uint32(b[desc:]) != 0x08074b50 || !bytes.Equal(b[desc+4:desc+16], r[16:28]) || crc32.ChecksumIEEE(b[start:desc]) != le.Uint32(r[16:]) {
-			return nil, invalid
+			return nil, errInvalid
 		}
 		a.files = append(a.files, entry{name, start, int(size), central, local})
 		local = desc + 16
 		central += 46 + n
 	}
 	if central != end || local != int(first) {
-		return nil, invalid
+		return nil, errInvalid
 	}
 	return a, nil
 }
@@ -91,21 +91,21 @@ func (a *Archive) Files() map[string][]byte {
 // Replace preserves order and untouched entries, and adjusts all relocated offsets.
 func (a *Archive) Replace(changed map[string][]byte) ([]byte, error) {
 	if len(a.files) == 0 {
-		return nil, invalid
+		return nil, errInvalid
 	}
 	total := int64(len(a.raw))
 	found := 0
 	for _, f := range a.files {
 		if b, ok := changed[f.name]; ok {
 			if len(b) > MaxSize {
-				return nil, invalid
+				return nil, errInvalid
 			}
 			total += int64(len(b) - f.size)
 			found++
 		}
 	}
 	if found != len(changed) || total > MaxSize {
-		return nil, invalid
+		return nil, errInvalid
 	}
 	out := make([]byte, total)
 	le := binary.LittleEndian

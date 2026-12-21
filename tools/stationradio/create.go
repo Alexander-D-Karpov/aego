@@ -33,7 +33,7 @@ func Create(engine, dst string) error {
 	}
 	in := p.Block("input")
 	if in == nil {
-		return fmt.Errorf("Signal Station has no input map")
+		return fmt.Errorf("missing input map for Signal Station")
 	}
 	var cfg input.Config
 	if err = input.Decode(in, &cfg); err != nil {
