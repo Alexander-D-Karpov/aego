@@ -3,6 +3,7 @@ package editor
 import (
 	"fmt"
 	"math"
+	"strings"
 
 	"aego/core/mathx"
 	"aego/editor/core/context"
@@ -24,6 +25,7 @@ type card struct {
 	pos             mathx.Vec2
 	outs            []string
 	detail          []string
+	search          string
 }
 
 type graphView struct {
@@ -33,6 +35,7 @@ type graphView struct {
 	audio          *audition
 	titles         subtitleEdit
 	layout         graphLayout
+	spatial        canvasIndex
 	picker         portPicker
 	lines          lineSheet
 	panel          sidebarState
@@ -72,6 +75,8 @@ func (v *graphView) refresh() {
 	v.delta = mathx.Vec2{}
 	v.parsed = nil
 	v.cards = nil
+	v.spatial = canvasIndex{}
+	v.index = nil
 	doc, err := dialogue.Parse(v.doc.Source.Code.Bytes(), v.doc.Path)
 	v.issue = err
 	if err != nil {
@@ -114,8 +119,10 @@ func (v *graphView) refresh() {
 			}
 		}
 		ports(n, func(_ *aetext.Node, p port) { c.outs = append(c.outs, p.to) })
+		c.search = strings.ToLower(c.id + " " + c.frame + " " + c.title + " " + c.kind + " " + strings.Join(c.detail, " "))
 		v.cards = append(v.cards, c)
 	}
+	v.indexLayout()
 	if _, ok := v.index[v.selected]; !ok {
 		v.selected = v.cards[0].id
 	}
@@ -187,7 +194,9 @@ func (v *graphView) interact(ui *core.Context, area mathx.Rect) {
 				return
 			}
 		}
-		for i := len(v.cards) - 1; i >= 0; i-- {
+		visible, _, _ := v.visibleLayout(area)
+		for k := len(visible) - 1; k >= 0; k-- {
+			i := visible[k]
 			if !v.bounds(area, i).Contains(m) {
 				continue
 			}
@@ -263,26 +272,26 @@ func (v *graphView) paint(ui *core.Context, area mathx.Rect) {
 	ui.Rect(area, ui.Theme.Background)
 	ui.PushClip(area)
 	defer ui.PopClip()
-	v.paintFrames(ui, area)
-	for i := range v.cards {
-		c := &v.cards[i]
-		r := v.bounds(area, i)
-		for j, to := range c.outs {
-			q := v.bounds(area, v.index[to])
-			start := socket(r, j, len(c.outs))
-			end := mathx.V2(q.X, q.Y+q.H*.5)
-			if max(start.X, end.X) < area.X || min(start.X, end.X) > area.X+area.W || max(start.Y, end.Y) < area.Y || min(start.Y, end.Y) > area.Y+area.H {
-				continue
-			}
-			color := ui.Theme.TextDim
-			if v.isSelected(c.id) || v.isSelected(to) {
-				color = ui.Theme.Accent
-			}
-			ui.Line(start, end, 1.5, color)
-
+	cards, edges, groups := v.visibleLayout(area)
+	v.paintFrames(ui, area, groups)
+	for _, id := range edges {
+		edge := v.spatial.edges[id-len(v.cards)]
+		c := &v.cards[edge.from]
+		j, to := edge.port, c.outs[edge.port]
+		r := v.bounds(area, edge.from)
+		q := v.bounds(area, edge.to)
+		start := socket(r, j, len(c.outs))
+		end := mathx.V2(q.X, q.Y+q.H*.5)
+		if max(start.X, end.X) < area.X || min(start.X, end.X) > area.X+area.W || max(start.Y, end.Y) < area.Y || min(start.Y, end.Y) > area.Y+area.H {
+			continue
 		}
+		color := ui.Theme.TextDim
+		if v.isSelected(c.id) || v.isSelected(to) {
+			color = ui.Theme.Accent
+		}
+		ui.Line(start, end, 1.5, color)
 	}
-	for i := range v.cards {
+	for _, i := range cards {
 		c := &v.cards[i]
 		r := v.bounds(area, i)
 		if !r.ToAABB().Intersects(area.ToAABB()) {

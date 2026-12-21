@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"slices"
 	"strings"
 
 	"aego/core/mathx"
@@ -80,6 +79,7 @@ func (v *graphView) fold() {
 			delete(v.layout.Folded, c.id)
 		}
 	}
+	v.indexLayout()
 }
 
 func (v *graphView) annotate(key string) {
@@ -191,25 +191,18 @@ func (v *graphView) key(ui *core.Context) bool {
 	return false
 }
 
-func (v *graphView) paintFrames(ui *core.Context, area mathx.Rect) {
-	var keys []string
-	groups := map[string]mathx.AABB2{}
-	for i := range v.cards {
-		key := v.cards[i].frame
-		if key == "" {
-			continue
+func (v *graphView) paintFrames(ui *core.Context, area mathx.Rect, groups []int) {
+	for _, id := range groups {
+		g := &v.spatial.groups[id-len(v.cards)-len(v.spatial.edges)]
+		key := g.name
+		origin := area.Center()
+		b := mathx.AABB2{Min: origin.Add(g.box.Min.Sub(v.center).Scale(v.zoom)), Max: origin.Add(g.box.Max.Sub(v.center).Scale(v.zoom))}
+		if v.dragging {
+			b = v.bounds(area, g.members[0]).ToAABB()
+			for _, i := range g.members[1:] {
+				b = b.Union(v.bounds(area, i).ToAABB())
+			}
 		}
-		bounds := v.bounds(area, i).ToAABB()
-		if b, ok := groups[key]; ok {
-			bounds = b.Union(bounds)
-		} else {
-			keys = append(keys, key)
-		}
-		groups[key] = bounds
-	}
-	slices.Sort(keys)
-	for _, key := range keys {
-		b := groups[key]
 		r := mathx.Rect{X: b.Min.X - 8, Y: b.Min.Y - 26, W: b.Size().X + 16, H: b.Size().Y + 34}
 		if !r.ToAABB().Intersects(area.ToAABB()) {
 			continue

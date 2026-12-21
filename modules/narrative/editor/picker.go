@@ -24,7 +24,9 @@ func (v *graphView) socketAt(area mathx.Rect, m mathx.Vec2) (int, int, bool) {
 	if v.zoom < .35 {
 		return 0, 0, false
 	}
-	for i := len(v.cards) - 1; i >= 0; i-- {
+	visible, _, _ := v.visibleLayout(area)
+	for k := len(visible) - 1; k >= 0; k-- {
+		i := visible[k]
 		r := v.bounds(area, i)
 		if m.X < r.X+r.W-7 || m.X > r.X+r.W+7 {
 			continue

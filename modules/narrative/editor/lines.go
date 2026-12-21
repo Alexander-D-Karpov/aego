@@ -2,6 +2,7 @@ package editor
 
 import (
 	"fmt"
+	"strings"
 
 	"aego/asset"
 	"aego/core/ids"
@@ -26,6 +27,7 @@ type lineSheet struct {
 	scroll     float32
 	bar        widgets.ScrollState
 	table      *locales.Prepared
+	normalized map[int][]string
 	catalog    ids.AssetID
 	live       *document.AssetDocument
 	rev        uint64
@@ -69,8 +71,28 @@ func (s *lineSheet) match(owner, query string) bool {
 		return false
 	}
 	for _, key := range s.byOwner[owner] {
-		if i, ok := s.table.Keys[key]; ok && s.table.Matches(i, query) {
-			return true
+		i, ok := s.table.Keys[key]
+		if !ok {
+			continue
+		}
+		terms, ok := s.normalized[i]
+		if !ok {
+			if s.normalized == nil {
+				s.normalized = make(map[int][]string)
+			}
+			e := &s.table.Entries[i]
+			terms = append(terms, strings.ToLower(e.Key()+" "+e.Note))
+			for _, tr := range e.Translations {
+				for _, form := range tr.Forms {
+					terms = append(terms, strings.ToLower(form))
+				}
+			}
+			s.normalized[i] = terms
+		}
+		for _, text := range terms {
+			if strings.Contains(text, query) {
+				return true
+			}
 		}
 	}
 	return false
@@ -153,6 +175,7 @@ func (s *lineSheet) readLanguages(ed *editorctx.Editor) {
 		return
 	}
 	s.loaded, s.generation, s.live, s.rev = true, gen, live, rev
+	s.normalized = nil
 	s.table, s.catalog, s.issue = nil, ids.AssetID{}, nil
 	if live != nil {
 		s.catalog = live.Asset
