@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 import story_acceptance as gate
+import story_capture as stress
 
 
 class StoryValidation(unittest.TestCase):
@@ -59,15 +60,18 @@ class StoryValidation(unittest.TestCase):
                     OS="js" if browser else "linux", Arch="wasm" if browser else "amd64",
                     browser=row["platform"], version="test", renderer=row["renderer"])
 
-    def test_export_change(self):
-        root = self.folder / "release"
+    def make_export(self, root):
         (root / "data").mkdir(parents=True)
         for name in ("last-signal", "data/manifest.aetext", "data/demo.aepak"):
             (root / name).write_bytes(b"valid")
         (root / "export.aetext").write_text('  module="signal"\n  profile="release"\n  target="linux/amd64"\n  binary="last-signal"\n')
-        gate.save(self.folder / "source.json", dict(revision=self.revision, target="host",
+        gate.save(root.parent / "source.json", dict(revision=self.revision, target="host",
                                                    files=gate.exported_files(root, "host")))
-        gate.player_inputs(self.revision, root, "host")
+        return gate.player_inputs(self.revision, root, "host")
+
+    def test_export_change(self):
+        root = self.folder / "release"
+        self.make_export(root)
         with self.assertRaises(ValueError):
             gate.player_inputs(self.revision, root, "web")
         (root / "data/demo.aepak").write_bytes(b"wrong")
@@ -157,6 +161,43 @@ class StoryValidation(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     gate.page_summary(row, ok)
 
+    def stress_report(self, cmd):
+        source = self.make_export(self.folder / "last-signal/host/release")
+        status = dict(Done=True, Err=None, Duration=60*10**9, Frames=1800, Dropped=0, Bytes=20,
+                      Peak=4, Queued=0, SilentSamples=0, MaxReadback=5, TotalReadback=7500,
+                      MaxEncode=6, TotalEncode=9000)
+        base = dict(exit=0, peakKiB=3000, frames=3600, elapsed=60, fps=60, args=[], status=None)
+        measured = [dict(base, args=["--record", "watch.mkv", "--record-seconds","60","--record-fps","30"],
+                         status=status), dict(bytes=20, missed=0, frames=1800),
+                    dict(rate=44100, samples=2646000, peak=15000), base,
+                    dict(base, args=["--record-no-audio"]), dict(seconds=2), dict(base, args=["--record","still.png"])]
+        folder = self.folder / "stress"
+        folder.mkdir()
+        outputs = []
+        for name in ("watch.mkv", "offline.mkv", "silent.mkv", "still.png"):
+            file = folder / name
+            file.write_bytes(b"x"*20)
+            outputs.append(gate.evidence(self.folder, file))
+        packets = [dict(frames=1800, pts_error_ns=0, sha256=outputs[0]["sha256"], bytes=20, samples=2646000, rate=44100),
+                   dict(frames=1800, pts_error_ns=0, sha256=outputs[1]["sha256"], samples=2880000, counter=1800, pulses=60)]
+        return dict(revision=self.revision, source=source, command=cmd, outputs=outputs, packets=packets,
+                    measurements=measured, machine="fixture", driver="test", versions="synthetic",
+                    runner=gate.digest(stress.PLAYER), generator=gate.digest(stress.OFFLINE),
+                    offline=dict(Frames=1800, Total=1800, Samples=2880000, MaxDraw=1000, Draw=2000, Elapsed=3000))
+
+    def test_stress_rejects_lost_frames_audio_clock_and_stale_export(self):
+        data = self.stress_report("test")
+        args = self.revision, data["source"], "test", data["outputs"]
+        stress.validate_capture(data, *args)
+        for target, field, bad in ((data["offline"], "Frames", 1799), (data["packets"][1], "pulses", 59),
+                                   (data["packets"][0], "pts_error_ns", 1), (data["measurements"][3], "frames", 3599),
+                                   (data["measurements"][0]["status"], "TotalEncode", 0), (data, "source", {})):
+            old = target[field]
+            target[field] = bad
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                stress.validate_capture(data, *args)
+            target[field] = old
+
     def protocol(self, row, **changes):
         name = gate.key(row)
         actual = dict(status="PASS", executed=True, observed="verified fixture",
@@ -177,6 +218,12 @@ class StoryValidation(unittest.TestCase):
             gate.save(payload, m)
         cmd = "synthetic fixture"
         files = [gate.evidence(self.folder, payload)]
+        if row["variant"] == "off-live-offline":
+            report = self.stress_report(cmd)
+            file = self.folder / "measurements.json"
+            gate.save(file, report)
+            files = [gate.evidence(self.folder, file), *report["outputs"]]
+            actual = stress.validate_capture(report, self.revision, report["source"], cmd, report["outputs"])
         if row["variant"] in ("movie-roundtrip", "ten-second-impulse"):
             actual, files = self.clock_files(row, cmd)
         if row["id"] in ("S15-H08","S15-H09") and row["platform"] in gate.BROWSERS:

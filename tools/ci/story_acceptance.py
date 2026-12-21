@@ -16,6 +16,7 @@ import subprocess
 import sys
 import time
 
+import story_capture
 from gameui_acceptance import ROOT, digest, evidence, go_outcomes, identity, key
 
 
@@ -699,6 +700,11 @@ def validate(rows, revision, folder):
             if any((folder / item["path"]).resolve() == first.resolve() for item in logs[1:]):
                 raise ValueError(f"{name} protocol cannot be its own evidence")
             check_protocol(row, actual)
+            if row["variant"] == "off-live-offline":
+                source = player_inputs(revision, folder / "last-signal/host/release", "host")
+                data = load_json(folder / logs[1]["path"])
+                if not exact(actual, story_capture.validate_capture(data, revision, source, cmd, logs[2:])):
+                    raise ValueError(f"{name} performance summary differs")
             if row["id"] in ("S15-H08","S15-H09") and row["platform"] in BROWSERS:
                 if not exact(actual, page_evidence(row, revision, folder, logs[1:], cmd)):
                     raise ValueError(f"{name} archive measurements differ")
@@ -936,7 +942,7 @@ def run_replay(rows, revision, folder, target, export, mode):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "pages", "export"])
+    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "pages", "export", "performance"])
     parser.add_argument("--dir", type=Path)
     parser.add_argument("--mode", choices=sorted(TAGS))
     parser.add_argument("--proof", type=Path, action="append")
@@ -979,6 +985,10 @@ def main():
                                                files=exported_files(root, args.target)))
         else:
             run_replay(rows, revision, folder, args.target, root, args.action)
+    if args.action == "performance":
+        root = folder / "last-signal/host/release"
+        row = next(r for r in rows if r["variant"] == "off-live-offline")
+        story_capture.run(row, revision, folder, root, player_inputs(revision, root, "host"), save)
     if args.action == "pages":
         run_pages(rows, revision, folder, args.cli)
     if args.action == "record":

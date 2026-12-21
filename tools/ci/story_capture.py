@@ -1,0 +1,146 @@
+"""Compare disabled capture, the exported game recorder and a deterministic offline minute."""
+
+import json
+import os
+import platform
+import shlex
+import struct
+import subprocess
+import sys
+import time
+
+from gameui_acceptance import ROOT, digest, evidence, key
+
+PLAYER = ROOT / "tools/mediaprobe/check_player.py"
+OFFLINE = ROOT / "tools/mediaprobe/offline/main.go"
+SECOND = 10**9
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError("recording stress: " + message)
+
+
+def packets(path, offline):
+    report = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_packets", "-show_entries",
+        "stream=index,width,height,time_base,codec_name,sample_rate,channels:packet=stream_index,pts,size:format=duration",
+        "-of", "json", path], timeout=45))
+    v, a = report["streams"]
+    require((v["codec_name"], v["width"], v["height"]) == ("mjpeg", 1280, 720), "video profile")
+    require(a["codec_name"] == "pcm_s16le" and a["channels"] == 2, "audio profile")
+    require(v["time_base"] == a["time_base"] == "1/1000000000", "clock")
+    require(float(report["format"]["duration"]) == 60, "duration")
+    rate = int(a["sample_rate"])
+    frames, samples, prev, error_ns = 0, 0, -1, 0
+    for packet in report["packets"]:
+        size, pts = int(packet["size"]), packet["pts"]
+        require(size > 0 and 0 <= pts < 60 * SECOND, "invalid packet")
+        if packet["stream_index"] == v["index"]:
+            n = (pts * 30 + SECOND // 2) // SECOND
+            require(prev < n < 1800 and (frames > 0 or n == 0), "picture order")
+            require(not offline or frames == n, "offline frame skipped")
+            error_ns = max(error_ns, abs(pts - (n * SECOND + 15) // 30))
+            prev = n
+            frames += 1
+        else:
+            require(packet["stream_index"] == a["index"] and size % 4 == 0, "unexpected track or partial sample")
+            error_ns = max(error_ns, abs(pts - samples * SECOND // rate))
+            samples += size // 4
+    require(error_ns == 0 and samples == rate * 60, "packet timing")
+    result = dict(frames=frames, samples=samples, rate=rate, bytes=path.stat().st_size,
+                  sha256=digest(path), pts_error_ns=error_ns)
+    if offline:
+        require(frames == 1800 and rate == 48000, "offline duration or rate")
+        decode = ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-threads", "2", "-i", path]
+        raw = subprocess.check_output([*decode, "-map", "0:v", "-vf",
+                                      "crop=1100:560:90:120,scale=11:7:flags=neighbor",
+                                      "-fps_mode", "passthrough", "-pix_fmt", "gray", "-f", "rawvideo", "-"], timeout=120)
+        require(len(raw) == frames * 77, "decoded picture count")
+        pcm = subprocess.check_output([*decode, "-map", "0:a", "-f", "s16le", "-"], timeout=45)
+        require(len(pcm) == samples * 4, "PCM length")
+        expected = bytearray(len(pcm))
+        for i in range(frames):
+            pos = 77 * i
+            bits = sum((pixel > 128) << bit for bit, pixel in enumerate(raw[pos+11:pos+22]))
+            require(bits == i, "decoded frame number")
+            require((raw[pos+66] > 200) == (i % 30 == 0), "flash outside pulse")
+            if i % 30 == 0:
+                struct.pack_into("<hh", expected, i * 1600 * 4, 18200, -15400)
+        require(pcm == expected, "stereo impulse alignment")
+        result.update(pulses=60, counter=frames)
+    return result
+
+
+def summary(report, live, offline):
+    enabled, video, audio, disabled, silent, muted, still = report["measurements"]
+    for row in (enabled, disabled, silent, still):
+        require(row["exit"] == 0 and row["peakKiB"] > 0 and row["frames"] > 0 and row["elapsed"] > 0
+                and row["fps"] == row["frames"] / row["elapsed"], "incomplete measurement")
+    require(enabled["frames"] == disabled["frames"] and not disabled["args"] and disabled["status"] is None,
+            "different frame budgets")
+    require(enabled["args"][2:] == ["--record-seconds", "60", "--record-fps", "30"]
+            and enabled["args"][0] == "--record" and silent["args"][-1] == "--record-no-audio"
+            and muted["seconds"] == 2 and still["args"][1].endswith(".png"), "wrong workload")
+    st = enabled["status"]
+    count = live["frames"]
+    require(st["Done"] is True and st["Err"] is None and st["Duration"] == 60 * SECOND
+            and 2 <= count <= 1800 and count == video["frames"] == st["Frames"]
+            and 1800 - count == video["missed"] == st["Dropped"]
+            and st["Bytes"] == video["bytes"] == live["bytes"] and 0 <= st["Peak"] <= 35
+            and st["Queued"] == 0 and 0 <= st["SilentSamples"] <= 1024, "bad live counters")
+    for stage in ("Readback", "Encode"):
+        total, worst = st["Total" + stage], st["Max" + stage]
+        require(0 < worst <= total <= count * worst, "missing " + stage)
+    require(audio["samples"] == live["samples"] == 60 * live["rate"] and audio["rate"] == live["rate"]
+            and 40 < audio["peak"] <= 32768, "invalid game audio")
+    out = report["offline"]
+    require(offline["frames"] == offline["counter"] == out["Frames"] == out["Total"] == 1800
+            and offline["samples"] == out["Samples"] == 2880000 and offline["pulses"] == 60
+            and offline["pts_error_ns"] == live["pts_error_ns"] == 0
+            and 0 < out["MaxDraw"] <= out["Draw"] < out["Elapsed"], "offline timing or content")
+    return dict(status="PASS", executed=True, observed="Gameplay frames compared with capture off and on. "
+                "Checked every offline counter, flash, stereo pulse and packet timestamp.",
+                environment=report["machine"], backend=report["driver"], versions=report["versions"],
+                container="Matroska", dimensions="1280x720", time_base="1/1000000000",
+                profile="MJPEG 30 fps with stereo PCM16", measurements=f"{count}/1800 live, 1800/1800 offline",
+                off=disabled, on=enabled, export=out, game_pcm=audio, packets=[live, offline])
+
+
+def validate_capture(report, revision, source, command, files):
+    require(report["revision"] == revision and report["source"] == source and report["command"] == command
+            and report["runner"] == digest(PLAYER) and report["generator"] == digest(OFFLINE)
+            and report["outputs"] == files and len(files) == 4, "input or file mismatch")
+    for info, name in zip(files, ("watch.mkv", "offline.mkv", "silent.mkv", "still.png"), strict=True):
+        require(info["path"].endswith("/"+name), "missing " + name)
+    for info, item in zip(files[:2], report["packets"], strict=True):
+        require(info["sha256"] == item["sha256"], "recording digest")
+    return summary(report, *report["packets"])
+
+
+def run(row, revision, folder, game, source, save):
+    directory = folder / f"stress-{time.time_ns()}"
+    directory.mkdir()
+    live = directory / "capture"
+    offline = directory / "offline.mkv"
+    commands = [[sys.executable, "-B", str(PLAYER), str(game), str(live), "--seconds", "60"],
+                ["go", "run", "./tools/mediaprobe/offline", str(offline)]]
+    command = " && ".join(map(shlex.join, commands))
+    results = [subprocess.check_output(cmd, cwd=ROOT, text=True, timeout=600) for cmd in commands]
+    outputs = [evidence(folder, p) for p in (live / "watch.mkv", offline, live / "silent.mkv", live / "still.png")]
+    versions = [subprocess.check_output([tool, "-version"], text=True).splitlines()[0] for tool in ("ffmpeg", "ffprobe")]
+    system = platform.uname()
+    report = dict(command=command, source=source, revision=revision, outputs=outputs, runner=digest(PLAYER),
+                  generator=digest(OFFLINE), measurements=[json.loads(s) for s in results[0].splitlines()],
+                  offline=json.loads(results[1]), packets=[packets(live / "watch.mkv", False), packets(offline, True)],
+                  machine=f"{system.system} {system.release} {system.machine}",
+                  driver="SDL dummy audio / " + os.getenv("SDL_VIDEODRIVER", "default") +
+                         " / " + os.getenv("GALLIUM_DRIVER", "default"),
+                  versions=" / ".join([json.loads(results[1])["Go"], *versions]))
+    actual = validate_capture(report, revision, source, command, outputs)
+    manifest = directory / "measurements.json"
+    save(manifest, report)
+    logs = [evidence(folder, manifest), *outputs]
+    proof = directory / "performance.json"
+    save(proof, dict(**revision, key=key(row), command_or_protocol=command, actual=actual, artifacts=logs))
+    row.update(status="PASS", actual=actual, command_or_protocol=command, evidence=[evidence(folder, proof), *logs])
