@@ -204,6 +204,52 @@
           }
         }
       }
+    },
+    {
+      "ID": "15e1000000000000000000000000000b",
+      "Domain": "foundry",
+      "Name": "talk",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Talk to Scout"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Поговорить с разведчиком"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15e1000000000000000000000000000c",
+      "Domain": "foundry",
+      "Name": "scout",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Scout   •   The violet gate leads to the foundry."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Разведчик   •   Фиолетовые врата ведут в литейную."
+          }
+        }
+      }
     }
   ]
 }

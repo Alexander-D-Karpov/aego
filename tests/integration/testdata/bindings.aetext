@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="315f156ea15c56ff9e28727b29018493f164b9e042cef609c11b49cfdc81550d"
+  abi="8aff75dcc93899735ff6d3f2659d9322eec9a6c9e4622cf4c089f3ba20efa36f"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -2670,6 +2670,12 @@ manifest version=6 {
       result="bool"
       names=["run", "role", "target"]
       doc="Bind assigns an enabled node to a declared role before playback. Returns false for an incompatible target."
+    }
+    func "CaptionKey" {
+      params=["int", "string"]
+      result="string"
+      names=["run", "track"]
+      doc="CaptionKey returns the current subtitle's localization key or an empty string outside a subtitle clip."
     }
     func "ChoiceID" {
       params=["int", "int"]

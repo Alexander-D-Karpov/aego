@@ -32,6 +32,11 @@ project version=1 {
       bind=["Key.J", "Pad.X"]
     }
     action {
+      name=Talk
+      type=button
+      bind=["Key.E", "Pad.Y"]
+    }
+    action {
       name=Pause
       type=button
       bind=["Key.Escape", "Pad.Start"]
@@ -63,7 +68,7 @@ project version=1 {
     }
     context {
       name=Gameplay
-      actions=[Move, Jump, Attack, Pause, QuickSave, QuickLoad, LightingToggle, LightingDebug]
+      actions=[Move, Jump, Attack, Talk, Pause, QuickSave, QuickLoad, LightingToggle, LightingDebug]
     }
     context {
       name=Menu

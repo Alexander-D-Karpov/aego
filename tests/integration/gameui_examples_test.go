@@ -7,6 +7,7 @@ import (
 
 	"aego/app/run"
 	"aego/contracts/persistence"
+	"aego/modules/camera"
 	"aego/modules/gameui"
 	actions "aego/modules/input"
 	"aego/modules/savegame"
@@ -71,6 +72,9 @@ func TestGameUIPlatformerLegacySave(t *testing.T) {
 	player := sc.Find(sc.Root(), "Player")
 	if before == sc || sc.Local(player).Position.X != -2 {
 		t.Fatal("player position was not restored")
+	}
+	if hudElement(t, pf.app, "Player", "1008").Text != "" {
+		t.Fatal("legacy save started a briefing away from the scout")
 	}
 	if hp := hudElement(t, pf.app, "Player", "1002").Value; hp != 2 {
 		t.Fatalf("old health = %g", hp)
@@ -179,6 +183,82 @@ func TestGameUIPlatformer(t *testing.T) {
 		t.Fatal("load", pf.app.Scene == before, get("1002").Value, get("1007").Text)
 	}
 	pf.noFaults(t)
+}
+
+func TestPlatformerScout(t *testing.T) {
+	pf := openPlatformer(t)
+	app := pf.app
+	app.Engine.SetService(persistence.StoreID, save.NewStore(t.TempDir()))
+	tap := func(k raw.Scancode) { exampleKey(app, k); pf.noFaults(t) }
+	player := func() float32 {
+		return app.Scene.Local(app.Scene.Find(app.Scene.Root(), "Player")).Position.X
+	}
+	zoom := func() float32 {
+		t.Helper()
+		c := camera.Of(app.Engine.MainWorld())
+		v, ok := c.View("")
+		if !ok {
+			t.Fatal("missing camera view")
+		}
+		return c.Adjust(app.Scene.Find(app.Scene.Root(), "Camera"), v).Camera.Zoom
+	}
+	check := func(text string, want float32) {
+		t.Helper()
+		pf.noFaults(t)
+		caption := hudElement(t, app, "Player", "1008").Text
+		if !strings.HasSuffix(caption, text) || zoom() != want {
+			t.Fatalf("caption %q, zoom %g, want %q at %g", caption, zoom(), text, want)
+		}
+	}
+	const prompt = "Talk to Scout"
+	const line = "The violet gate leads to the foundry."
+	pf.step(40)
+	check(prompt, 36)
+	tap(raw.KeyE)
+	pf.step(29)
+	check(line, 56)
+	start := player()
+	pf.hold(raw.KeyD, true)
+	pf.step(10)
+	pf.hold(raw.KeyD, false)
+	if player() != start {
+		t.Fatal("moved during briefing")
+	}
+	tap(raw.KeyEscape)
+	pf.step(160)
+	check(line, 56)
+	tap(raw.KeyEscape)
+	tap(raw.KeyF5)
+	pf.step(165)
+	check(prompt, 36)
+	tap(raw.KeyE)
+	pf.step(30)
+	check(line, 56)
+	pf.health().Kill(pf.enemy)
+	pf.step(4)
+	check("", 36)
+	if hudElement(t, app, "Player", "1008").Text != "" {
+		t.Fatal("subtitle stayed visible after death")
+	}
+	pf.step(50)
+	check(prompt, 36)
+	before := app.Scene
+	tap(raw.KeyF9)
+	pf.step(10)
+	if app.Scene == before {
+		t.Fatal("quick load did not restore the encounter")
+	}
+	check(line, 56)
+	tap(raw.KeyE)
+	pf.step(4)
+	check(prompt, 36)
+	pf.hold(raw.KeyD, true)
+	pf.step(20)
+	pf.hold(raw.KeyD, false)
+	pf.noFaults(t)
+	if player() <= start+0.5 {
+		t.Fatal("movement not restored")
+	}
 }
 
 func TestGameUITopdown(t *testing.T) {

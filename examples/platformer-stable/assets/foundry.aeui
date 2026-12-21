@@ -8,7 +8,7 @@ ui version=1 {
     {kind=button state=hover fill=#55423aff}
   ]
   panel "Foundry" version=1 id=node("14a10000000000000000000000001000") {
-    children=[node("14a10000000000000000000000001001"),node("14a10000000000000000000000001006"),node("14a10000000000000000000000001007"),node("14a10000000000000000000000001010"),node("14a10000000000000000000000001020")]
+    children=[node("14a10000000000000000000000001001"),node("14a10000000000000000000000001006"),node("14a10000000000000000000000001007"),node("15e10000000000000000000000001008"),node("14a10000000000000000000000001010"),node("14a10000000000000000000000001020")]
   }
   panel "Vitals" version=1 id=node("14a10000000000000000000000001001") {
     rect=[16,14,162,60] fill=#171821ea border=#a27042ff borderWidth=1 children=[node("14a10000000000000000000000001002"),node("14a10000000000000000000000001003")]
@@ -24,6 +24,9 @@ ui version=1 {
   }
   label "Receipt" version=1 id=node("14a10000000000000000000000001007") {
     anchors=[0.5,0,0.5,0] pivot=[0.5,0] rect=[0,82,340,44] fontSize=20 ink=#ffce72ff bindings=[{source=param path="receipt" target=text optional=true fallback=""}]
+  }
+  label "Scout" version=1 id=node("15e10000000000000000000000001008") {
+    anchors=[0.5,1,0.5,1] pivot=[0.5,1] rect=[0,-26,524,42] fontSize=18 ink=#a7edffff bindings=[{source=param path="scout" target=text optional=true fallback=""}]
   }
   dialog "Pause" version=1 id=node("14a10000000000000000000000001010") {
     anchors=[0.5,0.5,0.5,0.5] pivot=[0.5,0.5] rect=[0,0,340,206] menu=true pause=true fill=#181922ff border=#cb8c4bff borderWidth=2

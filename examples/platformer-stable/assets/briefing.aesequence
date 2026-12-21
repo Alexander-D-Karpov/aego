@@ -1,0 +1,19 @@
+sequence version=1 {
+  duration=176400000 fps=60
+  role id="Lens" {kind="shot"}
+  role id="HUD" {kind="screen"}
+  track id="Direct" {kind="shot" role="Lens" property="active"
+    clip id="Focus" {start=0 end=176400000}
+  }
+  track id="Close" {kind="shot" role="Lens" property="zoom"
+    clip id="Magnify" {start=0 end=176400000
+      key {at=0 value=36}
+      key {at=28224000 value=56}
+      key {at=148176000 value=56}
+      key {at=176400000 value=36}
+    }
+  }
+  track id="Line" {kind="subtitle" role="HUD" property="caption"
+    clip id="Gate" {start=7056000 end=169344000 text="foundry.scout"}
+  }
+}

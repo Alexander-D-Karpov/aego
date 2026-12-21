@@ -291,6 +291,7 @@ scene version=1 {
         Dust=node("7fa413367cfee5d132ef9a89fa50083d")
         Sparks=node("dddfe80ace7b4904d1ba81b4ac9a0c42")
         Reach=0.7
+        Briefing=asset("15e1000000000000000000000000000b")
       }
     }
     node "c000000000000000000000000000000b" name="Shape" enabled=true layers=1 {
@@ -1816,6 +1817,25 @@ scene version=1 {
       instanceID="foundry-entrance"
       loadMode=streamed
       keepLoaded=false
+    }
+  }
+  node "15e1000000000000000000000000000c" name="Scout" enabled=true layers=1 {
+    transform {
+      position=[-11.6, 1.95]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("0748bc2e82b340888c9780f2f47b52b4")
+      layer=0
+      order=0
+      tint=#ffffffff
+      origin=[0.5, 0.5]
+      size=[1, 0.56]
+      flipX=true
+      flipY=false
+      blend=premultiplied
+      filter=nearest
     }
   }
 }

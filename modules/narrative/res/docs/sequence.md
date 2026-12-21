@@ -55,6 +55,12 @@ Open `examples/last-signal/assets/airlock.aesequence` and select **Press** in th
 - Drag a clip to move it or an edge to trim it. Shift selects several clips. Ctrl drags the source underneath a fixed interval. Ctrl on the right edge changes speed. Alt suspends snapping. Escape cancels the current gesture. **L**, **M** and **S** lock, mute and solo a track.
 - To preview in Game View, open the scene and stop Play. Drag the lever node from Hierarchy to the **Lever** header and the camera to **Cut**. Press **Preview**. Scrubbing the scene copy does not collect coins, send load requests or play audio. Select a sound clip and press **Listen** for up to two seconds of source audio at its original speed. Stop releases the preview.
 
+## Talk to the scout
+
+In `examples/platformer-stable`, wait until the player lands at the entrance. Press E or Y on a gamepad to talk to the scout. The camera moves in for 2.5 seconds. Press the same button to skip, or wait for the wide shot to return. Walking past the scout leaves the route unchanged.
+
+Edit `assets/briefing.aesequence` to adjust the zoom keys on Close and the subtitle window on Line. The player script uses `sequence.CaptionKey(film, "Line")` to fetch the localization key from the active clip. Outside that window the result is empty. The HUD translates the key in the current language. Pause with Escape, or save with F5 and restore the shot with F9.
+
 ## Reuse a shot
 
 Add a `nested` track, give it a channel and drag another sequence from Assets onto the track. Select the clip and map child roles in **Clip**, for example `Guest=Mira`. Separate pairs with commas. Matching IDs need no entry. Required child roles need required parent roles of the same kind. Bind actors on the parent. A sequence channel itself needs no node.

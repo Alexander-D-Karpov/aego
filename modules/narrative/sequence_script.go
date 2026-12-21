@@ -119,6 +119,13 @@ func installSequence(m *bind.Module) {
 	bind.Func2(m, "Clip", func(c *bind.Ctx, id int64, track string) string {
 		return sample(c, id, track).Clip
 	}, bind.Params("run", "track"), bind.Doc("Clip returns the active clip ID on a track, or an empty string in a gap."))
+	bind.Func2(m, "CaptionKey", func(c *bind.Ctx, id int64, track string) string {
+		v := sample(c, id, track)
+		if v.Kind == "subtitle" {
+			return v.Key
+		}
+		return ""
+	}, bind.Params("run", "track"), bind.Doc("CaptionKey returns the current subtitle's localization key or an empty string outside a subtitle clip."))
 	bind.Func2(m, "Value", func(c *bind.Ctx, id int64, track string) float32 {
 		return sample(c, id, track).Value
 	}, bind.Params("run", "track"), bind.Doc("Value reads the current keyframe value of a track. Check Clip first to distinguish a gap from zero."))
