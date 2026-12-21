@@ -10,7 +10,7 @@ import (
 
 func TestInspectorScrollFollowsItsTarget(t *testing.T) {
 	p := &Panel{}
-	d := &document.SceneDocument{}
+	d := &document.SceneDocument{ID: 1, Path: "try.aescene"}
 	node := ids.NewNodeID()
 	asset := ids.NewAssetID()
 	p.scrollTarget(d, []ids.NodeID{node}, ids.AssetID{})
@@ -20,6 +20,22 @@ func TestInspectorScrollFollowsItsTarget(t *testing.T) {
 	if p.scroll != 144 || p.content != 800 {
 		t.Fatal("same selection lost its scroll position")
 	}
+	reopened := &document.SceneDocument{ID: d.ID, Path: d.Path}
+	p.scrollTarget(reopened, []ids.NodeID{node}, ids.AssetID{})
+	if p.doc != reopened || p.scroll != 144 || p.content != 800 {
+		t.Fatal("reset lost the viewport or retained the old document")
+	}
+	for _, next := range []*document.SceneDocument{
+		{ID: 2, Path: d.Path},
+		{ID: 2, Path: "another.aescene"},
+	} {
+		p.scroll, p.content = 144, 800
+		p.scrollTarget(next, []ids.NodeID{node}, ids.AssetID{})
+		if p.scroll != 0 || p.content != 0 {
+			t.Fatal("another document inherited scroll for matching node IDs")
+		}
+	}
+	p.scroll, p.content = 144, 800
 	p.scrollTarget(nil, nil, asset)
 	if p.scroll != 0 || p.content != 0 || len(p.nodes) != 0 {
 		t.Fatal("audio clip inherited the previous node's scroll")

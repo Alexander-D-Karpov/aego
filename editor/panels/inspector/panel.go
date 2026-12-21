@@ -179,7 +179,8 @@ func (p *Panel) Scope() string {
 
 // Reset before laying out the first frame so popups anchor to the new target.
 func (p *Panel) scrollTarget(doc *document.SceneDocument, nodes []ids.NodeID, asset ids.AssetID) {
-	if p.doc != doc || p.scrollAsset != asset || !slices.Equal(p.nodes, nodes) {
+	sameDocument := p.doc == doc || p.doc != nil && doc != nil && p.doc.ID == doc.ID && p.doc.Path == doc.Path
+	if !sameDocument || p.scrollAsset != asset || !slices.Equal(p.nodes, nodes) {
 		p.scroll, p.content = 0, 0
 	}
 	p.doc, p.scrollAsset = doc, asset
