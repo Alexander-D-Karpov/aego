@@ -3104,6 +3104,9 @@ messages version=1 lang=en {
   msg "editor.dialogue.no_payload" {
     text="No event payload"
   }
+  msg "editor.dialogue.no_wait" {
+    text="No linked wait"
+  }
   msg "editor.dialogue.nodes" {
     text="Nodes"
   }
@@ -3340,6 +3343,9 @@ messages version=1 lang=en {
   }
   msg "editor.dialogue.wait_event" {
     text="Wait for event"
+  }
+  msg "editor.dialogue.wait_sequence" {
+    text="Wait for sequence"
   }
   msg "editor.dialogue.write" {
     text="Write to"
@@ -5601,6 +5607,9 @@ messages version=1 lang=en {
   }
   msg "editor.sequence.value" {
     text="Value"
+  }
+  msg "editor.sequence.wait_dialogue" {
+    text="Dialogue request · target is entry ID"
   }
   msg "editor.sequence.zoom_in" {
     text="Zoom in"

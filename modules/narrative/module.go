@@ -68,6 +68,9 @@ func (m *Module) Register(r *module.Registry) error {
 
 func validate(c *module.AssetCheck) []problems.Diagnostic {
 	g, err := dialogue.Decode(c.Source, c.Path)
+	if err == nil {
+		err = CheckDialogueLinks(g, c.ID, c.Data)
+	}
 	if err == nil && !g.Screen().IsZero() {
 		src, ok := c.Data.(uidoc.Source)
 		if !ok {
@@ -185,9 +188,13 @@ func (s *Service) load(id ids.AssetID) (*dialogue.Graph, error) {
 		if !ok || graph == nil {
 			return nil, fmt.Errorf("dialogue: invalid cached graph %s", id.String())
 		}
-		return graph, nil
+		return graph, CheckDialogueLinks(graph, id, src)
 	}
-	return load()
+	graph, err := load()
+	if err == nil {
+		err = CheckDialogueLinks(graph, id, src)
+	}
+	return graph, err
 }
 
 func (s *Service) facts() dialogue.Facts {
@@ -210,16 +217,23 @@ func (s *Service) StartWith(owner scene.NodeHandle, id ids.AssetID, entry string
 	if s == nil || s.sc == nil || !s.sc.IsAlive(owner) || uint(player) >= uint(len(s.sessions)) {
 		return 0, dialogue.ErrStale
 	}
+	graph, err := s.load(id)
+	if err != nil {
+		return 0, err
+	}
+	return s.startGraph(owner, id, graph, entry, player, params)
+}
+
+func (s *Service) startGraph(owner scene.NodeHandle, id ids.AssetID, graph *dialogue.Graph, entry string, player int, params []aetext.Field) (int64, error) {
+	if uint(player) >= uint(len(s.sessions)) {
+		return 0, dialogue.ErrStale
+	}
 	x := &s.sessions[player]
 	if x.run != nil && !x.run.Done() && s.sc.IsAlive(x.owner) {
 		return 0, fmt.Errorf("dialogue: player %d is busy", player)
 	}
 	if s.runs == math.MaxInt64 || s.tokens == math.MaxInt64 {
 		return 0, errors.New("dialogue: session limit")
-	}
-	graph, err := s.load(id)
-	if err != nil {
-		return 0, err
 	}
 	if err := s.checkView(owner, graph, player); err != nil {
 		return 0, err

@@ -37,7 +37,7 @@ type performanceSlot struct {
 	debt                         media.Tick
 	skip, stop, prepared, paused bool
 	fault                        string
-	token                        int64
+	token, dialogueRun           int64
 }
 
 type director struct {
@@ -321,6 +321,11 @@ func (s *Service) ControlSequence(owner scene.NodeHandle, id, token int64, verb,
 	if !ok {
 		return false
 	}
+	if x.dialogueRun != 0 {
+		if child := s.lookup(owner, x.dialogueRun); child != nil && !child.run.Done() {
+			return false
+		}
+	}
 	var err error
 	switch verb {
 	case "choose":
@@ -335,7 +340,7 @@ func (s *Service) ControlSequence(owner scene.NodeHandle, id, token int64, verb,
 	if err != nil {
 		return false
 	}
-	x.token = 0
+	x.token, x.dialogueRun = 0, 0
 	return true
 }
 
@@ -406,8 +411,13 @@ func (s *Service) stepSequences(dt float64) {
 			}
 		}
 		if x.stop {
+			if x.dialogueRun != 0 {
+				if child := s.lookup(x.owner, x.dialogueRun); child != nil && !child.run.Done() {
+					s.Cancel(x.owner, x.dialogueRun, child.token)
+				}
+			}
 			x.run.Cancel()
-			x.token = 0
+			x.token, x.dialogueRun = 0, 0
 			x.fault = ""
 			x.skip, x.stop, x.paused, x.prepared = false, false, false, false
 			x.debt = 0
@@ -475,4 +485,29 @@ func (s *Service) stepSequences(dt float64) {
 			}
 		}
 	}
+}
+
+// StartRequestedDialogue consumes a linked request once and leaves the timeline waiting for its named result.
+func (s *Service) StartRequestedDialogue(owner scene.NodeHandle, run, token int64, player int) (int64, error) {
+	x := s.showing(owner, run)
+	if x == nil || token <= 0 || x.token != token || x.dialogueRun != 0 || x.stop || x.run.Snapshot().Phase != sequence.Waiting {
+		return 0, sequence.ErrStale
+	}
+	b, ok := x.run.Pending()
+	if !ok || b.Dialogue.IsZero() {
+		return 0, sequence.ErrStale
+	}
+	graph, err := s.load(b.Dialogue)
+	if err != nil {
+		return 0, err
+	}
+	name, ok := graph.EntryName(b.Target)
+	if !ok {
+		return 0, fmt.Errorf("sequence: missing entry %q on marker %q", b.Target, b.ID)
+	}
+	id, err := s.startGraph(owner, b.Dialogue, graph, name, player, nil)
+	if err == nil {
+		x.dialogueRun = id
+	}
+	return id, err
 }

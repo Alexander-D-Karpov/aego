@@ -76,6 +76,37 @@ type storySources struct {
 	remaining int
 }
 
+func (r *storySources) Dialogue(id ids.AssetID) ([]byte, bool) {
+	if r.err != nil {
+		return nil, false
+	}
+	v, err := r.session.interfaceSource(id.String(), storyGraph)
+	if err == nil {
+		r.remaining -= len(v.data)
+		if r.remaining < 0 {
+			err = fmt.Errorf("linked story input budget exceeded")
+		}
+	}
+	if err == nil {
+		var d *dialogue.Document
+		d, err = dialogue.Parse(v.data, v.Path)
+		if err == nil {
+			return d.Binary(), true
+		}
+	}
+	r.err = err
+	return nil, false
+}
+
+func (s *Session) checkDialogue(v interfaceSource, doc *dialogue.Document) error {
+	src := &storySources{sources: sources{s.Pipeline}, session: s, remaining: 2 * sequence.MaxSource}
+	err := narrative.CheckDialogueLinks(doc.Graph(), v.id, src)
+	if src.err != nil {
+		return src.err
+	}
+	return err
+}
+
 // Nested previews must resolve unsaved child sequences before falling back to disk.
 func (r *storySources) Sequence(id ids.AssetID) ([]byte, bool) {
 	if r.err != nil {
@@ -142,6 +173,9 @@ func (s *Session) storyGet(a Args) (*Output, error) {
 		}
 		d, err := dialogue.Parse(v.data, v.Path)
 		if err != nil {
+			return nil, err
+		}
+		if err = s.checkDialogue(v, d); err != nil {
 			return nil, err
 		}
 		d.VisitKeys(func(id, field, key string) { out.Keys = append(out.Keys, storyKey{id, field, key}) })

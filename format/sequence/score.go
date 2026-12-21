@@ -64,6 +64,7 @@ type Track struct {
 
 // Marker order is independent of visual track order. All writes in a group share one commit.
 type Marker struct {
+	Dialogue                                     ids.AssetID
 	branchSlot, choiceSlot                       uint8
 	receipt                                      string
 	actor                                        string
@@ -331,6 +332,9 @@ func Compile(s Score) (*Program, error) {
 		}
 		if m.Kind != "choice" && len(m.Choices) != 0 {
 			return nil, fmt.Errorf("unexpected answers on %q", m.ID)
+		}
+		if !m.Dialogue.IsZero() && m.Kind != "request" {
+			return nil, fmt.Errorf("marker %q: only a request can wait for dialogue", m.ID)
 		}
 		switch m.Kind {
 		case "set", "add":

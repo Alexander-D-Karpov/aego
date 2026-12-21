@@ -199,6 +199,9 @@ func (p *Program) document() *aetext.Node {
 		b := newBlock(root, "marker", m.ID)
 		put(b, "kind", m.Kind)
 		put(b, "target", m.Target)
+		if !m.Dialogue.IsZero() {
+			b.SetField("dialogue", aetext.AssetRef(m.Dialogue.String()))
+		}
 		put(b, "group", m.Group)
 		put(b, "scope", m.Scope)
 		put(b, "branch", m.Branch)
@@ -365,8 +368,15 @@ func compileDocument(root *aetext.Node) (*Program, error) {
 			if len(s.Markers) >= MaxEvents {
 				return nil, fmt.Errorf("marker limit exceeded")
 			}
-			r := check(n, "kind", "target", "group", "scope", "branch", "when", "equals", "at", "order", "value", "choices")
+			r := check(n, "kind", "target", "group", "scope", "branch", "when", "equals", "at", "order", "value", "choices", "dialogue")
 			m := Marker{ID: r.id(), Kind: r.str("kind"), Target: r.str("target"), Group: r.str("group"), Scope: r.str("scope"), Branch: r.str("branch"), When: r.str("when"), At: r.requiredTick("at"), Order: int(r.u32("order", 0))}
+			if v, ok := n.Field("dialogue"); ok {
+				id, err := ids.ParseAssetID(v.Str)
+				if err != nil || v.Kind != aetext.VAsset || id.IsZero() {
+					r.bad("dialogue")
+				}
+				m.Dialogue = id
+			}
 			m.Value, _ = n.Field("value")
 			m.Equals, _ = n.Field("equals")
 			if v, ok := n.Field("choices"); ok {
@@ -509,6 +519,12 @@ func (p *Program) Dependencies() []ids.AssetID {
 				deps = append(deps, c.Asset)
 				seen[c.Asset] = true
 			}
+		}
+	}
+	for i := range p.score.Markers {
+		if id := p.score.Markers[i].Dialogue; !id.IsZero() && !seen[id] {
+			deps = append(deps, id)
+			seen[id] = true
 		}
 	}
 	return deps

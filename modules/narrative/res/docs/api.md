@@ -218,3 +218,9 @@ The **Accessibility** category stores three profile settings for dialogue screen
 In a dialogue with a `screen` reference, add `presenter={message="body" speaker="name" advance="next" answers=["yes","no"]}`. Bind the text of one label to the **body** parameter. To display the speaker, bind a second label to **name**. You can omit the speaker role. Supply one **OnUICommand** button for each action, with text and payload parameters. Bind payloads to the current presentation token and include the stable answer ID for each choice. Reserve enough buttons for the largest choice and hide unused ones. See `examples/last-signal/assets/operator.aedialogue` and `receiver.aeui` for the two-answer layout.
 
 Element names and nesting can change. Each action must occur exactly once in the expanded screen. Mount the document on a visible UI Root on the session owner. Choose **Player −1** for shared play or the slot that owns the dialogue. A missing role or a wrong slot prevents start or transfer. Headless drivers may supply their own template through `dialogueui.View`. Graphs without a role map still support script-only presentation.
+
+### Start a cutscene from an action
+
+Select an Action in the graph. Choose the asset in **Wait for sequence**. The film icon marks the link. The command handler reads `dialogue.RequestedSequence(run, token)`, passes the reference to `sequence.Prepare`, binds actors and calls Play. Keep the command pending until the sequence reports its outcome. Resolve it once, including on cancellation. See [the reverse call](ref:aego/sequence) for a question that pauses a film.
+
+The field `sequence=asset("15e10000000000000000000000000002")` includes the timeline in prepared dependencies. An expired token or a different owner returns an empty reference. The link checker follows explicit links, subroutine calls and reachable branches. It cannot infer a wait hidden entirely in custom script code.

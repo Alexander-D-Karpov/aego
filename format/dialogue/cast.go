@@ -186,6 +186,11 @@ func (g *Graph) Dependencies() []ids.AssetID {
 		}
 	}
 	g.EachTake(func(_ string, take Take) { out = append(out, take.Clip) })
+	for i := range g.nodes {
+		if id := g.nodes[i].sequence; !id.IsZero() {
+			out = append(out, id)
+		}
+	}
 	slices.SortFunc(out, compareID)
 	return slices.Compact(out)
 }

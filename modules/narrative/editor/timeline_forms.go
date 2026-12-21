@@ -548,12 +548,17 @@ func (v *timeline) markerDialog(id string) {
 		equals = aetext.FormatValue(value)
 	}
 	q.add(i18n.Tr("editor.sequence.equals", "Equals"), equals)
+	names, graphs, current := storyChoices(v.ed, asset.ArtDialogue, n, "dialogue")
+	if len(names) > 1 {
+		q.add(i18n.Tr("editor.sequence.wait_dialogue", "Dialogue request · target is entry ID"), names[current], names...)
+	}
+	removeAt := len(q.Fields)
 	remove := i18n.Tr("editor.sequence.remove", "Remove")
 	if id != "" {
 		q.add(i18n.Tr("editor.sequence.marker", "Marker at cursor"), "OK", "OK", remove)
 	}
 	v.prompt(q, func(s []string) error {
-		if id != "" && s[11] == remove {
+		if id != "" && s[removeAt] == remove {
 			return v.write(v.rev, func(root *aetext.Node) error {
 				root.Blocks = slices.DeleteFunc(root.Blocks, func(n *aetext.Node) bool { return n.Head == "marker" && attr(n) == id })
 				return nil
@@ -580,6 +585,13 @@ func (v *timeline) markerDialog(id string) {
 			b.SetField("order", aetext.Int(int64(numbers[1])))
 			b.SetField("kind", aetext.String(s[3]))
 			b.SetField("target", aetext.String(s[4]))
+			if len(names) > 1 {
+				ref, ok := graphs[s[11]]
+				if !ok {
+					return sequence.ErrOutside
+				}
+				setWait(b, "dialogue", ref)
+			}
 			b.RemoveField("value")
 			b.RemoveField("choices")
 			if s[5] != "" {

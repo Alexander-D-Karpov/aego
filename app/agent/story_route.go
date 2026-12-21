@@ -95,6 +95,9 @@ func (s *Session) replayDialogue(v interfaceSource, raw string) (*dialogueRouteR
 	if err != nil {
 		return nil, err
 	}
+	if err = s.checkDialogue(v, d); err != nil {
+		return nil, err
+	}
 	trial := dialogue.Trial{Entry: args.Entry, From: args.From, Player: args.Player, Globals: globals, Parameters: params}
 	g := d.Graph()
 	run, n, inspection, err := g.Inspect(trial, args.Steps)

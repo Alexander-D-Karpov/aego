@@ -109,7 +109,8 @@ type timeline struct {
 
 	doc                            *document.AssetDocument
 	ed                             *context.Editor
-	rev, assets                    uint64
+	rev                            uint64
+	links                          storySources
 	linkErr                        error
 	source                         *aetext.Node
 	program                        *sequence.Program
@@ -132,10 +133,11 @@ type timeline struct {
 
 func (v *timeline) refresh() {
 	rev := v.doc.Source.Code.Rev()
-	if rev == v.rev && v.assets == v.ed.AssetRev && (v.source != nil || v.issue != nil) {
+	if rev == v.rev && v.links.current(v.ed) && (v.source != nil || v.issue != nil) {
 		return
 	}
-	v.rev, v.assets = rev, v.ed.AssetRev
+	v.rev = rev
+	v.links.reset(v.ed)
 	v.playing, v.drag = false, nil
 	v.curve = nil
 	v.source, v.program, v.tracks, v.markers = nil, nil, nil, nil
@@ -146,11 +148,7 @@ func (v *timeline) refresh() {
 		return
 	}
 	v.program, v.source = d.Program(), d.Source()
-	var src sequence.Source
-	if v.ed.Loader != nil {
-		src = v.ed.Loader
-	}
-	linked, e := narrative.LinkSequence(v.program, v.doc.Asset, src)
+	linked, e := narrative.LinkSequence(v.program, v.doc.Asset, &v.links)
 	v.linkErr = e
 	if e == nil {
 		v.program = linked

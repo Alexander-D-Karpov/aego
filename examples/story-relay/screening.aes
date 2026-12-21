@@ -1,0 +1,47 @@
+package demo
+
+import (
+    "aego/dialogue"
+    "aego/sequence"
+)
+
+script Screening {
+    @persist var caller int
+    @persist var request int
+    @persist var film int
+    @persist var guest int
+    @persist var barrier int
+
+    func OnDialogueCommand(run int, token int, action string, arg string) {
+        if action != "screen" { return }
+        caller = run
+        request = token
+        if film == 0 {
+            film = sequence.Prepare(dialogue.RequestedSequence(run, token), "relay", "first")
+            sequence.Play(film)
+        }
+    }
+
+    func OnSequence(id int, token int, phase string, target string) {
+        if id != film { return }
+        if phase == "request" && target == "guest" {
+            barrier = token
+            guest = sequence.DialogueRun(id, token)
+            if guest == 0 { guest = sequence.StartDialogue(id, token, 1) }
+            if guest == 0 { sequence.Resolve(id, token, false) }
+        }
+        if phase == "completed" || phase == "cancelled" {
+            dialogue.Resolve(caller, request, phase == "completed")
+            film = 0
+        }
+        if phase == "failed" || phase == "error" { sequence.Stop(id) }
+    }
+
+    func OnDialogue(run int, token int, phase string, point string) {
+        if run != guest || guest == 0 { return }
+        if phase == "end" || phase == "cancelled" || phase == "failed" {
+            sequence.Resolve(film, barrier, dialogue.Result(run) == "ready")
+            guest = 0
+        }
+    }
+}

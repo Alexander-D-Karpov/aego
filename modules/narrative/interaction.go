@@ -47,6 +47,7 @@ func (s *Service) Begin(owner scene.NodeHandle, ref asset.Ref[asset.Dialogue], e
 
 // Prompt snapshots the current presentation. Retain its token with the displayed controls.
 type Prompt struct {
+	Sequence                                            asset.Ref[asset.Sequence]
 	Run, Token                                          int64
 	Player                                              int
 	Node, Phase, Text, Result, Event, Command, Argument string
@@ -61,6 +62,7 @@ func (s *Service) Prompt(owner scene.NodeHandle, run int64) (Prompt, bool) {
 	r := x.run
 	p := Prompt{Run: run, Token: x.token, Player: r.Ticket().Player, Node: r.Node(), Phase: string(r.Phase()), Text: r.Text(), Result: r.Result(), Event: r.Event()}
 	p.Command, p.Argument = r.Command()
+	p.Sequence = asset.NewRef[asset.Sequence](r.Sequence())
 	for i := 0; i < r.Count(); i++ {
 		o, _ := r.Offer(i)
 		p.Offers = append(p.Offers, o)

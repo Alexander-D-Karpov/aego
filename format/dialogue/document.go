@@ -42,6 +42,7 @@ type Graph struct {
 }
 
 type node struct {
+	sequence                                           ids.AssetID
 	expressions                                        []Expression
 	takes                                              []Take
 	captions                                           *captions.Track
@@ -417,7 +418,14 @@ func (c *compiler) node(i int, b *aetext.Node) error {
 		}
 		return c.edge(b, "fallback", &n.next)
 	case "action":
-		allowed = []string{"command", "argument", "next", "failed", "ticks", "timeout"}
+		allowed = []string{"command", "argument", "next", "failed", "ticks", "timeout", "sequence"}
+		if ref, ok := b.Field("sequence"); ok {
+			id, err := ids.ParseAssetID(ref.Str)
+			if err != nil || ref.Kind != aetext.VAsset || id.IsZero() {
+				return fmt.Errorf("expected a sequence asset")
+			}
+			n.sequence = id
+		}
 		if err := c.deadline(n, b); err != nil {
 			return err
 		}

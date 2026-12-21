@@ -11,6 +11,7 @@ import (
 	"aego/engine/i18n"
 	"aego/format/aetext"
 	"aego/format/dialogue"
+	"aego/modules/narrative"
 	"aego/platform/input"
 	"aego/ui/core"
 	"aego/ui/widgets"
@@ -26,6 +27,8 @@ type card struct {
 }
 
 type graphView struct {
+	links          storySources
+	linkErr        error
 	booth          recordingView
 	audio          *audition
 	titles         subtitleEdit
@@ -58,6 +61,10 @@ type graphView struct {
 func (v *graphView) refresh() {
 	rev := v.doc.Source.Code.Rev()
 	if rev == v.rev && (v.parsed != nil || v.issue != nil) {
+		if v.parsed != nil && !v.links.current(v.ed) {
+			v.links.reset(v.ed)
+			v.linkErr = narrative.CheckDialogueLinks(v.graph, v.doc.Asset, &v.links)
+		}
 		return
 	}
 	v.rev = rev
@@ -72,6 +79,8 @@ func (v *graphView) refresh() {
 	}
 	v.parsed = doc.Source()
 	v.graph = doc.Graph()
+	v.links.reset(v.ed)
+	v.linkErr = narrative.CheckDialogueLinks(v.graph, v.doc.Asset, &v.links)
 	v.lines.index(v.parsed)
 	v.preview = nil
 	v.report = nil
@@ -302,7 +311,13 @@ func (v *graphView) paint(ui *core.Context, area mathx.Rect) {
 		if c.folded {
 			kind = "+ " + kind
 		}
-		drawHeading(ui, line, nodeIcons[c.kind], kind, ui.Theme.TextDim)
+		icon := nodeIcons[c.kind]
+		if c.kind == "action" {
+			if _, ok := v.parsed.Blocks[v.index[c.id]].Field("sequence"); ok {
+				icon = "file.sequence"
+			}
+		}
+		drawHeading(ui, line, icon, kind, ui.Theme.TextDim)
 		line.Y += bar.H
 		line.H = 20
 		name := c.title
@@ -446,6 +461,9 @@ func (v *graphView) draw(f *services.Frame, area mathx.Rect) {
 	color := ui.Theme.TextDim
 	if f.Focused && !ui.WantsKeyboard() && !v.runner {
 		text = v.selected + " · " + i18n.Tr("editor.dialogue.keys", "Arrows select · F fit · / find · L lines · Space fold · D duplicate · G frame")
+	}
+	if v.linkErr != nil {
+		text, color = v.linkErr.Error(), ui.Theme.Error
 	}
 	if e := v.doc.WorkingPreview.Error; e != "" {
 		text = e

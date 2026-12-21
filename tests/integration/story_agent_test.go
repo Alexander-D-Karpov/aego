@@ -87,6 +87,28 @@ func TestStoryAgentRevisionAndSave(t *testing.T) {
 		return result.Value.Revision
 	}
 	first := revision()
+	const score = "assets/approach.aesequence"
+	filmID := assetAt(t, ed, score)
+	film, err := ed.OpenAsset(filmID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := `sequence version=1 {
+      duration=70560000 fps=30
+      marker id="radio" {at=0 kind="request" target="incoming" dialogue=asset("` + id.String() + `")}
+    }`
+	if err := film.Binding.ApplySource(film.Source.Code.Rev(), []byte(request)); err != nil {
+		t.Fatal(err)
+	}
+	link := `[{"op":"set","id":"request","field":"sequence","value":"asset(\"` + filmID.String() + `\")"}]`
+	cycle := call("story_patch", map[string]any{"revision": first, "edits": link}, true)
+	if !strings.Contains(cycle, "cyclic wait") || !strings.Contains(cycle, "radio") || revision() != first {
+		t.Fatal("live wait cycle", cycle)
+	}
+	if err = ed.UndoAsset(film); err != nil {
+		t.Fatal(err)
+	}
+	call("story_patch", map[string]any{"revision": first, "edits": link, "dry-run": true}, false)
 	edits := `[
  {"op":"set","field":"variables","value":"[{name=\"online\" scope=\"global\" type=\"bool\" default=false}]"},
  {"op":"remove","id":"later"},

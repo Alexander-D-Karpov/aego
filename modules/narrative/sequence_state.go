@@ -68,6 +68,9 @@ func (sequenceSection) Save(w *engine.World, out *save.Writer) error {
 		b.String("quest", st.Identity.Quest)
 		b.String("attempt", st.Identity.Attempt)
 		b.String("phase", string(st.Phase))
+		if x.dialogueRun != 0 {
+			b.Int("dialogueRun", x.dialogueRun)
+		}
 		b.String("branch", st.Branch)
 		b.Int("cursor", int64(st.Cursor))
 		b.Int("iteration", int64(st.Iteration))
@@ -196,6 +199,9 @@ func (sequenceSection) ValidateSaved(n *aetext.Node) error {
 		if st.Phase != sequence.Playing && (debt != 0 || fault != "" || b.Bool("skip", false) || b.Bool("paused", false) || b.Bool("prepared", false)) {
 			return sequence.ErrState
 		}
+		if ref, ok := b.Value("dialogueRun"); ok && (ref.Kind != aetext.VInt || ref.Int <= 0 || st.Phase != sequence.Waiting) {
+			return sequence.ErrState
+		}
 		ended := st.Phase == sequence.Completed || st.Phase == sequence.Cancelled
 		if ended && b.Bool("stop", false) {
 			return sequence.ErrState
@@ -264,6 +270,12 @@ func (s *Service) readDirector(in *save.Reader, resolve bool, facts sequence.Fac
 			return d, fmt.Errorf("sequence %s run %d: %w", x.asset.String(), x.id, err)
 		}
 		x.fraction = math.Float64frombits(uint64(b.Int("fractionBits", 0)))
+		x.dialogueRun = b.Int("dialogueRun", 0)
+		if x.dialogueRun != 0 {
+			if barrier, ok := x.run.Pending(); !ok || barrier.Dialogue.IsZero() {
+				return d, sequence.ErrState
+			}
+		}
 		x.debt = media.Tick(b.Int("debt", 0))
 		x.skip, x.stop = b.Bool("skip", false), b.Bool("stop", false)
 		x.fault = b.String("error", "")
@@ -381,6 +393,9 @@ func (s *Service) hashDirector(h *rewind.Hasher) {
 		h.Bool(x.prepared)
 		h.String(x.fault)
 		h.I64(x.token)
+		if x.dialogueRun != 0 {
+			h.I64(x.dialogueRun)
+		}
 		if !x.active() {
 			continue
 		}

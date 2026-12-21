@@ -230,7 +230,11 @@ func (s *Session) storyPatch(a Args) (*Output, error) {
 	}
 	after := aetext.Write(root)
 	if ext == storyGraph {
-		if _, err = dialogue.Parse(after, v.Path); err != nil {
+		doc, err := dialogue.Parse(after, v.Path)
+		if err == nil {
+			err = s.checkDialogue(v, doc)
+		}
+		if err != nil {
 			return nil, err
 		}
 	} else {

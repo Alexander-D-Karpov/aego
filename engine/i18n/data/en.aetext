@@ -470,6 +470,12 @@ messages version=1 lang=en {
   msg "api.aego/dialogue.Choose" {
     text="Accepts an offered ID once from its owner and player. An outdated choice returns false."
   }
+  msg "api.aego/dialogue.Completion" {
+    text="Completion is a wait for one conversation. A completed or absent run resumes on the next frame."
+  }
+  msg "api.aego/dialogue.Completion.Done" {
+    text="Reports whether the conversation ended or its owner was removed."
+  }
   msg "api.aego/dialogue.Count" {
     text="Returns how many answers the current choice offers."
   }
@@ -493,6 +499,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/dialogue.Phase" {
     text="Returns line, choice, action, wait, end, failed or cancelled for the current run."
+  }
+  msg "api.aego/dialogue.RequestedSequence" {
+    text="Returns the timeline attached to this action, or an empty reference for another owner or an expired token. Pass it to sequence.Prepare before binding roles."
   }
   msg "api.aego/dialogue.Resolve" {
     text="Acknowledges one OnDialogueCommand. Failure follows the error port."
@@ -538,6 +547,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/dialogue.VoiceLanguage" {
     text="Returns the language of the take started for this line, or an empty string when no recording started."
+  }
+  msg "api.aego/dialogue.Wait" {
+    text="Returns a handle for yield. It completes on any ending, failure, cancellation or removal. Read Phase and Result after resuming."
   }
   msg "api.aego/input.ActiveDevice" {
     text="Returns the device player 0 used last: -1 none, 0 keyboard and mouse, 1 to 4 a gamepad."
@@ -1358,6 +1370,9 @@ messages version=1 lang=en {
   msg "api.aego/sequence.Clip" {
     text="Returns the active clip ID on a track, or an empty string in a gap."
   }
+  msg "api.aego/sequence.DialogueRun" {
+    text="Identifies the conversation already opened by the pending request, including after a save is loaded. Zero means no conversation has started."
+  }
   msg "api.aego/sequence.Marker" {
     text="Returns the current blocking marker ID or an empty string."
   }
@@ -1390,6 +1405,9 @@ messages version=1 lang=en {
   }
   msg "api.aego/sequence.Skip" {
     text="Advances to the end or next decision. Required actions still run and external requests must be confirmed."
+  }
+  msg "api.aego/sequence.StartDialogue" {
+    text="Opens the entry linked to a waiting request for this player once. Returns zero if stale, unavailable or already dispatched. Use sequence.Resolve to report the outcome."
   }
   msg "api.aego/sequence.Stop" {
     text="Cancels playback on the next fixed step. Already committed groups remain in the save."

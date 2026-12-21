@@ -22,6 +22,13 @@ func installScript(m *bind.Module) {
 		}
 		return 0
 	}, bind.Params("run"), bind.Doc("Wait returns a handle for yield. It completes on any ending, failure, cancellation or removal. Read Phase and Result after resuming."))
+	bind.Func2(m, "RequestedSequence", func(c *bind.Ctx, run, token int64) asset.Ref[asset.Sequence] {
+		x := Of(c.World).lookup(c.Node, run)
+		if x == nil || x.token != token {
+			return asset.Ref[asset.Sequence]{}
+		}
+		return asset.NewRef[asset.Sequence](x.run.Sequence())
+	}, bind.Params("run", "token"), bind.Doc("RequestedSequence returns the timeline attached to this action, or an empty reference for another owner or an expired token. Pass it to sequence.Prepare before binding roles."))
 	bind.Func3(m, "Start", func(c *bind.Ctx, graph asset.Ref[asset.Dialogue], entry string, player int64) int64 {
 		if player < 0 || player >= 4 {
 			c.Fail("dialogue: expected player 0 to 3")

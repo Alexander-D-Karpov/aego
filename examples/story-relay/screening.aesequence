@@ -1,0 +1,4 @@
+sequence version=1 {
+  duration=70560000 fps=30
+  marker id="operator" {kind="request" at=0 target="guest" dialogue=asset("15000000000000000000000000000001")}
+}

@@ -8,6 +8,23 @@ import (
 )
 
 func installSequence(m *bind.Module) {
+	bind.Func2(m, "DialogueRun", func(c *bind.Ctx, id, token int64) int64 {
+		x := Of(c.World).showing(c.Node, id)
+		if x != nil && token > 0 && x.token == token {
+			return x.dialogueRun
+		}
+		return 0
+	}, bind.Params("run", "token"), bind.Doc("DialogueRun identifies the conversation already opened by the pending request, including after a save is loaded. Zero means no conversation has started."))
+	bind.Func3(m, "StartDialogue", func(c *bind.Ctx, run, token, player int64) int64 {
+		if player < 0 || player >= 4 {
+			return 0
+		}
+		id, err := Of(c.World).StartRequestedDialogue(c.Node, run, token, int(player))
+		if err != nil {
+			return 0
+		}
+		return id
+	}, bind.Params("run", "token", "player"), bind.Doc("StartDialogue opens the entry linked to a waiting request for this player once. Returns zero if stale, unavailable or already dispatched. Use sequence.Resolve to report the outcome."))
 	bind.Func3(m, "Prepare", func(c *bind.Ctx, timeline asset.Ref[asset.Sequence], quest, attempt string) int64 {
 		id, err := Of(c.World).createSequence(c.Node, timeline.ID, quest, attempt, nil, true)
 		if err != nil {

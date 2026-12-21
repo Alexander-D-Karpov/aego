@@ -205,6 +205,9 @@ func (v *graphView) properties(c *column) {
 		v.variableForm(c)
 		return
 	}
+	if n.Head == "action" {
+		v.sequencePicker(c, n)
+	}
 	if n.Head == "set" || n.Head == "add" {
 		v.writeEditor(c, n)
 	}

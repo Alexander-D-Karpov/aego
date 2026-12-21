@@ -108,3 +108,27 @@ In Play, open Profiler → Story and video. At a question, check which player ow
 For a sequence, check the next wait and the last command group. A receipt means the action was applied. The search covers up to 256 markers in each direction and flags a partial result. Reading the panel never advances playback. If a movie falls behind, compare its decode time, skipped frames and audio drift. In the audio section, check the next music section and the peak level on its bus. During desktop capture, Game recording shows frame readback and JPEG encoding times separately.
 
 In Game View, turn on Overlays and Camera Frames. The camera icon identifies the live output and its virtual camera. The sequence icon names the last contributing shot, including during a blend. These labels stay out of gameplay recordings.
+
+## Wait for a conversation
+
+Add a **request** marker. In the dialogue list choose a graph, then set **Target** to the entry’s stable ID. Renaming the entry’s display name leaves the link intact. The marker carries a dialogue icon. Keep the default **No linked wait** for an unrelated external request.
+
+In `examples/story-relay/screening.aes`, player 0 starts the film. Its marker opens the graph at `guest` for player 1. The film stays at that marker until the guest finishes. A player who is already speaking cannot accept a second conversation. Loading a save renews the marker token. Read `sequence.DialogueRun` before starting the conversation to recover an existing run.
+
+```aes check
+package demo
+
+import "aego/sequence"
+
+script Request {
+    var guest int
+    func OnSequence(id int, token int, phase string, target string) {
+        if phase != "request" || target != "guest" { return }
+        guest = sequence.DialogueRun(id, token)
+        if guest == 0 { guest = sequence.StartDialogue(id, token, 1) }
+        if guest == 0 { sequence.Resolve(id, token, false) }
+    }
+}
+```
+
+Use the named ending to call `sequence.Resolve` after the conversation. A failed request allows Retry. Stop cancels a linked child still waiting for a reply. Changing the example’s target to `main` would make the conversation wait on its own film. The editor and project checker identify the marker and action in that cycle. Break the cycle by choosing a different entry. A chain can visit up to eight blocking timelines.

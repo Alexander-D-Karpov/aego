@@ -82,3 +82,15 @@ func (p *Program) visitAssets(id ids.AssetID, src Source, check func(string, ids
 	_, err := visit(p, id, 1)
 	return err
 }
+
+// DialogueCalls visits blocking dialogue requests in playback order, including the visible parts of nested clips.
+func (p *Program) DialogueCalls(visit func(marker string, graph ids.AssetID, entry string) error) error {
+	for _, m := range p.events() {
+		if !m.Dialogue.IsZero() {
+			if err := visit(m.ID, m.Dialogue, m.Target); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}

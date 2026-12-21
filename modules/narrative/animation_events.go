@@ -17,10 +17,18 @@ type sequenceSource struct{ sequence.Source }
 
 // LinkSequence shares the prepared event source across editor, validation and runtime.
 func LinkSequence(p *sequence.Program, id ids.AssetID, src sequence.Source) (*sequence.Program, error) {
-	if src == nil {
-		return p.Link(id, nil)
+	var wrapped sequence.Source
+	if src != nil {
+		wrapped = sequenceSource{src}
 	}
-	return p.Link(id, sequenceSource{src})
+	linked, err := p.Link(id, wrapped)
+	if err != nil {
+		return nil, err
+	}
+	if err = (&storyLinks{source: src, filmID: id, film: linked}).check(); err != nil {
+		return nil, err
+	}
+	return linked, nil
 }
 
 func (s sequenceSource) Animation(id ids.AssetID, budget int) (sequence.Animation, error) {

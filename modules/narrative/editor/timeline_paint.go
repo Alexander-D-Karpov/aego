@@ -122,7 +122,12 @@ func (v *timeline) drawRuler(ui *core.Context, r mathx.Rect) int {
 		if j-i > 1 {
 			label = fmt.Sprintf("×%d %s", j-i, label)
 		}
-		ui.TextIn(mathx.Rect{X: x + 5, Y: r.Y + h, W: width - 5, H: h}, widgets.Elide(ui, label, width-8), ui.Theme.Text, core.AlignLeft)
+		cell := mathx.Rect{X: x + 5, Y: r.Y + h, W: width - 5, H: h}
+		if _, ok := n.Field("dialogue"); ok && j == i+1 {
+			drawHeading(ui, cell, "file.dialogue", label, ui.Theme.Text)
+		} else {
+			ui.TextIn(cell, widgets.Elide(ui, label, width-8), ui.Theme.Text, core.AlignLeft)
+		}
 	}
 	return hit
 }

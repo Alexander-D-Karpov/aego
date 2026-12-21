@@ -108,6 +108,15 @@ messages version=1 lang=ru {
   msg "editor.dialogue.invalid_template" {
     text="Выберите шаблон диалога."
   }
+  msg "editor.dialogue.no_wait" {
+    text="Без связи"
+  }
+  msg "editor.dialogue.wait_sequence" {
+    text="Дождаться катсцены"
+  }
+  msg "editor.sequence.wait_dialogue" {
+    text="Запрос диалога · цель задаёт ID входа"
+  }
   msg "editor.dialogue.no_link" {
     text="Не связывать"
   }

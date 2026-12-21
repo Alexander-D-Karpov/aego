@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 
+	"aego/core/ids"
 	media "aego/core/mediatime"
 	"aego/format/aetext"
 )
@@ -73,6 +74,7 @@ type Ticket struct {
 }
 
 type Barrier struct {
+	Dialogue         ids.AssetID
 	Ticket           Ticket
 	ID, Kind, Target string
 	Value            aetext.Value
@@ -344,7 +346,7 @@ func (r *Run) Pending() (Barrier, bool) {
 		return Barrier{}, false
 	}
 	m := r.p.events()[r.state.Next]
-	return Barrier{Ticket: Ticket{Key: r.key("barrier", m.ID), Generation: r.generation, Try: r.state.Tries}, ID: m.ID, Kind: m.Kind, Target: m.Target, Value: m.Value, Choices: slices.Clone(m.Choices)}, true
+	return Barrier{Dialogue: m.Dialogue, Ticket: Ticket{Key: r.key("barrier", m.ID), Generation: r.generation, Try: r.state.Tries}, ID: m.ID, Kind: m.Kind, Target: m.Target, Value: m.Value, Choices: slices.Clone(m.Choices)}, true
 }
 
 func (r *Run) Choose(t Ticket, answer string) error {

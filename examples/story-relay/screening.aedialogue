@@ -1,0 +1,11 @@
+dialogue version=1 {
+  entry id="main" {name="start" next={id="intro" to="show"}}
+  action id="show" {command="screen" sequence=asset("15e10000000000000000000000000002")
+    next={id="arrive" to="online"} failed={id="off" to="offline"}}
+  end id="online" {result="connected"}
+  end id="offline" {result="offline"}
+
+  entry id="guest" {name="confirm" next={id="check" to="listen"}}
+  line id="listen" {text="relay.ready" next={id="answer" to="done"}}
+  end id="done" {result="ready"}
+}
