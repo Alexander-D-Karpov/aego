@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
 	"syscall/js"
 	"time"
 
@@ -33,20 +32,16 @@ func fromPage(v js.Value) ([]byte, error) {
 	if err := json.Unmarshal([]byte(v.Get("request").String()), &r); err != nil {
 		return nil, err
 	}
-	copyBytes := func(v js.Value) []byte {
-		data := make([]byte, v.Get("byteLength").Int())
-		js.CopyBytesToGo(data, v)
-		return data
+	data := v
+	if v.Get("paged").Truthy() {
+		data = js.Global().Get("aegoData")
 	}
-	b := &player.Bundle{Manifest: copyBytes(v.Get("manifest")), Files: map[string][]byte{}}
-	files := v.Get("files")
-	keys := js.Global().Get("Object").Call("keys", files)
-	for i := 0; i < keys.Length(); i++ {
-		k := keys.Index(i).String()
-		b.Files[k] = copyBytes(files.Get(k))
+	b, err := player.TakeWebBundle(data)
+	if err != nil {
+		return nil, err
 	}
-	if len(b.Files) == 0 {
-		return nil, fmt.Errorf("missing project data")
+	if v.Get("paged").Truthy() {
+		return pagedMovie(b, v.Get("partial").Bool())
 	}
 	return play(player.Config{Bundle: b}, r)
 }

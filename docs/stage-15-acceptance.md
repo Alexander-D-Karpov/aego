@@ -30,6 +30,12 @@ Run `bash tools/mediaprobe/check.sh` on Linux with FFmpeg, ffprobe, SDL, OpenGL,
 
 Запустите `bash tools/mediaprobe/check.sh` в Linux с FFmpeg, ffprobe, SDL, OpenGL, Go и подготовленными браузерами. Сохраните каталог, напечатанный при старте. Скрипт создаёт независимый секундный ролик 160 × 90 с частотой 30 кадров в секунду. Он проверяет число кадров и положение импульса на стереосэмпле 4800 при частоте 48 кГц. Сравните файлы native и браузеров побайтно. Сохраните отдельные результаты WebCodecs и MediaRecorder для каждого браузера. Короткий ролик проверяет обмен файлами. Длинная запись, задержка оборудования и воспроизведение внутри экспортированных уровней требуют отдельных прогонов.
 
+### H08. Seeking in a package / Перемотка видео из пакета
+
+Run `python3 -B tools/ci/story_acceptance.py pages --cli .cache/bin/aego` after creating the plan. The check replaces the English take in a temporary copy of Last Signal, exports it for the web and runs a test player through the exported loader. Chromium and Firefox open the 2,400-frame index on both WebGL2 and Canvas 2D. Nine seeks compare the visible frame number and the corresponding mono PCM impulse. The HTTP 206 server observes a cancelled transfer and breaks the next one. The HTTP 200 server truncates the first download. After reloading, all seeks use the single complete response.
+
+После создания плана запустите `python3 -B tools/ci/story_acceptance.py pages --cli .cache/bin/aego`. Проверка заменяет английский ролик во временной копии «Последнего сигнала» и запускает тестовый плеер через загрузчик веб-сборки. В Chromium и Firefox с WebGL2 и Canvas 2D скрипт сверяет номер кадра с импульсом звука в девяти позициях десятиминутного ролика. При HTTP 206 сервер фиксирует отмену первого запроса страницы и обрывает второй. При HTTP 200 сервер обрывает первую загрузку. После перезапуска плеер использует один полный ответ для всех перемоток.
+
 ### I02 / I09. Counter and stereo timing / Счётчик и синхронизация стереозвука
 
 After exporting both players with the E10 commands, use the same report directory. Each run opens the prepared game and records a separate test source for ten seconds. The player decodes the resulting Matroska file and reads twelve pictures back from its texture in nonsequential order. FFmpeg and ffprobe independently check all 300 frames, the moving bar, orientation, packet times, and 480,000 stereo pairs at 48 kHz. The flashes at 1, 5 and 9 seconds must line up with pulses on both channels. This measures file timing. Audio device latency needs a separate measurement.

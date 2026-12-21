@@ -122,6 +122,37 @@ class StoryValidation(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "mixed recording"):
             gate.movie_evidence(row, self.revision, self.folder, files, "different")
 
+    def page_fixture(self, row):
+        status = int(row["variant"].split("-")[1])
+        frames = [600,600,2399,0,1200,1800,2000,600,600]
+        if status == 200:
+            requests = [dict(phase=phase, status=status, at=0, length=10000) for phase in ("disconnect","boot")]
+        else:
+            requests = [dict(phase=phase, status=status, at=i*100, length=80) for i,phase in enumerate(
+                "boot cancel broken seek-0 seek-2 seek-3 seek-4 seek-5 seek-6 seek-7".split())]
+            requests[1]["aborted"] = True
+            for i in (1,2,-1):
+                requests[i]["at"] = requests[3]["at"]
+        return dict(status=status, archive=10000, requests=requests, Go="go1.test", Frames=2400,
+                    Seeks=frames, Audio=[2000+n for n in frames], DurationNS=600_000_000_000, Bytes=16000000,
+                    Cancelled=status == 206, OS="js", Arch="wasm", Instances=5, Draws=2, version="fixture",
+                    browser=row["platform"], renderer=row["renderer"],
+                    Renderer="Canvas 2D" if row["renderer"]=="canvas2d" else "GL")
+
+    def test_page_reuse_disconnect_and_sync(self):
+        for status in (206,200):
+            row = self.rows[f"S15-H08/http-{status}-seek-disconnect/firefox/canvas2d"]
+            ok = self.page_fixture(row)
+            gate.page_summary(row, ok)
+            for field, bad in (("Audio", [2000]*9), ("Frames", 100), ("Cancelled", status != 206),
+                               ("requests", ok["requests"][1:]), ("requests", ok["requests"]*2)):
+                with self.subTest(field=field,status=status), self.assertRaises(ValueError):
+                    gate.page_summary(row, {**ok, field: bad})
+            if status == 206:
+                ok["requests"][1]["aborted"] = False
+                with self.assertRaises(ValueError):
+                    gate.page_summary(row, ok)
+
     def protocol(self, row, **changes):
         name = gate.key(row)
         actual = dict(status="PASS", executed=True, observed="verified fixture",
@@ -144,6 +175,17 @@ class StoryValidation(unittest.TestCase):
         files = [gate.evidence(self.folder, payload)]
         if row["variant"] in ("movie-roundtrip", "ten-second-impulse"):
             actual, files = self.clock_files(row, cmd)
+        if row["id"] == "S15-H08" and row["platform"] in gate.BROWSERS:
+            metrics = self.page_fixture(row)
+            actual = gate.page_summary(row, metrics)
+            file = self.folder / (name.replace("/", "_") + "-page.json")
+            manifest = file.with_suffix(".player.json")
+            gate.save(file, metrics)
+            data = gate.evidence(self.folder, file)
+            gate.save(manifest, dict(revision=self.revision, outputs={file.stem: data}, command=cmd,
+                                     runner=gate.digest(gate.ROOT / "tools/websmoke/story-pages.mjs"),
+                                     generator=gate.digest(gate.ROOT / "tools/mediaprobe/long/main.go")))
+            files = [data, gate.evidence(self.folder, manifest)]
         actual.update(changes)
         output = self.folder / (name.replace("/", "_") + ".json")
         proof = dict(**self.revision, key=name, actual=actual, command_or_protocol=cmd, artifacts=files)

@@ -47,7 +47,7 @@ func Main(mods ...sdk.Module) {
 	if memprof {
 		runtime.MemProfileRate = 1
 	}
-	b, err := takeBundle(g.Get(dataGlobal))
+	b, err := TakeWebBundle(g.Get(dataGlobal))
 	g.Set(dataGlobal, js.Undefined())
 	if err != nil {
 		fail(err.Error())
@@ -186,7 +186,8 @@ func (r webArchiveReader) ReadAtContext(ctx context.Context, dst []byte, at int6
 	return len(dst), nil
 }
 
-func takeBundle(v js.Value) (*Bundle, error) {
+// TakeWebBundle copies the loader manifest and retains the archive reader for streaming.
+func TakeWebBundle(v js.Value) (*Bundle, error) {
 	if v.Type() != js.TypeObject {
 		return nil, errors.New("the page did not load the game data")
 	}

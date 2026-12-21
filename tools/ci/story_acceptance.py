@@ -466,6 +466,104 @@ def finish_movies(rows, folder, directory, revision, command, binary, source):
                    evidence=[evidence(folder, proof), *artifacts])
 
 
+def page_summary(row, result):
+    check_renderer(row, result)
+    status = int(row["variant"].split("-")[1])
+    frames = [600, 600, 2399, 0, 1200, 1800, 2000, 600, 600]
+    expected = dict(status=status, Cancelled=status == 206, Frames=2400, DurationNS=600_000_000_000,
+                    Seeks=frames, Audio=[2000 + n for n in frames])
+    if any(not exact(result.get(k), v) for k, v in expected.items()):
+        raise ValueError("incorrect seek, audio or cancellation")
+    size, requests = result["archive"], result["requests"]
+    if (not (4 << 20) < result["Bytes"] <= (256 << 20) or not 0 < size <= 2**32
+            or not result["Go"].startswith("go1.") or not requests):
+        raise ValueError("invalid movie or archive")
+    for r in requests:
+        if r["status"] != status or not (0 <= r["at"] < r["at"] + r["length"] <= size):
+            raise ValueError("invalid archive request")
+    if status == 200:
+        if ([r["phase"] for r in requests] != ["disconnect", "boot"]
+                or any(r["at"] or r["length"] != size for r in requests)):
+            raise ValueError("repeated full download or missing broken transfer")
+        observed = "Rejected truncated startup and retried. All nine seeks used the retained archive."
+    else:
+        pages = [r for r in requests if r["phase"] != "boot"]
+        if (not any(r["phase"] == "boot" for r in requests)
+                or [r["phase"] for r in pages] != ["cancel", "broken", "seek-0", "seek-2", "seek-3",
+                                                   "seek-4", "seek-5", "seek-6", "seek-7"]
+                or pages[0].get("aborted") is not True or any(r["length"] >= size for r in requests)
+                or len({(pages[i]["at"], pages[i]["length"]) for i in (0, 1, 2, -1)}) != 1
+                or len({r["at"] for r in pages[2:8]}) != 6
+                or sum(r["length"] for r in pages) >= size):
+            raise ValueError("missing cancellation, transfer failure, page reuse or eviction")
+        observed = "Closed the first transfer, lost the second and recovered. Six distinct pages, two warm seeks and one refetch."
+    return dict(executed=True, status="PASS", renderer=row["renderer"], backend=result["Renderer"],
+                environment="js/wasm", browser_version=result["version"], versions=result["Go"],
+                observed=observed, container="Matroska", profile="MJPEG, PCM16 mono 8 kHz",
+                dimensions="160x90", time_base="1/1000000000", playback=result,
+                measurements=f"HTTP {status}, {len(requests)} requests, {size} archive bytes, 2400 frames, 600 s")
+
+
+def page_evidence(row, revision, folder, logs, cmd):
+    if len(logs) != 2:
+        raise ValueError("missing page requests or player")
+    metrics, manifest = [folder / item["path"] for item in logs]
+    run = load_json(manifest)
+    if (run["command"] != cmd or not exact(run["revision"], revision)
+            or not exact(run["outputs"].get(metrics.stem), logs[0])
+            or run["runner"] != digest(ROOT / "tools/websmoke/story-pages.mjs")
+            or run["generator"] != digest(ROOT / "tools/mediaprobe/long/main.go")):
+        raise ValueError("mixed archive tests")
+    return page_summary(row, load_json(metrics))
+
+
+def run_pages(rows, revision, folder, cli):
+    """Use a fresh export with a long replacement take. Keep the example unmodified."""
+    import tempfile
+    directory = folder / f"pages-{time.time_ns()}"
+    output = directory / "output"
+    output.mkdir(parents=True)
+    runner = ROOT / "tools/websmoke/story-pages.mjs"
+    generator = ROOT / "tools/mediaprobe/long/main.go"
+    selected = [r for r in rows if r["id"] == "S15-H08" and r["platform"] in BROWSERS]
+    commands = []
+
+    def execute(*args, **env):
+        commands.append(shlex.join([f"{name}={value}" for name, value in env.items()] + list(map(str, args))))
+        subprocess.run(args, cwd=ROOT, check=True, env={**os.environ, **env})
+
+    with tempfile.TemporaryDirectory(dir=directory) as tmp:
+        project = Path(tmp) / "last-signal"
+        package, wasm = Path(tmp) / "release", Path(tmp) / "probe.wasm"
+        shutil.copytree(ROOT / "examples/last-signal", project, ignore=shutil.ignore_patterns(".aego"))
+        movie = Path(tmp) / "long.mkv"
+        execute("go", "run", "./tools/mediaprobe/long", movie)
+        movie = movie.replace(project / "assets/archive.en.mkv")
+        execute(cli.resolve(), "export", project, "--target", "web", "--engine", ROOT, "--release", "--out", package)
+        source = exported_files(package, "web")
+        execute("go", "build", "-tags=aego_runtime", "-ldflags=-s -w", "-trimpath", "-o", wasm,
+                "./tools/storyreplay", GOOS="js", GOARCH="wasm")
+        execute("node", runner, package, wasm, output)
+        if not exact(exported_files(package, "web"), source) or identity() != revision:
+            raise ValueError("changed archive test inputs")
+        command = " && ".join(commands)
+        manifest = directory / "player.json"
+        outputs = {p.stem: evidence(folder, p) for p in output.glob("*.json")}
+        if len(outputs) != len(selected):
+            raise ValueError("incomplete browser archive run")
+        save(manifest, dict(revision=revision, runner=digest(runner), generator=digest(generator),
+                            binary=digest(wasm), movie=digest(movie), inputs=source,
+                            command=command, outputs=outputs))
+    for row in selected:
+        tag = "-".join([row["platform"], row["renderer"], row["variant"]])
+        artifacts = [outputs[tag], evidence(folder, manifest)]
+        actual = page_evidence(row, revision, folder, artifacts, command)
+        proof = directory / (tag + ".json")
+        save(proof, dict(**revision, key=key(row), command_or_protocol=command, actual=actual, artifacts=artifacts))
+        row.update(status="PASS", command_or_protocol=command, actual=actual,
+                   evidence=[evidence(folder, proof), *artifacts])
+
+
 def validate(rows, revision, folder):
     planned = plan(revision)
     files, go, seen = {}, {}, set()
@@ -546,6 +644,9 @@ def validate(rows, revision, folder):
             if any((folder / item["path"]).resolve() == first.resolve() for item in logs[1:]):
                 raise ValueError(f"{name} protocol cannot be its own evidence")
             check_protocol(row, actual)
+            if row["id"] == "S15-H08" and row["platform"] in BROWSERS:
+                if not exact(actual, page_evidence(row, revision, folder, logs[1:], cmd)):
+                    raise ValueError(f"{name} archive measurements differ")
             if row["variant"] in ("movie-roundtrip", "ten-second-impulse"):
                 verified = movie_evidence(row, revision, folder, logs[1:], cmd)
                 if not exact(actual, verified):
@@ -770,7 +871,7 @@ def run_replay(rows, revision, folder, target, export, mode):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "export"])
+    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "pages", "export"])
     parser.add_argument("--dir", type=Path)
     parser.add_argument("--mode", choices=sorted(TAGS))
     parser.add_argument("--proof", type=Path, action="append")
@@ -813,6 +914,8 @@ def main():
                                                files=exported_files(root, args.target)))
         else:
             run_replay(rows, revision, folder, args.target, root, args.action)
+    if args.action == "pages":
+        run_pages(rows, revision, folder, args.cli)
     if args.action == "record":
         if not args.proof:
             parser.error("record needs --proof")
