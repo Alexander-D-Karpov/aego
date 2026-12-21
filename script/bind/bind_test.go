@@ -1,6 +1,7 @@
 package bind
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 
@@ -32,6 +33,36 @@ func roundTrip[T comparable](t *testing.T, r *Registry, v T, want abi.TypeRef) {
 	c.put(m, w, v)
 	if got := c.get(m, w); got != v {
 		t.Fatalf("%T: %v -> %v", v, v, got)
+	}
+}
+
+func TestRepeatedHostLabels(t *testing.T) {
+	type caption string
+	r := New()
+	typed, err := codecOf[string](r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dynamic, err := scalarDyn(r, reflect.TypeFor[caption]())
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := vm.New(vm.Options{})
+	words := make([]vm.Value, 1)
+	for range 720 {
+		for _, label := range []string{"ru", "Space", "E", "Разговор", ""} {
+			typed.put(m, words, label)
+			if got := typed.get(m, words); got != label {
+				t.Fatalf("typed %q, want %q", got, label)
+			}
+			dynamic.put(m, words, reflect.ValueOf(caption(label)))
+			if got := dynamic.get(m, words).Interface().(caption); string(got) != label {
+				t.Fatalf("dynamic %q, want %q", got, label)
+			}
+		}
+	}
+	if objects := m.Stats().HeapObjects; objects != 4 {
+		t.Fatalf("unchanged language, glyphs and caption retained %d VM objects", objects)
 	}
 }
 

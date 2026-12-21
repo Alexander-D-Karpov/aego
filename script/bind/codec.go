@@ -168,7 +168,7 @@ func codecOf[T any](r *Registry) (codec[T], error) {
 			s, _ := m.Str(w[0])
 			return cast[T](s)
 		}
-		c.put = func(m *vm.Machine, w []vm.Value, v T) { w[0] = m.NewString(cast[string](v)) }
+		c.put = func(m *vm.Machine, w []vm.Value, v T) { w[0] = m.HostString(cast[string](v)) }
 	} else {
 		ref, fields, slots, err := r.valueLayout(rt)
 		if err != nil {

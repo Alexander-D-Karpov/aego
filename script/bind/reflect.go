@@ -97,7 +97,7 @@ func scalarDyn(r *Registry, rt reflect.Type) (dyn, error) {
 			s, _ := m.Str(w[0])
 			return reflect.ValueOf(s).Convert(rt)
 		}
-		d.put = func(m *vm.Machine, w []vm.Value, v reflect.Value) { w[0] = m.NewString(v.String()) }
+		d.put = func(m *vm.Machine, w []vm.Value, v reflect.Value) { w[0] = m.HostString(v.String()) }
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
 		ref, err := intRef(r, rt)
 		if err != nil {
