@@ -66,7 +66,7 @@ func Preview(g *dialogue.Graph, current, returned []Row, files []File) (*Plan, e
 			row.Status = "unknown"
 		case counts[identity{r.LineID, r.Locale, r.Take}] != 1 || len(candidates) > 1 || references[name] != 1:
 			row.Status = "ambiguous"
-		case old.State != locales.Ready || old.Revision == 0 || old.Text == "" || r.Source != old.Source || r.Revision != old.Revision || r.Text != old.Text || r.Role != old.Role:
+		case old.State != locales.Ready || old.Revision == 0 || old.Text == "" || r.Source != old.Source || r.Revision != old.Revision || r.Text != old.Text || r.Role != old.Role || r.Emotion != old.Emotion || r.Notes != old.Notes:
 			row.Status = "stale"
 		case len(candidates) == 0:
 			row.Status = "missing"
