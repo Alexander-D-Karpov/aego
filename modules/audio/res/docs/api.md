@@ -182,3 +182,23 @@ script Jumper {
     }
 }
 ```
+
+---
+id: aego/data.MusicScore.SectionCount
+---
+Number of named music sections in the score.
+
+---
+id: aego/data.MusicScore.StemCount
+---
+Number of synchronized layers defined by the score.
+
+---
+id: aego/data.MusicScore.MarkerCount
+---
+Number of named cue points available for musical transitions.
+
+---
+id: aego/data.MusicScore.TransitionCount
+---
+Number of rules for switching between music sections.

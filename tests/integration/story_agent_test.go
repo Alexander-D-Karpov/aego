@@ -235,6 +235,19 @@ func TestStoryEditingOnDisk(t *testing.T) {
 		t.Helper()
 		return run("patch", agent.Args{"file": file, "revision": rev, "edits": edits, "dry-run": dry}, fail)
 	}
+	const shift = `[{"op":"move","id":"gate","delta":"-17640000"}]`
+	patch(start.Revision, shift, true, false)
+	patch(start.Revision, `[{"op":"move","id":"release","delta":"282240000"}]`, false, true)
+	patch(start.Revision, `[{"op":"move","id":"release","delta":"9223372036854775807"}]`, false, true)
+	if get().Revision != start.Revision {
+		t.Fatal("failed shift changed the source")
+	}
+	shifted := patch(start.Revision, shift, false, false)
+	if strings.Count(get().Source, "at=123480000") != 2 {
+		t.Fatal("partial marker group shift")
+	}
+	patch(shifted.Revision, `[{"op":"move","id":"release","delta":"17640000"}]`, false, false)
+	start = get()
 	const edits = `[{"op":"split","id":"Station","at":"70560000","newId":"arrival"},{"op":"move","id":"Smile","delta":"1"},{"op":"remove","id":"issue"}]`
 	patch(start.Revision, edits, true, false)
 	if start.Revision != get().Revision {

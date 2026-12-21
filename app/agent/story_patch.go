@@ -1,10 +1,12 @@
 package agent
 
 import (
+	"bytes"
 	"fmt"
 	"regexp"
 	"slices"
 
+	media "aego/core/mediatime"
 	"aego/format/aetext"
 	"aego/format/dialogue"
 	"aego/format/sequence"
@@ -135,6 +137,26 @@ func (e storyEdit) apply(root *aetext.Node) (mutate.Change, error) {
 		val, _ = n.Field(change.Path)
 		change.After = aetext.FormatValue(val)
 	case "move", "split":
+		if e.Op == "move" && root.Head == "sequence" && parent == root && n.Head == "marker" {
+			d, err := storyTick(e.Delta)
+			if err != nil {
+				return change, err
+			}
+			at, _ := n.Field("at")
+			next, err := media.Tick(at.Int).Add(d)
+			if err != nil {
+				return change, err
+			}
+			var before, after bytes.Buffer
+			for _, m := range sequence.MarkerGroup(root, n) {
+				before.Write(aetext.Write(m))
+				m.SetField("at", aetext.Int(int64(next)))
+				after.Write(aetext.Write(m))
+			}
+			change.Path = "at"
+			change.Before, change.After = before.String(), after.String()
+			break
+		}
 		if root.Head != "sequence" || n.Head != "clip" || parent == nil || parent.Head != "track" {
 			return change, fmt.Errorf("expected a sequence clip")
 		}

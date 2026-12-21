@@ -129,7 +129,9 @@ While the listener is inside the [Area](ref:audio.AudioZone2D.Area) of an [Audio
 - Zones act on the world layer of the mixer, under the player's settings and the session, and end with the world.
 - A zone changes the whole bus, not one source: use it for muffling music indoors or quieting ambience near a menu.
 
-**Room and listener.** In Try it set [Room](ref:audio.AudioZone2D.Room) to `hall`, [Send](ref:audio.AudioZone2D.Send) to 0.75 and [Edge Width](ref:audio.AudioZone2D.EdgeWidth) to 1. Walk out of the purple area. The send returns to its project level across the last local unit. The other prepared returns are `small` and `tunnel`. In your own project, use the ID of a return with reverb fed by the selected Bus. Keep the UI bus dry by leaving it out of the sends.
+## Room and listener
+
+In Try it set [Room](ref:audio.AudioZone2D.Room) to `hall`, [Send](ref:audio.AudioZone2D.Send) to 0.75 and [Edge Width](ref:audio.AudioZone2D.EdgeWidth) to 1. Walk out of the purple area. The send returns to its project level across the last local unit. The other prepared returns are `small` and `tunnel`. In your own project, use the ID of a return with reverb fed by the selected Bus. Keep the UI bus dry by leaving it out of the sends.
 
 - At distance `d` from the nearest inside edge, the weight is `t²(3 − 2t)` with `t = min(1, d / Edge Width)`. Width 0 keeps the full rectangle. The weight blends the world gain from 1 to Gain and the send from its project level to Send. The Scene View draws the inner edge, a weight bar and an orange outline when several zones compete.
 - [Enter Time](ref:audio.AudioZone2D.EnterTime) and [Exit Time](ref:audio.AudioZone2D.ExitTime) set separate ramps in seconds. Zero uses Fade Time. A new winner sets the entry time. Leaving the last zone uses its exit time.
@@ -173,7 +175,7 @@ Choose **Custom** to start with the selected room and edit its six parameters. P
 
 The send taps the signal before or after automation. Both positions respect user mute. Dry sends make a parallel copy. Small room, Hall and Tunnel feed separate reverberators. Muting the source or its parent also silences the return from that source.
 
-Voice lowers Music while dialogue is audible. Attack sets how quickly Music drops, Hold keeps the lower gain briefly across pauses and Release restores it. Times are in seconds. When voices overlap, stopping just one leaves the other active. Muted dialogue and subtitles alone do not keep music down. Disable **Automatic ducking** in the audio settings to opt out.
+Voice lowers Music while dialogue is audible. Attack sets how quickly Music drops, Hold keeps the lower gain briefly across pauses and Release restores it. Times are in seconds. When voices overlap, stopping one leaves the other active. Muted dialogue and subtitles alone do not keep music down. Disable **Automatic ducking** in the audio settings to opt out.
 
 `audio.enabled` turns all sound off without closing the output. Changing `audio.bufferSize` or `audio.sampleRate` reopens the device.
 

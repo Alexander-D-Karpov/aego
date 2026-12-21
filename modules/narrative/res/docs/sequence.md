@@ -37,7 +37,9 @@ script Airlock {
 
 A node owns one active run. Up to four owners can play at once. Bind every required role before Play. Times are integer ticks at 70,560,000 per second. A clip includes its start and excludes its end. Read Clip and Value to display the current pose without triggering events.
 
-**Saving and retrying.** Persist the run ID. The current request receives a fresh token after loading, so an old button cannot answer it. For an external request, record RequestKey at the destination and call Resolve only after activation. On failure, pass false and use Retry with the new token. Keep the quest and attempt IDs unchanged when retrying a reward. A different timeline revision requires migration of the save.
+### Saving and retrying
+
+Persist the run ID. The current request receives a fresh token after loading, so an old button cannot answer it. For an external request, record RequestKey at the destination and call Resolve only after activation. On failure, pass false and use Retry with the new token. Keep the quest and attempt IDs unchanged when retrying a reward. A different timeline revision requires migration of the save.
 
 Skip runs required groups in authored order. Stop cancels playback and keeps committed facts. Pause holds this timeline while other actors continue to play.
 
@@ -95,7 +97,7 @@ Choose MKV for a movie or PNG for a folder with numbered pictures, `frames.csv` 
 
 Enable recording in the project window settings before export. Files contain the final game image including its visible UI. Native movies use MJPEG and optional stereo PCM. Live capture takes the final game mix after volume and mute. Missing audio blocks become silence. A full queue drops late pictures and keeps the audio clock running. Use range export when every frame matters.
 
-On desktop, start the exported executable with `--record airlock.mkv --record-seconds 10 --record-fps 30`. Add `--record-no-audio` for video only. Use a new name ending in `.png` for a still. Existing files are protected. Add `--quit-after-record` to exit and print statistics once the file is closed. A native Go host can call `Player.StartCapture`, `CaptureStatus`, `PauseCapture`, `StopCapture` and `CancelCapture` on the game thread. Wait for `Done` and check `Err` before using a file.
+On desktop, start the exported executable with `--record airlock.mkv --record-seconds 10 --record-fps 30`. Add `--record-no-audio` for video only. Use a new name ending in `.png` for a still. Existing files are protected. Add `--quit-after-record` to exit and print statistics once the file is closed. A native Go host can call `StartCapture`, `CaptureStatus`, `PauseCapture`, `StopCapture` and `CancelCapture` on the game thread. Wait for `Done` and check `Err` before using a file.
 
 In a browser, enable game audio first or clear **Sound**. Open the recording panel, select **Record**, then **Finish** and **Save WEBM**. The browser must support recording WebM. PNG remains available on browsers without an encoder. Start `aegoRecording.start({width:1280,height:720,fps:30,seconds:10,audio:true})` or `aegoRecording.snapshot()` from a user gesture. The same object exposes `status()`, `pause()`, `resume()`, `stop()` and `cancel()`. Hiding the tab pauses recording. A manual pause stays in effect when you return. The recorder limits each clip to 180 seconds and 96 MiB. Download the result before leaving the page or finishing another recording. The browser can omit pictures beyond the missed submissions counted by the player.
 

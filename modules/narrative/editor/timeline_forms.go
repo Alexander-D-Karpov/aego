@@ -524,7 +524,11 @@ func (v *timeline) markerDialog(id string) {
 		}
 	}
 	q.add("ID", attr(n))
-	q.add(i18n.Tr("editor.sequence.cursor", "Cursor"), tickOf(n, "at"))
+	timeLabel := i18n.Tr("editor.sequence.cursor", "Cursor")
+	if len(sequence.MarkerGroup(v.source, n)) > 1 {
+		timeLabel = i18n.Tr("editor.sequence.group_time", "Time for the whole group")
+	}
+	q.add(timeLabel, tickOf(n, "at"))
 	q.add(i18n.Tr("editor.sequence.order", "Order"), tickOf(n, "order"))
 	q.add(i18n.Tr("editor.sequence.type", "Type"), stringValue(n, "kind"), "signal", "set", "add", "request", "choice")
 	q.add(i18n.Tr("editor.sequence.target", "Target"), stringValue(n, "target"))
@@ -537,12 +541,19 @@ func (v *timeline) markerDialog(id string) {
 	q.add(i18n.Tr("editor.sequence.payload", "Value or choices"), val)
 	q.add(i18n.Tr("editor.sequence.group", "Group"), stringValue(n, "group"))
 	q.add(i18n.Tr("editor.sequence.scope", "Scope"), stringValue(n, "scope"), "", "run", "attempt", "iteration", "world")
+	q.add(i18n.Tr("editor.sequence.branch", "Branch"), stringValue(n, "branch"))
+	q.add(i18n.Tr("editor.sequence.fact", "Required fact"), stringValue(n, "when"))
+	equals := ""
+	if value, ok := n.Field("equals"); ok {
+		equals = aetext.FormatValue(value)
+	}
+	q.add(i18n.Tr("editor.sequence.equals", "Equals"), equals)
 	remove := i18n.Tr("editor.sequence.remove", "Remove")
 	if id != "" {
 		q.add(i18n.Tr("editor.sequence.marker", "Marker at cursor"), "OK", "OK", remove)
 	}
 	v.prompt(q, func(s []string) error {
-		if id != "" && s[8] == remove {
+		if id != "" && s[11] == remove {
 			return v.write(v.rev, func(root *aetext.Node) error {
 				root.Blocks = slices.DeleteFunc(root.Blocks, func(n *aetext.Node) bool { return n.Head == "marker" && attr(n) == id })
 				return nil
@@ -559,7 +570,13 @@ func (v *timeline) markerDialog(id string) {
 				root.Blocks = append(root.Blocks, b)
 			}
 			b.Attrs = identity(s[0])
-			b.SetField("at", aetext.Int(int64(numbers[0])))
+			if group := stringValue(b, "group"); group != "" && group == s[6] {
+				for _, member := range sequence.MarkerGroup(root, b) {
+					member.SetField("at", aetext.Int(int64(numbers[0])))
+				}
+			} else {
+				b.SetField("at", aetext.Int(int64(numbers[0])))
+			}
 			b.SetField("order", aetext.Int(int64(numbers[1])))
 			b.SetField("kind", aetext.String(s[3]))
 			b.SetField("target", aetext.String(s[4]))
@@ -578,6 +595,16 @@ func (v *timeline) markerDialog(id string) {
 			}
 			optionalText(b, "group", s[6])
 			optionalText(b, "scope", s[7])
+			optionalText(b, "branch", s[8])
+			optionalText(b, "when", s[9])
+			b.RemoveField("equals")
+			if s[10] != "" {
+				value, err := aetext.ParseValue([]byte(s[10]), "equals")
+				if err != nil {
+					return err
+				}
+				b.SetField("equals", value)
+			}
 			return nil
 		})
 	})

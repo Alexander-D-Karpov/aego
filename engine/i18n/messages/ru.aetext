@@ -986,6 +986,18 @@ messages version=1 lang=ru {
   msg "editor.sequence.free" {
     text="Без привязки"
   }
+  msg "editor.sequence.group_time" {
+    text="Время всей группы"
+  }
+  msg "editor.sequence.branch" {
+    text="Ветка"
+  }
+  msg "editor.sequence.fact" {
+    text="Проверяемая переменная"
+  }
+  msg "editor.sequence.equals" {
+    text="Значение для сравнения"
+  }
   msg "editor.sequence.group" {
     text="Группа"
   }

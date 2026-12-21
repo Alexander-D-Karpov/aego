@@ -13,6 +13,24 @@ import (
 	"aego/format/aetext"
 )
 
+// MarkerGroup returns the markers whose timing must be edited together on a working copy.
+func MarkerGroup(root, marker *aetext.Node) []*aetext.Node {
+	group, _ := marker.Field("group")
+	if group.Str == "" {
+		return []*aetext.Node{marker}
+	}
+	var members []*aetext.Node
+	for _, b := range root.Blocks {
+		if b.Head != "marker" {
+			continue
+		}
+		if g, _ := b.Field("group"); g.Str == group.Str {
+			members = append(members, b)
+		}
+	}
+	return members
+}
+
 func WriteWindow(n *aetext.Node, w Window) {
 	set := func(name string, value, def int64) {
 		if value != def {

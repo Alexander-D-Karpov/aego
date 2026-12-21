@@ -182,3 +182,23 @@ script Jumper {
     }
 }
 ```
+
+---
+id: aego/data.MusicScore.SectionCount
+---
+Число именованных музыкальных секций в партитуре.
+
+---
+id: aego/data.MusicScore.StemCount
+---
+Число синхронных слоёв в партитуре.
+
+---
+id: aego/data.MusicScore.MarkerCount
+---
+Число именованных меток для музыкальных переходов.
+
+---
+id: aego/data.MusicScore.TransitionCount
+---
+Число правил перехода между музыкальными секциями.

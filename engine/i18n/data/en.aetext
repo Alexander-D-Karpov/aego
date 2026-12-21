@@ -1346,6 +1346,9 @@ messages version=1 lang=en {
   msg "api.aego/sequence.Bind" {
     text="Assigns an enabled node to a declared role before playback. Returns false for an incompatible target."
   }
+  msg "api.aego/sequence.CaptionKey" {
+    text="Returns the current subtitle's localization key or an empty string outside a subtitle clip."
+  }
   msg "api.aego/sequence.ChoiceID" {
     text="Returns the answer ID at a zero-based index. An empty string ends the list."
   }

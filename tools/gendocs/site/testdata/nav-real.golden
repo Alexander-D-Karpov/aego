@@ -101,6 +101,7 @@ Guides
       Field transects -> noise/field.html
       Two chunks at one boundary -> noise/chunks.html
       Water and uplands -> noise/biomes.html
+    From a radio call to a cutscene -> first-story.html
   Physics 2D -> physics.html
     Units and axes -> physics/units.html
     Components -> physics/components.html
@@ -153,6 +154,7 @@ Reference
       Action -> ref/aego/action.Action.html
     aego/anim -> ref/aego/anim.html
     aego/audio -> ref/aego/audio.html
+      Mix -> ref/aego/audio.Mix.html
       PlayOptions -> ref/aego/audio.PlayOptions.html
       Sound -> ref/aego/audio.Sound.html
     aego/camera -> ref/aego/camera.html
@@ -161,8 +163,10 @@ Reference
     aego/curve -> ref/aego/curve.html
     aego/data -> ref/aego/data.html
       AudioEvent -> ref/aego/data.AudioEvent.html
+      MusicScore -> ref/aego/data.MusicScore.html
       NoiseProfile -> ref/aego/data.NoiseProfile.html
     aego/debug -> ref/aego/debug.html
+    aego/dialogue -> ref/aego/dialogue.html
     aego/input -> ref/aego/input.html
     aego/lighting -> ref/aego/lighting.html
     aego/log -> ref/aego/log.html
@@ -177,6 +181,7 @@ Reference
     aego/rand -> ref/aego/rand.html
     aego/save -> ref/aego/save.html
     aego/scene -> ref/aego/scene.html
+    aego/sequence -> ref/aego/sequence.html
     aego/settings -> ref/aego/settings.html
     aego/testing -> ref/aego/testing.html
     aego/tiles -> ref/aego/tiles.html
@@ -188,6 +193,7 @@ Reference
     aego/ui -> ref/aego/ui.html
       Element -> ref/aego/ui.Element.html
     aego/update -> ref/aego/update.html
+    aego/video -> ref/aego/video.html
   Components
     Core -> ref/module/engine.html
       Prefab Instance -> ref/engine.PrefabInstance.html
@@ -258,6 +264,7 @@ Reference
     Render -> section/render2d.html
     Art -> section/art.html
     Input -> section/input.html
+    Mixer routing -> section/audio.mixer.html
     Physics -> section/physics.html
     Debug Draw -> section/debug.html
     Animation -> section/animation.html

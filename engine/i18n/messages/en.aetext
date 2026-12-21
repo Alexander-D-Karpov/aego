@@ -5374,6 +5374,9 @@ messages version=1 lang=en {
   msg "editor.sequence.bad_binding" {
     text="Drop one compatible scene node on the track name."
   }
+  msg "editor.sequence.branch" {
+    text="Branch"
+  }
   msg "editor.sequence.caption" {
     text="Caption key"
   }
@@ -5413,8 +5416,14 @@ messages version=1 lang=en {
   msg "editor.sequence.enlarge" {
     text="Enlarge the sequence tab to edit."
   }
+  msg "editor.sequence.equals" {
+    text="Equals"
+  }
   msg "editor.sequence.extension" {
     text="Choose a path ending in .aesequence."
+  }
+  msg "editor.sequence.fact" {
+    text="Required fact"
   }
   msg "editor.sequence.fade_in" {
     text="Fade in"
@@ -5433,6 +5442,9 @@ messages version=1 lang=en {
   }
   msg "editor.sequence.group" {
     text="Group"
+  }
+  msg "editor.sequence.group_time" {
+    text="Time for the whole group"
   }
   msg "editor.sequence.hint" {
     text="Shift selects a group. Alt disables snapping. Ctrl drags source time or stretches the right edge."

@@ -244,19 +244,19 @@ func TestSequenceFormsAndSolo(t *testing.T) {
 		t.Fatal(samples)
 	}
 	v.markerDialog("")
-	submit("second", "70560000", "1", "request", "level", "", "", "")
+	submit("second", "70560000", "1", "request", "level", "", "", "", "", "", "")
 	if len(v.markers) != 2 {
 		t.Fatal("markers")
 	}
 	v.pickCue(0)
 	submit("second")
-	submit("second", "70560000", "1", "request", "bridge", "", "", "", "OK")
+	submit("second", "70560000", "1", "request", "bridge", "", "", "", "", "", "", "OK")
 	if v.cursor != media.Second || stringValue(v.markers[1], "target") != "bridge" {
 		t.Fatal("edit grouped marker")
 	}
 	v.pickCue(0)
 	submit("second")
-	submit("second", "70560000", "1", "request", "bridge", "", "", "", "Remove")
+	submit("second", "70560000", "1", "request", "bridge", "", "", "", "", "", "", "Remove")
 	if len(v.markers) != 1 || attr(v.markers[0]) != "Focus" {
 		t.Fatal("wrong marker removed")
 	}
@@ -423,5 +423,48 @@ func TestSequenceCurvePreservesTicks(t *testing.T) {
 	}
 	if err := v.doc.Binding.Undo(); err != nil || v.doc.Dirty() {
 		t.Fatal("undo", err)
+	}
+}
+
+func TestAirlockMarkerGroupTransaction(t *testing.T) {
+	src, err := os.ReadFile("../../../examples/last-signal/assets/airlock.aesequence")
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := openTimeline(t, string(src))
+	shift := func(id string, at media.Tick) {
+		t.Helper()
+		v.markerDialog(id)
+		q := v.ed.TakeQuestions()
+		if len(q) != 1 {
+			t.Fatal(q)
+		}
+		args := slices.Clone(q[0].Values)
+		args[1] = fmt.Sprint(at)
+		q[0].Submit(args)
+		v.refresh()
+	}
+	want := media.Second * 7 / 4
+	shift("gate", want)
+	if v.editErr != nil || v.issue != nil {
+		t.Fatalf("move: %v %v", v.editErr, v.issue)
+	}
+	for _, id := range []string{"release", "gate"} {
+		if got := tickOf(findTimelineNode(v.source, id), "at"); got != want {
+			t.Fatalf("%s moved to %d", id, got)
+		}
+	}
+	edited := bytes.Clone(v.doc.Source.Code.Bytes())
+	if err := v.doc.Binding.Undo(); err != nil || v.doc.Dirty() || !bytes.Equal(v.doc.Source.Code.Bytes(), src) {
+		t.Fatal("group undo", err)
+	}
+	if err := v.doc.Binding.Redo(); err != nil || !bytes.Equal(v.doc.Source.Code.Bytes(), edited) {
+		t.Fatal("group redo", err)
+	}
+	v.refresh()
+	rev := v.rev
+	shift("release", 6*media.Second)
+	if v.editErr == nil || v.rev != rev || !bytes.Equal(v.doc.Source.Code.Bytes(), edited) {
+		t.Fatal("collision with reward must leave timeline intact")
 	}
 }

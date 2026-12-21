@@ -3,6 +3,8 @@ id: aego/dialogue
 summary: Offer a choice to a player and react to the answer.
 ---
 
+For a complete game, follow [From a radio call to a cutscene](ref:first-story).
+
 Create a dialogue graph in **Assets** and select the **Two replies** preset. Its reply IDs are `yes` and `no`. Drag a node to move it, scroll to zoom and press the middle mouse button to pan. Moving a node keeps the order of replies.
 
 1. Add three buttons to a [game screen](ref:game-screens).
@@ -103,13 +105,17 @@ dialogue version=1 {
 
 Use `save.GlobalInt("station.fuses", 1)` to read the same fact from script. A player fact has the prefix `player.0.` for player zero. Session variables survive calls. Locals and read-only parameters get a fresh frame on each call. An integer may be converted to a single-precision float. An integer overflow or a nonfinite sum stops the current chain before it writes any facts.
 
-Waits use fixed ticks. An input on the last tick wins. A wait with an event and no timeout lasts until the event or cancellation. Read Event to discover its ID. Call Signal with the run, token, player and event. With a `receive` variable, send its value with SignalInt, SignalBool, SignalFloat or SignalText. For example, a wait with `event="access" receive="granted"` takes `dialogue.SignalBool(run, token, player, "access", true)` when granted is a writable boolean. A stale token, wrong payload type or different event leaves the wait intact. To test a route in Go, call `Graph.Explore` with trial facts, a seed and a state budget. Pass the returned steps and corresponding trial to `Graph.Replay`. The search uses isolated storage. A missing transition in a limited search can still be reachable.
+Waits use fixed ticks. An input on the last tick wins. A wait with an event and no timeout lasts until the event or cancellation. Read Event to discover its ID. Call Signal with the run, token, player and event. With a `receive` variable, send its value with SignalInt, SignalBool, SignalFloat or SignalText. For example, a wait with `event="access" receive="granted"` takes `dialogue.SignalBool(run, token, player, "access", true)` when granted is a writable boolean. A stale token, wrong payload type or different event leaves the wait intact.
+
+To test a route in Go, call `Graph.Explore` with trial facts, a seed and a state budget. Pass the returned steps and corresponding trial to `Graph.Replay`. The search uses isolated storage. A missing transition in a limited search can still be reachable.
 
 ## Speakers and translations
 
-Select a line and click **+ Speaker**. Give the role a stable ID such as `mira`, a display name key such as `radio.operator`, a position and an orientation. Editing the role updates all its lines in one undo step. Choose **Narration** to clear the speaker from just one line. Copying a branch to another document includes its roles. The editor reports a conflict if the destination uses an ID with different settings.
+Select a line and click **+ Speaker**. Give the role a stable ID such as `mira`, a display name key such as `radio.operator`, a position and an orientation. Editing the role updates all its lines in one undo step. Choose **Narration** to clear the speaker from the selected line. Copying a branch to another document includes its roles. The editor reports a conflict if the destination uses an ID with different settings.
 
-Import an image and choose **+ Portrait** to define `neutral` first. You can then add other expressions, assign an animation clip to each and select an expression on the line. A missing expression generates a warning and falls back to neutral. The graph includes the image and animation in its export dependencies. On an **Image** in your UI document choose **Speaker portrait**. Use `active` for a single portrait, or `left`, `center` or `right` for a specific placement. Assign a speaker to the question to keep them visible while awaiting a reply. The screen reads the conversation of its model node or the UI root. A personal HUD uses its seat. A shared screen needs a single conversation on that owner. Empty or ambiguous slots clear the previous sprite.
+Import an image and choose **+ Portrait** to define `neutral` first. You can then add other expressions, assign an animation clip to each and select an expression on the line. A missing expression generates a warning and falls back to neutral. The graph includes the image and animation in its export dependencies.
+
+On an **Image** in your UI document choose **Speaker portrait**. Use `active` for a single portrait, or `left`, `center` or `right` for a specific placement. Assign a speaker to the question to keep them visible while awaiting a reply. The screen reads the conversation of its model node or the UI root. A personal HUD uses its seat. A shared screen needs a single conversation on that owner. Empty or ambiguous slots clear the previous sprite.
 
 A portrait clip samples the root sprite track at the current line time. Other tracks and events have no effect on the scene. The portrait keeps animating while you choose a reply. Reduced motion uses the static image. Keep a static sprite in the document to preview its dimensions in the editor.
 

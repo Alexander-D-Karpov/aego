@@ -213,8 +213,13 @@ func TestDialogueLastSignalPanel(t *testing.T) {
 }
 
 func runRelayPanel(t *testing.T, mode string) {
+	t.Helper()
+	playRelayPanel(t, mode, copyExample(t, "last-signal"), 2*media.Second)
+}
+
+func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
 	isolatedReadingProfile(t)
-	app, _ := openExample(t, "last-signal")
+	app := openAt(t, root)
 	st := save.NewMemoryStore()
 	app.Engine.SetService(persistence.StoreID, st)
 	p := app.Engine.Platform().(*headless.Platform)
@@ -350,9 +355,18 @@ func runRelayPanel(t *testing.T, mode string) {
 	}
 	answer()
 	checkSeal(true)
+	tap("save")
+	wait("load", "Load", true)
 	tap("second")
 	wait("call", "Call back", true)
-	answer()
+	declined := app.Scene
+	tap("load")
+	if app.Scene == declined {
+		t.Fatal("reply checkpoint not restored")
+	}
+	wait("second", "Not yet", true)
+	checkSeal(true)
+	bed = music("watch")
 	tap("first")
 	wait("talk", "Call Mira", true)
 	if mode == "touch" {
@@ -487,7 +501,7 @@ func runRelayPanel(t *testing.T, mode string) {
 		read := func() (scene.NodeHandle, int64, sequence.State) {
 			t.Helper()
 			h := app.Scene.Find(app.Scene.Root(), "Receiver")
-			inst, ok := app.Scripts.InstanceOf(h, "signal.radio.Receiver")
+			inst, ok := app.Scripts.InstanceOf(h, app.Project.Module+".radio.Receiver")
 			if !ok {
 				t.Fatal("receiver disconnected")
 			}
@@ -546,13 +560,13 @@ func runRelayPanel(t *testing.T, mode string) {
 			t.Fatalf("stalled before %d/%s: %+v", tick, phase, cur)
 		}
 		const frame = media.Second / 60
-		seek(2*media.Second-frame, sequence.Playing)
+		seek(gateAt-frame, sequence.Playing)
 		music("alarm")
 		checkSeal(true)
 		if gateOpen() {
 			t.Fatal("opened early")
 		}
-		seek(2*media.Second, sequence.Playing)
+		seek(gateAt, sequence.Playing)
 		if !gateOpen() {
 			t.Fatal("missing gate command")
 		}
