@@ -440,6 +440,12 @@ async function mobileTry(browser, base, width, prefix, colorScheme) {
         if (await pageY() !== top || await field("Rate") !== rate || (await state()).canUndo) throw new Error("swipe changed a property or scrolled the article");
         await drag(x, y - 104, 0, 104);
         await expect(viewport, v => Math.abs(v.scroll - start.scroll) < 3, "reverse swipe");
+        await call("scrollInspector", {delta: start.scrollLimit - start.scroll - 24});
+        await drag(x, y, 0, -100);
+        await expect(viewport, v => Math.abs(v.scrollLimit - v.scroll) < 1, "Inspector edge");
+        await expect(pageY, value => value > top + 60 && value < top + 90, "remaining swipe distance");
+        await call("scrollInspector", {delta: start.scroll - start.scrollLimit});
+        await center();
         await drag(box.x + 26, box.y + 26, 0, 0, true);
         await drag(x, box.y + 170, 1, -90);
         await expect(pageY, value => value > top + 70, "page trapped on canvas");

@@ -511,7 +511,14 @@
                     deltaY: pixels * g.scale, cancelable: true}));
             } else {
                 const {viewport} = call("scrollInspector", {delta: pixels * g.scale});
-                if (viewport?.scrollLimit) showScroll(viewport);
+                if (!viewport) return;
+                if (viewport.scrollLimit) showScroll(viewport);
+                const rest = pixels - (viewport.scroll - g.v.scroll) / g.scale;
+                g.v = viewport;
+                if (Math.abs(rest) >= 1) {
+                    g.mode = "article";
+                    window.scrollBy({top: rest, behavior: "instant"});
+                }
             }
         }
         for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel", "lostpointercapture"]) {
