@@ -227,6 +227,9 @@ messages version=1 lang=en {
   msg "i18n.audio.mixer_stats" {
     text="Voices {voices}   Underruns {underruns}"
   }
+  msg "i18n.audio.mute_bus" {
+    text="Mute bus"
+  }
   msg "i18n.audio.no_waveform" {
     text="No waveform"
   }
@@ -352,6 +355,9 @@ messages version=1 lang=en {
   }
   msg "i18n.audio.snapshot_room" {
     text="Indoors"
+  }
+  msg "i18n.audio.solo_bus" {
+    text="Solo bus"
   }
   msg "i18n.audio.spectrum" {
     text="Spectrogram"

@@ -53,6 +53,9 @@ func TestGameUIIconsGL(t *testing.T) {
 		t.Helper()
 		s.Step()
 		if dir := os.Getenv("AEGO_SCREEN_ICON_SHOTS"); dir != "" {
+			if err := os.MkdirAll(dir, 0755); err != nil {
+				t.Fatal(err)
+			}
 			var shot *image.RGBA
 			s.Engine.CaptureFrame(func(im *image.RGBA, err error) {
 				if err != nil {

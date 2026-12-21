@@ -95,6 +95,7 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `control.tabs` | engine | 16 | Screen editor tree and palette: tabs | ok |
 | `control.text_input` | engine | 16 | Screen editor tree and palette: textInput | ok |
 | `control.toggle` | engine | 16 | Screen editor tree and palette: toggle | ok |
+| `cue.add` | engine | 16 | Increment a dialogue variable | ok |
 | `cue.branch` | engine | 16 | Dialogue branch | ok |
 | `cue.call` | engine | 16 | Call a dialogue | ok |
 | `cue.captions` | engine | 16 | Subtitle track and subtitle editor | ok |
@@ -103,12 +104,16 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `cue.first` | engine | 16 | Sequence editor, First frame | ok |
 | `cue.jump` | engine | 16 | Jump to a node | ok |
 | `cue.last` | engine | 16 | Sequence editor, Last frame | ok |
+| `cue.line` | engine | 16 | Dialogue line | ok |
 | `cue.nested` | engine | 16 | Nested sequence | ok |
+| `cue.new_marker` | engine | 16 | Add a sequence marker | ok |
+| `cue.new_track` | engine | 16 | Add a sequence track | ok |
 | `cue.next_key` | engine | 16 | Sequence editor, Next key | ok |
 | `cue.next_marker` | engine | 16 | Sequence editor, Next marker | ok |
 | `cue.prev_key` | engine | 16 | Sequence editor, Previous key | ok |
 | `cue.prev_marker` | engine | 16 | Sequence editor, Previous marker | ok |
 | `cue.return` | engine | 16 | Return to caller | ok |
+| `cue.set` | engine | 16 | Set a dialogue variable | ok |
 | `cue.switch` | engine | 16 | Dialogue switch | ok |
 | `cue.transition` | engine | 16 | Music section transition | ok |
 | `cue.video` | engine | 16 | Video track | ok |
@@ -181,9 +186,11 @@ Sources are `<id>.svg` files in `engine/res/icons/src` and `modules/<id>/res/ico
 | `log.warn` | engine | 16 | Console: warnings | ok |
 | `mixer.bus` | engine | 16 | Mixer routing, child buses | ok |
 | `mixer.duck` | engine | 16 | Mixer routing, sidechain ducking | ok |
+| `mixer.mute` | engine | 16 | Mute a bus or track | ok |
 | `mixer.room` | engine | 16 | Mixer routing, room response and indoor preview | ok |
 | `mixer.send` | engine | 16 | Mixer routing, parallel sends | ok |
 | `mixer.snapshot` | engine | 16 | Mixer snapshot controls | ok |
+| `mixer.solo` | engine | 16 | Solo a bus or track | ok |
 | `mixer.voice` | engine | 16 | Mixer snapshot for dialogue | ok |
 | `movie.in` | engine | 16 | Video viewer, start of selection | ok |
 | `movie.insert` | engine | 16 | Video viewer, insert into sequence | ok |

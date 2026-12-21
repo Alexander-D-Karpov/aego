@@ -30,6 +30,7 @@ func TestEmbeddedIconAtlasLoads(t *testing.T) {
 		"cat.render2d", "render2d.point_light", "render2d.spot_light", "render2d.directional_light", "render2d.sprite_light", "render2d.normals", "render2d.shadow_view",
 		"animation.player", "animation.animator", "particles.system", "cat.scripts", "comp.script", "file.export",
 		"ui.search", "ui.more", "build.ok", "build.busy", "build.error",
+		"cue.line", "cue.add", "cue.set", "cue.new_track", "cue.new_marker", "mixer.mute", "mixer.solo",
 		"cat.narrative", "file.dialogue", "file.sequence", "view.recording", "view.save_take",
 		"cat.gameui", "gameui.root", "file.screen", "file.family", "file.locales",
 	}

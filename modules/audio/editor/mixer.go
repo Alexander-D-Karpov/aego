@@ -160,6 +160,19 @@ func (m *mixerPanel) header(ui *core.Context, mod *audio.Module) {
 	}
 }
 
+func busToggle(ui *core.Context, id core.ID, r mathx.Rect, icon, fallback, tip string, on *bool) bool {
+	showIcon := r.W >= 18 && r.H >= 18 && widgets.HasIcon(ui, icon)
+	if showIcon {
+		fallback = ""
+	}
+	changed := widgets.ToggleButton(ui, id, r, fallback, on)
+	if showIcon {
+		widgets.IconIn(ui, r, icon, ui.Theme.Text)
+	}
+	widgets.Tooltip(ui, id, tip)
+	return changed
+}
+
 func (m *mixerPanel) strip(ui *core.Context, mod *audio.Module, mx *mix.Mixer, i int, r mathx.Rect, dt float32) {
 	th := &ui.Theme
 	b := audio.Bus(i)
@@ -188,13 +201,13 @@ func (m *mixerPanel) strip(ui *core.Context, mod *audio.Module, mx *mix.Mixer, i
 	}
 	btn := mathx.Rect{X: r.X + 4, Y: r.Y + r.H - rh - 4, W: (r.W - 12) / 2, H: rh}
 	muted := mod.BusMuted(b)
-	if widgets.ToggleButton(ui, core.IDSeq(ui.ID("mute"), i), btn, "M", &muted) {
+	if busToggle(ui, core.IDSeq(ui.ID("mute"), i), btn, "mixer.mute", "M", i18n.Tr("i18n.audio.mute_bus", "Mute bus"), &muted) {
 		mod.SetBusMuted(b, muted)
 	}
 	if i > 0 {
 		btn.X += btn.W + 4
 		solo := mod.BusSolo(b)
-		if widgets.ToggleButton(ui, core.IDSeq(ui.ID("solo"), i), btn, "S", &solo) {
+		if busToggle(ui, core.IDSeq(ui.ID("solo"), i), btn, "mixer.solo", "S", i18n.Tr("i18n.audio.solo_bus", "Solo bus"), &solo) {
 			mod.SetBusSolo(b, solo)
 		}
 	}

@@ -8,9 +8,9 @@ import (
 )
 
 var nodeIcons = map[string]string{
-	"entry": "play.start", "end": "play.stop", "line": "cat.narrative",
+	"entry": "play.start", "end": "play.stop", "line": "cue.line",
 	"choice": "cue.choice", "wait": "cue.wait", "action": "cue.command",
-	"set": "tool.pencil", "add": "ui.plus", "switch": "cue.switch",
+	"set": "cue.set", "add": "cue.add", "switch": "cue.switch",
 	"branch": "cue.branch", "call": "cue.call", "return": "cue.return", "jump": "cue.jump",
 }
 
@@ -56,7 +56,7 @@ var transportIcons = map[string]string{
 	"play": "play.start", "pause": "play.pause", "stop": "play.stop",
 	"fit":  "view.zoom",
 	"shot": "cat.camera", "range": "tool.select",
-	"newTrack": "edit.add", "track": "file.sequence", "clip": "anim.slice",
+	"newTrack": "cue.new_track", "track": "file.sequence", "clip": "anim.slice",
 	"add": "edit.add", "addKey": "anim.key", "listen": "mixer.voice", "split": "edit.cut", "copy": "edit.copy",
 	"paste": "edit.paste", "delete": "edit.delete", "insert": "cue.captions", "edit": "tool.pencil", "mark": "anim.event",
 }
@@ -92,11 +92,11 @@ func timelineAction(ui *core.Context, id core.ID, r mathx.Rect, key, label strin
 		case "locked":
 			icon, tip = "ui.lock", i18n.Tr("editor.sequence.lock", "Lock track")
 		case "muted":
-			icon, tip = "ui.hidden", i18n.Tr("editor.sequence.mute", "Mute track")
+			icon, tip = "mixer.mute", i18n.Tr("editor.sequence.mute", "Mute track")
 		case "solo":
-			icon, tip = "view.isolate", i18n.Tr("editor.sequence.solo", "Solo track")
+			icon, tip = "mixer.solo", i18n.Tr("editor.sequence.solo", "Solo track")
 		case "newMarker":
-			icon, tip = "anim.event", i18n.Tr("editor.sequence.new_marker", "Add marker")
+			icon, tip = "cue.new_marker", i18n.Tr("editor.sequence.new_marker", "Add marker")
 		}
 		if widgets.HasIcon(ui, icon) {
 			clicked := widgets.IconButtonRect(ui, id, r, icon)
