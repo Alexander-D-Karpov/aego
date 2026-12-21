@@ -42,6 +42,8 @@ The project enables recording in **Project Settings → Window**. In the web bui
 
 ## Set the reading pace
 
+In the first conversation, press **Enter** or **A** on a gamepad to confirm the focused option. The prompt follows the last device you used and your `UISubmit` binding. You can also click or tap the buttons directly.
+
 While a line appears, **Show full line** reveals the rest immediately. A separate **Continue** command advances the conversation. **Manual** switches to **Auto**, which advances finished lines and always stops at a choice. Opening **Log** blocks automatic continuation until the dialog closes.
 
 Select **Reading** and open **Accessibility** to change dialogue speed, the reading pause or automatic advance. Set the speed to zero for instant text. These settings belong to the player profile. Change `MinLineMs` on the Receiver script to vary the minimum window for the example's recordings. It defaults to four seconds. Replaying a take restarts this window. The caller waits for both the window and the pause after full reveal. Input recording stores the actual tick of each continuation, independently of the audio driver.
@@ -107,6 +109,8 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 В примере разрешена запись в настройках окна проекта. В браузере нажмите на значок камеры, затем **Записать**. Выберите **Завершить** и **Сохранить WEBM**. На компьютере запустите собранную игру с аргументами `--record airlock.mkv --record-seconds 30`, чтобы записать 30 секунд игры. Каждый раз указывайте новое имя файла.
 
 ## Настройка чтения
+
+В первом разговоре подтвердите выделенный вариант клавишей **Enter** или кнопкой **A** на геймпаде. Подсказка учитывает последнее устройство ввода и назначение `UISubmit`. Кнопки также доступны мышью и касанием.
 
 Пока строка печатается, нажмите **Показать целиком**. Для перехода нажмите **Дальше** отдельно. Нажмите **Вручную**, чтобы перейти в режим **Авто**. Реплики продолжатся после паузы. На вопрос всегда отвечает игрок. Открытое окно **История** блокирует автоматическое продолжение.
 

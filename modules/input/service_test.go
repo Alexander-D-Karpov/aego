@@ -482,3 +482,63 @@ func TestInjectTickZeroAppliesNextFrame(t *testing.T) {
 		t.Fatal("tick 0 must apply on the next frame")
 	}
 }
+
+func TestRebindConsumesGesture(t *testing.T) {
+	for _, kind := range []string{"key", "escape", "mouse", "pad", "axis"} {
+		t.Run(kind, func(t *testing.T) {
+			r := newRig(t, one(act("Confirm", Button, "Key.Space"), act("Leave", Button, "Key.Escape"), act("Other", Button, "Key.Z")))
+			r.in.ApplyPadAdded(64, "pad")
+			r.frame(1, "")
+			target := "Confirm"
+			set := func(down bool) {
+				switch kind {
+				case "key":
+					r.key(raw.KeyK, down)
+				case "escape":
+					target = "Leave"
+					r.key(raw.KeyEscape, down)
+				case "mouse":
+					if down {
+						r.in.ApplyMouseDown(mathx.Vec2{}, raw.MouseLeft)
+					} else {
+						r.in.ApplyMouseUp(mathx.Vec2{}, raw.MouseLeft)
+					}
+				case "pad":
+					r.in.ApplyPadButton(64, raw.PadA, down)
+				case "axis":
+					v := float32(0)
+					if down {
+						v = 1
+					}
+					r.in.ApplyPadAxis(64, raw.PadLeftX, v)
+				}
+			}
+			if !r.s.BeginRebind("Confirm", 0) {
+				t.Fatal("start")
+			}
+			set(true)
+			initial := *r.in
+			r.s.Frame(r.in, Clock{})
+			if r.s.Rebinding() || r.s.RebindConflict() != "" || *r.in != initial || r.s.Pressed(target) || r.s.Held(target) {
+				t.Fatal("capture leaked or altered raw frame", r.s.RebindConflict(), r.s.Glyph("Confirm"))
+			}
+			if (kind == "escape") != (r.s.Glyph("Confirm") == "[Space]") {
+				t.Fatal("unexpected binding", r.s.Glyph("Confirm"))
+			}
+			r.in.BeginFrame()
+			r.key(raw.KeyZ, true)
+			if got := r.frame(2, target); got != (counts{}) || !r.s.Pressed("Other") {
+				t.Fatal("leaked held control or blocked other control", got)
+			}
+			r.key(raw.KeyZ, false)
+			set(false)
+			if got := r.frame(2, target); got != (counts{}) {
+				t.Fatal("leaked release", got)
+			}
+			set(true)
+			if got := r.frame(2, target); got.pressed != 1 || got.held != 2 {
+				t.Fatal("fresh press", got)
+			}
+		})
+	}
+}

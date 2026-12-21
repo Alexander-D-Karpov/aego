@@ -26,6 +26,7 @@ project version=1 {
     action {name=Drive type=axis1 bind=["Key.A/Key.D","Key.Left/Key.Right","Pad.LeftX"]}
     action {name=UILeft type=button bind=["Key.Left","Pad.DPadLeft"]}
     action {name=UIRight type=button bind=["Key.Right","Pad.DPadRight"]}
-    context {name=Radio actions=[RelayA,RelayB,Drive,UILeft,UIRight]}
+    action {name=UISubmit type=button bind=["Key.Enter","Pad.A"]}
+    context {name=Radio actions=[RelayA,RelayB,Drive,UILeft,UIRight,UISubmit]}
   }
 }

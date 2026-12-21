@@ -91,6 +91,8 @@ A context is a named set of actions. The stack decides what is read: higher `pri
 | `ActiveDevice() int`, `DeviceChanged() bool`, `Glyph(action) string` | devices and hints |
 | `BeginRebind(action, slot) bool`, `Rebinding()`, `RebindConflict()`, `ResetBinding`, `ResetBindings`, `SaveBindings` | menus |
 
+`BeginRebind` consumes the captured control until release. Assigning a button to `UISubmit` leaves the current option focused. Press it again to confirm. Escape cancels capture without closing the menu.
+
 Rebinds and look options are player settings: they are saved in the player profile; an old `user://input.aetext` is imported once.
 
 Raw keys (`Down`, `KeyPressed`, `KeyReleased`, `MouseDown`, `MousePressed`, `MousePos`, `MouseWorld`) stay for prototypes. Do not ship with them.

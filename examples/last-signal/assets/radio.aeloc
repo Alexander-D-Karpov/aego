@@ -20,6 +20,29 @@
   ],
   "Entries": [
     {
+      "ID": "15e10000000000000000000000000019",
+      "Domain": "radio",
+      "Name": "confirmAction",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Confirm"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Подтвердить"
+          }
+        }
+      }
+    },
+    {
       "ID": "15f10000000000000000000000000001",
       "Domain": "radio",
       "Name": "title",

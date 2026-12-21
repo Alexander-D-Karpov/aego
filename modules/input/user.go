@@ -39,10 +39,13 @@ type look struct {
 }
 
 type rebind struct {
-	on       bool
-	action   int
-	slot     int
-	conflict string
+	on         bool
+	action     int
+	slot       int
+	conflict   string
+	captured   Control
+	pad        int
+	generation uint64
 }
 
 func bindingList(bs []Binding) schema.Value {
@@ -185,7 +188,7 @@ func (s *Service) userBindings(p int, a *Action) {
 
 func (s *Service) BeginRebind(name string, slot int) bool {
 	ai, ok := s.acts[name]
-	if !ok || slot < 0 || slot > len(s.cfg.Actions[ai].Bindings) {
+	if !ok || !s.rebind.captured.IsZero() || slot < 0 || slot > len(s.cfg.Actions[ai].Bindings) {
 		return false
 	}
 	s.rebind = rebind{on: true, action: ai, slot: slot}
@@ -205,14 +208,19 @@ func (s *Service) CancelRebind() {
 }
 
 func FirstPressed(in *raw.State, pads uint8) (Control, bool) {
+	c, _ := firstControl(in, pads)
+	return c, !c.IsZero()
+}
+
+func firstControl(in *raw.State, pads uint8) (Control, int) {
 	for k := raw.Scancode(1); k < raw.ScancodeCount; k++ {
 		if k != raw.KeyEscape && in.KeyPressed(k) {
-			return Control{DevKey, uint16(k)}, true
+			return Control{DevKey, uint16(k)}, -1
 		}
 	}
 	for b := 0; b < int(raw.ButtonCount); b++ {
 		if in.ButtonPressed(raw.Button(b)) {
-			return Control{DevMouse, uint16(b)}, true
+			return Control{DevMouse, uint16(b)}, -1
 		}
 	}
 	for i := 0; i < raw.MaxPads; i++ {
@@ -221,16 +229,16 @@ func FirstPressed(in *raw.State, pads uint8) (Control, bool) {
 		}
 		for b := raw.PadButton(0); b < raw.PadButtonCount; b++ {
 			if in.PadPressed(i, b) {
-				return Control{DevPadButton, uint16(b)}, true
+				return Control{DevPadButton, uint16(b)}, i
 			}
 		}
 		for a := raw.PadAxis(0); a < raw.PadAxisCount; a++ {
 			if mathx.Abs(in.PadAxisValue(i, a)) > 0.6 {
-				return Control{DevPadAxis, uint16(a)}, true
+				return Control{DevPadAxis, uint16(a)}, i
 			}
 		}
 	}
-	return Control{}, false
+	return Control{}, -1
 }
 
 func (s *Service) conflictWith(ai int, c Control) string {
@@ -254,15 +262,20 @@ func (s *Service) conflictWith(ai int, c Control) string {
 
 func (s *Service) pollRebind(in *raw.State) {
 	rb := &s.rebind
+	c, pad := firstControl(in, s.devs[0]>>1)
 	if in.KeyPressed(raw.KeyEscape) {
-		rb.on = false
+		c, pad = Control{DevKey, uint16(raw.KeyEscape)}, -1
+	}
+	if c.IsZero() {
 		return
 	}
-	c, ok := FirstPressed(in, s.devs[0]>>1)
-	if !ok {
+	rb.on, rb.captured, rb.pad = false, c, pad
+	if pad >= 0 {
+		rb.generation = in.PadGeneration(pad)
+	}
+	if c.Device == DevKey && raw.Scancode(c.Code) == raw.KeyEscape {
 		return
 	}
-	rb.on = false
 	a := &s.cfg.Actions[rb.action]
 	b := Binding{Parts: [4]Control{c}}
 	b.finish()
@@ -345,4 +358,43 @@ func (s *Service) CueGain(p int) float32 {
 		return float32(s.keys.Store.Float(k))
 	}
 	return 1
+}
+
+// The gesture that selects a binding must not also activate it.
+func (s *Service) filterCapture(in *raw.State) (*raw.State, Control) {
+	rb := &s.rebind
+	c := rb.captured
+	if c.Pad() && rb.generation != in.PadGeneration(rb.pad) {
+		rb.captured = Control{}
+		return in, Control{}
+	}
+	if s.filtered == nil {
+		s.filtered = new(raw.State)
+	}
+	dst := s.filtered
+	*dst = *in
+	held := false
+	switch c.Device {
+	case DevKey:
+		k := raw.Scancode(c.Code)
+		held = in.KeyDown(k)
+		dst.SuppressKey(k)
+	case DevMouse:
+		held = in.ButtonDown(raw.Button(c.Code))
+		f := in.Snapshot()
+		f.Buttons[c.Code] = 0
+		dst.Restore(f)
+	case DevPadButton:
+		b := raw.PadButton(c.Code)
+		held = in.PadDown(rb.pad, b)
+		dst.SuppressPadButton(rb.pad, b)
+	case DevPadAxis:
+		a := raw.PadAxis(c.Code)
+		held = mathx.Abs(in.PadAxisValue(rb.pad, a)) > .25
+		dst.ApplyPadAxis(in.PadIdentity(rb.pad), a, 0)
+	}
+	if !held {
+		rb.captured = Control{}
+	}
+	return dst, c
 }

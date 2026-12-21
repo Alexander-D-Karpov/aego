@@ -60,6 +60,8 @@ script Receiver {
     var oldRows int
     var restoringLine bool
     var crewHint string
+    var showSubmit bool
+    var submitKey string
     var offer int
     var lastCommand int
     var canLoad bool
@@ -246,6 +248,13 @@ script Receiver {
         oldRows = count
     }
 
+    func refreshSubmit() {
+        glyph := input.GlyphP(host, "UISubmit")
+        if glyph == submitKey { return }
+        submitKey = glyph
+        ui.SetText(ui.Open(node), "submitHint", glyph + "   " + ui.Translate("radio.confirmAction"))
+    }
+
     func display() {
         transcript()
         view := ui.Open(node)
@@ -289,6 +298,10 @@ script Receiver {
         ui.SetText(view, "skipText", ui.Translate(button))
         ui.SetFlag(view, "single", idle && !working && !wide && !outside)
         ui.SetFlag(view, "printing", false)
+        showSubmit = initial && !wide && !outside
+        ui.SetFlag(view, "showSubmit", showSubmit)
+        submitKey = ""
+        if showSubmit { refreshSubmit() }
         ui.SetFlag(view, "choice", choices && initial)
         ui.SetFlag(view, "controls", working && idle && !wide)
         ui.SetFlag(view, "canJoin", working && idle && !coop && !wide)
@@ -658,6 +671,7 @@ script Receiver {
     }
 
     func Update(dt float) {
+        if showSubmit { refreshSubmit() }
         if coop { crew() }
         if readingSettings && !settings.ViewOpen() {
             readingSettings = false

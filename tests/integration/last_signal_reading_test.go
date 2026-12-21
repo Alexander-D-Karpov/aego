@@ -204,3 +204,77 @@ func TestDialogueHeldAdvance(t *testing.T) {
 		})
 	}
 }
+
+func TestDialogueSubmitDevices(t *testing.T) {
+	isolatedReadingProfile(t)
+	app := openAt(t, copyExample(t, "last-signal"))
+	p := app.Engine.Platform().(*headless.Platform)
+	w := app.Engine.MainWorld()
+	host, reader := gameui.Of(w), actions.Of(w)
+	receiver := app.Scene.Find(app.Scene.Root(), "Receiver")
+	step := func(events ...platform.Event) {
+		t.Helper()
+		for _, e := range events {
+			p.Push(e)
+		}
+		for range 4 {
+			if !app.Engine.Step(app.Driver()) || len(app.Scripts.Faults()) > 0 {
+				t.Fatal(app.Engine.Err(), app.Scripts.Faults())
+			}
+		}
+	}
+	expect := func(action, button string) {
+		t.Helper()
+		hint := hudElement(t, app, "Receiver", "0041")
+		want := button + "   Confirm"
+		if hint.Text != want || !hint.Visible {
+			t.Fatalf("expected %q, got %q (%v)", want, hint.Text, hint.Visible)
+		}
+		for _, e := range host.Elements(receiver) {
+			if e.Focus[0] && e.Visible && e.Enabled && e.Action == action {
+				return
+			}
+		}
+		t.Fatalf("no focus on %q", action)
+	}
+	pad := func(id uint32, b raw.PadButton) {
+		for _, kind := range []platform.EventKind{platform.EvPadButtonDown, platform.EvPadButtonUp} {
+			step(platform.Event{Kind: kind, Pad: raw.PadEvent{ID: id, Button: b}})
+		}
+	}
+	step()
+	expect("call", "[Enter]")
+	step(platform.Event{Kind: platform.EvPadAdded, Pad: raw.PadEvent{ID: 73, Name: "Relay"}})
+	pad(73, raw.PadA)
+	expect("reveal", "[A]")
+	step(platform.Event{Kind: platform.EvPadRemoved, Pad: raw.PadEvent{ID: 73}})
+	expect("reveal", "[Enter]")
+	if !reader.BeginRebind("UISubmit", 0) {
+		t.Fatal("cannot rebind submit")
+	}
+	exampleKey(app, raw.KeyK)
+	step()
+	if reader.Rebinding() || reader.RebindConflict() != "" {
+		t.Fatal(reader.RebindConflict())
+	}
+	expect("reveal", "[K]")
+	exampleKey(app, raw.KeyEnter)
+	step()
+	expect("reveal", "[K]")
+	exampleKey(app, raw.KeyK)
+	step()
+	expect("call", "[K]")
+	step(platform.Event{Kind: platform.EvPadAdded, Pad: raw.PadEvent{ID: 87, Name: "Relay"}})
+	pad(87, raw.PadA)
+	expect("first", "[A]")
+	pad(87, raw.PadRight)
+	expect("second", "[A]")
+	exampleKey(app, raw.KeyLeft)
+	step()
+	expect("first", "[K]")
+	exampleKey(app, raw.KeyK)
+	step()
+	if hudElement(t, app, "Receiver", "0041").Visible || !hudElement(t, app, "Receiver", "0017").Visible {
+		t.Fatal("answer did not return to the relay")
+	}
+}

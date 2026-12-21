@@ -252,3 +252,11 @@ func (s *State) KeyPressOrder(k Scancode) uint16 {
 	}
 	return s.keyOrder[k]
 }
+
+// SuppressPadButton removes one captured control from a private routing copy.
+func (s *State) SuppressPadButton(slot int, button PadButton) {
+	if s.PadConnected(slot) && button < PadButtonCount {
+		s.pads[slot].buttons[button] = 0
+		s.pads[slot].order[button] = 0
+	}
+}

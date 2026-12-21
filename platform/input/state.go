@@ -149,6 +149,35 @@ func (s *State) ApplyKeyDown(scan Scancode, key Keycode, mods Mods, repeat bool)
 	apply(&s.f.Keys[scan], true)
 }
 
+// SuppressKey consumes a captured key on a private copy of the input state.
+func (s *State) SuppressKey(k Scancode) {
+	if !k.Valid() {
+		return
+	}
+	if s.KeyRepeated(k) {
+		s.clearText()
+	}
+	s.f.Keys[k], s.keyOrder[k] = 0, 0
+	switch k {
+	case KeyLShift, KeyRShift:
+		if !s.KeyDown(KeyLShift) && !s.KeyDown(KeyRShift) {
+			s.f.Mods &^= ModShift
+		}
+	case KeyLAlt, KeyRAlt:
+		if !s.KeyDown(KeyLAlt) && !s.KeyDown(KeyRAlt) {
+			s.f.Mods &^= ModAlt
+		}
+	case KeyLCtrl, KeyRCtrl:
+		if !s.KeyDown(KeyLCtrl) && !s.KeyDown(KeyRCtrl) {
+			s.f.Mods &^= ModCtrl
+		}
+	case KeyLGUI, KeyRGUI:
+		if !s.KeyDown(KeyLGUI) && !s.KeyDown(KeyRGUI) {
+			s.f.Mods &^= ModSuper
+		}
+	}
+}
+
 // KeyMods preserves Shift, Ctrl, Alt and Super at press time, even across a same-frame keyup.
 func (s *State) KeyMods(k Scancode) Mods {
 	if s.KeyRepeated(k) {

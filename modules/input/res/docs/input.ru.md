@@ -88,6 +88,8 @@ title: Ввод
 | `ActiveDevice() int`, `DeviceChanged() bool`, `Glyph(action) string` | устройства и подсказки |
 | `BeginRebind(action, slot) bool`, `Rebinding()`, `RebindConflict()`, `ResetBinding`, `ResetBindings`, `SaveBindings` | меню |
 
+`BeginRebind` забирает ввод назначенной кнопки до её отпускания. При назначении `UISubmit` фокус остаётся на выбранном варианте. Нажмите кнопку ещё раз для подтверждения. Escape отменяет назначение и сохраняет меню открытым.
+
 Переназначения и настройки обзора — настройки игрока: они сохраняются в профиле игрока; старый `user://input.aetext` импортируется один раз.
 
 Прямые клавиши (`Down`, `KeyPressed`, `KeyReleased`, `MouseDown`, `MousePressed`, `MousePos`, `MouseWorld`) остаются для прототипов. Не выпускайте игру с ними.

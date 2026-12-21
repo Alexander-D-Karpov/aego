@@ -106,6 +106,7 @@ type Service struct {
 	effective     [MaxPlayers][]int
 	lobby         *lobby
 	practice      *raw.State
+	filtered      *raw.State
 	world         *engine.World
 	order         []int
 	devs          [MaxPlayers]uint8
@@ -332,9 +333,13 @@ func (s *Service) frameInput(in *raw.State, ck Clock, router inputactions.Router
 		r := s.play
 		s.replaySeats(r.seats.frames, &r.seats.frameNext, uint32(s.frame-r.start), router)
 	default:
+		var captured Control
 		if in != nil {
 			if s.rebind.on {
 				s.pollRebind(in)
+			}
+			if !s.rebind.captured.IsZero() {
+				in, captured = s.filterCapture(in)
 			}
 			if s.lobby != nil {
 				s.routeLobby(in, router)
@@ -350,6 +355,9 @@ func (s *Service) frameInput(in *raw.State, ck Clock, router inputactions.Router
 		}
 		for p := 0; p < s.players; p++ {
 			s.evalPlayer(p, in, router)
+		}
+		if !captured.IsZero() && !captured.Pad() {
+			s.rawOwner.set(captured, 0, -1)
 		}
 	}
 	s.post()
