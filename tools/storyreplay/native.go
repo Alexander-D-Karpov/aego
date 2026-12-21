@@ -35,7 +35,17 @@ func run() {
 	dir := flag.String("data", "", "path to the exported data directory")
 	tape := flag.String("trace", "", "reference trace from TestDialogueAirlockRecording")
 	crew := flag.Bool("crew", false, "run all two-player routes using emulated inputs")
+	portable := flag.Bool("portable", false, "decode both localized takes and check a saved movie without a graphics device")
 	flag.Parse()
+	if *portable {
+		if *moviePath == "" || *dir == "" {
+			fatal(fmt.Errorf("portable playback requires -movie and -data"))
+		}
+		if err := portableMedia(*dir, *moviePath); err != nil {
+			fatal(err)
+		}
+		return
+	}
 	if *moviePath != "" {
 		result, err := play(player.Config{Data: *dir, Hidden: true}, request{Language: "en", Audio: true, FPS: 30, Movie: true})
 		if err != nil {

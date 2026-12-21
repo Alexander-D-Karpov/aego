@@ -20,3 +20,6 @@ if [[ "$(go env GOOS)" == linux && -z "${DISPLAY:-}" ]]; then
     export SDL_VIDEODRIVER=offscreen
 fi
 go run -tags aego_gltest ./tools/ci/windowcheck
+python_cmd=(python3)
+if [[ "$(go env GOOS)" == windows ]]; then python_cmd=(py -3); fi
+"${python_cmd[@]}" -B tools/ci/story_platform.py "$exe" "$root/logs/story"
