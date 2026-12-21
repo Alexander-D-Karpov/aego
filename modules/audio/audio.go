@@ -318,7 +318,7 @@ func (m *Module) Init(ctx *module.InitContext) error {
 		return nil
 	}
 	ctx.Engine.SetService(MixerID, m)
-	ctx.Engine.SetService(voiceover.PreviewID, m)
+	ctx.Engine.SetView(voiceover.PreviewID, m)
 	ctx.Engine.SetView(mixout.ID, m)
 	m.eng = ctx.Engine
 	lg := ctx.Log
