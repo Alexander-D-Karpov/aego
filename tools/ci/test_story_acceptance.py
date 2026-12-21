@@ -4,11 +4,13 @@ import base64
 import hashlib
 import json
 from pathlib import Path
+import shlex
 import tempfile
 import unittest
 
 import story_acceptance as gate
 import story_capture as stress
+import story_host
 import story_web
 
 
@@ -61,14 +63,61 @@ class StoryValidation(unittest.TestCase):
                     OS="js" if browser else "linux", Arch="wasm" if browser else "amd64",
                     browser=row["platform"], version="test", renderer=row["renderer"])
 
-    def make_export(self, root):
-        (root / "data").mkdir(parents=True)
-        for name in ("last-signal", "data/manifest.aetext", "data/demo.aepak"):
-            (root / name).write_bytes(b"valid")
-        (root / "export.aetext").write_text('  module="signal"\n  profile="release"\n  target="linux/amd64"\n  binary="last-signal"\n')
-        gate.save(root.parent / "source.json", dict(revision=self.revision, target="host",
-                                                   files=gate.exported_files(root, "host")))
-        return gate.player_inputs(self.revision, root, "host")
+    def make_export(self, root, profile="release"):
+        if not root.exists():
+            (root / "data").mkdir(parents=True)
+            (root / "licenses").mkdir()
+            for name in ("last-signal", "data/manifest.aetext", "licenses/SDL3.txt",
+                         "data/demo.aepak" if profile == "release" else "data/main.scene"):
+                (root / name).write_bytes(b"valid")
+            kinds = ["video","videopage","videoposter","sequence","dialogue","audio","uidoc","locales"]
+            (root / "export.aetext").write_text(
+                f'  module="signal"\n  profile="{profile}"\n  target="linux/amd64"\n  binary="last-signal"\n'
+                '    license="licenses/SDL3.txt"\n' + "".join(f'  data "{k}" {{\n' for k in kinds))
+            gate.save(root.parent / "source.json", dict(revision=self.revision, target="host",
+                                                       files=gate.exported_files(root, "host", profile)))
+        return gate.player_inputs(self.revision, root, "host", profile)
+
+    def desktop(self, row, cmd):
+        profile = story_web.profile_for(row)
+        source = self.make_export(story_web.game_root(self.folder, profile, "host"), profile)
+        out = self.folder / ("fixture-"+row["renderer"]+"-"+profile)
+        out.mkdir()
+        (out/"open.aeinput").write_bytes(story_host.tape())
+        (out/"run.log").write_text('gpu vendor=Test renderer="test" version="3.3 (Core Profile)"\n'
+            f'video_driver=offscreen audio output rate=44100 channels=2 profile={profile} data=test\n'
+            'replaying input from=open.aeinput project=last-signal seed=42')
+        gate.save(out/"out.json", dict(Rendered=980, Recording=dict(Done=True, Err=None, Duration=17000000000,
+                  Frames=204, Dropped=0, SilentSamples=0, Bytes=3)))
+        (out/"movie.mkv").write_bytes(b"mkv")
+        files = [gate.evidence(self.folder, out/name) for name in story_host.FILES]
+        views = [dict(peak=800, operator=900 if i == 3 else 0, sun=300 if i == 6 else 0,
+                      door=2100 if i == 9 else 0, call=1300 if i == 15 else 0) for i in range(17)]
+        data = dict(views=views, frames=204, samples=749700, rate=44100, bytes=3,
+                    pts_error_ns=0, sha256=files[-1]["sha256"])
+        manifest = out / "capture.json"
+        gate.save(manifest, dict(revision=self.revision, command=cmd, artifacts=files,
+                                 profile=profile, source=source, data=data))
+        files.insert(0, gate.evidence(self.folder, manifest))
+        return story_host.verify(row, self.revision, self.folder, source, files, cmd, gate.load_json), files
+
+    def test_desktop_requires_voice_film_door_and_yard_in_order(self):
+        row = next(r for r in self.rows.values() if r["id"] == "S15-H10" and story_host.selected(r))
+        self.protocol(row)
+        self.check()
+        out = self.folder / "fixture-native-release"
+        capture = gate.load_json(out/"capture.json")
+        data = capture["data"]
+        for i,k in ((3,"operator"),(6,"sun"),(6,"peak"),(9,"door"),(15,"call")):
+            view = data["views"][i]
+            old, view[k] = view[k], 0
+            with self.assertRaisesRegex(ValueError, "missing voiced"):
+                story_host.summarize("native", "release", [], (out/"run.log").read_text(),
+                                     gate.load_json(out/"out.json"), data)
+            view[k] = old
+        (out/"movie.mkv").write_bytes(b"bad")
+        with self.assertRaises(ValueError):
+            self.check()
 
     def test_export_change(self):
         root = self.folder / "release"
@@ -394,6 +443,9 @@ class StoryValidation(unittest.TestCase):
         files = [gate.evidence(self.folder, payload)]
         if row["variant"] == "split-dpr":
             actual, files = self.display(row,cmd)
+        if story_host.selected(row):
+            cmd = shlex.join(story_host.arguments("last-signal"))
+            actual, files = self.desktop(row, cmd)
         if story_web.selected(row):
             actual, files = self.recovery(row,cmd)
         if row["variant"] == "bus-and-hud":

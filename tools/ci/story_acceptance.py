@@ -17,6 +17,7 @@ import sys
 import time
 
 import story_capture
+import story_host
 import story_web
 from gameui_acceptance import ROOT, digest, evidence, go_outcomes, identity, key
 
@@ -775,6 +776,11 @@ def validate(rows, revision, folder):
             if row["variant"] == "split-dpr":
                 if not exact(actual, display_evidence(row, revision, folder, logs[1:], cmd)):
                     raise ValueError(f"{name} monitor measurements differ")
+            if story_host.selected(row):
+                profile = story_web.profile_for(row)
+                source = player_inputs(revision, story_web.game_root(folder, profile, "host"), "host", profile)
+                if not exact(actual, story_host.verify(row, revision, folder, source, logs[1:], cmd, load_json)):
+                    raise ValueError(f"{name} desktop measurements differ")
             if story_web.selected(row):
                 profile = story_web.profile_for(row)
                 game = story_web.game_root(folder, profile)
@@ -1048,7 +1054,7 @@ def run_replay(rows, revision, folder, target, export, mode):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "pages", "export", "performance", "tabs", "films", "recovery", "display"])
+    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "pages", "export", "performance", "tabs", "films", "recovery", "display", "desktop"])
     parser.add_argument("--dir", type=Path)
     parser.add_argument("--mode", choices=sorted(TAGS))
     parser.add_argument("--proof", type=Path, action="append")
@@ -1075,8 +1081,8 @@ def main():
         if not args.mode:
             parser.error("go needs --mode")
         code = run_go(rows, revision, folder, args.mode)
-    if args.profile != "release" and (args.action not in ("export", "recovery") or (args.action == "export" and args.target != "web")):
-        parser.error("--profile development is for web export and recovery")
+    if args.profile != "release" and args.action not in ("export", "recovery", "desktop"):
+        parser.error("--profile development is for export, desktop and recovery")
     if args.action in ("export", "replay", "crew", "movie"):
         if not args.target:
             parser.error("choose --target host or web")
@@ -1098,6 +1104,10 @@ def main():
             run_replay(rows, revision, folder, args.target, root, args.action)
     if args.action == "display":
         run_replay(rows, revision, folder, "web", folder / "last-signal/web/release", "display")
+    if args.action == "desktop":
+        root = story_web.game_root(folder, args.profile, "host")
+        source = player_inputs(revision, root, "host", args.profile)
+        story_host.run(rows, revision, folder, root, source, args.profile, save, load_json)
     if args.action == "recovery":
         root = story_web.game_root(folder, args.profile)
         source = player_inputs(revision, root, "web", args.profile)

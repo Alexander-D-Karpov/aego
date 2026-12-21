@@ -21,7 +21,7 @@ def require(ok, message):
         raise ValueError("recording stress: " + message)
 
 
-def packets(path, offline):
+def packets(path, offline, seconds=60, fps=30):
     report = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-show_packets", "-show_entries",
         "stream=index,width,height,time_base,codec_name,sample_rate,channels:packet=stream_index,pts,size:format=duration",
@@ -30,24 +30,24 @@ def packets(path, offline):
     require((v["codec_name"], v["width"], v["height"]) == ("mjpeg", 1280, 720), "video profile")
     require(a["codec_name"] == "pcm_s16le" and a["channels"] == 2, "audio profile")
     require(v["time_base"] == a["time_base"] == "1/1000000000", "clock")
-    require(float(report["format"]["duration"]) == 60, "duration")
+    require(float(report["format"]["duration"]) == seconds, "duration")
     rate = int(a["sample_rate"])
     frames, samples, prev, error_ns = 0, 0, -1, 0
     for packet in report["packets"]:
         size, pts = int(packet["size"]), packet["pts"]
-        require(size > 0 and 0 <= pts < 60 * SECOND, "invalid packet")
+        require(size > 0 and 0 <= pts < seconds * SECOND, "invalid packet")
         if packet["stream_index"] == v["index"]:
-            n = (pts * 30 + SECOND // 2) // SECOND
-            require(prev < n < 1800 and (frames > 0 or n == 0), "picture order")
+            n = (pts * fps + SECOND // 2) // SECOND
+            require(prev < n < seconds * fps and (frames > 0 or n == 0), "picture order")
             require(not offline or frames == n, "offline frame skipped")
-            error_ns = max(error_ns, abs(pts - (n * SECOND + 15) // 30))
+            error_ns = max(error_ns, abs(pts - (n * SECOND + fps // 2) // fps))
             prev = n
             frames += 1
         else:
             require(packet["stream_index"] == a["index"] and size % 4 == 0, "unexpected track or partial sample")
             error_ns = max(error_ns, abs(pts - samples * SECOND // rate))
             samples += size // 4
-    require(error_ns == 0 and samples == rate * 60, "packet timing")
+    require(error_ns == 0 and samples == rate * seconds, "packet timing")
     result = dict(frames=frames, samples=samples, rate=rate, bytes=path.stat().st_size,
                   sha256=digest(path), pts_error_ns=error_ns)
     if offline:

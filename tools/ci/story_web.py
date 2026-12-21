@@ -21,8 +21,8 @@ def profile_for(row):
     return "development" if row["variant"] == "dev" else "release"
 
 
-def game_root(folder, profile):
-    return folder / "last-signal" / ("web-dev" if profile == "development" else "web") / profile
+def game_root(folder, profile, target="web"):
+    return folder / "last-signal" / (target+"-dev" if profile == "development" else target) / profile
 
 
 def require(condition, message):
@@ -41,10 +41,13 @@ def downloads(row):
             yield name + "-recover.png"
 
 
-def inventory(game, source):
+def inventory(game, source, binary="game.wasm"):
     paths = {item["path"] for item in source["files"]}
-    require({"game.wasm", "audio-mixer.wasm", "audio-worker.js", "audio-worker-host.js",
-             "index.html", "wasm_exec.js", "loader.js", "data/manifest.aetext"} <= paths, "incomplete distribution")
+    required = {binary, "data/manifest.aetext"}
+    if binary == "game.wasm":
+        required.update(("audio-mixer.wasm", "audio-worker.js", "audio-worker-host.js",
+                         "index.html", "wasm_exec.js", "loader.js"))
+    require(required <= paths, "incomplete distribution")
     require(not any(p.endswith((".go", ".aes", ".aescene", ".aeui", ".aesequence", ".aedialogue", ".wav", ".mkv"))
                     for p in paths), "authoring source in player")
     doc = (game / "export.aetext").read_text(encoding="utf-8")

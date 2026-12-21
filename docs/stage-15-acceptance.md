@@ -138,6 +138,24 @@ Run `python3 -B tools/ci/story_acceptance.py films` against the same export. The
 
 **J04.** Оставьте в редакторе несохранённое изменение входящего звонка. Замените ответ условным. Передайте старую ревизию, затем отмените правку и повторите её одним действием. Сохраните и откройте снова. Сравните ревизии у агента, в CLI и MCP. Проверьте совпадение двух финалов шлюза и ожидаемую награду. До сохранения запросите кадр и фрагмент видео. Убедитесь, что правка осталась в открытом документе.
 
+## H10 and J07. Linux player / Игра для Linux
+
+Run these commands after `plan`. Reuse any existing export from this run by skipping its `export` command. Install FFmpeg and FFprobe for the independent decoding checks.
+
+Выполните команды после `plan`. Если в этом прогоне уже собрали один из профилей, пропустите соответствующую команду `export`. Для независимого декодирования нужны FFmpeg и FFprobe.
+
+```sh
+for profile in development release
+do
+  python3 -B tools/ci/story_acceptance.py export --target host --profile "$profile" || exit 1
+  python3 -B tools/ci/story_acceptance.py desktop --profile "$profile" || exit 1
+done
+```
+
+The check copies the distribution to a temporary home outside the checkout, verifies every file and runs the shipped executable with an empty cache. It records 17 seconds at 12 fps. Open `desktop-*/movie.mkv` to see the operator, solar flare, open gate and yard call. The check measures the decoded image, stereo samples and timestamps. SDL uses an offscreen window and dummy audio. Confirm speaker output separately on a physical device.
+
+Проверка копирует сборку во временный домашний каталог вне рабочей копии, сверяет все файлы и запускает игру с пустым кэшем. Игра записывает 17 секунд при 12 кадрах в секунду. В `desktop-*/movie.mkv` видны оператор, солнечная вспышка, открытый шлюз и обратный вызов во дворе. Проверка измеряет содержимое декодированных кадров, стереосэмплы и временные метки. SDL использует закадровое окно и виртуальный аудиовыход. Звук на динамиках проверяется отдельно на реальном устройстве.
+
 ## C10, H07, H10 and J07. Audio and video recovery / Восстановление звука и видео
 
 Run `plan` once, then export each profile once. Reuse the release player for the other browser checks. Pass `--cli` to `export` if the local CLI lives outside the default location.
