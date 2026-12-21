@@ -56,6 +56,24 @@ def test_modes(test):
     return ("headless", "nonative")
 
 
+# Named routes reuse the same Go run and retain their own required leaf tests.
+ROUTES = {
+    ("J03","legacy-and-new-paths"): [
+        "tests/integration.Test" + case for case in (
+            "PlatformerRunReplays", "PlatformerPitRespawns", "AttackShowsTheSlash",
+            "PlatformerSaveRoundTrip", "GameUIPlatformerPauseReplay", "GameUIPlatformerLegacySave",
+            "GameUIPlatformer", "PlatformerScout", "GameUITopdown", "TopdownRadio", "StationRadio",
+            "GameUIRelay", "GameUIRelayTwinPads", "GameUIRelayLoad")],
+    ("J04","cli-mcp-undo"): ["tests/integration.TestStoryAgentRevisionAndSave",
+                            "tests/integration.TestStoryEditingOnDisk"],
+    ("J05","sdk-compiled-docs"): ["tests/integration.TestDialogueProjectSDK",
+        "tests/integration.TestDialogueExamplesInBothLanguages", "tests/integration.TestDialogueScreening",
+        "tests/docs.TestRunBlocksCompileWithEveryModule", "tests/docs.TestStoryHelpSearch",
+        "format/dialogue.TestInvalidSource", "format/sequence.TestLinkedLimitsAndEdges",
+        "format/matroska.TestRejectMalformed", "editor/panels/problems.TestProblemF1AndAgentSnapshot"],
+}
+
+
 def plan(revision):
     with CASES.open(encoding="utf-8") as f:
         cases = list(csv.DictReader(f, delimiter="\t"))
@@ -88,7 +106,7 @@ def plan(revision):
                 "gl33" if mode == "native" else "none", tests)
         if case["protocols"] != "-":
             for variant in case["protocols"].split():
-                add(code, variant)
+                add(code, variant, tests=ROUTES.get((code,variant), ()))
 
     for platform, renderer in WEB:
         for code, variant in (("C10", "unlock-and-seek"), ("H03", "split-dpr"),
@@ -139,6 +157,8 @@ def plan(revision):
 def run_mode(row):
     if not row["tests"]:
         return None
+    if (row["id"][4:],row["variant"]) in ROUTES:
+        return "headless"
     if DOWNLOAD_TEST in row["tests"]:
         return "downloads"
     if row["variant"].startswith("go-"):

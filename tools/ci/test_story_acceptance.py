@@ -570,6 +570,20 @@ class StoryValidation(unittest.TestCase):
         self.assertTrue(all(r["status"] == "PASS" for r in self.rows.values()))
         self.check()
 
+    def test_routes_require_executed_clients_and_examples(self):
+        self.go()
+        self.check()
+        for name, tests in gate.ROUTES.items():
+            code,variant = name
+            row = self.rows[f"S15-{code}/{variant}/linux-amd64/none"]
+            self.assertEqual(row["status"],"PASS")
+            self.assertEqual(row["actual"]["tests"],sorted(tests))
+            true_result = row["actual"]
+            row["actual"] = dict(true_result, tests=sorted(tests)[1:])
+            with self.assertRaises(ValueError):
+                self.check()
+            row["actual"] = true_result
+
     def test_inventory_and_identity(self):
         self.check()
         rows = list(self.rows.values())

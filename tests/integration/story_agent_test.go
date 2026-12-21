@@ -13,10 +13,248 @@ import (
 	"aego/app/edit"
 	"aego/app/edit/agentbridge"
 	"aego/core/log"
+	"aego/editor/shell"
 	"aego/format/dialogue"
 	"aego/format/dialogue/recording"
 	"aego/project"
 )
+
+// Exercise both external command transports against the live document and the same proposal queue.
+func checkStoryClients(t *testing.T, s *edit.Session, p *project.Project, file, edits string, snapshot func() string, source func() string, undo func()) {
+	t.Helper()
+	addr, token, ok := agent.EditorProxy(p.Root)
+	if !ok {
+		t.Fatal("no editor proxy")
+	}
+	if err := s.App.Context().Commands.Run(shell.CommandProxyConfirm); err != nil {
+		t.Fatal(err)
+	}
+	panel := s.App.Agent()
+	type frame struct {
+		ID     int
+		Result struct {
+			IsError           bool
+			StructuredContent json.RawMessage
+			Content           []struct{ Text string }
+			Tools             []struct {
+				Name                      string
+				InputSchema, OutputSchema map[string]any
+			}
+		}
+	}
+	relay := func(method string, params any, decide func()) frame {
+		t.Helper()
+		var in, out bytes.Buffer
+		in.WriteString(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","clientInfo":{"name":"story-test","version":"1"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+`)
+		if err := json.NewEncoder(&in).Encode(map[string]any{"jsonrpc": "2.0", "id": 2, "method": method, "params": params}); err != nil {
+			t.Fatal(err)
+		}
+		var err error
+		background(t, s, func() { err = mcp.Relay(&in, &out, addr, token) }, decide)
+		if err != nil {
+			t.Fatal(err)
+		}
+		decoder := json.NewDecoder(&out)
+		for {
+			var msg frame
+			if err := decoder.Decode(&msg); err != nil {
+				t.Fatalf("missing MCP %s result: %v", method, err)
+			}
+			if msg.ID == 2 {
+				return msg
+			}
+		}
+	}
+	catalog := relay("tools/list", map[string]any{}, nil)
+	schema := func(v any) string {
+		b, e := json.Marshal(v)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return string(b)
+	}
+	seen := 0
+	for _, tool := range catalog.Result.Tools {
+		if !strings.HasPrefix(tool.Name, "story_") {
+			continue
+		}
+		cmd, found := agent.Find("story." + strings.TrimPrefix(tool.Name, "story_"))
+		if !found || cmd.Tool() != tool.Name || schema(cmd.Schema()) != schema(tool.InputSchema) || schema(cmd.ResultSchema()) != schema(tool.OutputSchema) {
+			t.Fatalf("schema drift for %s", tool.Name)
+		}
+		seen++
+	}
+	for _, cmd := range agent.Commands() {
+		if strings.HasPrefix(cmd.Name, "story.") {
+			seen--
+		}
+	}
+	if seen != 0 {
+		t.Fatal("incomplete MCP story catalog")
+	}
+	for _, client := range []string{"CLI", "MCP"} {
+		call := func(op, revision, mode string) string {
+			t.Helper()
+			approve := mode == "apply"
+			decisions := 0
+			decide := func() {
+				for _, id := range panel.Pending() {
+					decisions++
+					panel.Decide(id, approve)
+				}
+			}
+			var raw string
+			var failed bool
+			if client == "CLI" {
+				args := []string{"story", op, file, "--json"}
+				if op == "patch" {
+					args = append(args, "--revision", revision, "--edits", edits)
+				}
+				if mode == "preview" {
+					args = append(args, "--dry-run")
+				}
+				var out, stderr bytes.Buffer
+				var code int
+				background(t, s, func() { code = agent.Main(p, args, &out, &stderr, agent.Options{}) }, decide)
+				raw = out.String()
+				failed = code != 0
+			} else {
+				args := map[string]any{"file": file}
+				if op == "patch" {
+					args["revision"] = revision
+					args["edits"] = edits
+				}
+				if mode == "preview" {
+					args["dry-run"] = true
+				}
+				reply := relay("tools/call", map[string]any{"name": "story_" + op, "arguments": args}, decide)
+				failed = reply.Result.IsError
+				raw = string(reply.Result.StructuredContent)
+				if failed && len(reply.Result.Content) > 0 {
+					raw = reply.Result.Content[0].Text
+				}
+			}
+			expected := 0
+			if approve || mode == "reject" {
+				expected = 1
+			}
+			if decisions != expected || failed != (mode == "reject" || mode == "stale") {
+				t.Fatalf("%s %s decisions=%d error=%v: %.300s", client, mode, decisions, failed, raw)
+			}
+			if failed {
+				if !strings.Contains(raw, map[string]string{"stale": "revision", "reject": "rejected"}[mode]) {
+					t.Fatalf("unexpected %s failure: %.300s", client, raw)
+				}
+				return ""
+			}
+			var result struct {
+				OK, DryRun bool
+				Changes    []json.RawMessage
+				Value      struct {
+					Dirty                    bool
+					Revision, Source, Origin string
+				}
+			}
+			if json.Unmarshal([]byte(raw), &result) != nil || !result.OK || result.DryRun != (mode == "preview") || result.Value.Origin != "live" || !result.Value.Dirty || result.Value.Revision == "" {
+				t.Fatalf("%s %s: %.420s", client, mode, raw)
+			}
+			if op == "get" && result.Value.Source != source() {
+				t.Fatalf("%s returned stale contents", client)
+			}
+			if op == "patch" && len(result.Changes) != 4 {
+				t.Fatalf("%s incomplete proposal: %.450s", client, raw)
+			}
+			return result.Value.Revision
+		}
+		baseline, first := source(), snapshot()
+		if call("get", "", "read") != first || call("patch", first, "preview") != first {
+			t.Fatalf("%s preview mismatch", client)
+		}
+		call("patch", first, "reject")
+		if source() != baseline || snapshot() != first {
+			t.Fatalf("%s rejection changed source", client)
+		}
+		applied := call("patch", first, "apply")
+		changed := source()
+		if applied == first || !strings.Contains(changed, "sendagain") || !strings.Contains(changed, "sequence=asset") || call("get", "", "read") != applied {
+			t.Fatalf("%s partial change", client)
+		}
+		call("patch", first, "stale")
+		if applied != snapshot() || changed != source() {
+			t.Fatalf("%s overwrote concurrent changes", client)
+		}
+		undo()
+		if source() != baseline || call("get", "", "read") != snapshot() {
+			t.Fatalf("%s one undo did not recover the dirty source", client)
+		}
+	}
+}
+
+const rewardRoute = `{"answers":{"question":"open"},"ready":{"enter":true},"globals":{"coins":"7","rewardCount":"0"},"skipAt":"176400000","expect":{"rewardCount":"1","coins":"12","status":"\"Completed\""}}`
+const restoreReward = `[{"op":"insert","source":"marker id=\"issue\" {at=423360000 order=1 kind=\"add\" target=\"rewardCount\" value=1 group=\"reward\" scope=\"attempt\" branch=\"open\" when=\"gateOpen\" equals=true}"}]`
+
+// Check the expected final action as well as equality. Both branches can miss the same action.
+func checkStoryFinalAction(t *testing.T, env *bridgeEnv, call func(string, map[string]any, bool) string) {
+	t.Helper()
+	const path = "assets/airlock.aesequence"
+	ed := env.ctx
+	score, err := ed.OpenAsset(assetAt(t, ed, path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := readRel(t, ed, path)
+	type state struct {
+		Value struct {
+			Revision, Origin string
+			Dirty            bool
+			Sequence         struct {
+				Equal           bool
+				Normal, Skipped struct{ Facts map[string]string }
+				Unmet           []struct{ Key string }
+			}
+		}
+	}
+	invoke := func(tool string, a map[string]any) state {
+		t.Helper()
+		a["file"] = path
+		var x state
+		if raw := call("story_"+tool, a, false); json.Unmarshal([]byte(raw), &x) != nil || x.Value.Origin != "live" || x.Value.Revision == "" {
+			t.Fatalf("%s missing live result: %.280s", tool, raw)
+		}
+		return x
+	}
+	preview := func(want bool) string {
+		t.Helper()
+		x := invoke("route", map[string]any{"route": rewardRoute}).Value
+		seq := x.Sequence
+		if !x.Dirty || !seq.Equal || seq.Normal.Facts["coins"] != "12" || seq.Skipped.Facts["coins"] != "12" || readRel(t, ed, path) != original {
+			t.Fatalf("inconsistent live test %+v", x)
+		}
+		if want {
+			if len(seq.Unmet) != 0 || seq.Normal.Facts["rewardCount"] != "1" || seq.Skipped.Facts["rewardCount"] != "1" {
+				t.Fatal("missing reward", seq)
+			}
+		} else if len(seq.Unmet) != 1 || seq.Unmet[0].Key != "rewardCount" {
+			t.Fatal("missing final action escaped detection", seq)
+		}
+		return x.Revision
+	}
+	at := invoke("get", map[string]any{}).Value.Revision
+	invoke("patch", map[string]any{"edits": `[{"op":"remove","id":"issue"}]`, "revision": at})
+	missing := preview(false)
+	invoke("patch", map[string]any{"edits": restoreReward, "revision": missing})
+	preview(true)
+	if err := ed.UndoAsset(score); err != nil {
+		t.Fatal(err)
+	}
+	preview(false)
+	if err := ed.RedoAsset(score); err != nil {
+		t.Fatal(err)
+	}
+	preview(true)
+}
 
 func TestStoryAgentRevisionAndSave(t *testing.T) {
 	root := copyExample(t, "last-signal")
@@ -111,9 +349,22 @@ func TestStoryAgentRevisionAndSave(t *testing.T) {
 	call("story_patch", map[string]any{"revision": first, "edits": link, "dry-run": true}, false)
 	edits := `[
  {"op":"set","field":"variables","value":"[{name=\"online\" scope=\"global\" type=\"bool\" default=false}]"},
+ {"op":"set","id":"request","field":"sequence","value":"asset(\"` + filmID.String() + `\")"},
  {"op":"remove","id":"later"},
  {"op":"insert","parent":"answer","source":"option id=\"sendagain\" { text=\"radio.accept\" enabled={var=\"online\" op=\"eq\" value=true} reason=\"radio.storm\" next={id=\"resend\" to=\"offline\"} }"}
  ]`
+	checkStoryClients(t, s, p, file, edits, revision, func() string {
+		if readRel(t, ed, file) != original || !doc.Dirty() {
+			t.Fatal("external operation modified saved document")
+		}
+		return string(doc.Source.Code.Bytes())
+	}, func() {
+		if err := ed.UndoAsset(doc); err != nil {
+			t.Fatal(err)
+		}
+		wait()
+	})
+	first = revision()
 	call("story_patch", map[string]any{"revision": first, "edits": `[{"op":"remove","id":"active"}]`}, true)
 	call("story_patch", map[string]any{"revision": first, "edits": edits, "dry-run": true}, false)
 	if first != revision() {
@@ -137,6 +388,7 @@ func TestStoryAgentRevisionAndSave(t *testing.T) {
 		t.Fatalf("choice reason or translation missing: %.1550s", res)
 	}
 
+	checkStoryFinalAction(t, &env, call)
 	if err = ed.UndoAsset(doc); err != nil {
 		t.Fatal(err)
 	}
@@ -281,13 +533,13 @@ func TestStoryEditingOnDisk(t *testing.T) {
 		t.Fatal("no new clip")
 	}
 	patch(start.Revision, edits, false, true)
-	const route = `{"answers":{"question":"open"},"ready":{"enter":true},"globals":{"coins":"7","rewardCount":"0"},"skipAt":"176400000","expect":{"rewardCount":"1","coins":"12","status":"\"Completed\""}}`
+	const route = rewardRoute
 	rehearse := func() result { return run("route", agent.Args{"file": file, "route": route}, false) }
 	missing := rehearse().Sequence
 	if !missing.Equal || len(missing.Unmet) != 1 || missing.Unmet[0].Key != "rewardCount" {
 		t.Fatalf("missed identical faulty outcomes: %+v", missing)
 	}
-	patch(changed.Revision, `[{"op":"insert","source":"marker id=\"issue\" {at=423360000 order=1 kind=\"add\" target=\"rewardCount\" value=1 group=\"reward\" scope=\"attempt\" branch=\"open\" when=\"gateOpen\" equals=true}"}]`, false, false)
+	patch(changed.Revision, restoreReward, false, false)
 	done := rehearse().Sequence
 	if !done.Equal || len(done.Unmet) != 0 || done.Normal.Facts["coins"] != "12" || done.Skipped.Facts["rewardCount"] != "1" {
 		t.Fatalf("reward mismatch: %+v", done)
