@@ -131,8 +131,8 @@ func (p *Player) finish(phase Phase, err error) {
 func (p *Player) Stop()  { p.finish(Stopped, nil) }
 func (p *Player) Close() { p.finish(Released, nil) }
 
-// Seek sets a clip-relative position in nanoseconds. The previous picture is withdrawn immediately.
-func (p *Player) Seek(ns int64) bool {
+// SeekNS sets a clip-relative position in nanoseconds. The previous picture is withdrawn immediately.
+func (p *Player) SeekNS(ns int64) bool {
 	if p.clip == nil || ns < 0 || ns >= p.state.Duration {
 		return false
 	}
@@ -151,7 +151,7 @@ func (p *Player) Play() bool {
 		return false
 	}
 	if p.mode == Ended {
-		p.Seek(0)
+		p.SeekNS(0)
 	}
 	p.mode = Playing
 	p.request()

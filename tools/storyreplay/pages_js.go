@@ -170,7 +170,7 @@ func pagedMovie(b *player.Bundle, partial bool) ([]byte, error) {
 			} else {
 				phase("worker-retry")
 			}
-			if !worker.Seek(887 * matroska.Second / 4) {
+			if !worker.SeekNS(887 * matroska.Second / 4) {
 				return nil, fmt.Errorf("worker refused seek")
 			}
 			if fail {

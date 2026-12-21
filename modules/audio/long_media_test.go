@@ -166,7 +166,7 @@ func TestTenMinutesOfMedia(t *testing.T) {
 		start := int64(segment*199%585) * mediaRate
 		clock := func(samples int64) int64 { return (samples*matroska.Second + mediaRate/2) / mediaRate }
 		before := time.Now()
-		if !player.Seek(clock(start)) {
+		if !player.SeekNS(clock(start)) {
 			t.Fatal("seek")
 		}
 		wait()

@@ -93,7 +93,7 @@ func TestPlayerFollowsPTSAndLastSeek(t *testing.T) {
 	if p.Status().Position != 30_000_000 || p.Status().Phase != Paused {
 		t.Fatal("pause", p.Status())
 	}
-	if p.Seek(-1) || p.Seek(p.Status().Duration) || !p.Seek(0) || !p.Seek(111_000_000) || p.Picture().Pixels != nil {
+	if p.SeekNS(-1) || p.SeekNS(p.Status().Duration) || !p.SeekNS(0) || !p.SeekNS(111_000_000) || p.Picture().Pixels != nil {
 		t.Fatal("seek")
 	}
 	pollPhase(t, &p, Paused)

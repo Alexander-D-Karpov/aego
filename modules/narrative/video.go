@@ -214,7 +214,7 @@ func (s *Service) ControlVideo(owner scene.NodeHandle, id int64, action string, 
 	case "play":
 		return v.player.Play()
 	case "seek":
-		if !v.player.Seek(value) {
+		if !v.player.SeekNS(value) {
 			return false
 		}
 		v.position, v.fraction, v.drift = 0, 0, 0
@@ -330,13 +330,13 @@ func (s *Service) updateMovie(c *engine.Context, v *movieSlot) {
 		}
 		if v.position < st.Position || v.position-st.Position > matroska.Second/4 {
 			s.stopTrack(v)
-			v.player.Seek(v.position)
+			v.player.SeekNS(v.position)
 		} else if v.position > st.Position {
 			v.player.Play()
 			v.player.Advance(v.position - st.Position)
 		}
 	} else if v.position > 0 {
-		v.player.Seek(min(st.Duration-1, v.position))
+		v.player.SeekNS(min(st.Duration-1, v.position))
 		v.position = 0
 	} else if !hold && c.Dt > 0 && (st.Phase == matroska.Playing || st.Phase == matroska.Buffering) {
 		d := v.fraction + c.Dt*matroska.Second

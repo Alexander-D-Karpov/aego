@@ -227,7 +227,7 @@ func (v *videoView) play(now float64) {
 	at := v.player.Status().Position
 	if at < v.in || at >= v.out {
 		at = v.in
-		v.player.Seek(at)
+		v.player.SeekNS(at)
 	}
 	v.last = now
 	v.playing = v.player.Play()
@@ -271,10 +271,10 @@ func (v *videoView) advance(now float64) {
 	if at+dt >= v.out {
 		v.pause()
 		if v.loop {
-			v.player.Seek(v.in)
+			v.player.SeekNS(v.in)
 			v.play(now)
 		} else {
-			v.player.Seek(v.out - 1)
+			v.player.SeekNS(v.out - 1)
 		}
 		return
 	}
@@ -284,7 +284,7 @@ func (v *videoView) advance(now float64) {
 func (v *videoView) step(index int) {
 	if c := v.player.Clip(); c != nil {
 		v.pause()
-		v.player.Seek(c.PTS(min(c.Frames()-1, max(0, index))))
+		v.player.SeekNS(c.PTS(min(c.Frames()-1, max(0, index))))
 	}
 }
 
