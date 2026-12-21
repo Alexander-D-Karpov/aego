@@ -15,6 +15,7 @@ import affected_packages
 RULES = {
     'ci-infrastructure': ('ci-infrastructure-test', 'ci-full'),
     'go': (),
+    'story': ('test-story-fast', 'test-story-wasm'),
     'docs': ('site-check', 'web-smoke', 'component-try'),
     'web': ('ci-fast', 'web-smoke', 'stage12-release-check', 'component-try'),
     'studio-web': ('studio-web-test', 'web-smoke', 'component-try'),
@@ -55,6 +56,10 @@ def plan(root, paths):
     go_paths = []
     for name in sorted(set(paths)):
         names = categories(name)
+        if name.startswith(("format/dialogue/", "format/sequence/", "format/captions/", "format/matroska/",
+                            "format/capture/", "core/mediatime/", "audio/mix/", "render/recording/",
+                            "modules/narrative/", "examples/last-signal/", "tools/mediaprobe/", "tests/storyreplay/")):
+            names.append("story")
         groups.append({'path': name, 'categories': names})
         for category in names:
             targets.update(RULES[category])

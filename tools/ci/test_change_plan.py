@@ -30,6 +30,15 @@ class ChangePlanTest(unittest.TestCase):
         self.assertTrue({'site-check', 'test-gl', 'studio-web-test', 'web-smoke', 'component-try'} <=
                         set(result['suggested_make_targets']))
 
+    def test_story_paths_keep_package_checks_and_full_fallback(self):
+        with mock.patch.object(PLAN.affected_packages, 'affected_packages', return_value=['aego/format/sequence']) as graph:
+            result = PLAN.plan(ROOT, ['format/sequence/run.go', 'examples/last-signal/assets/operator.aedialogue'])
+        graph.assert_called_once_with(ROOT, ['format/sequence/run.go'])
+        self.assertTrue({'test-story-fast','test-story-wasm','ci-full'} <= set(result['suggested_make_targets']))
+        for path in ('modules/narrative/module.mk','render/recording/live.go','format/matroska/movie.go','audio/mix/tap.go'):
+            with mock.patch.object(PLAN.affected_packages, 'affected_packages', return_value=['aego/format/sequence']):
+                self.assertIn('test-story-fast', PLAN.plan(ROOT,[path])['suggested_make_targets'])
+
     def test_unmapped_assets_and_build_configuration_always_escalate(self):
         for path in ('examples/platformer-stable/assets/hero.png', 'tools/websmoke/package-lock.json',
                      '.github/workflows/ci.yml', 'tools/gendocs/site/static/generated.sh', 'random.file'):

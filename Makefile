@@ -550,6 +550,7 @@ ci-suite:
 	@case "$$AEGO_CI_SUITE" in \
 	  infra) target=ci-infrastructure-test ;; \
 	  integration-race) target=test-race-integration ;; \
+	  story) target=test-story-fast ;; \
 	  studio-core) target=studio-web-test ;; \
 	  component-try) target=component-try ;; \
 	  editor) target=test-editor ;; \
@@ -749,7 +750,7 @@ help:
 	@printf "  make test-editor      Build & test editor, app, sdk, modules\n"
 	@printf "  make check-remoteart  Format, vet, lint & race-test Remote Art + Art Studio\n"
 	@printf "  make i18n-check       Verify i18n catalogs match code\n"
-	@printf "  make ci-fast          Check CI, web fixtures, Try ZIPs, clocks and noise\n"
+	@printf "  make ci-fast          Check CI, web fixtures, Try ZIPs, clocks, noise and story media\n"
 	@printf "  make ci               Run full CI gate\n"
 
 fmt:
