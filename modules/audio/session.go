@@ -91,6 +91,7 @@ func (m *Module) AttachWorld(ctx *module.AttachContext) error {
 	ctx.World.SetView(persistence.PortalMusicID, s)
 	ctx.World.SetView(voiceover.ServiceID, voiceover.Player(s))
 	ctx.World.SetView(cinematic.SoundID, cinematic.Sound(s))
+	ctx.World.SetView(cinematic.TrackMixerID, cinematic.TrackMixer(s))
 	if s.hub != nil {
 		s.hub.Probe(typeSound, s.alive)
 	}
@@ -114,6 +115,7 @@ func (m *Module) DetachWorld(ctx *module.AttachContext) {
 		ctx.World.RemoveService(persistence.PortalMusicID)
 		ctx.World.RemoveService(voiceover.ServiceID)
 		ctx.World.RemoveService(cinematic.SoundID)
+		ctx.World.RemoveService(cinematic.TrackMixerID)
 	}
 	ctx.World.RemoveService(MixerID)
 }

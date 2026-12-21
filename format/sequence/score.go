@@ -44,7 +44,15 @@ type Key struct {
 
 type RoleMap struct{ Child, Parent string }
 
+type AudioMix struct {
+	Bus     string
+	Pan     float32
+	Spatial bool
+}
+
 type Clip struct {
+	MuteVideo       bool
+	Mix             AudioMix
 	Bindings        []RoleMap
 	ID              string
 	Window          Window
@@ -214,6 +222,16 @@ func Compile(s Score) (*Program, error) {
 			c := &t.Clips[j]
 			if err := register(c.ID); err != nil {
 				return nil, err
+			}
+			if c.MuteVideo && t.Kind != "video" {
+				return nil, fmt.Errorf("clip %q: muteVideo requires a video track", c.ID)
+			}
+			if c.Mix != (AudioMix{}) {
+				if t.Kind != "sound" && t.Kind != "music" && t.Kind != "voice" ||
+					!(c.Mix.Pan >= -1 && c.Mix.Pan <= 1) || c.Mix.Spatial && c.Mix.Pan != 0 ||
+					c.Mix.Bus != "" && (!valid(c.Mix.Bus) || len(c.Mix.Bus) > 48) {
+					return nil, fmt.Errorf("clip %q: invalid bus, pan or spatial target", c.ID)
+				}
 			}
 			if c.Events != "" && (t.Kind != "animClip" || c.Events != "all" && c.Events != "gameplay" && c.Events != "presentation") {
 				return nil, fmt.Errorf("clip %q: invalid animation event policy %q", c.ID, c.Events)
@@ -402,6 +420,9 @@ func Compile(s Score) (*Program, error) {
 }
 
 type Sample struct {
+	MuteVideo                              bool
+	Mix                                    AudioMix
+	Speed                                  float64
 	Track, Clip, Kind, Role, Property, Key string
 	Asset                                  ids.AssetID
 	Source                                 media.Tick
@@ -465,7 +486,7 @@ func sampleClip(t *Track, c *Clip, at media.Tick) (Sample, bool) {
 	if err != nil {
 		return Sample{}, false
 	}
-	s := Sample{Track: t.ID, Clip: c.ID, Kind: t.Kind, Role: t.Role, Property: t.Property, Key: c.Key, Asset: c.Asset, Source: pos, Value: 1, Weight: 1}
+	s := Sample{MuteVideo: c.MuteVideo, Mix: c.Mix, Speed: float64(c.Window.Speed.Num) / float64(c.Window.Speed.Den), Track: t.ID, Clip: c.ID, Kind: t.Kind, Role: t.Role, Property: t.Property, Key: c.Key, Asset: c.Asset, Source: pos, Value: 1, Weight: 1}
 	if len(c.Keys) > 0 {
 		s.Value = valueAt(c.Keys, pos)
 	}

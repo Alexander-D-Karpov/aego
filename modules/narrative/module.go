@@ -147,16 +147,18 @@ type session struct {
 }
 
 type Service struct {
-	world        *engine.World
-	sc           *scene.Scene
-	module       *Module
-	runs, tokens int64
-	sessions     [4]session
-	voices       [4]performance
-	director     director
-	frame        FilmFrame
-	movies       movieDeck
-	samples      []sequence.Sample
+	world              *engine.World
+	sc                 *scene.Scene
+	module             *Module
+	runs, tokens       int64
+	sessions           [4]session
+	voices             [4]performance
+	director           director
+	frame              FilmFrame
+	movies             movieDeck
+	samples            []sequence.Sample
+	requests, sounding []liveCue
+	overdub            bool
 }
 
 func Of(w *engine.World) *Service {

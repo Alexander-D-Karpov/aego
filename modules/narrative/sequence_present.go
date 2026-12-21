@@ -47,6 +47,7 @@ func (f *FilmFrame) Clear() {
 }
 func (s *Service) resetPresentation() {
 	s.closeMovies()
+	s.clearCues()
 	s.clearFilm()
 }
 func (s *Service) clearFilm() {
@@ -59,6 +60,7 @@ func (s *Service) clearFilm() {
 func (s *Service) drawSequences() {
 	s.clearFilm()
 	s.beginMovies()
+	s.requests = s.requests[:0]
 	var a [sequenceSlots]*performanceSlot
 	order := a[:0]
 	for i := range s.director.slots {
@@ -81,11 +83,15 @@ func (s *Service) drawSequences() {
 		}
 		s.frame.Compose(s.sc, s.samples, resolve)
 		for _, v := range s.samples {
-			if v.Kind == "video" {
+			switch v.Kind {
+			case "music", "voice", "sound":
+				s.requestCue(x, resolve(v.Role), v)
+			case "video":
 				s.requestMovie(x, resolve(v.Role), v)
 			}
 		}
 	}
+	s.mixCues()
 	for h, t := range s.frame.poses {
 		s.sc.SetRenderLocal(h, t)
 	}

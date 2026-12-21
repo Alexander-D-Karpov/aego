@@ -111,7 +111,7 @@ script Receiver {
 
     func launch() {
         film = sequence.Prepare(Opening, "east", string(save.GlobalInt("attempt", 0)))
-        if sequence.Bind(film, "Bridge", Airlock) && sequence.Bind(film, "Handle", Handle) && sequence.Bind(film, "Operator", Operator) && sequence.Bind(film, "HUD", node) {
+        if sequence.Bind(film, "Bridge", Airlock) && sequence.Bind(film, "Handle", Handle) && sequence.Bind(film, "Operator", Operator) && sequence.Bind(film, "HUD", node) && sequence.Bind(film, "Console", Handle) {
             sequence.Play(film)
             stageView()
         } else {
@@ -299,7 +299,8 @@ script Receiver {
         if save.GlobalBool("gateOpen",false) { line = "radio.released" }
         archive := wide && sequence.Clip(film, "Security") == "Blackout"
         ui.SetFlag(view, "footage", archive)
-        if archive { line = "radio.storm" }
+        reportKey := sequence.CaptionKey(film, "Log")
+        if reportKey != "" { line = reportKey }
         if state == "Completed" { line = "radio.account" }
         if restoringYard || shot() == "request" { line = "radio.transfer" }
         button := "radio.proceed"
@@ -308,7 +309,7 @@ script Receiver {
             line = "radio.transferError"
         }
         if outside { line = "radio.completed" }
-        if archive && !Captions {
+        if reportKey != "" && !Captions {
             ui.SetText(view, "wideMessage", "")
         } else {
             ui.SetText(view, "wideMessage", ui.Translate(line))

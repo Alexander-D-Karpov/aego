@@ -5383,6 +5383,9 @@ messages version=1 lang=en {
   msg "editor.sequence.branch" {
     text="Branch"
   }
+  msg "editor.sequence.bus" {
+    text="Mixer bus ID (blank for default)"
+  }
   msg "editor.sequence.caption" {
     text="Caption key"
   }
@@ -5485,6 +5488,9 @@ messages version=1 lang=en {
   msg "editor.sequence.mute" {
     text="Mute track"
   }
+  msg "editor.sequence.mute_video" {
+    text="Mute embedded audio"
+  }
   msg "editor.sequence.need_scene" {
     text="Open a scene and stop Play before previewing."
   }
@@ -5514,6 +5520,9 @@ messages version=1 lang=en {
   }
   msg "editor.sequence.order" {
     text="Order"
+  }
+  msg "editor.sequence.pan" {
+    text="Pan (−1 to 1)"
   }
   msg "editor.sequence.paste" {
     text="Paste"
@@ -5574,6 +5583,9 @@ messages version=1 lang=en {
   }
   msg "editor.sequence.source_tick" {
     text="Source tick"
+  }
+  msg "editor.sequence.spatial" {
+    text="Follow bound node in space"
   }
   msg "editor.sequence.split" {
     text="Split"

@@ -4,6 +4,7 @@ sequence version=1 {
   role id="Operator" {kind="actor"}
   role id="Bridge" {kind="shot"}
   role id="HUD" {kind="screen"}
+  role id="Console" {kind="bus"}
   track id="Cut" {kind="shot" role="Bridge" property="active"
     clip id="Station" {start=0 end=176400000}
     clip id="Archive" {start=176400000 end=388080000}
@@ -19,7 +20,16 @@ sequence version=1 {
     clip id="Smile" {start=35280000 end=141120000 in=98784000 asset=asset("15d10000000000000000000000000005")}
   }
   track id="Security" {kind="video" role="HUD" property="Feed"
-    clip id="Blackout" {start=176400000 end=388080000 asset=asset("1529ebb1b87f47ef9a223f479723fc71")}
+    clip id="Blackout" {muteVideo=true start=176400000 end=388080000 asset=asset("1529ebb1b87f47ef9a223f479723fc71")}
+  }
+  track id="Report" {kind="voice" role="HUD" property="narration"
+    clip id="Storm" {start=176400000 end=388080000 asset=asset("15a10000000000000000000000000005") bus="radio"}
+  }
+  track id="Beacon" {kind="music" role="Console" property="theme"
+    clip id="Chime" {start=70560000 end=352800000 asset=asset("15f20000000000000000000000000002") pan=-0.25 fadeIn=17640000 fadeOut=35280000
+      key {at=0 value=0.32}
+      key {at=105840000 value=0.14}
+    }
   }
   track id="Log" {kind="subtitle" role="HUD" property="caption"
     clip id="LogEntry" {start=176400000 end=388080000 text="radio.storm"}

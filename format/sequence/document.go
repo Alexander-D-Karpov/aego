@@ -177,6 +177,16 @@ func (p *Program) document() *aetext.Node {
 			}
 			put(b, "text", c.Key)
 			put(b, "events", c.Events)
+			put(b, "bus", c.Mix.Bus)
+			if c.MuteVideo {
+				b.SetField("muteVideo", aetext.Bool(true))
+			}
+			if c.Mix.Spatial {
+				b.SetField("spatial", aetext.Bool(true))
+			}
+			if c.Mix.Pan != 0 {
+				b.SetField("pan", aetext.Float32(c.Mix.Pan))
+			}
 			if len(c.Bindings) > 0 {
 				fields := make([]aetext.Value, len(c.Bindings))
 				for j, m := range c.Bindings {
@@ -408,9 +418,9 @@ func ReadClip(b *aetext.Node) (Clip, error) {
 	if b == nil || b.Head != "clip" || len(b.Blocks) > MaxKeys {
 		return Clip{}, fmt.Errorf("expected a clip with bounded keys")
 	}
-	r := check(b, "start", "end", "in", "loop", "speed", "den", "phase", "text", "asset", "fadeIn", "fadeOut", "roles", "events")
+	r := check(b, "start", "end", "in", "loop", "speed", "den", "phase", "text", "asset", "fadeIn", "fadeOut", "roles", "events", "pan", "bus", "spatial", "muteVideo")
 	w := Window{Start: r.requiredTick("start"), End: r.requiredTick("end"), In: r.tick("in"), Loop: r.tick("loop"), Speed: media.Rate{Num: r.u32("speed", 1), Den: r.u32("den", 1)}, Phase: r.u32("phase", 0)}
-	c := Clip{ID: r.id(), Window: w, Key: r.str("text"), Events: r.str("events"), FadeIn: r.tick("fadeIn"), FadeOut: r.tick("fadeOut")}
+	c := Clip{MuteVideo: r.flag("muteVideo"), Mix: AudioMix{Bus: r.str("bus"), Pan: r.decimal("pan"), Spatial: r.flag("spatial")}, ID: r.id(), Window: w, Key: r.str("text"), Events: r.str("events"), FadeIn: r.tick("fadeIn"), FadeOut: r.tick("fadeOut")}
 	if v, ok := b.Field("roles"); ok {
 		if v.Kind != aetext.VList || len(v.List) > MaxRoles {
 			return c, fmt.Errorf("clip %q: expected a role map list", c.ID)
@@ -463,8 +473,8 @@ func ReadClip(b *aetext.Node) (Clip, error) {
 				r.bad("tangent")
 			}
 		}
-		key.In = r.slope("inSlope")
-		key.Out = r.slope("outSlope")
+		key.In = r.decimal("inSlope")
+		key.Out = r.decimal("outSlope")
 		c.Keys = append(c.Keys, key)
 		if r.err != nil {
 			return c, r.err
@@ -473,7 +483,7 @@ func ReadClip(b *aetext.Node) (Clip, error) {
 	return c, nil
 }
 
-func (r *reader) slope(field string) float32 {
+func (r *reader) decimal(field string) float32 {
 	v, ok := r.n.Field(field)
 	if !ok {
 		return 0

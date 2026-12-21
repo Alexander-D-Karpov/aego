@@ -1082,6 +1082,18 @@ messages version=1 lang=ru {
   msg "editor.sequence.scope" {
     text="Область действия"
   }
+  msg "editor.sequence.mute_video" {
+    text="Отключить звук видео"
+  }
+  msg "editor.sequence.bus" {
+    text="ID шины микшера (пусто — по умолчанию)"
+  }
+  msg "editor.sequence.pan" {
+    text="Панорама (от −1 до 1)"
+  }
+  msg "editor.sequence.spatial" {
+    text="Следовать за привязанным узлом в пространстве"
+  }
   msg "editor.sequence.source" {
     text="Начало в источнике"
   }

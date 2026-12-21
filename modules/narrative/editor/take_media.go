@@ -14,6 +14,7 @@ import (
 	"aego/audio/codec"
 	_ "aego/audio/codec/vorbis"
 	_ "aego/audio/codec/wav"
+	"aego/audio/dsp"
 	"aego/core/ids"
 	media "aego/core/mediatime"
 	"aego/format/matroska"
@@ -302,6 +303,9 @@ func (m *takeMedia) mix(ctx context.Context, rate int, first int64, pcm []int16)
 			default:
 				continue
 			}
+			if v.MuteVideo {
+				continue
+			}
 			s := m.sources[v.Asset]
 			if s == nil {
 				return fmt.Errorf("sequence: no media for %s", v.Clip)
@@ -316,6 +320,8 @@ func (m *takeMedia) mix(ctx context.Context, rate int, first int64, pcm []int16)
 			level := v.Weight
 			if v.Kind != "video" {
 				level *= v.Value
+				gl, gr := dsp.Pan(2, v.Mix.Pan)
+				x, y = x*gl, y*gr
 			}
 			l += x * level
 			r += y * level

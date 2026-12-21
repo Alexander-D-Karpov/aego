@@ -13,6 +13,7 @@ import (
 	"aego/core/clock"
 	"aego/core/ids"
 	"aego/core/mathx"
+	media "aego/core/mediatime"
 	"aego/core/rng"
 	"aego/data"
 	"aego/engine"
@@ -70,6 +71,7 @@ type Options struct {
 }
 
 type voiceRec struct {
+	origin      float64
 	personal    int
 	clip        ids.AssetID
 	id          mix.VoiceID
@@ -115,25 +117,27 @@ type coolEntry struct {
 }
 
 type playReq struct {
-	resolved bool
-	personal int
-	clip     ids.AssetID
-	event    ids.AssetID
-	owner    scene.NodeHandle
-	sp       Spatial
-	at       mathx.Vec2
-	volume   float32
-	pitch    float32
-	pan      float32
-	fade     float32
-	bus      int
-	prio     int32
-	source   bool
-	spatial  bool
-	follow   bool
-	loop     bool
-	game     bool
-	music    bool
+	cinematic bool
+	offset    media.Tick
+	resolved  bool
+	personal  int
+	clip      ids.AssetID
+	event     ids.AssetID
+	owner     scene.NodeHandle
+	sp        Spatial
+	at        mathx.Vec2
+	volume    float32
+	pitch     float32
+	pan       float32
+	fade      float32
+	bus       int
+	prio      int32
+	source    bool
+	spatial   bool
+	follow    bool
+	loop      bool
+	game      bool
+	music     bool
 }
 
 type Service struct {
@@ -341,17 +345,48 @@ func (s *Service) start(r *playReq) Sound {
 	}
 	p := mix.PlayParams{Bus: bus, Gain: gain, Pan: pan, Pitch: r.pitch, Priority: r.prio, Loop: r.loop, FadeIn: r.fade}
 	var cancel chan struct{}
+	var start int64
+	var origin float64
+	if r.cinematic {
+		rate, frames := c.Art.Rate, c.Art.Frames
+		if c.Mem != nil {
+			rate, frames = c.Mem.Rate, c.Mem.Frames()
+		}
+		start, err = media.Rescale(int64(r.offset), int64(rate), int64(media.Second))
+		if err != nil || start < 0 || start >= frames {
+			return 0
+		}
+	}
 	if c.Mem != nil {
 		p.Memory = c.Mem
+		if r.cinematic && p.Memory.Loop {
+			single := *p.Memory
+			single.Loop = false
+			p.Memory = &single
+		}
 	} else {
-		st, cn, err := c.stream(r.loop)
+		if r.cinematic {
+			origin = float64(start) / float64(c.Art.Rate)
+		}
+		st, cn, err := c.streamAt(r.loop, start)
 		if err != nil {
 			s.m.warnAsset(r.clip, err)
 			return 0
 		}
 		p.Stream, cancel = st, cn
 	}
-	id := mx.Play(p)
+	var id mix.VoiceID
+	if r.cinematic {
+		var out [1]mix.VoiceID
+		if p.Memory == nil {
+			start = 0
+		}
+		if mx.Schedule([]mix.Cue{{PlayParams: p, Seek: start}}, nil, out[:]) {
+			id = out[0]
+		}
+	} else {
+		id = mx.Play(p)
+	}
 	if !id.Valid() {
 		if cancel != nil {
 			close(cancel)
@@ -360,7 +395,7 @@ func (s *Service) start(r *playReq) Sound {
 	}
 	s.born++
 	rec := voiceRec{
-		clip: r.clip, personal: r.personal,
+		clip: r.clip, personal: r.personal, origin: origin,
 		id: id, owner: r.owner, event: r.event, sp: r.sp, at: r.at, volume: vol, clipGain: c.Gain,
 		sentG: gain, sentP: pan, pitch: r.pitch, bus: Bus(bus), loop: r.loop, born: s.born, cancel: cancel, source: r.source, spatial: r.spatial,
 		follow: r.follow, game: r.game, music: r.music, length: c.Seconds,

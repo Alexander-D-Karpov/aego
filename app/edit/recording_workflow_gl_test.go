@@ -316,7 +316,8 @@ func TestSequenceRecordingNative(t *testing.T) {
 	for range 7 {
 		key(input.KeyTab)
 	}
-	for _, path := range []string{"/Airlock/Handle", "/Airlock/Operator", "/Airlock", "/Receiver"} {
+	pathsByRole := []string{"/Airlock/Handle", "/Airlock/Operator", "/Airlock", "/Receiver", "/Airlock/Handle"}
+	for _, path := range pathsByRole {
 		edit(path)
 		key(input.KeyTab)
 	}
@@ -329,7 +330,7 @@ func TestSequenceRecordingNative(t *testing.T) {
 		t.Fatal("missing choice created output", err)
 	}
 	click(i18n.Tr("editor.record.export", "Export range"))
-	for range 12 {
+	for range 8 + len(pathsByRole) {
 		key(input.KeyTab)
 	}
 	key(input.KeyDown)
@@ -429,7 +430,7 @@ func TestSequenceRecordingNative(t *testing.T) {
 
 	// Keep the same unsaved bindings and change only the answer to the operator.
 	click(i18n.Tr("editor.record.export", "Export range"))
-	for range 12 {
+	for range 8 + len(pathsByRole) {
 		key(input.KeyTab)
 	}
 	key(input.KeyDown)

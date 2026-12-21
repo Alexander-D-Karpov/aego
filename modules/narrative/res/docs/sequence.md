@@ -69,6 +69,14 @@ Add a `nested` track, give it a channel and drag another sequence from Assets on
 
 The path `Intro/Look` selects track `Look` in clip `Intro`. A repeating clip includes the zero-based loop index, as in `Intro/0/Look`. Set the source loop length to the child duration. The parent window controls repetition. Skip stops for unanswered questions and external requests in the child. Stop cancels the whole run. Attempt rewards keep the same receipt across loops of that clip. Each invocation has its own answer. The player accepts eight levels including the root, up to 64 nested questions and 1,024 passes per clip within the total work budget. It rejects cycles, incompatible roles and ambiguous priorities. Changing a linked sequence invalidates a saved playhead.
 
+## Mix dialogue and music
+
+Bind a **voice** track to a screen role. For **music** or **sound**, bind a bus role to a scene node. A clip can name a mixer bus or use the project's default for that track type. Set a fixed pan from −1 (left) to 1 (right) or set it to zero and enable spatial tracking to follow the bound node. Use source In to trim the recording. Gain keys combine with fade in and fade out.
+
+In Last Signal, select **Blackout** on **Security**. Keep the embedded sound muted (`muteVideo=true`) while **Report** plays the localized voice. For a version with the original soundtrack, mute **Report** and enable the embedded sound. The text on **Log** follows the current language. A playing voice keeps its take until the cut.
+
+The runtime follows up to 32 active track sounds. The combined clip and clock speed must be between 0.25× and 4× for playback. After a seek the mixer starts at the new source time. It corrects drift of 60 ms or more, allowing for faster playback. A range export uses clip pan and gain. Spatial attenuation and effects from the live mixer are outside this offline mix.
+
 ## Temporary pose and camera tracks
 
 In Last Signal, scrub to 1.25 seconds. **Handle** turns 45° and moves its children. **Operator** plays a separate face animation. At 2 seconds both show the current gameplay pose again. The handle collider stays in place. To change collision, use a confirmed gameplay action.

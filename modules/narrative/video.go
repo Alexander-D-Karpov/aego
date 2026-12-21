@@ -26,6 +26,7 @@ type videoTarget struct {
 	name string
 }
 type movieRequest struct {
+	mute     bool
 	target   videoTarget
 	asset    ids.AssetID
 	run      int64
@@ -66,7 +67,7 @@ func (s *Service) requestMovie(x *performanceSlot, root scene.NodeHandle, v sequ
 		return
 	}
 	target := videoTarget{root, v.Property}
-	r := movieRequest{target: target, asset: v.Asset, run: x.id, clip: v.Clip, position: ns, alpha: v.Weight, paused: x.paused || x.token != 0}
+	r := movieRequest{mute: v.MuteVideo, target: target, asset: v.Asset, run: x.id, clip: v.Clip, position: ns, alpha: v.Weight, paused: x.paused || x.token != 0}
 	m := &s.movies
 	for i := range m.count {
 		if m.requests[i].target == target {
@@ -80,7 +81,7 @@ func (s *Service) requestMovie(x *performanceSlot, root scene.NodeHandle, v sequ
 	}
 }
 
-func (s *Service) localizedVideo(id ids.AssetID) ids.AssetID {
+func (s *Service) localizedMedia(id ids.AssetID) ids.AssetID {
 	if l, ok := engine.ServiceOf[localization.Media](s.world, localization.ServiceID); ok {
 		return l.Media(id)
 	}
@@ -147,7 +148,7 @@ func (s *Service) PlayVideo(owner, root scene.NodeHandle, element string, id ids
 		return 0, errors.New("video: no available player for this surface")
 	}
 	next := movieSlot{movieRequest: movieRequest{target: target, asset: id, alpha: 1}, owner: owner, volume: 1}
-	if err := s.openMovie(&next, s.localizedVideo(id)); err != nil {
+	if err := s.openMovie(&next, s.localizedMedia(id)); err != nil {
 		return 0, err
 	}
 	s.releaseMovie(v)
@@ -201,7 +202,7 @@ func (s *Service) ControlVideo(owner scene.NodeHandle, id int64, action string, 
 	case "retry":
 		s.stopTrack(v)
 		v.player.Close()
-		v.fault = s.openMovie(v, s.localizedVideo(v.asset))
+		v.fault = s.openMovie(v, s.localizedMedia(v.asset))
 		if v.fault != nil {
 			return false
 		}
@@ -271,7 +272,7 @@ func (s *Service) refreshMovies(c *engine.Context) {
 		if v.run == 0 {
 			s.releaseMovie(v)
 			v.volume = 1
-			v.fault = s.openMovie(v, s.localizedVideo(r.asset))
+			v.fault = s.openMovie(v, s.localizedMedia(r.asset))
 		}
 		v.movieRequest = r
 	}
@@ -280,7 +281,7 @@ func (s *Service) refreshMovies(c *engine.Context) {
 		if v.target.name == "" || v.run == 0 && v.player.Status().Phase == matroska.Stopped {
 			continue
 		}
-		if id := s.localizedVideo(v.asset); id != v.source {
+		if id := s.localizedMedia(v.asset); id != v.source {
 			pos := v.player.Status()
 			s.stopTrack(v)
 			v.player.Close()
@@ -338,7 +339,7 @@ func (s *Service) updateMovie(c *engine.Context, v *movieSlot) {
 		}
 	}
 	st = v.player.Status()
-	if hold || st.Phase != matroska.Playing && st.Phase != matroska.Buffering || st.Position >= st.Duration || clip.Samples() == 0 || s.world.Replaying() {
+	if hold || v.mute || st.Phase != matroska.Playing && st.Phase != matroska.Buffering || st.Position >= st.Duration || clip.Samples() == 0 || s.world.Replaying() {
 		s.stopTrack(v)
 		return
 	}

@@ -16,8 +16,16 @@ import (
 func TestTrackCompositionAndImport(t *testing.T) {
 	p := airlock(t)
 	data := p.Binary()
-	if deps := p.Dependencies(); len(deps) != 2 || deps[0] == deps[1] {
-		t.Fatal("expected separate animation and video dependencies", deps)
+	deps := p.Dependencies()
+	want := map[string]bool{"15a10000000000000000000000000005": true, "1529ebb1b87f47ef9a223f479723fc71": true, "15d10000000000000000000000000005": true, "15f20000000000000000000000000002": true}
+	for _, id := range deps {
+		if !want[id.String()] {
+			t.Fatal("unexpected or duplicate dependency", id)
+		}
+		delete(want, id.String())
+	}
+	if len(want) != 0 {
+		t.Fatal("missing timeline dependencies", want)
 	}
 	data[9]++
 	if _, err := Decode(data, "stale"); err == nil {
@@ -36,21 +44,25 @@ func TestTrackCompositionAndImport(t *testing.T) {
 	} {
 		dst = p.Evaluate(dst, tc.at)
 		var camera string
-		var movie, caption bool
+		var movie, caption, voice, music bool
 		pose := float32(-1)
 		for _, v := range dst {
 			switch v.Kind {
 			case "shot":
 				camera = v.Clip
 			case "video":
-				movie = v.Clip == "Blackout" && v.Property == "Feed" && v.Source == tc.at-5*sec/2 && v.Asset.String() == "1529ebb1b87f47ef9a223f479723fc71"
+				movie = v.MuteVideo && v.Clip == "Blackout" && v.Property == "Feed" && v.Source == tc.at-5*sec/2 && v.Asset.String() == "1529ebb1b87f47ef9a223f479723fc71"
+			case "voice":
+				voice = v.Mix.Bus == "radio" && v.Source == tc.at-5*sec/2
+			case "music":
+				music = v.Mix.Pan == -.25 && v.Source == tc.at-sec
 			case "subtitle":
 				caption = v.Key == "radio.storm"
 			case "pose":
 				pose = v.Value
 			}
 		}
-		if tc.cut != camera || tc.angle != pose || movie != (tc.cut == "Archive") || caption != movie {
+		if tc.cut != camera || tc.angle != pose || movie != (tc.cut == "Archive") || caption != movie || voice != movie || music != (tc.at >= sec && tc.at < 5*sec) {
 			t.Fatal(tc, dst)
 		}
 	}
@@ -65,6 +77,7 @@ func TestTrackCompositionAndImport(t *testing.T) {
 		{"version=1", "version=2"}, {"fps=60", "fps=0"}, {"fps=60", "fps=1 other=3"}, {"fps=60", "fps=60 fps=30"},
 		{"kind=\"add\"", "kind=\"callback\""}, {"target=\"coins\"", "target=\"not-a-fact\""}, {"value=90", "value=90 ease=\"unregistered\""},
 		{"start=176400000", "start=176399999"}, {"order=2", "order=1"}, {"scope=\"attempt\"", "scope=\"session\""}, {"role=\"Bridge\"", "role=\"HUD\""},
+		{"pan=-0.25", "pan=1.1"}, {"pan=-0.25", "pan=-0.25 spatial=true"}, {"pan=-0.25", "muteVideo=true"}, {"bus=\"radio\"", "bus=\"a b\""},
 		{"id=\"Lever\"", "id=\"Cut\""}, {"id=\"issue\"", "id=\"question\""}, {"value=5 group", "value=0.5 group"},
 		{"duration=564480000", "duration=564479999"}, {"id=\"alarm\"", "id=\"alarm\" dummy=1"},
 	} {

@@ -84,9 +84,7 @@ func (s *Service) present(i int) {
 			}
 			if h := player.StartVoice(t.Clip); h != 0 {
 				v.voice, v.take = h, t
-				if prompt, ok := engine.ServiceOf[access.SpeechInterrupt](s.world, access.LineService); ok {
-					prompt.StopSpeech()
-				}
+				s.interruptSpeech()
 				return
 			}
 		}
@@ -97,6 +95,12 @@ func (s *Service) present(i int) {
 			v.readerPlayer = i
 			v.reading = reader.ReadLine(i, tag, text)
 		}
+	}
+}
+
+func (s *Service) interruptSpeech() {
+	if prompt, ok := engine.ServiceOf[access.SpeechInterrupt](s.world, access.LineService); ok {
+		prompt.StopSpeech()
 	}
 }
 
@@ -111,6 +115,9 @@ func (s *Service) VoiceLanguage(owner scene.NodeHandle, run int64) string {
 func (s *Service) Voiced(i int) bool {
 	if uint(i) >= uint(len(s.voices)) {
 		return false
+	}
+	if s.overdub {
+		return true
 	}
 	v := s.voices[i]
 	if v.voice == 0 {

@@ -23,7 +23,7 @@ Choose **Not yet**, then open **Log**. Read your answer and Mira’s request. Sc
 
 Open both relays and choose **Open**. From 2.5 to 5.5 seconds the station camera shows a solar flare and the two relay banks going dark. Mira’s report uses the current language. The order to unlock the gate has already run. Skipping the recording preserves the reward.
 
-Double-click `assets/archive.en.mkv` or `assets/archive.ru.mkv` to step through the 72 frames or change the poster. In `airlock.aesequence`, **Security** targets the **Feed** image on the receiver. **Log** uses the same interval. Both clips use original artwork generated in Go and the matching storm take from `assets/voice`. They share this example’s license. Run `go run ./tools/mediaprobe/archive` from the repository root to rebuild both files.
+Double-click `assets/archive.en.mkv` or `assets/archive.ru.mkv` to step through the 72 frames or change the poster. In `airlock.aesequence`, **Security** targets the **Feed** image on the receiver. **Log** uses the same interval. **Report** plays the localized voice on the radio bus. **Blackout** mutes the embedded voice so you hear Mira only once. Solo **Beacon** and select **Chime** to see the music fade under her line. Both MKV files contain original artwork generated in Go and the matching storm take from `assets/voice`. They share this example’s license. Run `go run ./tools/mediaprobe/archive` from the repository root to rebuild both files.
 
 ## Export the airlock shot
 
@@ -35,6 +35,7 @@ Open `scenes/main.aescene`, stop Play, then open `assets/airlock.aesequence`. Ch
 | Operator | `/Airlock/Operator` |
 | Bridge | `/Airlock` |
 | HUD | `/Receiver` |
+| Console | `/Airlock/Handle` |
 
 For **question** choose `open`. Include the prepared request **enter**, enter `7` for **coins** and `0` for **rewardCount**. Under **Enable node** set **gateOpen** to `!/Airlock/Door`. Leave the other initial values and node conditions empty. Click **Apply**. Watch the lever tilt, then look for the station footage and the bright opening at the end. Change **question** to `seal` and export again. The door stays closed. A missing answer stops export before it creates a file.
 
@@ -91,7 +92,7 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 
 Включите оба ретранслятора и выберите «Открыть». С 2,5 до 5,5 секунды на записи видна солнечная вспышка. По очереди гаснут две группы огней. Мира объясняет причину аварии на выбранном языке. К началу записи шлюз уже разблокирован. При пропуске награда сохраняется.
 
-Дважды щёлкните по `assets/archive.ru.mkv` или `assets/archive.en.mkv`, чтобы пролистать 72 кадра или выбрать афишу. В `airlock.aesequence` дорожка **Security** выводит видео на элемент **Feed** приёмника. У дорожки титров **Log** те же границы. Рисунок создан программно на Go. В звуковую дорожку вошла соответствующая реплика из `assets/voice`. Лицензия примера распространяется на обе записи. Команда `go run ./tools/mediaprobe/archive` из корня репозитория пересоберёт оба файла.
+Дважды щёлкните по `assets/archive.ru.mkv` или `assets/archive.en.mkv`, чтобы пролистать 72 кадра или выбрать афишу. В `airlock.aesequence` дорожка **Security** выводит видео на элемент **Feed** приёмника. У дорожки титров **Log** те же границы. Дорожка **Report** воспроизводит голос Миры на выбранном языке через шину `radio`. У клипа **Blackout** выключен встроенный звук, чтобы реплика звучала один раз. Оставьте **Beacon** в режиме соло и выберите **Chime**, чтобы увидеть, как меняется громкость музыки во время реплики. Рисунок создан программно на Go. В звуковую дорожку вошла соответствующая реплика из `assets/voice`. Лицензия примера распространяется на обе записи. Команда `go run ./tools/mediaprobe/archive` из корня репозитория пересоберёт оба файла.
 
 ## Экспорт сцены шлюза
 
@@ -103,6 +104,7 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 | Operator | `/Airlock/Operator` |
 | Bridge | `/Airlock` |
 | HUD | `/Receiver` |
+| Console | `/Airlock/Handle` |
 
 Для **question** выберите `open`. Включите подготовленный запрос **enter**. Укажите начальные значения `7` для **coins** и `0` для **rewardCount**. В группе **Включить узел** укажите для **gateOpen** путь `!/Airlock/Door`. Остальные начальные значения и условия видимости оставьте пустыми. Нажмите **Применить**. Рычаг повернётся, появится запись с камеры, а в конце станет виден освещённый проём. Повторите с ответом `seal`. Дверь останется закрытой. Без ответа экспорт остановится до создания файла.
 

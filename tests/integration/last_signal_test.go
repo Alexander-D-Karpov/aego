@@ -647,6 +647,49 @@ func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
 			t.Fatal("door opened without unlocking", fact)
 		}
 		checkpoint()
+		reportClip := "15a10000000000000000000000000005"
+		tracks := func(voice, beacon bool) {
+			t.Helper()
+			w := app.Engine.MainWorld()
+			mix := audio.Of(w)
+			var lines, notes int
+			mix.EachVoice(func(v audio.VoiceInfo) {
+				switch v.Clip.String() {
+				case "15a10000000000000000000000000005", "15a10000000000000000000000000006":
+					if v.Clip.String() != reportClip || v.Owner != app.Scene.Find(app.Scene.Root(), "Receiver") || v.Pan != 0 || v.Gain <= 0 {
+						t.Fatal("misrouted report", v)
+					}
+					lines++
+				case "15f20000000000000000000000000002":
+					if v.Owner != app.Scene.Find(app.Scene.Root(), "Airlock/Handle") || v.Bus != audio.BusMusic || v.Pan != -.25 || v.Gain <= 0 {
+						t.Fatal("misrouted beacon", v)
+					}
+					notes++
+				}
+			})
+			if voice != (lines == 1) || beacon != (notes == 1) || lines > 1 || notes > 1 || voice != narrative.Of(w).Voiced(0) {
+				t.Fatalf("wanted voice=%t beacon=%t, got %d and %d", voice, beacon, lines, notes)
+			}
+		}
+		seek(5*media.Second/2-frame, sequence.Playing)
+		tracks(false, true)
+		seek(3*media.Second, sequence.Playing)
+		tracks(true, true)
+		wait("", "A solar flare knocked out the station’s main grid.", true)
+		tap("language")
+		wait("", "Вспышка на Солнце вывела сеть станции из строя.", true)
+		tracks(true, true)
+		checkpoint()
+		reportClip = "15a10000000000000000000000000006"
+		seek(7*media.Second/2, sequence.Playing)
+		tracks(true, true)
+		tap("language")
+		wait("", "A solar flare knocked out the station’s main grid.", true)
+		tracks(true, true)
+		seek(21*media.Second/4, sequence.Playing)
+		tracks(true, false)
+		seek(11*media.Second/2+frame, sequence.Playing)
+		tracks(false, false)
 		seek(6*media.Second-frame, sequence.Playing)
 		music("alarm")
 		verify("coins", 7)

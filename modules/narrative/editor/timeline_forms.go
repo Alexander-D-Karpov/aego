@@ -315,6 +315,14 @@ func (v *timeline) clipForm(l *lane, c *sequence.Clip, assetID ids.AssetID) {
 			current = paths[0]
 		}
 		q.add(i18n.Tr("editor.sequence.asset", "Asset"), current, paths...)
+		if kind == "video" {
+			q.add(i18n.Tr("editor.sequence.mute_video", "Mute embedded audio"), c.MuteVideo, "false", "true")
+		}
+		if need == asset.ArtAudio {
+			q.add(i18n.Tr("editor.sequence.bus", "Mixer bus ID (blank for default)"), c.Mix.Bus)
+			q.add(i18n.Tr("editor.sequence.pan", "Pan (−1 to 1)"), c.Mix.Pan)
+			q.add(i18n.Tr("editor.sequence.spatial", "Follow bound node in space"), c.Mix.Spatial, "false", "true")
+		}
 		if kind == "animClip" {
 			events := c.Events
 			if events == "" {
@@ -374,6 +382,29 @@ func (v *timeline) clipForm(l *lane, c *sequence.Clip, assetID ids.AssetID) {
 					return errors.New(i18n.Tr("editor.sequence.bad_asset", "Choose an asset compatible with this track."))
 				}
 				b.SetField("asset", aetext.AssetRef(id.String()))
+				if kind == "video" {
+					mute, err := strconv.ParseBool(s[8])
+					if err != nil {
+						return err
+					}
+					b.SetField("muteVideo", aetext.Bool(mute))
+				}
+				if need == asset.ArtAudio {
+					pan, err := strconv.ParseFloat(s[9], 32)
+					if err != nil {
+						return err
+					}
+					if !(pan >= -1 && pan <= 1) {
+						return sequence.ErrWindow
+					}
+					spatial, err := strconv.ParseBool(s[10])
+					if err != nil {
+						return err
+					}
+					optionalText(b, "bus", s[8])
+					b.SetField("pan", aetext.Float32(float32(pan)))
+					b.SetField("spatial", aetext.Bool(spatial))
+				}
 				if kind == "animClip" {
 					events := s[8]
 					if events == "off" {

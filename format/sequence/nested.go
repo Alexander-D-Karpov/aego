@@ -57,13 +57,14 @@ func (plan *playbackPlan) evaluate(dst []Sample, at media.Tick, solo string) []S
 		if solo != "" && b.top != solo || role == b.role && property == t.Property {
 			continue
 		}
-		now, weight := at, float32(1)
+		now, weight, speed := at, float32(1), 1.0
 		for _, w := range b.path {
 			if now < w.clip.Window.Start || now >= w.clip.Window.End {
 				now = -1
 				break
 			}
 			weight *= clipWeight(w.clip, now)
+			speed *= float64(w.clip.Window.Speed.Num) / float64(w.clip.Window.Speed.Den)
 			cursor, _, err := w.clip.Window.boundary(now)
 			if err != nil || cursor < w.origin {
 				now = -1
@@ -88,6 +89,7 @@ func (plan *playbackPlan) evaluate(dst []Sample, at media.Tick, solo string) []S
 		}
 		role, property = b.role, t.Property
 		s.Track, s.Role, s.Weight = b.id, role, s.Weight*weight
+		s.Speed *= speed
 		dst = append(dst, s)
 	}
 	return dst

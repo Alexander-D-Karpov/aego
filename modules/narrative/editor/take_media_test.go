@@ -145,6 +145,21 @@ func TestTakeMediaSampleClock(t *testing.T) {
 	if err = m.close(); err != nil || s.closed != 1 {
 		t.Fatal(err, s.closed)
 	}
+	score.Tracks[0].Clips[0].MuteVideo = true
+	score.Tracks[1].Clips[0].Mix.Pan = 1
+	panned, err := sequence.Compile(score)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dub, err := bindMedia(panned, id, s, nil, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer dub.close()
+	sample := make([]int16, 8)
+	if err := dub.mix(ctx, rate, 6, sample); err != nil || !slices.Equal(sample, []int16{0, 4000, 0, 2000, 0, -4000, 0, 0}) {
+		t.Fatal("dub over muted video", sample, err)
+	}
 	s.wave = nil
 	if _, err := bindMedia(p, id, s, nil, true); err == nil {
 		t.Fatal("missing audio accepted")
