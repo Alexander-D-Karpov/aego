@@ -16,6 +16,7 @@ import (
 	"aego/core/mathx"
 	"aego/editor/core/context"
 	"aego/editor/core/document"
+	"aego/editor/core/services"
 	edws "aego/editor/core/workspace"
 	agentpanel "aego/editor/panels/agent"
 	"aego/editor/panels/scripteditor"
@@ -39,6 +40,19 @@ void fragment() {
     aego_out = color * Opacity * vec4(Tint.rgb * Tint.a, Tint.a);
 }
 `
+
+// Sample the real diagnostic highlight at the same age regardless of GPU frame time.
+type shaderHighlight struct {
+	*scripteditor.Panel
+	at float64
+}
+
+func (p shaderHighlight) Draw(f *services.Frame, r mathx.Rect) {
+	now := f.UI.Time
+	defer func() { f.UI.Time = now }()
+	f.UI.Time = p.at
+	p.Panel.Draw(f, r)
+}
 
 // All four states use the actual module asset inspector and code editor. Shader output is drawn by the real material renderer before the UI crop.
 func TestMaterialEditorGoldens(t *testing.T) {
@@ -81,8 +95,22 @@ func TestMaterialEditorGoldens(t *testing.T) {
 					t.Fatal(err)
 				}
 				ed.Open(context.At(shaderPath, 10, 0))
+				ed.Code.(*scripteditor.Host).Tick(s.Engine.Platform().Now())
+				at := s.Engine.Platform().Now() + 0.2
+				id := scripteditor.PanelID(shaderPath)
+				w := s.App.Workspace()
+				panel, ok := w.Panel(id)
+				if !ok {
+					t.Fatal("missing shader tab")
+				}
+				if err := w.ReplacePanel(id, shaderHighlight{panel.(*scripteditor.Panel), at}); err != nil {
+					t.Fatal(err)
+				}
 				ed.Open(context.ProblemsAt(""))
 				stepEditorMaterial(s)
+				if err := w.ReplacePanel(id, panel); err != nil {
+					t.Fatal(err)
+				}
 				problems, _ := ed.Problems.Collect()
 				found := false
 				for _, problem := range problems {
