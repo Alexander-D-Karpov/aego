@@ -16,13 +16,16 @@ import (
 
 // Recreate the tutorial with the starter project ID, scene, camera and sprite.
 func TestStoryFromNewProject(t *testing.T) {
-	dir := filepath.Join(t.TempDir(), "beacon")
+	recreateStory(t, filepath.Join(t.TempDir(), "beacon"), filepath.Join("..", "..", "examples", "last-signal"))
+}
+
+func recreateStory(t *testing.T, dir, src string) (string, string) {
+	t.Helper()
 	p, err := projects.Create(projects.Options{Dir: dir, Template: projects.Template2D})
 	if err != nil {
 		t.Fatal(err)
 	}
 	original := p.MainScene
-	src := filepath.Join("..", "..", "examples", "last-signal")
 	for _, name := range []string{"assets", "scripts/radio"} {
 		if err := os.CopyFS(filepath.Join(dir, name), os.DirFS(filepath.Join(src, name))); err != nil {
 			t.Fatal(err)
@@ -36,6 +39,7 @@ func TestStoryFromNewProject(t *testing.T) {
 		p.SetBlock(reference.Block(name).Clone())
 	}
 	p.Window.AllowRecording = true
+	p.Window.DirectTouch = true
 	if err := p.Save(); err != nil {
 		t.Fatal(err)
 	}
@@ -72,6 +76,7 @@ func TestStoryFromNewProject(t *testing.T) {
 	view := camera.Block("component", "engine.Camera2D")
 	view.SetField("zoom", a.Int(48))
 	view.SetField("mask", a.Int(1))
+	view.SetField("clearColor", a.Color(0x0a141dff))
 	view.SetField("scale", a.Ident("fitVirtual"))
 	view.SetField("virtual", a.List(a.Int(960), a.Int(540)))
 	sprite.Attrs = []a.Field{{Name: "name", Value: a.String("Operator")}, {Name: "layers", Value: a.Int(2)}}
@@ -84,15 +89,23 @@ func TestStoryFromNewProject(t *testing.T) {
 	render.SetField("tint", a.Color(0xffffffff))
 	airlockID, handleID, doorID := ids.NewNodeID(), ids.NewNodeID(), ids.NewNodeID()
 	added := parse(main, []byte(fmt.Sprintf(`scene version=1 {
-  node %[1]q name="Airlock" {
-    component "engine.Camera2D" { zoom=48 mask=2 scale=fitVirtual virtual=[960,540] active=false }
+  node %[1]q name="Airlock" layers=2 {
+    component "engine.Camera2D" { zoom=48 mask=2 clearColor=#0b1b27ff scale=fitVirtual virtual=[960,540] active=false }
+    node %[7]q name="Outer frame" layers=2 {
+      transform { position=[3,0] }
+      component "engine.SpriteRenderer" { layer=1 sprite=asset("ae900000000000000000000000000010") size=[3.08,4.5] tint=#142a39ff order=0 }
+    }
+    node %[8]q name="Signal inside" layers=2 {
+      transform { position=[3,0] }
+      component "engine.SpriteRenderer" { layer=1 sprite=asset("ae900000000000000000000000000010") size=[2.4,3.9] tint=#55ead1ff order=2 }
+    }
     node %[2]q name="Handle" layers=2 {
       transform { position=[-0.66,0.5] }
       component "engine.SpriteRenderer" { layer=1 sprite=asset("ae900000000000000000000000000010") size=[0.25,1.25] tint=#63e2ceff }
     }
     node %[3]q name="Door" layers=2 {
       transform { position=[3,0] }
-      component "engine.SpriteRenderer" { layer=1 sprite=asset("ae900000000000000000000000000010") size=[2.5,4] }
+      component "engine.SpriteRenderer" { layer=1 sprite=asset("ae900000000000000000000000000010") size=[2.5,4] tint=#276174ff order=3 }
       component "physics.Body2D" { type=static }
       component "physics.BoxCollider2D" { size=[2.5,4] }
     }
@@ -112,7 +125,8 @@ func TestStoryFromNewProject(t *testing.T) {
       }
     }
   }
-}`, airlockID.String(), handleID.String(), doorID.String(), ids.NewNodeID().String(), camera.Label, sprite.Label)))
+}`, airlockID.String(), handleID.String(), doorID.String(), ids.NewNodeID().String(), camera.Label, sprite.Label,
+		ids.NewNodeID().String(), ids.NewNodeID().String())))
 	airlock, receiver := added.Blocks[0], added.Blocks[1]
 	airlock.Blocks = append(airlock.Blocks, sprite)
 	target.Blocks = []*a.Node{camera, airlock, receiver}
@@ -130,7 +144,7 @@ func TestStoryFromNewProject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if reopened.MainScene != original || reopened.MainScene == reference.MainScene || reopened.Module != "beacon" || !reopened.Window.AllowRecording {
+	if reopened.MainScene != original || reopened.MainScene == reference.MainScene || reopened.Module != "beacon" || !reopened.Window.AllowRecording || !reopened.Window.DirectTouch {
 		t.Fatal("lost project identity or settings")
 	}
 	var diag bytes.Buffer
@@ -142,4 +156,5 @@ func TestStoryFromNewProject(t *testing.T) {
 			playRelayPanel(t, mode, dir, 7*media.Second/4)
 		})
 	}
+	return receiver.Label, reopened.MainScene.String()
 }

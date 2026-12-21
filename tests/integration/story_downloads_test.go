@@ -5,6 +5,7 @@ package integration
 import (
 	"archive/zip"
 	"bytes"
+	"encoding/json"
 	"image/png"
 	"io"
 	"io/fs"
@@ -90,7 +91,31 @@ func verifyStoryCapture(t *testing.T, dest string) {
 		}
 	}
 }
-func runStoryDownload(t *testing.T, dest, lesson string) {
+func TestStoryTutorialDownload(t *testing.T) {
+	dest, out := os.Getenv("AEGO_STORY_DOWNLOADS"), os.Getenv("AEGO_TUTORIAL_OUT")
+	if dest == "" || !filepath.IsAbs(out) {
+		t.Fatal("expected browser downloads and an absolute output directory")
+	}
+	isolatedReadingProfile(t)
+	src := unpackStory(t, filepath.Join(dest, "chromium", "en"), "original")
+	dir := filepath.Join(out, "beacon")
+	if err := os.Mkdir(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	receiver, main := recreateStory(t, dir, src)
+	if t.Failed() {
+		return
+	}
+	b, err := json.Marshal(map[string]string{"receiver": receiver, "main": main})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(out, "tutorial.json"), b, 0600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func unpackStory(t *testing.T, dest, lesson string) string {
 	t.Helper()
 	root := t.TempDir()
 	src, err := zip.OpenReader(filepath.Join(dest, lesson+".zip"))
@@ -121,7 +146,12 @@ func runStoryDownload(t *testing.T, dest, lesson string) {
 			t.Fatal(err)
 		}
 	}
-	app := openAt(t, root)
+	return root
+}
+
+func runStoryDownload(t *testing.T, dest, lesson string) {
+	t.Helper()
+	app := openAt(t, unpackStory(t, dest, lesson))
 	app.Engine.SetService(persistence.StoreID, save.NewMemoryStore())
 	for range 340 {
 		if !app.Engine.Step(app.Driver()) {

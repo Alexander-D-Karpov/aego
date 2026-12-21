@@ -17,11 +17,20 @@ Use the **original project** download in the [dialogue lesson](ref:aego/dialogue
 
 1. Create a 2D project called `beacon` with `aego new beacon --template 2d`. Close the project before copying files.
 2. Copy the contents of `assets` and the whole `scripts/radio` directory from the download into the same locations in `beacon`. Include the hidden and visible `.meta` files. Copy `scenes/yard.aescene` and its metadata. In that scene change `signal.radio.Cart` to `beacon.radio.Cart`.
-3. In the new `project.aego`, replace the `input` block with the one from the download and copy the `audio.mixer` block alongside it. Keep the new module name and main scene ID. In **Project Settings → Window** enable recording. Save.
-4. Open `scenes/main.aescene`. On **Camera** use Zoom 48, Mask 1, Fit Virtual and 960 × 540. Create a second camera named **Airlock** at the origin with the same framing, Mask 2 and Active off.
+3. In the new `project.aego`, replace the `input` block with the one from the download and copy the `audio.mixer` block alongside it. Keep the new module name and main scene ID. In **Project Settings → Window** enable **Allow local game recording** and **Web touch without virtual gamepad**. This keeps the virtual controls clear of the call buttons. Save.
+4. Open `scenes/main.aescene`. On **Camera** use Zoom 48, Mask 1, Fit Virtual, 960 × 540 and Clear Color `#0a141dff`. Create a second camera named **Airlock** at the origin with the same framing, Mask 2, Clear Color `#0b1b27ff` and Active off.
 5. Move the starter sprite under Airlock and rename it **Operator**. Select the **relief** region of `mira.png`. Set position to (−3.8, 0.15), size to (3.44, 3.44), tint to white, render layer to 1 and order to 3. The second camera sees this layer. Toggle the two cameras to check the framing and then restore their Active flags.
 
-Make two more children of Airlock on layer 1. Use the built-in white sprite on both. **Handle** sits at (−0.66, 0.5). Give it a narrow vertical shape and a bright tint. **Door** sits at (3, 0), size (2.5, 4). Add a static Body 2D and a Box Collider 2D of the same size to Door. The Receiver script disables Door and its collision together.
+Add four more children directly under Airlock. Use the built-in white sprite on render layer 1. The order controls which parts of the gate cover the light.
+
+| Node | Position | Size | Tint | Order |
+| --- | --- | --- | --- | --- |
+| Handle | (−0.66, 0.5) | 0.25 × 1.25 | `#63e2ceff` | 0 |
+| Outer frame | (3, 0) | 3.08 × 4.5 | `#142a39ff` | 0 |
+| Signal inside | (3, 0) | 2.4 × 3.9 | `#55ead1ff` | 2 |
+| Door | (3, 0) | 2.5 × 4 | `#276174ff` | 3 |
+
+On **Door** add a static Body 2D and a Box Collider 2D of size 2.5 × 4. Disable Door briefly to check that the turquoise light appears, then enable it again. The Receiver script will disable Door and its collision together.
 
 ## Wire the call
 
@@ -35,7 +44,7 @@ Drag `assets/receiver.aeui` into the scene as a top-level node. Name it **Receiv
 | Approach | `assets/approach.aesequence` |
 | Opening | `assets/airlock.aesequence` |
 | Desk, Airlock | Camera, Airlock |
-| Operator, Door, Handle | The three children you just made |
+| Operator, Door, Handle | The matching children of Airlock |
 
 Leave **Lesson** empty. Save the scene. In Play choose **Answer**, reveal the line and continue. Save at the two replies. Decline the request, load the slot and accept instead. Stop Play before editing.
 
