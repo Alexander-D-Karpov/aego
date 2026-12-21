@@ -134,3 +134,81 @@ func TestFilmOwnersRestoreLivePresentation(t *testing.T) {
 	s.stepSequences(0)
 	check(base.Rotation)
 }
+
+func TestSequenceIndependentScenes(t *testing.T) {
+	const source = `sequence version=1 {
+ duration=141120000 fps=60
+ role id="Pilot" {kind="actor"}
+ role id="Wing" {kind="actor" optional=true}
+ track id="Travel" {kind="pose" role="Pilot" property="x"
+   clip id="Step" {start=0 end=141120000 key {at=0 value=0} key {at=70560000 value=10}}}
+ track id="Radio" {kind="pose" role="Wing" property="x"
+   clip id="Blink" {start=0 end=141120000 key {at=0 value=30}}}
+ }`
+	a, left, _ := fixtureFromSource(t, source)
+	b, right, _ := fixtureFromSource(t, source)
+	assetID := ids.AssetID{Lo: 41}
+	build := func(s *Service, first bool) (scene.NodeHandle, scene.NodeHandle) {
+		x := s.sc.CreateWithID(s.sc.Root(), "Mira", ids.NodeID{Lo: 12})
+		y := s.sc.CreateWithID(s.sc.Root(), "Anton", ids.NodeID{Lo: 13})
+		s.sc.Flush()
+		if first {
+			return x, y
+		}
+		return y, x
+	}
+	p, q := build(a, true)
+	u, v := build(b, false)
+	start := func(s *Service, h, pilot, wing scene.NodeHandle) int64 {
+		t.Helper()
+		before := movieDigest(s)
+		if id, err := s.PlaySequence(h, assetID, "mission", "run", []Binding{{"Wing", wing}}); err == nil || id != 0 || movieDigest(s) != before {
+			t.Fatal("claimed missing required role")
+		}
+		id, err := s.PlaySequence(h, assetID, "mission", "run", []Binding{{"Pilot", pilot}, {"Wing", wing}})
+		if err != nil || id != 1 {
+			t.Fatal(id, err)
+		}
+		return id
+	}
+	one := start(a, left, p, q)
+	two := start(b, right, u, v)
+	check := func(s *Service, h scene.NodeHandle, want float32) {
+		t.Helper()
+		s.drawSequences()
+		if x := s.sc.RenderWorld(h).Apply(mathx.Vec2{}).X; x != want || s.sc.WorldPosition(h).X != 0 {
+			t.Fatal(s.sc.ID(h), x, want)
+		}
+	}
+	a.stepSequences(0.5)
+	b.stepSequences(1)
+	check(a, p, 5)
+	check(a, q, 30)
+	check(b, u, 10)
+	check(b, v, 30)
+	sibling := movieDigest(b)
+	a.sc.Destroy(q)
+	a.sc.Flush()
+	a.stepSequences(0)
+	if len(a.SequenceFrame(left, one, nil)) != 1 {
+		t.Fatal("optional role lost the surviving lane")
+	}
+	if err := loadMovie(a, saveMovie(t, a)); err != nil {
+		t.Fatal(err)
+	}
+	check(a, p, 5)
+	a.sc.Destroy(p)
+	a.sc.Flush()
+	a.stepSequences(0)
+	if st, _ := a.SequenceState(left, one); st.Phase != sequence.Cancelled || movieDigest(b) != sibling {
+		t.Fatal(st)
+	}
+	check(b, u, 10)
+	check(b, v, 30)
+	b.stepSequences(1)
+	if st, _ := b.SequenceState(right, two); st.Phase != sequence.Completed {
+		t.Fatal(st)
+	}
+	check(b, u, 0)
+	check(b, v, 0)
+}

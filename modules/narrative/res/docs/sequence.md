@@ -35,7 +35,7 @@ script Airlock {
 }
 ```
 
-A node owns one active run. Up to four owners can play at once. Bind every required role before Play. Times are integer ticks at 70,560,000 per second. A clip includes its start and excludes its end. Read Clip and Value to display the current pose without triggering events.
+A node owns one active run. Up to four owners can play at once. Bind every required role before Play. You can reuse the same sequence with different actors in each scene. A missing required target prevents the run from starting. Unloading it cancels the run at the next fixed boundary. An optional actor can leave without interrupting the other tracks. Times are integer ticks at 70,560,000 per second. A clip includes its start and excludes its end. Read Clip and Value to display the current pose without triggering events.
 
 ### Saving and retrying
 
