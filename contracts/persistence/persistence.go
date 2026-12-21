@@ -88,6 +88,9 @@ type Flusher interface {
 	Flush()
 }
 
+// MaxLevelDepth also bounds the number of activation ticks needed to restore nested owners.
+const MaxLevelDepth = 8
+
 // LevelOwnership identifies the innermost loaded scene instance owning a node.
 type LevelOwnership interface {
 	LevelOwner(scene.NodeHandle) ids.NodeID

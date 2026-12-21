@@ -147,5 +147,10 @@ scene version=1 {
       directTransform=true
       patrolOffset=[4, 0]
     }
+    component "engine.Script" version=1 {
+      script "topdown.drone.Report" enabled=true {
+        Radio=asset("15e20000000000000000000000000004")
+      }
+    }
   }
 }

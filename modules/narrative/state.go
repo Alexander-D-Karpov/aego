@@ -7,12 +7,14 @@ import (
 	"math"
 	"unsafe"
 
+	"aego/contracts/persistence"
 	"aego/core/ids"
 	"aego/core/rewind"
 	"aego/engine"
 	"aego/format/aetext"
 	"aego/format/dialogue"
 	"aego/save"
+	"aego/scene"
 )
 
 type saveSection struct{}
@@ -29,6 +31,13 @@ func (saveSection) LoadAbsent(w *engine.World) {
 	}
 }
 
+func (s *Service) levelOf(h scene.NodeHandle) ids.NodeID {
+	if levels, ok := engine.ServiceOf[persistence.LevelOwnership](s.world, "tiles.levels"); ok {
+		return levels.LevelOwner(h)
+	}
+	return ids.NodeID{}
+}
+
 func (saveSection) Save(w *engine.World, out *save.Writer) error {
 	s := Of(w)
 	if s == nil {
@@ -38,12 +47,24 @@ func (saveSection) Save(w *engine.World, out *save.Writer) error {
 	out.Int("tokens", s.tokens)
 	for i := range s.sessions {
 		x := &s.sessions[i]
-		if x.run == nil || !s.sc.IsAlive(x.owner) {
+		if x.run == nil || x.pendingLevel.IsZero() && !s.sc.IsAlive(x.owner) {
 			continue
 		}
 		b := out.Block("run", "")
-		if !b.Ref("owner", x.owner) {
-			return fmt.Errorf("dialogue: owner of player %d cannot be saved", i)
+		if !x.pendingLevel.IsZero() {
+			b.Set("owner", aetext.NodeRef(x.pendingOwner.String()))
+			b.String("level", x.pendingLevel.String())
+		} else {
+			ref, ok := b.RefValue(x.owner)
+			if !ok {
+				return fmt.Errorf("dialogue: owner of player %d cannot be saved", i)
+			}
+			b.Set("owner", ref)
+			if ref.Kind == aetext.VNode {
+				if level := s.levelOf(x.owner); !level.IsZero() {
+					b.String("level", level.String())
+				}
+			}
 		}
 		b.Asset("graph", x.asset)
 		rev := x.graph.Revision()
@@ -143,6 +164,12 @@ func (saveSection) ValidateSaved(n *aetext.Node) error {
 		if _, err := hex.DecodeString(rev); err != nil {
 			return err
 		}
+		if level, ok := b.Value("level"); ok {
+			id, err := ids.ParseNodeID(level.Str)
+			if level.Kind != aetext.VString || err != nil || id.IsZero() || owner.Kind != aetext.VNode {
+				return errors.New("dialogue: invalid level for owner")
+			}
+		}
 		if owner.Kind == aetext.VNode {
 			id, e := ids.ParseNodeID(owner.Str)
 			if e != nil || id.IsZero() {
@@ -181,7 +208,15 @@ func (s *Service) prepare(in *save.Reader, resolve bool, facts dialogue.Facts) (
 		}
 		if resolve {
 			h, ok := b.Ref("owner")
-			if !ok || !s.sc.IsAlive(h) {
+			level, _ := ids.ParseNodeID(b.String("level", ""))
+			if !level.IsZero() && !ok && s.sc.Handle(level).IsZero() {
+				ref, _ := b.Value("owner")
+				x.pendingOwner, _ = ids.ParseNodeID(ref.Str)
+				x.pendingLevel = level
+				x.notify = !x.run.Done()
+				continue
+			}
+			if !ok || !s.sc.IsAlive(h) || !level.IsZero() && s.levelOf(h) != level {
 				return next, fmt.Errorf("dialogue: missing owner for player %d", st.Player)
 			}
 			x.owner = h
@@ -278,6 +313,12 @@ func (s *Service) Hash(h *rewind.Hasher) {
 			continue
 		}
 		owner := s.sc.ID(x.owner)
+		if !x.pendingLevel.IsZero() {
+			owner = x.pendingOwner
+			h.U64(x.pendingLevel.Hi)
+			h.U64(x.pendingLevel.Lo)
+			h.Int(x.pendingTicks)
+		}
 		h.U64(owner.Hi)
 		h.U64(owner.Lo)
 		h.U64(x.asset.Hi)

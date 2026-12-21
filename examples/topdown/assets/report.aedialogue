@@ -1,0 +1,5 @@
+dialogue "Survey radio" version=1 {
+  entry "Call" id="tune" {name="start" position=[0,0] next={id="connect" to="report"}}
+  line "Survey report" id="report" {position=[260,0] text="district.report" next={id="confirm" to="off"}}
+  end "Disconnect" id="off" {position=[520,0] result="sent"}
+}

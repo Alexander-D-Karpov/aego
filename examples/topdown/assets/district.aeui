@@ -3,12 +3,15 @@ ui version=1 {
   size=[960,540] responsive=true scaleMode=match matchHeight=0.45
   domain="district"
   styles=[{kind=label fontSize=16 ink=#ffefbdff},{kind=button fill=#122430ec ink=#adf7f1ff focusColor=#fab451ff}]
-  panel "Expedition" version=1 id=node("14a20000000000000000000000001000") { children=[node("14a20000000000000000000000001001"),node("14a20000000000000000000000001002"),node("14a20000000000000000000000001003")] }
+  panel "Expedition" version=1 id=node("14a20000000000000000000000001000") { children=[node("14a20000000000000000000000001001"),node("14a20000000000000000000000001002"),node("14a20000000000000000000000001003"),node("15e20000000000000000000000001004")] }
   label "District" version=1 id=node("14a20000000000000000000000001001") {
     rect=[16,14,212,36] fill=#122430ec bindings=[{source=param path="region" target=text optional=true fallback=""}]
   }
   label "Coins" version=1 id=node("14a20000000000000000000000001002") {
     anchors=[1,0,1,0] pivot=[1,0] rect=[-16,14,170,36] fill=#122430ec bindings=[{source=param path="total" target=text optional=true fallback=""}]
+  }
+  label "Radio" version=1 id=node("15e20000000000000000000000001004") {
+    anchors=[0.5,1,0.5,1] pivot=[0.5,1] rect=[0,-56,496,38] ink=#fdd567ff bindings=[{source=param path="report" target=text optional=true fallback=""}]
   }
   label "Objective" version=1 id=node("14a20000000000000000000000001003") {
     anchors=[0.5,1,0.5,1] pivot=[0.5,1] rect=[0,-12,292,32] ink=#adf7f1ff bindings=[{source=param path="objective" target=text optional=true fallback=""}]

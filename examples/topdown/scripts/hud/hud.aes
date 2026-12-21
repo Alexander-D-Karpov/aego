@@ -1,11 +1,13 @@
 package hud
 
 import (
+	"aego/audio"
 	"aego/input"
 	"aego/ui"
 )
 
 script Coins {
+	@export var Route AssetRef<MusicScore>
 	@export var Hero NodeRef
 	@export var West NodeRef
 	@export var North NodeRef
@@ -27,6 +29,9 @@ script Coins {
 	@persist var coins int
 	var lastCoins int = -1
 	var lastRegion string
+	var radioLine string
+	var radioPrompt string
+	var radioButton string
 	var lastLanguage string
 	var hideObjective bool
 	var k1 Connection
@@ -51,6 +56,33 @@ script Coins {
 		return p.X >= b.X && p.Y >= b.Y && p.X < b.X + b.W && p.Y < b.Y + b.H
 	}
 
+	func InRange() bool { return inside(North) }
+
+	func Report(key string) {
+		radioLine = key
+	}
+
+	func radio(region string, language string) {
+		key := ""
+		button := ""
+		if region == "district.north" {
+			key = radioLine
+			if key == "" {
+				key = "district.ping"
+				button = input.Glyph("Radio") + "    "
+			}
+		} else {
+			radioLine = ""
+		}
+		if key != radioPrompt || button != radioButton || language != lastLanguage {
+			label := ""
+			if key != "" { label = button + ui.Translate(key) }
+			ui.SetText(ui.Open(node), "report", label)
+			radioPrompt = key
+			radioButton = button
+		}
+	}
+
 	func district() string {
 		if inside(West) { return "district.west" }
 		if inside(North) { return "district.north" }
@@ -66,6 +98,12 @@ script Coins {
 		}
 		region := district()
 		language := ui.Language()
+		if region != lastRegion {
+			section := "cache"
+			if region == "district.north" || region == "district.relay" { section = "relay" }
+			audio.PlayScore(Route, section, 1)
+		}
+		radio(region, language)
 		if region != lastRegion || language != lastLanguage {
 			ui.SetText(ui.Open(node), "region", ui.Translate(region))
 			lastRegion = region

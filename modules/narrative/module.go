@@ -127,14 +127,17 @@ func (m *Module) DetachWorld(c *module.AttachContext) {
 }
 
 type session struct {
-	lineTicks int64
-	owner     scene.NodeHandle
-	asset     ids.AssetID
-	graph     *dialogue.Graph
-	run       *dialogue.Run
-	token     int64
-	notify    bool
-	revision  uint64
+	// A saved streamed actor is unavailable until its placement activates.
+	pendingLevel, pendingOwner ids.NodeID
+	pendingTicks               int
+	lineTicks                  int64
+	owner                      scene.NodeHandle
+	asset                      ids.AssetID
+	graph                      *dialogue.Graph
+	run                        *dialogue.Run
+	token                      int64
+	notify                     bool
+	revision                   uint64
 }
 
 type Service struct {
@@ -335,6 +338,20 @@ func (s *Service) publish() {
 		x := &s.sessions[i]
 		if x.run == nil {
 			continue
+		}
+		if !x.pendingLevel.IsZero() {
+			// Each placement queues its child for the next tick. Barriers consume no ticks.
+			if s.sc.Handle(x.pendingLevel).IsZero() && x.pendingTicks < persistence.MaxLevelDepth+1 {
+				x.pendingTicks++
+				continue
+			}
+			h := s.sc.Handle(x.pendingOwner)
+			if !s.sc.IsAlive(h) || s.levelOf(h) != x.pendingLevel || !x.run.Done() && s.checkView(h, x.graph, i) != nil {
+				s.stopVoice(i)
+				*x = session{}
+				continue
+			}
+			x.owner, x.pendingLevel, x.pendingOwner, x.pendingTicks = h, ids.NodeID{}, ids.NodeID{}, 0
 		}
 		if !s.sc.IsAlive(x.owner) {
 			s.stopVoice(i)

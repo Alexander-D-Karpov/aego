@@ -66,6 +66,14 @@ An action node calls OnDialogueCommand with the run, token, command and argument
 
 Use [game saves](ref:aego/save) to resume a conversation. Mark the run ID with `@persist`. The loaded prompt gets a fresh token. Changing a command or a destination can prevent an older save from loading.
 
+## Call a drone in a streamed district
+
+In `examples/topdown`, walk north from the west cache to the blue relay. Listen for the pulse that enters on the next beat. The hero carries the listener. The cache sends music to a hall, while the relay sends it to a tunnel. The send fades over the last 0.8 world units at the edge.
+
+Press E or gamepad A to call the survey drone. While its reply is visible, press F5. Go to the east cache and press F9. The north relay loads again and the drone resumes its line. Press the same call button to acknowledge it. Leaving the loaded area ends the conversation. The next visit uses the same music player.
+
+For a streamed actor, the save contains both its instance and node IDs. The subtitle clock waits during activation. A missing owner in a regular scene is an error. A different placement cannot inherit the pending conversation.
+
 ## Conditions and time
 
 A choice can hide an option with `visible` or leave it on screen with an `enabled` test and a translated `reason`. Read ChoiceReason at the same index as ChoiceID. An empty key means the offered answer is available. If a fact changes, replace all buttons on the next OnDialogue event. The old token expires. With no available answers, execution follows `fallback`.

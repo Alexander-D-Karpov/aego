@@ -153,12 +153,12 @@ func (*Module) DetachWorld(ctx *module.AttachContext) {
 func (m *Module) finish(r Result) {
 	m.last = r
 	m.rev++
-	what := "saved"
+	action, what := "save", "saved"
 	if r.Load {
-		what = "loaded"
+		action, what = "load", "loaded"
 	}
 	if r.Err != nil {
-		m.logger().Error("cannot "+strings.TrimSuffix(what, "d")+" the game", log.F("slot", r.Slot), log.F("err", r.Err.Error()))
+		m.logger().Error("cannot "+action+" the game", log.F("slot", r.Slot), log.F("err", r.Err.Error()))
 		return
 	}
 	m.logger().Info("game "+what, log.F("slot", r.Slot))

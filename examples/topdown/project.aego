@@ -8,6 +8,12 @@ project version=1 {
     height=720
     title="Aego Top-down"
   }
+  audio.mixer {
+    bus {id=vault parent=ambience}
+    bus {id=tunnel parent=ambience}
+    send {from=music to=vault gain=0 room=hall}
+    send {from=music to=tunnel gain=0 room=tunnel}
+  }
   input version=2 {
     stack=[Gameplay]
     action {
@@ -56,13 +62,18 @@ project version=1 {
       bind=["Key.F9"]
     }
     action {
+      name=Radio
+      type=button
+      bind=["Key.E", "Pad.A"]
+    }
+    action {
       name=Objective
       type=button
       bind=["Key.M", "Pad.Y"]
     }
     context {
       name=Gameplay
-      actions=[MoveX, MoveY, AimX, AimY, Attack, Pause, QuickSave, QuickLoad, Objective]
+      actions=[MoveX, MoveY, AimX, AimY, Attack, Pause, QuickSave, QuickLoad, Objective, Radio]
     }
     context {
       name=Menu

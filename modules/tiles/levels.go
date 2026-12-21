@@ -23,7 +23,7 @@ import (
 
 const (
 	LevelServiceID       = "tiles.levels"
-	MaxSceneDepth        = 8
+	MaxSceneDepth        = persistence.MaxLevelDepth
 	CodeMissingPortal    = "LVL001"
 	CodeLevelCycle       = "LVL002"
 	CodeDupSpawn         = "LVL003"

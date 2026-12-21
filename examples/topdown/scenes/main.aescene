@@ -375,6 +375,9 @@ scene version=1 {
       rootFallback=false
       rootScale=[1, 1]
     }
+    component "audio.AudioListener2D" version=1 {
+      active=true
+    }
     component "engine.Script" version=1 {
       script "topdown.player.Hero" enabled=true {
         Torch=node("70d00000000000000000000000000017")
@@ -1053,6 +1056,7 @@ scene version=1 {
     }
     component "engine.Script" version=1 {
       script "topdown.hud.Coins" enabled=true {
+        Route=asset("15e20000000000000000000000000001")
         Hero=node("70d00000000000000000000000000010")
         West=node("70d0000000000000000000000000c001")
         North=node("70d0000000000000000000000000c002")
@@ -1102,9 +1106,6 @@ scene version=1 {
       lookaheadSmoothing=3
       snapDistance=20
     }
-    component "audio.AudioListener2D" version=1 {
-      active=true
-    }
   }
   node "70d0000000000000000000000000fa00" name="Torch ambience" enabled=true layers=1 {
     transform {
@@ -1127,6 +1128,16 @@ scene version=1 {
       rotation=0
       scale=[1, 1]
     }
+    component "audio.AudioZone2D" version=1 {
+      area=[-3, -2, 6, 4]
+      bus=music
+      gain=0.86
+      priority=1
+      fadeTime=0.18
+      edgeWidth=0.8
+      room="vault"
+      send=0.32
+    }
     component "tiles.StreamingArea2D" version=1 {
       targetScene=asset("70d0000000000000000000000000b001")
       targetInstance="70d0000000000000000000000000d001"
@@ -1141,6 +1152,16 @@ scene version=1 {
       position=[-7, -4]
       rotation=0
       scale=[1, 1]
+    }
+    component "audio.AudioZone2D" version=1 {
+      area=[-3, -2, 6, 4]
+      bus=music
+      gain=0.68
+      priority=1
+      fadeTime=0.18
+      edgeWidth=0.8
+      room="tunnel"
+      send=0.66
     }
     component "tiles.StreamingArea2D" version=1 {
       targetScene=asset("70d0000000000000000000000000b002")
@@ -1157,6 +1178,16 @@ scene version=1 {
       rotation=0
       scale=[1, 1]
     }
+    component "audio.AudioZone2D" version=1 {
+      area=[-3, -2, 6, 4]
+      bus=music
+      gain=0.86
+      priority=1
+      fadeTime=0.18
+      edgeWidth=0.8
+      room="vault"
+      send=0.32
+    }
     component "tiles.StreamingArea2D" version=1 {
       targetScene=asset("70d0000000000000000000000000b003")
       targetInstance="70d0000000000000000000000000d003"
@@ -1171,6 +1202,16 @@ scene version=1 {
       position=[7, -4]
       rotation=0
       scale=[1, 1]
+    }
+    component "audio.AudioZone2D" version=1 {
+      area=[-3, -2, 6, 4]
+      bus=music
+      gain=0.68
+      priority=1
+      fadeTime=0.18
+      edgeWidth=0.8
+      room="tunnel"
+      send=0.66
     }
     component "tiles.StreamingArea2D" version=1 {
       targetScene=asset("70d0000000000000000000000000b004")

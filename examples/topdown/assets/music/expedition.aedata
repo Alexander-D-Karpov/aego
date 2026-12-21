@@ -1,0 +1,15 @@
+data version=1 type="audio.MusicScore" {
+  entry="cache"
+  sections=[
+    {id="cache" theme="expedition" milliBPM=120000 beats=4 unit=4},
+    {id="relay" theme="expedition" milliBPM=120000 beats=4 unit=4}
+  ]
+  stems=[
+    {section="cache" id="glass" output="music" clip=asset("15e20000000000000000000000000002") gain=0.6 enabled=true},
+    {section="relay" id="pulse" output="music" clip=asset("15e20000000000000000000000000003") gain=0.65 enabled=true}
+  ]
+  transitions=[
+    {from="cache" to="relay" boundary="beat" curve="crossfade" fade=0.14},
+    {from="relay" to="cache" boundary="beat" curve="crossfade" fade=0.14}
+  ]
+}

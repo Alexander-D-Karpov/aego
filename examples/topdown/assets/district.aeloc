@@ -193,6 +193,52 @@
           }
         }
       }
+    },
+    {
+      "ID": "15e20000000000000000000000000011",
+      "Domain": "district",
+      "Name": "ping",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Call survey drone"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Вызвать дрона"
+          }
+        }
+      }
+    },
+    {
+      "ID": "15e20000000000000000000000000012",
+      "Domain": "district",
+      "Name": "report",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Survey drone   •   Copper west of the relay."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Дрон   •   Медь к западу от ретранслятора."
+          }
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,41 @@
+package drone
+
+import (
+	"aego/dialogue"
+	"aego/input"
+	"topdown/hud"
+)
+
+script Report {
+	@export var Radio AssetRef<Dialogue>
+	@persist var call int
+	var connected bool
+
+	func OnDialogue(session int, token int, phase string, point string) {
+		if token != dialogue.Token(session) { return }
+		call = session
+		display := node.Find("/Hud")
+		if display != nil {
+			display.GetScript<hud.Coins>().Report(dialogue.Text(call))
+		}
+	}
+
+	func Update(dt float) {
+		pressed := input.Pressed("Radio")
+		if call == 0 && !pressed { return }
+		display := node.Find("/Hud")
+		if display == nil || !display.GetScript<hud.Coins>().InRange() {
+			connected = false
+			return
+		}
+		active := call != 0 && dialogue.Phase(call) == "line"
+		if active && !connected { display.GetScript<hud.Coins>().Report(dialogue.Text(call)) }
+		connected = active
+		if !pressed { return }
+		if active {
+			dialogue.Advance(call, dialogue.Token(call), 0)
+		} else {
+			call = dialogue.Start(Radio, "start", 0)
+		}
+	}
+}
