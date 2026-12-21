@@ -30,6 +30,12 @@ Run `bash tools/mediaprobe/check.sh` on Linux with FFmpeg, ffprobe, SDL, OpenGL,
 
 Запустите `bash tools/mediaprobe/check.sh` в Linux с FFmpeg, ffprobe, SDL, OpenGL, Go и подготовленными браузерами. Сохраните каталог, напечатанный при старте. Скрипт создаёт независимый секундный ролик 160 × 90 с частотой 30 кадров в секунду. Он проверяет число кадров и положение импульса на стереосэмпле 4800 при частоте 48 кГц. Сравните файлы native и браузеров побайтно. Сохраните отдельные результаты WebCodecs и MediaRecorder для каждого браузера. Короткий ролик проверяет обмен файлами. Длинная запись, задержка оборудования и воспроизведение внутри экспортированных уровней требуют отдельных прогонов.
 
+### H04–H06. Seeking and dubbing / Перемотка и дубляж
+
+Pause a movie, seek to 550 ms and switch languages while the frame loads. Resume and switch back twice before the decoder finishes. The 30 fps fixture should keep picture 16 and start the new sound at sample 26400. After the last frame, a language change should wait for Replay. Step back through the variable-rate clip. Check the actual image at 400, 150, 30 and 0 ms. In Last Signal the original movie track stays muted while Mira narrates the log. The text follows the selected language.
+
+Остановите ролик на паузе, перейдите к 550 мс и переключите язык во время поиска. Возобновите просмотр и несколько раз смените язык до окончания загрузки. Для контрольного ролика на 30 кадрах в секунду останется кадр с индексом 16, звук начнётся с отсчёта 26400. После финального кадра смена языка ждёт повторного запуска. В ролике с переменной частотой пройдите назад через 400, 150, 30 и 0 мс. Сверьте изображение в каждой точке. В «Последнем сигнале» во время рассказа Миры собственная дорожка ролика заглушена, а текст следует выбранному языку.
+
 ### H08. Seeking in a package / Перемотка видео из пакета
 
 Run `python3 -B tools/ci/story_acceptance.py pages --cli .cache/bin/aego` after creating the plan. The check replaces the English take in a temporary copy of Last Signal, exports it for the web and runs a test player through the exported loader. Chromium and Firefox open the 2,400-frame index on both WebGL2 and Canvas 2D. Nine seeks compare the visible frame number and the corresponding mono PCM impulse. The HTTP 206 server observes a cancelled transfer and breaks the next one. The HTTP 200 server truncates the first download. After reloading, all seeks use the single complete response.

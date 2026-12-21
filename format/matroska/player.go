@@ -88,6 +88,8 @@ func (p *Player) Profile() PlaybackProfile {
 	return v
 }
 
+// Mode is the requested playback state while Phase may still be preparing, seeking or buffering.
+func (p *Player) Mode() Phase      { return p.mode }
 func (p *Player) Status() Playback { return p.state }
 func (p *Player) Picture() Picture { return p.picture }
 func (p *Player) Clip() *Clip      { return p.clip }

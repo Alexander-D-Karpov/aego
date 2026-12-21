@@ -122,9 +122,22 @@ func TestVideoDocumentHistoryAndInsert(t *testing.T) {
 		}
 	}
 	strip.close()
-	v.step(1)
-	if v.player.Status().Position != 30_000_000 {
-		t.Fatal("previous frame did not use PTS")
+	for _, p := range []struct {
+		index int
+		ns    int64
+	}{{3, 400_000_000}, {2, 150_000_000}, {1, 30_000_000}, {0, 0}, {-1, 0}, {1, 30_000_000}} {
+		v.step(p.index)
+		deadline := time.Now().Add(3 * time.Second)
+		for v.player.Poll().Phase != matroska.Paused {
+			if time.Now().After(deadline) || v.player.Status().Err != nil {
+				t.Fatal("step stalled", v.player.Status())
+			}
+			time.Sleep(time.Millisecond)
+		}
+		pic := v.player.Picture()
+		if i := max(p.index, 0); v.player.Status().Position != p.ns || pic.PTS != p.ns || pic.Index != i || pic.Pixels == nil || int(pic.Pixels.Pix[0]) < 40*i-4 || int(pic.Pixels.Pix[0]) > 40*i+4 {
+			t.Fatal("step did not present the requested VFR picture", p, v.player.Status(), pic.PTS, pic.Index)
+		}
 	}
 	if err := v.settings(30_000_000, 400_000_000, 2, true); err != nil || !v.doc.Dirty() {
 		t.Fatal("edit", err)

@@ -13,6 +13,7 @@ import (
 
 	"aego/asset"
 	"aego/contracts/cinematic"
+	"aego/contracts/localization"
 	"aego/contracts/persistence"
 	"aego/core/ids"
 	"aego/engine"
@@ -24,9 +25,10 @@ import (
 
 type testReel struct {
 	movieFixture
-	index  *matroska.Movie
-	poster []byte
-	id     ids.AssetID
+	index     *matroska.Movie
+	poster    []byte
+	id        ids.AssetID
+	alternate *testReel
 }
 type screenProbe struct{ Player int }
 
@@ -36,6 +38,9 @@ func (r *testReel) Open(context.Context) (*matroska.Clip, io.Closer, error) {
 	return &matroska.Clip{Movie: r.index, Out: r.index.Duration()}, nil, nil
 }
 func (r *testReel) Video(id ids.AssetID) (asset.VideoSource, error) {
+	if r.alternate != nil && r.alternate.id == id {
+		return r.alternate, nil
+	}
 	if r.id != id {
 		return nil, errors.New("unexpected clip")
 	}
@@ -151,6 +156,70 @@ func waitPicture(t *testing.T, s *Service, h scene.NodeHandle, frame int) {
 		time.Sleep(time.Millisecond)
 	}
 }
+func TestVideoLanguageDuringSeek(t *testing.T) {
+	s, a, h, id := videoWorld(t)
+	base := s.sc.Resolver().(*testReel)
+	alt, _, _, _ := videoWorld(t)
+	localized := alt.sc.Resolver().(*testReel)
+	localized.id = id
+	localized.id.Lo++
+	base.alternate = localized
+	language := &cueLog{}
+	s.world.SetView(localization.ServiceID, localization.Media(language))
+	handle, err := s.PlayVideo(h, h, "Feed", id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitPicture(t, s, h, 0)
+	control := func(action string, value int64) {
+		t.Helper()
+		if !s.ControlVideo(h, handle, action, value) {
+			t.Fatal(action, value)
+		}
+	}
+	frame := func() { presentSystem{}.Run(&engine.Context{World: s.world}) }
+	check := func(want matroska.Phase, position int64) {
+		t.Helper()
+		state, _, ok := s.VideoState(h, handle)
+		if !ok || state.Phase != want || state.Position != position || a.overlap || a.live != (want == matroska.Playing) {
+			t.Fatalf("want %v at %d, got %+v audio=%t overlap=%t", want, position, state, a.live, a.overlap)
+		}
+	}
+	control("pause", 0)
+	control("seek", 550_000_000)
+	language.language = 1
+	frame()
+	waitPicture(t, s, h, 16)
+	check(matroska.Paused, 550_000_000)
+	control("play", 0)
+	frame()
+	check(matroska.Playing, 550_000_000)
+	if a.track.Reader != localized.index || a.track.Start != 26400 {
+		t.Fatal("wrong localized audio", a.track.Start)
+	}
+	for _, n := range []uint64{0, 1, 0} {
+		language.language = n
+		frame()
+	}
+	waitPicture(t, s, h, 16)
+	check(matroska.Playing, 550_000_000)
+	if a.track.Reader != base.index || a.track.Start != 26400 {
+		t.Fatal("lost offset after language switches", a.track.Start)
+	}
+	presentSystem{}.Run(&engine.Context{World: s.world, Dt: 0.6})
+	waitPicture(t, s, h, 29)
+	check(matroska.Ended, matroska.Second)
+	language.language = 1
+	frame()
+	check(matroska.Ended, matroska.Second)
+	control("play", 0)
+	waitPicture(t, s, h, 0)
+	check(matroska.Playing, 0)
+	if a.track.Reader != localized.index || a.track.Start != 0 {
+		t.Fatal("wrong replay")
+	}
+}
+
 func TestVideoSeekPauseAndRelease(t *testing.T) {
 	s, a, h, id := videoWorld(t)
 	handle, err := s.PlayVideo(h, h, "Feed", id)
@@ -172,6 +241,10 @@ func TestVideoSeekPauseAndRelease(t *testing.T) {
 		a.at = float64(i) / 30
 		presentSystem{}.Run(&engine.Context{World: s.world, Dt: 1.0 / 30})
 		waitPicture(t, s, h, i)
+		picture := s.movieSlot(videoTarget{h, "Feed"}).player.Picture()
+		if picture.PTS != int64(i)*matroska.Second/30 || picture.Pixels == nil || int(picture.Pixels.Pix[0]) < 8*i-4 || int(picture.Pixels.Pix[0]) > 8*i+4 {
+			t.Fatalf("wrong decoded picture at %d, PTS %d", i, picture.PTS)
+		}
 		st, drift, ok := s.VideoState(h, handle)
 		if !ok || drift > 1 || drift < -1 || st.Position != int64(float64(i)*matroska.Second/30+.5) {
 			t.Fatal("clock", i, drift, st)
@@ -187,6 +260,24 @@ func TestVideoSeekPauseAndRelease(t *testing.T) {
 	waitPicture(t, s, h, 15)
 	if a.track.Start != 24000 || !a.live || a.overlap {
 		t.Fatal("wrong audio offset", a)
+	}
+	// Drift of a single device block should not restart a voice. A missed interval must resync it.
+	firstID := a.id
+	for _, delta := range []int64{10_666_666, -10_666_666, 40_000_000, -40_000_000} {
+		a.at = float64(delta) / matroska.Second
+		presentSystem{}.Run(&engine.Context{World: s.world})
+		_, drift, ok := s.VideoState(h, handle)
+		if delta == 40_000_000 || delta == -40_000_000 {
+			firstID++
+		}
+		if !ok || drift != delta || !a.live || a.overlap || a.id != firstID || a.track.Start != 24000 {
+			t.Fatal("resync", delta, drift, a)
+		}
+		a.at = 0
+		presentSystem{}.Run(&engine.Context{World: s.world})
+		if _, drift, _ = s.VideoState(h, handle); drift != 0 {
+			t.Fatal("drift remained after recovery", drift)
+		}
 	}
 	if !s.ControlVideo(h, handle, "pause", 0) || a.live || !s.ControlVideo(h, handle, "play", 0) {
 		t.Fatal("pause")

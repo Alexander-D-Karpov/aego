@@ -157,6 +157,11 @@ func TestVideoDocumentNative(t *testing.T) {
 		t.Fatalf("missing video control %q", label)
 	}
 	click(i18n.Tr("editor.sequence.next_frame", "Next frame"))
+	click(i18n.Tr("editor.sequence.next_frame", "Next frame"))
+	click(i18n.Tr("editor.sequence.prev_frame", "Previous frame"))
+	if doc.Dirty() || doc.CanUndo() {
+		t.Fatal("stepping frames edited video metadata")
+	}
 	click(i18n.Tr("editor.video.in", "Set In"))
 	click(i18n.Tr("editor.video.poster", "Set poster"))
 	click(i18n.Tr("editor.video.loop", "Loop"))

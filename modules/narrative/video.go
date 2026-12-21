@@ -202,6 +202,7 @@ func (s *Service) ControlVideo(owner scene.NodeHandle, id int64, action string, 
 	case "retry":
 		s.stopTrack(v)
 		v.player.Close()
+		v.position, v.fraction, v.drift = 0, 0, 0
 		v.fault = s.openMovie(v, s.localizedMedia(v.asset))
 		if v.fault != nil {
 			return false
@@ -216,6 +217,7 @@ func (s *Service) ControlVideo(owner scene.NodeHandle, id int64, action string, 
 		if !v.player.Seek(value) {
 			return false
 		}
+		v.position, v.fraction, v.drift = 0, 0, 0
 		s.stopTrack(v)
 	case "volume":
 		if value < 0 || value > 100 {
@@ -282,13 +284,20 @@ func (s *Service) refreshMovies(c *engine.Context) {
 			continue
 		}
 		if id := s.localizedMedia(v.asset); id != v.source {
-			pos := v.player.Status()
+			mode := v.player.Mode()
+			// Keep the final picture until an explicit replay requests the new language.
+			if v.run == 0 && mode == matroska.Ended {
+				s.updateMovie(c, v)
+				continue
+			}
+			if v.run == 0 && v.player.Clip() != nil {
+				v.position = v.player.Status().Position
+			}
 			s.stopTrack(v)
 			v.player.Close()
 			v.fault = s.openMovie(v, id)
 			if v.run == 0 {
-				v.position = pos.Position
-				if pos.Phase == matroska.Paused {
+				if mode == matroska.Paused {
 					v.player.Pause()
 				} else {
 					v.player.Play()
