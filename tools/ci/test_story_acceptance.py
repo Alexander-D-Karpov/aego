@@ -417,6 +417,8 @@ class StoryValidation(unittest.TestCase):
                             release=profile=="release",wasm=wasm,version="fixture",initialBytes=100,voice=None,
                             archive=[dict(status=200 if "canvas" in name else 206)],lastLine=199,
                             station=dict(on=156,off=2,seek=156,recovered=210,header=True,caption=93))
+                if silent and data["release"] and data["renderer"] == "webgl2":
+                    data["archive"] = [dict(status=206, start=4, end=11, size=19, bytes=n) for n in (3, 8)]
                 if not silent:
                     data["initial"].update(label="Enable sound",audio=dict(running=False,consumed=0))
                     data.update(unlocked=dict(running=True,muted=False,consumed=123,out=.1,backend="worker"),
@@ -440,7 +442,9 @@ class StoryValidation(unittest.TestCase):
                 if item["path"].endswith(".json") and not item["path"].endswith("manifest.json")]
         for node,field,value in ((runs[0]["initial"], "activated", True), (runs[0], "contextRestored", False),
                                  (runs[0]["paused"], "after", 353), (runs[1], "silent", False),
-                                 (runs[1]["station"], "caption", 0), (runs[0], "external", ["third-party"])):
+                                 (runs[1]["station"], "caption", 0), (runs[0], "external", ["third-party"]),
+                                 (runs[1]["archive"][0], "bytes", 8), (runs[1]["archive"][1], "bytes", 5),
+                                 (runs[1]["archive"][1], "start", 5)):
             old = node[field]
             node[field] = value
             with self.subTest(field=field), self.assertRaises(ValueError):

@@ -189,6 +189,10 @@ In Chromium and Firefox the first **Enable sound** click starts the mixer. Save 
 
 В Chromium и Firefox первое нажатие **Enable sound** запускает микшер. Сохранитесь во время записи с субтитрами. Дождитесь отключения света, загрузите сохранение и проверьте, что окна снова светятся. На каждом рендерере игра также проходит до финального вызова с отключённым Web Audio. Проверка имитирует скрытие вкладки и восстанавливает потерянный контекст WebGL. Отдельная команда `tabs` переключает настоящие вкладки. Звуковой выход браузера заглушён, поэтому слышимость нужно проверить отдельно на устройстве.
 
+In the release WebGL2 run without audio, the test server truncates the first archive response while preserving its HTTP 206 range. The player must fetch the same range again, receive the full body and reach the final call. The archive log records the interval and both byte counts. A second short body or a mismatched interval fails startup.
+
+В релизном прогоне WebGL2 без звука сервер обрезает первый ответ архива, сохраняя верный диапазон HTTP 206. Игра должна повторить запрос того же диапазона, получить все байты и дойти до последнего вызова. В журнале сохраняются границы и размер обоих ответов. Повторно обрезанный ответ или несовпадение границ прерывает запуск.
+
 ## Browser inventory / Состав браузерной сборки
 
 The component viewer loads the game and control catalogs. The desktop editor also includes command, script and panel text. Run the checks below after adding shared controls. To reproduce the eight monospaced atlases, use JetBrainsMonoNerdFont-Regular.ttf (3.5.1-2, SHA-256 `1c680e8cde9fcf8b88a5605ce8d1fb94dd3fb15841f7ca7bf4c55664855e5611`). The shared character set uses the JetBrains Mono glyphs. See the [font license](../tools/gendocs/site/static/fonts/JetBrains-Mono-OFL.txt).

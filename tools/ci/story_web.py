@@ -72,6 +72,14 @@ def summarize(row, runs, wasm, licenses):
         if data["release"]:
             require(any(p["status"] == (206 if backend == "webgl2" else 200)
                         for p in data["archive"]), "missing package request")
+        if data["release"] and backend == "webgl2" and no_output:
+            requests = data["archive"]
+            require(len(requests) >= 2, "missing archive retry")
+            first, retry = requests[:2]
+            length = first["end"] - first["start"] + 1
+            require(first["status"] == retry["status"] == 206 and 0 <= first["start"] <= first["end"] < first["size"]
+                    and all(first[k] == retry[k] for k in ("start", "end", "size"))
+                    and 0 < first["bytes"] < length == retry["bytes"], "invalid archive recovery")
         view = data["station"]
         require(view["on"] > 110 and 0 <= view["off"] < view["on"]/2 and view["seek"] > 110
                 and view["caption"] > 50 and view["header"] and view["recovered"] > 80

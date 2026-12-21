@@ -24,11 +24,11 @@ function launch({ listing = index, responses = {}, run = () => {}, navigator } =
     const calls = [];
     const context = vm.createContext({
         navigator, document, performance, AbortController, setTimeout, clearTimeout, TextDecoder, Uint8Array,
-        fetch: async (url, { signal, headers }) => {
+        fetch: async (url, { signal, headers, cache }) => {
             calls.push(url);
             if (url.startsWith("data/files.json")) return new Response(JSON.stringify(listing));
             const path = url.split("?")[0];
-            if (Object.hasOwn(responses, path)) return responses[path](signal, headers);
+            if (Object.hasOwn(responses, path)) return responses[path](signal, headers, cache);
             return new Response(new Uint8Array({ "game.wasm": 3, "data/manifest": 1, "data/world.aepak": 2 }[path]));
         },
         WebAssembly: { instantiate: async () => ({ instance: {} }) },
@@ -109,6 +109,36 @@ test("disarms pending Go timers after a rejected start", async () => {
 });
 
 const archive = { path: "ab".repeat(32) + ".aepak", size: 12, range: true };
+for (const problem of ["short cache hit", "short origin", "oversized", "wrong offset", "cancel"]) {
+    test("range cache recovery: " + problem, async () => {
+        const requests = [];
+        const owner = new AbortController();
+        const { finished } = launch({
+            listing: { ...index, files: [archive] },
+            responses: { ["data/" + archive.path]: (_, headers, cache) => {
+                requests.push([headers.Range, cache]);
+                const good = problem === "short cache hit" && cache === "reload";
+                const bytes = good ? [3, 4] : problem === "oversized" ? [3, 4, 5] : [3];
+                if (problem === "cancel") owner.abort();
+                return new Response(new Uint8Array(bytes), {
+                    status: 206,
+                    headers: { "Content-Range": problem === "wrong offset" ? "bytes 4-5/12" : "bytes 3-4/12" },
+                });
+            }},
+            async run(context) {
+                const read = context.aegoData.readArchive(3, 2, owner.signal);
+                if (problem === "short cache hit") assert.deepEqual([...await read], [3, 4]);
+                else if (problem === "cancel") await assert.rejects(read, { name: "AbortError" });
+                else await assert.rejects(read, problem === "wrong offset" ? /invalid Content-Range/ : /unexpected download size/);
+            },
+        });
+        assert.equal(await finished, "running");
+        const expected = [["bytes=3-4", "default"]];
+        if (problem.startsWith("short")) expected.push(["bytes=3-4", "reload"]);
+        assert.deepEqual(requests, expected);
+    });
+}
+
 for (const mode of ["range", "full", "wrong offset"]) {
     test("on-demand archive response " + mode, async () => {
         const requests = [];

@@ -108,6 +108,9 @@
     const downloads = new AbortController();
     const indexLimit = 32 * 1024 * 1024;
 
+    // A sparse HTTP cache can return a valid Content-Range but only the first fragment of its body.
+    class ShortRangeError extends Error {}
+
     async function readOnce(url, cache, expected, range) {
         const ctl = new AbortController();
         const abort = () => ctl.abort();
@@ -137,7 +140,8 @@
             const limit = expected ?? indexLimit;
             const check = (size, complete) => {
                 if (size > limit || (complete && expected !== undefined && size !== expected)) {
-                    throw new Error(`${url}: unexpected download size ${size} (expected ${expected ?? "at most " + limit})`);
+                    const Failure = range && resp.status === 206 && size < limit ? ShortRangeError : Error;
+                    throw new Failure(`${url}: unexpected download size ${size} (expected ${expected ?? "at most " + limit})`);
                 }
             };
             if (!resp.body) {
@@ -185,7 +189,8 @@
                 return await readOnce(url, i === 0 ? "default" : "reload", expected, range);
             } catch (e) {
                 if (range?.signal?.aborted) throw range.signal.reason;
-                if (downloads.signal.aborted || !(e && e.name === "AbortError") || i + 1 >= TRIES) throw e;
+                const retry = e?.name === "AbortError" || (i === 0 && e instanceof ShortRangeError);
+                if (downloads.signal.aborted || !retry || i + 1 >= TRIES) throw e;
             }
         }
     }

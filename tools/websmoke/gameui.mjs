@@ -15,6 +15,7 @@ assert.ok(["classic","radio","platformer","topdown","station","last-signal"].inc
 const multi = ["platformer", "topdown", "last-signal"].includes(scenario);
 const recovery = scenario === "last-signal" && process.env.AEGO_STORY_RECOVERY === "1";
 let partial = false;
+let truncateFirstRange = false;
 const archive = [];
 let delivery = { bytes: 0 };
 fs.mkdirSync(results, { recursive: true });
@@ -39,10 +40,14 @@ const server = http.createServer((req, res) => {
         if (partial && range) {
             const start = Number(range[1]), end = Number(range[2]);
             if (start > end || end >= size) { res.writeHead(416).end(); return; }
-            archive.push({status:206, start, end, size});
-            send(206, { "Content-Type": "application/octet-stream", "Content-Length": end - start + 1,
+            // Reproduce a cached fragment with a correct Content-Range and a short body.
+            const last = truncateFirstRange && start < end ? Math.min(start + 1018, end - 1) : end;
+            truncateFirstRange = false;
+            const bytes = last - start + 1;
+            archive.push({status:206, start, end, size, bytes});
+            send(206, { "Content-Type": "application/octet-stream", "Content-Length": bytes,
                 "Content-Range": `bytes ${start}-${end}/${size}`, "Accept-Ranges": "bytes" });
-            fs.createReadStream(file, {start,end}).pipe(res);
+            fs.createReadStream(file, {start,end:last}).pipe(res);
             return;
         }
         archive.push({status:200, size, requestedRange:!!range});
@@ -562,6 +567,7 @@ async function run(browser, name, fallback, controls = false, silent = false) {
     archive.length = 0;
     delivery = { bytes: 0 };
     partial = release && !fallback;
+    truncateFirstRange = partial && recovery && silent;
     const errors = [];
     const page = await browser.newPage({ viewport: { width: 960, height: 540 }, hasTouch: true,
         deviceScaleFactor: fallback && scenario === "station" ? 1.25 : 1 });
