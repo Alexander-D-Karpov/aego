@@ -331,7 +331,16 @@ func (d *UIDriver) Perform(s UIStep) error {
 		if value.Kind == schema.KindInvalid {
 			return fmt.Errorf("unsupported setting or choice")
 		}
-		if err := d.app.Settings.Override(key, value); err != nil {
+		if s.Do == "locale" {
+			// Seed the fixture's language without masking subsequent changes made by the game.
+			tx := d.app.Settings.Begin()
+			if err := tx.Set(key, value); err != nil {
+				return err
+			}
+			if err := tx.Apply(); err != nil {
+				return err
+			}
+		} else if err := d.app.Settings.Override(key, value); err != nil {
 			return err
 		}
 		return d.Frame()

@@ -12,6 +12,27 @@ import (
 	"aego/project"
 )
 
+func TestLastSignalUIFixtures(t *testing.T) {
+	p, err := project.Load(copyExample(t, "last-signal"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out, diagnostics bytes.Buffer
+	if code := run.Tool(p, []string{"test"}, &out, &diagnostics); code != 0 {
+		for _, line := range bytes.Split(diagnostics.Bytes(), []byte("\n")) {
+			if len(line) > 0 && line[0] != '{' {
+				t.Log(string(line))
+			}
+		}
+		t.Fatalf("aego test exited %d", code)
+	}
+	for _, name := range []string{"decline", "history", "keys", "reading", "ru", "save"} {
+		if !bytes.Contains(out.Bytes(), []byte("PASS "+name+".ui.json ")) {
+			t.Errorf("missing UI walkthrough %q", name)
+		}
+	}
+}
+
 func TestGameUIScreenDiagnosticReplay(t *testing.T) {
 	root := copyExample(t, "ui-coop")
 	p, err := project.Load(root)

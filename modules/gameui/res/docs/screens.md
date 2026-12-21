@@ -150,6 +150,8 @@ Release game input and choose **UI** on the Game View toolbar. Pick an element. 
 
 Run `aego test examples/ui-coop -run station` from the repository. The same fixture runs through `aego scene run --project examples/ui-coop --ui station --frames 120 --json`. The driver resolves stable screen, element and placement IDs. Give an included control its chain of include IDs and a repeated row its item key. Call scrollTo for an offscreen row. A click goes through hit testing and separate press and release frames. A blocked or ambiguous target fails with a diagnostic. See **tests/ui/station.ui.json** in the project for a complete example.
 
+In a UI test, `{"do":"locale","want":"en"}` sets the starting language. You can then click the game's language button and check the translated labels. To keep a language fixed throughout the test, use `{"do":"setting","name":"settings.language","want":"en"}`. These tests leave the player's profile untouched.
+
 ## Translate a running game
 
 Click the **EN** badge in Signal Station. The labels, badge and next announcement switch to Russian. Click twice more for Arabic and English. Open the station menu and type a call sign. Changing language leaves that text and the selected control intact.
