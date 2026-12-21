@@ -2,6 +2,7 @@ package integration
 
 import (
 	"os"
+	"path/filepath"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -204,6 +205,23 @@ func (f *interruptedYard) Open(path string) (vfs.File, error) {
 func TestDialogueLastSignalPanel(t *testing.T) {
 	t.Run("intro", func(t *testing.T) { runRelayPanel(t, "intro") })
 	t.Run("boundaries", func(t *testing.T) { runRelayPanel(t, "boundaries") })
+	t.Run("receipts", func(t *testing.T) {
+		root := copyExample(t, "last-signal")
+		patch(t, filepath.Join(root, "scripts/radio/receiver.aes"),
+			"script Receiver {", `script Receiver {
+    var readyCalls int
+    var loadCalls int
+    @persist var finishCalls int
+    @persist var choiceCalls int
+    @persist var accepts int`,
+			"func Ready() {", "func Ready() {\n        readyCalls++",
+			"func OnLoad() {", "func OnLoad() {\n        loadCalls++",
+			"if phase == \"choice\" && token == sequence.Token(film) {", `if phase == "completed" { finishCalls++ }
+        if phase == "choice" && token == sequence.Token(film) {
+            choiceCalls++`,
+			"arrived = true", "accepts++\n                    arrived = true")
+		playRelayPanel(t, "receipts", root, 2*media.Second)
+	})
 	t.Run("retry", func(t *testing.T) { runRelayPanel(t, "retry") })
 	t.Run("retryAfterLoad", func(t *testing.T) { runRelayPanel(t, "retryAfterLoad") })
 	t.Run("stopEarly", func(t *testing.T) { runRelayPanel(t, "stopEarly") })
@@ -569,7 +587,22 @@ func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
 	if gateOpen() {
 		t.Fatal("gate opened before marker")
 	}
-	if mode == "boundaries" {
+	if mode == "boundaries" || mode == "receipts" {
+		count := func(name string, want int64) {
+			t.Helper()
+			if mode != "receipts" {
+				return
+			}
+			h := app.Scene.Find(app.Scene.Root(), "Receiver")
+			inst, ok := app.Scripts.InstanceOf(h, app.Project.Module+".radio.Receiver")
+			if !ok {
+				t.Fatal("missing instrumented script")
+			}
+			value, ok := app.Scripts.Field(inst, name)
+			if !ok || value.Int() != want {
+				t.Fatalf("%s got %d, want %d", name, value.Int(), want)
+			}
+		}
 		read := func() (scene.NodeHandle, int64, sequence.State) {
 			t.Helper()
 			h := app.Scene.Find(app.Scene.Root(), "Receiver")
@@ -607,6 +640,18 @@ func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
 			for range 60 {
 				step()
 				if app.Scene != old {
+					if mode == "receipts" {
+						// Scene replacement can precede delivery of OnLoad while the yard is being restored.
+						for limit := 0; limit < 60 && app.Scripts.Pending() > 0; limit++ {
+							step()
+						}
+						if app.Scripts.Pending() > 0 {
+							t.Fatal("delivery timed out")
+						}
+					}
+					count("readyCalls", 1)
+					count("loadCalls", 1)
+					count("choiceCalls", 1)
 					_, _, now := read()
 					if now.Identity != cur.Identity || now.Revision != cur.Revision || now.Cursor < cur.Cursor || now.Cursor > cur.Cursor+media.Second/60 || now.Next < cur.Next {
 						t.Fatalf("restore: %+v -> %+v", cur, now)
@@ -730,6 +775,20 @@ func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
 		}
 		if service.ControlSequence(h, run, 0, "skip", "") {
 			t.Fatal("accepted skip after completion")
+		}
+		if mode == "receipts" {
+			step()
+			for range 2 {
+				count("finishCalls", 1)
+				count("accepts", 1)
+				checkpoint()
+				verify("arrivals", 1)
+				verify("rewardCount", 1)
+				verify("coins", 12)
+				step()
+			}
+			count("finishCalls", 1)
+			count("accepts", 1)
 		}
 	} else if mode == "retry" || mode == "retryAfterLoad" {
 		yard, ok := app.Pipeline.Lookup("scenes/yard.aescene")
