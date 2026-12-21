@@ -28,6 +28,7 @@ import (
 	"aego/save"
 	"aego/scene"
 	"aego/schema"
+	"aego/script/vm"
 	"aego/vfs"
 )
 
@@ -209,6 +210,7 @@ func TestDialogueLastSignalPanel(t *testing.T) {
 	t.Run("restore", func(t *testing.T) { runRelayPanel(t, "restore") })
 	t.Run("skip", func(t *testing.T) { runRelayPanel(t, "skip") })
 	t.Run("crew", func(t *testing.T) { runRelayPanel(t, "crew") })
+	t.Run("crewRetry", func(t *testing.T) { runRelayPanel(t, "crewRetry") })
 	t.Run("touch", func(t *testing.T) { runRelayPanel(t, "touch") })
 	t.Run("reading", func(t *testing.T) { runRelayPanel(t, "reading") })
 }
@@ -389,7 +391,7 @@ func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
 		verify("relayMask", 2)
 		return
 	}
-	if mode == "crew" {
+	if mode == "crew" || mode == "crewRetry" {
 		tap("coop")
 		seats := actions.Of(app.Engine.MainWorld())
 		pad := func(b raw.PadButton) {
@@ -416,6 +418,22 @@ func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
 		exampleKey(app, raw.KeyA)
 		step()
 		verify("relayMask", 1)
+		if mode == "crewRetry" {
+			verify("attempt", 1)
+			tap("fail")
+			tap("call")
+			verify("attempt", 2)
+			verify("relayMask", 0)
+			receiver := app.Scene.Find(app.Scene.Root(), "Receiver")
+			delayed, ok := app.Scripts.Method(receiver, "relay", 3)
+			if !ok || !app.Scripts.CallMethod(&delayed, []vm.Value{app.Scripts.Intern("relayB"), vm.Int(0), app.Scripts.Intern("1")}) {
+				t.Fatal("could not replay the delayed relay request")
+			}
+			step()
+			verify("relayMask", 0)
+			pad(raw.PadX)
+			verify("relayMask", 1)
+		}
 		exampleKey(app, raw.KeyB)
 		step()
 		verify("relayMask", 3)

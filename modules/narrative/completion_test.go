@@ -6,6 +6,7 @@ import (
 	"aego/contracts/scriptwait"
 	"aego/core/ids"
 	"aego/engine"
+	"aego/format/aetext"
 	"aego/format/dialogue"
 	"aego/scene"
 	"aego/schema"
@@ -101,5 +102,67 @@ func TestCompletionOnce(t *testing.T) {
 				t.Fatalf("wrong ending %+v", got)
 			}
 		})
+	}
+}
+
+func TestCancelledWaitAfterRestart(t *testing.T) {
+	d, err := dialogue.Parse([]byte(`dialogue version=1 {
+ variables=[{name="passed" type="bool" scope="session" default=false},{name="number" type="int" scope="parameter" default=5}]
+ entry id="main" {name="start" next={id="check" to="ask"}}
+ call id="ask" {entry="helper" args={number=42} next={id="after" to="done"}}
+ entry id="helper" {name="other" next={id="go" to="confirm"}}
+ wait id="confirm" {event="access" receive="passed" next={id="answered" to="back"}}
+ return id="back" {}
+ end id="done" {result="ok"}
+}`), "access")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sc := scene.New(scene.NewTypes(schema.NewRegistry()), radioFixture{bytes: d.Binary()}, scene.Options{})
+	h := sc.Create(sc.Root(), "sender")
+	sc.Flush()
+	sc.UpdateTransforms()
+	s := &Service{sc: sc, world: engine.NewWorld("radio"), module: New()}
+	id := ids.AssetID{Lo: 3}
+	start := func() Prompt {
+		t.Helper()
+		run, err := s.Start(h, id, "start", 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, ok := s.Prompt(h, run)
+		n, err := s.ObserveValue(id, 0, "number")
+		if !ok || p.Event != "access" || err != nil || n.Int != 42 {
+			t.Fatal(p, n, err)
+		}
+		return p
+	}
+	old := start()
+	if !s.Cancel(h, old.Run, old.Token) {
+		t.Fatal("cancel")
+	}
+	cur := start()
+	reply := func(run, token int64, value aetext.Value) bool {
+		return s.Deliver(h, run, token, 0, "access", value)
+	}
+	yes := aetext.Bool(true)
+	if reply(old.Run, old.Token, yes) || reply(old.Run, cur.Token, yes) || reply(cur.Run, old.Token, yes) || reply(cur.Run, cur.Token, aetext.Int(1)) {
+		t.Fatal("accepted stale or invalid reply")
+	}
+	p, _ := s.Prompt(h, cur.Run)
+	before, err := s.ObserveValue(id, 0, "passed")
+	if err != nil || before.Bool || p.Event != "access" || p.Token != cur.Token {
+		t.Fatal(before, p, err)
+	}
+	if !reply(cur.Run, cur.Token, yes) || reply(cur.Run, cur.Token, yes) {
+		t.Fatal("expected exactly one new reply")
+	}
+	p, _ = s.Prompt(h, cur.Run)
+	after, err := s.ObserveValue(id, 0, "passed")
+	if err != nil || !after.Bool || p.Result != "ok" {
+		t.Fatal(after, p, err)
+	}
+	if n, err := s.ObserveValue(id, 0, "number"); err != nil || n.Int != 5 {
+		t.Fatal("caller arguments", n, err)
 	}
 }
