@@ -2,7 +2,10 @@ package integration
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"aego/modules/gameui"
@@ -111,5 +114,93 @@ func TestDialogueAutoReplay(t *testing.T) {
 		if t.Failed() {
 			return
 		}
+	}
+}
+
+func TestDialogueHeldAdvance(t *testing.T) {
+	for _, action := range []string{"Jump", "Attack"} {
+		t.Run(action, func(t *testing.T) {
+			isolatedReadingProfile(t)
+			root := copyExample(t, "last-signal")
+			file := filepath.Join(root, "project.aego")
+			data, err := os.ReadFile(file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			const context = "context {name=Radio actions=["
+			cfg := strings.Replace(string(data), context, `action {name=`+action+` type=button bind=["Key.Enter"]}
+    `+context+action+",", 1)
+			if err := os.WriteFile(file, []byte(cfg), 0644); err != nil {
+				t.Fatal(err)
+			}
+			app := openAt(t, root)
+			w := app.Engine.MainWorld()
+			host, reader := gameui.Of(w), actions.Of(w)
+			owner := app.Scene.Find(app.Scene.Root(), "Receiver")
+			p := app.Engine.Platform().(*headless.Platform)
+			var commands []string
+			step := func() {
+				t.Helper()
+				if !app.Engine.Step(app.Driver()) || len(app.Scripts.Faults()) > 0 {
+					t.Fatal(app.Engine.Err(), app.Scripts.Faults())
+				}
+			}
+			for range 4 {
+				step()
+			}
+			off := host.Listen(owner, host.Elements(owner)[0].Placement, gameui.Applied, gameui.Bubble, func(ev *gameui.UIEvent) {
+				commands = append(commands, ev.Action)
+			})
+			if off == nil {
+				t.Fatal("missing event route")
+			}
+			defer off()
+			focus := func(want string) {
+				t.Helper()
+				for _, e := range host.Elements(owner) {
+					if e.Focus[0] {
+						if e.Visible && e.Enabled && e.Action == want {
+							return
+						}
+						t.Fatalf("want focus %s, got %q (%q) after %v", want, e.Action, e.Text, commands)
+					}
+				}
+				t.Fatalf("no focus, want %s after %v", want, commands)
+			}
+			key := func(kind platform.EventKind, repeat bool) {
+				p.Push(platform.Event{Kind: kind, Key: raw.KeyEvent{Scan: raw.KeyEnter, Repeat: repeat}})
+			}
+			focus("call")
+			for i, c := range []struct{ command, next string }{{"call", "reveal"}, {"reveal", "call"}, {"call", "first"}, {"first", ""}} {
+				key(platform.EvKeyDown, false)
+				for frame := range 42 {
+					if frame >= 20 && frame%4 == 0 {
+						key(platform.EvKeyDown, true)
+					}
+					step()
+					if reader.Pressed(action) || reader.Held(action) {
+						t.Fatalf("leaked %s on %s frame %d", action, c.command, frame)
+					}
+					if i == 3 && frame == 8 {
+						app.Scene.SetEnabled(owner, false)
+					}
+				}
+				key(platform.EvKeyUp, false)
+				step()
+				if len(commands) != i+1 || commands[i] != c.command {
+					t.Fatalf("held %s: %v", c.command, commands)
+				}
+				if c.next != "" {
+					focus(c.next)
+				}
+			}
+			key(platform.EvKeyDown, false)
+			step()
+			if !reader.Pressed(action) || !reader.Held(action) {
+				t.Fatalf("%s blocked after exiting", action)
+			}
+			key(platform.EvKeyUp, false)
+			step()
+		})
 	}
 }
