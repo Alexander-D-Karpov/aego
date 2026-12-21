@@ -120,7 +120,78 @@
         for (const track of s.stream?.getTracks() ?? []) track.stop();
         s.layer.width = s.layer.height = 0;
     }
-    function complete(s, error) {
+    // Some MediaRecorder builds timestamp distinct VP8 pictures in the same millisecond.
+    async function distinctFrames(movie, cancelled) {
+        const tracks = new Map();
+        const pieces = [];
+        let offset = 0, start = 0, cluster, headers, base;
+        while (offset < movie.size) {
+            // Read headers only. Skip compressed payloads without copying the recording into JS memory.
+            if (!headers || offset + 32 > base + headers.byteLength && base + headers.byteLength < movie.size) {
+                if (cancelled()) return movie;
+                base = offset;
+                headers = new DataView(await movie.slice(base, base + 262144).arrayBuffer());
+            }
+            let pos = offset - base;
+            function vint(id = false) {
+                const lead = headers.getUint8(pos++);
+                const n = Math.clz32(lead) - 23;
+                if (n > (id ? 4 : 8)) throw Error(interrupted);
+                let value = id ? lead : lead & (255 >> n);
+                let unknown = !id && value === (255 >> n);
+                for (let i = 1; i < n; i++) {
+                    const byte = headers.getUint8(pos++);
+                    value = value * 256 + byte;
+                    unknown = unknown && byte === 255;
+                }
+                return unknown ? -1 : value;
+            }
+            const id = vint(true), size = vint();
+            const data = base + pos;
+            if (size > movie.size - data) return movie;
+            if (id === 0x18538067 || id === 0x1549a966 || id === 0x1f43b675) {
+                cluster = undefined;
+                offset = data;
+                continue;
+            }
+            if (size < 0 || id === 0xbf) return movie; // Unknown extent or CRC.
+            offset = data + size;
+            if (id === 0xe7 || id === 0x2ad7b1) {
+                if (!size || size > 6) return movie;
+                let value = 0;
+                for (let i = 0; i < size; i++) value = value * 256 + headers.getUint8(pos++);
+                if (id === 0xe7) cluster = value;
+                else if (value !== 1000000) return movie;
+            }
+            if (id !== 0xa3 || cluster === undefined) continue;
+            const track = vint();
+            if (track <= 0 || base + pos + 3 >= offset) return movie;
+            const time = headers.getInt16(pos), pts = cluster + time;
+            const last = tracks.get(track);
+            if (last && pts < last.original) return movie;
+            const output = last ? Math.max(last.output + 1, pts) : pts;
+            tracks.set(track, {original: pts, output});
+            if (output !== pts) {
+                const next = output - cluster;
+                if (next > 32767 || pieces.length >= 4096) return movie;
+                pieces.push(movie.slice(start, base + pos), Uint8Array.of(next >> 8, next));
+                start = base + pos + 2;
+            }
+        }
+        if (!pieces.length) return movie;
+        pieces.push(movie.slice(start));
+        return new Blob(pieces, {type: movie.type});
+    }
+    async function finalize(s) {
+        if (active !== s) return;
+        if (!s.ending || !s.frames || !s.bytes) return complete(s, s.ending ? Error(empty) : Error(interrupted));
+        const movie = new Blob(s.parts, {type: s.encoder.mimeType});
+        let result;
+        try { result = await distinctFrames(movie, () => active !== s); }
+        catch { return complete(s, Error(interrupted)); }
+        complete(s, null, result);
+    }
+    function complete(s, error, movie) {
         if (active !== s) return;
         active = null;
         const encoder = s.encoder;
@@ -134,9 +205,8 @@
         detach(s);
         refresh();
         if (error) message(error.message);
-        else if (!s.frames || !s.bytes) message(empty);
         else {
-            publish(new Blob(s.parts, {type:encoder.mimeType}), "webm");
+            publish(movie, "webm");
             if (s.reason) message(status.textContent + " · " + s.reason);
         }
         s.parts.length = 0;
@@ -222,7 +292,7 @@
                 if (s.bytes>=byteLimit-8388608) finish(tr("Size limit","Лимит размера"));
             };
             encoder.onerror=e=>complete(s,e.error || Error(interrupted));
-            encoder.onstop=()=>complete(s,s.ending?null:Error(interrupted));
+            encoder.onstop=()=>finalize(s);
             encoder.start(500);
             s.tick=setInterval(()=>update(s),250);
             refresh();

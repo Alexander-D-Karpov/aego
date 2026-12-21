@@ -258,7 +258,9 @@ func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
 	}
 	wait := func(action, text string, enabled bool) gameui.ElementInfo {
 		t.Helper()
-		for until := time.Now().Add(4 * time.Second); time.Now().Before(until); {
+		// The restored eight-second film needs up to 480 headless frames before the yard can load.
+		until := time.Now().Add(4 * time.Second)
+		for frames := 0; frames <= 8*60 || time.Now().Before(until); frames++ {
 			for _, item := range elements() {
 				if item.Visible && item.Action == action && (text == "" || text == item.Text) && (action == "" || item.Enabled == enabled) {
 					return item

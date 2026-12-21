@@ -488,7 +488,7 @@ web-audio-policy-test:
 
 .PHONY: web-visibility-lifecycle-test
 web-visibility-lifecycle-test:
-	node --test tools/websmoke/visibility-browser.test.mjs tools/websmoke/export-loader.test.mjs
+	node --test tools/websmoke/visibility-browser.test.mjs tools/websmoke/export-loader.test.mjs tools/websmoke/recording.test.mjs
 
 .PHONY: web-private-xvfb-test
 web-private-xvfb-test:
