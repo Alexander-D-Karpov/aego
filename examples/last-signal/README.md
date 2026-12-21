@@ -54,7 +54,7 @@ Open `assets/music/station.aedata` to audition the score. Restore one relay to b
 
 Switch on **Relay A** twice. The counter stays at **1 / 2**. Choose **Call Mira**. **Open airlock** is disabled until both relays are on. Ask **What happened?** and continue. That question disappears. **Where?** stays available.
 
-Return to work and save. Use **Test outage** and **Restart repair** to reset the circuit, then load to recover the first relay. Turn on B and call Mira again. **Keep sealed** ends the mission with 7 coins. **Open airlock** switches to the airlock camera. The lever moves and the door opens two seconds into the eight-second sequence. Press **Stop** after the door opens, then **Continue** to resume the repair. You can also save and load during playback.
+Return to work and save. Use **Test outage** and **Restart repair** to reset the circuit, then load to recover the first relay. Turn on B and call Mira again. During the short approach shot, choose **Skip scene** or wait for the question. Both paths pause with the airlock still closed. The opening sequence starts only after you answer. **Keep sealed** ends the mission with 7 coins. **Open airlock** switches to the airlock camera. The lever moves and the door opens two seconds into the eight-second sequence. Press **Stop** after the door opens, then **Continue** to resume the repair. You can also save and load during playback.
 
 **Skip scene** applies the remaining actions and waits for the east platform to load. The crew receives five coins at six seconds, once per attempt. Move the cart with A and D or the left stick, save, load and call Mira from the platform. The balance stays at 12.
 
@@ -120,7 +120,7 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 
 Дважды нажмите **Узел A**. Счётчик останется на **1 / 2**. Нажмите **Связь**. До включения обоих узлов ответ **Открыть шлюз** недоступен. Спросите **Что случилось?** и продолжите. Этот вопрос исчезнет, а **Где узлы?** можно задавать повторно.
 
-Вернитесь к работе и сохранитесь. Нажмите **Сбой сети**, затем **Начать заново**. Оба узла отключатся. Загрузите сохранение, чтобы вернуть первый узел. Включите B и вызовите Миру. Ответ **Не открывать** завершает задание с 7 монетами. Ответ **Открыть шлюз** переключает камеру на дверь. Рычаг поворачивается, через две секунды дверь открывается. Нажмите **Стоп** после открытия двери, затем **Продолжить**. Во время воспроизведения можно сохраниться и загрузить игру.
+Вернитесь к работе и сохранитесь. Нажмите **Сбой сети**, затем **Начать заново**. Оба узла отключатся. Загрузите сохранение, чтобы вернуть первый узел. Включите B и вызовите Миру. Пропустите вступление или досмотрите его до конца. Игра дождётся ответа, пока шлюз закрыт. Ответ **Не открывать** завершает задание с 7 монетами. Ответ **Открыть шлюз** переключает камеру на дверь. Рычаг поворачивается, через две секунды дверь открывается. Нажмите **Стоп** после открытия двери, затем **Продолжить**. Во время воспроизведения можно сохраниться и загрузить игру.
 
 Кнопка **Пропустить** применяет оставшиеся действия и ждёт загрузки восточной платформы. На шестой секунде команда получает пять монет один раз за попытку. Подвигайте вагонетку клавишами A и D или левым стиком, сохранитесь, загрузите игру и вызовите Миру с платформы. Баланс останется равным 12.
 

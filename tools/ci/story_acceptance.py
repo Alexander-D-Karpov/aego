@@ -74,7 +74,7 @@ def plan(revision):
     for code, case in index.items():
         groups = defaultdict(set)
         for test in case["tests"].split():
-            if not re.fullmatch(r"[a-z0-9/_]+\.Test\w+", test):
+            if not re.fullmatch(r"[a-z0-9/_]+\.Test\w+(?:/[\w-]+)*", test):
                 raise ValueError(f"invalid test {test}")
             for mode in test_modes(test):
                 groups[mode].add(test)
@@ -252,12 +252,12 @@ def check_replay(row, result, reference):
     if (trace["Tape"] != base64.b64encode(tape).decode() or
             result["TapeHash"] != hashlib.sha256(tape).hexdigest()):
         raise ValueError(f"{name} input recording changed")
-    actions = ["call", "reveal", "call", "first", "relayA", "relayB", "talk", "option0", "skip"]
-    ticks = [6, 28, 54, 74, 90, 108, 126, 146, 316, 400]
+    actions = ["call", "reveal", "call", "first", "relayA", "relayB", "talk", "skip", "option0", "skip"]
+    ticks = [6, 28, 54, 74, 90, 108, 126, 146, 166, 336, 400]
     commands, marks = trace["Commands"], trace["Marks"]
     if ([c["Action"] for c in commands] != actions or
             not exact([c["Tick"] for c in commands], [n + 2 for n in ticks[:-1]]) or
-            not exact([c["Order"] for c in commands], list(range(1, 10))) or
+            not exact([c["Order"] for c in commands], list(range(1, len(actions)+1))) or
             not all(description(c["Key"]) for c in commands) or
             not exact([m["Tick"] for m in marks], ticks) or
             any(not re.fullmatch("[0-9a-f]{64}", m["State"]) for m in marks) or
@@ -301,7 +301,7 @@ def check_crew(row, result):
              "cancel-before": "Opening"}.get(route, "Completed")
     mask = {"reject": 0, "single-load": 1}.get(route, 3)
     facts = dict(Language=lang, Route=route, Joined=True, Handover=route != "reject",
-                 DecisionCount=int(mask == 3), Saved=reloads, Restored=reloads,
+                 DecisionCount=int(mask == 3), SkippedIntro=route in ("skip", "seal"), Saved=reloads, Restored=reloads,
                  State=state, RelayMask=mask, Coins=row["checks"]["coins"],
                  RewardCount=row["checks"]["reward_count"], GateOpen=end, Collision=not end,
                  Transitions=row["checks"]["transitions"], YardReads=2 if route == "retry" else 0)

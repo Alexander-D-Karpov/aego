@@ -1651,6 +1651,29 @@
           }
         }
       }
+    },
+    {
+      "ID": "15e10000000000000000000000000018",
+      "Domain": "radio",
+      "Name": "beforeDecision",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Power restored. The east airlock is on your screen."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Питание есть. На экране восточный шлюз."
+          }
+        }
+      }
     }
   ]
 }

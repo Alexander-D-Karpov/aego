@@ -1,0 +1,8 @@
+sequence version=1 {
+  duration=105840000 fps=60
+  role id="Bridge" {kind="shot"}
+  track id="Monitor" {kind="shot" role="Bridge" property="active"
+    clip id="View" {start=0 end=105840000}
+  }
+  marker id="question" {at=105840000 kind="choice" target="airlock" choices=["open","seal"]}
+}

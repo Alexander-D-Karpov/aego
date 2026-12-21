@@ -27,6 +27,8 @@ script Receiver {
     @export var Score AssetRef<MusicScore>
     @persist var musicSection string
     @persist var beacon bool
+    @export var Approach AssetRef<Sequence>
+    @persist var approaching bool
     @export var Opening AssetRef<Sequence>
     @export var Airlock NodeRef
     @export var Desk NodeRef
@@ -71,7 +73,7 @@ script Receiver {
 
     func showing() bool {
         p := shot()
-        return p != "" && p != "completed" && p != "cancelled"
+        return p != "" && p != "completed" && p != "cancelled" && !(approaching && p == "choice")
     }
 
     func stageView() {
@@ -91,6 +93,18 @@ script Receiver {
         audio.PlayScore(Score, section, 2)
     }
 
+    func approach(player int) {
+        host = player
+        film = sequence.Prepare(Approach, "east", string(save.GlobalInt("attempt", 0)))
+        approaching = true
+        if sequence.Bind(film, "Bridge", Airlock) && sequence.Play(film) {
+            stageView()
+            display()
+            return
+        }
+        sequence.Stop(film)
+    }
+
     func launch() {
         film = sequence.Prepare(Opening, "east", string(save.GlobalInt("attempt", 0)))
         if sequence.Bind(film, "Bridge", Airlock) && sequence.Bind(film, "Handle", Handle) && sequence.Bind(film, "Operator", Operator) && sequence.Bind(film, "HUD", node) {
@@ -104,6 +118,22 @@ script Receiver {
 
     func OnSequence(id int, token int, phase string, target string) {
         if id != film { return }
+        if approaching {
+            if phase == "choice" && target == "airlock" && token == sequence.Token(film) && dialogue.Phase(run) == "end" {
+                begin("talk", host)
+            }
+            if phase == "completed" || phase == "cancelled" {
+                approaching = false
+                film = 0
+                if phase == "completed" && status() == "Opening" {
+                    launch()
+                    return
+                }
+            }
+            stageView()
+            display()
+            return
+        }
         if phase == "choice" && token == sequence.Token(film) {
             if status() == "Opening" && save.GlobalInt("relayMask", 0) == 3 {
                 if sequence.Choose(film, token, "open") { music("alarm") }
@@ -222,7 +252,7 @@ script Receiver {
         stage := dialogue.Phase(run)
         state := status()
         mask := save.GlobalInt("relayMask", 0)
-        choices := stage == "choice"
+        choices := stage == "choice" && offer != 0 && offer == dialogue.Token(run)
         initial := state == "Offered"
         working := state == "Active" || state == "Ready"
         idle := stage == "end" || stage == ""
@@ -238,6 +268,7 @@ script Receiver {
         ui.SetFlag(view, "stopAllowed", wide && state == "Opening")
         ui.SetText(view, "runID", string(film))
         line := "radio.command"
+        if approaching { line = "radio.beforeDecision" }
         if save.GlobalBool("gateOpen",false) { line = "radio.released" }
         archive := wide && sequence.Clip(film, "Security") == "Blackout"
         ui.SetFlag(view, "footage", archive)
@@ -259,14 +290,14 @@ script Receiver {
         ui.SetFlag(view, "single", idle && !working && !wide && !outside)
         ui.SetFlag(view, "printing", false)
         ui.SetFlag(view, "choice", choices && initial)
-        ui.SetFlag(view, "controls", working && idle)
-        ui.SetFlag(view, "canJoin", working && idle && !coop)
+        ui.SetFlag(view, "controls", working && idle && !wide)
+        ui.SetFlag(view, "canJoin", working && idle && !coop && !wide)
         ui.SetText(view, "attempt", string(save.GlobalInt("attempt", 0)))
         ui.SetText(view, "callKey", string(offer))
         ui.SetFlag(view, "canLoad", canLoad && writing == 0)
         ui.SetFlag(view, "canSave", writing == 0 && stage != "action")
         ui.SetFlag(view, "boardVisible", !initial)
-        ui.SetFlag(view, "outage", working && idle)
+        ui.SetFlag(view, "outage", working && idle && !wide)
         caption := "radio.save"
         if writing != 0 { caption = "radio.saving" }
         if writeFailed { caption = "radio.retry" }
@@ -413,6 +444,16 @@ script Receiver {
             Answer = ""
             if dialogue.Choose(run, token, host, selected) { return }
         }
+        if phase == "end" && approaching && shot() == "choice" {
+            if status() == "Opening" {
+                sequence.Choose(film, sequence.Token(film), "open")
+            } else if status() == "Sealed" {
+                sequence.Choose(film, sequence.Token(film), "seal")
+            } else {
+                sequence.Stop(film)
+            }
+            return
+        }
         if phase == "end" && status() == "Opening" && film == 0 {
             launch()
             return
@@ -535,6 +576,10 @@ script Receiver {
                 display()
             }
             if action == "relayA" || action == "relayB" { relay(action,player,key) }
+            if action == "talk" && state == "Ready" {
+                approach(player)
+                return
+            }
             if action == "talk" || action == "fail" { begin(action, player) }
             return
         }

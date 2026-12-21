@@ -332,10 +332,13 @@ async function lastSignal(page, canvas, capture) {
     await click(352,319);
     const power = await capture("both");
     assert.ok(!message(half).equals(message(power)) && relay(power,283)>relay(half,283),"relay B did not power the station");
-    await click(508,319);
-    const decision = await capture("decision");
-    assert.ok(ink(decision,136,246,190,24)>50 && ink(decision,364,246,200,24)>50,"missing final decision");
     await page.evaluate(() => aegoGame.lockstep(true));
+    await click(508,319);
+    const intro = await capture("approach");
+    assert.ok(ink(intro,470,342,130,28)>20,"missing intro skip action");
+    await click(537,357);
+    const decision = await capture("decision");
+    assert.ok(ink(decision,136,246,190,24)>50 && ink(decision,364,246,200,24)>50,"missing final decision after skipping intro");
     await click(222,258);
     // Wait against a single lockstep clock. Screenshots and network fetches also consume frames.
     const origin = await page.evaluate(() => aegoGame.frames());

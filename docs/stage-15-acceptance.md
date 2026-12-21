@@ -140,11 +140,21 @@ The browser writes results under `<browser>/<locale>/`. For each lesson compare 
 
 Браузер записывает результаты в `<браузер>/<язык>/`. Для каждого урока сравните изменённую сцену с файлом в скачанном архиве. Движок открывает восемь проектов на каждую комбинацию браузера и языка во временных профилях. Проверка сверяет хеши снимков и архивов, значения до и после сброса, версию браузера, ревизию документации и модуль WASM. Для новой сборки используйте отдельный каталог.
 
+## E03. The approach shot / Вступление
+
+Call Mira after powering both relays. Skip the approach, then save at the unanswered question. Ask for directions and load the save. Both answers should still be available. Return to work, call again and keep the lock sealed. Run the other branch to check the unlock flag and collision at two seconds.
+
+После включения обоих узлов вызовите Миру. Пропустите вступление, сохранитесь на вопросе и спросите дорогу. Загрузите сохранение. Оба ответа должны остаться доступными. Вернитесь к работе, вызовите Миру снова и оставьте шлюз закрытым. На другой ветке проверьте флаг разблокировки и коллизию на второй секунде.
+
+```sh
+go test -count=1 ./tests/integration -run '^TestDialogueLastSignalPanel$/^(intro|boundaries)$'
+```
+
 ## E10. Replaying a call / Повтор разговора
 
-Run the plan and headless checks below first. Build the CLI from this checkout. The reference comes from ordinary pointer presses. The test compares their command track with `tests/storyreplay/testdata/airlock.aeinput`. A streaming wait may add render frames. The nine applied actions, their order, ticks and ten state hashes must match. The muted run disables speech and mutes the master bus. It still requires rendered blocks with zero peak.
+Run the plan and headless checks below first. Build the CLI from this checkout. The reference comes from ordinary pointer presses. The test compares their command track with `tests/storyreplay/testdata/airlock.aeinput`. A streaming wait may add render frames. Skipping the introduction must stop at the choice. The ten applied actions, their order, ticks and eleven state hashes must match. The muted run disables speech and mutes the master bus. It still requires rendered blocks with zero peak.
 
-Сначала создайте план и выполните headless-проверки ниже. Соберите CLI из этой же ревизии. Тест сопоставляет команды от нажатий указателя с записью `tests/storyreplay/testdata/airlock.aeinput`. Ожидание загрузки может добавить кадры отрисовки. Для девяти действий должны совпасть порядок и тики, для десяти контрольных точек — хеши состояния. В тихом режиме выключены речь и общая шина. Микшер должен обработать блоки с нулевым пиком.
+Сначала создайте план и выполните headless-проверки ниже. Соберите CLI из этой же ревизии. Тест сопоставляет команды от нажатий указателя с записью `tests/storyreplay/testdata/airlock.aeinput`. Ожидание загрузки может добавить кадры отрисовки. Пропуск вступления должен остановиться на выборе. Для десяти действий должны совпасть порядок и тики, для одиннадцати контрольных точек — хеши состояния. В тихом режиме выключены речь и общая шина. Микшер должен обработать блоки с нулевым пиком.
 
 ```sh
 make cli

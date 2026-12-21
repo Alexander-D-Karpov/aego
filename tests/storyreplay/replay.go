@@ -60,7 +60,7 @@ var presses = []struct {
 	at     uint64
 	action string
 }{
-	{6, "call"}, {28, "reveal"}, {54, "call"}, {74, "first"}, {90, "relayA"}, {108, "relayB"}, {126, "talk"}, {146, "option0"}, {316, "skip"},
+	{6, "call"}, {28, "reveal"}, {54, "call"}, {74, "first"}, {90, "relayA"}, {108, "relayB"}, {126, "talk"}, {146, "skip"}, {166, "option0"}, {336, "skip"},
 }
 
 // Run records through real pointer events when no reference is supplied.

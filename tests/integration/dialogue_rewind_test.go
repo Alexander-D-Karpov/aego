@@ -63,7 +63,7 @@ func TestDialogueRewindRelayDecision(t *testing.T) {
 	if wait("language").Text == "EN" {
 		tap("language")
 	}
-	for _, a := range []string{"call", "reveal", "call", "first", "relayA", "relayB", "talk"} {
+	for _, a := range []string{"call", "reveal", "call", "first", "relayA", "relayB", "talk", "skip"} {
 		tap(a)
 	}
 	wait("option0")

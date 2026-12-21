@@ -201,6 +201,7 @@ func (f *interruptedYard) Open(path string) (vfs.File, error) {
 }
 
 func TestDialogueLastSignalPanel(t *testing.T) {
+	t.Run("intro", func(t *testing.T) { runRelayPanel(t, "intro") })
 	t.Run("boundaries", func(t *testing.T) { runRelayPanel(t, "boundaries") })
 	t.Run("retry", func(t *testing.T) { runRelayPanel(t, "retry") })
 	t.Run("retryAfterLoad", func(t *testing.T) { runRelayPanel(t, "retryAfterLoad") })
@@ -488,6 +489,59 @@ func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
 	tap("relayB")
 	tap("relayA")
 	tap("talk")
+	if mode == "intro" {
+		wait("", "Power restored. The east airlock is on your screen.", true)
+		tap("skip")
+		atQuestion := func() {
+			t.Helper()
+			wait("option0", "Open airlock", true)
+			wait("option1", "Keep sealed", true)
+			checkSeal(true)
+			verify("coins", 7)
+			verify("rewardCount", 0)
+			h := app.Scene.Find(app.Scene.Root(), "Receiver")
+			inst, ok := app.Scripts.InstanceOf(h, app.Project.Module+".radio.Receiver")
+			if !ok {
+				t.Fatal("missing receiver")
+			}
+			id, ok := app.Scripts.Field(inst, "film")
+			if !ok {
+				t.Fatal("no intro run")
+			}
+			state, ok := narrative.Of(app.Engine.MainWorld()).SequenceState(h, id.Int())
+			if !ok || state.Phase != sequence.Choosing || state.Branch != "" || state.Skip || state.Cursor != media.Second*3/2 {
+				t.Fatalf("expected an unanswered question after the approach, got %+v", state)
+			}
+			if narrative.Of(app.Engine.MainWorld()).ControlSequence(h, id.Int(), 0, "skip", "") {
+				t.Fatal("skipped the question")
+			}
+		}
+		atQuestion()
+		tap("save")
+		wait("save", "Save", true)
+		tap("option2")
+		wait("reveal", "", true)
+		before := app.Scene
+		tap("load")
+		if before == app.Scene {
+			t.Fatal("did not restore the question")
+		}
+		atQuestion()
+		tap("option3")
+		wait("talk", "Call Mira", true)
+		tap("talk")
+		tap("skip")
+		atQuestion()
+		tap("option1")
+		wait("", "Airlock secured. Thanks for staying with us.", true)
+		for range 150 {
+			step()
+		}
+		checkSeal(true)
+		verify("coins", 7)
+		verify("rewardCount", 0)
+		return
+	}
 	wait("option0", "Open airlock", true)
 	wait("option1", "Keep sealed", true)
 	wait("option3", "Back to work", true)
@@ -571,6 +625,9 @@ func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
 			t.Fatal("missing gate command")
 		}
 		checkSeal(false)
+		if fact, ok := savegame.Of(app.Engine.MainWorld()).Global("unlocked"); !ok || !fact.Bool {
+			t.Fatal("door opened without unlocking", fact)
+		}
 		checkpoint()
 		seek(6*media.Second-frame, sequence.Playing)
 		music("alarm")

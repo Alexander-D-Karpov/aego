@@ -27,8 +27,8 @@ class StoryValidation(unittest.TestCase):
 
     def metrics(self, row):
         tape = gate.TAPE.read_bytes()
-        ticks = (6, 28, 54, 74, 90, 108, 126, 146, 316, 400)
-        actions = "call reveal call first relayA relayB talk option0 skip".split()
+        ticks = (6, 28, 54, 74, 90, 108, 126, 146, 166, 336, 400)
+        actions = "call reveal call first relayA relayB talk skip option0 skip".split()
         trace = dict(Tape=base64.b64encode(tape).decode(),
                      Commands=[dict(Tick=ticks[i]+2, Order=i+1, Action=a, Key=str(i)) for i,a in enumerate(actions)],
                      Marks=[dict(Tick=n, State=f"{n:064x}") for n in ticks])
@@ -49,7 +49,7 @@ class StoryValidation(unittest.TestCase):
         state = {"seal": "Sealed", "cancel-before": "Opening"}.get(route, "Completed" if end else "Active")
         renderer = "Canvas 2D" if row["renderer"] == "canvas2d" else "GL"
         return dict(Language=lang, Route=route, Joined=True, Handover=route != "reject", Frames=720,
-                    Saved=reloads, Restored=reloads, DecisionCount=int(mask == 3), RelayMask=mask,
+                    Saved=reloads, Restored=reloads, DecisionCount=int(mask == 3), SkippedIntro=route in ("skip", "seal"), RelayMask=mask,
                     VideoFrames=72, State=state, Coins=12 if end else 7, RewardCount=int(end), GateOpen=end,
                     Collision=not end, Transitions=int(end), CartMotion=3 if end else 0, YardReads=2 if route == "retry" else 0,
                     Music=["watch", "alarm", "calm"] if end else ["watch"],

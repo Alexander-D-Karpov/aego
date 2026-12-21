@@ -53,6 +53,7 @@ type CrewResult struct {
 	Frames                                     int
 	Joined, Handover, Saved, Restored          bool
 	DecisionCount                              int
+	SkippedIntro                               bool
 	Music                                      []string
 	VideoFrames                                int
 	Caption                                    string
@@ -373,7 +374,14 @@ func (r *crewRun) play(l *loader.Loader) {
 	r.key(raw.KeyB, 1)
 	r.verify("Ready", 3, 7, 0, 0, false)
 	r.tap("talk")
+	r.wait("", "beforeDecision", true)
+	if route == "skip" || route == "seal" {
+		r.tap("skip")
+		r.result.SkippedIntro = true
+	}
 	r.wait("option0", "open", true)
+	r.wait("option1", "seal", true)
+	r.verify("Ready", 3, 7, 0, 0, false)
 	r.handover()
 	if r.err != nil {
 		return
