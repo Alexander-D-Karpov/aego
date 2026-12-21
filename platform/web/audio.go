@@ -168,6 +168,7 @@ func OpenAudio(want platform.AudioSpec) (*Audio, error) {
 	}
 	a.hook(ctx, "statechange", func(js.Value) {
 		a.state = ctx.Get("state").String()
+		a.publishState()
 		a.notifyWorkerState()
 		a.fillRunning()
 	})
@@ -209,6 +210,7 @@ func OpenAudio(want platform.AudioSpec) (*Audio, error) {
 			if len(args) > 0 {
 				a.failed += ": " + args[0].Call("toString").String()
 			}
+			a.publishState()
 			a.notifyWorkerState()
 		}
 		return nil
@@ -280,6 +282,7 @@ func (a *Audio) attach() {
 	node, err := newNode(a.ctx, po)
 	if err != nil {
 		a.failed = err.Error()
+		a.publishState()
 		a.notifyWorkerState()
 		return
 	}
@@ -570,8 +573,10 @@ func (a *Audio) Close() {
 		a.g.Get("URL").Call("revokeObjectURL", a.url)
 	}
 	if currentAudio == a {
+		a.publishState()
 		a.g.Delete("aegoAudioStats")
 		a.g.Delete("aegoAudioMute")
+		a.g.Delete("aegoAudioUnlock")
 		if f := a.g.Get("aegoRecordingOutput"); f.Type() == js.TypeFunction {
 			f.Invoke(js.Null())
 		}
@@ -644,6 +649,7 @@ func (a *Audio) Muted() bool {
 
 func (a *Audio) SetMuted(on bool) {
 	a.muted = on
+	a.publishState()
 	a.notifyWorkerState()
 	a.fillRunning()
 	if a.gain.Truthy() {
@@ -656,11 +662,24 @@ func (a *Audio) SetMuted(on bool) {
 	storageSet(a.g, a.muteKey, v)
 }
 
+func (a *Audio) publishState() {
+	if currentAudio == a {
+		if f := a.g.Get("aegoAudioState"); f.Type() == js.TypeFunction {
+			f.Invoke(a.state, a.muted, a.closed || a.failed != "")
+		}
+	}
+}
+
 func (a *Audio) publish() {
 	currentAudio = a
+	a.publishState()
 	a.g.Set("aegoAudioStats", a.fn(func(js.Value, []js.Value) any {
 		data, _ := json.Marshal(a.Stats())
 		return string(data)
+	}))
+	a.g.Set("aegoAudioUnlock", a.fn(func(js.Value, []js.Value) any {
+		a.gesture(js.Undefined())
+		return nil
 	}))
 	a.g.Set("aegoAudioMute", a.fn(func(_ js.Value, args []js.Value) any {
 		if len(args) > 0 && args[0].Type() == js.TypeBoolean {

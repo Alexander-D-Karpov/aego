@@ -10,6 +10,35 @@ import (
 	"aego/platform"
 )
 
+func TestAudioToolbarStateAndUnlock(t *testing.T) {
+	g := js.Global()
+	old := g.Get("aegoAudioState")
+	t.Cleanup(func() { g.Set("aegoAudioState", old) })
+	state := g.Get("Function").New("return function(state, muted, off){ this.testState=[state,muted,off]; }").Invoke()
+	g.Set("aegoAudioState", state)
+	t.Cleanup(func() { g.Delete("testState") })
+	ctx := g.Get("Function").New("return {calls:0,resume(){this.calls++}}").Invoke()
+	a := &Audio{g: g, pageCtx: true, ctx: ctx, state: "suspended", muteKey: "toolbar-test"}
+	a.publish()
+	defer a.Close()
+	if got := g.Get("testState"); got.Index(0).String() != "suspended" || got.Index(1).Bool() || got.Index(2).Bool() {
+		t.Fatal("missing suspended state")
+	}
+	g.Call("aegoAudioUnlock")
+	if !a.unlocked || ctx.Get("calls").Int() != 1 || a.Muted() {
+		t.Fatal("first gesture did not resume audio")
+	}
+	a.state = "running"
+	a.SetMuted(true)
+	if got := g.Get("testState"); got.Index(0).String() != "running" || !got.Index(1).Bool() || got.Index(2).Bool() {
+		t.Fatal("mute did not update the host")
+	}
+	a.Close()
+	if !g.Get("testState").Index(2).Bool() || g.Get("aegoAudioUnlock").Truthy() {
+		t.Fatal("closed audio left a usable command")
+	}
+}
+
 func TestWebAudioCloseDuringWorkletLoad(t *testing.T) {
 	g := js.Global()
 	oldCtor, oldCtx := g.Get("AudioContext"), g.Get(sharedContextGlobal)

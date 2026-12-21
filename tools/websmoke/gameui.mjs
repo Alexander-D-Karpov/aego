@@ -13,6 +13,7 @@ const scenario = process.argv[4] || "station";
 const release = fs.readFileSync(path.join(root,"export.aetext"),"utf8").includes('profile="release"');
 assert.ok(["classic","radio","platformer","topdown","station","last-signal"].includes(scenario));
 const multi = ["platformer", "topdown", "last-signal"].includes(scenario);
+const recovery = scenario === "last-signal" && process.env.AEGO_STORY_RECOVERY === "1";
 let partial = false;
 const archive = [];
 let delivery = { bytes: 0 };
@@ -236,7 +237,44 @@ async function relay(page, capture, fallback) {
     assert.ok(count(await capture("rejoin"),400,322,160,60,white)>35,"personal menu unavailable after rejoin");
 }
 
-async function lastSignal(page, canvas, capture, id) {
+async function checkAudio(page, silent, keyboard) {
+    const button = page.locator("#mute");
+    if (silent) {
+        assert.ok(await button.isHidden());
+        assert.ok(await page.evaluate(()=>!globalThis.AudioContext && !globalThis.aegoAudioStats));
+        return;
+    }
+    const label = await button.getAttribute("aria-label");
+    if (label === "Enable sound") {
+        if (keyboard) await button.press("Enter");
+        else await button.click();
+        await page.waitForFunction(()=>JSON.parse(aegoAudioStats()).running);
+        assert.equal(await button.getAttribute("aria-label"),"Mute");
+        assert.ok(await page.evaluate(()=>document.activeElement.id==="game"));
+    }
+    if (await button.getAttribute("aria-label") === "Mute") await button.click();
+    assert.equal(await button.getAttribute("aria-label"), "Unmute");
+    assert.equal(await page.evaluate(() => aegoAudioMute()), true);
+}
+
+async function restoreGraphics(canvas) {
+    const restored = await canvas.evaluate(c => {
+        const extension = c.getContext("webgl2").getExtension("WEBGL_lose_context");
+        if (!extension) return false;
+        return new Promise(resolve => {
+            c.addEventListener("webglcontextlost", event => {
+                event.preventDefault();
+                requestAnimationFrame(() => extension.restoreContext());
+            }, { once: true });
+            c.addEventListener("webglcontextrestored", event => resolve(event.isTrusted), { once: true });
+            setTimeout(() => resolve(false), 8000);
+            extension.loseContext();
+        });
+    });
+    assert.ok(restored, "context restoration");
+}
+
+async function lastSignal(page, canvas, capture, id, info) {
     const film = process.env.AEGO_RECORD_STORY === "1";
     const bounds = await canvas.boundingBox();
     const scale = Math.min(bounds.width/704, bounds.height/396);
@@ -251,9 +289,7 @@ async function lastSignal(page, canvas, capture, id) {
     const portrait = image => count(image,x(101),y(101),Math.round(72*scale),Math.round(72*scale),
         (r,g,b) => r > 130 && r-b > 70);
     const mute = page.locator("#mute");
-    if (await mute.getAttribute("aria-label") === "Mute") await mute.click();
-    assert.equal(await mute.getAttribute("aria-label"), "Unmute");
-    assert.equal(await page.evaluate(() => aegoAudioMute()), true);
+    await checkAudio(page, info.silent, info.renderer==="canvas");
     await canvas.focus();
     await advance(page, 3);
     const answer = image => ink(image,406,268,126,25);
@@ -291,9 +327,15 @@ async function lastSignal(page, canvas, capture, id) {
     const back = await capture("back");
     assert.ok(answer(back)>45 && first(back)>45 && message(back).equals(message(prompt)),
         "a click through the transcript consumed the pending choice");
-    await mute.click();
-    assert.equal(await page.evaluate(() => aegoAudioMute()), false);
-    assert.equal(await mute.getAttribute("aria-label"), "Mute");
+    if (!info.silent) {
+        await mute.click();
+        assert.equal(await page.evaluate(() => aegoAudioMute()), false);
+        assert.equal(await mute.getAttribute("aria-label"), "Mute");
+        if (recovery) {
+            await page.waitForFunction(()=>JSON.parse(aegoAudioStats()).out>0);
+            info.unlocked=await page.evaluate(()=>JSON.parse(aegoAudioStats()));
+        }
+    }
     await canvas.focus();
     await advance(page, 3);
     await click(639,40);
@@ -382,8 +424,35 @@ async function lastSignal(page, canvas, capture, id) {
     const readSlot = () => page.evaluate(()=>Object.entries(localStorage).find(([k])=>k.endsWith("/receiver.aesave"))?.[1]);
     if (!film) {
         const prior = await readSlot();
+        if (recovery) {
+            info.voice = await page.evaluate(()=>globalThis.aegoAudioStats ? JSON.parse(aegoAudioStats()) : null);
+        }
         await click(370,40);
         await page.waitForFunction(old=>Object.entries(localStorage).some(([k,v])=>k.endsWith("/receiver.aesave") && v!==old),prior);
+    }
+    if (recovery && !info.silent) {
+        info.paused = await page.evaluate(async()=>{
+            const state = () => JSON.parse(aegoGame.stats());
+            Object.defineProperty(document,"hidden",{value:true,configurable:true});
+            document.dispatchEvent(new Event("visibilitychange"));
+            const before = state();
+            await new Promise(r=>setTimeout(r,350));
+            const after = state(), audio=JSON.parse(aegoAudioStats());
+            delete document.hidden;
+            document.dispatchEvent(new Event("visibilitychange"));
+            return {before:before.ticks,after:after.ticks,audio:audio.running,simulated:true};
+        });
+        assert.equal(info.paused.before,info.paused.after);
+        assert.equal(info.paused.audio,false);
+        await page.waitForFunction(()=>JSON.parse(aegoAudioStats()).running);
+        info.resumed=await page.evaluate(()=>JSON.parse(aegoAudioStats()).running);
+        if (info.renderer === "webgl2") {
+            await restoreGraphics(canvas);
+            info.contextRestored=true;
+        }
+        const fresh = await capture("recover");
+        info.afterResume = {sun:sun(fresh),title:ink(fresh,115,lower(295),470,29)};
+        assert.ok(info.afterResume.sun>80 && info.afterResume.title>50,"video or caption missing after resume");
     }
     const archiveOff = await at(292,"archive-off");
     assert.ok(sun(archiveOff)>80 && lamps(archiveOff)<lamps(archiveOn)*0.5,"recording did not show the blackout");
@@ -394,6 +463,8 @@ async function lastSignal(page, canvas, capture, id) {
     }
     await click(506,40);
     const rewind = await capture("rewound");
+    info.station = {on:lamps(archiveOn),off:lamps(archiveOff),seek:lamps(rewind),
+        caption:ink(rewind,115,lower(295),470,29),header:menu(rewind),recovered:sun(rewind)};
     assert.ok(sun(rewind)>80 && lamps(rewind)>110 && ink(rewind,115,lower(295),470,29)>50,
         "loading an in-film save did not restore the powered station and caption");
     if (partial) await page.context().setOffline(true);
@@ -437,15 +508,16 @@ async function lastSignal(page, canvas, capture, id) {
     assert.ok(board(paid).equals(board(restored)) && room(restored)>300,"reward or platform lost after load");
     await click(352,lower(355));
     const final = await capture("return-call");
-    assert.ok(board(paid).equals(board(final)) && ink(final,110,181,470,46)>150,"call back changed the reward or lost the final line");
+    info.lastLine=ink(final,110,181,470,46);
+    assert.ok(board(paid).equals(board(final)) && info.lastLine>150,"call back changed the reward or lost the final line");
 }
 
-async function checkExport(page, canvas, capture, before, id) {
+async function checkExport(page, canvas, capture, before, id, info) {
     const stats = () => page.evaluate(() => JSON.parse(aegoGame.stats()));
     const start = await stats();
     assert.ok(start.ticks > 0, "no simulation ticks");
     if (release) assert.ok(archive.length, "no prepared archive");
-    if (scenario === "last-signal") return lastSignal(page, canvas, capture, id);
+    if (scenario === "last-signal") return lastSignal(page, canvas, capture, id, info);
     if (multi) {
         if (release) assert.ok(archive.some(r => partial ? r.status === 206 : r.requestedRange), "no archive range request");
         await canvas.focus();
@@ -485,8 +557,8 @@ async function checkExport(page, canvas, capture, before, id) {
     }
 }
 
-async function run(browser, name, fallback, controls = false) {
-    const id = name + (fallback ? "-canvas" : "-webgl");
+async function run(browser, name, fallback, controls = false, silent = false) {
+    const id = name + (fallback ? "-canvas" : "-webgl") + (silent ? "-noaudio" : "");
     archive.length = 0;
     delivery = { bytes: 0 };
     partial = release && !fallback;
@@ -494,6 +566,14 @@ async function run(browser, name, fallback, controls = false) {
     const page = await browser.newPage({ viewport: { width: 960, height: 540 }, hasTouch: true,
         deviceScaleFactor: fallback && scenario === "station" ? 1.25 : 1 });
     page.on("pageerror", e => errors.push(e.message));
+    const external = [];
+    if (recovery) {
+        page.on("request", request => {
+            const url = new URL(request.url());
+            if (url.protocol === "blob:" || url.protocol === "data:") return;
+            if (url.origin !== "http://127.0.0.1:"+server.address().port) external.push(url.origin);
+        });
+    }
     if (controls || process.env.AEGO_RECORD_STORY === "1") {
         await page.addInitScript(() => {
             for (const operation of ["getUserMedia","getDisplayMedia"]) {
@@ -515,7 +595,28 @@ async function run(browser, name, fallback, controls = false) {
             return kind === "webgl2" ? null : original.call(this, kind, ...args);
         };
     });
+    if (recovery) {
+        await page.addInitScript(off=>{
+            if (off) window.AudioContext = window.webkitAudioContext = undefined;
+            const poll = setInterval(()=>{
+                if (!(globalThis.aegoGame?.frames() >= 10)) return;
+                clearInterval(poll);
+                console.info("STORY_BOOT "+JSON.stringify({activated:navigator.userActivation.hasBeenActive,
+                    label:document.getElementById("mute").title,audio:window.aegoAudioStats && JSON.parse(aegoAudioStats())}));
+            },50);
+        },silent);
+    }
+    // A browser evaluation can count as activation. Reach a real frame before sending any commands.
+    const boot = recovery && page.waitForEvent("console",{predicate:m=>m.text().startsWith("STORY_BOOT "),timeout:90000});
     await page.goto("http://127.0.0.1:" + server.address().port + "/");
+    const initial = boot && JSON.parse((await boot).text().slice(11));
+    if (initial) {
+        assert.equal(initial.activated,false);
+        if (!silent) {
+            assert.equal(initial.label,"Enable sound");
+            assert.equal(initial.audio.running,false);
+        }
+    }
     await page.waitForFunction(() => globalThis.aegoGame?.frames() >= 10, null, { timeout: 60000 });
     const canvas = page.locator("canvas[data-aego]").first();
     const info = await canvas.evaluate(c => ({
@@ -527,6 +628,7 @@ async function run(browser, name, fallback, controls = false) {
         renderer: c.getContext("webgl2") ? "webgl2" : c.getContext("2d") ? "canvas" : "unknown"
     }));
     info.initialBytes = delivery.bytes;
+    if (recovery) Object.assign(info,{silent,initial});
     assert.ok(info.initialBytes > 0 && info.tenFramesMs > 0);
     assert.equal(info.renderer, fallback ? "canvas" : "webgl2");
     assert.equal(info.visibility, "visible");
@@ -549,9 +651,13 @@ async function run(browser, name, fallback, controls = false) {
         return report;
     }
     if (scenario !== "station") {
-        const film = await checkExport(page, canvas, capture, before, id);
+        const film = await checkExport(page, canvas, capture, before, id, info);
         assert.deepEqual(errors,[]);
         if (film) assert.equal(await page.evaluate(()=>globalThis.externalCapture),undefined);
+        if (recovery) {
+            assert.deepEqual(external,[]);
+            Object.assign(info,{external,wasm:createHash("sha256").update(fs.readFileSync(path.join(root,"game.wasm"))).digest("hex")});
+        }
         const report = {scenario, release, id, ...info, archive, film, version:browser.version()};
         console.log(JSON.stringify(report));
         await page.close();
@@ -570,20 +676,7 @@ async function run(browser, name, fallback, controls = false) {
     await page.keyboard.press("Enter");
     assert.ok(count(await capture("left"),375,236,40,68,teal)>200, "keyboard did not move the marker");
     if (!fallback) {
-        const restored = await canvas.evaluate(c => {
-            const extension = c.getContext("webgl2").getExtension("WEBGL_lose_context");
-            if (!extension) return false;
-            return new Promise(resolve => {
-                c.addEventListener("webglcontextlost", event => {
-                    event.preventDefault();
-                    requestAnimationFrame(() => extension.restoreContext());
-                }, { once: true });
-                c.addEventListener("webglcontextrestored", () => resolve(true), { once: true });
-                setTimeout(() => resolve(false), 8000);
-                extension.loseContext();
-            });
-        });
-        assert.ok(restored, "context restoration");
+        await restoreGraphics(canvas);
         assert.equal(count(await capture("restored"),395,centerY(130),170,96,gold),ink,"atlas after restoration");
     }
     await page.touchscreen.tap(480,centerY(435));
@@ -671,10 +764,17 @@ await new Promise(resolve => server.listen(0,"127.0.0.1",resolve));
 try {
     for (const name of ["chromium","firefox"]) {
         const browser = name === "firefox" ?
-            await firefox.launch({firefoxUserPrefs:{"media.volume_scale":"0.0","webgl.force-enabled":true}}) :
-            await chromium.launch({executablePath:process.env.CHROMIUM || "/usr/bin/chromium",args:["--mute-audio","--enable-unsafe-swiftshader","--use-angle=swiftshader"]});
+            await firefox.launch({firefoxUserPrefs:{"media.volume_scale":"0.0","webgl.force-enabled":true,...(recovery ? {"media.autoplay.default":1,"media.autoplay.block-webaudio":true} : {})}}) :
+            await chromium.launch({executablePath:process.env.CHROMIUM || "/usr/bin/chromium",args:["--mute-audio",...(recovery ? ["--autoplay-policy=document-user-activation-required"] : []),"--enable-unsafe-swiftshader","--use-angle=swiftshader"]});
         try {
             for (const fallback of [false,true]) {
+                if (recovery) {
+                    for (const silent of [false,true]) {
+                        const raw = await run(browser,name,fallback,false,silent);
+                        fs.writeFileSync(path.join(results, raw.id+".json"),JSON.stringify(raw));
+                    }
+                    continue;
+                }
                 const films = scenario === "last-signal" && process.env.AEGO_RECORD_STORY === "1";
                 const only = scenario === "last-signal" && process.env.AEGO_RECORDING_ONLY === "1";
                 const controls = (only || films) && await run(browser,name,fallback,true);

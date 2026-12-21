@@ -17,6 +17,7 @@ import sys
 import time
 
 import story_capture
+import story_web
 from gameui_acceptance import ROOT, digest, evidence, go_outcomes, identity, key
 
 
@@ -701,6 +702,13 @@ def validate(rows, revision, folder):
             if any((folder / item["path"]).resolve() == first.resolve() for item in logs[1:]):
                 raise ValueError(f"{name} protocol cannot be its own evidence")
             check_protocol(row, actual)
+            if story_web.selected(row):
+                profile = story_web.profile_for(row)
+                game = story_web.game_root(folder, profile)
+                source = player_inputs(revision, game, "web", profile)
+                verified = story_web.verify(row, revision, folder, source, logs[1:], cmd, load_json)
+                if not exact(actual, verified):
+                    raise ValueError(f"{name} browser measurements differ")
             if row["variant"] == "bus-and-hud":
                 source = player_inputs(revision, folder / "last-signal/web/release", "web")
                 if not exact(actual, story_capture.verify_films(row, revision, source, folder, logs[1:], cmd, load_json)):
@@ -835,14 +843,14 @@ def run_go(rows, revision, folder, mode):
     return int(bool(result.returncode) or any(row["status"] != "PASS" for row in selected))
 
 
-def exported_files(root, target):
+def exported_files(root, target, profile="release"):
     """Check every file used to boot the standalone game or the recording probe."""
     declaration = (root / "export.aetext").read_text(encoding="utf-8").splitlines()
     platform = "web" if target == "web" else "linux/amd64"
     binary = "game.wasm" if target == "web" else "last-signal"
-    for line in ['module="signal"', 'profile="release"', f'target="{platform}"', f'binary="{binary}"']:
+    for line in ['module="signal"', f'profile="{profile}"', f'target="{platform}"', f'binary="{binary}"']:
         if declaration.count("  " + line) != 1:
-            raise ValueError(f"expected a Last Signal {platform} release with {line}")
+            raise ValueError(f"expected a Last Signal {platform} {profile} with {line}")
     required = {"export.aetext", "data/manifest.aetext", binary}
     if target == "web":
         required.update(("data/files.json", "wasm_exec.js", "game.wasm.gz"))
@@ -852,16 +860,18 @@ def exported_files(root, target):
             raise ValueError("linked file in player export")
         if path.is_file():
             found.append(evidence(root, path))
-    if required.difference(item["path"] for item in found) or not any(
-            item["path"].startswith("data/") and item["path"].endswith(".aepak") for item in found):
+    paths = {item["path"] for item in found}
+    payload = ".aepak" if profile == "release" else ".scene"
+    if required.difference(paths) or not any(
+            path.startswith("data/") and path.endswith(payload) for path in paths):
         raise ValueError("incomplete player export")
     return found
 
 
-def player_inputs(revision, root, target):
+def player_inputs(revision, root, target, profile="release"):
     source = load_json(root.parent / "source.json")
     if (not exact(source["revision"], revision) or source["target"] != target
-            or not exact(source["files"], exported_files(root, target))):
+            or not exact(source["files"], exported_files(root, target, profile))):
         raise ValueError("player export changed or belongs to another build")
     return source
 
@@ -951,12 +961,13 @@ def run_replay(rows, revision, folder, target, export, mode):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "pages", "export", "performance", "tabs", "films"])
+    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "pages", "export", "performance", "tabs", "films", "recovery"])
     parser.add_argument("--dir", type=Path)
     parser.add_argument("--mode", choices=sorted(TAGS))
     parser.add_argument("--proof", type=Path, action="append")
     parser.add_argument("--partial", action="store_true")
     parser.add_argument("--target", choices=("host", "web"))
+    parser.add_argument("--profile", choices=("development", "release"), default="release")
     parser.add_argument("--cli", type=Path, default=ROOT / ".cache/bin/aego")
     args = parser.parse_args()
     revision = identity()
@@ -977,23 +988,31 @@ def main():
         if not args.mode:
             parser.error("go needs --mode")
         code = run_go(rows, revision, folder, args.mode)
+    if args.profile != "release" and (args.action not in ("export", "recovery") or (args.action == "export" and args.target != "web")):
+        parser.error("--profile development is for web export and recovery")
     if args.action in ("export", "replay", "crew", "movie"):
         if not args.target:
             parser.error("choose --target host or web")
         parent = folder / "last-signal" / args.target
-        root = parent / "release"
+        if args.profile != "release":
+            parent = parent.with_name(args.target+"-dev")
+        root = parent / args.profile
         if args.action == "export":
             if parent.exists():
                 parser.error(f"export directory already exists: {parent}")
             parent.mkdir(parents=True)
             subprocess.run([str(args.cli.resolve()), "export", "examples/last-signal", "--target", args.target,
-                            "--engine", str(ROOT), "--release", "--out", str(root)], cwd=ROOT, check=True)
+                            "--engine", str(ROOT), "--"+args.profile, "--out", str(root)], cwd=ROOT, check=True)
             if identity() != revision:
                 parser.error("checkout changed during export")
             save(parent / "source.json", dict(revision=revision, target=args.target,
-                                               files=exported_files(root, args.target)))
+                                               files=exported_files(root, args.target, args.profile)))
         else:
             run_replay(rows, revision, folder, args.target, root, args.action)
+    if args.action == "recovery":
+        root = story_web.game_root(folder, args.profile)
+        source = player_inputs(revision, root, "web", args.profile)
+        story_web.run(rows, revision, folder, root, source, args.profile, save, load_json)
     if args.action in ("tabs", "films"):
         root = folder / "last-signal/web/release"
         run = story_capture.run_tabs if args.action == "tabs" else story_capture.run_films

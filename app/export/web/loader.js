@@ -11,12 +11,19 @@
     const full = document.getElementById("fullscreen");
     const mute = document.getElementById("mute");
 
-    function syncMute() {
-        const on = globalThis.aegoAudioMute();
-        mute.classList.toggle("muted", on);
-        mute.title = on ? "Unmute" : "Mute";
+    const ru = navigator.language.toLowerCase().startsWith("ru");
+    let unlockPress = false;
+    globalThis.aegoAudioState = (state, muted, failed) => {
+        const blocked = !muted && state !== "running" && !failed;
+        mute.disabled = failed;
+        mute.classList.toggle("unlock", blocked);
+        mute.classList.toggle("muted", blocked || muted || failed);
+        mute.title = failed ? (ru ? "Звук недоступен" : "Sound unavailable")
+            : blocked ? (ru ? "Включить звук" : "Enable sound")
+            : muted ? (ru ? "Включить звук" : "Unmute")
+            : (ru ? "Выключить звук" : "Mute");
         mute.setAttribute("aria-label", mute.title);
-    }
+    };
     const PARALLEL = 6;
     const started = performance.now();
     let total = 0;
@@ -54,10 +61,7 @@
             if (errorBox.hidden) loader.remove();
         }, 300);
         full.hidden = !fullscreenOf(document.documentElement);
-        if (typeof globalThis.aegoAudioMute === "function") {
-            mute.hidden = false;
-            syncMute();
-        }
+        mute.hidden = typeof globalThis.aegoAudioMute !== "function";
         canvas.focus();
     };
 
@@ -71,9 +75,17 @@
         if (done && done.catch) done.catch(() => {});
         canvas.focus();
     });
+    // The game's pointerdown or keydown listener may unlock audio before the button receives click.
+    function rememberUnlock() { unlockPress = mute.classList.contains("unlock"); }
+    mute.addEventListener("pointerdown", rememberUnlock);
+    mute.addEventListener("keydown", event => {
+        if (!event.repeat && (event.key === " " || event.key === "Enter")) rememberUnlock();
+    });
+    mute.addEventListener("pointercancel", () => { unlockPress = false; });
     mute.addEventListener("click", () => {
-        globalThis.aegoAudioMute(!globalThis.aegoAudioMute());
-        syncMute();
+        if (unlockPress || mute.classList.contains("unlock")) globalThis.aegoAudioUnlock();
+        else globalThis.aegoAudioMute(!globalThis.aegoAudioMute());
+        unlockPress = false;
         canvas.focus();
     });
     const onFullscreen = () => {

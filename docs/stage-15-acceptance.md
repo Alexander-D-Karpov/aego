@@ -132,6 +132,23 @@ Run `python3 -B tools/ci/story_acceptance.py films` against the same export. The
 
 **J04.** Оставьте в редакторе несохранённое изменение входящего звонка. Замените ответ условным. Передайте старую ревизию, затем отмените правку и повторите её одним действием. Сохраните и откройте снова. Сравните ревизии у агента, в CLI и MCP. Проверьте совпадение двух финалов шлюза и ожидаемую награду. До сохранения запросите кадр и фрагмент видео. Убедитесь, что правка осталась в открытом документе.
 
+## C10, H07, H10 and J07. Audio and video recovery / Восстановление звука и видео
+
+Run `plan` once, then export each profile once. Reuse the release player for the other browser checks. Pass `--cli` to `export` if the local CLI lives outside the default location.
+
+Один раз выполните `plan`, затем соберите каждый профиль. Для остальных браузерных проверок используйте тот же релизный плеер. Если CLI лежит в другом каталоге, укажите путь через `export --cli`.
+
+```sh
+python3 -B tools/ci/story_acceptance.py export --target web --profile development
+python3 -B tools/ci/story_acceptance.py recovery --profile development
+python3 -B tools/ci/story_acceptance.py export --target web
+python3 -B tools/ci/story_acceptance.py recovery
+```
+
+In Chromium and Firefox the first **Enable sound** click starts the mixer. Save during the subtitled recording. Wait for the blackout, load the save and check that the lights return. Each renderer also plays the story through the final call with Web Audio disabled. These checks simulate a hidden tab and restore a lost WebGL context where applicable. The separate `tabs` check switches real tabs. Browser output is muted, so confirm audibility separately on a device.
+
+В Chromium и Firefox первое нажатие **Enable sound** запускает микшер. Сохранитесь во время записи с субтитрами. Дождитесь отключения света, загрузите сохранение и проверьте, что окна снова светятся. На каждом рендерере игра также проходит до финального вызова с отключённым Web Audio. Проверка имитирует скрытие вкладки и восстанавливает потерянный контекст WebGL. Отдельная команда `tabs` переключает настоящие вкладки. Звуковой выход браузера заглушён, поэтому слышимость нужно проверить отдельно на устройстве.
+
 ## Browser inventory / Состав браузерной сборки
 
 The component viewer loads the game and control catalogs. The desktop editor also includes command, script and panel text. Run the checks below after adding shared controls. To reproduce the eight monospaced atlases, use JetBrainsMonoNerdFont-Regular.ttf (3.5.1-2, SHA-256 `1c680e8cde9fcf8b88a5605ce8d1fb94dd3fb15841f7ca7bf4c55664855e5611`). The shared character set uses the JetBrains Mono glyphs. See the [font license](../tools/gendocs/site/static/fonts/JetBrains-Mono-OFL.txt).

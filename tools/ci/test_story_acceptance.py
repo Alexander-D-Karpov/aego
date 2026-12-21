@@ -9,6 +9,7 @@ import unittest
 
 import story_acceptance as gate
 import story_capture as stress
+import story_web
 
 
 class StoryValidation(unittest.TestCase):
@@ -186,15 +187,21 @@ class StoryValidation(unittest.TestCase):
                 stress.hidden_summary(row, raw, 3)
             obj[field] = old
 
-    def web_fixture(self):
-        game = self.folder / "last-signal/web/release"
+    def web_fixture(self, profile="release"):
+        game = story_web.game_root(self.folder, profile)
         if not game.exists():
             (game / "data").mkdir(parents=True)
-            for file in ("data/files.json","data/manifest.aetext","data/demo.aepak","game.wasm","game.wasm.gz","wasm_exec.js"):
+            (game / "licenses").mkdir()
+            for file in ("data/files.json","data/manifest.aetext","game.wasm","game.wasm.gz","wasm_exec.js",
+                         "index.html","loader.js","audio-mixer.wasm","audio-worker.js","audio-worker-host.js",
+                         "licenses/Go.txt", "data/demo.aepak" if profile=="release" else "data/main.scene"):
                 (game / file).write_bytes(b"test")
-            (game / "export.aetext").write_text('  module="signal"\n  profile="release"\n  target="web"\n  binary="game.wasm"\n')
-            gate.save(game.parent/"source.json",dict(revision=self.revision,target="web",files=gate.exported_files(game,"web")))
-        return game, gate.player_inputs(self.revision, game, "web")
+            kinds = ["video","videopage","videoposter","sequence","dialogue","audio","uidoc","locales"]
+            (game / "export.aetext").write_text(
+                f'  module="signal"\n  profile="{profile}"\n  target="web"\n  binary="game.wasm"\n'
+                '    license="licenses/Go.txt"\n' + "".join(f'  data "{k}" {{\n' for k in kinds))
+            gate.save(game.parent/"source.json",dict(revision=self.revision,target="web",files=gate.exported_files(game,"web",profile)))
+        return game, gate.player_inputs(self.revision, game, "web",profile)
 
     def tabs(self, row, cmd):
         game, source = self.web_fixture()
@@ -289,6 +296,52 @@ class StoryValidation(unittest.TestCase):
         files = [gate.evidence(self.folder,f) for f in (manifest,result,*outputs)]
         return stress.film_summary(row,raw,4,4), files
 
+    def recovery(self, row, cmd):
+        profile = story_web.profile_for(row)
+        game, source = self.web_fixture(profile)
+        wasm = gate.digest(game/"game.wasm")
+        files = []
+        directory = self.folder / gate.key(row).replace("/", "-")
+        directory.mkdir()
+        for name in story_web.downloads(row):
+            path = directory / name
+            if name.endswith(".json"):
+                silent = name.endswith("-noaudio.json")
+                data = dict(id=path.stem,scenario="last-signal",renderer="canvas" if "canvas" in name else "webgl2",
+                            silent=silent,initial=dict(activated=False),external=[],observedFrames=15,
+                            release=profile=="release",wasm=wasm,version="fixture",initialBytes=100,voice=None,
+                            archive=[dict(status=200 if "canvas" in name else 206)],lastLine=199,
+                            station=dict(on=156,off=2,seek=156,recovered=210,header=True,caption=93))
+                if not silent:
+                    data["initial"].update(label="Enable sound",audio=dict(running=False,consumed=0))
+                    data.update(unlocked=dict(running=True,muted=False,consumed=123,out=.1,backend="worker"),
+                                voice=dict(running=True,consumed=554),resumed=True,contextRestored=True,
+                                afterResume=dict(sun=178,title=96),paused=dict(before=352,after=352,audio=False,simulated=True))
+                gate.save(path,data)
+            else:
+                path.write_bytes(b"fixture")
+            files.append(gate.evidence(self.folder,path))
+        manifest = directory/"manifest.json"
+        gate.save(manifest,dict(revision=self.revision,source=source,command=cmd,runner=gate.digest(story_web.RUNNER),
+                               profile=profile,outputs={Path(f["path"]).name:f["sha256"] for f in files}))
+        files.insert(0,gate.evidence(self.folder,manifest))
+        return story_web.verify(row,self.revision,self.folder,source,files,cmd,gate.load_json),files
+
+    def test_recovery_rejects_missing_silent_run_unlocked_boot_and_context_loss(self):
+        row = self.rows["S15-H07/autoplay-hidden-recovery/chromium/webgl2"]
+        _, files = self.recovery(row,"test")
+        game, _ = self.web_fixture()
+        runs = [gate.load_json(self.folder / item["path"]) for item in files
+                if item["path"].endswith(".json") and not item["path"].endswith("manifest.json")]
+        for node,field,value in ((runs[0]["initial"], "activated", True), (runs[0], "contextRestored", False),
+                                 (runs[0]["paused"], "after", 353), (runs[1], "silent", False),
+                                 (runs[1]["station"], "caption", 0), (runs[0], "external", ["third-party"])):
+            old = node[field]
+            node[field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                story_web.summarize(row,runs,gate.digest(game/"game.wasm"),["fixture"])
+            node[field] = old
+
     def protocol(self, row, **changes):
         name = gate.key(row)
         actual = dict(status="PASS", executed=True, observed="verified fixture",
@@ -309,6 +362,8 @@ class StoryValidation(unittest.TestCase):
             gate.save(payload, m)
         cmd = "synthetic fixture"
         files = [gate.evidence(self.folder, payload)]
+        if story_web.selected(row):
+            actual, files = self.recovery(row,cmd)
         if row["variant"] == "bus-and-hud":
             actual, files = self.films(row,cmd)
         if row["variant"] == "resize-pause-resume":
