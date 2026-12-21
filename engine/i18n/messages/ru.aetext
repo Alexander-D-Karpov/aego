@@ -768,6 +768,9 @@ messages version=1 lang=ru {
   msg "editor.record.disk" {
     text="Записано {bytes} Б, буфер чтения {memory} Б"
   }
+  msg "editor.record.fix" {
+    text="Проверьте папку назначения, свободное место и активную камеру перед повторной попыткой."
+  }
   msg "editor.remoteart.title" { text="Remote Art Studio" }
   msg "editor.remoteart.connections" { text="Сервер и устройства" }
   msg "editor.remoteart.copied" { text="Скопировано" }

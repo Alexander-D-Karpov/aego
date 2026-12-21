@@ -28,6 +28,9 @@ const (
 	CodeNoListener = "AUD004"
 	CodeListeners  = "AUD005"
 	CodeEvent      = "AUD006"
+	CodeScore      = "AUD007"
+	CodePrefill    = "AUD008"
+	CodeRouting    = "AUD009"
 	busCount       = 6
 )
 

@@ -1,0 +1,5 @@
+[
+  {"ID":"main"},
+  {"ID":"speech","Parent":"main","Sends":[{"To":"echo","Gain":0.4}]},
+  {"ID":"echo","Parent":"main","Sends":[{"To":"speech","Gain":0.1}]}
+]

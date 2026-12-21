@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"aego/asset"
 	"aego/core/mathx"
 	media "aego/core/mediatime"
 	"aego/editor/core/capture"
@@ -19,6 +20,7 @@ import (
 	"aego/editor/core/sysopen"
 	"aego/engine"
 	"aego/engine/i18n"
+	"aego/engine/problems"
 	timeline "aego/format/capture"
 	"aego/format/matroska"
 	"aego/modules/audio"
@@ -31,6 +33,9 @@ import (
 )
 
 type gameRecording struct {
+	problem                        string
+	problemRev                     uint64
+	unregister                     func()
 	readback                       time.Duration
 	app                            *App
 	expanded, hud, captions, sound bool
@@ -50,6 +55,7 @@ type gameRecording struct {
 func (a *App) setupRecording() {
 	a.recording = &gameRecording{app: a, hud: true, captions: true, sound: true}
 	a.gameView.Recording = a.recording
+	a.recording.watchFailures(a.ctx.Problems)
 	a.ctx.Profiler = append(a.ctx.Profiler, ed.ProfilerSection{Title: i18n.T("editor.record.profile", "Game recording"), Play: true, Draw: func() {
 		r := a.recording
 		ui := a.ctx.UI
@@ -73,15 +79,43 @@ func (a *App) closeRecording() {
 		if r.shot != nil {
 			<-r.shot
 		}
+		if r.unregister != nil {
+			r.unregister()
+		}
 		r.app = nil
 		a.recording = nil
 	}
 }
 
-func (r *gameRecording) trouble(err error) {
-	if err != nil && !errors.Is(err, context.Canceled) {
-		r.app.ctx.Notify(ed.LevelError, err.Error())
+func (r *gameRecording) watchFailures(s *problems.Service) {
+	if s == nil {
+		return
 	}
+	r.unregister = s.Add(problems.Source{
+		Revision: func() uint64 { return r.problemRev },
+		Append: func(dst []problems.Diagnostic) []problems.Diagnostic {
+			if r.problem == "" {
+				return dst
+			}
+			return append(dst, problems.Diagnostic{
+				Owner: "recording", Code: asset.CodeRecording, Severity: problems.Error,
+				Message: r.problem,
+				Help:    i18n.Tr("editor.record.fix", "Check the destination folder, available space and active camera before trying again."),
+			})
+		},
+	})
+}
+func (r *gameRecording) trouble(err error) {
+	if err == nil || errors.Is(err, context.Canceled) {
+		return
+	}
+	msg := err.Error()
+	if msg == r.problem {
+		return
+	}
+	r.problem = msg
+	r.problemRev++
+	r.app.ctx.Notify(ed.LevelError, asset.CodeRecording+" · "+msg)
 }
 
 func (r *gameRecording) Layers() (bool, bool, bool) {
@@ -410,6 +444,8 @@ func (r *gameRecording) arm(still bool) {
 		}
 		r.viewID = views[r.choice-1].ID
 	}
+	r.problem = ""
+	r.problemRev++
 	r.still, r.request, r.world = still, true, r.app.play.World()
 }
 

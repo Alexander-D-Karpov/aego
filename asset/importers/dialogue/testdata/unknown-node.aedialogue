@@ -1,0 +1,4 @@
+dialogue version=1 {
+  entry id="main" { name="start" next={id="enter" to="alarm"} }
+  alarm id="alarm" {}
+}

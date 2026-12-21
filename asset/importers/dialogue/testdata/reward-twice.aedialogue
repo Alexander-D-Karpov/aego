@@ -1,0 +1,14 @@
+dialogue version=1 {
+  entry id="main" { name="start" next={id="enter" to="first"} }
+  action id="first" {
+    command="reward" argument="coins"
+    next={id="granted0" to="second"}
+    failed={id="rejected0" to="done"}
+  }
+  action id="second" {
+    command="reward" argument="coins"
+    next={id="granted1" to="done"}
+    failed={id="rejected1" to="done"}
+  }
+  end id="done" { result="ok" }
+}

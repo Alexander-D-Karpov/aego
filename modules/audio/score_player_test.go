@@ -11,6 +11,7 @@ import (
 	"aego/save"
 	"aego/scene"
 	"aego/schema"
+	_ "embed"
 	"fmt"
 	"strings"
 	"testing"
@@ -181,8 +182,17 @@ func TestScoreCancelReplacementAndOutro(t *testing.T) {
 	}
 }
 
+//go:embed testdata/late-stream.aetext
+var lateStream []byte
+
 func TestScoreMissedBoundaryPrefillAndTimeout(t *testing.T) {
-	s, mx, _ := scoreFixture(t)
+	source, err := aetext.Parse(lateStream, "late-stream.aetext")
+	if err != nil {
+		t.Fatal(err)
+	}
+	missed, _ := source.Field("frames")
+	target, _ := source.Field("section")
+	s, mx, score := scoreFixture(t)
 	mx.Skip(60000)
 	p := s.score
 	late := func() {
@@ -208,8 +218,8 @@ func TestScoreMissedBoundaryPrefillAndTimeout(t *testing.T) {
 		t.Fatal(err)
 	}
 	late()
-	mx.Skip(48000 * 9)
-	if a := s.MusicStatus(); a.Next != "" || !strings.Contains(a.Message, "timed out") || !mx.Started(old) || mx.Active() != 2 {
+	mx.Skip(int(missed.Int))
+	if a := s.MusicStatus(); a.Next != "" || a.PrefillFailure != score || target.Str == "" || !strings.Contains(a.Message, target.Str) || !strings.Contains(a.Message, "timed out") || !mx.Started(old) || mx.Active() != 2 {
 		t.Fatal(a)
 	}
 }
@@ -367,10 +377,13 @@ func TestScoreReplacementPrefillIsAtomic(t *testing.T) {
 		t.Fatal(state, err)
 	}
 	mx.Skip(48000 * 9)
-	if st := s.MusicStatus(); !strings.Contains(st.Message, "timed out") || st.Next != "" || !mx.Started(old) || mx.Active() != 2 {
+	if st := s.MusicStatus(); st.PrefillFailure != replacement || !strings.Contains(st.Message, "timed out") || st.Next != "" || !mx.Started(old) || mx.Active() != 2 {
 		t.Fatal(st)
 	}
 	delay()
+	if st := s.InspectMusic(); !st.PrefillFailure.IsZero() {
+		t.Fatal("retry retained old failure", st)
+	}
 	if err := s.CancelSection(7); err != nil || s.score.current != from {
 		t.Fatal("cancel", err)
 	}

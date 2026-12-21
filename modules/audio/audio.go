@@ -167,7 +167,7 @@ func (*Module) IconDir() string {
 
 func (*Module) Info() module.Info {
 	return module.Info{ID: ID, Version: engine.Version, Builtin: true, DisplayName: "Audio", DocsOrder: 130, DocsIcon: "cat.audio",
-		Codes: []string{CodeFormat, CodeLoop, CodeNoClip, CodeNoListener, CodeListeners, CodeEvent}}
+		Codes: []string{CodeFormat, CodeLoop, CodeNoClip, CodeNoListener, CodeListeners, CodeEvent, CodeScore, CodePrefill, CodeRouting}}
 }
 
 func choice(name, label string, v int) settings.Choice {

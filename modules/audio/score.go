@@ -95,7 +95,7 @@ func registerScore(r *module.Registry) error {
 		schema.FieldDoc("transitions", "Allowed changes from one section to another. Fade is in seconds."),
 	).Display("Music Score").Icon("audio.score").Category(Category).Default(DefaultScore).Validate(func(score *MusicScore) []problems.Diagnostic {
 		if err := score.Check(nil, nil); err != nil {
-			return []problems.Diagnostic{diag(CodeEvent, problems.Error, err.Error())}
+			return []problems.Diagnostic{diag(CodeScore, problems.Error, err.Error())}
 		}
 		return nil
 	}).Err()

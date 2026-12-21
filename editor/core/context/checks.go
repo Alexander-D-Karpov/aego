@@ -1,6 +1,7 @@
 package context
 
 import (
+	"aego/editor/core/agentdiagnostics"
 	"aego/engine/i18n"
 	"aego/engine/module"
 	"aego/engine/problems"
@@ -16,7 +17,7 @@ func (e *Editor) ImportChecks() problems.Source {
 				if a.ErrorCode != "" && a.Error != "" {
 					dst = append(dst, problems.Diagnostic{Owner: a.Importer, Code: a.ErrorCode,
 						Severity: problems.Error, BlocksPlay: true, Message: a.Error,
-						Subject: problems.Subject{Kind: problems.SubjectAsset, Asset: a.ID, File: a.Path}})
+						Subject: problems.Subject{Kind: problems.SubjectAsset, Asset: a.ID, File: a.Path, ImportRevision: a.ImportRevision}})
 				}
 			}
 			return dst
@@ -89,7 +90,18 @@ func (e *Editor) row(d *problems.Diagnostic) ScriptProblem {
 		path = e.pathOf(sub.Scene)
 	}
 	return ScriptProblem{
-		Category: d.Owner, Path: path, Line: sub.Line, Col: sub.Col, Node: sub.Node,
+		Category: d.Owner, Path: path, Asset: sub.Asset, ImportRevision: sub.ImportRevision, Field: sub.Field, Line: sub.Line, Col: sub.Col, Node: sub.Node,
 		Code: d.Code, Error: d.Severity == problems.Error, Block: d.BlocksPlay, Message: d.Message, Help: d.Help,
 	}
+}
+
+func (p ScriptProblem) DiagnosticRow() agentdiagnostics.Row {
+	r := agentdiagnostics.Row{Code: p.Code, File: p.Path, Line: p.Line, Column: p.Col, Message: p.Message, BlocksPlay: p.Block, Field: p.Field, ImportRevision: p.ImportRevision}
+	if !p.Asset.IsZero() {
+		r.Asset = p.Asset.String()
+	}
+	if !p.Node.IsZero() {
+		r.Node = p.Node.String()
+	}
+	return r
 }

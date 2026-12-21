@@ -245,6 +245,9 @@ messages version=1 lang=en {
   msg "i18n.audio.position_s_of_seconds_s" {
     text="{position} s of {seconds} s"
   }
+  msg "i18n.audio.prefill_fix" {
+    text="Check the incoming section and its clip bundle before requesting another transition."
+  }
   msg "i18n.audio.preview" {
     text="Preview"
   }

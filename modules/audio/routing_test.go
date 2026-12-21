@@ -3,6 +3,7 @@ package audio
 import (
 	"os"
 	"reflect"
+	"strings"
 	"testing"
 
 	"aego/audio/mix"
@@ -85,6 +86,9 @@ func TestMixerSectionRejectsAmbiguousGraph(t *testing.T) {
 		var s MixSettings
 		if decodeMixer(n, &s) != nil {
 			continue
+		}
+		if err := mixerSection().Validate(&s); err == nil || !strings.Contains(err.Error(), CodeRouting) {
+			t.Fatalf("missing routing diagnostic: %s, %v", body, err)
 		}
 		if _, err := s.Buses(); err == nil {
 			t.Error("accepted", body)

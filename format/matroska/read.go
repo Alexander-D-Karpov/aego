@@ -2,6 +2,7 @@ package matroska
 
 import (
 	"encoding/binary"
+	"fmt"
 	"io"
 	"math"
 	"math/bits"
@@ -156,6 +157,8 @@ func (p *parser) track(e element) {
 		return
 	}
 	switch {
+	case kind == 1 && codec != "V_MJPEG", kind == 2 && codec != "A_PCM/INT/LIT":
+		p.err = fmt.Errorf("%w, track %d uses %q", errFormat, id, codec)
 	case kind == 1 && p.pic == 0 && codec == "V_MJPEG" && width >= 1 && width <= 4096 && height >= 1 && height <= 4096:
 		p.fmt.Width, p.fmt.Height = int(width), int(height)
 		p.pic = byte(id)

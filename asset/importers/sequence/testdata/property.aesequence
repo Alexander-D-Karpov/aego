@@ -1,0 +1,10 @@
+sequence version=1 {
+  duration=180 fps=60
+  role id="Lever" { kind="actor" }
+  track id="First" { kind="pose" role="Lever" property="angle"
+    clip id="Shot0" { start=0 end=120 key { at=0 value=0 } }
+  }
+  track id="Last" { kind="pose" role="Lever" property="angle"
+    clip id="Shot1" { start=60 end=180 key { at=0 value=1 } }
+  }
+}

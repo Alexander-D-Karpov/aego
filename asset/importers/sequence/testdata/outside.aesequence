@@ -1,0 +1,7 @@
+sequence version=1 {
+  duration=180 fps=60
+  role id="Bridge" { kind="shot" }
+  track id="First" { kind="shot" role="Bridge" property="active"
+    clip id="Shot0" { start=0 end=181 }
+  }
+}

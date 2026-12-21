@@ -29,15 +29,16 @@ const (
 )
 
 type Subject struct {
-	Kind    SubjectKind
-	Scene   *scene.Scene
-	Node    ids.NodeID
-	Field   string
-	Asset   ids.AssetID
-	Setting string
-	File    string
-	Line    int
-	Col     int
+	Kind           SubjectKind
+	Scene          *scene.Scene
+	Node           ids.NodeID
+	Field          string
+	Asset          ids.AssetID
+	ImportRevision uint64
+	Setting        string
+	File           string
+	Line           int
+	Col            int
 }
 
 type Diagnostic struct {

@@ -10,6 +10,7 @@ import (
 const CodeGameDocument = "GUI001"
 const CodeDialogue = "DLG001"
 const CodeVideo = "VID001"
+const CodeRecording = "VID002"
 const CodeSequence = "SEQ001"
 
 type ArtifactKind string

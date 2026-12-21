@@ -21,13 +21,14 @@ import (
 )
 
 type AssetInfo struct {
-	ID        ids.AssetID
-	Path      string
-	Name      string
-	Kind      asset.ArtifactKind
-	Importer  string
-	Error     string
-	ErrorCode string
+	ID             ids.AssetID
+	Path           string
+	Name           string
+	Kind           asset.ArtifactKind
+	Importer       string
+	Error          string
+	ErrorCode      string
+	ImportRevision uint64
 }
 
 func (p *Pipeline) Assets() []AssetInfo {
@@ -35,7 +36,7 @@ func (p *Pipeline) Assets() []AssetInfo {
 	defer p.mu.RUnlock()
 	out := make([]AssetInfo, 0, len(p.byID))
 	for _, r := range p.byID {
-		info := AssetInfo{ID: r.id, Path: r.path, Name: assetName(r.path), Error: r.err}
+		info := AssetInfo{ImportRevision: p.rev, ID: r.id, Path: r.path, Name: assetName(r.path), Error: r.err}
 		if r.importer != nil {
 			info.Importer = r.importer.ID()
 			if r.err != "" {

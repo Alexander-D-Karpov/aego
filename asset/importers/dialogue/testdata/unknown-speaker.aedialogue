@@ -1,0 +1,5 @@
+dialogue version=1 {
+  entry id="main" { name="start" next={id="enter" to="call"} }
+  line id="call" { speaker="Mira" text="radio.hail" next={id="sent" to="done"} }
+  end id="done" { result="ok" }
+}

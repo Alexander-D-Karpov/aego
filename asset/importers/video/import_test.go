@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"image"
 	"image/jpeg"
+	"os"
+	"strings"
 	"testing"
 
 	"aego/asset"
@@ -238,5 +240,35 @@ func TestPageOnlyReload(t *testing.T) {
 	}
 	if err = l.Swap([]asset.Entry{e}, nil); err != nil || l.Generation() != gen+1 {
 		t.Fatal("duplicate reload", err)
+	}
+}
+
+func TestInvalidVideoPackets(t *testing.T) {
+	imp := video.Importer{}
+	if code := pipeline.ImportErrorCode(imp); code != asset.CodeVideo {
+		t.Fatal(code)
+	}
+	for _, name := range []string{"damaged.mkv", "unsupported.codec"} {
+		t.Run(name, func(t *testing.T) {
+			ctx := videoFixture(t)
+			data, err := os.ReadFile("testdata/" + name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := "invalid or truncated"
+			if name == "unsupported.codec" {
+				codec := bytes.TrimSpace(data)
+				if len(codec) != len("V_MJPEG") {
+					t.Fatal("invalid codec fixture")
+				}
+				ctx.Source = bytes.Replace(ctx.Source, []byte("V_MJPEG"), codec, 1)
+				want = `track 1 uses "` + string(codec) + `"`
+			} else {
+				ctx.Source = data
+			}
+			if res, err := imp.Import(ctx); res != nil || err == nil || !strings.Contains(err.Error(), ctx.Path) || !strings.Contains(err.Error(), want) {
+				t.Fatalf("want %q at %s, got %v", want, ctx.Path, err)
+			}
+		})
 	}
 }

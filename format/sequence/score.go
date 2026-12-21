@@ -186,7 +186,11 @@ func Compile(s Score) (*Program, error) {
 		role, property string
 		priority       int
 	}
-	layers := map[channel][]Window{}
+	type placement struct {
+		start, end  media.Tick
+		track, clip string
+	}
+	layers := map[channel][]placement{}
 	s.Tracks = slices.Clone(s.Tracks)
 	clips, keys, bindings := 0, 0, 0
 	needsLink := false
@@ -234,13 +238,13 @@ func Compile(s Score) (*Program, error) {
 				return nil, fmt.Errorf("clip %q: %w", c.ID, err)
 			}
 			if w.End > s.Duration || c.FadeIn < 0 || c.FadeOut < 0 || c.FadeIn > w.End-w.Start || c.FadeOut > w.End-w.Start {
-				return nil, fmt.Errorf("clip %q exceeds its interval", c.ID)
+				return nil, fmt.Errorf("track %q clip %q exceeds its interval [%d,%d), duration %d, fades %d/%d", t.ID, c.ID, w.Start, w.End, s.Duration, c.FadeIn, c.FadeOut)
 			}
 			if j > 0 && t.Clips[j-1].Window.End > w.Start {
 				return nil, fmt.Errorf("overlap on track %q at %q", t.ID, c.ID)
 			}
 			if !t.Muted {
-				layers[lane] = append(layers[lane], w)
+				layers[lane] = append(layers[lane], placement{w.Start, w.End, t.ID, c.ID})
 			}
 			if len(c.Keys) > MaxKeys-keys {
 				return nil, fmt.Errorf("sequence: key limit exceeded")
@@ -276,10 +280,11 @@ func Compile(s Score) (*Program, error) {
 		lane := channel{t.Role, t.Property, t.Priority}
 		ws := layers[lane]
 		delete(layers, lane)
-		slices.SortFunc(ws, func(a, b Window) int { return cmp.Compare(a.Start, b.Start) })
+		slices.SortStableFunc(ws, func(a, b placement) int { return cmp.Compare(a.start, b.start) })
 		for i := 1; i < len(ws); i++ {
-			if ws[i].Start < ws[i-1].End {
-				return nil, fmt.Errorf("ambiguous priority for %s.%s", t.Role, t.Property)
+			left, right := ws[i-1], ws[i]
+			if right.start < left.end {
+				return nil, fmt.Errorf("ambiguous priority %d for %s.%s, tracks %q/%q clips %q/%q overlap [%d,%d), change priority or trim one clip", t.Priority, t.Role, t.Property, left.track, right.track, left.clip, right.clip, right.start, min(left.end, right.end))
 			}
 		}
 	}

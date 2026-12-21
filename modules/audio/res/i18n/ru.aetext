@@ -101,6 +101,9 @@ messages version=1 lang=ru {
   msg "i18n.audio.edit_wave" {
     text="Монтаж фрагмента"
   }
+  msg "i18n.audio.prefill_fix" {
+    text="Проверьте новую секцию и пакет с её клипами перед повторным запросом перехода."
+  }
   msg "i18n.audio.score_at" {
     text=" → {section} на сэмпле {sample}"
   }

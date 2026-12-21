@@ -1,0 +1,9 @@
+dialogue version=1 {
+  variables=[{name="count" type="int" scope="local" default=0},
+             {name="label" type="string" scope="session" default="coins"}]
+  entry id="main" { name="start" next={id="enter" to="grant"} }
+  call id="grant" { entry="coins" store="label" next={id="after" to="done"} }
+  entry id="coins" { name="prize" returns="count" next={id="calculate" to="reply"} }
+  return id="reply" { value="count" }
+  end id="done" { result="ok" }
+}

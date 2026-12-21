@@ -52,11 +52,7 @@ func (p *Panel) draftProblems(blockers bool) {
 		if blockers && !v.Block || !blockers && (!v.Error || !v.Script()) {
 			continue
 		}
-		r := agentdiagnostics.Row{Code: v.Code, File: v.Path, Line: v.Line, Column: v.Col, Message: v.Message, BlocksPlay: v.Block}
-		if !v.Node.IsZero() {
-			r.Node = v.Node.String()
-		}
-		rows = append(rows, r)
+		rows = append(rows, v.DiagnosticRow())
 	}
 	if len(rows) == 0 {
 		if blockers {

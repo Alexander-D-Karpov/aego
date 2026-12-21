@@ -1,0 +1,8 @@
+dialogue version=1 {
+  entry id="main" { name="start" next={id="enter" to="question"} }
+  choice id="question" {
+    fallback={id="empty" to="done"}
+    option id="open" { text="radio.open" next={id="release" to="missing"} }
+  }
+  end id="done" { result="declined" }
+}

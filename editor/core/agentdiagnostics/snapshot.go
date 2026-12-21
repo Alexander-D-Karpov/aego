@@ -8,13 +8,16 @@ import (
 )
 
 type Row struct {
-	Code       string `json:"code"`
-	File       string `json:"file,omitempty"`
-	Line       int    `json:"line,omitempty"`
-	Column     int    `json:"column,omitempty"`
-	Message    string `json:"message"`
-	Node       string `json:"node_id,omitempty"`
-	BlocksPlay bool   `json:"blocks_play,omitempty"`
+	Asset          string `json:"asset_id,omitempty"`
+	ImportRevision uint64 `json:"import_revision,omitempty,string"`
+	Field          string `json:"field,omitempty"`
+	Code           string `json:"code"`
+	File           string `json:"file,omitempty"`
+	Line           int    `json:"line,omitempty"`
+	Column         int    `json:"column,omitempty"`
+	Message        string `json:"message"`
+	Node           string `json:"node_id,omitempty"`
+	BlocksPlay     bool   `json:"blocks_play,omitempty"`
 }
 
 func cut(s string, n int) string {
@@ -63,6 +66,8 @@ func Snapshot(rows []Row) string {
 		r.Message = cut(r.Message, 380)
 		r.Code = cut(r.Code, 64)
 		r.Node = cut(r.Node, 64)
+		r.Asset = cut(r.Asset, 64)
+		r.Field = cut(r.Field, 128)
 	}
 	b, _ := json.Marshal(struct {
 		Total int   `json:"total"`

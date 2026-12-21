@@ -4807,6 +4807,9 @@ messages version=1 lang=en {
   msg "editor.record.export" {
     text="Export range"
   }
+  msg "editor.record.fix" {
+    text="Check the destination folder, available space and active camera before trying again."
+  }
   msg "editor.record.flag" {
     text="Enable node · /path or !/path"
   }

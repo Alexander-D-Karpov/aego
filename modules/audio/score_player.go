@@ -26,6 +26,7 @@ type scorePlayer struct {
 	current        *scorePart
 	pending        *scorePlan
 	message        string
+	failedMusic    ids.AssetID
 }
 
 type scorePart struct {
@@ -191,6 +192,7 @@ func (s *Service) beginScore(id ids.AssetID, score *MusicScore, section string, 
 		if old.current != nil {
 			// Keep the current score and mix until all replacement streams have buffered.
 			old.pending = n
+			old.failedMusic = ids.AssetID{}
 			old.message, old.resumeNext = "", ""
 			p = old
 		} else {
@@ -398,6 +400,7 @@ func (p *scorePlayer) prepare(s *Service, rule MusicTransition, priority int, sa
 		}
 	}
 	p.pending = n
+	p.failedMusic = ids.AssetID{}
 	p.message = ""
 	return nil
 }
@@ -434,7 +437,8 @@ func (s *Service) updateScore() {
 			if now >= n.deadline {
 				n.release()
 				p.pending = nil
-				p.message = "audio: stream prefill timed out, kept the current music"
+				p.failedMusic = n.id
+				p.message = fmt.Sprintf("audio: stream prefill timed out for %q at sample %d, kept the current music", n.rule.To, n.deadline)
 			} else {
 				p.message = "audio: waiting for the incoming stream"
 			}
@@ -525,6 +529,7 @@ func (s *Service) Stem(name string, enabled bool, fade float32) bool {
 }
 
 type MusicStatus struct {
+	PrefillFailure         ids.AssetID
 	Section, Next, Message string
 	Boundary               uint64
 	Waiting                bool
@@ -539,6 +544,7 @@ func (s *Service) MusicStatus() MusicStatus {
 func (s *Service) InspectMusic() MusicStatus {
 	var result MusicStatus
 	if p := s.score; p != nil {
+		result.PrefillFailure = p.failedMusic
 		result.Message = p.message
 		if p.current != nil {
 			result.Section = p.current.section.ID

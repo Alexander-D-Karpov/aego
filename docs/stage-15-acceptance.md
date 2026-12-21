@@ -92,3 +92,19 @@ go run -tags aego_nonative ./tools/i18n -strict check
 make playground-graph-check
 (cd tools/genfont && go run -mod=readonly . -mono "$MONO_FONT")
 ```
+
+## Diagnostic cases / Диагностические примеры
+
+In Problems, hover a row or select it and press F1. The book opens the same reference. “Ask Agent to Fix” prepares a bounded snapshot of the error, including the asset ID and import revision when available. Retry a timed-out transition after the incoming clips are ready. During a failed capture, the previous file must remain intact.
+
+В Problems наведите курсор на сообщение или выберите его и нажмите F1. Значок книги открывает ту же справку. Кнопка разбора с агентом готовит снимок с данными ошибки, ID ресурса и ревизией импорта, если они известны. После тайм-аута перехода загрузите входящие клипы и повторите запрос. При сбое записи сохранённый ранее файл должен остаться целым.
+
+| Case / Случай | Fixture / Образец | Check / Проверка |
+|---|---|---|
+| DLG001 | `asset/importers/dialogue/testdata` | TestInvalidDialogueSources, TestDuplicateRewardAndStaleSave |
+| SEQ001 | `asset/importers/sequence/testdata` | TestInvalidSequenceSources |
+| VID001 | `asset/importers/video/testdata` | TestInvalidVideoPackets |
+| VID002 | `render/recording/testdata/failures.json` | TestRecordingAbort, TestRecordingFailureRevision |
+| AUD008 | `modules/audio/testdata/late-stream.aetext` | TestScoreMissedBoundaryPrefillAndTimeout |
+| AUD009 | `audio/mix/testdata/feedback.json` | TestSendFeedback, TestMixerSectionRejectsAmbiguousGraph |
+| F1, RU/EN | `editor/panels/problems`, `tests/docs` | TestProblemF1AndAgentSnapshot, TestStoryHelpSearch |

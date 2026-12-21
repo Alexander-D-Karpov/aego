@@ -100,17 +100,20 @@ const (
 )
 
 type ScriptProblem struct {
-	Category string
-	Package  string
-	Path     string
-	Line     int
-	Col      int
-	Node     ids.NodeID
-	Code     string
-	Error    bool
-	Block    bool
-	Message  string
-	Help     string
+	Asset          ids.AssetID
+	ImportRevision uint64
+	Field          string
+	Category       string
+	Package        string
+	Path           string
+	Line           int
+	Col            int
+	Node           ids.NodeID
+	Code           string
+	Error          bool
+	Block          bool
+	Message        string
+	Help           string
 }
 
 func (p ScriptProblem) Script() bool {
