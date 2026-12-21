@@ -169,6 +169,8 @@ Set the entire translated string once with `ui.SetText`. Count it with `ui.Graph
 
 ## Time subtitles to a line
 
+Open the Yard scene in `examples/last-signal`. The cart's passive notice uses `worldAnchor=true` to follow the speaker. The second UI Root uses a label with `captionRegion=bottom` for subtitles. Change the style on that label to theme the captions inside the safe area. A screen reader gets the active translated cue for that screen’s player. If you set an explicit accessible name, the cue becomes its value. No caption label is exposed between cues.
+
 Open **Operator** in `examples/last-signal`. Select **Restore power** and choose **Subtitles**. Add a cue at zero. It uses the line’s translation key. Click halfway across the cue and split it. Change the second key with **Edit**, or keep the same key and join the pieces again. Join requires two adjacent cues with the same content and metadata. Undo restores their original IDs.
 
 Choose the unit next to the language. Click the ruler to snap to a sample or frame, or step one unit in either direction. **Mark** remembers the cursor. **Start here** and **End here** trim the selected edge. Shift-click to select a group, then click a blank part of the ruler and use **Move here**. The last selected cue anchors the move. Overlaps in the same region are rejected. Separate the speech and the sound description by putting one at the top.

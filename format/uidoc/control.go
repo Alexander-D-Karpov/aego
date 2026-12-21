@@ -343,8 +343,8 @@ func (e *Element) parseControl(n *aetext.Node, k Kind) error {
 			*ref = id
 		}
 	}
-	// Resolve button names after localization and data binding.
-	if a.Name == "" && e.Kind != "button" {
+	// Resolve dynamic labels from the current cue or binding, after localization.
+	if a.Name == "" && e.Kind != "button" && e.Appearance.CaptionRegion == "" {
 		a.Name = e.Name
 		if a.Name == "" && e.Kind != "textInput" {
 			a.Name = e.Text

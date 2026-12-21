@@ -178,7 +178,17 @@ func (h *Host) semantic(key slot, s *screen, i, player int) (SemanticNode, bool)
 	if p.Parent >= 0 {
 		node.Parent = s.template.Items[p.Parent].Key
 	}
-	if node.Name == "" {
+	if region := e.Appearance.CaptionRegion; h.scene != nil && region != "" {
+		cue, active := h.captionIn(node.Owner, region == "top")
+		if !active {
+			return SemanticNode{}, false
+		}
+		if node.Name == "" {
+			node.Name = cue.Text
+		} else {
+			node.Value = cue.Text
+		}
+	} else if node.Name == "" {
 		node.Name = s.accessibleName(i)
 	}
 	switch e.Kind {
