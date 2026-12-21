@@ -32,11 +32,13 @@ import (
 	"aego/project"
 	"aego/render/text"
 	"aego/render/texture"
+	"aego/scene"
 	"aego/script/bind"
 	"aego/ui/core"
 )
 
 type workingAudioFixture struct {
+	types          *scene.Types
 	ed             *context.Editor
 	plugin         *plugin
 	module         *audio.Module
@@ -175,7 +177,7 @@ func newWorkingAudioFixtureWithSource(t *testing.T, ext string, streamed bool, s
 		dev.Close()
 		pl.Close()
 	})
-	return &workingAudioFixture{ed: ed, plugin: owner, module: mod, doc: doc, id: meta.ID,
+	return &workingAudioFixture{types: types, ed: ed, plugin: owner, module: mod, doc: doc, id: meta.ID,
 		file: file, source: source, meta: before, oldArtifact: old, oldArtifactRaw: oldRaw}
 }
 

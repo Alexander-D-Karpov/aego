@@ -75,6 +75,12 @@ TestAirlockSkipMatrix covers both decisions at 481 positions plus ticks borderin
 
 TestAirlockSkipMatrix проверяет оба решения в 481 позиции и на соседних тиках около всех клипов и маркеров. TestSequenceNestedBindingUnload удаляет одного персонажа во время двух запросов, отклоняет устаревшее подтверждение после загрузки и проверяет оставшийся запрос. Для web используйте `node tools/websmoke/gameui.mjs WEB_ROOT SCREENSHOT_DIR last-signal`. При загрузке пакета частями отключите сеть до пропуска. Должны остаться 12 монет. Восстановите сеть и нажмите кнопку повтора. С полным архивом оставьте сеть отключённой. Сохраните игру и загрузите её на платформе. Проверьте рельс, награду и обратный звонок.
 
+## G01. A two-second loop / Двухсекундная петля
+
+Work on a copy of `examples/platformer-stable/assets/audio/glorious-morning.ogg` with its metadata. Zoom near 1:41 and enter frames 4410000 and 4498200. The end is exclusive. Preview the seam, fade in and undo, then redo and add a beat at the start. Choose the music bus, save and reopen. The source must be byte-identical. Run `go test -count=1 -v -run TestGloriousMorning ./modules/audio/editor` to compare both sides of the seam, the envelope and playback through AudioSource2D at 101 and 103 seconds. Listen on an actual device separately.
+
+Работайте с копией `examples/platformer-stable/assets/audio/glorious-morning.ogg` и её метаданных. Приблизьте шкалу около 1:41 и задайте кадры 4410000 и 4498200. Конечный кадр исключён. Прослушайте стык, примените плавное нарастание громкости, отмените его и верните. Поставьте маркер доли в начале, выберите музыкальную шину, сохраните и откройте файл заново. Исходник должен совпасть побайтово. Команда выше проверяет обе стороны стыка, огибающую и звук из AudioSource2D на 101-й и 103-й секундах. Отдельно прослушайте результат на устройстве.
+
 ## F10. Mixer load / Нагрузка на микшер
 
 ```sh

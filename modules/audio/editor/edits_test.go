@@ -12,8 +12,11 @@ import (
 	"aego/core/ids"
 	"aego/demos"
 	"aego/editor/core/assetops"
+	"aego/engine"
+	"aego/engine/module"
 	"aego/format/aetext"
 	"aego/modules/audio"
+	"aego/scene"
 	"bytes"
 	"crypto/sha256"
 	"math"
@@ -225,6 +228,19 @@ func TestGloriousMorningRealLoopSeamAndReopen(t *testing.T) {
 		t.Fatal(v.Rate, v.Frames)
 	}
 	p.clip.bindWaveSource(f.ed.Docs, c)
+	t.Logf("original OGG %d channels, %d Hz, %d frames (%.6f seconds) sha256=%x", v.Channels, v.Rate, v.Frames, float64(v.Frames)/float64(v.Rate), sha256.Sum256(data))
+	left, right := int64(0), v.Frames
+	for range 5 {
+		a, b := zoomWaveAt(left, right, v.Frames, float64(int64(101*v.Rate)-left)/float64(right-left), true)
+		if b < 102*44100 || a > 100*44100 {
+			break
+		}
+		left, right = a, b
+	}
+	if left > 100*44100 || right < 102*44100 || right-left >= v.Frames/2 {
+		t.Fatal("selection outside zoom", left, right)
+	}
+	p.clip.waveStart, p.clip.waveEnd = left, right
 	p.clip.selectAnchor, p.clip.selectEnd = 100*44100, 102*44100
 	if err := p.editSelection(f.ed, v, "loop", 0); err != nil {
 		t.Fatal(err)
@@ -343,6 +359,7 @@ func TestGloriousMorningRealLoopSeamAndReopen(t *testing.T) {
 		t.Fatal("reopen", err)
 	}
 	f.doc = reopened
+	verifyReopenedSourceLoop(t, f)
 	c, err = p.clip.original(f.ed.Pipeline, v.ID)
 	if err != nil || c == nil || !bytes.Equal(c.Art.Data, data) {
 		t.Fatal("recording after reopening", err)
@@ -456,4 +473,64 @@ func TestGloriousMorningRealLoopSeamAndReopen(t *testing.T) {
 	if body, err := os.ReadFile(f.file); err != nil || !bytes.Equal(body, data) {
 		t.Fatal("OGG modified", err)
 	}
+}
+
+func verifyReopenedSourceLoop(t *testing.T, f *workingAudioFixture) {
+	t.Helper()
+	level := scene.New(f.types, f.ed.Loader, scene.Options{})
+	h := level.Create(level.Root(), "Music")
+	src := scene.Add[audio.AudioSource2D](level, h)
+	*src = audio.DefaultSource()
+	src.Clip.ID, src.Loop, src.Output = f.id, true, "music"
+	level.Flush()
+	level.UpdateTransforms()
+	ctx := &module.AttachContext{World: engine.NewWorld("music"), Scene: level, Play: true}
+	if err := f.module.AttachWorld(ctx); err != nil {
+		t.Fatal(err)
+	}
+	mx := f.module.Mixer()
+	service := audio.Of(ctx.World)
+	defer func() {
+		service.StopSource(h, 0)
+		mx.Mix(nil)
+		f.module.DetachWorld(ctx)
+	}()
+	snd := service.PlaySource(h)
+	if snd == 0 {
+		t.Fatal("AudioSource2D failed to start")
+	}
+	var previous int
+	read := func(second int) [256]float32 {
+		t.Helper()
+		target := second * mx.SampleRate()
+		mx.Skip(target - previous)
+		before := service.Position(snd)
+		if math.Abs(float64(before)-float64(second)) > .0001 {
+			t.Fatal("skipped position", before, second)
+		}
+		var pcm [256]float32
+		deadline := time.Now().Add(5 * time.Second)
+		for time.Now().Before(deadline) {
+			mx.Mix(pcm[:])
+			if service.Position(snd) > before {
+				if mx.Stats(int(audio.BusMusic)).Voices != 1 || mx.Stats(int(audio.BusMusic)).RMS[0] < .0001 {
+					t.Fatal("expected music output", mx.Stats(int(audio.BusMusic)))
+				}
+				previous = target + len(pcm)/2
+				return pcm
+			}
+			time.Sleep(time.Millisecond)
+		}
+		t.Fatal("no audio decoded", second)
+		return pcm
+	}
+	a, b := read(101), read(103)
+	var mismatch float64
+	for i := range a {
+		mismatch = max(mismatch, math.Abs(float64(a[i]-b[i])))
+	}
+	if math.IsNaN(mismatch) || mismatch > .0001 {
+		t.Fatal("effective loop mismatch", mismatch, a[:5], b[:5])
+	}
+	t.Logf("AudioSource2D 101s vs 103s, 128 stereo frames, max delta %.8g", mismatch)
 }
