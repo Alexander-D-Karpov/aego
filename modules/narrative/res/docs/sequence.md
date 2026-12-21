@@ -39,7 +39,7 @@ A node owns one active run. Up to four owners can play at once. Bind every requi
 
 ### Saving and retrying
 
-Persist the run ID. The current request receives a fresh token after loading, so an old button cannot answer it. For an external request, record RequestKey at the destination and call Resolve only after activation. On failure, pass false and use Retry with the new token. Keep the quest and attempt IDs unchanged when retrying a reward. A different timeline revision requires migration of the save.
+Persist the run ID. The current request receives a fresh token after loading, so an old button cannot answer it. For an external request, record RequestKey at the destination and call Resolve only after activation. On failure, pass false and use Retry with the new token. Keep the quest and attempt IDs unchanged when retrying a reward. Save section v2 follows marker IDs and selected answer IDs, including questions in nested clips. You can reorder answers and move markers while keeping the same event order, commands and bindings. A waiting playhead follows the prompt. During playback it keeps its time within the interval between the last processed and next pending markers. Moving a paid reward past that time never issues it again. Changing the reward, removing an answer or cutting an event out of a nested clip requires a migration. Older v1 slots require the original sequence revision.
 
 Skip runs required groups in authored order. Stop cancels playback and keeps committed facts. Pause holds this timeline while other actors continue to play.
 

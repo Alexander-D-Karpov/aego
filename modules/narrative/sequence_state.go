@@ -19,9 +19,15 @@ import (
 
 type sequenceSection struct{}
 
-func (sequenceSection) Version() int { return 1 }
-func (sequenceSection) Migrate(_ *aetext.Node, from, to int) error {
-	return fmt.Errorf("sequence: cannot migrate version %d to %d", from, to)
+func (sequenceSection) Version() int { return 2 }
+func (sequenceSection) Migrate(n *aetext.Node, from, to int) error {
+	if from != 1 || to != 2 || n == nil || len(n.Blocks) > sequenceSlots {
+		return fmt.Errorf("sequence: cannot migrate version %d to %d", from, to)
+	}
+	for _, child := range n.Blocks {
+		child.SetField("legacy", aetext.Bool(true))
+	}
+	return nil
 }
 func (sequenceSection) LoadAbsent(w *engine.World) {
 	if s := Of(w); s != nil {
@@ -52,17 +58,19 @@ func (sequenceSection) Save(w *engine.World, out *save.Writer) error {
 		b.Int("run", x.id)
 		st := x.run.Snapshot()
 		b.String("revision", hex.EncodeToString(st.Revision[:]))
+		pos := x.run.Bookmark()
+		b.String("marker", pos.Marker)
+		b.String("address", hex.EncodeToString(pos.Address[:]))
+		for _, decision := range pos.Answers {
+			b.Block("answer", decision.Marker).String("option", decision.Answer)
+		}
 		b.Int("version", int64(st.Version))
 		b.String("quest", st.Identity.Quest)
 		b.String("attempt", st.Identity.Attempt)
 		b.String("phase", string(st.Phase))
 		b.String("branch", st.Branch)
-		if st.Answers != [sequence.MaxSubChoices]uint8{} {
-			b.String("answers", hex.EncodeToString(st.Answers[:]))
-		}
 		b.Int("cursor", int64(st.Cursor))
 		b.Int("iteration", int64(st.Iteration))
-		b.Int("next", int64(st.Next))
 		b.Int("tries", int64(st.Tries))
 		b.Bool("skipping", st.Skip)
 		b.Bool("skip", x.skip)
@@ -115,7 +123,19 @@ func cursor(b *save.Reader) (sequence.State, error) {
 		}
 	}
 	st.Skip = b.Bool("skipping", false)
-	iteration, next, tries := requiredInt(b, "iteration"), requiredInt(b, "next"), requiredInt(b, "tries")
+	iteration, tries := requiredInt(b, "iteration"), requiredInt(b, "tries")
+	var next int64
+	if b.Bool("legacy", false) {
+		if b.Has("marker") || b.Has("address") {
+			return st, sequence.ErrState
+		}
+		next = requiredInt(b, "next")
+	} else {
+		marker, ok := b.Value("marker")
+		if !ok || marker.Kind != aetext.VString || len(marker.Str) > 1024 || len(b.String("address", "")) != 64 || b.Has("next") || b.Has("answers") {
+			return st, sequence.ErrState
+		}
+	}
 	if requiredInt(b, "version") != sequence.Version || iteration < 0 || iteration >= sequence.MaxIterations || next < 0 || next > sequence.MaxEvents || tries < 0 || tries > math.MaxUint32 || st.Cursor < 0 || len(st.Branch) > 96 || len(st.Identity.Quest) > 96 || len(st.Identity.Attempt) > 96 {
 		return st, sequence.ErrState
 	}
@@ -140,7 +160,7 @@ func (sequenceSection) ValidateSaved(n *aetext.Node) error {
 	var used [sequenceSlots]bool
 	ids := map[int64]bool{}
 	for _, child := range n.Blocks {
-		if child.Head != "run" || len(child.Blocks) > sequence.MaxRoles {
+		if child.Head != "run" || len(child.Blocks) > sequence.MaxRoles+sequence.MaxSubChoices {
 			return sequence.ErrState
 		}
 		b := save.NewReader(child, nil)
@@ -176,14 +196,22 @@ func (sequenceSection) ValidateSaved(n *aetext.Node) error {
 		if st.Phase != sequence.Playing && (debt != 0 || fault != "" || b.Bool("skip", false) || b.Bool("paused", false) || b.Bool("prepared", false)) {
 			return sequence.ErrState
 		}
-		if st.Phase == sequence.Completed || st.Phase == sequence.Cancelled {
-			if len(child.Blocks) != 0 || b.Bool("stop", false) {
-				return sequence.ErrState
-			}
+		ended := st.Phase == sequence.Completed || st.Phase == sequence.Cancelled
+		if ended && b.Bool("stop", false) {
+			return sequence.ErrState
 		}
 		names := map[string]bool{}
+		answers := 0
 		for _, ref := range child.Blocks {
-			if ref.Head != "binding" || len(ref.Blocks) != 0 || ref.Label == "" || len(ref.Label) > 96 || names[ref.Label] || !hasReference(save.NewReader(ref, nil), "target") {
+			if ref.Head == "answer" {
+				answers++
+				option, _ := ref.Field("option")
+				if b.Bool("legacy", false) || b.Bool("prepared", false) || answers > sequence.MaxSubChoices || len(ref.Blocks) > 0 || len(ref.Fields) != 1 || ref.Label == "" || len(ref.Label) > 1024 || option.Kind != aetext.VString || option.Str == "" || len(option.Str) > 96 {
+					return sequence.ErrState
+				}
+				continue
+			}
+			if ended || len(names) >= sequence.MaxRoles || ref.Head != "binding" || len(ref.Blocks) != 0 || ref.Label == "" || len(ref.Label) > 96 || names[ref.Label] || !hasReference(save.NewReader(ref, nil), "target") {
 				return sequence.ErrState
 			}
 			names[ref.Label] = true
@@ -217,6 +245,19 @@ func (s *Service) readDirector(in *save.Reader, resolve bool, facts sequence.Fac
 		x.score, err = s.score(x.asset)
 		if err != nil {
 			return d, err
+		}
+		if !b.Bool("legacy", false) {
+			pos := sequence.Bookmark{Marker: b.String("marker", "")}
+			if _, err = hex.Decode(pos.Address[:], []byte(b.String("address", ""))); err != nil {
+				return d, sequence.ErrState
+			}
+			for _, answer := range b.Blocks("answer") {
+				pos.Answers = append(pos.Answers, sequence.SavedAnswer{Marker: answer.Label(), Answer: answer.String("option", "")})
+			}
+			st, err = x.score.RebaseSaved(st, pos)
+			if err != nil || b.Bool("prepared", false) && st.Next != 0 {
+				return d, fmt.Errorf("sequence %s run %d at %q: %w", x.asset.String(), x.id, pos.Marker, sequence.ErrState)
+			}
 		}
 		x.run, err = x.score.Restore(st, uint64(s.world.ID()), facts)
 		if err != nil {

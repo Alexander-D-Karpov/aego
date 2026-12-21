@@ -86,10 +86,10 @@ type Score struct {
 }
 
 type Program struct {
-	plan     *playbackPlan
-	unlinked bool
-	score    Score
-	revision [32]byte
+	plan            *playbackPlan
+	unlinked        bool
+	score           Score
+	revision, route [32]byte
 }
 
 func (p *Program) Revision() [32]byte   { return p.revision }
@@ -375,11 +375,25 @@ func Compile(s Score) (*Program, error) {
 		}
 	}
 	p := &Program{score: s, unlinked: needsLink}
-	blob := p.Binary()
+	doc := p.document()
+	blob := aetext.EncodeAESC(doc)
 	if len(blob) > MaxSource {
 		return nil, fmt.Errorf("sequence: prepared document exceeds size limit")
 	}
 	p.revision = sha256.Sum256(blob)
+	p.route = p.revision
+	if len(s.Markers) > 0 {
+		for _, m := range doc.Blocks {
+			if m.Head != "marker" {
+				continue
+			}
+			m.RemoveField("at")
+			if choices, ok := m.Field("choices"); ok {
+				slices.SortFunc(choices.List, func(a, b aetext.Value) int { return strings.Compare(a.Str, b.Str) })
+			}
+		}
+		p.route = sha256.Sum256(aetext.EncodeAESC(doc))
+	}
 	return p, nil
 }
 

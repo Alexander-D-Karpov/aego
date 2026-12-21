@@ -2,6 +2,7 @@ package sequence
 
 import (
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -106,6 +107,97 @@ func (p *Program) New(id Identity, generation uint64, facts Facts) (*Run, error)
 }
 
 func (r *Run) Snapshot() State { return r.state }
+
+// Bookmark stores stable marker and answer IDs. Ordinals only exist in the live run.
+type Bookmark struct {
+	Marker  string
+	Answers []SavedAnswer
+	Address [32]byte
+}
+
+type SavedAnswer struct{ Marker, Answer string }
+
+func (p *Program) address(s State, b Bookmark) [32]byte {
+	key := binary.LittleEndian.AppendUint64(nil, uint64(s.Cursor))
+	key = append(key, s.Revision[:]...)
+	key = append(key, p.route[:]...)
+	for _, part := range []string{string(s.Phase), s.Branch, b.Marker} {
+		key = append(key, part...)
+		key = append(key, 0)
+	}
+	for _, answer := range b.Answers {
+		key = append(key, answer.Marker...)
+		key = append(key, 0)
+		key = append(key, answer.Answer...)
+		key = append(key, 0)
+	}
+	return sha256.Sum256(key)
+}
+
+func (r *Run) Bookmark() Bookmark {
+	var b Bookmark
+	events, s := r.p.events(), r.state
+	if s.Next < len(events) {
+		b.Marker = events[s.Next].ID
+	}
+	if s.Answers != [MaxSubChoices]uint8{} {
+		for _, m := range events[:s.Next] {
+			if m.choiceSlot == 0 {
+				continue
+			}
+			if n := s.Answers[m.choiceSlot-1]; n != 0 {
+				b.Answers = append(b.Answers, SavedAnswer{m.ID, m.Choices[n-1]})
+			}
+		}
+	}
+	b.Address = r.p.address(s, b)
+	return b
+}
+
+// RebaseSaved uses marker identity within an unchanged operation order. Restore checks the resulting cursor.
+func (p *Program) RebaseSaved(s State, b Bookmark) (State, error) {
+	events := p.events()
+	if len(b.Answers) > MaxSubChoices || s.Cursor < 0 || s.Cursor > p.Duration() || p.address(s, b) != b.Address {
+		return State{}, ErrState
+	}
+	s.Next = len(events)
+	s.Answers = [MaxSubChoices]uint8{}
+	answers := b.Answers
+	for i, m := range events {
+		if m.ID == b.Marker {
+			s.Next = i
+			break
+		}
+		if m.choiceSlot != 0 && len(answers) > 0 && answers[0].Marker == m.ID {
+			n := slices.Index(m.Choices, answers[0].Answer)
+			if n < 0 {
+				return State{}, ErrState
+			}
+			s.Answers[m.choiceSlot-1] = uint8(n + 1)
+			answers = answers[1:]
+		}
+	}
+	if len(answers) > 0 || b.Marker != "" && s.Next == len(events) {
+		return State{}, ErrState
+	}
+	if s.Revision != p.revision {
+		lo, hi := media.Tick(0), p.Duration()
+		if s.Next > 0 {
+			lo = events[s.Next-1].At
+		}
+		if s.Next < len(events) {
+			hi = events[s.Next].At
+		}
+		switch s.Phase {
+		case Waiting, Failed, Choosing:
+			s.Cursor = hi
+		default:
+			s.Cursor = min(hi, max(lo, s.Cursor))
+		}
+		s.Revision = p.revision
+	}
+	return s, nil
+}
 
 func (p *Program) Restore(s State, generation uint64, facts Facts) (*Run, error) {
 	events := p.events()

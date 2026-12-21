@@ -124,7 +124,9 @@ func put(n *aetext.Node, key, val string) {
 	}
 }
 
-func (p *Program) Binary() []byte {
+func (p *Program) Binary() []byte { return aetext.EncodeAESC(p.document()) }
+
+func (p *Program) document() *aetext.Node {
 	s := &p.score
 	root := &aetext.Node{Head: "sequence", Attrs: []aetext.Field{{Name: "version", Value: aetext.Int(Version)}}}
 	root.SetField("duration", aetext.Int(int64(s.Duration)))
@@ -217,7 +219,7 @@ func (p *Program) Binary() []byte {
 			b.SetField("choices", aetext.List(choices...))
 		}
 	}
-	return aetext.EncodeAESC(root)
+	return root
 }
 
 type reader struct {

@@ -360,8 +360,36 @@ func TestSequenceNestedBindingUnload(t *testing.T) {
 	if loadMovie(s, save) == nil {
 		t.Fatal("changed child accepted")
 	}
+	swapped := strings.Replace(child, `choices=["yes","no"]`, `choices=["no","yes"]`, 1)
+	src.programs[b] = parse(swapped)
+	saved, err := aetext.Parse(aetext.Write(save), "nested.save")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, block := range saved.Blocks {
+		answer := block.Blocks[0]
+		option, _ := answer.Field("option")
+		if answer.Head != "answer" || answer.Label != "Play/Speech" || option.Str != "yes" {
+			t.Fatal(answer)
+		}
+	}
+	if err := loadMovie(s, saved); err != nil {
+		t.Fatal(err)
+	}
+	for i, h := range owners {
+		st, _ := s.SequenceState(h, runs[i])
+		if st.Answers[0] != 2 || st.Phase != sequence.Waiting {
+			t.Fatal("reordered choice", st)
+		}
+	}
+	roundtrip := saveMovie(t, s)
+	corrupt := roundtrip.Clone()
+	corrupt.Blocks[0].Blocks[0].SetField("option", aetext.String("no"))
+	if loadMovie(s, corrupt) == nil {
+		t.Fatal("silently rerouted choice")
+	}
 	src.programs[b] = parse(child)
-	if err := loadMovie(s, save); err != nil {
+	if err := loadMovie(s, roundtrip); err != nil {
 		t.Fatal(err)
 	}
 	s.stepSequences(1.0 / 60)
@@ -388,5 +416,109 @@ func TestSequenceNestedBindingUnload(t *testing.T) {
 	x := s.showing(owners[1], runs[1])
 	if !s.ControlSequence(owners[1], runs[1], x.token, "accept", "") {
 		t.Fatal("sibling lost its request")
+	}
+}
+
+func TestSequenceRetimedSave(t *testing.T) {
+	const original = `sequence version=1 {
+ duration=352800000 fps=60
+ marker id="decision" {at=0 kind="choice" target="ask" choices=["open","seal"]}
+ marker id="pay" {at=70560000 kind="add" value=5 group="reward" scope="attempt" target="coins" branch="open"}
+ marker id="count" {at=70560000 order=1 kind="add" value=1 group="reward" scope="attempt" target="rewardCount" branch="open"}
+ marker id="enter" {at=211680000 kind="request" target="yard" branch="open"}
+ }`
+	s, owner, f := fixtureFromSource(t, original)
+	id, err := s.PlaySequence(owner, ids.AssetID{Lo: 1}, "gate", "first", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.stepSequences(1.0 / 60)
+	if !s.ControlSequence(owner, id, s.showing(owner, id).token, "choose", "open") {
+		t.Fatal("choice")
+	}
+	s.stepSequences(1.25)
+	paid := saveMovie(t, s)
+	s.stepSequences(2)
+	before := s.showing(owner, id)
+	prompt, ok := before.run.Pending()
+	if !ok || prompt.ID != "enter" || f.paid != 1 {
+		t.Fatal(prompt, f.paid)
+	}
+	prev := before.token
+	waiting := saveMovie(t, s)
+	source := string(aetext.Write(waiting))
+	legacy := waiting.Clone()
+	legacy.Blocks[0].RemoveField("marker")
+	legacy.Blocks[0].RemoveField("address")
+	legacy.Blocks[0].SetField("next", aetext.Int(int64(before.run.Snapshot().Next)))
+	if err := (sequenceSection{}).Migrate(legacy, 1, 2); err != nil {
+		t.Fatal(err)
+	}
+	same, _, _ := fixtureFromSource(t, original)
+	if err := loadMovie(same, legacy); err != nil {
+		t.Fatal(err)
+	}
+	if err := (sequenceSection{}).Migrate(legacy, 3, 2); err == nil {
+		t.Fatal("future save")
+	}
+	revised := strings.NewReplacer("70560000", "141120000", "211680000", "282240000", `["open","seal"]`, `["seal","open"]`).Replace(original)
+	for _, bad := range []string{strings.Replace(revised, "value=5", "value=50", 1), strings.Replace(revised, "enter", "other", 1), strings.Replace(revised, "yard", "docks", 1), strings.Replace(revised, "seal", "closed", 1)} {
+		broken, _, _ := fixtureFromSource(t, bad)
+		digest := movieDigest(broken)
+		if err := loadMovie(broken, waiting); err == nil || movieDigest(broken) != digest {
+			t.Fatal("incompatible edit replaced director", bad)
+		}
+	}
+	for _, slot := range []*aetext.Node{paid, waiting} {
+		next, h, db := fixtureFromSource(t, revised)
+		if loadMovie(next, legacy) == nil {
+			t.Fatal("old indices used after revision change")
+		}
+		db.Node = *f.Node.Clone()
+		doc, err := aetext.Parse(aetext.Write(slot), "previous.save")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if doc.Blocks[0].RemoveField("next") || doc.Blocks[0].RemoveField("answers") {
+			t.Fatal("ordinal persisted")
+		}
+		if err := (sequenceSection{}).CheckResources(next.world, doc, nil); err != nil {
+			t.Fatal(err)
+		}
+		if err := loadMovie(next, doc); err != nil {
+			t.Fatal(err)
+		}
+		x := next.showing(h, id)
+		st := x.run.Snapshot()
+		if st.Branch != "open" || st.Revision == before.score.Revision() || st.Identity != before.run.Snapshot().Identity {
+			t.Fatal(st)
+		}
+		if slot == paid {
+			if st.Cursor != 141120000 || st.Phase != sequence.Playing {
+				t.Fatal(st)
+			}
+			next.stepSequences(2)
+		} else {
+			next.stepSequences(1.0 / 60)
+		}
+		after, ok := x.run.Pending()
+		if !ok || after.ID != prompt.ID || after.Ticket.Key != prompt.Ticket.Key || x.run.Snapshot().Cursor != 282240000 || x.token <= prev && slot == waiting {
+			t.Fatal(after, x.run.Snapshot())
+		}
+		if !next.ControlSequence(h, id, x.token, "accept", "") {
+			t.Fatal("resolve")
+		}
+		next.stepSequences(1)
+		coins, _ := db.Global("coins")
+		count, _ := db.Global("rewardCount")
+		if x.run.Snapshot().Phase != sequence.Completed || db.paid != 0 || coins.Int != 15 || count.Int != 1 {
+			t.Fatal(x.run.Snapshot(), db)
+		}
+		if err := loadMovie(next, saveMovie(t, next)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if string(aetext.Write(waiting)) != source {
+		t.Fatal("modified old save")
 	}
 }

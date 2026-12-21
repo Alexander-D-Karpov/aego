@@ -218,3 +218,67 @@ func TestNestedSignalsCrossSeveralLoopsPerTick(t *testing.T) {
 		}
 	}
 }
+
+func TestChildMarkerCrossesParentOnRetiming(t *testing.T) {
+	p, src, id := nestedRig(t)
+	root := p.score
+	root.Markers = []Marker{{ID: "parent", At: 8, Kind: "signal", Target: "beacon"}}
+	build := func(at media.Tick) *Program {
+		t.Helper()
+		child, err := Decode(src[id], "child")
+		if err != nil {
+			t.Fatal(err)
+		}
+		score := child.score
+		score.Markers[3].At = at
+		changed, err := Compile(score)
+		if err != nil {
+			t.Fatal(err)
+		}
+		before, err := Compile(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		link, err := before.Link(ids.AssetID{Lo: 11}, bank{id: changed.Binary()})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return link
+	}
+	db := fresh()
+	original := build(5)
+	r, err := original.New(Identity{"base", "work", "a", "1"}, 1, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = r.Skip(); err != nil {
+		t.Fatal(err)
+	}
+	question, _ := r.Pending()
+	if err = r.Choose(question.Ticket, "yes"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = r.Skip(); err != nil {
+		t.Fatal(err)
+	}
+	st, b := r.Snapshot(), r.Bookmark()
+	if b.Marker != "Intro/0/wait" || st.Cursor != 7 {
+		t.Fatal(st, b)
+	}
+	if _, err = build(8).RebaseSaved(st, b); err != ErrState {
+		t.Fatal("child request crossed its parent signal", err)
+	}
+	same := build(6)
+	state, err := same.RebaseSaved(st, b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := same.Restore(state, 2, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	waiting, ok := loaded.Pending()
+	if !ok || waiting.ID != b.Marker || loaded.Snapshot().Answers[0] != 1 {
+		t.Fatal(waiting)
+	}
+}

@@ -31,7 +31,7 @@ type animationTable struct {
 	bytes, work int
 }
 
-func (t *animationTable) expand(src Source, plan *playbackPlan, digest hash.Hash, path []subWindow, role, prefix string, c *Clip) error {
+func (t *animationTable) expand(src Source, plan *playbackPlan, digest, route hash.Hash, path []subWindow, role, prefix string, c *Clip) error {
 	if t.sources == nil {
 		t.sources = make(map[ids.AssetID]Animation)
 		t.bytes = MaxSource * 2
@@ -54,6 +54,7 @@ func (t *animationTable) expand(src Source, plan *playbackPlan, digest hash.Hash
 		t.bytes -= m.Bytes
 		t.sources[c.Asset] = m
 		digest.Write(m.Revision[:])
+		route.Write(m.Revision[:])
 	}
 	w := c.Window
 	out, phase, _ := w.boundary(w.End)

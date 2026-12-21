@@ -165,6 +165,8 @@ func (p *Program) Link(id ids.AssetID, src Source) (*Program, error) {
 	}
 	hash := sha256.New()
 	hash.Write(p.revision[:])
+	route := sha256.New()
+	route.Write(p.route[:])
 	roles := map[string]string{}
 	for _, r := range p.score.Roles {
 		roles[r.ID] = r.ID
@@ -190,6 +192,7 @@ func (p *Program) Link(id ids.AssetID, src Source) (*Program, error) {
 		}
 		if len(path) > 0 {
 			hash.Write(q.revision[:])
+			route.Write(q.route[:])
 		}
 		var slot uint8
 		for _, m := range q.score.Markers {
@@ -267,7 +270,7 @@ func (p *Program) Link(id ids.AssetID, src Source) (*Program, error) {
 				for j := range t.Clips {
 					c := &t.Clips[j]
 					if c.Events != "" {
-						if err := animations.expand(src, plan, hash, path, role, prefix, c); err != nil {
+						if err := animations.expand(src, plan, hash, route, path, role, prefix, c); err != nil {
 							return fmt.Errorf("sequence: animation %q: %w", c.ID, err)
 						}
 					}
@@ -358,5 +361,11 @@ func (p *Program) Link(id ids.AssetID, src Source) (*Program, error) {
 	result.unlinked = false
 	result.plan = plan
 	copy(result.revision[:], hash.Sum(nil))
+	// A child edit may move a marker outside its trim or across a parent operation.
+	for _, m := range plan.markers {
+		route.Write([]byte(m.ID))
+		route.Write([]byte{0, m.choiceSlot, m.branchSlot})
+	}
+	copy(result.route[:], route.Sum(nil))
 	return &result, nil
 }
