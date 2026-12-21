@@ -1,5 +1,6 @@
 // Exercise exported games exclusively through the canvas and runtime counters.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -235,7 +236,8 @@ async function relay(page, capture, fallback) {
     assert.ok(count(await capture("rejoin"),400,322,160,60,white)>35,"personal menu unavailable after rejoin");
 }
 
-async function lastSignal(page, canvas, capture) {
+async function lastSignal(page, canvas, capture, id) {
+    const film = process.env.AEGO_RECORD_STORY === "1";
     const bounds = await canvas.boundingBox();
     const scale = Math.min(bounds.width/704, bounds.height/396);
     const x = u => Math.round(bounds.x+bounds.width/2+(u-352)*scale);
@@ -341,11 +343,20 @@ async function lastSignal(page, canvas, capture) {
     await click(537,lower(357));
     const decision = await capture("decision");
     assert.ok(ink(decision,136,246,190,24)>50 && ink(decision,364,246,200,24)>50,"missing final decision after skipping intro");
+    if (film) {
+        await page.waitForFunction(()=>JSON.parse(aegoAudioStats()).running);
+        await page.locator("#record-panel").click();
+        await page.locator("#record-start").click();
+        await page.locator("#record-panel").click();
+        assert.ok(await page.evaluate(()=>aegoRecording.status().active && aegoRecording.status().audio));
+        assert.ok(await canvas.evaluate(c=>c===document.activeElement), "closing the recorder should return focus to Game View");
+        await advance(page,3);
+    }
     await click(222,258);
     // Wait against a single lockstep clock. Screenshots and network fetches also consume frames.
     const origin = await page.evaluate(() => aegoGame.frames());
     const at = async (ticks, label) => {
-        await page.waitForFunction(f => aegoGame.frames() >= f, origin + ticks - 10, { timeout: 30000 });
+        await page.waitForFunction(f => aegoGame.frames() >= f, origin + ticks - 10, { timeout: film ? 90000 : 30000 });
         return capture(label);
     };
     const releasing = await capture("opening");
@@ -369,6 +380,10 @@ async function lastSignal(page, canvas, capture) {
     const archiveOff = await at(292,"archive-off");
     assert.ok(sun(archiveOff)>80 && lamps(archiveOff)<lamps(archiveOn)*0.5,"recording did not show the blackout");
     assert.ok(ink(archiveOff,115,lower(295),470,29)>50,"missing station report");
+    if (film) {
+        const {recordedArchive}=await import("./recording.mjs");
+        return recordedArchive(page,id,results);
+    }
     if (partial) await page.context().setOffline(true);
     const room = image => count(image,x(480),y(lower(226)),Math.round(164*scale),Math.round(14*scale),
         (r,g,b)=>r<50 && g>66 && g<105 && b>86 && b<123);
@@ -414,12 +429,12 @@ async function lastSignal(page, canvas, capture) {
     assert.ok(board(paid).equals(board(final)) && ink(final,110,181,470,46)>150,"call back changed the reward or lost the final line");
 }
 
-async function checkExport(page, canvas, capture, before) {
+async function checkExport(page, canvas, capture, before, id) {
     const stats = () => page.evaluate(() => JSON.parse(aegoGame.stats()));
     const start = await stats();
     assert.ok(start.ticks > 0, "no simulation ticks");
     if (release) assert.ok(archive.length, "no prepared archive");
-    if (scenario === "last-signal") return lastSignal(page, canvas, capture);
+    if (scenario === "last-signal") return lastSignal(page, canvas, capture, id);
     if (multi) {
         if (release) assert.ok(archive.some(r => partial ? r.status === 206 : r.requestedRange), "no archive range request");
         await canvas.focus();
@@ -459,7 +474,7 @@ async function checkExport(page, canvas, capture, before) {
     }
 }
 
-async function run(browser, name, fallback) {
+async function run(browser, name, fallback, controls = false) {
     const id = name + (fallback ? "-canvas" : "-webgl");
     archive.length = 0;
     delivery = { bytes: 0 };
@@ -468,6 +483,17 @@ async function run(browser, name, fallback) {
     const page = await browser.newPage({ viewport: { width: 960, height: 540 }, hasTouch: true,
         deviceScaleFactor: fallback && scenario === "station" ? 1.25 : 1 });
     page.on("pageerror", e => errors.push(e.message));
+    if (controls || process.env.AEGO_RECORD_STORY === "1") {
+        await page.addInitScript(() => {
+            for (const operation of ["getUserMedia","getDisplayMedia"]) {
+                if (!navigator.mediaDevices?.[operation]) continue;
+                navigator.mediaDevices[operation] = () => {
+                    globalThis.externalCapture = operation;
+                    throw Error("Only game audio belongs in a recording");
+                };
+            }
+        });
+    }
     const capture = async label => {
         await advance(page);
         return PNG.sync.read(await page.screenshot({ scale:"css", path: path.join(results, id + "-" + label + ".png") }));
@@ -503,19 +529,22 @@ async function run(browser, name, fallback) {
         await page.getByRole("status").filter({hasText: "Canvas 2D"}).waitFor({state: "detached", timeout: 15000});
     }
     const before = await capture("before");
-    if (scenario === "last-signal" && process.env.AEGO_RECORDING_ONLY === "1") {
+    if (controls) {
         const {recording} = await import("./recording.mjs");
-        await recording(page,id,results);
+        const report = await recording(page,id,results);
         assert.deepEqual(errors,[]);
+        assert.equal(await page.evaluate(()=>globalThis.externalCapture),undefined);
         await page.close();
-        return;
+        return report;
     }
     if (scenario !== "station") {
-        await checkExport(page, canvas, capture, before);
+        const film = await checkExport(page, canvas, capture, before, id);
         assert.deepEqual(errors,[]);
-        console.log(JSON.stringify({scenario, release, id, ...info, archive, version:browser.version()}));
+        if (film) assert.equal(await page.evaluate(()=>globalThis.externalCapture),undefined);
+        const report = {scenario, release, id, ...info, archive, film, version:browser.version()};
+        console.log(JSON.stringify(report));
         await page.close();
-        return;
+        return report;
     }
     const ink = count(before,395,centerY(130),170,96,gold);
     assert.ok(ink > 120, "Arabic greeting missing");
@@ -634,7 +663,20 @@ try {
             await firefox.launch({firefoxUserPrefs:{"media.volume_scale":"0.0","webgl.force-enabled":true}}) :
             await chromium.launch({executablePath:process.env.CHROMIUM || "/usr/bin/chromium",args:["--mute-audio","--enable-unsafe-swiftshader","--use-angle=swiftshader"]});
         try {
-            for (const fallback of [false,true]) await run(browser,name,fallback);
+            for (const fallback of [false,true]) {
+                const films = scenario === "last-signal" && process.env.AEGO_RECORD_STORY === "1";
+                const only = scenario === "last-signal" && process.env.AEGO_RECORDING_ONLY === "1";
+                const controls = (only || films) && await run(browser,name,fallback,true);
+                if (only && !films) continue;
+                const report = await run(browser,name,fallback);
+                if (!films) continue;
+                const hash = file => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+                const id = report.id;
+                const files = Object.fromEntries([".png",".webm","-muted.webm","-silent.webm","-airlock.webm"]
+                    .map(suffix=>[id+suffix,hash(path.join(results,id+suffix))]));
+                const game = hash(path.join(root,"game.wasm"));
+                fs.writeFileSync(path.join(results,id+".json"),JSON.stringify({report,controls,files,game}));
+            }
         } finally { await browser.close(); }
     }
 } finally { server.close(); }

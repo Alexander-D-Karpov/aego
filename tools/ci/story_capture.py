@@ -223,3 +223,76 @@ def run_tabs(rows, revision, folder, game, source, save, load):
             proof = directory / (row["platform"]+".json")
             save(proof, dict(**revision, key=key(row), command_or_protocol=cmd, actual=actual, artifacts=files))
             row.update(status="PASS", actual=actual, command_or_protocol=cmd, evidence=[evidence(folder, proof), *files])
+
+
+FILMS = ROOT / "tools/websmoke/gameui.mjs"
+OUTPUTS = (".png", ".webm", "-muted.webm", "-silent.webm", "-airlock.webm")
+
+
+def film_id(row):
+    return row["platform"] + ("-webgl" if row["renderer"] == "webgl2" else "-canvas")
+
+
+def film_summary(row, raw, size, control_size):
+    data, controls = raw["report"], raw["controls"]
+    backend = "webgl2" if row["renderer"] == "webgl2" else "canvas"
+    require(data["release"] and data["scenario"] == "last-signal" and data["renderer"] == backend
+            and data["id"] == controls["recording"] == film_id(row) and data["version"], "wrong recording target")
+    require(controls["icons"] == 8 and controls["stats"]["ready"] and controls["stats"]["audio"]
+            and controls["stats"]["bytes"] == control_size > 0, "recorder controls")
+    audible, muted, silent = (controls[k] for k in ("details", "mutedMix", "videoOnly"))
+    require(all(v["frames"] >= 2 for v in (audible, muted, silent))
+            and audible["audio"] and audible["peak"] >= 30 and muted["audio"] and muted["peak"] <= 3
+            and "audio" not in silent and "audioSeconds" not in silent, "recording audio selection")
+    film = data["film"]
+    status, decoded = film["status"], film["decoded"]
+    require(status["ready"] and not status["active"] and not status["reason"] and status["audio"]
+            and status["bytes"] == size > 0 and (status["width"], status["height"]) == (1280, 720)
+            and status["missed"] >= 0 and decoded["peak"] >= 30 and decoded["audio"]
+            and abs(decoded["audioSeconds"]-status["seconds"]) < .5, "incomplete recorded sequence")
+    lit, dark = film["lit"], film["dark"]
+    require(0 <= lit["index"] < dark["index"] < decoded["frames"]
+            and all(pic["title"] >= 35 and pic["sun"] >= 155 for pic in (lit, dark))
+            and lit["windows"] >= 25 and 0 <= 2 * dark["windows"] < lit["windows"], "station picture or caption")
+    return dict(status="PASS", executed=True, renderer=row["renderer"], backend=backend,
+                browser_version=data["version"], versions=data["version"], profile=decoded["codec"]+" / "+decoded["audio"],
+                container="WebM", time_base="seconds", dimensions="1280x720", environment="Linux, headless browser, software GPU",
+                observed="Station lights went out under the caption. Game mix, mute and video-only tracks decoded.",
+                measurements=f"{decoded['frames']} decoded frames, {decoded['audioSeconds']} s PCM", film=film, controls=controls)
+
+
+def film_inputs(revision, source, cmd):
+    return dict(command=cmd, revision=revision, source=source, runner=digest(FILMS),
+                decoder=digest(FILMS.with_name("recording.mjs")))
+
+
+def verify_films(row, revision, source, folder, files, cmd, load):
+    require(len(files) == 2+len(OUTPUTS), "missing film evidence")
+    manifest, result, *media = [folder / f["path"] for f in files]
+    require(load(manifest) == film_inputs(revision, source, cmd), "wrong recorder or build")
+    raw = load(result)
+    wasm, = [v["sha256"] for v in source["files"] if v["path"] == "game.wasm"]
+    prefix = film_id(row)
+    require(raw["game"] == wasm and result == manifest.parent / (prefix+".json")
+            and media == [result.parent / (prefix+suffix) for suffix in OUTPUTS]
+            and raw["files"] == {p.name: item["sha256"] for p,item in zip(media, files[2:])}, "wrong game or download")
+    return film_summary(row, raw, media[-1].stat().st_size, media[1].stat().st_size)
+
+
+def run_films(rows, revision, folder, game, source, save, load):
+    directory = folder / f"films-{time.time_ns()}"
+    args = ["node", str(FILMS), str(game), str(directory), "last-signal"]
+    cmd = "AEGO_RECORD_STORY=1 " + shlex.join(args)
+    subprocess.run(args, cwd=ROOT, check=True, timeout=1200, env=os.environ | {"AEGO_RECORD_STORY": "1"})
+    manifest = directory / "manifest.json"
+    save(manifest, film_inputs(revision, source, cmd))
+    for row in rows:
+        if row["variant"] != "bus-and-hud":
+            continue
+        prefix = film_id(row)
+        files = [evidence(folder, manifest)]
+        files.extend(evidence(folder, directory / (prefix+suffix)) for suffix in (".json", *OUTPUTS))
+        actual = verify_films(row, revision, source, folder, files, cmd, load)
+        proof = directory / (prefix+"-proof.json")
+        save(proof, dict(**revision, key=key(row), command_or_protocol=cmd, actual=actual, artifacts=files))
+        row.update(status="PASS", actual=actual, command_or_protocol=cmd, evidence=[evidence(folder, proof), *files])

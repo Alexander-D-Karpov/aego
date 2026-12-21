@@ -186,7 +186,7 @@ class StoryValidation(unittest.TestCase):
                 stress.hidden_summary(row, raw, 3)
             obj[field] = old
 
-    def tabs(self, row, cmd):
+    def web_fixture(self):
         game = self.folder / "last-signal/web/release"
         if not game.exists():
             (game / "data").mkdir(parents=True)
@@ -194,7 +194,10 @@ class StoryValidation(unittest.TestCase):
                 (game / file).write_bytes(b"test")
             (game / "export.aetext").write_text('  module="signal"\n  profile="release"\n  target="web"\n  binary="game.wasm"\n')
             gate.save(game.parent/"source.json",dict(revision=self.revision,target="web",files=gate.exported_files(game,"web")))
-        source = gate.player_inputs(self.revision, game, "web")
+        return game, gate.player_inputs(self.revision, game, "web")
+
+    def tabs(self, row, cmd):
+        game, source = self.web_fixture()
         raw = self.tab_report(row)
         directory = self.folder / (row["platform"]+"-"+row["renderer"])
         directory.mkdir()
@@ -248,6 +251,44 @@ class StoryValidation(unittest.TestCase):
                 stress.validate_capture(data, *args)
             target[field] = old
 
+    def film_report(self, row):
+        name = stress.film_id(row)
+        status = dict(ready=True,active=False,audio=True,reason="",bytes=4,width=1280,height=720,missed=3,seconds=7)
+        mix = dict(frames=110,audio="opus",audioSeconds=7,peak=350,codec="vp8")
+        film = dict(status=status,decoded=mix,lit=dict(index=40,title=54,sun=380,windows=52),
+                    dark=dict(index=92,title=55,sun=376,windows=0))
+        return dict(controls=dict(recording=name,icons=8,stats=status,details=mix,
+                                  videoOnly=dict(frames=19),mutedMix=dict(mix,peak=0)),
+                    report=dict(id=name,film=film,renderer="canvas" if row["renderer"]=="canvas2d" else "webgl2",
+                                version="fixture",release=True,scenario="last-signal"))
+
+    def test_films_reject_bad_tracks_or_missing_station(self):
+        row = next(r for r in self.rows.values() if r["variant"] == "bus-and-hud")
+        for field, change in (("mutedMix",dict(peak=55)), ("videoOnly",dict(audio="opus")),
+                              ("lit",dict(windows=2)), ("dark",dict(windows=80)), ("dark",dict(title=0)),
+                              ("decoded",dict(audioSeconds=4)), ("decoded",dict(peak=0))):
+            raw = self.film_report(row)
+            location = raw["controls"] if field in raw["controls"] else raw["report"]["film"]
+            location[field].update(change)
+            with self.assertRaises(ValueError):
+                stress.film_summary(row, raw, 4, 4)
+
+    def films(self, row, cmd):
+        game, source = self.web_fixture()
+        name = stress.film_id(row)
+        directory = self.folder / ("films-"+name)
+        directory.mkdir()
+        raw = self.film_report(row)
+        outputs = [directory/(name+suffix) for suffix in stress.OUTPUTS]
+        for file in outputs:
+            file.write_bytes(b"film")
+        raw.update(files={f.name:gate.digest(f) for f in outputs}, game=gate.digest(game/"game.wasm"))
+        manifest, result = directory/"manifest.json", directory/(name+".json")
+        gate.save(manifest, stress.film_inputs(self.revision,source,cmd))
+        gate.save(result, raw)
+        files = [gate.evidence(self.folder,f) for f in (manifest,result,*outputs)]
+        return stress.film_summary(row,raw,4,4), files
+
     def protocol(self, row, **changes):
         name = gate.key(row)
         actual = dict(status="PASS", executed=True, observed="verified fixture",
@@ -268,6 +309,8 @@ class StoryValidation(unittest.TestCase):
             gate.save(payload, m)
         cmd = "synthetic fixture"
         files = [gate.evidence(self.folder, payload)]
+        if row["variant"] == "bus-and-hud":
+            actual, files = self.films(row,cmd)
         if row["variant"] == "resize-pause-resume":
             actual, files = self.tabs(row,cmd)
         if row["variant"] == "off-live-offline":

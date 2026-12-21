@@ -28,6 +28,7 @@
     panel.onclick = () => {
         controls.hidden = !controls.hidden;
         panel.setAttribute("aria-expanded", String(!controls.hidden));
+        if (controls.hidden) game.focus();
     };
     function message(text) {
         status.textContent = text;

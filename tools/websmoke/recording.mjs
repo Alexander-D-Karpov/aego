@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { PNG } from "pngjs";
 
-export function media(file, sound, muted = false, seconds) {
+export function media(file, sound, muted = false, seconds, inspect) {
     const probe = JSON.parse(execFileSync("ffprobe", ["-v","error","-count_frames","-show_streams","-of","json",file]));
     const v = probe.streams.find(s => s.codec_type === "video");
     const a = probe.streams.find(s => s.codec_type === "audio");
@@ -25,6 +25,7 @@ export function media(file, sound, muted = false, seconds) {
     for (const picture of [rgb.subarray(0,size),rgb.subarray(-size)]) {
         assert.ok(picture.reduce((n,value)=>n+(value>170),0)>160&&picture.some(v=>v<45),"empty first or last picture");
     }
+    if (inspect) for (let at=0; at<rgb.length; at+=size) inspect(rgb.subarray(at,at+size),at/size);
     let peak = 0, firstPeak = 0, lastPeak = 0, audioSeconds;
     if (a) {
         const pcm = execFileSync("ffmpeg",["-v","error","-nostdin","-i",file,"-map","0:a:0","-f","s16le","-"],{maxBuffer:16000000});
@@ -151,5 +152,38 @@ export async function recording(page, id, results) {
     assert.equal((await report()).active,false);
     assert.equal(await btn("download").getAttribute("href"),previous);
     await click("panel");
-    console.log(JSON.stringify({recording:id,stats,details,videoOnly,mutedMix,icons:shapes.length,visibility:"synthetic"}));
+    const summary = {recording:id,stats,details,videoOnly,mutedMix,icons:shapes.length,visibility:"synthetic"};
+    console.log(JSON.stringify(summary));
+    return summary;
+}
+
+export async function recordedArchive(page,id,results) {
+    await page.evaluate(()=>aegoRecording.stop());
+    await page.waitForFunction(()=>!aegoRecording.status().active,null,{timeout:15000});
+    const status=await page.evaluate(()=>aegoRecording.status());
+    assert.ok(status.ready && status.audio && !status.reason,JSON.stringify(status));
+    await page.locator("#record-panel").click();
+    const movie=path.join(results,id+"-airlock.webm");
+    const [file]=await Promise.all([page.waitForEvent("download"),page.locator("#record-download").click()]);
+    await file.saveAs(movie);
+    assert.equal(fs.statSync(movie).size,status.bytes);
+    const observations=[];
+    const decoded=media(movie,true,false,undefined,(image,index)=>{
+        function count(x0,y0,x1,y1,test) {
+            let hits=0;
+            for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++) {
+                const k=(y*320+x)*3;
+                if(test(image[k],image[k+1],image[k+2])) hits++;
+            }
+            return hits;
+        }
+        const sun=count(184,44,221,78,(r,g,b)=>r>193 && g>118 && r-b>36);
+        const windows=count(55,103,265,121,(r,g,b)=>r>120 && g>83 && r-b>35);
+        const title=count(80,137,240,144,(r,g,b)=>Math.min(r,g,b)>133);
+        if(sun>=155 && title>=35) observations.push({index,sun,windows,title});
+    });
+    const lit=observations.find(f=>f.windows>=25);
+    const dark=lit && observations.findLast(f=>f.index>lit.index && f.windows<lit.windows/2);
+    assert.ok(lit && dark,"missing powered station, caption or blackout in "+movie+" "+JSON.stringify(observations.slice(-10)));
+    return {status,decoded,lit,dark};
 }
