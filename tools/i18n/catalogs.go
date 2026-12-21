@@ -13,13 +13,33 @@ import (
 
 const engineDir = "engine/i18n/messages"
 const gameDir = "engine/i18n/game"
+const controlsDir = "engine/i18n/controls"
+
+// The component sandbox shares the Inspector, Game View and schema labels with the editor.
+func controlText(key string) bool {
+	area, suffix, _ := strings.Cut(key, ".")
+	switch area {
+	case "schema", "enum", "diag":
+		return true
+	case "editor":
+		panel, _, _ := strings.Cut(suffix, ".")
+		switch panel {
+		case "animedit", "assetops", "category", "clipboard", "command", "common", "context", "dataedit", "docsession", "docsview", "document", "gameui", "gameview", "history", "image", "inspector", "particles", "play", "prefabs", "presets", "scripteditor", "vectors", "widgets", "workspace":
+			return true
+		}
+	}
+	return false
+}
 
 // catalogDir is where a key lives: module keys i18n.<m>.* in modules/<m>/res/i18n, the rest in the engine.
 func catalogDir(key string) string {
 	if strings.HasPrefix(key, "setting.") || strings.HasPrefix(key, "settings.") || strings.HasPrefix(key, "editor.projectsettings.") {
 		return gameDir
 	}
-	for _, p := range []string{"schema.", "enum.", "diag.", "api.", "docs.", "cli.agent."} {
+	if controlText(key) {
+		return controlsDir
+	}
+	for _, p := range []string{"api.", "docs.", "cli.agent."} {
 		if strings.HasPrefix(key, p) {
 			return dataDir
 		}

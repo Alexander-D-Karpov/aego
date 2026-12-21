@@ -13,6 +13,10 @@ import (
 func TestCatalogGlyphs(t *testing.T) {
 	root := filepath.Join("..", "..")
 	cats, _ := filepath.Glob(filepath.Join(root, engineDir, "*.aetext"))
+	for _, dir := range []string{dataDir, controlsDir} {
+		extra, _ := filepath.Glob(filepath.Join(root, dir, "*.aetext"))
+		cats = append(cats, extra...)
+	}
 	mods, _ := filepath.Glob(filepath.Join(root, "modules", "*", "res", "i18n", "*.aetext"))
 	cats = append(cats, mods...)
 	game, _ := filepath.Glob(filepath.Join(root, gameDir, "*.aetext"))

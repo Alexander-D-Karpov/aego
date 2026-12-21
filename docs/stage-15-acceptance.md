@@ -79,3 +79,16 @@ AEGO_RECORDING_ONLY=1 node tools/websmoke/gameui.mjs "$export" "$evidence" last-
 **I06–I10.** Проверьте перегрузку, отмену и ошибку устройства. Экспортируйте шлюз с каждым ответом, затем без ответа. В последнем случае целевой файл должен остаться прежним. Откройте запись через FFprobe и FFmpeg. Сравните память, длительность, потери кадров и звука при 720p30 и без записи на одинаковом вводе. Запишите в отчёт аудиоустройство и графический бэкенд.
 
 **J04.** Оставьте в редакторе несохранённое изменение входящего звонка. Замените ответ условным. Передайте старую ревизию, затем отмените правку и повторите её одним действием. Сохраните и откройте снова. Сравните ревизии у агента, в CLI и MCP. Проверьте совпадение двух финалов шлюза и ожидаемую награду. До сохранения запросите кадр и фрагмент видео. Убедитесь, что правка осталась в открытом документе.
+
+## Browser inventory / Состав браузерной сборки
+
+The component viewer loads the game and control catalogs. The desktop editor also includes command, script and panel text. Run the checks below after adding shared controls. To reproduce the eight monospaced atlases, use JetBrainsMonoNerdFont-Regular.ttf (3.5.1-2, SHA-256 `1c680e8cde9fcf8b88a5605ce8d1fb94dd3fb15841f7ca7bf4c55664855e5611`). The shared character set uses the JetBrains Mono glyphs. See the [font license](../tools/gendocs/site/static/fonts/JetBrains-Mono-OFL.txt).
+
+Просмотрщик компонентов загружает тексты игровых настроек и общих элементов управления. Настольный редактор дополнительно загружает тексты команд, скриптов и панелей. После изменения общих виджетов выполните проверки ниже. Для воспроизведения восьми моноширинных атласов используйте указанный выше файл JetBrains Mono и сверьте контрольную сумму.
+
+```sh
+go test -count=1 -tags aego_nonative ./tools/i18n ./render/text
+go run -tags aego_nonative ./tools/i18n -strict check
+make playground-graph-check
+(cd tools/genfont && go run -mod=readonly . -mono "$MONO_FONT")
+```

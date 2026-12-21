@@ -37,6 +37,10 @@ type file struct {
 
 // Scan collects every i18n.Tr, TrN, T and Note call and command.Desc/Info literal; a key or text that is not a literal is an error.
 func Scan(root string) (map[string]*Key, []error) {
+	return scanSources(root, nil)
+}
+
+func scanSources(root string, sources map[string]bool) (map[string]*Key, []error) {
 	keys := map[string]*Key{}
 	var errs []error
 	fset := token.NewFileSet()
@@ -52,7 +56,7 @@ func Scan(root string) (map[string]*Key, []error) {
 			}
 			return nil
 		}
-		if !strings.HasSuffix(p, ".go") || strings.HasSuffix(p, "_test.go") {
+		if !strings.HasSuffix(p, ".go") || strings.HasSuffix(p, "_test.go") || sources != nil && !sources[p] {
 			return nil
 		}
 		f, err := parser.ParseFile(fset, p, nil, parser.SkipObjectResolution)
