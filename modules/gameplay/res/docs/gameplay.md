@@ -369,9 +369,11 @@ The editor builds ready gameplay nodes, draws hit areas and shows the state of c
 
 ## Required components
 
-**Add Component** adds what a component requires. Motion 2D on an empty node brings a Rigid Body 2D, and one Undo removes both. The list shows what comes along. `aego scene add-comp`, Paste and presets add it the same way. Adding Motion 2D to a node with a body makes the body kinematic.
+Select an empty node, click **Add Component** in the Inspector and type `follow`. The details beside **Camera Follow 2D** list **Virtual Camera 2D** under **Also adds**. Press Enter to add both. One Undo removes the pair.
 
-![Add Component on an empty node: the entry lists the Virtual Camera 2D that comes with Camera Follow 2D](shots/add-required.png)
+**Motion 2D** adds a **Rigid Body 2D** to an empty node. If the node already has a body, it becomes kinematic. The same dependency rules apply to `aego scene add-comp`, Paste and presets.
+
+![Add Component under the Inspector button lists Virtual Camera 2D alongside Camera Follow 2D](shots/add-required.png)
 
 ## Areas
 

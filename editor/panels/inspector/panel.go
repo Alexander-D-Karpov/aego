@@ -7,6 +7,7 @@ import (
 	"aego/engine/i18n"
 	wpresence "aego/ui/widgets/presence"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -92,6 +93,7 @@ type Panel struct {
 	agentNodes   []ids.NodeID
 	collapsed    map[core.ID]bool
 	scroll       float32
+	scrollAsset  ids.AssetID
 	content      float32
 	pick         string
 	nodes        []ids.NodeID
@@ -175,11 +177,21 @@ func (p *Panel) Scope() string {
 	return Scope
 }
 
+// Reset before laying out the first frame so popups anchor to the new target.
+func (p *Panel) scrollTarget(doc *document.SceneDocument, nodes []ids.NodeID, asset ids.AssetID) {
+	if p.doc != doc || p.scrollAsset != asset || !slices.Equal(p.nodes, nodes) {
+		p.scroll, p.content = 0, 0
+	}
+	p.doc, p.scrollAsset = doc, asset
+	if doc == nil {
+		p.nodes = p.nodes[:0]
+	}
+}
+
 func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	p.f = f
 	p.assetBoxes = p.assetBoxes[:0]
 	ui := f.UI
-	p.doc = nil
 	d := p.target()
 	p.settle(d)
 	p.hoverField, p.hoverType, p.rightUsed = fieldRef{}, 0, false
@@ -187,6 +199,7 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	p.info = nil
 	if p.d.Data != nil && !p.locked {
 		if id := p.d.Data.Inspected(); !id.IsZero() {
+			p.scrollTarget(nil, nil, id)
 			if p.d.AssetView == nil || !p.d.AssetView(id) {
 				p.drawData(r, id)
 			}
@@ -194,12 +207,11 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		}
 	}
 	if d == nil {
+		p.scrollTarget(nil, nil, ids.AssetID{})
 		widgets.LabelDim(ui, i18n.Tr("editor.inspector.no_scene_open", "No scene open"))
 		return
 	}
-	p.doc = d
 	s := d.Scene()
-	p.nodes = p.nodes[:0]
 	src := p.d.Selection.Selected()
 	if p.locked {
 		src = p.lockNodes
@@ -210,6 +222,8 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 			src, p.agentView, p.agentNodes = nodes, true, nodes
 		}
 	}
+	p.scrollTarget(d, src, ids.AssetID{})
+	p.nodes = p.nodes[:0]
 	for _, id := range src {
 		if h := s.Handle(id); !h.IsZero() && s.IsAlive(h) {
 			p.nodes = append(p.nodes, id)

@@ -3,8 +3,37 @@ package inspector
 import (
 	"testing"
 
+	"aego/core/ids"
+	"aego/editor/core/document"
 	"aego/schema"
 )
+
+func TestInspectorScrollFollowsItsTarget(t *testing.T) {
+	p := &Panel{}
+	d := &document.SceneDocument{}
+	node := ids.NewNodeID()
+	asset := ids.NewAssetID()
+	p.scrollTarget(d, []ids.NodeID{node}, ids.AssetID{})
+	p.nodes = append(p.nodes, node)
+	p.scroll, p.content = 144, 800
+	p.scrollTarget(d, []ids.NodeID{node}, ids.AssetID{})
+	if p.scroll != 144 || p.content != 800 {
+		t.Fatal("same selection lost its scroll position")
+	}
+	p.scrollTarget(nil, nil, asset)
+	if p.scroll != 0 || p.content != 0 || len(p.nodes) != 0 {
+		t.Fatal("audio clip inherited the previous node's scroll")
+	}
+	p.scroll, p.content = 200, 750
+	p.scrollTarget(nil, nil, asset)
+	if p.scroll != 200 || p.content != 750 {
+		t.Fatal("same clip lost its scroll position")
+	}
+	p.scrollTarget(d, []ids.NodeID{node}, ids.AssetID{})
+	if p.scroll != 0 || p.content != 0 {
+		t.Fatal("first component popup inherited the clip's scroll")
+	}
+}
 
 func TestSelectionFilterPreservesRemainingTypedRowsAndSchema(t *testing.T) {
 	types, _ := testTypes(t)

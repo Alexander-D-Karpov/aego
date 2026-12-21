@@ -26,7 +26,8 @@ func (p *Panel) NewAssetView() *Panel {
 
 // DrawAsset renders one explicit data/registered asset without changing global selection or inspecting the active Scene document.
 func (p *Panel) DrawAsset(f *services.Frame, r mathx.Rect, id ids.AssetID) {
-	p.f, p.doc = f, nil
+	p.f = f
+	p.scrollTarget(nil, nil, id)
 	p.assetBoxes = p.assetBoxes[:0]
 	if p.d.AssetView != nil && p.d.AssetView(id) {
 		return
