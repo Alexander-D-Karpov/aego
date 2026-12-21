@@ -48,7 +48,7 @@ The first reply sets `accepted` to true. The second leaves it false. Restart Pla
 
 Select the entry, choose its outgoing edge, pick **Line** and click **Insert**. Enter a translation key in **text** and press Enter. Switch to **Test route**, click **Start** and follow the transition to the choice. Answer the question, go back one step and choose the other reply. To test a command, select the success or failure edge. The preview keeps its own facts and never runs game commands.
 
-In **Edit**, hold Shift to select several nodes. Move them together and undo the drag in one step. Use **Move up** on a reply to change its position in the list. If you paste nodes into a different file, choose the destination of any outgoing edges that leave the copied branch. Include called entries in the selection. Check for repeated commands before saving.
+In **Edit**, hold Shift to select several nodes. Move them together and undo the drag in one step. Use **Move up** on a reply to change its position in the list. If you paste nodes into a different file, choose the destination of any outgoing edges that leave the copied branch. Include called entries and any nodes used in `visited` conditions. A node with the same ID in a different graph has its own visit history. Check for repeated commands before saving.
 
 Try **Conditional dialogue** in a new file. Set `station.power` in the test panel and start again. **Check** explores the reachable outcomes up to the displayed state limit. **Replay** retests the recorded decisions and initial values against the current document. Removing a chosen reply stops the replay at the changed step.
 

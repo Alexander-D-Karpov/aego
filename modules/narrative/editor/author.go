@@ -260,17 +260,28 @@ func (v *graphView) copySelection() clipboard {
 }
 
 // Only structural references follow a copied node. Text keys and command arguments retain shared identity.
-func remapTests(value *aetext.Value, names map[string]string) {
+func remapTests(value *aetext.Value, names map[string]string, crossDocument bool) error {
 	for i := range value.List {
-		remapTests(&value.List[i], names)
+		if err := remapTests(&value.List[i], names, crossDocument); err != nil {
+			return err
+		}
 	}
 	for i := range value.Obj {
 		f := &value.Obj[i]
-		if f.Name == "visited" && names[f.Value.Str] != "" {
-			f.Value = aetext.String(names[f.Value.Str])
+		switch f.Name {
+		case "visited":
+			if target, ok := names[f.Value.Str]; ok {
+				f.Value = aetext.String(target)
+			} else if crossDocument {
+				return fmt.Errorf("include visited node %q in the selection", f.Value.Str)
+			}
+		case "all", "any", "not":
+			if err := remapTests(&f.Value, names, crossDocument); err != nil {
+				return err
+			}
 		}
-		remapTests(&f.Value, names)
 	}
+	return nil
 }
 
 func (v *graphView) paste(clip clipboard, external string) (map[string]string, error) {
@@ -330,7 +341,13 @@ func (v *graphView) paste(clip clipboard, external string) (map[string]string, e
 			}
 			for _, b := range append([]*aetext.Node{n}, n.Blocks...) {
 				for i := range b.Fields {
-					remapTests(&b.Fields[i].Value, names)
+					field := &b.Fields[i]
+					switch field.Name {
+					case "enabled", "visible", "if":
+						if err := remapTests(&field.Value, names, clip.asset != v.doc.Asset); err != nil {
+							return err
+						}
+					}
 				}
 			}
 			doc.Blocks = append(doc.Blocks, n)
