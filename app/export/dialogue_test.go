@@ -2,11 +2,15 @@ package export
 
 import (
 	"fmt"
+	"image/color"
+	"slices"
 	"testing"
 
 	"aego/asset"
+	"aego/asset/importers/animclip"
 	dialogueimport "aego/asset/importers/dialogue"
 	"aego/asset/importers/scenefile"
+	"aego/asset/importers/texture"
 	"aego/asset/importers/uidoc"
 	"aego/asset/pipeline"
 	"aego/core/ids"
@@ -22,6 +26,13 @@ func TestDialogueReleaseDependencies(t *testing.T) {
 	}
 	write := func(path, src string) { t.Helper(); writeMaterialExportSource(t, p.Root, path, src) }
 	const script = "assets/relay.aedialogue"
+	const image = "assets/z-expression.png"
+	const clip = "assets/listen.aeanim"
+	frame, expression := ids.NewAssetID(), ids.NewAssetID()
+	write(image+".meta", fmt.Sprintf(`meta version=1 {id=%q importer="texture" importerVersion=6 settings {}}`, frame.String()))
+	write(clip+".meta", fmt.Sprintf(`meta version=1 {id=%q importer="animclip" importerVersion=1 settings {}}`, expression.String()))
+	materialDependencyPNG(t, p, image, color.NRGBA{R: 180, A: 255})
+	write(clip, fmt.Sprintf(`anim version=1 length=1 {frames "" fps=1 {sprites=[asset(%q)]}}`, frame.String()))
 	const screen = "assets/answers.aeui"
 	const scene = "scenes/main.aescene"
 	root, graph := ids.NewAssetID(), ids.NewAssetID()
@@ -38,14 +49,17 @@ func TestDialogueReleaseDependencies(t *testing.T) {
    component "gameui.UIRoot" version=1 {document=asset(%q)}
   }
  }`, root.String()))
-	const src = `dialogue version=1 {
+	src := `dialogue version=1 {
+ speakers=[{id="mira" name="radio.operator" position="left" portraits=[
+   {emotion="neutral" sprite=asset("` + frame.String() + `") clip=asset("` + expression.String() + `")}
+ ]}]
  screen=asset(%q)
  entry id="root" {name="radio" next={id="link" to="done"}}
  end id="done" {result="connected"}
  }`
 	write(script, fmt.Sprintf(src, root.String()))
 	registry := pipeline.NewImporterRegistry()
-	for _, imp := range []pipeline.Importer{dialogueimport.Importer{}, uidoc.Importer{}, scenefile.NewScene()} {
+	for _, imp := range []pipeline.Importer{dialogueimport.Importer{}, uidoc.Importer{}, scenefile.NewScene(), animclip.New(), texture.New()} {
 		if err = registry.Register(imp); err != nil {
 			t.Fatal(err)
 		}
@@ -77,7 +91,7 @@ func TestDialogueReleaseDependencies(t *testing.T) {
 	old := importCurrent()
 	check(old, false)
 	e, ok := old.idx.Lookup(graph)
-	if !ok || e.Kind != asset.ArtDialogue || len(e.Deps) != 1 || e.Deps[0] != root {
+	if !ok || e.Kind != asset.ArtDialogue || len(e.Deps) != 3 || !slices.Contains(e.Deps, root) || !slices.Contains(e.Deps, expression) || !slices.Contains(e.Deps, frame) {
 		t.Fatal("missing graph dependency", e)
 	}
 	blob, ok := (&resolver{s: old}).Dialogue(graph)
@@ -88,6 +102,10 @@ func TestDialogueReleaseDependencies(t *testing.T) {
 	if err != nil || g.Screen() != root {
 		t.Fatal(err)
 	}
+	materialDependencyPNG(t, p, image, color.NRGBA{G: 90, A: 255})
+	check(old, true)
+	old = importCurrent()
+	check(old, false)
 	write(script, "broken")
 	check(old, true)
 	write(script, fmt.Sprintf(src, root.String()))

@@ -30,6 +30,10 @@ func (*Importer) Version() int                { return Version }
 func (*Importer) Extensions() []string        { return []string{Extension} }
 func (*Importer) Defaults() pipeline.Settings { return pipeline.Settings{} }
 
+// Clips store sprite IDs. A later texture import cannot change the compiled animation.
+func (*Importer) SourceDependencies() bool                          { return true }
+func (*Importer) CacheSalt(*pipeline.ImportContext) ([]byte, error) { return nil, nil }
+
 func fail(ctx *pipeline.ImportContext, code, msg string) error {
 	return errs.New(errs.AssetImportFailed, code+": "+msg, log.F("path", ctx.Path))
 }
