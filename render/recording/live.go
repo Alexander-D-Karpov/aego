@@ -32,6 +32,8 @@ type AudioFeed interface {
 
 type Status struct {
 	LastEncode                            time.Duration
+	TotalEncode, MaxEncode                time.Duration
+	TotalReadback, MaxReadback            time.Duration
 	Duration                              time.Duration
 	Frames, Dropped, SilentSamples, Bytes int64
 	Queued, Peak                          int
@@ -43,6 +45,7 @@ type picture struct {
 	image   *image.RGBA
 	encoded matroska.EncodedPicture
 	ready   chan error
+	elapsed time.Duration
 }
 
 type packet struct {
@@ -54,25 +57,27 @@ type packet struct {
 
 // Live accepts commands from the render thread. Only Cancel and Done may be used from other threads.
 type Live struct {
-	ctx                       context.Context
-	cancel                    context.CancelFunc
-	plan                      capture.Plan
-	input                     AudioFeed
-	now, timePaused, started  time.Duration
-	paused, closing           bool
-	count, peak               int
-	lastPTS                   int64
-	next                      int64
-	missing, skipped          int64
-	queue                     chan packet
-	pictures                  chan *picture
-	jobs                      chan *picture
-	buffers                   chan []int16
-	scratch                   []float32
-	samples, wall             int64
-	finished                  chan struct{}
-	written, size, lastEncode atomic.Int64
-	final                     error
+	ctx                        context.Context
+	cancel                     context.CancelFunc
+	plan                       capture.Plan
+	input                      AudioFeed
+	now, timePaused, started   time.Duration
+	paused, closing            bool
+	count, peak                int
+	lastPTS                    int64
+	next                       int64
+	missing, skipped           int64
+	queue                      chan packet
+	pictures                   chan *picture
+	jobs                       chan *picture
+	buffers                    chan []int16
+	scratch                    []float32
+	samples, wall              int64
+	finished                   chan struct{}
+	written, size, lastEncode  atomic.Int64
+	totalEncode, maxEncode     atomic.Int64
+	totalReadback, maxReadback time.Duration
+	final                      error
 }
 
 type destination func(context.Context, func(io.WriteSeeker) error) error
@@ -127,7 +132,7 @@ func start(ctx context.Context, dst destination, cfg capture.Config, feed AudioF
 					case p := <-r.jobs:
 						started := time.Now()
 						err := p.encoded.Encode(p.image)
-						r.lastEncode.Store(int64(time.Since(started)))
+						p.elapsed = time.Since(started)
 						p.ready <- err
 					}
 				}
@@ -151,7 +156,7 @@ func (r *Live) duration() time.Duration {
 }
 
 func (r *Live) Status() Status {
-	st := Status{LastEncode: time.Duration(r.lastEncode.Load()), Duration: r.duration(), Paused: r.paused, Stopping: r.closing, Frames: r.written.Load(), Bytes: r.size.Load(), Queued: len(r.queue), Peak: r.peak, Dropped: r.skipped, SilentSamples: r.missing}
+	st := Status{Duration: r.duration(), Paused: r.paused, Stopping: r.closing, Frames: r.written.Load(), Bytes: r.size.Load(), Queued: len(r.queue), Peak: r.peak, Dropped: r.skipped, SilentSamples: r.missing}
 	select {
 	case <-r.finished:
 		st.Done = true
@@ -160,6 +165,9 @@ func (r *Live) Status() Status {
 		st.Frames = r.written.Load()
 	default:
 	}
+	st.TotalReadback, st.MaxReadback = r.totalReadback, r.maxReadback
+	st.LastEncode = time.Duration(r.lastEncode.Load())
+	st.TotalEncode, st.MaxEncode = time.Duration(r.totalEncode.Load()), time.Duration(r.maxEncode.Load())
 	return st
 }
 
@@ -260,11 +268,15 @@ func (r *Live) Capture(now time.Duration, draw func(*image.RGBA) error) error {
 	r.next = r.frameTime(k + 1)
 	select {
 	case picture := <-r.pictures:
+		started := time.Now()
 		if err := draw(picture.image); err != nil {
 			r.pictures <- picture
 			r.Cancel()
 			return err
 		}
+		elapsed := time.Since(started)
+		r.totalReadback += elapsed
+		r.maxReadback = max(r.maxReadback, elapsed)
 		pts := r.frameTime(k)
 		if r.lastPTS < 0 {
 			pts = 0
@@ -394,6 +406,10 @@ func (r *Live) encode(dst io.WriteSeeker) error {
 						return err
 					}
 				}
+				elapsed := int64(b.img.elapsed)
+				r.lastEncode.Store(elapsed)
+				r.totalEncode.Add(elapsed)
+				r.maxEncode.Store(max(r.maxEncode.Load(), elapsed))
 				err = w.WritePicture(b.pts, &b.img.encoded)
 				r.pictures <- b.img
 				if err != nil {

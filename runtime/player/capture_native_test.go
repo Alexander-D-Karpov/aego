@@ -10,6 +10,17 @@ import (
 	"aego/runtime/bundle"
 )
 
+func TestCaptureDisabled(t *testing.T) {
+	d := driver{p: &Player{}}
+	if n := testing.AllocsPerRun(1000, d.FrameFinished); n != 0 {
+		t.Fatalf("disabled capture allocated %g times per frame", n)
+	}
+	c := &d.p.capture
+	if c.buffer != nil || c.live != nil || c.still != nil || c.request != nil {
+		t.Fatal("disabled capture retained frame resources")
+	}
+}
+
 func TestCaptureRequiresOptInAndNewPath(t *testing.T) {
 	p := &Player{Data: &bundle.Data{}}
 	o := CaptureOptions{Path: "test.mkv"}

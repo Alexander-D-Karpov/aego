@@ -21,9 +21,11 @@ import (
 	"aego/format/matroska"
 	"aego/modules/audio"
 	"aego/modules/gameui"
+	"aego/modules/render2d"
 	"aego/platform/input"
 	"aego/platform/sdl"
 	"aego/project"
+	"aego/scene"
 )
 
 func TestGameRecordingNative(t *testing.T) {
@@ -166,6 +168,64 @@ func TestGameRecordingNative(t *testing.T) {
 	toggle("+ " + i18n.Tr("editor.record.captions", "Captions"))
 	if !bytes.Equal(world, shot("game-bare", 4)) {
 		t.Fatal("caption leaked into the world pass")
+	}
+	// Compare both camera selections against their exact area in the combined PNG.
+	sc := pc.Scene()
+	main, ok := scene.Get[render2d.Camera2D](sc, sc.Find(sc.Root(), "Camera"))
+	if !ok {
+		t.Fatal("missing main camera")
+	}
+	other, ok := scene.Get[render2d.Camera2D](sc, sc.Find(sc.Root(), "Airlock"))
+	if !ok {
+		t.Fatal("missing second camera")
+	}
+	before, after := *main, *other
+	main.Viewport = mathx.Rect{W: 1, H: .4}
+	other.Viewport = mathx.Rect{Y: .4, W: 1, H: .6}
+	other.Active = true
+	other.Order = main.Order + 1
+	for range 3 {
+		step()
+	}
+	all, err := png.Decode(bytes.NewReader(shot("game-split", 5)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	views := pc.Views()
+	if len(views) != 2 {
+		t.Fatalf("expected two outputs: %+v", views)
+	}
+	choice := i18n.Tr("editor.record.whole", "All views")
+	var covered int
+	for i, v := range views {
+		rect := v.Viewport
+		bounds := image.Rect(int(rect.X+.5), int(rect.Y+.5), int(rect.X+rect.W+.5), int(rect.Y+rect.H+.5))
+		if !bounds.In(all.Bounds()) || bounds.Empty() || bounds == all.Bounds() {
+			t.Fatal(bounds, all.Bounds())
+		}
+		covered += bounds.Dx() * bounds.Dy()
+		toggle(choice)
+		choice = i18n.Note("editor.record.view", "View {n}", i18n.Str("n", []string{"1", "2"}[i]))
+		button(1)
+		single, err := png.Decode(bytes.NewReader(latest("png", 6+i)))
+		if err != nil || single.Bounds().Size() != bounds.Size() {
+			t.Fatal("crop dimensions", i, bounds, err)
+		}
+		for y := range bounds.Dy() {
+			for x := range bounds.Dx() {
+				if single.At(x, y) != all.At(bounds.Min.X+x, bounds.Min.Y+y) {
+					t.Fatalf("camera %d mismatched pixel %d,%d in %v: %v != %v", i, x, y, bounds, single.At(x, y), all.At(bounds.Min.X+x, bounds.Min.Y+y))
+				}
+			}
+		}
+	}
+	if covered != all.Bounds().Dx()*all.Bounds().Dy() {
+		t.Fatal("output seam", covered, all.Bounds())
+	}
+	toggle(choice)
+	*main, *other = before, after
+	for range 3 {
+		step()
 	}
 	button(2)
 	pc.SetCapture(true, mathx.V2(panel.X, panel.Y), mathx.V2(panel.W, panel.H))

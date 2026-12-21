@@ -123,6 +123,23 @@ func (w blockedWriter) Write(p []byte) (int, error) {
 	<-w.resume
 	return w.Buffer.Write(p)
 }
+
+type pulseCounter struct{}
+
+func counterImage(img *image.RGBA, frame int) {
+	for i := 0; i < len(img.Pix); i += 4 {
+		value := byte(32 + frame)
+		img.Pix[i], img.Pix[i+1], img.Pix[i+2], img.Pix[i+3] = value, value, value, 255
+	}
+}
+func (pulseCounter) Render(_ context.Context, row capture.Frame, img *image.RGBA, pcm []int16) error {
+	counterImage(img, row.Index)
+	if row.FirstSample%48000 == 0 {
+		pcm[0], pcm[1] = 8192, -16384
+	}
+	return nil
+}
+
 func TestPressurePreservesEnd(t *testing.T) {
 	w := blockedWriter{matroska.NewBuffer(4 << 20), make(chan struct{})}
 	a := &tone{}
@@ -135,7 +152,7 @@ func TestPressurePreservesEnd(t *testing.T) {
 	defer r.Cancel()
 	reads := 0
 	for i := range 241 {
-		err = r.Capture(time.Second*time.Duration(i)/60, func(*image.RGBA) error { reads++; return nil })
+		err = r.Capture(time.Second*time.Duration(i)/60, func(img *image.RGBA) error { reads++; counterImage(img, i/2); return nil })
 		if i == 240 && errors.Is(err, ErrStopped) {
 			break
 		}
@@ -151,6 +168,52 @@ func TestPressurePreservesEnd(t *testing.T) {
 	m := checkMovie(t, w.Buffer)
 	if m.Duration() != 4*matroska.Second || m.Samples() != 192000 || m.Frames() != frameBuffers {
 		t.Fatal(m.Duration(), m.Samples(), m.Frames())
+	}
+	if st.TotalEncode < st.MaxEncode || st.MaxEncode <= 0 || st.TotalReadback < st.MaxReadback || st.MaxReadback <= 0 {
+		t.Fatal("missing timings", st)
+	}
+	plan, err := capture.NewPlan(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dst := matroska.NewBuffer(4 << 20)
+	if err = plan.Encode(t.Context(), dst, pulseCounter{}, nil); err != nil {
+		t.Fatal(err)
+	}
+	offline := checkMovie(t, dst)
+	if offline.Frames() != 120 || offline.Duration() != m.Duration() || offline.Samples() != m.Samples() {
+		t.Fatal("offline gaps", offline.Frames(), offline.Duration(), offline.Samples())
+	}
+	for i := range offline.Frames() {
+		row, err := plan.Frame(i)
+		if err != nil || offline.PTS(i) != row.PTS {
+			t.Fatal(i, row, err)
+		}
+		img, err := offline.Decode(i)
+		if err != nil {
+			t.Fatal(err)
+		}
+		red, _, _, _ := img.At(5, 5).RGBA()
+		if n := int(red>>8) - 32 - i; n < -1 || n > 1 {
+			t.Fatal("wrong offline image", i, red>>8)
+		}
+		if i < m.Frames() {
+			live, err := m.Decode(i)
+			if err != nil || m.PTS(i) != row.PTS || live.At(5, 5) != img.At(5, 5) {
+				t.Fatal("live/offline mismatch", i, err)
+			}
+		}
+		var samples [3200]int16
+		if n, err := offline.ReadPCM(samples[:], row.FirstSample); err != nil || n != 1600 {
+			t.Fatal("missing PCM", n, err)
+		}
+		var want [3200]int16
+		if i%30 == 0 {
+			want[0], want[1] = 8192, -16384
+		}
+		if samples != want {
+			t.Fatal("wrong pulse", i)
+		}
 	}
 }
 func TestLifecycle(t *testing.T) {
