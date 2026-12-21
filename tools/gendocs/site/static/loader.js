@@ -112,6 +112,11 @@
         try {
             let running;
             const exit = Promise.resolve(go.run(module.instance))
+                .finally(() => {
+                    // Clear only this instance's pending wasm_exec.js wakeups.
+                    go._scheduledTimeouts?.forEach(timer => clearTimeout(timer));
+                    go._scheduledTimeouts?.clear();
+                })
                 .then(() => { throw new Error(file + ": runtime exited"); })
                 .catch(error => {
                     if (running) onExit(running, error);

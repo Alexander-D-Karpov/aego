@@ -7,6 +7,7 @@ const source = await readFile(new URL("../gendocs/site/static/loader.js", import
 
 test("Try retries an early runtime exit and falls back from streaming compilation", async () => {
     let starts = 0, byteCompiles = 0;
+    const pending = new Map();
     const host = {
         URL, Response, setTimeout, clearTimeout,
         location: { href: "https://example.test/docs/" },
@@ -23,7 +24,11 @@ test("Try retries an early runtime exit and falls back from streaming compilatio
         },
         Go: class {
             run() {
-                if (++starts === 1) return Promise.resolve();
+                if (++starts === 1) {
+                    this._scheduledTimeouts = pending;
+                    pending.set(1, setTimeout(() => assert.fail("resumed exited Try"), 30));
+                    return Promise.resolve();
+                }
                 host.docs = { call() {} };
                 host.ready();
                 return new Promise(() => {});
@@ -33,6 +38,7 @@ test("Try retries an early runtime exit and falls back from streaming compilatio
     vm.runInNewContext(source, host);
     const boot = () => host.aegoRuntime("try", "docs.wasm", "ready", "docs");
     await assert.rejects(boot(), /runtime exited/);
+    assert.equal(pending.size, 0);
     assert.equal(host.ready, undefined);
     assert.equal(await boot(), host.docs);
     assert.equal(await boot(), host.docs);

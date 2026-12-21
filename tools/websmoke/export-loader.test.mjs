@@ -32,7 +32,7 @@ function launch({ listing = index, responses = {}, run = () => {} } = {}) {
             return new Response(new Uint8Array({ "game.wasm": 3, "data/manifest": 1, "data/world.aepak": 2 }[path]));
         },
         WebAssembly: { instantiate: async () => ({ instance: {} }) },
-        Go: class { async run() { await run(context); finish("running"); } },
+        Go: class { async run() { await run(context, this); finish("running"); } },
     });
     vm.runInContext(loader, context);
     return { calls, finished, context };
@@ -71,6 +71,17 @@ test("rejects invalid sizes before requesting any payload", async () => {
 test("shows Go runtime rejection in the startup UI", async () => {
     const { finished } = launch({ run() { throw new Error("runtime rejected"); } });
     assert.equal(await finished, "runtime rejected");
+});
+
+test("disarms pending Go timers after a rejected start", async () => {
+    const pending = new Map();
+    const { finished } = launch({ run(_, go) {
+        go._scheduledTimeouts = pending;
+        pending.set(1, setTimeout(() => assert.fail("resumed exited game"), 30));
+        throw new Error("startup failed");
+    } });
+    assert.equal(await finished, "startup failed");
+    assert.equal(pending.size, 0);
 });
 
 const archive = { path: "ab".repeat(32) + ".aepak", size: 12, range: true };

@@ -270,7 +270,13 @@
         bar.classList.add("indeterminate");
         const go = new Go();
         const { instance } = await WebAssembly.instantiate(bytes, go.importObject);
-        await go.run(instance);
+        try {
+            await go.run(instance);
+        } finally {
+            // wasm_exec.js may leave a wakeup queued after Go exits.
+            go._scheduledTimeouts?.forEach(timer => clearTimeout(timer));
+            go._scheduledTimeouts?.clear();
+        }
         if (errorBox.hidden && !loader.classList.contains("done")) fail("the game exited during start-up");
     }
 
