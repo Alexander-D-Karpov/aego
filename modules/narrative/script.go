@@ -7,6 +7,21 @@ import (
 )
 
 func installScript(m *bind.Module) {
+	bind.Handle(m, "Completion", true, func(id uint64) completion { return completion(id) }, func(c completion) uint64 { return uint64(c) }, bind.Doc("Completion is a wait for one conversation. A completed or absent run resumes on the next frame."))
+	bind.Func1(m.Registry().HandleMethods(ScriptModule+".Completion"), "Done", func(c *bind.Ctx, key completion) bool {
+		s := Of(c.World)
+		return s == nil || !s.awaiting(uint64(key))
+	}, bind.Doc("Done reports whether the conversation ended or its owner was removed."))
+	bind.Func1(m, "Wait", func(c *bind.Ctx, id int64) completion {
+		s := Of(c.World)
+		if x := s.lookup(c.Node, id); x != nil && !x.run.Done() {
+			if x.completion == 0 {
+				x.completion = uint64(x.token)
+			}
+			return completion(x.completion)
+		}
+		return 0
+	}, bind.Params("run"), bind.Doc("Wait returns a handle for yield. It completes on any ending, failure, cancellation or removal. Read Phase and Result after resuming."))
 	bind.Func3(m, "Start", func(c *bind.Ctx, graph asset.Ref[asset.Dialogue], entry string, player int64) int64 {
 		if player < 0 || player >= 4 {
 			c.Fail("dialogue: expected player 0 to 3")
@@ -129,21 +144,15 @@ func installScript(m *bind.Module) {
 		return s.respond(s.lookup(c.Node, id), token, player, "signal", event, false)
 	}, bind.Params("run", "token", "player", "event"), bind.Doc("Signal completes a pending wait once if the owner, player, token and event match."))
 	bind.Func4(m, "Choose", func(c *bind.Ctx, id, token, player int64, option string) bool {
-		s := Of(c.World)
-		return s.respond(s.lookup(c.Node, id), token, player, "choose", option, false)
+		return Of(c.World).Choose(c.Node, id, token, player, option)
 	}, bind.Params("run", "token", "player", "option"), bind.Doc("Choose accepts an offered ID once from its owner and player. An outdated choice returns false."))
 	bind.Func3(m, "Advance", func(c *bind.Ctx, id, token, player int64) bool {
-		s := Of(c.World)
-		return s.respond(s.lookup(c.Node, id), token, player, "advance", "", false)
+		return Of(c.World).Advance(c.Node, id, token, player)
 	}, bind.Params("run", "token", "player"), bind.Doc("Advance confirms the current line once for the player who owns it."))
 	bind.Func2(m, "Cancel", func(c *bind.Ctx, id, token int64) bool {
-		s := Of(c.World)
-		x := s.lookup(c.Node, id)
-		return x != nil && s.respond(x, token, int64(x.run.Ticket().Player), "cancel", "", false)
+		return Of(c.World).Cancel(c.Node, id, token)
 	}, bind.Params("run", "token"), bind.Doc("Cancel closes a live conversation without resolving a pending command."))
 	bind.Func3(m, "Resolve", func(c *bind.Ctx, id, token int64, success bool) bool {
-		s := Of(c.World)
-		x := s.lookup(c.Node, id)
-		return x != nil && s.respond(x, token, int64(x.run.Ticket().Player), "resolve", "", success)
+		return Of(c.World).Resolve(c.Node, id, token, success)
 	}, bind.Params("run", "token", "success"), bind.Doc("Resolve acknowledges one OnDialogueCommand. Failure follows the error port."))
 }

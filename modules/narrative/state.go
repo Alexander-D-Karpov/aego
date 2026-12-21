@@ -25,6 +25,7 @@ func (saveSection) Migrate(_ *aetext.Node, from, to int) error {
 }
 func (saveSection) LoadAbsent(w *engine.World) {
 	if s := Of(w); s != nil {
+		s.completeAll()
 		s.silence()
 		s.sessions = [4]session{}
 		s.runs = 0
@@ -252,6 +253,7 @@ func (sec saveSection) Load(w *engine.World, in *save.Reader) error {
 	if err != nil {
 		return err
 	}
+	s.completeAll()
 	s.sessions = next
 	s.restored()
 	s.runs = in.Int("runs", 0)
@@ -326,6 +328,10 @@ func (s *Service) Hash(h *rewind.Hasher) {
 		rev := x.graph.Revision()
 		h.Bytes(rev[:])
 		h.I64(x.token)
+		h.U64(x.completion)
+		if x.run.Phase() == dialogue.Command && !x.notify {
+			h.U64(x.dispatchedBy)
+		}
 		h.I64(x.lineTicks)
 		h.Bool(x.notify)
 		st := x.run.Snapshot()

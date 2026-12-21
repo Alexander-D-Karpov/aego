@@ -70,6 +70,14 @@ A running conversation keeps the graph it started with. Save an edit and start a
 
 An action node calls OnDialogueCommand with the run, token, command and argument. Call Resolve once with true for success or false to follow the failure branch. Cancel closes a conversation without completing a pending command.
 
+A command is tied to the script generation that received it. If its handler disappears or the scripts reload during the request, the action follows the failure edge. Replies from the previous generation are ignored.
+
+In a coroutine, use `yield dialogue.Wait(run)`. This waits through choices, transfers and voice changes. When it resumes, check `dialogue.Phase(run)` before reading `dialogue.Result(run)`. A cancelled or failed conversation has no successful result. A handle obtained after completion resumes on the next frame. Save the run ID and reacquire the wait after loading.
+
+For a Go extension, call `sdk.NarrativeOf(ctx).Begin(owner, graph, "start", 0, sdk.DialogueBool("powered", true))` with a `sdk.DialogueRef`. Read `Prompt` and keep its token. Use `Advance`, `Choose`, `Deliver`, `Transfer`, `Resolve` or `Cancel` for that prompt. Parameter constructors are DialogueBool, DialogueInt, DialogueFloat and DialogueText. In a native script binding, get the service with `sdk.ScriptNarrative(ctx)`.
+
+Run `go test ./tests/integration -run TestDialogueProjectSDK` in the engine checkout. The example in `examples/story-relay` supplies a power check, simulates both switch outcomes with `sdk.PreviewDialogue` and turns a scene node in Play. Include the project module in your build to use its bindings. The stock Last Signal project uses only built-in modules.
+
 Use [game saves](ref:aego/save) to resume a conversation. Mark the run ID with `@persist`. The loaded prompt gets a fresh token. Changing a command or a destination can prevent an older save from loading.
 
 ## Call a drone in a streamed district

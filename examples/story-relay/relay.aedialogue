@@ -1,0 +1,10 @@
+dialogue version=1 {
+ variables=[{name="powered" type="bool" scope="parameter" default=false}]
+ entry id="call" {name="start" next={id="begin" to="power"}}
+ branch id="power" {if={var="powered" op="eq" value=true}
+  next={id="offer" to="request"} otherwise={id="low" to="off"}}
+ action id="request" {command="relay" argument="north"
+  next={id="yes" to="ok"} failed={id="no" to="off"}}
+ end id="ok" {result="opened"}
+ end id="off" {result="offline"}
+}

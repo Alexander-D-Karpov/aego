@@ -1,0 +1,43 @@
+package demo
+
+import (
+    "aego/dialogue"
+    "station/relay"
+)
+
+script Receiver {
+    var count int
+    var armed bool
+    var early bool
+    var duplicate bool
+    var waiting bool
+    var completed int
+    var resumed int
+    var final string
+    var listening Coroutine
+    var switching Coroutine
+
+    func OnDialogueCommand(run int, token int, operation string, target string) {
+        if operation != "relay" || target != "north" { return }
+        listening = start Listen(run)
+        switching = start SwitchRelay(run, token)
+    }
+
+    func SwitchRelay(run int, token int) coroutine {
+        yield wait(0.05)
+        early = completed != 0
+        armed = waiting
+        if relay.Powered(3) && relay.Throw(run, token) { count++ }
+        duplicate = relay.Throw(run, token)
+    }
+
+    func Listen(run int) coroutine {
+        done := dialogue.Wait(run)
+        waiting = !done.Done()
+        yield done
+        completed++
+        final = dialogue.Result(run)
+        yield done
+        resumed++
+    }
+}

@@ -11,6 +11,7 @@ import (
 	"aego/contracts/cinematic"
 	"aego/contracts/persistence"
 	"aego/contracts/portrait"
+	"aego/contracts/scriptcall"
 	"aego/contracts/scriptevents"
 	"aego/core/ids"
 	"aego/engine"
@@ -111,6 +112,7 @@ func (m *Module) AttachWorld(c *module.AttachContext) error {
 func (m *Module) DetachWorld(c *module.AttachContext) {
 	if c.World != nil && c.Play {
 		if s := Of(c.World); s != nil {
+			s.completeAll()
 			s.silence()
 			s.sessions = [4]session{}
 			s.resetPresentation()
@@ -136,6 +138,7 @@ type session struct {
 	graph                      *dialogue.Graph
 	run                        *dialogue.Run
 	token                      int64
+	completion, dispatchedBy   uint64
 	notify                     bool
 	revision                   uint64
 }
@@ -227,6 +230,7 @@ func (s *Service) StartWith(owner scene.NodeHandle, id ids.AssetID, entry string
 	}
 	s.runs++
 	s.tokens++
+	s.complete(x)
 	s.stopVoice(player)
 	*x = session{owner: owner, asset: id, graph: graph, run: r, token: s.tokens, notify: true, revision: s.factRevision()}
 	return s.runs, nil
@@ -268,6 +272,7 @@ func (s *Service) Transfer(owner scene.NodeHandle, id, token int64, from, to int
 		return false
 	}
 	s.tokens++
+	s.complete(next)
 	s.stopVoice(to)
 	s.voices[to], s.voices[from] = s.voices[from], performance{}
 	if s.voices[to].token != 0 {
@@ -305,7 +310,12 @@ func (s *Service) input(x *session, token, player int64, op string, arg string, 
 	case "advance":
 		err = r.Advance(t)
 	case "resolve":
+		if x.notify || !s.currentHandler(x) {
+			return false
+		}
 		err = r.Resolve(t, ok)
+	case "reject":
+		err = r.Resolve(t, false)
 	case "cancel":
 		err = r.Cancel(t)
 	default:
@@ -320,7 +330,26 @@ func (s *Service) input(x *session, token, player int64, op string, arg string, 
 	x.lineTicks = 0
 	x.revision = s.factRevision()
 	x.notify = true
+	if r.Done() {
+		s.complete(x)
+	}
 	return err == nil
+}
+
+func (s *Service) scriptGeneration() uint64 {
+	if caller, ok := engine.ServiceOf[scriptcall.Caller](s.world, scriptcall.ServiceID); ok {
+		return caller.Generation()
+	}
+	return 0
+}
+
+func (s *Service) currentHandler(x *session) bool {
+	listener, ok := engine.ServiceOf[scriptevents.Listener](s.world, scriptevents.ServiceID)
+	return ok && x.dispatchedBy == s.scriptGeneration() && listener.ListensOn(x.owner, s.module.command)
+}
+
+func (s *Service) rejectCommand(x *session, player int) {
+	s.respond(x, x.token, int64(player), "reject", "", false)
 }
 
 type stepSystem struct{}
@@ -347,6 +376,7 @@ func (s *Service) publish() {
 			}
 			h := s.sc.Handle(x.pendingOwner)
 			if !s.sc.IsAlive(h) || s.levelOf(h) != x.pendingLevel || !x.run.Done() && s.checkView(h, x.graph, i) != nil {
+				s.complete(x)
 				s.stopVoice(i)
 				*x = session{}
 				continue
@@ -354,6 +384,7 @@ func (s *Service) publish() {
 			x.owner, x.pendingLevel, x.pendingOwner, x.pendingTicks = h, ids.NodeID{}, ids.NodeID{}, 0
 		}
 		if !s.sc.IsAlive(x.owner) {
+			s.complete(x)
 			s.stopVoice(i)
 			*x = session{}
 			continue
@@ -376,6 +407,10 @@ func (s *Service) publish() {
 				}
 			}
 		}
+		if !x.notify && x.run.Phase() == dialogue.Command && !s.currentHandler(x) {
+			s.rejectCommand(x, i)
+			continue
+		}
 		// Input already ran this tick. Newly presented choices get their full first tick.
 		if !x.notify && !x.run.Done() && s.tokens < math.MaxInt64 {
 			ticket := x.run.Ticket()
@@ -391,6 +426,9 @@ func (s *Service) publish() {
 				x.notify = true
 			}
 		}
+		if x.run.Done() {
+			s.complete(x)
+		}
 		s.present(i)
 		if !x.notify {
 			continue
@@ -404,9 +442,10 @@ func (s *Service) publish() {
 			first, second = x.run.Command()
 			listener, yes := sink.(scriptevents.Listener)
 			if !ok || !yes || !listener.ListensOn(x.owner, event) {
-				s.respond(x, x.token, int64(i), "resolve", "", false)
+				s.rejectCommand(x, i)
 				continue
 			}
+			x.dispatchedBy = s.scriptGeneration()
 		}
 		if !ok {
 			continue
