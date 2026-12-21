@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import {createHash} from "node:crypto";
 import http from "node:http";
 import path from "node:path";
+import {fileURLToPath} from "node:url";
 import { chromium, firefox } from "playwright-core";
 import { verifyEditedArchive } from "./try-archive.mjs";
 
@@ -19,10 +21,20 @@ const server=http.createServer((req,res)=>{
 });
 await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
 const origin="http://127.0.0.1:"+server.address().port;
+const digest=bytes=>createHash("sha256").update(bytes).digest("hex");
+const runner=digest(fs.readFileSync(fileURLToPath(import.meta.url)));
+const build=JSON.parse(fs.readFileSync(path.join(root,"docs-build.json"),"utf8"));
+const wasm=digest(fs.readFileSync(path.join(root,"try/story.wasm")));
+fs.copyFileSync(path.join(root,"docs-build.json"),path.join(output,"docs-build.json"));
+fs.copyFileSync(path.join(root,"try/story.wasm"),path.join(output,"story.wasm"));
 const pages={dialogue:["dialogue","line"],sequence:["sequence"],audio:["mix","music"],video:["video","record"]};
 
 async function check(browser,tag,lang) {
     const narrow=Boolean(lang);
+    const locale=narrow?"ru":"en";
+    const dir=path.join(output,tag,locale);
+    fs.mkdirSync(dir,{recursive:true});
+    const reports=[];
     const page=await browser.newPage({viewport:{width:narrow?390:1440,height:narrow?844:1000},acceptDownloads:true});
     const errors=[];
     page.on("pageerror",err=>{console.error(err.message);errors.push(err.message)});
@@ -34,7 +46,7 @@ async function check(browser,tag,lang) {
     const value=id=>card(id).locator(".story-values").textContent();
     const pixels=id=>card(id).locator("canvas").evaluate(c=>c.toDataURL());
     const fetchFile=async(id,selector,name)=>{
-        const target=path.join(output,name);
+        const target=path.join(dir,name);
         const [dl]=await Promise.all([page.waitForEvent("download"),card(id).locator(selector).click()]);
         await dl.saveAs(target);
         return target;
@@ -131,15 +143,16 @@ async function check(browser,tag,lang) {
                 await action(id,"capture").click();
                 await action(id,"reset").click();
                 await control(id,"MS").fill("1280");
-                if(!narrow){
-                    await fetchFile(id,"[data-op=png]",tag+".png");
-                    await fetchFile(id,"[data-op=capture]",tag+"-hud.mkv");
-                }
+                await fetchFile(id,"[data-op=png]","still.png");
+                await fetchFile(id,"[data-op=capture]","hud.mkv");
                 await control(id,"HUD").uncheck();
-                if(!narrow)await fetchFile(id,"[data-op=capture]",tag+"-clean.mkv");
+                await fetchFile(id,"[data-op=capture]","clean.mkv");
             }
-            if(id!=="record")assert.notEqual(baseline,await value(id));
-            if(!narrow&&tag==="chromium"){
+            const edited=await value(id);
+            const picture=await pixels(id);
+            if(id!=="record")assert.notEqual(baseline,edited);
+            else assert.notEqual(picture,original);
+            {
                 await card(id).locator("summary").click();
                 if(id==="dialogue")await fetchFile(id,"[data-original]","original.zip");
                 const file=await fetchFile(id,"[data-op=archive]",id+".zip");
@@ -148,13 +161,17 @@ async function check(browser,tag,lang) {
                 await card(id).locator("summary").click();
             }
             await card(id).evaluate(el=>el.scrollIntoView({block:"center"}));
-            await card(id).screenshot({style:"header { visibility:hidden }",path:path.join(output,tag+"-"+(narrow?"ru":"en")+"-"+id+".png")});
-            if(id!=="dialogue"){
-                await action(id,"reset").click();
-                assert.equal(await value(id),baseline,"reset "+id);
-            }else{
-                await action(id,"reset").click();
-                assert.equal(await value(id),baseline,"reset dialogue");
+            await card(id).screenshot({style:"header { visibility:hidden }",path:path.join(dir,id+".png")});
+            await action(id,"reset").click();
+            const reset=await value(id);
+            assert.equal(reset,baseline,"reset "+id);
+            const files=["original.zip",id+".zip",id+".aescene",id+".png"];
+            if(id==="record")files.push("hud.mkv","clean.mkv","still.png");
+            const hashes=Object.fromEntries(files.map(file=>[file,digest(fs.readFileSync(path.join(dir,file)))]));
+            reports.push({id, locale, browser:tag, version:browser.version(), viewport:page.viewportSize(),
+                build:build.buildID, commit:build.commit, wasm, runner, baseline, edited, reset, hashes,
+                initialCanvas:digest(original), editedCanvas:digest(picture)});
+            if(id==="dialogue"){
                 await control(id,"Powered").check();
                 await card(id).locator('[data-answer="release"]').click();
             }
@@ -163,6 +180,7 @@ async function check(browser,tag,lang) {
     }
     assert.deepEqual(errors,[]);
     await page.close();
+    for(const report of reports)fs.writeFileSync(path.join(dir,report.id+".json"),JSON.stringify(report));
 }
 try{
     for(const name of ["chromium","firefox"]){

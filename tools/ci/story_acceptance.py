@@ -11,11 +11,12 @@ import os
 from pathlib import Path
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import time
 
-from gameui_acceptance import ROOT, evidence, go_outcomes, identity, key
+from gameui_acceptance import ROOT, digest, evidence, go_outcomes, identity, key
 
 
 CASES = Path(__file__).with_name("story_cases.tsv")
@@ -29,6 +30,7 @@ TAGS = {"headless": "", "nonative": "aego_nonative", "native": "aego_editor,aego
         "release": "aego_export_smoke", "downloads": "aego_story_downloads,aego_nonative",
         "docs": "", "wasm": "aego_nonative"}
 REPLAY_TEST = "tests/integration.TestDialogueAirlockRecording"
+DOWNLOAD_TEST = "tests/integration.TestStoryBrowserDownloads"
 CREW_TEST = "tests/integration.TestLastSignalCrew"
 TAPE = ROOT / "tests/storyreplay/testdata/airlock.aeinput"
 SKIP_TEST = "format/sequence.TestAirlockSkipMatrix"
@@ -99,7 +101,9 @@ def plan(revision):
         add("J07", variant, TARGETS[0], "gl33")
     for browser, locale, lesson in product(BROWSERS, ("en", "ru"),
                                            ("dialogue", "line", "sequence", "mix", "music", "video", "record")):
-        add("J06", f"{locale}-{lesson}", browser, "wasm-canvas")
+        prefix = f"{DOWNLOAD_TEST}/{browser}/{locale}/"
+        add("J06", f"{locale}-{lesson}", browser, "wasm-canvas",
+            tests=(DOWNLOAD_TEST, prefix+"original", prefix+lesson))
     for device in ("mouse", "keyboard", "touchscreen", "gamepad", "two-pads-disconnect", "audio-output"):
         add("J09", device, TARGETS[0], "physical")
     hosts = [(TARGETS[0], r) for r in ("headless", "nonative", "gl33")] + WEB
@@ -129,6 +133,8 @@ def plan(revision):
 def run_mode(row):
     if not row["tests"]:
         return None
+    if DOWNLOAD_TEST in row["tests"]:
+        return "downloads"
     if row["variant"].startswith("go-"):
         return row["variant"][3:]
     return row["renderer"]
@@ -336,10 +342,66 @@ def replay_summary(row, result):
                 tape_hash=result["TapeHash"], **row["checks"])
 
 
+def lesson_files(row):
+    locale, lesson = row["variant"].split("-", 1)
+    prefix = Path(row["platform"]) / locale
+    names = ["original.zip", lesson+".zip", lesson+".aescene", lesson+".png"]
+    if lesson == "record":
+        names.extend(("hud.mkv", "clean.mkv", "still.png"))
+    return [prefix / (lesson+".json"), *(prefix / name for name in names)]
+
+
+def check_lesson(row, report, revision, build, hashes):
+    locale, lesson = row["variant"].split("-", 1)
+    other = "ru" if locale == "en" else "en"
+    if (report["locale"] != locale or report["id"] != lesson or report["browser"] != row["platform"]
+            or not description(report["version"]) or not re.fullmatch("[a-f0-9]{7,40}", build["commit"])
+            or not revision["source_sha"].startswith(build["commit"]) or report["commit"] != build["commit"]
+            or report["build"] != build["buildID"] or not re.fullmatch("[a-f0-9]{64}", report["build"])
+            or report["wasm"] != hashes["story.wasm"] or report["runner"] != digest(ROOT / "tools/websmoke/story.mjs")
+            or report["viewport"] != (dict(width=390, height=844) if locale == "ru" else dict(width=1440, height=1000))):
+        raise ValueError(f"{key(row)} wrong lesson browser or build")
+    files = {path.name: hashes[path.as_posix()] for path in lesson_files(row)[1:]}
+    if (report["hashes"] != files or files[lesson+".zip"] == files["original.zip"]
+            or lesson == "record" and files["hud.mkv"] == files["clean.mkv"]):
+        raise ValueError(f"{key(row)} wrong lesson downloads")
+    if (not description(report["baseline"]) or report["baseline"] != report["reset"]
+            or report["baseline"] == report["edited"] or report["initialCanvas"] == report["editedCanvas"]
+            or any(not re.fullmatch("[a-f0-9]{64}", report[k]) for k in ("initialCanvas", "editedCanvas"))):
+        raise ValueError(f"{key(row)} missing edit or reset")
+    expected = {"dialogue": [other+"  ·", "opening → open"], "line": ["studio", "neutral"],
+                "sequence": ["reward → Skip", "1 → 1", "12"], "mix": ["FX -", "Снаружи" if locale == "ru" else "Outside"],
+                "music": ["alarm", "Граница" if locale == "ru" else "Boundary"],
+                "video": [other+"  ·", "PTS 1.542"], "record": [locale+"  ·", "PTS 1.250"]}
+    if not all(word in report["edited"] for word in expected[lesson]):
+        raise ValueError(f"{key(row)} wrong lesson effect")
+    return dict(browser_version=report["version"], build=report["build"], observed=report["edited"],
+                viewport=report["viewport"], reset=report["reset"], wasm=report["wasm"])
+
+
+def lesson_evidence(rows, folder, directory, revision):
+    build = load_json(directory / "docs-build.json")
+    common = [Path("docs-build.json"), Path("story.wasm")]
+    hashes, files, checked = {}, {}, {}
+    for row in rows:
+        if row["renderer"] != "wasm-canvas":
+            continue
+        paths = common + lesson_files(row)
+        for path in paths:
+            if path not in files:
+                files[path] = evidence(folder, directory / path)
+                hashes[path.as_posix()] = files[path]["sha256"]
+        report = load_json(directory / paths[2])
+        checked[key(row)] = (check_lesson(row, report, revision, build, hashes), [files[p] for p in paths])
+    if len({h for path, h in hashes.items() if path.endswith("/original.zip")}) != 1:
+        raise ValueError("different original projects across lessons")
+    return checked
+
+
 def validate(rows, revision, folder):
     planned = plan(revision)
     files, go, seen = {}, {}, set()
-    replay_logs, reference = {}, None
+    replay_logs, reference, lessons = {}, None, {}
     for row in rows:
         name = key(row)
         if name in seen or name not in planned:
@@ -388,8 +450,15 @@ def validate(rows, revision, folder):
                 go[first] = manifest, results, ends
             manifest, results, ends = go[first]
             log_path = folder / manifest["log"]["path"]
+            extra = []
+            if row["renderer"] == "wasm-canvas":
+                if first not in lessons:
+                    lessons[first] = lesson_evidence(planned.values(), folder, first.parent / "lessons", revision)
+                observation, extra = lessons[first][name]
+                if not exact(actual.get("lesson"), observation):
+                    raise ValueError(f"{name} lesson metrics differ")
             if (cmd != manifest["command"] or run_mode(row) != manifest["mode"]
-                    or logs[1:] != [manifest["log"]] + manifest["samples"]):
+                    or logs[1:] != [manifest["log"]] + manifest["samples"] + extra):
                 raise ValueError(f"{name} mixed executions")
             tests = row["tests"]
             if (not exact(actual.get("tests"), tests)
@@ -470,12 +539,28 @@ def run_go(rows, revision, folder, mode):
     tape = attempt / "airlock.json"
     if REPLAY_TEST in tests:
         env["AEGO_STORY_TAPE"] = str(tape.resolve())
+    lessons = {}
+    if mode == "downloads":
+        source = Path(env["AEGO_STORY_DOWNLOADS"]).resolve()
+        directory = attempt / "lessons"
+        files = {Path("docs-build.json"), Path("story.wasm")}
+        for row in selected:
+            if row["renderer"] == "wasm-canvas":
+                files.update(lesson_files(row))
+        for path in sorted(files):
+            (directory / path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source / path, directory / path)
+        lessons = lesson_evidence(selected, folder, directory, revision)
+        env["AEGO_STORY_DOWNLOADS"] = str(directory.resolve())
     log = attempt / "events.jsonl"
     start = time.monotonic()
     with log.open("wb") as out, (attempt / "stderr.txt").open("wb") as err:
         result = subprocess.run(cmd, cwd=cwd, stdout=out, stderr=err, env=env)
+    command = shlex.join(cmd)
+    if mode == "downloads":
+        command = "AEGO_STORY_DOWNLOADS=" + shlex.quote(env["AEGO_STORY_DOWNLOADS"]) + " " + command
     record = dict(revision=revision, mode=mode, exit=result.returncode,
-                  command=shlex.join(cmd), cwd=cwd.relative_to(ROOT).as_posix(),
+                  command=command, cwd=cwd.relative_to(ROOT).as_posix(),
                   seconds=round(time.monotonic() - start, 3), log=evidence(folder, log),
                   samples=[evidence(folder, p) for p in (samples, tape) if p.is_file()])
     manifest = attempt / "manifest.json"
@@ -489,7 +574,10 @@ def run_go(rows, revision, folder, mode):
         actual = dict(status=status, tests=row["tests"], executed=not absent)
         if status != "PASS":
             actual["reason"] = f"exit {result.returncode}, failed {failed}, skipped or missing {absent}"
-        row.update(command_or_protocol=record["command"], actual=actual, evidence=proof, status=status)
+        extra = []
+        if key(row) in lessons:
+            actual["lesson"], extra = lessons[key(row)]
+        row.update(command_or_protocol=record["command"], actual=actual, evidence=proof+extra, status=status)
     print(attempt, record["seconds"], "s")
     return int(bool(result.returncode) or any(row["status"] != "PASS" for row in selected))
 

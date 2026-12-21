@@ -125,6 +125,10 @@ Build the site and run `make story-try`. For an existing build follow [the brows
 
 Соберите сайт и выполните `make story-try`. Для готового сайта используйте [команды проверки в браузере](../tools/websmoke/README.md). На двух языках откройте страницы диалогов, монтажа, звука и видео. Семь уроков используют исходники «Последнего сигнала». У каждого своё воспроизведение и свои правки. Включите звук по кнопке. В уроке музыки включите второй слой до выбора тревоги. Измените привязку перехода, чтобы вернуться к дежурству. Заблокируйте звук и проверьте повторное включение. Распакуйте исходный и изменённый архивы в разные каталоги. Сравните сцену и изменённые ресурсы. Если скачать только сцену, понадобятся остальные файлы проекта. Проверьте PNG и обе записи с интерфейсом и без него.
 
+The browser writes results under `<browser>/<locale>/`. For each lesson compare the edited scene against the scene in the downloaded archive. The engine reopens eight projects per browser and locale in temporary profiles. The report checks the screenshot and archive hashes, lesson values before and after Reset, the browser version, the documentation revision and the WASM module. Use a fresh output directory for a new build.
+
+Браузер записывает результаты в `<браузер>/<язык>/`. Для каждого урока сравните изменённую сцену с файлом в скачанном архиве. Движок открывает восемь проектов на каждую комбинацию браузера и языка во временных профилях. Проверка сверяет хеши снимков и архивов, значения до и после сброса, версию браузера, ревизию документации и модуль WASM. Для новой сборки используйте отдельный каталог.
+
 ## E10. Replaying a call / Повтор разговора
 
 Run the plan and headless checks below first. Build the CLI from this checkout. The reference comes from ordinary pointer presses. The test compares their command track with `tests/storyreplay/testdata/airlock.aeinput`. A streaming wait may add render frames. The nine applied actions, their order, ticks and ten state hashes must match. The muted run disables speech and mutes the master bus. It still requires rendered blocks with zero peak.

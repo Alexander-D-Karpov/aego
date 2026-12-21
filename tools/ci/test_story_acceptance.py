@@ -111,6 +111,45 @@ class StoryValidation(unittest.TestCase):
         row.update(actual=actual, command_or_protocol=cmd, status="PASS",
                    evidence=[gate.evidence(self.folder, output), *proof["artifacts"]])
 
+    def lessons(self, rows):
+        root = self.folder / "lessons"
+        root.mkdir(exist_ok=True)
+        build = dict(commit=self.revision["source_sha"][:8], buildID="a"*64)
+        gate.save(root/"docs-build.json", build)
+        (root/"story.wasm").write_bytes(b"fixture")
+        for row in rows:
+            if row["renderer"] != "wasm-canvas":
+                continue
+            report, *paths = gate.lesson_files(row)
+            (root/report).parent.mkdir(parents=True, exist_ok=True)
+            for path in paths:
+                (root/path).write_text(path.name)
+            locale, lesson = row["variant"].split("-", 1)
+            other = "ru" if locale == "en" else "en"
+            text = {"dialogue": other+"  · opening → open", "line": "studio neutral",
+                    "sequence": "reward → Skip 1 → 1 Coins 12", "record": locale+"  · PTS 1.250",
+                    "music": "alarm Boundary Граница", "mix": "Outside Снаружи FX -10",
+                    "video": other+"  · PTS 1.542"}
+            gate.save(root/report, dict(browser=row["platform"], locale=locale, id=lesson,
+                version="fixture", baseline="start", reset="start", edited=text[lesson],
+                viewport=dict(width=390, height=844) if locale == "ru" else dict(width=1440, height=1000),
+                build=build["buildID"], commit=build["commit"], wasm=gate.digest(root/"story.wasm"),
+                runner=gate.digest(gate.ROOT/"tools/websmoke/story.mjs"), initialCanvas="a"*64, editedCanvas="b"*64,
+                hashes={path.name:gate.digest(root/path) for path in paths}))
+        return gate.lesson_evidence(rows, self.folder, root, self.revision)
+
+    def test_lesson_wrong_build_and_no_change(self):
+        rows = list(self.rows.values())
+        self.lessons(rows)
+        root = self.folder / "lessons"
+        report = root / "firefox/ru/dialogue.json"
+        data = gate.load_json(report)
+        for changes in [dict(commit="c"*8),dict(wasm="d"*64),dict(browser="chromium"),
+                        dict(reset="wrong"),dict(edited="unrelated"),dict(editedCanvas=data["initialCanvas"])]:
+            gate.save(report, {**data, **changes})
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                gate.lesson_evidence(rows, self.folder, root, self.revision)
+
     def go(self, mode="headless", *, skip=False, omit=False):
         selected = [r for r in self.rows.values() if gate.run_mode(r) == mode]
         tests = {test for row in selected for test in row["tests"]}
@@ -147,10 +186,14 @@ class StoryValidation(unittest.TestCase):
         proof = dict(revision=self.revision, mode=mode, log=gate.evidence(self.folder, log),
                      samples=samples, command="go test -json", exit=0)
         gate.save(manifest, proof)
+        lessons = self.lessons(selected) if mode == "downloads" else {}
         for row in selected:
-            row.update(status="PASS", command_or_protocol=proof["command"],
-                       actual=dict(executed=True, status="PASS", tests=row["tests"]),
-                       evidence=[gate.evidence(self.folder, manifest), proof["log"], *samples])
+            actual = dict(executed=True, status="PASS", tests=row["tests"])
+            extra = []
+            if gate.key(row) in lessons:
+                actual["lesson"], extra = lessons[gate.key(row)]
+            row.update(status="PASS", command_or_protocol=proof["command"], actual=actual,
+                       evidence=[gate.evidence(self.folder, manifest), proof["log"], *samples, *extra])
 
     def test_replay_requires_same_recording_and_output(self):
         row = self.rows["S15-E10/replay-ru-144-silent/firefox/canvas2d"]
