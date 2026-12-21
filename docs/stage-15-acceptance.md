@@ -156,6 +156,21 @@ The check copies the distribution to a temporary home outside the checkout, veri
 
 Проверка копирует сборку во временный домашний каталог вне рабочей копии, сверяет все файлы и запускает игру с пустым кэшем. Игра записывает 17 секунд при 12 кадрах в секунду. В `desktop-*/movie.mkv` видны оператор, солнечная вспышка, открытый шлюз и обратный вызов во дворе. Проверка измеряет содержимое декодированных кадров, стереосэмплы и временные метки. SDL использует закадровое окно и виртуальный аудиовыход. Звук на динамиках проверяется отдельно на реальном устройстве.
 
+## H10, I09, J09. Native CI / Нативный CI
+
+Every GitHub Native job exports Last Signal in release mode to a temporary folder outside the checkout. The job starts the shipped binary with a fresh home, then runs the open route on the packaged data in both languages. Check the gate, the single reward, three music sections, subtitle and decoded PCM. The native player writes a ten-second Matroska file and checks twelve seeks after reopening it. These tests use a headless runtime and CPU decoding. GL texture reads, speakers and physical input have separate checks.
+
+Каждое задание GitHub Native экспортирует «Последний сигнал» в режиме release во временную папку вне репозитория. Сначала запускается поставляемый файл с новым домашним каталогом. Затем плеер проходит маршрут открытия шлюза на обоих языках из пакета. Проверьте шлюз, единственную награду, три части музыки, субтитры и декодированный PCM. Плеер записывает десять секунд в Matroska и после повторного открытия проверяет двенадцать переходов по времени. Исполнение идёт без окна с декодированием на CPU. Для чтения текстур GL, динамиков и физических устройств есть отдельные проверки.
+
+```sh
+python3 -B tools/ci/story_platform.py .cache/bin/aego .cache/media-native
+python3 -B tools/ci/story_acceptance.py platform --proof .cache/media-native
+```
+
+Run the second command on the machine with FFmpeg and FFprobe after J10 planning. Replace the proof path with the extracted `story` folder from the corresponding `native-logs-*` artifact. Keep each operating system and architecture separate. The importer checks the revision, platform, archive, notices and playback metrics and decodes the actual file. It rejects mismatched log directories.
+
+После создания плана J10 выполните вторую команду на машине с FFmpeg и FFprobe. Укажите папку `story` из соответствующего архива `native-logs-*`. Разделяйте результаты по системе и архитектуре. Импорт проверит ревизию, платформу, пакет, лицензии и измерения плеера, декодирует сам файл и отклонит несовпадающие журналы.
+
 ## C10, H07, H10 and J07. Audio and video recovery / Восстановление звука и видео
 
 Run `plan` once, then export each profile once. Reuse the release player for the other browser checks. Pass `--cli` to `export` if the local CLI lives outside the default location.

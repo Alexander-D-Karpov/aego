@@ -164,6 +164,48 @@ class StoryValidation(unittest.TestCase):
                                  decoder=gate.digest(gate.ROOT / "tools/mediaprobe/verify_capture.py")))
         return gate.movie_summary(row, result, decode, sha), [*files, gate.evidence(self.folder, paths[2])]
 
+    def platform_fixture(self, row):
+        platform = row["platform"]
+        case = gate.story_platform
+        directory = self.folder / platform
+        directory.mkdir(exist_ok=True)
+        values, _ = self.clock_files(row, "test")
+        recording = values["playback"]
+        recording.update(Renderer="CPU", Draws=0, Instances=0, Uploads=0)
+        binary, index = case.paths(platform)
+        name = "a"*64 + ".aepak"
+        (directory / "export.aetext").write_text(
+            f'  profile="release"\n  module="signal"\n  target="{platform.replace("-", "/")}"\n')
+        (directory / "manifest.aetext").write_text(f'  archive="{name}"\n')
+        (directory / "clock.mkv").write_bytes(b"unit test placeholder")
+        files = {"licenses/" + file: "b"*64 for file in case.LICENSES}
+        files.update({binary: "c"*64, index: gate.digest(directory/"manifest.aetext"),
+                      "export.aetext": gate.digest(directory/"export.aetext"),
+                      index.removesuffix("manifest.aetext") + name: "d"*64})
+        locales = [dict(Language=lang, Route="open", Renderer="null", State="Completed", RewardCount=1,
+                        Transitions=1, Coins=12, GateOpen=True, Collision=False, Music=["watch", "alarm", "calm"],
+                        VideoFrames=3, FramesRead=72, Samples=144000, Caption=lang, Sound=str(i)*64)
+                   for i, lang in enumerate(("en", "ru"))]
+        gate.save(directory/"execution.json", dict(Recording=recording, Revision=self.revision, Target=platform,
+                  LauncherExit=0, OutsideCheckout=True, Files=files, Locales=locales))
+        command = "tools/ci/github-cli-smoke.sh + tools/mediaprobe/verify_capture.py " + platform
+        gate.save(directory/"verified.json", dict(command=command, decoded=values["decoded"],
+                  decoder=gate.digest(gate.ROOT/"tools/mediaprobe/verify_capture.py")))
+        return gate.platform_evidence(row, self.revision, self.folder, directory)
+
+    def test_native_playback_requires_matching_logs(self):
+        row = self.rows["S15-H10/decode-offline/windows-amd64/native"]
+        self.protocol(row)
+        self.check()
+        directory = self.folder / row["platform"]
+        path = directory / "execution.json"
+        data = path.read_text()
+        for wrong in (data.replace("windows-amd64", "linux-amd64"), data.replace("SDL3.txt", "missing"),
+                      data.replace("144000", "143999"), data.replace(self.revision["tree_id"], "0"*40)):
+            path.write_text(wrong)
+            with self.assertRaisesRegex(ValueError, "native media"):
+                gate.platform_evidence(row, self.revision, self.folder, directory)
+
     def test_clock_frames_audio_and_renderer(self):
         row = self.rows["S15-I09/movie-roundtrip/firefox/canvas2d"]
         actual, files = self.clock_files(row, "test")
@@ -534,7 +576,9 @@ class StoryValidation(unittest.TestCase):
             gate.save(file, report)
             files = [gate.evidence(self.folder, file), *report["outputs"]]
             actual = stress.validate_capture(report, self.revision, report["source"], cmd, report["outputs"])
-        if row["variant"] in ("movie-roundtrip", "ten-second-impulse"):
+        if gate.is_platform(row):
+            cmd, actual, files = self.platform_fixture(row)
+        elif row["variant"] in ("movie-roundtrip", "ten-second-impulse"):
             actual, files = self.clock_files(row, cmd)
         if row["id"] in ("S15-H08","S15-H09") and row["platform"] in gate.BROWSERS:
             metrics = self.page_fixture(row)
@@ -549,6 +593,8 @@ class StoryValidation(unittest.TestCase):
             files = [data, gate.evidence(self.folder, manifest)]
         actual.update(changes)
         output = self.folder / (name.replace("/", "_") + ".json")
+        if gate.is_platform(row):
+            output = self.folder / row["platform"] / output.name
         proof = dict(**self.revision, key=name, actual=actual, command_or_protocol=cmd, artifacts=files)
         gate.save(output, proof)
         row.update(actual=actual, command_or_protocol=cmd, status="PASS",

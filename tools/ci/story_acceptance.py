@@ -18,6 +18,7 @@ import time
 
 import story_capture
 import story_host
+import story_platform
 import story_tutorial
 import story_web
 from gameui_acceptance import ROOT, digest, evidence, go_outcomes, identity, key
@@ -582,9 +583,10 @@ def lesson_evidence(rows, folder, directory, revision):
     return checked
 
 
-def movie_summary(row, result, decoded, sha):
-    check_renderer(row, result)
-    runtime = dict(Frames=300, Uploads=12, Seeks=12, Samples=480000, DurationNS=10**10,
+def movie_summary(row, result, decoded, sha, *, portable=False):
+    if not portable:
+        check_renderer(row, result)
+    runtime = dict(Frames=300, Uploads=0 if portable else 12, Seeks=12, Samples=480000, DurationNS=10**10,
                    LastPTS=9966666667, Pulses=[48000, 240000, 432000], SHA256=sha)
     independent = dict(sha256=sha, frames=300, stereo_frames=480000, pulses=runtime["Pulses"],
                        first_pts=0, last_pts=runtime["LastPTS"], last_audio_pts=9966666666,
@@ -599,11 +601,58 @@ def movie_summary(row, result, decoded, sha):
         raise ValueError("missing recorder or decoder version")
     return dict(executed=True, status="PASS", renderer=row["renderer"], backend=result["Renderer"],
                 environment=result["OS"] + "/" + result["Arch"], browser_version=result.get("version"),
-                observed="Counter, moving bar, orientation, flash and stereo pulses verified. Twelve indexed texture reads.",
+                observed=("Twelve indexed CPU reads from the reopened recording, frame markers and PCM pulses verified."
+                          if portable else "Counter, moving bar, orientation, flash and stereo pulses verified. Twelve indexed texture reads."),
                 versions=" / ".join((result["Go"], decoded["ffmpeg"], decoded["ffprobe"])), container="Matroska",
                 profile="MJPEG yuvj420p, PCM16 stereo 48 kHz", dimensions="160x90", time_base=decoded["time_base"],
                 measurements="300 frames, 480000 pairs, zero priming and padding, 1 ns max packet drift",
                 decoded=decoded, playback=result)
+
+
+def is_platform(row):
+    return (row["renderer"] == "native" and row["platform"] in TARGETS
+            and (row["variant"] == "native-execution" or row["platform"] != TARGETS[0]))
+
+
+def platform_evidence(row, revision, folder, directory):
+    data = story_platform.validate(revision, directory, row["platform"])
+    report = load_json(directory / "verified.json")
+    sha = data["Recording"]["SHA256"]
+    if report["decoder"] != digest(ROOT / "tools/mediaprobe/verify_capture.py"):
+        raise ValueError("wrong independent decoder")
+    command = "tools/ci/github-cli-smoke.sh + tools/mediaprobe/verify_capture.py " + row["platform"]
+    if report["command"] != command:
+        raise ValueError("wrong native media command")
+    actual = movie_summary(row, data["Recording"], report["decoded"], sha, portable=True)
+    actual.update(locales=data["Locales"], launcher_exit=data["LauncherExit"], files=data["Files"])
+    if row["variant"] != "movie-roundtrip":
+        actual.update(observed="Standalone host launch and headless EN/RU gameplay, decoded archive pictures and PCM.",
+                      profile="MJPEG, mono PCM16 48 kHz", dimensions="320x180",
+                      measurements="Both archives have 72 pictures and 144000 PCM samples. Different takes and captions.")
+    artifacts = [evidence(folder, directory / name) for name in (*story_platform.FILES, "verified.json")]
+    return command, actual, artifacts
+
+
+def collect_platform(rows, revision, folder, source):
+    platform = load_json(source / "execution.json")["Target"]
+    if platform not in TARGETS:
+        raise ValueError("invalid target")
+    story_platform.validate(revision, source, platform)
+    directory = folder / f"native-{platform}-{time.time_ns()}"
+    directory.mkdir()
+    for name in story_platform.FILES:
+        shutil.copyfile(source / name, directory / name)
+    decoder = ROOT / "tools/mediaprobe/verify_capture.py"
+    decoded = json.loads(subprocess.check_output([sys.executable, "-B", decoder, directory / "clock.mkv"], timeout=120))
+    command = "tools/ci/github-cli-smoke.sh + tools/mediaprobe/verify_capture.py " + platform
+    save(directory / "verified.json", dict(command=command, decoder=digest(decoder), decoded=decoded))
+    for row in rows:
+        if row["platform"] != platform or not is_platform(row):
+            continue
+        cmd, actual, logs = platform_evidence(row, revision, folder, directory)
+        proof = directory / (row["id"] + ".json")
+        save(proof, dict(**revision, key=key(row), command_or_protocol=cmd, actual=actual, artifacts=logs))
+        row.update(status="PASS", command_or_protocol=cmd, actual=actual, evidence=[evidence(folder, proof), *logs])
 
 
 def movie_evidence(row, revision, folder, logs, cmd):
@@ -888,7 +937,11 @@ def validate(rows, revision, folder):
             if row["id"] in ("S15-H08","S15-H09") and row["platform"] in BROWSERS:
                 if not exact(actual, page_evidence(row, revision, folder, logs[1:], cmd)):
                     raise ValueError(f"{name} archive measurements differ")
-            if row["variant"] in ("movie-roundtrip", "ten-second-impulse"):
+            if is_platform(row):
+                command, expected, artifacts = platform_evidence(row, revision, folder, first.parent)
+                if command != cmd or not exact(expected, actual) or logs[1:] != artifacts:
+                    raise ValueError(f"{name} native execution differs")
+            elif row["variant"] in ("movie-roundtrip", "ten-second-impulse"):
                 verified = movie_evidence(row, revision, folder, logs[1:], cmd)
                 if not exact(actual, verified):
                     raise ValueError(f"{name} recording summary differs")
@@ -1146,7 +1199,7 @@ def run_replay(rows, revision, folder, target, export, mode):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["plan", "go", "record", "verify", "replay", "crew", "movie", "pages", "export", "performance", "tabs", "films", "recovery", "display", "desktop", "tutorial"])
+    parser.add_argument("action", choices=["plan", "go", "platform", "record", "verify", "replay", "crew", "movie", "pages", "export", "performance", "tabs", "films", "recovery", "display", "desktop", "tutorial"])
     parser.add_argument("--dir", type=Path)
     parser.add_argument("--mode", choices=sorted(TAGS))
     parser.add_argument("--proof", type=Path, action="append")
@@ -1216,6 +1269,11 @@ def main():
         story_capture.run(row, revision, folder, root, player_inputs(revision, root, "host"), save)
     if args.action == "pages":
         run_pages(rows, revision, folder, args.cli)
+    if args.action == "platform":
+        if not args.proof:
+            parser.error("platform needs --proof PATH to native media logs")
+        for directory in args.proof:
+            collect_platform(rows, revision, folder, directory)
     if args.action == "record":
         if not args.proof:
             parser.error("record needs --proof")
