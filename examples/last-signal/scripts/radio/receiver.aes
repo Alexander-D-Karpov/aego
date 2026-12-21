@@ -328,7 +328,7 @@ script Receiver {
         ui.SetText(view, "callKey", string(offer))
         ui.SetFlag(view, "canLoad", canLoad && writing == 0)
         ui.SetFlag(view, "canSave", writing == 0 && stage != "action")
-        ui.SetFlag(view, "boardVisible", !initial)
+        ui.SetFlag(view, "boardVisible", !initial && !archive)
         ui.SetFlag(view, "outage", working && idle && !wide)
         caption := "radio.save"
         if writing != 0 { caption = "radio.saving" }

@@ -21,6 +21,8 @@ Choose **Not yet**, then open **Log**. Read your answer and Mira’s request. Sc
 
 ## View the station recording
 
+Press **Save** as the station image appears below the header. Wait for the lights to go out, then choose **Load**. The recording and Mira’s caption resume from the saved position. Skip to the platform and check that the reward was paid once.
+
 Open both relays and choose **Open**. From 2.5 to 5.5 seconds the station camera shows a solar flare and the two relay banks going dark. Mira’s report uses the current language. The order to unlock the gate has already run. Skipping the recording preserves the reward.
 
 Double-click `assets/archive.en.mkv` or `assets/archive.ru.mkv` to step through the 72 frames or change the poster. In `airlock.aesequence`, **Security** targets the **Feed** image on the receiver. **Log** uses the same interval. **Report** plays the localized voice on the radio bus. **Blackout** mutes the embedded voice so you hear Mira only once. Solo **Beacon** and select **Chime** to see the music fade under her line. Both MKV files contain original artwork generated in Go and the matching storm take from `assets/voice`. They share this example’s license. Run `go run ./tools/mediaprobe/archive` from the repository root to rebuild both files.
@@ -89,6 +91,8 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 Выберите **Позже**, затем откройте **Историю**. Перечитайте свой ответ и просьбу Миры. Прокручивайте список стрелками или колёсиком мыши. Нажмите Escape или **Закрыть**, чтобы вернуться к тому же вопросу. Смените язык для просмотра перевода. Повторный вызов начинает новую историю.
 
 ## Запись с камеры станции
+
+Нажмите «Сохранить», как только под заголовком появится станция. Дождитесь отключения света и нажмите «Загрузить». Видео и субтитры Миры продолжатся с сохранённой позиции. Пропустите оставшуюся часть сцены и проверьте, что награда начислена один раз.
 
 Включите оба ретранслятора и выберите «Открыть». С 2,5 до 5,5 секунды на записи видна солнечная вспышка. По очереди гаснут две группы огней. Мира объясняет причину аварии на выбранном языке. К началу записи шлюз уже разблокирован. При пропуске награда сохраняется.
 

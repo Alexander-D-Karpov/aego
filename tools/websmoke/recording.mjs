@@ -177,8 +177,8 @@ export async function recordedArchive(page,id,results) {
             }
             return hits;
         }
-        const sun=count(184,44,221,78,(r,g,b)=>r>193 && g>118 && r-b>36);
-        const windows=count(55,103,265,121,(r,g,b)=>r>120 && g>83 && r-b>35);
+        const sun=count(170,56,208,82,(r,g,b)=>r>193 && g>118 && r-b>36);
+        const windows=count(84,100,236,118,(r,g,b)=>r>100 && g>76 && r-b>20);
         const title=count(80,137,240,144,(r,g,b)=>Math.min(r,g,b)>133);
         if(sun>=155 && title>=35) observations.push({index,sun,windows,title});
     });

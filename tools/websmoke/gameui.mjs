@@ -368,15 +368,23 @@ async function lastSignal(page, canvas, capture, id) {
     const unlocked = await at(132,"unlocked");
     assert.ok(gate(unlocked)>1400,"open gate missing from the airlock camera");
     // The controls sit on the safe bottom edge. The rail uses the camera's full viewport.
-    const sun = image => count(image,x(414),y(lower(101)),Math.round(62*scale),Math.round(66*scale),
+    const sun = image => count(image,x(390),y(lower(123)),Math.round(66*scale),Math.round(65*scale),
         (r,g,b)=>r>200 && g>119 && r-b>48);
-    // Sample only the station windows. The camera image extends under the toolbar.
-    const lamps = image => count(image,x(125),y(lower(227)),Math.round(452*scale),Math.round(37*scale),
+    // Sample only station windows between the header and caption.
+    const lamps = image => count(image,x(175),y(lower(211)),Math.round(354*scale),Math.round(42*scale),
         (r,g,b)=>r>176 && g>112 && r-b>68);
-    const archiveOn = await at(205,"archive-on");
+    const archiveOn = await at(178,"archive-on");
+    const menu = image => ink(image,310,25,125,30)>40 && ink(image,445,25,125,30)>40;
+    assert.ok(menu(archiveOn),"station video obscures the save or load control");
     assert.ok(sun(archiveOn)>80 && lamps(archiveOn)>110, "missing station recording or powered relays");
     if (partial) assert.ok(archive.slice(beforeMovie).some(r=>r.status===206),"no movie pages fetched on demand");
     else assert.equal(archive.length,beforeMovie,"full archive downloaded again during playback");
+    const readSlot = () => page.evaluate(()=>Object.entries(localStorage).find(([k])=>k.endsWith("/receiver.aesave"))?.[1]);
+    if (!film) {
+        const prior = await readSlot();
+        await click(370,40);
+        await page.waitForFunction(old=>Object.entries(localStorage).some(([k,v])=>k.endsWith("/receiver.aesave") && v!==old),prior);
+    }
     const archiveOff = await at(292,"archive-off");
     assert.ok(sun(archiveOff)>80 && lamps(archiveOff)<lamps(archiveOn)*0.5,"recording did not show the blackout");
     assert.ok(ink(archiveOff,115,lower(295),470,29)>50,"missing station report");
@@ -384,6 +392,10 @@ async function lastSignal(page, canvas, capture, id) {
         const {recordedArchive}=await import("./recording.mjs");
         return recordedArchive(page,id,results);
     }
+    await click(506,40);
+    const rewind = await capture("rewound");
+    assert.ok(sun(rewind)>80 && lamps(rewind)>110 && ink(rewind,115,lower(295),470,29)>50,
+        "loading an in-film save did not restore the powered station and caption");
     if (partial) await page.context().setOffline(true);
     const room = image => count(image,x(480),y(lower(226)),Math.round(164*scale),Math.round(14*scale),
         (r,g,b)=>r<50 && g>66 && g<105 && b>86 && b<123);
@@ -416,7 +428,6 @@ async function lastSignal(page, canvas, capture, id) {
     }
     assert.ok(room(paid)>300 && radio(paid)>50,"missing track or radio after the scene transition");
     assert.ok(!board(unlocked).equals(board(paid)),"missing reward");
-    const readSlot = () => page.evaluate(()=>Object.entries(localStorage).find(([k])=>k.endsWith("/receiver.aesave"))?.[1]);
     const previous = await readSlot();
     await click(370,40);
     await page.waitForFunction(old=>Object.entries(localStorage).some(([k,v])=>k.endsWith("/receiver.aesave") && v!==old),previous);
@@ -478,7 +489,7 @@ async function run(browser, name, fallback, controls = false) {
     const id = name + (fallback ? "-canvas" : "-webgl");
     archive.length = 0;
     delivery = { bytes: 0 };
-    partial = !fallback;
+    partial = release && !fallback;
     const errors = [];
     const page = await browser.newPage({ viewport: { width: 960, height: 540 }, hasTouch: true,
         deviceScaleFactor: fallback && scenario === "station" ? 1.25 : 1 });

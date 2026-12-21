@@ -195,7 +195,7 @@
         if (!type) throw Error(unavailable);
         if (audio && (!output || output.context.state !== "running")) throw Error(waitAudio);
         const s={...buffer(width,height),tap:output,parts:[],frames:0,missed:0,bytes:0,limit:seconds*1000,
-            elapsed:0,since:performance.now(),period:1000/fps,next:0,manual:false,paused:false,reason:""};
+            elapsed:0,since:performance.now(),period:1000/fps,next:0,available:0,manual:false,paused:false,reason:""};
         active=s;
         try {
             // Request only frames the game has finished copying. An independent capture timer
@@ -248,7 +248,14 @@
         const late=Math.floor((time-s.next)/s.period);
         s.missed+=late;
         s.next+=(1+late)*s.period;
-        try { copy(s);s.video?.requestFrame();s.frames++; } catch(e) { complete(s,e); }
+        // A delayed copy can land just before another deadline. Do not submit both images in the same WebM time slot.
+        if (time<s.available) { s.missed++; return; }
+        try {
+            copy(s);
+            s.video?.requestFrame();
+            s.available=elapsed(s,performance.now())+s.period/2;
+            s.frames++;
+        } catch(e) { complete(s,e); }
     };
     globalThis.aegoRecordingOutput=gain=>{
         if (active?.audio && output!==gain) finish(interrupted);
