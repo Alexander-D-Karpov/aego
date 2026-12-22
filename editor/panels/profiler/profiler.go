@@ -86,7 +86,7 @@ type Panel struct {
 	probe      bool
 	allocs     []uint64
 	slow       int
-	alertAt    float64
+	nextAlert  float64
 	titles     []string
 	marks      []mark
 	tl         Timeline
@@ -140,7 +140,7 @@ var memNames = [...]string{
 }
 
 func New(d Deps) *Panel {
-	p := &Panel{interval: 1, deps: d}
+	p := &Panel{interval: 1, deps: d, nextAlert: 5}
 	p.mem = make([]metrics.Sample, len(memNames))
 	for i, n := range memNames {
 		p.mem[i].Name = n
@@ -240,10 +240,11 @@ func (p *Panel) budget(now float64, f *stats.Frame) {
 	} else {
 		p.slow = 0
 	}
-	if p.slow != 3 || now-p.alertAt < 5 || p.deps.Notices == nil {
+	if p.slow != 3 || now < p.nextAlert || p.deps.Notices == nil {
 		return
 	}
-	p.alertAt = now
+	// Leave room for context hints between slow bursts on a busy renderer.
+	p.nextAlert = now + context.NoticeDuration + 2
 	msg := i18n.Tr("editor.profiler.frame_took_formatfloat_ms_for", "Frame took {formatfloat} ms for 3 frames in a row", i18n.Str("formatfloat", strconv.FormatFloat(f.FrameTime*1000, 'f', 1, 64)))
 	if z := p.slowest(); z != "" {
 		msg += i18n.Tr("editor.profiler.slowest_zone_z", ", slowest zone {z}", i18n.Str("z", z))

@@ -156,7 +156,7 @@ func (a *App) drawStatus(r mathx.Rect) {
 	mid := mathx.Rect{X: left + 8, Y: r.Y, W: max(0, right-left-16), H: r.H}
 	// Context hints are useful text, not disabled controls; keep them readable on the status bar in both themes.
 	text, col := a.contextHint(), th.TextDim
-	if n, ok := a.ctx.LastNotice(); ok && ui.Time-n.Time < 8 {
+	if n, ok := a.ctx.LastNotice(); ok && ui.Time-n.Time < context.NoticeDuration {
 		text, col = n.Text, th.TextDim
 		switch n.Level {
 		case context.LevelWarn:

@@ -59,6 +59,9 @@ const (
 	LevelError
 )
 
+// NoticeDuration is the time in seconds a notification occupies the status bar.
+const NoticeDuration = 8
+
 type Notice struct {
 	Level Level
 	Text  string

@@ -53,7 +53,7 @@ func expandScreenshotInspector(tree *dock.Tree) (func() error, error) {
 	}, nil
 }
 
-// Match the status bar's eight-second notice visibility. Errors must not be concealed by waiting for them to expire or by a later informational notice.
+// An editor error remains fatal even after it expires or a later notification replaces it.
 func screenshotStatus(notices []context.Notice, now float64) (bool, error) {
 	for _, n := range notices {
 		if n.Level == context.LevelError {
@@ -64,5 +64,5 @@ func screenshotStatus(notices []context.Notice, now float64) (bool, error) {
 		return false, nil
 	}
 	n := notices[len(notices)-1]
-	return n.Level == context.LevelWarn && now-n.Time < 8, nil
+	return n.Level == context.LevelWarn && now-n.Time < context.NoticeDuration, nil
 }

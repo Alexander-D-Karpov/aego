@@ -28,3 +28,20 @@ func TestBudgetIgnoresThrottledFrames(t *testing.T) {
 		}
 	}
 }
+
+func TestRepeatedSlowBurstsLeaveStatusBarAvailable(t *testing.T) {
+	n := &notices{}
+	p := New(Deps{Notices: n})
+	for _, tc := range []struct {
+		at   float64
+		want int
+	}{{1, 0}, {5, 1}, {10.1, 1}, {13.1, 1}, {15.1, 2}} {
+		p.budget(tc.at-0.1, &stats.Frame{FrameTime: 1.0 / 60})
+		for i := range 3 {
+			p.budget(tc.at+float64(i)/15, &stats.Frame{FrameTime: 1.0 / 15})
+		}
+		if n.n != tc.want {
+			t.Fatalf("burst at %.1fs: %d notices, want %d", tc.at, n.n, tc.want)
+		}
+	}
+}

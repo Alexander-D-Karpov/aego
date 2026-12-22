@@ -48,7 +48,7 @@ func Main(mods ...sdk.Module) {
 	defer confirm()
 	if len(os.Args) > 1 && os.Args[1] == "--example-link" {
 		if err := StartExampleLink(os.Args[2:]); err != nil {
-			fail(err)
+			fail(err, true)
 		}
 		return
 	}
@@ -74,7 +74,7 @@ func Main(mods ...sdk.Module) {
 		os.Exit(session.ExitRestart)
 	}
 	if err != nil {
-		fail(err)
+		fail(err, !*hidden && !*headless && os.Getenv(EnvShots) == "")
 	}
 }
 
@@ -113,10 +113,10 @@ func tool(args []string, mods []sdk.Module) int {
 	return run.Tool(p, args, os.Stdout, os.Stderr, mods...)
 }
 
-func fail(err error) {
+func fail(err error, allowDialog bool) {
 	os.Stderr.WriteString("aego-editor: " + err.Error() + "\n")
 	platform.Boot("fatal", err.Error())
-	if !platform.ShowFatal("Aego", platform.FatalText("Aego", err.Error())) && !interactive() {
+	if allowDialog && !platform.ShowFatal("Aego", platform.FatalText("Aego", err.Error())) && !interactive() {
 		platform.Alert("Aego", err.Error())
 	}
 	os.Exit(1)
