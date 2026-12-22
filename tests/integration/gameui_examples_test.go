@@ -4,6 +4,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"aego/app/run"
 	"aego/contracts/persistence"
@@ -21,6 +22,19 @@ func exampleKey(app *run.App, k raw.Scancode) {
 	for _, event := range []platform.EventKind{platform.EvKeyDown, platform.EvKeyUp} {
 		app.Engine.Platform().(*headless.Platform).Push(platform.Event{Kind: event, Key: raw.KeyEvent{Scan: k}})
 		app.Engine.Step(app.Driver())
+	}
+}
+
+func waitForQuickSave(t *testing.T, app *run.App) {
+	t.Helper()
+	// F9 checks the published slot. Advancing simulation ticks cannot guarantee the worker has committed it.
+	saves := savegame.Of(app.Engine.MainWorld())
+	deadline := time.Now().Add(5 * time.Second)
+	for !saves.Exists("quick") {
+		if time.Now().After(deadline) {
+			t.Fatal("F5 did not publish the quick save within 5 seconds")
+		}
+		time.Sleep(time.Millisecond)
 	}
 }
 
@@ -173,6 +187,7 @@ func TestGameUIPlatformer(t *testing.T) {
 	if get("1002").Value != hp {
 		t.Fatal("respawn did not restore health")
 	}
+	waitForQuickSave(t, pf.app)
 	before := pf.app.Scene
 	tap(raw.KeyF9)
 	for i := 0; i < 120 && pf.app.Scene == before; i++ {
@@ -242,6 +257,7 @@ func TestPlatformerScout(t *testing.T) {
 	}
 	pf.step(50)
 	check(prompt, 36)
+	waitForQuickSave(t, app)
 	before := app.Scene
 	tap(raw.KeyF9)
 	pf.step(10)

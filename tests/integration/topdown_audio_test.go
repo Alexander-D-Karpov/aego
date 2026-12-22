@@ -76,6 +76,7 @@ func TestTopdownRadio(t *testing.T) {
 	tap(raw.KeyF5)
 	area("east_cache", true, "cache", .32)
 	radio("", "")
+	waitForQuickSave(t, app)
 	before := app.Scene
 	tap(raw.KeyF9)
 	if before == app.Scene {
