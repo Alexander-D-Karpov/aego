@@ -60,6 +60,7 @@ type Live struct {
 	ctx                        context.Context
 	cancel                     context.CancelFunc
 	plan                       capture.Plan
+	since                      func(time.Time) time.Duration
 	input                      AudioFeed
 	now, timePaused, started   time.Duration
 	paused, closing            bool
@@ -113,7 +114,7 @@ func start(ctx context.Context, dst destination, cfg capture.Config, feed AudioF
 		return nil, capture.ErrFormat
 	}
 	ctx, cancel := context.WithCancel(ctx)
-	r := &Live{ctx: ctx, cancel: cancel, plan: p, input: feed, started: now, now: now, lastPTS: -1, finished: make(chan struct{}),
+	r := &Live{ctx: ctx, cancel: cancel, plan: p, since: time.Since, input: feed, started: now, now: now, lastPTS: -1, finished: make(chan struct{}),
 		queue: make(chan packet, audioBuffers+frameBuffers), pictures: make(chan *picture, frameBuffers), jobs: make(chan *picture, frameBuffers)}
 	for range frameBuffers {
 		r.pictures <- &picture{image: image.NewRGBA(image.Rect(0, 0, f.Width, f.Height)), ready: make(chan error, 1)}
@@ -138,7 +139,7 @@ func start(ctx context.Context, dst destination, cfg capture.Config, feed AudioF
 					case p := <-r.jobs:
 						started := time.Now()
 						err := p.encoded.Encode(p.image)
-						p.elapsed = time.Since(started)
+						p.elapsed = r.since(started)
 						p.ready <- err
 					}
 				}
@@ -287,7 +288,7 @@ func (r *Live) Capture(now time.Duration, draw func(*image.RGBA) error) error {
 			r.Cancel()
 			return err
 		}
-		elapsed := time.Since(started)
+		elapsed := r.since(started)
 		r.totalReadback += elapsed
 		r.maxReadback = max(r.maxReadback, elapsed)
 		pts := r.frameTime(k)

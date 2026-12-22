@@ -150,6 +150,9 @@ func TestPressurePreservesEnd(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer r.Cancel()
+	// A 32×18 frame can finish within one clock tick on Windows.
+	const interval = 7 * time.Microsecond
+	r.since = func(time.Time) time.Duration { return interval }
 	reads := 0
 	for i := range 241 {
 		err = r.Capture(time.Second*time.Duration(i)/60, func(img *image.RGBA) error { reads++; counterImage(img, i/2); return nil })
@@ -169,8 +172,9 @@ func TestPressurePreservesEnd(t *testing.T) {
 	if m.Duration() != 4*matroska.Second || m.Samples() != 192000 || m.Frames() != frameBuffers {
 		t.Fatal(m.Duration(), m.Samples(), m.Frames())
 	}
-	if st.TotalEncode < st.MaxEncode || st.MaxEncode <= 0 || st.TotalReadback < st.MaxReadback || st.MaxReadback <= 0 {
-		t.Fatal("missing timings", st)
+	if st.TotalEncode != interval*time.Duration(st.Frames) || st.MaxEncode != interval || st.LastEncode != interval ||
+		st.TotalReadback != interval*time.Duration(reads) || st.MaxReadback != interval {
+		t.Fatalf("unexpected frame timings: %+v", st)
 	}
 	plan, err := capture.NewPlan(cfg)
 	if err != nil {
