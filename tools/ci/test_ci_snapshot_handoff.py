@@ -322,9 +322,15 @@ exit 41
                     break
                 output += chunk
             self.assertIn(b'fixture output before completion', output)
+            # tee can wake the stdout reader before writing the same line to the file.
+            log = self.snapshot / 'core.log'
+            while time.monotonic() < deadline and proc.poll() is None:
+                if log.exists() and b'fixture output before completion' in log.read_bytes():
+                    break
+                time.sleep(0.01)
+            self.assertIn('fixture output before completion', log.read_text())
             self.assertIsNone(proc.poll(), 'gate must still be waiting for its input')
             self.assertEqual((self.snapshot / 'core.exit').read_text().strip(), 'RUNNING')
-            self.assertIn('fixture output before completion', (self.snapshot / 'core.log').read_text())
         finally:
             remaining_output, _ = proc.communicate(input=b'continue\n', timeout=10)
             output += remaining_output
