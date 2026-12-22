@@ -178,9 +178,9 @@ type Ring struct {
 	head atomic.Uint64
 	_    [56]byte
 	tail atomic.Uint64
-	// The writer counter safely attaches a skip guard during Write without blocking the audio consumer.
-	remote  atomic.Pointer[Stream]
-	writing atomic.Int32
+	// A consumer can hold the ring and detect an in-flight write without blocking the audio thread.
+	consumer atomic.Pointer[Stream]
+	writing  atomic.Int32
 }
 
 func NewRing(frames, channels int) *Ring {
@@ -216,7 +216,7 @@ func (r *Ring) Write(p []float32) int {
 	}
 	r.writing.Add(1)
 	defer r.writing.Add(-1)
-	if s := r.remote.Load(); s != nil && (s.hold.Load() || s.skipped.Load() > 0) {
+	if s := r.consumer.Load(); s != nil && (s.hold.Load() || s.skipped.Load() > 0) {
 		return 0
 	}
 	t := r.tail.Load()

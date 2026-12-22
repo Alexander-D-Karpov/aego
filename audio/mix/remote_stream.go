@@ -21,11 +21,7 @@ type RemoteStreamSender struct {
 }
 
 func NewRemoteStreamSender(s *Stream) (*RemoteStreamSender, error) {
-	if s == nil || s.Ring == nil || s.Channels != s.Ring.Channels() || !s.remote.CompareAndSwap(false, true) {
-		return nil, ErrRemoteStream
-	}
-	if !s.Ring.remote.CompareAndSwap(nil, s) {
-		s.remote.Store(false)
+	if s == nil || s.Ring == nil || s.Channels != s.Ring.Channels() || !s.Ring.consumer.CompareAndSwap(nil, s) {
 		return nil, ErrRemoteStream
 	}
 	return &RemoteStreamSender{source: s}, nil
@@ -133,11 +129,11 @@ func (r *RemoteStreamSender) Close() error {
 	if r == nil || r.closed || r.pending != 0 || r.controlPending {
 		return ErrRemoteStream
 	}
-	if !r.source.Ring.remote.CompareAndSwap(r.source, nil) {
+	if r.source.Ring.consumer.Load() != r.source {
 		return ErrRemoteStream
 	}
 	r.closed = true
 	r.source.release()
-	r.source.remote.Store(false)
+	r.source.Ring.consumer.Store(nil)
 	return nil
 }

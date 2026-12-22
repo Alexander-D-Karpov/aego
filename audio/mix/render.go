@@ -159,7 +159,7 @@ func (m *Mixer) voiceCmd(c *Command) {
 	}
 }
 
-func (m *Mixer) playable(c *Command) bool {
+func (m *Mixer) claimSource(c *Command) bool {
 	if c.Bus < 0 || int(c.Bus) >= len(m.buses) {
 		return false
 	}
@@ -169,7 +169,9 @@ func (m *Mixer) playable(c *Command) bool {
 		return (s.Channels == 1 || s.Channels == 2) && s.Rate > 0 && float64(s.Rate) <= MaxRateRatio*m.rate && s.Frames() > 0
 	case c.Stream != nil && c.Memory == nil:
 		s := c.Stream
-		return (s.Channels == 1 || s.Channels == 2) && s.Rate > 0 && float64(s.Rate) <= MaxRateRatio*m.rate && !s.inUse
+		return (s.Channels == 1 || s.Channels == 2) && s.Ring != nil && s.Channels == s.Ring.Channels() &&
+			len(s.cache) == streamCache*s.Channels &&
+			s.Rate > 0 && float64(s.Rate) <= MaxRateRatio*m.rate && s.Ring.consumer.CompareAndSwap(nil, s)
 	}
 	return false
 }
@@ -183,12 +185,21 @@ func (m *Mixer) play(c *Command) {
 	if h.gen.Load() != id.Gen || h.voice >= 0 {
 		return
 	}
-	if !m.playable(c) {
+	if !m.claimSource(c) {
 		m.reject(id)
 		return
 	}
+	m.startClaimed(c)
+}
+
+func (m *Mixer) startClaimed(c *Command) {
+	id := c.Voice
+	h := &m.handles[id.Index]
 	vi := m.take(c.Priority)
 	if vi < 0 {
+		if c.Stream != nil {
+			c.Stream.Ring.consumer.Store(nil)
+		}
 		m.reject(id)
 		return
 	}
@@ -205,7 +216,6 @@ func (m *Mixer) play(c *Command) {
 		v.ch = c.Stream.Channels
 		v.ratio = float64(c.Stream.Rate) / m.rate
 		c.Stream.reset()
-		c.Stream.inUse = true
 	}
 	v.setPitch(c.Pitch)
 	v.setPan(c.Pan)
@@ -239,13 +249,13 @@ func (m *Mixer) replaceStream(c *Command) {
 	}
 	old := m.find(c.Previous)
 	if old < 0 || c.Previous == id || m.voices[old].stopping || c.Memory != nil || c.Stream == nil ||
-		c.Frame < 0 || c.Frame > 1 || !m.playable(c) {
+		c.Frame < 0 || c.Frame > 1 || !m.claimSource(c) {
 		m.reject(id)
 		return
 	}
 	// Free only the replaced voice so allocation cannot steal an unrelated voice.
 	m.end(old, EvFinished)
-	m.play(c)
+	m.startClaimed(c)
 	if vi := m.find(id); vi >= 0 {
 		v := &m.voices[vi]
 		v.pos = float64(c.Frame)
@@ -314,7 +324,8 @@ func (m *Mixer) end(vi int, kind EventKind) {
 	m.cancelAutomation(v)
 	m.events.push(Event{Kind: kind, Voice: v.id})
 	if v.st != nil {
-		v.st.inUse = false
+		v.st.release()
+		v.st.Ring.consumer.Store(nil)
 	}
 	m.release(v.id.Index)
 	*v = voice{}
@@ -541,10 +552,16 @@ func (m *Mixer) renderMemoryDirect(v *voice, acc []float32, n int) bool {
 
 func (m *Mixer) renderStream(v *voice, acc []float32, n int) bool {
 	s := v.st
-	s.release()
-	eof := s.eof.Load()
-	s.fill(v.pos, v.step, n)
-	drained := eof && s.Ring.Len() == 0
+	if s.retrySkip && s.skip(v.pos) {
+		return true
+	}
+	drained := false
+	if !s.retrySkip {
+		s.release()
+		eof := s.eof.Load()
+		s.fill(v.pos, v.step, n)
+		drained = eof && s.Ring.Len() == 0
+	}
 	end := s.start + int64(s.n)
 	for f := 0; f < n; f++ {
 		if v.stopping && v.ramp == 0 {

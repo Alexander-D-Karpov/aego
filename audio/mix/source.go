@@ -33,20 +33,19 @@ func (m *Memory) loopRange() (int64, int64) {
 }
 
 type Stream struct {
-	Ring     *Ring
-	Rate     int
-	Channels int
-	eof      atomic.Bool
-	skipped  atomic.Int64
-	hold     atomic.Bool
-	wake     chan struct{}
-	space    chan struct{}
-	waiting  atomic.Bool
-	remote   atomic.Bool
-	cache    []float32
-	start    int64
-	n        int
-	inUse    bool
+	Ring      *Ring
+	Rate      int
+	Channels  int
+	eof       atomic.Bool
+	skipped   atomic.Int64
+	hold      atomic.Bool
+	wake      chan struct{}
+	space     chan struct{}
+	waiting   atomic.Bool
+	cache     []float32
+	start     int64
+	n         int
+	retrySkip bool
 }
 
 func NewStream(rate, channels, ringFrames int) *Stream {
@@ -126,7 +125,13 @@ func (s *Stream) skip(to float64) bool {
 		s.n -= k
 		s.start += int64(k)
 	}
+	s.hold.Store(true)
 	if rest := want - s.start; rest > 0 {
+		// Count a write that passed the hold check before passing any remaining skip to the decoder.
+		s.retrySkip = s.Ring.writing.Load() != 0
+		if s.retrySkip {
+			return false
+		}
 		eof := s.eof.Load()
 		got := s.Ring.Discard(rest)
 		s.start += got
@@ -138,7 +143,6 @@ func (s *Stream) skip(to float64) bool {
 			s.start += rest
 		}
 	}
-	s.hold.Store(true)
 	s.signal()
 	return false
 }
@@ -154,7 +158,7 @@ func (s *Stream) EOF() bool {
 func (s *Stream) reset() {
 	s.skipped.Store(0)
 	s.hold.Store(false)
-	s.start, s.n = -1, 1
+	s.start, s.n, s.retrySkip = -1, 1, false
 	clear(s.cache[:s.Channels])
 }
 

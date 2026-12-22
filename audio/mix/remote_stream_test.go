@@ -216,7 +216,7 @@ func TestRemoteStreamCloseReleasesProducerAndGuard(t *testing.T) {
 	if err := sender.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if s.Held() || s.Ring.remote.Load() != nil {
+	if s.Held() || s.Ring.consumer.Load() != nil {
 		t.Fatal("closing the sender left the feeder held or the ring guarded")
 	}
 	if n := s.Ring.Write([]float32{1}); n != 1 {

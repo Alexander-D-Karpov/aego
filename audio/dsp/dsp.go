@@ -9,10 +9,13 @@ const (
 )
 
 func Hermite(y0, y1, y2, y3, t float32) float32 {
-	c1 := 0.5 * (y2 - y0)
-	c2 := y0 - 2.5*y1 + 2*y2 - 0.5*y3
-	c3 := 0.5*(y3-y0) + 1.5*(y1-y2)
-	return ((c3*t+c2)*t+c1)*t + y1
+	// Round each product so ARM64 uses the same polynomial in the inlined and padded samplers.
+	c1 := float32(0.5 * (y2 - y0))
+	c2 := y0 - float32(2.5*y1) + float32(2*y2) - float32(0.5*y3)
+	c3 := float32(0.5*(y3-y0)) + float32(1.5*(y1-y2))
+	x := float32(c3*t) + c2
+	x = float32(x*t) + c1
+	return float32(x*t) + y1
 }
 
 func SoftClip(x float32) float32 {
