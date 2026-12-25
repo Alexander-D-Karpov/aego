@@ -28,7 +28,8 @@ WEB_DEMO_EXPORT = sh tools/site-demo.sh site/demo $(if $(filter examples/platfor
 WEB_DEMO_BUDGET = @size=$$(stat -c %s site/demo/game.wasm.gz); echo "demo game.wasm.gz: $$size bytes"; \
 	if [ $$size -gt $(WASM_BUDGET) ]; then echo "the web demo is over the 8 MB gzip budget"; exit 1; fi
 TRY_BUDGET = 10485760
-WEB_STORY = cd tools/websmoke && CHROMIUM=$(CHROMIUM) node story.mjs $(CURDIR)/site $(CURDIR)/.cache/story-try
+STORY_AUDIO = $(if $(filter 1,$(AEGO_CI_PREPARED)),sh ../ci/env/virtual_audio.sh)
+WEB_STORY = cd tools/websmoke && CHROMIUM="$(CHROMIUM)" $(STORY_AUDIO) node story.mjs $(CURDIR)/site $(CURDIR)/.cache/story-try
 WEB_TRY = cd tools/websmoke && CHROMIUM=$(CHROMIUM) node try.mjs --site=$(CURDIR)/site
 WEB_AUDIO = cd tools/websmoke && CHROMIUM=$(CHROMIUM) node audio.mjs --site=$(CURDIR)/site
 WEB_THEME = cd tools/websmoke && CHROMIUM=$(CHROMIUM) node theme.mjs --site=$(CURDIR)/site --out=$(CURDIR)/.cache/web-theme

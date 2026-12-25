@@ -24,6 +24,7 @@ INPUTS = {
     'tools/ci/env/requirements.txt': 'ci-env/requirements.txt',
     'tools/ci/env/preflight.py': 'ci-env/preflight.py',
     'tools/ci/env/browser_smoke.py': 'ci-env/browser_smoke.py',
+    'tools/ci/env/virtual_audio.sh': 'ci-env/virtual_audio.sh',
 }
 APT_PACKAGES = (
     'build-essential', 'cmake', 'ninja-build', 'pkg-config', 'openssl',
@@ -32,7 +33,7 @@ APT_PACKAGES = (
     'libx11-dev', 'libxext-dev', 'libxrandr-dev', 'libxcursor-dev', 'libxfixes-dev',
     'libxi-dev', 'libxss-dev', 'libxtst-dev', 'libxkbcommon-dev',
     'libwayland-dev', 'wayland-protocols', 'libdecor-0-dev',
-    'libasound2-dev', 'libpulse-dev', 'libdrm-dev', 'libgbm-dev', 'libudev-dev',
+    'pulseaudio', 'pulseaudio-utils', 'libasound2-dev', 'libpulse-dev', 'libdrm-dev', 'libgbm-dev', 'libudev-dev',
     'libdbus-1-dev', 'libibus-1.0-dev', 'glslang-tools',
     'fonts-dejavu-core', 'fonts-liberation', 'nsis', 'squashfs-tools', 'zstd',
 )

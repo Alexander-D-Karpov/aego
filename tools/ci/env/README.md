@@ -20,7 +20,13 @@ python3 -B tools/ci/env/build_context.py --out /path/to/new/context
 Only the listed inputs are copied. Build the context with resource limits and a
 new, non-conflicting image tag; do not overwrite or prune existing images. A
 successful image build runs an image preflight plus real Chromium and headed
-Firefox smoke tests. Before updating the workflow, verify a workspace on the
+Firefox smoke tests. Both browsers must advance a Web Audio clock and detect
+samples after a click. Prepared `make story-try` uses the same private PulseAudio
+null sink for both browsers. The daemon reads no startup script, loads no hardware
+drivers and exits with the test. Local runs outside the image use muted browser
+output and require a working audio backend for Firefox.
+
+Before updating the workflow, verify a workspace on the
 actual runner, publish the image, pin its digest, test cache storage, and compare
 all mandatory checks. No runner restart, publish or workflow switch is performed
 by this context builder.

@@ -169,6 +169,12 @@ class Page:
     def title(self): return 'bad' if os.environ.get('BAD_TITLE') else 'Aego CI environment'
     def locator(self, name): assert name == 'p'; return self
     def inner_text(self): return 'ready'
+    def evaluate(self, code): assert 'AudioContext' in code
+    def get_by_text(self, value): self.value = value; return self
+    def click(self): assert self.value == 'Start audio'
+    def wait_for(self, timeout):
+        assert self.value == 'Audio passed' and timeout == 10000
+        if os.environ.get('STALLED_AUDIO'): raise TimeoutError('audio clock stalled')
 class Browser:
     def new_page(self): return Page()
     def close(self): pass
@@ -176,7 +182,8 @@ class Kind:
     def __init__(self, name): self.name = name
     def launch(self, **options):
         assert options['headless'] is False and options['timeout'] == 30000
-        if self.name == 'chromium': assert options['args'] == ['--no-sandbox']
+        if self.name == 'chromium': assert '--mute-audio' in options['args'] and '--no-sandbox' in options['args']
+        else: assert options['firefox_user_prefs']['media.volume_scale'] == '0.0'
         return Browser()
 class Driver:
     chromium = Kind('chromium')
@@ -186,6 +193,7 @@ class Driver:
 def sync_playwright(): return Driver()
 ''')
         env = dict(os.environ, PYTHONPATH=str(fake.parent))
+        env.pop('STALLED_AUDIO', None)
         env.pop('BAD_TITLE', None)
         script = self.root / 'tools/ci/env/browser_smoke.py'
         result = subprocess.run([sys.executable, '-B', str(script)], env=env, text=True,
@@ -193,6 +201,10 @@ def sync_playwright(): return Driver()
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn('chromium: browser smoke passed', result.stdout)
         self.assertIn('firefox: browser smoke passed', result.stdout)
+        result = subprocess.run([sys.executable, '-B', str(script)], env=dict(env, STALLED_AUDIO='1'), text=True,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=10)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('audio clock stalled', result.stdout)
         env['BAD_TITLE'] = '1'
         result = subprocess.run([sys.executable, '-B', str(script)], env=env, text=True,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=10)

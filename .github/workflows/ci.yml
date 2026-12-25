@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     container:
-      image: git.akarpov.ru/sanspie/aego-ci-env@sha256:333d35cd33c2813e4a4ed9c1499344e036d3c67b5e0818da87ad5717d1e14d50
+      image: git.akarpov.ru/sanspie/aego-ci-env@sha256:75c80dcdaeeaad51efa35939c69a07a830bafe438ac1ca1ae91786e7e5a365fd
       options: --cpus=2
     env:
       AEGO_CI_PREPARED: "1"
@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 165
     container:
-      image: git.akarpov.ru/sanspie/aego-ci-env@sha256:333d35cd33c2813e4a4ed9c1499344e036d3c67b5e0818da87ad5717d1e14d50
+      image: git.akarpov.ru/sanspie/aego-ci-env@sha256:75c80dcdaeeaad51efa35939c69a07a830bafe438ac1ca1ae91786e7e5a365fd
       options: --shm-size=1g
     defaults:
       run:
@@ -215,7 +215,7 @@ jobs:
     if: github.server_url != 'https://github.com'
     runs-on: ubuntu-24.04
     container:
-      image: git.akarpov.ru/sanspie/aego-ci-env@sha256:333d35cd33c2813e4a4ed9c1499344e036d3c67b5e0818da87ad5717d1e14d50
+      image: git.akarpov.ru/sanspie/aego-ci-env@sha256:75c80dcdaeeaad51efa35939c69a07a830bafe438ac1ca1ae91786e7e5a365fd
       options: --shm-size=1g
     defaults:
       run:
@@ -347,7 +347,7 @@ jobs:
           - { os: ubuntu-24.04, goos: linux, goarch: amd64 }
     runs-on: ${{ matrix.os }}
     container:
-      image: git.akarpov.ru/sanspie/aego-ci-env@sha256:333d35cd33c2813e4a4ed9c1499344e036d3c67b5e0818da87ad5717d1e14d50
+      image: git.akarpov.ru/sanspie/aego-ci-env@sha256:75c80dcdaeeaad51efa35939c69a07a830bafe438ac1ca1ae91786e7e5a365fd
       options: --shm-size=1g --cpus=4
     defaults:
       run:

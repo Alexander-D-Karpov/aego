@@ -48,10 +48,13 @@ RUN cd /opt/aego/websmoke && npm ci --no-audit --no-fund
 # Match the standard runner's cache compression so cache versions agree.
 RUN apt-get update && apt-get install -y --no-install-recommends zstd && rm -rf /var/lib/apt/lists/*
 
-COPY tools/ci/env/Dockerfile tools/ci/env/lock.json tools/ci/env/preflight.py tools/ci/env/browser_smoke.py /opt/aego/ci-env/
+# Provide a private, clocked sink for Firefox without requiring a host sound card.
+RUN apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 update --error-on=any && apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils && rm -rf /var/lib/apt/lists/*
+
+COPY tools/ci/env/Dockerfile tools/ci/env/lock.json tools/ci/env/preflight.py tools/ci/env/browser_smoke.py tools/ci/env/virtual_audio.sh /opt/aego/ci-env/
 RUN python3 -B /opt/aego/ci-env/preflight.py --image-only && \
     timeout --kill-after=10s 180s xvfb-run -a -s '-screen 0 1440x1050x24' \
-      /opt/aego/python/bin/python -u -B /opt/aego/ci-env/browser_smoke.py
+      sh /opt/aego/ci-env/virtual_audio.sh /opt/aego/python/bin/python -u -B /opt/aego/ci-env/browser_smoke.py
 
 WORKDIR /workspace
 CMD ["bash"]

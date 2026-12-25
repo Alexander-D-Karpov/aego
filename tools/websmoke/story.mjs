@@ -184,7 +184,7 @@ async function check(browser,tag,lang) {
 }
 try{
     for(const name of ["chromium","firefox"]){
-        const browser=await (name==="chromium"?chromium.launch({executablePath:process.env.CHROMIUM||"/usr/bin/chromium",args:["--no-sandbox","--disable-dev-shm-usage"]}):firefox.launch({executablePath:process.env.FIREFOX||undefined}));
+        const browser=await (name==="chromium"?chromium.launch({executablePath:process.env.CHROMIUM||"/usr/bin/chromium",args:["--no-sandbox","--disable-dev-shm-usage"]}):firefox.launch({executablePath:process.env.FIREFOX||undefined,firefoxUserPrefs:{"media.volume_scale":"0.0"}}));
         try{
             console.log(name,browser.version());
             for(const lang of ["","/ru"])await check(browser,name,lang);
