@@ -4,10 +4,25 @@ import (
 	"fmt"
 	"slices"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"go.akarpov.ru/aego/engine/schema"
 )
+
+func TestProfileClockResolution(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		timer := Timing{Enabled: true}
+		for _, duration := range []time.Duration{0, 3 * time.Millisecond, 0, 2 * time.Millisecond} {
+			start := timer.begin()
+			time.Sleep(duration)
+			timer.end(start, &timer.Bind)
+		}
+		if timer.Bind != 5*time.Millisecond {
+			t.Fatalf("binding time = %v, want 5ms", timer.Bind)
+		}
+	})
+}
 
 func TestWarmHUDWork(t *testing.T) {
 	var elements []string
@@ -41,8 +56,10 @@ func TestWarmHUDWork(t *testing.T) {
 	if n := testing.AllocsPerRun(300, frame); n != 0 {
 		t.Fatalf("idle HUD allocated %v objects", n)
 	}
-	for run := 1; run <= 5; run++ {
-		var elapsed [600]time.Duration
+	const runs, frames = 5, 600
+	passes := h.Profile().Timing.BindPasses
+	for run := 1; run <= runs; run++ {
+		var elapsed [frames]time.Duration
 		for i := range elapsed {
 			start := time.Now()
 			frame()
@@ -52,7 +69,11 @@ func TestWarmHUDWork(t *testing.T) {
 		t.Logf("200 elements, run %d, 0 allocs, p50 %v p95 %v max %v (no GPU submission)", run, elapsed[299], elapsed[569], elapsed[599])
 	}
 	after := h.Profile()
-	if before.Layouts != after.Layouts || before.Measures != after.Measures || before.Shapes != after.Shapes || before.Bindings != after.Bindings || before.Uploads != after.Uploads || after.Timing.Bind <= before.Timing.Bind {
+	// An entire binding pass can fit inside one tick of the platform clock.
+	if after.Timing.BindPasses != passes+runs*frames || after.Timing.Bind < before.Timing.Bind {
+		t.Fatalf("binding measurements before %+v after %+v", before.Timing, after.Timing)
+	}
+	if before.Layouts != after.Layouts || before.Measures != after.Measures || before.Shapes != after.Shapes || before.Bindings != after.Bindings || before.Uploads != after.Uploads {
 		t.Fatalf("unexpected work, before %+v after %+v", before, after)
 	}
 	h.Measure(false)

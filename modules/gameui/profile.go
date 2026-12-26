@@ -17,6 +17,7 @@ type OutputWork struct {
 
 type Timing struct {
 	Enabled                           bool
+	BindPasses                        uint64
 	Input, Bind, Layout, Shape, Atlas time.Duration
 	Shared                            OutputWork
 	Players                           [localplay.MaxSeats]OutputWork

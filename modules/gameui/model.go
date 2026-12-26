@@ -255,6 +255,7 @@ func (h *Host) poll(s *screen, r *source) {
 func (h *Host) flushModel(s *screen) {
 	timing := &h.profile.Timing
 	if timing.Enabled && len(s.readers) > 0 {
+		timing.BindPasses++
 		defer timing.end(timing.begin(), &timing.Bind)
 	}
 	for i := range s.readers {
