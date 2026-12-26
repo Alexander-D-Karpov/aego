@@ -73,7 +73,10 @@ export async function recording(page, id, results) {
     assert.ok(png.width>100 && png.height>100 && png.data.some((v,i)=>i%4!==3&&v>145));
     if (await page.evaluate(()=>aegoAudioMute())) await page.locator("#mute").click();
     await page.mouse.click(40,120);
-    await page.waitForFunction(()=>JSON.parse(aegoAudioStats()).running,null,{timeout:12000});
+    await page.waitForFunction(() => {
+        const audio = JSON.parse(aegoAudioStats());
+        return audio.running && audio.consumed > 0;
+    },null,{timeout:12000});
     await click("start");
     assert.ok((await report()).active,await btn("status").textContent());
     await page.waitForFunction(()=>aegoRecording.status().frames>=3,null,{timeout:12000});

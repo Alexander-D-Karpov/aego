@@ -36,6 +36,10 @@ async function record(bytes, cancel = false) {
     };
     vm.runInNewContext(source, context);
     const api = context.aegoRecording;
+    context.aegoRecordingOutput({context:{state:"running"}});
+    context.aegoAudioStats = () => JSON.stringify({running:true, consumed:0});
+    assert.throws(() => api.start({audio:true}), /Audio is starting/);
+    assert.equal(api.status().active, false);
     api.start({audio:false});
     canvas.aegoCaptureFrame();
     api.stop();

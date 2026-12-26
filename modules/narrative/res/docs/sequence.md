@@ -111,7 +111,7 @@ Enable recording in the project window settings before export. Files contain the
 
 On desktop, start the exported executable with `--record airlock.mkv --record-seconds 10 --record-fps 30`. Add `--record-no-audio` for video only. Use a new name ending in `.png` for a still. Existing files are protected. Add `--quit-after-record` to exit and print statistics once the file is closed. A native Go host can call `StartCapture`, `CaptureStatus`, `PauseCapture`, `StopCapture` and `CancelCapture` on the game thread. Wait for `Done` and check `Err` before using a file.
 
-In a browser, enable game audio first or clear **Sound**. Open the recording panel, select **Record**, then **Finish** and **Save WEBM**. The browser must support recording WebM. PNG remains available on browsers without an encoder.
+In a browser, enable game audio and wait for playback to begin. To record video only, clear **Sound**. Open the recording panel, select **Record**, then **Finish** and **Save WEBM**. The browser must support recording WebM. PNG remains available on browsers without an encoder.
 
 Start `aegoRecording.start({width:1280,height:720,fps:30,seconds:10,audio:true})` or `aegoRecording.snapshot()` from a user gesture. The same object exposes `status()`, `pause()`, `resume()`, `stop()` and `cancel()`.
 

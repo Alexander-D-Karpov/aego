@@ -15,6 +15,7 @@
     const idle = tr("Game only · WebM · up to 3 min", "Только игра · WebM · до 3 мин");
     const userAction = tr("Use a game recording button to start.", "Запустите запись кнопкой в игре.");
     const waitAudio = tr("Enable game audio first or turn off sound recording.", "Включите звук игры или выключите запись звука.");
+    const startingAudio = tr("Audio is starting. Try again when playback begins.", "Звук запускается. Повторите, когда начнётся воспроизведение.");
     const empty = tr("No complete frames", "Нет готовых кадров");
     const expired = tr("Capture timed out", "Время ожидания истекло");
     let output = null, active = null, still = null, url = "", last = null;
@@ -263,7 +264,12 @@
                 fps<1 || fps>60 || seconds<1 || seconds>durationLimit || typeof audio!=="boolean") throw RangeError("16×16 … 1920×1080 · 1…60 FPS · 1…180 s");
         const type=mime(audio);
         if (!type) throw Error(unavailable);
-        if (audio && (!output || output.context.state !== "running")) throw Error(waitAudio);
+        if (audio) {
+            if (!output || output.context.state !== "running") throw Error(waitAudio);
+            // A running AudioContext can precede the first mixer block, especially with an audio worker.
+            const stats = globalThis.aegoAudioStats && JSON.parse(globalThis.aegoAudioStats());
+            if (!stats?.running || !(stats.consumed > 0)) throw Error(startingAudio);
+        }
         const s={...buffer(width,height),tap:output,parts:[],frames:0,missed:0,bytes:0,limit:seconds*1000,
             elapsed:0,since:performance.now(),period:1000/fps,next:0,available:0,manual:false,paused:false,reason:""};
         active=s;

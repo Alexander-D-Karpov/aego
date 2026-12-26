@@ -295,7 +295,7 @@ func TestStoryAgentRevisionAndSave(t *testing.T) {
 			time.Sleep(time.Millisecond)
 		}
 		if doc.WorkingPreview.Pending || doc.WorkingPreview.Error != "" {
-			t.Fatal(doc.WorkingPreview.Error)
+			t.Fatalf("story preview after edit %d: %+v", doc.Source.Code.Rev(), doc.WorkingPreview)
 		}
 	}
 	wait()

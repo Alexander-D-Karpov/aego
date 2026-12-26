@@ -391,7 +391,10 @@ async function lastSignal(page, canvas, capture, id, info) {
     const decision = await capture("decision");
     assert.ok(ink(decision,136,246,190,24)>50 && ink(decision,364,246,200,24)>50,"missing final decision after skipping intro");
     if (film) {
-        await page.waitForFunction(()=>JSON.parse(aegoAudioStats()).running);
+        await page.waitForFunction(() => {
+            const audio = JSON.parse(aegoAudioStats());
+            return audio.running && audio.consumed > 0;
+        });
         await page.locator("#record-panel").click();
         await page.locator("#record-start").click();
         await page.locator("#record-panel").click();

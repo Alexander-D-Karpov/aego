@@ -87,7 +87,8 @@ function wrapper(title) {
             canvas.focus();
             w.aegoAudioMute(false);
             const poll=setInterval(()=>{
-                if (JSON.parse(w.aegoAudioStats()).running) {
+                const audio = JSON.parse(w.aegoAudioStats());
+                if (audio.running && audio.consumed > 0) {
                     clearInterval(poll);
                     report("playing");
                 }
@@ -222,7 +223,7 @@ async function check(name, result) {
             // Start audio in the game frame with a trusted gesture well away from the answer buttons.
             xdo("mousemove", "--window", win, "120", "290");
             xdo("click", "1");
-            await wait("playing");
+            assert((await wait("playing")).audio.consumed > 0, "mixer has not produced audio");
             xdo("key", "--clearmodifiers", "r");
             const started = await wait("recording");
             assert(started.trusted && started.capture.active && !started.capture.paused);

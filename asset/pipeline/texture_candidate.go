@@ -2,10 +2,13 @@ package pipeline
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"slices"
 	"strings"
 
+	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/vfs"
@@ -132,6 +135,7 @@ func (p *Pipeline) PreviewMetadata(id ids.AssetID, metadata []byte, overlay func
 		return ids.AssetID{}, false
 	}
 	results := map[ids.AssetID]*Result{}
+	cached := map[ids.AssetID]*ImportContext{}
 	for _, source := range list {
 		if failures[source] != nil {
 			continue
@@ -155,6 +159,11 @@ func (p *Pipeline) PreviewMetadata(id ids.AssetID, metadata []byte, overlay func
 			if settings != nil {
 				r.meta.Settings = settings
 			}
+		}
+		// A matching standalone texture has the same dependency edges. Defer reading its pixels until the graph selects it.
+		if !working[source] && p.currentTexture(r, ctx) {
+			cached[source] = ctx
+			continue
 		}
 		result, err := r.importer.Import(ctx)
 		if err != nil {
@@ -234,6 +243,19 @@ func (p *Pipeline) PreviewMetadata(id ids.AssetID, metadata []byte, overlay func
 			continue
 		}
 		r, res := candidate.byID[source], results[source]
+		if ctx := cached[source]; ctx != nil {
+			if entries, ok := candidate.snapshotTexture(r, files); ok {
+				batch.Imported = append(batch.Imported, entries...)
+				continue
+			}
+			res, err = r.importer.Import(ctx)
+			if err != nil {
+				return nil, nil, fmt.Errorf("%s: %w", r.path, err)
+			}
+			if res == nil {
+				return nil, nil, fmt.Errorf("%s: working-source importer returned no candidate", r.path)
+			}
+		}
 		if res.Group != "" {
 			candidate.addToGroup(res.Group, source, res)
 			r.group = res.Group
@@ -292,6 +314,55 @@ func (p *Pipeline) PreviewMetadata(id ids.AssetID, metadata []byte, overlay func
 	}
 	files.sealed = true
 	return batch, files, nil
+}
+
+func (p *Pipeline) currentTexture(r *record, ctx *ImportContext) bool {
+	if r.importer.ID() != "texture" || r.group != "" || r.key == "" || r.err != "" {
+		return false
+	}
+	imp, ok := r.importer.(SourceDependencySalter)
+	if !ok || !imp.SourceDependencies() {
+		return false
+	}
+	salt, err := imp.CacheSalt(ctx)
+	return err == nil && p.cacheKey(r, ctx.Source, r.deps, salt) == r.key
+}
+
+// Pin all regions with their page before releasing the import lock. A missing or corrupt file forces a fresh import.
+func (p *Pipeline) snapshotTexture(r *record, files *candidateFiles) ([]asset.Entry, bool) {
+	entries := make([]asset.Entry, 0, 1+len(r.subs))
+	data := map[string][]byte{}
+	add := func(id ids.AssetID) bool {
+		e, ok := p.index.Lookup(id)
+		if !ok || e.Missing || e.Error != "" || e.Source != r.path || len(e.Artifacts) == 0 {
+			return false
+		}
+		for _, a := range e.Artifacts {
+			b, err := files.fallback.ReadFile(a.Path)
+			if err != nil || int64(len(b)) != a.Size {
+				return false
+			}
+			sum := sha256.Sum256(b)
+			if hex.EncodeToString(sum[:8]) != a.Hash {
+				return false
+			}
+			data[a.Path] = b
+		}
+		entries = append(entries, *e)
+		return true
+	}
+	if !add(r.id) {
+		return nil, false
+	}
+	for _, ref := range r.subs {
+		if !add(ref.id) {
+			return nil, false
+		}
+	}
+	for path, b := range data {
+		files.data[path] = b
+	}
+	return entries, true
 }
 
 // candidateFiles is a private artifact overlay, not a second asset pipeline. It exists only as long as a loader retains the published working generation.
