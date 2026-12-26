@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/gpu"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 func (c *Cache) validateLayout(sh *Shader, h gpu.ShaderHandle) error {

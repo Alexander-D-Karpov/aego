@@ -1,10 +1,10 @@
 package shell
 
 import (
-	"aego/core/ids"
-	"aego/editor/core/command"
-	"aego/editor/panels/references"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/panels/references"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func (a *App) showReferences(id ids.AssetID, deleting []ids.AssetID) {

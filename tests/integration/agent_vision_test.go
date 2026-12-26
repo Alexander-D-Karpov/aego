@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/agentui/backend"
-	"aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
 )
 
 const probePath = "assets/probe.png"

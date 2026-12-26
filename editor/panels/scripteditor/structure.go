@@ -1,8 +1,8 @@
 package scripteditor
 
 import (
-	"aego/core/mathx"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 const guideLevels = 32

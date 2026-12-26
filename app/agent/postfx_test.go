@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/modules/render2d"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 type postCameraHost struct {

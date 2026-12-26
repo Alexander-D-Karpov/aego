@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"aego/app/agent/mcp"
+	"go.akarpov.ru/aego/app/agent/mcp"
 )
 
 // Question is one ask_user call waiting in the Agent panel (11b5a).

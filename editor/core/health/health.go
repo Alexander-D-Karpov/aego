@@ -8,13 +8,13 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/engine/i18n"
-	"aego/engine/problems"
-	"aego/format/pixelart"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/format/pixelart"
+	"go.akarpov.ru/aego/project"
 )
 
 type Severity uint8

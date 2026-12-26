@@ -3,10 +3,10 @@ package narrative
 import (
 	"testing"
 
-	"aego/contracts/cinematic"
-	"aego/contracts/localization"
-	"aego/core/ids"
-	media "aego/core/mediatime"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/contracts/localization"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
 )
 
 type cueLog struct {

@@ -7,11 +7,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/workspace"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/workspace"
 )
 
 // A generic document view must not apply an old decision to newer text.

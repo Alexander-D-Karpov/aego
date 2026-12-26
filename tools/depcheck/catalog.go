@@ -4,11 +4,11 @@ import (
 	"reflect"
 	"strings"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func builtinCatalog() (*Catalog, error) {
@@ -27,7 +27,7 @@ func builtinCatalog() (*Catalog, error) {
 	}
 	dirs := map[string]string{}
 	for _, m := range mods {
-		dirs[m.Info().ID] = strings.TrimPrefix(modulePkg(m), "aego/")
+		dirs[m.Info().ID] = strings.TrimPrefix(modulePkg(m), "go.akarpov.ru/aego/")
 	}
 	out := &Catalog{}
 	for _, info := range man.Modules {

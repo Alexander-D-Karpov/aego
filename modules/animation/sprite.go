@@ -3,9 +3,9 @@ package animation
 import (
 	"math"
 
-	"aego/anim"
-	"aego/contracts/portrait"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/contracts/portrait"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/modules/animation/anim"
 )
 
 var _ portrait.Frames = (*Service)(nil)

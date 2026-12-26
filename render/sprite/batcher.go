@@ -3,14 +3,14 @@ package sprite
 import (
 	"unsafe"
 
-	"aego/core/bits"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/core/bits"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 const InstanceStride = 52

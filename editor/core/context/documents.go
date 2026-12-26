@@ -4,13 +4,13 @@ import (
 	"fmt"
 	"strings"
 
-	"aego/asset"
-	"aego/asset/importers/preset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/editor/core/document"
-	"aego/format/aetext"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/preset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 func (e *Editor) assetRequest(id ids.AssetID) (document.AssetRequest, error) {

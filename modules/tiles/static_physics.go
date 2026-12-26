@@ -3,11 +3,11 @@ package tiles
 import (
 	"slices"
 
-	"aego/asset"
-	"aego/contracts/physics2d"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
 )
 
 type staticTileEntry struct {

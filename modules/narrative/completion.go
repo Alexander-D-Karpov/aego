@@ -1,9 +1,9 @@
 package narrative
 
 import (
-	"aego/contracts/scriptwait"
-	"aego/engine"
-	"aego/script/abi"
+	"go.akarpov.ru/aego/contracts/scriptwait"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/script/abi"
 )
 
 type completion uint64

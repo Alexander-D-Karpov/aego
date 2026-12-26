@@ -5,7 +5,7 @@
 package bidi
 
 import (
-	ucd "aego/render/text/internal/typelib/typesetting/internal/unicodedata"
+	ucd "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/internal/unicodedata"
 )
 
 // Paragraph is the main entry point of the package.

@@ -1,11 +1,11 @@
 package camera
 
 import (
-	"aego/contracts/camera2d"
-	"aego/core/clock"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/engine/settings"
+	"go.akarpov.ru/aego/contracts/camera2d"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/settings"
 )
 
 const (

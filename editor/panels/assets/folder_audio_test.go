@@ -6,17 +6,17 @@ import (
 	"slices"
 	"testing"
 
-	"aego/asset"
-	audioimport "aego/asset/importers/audio"
-	"aego/asset/pipeline"
-	"aego/audio/codec/wav"
-	"aego/core/mathx"
-	"aego/editor/core/preview"
-	"aego/editor/core/services"
-	"aego/editor/core/tasks"
-	"aego/platform/input"
-	"aego/project"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/asset"
+	audioimport "go.akarpov.ru/aego/asset/importers/audio"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/preview"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/tasks"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func TestFolderAudioPreviewOnlyUsesReadyWaveform(t *testing.T) {

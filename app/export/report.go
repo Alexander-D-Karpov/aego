@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/engine/problems"
-	"aego/runtime/bundle"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/runtime/bundle"
 )
 
 type Issue struct {

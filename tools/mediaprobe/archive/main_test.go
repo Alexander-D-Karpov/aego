@@ -5,11 +5,11 @@ import (
 	"os"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/engine/i18n"
-	"aego/format/locales"
-	"aego/format/matroska"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/format/matroska"
 )
 
 func TestStationClips(t *testing.T) {

@@ -1,7 +1,7 @@
 package shaped
 
 import (
-	"aego/render/text/internal/typelib/typesetting/segmenter"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/segmenter"
 	"slices"
 )
 

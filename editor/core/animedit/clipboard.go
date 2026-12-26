@@ -4,14 +4,14 @@ import (
 	"math"
 	"slices"
 
-	"aego/anim"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/scene/mutate"
-	"aego/scene/propref"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/animation/anim"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/propref"
 )
 
 // CopiedKey is one key on the animation clipboard, timed from the earliest copied key.

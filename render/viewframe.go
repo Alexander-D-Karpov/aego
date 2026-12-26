@@ -4,16 +4,16 @@ import (
 	"fmt"
 	"time"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/culling"
-	"aego/render/debug"
-	"aego/render/lighting"
-	"aego/render/postfx"
-	"aego/render/shader"
-	"aego/render/sprite"
-	"aego/render/text"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/culling"
+	"go.akarpov.ru/aego/render/debug"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/render/view"
 )
 
 const maxClipDepth = 16

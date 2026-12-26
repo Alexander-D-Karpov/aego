@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // Presenter binds text parameters and input actions independently of element names or hierarchy.

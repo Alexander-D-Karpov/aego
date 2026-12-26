@@ -3,13 +3,13 @@ package scripting_test
 import (
 	"testing"
 
-	"aego/engine"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/modules/scripting"
-	"aego/scene/frame"
-	"aego/script/bind"
-	"aego/script/stdlib"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/scripting"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/stdlib"
 )
 
 // The scripting module builds an engine without the physics module.

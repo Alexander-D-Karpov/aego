@@ -3,8 +3,8 @@ package gameui
 import (
 	"testing"
 
-	"aego/contracts/inputactions"
-	"aego/engine"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/engine"
 )
 
 type readingInput struct {

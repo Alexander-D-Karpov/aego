@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"fmt"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 type condition struct {

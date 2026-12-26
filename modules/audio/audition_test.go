@@ -7,10 +7,10 @@ import (
 	"errors"
 	"testing"
 
-	"aego/asset"
-	"aego/audio/codec/wav"
-	"aego/audio/mix"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 func TestAuditionReadsOnlyRequestedFrames(t *testing.T) {

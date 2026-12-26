@@ -14,13 +14,13 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/edit"
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/editor/core/preview"
-	"aego/editor/core/workspace"
-	"aego/project"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/preview"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestPlatformerMaterialTilesAndUndo(t *testing.T) {

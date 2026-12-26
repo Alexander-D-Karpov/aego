@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"slices"
 
-	"aego/script/vm"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type Stats struct {

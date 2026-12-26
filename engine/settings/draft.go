@@ -3,8 +3,8 @@ package settings
 import (
 	"slices"
 
-	"aego/engine/i18n"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 // Draft retains the editing base independently of changes by scripts and other screens.

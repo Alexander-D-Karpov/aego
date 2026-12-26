@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/playground"
-	"aego/modules/render2d"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestTagsTryEditsRealTagIndexWithHistoryAndReset(t *testing.T) {

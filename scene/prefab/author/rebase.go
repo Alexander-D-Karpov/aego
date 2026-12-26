@@ -1,8 +1,8 @@
 package author
 
 import (
-	"aego/scene/prefab"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene/prefab"
 )
 
 type Conflict struct {

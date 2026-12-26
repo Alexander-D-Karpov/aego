@@ -7,13 +7,13 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/engine"
-	"aego/gpu"
-	"aego/render"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func TestImagePreviewLitPixelsAndLifetime(t *testing.T) {

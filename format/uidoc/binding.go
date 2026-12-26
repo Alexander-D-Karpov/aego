@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // Binding is a declarative projection of one named input onto one property.

@@ -4,12 +4,12 @@ import (
 	"bytes"
 	"fmt"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/gpu"
-	"aego/render/material"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 // materials holds the runtime shaders and materials; a reimported shader reaches its materials through Reload (D393).

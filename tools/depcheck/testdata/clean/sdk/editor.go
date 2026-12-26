@@ -3,5 +3,5 @@
 package sdk
 
 import (
-	_ "aego/editor/ext"
+	_ "go.akarpov.ru/aego/editor/ext"
 )

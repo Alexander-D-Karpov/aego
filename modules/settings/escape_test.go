@@ -3,11 +3,11 @@ package settings
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/engine"
-	es "aego/engine/settings"
-	raw "aego/platform/input"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	es "go.akarpov.ru/aego/engine/settings"
+	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func TestEscapeOpeningEdgeDoesNotAlsoCloseView(t *testing.T) {

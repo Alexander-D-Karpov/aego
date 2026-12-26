@@ -3,9 +3,9 @@ package manifest
 import (
 	"testing"
 
-	"aego/schema"
-	"aego/script/abi"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func TestComponentMethodsRoundTrip(t *testing.T) {

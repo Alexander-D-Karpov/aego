@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"aego/editor/core/document"
-	"aego/editor/core/state"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/state"
 )
 
 const (

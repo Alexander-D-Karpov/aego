@@ -7,15 +7,15 @@ import (
 	"os"
 	"path/filepath"
 
-	"aego/app/assembly"
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/project"
-	"aego/runtime/bundle"
-	"aego/sdk"
-	"aego/vfs/pakfs"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/runtime/bundle"
+	"go.akarpov.ru/aego/sdk"
+	"go.akarpov.ru/aego/vfs/pakfs"
 )
 
 func pakTool(p *project.Project, args []string, stdout, stderr io.Writer, mods ...sdk.Module) int {

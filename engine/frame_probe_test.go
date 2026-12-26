@@ -3,7 +3,7 @@ package engine
 import (
 	"testing"
 
-	"aego/platform"
+	"go.akarpov.ru/aego/platform"
 )
 
 // probeByteApp retains one small allocation per frame so allocator caches cannot make the engine's per-frame byte total skip an allocation.

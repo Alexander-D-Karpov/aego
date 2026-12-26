@@ -3,14 +3,14 @@ package editor
 import (
 	"fmt"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/ext"
-	"aego/engine/i18n"
-	"aego/render/material"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func materialDocumentHandlers(r *ext.Registry) error {

@@ -4,11 +4,11 @@ import (
 	"maps"
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/scene"
-	"aego/scene/prefab"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/prefab"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func (d *Document) instantiate(op Op, res *Result) (step, error) {

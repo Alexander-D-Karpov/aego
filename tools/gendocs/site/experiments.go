@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"aego/engine/docs/democheck"
+	"go.akarpov.ru/aego/engine/docs/democheck"
 )
 
 // Carry typed edits as complete JSON payloads so JS never rounds a seed or layer mask.

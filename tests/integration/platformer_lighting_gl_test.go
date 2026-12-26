@@ -16,12 +16,12 @@ import (
 	"slices"
 	"testing"
 
-	"aego/app/run"
-	"aego/core/log"
-	"aego/modules/gameplay"
-	"aego/project"
-	"aego/render"
-	"aego/render/lighting"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/lighting"
 )
 
 // The demonstration route is opt-in because it draws thousands of real frames; the regular suite still verifies the complete gameplay replay.

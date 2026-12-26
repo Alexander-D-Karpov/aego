@@ -6,7 +6,7 @@ import (
 	"math"
 	"syscall/js"
 
-	"aego/gpu"
+	"go.akarpov.ru/aego/gpu"
 )
 
 // The EXT_color_buffer_float gate is checked by the caller. RGBA16F blending does not require EXT_float_blend (which concerns 32-bit float attachments).

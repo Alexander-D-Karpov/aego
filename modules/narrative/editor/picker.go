@@ -1,12 +1,12 @@
 package editor
 
 import (
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/ui/core"
-	"aego/ui/widgets/palette"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets/palette"
 )
 
 type portPicker struct {

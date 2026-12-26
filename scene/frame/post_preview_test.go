@@ -3,9 +3,9 @@ package frame
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/render/postfx"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/view"
 )
 
 func TestPostPreviewBypassScopesToOutputCameraAndInstance(t *testing.T) {

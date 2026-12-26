@@ -6,11 +6,11 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/stats"
-	"aego/core/trace"
-	"aego/editor/core/context"
-	"aego/editor/core/play"
-	"aego/render"
+	"go.akarpov.ru/aego/core/stats"
+	"go.akarpov.ru/aego/core/trace"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/render"
 )
 
 func TestFPSUsesMeasuredFrameIntervals(t *testing.T) {

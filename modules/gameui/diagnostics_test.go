@@ -6,13 +6,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/engine/module"
-	"aego/format/locales"
-	"aego/format/uidoc"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 func TestScreenAuthoringDiagnostics(t *testing.T) {

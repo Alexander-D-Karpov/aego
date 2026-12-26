@@ -5,8 +5,8 @@ package golden
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/ui/dock"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/ui/dock"
 )
 
 func TestDockTabsGolden(t *testing.T) {

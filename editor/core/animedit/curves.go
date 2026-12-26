@@ -1,10 +1,10 @@
 package animedit
 
 import (
-	"aego/anim"
-	"aego/core/curve"
-	"aego/format/aetext"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/animation/anim"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 // Lanes is the number of curve lanes of a track, 0 when it has none to draw.

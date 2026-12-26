@@ -8,10 +8,10 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/gpu"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/gpu"
 )
 
 const vertSrc = `#version 330 core

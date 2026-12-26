@@ -3,7 +3,7 @@ package bind
 import (
 	"fmt"
 
-	"aego/script/abi"
+	"go.akarpov.ru/aego/script/abi"
 )
 
 const EventModule = "#event"

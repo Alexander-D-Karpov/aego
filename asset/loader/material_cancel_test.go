@@ -3,11 +3,11 @@ package loader
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/render/shaderx"
-	"aego/vfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/shaderx"
+	"go.akarpov.ru/aego/vfs"
 )
 
 func writeMaterialFixture(t *testing.T, files vfs.FS, path string, data []byte) {

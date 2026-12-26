@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	shimp "aego/asset/importers/shader"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	rshader "aego/render/shader"
+	"go.akarpov.ru/aego/asset"
+	shimp "go.akarpov.ru/aego/asset/importers/shader"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	rshader "go.akarpov.ru/aego/render/shader"
 )
 
 func relativeContext(source string, files map[string]string) *pipeline.ImportContext {

@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func TestTileSetAssetCreateSaveReopen(t *testing.T) {

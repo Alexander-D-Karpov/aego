@@ -3,11 +3,11 @@ package animation
 import (
 	"errors"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/engine/module"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 const (

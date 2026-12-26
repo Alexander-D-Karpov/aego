@@ -4,10 +4,10 @@ import (
 	"errors"
 	"math"
 
-	"aego/asset"
-	"aego/core/curve"
-	"aego/core/mathx"
-	"aego/render/sprite"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/sprite"
 )
 
 const MaxCapacity = 65536

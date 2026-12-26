@@ -1,12 +1,12 @@
 package sdk
 
 import (
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/modules/render2d"
-	"aego/modules/render3d"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/modules/render3d"
+	"go.akarpov.ru/aego/scene"
 )
 
 type (

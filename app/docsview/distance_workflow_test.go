@@ -7,10 +7,10 @@ import (
 	"math"
 	"testing"
 
-	"aego/app/playground"
-	"aego/modules/physics"
-	"aego/modules/physics/components"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/modules/physics"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestDistanceTryChangesRealJointAndResets(t *testing.T) {

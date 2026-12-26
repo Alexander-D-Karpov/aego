@@ -4,13 +4,13 @@ import (
 	"math"
 	"testing"
 
-	"aego/audio/mix"
-	lp "aego/contracts/localplay"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/scene"
-	"aego/schema"
+	lp "go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/scene"
 )
 
 type localFixture struct {

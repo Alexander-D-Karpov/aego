@@ -3,7 +3,7 @@ package document
 import (
 	"testing"
 
-	"aego/scene"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestPrefabModeNavigation(t *testing.T) {

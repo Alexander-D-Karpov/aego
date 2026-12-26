@@ -6,9 +6,9 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/modules/gameplay"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 // Exercise the site's actual isolated project rather than changing the user's platformer scene.

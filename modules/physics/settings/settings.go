@@ -3,12 +3,12 @@ package settings
 import (
 	"math"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/engine/module"
-	"aego/format/aetext"
-	"aego/modules/physics/world"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/physics/world"
 )
 
 const (

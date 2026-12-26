@@ -1,11 +1,11 @@
 package gameui
 
 import (
-	"aego/core/clock"
-	"aego/core/curve"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/format/uidoc"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 type motion struct {

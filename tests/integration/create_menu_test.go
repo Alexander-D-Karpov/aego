@@ -4,14 +4,14 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/edit"
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/editor/shell"
-	"aego/modules/animation"
-	"aego/platform"
-	"aego/platform/input"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/shell"
+	"go.akarpov.ru/aego/modules/animation"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
 )
 
 func createMenuPoint(s *edit.Session) mathx.Vec2 {

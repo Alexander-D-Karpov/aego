@@ -6,7 +6,7 @@ import (
 	"embed"
 	"io/fs"
 
-	"aego/engine/module"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 //go:embed res/docs

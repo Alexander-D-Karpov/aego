@@ -3,7 +3,7 @@
 package sdl
 
 import (
-	"aego/platform"
+	"go.akarpov.ru/aego/platform"
 	"runtime"
 	"strings"
 	"testing"

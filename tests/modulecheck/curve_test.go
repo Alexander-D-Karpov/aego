@@ -3,15 +3,15 @@ package modulecheck
 import (
 	"testing"
 
-	"aego/app/assembly"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/modules/scripting"
-	"aego/script/abi"
-	"aego/script/bind"
-	"aego/script/bind/manifest"
-	"aego/script/stdlib"
-	"aego/tests/modulecheck/fakephys"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/scripting"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bind/manifest"
+	"go.akarpov.ru/aego/script/stdlib"
+	"go.akarpov.ru/aego/tests/modulecheck/fakephys"
 )
 
 func TestCurveFieldReachesScripts(t *testing.T) {
@@ -41,7 +41,7 @@ func TestCurveFieldReachesScripts(t *testing.T) {
 		t.Fatalf("Falloff %+v %v", f, ok)
 	}
 	if _, ok := m.FuncDoc(stdlib.ModCurve, "Eval"); !ok {
-		t.Fatal("aego/curve.Eval is missing")
+		t.Fatal("go.akarpov.ru/aego/curve.Eval is missing")
 	}
 	back, err := manifest.Decode(manifest.Encode(m))
 	if err != nil || back.ABIHash != m.ABIHash {

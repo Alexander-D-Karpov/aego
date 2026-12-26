@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/playground"
-	"aego/modules/gameplay"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/scene"
 )
 
 func loadLifetimeTry(t *testing.T) *App {

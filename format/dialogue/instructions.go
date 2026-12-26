@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 type arm struct {

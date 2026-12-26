@@ -6,12 +6,12 @@ import (
 	"os"
 	"testing"
 
-	"aego/asset/silhouette"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/modules/physics/components"
-	"aego/modules/render2d"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset/silhouette"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestPlatformerCharacterShadowOutlines(t *testing.T) {

@@ -3,9 +3,9 @@ package integration
 import (
 	"testing"
 
-	"aego/modules/animation"
-	"aego/platform/input"
-	"aego/scene"
+	"go.akarpov.ru/aego/modules/animation"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
 )
 
 // Create → Animation → Clip from the palette: a new clip file, an Animation Player that plays it, one Undo for the component.

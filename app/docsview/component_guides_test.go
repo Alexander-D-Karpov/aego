@@ -9,9 +9,9 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"aego/app/playground"
-	"aego/engine/docs"
-	"aego/engine/module"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 // Build the reference catalog from authored guides before adding any component demos.

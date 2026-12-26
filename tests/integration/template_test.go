@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/edit"
-	"aego/editor/panels/welcome"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/editor/panels/welcome"
 )
 
 // A new 2D project matches Getting started: sidecars for every script, a Move action and the Spinner example.

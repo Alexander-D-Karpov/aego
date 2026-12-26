@@ -7,7 +7,7 @@ import (
 	"errors"
 	"testing"
 
-	"aego/runtime/bundle"
+	"go.akarpov.ru/aego/runtime/bundle"
 )
 
 func TestCaptureDisabled(t *testing.T) {

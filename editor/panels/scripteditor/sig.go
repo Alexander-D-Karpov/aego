@@ -3,11 +3,11 @@ package scripteditor
 import (
 	"strings"
 
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/script/langsvc"
-	"aego/ui/core"
-	"aego/ui/draw"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/script/langsvc"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/draw"
 )
 
 type sigState struct {

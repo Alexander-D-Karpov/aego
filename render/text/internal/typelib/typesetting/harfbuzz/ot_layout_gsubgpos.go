@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"math"
 
-	"aego/render/text/internal/typelib/typesetting/font"
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
-	ucd "aego/render/text/internal/typelib/typesetting/internal/unicodedata"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	ucd "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/internal/unicodedata"
 )
 
 // ported from harfbuzz/src/hb-ot-layout-gsubgpos.hh Copyright © 2007,2008,2009,2010  Red Hat, Inc. 2010,2012  Google, Inc.  Behdad Esfahbod

@@ -156,6 +156,8 @@ While a game runs in the editor, every frame is recorded: its time step, time sc
 - `Ctrl+Left` and `Ctrl+Right` move one frame back or forward.
 - After a rewind the game waits paused at that frame. Play or Step starts a new timeline from there and forgets the frames after it.
 
+Portal crossings leave a marker on the timeline. Hover over it to see both scene names. Click it to jump to the start of the destination, or scrub to the left of it to inspect the previous level. Resuming from an earlier frame discards later crossings.
+
 The editor keeps copies of the game along the timeline, so rewinding is quick even in long sessions. When a module keeps state that cannot be copied, the bar says "keyframes off" with its name. Rewinding then restarts the game from the scene as it was when Play started, and dragging back moves the cursor and rewinds when you release.
 
 While the editor holds the game paused, nothing runs and nothing is recorded. A pause the game makes itself, such as a pause menu, keeps running and recording. Saves the game makes during playback are not written to disk again.

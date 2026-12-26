@@ -3,10 +3,10 @@ package inspector
 import (
 	"strconv"
 
-	"aego/core/mathx"
-	"aego/schema"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func hintLabel(n string, i int) string {

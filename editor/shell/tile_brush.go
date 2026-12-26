@@ -4,14 +4,14 @@ import (
 	"context"
 	"errors"
 
-	"aego/core/mathx"
-	"aego/editor/core/document"
-	"aego/editor/core/history/commands"
-	"aego/engine/i18n"
-	"aego/modules/tiles"
-	"aego/modules/tiles/authoring"
-	"aego/scene"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/modules/tiles/authoring"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 func (a *App) armTileBrush(sceneDoc *document.SceneDocument, h scene.NodeHandle, brush authoring.PaintTool, val tiles.CellValue, label string) {

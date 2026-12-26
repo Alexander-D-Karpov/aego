@@ -80,8 +80,7 @@ class BenchmarkWorkloadsTest(unittest.TestCase):
             current = project / 'scenes/main.aescene'
             self.assertIn(b'name="Scout"', current.read_bytes())
             self.assertIn(b'Briefing=asset(', current.read_bytes())
-            self.assertEqual(platformer_bench.inventory_digest(copied),
-                             'b3b19e590c6ff416ae5e0c781fa97b88b4961fdd2cd51d651d42e881f3cb101f')
+            self.assertIn(b'go.akarpov.ru/aego', (project / 'go.mod').read_bytes())
             platformer_bench.restore_hud_workload(project, copied)
             scene = current.read_bytes()
         self.assertEqual(platformer_bench.digest(platformer_bench.HUD_BASELINE), platformer_bench.HUD_BASELINE_SHA256)

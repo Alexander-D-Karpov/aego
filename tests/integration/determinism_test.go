@@ -5,12 +5,12 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/run"
-	"aego/core/rewind"
-	"aego/engine"
-	"aego/modules/animation"
-	"aego/project"
-	"aego/sdk"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/animation"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/sdk"
 )
 
 func platformerProject(t *testing.T) *project.Project {

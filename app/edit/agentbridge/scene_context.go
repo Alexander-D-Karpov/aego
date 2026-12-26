@@ -6,10 +6,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"aego/app/agent"
-	"aego/app/agent/mcp"
-	"aego/scene"
-	"aego/scene/scriptcomp"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agent/mcp"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/scriptcomp"
 )
 
 var errNoScene = errors.New("no scene is open")

@@ -3,10 +3,10 @@ package sceneio
 import (
 	"testing"
 
-	"aego/core/curve"
-	"aego/scene"
-	"aego/scene/prefab"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/prefab"
 )
 
 func TestPrefabSnapshotRetainsIndependentNestedOrphanProperties(t *testing.T) {

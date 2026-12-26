@@ -10,12 +10,12 @@ import (
 	"strings"
 	"time"
 
-	"aego/app/agent"
-	"aego/app/agent/mcp"
-	gameexport "aego/app/export"
-	"aego/editor/core/context"
-	"aego/editor/core/services"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agent/mcp"
+	gameexport "go.akarpov.ru/aego/app/export"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 func (b *Bridge) deliveryTools() []mcp.Tool {

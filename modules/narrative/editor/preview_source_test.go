@@ -3,10 +3,10 @@ package editor
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/asset/loader"
-	"aego/core/ids"
-	"aego/vfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/vfs"
 )
 
 func TestPreviewTracksAllArtifactsOfOneClip(t *testing.T) {

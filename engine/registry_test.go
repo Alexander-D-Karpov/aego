@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/errs"
+	"go.akarpov.ru/aego/core/errs"
 )
 
 type orderSys struct {

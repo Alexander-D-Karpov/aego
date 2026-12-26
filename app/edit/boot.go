@@ -6,8 +6,8 @@ import (
 	"runtime"
 	"strings"
 
-	"aego/engine"
-	"aego/platform"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/platform"
 )
 
 func startBoot(verb string) {

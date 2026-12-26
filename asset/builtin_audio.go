@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 const builtinAudioRate = 32000

@@ -4,13 +4,13 @@ import (
 	"errors"
 	"fmt"
 
-	"aego/core/clock"
-	"aego/core/log"
-	"aego/core/rng"
-	"aego/engine"
-	"aego/platform/input"
-	"aego/scene"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/rng"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 var errNoCtx = errors.New("host function called without a binding context")

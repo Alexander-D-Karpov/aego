@@ -10,15 +10,15 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/art"
-	"aego/asset"
-	"aego/asset/importers/artsource"
-	"aego/core/ids"
-	"aego/editor/core/artedit"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/schema"
-	"aego/sdk"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/artsource"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/schema"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/sdk"
 )
 
 type createFileSettings struct {
@@ -201,7 +201,7 @@ func TestCreateFileActionsProduceImportedSources(t *testing.T) {
 	if len(questions) != 1 || questions[0].Submit == nil {
 		t.Fatal("headless import must offer a path when no native picker is available")
 	}
-	source, err := filepath.Abs(filepath.Join("..", "..", "art", "testdata", "aseprite", "upstream", "tags3.aseprite"))
+	source, err := filepath.Abs(filepath.Join("..", "..", "modules", "art", "document", "testdata", "aseprite", "upstream", "tags3.aseprite"))
 	if err != nil {
 		t.Fatal(err)
 	}

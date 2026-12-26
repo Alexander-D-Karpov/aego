@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/project"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestMaterializePlayCopiesIndependentFilesAndHardlinks(t *testing.T) {

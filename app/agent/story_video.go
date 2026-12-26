@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"strconv"
 
-	"aego/asset"
-	"aego/asset/loader"
-	"aego/format/matroska"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/format/matroska"
 )
 
 type clipProbe struct {

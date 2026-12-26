@@ -7,7 +7,7 @@ import (
 	"errors"
 	"sort"
 
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
 )
 
 // This file implements the logic needed to use a cmap.

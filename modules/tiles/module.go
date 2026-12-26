@@ -6,28 +6,28 @@ import (
 	"math"
 	"slices"
 
-	"aego/asset"
-	"aego/contracts/localplay"
-	"aego/contracts/motion2d"
-	"aego/contracts/persistence"
-	"aego/contracts/physics2d"
-	"aego/contracts/shapes2d"
-	"aego/core/clock"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/format/aetext"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/render/sprite"
-	"aego/save"
-	"aego/scene"
-	"aego/scene/frame"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/asset"
+
+	"go.akarpov.ru/aego/contracts/motion2d"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/contracts/shapes2d"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 const (
@@ -1428,115 +1428,6 @@ func installScripts(m *bind.Module) {
 		alt, ok := td.Alternative(cv.Ref.Alternative)
 		return ok && slices.Contains(alt.Tags, tag)
 	}, bind.Doc("Reports whether the tile at (x, y) carries the given tag."), bind.Params("node", "x", "y", "tag"))
-}
-
-func (m *LevelManager) stepPortals(ctx *engine.Context, sc *scene.Scene) bool {
-	if m.portalQueued {
-		return true
-	}
-	if m.arrivalSpawn != "" {
-		want := m.arrivalSpawn
-		m.arrivalSpawn = ""
-		m.arriveAtSpawn(ctx, ids.NodeID{}, want)
-	}
-	if !m.pendingPlacement.IsZero() {
-		m.finishPlacedArrival(ctx)
-		return false
-	}
-	if m.portalCooldown > 0 {
-		m.portalCooldown--
-		return false
-	}
-	hit := m.pendingPortal
-	if hit == nil {
-		var owner scene.NodeHandle
-		hit, owner = touchedPortal(sc)
-		if hit != nil && hit.TargetInstance != "" && m.enterPlacedPortal(ctx, owner, hit) {
-			m.portalCooldown = 60
-			return false
-		}
-	}
-	if hit == nil {
-		return false
-	}
-	host, ok := engine.ServiceOf[persistence.Host](ctx.World, persistence.HostID)
-	if !ok || host == nil {
-		return false
-	}
-	m.pendingPortal = hit
-	m.portalQueued = true
-	m.portalRequest++
-	request := m.portalRequest
-	spawn := hit.TargetSpawn
-	sourceWorld := ctx.World
-	targetID := hit.TargetScene.ID
-	eng := ctx.Engine
-	call := func() {
-		if !m.portalQueued || request != m.portalRequest || LevelsOf(sourceWorld) != m {
-			return
-		}
-		m.portalQueued = false
-		m.pendingPortal = nil
-		m.portalCooldown = 60
-		world := sourceWorld
-		if music, ok := engine.ServiceOf[persistence.PortalMusic](world, persistence.PortalMusicID); ok {
-			if resume := music.HoldPortalMusic(); resume != nil {
-				defer func() { resume(world) }()
-			}
-		}
-		var carry func(localplay.Session)
-		if current, ok := engine.ServiceOf[localplay.Handoff](world, localplay.ServiceID); ok {
-			carry = current.KeepSeats()
-		}
-		if err := host.LoadScene(targetID); err != nil {
-			if eng != nil {
-				eng.Log().Log("tiles", log.Error, CodeMissingPortal+" portal destination failed to load", log.F("error", err.Error()))
-			}
-			return
-		}
-		// Editor Play replaces its world when switching documents.
-		if owner, ok := host.(interface{ World() *engine.World }); ok {
-			world = owner.World()
-		}
-		if carry != nil {
-			if next, ok := engine.ServiceOf[localplay.Session](world, localplay.HandoffID); ok {
-				carry(next)
-			}
-		}
-		if dest := LevelsOf(world); dest != nil && dest.scene != sc {
-			dest.arrivalSpawn = spawn
-			dest.startArrivalEffect(*hit)
-		}
-	}
-	if ctx.Engine != nil {
-		ctx.Engine.Jobs().OnMain(call)
-	} else {
-		call()
-	}
-	return true
-}
-
-func touchedPortal(sc *scene.Scene) (*Portal2D, scene.NodeHandle) {
-	ph, ok := findPortalTraveler(sc)
-	if !ok {
-		return nil, scene.NodeHandle{}
-	}
-	ppos := sc.WorldPosition(ph)
-	var hit *Portal2D
-	var owner scene.NodeHandle
-	scene.Query1[Portal2D](sc).Each(func(h scene.NodeHandle, p *Portal2D) {
-		if hit != nil || !sc.EffectiveEnabled(h) || (p.TargetScene.ID.IsZero() && p.TargetInstance == "") {
-			return
-		}
-		pos := sc.WorldPosition(h)
-		dx := ppos.X - pos.X
-		dy := ppos.Y - pos.Y
-		if dx*dx+dy*dy <= 1.1*1.1 {
-			cp := *p
-			hit, owner = &cp, h
-		}
-	})
-	return hit, owner
 }
 
 func findPortalTraveler(sc *scene.Scene) (scene.NodeHandle, bool) {

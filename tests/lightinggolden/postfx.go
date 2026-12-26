@@ -6,12 +6,12 @@ import (
 	"slices"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render"
-	"aego/render/lighting"
-	"aego/render/postfx"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/view"
 )
 
 func RunPostProcess(g *Rig, report *Report) {

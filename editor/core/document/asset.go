@@ -7,9 +7,9 @@ import (
 	"path"
 	"strings"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 // AssetRequest is resolved by the asset index: Selected identifies a frame, Asset its source sheet with shared metadata/history; generated artifacts may lack SourcePath.

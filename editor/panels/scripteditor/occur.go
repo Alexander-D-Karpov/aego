@@ -4,11 +4,11 @@ import (
 	"bytes"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/editor/core/code/highlight"
-	"aego/editor/core/code/search"
-	"aego/render/text"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/code/highlight"
+	"go.akarpov.ru/aego/editor/core/code/search"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 const (

@@ -5,7 +5,7 @@ package web
 import (
 	"syscall/js"
 
-	"aego/platform/input"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func (p *Platform) anyPad() bool {

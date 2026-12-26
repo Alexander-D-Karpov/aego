@@ -3,7 +3,7 @@ package theme
 import (
 	"strings"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type GutterMetrics struct {

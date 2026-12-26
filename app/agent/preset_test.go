@@ -1,8 +1,8 @@
 package agent
 
 import (
-	"aego/asset"
 	"bytes"
+	"go.akarpov.ru/aego/asset"
 	"os"
 	"path/filepath"
 	"strings"

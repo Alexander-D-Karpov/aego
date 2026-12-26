@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"path"
 
-	"aego/app/agent"
+	"go.akarpov.ru/aego/app/agent"
 )
 
 var _ agent.InterfaceHost = (*Bridge)(nil)

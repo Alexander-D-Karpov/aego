@@ -1,8 +1,8 @@
 package locales
 
 import (
-	"aego/core/ids"
 	"fmt"
+	"go.akarpov.ru/aego/core/ids"
 	"maps"
 	"slices"
 	"strings"

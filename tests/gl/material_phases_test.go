@@ -9,16 +9,16 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset"
-	shaderimport "aego/asset/importers/shader"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/render/sprite"
+	"go.akarpov.ru/aego/asset"
+	shaderimport "go.akarpov.ru/aego/asset/importers/shader"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/sprite"
 )
 
 // TestMaterialPhaseMeasurements separates import/reference, player decode, driver link, first draw and frame-end publication.

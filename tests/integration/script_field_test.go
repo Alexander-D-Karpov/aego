@@ -6,12 +6,12 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/project"
-	"aego/schema"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/project"
 )
 
 // The Inspector writes script fields through a mutation, and Undo restores them.

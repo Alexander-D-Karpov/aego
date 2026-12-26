@@ -10,9 +10,9 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/vfs/osfs"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/vfs/osfs"
 )
 
 type File interface {

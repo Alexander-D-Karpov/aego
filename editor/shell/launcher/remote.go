@@ -7,12 +7,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/project"
-	"aego/project/remoteexample"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/project/remoteexample"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 // RemoteExamples is backed by the existing remoteexample store and HTTPS client. Implementations must not launch games, plugins or external commands.

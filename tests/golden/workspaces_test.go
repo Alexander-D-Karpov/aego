@@ -5,14 +5,14 @@ package golden
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/core/trace"
-	"aego/editor/core/services"
-	"aego/editor/core/workspace"
-	"aego/editor/panels/events"
-	"aego/editor/panels/watch"
-	"aego/editor/shell"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/trace"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/panels/events"
+	"go.akarpov.ru/aego/editor/panels/watch"
+	"go.akarpov.ru/aego/editor/shell"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 type panelStub string

@@ -10,13 +10,13 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"aego/format/fontpack"
-	"aego/render/text/internal/typelib/typesetting/di"
-	"aego/render/text/internal/typelib/typesetting/font"
-	"aego/render/text/internal/typelib/typesetting/language"
-	"aego/render/text/internal/typelib/typesetting/segmenter"
-	"aego/render/text/internal/typelib/typesetting/shaping"
-	"aego/render/text/internal/typelib/ximage/math/fixed"
+	"go.akarpov.ru/aego/format/fontpack"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/di"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/language"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/segmenter"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/shaping"
+	"go.akarpov.ru/aego/render/text/internal/typelib/ximage/math/fixed"
 )
 
 type Face struct {

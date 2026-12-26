@@ -8,13 +8,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	audioimport "aego/asset/importers/audio"
-	shaderimport "aego/asset/importers/shader"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/project"
-	rshader "aego/render/shader"
+	"go.akarpov.ru/aego/asset"
+	audioimport "go.akarpov.ru/aego/asset/importers/audio"
+	shaderimport "go.akarpov.ru/aego/asset/importers/shader"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/project"
+	rshader "go.akarpov.ru/aego/render/shader"
 )
 
 // The fake tools leave a marker if invoked. This exercises the actual editor startup and reimport pipeline, not just the importers in isolation.

@@ -3,10 +3,10 @@ package gameui
 import (
 	"testing"
 
-	"aego/contracts/inputactions"
-	"aego/core/mathx"
-	"aego/format/aetext"
-	"aego/format/uidoc"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 func TestPaletteStates(t *testing.T) {

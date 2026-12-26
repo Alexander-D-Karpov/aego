@@ -3,12 +3,12 @@ package editor
 import (
 	"slices"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/ui/core"
-	"aego/ui/widgets"
-	"aego/ui/widgets/palette"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
+	"go.akarpov.ru/aego/ui/widgets/palette"
 )
 
 type imageChannelPicker struct {

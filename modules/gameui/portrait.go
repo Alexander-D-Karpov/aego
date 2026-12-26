@@ -1,10 +1,10 @@
 package gameui
 
 import (
-	"aego/contracts/portrait"
-	"aego/core/ids"
-	"aego/engine"
-	"aego/format/uidoc"
+	"go.akarpov.ru/aego/contracts/portrait"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 // Authored sprites remain visible in the editor preview until a live presenter takes ownership.

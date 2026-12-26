@@ -1,9 +1,9 @@
 package docstool
 
 import (
-	"aego/app/playground"
-	"aego/engine/docs"
-	"aego/script/diag"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/script/diag"
 )
 
 func diagnoser(pg *playground.Playground) func(string, *docs.DiagInfo) {

@@ -1,10 +1,10 @@
 package dock
 
 import (
-	"aego/core/mathx"
-	"aego/ui/core"
-	"aego/ui/draw"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/draw"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func (t *Tree) Maximized() string {

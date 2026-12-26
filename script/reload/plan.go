@@ -5,10 +5,10 @@ import (
 	"slices"
 	"sort"
 
-	"aego/script/abi"
-	"aego/script/bytecode"
-	"aego/script/diag"
-	"aego/script/source"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/source"
 )
 
 type Conversion uint8

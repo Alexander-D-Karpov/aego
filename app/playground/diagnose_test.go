@@ -3,7 +3,7 @@ package playground
 import (
 	"testing"
 
-	"aego/script/diag"
+	"go.akarpov.ru/aego/script/diag"
 )
 
 func TestDiagnosticExamples(t *testing.T) {

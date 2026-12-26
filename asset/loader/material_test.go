@@ -4,13 +4,13 @@ import (
 	"fmt"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/gpu"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/render/shaderx"
-	"aego/vfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/shaderx"
+	"go.akarpov.ru/aego/vfs"
 )
 
 func loaderShader(t *testing.T, declarations string) []byte {

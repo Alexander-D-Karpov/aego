@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/importers/sequence"
-	"aego/asset/pipeline"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/sequence"
+	"go.akarpov.ru/aego/asset/pipeline"
 )
 
 func TestInvalidSequenceSources(t *testing.T) {

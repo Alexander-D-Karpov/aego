@@ -1,17 +1,17 @@
 package tiles
 
 import (
-	"aego/contracts/shapes2d"
+	"go.akarpov.ru/aego/contracts/shapes2d"
 	"slices"
 	"testing"
 
-	"aego/asset"
-	"aego/contracts/physics2d"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestStaticTilesPublishImmutableDirtyChunks(t *testing.T) {

@@ -3,7 +3,7 @@ package texture
 import (
 	"sync"
 
-	"aego/gpu"
+	"go.akarpov.ru/aego/gpu"
 )
 
 type UploadOptions struct {

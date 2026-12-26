@@ -1,20 +1,20 @@
 package vcsdiff
 
 import (
-	"aego/core/ids"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/i18n"
 	"path"
 	"strconv"
 
-	"aego/asset/pipeline"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/scenediff"
-	"aego/editor/core/services"
-	"aego/editor/core/tasks"
-	"aego/editor/core/vcs"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/scenediff"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/tasks"
+	"go.akarpov.ru/aego/editor/core/vcs"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const ID = "structural_diff"

@@ -6,8 +6,8 @@ import (
 	"bytes"
 	"syscall/js"
 
-	"aego/core/mathx"
-	"aego/gpu/internal/glstate"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu/internal/glstate"
 )
 
 // The caller redraws this 8×8 tile with the reference resolve if the clear differs.

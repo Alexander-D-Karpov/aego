@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/app/agent"
-	"aego/editor/core/assetops"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/project"
 )
 
 // scriptUndo is an applied script edit: the open buffer's revision after it, or the text on disk.

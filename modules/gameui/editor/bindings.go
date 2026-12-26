@@ -5,11 +5,11 @@ import (
 	"slices"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/format/uidoc"
-	"aego/schema"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func bindingTargets(e *uidoc.Element) []string {

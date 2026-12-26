@@ -3,18 +3,18 @@
 package docsview
 
 import (
-	"aego/engine/docs/democheck"
 	"encoding/json"
+	"go.akarpov.ru/aego/engine/docs/democheck"
 	"runtime"
 	"strings"
 	"testing"
 	"time"
 
-	"aego/app/playground"
-	"aego/contracts/persistence"
-	"aego/engine"
-	"aego/modules/savegame"
-	"aego/save"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/savegame"
+	"go.akarpov.ru/aego/modules/savegame/save"
 )
 
 type componentRuntimeHooks struct {

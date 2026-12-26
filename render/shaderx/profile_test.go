@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/render/shader"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 func TestCommentsDoNotDeclareMetadataOrEntries(t *testing.T) {

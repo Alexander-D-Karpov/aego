@@ -5,15 +5,15 @@ import (
 	"strings"
 	"testing"
 
-	"aego/contracts/localplay"
-	"aego/core/ids"
-	"aego/format/dialogue"
-	"aego/modules/gameui"
-	actions "aego/modules/input"
-	"aego/modules/narrative"
-	"aego/platform"
-	raw "aego/platform/input"
-	"aego/tools/stationradio"
+	"go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/modules/gameui"
+	actions "go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/modules/narrative"
+	"go.akarpov.ru/aego/platform"
+	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/tools/stationradio"
 )
 
 func TestStationRadio(t *testing.T) {

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/agentui"
 )
 
 func TestUsageEventUpdatesContextWindow(t *testing.T) {

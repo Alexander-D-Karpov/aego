@@ -1,6 +1,6 @@
 package scene
 
-import "aego/core/mathx"
+import "go.akarpov.ru/aego/core/mathx"
 
 type presEntry struct {
 	owner NodeHandle

@@ -5,15 +5,15 @@ package mutate_test
 import (
 	"unsafe"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/editor/core/history"
-	"aego/editor/core/history/commands"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func legacyNode(t history.Target, id ids.NodeID) (*scene.Scene, scene.NodeHandle, error) {

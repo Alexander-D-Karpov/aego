@@ -49,7 +49,7 @@ LOAD_TESTS = {
     "graph-and-timeline": ("profile", ["modules/narrative/editor.TestLargeDialogue",
                                       "modules/narrative/editor.TestLongTimeline"]),
     "long-media": ("profile", [MEDIA_TEST]),
-    "race": ("race", ["modules/narrative.TestSequencePendingLifetime", "audio/mix.TestTapConcurrent",
+    "race": ("race", ["modules/narrative.TestSequencePendingLifetime", "modules/audio/core/mix.TestTapConcurrent",
                       "format/dialogue.TestVisitBuffersArePrivateUntilCommit", "script/bind.TestRepeatedHostLabels",
                       "script/vm.TestHostStringCacheIsBoundedAndWeak", "modules/narrative/editor.TestLiveDialogueSearchAndUndo",
                       "render/recording.TestCancelOnFlush"]),
@@ -206,7 +206,7 @@ def media_evidence(folder, log, *, write=False):
     with log.open(encoding="utf-8") as stream:
         for event in map(json.loads, stream):
             if (event["Action"] == "output"
-                    and event["Package"].removeprefix("aego/") + "." + event.get("Test", "") == MEDIA_TEST):
+                    and event["Package"].removeprefix("go.akarpov.ru/aego/") + "." + event.get("Test", "") == MEDIA_TEST):
                 parts.append(event["Output"])
     output = "".join(parts)
     pattern = r"media segment=(\d+) locale=(\d+) seek_ns=(\d+) max_drift_ns=(\d+) heap=(\d+) ahead=(\d+)"
@@ -353,7 +353,7 @@ def read_results(log):
     ends, output = {}, defaultdict(list)
     with log.open(encoding="utf-8") as stream:
         for event in map(json.loads, stream):
-            pkg = event["Package"].removeprefix("aego/")
+            pkg = event["Package"].removeprefix("go.akarpov.ru/aego/")
             name = event.get("Test")
             if not name and event["Action"] in ("pass", "fail", "skip"):
                 if pkg in ends:

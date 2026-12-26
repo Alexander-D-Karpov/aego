@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	media "aego/core/mediatime"
+	media "go.akarpov.ru/aego/core/mediatime"
 )
 
 func TestWindowEdges(t *testing.T) {

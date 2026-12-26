@@ -11,19 +11,19 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/art"
-	"aego/core/log"
-	"aego/editor/core/artedit"
-	"aego/platform/input"
-	"aego/platform/sdl"
-	"aego/project"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/platform/sdl"
+	"go.akarpov.ru/aego/project"
 )
 
 // Exercise PNG import, painting and Undo through the SDL editor and the indexed Art Studio document.
 func TestAsepriteImportNativeEditor(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	data, err := os.ReadFile(filepath.Join("..", "..", "art", "testdata", "aseprite", "upstream", "tags3.aseprite"))
+	data, err := os.ReadFile(filepath.Join("..", "..", "modules", "art", "document", "testdata", "aseprite", "upstream", "tags3.aseprite"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -153,7 +153,7 @@ func TestAsepriteImportNativeEditor(t *testing.T) {
 func TestAsepriteImportNativeWarningsNeedConsent(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	data, err := os.ReadFile(filepath.Join("..", "..", "art", "testdata", "aseprite", "upstream", "tags3x123reps.aseprite"))
+	data, err := os.ReadFile(filepath.Join("..", "..", "modules", "art", "document", "testdata", "aseprite", "upstream", "tags3x123reps.aseprite"))
 	if err != nil {
 		t.Fatal(err)
 	}

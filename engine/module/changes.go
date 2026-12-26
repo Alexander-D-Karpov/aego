@@ -3,9 +3,9 @@ package module
 import (
 	"slices"
 
-	"aego/core/ids"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
 )
 
 type Change struct {

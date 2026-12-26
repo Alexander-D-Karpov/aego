@@ -1,8 +1,8 @@
 package sceneview
 
 import (
-	"aego/editor/core/document"
-	"aego/scene"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/scene"
 )
 
 func ModeFor(vm document.ViewMode, s *scene.Scene) Mode {

@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/anim"
-	"aego/format/aetext"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/animation/anim"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 type textDoc interface {

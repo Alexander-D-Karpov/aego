@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"aego/asset"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 // Capabilities describe supported authoring operations, not file extensions.

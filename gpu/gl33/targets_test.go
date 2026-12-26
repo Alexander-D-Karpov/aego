@@ -7,11 +7,11 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/gpu/gl33/gl"
-	"aego/platform"
-	"aego/platform/sdl"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/gl33/gl"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/sdl"
 )
 
 func testDevice(t *testing.T) *Device {

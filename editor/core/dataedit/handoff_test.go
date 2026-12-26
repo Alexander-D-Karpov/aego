@@ -3,9 +3,9 @@ package dataedit
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
 )
 
 func TestCheckHandoffWorkRejectsInvalidState(t *testing.T) {

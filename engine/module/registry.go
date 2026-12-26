@@ -1,18 +1,18 @@
 package module
 
 import (
-	"aego/engine/settings"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/format/aetext"
 	"io/fs"
 	"reflect"
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/engine"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func validModuleID(id string) bool {
@@ -270,7 +270,7 @@ func (r *Registry) docsDir() string {
 	if t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
-	dir, ok := strings.CutPrefix(t.PkgPath(), "aego/")
+	dir, ok := strings.CutPrefix(t.PkgPath(), "go.akarpov.ru/aego/")
 	if !ok {
 		return ""
 	}

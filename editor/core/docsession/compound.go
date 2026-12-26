@@ -9,11 +9,11 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/props"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/props"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 // CompoundField reports whether a JSON collection uses the nested schema editor.

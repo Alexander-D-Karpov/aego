@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 type Arg struct {

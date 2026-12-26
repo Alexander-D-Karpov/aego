@@ -11,7 +11,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // Limits of the style checks (D347).

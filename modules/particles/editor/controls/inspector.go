@@ -5,17 +5,17 @@ import (
 	"math"
 	"slices"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/engine/i18n"
-	"aego/modules/particles"
-	"aego/platform/input"
-	"aego/scene"
-	"aego/schema"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type fieldGroup struct {

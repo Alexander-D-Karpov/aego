@@ -1,8 +1,8 @@
 package sceneio
 
 import (
-	"aego/format/aetext"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func ReadValue(reg *schema.Registry, fd *schema.FieldDescriptor, v aetext.Value) (schema.Value, error) {

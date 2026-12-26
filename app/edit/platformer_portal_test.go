@@ -3,12 +3,12 @@ package edit
 import (
 	"testing"
 
-	"aego/core/clock"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/modules/camera"
-	"aego/platform/input"
-	"aego/render/rt"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/modules/camera"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/rt"
 )
 
 func TestPlatformerPortalKeepsKeyboardAndCamera(t *testing.T) {
@@ -183,5 +183,62 @@ func TestEditorPlayReceivesUnclampedStall(t *testing.T) {
 	profile := pc.Stats().Simulation
 	if game.HitstopActive() || profile.ExecutedSteps != profile.MaxFixedSteps || profile.ClampedTime < 29 || profile.EffectiveScale != float64(profile.ExecutedSteps)*game.FixedDelta()/30 {
 		t.Fatalf("nested world lost elapsed time or exceeded budget: %+v", profile)
+	}
+}
+
+func TestPlatformerSceneHistory(t *testing.T) {
+	s, err := Open(platformerAuthoringProject(t), headless(), platformerAuthoringModule{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	s.Step()
+	pc := s.App.Play()
+	if err := pc.StartProject(); err != nil {
+		t.Fatal(err)
+	}
+	const dt = 1.0 / 60
+	for range 35 {
+		pc.Tick(dt)
+	}
+	main := pc.Scene()
+	main.SetPosition(main.Find(main.Root(), "Player"), main.WorldPosition(main.Find(main.Root(), "CavernPortal")))
+	for range 10 {
+		pc.Tick(dt)
+		s.Step()
+		if pc.Scene() != main {
+			break
+		}
+	}
+	for range 15 {
+		pc.Tick(dt)
+	}
+	tl := pc.Timeline()
+	if len(tl.Scenes) != 1 || tl.Scenes[0].From != "main" || tl.Scenes[0].To != "cavern" || tl.Scenes[0].Frame <= 35 {
+		t.Fatalf("missing portal mark: %+v", tl)
+	}
+	arrival := tl.Scenes[0].Frame
+	pose := func() mathx.Vec2 { sc := pc.Scene(); return sc.WorldPosition(sc.Find(sc.Root(), "Player")) }
+	end := pose()
+	for _, frame := range []int{25, arrival, tl.Frames, arrival - 1, tl.Frames, 25} {
+		if err := pc.Seek(frame); err != nil {
+			t.Fatal(err)
+		}
+		sc := pc.Scene()
+		if sc.Find(sc.Root(), "CavernTiles").IsZero() != (frame < arrival) || pc.Timeline().Cursor != frame || !pc.Held() {
+			t.Fatalf("frame %d: %+v", frame, pc.Timeline())
+		}
+		if frame == tl.Frames && pose() != end {
+			t.Fatalf("replayed position %v, want %v", pose(), end)
+		}
+		s.Step()
+		if sc != pc.Scene() {
+			t.Fatal("stale portal callback replaced replay")
+		}
+	}
+	pc.Pause()
+	pc.Tick(dt)
+	if next := pc.Timeline(); next.Frames != 26 || len(next.Scenes) != 0 || next.Bytes >= tl.Bytes {
+		t.Fatalf("branch kept old scene: %+v", next)
 	}
 }

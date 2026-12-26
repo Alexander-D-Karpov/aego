@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/playground"
-	"aego/engine/docs/democheck"
-	"aego/modules/savegame"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/engine/docs/democheck"
+	"go.akarpov.ru/aego/modules/savegame"
 )
 
 func TestNativePersistReadyRequiresLoadedWorldTicks(t *testing.T) {

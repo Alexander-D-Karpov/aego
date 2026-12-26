@@ -1,15 +1,15 @@
 package tiles
 
 import (
-	"aego/navigation/mesh"
+	"go.akarpov.ru/aego/modules/navigation/mesh"
 
 	"fmt"
 	"math"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/core/rewind"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/scene"
 )
 
 type meshProfileKey struct {

@@ -3,11 +3,11 @@ package checker
 import (
 	"strings"
 
-	"aego/script/ast"
-	"aego/script/diag"
-	"aego/script/resolver"
-	"aego/script/token"
-	"aego/script/types"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/resolver"
+	"go.akarpov.ru/aego/script/token"
+	"go.akarpov.ru/aego/script/types"
 )
 
 func (c *checker) stmts(list []ast.Stmt) {

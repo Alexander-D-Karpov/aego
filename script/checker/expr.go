@@ -3,14 +3,14 @@ package checker
 import (
 	"math"
 
-	"aego/script/abi"
-	"aego/script/ast"
-	"aego/script/diag"
-	"aego/script/lexer"
-	"aego/script/resolver"
-	"aego/script/source"
-	"aego/script/token"
-	"aego/script/types"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/lexer"
+	"go.akarpov.ru/aego/script/resolver"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/token"
+	"go.akarpov.ru/aego/script/types"
 )
 
 func (c *checker) record(e ast.Expr, x operand) {

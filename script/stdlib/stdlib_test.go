@@ -7,12 +7,12 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/log"
-	"aego/script/bind"
-	"aego/script/diag"
-	"aego/script/harness"
-	"aego/script/stdlib"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/harness"
+	"go.akarpov.ru/aego/script/stdlib"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 const libTest = `package lib

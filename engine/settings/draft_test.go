@@ -1,8 +1,8 @@
 package settings
 
 import (
-	"aego/schema"
 	"errors"
+	"go.akarpov.ru/aego/engine/schema"
 	"math"
 	"strings"
 	"testing"

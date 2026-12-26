@@ -1,8 +1,8 @@
 package stdlib
 
 import (
-	"aego/core/rng"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/rng"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func installRand(r *bind.Registry, seed uint64) {

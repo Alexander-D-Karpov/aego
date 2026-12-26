@@ -1,10 +1,10 @@
 package main
 
 import (
-	"aego/app/projects"
 	"bytes"
 	"encoding/json"
 	"flag"
+	"go.akarpov.ru/aego/app/projects"
 	"io"
 	"io/fs"
 	"os"
@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/agent"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 var update = flag.Bool("update", false, "rewrite the generated command table in cli.md")

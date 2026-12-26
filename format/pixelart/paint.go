@@ -7,7 +7,7 @@ import (
 	"image/color"
 	"image/draw"
 
-	"aego/format/svg"
+	"go.akarpov.ru/aego/format/svg"
 )
 
 const (

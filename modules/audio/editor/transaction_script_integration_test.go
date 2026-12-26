@@ -7,15 +7,15 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/asset"
-	audioimport "aego/asset/importers/audio"
-	"aego/asset/pipeline"
-	"aego/audio/codec/wav"
-	"aego/core/log"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/format/aetext"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	audioimport "go.akarpov.ru/aego/asset/importers/audio"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/project"
 )
 
 type audioTransactionFixture struct {

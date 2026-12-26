@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"aego/editor/core/play"
-	"aego/engine/problems"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/engine/problems"
 )
 
 // Replay allocates nothing in the controller beyond the game's own; 56 frames from the key at 300 take no scrub keys (D346).

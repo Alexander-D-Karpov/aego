@@ -3,14 +3,14 @@ package commands
 import (
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/editor/core/history"
-	"aego/engine/i18n"
-	"aego/scene"
-	"aego/scene/scriptcomp"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/scriptcomp"
 )
 
 func shortName(full string) string {

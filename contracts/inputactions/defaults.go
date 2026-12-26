@@ -1,6 +1,6 @@
 package inputactions
 
-import raw "aego/platform/input"
+import raw "go.akarpov.ru/aego/platform/input"
 
 type DefaultControls struct {
 	Key raw.Scancode

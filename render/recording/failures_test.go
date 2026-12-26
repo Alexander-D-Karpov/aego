@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"aego/vfs/osfs"
+	"go.akarpov.ru/aego/vfs/osfs"
 )
 
 type limitedTake struct {

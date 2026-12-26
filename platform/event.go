@@ -1,6 +1,6 @@
 package platform
 
-import "aego/platform/input"
+import "go.akarpov.ru/aego/platform/input"
 
 type EventKind uint8
 

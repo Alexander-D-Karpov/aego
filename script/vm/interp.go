@@ -4,7 +4,7 @@ import (
 	"math"
 	"strconv"
 
-	"aego/script/bytecode"
+	"go.akarpov.ru/aego/script/bytecode"
 )
 
 func (m *Machine) at(top int) (*frame, *Func, int, []bytecode.Instr, []Value) {

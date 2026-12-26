@@ -1,6 +1,6 @@
 package clock
 
-import "aego/core/rewind"
+import "go.akarpov.ru/aego/core/rewind"
 
 type TimeState struct {
 	t Time

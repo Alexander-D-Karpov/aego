@@ -1,12 +1,12 @@
 package gameui
 
 import (
-	"aego/contracts/localplay"
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/engine/settings"
-	"aego/format/uidoc"
-	raw "aego/platform/input"
+	"go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/format/uidoc"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 func (h *Host) outputArea(player, width, height int) mathx.Rect {

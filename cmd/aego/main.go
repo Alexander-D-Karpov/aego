@@ -1,11 +1,11 @@
 package main
 
 import (
-	"aego/app/agent"
-	"aego/app/agent/mcp"
-	"aego/engine/i18n"
 	"flag"
 	"fmt"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agent/mcp"
+	"go.akarpov.ru/aego/engine/i18n"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -13,17 +13,17 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/app/bootstrap"
-	"aego/app/docstool"
-	"aego/app/edit"
-	"aego/app/projects"
-	"aego/app/run"
-	"aego/app/updates"
-	"aego/asset/pipeline"
-	"aego/core/log"
-	"aego/engine"
-	"aego/project"
-	"aego/script/diag"
+	"go.akarpov.ru/aego/app/bootstrap"
+	"go.akarpov.ru/aego/app/docstool"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/app/updates"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/script/diag"
 )
 
 func main() {

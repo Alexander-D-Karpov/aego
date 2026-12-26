@@ -3,7 +3,7 @@ package templates
 import (
 	"testing"
 
-	"aego/scene"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestModulesSplitTheMenu(t *testing.T) {

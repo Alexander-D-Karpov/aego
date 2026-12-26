@@ -1,6 +1,6 @@
 package sdk
 
-import "aego/platform/input"
+import "go.akarpov.ru/aego/platform/input"
 
 func InputOf(ctx *Context) *input.State {
 	return ctx.Input()

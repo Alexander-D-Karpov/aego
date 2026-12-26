@@ -3,14 +3,14 @@
 package shaping
 
 import (
-	"aego/render/text/internal/typelib/typesetting/bidi"
-	"aego/render/text/internal/typelib/typesetting/di"
-	"aego/render/text/internal/typelib/typesetting/font"
-	ot "aego/render/text/internal/typelib/typesetting/font/opentype"
-	"aego/render/text/internal/typelib/typesetting/harfbuzz"
-	ucd "aego/render/text/internal/typelib/typesetting/internal/unicodedata"
-	"aego/render/text/internal/typelib/typesetting/language"
-	"aego/render/text/internal/typelib/ximage/math/fixed"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/bidi"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/di"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font"
+	ot "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/harfbuzz"
+	ucd "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/internal/unicodedata"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/language"
+	"go.akarpov.ru/aego/render/text/internal/typelib/ximage/math/fixed"
 )
 
 type Input struct {

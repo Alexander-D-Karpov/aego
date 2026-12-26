@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"aego/audio/codec"
-	"aego/audio/codec/wav"
-	"aego/audio/mix"
+	"go.akarpov.ru/aego/modules/audio/core/codec"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 func waitRing(t *testing.T, s *mix.Stream, frames int) {

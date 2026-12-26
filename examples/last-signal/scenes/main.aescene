@@ -2,6 +2,9 @@ scene version=1 {
   node "15000000000000000000000000000011" name="Camera" {
     component "engine.Camera2D" { zoom=48 mask=1 clearColor=#0a141dff scale=fitVirtual virtual=[960,540] active=true }
   }
+  node "15d20000000000000000000000000002" name="Relay horizon" {
+    component "engine.SpriteRenderer" { sprite=asset("15d20000000000000000000000000001") size=[20,11.25] order=-100 tint=#92bad0ff filter=nearest }
+  }
   node "15e20000000000000000000000000010" name="Airlock" layers=2 {
     transform { position=[0,0] scale=[1,1] }
     component "engine.Camera2D" { zoom=48 mask=2 clearColor=#0b1b27ff scale=fitVirtual virtual=[960,540] active=false }

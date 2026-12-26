@@ -5,14 +5,14 @@ import (
 	"slices"
 	"strconv"
 
-	"aego/contracts/cinematic"
-	"aego/contracts/signals"
-	"aego/core/curve"
-	"aego/core/errs"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/render/view"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/contracts/signals"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
 )
 
 const (

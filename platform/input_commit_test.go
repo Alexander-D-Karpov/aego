@@ -1,7 +1,7 @@
 package platform
 
 import (
-	"aego/platform/input"
+	"go.akarpov.ru/aego/platform/input"
 	"strings"
 	"testing"
 )

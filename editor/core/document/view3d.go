@@ -1,6 +1,6 @@
 package document
 
-import "aego/core/mathx"
+import "go.akarpov.ru/aego/core/mathx"
 
 type ViewMode uint8
 

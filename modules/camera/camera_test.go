@@ -3,8 +3,8 @@ package camera
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
 )
 
 func near(a, b, eps float32) bool {

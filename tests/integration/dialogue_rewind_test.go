@@ -3,13 +3,13 @@ package integration
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/play"
-	"aego/modules/audio"
-	"aego/modules/gameui"
-	"aego/modules/savegame"
-	"aego/platform"
-	raw "aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/gameui"
+	"go.akarpov.ru/aego/modules/savegame"
+	"go.akarpov.ru/aego/platform"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 func TestDialogueRewindRelayDecision(t *testing.T) {

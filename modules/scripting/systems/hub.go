@@ -1,11 +1,11 @@
 package systems
 
 import (
-	"aego/contracts/signals"
-	"aego/engine"
-	"aego/scene"
-	"aego/script/signal"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/signals"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/signal"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type hub struct {

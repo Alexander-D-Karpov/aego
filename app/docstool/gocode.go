@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/app/projects"
-	"aego/engine/docs"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/engine/docs"
 )
 
 // GoProblems checks the go blocks of the docs against sdk (D347): a fragment cannot be built and is reported, a whole file is built in a temporary module next to the engine source.
@@ -40,7 +40,7 @@ func buildGo(root, code string) string {
 		return err.Error()
 	}
 	defer os.RemoveAll(dir)
-	mod := "module docsnippet\n\ngo 1.27\n\nrequire aego v0.0.0\n\nreplace aego => " + filepath.ToSlash(root) + "\n"
+	mod := "module docsnippet\n\ngo 1.27\n\nrequire go.akarpov.ru/aego v0.0.0\n\nreplace go.akarpov.ru/aego => " + strconv.Quote(filepath.ToSlash(root)) + "\n"
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o644); err != nil {
 		return err.Error()
 	}

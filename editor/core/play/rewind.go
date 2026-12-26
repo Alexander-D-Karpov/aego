@@ -3,9 +3,9 @@ package play
 import (
 	"strconv"
 
-	"aego/core/errs"
-	"aego/editor/core/context"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 func (c *Controller) SetBlocked(why string) {
@@ -43,6 +43,7 @@ func (c *Controller) Timeline() Timeline {
 	if h == nil || c.state == Stopped {
 		return tl
 	}
+	tl.Scenes = h.marks
 	tl.Frames, tl.Cursor, tl.Usable, tl.Why, tl.Beyond = len(h.frames), c.cursor, h.usable(), h.why, c.beyond
 	if c.cursor > 0 {
 		tl.Tick = h.frames[c.cursor-1].tick
@@ -145,51 +146,22 @@ func (c *Controller) seek(n int, notice bool) error {
 }
 
 func (c *Controller) rewindTo(n int) error {
+	if i := c.hist.sceneAt(n); i != c.sceneIndex {
+		return c.rebootAt(i)
+	}
 	if c.keysOn() {
 		k := c.keyAt(max(n-1, 0))
 		switch {
 		case k == nil:
-			return c.reboot()
+			return c.rebootAt(c.sceneIndex)
 		case c.beyond || n < c.cursor || k.frame > c.cursor:
 			c.restore(k)
 		}
 		return nil
 	}
 	if n < c.cursor || c.beyond {
-		return c.reboot()
+		return c.rebootAt(c.sceneIndex)
 	}
-	return nil
-}
-
-func (c *Controller) reboot() error {
-	h := c.hist
-	view := c.proxy.View
-	c.teardown()
-	c.world, c.runner, c.scene = nil, nil, nil
-	if err := c.start(h.data, h.name); err != nil {
-		c.Stop()
-		return err
-	}
-	real := c.ctx.Docs.Get(c.doc)
-	if real == nil {
-		c.Stop()
-		return errs.New(errs.EditorDocument, "scene is not open")
-	}
-	c.proxy = real.PlayCopy(c.scene)
-	c.proxy.View = view
-	c.ctx.Docs.SetPlay(c.proxy, c.world)
-	c.watchEdits()
-	c.cursor, c.beyond = 0, false
-	c.assetRev = c.ctx.AssetRev
-	if h.end == 0 {
-		h.truncate(0)
-		h.end, h.why = -1, ""
-	}
-	c.bindKeys()
-	if c.keysOn() {
-		c.capture(0)
-	}
-	c.setReplaying(true)
 	return nil
 }
 

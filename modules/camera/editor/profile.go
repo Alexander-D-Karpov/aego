@@ -3,11 +3,11 @@ package editor
 import (
 	"strconv"
 
-	"aego/editor/core/context"
-	"aego/editor/core/props"
-	"aego/engine/i18n"
-	"aego/modules/camera"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/props"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/camera"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func (p *plugin) profile(ed *context.Editor) {

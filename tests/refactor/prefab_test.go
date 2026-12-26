@@ -7,16 +7,16 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/asset"
-	"aego/core/ids"
-	"aego/project/refactor"
-	"aego/scene"
-	"aego/scene/mutate"
-	"aego/scene/prefab"
-	"aego/scene/sceneio"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/project/refactor"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/prefab"
+	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 const (

@@ -5,11 +5,11 @@ import (
 	"slices"
 	"unsafe"
 
-	"aego/core/rewind"
-	"aego/scene"
-	"aego/script/coroutine"
-	"aego/script/signal"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/coroutine"
+	"go.akarpov.ru/aego/script/signal"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 var _ rewind.Keyframer = (*Runtime)(nil)

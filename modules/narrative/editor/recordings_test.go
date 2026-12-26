@@ -4,12 +4,12 @@ import (
 	"bytes"
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/mediatime"
-	"aego/format/aetext"
-	"aego/format/captions"
-	"aego/format/dialogue/recording"
-	"aego/format/locales"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/captions"
+	"go.akarpov.ru/aego/format/dialogue/recording"
+	"go.akarpov.ru/aego/format/locales"
 )
 
 func TestBulkRecordingsOneUndo(t *testing.T) {

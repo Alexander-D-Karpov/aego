@@ -1,8 +1,8 @@
 package gameui
 
 import (
-	"aego/core/mathx"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/view"
 )
 
 // Project once per visible model with the same 2D cameras as the current draw.

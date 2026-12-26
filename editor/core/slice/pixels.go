@@ -6,7 +6,7 @@ import (
 	"image/png"
 	"os"
 
-	"aego/core/errs"
+	"go.akarpov.ru/aego/core/errs"
 )
 
 // Pixels reads a png sheet as straight RGBA rows for Alpha.

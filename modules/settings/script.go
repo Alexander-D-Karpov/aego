@@ -1,9 +1,9 @@
 package settings
 
 import (
-	es "aego/engine/settings"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/engine/schema"
+	es "go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func installScript(m *bind.Module, mod *Module) {

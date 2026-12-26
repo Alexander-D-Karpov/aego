@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/contracts/inputactions"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/format/uidoc"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 const traceLimit = 128

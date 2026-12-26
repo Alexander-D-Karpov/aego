@@ -7,8 +7,8 @@ import (
 	"io"
 	"unicode/utf8"
 
-	"aego/core/errs"
-	"aego/editor/core/code"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/editor/core/code"
 )
 
 // The existing source transaction bounds metadata at 16 MiB.

@@ -8,7 +8,7 @@ import (
 	"math"
 	"slices"
 
-	"aego/asset"
+	"go.akarpov.ru/aego/asset"
 )
 
 // TerrainPattern addresses tiles in the primary TileSet. List order sets priority.

@@ -1,8 +1,8 @@
 package texture_test
 
 import (
-	"aego/asset"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
 	"slices"
 	"testing"
 )

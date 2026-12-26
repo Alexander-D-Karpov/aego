@@ -11,11 +11,11 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/projects"
-	"aego/core/mathx"
-	"aego/editor/shell/launcher"
-	"aego/engine/i18n"
-	"aego/ui/theme"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/shell/launcher"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/ui/theme"
 )
 
 type overflow struct {

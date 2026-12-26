@@ -3,7 +3,7 @@ package audio
 import (
 	"testing"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func TestVariantDeterministic(t *testing.T) {

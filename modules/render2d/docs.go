@@ -5,7 +5,7 @@ package render2d
 import (
 	"io/fs"
 
-	"aego/engine/module"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 func registerDocs(r *module.Registry) {

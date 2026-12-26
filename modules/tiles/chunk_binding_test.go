@@ -4,17 +4,17 @@ import (
 	"slices"
 	"testing"
 
-	"aego/asset"
-	"aego/contracts/shapes2d"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/script/abi"
-	"aego/script/bind"
-	"aego/script/bytecode"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/shapes2d"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 func TestCorruptChunksRejectShapeAndScriptEdits(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"testing"
 
-	"aego/app/playground"
+	"go.akarpov.ru/aego/app/playground"
 )
 
 func TestStringTryBridgeHistoryAndValidation(t *testing.T) {

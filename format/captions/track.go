@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"aego/core/mediatime"
+	"go.akarpov.ru/aego/core/mediatime"
 )
 
 const (

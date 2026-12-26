@@ -1,13 +1,13 @@
 package pipeline
 
 import (
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/render"
-	"aego/scene"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 func Types() (*scene.Types, *module.Manifest, error) {

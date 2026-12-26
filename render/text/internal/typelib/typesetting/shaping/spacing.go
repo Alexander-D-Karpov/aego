@@ -1,7 +1,7 @@
 package shaping
 
 import (
-	"aego/render/text/internal/typelib/ximage/math/fixed"
+	"go.akarpov.ru/aego/render/text/internal/typelib/ximage/math/fixed"
 )
 
 // AddWordSpacing alters the run, adding [additionalSpacing] on each

@@ -3,13 +3,13 @@ package integration
 import (
 	"testing"
 
-	"aego/app/edit"
-	"aego/editor/core/command"
-	"aego/modules/physics/components"
-	"aego/platform"
-	"aego/platform/headless"
-	"aego/platform/input"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
 )
 
 func push(t *testing.T, s *edit.Session, evs ...platform.Event) {

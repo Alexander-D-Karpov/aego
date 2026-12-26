@@ -1,15 +1,15 @@
 package integration
 
 import (
-	"aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/context"
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/clipboard"
-	"aego/editor/core/history/commands"
-	"aego/editor/core/presets"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/clipboard"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/editor/core/presets"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 type testEditor struct {

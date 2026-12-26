@@ -4,11 +4,11 @@ import (
 	"errors"
 	"unsafe"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/schema"
-	"aego/script/bind"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 var (

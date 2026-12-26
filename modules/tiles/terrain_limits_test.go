@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func TestTerrainAtCoordinateLimits(t *testing.T) {

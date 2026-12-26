@@ -1,8 +1,8 @@
 package scriptcall
 
 import (
-	"aego/scene"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 const ServiceID = "script.call"

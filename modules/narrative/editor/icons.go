@@ -1,10 +1,10 @@
 package editor
 
 import (
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 var nodeIcons = map[string]string{

@@ -6,17 +6,17 @@ import (
 	"slices"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/importers/animclip"
-	dialogueimport "aego/asset/importers/dialogue"
-	"aego/asset/importers/scenefile"
-	"aego/asset/importers/texture"
-	"aego/asset/importers/uidoc"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/format/dialogue"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/animclip"
+	dialogueimport "go.akarpov.ru/aego/asset/importers/dialogue"
+	"go.akarpov.ru/aego/asset/importers/scenefile"
+	"go.akarpov.ru/aego/asset/importers/texture"
+	"go.akarpov.ru/aego/asset/importers/uidoc"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestDialogueReleaseDependencies(t *testing.T) {

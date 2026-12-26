@@ -8,15 +8,15 @@ import (
 	"slices"
 	"strings"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/locales"
-	"aego/format/uidoc"
-	"aego/modules/gameui"
-	"aego/modules/gameui/authoring"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/modules/gameui"
+	"go.akarpov.ru/aego/modules/gameui/authoring"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 func (s *Session) uiCreate(a Args) (*Output, error) {

@@ -8,13 +8,13 @@ import (
 	"reflect"
 	"testing"
 
-	"aego/art"
-	"aego/core/mathx"
-	"aego/platform/input"
-	"aego/render/text"
-	"aego/ui/core"
-	"aego/ui/theme"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/theme"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 // These drive the real picker with synthetic input. They do not replace a screenshot or physical OS/GPU acceptance test.

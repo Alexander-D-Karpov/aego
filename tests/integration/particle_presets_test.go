@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/asset"
-	"aego/modules/particles"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/modules/particles"
 )
 
 func TestPlatformerEffectPresets(t *testing.T) {

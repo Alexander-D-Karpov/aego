@@ -11,15 +11,15 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/art"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/artedit"
-	"aego/platform/input"
-	"aego/platform/sdl"
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/ui/draw"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/platform/sdl"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/ui/draw"
 )
 
 // This exercises the actual SDL controls and dialogs. Model reads below are assertions only; drawing, layer edits, transformation and export use the UI.

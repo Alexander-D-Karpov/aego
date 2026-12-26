@@ -1,6 +1,6 @@
 package world
 
-import "aego/core/mathx"
+import "go.akarpov.ru/aego/core/mathx"
 
 type Drawer interface {
 	Line(a, b Vec2, c mathx.Color)

@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/vfs"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/vfs"
 )
 
 // PreviewMetadata builds a private surface generation for metadata Undo and Redo using the normal import pipeline.

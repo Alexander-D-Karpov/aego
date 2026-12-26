@@ -18,9 +18,9 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/agentui/backend"
-	"aego/editor/core/agentui"
-	"aego/editor/panels/welcome"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/panels/welcome"
 )
 
 // This model fixture uses the real Codex CLI and editor MCP bridge.

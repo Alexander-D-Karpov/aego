@@ -11,8 +11,8 @@ import (
 	"runtime"
 	"strings"
 
-	"aego/app/export/icon"
-	"aego/app/export/macos"
+	"go.akarpov.ru/aego/app/export/icon"
+	"go.akarpov.ru/aego/app/export/macos"
 )
 
 func main() {

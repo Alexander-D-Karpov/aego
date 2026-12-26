@@ -5,7 +5,7 @@ import (
 	"errors"
 	"maps"
 
-	a "aego/format/aetext"
+	a "go.akarpov.ru/aego/format/aetext"
 )
 
 func (s *source) export(c settings, sceneOnly bool) ([]byte, error) {

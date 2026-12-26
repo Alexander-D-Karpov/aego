@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"aego/audio/mix"
-	"aego/scene"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestSnapshotOrderInterruptAndRelease(t *testing.T) {

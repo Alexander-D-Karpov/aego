@@ -1,11 +1,11 @@
 package module
 
 import (
-	"aego/asset"
-	"aego/core/ids"
-	"aego/engine/problems"
-	"aego/schema"
-	"aego/vfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/vfs"
 )
 
 type AssetCheck struct {

@@ -3,10 +3,10 @@ package runtime
 import (
 	"slices"
 
-	"aego/contracts/persistence"
-	"aego/scene"
-	"aego/script/abi"
-	"aego/script/bytecode"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bytecode"
 )
 
 var _ persistence.Scripts = (*Runtime)(nil)

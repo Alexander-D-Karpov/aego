@@ -8,14 +8,14 @@ import (
 	"slices"
 	"testing"
 
-	"aego/app/run"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/modules/particles"
-	"aego/project"
-	"aego/scene"
-	"aego/scene/frame"
-	"aego/tests/particlefixture"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/tests/particlefixture"
 )
 
 // This is a diagnostic GL profile on a generated Smoke project. It is kept separate from timed release acceptance and never changes any golden or user project.

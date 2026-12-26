@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"aego/gpu/null"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 func TestMaterialSwitchWaitsForTargetShaderTransaction(t *testing.T) {

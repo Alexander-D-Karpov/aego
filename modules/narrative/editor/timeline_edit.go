@@ -4,10 +4,10 @@ import (
 	"errors"
 	"slices"
 
-	media "aego/core/mediatime"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/sequence"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/sequence"
 )
 
 type clipGesture struct {

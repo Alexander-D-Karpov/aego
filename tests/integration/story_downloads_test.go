@@ -13,13 +13,13 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/contracts/persistence"
-	"aego/core/ids"
-	"aego/format/matroska"
-	"aego/modules/audio"
-	"aego/modules/narrative"
-	"aego/modules/savegame"
-	"aego/save"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/narrative"
+	"go.akarpov.ru/aego/modules/savegame"
+	"go.akarpov.ru/aego/modules/savegame/save"
 )
 
 func TestStoryBrowserDownloads(t *testing.T) {

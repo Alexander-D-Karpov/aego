@@ -3,8 +3,8 @@ package physics_test
 import (
 	"testing"
 
-	"aego/contracts/physics2d"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type staticFixture []*physics2d.StaticChunk

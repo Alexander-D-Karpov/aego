@@ -3,8 +3,8 @@ package edit
 import (
 	"testing"
 
-	"aego/scene"
-	"aego/sdk"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/sdk"
 )
 
 type step struct {

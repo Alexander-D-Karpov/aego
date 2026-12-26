@@ -4,12 +4,12 @@ import (
 	"errors"
 	"strings"
 
-	"aego/contracts/signals"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/schema"
-	"aego/script/bind"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/signals"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type (

@@ -3,16 +3,17 @@ package tiles
 import (
 	"encoding/json"
 	"fmt"
+	"go.akarpov.ru/aego/modules/tiles/internal/mapfile"
 	"io/fs"
 	"maps"
 	"path"
 	"slices"
 	"strings"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/modules/tiles/tiledeps"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/tiles/tiledeps"
 )
 
 // tiledLayerBaseline is stored with the tilemap so edits and their baseline move together through scene saves, Undo and Redo.
@@ -53,8 +54,8 @@ func ReadMappedTiledLayerImport(files fs.FS, source string, layerID int, tm *Til
 		if lookup == nil || !fs.ValidPath(mappingFile) {
 			return TiledLayerImport{}, fmt.Errorf("invalid TileSet mapping file %q", mappingFile)
 		}
-		r := levelImportReader{files: files, remaining: 1 << 20}
-		b, err := r.read(mappingFile)
+		r := mapfile.New(files, 1<<20)
+		b, err := r.Read(mappingFile)
 		if err != nil {
 			return TiledLayerImport{}, err
 		}

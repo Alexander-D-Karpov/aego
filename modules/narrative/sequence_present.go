@@ -5,15 +5,15 @@ import (
 	"slices"
 	"strings"
 
-	"aego/anim"
-	"aego/asset/animdata"
-	"aego/contracts/cinematic"
-	"aego/core/mathx"
-	media "aego/core/mediatime"
-	"aego/engine"
-	"aego/format/sequence"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset/animdata"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/core/mathx"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/modules/animation/anim"
+	"go.akarpov.ru/aego/scene"
 )
 
 type presentSystem struct{}

@@ -5,7 +5,7 @@ import (
 	"slices"
 	"unsafe"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // Cursor stores local data by name. Shared facts live in the host's own save section.

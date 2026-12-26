@@ -1,6 +1,6 @@
 package module
 
-import "aego/engine"
+import "go.akarpov.ru/aego/engine"
 
 type nopSystem struct{}
 

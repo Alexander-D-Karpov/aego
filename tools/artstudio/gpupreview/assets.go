@@ -7,13 +7,13 @@ import (
 	"encoding/hex"
 	"fmt"
 
-	"aego/art"
-	"aego/asset"
-	"aego/core/ids"
-	"aego/gpu"
-	"aego/render/texture"
-	"aego/vfs"
-	"aego/vfs/memfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/gpu"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/vfs"
+	"go.akarpov.ru/aego/vfs/memfs"
 )
 
 const MaxSnapshotBytes = 64 << 20

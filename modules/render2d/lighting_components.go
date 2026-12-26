@@ -3,10 +3,10 @@ package render2d
 import (
 	"slices"
 
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/render/lighting"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/scene"
 )
 
 type Light2D struct {

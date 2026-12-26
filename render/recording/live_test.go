@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	media "aego/core/mediatime"
-	"aego/format/capture"
-	"aego/format/matroska"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/capture"
+	"go.akarpov.ru/aego/format/matroska"
 )
 
 type tone struct {

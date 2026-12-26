@@ -5,7 +5,7 @@ package font
 import (
 	"encoding/binary"
 
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
 )
 
 // Kernx represents a 'kern' or 'kerx' kerning table.

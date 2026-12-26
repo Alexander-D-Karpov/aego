@@ -1,6 +1,6 @@
 package inputactions
 
-import "aego/core/ids"
+import "go.akarpov.ru/aego/core/ids"
 
 // Command is an accepted simulation input. Tick is relative to the start of the recording.
 type Command struct {

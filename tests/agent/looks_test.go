@@ -9,9 +9,9 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"aego/app/agent"
-	"aego/app/assembly/builtin"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 // Every tool has an icon from the icon set, a title without JSON and a short summary, so the Agent panel never shows a raw call.

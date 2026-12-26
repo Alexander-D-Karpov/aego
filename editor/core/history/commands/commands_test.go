@@ -3,14 +3,14 @@ package commands
 import (
 	"testing"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/history"
-	"aego/scene"
-	"aego/scene/mutate"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 type Health struct {

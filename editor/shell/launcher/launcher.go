@@ -8,17 +8,17 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/editor/core/preview"
-	"aego/editor/core/state"
-	"aego/editor/core/updateui"
-	"aego/engine/i18n"
-	"aego/project"
-	"aego/render/texture"
-	"aego/ui/core"
-	"aego/ui/theme"
-	"aego/ui/widgets"
-	"aego/update"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/preview"
+	"go.akarpov.ru/aego/editor/core/state"
+	"go.akarpov.ru/aego/editor/core/updateui"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/theme"
+	"go.akarpov.ru/aego/ui/widgets"
+	"go.akarpov.ru/aego/update"
 )
 
 type Tab uint8

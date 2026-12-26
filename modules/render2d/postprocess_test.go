@@ -4,20 +4,20 @@ import (
 	"slices"
 	"testing"
 
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
 
-	"aego/engine/settings"
+	"go.akarpov.ru/aego/engine/settings"
 
-	"aego/engine"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/render/postfx"
-	"aego/render/view"
-	"aego/scene"
-	"aego/scene/frame"
-	"aego/scene/propref"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/scene/propref"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func TestPostProcessPropertySurvivesReorderButNotDeletion(t *testing.T) {

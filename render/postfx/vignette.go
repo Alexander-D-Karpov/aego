@@ -1,8 +1,8 @@
 package postfx
 
 import (
-	"aego/core/mathx"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 const VignetteID = "postfx.vignette"

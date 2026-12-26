@@ -1,16 +1,17 @@
 package gameui
 
 import (
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/format/uidoc"
-	"aego/gpu"
-	"aego/platform"
-	"aego/render"
-	"aego/render/text"
-	"aego/render/view"
-	"aego/scene/frame"
-	"aego/ui/draw"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/modules/gameui/internal/nineslice"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/ui/draw"
 )
 
 // SetOutput sets a player's normalized viewport. An empty rectangle restores the full output.
@@ -319,15 +320,15 @@ func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags ui
 				if e.Appearance.PixelArt {
 					sampler = h.fonts.nearest
 				}
-				var parts [9]imagePart
+				var parts [9]nineslice.Part
 				appearance := e.Appearance
 				appearance.FlipX = appearance.FlipX != mirror
 				if appearance.Directional && h.lang.game != nil && h.lang.game.RTL() {
 					appearance.FlipX = !appearance.FlipX
 				}
-				n := imageParts(&parts, src, box, appearance, s.scale)
+				n := nineslice.Layout(&parts, src, box, appearance, s.scale)
 				for j := range parts[:n] {
-					l.Sampled(parts[j].region, parts[j].rect, st.Tint, sampler)
+					l.Sampled(parts[j].Region, parts[j].Rect, st.Tint, sampler)
 				}
 			}
 			if st.BorderWidth > 0 && st.Border.A > 0 {

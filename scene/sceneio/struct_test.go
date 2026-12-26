@@ -4,9 +4,9 @@ import (
 	"testing"
 	"unsafe"
 
-	"aego/core/mathx"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
 )
 
 type Wheel struct {

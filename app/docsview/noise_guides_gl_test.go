@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/playground"
+	"go.akarpov.ru/aego/app/playground"
 )
 
 // Compare only the pixels inside the shared Game View. Reversing chunk order must leave the contour unchanged while moving the sampled origin must change it.

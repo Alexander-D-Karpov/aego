@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"testing"
 
-	"aego/asset/pipeline"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func TestNullAssetReferenceIsNotAMissingDependency(t *testing.T) {

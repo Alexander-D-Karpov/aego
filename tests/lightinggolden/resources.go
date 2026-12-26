@@ -4,14 +4,14 @@ import (
 	"embed"
 	"fmt"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render"
-	"aego/render/lighting"
-	"aego/render/material"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 //go:embed fixtures/*.aesh

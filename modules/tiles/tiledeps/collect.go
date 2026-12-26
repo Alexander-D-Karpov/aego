@@ -3,10 +3,10 @@ package tiledeps
 
 import (
 	"fmt"
+	"go.akarpov.ru/aego/asset/tilechunks"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 const NameTilemap = "tiles.Tilemap2D"
@@ -23,7 +23,7 @@ func CollectTilemapDependencies(n *aetext.Node, out map[ids.AssetID]bool) error 
 	if v.Kind != aetext.VString {
 		return fmt.Errorf("Tilemap2D.chunkData must be a string")
 	}
-	return asset.WalkTileChunks(v.Str, func(c asset.TileChunkView) {
+	return tilechunks.Walk(v.Str, func(c tilechunks.View) {
 		for i := range c.CellCount() {
 			_, p, _ := c.Cell(i)
 			id, _, _ := c.Ref(int(p) - 1)

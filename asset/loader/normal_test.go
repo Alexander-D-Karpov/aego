@@ -3,10 +3,10 @@ package loader
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/gpu"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
 )
 
 func TestNormalForUsesOwnUVTrimAndSurvivesReload(t *testing.T) {

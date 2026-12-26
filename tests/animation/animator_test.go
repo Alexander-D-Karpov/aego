@@ -3,16 +3,16 @@ package animation_test
 import (
 	"testing"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine/recorder"
-	"aego/modules/animation"
-	"aego/modules/render2d"
-	"aego/scene"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/recorder"
+	"go.akarpov.ru/aego/modules/animation"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 const hiTest = uint64(0xa0e2000000000000)

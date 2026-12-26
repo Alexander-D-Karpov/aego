@@ -4,9 +4,9 @@ import (
 	"math"
 	"sort"
 
-	"aego/render/text/internal/typelib/typesetting/di"
-	"aego/render/text/internal/typelib/typesetting/segmenter"
-	"aego/render/text/internal/typelib/ximage/math/fixed"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/di"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/segmenter"
+	"go.akarpov.ru/aego/render/text/internal/typelib/ximage/math/fixed"
 )
 
 // glyphIndex is the index in a Glyph slice

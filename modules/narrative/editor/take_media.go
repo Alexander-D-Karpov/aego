@@ -10,15 +10,15 @@ import (
 	"io"
 	"math"
 
-	"aego/asset"
-	"aego/audio/codec"
-	_ "aego/audio/codec/vorbis"
-	_ "aego/audio/codec/wav"
-	"aego/audio/dsp"
-	"aego/core/ids"
-	media "aego/core/mediatime"
-	"aego/format/matroska"
-	"aego/format/sequence"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/modules/audio/core/codec"
+	_ "go.akarpov.ru/aego/modules/audio/core/codec/vorbis"
+	_ "go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/modules/audio/core/dsp"
 )
 
 type takeResolver interface {

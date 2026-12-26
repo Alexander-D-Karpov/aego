@@ -1,8 +1,8 @@
 package audio
 
 import (
-	"aego/core/curve"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type Spatial struct {

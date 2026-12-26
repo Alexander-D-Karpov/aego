@@ -5,11 +5,11 @@ import (
 	"os"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/ext"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/ext"
 )
 
 type hintTestNav struct{ locations []context.Location }

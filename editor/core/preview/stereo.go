@@ -11,13 +11,13 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"aego/asset"
-	"aego/audio/codec"
-	"aego/audio/edit"
-	"aego/audio/edit/codecsource"
-	"aego/core/ids"
-	"aego/editor/core/tasks"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/tasks"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/audio/core/codec"
+	"go.akarpov.ru/aego/modules/audio/core/edit"
+	"go.akarpov.ru/aego/modules/audio/core/edit/codecsource"
 )
 
 const (

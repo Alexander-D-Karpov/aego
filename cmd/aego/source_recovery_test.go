@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/engine/i18n"
-	"aego/project"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestSourceRecoveryCLIRequiresConfirmation(t *testing.T) {

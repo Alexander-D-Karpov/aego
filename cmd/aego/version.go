@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"runtime/debug"
 
-	"aego/engine"
+	"go.akarpov.ru/aego/engine"
 )
 
 func cmdVersion() int {

@@ -3,19 +3,19 @@ package run
 import (
 	"testing"
 
-	"aego/app"
-	"aego/asset"
-	"aego/asset/loader"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/engine/base"
-	"aego/gpu"
-	"aego/gpu/null"
-	"aego/render/texture"
-	"aego/scene"
-	"aego/vfs"
-	"aego/vfs/memfs"
+	"go.akarpov.ru/aego/app"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/vfs"
+	"go.akarpov.ru/aego/vfs/memfs"
 )
 
 func TestReloadRemovesOldAtlasOnlyAfterSuccessfulSwap(t *testing.T) {

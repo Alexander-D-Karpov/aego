@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"math"
 
-	"aego/script/abi"
+	"go.akarpov.ru/aego/script/abi"
 )
 
 var (

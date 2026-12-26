@@ -8,16 +8,16 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"aego/contracts/inputactions"
-	"aego/contracts/scriptfields"
-	"aego/engine"
-	"aego/engine/settings"
-	"aego/format/aetext"
-	"aego/format/uidoc"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/contracts/scriptfields"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type scalar struct {

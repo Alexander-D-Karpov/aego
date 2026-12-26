@@ -6,10 +6,10 @@ import (
 	"os"
 	"os/signal"
 
-	"aego/app/assembly/builtin"
-	"aego/engine"
-	"aego/engine/i18n"
-	"aego/project/remoteexample/cli"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/project/remoteexample/cli"
 )
 
 // Remote-example operations only prepare or inspect data. Opening the returned project in the editor remains a separate explicit action.

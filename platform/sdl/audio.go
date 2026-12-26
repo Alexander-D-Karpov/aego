@@ -9,9 +9,9 @@ import (
 	"sync"
 	"unsafe"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/platform"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/platform"
 )
 
 type Audio struct {

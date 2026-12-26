@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/core/mathx"
-	media "aego/core/mediatime"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func (v *graphView) setExpression(id string, at media.Tick, name string) error {

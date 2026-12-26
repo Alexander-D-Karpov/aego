@@ -1,9 +1,9 @@
 package langsvc
 
 import (
-	"aego/script/abi"
-	"aego/script/bind/manifest"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind/manifest"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 func compMethodDoc(docs *manifest.Manifest, comp, name string) manifest.CompMethod {

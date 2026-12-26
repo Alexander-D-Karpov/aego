@@ -5,10 +5,10 @@ import (
 	"slices"
 	"strconv"
 
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func caseNode(value aetext.Value, to string) *aetext.Node {

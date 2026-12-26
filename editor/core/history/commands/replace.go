@@ -1,10 +1,10 @@
 package commands
 
 import (
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/scene"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func ReplaceNode(s *scene.Scene, node, parent ids.NodeID, index int, data []byte, lib *sceneio.Library) (scene.NodeHandle, error) {

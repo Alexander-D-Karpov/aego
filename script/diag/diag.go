@@ -6,7 +6,7 @@ import (
 	"io"
 	"sort"
 
-	"aego/script/source"
+	"go.akarpov.ru/aego/script/source"
 )
 
 type Severity uint8

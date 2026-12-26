@@ -1,10 +1,12 @@
 package tiles
 
 import (
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/engine"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
 )
 
 // A placement name is local to the scene containing the portal. A scene-only destination is handled by the host's top-level scene transition.
@@ -89,4 +91,129 @@ func (m *LevelManager) arriveAtSpawn(ctx *engine.Context, region ids.NodeID, nam
 		return true
 	}
 	return false
+}
+
+func (m *LevelManager) stepPortals(ctx *engine.Context, sc *scene.Scene) bool {
+	if m.portalQueued {
+		return true
+	}
+	if m.arrivalSpawn != "" {
+		want := m.arrivalSpawn
+		m.arrivalSpawn = ""
+		m.arriveAtSpawn(ctx, ids.NodeID{}, want)
+	}
+	if !m.pendingPlacement.IsZero() {
+		m.finishPlacedArrival(ctx)
+		return false
+	}
+	if m.portalCooldown > 0 {
+		m.portalCooldown--
+		return false
+	}
+	hit := m.pendingPortal
+	if hit == nil {
+		var owner scene.NodeHandle
+		hit, owner = touchedPortal(sc)
+		if hit != nil && hit.TargetInstance != "" && m.enterPlacedPortal(ctx, owner, hit) {
+			m.portalCooldown = 60
+			return false
+		}
+	}
+	if hit == nil {
+		return false
+	}
+	host, ok := engine.ServiceOf[persistence.Host](ctx.World, persistence.HostID)
+	if !ok || host == nil {
+		return false
+	}
+	if ctx.World.Replaying() {
+		// The timeline owns scene swaps during replay. Never enqueue a live callback.
+		return true
+	}
+	m.pendingPortal = hit
+	m.portalQueued = true
+	m.portalRequest++
+	request := m.portalRequest
+	arrival := *hit
+	sourceWorld := ctx.World
+	targetID := hit.TargetScene.ID
+	eng := ctx.Engine
+	call := func() {
+		if !m.portalQueued || request != m.portalRequest || LevelsOf(sourceWorld) != m {
+			return
+		}
+		m.portalQueued = false
+		m.pendingPortal = nil
+		m.portalCooldown = 60
+		world := sourceWorld
+		if music, ok := engine.ServiceOf[persistence.PortalMusic](world, persistence.PortalMusicID); ok {
+			if resume := music.HoldPortalMusic(); resume != nil {
+				defer func() { resume(world) }()
+			}
+		}
+		var carry func(localplay.Session)
+		if current, ok := engine.ServiceOf[localplay.Handoff](world, localplay.ServiceID); ok {
+			carry = current.KeepSeats()
+		}
+		arrive := func(destination *engine.World) {
+			if carry != nil {
+				if next, ok := engine.ServiceOf[localplay.Session](destination, localplay.HandoffID); ok {
+					carry(next)
+				}
+			}
+			if dest := LevelsOf(destination); dest != nil {
+				dest.arrivalSpawn = arrival.TargetSpawn
+				dest.startArrivalEffect(arrival)
+			}
+		}
+		var err error
+		if player, ok := host.(persistence.PortalHost); ok {
+			err = player.LoadPortal(targetID, arrive)
+		} else {
+			err = host.LoadScene(targetID)
+		}
+		if err != nil {
+			if eng != nil {
+				eng.Log().Log("tiles", log.Error, CodeMissingPortal+" portal destination failed to load", log.F("error", err.Error()))
+			}
+			return
+		}
+		if owner, ok := host.(interface{ World() *engine.World }); ok {
+			world = owner.World()
+		}
+		if _, recorded := host.(persistence.PortalHost); !recorded {
+			if dest := LevelsOf(world); dest != nil && dest.scene != sc {
+				arrive(world)
+			}
+		}
+	}
+	if ctx.Engine != nil {
+		ctx.Engine.Jobs().OnMain(call)
+	} else {
+		call()
+	}
+	return true
+}
+
+func touchedPortal(sc *scene.Scene) (*Portal2D, scene.NodeHandle) {
+	ph, ok := findPortalTraveler(sc)
+	if !ok {
+		return nil, scene.NodeHandle{}
+	}
+	ppos := sc.WorldPosition(ph)
+	var hit *Portal2D
+	var owner scene.NodeHandle
+	scene.Query1[Portal2D](sc).Each(func(h scene.NodeHandle, p *Portal2D) {
+		if hit != nil || !sc.EffectiveEnabled(h) || (p.TargetScene.ID.IsZero() && p.TargetInstance == "") {
+			return
+		}
+		pos := sc.WorldPosition(h)
+		dx := ppos.X - pos.X
+		dy := ppos.Y - pos.Y
+		if dx*dx+dy*dy <= 1.1*1.1 {
+			cp := *p
+			hit, owner = &cp, h
+		}
+	})
+	return hit, owner
 }

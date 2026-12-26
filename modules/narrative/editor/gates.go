@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func (v *graphView) setGuard(id, key string, value aetext.Value, remove bool) error {

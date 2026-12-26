@@ -3,8 +3,8 @@ package sceneio
 import (
 	"testing"
 
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
 )
 
 type twin struct {

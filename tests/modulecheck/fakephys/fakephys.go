@@ -3,17 +3,17 @@ package fakephys
 import (
 	"errors"
 
-	"aego/contracts/debugdraw"
-	"aego/contracts/inputactions"
-	"aego/contracts/scriptevents"
-	"aego/core/curve"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/engine/settings"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/contracts/debugdraw"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/scene"
 )
 
 const (

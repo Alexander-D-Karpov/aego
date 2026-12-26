@@ -3,7 +3,7 @@ package dialogue
 import (
 	"fmt"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 // Sequence returns the prepared timeline requested by the current action.

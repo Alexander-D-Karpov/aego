@@ -2,12 +2,12 @@
 package fontface
 
 import (
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/format/fontpack"
-	"aego/render/text/shaped"
 	"errors"
 	"fmt"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/format/fontpack"
+	"go.akarpov.ru/aego/render/text/shaped"
 	"io/fs"
 	"path/filepath"
 	"strings"

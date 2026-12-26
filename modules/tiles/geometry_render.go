@@ -3,11 +3,11 @@ package tiles
 import (
 	"slices"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/mesh"
-	"aego/scene"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/mesh"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 func polygonRenderData(p *PolygonMesh2D) (mesh.Data, error) {

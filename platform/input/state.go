@@ -1,7 +1,7 @@
 package input
 
 import (
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 	"unicode/utf8"
 )
 

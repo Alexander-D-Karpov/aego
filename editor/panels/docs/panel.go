@@ -5,14 +5,14 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/services"
-	regdocs "aego/engine/docs"
-	"aego/engine/i18n"
-	"aego/ui/core"
-	"aego/ui/richtext"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/services"
+	regdocs "go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/richtext"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const (

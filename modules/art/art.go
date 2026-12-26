@@ -6,10 +6,10 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/errs"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // ID is the module and its project.aego block's art { palette pixelsPerUnit }: the look a project's drawings share, read by agents and Project Health (D363).

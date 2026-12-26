@@ -3,7 +3,7 @@ package sequence
 import (
 	"fmt"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 const MaxDepth = 8

@@ -3,9 +3,9 @@ package audio
 import (
 	"testing"
 
-	"aego/audio/mix"
-	"aego/audio/pump"
-	"aego/platform"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/modules/audio/core/pump"
+	"go.akarpov.ru/aego/platform"
 )
 
 type refillSink struct{}

@@ -3,7 +3,7 @@
 // license that can be found in the LICENSE file.
 
 // Package fixed implements fixed-point integer types.
-package fixed // import "aego/render/text/internal/typelib/ximage/math/fixed"
+package fixed // import "go.akarpov.ru/aego/render/text/internal/typelib/ximage/math/fixed"
 
 import (
 	"fmt"

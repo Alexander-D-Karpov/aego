@@ -3,10 +3,10 @@ package integration
 import (
 	"testing"
 
-	"aego/editor/core/play"
-	"aego/gpu"
-	"aego/modules/camera"
-	"aego/render/rt"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/modules/camera"
+	"go.akarpov.ru/aego/render/rt"
 )
 
 // A zone blend that starts while a seek replays undrawn ticks must not blend from a zero or stale pose.

@@ -3,11 +3,11 @@ package mesh
 import (
 	"slices"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/material"
-	"aego/render/sprite"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 type Draw struct {

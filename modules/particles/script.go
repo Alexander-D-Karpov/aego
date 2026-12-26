@@ -1,8 +1,8 @@
 package particles
 
 import (
-	"aego/engine/module"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func registerMethods(b *module.ComponentBuilder[ParticleSystem2D]) {

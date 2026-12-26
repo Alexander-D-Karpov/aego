@@ -8,11 +8,11 @@ import (
 	"slices"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/modules/input"
-	"aego/modules/physics/components"
-	settingsmod "aego/modules/settings"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/modules/physics/components"
+	settingsmod "go.akarpov.ru/aego/modules/settings"
+	"go.akarpov.ru/aego/scene"
 )
 
 func actionsOf(t testing.TB, pf *platformer) *input.Service {

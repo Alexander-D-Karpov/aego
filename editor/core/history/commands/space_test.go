@@ -3,10 +3,10 @@ package commands
 import (
 	"testing"
 
-	"aego/core/errs"
-	"aego/core/mathx"
-	"aego/editor/core/history"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestReparent3DPreservesWorld(t *testing.T) {

@@ -1,8 +1,8 @@
 package editor
 
 import (
-	"aego/format/aetext"
 	"bytes"
+	"go.akarpov.ru/aego/format/aetext"
 	"testing"
 )
 

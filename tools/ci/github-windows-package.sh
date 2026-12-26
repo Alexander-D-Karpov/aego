@@ -54,7 +54,7 @@ cp tools/release/README.txt "$stage/README.txt"
 go run ./tools/brandres -ico "$root/aego.ico" -syso cmd/aego,cmd/aego-editor -version "$package_version"
 update_ldflags=
 if [[ -n "$package_commit" ]]; then
-  update_ldflags="-X=aego/update.PublicKey=$update_key"
+  update_ldflags="-X=go.akarpov.ru/aego/update.PublicKey=$update_key"
   go build -trimpath -ldflags "$update_ldflags" -o "$stage/aego.exe" ./cmd/aego
 else
   go build -trimpath -o "$stage/aego.exe" ./cmd/aego

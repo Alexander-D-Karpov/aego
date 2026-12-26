@@ -4,10 +4,10 @@ import (
 	"math"
 	"slices"
 
-	"aego/core/curve"
-	"aego/core/mathx"
-	"aego/platform/input"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 type CurveState struct {

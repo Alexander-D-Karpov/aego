@@ -11,10 +11,11 @@ import (
 	"path/filepath"
 	"runtime"
 	"sort"
+	"strconv"
 	"strings"
 
-	"aego/core/errs"
-	"aego/project"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/project"
 )
 
 var skipDirs = map[string]bool{
@@ -107,6 +108,11 @@ func LocalReplaces(root string) ([]string, error) {
 			continue
 		}
 		path := fields[0]
+		if target = strings.TrimSpace(target); strings.HasPrefix(target, `"`) {
+			if path, err = strconv.Unquote(target); err != nil {
+				return nil, errs.Wrap(err, errs.VFSIO, "invalid quoted replacement in go.mod")
+			}
+		}
 		if !isLocalPath(path) {
 			continue
 		}

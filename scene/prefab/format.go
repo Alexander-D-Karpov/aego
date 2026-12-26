@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/curve"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 func f32(f float32) string {

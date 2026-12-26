@@ -3,7 +3,7 @@ package cinematic
 import (
 	"image"
 
-	"aego/scene"
+	"go.akarpov.ru/aego/scene"
 )
 
 const VideoID = "cinematic.video"

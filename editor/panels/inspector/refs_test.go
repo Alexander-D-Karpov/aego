@@ -3,11 +3,11 @@ package inspector
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 type refHolder struct {

@@ -1,8 +1,8 @@
 package command
 
 import (
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func MenuItem(ui *core.Context, reg *Registry, id, label string) bool {

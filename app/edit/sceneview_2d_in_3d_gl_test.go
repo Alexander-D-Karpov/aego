@@ -6,13 +6,13 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/asset"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/document"
-	"aego/modules/render2d"
-	"aego/scene"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 func TestSceneView3DShows2DSpritePixels(t *testing.T) {

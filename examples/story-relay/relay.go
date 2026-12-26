@@ -1,7 +1,7 @@
 // Package relay adds a power check and a switch to a project's dialogue script.
 package relay
 
-import "aego/sdk"
+import "go.akarpov.ru/aego/sdk"
 
 type Module struct{}
 

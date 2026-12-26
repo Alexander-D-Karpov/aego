@@ -1,19 +1,19 @@
 package render2d
 
 import (
-	"aego/contracts/camera2d"
-	"aego/contracts/cinematic"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/render/material"
-	"aego/render/mesh"
-	"aego/render/postfx"
-	"aego/render/shader"
-	"aego/render/sprite"
-	"aego/render/view"
-	"aego/scene"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/contracts/camera2d"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/mesh"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 type cameras struct{}

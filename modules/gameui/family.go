@@ -6,13 +6,13 @@ import (
 	"slices"
 	"strings"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/engine/i18n"
-	"aego/format/fontpack"
-	"aego/format/locales"
-	"aego/format/uidoc"
-	"aego/render/text/shaped"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/fontpack"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/render/text/shaped"
 )
 
 type loadedProfile struct {

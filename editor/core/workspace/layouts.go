@@ -6,12 +6,12 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/editor/core/state"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/ui/dock"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/state"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/ui/dock"
 )
 
 const (

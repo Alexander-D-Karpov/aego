@@ -4,7 +4,7 @@ import (
 	"flag"
 	"log"
 
-	"aego/tests/particlefixture"
+	"go.akarpov.ru/aego/tests/particlefixture"
 )
 
 func main() {

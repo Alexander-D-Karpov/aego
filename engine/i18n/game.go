@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/core/ids"
-	"aego/format/locales"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/locales"
 )
 
 const GameService = "i18n.game"

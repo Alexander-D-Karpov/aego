@@ -7,8 +7,8 @@ import (
 	"math"
 	"testing"
 
-	"aego/app/playground"
-	"aego/modules/gameplay"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/modules/gameplay"
 )
 
 func TestRespawnAndCheckpointTriesUseRealRespawn(t *testing.T) {

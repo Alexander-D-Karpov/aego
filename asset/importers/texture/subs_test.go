@@ -10,13 +10,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/importers/texture"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/format/aetext"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/texture"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
 )
 
 func sheet(t *testing.T, w, h int) []byte {

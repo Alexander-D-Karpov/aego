@@ -4,15 +4,15 @@ import (
 	"math/rand"
 	"testing"
 
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/engine/res"
-	"aego/gpu"
-	"aego/gpu/null"
-	"aego/render/sprite"
-	"aego/render/texture"
-	"aego/render/view"
-	"aego/vfs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/res"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/vfs"
 )
 
 func newTestRenderer(t testing.TB, maxSprites int) (*Renderer, *null.Device) {

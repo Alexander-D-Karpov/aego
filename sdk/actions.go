@@ -1,10 +1,10 @@
 package sdk
 
 import (
-	"aego/contracts/inputactions"
-	"aego/contracts/localplay"
-	"aego/engine"
-	"aego/modules/input"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/input"
 )
 
 type (

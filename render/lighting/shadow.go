@@ -5,7 +5,7 @@ import (
 	"math"
 	"math/bits"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 // MaxShadowVertices bounds a single light's generated mask geometry. Failure returns an empty result; a renderer must never publish a partial shadow mask.

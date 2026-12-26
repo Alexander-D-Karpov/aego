@@ -3,9 +3,9 @@ package widgets
 import (
 	"strings"
 
-	"aego/core/mathx"
-	"aego/render/texture"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 const stackWidth = 230

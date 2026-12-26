@@ -9,11 +9,11 @@ import (
 	"syscall/js"
 	"time"
 
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/format/matroska"
-	"aego/render/texture"
-	"aego/runtime/player"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/runtime/player"
 )
 
 type pageResult struct {

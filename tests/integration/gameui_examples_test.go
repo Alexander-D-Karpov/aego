@@ -6,16 +6,16 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/run"
-	"aego/contracts/persistence"
-	"aego/modules/camera"
-	"aego/modules/gameui"
-	actions "aego/modules/input"
-	"aego/modules/savegame"
-	"aego/platform"
-	"aego/platform/headless"
-	raw "aego/platform/input"
-	"aego/save"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/modules/camera"
+	"go.akarpov.ru/aego/modules/gameui"
+	actions "go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/modules/savegame"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 func exampleKey(app *run.App, k raw.Scancode) {

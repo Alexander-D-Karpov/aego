@@ -3,8 +3,8 @@ package audio
 import (
 	"math/bits"
 
-	"aego/core/mathx"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
 )
 
 func zoneTime(specific, fallback float32) float32 {

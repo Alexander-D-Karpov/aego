@@ -1,10 +1,10 @@
 package gameplay
 
 import (
-	"aego/engine"
-	"aego/format/aetext"
-	"aego/save"
-	"aego/scene"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/scene"
 )
 
 const respawnBlock = "respawn"

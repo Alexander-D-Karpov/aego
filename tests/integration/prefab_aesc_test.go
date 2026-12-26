@@ -5,8 +5,8 @@ import (
 	"os"
 	"testing"
 
-	"aego/editor/core/prefabs"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/editor/core/prefabs"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func TestSavePrefabPublishesMatchingAESC(t *testing.T) {

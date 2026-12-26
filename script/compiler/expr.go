@@ -3,13 +3,13 @@ package compiler
 import (
 	"math"
 
-	"aego/script/abi"
-	"aego/script/ast"
-	"aego/script/bytecode"
-	"aego/script/checker"
-	"aego/script/resolver"
-	"aego/script/token"
-	"aego/script/types"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/checker"
+	"go.akarpov.ru/aego/script/resolver"
+	"go.akarpov.ru/aego/script/token"
+	"go.akarpov.ru/aego/script/types"
 )
 
 func unparen(e ast.Expr) ast.Expr {

@@ -13,15 +13,15 @@ import (
 	"sync"
 	"time"
 
-	"aego/art"
-	"aego/core/mathx"
-	"aego/editor/core/services"
-	"aego/editor/core/sysopen"
-	"aego/engine/i18n"
-	"aego/tools/artstudio/host"
-	"aego/tools/artstudio/remote"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/sysopen"
+	"go.akarpov.ru/aego/engine/i18n"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/tools/artstudio/host"
+	"go.akarpov.ru/aego/tools/artstudio/remote"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const (

@@ -1,8 +1,8 @@
 package main
 
 import (
-	_ "aego/modules/net"
-	_ "aego/update"
+	_ "go.akarpov.ru/aego/modules/net"
+	_ "go.akarpov.ru/aego/update"
 )
 
 func main() {}

@@ -5,7 +5,7 @@ import (
 	"syscall/js"
 	"time"
 
-	"aego/runtime/player"
+	"go.akarpov.ru/aego/runtime/player"
 )
 
 func yieldFrame() { time.Sleep(time.Millisecond) }

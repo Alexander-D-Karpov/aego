@@ -4,17 +4,17 @@ import (
 	"bytes"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/templates"
-	"aego/editor/core/workspace"
-	"aego/editor/ext"
-	"aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/modules/narrative"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/templates"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/modules/narrative"
 )
 
 func graphDocuments(t *testing.T) (*graphView, *graphView) {

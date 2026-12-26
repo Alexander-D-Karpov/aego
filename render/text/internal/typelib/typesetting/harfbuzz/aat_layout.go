@@ -3,9 +3,9 @@ package harfbuzz
 import (
 	"fmt"
 
-	"aego/render/text/internal/typelib/typesetting/font"
-	ot "aego/render/text/internal/typelib/typesetting/font/opentype"
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font"
+	ot "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
 )
 
 // ported from harfbuzz/src/hb-aat-layout.h  Copyright © 2018 Ebrahim Byagowi, Behdad Esfahbod

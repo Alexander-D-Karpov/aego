@@ -1,8 +1,8 @@
 package project
 
 import (
-	"aego/core/ids"
 	"errors"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func ChangeMainScene(p *Project, before, after ids.AssetID) error {

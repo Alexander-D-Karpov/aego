@@ -2,10 +2,10 @@
 package localization
 
 import (
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/format/locales"
 	"fmt"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/format/locales"
 )
 
 type Importer struct{}

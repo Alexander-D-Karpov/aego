@@ -1,10 +1,10 @@
 package sceneview
 
 import (
-	"aego/core/mathx"
-	"aego/editor/core/gizmo"
-	"aego/render/debug"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/render/debug"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func theme3(th *core.Theme) Theme3 {

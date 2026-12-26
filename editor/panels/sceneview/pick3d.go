@@ -3,11 +3,11 @@ package sceneview
 import (
 	"math"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/shape"
-	"aego/render/view"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
 )
 
 func visible(s *scene.Scene, h scene.NodeHandle, mask uint64) bool {

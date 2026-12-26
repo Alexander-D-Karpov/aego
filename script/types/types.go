@@ -3,7 +3,7 @@ package types
 import (
 	"strings"
 
-	"aego/script/abi"
+	"go.akarpov.ru/aego/script/abi"
 )
 
 type Kind uint8

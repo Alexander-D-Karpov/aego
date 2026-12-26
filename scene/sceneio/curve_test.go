@@ -3,8 +3,8 @@ package sceneio
 import (
 	"testing"
 
-	"aego/core/curve"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func TestCurveRoundTrip(t *testing.T) {

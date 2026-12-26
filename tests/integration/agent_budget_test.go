@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/agentui/backend"
-	agentpanel "aego/editor/panels/agent"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	agentpanel "go.akarpov.ru/aego/editor/panels/agent"
 )
 
 // A long answer stays cheap: 500 messages with Markdown, code and tool steps cost the frame no more than the panel's budget, and an idle frame allocates nothing (11b5a).

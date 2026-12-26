@@ -1,10 +1,10 @@
 package narrative
 
 import (
-	"aego/contracts/portrait"
-	"aego/core/ids"
-	"aego/core/mediatime"
-	"aego/engine"
+	"go.akarpov.ru/aego/contracts/portrait"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine"
 )
 
 func (s *Service) Portrait(owner ids.NodeID, seat int, slot string, reduced bool) (portrait.Face, bool) {

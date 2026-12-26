@@ -7,10 +7,10 @@ import (
 	"slices"
 	"unicode/utf8"
 
-	"aego/core/curve"
-	"aego/core/ids"
-	media "aego/core/mediatime"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // MarkerGroup returns the markers whose timing must be edited together on a working copy.

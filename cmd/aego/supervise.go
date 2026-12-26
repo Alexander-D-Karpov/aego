@@ -1,8 +1,8 @@
 package main
 
 import (
-	"aego/engine/i18n"
 	"fmt"
+	"go.akarpov.ru/aego/engine/i18n"
 	"io"
 	"os"
 	"os/exec"
@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"aego/app/bootstrap"
-	"aego/app/run"
-	"aego/asset/pipeline"
-	"aego/engine"
-	"aego/project"
+	"go.akarpov.ru/aego/app/bootstrap"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/project"
 )
 
 const (

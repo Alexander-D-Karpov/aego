@@ -3,12 +3,12 @@ package inspector
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/ext/inspect"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/ext/inspect"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 type alphaComp struct {

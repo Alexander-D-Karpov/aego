@@ -1,18 +1,18 @@
 package editor
 
 import (
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/preview"
-	"aego/format/aetext"
-	"aego/gpu"
-	"aego/modules/particles"
-	"aego/render/rt"
-	"aego/render/view"
-	"aego/scene/frame"
 	"errors"
 	"fmt"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/preview"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/render/rt"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene/frame"
 	"math"
 	"strings"
 )

@@ -11,8 +11,8 @@ import (
 	"image"
 	"syscall/js"
 
-	"aego/art"
-	"aego/tools/artstudio/host"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/tools/artstudio/host"
 )
 
 type request struct {

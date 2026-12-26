@@ -6,12 +6,12 @@ import (
 	"path"
 	"strings"
 
-	"aego/asset"
-	"aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/format/dialogue/recording"
-	"aego/format/locales"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/dialogue/recording"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 type recordingReport struct {

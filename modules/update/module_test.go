@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	upd "aego/update"
+	upd "go.akarpov.ru/aego/update"
 )
 
 // An exported game finds its new version, downloads it in Auto mode, swaps its folder and starts the new one.

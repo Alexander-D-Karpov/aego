@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"time"
 
-	"aego/art"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 const (

@@ -8,7 +8,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"aego/platform"
+	"go.akarpov.ru/aego/platform"
 )
 
 // delayedSaveFS exposes private save bytes before Write returns so load completion can precede the save callback.

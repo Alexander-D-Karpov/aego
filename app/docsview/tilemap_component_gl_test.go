@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/playground"
-	"aego/engine/docs/democheck"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/engine/docs/democheck"
 )
 
 // A standalone sprite once hid an empty tile layer in this example.

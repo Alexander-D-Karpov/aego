@@ -3,8 +3,8 @@ package sceneview
 import (
 	"math"
 
-	"aego/core/mathx"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/view"
 )
 
 type Mode uint8

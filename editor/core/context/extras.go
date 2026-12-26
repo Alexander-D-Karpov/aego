@@ -1,14 +1,14 @@
 package context
 
 import (
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/i18n"
-	"aego/render/debug"
-	"aego/render/lighting"
-	"aego/render/view"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/render/debug"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
 )
 
 const DefaultVectorScale = 0.1

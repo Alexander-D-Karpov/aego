@@ -1,8 +1,8 @@
 package editor
 
 import (
-	"aego/audio/edit"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/audio/core/edit"
 	"testing"
 )
 

@@ -1,11 +1,11 @@
 package postfx
 
 import (
-	"aego/core/ids"
-	"aego/gpu"
-	"aego/render/material"
-	"aego/render/shader"
 	"fmt"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
 	"slices"
 	"strings"
 )

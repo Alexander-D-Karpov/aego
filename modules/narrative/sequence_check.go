@@ -1,12 +1,12 @@
 package narrative
 
 import (
-	"aego/asset"
-	"aego/core/ids"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/format/sequence"
 	"fmt"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/format/sequence"
 )
 
 func validateSequence(c *module.AssetCheck) []problems.Diagnostic {

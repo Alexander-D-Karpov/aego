@@ -1,23 +1,23 @@
 package batchrename
 
 import (
-	"aego/asset/pipeline"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/engine/i18n"
 	"path"
 	"strconv"
 	"strings"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/assetops"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/services"
-	"aego/platform/input"
-	"aego/project/refactor"
-	"aego/project/rename"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/project/refactor"
+	"go.akarpov.ru/aego/project/rename"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type target uint8

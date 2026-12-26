@@ -4,11 +4,11 @@ import (
 	"errors"
 	"math/bits"
 
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/modules/audio"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 // audioResampledFrame maps a source frame to the nearest decoded frame without multiplication overflow.

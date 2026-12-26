@@ -1,7 +1,7 @@
 package dialogue
 
 import (
-	"aego/core/mediatime"
+	"go.akarpov.ru/aego/core/mediatime"
 	"strings"
 	"testing"
 )

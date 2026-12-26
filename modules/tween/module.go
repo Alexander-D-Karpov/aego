@@ -1,10 +1,10 @@
 package tween
 
 import (
-	"aego/core/log"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/script/abi"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/script/abi"
 )
 
 const (

@@ -14,7 +14,7 @@ class IntegrationRaceEnumerationTests(unittest.TestCase):
         return {'Package': PACKAGE, 'Test': name, 'Action': action, 'Output': output}
 
     def test_names_and_groups_cover_every_seed_once(self):
-        names = names_from('TestOne\nTestTwo\nExampleValue\nFuzzInput\nok  aego/tests/integration\n')
+        names = names_from('TestOne\nTestTwo\nExampleValue\nFuzzInput\nok  go.akarpov.ru/aego/tests/integration\n')
         groups = groups_for(names)
         self.assertEqual(sorted(name for group in groups for name in group), names)
         self.assertTrue(all(selector(group).startswith('^(') for group in groups))

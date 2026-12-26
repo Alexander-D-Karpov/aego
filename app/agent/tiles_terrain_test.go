@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/modules/tiles"
-	"aego/scene"
+	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestTerrainCommandAcrossChunkBoundary(t *testing.T) {

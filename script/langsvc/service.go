@@ -4,11 +4,11 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"aego/script/abi"
-	"aego/script/bind/manifest"
-	"aego/script/diag"
-	"aego/script/source"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind/manifest"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 type Jobs interface {

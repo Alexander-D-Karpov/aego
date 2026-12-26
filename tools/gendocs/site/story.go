@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"aego/project/remoteexample"
+	"go.akarpov.ru/aego/project/remoteexample"
 )
 
 const storyID = "last-signal"

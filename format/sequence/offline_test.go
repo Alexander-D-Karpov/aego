@@ -1,10 +1,10 @@
 package sequence
 
 import (
-	media "aego/core/mediatime"
-	"aego/format/aetext"
 	"context"
 	"errors"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/aetext"
 	"maps"
 	"reflect"
 	"slices"

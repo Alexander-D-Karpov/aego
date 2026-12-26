@@ -1,11 +1,11 @@
 package render2d
 
 import (
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/sprite"
-	"aego/render/view"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/view"
 )
 
 type SpriteRenderer struct {

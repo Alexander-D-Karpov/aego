@@ -4,9 +4,9 @@ import (
 	"slices"
 	"strconv"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
 )
 
 type Library interface {

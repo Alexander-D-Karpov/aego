@@ -10,13 +10,13 @@ import (
 	"strings"
 	"time"
 
-	"aego/contracts/mixout"
-	media "aego/core/mediatime"
-	"aego/engine"
-	"aego/format/capture"
-	"aego/format/matroska"
-	"aego/gpu"
-	"aego/render/recording"
+	"go.akarpov.ru/aego/contracts/mixout"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/capture"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/recording"
 )
 
 // CaptureOptions requests a new file. Width and Height default to the first presented frame.

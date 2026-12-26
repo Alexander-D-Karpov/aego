@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"runtime"
 
-	"aego/core/log"
-	"aego/engine/module"
-	"aego/runtime/player"
-	"aego/sdk"
-	"aego/tests/storyreplay"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/runtime/player"
+	"go.akarpov.ru/aego/sdk"
+	"go.akarpov.ru/aego/tests/storyreplay"
 )
 
 type playerStats struct {

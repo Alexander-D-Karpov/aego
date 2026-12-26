@@ -10,8 +10,8 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/app/playground"
-	"aego/engine/docs/democheck"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/engine/docs/democheck"
 )
 
 // Raising the sprite from order 1 to 2 leaves it in front of the backdrop, so only the Inspector should change.

@@ -9,11 +9,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/editor/core/document"
-	"aego/gpu"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 func TestImageViewportCursorZoomPanAndPhysicalOneToOne(t *testing.T) {

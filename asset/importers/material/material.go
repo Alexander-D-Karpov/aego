@@ -2,9 +2,9 @@
 package material
 
 import (
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/errs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/errs"
 )
 
 const Version = 2

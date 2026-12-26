@@ -3,8 +3,8 @@ package tween
 import (
 	"unsafe"
 
-	"aego/core/curve"
-	"aego/core/rewind"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/rewind"
 )
 
 var _ rewind.Keyframer = (*Service)(nil)

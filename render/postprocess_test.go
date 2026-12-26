@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/render/postfx"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/view"
 )
 
 func TestPostProcessBypassAndPoolLifetime(t *testing.T) {

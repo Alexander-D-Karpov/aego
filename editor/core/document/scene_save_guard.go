@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"os"
 
-	"aego/editor/core/history"
-	"aego/scene"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 // sceneSaveGuard checks canonical owner-thread snapshots, not preview values or filesystem CAS; completed writes remain.

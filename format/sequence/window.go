@@ -6,7 +6,7 @@ import (
 	"math"
 	"math/bits"
 
-	media "aego/core/mediatime"
+	media "go.akarpov.ru/aego/core/mediatime"
 )
 
 // Window maps [Start,End) to source ticks. Phase retains a fraction of a tick after an edit.

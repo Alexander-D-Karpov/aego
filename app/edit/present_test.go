@@ -3,10 +3,10 @@ package edit
 import (
 	"testing"
 
-	"aego/engine"
-	"aego/modules/physics/components"
-	"aego/modules/render2d"
-	"aego/scene"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestPlayPresentsWithoutGameView(t *testing.T) {

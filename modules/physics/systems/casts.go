@@ -3,10 +3,10 @@ package systems
 import (
 	"errors"
 
-	"aego/contracts/physics2d"
-	"aego/core/mathx"
-	"aego/modules/physics/world"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/physics/world"
+	"go.akarpov.ru/aego/scene"
 )
 
 var errNoBody = errors.New("node has no simulated physics body")

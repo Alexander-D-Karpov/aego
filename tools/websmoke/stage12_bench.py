@@ -3,7 +3,7 @@
 
 The fixture is a byte-verified archive of tracked files from Stage 12, not a
 checkout of the current platformer.  Build and generated files live in a new
-private temporary directory; neither the fixture nor any go.mod is edited.
+private temporary directory; only the extracted copy is adapted to the current Go module path.
 """
 import argparse
 import hashlib
@@ -100,11 +100,8 @@ def main():
         extract_fixture(FIXTURE, fixture)
         project = fixture / 'project'
         env['GOWORK'] = 'off'
-        subprocess.run(['go', 'work', 'init', str(ROOT), str(project)], cwd=work, env=env, check=True)
-        env['GOWORK'] = str(work / 'go.work')
-        module = json.loads(subprocess.check_output(['go', 'list', '-m', '-json', 'aego'], cwd=project, env=env))
-        if module.get('Path') != 'aego' or not module.get('Main') or Path(module.get('Dir', '')).resolve() != ROOT:
-            raise ValueError('historical workload is not using the current engine workspace')
+        from benchmark_workspace import use_engine
+        use_engine(work, project, ROOT, env)
         demo = work / 'demo'
         subprocess.run(['sh', str(ROOT / 'tools/site-demo.sh'), str(demo), str(cli), 'export', str(project),
                         '--target', 'web', '--release', '--engine', str(ROOT)], cwd=ROOT, env=env, check=True)

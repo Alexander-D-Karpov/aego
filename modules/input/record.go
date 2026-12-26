@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/contracts/inputactions"
-	"aego/core/errs"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 const recordHeader = "aeinput 2"

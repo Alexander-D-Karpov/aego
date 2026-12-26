@@ -3,8 +3,8 @@ package savegame
 import (
 	"math"
 
-	"aego/core/errs"
-	"aego/save"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/modules/savegame/save"
 )
 
 type writeReceipt struct {

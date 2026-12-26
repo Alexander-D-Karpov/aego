@@ -3,9 +3,9 @@ package animation_test
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/modules/render2d"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
 )
 
 // A script can change a property after animation writes it. A restored animation must make the same decision about its cached write as the original run.

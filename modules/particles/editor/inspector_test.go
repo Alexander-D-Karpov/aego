@@ -3,15 +3,15 @@ package editor
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/document"
-	"aego/editor/core/gizmo"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/modules/particles"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/scene"
 )
 
 type renderSchemaFixture struct{}

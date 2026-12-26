@@ -1,21 +1,21 @@
 package editor
 
 import (
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/preview"
-	"aego/editor/core/workspace"
-	"aego/editor/ext"
-	"aego/engine/i18n"
-	"aego/modules/particles"
-	"aego/scene"
-	"aego/scene/frame"
-	"aego/ui/core"
-	"aego/ui/widgets"
 	"fmt"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/preview"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type transport struct {

@@ -388,7 +388,7 @@ printf 'synthetic AppImage fixture\\n' > "$3"
         self.assertTrue((dist / "Aego-0.12.5-x86_64.AppImage").is_file())
         self.assertIn("update_key=embedded\nupdate_key_sha256=" + KEY_FINGERPRINT + "\n",
                       (dist / "CI-PROVENANCE.txt").read_text())
-        self.assertIn("-X=aego/update.PublicKey=" + PUBLIC, self.calls_text())
+        self.assertIn("-X=go.akarpov.ru/aego/update.PublicKey=" + PUBLIC, self.calls_text())
         self.assertIn("update-helper --smoke", self.calls_text())
         checked = subprocess.run(["sha256sum", "-c", "SHA256SUMS.txt"], cwd=dist, capture_output=True, text=True)
         self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)

@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	nav "aego/contracts/inputactions"
-	"aego/engine/settings"
-	"aego/schema"
+	nav "go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
 )
 
 func profileHost(t *testing.T) (*Host, *screen) {

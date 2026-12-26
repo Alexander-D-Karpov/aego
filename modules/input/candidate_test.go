@@ -3,9 +3,9 @@ package input
 import (
 	"testing"
 
-	"aego/engine/settings"
-	raw "aego/platform/input"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 func TestCaptureSeatAndNoise(t *testing.T) {

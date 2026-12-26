@@ -11,16 +11,16 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/agent"
-	"aego/app/agent/mcp"
-	"aego/app/docstool"
-	"aego/app/run"
-	"aego/asset/pipeline"
-	"aego/core/log"
-	"aego/engine/docs"
-	"aego/project"
-	"aego/sdk"
-	"aego/tests/fixture"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agent/mcp"
+	"go.akarpov.ru/aego/app/docstool"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/sdk"
+	"go.akarpov.ru/aego/tests/fixture"
 )
 
 type message struct {

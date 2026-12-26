@@ -1,20 +1,20 @@
 package editor
 
 import (
-	presetsrc "aego/modules/gameui/authoring"
 	"bytes"
+	presetsrc "go.akarpov.ru/aego/modules/gameui/authoring"
 	"os"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/templates"
-	"aego/editor/core/workspace"
-	"aego/editor/ext"
-	"aego/format/uidoc"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/templates"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 func TestScreenDocumentLifecycle(t *testing.T) {

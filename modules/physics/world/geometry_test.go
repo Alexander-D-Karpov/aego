@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func gridMass(c *convex, n int) (float64, Vec2, float64) {

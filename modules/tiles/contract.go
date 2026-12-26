@@ -1,6 +1,6 @@
 package tiles
 
-import "aego/contracts/navigation2d"
+import "go.akarpov.ru/aego/contracts/navigation2d"
 
 // The tile grid and mesh implement the shared navigation contract.
 type (

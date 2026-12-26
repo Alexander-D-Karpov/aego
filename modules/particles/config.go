@@ -4,9 +4,9 @@ import (
 	"errors"
 	"slices"
 
-	"aego/asset"
-	"aego/core/curve"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func sameCurve(a, b curve.Curve) bool {

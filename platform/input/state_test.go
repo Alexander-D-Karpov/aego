@@ -3,7 +3,7 @@ package input
 import (
 	"testing"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func TestPressHoldRelease(t *testing.T) {

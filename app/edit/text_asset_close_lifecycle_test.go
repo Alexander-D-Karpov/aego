@@ -11,14 +11,14 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset"
-	"aego/asset/importers/preset"
-	textureimport "aego/asset/importers/texture"
-	"aego/core/ids"
-	"aego/editor/core/document"
-	"aego/editor/core/workspace"
-	"aego/format/aetext"
-	"aego/modules/particles"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/preset"
+	textureimport "go.akarpov.ru/aego/asset/importers/texture"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/particles"
 )
 
 type textAssetCloseFixture struct {

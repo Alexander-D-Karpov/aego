@@ -6,12 +6,12 @@ import (
 	"encoding/json"
 	"testing"
 
-	"aego/app/playground"
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/platform"
-	"aego/platform/headless"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func TestTileSetPickerUsesCurrentProjectAndHistory(t *testing.T) {

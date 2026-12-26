@@ -1,10 +1,10 @@
 package narrative
 
 import (
-	"aego/asset"
-	"aego/core/ids"
-	"aego/format/dialogue"
 	"fmt"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/dialogue"
 )
 
 func checkPresentationAssets(g *dialogue.Graph, data any) error {

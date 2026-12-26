@@ -1,11 +1,11 @@
 package shell
 
 import (
-	"aego/editor/core/context"
-	"aego/editor/core/prefs"
-	"aego/engine/i18n"
-	"aego/platform"
-	"aego/ui/theme"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/prefs"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/ui/theme"
 )
 
 // themeCategory holds the theme commands; the menu shows them as Window → Theme (D345).

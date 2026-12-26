@@ -3,8 +3,8 @@ package webgl2
 import (
 	"testing"
 
-	"aego/gpu"
-	"aego/gpu/internal/glstate"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/internal/glstate"
 )
 
 func TestTextureFormats(t *testing.T) {

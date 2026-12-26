@@ -5,7 +5,7 @@ import (
 	"encoding/binary"
 	"math"
 
-	"aego/core/errs"
+	"go.akarpov.ru/aego/core/errs"
 )
 
 const (

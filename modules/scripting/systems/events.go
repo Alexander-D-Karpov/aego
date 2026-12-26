@@ -1,11 +1,11 @@
 package systems
 
 import (
-	"aego/contracts/scriptevents"
-	"aego/engine"
-	"aego/scene"
-	"aego/script/runtime"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/runtime"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type eventsSystem struct{}

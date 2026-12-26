@@ -5,15 +5,15 @@ import (
 	"strings"
 	"testing"
 
-	access "aego/contracts/accessibility"
-	nav "aego/contracts/inputactions"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/i18n"
-	"aego/engine/settings"
-	"aego/format/locales"
-	"aego/format/uidoc"
-	"aego/schema"
+	access "go.akarpov.ru/aego/contracts/accessibility"
+	nav "go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 type speechLog struct {

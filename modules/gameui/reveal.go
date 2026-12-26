@@ -3,7 +3,7 @@ package gameui
 import (
 	"unicode/utf8"
 
-	"aego/render/text/shaped"
+	"go.akarpov.ru/aego/render/text/shaped"
 )
 
 // TextTarget addresses a label by its data binding, independent of display name and depth.

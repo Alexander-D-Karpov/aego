@@ -5,7 +5,7 @@ package golden
 import (
 	"testing"
 
-	"aego/ui/draw"
+	"go.akarpov.ru/aego/ui/draw"
 )
 
 func TestEditorDrawsBalancedClips(t *testing.T) {

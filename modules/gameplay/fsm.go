@@ -1,14 +1,14 @@
 package gameplay
 
 import (
-	"aego/contracts/scriptcall"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/bind"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/scriptcall"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 const (

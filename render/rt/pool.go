@@ -1,10 +1,10 @@
 package rt
 
 import (
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/gpu"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 const BucketSize = 64

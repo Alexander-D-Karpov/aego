@@ -3,8 +3,8 @@ package tiles
 import (
 	"context"
 
-	"aego/asset"
 	"fmt"
+	"go.akarpov.ru/aego/asset"
 	"math"
 )
 

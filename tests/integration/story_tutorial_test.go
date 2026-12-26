@@ -7,11 +7,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/app/projects"
-	"aego/core/ids"
-	media "aego/core/mediatime"
-	a "aego/format/aetext"
-	"aego/project"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
+	a "go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
 )
 
 // Recreate the tutorial with the starter project ID, scene, camera and sprite.

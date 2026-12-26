@@ -3,9 +3,9 @@ package gameui
 import (
 	"testing"
 
-	"aego/contracts/inputactions"
-	"aego/engine"
-	raw "aego/platform/input"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/engine"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 func TestPauseDialogReversal(t *testing.T) {

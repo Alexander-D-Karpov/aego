@@ -1,9 +1,9 @@
 package editor
 
 import (
-	"aego/editor/core/artedit"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
 )
 
 type artPreviewStamp struct {

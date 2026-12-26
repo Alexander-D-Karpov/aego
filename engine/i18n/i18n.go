@@ -13,7 +13,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // Languages the editor ships catalogs for; "auto" picks one from the OS.

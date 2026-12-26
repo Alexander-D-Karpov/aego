@@ -1,18 +1,18 @@
 package editor
 
 import (
-	"aego/asset"
-	"aego/asset/audiosidecar"
-	"aego/asset/pipeline"
-	"aego/audio/edit"
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/format/aetext"
-	"aego/modules/audio"
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/audiosidecar"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/audio/core/edit"
 	"path"
 	"strings"
 )

@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/ids"
-	"aego/format/sequence"
-	"aego/modules/narrative"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/modules/narrative"
 )
 
 func TestSequenceAnimationScript(t *testing.T) {

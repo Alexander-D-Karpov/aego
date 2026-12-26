@@ -3,10 +3,10 @@ package gameui
 import (
 	"testing"
 
-	"aego/contracts/portrait"
-	"aego/core/ids"
-	"aego/engine"
-	"aego/format/uidoc"
+	"go.akarpov.ru/aego/contracts/portrait"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 type portraitProbe struct {

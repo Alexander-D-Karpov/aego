@@ -4,15 +4,15 @@ import (
 	"testing"
 	"time"
 
-	"aego/contracts/localplay"
-	"aego/contracts/persistence"
-	"aego/core/mathx"
-	"aego/modules/gameui"
-	actions "aego/modules/input"
-	"aego/modules/savegame"
-	"aego/platform"
-	raw "aego/platform/input"
-	"aego/save"
+	"go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/gameui"
+	actions "go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/modules/savegame"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/platform"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 func TestGameUIRelay(t *testing.T) {

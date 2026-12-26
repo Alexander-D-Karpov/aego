@@ -1,10 +1,10 @@
 package render2d
 
 import (
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/render/shader"
 	"fmt"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 func validateSpriteMaterial(ctx module.ValidateContext, s *SpriteRenderer) []problems.Diagnostic {

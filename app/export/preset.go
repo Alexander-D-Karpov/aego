@@ -4,13 +4,13 @@ import (
 	"bytes"
 	"os"
 
-	"aego/asset"
+	"go.akarpov.ru/aego/asset"
 
-	"aego/core/ids"
-	"aego/engine/problems"
-	"aego/format/aetext"
-	"aego/modules/particles"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/scene"
 )
 
 func particlePreset(raw []byte, path string) bool {

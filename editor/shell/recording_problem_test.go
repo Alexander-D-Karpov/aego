@@ -3,11 +3,11 @@
 package shell
 
 import (
-	"aego/asset"
-	ed "aego/editor/core/context"
-	"aego/engine/problems"
 	"context"
 	"errors"
+	"go.akarpov.ru/aego/asset"
+	ed "go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/problems"
 	"testing"
 )
 

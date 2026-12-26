@@ -5,9 +5,9 @@ import (
 	"reflect"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/platform"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 // Per-frame input snapshots mean event iteration order alone does not prove edit order.

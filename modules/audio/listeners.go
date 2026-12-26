@@ -1,11 +1,11 @@
 package audio
 
 import (
-	"aego/contracts/localplay"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
 )
 
 type listeners struct {

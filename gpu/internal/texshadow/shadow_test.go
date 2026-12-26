@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"aego/gpu"
+	"go.akarpov.ru/aego/gpu"
 )
 
 func TestPartialMipReplayPreservesGeneratedNeighboursAndLayers(t *testing.T) {

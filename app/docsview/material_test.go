@@ -7,10 +7,10 @@ import (
 	"math"
 	"testing"
 
-	playmods "aego/app/assembly/playground"
-	"aego/app/playground"
-	"aego/engine/docs"
-	"aego/modules/render2d"
+	playmods "go.akarpov.ru/aego/app/assembly/playground"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/modules/render2d"
 )
 
 func TestMaterialTryCompilesItsQualifiedScriptAndAnimatesFlash(t *testing.T) {

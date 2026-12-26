@@ -3,11 +3,11 @@ package mesh
 import (
 	"unsafe"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 const VertexStride = 36

@@ -3,16 +3,16 @@ package clipboard
 import (
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/editor/core/context"
-	"aego/editor/core/history/commands"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/scene"
-	"aego/scene/mutate"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 const MIME = "application/x-aego-fragment"

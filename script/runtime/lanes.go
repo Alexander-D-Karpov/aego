@@ -1,10 +1,10 @@
 package runtime
 
 import (
-	"aego/core/mathx"
-	"aego/schema"
-	"aego/script/abi"
-	"aego/script/bytecode"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bytecode"
 )
 
 func laneDefault(k bytecode.Const, typ string) (schema.Value, bool) {

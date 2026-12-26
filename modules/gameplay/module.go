@@ -3,12 +3,12 @@ package gameplay
 import (
 	"errors"
 
-	"aego/contracts/motion2d"
-	"aego/core/clock"
-	"aego/core/log"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/scene/propclaim"
+	"go.akarpov.ru/aego/contracts/motion2d"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/scene/propclaim"
 )
 
 const (

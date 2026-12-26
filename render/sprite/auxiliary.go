@@ -3,8 +3,8 @@ package sprite
 import (
 	"unsafe"
 
-	"aego/gpu"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 const (

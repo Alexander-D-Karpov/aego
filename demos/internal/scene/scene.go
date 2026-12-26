@@ -3,11 +3,11 @@ package scene
 import (
 	"math/rand"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render"
-	"aego/render/sprite"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 const AtlasSize = 128

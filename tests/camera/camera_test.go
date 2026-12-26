@@ -3,14 +3,14 @@ package camera_test
 import (
 	"testing"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/core/curve"
-	"aego/core/mathx"
-	"aego/modules/camera"
-	"aego/render/view"
-	"aego/scene"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/camera"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 const dt = float32(1.0 / 60)

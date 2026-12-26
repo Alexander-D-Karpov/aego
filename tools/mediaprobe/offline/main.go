@@ -12,10 +12,10 @@ import (
 	"runtime"
 	"time"
 
-	media "aego/core/mediatime"
-	"aego/format/capture"
-	"aego/format/matroska"
-	"aego/render/recording"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/capture"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/render/recording"
 )
 
 type counter struct {

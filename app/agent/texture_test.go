@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/asset"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func textureCommandFixture(t *testing.T) *Session {

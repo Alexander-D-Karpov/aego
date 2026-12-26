@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"unsafe"
 
-	"aego/core/ids"
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 const (

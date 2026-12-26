@@ -6,8 +6,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"aego/app/playground"
-	"aego/scene/scriptcomp"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/scene/scriptcomp"
 )
 
 func TestScriptTryTogglesActualAttachmentWithHistoryAndReset(t *testing.T) {

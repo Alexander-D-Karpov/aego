@@ -9,15 +9,15 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/editor/core/sysopen"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/capture"
-	"aego/format/matroska"
-	"aego/format/sequence"
-	"aego/modules/narrative"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/sysopen"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/capture"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/modules/narrative"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 type takeControls struct {

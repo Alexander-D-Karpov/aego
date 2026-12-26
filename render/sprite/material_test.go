@@ -3,11 +3,11 @@ package sprite
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/gpu/null"
-	"aego/render/material"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 func testMaterial(t *testing.T, name string, lanes bool) *material.Material {

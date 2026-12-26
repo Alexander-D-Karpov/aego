@@ -1,8 +1,8 @@
 package texture
 
 import (
-	"aego/core/mathx"
-	"aego/gpu"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
 )
 
 type Region struct {

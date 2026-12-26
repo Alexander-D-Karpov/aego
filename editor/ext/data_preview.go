@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"reflect"
 
-	"aego/core/mathx"
-	"aego/editor/core/dataedit"
-	"aego/editor/core/document"
-	"aego/editor/core/services"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/dataedit"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 type dataPreview struct {

@@ -3,9 +3,9 @@ package narrative
 import (
 	"fmt"
 
-	"aego/core/ids"
-	"aego/format/dialogue"
-	"aego/format/sequence"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/sequence"
 )
 
 // CheckDialogueLinks checks the supplied graph even when the asset store still contains its saved version.

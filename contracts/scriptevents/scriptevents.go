@@ -1,9 +1,9 @@
 package scriptevents
 
 import (
-	"aego/scene"
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 const ServiceID = "script.events"

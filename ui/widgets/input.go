@@ -3,9 +3,9 @@ package widgets
 import (
 	"strconv"
 
-	"aego/core/mathx"
-	"aego/platform/input"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func TextInput(c *core.Context, id core.ID, buf *string, label string) bool {

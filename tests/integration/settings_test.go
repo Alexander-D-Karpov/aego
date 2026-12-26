@@ -3,8 +3,8 @@ package integration
 import (
 	"testing"
 
-	"aego/engine/recorder"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/recorder"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 func TestPlatformerSettingChangedEvent(t *testing.T) {

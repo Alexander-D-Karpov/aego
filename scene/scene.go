@@ -3,14 +3,14 @@ package scene
 import (
 	"reflect"
 
-	"aego/asset"
-	"aego/core/errs"
-	"aego/core/handle"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/core/strs"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/strs"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 const ServiceID = "scene"

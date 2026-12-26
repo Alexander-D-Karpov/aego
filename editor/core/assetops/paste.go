@@ -9,12 +9,12 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/platform/clip"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/platform/clip"
 )
 
 const PastedName = "Pasted"

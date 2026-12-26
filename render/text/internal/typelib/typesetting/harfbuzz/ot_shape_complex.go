@@ -1,10 +1,10 @@
 package harfbuzz
 
 import (
-	ot "aego/render/text/internal/typelib/typesetting/font/opentype"
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
-	ucd "aego/render/text/internal/typelib/typesetting/internal/unicodedata"
-	"aego/render/text/internal/typelib/typesetting/language"
+	ot "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	ucd "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/internal/unicodedata"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/language"
 )
 
 type zeroWidthMarks uint8

@@ -21,7 +21,7 @@ import traceback
 
 from worktree_manifest import inventory
 
-PACKAGE = 'aego/tests/integration'
+PACKAGE = 'go.akarpov.ru/aego/tests/integration'
 TEST_NAME = re.compile(r'^(?:Test|Example|Fuzz)\w*$')
 GROUP_COUNT = 8
 GO_TIMEOUT = '30m'

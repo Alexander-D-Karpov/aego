@@ -1,14 +1,14 @@
 package commands
 
 import (
-	"aego/core/ids"
-	"aego/editor/core/history"
-	"aego/engine/i18n"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/scene/mutate"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 type Mutation struct {

@@ -3,7 +3,7 @@ package settings
 import (
 	"strconv"
 
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 type change struct {

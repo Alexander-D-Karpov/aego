@@ -3,8 +3,8 @@ package props
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func TestEulerDegRoundTrip(t *testing.T) {

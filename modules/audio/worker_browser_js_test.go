@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"aego/audio/mix"
-	"aego/audio/pump"
-	"aego/audio/workerproto"
-	"aego/platform"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/modules/audio/core/pump"
+	"go.akarpov.ru/aego/modules/audio/core/workerproto"
+	"go.akarpov.ru/aego/platform"
 )
 
 type testBrowserOutput struct {

@@ -3,10 +3,10 @@ package integration
 import (
 	"testing"
 
-	"aego/modules/animation"
-	"aego/modules/render2d"
-	"aego/platform/input"
-	"aego/scene"
+	"go.akarpov.ru/aego/modules/animation"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
 )
 
 // J plays the attack: the Animator enters Hit, the slash arc shows during the swing and is hidden again after it.

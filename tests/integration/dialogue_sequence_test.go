@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/modules/narrative"
+	"go.akarpov.ru/aego/modules/narrative"
 )
 
 func TestDialogueScreening(t *testing.T) {

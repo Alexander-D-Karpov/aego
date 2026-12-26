@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func (g *Graph) compatible(a, b int) bool {

@@ -5,9 +5,9 @@ import (
 	"math"
 	"slices"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 
-	"aego/asset"
+	"go.akarpov.ru/aego/asset"
 )
 
 type TerrainMode uint8

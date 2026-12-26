@@ -6,10 +6,10 @@ import (
 	"slices"
 	"strings"
 
-	"aego/app/agent"
-	"aego/asset/pipeline"
-	"aego/editor/core/context"
-	"aego/editor/core/history"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/history"
 )
 
 type drawingCommand struct {

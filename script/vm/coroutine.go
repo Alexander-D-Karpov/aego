@@ -1,6 +1,6 @@
 package vm
 
-import "aego/core/handle"
+import "go.akarpov.ru/aego/core/handle"
 
 type coTag struct{}
 

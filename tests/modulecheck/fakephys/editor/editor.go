@@ -1,21 +1,21 @@
 package editor
 
 import (
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/gizmo"
-	"aego/editor/core/services"
-	"aego/editor/core/shape"
-	"aego/editor/core/workspace"
-	"aego/editor/ext"
-	"aego/editor/ext/inspect"
-	"aego/engine/i18n"
-	"aego/scene"
-	"aego/tests/modulecheck/fakephys"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/editor/ext/inspect"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/tests/modulecheck/fakephys"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const (

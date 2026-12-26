@@ -4,8 +4,8 @@ import (
 	"context"
 	"io"
 
-	"aego/core/ids"
-	"aego/format/matroska"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/matroska"
 )
 
 // VideoSource can be opened on a worker after the owner resolves it on the world thread.

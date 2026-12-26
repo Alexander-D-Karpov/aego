@@ -3,11 +3,11 @@ package sceneview
 import (
 	"math"
 
-	"aego/core/mathx"
-	"aego/editor/core/gizmo"
-	"aego/render/debug"
-	"aego/render/view"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/render/debug"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 const maxGridLines = 400

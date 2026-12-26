@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"aego/core/clock"
-	"aego/core/errs"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/errs"
 )
 
 type barrierSample struct {

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/format/captions"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/captions"
 )
 
 const (

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strconv"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // writeSize mirrors aetext.Write's byte count so deeply indented or escaped untrusted metadata is rejected before the writer allocates its output.

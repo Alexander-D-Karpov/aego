@@ -4,10 +4,10 @@ import (
 	"encoding/binary"
 	"math"
 
-	"aego/core/ids"
-	"aego/render/material"
-	"aego/render/postfx"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/shader"
 	"testing"
 )
 

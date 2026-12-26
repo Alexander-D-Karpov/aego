@@ -3,7 +3,7 @@ package dock
 import (
 	"testing"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 // Only the outer quarter (max 80px) splits; elsewhere a drop adds a tab.

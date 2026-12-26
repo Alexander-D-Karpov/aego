@@ -1,17 +1,17 @@
 package main
 
 import (
-	"aego/engine/i18n"
 	"flag"
 	"fmt"
+	"go.akarpov.ru/aego/engine/i18n"
 	"os"
 	"os/exec"
 
-	"aego/app/bootstrap"
-	"aego/app/projects"
-	"aego/app/run"
-	"aego/engine"
-	"aego/project"
+	"go.akarpov.ru/aego/app/bootstrap"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/project"
 )
 
 func scriptTool(p *project.Project, args ...string) int {

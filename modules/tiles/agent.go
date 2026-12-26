@@ -1,9 +1,9 @@
 package tiles
 
 import (
-	"aego/contracts/motion2d"
-	"aego/core/mathx"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/motion2d"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
 )
 
 type AgentEvent uint8

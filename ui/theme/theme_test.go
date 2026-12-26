@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func TestCodeThemeComplete(t *testing.T) {

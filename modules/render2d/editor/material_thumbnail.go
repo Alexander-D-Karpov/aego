@@ -7,11 +7,11 @@ import (
 	"io"
 	"os"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/editor/core/preview"
-	"aego/editor/ext"
-	"aego/render/material"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/preview"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/render/material"
 )
 
 func (s *materialsEditor) registerThumbnails(r *ext.Registry) error {

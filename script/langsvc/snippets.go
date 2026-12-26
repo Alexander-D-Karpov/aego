@@ -1,6 +1,6 @@
 package langsvc
 
-import "aego/script/workspace"
+import "go.akarpov.ru/aego/script/workspace"
 
 var scriptSnippets = []Item{
 	{Label: "Ready", Detail: "lifecycle method", Kind: ItemSnippet, Insert: "func Ready() {\n\t\t${1}\n\t}"},

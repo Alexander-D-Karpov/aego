@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode"
 
-	"aego/format/svg"
+	"go.akarpov.ru/aego/format/svg"
 )
 
 // MaxSide bounds a frame, so a typo cannot ask for a huge texture.

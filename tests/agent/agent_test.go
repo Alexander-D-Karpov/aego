@@ -11,14 +11,14 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/agent"
-	"aego/app/run"
-	"aego/asset/pipeline"
-	"aego/core/log"
-	"aego/project"
-	"aego/scene/mutate"
-	"aego/sdk"
-	"aego/tests/fixture"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/sdk"
+	"go.akarpov.ru/aego/tests/fixture"
 )
 
 var update = flag.Bool("update", false, "rewrite the golden files")

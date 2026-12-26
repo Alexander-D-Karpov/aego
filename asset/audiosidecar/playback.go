@@ -1,10 +1,10 @@
 package audiosidecar
 
 import (
-	"aego/asset"
-	"aego/audio/edit"
-	"aego/format/aetext"
 	"errors"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/audio/core/edit"
 )
 
 func Streamed(s asset.ImportSettings, size int, frames int64, rate int) bool {

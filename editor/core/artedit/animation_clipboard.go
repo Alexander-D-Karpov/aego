@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"aego/art"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 // PasteAnimation uses the existing art transfer algorithm and native History.

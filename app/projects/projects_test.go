@@ -4,16 +4,17 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
-	"aego/app/edit"
-	"aego/app/projects"
-	"aego/app/run"
-	"aego/core/log"
-	"aego/project"
-	"aego/render/view"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func TestTemplates(t *testing.T) {
@@ -125,7 +126,7 @@ func TestExamplePlatformer(t *testing.T) {
 		t.Fatal("module was not renamed in the scene")
 	}
 	gomod, _ := os.ReadFile(filepath.Join(dir, "go.mod"))
-	if !strings.Contains(string(gomod), "module arcade") || !strings.Contains(string(gomod), "replace aego => "+filepath.ToSlash(root)) {
+	if !strings.Contains(string(gomod), "module arcade") || !strings.Contains(string(gomod), "replace go.akarpov.ru/aego => "+strconv.Quote(filepath.ToSlash(root))) {
 		t.Fatalf("go.mod:\n%s", gomod)
 	}
 	var out bytes.Buffer

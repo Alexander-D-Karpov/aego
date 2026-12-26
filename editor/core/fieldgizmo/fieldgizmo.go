@@ -1,14 +1,14 @@
 package fieldgizmo
 
 import (
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/gizmo"
-	"aego/engine/i18n"
-	"aego/platform/input"
-	"aego/scene"
-	"aego/scene/scriptcomp"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/scriptcomp"
 )
 
 const partBase = 32

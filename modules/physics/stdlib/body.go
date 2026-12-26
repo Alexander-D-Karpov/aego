@@ -1,12 +1,12 @@
 package stdlib
 
 import (
-	"aego/core/mathx"
-	"aego/engine/module"
-	"aego/modules/physics/components"
-	"aego/modules/physics/systems"
-	"aego/modules/physics/world"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/modules/physics/systems"
+	"go.akarpov.ru/aego/modules/physics/world"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func body(c *bind.Ctx) (*systems.Sim, world.BodyHandle, bool) {

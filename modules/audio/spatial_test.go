@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func TestSpatial(t *testing.T) {

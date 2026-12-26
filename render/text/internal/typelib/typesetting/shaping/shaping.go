@@ -3,11 +3,11 @@
 package shaping
 
 import (
-	"aego/render/text/internal/typelib/typesetting/di"
-	ft "aego/render/text/internal/typelib/typesetting/font"
-	"aego/render/text/internal/typelib/typesetting/harfbuzz"
-	ucd "aego/render/text/internal/typelib/typesetting/internal/unicodedata"
-	"aego/render/text/internal/typelib/ximage/math/fixed"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/di"
+	ft "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/harfbuzz"
+	ucd "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/internal/unicodedata"
+	"go.akarpov.ru/aego/render/text/internal/typelib/ximage/math/fixed"
 )
 
 // HarfbuzzShaper implements the Shaper interface using harfbuzz.

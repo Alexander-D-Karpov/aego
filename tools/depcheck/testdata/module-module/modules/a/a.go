@@ -1,5 +1,5 @@
 package a
 
 import (
-	_ "aego/modules/b"
+	_ "go.akarpov.ru/aego/modules/b"
 )

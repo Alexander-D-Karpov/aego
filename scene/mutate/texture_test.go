@@ -1,10 +1,10 @@
 package mutate
 
 import (
-	"aego/asset"
-	"aego/core/ids"
-	"aego/format/aetext"
 	"bytes"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
 	"testing"
 )
 

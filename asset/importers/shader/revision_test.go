@@ -3,7 +3,7 @@ package shader
 import (
 	"testing"
 
-	"aego/render/shaderx"
+	"go.akarpov.ru/aego/render/shaderx"
 )
 
 func TestDiagnosticRevisionDoesNotAllocate(t *testing.T) {

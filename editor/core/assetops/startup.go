@@ -1,9 +1,9 @@
 package assetops
 
 import (
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 func SetStartup(ctx *context.Editor, id ids.AssetID, rel string) {

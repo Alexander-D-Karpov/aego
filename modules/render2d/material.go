@@ -5,13 +5,13 @@ import (
 	"math"
 	"slices"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/scene"
 )
 
 const MaxMaterialOverrides = 8

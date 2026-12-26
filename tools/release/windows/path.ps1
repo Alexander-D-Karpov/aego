@@ -7,14 +7,16 @@ $ErrorActionPreference = 'Stop'
 
 # Keep empty PATH segments and their order: they are part of the user's value.
 function Plan-AegoPathInstall([AllowNull()][string]$Current, [string]$InstallDir) {
+    if ($InstallDir.Contains(';')) { throw 'A PATH segment cannot contain a semicolon.' }
     if ($null -ne $Current) {
         foreach ($part in $Current.Split([char]';')) {
-            if ($part -ieq $InstallDir) {
+            if ($part.Trim().Trim('"').TrimEnd('\') -ieq $InstallDir.TrimEnd('\')) {
                 return [pscustomobject]@{ Changed = $false; Value = $Current }
             }
         }
     }
     $value = if ([string]::IsNullOrEmpty($Current)) { $InstallDir } else { $Current + ';' + $InstallDir }
+    if ($value.Length -ge 32767) { throw 'The expanded user PATH would exceed the Windows limit.' }
     return [pscustomobject]@{ Changed = $true; Value = $value }
 }
 
@@ -102,9 +104,10 @@ function Invoke-AegoPath([string]$Operation, [string]$InstallDir) {
         if ($null -ne $appKey) { $appKey.Dispose() }
         $envKey.Dispose()
     }
-    # Notify other applications just as a user environment change does.
-    if (-not ('AegoEnvironmentChange' -as [type])) {
-        Add-Type -TypeDefinition @'
+    if (-not $plan.Changed) { return }
+    try {
+        if (-not ('AegoEnvironmentChange' -as [type])) {
+            Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 public static class AegoEnvironmentChange {
@@ -112,9 +115,12 @@ public static class AegoEnvironmentChange {
     public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint msg, UIntPtr wParam, string lParam, uint flags, uint timeout, out UIntPtr result);
 }
 '@
+        }
+        $result = [UIntPtr]::Zero
+        [AegoEnvironmentChange]::SendMessageTimeout([IntPtr]0xffff, 0x001A, [UIntPtr]::Zero, 'Environment', 2, 500, [ref]$result) | Out-Null
+    } catch {
+        Write-Warning 'PATH saved. Sign out and back in to refresh other applications.'
     }
-    $result = [UIntPtr]::Zero
-    [AegoEnvironmentChange]::SendMessageTimeout([IntPtr]0xffff, 0x001A, [UIntPtr]::Zero, 'Environment', 2, 5000, [ref]$result) | Out-Null
 }
 
 if ($MyInvocation.InvocationName -ne '.') {

@@ -3,11 +3,11 @@ package integration
 import (
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/mathx"
-	"aego/editor/shell/addpalette"
-	"aego/platform"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/shell/addpalette"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func click(t *testing.T, s *edit.Session, at mathx.Vec2) {

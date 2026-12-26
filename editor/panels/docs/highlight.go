@@ -1,6 +1,6 @@
 package docs
 
-import "aego/ui/richtext"
+import "go.akarpov.ru/aego/ui/richtext"
 
 var keywords = map[string]bool{
 	"package": true, "import": true, "script": true, "type": true, "struct": true, "enum": true,

@@ -1,9 +1,9 @@
 package ext
 
 import (
-	"aego/asset"
-	"aego/editor/core/preview"
 	"fmt"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/editor/core/preview"
 )
 
 func (r *Registry) Thumbnail(kind asset.ArtifactKind, h preview.Handler) error {

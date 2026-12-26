@@ -2,7 +2,7 @@
 
 package webgl2
 
-import "aego/gpu/internal/glstate"
+import "go.akarpov.ru/aego/gpu/internal/glstate"
 
 type api struct {
 	d *Device

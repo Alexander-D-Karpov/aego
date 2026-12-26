@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"aego/app/export"
-	"aego/project"
-	upd "aego/update"
+	"go.akarpov.ru/aego/app/export"
+	"go.akarpov.ru/aego/project"
+	upd "go.akarpov.ru/aego/update"
 )
 
 // exportRelease packs an exported game into one archive and writes the signed release.json its copies update from (D362).

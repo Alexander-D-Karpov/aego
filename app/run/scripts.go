@@ -1,15 +1,15 @@
 package run
 
 import (
-	"aego/app"
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/asset/pipeline"
-	scriptsystems "aego/modules/scripting/systems"
-	"aego/project"
-	"aego/script/bind"
-	"aego/script/workspace"
-	"aego/sdk"
+	"go.akarpov.ru/aego/app"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/asset/pipeline"
+	scriptsystems "go.akarpov.ru/aego/modules/scripting/systems"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/workspace"
+	"go.akarpov.ru/aego/sdk"
 )
 
 func DefaultImporters() (*pipeline.ImporterRegistry, error) {

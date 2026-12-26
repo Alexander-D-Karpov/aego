@@ -10,12 +10,12 @@ import (
 	"strconv"
 	"testing"
 
-	"aego/app/run"
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/log"
-	"aego/format/aetext"
-	"aego/project"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestAtlasGroupProducesOnePage(t *testing.T) {

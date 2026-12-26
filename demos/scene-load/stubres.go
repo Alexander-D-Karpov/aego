@@ -1,10 +1,10 @@
 package sceneload
 
 import (
-	"aego/asset"
-	"aego/core/ids"
-	"aego/render/mesh"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/render/mesh"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 type stubResolver struct {

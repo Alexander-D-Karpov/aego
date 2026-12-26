@@ -3,10 +3,10 @@ package addpalette
 import (
 	"sort"
 
-	"aego/editor/core/context"
-	"aego/editor/core/state"
-	"aego/engine/i18n"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/state"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 const storeVersion = 1

@@ -3,13 +3,13 @@ package integration
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/modules/audio"
-	"aego/modules/camera"
-	"aego/modules/gameui"
-	"aego/modules/tiles"
-	"aego/render/view"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/camera"
+	"go.akarpov.ru/aego/modules/gameui"
+	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestPlatformerCavernPatrolAndReturn(t *testing.T) {

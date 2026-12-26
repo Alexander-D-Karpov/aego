@@ -3,8 +3,8 @@ package demos
 import (
 	"slices"
 
-	"aego/engine"
-	"aego/platform"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/platform"
 )
 
 type Demo interface {

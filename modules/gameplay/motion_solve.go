@@ -1,20 +1,20 @@
 package gameplay
 
 import (
-	"aego/core/ids"
-	"aego/engine/recorder"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/recorder"
 	"math"
 
-	"aego/contracts/physics2d"
-	"aego/contracts/scriptcall"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/core/rewind"
-	"aego/engine"
-	"aego/scene"
-	"aego/scene/propclaim"
-	"aego/scene/propref"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/contracts/scriptcall"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/propclaim"
+	"go.akarpov.ru/aego/scene/propref"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 const eps2 = 1e-12

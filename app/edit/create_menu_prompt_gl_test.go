@@ -8,9 +8,9 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/core/log"
-	"aego/platform/input"
-	"aego/platform/sdl"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/platform/sdl"
 )
 
 // The menu is opened with SDL pointer events and the file action and prompt are operated with SDL keyboard events, with no scene open.

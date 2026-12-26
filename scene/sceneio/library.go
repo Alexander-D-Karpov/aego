@@ -1,13 +1,13 @@
 package sceneio
 
 import (
-	"aego/asset"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/format/aetext"
-	"aego/scene/prefab"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene/prefab"
 )
 
 type Library struct {

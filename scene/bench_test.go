@@ -3,7 +3,7 @@ package scene
 import (
 	"testing"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func buildScene(b *testing.B, parents, children int) (*Scene, []NodeHandle) {

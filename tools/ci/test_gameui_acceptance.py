@@ -72,7 +72,7 @@ class TestAcceptance(unittest.TestCase):
         for test in row["tests"]:
             pkg, name = test.split(".")
             for action in ("run", "pass"):
-                events.append(dict(Package="aego/" + pkg, Test=name, Action=action))
+                events.append(dict(Package="go.akarpov.ru/aego/" + pkg, Test=name, Action=action))
 
         def run(log):
             self.log.write_text("\n".join(map(json.dumps, log)), encoding="utf-8")

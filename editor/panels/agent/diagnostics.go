@@ -4,10 +4,10 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/editor/core/agentui"
-	"aego/engine/i18n"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func (p *Panel) diagnostics(ui *core.Context, busy bool) {

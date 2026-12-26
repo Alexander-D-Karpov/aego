@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func fixture(t *testing.T) []byte {

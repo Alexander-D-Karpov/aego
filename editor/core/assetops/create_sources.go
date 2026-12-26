@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"strings"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/editor/core/context"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
 )
 
 // CreateSources requires explicit metadata for stable references; Pipeline.ApplySources handles validation, rollback and recovery.

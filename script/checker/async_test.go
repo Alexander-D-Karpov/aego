@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/script/diag"
+	"go.akarpov.ru/aego/script/diag"
 )
 
 func TestAsyncFilesAreClean(t *testing.T) {

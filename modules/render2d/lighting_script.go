@@ -1,10 +1,10 @@
 package render2d
 
 import (
-	"aego/engine"
-	"aego/render/lighting"
-	"aego/scene/frame"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func lightingRunner(c *bind.Ctx) *frame.Runner {

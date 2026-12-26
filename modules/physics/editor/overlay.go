@@ -1,16 +1,16 @@
 package editor
 
 import (
-	"aego/contracts/debugdraw"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/shape"
-	"aego/editor/core/vectors"
-	"aego/engine"
-	"aego/modules/physics"
-	"aego/modules/physics/components"
-	"aego/modules/physics/systems"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/debugdraw"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/editor/core/vectors"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/physics"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/modules/physics/systems"
+	"go.akarpov.ru/aego/scene"
 )
 
 var (

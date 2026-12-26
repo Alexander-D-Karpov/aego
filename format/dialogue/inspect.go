@@ -1,6 +1,6 @@
 package dialogue
 
-import "aego/format/aetext"
+import "go.akarpov.ru/aego/format/aetext"
 
 type Change struct {
 	Name          string

@@ -4,15 +4,15 @@ import (
 	"os"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/editor/core/code"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	edws "aego/editor/core/workspace"
-	"aego/script/langsvc"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/code"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	edws "go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/script/langsvc"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 func TestStableAssetRenameReusesAndClosesExistingCodeView(t *testing.T) {

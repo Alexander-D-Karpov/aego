@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	"aego/asset"
-	"aego/audio/mix"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 func guardedSeekFixture(t *testing.T, stream bool) (*Module, *mix.Mixer, *Clip) {

@@ -4,7 +4,7 @@ import (
 	"slices"
 	"unsafe"
 
-	"aego/core/rewind"
+	"go.akarpov.ru/aego/core/rewind"
 )
 
 type State struct {

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/ids"
-	"aego/format/locales"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/locales"
 )
 
 func ready(forms map[string]string) locales.Translation {

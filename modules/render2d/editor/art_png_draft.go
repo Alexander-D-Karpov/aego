@@ -9,16 +9,16 @@ import (
 	"slices"
 	"strings"
 
-	"aego/art"
-	"aego/asset/importers/artsource"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/editor/core/artedit"
-	"aego/editor/core/assetops"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/engine/i18n"
-	"aego/project"
+	"go.akarpov.ru/aego/asset/importers/artsource"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/i18n"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/project"
 )
 
 // The draft owns no disk files. The original PNG identity continues to own its working model until an explicit, guarded first Save links a new source.

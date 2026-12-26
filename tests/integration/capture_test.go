@@ -3,13 +3,13 @@ package integration
 import (
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/command"
-	inputmod "aego/modules/input"
-	"aego/platform/input"
-	"aego/project"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/command"
+	inputmod "go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestShiftEscapeReleasesGameView(t *testing.T) {

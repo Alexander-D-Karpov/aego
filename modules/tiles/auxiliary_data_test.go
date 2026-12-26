@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func TestTilemapPreservesInvalidAuxiliaryData(t *testing.T) {

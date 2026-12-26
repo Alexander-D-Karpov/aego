@@ -4,13 +4,13 @@ import (
 	"slices"
 	"strconv"
 
-	"aego/engine"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/scene"
-	"aego/scene/frame"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 const CoreID = "engine"

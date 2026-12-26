@@ -11,7 +11,7 @@ import (
 	"strings"
 	"syscall/js"
 
-	"aego/tools/artstudio/gpupreview"
+	"go.akarpov.ru/aego/tools/artstudio/gpupreview"
 )
 
 var app *gpupreview.App

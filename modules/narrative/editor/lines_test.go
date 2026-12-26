@@ -4,10 +4,10 @@ import (
 	"bytes"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/editor/core/document"
-	"aego/format/locales"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/format/locales"
 )
 
 func TestLiveDialogueSearchAndUndo(t *testing.T) {

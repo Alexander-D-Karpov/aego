@@ -3,7 +3,7 @@ package shell
 import (
 	"testing"
 
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 // The menu reads Tr every frame, so a language switch shows at once (D348).

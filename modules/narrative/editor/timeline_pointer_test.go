@@ -4,13 +4,13 @@ import (
 	"bytes"
 	"testing"
 
-	"aego/core/mathx"
-	media "aego/core/mediatime"
-	"aego/editor/core/services"
-	"aego/format/sequence"
-	"aego/platform/input"
-	"aego/render/text"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func TestTimelinePointerEdits(t *testing.T) {

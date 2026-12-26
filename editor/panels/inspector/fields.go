@@ -1,21 +1,21 @@
 package inspector
 
 import (
-	"aego/editor/core/presence"
-	wpresence "aego/ui/widgets/presence"
+	"go.akarpov.ru/aego/editor/core/presence"
+	wpresence "go.akarpov.ru/aego/ui/widgets/presence"
 	"strconv"
 
-	"aego/core/curve"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/document"
-	"aego/editor/core/history"
-	"aego/editor/core/props"
-	"aego/engine/i18n"
-	"aego/platform/input"
-	"aego/schema"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/editor/core/props"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 var all = widgets.Edit{Changed: true, Begin: true, End: true}

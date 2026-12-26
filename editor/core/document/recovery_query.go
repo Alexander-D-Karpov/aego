@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 // HasAssetRecovery and HasScriptRecovery block replacement on any journal entry, even a symlink or unreadable file.

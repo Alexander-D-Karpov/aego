@@ -8,14 +8,14 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/art"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/editor/core/assetops"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/ext"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/engine/i18n"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func registerAsepriteImport(r *ext.Registry) error {

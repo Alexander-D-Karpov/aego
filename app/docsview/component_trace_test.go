@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/engine/docs/democheck"
+	"go.akarpov.ru/aego/engine/docs/democheck"
 )
 
 // traceTryRunner streams progress before opening each real component environment.

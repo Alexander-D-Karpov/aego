@@ -4,13 +4,13 @@ import (
 	"bytes"
 	"testing"
 
-	"aego/art"
-	"aego/asset/importers/artsource"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/editor/core/assetops"
-	"aego/editor/core/context"
-	"aego/modules/particles"
+	"go.akarpov.ru/aego/asset/importers/artsource"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/context"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/modules/particles"
 )
 
 func TestEffectTemplatesCreateLinkedPresetWithStableFrames(t *testing.T) {

@@ -1,14 +1,14 @@
 package physics
 
 import (
-	"aego/contracts/physics2d"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/modules/physics/settings"
-	"aego/modules/physics/stdlib"
-	"aego/modules/physics/systems"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/modules/physics/settings"
+	"go.akarpov.ru/aego/modules/physics/stdlib"
+	"go.akarpov.ru/aego/modules/physics/systems"
+	"go.akarpov.ru/aego/scene"
 )
 
 const (

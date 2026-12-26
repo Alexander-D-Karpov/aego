@@ -1,6 +1,6 @@
 package engine
 
-import "aego/platform"
+import "go.akarpov.ru/aego/platform"
 
 const (
 	SystemAppFixed  = "app.fixed"

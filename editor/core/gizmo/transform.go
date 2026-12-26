@@ -1,7 +1,7 @@
 package gizmo
 
 import (
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type Mode uint8

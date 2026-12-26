@@ -6,9 +6,9 @@ import (
 	"math"
 	"strconv"
 
-	"aego/core/ids"
-	media "aego/core/mediatime"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // AnimationEvents is the adapter for the animation player's crossing rules.

@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/app/export/icon"
-	"aego/core/errs"
+	"go.akarpov.ru/aego/app/export/icon"
+	"go.akarpov.ru/aego/core/errs"
 )
 
 type DocType struct {

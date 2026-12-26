@@ -10,16 +10,16 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/templates"
-	"aego/editor/core/workspace"
-	"aego/gpu"
-	"aego/project"
-	"aego/render/view"
-	"aego/scene"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/templates"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 const paletteState = `palette version=1 {

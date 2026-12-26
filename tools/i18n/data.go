@@ -1,19 +1,19 @@
 package main
 
 import (
-	"aego/app/agent"
-	"aego/app/docstool"
-	"aego/engine/docs"
-	updatemod "aego/modules/update"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/docstool"
+	"go.akarpov.ru/aego/engine/docs"
+	updatemod "go.akarpov.ru/aego/modules/update"
 	"slices"
 	"strings"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/engine/settings"
-	"aego/schema"
-	"aego/script/bind"
-	"aego/script/diag"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/diag"
 )
 
 // dataDir holds the texts the engine reads from its registries rather than from Tr calls: component and field names and descriptions, enum values, settings and script diagnostics.

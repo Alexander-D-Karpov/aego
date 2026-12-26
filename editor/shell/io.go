@@ -1,20 +1,20 @@
 package shell
 
 import (
-	pd "aego/editor/core/playdiff"
+	pd "go.akarpov.ru/aego/editor/core/playdiff"
 	"slices"
 	"sort"
 
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/session"
-	"aego/editor/core/state"
-	"aego/engine/i18n"
-	"aego/platform"
-	"aego/platform/clip"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/session"
+	"go.akarpov.ru/aego/editor/core/state"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/clip"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 const clipTTL = 0.5

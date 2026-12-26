@@ -1,6 +1,6 @@
 package update
 
-import "aego/script/bind"
+import "go.akarpov.ru/aego/script/bind"
 
 func installScript(m *bind.Module, mod *Module) {
 	bind.Proc0(m, "Check", func(c *bind.Ctx) {

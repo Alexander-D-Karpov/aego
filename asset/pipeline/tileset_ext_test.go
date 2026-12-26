@@ -3,7 +3,7 @@ package pipeline
 import (
 	"testing"
 
-	"aego/asset"
+	"go.akarpov.ru/aego/asset"
 )
 
 func TestTileSetArtifactExtension(t *testing.T) {

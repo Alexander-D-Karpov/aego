@@ -3,10 +3,10 @@
 package animation
 
 import (
-	"aego/asset/importers/animclip"
-	"aego/asset/importers/animctrl"
-	"aego/asset/pipeline"
-	"aego/engine/module"
+	"go.akarpov.ru/aego/asset/importers/animclip"
+	"go.akarpov.ru/aego/asset/importers/animctrl"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 func registerDev(r *module.Registry) {

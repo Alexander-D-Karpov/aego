@@ -3,10 +3,10 @@
 package scripting
 
 import (
-	scriptImporter "aego/asset/importers/script"
-	"aego/asset/pipeline"
-	"aego/engine/module"
-	"aego/script/workspace"
+	scriptImporter "go.akarpov.ru/aego/asset/importers/script"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 const reflectFallback = true

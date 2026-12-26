@@ -1,10 +1,10 @@
 package render2d
 
 import (
-	"aego/core/errs"
-	"aego/engine/module"
-	"aego/engine/settings"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
 )
 
 const (

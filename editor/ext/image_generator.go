@@ -1,8 +1,8 @@
 package ext
 
 import (
-	"aego/editor/core/context"
 	"errors"
+	"go.akarpov.ru/aego/editor/core/context"
 )
 
 func (r *Registry) ImageGenerator(g context.ImageGenerator) error {

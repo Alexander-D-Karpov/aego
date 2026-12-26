@@ -1,7 +1,7 @@
 package editor
 
 import (
-	"aego/format/dialogue"
+	"go.akarpov.ru/aego/format/dialogue"
 	"testing"
 )
 

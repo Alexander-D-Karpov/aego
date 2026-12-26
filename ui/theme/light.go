@@ -1,6 +1,6 @@
 package theme
 
-import "aego/core/mathx"
+import "go.akarpov.ru/aego/core/mathx"
 
 // LightCode is the code editor palette of the light theme.
 func LightCode() CodeTheme {

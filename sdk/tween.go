@@ -1,8 +1,8 @@
 package sdk
 
 import (
-	"aego/core/curve"
-	"aego/modules/tween"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/modules/tween"
 )
 
 type (

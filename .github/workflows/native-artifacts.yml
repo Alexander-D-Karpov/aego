@@ -136,7 +136,7 @@ jobs:
           printf 'v%s\n%s\n' "$AEGO_CI_PACKAGE_VERSION" "$AEGO_CI_PACKAGE_COMMIT" > "$stage/VERSION"
           cp tools/release/README.txt "$stage/README.txt"
           cp app/brand/png/aego-256.png "$stage/share/aego.png"
-          go build -trimpath -ldflags "-s -w -X=aego/update.PublicKey=$update_key" -o "$stage/bin/aego" ./cmd/aego
+          go build -trimpath -ldflags "-s -w -X=go.akarpov.ru/aego/update.PublicKey=$update_key" -o "$stage/bin/aego" ./cmd/aego
           reported="$("$stage/bin/aego" version)"
           [[ "$reported" == "aego ${AEGO_CI_PACKAGE_VERSION} (${AEGO_CI_PACKAGE_COMMIT:0:12}"* && "$reported" != *-dirty* ]]
           AEGO_CI_UPDATE_PUBLIC_KEY="$update_key" python3 -B tools/ci/release_update_key.py --smoke "$stage/bin/aego"

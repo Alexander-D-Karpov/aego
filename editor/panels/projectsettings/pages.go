@@ -1,12 +1,12 @@
 package projectsettings
 
 import (
-	"aego/asset"
-	"aego/core/ids"
-	"aego/engine/i18n"
-	"aego/project"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type page struct {

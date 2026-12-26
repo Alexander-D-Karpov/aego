@@ -1,12 +1,12 @@
 package systems
 
 import (
-	"aego/engine"
-	scriptstdlib "aego/modules/scripting/stdlib"
-	"aego/schema"
-	"aego/script/bind"
-	"aego/script/runtime"
-	"aego/script/stdlib"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	scriptstdlib "go.akarpov.ru/aego/modules/scripting/stdlib"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/runtime"
+	"go.akarpov.ru/aego/script/stdlib"
 )
 
 const (

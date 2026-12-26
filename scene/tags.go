@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"slices"
 
-	"aego/core/strs"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/strs"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 const TagsName = "engine.Tags"

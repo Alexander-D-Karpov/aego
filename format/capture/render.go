@@ -6,7 +6,7 @@ import (
 	"image"
 	"io"
 
-	"aego/format/matroska"
+	"go.akarpov.ru/aego/format/matroska"
 )
 
 // Source owns a separate world. Render fills the entire picture and the interleaved sample interval.

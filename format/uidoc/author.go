@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func (d *Document) Parent(id ElementID) (ElementID, int) {

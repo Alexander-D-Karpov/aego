@@ -6,8 +6,8 @@ import (
 	"embed"
 	"io/fs"
 
-	"aego/engine/module"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 //go:embed res/docs res/i18n

@@ -3,7 +3,7 @@ package selection
 import (
 	"testing"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func TestHistoryWalksExplicitSelections(t *testing.T) {

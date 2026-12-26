@@ -1,9 +1,9 @@
 package edit
 
 import (
-	"aego/core/log"
-	"aego/engine/i18n"
-	"aego/engine/module"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 // loadMessages adds the catalogs that modules register to the default bundle (D348).

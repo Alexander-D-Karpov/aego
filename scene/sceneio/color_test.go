@@ -3,7 +3,7 @@ package sceneio
 import (
 	"testing"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func TestColorRoundTripIsLossless(t *testing.T) {

@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/editor/core/animedit"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/editor/core/animedit"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func TestSaveAllPreservesAnimationPreview(t *testing.T) {

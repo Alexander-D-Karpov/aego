@@ -1,10 +1,10 @@
 package editor
 
 import (
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/modules/input"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func keycap(ui *core.Context, id core.ID, r mathx.Rect, label string, armed bool) bool {

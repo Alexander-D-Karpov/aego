@@ -1,5 +1,5 @@
 package audio
 
 import (
-	_ "aego/render/view"
+	_ "go.akarpov.ru/aego/render/view"
 )

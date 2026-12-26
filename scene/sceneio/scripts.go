@@ -3,13 +3,13 @@ package sceneio
 import (
 	"unsafe"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/format/aetext"
-	"aego/scene"
-	"aego/scene/scriptcomp"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/scriptcomp"
 )
 
 func (l *loader) loadScripts(h scene.NodeHandle, n *aetext.Node) error {

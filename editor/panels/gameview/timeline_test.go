@@ -3,7 +3,7 @@ package gameview
 import (
 	"testing"
 
-	"aego/editor/core/play"
+	"go.akarpov.ru/aego/editor/core/play"
 )
 
 type countScrub struct {
@@ -82,5 +82,17 @@ func TestKeysOffDragSeeksOnRelease(t *testing.T) {
 	b.Apply()
 	if len(src.scrubs) != 1 || src.scrubs[0] != 55 {
 		t.Fatalf("dragging forward: scrubs %v, want one scrub to 55", src.scrubs)
+	}
+}
+
+func TestSceneMarkSnapsToClosestUsableFrame(t *testing.T) {
+	tl := play.Timeline{Floor: 10, Usable: 65, Scenes: []play.SceneMark{{Frame: 5}, {Frame: 33}, {Frame: 37}, {Frame: 70}}}
+	for _, tc := range []struct {
+		x    float32
+		want int
+	}{{5, -1}, {31, 1}, {36, 2}, {50, -1}, {70, -1}} {
+		if got := sceneMarkAt(tl, tc.x, func(i int) float32 { return float32(i) }); got != tc.want {
+			t.Errorf("at x=%v got %d, want %d", tc.x, got, tc.want)
+		}
 	}
 }

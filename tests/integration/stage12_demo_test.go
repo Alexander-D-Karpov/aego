@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"aego/modules/render2d"
-	"aego/scene"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestHurtClipFlashesOnlyTheDamagedLitCharacter(t *testing.T) {

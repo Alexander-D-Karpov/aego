@@ -4,14 +4,14 @@ import (
 	"slices"
 	"strings"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/uidoc"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 var styleStates = [...]uidoc.State{0, uidoc.Hover, uidoc.Pressed, uidoc.Focus, uidoc.Selected, uidoc.Disabled}

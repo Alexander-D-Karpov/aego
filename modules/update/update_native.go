@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"aego/engine/module"
-	upd "aego/update"
+	"go.akarpov.ru/aego/engine/module"
+	upd "go.akarpov.ru/aego/update"
 )
 
 func newBackend() backend {

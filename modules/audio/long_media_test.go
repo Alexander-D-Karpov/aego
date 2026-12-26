@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"aego/audio/mix"
-	"aego/contracts/cinematic"
-	"aego/format/matroska"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 const videoHz = 24

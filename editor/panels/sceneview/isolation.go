@@ -3,13 +3,13 @@ package sceneview
 import (
 	"strconv"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/engine/i18n"
-	"aego/scene"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const CommandIsolate = "scene.isolate"

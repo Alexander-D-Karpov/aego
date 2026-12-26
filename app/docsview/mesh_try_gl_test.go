@@ -11,8 +11,8 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/app/playground"
-	"aego/engine/docs"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/engine/docs"
 )
 
 // These run the actual docs renderer in SDL/OpenGL; Set and Reset use the existing Try session.

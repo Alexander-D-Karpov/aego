@@ -4,12 +4,12 @@ import (
 	"slices"
 	"strconv"
 
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/ext"
-	"aego/engine/i18n"
-	"aego/modules/animation"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/animation"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 // Hook adds the custom event list to the module's project section.

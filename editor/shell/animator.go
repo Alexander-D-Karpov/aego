@@ -4,14 +4,14 @@ import (
 	"path"
 	"strings"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/editor/core/play"
-	agentpanel "aego/editor/panels/agent"
-	"aego/editor/panels/animator"
-	"aego/editor/panels/sceneview"
-	"aego/modules/animation"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/play"
+	agentpanel "go.akarpov.ru/aego/editor/panels/agent"
+	"go.akarpov.ru/aego/editor/panels/animator"
+	"go.akarpov.ru/aego/editor/panels/sceneview"
+	"go.akarpov.ru/aego/modules/animation"
+	"go.akarpov.ru/aego/scene"
 )
 
 // animLive drives the Animator of the running game for the Animator panel.

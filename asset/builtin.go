@@ -1,8 +1,8 @@
 package asset
 
 import (
-	"aego/core/ids"
-	"aego/render/mesh"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/render/mesh"
 )
 
 const builtinHi uint64 = 0xae90000000000000

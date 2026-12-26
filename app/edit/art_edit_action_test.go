@@ -8,15 +8,15 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/art"
-	"aego/asset/pipeline"
-	"aego/editor/core/artedit"
-	"aego/editor/core/command"
-	"aego/editor/core/selection"
-	"aego/editor/core/workspace"
-	"aego/engine/i18n"
-	"aego/scene"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/selection"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/engine/i18n"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 // The real shell routes Edit commands to the focused document.

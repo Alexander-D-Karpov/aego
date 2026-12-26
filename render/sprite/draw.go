@@ -1,11 +1,11 @@
 package sprite
 
 import (
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 type BlendMode uint8

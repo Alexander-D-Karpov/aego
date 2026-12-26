@@ -1,13 +1,13 @@
 package audio
 
 import (
-	"aego/core/ids"
-	"aego/data"
-	"aego/engine"
-	"aego/format/aetext"
-	"aego/save"
 	"errors"
 	"fmt"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/modules/savegame/save"
 	"slices"
 )
 

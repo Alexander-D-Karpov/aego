@@ -1,23 +1,23 @@
 package shell
 
 import (
-	"aego/core/noise"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/noise"
+	"go.akarpov.ru/aego/format/aetext"
 	"maps"
 	"reflect"
 	"strings"
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/modules/tiles"
-	"aego/modules/tiles/authoring"
-	"aego/scene"
-	"aego/scene/mutate"
-	"aego/scene/prefab"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/modules/tiles/authoring"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/prefab"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func TestPrefabScatterLinksHistoryAndOverrides(t *testing.T) {

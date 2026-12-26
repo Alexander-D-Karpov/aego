@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func TestHistoryFollowsCommittedChoices(t *testing.T) {

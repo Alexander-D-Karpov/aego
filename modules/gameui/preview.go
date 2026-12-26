@@ -1,18 +1,18 @@
 package gameui
 
 import (
-	"aego/asset"
-	nav "aego/contracts/inputactions"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/i18n"
-	"aego/format/locales"
-	"aego/format/uidoc"
-	raw "aego/platform/input"
-	"aego/render"
-	"aego/scene"
-	"aego/schema"
-	"aego/ui/draw"
+	"go.akarpov.ru/aego/asset"
+	nav "go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/format/uidoc"
+	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/draw"
 )
 
 // Preview owns a disposable instance with sample values and no gameplay or profile services.

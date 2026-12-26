@@ -6,12 +6,12 @@ import (
 	"sort"
 	"strings"
 
-	"aego/script/abi"
-	"aego/script/bytecode"
-	"aego/script/checker"
-	"aego/script/diag"
-	"aego/script/source"
-	"aego/script/types"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/checker"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/types"
 )
 
 const LangVersion uint16 = 2

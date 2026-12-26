@@ -1,11 +1,11 @@
 package scene
 
 import (
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 	"strconv"
 	"strings"
 
-	"aego/core/strs"
+	"go.akarpov.ru/aego/core/strs"
 )
 
 func (s *Scene) ID(h NodeHandle) ids.NodeID {

@@ -3,7 +3,7 @@ package scene
 import (
 	"testing"
 
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 func tagScene(t *testing.T) *Scene {

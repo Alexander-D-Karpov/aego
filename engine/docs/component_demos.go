@@ -15,8 +15,8 @@ import (
 	"sort"
 	"strings"
 
-	"aego/engine/docs/democheck"
-	"aego/engine/module"
+	"go.akarpov.ru/aego/engine/docs/democheck"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 // ComponentDemos inventories exactly the public component entries populated from schema.Registry by components(), not functions, diagnostics or guides.

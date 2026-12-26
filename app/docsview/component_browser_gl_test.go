@@ -15,12 +15,13 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
-	"aego/app/playground"
-	"aego/engine/docs/democheck"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/engine/docs/democheck"
 )
 
 type browserProcess struct {
@@ -34,6 +35,9 @@ type browserProcess struct {
 
 func startBrowserProcess(ctx context.Context, site, script string) (*browserProcess, error) {
 	cmd := exec.CommandContext(ctx, "node", script, "--site="+site)
+	if os.Getenv("AEGO_TRY_WORKERS") != "" && os.Getenv("LP_NUM_THREADS") == "" {
+		cmd.Env = append(os.Environ(), "LP_NUM_THREADS=3")
+	}
 	cmd.Stderr = os.Stderr
 	in, err := cmd.StdinPipe()
 	if err != nil {
@@ -243,6 +247,43 @@ func (r combinedTryRunner) Open(ctx context.Context, c democheck.Contract, env s
 	return r.browser.Open(ctx, c, env)
 }
 
+type tryPool struct {
+	democheck.Runner
+	workers map[string][]democheck.Runner
+}
+
+func (p tryPool) BrowserWorkers(env string) []democheck.Runner { return p.workers[env] }
+
+type browserVersions struct {
+	Origin     string                     `json:"origin"`
+	Node       string                     `json:"node"`
+	Playwright string                     `json:"playwright"`
+	Browsers   map[string]string          `json:"browsers"`
+	Renderers  map[string]json.RawMessage `json:"renderers"`
+	Workers    []string                   `json:"workerOrigins,omitempty"`
+}
+
+func (v *browserVersions) merge(other browserVersions) error {
+	if other.Node == "" || other.Playwright == "" || other.Origin == "" || len(other.Browsers) == 0 || len(other.Renderers) != len(other.Browsers) {
+		return errors.New("incomplete browser worker evidence")
+	}
+	if v.Browsers == nil {
+		*v = other
+	} else {
+		if v.Node != other.Node || v.Playwright != other.Playwright {
+			return errors.New("browser workers used different toolchains")
+		}
+		for env, version := range other.Browsers {
+			if old, ok := v.Browsers[env]; ok && (old != version || !bytes.Equal(v.Renderers[env], other.Renderers[env])) {
+				return fmt.Errorf("different %s versions or renderers", env)
+			}
+			v.Browsers[env], v.Renderers[env] = version, other.Renderers[env]
+		}
+	}
+	v.Workers = append(v.Workers, other.Origin)
+	return nil
+}
+
 // AEGO_TRY_SITE enables the full registry check against a fresh site. Without it, coverage is unverified.
 func TestComponentContractsAcrossNativeAndChromium(t *testing.T) {
 	initializeTryEvidence(t)
@@ -268,15 +309,13 @@ func TestComponentContractsAcrossNativeAndChromium(t *testing.T) {
 	}
 	ctx, cancel := context.WithDeadline(t.Context(), deadline.Add(-time.Minute))
 	defer cancel()
-	process, err := startBrowserProcess(ctx, site, script)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() {
-		if err := process.close(); err != nil {
-			t.Errorf("browser runner shutdown: %v", err)
+	count := 1
+	if raw := os.Getenv("AEGO_TRY_WORKERS"); raw != "" {
+		count, err = strconv.Atoi(raw)
+		if err != nil || count < 1 || count > 4 {
+			t.Fatal("AEGO_TRY_WORKERS expects 1..4")
 		}
-	}()
+	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	p, err := playground.New()
@@ -284,12 +323,48 @@ func TestComponentContractsAcrossNativeAndChromium(t *testing.T) {
 		t.Fatal(err)
 	}
 	writeComponentRegistryEvidence(t, p, site)
-	browser := &browserTryRunner{p: p, process: process}
-	runner := traceTryRunner{runner: combinedTryRunner{native: &nativeTryRunner{p: p}, browser: browser}, output: os.Stdout}
+	pool := tryPool{Runner: traceTryRunner{runner: &nativeTryRunner{p: p}, output: os.Stdout}, workers: make(map[string][]democheck.Runner)}
+	var browsers []*browserTryRunner
+	for i := 0; i < count; i++ {
+		// Each script compiler owns a mutable workspace and each child has one request stream.
+		workspace, err := playground.New()
+		if err != nil {
+			t.Fatal(err)
+		}
+		child, err := startBrowserProcess(ctx, site, script)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			if err := child.close(); err != nil {
+				t.Errorf("worker %d shutdown: %v", i, err)
+			}
+		}()
+		b := &browserTryRunner{p: workspace, process: child}
+		browsers = append(browsers, b)
+		env := "chromium"
+		if i == 1 {
+			env = "firefox"
+		}
+		pool.workers[env] = append(pool.workers[env], traceTryRunner{runner: b, output: os.Stdout})
+	}
+	browser := browsers[0]
+	process := browser.process
+	var runner democheck.Runner = pool
+	if count == 1 {
+		runner = traceTryRunner{runner: combinedTryRunner{native: &nativeTryRunner{p: p}, browser: browser}, output: os.Stdout}
+	}
+	started := time.Now()
 	report := p.Docs().CheckComponentDemos(ctx, runner)
-	var versions map[string]any
-	if err := process.call(ctx, "versions", nil, &versions); err != nil {
-		t.Errorf("runtime versions: %v", err)
+	t.Logf("component-try runtime: %s, %d browser workers", time.Since(started).Round(time.Millisecond), count)
+	var versions browserVersions
+	for i, b := range browsers {
+		var info browserVersions
+		if err := b.process.call(ctx, "versions", nil, &info); err != nil {
+			t.Errorf("worker %d versions: %v", i, err)
+		} else if err := versions.merge(info); err != nil {
+			t.Errorf("worker %d: %v", i, err)
+		}
 	}
 	if err := writeTryEvidence("versions.json", versions); err != nil {
 		t.Errorf("version evidence: %v", err)

@@ -1,11 +1,11 @@
 package editor
 
 import (
-	"aego/core/mathx"
-	"aego/editor/core/gizmo"
-	"aego/modules/camera"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/camera"
+	"go.akarpov.ru/aego/scene"
 )
 
 const minSize = float32(0.1)

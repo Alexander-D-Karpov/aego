@@ -6,11 +6,11 @@ import (
 	"encoding/json"
 	"testing"
 
-	"aego/app/playground"
-	"aego/asset"
-	"aego/modules/audio"
-	"aego/modules/render2d"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
 )
 
 // The example requests a real looped voice at moderate volume.

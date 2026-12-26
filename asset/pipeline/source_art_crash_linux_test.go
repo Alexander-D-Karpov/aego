@@ -17,12 +17,12 @@ import (
 	"testing"
 	"time"
 
-	"aego/anim"
-	"aego/art"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/format/aetext"
-	"aego/project"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/animation/anim"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/project"
 )
 
 // This importer validates real source encodings but deliberately does not replace the production Art/animation importers.

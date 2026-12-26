@@ -1,11 +1,11 @@
 package editor
 
 import (
-	"aego/core/mathx"
-	"aego/editor/core/shape"
-	"aego/modules/audio"
-	"aego/render/debug"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/render/debug"
+	"go.akarpov.ru/aego/scene"
 )
 
 func drawZones(d *debug.Draw, s *scene.Scene, svc *audio.Service, col mathx.Color) {

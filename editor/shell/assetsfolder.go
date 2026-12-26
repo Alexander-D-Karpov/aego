@@ -1,8 +1,8 @@
 package shell
 
 import (
-	"aego/editor/core/workspace"
-	"aego/editor/panels/assets"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/panels/assets"
 )
 
 // workspaceFolders is where Assets opens in a workspace the first time; later it reopens where it was left.

@@ -5,10 +5,10 @@ import (
 	"os"
 	"testing"
 
-	"aego/asset/pipeline"
-	"aego/core/log"
-	"aego/editor/core/context"
-	"aego/project"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestStructuredAssetSaveRequiresExplicitExternalConflictResolution(t *testing.T) {

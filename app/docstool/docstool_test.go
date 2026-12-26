@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/engine/docs"
-	"aego/project"
-	"aego/script/langsvc"
+	"go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/script/langsvc"
 )
 
 const blink = `package demo

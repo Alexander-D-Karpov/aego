@@ -4,16 +4,16 @@ import (
 	"math"
 	"testing"
 
-	"aego/app/assembly"
-	"aego/audio/mix"
-	"aego/core/log"
-	"aego/demos"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/engine/settings"
-	audiomod "aego/modules/audio"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/demos"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
+	audiomod "go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func boot(t *testing.T) (*engine.Engine, *audiomod.Module, *settings.Store) {

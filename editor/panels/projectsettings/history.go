@@ -4,11 +4,11 @@ import (
 	"bytes"
 	"maps"
 
-	es "aego/engine/settings"
-	"aego/platform/input"
-	"aego/project"
-	"aego/schema"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/engine/schema"
+	es "go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 const (

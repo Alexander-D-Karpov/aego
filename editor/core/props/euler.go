@@ -1,8 +1,8 @@
 package props
 
 import (
-	"aego/core/ids"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func EulerDeg(q mathx.Quat) mathx.Vec3 {

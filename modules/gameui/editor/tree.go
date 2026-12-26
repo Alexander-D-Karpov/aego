@@ -4,17 +4,17 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/iconuse"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/uidoc"
-	"aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/iconuse"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func (v *screenView) pickInclude(parent elementID) {

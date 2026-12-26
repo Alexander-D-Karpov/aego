@@ -5,11 +5,11 @@ import (
 	"sort"
 	"strings"
 
-	"aego/script/abi"
-	"aego/script/ast"
-	"aego/script/diag"
-	"aego/script/source"
-	"aego/script/types"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/types"
 )
 
 type ObjKind uint8

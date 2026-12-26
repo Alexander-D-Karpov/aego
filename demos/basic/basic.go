@@ -1,14 +1,14 @@
 package basic
 
 import (
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/demos"
-	"aego/demos/internal/quad"
-	"aego/engine"
-	"aego/gpu"
-	"aego/platform"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/demos"
+	"go.akarpov.ru/aego/demos/internal/quad"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 const (

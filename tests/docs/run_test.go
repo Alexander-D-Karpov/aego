@@ -9,8 +9,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"aego/script/diag"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 func TestRunBlocksCompileWithEveryModule(t *testing.T) {

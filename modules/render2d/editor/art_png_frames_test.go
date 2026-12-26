@@ -11,13 +11,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/anim"
-	"aego/art"
-	"aego/asset"
-	"aego/asset/importers/artsource"
-	"aego/asset/pipeline"
-	"aego/editor/core/artedit"
-	"aego/editor/core/context"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/artsource"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/modules/animation/anim"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 // The real example is copied into a fresh project. No example or user file is edited: a new asset must not steal the PNG's existing frame identities.

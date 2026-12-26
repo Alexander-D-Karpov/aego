@@ -3,18 +3,18 @@ package sdk
 import (
 	"io/fs"
 
-	"aego/asset"
-	"aego/asset/loader"
-	"aego/contracts/persistence"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/core/rng"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/render"
-	renderhost "aego/render/host"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rng"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/render"
+	renderhost "go.akarpov.ru/aego/render/host"
+	"go.akarpov.ru/aego/scene"
 )
 
 const APIVersion = 2

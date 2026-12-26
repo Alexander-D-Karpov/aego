@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"os"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/project"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/project"
 )
 
 // resolveMetadata runs under the import lock; importers cannot write metadata or mutate the record. Stable references are persisted before publishing artifacts that use them.

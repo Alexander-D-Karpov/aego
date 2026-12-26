@@ -1,6 +1,6 @@
 package animedit
 
-import "aego/editor/core/document"
+import "go.akarpov.ru/aego/editor/core/document"
 
 type Registry struct {
 	files  Files

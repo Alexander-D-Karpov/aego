@@ -6,10 +6,10 @@ import (
 	"encoding/json"
 	"testing"
 
-	"aego/app/playground"
-	"aego/modules/physics/components"
-	"aego/modules/tiles"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestPolygonTryRejectsInvalidEditsAndUndoesVertexReplacement(t *testing.T) {

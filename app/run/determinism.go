@@ -7,11 +7,11 @@ import (
 	"io"
 	"strings"
 
-	"aego/core/log"
-	"aego/core/rewind"
-	"aego/engine"
-	"aego/project"
-	"aego/sdk"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/sdk"
 )
 
 const (

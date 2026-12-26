@@ -3,8 +3,8 @@ package render
 import (
 	"testing"
 
-	"aego/render/material"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 func benchMaterials(tb testing.TB) []*material.Material {

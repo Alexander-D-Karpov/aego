@@ -4,9 +4,9 @@ import (
 	"math"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/render/view"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
 )
 
 func one() mathx.Vec3 {

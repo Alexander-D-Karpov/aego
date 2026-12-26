@@ -1,8 +1,8 @@
 package gameui
 
 import (
-	"aego/scene"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 const ScriptModule = "aego/ui"

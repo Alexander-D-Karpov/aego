@@ -6,11 +6,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/app/agent"
-	"aego/app/agentui/backend"
-	"aego/app/edit/agentbridge"
-	"aego/editor/panels/scripteditor"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/editor/panels/scripteditor"
+	"go.akarpov.ru/aego/project"
 )
 
 // Normal autosave can happen while a playtest is still using its copy.

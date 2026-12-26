@@ -1,18 +1,18 @@
 package audio
 
 import (
-	"aego/asset"
-	"aego/audio/codec/wav"
-	"aego/audio/mix"
-	"aego/core/ids"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/format/aetext"
-	"aego/save"
-	"aego/scene"
-	"aego/schema"
 	_ "embed"
 	"fmt"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/scene"
 	"strings"
 	"testing"
 )

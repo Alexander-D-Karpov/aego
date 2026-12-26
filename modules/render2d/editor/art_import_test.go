@@ -9,21 +9,21 @@ import (
 	"strings"
 	"testing"
 
-	"aego/art"
-	"aego/asset"
-	"aego/asset/importers/animclip"
-	"aego/asset/importers/animctrl"
-	"aego/asset/importers/artsource"
-	"aego/asset/pipeline"
-	"aego/core/log"
-	"aego/editor/core/artedit"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/workspace"
-	"aego/editor/ext"
-	"aego/project"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/animclip"
+	"go.akarpov.ru/aego/asset/importers/animctrl"
+	"go.akarpov.ru/aego/asset/importers/artsource"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/ext"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func importTestEditor(t *testing.T) (*context.Editor, *command.Registry, *project.Project) {
@@ -61,7 +61,7 @@ func importTestEditor(t *testing.T) (*context.Editor, *command.Registry, *projec
 
 func importTestSource(t *testing.T, name, extension string) (string, []byte) {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join("..", "..", "..", "art", "testdata", "aseprite", "upstream", name+".aseprite"))
+	data, err := os.ReadFile(filepath.Join("..", "..", "..", "modules", "art", "document", "testdata", "aseprite", "upstream", name+".aseprite"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/demos"
+	"go.akarpov.ru/aego/demos"
 )
 
 func TestEveryDemoIsRegistered(t *testing.T) {

@@ -1,8 +1,8 @@
 package audio
 
 import (
-	"aego/contracts/voiceover"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/contracts/voiceover"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func (s *Service) StartVoice(clip ids.AssetID) voiceover.Handle {

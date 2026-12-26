@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"aego/audio/mix"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 const rate = 48000

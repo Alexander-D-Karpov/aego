@@ -3,8 +3,8 @@ package gameui
 import (
 	"testing"
 
-	access "aego/contracts/accessibility"
-	"aego/engine"
+	access "go.akarpov.ru/aego/contracts/accessibility"
+	"go.akarpov.ru/aego/engine"
 )
 
 type twoRegions struct{}

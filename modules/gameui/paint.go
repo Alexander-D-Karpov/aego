@@ -1,9 +1,9 @@
 package gameui
 
 import (
-	"aego/core/mathx"
-	"aego/format/uidoc"
-	"aego/ui/draw"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/ui/draw"
 )
 
 var (

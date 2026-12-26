@@ -3,13 +3,13 @@ package integration
 import (
 	"testing"
 
-	"aego/editor/core/iconuse"
-	"aego/engine/res"
-	"aego/format/uidoc"
-	"aego/gpu/null"
-	"aego/render/icons"
-	"aego/render/texture"
-	"aego/vfs"
+	"go.akarpov.ru/aego/editor/core/iconuse"
+	"go.akarpov.ru/aego/engine/res"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/icons"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/vfs"
 )
 
 // The editor hides atlas load failures, so load the embedded atlas end to end.

@@ -3,13 +3,13 @@ package integration
 import (
 	"testing"
 
-	"aego/app/agentui/backend"
-	"aego/editor/core/workspace"
-	"aego/editor/panels/agent"
-	edocs "aego/editor/panels/docs"
-	"aego/editor/panels/scripteditor"
-	"aego/editor/panels/watch"
-	"aego/ui/dock"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/panels/agent"
+	edocs "go.akarpov.ru/aego/editor/panels/docs"
+	"go.akarpov.ru/aego/editor/panels/scripteditor"
+	"go.akarpov.ru/aego/editor/panels/watch"
+	"go.akarpov.ru/aego/ui/dock"
 )
 
 func TestProgrammingLayout(t *testing.T) {

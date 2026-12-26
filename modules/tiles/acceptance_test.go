@@ -1,24 +1,24 @@
 package tiles
 
 import (
-	"aego/format/aetext"
-	"aego/save"
 	"errors"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/savegame/save"
 	"slices"
 	"sync"
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/core/noise"
-	"aego/core/rewind"
-	"aego/engine"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/vfs"
-	"aego/vfs/memfs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/noise"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/vfs"
+	"go.akarpov.ru/aego/vfs/memfs"
 )
 
 // Tiled JSON import preserves unequal frame durations, multiple tilesets, and GID flip flags.

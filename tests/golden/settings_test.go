@@ -6,15 +6,15 @@ import (
 	"image"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/services"
-	"aego/editor/panels/projectsettings"
-	"aego/engine"
-	es "aego/engine/settings"
-	"aego/format/aetext"
-	settingsmod "aego/modules/settings"
-	"aego/project"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/panels/projectsettings"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	es "go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/format/aetext"
+	settingsmod "go.akarpov.ru/aego/modules/settings"
+	"go.akarpov.ru/aego/project"
 )
 
 func settingsGoldenStore(t *testing.T) *es.Store {

@@ -17,14 +17,14 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/export"
-	"aego/app/export/winres"
-	"aego/app/projects"
-	"aego/asset"
-	"aego/core/ids"
-	"aego/project"
-	"aego/runtime/bundle"
-	"aego/runtime/player"
+	"go.akarpov.ru/aego/app/export"
+	"go.akarpov.ru/aego/app/export/winres"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/runtime/bundle"
+	"go.akarpov.ru/aego/runtime/player"
 )
 
 var assetRef = regexp.MustCompile(`asset\("([0-9a-f]{32})"\)`)

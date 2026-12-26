@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 // Category is a kind of content in the model's context window, as the Context popup groups it.

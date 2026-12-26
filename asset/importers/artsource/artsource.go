@@ -8,17 +8,17 @@ import (
 	"fmt"
 	"math"
 
-	"aego/anim"
-	"aego/art"
-	"aego/asset"
-	"aego/asset/importers/animclip"
-	texImporter "aego/asset/importers/texture"
-	"aego/asset/pipeline"
-	"aego/core/curve"
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/gpu"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/animclip"
+	texImporter "go.akarpov.ru/aego/asset/importers/texture"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/modules/animation/anim"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 const Version = 1

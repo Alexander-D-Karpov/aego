@@ -10,11 +10,11 @@ import (
 	"path"
 	"strings"
 
-	"aego/editor/core/context"
-	"aego/engine/i18n"
-	"aego/format/captions"
-	"aego/format/dialogue"
-	"aego/format/locales"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/captions"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/locales"
 )
 
 func titlePath(rel string, format captions.Format) bool {

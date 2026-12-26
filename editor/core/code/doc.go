@@ -7,10 +7,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"aego/editor/core/code/buffer"
-	"aego/editor/core/code/highlight"
-	"aego/editor/core/code/lines"
-	"aego/editor/core/code/search"
+	"go.akarpov.ru/aego/editor/core/code/buffer"
+	"go.akarpov.ru/aego/editor/core/code/highlight"
+	"go.akarpov.ru/aego/editor/core/code/lines"
+	"go.akarpov.ru/aego/editor/core/code/search"
 )
 
 const (

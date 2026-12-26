@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 type Kind uint8

@@ -1,12 +1,12 @@
 package preview
 
 import (
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/project"
 	"crypto/sha256"
 	"encoding/binary"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/project"
 	"io/fs"
 	"maps"
 	"os"

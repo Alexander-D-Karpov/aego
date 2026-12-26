@@ -8,14 +8,14 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/platform/input"
-	"aego/render/text"
-	"aego/render/texture"
-	"aego/ui/core"
-	"aego/ui/draw"
-	"aego/ui/theme"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/draw"
+	"go.akarpov.ru/aego/ui/theme"
 )
 
 func clipTestFont() *text.Font {

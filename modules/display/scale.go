@@ -1,8 +1,8 @@
 package display
 
 import (
-	"aego/engine"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 const SystemScale = ID + ".scale"

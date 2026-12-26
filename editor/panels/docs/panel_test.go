@@ -6,15 +6,15 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"aego/app/docicons"
-	"aego/app/docstool"
-	"aego/core/mathx"
-	"aego/editor/core/services"
-	regdocs "aego/engine/docs"
-	"aego/engine/i18n"
-	"aego/engine/module"
-	"aego/platform/input"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/app/docicons"
+	"go.akarpov.ru/aego/app/docstool"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/services"
+	regdocs "go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func testRegistry() *regdocs.Registry {

@@ -4,10 +4,10 @@ import (
 	"errors"
 	ststrings "strings"
 
-	"aego/schema"
-	"aego/script/abi"
-	"aego/script/bind"
-	"aego/script/runtime"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/runtime"
 )
 
 const Version uint32 = 6

@@ -1,14 +1,14 @@
 package console
 
 import (
-	"aego/editor/core/services"
 	"encoding/json"
 	"fmt"
+	"go.akarpov.ru/aego/editor/core/services"
 	"regexp"
 	"strings"
 	"sync"
 
-	"aego/core/log"
+	"go.akarpov.ru/aego/core/log"
 )
 
 type Entry struct {

@@ -7,10 +7,10 @@ import (
 	"errors"
 	"io"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/format/matroska"
-	"aego/vfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/vfs"
 )
 
 // VideoSource is a read-only snapshot of a mounted clip. Workers never consult mutable loader maps.

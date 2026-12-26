@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"aego/editor/core/code/highlight"
+	"go.akarpov.ru/aego/editor/core/code/highlight"
 )
 
 const defaultDiagFile = "demo/main.aes"

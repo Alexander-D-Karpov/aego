@@ -4,10 +4,10 @@ import (
 	"math/bits"
 	"strconv"
 
-	"aego/core/mathx"
-	"aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/draw"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/draw"
 )
 
 func glyph(c *core.Context, r rune, fallback string) string {

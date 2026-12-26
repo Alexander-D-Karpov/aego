@@ -5,9 +5,9 @@ package webgl2
 import (
 	"syscall/js"
 
-	"aego/core/errs"
-	"aego/core/handle"
-	"aego/gpu"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/gpu"
 )
 
 type glQuery struct {

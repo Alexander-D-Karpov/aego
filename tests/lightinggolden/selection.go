@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/render"
-	"aego/render/lighting"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/lighting"
 )
 
 func RunSelection(g *Rig, report *Report) {

@@ -10,14 +10,14 @@ import (
 	"strings"
 	"sync"
 
-	"aego/script/abi"
-	"aego/script/ast"
-	"aego/script/bind/manifest"
-	"aego/script/bytecode"
-	"aego/script/checker"
-	"aego/script/diag"
-	"aego/script/parser"
-	"aego/script/source"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/bind/manifest"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/checker"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/parser"
+	"go.akarpov.ru/aego/script/source"
 )
 
 const Ext = ".aes"

@@ -6,11 +6,11 @@ import (
 	"image"
 	"time"
 
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/format/matroska"
-	"aego/render/texture"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 type thumbnail struct {

@@ -1,10 +1,10 @@
 package material
 
 import (
-	"aego/gpu"
-	"aego/gpu/null"
-	"aego/render/shader"
 	"errors"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/shader"
 	"strings"
 	"testing"
 )

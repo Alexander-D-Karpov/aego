@@ -3,12 +3,12 @@
 package audio
 
 import (
-	"aego/data"
+	"go.akarpov.ru/aego/modules/dataasset/data"
 	"slices"
 	"testing"
 
-	"aego/engine"
-	"aego/engine/module"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 func TestScorePreviewOwnsItsVoicesAndEdits(t *testing.T) {

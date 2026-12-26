@@ -3,13 +3,13 @@ package agent
 import (
 	"strings"
 
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/platform/input"
-	"aego/render/text"
-	"aego/ui/core"
-	"aego/ui/richtext"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/richtext"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type textPosition struct{ block, offset int }

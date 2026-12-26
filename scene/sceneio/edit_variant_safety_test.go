@@ -6,9 +6,9 @@ import (
 	"reflect"
 	"testing"
 
-	"aego/scene"
-	"aego/scene/prefab"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/prefab"
 )
 
 const rebaseVariantID = "f0000000000000000000000000000003"

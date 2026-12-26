@@ -3,9 +3,9 @@ package physics_test
 import (
 	"testing"
 
-	"aego/contracts/physics2d"
-	"aego/core/mathx"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestQueriesMapToNodes(t *testing.T) {

@@ -3,7 +3,7 @@ package world
 import (
 	"math"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type (

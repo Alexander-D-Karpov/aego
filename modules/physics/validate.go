@@ -1,11 +1,11 @@
 package physics
 
 import (
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/modules/physics/components"
-	"aego/modules/physics/systems"
-	"aego/modules/physics/world"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/modules/physics/systems"
+	"go.akarpov.ru/aego/modules/physics/world"
 )
 
 func colliderIssues(ctx module.ValidateContext, k components.Kind) []problems.Diagnostic {

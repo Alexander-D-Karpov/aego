@@ -8,17 +8,17 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/importers/scenefile"
-	tilesetimp "aego/asset/importers/tileset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/modules/tiles"
-	"aego/project"
-	"aego/runtime/bundle"
-	"aego/runtime/player"
-	"aego/vfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/scenefile"
+	tilesetimp "go.akarpov.ru/aego/asset/importers/tileset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/runtime/bundle"
+	"go.akarpov.ru/aego/runtime/player"
+	"go.akarpov.ru/aego/vfs"
 )
 
 func TestTilePaletteSceneAndPrefabPackedDependencies(t *testing.T) {

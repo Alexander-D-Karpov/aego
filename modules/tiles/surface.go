@@ -1,10 +1,10 @@
 package tiles
 
 import (
-	"aego/asset"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 type tileSurface struct {

@@ -8,13 +8,13 @@ import (
 	"fmt"
 	"strconv"
 
-	playmods "aego/app/assembly/playground"
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/editor/core/docsession"
-	"aego/engine/i18n"
-	"aego/scene/sceneio"
-	"aego/ui/widgets"
+	playmods "go.akarpov.ru/aego/app/assembly/playground"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/docsession"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type request struct {

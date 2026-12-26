@@ -3,11 +3,11 @@ package agentbridge
 import (
 	"errors"
 
-	"aego/core/ids"
-	"aego/editor/core/assetops"
-	"aego/editor/core/context"
-	"aego/editor/core/history"
-	"aego/project"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/project"
 )
 
 type mainSceneEdit struct {

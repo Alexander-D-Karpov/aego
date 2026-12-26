@@ -1,9 +1,9 @@
 package mutate
 
 import (
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 // Read is the value at a path set takes (transform.position.y, Comp.field, Comp.list[2], script/Enemy.hp, enabled); a lane or element comes alone.

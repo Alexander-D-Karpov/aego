@@ -5,8 +5,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"aego/script/source"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 type DocSymbol struct {

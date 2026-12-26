@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"testing"
 
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func TestImporterProducesAESC(t *testing.T) {

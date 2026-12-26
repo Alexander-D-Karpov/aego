@@ -1,10 +1,10 @@
 package editor
 
 import (
-	"aego/core/ids"
-	"aego/engine/i18n"
-	"aego/engine/problems"
-	"aego/modules/audio"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/modules/audio"
 )
 
 func (p *plugin) watchMusicProblems() {

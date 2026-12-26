@@ -4,10 +4,10 @@ package projectedit
 import (
 	"slices"
 
-	"aego/editor/core/history"
-	"aego/engine/module"
-	"aego/format/aetext"
-	"aego/project"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
 )
 
 // Edit is a History step that replaces one module section of project.aego and the live value; Undo puts the old block back (D342).

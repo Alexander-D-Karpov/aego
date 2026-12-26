@@ -3,8 +3,8 @@ package editor
 import (
 	"math"
 
-	media "aego/core/mediatime"
-	"aego/format/sequence"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/sequence"
 )
 
 func (v *timeline) seek(t media.Tick) {

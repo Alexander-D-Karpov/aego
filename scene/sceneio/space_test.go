@@ -3,9 +3,9 @@ package sceneio
 import (
 	"testing"
 
-	"aego/core/errs"
-	"aego/core/mathx"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestTransform3DRoundTrip(t *testing.T) {

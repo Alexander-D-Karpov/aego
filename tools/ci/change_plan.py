@@ -57,7 +57,7 @@ def plan(root, paths):
     for name in sorted(set(paths)):
         names = categories(name)
         if name.startswith(("format/dialogue/", "format/sequence/", "format/captions/", "format/matroska/",
-                            "format/capture/", "core/mediatime/", "audio/mix/", "render/recording/",
+                            "format/capture/", "core/mediatime/", "modules/audio/core/mix/", "render/recording/",
                             "modules/narrative/", "examples/last-signal/", "tools/mediaprobe/", "tests/storyreplay/")):
             names.append("story")
         groups.append({'path': name, 'categories': names})

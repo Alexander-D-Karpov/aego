@@ -1,5 +1,5 @@
 package foo
 
 import (
-	_ "aego/scene/b"
+	_ "go.akarpov.ru/aego/scene/b"
 )

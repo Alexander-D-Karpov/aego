@@ -4,8 +4,8 @@ import (
 	"sort"
 	"strings"
 
-	"aego/script/abi"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 const (

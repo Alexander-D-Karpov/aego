@@ -8,8 +8,8 @@ import (
 	"reflect"
 	"testing"
 
-	"aego/app/run"
-	"aego/project"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestLastSignalUIFixtures(t *testing.T) {

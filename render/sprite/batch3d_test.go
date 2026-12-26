@@ -3,10 +3,10 @@ package sprite
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/gpu/null"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 func TestInstance3DBasis(t *testing.T) {

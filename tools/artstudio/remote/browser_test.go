@@ -1,8 +1,8 @@
 package remote
 
 import (
-	"aego/art"
 	"context"
+	art "go.akarpov.ru/aego/modules/art/document"
 	"net/http/httptest"
 	"os"
 	"os/exec"

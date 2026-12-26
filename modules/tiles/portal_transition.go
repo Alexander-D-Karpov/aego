@@ -1,12 +1,12 @@
 package tiles
 
 import (
-	"aego/core/clock"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/render/sprite"
-	"aego/render/view"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 // PortalTransitionHook receives successful arrivals for a project's named transition styles.

@@ -3,10 +3,10 @@ package export
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/modules/audio"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestExportRequiresProjectAudioRoutes(t *testing.T) {

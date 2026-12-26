@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/script/diag"
-	"aego/script/token"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/token"
 )
 
 func (l *Lexer) number(start int) token.Token {

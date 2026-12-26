@@ -3,9 +3,9 @@ package manifest
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/script/abi"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 type two struct{ A, B float32 }

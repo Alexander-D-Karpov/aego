@@ -6,13 +6,13 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/core/ids"
-	"aego/editor/core/document"
-	"aego/editor/core/history"
-	"aego/scene"
-	"aego/scene/prefab"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/prefab"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 // A name edit can update existing nodes in place without changing any handles.

@@ -4,8 +4,8 @@ import (
 	"math"
 	"sync"
 
-	"aego/gpu"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 var particlePuff = sync.OnceValue(func() *texture.Data { return particleMask(false) })

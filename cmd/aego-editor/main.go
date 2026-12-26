@@ -1,6 +1,6 @@
 package main
 
-import "aego/app/edit"
+import "go.akarpov.ru/aego/app/edit"
 
 func main() {
 	edit.Main()

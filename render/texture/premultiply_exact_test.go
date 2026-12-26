@@ -6,8 +6,8 @@ import (
 	"sync"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/gpu"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
 )
 
 // Check every byte/alpha pair against the original linear-light calculation. Transparent pixels may carry nonzero hidden RGB and must still become zero.

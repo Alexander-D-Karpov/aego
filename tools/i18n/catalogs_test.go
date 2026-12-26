@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 func TestExtractPreservesTranslationsAndCheckReportsDrift(t *testing.T) {

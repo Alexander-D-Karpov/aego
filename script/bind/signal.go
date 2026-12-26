@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"aego/script/abi"
+	"go.akarpov.ru/aego/script/abi"
 )
 
 var errSignalModule = errors.New("signals can be declared only on the methods module of a handle type")

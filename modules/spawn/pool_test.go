@@ -4,9 +4,9 @@ import (
 	"slices"
 	"testing"
 
-	"aego/contracts/scriptevents"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestRespawnKeepsTemplateTags(t *testing.T) {

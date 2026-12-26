@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"slices"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 // IDs preserve the document's stacking order even when the spatial index changes.

@@ -6,11 +6,11 @@ import (
 	"math"
 	"slices"
 
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/uidoc"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 type elementID = uidoc.ElementID

@@ -1,10 +1,10 @@
 package host
 
 import (
-	"aego/core/clock"
-	"aego/core/log"
-	"aego/engine"
-	"aego/render"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/render"
 )
 
 const (

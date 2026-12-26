@@ -1,9 +1,9 @@
 package narrative
 
 import (
-	"aego/asset"
-	"aego/scene"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func installVideo(m *bind.Module) {

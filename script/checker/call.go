@@ -4,12 +4,12 @@ import (
 	"math"
 	"strconv"
 
-	"aego/script/abi"
-	"aego/script/ast"
-	"aego/script/diag"
-	"aego/script/resolver"
-	"aego/script/source"
-	"aego/script/types"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/resolver"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/types"
 )
 
 func (c *checker) args(list []ast.Expr) {

@@ -3,7 +3,7 @@ package edit
 import (
 	"bytes"
 
-	"aego/app/run"
+	"go.akarpov.ru/aego/app/run"
 )
 
 func (s *Session) runTests(done func(out string, failed bool)) error {

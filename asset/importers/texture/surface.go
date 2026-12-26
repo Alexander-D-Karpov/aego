@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"math"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/format/aetext"
-	rtex "aego/render/texture"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/format/aetext"
+	rtex "go.akarpov.ru/aego/render/texture"
 )
 
 func semanticName(s asset.TextureSemantic) string {

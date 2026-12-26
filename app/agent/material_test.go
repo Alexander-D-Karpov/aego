@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/asset"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/project"
 )
 
 func materialSession(t *testing.T) *Session {

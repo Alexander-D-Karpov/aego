@@ -4,12 +4,12 @@ import (
 	"bytes"
 	"os"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/engine/problems"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 const (

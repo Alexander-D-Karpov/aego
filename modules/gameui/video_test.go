@@ -4,13 +4,13 @@ import (
 	"image"
 	"testing"
 
-	"aego/contracts/cinematic"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/format/uidoc"
-	"aego/gpu"
-	"aego/gpu/null"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/scene"
 )
 
 type uploadProbe struct {

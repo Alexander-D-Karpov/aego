@@ -4,8 +4,8 @@ import (
 	"image"
 	"testing"
 
-	"aego/art"
-	"aego/tools/artstudio/host"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/tools/artstudio/host"
 )
 
 func setupDirtyDesktopDoc(t *testing.T) (*host.Documents, string, *art.Session) {

@@ -3,7 +3,7 @@ package parser
 import (
 	"testing"
 
-	"aego/script/diag"
+	"go.akarpov.ru/aego/script/diag"
 )
 
 func TestSyntaxCodes(t *testing.T) {

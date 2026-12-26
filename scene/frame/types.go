@@ -1,10 +1,10 @@
 package frame
 
 import (
-	"aego/gpu"
-	"aego/render/sprite"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/scene"
 )
 
 func RegisterTypes(t *scene.Types) error {

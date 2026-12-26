@@ -1,6 +1,6 @@
 package scene
 
-import "aego/core/ids"
+import "go.akarpov.ru/aego/core/ids"
 
 type NodeRef struct {
 	ID     ids.NodeID

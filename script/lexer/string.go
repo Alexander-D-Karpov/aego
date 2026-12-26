@@ -3,8 +3,8 @@ package lexer
 import (
 	"unicode/utf8"
 
-	"aego/script/diag"
-	"aego/script/token"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/token"
 )
 
 func (l *Lexer) str(start int) token.Token {

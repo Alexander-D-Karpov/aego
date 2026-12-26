@@ -8,7 +8,7 @@
 // asmfmt is https://github.com/klauspost/asmfmt
 
 // Package vector provides a rasterizer for 2-D vector graphics.
-package vector // import "aego/render/text/internal/typelib/ximage/vector"
+package vector // import "go.akarpov.ru/aego/render/text/internal/typelib/ximage/vector"
 
 // The rasterizer's design follows
 // https://medium.com/@raphlinus/inside-the-fastest-font-renderer-in-the-world-75ae5270c445

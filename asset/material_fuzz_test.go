@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
+	"go.akarpov.ru/aego/asset"
 )
 
 func FuzzMaterialSourceSemanticRoundTrip(f *testing.F) {

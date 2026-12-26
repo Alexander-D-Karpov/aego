@@ -1,8 +1,8 @@
 package mcp
 
 import (
-	"aego/app/agent"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/project"
 )
 
 // Source runs the tool catalog: the CLI opens a session per call, the editor runs on its own documents (D341).

@@ -3,15 +3,15 @@ package modulecheck
 import (
 	"testing"
 
-	"aego/app/assembly"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/modules/scripting"
-	"aego/script/abi"
-	"aego/script/bind"
-	"aego/script/bind/manifest"
-	"aego/script/stdlib"
-	"aego/tests/modulecheck/fakephys"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/scripting"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bind/manifest"
+	"go.akarpov.ru/aego/script/stdlib"
+	"go.akarpov.ru/aego/tests/modulecheck/fakephys"
 )
 
 func TestComponentSignalReachesScripts(t *testing.T) {
@@ -56,7 +56,7 @@ func TestComponentSignalReachesScripts(t *testing.T) {
 	if _, ok := comps[0].Signal("Hit"); !ok || tab.Hash() != reg.ABIHash() {
 		t.Fatal("component signal lost or the ABI hash changed in the round trip")
 	}
-	if _, def, ok := tab.HandleSignal("aego/tween.Tween", "Completed"); ok && def.Params[0].Kind != abi.Bool {
+	if _, def, ok := tab.HandleSignal("go.akarpov.ru/aego/tween.Tween", "Completed"); ok && def.Params[0].Kind != abi.Bool {
 		t.Fatal("Completed carries a bool")
 	}
 }

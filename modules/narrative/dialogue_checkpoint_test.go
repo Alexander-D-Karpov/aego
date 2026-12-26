@@ -4,17 +4,17 @@ import (
 	"reflect"
 	"testing"
 
-	"aego/contracts/localization"
-	"aego/contracts/persistence"
-	"aego/contracts/scriptevents"
-	"aego/contracts/voiceover"
-	"aego/core/ids"
-	"aego/engine"
-	"aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/save"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/contracts/localization"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/contracts/voiceover"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/scene"
 )
 
 type checkpointLanguage struct{}

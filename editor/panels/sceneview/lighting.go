@@ -1,10 +1,10 @@
 package sceneview
 
 import (
-	"aego/core/ids"
-	"aego/engine"
-	"aego/render/lighting"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/render/view"
 )
 
 func (p *Panel) SetLightingEnvironmentPreview(id ids.NodeID) {

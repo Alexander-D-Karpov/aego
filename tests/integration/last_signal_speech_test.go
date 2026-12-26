@@ -1,21 +1,21 @@
 package integration
 
 import (
-	"aego/contracts/persistence"
-	"aego/save"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/modules/savegame/save"
 	"strings"
 	"testing"
 	"time"
 
-	access "aego/contracts/accessibility"
-	"aego/contracts/voiceover"
-	"aego/modules/gameui"
-	"aego/modules/narrative"
-	"aego/modules/savegame"
-	"aego/platform"
-	"aego/platform/headless"
-	raw "aego/platform/input"
-	"aego/schema"
+	access "go.akarpov.ru/aego/contracts/accessibility"
+	"go.akarpov.ru/aego/contracts/voiceover"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/gameui"
+	"go.akarpov.ru/aego/modules/narrative"
+	"go.akarpov.ru/aego/modules/savegame"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 type relaySpeech struct {

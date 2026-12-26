@@ -1,11 +1,11 @@
 package projectsettings
 
 import (
-	"aego/editor/ext/inspect"
-	"aego/engine/i18n"
-	es "aego/engine/settings"
-	"aego/engine/settings/settingsui"
-	"aego/schema"
+	"go.akarpov.ru/aego/editor/ext/inspect"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	es "go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/engine/settings/settingsui"
 )
 
 type Ref struct {

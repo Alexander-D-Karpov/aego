@@ -1,9 +1,9 @@
 package animedit
 
 import (
-	"aego/core/errs"
-	"aego/editor/core/history"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 type Files interface {

@@ -2223,6 +2223,9 @@ messages version=1 lang=ru {
   msg "editor.gameview.click_to_send_input_to" {
     text="Щёлкните, чтобы передать ввод игре"
   }
+  msg "editor.gameview.scene_transition" {
+    text="{from} → {to} · кадр {frame}"
+  }
   msg "editor.gameview.drag_to_rewind_the_game" {
     text="Потяните, чтобы перемотать игру; Ctrl+Влево и Ctrl+Вправо — шаг на кадр"
   }

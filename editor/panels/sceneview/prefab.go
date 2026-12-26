@@ -1,10 +1,10 @@
 package sceneview
 
 import (
-	"aego/core/mathx"
-	"aego/editor/core/document"
-	"aego/platform/input"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const (

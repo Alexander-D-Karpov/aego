@@ -3,8 +3,8 @@ package harfbuzz
 import (
 	"fmt"
 
-	"aego/render/text/internal/typelib/typesetting/font"
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
 )
 
 func (c *aatApplyContext) applyMorx(chain font.MorxChain, accelerators []morxSubtableAccelerator) {

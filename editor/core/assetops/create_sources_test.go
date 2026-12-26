@@ -5,10 +5,10 @@ import (
 	"os"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
 )
 
 func pairSources(t *testing.T, ctx *context.Editor, second []byte) []pipeline.SourceEdit {

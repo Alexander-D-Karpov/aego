@@ -4,12 +4,12 @@ import (
 	"slices"
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/scene/prefab"
-	"aego/scene/prefab/author"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene/prefab"
+	"go.akarpov.ru/aego/scene/prefab/author"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 type baker struct {

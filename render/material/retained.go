@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 // RetainUnknown keeps explicit authoring data absent from the current shader without uploading it; a later schema addition resolves the original typed value or rejects the entire reload transaction.

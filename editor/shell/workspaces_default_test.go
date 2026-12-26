@@ -3,11 +3,11 @@ package shell
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/services"
-	"aego/editor/core/workspace"
-	agentpanel "aego/editor/panels/agent"
-	"aego/ui/dock"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	agentpanel "go.akarpov.ru/aego/editor/panels/agent"
+	"go.akarpov.ru/aego/ui/dock"
 )
 
 type defaultLayoutPanel string

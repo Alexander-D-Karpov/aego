@@ -1,8 +1,8 @@
 package scene
 
 import (
-	"aego/schema"
 	"fmt"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 // PropertyBinding resolves properties outside the animation loop and must reacquire stale generations on access.

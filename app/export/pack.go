@@ -8,9 +8,9 @@ import (
 	"runtime"
 	"strings"
 
-	"aego/app/export/icon"
-	"aego/app/export/macos"
-	"aego/core/errs"
+	"go.akarpov.ru/aego/app/export/icon"
+	"go.akarpov.ru/aego/app/export/macos"
+	"go.akarpov.ru/aego/core/errs"
 )
 
 const desktopEntry = "[Desktop Entry]\nType=Application\nName=%s\nExec=sh -c 'cd \"$(dirname \"%%k\")\" && exec ./%s'\nTerminal=false\nCategories=Game;\n"

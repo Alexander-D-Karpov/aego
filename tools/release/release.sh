@@ -36,7 +36,7 @@ refuse() {
 [ "$dry" = 0 ] && [ -z "${AEGO_UPDATE_KEY:-}" ] && refuse "AEGO_UPDATE_KEY is not set: the $tag binaries would trust no key and could never update"
 # AEGO_UPDATE_KEY is the public key the binaries trust for updates; AEGO_RELEASE_KEY the private one that signs release.json (D362).
 ld="-s -w"
-[ -n "${AEGO_UPDATE_KEY:-}" ] && ld="$ld -X aego/update.PublicKey=$AEGO_UPDATE_KEY"
+[ -n "${AEGO_UPDATE_KEY:-}" ] && ld="$ld -X go.akarpov.ru/aego/update.PublicKey=$AEGO_UPDATE_KEY"
 channel=stable
 [ "$tag" = nightly ] && channel=nightly
 [ "$tag" = nightly ] && label="nightly"

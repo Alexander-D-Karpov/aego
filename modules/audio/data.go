@@ -3,10 +3,10 @@ package audio
 import (
 	"errors"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/data"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func audioLibrary(c *bind.Ctx) (*data.Library, error) {

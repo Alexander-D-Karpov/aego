@@ -6,13 +6,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/gpu/gl33"
-	"aego/render"
-	"aego/render/postfx"
-	"aego/render/sprite"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/gl33"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/sprite"
 )
 
 // Embed the real GL33 device so optional interfaces and all rendering still reach the real driver; only count calls to its shader creation entry point.

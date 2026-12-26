@@ -7,15 +7,15 @@ import (
 	"unicode/utf8"
 	"unsafe"
 
-	"aego/contracts/scriptfields"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/core/rewind"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/scriptfields"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 const (

@@ -25,18 +25,18 @@ class AffectedPackagesTest(unittest.TestCase):
         self.bin.mkdir()
         self.metadata = self.scratch / 'go-list.json'
         packages = [
-            {'ImportPath': 'aego/alpha'},
-            {'ImportPath': 'aego/beta', 'Deps': ['aego/alpha']},
-            {'ImportPath': 'aego/helper', 'Imports': ['aego/beta']},
-            {'ImportPath': 'aego/gamma', 'TestImports': ['aego/helper']},
-            {'ImportPath': 'aego/testconsumer [aego/testconsumer.test]', 'ForTest': 'aego/testconsumer',
-             'Deps': ['aego/alpha [aego/testconsumer.test]']},
+            {'ImportPath': 'go.akarpov.ru/aego/alpha'},
+            {'ImportPath': 'go.akarpov.ru/aego/beta', 'Deps': ['go.akarpov.ru/aego/alpha']},
+            {'ImportPath': 'go.akarpov.ru/aego/helper', 'Imports': ['go.akarpov.ru/aego/beta']},
+            {'ImportPath': 'go.akarpov.ru/aego/gamma', 'TestImports': ['go.akarpov.ru/aego/helper']},
+            {'ImportPath': 'go.akarpov.ru/aego/testconsumer [go.akarpov.ru/aego/testconsumer.test]', 'ForTest': 'go.akarpov.ru/aego/testconsumer',
+             'Deps': ['go.akarpov.ru/aego/alpha [go.akarpov.ru/aego/testconsumer.test]']},
         ]
         self.metadata.write_text('\n'.join(json.dumps(x) for x in packages))
         go = self.bin / 'go'
         go.write_text('''#!/bin/sh
 case "$*" in
-  'list -m') printf 'aego\\n' ;;
+  'list -m') printf 'go.akarpov.ru/aego\\n' ;;
   'list -deps -test -json ./...')
     [ "${GO_GRAPH_FAIL:-0}" = 0 ] || { printf 'graph failed\\n' >&2; exit 42; }
     cat "$MOCK_GO_METADATA" ;;
@@ -52,11 +52,11 @@ esac
         for name in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GO_GRAPH_FAIL'):
             self.env.pop(name, None)
         for name, content in {
-            'go.mod': 'module aego\ngo 1.27\n',
+            'go.mod': 'module go.akarpov.ru/aego\ngo 1.27\n',
             'alpha/a.go': 'package alpha\nconst X = 1\n',
-            'beta/b.go': 'package beta\nimport "aego/alpha"\nvar X = alpha.X\n',
+            'beta/b.go': 'package beta\nimport "go.akarpov.ru/aego/alpha"\nvar X = alpha.X\n',
             'gamma/c.go': 'package gamma\n',
-            'gamma/c_test.go': 'package gamma\nimport ("testing"; "aego/beta")\nfunc TestValue(t *testing.T) { if beta.X != 1 { t.Fatal(beta.X) } }\n',
+            'gamma/c_test.go': 'package gamma\nimport ("testing"; "go.akarpov.ru/aego/beta")\nfunc TestValue(t *testing.T) { if beta.X != 1 { t.Fatal(beta.X) } }\n',
             'tools/nested/go.mod': 'module nested\ngo 1.27\n',
             'tools/nested/n.go': 'package nested\n',
             'README.md': 'fixture\n',
@@ -88,7 +88,7 @@ esac
         result = self.select()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), [
-            'aego/alpha', 'aego/beta', 'aego/gamma', 'aego/helper', 'aego/testconsumer'])
+            'go.akarpov.ru/aego/alpha', 'go.akarpov.ru/aego/beta', 'go.akarpov.ru/aego/gamma', 'go.akarpov.ru/aego/helper', 'go.akarpov.ru/aego/testconsumer'])
         self.assertIn('full CI gates remain required', result.stderr)
 
     def test_staged_rename_and_untracked_go_are_detected(self):
@@ -96,8 +96,8 @@ esac
         (self.repo / 'beta/new.go').write_text('package beta\n')
         result = self.select()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('aego/alpha', result.stdout.splitlines())
-        self.assertIn('aego/beta', result.stdout.splitlines())
+        self.assertIn('go.akarpov.ru/aego/alpha', result.stdout.splitlines())
+        self.assertIn('go.akarpov.ru/aego/beta', result.stdout.splitlines())
 
     def test_non_go_nested_module_deleted_package_or_missing_base_fail(self):
         (self.repo / 'shader.glsl').write_text('fixture')
@@ -136,7 +136,7 @@ esac
         result = subprocess.run([sys.executable, '-B', str(SELECTOR), self.base], cwd=self.repo, env=env,
                                 text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=90)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.splitlines(), ['aego/alpha', 'aego/beta', 'aego/gamma'])
+        self.assertEqual(result.stdout.splitlines(), ['go.akarpov.ru/aego/alpha', 'go.akarpov.ru/aego/beta', 'go.akarpov.ru/aego/gamma'])
 
     def test_shallow_checkout_is_rejected(self):
         clone = self.scratch / 'shallow'

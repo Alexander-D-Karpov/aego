@@ -1,8 +1,8 @@
 package gameui
 
 import (
-	nav "aego/contracts/inputactions"
-	raw "aego/platform/input"
+	nav "go.akarpov.ru/aego/contracts/inputactions"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 type navHold struct {

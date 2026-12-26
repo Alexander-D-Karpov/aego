@@ -7,15 +7,15 @@ import (
 	"math"
 	"time"
 
-	"aego/asset"
-	"aego/contracts/cinematic"
-	"aego/contracts/localization"
-	"aego/core/ids"
-	media "aego/core/mediatime"
-	"aego/engine"
-	"aego/format/matroska"
-	"aego/format/sequence"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/contracts/localization"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/scene"
 )
 
 const videoLimit = 4

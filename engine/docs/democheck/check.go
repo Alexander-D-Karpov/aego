@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"sort"
 	"strings"
+	"sync"
 )
 
 type AuthorTool struct {
@@ -121,6 +122,12 @@ type Frame struct {
 type Runner interface {
 	Open(context.Context, Contract, string) (Instance, error)
 }
+
+// BrowserPool opts into concurrent web probes. Each worker owns one independent browser session.
+type BrowserPool interface {
+	BrowserWorkers(environment string) []Runner
+}
+
 type Instance interface {
 	Observe(context.Context) (Observation, error)
 	Action(context.Context, Action) error
@@ -184,6 +191,7 @@ func Check(ctx context.Context, components []Component, contracts []Contract, ru
 	}
 	ordered := append([]Component(nil), components...)
 	sort.Slice(ordered, func(i, j int) bool { return ordered[i].ID < ordered[j].ID })
+	var probes []probe
 	for _, component := range ordered {
 		result := Result{ComponentID: component.ID}
 		if counts[component.ID] != 1 {
@@ -216,20 +224,77 @@ func Check(ctx context.Context, components []Component, contracts []Contract, ru
 				}
 				sort.Strings(envs)
 				for _, env := range envs {
-					if err := ProbeActions(ctx, c, env, runner); err != nil {
-						result.Errors = append(result.Errors, env+": "+err.Error())
-					} else {
-						result.Environments = append(result.Environments, env)
-					}
+					probes = append(probes, probe{index: len(r.Results), contract: c, env: env})
 				}
 			}
 		}
+		r.Results = append(r.Results, result)
+	}
+	runProbes(ctx, probes, runner)
+	for _, job := range probes {
+		result := &r.Results[job.index]
+		if job.err != nil {
+			result.Errors = append(result.Errors, job.env+": "+job.err.Error())
+		} else {
+			result.Environments = append(result.Environments, job.env)
+		}
+	}
+	for _, result := range r.Results {
 		if len(result.Errors) == 0 {
 			r.VerifiedComponents++
 		}
-		r.Results = append(r.Results, result)
 	}
 	return r
+}
+
+type probe struct {
+	index    int
+	contract Contract
+	env      string
+	err      error
+}
+
+func runProbes(ctx context.Context, jobs []probe, runner Runner) {
+	pool, parallel := runner.(BrowserPool)
+	var wg sync.WaitGroup
+	queued := make(map[string]bool)
+	if parallel {
+		for _, env := range []string{"chromium", "firefox"} {
+			workers := pool.BrowserWorkers(env)
+			if len(workers) == 0 {
+				continue
+			}
+			var batch []*probe
+			for i := range jobs {
+				if jobs[i].env == env {
+					batch = append(batch, &jobs[i])
+				}
+			}
+			// Front-load long experiments so the last worker won't inherit the whole tail.
+			sort.SliceStable(batch, func(i, j int) bool { return len(batch[i].contract.Actions) > len(batch[j].contract.Actions) })
+			queue := make(chan *probe, len(batch))
+			for _, job := range batch {
+				queue <- job
+			}
+			close(queue)
+			queued[env] = true
+			for _, worker := range workers {
+				wg.Go(func() {
+					for job := range queue {
+						job.err = ProbeActions(ctx, job.contract, job.env, worker)
+					}
+				})
+			}
+		}
+	}
+	// Native SDL and GL contexts stay on the caller's locked OS thread.
+	for i := range jobs {
+		job := &jobs[i]
+		if !queued[job.env] {
+			job.err = ProbeActions(ctx, job.contract, job.env, runner)
+		}
+	}
+	wg.Wait()
 }
 
 // Require a receipt from the selected runtime component alongside a separate functional observation of the same action.

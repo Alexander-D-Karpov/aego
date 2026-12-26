@@ -3,8 +3,8 @@
 package audio
 
 import (
-	"aego/data"
-	"aego/scene"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/scene"
 )
 
 // SceneOutputs includes disabled nodes, which can start playing later.

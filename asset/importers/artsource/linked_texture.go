@@ -14,12 +14,12 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/art"
-	"aego/asset"
-	texImporter "aego/asset/importers/texture"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/asset"
+	texImporter "go.akarpov.ru/aego/asset/importers/texture"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 // TextureLink binds a PNG's existing region IDs to an editable art source. The PNG is never overwritten; its prepared texture is derived from art.

@@ -5,8 +5,8 @@ import (
 	"os"
 	"testing"
 
-	"aego/core/ids"
-	"aego/editor/core/code"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/code"
 )
 
 func prepareHiddenVolatileHistory(t *testing.T, d *ScriptDocument, branch string) {

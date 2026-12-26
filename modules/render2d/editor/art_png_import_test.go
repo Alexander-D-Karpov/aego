@@ -9,11 +9,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/art"
-	"aego/asset/pipeline"
-	"aego/editor/core/artedit"
-	"aego/editor/core/assetops"
-	"aego/editor/core/context"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/context"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func TestPNGEditableCopyPreservesOriginalAndGuardsChanges(t *testing.T) {

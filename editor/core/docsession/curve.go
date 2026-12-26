@@ -7,9 +7,9 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"aego/format/aetext"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 // Curve JSON uses the source document's ease, wrap and six-value key tuples.

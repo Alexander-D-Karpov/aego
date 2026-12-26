@@ -1,9 +1,9 @@
 package shaped
 
 import (
-	"aego/format/fontpack"
 	"crypto/sha256"
 	"fmt"
+	"go.akarpov.ru/aego/format/fontpack"
 	"os"
 	"slices"
 	"strings"

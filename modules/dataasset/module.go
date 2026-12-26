@@ -1,9 +1,9 @@
 package dataasset
 
 import (
-	"aego/asset"
-	"aego/engine"
-	"aego/engine/module"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 const ID = "data"

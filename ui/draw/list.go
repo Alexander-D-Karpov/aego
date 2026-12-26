@@ -3,12 +3,12 @@ package draw
 import (
 	"math"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render"
-	"aego/render/sprite"
-	"aego/render/text"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 const (

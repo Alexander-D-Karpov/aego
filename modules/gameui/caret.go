@@ -4,10 +4,10 @@ import (
 	"slices"
 	"unicode/utf8"
 
-	"aego/core/mathx"
-	"aego/format/uidoc"
-	raw "aego/platform/input"
-	"aego/render/text/shaped"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/uidoc"
+	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text/shaped"
 )
 
 type caretStop struct {

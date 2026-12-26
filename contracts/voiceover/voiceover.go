@@ -1,7 +1,7 @@
 // Package voiceover lets presenters control individual localized performances on the world mixer.
 package voiceover
 
-import "aego/core/ids"
+import "go.akarpov.ru/aego/core/ids"
 
 const ServiceID = "voiceover.player"
 const PreviewID = "voiceover.preview"

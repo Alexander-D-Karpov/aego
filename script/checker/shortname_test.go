@@ -3,11 +3,11 @@ package checker
 import (
 	"testing"
 
-	"aego/script/abi"
-	"aego/script/ast"
-	"aego/script/diag"
-	"aego/script/parser"
-	"aego/script/source"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/parser"
+	"go.akarpov.ru/aego/script/source"
 )
 
 func healthTable(comps ...*abi.Component) *abi.Table {

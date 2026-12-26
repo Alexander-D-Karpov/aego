@@ -1,7 +1,7 @@
 package bidi
 
 import (
-	ucd "aego/render/text/internal/typelib/typesetting/internal/unicodedata"
+	ucd "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/internal/unicodedata"
 )
 
 // This implementation is a port based on the reference implementation found at:

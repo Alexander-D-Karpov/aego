@@ -6,9 +6,9 @@ import (
 	"reflect"
 	"strings"
 
-	"aego/script/abi"
-	"aego/script/bytecode"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type host struct {

@@ -1,15 +1,15 @@
 package assetops
 
 import (
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/project"
 	"bytes"
 	"errors"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/project"
 	"os"
 	"strings"
 	"testing"

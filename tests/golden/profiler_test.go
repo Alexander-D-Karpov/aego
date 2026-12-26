@@ -7,16 +7,16 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/mathx"
-	"aego/core/stats"
-	"aego/core/trace"
-	"aego/editor/core/context"
-	"aego/editor/core/play"
-	"aego/editor/core/services"
-	"aego/editor/panels/profiler"
-	"aego/engine/i18n"
-	"aego/render"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/stats"
+	"go.akarpov.ru/aego/core/trace"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/panels/profiler"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func fixedMemory() profiler.MemStats {

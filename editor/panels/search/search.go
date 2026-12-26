@@ -1,24 +1,24 @@
 package search
 
 import (
-	favs "aego/editor/core/favorites"
-	"aego/engine/i18n"
+	favs "go.akarpov.ru/aego/editor/core/favorites"
+	"go.akarpov.ru/aego/engine/i18n"
 	"path"
 	"sort"
 	"strconv"
 	"strings"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/mathx"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/fuzzy"
-	"aego/editor/core/props"
-	"aego/editor/core/services"
-	"aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/fuzzy"
+	"go.akarpov.ru/aego/editor/core/props"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const (

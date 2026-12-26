@@ -5,13 +5,13 @@ import (
 	"strings"
 	"unicode"
 
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/platform/input"
-	"aego/script/diag"
-	"aego/script/langsvc"
-	"aego/ui/core"
-	"aego/ui/draw"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/langsvc"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/draw"
 )
 
 const compRows = 10

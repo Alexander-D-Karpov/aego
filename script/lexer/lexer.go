@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"unicode/utf8"
 
-	"aego/script/diag"
-	"aego/script/source"
-	"aego/script/token"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/token"
 )
 
 var (

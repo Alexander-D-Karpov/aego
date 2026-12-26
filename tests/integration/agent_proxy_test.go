@@ -8,14 +8,14 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/agent"
-	"aego/app/agent/mcp"
-	"aego/app/agentui/backend"
-	"aego/app/edit"
-	"aego/editor/core/document"
-	"aego/editor/core/follow"
-	"aego/editor/shell"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agent/mcp"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/follow"
+	"go.akarpov.ru/aego/editor/shell"
+	"go.akarpov.ru/aego/project"
 )
 
 // proxySession is an editor open on the platformer with its proxy running, as the CLI finds it.

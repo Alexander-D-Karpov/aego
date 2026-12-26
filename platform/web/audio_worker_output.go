@@ -6,7 +6,7 @@ import (
 	"math"
 	"syscall/js"
 
-	"aego/platform"
+	"go.akarpov.ru/aego/platform"
 )
 
 const sharedWorkerMinimumBlocks = 6

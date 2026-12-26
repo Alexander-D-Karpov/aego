@@ -3,10 +3,10 @@ package input
 import (
 	"testing"
 
-	"aego/core/rewind"
-	"aego/engine"
-	"aego/platform"
-	raw "aego/platform/input"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/platform"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 type barrierInputSample struct {

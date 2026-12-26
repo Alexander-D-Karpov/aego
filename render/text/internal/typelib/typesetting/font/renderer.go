@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"io"
 
-	ot "aego/render/text/internal/typelib/typesetting/font/opentype"
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	ot "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
 )
 
 var (

@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/app/agentui/backend"
-	"aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
 )
 
 func TestAgentDrawingIsOneReversibleAssetEdit(t *testing.T) {

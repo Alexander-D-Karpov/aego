@@ -14,9 +14,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/editor/core/code"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/code"
 )
 
 const ScriptExt = ".aes"

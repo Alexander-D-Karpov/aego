@@ -3,10 +3,10 @@ package text
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/sprite"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 func testFont() *BitmapFont {

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/document"
 )
 
 func TestGraphSourceAfterReload(t *testing.T) {

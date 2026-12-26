@@ -10,12 +10,12 @@ import (
 	"io"
 	"os"
 
-	"aego/core/mathx"
-	"aego/editor/core/agentui"
-	"aego/platform/input"
-	"aego/render/texture"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const attachmentDir = agentui.Dir + "/images"

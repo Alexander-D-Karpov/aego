@@ -4,9 +4,9 @@ import (
 	"math"
 	"testing"
 
-	"aego/anim"
-	"aego/core/ids"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/animation/anim"
 )
 
 func TestPortraitSampling(t *testing.T) {

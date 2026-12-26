@@ -9,12 +9,12 @@ import (
 	"strings"
 	"testing"
 
-	"aego/art"
-	"aego/asset"
-	texImporter "aego/asset/importers/texture"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/asset"
+	texImporter "go.akarpov.ru/aego/asset/importers/texture"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func linkedTextureFixture(t *testing.T, sliced bool) (*pipeline.ImportContext, *art.Session, map[string][]byte, []TextureLinkFrame) {

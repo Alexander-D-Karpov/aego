@@ -1,8 +1,8 @@
 package harfbuzz
 
 import (
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
-	"aego/render/text/internal/typelib/typesetting/language"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/language"
 )
 
 /* ported from harfbuzz/src/hb-buffer.hh and hb-buffer.h

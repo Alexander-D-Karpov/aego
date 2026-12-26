@@ -6,9 +6,9 @@ import (
 	"math"
 	"testing"
 
-	"aego/asset"
-	"aego/editor/core/code"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/editor/core/code"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // This in-memory simulation requires real recovery to verify document/source/disk preimages and obtain the user's decision.

@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"aego/script/ast"
+	"go.akarpov.ru/aego/script/ast"
 )
 
 func (p *parser) docBefore(start uint32) string {

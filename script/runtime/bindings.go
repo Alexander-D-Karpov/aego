@@ -6,13 +6,13 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"aego/scene/scriptcomp"
-	"aego/schema"
-	"aego/script/abi"
-	"aego/script/bind"
-	"aego/script/bytecode"
-	"aego/script/signal"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene/scriptcomp"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/signal"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 const unknownComponent = "engine.Unknown"

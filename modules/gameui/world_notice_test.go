@@ -3,9 +3,9 @@ package gameui
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/format/uidoc"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/render/view"
 )
 
 func TestWorldNoticeProjectionAndSeat(t *testing.T) {

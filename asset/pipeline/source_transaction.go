@@ -14,8 +14,8 @@ import (
 	"sort"
 	"strings"
 
-	"aego/core/ids"
-	"aego/core/log"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
 )
 
 // SourceEdit uses nil for a missing file; the exact prior bytes guard a delayed Apply, Undo or Redo against overwriting somebody else's work.

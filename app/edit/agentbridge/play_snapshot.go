@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/app/agent"
-	"aego/editor/core/document"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/project"
 )
 
 // Only authoring inputs enter the temporary project. The isolated run imports its own artifacts; it cannot overwrite the editor's index or last-good data.

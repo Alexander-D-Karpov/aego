@@ -3,9 +3,9 @@ package render2d
 import (
 	"testing"
 
-	"aego/engine"
-	"aego/render/postfx"
-	"aego/scene"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/scene"
 )
 
 // Exercise the cached BuildWithMaterials call counter for the exact Bloom lane animated by the Inspector, animation and tween paths.

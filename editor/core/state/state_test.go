@@ -3,9 +3,9 @@ package state
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/document"
 )
 
 func TestRoundTrip(t *testing.T) {

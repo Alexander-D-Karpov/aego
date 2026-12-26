@@ -3,11 +3,11 @@ package mutate
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/scene"
-	"aego/scene/prefab"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/prefab"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func TestUnpackPromotesDirectNestedPrefab(t *testing.T) {

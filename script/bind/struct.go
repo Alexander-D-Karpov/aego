@@ -5,9 +5,9 @@ import (
 	"reflect"
 	"unsafe"
 
-	"aego/asset"
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type StructField struct {

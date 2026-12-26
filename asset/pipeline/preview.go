@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/log"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
 )
 
 // Preview imports in-memory source with the registered importer without changing files, index or cached artifacts; overlay supplies unsaved includes, falling back to the VFS on false.

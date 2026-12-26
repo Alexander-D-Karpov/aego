@@ -1,17 +1,17 @@
 package shell
 
 import (
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/editor/core/favorites"
-	"aego/editor/core/workspace"
-	agentpanel "aego/editor/panels/agent"
-	animpanel "aego/editor/panels/animation"
-	favpanel "aego/editor/panels/favorites"
-	"aego/editor/panels/navigation"
-	"aego/editor/panels/remoteart"
-	"aego/editor/panels/scenes"
-	"aego/editor/panels/undohistory"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/favorites"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	agentpanel "go.akarpov.ru/aego/editor/panels/agent"
+	animpanel "go.akarpov.ru/aego/editor/panels/animation"
+	favpanel "go.akarpov.ru/aego/editor/panels/favorites"
+	"go.akarpov.ru/aego/editor/panels/navigation"
+	"go.akarpov.ru/aego/editor/panels/remoteart"
+	"go.akarpov.ru/aego/editor/panels/scenes"
+	"go.akarpov.ru/aego/editor/panels/undohistory"
 )
 
 func (a *App) panelCatalog() []workspace.Desc {

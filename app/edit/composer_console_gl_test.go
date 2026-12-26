@@ -16,15 +16,15 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/agentui"
-	"aego/editor/core/services"
-	"aego/editor/core/workspace"
-	"aego/platform/clip"
-	"aego/platform/input"
-	"aego/platform/sdl"
-	"aego/ui/draw"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/platform/clip"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/platform/sdl"
+	"go.akarpov.ru/aego/ui/draw"
 )
 
 // Drive the real clipboard, SDL keyboard/mouse events, dock manager and presented frame. The documentation backend cannot send a conversation.

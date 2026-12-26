@@ -7,17 +7,17 @@ import (
 	"slices"
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/panels/projectsettings"
-	"aego/engine/module"
-	"aego/modules/animation"
-	"aego/modules/audio"
-	"aego/modules/physics"
-	physset "aego/modules/physics/settings"
-	"aego/platform/input"
-	"aego/project"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/panels/projectsettings"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/animation"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/physics"
+	physset "go.akarpov.ru/aego/modules/physics/settings"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/project"
 )
 
 func settingsPanel(t *testing.T) (*edit.Session, *projectsettings.Panel) {

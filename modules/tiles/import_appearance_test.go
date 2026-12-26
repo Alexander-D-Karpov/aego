@@ -3,7 +3,7 @@ package tiles
 import (
 	"testing"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func TestImportAppearanceThreeWay(t *testing.T) {

@@ -4,16 +4,16 @@ import (
 	"reflect"
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/document"
-	"aego/editor/core/history/commands"
-	"aego/editor/core/templates"
-	"aego/modules/render2d"
-	"aego/platform/input"
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/editor/core/templates"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 type spinFixture struct {

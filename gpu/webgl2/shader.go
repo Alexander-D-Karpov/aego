@@ -7,10 +7,10 @@ import (
 	"strings"
 	"syscall/js"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/gpu"
-	"aego/gpu/internal/glstate"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/internal/glstate"
 )
 
 func (d *Device) link(desc gpu.ShaderDesc) (js.Value, *errs.Error) {

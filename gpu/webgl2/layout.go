@@ -7,9 +7,9 @@ import (
 	"strings"
 	"syscall/js"
 
-	"aego/core/errs"
-	"aego/core/handle"
-	"aego/gpu"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/gpu"
 )
 
 func (d *Device) UniformBlockLayout(h gpu.ShaderHandle, slot int) (gpu.UniformBlockLayout, bool, error) {

@@ -1,11 +1,11 @@
 package agentbridge
 
 import (
-	"aego/asset/pipeline"
 	"bytes"
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"go.akarpov.ru/aego/asset/pipeline"
 	"image"
 	"image/color"
 	"image/png"
@@ -17,10 +17,10 @@ import (
 	"strings"
 	"time"
 
-	"aego/app/agent"
-	"aego/app/agent/mcp"
-	"aego/core/ids"
-	"aego/editor/core/preview"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agent/mcp"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/preview"
 )
 
 type contentThumbs interface {

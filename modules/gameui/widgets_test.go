@@ -7,12 +7,12 @@ import (
 	"strings"
 	"testing"
 
-	"aego/contracts/inputactions"
-	"aego/core/mathx"
-	"aego/format/uidoc"
-	raw "aego/platform/input"
-	"aego/schema"
-	"aego/ui/draw"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/uidoc"
+	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/draw"
 )
 
 type testInput struct {

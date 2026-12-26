@@ -1,26 +1,26 @@
 package docstool
 
 import (
-	"aego/engine/i18n"
 	"encoding/json"
 	"fmt"
+	"go.akarpov.ru/aego/engine/i18n"
 	"io"
 	"os"
 	"strings"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/app/docicons"
-	"aego/app/playground"
-	"aego/engine/docs"
-	"aego/engine/module"
-	scriptsystems "aego/modules/scripting/systems"
-	"aego/project"
-	"aego/script/bind"
-	"aego/script/bind/manifest"
-	"aego/script/diag"
-	"aego/script/langsvc"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/app/docicons"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/engine/module"
+	scriptsystems "go.akarpov.ru/aego/modules/scripting/systems"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bind/manifest"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/langsvc"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 // build assembles the registry; with pg it also compiles the diagnostics examples and the try scripts.

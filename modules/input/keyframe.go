@@ -3,9 +3,9 @@ package input
 import (
 	"unsafe"
 
-	lp "aego/contracts/localplay"
-	"aego/core/rewind"
-	raw "aego/platform/input"
+	lp "go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/rewind"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 var _ rewind.Keyframer = (*Service)(nil)

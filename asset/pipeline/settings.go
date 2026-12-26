@@ -8,10 +8,10 @@ import (
 	"slices"
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/project"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/project"
 )
 
 func (p *Pipeline) MetaOf(id ids.AssetID) (Meta, bool) {

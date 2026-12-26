@@ -14,8 +14,8 @@ title: Ассеты данных
 package native
 
 import (
-	"aego/core/mathx"
-	"aego/sdk"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/sdk"
 )
 
 type EnemyStats struct {
@@ -75,7 +75,7 @@ n := Loot.Len()
 ```go
 package native
 
-import "aego/sdk"
+import "go.akarpov.ru/aego/sdk"
 
 type EnemyStats struct {
 	Speed float32 `aego:"speed,min=0,max=10"`

@@ -1,8 +1,8 @@
 package sdk
 
 import (
-	"aego/contracts/debugdraw"
-	"aego/engine"
+	"go.akarpov.ru/aego/contracts/debugdraw"
+	"go.akarpov.ru/aego/engine"
 )
 
 type (

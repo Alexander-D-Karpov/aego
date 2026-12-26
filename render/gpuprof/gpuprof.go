@@ -1,6 +1,6 @@
 package gpuprof
 
-import "aego/gpu"
+import "go.akarpov.ru/aego/gpu"
 
 const ringSize = 3
 

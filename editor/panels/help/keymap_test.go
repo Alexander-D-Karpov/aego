@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/editor/core/command"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func TestKeymapShowsBothSearchBindings(t *testing.T) {

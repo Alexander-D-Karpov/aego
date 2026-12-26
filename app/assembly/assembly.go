@@ -4,12 +4,12 @@ import (
 	"errors"
 	"slices"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 type Options struct {

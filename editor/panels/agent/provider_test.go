@@ -7,12 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/mathx"
-	"aego/editor/core/agentui"
-	"aego/editor/core/context"
-	"aego/editor/core/services"
-	"aego/platform/input"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 type providerTestHost struct {

@@ -1,8 +1,8 @@
 package shapes2d
 
 import (
-	"aego/core/mathx"
 	"errors"
+	"go.akarpov.ru/aego/core/mathx"
 	"math"
 )
 

@@ -3,7 +3,7 @@ package scene
 import (
 	"testing"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 const eps = 1e-4

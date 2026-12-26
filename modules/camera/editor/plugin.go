@@ -1,19 +1,19 @@
 package editor
 
 import (
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/ext"
-	"aego/editor/ext/inspect"
-	"aego/engine/i18n"
-	"aego/modules/camera"
-	"aego/scene"
-	"aego/schema"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/editor/ext/inspect"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/camera"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const (

@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/core/log"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 const (

@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/playground"
-	"aego/asset"
-	"aego/modules/animation"
-	"aego/modules/render2d"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/modules/animation"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestAnimationPlayerTryPlaysActualFramesAndResets(t *testing.T) {

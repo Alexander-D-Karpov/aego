@@ -3,9 +3,9 @@ package verify_test
 import (
 	"testing"
 
-	bc "aego/script/bytecode"
-	"aego/script/diag"
-	"aego/script/verify"
+	bc "go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/verify"
 )
 
 func valid() *bc.Module {

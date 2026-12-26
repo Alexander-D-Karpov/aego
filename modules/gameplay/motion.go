@@ -3,12 +3,12 @@ package gameplay
 import (
 	"errors"
 
-	"aego/core/mathx"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 const (

@@ -4,10 +4,10 @@ import (
 	"testing"
 	"time"
 
-	"aego/audio/mix"
-	"aego/audio/pump"
-	"aego/platform"
-	"aego/platform/headless"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/modules/audio/core/pump"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
 )
 
 func TestPumpHeadless(t *testing.T) {

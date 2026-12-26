@@ -3,7 +3,7 @@ package history
 import (
 	"testing"
 
-	"aego/scene"
+	"go.akarpov.ru/aego/scene"
 )
 
 type modeTarget struct{}

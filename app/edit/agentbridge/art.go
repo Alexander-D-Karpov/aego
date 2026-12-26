@@ -9,10 +9,10 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/app/agent"
-	"aego/art"
-	"aego/editor/core/artedit"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 var _ agent.ArtHost = (*Bridge)(nil)

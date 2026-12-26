@@ -4,9 +4,9 @@ import (
 	"encoding/binary"
 	"math"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/vfs"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/vfs"
 )
 
 const (

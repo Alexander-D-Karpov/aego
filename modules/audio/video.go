@@ -4,9 +4,9 @@ import (
 	"io"
 	"math"
 
-	"aego/audio/codec"
-	"aego/audio/mix"
-	"aego/contracts/cinematic"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/modules/audio/core/codec"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 // movieDecoder exposes only the requested interval, including when the mixer skips a muted stretch.

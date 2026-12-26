@@ -7,14 +7,14 @@ import (
 	"math"
 	"strings"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine/res"
-	"aego/format/uidoc"
-	"aego/gpu"
-	"aego/render/text"
-	"aego/render/text/shaped"
-	"aego/ui/draw"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/res"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/render/text/shaped"
+	"go.akarpov.ru/aego/ui/draw"
 )
 
 const baked = "fonts/ui-16@2"

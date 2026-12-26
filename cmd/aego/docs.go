@@ -1,16 +1,16 @@
 package main
 
 import (
-	"aego/engine/i18n"
 	"errors"
 	"flag"
 	"fmt"
+	"go.akarpov.ru/aego/engine/i18n"
 	"os"
 
-	"aego/app/bootstrap"
-	"aego/app/docstool"
-	"aego/app/projects"
-	"aego/project"
+	"go.akarpov.ru/aego/app/bootstrap"
+	"go.akarpov.ru/aego/app/docstool"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/project"
 )
 
 func docsUsage() string {

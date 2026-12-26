@@ -3,16 +3,16 @@ package animation
 import (
 	"errors"
 
-	"aego/asset"
-	"aego/contracts/cinematic"
-	"aego/contracts/portrait"
-	"aego/contracts/scriptevents"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/script/abi"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/contracts/portrait"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 const (

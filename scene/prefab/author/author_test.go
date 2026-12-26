@@ -6,10 +6,10 @@ import (
 	"strconv"
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/scene/prefab"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene/prefab"
 )
 
 type library map[prefab.PrefabID]*prefab.Node

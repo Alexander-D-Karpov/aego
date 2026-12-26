@@ -3,12 +3,12 @@ package assets
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/editor/core/code/highlight"
-	"aego/editor/core/preview"
-	"aego/ui/theme"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/code/highlight"
+	"go.akarpov.ru/aego/editor/core/preview"
+	"go.akarpov.ru/aego/ui/theme"
 )
 
 func TestDeclName(t *testing.T) {

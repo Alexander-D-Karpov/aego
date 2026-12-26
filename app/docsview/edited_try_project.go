@@ -9,7 +9,7 @@ import (
 	"io/fs"
 	"strings"
 
-	"aego/app/docsview/tryzip"
+	"go.akarpov.ru/aego/app/docsview/tryzip"
 )
 
 // EditedTryProject updates the entry scene of a verified source download.

@@ -3,15 +3,15 @@ package atlas
 import (
 	"sort"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/format/aetext"
-	"aego/gpu"
-	rtex "aego/render/texture"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/gpu"
+	rtex "go.akarpov.ru/aego/render/texture"
 )
 
 const (

@@ -5,15 +5,15 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset"
-	"aego/audio/codec/wav"
-	"aego/audio/mix"
-	"aego/contracts/cinematic"
-	"aego/core/ids"
-	media "aego/core/mediatime"
-	"aego/engine"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestCinematicVoiceOnWorldMixer(t *testing.T) {

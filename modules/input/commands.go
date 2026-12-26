@@ -6,7 +6,7 @@ import (
 	"math"
 	"strconv"
 
-	"aego/contracts/inputactions"
+	"go.akarpov.ru/aego/contracts/inputactions"
 )
 
 const commandHeader = "aeinput 3"

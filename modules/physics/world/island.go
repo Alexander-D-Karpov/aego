@@ -4,7 +4,7 @@ import (
 	"slices"
 	"time"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type solverBody struct {

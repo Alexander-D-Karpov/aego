@@ -3,12 +3,12 @@ package editor
 import (
 	"bytes"
 
-	"aego/asset"
-	"aego/data"
-	"aego/editor/core/context"
-	"aego/format/aetext"
-	"aego/modules/audio"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/scene"
 )
 
 func sourceUsesOutput(raw []byte, path string, kind asset.ArtifactKind, id string) bool {

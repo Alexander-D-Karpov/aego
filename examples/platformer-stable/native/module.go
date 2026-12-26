@@ -1,15 +1,12 @@
 package native
 
-import (
-	"aego/core/mathx"
-	"aego/sdk"
-)
+import "go.akarpov.ru/aego/sdk"
 
 type EnemyStats struct {
-	Speed    float32     `aego:"speed,min=0,max=10"`
-	Cooldown float32     `aego:"cooldown,min=0,max=5"`
-	Damage   int64       `aego:"damage,min=0"`
-	Tint     mathx.Color `aego:"tint"`
+	Speed    float32   `aego:"speed,min=0,max=10"`
+	Cooldown float32   `aego:"cooldown,min=0,max=5"`
+	Damage   int64     `aego:"damage,min=0"`
+	Tint     sdk.Color `aego:"tint"`
 }
 
 type Module struct{}

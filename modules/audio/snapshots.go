@@ -6,8 +6,8 @@ import (
 	"math/bits"
 	"slices"
 
-	"aego/audio/mix"
-	"aego/scene"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/scene"
 )
 
 const maxSnapshots = 32

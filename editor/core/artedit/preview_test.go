@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"aego/art"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 // These tests require real editor/core/history and document packages. They must run in the full native tree, not a replacement/stub editor test harness.

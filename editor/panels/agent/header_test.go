@@ -4,15 +4,15 @@ import (
 	"strconv"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/follow"
-	"aego/editor/core/presence"
-	edselection "aego/editor/core/selection"
-	"aego/editor/core/services"
-	"aego/platform/input"
-	"aego/render/text"
-	"aego/ui/core"
-	"aego/ui/theme"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/follow"
+	"go.akarpov.ru/aego/editor/core/presence"
+	edselection "go.akarpov.ru/aego/editor/core/selection"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/theme"
 )
 
 type toolbarTestHost struct {

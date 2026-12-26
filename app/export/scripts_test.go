@@ -4,17 +4,17 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/asset"
-	"aego/asset/loader"
-	"aego/engine"
-	"aego/engine/problems"
-	scriptsystems "aego/modules/scripting/systems"
-	"aego/project"
-	"aego/scene/sceneio"
-	"aego/script/bind"
-	scriptruntime "aego/script/runtime"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/problems"
+	scriptsystems "go.akarpov.ru/aego/modules/scripting/systems"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/script/bind"
+	scriptruntime "go.akarpov.ru/aego/script/runtime"
 )
 
 func TestExportPublishesCompiledProjectScriptsAndKeepsUnknownDiagnostics(t *testing.T) {

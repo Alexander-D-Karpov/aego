@@ -10,12 +10,12 @@ import (
 	"slices"
 	"testing"
 
-	"aego/asset"
-	"aego/audio/codec/wav"
-	"aego/core/ids"
-	media "aego/core/mediatime"
-	"aego/format/matroska"
-	"aego/format/sequence"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
 )
 
 type cutSources struct {

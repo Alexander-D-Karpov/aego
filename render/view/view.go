@@ -1,9 +1,9 @@
 package view
 
 import (
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/gpu"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
 )
 
 type Camera2D struct {

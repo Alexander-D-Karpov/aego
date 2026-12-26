@@ -3,10 +3,10 @@ package runtime
 import (
 	"errors"
 
-	"aego/scene"
-	"aego/schema"
-	"aego/script/bytecode"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type move struct {

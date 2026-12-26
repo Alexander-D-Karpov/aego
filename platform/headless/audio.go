@@ -3,7 +3,7 @@ package headless
 import (
 	"sync"
 
-	"aego/platform"
+	"go.akarpov.ru/aego/platform"
 )
 
 type Audio struct {

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/asset"
+	"go.akarpov.ru/aego/asset"
 )
 
 const normalExample = "../../../modules/render2d/res/docs/try/lighting/NormalMapping.assets"

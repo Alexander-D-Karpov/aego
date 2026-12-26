@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/engine"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 type rec struct {

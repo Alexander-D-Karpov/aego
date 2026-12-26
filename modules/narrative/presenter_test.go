@@ -5,13 +5,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/contracts/dialogueui"
-	"aego/core/ids"
-	"aego/engine"
-	"aego/format/dialogue"
-	"aego/format/uidoc"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/contracts/dialogueui"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/scene"
 )
 
 type seatView struct {

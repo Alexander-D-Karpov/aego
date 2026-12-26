@@ -1,12 +1,13 @@
 package tiles
 
 import (
-	"aego/asset"
-	"aego/core/grid2d"
+	"go.akarpov.ru/aego/asset/tilechunks"
+
+	"go.akarpov.ru/aego/core/grid2d"
 )
 
 const (
-	ChunkSize      = asset.TileChunkSize
+	ChunkSize      = tilechunks.Size
 	ProjOrtho      = grid2d.ProjOrtho
 	ProjDiamondIso = grid2d.ProjDiamondIso
 )

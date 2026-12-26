@@ -3,10 +3,10 @@ package gameplay
 import (
 	"testing"
 
-	"aego/contracts/motion2d"
-	"aego/core/mathx"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/contracts/motion2d"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
 )
 
 var _ motion2d.IntentReceiver = (*Service)(nil)

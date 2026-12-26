@@ -3,7 +3,7 @@ package gameui
 import (
 	"strings"
 
-	"aego/scene"
+	"go.akarpov.ru/aego/scene"
 )
 
 // TextIssue locates an observed layout or localization issue in an actual preview.

@@ -4,9 +4,9 @@ package dialogue
 import (
 	"fmt"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	graph "aego/format/dialogue"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	graph "go.akarpov.ru/aego/format/dialogue"
 )
 
 type Importer struct{}

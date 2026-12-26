@@ -4,8 +4,8 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/gpu"
-	"aego/gpu/internal/glstate"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/internal/glstate"
 )
 
 type texInfo struct {

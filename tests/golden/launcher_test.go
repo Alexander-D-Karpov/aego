@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/projects"
-	"aego/core/mathx"
-	"aego/editor/shell/launcher"
-	"aego/project"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/shell/launcher"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestEditorLauncher(t *testing.T) {

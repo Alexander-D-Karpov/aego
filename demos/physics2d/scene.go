@@ -1,8 +1,8 @@
 package physics2d
 
 import (
-	"aego/core/mathx"
-	"aego/modules/physics/world"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/physics/world"
 )
 
 type builder struct {

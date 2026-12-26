@@ -3,11 +3,11 @@ package edit
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/history/commands"
-	"aego/modules/physics/components"
-	"aego/modules/render2d"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestColliderFitsSprite(t *testing.T) {

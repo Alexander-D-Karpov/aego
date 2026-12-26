@@ -3,13 +3,13 @@ package editor
 import (
 	"errors"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	media "aego/core/mediatime"
-	"aego/engine/i18n"
-	"aego/format/sequence"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 type waveReader interface {

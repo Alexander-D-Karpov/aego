@@ -3,12 +3,12 @@ package agent
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/services"
-	"aego/platform/input"
-	"aego/render/text"
-	"aego/ui/core"
-	"aego/ui/theme"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/theme"
 )
 
 // Measure the panel itself independently of asynchronous editor work.

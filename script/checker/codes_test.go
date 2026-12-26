@@ -3,7 +3,7 @@ package checker
 import (
 	"testing"
 
-	"aego/script/diag"
+	"go.akarpov.ru/aego/script/diag"
 )
 
 func TestRemainingCodes(t *testing.T) {

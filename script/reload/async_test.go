@@ -5,13 +5,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/engine"
-	"aego/scene"
-	"aego/scene/scriptcomp"
-	"aego/script/bind/manifest"
-	"aego/script/reload"
-	"aego/script/runtime"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/scriptcomp"
+	"go.akarpov.ru/aego/script/bind/manifest"
+	"go.akarpov.ru/aego/script/reload"
+	"go.akarpov.ru/aego/script/runtime"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 const hubV1 = `package demo

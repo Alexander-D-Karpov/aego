@@ -3,8 +3,8 @@ package tween
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
 )
 
 func must(t *testing.T, err error) {

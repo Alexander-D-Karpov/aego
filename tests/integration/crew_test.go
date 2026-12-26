@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"aego/tests/storyreplay"
+	"go.akarpov.ru/aego/tests/storyreplay"
 )
 
 func TestLastSignalCrew(t *testing.T) {

@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	frameFunc    = "aego/engine.(*Engine).frame"
-	snapshotFunc = "aego/runtime/player.(*Player).markWindow"
+	frameFunc    = "go.akarpov.ru/aego/engine.(*Engine).frame"
+	snapshotFunc = "go.akarpov.ru/aego/runtime/player.(*Player).markWindow"
 	siteDepth    = 32
 	siteTop      = 30
 )

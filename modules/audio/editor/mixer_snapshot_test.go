@@ -3,9 +3,9 @@ package editor
 import (
 	"testing"
 
-	"aego/audio/mix"
-	"aego/editor/core/context"
-	"aego/modules/audio"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 func TestMixerBusReferenceList(t *testing.T) {

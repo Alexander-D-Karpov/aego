@@ -3,8 +3,8 @@ package engine
 import (
 	"testing"
 
-	"aego/core/log"
-	"aego/platform/headless"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/platform/headless"
 )
 
 type worldRecorder struct {

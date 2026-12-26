@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/document"
 )
 
 func TestStructuredHistoryRoutesToSourceNotSidecar(t *testing.T) {

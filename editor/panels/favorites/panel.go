@@ -1,14 +1,14 @@
 package favorites
 
 import (
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	favs "aego/editor/core/favorites"
-	"aego/editor/core/services"
-	"aego/engine/i18n"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	favs "go.akarpov.ru/aego/editor/core/favorites"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const ID = "favorites"

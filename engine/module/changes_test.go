@@ -3,7 +3,7 @@ package module
 import (
 	"testing"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func TestChangeSetDedupes(t *testing.T) {

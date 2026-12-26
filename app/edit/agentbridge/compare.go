@@ -7,8 +7,8 @@ import (
 	"errors"
 	"fmt"
 
-	"aego/app/agent"
-	"aego/app/agent/mcp"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agent/mcp"
 )
 
 type captureSetup struct {

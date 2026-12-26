@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func TestRoundTrip(t *testing.T) {

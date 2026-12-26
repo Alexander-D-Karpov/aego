@@ -3,10 +3,10 @@
 package editor
 
 import (
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/ext"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 type takeControls struct{}

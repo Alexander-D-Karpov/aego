@@ -3,7 +3,7 @@ package editor
 import (
 	"testing"
 
-	"aego/render/lighting"
+	"go.akarpov.ru/aego/render/lighting"
 )
 
 func TestMaterialPreviewLightsAreValidAndSessionLocal(t *testing.T) {

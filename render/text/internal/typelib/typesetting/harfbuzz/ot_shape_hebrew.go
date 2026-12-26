@@ -1,9 +1,9 @@
 package harfbuzz
 
 import (
-	ot "aego/render/text/internal/typelib/typesetting/font/opentype"
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
-	ucd "aego/render/text/internal/typelib/typesetting/internal/unicodedata"
+	ot "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	ucd "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/internal/unicodedata"
 )
 
 // ported from harfbuzz/src/hb-ot-shape-complex-hebrew.cc Copyright © 2010,2012  Google, Inc.  Behdad Esfahbod

@@ -1,10 +1,10 @@
 package agent
 
 import (
-	"aego/editor/core/agentdiagnostics"
-	"aego/editor/core/context"
-	"aego/editor/core/services"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/editor/core/agentdiagnostics"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/engine/i18n"
 	"strings"
 )
 

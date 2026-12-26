@@ -1,9 +1,9 @@
 package gameui
 
 import (
-	"aego/core/mathx"
-	"aego/engine/settings"
-	"aego/format/uidoc"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 // The topmost visible caption label supplies a safe frame. Losing the screen keeps the default captions available.

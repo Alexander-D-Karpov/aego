@@ -1,18 +1,18 @@
 package tween
 
 import (
-	"aego/contracts/scriptfields"
-	"aego/contracts/scriptwait"
-	"aego/contracts/signals"
-	"aego/core/curve"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/scene"
-	"aego/scene/propclaim"
-	"aego/scene/propref"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/scriptfields"
+	"go.akarpov.ru/aego/contracts/scriptwait"
+	"go.akarpov.ru/aego/contracts/signals"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/propclaim"
+	"go.akarpov.ru/aego/scene/propref"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type Options struct {

@@ -16,13 +16,13 @@ import (
 	"sync"
 	"time"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	rshader "aego/render/shader"
-	"aego/render/shaderx"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	rshader "go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/shaderx"
 )
 
 const (

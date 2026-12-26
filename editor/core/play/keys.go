@@ -6,10 +6,10 @@ import (
 	"time"
 	"unsafe"
 
-	"aego/core/clock"
-	"aego/core/rewind"
-	"aego/engine"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 const (
@@ -241,7 +241,7 @@ func (c *Controller) trim() {
 		clear(c.keys[m:])
 		c.keys = c.keys[:m]
 	}
-	if len(c.keys) > 0 {
+	if len(c.keys) > 0 && len(h.marks) == 0 {
 		c.floor = c.keys[0].frame
 	}
 }
@@ -320,6 +320,7 @@ func (c *Controller) applyRebase() {
 	h := c.hist
 	c.scene.Flush()
 	h.data = sceneio.Save(c.scene)
+	h.scenes[0].data = h.data
 	h.truncate(0)
 	h.end, h.why = -1, ""
 	c.cursor, c.beyond = 0, false

@@ -1,6 +1,6 @@
 package theme
 
-import "aego/core/mathx"
+import "go.akarpov.ru/aego/core/mathx"
 
 // Over is c drawn with its alpha over the opaque bg.
 func Over(c, bg mathx.Color) mathx.Color {

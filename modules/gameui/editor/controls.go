@@ -3,10 +3,10 @@ package editor
 import (
 	"fmt"
 
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/uidoc"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func (p fields) control() {

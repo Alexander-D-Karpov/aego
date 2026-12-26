@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"aego/editor/core/code"
+	"go.akarpov.ru/aego/editor/core/code"
 )
 
 func TestCheckVolatileRecoveryInspectsAllOwnersAndBranches(t *testing.T) {

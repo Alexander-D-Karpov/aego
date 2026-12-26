@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/curve"
-	"aego/core/mathx"
-	"aego/editor/core/animedit"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/animedit"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 func (r *rig) trackOf(prop string) int {

@@ -3,9 +3,9 @@ package tween
 import (
 	"testing"
 
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/engine"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
 )
 
 func pausedEngine(t *testing.T) *engine.Engine {

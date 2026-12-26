@@ -4,7 +4,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 // Source returns the prepared artifact for an immutable asset revision.

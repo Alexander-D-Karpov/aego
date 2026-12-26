@@ -9,15 +9,15 @@ import (
 	"strings"
 	"time"
 
-	"aego/asset"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/engine"
-	"aego/format/aetext"
-	"aego/format/fontpack"
-	"aego/runtime/bundle"
-	"aego/vfs/pakfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/fontpack"
+	"go.akarpov.ru/aego/runtime/bundle"
+	"go.akarpov.ru/aego/vfs/pakfs"
 )
 
 const debugSection = "debug"
@@ -266,7 +266,7 @@ func (j *job) license(lib bundle.Lib, src, name string) bundle.Lib {
 }
 
 func (j *job) libs() []bundle.Lib {
-	vorbis := j.license(bundle.Lib{Name: "oggvorbis", Link: "static"}, filepath.Join(j.opt.Engine, "audio", "codec", "vorbis", "internal", "oggvorbis", "LICENSE"), "oggvorbis.txt")
+	vorbis := j.license(bundle.Lib{Name: "oggvorbis", Link: "static"}, filepath.Join(j.opt.Engine, "modules", "audio", "core", "codec", "vorbis", "internal", "oggvorbis", "LICENSE"), "oggvorbis.txt")
 	var host bundle.Lib
 	if j.t.Web() {
 		host = j.license(bundle.Lib{Name: "Go wasm_exec.js", Link: "script", File: webExec}, goLicense(j.goroot), "Go.txt")

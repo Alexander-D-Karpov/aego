@@ -1,6 +1,6 @@
 package sdk
 
-import "aego/core/trace"
+import "go.akarpov.ru/aego/core/trace"
 
 type (
 	Tracer     = trace.Tracer

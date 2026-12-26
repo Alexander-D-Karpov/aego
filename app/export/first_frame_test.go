@@ -3,11 +3,11 @@ package export
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/gpu"
-	"aego/vfs"
-	"aego/vfs/memfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/vfs"
+	"go.akarpov.ru/aego/vfs/memfs"
 )
 
 // Export must validate the same source frame that runtime renders, rather than compare its 4x4 normal with the dimensions of the entire 8x4 sheet.

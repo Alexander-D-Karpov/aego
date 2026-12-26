@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"aego/project"
+	"go.akarpov.ru/aego/project"
 )
 
 type cliFlags struct {

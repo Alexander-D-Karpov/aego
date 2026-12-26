@@ -3,9 +3,9 @@
 package particles
 
 import (
-	"aego/engine/module"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
 	"strings"
 )
 

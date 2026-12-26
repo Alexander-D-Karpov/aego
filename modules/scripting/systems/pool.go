@@ -1,9 +1,9 @@
 package systems
 
 import (
-	"aego/contracts/scriptpool"
-	"aego/engine"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/scriptpool"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
 )
 
 type lifecycle struct {

@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"aego/audio/mix"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/scene"
 )
 
 // The same gameplay service drives both a local mixer and the remote consumer used by the audio worker.

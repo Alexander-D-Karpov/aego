@@ -9,12 +9,12 @@ import (
 	"strings"
 	"testing"
 
-	"aego/script/abi"
-	"aego/script/ast"
-	"aego/script/diag"
-	"aego/script/parser"
-	"aego/script/source"
-	"aego/script/types"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/parser"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/types"
 )
 
 var update = flag.Bool("update", false, "rewrite golden diagnostics")

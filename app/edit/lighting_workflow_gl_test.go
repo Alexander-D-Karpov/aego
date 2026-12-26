@@ -7,14 +7,14 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/asset"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/workspace"
-	"aego/modules/render2d"
-	render2deditor "aego/modules/render2d/editor"
-	"aego/scene"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/modules/render2d"
+	render2deditor "go.akarpov.ru/aego/modules/render2d/editor"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 // The toolbar must leave the debug image, not just clear its checked state.

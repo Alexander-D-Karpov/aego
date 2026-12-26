@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset"
-	"aego/format/matroska"
-	"aego/vfs"
-	"aego/vfs/pakfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/vfs"
+	"go.akarpov.ru/aego/vfs/pakfs"
 )
 
 type slowVideoArchive struct {

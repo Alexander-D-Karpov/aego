@@ -3,13 +3,13 @@ package shell
 import (
 	"time"
 
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/sysopen"
-	"aego/editor/core/tasks"
-	"aego/editor/core/updateui"
-	"aego/engine/i18n"
-	"aego/update"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/sysopen"
+	"go.akarpov.ru/aego/editor/core/tasks"
+	"go.akarpov.ru/aego/editor/core/updateui"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/update"
 )
 
 const (

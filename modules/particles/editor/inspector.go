@@ -3,16 +3,16 @@ package editor
 import (
 	"fmt"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/ext"
-	"aego/engine/i18n"
-	"aego/modules/particles"
-	"aego/modules/particles/editor/controls"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/modules/particles/editor/controls"
+	"go.akarpov.ru/aego/scene"
 )
 
 type previewControls interface {

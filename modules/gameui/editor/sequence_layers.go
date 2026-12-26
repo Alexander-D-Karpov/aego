@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"image"
 
-	"aego/editor/core/context"
-	"aego/engine"
-	"aego/modules/gameui"
-	"aego/scene"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/gameui"
+	"go.akarpov.ru/aego/scene"
 )
 
 type sequenceLayers struct {

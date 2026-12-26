@@ -1,11 +1,11 @@
 package preview
 
 import (
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/editor/core/tasks"
 	"bytes"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/tasks"
 	"image/color"
 	"testing"
 )

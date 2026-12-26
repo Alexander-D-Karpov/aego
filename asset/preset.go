@@ -3,7 +3,7 @@ package asset
 import (
 	"errors"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func PresetComponent(n *aetext.Node, name string) (*aetext.Node, error) {

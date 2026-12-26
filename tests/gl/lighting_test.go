@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/tests/lightinggolden"
+	"go.akarpov.ru/aego/tests/lightinggolden"
 )
 
 func TestLightingGPUContractImages(t *testing.T) {

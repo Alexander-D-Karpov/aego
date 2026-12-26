@@ -13,16 +13,16 @@ import (
 	"testing"
 	"time"
 
-	"aego/art"
-	"aego/asset"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/artedit"
-	"aego/modules/render2d"
-	"aego/platform/input"
-	"aego/platform/sdl"
-	"aego/scene"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/platform/sdl"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 // The initial albedo/normal fixture is prepared before launching the editor.

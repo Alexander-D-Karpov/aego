@@ -4,13 +4,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/document"
-	"aego/editor/core/services"
-	"aego/engine/base"
-	"aego/platform/input"
-	"aego/scene"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func TestMentionTypedSearchPickedAndInsertedAtCaret(t *testing.T) {

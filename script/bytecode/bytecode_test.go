@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/script/abi"
+	"go.akarpov.ru/aego/script/abi"
 )
 
 func sample() *Module {

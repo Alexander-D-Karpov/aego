@@ -11,13 +11,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/art"
-	"aego/asset"
-	"aego/asset/importers/atlas"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/atlas"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestLinkedSourceRealPipelinePreservesPNGIDsAndUndo(t *testing.T) {

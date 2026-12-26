@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"aego/app/brand"
+	"go.akarpov.ru/aego/app/brand"
 )
 
 //go:embed templates/layout.html

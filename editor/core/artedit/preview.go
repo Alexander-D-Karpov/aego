@@ -1,6 +1,6 @@
 package artedit
 
-import "aego/art"
+import art "go.akarpov.ru/aego/modules/art/document"
 
 // PreviewRevision is monotonically increasing for this binding, including a recovery that replaces its Document.
 func (b *Document) PreviewRevision() uint64 {

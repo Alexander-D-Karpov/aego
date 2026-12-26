@@ -5,12 +5,12 @@ import (
 	"slices"
 	"strconv"
 
-	"aego/core/mathx"
-	"aego/engine/module"
-	"aego/engine/settings"
-	"aego/format/aetext"
-	raw "aego/platform/input"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/format/aetext"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 const (

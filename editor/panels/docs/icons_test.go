@@ -3,14 +3,14 @@ package docs
 import (
 	"testing"
 
-	"aego/app/docicons"
-	regdocs "aego/engine/docs"
-	"aego/engine/res"
-	"aego/gpu/null"
-	"aego/render/icons"
-	"aego/render/texture"
-	"aego/ui/core"
-	"aego/vfs"
+	"go.akarpov.ru/aego/app/docicons"
+	regdocs "go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/engine/res"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/icons"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/vfs"
 )
 
 func embeddedIcons(t *testing.T) *icons.Set {

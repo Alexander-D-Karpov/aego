@@ -15,13 +15,13 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/agent"
-	"aego/app/agent/mcp"
-	"aego/app/agentui/backend"
-	"aego/app/edit/agentbridge"
-	"aego/art"
-	"aego/editor/core/artedit"
-	"aego/editor/shell"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agent/mcp"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/shell"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func TestArtAgentUsesLiveDocumentApprovalAndHistory(t *testing.T) {

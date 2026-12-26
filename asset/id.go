@@ -1,11 +1,11 @@
 package asset
 
 import (
-	"aego/core/handle"
-	"aego/core/ids"
-	"aego/render/material"
-	"aego/render/mesh"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/mesh"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 type assetTag struct{}

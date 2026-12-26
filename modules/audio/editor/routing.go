@@ -4,13 +4,13 @@ import (
 	"slices"
 	"strings"
 
-	"aego/asset"
-	"aego/audio/dsp"
-	"aego/audio/mix"
-	"aego/editor/core/context"
-	"aego/engine/i18n"
-	"aego/modules/audio"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/audio/core/dsp"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type routingPage struct{ name, blocked string }

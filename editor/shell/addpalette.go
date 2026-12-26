@@ -1,13 +1,13 @@
 package shell
 
 import (
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/command"
-	"aego/editor/core/sceneops"
-	"aego/editor/core/templates"
-	"aego/editor/shell/addpalette"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/sceneops"
+	"go.akarpov.ru/aego/editor/core/templates"
+	"go.akarpov.ru/aego/editor/shell/addpalette"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func (a *App) wirePalette(sops *sceneops.Ops) {

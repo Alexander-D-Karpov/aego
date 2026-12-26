@@ -1,7 +1,7 @@
 package harfbuzz
 
 import (
-	ucd "aego/render/text/internal/typelib/typesetting/internal/unicodedata"
+	ucd "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/internal/unicodedata"
 )
 
 // generalCategory is an enum value to allow compact storage (see generalCategories)

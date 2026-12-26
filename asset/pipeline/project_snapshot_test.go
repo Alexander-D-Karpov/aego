@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"aego/project"
+	"go.akarpov.ru/aego/project"
 )
 
 // Project Settings replaces the project value while preview workers resolve paths.

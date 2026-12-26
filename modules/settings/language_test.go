@@ -5,11 +5,11 @@ import (
 	"slices"
 	"testing"
 
-	"aego/engine"
-	"aego/engine/i18n"
-	es "aego/engine/settings"
-	"aego/format/locales"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	es "go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/format/locales"
 )
 
 func TestSettingsSearchChangesLanguageAndCategory(t *testing.T) {

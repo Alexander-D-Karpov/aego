@@ -4,9 +4,9 @@ package sequence
 import (
 	"fmt"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	timeline "aego/format/sequence"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	timeline "go.akarpov.ru/aego/format/sequence"
 )
 
 type Importer struct{}

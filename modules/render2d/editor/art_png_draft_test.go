@@ -10,16 +10,16 @@ import (
 	"strings"
 	"testing"
 
-	"aego/art"
-	"aego/asset/importers/artsource"
-	"aego/core/ids"
-	"aego/editor/core/artedit"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/workspace"
-	"aego/editor/ext"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/asset/importers/artsource"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/ext"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 // These scenarios are deliberately retained for the deferred test pass; they are not evidence that the current mixed checkout or native UI has passed.

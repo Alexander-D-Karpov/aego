@@ -4,7 +4,7 @@ package asm
 import (
 	"fmt"
 
-	"aego/script/bytecode"
+	"go.akarpov.ru/aego/script/bytecode"
 )
 
 type Label int

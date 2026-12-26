@@ -3,11 +3,11 @@ package gpupreview
 import (
 	"fmt"
 
-	"aego/art"
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/modules/particles"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/scene"
 )
 
 // configureParticles owns the preview's runtime emitter binding.

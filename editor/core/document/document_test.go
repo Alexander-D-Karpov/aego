@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/log"
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 type Health struct {

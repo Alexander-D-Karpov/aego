@@ -3,15 +3,15 @@
 package docsview
 
 import (
-	playmods "aego/app/assembly/playground"
-	"aego/core/log"
-	"aego/editor/core/context"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/script/bind"
-	"aego/script/bytecode"
-	scriptruntime "aego/script/runtime"
+	playmods "go.akarpov.ru/aego/app/assembly/playground"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bytecode"
+	scriptruntime "go.akarpov.ru/aego/script/runtime"
 )
 
 type scriptHost struct {

@@ -4,8 +4,8 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"aego/core/ids"
-	"aego/gpu"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/gpu"
 )
 
 func TestTextureArtifactRoundTrip(t *testing.T) {

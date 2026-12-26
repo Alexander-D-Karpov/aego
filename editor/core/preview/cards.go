@@ -11,7 +11,7 @@ import (
 	"math"
 	"strings"
 
-	"aego/editor/core/code/highlight"
+	"go.akarpov.ru/aego/editor/core/code/highlight"
 )
 
 type glyph struct {

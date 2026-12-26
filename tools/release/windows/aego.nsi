@@ -5,6 +5,8 @@ RequestExecutionLevel user
 
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
+!include "LogicLib.nsh"
+Var Updating
 
 Name "Aego ${VERSION}"
 OutFile "${OUT}"
@@ -22,7 +24,6 @@ BrandingText "Aego ${VERSION}"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\aego-editor.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Open Aego"
 
-!insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -45,11 +46,37 @@ BrandingText "Aego ${VERSION}"
   DeleteRegKey HKCU "${CLASSES}\${PROGID}"
 !macroend
 
+!macro WaitForEditor
+  StrCpy $2 50
+  wait_files:
+    !insertmacro CheckFile "aego-editor.exe"
+    !insertmacro CheckFile "aego.exe"
+    Goto files_ready
+  file_busy:
+    Sleep 200
+    IntOp $2 $2 - 1
+    IntCmp $2 0 0 wait_files wait_files
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Close Aego to continue." /SD IDCANCEL IDRETRY wait_again
+    SetErrorLevel 2
+    Abort
+  wait_again:
+    StrCpy $2 50
+    Goto wait_files
+  files_ready:
+!macroend
+
+!macro CheckFile FILE
+  ${If} ${FileExists} "$INSTDIR\${FILE}"
+    System::Call 'kernel32::CreateFileW(w "$INSTDIR\${FILE}", i 0x40000000, i 0, p 0, i 3, i 0, p 0) p.r1'
+    StrCmp $1 -1 file_busy
+    System::Call 'kernel32::CloseHandle(p r1)'
+  ${EndIf}
+!macroend
+
 Section "Aego" SecMain
   SectionIn RO
   SetOutPath "$INSTDIR"
-  ; a running editor would keep the old files locked
-  nsExec::Exec 'taskkill /IM aego-editor.exe /F'
+  !insertmacro WaitForEditor
   File "${SRC}\aego.exe"
   File "${SRC}\aego-editor.exe"
   File "${SRC}\VERSION"
@@ -66,14 +93,6 @@ Section "Aego" SecMain
   CreateShortcut "$SMPROGRAMS\Aego\Uninstall Aego.lnk" "$INSTDIR\uninstall.exe"
   CreateShortcut "$DESKTOP\Aego.lnk" "$INSTDIR\aego-editor.exe"
 
-  ; Claim only an entry we add; preserve an existing user PATH verbatim.
-  nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$INSTDIR\aego-path.ps1" -Action Install -Directory "$INSTDIR"'
-  Pop $0
-  StrCmp $0 "0" path_installed
-  MessageBox MB_ICONSTOP "Could not safely update the user PATH. See installation details."
-  Abort
-  path_installed:
-
   !insertmacro Assoc ".aego" "Aego.Project" "Aego Project"
   !insertmacro Assoc ".aescene" "Aego.Scene" "Aego Scene"
   !insertmacro Assoc ".aeprefab" "Aego.Prefab" "Aego Prefab"
@@ -89,6 +108,15 @@ Section "Aego" SecMain
   WriteRegDWORD HKCU "${UNINST}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINST}" "NoRepair" 1
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
+SectionEnd
+
+Section "Add aego to my PATH" SecPath
+  StrCmp $Updating "1" path_installed
+  nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$INSTDIR\aego-path.ps1" -Action Install -Directory "$INSTDIR"'
+  Pop $0
+  StrCmp $0 "0" path_installed
+  DetailPrint "PATH unchanged. Run aego.exe directly from the installation folder."
+  path_installed:
 SectionEnd
 
 ; Opt in to URL handling, preserve existing handlers and require CLI validation and confirmation before use.
@@ -128,12 +156,11 @@ Section "Open with Aego in folder menus" SecFolder
 SectionEnd
 
 Section "Uninstall"
-  nsExec::Exec 'taskkill /IM aego-editor.exe /F'
+  !insertmacro WaitForEditor
   nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$INSTDIR\aego-path.ps1" -Action Uninstall -Directory "$INSTDIR"'
   Pop $0
   StrCmp $0 "0" path_removed
-  MessageBox MB_ICONSTOP "Could not safely restore the user PATH. See uninstall details."
-  Abort
+  DetailPrint "PATH could not be restored automatically. Check the user PATH for the Aego directory."
   path_removed:
   !insertmacro Unassoc ".aego" "Aego.Project"
   !insertmacro Unassoc ".aescene" "Aego.Scene"
@@ -171,22 +198,21 @@ Section "Uninstall"
   DeleteRegKey HKCU "Software\Aego"
 SectionEnd
 
-; /UPDATE: the editor or aego.exe started this installer as it quit; give it a moment to let go of its files.
 Function .onInit
   ${GetParameters} $0
   ClearErrors
   ${GetOptions} $0 "/UPDATE" $1
   IfErrors done
-  Sleep 2000
+  StrCpy $Updating "1"
   done:
 FunctionEnd
 
-; /UPDATE: the editor ran this installer silently as it quit to update itself; start it again on the new version.
 Function .onInstSuccess
+  StrCmp $Updating "1" 0 done
   ${GetParameters} $0
   ClearErrors
-  ${GetOptions} $0 "/UPDATE" $1
-  IfErrors done
+  ${GetOptions} $0 "/NORESTART" $1
+  IfErrors 0 done
   Exec '"$INSTDIR\aego-editor.exe"'
   done:
 FunctionEnd

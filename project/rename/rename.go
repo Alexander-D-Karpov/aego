@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode"
 
-	"aego/core/errs"
+	"go.akarpov.ru/aego/core/errs"
 )
 
 type Case uint8

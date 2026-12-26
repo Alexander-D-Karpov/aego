@@ -1,7 +1,7 @@
 package camera
 
 import (
-	_ "aego/modules/render2d"
-	_ "aego/render/batch"
-	_ "aego/render/view"
+	_ "go.akarpov.ru/aego/modules/render2d"
+	_ "go.akarpov.ru/aego/render/batch"
+	_ "go.akarpov.ru/aego/render/view"
 )

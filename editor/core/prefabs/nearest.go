@@ -1,10 +1,10 @@
 package prefabs
 
 import (
-	"aego/core/ids"
-	"aego/project/refactor"
-	"aego/scene/prefab"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/project/refactor"
+	"go.akarpov.ru/aego/scene/prefab"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func NearestForTest(lib *sceneio.Library, id ids.AssetID, key prefab.Key) (ids.AssetID, bool) {

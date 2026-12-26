@@ -8,7 +8,7 @@
 //
 // In particular, it implements LZW as used by the TIFF file format, including
 // an "off by one" algorithmic difference when compared to standard LZW.
-package lzw // import "aego/render/text/internal/typelib/ximage/tiff/lzw"
+package lzw // import "go.akarpov.ru/aego/render/text/internal/typelib/ximage/tiff/lzw"
 
 /*
 This file was branched from src/pkg/compress/lzw/reader.go in the

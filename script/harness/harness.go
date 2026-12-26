@@ -9,9 +9,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"aego/script/bind"
-	"aego/script/vm"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/vm"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 type Options struct {

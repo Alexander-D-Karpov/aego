@@ -4,9 +4,9 @@ import (
 	"slices"
 	"strings"
 
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene"
 )
 
 func (s *Service) spawnRoot(h scene.NodeHandle) (scene.NodeHandle, ids.NodeID, bool) {

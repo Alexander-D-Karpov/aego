@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func (b *builder) sceneTree(src, root string) string {

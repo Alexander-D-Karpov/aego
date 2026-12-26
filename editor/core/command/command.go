@@ -1,15 +1,15 @@
 package command
 
 import (
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/i18n"
 	"runtime"
 	"slices"
 	"sort"
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 type Mods uint8

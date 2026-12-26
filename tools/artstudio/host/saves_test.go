@@ -4,7 +4,7 @@ import (
 	"image"
 	"testing"
 
-	"aego/art"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func TestReceiptGestureAndCloseIsolation(t *testing.T) {

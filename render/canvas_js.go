@@ -5,11 +5,11 @@ import (
 	"math"
 	"syscall/js"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/debug"
-	"aego/render/lighting"
-	"aego/render/sprite"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/debug"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/render/sprite"
 )
 
 type canvasSurface interface {

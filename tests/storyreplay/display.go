@@ -6,14 +6,14 @@ import (
 	"image/png"
 	"math"
 
-	"aego/contracts/cinematic"
-	"aego/contracts/localplay"
-	"aego/core/mathx"
-	"aego/modules/gameui"
-	actions "aego/modules/input"
-	"aego/modules/narrative"
-	"aego/platform"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/gameui"
+	actions "go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/modules/narrative"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/scene"
 )
 
 // FilmDisplay records the presented frame, including the portion outside the selected player's screen.

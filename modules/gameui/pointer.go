@@ -1,9 +1,9 @@
 package gameui
 
 import (
-	"aego/contracts/inputactions"
-	"aego/core/mathx"
-	raw "aego/platform/input"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/mathx"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 func (h *Host) cancelGesture(player int) {

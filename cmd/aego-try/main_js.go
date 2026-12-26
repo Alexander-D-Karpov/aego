@@ -1,4 +1,4 @@
-//go:build js && aego_editor
+//go:build js && aego_editor && !aego_story_try
 
 package main
 
@@ -6,8 +6,8 @@ import (
 	"encoding/json"
 	"syscall/js"
 
-	"aego/app/docsview"
-	"aego/editor/core/play"
+	"go.akarpov.ru/aego/app/docsview"
+	"go.akarpov.ru/aego/editor/core/play"
 )
 
 func main() {

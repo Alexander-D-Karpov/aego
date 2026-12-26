@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func TestBranchIdentity(t *testing.T) {

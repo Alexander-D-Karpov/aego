@@ -3,11 +3,11 @@ package camera
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/engine/module"
-	"aego/render/view"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
 )
 
 const step = float32(1) / 60

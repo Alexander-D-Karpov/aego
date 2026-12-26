@@ -7,8 +7,8 @@ import (
 	"math"
 	"testing"
 
-	"aego/app/playground"
-	"aego/modules/audio"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/modules/audio"
 )
 
 func TestAudioZoneControlsChangeMusicInRunningWorld(t *testing.T) {

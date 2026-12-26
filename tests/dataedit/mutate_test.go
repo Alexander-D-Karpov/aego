@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/ids"
-	"aego/data"
-	"aego/editor/core/dataedit"
-	"aego/format/aetext"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/dataedit"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/dataasset/data"
 )
 
 func TestDocMergesAndUndoes(t *testing.T) {

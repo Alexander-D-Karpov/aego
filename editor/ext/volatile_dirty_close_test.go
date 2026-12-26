@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/editor/core/document"
-	"aego/editor/core/workspace"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/workspace"
 )
 
 // These are synthetic documents in private projects; no user audio is played.

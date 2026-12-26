@@ -12,10 +12,10 @@ import (
 	"sync"
 	"testing"
 
-	"aego/app/agentui/backend"
-	"aego/app/edit/agentbridge"
-	"aego/editor/core/agentui"
-	"aego/editor/panels/scripteditor"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/panels/scripteditor"
 )
 
 // The test executable supplies the app-server protocol without provider credentials or a model service; tools still cross the real authenticated HTTP bridge onto the editor's main thread.

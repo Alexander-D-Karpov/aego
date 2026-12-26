@@ -12,12 +12,12 @@ import (
 	"slices"
 	"testing"
 
-	"aego/art"
-	"aego/core/log"
-	"aego/editor/core/artedit"
-	"aego/editor/core/workspace"
-	"aego/platform/input"
-	"aego/platform/sdl"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/platform/sdl"
 )
 
 // Opens a test project through Go, then drives the native timeline through synthetic SDL pointer/text/key events; this is not physical OS/GPU input.

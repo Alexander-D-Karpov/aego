@@ -1,10 +1,10 @@
 package spawn
 
 import (
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/scene"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func spawner(c *bind.Ctx) *Service {

@@ -7,15 +7,15 @@ import (
 	"strings"
 	"sync"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/script/bytecode"
-	"aego/script/diag"
-	"aego/script/source"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 const (

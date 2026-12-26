@@ -1,6 +1,6 @@
 package native
 
-import "aego/sdk"
+import "go.akarpov.ru/aego/sdk"
 
 type Spinner struct {
 	Speed float32 `aego:"speed,unit=rad/s"`

@@ -5,9 +5,9 @@ package engine
 import (
 	"syscall/js"
 
-	"aego/core/errs"
-	"aego/gpu"
-	"aego/gpu/null"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/null"
 )
 
 type canvasImage struct {

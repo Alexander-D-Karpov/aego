@@ -18,13 +18,13 @@ import (
 	"sync/atomic"
 	"time"
 
-	"aego/app/agent"
-	"aego/app/docstool"
-	"aego/asset/pipeline"
-	"aego/engine"
-	"aego/engine/docs"
-	"aego/project"
-	"aego/sdk"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/docstool"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/sdk"
 )
 
 const (

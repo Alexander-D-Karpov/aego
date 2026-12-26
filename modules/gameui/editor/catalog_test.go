@@ -1,16 +1,16 @@
 package editor
 
 import (
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/document"
-	"aego/editor/core/services"
-	"aego/format/locales"
-	"aego/platform/input"
-	"aego/render/text"
-	"aego/ui/core"
 	"bytes"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/ui/core"
 	"os"
 	"testing"
 )

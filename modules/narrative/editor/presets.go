@@ -1,7 +1,7 @@
 package editor
 
 import (
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 const emptyGraph = `dialogue version=1 {

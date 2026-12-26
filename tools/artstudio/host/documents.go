@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"image"
 
-	"aego/art"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 const MaxDocuments = 16

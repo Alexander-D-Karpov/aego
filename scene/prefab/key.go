@@ -5,7 +5,7 @@ import (
 	"encoding/binary"
 	"strings"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 const MaxDepth = 8

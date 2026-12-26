@@ -1,10 +1,10 @@
 package gameui
 
 import (
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/format/uidoc"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/scene"
 )
 
 // ElementInfo is a detached inspection of one mounted placement in logical viewport units.

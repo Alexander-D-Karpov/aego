@@ -3,8 +3,8 @@ package lightinggolden
 import (
 	"math"
 
-	"aego/core/mathx"
-	"aego/render/lighting"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/lighting"
 )
 
 // Surface is an independent CPU description of a rectangular test receiver.

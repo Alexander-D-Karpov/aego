@@ -5,8 +5,8 @@ import (
 	"os"
 	"testing"
 
-	"aego/editor/core/history"
-	"aego/scene"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/scene"
 )
 
 // All callbacks and recoveries here belong to synthetic temporary scenes.

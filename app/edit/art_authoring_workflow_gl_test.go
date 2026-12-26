@@ -11,11 +11,11 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/core/log"
-	"aego/editor/core/artedit"
-	"aego/editor/core/workspace"
-	"aego/platform/input"
-	"aego/platform/sdl"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/platform/sdl"
 )
 
 func TestArtSceneAuthoringWorkflowNative(t *testing.T) {

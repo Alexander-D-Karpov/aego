@@ -8,17 +8,17 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/playground"
-	"aego/contracts/inputactions"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/docs"
-	"aego/engine/i18n"
-	"aego/modules/camera"
-	"aego/modules/gameui"
-	"aego/platform"
-	"aego/platform/headless"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/camera"
+	"go.akarpov.ru/aego/modules/gameui"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func newHeadless(t *testing.T) *App {

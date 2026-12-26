@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/core/ids"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 type Portrait struct {

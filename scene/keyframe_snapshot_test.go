@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/rewind"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/rewind"
 )
 
 func TestSnapshotIndependentAcrossStoreGrowthAndReuse(t *testing.T) {

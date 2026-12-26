@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
-	"aego/contracts/persistence"
-	"aego/core/rewind"
-	"aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/modules/narrative"
-	"aego/modules/savegame"
-	"aego/save"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/modules/narrative"
+	"go.akarpov.ru/aego/modules/savegame"
+	"go.akarpov.ru/aego/modules/savegame/save"
 )
 
 func TestDialogueChoiceSaveAndCommands(t *testing.T) {

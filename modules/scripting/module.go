@@ -1,19 +1,19 @@
 package scripting
 
 import (
-	"aego/contracts/persistence"
-	"aego/contracts/scriptcall"
-	"aego/contracts/scriptevents"
-	"aego/contracts/scriptfields"
-	"aego/contracts/scriptpool"
-	"aego/contracts/scriptwait"
-	"aego/contracts/signals"
-	"aego/engine"
-	"aego/engine/module"
-	scriptstdlib "aego/modules/scripting/stdlib"
-	scriptsystems "aego/modules/scripting/systems"
-	"aego/scene/scriptcomp"
-	"aego/script/stdlib"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/contracts/scriptcall"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/contracts/scriptfields"
+	"go.akarpov.ru/aego/contracts/scriptpool"
+	"go.akarpov.ru/aego/contracts/scriptwait"
+	"go.akarpov.ru/aego/contracts/signals"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	scriptstdlib "go.akarpov.ru/aego/modules/scripting/stdlib"
+	scriptsystems "go.akarpov.ru/aego/modules/scripting/systems"
+	"go.akarpov.ru/aego/scene/scriptcomp"
+	"go.akarpov.ru/aego/script/stdlib"
 )
 
 const ID = "script"

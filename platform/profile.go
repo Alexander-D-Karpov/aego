@@ -5,8 +5,8 @@ import (
 	"io/fs"
 	"path/filepath"
 
-	"aego/core/errs"
-	"aego/core/log"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
 )
 
 const (

@@ -3,9 +3,9 @@ package render
 import (
 	"testing"
 
-	"aego/gpu"
-	"aego/gpu/null"
-	"aego/render/view"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/view"
 )
 
 func TestShadowPreviewRejectsInvalidResourcesAndReusesOwnedState(t *testing.T) {

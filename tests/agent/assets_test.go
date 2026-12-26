@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/agent"
-	"aego/asset/pipeline"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/project"
 )
 
 const hero = "idle:\n.rr.\nrssr\n.bb.\nrun1:\nr..r\nrssr\nb..b\n"

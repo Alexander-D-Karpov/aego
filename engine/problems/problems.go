@@ -3,8 +3,8 @@ package problems
 import (
 	"strconv"
 
-	"aego/core/ids"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/scene"
 )
 
 const ServiceID = "engine.problems"

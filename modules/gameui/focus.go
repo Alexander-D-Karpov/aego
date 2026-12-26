@@ -1,9 +1,9 @@
 package gameui
 
 import (
-	nav "aego/contracts/inputactions"
-	"aego/core/mathx"
-	"aego/format/uidoc"
+	nav "go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 func (s *screen) at(key slot, index int) target {

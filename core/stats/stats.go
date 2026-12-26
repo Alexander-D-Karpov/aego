@@ -3,7 +3,7 @@ package stats
 import (
 	"runtime/metrics"
 
-	"aego/core/clock"
+	"go.akarpov.ru/aego/core/clock"
 )
 
 type Frame struct {

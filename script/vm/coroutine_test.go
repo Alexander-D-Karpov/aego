@@ -3,9 +3,9 @@ package vm_test
 import (
 	"testing"
 
-	"aego/script/abi"
-	bc "aego/script/bytecode"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/script/abi"
+	bc "go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 func coFn(name string, regs int, code ...bc.Instr) bc.Function {

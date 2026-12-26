@@ -3,9 +3,9 @@ package particlefixture
 import (
 	"fmt"
 
-	"aego/format/aetext"
-	"aego/modules/particles"
-	"aego/vfs/osfs"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/vfs/osfs"
 )
 
 var Names = [...]string{"Dust", "Spark", "Smoke", "Rain", "Explosion"}

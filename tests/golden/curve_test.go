@@ -5,10 +5,10 @@ package golden
 import (
 	"testing"
 
-	"aego/core/curve"
-	"aego/core/mathx"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func TestEditorCurveEditor(t *testing.T) {

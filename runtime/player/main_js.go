@@ -16,14 +16,14 @@ import (
 	"strings"
 	"syscall/js"
 
-	"aego/contracts/inputactions"
-	"aego/core/trace"
-	"aego/engine"
-	"aego/modules/audio"
-	"aego/platform"
-	"aego/platform/input"
-	"aego/schema"
-	"aego/sdk"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/trace"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/sdk"
 )
 
 const (

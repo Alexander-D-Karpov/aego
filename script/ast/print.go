@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/script/source"
+	"go.akarpov.ru/aego/script/source"
 )
 
 func Label(n Node) string {

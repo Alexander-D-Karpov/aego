@@ -4,14 +4,15 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
-	"aego/app/bootstrap"
-	"aego/app/run"
-	"aego/core/log"
-	"aego/format/uidoc"
-	"aego/project"
+	"go.akarpov.ru/aego/app/bootstrap"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestNewProjectRendersPlaceholder(t *testing.T) {
@@ -142,7 +143,7 @@ func TestNewNativeProjectPointsAtEngine(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "replace aego => " + filepath.ToSlash(engine)
+	want := "replace go.akarpov.ru/aego => " + strconv.Quote(filepath.ToSlash(engine))
 	if !strings.Contains(string(data), want) {
 		t.Fatalf("go.mod does not replace aego:\n%s", data)
 	}
@@ -164,7 +165,7 @@ func TestNewNativeRefusesWithoutEngine(t *testing.T) {
 	if code := cmdNew([]string{dir, "--native", "--engine", t.TempDir()}); code == 0 {
 		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
 			data, _ := os.ReadFile(filepath.Join(dir, "go.mod"))
-			if !strings.Contains(string(data), "replace aego") {
+			if !strings.Contains(string(data), "replace go.akarpov.ru/aego") {
 				t.Fatal("native project was created without a replace directive")
 			}
 		}

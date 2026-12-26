@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/modules/tiles"
-	"aego/scene"
-	"aego/vfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/vfs"
 )
 
 type delayedSceneArtifact struct {

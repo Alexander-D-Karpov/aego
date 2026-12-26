@@ -9,13 +9,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/format/aetext"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/render/shaderx"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/shaderx"
 )
 
 func TestShaderSurfaceChannelsVersionAndLegacyDecoding(t *testing.T) {

@@ -4,11 +4,11 @@ import (
 	"math"
 	"strconv"
 
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/modules/physics/world"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/physics/world"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const (

@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset"
-	shimp "aego/asset/importers/shader"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	shimp "go.akarpov.ru/aego/asset/importers/shader"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/project"
 )
 
 // Emit real pipeline watcher events without depending on a host filesystem's polling interval.

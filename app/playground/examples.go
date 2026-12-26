@@ -10,8 +10,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"aego/format/aetext"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 //go:embed examples

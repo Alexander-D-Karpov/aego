@@ -1,10 +1,10 @@
 package shell
 
 import (
-	"aego/editor/core/command"
-	"aego/editor/panels/search"
-	"aego/platform"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/panels/search"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 const doubleShift = 0.4

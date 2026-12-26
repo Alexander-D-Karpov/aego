@@ -3,13 +3,13 @@ package debug
 import (
 	"testing"
 
-	"aego/contracts/debugdraw"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/script/abi"
-	"aego/script/bind"
-	"aego/script/bytecode"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/debugdraw"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 func TestTimedScriptDrawBindings(t *testing.T) {

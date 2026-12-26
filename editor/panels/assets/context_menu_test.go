@@ -3,11 +3,11 @@ package assets
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/services"
-	"aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/dnd"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/dnd"
 )
 
 func TestGridContextMenuOnEmptyCellsAndFolder(t *testing.T) {

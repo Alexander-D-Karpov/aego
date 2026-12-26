@@ -5,14 +5,14 @@ package gl
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/render"
-	"aego/render/material"
-	"aego/render/sprite"
-	"aego/render/texture"
-	"aego/tests/materialgolden"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/tests/materialgolden"
 )
 
 func TestBuiltinMaterialImagesMatchLinearPremultipliedReferences(t *testing.T) {

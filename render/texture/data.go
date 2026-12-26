@@ -6,10 +6,10 @@ import (
 	"io"
 	"sync"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/gpu"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
 )
 
 type Data struct {

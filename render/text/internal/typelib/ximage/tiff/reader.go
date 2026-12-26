@@ -5,7 +5,7 @@
 // Package tiff implements a TIFF image decoder and encoder.
 //
 // The TIFF specification is at http://partners.adobe.com/public/developer/en/tiff/TIFF6.pdf
-package tiff // import "aego/render/text/internal/typelib/ximage/tiff"
+package tiff // import "go.akarpov.ru/aego/render/text/internal/typelib/ximage/tiff"
 
 import (
 	"bytes"
@@ -17,8 +17,8 @@ import (
 	"io"
 	"math"
 
-	"aego/render/text/internal/typelib/ximage/ccitt"
-	"aego/render/text/internal/typelib/ximage/tiff/lzw"
+	"go.akarpov.ru/aego/render/text/internal/typelib/ximage/ccitt"
+	"go.akarpov.ru/aego/render/text/internal/typelib/ximage/tiff/lzw"
 )
 
 // A FormatError reports that the input is not a valid TIFF image.

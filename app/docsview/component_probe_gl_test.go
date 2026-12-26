@@ -16,15 +16,15 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/playground"
-	"aego/contracts/persistence"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/docs/democheck"
-	"aego/gpu"
-	"aego/modules/audio"
-	"aego/modules/savegame"
-	"aego/save"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/docs/democheck"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/savegame"
+	"go.akarpov.ru/aego/modules/savegame/save"
 )
 
 // nativeTryRunner drives the native docsview bridge and renderer. Browser coverage requires its own runner.

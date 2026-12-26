@@ -3,15 +3,15 @@ package animedit
 import (
 	"math"
 
-	"aego/anim"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/document"
-	"aego/scene"
-	"aego/scene/mutate"
-	"aego/scene/propref"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/animation/anim"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/propref"
 )
 
 type Mode uint8

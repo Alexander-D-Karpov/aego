@@ -1,10 +1,10 @@
 package export
 
 import (
-	"aego/asset/loader"
-	"aego/schema"
-	"aego/script/abi"
-	scriptruntime "aego/script/runtime"
+	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/script/abi"
+	scriptruntime "go.akarpov.ru/aego/script/runtime"
 )
 
 // Scene loading must see the same project script descriptors as the player. Read the frozen prepared bytecode, never an editor workspace or current source.

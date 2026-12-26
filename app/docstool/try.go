@@ -5,8 +5,8 @@ import (
 	"io"
 	"strings"
 
-	"aego/app/playground"
-	"aego/engine/docs"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/engine/docs"
 )
 
 const tryFrames = 60

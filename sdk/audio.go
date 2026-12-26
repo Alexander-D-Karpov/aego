@@ -1,8 +1,8 @@
 package sdk
 
 import (
-	"aego/asset"
-	"aego/modules/audio"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/modules/audio"
 )
 
 type (

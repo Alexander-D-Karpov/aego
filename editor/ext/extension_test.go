@@ -1,22 +1,22 @@
 package ext
 
 import (
-	"aego/editor/ext/inspect"
 	"errors"
+	"go.akarpov.ru/aego/editor/ext/inspect"
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/gizmo"
-	"aego/editor/core/services"
-	"aego/editor/core/shape"
-	"aego/editor/core/templates"
-	"aego/editor/core/workspace"
-	"aego/scene"
-	"aego/schema"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/editor/core/templates"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 type boomPanel struct{}

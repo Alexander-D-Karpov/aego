@@ -2,7 +2,7 @@
 
 package tables
 
-import "aego/render/text/internal/typelib/typesetting/language"
+import "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/language"
 
 // Ltag is the language tags table
 // See https://developer.apple.com/fonts/TrueType-Reference-Manual/RM06/Chap6ltag.html

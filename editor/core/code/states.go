@@ -4,7 +4,7 @@ import (
 	"slices"
 	"sort"
 
-	"aego/editor/core/code/highlight"
+	"go.akarpov.ru/aego/editor/core/code/highlight"
 )
 
 const TabWidth = 4

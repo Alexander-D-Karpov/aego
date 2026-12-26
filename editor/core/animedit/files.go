@@ -3,8 +3,8 @@ package animedit
 import (
 	"os"
 
-	"aego/asset/pipeline"
-	"aego/project"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/project"
 )
 
 type pipelineFiles struct {

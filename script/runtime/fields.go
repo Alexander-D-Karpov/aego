@@ -1,10 +1,10 @@
 package runtime
 
 import (
-	"aego/contracts/scriptfields"
-	"aego/scene"
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/scriptfields"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 var _ scriptfields.Fields = (*Runtime)(nil)

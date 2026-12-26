@@ -7,16 +7,16 @@ import (
 	"slices"
 	"testing"
 
-	"aego/app/run"
-	"aego/contracts/signals"
-	"aego/core/rewind"
-	"aego/engine"
-	"aego/modules/gameplay"
-	"aego/modules/particles"
-	"aego/scene"
-	"aego/script/bind"
-	"aego/script/vm"
-	"aego/sdk"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/contracts/signals"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/vm"
+	"go.akarpov.ru/aego/sdk"
 )
 
 func observeLandings(t *testing.T, pf *platformer, fn func()) func() {

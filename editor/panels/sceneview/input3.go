@@ -1,16 +1,16 @@
 package sceneview
 
 import (
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 	"path"
 
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/templates"
-	"aego/platform/input"
-	"aego/scene"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/templates"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func (p *Panel) syncMode(d *document.SceneDocument) {

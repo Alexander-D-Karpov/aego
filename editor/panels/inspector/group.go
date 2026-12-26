@@ -3,8 +3,8 @@ package inspector
 import (
 	"sort"
 
-	"aego/editor/ext/inspect"
-	"aego/schema"
+	"go.akarpov.ru/aego/editor/ext/inspect"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 type Section struct {

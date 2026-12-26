@@ -3,11 +3,11 @@ package integration
 import (
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/log"
-	"aego/editor/core/vectors"
-	"aego/editor/panels/gameview"
-	"aego/project"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/vectors"
+	"go.akarpov.ru/aego/editor/panels/gameview"
+	"go.akarpov.ru/aego/project"
 )
 
 func BenchmarkEditorFrame(b *testing.B) {

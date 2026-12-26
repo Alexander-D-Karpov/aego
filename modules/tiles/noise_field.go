@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"aego/core/noise"
+	"go.akarpov.ru/aego/core/noise"
 )
 
 const NoiseFieldVersion = 1

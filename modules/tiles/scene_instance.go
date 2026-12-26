@@ -3,10 +3,10 @@ package tiles
 import (
 	"slices"
 
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/engine"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
 )
 
 // RequestLoad and RequestUnload are consumed at the fixed boundary.

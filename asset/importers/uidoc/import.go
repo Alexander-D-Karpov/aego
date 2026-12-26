@@ -4,9 +4,9 @@ package uidoc
 import (
 	"fmt"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/format/uidoc"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 type Importer struct{}

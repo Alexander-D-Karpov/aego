@@ -4,10 +4,10 @@ import (
 	"slices"
 	"testing"
 
-	"aego/engine/module"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func registered(t *testing.T, m *Module) (*module.Manifest, *bind.Registry) {

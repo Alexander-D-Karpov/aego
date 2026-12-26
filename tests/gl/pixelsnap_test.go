@@ -7,14 +7,14 @@ import (
 	"math"
 	"testing"
 
-	"aego/asset"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render"
-	"aego/render/material"
-	"aego/render/sprite"
-	"aego/render/view"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/view"
 )
 
 // Compare pixels to a CPU rectangle in top-left physical coordinates; an odd viewport origin/height and four-pixel grid expose the window/offscreen Y-orientation bug that grid=1 masks.

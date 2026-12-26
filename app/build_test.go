@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/log"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/project"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/project"
 )
 
 type failInit struct{}

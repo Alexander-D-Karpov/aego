@@ -9,11 +9,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/asset"
-	matimp "aego/asset/importers/material"
-	shaderimp "aego/asset/importers/shader"
-	"aego/asset/pipeline"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	matimp "go.akarpov.ru/aego/asset/importers/material"
+	shaderimp "go.akarpov.ru/aego/asset/importers/shader"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func main() {

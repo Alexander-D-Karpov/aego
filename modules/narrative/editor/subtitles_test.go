@@ -5,9 +5,9 @@ import (
 	"math"
 	"testing"
 
-	media "aego/core/mediatime"
-	"aego/format/aetext"
-	"aego/format/captions"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/captions"
 )
 
 func titleDocument(t *testing.T) *graphView {

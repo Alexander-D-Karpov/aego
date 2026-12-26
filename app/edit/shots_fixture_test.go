@@ -7,8 +7,8 @@ import (
 	"sync"
 	"testing"
 
-	"aego/core/log"
-	"aego/engine/problems"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/problems"
 )
 
 type screenshotErrorSink struct {

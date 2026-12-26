@@ -96,16 +96,16 @@ func TestModuleGraph(t *testing.T) {
 }
 
 func TestArtAuthoringDependenciesStayOutOfRuntime(t *testing.T) {
-	if g, ok := groupOf("art"); !ok || g.kind != kKernel {
+	if g, ok := groupOf("modules/art/document"); !ok || g.kind != kKernel {
 		t.Fatal("art must have an explicit authoring-core group")
 	}
 	for _, pair := range [][2]string{
-		{"art", "art/internal/aseprite"},
-		{"asset/importers/artsource", "art"},
+		{"modules/art/document", "modules/art/document/internal/aseprite"},
+		{"asset/importers/artsource", "modules/art/document"},
 		{"asset/importers/artsource", "asset/importers/texture"},
 		{"asset/importers/artsource", "asset/importers/animclip"},
-		{"editor/core/artedit", "art"},
-		{"modules/render2d/editor", "art"},
+		{"editor/core/artedit", "modules/art/document"},
+		{"modules/render2d/editor", "modules/art/document"},
 		{"engine/docs", "engine/docs/democheck"},
 		{"engine/docs", "script/parser"},
 		{"engine/docs", "script/source"},
@@ -115,13 +115,13 @@ func TestArtAuthoringDependenciesStayOutOfRuntime(t *testing.T) {
 		}
 	}
 	for _, pair := range [][2]string{
-		{"art", "asset"},
-		{"art", "scene"},
-		{"art", "art/internal/unrelated"},
-		{"art/internal/aseprite", "art"},
-		{"art/internal/aseprite", "asset"},
-		{"scene", "art"},
-		{"asset/importers/texture", "art"},
+		{"modules/art/document", "asset"},
+		{"modules/art/document", "scene"},
+		{"modules/art/document", "modules/art/document/internal/unrelated"},
+		{"modules/art/document/internal/aseprite", "modules/art/document"},
+		{"modules/art/document/internal/aseprite", "asset"},
+		{"scene", "modules/art/document"},
+		{"asset/importers/texture", "modules/art/document"},
 		{"engine/docs/democheck", "asset"},
 		{"engine/docs", "script/compiler"},
 		{"engine/docs", "asset/pipeline"},
@@ -130,7 +130,7 @@ func TestArtAuthoringDependenciesStayOutOfRuntime(t *testing.T) {
 			t.Errorf("unexpected authoring dependency %s -> %s allowed", pair[0], pair[1])
 		}
 	}
-	for _, pkg := range []string{"art", "art/internal/aseprite", "art/internal/future"} {
+	for _, pkg := range []string{"modules/art/document", "modules/art/document/internal/aseprite", "modules/art/document/internal/future"} {
 		if !allowed(runtimeForbidden, pkg) || !allowed(wasmDenied, pkg) {
 			t.Fatalf("authoring package %s must not enter game runtime builds", pkg)
 		}
@@ -139,7 +139,7 @@ func TestArtAuthoringDependenciesStayOutOfRuntime(t *testing.T) {
 
 func TestNoLegacyPackages(t *testing.T) {
 	root := filepath.Join("..", "..")
-	needles := []string{`"aego/scene/components"`, `"aego/scene/systems"`, "importers.All", "stdlib.Register("}
+	needles := []string{`"go.akarpov.ru/aego/scene/components"`, `"go.akarpov.ru/aego/scene/systems"`, "importers.All", "stdlib.Register("}
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -176,7 +176,7 @@ func TestRuntimePackagesExcludeDev(t *testing.T) {
 	}
 	have := map[string]bool{}
 	for _, p := range pkgs {
-		local := strings.TrimPrefix(p, "aego/")
+		local := strings.TrimPrefix(p, "go.akarpov.ru/aego/")
 		if allowed(runtimeForbidden, local) {
 			t.Errorf("runtime list contains dev package %s", local)
 		}
@@ -258,7 +258,7 @@ func TestRuleCases(t *testing.T) {
 		}},
 		{"audio-render", nil, []string{"modules/audio/a.go: [layer:modules/audio] imports render/view", "modules/audio/editor/e.go: [layer:modules/audio/editor] imports render/view"}},
 		{"camera-render2d", nil, []string{"modules/camera/c.go: [module-imports-module] imports modules/render2d", "modules/camera/c.go: [layer:modules/camera] imports render/batch"}},
-		{"vorbis-internal", nil, []string{"audio/codec/vorbis/internal/vorbis/v.go: [layer:audio/codec/vorbis/internal/vorbis] imports core/mathx"}},
+		{"vorbis-internal", nil, []string{"modules/audio/core/codec/vorbis/internal/vorbis/v.go: [layer:modules/audio/core/codec/vorbis/internal/vorbis] imports core/mathx"}},
 	}
 	for _, c := range cases {
 		t.Run(c.dir, func(t *testing.T) {
@@ -303,8 +303,8 @@ func TestGoListErrorFails(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("go.mod", "module aego\n\ngo 1.27\n")
-	write("scene/x/x.go", "package x\n\nimport _ \"aego/scene/missing\"\n")
+	write("go.mod", "module go.akarpov.ru/aego\n\ngo 1.27\n")
+	write("scene/x/x.go", "package x\n\nimport _ \"go.akarpov.ru/aego/scene/missing\"\n")
 	if _, err := Check(Config{Root: root}); err == nil || !strings.Contains(err.Error(), "go list reported errors") {
 		t.Fatalf("err = %v", err)
 	}

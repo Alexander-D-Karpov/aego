@@ -1,10 +1,10 @@
 package sdk
 
 import (
-	"aego/asset"
-	"aego/data"
-	"aego/engine/module"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/dataasset/data"
 )
 
 type (

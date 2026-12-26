@@ -1,10 +1,10 @@
 package gameui
 
 import (
-	"aego/contracts/inputactions"
-	"aego/core/mathx"
-	"aego/platform"
-	raw "aego/platform/input"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform"
+	raw "go.akarpov.ru/aego/platform/input"
 	"strings"
 	"testing"
 )

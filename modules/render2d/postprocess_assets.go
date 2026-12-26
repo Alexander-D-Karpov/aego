@@ -1,10 +1,10 @@
 package render2d
 
 import (
-	"aego/asset"
-	"aego/render/postfx"
-	"aego/render/shader"
 	"fmt"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 // PreparePostProcess checks editor preview phases and inputs against the current scene resources.

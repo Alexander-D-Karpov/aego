@@ -1,8 +1,8 @@
 package scriptevents
 
 import (
-	"aego/scene"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 // Listener is optional for a Sink: it reports whether a script on node handles ev.

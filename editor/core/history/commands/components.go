@@ -1,6 +1,6 @@
 package commands
 
-import "aego/schema"
+import "go.akarpov.ru/aego/engine/schema"
 
 type FieldValue struct {
 	Field schema.FieldID

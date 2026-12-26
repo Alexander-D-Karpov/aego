@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/document"
 )
 
 type documentTestFiles struct{ root string }

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"aego/core/log"
+	"go.akarpov.ru/aego/core/log"
 )
 
 const keepLogs = 10

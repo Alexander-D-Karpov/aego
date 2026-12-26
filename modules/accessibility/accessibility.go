@@ -1,13 +1,13 @@
 package accessibility
 
 import (
-	access "aego/contracts/accessibility"
-	"aego/contracts/camera2d"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/engine/settings"
-	"aego/schema"
+	access "go.akarpov.ru/aego/contracts/accessibility"
+	"go.akarpov.ru/aego/contracts/camera2d"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
 )
 
 const (

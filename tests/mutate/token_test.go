@@ -6,12 +6,12 @@ import (
 	"bytes"
 	"testing"
 
-	"aego/core/ids"
-	"aego/editor/core/document"
-	"aego/editor/core/scenediff"
-	"aego/format/aetext"
-	"aego/project/refactor"
-	"aego/project/refs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/scenediff"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project/refactor"
+	"go.akarpov.ru/aego/project/refs"
 )
 
 func TestRefTokenMatchesSceneText(t *testing.T) {

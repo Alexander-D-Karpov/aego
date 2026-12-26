@@ -4,9 +4,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"aego/core/curve"
-	"aego/script/abi"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func easingName(e curve.Easing) string {

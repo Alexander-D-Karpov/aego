@@ -6,13 +6,13 @@ import (
 	"strings"
 	"unicode"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/mathx"
-	"aego/editor/core/code/highlight"
-	"aego/ui/core"
-	"aego/ui/draw"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/code/highlight"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/draw"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 var tileSizes = [...]float32{48, 64, 96}

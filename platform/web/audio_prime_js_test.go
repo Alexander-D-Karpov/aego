@@ -6,7 +6,7 @@ import (
 	"syscall/js"
 	"testing"
 
-	"aego/platform"
+	"go.akarpov.ru/aego/platform"
 )
 
 func TestAudioStartupBatchIsPublishedAtomically(t *testing.T) {

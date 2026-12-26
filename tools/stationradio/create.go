@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/app/projects"
-	"aego/format/locales"
-	"aego/modules/input"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/modules/input"
 )
 
 //go:embed radio.aes.inc

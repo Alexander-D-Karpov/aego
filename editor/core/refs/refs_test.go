@@ -3,8 +3,8 @@ package refs
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 func TestRewriteNested(t *testing.T) {

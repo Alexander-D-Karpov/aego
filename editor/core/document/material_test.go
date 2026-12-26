@@ -6,12 +6,12 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/editor/core/code"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/code"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 func TestMaterialMutationSharesSourceHistoryAndPreservesUnknown(t *testing.T) {

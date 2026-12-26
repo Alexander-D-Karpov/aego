@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"aego/contracts/scriptevents"
-	"aego/core/ids"
-	"aego/format/sequence"
-	"aego/scene"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type filmMessages struct {

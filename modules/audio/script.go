@@ -1,12 +1,12 @@
 package audio
 
 import (
-	"aego/asset"
-	"aego/contracts/localplay"
-	"aego/core/mathx"
-	"aego/data"
-	"aego/script/abi"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func live(c *bind.Ctx) *Service {

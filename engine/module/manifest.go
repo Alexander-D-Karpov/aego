@@ -5,13 +5,13 @@ import (
 	"slices"
 	"strings"
 
-	"aego/contracts/scriptevents"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/engine"
-	"aego/engine/settings"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/scene"
 )
 
 const EngineModuleID = "engine.modules"

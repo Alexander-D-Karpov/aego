@@ -13,16 +13,16 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"aego/asset/trybundle"
-	"aego/engine/docs/democheck"
-	"aego/engine/module"
-	"aego/engine/res"
-	"aego/engine/settings"
-	"aego/schema"
-	"aego/script/abi"
-	"aego/script/bind"
-	"aego/script/bind/manifest"
-	"aego/script/diag"
+	"go.akarpov.ru/aego/asset/trybundle"
+	"go.akarpov.ru/aego/engine/docs/democheck"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/res"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bind/manifest"
+	"go.akarpov.ru/aego/script/diag"
 )
 
 type Kind uint8

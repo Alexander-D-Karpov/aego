@@ -10,13 +10,13 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/agentui/backend"
-	"aego/app/edit"
-	"aego/core/log"
-	"aego/editor/core/agentui"
-	"aego/editor/core/command"
-	agentpanel "aego/editor/panels/agent"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/command"
+	agentpanel "go.akarpov.ru/aego/editor/panels/agent"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestAuthorizedAgentExplainsActiveProjectAndCapturesGame(t *testing.T) {

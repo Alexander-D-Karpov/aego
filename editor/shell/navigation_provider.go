@@ -9,17 +9,17 @@ import (
 	"path"
 	"strings"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/history/commands"
-	"aego/editor/panels/navigation"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/modules/tiles"
-	"aego/modules/tiles/authoring"
-	"aego/scene"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/editor/panels/navigation"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/modules/tiles/authoring"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 func (a *App) activeTilemap(unique bool) (*scene.Scene, scene.NodeHandle, *tiles.Tilemap2D) {

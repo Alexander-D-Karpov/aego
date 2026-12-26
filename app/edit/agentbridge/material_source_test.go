@@ -1,7 +1,7 @@
 package agentbridge
 
 import (
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/document"
 	"os"
 	"path/filepath"
 	"testing"

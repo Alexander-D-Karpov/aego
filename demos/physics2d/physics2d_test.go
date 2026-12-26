@@ -3,7 +3,7 @@ package physics2d
 import (
 	"testing"
 
-	"aego/modules/physics/world"
+	"go.akarpov.ru/aego/modules/physics/world"
 )
 
 func TestSceneRunsHeadless(t *testing.T) {

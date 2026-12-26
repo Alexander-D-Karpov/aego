@@ -1,10 +1,10 @@
 package widgets
 
 import (
-	"aego/core/mathx"
-	"aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/textedit"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/textedit"
 )
 
 func TextField(c *core.Context, id core.ID, value *string) (changed, committed bool) {

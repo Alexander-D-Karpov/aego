@@ -3,11 +3,11 @@ package animation_test
 import (
 	"testing"
 
-	"aego/contracts/motion2d"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/modules/animation"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/motion2d"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/animation"
+	"go.akarpov.ru/aego/scene"
 )
 
 var (

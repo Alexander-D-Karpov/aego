@@ -3,8 +3,8 @@ package engine
 import (
 	"image"
 
-	"aego/core/errs"
-	"aego/gpu"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/gpu"
 )
 
 // CaptureFrame calls fn once with the next presented frame, top row first.

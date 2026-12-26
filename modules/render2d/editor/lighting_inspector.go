@@ -1,16 +1,16 @@
 package editor
 
 import (
-	"aego/contracts/shapes2d"
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/engine"
-	"aego/engine/i18n"
-	"aego/modules/render2d"
-	"aego/render/lighting"
-	"aego/scene"
-	"aego/schema"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/contracts/shapes2d"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type lightingInspector struct {

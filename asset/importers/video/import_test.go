@@ -12,16 +12,16 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/importers/video"
-	"aego/asset/loader"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/format/matroska"
-	"aego/vfs"
-	"aego/vfs/memfs"
-	"aego/vfs/pakfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/video"
+	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/vfs"
+	"go.akarpov.ru/aego/vfs/memfs"
+	"go.akarpov.ru/aego/vfs/pakfs"
 )
 
 type countedFS struct {

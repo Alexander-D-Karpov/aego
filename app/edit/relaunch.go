@@ -5,9 +5,9 @@ import (
 	"os/exec"
 	"strings"
 
-	"aego/app/proc"
-	"aego/editor/core/session"
-	"aego/project/remoteexample"
+	"go.akarpov.ru/aego/app/proc"
+	"go.akarpov.ru/aego/editor/core/session"
+	"go.akarpov.ru/aego/project/remoteexample"
 )
 
 const (

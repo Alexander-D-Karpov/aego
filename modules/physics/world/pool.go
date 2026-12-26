@@ -1,6 +1,6 @@
 package world
 
-import "aego/core/handle"
+import "go.akarpov.ru/aego/core/handle"
 
 type pool[T any] struct {
 	items []T

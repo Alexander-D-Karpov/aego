@@ -3,8 +3,8 @@ package shell
 import (
 	"sync"
 
-	"aego/editor/core/agentui"
-	"aego/editor/core/state"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/state"
 )
 
 // Availability checks run off the UI thread while the user can select another CLI.

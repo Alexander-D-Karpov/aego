@@ -5,11 +5,11 @@ import (
 	"os"
 	"testing"
 
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/modules/audio"
-	"aego/platform/input"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 // TestAudioDocumentDiscardsSourceRelativeViewOnReload rejects old drag coordinates after same-ID reload.

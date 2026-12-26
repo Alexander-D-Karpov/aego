@@ -6,7 +6,7 @@ import (
 	"sort"
 	"unicode"
 
-	"aego/render/text/internal/typelib/typesetting/language"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/language"
 )
 
 // GeneralCategory is an enum storing the Unicode General Category of a rune.

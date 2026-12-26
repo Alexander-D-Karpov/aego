@@ -10,14 +10,14 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/editor/core/iconuse"
-	"aego/editor/core/templates"
-	"aego/format/uidoc"
-	"aego/project"
-	"aego/ui/theme"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/iconuse"
+	"go.akarpov.ru/aego/editor/core/templates"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/ui/theme"
 )
 
 func TestGameUIIconsGL(t *testing.T) {

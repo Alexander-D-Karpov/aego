@@ -4,8 +4,8 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func colorBytes(col mathx.Color) [4]uint8 {

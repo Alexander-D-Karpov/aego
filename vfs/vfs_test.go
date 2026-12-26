@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/core/errs"
-	"aego/vfs/osfs"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/vfs/osfs"
 )
 
 func write(t *testing.T, dir, name, content string) {

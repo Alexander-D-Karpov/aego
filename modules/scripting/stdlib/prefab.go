@@ -1,9 +1,9 @@
 package stdlib
 
 import (
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func installPrefabNode(n *bind.Module) {

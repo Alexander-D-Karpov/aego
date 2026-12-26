@@ -1,6 +1,6 @@
 package ext
 
-import "aego/editor/core/workspace"
+import "go.akarpov.ru/aego/editor/core/workspace"
 
 // CommandsAvailable reports whether this extension registry can register commands.
 func (r *Registry) CommandsAvailable() bool {

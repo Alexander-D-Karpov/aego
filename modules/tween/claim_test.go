@@ -3,12 +3,12 @@ package tween
 import (
 	"testing"
 
-	"aego/contracts/signals"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/scene"
-	"aego/scene/propclaim"
-	"aego/scene/propref"
+	"go.akarpov.ru/aego/contracts/signals"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/propclaim"
+	"go.akarpov.ru/aego/scene/propref"
 )
 
 func claimed(t *testing.T, lane int) (*Service, *scene.Scene, scene.NodeHandle, *fakeHub) {

@@ -1,13 +1,13 @@
 package core
 
 import (
-	"aego/core/mathx"
-	"aego/platform/input"
-	"aego/render/icons"
-	"aego/render/text"
-	"aego/ui/draw"
-	"aego/ui/textedit"
-	"aego/ui/theme"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/icons"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/ui/draw"
+	"go.akarpov.ru/aego/ui/textedit"
+	"go.akarpov.ru/aego/ui/theme"
 	"strings"
 )
 

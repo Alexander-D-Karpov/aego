@@ -3,9 +3,9 @@ package loader
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/render/mesh"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/render/mesh"
 )
 
 func TestBuiltinMeshWithoutIndex(t *testing.T) {

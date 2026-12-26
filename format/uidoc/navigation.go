@@ -1,6 +1,6 @@
 package uidoc
 
-import "aego/core/mathx"
+import "go.akarpov.ru/aego/core/mathx"
 
 // DirectionalScore orders candidates by lane, distance to their nearest edge and centre.
 type DirectionalScore struct {

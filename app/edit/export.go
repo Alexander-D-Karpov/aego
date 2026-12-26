@@ -9,14 +9,14 @@ import (
 	"runtime"
 	"strings"
 
-	"aego/app/bootstrap"
-	"aego/app/export"
-	"aego/app/projects"
-	"aego/asset/pipeline"
-	"aego/editor/core/services"
-	"aego/editor/core/sysopen"
-	"aego/engine/problems"
-	"aego/project"
+	"go.akarpov.ru/aego/app/bootstrap"
+	"go.akarpov.ru/aego/app/export"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/sysopen"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/project"
 )
 
 type exporter struct {

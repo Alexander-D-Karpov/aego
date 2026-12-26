@@ -1,15 +1,15 @@
 package shape
 
 import (
-	"aego/asset"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/render/debug"
-	"aego/render/view"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/render/debug"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
 )
 
 type Kind uint8

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/document"
 )
 
 const Dir = ".aego/captures"

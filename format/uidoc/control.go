@@ -5,7 +5,7 @@ import (
 	"math"
 	"slices"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // Kind describes the same palette in the document validator and the editor.

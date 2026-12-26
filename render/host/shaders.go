@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/engine/problems"
-	"aego/render/material"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 // shaderErrors keeps the driver's shader errors (SHD009) mapped back to the shader's own lines.

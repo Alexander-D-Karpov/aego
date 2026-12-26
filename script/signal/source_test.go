@@ -3,7 +3,7 @@ package signal
 import (
 	"testing"
 
-	"aego/script/vm"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 func goDeliver(c Conn, args []vm.Value) (bool, error) {

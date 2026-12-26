@@ -9,12 +9,12 @@ import (
 	"os"
 	"testing"
 
-	"aego/anim"
-	"aego/art"
-	"aego/core/mathx"
-	"aego/editor/core/artedit"
-	"aego/editor/core/assetops"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/modules/animation/anim"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func TestArtTimelineGridSelectionTransferAndPivotUseSharedHistory(t *testing.T) {

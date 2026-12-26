@@ -1,27 +1,27 @@
 package integration
 
 import (
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 	"os"
 	"path/filepath"
 
-	"aego/contracts/persistence"
-	"aego/core/ids"
-	"aego/core/rewind"
-	"aego/modules/savegame"
-	"aego/modules/spawn"
-	"aego/modules/tiles"
-	"aego/save"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/modules/savegame"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/modules/spawn"
+	"go.akarpov.ru/aego/modules/tiles"
 	"runtime"
 	"slices"
 	"testing"
 	"time"
 
-	"aego/app/run"
-	"aego/core/mathx"
-	"aego/modules/gameplay"
-	"aego/modules/input"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/scene"
 )
 
 type topdown struct {

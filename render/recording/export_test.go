@@ -15,11 +15,11 @@ import (
 	"strconv"
 	"testing"
 
-	"aego/audio/codec/wav"
-	media "aego/core/mediatime"
-	"aego/format/capture"
-	"aego/format/matroska"
-	"aego/vfs/osfs"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/capture"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/vfs/osfs"
 )
 
 type bars struct{ fail error }

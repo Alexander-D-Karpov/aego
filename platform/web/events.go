@@ -5,8 +5,8 @@ package web
 import (
 	"syscall/js"
 
-	"aego/platform"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func (p *Platform) listen(target js.Value, name string, passive bool, fn func(js.Value)) {

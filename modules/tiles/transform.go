@@ -1,6 +1,6 @@
 package tiles
 
-import "aego/core/mathx"
+import "go.akarpov.ru/aego/core/mathx"
 
 // TileTransform encodes the D4 square symmetries in Tiled order: FlipD, then FlipH, then FlipV.
 type TileTransform uint8

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"aego/core/mediatime"
+	"go.akarpov.ru/aego/core/mediatime"
 )
 
 // Format selects the UTF-8 interchange profile. No input is interpreted as HTML.

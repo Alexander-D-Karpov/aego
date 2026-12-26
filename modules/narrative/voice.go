@@ -1,12 +1,12 @@
 package narrative
 
 import (
-	access "aego/contracts/accessibility"
-	"aego/contracts/localization"
-	"aego/contracts/voiceover"
-	"aego/engine"
-	"aego/format/dialogue"
-	"aego/scene"
+	access "go.akarpov.ru/aego/contracts/accessibility"
+	"go.akarpov.ru/aego/contracts/localization"
+	"go.akarpov.ru/aego/contracts/voiceover"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/scene"
 )
 
 // Presentation handles belong to the live mixer. A checkpoint never owns one.

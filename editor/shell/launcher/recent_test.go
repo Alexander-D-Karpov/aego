@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"aego/project"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestRecent(t *testing.T) {

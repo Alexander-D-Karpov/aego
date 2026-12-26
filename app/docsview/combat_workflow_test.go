@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"testing"
 
-	"aego/app/playground"
-	"aego/modules/gameplay"
-	"aego/modules/render2d"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
 )
 
 // The indicator follows the target's actual Health after the real gameplay system processes the overlap; changing the edited field alone is not enough.

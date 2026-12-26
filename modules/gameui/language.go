@@ -1,17 +1,17 @@
 package gameui
 
 import (
-	"aego/asset"
-	"aego/contracts/localization"
-	"aego/contracts/scriptevents"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/engine"
-	"aego/engine/i18n"
-	"aego/engine/settings"
-	"aego/format/locales"
-	"aego/script/vm"
 	"fmt"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/localization"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/script/vm"
 	"strings"
 )
 

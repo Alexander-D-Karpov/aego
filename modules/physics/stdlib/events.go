@@ -1,15 +1,15 @@
 package stdlib
 
 import (
-	"aego/contracts/scriptevents"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/modules/physics/systems"
-	"aego/modules/physics/world"
-	"aego/scene"
-	"aego/script/abi"
-	"aego/script/bind"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/physics/systems"
+	"go.akarpov.ru/aego/modules/physics/world"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type EventIDs struct {

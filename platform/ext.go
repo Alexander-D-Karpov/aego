@@ -1,6 +1,6 @@
 package platform
 
-import "aego/core/mathx"
+import "go.akarpov.ru/aego/core/mathx"
 
 type CursorShape uint8
 

@@ -5,8 +5,8 @@ import (
 	"os"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 // Each callback and recovery belongs to a synthetic temporary project.

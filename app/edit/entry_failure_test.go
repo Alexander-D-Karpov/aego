@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"aego/platform"
+	"go.akarpov.ru/aego/platform"
 )
 
 func TestUnattendedEditorFailure(t *testing.T) {

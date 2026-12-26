@@ -6,7 +6,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"aego/engine/module"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 func TestTrimSelf(t *testing.T) {

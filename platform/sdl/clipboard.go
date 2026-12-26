@@ -11,7 +11,7 @@ import "C"
 import (
 	"unsafe"
 
-	"aego/platform"
+	"go.akarpov.ru/aego/platform"
 )
 
 func (w *Window) SetClipboardItems(items []platform.ClipItem) bool {

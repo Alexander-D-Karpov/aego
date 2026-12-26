@@ -3,10 +3,10 @@ package input
 import (
 	"encoding/json"
 
-	lp "aego/contracts/localplay"
-	"aego/engine"
-	"aego/format/aetext"
-	"aego/save"
+	lp "go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/savegame/save"
 )
 
 // seatState is shared by saves and recordings. Device leases never leave the process.
@@ -88,11 +88,12 @@ func (s *Service) KeepSeats() func(lp.Session) {
 	if s.lobby == nil {
 		return nil
 	}
-	a := s.logicalSeats()
+	snapshot := s.logicalSeats()
 	device, devs, gen := s.lobby.device, s.devs, s.lobby.generation
 	return func(destination lp.Session) {
+		a := snapshot
 		next, ok := destination.(*Service)
-		if !ok || next == s || a.Count != next.players || !next.StartLobby(a.Mode) {
+		if !ok || a.Count != next.players || !next.StartLobby(a.Mode) {
 			return
 		}
 		for p := range a.Count {

@@ -7,9 +7,9 @@ import (
 	"strings"
 	"syscall/js"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/gpu"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/gpu"
 )
 
 const glCompletionStatusKHR = 0x91B1

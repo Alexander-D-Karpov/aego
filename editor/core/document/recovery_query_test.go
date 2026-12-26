@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func TestRecoveryPresenceIncludesUnreadableOrDanglingEntries(t *testing.T) {

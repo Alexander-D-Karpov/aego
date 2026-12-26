@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/format/dialogue"
-	"aego/modules/narrative"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/modules/narrative"
 )
 
 const actionGraph = `dialogue version=1 {

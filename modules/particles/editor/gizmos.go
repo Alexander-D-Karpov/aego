@@ -3,11 +3,11 @@ package editor
 import (
 	"math"
 
-	"aego/core/mathx"
-	"aego/editor/core/gizmo"
-	"aego/modules/particles"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/scene"
 )
 
 type shapeGizmo struct{ td *schema.TypeDescriptor }

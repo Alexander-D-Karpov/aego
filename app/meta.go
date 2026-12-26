@@ -1,9 +1,9 @@
 package app
 
 import (
-	shaderImporter "aego/asset/importers/shader"
-	"aego/asset/pipeline"
-	"aego/engine/problems"
+	shaderImporter "go.akarpov.ru/aego/asset/importers/shader"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/engine/problems"
 )
 
 const OwnerAssets = "assets"

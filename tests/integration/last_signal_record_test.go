@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"aego/tests/storyreplay"
+	"go.akarpov.ru/aego/tests/storyreplay"
 )
 
 func TestDialogueAirlockRecording(t *testing.T) {

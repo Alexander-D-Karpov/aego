@@ -14,15 +14,15 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/format/matroska"
-	"aego/modules/audio"
-	"aego/platform/input"
-	"aego/platform/sdl"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/platform/sdl"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestStoryTutorialViewer(t *testing.T) {

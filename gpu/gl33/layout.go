@@ -4,10 +4,10 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/handle"
-	"aego/gpu"
-	"aego/gpu/gl33/gl"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/gl33/gl"
 )
 
 func (d *Device) UniformBlockLayout(h gpu.ShaderHandle, slot int) (gpu.UniformBlockLayout, bool, error) {

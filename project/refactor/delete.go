@@ -1,10 +1,10 @@
 package refactor
 
 import (
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/project"
-	"aego/project/refs"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/project/refs"
 )
 
 func Users(p *project.Project, src refs.Source, list []ids.AssetID) []refs.Ref {

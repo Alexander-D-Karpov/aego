@@ -10,8 +10,8 @@ contracts/persistence -> engine, *, persistence.Section takes the play world so 
 contracts/camera2d -> render/view, *, camera2d.Adjuster edits the view.View that render2d built for a Camera 2D, so the camera module never names render systems (D304)
 
 # Test graph.
-script/... -> modules/scripting/stdlib, test|test-editor, toolchain tests run scripts against the whole library (aego/scene), which the language layer cannot install (D203)
-script/... -> modules/input, test|test-editor, toolchain tests run scripts against aego/input, which the input module owns (D234)
+script/... -> modules/scripting/stdlib, test|test-editor, toolchain tests run scripts against the whole library (go.akarpov.ru/aego/scene), which the language layer cannot install (D203)
+script/... -> modules/input, test|test-editor, toolchain tests run scripts against go.akarpov.ru/aego/input, which the input module owns (D234)
 
 # Semantic pass.
 ui/widgets/color.go -> "color", semantic, the colour field parses hex and channel input into colours and draws the grey checkerboard behind transparent swatches, which is not a theme colour (D345)
@@ -30,22 +30,22 @@ engine/recorder -> "animation", semantic, the record kind animation is written b
 engine/recorder -> "audio", semantic, the record kind audio is written by the audio module (D326)
 engine/recorder -> "gameplay", semantic, the record kind gameplay is written by the gameplay module (10d2)
 format/sequence -> "gameplay", semantic, .aesequence uses the .aeanim event mode to filter clip events (D419)
-anim -> "gameplay", semantic, the event mode gameplay in .aeanim marks events that fire in the simulation, not the gameplay module (11a1)
+modules/animation/anim -> "gameplay", semantic, the event mode gameplay in .aeanim marks events that fire in the simulation, not the gameplay module (11a1)
 render/... -> "debug*", semantic, render/debug is the line backend that modules/debug drives; the debug pass, shader, depth pipeline and font names predate the module and are not module references (D231)
-schema/... -> "display", semantic, the export attribute and struct tag key for a display name predate the display module (D238)
+engine/schema/... -> "display", semantic, the export attribute and struct tag key for a display name predate the display module (D238)
 asset/importers/preset -> "engine.Script", semantic, a preset file keeps a script attachment under the core script component name, which the importer reads without the scene layer (D282)
 editor/core/workspace/layouts.go -> "audio", semantic, the built-in Audio workspace ID is a layout name, not a reference to the audio module (D278)
 editor/core/state/state.go -> "camera", semantic, the "camera" key of the field Doc.Camera in editor/core/state/state.go (editor camera of the scene view) predates the camera module and does not name it; remove this line when that key is renamed (D304)
-audio/codec/wav -> "data", semantic, "data" is the RIFF chunk ID of the WAV sample data, not a reference to the data module (D309)
+modules/audio/core/codec/wav -> "data", semantic, "data" is the RIFF chunk ID of the WAV sample data, not a reference to the data module (D309)
 script/... -> "display", semantic, the @export(display=...) attribute key and its completion predate the display module (D238)
 engine/engine.go -> "display", semantic, the startup log line labels display metrics; it is not a reference to the display module (D238)
-asset/source_meta.go -> "settings", semantic, the importer settings block of .meta files predates the settings module and now belongs to the shared SourceMeta codec (D237/D396)
+asset/metadata/source.go -> "settings", semantic, the importer settings block of .meta files predates the settings module and now belongs to the shared SourceMeta codec (D237/D396)
 platform/profile.go -> "settings*", semantic, settings.aetext is the player profile file name, not a module reference (D237)
 scene/scriptcomp -> "engine.Script", semantic, the script component is a core type (D145); the scripting module only registers it
 engine/recorder/recorder.go -> "spawn", semantic, the recorder event kind names spawn and despawn records (9.1) and predates the spawn module (D250)
-data/... -> "data*", semantic, the data module ID equals the artifact kind and document head of data assets and its decoder keys data.record and data.table (D252, D253)
-data/... -> "DAT*", semantic, the core data package reports the field checks DAT002 and DAT003 that the data module's validators publish (D256)
-save/... -> "save", semantic, the save module ID equals the document head of .aesave files (D262)
+modules/dataasset/data/... -> "data*", semantic, the data module ID equals the artifact kind and document head of data assets and its decoder keys data.record and data.table (D252, D253)
+modules/dataasset/data/... -> "DAT*", semantic, the core data package reports the field checks DAT002 and DAT003 that the data module's validators publish (D256)
+modules/savegame/save/... -> "save", semantic, the save module ID equals the document head of .aesave files (D262)
 contracts/persistence -> "save.*", semantic, the persistence contract names the save module's service, host and store IDs (D259)
 contracts/persistence/level_objects.go -> "spawn", semantic, a persisted parent reference identifies the spawned ancestor by its saved node ID
 contracts/persistence -> "spawn.service", semantic, the persistence contract names the spawn service it reads through persistence.Spawner (D260)

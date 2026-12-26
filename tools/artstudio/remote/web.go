@@ -18,8 +18,8 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/art"
-	studioweb "aego/tools/artstudio/web"
+	art "go.akarpov.ru/aego/modules/art/document"
+	studioweb "go.akarpov.ru/aego/tools/artstudio/web"
 )
 
 //go:embed client/index.html client/remote.css client/remote.js client/js/*.js client/icons/*.svg

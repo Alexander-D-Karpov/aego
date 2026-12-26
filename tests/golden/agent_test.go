@@ -10,19 +10,19 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/agent"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/core/ids"
 
-	"aego/core/mathx"
-	"aego/editor/core/agentui"
-	"aego/editor/core/context"
-	"aego/editor/core/follow"
-	"aego/editor/core/presence"
-	"aego/editor/core/selection"
-	"aego/editor/core/services"
-	agentpanel "aego/editor/panels/agent"
-	edocs "aego/editor/panels/docs"
-	"aego/ui/dnd"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/follow"
+	"go.akarpov.ru/aego/editor/core/presence"
+	"go.akarpov.ru/aego/editor/core/selection"
+	"go.akarpov.ru/aego/editor/core/services"
+	agentpanel "go.akarpov.ru/aego/editor/panels/agent"
+	edocs "go.akarpov.ru/aego/editor/panels/docs"
+	"go.akarpov.ru/aego/ui/dnd"
 )
 
 type goldenHost struct {

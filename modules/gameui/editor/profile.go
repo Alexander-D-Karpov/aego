@@ -1,10 +1,10 @@
 package editor
 
 import (
-	"aego/editor/core/context"
-	"aego/engine/i18n"
-	"aego/modules/gameui"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/gameui"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func drawProfile(ed *context.Editor) {

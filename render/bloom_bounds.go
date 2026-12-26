@@ -3,11 +3,11 @@ package render
 import (
 	"math"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/lighting"
-	"aego/render/shader"
-	"aego/render/sprite"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/sprite"
 )
 
 // Only verified stock Lit shaders with normalized opaque albedo and no emission can use this RGB bound.

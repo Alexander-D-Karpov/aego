@@ -6,10 +6,10 @@ import (
 	"testing"
 	"unsafe"
 
-	"aego/editor/core/history/commands"
-	"aego/scene"
-	"aego/scene/scriptcomp"
-	"aego/schema"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/scriptcomp"
 )
 
 func defaults(td *schema.TypeDescriptor) []commands.FieldValue {

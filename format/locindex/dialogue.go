@@ -1,6 +1,6 @@
 package locindex
 
-import "aego/format/dialogue"
+import "go.akarpov.ru/aego/format/dialogue"
 
 // Dialogue indexes a complete validated revision, including unavailable answers and locked hints.
 func (i *Index) Dialogue(path string, data []byte) error {

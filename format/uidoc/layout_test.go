@@ -1,9 +1,9 @@
 package uidoc
 
 import (
-	"aego/core/ids"
-	"aego/core/mathx"
 	"fmt"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
 	"math"
 	"strings"
 	"testing"

@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/mathx"
-	"aego/editor/core/agentui"
-	"aego/gpu/null"
-	"aego/platform/input"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func TestImageCardHistoryKeepsExactAttachment(t *testing.T) {

@@ -5,11 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/project"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 func (s *Session) mainScene(a Args) (*Output, error) {

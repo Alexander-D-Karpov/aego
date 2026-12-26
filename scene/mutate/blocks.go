@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strconv"
 
-	"aego/core/errs"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 type blocks struct {

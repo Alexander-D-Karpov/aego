@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/log"
-	"aego/modules/input"
-	"aego/project"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/project"
 )
 
 // A destroyed enemy must not report its own tracks as lost (ANM005).

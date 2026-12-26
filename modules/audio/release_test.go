@@ -3,9 +3,9 @@ package audio
 import (
 	"testing"
 
-	"aego/audio/mix"
-	"aego/core/mathx"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestDetachUnderPressure(t *testing.T) {

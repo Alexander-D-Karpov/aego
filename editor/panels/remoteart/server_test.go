@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"aego/tools/artstudio/remote"
+	"go.akarpov.ru/aego/tools/artstudio/remote"
 )
 
 func TestPairOverTrustedTLSWithDesktopDecision(t *testing.T) {

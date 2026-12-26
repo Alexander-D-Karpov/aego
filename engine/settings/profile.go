@@ -4,10 +4,10 @@ import (
 	"errors"
 	"strconv"
 
-	"aego/core/mathx"
-	"aego/engine/problems"
-	"aego/format/aetext"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 const (

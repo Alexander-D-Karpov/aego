@@ -4,11 +4,11 @@ import (
 	"slices"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/modules/audio"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/modules/audio"
 )
 
 func TestOutputReferencesProtectOverridesAndDraft(t *testing.T) {

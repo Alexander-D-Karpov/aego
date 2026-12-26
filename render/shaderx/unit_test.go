@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/render/shader"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 var update = flag.Bool("update", false, "rewrite the golden generated sources")

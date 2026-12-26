@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/script/vm"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 const loopKick = `package boxes

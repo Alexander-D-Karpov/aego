@@ -3,17 +3,17 @@ package preview
 import (
 	"math"
 
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/editor/core/shape"
-	"aego/editor/core/tasks"
-	"aego/engine"
-	"aego/gpu"
-	"aego/render/rt"
-	"aego/render/view"
-	"aego/scene"
-	"aego/scene/frame"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/editor/core/tasks"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/rt"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 type sceneJob struct {

@@ -4,12 +4,12 @@ import (
 	"errors"
 	"testing"
 
-	"aego/scene"
-	"aego/schema"
-	"aego/script/abi"
-	"aego/script/bind"
-	"aego/script/bytecode"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type Counter struct {

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"aego/app/agent"
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/editor/core/document"
 )
 
 type State uint8

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"math"
 
-	"aego/gpu"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 func (c *Cache) BindDomain(p gpu.Pass, m *Material, domain shader.Domain) bool {

@@ -4,8 +4,8 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/ids"
-	"aego/editor/core/context"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
 )
 
 // openAgentLink follows a link of the Agent panel: doc:<id> or ref:<id>, node:<file>#<id>, asset:<path>, file:<path>:<line> (11b5a).

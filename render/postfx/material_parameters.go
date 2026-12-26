@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"math"
 
-	"aego/render/material"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 // A material can declare at most MaxParams std140 vectors.

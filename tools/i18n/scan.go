@@ -14,8 +14,8 @@ import (
 )
 
 const (
-	pkgPath     = "aego/engine/i18n"
-	commandPath = "aego/editor/core/command"
+	pkgPath     = "go.akarpov.ru/aego/engine/i18n"
+	commandPath = "go.akarpov.ru/aego/editor/core/command"
 )
 
 // Key is one translatable text found in the code.
@@ -218,8 +218,8 @@ func resolve(e ast.Expr, f *ast.File, dir string, consts map[string]string) (str
 			if im.Name != nil {
 				name = im.Name.Name
 			}
-			if name == x.Name && strings.HasPrefix(p, "aego/") {
-				s, ok := consts[strings.TrimPrefix(p, "aego/")+"."+v.Sel.Name]
+			if name == x.Name && strings.HasPrefix(p, "go.akarpov.ru/aego/") {
+				s, ok := consts[strings.TrimPrefix(p, "go.akarpov.ru/aego/")+"."+v.Sel.Name]
 				return s, ok
 			}
 		}
@@ -341,7 +341,7 @@ func validKey(k string) bool {
 
 // widgetTr reports the widgets.Tr calls of a file, and the bare Tr calls inside ui/widgets.
 func widgetTr(f *ast.File, dir string, emit func(pos token.Pos, id, en string, ok bool)) {
-	w := importAs(f, "aego/ui/widgets")
+	w := importAs(f, "go.akarpov.ru/aego/ui/widgets")
 	inside := dir == "ui/widgets"
 	if w == "" && !inside {
 		return

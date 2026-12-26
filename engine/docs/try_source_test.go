@@ -9,10 +9,10 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/engine/module"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func TestTrySourceIncludesEditableSceneScriptAndReferencedPrefab(t *testing.T) {

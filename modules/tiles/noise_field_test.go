@@ -8,7 +8,7 @@ import (
 	"math"
 	"testing"
 
-	"aego/core/noise"
+	"go.akarpov.ru/aego/core/noise"
 )
 
 func TestNoiseFieldChunks(t *testing.T) {

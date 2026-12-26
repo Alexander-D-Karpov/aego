@@ -29,4 +29,13 @@ if ($unchanged.Changed) { throw 'A user-removed entry must not change PATH on un
 $ambiguous = $false
 try { Plan-AegoPathRemove "$dir;$dir;C:\Other" $dir '' $false $dir | Out-Null } catch { $ambiguous = $true }
 if (-not $ambiguous) { throw 'Ambiguous duplicate entries must not be removed.' }
+if ((Plan-AegoPathInstall ('"'+$dir+'\";C:\Other') $dir).Changed) { throw 'Quoted entry was duplicated.' }
+$long = ('C:\Tools;' * 500) + 'C:\' + [char]0x03A9
+$add = Plan-AegoPathInstall $long $dir
+Assert-Equal $add.Value ($long + ';' + $dir) 'Long user PATH'
+foreach ($case in @(@(('x' * 32760), $dir), @('C:\Tools', 'C:\bad;entry'))) {
+    $refused = $false
+    try { Plan-AegoPathInstall $case[0] $case[1] | Out-Null } catch { $refused = $true }
+    if (-not $refused) { throw 'Unsafe PATH update was accepted.' }
+}
 Write-Host 'PATH planner tests passed.'

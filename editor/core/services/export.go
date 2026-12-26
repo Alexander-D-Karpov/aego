@@ -1,6 +1,6 @@
 package services
 
-import "aego/engine/problems"
+import "go.akarpov.ru/aego/engine/problems"
 
 type ExportRequest struct {
 	Target  string

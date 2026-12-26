@@ -3,7 +3,7 @@ package audio
 import (
 	"math/bits"
 
-	"aego/audio/mix"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 type voiceRelease struct {

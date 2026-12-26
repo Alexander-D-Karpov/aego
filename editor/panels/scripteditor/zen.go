@@ -1,8 +1,8 @@
 package scripteditor
 
 import (
-	"aego/editor/core/command"
-	"aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
 )
 
 const CommandZen = "code.zen"

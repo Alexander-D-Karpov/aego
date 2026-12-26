@@ -5,9 +5,9 @@ import (
 	"math"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/modules/tiles"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/modules/tiles"
 )
 
 func TestStampRoundTripAndAtomicLayerMapping(t *testing.T) {

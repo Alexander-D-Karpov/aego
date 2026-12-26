@@ -11,14 +11,14 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/workspace"
-	"aego/gpu"
-	"aego/modules/audio"
-	"aego/modules/gameui"
-	"aego/modules/narrative"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/gameui"
+	"go.akarpov.ru/aego/modules/narrative"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func TestStoryPlayLifetimes(t *testing.T) {

@@ -5,18 +5,18 @@ package golden
 import (
 	"testing"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/document"
-	"aego/editor/core/services"
-	animatorpanel "aego/editor/panels/animator"
-	"aego/modules/animation"
-	"aego/scene"
-	"aego/script/bind"
-	"aego/ui/dnd"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/services"
+	animatorpanel "go.akarpov.ru/aego/editor/panels/animator"
+	"go.akarpov.ru/aego/modules/animation"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/ui/dnd"
 )
 
 type fakeLive struct{ state string }

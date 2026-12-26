@@ -5,8 +5,8 @@ import (
 	"os"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 // An older close must preserve a document reopened with the same AssetID and its recovery.

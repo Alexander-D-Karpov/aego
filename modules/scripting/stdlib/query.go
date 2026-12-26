@@ -1,13 +1,13 @@
 package stdlib
 
 import (
-	"aego/contracts/physics2d"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func copyOut(out bind.Out[scene.NodeHandle], src []scene.NodeHandle) int {

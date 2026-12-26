@@ -200,7 +200,7 @@ done
                 calls = self.calls_text()
                 self.assertIn('-version 0.12.5', calls)
                 self.assertIn('GOFLAGS= GOWORK=off', calls)
-                self.assertIn('-X=aego/update.PublicKey=' + PUBLIC, calls)
+                self.assertIn('-X=go.akarpov.ru/aego/update.PublicKey=' + PUBLIC, calls)
                 if platform == 'macos':
                     self.assertIn('plutil -extract CFBundleShortVersionString', calls)
                     self.assertIn('plutil -extract CFBundleVersion', calls)

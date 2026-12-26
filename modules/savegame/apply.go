@@ -3,14 +3,14 @@ package savegame
 import (
 	"fmt"
 
-	"aego/contracts/persistence"
-	"aego/contracts/scriptevents"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/format/aetext"
-	"aego/save"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/scene"
 )
 
 type placed struct {

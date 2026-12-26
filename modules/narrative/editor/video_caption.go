@@ -6,14 +6,14 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	media "aego/core/mediatime"
-	"aego/engine/i18n"
-	"aego/format/matroska"
-	"aego/format/sequence"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 // Resolve the first occurrence in the clip without running any sequence commands.

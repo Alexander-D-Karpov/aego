@@ -1,8 +1,8 @@
 package input
 
 import (
-	lp "aego/contracts/localplay"
-	raw "aego/platform/input"
+	lp "go.akarpov.ru/aego/contracts/localplay"
+	raw "go.akarpov.ru/aego/platform/input"
 	"testing"
 )
 

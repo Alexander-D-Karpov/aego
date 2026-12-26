@@ -3,10 +3,10 @@ package editor
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/platform/input"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func TestImageChannelPickerFocusesSearchAndAssignsWithEnter(t *testing.T) {

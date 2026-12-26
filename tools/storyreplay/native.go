@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"os"
 
-	"aego/runtime/player"
-	"aego/tests/storyreplay"
+	"go.akarpov.ru/aego/runtime/player"
+	"go.akarpov.ru/aego/tests/storyreplay"
 )
 
 func yieldFrame() {}

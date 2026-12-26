@@ -1,11 +1,11 @@
 package physics
 
 import (
-	"aego/core/mathx"
-	"aego/engine/module"
-	"aego/modules/physics/components"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/scene"
 )
 
 func registerTemplates(r *module.Registry) {

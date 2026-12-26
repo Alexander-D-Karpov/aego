@@ -3,11 +3,11 @@ package sdk
 import (
 	"fmt"
 
-	"aego/engine"
-	"aego/modules/render2d"
-	"aego/render/postfx"
-	"aego/render/shader"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 type PostProcess = render2d.PostProcess

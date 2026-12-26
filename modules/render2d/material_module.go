@@ -3,14 +3,14 @@ package render2d
 import (
 	"math"
 
-	"aego/asset"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/scene"
 
-	"aego/core/mathx"
-	"aego/engine/module"
-	"aego/render/shader"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func registerMaterials(r *module.Registry) error {

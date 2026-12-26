@@ -4,10 +4,10 @@ import (
 	"strconv"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/format/aetext"
-	"aego/platform"
-	raw "aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/platform"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 type rig struct {

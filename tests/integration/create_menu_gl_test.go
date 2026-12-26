@@ -9,15 +9,15 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/templates"
-	"aego/editor/shell/addpalette"
-	"aego/platform/sdl"
-	"aego/project"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/templates"
+	"go.akarpov.ru/aego/editor/shell/addpalette"
+	"go.akarpov.ru/aego/platform/sdl"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func TestCreateMenuThroughSDL(t *testing.T) {

@@ -1,6 +1,6 @@
 package gameplay
 
-import "aego/core/mathx"
+import "go.akarpov.ru/aego/core/mathx"
 
 type area struct {
 	c      mathx.Vec2

@@ -1,12 +1,12 @@
 package gameui
 
 import (
-	nav "aego/contracts/inputactions"
-	lp "aego/contracts/localplay"
-	"aego/core/mathx"
-	"aego/engine"
-	raw "aego/platform/input"
-	"aego/scene"
+	nav "go.akarpov.ru/aego/contracts/inputactions"
+	lp "go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
 	"testing"
 )
 

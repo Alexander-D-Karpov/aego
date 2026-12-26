@@ -3,8 +3,8 @@ package editor
 import (
 	"testing"
 
-	"aego/format/aetext"
-	"aego/format/dialogue"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
 )
 
 func TestInsertCallSwitchAndAwait(t *testing.T) {

@@ -4,16 +4,16 @@ import (
 	"fmt"
 	"strings"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	editorctx "aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/locales"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	editorctx "go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type scriptRow struct {

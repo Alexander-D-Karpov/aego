@@ -6,11 +6,11 @@ import (
 	"encoding/json"
 	"testing"
 
-	"aego/app/playground"
-	"aego/core/ids"
-	"aego/engine/docs"
-	"aego/modules/render2d"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
 )
 
 // This executes the real docs Try session with its existing loader, editor mutation and reset.

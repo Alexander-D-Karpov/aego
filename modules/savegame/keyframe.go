@@ -3,10 +3,10 @@ package savegame
 import (
 	"unsafe"
 
-	"aego/core/rewind"
-	"aego/format/aetext"
-	"aego/save"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/scene"
 )
 
 var _ rewind.Provider = (*Service)(nil)

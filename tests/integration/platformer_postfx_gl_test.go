@@ -12,15 +12,15 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/app/run"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/modules/gameui"
-	"aego/modules/render2d"
-	"aego/modules/settings"
-	"aego/project"
-	"aego/render"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/gameui"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/modules/settings"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/scene"
 )
 
 type outputCapture struct {

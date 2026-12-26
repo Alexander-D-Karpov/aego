@@ -1,7 +1,7 @@
 package tiles
 
 import (
-	"aego/core/noise"
+	"go.akarpov.ru/aego/core/noise"
 	"maps"
 	"math"
 	"testing"

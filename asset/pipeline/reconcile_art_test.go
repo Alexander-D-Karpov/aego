@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"aego/art"
-	"aego/asset"
-	"aego/asset/importers/artsource"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/artsource"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/project"
 )
 
 type metaAuditWatcher struct{ notify func([]pipeline.Change) }

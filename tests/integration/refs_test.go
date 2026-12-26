@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/editor/core/assetops"
-	"aego/editor/core/context"
-	"aego/editor/core/refs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/refs"
 )
 
 func referencedPair(t *testing.T, ctx *context.Editor) (scene, dep, other ids.AssetID) {

@@ -1,9 +1,9 @@
 package cinematic
 
 import (
-	"aego/core/ids"
-	media "aego/core/mediatime"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/scene"
 )
 
 const TrackMixerID = "cinematic.trackMixer"

@@ -5,10 +5,10 @@ import (
 	"image"
 	"testing"
 
-	"aego/art"
-	"aego/modules/render2d"
-	"aego/render/texture"
-	"aego/scene"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/scene"
 )
 
 // A presentation-only selection does not republish the document or change the loader generation.

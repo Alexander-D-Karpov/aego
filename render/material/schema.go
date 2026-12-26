@@ -6,8 +6,8 @@ import (
 	"math"
 	"sync"
 
-	"aego/core/ids"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 type Schema struct {

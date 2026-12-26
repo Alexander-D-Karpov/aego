@@ -3,12 +3,12 @@ package integration
 import (
 	"testing"
 
-	"aego/contracts/debugdraw"
-	"aego/editor/core/context"
-	"aego/editor/shell"
-	"aego/engine"
-	"aego/modules/physics"
-	pheditor "aego/modules/physics/editor"
+	"go.akarpov.ru/aego/contracts/debugdraw"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/shell"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/physics"
+	pheditor "go.akarpov.ru/aego/modules/physics/editor"
 )
 
 // The physics debug channels follow the Game View overlays even in full-screen Play, where no Scene View draws; turning the overlays off hides them without touching the layer flags.

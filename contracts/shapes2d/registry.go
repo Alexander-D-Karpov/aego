@@ -3,8 +3,8 @@ package shapes2d
 import (
 	"slices"
 
-	"aego/core/ids"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 // BoundsFilter restricts geometry extraction to contours intersecting a node-local or chunk AABB.

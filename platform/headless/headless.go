@@ -4,10 +4,10 @@ import (
 	"runtime"
 	"strconv"
 
-	"aego/core/clock"
-	"aego/core/errs"
-	"aego/core/mathx"
-	"aego/platform"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform"
 )
 
 type Options struct {

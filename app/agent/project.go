@@ -5,12 +5,12 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/format/aetext"
-	"aego/project"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
 
-	"aego/asset"
-	"aego/project/refs"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/project/refs"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 func projectCommands() []*Command {

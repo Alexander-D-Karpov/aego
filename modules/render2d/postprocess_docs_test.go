@@ -5,9 +5,9 @@ import (
 	"slices"
 	"testing"
 
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func TestPostProcessDiagnosticExample(t *testing.T) {

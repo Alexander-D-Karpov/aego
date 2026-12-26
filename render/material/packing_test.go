@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"aego/render/shader"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 func TestStd140PackingZeroPaddingAndIntegerWidths(t *testing.T) {

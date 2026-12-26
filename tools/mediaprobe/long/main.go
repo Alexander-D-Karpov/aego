@@ -8,7 +8,7 @@ import (
 	"image/draw"
 	"os"
 
-	"aego/format/matroska"
+	"go.akarpov.ru/aego/format/matroska"
 )
 
 func generate(out *os.File) error {

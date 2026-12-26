@@ -3,13 +3,13 @@ package tiles
 import (
 	"testing"
 
-	lp "aego/contracts/localplay"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/scene"
+	lp "go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/scene"
 )
 
 type streamingPair struct {

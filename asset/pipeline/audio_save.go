@@ -8,9 +8,9 @@ import (
 	"path"
 	"strings"
 
-	"aego/asset"
-	"aego/asset/audiosidecar"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/audiosidecar"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 // AudioRecording resolves the original behind a rendered clip and checks the exact bytes against the saved edit.

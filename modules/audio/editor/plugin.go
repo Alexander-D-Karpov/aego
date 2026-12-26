@@ -1,21 +1,21 @@
 package editor
 
 import (
-	"aego/asset"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/services"
-	"aego/editor/core/workspace"
-	"aego/editor/ext"
-	"aego/editor/ext/inspect"
-	"aego/engine"
-	"aego/engine/i18n"
-	"aego/modules/audio"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/editor/ext/inspect"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/audio"
 )
 
 const (

@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/agentui/backend"
-	"aego/app/edit/agentbridge"
-	"aego/editor/core/command"
-	"aego/editor/core/follow"
-	"aego/editor/core/workspace"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/follow"
+	"go.akarpov.ru/aego/editor/core/workspace"
 )
 
 func replayFollow(t *testing.T) *backend.Replay {

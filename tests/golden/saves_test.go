@@ -8,13 +8,13 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/services"
-	"aego/editor/panels/saves"
-	"aego/format/aetext"
-	"aego/save"
-	"aego/ui/dnd"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/panels/saves"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/ui/dnd"
 )
 
 func TestEditorSaves(t *testing.T) {

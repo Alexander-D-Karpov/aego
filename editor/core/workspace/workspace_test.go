@@ -3,9 +3,9 @@ package workspace
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/services"
-	"aego/editor/core/state"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/state"
 )
 
 type stub string

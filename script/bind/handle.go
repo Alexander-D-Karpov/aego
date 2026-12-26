@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"reflect"
 
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 func Handle[T any](m *Module, name string, await bool, of func(uint64) T, key func(T) uint64, opts ...Option) {

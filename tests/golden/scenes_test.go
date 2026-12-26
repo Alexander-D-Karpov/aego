@@ -5,13 +5,13 @@ package golden
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/services"
-	"aego/editor/panels/scenes"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/panels/scenes"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestScenesPanelGolden(t *testing.T) {

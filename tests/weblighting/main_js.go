@@ -11,15 +11,15 @@ import (
 	"syscall/js"
 	"time"
 
-	"aego/core/log"
-	"aego/engine/res"
-	"aego/gpu"
-	"aego/gpu/webgl2"
-	"aego/render"
-	"aego/render/material"
-	"aego/render/postfx"
-	"aego/tests/lightinggolden"
-	"aego/vfs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/res"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/webgl2"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/tests/lightinggolden"
+	"go.akarpov.ru/aego/vfs"
 )
 
 type surface struct{ ctx js.Value }

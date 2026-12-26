@@ -3,8 +3,8 @@ package play
 import (
 	"testing"
 
-	"aego/core/clock"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func recorded(n int) *recording {

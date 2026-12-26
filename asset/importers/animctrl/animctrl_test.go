@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/anim"
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/modules/animation/anim"
 )
 
 func run(src string) (*pipeline.Result, error) {

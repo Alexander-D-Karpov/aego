@@ -5,13 +5,13 @@ package gl
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/render"
-	"aego/render/material"
-	"aego/render/postfx"
-	"aego/render/shader"
-	"aego/render/sprite"
-	"aego/tests/lightinggolden"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/tests/lightinggolden"
 )
 
 func TestPostProcessOutputPixels(t *testing.T) {

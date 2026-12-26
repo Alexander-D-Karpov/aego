@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/ids"
-	media "aego/core/mediatime"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
 )
 
 // Each nested window keeps its own fractional phase. Combining rates and rounding once would change boundary ticks.

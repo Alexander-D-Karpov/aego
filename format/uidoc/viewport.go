@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	"aego/core/mathx"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // Surface maps a point in window or CSS coordinates to the final backing pixels.

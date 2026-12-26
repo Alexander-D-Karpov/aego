@@ -1,11 +1,11 @@
 package editor
 
 import (
-	"aego/asset"
-	"aego/engine/i18n"
-	"aego/format/locales"
-	"aego/modules/gameui"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/modules/gameui"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type localePanel struct {

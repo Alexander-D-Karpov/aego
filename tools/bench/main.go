@@ -11,13 +11,13 @@ import (
 	"runtime/pprof"
 	"sort"
 
-	"aego/core/log"
-	"aego/demos"
-	_ "aego/demos/stress"
-	_ "aego/demos/stress-scene"
-	"aego/engine"
-	renderhost "aego/render/host"
-	"aego/tools/bench/stat"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/demos"
+	_ "go.akarpov.ru/aego/demos/stress"
+	_ "go.akarpov.ru/aego/demos/stress-scene"
+	"go.akarpov.ru/aego/engine"
+	renderhost "go.akarpov.ru/aego/render/host"
+	"go.akarpov.ru/aego/tools/bench/stat"
 )
 
 type renderDemo interface {

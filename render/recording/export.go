@@ -15,9 +15,9 @@ import (
 	"strconv"
 	"time"
 
-	"aego/audio/codec/wav"
-	"aego/format/capture"
-	"aego/vfs/osfs"
+	"go.akarpov.ru/aego/format/capture"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/vfs/osfs"
 )
 
 func StartFile(ctx context.Context, dest string, cfg capture.Config, feed AudioFeed, now time.Duration) (*Live, error) {

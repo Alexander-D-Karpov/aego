@@ -4,9 +4,9 @@ import (
 	"encoding/binary"
 	"math"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 const (

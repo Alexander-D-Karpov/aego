@@ -4,13 +4,13 @@ import (
 	"crypto/sha256"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/loader"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/gpu"
-	"aego/gpu/null"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 func preparedTexture(t *testing.T, pixel byte) []byte {

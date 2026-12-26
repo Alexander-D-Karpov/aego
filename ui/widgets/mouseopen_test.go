@@ -3,10 +3,10 @@ package widgets
 import (
 	"testing"
 
-	"aego/core/curve"
-	"aego/core/mathx"
-	"aego/platform/input"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 // clickOpen presses and releases b at a point on separate frames and reports whether popup id is open on the frame after.

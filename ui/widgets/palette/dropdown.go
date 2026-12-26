@@ -1,10 +1,10 @@
 package palette
 
 import (
-	"aego/core/mathx"
-	"aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 // ShowPopup prepares the same searchable items for a non-modal popup. The caller owns the popup and must hide the palette when the popup closes.

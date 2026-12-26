@@ -3,8 +3,8 @@ package sceneio
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestNearestPrefabRoot(t *testing.T) {

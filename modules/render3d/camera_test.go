@@ -3,8 +3,8 @@ package render3d
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/view"
 )
 
 func TestCameraViewProjection(t *testing.T) {

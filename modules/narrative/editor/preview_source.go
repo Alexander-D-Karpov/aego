@@ -3,9 +3,9 @@ package editor
 import (
 	"slices"
 
-	"aego/asset"
-	"aego/asset/loader"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 // Loader generations cover the whole project. Only changes to the playing clip invalidate its preview.

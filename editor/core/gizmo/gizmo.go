@@ -3,13 +3,13 @@ package gizmo
 import (
 	"math"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/history"
-	"aego/editor/core/history/commands"
-	"aego/render/debug"
-	"aego/render/view"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/render/debug"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
 )
 
 type Part uint8

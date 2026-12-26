@@ -3,8 +3,8 @@ package module
 import (
 	"sort"
 
-	"aego/scene"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func Audit(types *scene.Types, script *bind.Registry, mods ...Module) (*IconReport, error) {

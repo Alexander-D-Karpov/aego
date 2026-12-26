@@ -3,11 +3,11 @@ package integration
 import (
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/log"
-	"aego/editor/core/animedit"
-	"aego/editor/panels/animation"
-	"aego/project"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/animedit"
+	"go.akarpov.ru/aego/editor/panels/animation"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestAnimationPanelFrameAllocs(t *testing.T) {

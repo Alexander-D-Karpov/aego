@@ -1,8 +1,8 @@
 package widgets
 
 import (
-	"aego/core/mathx"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func Chevron(c *core.Context, r mathx.Rect, open bool, col mathx.Color) {

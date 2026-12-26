@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/engine/i18n"
-	"aego/project/remoteexample/cli"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/project/remoteexample/cli"
 )
 
 func examplesCommand(args ...string) (string, string, error) {

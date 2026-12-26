@@ -6,12 +6,12 @@ import (
 	"testing"
 	"unsafe"
 
-	"aego/asset"
-	"aego/core/curve"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/render/sprite"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/render/sprite"
 )
 
 func testConfig() ParticleSystem2D {

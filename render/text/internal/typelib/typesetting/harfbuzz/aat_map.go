@@ -3,8 +3,8 @@ package harfbuzz
 import (
 	"sort"
 
-	"aego/render/text/internal/typelib/typesetting/font"
-	ot "aego/render/text/internal/typelib/typesetting/font/opentype"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font"
+	ot "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype"
 )
 
 // ported from harfbuzz/src/hb-aat-map.cc, hb-att-map.hh Copyright © 2018  Google, Inc. Behdad Esfahbod

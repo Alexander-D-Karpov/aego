@@ -1,26 +1,26 @@
 package scripteditor
 
 import (
-	"aego/editor/core/presence"
+	"go.akarpov.ru/aego/editor/core/presence"
 	"strconv"
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/services"
-	edws "aego/editor/core/workspace"
-	"aego/engine/i18n"
-	"aego/platform/input"
-	"aego/scene"
-	"aego/scene/scriptcomp"
-	"aego/script/diag"
-	"aego/script/langsvc"
-	"aego/script/workspace"
-	"aego/ui/core"
-	"aego/ui/dock"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/services"
+	edws "go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/scriptcomp"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/langsvc"
+	"go.akarpov.ru/aego/script/workspace"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/dock"
 )
 
 const (

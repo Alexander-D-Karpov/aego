@@ -1,5 +1,5 @@
 package a
 
 import (
-	_ "aego/modules/a/editor"
+	_ "go.akarpov.ru/aego/modules/a/editor"
 )

@@ -1,19 +1,19 @@
 package sceneload
 
 import (
-	"aego/core/log"
-	"aego/demos"
-	"aego/demos/internal/app"
-	"aego/demos/internal/pipeline"
-	"aego/engine"
-	"aego/platform/input"
-	"aego/render"
-	renderhost "aego/render/host"
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/ui/core"
-	"aego/ui/scenedebug"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/demos"
+	"go.akarpov.ru/aego/demos/internal/app"
+	"go.akarpov.ru/aego/demos/internal/pipeline"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render"
+	renderhost "go.akarpov.ru/aego/render/host"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/scenedebug"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const scenePath = "res://scenes/test.aescene"

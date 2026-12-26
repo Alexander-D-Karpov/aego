@@ -1,9 +1,9 @@
 package edit
 
 import (
-	"aego/app/edit/agentbridge"
-	"aego/editor/core/agentui"
-	"aego/engine/docs"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/engine/docs"
 )
 
 // AgentConfig is how the Agent panel starts its bridge in this editor (D341, D342).

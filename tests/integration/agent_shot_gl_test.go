@@ -8,15 +8,15 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/app/agent"
-	"aego/app/agentui/backend"
-	"aego/app/edit"
-	"aego/app/edit/agentbridge"
-	"aego/app/run"
-	"aego/core/log"
-	"aego/format/matroska"
-	"aego/project"
 	"bytes"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/project"
 )
 
 // shotRun calls scene_run through the bridge, stepping the editor while it waits, and returns the images and the report.

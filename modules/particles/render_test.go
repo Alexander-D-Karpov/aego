@@ -3,17 +3,17 @@ package particles
 import (
 	"testing"
 
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/engine/res"
-	"aego/gpu/null"
-	"aego/render"
-	"aego/render/mesh"
-	"aego/render/sprite"
-	"aego/render/view"
-	"aego/scene"
-	"aego/scene/frame"
-	"aego/vfs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/res"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/mesh"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/vfs"
 )
 
 func TestParticleDrawsMergeAndSplitAtMesh(t *testing.T) {

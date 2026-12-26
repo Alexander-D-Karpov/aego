@@ -1,12 +1,12 @@
 package render2d
 
 import (
-	"aego/core/ids"
-	"aego/engine"
-	"aego/render/postfx"
-	"aego/render/view"
-	"aego/scene"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 // ObservedPostEffect reads the plan retained by this presentation runner.

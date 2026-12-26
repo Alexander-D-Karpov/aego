@@ -6,15 +6,15 @@ import (
 	"reflect"
 	"strconv"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/platform/input"
-	"aego/scene"
-	"aego/schema"
-	"aego/sdk"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/sdk"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func registerEditor(r *sdk.Registry) {

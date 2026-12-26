@@ -1,10 +1,10 @@
 package narrative
 
 import (
-	"aego/asset"
-	"aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/scene"
 )
 
 // Parameter supplies a checked graph input. The graph declares its name and type.

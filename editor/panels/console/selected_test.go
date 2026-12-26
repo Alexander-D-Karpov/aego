@@ -1,7 +1,7 @@
 package console
 
 import (
-	"aego/core/log"
+	"go.akarpov.ru/aego/core/log"
 	"strings"
 	"testing"
 )

@@ -1,9 +1,9 @@
 package sdk
 
 import (
-	"aego/contracts/scriptevents"
-	"aego/engine"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 type (

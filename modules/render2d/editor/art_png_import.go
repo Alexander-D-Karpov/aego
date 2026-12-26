@@ -6,12 +6,12 @@ import (
 	"path"
 	"strings"
 
-	"aego/art"
-	"aego/asset/pipeline"
-	"aego/editor/core/assetops"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/i18n"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 // A PNG is not an Art Document. Conversion creates a separate source and does not replace the original or reassign any SpriteRenderer or sliced frames.

@@ -1,8 +1,8 @@
 package sdk
 
 import (
-	"aego/asset"
-	"aego/modules/narrative"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/modules/narrative"
 )
 
 type (

@@ -1,7 +1,7 @@
 package di
 
 import (
-	"aego/render/text/internal/typelib/typesetting/harfbuzz"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/harfbuzz"
 )
 
 // Direction indicates the layout direction of a piece of text.

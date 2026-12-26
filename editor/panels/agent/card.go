@@ -3,12 +3,12 @@ package agent
 import (
 	"strings"
 
-	"aego/core/mathx"
-	"aego/editor/core/agentui"
-	"aego/editor/core/context"
-	"aego/engine/i18n"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 // applyStrip reports whether the block is the first of several waiting cards, which gets "Apply all" above it.

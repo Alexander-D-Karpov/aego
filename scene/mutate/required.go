@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
 )
 
 func displayName(td *schema.TypeDescriptor) string {

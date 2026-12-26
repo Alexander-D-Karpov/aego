@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/app/agent"
-	"aego/asset/pipeline"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/asset/pipeline"
 )
 
 func TestPaintReferenceAndRestrictedPaths(t *testing.T) {

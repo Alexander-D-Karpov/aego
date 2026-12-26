@@ -1,11 +1,11 @@
 package null
 
 import (
-	"aego/core/errs"
-	"aego/core/handle"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/gpu"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
 )
 
 const textureSlots = 16

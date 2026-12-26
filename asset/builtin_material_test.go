@@ -5,11 +5,11 @@ import (
 	"slices"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/gpu"
-	"aego/render/material"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 func TestBuiltinMaterialsArePreparedUserPipelineArtifacts(t *testing.T) {

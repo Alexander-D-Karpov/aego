@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"aego/platform/input"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func TestRunFromSearchUsesOptionalAction(t *testing.T) {

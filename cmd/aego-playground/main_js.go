@@ -5,7 +5,7 @@ package main
 import (
 	"syscall/js"
 
-	"aego/app/playground"
+	"go.akarpov.ru/aego/app/playground"
 )
 
 func main() {

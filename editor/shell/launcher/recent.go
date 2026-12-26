@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"aego/editor/core/document"
-	"aego/format/aetext"
-	"aego/project"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
 )
 
 const (

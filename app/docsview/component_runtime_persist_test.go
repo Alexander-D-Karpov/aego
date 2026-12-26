@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"aego/modules/savegame"
+	"go.akarpov.ru/aego/modules/savegame"
 )
 
 func TestPersistCycleEventsRequireBothCompletionsAndCleanup(t *testing.T) {

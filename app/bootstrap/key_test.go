@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"aego/project"
+	"go.akarpov.ru/aego/project"
 )
 
 func writeFile(t *testing.T, path, content string) {
@@ -29,7 +29,7 @@ func newFixture(t *testing.T) fixture {
 	t.Helper()
 	root := t.TempDir()
 	engine := filepath.Join(root, "engine")
-	writeFile(t, filepath.Join(engine, "go.mod"), "module aego\n\ngo 1.27\n")
+	writeFile(t, filepath.Join(engine, "go.mod"), "module go.akarpov.ru/aego\n\ngo 1.27\n")
 	writeFile(t, filepath.Join(engine, "app", "run", "run.go"), "package run\n")
 	writeFile(t, filepath.Join(engine, "engine", "res", "shaders", "sprite.vert"), "void main() {}\n")
 
@@ -39,7 +39,7 @@ func newFixture(t *testing.T) fixture {
 		t.Fatal(err)
 	}
 	writeFile(t, filepath.Join(gameDir, "go.mod"),
-		"module game\n\ngo 1.27\n\nrequire aego v0.0.0\n\nreplace aego => ../..\n")
+		"module game\n\ngo 1.27\n\nrequire go.akarpov.ru/aego v0.0.0\n\nreplace go.akarpov.ru/aego => ../..\n")
 	writeFile(t, filepath.Join(p.NativeDir(), "module.go"), "package native\n")
 	return fixture{engine: engine, game: p}
 }
@@ -104,7 +104,7 @@ func TestLocalReplaces(t *testing.T) {
 
 go 1.27
 
-replace aego => ../engine // local engine
+replace go.akarpov.ru/aego => "../engine source" // local engine
 
 replace (
     example.com/a v1.2.3 => ./vendor/a
@@ -117,9 +117,9 @@ replace (
 		t.Fatal(err)
 	}
 	want := map[string]bool{
-		filepath.Clean(filepath.Join(root, "../engine")):   true,
-		filepath.Clean(filepath.Join(root, "vendor", "a")): true,
-		filepath.Clean(absolute):                           true,
+		filepath.Clean(filepath.Join(root, "../engine source")): true,
+		filepath.Clean(filepath.Join(root, "vendor", "a")):      true,
+		filepath.Clean(absolute):                                true,
 	}
 	if len(got) != len(want) {
 		t.Fatalf("replaces = %v", got)

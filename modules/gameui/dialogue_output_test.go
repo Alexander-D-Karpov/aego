@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/contracts/inputactions"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/render/view"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/render/view"
 )
 
 func TestDialoguePresentationAcrossOutputs(t *testing.T) {

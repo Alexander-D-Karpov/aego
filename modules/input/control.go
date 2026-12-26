@@ -3,7 +3,7 @@ package input
 import (
 	"strings"
 
-	raw "aego/platform/input"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 type Device uint8

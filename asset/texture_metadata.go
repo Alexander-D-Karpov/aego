@@ -1,6 +1,6 @@
 package asset
 
-import "aego/core/ids"
+import "go.akarpov.ru/aego/core/ids"
 
 // ReadTextureMetadata inspects prepared texture or region bytes. It doesn't require a GPU and uses the same import semantics for games and authoring tools.
 func ReadTextureMetadata(id ids.AssetID, entry func(ids.AssetID) (*Entry, bool), read func(Artifact) ([]byte, error)) (TextureMetadata, bool) {

@@ -6,7 +6,7 @@ import (
 	"image/color"
 	"image/png"
 
-	rtex "aego/render/texture"
+	rtex "go.akarpov.ru/aego/render/texture"
 )
 
 func encodePNG(d *rtex.Data) ([]byte, error) {

@@ -5,10 +5,10 @@ import (
 	"sort"
 	"strconv"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/render/texture"
-	"aego/vfs"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/vfs"
 )
 
 type iconJSON struct {

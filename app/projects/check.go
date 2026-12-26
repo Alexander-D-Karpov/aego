@@ -10,21 +10,21 @@ import (
 	"slices"
 	"strings"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/app/bootstrap"
-	scriptimp "aego/asset/importers/script"
-	"aego/asset/pipeline"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/engine"
-	"aego/engine/problems"
-	"aego/format/aetext"
-	"aego/project"
-	"aego/script/bind"
-	"aego/script/bind/manifest"
-	"aego/script/diag"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/app/bootstrap"
+	scriptimp "go.akarpov.ru/aego/asset/importers/script"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bind/manifest"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 func EngineRoot(flagValue string) (string, error) {
@@ -53,7 +53,7 @@ func isEngineRoot(dir string) bool {
 		return false
 	}
 	for _, line := range strings.Split(string(data), "\n") {
-		if strings.TrimSpace(line) == "module aego" {
+		if strings.TrimSpace(line) == "module go.akarpov.ru/aego" {
 			return true
 		}
 	}

@@ -1,23 +1,23 @@
 package assets
 
 import (
-	favs "aego/editor/core/favorites"
-	"aego/editor/core/refs"
-	"aego/engine/i18n"
+	favs "go.akarpov.ru/aego/editor/core/favorites"
+	"go.akarpov.ru/aego/editor/core/refs"
+	"go.akarpov.ru/aego/engine/i18n"
 	"path"
 	"strconv"
 	"strings"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/data"
-	"aego/editor/core/animedit"
-	"aego/editor/core/assetops"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/preview"
-	"aego/schema"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/animedit"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/preview"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func (p *Panel) menus() {

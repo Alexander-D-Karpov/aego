@@ -1,11 +1,11 @@
 package compiler
 
 import (
-	"aego/script/abi"
-	"aego/script/ast"
-	"aego/script/bytecode"
-	"aego/script/checker"
-	"aego/script/types"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/checker"
+	"go.akarpov.ru/aego/script/types"
 )
 
 func (c *fn) dataFieldTo(e *ast.SelectorExpr, sel *checker.Selection, dst int) {

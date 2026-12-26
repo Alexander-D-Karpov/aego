@@ -3,12 +3,12 @@ package editor
 import (
 	"strconv"
 
-	"aego/core/mathx"
-	"aego/editor/core/services"
-	"aego/engine"
-	"aego/engine/i18n"
-	"aego/modules/input"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type Focus struct {

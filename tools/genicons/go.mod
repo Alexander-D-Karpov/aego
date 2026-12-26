@@ -1,4 +1,4 @@
-module genicons
+module go.akarpov.ru/aego/tools/genicons
 
 go 1.26.0
 

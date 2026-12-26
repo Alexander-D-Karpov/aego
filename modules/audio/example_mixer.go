@@ -2,7 +2,7 @@
 
 package audio
 
-import "aego/format/aetext"
+import "go.akarpov.ru/aego/format/aetext"
 
 // ExampleMixer keeps the interactive audio lab and its downloaded project on the same return routes.
 func ExampleMixer() *aetext.Node {

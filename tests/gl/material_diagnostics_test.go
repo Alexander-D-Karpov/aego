@@ -7,15 +7,15 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/gpu"
-	"aego/render"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/render/sprite"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/sprite"
 )
 
 func TestMaterialEffectiveGlobalsHaveNoUninitializedDriverDiagnostics(t *testing.T) {

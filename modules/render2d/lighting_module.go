@@ -1,10 +1,10 @@
 package render2d
 
 import (
-	"aego/engine/module"
-	"aego/render/lighting"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/scene"
 )
 
 func registerLighting(r *module.Registry) error {

@@ -5,9 +5,9 @@ package docs
 import (
 	"strings"
 
-	"aego/schema"
-	"aego/script/bind"
-	"aego/script/bind/manifest"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bind/manifest"
 )
 
 // Public value structures already exist in the binding manifest; publishing their members does not introduce a scripting type or change serialization.

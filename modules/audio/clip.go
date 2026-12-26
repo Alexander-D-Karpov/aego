@@ -6,13 +6,13 @@ import (
 	"slices"
 	"strconv"
 
-	"aego/asset"
-	"aego/audio/codec"
-	"aego/audio/codec/wav"
-	"aego/audio/mix"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/modules/audio/core/codec"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 const (

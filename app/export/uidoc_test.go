@@ -4,14 +4,14 @@ import (
 	"fmt"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/importers/scenefile"
-	uiimport "aego/asset/importers/uidoc"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/modules/gameui"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/scenefile"
+	uiimport "go.akarpov.ru/aego/asset/importers/uidoc"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/modules/gameui"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestScreenExportRequiresCurrentSourceGraph(t *testing.T) {

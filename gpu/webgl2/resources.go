@@ -7,12 +7,12 @@ import (
 	"syscall/js"
 	"unsafe"
 
-	"aego/core/errs"
-	"aego/core/handle"
-	"aego/core/log"
-	"aego/gpu"
-	"aego/gpu/internal/glstate"
-	"aego/gpu/internal/texshadow"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/internal/glstate"
+	"go.akarpov.ru/aego/gpu/internal/texshadow"
 )
 
 func bufferTarget(u gpu.BufferUsage) uint32 {

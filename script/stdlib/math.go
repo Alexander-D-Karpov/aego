@@ -3,8 +3,8 @@ package stdlib
 import (
 	"math"
 
-	"aego/core/mathx"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 type unary struct {

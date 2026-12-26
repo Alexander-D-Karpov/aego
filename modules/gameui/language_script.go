@@ -1,9 +1,9 @@
 package gameui
 
 import (
-	"aego/core/ids"
-	"aego/format/locales"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func installLanguage(m *bind.Module) {

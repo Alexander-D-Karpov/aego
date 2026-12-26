@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/project"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestDropAndCreateWith(t *testing.T) {

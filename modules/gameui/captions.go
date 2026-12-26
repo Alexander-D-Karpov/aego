@@ -7,12 +7,12 @@ import (
 	"slices"
 	"unicode/utf8"
 
-	access "aego/contracts/accessibility"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/format/locales"
-	"aego/format/uidoc"
-	"aego/render/text/shaped"
+	access "go.akarpov.ru/aego/contracts/accessibility"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/render/text/shaped"
 )
 
 // Caption.Start is a delay in seconds from submission. Zero duration requires ClearCaption.

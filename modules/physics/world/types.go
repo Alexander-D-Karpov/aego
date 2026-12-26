@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"aego/core/handle"
+	"go.akarpov.ru/aego/core/handle"
 )
 
 var (

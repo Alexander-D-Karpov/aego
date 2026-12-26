@@ -4,9 +4,9 @@ import (
 	"path"
 	"strings"
 
-	"aego/core/ids"
-	"aego/editor/core/document"
-	"aego/engine/problems"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/problems"
 )
 
 const (

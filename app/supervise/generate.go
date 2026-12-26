@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-const sdkPath = "aego/sdk"
+const sdkPath = "go.akarpov.ru/aego/sdk"
 
 type entry struct {
 	name string
@@ -115,7 +115,7 @@ func entryCalls(dir string) ([]entry, error) {
 
 func mainSource(nativePkg string, calls []entry) []byte {
 	var b strings.Builder
-	b.WriteString("package main\n\nimport (\n\t\"aego/app/edit\"\n\t\"aego/sdk\"\n\n\tnative \"")
+	b.WriteString("package main\n\nimport (\n\t\"go.akarpov.ru/aego/app/edit\"\n\t\"go.akarpov.ru/aego/sdk\"\n\n\tnative \"")
 	b.WriteString(nativePkg)
 	b.WriteString("\"\n)\n\nfunc main() {\n\tvar mods []sdk.Module\n")
 	for _, c := range calls {

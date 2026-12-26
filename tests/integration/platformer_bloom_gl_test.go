@@ -12,16 +12,16 @@ import (
 	"slices"
 	"testing"
 
-	"aego/app/run"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/modules/particles"
-	"aego/modules/render2d"
-	"aego/modules/settings"
-	"aego/project"
-	"aego/render/sprite"
-	"aego/scene"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/modules/settings"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 // Attribution uses an actual production frame and two leave-one-source-out controls. Only presentation is changed. The lantern's Light2D stays active.

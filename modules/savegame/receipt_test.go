@@ -3,7 +3,7 @@ package savegame
 import (
 	"testing"
 
-	"aego/save"
+	"go.akarpov.ru/aego/modules/savegame/save"
 )
 
 func TestWriteReceiptLifetime(t *testing.T) {

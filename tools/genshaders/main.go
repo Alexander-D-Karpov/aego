@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"aego/render/shaderx"
+	"go.akarpov.ru/aego/render/shaderx"
 )
 
 func main() {

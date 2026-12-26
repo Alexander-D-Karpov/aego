@@ -156,7 +156,7 @@ def authoring_extensions(page):
 
 def aseprite_loss_confirmation(page, dialogs):
     """Actual browser modal: a warned import must not publish before consent."""
-    source=ROOT/'art/testdata/aseprite/upstream/tags3x123reps.aseprite'
+    source=ROOT/'modules/art/document/testdata/aseprite/upstream/tags3x123reps.aseprite'
     before=request(page,{'action':'state'});pixels=hash_(page)
     dialogs['reject_confirm']=True
     count=len(dialogs['confirm_messages'])

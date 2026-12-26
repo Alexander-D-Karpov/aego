@@ -7,16 +7,16 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/asset"
-	"aego/core/curve"
-	"aego/core/ids"
-	"aego/core/mathx"
-	media "aego/core/mediatime"
-	"aego/editor/core/context"
-	"aego/editor/core/services"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/sequence"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/sequence"
 )
 
 func optionalText(b *aetext.Node, key, text string) {

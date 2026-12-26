@@ -498,7 +498,7 @@ class StoryValidation(unittest.TestCase):
                 for test in tests:
                     pkg, method = test.split(".")
                     for action in ("run","pass"):
-                        print(json.dumps(dict(Action=action,Package="aego/"+pkg,Test=method)),file=log)
+                        print(json.dumps(dict(Action=action,Package="go.akarpov.ru/aego/"+pkg,Test=method)),file=log)
         host = story_web.game_root(self.folder,"release","host")
         self.make_export(host)
         game, _ = self.web_fixture()

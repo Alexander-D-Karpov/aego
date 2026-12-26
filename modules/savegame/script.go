@@ -1,10 +1,10 @@
 package savegame
 
 import (
-	"aego/core/mathx"
-	"aego/format/aetext"
-	"aego/save"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func serviceOf(c *bind.Ctx) *Service {

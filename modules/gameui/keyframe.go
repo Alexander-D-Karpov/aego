@@ -5,11 +5,11 @@ import (
 	"slices"
 	"unsafe"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/core/rewind"
-	"aego/format/uidoc"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/scene"
 )
 
 type screenKey struct {

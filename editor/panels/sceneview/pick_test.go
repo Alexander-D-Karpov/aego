@@ -3,14 +3,14 @@ package sceneview
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/editor/core/shape"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/scene/frame"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 type Tile struct {

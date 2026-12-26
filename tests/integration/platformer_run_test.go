@@ -7,11 +7,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/core/rewind"
-	"aego/modules/gameplay"
-	"aego/modules/input"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/scene"
 )
 
 var updateRun = flag.Bool("update", false, "record tests/integration/testdata/platformer_run.aeinput again")

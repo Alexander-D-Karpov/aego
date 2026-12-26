@@ -5,13 +5,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/prefabs"
-	"aego/editor/core/templates"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/prefabs"
+	"go.akarpov.ru/aego/editor/core/templates"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func TestPrefabEditorFlow(t *testing.T) {

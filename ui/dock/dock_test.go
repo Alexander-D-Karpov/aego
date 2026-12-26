@@ -3,7 +3,7 @@ package dock
 import (
 	"testing"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func standard() *Tree {

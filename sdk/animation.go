@@ -1,6 +1,6 @@
 package sdk
 
-import "aego/modules/animation"
+import "go.akarpov.ru/aego/modules/animation"
 
 type (
 	Animation       = animation.Service

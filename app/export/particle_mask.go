@@ -1,9 +1,9 @@
 package export
 
 import (
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func (r *resolver) ParticleMask(id ids.AssetID, threshold uint8) ([]mathx.Vec2, bool) {

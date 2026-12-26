@@ -29,10 +29,14 @@ ORIGINAL_INPUTS = {
     PROJECT + '/scripts/lightingdemo/lighting.aes': FIXTURES / 'platformer-lighting.aes',
     PROJECT + '/scripts/player/player.aes': FIXTURES / 'platformer-player.aes',
 }
-# Five original HUD inputs from 812502ab. Other bytes come from the tracked copy.
+# Restore only the inputs that diverged from the pinned benchmarks.
 HUD_FIXTURE = FIXTURES / 'platformer-hud.zip'
 HUD_FILES = {'project.aego', 'scenes/main.aescene', 'assets/foundry.aeloc',
              'assets/foundry.aeui', 'scripts/player/player.aes'}
+SCOUT_FILES = {'assets/audio/enemy_die.wav', 'assets/audio/hit.wav', 'assets/audio/jump_a.wav',
+               'assets/audio/jump_b.wav', 'assets/sprites/cavern_gallery.png',
+               'assets/sprites/cavern_gallery.png.meta', 'scenes/cavern.aescene', 'native/module.go', 'go.mod'}
+SCOUT_INPUTS_SHA256 = 'b3b19e590c6ff416ae5e0c781fa97b88b4961fdd2cd51d651d42e881f3cb101f'
 HUD_INPUTS_SHA256 = '4a1183987b9b5054e8cb95b7284a17d3a47685a136c9638013d6d7c66f64b63b'
 HUD_BASELINE = ROOT / 'tools/websmoke/bench-site-hud-baseline.json'
 HUD_BASELINE_SHA256 = '617e45e45470f3e33d806156226079ecfedce30e26d24a8c8a3e991916628644'
@@ -143,8 +147,17 @@ def restore_hud_workload(project, copied):
     """Restore the pre-Scout HUD workload in a private tracked copy, even in a shallow clone."""
     inputs = dict(copied)
     with zipfile.ZipFile(HUD_FIXTURE) as z:
-        if len(z.infolist()) != len(HUD_FILES) or set(z.namelist()) != HUD_FILES:
+        expected = HUD_FILES | SCOUT_FILES
+        if len(z.infolist()) != len(expected) or set(z.namelist()) != expected:
             raise ValueError('unexpected HUD fixture entries')
+        for name in sorted(SCOUT_FILES):
+            if z.getinfo(name).file_size > 1024 * 1024:
+                raise ValueError('invalid Scout fixture input: ' + name)
+            target = project / name
+            target.write_bytes(z.read(name))
+            inputs[PROJECT + '/' + name] = digest(target, MAX_FILE_BYTES)
+        if inventory_digest(inputs) != SCOUT_INPUTS_SHA256:
+            raise ValueError('Scout project differs from the pinned inputs')
         for name in sorted(HUD_FILES):
             if z.getinfo(name).file_size > 256 * 1024 or PROJECT + '/' + name not in inputs:
                 raise ValueError('invalid HUD fixture input: ' + name)
@@ -247,11 +260,8 @@ def main():
             restore = restore_site_workload if args.site_baseline else restore_original_workload
             scene_digest = restore(project, hud)
         prepare = ['--fix-checkpoint-gap'] if args.hud or args.site_baseline else []
-        subprocess.run(['go', 'work', 'init', str(ROOT), str(project)], cwd=work, env=env, check=True)
-        env['GOWORK'] = str(work / 'go.work')
-        module = json.loads(subprocess.check_output(['go', 'list', '-m', '-json', 'aego'], cwd=project, env=env))
-        if module.get('Path') != 'aego' or not module.get('Main') or Path(module.get('Dir', '')).resolve() != ROOT:
-            raise ValueError('original workload is not using the current engine workspace')
+        from benchmark_workspace import use_engine
+        use_engine(work, project, ROOT, env)
         demo = work / 'demo'
         subprocess.run(['sh', str(ROOT / 'tools/site-demo.sh'), str(demo), *prepare, str(cli), 'export', str(project),
                         '--target', 'web', '--release', '--engine', str(ROOT)], cwd=ROOT, env=env, check=True)

@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"aego/engine/docs/democheck"
+	"go.akarpov.ru/aego/engine/docs/democheck"
 )
 
 const (

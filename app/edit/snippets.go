@@ -1,6 +1,6 @@
 package edit
 
-import "aego/app/playground"
+import "go.akarpov.ru/aego/app/playground"
 
 func snippets() func(code string) []string {
 	var pg *playground.Playground

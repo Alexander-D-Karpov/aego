@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 func TestCameraOutputSelectorUsesSharedNamesAndRetainsSearchAliases(t *testing.T) {

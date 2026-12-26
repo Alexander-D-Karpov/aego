@@ -1,8 +1,8 @@
 package audio
 
 import (
-	"aego/audio/pump"
-	"aego/platform"
+	"go.akarpov.ru/aego/modules/audio/core/pump"
+	"go.akarpov.ru/aego/platform"
 )
 
 // workerBackend exclusively owns mixer/output; failures must not replay uncertain commands through the pump.

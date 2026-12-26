@@ -128,7 +128,7 @@ def go_outcomes(file):
             name = event.get("Test", "")
             if not name:
                 continue
-            prefix = event["Package"].removeprefix("aego/") + "."
+            prefix = event["Package"].removeprefix("go.akarpov.ru/aego/") + "."
             test = prefix + name
             action = event["Action"]
             if action in ("fail", "skip"):

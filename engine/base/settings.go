@@ -1,10 +1,10 @@
 package base
 
 import (
-	"aego/core/errs"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 const Section = CoreID

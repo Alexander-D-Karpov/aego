@@ -3,9 +3,9 @@ package scene
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 type Health struct {

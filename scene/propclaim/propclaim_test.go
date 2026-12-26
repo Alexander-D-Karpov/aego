@@ -3,8 +3,8 @@ package propclaim
 import (
 	"testing"
 
-	"aego/scene"
-	"aego/scene/propref"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/propref"
 )
 
 type services map[string]any

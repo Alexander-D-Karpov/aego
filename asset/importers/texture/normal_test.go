@@ -11,15 +11,15 @@ import (
 	"slices"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/importers/atlas"
-	"aego/asset/importers/texture"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/format/aetext"
-	"aego/gpu"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/atlas"
+	"go.akarpov.ru/aego/asset/importers/texture"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/project"
 )
 
 func pngPixels(t *testing.T, w, h int, pixel func(x, y int) color.NRGBA) []byte {

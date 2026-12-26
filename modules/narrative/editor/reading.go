@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"strings"
 
-	media "aego/core/mediatime"
-	"aego/engine/i18n"
-	"aego/format/captions"
-	"aego/format/locales"
-	"aego/render/text/shaped"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/captions"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/render/text/shaped"
 )
 
 // These are editorial warnings. The active player typefaces, padding and output determine actual wrapping.

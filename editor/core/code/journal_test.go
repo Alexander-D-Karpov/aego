@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"aego/editor/core/code/highlight"
+	"go.akarpov.ru/aego/editor/core/code/highlight"
 )
 
 func TestBlockCommentState(t *testing.T) {

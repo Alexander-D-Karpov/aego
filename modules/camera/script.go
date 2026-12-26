@@ -1,10 +1,10 @@
 package camera
 
 import (
-	"aego/core/mathx"
-	"aego/scene"
-	"aego/script/abi"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 type Blend uint64

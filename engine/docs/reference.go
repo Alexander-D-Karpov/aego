@@ -3,7 +3,7 @@
 package docs
 
 import (
-	"aego/script/types"
+	"go.akarpov.ru/aego/script/types"
 	"reflect"
 	"slices"
 	"sort"
@@ -11,13 +11,13 @@ import (
 	"strings"
 	"unsafe"
 
-	"aego/core/ids"
-	"aego/engine/module"
-	"aego/engine/settings"
-	"aego/format/aetext"
-	"aego/schema"
-	"aego/script/abi"
-	"aego/script/bind/manifest"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind/manifest"
 )
 
 const (

@@ -5,10 +5,10 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/draw"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/draw"
 )
 
 type Edit struct {

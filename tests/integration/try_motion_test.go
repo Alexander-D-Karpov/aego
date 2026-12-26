@@ -12,13 +12,13 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/run"
-	"aego/contracts/physics2d"
-	"aego/engine"
-	"aego/modules/gameplay"
-	"aego/platform"
-	"aego/platform/input"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
 )
 
 // TestTryScenesNeverTrapThePlayer mashes keys in every docs try scene with a Motion 2D player and checks it never ends up inside a collider or unable to move.

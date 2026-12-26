@@ -1,12 +1,12 @@
 package gameui
 
 import (
-	"aego/contracts/inputactions"
-	"aego/contracts/scriptevents"
-	"aego/core/log"
-	"aego/render/text/shaped"
-	"aego/script/vm"
 	"fmt"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/render/text/shaped"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type stringFactory interface{ NewString(string) vm.Value }

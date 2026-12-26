@@ -7,13 +7,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/run"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/project"
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/sdk"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/sdk"
 )
 
 const roomFrameTime = 1.0 / 60

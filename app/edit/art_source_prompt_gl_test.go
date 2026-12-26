@@ -15,16 +15,16 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/artedit"
-	edcontext "aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/modules/render2d"
-	"aego/platform/sdl"
-	"aego/scene"
-	"aego/ui/draw"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	edcontext "go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/platform/sdl"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/draw"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 // Use SDL input and rendered text bounds to check both actions and every warning in the Player PNG prompt.

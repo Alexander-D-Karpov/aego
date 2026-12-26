@@ -1,10 +1,10 @@
 package camera
 
 import (
-	"aego/contracts/cinematic"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
 	"testing"
 )
 

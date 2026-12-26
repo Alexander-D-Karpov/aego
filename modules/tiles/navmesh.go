@@ -1,8 +1,8 @@
 package tiles
 
 import (
-	"aego/core/mathx"
-	"aego/navigation/mesh"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/navigation/mesh"
 )
 
 type (

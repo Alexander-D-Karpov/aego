@@ -3,8 +3,8 @@ package gameui
 import (
 	"slices"
 
-	"aego/core/ids"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/scene"
 )
 
 // UIEvent uses placement IDs, so two copies of the same included control remain distinct.

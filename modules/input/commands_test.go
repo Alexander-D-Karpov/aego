@@ -1,9 +1,9 @@
 package input
 
 import (
-	"aego/contracts/inputactions"
-	"aego/core/ids"
 	"bytes"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/ids"
 	"math"
 	"testing"
 )

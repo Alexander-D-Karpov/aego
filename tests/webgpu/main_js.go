@@ -10,11 +10,11 @@ import (
 	"syscall/js"
 	"time"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/gpu/webgl2"
-	"aego/platform"
-	"aego/platform/web"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/webgl2"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/web"
 )
 
 type surface struct{ ctx js.Value }

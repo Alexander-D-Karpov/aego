@@ -1,7 +1,7 @@
 // Package texshadow keeps texture upload data needed after a context restore.
 package texshadow
 
-import "aego/gpu"
+import "go.akarpov.ru/aego/gpu"
 
 type level struct {
 	data   []byte

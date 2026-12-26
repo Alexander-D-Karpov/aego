@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"image"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/gpu"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/gpu"
 )
 
 func contentPixels(ed *context.Editor, id ids.AssetID, mode string) (image.Image, string, error) {

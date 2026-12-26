@@ -4,17 +4,17 @@ import (
 	"strings"
 	"unsafe"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/dataedit"
-	"aego/editor/core/document"
-	"aego/editor/core/services"
-	"aego/engine/i18n"
-	"aego/platform/input"
-	"aego/schema"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/dataedit"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 // NewAssetView shares the existing schema services and document journals while giving a document tab independent scroll/gesture state from the Inspector.

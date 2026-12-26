@@ -1,6 +1,6 @@
 package assembly
 
-import "aego/engine/module"
+import "go.akarpov.ru/aego/engine/module"
 
 type hooked struct {
 	inner module.Module

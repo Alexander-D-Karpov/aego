@@ -3,14 +3,14 @@ package editor
 import (
 	"errors"
 
-	"aego/core/mathx"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/ext"
-	"aego/editor/ext/inspect"
-	"aego/engine/i18n"
-	"aego/modules/gameplay"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/editor/ext/inspect"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/scene"
 )
 
 const (

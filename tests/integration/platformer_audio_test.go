@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"aego/modules/audio"
-	"aego/platform"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/platform"
 )
 
 func TestPlatformerMusicDeviceChange(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"math/bits"
 	"slices"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 type Phase string

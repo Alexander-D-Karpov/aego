@@ -5,18 +5,19 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"fmt"
+	"go.akarpov.ru/aego/asset/tilechunks"
 	"maps"
 	"math"
 	"slices"
 
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/core/noise"
-	"aego/data"
-	"aego/modules/tiles/tiledeps"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/noise"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/modules/tiles/tiledeps"
 
-	"aego/gpu"
-	"aego/render/sprite"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/sprite"
 )
 
 const (
@@ -384,7 +385,7 @@ func DecodeLayerChunks(l *TilemapLayer, encoded string) error {
 		return nil
 	}
 	chunks := map[ChunkCoord]*Chunk{}
-	err := asset.WalkTileChunks(encoded, func(c asset.TileChunkView) {
+	err := tilechunks.Walk(encoded, func(c tilechunks.View) {
 		if c.CellCount() == 0 {
 			return
 		}

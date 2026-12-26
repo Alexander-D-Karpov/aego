@@ -1,15 +1,15 @@
 package editor
 
 import (
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/engine/module"
-	"aego/modules/physics"
-	"aego/modules/physics/components"
-	"aego/modules/physics/settings"
-	"aego/modules/physics/systems"
-	"aego/modules/physics/world"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/physics"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/modules/physics/settings"
+	"go.akarpov.ru/aego/modules/physics/systems"
+	"go.akarpov.ru/aego/modules/physics/world"
+	"go.akarpov.ru/aego/scene"
 )
 
 var (

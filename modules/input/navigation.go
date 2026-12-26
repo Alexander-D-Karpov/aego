@@ -1,9 +1,9 @@
 package input
 
 import (
-	"aego/contracts/inputactions"
-	"aego/core/mathx"
-	raw "aego/platform/input"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/mathx"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 // navigationFrame shares the active project's bindings, device assignment and consume mask.

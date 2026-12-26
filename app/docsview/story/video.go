@@ -8,8 +8,8 @@ import (
 	"image/draw"
 	"image/png"
 
-	"aego/audio/codec/wav"
-	"aego/format/matroska"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
 )
 
 const sampleRate = 48000

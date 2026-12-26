@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/script/abi"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 // Hover and go to definition follow the D93 rule: the project Health, not the engine one.

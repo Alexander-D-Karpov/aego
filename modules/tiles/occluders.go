@@ -1,10 +1,10 @@
 package tiles
 
 import (
-	"aego/contracts/shapes2d"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/shapes2d"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
 	"slices"
 )
 

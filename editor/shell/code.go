@@ -5,14 +5,14 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/asset/pipeline"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/play"
-	"aego/editor/panels/scripteditor"
-	"aego/engine/i18n"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/editor/panels/scripteditor"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func (a *App) saveMetadata(name string, before [32]byte, data []byte, current func() bool) (func(), error) {

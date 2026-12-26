@@ -3,9 +3,9 @@ package gameui
 import (
 	"fmt"
 
-	"aego/core/ids"
-	"aego/format/uidoc"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/scene"
 )
 
 func (h *Host) DialogueScreen(owner ids.NodeID, screen ids.AssetID, player int) (*uidoc.Template, error) {

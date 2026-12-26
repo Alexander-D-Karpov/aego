@@ -5,13 +5,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/ids"
-	"aego/editor/core/agentui"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/services"
-	"aego/engine/base"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/scene"
 )
 
 type quickDocs struct {

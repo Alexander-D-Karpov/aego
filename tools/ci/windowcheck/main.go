@@ -8,9 +8,9 @@ import (
 	"os"
 	"runtime"
 
-	"aego/platform"
-	"aego/platform/input"
-	"aego/platform/sdl"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/platform/sdl"
 )
 
 func main() {

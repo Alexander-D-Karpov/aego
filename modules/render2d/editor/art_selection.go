@@ -4,9 +4,9 @@ import (
 	"image"
 	"math"
 
-	"aego/art"
-	"aego/core/mathx"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 type artSelectionEdge struct{ a, b image.Point }

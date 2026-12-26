@@ -1,7 +1,7 @@
 package document
 
 import (
-	"aego/asset"
+	"go.akarpov.ru/aego/asset"
 	"testing"
 )
 

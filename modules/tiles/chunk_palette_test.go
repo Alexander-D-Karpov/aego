@@ -3,8 +3,8 @@ package tiles
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func TestChunkCompactsPaletteBeforeIndexOverflow(t *testing.T) {

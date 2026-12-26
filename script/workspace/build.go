@@ -5,9 +5,9 @@ import (
 	"sort"
 	"strings"
 
-	"aego/script/compiler"
-	"aego/script/diag"
-	"aego/script/source"
+	"go.akarpov.ru/aego/script/compiler"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/source"
 )
 
 type BuildOptions struct {

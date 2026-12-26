@@ -1,8 +1,8 @@
 package stdlib
 
 import (
-	"aego/script/bind"
-	langstd "aego/script/stdlib"
+	"go.akarpov.ru/aego/script/bind"
+	langstd "go.akarpov.ru/aego/script/stdlib"
 )
 
 const ModScene = "aego/scene"

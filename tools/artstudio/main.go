@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"aego/art"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func main() {

@@ -5,8 +5,8 @@ package webgl2
 import (
 	"syscall/js"
 
-	"aego/core/handle"
-	"aego/core/log"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/core/log"
 )
 
 func (d *Device) restore() {

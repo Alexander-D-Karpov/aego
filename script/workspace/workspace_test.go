@@ -1,17 +1,17 @@
 package workspace
 
 import (
-	scriptstdlib "aego/modules/scripting/stdlib"
+	scriptstdlib "go.akarpov.ru/aego/modules/scripting/stdlib"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
-	"aego/script/bind"
-	"aego/script/bind/manifest"
-	"aego/script/diag"
-	"aego/script/stdlib"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bind/manifest"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/stdlib"
 )
 
 const srcA = "package a\n\nfunc Add(x int, y int) int {\n\treturn x + y\n}\n"

@@ -1,8 +1,8 @@
 package sceneio
 
 import (
-	"aego/format/aetext"
-	"aego/scene/prefab"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene/prefab"
 )
 
 type OutlineField struct {

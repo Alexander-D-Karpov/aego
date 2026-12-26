@@ -1,9 +1,9 @@
 package widgets
 
 import (
-	"aego/render/text"
-	"aego/ui/core"
-	"aego/ui/textedit"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/textedit"
 	"strings"
 	"testing"
 	"unicode/utf8"

@@ -1,7 +1,7 @@
 package sdk_test
 
 // This is a project module: all Aego types in its source come from the public SDK.
-import "aego/sdk"
+import "go.akarpov.ru/aego/sdk"
 
 type outlineGrade struct{}
 

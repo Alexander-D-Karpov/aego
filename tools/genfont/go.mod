@@ -1,4 +1,4 @@
-module aego/tools/genfont
+module go.akarpov.ru/aego/tools/genfont
 
 go 1.27
 

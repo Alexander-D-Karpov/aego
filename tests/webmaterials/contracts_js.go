@@ -3,14 +3,14 @@
 package main
 
 import (
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/render/sprite"
-	"aego/render/texture"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/render/view"
 )
 
 // These assertions deliberately exercise the actual linked WebGL programs. Schema/CPU unit tests alone cannot establish driver sampler or block bindings.

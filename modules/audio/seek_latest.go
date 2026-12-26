@@ -1,8 +1,8 @@
 package audio
 
 import (
-	"aego/asset"
 	"errors"
+	"go.akarpov.ru/aego/asset"
 )
 
 // A newer ruler gesture can replace pending work, but cannot recall a mixer command already submitted.

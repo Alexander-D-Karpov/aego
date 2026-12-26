@@ -3,11 +3,11 @@ package frame
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/gpu/null"
-	"aego/render/rt"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/rt"
+	"go.akarpov.ru/aego/render/view"
 )
 
 func TestRenderScaleTarget(t *testing.T) {

@@ -3,10 +3,10 @@
 package edit
 
 import (
-	"aego/editor/core/dataedit"
-	"aego/schema"
 	"bytes"
 	"fmt"
+	"go.akarpov.ru/aego/editor/core/dataedit"
+	"go.akarpov.ru/aego/engine/schema"
 	"image"
 	"image/png"
 	"math"
@@ -16,17 +16,17 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset/audiosidecar"
-	"aego/audio/codec/wav"
-	"aego/audio/mix"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/assetops"
-	"aego/editor/core/document"
-	"aego/editor/core/workspace"
-	"aego/engine/i18n"
-	"aego/modules/audio"
-	"aego/platform/sdl"
+	"go.akarpov.ru/aego/asset/audiosidecar"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/platform/sdl"
 )
 
 // Exercise the real document factory and workspace with synthetic PCM and dummy audio.

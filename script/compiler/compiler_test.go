@@ -9,15 +9,15 @@ import (
 	"strings"
 	"testing"
 
-	"aego/script/abi"
-	"aego/script/ast"
-	"aego/script/bytecode"
-	"aego/script/checker"
-	"aego/script/diag"
-	"aego/script/parser"
-	"aego/script/source"
-	"aego/script/verify"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/checker"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/parser"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/verify"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 var update = flag.Bool("update", false, "rewrite golden disassembly")

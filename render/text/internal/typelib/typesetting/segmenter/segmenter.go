@@ -16,7 +16,7 @@ import (
 	"fmt"
 	"unicode/utf8"
 
-	ucd "aego/render/text/internal/typelib/typesetting/internal/unicodedata"
+	ucd "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/internal/unicodedata"
 )
 
 // breakAttr is a flag storing the break properties between two runes of

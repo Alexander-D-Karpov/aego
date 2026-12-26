@@ -3,11 +3,11 @@ package camera
 import (
 	"testing"
 
-	lp "aego/contracts/localplay"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/render/view"
-	"aego/scene"
+	lp "go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
 )
 
 type splitSession struct {

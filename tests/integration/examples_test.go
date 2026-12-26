@@ -1,19 +1,19 @@
 package integration
 
 import (
-	"aego/app/projects"
 	"flag"
+	"go.akarpov.ru/aego/app/projects"
 	"os"
 	"path/filepath"
 	"testing"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/engine/module"
-	"aego/project"
-	"aego/scene/sceneio"
-	"aego/script/bind"
-	"aego/sdk"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/sdk"
 )
 
 var updateExamples = flag.Bool("update-examples", false, "rewrite example project and scene files in canonical form")

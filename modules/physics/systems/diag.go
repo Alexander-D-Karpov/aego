@@ -3,10 +3,10 @@ package systems
 import (
 	"strings"
 
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/modules/physics/components"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/scene"
 )
 
 const (

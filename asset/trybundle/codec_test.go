@@ -4,9 +4,9 @@ import (
 	"crypto/sha256"
 	"testing"
 
-	"aego/anim"
-	"aego/asset"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/modules/animation/anim"
 )
 
 func TestPreparedControllerRequiresItsClipOnEncodeAndDecode(t *testing.T) {

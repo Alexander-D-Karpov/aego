@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 // Look is how the editor shows a call of a command: an icon, a title from its arguments and a summary of its result (11b5a).

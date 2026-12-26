@@ -3,8 +3,8 @@ package workspace
 import (
 	"testing"
 
-	"aego/editor/core/state"
-	"aego/ui/dock"
+	"go.akarpov.ru/aego/editor/core/state"
+	"go.akarpov.ru/aego/ui/dock"
 )
 
 type scopedStub struct {

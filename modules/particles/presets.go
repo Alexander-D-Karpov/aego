@@ -4,11 +4,11 @@ import (
 	"embed"
 	"fmt"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/scene"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 //go:embed res/presets/*.aepreset

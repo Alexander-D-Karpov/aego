@@ -1,13 +1,13 @@
 package editor
 
 import (
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/engine/i18n"
-	"aego/modules/gameplay"
-	"aego/scene"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func one[T any](ctx *context.Editor, nodes []ids.NodeID) (*T, bool) {

@@ -4,17 +4,17 @@
 package main
 
 import (
-	"aego/engine/res"
 	"bytes"
 	"flag"
 	"fmt"
+	"go.akarpov.ru/aego/engine/res"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 
-	"aego/asset"
-	"aego/render/shaderx"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/render/shaderx"
 )
 
 func main() {

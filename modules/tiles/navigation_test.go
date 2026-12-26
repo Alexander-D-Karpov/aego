@@ -5,8 +5,8 @@ import (
 	"maps"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
 )
 
 type mockMotionReceiver struct {

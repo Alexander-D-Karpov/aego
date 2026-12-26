@@ -1,18 +1,18 @@
 package main
 
 import (
-	"aego/engine/i18n"
 	"bytes"
 	"flag"
 	"fmt"
+	"go.akarpov.ru/aego/engine/i18n"
 	"os"
 
-	"aego/app/assembly/builtin"
-	"aego/app/bootstrap"
-	"aego/app/projects"
-	"aego/editor/core/iconuse"
-	"aego/engine"
-	"aego/engine/module"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/app/bootstrap"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/editor/core/iconuse"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 func iconsUsage() string {

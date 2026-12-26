@@ -10,7 +10,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / 'render/text/internal/typelib'
-PREFIX = 'aego/render/text/internal/typelib/'
+PREFIX = 'go.akarpov.ru/aego/render/text/internal/typelib/'
 MODULES = {
     'github.com/go-text/typesetting': (
         'v0.3.5', 'h1:XZPUooClHY0Vf/rFyUyuPRNEkawARaFzLMQcXLSEyPk=', 'typesetting',

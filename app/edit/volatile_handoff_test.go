@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/editor/core/document"
-	"aego/editor/core/play"
-	"aego/editor/core/session"
-	"aego/scene"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/editor/core/session"
+	"go.akarpov.ru/aego/scene"
 )
 
 // A rejected handoff must preserve current and hidden volatile history.

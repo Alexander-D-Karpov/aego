@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/ui/theme"
+	"go.akarpov.ru/aego/ui/theme"
 )
 
 func TestSaveLoad(t *testing.T) {

@@ -1,8 +1,8 @@
 package highlight
 
 import (
-	"aego/core/mathx"
-	"aego/ui/theme"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/ui/theme"
 )
 
 func Palette(t *theme.CodeTheme) [KindCount]mathx.Color {

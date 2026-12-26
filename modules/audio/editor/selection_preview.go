@@ -6,16 +6,16 @@ import (
 	"errors"
 	"fmt"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/audio/codec"
-	"aego/audio/codec/wav"
-	"aego/audio/edit"
-	"aego/audio/edit/codecsource"
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/modules/audio"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/audio/core/codec"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/modules/audio/core/edit"
+	"go.akarpov.ru/aego/modules/audio/core/edit/codecsource"
 )
 
 type activeEditPreview struct {

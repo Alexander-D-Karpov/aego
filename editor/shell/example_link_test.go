@@ -6,12 +6,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/core/log"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/engine"
-	"aego/platform"
-	"aego/project/remoteexample"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/project/remoteexample"
 )
 
 func exampleDropApp(t *testing.T, ed *context.Editor, opt Options) *App {

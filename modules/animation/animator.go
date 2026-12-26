@@ -1,14 +1,15 @@
 package animation
 
 import (
-	"aego/anim"
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/animation/anim"
+	"go.akarpov.ru/aego/modules/animation/controller"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 const (
@@ -37,7 +38,7 @@ func (r *ControllerRef) AssetKind() string            { return string(asset.ArtC
 func (r ControllerRef) IsZero() bool                  { return r.ID.IsZero() }
 
 type animatorState struct {
-	m      anim.Machine
+	m      controller.Machine
 	params [MaxParams]float64
 	ctrl   ids.AssetID
 	target int32
@@ -93,7 +94,7 @@ func (e *ctrlEntry) nParams() int {
 
 func (e *ctrlEntry) reset(a *Animator) {
 	a.st.ctrl = a.Controller.ID
-	a.st.m = anim.Machine{}
+	a.st.m = controller.Machine{}
 	a.st.cmd = 0
 	clear(a.st.params[:])
 	for i := range e.nParams() {

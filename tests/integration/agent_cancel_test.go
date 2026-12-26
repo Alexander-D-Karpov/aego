@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/agent"
-	"aego/app/agentui/backend"
-	"aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
 )
 
 type queuedAgentResult struct {

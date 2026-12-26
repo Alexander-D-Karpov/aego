@@ -3,16 +3,16 @@ package audio
 import (
 	"errors"
 
-	"aego/asset"
-	"aego/core/curve"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/data"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 const (

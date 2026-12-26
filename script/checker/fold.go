@@ -3,8 +3,8 @@ package checker
 import (
 	"math"
 
-	"aego/script/token"
-	"aego/script/types"
+	"go.akarpov.ru/aego/script/token"
+	"go.akarpov.ru/aego/script/types"
 )
 
 const (

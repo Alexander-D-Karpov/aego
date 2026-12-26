@@ -3,7 +3,7 @@ package text
 import (
 	"testing"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func TestGlyphVerticalBoundsRemainConservative(t *testing.T) {

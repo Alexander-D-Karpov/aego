@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"aego/script/bytecode"
+	"go.akarpov.ru/aego/script/bytecode"
 )
 
 type Scripts interface {

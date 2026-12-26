@@ -2,9 +2,9 @@
 package artedit
 
 import (
-	"aego/art"
-	"aego/editor/core/history"
 	"fmt"
+	"go.akarpov.ru/aego/editor/core/history"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 type historyHost struct {

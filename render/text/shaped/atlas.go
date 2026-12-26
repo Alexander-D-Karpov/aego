@@ -3,8 +3,8 @@ package shaped
 import (
 	"fmt"
 
-	"aego/gpu"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 const PageSize = 1024

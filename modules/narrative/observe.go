@@ -1,9 +1,9 @@
 package narrative
 
 import (
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/format/dialogue"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
 )
 
 // Observation contains no callbacks, mutable session references or authorization tokens.

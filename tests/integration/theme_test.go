@@ -4,11 +4,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/log"
-	"aego/editor/core/prefs"
-	"aego/project"
-	"aego/ui/theme"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/prefs"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/ui/theme"
 )
 
 // Theme: Light swaps the theme on the next frame, is saved in prefs.aetext and is what the next session starts with (D345).

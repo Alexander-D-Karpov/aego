@@ -5,7 +5,7 @@ package docs_test
 import (
 	"testing"
 
-	"aego/engine/docs"
+	"go.akarpov.ru/aego/engine/docs"
 )
 
 func TestStoryHelpSearch(t *testing.T) {

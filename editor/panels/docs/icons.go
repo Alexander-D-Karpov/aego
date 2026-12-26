@@ -3,9 +3,9 @@ package docs
 import (
 	"strings"
 
-	regdocs "aego/engine/docs"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	regdocs "go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 var kindIcons = map[regdocs.Kind]string{

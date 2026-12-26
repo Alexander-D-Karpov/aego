@@ -5,13 +5,13 @@ import (
 	"io"
 	"strings"
 
-	"aego/asset"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/runtime/bundle"
-	"aego/vfs"
-	"aego/vfs/osfs"
-	"aego/vfs/pakfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/runtime/bundle"
+	"go.akarpov.ru/aego/vfs"
+	"go.akarpov.ru/aego/vfs/osfs"
+	"go.akarpov.ru/aego/vfs/pakfs"
 )
 
 // Native readers retain one descriptor through the VFS mount lease.

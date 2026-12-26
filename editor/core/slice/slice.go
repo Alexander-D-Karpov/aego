@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/editor/core/history"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 type Rect = [4]int

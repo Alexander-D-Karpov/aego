@@ -4,11 +4,11 @@ import (
 	"crypto/sha256"
 	"slices"
 
-	"aego/contracts/shapes2d"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/format/tileset"
+	"go.akarpov.ru/aego/contracts/shapes2d"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/tileset"
 )
 
 const (

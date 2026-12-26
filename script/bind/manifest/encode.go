@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"aego/format/aetext"
-	"aego/script/abi"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/script/abi"
 )
 
 type extra struct {

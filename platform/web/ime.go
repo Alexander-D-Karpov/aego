@@ -3,9 +3,9 @@
 package web
 
 import (
-	"aego/core/mathx"
-	"aego/platform"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
 	"strconv"
 	"syscall/js"
 	"unicode/utf8"

@@ -4,14 +4,14 @@ import (
 	"math"
 	"testing"
 
-	"aego/anim"
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	media "aego/core/mediatime"
-	"aego/format/sequence"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/modules/animation/anim"
+	"go.akarpov.ru/aego/scene"
 )
 
 type filmResolver struct {

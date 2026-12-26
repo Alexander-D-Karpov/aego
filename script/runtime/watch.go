@@ -3,10 +3,10 @@ package runtime
 import (
 	"strconv"
 
-	"aego/scene"
-	"aego/script/abi"
-	"aego/script/bind"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 func lanes(v vm.Value, n int) string {

@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
 )
 
 type guardedPreviewTestImporter struct {

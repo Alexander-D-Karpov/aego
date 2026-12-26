@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"aego/editor/core/code/buffer"
-	"aego/editor/core/code/lines"
-	"aego/editor/core/code/search"
+	"go.akarpov.ru/aego/editor/core/code/buffer"
+	"go.akarpov.ru/aego/editor/core/code/lines"
+	"go.akarpov.ru/aego/editor/core/code/search"
 )
 
 func TestTable(t *testing.T) {

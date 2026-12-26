@@ -1,10 +1,10 @@
 package editor
 
 import (
-	"aego/asset"
-	"aego/asset/audiosidecar"
-	"aego/editor/core/document"
 	"bytes"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/audiosidecar"
+	"go.akarpov.ru/aego/editor/core/document"
 	"os"
 	"testing"
 )

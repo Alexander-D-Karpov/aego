@@ -3,17 +3,17 @@ package physics_test
 import (
 	"testing"
 
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/modules/physics"
-	"aego/modules/physics/components"
-	"aego/modules/physics/systems"
-	"aego/modules/physics/world"
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/physics"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/modules/physics/systems"
+	"go.akarpov.ru/aego/modules/physics/world"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 const dt = float32(1.0 / 60)

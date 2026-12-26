@@ -1,9 +1,9 @@
 package systems
 
 import (
-	"aego/contracts/persistence"
-	"aego/engine"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
 )
 
 type persist struct {

@@ -3,8 +3,8 @@ package web
 import (
 	"testing"
 
-	"aego/platform"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func TestScancodes(t *testing.T) {

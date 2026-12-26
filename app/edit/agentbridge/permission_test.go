@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"aego/editor/core/agentui"
-	"aego/editor/core/context"
-	"aego/project"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestPlaytestPermissionChoicesAndRevocation(t *testing.T) {

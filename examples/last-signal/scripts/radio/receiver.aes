@@ -288,6 +288,7 @@ script Receiver {
         outside := save.GlobalBool("inYard",false) && idle && !calling && !wide
         ui.SetFlag(view, "wide", wide || outside)
         ui.SetFlag(view, "desk", !wide && !outside)
+        ui.SetFlag(view, "incoming", initial && stage == "" && !wide && !outside)
         ui.SetFlag(view, "hasHistory", oldRows > 0 && !wide && !outside)
         ui.SetFlag(view, "coop", coop && !wide && !outside)
         ui.SetFlag(view, "wideAction", wide && (roomFailed || shot() == "play" || shot() == "failed" || shot() == "error"))

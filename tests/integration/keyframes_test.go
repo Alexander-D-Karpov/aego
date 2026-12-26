@@ -1,25 +1,25 @@
 package integration
 
 import (
-	"aego/contracts/debugdraw"
-	"aego/contracts/persistence"
-	"aego/modules/debug"
-	"aego/modules/physics"
-	"aego/save"
-	"aego/script/runtime"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/debugdraw"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/modules/debug"
+	"go.akarpov.ru/aego/modules/physics"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/script/runtime"
+	"go.akarpov.ru/aego/script/vm"
 	"os"
 	"slices"
 	"testing"
 	"time"
 
-	"aego/core/mathx"
-	"aego/editor/core/history/commands"
-	"aego/editor/core/play"
-	"aego/engine"
-	"aego/platform"
-	"aego/platform/input"
-	"aego/sdk"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/sdk"
 )
 
 func keyHold(s interface{ Input() *input.State }, k input.Scancode, down bool) {

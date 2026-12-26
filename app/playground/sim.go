@@ -1,11 +1,11 @@
 package playground
 
 import (
-	"aego/core/log"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 // sim is a windowless engine that steps the module systems of a console run, so tweens, timers and physics work there as in Play.

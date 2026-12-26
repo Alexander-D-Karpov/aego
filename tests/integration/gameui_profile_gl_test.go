@@ -10,16 +10,16 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/edit"
-	lp "aego/contracts/localplay"
-	"aego/core/log"
-	"aego/editor/core/workspace"
-	"aego/gpu"
-	"aego/modules/gameui"
-	actions "aego/modules/input"
-	raw "aego/platform/input"
-	"aego/project"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/edit"
+	lp "go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/modules/gameui"
+	actions "go.akarpov.ru/aego/modules/input"
+	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestGameUIOutputLifetimeGL(t *testing.T) {

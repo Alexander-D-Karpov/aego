@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"strings"
 
-	"aego/asset"
-	"aego/audio/mix"
-	"aego/core/ids"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 const NameScore = ID + ".MusicScore"

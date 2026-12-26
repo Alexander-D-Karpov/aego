@@ -10,10 +10,10 @@ import (
 	"image/draw"
 	"runtime"
 
-	"aego/format/capture"
-	"aego/format/matroska"
-	"aego/gpu"
-	"aego/tests/clockmovie"
+	"go.akarpov.ru/aego/format/capture"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/tests/clockmovie"
 )
 
 type movieStats struct {

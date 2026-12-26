@@ -5,7 +5,7 @@ package main
 import (
 	"unsafe"
 
-	"aego/audio/workerproto"
+	"go.akarpov.ru/aego/modules/audio/core/workerproto"
 )
 
 // The reactor is single-threaded. The JavaScript worker owns these buffers and must finish each transfer before the next call can resize WASM memory.

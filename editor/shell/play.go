@@ -1,9 +1,9 @@
 package shell
 
 import (
-	"aego/core/errs"
-	"aego/editor/core/document"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 // playPrefabHint says why Play does not run a prefab document.

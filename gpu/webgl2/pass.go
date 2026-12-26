@@ -5,11 +5,11 @@ package webgl2
 import (
 	"math"
 
-	"aego/core/handle"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/gpu/internal/glstate"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/internal/glstate"
 )
 
 type frame struct {

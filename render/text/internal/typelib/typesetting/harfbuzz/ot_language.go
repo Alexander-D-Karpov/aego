@@ -3,7 +3,7 @@ package harfbuzz
 import (
 	"strings"
 
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
 )
 
 type langTag struct {

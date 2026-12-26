@@ -3,11 +3,11 @@
 package engine
 
 import (
-	"aego/core/log"
-	"aego/gpu"
-	"aego/gpu/webgl2"
-	"aego/platform"
-	"aego/platform/web"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/webgl2"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/web"
 )
 
 func newNativePlatform() (platform.Platform, error) {

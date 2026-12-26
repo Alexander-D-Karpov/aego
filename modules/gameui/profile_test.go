@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 func TestWarmHUDWork(t *testing.T) {

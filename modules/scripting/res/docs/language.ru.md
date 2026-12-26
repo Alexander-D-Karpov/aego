@@ -713,7 +713,7 @@ title: Нативные привязки
 ```go
 package native
 
-import "aego/sdk"
+import "go.akarpov.ru/aego/sdk"
 
 type Health struct {
 	Current float32 `aego:"current"`
@@ -739,7 +739,7 @@ func registerCombat(r *sdk.Registry) {
 ```go
 package native
 
-import "aego/sdk"
+import "go.akarpov.ru/aego/sdk"
 
 type Health struct {
 	Current float32 `aego:"current"`
@@ -769,7 +769,7 @@ func registerHealth(r *sdk.Registry) {
 ```go
 package native
 
-import "aego/sdk"
+import "go.akarpov.ru/aego/sdk"
 
 // Request is a pending HTTP call; the key 0 is nil.
 type Request uint64

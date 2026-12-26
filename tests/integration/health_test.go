@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/editor/core/health"
+	"go.akarpov.ru/aego/editor/core/health"
 )
 
 func TestHealthFindsPreparedProblems(t *testing.T) {

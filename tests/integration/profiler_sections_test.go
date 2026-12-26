@@ -4,10 +4,10 @@ import (
 	"slices"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/services"
-	"aego/modules/gameplay"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func TestProfilerGameplayAndCamera(t *testing.T) {

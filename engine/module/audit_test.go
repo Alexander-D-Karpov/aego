@@ -5,8 +5,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
 )
 
 type iconComp struct {

@@ -3,10 +3,10 @@ package coroutine_test
 import (
 	"testing"
 
-	"aego/script/abi"
-	bc "aego/script/bytecode"
-	"aego/script/coroutine"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/script/abi"
+	bc "go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/coroutine"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 func coFn(name string, consts []bc.Const, code ...bc.Instr) bc.Function {

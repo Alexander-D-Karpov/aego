@@ -11,11 +11,11 @@ func TestPackagesFromList(t *testing.T) {
 		name, input string
 		want        []string
 	}{
-		{"valid", "aego/app\naego/tests/integration\naego/ui\n", []string{"aego/app", integration, "aego/ui"}},
-		{"missing integration", "aego/app\naego/ui\n", nil},
+		{"valid", "go.akarpov.ru/aego/app\ngo.akarpov.ru/aego/tests/integration\ngo.akarpov.ru/aego/ui\n", []string{"go.akarpov.ru/aego/app", integration, "go.akarpov.ru/aego/ui"}},
+		{"missing integration", "go.akarpov.ru/aego/app\ngo.akarpov.ru/aego/ui\n", nil},
 		{"integration only", integration + "\n", nil},
-		{"duplicate integration", integration + "\n" + integration + "\naego/app\n", nil},
-		{"duplicate other", "aego/app\n" + integration + "\naego/app\n", nil},
+		{"duplicate integration", integration + "\n" + integration + "\ngo.akarpov.ru/aego/app\n", nil},
+		{"duplicate other", "go.akarpov.ru/aego/app\n" + integration + "\ngo.akarpov.ru/aego/app\n", nil},
 		{"unexpected package", integration + "\nunexpected/package\n", nil},
 		{"empty", "", nil},
 	} {
@@ -38,7 +38,7 @@ func TestRunTestsCoversBothGroupsAndPropagatesFailures(t *testing.T) {
 	for _, fail := range []int{0, 1, 2, 3} {
 		t.Run(string(rune('0'+fail)), func(t *testing.T) {
 			var calls [][]string
-			err := runTests([]string{"aego/app", integration, "aego/ui"}, func(args ...string) error {
+			err := runTests([]string{"go.akarpov.ru/aego/app", integration, "go.akarpov.ru/aego/ui"}, func(args ...string) error {
 				calls = append(calls, append([]string(nil), args...))
 				if fail&(1<<(len(calls)-1)) != 0 {
 					return errors.New("failed")
@@ -46,7 +46,7 @@ func TestRunTestsCoversBothGroupsAndPropagatesFailures(t *testing.T) {
 				return nil
 			})
 			want := [][]string{
-				{"test", "-count=1", "aego/app", "aego/ui"},
+				{"test", "-count=1", "go.akarpov.ru/aego/app", "go.akarpov.ru/aego/ui"},
 				{"test", "-count=1", "-timeout=30m", integration},
 			}
 			if !reflect.DeepEqual(calls, want) {

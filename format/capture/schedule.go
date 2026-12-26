@@ -4,8 +4,8 @@ package capture
 import (
 	"errors"
 
-	media "aego/core/mediatime"
-	"aego/format/matroska"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/matroska"
 )
 
 type Config struct {

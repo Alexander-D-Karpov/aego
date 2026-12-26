@@ -7,7 +7,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"aego/engine/module"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 func TestTrySidecarsDeduplicateOnlyWithinTheSameSourceAndPath(t *testing.T) {

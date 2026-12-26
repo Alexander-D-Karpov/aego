@@ -1,9 +1,9 @@
 package runtime
 
 import (
-	"aego/contracts/scriptcall"
-	"aego/scene"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/scriptcall"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 // Method finds a plain method of a running script on the node: never a lifecycle method, an event handler or a coroutine.

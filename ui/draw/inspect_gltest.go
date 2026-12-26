@@ -5,8 +5,8 @@ package draw
 import (
 	"strings"
 
-	"aego/core/mathx"
-	"aego/render/text"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/text"
 )
 
 // TestDrawnItem identifies a rendered label or texture and its effective clip in the native GUI acceptance tests.

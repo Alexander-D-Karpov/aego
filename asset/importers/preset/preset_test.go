@@ -3,7 +3,7 @@ package preset
 import (
 	"testing"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func TestTypeFindsComponentAndScript(t *testing.T) {

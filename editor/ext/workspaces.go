@@ -3,9 +3,9 @@ package ext
 import (
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/editor/core/workspace"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/workspace"
 )
 
 const workspaceOrder = 100

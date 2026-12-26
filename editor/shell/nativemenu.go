@@ -3,8 +3,8 @@ package shell
 import (
 	"hash/fnv"
 
-	"aego/engine/i18n"
-	"aego/platform"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform"
 )
 
 const appMenuTitle = "Aego Editor"

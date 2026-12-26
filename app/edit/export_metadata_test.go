@@ -3,10 +3,10 @@ package edit
 import (
 	"testing"
 
-	gameexport "aego/app/export"
-	"aego/asset/pipeline"
-	"aego/core/log"
-	"aego/engine/problems"
+	gameexport "go.akarpov.ru/aego/app/export"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/problems"
 )
 
 func TestExportRejectsUnsavedMetadataWorkingOverlay(t *testing.T) {

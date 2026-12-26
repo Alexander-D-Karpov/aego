@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/ids"
-	"aego/render/postfx"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 func newInstance(t *testing.T, r *postfx.Registry, typ, id string) postfx.Instance {

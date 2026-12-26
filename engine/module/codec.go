@@ -4,10 +4,10 @@ import (
 	"errors"
 	"unsafe"
 
-	"aego/core/errs"
-	"aego/core/mathx"
-	"aego/format/aetext"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func codecFits(td *schema.TypeDescriptor) error {

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"io"
 
-	"aego/engine/module"
-	"aego/project"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/project"
 )
 
 func Tool(p *project.Project, args []string, stdout, stderr io.Writer, mods ...module.Module) int {

@@ -1,9 +1,9 @@
 package asset
 
 import (
-	"aego/core/ids"
-	"aego/format/locales"
 	"fmt"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/locales"
 )
 
 // LocaleSource is optional so an empty project needs no translation provider.

@@ -1,9 +1,9 @@
 package gizmo
 
 import (
-	"aego/core/errs"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
 )
 
 type Registry struct {

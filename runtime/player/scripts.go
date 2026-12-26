@@ -3,10 +3,10 @@ package player
 import (
 	"sort"
 
-	"aego/asset/loader"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/script/bytecode"
+	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/script/bytecode"
 )
 
 func Scripts(l *loader.Loader) ([]*bytecode.Module, error) {

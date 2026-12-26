@@ -1,12 +1,12 @@
 package context
 
 import (
-	"aego/editor/core/agentdiagnostics"
-	"aego/engine/i18n"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/scene"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/editor/core/agentdiagnostics"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func (e *Editor) ImportChecks() problems.Source {

@@ -1,13 +1,13 @@
 package render2d
 
 import (
-	"aego/engine"
-	"aego/engine/module"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/scene"
-	"aego/scene/frame"
 	"fmt"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 func worldMaterials(ctx *module.AttachContext) *material.Cache {

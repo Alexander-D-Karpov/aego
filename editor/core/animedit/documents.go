@@ -3,7 +3,7 @@ package animedit
 import (
 	"fmt"
 
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/document"
 )
 
 // WithDocuments blocks scene-bound Timeline/Animator writes over dirty or conflicting standalone sources and reloads clean DocumentManager views after successful writes.

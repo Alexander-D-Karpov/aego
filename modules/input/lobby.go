@@ -4,11 +4,11 @@ import (
 	"math"
 	"slices"
 
-	"aego/contracts/inputactions"
-	lp "aego/contracts/localplay"
-	"aego/core/ids"
-	"aego/core/mathx"
-	raw "aego/platform/input"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	lp "go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 type lobby struct {

@@ -5,10 +5,10 @@ import (
 	"image/color"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 func TestEmissionExportAcceptsTypedAtlasAndBlocksUnresolvedCurrentReferences(t *testing.T) {

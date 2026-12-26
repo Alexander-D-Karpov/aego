@@ -3,9 +3,9 @@ package tileset
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func TestImportTileSetPreservesTilesAndDependencies(t *testing.T) {

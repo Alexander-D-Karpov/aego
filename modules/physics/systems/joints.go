@@ -1,11 +1,11 @@
 package systems
 
 import (
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/modules/physics/components"
-	"aego/modules/physics/world"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/modules/physics/world"
+	"go.akarpov.ru/aego/scene"
 )
 
 func (m *Sim) bodyAt(h scene.NodeHandle) *bodyRec {

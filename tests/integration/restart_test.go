@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/app/run"
-	"aego/core/log"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestRestartStatePreservesTheScene(t *testing.T) {

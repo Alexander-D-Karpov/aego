@@ -4,12 +4,12 @@ import (
 	"bytes"
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/render/view"
-	"aego/scene"
-	"aego/scene/frame"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func TestExplicitEnvironmentPreviewIsLiveAndRunnerLocal(t *testing.T) {

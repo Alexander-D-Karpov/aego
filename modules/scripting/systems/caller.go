@@ -1,10 +1,10 @@
 package systems
 
 import (
-	"aego/contracts/scriptcall"
-	"aego/engine"
-	"aego/scene"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/scriptcall"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type caller struct {

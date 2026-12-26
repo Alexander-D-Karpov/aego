@@ -7,15 +7,15 @@ import (
 	"math"
 	"slices"
 
-	"aego/core/curve"
-	"aego/core/mathx"
-	media "aego/core/mediatime"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/sequence"
-	"aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/mathx"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type keyGraph struct {

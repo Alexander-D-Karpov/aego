@@ -1,13 +1,13 @@
 package mutate
 
 import (
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/format/aetext"
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func Decompose(m mathx.Mat3) scene.Transform2D {

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/agentui"
 )
 
 type queueTestHost struct {

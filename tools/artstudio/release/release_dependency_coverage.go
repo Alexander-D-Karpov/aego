@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// studioSourceCoversDir uses directory boundaries: "art-extra" must not be treated as covered by "art".
+// studioSourceCoversDir uses directory boundaries: "art-extra" must not be treated as covered by "modules/art/document".
 func studioSourceCoversDir(rel string) bool {
 	rel = filepath.ToSlash(rel)
 	if rel == "." || !fs.ValidPath(rel) || strings.Contains(rel, "\\") {
@@ -38,7 +38,7 @@ func verifyStudioDependencyCoverage(root string) error {
 	if err != nil {
 		return fmt.Errorf("cannot inspect release Go dependencies: %w", err)
 	}
-	roots := map[string]bool{"aego/tools/artstudio/wasm": false, "aego/tools/artstudio/previewwasm": false}
+	roots := map[string]bool{"go.akarpov.ru/aego/tools/artstudio/wasm": false, "go.akarpov.ru/aego/tools/artstudio/previewwasm": false}
 	for _, line := range strings.Split(strings.TrimSpace(string(list)), "\n") {
 		fields := strings.Split(line, "\t")
 		if len(fields) != 3 && len(fields) != 5 {
@@ -67,7 +67,7 @@ func verifyStudioDependencyCoverage(root string) error {
 			}
 		}
 		// Even a symlink resolving into a covered directory must not let an uncovered main-module import path evade the Git/source inventory.
-		if importPath == "aego" || strings.HasPrefix(importPath, "aego/") && !studioSourceCoversDir(strings.TrimPrefix(importPath, "aego/")) {
+		if importPath == "go.akarpov.ru/aego" || strings.HasPrefix(importPath, "go.akarpov.ru/aego/") && !studioSourceCoversDir(strings.TrimPrefix(importPath, "go.akarpov.ru/aego/")) {
 			return fmt.Errorf("release Go dependency %s is outside release source coverage", importPath)
 		}
 		if !filepath.IsAbs(dir) {
@@ -94,7 +94,7 @@ func verifyStudioDependencyCoverage(root string) error {
 			}
 			continue
 		}
-		if importPath == "aego" || strings.HasPrefix(importPath, "aego/") {
+		if importPath == "go.akarpov.ru/aego" || strings.HasPrefix(importPath, "go.akarpov.ru/aego/") {
 			return fmt.Errorf("release Go dependency %s is outside release source coverage", importPath)
 		}
 	}

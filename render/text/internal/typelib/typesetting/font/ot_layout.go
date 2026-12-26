@@ -2,7 +2,7 @@
 
 package font
 
-import "aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+import "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
 
 // shared between GSUB and GPOS
 type Layout struct {

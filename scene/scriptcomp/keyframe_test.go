@@ -3,10 +3,10 @@ package scriptcomp
 import (
 	"testing"
 
-	"aego/core/curve"
-	"aego/format/aetext"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene"
 )
 
 // An editor can change exported fields, including unknown fields retained for another module, after the timeline has already captured them.

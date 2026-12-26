@@ -3,13 +3,14 @@ package tiles
 import (
 	"encoding/json"
 	"fmt"
+	"go.akarpov.ru/aego/modules/tiles/internal/mapfile"
 	"io/fs"
 	"slices"
 	"strings"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type LDtkEntity struct {
@@ -156,23 +157,23 @@ func ImportLDtkFile(files fs.FS, name string, resolveImage func(string) ids.Asse
 	if files == nil || !fs.ValidPath(name) || !strings.HasSuffix(strings.ToLower(name), ".ldtk") {
 		return nil, fmt.Errorf("invalid LDtk project path %q", name)
 	}
-	inputs := newLevelImportReader(files)
-	raw, err := inputs.read(name)
+	inputs := mapfile.New(files, mapfile.DefaultLimit)
+	raw, err := inputs.Read(name)
 	if err != nil {
 		return nil, err
 	}
 	deps := []string{name}
 	readLevel := func(ref string) ([]byte, error) {
-		path, err := levelRelativePath(name, ref)
+		path, err := mapfile.RelativePath(name, ref)
 		if err != nil {
 			return nil, err
 		}
 		deps = append(deps, path)
-		return inputs.read(path)
+		return inputs.Read(path)
 	}
 	var imageErr error
 	result, err := ImportLDtk(raw, readLevel, func(ref string) ids.AssetID {
-		path, err := levelRelativePath(name, ref)
+		path, err := mapfile.RelativePath(name, ref)
 		if err != nil {
 			imageErr = err
 			return ids.AssetID{}

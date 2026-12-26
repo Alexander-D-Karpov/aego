@@ -4,11 +4,11 @@ import (
 	"bytes"
 	"testing"
 
-	"aego/core/ids"
-	"aego/data"
-	"aego/scene/mutate"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func TestRedoRecreatesTheSameScene(t *testing.T) {

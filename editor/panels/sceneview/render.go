@@ -1,14 +1,14 @@
 package sceneview
 
 import (
-	"aego/core/mathx"
-	"aego/editor/core/gizmo"
-	"aego/editor/core/shape"
-	"aego/engine"
-	"aego/render"
-	"aego/render/debug"
-	"aego/scene"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/debug"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func (p *Panel) render() {

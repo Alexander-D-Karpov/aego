@@ -9,13 +9,13 @@ import (
 	"testing"
 	"time"
 
-	"aego/audio/codec/wav"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/assetops"
-	"aego/editor/core/workspace"
-	"aego/engine/i18n"
-	"aego/platform/sdl"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/platform/sdl"
 )
 
 // Synthetic SDL/offscreen interaction with dummy audio, not physical acceptance.

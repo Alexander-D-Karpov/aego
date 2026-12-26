@@ -5,13 +5,13 @@ package gl
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/render"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/render/sprite"
-	"aego/render/texture"
-	"aego/tests/materialgolden"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/tests/materialgolden"
 )
 
 func TestTrimmedAtlasOriginalUVAndFlipImages(t *testing.T) {

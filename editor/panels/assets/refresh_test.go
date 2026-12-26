@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"aego/asset/pipeline"
-	"aego/project"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestDirectoryRefreshFindsExternalEmptyFolders(t *testing.T) {

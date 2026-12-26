@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/log"
-	"aego/platform"
-	"aego/platform/headless"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
 )
 
 type paceProbe struct {

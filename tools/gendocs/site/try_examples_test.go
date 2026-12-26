@@ -15,10 +15,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/format/aetext"
-	"aego/project"
-	"aego/project/remoteexample"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/project/remoteexample"
 )
 
 func sourceExampleFixture() *Export {

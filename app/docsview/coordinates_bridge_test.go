@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"aego/app/playground"
+	"go.akarpov.ru/aego/app/playground"
 )
 
 func TestTryVectorAndColorEditsUseOneHistoryStep(t *testing.T) {

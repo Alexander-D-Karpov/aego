@@ -2,10 +2,11 @@ package tiles
 
 import (
 	"encoding/binary"
+	"go.akarpov.ru/aego/asset/tilechunks"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/rewind"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/rewind"
 )
 
 const CellsPerChunk = ChunkSize * ChunkSize
@@ -161,7 +162,7 @@ func (ch *Chunk) Hash(h *rewind.Hasher) {
 	}
 }
 
-const chunkBinaryVersion = asset.TileChunkVersion
+const chunkBinaryVersion = tilechunks.Version
 
 func (ch *Chunk) EncodeBinary(dst []byte) []byte {
 	le := binary.LittleEndian

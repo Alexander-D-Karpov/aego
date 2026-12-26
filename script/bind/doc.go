@@ -74,7 +74,7 @@ func callerLoc() string {
 	frames := runtime.CallersFrames(pcs[:n])
 	for {
 		f, more := frames.Next()
-		if !strings.HasPrefix(f.Function, "aego/script/bind.") && !strings.HasPrefix(f.Function, "aego/sdk.") {
+		if !strings.HasPrefix(f.Function, "go.akarpov.ru/aego/script/bind.") && !strings.HasPrefix(f.Function, "go.akarpov.ru/aego/sdk.") {
 			return f.File + ":" + strconv.Itoa(f.Line)
 		}
 		if !more {

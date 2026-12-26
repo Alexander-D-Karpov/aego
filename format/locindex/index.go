@@ -9,8 +9,8 @@ import (
 	"strings"
 	"text/scanner"
 
-	"aego/format/locales"
-	"aego/format/uidoc"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 type Use struct {

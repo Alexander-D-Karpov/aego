@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/core/errs"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func TestRecordingOptIn(t *testing.T) {

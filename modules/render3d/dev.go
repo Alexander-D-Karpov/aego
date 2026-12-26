@@ -3,9 +3,9 @@
 package render3d
 
 import (
-	"aego/asset/importers/obj"
-	"aego/asset/pipeline"
-	"aego/engine/module"
+	"go.akarpov.ru/aego/asset/importers/obj"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 func registerDev(r *module.Registry) {

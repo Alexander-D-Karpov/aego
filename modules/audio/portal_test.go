@@ -3,10 +3,10 @@ package audio
 import (
 	"testing"
 
-	"aego/audio/mix"
-	"aego/core/ids"
-	"aego/engine"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestPortalMusicTransfersOnlyTheActiveLoop(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/sdk"
+	"go.akarpov.ru/aego/sdk"
 )
 
 func patch(t *testing.T, path string, pairs ...string) {

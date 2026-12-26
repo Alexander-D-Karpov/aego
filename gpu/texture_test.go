@@ -3,8 +3,8 @@ package gpu_test
 import (
 	"testing"
 
-	"aego/gpu"
-	"aego/gpu/null"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/null"
 )
 
 func TestTextureStorageAndSubresources(t *testing.T) {

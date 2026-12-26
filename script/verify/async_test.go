@@ -3,9 +3,9 @@ package verify_test
 import (
 	"testing"
 
-	"aego/script/abi"
-	bc "aego/script/bytecode"
-	"aego/script/verify"
+	"go.akarpov.ru/aego/script/abi"
+	bc "go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/verify"
 )
 
 func asyncModule() *bc.Module {

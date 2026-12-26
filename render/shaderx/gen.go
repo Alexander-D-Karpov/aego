@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"aego/render/shader"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 var genLoc = Loc{File: -1}

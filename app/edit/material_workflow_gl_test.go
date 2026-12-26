@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/core/log"
+	"go.akarpov.ru/aego/core/log"
 )
 
 // This GL-backed authoring workflow must fail, not falsely validate by skipping, when no graphics device is available.

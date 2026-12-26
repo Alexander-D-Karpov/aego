@@ -3,13 +3,13 @@ package tween
 import (
 	"testing"
 
-	"aego/contracts/scriptwait"
-	"aego/core/curve"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/abi"
+	"go.akarpov.ru/aego/contracts/scriptwait"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
 )
 
 const dt = float32(1) / 64

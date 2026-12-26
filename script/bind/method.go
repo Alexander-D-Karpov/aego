@@ -4,9 +4,9 @@ import (
 	"errors"
 	"reflect"
 
-	"aego/schema"
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 var errMethodModule = errors.New("component methods cannot live in a method module")

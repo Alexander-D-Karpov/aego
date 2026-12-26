@@ -75,12 +75,12 @@ class StaticcheckRunnerTest(unittest.TestCase):
         for name in ('MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'GNUMAKEFLAGS'):
             env.pop(name, None)
         result = subprocess.run(['make', '-f', str(ROOT / 'Makefile'), '-o', 'bootstrap',
-                                 'GOOS=linux', 'GOARCH=amd64', 'LINT_PKGS=aego/one aego/two', 'lint'],
+                                 'GOOS=linux', 'GOARCH=amd64', 'LINT_PKGS=go.akarpov.ru/aego/one go.akarpov.ru/aego/two', 'lint'],
                                 cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, timeout=15)
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(trace.read_text().splitlines(), [
-            'run honnef.co/go/tools/cmd/staticcheck@v0.8.2 aego/one aego/two',
+            'run honnef.co/go/tools/cmd/staticcheck@v0.8.2 go.akarpov.ru/aego/one go.akarpov.ru/aego/two',
             'run honnef.co/go/tools/cmd/staticcheck@v0.8.2 -tags aego_editor ./editor/... ./app/... ./tests/...',
         ])
 

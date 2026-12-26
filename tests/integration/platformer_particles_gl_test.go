@@ -12,11 +12,11 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/app/run"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/modules/particles"
-	"aego/project"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestPlatformerLandingDustGL(t *testing.T) {

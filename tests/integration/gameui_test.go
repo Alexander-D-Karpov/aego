@@ -3,13 +3,13 @@ package integration
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/modules/gameui"
-	actions "aego/modules/input"
-	"aego/platform"
-	"aego/platform/headless"
-	"aego/platform/input"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/gameui"
+	actions "go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestGameUIScreenAction(t *testing.T) {

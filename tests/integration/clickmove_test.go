@@ -4,16 +4,16 @@ import (
 	"bytes"
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/mathx"
-	"aego/editor/core/animedit"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/workspace"
-	animpanel "aego/editor/panels/animation"
-	"aego/platform"
-	"aego/platform/input"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/animedit"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	animpanel "go.akarpov.ru/aego/editor/panels/animation"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 // dragPlayer presses on the Player with the Move tool, moves the mouse by d and releases; it returns the Player's position before and after and the new History steps.

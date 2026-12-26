@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"aego/asset/pipeline"
+	"go.akarpov.ru/aego/asset/pipeline"
 )
 
 func TestGrid(t *testing.T) {

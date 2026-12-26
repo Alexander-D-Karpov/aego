@@ -8,17 +8,17 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/edit"
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/format/uidoc"
-	"aego/modules/gameui"
-	screen "aego/modules/gameui/editor"
-	"aego/platform/input"
-	"aego/project"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/modules/gameui"
+	screen "go.akarpov.ru/aego/modules/gameui/editor"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestGameUIStationProjects(t *testing.T) {

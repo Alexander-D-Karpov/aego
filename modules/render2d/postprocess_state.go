@@ -3,11 +3,11 @@ package render2d
 import (
 	"slices"
 
-	"aego/engine/problems"
-	"aego/render/postfx"
-	"aego/render/view"
-	"aego/scene"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 type postProcessPlan struct {

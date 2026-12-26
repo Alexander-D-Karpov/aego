@@ -1,6 +1,6 @@
 package stdlib
 
-import "aego/script/bind"
+import "go.akarpov.ru/aego/script/bind"
 
 const (
 	ModMath    = "aego/math"

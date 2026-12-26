@@ -5,8 +5,8 @@ import (
 	"sync"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 // Card handlers run on workers while the editor can replace its source list.

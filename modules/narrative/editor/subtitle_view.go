@@ -4,13 +4,13 @@ import (
 	"fmt"
 	"math"
 
-	"aego/core/mathx"
-	media "aego/core/mediatime"
-	"aego/engine/i18n"
-	"aego/format/captions"
-	"aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/captions"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func cell(row mathx.Rect, i, count int) mathx.Rect {

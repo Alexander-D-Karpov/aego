@@ -6,13 +6,13 @@ import (
 	"fmt"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/follow"
-	"aego/editor/core/presence"
-	"aego/editor/core/selection"
-	"aego/editor/core/services"
-	agentpanel "aego/editor/panels/agent"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/follow"
+	"go.akarpov.ru/aego/editor/core/presence"
+	"go.akarpov.ru/aego/editor/core/selection"
+	"go.akarpov.ru/aego/editor/core/services"
+	agentpanel "go.akarpov.ru/aego/editor/panels/agent"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 type toolbarGoldenHost struct{ *goldenHost }

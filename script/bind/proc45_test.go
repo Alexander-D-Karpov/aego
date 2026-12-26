@@ -3,11 +3,11 @@ package bind
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/scene"
-	"aego/script/abi"
-	"aego/script/bytecode"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 func putProcArg[T any](t *testing.T, r *Registry, m *vm.Machine, stack []vm.Value, offset *int, value T) {

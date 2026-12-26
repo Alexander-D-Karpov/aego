@@ -9,10 +9,10 @@ import (
 	"sort"
 	"strings"
 
-	"aego/app/proc"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/project"
+	"go.akarpov.ru/aego/app/proc"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/project"
 )
 
 const SDKVersion = "1"
@@ -31,8 +31,8 @@ const iconsTemplate = `package main
 import (
 	"os"
 
-	"aego/app/assembly/builtin"
-	"aego/sdk"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/sdk"
 	native "%s/native"
 )
 
@@ -51,9 +51,9 @@ const manifestTemplate = `package main
 import (
 	"os"
 
-	"aego/app/assembly/builtin"
-	"aego/script/bind/manifest"
-	"aego/sdk"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/script/bind/manifest"
+	"go.akarpov.ru/aego/sdk"
 	native "%s/native"
 )
 
@@ -105,7 +105,7 @@ func NeedsNative(p *project.Project) bool {
 const mainTemplate = `package main
 
 import (
-	"aego/app/run"
+	"go.akarpov.ru/aego/app/run"
 	native "%s/native"
 )
 

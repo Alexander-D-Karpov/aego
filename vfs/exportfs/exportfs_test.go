@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/core/errs"
-	"aego/vfs"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/vfs"
 )
 
 func TestOnlyListedFilesOpen(t *testing.T) {

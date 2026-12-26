@@ -1,9 +1,9 @@
 package headless
 
 import (
-	"aego/demos"
-	"aego/demos/basic"
-	"aego/engine"
+	"go.akarpov.ru/aego/demos"
+	"go.akarpov.ru/aego/demos/basic"
+	"go.akarpov.ru/aego/engine"
 )
 
 func init() {

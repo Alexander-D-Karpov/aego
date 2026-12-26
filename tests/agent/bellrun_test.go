@@ -10,12 +10,12 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/agent"
-	"aego/app/projects"
-	"aego/app/run"
-	"aego/core/log"
-	"aego/modules/input"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestAuthorBellRunFromEmpty(t *testing.T) {

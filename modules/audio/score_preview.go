@@ -6,14 +6,14 @@ import (
 	"errors"
 	"slices"
 
-	"aego/asset"
-	"aego/audio/mix"
-	"aego/core/ids"
-	"aego/data"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/scene"
 )
 
 // NewOfflinePreview gives an editor or a headless audition its own mixer without opening an audio device.

@@ -5,8 +5,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"aego/core/mathx"
-	"aego/render/text"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/text"
 )
 
 func TestAssistantWrappedIdentifiersAreSelectable(t *testing.T) {

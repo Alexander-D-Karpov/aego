@@ -1,8 +1,8 @@
 package iconuse
 
 import (
-	"aego/engine/module"
-	"aego/format/uidoc"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 const Owner = "editor"

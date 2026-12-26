@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/agent"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestDocumentToolsScopeApprovalAndStaleState(t *testing.T) {

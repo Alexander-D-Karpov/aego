@@ -8,9 +8,9 @@ import (
 	"path"
 	"strings"
 
-	"aego/app/agent/mcp"
-	"aego/core/ids"
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/app/agent/mcp"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/document"
 )
 
 // materialText reads only authored shader/material text inside the project.

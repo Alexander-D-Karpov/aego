@@ -1,8 +1,8 @@
 package bind
 
 import (
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 func Func4[A, B, C, D, R any](m *Module, name string, f func(*Ctx, A, B, C, D) R, opts ...Option) {

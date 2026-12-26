@@ -6,9 +6,9 @@ import (
 	"strings"
 	"unsafe"
 
-	"aego/core/ids"
-	"aego/core/rewind"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/scene"
 )
 
 var _ rewind.Keyframer = (*Service)(nil)

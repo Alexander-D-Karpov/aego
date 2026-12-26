@@ -2,7 +2,7 @@
 
 package scripting
 
-import "aego/engine/module"
+import "go.akarpov.ru/aego/engine/module"
 
 const reflectFallback = false
 

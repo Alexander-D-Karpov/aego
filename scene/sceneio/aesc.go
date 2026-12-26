@@ -1,6 +1,6 @@
 package sceneio
 
-import "aego/format/aetext"
+import "go.akarpov.ru/aego/format/aetext"
 
 func IsAESC(data []byte) bool { return aetext.IsAESC(data) }
 

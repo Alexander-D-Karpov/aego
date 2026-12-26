@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"aego/app/updates"
-	"aego/editor/core/prefs"
-	upd "aego/update"
+	"go.akarpov.ru/aego/app/updates"
+	"go.akarpov.ru/aego/editor/core/prefs"
+	upd "go.akarpov.ru/aego/update"
 )
 
 // cmdUpdate checks for, installs or undoes an update of this copy: aego update [status|check|apply|restore] [--channel nightly].

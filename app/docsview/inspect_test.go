@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/playground"
-	"aego/asset"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/asset"
 )
 
 func TestTryAudioDependencyRequiresPlayableArtifact(t *testing.T) {

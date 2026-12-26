@@ -3,12 +3,12 @@ package gameview
 import (
 	"strconv"
 
-	"aego/core/mathx"
-	"aego/editor/core/play"
-	"aego/engine/i18n"
-	"aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 // Scrubber is the part of the play controller the timeline bar drives.
@@ -161,6 +161,10 @@ func (b *TimelineBar) Draw(ui *core.Context, r mathx.Rect) {
 	ui.Rect(mathx.Rect{X: lo, Y: track.Y, W: max(0, xAt(tl.Usable)-lo), H: track.H}, th.AccentDim)
 	id := ui.ID("timeline")
 	hit := mathx.Rect{X: track.X - 4, Y: bar.Y, W: track.W + 8, H: bar.H}
+	hover := -1
+	if hit.Contains(ui.Mouse()) {
+		hover = sceneMarkAt(tl, ui.Mouse().X, xAt)
+	}
 	if ui.Pressed(id, hit) {
 		b.dragging, b.seekErr, b.sought, b.release = true, "", -1, false
 	}
@@ -169,10 +173,25 @@ func (b *TimelineBar) Draw(ui *core.Context, r mathx.Rect) {
 		cur = tl.Frames
 	}
 	if b.dragging {
-		b.hold(min(max(frameAt(ui.Mouse().X), tl.Floor), tl.Usable), ui.MouseDown(input.MouseLeft))
+		target := frameAt(ui.Mouse().X)
+		if hover >= 0 {
+			target = tl.Scenes[hover].Frame
+		}
+		b.hold(min(max(target, tl.Floor), tl.Usable), ui.MouseDown(input.MouseLeft))
 	}
 	if b.dragging || b.pending >= 0 {
 		cur = b.dragTo
+	}
+	for i, mark := range tl.Scenes {
+		x := xAt(mark.Frame)
+		color := th.Text
+		if mark.Frame < tl.Floor || mark.Frame > tl.Usable {
+			color = th.TextDisabled
+		} else if i == hover {
+			color = th.Accent
+		}
+		ui.Rect(mathx.Rect{X: x - 1, Y: track.Y - 3, W: 2, H: track.H + 6}, color)
+		ui.Box(mathx.Rect{X: x - 4, Y: track.Y - 6, W: 8, H: 8}, 4, color, th.PanelAlt)
 	}
 	hx := xAt(cur)
 	ui.Rect(mathx.Rect{X: hx - 2, Y: bar.Y + 3, W: 4, H: bar.H - 6}, th.Accent)
@@ -195,5 +214,22 @@ func (b *TimelineBar) Draw(ui *core.Context, r mathx.Rect) {
 	if tl.Why != "" {
 		tip += i18n.Tr("editor.gameview.history_ends_why", "\nHistory ends: {why}", i18n.Str("why", tl.Why))
 	}
+	if hover >= 0 {
+		mark := tl.Scenes[hover]
+		tip = i18n.Tr("editor.gameview.scene_transition", "{from} → {to} · frame {frame}", i18n.Str("from", mark.From), i18n.Str("to", mark.To), i18n.Str("frame", strconv.Itoa(mark.Frame)))
+	}
 	widgets.Tooltip(ui, id, tip)
+}
+
+func sceneMarkAt(tl play.Timeline, x float32, xAt func(int) float32) int {
+	best, distance := -1, float32(6)
+	for i, mark := range tl.Scenes {
+		if mark.Frame < tl.Floor || mark.Frame > tl.Usable {
+			continue
+		}
+		if dx := mathx.Abs(x - xAt(mark.Frame)); dx < distance {
+			best, distance = i, dx
+		}
+	}
+	return best
 }

@@ -4,15 +4,15 @@ import (
 	"math"
 	"strings"
 
-	"aego/contracts/debugdraw"
-	"aego/contracts/shapes2d"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/render"
-	rdebug "aego/render/debug"
-	"aego/render/text"
-	"aego/scene"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/debugdraw"
+	"go.akarpov.ru/aego/contracts/shapes2d"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/render"
+	rdebug "go.akarpov.ru/aego/render/debug"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type kind uint8

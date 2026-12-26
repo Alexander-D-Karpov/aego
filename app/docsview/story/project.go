@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/app/docsview/tryzip"
-	a "aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/format/locales"
-	"aego/format/matroska"
+	"go.akarpov.ru/aego/app/docsview/tryzip"
+	a "go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/format/matroska"
 )
 
 const (

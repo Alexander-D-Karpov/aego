@@ -10,9 +10,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"aego/audio/codec"
-	"aego/audio/codec/wav"
-	"aego/format/matroska"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/modules/audio/core/codec"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
 )
 
 const (

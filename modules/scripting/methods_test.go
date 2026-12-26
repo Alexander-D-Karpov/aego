@@ -4,12 +4,12 @@ import (
 	"strings"
 	"testing"
 
-	"aego/engine/module"
-	"aego/modules/scripting"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/bind"
-	"aego/script/stdlib"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/scripting"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/stdlib"
 )
 
 type Probe struct {

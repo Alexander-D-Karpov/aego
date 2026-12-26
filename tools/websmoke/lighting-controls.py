@@ -65,7 +65,7 @@ def main():
         shutil.copytree(engine / "examples/platformer-stable", source,
                         ignore=shutil.ignore_patterns(".git", ".cache", ".aego", "build"))
         module_file = source / "go.mod"
-        module_file.write_text(changed(module_file.read_text(), "replace aego => ../..", "replace aego => " + json.dumps(str(engine))))
+        module_file.write_text(changed(module_file.read_text(), "replace go.akarpov.ru/aego => ../..", "replace go.akarpov.ru/aego => " + json.dumps(str(engine))))
         configure(source, mode)
         export = out / "exports" / mode
         with (out / (mode + ".log")).open("w") as log:

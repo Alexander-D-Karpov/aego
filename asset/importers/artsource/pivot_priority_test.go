@@ -4,8 +4,8 @@ import (
 	"image"
 	"testing"
 
-	"aego/art"
-	"aego/asset"
+	"go.akarpov.ru/aego/asset"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func TestImportedFramePivotOverridesLaterGlobalPivot(t *testing.T) {

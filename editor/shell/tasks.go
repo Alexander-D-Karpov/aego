@@ -1,7 +1,7 @@
 package shell
 
 import (
-	"aego/editor/core/tasks"
+	"go.akarpov.ru/aego/editor/core/tasks"
 )
 
 func (a *App) taskCounts() (active, failed int) {

@@ -7,14 +7,14 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/playground"
-	"aego/core/mathx"
-	"aego/modules/gameplay"
-	"aego/modules/render2d"
-	"aego/platform"
-	"aego/platform/headless"
-	"aego/platform/input"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestMotionTryMovesRealBodyAndResets(t *testing.T) {

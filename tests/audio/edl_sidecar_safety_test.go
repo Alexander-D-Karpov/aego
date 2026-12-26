@@ -9,14 +9,14 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/audiosidecar"
-	audioimport "aego/asset/importers/audio"
-	"aego/asset/pipeline"
-	"aego/audio/codec/wav"
-	"aego/audio/edit"
-	"aego/core/log"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/audiosidecar"
+	audioimport "go.akarpov.ru/aego/asset/importers/audio"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/modules/audio/core/edit"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestUnsupportedEditedSidecarCannotPublishThroughCurrentImporter(t *testing.T) {

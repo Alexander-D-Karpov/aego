@@ -3,9 +3,9 @@ package integration
 import (
 	"testing"
 
-	"aego/engine/recorder"
-	"aego/modules/gameplay"
-	"aego/scene"
+	"go.akarpov.ru/aego/engine/recorder"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/scene"
 )
 
 func gameplayRecords(r *recorder.Recorder) map[string]int {

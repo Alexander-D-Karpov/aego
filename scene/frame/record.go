@@ -1,9 +1,9 @@
 package frame
 
 import (
-	"aego/core/ids"
-	"aego/engine/recorder"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/recorder"
+	"go.akarpov.ru/aego/scene"
 )
 
 func Record(s *scene.Scene, rec *recorder.Recorder) func() {

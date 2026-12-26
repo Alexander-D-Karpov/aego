@@ -5,8 +5,8 @@ import (
 	"time"
 	"unsafe"
 
-	"aego/core/clock"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 const DefaultHistoryLimit = 256 << 20
@@ -34,7 +34,17 @@ type controls struct {
 	pauses clock.PauseState
 }
 
+// SceneMark is the first frame at which the destination is active.
+type SceneMark struct {
+	Frame    int
+	From, To string
+}
+
 type recording struct {
+	scenes     []sceneStart
+	marks      []SceneMark
+	sceneBytes int
+
 	data     []byte
 	name     string
 	frames   []frameRec
@@ -79,6 +89,14 @@ func (h *recording) cutAt(n int, why string) {
 
 func (h *recording) truncate(n int) {
 	h.frames = h.frames[:n]
+	for len(h.marks) > 0 && h.marks[len(h.marks)-1].Frame > n {
+		i := len(h.marks) - 1
+		h.sceneBytes -= h.scenes[i+1].cost()
+		clear(h.scenes[i+1:])
+		clear(h.marks[i:])
+		h.scenes = h.scenes[:i+1]
+		h.marks = h.marks[:i]
+	}
 	keep, hitCount := 0, 0
 	if n > 0 {
 		keep = int(h.frames[n-1].input) + 1
@@ -93,7 +111,7 @@ func (h *recording) truncate(n int) {
 	if h.end > n {
 		h.end, h.why = -1, ""
 	}
-	h.bytes = len(h.data) + n*frameSize + keep*inputSize + h.hitBytes
+	h.bytes = len(h.data) + h.sceneBytes + n*frameSize + keep*inputSize + h.hitBytes
 }
 
 func (h *recording) add(dt float64, t *clock.Time, step uint8, in *input.State) bool {
@@ -136,6 +154,8 @@ func (h *recording) add(dt float64, t *clock.Time, step uint8, in *input.State) 
 }
 
 type Timeline struct {
+	Scenes []SceneMark // Read-only until Play changes.
+
 	Frames   int
 	Cursor   int
 	Usable   int

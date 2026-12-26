@@ -1,10 +1,10 @@
 package physics
 
 import (
-	"aego/contracts/debugdraw"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/modules/physics/world"
+	"go.akarpov.ru/aego/contracts/debugdraw"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/physics/world"
 )
 
 const (

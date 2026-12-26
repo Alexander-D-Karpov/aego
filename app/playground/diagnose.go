@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"aego/script/diag"
+	"go.akarpov.ru/aego/script/diag"
 )
 
 const exampleFrames = 3

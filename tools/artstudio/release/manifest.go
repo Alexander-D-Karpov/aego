@@ -16,7 +16,7 @@ import (
 	"sort"
 	"strings"
 
-	"aego/art"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 const manifestVersion = 1
@@ -50,7 +50,7 @@ type effectTemplate struct {
 	ParticlePreset string `json:"particlePreset"`
 }
 type buildManifest struct {
-	Schema              int              `json:"schema"`
+	Schema              int              `json:"engine/schema"`
 	AegoVersion         string           `json:"aegoVersion"`
 	EngineSourceVersion string           `json:"engineSourceVersion,omitempty"`
 	StudioVersion       string           `json:"studioVersion"`

@@ -3,10 +3,10 @@ package editor
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/editor/core/document"
-	"aego/format/aetext"
-	"aego/format/dialogue"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
 )
 
 func TestEmptyGraphToBothReplies(t *testing.T) {

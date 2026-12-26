@@ -3,9 +3,9 @@ package runtime
 import (
 	"slices"
 
-	"aego/scene"
-	"aego/scene/scriptcomp"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/scriptcomp"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func (r *Runtime) ParkNode(h scene.NodeHandle) bool {

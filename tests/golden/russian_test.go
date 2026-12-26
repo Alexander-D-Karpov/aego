@@ -6,13 +6,13 @@ import (
 	"image"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/services"
-	"aego/editor/panels/problems"
-	"aego/engine/i18n"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/panels/problems"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type goldenProblems []context.ScriptProblem

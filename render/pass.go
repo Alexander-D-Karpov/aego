@@ -3,14 +3,14 @@ package render
 import (
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/gpu"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/render/sprite"
-	"aego/render/texture"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/render/view"
 )
 
 type PassContext struct {

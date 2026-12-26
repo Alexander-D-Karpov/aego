@@ -3,7 +3,7 @@ package native
 import (
 	"errors"
 
-	"aego/sdk"
+	"go.akarpov.ru/aego/sdk"
 )
 
 type Settings struct {

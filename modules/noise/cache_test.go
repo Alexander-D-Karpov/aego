@@ -3,15 +3,15 @@ package noise
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	core "aego/core/noise"
-	"aego/data"
-	"aego/engine"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	core "go.akarpov.ru/aego/core/noise"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 type cacheSource struct {

@@ -3,13 +3,13 @@ package projectsettings
 import (
 	"strings"
 
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	es "aego/engine/settings"
-	"aego/engine/settings/settingsui"
-	"aego/schema"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	es "go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/engine/settings/settingsui"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const narrowRegistry = 380

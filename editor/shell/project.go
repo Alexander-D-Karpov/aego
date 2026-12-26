@@ -8,16 +8,16 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/sysopen"
-	"aego/editor/core/workspace"
-	"aego/editor/shell/launcher"
-	"aego/engine"
-	"aego/engine/i18n"
-	"aego/platform"
-	"aego/project"
-	"aego/project/remoteexample"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/sysopen"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/shell/launcher"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/project/remoteexample"
 )
 
 const (

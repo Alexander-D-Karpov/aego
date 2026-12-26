@@ -4,9 +4,9 @@ import (
 	"slices"
 	"sort"
 
-	"aego/script/ast"
-	"aego/script/source"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 func symbolsOf(snap *workspace.Snapshot, f *ast.File) []Symbol {

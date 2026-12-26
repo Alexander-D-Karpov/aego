@@ -11,14 +11,14 @@ import (
 	"runtime"
 	"strings"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/app/edit"
-	"aego/app/projects"
-	"aego/core/log"
-	"aego/editor/core/preview"
-	"aego/format/aetext"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/preview"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 const allowEnv = "AEGO_PREVIEWS_ALLOW_HARDWARE"

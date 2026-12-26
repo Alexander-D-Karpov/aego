@@ -13,11 +13,11 @@ import (
 	"os"
 	"path/filepath"
 
-	"aego/asset"
-	teximport "aego/asset/importers/texture"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/asset"
+	teximport "go.akarpov.ru/aego/asset/importers/texture"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 const output = "examples/platformer-stable/assets/surfaces"

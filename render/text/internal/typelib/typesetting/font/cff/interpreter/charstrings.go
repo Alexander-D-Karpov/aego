@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"math"
 
-	ot "aego/render/text/internal/typelib/typesetting/font/opentype"
+	ot "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype"
 )
 
 // PathBounds represents a control bounds for

@@ -4,8 +4,8 @@ import (
 	"math"
 	"unsafe"
 
-	"aego/gpu"
-	"aego/gpu/gl33/gl"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/gl33/gl"
 )
 
 // probeRGBA16F checks framebuffer completeness, values above one, blending, and float readback on this context.

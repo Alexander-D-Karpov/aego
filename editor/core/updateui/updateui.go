@@ -4,7 +4,7 @@ package updateui
 import (
 	"time"
 
-	"aego/update"
+	"go.akarpov.ru/aego/update"
 )
 
 type Phase uint8

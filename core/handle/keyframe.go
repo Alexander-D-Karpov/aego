@@ -1,6 +1,6 @@
 package handle
 
-import "aego/core/rewind"
+import "go.akarpov.ru/aego/core/rewind"
 
 func (a *Arena[T]) CopyTo(dst *Arena[T]) {
 	dst.items = append(dst.items[:0], a.items...)

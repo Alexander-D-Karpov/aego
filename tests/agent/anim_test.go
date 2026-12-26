@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/anim"
-	"aego/app/agent"
-	"aego/format/aetext"
-	"aego/schema"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/animation/anim"
 )
 
 const (

@@ -9,7 +9,7 @@ import (
 	"math/rand"
 	"testing"
 
-	"aego/editor/core/code/search"
+	"go.akarpov.ru/aego/editor/core/code/search"
 )
 
 func volatileRecoveryFixture(t *testing.T) (*Doc, []byte) {

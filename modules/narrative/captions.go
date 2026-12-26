@@ -3,11 +3,11 @@ package narrative
 import (
 	"math"
 
-	access "aego/contracts/accessibility"
-	"aego/contracts/localization"
-	"aego/core/mediatime"
-	"aego/engine"
-	"aego/format/dialogue"
+	access "go.akarpov.ru/aego/contracts/accessibility"
+	"go.akarpov.ru/aego/contracts/localization"
+	"go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/dialogue"
 )
 
 // lineTicks advances only on executed fixed ticks after the line is presented.

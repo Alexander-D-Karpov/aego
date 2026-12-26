@@ -3,8 +3,8 @@ package bind
 import (
 	"fmt"
 
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type Out[T any] struct {

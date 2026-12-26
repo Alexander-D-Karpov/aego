@@ -44,7 +44,7 @@ if [[ -n "$package_commit" ]]; then
 fi
 mkdir -p "$root/macos" "$root/dist/macos" "$root/logs"
 if [[ -n "$package_commit" ]]; then
-  go build -trimpath -ldflags "-X=aego/update.PublicKey=$update_key" -o "$root/macos/aego-editor" ./cmd/aego-editor
+  go build -trimpath -ldflags "-X=go.akarpov.ru/aego/update.PublicKey=$update_key" -o "$root/macos/aego-editor" ./cmd/aego-editor
   AEGO_CI_UPDATE_PUBLIC_KEY="$update_key" python3 -B tools/ci/release_update_key.py --check-binary "$root/macos/aego-editor"
 else
   go build -trimpath -o "$root/macos/aego-editor" ./cmd/aego-editor

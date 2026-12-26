@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"aego/script/vm"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 func TestOrderSnapshotAndDeath(t *testing.T) {

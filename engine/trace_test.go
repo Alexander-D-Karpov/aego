@@ -3,9 +3,9 @@ package engine_test
 import (
 	"testing"
 
-	"aego/core/log"
-	"aego/engine"
-	"aego/platform"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/platform"
 )
 
 type nopApp struct{}

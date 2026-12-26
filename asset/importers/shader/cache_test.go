@@ -8,13 +8,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/importers/shader"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/project"
-	rshader "aego/render/shader"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/shader"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/project"
+	rshader "go.akarpov.ru/aego/render/shader"
 )
 
 func TestCacheSaltSeesTransitiveEngineIncludes(t *testing.T) {

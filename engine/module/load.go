@@ -1,8 +1,8 @@
 package module
 
 import (
-	"aego/scene"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func Load(types *scene.Types, script *bind.Registry, mods ...Module) (*Manifest, error) {

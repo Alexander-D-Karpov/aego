@@ -1,9 +1,9 @@
 package physics
 
 import (
-	"aego/core/mathx"
-	"aego/engine/module"
-	"aego/modules/physics/components"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/physics/components"
 )
 
 func center(r mathx.Rect) mathx.Vec2 {

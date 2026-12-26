@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-// PublicKey verifies release.json; the release build sets it with -ldflags "-X aego/update.PublicKey=<base64>".
+// PublicKey verifies release.json; the release build sets it with -ldflags "-X go.akarpov.ru/aego/update.PublicKey=<base64>".
 var PublicKey = ""
 
 // Channel is a stream of releases: stable versions, or a build of every master commit.

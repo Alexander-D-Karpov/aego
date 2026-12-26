@@ -6,13 +6,13 @@ import (
 	"image"
 	"testing"
 
-	"aego/art"
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/modules/particles"
-	"aego/modules/render2d"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestFrameSpecificPivotWinsOverLaterDefault(t *testing.T) {

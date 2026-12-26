@@ -57,7 +57,7 @@ run_gate() {
     exit 0
   fi
 }
-run_gate core bash -c 'go test -race -count=1 ./art ./tools/artstudio/host ./tools/artstudio/gpupreview ./tools/artstudio/release && go vet ./art ./tools/artstudio/host ./tools/artstudio/gpupreview ./tools/artstudio/release && node --test tools/artstudio/release/tests/*.test.cjs && "$1" -B -m unittest discover -s tools/artstudio/release/tests -p test_browser_context.py && "$1" -B -m unittest discover -s tools/artstudio/release/tests -p test_release_ci.py' _ "$python"
+run_gate core bash -c 'go test -race -count=1 ./modules/art/document ./tools/artstudio/host ./tools/artstudio/gpupreview ./tools/artstudio/release && go vet ./modules/art/document ./tools/artstudio/host ./tools/artstudio/gpupreview ./tools/artstudio/release && node --test tools/artstudio/release/tests/*.test.cjs && "$1" -B -m unittest discover -s tools/artstudio/release/tests -p test_browser_context.py && "$1" -B -m unittest discover -s tools/artstudio/release/tests -p test_release_ci.py' _ "$python"
 run_gate native-build bash tools/acceptance-check.sh native
 run_gate native-user-scenario "${native_runner[@]}"
 interop_executables=()

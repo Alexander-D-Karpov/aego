@@ -3,13 +3,13 @@ package addpalette
 import (
 	"strings"
 
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/platform/input"
-	"aego/scene/mutate"
-	"aego/schema"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type suggestion struct {

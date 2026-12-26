@@ -4,13 +4,13 @@ import (
 	"sync"
 	"testing"
 
-	"aego/app"
-	"aego/core/log"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/platform"
-	"aego/platform/headless"
-	"aego/project"
+	"go.akarpov.ru/aego/app"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
+	"go.akarpov.ru/aego/project"
 )
 
 // shutdownLog records the order in which modules and the platform go down.

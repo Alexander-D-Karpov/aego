@@ -1,12 +1,12 @@
 package module
 
 import (
-	"aego/asset"
-	"aego/core/log"
-	"aego/engine"
-	"aego/engine/problems"
-	"aego/engine/settings"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/scene"
 )
 
 type Info struct {

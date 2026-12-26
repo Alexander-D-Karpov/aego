@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/editor/core/context"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 func (a *App) emptyProject() bool {

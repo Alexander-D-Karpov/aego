@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/docicons"
-	"aego/editor/core/iconuse"
-	"aego/engine/module"
+	"go.akarpov.ru/aego/app/docicons"
+	"go.akarpov.ru/aego/editor/core/iconuse"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 func TestIconsDocUpToDate(t *testing.T) {

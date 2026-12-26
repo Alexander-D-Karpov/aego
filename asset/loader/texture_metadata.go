@@ -1,9 +1,9 @@
 package loader
 
 import (
-	"aego/asset"
-	"aego/core/ids"
-	"aego/gpu"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/gpu"
 )
 
 // TextureMetadata inspects the loaded generation's prepared artifacts. It creates no GPU resources and never consults source paths or import settings.

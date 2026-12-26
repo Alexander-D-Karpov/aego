@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"math"
 
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
 )
 
 // axis records

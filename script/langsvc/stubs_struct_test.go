@@ -4,11 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/script/abi"
-	"aego/script/bind"
-	"aego/script/bind/manifest"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bind/manifest"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 type stubHit struct {

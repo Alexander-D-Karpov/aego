@@ -9,11 +9,11 @@ import (
 	"slices"
 	"testing"
 
-	"aego/art"
-	"aego/asset"
-	texImporter "aego/asset/importers/texture"
-	"aego/asset/pipeline"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	texImporter "go.akarpov.ru/aego/asset/importers/texture"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func pivotContractRegion(t *testing.T, result *pipeline.Result, root, id ids.AssetID) (*asset.RegionArtifact, []ids.AssetID) {

@@ -4,7 +4,7 @@ import (
 	"math"
 	"slices"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 // Bound the broad phase even when many agents occupy the same cell.

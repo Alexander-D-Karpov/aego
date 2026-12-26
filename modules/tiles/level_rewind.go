@@ -4,9 +4,9 @@ import (
 	"maps"
 	"slices"
 
-	"aego/core/ids"
-	"aego/core/rewind"
-	"aego/engine"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine"
 )
 
 type levelManagerSnapshot struct {

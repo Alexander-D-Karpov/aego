@@ -3,12 +3,12 @@ package shell
 import (
 	"testing"
 
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/workspace"
-	"aego/editor/panels/navigation"
-	"aego/editor/panels/remoteart"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/panels/navigation"
+	"go.akarpov.ru/aego/editor/panels/remoteart"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 func TestFeatureWindows(t *testing.T) {

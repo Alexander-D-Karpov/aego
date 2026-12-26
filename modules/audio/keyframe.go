@@ -3,8 +3,8 @@ package audio
 import (
 	"unsafe"
 
-	"aego/core/rewind"
-	"aego/core/rng"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/core/rng"
 )
 
 var _ rewind.Keyframer = (*Service)(nil)

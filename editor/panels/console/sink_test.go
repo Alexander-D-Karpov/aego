@@ -3,7 +3,7 @@ package console
 import (
 	"testing"
 
-	"aego/core/log"
+	"go.akarpov.ru/aego/core/log"
 )
 
 func TestCollapseAndRing(t *testing.T) {

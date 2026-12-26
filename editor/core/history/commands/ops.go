@@ -3,12 +3,12 @@ package commands
 import (
 	"strings"
 
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/scene"
-	"aego/scene/mutate"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func WithOnAdd(env mutate.Env, fn func(*schema.TypeDescriptor) func(*scene.Scene, scene.NodeHandle)) mutate.Env {

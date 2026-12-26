@@ -1,7 +1,7 @@
 // Package localization exposes the current world's media lookup without owning resources.
 package localization
 
-import "aego/core/ids"
+import "go.akarpov.ru/aego/core/ids"
 
 const ServiceID = "localization.media"
 const PreferenceKind = "localization.preference"

@@ -4,10 +4,10 @@ import (
 	"errors"
 	"math"
 
-	"aego/core/curve"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/core/rng"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rng"
 )
 
 type Particle struct {

@@ -4,12 +4,12 @@ import (
 	"sort"
 	"strconv"
 
-	"aego/script/ast"
-	"aego/script/checker"
-	"aego/script/resolver"
-	"aego/script/source"
-	"aego/script/types"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/checker"
+	"go.akarpov.ru/aego/script/resolver"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/types"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 func (s *Service) Hover(file source.FileID, off uint32) (Hover, bool) {

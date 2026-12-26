@@ -3,10 +3,10 @@ package runtime
 import (
 	"unsafe"
 
-	"aego/core/curve"
-	"aego/schema"
-	"aego/script/bind"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 var _ bind.CurveSource = (*Runtime)(nil)

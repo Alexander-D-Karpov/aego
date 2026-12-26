@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"time"
 
-	"aego/script/bytecode"
-	"aego/script/diag"
-	"aego/script/verify"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/verify"
 )
 
 const (

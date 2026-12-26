@@ -11,13 +11,13 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/art"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/gpu"
-	"aego/render"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/gpu"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/view"
 )
 
 // Verify the actual renderer composites the checker, gradient and two-tone marker, without requiring or updating any golden image.

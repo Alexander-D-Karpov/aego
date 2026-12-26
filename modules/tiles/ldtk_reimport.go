@@ -7,8 +7,8 @@ import (
 	"maps"
 	"slices"
 
-	"aego/asset"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type ldtkBaseline struct {

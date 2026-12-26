@@ -1,13 +1,13 @@
 package input
 
 import (
-	"aego/contracts/inputactions"
-	"aego/contracts/localplay"
-	"aego/core/clock"
-	"aego/core/log"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 const (

@@ -3,8 +3,8 @@ package integration
 import (
 	"testing"
 
-	"aego/modules/physics"
-	"aego/modules/physics/world"
+	"go.akarpov.ru/aego/modules/physics"
+	"go.akarpov.ru/aego/modules/physics/world"
 )
 
 const laserType = "sandbox.lab.Laser"

@@ -4,13 +4,13 @@ import (
 	"slices"
 	"testing"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/engine"
-	"aego/modules/animation"
-	"aego/modules/gameplay"
-	"aego/scene/frame"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/animation"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func TestFixedOrder(t *testing.T) {

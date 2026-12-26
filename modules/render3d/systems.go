@@ -1,13 +1,13 @@
 package render3d
 
 import (
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/gpu"
-	"aego/render/mesh"
-	"aego/render/view"
-	"aego/scene"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/mesh"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 type cameras struct{}

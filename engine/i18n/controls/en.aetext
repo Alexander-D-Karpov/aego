@@ -2237,6 +2237,9 @@ messages version=1 lang=en {
   msg "editor.gameview.click_to_send_input_to" {
     text="Click to send input to the game"
   }
+  msg "editor.gameview.scene_transition" {
+    text="{from} → {to} · frame {frame}"
+  }
   msg "editor.gameview.drag_to_rewind_the_game" {
     text="Drag to rewind the game; Ctrl+Left and Ctrl+Right step one frame"
   }

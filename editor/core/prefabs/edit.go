@@ -3,17 +3,17 @@ package prefabs
 import (
 	"errors"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/history/commands"
-	"aego/engine/i18n"
-	"aego/project/refactor"
-	"aego/scene"
-	"aego/scene/mutate"
-	"aego/scene/prefab"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/project/refactor"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/prefab"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 type Level = prefab.Level

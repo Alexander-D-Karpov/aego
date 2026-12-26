@@ -4,7 +4,7 @@ package grid2d
 import (
 	"math"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type Projection uint8

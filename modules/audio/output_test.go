@@ -6,9 +6,9 @@ import (
 	"slices"
 	"testing"
 
-	"aego/audio/mix"
-	"aego/core/ids"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestOutputKeepsLegacyBusAndRejectsDeletedRoute(t *testing.T) {

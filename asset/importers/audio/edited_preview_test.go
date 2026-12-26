@@ -7,8 +7,8 @@ import (
 	"math"
 	"testing"
 
-	"aego/audio/codec"
-	"aego/audio/codec/wav"
+	"go.akarpov.ru/aego/modules/audio/core/codec"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
 )
 
 type previewTestDecoder struct {

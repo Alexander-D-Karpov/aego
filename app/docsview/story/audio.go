@@ -7,15 +7,15 @@ import (
 	"fmt"
 	"math"
 
-	"aego/asset"
-	"aego/audio/codec"
-	"aego/audio/codec/wav"
-	"aego/audio/dsp"
-	"aego/audio/mix"
-	"aego/core/ids"
-	"aego/core/mathx"
-	a "aego/format/aetext"
-	"aego/modules/audio"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	a "go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/audio/core/codec"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/modules/audio/core/dsp"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 type scoreFiles struct {

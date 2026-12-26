@@ -1,9 +1,9 @@
 package narrative
 
 import (
-	"aego/asset"
-	"aego/format/aetext"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func installScript(m *bind.Module) {

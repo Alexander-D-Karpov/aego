@@ -3,13 +3,13 @@ package scenedebug
 import (
 	"strconv"
 
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/scene"
-	"aego/schema"
-	"aego/ui/core"
-	"aego/ui/layout"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/layout"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type Panel struct {

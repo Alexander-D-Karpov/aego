@@ -1,15 +1,15 @@
 package gameui
 
 import (
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/format/fontpack"
-	"aego/format/uidoc"
-	"aego/render"
-	"aego/render/text/shaped"
-	"aego/ui/draw"
 	"fmt"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/fontpack"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/text/shaped"
+	"go.akarpov.ru/aego/ui/draw"
 )
 
 type FaceUse struct {

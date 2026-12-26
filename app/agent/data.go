@@ -3,10 +3,10 @@ package agent
 import (
 	"errors"
 
-	"aego/data"
-	"aego/format/aetext"
-	"aego/project"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 func dataCommands() []*Command {

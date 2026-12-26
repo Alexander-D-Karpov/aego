@@ -1,17 +1,17 @@
 package shell
 
 import (
-	"aego/editor/core/services"
 	"errors"
+	"go.akarpov.ru/aego/editor/core/services"
 	"time"
 
-	"aego/editor/core/capture"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/panels/sceneview"
-	"aego/engine/i18n"
-	"aego/gpu"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/editor/core/capture"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/panels/sceneview"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 // View render targets are projected for direct sampling by the editor UI; their readback already follows the displayed top-to-bottom order.

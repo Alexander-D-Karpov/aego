@@ -3,18 +3,18 @@ package gameplay_test
 import (
 	"testing"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/core/rewind"
-	"aego/engine/module"
-	"aego/modules/gameplay"
-	"aego/modules/physics/components"
-	"aego/modules/physics/systems"
-	"aego/modules/physics/world"
-	"aego/scene"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/modules/physics/systems"
+	"go.akarpov.ru/aego/modules/physics/world"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 const dt = float32(1.0 / 60)

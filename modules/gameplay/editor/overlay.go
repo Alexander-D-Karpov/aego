@@ -1,11 +1,11 @@
 package editor
 
 import (
-	"aego/core/mathx"
-	"aego/editor/core/shape"
-	"aego/modules/gameplay"
-	"aego/render/debug"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/render/debug"
+	"go.akarpov.ru/aego/scene"
 )
 
 func outline(d *debug.Draw, m mathx.Mat3, r mathx.Rect, col mathx.Color) {

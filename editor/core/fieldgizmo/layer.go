@@ -1,9 +1,9 @@
 package fieldgizmo
 
 import (
-	"aego/editor/core/context"
-	"aego/scene/scriptcomp"
-	"aego/schema"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene/scriptcomp"
 )
 
 type layer struct {

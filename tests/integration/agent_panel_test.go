@@ -6,14 +6,14 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/agentui/backend"
-	"aego/app/edit"
-	"aego/core/log"
-	"aego/editor/core/agentui"
-	"aego/editor/core/tasks"
-	"aego/editor/core/workspace"
-	agentpanel "aego/editor/panels/agent"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/tasks"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	agentpanel "go.akarpov.ru/aego/editor/panels/agent"
+	"go.akarpov.ru/aego/project"
 )
 
 func agentSession(t *testing.T, b backend.Backend) (*edit.Session, string) {

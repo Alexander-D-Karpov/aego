@@ -1,6 +1,6 @@
 package platform
 
-import "aego/core/errs"
+import "go.akarpov.ru/aego/core/errs"
 
 type VSyncMode uint8
 

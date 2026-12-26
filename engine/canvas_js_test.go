@@ -6,7 +6,7 @@ import (
 	"syscall/js"
 	"testing"
 
-	"aego/gpu"
+	"go.akarpov.ru/aego/gpu"
 )
 
 func TestCanvasSurfaceRevision(t *testing.T) {

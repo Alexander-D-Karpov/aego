@@ -3,11 +3,11 @@ package scripting
 import (
 	"errors"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/engine/module"
-	"aego/script/abi"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func bindEvents(r *module.Registry) error {

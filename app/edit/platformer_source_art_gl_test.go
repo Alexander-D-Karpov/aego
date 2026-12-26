@@ -14,16 +14,16 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/artedit"
-	"aego/editor/core/command"
-	"aego/editor/core/workspace"
-	"aego/modules/render2d"
-	"aego/platform/input"
-	"aego/platform/sdl"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/platform/sdl"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestPlatformerEditSourceArtNative(t *testing.T) {

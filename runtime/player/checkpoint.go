@@ -3,11 +3,11 @@ package player
 import (
 	"fmt"
 
-	"aego/contracts/signals"
-	"aego/core/ids"
-	"aego/engine"
-	"aego/script/bind"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/signals"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 // CheckpointObservation retains the last actual Reached signal for one stable node.

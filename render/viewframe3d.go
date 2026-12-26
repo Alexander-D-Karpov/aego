@@ -1,10 +1,10 @@
 package render
 
 import (
-	"aego/core/mathx"
-	"aego/render/mesh"
-	"aego/render/shader"
-	"aego/render/sprite"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/mesh"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/sprite"
 )
 
 func (f *ViewFrame) Mesh(d mesh.Draw) {

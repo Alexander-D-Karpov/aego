@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/log"
-	"aego/format/aetext"
-	"aego/project"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
 )
 
 func recoveryTestPipeline(t *testing.T, p *project.Project) *Pipeline {

@@ -10,13 +10,13 @@ import (
 	"runtime"
 	"strings"
 
-	"aego/app/export/icon"
-	"aego/app/export/webaudio"
-	"aego/app/export/winres"
-	"aego/app/proc"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/runtime/bundle"
+	"go.akarpov.ru/aego/app/export/icon"
+	"go.akarpov.ru/aego/app/export/webaudio"
+	"go.akarpov.ru/aego/app/export/winres"
+	"go.akarpov.ru/aego/app/proc"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/runtime/bundle"
 )
 
 const runtimeTag = "aego_runtime"
@@ -24,7 +24,7 @@ const runtimeTag = "aego_runtime"
 const nativeMain = `package main
 
 import (
-	"aego/runtime/player"
+	"go.akarpov.ru/aego/runtime/player"
 	native "%s/native"
 )
 
@@ -35,7 +35,7 @@ func main() {
 
 const plainMain = `package main
 
-import "aego/runtime/player"
+import "go.akarpov.ru/aego/runtime/player"
 
 func main() {
 	player.Main()

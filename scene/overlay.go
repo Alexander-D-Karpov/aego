@@ -3,8 +3,8 @@ package scene
 import (
 	"unsafe"
 
-	"aego/core/errs"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 type Overlay interface {

@@ -1,9 +1,9 @@
 package gameplay
 
 import (
-	"aego/core/mathx"
-	"aego/core/rewind"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/scene"
 )
 
 var _ rewind.Keyframer = (*Service)(nil)

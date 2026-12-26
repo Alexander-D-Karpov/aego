@@ -3,11 +3,11 @@ package tiles
 import (
 	"math"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/navigation/grid"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/navigation/grid"
+	"go.akarpov.ru/aego/scene"
 )
 
 // PlacedTileNavigation queries a tile grid using world-space points and clearance.

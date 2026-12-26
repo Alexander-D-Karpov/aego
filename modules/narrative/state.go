@@ -7,14 +7,14 @@ import (
 	"math"
 	"unsafe"
 
-	"aego/contracts/persistence"
-	"aego/core/ids"
-	"aego/core/rewind"
-	"aego/engine"
-	"aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/save"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/scene"
 )
 
 type saveSection struct{}

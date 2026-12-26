@@ -12,9 +12,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/asset"
-	"aego/engine/res"
-	"aego/render/shaderx"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/engine/res"
+	"go.akarpov.ru/aego/render/shaderx"
 )
 
 func main() {

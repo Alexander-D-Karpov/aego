@@ -6,7 +6,7 @@ import (
 	"image/png"
 	"path/filepath"
 
-	"aego/art"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 type lesson struct{ ID, EN, RU, ENText, RUText, ENAction, RUAction, Check string }

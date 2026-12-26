@@ -5,14 +5,14 @@ import (
 	"crypto/sha256"
 	"image"
 
-	"aego/art"
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/gpu"
-	"aego/render/texture"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/gpu"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type artToolSampleKey struct {

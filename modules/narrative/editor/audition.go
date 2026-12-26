@@ -7,17 +7,17 @@ import (
 	"math"
 	"slices"
 
-	"aego/asset"
-	"aego/contracts/voiceover"
-	"aego/core/ids"
-	"aego/core/mathx"
-	media "aego/core/mediatime"
-	editorctx "aego/editor/core/context"
-	"aego/engine"
-	"aego/engine/i18n"
-	"aego/format/dialogue"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/voiceover"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	media "go.akarpov.ru/aego/core/mediatime"
+	editorctx "go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type auditionMixer interface {

@@ -1,8 +1,8 @@
 package inputactions
 
 import (
-	"aego/core/mathx"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 type TextEditor interface {

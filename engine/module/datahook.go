@@ -4,9 +4,9 @@ import (
 	"errors"
 	"reflect"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 type DataHook struct {

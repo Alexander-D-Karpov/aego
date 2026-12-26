@@ -1,10 +1,10 @@
 package input
 
 import (
-	"aego/contracts/localplay"
-	"aego/engine/settings"
-	"aego/scene"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func (s *Service) RemapP(p int, action string, slot int, binding, policy string) error {

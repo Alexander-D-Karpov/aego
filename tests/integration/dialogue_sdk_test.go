@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	relay "aego/examples/story-relay"
-	"aego/format/dialogue"
-	"aego/sdk"
+	relay "go.akarpov.ru/aego/examples/story-relay"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/sdk"
 )
 
 func TestDialogueProjectSDK(t *testing.T) {

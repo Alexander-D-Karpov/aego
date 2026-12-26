@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"aego/project"
-	"aego/project/remoteexample"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/project/remoteexample"
 )
 
 func remoteFixture(t *testing.T) (launcherRemote, string, string, string) {

@@ -3,11 +3,11 @@ package integration
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/modules/animation"
-	"aego/modules/gameplay"
-	"aego/platform/input"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/animation"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
 )
 
 const (

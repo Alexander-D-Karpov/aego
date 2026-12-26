@@ -5,13 +5,13 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/engine/i18n"
-	"aego/modules/input"
-	raw "aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/input"
+	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 var (

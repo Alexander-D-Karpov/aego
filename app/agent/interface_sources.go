@@ -9,8 +9,8 @@ import (
 	"path"
 	"strings"
 
-	"aego/core/ids"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 // InterfaceHost provides snapshots of open screens, language tables and narrative documents on the editor thread.

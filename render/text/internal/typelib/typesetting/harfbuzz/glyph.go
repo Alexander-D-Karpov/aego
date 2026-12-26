@@ -3,8 +3,8 @@ package harfbuzz
 import (
 	"fmt"
 
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
-	ucd "aego/render/text/internal/typelib/typesetting/internal/unicodedata"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	ucd "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/internal/unicodedata"
 )
 
 // Position stores a position, scaled according to the `Font`

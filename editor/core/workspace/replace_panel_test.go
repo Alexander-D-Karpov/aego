@@ -3,8 +3,8 @@ package workspace
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/services"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/services"
 )
 
 type replacementPanel struct {

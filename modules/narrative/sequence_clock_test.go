@@ -4,11 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/clock"
-	"aego/core/ids"
-	media "aego/core/mediatime"
-	"aego/engine"
-	"aego/format/sequence"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/sequence"
 )
 
 const stoppedMovie = `sequence version=1 {

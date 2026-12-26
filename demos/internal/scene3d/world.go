@@ -1,18 +1,18 @@
 package scene3d
 
 import (
-	"aego/asset/loader"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/demos/internal/pipeline"
-	"aego/engine"
-	"aego/modules/render2d"
-	"aego/modules/render3d"
-	"aego/platform/input"
-	"aego/render"
-	"aego/render/texture"
-	"aego/scene"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/demos/internal/pipeline"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/modules/render3d"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 var WhiteSprite = ids.AssetID{Hi: 0xae91000000000000, Lo: 1}

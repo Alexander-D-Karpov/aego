@@ -2,7 +2,7 @@
 
 package native
 
-import "aego/sdk"
+import "go.akarpov.ru/aego/sdk"
 
 func registerEditor(r *sdk.Registry, m *Module) {
 	sdk.EditorHook(r, func(e *sdk.EditorRegistry) error {

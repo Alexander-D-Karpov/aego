@@ -8,7 +8,7 @@ import (
 	"math/rand/v2"
 	"slices"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // RouteStep addresses a wait and its outgoing edge by stable ID. A timeout advances to the last tick.

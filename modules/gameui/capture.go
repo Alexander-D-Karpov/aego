@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"strconv"
 
-	"aego/contracts/cinematic"
-	"aego/contracts/inputactions"
-	"aego/core/ids"
-	"aego/engine"
-	"aego/scene"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 // ScreenCapture is isolated from profile preferences, physical devices and command dispatch.

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/log"
+	"go.akarpov.ru/aego/core/log"
 )
 
 // Both failures use actual directory permissions in this test-owned project: the second publication fails, and rollback of the first publication fails.

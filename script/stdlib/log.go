@@ -1,6 +1,6 @@
 package stdlib
 
-import "aego/script/bind"
+import "go.akarpov.ru/aego/script/bind"
 
 func installLog(r *bind.Registry) {
 	m := r.Module(ModLog)

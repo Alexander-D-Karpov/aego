@@ -3,19 +3,19 @@ package export
 import (
 	"testing"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/asset"
-	"aego/core/ids"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/modules/render2d"
-	"aego/project"
-	"aego/render/shader"
-	"aego/render/shaderx"
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/shaderx"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func TestExportRejectsMaterialDomainAndOverrideMismatchInScenesAndPrefabs(t *testing.T) {

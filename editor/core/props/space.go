@@ -1,9 +1,9 @@
 package props
 
 import (
-	"aego/core/ids"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
 )
 
 func (a *Access) SpaceLock(node ids.NodeID) (bool, string) {

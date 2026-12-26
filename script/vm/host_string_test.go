@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"testing"
 
-	"aego/core/rewind"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 func TestHostStringCacheIsBoundedAndWeak(t *testing.T) {

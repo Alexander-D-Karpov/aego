@@ -5,12 +5,12 @@ import (
 	"path"
 	"strconv"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/editor/core/assetops"
-	"aego/editor/core/context"
-	"aego/engine/i18n"
-	"aego/platform/clip"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/clip"
 )
 
 type cutSet struct {

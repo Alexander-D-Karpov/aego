@@ -3,11 +3,11 @@ package integration
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/modules/gameplay"
-	"aego/modules/particles"
-	"aego/modules/render2d"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestPlatformerSwordSparksAndFacing(t *testing.T) {

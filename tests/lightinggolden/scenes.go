@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/render"
-	"aego/render/lighting"
-	"aego/render/mesh"
-	"aego/render/sprite"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/render/mesh"
+	"go.akarpov.ru/aego/render/sprite"
 )
 
 func (g *Rig) Mesh(normal bool) mesh.Draw {

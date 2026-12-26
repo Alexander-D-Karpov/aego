@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 
-	"aego/core/mathx"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // importAppearance stores values in the same units and precision as the destination document.

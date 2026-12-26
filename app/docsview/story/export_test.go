@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"testing"
 
-	"aego/format/dialogue"
-	"aego/format/sequence"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/sequence"
 )
 
 func TestLessonExports(t *testing.T) {

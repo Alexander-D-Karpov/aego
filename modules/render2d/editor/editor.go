@@ -1,14 +1,14 @@
 package editor
 
 import (
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/shape"
-	"aego/editor/ext"
-	"aego/engine/module"
-	"aego/modules/render2d"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
 )
 
 const PixelsPerUnit = render2d.DefaultPixelsPerUnit

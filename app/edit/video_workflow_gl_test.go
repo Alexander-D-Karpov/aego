@@ -11,12 +11,12 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/asset"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/format/matroska"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestVideoDocumentNative(t *testing.T) {

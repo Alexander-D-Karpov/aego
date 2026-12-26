@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strings"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 const ProvisionKind = "postfx.effect"

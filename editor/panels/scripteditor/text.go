@@ -1,19 +1,19 @@
 package scripteditor
 
 import (
-	"aego/editor/core/presence"
+	"go.akarpov.ru/aego/editor/core/presence"
 	"strconv"
 	"unicode/utf8"
 
-	"aego/core/mathx"
-	"aego/editor/core/code"
-	"aego/editor/core/code/highlight"
-	"aego/engine/i18n"
-	"aego/platform/input"
-	"aego/render/text"
-	"aego/script/diag"
-	"aego/script/langsvc"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/code"
+	"go.akarpov.ru/aego/editor/core/code/highlight"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/langsvc"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 const (

@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 const engineDir = "engine/i18n/messages"

@@ -1,9 +1,9 @@
 package web
 
 import (
-	"aego/core/mathx"
-	"aego/platform"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 // inputFence delays Inspector keys one UI frame for focus, preserving order without delaying game-view input.

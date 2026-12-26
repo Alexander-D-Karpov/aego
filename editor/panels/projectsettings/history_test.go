@@ -4,14 +4,14 @@ import (
 	"reflect"
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/log"
-	"aego/editor/panels/projectsettings"
-	"aego/engine/i18n"
-	"aego/engine/module"
-	"aego/format/aetext"
-	"aego/project"
-	"aego/schema"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/panels/projectsettings"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
 )
 
 const section = "engine"

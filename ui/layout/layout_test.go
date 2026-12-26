@@ -3,8 +3,8 @@ package layout
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func newCtx(t *testing.T) *core.Context {

@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/render"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestShadowChoiceKeepsLightAcrossLayerReordering(t *testing.T) {

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"aego/core/mathx"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 // ControlState lets the native/browser contract harness replay bounded input at fixed frame boundaries.

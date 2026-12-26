@@ -1,16 +1,17 @@
 package animation
 
 import (
+	"go.akarpov.ru/aego/modules/animation/controller"
 	"slices"
 
-	"aego/anim"
-	"aego/contracts/physics2d"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/scene"
-	"aego/scene/propclaim"
-	"aego/scene/propref"
-	"aego/schema"
+	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/animation/anim"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/propclaim"
+	"go.akarpov.ru/aego/scene/propref"
 )
 
 type tmpRef struct {
@@ -32,7 +33,7 @@ type animator struct {
 	tracks  [][]int32
 	samp    []anim.Sampler
 	ids     [][]int32
-	changes []anim.Change
+	changes []controller.Change
 	refs    []tmpRef
 	root    []int32
 	entered int32
@@ -432,11 +433,11 @@ func (s *Service) changed(h scene.NodeHandle, a *Animator, r *animator) {
 	entered := false
 	for _, ch := range r.changes {
 		switch ch.Kind {
-		case anim.ChangeEnter:
+		case controller.ChangeEnter:
 			entered = true
 			r.entered = ch.State
 			s.pend = append(s.pend, pending{node: h, name: g.States[ch.State].Name, id: ch.State, kind: pendEntered})
-		case anim.ChangeExit:
+		case controller.ChangeExit:
 			s.pend = append(s.pend, pending{node: h, name: g.States[ch.State].Name, id: ch.State, kind: pendExited})
 		}
 	}
@@ -456,7 +457,7 @@ func (s *Service) changed(h scene.NodeHandle, a *Animator, r *animator) {
 	}
 }
 
-func dominates(g *anim.Graph, m *anim.Machine, pol anim.EventPolicy, incoming bool, tau, t0, t1 float64, step float32) bool {
+func dominates(g *anim.Graph, m *controller.Machine, pol anim.EventPolicy, incoming bool, tau, t0, t1 float64, step float32) bool {
 	switch pol {
 	case anim.EventsBoth:
 		return true

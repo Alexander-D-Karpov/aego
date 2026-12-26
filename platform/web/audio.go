@@ -10,8 +10,8 @@ import (
 	"syscall/js"
 	"unsafe"
 
-	"aego/core/errs"
-	"aego/platform"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/platform"
 )
 
 const (

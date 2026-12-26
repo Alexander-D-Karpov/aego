@@ -3,11 +3,11 @@ package dataasset
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/data"
-	"aego/engine/module"
-	"aego/format/aetext"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/dataasset/data"
 )
 
 type stats struct {

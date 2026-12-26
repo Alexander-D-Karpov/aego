@@ -1,7 +1,7 @@
 package locindex
 
 import (
-	"aego/format/locales"
+	"go.akarpov.ru/aego/format/locales"
 	"testing"
 )
 

@@ -1,15 +1,15 @@
 package main
 
 import (
-	"aego/engine/i18n"
 	"flag"
 	"fmt"
+	"go.akarpov.ru/aego/engine/i18n"
 	"io"
 	"os"
 
-	"aego/app/export"
-	"aego/app/projects"
-	"aego/runtime/bundle"
+	"go.akarpov.ru/aego/app/export"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/runtime/bundle"
 )
 
 func exportUsage() string {

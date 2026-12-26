@@ -6,16 +6,16 @@ import (
 	"fmt"
 	"strings"
 
-	"aego/art"
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/editor/core/artedit"
-	"aego/editor/core/assetops"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/engine/i18n"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/i18n"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/project"
 )
 
 // artWorkspaceBlankID identifies project-local recovery, never a published asset; a real asset collision blocks the blank.

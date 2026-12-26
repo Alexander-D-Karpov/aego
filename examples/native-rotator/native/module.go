@@ -1,6 +1,6 @@
 package native
 
-import "aego/sdk"
+import "go.akarpov.ru/aego/sdk"
 
 type Rotator struct {
 	Speed float32 `aego:"speed,doc=radians per second"`

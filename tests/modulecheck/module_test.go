@@ -4,15 +4,15 @@ import (
 	"slices"
 	"testing"
 
-	"aego/app/assembly"
-	"aego/contracts/scriptevents"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/format/aetext"
-	"aego/scene"
-	"aego/script/bind"
-	"aego/tests/modulecheck/fakephys"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/tests/modulecheck/fakephys"
 )
 
 func catalog(m *fakephys.Module) assembly.Catalog {

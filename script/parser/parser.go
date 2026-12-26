@@ -1,11 +1,11 @@
 package parser
 
 import (
-	"aego/script/ast"
-	"aego/script/diag"
-	"aego/script/lexer"
-	"aego/script/source"
-	"aego/script/token"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/lexer"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/token"
 )
 
 const maxNesting = 512

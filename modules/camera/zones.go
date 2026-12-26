@@ -1,6 +1,6 @@
 package camera
 
-import "aego/scene"
+import "go.akarpov.ru/aego/scene"
 
 func (s *Service) zoneFor(h scene.NodeHandle) *zone {
 	for i := range s.zones {

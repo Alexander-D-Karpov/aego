@@ -8,7 +8,7 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/app/playground"
+	"go.akarpov.ru/aego/app/playground"
 )
 
 // Synthetic bridge input drives the real SDL/OpenGL Try runtime.

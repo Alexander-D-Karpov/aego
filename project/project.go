@@ -6,10 +6,10 @@ import (
 	"slices"
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 const (
@@ -371,7 +371,7 @@ func ValidModule(s string) bool {
 }
 
 func ReservedModule(s string) bool {
-	return s == "aego" || strings.HasPrefix(s, "aego/")
+	return s == "aego" || strings.HasPrefix(s, "aego/") || s == "go.akarpov.ru/aego" || strings.HasPrefix(s, "go.akarpov.ru/aego/")
 }
 
 func ModuleName(name string) string {

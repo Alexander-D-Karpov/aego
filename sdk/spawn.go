@@ -1,8 +1,8 @@
 package sdk
 
 import (
-	"aego/modules/spawn"
-	"aego/scene"
+	"go.akarpov.ru/aego/modules/spawn"
+	"go.akarpov.ru/aego/scene"
 )
 
 type (

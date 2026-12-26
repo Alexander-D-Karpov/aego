@@ -3,11 +3,11 @@ package shell
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/theme"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/theme"
 )
 
 func TestSafeQuestionRoutesKeyboardWithoutImplicitDiscard(t *testing.T) {

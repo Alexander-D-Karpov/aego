@@ -3,7 +3,7 @@ package inspect
 import (
 	"strings"
 
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 type Meta struct {

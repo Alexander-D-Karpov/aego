@@ -3,10 +3,10 @@ package gl33
 import (
 	"strconv"
 
-	"aego/gpu/gl33/gl"
+	"go.akarpov.ru/aego/gpu/gl33/gl"
 
-	"aego/gpu"
-	"aego/gpu/internal/glstate"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/internal/glstate"
 )
 
 type texInfo struct {

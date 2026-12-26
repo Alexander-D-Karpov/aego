@@ -1,11 +1,11 @@
 package preview
 
 import (
-	"aego/core/mathx"
 	"bytes"
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"go.akarpov.ru/aego/core/mathx"
 	"image"
 	"io"
 	"os"
@@ -13,11 +13,11 @@ import (
 	"slices"
 	"strings"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/editor/core/tasks"
-	"aego/gpu"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/tasks"
+	"go.akarpov.ru/aego/gpu"
 )
 
 var ErrUnsupportedContent = errors.New("no specialized visualizer for this content")

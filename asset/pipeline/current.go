@@ -3,7 +3,7 @@ package pipeline
 import (
 	"fmt"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 // VerifyCurrent checks the source and settings against the last successful import key before strict export.

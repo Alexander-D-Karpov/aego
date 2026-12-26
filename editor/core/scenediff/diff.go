@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 type Kind uint8

@@ -3,12 +3,12 @@ package editor
 import (
 	"math"
 
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/editor/core/shape"
-	"aego/modules/physics/components"
-	"aego/render/debug"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/render/debug"
+	"go.akarpov.ru/aego/scene"
 )
 
 type hkind uint8

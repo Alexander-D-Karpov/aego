@@ -1,10 +1,10 @@
-module aego/tools/gendocs
+module go.akarpov.ru/aego/tools/gendocs
 
 go 1.27
 
 require (
-	aego v0.0.0
+	go.akarpov.ru/aego v0.0.0
 	github.com/yuin/goldmark v1.7.8
 )
 
-replace aego => ../..
+replace go.akarpov.ru/aego => ../..

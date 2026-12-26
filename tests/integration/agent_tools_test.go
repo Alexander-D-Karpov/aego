@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/agentui/backend"
-	"aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
 )
 
 // ask_user waits in the panel until the user picks an option; the agent gets the choice back (11b5a).

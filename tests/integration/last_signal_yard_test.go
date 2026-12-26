@@ -5,13 +5,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/run"
-	"aego/core/log"
-	"aego/modules/gameui"
-	"aego/platform"
-	"aego/platform/headless"
-	"aego/platform/input"
-	"aego/project"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/modules/gameui"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestDialogueYard(t *testing.T) {

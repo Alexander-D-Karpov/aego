@@ -5,13 +5,13 @@ import (
 	"sort"
 	"strings"
 
-	"aego/core/errs"
-	"aego/editor/core/code"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/engine/i18n"
-	"aego/script/langsvc"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/editor/core/code"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/script/langsvc"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 const ()

@@ -7,14 +7,14 @@ import (
 	"strings"
 	"testing"
 
-	"aego/art"
-	"aego/core/ids"
-	"aego/editor/core/assetfiles"
-	"aego/editor/core/assetops"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/ext"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/assetfiles"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/ext"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func TestArtCreateCommandUsesExtensionRegistryAvailability(t *testing.T) {

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/ids"
-	media "aego/core/mediatime"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
 )
 
 type bank map[ids.AssetID][]byte

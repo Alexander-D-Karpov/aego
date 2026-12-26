@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/app/assembly/builtin"
 )
 
 func main() {

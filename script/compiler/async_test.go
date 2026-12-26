@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/script/bytecode"
+	"go.akarpov.ru/aego/script/bytecode"
 )
 
 func TestGoldenAsync(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"image"
 	"testing"
 
-	"aego/art"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func document(t *testing.T, h *Documents, name string) string {

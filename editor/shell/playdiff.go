@@ -1,9 +1,9 @@
 package shell
 
 import (
-	"aego/editor/core/command"
-	pd "aego/editor/core/playdiff"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/editor/core/command"
+	pd "go.akarpov.ru/aego/editor/core/playdiff"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 const CommandPlayDiffMode = "play.diff_mode"

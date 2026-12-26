@@ -3,12 +3,12 @@ package integration
 import (
 	"testing"
 
-	"aego/app/edit"
-	"aego/editor/core/command"
-	"aego/editor/core/favorites"
-	"aego/editor/core/workspace"
-	"aego/platform/input"
-	"aego/ui/dock"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/favorites"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/dock"
 )
 
 func searchWindow(t *testing.T, s *edit.Session, id string) {

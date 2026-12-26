@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"testing"
 
-	"aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/app/assembly/builtin"
 )
 
 func TestCheckSnippetsCompile(t *testing.T) {

@@ -3,12 +3,12 @@ package gl33
 import (
 	"unsafe"
 
-	"aego/core/errs"
-	"aego/core/handle"
-	"aego/core/log"
-	"aego/gpu"
-	"aego/gpu/gl33/gl"
-	"aego/gpu/internal/glstate"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/gl33/gl"
+	"go.akarpov.ru/aego/gpu/internal/glstate"
 )
 
 func bytesPtr(b []byte) unsafe.Pointer {

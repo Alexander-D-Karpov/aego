@@ -2,6 +2,6 @@
 
 package debug
 
-import "aego/engine/module"
+import "go.akarpov.ru/aego/engine/module"
 
 func registerDocs(*module.Registry) {}

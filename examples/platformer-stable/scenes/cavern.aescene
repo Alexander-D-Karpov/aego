@@ -156,12 +156,525 @@ scene version=1 {
       scale=[1, 1]
     }
     component "engine.SpriteRenderer" version=1 {
-      sprite=asset("c8c9cc08d88d434884b7257126a51006")
+      sprite=asset("1dbe27fd4ca9cbcea172e5690ec2278c")
       layer=-2
       order=0
-      tint=#b6ccdaff
+      tint=#a7c7cfff
       origin=[0.5, 0.5]
-      size=[32, 18]
+      size=[32, 40]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000002" name="Recess 1" enabled=true layers=1 {
+    transform {
+      position=[-10, -0.3]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("9c37b31a336d248a200e85b4bdac87c9")
+      layer=-2
+      order=1
+      tint=#213240ff
+      origin=[0.5, 0.5]
+      size=[3.6, 6.8]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000003" name="Lintel 1" enabled=true layers=1 {
+    transform {
+      position=[-10, -2.55]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#475967ff
+      origin=[0.5, 0.5]
+      size=[4, 0.21]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000004" name="Support 1" enabled=true layers=1 {
+    transform {
+      position=[-11.9, -0.1]
+      rotation=1.5707964
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#304554ff
+      origin=[0.5, 0.5]
+      size=[7.7, 0.22]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000005" name="Conduit 1" enabled=true layers=1 {
+    transform {
+      position=[-11.12, -2.05]
+      rotation=1.5707964
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#667886ff
+      origin=[0.5, 0.5]
+      size=[1, 0.055]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000006" name="Work light 1" enabled=true layers=1 {
+    transform {
+      position=[-11.12, -1.45]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("f7d47c655feae599f3ad19ceb891518a")
+      layer=-2
+      order=3
+      tint=#ffc586ff
+      origin=[0.5, 0.5]
+      size=[0.24, 0.55]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000007" name="Recess 2" enabled=true layers=1 {
+    transform {
+      position=[-5, -0.3]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("9c37b31a336d248a200e85b4bdac87c9")
+      layer=-2
+      order=1
+      tint=#213240ff
+      origin=[0.5, 0.5]
+      size=[3.6, 6.8]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000008" name="Lintel 2" enabled=true layers=1 {
+    transform {
+      position=[-5, -2.55]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#475967ff
+      origin=[0.5, 0.5]
+      size=[4, 0.21]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000009" name="Support 2" enabled=true layers=1 {
+    transform {
+      position=[-6.9, -0.1]
+      rotation=1.5707964
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#304554ff
+      origin=[0.5, 0.5]
+      size=[7.7, 0.22]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d312000000000000000000000000000a" name="Conduit 2" enabled=true layers=1 {
+    transform {
+      position=[-6.12, -2.05]
+      rotation=1.5707964
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#667886ff
+      origin=[0.5, 0.5]
+      size=[1, 0.055]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d312000000000000000000000000000b" name="Work light 2" enabled=true layers=1 {
+    transform {
+      position=[-6.12, -1.45]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("f7d47c655feae599f3ad19ceb891518a")
+      layer=-2
+      order=3
+      tint=#ffc586ff
+      origin=[0.5, 0.5]
+      size=[0.24, 0.55]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d312000000000000000000000000000c" name="Recess 3" enabled=true layers=1 {
+    transform {
+      position=[0, -0.3]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("9c37b31a336d248a200e85b4bdac87c9")
+      layer=-2
+      order=1
+      tint=#213240ff
+      origin=[0.5, 0.5]
+      size=[3.6, 6.8]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d312000000000000000000000000000d" name="Lintel 3" enabled=true layers=1 {
+    transform {
+      position=[0, -2.55]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#475967ff
+      origin=[0.5, 0.5]
+      size=[4, 0.21]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d312000000000000000000000000000e" name="Support 3" enabled=true layers=1 {
+    transform {
+      position=[-1.9, -0.1]
+      rotation=1.5707964
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#304554ff
+      origin=[0.5, 0.5]
+      size=[7.7, 0.22]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d312000000000000000000000000000f" name="Conduit 3" enabled=true layers=1 {
+    transform {
+      position=[-1.12, -2.05]
+      rotation=1.5707964
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#667886ff
+      origin=[0.5, 0.5]
+      size=[1, 0.055]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000010" name="Work light 3" enabled=true layers=1 {
+    transform {
+      position=[-1.12, -1.45]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("f7d47c655feae599f3ad19ceb891518a")
+      layer=-2
+      order=3
+      tint=#ffc586ff
+      origin=[0.5, 0.5]
+      size=[0.24, 0.55]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000011" name="Recess 4" enabled=true layers=1 {
+    transform {
+      position=[5, -0.3]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("9c37b31a336d248a200e85b4bdac87c9")
+      layer=-2
+      order=1
+      tint=#213240ff
+      origin=[0.5, 0.5]
+      size=[3.6, 6.8]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000012" name="Lintel 4" enabled=true layers=1 {
+    transform {
+      position=[5, -2.55]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#475967ff
+      origin=[0.5, 0.5]
+      size=[4, 0.21]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000013" name="Support 4" enabled=true layers=1 {
+    transform {
+      position=[3.1, -0.1]
+      rotation=1.5707964
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#304554ff
+      origin=[0.5, 0.5]
+      size=[7.7, 0.22]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000014" name="Conduit 4" enabled=true layers=1 {
+    transform {
+      position=[3.88, -2.05]
+      rotation=1.5707964
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#667886ff
+      origin=[0.5, 0.5]
+      size=[1, 0.055]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000015" name="Work light 4" enabled=true layers=1 {
+    transform {
+      position=[3.88, -1.45]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("f7d47c655feae599f3ad19ceb891518a")
+      layer=-2
+      order=3
+      tint=#ffc586ff
+      origin=[0.5, 0.5]
+      size=[0.24, 0.55]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000016" name="Recess 5" enabled=true layers=1 {
+    transform {
+      position=[10, -0.3]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("9c37b31a336d248a200e85b4bdac87c9")
+      layer=-2
+      order=1
+      tint=#213240ff
+      origin=[0.5, 0.5]
+      size=[3.6, 6.8]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000017" name="Lintel 5" enabled=true layers=1 {
+    transform {
+      position=[10, -2.55]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#475967ff
+      origin=[0.5, 0.5]
+      size=[4, 0.21]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000018" name="Support 5" enabled=true layers=1 {
+    transform {
+      position=[8.1, -0.1]
+      rotation=1.5707964
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#304554ff
+      origin=[0.5, 0.5]
+      size=[7.7, 0.22]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d3120000000000000000000000000019" name="Conduit 5" enabled=true layers=1 {
+    transform {
+      position=[8.88, -2.05]
+      rotation=1.5707964
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#667886ff
+      origin=[0.5, 0.5]
+      size=[1, 0.055]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d312000000000000000000000000001a" name="Work light 5" enabled=true layers=1 {
+    transform {
+      position=[8.88, -1.45]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("f7d47c655feae599f3ad19ceb891518a")
+      layer=-2
+      order=3
+      tint=#ffc586ff
+      origin=[0.5, 0.5]
+      size=[0.24, 0.55]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d312000000000000000000000000001b" name="Service rail" enabled=true layers=1 {
+    transform {
+      position=[0, 0.73]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#3a515eff
+      origin=[0.5, 0.5]
+      size=[27, 0.09]
+      flipX=false
+      flipY=false
+      blend=premultiplied
+      filter=nearest
+    }
+  }
+  node "d312000000000000000000000000001c" name="Service pipe" enabled=true layers=1 {
+    transform {
+      position=[0, 0.99]
+      rotation=0
+      scale=[1, 1]
+    }
+    component "engine.SpriteRenderer" version=1 {
+      sprite=asset("3c5df1c1c057df6a9d23819a6421012a")
+      layer=-2
+      order=2
+      tint=#344654ff
+      origin=[0.5, 0.5]
+      size=[27, 0.14]
       flipX=false
       flipY=false
       blend=premultiplied

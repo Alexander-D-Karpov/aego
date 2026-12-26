@@ -2,9 +2,9 @@
 package trybundle
 
 import (
-	"aego/anim"
-	"aego/asset"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/modules/animation/anim"
 )
 
 func validateAnimation(artifact asset.TryArtifact, require func(ids.AssetID) error) error {

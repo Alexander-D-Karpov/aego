@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
+	"go.akarpov.ru/aego/modules/tiles/internal/mapfile"
 	"io"
 	"io/fs"
 	"math"
@@ -17,10 +18,10 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/asset"
-	"aego/contracts/shapes2d"
-	"aego/core/ids"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/shapes2d"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type ImportDiagnostic struct {
@@ -264,8 +265,8 @@ func ImportTiledFile(files fs.FS, name string, resolveImage func(string) ids.Ass
 	if files == nil || !fs.ValidPath(name) {
 		return nil, fmt.Errorf("TIL004: invalid project map path %q", name)
 	}
-	inputs := newLevelImportReader(files)
-	raw, err := inputs.read(name)
+	inputs := mapfile.New(files, mapfile.DefaultLimit)
+	raw, err := inputs.Read(name)
 	if err != nil {
 		return nil, err
 	}
@@ -287,12 +288,12 @@ func ImportTiledFile(files fs.FS, name string, resolveImage func(string) ids.Ass
 		ts := &m.Tilesets[i]
 		source := name
 		if ts.Source != "" {
-			source, err = levelRelativePath(name, ts.Source)
+			source, err = mapfile.RelativePath(name, ts.Source)
 			if err != nil {
 				return nil, err
 			}
 			deps = append(deps, source)
-			raw, err := inputs.read(source)
+			raw, err := inputs.Read(source)
 			if err != nil {
 				return nil, fmt.Errorf("tileset %q: %w", source, err)
 			}
@@ -320,7 +321,7 @@ func ImportTiledFile(files fs.FS, name string, resolveImage func(string) ids.Ass
 			*ts = def
 		}
 		if ts.Image != "" {
-			if ts.Image, err = levelRelativePath(source, ts.Image); err != nil {
+			if ts.Image, err = mapfile.RelativePath(source, ts.Image); err != nil {
 				return nil, err
 			}
 		}
@@ -329,7 +330,7 @@ func ImportTiledFile(files fs.FS, name string, resolveImage func(string) ids.Ass
 		}
 		for j := range ts.Tiles {
 			if ts.Tiles[j].Image != "" {
-				if ts.Tiles[j].Image, err = levelRelativePath(source, ts.Tiles[j].Image); err != nil {
+				if ts.Tiles[j].Image, err = mapfile.RelativePath(source, ts.Tiles[j].Image); err != nil {
 					return nil, err
 				}
 				deps = append(deps, ts.Tiles[j].Image)

@@ -2,7 +2,7 @@
 
 package audio
 
-import "aego/contracts/mixout"
+import "go.akarpov.ru/aego/contracts/mixout"
 
 func (m *Module) RecordOutput(capacity int) (mixout.Feed, error) {
 	if m.mixer == nil {

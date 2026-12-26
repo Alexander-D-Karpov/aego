@@ -1,9 +1,9 @@
 package gameui
 
 import (
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/format/locales"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/locales"
 	"testing"
 )
 

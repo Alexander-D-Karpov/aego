@@ -3,9 +3,9 @@ package animation
 import (
 	"unsafe"
 
-	"aego/anim"
-	"aego/core/rewind"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/modules/animation/anim"
+	"go.akarpov.ru/aego/scene"
 )
 
 var _ rewind.Keyframer = (*Service)(nil)

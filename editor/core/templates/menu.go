@@ -1,6 +1,6 @@
 package templates
 
-import "aego/scene"
+import "go.akarpov.ru/aego/scene"
 
 type Section struct {
 	Title  string

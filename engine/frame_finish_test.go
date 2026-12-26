@@ -3,8 +3,8 @@ package engine
 import (
 	"testing"
 
-	"aego/gpu"
-	"aego/platform"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/platform"
 )
 
 type finishProbe struct {

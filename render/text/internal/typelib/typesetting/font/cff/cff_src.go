@@ -3,7 +3,7 @@ package cff
 import (
 	"errors"
 
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
 )
 
 //go:generate ../../../typesetting-utils/generators/binarygen/cmd/generator . _src.go

@@ -3,11 +3,11 @@ package engine
 import (
 	"testing"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/platform"
-	"aego/platform/headless"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 type testApp struct {

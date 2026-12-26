@@ -15,15 +15,15 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/command"
-	"aego/editor/core/play"
-	"aego/editor/panels/welcome"
-	"aego/editor/shell"
-	"aego/engine/docs"
-	"aego/engine/i18n"
-	"aego/ui/draw"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/editor/panels/welcome"
+	"go.akarpov.ru/aego/editor/shell"
+	"go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/ui/draw"
 )
 
 // Synthetic SDL/GL coverage of actual startup and language commands. The project and preferences are test-owned, and the runner must use dummy audio.

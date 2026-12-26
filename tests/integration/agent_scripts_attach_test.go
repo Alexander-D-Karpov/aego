@@ -5,13 +5,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/agent"
-	"aego/app/agentui/backend"
-	"aego/app/edit/agentbridge"
-	"aego/app/run"
-	"aego/editor/core/command"
-	"aego/project"
-	"aego/scene/scriptcomp"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/scene/scriptcomp"
 )
 
 // The agent attaches a script to a node, points its node field at another node by path, reads it back, and Undo takes it off.

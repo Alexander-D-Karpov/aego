@@ -3,7 +3,7 @@ package diag
 import (
 	"sort"
 
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 type Help struct {

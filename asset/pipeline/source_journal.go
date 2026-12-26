@@ -17,8 +17,8 @@ import (
 	"slices"
 	"strings"
 
-	"aego/core/ids"
-	"aego/project"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/project"
 )
 
 const (

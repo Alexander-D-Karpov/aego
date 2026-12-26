@@ -1,12 +1,12 @@
 package input
 
 import (
-	"aego/core/mathx"
-	"aego/engine"
-	raw "aego/platform/input"
-	"aego/scene/frame"
-	"aego/script/abi"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func InstallBindings(r *bind.Registry) {

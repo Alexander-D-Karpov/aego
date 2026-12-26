@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/editor/core/state"
-	"aego/project"
+	"go.akarpov.ru/aego/editor/core/state"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestCreateKeepsChosenWorkspace(t *testing.T) {

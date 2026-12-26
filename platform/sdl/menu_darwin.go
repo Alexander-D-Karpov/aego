@@ -21,7 +21,7 @@ import (
 	"unicode/utf8"
 	"unsafe"
 
-	"aego/platform"
+	"go.akarpov.ru/aego/platform"
 )
 
 const (

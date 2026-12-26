@@ -3,8 +3,8 @@ package debug
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/gpu/null"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu/null"
 )
 
 func TestSpacesUploadContiguously(t *testing.T) {

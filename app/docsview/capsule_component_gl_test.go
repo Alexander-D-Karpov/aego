@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/playground"
-	"aego/engine/docs/democheck"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/engine/docs/democheck"
 )
 
 // These focused probes run real native and Chromium Try instances; they do not replace the separate all-component acceptance gate.

@@ -5,17 +5,17 @@ import (
 	"fmt"
 	rtdebug "runtime/debug"
 
-	"aego/contracts/signals"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/engine"
-	"aego/engine/recorder"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/abi"
-	"aego/script/bind"
-	"aego/script/signal"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/signals"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/recorder"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/signal"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 var (

@@ -1,6 +1,6 @@
 package scene
 
-import "aego/core/mathx"
+import "go.akarpov.ru/aego/core/mathx"
 
 func (s *Scene) Local(h NodeHandle) Transform2D {
 	n, ok := s.nodes.Get(h)

@@ -4,14 +4,14 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/app/crash"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/editor/core/context"
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/script/runtime"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/app/crash"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/script/runtime"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 func scriptStack(f *vm.Fault) string {

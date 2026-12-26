@@ -10,9 +10,9 @@ import (
 	"image/jpeg"
 	"image/png"
 
-	ot "aego/render/text/internal/typelib/typesetting/font/opentype"
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
-	"aego/render/text/internal/typelib/ximage/tiff"
+	ot "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	"go.akarpov.ru/aego/render/text/internal/typelib/ximage/tiff"
 )
 
 type contourPoint struct {

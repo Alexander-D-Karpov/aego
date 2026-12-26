@@ -3,13 +3,13 @@ package integration
 import (
 	"testing"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/engine/i18n"
-	"aego/engine/settings"
-	"aego/schema"
-	"aego/script/bind"
-	"aego/script/diag"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/diag"
 )
 
 // Built-in modules register their catalogs through Registry.Messages, under i18n.<module>.* (D348).

@@ -11,17 +11,17 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/asset/pipeline"
-	"aego/audio/codec"
-	"aego/audio/edit"
-	"aego/audio/edit/codecsource"
-	"aego/core/ids"
-	editorcontext "aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/engine/i18n"
-	"aego/modules/audio"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	editorcontext "go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/audio/core/codec"
+	"go.akarpov.ru/aego/modules/audio/core/edit"
+	"go.akarpov.ru/aego/modules/audio/core/edit/codecsource"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 // sourceAnalysisQueue is owner-thread only; one worker receives private bytes and the latest request.

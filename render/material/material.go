@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"math"
 
-	"aego/core/ids"
-	"aego/gpu"
-	"aego/render/shader"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 type Tex struct {

@@ -1,9 +1,9 @@
 package sceneio
 
 import (
-	"aego/format/aetext"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene"
 )
 
 type UnknownComponent struct {

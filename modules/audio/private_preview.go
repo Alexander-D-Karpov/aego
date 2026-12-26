@@ -6,11 +6,11 @@ import (
 	"errors"
 	"math"
 
-	"aego/asset"
-	"aego/audio/codec"
-	"aego/audio/codec/wav"
-	"aego/audio/mix"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/modules/audio/core/codec"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 // MaxPrivatePreviewPayloadBytes bounds the private WAV/OGG payload before its AEAU header.

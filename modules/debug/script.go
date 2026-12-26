@@ -1,12 +1,12 @@
 package debug
 
 import (
-	"aego/contracts/debugdraw"
-	"aego/contracts/shapes2d"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/scene"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/contracts/debugdraw"
+	"go.akarpov.ru/aego/contracts/shapes2d"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func scriptService(c *bind.Ctx) *Service {

@@ -9,8 +9,8 @@ import (
 	"errors"
 	"fmt"
 
-	ps "aego/render/text/internal/typelib/typesetting/font/cff/interpreter"
-	"aego/render/text/internal/typelib/typesetting/font/opentype"
+	ps "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/cff/interpreter"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype"
 )
 
 var errUnsupportedCFFVersion = errors.New("unsupported CFF version")

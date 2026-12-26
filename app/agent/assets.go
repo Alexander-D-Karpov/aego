@@ -9,14 +9,14 @@ import (
 	"path"
 	"strings"
 
-	"aego/asset/pipeline"
-	"aego/core/errs"
-	"aego/engine/module"
-	"aego/format/aetext"
-	"aego/format/pixelart"
-	"aego/format/svg"
-	"aego/modules/art"
-	"aego/modules/render2d"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/pixelart"
+	"go.akarpov.ru/aego/format/svg"
+	"go.akarpov.ru/aego/modules/art"
+	"go.akarpov.ru/aego/modules/render2d"
 )
 
 // paletteKeys name the art palette's colors in a grid when the call gives no palette: 0-9, then a-z.

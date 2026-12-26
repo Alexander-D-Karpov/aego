@@ -1,9 +1,9 @@
 package gameui
 
 import (
-	"aego/contracts/inputactions"
-	"aego/engine"
-	"aego/format/uidoc"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 // QueueButton schedules one already presented command on the next input tick.

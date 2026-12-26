@@ -4,10 +4,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/app/docicons"
-	"aego/core/log"
-	"aego/engine"
-	"aego/project"
+	"go.akarpov.ru/aego/app/docicons"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestEditorHostInstallsDocumentationIconPolicy(t *testing.T) {

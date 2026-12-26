@@ -3,8 +3,8 @@ package material
 import (
 	"testing"
 
-	"aego/gpu/null"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 func TestPendingTracksCandidateUntilCommitOrCancellation(t *testing.T) {

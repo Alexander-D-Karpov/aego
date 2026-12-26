@@ -2,6 +2,6 @@
 
 package native
 
-import "aego/sdk"
+import "go.akarpov.ru/aego/sdk"
 
 func registerEditor(*sdk.Registry) {}

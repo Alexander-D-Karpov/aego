@@ -7,14 +7,15 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/engine/res"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/res"
+	"go.akarpov.ru/aego/project"
 )
 
 const (
@@ -52,11 +53,11 @@ var skipCopy = map[string]bool{".aego": true, "exports": true, ".git": true}
 
 var renameExt = map[string]bool{".aego": true, ".aescene": true, ".aeprefab": true, ".aes": true, ".go": true, ".md": true, ".aetext": true}
 
-var replaceAego = regexp.MustCompile(`(?m)^(\s*replace\s+aego(?:\s+\S+)?\s*=>\s*)\S+`)
+var replaceAego = regexp.MustCompile(`(?m)^(\s*replace\s+go\.akarpov\.ru/aego(?:\s+\S+)?\s*=>\s*)(?:"(?:[^"\\]|\\.)*"|\S+)`)
 
 const nativeStarter = `package native
 
-import "aego/sdk"
+import "go.akarpov.ru/aego/sdk"
 
 type Module struct{}
 
@@ -295,7 +296,7 @@ func writeNative(p *project.Project, engine string) error {
 	if err := os.WriteFile(filepath.Join(p.NativeDir(), "module.go"), []byte(nativeStarter), 0o644); err != nil {
 		return errs.Wrap(err, errs.VFSIO, "cannot write native/module.go")
 	}
-	gomod := "module " + p.Module + "\n\ngo 1.27\n\nrequire aego v0.0.0\n\nreplace aego => " + filepath.ToSlash(engine) + "\n"
+	gomod := "module " + p.Module + "\n\ngo 1.27\n\nrequire go.akarpov.ru/aego v0.0.0\n\nreplace go.akarpov.ru/aego => " + strconv.Quote(filepath.ToSlash(engine)) + "\n"
 	if err := os.WriteFile(filepath.Join(p.Root, "go.mod"), []byte(gomod), 0o644); err != nil {
 		return errs.Wrap(err, errs.VFSIO, "cannot write go.mod")
 	}
@@ -313,7 +314,7 @@ func fromExample(abs, module string, opt Options) (*project.Project, error) {
 		return nil, errs.Wrap(err, errs.ProjectNotFound, "unknown example "+opt.Example).With(log.F("examples", strings.Join(Examples(opt.Engine), ", ")))
 	}
 	rename := renamer(old.Module, module)
-	engine := []byte(filepath.ToSlash(opt.Engine))
+	engine := []byte(strconv.Quote(filepath.ToSlash(opt.Engine)))
 	err = filepath.WalkDir(src, func(file string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err

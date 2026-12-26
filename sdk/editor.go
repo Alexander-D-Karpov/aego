@@ -3,14 +3,14 @@
 package sdk
 
 import (
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/gizmo"
-	"aego/editor/core/services"
-	"aego/editor/core/shape"
-	"aego/editor/core/workspace"
-	"aego/editor/ext"
-	"aego/editor/ext/inspect"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/editor/ext/inspect"
 )
 
 type (

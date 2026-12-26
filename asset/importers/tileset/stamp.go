@@ -1,8 +1,8 @@
 package tileset
 
 import (
-	"aego/asset"
-	"aego/asset/pipeline"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
 )
 
 // Stamp retains the editable placement and publishes TileSet dependencies.

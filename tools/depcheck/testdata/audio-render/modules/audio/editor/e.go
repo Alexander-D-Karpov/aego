@@ -1,6 +1,6 @@
 package editor
 
 import (
-	_ "aego/render/view"
-	_ "aego/render/debug"
+	_ "go.akarpov.ru/aego/render/debug"
+	_ "go.akarpov.ru/aego/render/view"
 )

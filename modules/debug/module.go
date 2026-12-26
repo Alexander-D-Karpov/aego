@@ -1,11 +1,11 @@
 package debug
 
 import (
-	"aego/contracts/debugdraw"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/contracts/debugdraw"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 const (

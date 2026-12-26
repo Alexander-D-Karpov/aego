@@ -1,20 +1,20 @@
 package inspector
 
 import (
-	"aego/core/mathx"
-	"aego/editor/core/clipboard"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/prefabs"
-	"aego/editor/core/presets"
-	"aego/engine/i18n"
-	"aego/platform/clip"
-	"aego/scene"
-	"aego/scene/prefab"
-	"aego/schema"
-	"aego/ui/core"
-	"aego/ui/draw"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/clipboard"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/prefabs"
+	"go.akarpov.ru/aego/editor/core/presets"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/platform/clip"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/prefab"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/draw"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type card struct {

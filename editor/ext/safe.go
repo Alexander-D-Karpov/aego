@@ -1,17 +1,17 @@
 package ext
 
 import (
-	"aego/editor/ext/inspect"
 	"fmt"
+	"go.akarpov.ru/aego/editor/ext/inspect"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/gizmo"
-	"aego/editor/core/services"
-	"aego/editor/core/workspace"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 type safePanel struct {

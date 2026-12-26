@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"aego/core/rewind"
+	"go.akarpov.ru/aego/core/rewind"
 )
 
 const frame = 1.0 / 60

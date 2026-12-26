@@ -7,12 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/agent"
-	"aego/app/agentui/backend"
-	"aego/app/edit"
-	"aego/app/edit/agentbridge"
-	"aego/core/log"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestGameUIAgentRevisionAndSave(t *testing.T) {

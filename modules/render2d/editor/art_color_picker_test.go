@@ -3,8 +3,8 @@ package editor
 import (
 	"testing"
 
-	"aego/art"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func TestArtColorPickerHSVAndAlphaRoundTrip(t *testing.T) {

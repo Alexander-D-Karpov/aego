@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/agent"
-	ed "aego/editor/core/context"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	ed "go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/project"
 )
 
 type recordingGenerator struct {

@@ -1,10 +1,10 @@
 package tween
 
 import (
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/scene"
-	"aego/scene/propref"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/propref"
 )
 
 const ownerTransform = propref.OwnerTransform

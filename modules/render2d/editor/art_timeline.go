@@ -7,12 +7,12 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/art"
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func artFrameIndex(frames []art.Frame, selected art.ID) int {

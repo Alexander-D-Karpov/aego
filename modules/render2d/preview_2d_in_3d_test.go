@@ -3,8 +3,8 @@ package render2d
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 func Test2DSpritesIn3DEditorPreviewOnly(t *testing.T) {

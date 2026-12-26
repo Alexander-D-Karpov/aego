@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/render/shader"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 const (

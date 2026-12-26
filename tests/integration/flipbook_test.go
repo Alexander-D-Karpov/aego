@@ -9,11 +9,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/editor/core/animedit"
-	"aego/editor/core/slice"
-	"aego/modules/render2d"
-	"aego/platform/input"
-	"aego/scene"
+	"go.akarpov.ru/aego/editor/core/animedit"
+	"go.akarpov.ru/aego/editor/core/slice"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
 )
 
 // An 8-frame sheet is sliced, Flipbook from Selection makes the clip, and Preview shows each frame at its time.

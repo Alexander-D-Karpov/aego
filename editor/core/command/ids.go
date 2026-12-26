@@ -1,6 +1,6 @@
 package command
 
-import "aego/platform/input"
+import "go.akarpov.ru/aego/platform/input"
 
 const (
 	FileSave         = "file.save"

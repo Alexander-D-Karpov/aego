@@ -5,8 +5,8 @@ import (
 	"slices"
 	"unsafe"
 
-	"aego/core/rewind"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type awaitKey struct {

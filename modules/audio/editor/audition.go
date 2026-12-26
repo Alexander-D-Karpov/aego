@@ -4,11 +4,11 @@ import (
 	"errors"
 	"math/rand/v2"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/data"
-	"aego/editor/core/context"
-	"aego/modules/audio"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/dataasset/data"
 )
 
 var (

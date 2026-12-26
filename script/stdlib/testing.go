@@ -1,8 +1,8 @@
 package stdlib
 
 import (
-	"aego/core/mathx"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func message(msg, def string) string {

@@ -3,9 +3,9 @@ package dialogue
 import (
 	"fmt"
 
-	"aego/core/mediatime"
-	"aego/format/aetext"
-	"aego/format/captions"
+	"go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/captions"
 )
 
 // MaxLineCues bounds work per live dialogue. Long-form tracks live on media, not individual lines.

@@ -3,7 +3,7 @@ package command
 import (
 	"testing"
 
-	"aego/platform/input"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func TestShortcutFormatPerOS(t *testing.T) {

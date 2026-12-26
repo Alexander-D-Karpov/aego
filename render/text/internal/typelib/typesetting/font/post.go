@@ -5,7 +5,7 @@ package font
 import (
 	"errors"
 
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
 )
 
 const numBuiltInPostNames = len(builtInPostNames)

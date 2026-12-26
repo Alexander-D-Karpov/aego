@@ -1,8 +1,8 @@
 package pipeline
 
 import (
-	"aego/asset"
-	"aego/asset/audiosidecar"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/audiosidecar"
 	"path"
 	"strings"
 )

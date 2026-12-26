@@ -7,10 +7,10 @@ import (
 	"slices"
 	"strings"
 
-	"aego/asset"
-	"aego/engine/problems"
-	"aego/vfs"
-	"aego/vfs/memfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/vfs"
+	"go.akarpov.ru/aego/vfs/memfs"
 )
 
 // Export owns immutable bytes. Reimport overwrites cache paths in place; an index clone alone cannot keep an asynchronous export on one revision.

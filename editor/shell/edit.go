@@ -1,13 +1,13 @@
 package shell
 
 import (
-	"aego/editor/core/command"
-	"aego/editor/core/favorites"
-	"aego/editor/core/workspace"
-	"aego/editor/panels/inspector"
-	"aego/editor/panels/sceneview"
-	"aego/engine/i18n"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/favorites"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/panels/inspector"
+	"go.akarpov.ru/aego/editor/panels/sceneview"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 const (

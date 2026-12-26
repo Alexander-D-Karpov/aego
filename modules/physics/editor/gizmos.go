@@ -3,13 +3,13 @@ package editor
 import (
 	"slices"
 
-	"aego/core/mathx"
-	"aego/editor/core/gizmo"
-	"aego/modules/physics/components"
-	"aego/modules/physics/world"
-	"aego/platform/input"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/modules/physics/world"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
 )
 
 const minSize = float32(0.01)

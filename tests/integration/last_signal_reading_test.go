@@ -8,12 +8,12 @@ import (
 	"strings"
 	"testing"
 
-	"aego/modules/gameui"
-	actions "aego/modules/input"
-	"aego/platform"
-	"aego/platform/headless"
-	raw "aego/platform/input"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/gameui"
+	actions "go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 func isolatedReadingProfile(t *testing.T) {

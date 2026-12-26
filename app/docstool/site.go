@@ -20,12 +20,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"aego/app/assembly/builtin"
-	"aego/app/export/webaudio"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/project"
-	"aego/project/remoteexample"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/app/export/webaudio"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/project/remoteexample"
 )
 
 type Env struct {
@@ -429,7 +429,7 @@ func (e *Env) tryApp(dir string) (string, error) {
 		return "", err
 	}
 	story := filepath.Join(dir, "story.wasm")
-	if err := e.goCmd(e.Engine, []string{"GOOS=js", "GOARCH=wasm"}, "build", "-tags", "aego_nonative", "-trimpath", "-ldflags", "-s -w", "-o", story, "./cmd/aego-story-try"); err != nil {
+	if err := e.goCmd(e.Engine, []string{"GOOS=js", "GOARCH=wasm"}, "build", "-tags", "aego_nonative,aego_story_try", "-trimpath", "-ldflags", "-s -w", "-o", story, "./cmd/aego-try"); err != nil {
 		return "", fmt.Errorf("story lessons build failed: %w", err)
 	}
 	if _, err := gzipCopy(story); err != nil {

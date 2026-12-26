@@ -5,13 +5,13 @@ import (
 	"slices"
 	"time"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render"
-	"aego/render/lighting"
-	"aego/render/material"
-	"aego/render/sprite"
-	"aego/vfs"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/vfs"
 )
 
 // RichScene exercises every persistent lighting resource category. It is also used immediately before/after a real browser context loss.

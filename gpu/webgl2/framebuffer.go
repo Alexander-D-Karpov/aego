@@ -3,10 +3,10 @@
 package webgl2
 
 import (
-	"aego/core/errs"
-	"aego/core/handle"
-	"aego/core/log"
-	"aego/gpu"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/gpu"
 )
 
 type fboKey struct {

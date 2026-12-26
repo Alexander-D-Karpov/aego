@@ -3,10 +3,10 @@ package input
 import (
 	"slices"
 
-	"aego/contracts/inputactions"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/engine/module"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 func (c *Config) clone() Config {

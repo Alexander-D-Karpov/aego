@@ -9,13 +9,13 @@ import (
 	"syscall/js"
 	"time"
 
-	"aego/core/errs"
-	"aego/core/handle"
-	"aego/core/log"
-	"aego/gpu"
-	"aego/gpu/internal/bufferdiff"
-	"aego/gpu/internal/glstate"
-	"aego/gpu/internal/texshadow"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/internal/bufferdiff"
+	"go.akarpov.ru/aego/gpu/internal/glstate"
+	"go.akarpov.ru/aego/gpu/internal/texshadow"
 )
 
 const (

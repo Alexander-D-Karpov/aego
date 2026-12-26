@@ -3,7 +3,7 @@ package curve
 import (
 	"math"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type Easing uint8

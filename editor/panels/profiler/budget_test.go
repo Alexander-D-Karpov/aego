@@ -3,8 +3,8 @@ package profiler
 import (
 	"testing"
 
-	"aego/core/stats"
-	"aego/editor/core/context"
+	"go.akarpov.ru/aego/core/stats"
+	"go.akarpov.ru/aego/editor/core/context"
 )
 
 type notices struct{ n int }

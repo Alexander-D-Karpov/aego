@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"os"
 
-	"aego/app/agent"
-	"aego/editor/core/document"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 func documentToolSchema() map[string]any {

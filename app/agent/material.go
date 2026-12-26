@@ -8,14 +8,14 @@ import (
 	"slices"
 	"strings"
 
-	"aego/asset"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/render/texture"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 func materialCommands() []*Command {

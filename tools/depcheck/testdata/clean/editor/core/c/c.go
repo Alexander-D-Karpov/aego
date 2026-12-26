@@ -1,5 +1,5 @@
 package c
 
 import (
-	_ "aego/core/a"
+	_ "go.akarpov.ru/aego/core/a"
 )

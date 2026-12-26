@@ -746,7 +746,7 @@ Project Go code in `native/` exposes functions, constants and component members 
 ```go
 package native
 
-import "aego/sdk"
+import "go.akarpov.ru/aego/sdk"
 
 type Health struct {
 	Current float32 `aego:"current"`
@@ -772,7 +772,7 @@ A component registered through `sdk.Component[T]` exposes every field marked wit
 ```go
 package native
 
-import "aego/sdk"
+import "go.akarpov.ru/aego/sdk"
 
 type Health struct {
 	Current float32 `aego:"current"`
@@ -802,7 +802,7 @@ A module that owns long-lived objects hands them to scripts as handles:
 ```go
 package native
 
-import "aego/sdk"
+import "go.akarpov.ru/aego/sdk"
 
 // Request is a pending HTTP call; the key 0 is nil.
 type Request uint64

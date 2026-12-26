@@ -3,7 +3,7 @@
 package segmenter
 
 import (
-	ucd "aego/render/text/internal/typelib/typesetting/internal/unicodedata"
+	ucd "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/internal/unicodedata"
 )
 
 // Apply the Line Breaking Rules and returns the computed break opportunity

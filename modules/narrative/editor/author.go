@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/format/aetext"
-	"aego/format/dialogue"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
 )
 
 type port struct {

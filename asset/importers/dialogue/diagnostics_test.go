@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/importers/dialogue"
-	"aego/asset/pipeline"
-	graph "aego/format/dialogue"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/dialogue"
+	"go.akarpov.ru/aego/asset/pipeline"
+	graph "go.akarpov.ru/aego/format/dialogue"
 )
 
 func TestInvalidDialogueSources(t *testing.T) {

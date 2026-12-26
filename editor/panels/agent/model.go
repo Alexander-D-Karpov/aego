@@ -4,10 +4,10 @@ import (
 	"crypto/sha256"
 	"time"
 
-	"aego/editor/core/agentui"
-	"aego/ui/core"
-	"aego/ui/richtext"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/richtext"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type blockKind uint8

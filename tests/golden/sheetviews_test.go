@@ -7,13 +7,13 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/log"
-	"aego/editor/core/workspace"
-	animpanel "aego/editor/panels/animation"
-	"aego/project"
-	"aego/sdk"
-	"aego/tests/fixture"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	animpanel "go.akarpov.ru/aego/editor/panels/animation"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/sdk"
+	"go.akarpov.ru/aego/tests/fixture"
 )
 
 func platformerSession(t *testing.T) *edit.Session {

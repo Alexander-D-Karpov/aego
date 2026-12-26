@@ -3,12 +3,12 @@ package render2d
 import (
 	"strings"
 
-	"aego/asset"
-	"aego/contracts/shapes2d"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/render/lighting"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/shapes2d"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/scene"
 )
 
 func lightDiagnosticCode(err error) string {

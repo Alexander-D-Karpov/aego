@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 
-	ps "aego/render/text/internal/typelib/typesetting/font/cff/interpreter"
-	ot "aego/render/text/internal/typelib/typesetting/font/opentype"
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	ps "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/cff/interpreter"
+	ot "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
 )
 
 // LoadGlyph parses the glyph charstring to compute segments and path bounds.

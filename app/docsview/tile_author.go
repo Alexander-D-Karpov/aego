@@ -7,15 +7,15 @@ import (
 	"fmt"
 	"maps"
 
-	"aego/core/noise"
-	"aego/data"
-	"aego/editor/core/history/commands"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/modules/tiles"
-	"aego/modules/tiles/authoring"
-	"aego/scene"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/core/noise"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/modules/tiles/authoring"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 // The aqueduct experiments operate on the selected editable layer.

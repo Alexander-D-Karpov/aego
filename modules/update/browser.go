@@ -3,7 +3,7 @@ package update
 import (
 	"errors"
 
-	"aego/engine/module"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 var errBrowser = errors.New("updates are not available in the browser")

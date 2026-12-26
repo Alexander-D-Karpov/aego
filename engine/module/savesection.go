@@ -3,7 +3,7 @@ package module
 import (
 	"strings"
 
-	"aego/contracts/persistence"
+	"go.akarpov.ru/aego/contracts/persistence"
 )
 
 type OwnedSection struct {

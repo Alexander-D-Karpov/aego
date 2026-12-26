@@ -8,13 +8,13 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/art"
-	"aego/asset"
-	"aego/asset/importers/artsource"
-	"aego/core/ids"
-	"aego/editor/core/artedit"
-	"aego/editor/core/document"
-	"aego/editor/core/workspace"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/artsource"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 type artCloseFixture struct {

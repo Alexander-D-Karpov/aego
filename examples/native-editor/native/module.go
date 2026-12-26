@@ -1,11 +1,11 @@
 package native
 
 import (
-	"aego/core/mathx"
-	"aego/platform/input"
-	"aego/scene"
-	"aego/schema"
-	"aego/sdk"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/sdk"
 )
 
 type Rotator struct {

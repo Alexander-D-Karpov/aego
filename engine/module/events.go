@@ -3,8 +3,8 @@ package module
 import (
 	"strconv"
 
-	"aego/contracts/scriptevents"
-	"aego/script/abi"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/script/abi"
 )
 
 type ownedEvent struct {

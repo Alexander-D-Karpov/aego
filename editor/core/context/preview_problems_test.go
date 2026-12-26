@@ -3,8 +3,8 @@ package context
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/engine/problems"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/problems"
 )
 
 func TestSourceImportExplainsOnlyMatchingPreviewWarning(t *testing.T) {

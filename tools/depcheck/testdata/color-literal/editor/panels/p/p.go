@@ -1,6 +1,6 @@
 package p
 
-import "aego/core/mathx"
+import "go.akarpov.ru/aego/core/mathx"
 
 var bad = mathx.Color{R: 1, G: 1, B: 1, A: 0.5}
 

@@ -4,10 +4,10 @@ import (
 	"errors"
 	"path"
 
-	"aego/project/refactor"
-	"aego/scene/mutate"
-	"aego/scene/prefab"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/project/refactor"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/prefab"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func prefabCommands() []*Command {

@@ -3,13 +3,13 @@ package text
 import (
 	"encoding/json"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/sprite"
-	"aego/render/texture"
-	"aego/vfs"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/vfs"
 )
 
 type Glyph struct {

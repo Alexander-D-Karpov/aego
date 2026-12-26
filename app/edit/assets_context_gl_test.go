@@ -8,9 +8,9 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/core/log"
-	"aego/editor/core/workspace"
-	"aego/platform/sdl"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/platform/sdl"
 )
 
 // SDL events exercise the actual docked Assets grid, not an OS mouse device.

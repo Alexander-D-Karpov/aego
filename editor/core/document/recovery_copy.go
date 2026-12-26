@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 // WriteRecoveryCopy exports dirty documents to an explicitly chosen directory without overwriting files or restoring recovery; report partial copies on failure.

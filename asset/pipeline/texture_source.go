@@ -7,9 +7,9 @@ import (
 	"os"
 	"strings"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/engine/res"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/res"
 )
 
 // TextureSourceInfo resolves source metadata (including a dirty editor overlay) for semantic mutations. Runtime code must use TextureMetadataSource instead.

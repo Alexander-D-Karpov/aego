@@ -1,8 +1,8 @@
 package shaping
 
 import (
-	"aego/render/text/internal/typelib/typesetting/font"
-	"aego/render/text/internal/typelib/typesetting/harfbuzz"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/harfbuzz"
 )
 
 // adjust the cache size of the zero value, used by default

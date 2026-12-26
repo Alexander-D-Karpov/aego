@@ -1,9 +1,9 @@
 package render2d
 
 import (
-	"aego/asset"
-	"aego/contracts/cinematic"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/scene"
 )
 
 func (ls *lightingState) presented(h scene.NodeHandle, original *SpriteRenderer, copyTo *SpriteRenderer) *SpriteRenderer {

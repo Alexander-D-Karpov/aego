@@ -1,7 +1,7 @@
 // Package portrait exposes the visual state of an active speaker to game screens.
 package portrait
 
-import "aego/core/ids"
+import "go.akarpov.ru/aego/core/ids"
 
 const (
 	ServiceID        = "portrait.source"

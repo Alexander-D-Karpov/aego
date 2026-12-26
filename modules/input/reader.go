@@ -1,8 +1,8 @@
 package input
 
 import (
-	"aego/core/mathx"
-	raw "aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 type sample struct {

@@ -1,12 +1,12 @@
 package langsvc
 
 import (
-	"aego/script/checker"
-	"aego/script/lexer"
-	"aego/script/resolver"
-	"aego/script/source"
-	"aego/script/token"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/script/checker"
+	"go.akarpov.ru/aego/script/lexer"
+	"go.akarpov.ru/aego/script/resolver"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/token"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 var builtinOrder = []string{

@@ -87,7 +87,7 @@ import (
 	"fmt"
 	"unsafe"
 
-	"aego/platform/input"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 // TestInputWindow keeps SDL input smoke independent of the runner's OpenGL driver.

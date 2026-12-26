@@ -1,10 +1,10 @@
 package gameui
 
 import (
-	"aego/contracts/cinematic"
-	"aego/engine"
-	"aego/format/uidoc"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 type movieTexture struct {

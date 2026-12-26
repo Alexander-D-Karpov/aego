@@ -1,9 +1,9 @@
 package lexer
 
 import (
-	"aego/script/diag"
-	"aego/script/source"
-	"aego/script/token"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/token"
 )
 
 type Comment struct {

@@ -3,13 +3,13 @@ package render3d
 import (
 	"strings"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/scene/frame"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 const (

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	m "aego/core/mediatime"
+	m "go.akarpov.ru/aego/core/mediatime"
 )
 
 func TestSubtitleChanges(t *testing.T) {

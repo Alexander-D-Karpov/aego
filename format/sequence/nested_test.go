@@ -5,9 +5,9 @@ import (
 	"slices"
 	"testing"
 
-	"aego/core/ids"
-	media "aego/core/mediatime"
-	a "aego/format/aetext"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
+	a "go.akarpov.ru/aego/format/aetext"
 )
 
 func nestedRig(t *testing.T) (*Program, bank, ids.AssetID) {

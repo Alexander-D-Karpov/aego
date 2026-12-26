@@ -3,7 +3,7 @@ package animedit_test
 import (
 	"testing"
 
-	"aego/editor/core/animedit"
+	"go.akarpov.ru/aego/editor/core/animedit"
 )
 
 func TestViewGroupsTracksAndKeepsFileOrderOfEvents(t *testing.T) {

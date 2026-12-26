@@ -8,13 +8,13 @@ import (
 	"strconv"
 	"unsafe"
 
-	media "aego/core/mediatime"
-	"aego/core/rewind"
-	"aego/engine"
-	"aego/format/aetext"
-	"aego/format/sequence"
-	"aego/save"
-	"aego/scene"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/scene"
 )
 
 type sequenceSection struct{}

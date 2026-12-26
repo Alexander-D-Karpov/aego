@@ -7,10 +7,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/app/export"
-	"aego/core/log"
-	"aego/runtime/bundle"
-	"aego/runtime/player"
+	"go.akarpov.ru/aego/app/export"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/runtime/bundle"
+	"go.akarpov.ru/aego/runtime/player"
 )
 
 func TestMusicEditorReleaseExports(t *testing.T) {

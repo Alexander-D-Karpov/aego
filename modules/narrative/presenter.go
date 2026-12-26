@@ -3,11 +3,11 @@ package narrative
 import (
 	"fmt"
 
-	"aego/contracts/dialogueui"
-	"aego/engine"
-	"aego/format/dialogue"
-	"aego/format/uidoc"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/dialogueui"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/scene"
 )
 
 func (s *Service) checkView(owner scene.NodeHandle, g *dialogue.Graph, player int) error {

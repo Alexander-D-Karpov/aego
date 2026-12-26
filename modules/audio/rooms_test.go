@@ -6,11 +6,11 @@ import (
 	"math"
 	"testing"
 
-	"aego/audio/mix"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/format/aetext"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestSplitListenerRoom(t *testing.T) {

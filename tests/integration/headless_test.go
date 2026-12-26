@@ -3,9 +3,9 @@ package integration
 import (
 	"testing"
 
-	"aego/core/log"
-	"aego/demos/basic"
-	"aego/engine"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/demos/basic"
+	"go.akarpov.ru/aego/engine"
 )
 
 func newEngine(t *testing.T) (*engine.Engine, *basic.Demo) {

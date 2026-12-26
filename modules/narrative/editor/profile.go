@@ -1,10 +1,10 @@
 package editor
 
 import (
-	"aego/editor/core/context"
-	"aego/engine/i18n"
-	"aego/modules/narrative"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/narrative"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func drawStoryProfile(ed *context.Editor) {

@@ -4,8 +4,8 @@ import (
 	"encoding/base64"
 	"encoding/json"
 
-	"aego/contracts/inputactions"
-	lp "aego/contracts/localplay"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	lp "go.akarpov.ru/aego/contracts/localplay"
 )
 
 const seatHeader = "aeinput 4"

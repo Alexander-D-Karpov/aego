@@ -10,11 +10,11 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/audio/mix"
-	"aego/gpu"
-	"aego/gpu/gl33"
-	"aego/platform"
-	"aego/platform/sdl"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/gl33"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/sdl"
 )
 
 type glPlayback struct {

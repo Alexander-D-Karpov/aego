@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/ids"
-	media "aego/core/mediatime"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 type Facts interface {

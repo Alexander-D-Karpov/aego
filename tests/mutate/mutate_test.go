@@ -6,13 +6,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/asset"
-	"aego/core/ids"
-	"aego/scene/mutate"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 type stats struct {

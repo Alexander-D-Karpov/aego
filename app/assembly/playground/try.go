@@ -7,13 +7,13 @@ import (
 	"fmt"
 	"strings"
 
-	"aego/asset"
-	"aego/asset/loader"
-	"aego/asset/trybundle"
-	"aego/core/ids"
-	"aego/script/bytecode"
-	"aego/vfs"
-	"aego/vfs/memfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/asset/trybundle"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/vfs"
+	"go.akarpov.ru/aego/vfs/memfs"
 )
 
 // EncodeTry packs the compiled script of a try scene for a docs page: base64 modules joined by commas.

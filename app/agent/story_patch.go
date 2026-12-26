@@ -6,11 +6,11 @@ import (
 	"regexp"
 	"slices"
 
-	media "aego/core/mediatime"
-	"aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/format/sequence"
-	"aego/scene/mutate"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 type storyEdit struct {

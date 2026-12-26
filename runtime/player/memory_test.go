@@ -7,10 +7,10 @@ import (
 	"io"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/runtime/bundle"
-	"aego/vfs/pakfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/runtime/bundle"
+	"go.akarpov.ru/aego/vfs/pakfs"
 )
 
 func TestMountBytes(t *testing.T) {

@@ -4,9 +4,9 @@ import (
 	"slices"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/vfs/pakfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/vfs/pakfs"
 )
 
 func TestRangedStartupFollowsMainSceneAssetsOnly(t *testing.T) {

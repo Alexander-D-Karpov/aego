@@ -5,13 +5,13 @@ import (
 	"slices"
 	"unsafe"
 
-	"aego/modules/render2d"
-	"aego/render/postfx"
-	"aego/render/shader"
-	"aego/scene"
-	"aego/scene/mutate"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func postEffectCommands() []*Command {

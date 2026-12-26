@@ -4,16 +4,16 @@ import (
 	"slices"
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/slice"
-	"aego/editor/core/workspace"
-	animpanel "aego/editor/panels/animation"
-	"aego/modules/render2d"
-	"aego/platform"
-	"aego/platform/input"
-	"aego/scene"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/slice"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	animpanel "go.akarpov.ru/aego/editor/panels/animation"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
 )
 
 func clickTile(t *testing.T, s *edit.Session, at mathx.Vec2, mods input.Mods) {

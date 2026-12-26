@@ -6,13 +6,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	audioimp "aego/asset/importers/audio"
-	"aego/asset/pipeline"
-	_ "aego/audio/codec/vorbis"
-	"aego/audio/codec/wav"
-	"aego/core/ids"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/asset"
+	audioimp "go.akarpov.ru/aego/asset/importers/audio"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	_ "go.akarpov.ru/aego/modules/audio/core/codec/vorbis"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
 )
 
 func importSound(t *testing.T, imp *audioimp.Importer, path string, src []byte, set map[string]aetext.Value) (*asset.AudioArtifact, error) {

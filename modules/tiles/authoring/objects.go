@@ -10,13 +10,13 @@ import (
 	"math"
 	"slices"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/format/aetext"
-	"aego/modules/tiles"
-	"aego/scene"
-	"aego/scene/mutate"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 type objectEntry struct {

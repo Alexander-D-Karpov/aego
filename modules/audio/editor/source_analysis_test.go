@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset"
-	"aego/audio/codec"
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/modules/audio"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/audio/core/codec"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func sourceAnalysisFixture(t *testing.T) (*workingAudioFixture, ClipView) {

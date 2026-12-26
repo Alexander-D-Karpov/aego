@@ -1,6 +1,6 @@
 package localplay
 
-import "aego/core/mathx"
+import "go.akarpov.ru/aego/core/mathx"
 
 type Viewports [MaxSeats]mathx.Rect
 

@@ -5,12 +5,12 @@ import (
 	"strings"
 	"testing"
 
-	lp "aego/contracts/localplay"
-	"aego/core/ids"
-	"aego/engine"
-	"aego/format/aetext"
-	raw "aego/platform/input"
-	"aego/save"
+	lp "go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 func TestSeatCaptureAndHandoff(t *testing.T) {

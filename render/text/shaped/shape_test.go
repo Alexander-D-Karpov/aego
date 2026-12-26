@@ -1,10 +1,10 @@
 package shaped
 
 import (
-	"aego/format/fontpack"
-	"aego/gpu/null"
 	"crypto/sha256"
 	"fmt"
+	"go.akarpov.ru/aego/format/fontpack"
+	"go.akarpov.ru/aego/gpu/null"
 	"os"
 	"slices"
 	"testing"

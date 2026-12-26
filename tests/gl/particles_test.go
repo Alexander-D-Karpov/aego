@@ -6,16 +6,16 @@ import (
 	"math"
 	"testing"
 
-	"aego/asset"
-	"aego/core/curve"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/modules/particles"
-	"aego/render"
-	"aego/render/material"
-	"aego/render/sprite"
-	"aego/render/view"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 type particleMaterial struct {

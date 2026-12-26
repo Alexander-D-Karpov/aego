@@ -1,8 +1,8 @@
 package shapes2d
 
 import (
-	"aego/core/ids"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 // OcclusionSource publishes authored shadow contours in owner-local coordinates.

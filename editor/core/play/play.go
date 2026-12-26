@@ -6,31 +6,31 @@ import (
 	"strconv"
 	"time"
 
-	"aego/asset"
-	"aego/contracts/inputactions"
-	"aego/contracts/persistence"
-	"aego/core/clock"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/core/rewind"
-	"aego/core/rng"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/history"
-	"aego/editor/core/history/commands"
-	"aego/engine"
-	"aego/engine/i18n"
-	"aego/engine/recorder"
-	"aego/platform"
-	"aego/platform/input"
-	"aego/render/rt"
-	"aego/render/view"
-	"aego/scene"
-	"aego/scene/frame"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/core/rng"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/recorder"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/rt"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 type State uint8
@@ -81,6 +81,7 @@ type Controller struct {
 	release     func(*input.State) bool
 	hint        func() string
 	hist        *recording
+	sceneIndex  int
 	limit       int
 	cursor      int
 	beyond      bool
@@ -297,6 +298,8 @@ func (c *Controller) Start(d *document.SceneDocument) error {
 		return err
 	}
 	c.hist = newHistory(data, real.Path, c.limit)
+	c.sceneIndex = 0
+	c.hist.scenes = []sceneStart{{data: data, name: real.Path, seed: c.seed, doc: real.ID}}
 	c.cursor, c.beyond, c.stepReq, c.rebase = 0, false, stepNone, false
 	c.assetRev = c.ctx.AssetRev
 	c.doc = real.ID
@@ -322,6 +325,14 @@ func (c *Controller) SceneID() ids.AssetID {
 }
 
 func (c *Controller) LoadScene(id ids.AssetID) error {
+	return c.loadScene(id, nil)
+}
+
+func (c *Controller) LoadPortal(id ids.AssetID, arrive func(*engine.World)) error {
+	return c.loadScene(id, arrive)
+}
+
+func (c *Controller) loadScene(id ids.AssetID, arrive func(*engine.World)) error {
 	ctx := c.ctx
 	d := ctx.Docs.Get(c.doc)
 	// a scene that is not an asset, such as a docs Try it scene, saves with a zero id and reloads itself
@@ -338,10 +349,16 @@ func (c *Controller) LoadScene(id ids.AssetID) error {
 			return err
 		}
 	}
+	if arrive != nil && c.hist != nil && !c.beyond && c.hist.end < 0 {
+		return c.crossPortal(d, arrive)
+	}
 	held := c.held
 	captured, origin, size := c.captured, c.origin, c.size
 	if err := c.Start(d); err != nil {
 		return err
+	}
+	if arrive != nil {
+		arrive(c.world)
 	}
 	c.SetCapture(captured, origin, size)
 	if held {

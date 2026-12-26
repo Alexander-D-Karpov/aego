@@ -3,7 +3,7 @@ package scene
 import (
 	"testing"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func TestNodeRefResolves(t *testing.T) {

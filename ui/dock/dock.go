@@ -3,13 +3,13 @@ package dock
 import (
 	"math"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/format/aetext"
-	"aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/draw"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/draw"
 )
 
 const LayoutVersion = 2

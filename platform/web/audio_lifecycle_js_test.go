@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"aego/platform"
+	"go.akarpov.ru/aego/platform"
 )
 
 func TestAudioToolbarStateAndUnlock(t *testing.T) {

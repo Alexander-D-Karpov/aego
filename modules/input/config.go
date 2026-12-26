@@ -1,8 +1,8 @@
 package input
 
 import (
-	"aego/contracts/localplay"
-	"aego/core/errs"
+	"go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/errs"
 )
 
 const (

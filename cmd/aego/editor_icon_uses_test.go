@@ -14,9 +14,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/docicons"
-	"aego/app/docstool"
-	regdocs "aego/engine/docs"
+	"go.akarpov.ru/aego/app/docicons"
+	"go.akarpov.ru/aego/app/docstool"
+	regdocs "go.akarpov.ru/aego/engine/docs"
 )
 
 var editorIconLike = regexp.MustCompile(`^[a-z][a-z0-9_]*\.[a-z0-9_]+$`)

@@ -1,10 +1,10 @@
 package loader
 
 import (
-	"aego/asset"
-	"aego/asset/silhouette"
-	"aego/core/ids"
 	"errors"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/silhouette"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 // SpriteShadow reads prepared artifacts, never source PNGs or GPU readbacks.

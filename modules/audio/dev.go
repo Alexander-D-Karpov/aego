@@ -3,9 +3,9 @@
 package audio
 
 import (
-	audioimp "aego/asset/importers/audio"
-	"aego/asset/pipeline"
-	"aego/engine/module"
+	audioimp "go.akarpov.ru/aego/asset/importers/audio"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 func registerDev(r *module.Registry) {

@@ -1,15 +1,15 @@
 package settingsui
 
 import (
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/i18n"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/engine/settings"
-	raw "aego/platform/input"
-	"aego/schema"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
+	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type Editor struct {

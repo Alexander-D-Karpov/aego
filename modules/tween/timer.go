@@ -1,9 +1,9 @@
 package tween
 
 import (
-	"aego/core/errs"
-	"aego/scene"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type TimerOptions struct {

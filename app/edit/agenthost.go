@@ -9,11 +9,11 @@ import (
 	"strings"
 	"unicode"
 
-	"aego/app/agent"
-	"aego/app/agentui/backend"
-	"aego/app/edit/agentbridge"
-	"aego/editor/core/agentui"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 // agentHost runs the model and the bridge for the Agent panel; the bridge and the process start on the first message (D343).

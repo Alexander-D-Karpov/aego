@@ -3,11 +3,11 @@ package player
 import (
 	"runtime/metrics"
 
-	"aego/core/clock"
-	"aego/engine"
-	"aego/gpu"
-	"aego/platform"
-	"aego/render"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/render"
 )
 
 var statNames = [...]string{

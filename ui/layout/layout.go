@@ -1,8 +1,8 @@
 package layout
 
 import (
-	"aego/core/mathx"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func Padding(c *core.Context, p float32, fn func()) {

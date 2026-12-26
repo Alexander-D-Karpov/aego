@@ -15,9 +15,9 @@ import (
 	"strings"
 	"time"
 
-	"aego/app/proc"
-	"aego/editor/core/session"
-	"aego/project"
+	"go.akarpov.ru/aego/app/proc"
+	"go.akarpov.ru/aego/editor/core/session"
+	"go.akarpov.ru/aego/project"
 )
 
 const (

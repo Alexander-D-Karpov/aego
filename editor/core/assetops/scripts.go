@@ -6,13 +6,13 @@ import (
 	"regexp"
 	"strings"
 
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/editor/core/history/commands"
-	"aego/engine/i18n"
-	"aego/project/refactor"
-	"aego/scene/scriptcomp"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/project/refactor"
+	"go.akarpov.ru/aego/scene/scriptcomp"
 )
 
 var scriptDecl = regexp.MustCompile(`\bscript\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{`)

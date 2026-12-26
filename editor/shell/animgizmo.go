@@ -1,11 +1,11 @@
 package shell
 
 import (
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/animedit"
-	"aego/editor/core/gizmo"
-	"aego/modules/animation"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/animedit"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/modules/animation"
 )
 
 const pathPick = 8

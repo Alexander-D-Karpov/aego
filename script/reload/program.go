@@ -3,8 +3,8 @@ package reload
 import (
 	"sort"
 
-	"aego/script/abi"
-	"aego/script/bytecode"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bytecode"
 )
 
 type Program struct {

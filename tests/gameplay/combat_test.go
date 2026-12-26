@@ -4,12 +4,12 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/modules/gameplay"
-	"aego/modules/physics/components"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/modules/gameplay"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/scene"
 )
 
 func (r *rig) node(p mathx.Vec2) scene.NodeHandle {

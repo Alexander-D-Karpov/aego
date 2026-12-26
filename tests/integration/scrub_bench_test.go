@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/edit"
-	"aego/core/log"
-	"aego/editor/core/play"
-	"aego/sdk"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/sdk"
 )
 
 const scrubFrames = 3600

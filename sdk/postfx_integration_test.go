@@ -1,11 +1,11 @@
 package sdk_test
 
 import (
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/modules/render2d"
-	"aego/scene"
-	"aego/sdk"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/sdk"
 	"testing"
 )
 

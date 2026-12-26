@@ -5,10 +5,10 @@ import (
 	"runtime/metrics"
 	"time"
 
-	"aego/core/clock"
-	"aego/core/errs"
-	"aego/core/rng"
-	"aego/platform"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/rng"
+	"go.akarpov.ru/aego/platform"
 )
 
 const idleSleep = 16 * time.Millisecond

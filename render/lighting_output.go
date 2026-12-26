@@ -5,13 +5,13 @@ import (
 	"math"
 	"time"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/lighting"
-	"aego/render/rt"
-	"aego/render/shader"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/render/rt"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/view"
 )
 
 type OutputInfo struct {

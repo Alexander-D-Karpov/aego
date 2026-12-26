@@ -3,14 +3,14 @@ package wasm
 import (
 	"testing"
 
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/platform"
-	"aego/platform/headless"
-	"aego/platform/input"
-	"aego/render"
-	renderhost "aego/render/host"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render"
+	renderhost "go.akarpov.ru/aego/render/host"
 )
 
 type probe struct {

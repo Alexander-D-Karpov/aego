@@ -1,9 +1,9 @@
 package agent
 
 import (
-	"aego/asset"
 	"bytes"
 	"fmt"
+	"go.akarpov.ru/aego/asset"
 	"image"
 	"image/png"
 	"os"
@@ -11,9 +11,9 @@ import (
 	"slices"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/modules/tiles"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestTiledPreflightReportsDependenciesAndLosses(t *testing.T) {

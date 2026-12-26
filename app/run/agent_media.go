@@ -8,12 +8,12 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"aego/app/agent"
-	"aego/audio/mix"
-	"aego/core/ids"
-	"aego/format/matroska"
-	"aego/modules/audio"
-	"aego/render/recording"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/render/recording"
 )
 
 type runClip struct {

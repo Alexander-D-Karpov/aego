@@ -1,8 +1,8 @@
 package sdk
 
 import (
-	"aego/contracts/accessibility"
-	"aego/modules/gameui"
+	"go.akarpov.ru/aego/contracts/accessibility"
+	"go.akarpov.ru/aego/modules/gameui"
 )
 
 type (

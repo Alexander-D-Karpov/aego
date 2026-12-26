@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"reflect"
 
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 var (

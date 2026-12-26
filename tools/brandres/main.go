@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/app/export/icon"
-	"aego/app/export/winres"
+	"go.akarpov.ru/aego/app/export/icon"
+	"go.akarpov.ru/aego/app/export/winres"
 )
 
 var icoSizes = []int{16, 32, 48, 256}

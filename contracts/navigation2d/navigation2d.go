@@ -1,7 +1,7 @@
 // Package navigation2d defines world-space path queries shared by grid and mesh navigators.
 package navigation2d
 
-import "aego/core/mathx"
+import "go.akarpov.ru/aego/core/mathx"
 
 type PathStatus uint8
 

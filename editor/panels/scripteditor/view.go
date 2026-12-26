@@ -1,6 +1,6 @@
 package scripteditor
 
-import "aego/editor/core/code"
+import "go.akarpov.ru/aego/editor/core/code"
 
 func (p *Panel) restoreSel() {
 	if !p.ownSet {

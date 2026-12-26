@@ -1,12 +1,12 @@
 package editor
 
 import (
-	"aego/editor/core/workspace"
-	"aego/editor/ext"
-	"aego/engine"
-	"aego/engine/i18n"
-	"aego/modules/input"
-	raw "aego/platform/input"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/input"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 func Hook(e *ext.Registry) error {

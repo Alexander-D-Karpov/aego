@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/log"
-	"aego/editor/shell/launcher"
-	"aego/platform"
-	"aego/project"
-	"aego/project/remoteexample"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/shell/launcher"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/project/remoteexample"
 )
 
 type countingLauncherUpdates struct{ ticks int }

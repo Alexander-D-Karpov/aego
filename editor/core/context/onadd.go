@@ -3,11 +3,11 @@ package context
 import (
 	"math"
 
-	"aego/core/mathx"
-	"aego/editor/core/shape"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
 )
 
 func (e *Editor) AddContext(s *scene.Scene, h scene.NodeHandle) module.AddContext {

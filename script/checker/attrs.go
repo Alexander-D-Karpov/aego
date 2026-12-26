@@ -1,10 +1,10 @@
 package checker
 
 import (
-	"aego/script/ast"
-	"aego/script/bytecode"
-	"aego/script/diag"
-	"aego/script/types"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/types"
 )
 
 func exportable(t *types.Type) bool {

@@ -1,10 +1,10 @@
 package shaped
 
 import (
-	"aego/render/text/internal/typelib/typesetting/font"
-	ot "aego/render/text/internal/typelib/typesetting/font/opentype"
-	"aego/render/text/internal/typelib/ximage/vector"
 	"fmt"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font"
+	ot "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype"
+	"go.akarpov.ru/aego/render/text/internal/typelib/ximage/vector"
 	"image"
 	"math"
 )

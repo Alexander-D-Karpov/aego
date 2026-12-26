@@ -1,12 +1,12 @@
 package agent
 
 import (
-	"aego/editor/core/agentui"
-	"aego/gpu/null"
-	"aego/platform/clip"
-	"aego/ui/core"
 	"bytes"
 	"errors"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/platform/clip"
+	"go.akarpov.ru/aego/ui/core"
 	"image"
 	"image/png"
 	"strings"

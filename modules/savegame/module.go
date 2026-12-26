@@ -3,15 +3,15 @@ package savegame
 import (
 	"strings"
 
-	"aego/contracts/localplay"
-	"aego/contracts/persistence"
-	"aego/contracts/scriptevents"
-	"aego/core/log"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/format/aetext"
-	"aego/save"
-	"aego/schema"
+	"go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/savegame/save"
 )
 
 const (

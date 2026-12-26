@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/core/log"
+	"go.akarpov.ru/aego/core/log"
 )
 
 func TestImageAssetAuthoringWorkflowNative(t *testing.T) {

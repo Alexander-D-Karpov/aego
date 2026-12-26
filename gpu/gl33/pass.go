@@ -3,12 +3,12 @@ package gl33
 import (
 	"math"
 
-	"aego/core/handle"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/gpu/gl33/gl"
-	"aego/gpu/internal/glstate"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/gl33/gl"
+	"go.akarpov.ru/aego/gpu/internal/glstate"
 )
 
 type frame struct {

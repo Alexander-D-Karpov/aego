@@ -3,7 +3,7 @@ package fakephys
 import (
 	"unsafe"
 
-	"aego/core/rewind"
+	"go.akarpov.ru/aego/core/rewind"
 )
 
 var _ rewind.Keyframer = (*State)(nil)

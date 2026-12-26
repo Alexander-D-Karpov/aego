@@ -3,10 +3,10 @@ package physics_test
 import (
 	"testing"
 
-	"aego/contracts/physics2d"
-	"aego/core/mathx"
-	"aego/modules/physics/components"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/scene"
 )
 
 type castScene struct {

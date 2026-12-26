@@ -4,11 +4,11 @@ import (
 	"reflect"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/silhouette"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/gpu"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/silhouette"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
 )
 
 // A first-frame reference must share the source sprite’s UVs and silhouette even when a full sheet is also available.

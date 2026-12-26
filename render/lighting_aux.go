@@ -4,13 +4,13 @@ import (
 	"fmt"
 	"time"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/lighting"
-	"aego/render/shader"
-	"aego/render/texture"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/render/view"
 )
 
 const maxCookieLayers = 32

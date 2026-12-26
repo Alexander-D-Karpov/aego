@@ -3,9 +3,9 @@ package parser
 import (
 	"testing"
 
-	"aego/script/ast"
-	"aego/script/diag"
-	"aego/script/token"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/token"
 )
 
 func hasCode(ds []diag.Diagnostic, code string) bool {

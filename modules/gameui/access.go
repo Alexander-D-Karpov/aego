@@ -3,14 +3,14 @@ package gameui
 import (
 	"strconv"
 
-	access "aego/contracts/accessibility"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/i18n"
-	"aego/format/locales"
-	"aego/format/uidoc"
-	"aego/scene"
+	access "go.akarpov.ru/aego/contracts/accessibility"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/scene"
 )
 
 type accessState struct {

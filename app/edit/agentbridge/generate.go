@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"aego/app/agent"
-	"aego/app/agent/mcp"
-	ed "aego/editor/core/context"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agent/mcp"
+	ed "go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 type variantSet struct {

@@ -4,9 +4,9 @@ import (
 	"reflect"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/platform"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func fenceMouse(kind platform.EventKind, x, y float32, button input.Button) platform.Event {

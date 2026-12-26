@@ -6,11 +6,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/importers/video"
-	"aego/asset/pipeline"
-	"aego/core/log"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/video"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestMovieSnapshotVerifiesEveryPage(t *testing.T) {

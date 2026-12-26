@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/script/bind"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func TestReflectionFallbackFailsRuntimeBuild(t *testing.T) {

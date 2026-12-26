@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/agentui"
 )
 
 func TestRepeatedFailedRunsGroupWithoutLosingTranscript(t *testing.T) {

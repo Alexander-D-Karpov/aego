@@ -4,12 +4,12 @@ import (
 	"context"
 	"fmt"
 
-	"aego/core/ids"
-	"aego/core/noise"
-	"aego/format/aetext"
-	"aego/modules/tiles"
-	"aego/scene"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/noise"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 // ScatterOps places linked prefab instances at cell centers.

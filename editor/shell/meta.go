@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 const CommandRepairMeta = "assets.repair_meta"

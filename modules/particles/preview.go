@@ -3,10 +3,10 @@ package particles
 import (
 	"errors"
 
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/scene"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 // Preview owns only a simulator and its borrowed asset resolver. No gameplay component or callbacks are created.

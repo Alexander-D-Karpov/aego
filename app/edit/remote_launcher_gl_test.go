@@ -20,12 +20,12 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/log"
-	"aego/editor/shell/launcher"
-	"aego/engine"
-	"aego/platform/sdl"
-	"aego/project"
-	"aego/project/remoteexample"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/shell/launcher"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/platform/sdl"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/project/remoteexample"
 )
 
 type trackedLauncherRemote struct {

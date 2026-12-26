@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"aego/tools/stationradio"
+	"go.akarpov.ru/aego/tools/stationradio"
 )
 
 func main() {

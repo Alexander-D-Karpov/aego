@@ -7,12 +7,12 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/platform/clip"
-	"aego/render/texture"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/clip"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type draftImage struct {

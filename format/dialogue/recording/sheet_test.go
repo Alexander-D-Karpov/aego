@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/format/locales"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/locales"
 )
 
 func TestRecordingRoundTripAndStale(t *testing.T) {

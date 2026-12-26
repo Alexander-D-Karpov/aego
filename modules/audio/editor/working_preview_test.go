@@ -9,32 +9,32 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset"
-	audioimport "aego/asset/importers/audio"
-	"aego/asset/loader"
-	"aego/asset/pipeline"
-	"aego/audio/codec/wav"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/preview"
-	"aego/editor/core/tasks"
-	"aego/engine"
-	"aego/engine/base"
-	"aego/engine/i18n"
-	"aego/engine/module"
-	"aego/format/aetext"
-	"aego/gpu/null"
-	"aego/modules/audio"
-	"aego/platform/input"
-	"aego/project"
-	"aego/render/text"
-	"aego/render/texture"
-	"aego/scene"
-	"aego/script/bind"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/asset"
+	audioimport "go.akarpov.ru/aego/asset/importers/audio"
+	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/preview"
+	"go.akarpov.ru/aego/editor/core/tasks"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 type workingAudioFixture struct {
@@ -61,7 +61,7 @@ func newWorkingAudioFixture(t *testing.T, ext string, streamed bool) *workingAud
 		source = wav.Encode(pcm, 48000, 1, wav.EncodeOptions{Float: true})
 	} else {
 		var err error
-		source, err = os.ReadFile(filepath.Join("..", "..", "..", "audio", "codec", "testdata", "tone.ogg"))
+		source, err = os.ReadFile(filepath.Join("..", "..", "..", "modules", "audio", "core", "codec", "testdata", "tone.ogg"))
 		if err != nil {
 			t.Fatal(err)
 		}

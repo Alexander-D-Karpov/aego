@@ -9,13 +9,13 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset/pipeline"
+	"go.akarpov.ru/aego/asset/pipeline"
 
-	"aego/contracts/persistence"
-	"aego/format/aetext"
-	"aego/modules/narrative"
-	"aego/modules/savegame"
-	"aego/save"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/narrative"
+	"go.akarpov.ru/aego/modules/savegame"
+	"go.akarpov.ru/aego/modules/savegame/save"
 )
 
 type radioWatch struct{ emit func([]pipeline.Change) }

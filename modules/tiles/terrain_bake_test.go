@@ -5,11 +5,11 @@ package tiles
 import (
 	"testing"
 
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/scene"
-	"aego/scene/mutate"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func TestDocumentedTerrainBake(t *testing.T) {

@@ -10,12 +10,12 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/core/log"
-	"aego/editor/core/artedit"
-	"aego/editor/core/assetops"
-	"aego/editor/core/workspace"
-	"aego/project"
-	"aego/ui/dock"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/ui/dock"
 )
 
 // Reproduce double-clicking the asset at fixed SDL coordinates with Inspector and Assets sharing a dock.

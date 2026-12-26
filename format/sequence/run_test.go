@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	media "aego/core/mediatime"
-	a "aego/format/aetext"
+	media "go.akarpov.ru/aego/core/mediatime"
+	a "go.akarpov.ru/aego/format/aetext"
 )
 
 type store struct {

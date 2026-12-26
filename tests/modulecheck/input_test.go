@@ -4,14 +4,14 @@ import (
 	"slices"
 	"testing"
 
-	"aego/app/assembly"
-	"aego/engine"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/format/aetext"
-	inputmod "aego/modules/input"
-	"aego/script/bind"
-	"aego/tests/modulecheck/fakephys"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/format/aetext"
+	inputmod "go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/tests/modulecheck/fakephys"
 )
 
 func TestFakeProvidesInputActions(t *testing.T) {

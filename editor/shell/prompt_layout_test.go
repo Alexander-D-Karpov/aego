@@ -5,14 +5,14 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/engine/i18n"
-	"aego/platform/input"
-	"aego/render/text"
-	"aego/ui/core"
-	"aego/ui/theme"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/theme"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func TestQuestionPromptFitsWarningFieldsAndActions(t *testing.T) {

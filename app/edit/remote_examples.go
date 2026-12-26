@@ -8,10 +8,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/app/assembly/builtin"
-	"aego/editor/shell/launcher"
-	"aego/engine"
-	"aego/project/remoteexample"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/editor/shell/launcher"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/project/remoteexample"
 )
 
 // launcherRemote only orchestrates the existing checked store and HTTPS transport. It never starts a process or executes project code.

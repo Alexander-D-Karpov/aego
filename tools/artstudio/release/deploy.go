@@ -15,7 +15,7 @@ import (
 const rootMarker = ".aego-asset-studio-root.json"
 
 type deploymentRoot struct {
-	Schema      int  `json:"schema"`
+	Schema      int  `json:"engine/schema"`
 	Development bool `json:"development"`
 }
 type gateResult struct {
@@ -24,7 +24,7 @@ type gateResult struct {
 	LogSHA256 string `json:"logSHA256"`
 }
 type gateReport struct {
-	Schema         int          `json:"schema"`
+	Schema         int          `json:"engine/schema"`
 	BuildID        string       `json:"buildID"`
 	Commit         string       `json:"commit"`
 	SourceSHA256   string       `json:"sourceSHA256"`

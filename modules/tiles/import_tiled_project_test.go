@@ -1,14 +1,15 @@
 package tiles
 
 import (
+	"go.akarpov.ru/aego/modules/tiles/internal/mapfile"
 	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func TestTiledProjectGroupsAndExternalTilesets(t *testing.T) {
@@ -88,15 +89,15 @@ func TestLevelImportSourceBudget(t *testing.T) {
 		"maps/a": {Data: []byte("123")},
 		"maps/b": {Data: []byte("4567")},
 	}
-	reader := levelImportReader{files: files, remaining: 6}
-	if _, err := reader.read("maps"); err == nil {
+	reader := mapfile.New(files, 6)
+	if _, err := reader.Read("maps"); err == nil {
 		t.Fatal("directory accepted")
 	}
-	if data, err := reader.read("maps/a"); err != nil || string(data) != "123" {
+	if data, err := reader.Read("maps/a"); err != nil || string(data) != "123" {
 		t.Fatalf("first read: %q, %v", data, err)
 	}
-	if data, err := reader.read("maps/b"); err == nil || data != nil || reader.remaining != 3 {
-		t.Fatalf("over-budget read: %q, %v, remaining %d", data, err, reader.remaining)
+	if data, err := reader.Read("maps/b"); err == nil || data != nil || reader.Remaining() != 3 {
+		t.Fatalf("over-budget read: %q, %v, remaining %d", data, err, reader.Remaining())
 	}
 }
 

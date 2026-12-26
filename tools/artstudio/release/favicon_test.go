@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/brand"
+	"go.akarpov.ru/aego/app/brand"
 )
 
 func writeTestStudioIcon(t *testing.T, out string, names map[string]string) []byte {

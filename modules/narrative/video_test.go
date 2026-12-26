@@ -11,16 +11,16 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset"
-	"aego/contracts/cinematic"
-	"aego/contracts/localization"
-	"aego/contracts/persistence"
-	"aego/core/ids"
-	"aego/engine"
-	"aego/format/matroska"
-	"aego/format/sequence"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/contracts/localization"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/scene"
 )
 
 type testReel struct {

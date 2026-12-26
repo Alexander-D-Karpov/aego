@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func TestExpressionCutUndoAndReassign(t *testing.T) {

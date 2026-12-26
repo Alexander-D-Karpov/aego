@@ -3,10 +3,10 @@ package agentbridge
 import (
 	"encoding/json"
 
-	"aego/app/agent"
-	"aego/app/agent/mcp"
-	"aego/engine"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agent/mcp"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/project"
 )
 
 // StartProxy serves the agent commands to the CLI and outside agents while the editor is open, on loopback with its own token.

@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"testing"
 
-	"aego/art"
-	"aego/core/mathx"
-	"aego/platform/input"
-	"aego/render/text"
-	"aego/ui/theme"
+	"go.akarpov.ru/aego/core/mathx"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/ui/theme"
 )
 
 // These exercise the actual immediate-mode controls with synthetic input, not an OS/GPU or screenshot acceptance test.

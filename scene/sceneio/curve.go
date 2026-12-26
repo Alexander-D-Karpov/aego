@@ -1,10 +1,10 @@
 package sceneio
 
 import (
-	"aego/core/curve"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func CurveValue(c curve.Curve) aetext.Value {

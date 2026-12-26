@@ -9,15 +9,15 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/format/fontpack"
-	"aego/format/locales"
-	"aego/format/sequence"
-	"aego/format/uidoc"
-	"aego/gpu"
-	"aego/render/mesh"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/fontpack"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/mesh"
 )
 
 // TryArtifacts is a bounded prepared payload for documentation sessions, not a game archive; exports still use their directory manifest.

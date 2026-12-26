@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/app/agent"
-	"aego/engine/i18n"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/project"
 )
 
 // runDir holds the copies of unsaved scenes that scene.run plays, under the project's .aego.

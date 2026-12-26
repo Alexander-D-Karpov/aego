@@ -1,13 +1,13 @@
 package settings
 
 import (
-	"aego/engine"
-	"aego/engine/i18n"
-	es "aego/engine/settings"
-	"aego/format/aetext"
-	"aego/format/locales"
-	"aego/schema"
 	"fmt"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	es "go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/locales"
 )
 
 func language(v schema.Value) error {

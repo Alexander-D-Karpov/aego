@@ -10,7 +10,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"aego/engine/docs"
+	"go.akarpov.ru/aego/engine/docs"
 )
 
 // ReportRow is one page of aego docs report (D347).

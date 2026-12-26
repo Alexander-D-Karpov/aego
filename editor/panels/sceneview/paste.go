@@ -3,11 +3,11 @@ package sceneview
 import (
 	"path"
 
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/engine/i18n"
-	"aego/platform/clip"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/clip"
+	"go.akarpov.ru/aego/scene"
 )
 
 const (

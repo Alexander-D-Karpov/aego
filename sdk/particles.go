@@ -1,6 +1,6 @@
 package sdk
 
-import "aego/modules/particles"
+import "go.akarpov.ru/aego/modules/particles"
 
 type (
 	Particles        = particles.Service

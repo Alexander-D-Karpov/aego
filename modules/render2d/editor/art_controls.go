@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"math"
 
-	"aego/art"
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func artCell(row mathx.Rect, column, count int) mathx.Rect {

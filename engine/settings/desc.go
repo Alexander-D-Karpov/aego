@@ -5,8 +5,8 @@ import (
 	"strings"
 	"unicode"
 
-	"aego/core/mathx"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 const (

@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/scene/scriptcomp"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/scene/scriptcomp"
 )
 
 const scriptScene = `scene version=1 {

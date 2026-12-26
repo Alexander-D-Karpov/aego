@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"aego/engine/i18n"
-	"aego/platform"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform"
 )
 
 func command(target string) *exec.Cmd {

@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"aego/format/aetext"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 // Generate only explicitly requested fields. Source overrides are merged on the worker. Saved instance edits are restored later at the activation boundary.

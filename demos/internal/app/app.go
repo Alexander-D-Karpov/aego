@@ -1,15 +1,15 @@
 package app
 
 import (
-	"aego/core/mathx"
-	"aego/demos"
-	"aego/engine"
-	"aego/platform/input"
-	"aego/render"
-	renderhost "aego/render/host"
-	"aego/render/view"
-	"aego/ui/core"
-	"aego/ui/overlay"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/demos"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render"
+	renderhost "go.akarpov.ru/aego/render/host"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/overlay"
 )
 
 type Base struct {

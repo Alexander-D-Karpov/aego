@@ -6,13 +6,13 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/asset/pipeline"
-	"aego/data"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/workspace"
-	"aego/format/aetext"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/dataasset/data"
 )
 
 type structuredSaveFixture struct {

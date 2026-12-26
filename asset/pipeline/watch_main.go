@@ -5,8 +5,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"aego/asset"
-	"aego/core/ids"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 // WatchOnMain delivers imports through the frame queue. A timer may finish after a newer edit or project close.

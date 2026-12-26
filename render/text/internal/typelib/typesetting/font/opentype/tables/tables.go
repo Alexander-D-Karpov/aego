@@ -2,7 +2,7 @@
 
 package tables
 
-import "aego/render/text/internal/typelib/typesetting/font/opentype"
+import "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype"
 
 //go:generate ../../../../typesetting-utils/generators/binarygen/cmd/generator . _src.go
 

@@ -4,12 +4,12 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/script/abi"
-	"aego/script/ast"
-	"aego/script/bind/manifest"
-	"aego/script/checker"
-	"aego/script/resolver"
-	"aego/script/types"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/bind/manifest"
+	"go.akarpov.ru/aego/script/checker"
+	"go.akarpov.ru/aego/script/resolver"
+	"go.akarpov.ru/aego/script/types"
 )
 
 func typeString(t *types.Type) string {

@@ -6,13 +6,13 @@ import (
 	"regexp"
 	"strings"
 
-	"aego/app/agent"
-	"aego/core/ids"
-	"aego/editor/core/agentui"
-	"aego/editor/core/context"
-	"aego/engine/i18n"
-	"aego/scene/mutate"
-	"aego/schema"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 // view turns tool calls and their results into what the Agent panel shows: names instead of ids, Inspector labels instead of type paths (11b5a).

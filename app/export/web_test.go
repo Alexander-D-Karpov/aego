@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/project"
-	"aego/runtime/bundle"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/runtime/bundle"
 )
 
 var webTarget = Target{OS: "js", Arch: "wasm"}

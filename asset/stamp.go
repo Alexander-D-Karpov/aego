@@ -8,7 +8,7 @@ import (
 	"io"
 	"slices"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 // Stamp offsets are cell indices relative to the pivot. Each named layer is explicitly mapped to a destination by the placement tool.

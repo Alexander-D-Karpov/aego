@@ -4,13 +4,13 @@ import (
 	"os"
 	"path/filepath"
 
-	"aego/core/clock"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/platform"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/platform"
 )
 
-var Version = "0.15.0"
+var Version = "0.15.1"
 
 type Config struct {
 	Title             string

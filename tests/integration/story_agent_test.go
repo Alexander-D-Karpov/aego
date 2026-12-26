@@ -7,16 +7,16 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/agent"
-	"aego/app/agent/mcp"
-	"aego/app/agentui/backend"
-	"aego/app/edit"
-	"aego/app/edit/agentbridge"
-	"aego/core/log"
-	"aego/editor/shell"
-	"aego/format/dialogue"
-	"aego/format/dialogue/recording"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agent/mcp"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/shell"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/dialogue/recording"
+	"go.akarpov.ru/aego/project"
 )
 
 // Exercise both external command transports against the live document and the same proposal queue.

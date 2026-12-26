@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/mathx"
-	"aego/editor/core/play"
-	"aego/editor/panels/gameview"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/editor/panels/gameview"
 )
 
 type fakeScrub struct {

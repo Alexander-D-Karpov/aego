@@ -7,7 +7,7 @@ import (
 	"errors"
 	"math"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type Algorithm uint8

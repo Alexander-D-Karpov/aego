@@ -11,8 +11,8 @@ import (
 	"slices"
 	"testing"
 
-	"aego/app/playground"
-	"aego/engine/docs/democheck"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/engine/docs/democheck"
 )
 
 // Check the real AnimationPlayer after the contract's full warmup, not merely the runner's short bootstrap.

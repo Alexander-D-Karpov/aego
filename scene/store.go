@@ -1,9 +1,9 @@
 package scene
 
 import (
-	"aego/core/handle"
-	"aego/core/rewind"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine/schema"
 	"reflect"
 	"unsafe"
 )

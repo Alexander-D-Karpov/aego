@@ -7,12 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/ids"
-	"aego/engine"
-	"aego/format/dialogue"
-	"aego/format/matroska"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestIdleStoryNoAllocations(t *testing.T) {

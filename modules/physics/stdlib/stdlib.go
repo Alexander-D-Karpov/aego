@@ -1,13 +1,13 @@
 package stdlib
 
 import (
-	"aego/contracts/physics2d"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/modules/physics/systems"
-	"aego/scene"
-	"aego/script/bind"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/physics/systems"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type Lib struct {

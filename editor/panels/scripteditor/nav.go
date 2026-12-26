@@ -1,23 +1,23 @@
 package scripteditor
 
 import (
-	"aego/editor/core/fuzzy"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/editor/core/fuzzy"
+	"go.akarpov.ru/aego/engine/i18n"
 	"path"
 	"sort"
 	"strconv"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/editor/core/code"
-	"aego/editor/core/code/highlight"
-	"aego/editor/core/context"
-	"aego/platform/input"
-	"aego/script/diag"
-	"aego/script/langsvc"
-	"aego/ui/core"
-	"aego/ui/draw"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/code"
+	"go.akarpov.ru/aego/editor/core/code/highlight"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/langsvc"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/draw"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const (

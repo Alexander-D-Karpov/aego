@@ -4,8 +4,8 @@ import (
 	"strings"
 	"sync"
 
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
 )
 
 const nodeFallbackIcon = "cat.node"

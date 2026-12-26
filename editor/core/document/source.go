@@ -5,8 +5,8 @@ import (
 	"io/fs"
 	"os"
 
-	"aego/core/errs"
-	"aego/core/log"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
 )
 
 // OpenSource opens saved source without creating a document or reading its working journal; callers own the file and may impose format-specific streaming/size limits before decoding.

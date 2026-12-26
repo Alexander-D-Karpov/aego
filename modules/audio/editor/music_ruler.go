@@ -4,9 +4,9 @@ import (
 	"math"
 	"strconv"
 
-	"aego/audio/edit"
-	"aego/core/mathx"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/audio/core/edit"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 // The same absolute beat indices drive the labels and grid at every zoom.

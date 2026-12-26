@@ -1,14 +1,14 @@
 package commands
 
 import (
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/history"
-	"aego/engine/i18n"
-	"aego/scene"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 func node(t history.Target, id ids.NodeID) (*scene.Scene, scene.NodeHandle, error) {

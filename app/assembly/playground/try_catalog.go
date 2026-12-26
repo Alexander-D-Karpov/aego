@@ -3,11 +3,11 @@
 package playground
 
 import (
-	"aego/app/assembly"
-	"aego/engine/module"
-	"aego/modules/gameui"
-	inputmod "aego/modules/input"
-	"aego/modules/scripting"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/gameui"
+	inputmod "go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/modules/scripting"
 )
 
 // Catalog adds authored screen support to native tools and the documentation runtime.

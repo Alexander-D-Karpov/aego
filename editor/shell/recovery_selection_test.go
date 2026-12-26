@@ -5,17 +5,17 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/selection"
-	"aego/engine/i18n"
-	"aego/platform/input"
-	"aego/render/text"
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/schema"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/selection"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 // This uses the actual recovery confirmation with synthetic key input and a temporary project, not a physical window or the user's recovery files.

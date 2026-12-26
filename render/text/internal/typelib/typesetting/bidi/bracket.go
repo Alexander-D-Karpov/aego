@@ -4,7 +4,7 @@ import (
 	"container/list"
 	"sort"
 
-	ucd "aego/render/text/internal/typelib/typesetting/internal/unicodedata"
+	ucd "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/internal/unicodedata"
 )
 
 // This file contains a port of the reference implementation of the

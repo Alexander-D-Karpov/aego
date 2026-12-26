@@ -1,9 +1,9 @@
 package loader
 
 import (
-	"aego/asset"
-	"aego/core/ids"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 // NormalFor reads prepared AERG associations, not source names or .meta; its warmed path uses Texture's region/page caches without allocations.

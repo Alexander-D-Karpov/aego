@@ -1,8 +1,8 @@
 package culling
 
 import (
-	"aego/core/mathx"
-	"aego/render/sprite"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/sprite"
 )
 
 func Bounds(d *sprite.Draw, pixelsPerUnit float32) mathx.AABB2 {

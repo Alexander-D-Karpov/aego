@@ -3,8 +3,8 @@ package integration
 import (
 	"testing"
 
-	"aego/editor/core/workspace"
-	"aego/editor/panels/scripteditor"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/panels/scripteditor"
 )
 
 // A script opens in the biggest area, not next to Assets, also when the layout has no Scene View.

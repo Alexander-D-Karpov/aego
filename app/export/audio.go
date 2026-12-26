@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/data"
-	"aego/engine/problems"
-	"aego/modules/audio"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/scene"
 )
 
 type audioRouting struct {

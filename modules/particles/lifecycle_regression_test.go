@@ -1,12 +1,12 @@
 package particles
 
 import (
-	"aego/asset"
-	"aego/contracts/signals"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/scene"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/signals"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/vm"
 	"math"
 	"testing"
 )

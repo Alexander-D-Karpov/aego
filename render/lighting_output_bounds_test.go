@@ -3,9 +3,9 @@ package render
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/render/sprite"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/view"
 )
 
 func TestResolveRectContainsReceiverAtCameraRotations(t *testing.T) {

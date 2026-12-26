@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	ps "aego/render/text/internal/typelib/typesetting/font/cff/interpreter"
-	"aego/render/text/internal/typelib/typesetting/font/opentype/tables"
+	ps "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/cff/interpreter"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font/opentype/tables"
 )
 
 // CFF2 represents a parsed 'CFF2' Opentype table.

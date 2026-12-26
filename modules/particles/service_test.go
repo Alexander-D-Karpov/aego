@@ -1,26 +1,26 @@
 package particles
 
 import (
-	"aego/scene/sceneio"
 	"bytes"
+	"go.akarpov.ru/aego/scene/sceneio"
 	"testing"
 
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/core/rewind"
-	"aego/core/rng"
-	"aego/engine"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/engine/res"
-	"aego/engine/settings"
-	"aego/gpu/null"
-	"aego/render"
-	"aego/render/view"
-	"aego/scene"
-	"aego/scene/frame"
-	"aego/schema"
-	"aego/vfs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/core/rng"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/res"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/vfs"
 )
 
 func testWorld(t *testing.T, store *settings.Store) (*Service, scene.NodeHandle, *ParticleSystem2D) {

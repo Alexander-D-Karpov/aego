@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/script/source"
+	"go.akarpov.ru/aego/script/source"
 )
 
 func TestPrintCaret(t *testing.T) {

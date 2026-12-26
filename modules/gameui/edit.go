@@ -6,11 +6,11 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"aego/contracts/inputactions"
-	"aego/core/mathx"
-	"aego/platform"
-	raw "aego/platform/input"
-	"aego/render/text/shaped"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform"
+	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text/shaped"
 )
 
 type textEdit struct {

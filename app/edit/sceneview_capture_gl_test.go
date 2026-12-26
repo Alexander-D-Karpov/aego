@@ -11,15 +11,15 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/asset"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/capture"
-	"aego/editor/core/command"
-	"aego/editor/core/workspace"
-	"aego/editor/panels/sceneview"
-	"aego/modules/render2d"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/capture"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/panels/sceneview"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestSceneViewCaptureAfterEndFrameGL(t *testing.T) {

@@ -1,12 +1,12 @@
 package editor
 
 import (
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/modules/narrative"
-	"aego/ui/widgets"
 	"fmt"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/modules/narrative"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type routeDebug struct {

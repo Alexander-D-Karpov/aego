@@ -1,6 +1,6 @@
 package gpu
 
-import "aego/core/mathx"
+import "go.akarpov.ru/aego/core/mathx"
 
 type Device interface {
 	Caps() Capabilities

@@ -2,13 +2,14 @@ package asset
 
 import (
 	"fmt"
+	"go.akarpov.ru/aego/asset/metadata"
 	"math"
 	"path"
 	"slices"
 	"strings"
 
-	"aego/core/ids"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // TextureRole is authoring meaning; a height source can produce a normal artifact, so source role and runtime TextureSemantic are intentionally separate.
@@ -238,7 +239,7 @@ func SetTextureChannel(m *SourceMeta, frame ids.AssetID, channel string, target 
 		found = true
 		if explicit {
 			updated := entry.Clone()
-			setSourceField(&updated.Obj, channel, aetext.AssetRef(target.String()))
+			metadata.SetField(&updated.Obj, channel, aetext.AssetRef(target.String()))
 			out = append(out, updated)
 		}
 	}

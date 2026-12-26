@@ -13,7 +13,7 @@ import (
 	"runtime"
 	"strings"
 
-	"aego/platform"
+	"go.akarpov.ru/aego/platform"
 )
 
 const (

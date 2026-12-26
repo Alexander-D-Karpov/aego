@@ -5,13 +5,13 @@ import (
 	"slices"
 	"strings"
 
-	media "aego/core/mediatime"
-	a "aego/format/aetext"
-	"aego/format/captions"
-	"aego/format/dialogue"
-	"aego/format/locales"
-	"aego/modules/gameui"
-	"aego/render/text/shaped"
+	media "go.akarpov.ru/aego/core/mediatime"
+	a "go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/captions"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/modules/gameui"
+	"go.akarpov.ru/aego/render/text/shaped"
 )
 
 func (s *source) talk(c settings) (result, error) {

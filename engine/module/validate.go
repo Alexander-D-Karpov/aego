@@ -3,9 +3,9 @@ package module
 import (
 	"unsafe"
 
-	"aego/engine/problems"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
 )
 
 type ValidateContext struct {

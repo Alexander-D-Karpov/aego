@@ -5,9 +5,9 @@ import (
 	"math"
 	"slices"
 
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/format/locales"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/locales"
 )
 
 const MaxTakes = 128

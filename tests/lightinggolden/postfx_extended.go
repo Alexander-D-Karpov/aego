@@ -5,16 +5,16 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render"
-	"aego/render/lighting"
-	"aego/render/material"
-	"aego/render/postfx"
-	"aego/render/shader"
-	"aego/render/shaderx"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/shaderx"
 )
 
 // RunExtendedPostProcess exercises the engine's actual fullscreen passes, not a standalone copy of their GLSL.

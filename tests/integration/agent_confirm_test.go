@@ -8,16 +8,16 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/agent"
-	"aego/app/agentui/backend"
-	"aego/app/edit"
-	"aego/app/edit/agentbridge"
-	"aego/core/log"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/engine/module"
-	physset "aego/modules/physics/settings"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/module"
+	physset "go.akarpov.ru/aego/modules/physics/settings"
+	"go.akarpov.ru/aego/project"
 )
 
 type bridgeEnv struct {

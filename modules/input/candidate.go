@@ -6,10 +6,10 @@ import (
 	"slices"
 	"strconv"
 
-	nav "aego/contracts/inputactions"
-	"aego/core/mathx"
-	raw "aego/platform/input"
-	"aego/schema"
+	nav "go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 func seatID(p int, name string) string {

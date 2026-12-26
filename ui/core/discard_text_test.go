@@ -3,8 +3,8 @@ package core
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func TestDiscardTextEditClearsActiveAndQueuedFocusLoss(t *testing.T) {

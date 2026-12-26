@@ -3,12 +3,12 @@ package shell
 import (
 	"strings"
 
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/prefs"
-	"aego/engine/i18n"
-	"aego/platform"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/prefs"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 // languageCategory holds the language commands; the menu shows them as Window → Language (D348).

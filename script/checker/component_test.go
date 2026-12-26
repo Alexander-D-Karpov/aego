@@ -3,7 +3,7 @@ package checker
 import (
 	"testing"
 
-	"aego/script/types"
+	"go.akarpov.ru/aego/script/types"
 )
 
 func TestComponentMethodCalls(t *testing.T) {

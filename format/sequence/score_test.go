@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/curve"
-	media "aego/core/mediatime"
-	a "aego/format/aetext"
+	"go.akarpov.ru/aego/core/curve"
+	media "go.akarpov.ru/aego/core/mediatime"
+	a "go.akarpov.ru/aego/format/aetext"
 )
 
 func TestTrackCompositionAndImport(t *testing.T) {

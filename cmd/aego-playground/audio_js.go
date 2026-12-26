@@ -7,10 +7,10 @@ import (
 	"math"
 	"syscall/js"
 
-	"aego/audio/mix"
-	"aego/audio/pump"
-	"aego/platform"
-	"aego/platform/web"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/modules/audio/core/pump"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/web"
 )
 
 type audioBench struct {

@@ -1,8 +1,8 @@
 package stdlib
 
 import (
-	"aego/core/clock"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func span(c *bind.Ctx, d clock.Domain) (clock.Span, bool) {

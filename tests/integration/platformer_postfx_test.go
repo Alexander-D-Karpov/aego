@@ -4,11 +4,11 @@ import (
 	"os"
 	"testing"
 
-	"aego/asset"
-	"aego/modules/render2d"
-	"aego/render/postfx"
-	"aego/render/shader"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/scene"
 )
 
 func requirePlatformerPostFX(t *testing.T, fx *render2d.PostProcess) {

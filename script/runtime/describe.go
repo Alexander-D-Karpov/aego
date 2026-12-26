@@ -6,9 +6,9 @@ import (
 	"sort"
 	"strings"
 
-	"aego/schema"
-	"aego/script/abi"
-	"aego/script/bytecode"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bytecode"
 )
 
 func fieldKind(t abi.TypeRef) (schema.Kind, bool) {

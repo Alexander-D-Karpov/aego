@@ -1,5 +1,5 @@
 package ext
 
 import (
-	_ "aego/editor/core/c"
+	_ "go.akarpov.ru/aego/editor/core/c"
 )

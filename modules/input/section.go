@@ -1,8 +1,8 @@
 package input
 
 import (
-	"aego/engine/module"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 const (

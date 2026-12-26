@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"math"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render"
-	"aego/render/lighting"
-	"aego/render/material"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 // The reference values are derived from authoring channel semantics.

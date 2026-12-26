@@ -3,9 +3,9 @@
 package dataasset
 
 import (
-	"aego/asset/importers/datafile"
-	"aego/asset/pipeline"
-	"aego/engine/module"
+	"go.akarpov.ru/aego/asset/importers/datafile"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 func registerDev(r *module.Registry) {

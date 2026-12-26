@@ -3,13 +3,13 @@ package render3d_test
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/engine/module"
-	"aego/modules/render3d"
-	"aego/scene"
-	"aego/scene/frame"
-	"aego/schema"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/render3d"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 func setup(t *testing.T) (*scene.Types, *module.Manifest) {

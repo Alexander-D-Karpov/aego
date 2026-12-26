@@ -3,9 +3,9 @@ package tween
 import (
 	"testing"
 
-	"aego/contracts/signals"
-	"aego/scene"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/signals"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type emitted struct {

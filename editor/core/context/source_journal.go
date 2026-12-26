@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"errors"
 
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/document"
 )
 
 // BindSourceJournal keeps the editor, automation and working preview on one source history.

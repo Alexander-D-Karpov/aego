@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/editor/core/command"
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/document"
 )
 
 // The headless editor uses documents and recovery files from a temporary project.

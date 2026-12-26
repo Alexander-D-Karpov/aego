@@ -5,16 +5,16 @@ import (
 	"slices"
 	"time"
 
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/render/culling"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/render/sprite"
-	"aego/render/view"
-	"aego/scene"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/render/culling"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 type extract struct{}

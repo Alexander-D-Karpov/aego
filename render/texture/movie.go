@@ -3,7 +3,7 @@ package texture
 import (
 	"image"
 
-	"aego/gpu"
+	"go.akarpov.ru/aego/gpu"
 )
 
 // FrameTexture keeps one immutable RGBA picture resident until the render device or frame changes.

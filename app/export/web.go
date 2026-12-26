@@ -16,14 +16,14 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/app/export/icon"
-	"aego/app/export/webaudio"
-	"aego/asset"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/engine/problems"
-	"aego/engine/res"
-	"aego/runtime/bundle"
+	"go.akarpov.ru/aego/app/export/icon"
+	"go.akarpov.ru/aego/app/export/webaudio"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/engine/res"
+	"go.akarpov.ru/aego/runtime/bundle"
 )
 
 //go:embed web

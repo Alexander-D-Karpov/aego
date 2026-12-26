@@ -3,10 +3,10 @@ package edit
 import (
 	"testing"
 
-	"aego/editor/core/context"
-	"aego/editor/core/workspace"
-	agentpanel "aego/editor/panels/agent"
-	"aego/ui/dock"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	agentpanel "go.akarpov.ru/aego/editor/panels/agent"
+	"go.akarpov.ru/aego/ui/dock"
 )
 
 func TestScreenshotInspectorExpandsAndRestoresAgentSplit(t *testing.T) {

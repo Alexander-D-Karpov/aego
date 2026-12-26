@@ -8,7 +8,7 @@ import (
 	"os"
 	"os/signal"
 
-	"aego/project/remoteexample/cli"
+	"go.akarpov.ru/aego/project/remoteexample/cli"
 )
 
 func main() {

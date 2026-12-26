@@ -1,14 +1,14 @@
 package scripteditor
 
 import (
-	"aego/core/mathx"
-	"aego/editor/core/code/highlight"
-	"aego/editor/core/code/minimap"
-	"aego/gpu"
-	"aego/platform/input"
-	"aego/render/texture"
-	"aego/script/diag"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/code/highlight"
+	"go.akarpov.ru/aego/editor/core/code/minimap"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 const (

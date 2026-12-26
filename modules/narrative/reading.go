@@ -1,9 +1,9 @@
 package narrative
 
 import (
-	"aego/engine/module"
-	"aego/engine/settings"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
 )
 
 func readingSettings(r *module.Registry) {

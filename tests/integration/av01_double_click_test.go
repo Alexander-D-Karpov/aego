@@ -4,11 +4,11 @@ import (
 	"bytes"
 	"testing"
 
-	"aego/asset/pipeline"
-	"aego/editor/core/artedit"
-	"aego/editor/core/document"
-	"aego/editor/core/workspace"
-	"aego/platform/headless"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/platform/headless"
 )
 
 // Drive rendered tiles through queued platform events and Session.Step.

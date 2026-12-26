@@ -3,10 +3,10 @@ package integration
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/panels/animation"
-	"aego/platform"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/panels/animation"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 // A right click on the dope sheet opens the key menu, and it stays open after the button is released.

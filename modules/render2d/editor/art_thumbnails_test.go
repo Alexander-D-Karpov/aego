@@ -4,11 +4,11 @@ import (
 	stdctx "context"
 	"testing"
 
-	"aego/art"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/gpu/null"
-	"aego/render"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/null"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/render"
 )
 
 func exerciseArtThumbnailResources(t *testing.T, dev gpu.Device, renderer *render.Renderer) {

@@ -1,6 +1,6 @@
 package mutate
 
-import "aego/format/aetext"
+import "go.akarpov.ru/aego/format/aetext"
 
 const (
 	KindAddNode           = "add-node"

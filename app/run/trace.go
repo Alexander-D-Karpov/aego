@@ -3,7 +3,7 @@ package run
 import (
 	"os"
 
-	"aego/core/trace"
+	"go.akarpov.ru/aego/core/trace"
 )
 
 func WriteTrace(path string, t *trace.Tracer) error {

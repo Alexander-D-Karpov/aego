@@ -3,10 +3,10 @@ package sprite
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/material"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 func TestVariantAndMaterialResourcesCreateOrderedBatchBoundaries(t *testing.T) {

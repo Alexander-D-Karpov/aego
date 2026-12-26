@@ -3,14 +3,14 @@ package loader
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/gpu/null"
-	"aego/render/texture"
-	"aego/vfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/vfs"
 )
 
 func newFS(t *testing.T, files map[string][]byte) vfs.FS {

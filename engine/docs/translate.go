@@ -12,7 +12,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"aego/engine/module"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 // Translation is an entry in another language: a page from its name.<lang>.md file, or a reference entry from the catalogs (D348).

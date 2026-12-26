@@ -3,7 +3,7 @@ package recorder
 import (
 	"testing"
 
-	"aego/core/ids"
+	"go.akarpov.ru/aego/core/ids"
 )
 
 func TestFilterAndRing(t *testing.T) {

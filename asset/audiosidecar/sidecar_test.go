@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/audio/edit"
-	"aego/core/ids"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/audio/core/edit"
 )
 
 func sidecarFixture(t *testing.T) ([]byte, string, audioedit.Document) {

@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"math"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/view"
 )
 
 type shadowPreviewState struct {

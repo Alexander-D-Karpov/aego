@@ -1,5 +1,5 @@
 package sdk
 
 import (
-	_ "aego/modules/foo"
+	_ "go.akarpov.ru/aego/modules/foo"
 )

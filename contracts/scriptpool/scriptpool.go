@@ -1,6 +1,6 @@
 package scriptpool
 
-import "aego/scene"
+import "go.akarpov.ru/aego/scene"
 
 const ServiceID = "script.pool"
 

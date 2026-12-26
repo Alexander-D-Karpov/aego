@@ -3,13 +3,13 @@ package sceneview
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/gizmo"
-	"aego/editor/core/props"
-	"aego/editor/core/shape"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/editor/core/props"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/scene"
 )
 
 func spatialScene(t *testing.T) (*scene.Scene, asset.Resolver) {

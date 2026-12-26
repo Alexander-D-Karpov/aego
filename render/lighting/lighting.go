@@ -5,9 +5,9 @@ import (
 	"errors"
 	"math"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 const (

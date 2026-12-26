@@ -13,15 +13,15 @@ import (
 	"strings"
 	"testing"
 
-	"aego/art"
-	"aego/asset/importers/artsource"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/editor/core/artedit"
-	"aego/editor/core/templates"
-	"aego/platform/input"
-	"aego/platform/sdl"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset/importers/artsource"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/templates"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/platform/sdl"
+	"go.akarpov.ru/aego/scene"
 )
 
 // An Enter used to select Create must not also submit the following prompt.
@@ -89,7 +89,7 @@ func TestCreatePixelArtNativeEnterWaitsForConfirmation(t *testing.T) {
 func TestDropAsepriteIntoNativeAssets(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	original, err := os.ReadFile(filepath.Join("..", "..", "art", "testdata", "aseprite", "upstream", "tags3.aseprite"))
+	original, err := os.ReadFile(filepath.Join("..", "..", "modules", "art", "document", "testdata", "aseprite", "upstream", "tags3.aseprite"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -145,7 +145,7 @@ func TestDropAsepriteIntoNativeAssets(t *testing.T) {
 func TestDropAsepriteNativeWarningsNeedConsent(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	original, err := os.ReadFile(filepath.Join("..", "..", "art", "testdata", "aseprite", "upstream", "tags3x123reps.aseprite"))
+	original, err := os.ReadFile(filepath.Join("..", "..", "modules", "art", "document", "testdata", "aseprite", "upstream", "tags3x123reps.aseprite"))
 	if err != nil {
 		t.Fatal(err)
 	}

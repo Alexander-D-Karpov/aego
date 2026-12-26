@@ -1,16 +1,16 @@
 package pakfs
 
 import (
-	"aego/vfs"
 	"bytes"
+	"go.akarpov.ru/aego/vfs"
 	"runtime"
 	"testing"
 	"weak"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 func TestPakBuildReadAndCorruptRejection(t *testing.T) {

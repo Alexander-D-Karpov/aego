@@ -3,7 +3,7 @@ package problems
 import (
 	"testing"
 
-	"aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/context"
 )
 
 func TestWhereOmitsUnknownSourcePositions(t *testing.T) {

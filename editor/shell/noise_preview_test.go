@@ -6,10 +6,10 @@ import (
 	"errors"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/core/noise"
-	"aego/gpu/null"
-	"aego/modules/tiles"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/noise"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/modules/tiles"
 )
 
 func TestNoisePreviewDiscardsPartialGeneration(t *testing.T) {

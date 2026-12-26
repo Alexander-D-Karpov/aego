@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func TestConcaveCollisionAcrossCoordinateScales(t *testing.T) {

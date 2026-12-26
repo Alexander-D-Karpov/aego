@@ -4,12 +4,12 @@ import (
 	_ "embed"
 	"errors"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/render"
-	"aego/render/material"
-	"aego/render/shader"
-	"aego/render/shaderx"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/shaderx"
 )
 
 //go:embed bench.aeshader

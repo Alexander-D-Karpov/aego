@@ -4,11 +4,11 @@ import (
 	"math"
 	"strconv"
 
-	"aego/contracts/localplay"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/render/view"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
 )
 
 type framing struct{ Min, Max, Margin float32 }

@@ -6,14 +6,14 @@ import (
 	"encoding/json"
 	"testing"
 
-	"aego/app/playground"
-	"aego/core/mathx"
-	"aego/modules/animation"
-	"aego/platform"
-	"aego/platform/headless"
-	"aego/platform/input"
-	"aego/scene"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/animation"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func newAnimationGuide(t *testing.T) (*App, *animation.AnimationPlayer) {

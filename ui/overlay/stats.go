@@ -3,12 +3,12 @@ package overlay
 import (
 	"strconv"
 
-	"aego/core/mathx"
-	"aego/core/stats"
-	"aego/gpu"
-	"aego/render"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/stats"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type Stats struct {

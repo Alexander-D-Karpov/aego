@@ -6,9 +6,9 @@ import (
 	"strings"
 	"sync"
 
-	"aego/core/ids"
-	"aego/gpu"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 const (

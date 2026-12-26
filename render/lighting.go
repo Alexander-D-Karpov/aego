@@ -1,15 +1,15 @@
 package render
 
 import (
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/lighting"
-	"aego/render/shader"
-	"aego/render/texture"
-	"aego/render/view"
 	"fmt"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/render/view"
 )
 
 // ReleaseLightingView frees a session’s exclusive output textures between views while retaining renderer resources.

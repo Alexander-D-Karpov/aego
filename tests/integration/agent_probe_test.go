@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/agentui/backend"
-	"aego/app/edit/agentbridge"
-	"aego/app/run"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/app/run"
 )
 
 // scene_run presses actions by frame and checks the result: the player walks right, a check that never holds fails with its value.

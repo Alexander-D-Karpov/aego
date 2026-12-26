@@ -7,10 +7,10 @@ import (
 	"slices"
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/render/material"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 const (

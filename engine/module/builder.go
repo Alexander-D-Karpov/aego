@@ -7,11 +7,11 @@ import (
 	"unicode/utf8"
 	"unsafe"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 type Integer interface {

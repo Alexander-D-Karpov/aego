@@ -3,11 +3,11 @@ package gizmo
 import (
 	"math"
 
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/render/debug"
-	"aego/render/view"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/render/debug"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
 )
 
 type Op3 uint8

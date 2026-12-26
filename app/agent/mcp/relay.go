@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"io"
 
-	"aego/app/agent"
+	"go.akarpov.ru/aego/app/agent"
 )
 
 // Relay passes an outside agent's MCP session to the open editor, so its changes become the editor's Undo steps, named after the client.

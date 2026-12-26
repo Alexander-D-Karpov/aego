@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/asset"
-	"aego/audio/mix"
-	"aego/core/ids"
-	"aego/data"
-	"aego/engine"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/scene"
 )
 
 var errScoreBudget = errors.New("audio: no room for the whole music transition")

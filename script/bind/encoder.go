@@ -1,8 +1,8 @@
 package bind
 
 import (
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type Encoder[T any] struct {

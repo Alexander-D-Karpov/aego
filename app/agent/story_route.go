@@ -7,11 +7,11 @@ import (
 	"slices"
 	"strings"
 
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/format/locales"
-	"aego/format/sequence"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/format/sequence"
 )
 
 type rehearsalOutput struct {

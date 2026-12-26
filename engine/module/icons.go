@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/engine/res"
+	"go.akarpov.ru/aego/engine/res"
 )
 
 type IconSet struct {

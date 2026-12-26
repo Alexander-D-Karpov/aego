@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"aego/core/ids"
-	"aego/project/refactor"
-	"aego/project/refs"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/project/refactor"
+	"go.akarpov.ru/aego/project/refs"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 type HitView struct {

@@ -3,11 +3,11 @@ package input
 import (
 	"strings"
 
-	"aego/core/log"
-	"aego/demos"
-	"aego/engine"
-	"aego/platform"
-	pinput "aego/platform/input"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/demos"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/platform"
+	pinput "go.akarpov.ru/aego/platform/input"
 )
 
 func init() {

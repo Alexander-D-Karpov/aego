@@ -9,12 +9,12 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/ids"
-	media "aego/core/mediatime"
-	"aego/format/aetext"
-	"aego/format/dialogue"
-	"aego/format/sequence"
-	"aego/modules/narrative"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/modules/narrative"
 )
 
 const storyGraph = ".aedialogue"

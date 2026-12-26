@@ -3,15 +3,15 @@ package compiler
 import (
 	"fmt"
 
-	"aego/script/asm"
-	"aego/script/ast"
-	"aego/script/bytecode"
-	"aego/script/checker"
-	"aego/script/diag"
-	"aego/script/resolver"
-	"aego/script/source"
-	"aego/script/token"
-	"aego/script/types"
+	"go.akarpov.ru/aego/script/asm"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/checker"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/resolver"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/token"
+	"go.akarpov.ru/aego/script/types"
 )
 
 type target struct {

@@ -7,8 +7,8 @@ import (
 	"maps"
 	"slices"
 
-	media "aego/core/mediatime"
-	"aego/format/aetext"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // Route selects answers by marker ID and declares which requests an offline world can satisfy.

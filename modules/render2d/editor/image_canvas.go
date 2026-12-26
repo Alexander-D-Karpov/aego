@@ -4,13 +4,13 @@ import (
 	"fmt"
 	"math"
 
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/gpu"
-	"aego/platform/input"
-	"aego/render/texture"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 type imageDisplay struct {

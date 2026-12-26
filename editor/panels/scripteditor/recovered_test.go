@@ -4,15 +4,15 @@ import (
 	"bytes"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	edws "aego/editor/core/workspace"
-	"aego/platform/input"
-	"aego/script/langsvc"
-	"aego/script/workspace"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	edws "go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/script/langsvc"
+	"go.akarpov.ru/aego/script/workspace"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func TestRecoveredSourceConflictButtons(t *testing.T) {

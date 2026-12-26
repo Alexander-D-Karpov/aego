@@ -9,16 +9,16 @@ import (
 	"slices"
 	"sync"
 
-	"aego/asset"
-	"aego/contracts/persistence"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/core/rewind"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/format/aetext"
 
-	"aego/engine"
-	"aego/scene"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 const (

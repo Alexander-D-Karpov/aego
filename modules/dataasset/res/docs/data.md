@@ -17,8 +17,8 @@ Register a Go struct as a data type in a native module:
 package native
 
 import (
-	"aego/core/mathx"
-	"aego/sdk"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/sdk"
 )
 
 type EnemyStats struct {
@@ -78,7 +78,7 @@ Fields are read through the reference and cannot be assigned. `Copy()` returns a
 ```go
 package native
 
-import "aego/sdk"
+import "go.akarpov.ru/aego/sdk"
 
 type EnemyStats struct {
 	Speed float32 `aego:"speed,min=0,max=10"`

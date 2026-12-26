@@ -3,19 +3,19 @@ package integration
 import (
 	"testing"
 
-	"aego/app/edit"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/command"
-	"aego/editor/core/play"
-	"aego/editor/core/session"
-	"aego/editor/core/workspace"
-	"aego/editor/shell"
-	"aego/platform"
-	"aego/platform/headless"
-	"aego/platform/input"
-	"aego/project"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/editor/core/session"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/shell"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 type fullscreener interface {

@@ -3,9 +3,9 @@ package scene
 import (
 	"testing"
 
-	"aego/core/errs"
-	"aego/core/mathx"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 func TestAddIsVisibleThroughGetImmediately(t *testing.T) {

@@ -31,12 +31,12 @@ class ChangePlanTest(unittest.TestCase):
                         set(result['suggested_make_targets']))
 
     def test_story_paths_keep_package_checks_and_full_fallback(self):
-        with mock.patch.object(PLAN.affected_packages, 'affected_packages', return_value=['aego/format/sequence']) as graph:
+        with mock.patch.object(PLAN.affected_packages, 'affected_packages', return_value=['go.akarpov.ru/aego/format/sequence']) as graph:
             result = PLAN.plan(ROOT, ['format/sequence/run.go', 'examples/last-signal/assets/operator.aedialogue'])
         graph.assert_called_once_with(ROOT, ['format/sequence/run.go'])
         self.assertTrue({'test-story-fast','test-story-wasm','ci-full'} <= set(result['suggested_make_targets']))
-        for path in ('modules/narrative/module.mk','render/recording/live.go','format/matroska/movie.go','audio/mix/tap.go'):
-            with mock.patch.object(PLAN.affected_packages, 'affected_packages', return_value=['aego/format/sequence']):
+        for path in ('modules/narrative/module.mk','render/recording/live.go','format/matroska/movie.go','modules/audio/core/mix/tap.go'):
+            with mock.patch.object(PLAN.affected_packages, 'affected_packages', return_value=['go.akarpov.ru/aego/format/sequence']):
                 self.assertIn('test-story-fast', PLAN.plan(ROOT,[path])['suggested_make_targets'])
 
     def test_unmapped_assets_and_build_configuration_always_escalate(self):
@@ -46,10 +46,10 @@ class ChangePlanTest(unittest.TestCase):
                 self.assertIn('ci-full', PLAN.plan(ROOT, [path])['suggested_make_targets'])
 
     def test_go_graph_is_separate_from_non_go_advice(self):
-        with mock.patch.object(PLAN.affected_packages, 'affected_packages', return_value=['aego/one', 'aego/two']) as graph:
+        with mock.patch.object(PLAN.affected_packages, 'affected_packages', return_value=['go.akarpov.ru/aego/one', 'go.akarpov.ru/aego/two']) as graph:
             result = PLAN.plan(ROOT, ['one/file.go', 'docs/start.md'])
         graph.assert_called_once_with(ROOT, ['one/file.go'])
-        self.assertEqual(result['host_go_packages'], ['aego/one', 'aego/two'])
+        self.assertEqual(result['host_go_packages'], ['go.akarpov.ru/aego/one', 'go.akarpov.ru/aego/two'])
         self.assertIn('site-check', result['suggested_make_targets'])
         self.assertTrue(result['full_ci_required'])
 
@@ -101,8 +101,8 @@ class ChangePlanTest(unittest.TestCase):
             fakego = fakebin / 'go'
             fakego.write_text('''#!/bin/sh
 case "$*" in
-  'list -m') printf 'aego\\n' ;;
-  'list -deps -test -json ./...') printf '%s\\n' '{"ImportPath":"aego/pkg"}' ;;
+  'list -m') printf 'go.akarpov.ru/aego\\n' ;;
+  'list -deps -test -json ./...') printf '%s\\n' '{"ImportPath":"go.akarpov.ru/aego/pkg"}' ;;
   *) exit 91 ;;
 esac
 ''')
@@ -135,7 +135,7 @@ esac
             plan = json.loads(result.stdout)
             self.assertEqual([item['path'] for item in plan['changes']],
                              ['docs/new.md', 'docs/old.md', 'new.glsl', 'pkg/code.go'])
-            self.assertEqual(plan['host_go_packages'], ['aego/pkg'])
+            self.assertEqual(plan['host_go_packages'], ['go.akarpov.ru/aego/pkg'])
             self.assertTrue({'site-check', 'shader-validator', 'test-gl'} <= set(plan['suggested_make_targets']))
             self.assertTrue(plan['full_ci_required'])
 

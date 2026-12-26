@@ -13,17 +13,17 @@ import (
 	"slices"
 	"testing"
 
-	"aego/art"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/artedit"
-	"aego/editor/core/document"
-	"aego/editor/core/workspace"
-	"aego/modules/render2d"
-	"aego/platform/sdl"
-	"aego/scene"
-	"aego/ui/dock"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/platform/sdl"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/dock"
 )
 
 func TestArtWorkspaceContinuityNative(t *testing.T) {

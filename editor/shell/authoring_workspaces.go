@@ -1,9 +1,9 @@
 package shell
 
 import (
-	"aego/editor/core/workspace"
-	"aego/engine/i18n"
-	"aego/ui/dock"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/ui/dock"
 )
 
 // Factory-only composition. No revision bump: saved user layouts remain intact. Asset Timeline is a separate panel from the existing scene Animation panel.

@@ -3,7 +3,7 @@ package dataedit
 import (
 	"fmt"
 
-	"aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/context"
 )
 
 // CheckHandoffWork refuses retained work and history on the owner thread; it is not a queue barrier.

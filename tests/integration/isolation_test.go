@@ -3,8 +3,8 @@ package integration
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/editor/panels/sceneview"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/panels/sceneview"
 )
 
 func TestIsolationKeepsSubtrees(t *testing.T) {

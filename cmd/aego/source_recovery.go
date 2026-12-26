@@ -7,8 +7,8 @@ import (
 	"io"
 	"os"
 
-	"aego/asset/pipeline"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 func cmdSourceRecovery(args []string) int {

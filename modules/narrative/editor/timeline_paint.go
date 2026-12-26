@@ -3,11 +3,11 @@ package editor
 import (
 	"fmt"
 
-	"aego/core/mathx"
-	media "aego/core/mediatime"
-	"aego/format/sequence"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func (v *timeline) laneTitle(ui *core.Context, t *lane, r mathx.Rect) {

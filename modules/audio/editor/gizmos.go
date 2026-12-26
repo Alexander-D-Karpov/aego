@@ -1,12 +1,12 @@
 package editor
 
 import (
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/gizmo"
-	"aego/modules/audio"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/scene"
 )
 
 const (

@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func encodeAESCText(t *testing.T, text string) []byte {

@@ -11,11 +11,11 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset/audiosidecar"
-	"aego/audio/edit"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/asset/audiosidecar"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/audio/core/edit"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func volatileWorkingCandidate(t *testing.T, f *workingAudioFixture) audioedit.Document {

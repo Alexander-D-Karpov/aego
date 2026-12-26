@@ -6,13 +6,13 @@ import (
 	"encoding/json"
 	"testing"
 
-	"aego/app/playground"
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/platform"
-	"aego/platform/headless"
-	"aego/platform/input"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/platform/headless"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func TestTryResetDiscardsPendingInspectorText(t *testing.T) {

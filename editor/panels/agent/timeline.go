@@ -4,12 +4,12 @@ import (
 	"path"
 	"strconv"
 
-	"aego/core/mathx"
-	"aego/editor/core/agentui"
-	"aego/editor/core/presence"
-	"aego/engine/i18n"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/presence"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 // dot is one tool call on the activity timeline: where its block is and how it went.

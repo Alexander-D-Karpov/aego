@@ -5,11 +5,11 @@ package golden
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/services"
-	exportpanel "aego/editor/panels/export"
-	"aego/engine/problems"
-	"aego/ui/dnd"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/services"
+	exportpanel "go.akarpov.ru/aego/editor/panels/export"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/ui/dnd"
 )
 
 type fakeExporter struct{}

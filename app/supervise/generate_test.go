@@ -12,8 +12,8 @@ import (
 const nativeSrc = `package native
 
 import (
-	"aego/engine"
-	aegosdk "aego/sdk"
+	"go.akarpov.ru/aego/engine"
+	aegosdk "go.akarpov.ru/aego/sdk"
 )
 
 type Module struct{}
@@ -32,7 +32,7 @@ func WithArg(x int) aegosdk.Module { return nil }
 func TestEntryCalls(t *testing.T) {
 	dir := t.TempDir()
 	os.WriteFile(filepath.Join(dir, "module.go"), []byte(nativeSrc), 0o644)
-	os.WriteFile(filepath.Join(dir, "module_test.go"), []byte("package native\n\nimport \"aego/sdk\"\n\nfunc Fake() sdk.Module { return nil }\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "module_test.go"), []byte("package native\n\nimport \"go.akarpov.ru/aego/sdk\"\n\nfunc Fake() sdk.Module { return nil }\n"), 0o644)
 	got, err := entryCalls(dir)
 	if err != nil {
 		t.Fatal(err)

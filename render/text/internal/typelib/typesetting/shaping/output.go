@@ -3,9 +3,9 @@
 package shaping
 
 import (
-	"aego/render/text/internal/typelib/typesetting/di"
-	"aego/render/text/internal/typelib/typesetting/font"
-	"aego/render/text/internal/typelib/ximage/math/fixed"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/di"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font"
+	"go.akarpov.ru/aego/render/text/internal/typelib/ximage/math/fixed"
 )
 
 // Glyph describes the attributes of a single glyph from a single

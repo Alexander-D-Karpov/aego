@@ -11,10 +11,10 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/app/agent"
-	"aego/modules/input"
-	"aego/scene/mutate"
-	"aego/schema"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 const (

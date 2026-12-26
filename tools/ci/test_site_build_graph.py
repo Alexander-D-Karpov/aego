@@ -29,8 +29,8 @@ case "$*" in
     [ "$GOOS" = js ] && [ "$GOARCH" = wasm ] || exit 90
     printf 'guard\\n' >> "$TRACE"
     case "${GRAPH_MODE:-good}" in
-      good) printf 'aego/core\\naego/cmd/aego-playground\\n' ;;
-      forbidden) printf 'aego/platform/sdl\\naego/cmd/aego-playground\\n' ;;
+      good) printf 'go.akarpov.ru/aego/core\\ngo.akarpov.ru/aego/cmd/aego-playground\\n' ;;
+      forbidden) printf 'go.akarpov.ru/aego/platform/sdl\\ngo.akarpov.ru/aego/cmd/aego-playground\\n' ;;
       empty) : ;;
       error) printf 'list failed\\n' >&2; exit 74 ;;
       *) exit 91 ;;

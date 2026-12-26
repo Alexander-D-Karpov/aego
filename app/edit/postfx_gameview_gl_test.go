@@ -3,14 +3,14 @@
 package edit
 
 import (
-	"aego/core/ids"
-	"aego/editor/core/preview"
-	"aego/gpu"
-	"aego/render/sprite"
-	"aego/render/view"
 	"bytes"
 	"errors"
 	"fmt"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/preview"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/view"
 	"image"
 	"image/color"
 	"image/png"
@@ -22,12 +22,12 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/workspace"
-	"aego/modules/render2d"
-	"aego/render/postfx"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestPlatformerVignetteGameView(t *testing.T) {

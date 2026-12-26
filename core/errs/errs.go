@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"aego/core/log"
+	"go.akarpov.ru/aego/core/log"
 )
 
 type Code string

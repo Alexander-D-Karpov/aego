@@ -3,10 +3,10 @@ package tiles
 import (
 	"slices"
 
-	"aego/asset"
-	"aego/contracts/shapes2d"
-	"aego/core/ids"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/contracts/shapes2d"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 const MaxPhysicsPolygonVertices = 8

@@ -8,8 +8,8 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/app/playground"
-	"aego/modules/camera"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/modules/camera"
 )
 
 // In addition to the rendered-frame contract, check the actual camera service so a moving decoration cannot stand in for a changing camera pose.

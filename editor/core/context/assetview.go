@@ -1,6 +1,6 @@
 package context
 
-import "aego/core/ids"
+import "go.akarpov.ru/aego/core/ids"
 
 type AssetView func(*Editor, ids.AssetID)
 

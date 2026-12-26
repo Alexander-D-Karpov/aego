@@ -9,15 +9,15 @@ import (
 	"os"
 	"testing"
 
-	"aego/core/ids"
-	"aego/editor/core/clipboard"
-	"aego/editor/core/history"
-	"aego/editor/core/history/commands"
-	"aego/scene"
-	"aego/scene/mutate"
-	"aego/scene/sceneio"
-	"aego/scene/scriptcomp"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/clipboard"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/scene/scriptcomp"
 )
 
 const steps = 50

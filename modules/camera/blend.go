@@ -1,11 +1,11 @@
 package camera
 
 import (
-	"aego/contracts/scriptwait"
-	"aego/contracts/signals"
-	"aego/engine"
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/scriptwait"
+	"go.akarpov.ru/aego/contracts/signals"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 const (

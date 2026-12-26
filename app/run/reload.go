@@ -1,8 +1,8 @@
 package run
 
 import (
-	"aego/core/log"
-	"aego/script/reload"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/script/reload"
 )
 
 func (a *App) program() reload.Program {

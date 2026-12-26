@@ -1,24 +1,24 @@
 package editor
 
 import (
-	presetsrc "aego/modules/gameui/authoring"
 	"bytes"
+	presetsrc "go.akarpov.ru/aego/modules/gameui/authoring"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/services"
-	"aego/editor/core/templates"
-	"aego/editor/core/workspace"
-	"aego/editor/ext"
-	"aego/format/aetext"
-	"aego/format/uidoc"
-	"aego/platform/input"
-	"aego/render/text"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/templates"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func screenTab(t *testing.T) (*screenView, func([]byte) *screenView) {

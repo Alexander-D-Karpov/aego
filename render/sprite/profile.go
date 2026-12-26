@@ -4,7 +4,7 @@ import (
 	"math/bits"
 	"slices"
 
-	"aego/render/shader"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 // Draws and Uploads count shared operations touching this producer. Bytes counts only its instances.

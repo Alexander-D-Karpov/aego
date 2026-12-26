@@ -5,9 +5,9 @@ import (
 	"html"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/editor/core/code/highlight"
-	"aego/ui/theme"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/code/highlight"
+	"go.akarpov.ru/aego/ui/theme"
 )
 
 var tokenClass = [highlight.KindCount]string{

@@ -3,17 +3,17 @@ package dataedit_test
 import (
 	"testing"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/core/ids"
-	"aego/data"
-	"aego/editor/core/dataedit"
-	"aego/engine/module"
-	"aego/format/aetext"
-	"aego/scene"
-	"aego/scene/mutate"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/dataedit"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/dataasset/data"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 type stats struct {

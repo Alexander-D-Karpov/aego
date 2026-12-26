@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/bootstrap"
-	"aego/app/projects"
-	"aego/engine"
+	"go.akarpov.ru/aego/app/bootstrap"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/engine"
 )
 
 const iconModule = `package native
@@ -20,8 +20,8 @@ import (
 	"embed"
 	"io/fs"
 
-	"aego/schema"
-	"aego/sdk"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/sdk"
 )
 
 //go:embed icons

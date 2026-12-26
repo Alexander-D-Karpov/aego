@@ -3,19 +3,19 @@ package projectsettings
 import (
 	"sort"
 
-	"aego/asset/pipeline"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/services"
-	"aego/engine/i18n"
-	"aego/engine/module"
-	es "aego/engine/settings"
-	"aego/engine/settings/settingsui"
-	"aego/format/aetext"
-	"aego/project"
-	"aego/schema"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	es "go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/engine/settings/settingsui"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const (

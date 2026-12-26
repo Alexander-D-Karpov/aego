@@ -7,10 +7,10 @@ import (
 	"sync"
 	"time"
 
-	"aego/app/updates"
-	"aego/editor/core/prefs"
-	"aego/editor/core/updateui"
-	"aego/update"
+	"go.akarpov.ru/aego/app/updates"
+	"go.akarpov.ru/aego/editor/core/prefs"
+	"go.akarpov.ru/aego/editor/core/updateui"
+	"go.akarpov.ru/aego/update"
 )
 
 // DownloadPage is where a copy that cannot update itself gets a new version.

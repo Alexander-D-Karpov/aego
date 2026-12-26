@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/core/ids"
-	"aego/format/uidoc"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/scene"
 )
 
 // ElementRef is local to a single host and mount. Persist the placement ID instead.

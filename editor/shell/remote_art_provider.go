@@ -4,10 +4,10 @@ import (
 	"errors"
 	"path"
 
-	"aego/art"
-	"aego/editor/core/artedit"
-	"aego/editor/core/document"
-	"aego/tools/artstudio/remote"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/document"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/tools/artstudio/remote"
 )
 
 type editorArtProvider struct {

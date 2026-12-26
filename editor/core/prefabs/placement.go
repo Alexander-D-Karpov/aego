@@ -4,12 +4,12 @@ import (
 	"bytes"
 	"fmt"
 
-	"aego/core/ids"
-	"aego/editor/core/document"
-	"aego/editor/core/history"
-	"aego/editor/core/history/commands"
-	"aego/scene"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 // Store the published instance mappings in history so repeated Redo restores the same IDs even for descendants first created in a sibling instance.

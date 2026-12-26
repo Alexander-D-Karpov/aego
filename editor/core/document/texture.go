@@ -1,8 +1,8 @@
 package document
 
 import (
-	"aego/core/errs"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 // ApplyTextureMutation uses the source metadata's existing Code undo journal. Sliders pass continuing=true during a drag; only the final Save enters pipeline.

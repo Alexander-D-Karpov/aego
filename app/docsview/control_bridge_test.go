@@ -3,13 +3,13 @@
 package docsview
 
 import (
-	"aego/core/mathx"
 	"encoding/json"
+	"go.akarpov.ru/aego/core/mathx"
 	"slices"
 	"testing"
 
-	"aego/app/playground"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func TestTryBridgeControlledFramesPreserveExistingRequests(t *testing.T) {

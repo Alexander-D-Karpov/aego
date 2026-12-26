@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"aego/app/edit"
-	"aego/core/log"
-	"aego/editor/core/preview"
-	"aego/project"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/preview"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestPreviewCachesTextureAsPNG(t *testing.T) {

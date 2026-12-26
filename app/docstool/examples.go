@@ -5,9 +5,9 @@ import (
 	"io"
 	"strings"
 
-	"aego/app/playground"
-	"aego/engine/docs"
-	"aego/engine/module"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/engine/module"
 )
 
 // CheckExamples loads the example scene of every module code, validates it and runs it headless; the code must be among the problems it reports (D146).

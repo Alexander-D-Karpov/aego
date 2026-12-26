@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/contracts/inputactions"
-	"aego/engine"
-	"aego/format/locales"
-	"aego/render/text/shaped"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/render/text/shaped"
 )
 
 type highlight struct{ start, end int }

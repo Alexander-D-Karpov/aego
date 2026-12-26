@@ -6,8 +6,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"aego/core/mathx"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func textY(c *core.Context, r mathx.Rect) float32 {

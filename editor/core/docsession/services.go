@@ -6,13 +6,13 @@ import (
 	"bytes"
 	"image"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/document"
-	"aego/editor/core/selection"
-	"aego/editor/core/services"
-	"aego/editor/core/templates"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/selection"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/templates"
 )
 
 func (s *Session) Doc() *document.SceneDocument {

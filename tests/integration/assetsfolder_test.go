@@ -3,7 +3,7 @@ package integration
 import (
 	"testing"
 
-	"aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/core/workspace"
 )
 
 // Programming opens Assets on scripts; every workspace reopens Assets where it was left.

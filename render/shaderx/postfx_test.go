@@ -1,7 +1,7 @@
 package shaderx
 
 import (
-	"aego/render/shader"
+	"go.akarpov.ru/aego/render/shader"
 	"strings"
 	"testing"
 )

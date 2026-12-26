@@ -1,15 +1,15 @@
 package inspector
 
 import (
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/history"
-	"aego/editor/core/props"
-	"aego/engine/i18n"
-	"aego/scene"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/editor/core/props"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 var spaceNames = []string{"2D", "3D"}

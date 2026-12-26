@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/agent"
-	"aego/app/run"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestCaptureAuthorGameWithCurrentRenderer(t *testing.T) {

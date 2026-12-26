@@ -4,12 +4,12 @@ import (
 	"errors"
 	"strconv"
 
-	"aego/contracts/signals"
-	"aego/engine"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/abi"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/contracts/signals"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 type signalRef struct {

@@ -5,14 +5,15 @@ package audio
 import (
 	"errors"
 	"fmt"
+	"go.akarpov.ru/aego/modules/audio/internal/quietclock"
 	"syscall/js"
 	"time"
 
-	"aego/audio/mix"
-	"aego/audio/pump"
-	"aego/audio/workerproto"
-	"aego/core/log"
-	"aego/platform"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/modules/audio/core/pump"
+	"go.akarpov.ru/aego/modules/audio/core/workerproto"
+	"go.akarpov.ru/aego/platform"
 )
 
 // browserWorkerOutput supplies browser objects and lifecycle without coupling platform/web to the mixer.
@@ -71,7 +72,7 @@ type browserWorker struct {
 	worker       js.Value
 	browser      *workerproto.Browser
 	phase        browserWorkerPhase
-	clock        workerQuietClock
+	clock        quietclock.Clock
 	now          func() time.Time
 	deadline     *time.Timer
 	driving      bool
@@ -160,7 +161,7 @@ func (r *browserWorker) Tick() {
 		return
 	}
 	// Freeze the clock at the last old-rate skip until the quiet replacement adopts the new rate.
-	frozen := r.pending != nil && r.pending.cut && r.clock.started && r.out.WorkerSilent()
+	frozen := r.pending != nil && r.pending.cut && r.clock.Started() && r.out.WorkerSilent()
 	if !frozen && !r.reconcile(r.now()) {
 		return
 	}
@@ -267,8 +268,8 @@ func (r *browserWorker) outputReady() {
 // reconcile queues frame/update skip boundaries; Browser sends them only after an in-flight quiescence flush.
 func (r *browserWorker) reconcile(now time.Time) bool {
 	silent := r.out.WorkerSilent()
-	if silent && !r.clock.started {
-		if !r.gate(true) || !r.clock.start(now, r.m.spec.SampleRate) {
+	if silent && !r.clock.Started() {
+		if !r.gate(true) || !r.clock.Start(now, r.m.spec.SampleRate) {
 			r.fail(errors.New("audio worker: invalid quiet clock"), true)
 			return false
 		}
@@ -286,8 +287,8 @@ func (r *browserWorker) reconcile(now time.Time) bool {
 			return false
 		}
 	}
-	if r.clock.started {
-		frames, ok := r.clock.advance(now)
+	if r.clock.Started() {
+		frames, ok := r.clock.Advance(now)
 		if !ok {
 			r.fail(errors.New("audio worker: invalid quiet time"), true)
 			return false
@@ -299,14 +300,14 @@ func (r *browserWorker) reconcile(now time.Time) bool {
 			}
 		}
 		if !silent {
-			r.clock.started = false
+			r.clock.Stop()
 		}
 	}
 	return true
 }
 
 func (r *browserWorker) tryResume() {
-	if r.phase != workerQuiet || r.clock.started || r.out.WorkerSilent() || !r.browser.Idle() ||
+	if r.phase != workerQuiet || r.clock.Started() || r.out.WorkerSilent() || !r.browser.Idle() ||
 		(r.pending != nil && r.pending.waitQuiet) {
 		return
 	}
@@ -419,8 +420,8 @@ func (r *browserWorker) tryRebind() bool {
 	if r.phase != workerQuiet || !quiet || !r.out.WorkerQuiet(token) || !r.browser.Idle() {
 		return true
 	}
-	if r.clock.started && !p.cut {
-		frames, ok := r.clock.advance(r.now())
+	if r.clock.Started() && !p.cut {
+		frames, ok := r.clock.Advance(r.now())
 		if !ok {
 			r.fail(errors.New("audio worker: invalid reopen time"), true)
 			return true
@@ -444,7 +445,7 @@ func (r *browserWorker) tryRebind() bool {
 	r.m.drive(p.out, spec)
 	r.m.pump.SetOutput(p.out, pumpConfig(p.out, spec))
 	r.gated = true
-	if r.clock.started && !r.clock.setRate(spec.SampleRate) {
+	if r.clock.Started() && !r.clock.SetRate(spec.SampleRate) {
 		r.fail(errors.New("audio worker: invalid replacement rate"), true)
 		return true
 	}
@@ -469,21 +470,21 @@ func (r *browserWorker) outputRebound() {
 	r.m.mixer.SetSampleRate(r.m.spec.SampleRate)
 	r.phase = workerQuiet
 	now := r.now()
-	if r.clock.started {
-		frames, ok := r.clock.advance(now)
+	if r.clock.Started() {
+		frames, ok := r.clock.Advance(now)
 		if !ok {
 			r.fail(errors.New("audio worker: invalid replacement quiet time"), true)
 			return
 		}
 		if !r.out.WorkerSilent() {
-			r.clock.started = false
+			r.clock.Stop()
 		}
 		if err := r.browser.QueueSkip(frames); err != nil {
 			r.fail(err, true)
 			return
 		}
 	} else if r.out.WorkerSilent() {
-		if !r.clock.start(now, r.m.spec.SampleRate) {
+		if !r.clock.Start(now, r.m.spec.SampleRate) {
 			r.fail(errors.New("audio worker: invalid replacement clock"), true)
 			return
 		}

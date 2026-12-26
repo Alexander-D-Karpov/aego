@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/app/agentui/backend"
-	"aego/editor/core/capture"
-	"aego/editor/panels/sceneview"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/editor/core/capture"
+	"go.akarpov.ru/aego/editor/panels/sceneview"
 )
 
 // Scene View screenshots must be read after the GPU has ended the frame.

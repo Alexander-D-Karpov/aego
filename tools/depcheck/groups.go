@@ -28,7 +28,7 @@ type group struct {
 }
 
 var lowRoots = []string{"core", "platform", "gpu", "format", "vfs", "update"}
-var kernelRoots = []string{"schema", "scene", "render", "asset", "engine", "script", "ui", "project", "contracts", "data", "save", "audio", "anim", "art", "navigation"}
+var kernelRoots = []string{"scene", "render", "asset", "engine", "script", "ui", "project", "contracts"}
 
 func groupOf(p string) (group, bool) {
 	seg := strings.Split(p, "/")
@@ -36,6 +36,13 @@ func groupOf(p string) (group, bool) {
 	case "modules":
 		if len(seg) < 2 {
 			return group{}, false
+		}
+		// Shared libraries do not depend on registration or editor packages.
+		if len(seg) >= 3 {
+			switch seg[1] + "/" + seg[2] {
+			case "animation/anim", "art/document", "dataasset/data", "savegame/save", "audio/core", "navigation/ai", "navigation/grid", "navigation/mesh":
+				return group{kind: kKernel}, true
+			}
 		}
 		if len(seg) >= 3 && seg[2] == "editor" {
 			return group{kModEditor, seg[1]}, true
@@ -171,7 +178,7 @@ func groupRule(from, to group) string {
 }
 
 // runtimeForbidden lists what the aego_runtime build must never reach.
-var runtimeForbidden = with(scriptCompilerOnly, "art/...", "render/shaderx", "asset/pipeline", "asset/importers/...", "project", "project/...", "editor/...",
+var runtimeForbidden = with(scriptCompilerOnly, "modules/art/document/...", "render/shaderx", "asset/pipeline", "asset/importers/...", "project", "project/...", "editor/...",
 	"app", "app/agent/...", "app/agentui/...", "app/bootstrap", "app/docstool", "app/docsview/...", "app/edit", "app/edit/...", "app/export", "app/export/...", "app/playground",
 	"app/projects", "app/run", "app/supervise", "app/assembly/editors", "app/assembly/playground",
 	"engine/docs", "engine/docs/...", "cmd/aego", "cmd/aego-editor", "cmd/aego-playground", "cmd/sandbox",
@@ -180,7 +187,7 @@ var runtimeForbidden = with(scriptCompilerOnly, "art/...", "render/shaderx", "as
 
 // wasmDenied lists what the web builds (js/wasm) must not reach.
 var wasmDenied = []string{
-	"art/...", "gpu/gl33/...", "platform/sdl", "asset/pipeline", "asset/importers/...",
+	"modules/art/document/...", "gpu/gl33/...", "platform/sdl", "asset/pipeline", "asset/importers/...",
 	"modules/*/editor/...", "modules/*/dev/...",
 	"update", // the self-update core: net/http, TLS and archives the browser never runs
 }
@@ -195,13 +202,13 @@ var wasmRoots = []struct {
 }{
 	{variant: "wasm", root: "cmd/aego-playground"},
 	{variant: "wasm-runtime", root: "cmd/aego-runtime", tags: "aego_runtime"},
-	{variant: "wasm-story", root: "cmd/aego-story-try", tags: "aego_nonative"},
+	{variant: "wasm-story", root: "cmd/aego-try", tags: "aego_nonative,aego_story_try"},
 	{variant: "wasm-try", root: "cmd/aego-try", tags: "aego_editor,aego_try", allow: []string{"asset/pipeline", "asset/importers/...", "modules/*/editor/...", "modules/*/dev/..."}},
 }
 
 var wasmExtra = []string{
-	"modules/render2d", "modules/scripting/...", "modules/input", "modules/physics/...", "modules/debug", "modules/tween", "modules/animation", "modules/camera", "modules/gameplay", "modules/render3d",
-	"modules/spawn", "modules/savegame", "modules/audio", "modules/particles", "modules/tiles", "modules/tiles/tiledeps", "modules/noise", "app/assembly", "app/assembly/playground", "app/playground", "cmd/aego-playground",
+	"modules/render2d", "modules/scripting/...", "modules/input", "modules/physics/...", "modules/debug", "modules/tween", "modules/animation", "modules/animation/controller", "modules/camera", "modules/gameplay", "modules/render3d",
+	"modules/spawn", "modules/savegame", "modules/audio", "modules/particles", "modules/tiles", "modules/tiles/tiledeps", "modules/tiles/internal/mapfile", "modules/audio/internal/quietclock", "modules/noise", "app/assembly", "app/assembly/playground", "app/playground", "cmd/aego-playground",
 }
 
 // match reports whether p matches pattern: "a/b", "a/...", "..." or "*" per segment.

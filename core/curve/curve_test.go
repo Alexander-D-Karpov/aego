@@ -3,7 +3,7 @@ package curve
 import (
 	"testing"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func near(t *testing.T, got, want float32, what string) {

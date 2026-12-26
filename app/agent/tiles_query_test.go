@@ -1,13 +1,13 @@
 package agent
 
 import (
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 	"os"
 	"path/filepath"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/project"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/project"
 )
 
 func moveNavigationFixture(t *testing.T, data []byte, id string) []byte {

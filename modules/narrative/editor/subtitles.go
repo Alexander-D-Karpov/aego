@@ -6,12 +6,12 @@ import (
 	"strconv"
 	"strings"
 
-	media "aego/core/mediatime"
-	"aego/editor/core/context"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/format/captions"
-	"aego/format/dialogue"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/captions"
+	"go.akarpov.ru/aego/format/dialogue"
 )
 
 type subtitleEdit struct {

@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/art"
-	"aego/core/mathx"
-	"aego/engine/i18n"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/i18n"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 // Each pane owns only scroll presentation. Tool values and all mutations stay on the active panel's canonical session and history.

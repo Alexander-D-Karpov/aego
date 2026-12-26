@@ -1,16 +1,16 @@
 package render2d
 
 import (
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/engine/settings"
-	"aego/render/postfx"
-	"aego/render/view"
-	"aego/scene"
-	"aego/scene/frame"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 const (

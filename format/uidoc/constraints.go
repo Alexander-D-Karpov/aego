@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/core/mathx"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 type Insets struct{ Left, Top, Right, Bottom float32 }

@@ -6,7 +6,7 @@ import (
 	"io/fs"
 	"testing"
 
-	"aego/engine/res"
+	"go.akarpov.ru/aego/engine/res"
 )
 
 // Check the embedded images, not just the SVG source or the icon-use list: a missing or blank baked region otherwise silently becomes a letter fallback.

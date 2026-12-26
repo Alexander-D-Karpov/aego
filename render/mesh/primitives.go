@@ -1,6 +1,6 @@
 package mesh
 
-import "aego/core/mathx"
+import "go.akarpov.ru/aego/core/mathx"
 
 func vtx(p, n mathx.Vec3, u, v float32) Vertex {
 	return Vertex{Pos: p, Normal: n, UV: mathx.Vec2{X: u, Y: v}, Color: White}

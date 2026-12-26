@@ -3,11 +3,11 @@ package vectors
 import (
 	"strconv"
 
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/shape"
-	"aego/engine/i18n"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 const (

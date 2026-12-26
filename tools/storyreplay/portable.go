@@ -11,15 +11,15 @@ import (
 	"os"
 	"runtime"
 
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/format/capture"
-	"aego/format/matroska"
-	"aego/render/recording"
-	"aego/runtime/player"
-	"aego/sdk"
-	"aego/tests/clockmovie"
-	"aego/tests/storyreplay"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/capture"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/render/recording"
+	"go.akarpov.ru/aego/runtime/player"
+	"go.akarpov.ru/aego/sdk"
+	"go.akarpov.ru/aego/tests/clockmovie"
+	"go.akarpov.ru/aego/tests/storyreplay"
 )
 
 type localizedRun struct {

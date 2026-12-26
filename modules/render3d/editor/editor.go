@@ -3,14 +3,14 @@ package editor
 import (
 	"math"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/shape"
-	"aego/editor/ext"
-	"aego/modules/render3d"
-	"aego/render/debug"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/shape"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/modules/render3d"
+	"go.akarpov.ru/aego/render/debug"
+	"go.akarpov.ru/aego/scene"
 )
 
 func Hook(e *ext.Registry) error {

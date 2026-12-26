@@ -6,12 +6,12 @@ import (
 	"path/filepath"
 	"time"
 
-	"aego/asset/pipeline"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/project"
-	"aego/project/refs"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/project/refs"
 )
 
 const RecoveryDir = ".aego/recovery"

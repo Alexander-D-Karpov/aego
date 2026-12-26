@@ -1,5 +1,5 @@
 package main
 
-import _ "aego/modules/accessibility"
+import _ "go.akarpov.ru/aego/modules/accessibility"
 
 func main() {}

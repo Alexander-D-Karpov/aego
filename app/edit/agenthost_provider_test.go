@@ -1,13 +1,13 @@
 package edit
 
 import (
-	"aego/app/edit/agentbridge"
 	"errors"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
 	"testing"
 
-	"aego/app/agentui/backend"
-	"aego/editor/core/agentui"
-	"aego/editor/shell"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/shell"
 )
 
 type closingAgentConversation struct{ closed int }

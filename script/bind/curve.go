@@ -1,9 +1,9 @@
 package bind
 
 import (
-	"aego/core/curve"
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/core/curve"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type CurveSource interface {

@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"strings"
 
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 // desktopFileArg accepts one unambiguous local file URI without credentials, query or fragment.

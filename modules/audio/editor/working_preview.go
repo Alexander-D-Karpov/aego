@@ -10,16 +10,16 @@ import (
 	"strings"
 	"time"
 
-	"aego/asset"
-	"aego/asset/audiosidecar"
-	"aego/asset/pipeline"
-	"aego/audio/codec"
-	"aego/audio/edit"
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/engine/i18n"
-	"aego/modules/audio"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/audiosidecar"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/audio/core/codec"
+	"go.akarpov.ru/aego/modules/audio/core/edit"
 )
 
 // workingAudioQueue is owner-thread-only, with one worker and one latest immutable snapshot.

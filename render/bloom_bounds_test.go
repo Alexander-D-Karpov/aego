@@ -4,14 +4,14 @@ import (
 	"math"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/lighting"
-	"aego/render/material"
-	"aego/render/postfx"
-	"aego/render/shader"
-	"aego/render/sprite"
-	"aego/render/view"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/render/shader"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/view"
 )
 
 type bloomCoverageDevice struct {

@@ -11,13 +11,13 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/editor/core/play"
-	"aego/editor/core/workspace"
-	"aego/engine"
-	"aego/modules/audio"
-	"aego/platform"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/platform"
 )
 
 // Uses an isolated project copy and a hidden native window, not the user's editor.

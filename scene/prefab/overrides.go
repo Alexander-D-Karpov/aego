@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"slices"
 
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 type PropOverride struct {

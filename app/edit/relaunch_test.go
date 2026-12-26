@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"aego/project"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestRelaunchArgs(t *testing.T) {

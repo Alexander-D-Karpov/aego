@@ -3,7 +3,7 @@ package widgets
 import (
 	"testing"
 
-	"aego/ui/core"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func TestMultilineMarkerAtCaretAndRenumberPreservesSelection(t *testing.T) {

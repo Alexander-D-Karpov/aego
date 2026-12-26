@@ -1,8 +1,8 @@
 package physics2d
 
 import (
-	"aego/core/mathx"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
 )
 
 // StaticGeometry supplies immutable, node-local geometry to the physics world.

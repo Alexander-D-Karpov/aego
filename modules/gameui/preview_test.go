@@ -3,9 +3,9 @@ package gameui
 import (
 	"testing"
 
-	"aego/core/mathx"
-	raw "aego/platform/input"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/schema"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 func TestPreviewIsolatedInteraction(t *testing.T) {

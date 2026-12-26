@@ -3,7 +3,7 @@ package edit
 import (
 	"testing"
 
-	"aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/agentui/backend"
 )
 
 func TestDocumentationAgentNeedsNoExternalCLIAndCannotSend(t *testing.T) {

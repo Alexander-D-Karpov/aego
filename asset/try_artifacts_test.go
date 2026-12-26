@@ -7,8 +7,8 @@ import (
 	"slices"
 	"testing"
 
-	"aego/core/ids"
-	"aego/gpu"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/gpu"
 )
 
 func tryTestBundle(t testing.TB) *TryArtifacts {

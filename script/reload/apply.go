@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"aego/schema"
-	"aego/script/abi"
-	"aego/script/runtime"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/runtime"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type Report struct {

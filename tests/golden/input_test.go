@@ -5,13 +5,13 @@ package golden
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/services"
-	"aego/engine"
-	"aego/modules/input"
-	inputeditor "aego/modules/input/editor"
-	rawinput "aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/input"
+	inputeditor "go.akarpov.ru/aego/modules/input/editor"
+	rawinput "go.akarpov.ru/aego/platform/input"
 )
 
 func inputGoldenConfig(t *testing.T) input.Config {

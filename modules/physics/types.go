@@ -4,12 +4,12 @@ import (
 	"errors"
 	"slices"
 
-	"aego/engine/module"
-	"aego/modules/physics/components"
-	"aego/modules/physics/settings"
-	"aego/modules/physics/stdlib"
-	"aego/modules/physics/world"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/modules/physics/settings"
+	"go.akarpov.ru/aego/modules/physics/stdlib"
+	"go.akarpov.ru/aego/modules/physics/world"
 )
 
 func registerTypes(r *module.Registry) error {

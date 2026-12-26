@@ -3,9 +3,9 @@ package inspector
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/editor/core/document"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 func TestInspectorScrollFollowsItsTarget(t *testing.T) {

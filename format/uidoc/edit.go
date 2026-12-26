@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"aego/core/ids"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // Change returns a validated replacement. The caller commits its canonical text as one history step.

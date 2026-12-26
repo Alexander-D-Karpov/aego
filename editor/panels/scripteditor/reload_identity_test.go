@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/editor/core/code"
-	"aego/editor/core/document"
-	"aego/script/langsvc"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/editor/core/code"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/script/langsvc"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 // queuedAnalysisJobs lets a real language analysis finish while delaying its owner-thread callback until after the document has been reloaded or reset.

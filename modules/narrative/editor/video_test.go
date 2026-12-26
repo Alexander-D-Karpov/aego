@@ -10,12 +10,12 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset"
-	media "aego/core/mediatime"
-	"aego/editor/core/document"
-	"aego/format/aetext"
-	"aego/format/matroska"
-	"aego/format/sequence"
+	"go.akarpov.ru/aego/asset"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/format/sequence"
 )
 
 type moviePreview struct {

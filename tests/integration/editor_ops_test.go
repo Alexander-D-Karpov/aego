@@ -1,20 +1,20 @@
 package integration
 
 import (
-	"aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/assetops"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"aego/app/edit"
-	"aego/app/run"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/editor/core/context"
-	"aego/editor/shell"
-	"aego/project"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/shell"
+	"go.akarpov.ru/aego/project"
 )
 
 func openEditor(t *testing.T) (*edit.Session, *context.Editor) {

@@ -1,9 +1,9 @@
 package systems
 
 import (
-	"aego/core/mathx"
-	"aego/modules/physics/components"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/scene"
 )
 
 func OwnerOf(s *scene.Scene, h scene.NodeHandle) scene.NodeHandle {

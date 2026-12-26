@@ -4,8 +4,8 @@ import (
 	"sync"
 	"testing"
 
-	"aego/editor/core/agentui"
-	"aego/editor/core/state"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/state"
 )
 
 func TestAgentPreferencesStayWithTheirProvider(t *testing.T) {

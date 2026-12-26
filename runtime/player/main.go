@@ -9,10 +9,10 @@ import (
 	"path/filepath"
 	goruntime "runtime"
 
-	"aego/platform"
-	"aego/render/recording"
-	"aego/runtime/bundle"
-	"aego/sdk"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/render/recording"
+	"go.akarpov.ru/aego/runtime/bundle"
+	"go.akarpov.ru/aego/sdk"
 )
 
 func DefaultData() string {

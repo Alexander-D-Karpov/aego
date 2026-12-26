@@ -10,16 +10,16 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/asset"
-	atlasimp "aego/asset/importers/atlas"
-	matimp "aego/asset/importers/material"
-	"aego/asset/importers/scenefile"
-	teximp "aego/asset/importers/texture"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/format/aetext"
-	"aego/project"
+	"go.akarpov.ru/aego/asset"
+	atlasimp "go.akarpov.ru/aego/asset/importers/atlas"
+	matimp "go.akarpov.ru/aego/asset/importers/material"
+	"go.akarpov.ru/aego/asset/importers/scenefile"
+	teximp "go.akarpov.ru/aego/asset/importers/texture"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
 )
 
 func materialDependencyPNG(t *testing.T, p *project.Project, name string, c color.NRGBA) []byte {

@@ -3,19 +3,19 @@ package render3d
 import (
 	"testing"
 
-	"aego/asset"
-	"aego/asset/loader"
-	"aego/core/log"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/engine/res"
-	"aego/gpu/null"
-	"aego/render"
-	"aego/scene"
-	"aego/scene/frame"
-	"aego/schema"
-	"aego/vfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/res"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
+	"go.akarpov.ru/aego/vfs"
 )
 
 func TestCamera3DExtractsMeshes(t *testing.T) {

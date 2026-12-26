@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/docstool"
+	"go.akarpov.ru/aego/app/docstool"
 )
 
 func TestValueTypeCatalogTranslationsReachDocumentation(t *testing.T) {

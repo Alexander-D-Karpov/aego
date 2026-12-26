@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset"
-	"aego/core/ids"
-	edcontext "aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/play"
-	"aego/editor/core/session"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	edcontext "go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/editor/core/session"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 func TestHandoffRejectsCleanDataHistory(t *testing.T) {

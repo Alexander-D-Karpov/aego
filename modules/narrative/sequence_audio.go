@@ -3,11 +3,11 @@ package narrative
 import (
 	"math"
 
-	"aego/contracts/cinematic"
-	media "aego/core/mediatime"
-	"aego/engine"
-	"aego/format/sequence"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/scene"
 )
 
 const maxSequenceSounds = 32

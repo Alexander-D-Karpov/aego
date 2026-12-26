@@ -1,16 +1,16 @@
 package particles
 
 import (
-	"aego/engine/problems"
 	"errors"
+	"go.akarpov.ru/aego/engine/problems"
 	"time"
 
-	"aego/core/mathx"
-	"aego/core/rewind"
-	"aego/engine"
-	"aego/render/sprite"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/scene"
 )
 
 const MaxWorldCapacity = 4 * MaxCapacity

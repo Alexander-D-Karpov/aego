@@ -9,8 +9,8 @@ import (
 	"math"
 	"os"
 
-	"aego/core/errs"
-	"aego/core/log"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
 )
 
 var magic = []byte{0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'}

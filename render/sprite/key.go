@@ -1,7 +1,7 @@
 package sprite
 
 import (
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 	"math"
 )
 

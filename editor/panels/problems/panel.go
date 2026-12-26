@@ -6,17 +6,17 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/editor/core/agentdiagnostics"
-	"aego/editor/core/context"
-	"aego/editor/core/props"
-	"aego/editor/core/services"
-	"aego/editor/core/workspace"
-	"aego/engine/i18n"
-	"aego/platform/input"
-	"aego/scene"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/agentdiagnostics"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/props"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type row struct {

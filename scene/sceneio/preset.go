@@ -1,9 +1,9 @@
 package sceneio
 
 import (
-	"aego/format/aetext"
-	"aego/schema"
 	"fmt"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
 	"math"
 )
 

@@ -3,7 +3,7 @@ package integration
 import (
 	"testing"
 
-	"aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/context"
 )
 
 type heldScriptRefresh struct {

@@ -2,7 +2,7 @@
 
 package sdk
 
-import "aego/asset/pipeline"
+import "go.akarpov.ru/aego/asset/pipeline"
 
 type (
 	Importer       = pipeline.Importer

@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 
-	"aego/app/agentui/backend"
-	"aego/editor/core/agentui"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/editor/core/agentui"
 )
 
 func (h *agentHost) ExplainScene(text string) error {

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/core/mediatime"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // Expression starts at an absolute media tick relative to the spoken line.

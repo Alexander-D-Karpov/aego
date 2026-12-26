@@ -1,9 +1,9 @@
 package scene
 
 import (
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/core/strs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/strs"
 )
 
 type Transform2D struct {

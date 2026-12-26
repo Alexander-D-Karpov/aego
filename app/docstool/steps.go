@@ -6,12 +6,12 @@ import (
 	"regexp"
 	"strings"
 
-	"aego/app/playground"
-	"aego/engine/docs"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/format/aetext"
-	"aego/project/refs"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project/refs"
 )
 
 var scriptDecl = regexp.MustCompile(`(?m)^package (\w+)[\s\S]*?^script (\w+)`)

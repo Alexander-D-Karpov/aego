@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 
-	"aego/audio/mix"
-	"aego/audio/workerproto"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
+	"go.akarpov.ru/aego/modules/audio/core/workerproto"
 )
 
 const (

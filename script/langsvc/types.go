@@ -1,6 +1,6 @@
 package langsvc
 
-import "aego/script/source"
+import "go.akarpov.ru/aego/script/source"
 
 type ItemKind uint8
 

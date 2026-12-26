@@ -3,7 +3,7 @@ package obj
 import (
 	"testing"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 const quad = `# quad

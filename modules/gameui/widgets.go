@@ -5,10 +5,10 @@ import (
 	"slices"
 	"strconv"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/format/uidoc"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/scene"
 )
 
 type controlState struct {

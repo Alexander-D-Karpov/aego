@@ -1,14 +1,14 @@
 package run
 
 import (
-	"aego/asset"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/engine"
-	"aego/platform"
-	"aego/scene"
-	"aego/scene/frame"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/platform"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/frame"
 )
 
 type sceneApp struct {

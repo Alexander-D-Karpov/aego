@@ -1,25 +1,25 @@
 package runtime
 
 import (
-	scriptstdlib "aego/modules/scripting/stdlib"
+	scriptstdlib "go.akarpov.ru/aego/modules/scripting/stdlib"
 	"strconv"
 	"testing"
 
-	"aego/engine"
-	inputmod "aego/modules/input"
-	"aego/platform/input"
-	"aego/scene"
-	"aego/scene/scriptcomp"
-	"aego/schema"
-	"aego/script/ast"
-	"aego/script/bind"
-	"aego/script/bytecode"
-	"aego/script/checker"
-	"aego/script/compiler"
-	"aego/script/diag"
-	"aego/script/parser"
-	"aego/script/source"
-	"aego/script/stdlib"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	inputmod "go.akarpov.ru/aego/modules/input"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/scriptcomp"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/checker"
+	"go.akarpov.ru/aego/script/compiler"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/parser"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/stdlib"
 )
 
 const benchProgram = `package game

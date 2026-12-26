@@ -5,7 +5,7 @@ import (
 	"math"
 	"slices"
 
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 const maxWork = MaxNodes * 4

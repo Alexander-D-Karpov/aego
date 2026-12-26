@@ -7,17 +7,17 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	editorctx "aego/editor/core/context"
-	"aego/editor/core/document"
-	"aego/editor/core/selection"
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/modules/tiles"
-	"aego/project"
-	"aego/scene"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	editorctx "go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/selection"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/scene"
 )
 
 type tiledImportResolver struct {

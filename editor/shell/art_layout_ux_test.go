@@ -5,13 +5,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/workspace"
-	"aego/platform/input"
-	"aego/render/text"
-	"aego/ui/core"
-	"aego/ui/dock"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/dock"
 )
 
 // Geometry checks are not a replacement for the deferred native screenshots, HiDPI testing, physical input, or validation of a saved user workspace.

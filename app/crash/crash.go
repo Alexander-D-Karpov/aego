@@ -11,12 +11,12 @@ import (
 	"sync"
 	"time"
 
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/core/trace"
-	"aego/engine"
-	"aego/engine/recorder"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/trace"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/recorder"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 const Dir = ".aego/crash"

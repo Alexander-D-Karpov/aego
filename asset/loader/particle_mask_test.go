@@ -1,7 +1,7 @@
 package loader
 
 import (
-	"aego/asset"
+	"go.akarpov.ru/aego/asset"
 	"testing"
 )
 

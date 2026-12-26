@@ -7,12 +7,12 @@ import (
 	"slices"
 	"testing"
 
-	"aego/asset"
-	"aego/asset/importers/texture"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/gpu"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/importers/texture"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/gpu"
 )
 
 func TestEmissionRolesPreserveStraightRGBAndPackLinearMasks(t *testing.T) {

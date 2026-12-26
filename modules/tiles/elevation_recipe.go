@@ -7,7 +7,7 @@ import (
 	"math"
 	"strconv"
 
-	"aego/core/noise"
+	"go.akarpov.ru/aego/core/noise"
 )
 
 // RegionElevationVersion prepares the logical grid whenever an instance is loaded.

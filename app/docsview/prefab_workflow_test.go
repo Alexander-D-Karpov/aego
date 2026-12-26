@@ -9,11 +9,11 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/playground"
-	"aego/core/ids"
-	"aego/scene"
-	"aego/scene/sceneio"
-	"aego/scene/scriptcomp"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/scene/scriptcomp"
 )
 
 func TestPrefabTryUsesRealIndependentInstancesWithHistoryAndReset(t *testing.T) {

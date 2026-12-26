@@ -5,14 +5,14 @@ import (
 	"strings"
 	"testing"
 
-	"aego/asset"
-	"aego/core/mathx"
-	"aego/editor/core/document"
-	"aego/editor/core/services"
-	"aego/format/dialogue"
-	"aego/platform/input"
-	"aego/render/text"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 func TestGroupCommentAndLayoutAreNotGameplay(t *testing.T) {

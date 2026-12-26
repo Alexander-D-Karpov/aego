@@ -3,8 +3,8 @@ package debug
 import (
 	"testing"
 
-	"aego/contracts/debugdraw"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/contracts/debugdraw"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 var a, b = mathx.Vec2{}, mathx.Vec2{X: 1}

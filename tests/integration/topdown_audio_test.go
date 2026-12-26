@@ -4,13 +4,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/contracts/persistence"
-	"aego/core/ids"
-	"aego/format/dialogue"
-	"aego/modules/audio"
-	"aego/modules/narrative"
-	raw "aego/platform/input"
-	"aego/save"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/narrative"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 func TestTopdownRadio(t *testing.T) {

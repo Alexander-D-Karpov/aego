@@ -1,14 +1,14 @@
 package shell
 
 import (
-	"aego/asset"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/document"
-	core "aego/editor/core/health"
-	exportpanel "aego/editor/panels/export"
-	"aego/engine/i18n"
-	"aego/engine/problems"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/document"
+	core "go.akarpov.ru/aego/editor/core/health"
+	exportpanel "go.akarpov.ru/aego/editor/panels/export"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/problems"
 	"strings"
 )
 

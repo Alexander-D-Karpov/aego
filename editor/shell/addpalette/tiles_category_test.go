@@ -3,12 +3,12 @@ package addpalette
 import (
 	"testing"
 
-	"aego/engine/i18n"
-	"aego/engine/res"
-	"aego/gpu/null"
-	"aego/render/icons"
-	"aego/render/texture"
-	"aego/vfs"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/res"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/icons"
+	"go.akarpov.ru/aego/render/texture"
+	"go.akarpov.ru/aego/vfs"
 )
 
 func TestEveryCategoryResolvesInAtlas(t *testing.T) {

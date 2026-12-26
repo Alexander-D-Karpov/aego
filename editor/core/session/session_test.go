@@ -3,8 +3,8 @@ package session
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/editor/core/state"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/state"
 )
 
 func TestHandoffRoundTrip(t *testing.T) {

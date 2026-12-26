@@ -5,7 +5,7 @@ import (
 	"image/color"
 	"testing"
 
-	"aego/art"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func TestArtToolSampleUsesCoreWithoutChangingDrawing(t *testing.T) {

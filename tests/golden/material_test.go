@@ -5,12 +5,12 @@ package golden
 import (
 	"testing"
 
-	"aego/app/playground"
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render"
-	"aego/render/sprite"
-	"aego/render/texture"
+	"go.akarpov.ru/aego/app/playground"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/sprite"
+	"go.akarpov.ru/aego/render/texture"
 )
 
 // materialCases draw the playground's bench material, which reads aego_time and a parameter, at the bench's pinned time; web-smoke draws it on WebGL2.

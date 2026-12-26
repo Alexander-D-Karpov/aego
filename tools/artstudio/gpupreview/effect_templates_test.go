@@ -7,10 +7,10 @@ import (
 	"reflect"
 	"testing"
 
-	"aego/art"
-	"aego/core/mathx"
-	"aego/modules/particles"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestEffectPreviewUsesWholeRuntimePresetAndPreparedFlipbook(t *testing.T) {

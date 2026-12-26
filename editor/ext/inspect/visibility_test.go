@@ -1,9 +1,9 @@
 package inspect
 
 import (
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/schema"
 	"testing"
 )
 

@@ -6,8 +6,8 @@ import (
 	"math"
 	"slices"
 
-	"aego/contracts/shapes2d"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/contracts/shapes2d"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type TangentMode uint8

@@ -5,7 +5,7 @@ import (
 	"math"
 	"slices"
 
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 type Interp uint8

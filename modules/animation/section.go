@@ -1,11 +1,11 @@
 package animation
 
 import (
-	"aego/anim"
-	"aego/core/errs"
-	"aego/engine/module"
-	"aego/engine/problems"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/animation/anim"
 )
 
 type PayloadKind uint8

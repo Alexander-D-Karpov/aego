@@ -2,10 +2,10 @@
 package authoring
 
 import (
-	"aego/core/ids"
-	"aego/format/uidoc"
 	_ "embed"
 	"fmt"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/uidoc"
 	"strings"
 )
 

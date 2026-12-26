@@ -9,7 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"aego/core/errs"
+	"go.akarpov.ru/aego/core/errs"
 )
 
 // BinarySource tracks disk ownership for an existing AssetDocument.

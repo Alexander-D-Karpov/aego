@@ -3,8 +3,8 @@ package shell
 import (
 	"strings"
 
-	"aego/editor/core/context"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 // This is an explicit export, not an automatic recovery or a replacement for Save.

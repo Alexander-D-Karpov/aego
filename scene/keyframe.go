@@ -4,10 +4,10 @@ import (
 	"slices"
 	"unsafe"
 
-	"aego/core/handle"
-	"aego/core/ids"
-	"aego/core/rewind"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/rewind"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 var _ rewind.Keyframer = (*Scene)(nil)

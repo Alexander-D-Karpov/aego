@@ -5,13 +5,13 @@ import (
 	"strings"
 	"testing"
 
-	"aego/contracts/inputactions"
-	"aego/engine"
-	"aego/engine/i18n"
-	"aego/format/locales"
-	"aego/gpu/null"
-	"aego/render/text/shaped"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/text/shaped"
+	"go.akarpov.ru/aego/scene"
 )
 
 type bindingGlyph string

@@ -3,10 +3,10 @@ package narrative
 import (
 	"testing"
 
-	"aego/engine"
-	"aego/format/dialogue"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestCaptionSeekWithoutAudio(t *testing.T) {

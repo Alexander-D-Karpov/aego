@@ -1,15 +1,15 @@
 package fixture
 
 import (
-	"aego/app/projects"
+	"go.akarpov.ru/aego/app/projects"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"aego/core/mathx"
-	"aego/sdk"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/sdk"
 )
 
 type enemyStats struct {

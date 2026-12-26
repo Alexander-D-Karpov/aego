@@ -1,9 +1,9 @@
 package tiles
 
 import (
-	"aego/core/mathx"
-	"aego/core/rng"
-	"aego/navigation/ai"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/rng"
+	"go.akarpov.ru/aego/modules/navigation/ai"
 )
 
 type VisionSensor = ai.VisionSensor

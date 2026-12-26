@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"aego/project/remoteexample"
+	"go.akarpov.ru/aego/project/remoteexample"
 )
 
 type copyResult struct {

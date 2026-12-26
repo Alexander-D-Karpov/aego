@@ -1,10 +1,10 @@
 package narrative
 
 import (
-	media "aego/core/mediatime"
-	"aego/format/dialogue"
-	"aego/format/matroska"
-	"aego/format/sequence"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/dialogue"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/format/sequence"
 )
 
 type DialogueProfile struct {

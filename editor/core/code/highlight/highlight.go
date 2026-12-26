@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"aego/script/token"
+	"go.akarpov.ru/aego/script/token"
 )
 
 type Kind uint8

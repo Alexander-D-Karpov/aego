@@ -3,8 +3,8 @@ package refs
 import (
 	"testing"
 
-	"aego/core/ids"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func TestTextPlaces(t *testing.T) {

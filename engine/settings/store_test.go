@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/format/aetext"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 func reg(t *testing.T, s *Store, d Desc) Key {

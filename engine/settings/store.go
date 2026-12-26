@@ -6,11 +6,11 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/engine/problems"
-	"aego/format/aetext"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 const diagOwner = "engine"

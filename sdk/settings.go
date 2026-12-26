@@ -1,10 +1,10 @@
 package sdk
 
 import (
-	"aego/engine"
-	"aego/engine/module"
-	"aego/engine/problems"
-	es "aego/engine/settings"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/problems"
+	es "go.akarpov.ru/aego/engine/settings"
 )
 
 type (

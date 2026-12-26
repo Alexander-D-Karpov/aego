@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/script/ast"
-	"aego/script/diag"
-	"aego/script/source"
-	"aego/script/token"
+	"go.akarpov.ru/aego/script/ast"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/token"
 )
 
 var update = flag.Bool("update", false, "rewrite golden AST dumps")

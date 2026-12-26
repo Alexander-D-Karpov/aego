@@ -1,6 +1,6 @@
 package sdk
 
-import "aego/core/noise"
+import "go.akarpov.ru/aego/core/noise"
 
 type (
 	NoiseProfile  = noise.Config

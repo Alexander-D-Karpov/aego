@@ -7,8 +7,8 @@ import (
 	"os"
 	"testing"
 
-	"aego/audio/codec/wav"
-	"aego/format/matroska"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
 )
 
 func fixture(t *testing.T) *source {

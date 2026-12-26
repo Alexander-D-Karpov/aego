@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/asset/pipeline"
-	"aego/editor/core/document"
-	"aego/editor/core/history"
-	"aego/format/aetext"
-	"aego/scene/sceneio"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/history"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 type fileSceneEdit struct {

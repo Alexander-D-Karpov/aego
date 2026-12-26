@@ -3,11 +3,11 @@ package editor
 import (
 	"fmt"
 
-	"aego/core/ids"
-	"aego/editor/core/context"
-	"aego/engine/i18n"
-	"aego/modules/physics"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/physics"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func (p *plugin) issue(node ids.NodeID, comp string) (string, bool) {

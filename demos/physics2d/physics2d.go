@@ -4,17 +4,17 @@ import (
 	"strconv"
 	"time"
 
-	"aego/core/mathx"
-	"aego/demos"
-	"aego/demos/internal/app"
-	"aego/engine"
-	"aego/modules/physics/world"
-	"aego/platform/input"
-	"aego/render"
-	renderhost "aego/render/host"
-	"aego/render/view"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/demos"
+	"go.akarpov.ru/aego/demos/internal/app"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/physics/world"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render"
+	renderhost "go.akarpov.ru/aego/render/host"
+	"go.akarpov.ru/aego/render/view"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func init() {

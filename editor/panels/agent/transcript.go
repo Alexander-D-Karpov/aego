@@ -4,13 +4,13 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/editor/core/agentui"
-	"aego/engine/i18n"
-	"aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/richtext"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/richtext"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 // The transcript is virtual: every block has a height measured once for the panel width, and only the blocks in view are laid out and drawn (11b5a).

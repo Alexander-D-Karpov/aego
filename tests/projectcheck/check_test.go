@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/projects"
-	"aego/app/run"
-	"aego/asset/pipeline"
-	"aego/project"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestCheckIsReadOnlyAndRejectsStrayScripts(t *testing.T) {

@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/format/fontpack"
-	"aego/format/locales"
-	"aego/render/text/shaped"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/format/fontpack"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/render/text/shaped"
 )
 
 type testFaces struct {

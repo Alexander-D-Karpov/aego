@@ -6,12 +6,12 @@ import (
 	"slices"
 	"strings"
 
-	"aego/core/mathx"
-	"aego/editor/core/agentui"
-	"aego/engine/i18n"
-	"aego/platform/input"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 var providerIDs = [...]string{"claude", "codex"}

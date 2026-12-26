@@ -100,6 +100,17 @@ foreach ($association in @(@('.aego', 'Aego.Project'), @('.aescene', 'Aego.Scene
 if (([Environment]::GetEnvironmentVariable('Path', 'User') -split ';') -notcontains $install) {
     throw 'Installer did not add install directory to user PATH.'
 }
+# A user may remove the CLI from PATH. An update must respect this choice.
+$installedPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+[Environment]::SetEnvironmentVariable('Path', $beforePath, 'User')
+try {
+    $proc = Start-Process -FilePath $setup -ArgumentList @('/S', '/UPDATE', '/NORESTART', "/D=$install") -Wait -PassThru
+    if ($proc.ExitCode -ne 0 -or [Environment]::GetEnvironmentVariable('Path', 'User') -cne $beforePath) {
+        throw 'Silent update changed PATH or failed.'
+    }
+} finally {
+    [Environment]::SetEnvironmentVariable('Path', $installedPath, 'User')
+}
 $previousProcessPath = $env:Path
 try {
     $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"

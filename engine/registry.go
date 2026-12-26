@@ -3,11 +3,11 @@ package engine
 import (
 	"strings"
 
-	"aego/core/clock"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/core/rng"
-	"aego/core/trace"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/rng"
+	"go.akarpov.ru/aego/core/trace"
 )
 
 // Anchors order fixed-step systems of modules that cannot name each other: intents are set before AnchorIntents, motion is produced before AnchorMotion and applied after it.

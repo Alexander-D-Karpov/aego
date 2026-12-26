@@ -2,8 +2,8 @@
 package ast
 
 import (
-	"aego/script/source"
-	"aego/script/token"
+	"go.akarpov.ru/aego/script/source"
+	"go.akarpov.ru/aego/script/token"
 )
 
 type Loc struct {

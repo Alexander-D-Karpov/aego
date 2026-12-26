@@ -6,14 +6,14 @@ import (
 	"strconv"
 	"strings"
 
-	nav "aego/contracts/inputactions"
-	"aego/engine"
-	"aego/engine/i18n"
-	es "aego/engine/settings"
-	"aego/format/locales"
-	"aego/format/uidoc"
-	raw "aego/platform/input"
-	"aego/schema"
+	nav "go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/schema"
+	es "go.akarpov.ru/aego/engine/settings"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/format/uidoc"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 type preferences struct {

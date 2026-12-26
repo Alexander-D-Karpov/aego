@@ -1,8 +1,8 @@
 package context
 
 import (
-	"aego/editor/core/document"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 // GuardTextAssetClose snapshots text-only owners; other state needs its own guard, and callbacks are not rolled back.

@@ -100,7 +100,7 @@ endif
 
 NONATIVE_PKGS = $$(go list ./... | grep -v -e '/platform/sdl$$' -e '/gpu/gl33$$' -e '/gpu/gl33/gl$$')
 VET_PKGS = $$(go list ./... | grep -v -e '/gpu/gl33/gl$$')
-LINT_PKGS = $$(go list ./... | grep -v -e '/gpu/gl33/gl$$' -e '/audio/codec/vorbis/internal/' -e '/render/text/internal/typelib/')
+LINT_PKGS = $$(go list ./... | grep -v -e '/gpu/gl33/gl$$' -e '/modules/audio/core/codec/vorbis/internal/' -e '/render/text/internal/typelib/')
 
 bootstrap: $(STAMP)
 
@@ -113,7 +113,7 @@ build: bootstrap
 # Every package minus the dev-only ones, as defined by depcheck runtimeForbidden.
 RUNTIME_PKGS = $$(go run -tags aego_nonative ./tools/depcheck -runtime-pkgs .)
 WASM_EXEC = $(shell go env GOROOT)/lib/wasm/go_js_wasm_exec
-WASM_TEST_PKGS = ./tests/wasm ./platform/input ./gpu/internal/glstate ./audio/workerproto ./core/noise ./core/grid2d ./navigation/ai ./navigation/grid ./navigation/mesh ./modules/tiles ./format/uidoc ./render/text/shaped ./modules/gameui
+WASM_TEST_PKGS = ./tests/wasm ./platform/input ./gpu/internal/glstate ./modules/audio/core/workerproto ./core/noise ./core/grid2d ./modules/navigation/ai ./modules/navigation/grid ./modules/navigation/mesh ./modules/tiles ./format/uidoc ./render/text/shaped ./modules/gameui
 
 # The full integration package can exceed a cumulative 30-minute -race limit on smaller runners.
 .PHONY: test-race-packages test-race-integration
@@ -125,8 +125,8 @@ test: test-race-packages test-race-integration
 test-race-packages: bootstrap
 	@set -eu; \
 	packages="$$(go list ./...)"; \
-	printf '%s\n' "$$packages" | grep -qx 'aego/tests/integration'; \
-	others="$$(printf '%s\n' "$$packages" | grep -vx 'aego/tests/integration')"; \
+	printf '%s\n' "$$packages" | grep -qx 'go.akarpov.ru/aego/tests/integration'; \
+	others="$$(printf '%s\n' "$$packages" | grep -vx 'go.akarpov.ru/aego/tests/integration')"; \
 	[ -n "$$others" ]; \
 	go test -race -count=1 -timeout 30m $$others
 
@@ -146,9 +146,9 @@ test-runtime: bootstrap
 test-wasm:
 	GOOS=js GOARCH=wasm go build ./cmd/aego-playground ./platform/web ./gpu/webgl2 ./engine
 	GOOS=js GOARCH=wasm go build -tags aego_runtime -o /dev/null ./cmd/aego-runtime
-	@if GOOS=js GOARCH=wasm go list -tags aego_runtime -deps ./cmd/aego-runtime | grep -E '^aego/(platform/sdl|gpu/gl33|asset/pipeline|asset/importers|editor)'; then echo "the web runtime pulls a native, pipeline or editor package"; exit 1; fi
+	@if GOOS=js GOARCH=wasm go list -tags aego_runtime -deps ./cmd/aego-runtime | grep -E '^go[.]akarpov[.]ru/aego/(platform/sdl|gpu/gl33|asset/pipeline|asset/importers|editor)'; then echo "the web runtime pulls a native, pipeline or editor package"; exit 1; fi
 	GOOS=js GOARCH=wasm go build -tags aego_editor,aego_try -o /dev/null ./cmd/aego-try
-	@if GOOS=js GOARCH=wasm go list -tags aego_editor,aego_try -deps ./cmd/aego-try | grep -E '^aego/(platform/sdl|gpu/gl33|editor/shell|editor/panels/|asset/importers/script)' | grep -vE '^aego/editor/panels/(inspector|gameview)$$'; then echo "the docs runtime pulls a native, shell or extra panel package"; exit 1; fi
+	@if GOOS=js GOARCH=wasm go list -tags aego_editor,aego_try -deps ./cmd/aego-try | grep -E '^go[.]akarpov[.]ru/aego/(platform/sdl|gpu/gl33|editor/shell|editor/panels/|asset/importers/script)' | grep -vE '^go[.]akarpov[.]ru/aego/editor/panels/(inspector|gameview)$$'; then echo "the docs runtime pulls a native, shell or extra panel package"; exit 1; fi
 	GOOS=js GOARCH=wasm go vet ./platform/web ./gpu/webgl2
 	GOOS=js GOARCH=wasm go test -count=1 -exec="env GOMAXPROCS=1 $(WASM_EXEC)" $(WASM_TEST_PKGS)
 	GOOS=js GOARCH=wasm go test -count=1 -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -run '^TestNoiseField' ./modules/tiles
@@ -304,8 +304,8 @@ bench-profile:
 .PHONY: playground-graph-check
 playground-graph-check:
 	@deps=$$(GOOS=js GOARCH=wasm go list -tags aego_playground -deps ./cmd/aego-playground) || exit $$?; \
-	printf '%s\n' "$$deps" | grep -Fxq 'aego/cmd/aego-playground' || { echo "playground dependency graph is incomplete"; exit 1; }; \
-	if printf '%s\n' "$$deps" | grep -E '^aego/(platform/sdl|gpu/gl33|asset/pipeline|asset/importers)'; then echo "playground graph pulls a native or pipeline package"; exit 1; fi
+	printf '%s\n' "$$deps" | grep -Fxq 'go.akarpov.ru/aego/cmd/aego-playground' || { echo "playground dependency graph is incomplete"; exit 1; }; \
+	if printf '%s\n' "$$deps" | grep -E '^go[.]akarpov[.]ru/aego/(platform/sdl|gpu/gl33|asset/pipeline|asset/importers)'; then echo "playground graph pulls a native or pipeline package"; exit 1; fi
 
 site: playground-graph-check cli
 	.cache/bin/aego docs build --out site --repo $(DOCS_REPO) --demo $(DOCS_BUILD_ARGS)
@@ -428,8 +428,8 @@ fuzz:
 	go test -run '^$$' -fuzz '^FuzzParse$$' -fuzztime $(FUZZTIME) ./script/parser
 	go test -run '^$$' -fuzz '^FuzzDecodeVerify$$' -fuzztime $(FUZZTIME) ./script/verify
 	go test -run '^$$' -fuzz '^FuzzDecodeVerifyV3$$' -fuzztime $(FUZZTIME) ./script/verify
-	go test -run '^$$' -fuzz '^FuzzWAV$$' -fuzztime $(FUZZTIME) ./audio/codec
-	go test -run '^$$' -fuzz '^FuzzVorbis$$' -fuzztime $(FUZZTIME) ./audio/codec
+	go test -run '^$$' -fuzz '^FuzzWAV$$' -fuzztime $(FUZZTIME) ./modules/audio/core/codec
+	go test -run '^$$' -fuzz '^FuzzVorbis$$' -fuzztime $(FUZZTIME) ./modules/audio/core/codec
 
 
 affected quick: export AEGO_AFFECTED_BASE := $(if $(BASE),$(BASE),origin/master)
@@ -443,7 +443,7 @@ check-camera:
 	go test ./modules/camera/... ./tests/camera/...
 
 check-audio:
-	go test ./audio/... ./modules/audio/... ./tests/audio/...
+	go test ./modules/audio/core/... ./modules/audio/... ./tests/audio/...
 
 check-gameplay:
 	go test ./modules/gameplay/... ./tests/gameplay/... ./modules/physics/...

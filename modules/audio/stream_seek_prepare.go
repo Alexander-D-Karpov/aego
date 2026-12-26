@@ -7,10 +7,10 @@ import (
 	"sync"
 	"time"
 
-	"aego/asset"
-	"aego/audio/codec"
-	"aego/audio/codec/wav"
-	"aego/audio/mix"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/modules/audio/core/codec"
+	"go.akarpov.ru/aego/modules/audio/core/codec/wav"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 // preparedStreamSeek owns a separate feeder; cancellation is nonblocking but cannot necessarily interrupt an active decoder call.

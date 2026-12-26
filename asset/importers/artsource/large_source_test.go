@@ -14,10 +14,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/art"
-	"aego/asset/pipeline"
-	"aego/core/log"
-	"aego/project"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/log"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/project"
 )
 
 // Build a valid, uncompressed 2048x2048 .aeart from an actual encoded document.

@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"reflect"
 
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/engine/module"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func bindMethods(r *module.Registry) error {

@@ -6,11 +6,11 @@ import (
 	"testing"
 	"time"
 
-	"aego/contracts/persistence"
-	"aego/core/ids"
-	"aego/engine"
-	"aego/modules/savegame"
-	"aego/save"
+	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/savegame"
+	"go.akarpov.ru/aego/modules/savegame/save"
 )
 
 func TestPlaygroundPersistTryReloadsItsOwnScene(t *testing.T) {

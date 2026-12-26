@@ -1,5 +1,5 @@
 package y
 
 import (
-	_ "aego/project"
+	_ "go.akarpov.ru/aego/project"
 )

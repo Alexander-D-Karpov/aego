@@ -1,11 +1,11 @@
 package render
 
 import (
-	"aego/core/mathx"
-	"aego/gpu"
-	"aego/render/debug"
-	"aego/render/mesh"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/debug"
+	"go.akarpov.ru/aego/render/mesh"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 type meshOpaquePass struct{}

@@ -5,9 +5,9 @@ import (
 	"math"
 	"testing"
 
-	"aego/gpu"
-	"aego/gpu/null"
-	"aego/render/shader"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/null"
+	"go.akarpov.ru/aego/render/shader"
 )
 
 func TestExactIntegerAndBoolInstanceABI(t *testing.T) {

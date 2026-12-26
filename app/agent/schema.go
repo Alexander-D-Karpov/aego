@@ -1,14 +1,14 @@
 package agent
 
 import (
-	"aego/engine/i18n"
-	"aego/script/abi"
 	"errors"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/script/abi"
 	"strings"
 
-	"aego/scene/mutate"
-	"aego/scene/sceneio"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/scene/sceneio"
 )
 
 type FieldView struct {

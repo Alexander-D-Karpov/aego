@@ -7,7 +7,9 @@ order: 1
 ---
 # Native extensions
 
-A project extends the engine with Go code in `native/`. It imports only `aego/sdk` and implements `sdk.Module`:
+The Go module is `go.akarpov.ru/aego`. When upgrading an existing native project, update the module name in `require` and any local `replace` in `go.mod`, then change Go imports from `aego/sdk` to `go.akarpov.ru/aego/sdk`. Keep the project’s own module name and the `aego/…` imports in `.aes` files. Run `go test ./...` in the project directory to check the change.
+
+A project extends the engine with Go code in `native/`. It imports only `go.akarpov.ru/aego/sdk` and implements `sdk.Module`:
 
     type Module struct{}
 

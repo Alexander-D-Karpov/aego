@@ -1,12 +1,12 @@
 package gameui
 
 import (
-	"aego/contracts/localplay"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/format/uidoc"
-	"aego/render"
-	"aego/render/text/shaped"
+	"go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/render"
+	"go.akarpov.ru/aego/render/text/shaped"
 	"time"
 )
 

@@ -4,7 +4,7 @@ import (
 	"math/rand"
 	"testing"
 
-	"aego/core/rewind"
+	"go.akarpov.ru/aego/core/rewind"
 )
 
 type snapshotRoots []Value

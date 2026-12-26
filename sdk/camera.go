@@ -1,6 +1,6 @@
 package sdk
 
-import "aego/modules/camera"
+import "go.akarpov.ru/aego/modules/camera"
 
 type (
 	Cameras    = camera.Service

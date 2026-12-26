@@ -3,7 +3,7 @@ package editor
 import (
 	"testing"
 
-	"aego/modules/animation"
+	"go.akarpov.ru/aego/modules/animation"
 )
 
 func TestEventDefaultsAndValidation(t *testing.T) {

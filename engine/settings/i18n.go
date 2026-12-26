@@ -4,7 +4,7 @@ import (
 	"strings"
 	"sync"
 
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 // Catalog keys of the settings texts (D348): setting.<id>, setting.<id>.doc, setting.<id>.<choice>, setting.category.<name>.

@@ -6,12 +6,12 @@ import (
 	"strings"
 	"testing"
 
-	"aego/art"
-	"aego/asset/importers/artsource"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/engine/problems"
-	"aego/project"
+	"go.akarpov.ru/aego/asset/importers/artsource"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/problems"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestMetaProblemsForArtSourcePresence(t *testing.T) {

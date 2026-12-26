@@ -1,9 +1,9 @@
 package render
 
 import (
-	"aego/gpu"
-	"aego/render/gpuprof"
-	"aego/render/view"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/render/gpuprof"
+	"go.akarpov.ru/aego/render/view"
 )
 
 // PassSample describes a submitted world/output pass.

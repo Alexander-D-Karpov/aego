@@ -1,9 +1,9 @@
 package document
 
 import (
-	"aego/core/ids"
-	"aego/render/material"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/render/material"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 // ApplyMaterialMutation edits the Inspector/code panel's shared buffer and history using the caller's current checked shader schema, never the loader's shared runtime material.

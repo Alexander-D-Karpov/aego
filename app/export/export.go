@@ -10,13 +10,13 @@ import (
 	"strings"
 	"time"
 
-	"aego/app/assembly/builtin"
-	"aego/app/bootstrap"
-	"aego/app/export/icon"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/project"
-	"aego/runtime/bundle"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/app/bootstrap"
+	"go.akarpov.ru/aego/app/export/icon"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/runtime/bundle"
 )
 
 const Owner = "export"

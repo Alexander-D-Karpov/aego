@@ -1,10 +1,10 @@
 package builtin
 
 import (
-	"aego/app/assembly"
-	"aego/engine/module"
-	"aego/script/bind"
-	"aego/script/bind/manifest"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bind/manifest"
 )
 
 type iconDir interface {

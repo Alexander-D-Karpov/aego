@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"aego/audio/mix"
-	"aego/contracts/cinematic"
-	"aego/engine"
+	"go.akarpov.ru/aego/contracts/cinematic"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/modules/audio/core/mix"
 )
 
 type videoPulse struct{}

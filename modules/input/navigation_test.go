@@ -4,8 +4,8 @@ import (
 	"strconv"
 	"testing"
 
-	"aego/contracts/inputactions"
-	raw "aego/platform/input"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 type resumeMenu struct {

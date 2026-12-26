@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/script/abi"
-	"aego/script/bind/manifest"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/bind/manifest"
 )
 
 func TestDocumentationParameterNamesDoNotMutateBindings(t *testing.T) {

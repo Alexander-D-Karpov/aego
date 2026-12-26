@@ -2,8 +2,8 @@
 package dialogueui
 
 import (
-	"aego/core/ids"
-	"aego/format/uidoc"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 const ServiceID = "dialogue.presenter"

@@ -1,18 +1,18 @@
 package harness_test
 
 import (
-	scriptstdlib "aego/modules/scripting/stdlib"
 	"bytes"
+	scriptstdlib "go.akarpov.ru/aego/modules/scripting/stdlib"
 	"os"
 	"path/filepath"
 	"testing"
 
-	"aego/script/bind"
-	"aego/script/diag"
-	"aego/script/harness"
-	"aego/script/stdlib"
-	"aego/script/vm"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/harness"
+	"go.akarpov.ru/aego/script/stdlib"
+	"go.akarpov.ru/aego/script/vm"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 const calc = "package calc\n\nfunc Add(a int, b int) int {\n\treturn a + b\n}\n\nfunc TestNotRun() {\n}\n"

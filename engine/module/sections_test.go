@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"aego/engine/base"
-	"aego/engine/module"
-	"aego/format/aetext"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 type fakeSettings struct {

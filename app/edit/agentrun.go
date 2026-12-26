@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"aego/app/agent"
-	"aego/app/run"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agent"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/project"
 )
 
 // agentRunTimeout bounds one headless run the agent asks for.

@@ -1,8 +1,8 @@
 package harfbuzz
 
 import (
-	ucd "aego/render/text/internal/typelib/typesetting/internal/unicodedata"
-	"aego/render/text/internal/typelib/typesetting/language"
+	ucd "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/internal/unicodedata"
+	"go.akarpov.ru/aego/render/text/internal/typelib/typesetting/language"
 )
 
 // ported from harfbuzz/src/hb-ot-shape-complex-thai.cc Copyright © 2010,2012  Google, Inc.  Behdad Esfahbod

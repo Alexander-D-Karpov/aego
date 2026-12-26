@@ -3,14 +3,14 @@ package export
 import (
 	"slices"
 
-	"aego/app/projects"
-	"aego/app/run"
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/log"
-	"aego/engine/problems"
-	"aego/project"
-	"aego/vfs"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/vfs"
 )
 
 type Snapshot struct {

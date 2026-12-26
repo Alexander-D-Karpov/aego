@@ -5,12 +5,12 @@ import (
 	"reflect"
 	"testing"
 
-	"aego/art"
-	"aego/core/mathx"
-	"aego/editor/core/services"
-	"aego/editor/core/workspace"
-	"aego/editor/ext"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/ext"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 func TestArtAuxiliaryPanelsRegisterSeparatelyAndFollowFocusedDocument(t *testing.T) {

@@ -3,7 +3,7 @@ package asm
 import (
 	"testing"
 
-	"aego/script/bytecode"
+	"go.akarpov.ru/aego/script/bytecode"
 )
 
 func TestLabelsConstsLines(t *testing.T) {

@@ -6,13 +6,13 @@ import (
 	"path/filepath"
 	"time"
 
-	"aego/core/errs"
-	"aego/editor/core/agentui"
-	"aego/editor/core/document"
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/ui/theme"
-	"aego/update"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/ui/theme"
+	"go.akarpov.ru/aego/update"
 )
 
 const (

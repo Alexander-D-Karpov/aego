@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	media "aego/core/mediatime"
-	a "aego/format/aetext"
-	"aego/format/sequence"
+	media "go.akarpov.ru/aego/core/mediatime"
+	a "go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/format/sequence"
 )
 
 func (s *source) editFilm(c settings) (*sequence.Document, error) {

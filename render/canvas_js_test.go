@@ -4,7 +4,7 @@ import (
 	"syscall/js"
 	"testing"
 
-	"aego/gpu"
+	"go.akarpov.ru/aego/gpu"
 )
 
 func TestCanvasTintReuse(t *testing.T) {

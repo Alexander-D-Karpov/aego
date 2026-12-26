@@ -4,14 +4,14 @@ import (
 	"errors"
 	"testing"
 
-	"aego/contracts/shapes2d"
-	"aego/core/mathx"
-	"aego/editor/core/history/commands"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/modules/physics"
-	"aego/modules/physics/components"
-	"aego/scene"
+	"go.akarpov.ru/aego/contracts/shapes2d"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/history/commands"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/modules/physics"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/scene"
 )
 
 // The geometry service is read by lighting in EditWorld as well as PlayWorld. Exercise actual History commands so Undo cannot leave a stale shadow contour.

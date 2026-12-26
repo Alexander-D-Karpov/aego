@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	upd "aego/update"
+	upd "go.akarpov.ru/aego/update"
 )
 
 type kit struct {
@@ -37,7 +37,7 @@ type kit struct {
 func (k *kit) build(version string) string {
 	k.t.Helper()
 	out := filepath.Join(k.t.TempDir(), "aego")
-	cmd := exec.Command("go", "build", "-o", out, "-ldflags", "-X aego/engine.Version="+version+" -X aego/update.PublicKey="+k.pub, "aego/cmd/aego")
+	cmd := exec.Command("go", "build", "-o", out, "-ldflags", "-X go.akarpov.ru/aego/engine.Version="+version+" -X go.akarpov.ru/aego/update.PublicKey="+k.pub, "go.akarpov.ru/aego/cmd/aego")
 	cmd.Dir = filepath.Join("..", "..")
 	if b, err := cmd.CombinedOutput(); err != nil {
 		k.t.Fatalf("build %s: %v\n%s", version, err, b)

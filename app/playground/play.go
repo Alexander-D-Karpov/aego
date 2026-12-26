@@ -7,9 +7,9 @@ import (
 	"sort"
 	"strings"
 
-	playmods "aego/app/assembly/playground"
-	"aego/script/bytecode"
-	"aego/script/diag"
+	playmods "go.akarpov.ru/aego/app/assembly/playground"
+	"go.akarpov.ru/aego/script/bytecode"
+	"go.akarpov.ru/aego/script/diag"
 )
 
 type PlayResult struct {

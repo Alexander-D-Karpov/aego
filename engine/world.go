@@ -3,10 +3,10 @@ package engine
 import (
 	"sync/atomic"
 
-	"aego/core/clock"
-	"aego/core/rng"
-	"aego/engine/recorder"
-	"aego/platform/input"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/rng"
+	"go.akarpov.ru/aego/engine/recorder"
+	"go.akarpov.ru/aego/platform/input"
 )
 
 type WorldID uint64

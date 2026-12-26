@@ -7,9 +7,9 @@ import (
 	"slices"
 	"testing"
 
-	"aego/core/mediatime"
-	"aego/format/captions"
-	"aego/format/locales"
+	"go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/captions"
+	"go.akarpov.ru/aego/format/locales"
 )
 
 func TestSubtitleFileExchange(t *testing.T) {

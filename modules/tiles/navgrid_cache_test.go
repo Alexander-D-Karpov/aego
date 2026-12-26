@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 func TestNavGridConcurrentQueriesUseIndependentResults(t *testing.T) {

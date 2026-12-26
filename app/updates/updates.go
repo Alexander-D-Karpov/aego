@@ -11,8 +11,8 @@ import (
 	"runtime/debug"
 	"time"
 
-	"aego/engine"
-	"aego/update"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/update"
 )
 
 const (

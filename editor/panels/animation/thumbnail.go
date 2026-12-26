@@ -1,12 +1,12 @@
 package animation
 
 import (
-	"aego/anim"
-	"aego/asset"
-	"aego/editor/core/preview"
-	"aego/editor/ext"
-	"aego/format/aetext"
 	"fmt"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/editor/core/preview"
+	"go.akarpov.ru/aego/editor/ext"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/animation/anim"
 	"image"
 	"image/color"
 	"image/draw"

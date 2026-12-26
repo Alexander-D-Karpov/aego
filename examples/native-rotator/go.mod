@@ -2,6 +2,6 @@ module rotator
 
 go 1.27
 
-require aego v0.0.0
+require go.akarpov.ru/aego v0.0.0
 
-replace aego => ../..
+replace go.akarpov.ru/aego => ../..

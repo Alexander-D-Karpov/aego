@@ -5,14 +5,14 @@ import (
 	"math"
 	"testing"
 
-	"aego/contracts/shapes2d"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/module"
-	"aego/modules/physics/components"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/contracts/shapes2d"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/physics/components"
+	"go.akarpov.ru/aego/scene"
 )
 
 func shapeScene(t *testing.T) (*scene.Scene, *shapeProvider) {

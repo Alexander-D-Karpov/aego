@@ -3,7 +3,7 @@ package gpupreview
 import (
 	"testing"
 
-	"aego/gpu"
+	"go.akarpov.ru/aego/gpu"
 )
 
 func TestPreviewCloseReleasesResourcesAndRejectsFurtherWork(t *testing.T) {

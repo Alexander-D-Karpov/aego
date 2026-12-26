@@ -6,12 +6,12 @@ import (
 	"path"
 	"strings"
 
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/editor/core/agentui"
-	"aego/editor/core/presence"
-	"aego/editor/core/selection"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/agentui"
+	"go.akarpov.ru/aego/editor/core/presence"
+	"go.akarpov.ru/aego/editor/core/selection"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 // Agent is the name of the agent in the presence model.

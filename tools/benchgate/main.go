@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/tools/bench/stat"
+	"go.akarpov.ru/aego/tools/bench/stat"
 )
 
 type series struct {

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/format/uidoc"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/format/uidoc"
 )
 
 func TestProjectionRevisionAndRounding(t *testing.T) {

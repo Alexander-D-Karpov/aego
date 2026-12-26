@@ -1,9 +1,9 @@
 package debug
 
 import (
-	"aego/core/errs"
-	"aego/engine/module"
-	"aego/schema"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/schema"
 )
 
 type Settings struct {

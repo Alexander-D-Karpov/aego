@@ -2,9 +2,9 @@
 package cinematic
 
 import (
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/scene"
 )
 
 const ServiceID = "cinematic.frame"

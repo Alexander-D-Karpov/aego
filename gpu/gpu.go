@@ -1,8 +1,8 @@
 package gpu
 
 import (
-	"aego/core/handle"
-	"aego/core/mathx"
+	"go.akarpov.ru/aego/core/handle"
+	"go.akarpov.ru/aego/core/mathx"
 )
 
 const MaxVertexSlots = 4

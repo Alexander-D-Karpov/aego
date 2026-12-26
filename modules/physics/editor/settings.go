@@ -3,13 +3,13 @@ package editor
 import (
 	"strconv"
 
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/engine/i18n"
-	"aego/modules/physics/settings"
-	"aego/modules/physics/world"
-	"aego/ui/core"
-	"aego/ui/widgets"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/modules/physics/settings"
+	"go.akarpov.ru/aego/modules/physics/world"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 func intRow(ui *core.Context, label string, v *int, def int) bool {

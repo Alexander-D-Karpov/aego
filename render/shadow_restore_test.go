@@ -1,10 +1,10 @@
 package render
 
 import (
-	"aego/core/log"
-	"aego/gpu"
-	"aego/gpu/null"
 	"errors"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/gpu/null"
 	"slices"
 	"testing"
 )

@@ -7,11 +7,11 @@ import (
 	"math"
 	"slices"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/format/aetext"
-	"aego/modules/tiles"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/tiles"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 func CaptureStamp(ctx context.Context, name string, tm *tiles.Tilemap2D, from, to tiles.CellCoord) (asset.Stamp, error) {

@@ -5,13 +5,13 @@ import (
 	"slices"
 	"strconv"
 
-	"aego/contracts/inputactions"
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/engine/recorder"
-	raw "aego/platform/input"
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/recorder"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 const (

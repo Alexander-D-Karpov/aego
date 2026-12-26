@@ -6,14 +6,14 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/core/clock"
-	"aego/core/ids"
-	media "aego/core/mediatime"
-	"aego/engine"
-	"aego/format/sequence"
-	"aego/modules/narrative"
-	"aego/modules/settings"
-	raw "aego/platform/input"
+	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/ids"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/modules/narrative"
+	"go.akarpov.ru/aego/modules/settings"
+	raw "go.akarpov.ru/aego/platform/input"
 )
 
 func TestSequenceClocks(t *testing.T) {

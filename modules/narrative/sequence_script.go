@@ -1,10 +1,10 @@
 package narrative
 
 import (
-	"aego/asset"
-	"aego/format/sequence"
-	"aego/scene"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/format/sequence"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 func installSequence(m *bind.Module) {

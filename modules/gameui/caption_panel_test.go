@@ -3,10 +3,10 @@ package gameui
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/format/uidoc"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestCaptionPanelUsesPlayerAreaAndPreferences(t *testing.T) {

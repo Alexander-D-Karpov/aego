@@ -1,8 +1,8 @@
 package propclaim
 
 import (
-	"aego/scene"
-	"aego/scene/propref"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/propref"
 )
 
 const ServiceID = "scene.claims"

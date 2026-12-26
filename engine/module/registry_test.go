@@ -5,10 +5,10 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"aego/core/errs"
-	"aego/scene"
-	"aego/schema"
-	"aego/script/bind"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/bind"
 )
 
 type probe struct {

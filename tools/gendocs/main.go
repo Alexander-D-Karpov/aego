@@ -10,8 +10,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"aego/tools/gendocs/site"
-	"aego/tools/gendocs/tryassets"
+	"go.akarpov.ru/aego/tools/gendocs/site"
+	"go.akarpov.ru/aego/tools/gendocs/tryassets"
 )
 
 func splitList(s string) []string {

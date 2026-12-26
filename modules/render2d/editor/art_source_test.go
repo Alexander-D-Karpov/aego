@@ -11,14 +11,14 @@ import (
 	"strings"
 	"testing"
 
-	"aego/art"
-	"aego/asset/importers/artsource"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/editor/core/artedit"
-	"aego/editor/core/assetops"
-	"aego/editor/core/context"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/asset/importers/artsource"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	"go.akarpov.ru/aego/editor/core/assetops"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/engine/i18n"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func linkedArtEditor(t *testing.T) (*context.Editor, ids.AssetID, [2]ids.AssetID, []byte) {

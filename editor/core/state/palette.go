@@ -3,7 +3,7 @@ package state
 import (
 	"os"
 
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/document"
 )
 
 const PaletteFile = "palette.aetext"

@@ -8,10 +8,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/art"
-	"aego/asset"
-	"aego/core/ids"
-	"aego/editor/core/document"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/document"
+	art "go.akarpov.ru/aego/modules/art/document"
 )
 
 func pendingArtRecovery(t *testing.T) (*document.Manager, *document.AssetDocument, *Document, string, []byte) {

@@ -6,12 +6,12 @@ import (
 	"image"
 	"testing"
 
-	"aego/app/docstool"
-	"aego/core/mathx"
-	"aego/editor/core/context"
-	"aego/editor/core/services"
-	"aego/ui/dnd"
-	"aego/ui/theme"
+	"go.akarpov.ru/aego/app/docstool"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/ui/dnd"
+	"go.akarpov.ru/aego/ui/theme"
 )
 
 // The light theme draws a representative set of the dark goldens with the same functions (D345).

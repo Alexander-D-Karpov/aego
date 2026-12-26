@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"slices"
 
-	"aego/editor/core/document"
-	"aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/workspace"
 )
 
 // DocumentHandler registers an extension-owned asset route without Asset Browser type knowledge; disabling the extension removes it and leaves the read-only fallback.

@@ -7,10 +7,10 @@ import (
 	"os"
 	"testing"
 
-	media "aego/core/mediatime"
-	"aego/format/capture"
-	"aego/format/matroska"
-	"aego/tests/clockmovie"
+	media "go.akarpov.ru/aego/core/mediatime"
+	"go.akarpov.ru/aego/format/capture"
+	"go.akarpov.ru/aego/format/matroska"
+	"go.akarpov.ru/aego/tests/clockmovie"
 )
 
 func TestTenSecondRecording(t *testing.T) {

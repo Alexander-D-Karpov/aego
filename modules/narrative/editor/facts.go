@@ -1,10 +1,10 @@
 package editor
 
 import (
-	"aego/engine/i18n"
-	"aego/format/aetext"
-	"aego/ui/widgets"
 	"fmt"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/ui/widgets"
 	"slices"
 	"strconv"
 )

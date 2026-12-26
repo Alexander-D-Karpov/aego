@@ -3,16 +3,16 @@ package animation
 import (
 	"math"
 
-	"aego/anim"
-	"aego/contracts/physics2d"
-	"aego/contracts/scriptevents"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine/recorder"
-	"aego/scene"
-	"aego/scene/propclaim"
-	"aego/scene/propref"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine/recorder"
+	"go.akarpov.ru/aego/modules/animation/anim"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/propclaim"
+	"go.akarpov.ru/aego/scene/propref"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 const (

@@ -3,8 +3,8 @@ package scripteditor
 import (
 	"testing"
 
-	"aego/script/langsvc"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/script/langsvc"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 func TestRefreshingIncludesQueuedMainCompletion(t *testing.T) {

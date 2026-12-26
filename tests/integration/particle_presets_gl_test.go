@@ -12,11 +12,11 @@ import (
 	"runtime"
 	"testing"
 
-	"aego/app/run"
-	"aego/core/log"
-	"aego/modules/particles"
-	"aego/project"
-	"aego/tests/particlefixture"
+	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/modules/particles"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/tests/particlefixture"
 )
 
 var updateParticleGoldens = flag.Bool("update-particle-goldens", false, "capture the five fixed-seed particle presets")

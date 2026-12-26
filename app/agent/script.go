@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"strings"
 
-	"aego/project"
-	"aego/scene/mutate"
-	"aego/script/diag"
-	"aego/script/workspace"
+	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/scene/mutate"
+	"go.akarpov.ru/aego/script/diag"
+	"go.akarpov.ru/aego/script/workspace"
 )
 
 var argScript = Arg{Name: "file", Type: "string", Doc: "script file, relative to the project (scripts/enemy/enemy.aes)", Required: true, Pos: true}

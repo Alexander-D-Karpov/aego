@@ -5,9 +5,9 @@ import (
 	"reflect"
 	"slices"
 
-	"aego/contracts/physics2d"
-	"aego/core/mathx"
-	"aego/modules/physics/world"
+	"go.akarpov.ru/aego/contracts/physics2d"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/modules/physics/world"
 )
 
 // The source owns the immutable geometry, and Sim owns the corresponding bodies.

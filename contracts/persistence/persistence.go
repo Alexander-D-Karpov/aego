@@ -1,14 +1,14 @@
 package persistence
 
 import (
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/format/aetext"
-	"aego/save"
-	"aego/scene"
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/modules/savegame/save"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 const (
@@ -22,6 +22,11 @@ const (
 type Host interface {
 	SceneID() ids.AssetID
 	LoadScene(scene ids.AssetID) error
+}
+
+// PortalHost records the destination setup with the scene transition for editor replay.
+type PortalHost interface {
+	LoadPortal(ids.AssetID, func(*engine.World)) error
 }
 
 // PortalMusic holds the active loop across synchronous world replacement.

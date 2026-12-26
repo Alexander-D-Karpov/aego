@@ -1,6 +1,6 @@
 package clock
 
-import "aego/core/rewind"
+import "go.akarpov.ru/aego/core/rewind"
 
 // PauseToken identifies one independent reason to pause a world.
 type PauseToken uint64

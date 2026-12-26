@@ -3,8 +3,8 @@ package editor
 import (
 	"image"
 
-	"aego/art"
-	"aego/ui/core"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/ui/core"
 )
 
 // The host collects control points only. All rasterization, draft state, cancellation and the one-command commit remain in the shared Go Session.

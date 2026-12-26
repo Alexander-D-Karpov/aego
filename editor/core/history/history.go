@@ -1,9 +1,9 @@
 package history
 
 import (
-	"aego/core/errs"
-	"aego/engine/module"
-	"aego/scene"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/scene"
 )
 
 type Mode uint8

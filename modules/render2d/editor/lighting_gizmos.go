@@ -4,14 +4,14 @@ import (
 	"math"
 	"slices"
 
-	"aego/contracts/shapes2d"
-	"aego/core/mathx"
-	"aego/editor/core/gizmo"
-	"aego/modules/render2d"
-	"aego/platform/input"
-	"aego/render/lighting"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/contracts/shapes2d"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/gizmo"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/lighting"
+	"go.akarpov.ru/aego/scene"
 )
 
 const (

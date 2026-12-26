@@ -8,7 +8,7 @@ import (
 	"image/draw"
 	"slices"
 
-	"aego/format/matroska"
+	"go.akarpov.ru/aego/format/matroska"
 )
 
 const (

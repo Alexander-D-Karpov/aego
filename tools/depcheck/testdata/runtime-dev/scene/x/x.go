@@ -1,5 +1,5 @@
 package x
 
 import (
-	_ "aego/engine/y"
+	_ "go.akarpov.ru/aego/engine/y"
 )

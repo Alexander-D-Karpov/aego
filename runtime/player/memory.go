@@ -4,13 +4,13 @@ import (
 	"io"
 	"strings"
 
-	"aego/asset"
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/runtime/bundle"
-	"aego/vfs"
-	"aego/vfs/memfs"
-	"aego/vfs/pakfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/runtime/bundle"
+	"go.akarpov.ru/aego/vfs"
+	"go.akarpov.ru/aego/vfs/memfs"
+	"go.akarpov.ru/aego/vfs/pakfs"
 )
 
 type remoteArchive struct {

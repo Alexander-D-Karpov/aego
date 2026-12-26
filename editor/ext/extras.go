@@ -4,13 +4,13 @@ import (
 	"fmt"
 	"strings"
 
-	"aego/core/errs"
-	"aego/core/ids"
-	"aego/core/log"
-	"aego/editor/core/command"
-	"aego/editor/core/context"
-	"aego/editor/core/vectors"
-	"aego/engine/i18n"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/vectors"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 func (r *Registry) SettingsPage(section string, draw func(*context.Editor, any) bool, keywords ...i18n.Text) error {

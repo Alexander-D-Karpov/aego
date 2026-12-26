@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/edit"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/editor/core/slice"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/app/edit"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/slice"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 // writeSheet adds a w×h PNG to assets/ and imports it.

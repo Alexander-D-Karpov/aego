@@ -1,18 +1,18 @@
 package editor
 
 import (
-	"aego/asset"
-	"aego/core/ids"
-	"aego/core/mathx"
-	"aego/platform/input"
-	"aego/ui/core"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/ui/core"
 	"reflect"
 	"testing"
 
-	"aego/modules/render2d"
-	"aego/render/postfx"
-	"aego/scene"
-	"aego/schema"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/modules/render2d"
+	"go.akarpov.ru/aego/render/postfx"
+	"go.akarpov.ru/aego/scene"
 )
 
 func TestPostInspectorParameterGestureAndUndo(t *testing.T) {

@@ -3,7 +3,7 @@ package coroutine
 import (
 	"testing"
 
-	"aego/script/vm"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 func TestHandleWaitWakesOnComplete(t *testing.T) {

@@ -4,14 +4,14 @@ import (
 	"testing"
 	"time"
 
-	"aego/core/log"
-	"aego/editor/core/context"
-	"aego/editor/core/play"
-	"aego/editor/core/tasks"
-	"aego/editor/core/workspace"
-	"aego/engine"
-	"aego/ui/core"
-	"aego/ui/dnd"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/play"
+	"go.akarpov.ru/aego/editor/core/tasks"
+	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/dnd"
 )
 
 func TestPaceFrameRecordsIdleAndActiveWait(t *testing.T) {

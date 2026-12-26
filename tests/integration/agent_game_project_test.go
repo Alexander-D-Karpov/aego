@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/agentui/backend"
-	"aego/app/edit/agentbridge"
-	"aego/project"
+	"go.akarpov.ru/aego/app/agentui/backend"
+	"go.akarpov.ru/aego/app/edit/agentbridge"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestGameAuthoringActionsAndStartupAreUndoable(t *testing.T) {

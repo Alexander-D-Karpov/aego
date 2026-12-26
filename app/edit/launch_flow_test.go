@@ -4,9 +4,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"aego/app/projects"
-	"aego/editor/shell/launcher"
-	"aego/project"
+	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/editor/shell/launcher"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestLauncherCreatesAndOpens(t *testing.T) {

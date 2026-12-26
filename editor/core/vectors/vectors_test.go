@@ -3,8 +3,8 @@ package vectors
 import (
 	"testing"
 
-	"aego/editor/core/context"
-	"aego/editor/core/shape"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/shape"
 )
 
 func TestOffDoesNothing(t *testing.T) {

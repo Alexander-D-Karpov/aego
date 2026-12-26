@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"strings"
 
-	"aego/asset"
-	"aego/asset/pipeline"
-	"aego/core/ids"
-	"aego/editor/core/code"
-	"aego/editor/core/document"
-	"aego/gpu"
-	"aego/vfs"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/editor/core/code"
+	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/gpu"
+	"go.akarpov.ru/aego/vfs"
 )
 
 // A candidate contains the complete working metadata snapshot, so only the latest pending snapshot is useful.

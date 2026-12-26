@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"aego/art"
-	"aego/editor/core/artedit"
-	"aego/scene"
+	"go.akarpov.ru/aego/editor/core/artedit"
+	art "go.akarpov.ru/aego/modules/art/document"
+	"go.akarpov.ru/aego/scene"
 )
 
 // The real headless shell owns the document manager and pipeline.

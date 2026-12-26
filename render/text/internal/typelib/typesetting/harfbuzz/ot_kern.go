@@ -1,6 +1,6 @@
 package harfbuzz
 
-import fontP "aego/render/text/internal/typelib/typesetting/font"
+import fontP "go.akarpov.ru/aego/render/text/internal/typelib/typesetting/font"
 
 func simpleKern(kernTable fontP.Kernx) fontP.SimpleKerns {
 	for _, subtable := range kernTable {

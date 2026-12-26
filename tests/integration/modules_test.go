@@ -7,17 +7,17 @@ import (
 	"strings"
 	"testing"
 
-	"aego/app/assembly"
-	"aego/app/assembly/builtin"
-	"aego/editor/core/templates"
-	"aego/editor/ext/inspect"
-	"aego/editor/panels/inspector"
-	"aego/scene"
-	"aego/scene/scriptcomp"
-	"aego/schema"
-	"aego/script/bind"
-	"aego/script/bind/manifest"
-	"aego/sdk"
+	"go.akarpov.ru/aego/app/assembly"
+	"go.akarpov.ru/aego/app/assembly/builtin"
+	"go.akarpov.ru/aego/editor/core/templates"
+	"go.akarpov.ru/aego/editor/ext/inspect"
+	"go.akarpov.ru/aego/editor/panels/inspector"
+	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/scene/scriptcomp"
+	"go.akarpov.ru/aego/script/bind"
+	"go.akarpov.ru/aego/script/bind/manifest"
+	"go.akarpov.ru/aego/sdk"
 )
 
 var updateModules = flag.Bool("update-modules", false, "rewrite module golden files")

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"aego/format/aetext"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 const clipSrc = `anim version=1 length=1 loop=loop {

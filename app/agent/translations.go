@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"path"
 
-	"aego/asset"
-	"aego/core/ids"
-	"aego/format/locales"
-	"aego/format/locindex"
-	"aego/format/uidoc"
-	"aego/scene/mutate"
+	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/format/locales"
+	"go.akarpov.ru/aego/format/locindex"
+	"go.akarpov.ru/aego/format/uidoc"
+	"go.akarpov.ru/aego/scene/mutate"
 )
 
 type screenAssets struct{ sources }

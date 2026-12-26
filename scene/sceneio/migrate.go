@@ -1,9 +1,9 @@
 package sceneio
 
 import (
-	"aego/core/errs"
-	"aego/core/log"
-	"aego/format/aetext"
+	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/aetext"
 )
 
 type Migration func(*aetext.Node) error

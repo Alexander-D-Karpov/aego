@@ -3,12 +3,12 @@ package tween
 import (
 	"testing"
 
-	"aego/contracts/scriptfields"
-	"aego/core/mathx"
-	"aego/engine"
-	"aego/scene"
-	"aego/script/abi"
-	"aego/script/vm"
+	"go.akarpov.ru/aego/contracts/scriptfields"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/scene"
+	"go.akarpov.ru/aego/script/abi"
+	"go.akarpov.ru/aego/script/vm"
 )
 
 type fakeFields struct {

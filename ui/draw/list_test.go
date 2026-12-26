@@ -3,8 +3,8 @@ package draw
 import (
 	"testing"
 
-	"aego/core/mathx"
-	"aego/render/text"
+	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/render/text"
 )
 
 func TestTextKeepsItsFont(t *testing.T) {
