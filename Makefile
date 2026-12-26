@@ -112,7 +112,8 @@ build: bootstrap
 
 # Every package minus the dev-only ones, as defined by depcheck runtimeForbidden.
 RUNTIME_PKGS = $$(go run -tags aego_nonative ./tools/depcheck -runtime-pkgs .)
-WASM_EXEC = $(shell go env GOROOT)/lib/wasm/go_js_wasm_exec
+# Go's WASM bootstrap has a fixed argv/env buffer. Keep host CI variables out of the guest.
+WASM_EXEC = env -i PATH='$$PATH' GOMAXPROCS=1 '$(shell go env GOROOT)/lib/wasm/go_js_wasm_exec'
 WASM_TEST_PKGS = ./tests/wasm ./platform/input ./gpu/internal/glstate ./modules/audio/core/workerproto ./core/noise ./core/grid2d ./modules/navigation/ai ./modules/navigation/grid ./modules/navigation/mesh ./modules/tiles ./format/uidoc ./render/text/shaped ./modules/gameui
 
 # The full integration package can exceed a cumulative 30-minute -race limit on smaller runners.
@@ -150,15 +151,15 @@ test-wasm:
 	GOOS=js GOARCH=wasm go build -tags aego_editor,aego_try -o /dev/null ./cmd/aego-try
 	@if GOOS=js GOARCH=wasm go list -tags aego_editor,aego_try -deps ./cmd/aego-try | grep -E '^go[.]akarpov[.]ru/aego/(platform/sdl|gpu/gl33|editor/shell|editor/panels/|asset/importers/script)' | grep -vE '^go[.]akarpov[.]ru/aego/editor/panels/(inspector|gameview)$$'; then echo "the docs runtime pulls a native, shell or extra panel package"; exit 1; fi
 	GOOS=js GOARCH=wasm go vet ./platform/web ./gpu/webgl2
-	GOOS=js GOARCH=wasm go test -count=1 -exec="env GOMAXPROCS=1 $(WASM_EXEC)" $(WASM_TEST_PKGS)
-	GOOS=js GOARCH=wasm go test -count=1 -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -run '^TestNoiseField' ./modules/tiles
-	GOOS=js GOARCH=wasm go test -count=1 -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -run "^TestWebAudio" ./platform/web
-	GOOS=js GOARCH=wasm go test -count=1 -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -run '^TestCanvas(SurfaceRevision|TintReuse)$$' ./engine ./render
-	GOOS=js GOARCH=wasm go test -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -count=1 -run '^(TestInputFence|TestFencedWeb)' ./platform/web
-	GOOS=js GOARCH=wasm go test -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -count=1 -run '^TestDiscardTextEdit' ./ui/core
-	GOOS=js GOARCH=wasm go test -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -count=1 -run '^TestValidateVolatileStates' ./editor/core/code
-	GOOS=js GOARCH=wasm go test -tags aego_nonative -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -count=1 -run '^(TestGuardedPreviewSeek|TestGuardedMemorySeek|TestGuardedPreviewMemorySeek|TestPreviewRejectsChangedCachedMemorySource|TestPreviewAcceptsRestoredCachedMemorySource|TestPreviewMemoryWithoutDecodeProof|TestPreviewProof)' ./modules/audio
-	GOOS=js GOARCH=wasm go test -tags aego_nonative -exec="env GOMAXPROCS=1 $(WASM_EXEC)" -count=1 -run '^TestSourceAnalysisUnavailableLocalized$$' ./modules/audio/editor
+	GOOS=js GOARCH=wasm go test -count=1 -exec="$(WASM_EXEC)" $(WASM_TEST_PKGS)
+	GOOS=js GOARCH=wasm go test -count=1 -exec="$(WASM_EXEC)" -run '^TestNoiseField' ./modules/tiles
+	GOOS=js GOARCH=wasm go test -count=1 -exec="$(WASM_EXEC)" -run "^TestWebAudio" ./platform/web
+	GOOS=js GOARCH=wasm go test -count=1 -exec="$(WASM_EXEC)" -run '^TestCanvas(SurfaceRevision|TintReuse)$$' ./engine ./render
+	GOOS=js GOARCH=wasm go test -exec="$(WASM_EXEC)" -count=1 -run '^(TestInputFence|TestFencedWeb)' ./platform/web
+	GOOS=js GOARCH=wasm go test -exec="$(WASM_EXEC)" -count=1 -run '^TestDiscardTextEdit' ./ui/core
+	GOOS=js GOARCH=wasm go test -exec="$(WASM_EXEC)" -count=1 -run '^TestValidateVolatileStates' ./editor/core/code
+	GOOS=js GOARCH=wasm go test -tags aego_nonative -exec="$(WASM_EXEC)" -count=1 -run '^(TestBrowserWorker|TestGuardedPreviewSeek|TestGuardedMemorySeek|TestGuardedPreviewMemorySeek|TestPreviewRejectsChangedCachedMemorySource|TestPreviewAcceptsRestoredCachedMemorySource|TestPreviewMemoryWithoutDecodeProof|TestPreviewProof)' ./modules/audio
+	GOOS=js GOARCH=wasm go test -tags aego_nonative -exec="$(WASM_EXEC)" -count=1 -run '^TestSourceAnalysisUnavailableLocalized$$' ./modules/audio/editor
 
 test-nonative:
 	go test -count=1 -tags aego_nonative $(NONATIVE_PKGS)

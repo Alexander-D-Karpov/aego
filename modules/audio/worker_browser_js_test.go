@@ -314,7 +314,7 @@ func TestBrowserWorkerReopenDuringMuteKeepsClockAndGate(t *testing.T) {
 	testBackendReply(host) // quiesce -> first skip
 	old.setQuiet(1)
 	testBackendReply(host) // skip
-	if r.phase != workerQuiet || !r.clock.started {
+	if r.phase != workerQuiet || !r.clock.Started() {
 		t.Fatal("test did not reach muted output")
 	}
 	next := &testBrowserOutput{node: js.Global().Get("Object").New(), ready: true, silent: true,

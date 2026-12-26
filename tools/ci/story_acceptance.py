@@ -998,13 +998,18 @@ def run_go(rows, revision, folder, mode):
         cmd.append("-race")
     if TAGS[mode]:
         cmd.append("-tags=" + TAGS[mode])
+    attempt = folder / f"{mode}-{time.time_ns()}"
     env = os.environ.copy()
     if mode == "wasm":
         goroot = subprocess.check_output(["go", "env", "GOROOT"], text=True).strip()
-        cmd.append("-exec=" + str(Path(goroot) / "lib/wasm/go_js_wasm_exec"))
+        # Bound the guest environment without changing the host Go toolchain or caches.
+        runner = ["env", "-i", "PATH=" + os.environ["PATH"], "GOMAXPROCS=1"]
+        if SKIP_TEST in tests:
+            runner.append("AEGO_SEQUENCE_REPORT=" + str((attempt / "skip.json").resolve()))
+        runner.append(str(Path(goroot) / "lib/wasm/go_js_wasm_exec"))
+        cmd.append("-exec=" + shlex.join(runner))
         env.update(GOOS="js", GOARCH="wasm", GOMAXPROCS="1")
     cmd.extend(["-run", "^Test(" + "|".join(sorted({name.split("/")[0] for name in names})) + ")$", *paths])
-    attempt = folder / f"{mode}-{time.time_ns()}"
     attempt.mkdir()
     if MIX_TEST in tests:
         env.update(AEGO_MIXER_MEASURE="1", AEGO_MIXER_REPORT=str(attempt.resolve()))
