@@ -63,6 +63,8 @@ func TestTimelinePointerEdits(t *testing.T) {
 		if v.drag == nil || v.drag.kind != kind || ui.Captured() == 0 {
 			t.Fatalf("press %v: drag=%+v", start, v.drag)
 		}
+		// An unrelated import can finish while the pointer is captured.
+		v.ed.AssetRev++
 		state.ApplyMouseMove(end, end.Sub(start))
 		draw()
 		if v.rev != rev || v.drag == nil || v.drag.delta == 0 || !bytes.Equal(saved, v.doc.Source.Code.Bytes()) {

@@ -35,7 +35,10 @@ func revision(ed *context.Editor, id ids.AssetID) storyRevision {
 	return storyRevision{}
 }
 func (s *storySources) current(ed *context.Editor) bool {
-	if ed != s.ed || ed != nil && ed.AssetRev != s.assets {
+	return (ed == nil || ed.AssetRev == s.assets) && s.documentsCurrent(ed)
+}
+func (s *storySources) documentsCurrent(ed *context.Editor) bool {
+	if ed != s.ed {
 		return false
 	}
 	for id, r := range s.revisions {

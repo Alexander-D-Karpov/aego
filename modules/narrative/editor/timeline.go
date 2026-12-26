@@ -167,26 +167,33 @@ type timeline struct {
 
 func (v *timeline) refresh() {
 	rev := v.doc.Source.Code.Rev()
-	if rev == v.rev && v.links.current(v.ed) && (v.source != nil || v.issue != nil) {
+	sameDocs := rev == v.rev && (v.source != nil || v.issue != nil) && v.links.documentsCurrent(v.ed)
+	if sameDocs && (v.ed == nil || v.links.assets == v.ed.AssetRev) {
 		return
 	}
-	v.rev = rev
 	v.links.reset(v.ed)
+	d, err := sequence.Parse(v.doc.Source.Code.Bytes(), v.doc.Path)
+	var linked *sequence.Program
+	var linkErr error
+	if err == nil {
+		linked, linkErr = narrative.LinkSequence(d.Program(), v.doc.Asset, &v.links)
+		// An unrelated import advances AssetRev without changing the playback plan.
+		if sameDocs && v.program != nil && v.linkErr == nil && linkErr == nil && linked.Revision() == v.program.Revision() {
+			return
+		}
+	}
+	v.rev, v.issue, v.linkErr = rev, err, linkErr
 	v.playing, v.drag = false, nil
 	v.curve = nil
 	v.source, v.program, v.tracks, v.markers = nil, nil, nil, nil
 	v.samples = nil
 	v.locations = nil
-	d, err := sequence.Parse(v.doc.Source.Code.Bytes(), v.doc.Path)
-	v.issue = err
 	if err != nil {
 		return
 	}
-	v.program, v.source = d.Program(), d.Source()
-	linked, e := narrative.LinkSequence(v.program, v.doc.Asset, &v.links)
-	v.linkErr = e
-	if e == nil {
-		v.program = linked
+	v.source, v.program = d.Source(), linked
+	if linkErr != nil {
+		v.program = d.Program()
 	}
 	duration := v.program.Duration()
 	if v.span <= 0 || v.span > duration {

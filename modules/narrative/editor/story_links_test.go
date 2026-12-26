@@ -64,7 +64,11 @@ func TestLiveStoryWaitLinks(t *testing.T) {
 	if err := doc.Binding.Undo(); err != nil {
 		t.Fatal(err)
 	}
+	film.drag = &clipGesture{rev: film.rev, kind: "move"}
 	check(true)
+	if film.drag != nil {
+		t.Fatal("drag survived a changed dialogue dependency")
+	}
 	film.markerDialog("Focus")
 	qs := film.ed.TakeQuestions()
 	if len(qs) != 1 {
