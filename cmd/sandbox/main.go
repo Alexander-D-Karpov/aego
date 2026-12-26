@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"runtime/pprof"
 	"strings"
 
@@ -126,6 +127,10 @@ func run(args []string) int {
 func runFrames(eng *engine.Engine, app engine.App, frames, warmup int, strict bool, profDir string) int {
 	if warmup >= frames {
 		warmup = frames / 10
+	}
+	if strict {
+		// Finish startup scavenging before warmup so its timer heap stays out of frame measurements.
+		debug.FreeOSMemory()
 	}
 	profile := strict && profDir != ""
 	n := 0

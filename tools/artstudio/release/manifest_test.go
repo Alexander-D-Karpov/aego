@@ -161,3 +161,14 @@ func TestExamplesUseCoreAndHaveBothLocales(t *testing.T) {
 		t.Fatal("examples are not deterministic")
 	}
 }
+
+func TestStudioSchemaField(t *testing.T) {
+	for _, v := range []any{buildManifest{Schema: 1}, deploymentRoot{Schema: 1}, gateReport{Schema: 1}} {
+		var header struct {
+			Schema int `json:"schema"`
+		}
+		if err := json.Unmarshal(jsonBytes(v), &header); err != nil || header.Schema != 1 {
+			t.Fatalf("%T is missing the public schema field: %v", v, err)
+		}
+	}
+}

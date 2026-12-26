@@ -15,7 +15,7 @@ func packagesFromList(output string) ([]string, error) {
 	packages := strings.Fields(output)
 	seen := make(map[string]bool, len(packages))
 	for _, pkg := range packages {
-		if pkg != "aego" && !strings.HasPrefix(pkg, "go.akarpov.ru/aego/") {
+		if pkg != "go.akarpov.ru/aego" && !strings.HasPrefix(pkg, "go.akarpov.ru/aego/") {
 			return nil, fmt.Errorf("unexpected package %q", pkg)
 		}
 		if seen[pkg] {

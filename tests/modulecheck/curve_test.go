@@ -41,7 +41,7 @@ func TestCurveFieldReachesScripts(t *testing.T) {
 		t.Fatalf("Falloff %+v %v", f, ok)
 	}
 	if _, ok := m.FuncDoc(stdlib.ModCurve, "Eval"); !ok {
-		t.Fatal("go.akarpov.ru/aego/curve.Eval is missing")
+		t.Fatal("aego/curve.Eval is missing")
 	}
 	back, err := manifest.Decode(manifest.Encode(m))
 	if err != nil || back.ABIHash != m.ABIHash {

@@ -33,7 +33,6 @@ type animator struct {
 	tracks  [][]int32
 	samp    []anim.Sampler
 	ids     [][]int32
-	changes []controller.Change
 	refs    []tmpRef
 	root    []int32
 	entered int32
@@ -331,21 +330,24 @@ func (s *Service) acommands(h scene.NodeHandle, a *Animator, r *animator) {
 	a.st.cmd = 0
 	a.st.on = true
 	g := r.ce.g
+	var buf [controller.MaxChanges]controller.Change
+	var changes []controller.Change
 	if cmd == acmdFade {
-		r.changes = a.st.m.CrossFade(g, a.st.target, a.st.fade, r.changes[:0])
+		changes = a.st.m.CrossFade(g, a.st.target, a.st.fade, buf[:0])
 	} else {
-		r.changes = a.st.m.Play(g, a.st.target, r.changes[:0])
+		changes = a.st.m.Play(g, a.st.target, buf[:0])
 	}
-	s.changed(h, a, r)
+	s.changed(h, a, r, changes)
 }
 
 func (s *Service) aadvance(h scene.NodeHandle, a *Animator, r *animator, dt float32) {
 	g := r.ce.g
 	n := r.ce.nParams()
 	step := dt * a.Speed
-	r.changes = a.st.m.Step(g, step, a.st.params[:n], r.changes[:0])
+	var buf [controller.MaxChanges]controller.Change
+	changes := a.st.m.Step(g, step, a.st.params[:n], buf[:0])
 	g.Consume(a.st.params[:n])
-	s.changed(h, a, r)
+	s.changed(h, a, r, changes)
 	m := &a.st.m
 	if !m.Started {
 		return
@@ -428,10 +430,10 @@ func (s *Service) rootTransform(h scene.NodeHandle, d mathx.Vec2) {
 	s.cl.Claim(s.owner, h, &ref)
 }
 
-func (s *Service) changed(h scene.NodeHandle, a *Animator, r *animator) {
+func (s *Service) changed(h scene.NodeHandle, a *Animator, r *animator, changes []controller.Change) {
 	g := r.ce.g
 	entered := false
-	for _, ch := range r.changes {
+	for _, ch := range changes {
 		switch ch.Kind {
 		case controller.ChangeEnter:
 			entered = true

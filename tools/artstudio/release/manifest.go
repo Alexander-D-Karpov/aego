@@ -50,7 +50,7 @@ type effectTemplate struct {
 	ParticlePreset string `json:"particlePreset"`
 }
 type buildManifest struct {
-	Schema              int              `json:"engine/schema"`
+	Schema              int              `json:"schema"`
 	AegoVersion         string           `json:"aegoVersion"`
 	EngineSourceVersion string           `json:"engineSourceVersion,omitempty"`
 	StudioVersion       string           `json:"studioVersion"`

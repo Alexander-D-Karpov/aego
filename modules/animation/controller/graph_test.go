@@ -220,3 +220,19 @@ func TestStepAllocatesNothing(t *testing.T) {
 		t.Fatalf("Step allocates %v", n)
 	}
 }
+
+func TestInterruptAndImmediateChainReuseBuffer(t *testing.T) {
+	g := &anim.Graph{
+		States:      []anim.State{{Name: "A", Speed: 1}, {Name: "B", Speed: 1}},
+		Transitions: []anim.Transition{{From: 0, To: 1, Interrupt: true}, {From: 1, To: 0}},
+	}
+	var buf [MaxChanges]Change
+	var changes []Change
+	allocs := testing.AllocsPerRun(100, func() {
+		m := Machine{Started: true, State: 0, Blend: true, Prev: 1, BlendDur: 10}
+		changes = m.Step(g, 1.0/60, nil, buf[:0])
+	})
+	if len(changes) != 2*maxHops+1 || allocs != 0 {
+		t.Fatalf("got %d changes and %g allocations on interrupted loop", len(changes), allocs)
+	}
+}

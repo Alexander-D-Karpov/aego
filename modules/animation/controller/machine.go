@@ -9,6 +9,9 @@ const Frozen int32 = -1
 
 const maxHops = 8
 
+// MaxChanges covers entry, an interrupted blend and a full chain of instant transitions.
+const MaxChanges = 2*maxHops + 3
+
 type ChangeKind uint8
 
 const (
