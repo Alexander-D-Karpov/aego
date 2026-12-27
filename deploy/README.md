@@ -17,6 +17,12 @@ edge vhost examples are `aeditor.akarpov.ru.conf`,
 `edge/aeditor-static.conf`, and `edge/aeditor-edge.conf`; only one edge
 serving strategy should be installed. These files do not deploy the site.
 
+When proxying Studio, keep SNI and certificate verification enabled. The
+origin can serve a cross-signed chain that exceeds nginx's default verification
+depth. After a certificate renewal, test a fresh TLS connection from the edge
+and open **New sprite** from the public Studio page. Reload the editor and
+check that its versioned WASM downloads successfully.
+
 The official site build also requires production example packaging with the
 reviewed MIT terms in `docs/try-examples-license.txt`; the license notice is
 included in each complete example archive. Local preview builds may instead

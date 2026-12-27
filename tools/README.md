@@ -4,6 +4,11 @@ This directory contains generators and maintenance utilities for Aego's assets, 
 
 Start with `make ci-fast` for the offline fixtures. Use `make component-try` for the native and browser experiments. Set `AEGO_TRY_WORKERS=3` for isolated concurrent browser sessions. A single worker is the local default.
 
+For the component checks on Linux CI, Chromium uses ANGLE with Mesa under
+Xvfb. To reproduce this locally, set `AEGO_TRY_CHROMIUM_ANGLE=gl` and
+`AEGO_TRY_FIREFOX_HEADED=1` inside a private Xvfb session. The web benchmarks
+keep their own SwiftShader baseline.
+
 | Manual check | Entry point |
 | --- | --- |
 | Documentation at narrow widths | `websmoke/docs-layout.mjs` |

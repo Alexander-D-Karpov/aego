@@ -145,6 +145,7 @@ jobs:
       - name: Full Aego regression and component Try
         env:
           AEGO_TRY_WORKERS: "3"
+          AEGO_TRY_CHROMIUM_ANGLE: "gl"
           AEGO_TRY_FIREFOX_HEADED: "1"
         run: |
           set -euo pipefail

@@ -81,9 +81,14 @@ func TestStudioDeploymentUsesDedicatedOrigin(t *testing.T) {
 	configs := map[string][]string{
 		"../../deploy/aeditor.akarpov.ru.conf":  {"server_name aeditor.akarpov.ru;", "return 301 https://aeditor.akarpov.ru$request_uri;", "root /var/www/aego-asset-studio/current;", "frame-src https://aeditor.akarpov.ru blob:;"},
 		"../../deploy/edge/aeditor-static.conf": {"server_name aeditor.akarpov.ru;", "root /var/www/aego-asset-studio/current;", "frame-src https://aeditor.akarpov.ru blob:;"},
-		"../../deploy/edge/aeditor-edge.conf":   {"server_name aeditor.akarpov.ru;", "proxy_ssl_name aeditor.akarpov.ru;", "proxy_ssl_verify on;", "proxy_set_header Host aeditor.akarpov.ru;"},
-		"../../deploy/nginx.conf":               {"frame-src https://aeditor.akarpov.ru blob:;"},
-		"../../deploy/edge/aego-edge.conf":      {"frame-src https://aeditor.akarpov.ru blob:;"},
+		"../../deploy/edge/aeditor-edge.conf": {
+			"server_name aeditor.akarpov.ru;", "proxy_set_header Host aeditor.akarpov.ru;",
+			"proxy_ssl_server_name on;", "proxy_ssl_name aeditor.akarpov.ru;",
+			"proxy_ssl_verify on;", "proxy_ssl_verify_depth 4;",
+			"proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;",
+		},
+		"../../deploy/nginx.conf":          {"frame-src https://aeditor.akarpov.ru blob:;"},
+		"../../deploy/edge/aego-edge.conf": {"frame-src https://aeditor.akarpov.ru blob:;"},
 	}
 	for name, required := range configs {
 		t.Run(name, func(t *testing.T) {
