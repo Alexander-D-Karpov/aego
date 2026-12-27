@@ -10,6 +10,7 @@ import { chromium, firefox } from "playwright-core";
 import pngjs from "pngjs";
 import {waitForPersistCycle} from "./persist-cycle.mjs";
 import {parkCapturePointer, sameCaptureViewport} from "./try-capture.mjs";
+import {checkTryNavigation} from "./try-navigation.mjs";
 
 const require = createRequire(import.meta.url);
 const options = Object.fromEntries(process.argv.slice(2).map(arg => {
@@ -38,8 +39,10 @@ const server = http.createServer((req, res) => {
     }
 });
 const deployedOrigin = process.env.AEGO_TRY_DEPLOYED_ORIGIN;
+const expectedBuild = deployedOrigin ? JSON.parse(fs.readFileSync(path.join(root, "docs-build.json"), "utf8")).buildID : undefined;
 let base;
 if (deployedOrigin) {
+    if (!expectedBuild) throw new Error("Missing docs build ID for deployed Try");
     const origin = new URL(deployedOrigin);
     if (origin.protocol !== "https:" || origin.origin !== deployedOrigin.replace(/\/$/, "")) {
         throw new Error("AEGO_TRY_DEPLOYED_ORIGIN must be an HTTPS origin");
@@ -185,7 +188,7 @@ async function open(req) {
         page.on("pageerror", e => state.errors.push(e.message));
         const prefix = lang === "ru" ? "/ru" : "";
         const response = await page.goto(`${base}${prefix}/ref/${encodeURIComponent(contract.componentID)}.html`);
-        if (!response?.ok()) throw new Error(`${lang}: component page is not available`);
+        await checkTryNavigation(page, response, expectedBuild);
         const published = await page.evaluate(() => {
             const b = document.querySelector(".try[data-scene]");
             if (!b) throw new Error("Try block missing");
