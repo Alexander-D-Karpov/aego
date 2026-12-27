@@ -4,7 +4,7 @@
   "demoID": "gameui.UIRoot.signal-station",
   "documentID": "gameui.UIRoot",
   "scene": "gameui.UIRoot/try",
-  "identity": "2b0a6314f16d38d832ddd85773d29312e3ccab4ca8e4dddf8168577c1796f60d",
+  "identity": "5a3effe89ffdb5d531c213aa37ea0194a7fa71e2f10d677c1048132b12458523",
   "dependencies": [
     "ae900000000000000000000000000010",
     "14000000000000000000000000000002",

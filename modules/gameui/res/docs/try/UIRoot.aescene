@@ -1,25 +1,30 @@
 scene version=1 {
   node "14000000000000000000000000001001" name="Camera" {
-    component "engine.Camera2D" { zoom=42 clearColor=#0f1c2eff scale=fitVirtual virtual=[960,540] active=true }
+    component "engine.Camera2D" { zoom=42 clearColor=#18212dff scale=fitVirtual virtual=[960,540] active=true }
   }
   node "14000000000000000000000000001002" name="Console" {
     transform { position=[0,0] scale=[1,1] }
-    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.45,0.45] tint=#4bdcc3ff }
     component "gameui.UIRoot" { document=asset("14000000000000000000000000000002") player=-1 visible=true order=0 scale=1 }
     component "gameplay.Health" { max=8 destroyOnDeath=false }
     component "engine.Script" version=1 { script "game.demo.Console" enabled=true { Reserve=node("14000000000000000000000000001003") LeftEye=node("14000000000000000000000000001010") RightEye=node("14000000000000000000000000001011") Theme=asset("ae900000000000000000000000000a03") } }
+    node "14000000000000000000000000001004" name="Tuning marker" {
+      component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[0.48,0.95] tint=#ff8c3bff order=1 }
+    }
+  }
+  node "14000000000000000000000000001005" name="Tuning scale" {
+    component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[7,0.14] tint=#64778cff }
   }
   node "14000000000000000000000000001003" name="Standby" {
     component "gameplay.Health" { max=4 destroyOnDeath=false }
     component "gameui.UIRoot" { document=asset("14000000000000000000000000000004") player=-1 visible=true order=-1 scale=1 }
   }
   node "14000000000000000000000000001010" name="Seat0" {
-    component "engine.Camera2D" { zoom=30 clearColor=#0c3541ff active=false }
+    component "engine.Camera2D" { zoom=30 clearColor=#1c2a3aff active=false }
     component "camera.CameraBrain2D" { output="seat0" }
     component "gameui.UIRoot" { document=asset("14000000000000000000000000000072") player=0 visible=false order=1 scale=1 }
   }
   node "14000000000000000000000000001011" name="Seat1" {
-    component "engine.Camera2D" { zoom=30 clearColor=#422241ff active=false }
+    component "engine.Camera2D" { zoom=30 clearColor=#372b29ff active=false }
     component "camera.CameraBrain2D" { output="seat1" }
     component "gameui.UIRoot" { document=asset("14000000000000000000000000000072") player=1 visible=false order=1 scale=1 }
   }

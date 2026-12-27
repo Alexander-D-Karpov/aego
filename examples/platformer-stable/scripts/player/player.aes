@@ -316,8 +316,8 @@ script PlayerController {
 			if language != lastLanguage || jump != jumpButton || attack != attackButton {
 				jumpButton = jump
 				attackButton = attack
-				jumpPrompt = jump + "    " + ui.Translate("foundry.jump")
-				attackPrompt = attack + "    " + ui.Translate("foundry.attack")
+				jumpPrompt = jump + " " + ui.Translate("foundry.jump")
+				attackPrompt = attack + " " + ui.Translate("foundry.attack")
 			}
 			label := jumpPrompt
 			if action == "Attack" { label = attackPrompt }

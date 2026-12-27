@@ -312,7 +312,7 @@ func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags ui
 			m := &s.state[i].motion
 			box := w.Bounds
 			l.PushClip(w.Clip)
-			if st.Fill.A > 0 {
+			if st.Fill.A > 0 && e.Kind != "progress" {
 				l.Rect(box, st.Fill)
 			}
 			if src, ok := h.imageSource(s, e, &st); ok {
@@ -352,9 +352,10 @@ func (h *Host) paintSample(key slot, s *screen, sample uidoc.ElementID, flags ui
 		}
 	}
 	for i := range s.boxes {
-		if b := &s.boxes[i]; s.scrollable(i) && b.Visible && b.Clip.W > 0 && b.Clip.H > 0 && s.scoped(i) {
+		if b := &s.boxes[i]; s.scrollable(i) && b.Visible && b.Clip.W > 0 && b.Clip.H > 0 && b.Extent.Y > b.Bounds.H && s.scoped(i) {
+			st := h.paintStyle(s, i, h.state(key, s, i))
 			l.PushClip(b.Clip)
-			h.scrollBar(b.Bounds, b.Bounds.H, b.Extent.Y, b.Scroll.Y)
+			h.scrollBar(b.Bounds, b.Bounds.H, b.Extent.Y, b.Scroll.Y, st.Indicator)
 			l.PopClip()
 		}
 	}

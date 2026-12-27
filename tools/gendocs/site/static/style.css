@@ -337,7 +337,7 @@ table.fields tr:target td { background: var(--accent-soft); }
 .hero .download + pre.install { margin-top: 4px; }
 
 /* demo on the home page */
-.demo { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--ed-bg) center / cover no-repeat; }
+.demo { position: relative; width: 100%; min-height: 300px; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--ed-bg) center / cover no-repeat; }
 .demo iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .demo-play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: oklch(0.97 0.005 80); background: oklch(0 0 0 / 0.3); border: 0; cursor: pointer; font: inherit; }
 .demo-play .disc { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: oklch(0.97 0.005 80); color: oklch(0.2 0.01 60); transition: transform 0.15s; }

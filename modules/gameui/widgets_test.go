@@ -73,6 +73,30 @@ func (h *Host) sendTest(cmd inputactions.Navigation) {
 	h.Route(0, true, 0, &in, &testInput{})
 }
 
+func TestControlIndicatorsFollowTheme(t *testing.T) {
+	h, k, s := controls(t, controlSource(
+		"progress rect=[0,0,160,10] fill=#b54624ff",
+		"slider rect=[0,20,160,32] focusColor=#ea9132ff",
+		"checkbox rect=[0,60,160,32] focusColor=#ea9132ff",
+		"progress rect=[0,100,160,10]",
+	))
+	for i, want := range []mathx.Color{
+		mathx.ColorRGB8(181, 70, 36), mathx.ColorRGB8(234, 145, 50),
+		mathx.ColorRGB8(234, 145, 50), mathx.ColorRGB8(52, 201, 179),
+	} {
+		if got := h.paintStyle(s, i+1, h.state(k, s, i+1)).Indicator; got != want {
+			t.Errorf("control %d indicator %v, want %v", i, got, want)
+		}
+	}
+	h.SetHighContrast(true)
+	for i := 1; i < len(s.state); i++ {
+		st := h.paintStyle(s, i, h.state(k, s, i))
+		if st.Indicator != st.Focus {
+			t.Errorf("control %d ignored high contrast", i)
+		}
+	}
+}
+
 func TestVirtualRowsRebindByKey(t *testing.T) {
 	h, k, s := controls(t, controlSource("list rect=[0,0,160,160] rowHeight=20 action=\"pick\""))
 	at := s.at(k, 1)

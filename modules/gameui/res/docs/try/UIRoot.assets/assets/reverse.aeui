@@ -1,11 +1,11 @@
 ui version=1 {
   root=node("14100000000000000000000000000001")
-  size=[640, 360]
+  size=[384,260]
   responsive=true
   styles=[
-    {kind=button fill=#433356ff border=#af8ce3ff borderWidth=2 ink=#ffffffff},
-    {kind=button state=hover fill=#693b80ff},
-    {kind=button state=pressed fill=#301840ff}
+    {kind=button fontSize=18 fill=#374964ff border=#759bcaff focusColor=#ff903fff borderWidth=1 ink=#ffffffff},
+    {kind=button state=hover fill=#476283ff},
+    {kind=button state=pressed fill=#213144ff}
   ]
   panel "Console" version=1 id=node("14100000000000000000000000000001") {
     children=[node("14100000000000000000000000000002"), node("14100000000000000000000000000003"), node("14100000000000000000000000000004")]
@@ -13,19 +13,19 @@ ui version=1 {
   label "Channel" version=1 id=node("14100000000000000000000000000002") {
     anchors=[0.5, 0.5, 0.5, 0.5]
     pivot=[0.5, 1]
-    rect=[0, -45, 320, 44]
+    rect=[0, -28, 320, 44] fontSize=23
     text="Reverse controls"
   }
   button "Switch" version=1 id=node("14100000000000000000000000000003") {
     anchors=[0.5, 0.5, 0.5, 0.5]
     pivot=[1, 0]
-    rect=[-8, 36, 124, 42]
+    rect=[-4, 23, 152, 42]
     text="East"
     action="right"
   }
   button "Switch" version=1 id=node("14100000000000000000000000000004") {
     anchors=[0.5, 0.5, 0.5, 0.5]
-    rect=[8, 36, 124, 42]
+    rect=[4, 23, 152, 42]
     text="West"
     action="left"
   }

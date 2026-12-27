@@ -72,6 +72,8 @@ The styles list in console.aeui sets the appearance of both buttons. Select one 
 
 Use theme to reference another screen's styles. Each rule has a kind and optionally a variant and state. Base values, inherited theme, document theme and variant are applied in order. States follow in selected, hover, pressed, disabled and focus order, then local overrides. Disabled suppresses hover, press and focus. High contrast is last. Use fill, ink, border, borderWidth, focusColor, tint, sprite, font, fontSize, leading, inset, cursor and duration. Durations use seconds. Use arrow, hand, text or crosshair cursors. State changes cannot change font metrics or insets.
 
+For a progress bar, **Fill** colors the part that represents the current value. Set **Focus ring** to match the marks on sliders and checkboxes, the selection in a list or tab strip, and the scrollbar. High contrast takes precedence.
+
 For images choose native, contain, cover, stretch or nine in imageMode. Supply slice as four whole source pixels in left/top/right/bottom order. A small destination shrinks opposite borders proportionally. Set flipX or flipY to mirror the source. Use pixelArt for nearest filtering. Atlas crops use the original untrimmed bounds. This profile uses axis-aligned atlas regions.
 
 ## Supply a font

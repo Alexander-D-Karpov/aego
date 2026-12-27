@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"go.akarpov.ru/aego/app/run"
+	"go.akarpov.ru/aego/contracts/inputactions"
 	"go.akarpov.ru/aego/contracts/persistence"
 	"go.akarpov.ru/aego/modules/camera"
 	"go.akarpov.ru/aego/modules/gameui"
@@ -127,6 +128,33 @@ func TestGameUIPlatformerPauseReplay(t *testing.T) {
 			}
 			pf.noFaults(t)
 		})
+	}
+}
+
+func TestGameUIPlatformerEmbeddedHUD(t *testing.T) {
+	pf := openPlatformer(t)
+	host := gameui.Of(pf.app.Engine.MainWorld())
+	player := pf.app.Scene.Find(pf.app.Scene.Root(), "Player")
+	for _, lang := range []string{"en", "ru"} {
+		if err := host.SetLanguage(lang); err != nil {
+			t.Fatal(err)
+		}
+		pf.step(5)
+		for _, width := range []int{566, 356, 288} {
+			host.BeginInput(inputactions.Surface{Width: width, Height: width * 9 / 16, Density: 1, SafeInsets: [4]float32{0, 48, 0, 0}})
+			scale := float32(width) / host.Inspect(player).Canvas.W
+			for _, id := range []string{"1003", "1006"} {
+				el := hudElement(t, pf.app, "Player", id)
+				if px := el.Style.FontSize * scale; !el.Visible || el.Text == "" || px < 15 {
+					t.Errorf("%s %d %s %q at %.1f px", lang, width, el.Name, el.Text, px)
+				}
+			}
+			for _, issue := range host.AuditText(player) {
+				if issue.Reason == "overflow" {
+					t.Errorf("%s %d %+v", lang, width, issue)
+				}
+			}
+		}
 	}
 }
 

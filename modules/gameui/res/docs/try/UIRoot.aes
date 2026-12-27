@@ -26,6 +26,7 @@ script Console {
 
     func Ready() {
         hit = node.Get<Health>().Damaged.Connect(OnDamage)
+        if node.Get<UIRoot>().Visible { refresh() }
     }
 
     func OnDamage(amount int, source NodeRef) {
@@ -104,6 +105,7 @@ script Console {
         if !started && input.KeyPressed(input.KeyC) && input.StartLobby("practice") {
             started = true
             screen.Close()
+            Reserve.Get<UIRoot>().Close()
             LeftEye.Get<Camera2D>().Active = true
             RightEye.Get<Camera2D>().Active = true
             input.SetLayout("horizontal")
@@ -113,6 +115,8 @@ script Console {
             Practice()
             return
         }
+        standby := Reserve.Get<UIRoot>()
+        if standby.Scale != screen.Scale { standby.Scale = screen.Scale }
         if screen.Visible { experiment() }
         if input.KeyPressed(input.KeyH) { screen.Close() }
         if input.KeyPressed(input.KeyS) { screen.Open() }

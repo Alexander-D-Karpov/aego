@@ -28,11 +28,11 @@ var stateOrder = [...]struct {
 }
 
 type Style struct {
-	Fill, Ink, Border, Focus, Tint           mathx.Color
-	BorderWidth, FontSize, Leading, Duration float32
-	Inset                                    Insets
-	Font, Sprite                             ids.AssetID
-	Cursor                                   string
+	Fill, Ink, Border, Focus, Tint, Indicator mathx.Color
+	BorderWidth, FontSize, Leading, Duration  float32
+	Inset                                     Insets
+	Font, Sprite                              ids.AssetID
+	Cursor                                    string
 }
 
 type Property uint16
@@ -292,7 +292,7 @@ func (r *styleRule) apply(a *Style) {
 		a.Border = b.Border
 	}
 	if m&FocusColor != 0 {
-		a.Focus = b.Focus
+		a.Focus, a.Indicator = b.Focus, b.Focus
 	}
 	if m&Tint != 0 {
 		a.Tint = b.Tint
@@ -323,7 +323,7 @@ func (r *styleRule) apply(a *Style) {
 	}
 }
 
-var defaults = Style{Ink: mathx.White, Tint: mathx.White, Focus: mathx.ColorRGB8(255, 199, 88), FontSize: 16, Cursor: "arrow"}
+var defaults = Style{Indicator: mathx.ColorRGB8(52, 201, 179), Ink: mathx.White, Tint: mathx.White, Focus: mathx.ColorRGB8(255, 199, 88), FontSize: 16, Cursor: "arrow"}
 var buttonColors = [...]mathx.Color{mathx.ColorRGB8(35, 66, 99), mathx.ColorRGB8(25, 95, 120), mathx.ColorRGB8(17, 41, 65), mathx.ColorRGB8(69, 77, 86)}
 
 type Trace func(layer string, fields Property)
@@ -336,7 +336,9 @@ func (p *Placement) Style(state State, trace Trace) Style {
 	switch p.Element.Kind {
 	case "separator":
 		a.Fill = buttonColors[3]
-	case "progress", "dialog", "popup", "notice":
+	case "progress":
+		a.Fill = a.Indicator
+	case "dialog", "popup", "notice":
 		a.Fill = buttonColors[2]
 	}
 	if p.Element.Control.Focusable || p.Element.Kind == "button" {
@@ -401,6 +403,9 @@ func (p *Placement) Style(state State, trace Trace) Style {
 		}
 	}
 	apply("local", p.Element.Appearance.overrides)
+	if p.Element.Kind == "progress" {
+		a.Indicator = a.Fill
+	}
 	if state&Contrast != 0 {
 		a.Ink, a.Fill, a.Border, a.Focus = mathx.White, mathx.Gray(0), mathx.White, defaults.Focus
 		if state&Disabled != 0 {
@@ -409,6 +414,7 @@ func (p *Placement) Style(state State, trace Trace) Style {
 		if state&Pressed != 0 {
 			a.Ink, a.Fill, a.Focus = mathx.Gray(0), mathx.White, mathx.Gray(0)
 		}
+		a.Indicator = a.Focus
 		a.BorderWidth = max(a.BorderWidth, 2)
 		if trace != nil {
 			trace("contrast", Ink|Fill|Border|FocusColor|BorderWidth)

@@ -8,7 +8,6 @@ import (
 
 var (
 	track  = mathx.ColorRGB8(21, 36, 54)
-	accent = mathx.ColorRGB8(52, 201, 179)
 	reject = mathx.ColorRGB8(250, 115, 97)
 )
 
@@ -42,10 +41,7 @@ func (h *Host) paintControl(l paintList, s *screen, i int, r mathx.Rect, st uido
 	e := &s.template.Items[i].Element
 	w := &s.state[i]
 	c := &e.Control
-	line := accent
-	if state&uidoc.Contrast != 0 {
-		line = st.Focus
-	}
+	line := st.Indicator
 	if state&uidoc.Disabled != 0 {
 		line = mathx.Gray(.4)
 	}
@@ -201,7 +197,7 @@ func (h *Host) paintOptions(l paintList, s *screen, i int, st uidoc.Style) {
 		}
 		l.PushClip(part)
 		if k == w.chosen {
-			l.Rect(part, st.Fill.Lerp(accent, .28))
+			l.Rect(part, st.Fill.Lerp(st.Indicator, .28))
 		}
 		if k == w.cursor {
 			l.outline(part, st.Focus, 1)
@@ -216,16 +212,16 @@ func (h *Host) paintOptions(l paintList, s *screen, i int, st uidoc.Style) {
 		l.PopClip()
 	}
 	if n < len(w.options) {
-		h.scrollBar(box, float32(n), float32(len(w.options)), float32(w.first))
+		h.scrollBar(box, float32(n), float32(len(w.options)), float32(w.first), st.Indicator)
 	}
 }
 
-func (h *Host) scrollBar(r mathx.Rect, size, total, start float32) {
+func (h *Host) scrollBar(r mathx.Rect, size, total, start float32, color mathx.Color) {
 	if total <= size || size <= 0 {
 		return
 	}
 	height := min(r.H, max(8, r.H*size/total))
-	h.list.Rect(mathx.Rect{X: r.X + r.W - 5, Y: r.Y + (r.H-height)*start/(total-size), W: 4, H: height}, accent)
+	h.list.Rect(mathx.Rect{X: r.X + r.W - 5, Y: r.Y + (r.H-height)*start/(total-size), W: 4, H: height}, color)
 }
 
 func (h *Host) paintOverlays(l paintList, key slot, s *screen) {
@@ -234,7 +230,7 @@ func (h *Host) paintOverlays(l paintList, key slot, s *screen) {
 	for j := range h.inputs {
 		p := &h.inputs[j]
 		if t := p.dropdown; t.slot == key && t.index < len(s.state) && s.state[t.index].open {
-			st := s.template.Items[t.index].Style(0, nil)
+			st := h.paintStyle(s, t.index, h.state(key, s, t.index))
 			r := s.optionsArea(t.index)
 			l.Rect(r, track)
 			h.paintOptions(l, s, t.index, st)
@@ -249,7 +245,7 @@ func (h *Host) paintOverlays(l paintList, key slot, s *screen) {
 			label := p.drag.item
 			if dst.slot == key {
 				reason := h.dropReason(j, dst, transfer{p.drag, s.state[dst.index].revision})
-				color := accent
+				color := h.paintStyle(s, dst.index, h.state(key, s, dst.index)).Indicator
 				if reason != "" {
 					color = reject
 					label += " · " + reason

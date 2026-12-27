@@ -412,6 +412,42 @@ func stationKeys(t *testing.T, a *App) func(input.Scancode) {
 	}
 }
 
+func TestStationTryEmbeddedText(t *testing.T) {
+	a := stationTry(t)
+	tap := stationKeys(t, a)
+	pc := a.session.Controller()
+	sc := pc.Scene()
+	node := sc.Find(sc.Root(), "Console")
+	host := gameui.Of(pc.World())
+	for _, lang := range []string{"en", "ru"} {
+		if lang == "ru" {
+			tap(input.KeyL)
+		}
+		for _, size := range [][2]int{{408, 530}, {356, 240}, {288, 240}} {
+			host.BeginInput(inputactions.Surface{Width: size[0], Height: size[1], Density: 1})
+			scale := float32(size[0]) / host.Inspect(node).Canvas.W
+			labels := 0
+			for _, v := range host.Elements(node) {
+				if !v.Visible || v.Text == "" {
+					continue
+				}
+				labels++
+				if px := v.Style.FontSize * scale; px < 12 {
+					t.Errorf("%s %v %s renders at %.1f px", lang, size, v.Name, px)
+				}
+			}
+			if labels < 7 {
+				t.Errorf("%s %v only %d labels visible", lang, size, labels)
+			}
+			for _, issue := range host.AuditText(node) {
+				if issue.Reason == "overflow" || issue.Reason == "inaccessible" {
+					t.Errorf("%s %v %+v", lang, size, issue)
+				}
+			}
+		}
+	}
+}
+
 func TestStationTryCallSign(t *testing.T) {
 	a := stationTry(t)
 	tap := stationKeys(t, a)
