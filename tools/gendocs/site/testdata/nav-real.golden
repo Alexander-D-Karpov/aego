@@ -101,7 +101,7 @@ Guides
       Field transects -> noise/field.html
       Two chunks at one boundary -> noise/chunks.html
       Water and uplands -> noise/biomes.html
-    From a radio call to a cutscene -> first-story.html
+    Triggering a cutscene from dialogue -> first-story.html
   Physics 2D -> physics.html
     Units and axes -> physics/units.html
     Components -> physics/components.html

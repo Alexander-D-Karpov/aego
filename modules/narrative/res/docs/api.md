@@ -3,7 +3,7 @@ id: aego/dialogue
 summary: Offer a choice to a player and react to the answer.
 ---
 
-For a complete game, follow [From a radio call to a cutscene](ref:first-story).
+See [how to trigger a cutscene from a reply](ref:first-story) and grant a reward even if the player skips the scene.
 
 Create a dialogue graph in **Assets** and select the **Two replies** preset. Its reply IDs are `yes` and `no`. Drag a node to move it, scroll to zoom and press the middle mouse button to pan. Moving a node keeps the order of replies.
 

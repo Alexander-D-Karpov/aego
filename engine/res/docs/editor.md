@@ -361,6 +361,21 @@ Choose **Session metrics** in this panel for a local summary since the editor op
 
 The standard editor has no receiver. A host can set `edit.Config.MetricsReceiver` for the project. Only **Share metrics → Allow for this session** starts sending new counts and timings, once a minute. History, source text, file names and device identifiers stay out of the payload. **Stop sharing** cancels the current request. A failed interval is discarded. Remote examples cannot enable this receiver.
 
+## Build presets
+
+Choose **File → Export**. Set the target and profile, then open **…** next to **Preset**. Choose **Save preset** and enter a name such as `Web QA`. The project stores the preset with its own ID. **Duplicate preset** creates a separate copy. Use the same menu to undo or redo a preset edit.
+
+- For Web, enable **Start muted** to leave audio off until the player enables it.
+- For a desktop target, choose the host architecture, amd64 or arm64. The target still needs a matching toolchain and SDL build.
+- Release stores prepared assets in a package. **Uncompressed pak** keeps the entries uncompressed for comparison.
+- **Output limit** sets the maximum total file size in bytes, including web encodings. Zero disables this extra limit. The exporter measures the candidate before replacing a working build.
+
+An asterisk marks a change to a saved preset. **Check** validates the project and output location without writing a build. Click **Export** to build. The preset list also remembers the last six successful configurations and their local output folders on this machine. Restoring a configuration leaves the project files alone. Rebuild to run it.
+
+For a Release build with several scenes, select **Packages by level** in the preset menu. The game starts with the core package and opens additional packages on demand. Ship the manifest and its packages together. Keep the option off for players that only read a single archive.
+
+To use the same settings from a terminal, run `aego export --preset "Web QA" --check` in the project folder. Remove `--check` to build. See [CLI](ref:cli) for report comparison.
+
 ---
 id: editor/add-component
 icon: ui.plus
@@ -376,21 +391,6 @@ One palette adds components and creates nodes. It finds an item from a few typed
 
 - `Ctrl+Shift+A`, or **Add Component** in the Inspector, adds to the selected nodes.
 - `Ctrl+Shift+N`, **Create…** in the Hierarchy or Scene View menus, or the **+** buttons create a node. **Create Empty** is `Alt+Shift+N`.
-
-## Build presets
-
-Choose **File → Export**. Set the target and profile, then open **…** next to **Preset**. Choose **Save preset** and enter a name such as `Web QA`. The project stores the preset with its own ID. **Duplicate preset** creates a separate copy. Use the same menu to undo or redo a preset edit.
-
-- For Web, enable **Start muted** to leave audio off until the player enables it.
-- For a desktop target, choose the host architecture, amd64 or arm64. The target still needs a matching toolchain and SDL build.
-- Release stores prepared assets in a package. **Uncompressed pak** keeps the entries uncompressed for comparison.
-- **Output limit** sets the maximum total file size in bytes, including web encodings. Zero disables this extra limit. The exporter measures the candidate before replacing a working build.
-
-An asterisk marks a change to a saved preset. **Check** validates the project and output location without writing a build. Click **Export** to build. The preset list also remembers the last six successful configurations and their local output folders on this machine. Restoring a configuration leaves the project files alone. Rebuild to run it.
-
-For a Release build with several scenes, select **Packages by level** in the preset menu. The game starts with the core package and opens additional packages on demand. Ship the manifest and its packages together. Keep the option off for players that only read a single archive.
-
-To use the same settings from a terminal, run `aego export --preset "Web QA" --check` in the project folder. Remove `--check` to build. See [CLI](cli) for report comparison.
 
 ## Search
 

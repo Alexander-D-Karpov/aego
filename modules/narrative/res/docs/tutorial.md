@@ -1,15 +1,15 @@
 ---
 id: first-story
-title: From a radio call to a cutscene
+title: Triggering a cutscene from dialogue
 icon: file.sequence
 group: gameplay
 order: 47
 search_names: [story, Last Signal, dialogue, cutscene, voice, video, recording]
 ---
 
-# From a radio call to a cutscene
+# Triggering a cutscene from dialogue
 
-Build a small scene where Mira asks you to restore power. One reply leaves the door sealed. The other plays a shot of the station and awards five coins. You will change the time the door opens and compare playing the scene with skipping it.
+Connect a dialogue choice to a cutscene that opens an airlock and awards five coins. The other reply leaves the airlock closed. Check that skipping the cutscene opens the airlock and grants the reward exactly once.
 
 Use the **original project** download in the [dialogue lesson](ref:aego/dialogue) for the artwork, translated lines, recordings and two scripts. Unpack it outside your new project. Keep the original files for comparison.
 

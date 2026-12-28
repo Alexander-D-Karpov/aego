@@ -73,7 +73,6 @@ Copy the entire web output folder, rather than only its HTML or WASM file. Serve
 
 ## Where to go next
 
-- [From a radio call to a cutscene](ref:first-story) — build a branching scene with Mira, record it and export the game.
 - [Platformer from scratch](ref:platformer) — a character, a camera, a pit, coins and an enemy, step by step.
 - [Editor guide](ref:editor) — every panel and shortcut.
 - [Aego Script](ref:language) — the language in one read.
