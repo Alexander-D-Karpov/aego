@@ -133,7 +133,7 @@ func (job *tapeLoad) verifyTick(t *tickTrace, frame int, tick uint64, parts []en
 	for _, part := range parts {
 		before := t.sums[job.traceOffset]
 		if before != part.Sum {
-			return fmt.Errorf("Play #%d t%d %s %s: %x != %x", frame, tick, part.Kind, part.ID, before, part.Sum)
+			return fmt.Errorf("divergence in Play #%d t%d %s %s: %x != %x", frame, tick, part.Kind, part.ID, before, part.Sum)
 		}
 		job.traceOffset++
 	}

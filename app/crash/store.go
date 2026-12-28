@@ -29,7 +29,7 @@ const (
 	maxReports = 32
 )
 
-var limitErr = errors.New("crash report size limit")
+var errReportLimit = errors.New("crash report size limit")
 var pruning sync.Mutex
 
 func limited(s string, n int) string {
@@ -46,7 +46,7 @@ type limitedBuffer struct{ bytes.Buffer }
 
 func (b *limitedBuffer) Write(p []byte) (int, error) {
 	if b.Len()+len(p) > maxSection {
-		return 0, limitErr
+		return 0, errReportLimit
 	}
 	return b.Buffer.Write(p)
 }
@@ -142,11 +142,11 @@ func publish(b Bundle, now time.Time, save func(*os.Root, string, []byte) error)
 	total := 0
 	put := func(file string, data []byte) error {
 		if len(data) > maxSection {
-			return limitErr
+			return errReportLimit
 		}
 		data = []byte(clean(string(data)))
 		if len(data) > maxSection || total+len(data) > maxReport-16384 {
-			return limitErr
+			return errReportLimit
 		}
 		if err := save(dir, file, data); err != nil {
 			return err
@@ -210,7 +210,7 @@ func publish(b Bundle, now time.Time, save func(*os.Root, string, []byte) error)
 			if cause != nil {
 				_ = dir.Remove(name)
 				reason := "write failed"
-				if errors.Is(cause, limitErr) {
+				if errors.Is(cause, errReportLimit) {
 					reason = "size limit"
 				}
 				report.Omitted = append(report.Omitted, name+": "+reason)
@@ -224,7 +224,7 @@ func publish(b Bundle, now time.Time, save func(*os.Root, string, []byte) error)
 	optional("go.stack", func() ([]byte, error) { return b.Stack, nil })
 	optional("script.stack", func() ([]byte, error) {
 		if len(b.Script) > maxSection {
-			return nil, limitErr
+			return nil, errReportLimit
 		}
 		return []byte(b.Script), nil
 	})

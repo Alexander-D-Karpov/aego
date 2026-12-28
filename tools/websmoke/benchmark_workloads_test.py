@@ -73,6 +73,25 @@ class BenchmarkWorkloadsTest(unittest.TestCase):
                 hud = platformer_bench.restore_hud_workload(project, copied)
                 restore(project, hud)
 
+    def test_scout_ui_overlay_is_private_and_rejects_unrelated_changes(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            project = Path(scratch)
+            copied = platformer_bench.copy_tracked_project(ROOT, project)
+            source = copied.copy()
+            profile = 'assets/player-profile.aeui'
+            (project / profile).write_bytes(b'changed demo profile')
+            copied[platformer_bench.PROJECT + '/' + profile] = platformer_bench.digest(project / profile)
+            hud = platformer_bench.restore_hud_workload(project, copied)
+            self.assertEqual(platformer_bench.inventory_digest(hud), platformer_bench.HUD_INPUTS_SHA256)
+            self.assertEqual(platformer_bench.digest(ROOT / platformer_bench.PROJECT / profile),
+                             source[platformer_bench.PROJECT + '/' + profile])
+            self.assertNotEqual(hud, copied)
+            unrelated = 'project.aego'
+            (project / unrelated).write_bytes(b'changed project')
+            copied[platformer_bench.PROJECT + '/' + unrelated] = platformer_bench.digest(project / unrelated)
+            with self.assertRaisesRegex(ValueError, 'Scout project differs'):
+                platformer_bench.restore_hud_workload(project, copied)
+
     def test_site_scene_and_its_reference_are_independently_pinned(self):
         with tempfile.TemporaryDirectory() as scratch:
             project = Path(scratch)

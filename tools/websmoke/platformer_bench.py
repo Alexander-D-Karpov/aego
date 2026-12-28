@@ -30,6 +30,9 @@ ORIGINAL_INPUTS = {
     PROJECT + '/scripts/player/player.aes': FIXTURES / 'platformer-player.aes',
 }
 # Restore only the inputs that diverged from the pinned benchmarks.
+SCOUT_UI_FIXTURE = FIXTURES / 'platformer-scout.zip'
+SCOUT_UI_FILES = {'assets/foundry.aeloc', 'assets/foundry.aeui', 'assets/player-profile.aeui',
+                  'scripts/player/player.aes'}
 HUD_FIXTURE = FIXTURES / 'platformer-hud.zip'
 HUD_FILES = {'project.aego', 'scenes/main.aescene', 'assets/foundry.aeloc',
              'assets/foundry.aeui', 'scripts/player/player.aes'}
@@ -143,27 +146,32 @@ def inventory_digest(copied):
     return h.hexdigest()
 
 
+def restore_inputs(project, inputs, archive, names, limit, *, allow_missing=()):
+    for name in sorted(names):
+        key = PROJECT + '/' + name
+        if (key not in inputs and name not in allow_missing) or archive.getinfo(name).file_size > limit:
+            raise ValueError('invalid fixture input: ' + name)
+        target = project / name
+        target.write_bytes(archive.read(name))
+        inputs[key] = digest(target, limit)
+
+
 def restore_hud_workload(project, copied):
     """Restore the pre-Scout HUD workload in a private tracked copy, even in a shallow clone."""
     inputs = dict(copied)
+    with zipfile.ZipFile(SCOUT_UI_FIXTURE) as ui:
+        if len(ui.infolist()) != len(SCOUT_UI_FILES) or set(ui.namelist()) != SCOUT_UI_FILES:
+            raise ValueError('unexpected Scout UI fixture entries')
+        restore_inputs(project, inputs, ui, SCOUT_UI_FILES, 256 * 1024)
     with zipfile.ZipFile(HUD_FIXTURE) as z:
         expected = HUD_FILES | SCOUT_FILES
         if len(z.infolist()) != len(expected) or set(z.namelist()) != expected:
             raise ValueError('unexpected HUD fixture entries')
-        for name in sorted(SCOUT_FILES):
-            if z.getinfo(name).file_size > 1024 * 1024:
-                raise ValueError('invalid Scout fixture input: ' + name)
-            target = project / name
-            target.write_bytes(z.read(name))
-            inputs[PROJECT + '/' + name] = digest(target, MAX_FILE_BYTES)
+        restore_inputs(project, inputs, z, SCOUT_FILES, 1024 * 1024,
+                       allow_missing={'assets/sprites/cavern_gallery.png', 'assets/sprites/cavern_gallery.png.meta'})
         if inventory_digest(inputs) != SCOUT_INPUTS_SHA256:
             raise ValueError('Scout project differs from the pinned inputs')
-        for name in sorted(HUD_FILES):
-            if z.getinfo(name).file_size > 256 * 1024 or PROJECT + '/' + name not in inputs:
-                raise ValueError('invalid HUD fixture input: ' + name)
-            target = project / name
-            target.write_bytes(z.read(name))
-            inputs[PROJECT + '/' + name] = digest(target, MAX_FILE_BYTES)
+        restore_inputs(project, inputs, z, HUD_FILES, 256 * 1024)
     for suffix in ('', '.meta'):
         name = 'assets/briefing.aesequence' + suffix
         del inputs[PROJECT + '/' + name]

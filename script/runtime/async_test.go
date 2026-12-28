@@ -22,11 +22,6 @@ import (
 	"go.akarpov.ru/aego/script/vm"
 )
 
-func compileGame(tb testing.TB, src string) (*scene.Types, *bind.Registry, *bytecode.Module) {
-	tb.Helper()
-	return compileWithSymbols(tb, src, false)
-}
-
 func compileWithSymbols(tb testing.TB, src string, debug bool, setup ...func(*bind.Registry)) (*scene.Types, *bind.Registry, *bytecode.Module) {
 	tb.Helper()
 	types := scene.NewTypes(schema.NewRegistry())

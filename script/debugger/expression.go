@@ -113,10 +113,10 @@ func keyOf(expr ast.Expr, get inspection, depth int) (string, error) {
 		}
 		return base + "[" + index.ExactString() + "]", nil
 	}
-	return "", invalidExpression
+	return "", errInvalidExpression
 }
 
-var invalidExpression = errors.New("expected a read-only scalar expression")
+var errInvalidExpression = errors.New("expected a read-only scalar expression")
 
 func eval(expr ast.Expr, get inspection, depth int) (constant.Value, error) {
 	if depth > 16 {
@@ -187,7 +187,7 @@ func eval(expr ast.Expr, get inspection, depth int) (constant.Value, error) {
 			return constant.BinaryOp(x, op, y), nil
 		}
 	}
-	return nil, invalidExpression
+	return nil, errInvalidExpression
 }
 
 func parseExpression(text string) (ast.Expr, error) {
@@ -208,7 +208,7 @@ func parseExpression(text string) (ast.Expr, error) {
 		return valid
 	})
 	if !valid {
-		return nil, invalidExpression
+		return nil, errInvalidExpression
 	}
 	return tree, nil
 }
@@ -216,12 +216,12 @@ func parseExpression(text string) (ast.Expr, error) {
 func evaluate(tree ast.Expr, x inspection) (v constant.Value, err error) {
 	defer func() {
 		if recover() != nil {
-			v, err = nil, invalidExpression
+			v, err = nil, errInvalidExpression
 		}
 	}()
 	v, err = eval(tree, x, 0)
 	if err == nil && v.Kind() == constant.Unknown {
-		return nil, invalidExpression
+		return nil, errInvalidExpression
 	}
 	return v, err
 }
@@ -234,7 +234,7 @@ func (x inspection) display(text string, target *WatchTarget) (out string, err e
 	}
 	defer func() {
 		if recover() != nil {
-			out, err = "", invalidExpression
+			out, err = "", errInvalidExpression
 		}
 	}()
 	if key, e := keyOf(tree, x, 0); e == nil && key != "true" && key != "false" {

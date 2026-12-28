@@ -97,9 +97,10 @@ on an i7-1260P with SwiftShader at 1280×720 after 120 warm-up frames each.
 
 CI uses the same frame bytes, allocation and WebGL checks for each export.
 Run the GPU tests in sequence with dummy or muted audio. Historical exports
-restore only tracked inputs in a temporary project. The five HUD files in
-`fixtures/platformer-hud.zip` and the older fixture files allow shallow checkouts
-to reproduce the pinned inputs. Each check validates the replay and project
+restore only tracked inputs in a temporary project. The four UI inputs in
+`fixtures/platformer-scout.zip` restore the layout and prompts from `30e530c2`.
+The separate `fixtures/platformer-hud.zip` restores the earlier scenes and HUD.
+Both work in shallow checkouts. Each check validates the replay and project
 hashes and the WASM and manifest bytes received by Chromium.
 
 ## Screenshot stability

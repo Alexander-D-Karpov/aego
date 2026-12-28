@@ -21,7 +21,7 @@ func (c *Controller) tapeIdentity() ([32]byte, error) {
 	var empty [32]byte
 	ctx := c.ctx
 	if ctx.Project == nil || ctx.Pipeline == nil || ctx.Engine == nil {
-		return empty, errors.New("Play recording requires a loaded project")
+		return empty, errors.New("load a project before recording Play")
 	}
 	raw, err := ctx.Project.EncodeChecked()
 	if err != nil {
@@ -79,7 +79,7 @@ func (c *Controller) SaveTape() ([]byte, error) {
 		id, ok := c.ctx.Pipeline.Lookup(s.name)
 		d := c.ctx.Docs.Find(s.name)
 		if !ok || id.IsZero() || d != nil && (d.Dirty() || sha256.Sum256(sceneio.Save(d.Scene())) != sha256.Sum256(s.data)) {
-			return nil, fmt.Errorf("Play requires the saved scene at frame %d", h.firstFrame(i))
+			return nil, fmt.Errorf("missing saved scene for Play at frame %d", h.firstFrame(i))
 		}
 		assets[i] = id
 	}
@@ -132,7 +132,7 @@ func (c *Controller) bindTape(h *recording, sources []tapeSource) error {
 			h.bytes += s.cost()
 		}
 		if h.bytes > h.limit {
-			return errors.New("Play recording exceeds history budget")
+			return errors.New("recording exceeds the Play history budget")
 		}
 	}
 	return nil
@@ -222,7 +222,7 @@ func (c *Controller) pumpTape() (err error) {
 	}()
 	h := c.hist
 	if job.assetRev != c.ctx.AssetRev || h == nil || h.end >= 0 || c.rebase {
-		return errors.New("Play inputs changed during replay")
+		return errors.New("inputs changed during Play replay")
 	}
 	until := time.Now().Add(4 * time.Millisecond)
 	for i := 0; i < 12 && c.cursor < len(h.frames); i++ {
@@ -233,7 +233,7 @@ func (c *Controller) pumpTape() (err error) {
 			return job.traceError
 		}
 		if c.world.Time.Tick() != h.frames[c.cursor-1].tick {
-			return fmt.Errorf("Play tick mismatch at frame %d", c.cursor)
+			return fmt.Errorf("tick mismatch during Play at frame %d", c.cursor)
 		}
 		if time.Now().After(until) {
 			break
@@ -255,7 +255,7 @@ func (c *Controller) pumpTape() (err error) {
 		}
 	}
 	if sum != job.expected || len(diff) > 0 || len(c.sections) != len(h.expected) {
-		return fmt.Errorf("Play recording diverged after scene entry at frame %d (%s)", job.start, strings.Join(diff, ", "))
+		return fmt.Errorf("recording diverged after scene entry at frame %d (%s)", job.start, strings.Join(diff, ", "))
 	}
 	c.setReplaying(false)
 	if err = c.resumeLoop(h.loopAt(c.cursor)); err != nil {

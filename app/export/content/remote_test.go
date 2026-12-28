@@ -99,7 +99,7 @@ func TestRangeResponse(t *testing.T) {
 				case "encoded":
 					w.Header().Set("Content-Encoding", "gzip")
 				case "redirect":
-					http.Redirect(w, r, "/secret", 302)
+					http.Redirect(w, r, "/secret", http.StatusFound)
 					return
 				case "rate-limit":
 					w.Header().Set("Retry-After", "120")
