@@ -90,13 +90,13 @@ func (e *Editor) row(d *problems.Diagnostic) ScriptProblem {
 		path = e.pathOf(sub.Scene)
 	}
 	return ScriptProblem{
-		Category: d.Owner, Path: path, Asset: sub.Asset, ImportRevision: sub.ImportRevision, Field: sub.Field, Line: sub.Line, Col: sub.Col, Node: sub.Node,
+		Category: d.Owner, Path: path, Asset: sub.Asset, ImportRevision: sub.ImportRevision, Field: sub.Field, Setting: sub.Setting, Line: sub.Line, Col: sub.Col, Node: sub.Node,
 		Code: d.Code, Error: d.Severity == problems.Error, Block: d.BlocksPlay, Message: d.Message, Help: d.Help,
 	}
 }
 
 func (p ScriptProblem) DiagnosticRow() agentdiagnostics.Row {
-	r := agentdiagnostics.Row{Code: p.Code, File: p.Path, Line: p.Line, Column: p.Col, Message: p.Message, BlocksPlay: p.Block, Field: p.Field, ImportRevision: p.ImportRevision}
+	r := agentdiagnostics.Row{Code: p.Code, File: p.Path, Line: p.Line, Column: p.Col, Message: p.Message, BlocksPlay: p.Block, Field: p.Field, Setting: p.Setting, ImportRevision: p.ImportRevision}
 	if !p.Asset.IsZero() {
 		r.Asset = p.Asset.String()
 	}

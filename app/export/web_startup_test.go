@@ -38,3 +38,8 @@ func TestRangedStartupFollowsMainSceneAssetsOnly(t *testing.T) {
 		t.Fatal("budget", got)
 	}
 }
+
+func startupRanges(idx *asset.Index, start ids.AssetID, pak *pakfs.Archive) [][2]uint64 {
+	budget := newStartupBudget()
+	return budget.ranges(idx, start, pak)
+}

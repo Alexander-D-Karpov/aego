@@ -2,13 +2,21 @@ package res
 
 import (
 	"bytes"
+	_ "embed"
 	"io"
 	"io/fs"
+	"strings"
 
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/vfs"
 )
+
+//go:embed icons/ids.txt
+var iconIDs string
+
+// IconIDs keeps module validation independent of the editor's texture atlases.
+func IconIDs() []string { return strings.Fields(iconIDs) }
 
 type source struct{}
 

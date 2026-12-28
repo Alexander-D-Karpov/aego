@@ -82,6 +82,7 @@ type LineEntry struct {
 }
 
 type Function struct {
+	Symbols   *Symbols `json:"-"`
 	Name      string
 	File      string
 	Params    uint8

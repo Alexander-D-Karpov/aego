@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -73,6 +72,7 @@ type UIDriver struct {
 	host      *gameui.Host
 	queue     *headless.Platform
 	report    UIResult
+	actual    string
 	maxFrames int
 	pointer   mathx.Vec2
 }
@@ -103,24 +103,24 @@ func parseScenario(data []byte) (UIScenario, error) {
 }
 
 func RunUIFixture(p *project.Project, data []byte, maxFrames int, mods ...sdk.Module) (UIResult, error) {
+	return runUIFixture(p, data, maxFrames, nil, mods...)
+}
+
+func runUIFixture(p *project.Project, data []byte, maxFrames int, observe func(StepResult), mods ...sdk.Module) (UIResult, error) {
 	f, err := parseScenario(data)
 	if err != nil {
 		return UIResult{}, err
 	}
-	if f.Scene != "" {
-		path, err := filepath.EvalSymlinks(filepath.Join(p.Root, f.Scene))
-		if err != nil {
-			return UIResult{}, err
+	var lines []int
+	if observe != nil {
+		lines = stepLines(data)
+		if len(lines) != len(f.Steps) {
+			return UIResult{}, fmt.Errorf("ambiguous UI fixture steps")
 		}
-		base, err := filepath.EvalSymlinks(p.Root)
-		if err != nil {
-			return UIResult{}, err
-		}
-		rel, err := filepath.Rel(base, path)
-		if err != nil || !filepath.IsLocal(rel) {
-			return UIResult{}, fmt.Errorf("UI scene must be inside the project")
-		}
-		f.Scene = path
+	}
+	f.Scene, err = fixtureScene(p, f.Scene)
+	if err != nil {
+		return UIResult{}, err
 	}
 	a, err := Open(p, Config{Headless: true, frameJobs: true, Logger: log.Nop(), NoProfile: true, Seed: f.Seed, ScenePath: f.Scene, FrameTime: 1 / float64(f.FPS), SharedIndex: true}, mods...)
 	if err != nil {
@@ -138,7 +138,24 @@ func RunUIFixture(p *project.Project, data []byte, maxFrames int, mods ...sdk.Mo
 	}
 	for i, s := range f.Steps {
 		d.report.Step = i + 1
-		if err = d.Perform(s); err != nil {
+		err = d.Perform(s)
+		if observe != nil {
+			op := s.describe(lines[i])
+			step := StepResult{Step: i + 1, Line: op.Line, Kind: op.Kind, Target: op.Target, Value: op.Value,
+				Phase: op.Phase, Frame: d.report.Frames, Tick: a.Engine.MainWorld().Time.Tick(), Failed: err != nil}
+			if s.Do == "assert" || s.Do == "wait" {
+				step.Expected, step.Actual = s.Want, d.actual
+				if len(step.Actual) > 512 {
+					end := 512
+					for end > 0 && !utf8.RuneStart(step.Actual[end]) {
+						end--
+					}
+					step.Actual = step.Actual[:end] + "…"
+				}
+			}
+			observe(step)
+		}
+		if err != nil {
 			err = fmt.Errorf("UI fixture step %d (%s): %w", i+1, s.Do, err)
 			return d.result(err), err
 		}
@@ -208,6 +225,7 @@ func (d *UIDriver) Frame(events ...platform.Event) error {
 }
 
 func (d *UIDriver) Perform(s UIStep) error {
+	d.actual = ""
 	p := 0
 	if s.At.Player != nil {
 		p = *s.At.Player
@@ -466,6 +484,7 @@ func (d *UIDriver) observe(a gameui.Address) (gameui.Inspection, error) {
 	return z, err
 }
 func (d *UIDriver) assert(s UIStep, p int) error {
+	d.actual = ""
 	t := d.app.Engine.MainWorld().Time
 	var actual any
 	switch s.Name {
@@ -557,59 +576,17 @@ func (d *UIDriver) assert(s UIStep, p int) error {
 			actual = n
 		}
 	}
-	if fmt.Sprint(actual) != s.Want {
+	d.actual = fmt.Sprint(actual)
+	if d.actual != s.Want {
 		return fmt.Errorf("assertion failed for %s", s.Name)
 	}
 	return nil
 }
 
 func runNamedUI(p *project.Project, name string, budget int, mods ...sdk.Module) (UIResult, error) {
-	if name == "" || !filepath.IsLocal(name) || filepath.Base(name) != name || len(name) > 160 || strings.ContainsAny(name, "/\\") {
-		return UIResult{}, fmt.Errorf("expected UI fixture name")
-	}
-	root, err := os.OpenRoot(p.Root)
-	if err != nil {
-		return UIResult{}, err
-	}
-	defer root.Close()
-	file, err := root.Open(filepath.Join("tests", "ui", name+".ui.json"))
-	if err != nil {
-		return UIResult{}, err
-	}
-	defer file.Close()
-	if st, err := file.Stat(); err != nil || !st.Mode().IsRegular() {
-		return UIResult{}, fmt.Errorf("expected regular fixture file")
-	}
-	data, err := io.ReadAll(io.LimitReader(file, (1<<20)+1))
+	data, err := readFixture(p, "ui", name, ".ui.json")
 	if err != nil {
 		return UIResult{}, err
 	}
 	return RunUIFixture(p, data, budget, mods...)
-}
-func testUI(p *project.Project, filter string, out, fail io.Writer, mods []sdk.Module) int {
-	dir := filepath.Join(p.Root, "tests", "ui")
-	files, err := os.ReadDir(dir)
-	if os.IsNotExist(err) {
-		return 0
-	}
-	if err != nil {
-		fmt.Fprintln(fail, err)
-		return 1
-	}
-	code := 0
-	for _, file := range files {
-		name, ok := strings.CutSuffix(file.Name(), ".ui.json")
-		if !ok || !strings.Contains(name, filter) {
-			continue
-		}
-		rep, err := runNamedUI(p, name, 3600, mods...)
-		if err != nil {
-			fmt.Fprintf(fail, "FAIL %s · %v\n", file.Name(), err)
-			_ = json.NewEncoder(fail).Encode(rep)
-			code = 1
-		} else {
-			fmt.Fprintf(out, "PASS %s · %d steps · %d frames · tick %d\n", file.Name(), rep.Step, rep.Frames, rep.Tick)
-		}
-	}
-	return code
 }

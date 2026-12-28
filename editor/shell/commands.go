@@ -69,6 +69,7 @@ func (a *App) registerCommands() error {
 		}
 	}
 	playing := func() bool { return a.play.State() != play.Stopped }
+	canPause := func() bool { return playing() && a.play.CanControlTime() }
 	historyLabel := func(undo bool) func() string {
 		return func() string {
 			base := i18n.Tr("editor.shell.redo", "Redo")
@@ -185,16 +186,18 @@ func (a *App) registerCommands() error {
 				}
 				return i18n.Tr("editor.shell.play", "Play")
 			},
-			Enabled: func() bool { return playing() || (a.scriptErrors() == 0 && (a.ctx.Docs.Edit() == nil || a.canPlay())) },
-			Run:     a.togglePlay},
-		{ID: command.PlayPause, Name: "Pause", Category: "Play", Order: 110, Enabled: playing,
+			Enabled: func() bool {
+				return playing() || (!(a.testRun.Running && a.testRun.Request.Debug) && a.scriptErrors() == 0 && (a.ctx.Docs.Edit() == nil || a.canPlay()))
+			},
+			Run: a.togglePlay},
+		{ID: command.PlayPause, Name: "Pause", Category: "Play", Order: 110, Enabled: canPause,
 			Checked: func() bool { return a.play.State() == play.Paused },
 			Run: func() error {
 				a.play.Pause()
 				return nil
 			}},
 		{ID: command.PlayStep, Name: "Step Frame", Category: "Play", Order: 120,
-			Enabled: func() bool { return a.play.State() == play.Paused },
+			Enabled: a.play.CanStep,
 			Run: func() error {
 				a.play.Step()
 				return nil
@@ -205,7 +208,7 @@ func (a *App) registerCommands() error {
 			Run:      a.play.StepBack},
 		{ID: CommandPlayForward, Name: "Step Forward", Category: "Play", Order: 122,
 			Shortcut: command.Key(input.KeyRight, command.ModPrimary),
-			Enabled:  playing,
+			Enabled:  canPause,
 			Run:      a.play.StepForward},
 		{ID: command.PlayStop, Name: "Stop", Category: "Play", Order: 130, Enabled: playing,
 			Run: func() error {
@@ -337,7 +340,7 @@ func (a *App) registerWindowCommands() error {
 	if _, exists := reg.Get(CommandResetLayout); exists {
 		return nil
 	}
-	for i, m := range []theme.Mode{theme.ModeSystem, theme.ModeDark, theme.ModeLight} {
+	for i, m := range []theme.Mode{theme.ModeSystem, theme.ModeDark, theme.ModeLight, theme.ModeContrast} {
 		if err := reg.Register(command.Desc{
 			ID:       "window.theme." + strings.ToLower(m.String()),
 			Name:     "Theme: " + m.String(),
@@ -378,6 +381,9 @@ func (a *App) stopPlay() {
 }
 
 func (a *App) togglePlay() error {
+	if a.testRun.Running && a.testRun.Request.Debug {
+		return nil
+	}
 	if a.play.State() != play.Stopped {
 		a.stopPlay()
 		return nil

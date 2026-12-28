@@ -51,4 +51,15 @@ func TestEditorThemeCommand(t *testing.T) {
 	if s.App.Context().UI.Theme.Dark {
 		t.Fatal("the next session ignores the saved theme")
 	}
+	ctx = s.App.Context()
+	if err := ctx.Commands.Run("window.theme.contrast"); err != nil {
+		t.Fatal(err)
+	}
+	s.Step()
+	if ctx.UI.Theme != theme.HighContrast() {
+		t.Fatal("theme was not applied to the running editor")
+	}
+	if p, err := prefs.Load(cfgDir); err != nil || p.Theme != theme.ModeContrast {
+		t.Fatal("high contrast preference not saved", err)
+	}
 }

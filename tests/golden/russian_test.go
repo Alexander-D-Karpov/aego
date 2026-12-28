@@ -42,7 +42,7 @@ func shotProblems(t *testing.T, env *editorEnv) (*image.NRGBA, error) {
 func russian(t *testing.T) {
 	t.Helper()
 	i18n.Default().SetLanguage(i18n.Russian)
-	widgets.Tr = i18n.Lookup
+	widgets.SetTranslator(i18n.Lookup)
 	t.Setenv("AEGO_LANG", i18n.Russian)
 	t.Cleanup(func() { i18n.Default().SetLanguage(i18n.English) })
 }

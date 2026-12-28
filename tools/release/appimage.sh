@@ -64,7 +64,6 @@ case "${1:-}" in
 esac
 exec "$here/usr/bin/aego" edit "$@"
 RUN
-chmod +x "$app/AppRun"
 cat > "$app/aego.desktop" <<'DESKTOP'
 [Desktop Entry]
 Type=Application
@@ -76,5 +75,8 @@ Categories=Development;IDE;
 MimeType=application/x-aego-project;application/x-aego-scene;x-scheme-handler/aego;
 Terminal=false
 DESKTOP
+# Package portable modes even when the build machine uses a private umask.
+chmod 755 "$app" "$app/usr" "$app/usr/bin" "$app/usr/share" "$app/usr/share/aego" "$app/AppRun" "$app/usr/bin/aego"
+chmod 644 "$app/aego.png" "$app/aego.desktop" "$app/usr/share/aego/VERSION" "$app/usr/share/aego/README.txt"
 APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 "$tool" --no-appstream --runtime-file "$runtime" "$app" "$out"
 echo "appimage: built $out"

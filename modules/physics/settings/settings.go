@@ -47,7 +47,7 @@ func Default() Project {
 }
 
 func Section() module.SectionDesc[Project] {
-	return module.SectionDesc[Project]{
+	return module.SectionDesc[Project]{SettingsGroup: "group/simulation",
 		ID:       ID,
 		Title:    "Physics",
 		Order:    300,

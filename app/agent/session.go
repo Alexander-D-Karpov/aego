@@ -43,6 +43,7 @@ const (
 )
 
 type RunRequest struct {
+	Scenario   string `json:"scenario,omitempty"`
 	Media      bool   `json:"media,omitempty"`
 	ClipFrames int    `json:"clipFrames,omitempty"`
 	UI         string `json:"ui,omitempty"`
@@ -96,6 +97,7 @@ type RunClip struct {
 }
 
 type RunReport struct {
+	Scenario json.RawMessage   `json:"scenario,omitempty"`
 	Media    json.RawMessage   `json:"media,omitempty"`
 	Clip     *RunClip          `json:"clip,omitempty"`
 	UI       json.RawMessage   `json:"ui,omitempty"`

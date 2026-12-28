@@ -22,6 +22,8 @@ type Config struct {
 	VSync             platform.VSyncMode
 	Headless          bool
 	HeadlessFrameTime float64
+	// OfflineAudio gives an isolated capture driver sole ownership of the mixer clock.
+	OfflineAudio bool
 	// FixedFrameTime makes every windowed frame this long whatever the clock says, so a hidden run with screenshots steps like a headless one.
 	FixedFrameTime float64
 	Debug          bool

@@ -1,6 +1,9 @@
 package tiles
 
 import (
+	"errors"
+
+	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/contracts/localplay"
 	"go.akarpov.ru/aego/contracts/persistence"
 	"go.akarpov.ru/aego/core/ids"
@@ -111,8 +114,8 @@ func (m *LevelManager) stepPortals(ctx *engine.Context, sc *scene.Scene) bool {
 		return false
 	}
 	hit := m.pendingPortal
+	var owner scene.NodeHandle
 	if hit == nil {
-		var owner scene.NodeHandle
 		hit, owner = touchedPortal(sc)
 		if hit != nil && hit.TargetInstance != "" && m.enterPlacedPortal(ctx, owner, hit) {
 			m.portalCooldown = 60
@@ -134,7 +137,7 @@ func (m *LevelManager) stepPortals(ctx *engine.Context, sc *scene.Scene) bool {
 	m.portalQueued = true
 	m.portalRequest++
 	request := m.portalRequest
-	arrival := *hit
+	arrival := persistence.PortalArrival{Portal: sc.ID(owner), Target: hit.TargetScene.ID, Instance: hit.TargetInstance, Spawn: hit.TargetSpawn, Transition: hit.Transition}
 	sourceWorld := ctx.World
 	targetID := hit.TargetScene.ID
 	eng := ctx.Engine
@@ -151,25 +154,36 @@ func (m *LevelManager) stepPortals(ctx *engine.Context, sc *scene.Scene) bool {
 				defer func() { resume(world) }()
 			}
 		}
-		var carry func(localplay.Session)
+		var leases func(*engine.World)
 		if current, ok := engine.ServiceOf[localplay.Handoff](world, localplay.ServiceID); ok {
-			carry = current.KeepSeats()
-		}
-		arrive := func(destination *engine.World) {
-			if carry != nil {
-				if next, ok := engine.ServiceOf[localplay.Session](destination, localplay.HandoffID); ok {
-					carry(next)
+			if src, ok := current.(localplay.SeatTransfer); ok {
+				arrival.Seats = src.PortalSeats()
+			}
+			if carry := current.KeepSeats(); carry != nil {
+				leases = func(nextWorld *engine.World) {
+					if next, ok := engine.ServiceOf[localplay.Session](nextWorld, localplay.HandoffID); ok {
+						carry(next)
+					}
 				}
 			}
+		}
+		arrive := func(destination *engine.World) {
+			if leases != nil {
+				leases(destination)
+			}
 			if dest := LevelsOf(destination); dest != nil {
-				dest.arrivalSpawn = arrival.TargetSpawn
-				dest.startArrivalEffect(arrival)
+				if err := dest.Arrive(placementOnly(arrival, leases)); err != nil && eng != nil {
+					eng.Log().Log("tiles", log.Error, CodeMissingPortal+" "+err.Error())
+				}
 			}
 		}
 		var err error
-		if player, ok := host.(persistence.PortalHost); ok {
+		switch player := host.(type) {
+		case persistence.RecordedPortalHost:
+			err = player.LoadArrival(arrival, leases)
+		case persistence.PortalHost:
 			err = player.LoadPortal(targetID, arrive)
-		} else {
+		default:
 			err = host.LoadScene(targetID)
 		}
 		if err != nil {
@@ -181,7 +195,8 @@ func (m *LevelManager) stepPortals(ctx *engine.Context, sc *scene.Scene) bool {
 		if owner, ok := host.(interface{ World() *engine.World }); ok {
 			world = owner.World()
 		}
-		if _, recorded := host.(persistence.PortalHost); !recorded {
+		_, typed := host.(persistence.RecordedPortalHost)
+		if _, recorded := host.(persistence.PortalHost); !typed && !recorded {
 			if dest := LevelsOf(world); dest != nil && dest.scene != sc {
 				arrive(world)
 			}
@@ -216,4 +231,24 @@ func touchedPortal(sc *scene.Scene) (*Portal2D, scene.NodeHandle) {
 		}
 	})
 	return hit, owner
+}
+
+func placementOnly(a persistence.PortalArrival, leases func(*engine.World)) persistence.PortalArrival {
+	if leases != nil {
+		a.Seats = ""
+	}
+	return a
+}
+
+func (m *LevelManager) Arrive(a persistence.PortalArrival) error {
+	if a.Seats != "" {
+		dest, ok := engine.ServiceOf[localplay.SeatTransfer](m.world, localplay.HandoffID)
+		if !ok || !dest.RestorePortalSeats(a.Seats) {
+			return errors.New("cannot restore logical seats in portal destination")
+		}
+	}
+
+	m.arrivalSpawn = a.Spawn
+	m.startArrivalEffect(Portal2D{TargetScene: asset.Ref[asset.Scene]{ID: a.Target}, TargetInstance: a.Instance, TargetSpawn: a.Spawn, Transition: a.Transition})
+	return nil
 }

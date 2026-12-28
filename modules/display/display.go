@@ -28,6 +28,10 @@ const (
 
 var Presets = []string{"Low", "Medium", "High", "Ultra"}
 
+func qualityScale(low, medium, high, ultra float64) map[string]schema.Value {
+	return map[string]schema.Value{"Low": schema.Float64(low), "Medium": schema.Float64(medium), "High": schema.Float64(high), "Ultra": schema.Float64(ultra)}
+}
+
 type Module struct {
 	st       *settings.Store
 	eng      *engine.Engine
@@ -75,7 +79,7 @@ func (m *Module) Register(r *module.Registry) error {
 	r.Setting(settings.Desc{
 		ID: KeyResolution, Kind: schema.KindString, Title: "Resolution", Category: settings.CategoryDisplay, Order: 30,
 		Doc:   "Window size, or the screen mode in fullscreen. Empty uses the project window size.",
-		Flags: both | settings.Confirm, ChoicesWhen: m.resolutions, EnabledWhen: m.sized, Supports: m.supports, Apply: m.applyWindow,
+		Flags: both | settings.Confirm, ChoicesWhen: m.resolutions, DependsOn: []string{KeyMode, KeyMonitor}, EnabledWhen: m.sized, Supports: m.supports, Apply: m.applyWindow,
 	})
 	r.Setting(settings.Desc{
 		ID: KeyVSync, Kind: schema.KindEnum, Default: schema.Enum(int64(platform.VSyncOn)), Title: "VSync",
@@ -88,10 +92,10 @@ func (m *Module) Register(r *module.Registry) error {
 		Apply: m.applyVSync,
 	})
 	r.Setting(settings.Desc{
-		ID: KeyFrameLimit, Kind: schema.KindInt64, Title: "Frame Limit", Unit: "fps", Category: settings.CategoryDisplay, Order: 50,
+		ID: KeyFrameLimit, Keywords: []string{"fps", "frame cap", "кадры", "ограничение частоты"}, Kind: schema.KindInt64, Title: "Frame Limit", Unit: "fps", Category: settings.CategoryDisplay, Order: 50,
 		Doc:   "Caps the frame rate while VSync is off, or always on platforms that pace frames themselves. Zero means no limit.",
-		Flags: both, Min: 0, Max: 1000, HasMin: true, HasMax: true, Step: 1,
-		EnabledWhen: func(s *settings.Store) bool { return m.limiter || s.Int(m.vsync) == int64(platform.VSyncOff) },
+		Flags: both | settings.Portable, Min: 0, Max: 1000, HasMin: true, HasMax: true, Step: 1,
+		DependsOn: []string{KeyVSync}, EnabledWhen: func(s *settings.Store) bool { return m.limiter || s.Int(m.vsync) == int64(platform.VSyncOff) },
 		Apply: func(v schema.Value) error {
 			if m.eng != nil {
 				m.eng.SetFrameLimit(float64(v.I))
@@ -101,11 +105,13 @@ func (m *Module) Register(r *module.Registry) error {
 	})
 	r.Setting(settings.Desc{
 		ID: KeyRenderScale, Kind: schema.KindFloat64, Default: schema.Float64(1), Title: "Render Scale",
+		Presets:  qualityScale(.65, .85, 1, 1.25),
 		Category: settings.CategoryGraphics, Order: 20, Flags: both, Min: 0.5, Max: 2, HasMin: true, HasMax: true, Step: 0.05,
 	})
 	r.Setting(settings.Desc{
 		ID: KeyPixelRatio, Kind: schema.KindFloat64, Default: schema.Float64(1.5), Title: "Pixel Ratio Limit",
 		Doc:      "Highest screen pixel density the game renders at. Lower values draw fewer pixels on high-density screens.",
+		Presets:  qualityScale(1, 1.25, 1.5, 2),
 		Category: settings.CategoryGraphics, Order: 30, Flags: both, Min: 1, Max: 4, HasMin: true, HasMax: true, Step: 0.25,
 		EnabledWhen: func(*settings.Store) bool { return m.ratio != nil },
 		Apply: func(v schema.Value) error {
@@ -117,7 +123,7 @@ func (m *Module) Register(r *module.Registry) error {
 	})
 	r.Setting(settings.Desc{
 		ID: KeyUIScale, Kind: schema.KindFloat64, Default: schema.Float64(1), Title: "UI Scale",
-		Category: settings.CategoryDisplay, Order: 60, Flags: both | settings.Accessibility,
+		Category: settings.CategoryDisplay, Order: 60, Flags: both | settings.Accessibility | settings.Portable,
 		Min: 0.5, Max: 2, HasMin: true, HasMax: true, Step: 0.05,
 	})
 	choices := make([]settings.Choice, 0, len(Presets)+1)

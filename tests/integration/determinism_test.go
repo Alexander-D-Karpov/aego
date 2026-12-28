@@ -1,6 +1,7 @@
 package integration
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 	"time"
@@ -100,5 +101,73 @@ func TestDeterminismCatchesWallClock(t *testing.T) {
 	}
 	if rep.Diverged == 0 || rep.Diverged > 10 {
 		t.Fatalf("diverged at %d, want the first checkpoint", rep.Diverged)
+	}
+}
+
+type transientModule struct {
+	wallModule
+	runs int
+}
+
+func (m *transientModule) Register(r *sdk.Registry) error {
+	r.System(engine.SystemDesc{ID: "wall.pulse", Phase: engine.PhaseFixedEnd, Scope: engine.ScopePlay, System: m})
+	return nil
+}
+func (m *transientModule) AttachWorld(ctx *sdk.AttachContext) error {
+	if ctx.Play {
+		m.runs++
+	}
+	return m.wallModule.AttachWorld(ctx)
+}
+func (m *transientModule) Run(ctx *engine.Context) {
+	c, ok := engine.ServiceOf[*wallClock](ctx.World, "wall.clock")
+	if !ok {
+		return
+	}
+	c.ns = 0
+	if ctx.Tick == 137 {
+		c.ns = int64(m.runs)
+	}
+}
+
+func TestDeterminismTransientFixed(t *testing.T) {
+	for _, fps := range []int{30, 60, 144} {
+		t.Run(fmt.Sprint(fps), func(t *testing.T) {
+			rep, err := run.Determinism(platformerProject(t), run.DeterminismOptions{Frames: fps * 3, Every: fps, FrameTime: 1 / float64(fps)}, combatModule{}, new(transientModule))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if rep.Tick != 137 || rep.Owner != "wall.clock" || rep.OtherOwner != rep.Owner || !rep.Fixed || rep.Before == rep.After || len(rep.Checkpoints) != 3 {
+				t.Fatalf("first difference: %+v", rep)
+			}
+		})
+	}
+}
+
+func TestDeterminismEditorAndCLI(t *testing.T) {
+	_, pc := rewindSession(t)
+	pc.Tick(1.0 / 60)
+	w := pc.World()
+	h := rewind.NewHasher()
+	w.SetService("test.extra", &wallClock{ns: 7})
+	w.SetService("test.uncovered", struct{}{})
+	w.SetView("test.alias", &wallClock{ns: 7})
+	sum, covered, skipped := run.WorldHash(w, h)
+	if sum != pc.StateHash() || !slices.Contains(covered, "test.extra") || !slices.Contains(skipped, "test.uncovered") || slices.Contains(covered, "test.alias") {
+		t.Fatalf("editor/CLI disagreement: %v, skipped %v", covered, skipped)
+	}
+	w.RemoveService("test.extra")
+	w.SetService("test.renamed", &wallClock{ns: 7})
+	if pc.StateHash() == sum {
+		t.Fatal("ID substitution not detected")
+	}
+	w.RemoveService("test.renamed")
+	w.SetService("test.extra", &wallClock{ns: 7})
+	if pc.StateHash() != sum {
+		t.Fatal("registration order changed the digest")
+	}
+	w.RemoveService("test.uncovered")
+	if pc.StateHash() == sum {
+		t.Fatal("missing owner was hidden")
 	}
 }

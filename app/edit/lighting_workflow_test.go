@@ -254,6 +254,9 @@ func lightingAuthoringWorkflow(t *testing.T, cfg Config) {
 	if err = ed.Docs.Save(doc.ID); err != nil {
 		t.Fatal(err)
 	}
+	if err := ed.Pipeline.VerifyCurrent(lookup(scenePath)); err != nil {
+		t.Fatalf("saved scene not ready for export before next frame: %v", err)
+	}
 	s.Step()
 	beforeScene := sceneio.Save(sc)
 	for _, name := range []string{"render2d.lighting.toggle", "render2d.lighting.toggle", "render2d.lighting.normals", "render2d.lighting.normals"} {

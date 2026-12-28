@@ -26,14 +26,22 @@ const (
 )
 
 type compState struct {
-	open  bool
-	start int
-	items []langsvc.Item
-	view  []int
-	sel   int
+	setting bool
+	open    bool
+	start   int
+	items   []langsvc.Item
+	view    []int
+	sel     int
+}
+
+type hoverSource struct {
+	revision, analysis, stop, settings uint64
+	frame                              int
 }
 
 type hoverState struct {
+	source  hoverSource
+	live    string
 	off     int
 	since   float64
 	done    bool
@@ -71,6 +79,10 @@ type panelRequest struct {
 }
 
 type Panel struct {
+	tools      toolMenu
+	resetTools bool
+	tests      fileTests
+	debug      debugText
 	followLine int
 	agentMarks []agentMark
 	host       *Host
@@ -134,6 +146,7 @@ type Panel struct {
 	lensKey    mark
 	note       string
 	noteAt     float64
+	noteSource *hoverSource
 	blinkAt    float64
 	flashLine  int
 	flashAt    float64
@@ -151,12 +164,16 @@ type Panel struct {
 }
 
 func newPanel(h *Host, d *document.ScriptDocument) *Panel {
+	focus := core.IDOf("code/" + d.Path)
+	if d.ID != 0 {
+		focus = core.IDSeq(core.IDOf("code.document"), int(d.ID))
+	}
 	return &Panel{
 		host:       h,
 		doc:        d,
 		releaseDoc: d.RetainView(),
 		conflict:   d.Conflict,
-		fid:        core.IDOf("code/" + d.Path),
+		fid:        focus,
 		lastRev:    ^uint64(0),
 		sentRev:    ^uint64(0),
 		marksAt:    ^uint64(0),
@@ -195,7 +212,7 @@ func (p *Panel) file() (source.FileID, bool) {
 }
 
 func (p *Panel) foreignSource() bool {
-	return p.doc.Code.GLSL || path.Ext(p.doc.Path) == ".aemat"
+	return previewPath(p.doc.Path) || context.IsTestFixture(p.doc.Path) || p.doc.Code.GLSL || (p.assetSource() && path.Ext(p.doc.Path) != document.ScriptExt && path.Ext(p.doc.Path) != ".meta")
 }
 
 func (p *Panel) synced() bool {
@@ -211,6 +228,10 @@ func (p *Panel) requestCurrent(r panelRequest) bool {
 }
 
 func (p *Panel) resync() {
+	p.resetTools = true
+	p.tools = toolMenu{}
+	p.debug = debugText{}
+	p.tests = fileTests{}
 	p.epoch = &requestEpoch{}
 	p.lastRev, p.sentRev, p.marksAt = ^uint64(0), ^uint64(0), ^uint64(0)
 	p.sentCode, p.sentPath = nil, ""
@@ -391,6 +412,7 @@ func (p *Panel) noteWhere(n diag.Note) string {
 }
 
 func (p *Panel) flash(now float64, msg string) {
+	p.noteSource = nil
 	p.note, p.noteAt = msg, now
 }
 
@@ -401,6 +423,7 @@ func (p *Panel) closePopups() {
 	p.outline.open = false
 	p.hover = hoverState{off: -1}
 	p.note = ""
+	p.noteSource = nil
 }
 
 func (p *Panel) save() {
@@ -417,16 +440,23 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	p.restoreSel()
 	defer p.saveSel()
 	p.sync(ui.Time)
+	p.finishNavigation(ui)
+	p.resetToolPopups(ui)
 	if p.wantFocus {
-		ui.SetFocus(p.fid)
 		p.wantFocus = false
+		if f.Focused {
+			ui.SetFocus(p.fid)
+		}
 	}
 	if ui.Focus() == p.fid {
 		p.host.active = p
 	}
 	zen := p.inZen()
 	y := r.Y
-	if !zen {
+	if zen {
+		p.toolPopups(ui, mathx.Rect{X: r.X, Y: y})
+		p.headerPopups(ui, mathx.Rect{X: r.X, Y: y}, r.X)
+	} else {
 		bar := mathx.Rect{X: r.X, Y: y, W: r.W, H: th.RowHeight}
 		p.drawBar(ui, bar)
 		y += bar.H
@@ -443,6 +473,7 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		}
 		y += p.drawSourceHint(ui, mathx.Rect{X: r.X, Y: y, W: r.W, H: max(0, r.Y+r.H-y-reserve)})
 	}
+	y += p.debugBar(ui, mathx.Rect{X: r.X, Y: y, W: r.W, H: max(0, r.Y+r.H-y)})
 	if p.conflict || p.doc.Conflict {
 		b := mathx.Rect{X: r.X, Y: y, W: r.W, H: th.RowHeight + 4}
 		p.drawConflict(ui, b)
@@ -464,13 +495,31 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	}
 	p.area = mathx.Rect{X: r.X, Y: y, W: r.W, H: max(0, r.Y+r.H-y)}
 	p.drawText(ui, p.area)
+	p.debugMenu(ui)
 	p.drawPopups(ui)
+}
+
+func (p *Panel) headerPopups(ui *core.Context, bar mathx.Rect, right float32) float32 {
+	if p.doc.Path == playDiffPreview {
+		return p.playDifferenceHeader(ui, bar, right)
+	}
+	if p.doc.Path == replayPreview {
+		return p.reportHeader(ui, bar, right)
+	}
+	if (workspace.IsTest(p.doc.Path) || context.IsTestFixture(p.doc.Path)) && p.host.d.RunTests != nil {
+		p.debugHeader(ui, mathx.Rect{X: bar.X, Y: bar.Y}, right)
+		return p.testHeader(ui, bar, right)
+	}
+	return p.debugHeader(ui, bar, right)
 }
 
 func (p *Panel) drawBar(ui *core.Context, bar mathx.Rect) {
 	th := &ui.Theme
 	ui.Rect(bar, th.Header)
 	label := p.doc.Path
+	if previewPath(label) {
+		label = p.Title()
+	}
 	if p.doc.Dirty() {
 		label += " " + document.DirtyMark
 	}
@@ -482,7 +531,8 @@ func (p *Panel) drawBar(ui *core.Context, bar mathx.Rect) {
 			warns++
 		}
 	}
-	right := bar.X + bar.W - th.Padding
+	right := p.toolsHeader(ui, bar, bar.X+bar.W-th.Padding)
+	right = p.headerPopups(ui, bar, right)
 	status, failed := p.host.buildStatus()
 	if p.doc.ReadOnly || !failed {
 		status = ""

@@ -160,12 +160,18 @@ func (s *Service) Load(slot string) error {
 	if !save.ValidSlot(slot) {
 		return badSlot(slot)
 	}
-	st := s.m.store()
-	if st == nil {
-		return errs.New(errs.VFSIO, "saves are not available in this run")
-	}
-	if !st.Exists(slot) {
-		return errs.New(errs.VFSIO, "there is no save in slot "+slot, log.F("slot", slot))
+	_, err := s.world.External("save.load/"+slot, func() (int64, error) {
+		st := s.m.store()
+		if st == nil {
+			return 0, errs.New(errs.VFSIO, "saves are not available in this run")
+		}
+		if !st.Exists(slot) {
+			return 0, errs.New(errs.VFSIO, "there is no save in slot "+slot, log.F("slot", slot))
+		}
+		return 1, nil
+	})
+	if err != nil {
+		return err
 	}
 	s.reqs = append(s.reqs, request{kind: reqLoad, slot: slot})
 	return nil
@@ -181,16 +187,30 @@ func (s *Service) SetAutosave(seconds float64) {
 }
 
 func (s *Service) Exists(slot string) bool {
-	st := s.m.store()
-	return st != nil && st.Exists(slot)
+	if !save.ValidSlot(slot) {
+		return false
+	}
+	value, _ := s.world.External("save.exists/"+slot, func() (int64, error) {
+		if st := s.m.store(); st != nil && st.Exists(slot) {
+			return 1, nil
+		}
+		return 0, nil
+	})
+	return value == 1
 }
 
 func (s *Service) Delete(slot string) error {
-	st := s.m.store()
-	if st == nil {
-		return errs.New(errs.VFSIO, "saves are not available in this run")
+	if !save.ValidSlot(slot) {
+		return badSlot(slot)
 	}
-	return st.Delete(slot)
+	_, err := s.world.External("save.delete/"+slot, func() (int64, error) {
+		st := s.m.store()
+		if st == nil {
+			return 0, errs.New(errs.VFSIO, "saves are not available in this run")
+		}
+		return 0, st.Delete(slot)
+	})
+	return err
 }
 
 func (s *Service) Step(dt, real float64) {

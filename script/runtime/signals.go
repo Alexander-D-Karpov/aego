@@ -51,6 +51,9 @@ func (r *Runtime) callGo(c signal.Conn, args []vm.Value) (ok bool) {
 		if v == nil {
 			return
 		}
+		if vm.IsCancellation(v) {
+			panic(v)
+		}
 		ok = false
 		r.log.Error("signal handler panicked and is disconnected", log.F("signal", c.Signal), log.F("panic", fmt.Sprint(v)))
 		if r.opt.OnPanic != nil {

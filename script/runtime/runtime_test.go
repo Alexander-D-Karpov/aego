@@ -175,7 +175,29 @@ func TestComponentRefOnDestroyedNode(t *testing.T) {
 	if err := rt.GetField(ref, 0, &v); err != nil {
 		t.Fatalf("live component: %v", err)
 	}
+	for _, typ := range []string{"NodeRef", "ComponentRef<test.Marker>"} {
+		if id, ok := rt.DebugReference(typ, ref); !ok || s.ID(h) != id {
+			t.Fatal(typ, id, ok)
+		}
+	}
+	for _, typ := range []string{"int", "ScriptRef<game.Mover>", "ComponentRef<test.Absent>"} {
+		if _, ok := rt.DebugReference(typ, ref); ok {
+			t.Fatal("wrong reference type", typ)
+		}
+	}
 	s.Destroy(h)
+	if _, ok := rt.DebugReference("NodeRef", ref); ok {
+		t.Fatal("pending destruction")
+	}
+	s.Flush()
+	other := s.Create(s.Root(), "replacement")
+	s.Flush()
+	if other.Index != h.Index || other.Gen == h.Gen {
+		t.Fatalf("expected slot reuse, got %v -> %v", h, other)
+	}
+	if _, ok := rt.DebugReference("NodeRef", ref); ok {
+		t.Fatal("selected a replacement")
+	}
 	err := rt.GetField(ref, 0, &v)
 	var fl *vm.Fault
 	if !errors.As(err, &fl) || fl.Code != vm.CodeNil {

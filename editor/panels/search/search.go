@@ -1,21 +1,22 @@
 package search
 
 import (
-	favs "go.akarpov.ru/aego/editor/core/favorites"
-	"go.akarpov.ru/aego/engine/i18n"
 	"path"
 	"sort"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/command"
 	"go.akarpov.ru/aego/editor/core/context"
+	favs "go.akarpov.ru/aego/editor/core/favorites"
 	"go.akarpov.ru/aego/editor/core/fuzzy"
 	"go.akarpov.ru/aego/editor/core/props"
 	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/widgets"
@@ -47,16 +48,17 @@ var tabNames = [tabCount]i18n.Text{
 }
 
 type Item struct {
-	Label  string
-	Detail string
-	Kind   string
-	Tab    Tab
-	Icon   string
-	Run    func()
-	Fav    favs.Item
-	HasFav bool
-	score  int
-	pos    []int
+	Keywords string
+	Label    string
+	Detail   string
+	Kind     string
+	Tab      Tab
+	Icon     string
+	Run      func()
+	Fav      favs.Item
+	HasFav   bool
+	score    int
+	pos      []int
 }
 
 type Overlay struct {
@@ -80,7 +82,9 @@ type Overlay struct {
 type Deps struct {
 	Thumbs    context.ThumbSource
 	Pipeline  *pipeline.Pipeline
+	Tests     func() []string
 	Symbols   func() []context.SearchItem
+	Guides    func() []context.SearchItem
 	Docs      services.Documents
 	Selection services.Selection
 	Commands  *command.Registry
@@ -145,6 +149,14 @@ func (o *Overlay) collect() {
 			})
 		}
 	}
+	if o.d.Tests != nil {
+		for _, rel := range o.d.Tests() {
+			o.items = append(o.items, Item{
+				Label: path.Base(rel), Detail: path.Dir(rel), Kind: "file", Tab: TabFiles, Icon: "file.script",
+				Run: func() { o.d.Nav.Open(context.At(rel, 1, 1)) },
+			})
+		}
+	}
 	if o.d.Symbols != nil {
 		for _, s := range o.d.Symbols() {
 			loc := s.Loc
@@ -172,6 +184,14 @@ func (o *Overlay) collect() {
 						o.ShowHierarchy()
 					}
 				},
+			})
+		}
+	}
+	if o.d.Guides != nil {
+		for _, g := range o.d.Guides() {
+			o.items = append(o.items, Item{
+				Label: g.Label, Detail: g.Detail, Keywords: g.Loc.Ref, Kind: "guide", Tab: TabActions, Icon: "help.book",
+				Run: func() { o.d.Nav.Open(g.Loc) },
 			})
 		}
 	}
@@ -215,9 +235,10 @@ func (o *Overlay) runCommand(id string) {
 func (o *Overlay) rank() {
 	o.hits = o.hits[:0]
 	q := strings.ReplaceAll(strings.TrimSpace(o.query), " ", "")
+	q, guides := strings.CutPrefix(q, "?")
 	for i := range o.items {
 		it := &o.items[i]
-		if o.tab != TabAll && it.Tab != o.tab {
+		if (guides && it.Kind != "guide") || (!guides && o.tab != TabAll && it.Tab != o.tab) {
 			continue
 		}
 		if it.Kind == "favorite" && o.tab != TabAll {
@@ -229,6 +250,11 @@ func (o *Overlay) rank() {
 			continue
 		}
 		s, pos, ok := fuzzy.Match(q, it.Label, it.pos)
+		if !ok && it.Keywords != "" {
+			if ds, _, dok := fuzzy.Match(q, it.Keywords, nil); dok {
+				s, pos, ok = ds-detailCost, pos[:0], true
+			}
+		}
 		if !ok && it.Detail != "" {
 			if ds, _, dok := fuzzy.Match(q, it.Detail, nil); dok {
 				s, pos, ok = ds-detailCost, pos[:0], true
@@ -298,6 +324,8 @@ func (o *Overlay) Draw(ui *core.Context) {
 			ui.EndModal()
 			o.Close(ui)
 			return
+		case ui.KeyPressed(input.KeyF1) && o.sel >= 0 && o.sel < len(o.hits) && o.items[o.hits[o.sel]].Kind == "guide":
+			run = o.sel
 		case ui.KeyPressed(input.KeyEnter), ui.KeyPressed(input.KeyKPEnter):
 			run = o.sel
 		case ui.Primary() && ui.KeyPressed(input.KeyD):
@@ -326,7 +354,10 @@ func (o *Overlay) Draw(ui *core.Context) {
 		}
 		x += bw + 4
 	}
-	ui.TextIn(tabs, i18n.Tr("editor.search.hint_tabs", "Double Shift · Tab switches"), th.TextDisabled, core.AlignRight)
+	hintTabs := i18n.Tr("editor.search.hint_tabs", "Double Shift · Tab switches")
+	if x+ui.TextSize(hintTabs).X <= tabs.X+tabs.W {
+		ui.TextIn(tabs, hintTabs, th.TextDisabled, core.AlignRight)
+	}
 	widgets.TextFieldRect(ui, qid, ui.Cursor().Next(0), &o.query, true)
 	cur := ui.Cursor()
 	rowH := th.RowHeight + 2
@@ -345,7 +376,11 @@ func (o *Overlay) Draw(ui *core.Context) {
 	}
 	foot := mathx.Rect{X: r.X + th.Padding, Y: r.Y + r.H - th.RowHeight - th.Padding/2, W: r.W - 2*th.Padding, H: th.RowHeight}
 	ui.TextIn(foot, i18n.Tr("editor.search.hits_result_s", "{hits} result(s)", i18n.Str("hits", strconv.Itoa(len(o.hits)))), th.TextDim, core.AlignLeft)
-	ui.TextIn(foot, i18n.Tr("editor.search.hint", "Enter open · Ctrl+D favorite · Esc close"), th.TextDim, core.AlignRight)
+	hint := i18n.Tr("editor.search.hint", "Enter open · Ctrl+D favorite · Esc close")
+	if strings.HasPrefix(strings.TrimSpace(o.query), "?") || (o.sel >= 0 && o.sel < len(o.hits) && o.items[o.hits[o.sel]].Kind == "guide") {
+		hint = i18n.Tr("editor.search.guide_hint", "F1 open guide · Esc close")
+	}
+	ui.TextIn(foot, hint, th.TextDim, core.AlignRight)
 	ui.EndModal()
 	if run >= 0 && run < len(o.hits) {
 		it := o.items[o.hits[run]]
@@ -380,7 +415,11 @@ func (o *Overlay) drawItem(ui *core.Context, i int, rr mathx.Rect) bool {
 	}
 	tx := rr.X + 26
 	ty := ui.TextY(rr)
-	kw := ui.TextSize(it.Kind).X + 12
+	kind := it.Kind
+	if kind == "guide" {
+		kind = i18n.Tr("editor.search.guide", "Guide")
+	}
+	kw := ui.TextSize(kind).X + 12
 	starred := it.Kind != "favorite" && it.HasFav && o.d.Favorites != nil && o.d.Favorites.Has(it.Fav)
 	if starred {
 		kw += 20
@@ -391,15 +430,16 @@ func (o *Overlay) drawItem(ui *core.Context, i int, rr mathx.Rect) bool {
 		if p >= len(it.Label) {
 			continue
 		}
+		_, size := utf8.DecodeRuneInString(it.Label[p:])
 		px := tx + ui.TextSize(it.Label[:p]).X
-		ui.Rect(mathx.Rect{X: px, Y: ty + ui.LineHeight() - 1, W: ui.TextSize(it.Label[p : p+1]).X, H: 2}, th.Accent)
+		ui.Rect(mathx.Rect{X: px, Y: ty + ui.LineHeight() - 1, W: ui.TextSize(it.Label[p : p+size]).X, H: 2}, th.Accent)
 	}
 	ui.Text(it.Detail, mathx.Vec2{X: tx + ui.TextSize(it.Label).X + 12, Y: ty}, th.TextDim)
 	ui.PopClip()
 	if starred {
 		widgets.IconAt(ui, mathx.Rect{X: rr.X + rr.W - kw + 2, Y: rr.Y + (rr.H-16)/2, W: 16, H: 16}, "ui.star", th.Accent)
 	}
-	ui.TextIn(rr, it.Kind, th.TextDisabled, core.AlignRight)
+	ui.TextIn(rr, kind, th.TextDisabled, core.AlignRight)
 	return pressed
 }
 

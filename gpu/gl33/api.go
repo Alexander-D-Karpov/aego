@@ -96,8 +96,8 @@ func (realAPI) BindElementBuffer(id uint32) {
 
 func (realAPI) AttribPointer(a glstate.Attrib) {
 	if a.Integer {
-		gl.VertexAttribIPointer(a.Location, a.Size, a.Type, a.Stride, offsetPtr(a.Offset))
+		gl.VertexAttribIPointerWithOffset(a.Location, a.Size, a.Type, a.Stride, uintptr(a.Offset))
 		return
 	}
-	gl.VertexAttribPointer(a.Location, a.Size, a.Type, a.Normalized, a.Stride, offsetPtr(a.Offset))
+	gl.VertexAttribPointerWithOffset(a.Location, a.Size, a.Type, a.Normalized, a.Stride, uintptr(a.Offset))
 }

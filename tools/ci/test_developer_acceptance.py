@@ -1,0 +1,180 @@
+"""Negative controls for the result reader. No engine verdicts are produced here."""
+
+from copy import deepcopy
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import developer_acceptance as a
+
+
+class TestPlan(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.obs = self.root / "observation.json"
+        self.planned = dict(case="S16-J04", variant="web/firefox/webgl2/cold/206-wrong-range",
+                            fixture="last-signal", sourceTree="tree", sourceCommit="commit", planVersion=1,
+                            testRevision="rev", status="NOT_RUN", reason="planned", attempts=[])
+        self.row = dict(self.planned, status="PASS", reason="")
+        self.attempt = dict(command="run fixture", environment="linux", candidateId="dev",
+                            buildId="dev-firefox", durationMs=35, observed="rejected bad range",
+                            started="2026-01-01T14:00:00+00:00", status="PASS")
+        self.row["attempts"] = [self.attempt]
+        self.proof = dict(self.planned, **self.attempt, browser="firefox", backend="webgl2",
+                          checks=dict(rejected=True, unchanged=True))
+        self.write()
+
+    def write(self):
+        self.obs.write_text(json.dumps(self.proof), encoding="utf8")
+        self.attempt["evidence"] = [dict(kind="observation", path=self.obs.name, sha256=a.sha(self.obs))]
+
+    def check(self, *results):
+        return a.reconcile([self.planned], results, self.root)
+
+    def test_valid_and_missing(self):
+        self.assertEqual(self.check(self.row)["statuses"], {"PASS": 1})
+        self.assertEqual(self.check(self.planned)["statuses"], {"NOT_RUN": 1})
+        for rows in ([], [self.row, self.row], [dict(self.row, attempts=[])],
+                     [dict(self.row, sourceTree="changed")], [dict(self.row, variant="missing")]):
+            with self.assertRaises(ValueError):
+                self.check(*rows)
+        self.obs.write_text("changed")
+        with self.assertRaisesRegex(ValueError, "changed evidence"):
+            self.check(self.row)
+
+    def test_resume_verifies_evidence_and_keeps_attempts(self):
+        from developer_capture import save_batch, resume_batches
+        planned = {(self.row["case"], self.row["variant"]): self.planned}
+        save_batch(self.root, [(self.row, "test", "expected")])
+        restored = resume_batches(self.root, planned)
+        self.assertEqual(next(iter(restored.values())), self.row)
+        self.obs.write_text("changed")
+        with self.assertRaisesRegex(ValueError, "changed evidence"):
+            resume_batches(self.root, planned)
+
+    def test_resume_rejects_divergent_history(self):
+        from developer_capture import save_batch, resume_batches
+        planned = {(self.row["case"], self.row["variant"]): self.planned}
+        save_batch(self.root, [(self.row, "test", "expected")])
+        self.row["attempts"][0]["command"] = "another test"
+        save_batch(self.root, [(self.row, "test", "expected")])
+        with self.assertRaisesRegex(ValueError, "conflicting batch"):
+            resume_batches(self.root, planned)
+
+    def test_partial_recovery_skips_checked_groups(self):
+        from developer_capture import save_batch, resume_batches
+        from unittest.mock import patch
+        import developer_capture as capture
+        blocked = dict(self.planned, variant="other")
+        planned = {(r["case"], r["variant"]): r for r in (self.planned, blocked)}
+        save_batch(self.root, [(self.row, "ok", "expected")])
+        (self.root / "temp").write_text("incomplete")
+        recovered = resume_batches(self.root, planned)
+        self.assertEqual(recovered[blocked["case"], "other"], blocked)
+        recorded = [("S16-J04", self.row["variant"], "native", "example", "ok", "expected")]
+        with (
+            patch.object(capture, "fixtures", return_value=recorded),
+            patch.object(capture.subprocess, "run") as launch,
+            patch.object(capture.subprocess, "check_output", return_value="go test"),
+        ):
+            capture.capture(self.root, recovered)
+            launch.assert_not_called()
+
+    def test_invalid_observation(self):
+        original = deepcopy(self.proof)
+        for key, invalid in (("browser", "chromium"), ("backend", "canvas2d"), ("sourceTree", "old"),
+                             ("checks", {}), ("checks", {"unchanged": False})):
+            self.proof = dict(original, **{key: invalid})
+            self.write()
+            with self.assertRaises(ValueError):
+                self.check(self.row)
+
+    def test_repeat(self):
+        self.row["attempts"].append(deepcopy(self.attempt))
+        with self.assertRaisesRegex(ValueError, "retry"):
+            self.check(self.row)
+
+    def test_dimensions(self):
+        keys = [(r["case"], r["variant"]) for r in a.plan({}, {("game.Component","run"): {"demo":"test"}})]
+        self.assertEqual(len(set(keys)), len(keys))
+        self.assertEqual(sorted(set(k[0] for k in keys)), a.IDS)
+        for target in a.WEB:
+            self.assertIn(("S16-J04", target+"/multiple/cold/range/206-wrong-range"), keys)
+            for language in a.LANG:
+                self.assertIn(("S16-L05", target+"/"+language+"/browser/game.Component/run"), keys)
+        for package in a.PACKAGES:
+            self.assertIn(("S16-L07", package+"/clean-profile/first"), keys)
+
+
+class TestCapture(unittest.TestCase):
+    def test_logs(self):
+        from developer_capture import passed
+        name = "TestCase/ru/driver"
+        good = f"=== RUN   {name}\n    --- PASS: {name} (0.01s)\nPASS\n"
+        self.assertTrue(passed(good, name))
+        for bad in (good.replace("PASS:", "SKIP:"), good.replace("RUN", "PAUSE"),
+                    good.replace("driver", "driver_more"), good + "FAIL\n", good + good):
+            self.assertFalse(passed(bad, name))
+
+    def test_workspace_matrix(self):
+        modes = a.dimensions("L04", "debug")
+        self.assertEqual(modes, (("ru", "en"), ("dark", "light", "contrast"),
+                                 ("100pct", "150pct", "200pct"), ("keyboard", "mouse")))
+
+    def test_guide_observation(self):
+        from developer_capture import guide_observed, guide_cases
+        _, _, _, _, _, message = next(guide_cases())
+        line = f"    guides_gl_test.go:95: {message}\n"
+        self.assertTrue(guide_observed(line, message))
+        self.assertFalse(guide_observed(line * 2, message))
+        self.assertFalse(guide_observed(line.replace("keyboard", "mouse"), message))
+        self.assertFalse(guide_observed("PASS", message))
+
+    def test_editor_batches_cover_every_case_once(self):
+        from developer_capture import fixtures, test_batches
+        import re
+        items = [(variant, test, result) for _, variant, mode, package, test, result
+                 in fixtures(native_gl=True) if mode == "native" and package == "app/edit"]
+        seen = []
+        groups = set()
+        for name, pattern, members in test_batches("native-app-edit", items):
+            self.assertNotIn(name, groups)
+            groups.add(name)
+            expected = [item for item in items if all(re.fullmatch(part, value)
+                        for part, value in zip(pattern.split("/"), item[1].split("/")))]
+            self.assertCountEqual(members, expected)
+            seen.extend(members)
+        self.assertEqual(len(groups), 7)
+        self.assertCountEqual(seen, items)
+
+    def test_timeout_preserves_log_and_next_batch_can_run(self):
+        import os
+        import sys
+        from developer_capture import run_tests
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        log = root / "slow.log"
+        self.assertEqual(124, run_tests([sys.executable, "-c", "import time; time.sleep(5)"],
+                                        root, os.environ, log, timeout=0.1))
+        self.assertIn("timed out", log.read_text())
+        self.assertEqual(0, run_tests([sys.executable, "-c", "print('done')"],
+                                      root, os.environ, root / "ok.log"))
+
+    def test_unique_variants(self):
+        from developer_capture import fixtures, local_target
+        target = local_target()
+        keys = [(case, variant) for case, variant, *_ in fixtures(native_gl=True)]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(set(keys), {
+            (r["case"], r["variant"]) for r in a.plan({}, {})
+            if r["case"].startswith(("S16-B", "S16-C")) or "S16-D01" <= r["case"] <= "S16-D08"
+            or r["case"] in ("S16-E01", "S16-E02", "S16-E04", "S16-E05", "S16-E06", "S16-E07", "S16-E08", "S16-E09", "S16-E10", "S16-F01", "S16-F02", "S16-F03", "S16-F04", "S16-F05", "S16-F09", "S16-G01", "S16-G02", "S16-G03", "S16-G04", "S16-G05", "S16-G06", "S16-G07", "S16-G08", "S16-G09", "S16-G10", "S16-H01", "S16-H02", "S16-H03", "S16-H04", "S16-H05", "S16-H06", "S16-H07", "S16-H08", "S16-H09", "S16-H10", "S16-L04")
+            or r["case"] == "S16-F06"
+            or (r["case"] == "S16-F07" and r["variant"] in ("native/hidden", "native/headless"))
+            or (r["case"] == "S16-F08" and r["variant"] in ("native/hidden/range", "native/hidden/after", "native/hidden/failure"))
+            or (r["case"] == "S16-D10" and target and r["variant"].startswith(target + "/"))
+        })

@@ -24,7 +24,8 @@ func NewTable() *Importer {
 	return &Importer{kind: asset.ArtTable, id: "table", ext: ".aetable", head: "table"}
 }
 
-func (i *Importer) ID() string { return i.id }
+func (i *Importer) ID() string             { return i.id }
+func (*Importer) SourceDependencies() bool { return true }
 func (i *Importer) Version() int {
 	if i.kind == asset.ArtData {
 		return 2

@@ -136,3 +136,28 @@ func installScript(m *bind.Module, mod *Module) {
 		return v != nil && v.Opened()
 	}, bind.Doc("ViewOpen reports whether the settings screen is shown."), bind.Example("if settings.ViewOpen() {"))
 }
+
+func acceptsSetting(fn string, d *es.Desc) bool {
+	switch fn {
+	case "Reset", "SetInt", "SetFloat", "SetBool", "SetString":
+		if !d.Flags.Has(es.User) {
+			return false
+		}
+	}
+	kind := d.Kind
+	switch fn {
+	case "Reset", "ClearOverride":
+		return true
+	case "GetString":
+		return kind == schema.KindString || kind == schema.KindEnum
+	case "SetString", "OverrideString":
+		return kind == schema.KindString
+	case "GetInt", "SetInt", "OverrideInt":
+		return kind == schema.KindInt64 || kind == schema.KindEnum
+	case "GetBool", "SetBool", "OverrideBool":
+		return kind == schema.KindBool
+	case "GetFloat", "SetFloat", "OverrideFloat":
+		return kind == schema.KindFloat64
+	}
+	return false
+}

@@ -383,6 +383,15 @@ func looks() map[string]Look {
 		"ctrl.entry": {"anim.graph", func(a Args) string {
 			return i18n.Tr("editor.agent.step.entry", "Start in state {name}", i18n.Str("name", a.Str("name")))
 		}, changes},
+		"crash.list": {"log.error", func(Args) string { return i18n.Tr("editor.agent.step.crash_list", "List crash summaries") }, func(*Output) string { return "" }},
+		"crash.preview": {"log.error", func(Args) string {
+			return i18n.Tr("editor.agent.step.crash_preview", "Preview an anonymous crash summary")
+		}, func(*Output) string { return "" }},
+		"script.points": {"file.script", func(a Args) string {
+			return i18n.Tr("editor.agent.step.points", "Find executable lines in {file}", i18n.Str("file", file(a)))
+		}, func(*Output) string { return "" }},
+		"script.stack": {"file.script", func(Args) string { return i18n.Tr("editor.agent.step.stack", "Read the paused call stack") }, func(*Output) string { return "" }},
+		"script.watch": {"file.script", func(Args) string { return i18n.Tr("editor.agent.step.watch", "Inspect the selected script frame") }, func(*Output) string { return "" }},
 		"script.read": {"file.script", func(a Args) string {
 			return i18n.Tr("editor.agent.step.read_script", "Read script {file}", i18n.Str("file", file(a)))
 		}, func(o *Output) string {

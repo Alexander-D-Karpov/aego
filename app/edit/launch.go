@@ -208,6 +208,7 @@ func OpenLauncher(cfg Config) (*LaunchSession, error) {
 	platform.Boot("launcher", "open")
 	ls.UI = launcher.New(launcher.Options{
 		Templates:  launcherTemplates(),
+		Upgrade:    upgradeProject,
 		Examples:   examples,
 		Workspaces: launcherWorkspaces(),
 		ExamplePreview: func(name string) ([]byte, error) {
@@ -253,6 +254,13 @@ func OpenLauncher(cfg Config) (*LaunchSession, error) {
 		ls.UI.SetTab(launcher.TabNew)
 	case TabRecent:
 		ls.UI.SetTab(launcher.TabRecent)
+	}
+	if cfg.reviewRoot != "" {
+		if err := ls.UI.Open(cfg.reviewRoot); err != nil {
+			ls.UI.Close()
+			e.Close()
+			return nil, err
+		}
 	}
 	if cfg.ExampleLink != "" {
 		if err := ls.UI.RequestExampleLink(cfg.ExampleLink); err != nil {
@@ -393,7 +401,7 @@ func (d *launchDriver) setTheme(m theme.Mode) {
 }
 
 func (d *launchDriver) applyLanguage() {
-	widgets.Tr = i18n.Lookup
+	widgets.SetTranslator(i18n.Lookup)
 	var locales func() []string
 	if l, ok := d.eng.Window().(platform.Localer); ok && !d.eng.Config().Headless {
 		locales = l.PreferredLocales

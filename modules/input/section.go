@@ -12,7 +12,7 @@ const (
 )
 
 func Section() module.SectionDesc[Config] {
-	return module.SectionDesc[Config]{
+	return module.SectionDesc[Config]{SettingsGroup: "group/input",
 		ID:       ID,
 		Title:    "Input",
 		Order:    200,
@@ -233,20 +233,35 @@ func Migrate(n *aetext.Node, from, to int) error {
 	if from >= 2 {
 		return nil
 	}
+	if from != 1 || to != Version || n.Label != "" || len(n.Fields) > 0 || len(n.Attrs) > 1 || len(n.Attrs) == 1 && n.Attrs[0].Name != module.VersionAttr {
+		return bad("unrecognized legacy input data")
+	}
 	var acts []*aetext.Node
 	var names []aetext.Value
 	for _, b := range n.Blocks {
 		if b.Head != "axes" {
 			return bad("unknown block " + b.Head + " in a version 1 input section")
 		}
+		if b.Label != "" || len(b.Attrs)+len(b.Fields) > 0 {
+			return bad("unrecognized legacy axes data")
+		}
 		for _, ax := range b.Blocks {
+			if ax.Label != "" || len(ax.Blocks)+len(ax.Attrs) > 0 {
+				return bad("unrecognized legacy axis " + ax.Head)
+			}
 			var binds []aetext.Value
 			for _, pr := range [2][2]string{{"negative", "positive"}, {"altNegative", "altPositive"}} {
 				neg, ok1 := ax.Field(pr[0])
 				pos, ok2 := ax.Field(pr[1])
+				if ok1 != ok2 {
+					return bad("incomplete binding in legacy axis " + ax.Head)
+				}
 				if ok1 && ok2 {
 					binds = append(binds, aetext.String("Key."+nameOf(neg)+"/Key."+nameOf(pos)))
 				}
+			}
+			if len(ax.Fields) != 2*len(binds) {
+				return bad("unknown or repeated key in legacy axis " + ax.Head)
 			}
 			acts = append(acts, &aetext.Node{Head: "action", Fields: []aetext.Field{
 				field("name", aetext.Ident(ax.Head)),

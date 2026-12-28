@@ -16,13 +16,14 @@ type move struct {
 }
 
 type Swap struct {
-	r      *Runtime
-	reg    *schema.Registry
-	types  []*scriptType
-	byName map[string]*scriptType
-	descs  []*schema.TypeDescriptor
-	moves  []move
-	loaded bool
+	r       *Runtime
+	reg     *schema.Registry
+	types   []*scriptType
+	byName  map[string]*scriptType
+	descs   []*schema.TypeDescriptor
+	moves   []move
+	loaded  bool
+	modules []*vm.Module
 }
 
 func (r *Runtime) Machine() *vm.Machine {
@@ -63,6 +64,7 @@ func (s *Swap) LoadModules(mods []*bytecode.Module) error {
 		s.descs = descs
 	}
 	s.types, s.byName = buildTypes(r.m, loaded, mods, r.evIndex)
+	s.modules = loaded
 	s.loaded = true
 	return nil
 }
@@ -147,6 +149,7 @@ func (s *Swap) Commit(id uint64, changed func(name string) bool) ([]vm.InstanceI
 		}
 	}
 	r.types, r.byName = s.types, s.byName
+	r.loaded = s.modules
 	r.relisten()
 	r.update = r.reschedule(r.update, updateIn(bytecode.PauseNormal), true)
 	r.always = r.reschedule(r.always, updateIn(bytecode.PauseAlways), true)
@@ -161,6 +164,7 @@ func (s *Swap) Commit(id uint64, changed func(name string) bool) ([]vm.InstanceI
 }
 
 func (s *Swap) Abort() {
+	s.modules = nil
 	s.types, s.byName, s.descs, s.moves, s.loaded = nil, nil, nil, nil, false
 }
 

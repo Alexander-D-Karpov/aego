@@ -5,7 +5,9 @@ import (
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"slices"
 	"strings"
+	"time"
 
 	"go.akarpov.ru/aego/app/assembly"
 	"go.akarpov.ru/aego/app/assembly/builtin"
@@ -17,6 +19,7 @@ import (
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/rng"
+	"go.akarpov.ru/aego/core/stats"
 	"go.akarpov.ru/aego/core/trace"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/base"
@@ -48,6 +51,7 @@ const (
 )
 
 type Config struct {
+	Diagnostics       *stats.Diagnostics
 	Data              string
 	Profile           string
 	Window            string
@@ -65,6 +69,7 @@ type Config struct {
 	Frames            int
 	FrameTime         float64
 	Debug             bool
+	scriptStep        bool
 	Seed              uint64
 	NoProfile         bool
 	Logger            *log.Logger
@@ -116,17 +121,22 @@ func (driver) FixedUpdate(float64)       {}
 func (d driver) Update(float64) {
 	d.p.sampler.frame(d.p.Engine.MainWorld())
 	d.p.markWindow()
+	if m := d.p.cfg.Diagnostics; m != nil && d.p.Engine.FrameNumber() > 1 {
+		f := d.p.Engine.Stats()
+		m.Duration(stats.FrameWork, time.Duration((f.UpdateTime+f.RenderTime)*float64(time.Second)))
+	}
 }
 func (driver) Render(float64) {}
 func (driver) Shutdown()      {}
 
 // Mount opens a game data directory. Unmount bundle.Scheme when its player or inspection session closes to release the native archive descriptor.
-func Mount(dir string) (*bundle.Data, *vfs.VFS, error) {
+func Mount(dir string) (*bundle.Data, *vfs.VFS, error) { return mount(dir, nil) }
+func mount(dir string, m *stats.Diagnostics) (*bundle.Data, *vfs.VFS, error) {
 	f, err := osfs.Dir{Root: dir}.Open(bundle.ManifestFile)
 	if err != nil {
 		return nil, nil, errs.Wrap(err, errs.AssetNotMounted, "the game data has no manifest").With(log.F("dir", dir))
 	}
-	raw, err := io.ReadAll(f)
+	raw, err := io.ReadAll(io.LimitReader(f, bundle.MaxManifestBytes+1))
 	f.Close()
 	if err != nil {
 		return nil, nil, errs.Wrap(err, errs.VFSIO, "cannot read the game manifest").With(log.F("dir", dir))
@@ -135,8 +145,8 @@ func Mount(dir string) (*bundle.Data, *vfs.VFS, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	if d.Archive != "" {
-		return mountArchiveFile(d, dir)
+	if d.Archive != "" || len(d.Packages) > 0 {
+		return mountArchiveFile(d, dir, m)
 	}
 	files := map[string]int64{}
 	prefix := bundle.Scheme + "://"
@@ -155,11 +165,14 @@ func Mount(dir string) (*bundle.Data, *vfs.VFS, error) {
 }
 
 func Open(cfg Config, mods ...module.Module) (*Player, error) {
+	start := time.Now()
+	cfg.Diagnostics.Count(stats.Launch)
 	p := &Player{cfg: cfg, Runner: frame.New(), ring: crash.NewRing(500)}
 	if err := p.build(mods); err != nil {
 		p.Close()
 		return nil, err
 	}
+	cfg.Diagnostics.Duration(stats.Load, time.Since(start))
 	return p, nil
 }
 
@@ -172,6 +185,9 @@ func (p *Player) build(mods []module.Module) error {
 	p.cfg.Bundle = nil
 	p.closers = append(p.closers, func() { files.Unmount(bundle.Scheme) })
 	p.Data = data
+	if data.Profile == bundle.Debug {
+		p.cfg.Debug = true
+	}
 	g := &data.Game
 	if !p.cfg.NoProfile {
 		p.profileDir, p.profileErr = platform.ProfileDir(g.Module, p.cfg.Profile)
@@ -230,7 +246,7 @@ func (p *Player) build(mods []module.Module) error {
 		p.Engine.SetPhaseAllocs(true)
 		p.Engine.SetLockstep(true)
 	}
-	p.Engine.Jobs().SetPanicHandler(func(rec any, stack []byte) { p.crash("panic", "worker", rec, stack, "") })
+	p.monitorWorkers()
 	p.Renderer = rmod.Renderer()
 	p.sampler.render = rmod.Stats
 	p.Loader = loader.New(p.Engine.GPU(), p.Renderer.Textures(), p.Log)
@@ -251,6 +267,9 @@ func (p *Player) build(mods []module.Module) error {
 	p.Engine.SetService(settings.ServiceID, p.Settings)
 	p.Engine.OnClose(p.Modules.Shutdown)
 	if err = p.Modules.Init(&module.InitContext{Engine: p.Engine, Assets: p.Loader, Log: p.Log, Sections: p.Sections, Problems: p.Problems, Settings: p.Settings}); err != nil {
+		return err
+	}
+	if err = p.Settings.ValidateDependencies(); err != nil {
 		return err
 	}
 	p.Settings.Freeze()
@@ -343,12 +362,15 @@ func (p *Player) applyWindow() {
 func (p *Player) start() error {
 	p.Engine.SetView(frame.ServiceID, p.Runner)
 	p.Scripts = scriptruntime.New(scriptruntime.Options{Bindings: p.Bindings, Schema: p.Types.Schema(), Log: p.Log, OnFault: p.fault, OnPanic: p.scriptPanic})
-	mods, err := Scripts(p.Loader)
+	mods, err := loadScripts(p.Loader, p.Data.Profile, p.cfg.scriptStep)
 	if err != nil {
 		return err
 	}
 	if err := p.Scripts.Link(mods); err != nil {
 		return err
+	}
+	if p.cfg.scriptStep {
+		attachSteps(p)
 	}
 	p.Engine.SetService(scriptruntime.ServiceID, p.Scripts)
 	p.Engine.SetView(persistence.HostID, p)
@@ -483,8 +505,18 @@ func (p *Player) LoadScene(id ids.AssetID) error {
 	if id.IsZero() {
 		return errs.New(errs.AssetNotFound, "the save names no scene")
 	}
-	if _, ok := p.Loader.Scene(id); !ok {
-		return errs.New(errs.AssetNotFound, "the saved scene is not in this build", log.F("asset", id.String()))
+	if _, ok := p.Loader.RetryScene(id); !ok {
+		if entry, ok := p.Data.Index.Lookup(id); ok && !entry.Missing {
+			if a, ok := entry.Artifact(asset.ArtScene); ok {
+				name := strings.TrimPrefix(a.Path, bundle.Scheme+"://")
+				for _, pkg := range p.Data.Packages {
+					if slices.Contains(pkg.Paths, name) {
+						return errs.New(errs.AssetNotMounted, "saved scene unavailable, install or repair the matching package and retry", log.F("package", pkg.ID), log.F("archive", pkg.Archive), log.F("generation", p.Data.Generation), log.F("asset", id.String()))
+					}
+				}
+			}
+		}
+		return errs.New(errs.AssetNotFound, "the saved scene is not in this build, restore a compatible game version and retry", log.F("asset", id.String()))
 	}
 	prev := p.sceneID
 	p.sceneID = id

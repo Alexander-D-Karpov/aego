@@ -51,12 +51,13 @@ type Panel interface {
 }
 
 type Desc struct {
-	Panel  Panel
-	Slot   Slot
-	Near   string
-	Order  int
-	Hidden bool
-	Icon   string
+	SettingsGroup string
+	Panel         Panel
+	Slot          Slot
+	Near          string
+	Order         int
+	Hidden        bool
+	Icon          string
 }
 
 type Scoped interface {
@@ -192,6 +193,56 @@ func (w *Workspace) ReplacePanel(id string, panel Panel) error {
 	return nil
 }
 
+// RekeyPanel updates the workspace after an open document changes its path.
+func (w *Workspace) RekeyPanel(old string) error {
+	d, ok := w.descs[old]
+	if !ok {
+		return errs.New(errs.EditorPanel, "panel is not registered", log.F("panel", old))
+	}
+	next := d.Panel.ID()
+	if next == old {
+		return nil
+	}
+	if next == "" || w.Has(next) || w.Tree.Has(next) {
+		return errs.New(errs.EditorPanel, "invalid or duplicate panel id", log.F("panel", next))
+	}
+	w.Tree.RenamePanel(old, next)
+	for _, saved := range w.layouts {
+		if saved.tree == nil {
+			continue
+		}
+		if tree, err := dock.Load(saved.tree); err == nil && tree.Has(old) {
+			tree.Undock(next)
+			tree.RenamePanel(old, next)
+			saved.tree = tree.Save()
+		}
+	}
+	delete(w.descs, old)
+	w.descs[next] = d
+	for i, id := range w.order {
+		if id == old {
+			w.order[i] = next
+		}
+		if near := w.descs[id]; near.Near == old {
+			near.Near = next
+			w.descs[id] = near
+		}
+	}
+	if w.focused == old {
+		w.focused = next
+	}
+	if w.hovered == old {
+		w.hovered = next
+	}
+	if msg, ok := w.failed[old]; ok {
+		delete(w.failed, old)
+		w.failed[next] = msg
+	}
+	delete(w.zones, old)
+	w.pending = true
+	return nil
+}
+
 func (w *Workspace) Unregister(id string) {
 	if _, ok := w.descs[id]; !ok {
 		return
@@ -209,6 +260,17 @@ func (w *Workspace) Unregister(id string) {
 func (w *Workspace) Panel(id string) (Panel, bool) {
 	d, ok := w.descs[id]
 	return d.Panel, ok
+}
+
+func (w *Workspace) SettingsTools(group string) []Panel {
+	var out []Panel
+	for _, id := range w.order {
+		d := w.descs[id]
+		if d.SettingsGroup == group && !d.Hidden {
+			out = append(out, d.Panel)
+		}
+	}
+	return out
 }
 
 func (w *Workspace) Panels() []Panel {

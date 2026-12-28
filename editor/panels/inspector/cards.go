@@ -197,6 +197,13 @@ func (p *Panel) fieldMenu(d *document.SceneDocument) {
 	if !ok {
 		return
 	}
+	if fd.Kind == schema.KindAssetRef && p.d.FindAssetUses != nil {
+		value, mixed, err := d.Props.Common(p.nodes, td.ID, fd.ID)
+		available := err == nil && !mixed && !value.Asset.IsZero()
+		if widgets.MenuItemIcon(ui, i18n.Tr("editor.inspector.find_references", "Find References"), "", "panel.references", available, false) {
+			p.d.FindAssetUses(value.Asset)
+		}
+	}
 	if td.Kind == schema.TypeScript && p.code() != nil {
 		if widgets.MenuItemIcon(ui, i18n.Tr("editor.inspector.go_to_declaration", "Go to Declaration"), "Ctrl+Click", "code.implementation", true, false) {
 			p.gotoScript(td.FullName, fd.Name)

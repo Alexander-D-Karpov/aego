@@ -199,6 +199,9 @@ func (e *Engine) simulate(ctx *Context, mask SystemScope, plan clock.Plan) {
 		for p := PhaseFixedBegin; p <= PhaseFixedEnd; p++ {
 			e.exec(ctx, p, mask, false)
 		}
+		if w.AfterFixed != nil {
+			w.AfterFixed()
+		}
 		if w.Break != nil && w.Break() {
 			t.SetPaused(true)
 			paused = true
@@ -229,12 +232,13 @@ func (e *Engine) TickWorld(w *World, scope SystemScope, real float64) clock.Plan
 		return clock.Plan{}
 	}
 	saved := e.wctx
+	w.executing++
+	defer func() { w.executing--; e.wctx = saved }()
 	plan := e.begin(&e.wctx, w, real)
 	e.mark(w, plan.Steps)
 	e.exec(&e.wctx, PhaseFrameBegin, scope, plan.Paused)
 	e.exec(&e.wctx, PhaseInput, scope, plan.Paused)
 	e.simulate(&e.wctx, scope, plan)
-	e.wctx = saved
 	return plan
 }
 
@@ -243,13 +247,21 @@ func (e *Engine) RunPhase(w *World, p Phase, scope SystemScope, dt, alpha float6
 		return
 	}
 	saved := e.wctx
+	if w != nil {
+		w.executing++
+	}
+	defer func() {
+		if w != nil {
+			w.executing--
+		}
+		e.wctx = saved
+	}()
 	e.wctx = Context{Engine: e, World: w, Dt: dt, Alpha: alpha, Frame: e.frameNo, Random: e.random(w)}
 	if t := w.Time; t != nil {
 		e.wctx.Time, e.wctx.Frame, e.wctx.Tick = t, t.Frame(), t.Tick()
 		e.wctx.Unscaled = t.Span(clock.Real).Delta
 	}
 	e.exec(&e.wctx, p, scope, false)
-	e.wctx = saved
 }
 
 func (e *Engine) RunFixed(w *World, scope SystemScope, dt float64) {
@@ -265,6 +277,9 @@ func (e *Engine) RunVariable(w *World, scope SystemScope, dt, alpha float64) {
 }
 
 func (e *Engine) frame() {
+	main := e.main
+	main.executing++
+	defer func() { main.executing-- }()
 	e.lastAllocs, e.allocs = e.allocs, [phaseCount]uint64{}
 	var o0, b0 uint64
 	if e.probe {

@@ -52,11 +52,57 @@ func setLanguage() {
 }
 
 func dispatch(args []string) int {
+	if len(args) >= 2 && args[0] == "project" && args[1] == "upgrade" {
+		return cmdUpgrade(args[2:])
+	}
 	if len(args) == 0 {
 		usage()
 		return 2
 	}
 	switch args[0] {
+	case "crash":
+		return cmdCrash(args[1:])
+	case "debug", "profile":
+		if args[0] == "profile" {
+			if len(args) < 2 || args[1] != "script" {
+				fmt.Fprintln(os.Stderr, "usage: aego profile script [dir] [--frames n] [--trace]")
+				return 2
+			}
+			args = append([]string{"profile"}, args[2:]...)
+		}
+		dir, rest := firstArg(args[1:])
+		p, err := openProject(dir)
+		if err != nil {
+			return fail(err)
+		}
+		if args[0] == "profile" {
+			rest = slices.Clone(rest)
+			for i := 0; i < len(rest); i++ {
+				key, value, inline := strings.Cut(rest[i], "=")
+				if key != "-compare" && key != "--compare" {
+					continue
+				}
+				if !inline {
+					i++
+					if i == len(rest) {
+						break
+					}
+					value = rest[i]
+				}
+				if value != "" {
+					full, err := filepath.Abs(value)
+					if err != nil {
+						return fail(err)
+					}
+					if inline {
+						rest[i] = key + "=" + full
+					} else {
+						rest[i] = full
+					}
+				}
+			}
+		}
+		return scriptTool(p, append([]string{args[0]}, rest...)...)
 	case "new":
 		return cmdNew(args[1:])
 	case "run":
@@ -65,6 +111,8 @@ func dispatch(args []string) int {
 		return cmdEdit(args[1:])
 	case "build":
 		return cmdBuild(args[1:])
+	case "content":
+		return cmdContent(args[1:])
 	case "pak":
 		if len(args) >= 2 && args[1] == "report" {
 			dir, extra := firstArg(args[2:])
@@ -134,14 +182,14 @@ func usage() {
   edit [dir|file] [--launcher recent|new]
                          open a project, or one of its scenes, in the editor; without a project opens the launcher
   build [dir]            build the native binary
-  export [dir] [--target host|linux|windows|darwin] [--release|--development] [--out dir] [--check] [--json]
+  export [dir] [--target host|linux|windows|darwin] [--debug|--release|--development] [--out dir] [--check] [--json]
                          build a distributable game that runs without Go and project sources
   bootstrap [dir]        regenerate .aego/generated for the native module without building
   import [dir] [--force] reimport all assets
   check [dir] [--manifest file] [--explain] [--ensure-meta]  parse every document, audit .meta files and type-check scripts
   icons [check|list] [dir] [--json] [--out file]  check icon use against the icon sources, or print the manifest
-  test [dir] [-run name] [-v] [--determinism [--frames n] [--every n] [--seed s] [--scene file]]
-                         run *_test.aes script tests headless, or run the game twice and compare state hashes
+  test [dir] [--reproduce report.zip] [--scenario id [--plan | --render [--movie first..last[+audio]] [--accept-golden digest]]] [-run name] [--file path] [--case pkg.Test] [--variant id] [-v] [--json] [--determinism [--frames n] [--every n] [--seed s] [--scene file] [--strict] [--json]]
+                         run scripts, UI tests or scenarios, inspect a JSON test with --file path --plan, or compare two game runs
   dump script <pkg|Type> [--func name]  disassemble a script package with source lines
   docs export|check|build|serve  documentation registry, site and playground
   mcp [--project dir] [--watch]   serve the project to an AI agent over MCP (stdio)
@@ -150,6 +198,11 @@ func usage() {
   scene|prefab|data|refs|asset|schema|project|ui|locale <verb> ...   edit project files without the editor, see aego scene help
   version                print the engine version and the commit it was built from
 `))
+	fmt.Fprintln(os.Stderr, i18n.Tr("cli.content.usage", "  content --help         inspect, compare and stage game content"))
+	fmt.Fprintln(os.Stderr, i18n.Tr("cli.crash.usage", "  crash --help           inspect and manage local crash reports"))
+	fmt.Fprintln(os.Stderr, i18n.Tr("cli.debug.usage", "  debug [dir]             local script debugger on stdin and stdout"))
+	fmt.Fprintln(os.Stderr, i18n.Tr("cli.profile.usage", "  profile script [dir]    record script and host calls"))
+	fmt.Fprintln(os.Stderr, i18n.Tr("cli.upgrade.usage", "  project upgrade --help  review, back up or migrate project settings"))
 	fmt.Fprintln(os.Stderr, i18n.Tr("cli.pak.usage", "  pak list|info|verify|extract <archive>  inspect game archives; pak report [dir] lists project dependencies"))
 	fmt.Fprintln(os.Stderr, i18n.Tr("cli.examples.usage", "  examples <clone|open|recent|reopen|check|link|inspect>  manage remote example copies"))
 	fmt.Fprintln(os.Stderr, i18n.Tr("cli.source_recovery.usage_line", "  source-recovery <status|restore>  inspect or explicitly recover interrupted source edits"))
@@ -441,7 +494,10 @@ func cmdImport(args []string) int {
 	}
 	fmt.Printf("scanned: %d new, %d missing\nimported: %d, failed: %d\n",
 		len(added), len(removed), len(batch.Imported), len(batch.Failed))
-	if len(batch.Failed) > 0 {
+	if len(batch.Retry) > 0 {
+		fmt.Fprintf(os.Stderr, "asset inputs changed during import (%d pending), run the import again\n", len(batch.Retry))
+	}
+	if len(batch.Failed)+len(batch.Retry) > 0 {
 		for id, e := range batch.Failed {
 			fmt.Fprintf(os.Stderr, "  %s: %v\n", id, e)
 		}

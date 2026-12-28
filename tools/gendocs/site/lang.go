@@ -105,6 +105,8 @@ var ruChrome = map[string]string{
 	"Needs %s on the same node.":            "Нужен %s на том же узле.",
 	"Add it with %s.":                       "Добавляется через %s.",
 	"Scripts on a node with this component receive these events from the %s module.": "Скрипты на узле с этим компонентом получают эти события от модуля «%s».",
+	"depends on %s":           "зависит от %s",
+	"portable preference":     "переносимая настройка",
 	"player setting":          "настройка игрока",
 	"project default":         "значение проекта",
 	"applies after a restart": "после перезапуска",
@@ -367,7 +369,7 @@ func sameIDs(page, en string) string {
 
 // note is a field note in the builder's language.
 func (b *builder) note(n string) string {
-	for _, p := range []string{"one of: ", "one of ", "category ", "mask over ", "gizmo: ", "step "} {
+	for _, p := range []string{"depends on ", "one of: ", "one of ", "category ", "mask over ", "gizmo: ", "step "} {
 		if rest, ok := strings.CutPrefix(n, p); ok {
 			return strings.Replace(b.tr(p+"%s"), "%s", rest, 1)
 		}

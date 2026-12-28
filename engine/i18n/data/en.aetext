@@ -1343,6 +1343,9 @@ messages version=1 lang=en {
   msg "api.aego/scene.Pool" {
     text="Makes n copies of a prefab ahead of time; their Ready runs now and Spawn takes them later."
   }
+  msg "api.aego/scene.PrefabOr" {
+    text="Looks up name relative to a project folder and returns a required fallback prefab when the optional name is absent. Use literal folder and fallback paths. Declare the folder in the build preset when trimming prefabs."
+  }
   msg "api.aego/scene.Spawn" {
     text="Places a copy of a prefab at a position under the scene root, taken from its pool when one is free."
   }
@@ -2342,6 +2345,12 @@ messages version=1 lang=en {
   msg "cli.agent.asset.svg" {
     text="draw a texture from SVG: path, rect, circle, ellipse, line, polyline, polygon, fill, stroke, opacity and transform; no filters, gradients or text. For tiles, UI and item icons. Answers with a preview image"
   }
+  msg "cli.agent.crash.list" {
+    text="list anonymous crash summaries for this project"
+  }
+  msg "cli.agent.crash.preview" {
+    text="preview the anonymous report and its local archive digest"
+  }
   msg "cli.agent.ctrl.add-param" {
     text="add a parameter"
   }
@@ -2540,8 +2549,17 @@ messages version=1 lang=en {
   msg "cli.agent.script.edit" {
     text="replace text in a script; old must match exactly once, so quote enough lines around the change"
   }
+  msg "cli.agent.script.points" {
+    text="list executable statements in a script, using the loaded generation in Code"
+  }
   msg "cli.agent.script.read" {
     text="text of a script, as the editor has it, with unsaved changes; from and to read a part of a long one"
+  }
+  msg "cli.agent.script.stack" {
+    text="read the current stopped script stack in the editor, including its session and stop IDs"
+  }
+  msg "cli.agent.script.watch" {
+    text="evaluate a read-only watch for a stopped frame in Code"
   }
   msg "cli.agent.script.write" {
     text="replace the whole text of a script; for a small change script.edit is safer"

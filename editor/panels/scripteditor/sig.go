@@ -88,19 +88,7 @@ func (p *Panel) drawSignature(ui *core.Context) {
 }
 
 func (p *Panel) quickDoc(ui *core.Context) {
-	c := p.doc.Code
-	h := hoverState{off: c.Cursor(), done: true}
-	if d, ok := p.diagAt(h.off); ok {
-		h.dg, h.hasDiag = d, true
-	}
-	if file, ok := p.file(); ok && p.snap != nil {
-		if old, ok := c.Unmap(p.snapRev, h.off); ok {
-			h.info, h.ok = p.host.lang.HoverIn(p.snap, file, uint32(old))
-			if h.ok {
-				h.builtin = p.builtinAt(file, old)
-			}
-		}
-	}
+	h := p.describeAt(p.doc.Code.Cursor())
 	if !h.ok && !h.hasDiag {
 		p.flash(ui.Time, i18n.Tr("editor.scripteditor.no_documentation_at_cursor", "No documentation at the cursor"))
 		return
@@ -109,6 +97,8 @@ func (p *Panel) quickDoc(ui *core.Context) {
 	p.hover = h
 	lines, _ := p.hoverLines(&ui.Theme)
 	p.hover = saved
+	key := h.source
+	p.noteSource = &key
 	p.note, p.noteAt = strings.Join(lines, "\n"), ui.Time+1e9
 }
 

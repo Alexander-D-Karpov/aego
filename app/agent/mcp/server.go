@@ -148,7 +148,7 @@ func Main(p *project.Project, args []string, stdin io.Reader, stdout, stderr io.
 
 func newServer(opt Options) *Server {
 	if opt.Source == nil && opt.Kit != nil {
-		opt.Source = kitSource{kit: opt.Kit}
+		opt.Source = &kitSource{kit: opt.Kit}
 	}
 	return &Server{opt: opt, subs: map[string]bool{}, known: map[string]bool{}}
 }

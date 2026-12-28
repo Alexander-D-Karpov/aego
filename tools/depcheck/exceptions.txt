@@ -31,6 +31,7 @@ engine/recorder -> "audio", semantic, the record kind audio is written by the au
 engine/recorder -> "gameplay", semantic, the record kind gameplay is written by the gameplay module (10d2)
 format/sequence -> "gameplay", semantic, .aesequence uses the .aeanim event mode to filter clip events (D419)
 modules/animation/anim -> "gameplay", semantic, the event mode gameplay in .aeanim marks events that fire in the simulation, not the gameplay module (11a1)
+project/build.go -> "debug", semantic, BuildDebug is the serialized build preset mode shared by the editor and CLI (D212)
 render/... -> "debug*", semantic, render/debug is the line backend that modules/debug drives; the debug pass, shader, depth pipeline and font names predate the module and are not module references (D231)
 engine/schema/... -> "display", semantic, the export attribute and struct tag key for a display name predate the display module (D238)
 asset/importers/preset -> "engine.Script", semantic, a preset file keeps a script attachment under the core script component name, which the importer reads without the scene layer (D282)

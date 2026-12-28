@@ -176,10 +176,11 @@ func (m *Machine) Invoke(f *Func, self []Value, args []Value, owner InstanceID) 
 	floor := len(m.frames)
 	m.frames = append(m.frames, frame{f: f, base: nb, ret: nb, self: self, owner: owner})
 	m.stats.Calls++
+
 	m.exec(floor)
 	fl := m.fault
 	if fl != nil {
-		m.fault = nil
+		m.fault, m.callbackFault = nil, fl
 		m.unwind(floor)
 	}
 	return fl

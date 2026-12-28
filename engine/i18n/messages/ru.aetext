@@ -1,5 +1,116 @@
 messages version=1 lang=ru {
+  msg "cli.crash.help" {
+    text="aego crash provider\naego crash verify-core <PID> <дамп> <программа> <символы>\naego crash list [--project каталог]\naego crash preview <ID> [--project каталог]\naego crash export <ID> <контрольная сумма> [--project каталог]\naego crash remove <ID> [подтверждение] [--project каталог]"
+  }
+  msg "cli.crash.usage" {
+    text="  crash --help           просмотр и удаление локальных отчётов о сбоях"
+  }
+  msg "editor.agent.step.crash_list" {
+    text="Показать сводки сбоев"
+  }
+  msg "editor.agent.step.crash_preview" {
+    text="Проверить обезличенный отчёт о сбое"
+  }
   msg "editor.art.blank_title" { text="Рисунок без названия" }
+  msg "editor.crashes.os_configured" {
+    text="Обнаружен локальный сборщик · {provider}"
+  }
+  msg "editor.crashes.os_unconfirmed" {
+    text="Системный сборщик не подтверждён"
+  }
+  msg "editor.crashes.recorded" {
+    text="Повтор"
+  }
+  msg "editor.crashes.stop" {
+    text="Остановите игру, чтобы открыть запись"
+  }
+  msg "editor.crashes.replay" {
+    text="Повторить до сохранённого кадра"
+  }
+  msg "editor.crashes.stale" {
+    text="Отчёт изменился. Откройте его заново перед повтором."
+  }
+  msg "editor.crashes.unavailable" {
+    text="Запись недоступна. {reason}"
+  }
+  msg "editor.crashes.attachment" {
+    text="Открыть {file} в редакторе кода"
+  }
+  msg "editor.crashes.cancel" {
+    text="Отмена"
+  }
+  msg "editor.crashes.changed" {
+    text="После сбоя скрипт изменился. Сверьте версию исходника перед переходом к строке."
+  }
+  msg "editor.crashes.copy" {
+    text="Скопировать путь к локальной папке"
+  }
+  msg "editor.crashes.details" {
+    text="Стек вызовов и просмотр перед экспортом"
+  }
+  msg "editor.crashes.counters" {
+    text="Метрики сеанса"
+  }
+  msg "editor.crashes.metrics_save" {
+    text="Сохранить JSON локально"
+  }
+  msg "editor.crashes.metrics_clear" {
+    text="Очистить счётчики и прекратить отправку"
+  }
+  msg "editor.crashes.metrics_disable" {
+    text="Остановить сбор и отправку"
+  }
+  msg "editor.crashes.metrics_enable" {
+    text="Включить локальный сбор"
+  }
+  msg "editor.crashes.metrics_local" {
+    text="Локально"
+  }
+  msg "editor.crashes.metrics_off" {
+    text="Выключено"
+  }
+  msg "editor.crashes.metrics_shared" {
+    text="Отправка включена"
+  }
+  msg "editor.crashes.metrics_revoke" {
+    text="Прекратить отправку"
+  }
+  msg "editor.crashes.metrics_privacy" {
+    text="Отправлять версии и новые счётчики получателю проекта каждую минуту до отключения или закрытия проекта?"
+  }
+  msg "editor.crashes.metrics_allow" {
+    text="Разрешить на этот сеанс"
+  }
+  msg "editor.crashes.metrics_share" {
+    text="Настроить отправку…"
+  }
+  msg "editor.crashes.metrics_failed" {
+    text="Не отправлено сводок: {count}"
+  }
+  msg "editor.crashes.filter" {
+    text="Поиск по времени, версии, коду, файлу или сообщению"
+  }
+  msg "editor.crashes.local" {
+    text="Архив содержит только показанный ниже JSON. Записи для повтора нет. При сохранении данные остаются на этом устройстве."
+  }
+  msg "editor.crashes.partial" {
+    text="Неполный отчёт"
+  }
+  msg "editor.crashes.preview" {
+    text="Посмотреть сводку для передачи"
+  }
+  msg "editor.crashes.remove" {
+    text="Удалить отчёт"
+  }
+  msg "editor.crashes.remove_note" {
+    text="Удалить этот отчёт и его вложения? Сохранённые ZIP-архивы останутся."
+  }
+  msg "editor.crashes.save" {
+    text="Сохранить ZIP на этом устройстве"
+  }
+  msg "editor.crashes.saved" {
+    text="Сводка сохранена в {path}"
+  }
   msg "editor.dialogue.align" {
     text="В ряд"
   }
@@ -113,6 +224,225 @@ messages version=1 lang=ru {
   }
   msg "editor.dialogue.wait_sequence" {
     text="Дождаться катсцены"
+  }
+  msg "editor.export.all_assets" {
+    text="Все ресурсы"
+  }
+  msg "editor.export.apply" {
+    text="Применить"
+  }
+  msg "editor.export.auto_arch" {
+    text="Архитектура этой машины"
+  }
+  msg "editor.export.bytes" {
+    text="Байты на диске (0 без ограничения)"
+  }
+  msg "editor.export.changed" {
+    text="Открытые файлы изменились. Проверьте их перед повторным экспортом."
+  }
+  msg "editor.export.clone" {
+    text="Создать копию"
+  }
+  msg "editor.export.compare" {
+    text="Сравнить с прошлой сборкой"
+  }
+  msg "editor.export.custom" {
+    text="Свои настройки"
+  }
+  msg "editor.export.edit_presets" {
+    text="Изменить пресеты сборки"
+  }
+  msg "editor.export.invalid_limit" {
+    text="Введите целое число байт от 0 до 4398046511104."
+  }
+  msg "editor.export.limit" {
+    text="Лимит размера"
+  }
+  msg "cli.export.flag.trim_prefabs" { text="исключить префабы без ссылок вне заданных папок" }
+  msg "cli.export.flag.prefab_folders" { text="папки динамически загружаемых префабов через запятую" }
+  msg "editor.export.prefab_folders" { text="Папки префабов" }
+  msg "editor.export.prefab_paths" { text="Папки проекта через запятую" }
+  msg "editor.export.bad_prefab_folders" { text="Введите до 32 относительных путей, например prefabs/rooms, prefabs/props." }
+  msg "editor.export.trim_prefabs" { text="Без лишних префабов" }
+  msg "editor.export.muted" {
+    text="Без звука при запуске"
+  }
+  msg "editor.export.no_presets" {
+    text="Сохраните настройки через меню."
+  }
+  msg "editor.export.preset" {
+    text="Пресет"
+  }
+  msg "editor.export.preset_name" {
+    text="Имя пресета"
+  }
+  msg "editor.export.recent" {
+    text="Последние успешные сборки"
+  }
+  msg "editor.export.redo" {
+    text="Повторить правку пресета"
+  }
+  msg "editor.export.remove" {
+    text="Удалить пресет"
+  }
+  msg "editor.export.reveal_error" {
+    text="Не удалось открыть папку. {error}"
+  }
+  msg "editor.export.run_error" {
+    text="Не удалось запустить игру. {error}"
+  }
+  msg "editor.export.save_preset" {
+    text="Сохранить пресет"
+  }
+  msg "editor.export.charged" {
+    text="На этот ресурс приходится {n} Б"
+  }
+  msg "editor.export.additional_uses" {
+    text="Других ссылок на этот ресурс — {n}"
+  }
+  msg "editor.export.shared" {
+    text="Общие данные входят в итоговый размер только один раз."
+  }
+  msg "editor.export.startup" {
+    text="При запуске в браузере {n} Б"
+  }
+  msg "editor.export.from_report" {
+    text="Отчёт о сборке ({target}) · {bundle} · на диске {n} Б"
+  }
+  msg "editor.shell.setting_unavailable" {
+    text="Настройка {id} недоступна. Проверьте, какие модули включены."
+  }
+  msg "editor.export.asset_absent" {
+    text="В отчёте нет этого ресурса. Экспортируйте текущий проект, чтобы проверить состав сборки."
+  }
+  msg "editor.export.sizes" {
+    text="Подготовлено {raw} Б · На диске {stored} Б"
+  }
+  msg "editor.export.split" {
+    text="Пакеты по уровням"
+  }
+  msg "editor.export.stored" {
+    text="Пакет без сжатия"
+  }
+  msg "editor.export.unchanged" {
+    text="Ресурсы не изменились"
+  }
+  msg "editor.export.undo" {
+    text="Отменить правку пресета"
+  }
+  msg "editor.export.unsaved" {
+    text="Несохранённые файлы проекта"
+  }
+  msg "editor.profiler.back_to_play" {
+    text="Вернуться к записи игры"
+  }
+  msg "editor.profiler.exit_callers" {
+    text="К записанным вызовам"
+  }
+  msg "editor.profiler.show_callers" {
+    text="Показать вызывающие функции"
+  }
+  msg "editor.profiler.pin_calls" {
+    text="Закрепить диапазон для сравнения"
+  }
+  msg "editor.profiler.self_total" {
+    text="Собственное время"
+  }
+  msg "editor.profiler.partial_range" {
+    text="Запись неполная. Итоги учитывают только завершённые вызовы."
+  }
+  msg "editor.profiler.clear_range" {
+    text="Сбросить сравнение"
+  }
+  msg "editor.profiler.call_tree" {
+    text="Дерево вызовов"
+  }
+  msg "editor.profiler.calls_off" {
+    text="Время скриптов не измеряется"
+  }
+  msg "editor.profiler.calls_record" {
+    text="Записать вызовы скриптов"
+  }
+  msg "editor.profiler.calls_status" {
+    text="Завершено {n} · потеряно {lost} · прервано {short}"
+  }
+  msg "editor.profiler.calls_summary" {
+    text="Счётчики скриптов"
+  }
+  msg "editor.profiler.end_frame" {
+    text="Последний кадр"
+  }
+  msg "editor.profiler.export_calls" {
+    text="Экспорт обезличенной трассы скриптов"
+  }
+  msg "editor.profiler.frame_count" {
+    text="Кадры"
+  }
+  msg "editor.profiler.game_paused" {
+    text="Игра на паузе"
+  }
+  msg "editor.profiler.previous_program" {
+    text="Предыдущая сборка скриптов"
+  }
+  msg "editor.profiler.scenario" {
+    text="Сценарий · {name}"
+  }
+  msg "editor.profiler.self_time" {
+    text="По собственному времени"
+  }
+  msg "editor.profiler.stop_capture" {
+    text="Остановить запись и посмотреть"
+  }
+  msg "editor.profiler.waits" {
+    text="Возобновления {n} · ожидание {sleep} мс · отладчик {stop} мс"
+  }
+  msg "editor.profiler.time_columns" {
+    text="Функция · своё / общее время (мс)"
+  }
+  msg "editor.references.follow" {
+    text="Показать связи этого ресурса"
+  }
+  msg "editor.references.incoming" {
+    text="Кто использует"
+  }
+  msg "editor.references.no_dependencies" {
+    text="Статические зависимости не найдены"
+  }
+  msg "editor.references.open_doc" {
+    text="(открыт)"
+  }
+  msg "editor.references.outgoing" {
+    text="Зависимости"
+  }
+  msg "editor.assets.delete_context" {
+    text="Остановите игру и снова проверьте удаление в исходном проекте."
+  }
+  msg "editor.assets.close_scene" {
+    text="Закройте {path} перед удалением или восстановлением."
+  }
+  msg "editor.assets.delete_changed" {
+    text="Ссылки изменились. Проверьте удаление ещё раз."
+  }
+  msg "editor.assets.delete_size" {
+    text="Исходники и метаданные занимают {bytes} байт. Их можно восстановить через отмену."
+  }
+  msg "editor.assets.delete_more" {
+    text="и ещё {count}"
+  }
+  msg "editor.references.analyzing" {
+    text="Дождитесь окончания анализа скриптов в Code."
+  }
+  msg "editor.references.script_edit" {
+    text="Перед заменой ссылок проверьте выбор ресурса в {path} через Code."
+  }
+  msg "editor.references.cycle" {
+    text="Цикл · вернуться к {path}"
+  }
+  msg "editor.references.possible" {
+    text="Возможный выбор из папки"
+  }
+  msg "editor.references.previous" {
+    text="Предыдущий ресурс"
   }
   msg "editor.sequence.wait_dialogue" {
     text="Запрос диалога · цель задаёт ID входа"
@@ -1255,6 +1585,12 @@ messages version=1 lang=ru {
   msg "cli.export.flag.check" {
     text="только выполнить проверки перед экспортом"
   }
+  msg "cli.export.flag.compare" {
+    text="предыдущий отчёт о сборке в JSON"
+  }
+  msg "cli.export.flag.debug" {
+    text="добавить карту шагов скриптов"
+  }
   msg "cli.export.flag.development" {
     text="профиль разработки"
   }
@@ -1270,20 +1606,29 @@ messages version=1 lang=ru {
   msg "cli.export.flag.out" {
     text="папка вывода"
   }
+  msg "cli.export.flag.preset" {
+    text="имя или ID пресета сборки проекта"
+  }
   msg "cli.export.flag.release" {
     text="профиль релиза"
   }
   msg "cli.export.flag.release_json" {
     text="упаковать экспорт и записать подписанный release.json, по которому обновляются копии"
   }
+  msg "cli.export.flag.split" {
+    text="записать уровни в отдельные пакеты Release"
+  }
+  msg "cli.export.flag.start_muted" {
+    text="запустить веб-игру с выключенным звуком"
+  }
   msg "cli.export.flag.target" {
     text="целевая платформа"
   }
   msg "cli.export.profiles" {
-    text="--release и --development нельзя указывать вместе"
+    text="выберите один режим из --debug, --release и --development"
   }
   msg "cli.export.usage" {
-    text="использование: aego export [папка] [флаги]\n\n  --target host|linux|windows|darwin[/amd64|/arm64]|web   по умолчанию host\n  --development | --release                           по умолчанию development\n  --out папка      папка вывода, по умолчанию <проект>/exports/<os>-<arch>-<профиль>\n  --cc компилятор  компилятор C для другой платформы, или CC_<OS>_<ARCH>\n  --check          только выполнить проверки перед экспортом\n  --json           вывести отчёт в JSON\n  --engine папка   путь к исходникам aego\n  --release-json   ещё упаковать экспорт и записать подписанный release.json, по которому обновляются копии\n  --channel c      канал этого релиза: stable или nightly\n  --base-url url   откуда скачивается архив, по умолчанию update.url/<канал>\n  --key-file file  закрытый ключ из aego release keygen, которым подписывается release.json"
+    text="использование: aego export [папка] [флаги]\n\n  --target host|linux|windows|darwin[/amd64|/arm64]|web   по умолчанию host\n  --debug | --development | --release                 по умолчанию development\n  --out папка      папка вывода, по умолчанию <проект>/exports/<os>-<arch>-<профиль>\n  --cc компилятор  компилятор C для другой платформы, или CC_<OS>_<ARCH>\n  --check          только выполнить проверки перед экспортом\n  --json           вывести отчёт в JSON\n  --trim-prefabs   исключить префабы без ссылок вне заданных папок\n  --prefab-folders папки динамически загружаемых префабов через запятую\n  --split-levels   записать уровни в отдельные пакеты Release\n  --preset имя     выбрать пресет сборки по имени или ID\n  --start-muted    запустить веб-игру с выключенным звуком\n  --compare файл   сравнить с предыдущим отчётом о сборке в JSON\n  --engine папка   путь к исходникам aego\n  --release-json   ещё упаковать экспорт и записать подписанный release.json, по которому обновляются копии\n  --channel c      канал этого релиза: stable или nightly\n  --base-url url   откуда скачивается архив, по умолчанию update.url/<канал>\n  --key-file file  закрытый ключ из aego release keygen, которым подписывается release.json"
   }
   msg "cli.icons.usage" {
     text="использование: aego icons [check|list] [папка] [флаги]\n\n  check            ошибка, если иконка используется, но её нет, или есть, но не используется\n  list [--json]    вывести манифест иконок в markdown или JSON\n       [--out f]   записать его в файл, а не в stdout"
@@ -1376,11 +1721,29 @@ messages version=1 lang=ru {
   msg "editor.art.lock_layer" { text="Заблокировать слой" }
   msg "editor.art.unlock_layer" { text="Разблокировать слой" }
   msg "cli.examples.help" { text="Удалённые примеры (только данные; код не запускается)\n  remoteexample clone  -url HTTPS_MANIFEST -approve-origin HTTPS_ORIGIN [-root ПАПКА]\n  remoteexample open   -url HTTPS_MANIFEST -approve-origin HTTPS_ORIGIN [-root ПАПКА]\n  remoteexample recent [-root ПАПКА]\n  remoteexample reopen -id LOCAL_COPY_ID [-root ПАПКА]\n  remoteexample check  -id LOCAL_COPY_ID -approve-origin HTTPS_ORIGIN [-root ПАПКА]\n  remoteexample link   -url HTTPS_MANIFEST [-mode project|scene]\n  remoteexample inspect -link AEGO_URL\n\nclone создаёт независимую редактируемую копию. open сначала открывает последнюю\nлокальную копию вместе с офлайн-правками. check только проверяет обновления,\nне перезаписывая файлы. inspect разбирает ссылку без выдачи разрешений.\nНет доверенных источников по умолчанию: -approve-origin требует точный HTTPS-источник." }
+  msg "cli.content.help" {
+    text="aego content catalog|verify <данные>\naego content diff <прежние-данные> <новые-данные>\naego content stage <данные> <хранилище> <ревизия> [лимит-в-байтах]\naego content fetch <url> <хранилище> <ревизия> [лимит-в-байтах]\naego content status <хранилище>\naego content confirm|rollback <хранилище> <ревизия>"
+  }
+  msg "cli.content.usage" {
+    text="  content --help         проверка, сравнение и подготовка игровых данных"
+  }
   msg "cli.pak.usage" {
     text="  pak list|info|verify|extract <архив>  просмотр игровых архивов; pak report [папка] показывает зависимости проекта"
   }
+  msg "cli.debug.usage" {
+    text="  debug [папка]           локальный отладчик скриптов через стандартный ввод и вывод"
+  }
+  msg "cli.profile.usage" {
+    text="  profile script [папка]  записать вызовы скриптов и функций Go"
+  }
+  msg "cli.upgrade.help" {
+    text="aego project upgrade plan <проект>\naego project upgrade copy|backup <проект> <папка> <ID-плана>\naego project upgrade verify <резервная-копия> <ID-плана>\naego project upgrade status|apply|rollback <проект> <резервная-копия> <ID-плана>\naego project upgrade restore <резервная-копия> <папка> <ID-плана>"
+  }
+  msg "cli.upgrade.usage" {
+    text="  project upgrade --help  сравнение, резервное копирование и обновление настроек проекта"
+  }
   msg "cli.usage" {
-    text="aego <команда> [флаги]\n\n  new <папка> [--template empty|2d|2.5d|3d] [--module m] [--example имя] [--native]\n                         создать проект из шаблона или примера движка\n  run [папка]            импортировать ассеты и запустить игру\n  edit [папка|файл] [--launcher recent|new]\n                         открыть проект или одну из его сцен в редакторе; без проекта открывается лаунчер\n  build [папка]          собрать нативный исполняемый файл\n  export [папка] [--target host|linux|windows|darwin] [--release|--development] [--out папка] [--check] [--json]\n                         собрать игру для распространения, которой не нужны Go и исходники проекта\n  bootstrap [папка]      перегенерировать .aego/generated для нативного модуля без сборки\n  import [папка] [--force] заново импортировать все ассеты\n  check [папка] [--manifest файл] [--explain] [--ensure-meta]  разобрать все документы, проверить файлы .meta и типы в скриптах\n  icons [check|list] [папка] [--json] [--out файл]  сверить используемые иконки с исходниками иконок или вывести манифест\n  test [папка] [-run имя] [-v] [--determinism [--frames n] [--every n] [--seed s] [--scene файл]]\n                         запустить тесты скриптов *_test.aes без окна или запустить игру дважды и сравнить хеши состояния\n  dump script <пакет|Тип> [--func имя]  дизассемблировать пакет скриптов с номерами строк\n  docs export|check|build|serve  реестр документации, сайт и песочница\n  mcp [--project папка] [--watch]   отдать проект ИИ-агенту по MCP (stdio)\n  update [status|check|apply|restore] [--channel stable|nightly]   проверить и поставить новую версию Aego или вернуться к предыдущей\n  release keygen|manifest ...     создать ключ подписи и подписанный release.json релиза\n  scene|prefab|data|refs|asset|schema|project <действие> ...   правка файлов проекта без редактора, см. aego scene help\n  version                вывести версию движка и коммит, из которого собрана программа\n"
+    text="aego <команда> [флаги]\n\n  new <папка> [--template empty|2d|2.5d|3d] [--module m] [--example имя] [--native]\n                         создать проект из шаблона или примера движка\n  run [папка]            импортировать ассеты и запустить игру\n  edit [папка|файл] [--launcher recent|new]\n                         открыть проект или одну из его сцен в редакторе; без проекта открывается лаунчер\n  build [папка]          собрать нативный исполняемый файл\n  export [папка] [--target host|linux|windows|darwin] [--debug|--release|--development] [--out папка] [--check] [--json]\n                         собрать игру для распространения, которой не нужны Go и исходники проекта\n  bootstrap [папка]      перегенерировать .aego/generated для нативного модуля без сборки\n  import [папка] [--force] заново импортировать все ассеты\n  check [папка] [--manifest файл] [--explain] [--ensure-meta]  разобрать все документы, проверить файлы .meta и типы в скриптах\n  icons [check|list] [папка] [--json] [--out файл]  сверить используемые иконки с исходниками иконок или вывести манифест\n  test [папка] [--reproduce отчёт.zip] [--scenario id [--plan | --render [--movie начало..конец[+audio]] [--accept-golden хеш]]] [-run имя] [--file путь] [--case пакет.Test] [--variant id] [-v] [--json] [--determinism [--frames n] [--every n] [--seed s] [--scene файл] [--strict] [--json]]\n                         запустить тесты скриптов *_test.aes без окна или запустить игру дважды и сравнить хеши состояния\n  dump script <пакет|Тип> [--func имя]  дизассемблировать пакет скриптов с номерами строк\n  docs export|check|build|serve  реестр документации, сайт и песочница\n  mcp [--project папка] [--watch]   отдать проект ИИ-агенту по MCP (stdio)\n  update [status|check|apply|restore] [--channel stable|nightly]   проверить и поставить новую версию Aego или вернуться к предыдущей\n  release keygen|manifest ...     создать ключ подписи и подписанный release.json релиза\n  scene|prefab|data|refs|asset|schema|project <действие> ...   правка файлов проекта без редактора, см. aego scene help\n  version                вывести версию движка и коммит, из которого собрана программа\n"
   }
   msg "editor.addpalette.add_changes" {
     one="Добавление {name} изменит {n} узел."
@@ -2081,6 +2444,15 @@ messages version=1 lang=ru {
   msg "editor.agent.step.read_scene" {
     text="Прочитать сцену {file}"
   }
+  msg "editor.agent.step.points" {
+    text="Найти исполняемые строки в {file}"
+  }
+  msg "editor.agent.step.stack" {
+    text="Прочитать стек остановленного скрипта"
+  }
+  msg "editor.agent.step.watch" {
+    text="Посмотреть значение в выбранном кадре скрипта"
+  }
   msg "editor.agent.step.read_script" {
     text="Прочитать скрипт {file}"
   }
@@ -2561,9 +2933,6 @@ messages version=1 lang=ru {
   msg "editor.assets.show_material_on_object" {
     text="Показать на объекте сцены"
   }
-  msg "editor.assets.find_references" {
-    text="Найти ссылки"
-  }
   msg "editor.assets.first_script" {
     text="Первый скрипт"
   }
@@ -2580,7 +2949,7 @@ messages version=1 lang=ru {
     text="Ассетов: {items}"
   }
   msg "editor.assets.msg_nothing_in_the_project" {
-    text="{msg} В проекте на них ничто не ссылается."
+    text="{msg} Статические ссылки не найдены. Перед удалением проверьте динамическую загрузку."
   }
   msg "editor.assets.name" {
     text="Имя"
@@ -2739,7 +3108,7 @@ messages version=1 lang=ru {
     text="Очистить"
   }
   msg "editor.console.double_click_to_show_path" {
-    text="двойной щелчок покажет {path}"
+    text="Нажмите Enter или дважды щёлкните, чтобы открыть {path}"
   }
   msg "editor.console.error" {
     text="Ошибки"
@@ -2758,9 +3127,6 @@ messages version=1 lang=ru {
   }
   msg "editor.console.warn" {
     text="Предупр."
-  }
-  msg "editor.crashes.list_report_s_click_opens" {
-    text="Отчётов: {list}; щелчок открывает строку скрипта или копирует путь к папке"
   }
   msg "editor.crashes.no_crash_reports_in_aego" {
     text="В .aego/crash нет отчётов о сбоях"
@@ -2824,6 +3190,24 @@ messages version=1 lang=ru {
   }
   msg "editor.docs.documentation_is_not_loaded" {
     text="Документация не загружена."
+  }
+  msg "editor.docs.contents" {
+    text="Содержание"
+  }
+  msg "editor.docs.related_guides" {
+    text="По теме"
+  }
+  msg "editor.docs.type" {
+    text="Тип"
+  }
+  msg "editor.docs.default" {
+    text="По умолчанию"
+  }
+  msg "editor.docs.range" {
+    text="Диапазон"
+  }
+  msg "editor.docs.settings" {
+    text="Руководство по настройкам"
   }
   msg "editor.docs.example" {
     text="Пример"
@@ -2931,8 +3315,14 @@ messages version=1 lang=ru {
   msg "editor.export.profile" {
     text="Профиль"
   }
+  msg "editor.export.profile.debug" {
+    text="Отладка"
+  }
   msg "editor.export.profile.development" {
     text="Разработка"
+  }
+  msg "editor.export.profile.debug.note" {
+    text="Шаги скриптов и локальная диагностика."
   }
   msg "editor.export.profile.development.note" {
     text="Журналы и проверки во время выполнения включены, сборка быстрее."
@@ -3961,9 +4351,6 @@ messages version=1 lang=ru {
   msg "editor.references.delete_deleting_asset_s" {
     text="Удалить ассеты ({deleting})"
   }
-  msg "editor.references.error_originals_in_backup" {
-    text="{error} (оригиналы в {backup})"
-  }
   msg "editor.references.every_reference_resolves" {
     text="Все ссылки разрешаются"
   }
@@ -3976,14 +4363,17 @@ messages version=1 lang=ru {
   msg "editor.references.label_refs_referrer_s" {
     text="{label}  ·  ссылающихся: {refs}"
   }
-  msg "editor.references.n_file_s_reference_it" {
-    text="Ссылающихся файлов: {n}"
+  msg "editor.references.loading" {
+    text="Поиск мест использования…"
+  }
+  msg "editor.references.lookup_cancelled" {
+    text="Поиск отменён. Обновите список, чтобы увидеть все места использования."
   }
   msg "editor.references.no_matching_assets" {
     text="Нет подходящих ассетов"
   }
   msg "editor.references.nothing_references_this_asset" {
-    text="На этот ассет ничто не ссылается"
+    text="Статические ссылки не найдены"
   }
   msg "editor.references.originals_in_backup" {
     text=", оригиналы в {backup}"
@@ -4144,15 +4534,6 @@ messages version=1 lang=ru {
   msg "editor.scenes.delete" {
     text="Удалить…"
   }
-  msg "editor.scenes.delete_2" {
-    text="Удалить"
-  }
-  msg "editor.scenes.delete_path" {
-    text="Удалить {path}?"
-  }
-  msg "editor.scenes.delete_scene" {
-    text="Удалить сцену"
-  }
   msg "editor.scenes.duplicate" {
     text="Дублировать"
   }
@@ -4302,6 +4683,12 @@ messages version=1 lang=ru {
   }
   msg "editor.search.hits_result_s" {
     text="Результатов: {hits}"
+  }
+  msg "editor.search.guide" {
+    text="Руководство"
+  }
+  msg "editor.search.guide_hint" {
+    text="F1 открыть руководство · Esc закрыть"
   }
   msg "editor.search.nothing_found" {
     text="Ничего не найдено"
@@ -4684,6 +5071,9 @@ messages version=1 lang=ru {
   msg "editor.shell.script_tests_failed_see_console" {
     text="Тесты скриптов не прошли, см. консоль и проблемы"
   }
+  msg "editor.shell.scenario_stopped" {
+    text="Сценарий остановлен"
+  }
   msg "editor.shell.script_tests_passed" {
     text="Тесты скриптов прошли"
   }
@@ -4738,6 +5128,9 @@ messages version=1 lang=ru {
   msg "editor.shell.template_empty_2d_2_5d" {
     text="Шаблон: empty, 2d, 2.5d или 3d"
   }
+  msg "editor.shell.tests_changed" {
+    text="Во время проверки скрипты изменились. Запустите тесты ещё раз."
+  }
   msg "editor.shell.the_last_native_build_failed" {
     text="Последняя нативная сборка не удалась; редактор и скрипты используют прежний нативный API. Щёлкните, чтобы увидеть вывод сборки"
   }
@@ -4791,6 +5184,12 @@ messages version=1 lang=ru {
   }
   msg "editor.taskcenter.title" {
     text="Задачи"
+  }
+  msg "editor.theme.contrast" {
+    text="Высокая контрастность"
+  }
+  msg "editor.theme.contrast.tip" {
+    text="Повысить контраст текста, элементов управления и кода"
   }
   msg "editor.theme.dark" {
     text="Тёмная"
@@ -5029,6 +5428,27 @@ messages version=1 lang=ru {
   msg "editor.watch.hud" {
     text="HUD"
   }
+  msg "editor.debug.stopped" {
+    text="Скрипт остановлен"
+  }
+  msg "editor.debug.scene_changed" {
+    text="Шаг скрипта отменён при смене сцены"
+  }
+  msg "editor.debug.owner_gone" {
+    text="Шаг завершён, так как корутина закончила работу или её владелец удалён"
+  }
+  msg "editor.debug.returned" {
+    text="Шаг завершён при возврате из скрипта"
+  }
+  msg "editor.watch.invalid_limit" {
+    text="Введите конечное число после {op}"
+  }
+  msg "editor.watch.no_frame" {
+    text="Нет приостановленного кадра скрипта"
+  }
+  msg "editor.watch.not_playing" {
+    text="Игра остановлена"
+  }
   msg "editor.watch.player_playercontroller_speed_player_playercontroller" {
     text="Player.PlayerController.Speed, Player.PlayerController.Velocity.y, time.Scale; добавьте >= 3, чтобы остановиться там"
   }
@@ -5238,6 +5658,48 @@ messages version=1 lang=ru {
   }
   msg "launcher.updates_off" {
     text="Только по запросу"
+  }
+  msg "launcher.upgrade.apply" {
+    text="Обновить этот проект…"
+  }
+  msg "launcher.upgrade.busy" {
+    text="Завершите или отмените текущую проверку проекта."
+  }
+  msg "launcher.upgrade.checking" {
+    text="Проверяем файлы проекта…"
+  }
+  msg "launcher.upgrade.commit" {
+    text="Создать резервную копию и обновить проект"
+  }
+  msg "launcher.upgrade.compatible" {
+    text="В проекте уже используется актуальный формат настроек."
+  }
+  msg "launcher.upgrade.copy" {
+    text="Обновить и открыть копию"
+  }
+  msg "launcher.upgrade.done" {
+    text="Проект обновлён. Резервная копия хранится до тех пор, пока вы её не удалите."
+  }
+  msg "launcher.upgrade.keep" {
+    text="Открыть без изменения формата"
+  }
+  msg "launcher.upgrade.recheck" {
+    text="Проверить снова"
+  }
+  msg "launcher.upgrade.restore" {
+    text="Восстановить исходные файлы в новой папке"
+  }
+  msg "launcher.upgrade.review" {
+    text="Проверить формат проекта…"
+  }
+  msg "launcher.upgrade.size" {
+    text="Файлов в проекте — {files}. Резервная копия — {backup} КиБ, обновлённая — {copy} КиБ."
+  }
+  msg "launcher.upgrade.stopping" {
+    text="Завершаем текущую операцию…"
+  }
+  msg "launcher.upgrade.undo" {
+    text="Отменить обновление проекта"
   }
   msg "launcher.workspace" {
     text="Раскладка"

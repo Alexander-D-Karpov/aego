@@ -1,21 +1,26 @@
 package scripteditor
 
 import (
-	"go.akarpov.ru/aego/editor/core/presence"
 	"strconv"
 	"strings"
 
+	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/trace"
 	"go.akarpov.ru/aego/editor/core/command"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/document"
+	"go.akarpov.ru/aego/editor/core/presence"
 	"go.akarpov.ru/aego/editor/core/services"
 	edws "go.akarpov.ru/aego/editor/core/workspace"
 	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/engine/settings"
 	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/project/scenario"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/scriptcomp"
+	"go.akarpov.ru/aego/script/debugger"
 	"go.akarpov.ru/aego/script/diag"
 	"go.akarpov.ru/aego/script/langsvc"
 	"go.akarpov.ru/aego/script/workspace"
@@ -38,6 +43,7 @@ const (
 	CommandForward        = "code.forward"
 	CommandInlineErrors   = "code.inline_errors"
 	CommandProblems       = "code.problems"
+	CommandGuide          = "code.guide"
 	CommandInlayHints     = "code.inlay_hints"
 	CommandMinimap        = "code.minimap"
 	CommandSplitRight     = "code.split_right"
@@ -58,17 +64,40 @@ type spot struct {
 }
 
 type Deps struct {
-	Docs      services.Documents
-	Selection services.Selection
-	Commands  *command.Registry
-	Notices   services.Notices
-	Nav       services.Navigation
-	Problems  services.Problems
-	Scripts   context.ScriptHost
-	Viewport  *services.Viewport
-	Now       func() float64
-	Submit    func(func())
-	OnMain    func(func())
+	Settings         *settings.Store
+	SettingKeys      settings.ScriptKeys
+	DefaultsPreview  func(settings.Key) string
+	PrefabCall       pipeline.PrefabCall
+	ShowSetting      func(string)
+	AssetUsers       func(ids.AssetID)
+	AssetID          func(string) ids.AssetID
+	ShowDependencies func(ids.AssetID, string)
+	ExportHint       func(ids.AssetID) string
+	ShowExportAsset  func(ids.AssetID)
+	PinWatch         func(string)
+	AssetPath        func(ids.AssetID) string
+	PrefabID         func(string) ids.AssetID
+	Tapes            tapeHost
+	PlayRange        func() context.PlayRange
+	CreateTest       func(context.PlayTest) (string, error)
+	InspectScenario  scenario.Inspect
+	Recordings       func(string, [32]byte) ([]scenario.SavedRecording, error)
+	RunTests         func(context.TestRequest) error
+	StopDebugTest    func()
+	Tests            *context.TestRun
+	ScenarioCalls    func() *trace.Calls
+	ShowCalls        func(file string, line int)
+	Docs             services.Documents
+	Selection        services.Selection
+	Commands         *command.Registry
+	Notices          services.Notices
+	Nav              services.Navigation
+	Problems         services.Problems
+	Scripts          context.ScriptHost
+	Viewport         *services.Viewport
+	Now              func() float64
+	Submit           func(func())
+	OnMain           func(func())
 	// Presence marks the lines the agent changed or will change (11b5b).
 	Presence *presence.Model
 }
@@ -79,39 +108,43 @@ type autosaveMark struct {
 }
 
 type Host struct {
-	lang       *langsvc.Service
-	ws         *workspace.Workspace
-	d          Deps
-	dock       *edws.Workspace
-	panels     map[string]*Panel
-	clones     map[string]*Panel
-	nextClone  int
-	active     *Panel
-	find       *FindPanel
-	queue      []func()
-	checkAt    float64
-	refreshAt  float64
-	refreshing bool
-	back       []spot
-	fwd        []spot
-	live       []context.ScriptProblem
-	liveRev    uint64
-	liveSnap   *workspace.Snapshot
-	replacedAt uint64
-	symSnap    *workspace.Snapshot
-	syms       []context.SearchItem
-	counts     map[string]int
-	countsAt   float64
-	edits      map[*document.ScriptDocument]autosaveMark
-	zen        string
-	Inline     bool
-	Hints      bool
-	Minimap    bool
-	Rainbow    bool
-	Block      bool
-	Autosave   bool
-	Virtual    func(path string) (*document.ScriptDocument, error)
-	offDocs    func()
+	playDifference    context.PlayPosition
+	reviewed          *context.TestReport
+	debug             debugView
+	lang              *langsvc.Service
+	ws                *workspace.Workspace
+	d                 Deps
+	dock              *edws.Workspace
+	panels            map[string]*Panel
+	clones            map[string]*Panel
+	nextClone         int
+	active            *Panel
+	pendingNavigation *codeNavigation
+	find              *FindPanel
+	queue             []func()
+	checkAt           float64
+	refreshAt         float64
+	refreshing        bool
+	back              []spot
+	fwd               []spot
+	live              []context.ScriptProblem
+	liveRev           uint64
+	liveSnap          *workspace.Snapshot
+	replacedAt        uint64
+	symSnap           *workspace.Snapshot
+	syms              []context.SearchItem
+	counts            map[string]int
+	countsAt          float64
+	edits             map[*document.ScriptDocument]autosaveMark
+	zen               string
+	Inline            bool
+	Hints             bool
+	Minimap           bool
+	Rainbow           bool
+	Block             bool
+	Autosave          bool
+	Virtual           func(path string) (*document.ScriptDocument, error)
+	offDocs           func()
 }
 
 func NewHost(lang *langsvc.Service) *Host {
@@ -143,6 +176,10 @@ func (h *Host) Attach(d Deps, w *edws.Workspace) {
 		h.offDocs()
 	}
 	h.d, h.dock = d, w
+	h.debug = debugView{}
+	if src, ok := d.Scripts.(interface{ Debugger() *debugger.Session }); ok {
+		h.debug.session = src.Debugger()
+	}
 	h.offDocs = h.docs().Subscribe(func(ev document.Event) {
 		switch ev.Kind {
 		case document.EvRenamed:
@@ -210,6 +247,12 @@ func (h *Host) registerCommands() {
 				})
 				return nil
 			}},
+		{ID: CommandGuide, Name: "Developer Guide", Category: "Scripts", Icon: "help.book", Order: 310,
+			Enabled: func() bool { return h.active != nil && h.d.Nav != nil },
+			Run: func() error {
+				h.d.Nav.Open(context.DocsAt(h.active.guide(), ""))
+				return nil
+			}},
 		{ID: CommandProblems, Name: "Problems", Category: "Scripts", Order: 300,
 			Run: func() error {
 				h.d.Nav.Open(context.ProblemsAt(""))
@@ -238,6 +281,70 @@ func (h *Host) registerCommands() {
 		{ID: CommandAutosave, Name: "Autosave Scripts", Category: "File", Order: 250,
 			Checked: func() bool { return h.Autosave }, Run: h.toggle(&h.Autosave)},
 	}
+	list = append(list, h.debugCommands()...)
+	if h.d.Tapes != nil {
+		list = append(list, h.tapeCommands()...)
+	}
+	if h.d.AssetPath != nil && h.d.AssetUsers != nil {
+		list = append(list, command.Desc{ID: "code.asset_references", Name: "Find Asset References at Cursor", Category: "Scripts", Order: 513,
+			Enabled: hasActive,
+			Run: func() error {
+				h.active.navigateAsset(false)
+				return nil
+			}})
+	}
+	if h.d.AssetID != nil && h.d.ShowDependencies != nil {
+		source := func() ids.AssetID {
+			if hasActive() && h.active.assetSource() {
+				return h.d.AssetID(h.active.doc.Path)
+			}
+			return ids.AssetID{}
+		}
+		list = append(list, command.Desc{ID: CommandDependencies, Name: "File Dependencies", Category: "Scripts", Order: 512, Icon: "panel.references",
+			Enabled: func() bool { return !source().IsZero() },
+			Run: func() error {
+				if id := source(); !id.IsZero() {
+					h.d.ShowDependencies(id, "")
+				}
+				return nil
+			}})
+	}
+	if h.d.ShowExportAsset != nil && h.d.AssetPath != nil {
+		list = append(list, command.Desc{ID: CommandExportAsset, Name: "Show Asset in Build Report", Category: "Scripts", Order: 514, Icon: "file.package",
+			Enabled: hasActive,
+			Run: func() error {
+				h.active.navigateAsset(true)
+				return nil
+			}})
+	}
+	if h.d.RunTests != nil && h.d.Tests != nil {
+		list = append(list, h.resultsCommand())
+		list = append(list, h.reportCommands()...)
+		if h.d.InspectScenario != nil {
+			list = append(list, h.planCommand())
+		}
+		if h.d.PlayRange != nil && h.d.CreateTest != nil {
+			list = append(list, h.historyCommand())
+		}
+		if h.d.StopDebugTest != nil {
+			list = append(list, command.Desc{ID: CommandStopScenario, Name: "Stop Scenario", Category: "Scripts", Order: 517, Icon: "play.stop", Enabled: h.canStopScenario, Run: func() error { h.d.StopDebugTest(); return nil }})
+		}
+		if h.d.StopDebugTest != nil && h.debug.session != nil {
+			if h.d.Recordings != nil && h.d.Submit != nil && h.d.OnMain != nil {
+				list = append(list, h.recordingCommand())
+			}
+			list = append(list,
+				command.Desc{ID: CommandDebugScenario, Name: "Debug Scenario", Category: "Scripts", Order: 516, Icon: "play.step", Enabled: func() bool {
+					return h.active != nil && context.IsScenario(h.active.doc.Path) && !h.d.Tests.Running && !h.debug.session.Running
+				}, Run: func() error { return h.testFile(h.active, CommandDebugScenario) }})
+		}
+		list = append(list, command.Desc{ID: CommandTestFile, Name: "Run Tests in File", Category: "Scripts", Order: 512, Enabled: func() bool {
+			return h.active != nil && (workspace.IsTest(h.active.doc.Path) || context.IsTestFixture(h.active.doc.Path)) && !h.d.Tests.Running
+		}, Run: func() error { return h.testFile(h.active, CommandTestFile) }}, command.Desc{ID: CommandProfileScenario, Name: "Profile Scenario", Icon: "anim.record", Category: "Scripts", Order: 514,
+			Enabled: func() bool { return h.active != nil && context.IsScenario(h.active.doc.Path) && !h.d.Tests.Running },
+			Run:     func() error { return h.testFile(h.active, CommandProfileScenario) }},
+			command.Desc{ID: CommandRenderScenario, Name: "Run Scenario with Rendering", Icon: "play.start", Category: "Scripts", Order: 515, Enabled: func() bool { return h.active != nil && context.IsScenario(h.active.doc.Path) && !h.d.Tests.Running }, Run: func() error { return h.testFile(h.active, CommandRenderScenario) }})
+	}
 	for _, d := range list {
 		if err := h.d.Commands.Register(d); err != nil {
 			h.d.Notices.Notify(context.LevelError, err.Error())
@@ -261,6 +368,9 @@ func (h *Host) document(p string) (*document.ScriptDocument, error) {
 	if pn := h.panels[p]; pn != nil {
 		return pn.doc, nil
 	}
+	if previewPath(p) {
+		return nil, errs.New(errs.EditorDocument, "source snapshot has expired")
+	}
 	if strings.HasPrefix(p, context.StubPrefix) || strings.HasPrefix(p, context.GoPrefix) {
 		if h.Virtual == nil {
 			return nil, errs.New(errs.EditorDocument, "library sources are not available")
@@ -283,12 +393,16 @@ func (h *Host) goTo(l context.Location, record bool) {
 		h.mark()
 	}
 	p := h.show(d)
+	h.dock.Focus(p.ID())
 	c := d.Code
 	p.restoreSel()
 	jump := true
 	switch {
 	case l.Offset >= 0:
 		c.SetCursor(l.Offset, false)
+	case l.Target == context.TargetSourceField && l.Line > 0:
+		start, end := c.LineStart(l.Line-1), c.LineEnd(l.Line-1)
+		c.SetCursor(start+min(max(l.Col-1, 0), end-start), false)
 	case l.Line > 0:
 		c.SetCursor(c.Offset(l.Line-1, max(l.Col-1, 0)), false)
 	default:
@@ -450,7 +564,7 @@ func (h *Host) split(p *Panel, down bool) {
 		h.nextClone++
 		c := newPanel(h, p.doc)
 		c.clone, c.idx = true, h.nextClone
-		c.fid = core.IDOf("code/" + c.ID())
+		c.fid = core.IDSeq(core.IDOf("code.split"), c.idx)
 		c.own, c.ownRev, c.ownSet = p.own, p.ownRev, p.ownSet
 		c.scrollY = p.scrollY
 		if err := h.dock.Register(edws.Desc{Panel: c, Hidden: true}); err != nil {
@@ -464,7 +578,7 @@ func (h *Host) split(p *Panel, down bool) {
 			side = dock.SideBottom
 		}
 		h.dock.Tree.DockPanel(c.ID(), h.dock.Tree.FindPanel(p.ID()), side)
-		h.dock.Show(c.ID())
+		h.dock.Focus(c.ID())
 		c.wantFocus = true
 	})
 }
@@ -599,6 +713,9 @@ func (h *Host) close(p *Panel) {
 			h.drop(c)
 		}
 	}
+	if p.doc.Path == replayPreview {
+		h.reviewed = nil
+	}
 	delete(h.panels, p.doc.Path)
 	delete(h.edits, p.doc)
 	h.drop(p)
@@ -681,6 +798,16 @@ func (h *Host) Tick(now float64) {
 	h.queue = nil
 	for _, fn := range q {
 		fn()
+	}
+	h.followStop()
+	if n := h.pendingNavigation; n != nil {
+		switch {
+		case !n.current(h):
+			h.cancelNavigation()
+		case now-n.start > 10:
+			h.cancelNavigation()
+			n.panel.flash(now, analyzing())
+		}
 	}
 	h.find.tick(now)
 	h.refreshCounts(now)
@@ -973,6 +1100,9 @@ func (h *Host) selectAttached(full string) {
 }
 
 func (h *Host) Renamed(oldRel, newRel string) {
+	if h.debug.session != nil {
+		h.debug.session.Rename(oldRel, newRel)
+	}
 	moved := func(p string) (string, bool) {
 		switch {
 		case p == oldRel:
@@ -994,11 +1124,24 @@ func (h *Host) Renamed(oldRel, newRel string) {
 			list = append(list, move{path, np, pn})
 		}
 	}
+	var listViews []*Panel
 	for _, mv := range list {
 		delete(h.panels, mv.from)
 		h.panels[mv.to] = mv.p
 		h.ws.ClearOverlay(mv.from)
-		mv.p.resync()
+		h.eachView(mv.p.doc, func(p *Panel) { listViews = append(listViews, p) })
+	}
+	for _, view := range listViews {
+		old := view.ID()
+		view.pid = ""
+		if err := h.dock.RekeyPanel(old); err != nil {
+			view.pid = old
+			h.d.Notices.Notify(context.LevelError, err.Error())
+		} else if view.clone {
+			delete(h.clones, old)
+			h.clones[view.ID()] = view
+		}
+		view.resync()
 	}
 	for _, s := range [][]spot{h.back, h.fwd} {
 		for i := range s {

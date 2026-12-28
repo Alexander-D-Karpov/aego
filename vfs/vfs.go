@@ -119,6 +119,12 @@ func (v *VFS) MountWithToken(m Mount) (MountToken, error) {
 		return 0, errs.New(errs.VFSMount, "scheme does not support overlay mounts",
 			log.F("scheme", m.Scheme), log.F("root", m.Root))
 	}
+	rec := v.register(m)
+	v.mounts[m.Scheme] = append(slices.Clip(existing), rec)
+	return rec.mount.Token, nil
+}
+
+func (v *VFS) register(m Mount) *mountRecord {
 	v.nextTok++
 	tok := MountToken(v.nextTok)
 	m.Token = tok
@@ -127,9 +133,31 @@ func (v *VFS) MountWithToken(m Mount) (MountToken, error) {
 	if closer, ok := m.Source.(io.Closer); ok {
 		rec.onClose = func() { _ = closer.Close() }
 	}
-	v.mounts[m.Scheme] = append(slices.Clip(existing), rec)
 	v.byToken[tok] = rec
-	return tok, nil
+	return rec
+}
+
+// ReplaceSource atomically replaces one layer. Existing readers retain the old source.
+func (v *VFS) ReplaceSource(tok MountToken, src Source) (MountToken, error) {
+	if src == nil {
+		return 0, errs.New(errs.VFSMount, "replacement source is nil")
+	}
+	v.mu.Lock()
+	old := v.byToken[tok]
+	if old == nil {
+		v.mu.Unlock()
+		return 0, errs.New(errs.VFSMount, "mount was already removed or replaced")
+	}
+	m := old.mount
+	m.Source, m.Root = src, ""
+	layers := slices.Clone(v.mounts[m.Scheme])
+	next := v.register(m)
+	layers[slices.Index(layers, old)] = next
+	v.mounts[m.Scheme] = layers
+	delete(v.byToken, tok)
+	v.mu.Unlock()
+	old.release()
+	return next.mount.Token, nil
 }
 
 // AcquireLease retains a mount's backing source until Release is called.

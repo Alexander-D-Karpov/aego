@@ -9,6 +9,7 @@ import (
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/stats"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/vfs"
@@ -68,13 +69,13 @@ func write(t *testing.T, p *project.Project, rel, content string) string {
 	return full
 }
 
-func openPipeline(t *testing.T, p *project.Project, imp Importer) *Pipeline {
+func openPipeline(t *testing.T, p *project.Project, imp Importer, opts ...Option) *Pipeline {
 	t.Helper()
 	reg := NewImporterRegistry()
 	if err := reg.Register(imp); err != nil {
 		t.Fatal(err)
 	}
-	pl, err := Open(p, reg, log.Nop())
+	pl, err := Open(p, reg, log.Nop(), opts...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,7 +160,8 @@ func TestCacheSkipsUnchangedImports(t *testing.T) {
 	p := newProject(t)
 	src := write(t, p, "assets/a.txt", "hello")
 	imp := &fakeImporter{version: 1}
-	pl := openPipeline(t, p, imp)
+	m := stats.NewDiagnostics("0.16.0", "", nil)
+	pl := openPipeline(t, p, imp, WithDiagnostics(m))
 	pl.Scan()
 
 	if _, err := pl.ImportAll(); err != nil {
@@ -183,6 +185,9 @@ func TestCacheSkipsUnchangedImports(t *testing.T) {
 	}
 	if imp.calls["assets/a.txt"] != 2 {
 		t.Fatal("changed source must be reimported")
+	}
+	if r, _ := m.Snapshot(); len(r.Rows) != 2 || r.Rows[0].Code != "import" || r.Rows[0].Count != 2 || r.Rows[1].Code != "cache_hit" || r.Rows[1].Count != 1 {
+		t.Fatal(r)
 	}
 }
 

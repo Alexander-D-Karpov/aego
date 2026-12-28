@@ -114,7 +114,7 @@ build: bootstrap
 RUNTIME_PKGS = $$(go run -tags aego_nonative ./tools/depcheck -runtime-pkgs .)
 # Go's WASM bootstrap has a fixed argv/env buffer. Keep host CI variables out of the guest.
 WASM_EXEC = env -i PATH='$$PATH' GOMAXPROCS=1 '$(shell go env GOROOT)/lib/wasm/go_js_wasm_exec'
-WASM_TEST_PKGS = ./tests/wasm ./platform/input ./gpu/internal/glstate ./modules/audio/core/workerproto ./core/noise ./core/grid2d ./modules/navigation/ai ./modules/navigation/grid ./modules/navigation/mesh ./modules/tiles ./format/uidoc ./render/text/shaped ./modules/gameui
+WASM_TEST_PKGS = ./tests/wasm ./runtime/player ./script/debugger ./script/vm ./script/runtime ./platform/input ./gpu/internal/glstate ./modules/audio/core/workerproto ./core/noise ./core/grid2d ./modules/navigation/ai ./modules/navigation/grid ./modules/navigation/mesh ./modules/tiles ./format/uidoc ./render/text/shaped ./modules/gameui
 
 # The full integration package can exceed a cumulative 30-minute -race limit on smaller runners.
 .PHONY: test-race-packages test-race-integration
@@ -149,9 +149,11 @@ test-wasm:
 	GOOS=js GOARCH=wasm go build -tags aego_runtime -o /dev/null ./cmd/aego-runtime
 	@if GOOS=js GOARCH=wasm go list -tags aego_runtime -deps ./cmd/aego-runtime | grep -E '^go[.]akarpov[.]ru/aego/(platform/sdl|gpu/gl33|asset/pipeline|asset/importers|editor)'; then echo "the web runtime pulls a native, pipeline or editor package"; exit 1; fi
 	GOOS=js GOARCH=wasm go build -tags aego_editor,aego_try -o /dev/null ./cmd/aego-try
+	GOOS=js GOARCH=wasm go test -tags aego_editor,aego_try -count=1 -exec="$(WASM_EXEC)" -run '^TestPlayWithoutTimeline$$' ./app/docsview
 	@if GOOS=js GOARCH=wasm go list -tags aego_editor,aego_try -deps ./cmd/aego-try | grep -E '^go[.]akarpov[.]ru/aego/(platform/sdl|gpu/gl33|editor/shell|editor/panels/|asset/importers/script)' | grep -vE '^go[.]akarpov[.]ru/aego/editor/panels/(inspector|gameview)$$'; then echo "the docs runtime pulls a native, shell or extra panel package"; exit 1; fi
 	GOOS=js GOARCH=wasm go vet ./platform/web ./gpu/webgl2
 	GOOS=js GOARCH=wasm go test -count=1 -exec="$(WASM_EXEC)" $(WASM_TEST_PKGS)
+	GOOS=js GOARCH=wasm go test -count=1 -exec="$(WASM_EXEC)" -run '^TestModuleCombinationMatrix$$' ./tests/modulecheck
 	GOOS=js GOARCH=wasm go test -count=1 -exec="$(WASM_EXEC)" -run '^TestNoiseField' ./modules/tiles
 	GOOS=js GOARCH=wasm go test -count=1 -exec="$(WASM_EXEC)" -run "^TestWebAudio" ./platform/web
 	GOOS=js GOARCH=wasm go test -count=1 -exec="$(WASM_EXEC)" -run '^TestCanvas(SurfaceRevision|TintReuse)$$' ./engine ./render
@@ -167,10 +169,11 @@ test-nonative:
 # Tests needing a real GL context (offscreen SDL + llvmpipe).
 test-gl: bootstrap
 	$(GL_ENV) go test -count=1 -tags aego_gltest ./tests/gl/
+	$(GL_ENV) go test -count=1 -tags aego_gltest -run '^TestModuleCombinationNative$$' ./tests/modulecheck
 	$(GL_ENV) go test -tags aego_gltest -count=1 ./ui/richtext ./editor/panels/agent
 	$(GL_ENV) go test -tags aego_gltest ./modules/render2d/editor -run '^TestArtAlphaPickerRenderedPixels$$' -count=1 -v
 	$(GL_ENV) go test -tags aego_gltest ./modules/audio/editor -run '^Test(StereoWaveRenderedPixels|AudioTransportRenderedLayout|AudioDocumentWaveLayout)$$' -count=1 -v
-	$(GL_ENV) go test -tags aego_gltest ./app/edit -count=1 -run '^Test((Material|Lighting|ImageAsset|ArtScene)AuthoringWorkflowNative|GameUIScreenAuthoringNative|AudioDocumentWaveNative|AudioSourceAnalysisNative|ArtTimelineDurationNative|ArtEffectTemplateNative|ArtWorkingAlphaShadowNative|AuthoredFlipbookParticleGameViewNative|VFXCanvasAndParticlePresetNative|PlatformerEditSourceArtNative|ArtPNGDoubleClickWithInspectorInAssetsDock|LinkedSourcePromptNativeLayout|PlatformerSlicedPNGCopyNative|PlatformerSlicedPNGGameUndoExportNative|RemoteProtocolLauncherNativeConfirmation|RemoteLauncherNativeConfirmation|RemoteLauncherClonesOverLocalTLS|CreateMenuFilePromptKeepsNativeKeyboardFocus|CreatePixelArtNativeEnterWaitsForConfirmation|AssetsEmptyGridContextMenuSDL|PlatformerVignetteGameView|PostFXEditPreviewWithoutPlay|CameraInspectorShowsRenderedPostStatus|PostFXAndParticlePresetThumbnails|ColdPostMaterialPreviewAndThumbnail|DiagnosticComposerConsoleProfilerNative|SceneViewCaptureAfterEndFrameGL|SceneViewCaptureOrientationMatchesDisplayGL|SceneView3DShows2DSpritePixels)$$'
+	$(GL_ENV) go test -tags aego_gltest ./app/edit -count=1 -run '^Test((Material|Lighting|ImageAsset|ArtScene)AuthoringWorkflowNative|GameUIScreenAuthoringNative|AudioDocumentWaveNative|AudioSourceAnalysisNative|ArtTimelineDurationNative|ArtEffectTemplateNative|ArtWorkingAlphaShadowNative|AuthoredFlipbookParticleGameViewNative|VFXCanvasAndParticlePresetNative|PlatformerEditSourceArtNative|ArtPNGDoubleClickWithInspectorInAssetsDock|LinkedSourcePromptNativeLayout|PlatformerSlicedPNGCopyNative|PlatformerSlicedPNGGameUndoExportNative|RemoteProtocolLauncherNativeConfirmation|RemoteLauncherNativeConfirmation|RemoteLauncherClonesOverLocalTLS|CreateMenuFilePromptKeepsNativeKeyboardFocus|CreatePixelArtNativeEnterWaitsForConfirmation|AssetsEmptyGridContextMenuSDL|PlatformerVignetteGameView|PostFXEditPreviewWithoutPlay|CameraInspectorShowsRenderedPostStatus|PostFXAndParticlePresetThumbnails|ColdPostMaterialPreviewAndThumbnail|DiagnosticComposerConsoleProfilerNative|ScriptToolbarNative|DeveloperGuidesNative|SceneViewCaptureAfterEndFrameGL|SceneViewCaptureOrientationMatchesDisplayGL|SceneView3DShows2DSpritePixels)$$'
 	$(GL_ENV) go test -tags aego_editor,aego_gltest -count=1 -run '^(Test(Mesh2D|SpriteRenderer)TryNativeVisibleOrderAndReset|TestComponentContractProbeRunsNativeAndRejectsUnrunWeb|TestComponentContractObservationWarmupNative|TestNativePersistReadyRequiresLoadedWorldTicks|TestNativePersistComponentWaitsForDelayedWorker|TestNativePersistContractPreservesGate|TestTryGameViewportExcludesInspectorNative|TestPhysicsBackedComponentDemosNative|TestCameraShakeComponentDemoDrivesRealCamera|TestBrowserProcessDeadlineFailsClosed|TestControlledGuideRealNativeViewportAndReset|TestAqueductTileEditsChangeGameView|TestSpritePropertyEditsChangeGameView|TestNoiseGuideGameViews)$$' ./app/docsview
 	$(GL_ENV) SDL_AUDIO_DRIVER=dummy AEGO_PLATFORMER_SHOTS=$(CURDIR)/.cache/stage12/lighting-route AEGO_PARTICLE_SHOTS=$(CURDIR)/.cache/stage12/particle-route AEGO_POSTFX_SHOTS=$(CURDIR)/.cache/stage12/postfx go test -tags aego_gltest -count=1 -run GL\|Screenshots ./tests/integration/
 
@@ -259,7 +262,22 @@ bench-scripts:
 	$(BENCH_GATE) -base $(BENCH_BASE_DIR)/scripts.base.txt -head $(BENCH_DIR)/scripts.txt
 
 # CI gate: allocations only, equal to the saved baseline.
-bench-allocs: bootstrap $(MODULE_BENCH_ALLOCS)
+.PHONY: test-integration-perf
+INTEGRATION_PERF_TESTS := TestRewindScrubMeasure TestReplayAllocsPerFrame TestAnimatorPanelFrameAllocs TestAnimationPanelFrameAllocs TestPaletteFrameAllocs TestEditorFrameAllocsDetectsAddedAllocations TestAgentPanelBudgetOn500Messages TestAgentPanelIdleAllocs
+test-integration-perf: bootstrap
+	@set -eu; \
+	out=$$(mktemp -d "$(CURDIR)/.cache/integration-perf.XXXXXXXX"); \
+	echo "Integration measurements in $$out"; \
+	pattern=$$(printf "%s\n" $(INTEGRATION_PERF_TESTS) | paste -sd '|' -); \
+	AEGO_REWIND_MEASURE="$$out/rewind.txt" SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy \
+	  go test -count=1 -timeout=10m -v -run "^($$pattern)\$$" ./tests/integration >"$$out/tests.log" 2>&1 || { cat "$$out/tests.log"; exit 1; }; \
+	cat "$$out/tests.log"; \
+	test -s "$$out/rewind.txt"; \
+	for name in $(INTEGRATION_PERF_TESTS); do \
+	  grep -Fq -- "--- PASS: $$name (" "$$out/tests.log" || { echo "Missing result: $$name"; exit 1; }; \
+	done
+
+bench-allocs: bootstrap test-integration-perf $(MODULE_BENCH_ALLOCS)
 	go build -o .cache/bin/bench ./tools/bench
 	$(GL_ENV) .cache/bin/bench -baseline $(BENCH_BASELINE) -count 1 -time=false
 	$(GL_ENV) .cache/bin/bench -demo stress-scene -baseline $(BENCH_BASELINE) -count 1 -time=false
@@ -343,6 +361,11 @@ try-size:
 	GOOS=js GOARCH=wasm go build -tags aego_editor,aego_try -trimpath -o .cache/aego-try.wasm ./cmd/aego-try
 	go run ./tools/wasmsize -top 40 .cache/aego-try.wasm
 	go run ./tools/wasmsize -top 15 -depth 2 -prev .cache/aego-try.size.json .cache/aego-try.wasm
+
+.PHONY: web-offline-check
+web-offline-check: web-deps
+	@test -n "$(OFFLINE_RELEASE)" || { echo "Set OFFLINE_RELEASE to a split Web release directory"; exit 2; }
+	CHROMIUM="$(CHROMIUM)" sh tools/websmoke/private-xvfb.sh node tools/websmoke/offline.mjs "$(OFFLINE_RELEASE)" "$(OFFLINE_DEVELOPMENT)"
 
 .PHONY: story-try
 story-try: site web-deps
@@ -514,6 +537,7 @@ ci: web-platformer-fixture-test web-bench-platformer web-bench-legacy-site web-b
 ci-infrastructure-test:
 	python3 -B -m unittest discover -s tools/ci -p test_gameui_acceptance.py
 	python3 -B -m unittest discover -s tools/ci -p test_story_acceptance.py
+	python3 -B -m unittest discover -s tools/ci -p test_developer_acceptance.py
 	python3 -B -m unittest discover -s tools/ci -p test_component_try_evidence.py
 	bash -n tools/acceptance-check.sh
 	bash -n tools/ci/artstudio_snapshot_e2e.sh
@@ -549,12 +573,55 @@ ci-fast: ci-infrastructure-test web-platformer-fixture-test web-stage12-fixture-
 	go test -tags aego_nonative ./core/clock ./core/noise
 	@echo 'Fast checks passed. Full CI runs separately.'
 
+.PHONY: test-debugger test-portable-replay test-scenarios test-project-upgrade test-content-packages test-web-ranges test-installers
+test-debugger test-portable-replay test-scenarios test-project-upgrade test-content-packages test-web-ranges test-installers: export SDL_AUDIO_DRIVER := dummy
+test-debugger test-portable-replay test-scenarios test-project-upgrade test-content-packages test-web-ranges test-installers: export SDL_AUDIODRIVER := dummy
+
+test-debugger:
+	go test -tags aego_nonative -count=1 -run '^Test(DebugDelivery|DebugImage|LocalScriptSteps|DebugPresetAndPlayerProfile|ExportProfileConflicts)$$' ./app/export ./runtime/player ./script/bytecode ./editor/panels/export ./cmd/aego
+	go test -tags aego_nonative,aego_runtime -count=1 -run '^TestNoScriptStepsInPlayer$$' ./runtime/player
+	go test -tags aego_nonative,aego_runtime,aego_scriptdebug -count=1 -run '^TestLocalScriptSteps$$' ./runtime/player
+	go test -tags aego_nonative -count=1 -run '^Test(ScriptKeyAccess|GeneratedSettingsReferences|AgentTargetDefaults|ApplyAllOwnersAndUndoTogether|RestartSettingKeepsActiveOwner|VisibilityRevertsDisplayTrialBeforeDispatch)$$' ./modules/settings ./tests/docs ./app/agent ./editor/panels/projectsettings ./engine/settings
+	go test -tags aego_nonative -count=1 ./editor/core/fuzzy ./script/debugger ./editor/panels/scripteditor ./editor/panels/watch ./editor/panels/docs
+	go test -tags aego_nonative -count=1 -run '^Test(SignalDebugContinuation|DebugFilters|DebuggerFollowsSuspendedCoroutine|ScriptStopThroughEditorBridge|ScriptDebugProtocol|CodeStopFilters|SettingsHelp|SettingsLookup|SettingsConflict|SettingsDisplay|SettingsTransfer|CodeSettingDefinition|CodeBuildReport|CodeDeveloperHelp|DebugSignalInCode|CodeSelectsCaller|ScriptStopInPlay|ScriptReloadDuringStop|ScriptRepeatedPlayStop|CodeCoroutineStep|CodeCaller|CodeConditions|CodeWorkspace|CodeRunToCursor|CodeReload|CodeFixedStep|CodeLostCoroutine|CodeCoroutineLinks|EditorThemeCommand)$$' ./script/runtime ./tests/integration ./app/edit
+
+test-portable-replay:
+	go test -tags aego_nonative -count=1 -run '^Test(ClockPortableBoundary|PortableStreams|PoseSnapshot|PortablePulse|SnapshotCodecLifecycle|SnapshotStaging|SnapshotRejectsDuringTick|ImageObjectGraph|PortableScheduler|PortableRuntime|SnapshotRejectsWrongNodeAndBadSubscriber|RewindExternalResultsAndSlot|SignalRewardReplay|PlatformerPlayTape|PlatformerProjection|DeterminismCoverageJSON|CodeFixedTrace|CodeReplayBoundary|PlayTickTrace|PlayTapeData|PlayTapeAtSceneEntry|PlayTapePositions|PlayTapeTransient|SceneProgressIsolation|CodeTapePicker|CodePlayDiff|ReplayOneMusicLoop|RecordPrivateControls)$$' ./core/clock ./core/rewind ./engine ./scene ./script/vm ./script/coroutine ./script/runtime ./tests/integration ./modules/savegame ./modules/audio ./editor/core/play ./editor/panels/scripteditor ./platform/input ./app/edit
+
+test-scenarios:
+	go test -tags aego_nonative -count=1 -run '^Test(PlayButtonsKeepTickAndPrivacy|GoldenRegions|MovieSelection|MoviePublish|ScriptCaseReport|Scenario.*|RewardScenario|CodeCancelRender|CodeRunsScenario|CodeHistoryScenario|SignalRewardScenarioInCode|UIFixture.*|LastSignalUIFixtures|CodeRunsUnsavedTests|ConsoleKeyboard|ProblemKeyboard|ProblemSetting|ProblemF1AndAgentSnapshot|InspectScenarioSteps|SearchExecutedSteps|ResultKeys|ResultNavigation)$$' ./modules/input ./cmd/aego ./app/run ./app/edit ./app/edit/internal/playcopy ./editor/panels/console ./editor/panels/problems ./editor/panels/scripteditor ./project/diagnostics/summary ./tests/integration
+
+test-project-upgrade:
+	go test -tags aego_nonative -count=1 ./app/projects/upgrade ./project/refactor
+	go test -tags aego_nonative -count=1 -run '^Test(UpgradeFromLauncher|ProjectEditPreservesText|SectionMigrates)$$' ./app/edit ./project ./engine/module
+
+test-content-packages:
+	go test -tags aego_nonative -count=1 -run '^Test(DependencyGraphScale|DependencyUpdateCost|DependenciesIncremental|DependencyReaders|ReportInclusion|ReportRoundTripRetainsReferenceView|ReferenceCycleRestoresAncestor|CodeBuildReport|BranchReferences|ScriptPrefabReferences|AssetDelete|AssetRelocation)$$' ./asset ./asset/pipeline ./editor/panels/references ./app/edit ./tests/integration
+	go test -tags aego_nonative -count=1 ./vfs/pakfs ./app/export/content
+	go test -tags aego_nonative -count=1 -run '^Test(NightWatchDelivery|MissingSavedChapterInstallAndRetry|RejectInvalidPackageSet|PackageLoadMetrics|DeferredChapterInstallAndLease|ConcurrentFirstChapterRead|RuntimeIdentityUsesCompiledSources|BuildIdentitySeparatesImportedContentFromSettings|PackagedPrefabPaths|BranchArchives|TopdownPackages)$$' ./runtime/player ./app/export
+
+test-web-ranges:
+	go test -tags aego_nonative,aego_export_smoke -count=1 -run '^TestWebReportNavigation$$' ./tests/integration
+	go test -tags aego_nonative -count=1 -run '^Test(OfflineCatalog|RangedStartupFollowsMainSceneAssetsOnly)$$' ./app/export
+	GOOS=js GOARCH=wasm go test -count=1 -exec="$(WASM_EXEC)" -run '^TestWeb(ArchiveAbort|PackageBridge)$$' ./runtime/player
+
+test-installers: test-update
+	python3 -B -m unittest discover -s tools/ci -p test_protocol_install.py
+
 SUITE ?=
 ci-suite: export AEGO_CI_SUITE := $(SUITE)
 ci-suite:
 	@case "$$AEGO_CI_SUITE" in \
 	  infra) target=ci-infrastructure-test ;; \
 	  integration-race) target=test-race-integration ;; \
+	  integration-perf) target=test-integration-perf ;; \
+	  debugger) target=test-debugger ;; \
+	  replay) target=test-portable-replay ;; \
+	  scenarios) target=test-scenarios ;; \
+	  migration) target=test-project-upgrade ;; \
+	  packages) target=test-content-packages ;; \
+	  web-ranges) target=test-web-ranges ;; \
+	  installers) target=test-installers ;; \
 	  story) target=test-story-fast ;; \
 	  studio-core) target=studio-web-test ;; \
 	  component-try) target=component-try ;; \

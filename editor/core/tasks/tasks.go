@@ -1,6 +1,7 @@
 package tasks
 
 import (
+	"context"
 	"math"
 	"slices"
 	"sync/atomic"
@@ -44,6 +45,8 @@ type Task struct {
 	err      error
 	progress atomic.Uint32
 	canceled atomic.Bool
+	ctx      context.Context
+	cancel   context.CancelFunc
 	work     func(t *Task) error
 	step     Step
 	then     []func(t *Task)
@@ -63,6 +66,16 @@ func (t *Task) Err() error {
 
 func (t *Task) Cancel() {
 	t.canceled.Store(true)
+	if t.cancel != nil {
+		t.cancel()
+	}
+}
+
+func (t *Task) Context() context.Context {
+	if t.ctx == nil {
+		return context.Background()
+	}
+	return t.ctx
 }
 
 func (t *Task) Canceled() bool {
@@ -130,6 +143,7 @@ func (q *Queue) add(s Spec, lane Lane) *Task {
 
 func (q *Queue) Work(s Spec, fn func(t *Task) error) *Task {
 	t := q.add(s, LaneWorker)
+	t.ctx, t.cancel = context.WithCancel(context.Background())
 	t.work = fn
 	q.pending = append(q.pending, t)
 	return t
@@ -173,6 +187,10 @@ func (q *Queue) finish(t *Task, err error) {
 			q.recent = slices.Delete(q.recent, 0, over)
 		}
 	}
+	if t.cancel != nil {
+		t.cancel()
+	}
+	t.work, t.step = nil, nil
 	then := t.then
 	t.then = nil
 	for _, fn := range then {

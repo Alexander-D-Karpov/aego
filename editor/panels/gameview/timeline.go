@@ -55,8 +55,14 @@ func (b *TimelineBar) Apply() {
 	n := b.pending
 	if b.release {
 		b.release, b.pending = false, -1
-		if n != b.sought && b.seekErr == "" {
-			if err := b.src.Seek(n); err != nil {
+		if b.seekErr == "" {
+			var err error
+			if n != b.sought {
+				err = b.src.Seek(n)
+			} else if fin, ok := b.src.(interface{ FinishScrub() error }); ok {
+				err = fin.FinishScrub()
+			}
+			if err != nil {
 				b.seekErr = err.Error()
 			}
 		}

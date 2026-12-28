@@ -19,6 +19,7 @@ import (
 	"go.akarpov.ru/aego/editor/core/artedit"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/panels/scripteditor"
 	art "go.akarpov.ru/aego/modules/art/document"
 	"go.akarpov.ru/aego/modules/render2d"
 	"go.akarpov.ru/aego/platform/sdl"
@@ -38,6 +39,14 @@ func TestArtWorkspaceContinuityNative(t *testing.T) {
 			t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 			t.Setenv("XDG_DATA_HOME", t.TempDir())
 			p := newProject(t)
+			const script = "scripts/workspace/helper.aes"
+			path := filepath.Join(p.Root, script)
+			if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte("package workspace\n\nfunc Offset(x int) int { return x + 1 }\n"), 0644); err != nil {
+				t.Fatal(err)
+			}
 			d, err := art.New(16, 16, art.RGBA, art.DefaultLimits())
 			if err != nil {
 				t.Fatal(err)
@@ -212,7 +221,19 @@ func TestArtWorkspaceContinuityNative(t *testing.T) {
 			ws.ToggleMaximize(first.panelID)
 			ws.Switch(workspace.Design)
 			ws.Show(first.panelID)
+			ws.Tree.DockPanel(first.panelID, ws.Tree.FindPanel(workspace.Scene), dock.SideRight)
+			ws.Show(workspace.Scene)
 			ws.Focus(first.panelID)
+			step()
+			assertSplit := func() {
+				t.Helper()
+				for _, panel := range []string{workspace.Scene, first.panelID} {
+					if _, ok := ws.Tree.PanelRect(panel); !ok {
+						t.Fatal("missing pane", panel)
+					}
+				}
+			}
+			assertSplit()
 			if root, ok := ws.Tree.Node(ws.Tree.Root()); ok && root.Kind == dock.KindSplit {
 				root.Ratio = .27
 			}
@@ -227,6 +248,9 @@ func TestArtWorkspaceContinuityNative(t *testing.T) {
 			for i, name := range []string{workspace.Design, workspace.Art, workspace.Animation, workspace.VFX, workspace.Programming, workspace.Audio, workspace.Default, workspace.Design} {
 				if !ws.Switch(name) {
 					t.Fatal("factory workspace is unavailable", name)
+				}
+				if name == workspace.Programming {
+					ed.OpenScript(script, 3)
 				}
 				if name == workspace.Animation {
 					for range 2 {
@@ -244,11 +268,19 @@ func TestArtWorkspaceContinuityNative(t *testing.T) {
 					step()
 				}
 				assertDocuments()
+				if name == workspace.Programming {
+					if _, ok := ws.Tree.PanelRect(scripteditor.PanelID(script)); !ok || ed.Docs.Script(script) == nil {
+						t.Fatal("Programming cannot display the script")
+					}
+				}
 				capture(fmt.Sprintf("%02d-%s", i, name))
 			}
 			if !ws.Switch(user) || !bytes.Equal(ws.Tree.Save(), userTree) {
 				t.Fatal("factory workspace visits overwrote a named user layout")
 			}
+			step()
+			assertSplit()
+			assertDocuments()
 			ws.Switch(workspace.Art)
 			ws.ResetLayout()
 			assertDocuments()

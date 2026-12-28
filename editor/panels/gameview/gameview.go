@@ -63,7 +63,11 @@ type Panel struct {
 }
 
 func New(c *play.Controller, vp *services.Viewport) *Panel {
-	return &Panel{play: c, vp: vp, hasCamera: true, tl: NewTimelineBar(c)}
+	p := &Panel{play: c, vp: vp, hasCamera: true}
+	if play.RecordingEnabled {
+		p.tl = NewTimelineBar(c)
+	}
+	return p
 }
 
 func Register(cmds *command.Registry, o *context.Overlays) error {
@@ -119,7 +123,9 @@ func (p *Panel) Close() {
 
 func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	ui := f.UI
-	p.tl.Apply()
+	if p.tl != nil {
+		p.tl.Apply()
+	}
 	if p.probe != nil && (p.play.State() == play.Stopped || p.play.World() != p.probeWorld) {
 		p.stopProbe()
 	}
@@ -151,7 +157,9 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 			p.capture = nil
 		}
 		p.bar = mathx.Rect{}
-		p.tl.Reset()
+		if p.tl != nil {
+			p.tl.Reset()
+		}
 		if p.vp.CameraPreview != nil {
 			p.previewScene = p.vp.CameraPreview()
 		}
@@ -172,10 +180,14 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	id := ui.ID("view")
 	origin := mathx.Vec2{X: r.X, Y: r.Y}
 	p.bar = mathx.Rect{}
-	p.tl.Clear()
+	if p.tl != nil {
+		p.tl.Clear()
+	}
 	if !p.play.Captured() && !p.vp.Bare {
 		p.toolbar(ui, r)
-		p.tl.Draw(ui, r)
+		if p.tl != nil {
+			p.tl.Draw(ui, r)
+		}
 	}
 	m := ui.Mouse()
 	p.controls = mathx.Rect{}
@@ -186,7 +198,7 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 			p.controls = p.Recording.Draw(ui, r)
 		}
 	}
-	onBar := p.bar.Contains(m) || p.tl.Holds(m) || p.controls.Contains(m)
+	onBar := p.bar.Contains(m) || (p.tl != nil && p.tl.Holds(m)) || p.controls.Contains(m)
 	if p.probe != nil && !p.play.Captured() {
 		if ui.KeyPressed(input.KeyEscape) {
 			p.stopProbe()

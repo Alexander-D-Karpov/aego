@@ -2,6 +2,7 @@ package run
 
 import (
 	"encoding/hex"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
@@ -27,19 +28,28 @@ type DeterminismOptions struct {
 	Seed      uint64
 	FrameTime float64
 	ScenePath string
+	Strict    bool
+}
+
+type FrameDigest struct {
+	Frame  int
+	Tick   uint64
+	Digest string
 }
 
 type DeterminismReport struct {
-	Frames   int
-	Diverged int
-	Hash     [32]byte
-	Covered  []string
-	Skipped  []string
-}
-
-type checkpoint struct {
-	frame int
-	sum   [32]byte
+	Version                    int
+	Tick, OtherTick            uint64
+	Fixed                      bool
+	Section, Owner, OtherOwner string
+	Before, After              string
+	Checkpoints                []FrameDigest
+	Frames                     int
+	Diverged                   int
+	Hash                       [32]byte
+	Covered                    []string
+	Skipped                    []string
+	SnapshotOwners             []engine.SnapshotOwner
 }
 
 func (o DeterminismOptions) withDefaults() DeterminismOptions {
@@ -58,7 +68,8 @@ func (o DeterminismOptions) withDefaults() DeterminismOptions {
 	return o
 }
 
-func WorldHash(w *engine.World, h *rewind.Hasher) (sum [32]byte, covered, skipped []string) {
+// LegacyWorldHash reads unversioned CLI state checks from before owner framing.
+func LegacyWorldHash(w *engine.World, h *rewind.Hasher) (sum [32]byte, covered, skipped []string) {
 	h.Reset()
 	w.Time.Hash(h)
 	if w.Random != nil {
@@ -77,49 +88,75 @@ func WorldHash(w *engine.World, h *rewind.Hasher) (sum [32]byte, covered, skippe
 	return h.Sum(), covered, skipped
 }
 
-func determinismPass(p *project.Project, o DeterminismOptions, mods []sdk.Module) ([]checkpoint, []string, []string, error) {
+func determinismPass(p *project.Project, o DeterminismOptions, mods []sdk.Module, trace *stateTrace, rep *DeterminismReport, replay bool) error {
 	a, err := Open(p, Config{Headless: true, frameJobs: true, FrameTime: o.FrameTime, Seed: o.Seed, ScenePath: o.ScenePath, Logger: log.Nop(), NoProfile: true}, mods...)
 	if err != nil {
-		return nil, nil, nil, err
+		return err
 	}
 	defer a.Close()
 	w := a.Engine.MainWorld()
 	h := rewind.NewHasher()
 	driver := a.Driver()
-	var out []checkpoint
-	var covered, skipped []string
-	for f := 1; f <= o.Frames; f++ {
-		if !a.Engine.Step(driver) {
-			return nil, nil, nil, fmt.Errorf("the game stopped at frame %d: %v", f, a.Engine.Err())
+	var parts []engine.StateSection
+	var frame int
+	sample := func(fixed bool) {
+		if err != nil || rep.Diverged != 0 {
+			return
 		}
-		if f%o.Every == 0 || f == o.Frames {
-			var sum [32]byte
-			sum, covered, skipped = WorldHash(w, h)
-			out = append(out, checkpoint{frame: f, sum: sum})
+		var sum [32]byte
+		sum, parts = w.StateDigest(h, parts)
+		rep.coverage(parts)
+		if o.Strict && len(rep.Skipped) > 0 {
+			err = fmt.Errorf("state hash is missing owner %q at frame %d", rep.Skipped[0], frame)
+			return
+		}
+		pt := checkpoint{frame: frame, tick: w.Time.Tick(), fixed: fixed, sum: sum}
+		if replay {
+			trace.compare(pt, parts, rep)
+			return
+		}
+		err = trace.append(pt, parts)
+		if !fixed && (frame%o.Every == 0 || frame == o.Frames) {
+			rep.Hash = sum
+			rep.Checkpoints = append(rep.Checkpoints, FrameDigest{frame, pt.tick, hex.EncodeToString(sum[:])})
 		}
 	}
-	return out, covered, skipped, nil
+	prev := w.AfterFixed
+	w.AfterFixed = func() {
+		if prev != nil {
+			prev()
+		}
+		sample(true)
+	}
+	defer func() { w.AfterFixed = prev }()
+	for frame = 1; frame <= o.Frames; frame++ {
+		if !a.Engine.Step(driver) {
+			return fmt.Errorf("the game stopped at frame %d: %v", frame, a.Engine.Err())
+		}
+		sample(false)
+		if frame == o.Frames || err != nil || rep.Diverged != 0 {
+			rep.SnapshotOwners = w.SnapshotCoverage()
+		}
+		if err != nil || rep.Diverged != 0 {
+			return err
+		}
+	}
+	return nil
 }
 
 func Determinism(p *project.Project, o DeterminismOptions, mods ...sdk.Module) (DeterminismReport, error) {
 	o = o.withDefaults()
-	first, covered, skipped, err := determinismPass(p, o, mods)
-	if err != nil {
-		return DeterminismReport{}, err
+	var trace stateTrace
+	rep := DeterminismReport{Version: engine.StateHashVersion, Frames: o.Frames}
+	if err := determinismPass(p, o, mods, &trace, &rep, false); err != nil {
+		return rep, err
 	}
-	second, _, _, err := determinismPass(p, o, mods)
-	if err != nil {
-		return DeterminismReport{}, err
+	if err := determinismPass(p, o, mods, &trace, &rep, true); err != nil {
+		return rep, err
 	}
-	rep := DeterminismReport{Frames: o.Frames, Covered: covered, Skipped: skipped}
-	for i := range first {
-		if i >= len(second) || first[i].sum != second[i].sum {
-			rep.Diverged = first[i].frame
-			break
-		}
-	}
-	if n := len(first); n > 0 {
-		rep.Hash = first[n-1].sum
+	if rep.Diverged == 0 && trace.read != len(trace.points) {
+		pt := trace.points[trace.read]
+		rep.Diverged, rep.Tick, rep.Fixed, rep.Section = pt.frame, pt.tick, pt.fixed, "schedule"
 	}
 	return rep, nil
 }
@@ -144,23 +181,49 @@ func determinismTool(p *project.Project, args []string, stdout, stderr io.Writer
 	every := fs.Int("every", defaultDetEvery, "frames between hash checkpoints")
 	seed := fs.Uint64("seed", defaultDetSeed, "random seed of both runs")
 	scenePath := fs.String("scene", "", "scene file instead of the main scene")
+	strict := fs.Bool("strict", false, "reject owners without a state hash")
+	asJSON := fs.Bool("json", false, "write the structured determinism report")
 	verbose := fs.Bool("v", false, "list the services the hash covers and skips")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
-	rep, err := Determinism(p, DeterminismOptions{Frames: *frames, Every: *every, Seed: *seed, ScenePath: *scenePath}, mods...)
+	if *frames <= 0 || *every <= 0 {
+		fmt.Fprintln(stderr, "frames and every must be positive")
+		return 2
+	}
+	rep, err := Determinism(p, DeterminismOptions{Strict: *strict, Frames: *frames, Every: *every, Seed: *seed, ScenePath: *scenePath}, mods...)
+	if *asJSON {
+		if encodeErr := json.NewEncoder(stdout).Encode(rep); encodeErr != nil {
+			fmt.Fprintln(stderr, encodeErr)
+			return 1
+		}
+		if err == nil && rep.Diverged == 0 {
+			return 0
+		}
+	}
 	if err != nil {
 		fmt.Fprintln(stderr, "aego:", err)
 		return 1
 	}
-	if *verbose {
+	if *verbose && !*asJSON {
 		fmt.Fprintln(stdout, "covered: "+strings.Join(rep.Covered, ", "))
+		for _, v := range rep.SnapshotOwners {
+			version := "none"
+			if v.CodecVersion != 0 {
+				version = fmt.Sprint(v.CodecVersion)
+			}
+			fmt.Fprintf(stdout, "snapshot %q: hash=%t codec=%s\n", v.ID, v.HasHash, version)
+		}
 		if len(rep.Skipped) > 0 {
 			fmt.Fprintln(stdout, "not covered: "+strings.Join(rep.Skipped, ", "))
 		}
 	}
 	if rep.Diverged > 0 {
-		fmt.Fprintf(stderr, "determinism: the runs diverge by frame %d of %d\n", rep.Diverged, rep.Frames)
+		phase := "frame end"
+		if rep.Fixed {
+			phase = "fixed end"
+		}
+		fmt.Fprintf(stderr, "determinism: first difference at frame %d of %d, tick %d (%s), %s %q / %q: %s / %s\n", rep.Diverged, rep.Frames, rep.Tick, phase, rep.Section, rep.Owner, rep.OtherOwner, rep.Before, rep.After)
 		return 1
 	}
 	fmt.Fprintf(stdout, "determinism: ok, %d frames, %s\n", rep.Frames, hex.EncodeToString(rep.Hash[:8]))

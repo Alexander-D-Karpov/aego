@@ -1,6 +1,7 @@
 package asset
 
 import (
+	"bytes"
 	"testing"
 
 	"go.akarpov.ru/aego/core/ids"
@@ -68,5 +69,14 @@ func TestIndexRejectsNewerVersion(t *testing.T) {
 	src := []byte("index version=99 {}\n")
 	if _, err := ReadIndex(src, "x"); err == nil {
 		t.Fatal("a newer index version must be rejected")
+	}
+}
+
+func TestIndexSortSameNameIsIndependentOfInsertion(t *testing.T) {
+	a := Entry{ID: ids.AssetID{Lo: 1}, Kind: ArtAudio, Name: "assets/jump", Source: "assets/jump.wav"}
+	b := Entry{ID: ids.AssetID{Lo: 2}, Kind: ArtData, Name: "assets/jump", Source: "assets/jump.aedata"}
+	data := func(x, y Entry) []byte { i := NewIndex(); i.Put(x); i.Put(y); i.Sort(); return WriteIndex(i) }
+	if !bytes.Equal(data(a, b), data(b, a)) {
+		t.Fatal("equal names changed the order of the manifest")
 	}
 }

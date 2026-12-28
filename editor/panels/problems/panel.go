@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/agentdiagnostics"
 	"go.akarpov.ru/aego/editor/core/context"
@@ -28,21 +29,23 @@ type row struct {
 }
 
 type Panel struct {
-	known     map[string]bool
-	markAt    float64
-	src       services.Problems
-	nav       services.Navigation
-	showErr   bool
-	showWarn  bool
-	filter    string
-	list      []context.ScriptProblem
-	view      []context.ScriptProblem
-	rows      []row
-	collapsed map[string]bool
-	scroll    float32
-	selKey    string
-	Opened    int
-	Scene     func(path string) *scene.Scene
+	FindAssetUses func(ids.AssetID)
+	ScriptStop    func(*core.Context, mathx.Rect) float32
+	known         map[problemKey]bool
+	markAt        float64
+	src           services.Problems
+	nav           services.Navigation
+	showErr       bool
+	showWarn      bool
+	filter        string
+	list          []context.ScriptProblem
+	view          []context.ScriptProblem
+	rows          []row
+	collapsed     map[string]bool
+	scroll        float32
+	selKey        problemKey
+	Opened        int
+	Scene         func(path string) *scene.Scene
 	// Ask prefills the Agent panel; nil hides Ask Agent to Fix.
 	Ask    func(prompt string)
 	menu   context.ScriptProblem
@@ -68,7 +71,7 @@ func (p *Panel) Focus(filter string) {
 
 // Mark lights the problems that appear after now for a few seconds, for follow mode.
 func (p *Panel) Mark(now float64) {
-	p.known = make(map[string]bool, len(p.list))
+	p.known = make(map[problemKey]bool, len(p.list))
 	for i := range p.list {
 		p.known[key(&p.list[i])] = true
 	}
@@ -78,11 +81,21 @@ func (p *Panel) Mark(now float64) {
 // newTime is how long problems that appeared while following stay lit.
 const newTime = 3.0
 
-func key(pr *context.ScriptProblem) string {
-	return pr.Category + ":" + pr.Path + ":" + strconv.Itoa(pr.Line) + ":" + strconv.Itoa(pr.Col) + ":" + pr.Node.String() + ":" + pr.Asset.String() + ":" + pr.Code + ":" + pr.Field
+type problemKey struct {
+	category, path, code, field, setting string
+	line, col                            int
+	node                                 ids.NodeID
+	asset                                ids.AssetID
+}
+
+func key(pr *context.ScriptProblem) problemKey {
+	return problemKey{pr.Category, pr.Path, pr.Code, pr.Field, pr.Setting, pr.Line, pr.Col, pr.Node, pr.Asset}
 }
 
 func where(pr *context.ScriptProblem) string {
+	if pr.Setting != "" {
+		return pr.Setting
+	}
 	if !pr.Node.IsZero() {
 		return i18n.Tr("editor.problems.node_v", "node {v}", i18n.Str("v", pr.Node.String()[:8]))
 	}
@@ -120,7 +133,7 @@ func (p *Panel) refresh() (int, int) {
 		if (pr.Error && !p.showErr) || (!pr.Error && !p.showWarn) {
 			continue
 		}
-		if q != "" && !strings.Contains(strings.ToLower(pr.Category+" "+pr.Path+" "+pr.Package+" "+pr.Code+" "+pr.Message), q) {
+		if q != "" && !strings.Contains(strings.ToLower(pr.Category+" "+pr.Path+" "+pr.Package+" "+pr.Setting+" "+pr.Code+" "+pr.Message), q) {
 			continue
 		}
 		p.view = append(p.view, pr)
@@ -161,16 +174,65 @@ func (p *Panel) refresh() (int, int) {
 	return errs, warns
 }
 
-func (p *Panel) selected() *context.ScriptProblem {
-	if p.selKey == "" {
-		return nil
-	}
-	for i := range p.view {
-		if key(&p.view[i]) == p.selKey {
-			return &p.view[i]
+func (p *Panel) selection() (int, *context.ScriptProblem) {
+	if p.selKey != (problemKey{}) {
+		for i, r := range p.rows {
+			if !r.file && key(&p.view[r.index]) == p.selKey {
+				return i, &p.view[r.index]
+			}
 		}
 	}
-	return nil
+	return -1, nil
+}
+
+func helpLocation(pr *context.ScriptProblem) context.Location {
+	if pr.Setting != "" {
+		return context.DocsAt(context.GuideSettings, pr.Setting)
+	}
+	if pr.Category == "tests" && (pr.Code == "scenario" || strings.HasPrefix(pr.Code, "scenario.") || pr.Code == "") {
+		return context.DocsAt(context.GuideTests, "")
+	}
+	return context.DocsAt(pr.Code, pr.Code)
+}
+
+func (p *Panel) open(pr *context.ScriptProblem) {
+	p.selKey = key(pr)
+	if p.nav != nil {
+		p.Opened++
+		p.nav.Open(pr.Location())
+	}
+}
+
+// File headings and collapsed groups are not diagnostics.
+func (p *Panel) navigate(ui *core.Context, row int, sel *context.ScriptProblem) int {
+	delta := 1
+	switch {
+	case ui.KeyRepeated(input.KeyDown):
+	case ui.KeyRepeated(input.KeyUp):
+		delta = -1
+		if row < 0 {
+			row = len(p.rows)
+		}
+	case ui.KeyPressed(input.KeyHome):
+		row = -1
+	case ui.KeyPressed(input.KeyEnd):
+		row, delta = len(p.rows), -1
+	case ui.KeyPressed(input.KeyEnter), ui.KeyPressed(input.KeyKPEnter):
+		if sel != nil {
+			p.open(sel)
+		}
+		return -1
+	default:
+		return -1
+	}
+	for i := row + delta; i >= 0 && i < len(p.rows); i += delta {
+		r := p.rows[i]
+		if !r.file {
+			p.selKey = key(&p.view[r.index])
+			return i
+		}
+	}
+	return -1
 }
 
 func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
@@ -193,7 +255,18 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		widgets.SearchField(ui, ui.ID("search"), mathx.Rect{X: x, Y: bar.Y, W: right - x, H: bar.H}, &p.filter)
 	}
 	top := bar.Y + bar.H + th.Spacing
-	sel := p.selected()
+	if p.ScriptStop != nil && r.Y+r.H-top >= th.RowHeight*2 {
+		top += p.ScriptStop(ui, mathx.Rect{X: bar.X, Y: top, W: bar.W, H: th.RowHeight})
+	}
+	selected, sel := p.selection()
+	reveal := -1
+	plain := !ui.AnyPopup() && !ui.ModalActive() && ui.Mods()&(input.ModShift|input.ModCtrl|input.ModAlt|input.ModSuper) == 0
+	if f.Focused && plain && ui.Focus() == 0 {
+		reveal = p.navigate(ui, selected, sel)
+		if reveal >= 0 {
+			sel = &p.view[p.rows[reveal].index]
+		}
+	}
 	detailH := float32(0)
 	if sel != nil {
 		detailH = min(th.RowHeight*4.5, (r.Y+r.H-top)/2)
@@ -206,6 +279,9 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		}
 		ui.TextIn(list, msg, th.TextDisabled, core.AlignCenter)
 	}
+	if reveal >= 0 {
+		widgets.EnsureVisible(&p.scroll, reveal, th.RowHeight, list.H)
+	}
 	var hovered *context.ScriptProblem
 	widgets.VirtualList(ui, ui.ID("list"), list, len(p.rows), th.RowHeight, &p.scroll, func(i int, rr mathx.Rect) {
 		p.drawRow(ui, i, rr)
@@ -214,13 +290,15 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		}
 	})
 	p.problemMenu(ui)
-	if ui.KeyPressed(input.KeyF1) && p.nav != nil {
+	if plain && ui.KeyPressed(input.KeyF1) && p.nav != nil {
 		target := hovered
 		if target == nil && f.Focused {
 			target = sel
 		}
-		if target != nil && target.Code != "" {
-			p.nav.Open(context.DocsAt(target.Code, target.Code))
+		if target != nil {
+			if loc := helpLocation(target); loc.Ref != "" {
+				p.nav.Open(loc)
+			}
 		}
 	}
 	if sel == nil || detailH <= 0 {
@@ -230,14 +308,19 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	ui.Rect(dr, th.PanelAlt)
 	ui.PushClip(dr)
 	// Keep the action pinned above the detail text, even for long diagnostics.
-	help := sel.Code != "" && p.nav != nil
+	locHelp := helpLocation(sel)
+	help := locHelp.Ref != "" && p.nav != nil
 	if (p.Ask != nil || help) && dr.H >= th.RowHeight+2*th.Padding {
 		button := mathx.Rect{X: dr.X + th.Padding, Y: dr.Y + th.Padding, W: dr.W - 2*th.Padding, H: th.RowHeight}
 		if help && button.W >= button.H {
 			book := button
 			book.W = book.H
-			if widgets.IconButton(ui, ui.ID("help-selected-diagnostic"), book, "help.book", sel.Code+" · F1") {
-				p.nav.Open(context.DocsAt(sel.Code, sel.Code))
+			label := locHelp.Query
+			if label == "" {
+				label = i18n.Tr("editor.docs.title", "Documentation")
+			}
+			if widgets.IconButton(ui, ui.ID("help-selected-diagnostic"), book, "help.book", label+" · F1") {
+				p.nav.Open(locHelp)
 			}
 			button.X += book.W + th.Spacing
 			button.W -= book.W + th.Spacing
@@ -286,10 +369,13 @@ func (p *Panel) drawRow(ui *core.Context, i int, rr mathx.Rect) {
 		}
 		widgets.Chevron(ui, mathx.Rect{X: rr.X, Y: rr.Y, W: th.Indent, H: rr.H}, !p.collapsed[rw.path], th.TextDim)
 		x := rr.X + th.Indent + 4
-		name := path.Base(rw.path)
+		name, dir := path.Base(rw.path), path.Dir(rw.path)
+		if rw.path == "" {
+			name, dir = i18n.Tr("editor.problems.title", "Problems"), ""
+		}
 		ui.Text(name, mathx.Vec2{X: x, Y: ui.TextY(rr)}, th.Text)
 		x += ui.TextSize(name).X + 10
-		ui.Text(path.Dir(rw.path), mathx.Vec2{X: x, Y: ui.TextY(rr)}, th.TextDim)
+		ui.Text(dir, mathx.Vec2{X: x, Y: ui.TextY(rr)}, th.TextDim)
 		counts := ""
 		if rw.errs > 0 {
 			counts = i18n.TrN("editor.problems.errors", int64(rw.errs), "{n} error", "{n} errors")
@@ -311,11 +397,9 @@ func (p *Panel) drawRow(ui *core.Context, i int, rr mathx.Rect) {
 	k := key(pr)
 	id := core.IDSeq(ui.ID("row"), i)
 	if ui.Pressed(id, rr) {
-		p.selKey = k
-		p.Opened++
-		p.nav.Open(pr.Location())
+		p.open(pr)
 	}
-	if p.Ask != nil && ui.RightClicked(id, rr) {
+	if (p.Ask != nil || p.FindAssetUses != nil && !pr.Asset.IsZero()) && ui.RightClicked(id, rr) {
 		p.selKey, p.menu = k, *pr
 		widgets.OpenContextMenu(ui, p.menuID)
 	}
@@ -373,7 +457,10 @@ func (p *Panel) problemMenu(ui *core.Context) {
 	if !widgets.ContextMenu(ui, p.menuID) {
 		return
 	}
-	if widgets.MenuItemIcon(ui, i18n.Tr("editor.problems.ask_agent_to_fix", "Ask Agent to Fix"), "", "panel.agent", true, false) {
+	if p.FindAssetUses != nil && !p.menu.Asset.IsZero() && widgets.MenuItemIcon(ui, i18n.Tr("editor.inspector.find_references", "Find References"), "", "panel.references", true, false) {
+		p.FindAssetUses(p.menu.Asset)
+	}
+	if p.Ask != nil && widgets.MenuItemIcon(ui, i18n.Tr("editor.problems.ask_agent_to_fix", "Ask Agent to Fix"), "", "panel.agent", true, false) {
 		p.Ask(askPrompt(&p.menu))
 	}
 	widgets.EndContextMenu(ui)

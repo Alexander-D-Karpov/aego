@@ -12,13 +12,37 @@ import (
 )
 
 type Issue struct {
+	Line     int    `json:"line,omitempty"`
 	Code     string `json:"code"`
 	Severity string `json:"severity"`
 	Message  string `json:"message"`
 	File     string `json:"file,omitempty"`
 }
 
+const ReportVersion = 1
+
 type Report struct {
+	Payload        string            `json:"payloadHash,omitempty"`
+	ProjectInputs  string            `json:"projectHash,omitempty"`
+	RuntimeInputs  string            `json:"runtimeHash,omitempty"`
+	TrimPrefabs    bool              `json:"trimPrefabs,omitempty"`
+	PrefabFolders  string            `json:"prefabFolders,omitempty"`
+	Prefabs        []PrefabDecision  `json:"prefabs,omitempty"`
+	DefaultSources map[string]string `json:"defaultSources,omitempty"`
+	Split          bool              `json:"split,omitempty"`
+	PresetID       string            `json:"presetId,omitempty"`
+	Stored         bool              `json:"stored,omitempty"`
+	MaxBytes       int64             `json:"maxBytes,omitempty"`
+
+	StartMuted  bool                  `json:"startMuted,omitempty"`
+	Version     int                   `json:"version"`
+	Engine      string                `json:"engine"`
+	Output      *Footprint            `json:"outputBytes,omitempty"`
+	Comparison  *Comparison           `json:"comparison,omitempty"`
+	Inputs      string                `json:"inputHash,omitempty"`
+	Published   bool                  `json:"published"`
+	Previous    string                `json:"previous,omitempty"`
+	Layout      *Composition          `json:"composition,omitempty"`
 	Target      string                `json:"target"`
 	Profile     string                `json:"profile"`
 	Out         string                `json:"out"`
@@ -51,7 +75,7 @@ func (r *Report) setDiagnostics(ds []problems.Diagnostic) {
 	r.Diagnostics = ds
 	r.Issues = make([]Issue, 0, len(ds))
 	for _, d := range ds {
-		r.Issues = append(r.Issues, Issue{Code: d.Code, Severity: severity(d.Severity), Message: d.Message, File: d.Subject.File})
+		r.Issues = append(r.Issues, Issue{Code: d.Code, Severity: severity(d.Severity), Message: d.Message, File: d.Subject.File, Line: d.Subject.Line})
 	}
 	r.Blocked = Blocking(ds) > 0
 }
@@ -70,6 +94,22 @@ func Bytes(n int64) string {
 
 func (r *Report) Lines() [][2]string {
 	out := [][2]string{{"Target", r.Target}, {"Profile", r.Profile}, {"Output", r.Out}}
+	if r.TrimPrefabs || r.PrefabFolders != "" {
+		for _, p := range r.Prefabs {
+			if p.Excluded {
+				out = append(out, [2]string{"Excluded " + p.Source, Bytes(p.Prepared)})
+			}
+		}
+	}
+	if r.PresetID != "" {
+		out = append(out, [2]string{"Preset", r.PresetID})
+	}
+	if r.MaxBytes > 0 {
+		out = append(out, [2]string{"Output limit", Bytes(r.MaxBytes)})
+	}
+	if r.Previous != "" {
+		out = append(out, [2]string{"Previous output", r.Previous})
+	}
 	if r.Binary != "" {
 		s := r.Binary + " (" + Bytes(r.BinarySize)
 		if r.BinaryGzip > 0 {
@@ -81,6 +121,18 @@ func (r *Report) Lines() [][2]string {
 		out = append(out, [2]string{"Data", Bytes(r.DataSize) + " in " + strconv.Itoa(r.Artifacts) + " artifacts"})
 		for _, s := range r.Data {
 			out = append(out, [2]string{"  " + s.Kind, Bytes(s.Bytes) + ", " + strconv.Itoa(s.Count)})
+		}
+	}
+	if r.Output != nil {
+		out = append(out, [2]string{"Support files", Bytes(r.Output.Other)}, [2]string{"On disk", Bytes(r.Output.Total)})
+	}
+	if r.Comparison != nil {
+		if len(r.Comparison.Settings) > 0 {
+			out = append(out, [2]string{"Changed settings", strings.Join(r.Comparison.Settings, ", ")})
+		}
+		out = append(out, [2]string{"Size change", fmt.Sprintf("%+d B", r.Comparison.Bytes)})
+		for _, c := range r.Comparison.Changes {
+			out = append(out, [2]string{c.Path, strings.Join(c.Changes, ", ")})
 		}
 	}
 	if len(r.Modules) > 0 {
@@ -98,6 +150,9 @@ func (r *Report) Lines() [][2]string {
 func (r *Report) Print(w io.Writer) {
 	for _, is := range r.Issues {
 		file := is.File
+		if is.Line > 0 {
+			file += ":" + strconv.Itoa(is.Line)
+		}
 		if file == "" {
 			file = "export"
 		}
@@ -107,7 +162,7 @@ func (r *Report) Print(w io.Writer) {
 		fmt.Fprintf(w, "export: blocked by %d problem(s)\n", Blocking(r.Diagnostics))
 		return
 	}
-	if r.Error != "" || r.Binary == "" {
+	if r.Error != "" || (r.Binary == "" && !r.TrimPrefabs && r.PrefabFolders == "") {
 		return
 	}
 	width := 0

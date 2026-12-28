@@ -80,3 +80,37 @@ func TestEmitZeroAllocs(t *testing.T) {
 		t.Fatalf("emit allocates %.1f", n)
 	}
 }
+
+func TestSnapshotReusedConnectionOrder(t *testing.T) {
+	r := New()
+	src := ScriptSource(1)
+	sub := func(n int) Handle { return r.Connect(Conn{Src: src, Dst: 1, Method: n}) }
+	first := sub(1)
+	sub(2)
+	r.Disconnect(first)
+	last := sub(3)
+	r.Disconnect(sub(4))
+	b, err := r.SnapshotBytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := RestoreRegistry(b, func(c *Conn) bool { return true })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.Connected(first) || !loaded.Connected(last) {
+		t.Fatal("connection generation lost")
+	}
+	var order []int
+	err = loaded.Emit(src, 0, nil, func(c Conn, args []vm.Value) (bool, error) { order = append(order, c.Method); return true, nil })
+	if err != nil || !slices.Equal(order, []int{2, 3}) {
+		t.Fatal(order, err)
+	}
+	if sub(5) != loaded.Connect(Conn{Src: src, Dst: 1, Method: 5}) {
+		t.Fatal("free list order changed")
+	}
+	r.Connect(Conn{Src: src, Go: func([]vm.Value) {}})
+	if _, err := r.SnapshotBytes(); err == nil {
+		t.Fatal("silently omitted external callback")
+	}
+}

@@ -446,3 +446,43 @@ func TestExternalApplyInstallsHistoryBeforeImportCallback(t *testing.T) {
 		t.Fatalf("lost callback edit: %v", err)
 	}
 }
+
+func TestLinkedEntriesNeverAdvanceOneHistory(t *testing.T) {
+	a, b := New(nil), New(nil)
+	x, y := &counter{}, &counter{}
+	tx := []*Transaction{a.Begin("both"), b.Begin("both")}
+	for i, v := range []*counter{x, y} {
+		if err := tx[i].Exec(&add{c: v, delta: 4}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	fail := false
+	if err := CommitLinked(tx, func(back bool) error {
+		if fail {
+			return errors.New("disk conflict")
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.Exec(&add{c: y, delta: 2}); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.Undo(); err == nil || x.value != 4 || y.value != 6 {
+		t.Fatal("overwrote newer step", err)
+	}
+	if err := b.Undo(); err != nil {
+		t.Fatal(err)
+	}
+	fail = true
+	if err := a.Undo(); err == nil || x.value != 4 || y.value != 4 || !a.CanUndo() || !b.CanUndo() {
+		t.Fatal("failed callback moved a cursor", err)
+	}
+	fail = false
+	if err := b.Undo(); err != nil || x.value != 0 || y.value != 0 || a.Dirty() || b.Dirty() {
+		t.Fatal(err)
+	}
+	if err := a.Redo(); err != nil || x.value != 4 || y.value != 4 || !b.CanRedo() {
+		t.Fatal(err)
+	}
+}

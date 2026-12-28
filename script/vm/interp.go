@@ -24,17 +24,26 @@ func (m *Machine) enter(top, pc int, callee *Func, nb, ret int, self []Value, ow
 	m.frames[top].pc = pc
 	m.frames = append(m.frames, frame{f: callee, base: nb, ret: ret, self: self, owner: owner})
 	m.stats.Calls++
+	if probesEnabled && m.Probe != nil {
+		m.markCall(top + 1)
+	}
 	return true
 }
 
 func (m *Machine) run(floor int) {
 	top := len(m.frames) - 1
+	if probesEnabled && m.Probe != nil {
+		m.markCall(top)
+	}
 	fr, f, pc, code, regs := m.at(top)
 	for {
 		if m.left == 0 {
 			m.stats.BudgetAborts++
 			m.trap(top, pc+1, CodeBudget, "instruction budget exceeded")
 			return
+		}
+		if probesEnabled && m.Probe != nil {
+			m.Probe(m, f.src, pc, nil)
 		}
 		m.left--
 		in := code[pc]
@@ -177,6 +186,9 @@ func (m *Machine) run(floor int) {
 			}
 			top++
 			fr, f, pc, code, regs = m.at(top)
+			if probesEnabled && m.Profile != nil {
+				m.profileCall(fr, pc, "")
+			}
 		case bytecode.CALLR:
 			x := &f.mod.xmethods[in.Bx()]
 			if m.Scripts == nil {
@@ -193,6 +205,9 @@ func (m *Machine) run(floor int) {
 			}
 			top++
 			fr, f, pc, code, regs = m.at(top)
+			if probesEnabled && m.Profile != nil {
+				m.profileCall(fr, pc, "")
+			}
 		case bytecode.START:
 			callee := f.mod.Funcs[in.Bx()]
 			if !m.enter(top, pc, callee, fr.base+a, fr.base+a, fr.self, fr.owner) {
@@ -202,15 +217,32 @@ func (m *Machine) run(floor int) {
 			top++
 			m.frames[top].co = h.Index + 1
 			fr, f, pc, code, regs = m.at(top)
+			if probesEnabled && m.Profile != nil {
+				m.profileCall(fr, pc, "")
+			}
 		case bytecode.CALLH:
 			bx := int(in.Bx())
 			m.frames[top].pc = pc
 			m.stats.HostCalls++
-			if err := f.mod.hosts[bx](m, regs[a:a+f.mod.windows[bx]]); err != nil {
+			window := regs[a : a+f.mod.windows[bx]]
+			if probesEnabled && m.Profile != nil {
+				m.profileCall(fr, pc-1, f.mod.profileHost(bx))
+			}
+			m.callbackFault = nil
+			err := f.mod.hosts[bx](m, window)
+			if probesEnabled && m.Profile != nil {
+				m.Profile.End(m.left, err != nil)
+			}
+			if err != nil {
 				if m.fault == nil {
 					m.trapErr(top, pc, err)
 				}
 				return
+			}
+			// A re-entrant callback may have relocated both the stack and the frame slice.
+			if fr != &m.frames[top] || len(regs) > 0 && &regs[0] != &m.stack[fr.base] {
+				fr, f, pc, code, regs = m.at(top)
+				copy(regs[a:], window)
 			}
 		case bytecode.RET, bytecode.YIELD:
 			switch {
@@ -227,6 +259,13 @@ func (m *Machine) run(floor int) {
 				m.finishCo(fr.co-1, fr.ret)
 			default:
 				copy(m.stack[fr.ret:fr.ret+b], regs[a:a+b])
+			}
+			if probesEnabled && m.Profile != nil {
+				if in.Op() == bytecode.YIELD {
+					m.Profile.Yield(m.left)
+				} else {
+					m.Profile.End(m.left, false)
+				}
 			}
 			m.frames = m.frames[:top]
 			if top == floor {
@@ -323,6 +362,7 @@ func (m *Machine) run(floor int) {
 			}
 			n := f.mod.sigSlots[f.Script][in.Bx()]
 			m.frames[top].pc = pc
+			m.callbackFault = nil
 			if err := m.Signals.Emit(fr.owner, int(in.Bx()), regs[a:a+n]); err != nil {
 				m.trapErr(top, pc, err)
 				return

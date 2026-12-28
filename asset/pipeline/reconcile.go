@@ -213,7 +213,7 @@ func (p *Pipeline) Repair(list []MetaIssue) (int, error) {
 				delete(p.metas, is.Path)
 			}
 		case MetaStale:
-			p.index.Delete(is.ID)
+			p.deleteEntry(is.ID)
 		}
 		if err != nil {
 			all = append(all, errs.Wrap(err, errs.VFSIO, "cannot repair "+is.Path).With(log.F("path", is.Path)))

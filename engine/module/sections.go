@@ -17,33 +17,35 @@ import (
 const VersionAttr = "version"
 
 type SectionDesc[T any] struct {
-	ID       string
-	Former   []string
-	Title    string
-	Order    int
-	Version  int
-	Default  func() T
-	Decode   func(n *aetext.Node, v *T) error
-	Encode   func(v *T, n *aetext.Node)
-	Validate func(v *T) error
-	Migrate  func(n *aetext.Node, from, to int) error
-	Names    func(v *T, list string) []string
+	ID            string
+	Former        []string
+	Title         string
+	SettingsGroup string
+	Order         int
+	Version       int
+	Default       func() T
+	Decode        func(n *aetext.Node, v *T) error
+	Encode        func(v *T, n *aetext.Node)
+	Validate      func(v *T) error
+	Migrate       func(n *aetext.Node, from, to int) error
+	Names         func(v *T, list string) []string
 }
 
 type Section struct {
-	ID       string
-	Former   []string
-	Title    string
-	Order    int
-	Version  int
-	Owner    string
-	Type     *schema.TypeDescriptor
-	def      func() any
-	decode   func(*aetext.Node) (any, error)
-	encode   func(any) *aetext.Node
-	validate func(any) error
-	migrate  func(*aetext.Node, int, int) error
-	names    func(any, string) []string
+	ID            string
+	Former        []string
+	Title         string
+	SettingsGroup string
+	Order         int
+	Version       int
+	Owner         string
+	Type          *schema.TypeDescriptor
+	def           func() any
+	decode        func(*aetext.Node) (any, error)
+	encode        func(any) *aetext.Node
+	validate      func(any) error
+	migrate       func(*aetext.Node, int, int) error
+	names         func(any, string) []string
 }
 
 func (s *Section) DefaultValue() any {
@@ -80,7 +82,7 @@ func (r *Registry) ProjectSection[T any](d SectionDesc[T]) {
 			return zero
 		}
 	}
-	s := &Section{ID: d.ID, Former: d.Former, Title: d.Title, Order: d.Order, Version: d.Version, Owner: r.Owner()}
+	s := &Section{ID: d.ID, Former: d.Former, Title: d.Title, SettingsGroup: d.SettingsGroup, Order: d.Order, Version: d.Version, Owner: r.Owner()}
 	if s.Title == "" {
 		s.Title = d.ID
 	}
@@ -148,7 +150,10 @@ func (s *Section) load(n *aetext.Node) (any, error) {
 	}
 	ver := 1
 	if a, ok := n.Attr(VersionAttr); ok {
-		ver = int(a.AsInt())
+		if a.Kind != aetext.VInt || a.Int < 1 || int64(int(a.Int)) != a.Int {
+			return nil, sectionErr(s.ID, "invalid section version")
+		}
+		ver = int(a.Int)
 	}
 	switch {
 	case ver > s.Version:
@@ -317,4 +322,37 @@ func (s *Sections) Encode(id string, v any) (*aetext.Node, error) {
 		v = s.vals[id]
 	}
 	return d.encode(v), nil
+}
+
+// Publish installs validated section drafts together for the duration of the project transaction.
+func (s *Sections) Publish(changes map[string]any, commit func() error) error {
+	if len(changes) == 0 {
+		return commit()
+	}
+	old := make(map[string]any, len(changes))
+	for _, d := range s.List() {
+		if v, ok := changes[d.ID]; ok {
+			if err := d.validate(v); err != nil {
+				return err
+			}
+			old[d.ID] = s.vals[d.ID]
+		}
+	}
+	if len(old) != len(changes) {
+		return sectionErr("project", "unknown project section")
+	}
+	committed := false
+	defer func() {
+		if !committed {
+			for id, v := range old {
+				s.vals[id] = v
+			}
+		}
+	}()
+	for id, v := range changes {
+		s.vals[id] = v
+	}
+	err := commit()
+	committed = err == nil
+	return err
 }

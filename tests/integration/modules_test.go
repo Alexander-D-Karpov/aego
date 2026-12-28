@@ -12,6 +12,7 @@ import (
 	"go.akarpov.ru/aego/editor/core/templates"
 	"go.akarpov.ru/aego/editor/ext/inspect"
 	"go.akarpov.ru/aego/editor/panels/inspector"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/scriptcomp"
@@ -92,6 +93,8 @@ func TestCreateMenuLayout(t *testing.T) {
 }
 
 func TestInspectorSections(t *testing.T) {
+	defer i18n.Default().SetLanguage(i18n.Default().Language())
+	i18n.Default().SetLanguage("en")
 	types, _ := probeTypes(t)
 	sr := types.Schema()
 	reg := inspect.NewRegistry()

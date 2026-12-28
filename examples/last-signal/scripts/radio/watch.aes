@@ -1,0 +1,42 @@
+package radio
+
+import (
+    "aego/dialogue"
+    "aego/save"
+    "aego/ui"
+)
+
+script NightWatch {
+    @export var Log AssetRef<Dialogue>
+    var run int
+
+    func Ready() {
+        run = dialogue.Start(Log, "start", 0)
+    }
+
+    func OnDialogue(session int, token int, phase string, point string) {
+        if run != session || token != dialogue.Token(run) { return }
+        if phase == "line" {
+            view := ui.Open(node)
+            first := dialogue.Text(run) == "radio.watchLights"
+            ui.SetFlag(view, "first", first)
+            ui.SetText(view, "entry", ui.Translate(dialogue.Text(run)))
+            ui.SetText(view, "ticket", string(token))
+            label := "radio.watchBack"
+            if first { label = "radio.watchNext" }
+            ui.SetText(view, "next", ui.Translate(label))
+        }
+        if phase == "end" || phase == "cancelled" || phase == "failed" {
+            if dialogue.Result(run) == "heard" { save.SetGlobalBool("watchHeard", true) }
+            save.SetGlobalBool("nightWatch", false)
+        }
+    }
+
+    func OnUICommand(sender string, player int, action string, key string, value float, checked bool, commandID int, tick int) {
+        if dialogue.Phase(run) != "line" { return }
+        if action == "watchBack" { dialogue.Cancel(run, dialogue.Token(run)) }
+        if action == "watchNext" && key == string(dialogue.Token(run)) {
+            dialogue.Advance(run, dialogue.Token(run), 0)
+        }
+    }
+}

@@ -30,6 +30,7 @@ type Previews interface {
 }
 
 type Deps struct {
+	Delete   func([]ids.AssetID)
 	Assets   func() []pipeline.AssetInfo
 	Previews Previews
 	Files    *assetfiles.Files
@@ -218,8 +219,8 @@ func (p *Panel) contextMenu() {
 		p.notify(err)
 		p.Refresh()
 	}
-	if widgets.MenuItemIcon(ui, i18n.Tr("editor.scenes.delete", "Delete…"), "", "edit.delete", files, false) {
-		p.remove(a)
+	if widgets.MenuItemIcon(ui, i18n.Tr("editor.scenes.delete", "Delete…"), "", "edit.delete", files && p.d.Delete != nil, false) {
+		p.d.Delete([]ids.AssetID{a.ID})
 	}
 	widgets.Separator(ui)
 	if widgets.MenuItemIcon(ui, i18n.Tr("editor.scenes.show_in_assets", "Show in Assets"), "", "panel.assets", p.d.Reveal != nil, false) {
@@ -245,26 +246,6 @@ func (p *Panel) rename(a pipeline.AssetInfo) {
 				return
 			}
 			p.notify(p.d.Files.Apply([]assetops.FileOp{{ID: a.ID, From: a.Path, To: to}}))
-			p.Refresh()
-		},
-	})
-}
-
-func (p *Panel) remove(a pipeline.AssetInfo) {
-	msg := i18n.Tr("editor.scenes.delete_path", "Delete {path}?", i18n.Str("path", a.Path))
-	if p.startup(a.ID) {
-		msg += " It is the startup scene; the project will have none until you pick another."
-	}
-	p.d.Notices.Ask(context.Question{
-		Title:   i18n.Tr("editor.scenes.delete_scene", "Delete scene"),
-		Message: msg,
-		Buttons: []string{i18n.Tr("editor.scenes.delete_2", "Delete"), i18n.Tr("editor.scenes.cancel", "Cancel")},
-		Then: func(choice int) {
-			if choice != 0 {
-				return
-			}
-			p.notify(p.d.Files.Delete([]ids.AssetID{a.ID}))
-			p.sel = ids.AssetID{}
 			p.Refresh()
 		},
 	})

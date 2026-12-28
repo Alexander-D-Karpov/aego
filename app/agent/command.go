@@ -36,6 +36,7 @@ type Command struct {
 type Args map[string]any
 
 type Output struct {
+	Revision string           `json:"revision,omitempty"`
 	OK       bool             `json:"ok"`
 	DryRun   bool             `json:"dryRun,omitempty"`
 	Changes  []mutate.Change  `json:"changes,omitempty"`
@@ -81,6 +82,7 @@ func catalog() []*Command {
 	out = append(out, schemaCommands()...)
 	out = append(out, projectCommands()...)
 	out = append(out, scriptCommands()...)
+	out = append(out, crashCommands()...)
 	ls := looks()
 	for _, c := range out {
 		if look, ok := ls[c.Name]; ok {
@@ -258,6 +260,9 @@ func (o *Output) Errors() bool {
 }
 
 func (o *Output) Print(w io.Writer) {
+	if o.Revision != "" {
+		fmt.Fprintln(w, "revision", o.Revision)
+	}
 	switch {
 	case o.Text != "":
 		io.WriteString(w, o.Text)

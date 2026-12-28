@@ -36,7 +36,10 @@ func (e *entry) value() (schema.Value, Layer) {
 	return e.d.Default, LayerDefault
 }
 
-func (e *entry) recompute() bool {
+func (e *entry) recompute(started bool) bool {
+	if started && e.d.Flags.Has(Restart) {
+		return false
+	}
 	v, src := e.value()
 	changed := !Equal(v, e.eff)
 	e.eff, e.src = v, src
@@ -44,11 +47,11 @@ func (e *entry) recompute() bool {
 }
 
 type owner struct {
-	version   int
-	migrate   func(*aetext.Node, int, int) error
-	userExtra []aetext.Field
-	projExtra []aetext.Field
-	newer     *aetext.Node
+	versionSet           bool
+	version              int
+	migrate              func(*aetext.Node, int, int) error
+	userExtra, projExtra *aetext.Node
+	newer, lockedProject *aetext.Node
 }
 
 type sub struct {
@@ -64,9 +67,10 @@ type saved struct {
 }
 
 type pending struct {
-	deadline                float64
-	snap                    []saved
-	dirty, restart, durable bool
+	reported       bool
+	deadline       float64
+	snap           []saved
+	dirty, durable bool
 }
 
 type Store struct {
@@ -84,7 +88,6 @@ type Store struct {
 	afterLoad      []func()
 	now            float64
 	confirm        *pending
-	restart        bool
 	dirty          bool
 	readOnly       bool
 	diags          []problems.Diagnostic
@@ -116,12 +119,25 @@ func (s *Store) OwnerVersion(v OwnerVersion) error {
 	switch {
 	case s.frozen:
 		return bad(v.Owner, "version is set after the settings were frozen")
+	case !ValidPath(v.Owner):
+		return bad(v.Owner, "requires a valid owner")
 	case v.Version < 1:
 		return bad(v.Owner, "version must be positive")
 	}
 	o := s.ownerOf(v.Owner)
+	if o.versionSet {
+		return bad(v.Owner, "owner version is already registered")
+	}
+	o.versionSet = true
 	o.version, o.migrate = v.Version, v.Migrate
 	return nil
+}
+
+func (s *Store) Version(k Key) int {
+	if e := s.at(k); e != nil {
+		return s.owners[e.d.Owner].version
+	}
+	return 0
 }
 
 func (s *Store) Register(d Desc) (Key, error) {
@@ -131,15 +147,27 @@ func (s *Store) Register(d Desc) (Key, error) {
 		return 0, bad(d.ID, "is registered after the settings were frozen")
 	case d.Owner == "" || !strings.HasPrefix(d.ID, d.Owner+".") || !ValidPath(d.ID):
 		return 0, bad(d.ID, "must be named "+d.Owner+".<name> with letters, digits and dots")
+	case d.Flags.Has(Portable) && (!d.Flags.Has(User) || d.Flags&(Transient|Confirm|Controls) != 0 || d.Preset || d.Kind == schema.KindString || d.Kind == schema.KindList):
+		return 0, bad(d.ID, "cannot be shared between profiles")
+	case d.Flags.Has(Restart) && d.Flags&(Transient|Confirm) != 0:
+		return 0, bad(d.ID, "a restart setting cannot be transient or require live confirmation")
 	case !supported(d.Kind):
 		return 0, bad(d.ID, "has the unsupported kind "+d.Kind.String())
 	}
 	if _, dup := s.byID[d.ID]; dup {
 		return 0, bad(d.ID, "is registered twice")
 	}
+	d.Choices = slices.Clone(d.Choices)
+	d.DependsOn = slices.Clone(d.DependsOn)
+	d.Former = slices.Clone(d.Former)
+	d.Keywords = slices.Clone(d.Keywords)
 	for i := range d.Choices {
 		c := &d.Choices[i]
-		c.Value, _ = Normalize(d.Kind, c.Value)
+		n, ok := Normalize(d.Kind, c.Value)
+		if !ok || c.Name == "" || slices.ContainsFunc(d.Choices[:i], func(other Choice) bool { return other.Name == c.Name || Equal(other.Value, n) }) {
+			return 0, bad(d.ID, "has an invalid or duplicate choice "+c.Name)
+		}
+		c.Value = clone(n)
 		if c.Label == "" {
 			c.Label = c.Name
 		}
@@ -151,7 +179,19 @@ func (s *Store) Register(d Desc) (Key, error) {
 	if !ok {
 		return 0, bad(d.ID, "has a default of kind "+d.Default.Kind.String())
 	}
-	d.Default = def
+	d.Default = clone(def)
+	def = d.Default
+	if len(d.Presets) > 0 {
+		values := make(map[string]schema.Value, len(d.Presets))
+		for name, value := range d.Presets {
+			n, ok := Normalize(d.Kind, value)
+			if !ok || name == "" || name == PresetCustom {
+				return 0, bad(d.ID, "has an invalid preset value for "+name)
+			}
+			values[name] = clone(n)
+		}
+		d.Presets = values
+	}
 	if d.Preset {
 		if s.preset != 0 {
 			return 0, bad(d.ID, "is a second preset")
@@ -207,7 +247,7 @@ func (s *Store) Start() {
 		if err := e.d.Apply(e.eff); err != nil {
 			s.report("CFG004", problems.Warning, e.d.ID+" could not be applied: "+err.Error()+", the project value is used", e.d.ID)
 			e.hasUser = false
-			e.recompute()
+			e.recompute(false)
 			_ = e.d.Apply(e.eff)
 		}
 	}
@@ -454,7 +494,7 @@ func (s *Store) restore(snap []saved) {
 func (s *Store) recompute(keys []Key) []Key {
 	var changed []Key
 	for _, k := range keys {
-		if s.at(k).recompute() {
+		if s.at(k).recompute(s.started) {
 			changed = append(changed, k)
 		}
 	}
@@ -526,11 +566,6 @@ func (s *Store) publish(keys []Key, mutate func(), finalize func() error) error 
 	if !s.started {
 		return nil
 	}
-	for _, k := range changed {
-		if s.at(k).d.Flags.Has(Restart) {
-			s.restart = true
-		}
-	}
 	s.notify(changed)
 	return nil
 }
@@ -558,6 +593,9 @@ func (s *Store) Override(k Key, v schema.Value) error {
 	e := s.at(k)
 	if e == nil {
 		return bad("#"+strconv.Itoa(int(k)), "does not exist")
+	}
+	if s.started && e.d.Flags.Has(Restart) {
+		return bad(e.d.ID, "a session override cannot survive a restart")
 	}
 	n, err := s.check(e, v)
 	if err != nil {
@@ -589,12 +627,26 @@ func (s *Store) ClearOverrides() error {
 	})
 }
 
+// ProjectLocked reports a version or migration failure without restricting the player layer.
+func (s *Store) ProjectLocked(k Key) bool {
+	e := s.at(k)
+	return e != nil && s.owners[e.d.Owner].lockedProject != nil
+}
+
 func (s *Store) SetProject(vals map[Key]schema.Value) error {
+	return s.PublishProject(vals, nil)
+}
+
+// PublishProject rolls back live owners if saving the project fails, before notifying subscribers.
+func (s *Store) PublishProject(vals map[Key]schema.Value, save func() error) error {
 	clean := make(map[Key]schema.Value, len(vals))
 	for k, v := range vals {
 		e := s.at(k)
 		if e == nil || !e.d.Flags.Has(Project) {
 			return bad("#"+strconv.Itoa(int(k)), "has no project value")
+		}
+		if s.ProjectLocked(k) {
+			return bad(e.d.ID, "cannot replace a project section with an incompatible version")
 		}
 		n, err := s.check(e, v)
 		if err != nil {
@@ -609,13 +661,13 @@ func (s *Store) SetProject(vals map[Key]schema.Value) error {
 			keys = append(keys, k)
 		}
 	}
-	return s.commit(keys, func() {
+	return s.publish(keys, func() {
 		for _, k := range keys {
 			e := s.at(k)
 			v, ok := clean[k]
 			e.project, e.hasProject = v, ok
 		}
-	})
+	}, save)
 }
 
 func (s *Store) Tick(now float64) {
@@ -671,14 +723,35 @@ func (s *Store) RevertPending() error {
 	}, func() error { s.dirty = p.dirty; return nil })
 	if err != nil {
 		s.confirm = p
+		if !p.reported {
+			s.report("CFG004", problems.Error, "restoring the previous display settings failed: "+err.Error(), "")
+			p.reported = true
+		}
 		return err
 	}
-	s.restart = p.restart
 	return nil
 }
 
+// RestartValue returns the selected value and whether the running owner still uses a different one.
+func (s *Store) RestartValue(k Key) (schema.Value, bool) {
+	e := s.at(k)
+	if e == nil || !e.d.Flags.Has(Restart) {
+		return schema.Value{}, false
+	}
+	v, _ := e.value()
+	return clone(v), s.started && !Equal(e.eff, v)
+}
+
 func (s *Store) NeedsRestart() bool {
-	return s.restart
+	for i := range s.list {
+		e := &s.list[i]
+		if e.d.Flags.Has(Restart) {
+			if v, _ := e.value(); !Equal(e.eff, v) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (s *Store) Dirty() bool {

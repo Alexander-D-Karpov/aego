@@ -59,6 +59,7 @@ type InputFile struct {
 }
 
 type Archive struct {
+	tableSize int64
 	Version   int
 	TableHash [32]byte
 	Entries   []Entry
@@ -213,11 +214,16 @@ func Build(inputs []InputFile) ([]byte, error) {
 
 // Open validates the header and entry table without allocating payload buffers upfront.
 func Open(r io.ReaderAt, size int64) (*Archive, error) {
+	return OpenCatalog(context.Background(), r, size, 0, 0)
+}
+
+// OpenCatalog checks a declared table budget before allocating the index. Zero selects the standalone limits.
+func OpenCatalog(ctx context.Context, r io.ReaderAt, size, tableBytesExpected int64, entriesExpected int) (*Archive, error) {
 	if r == nil || size < HeaderSize {
 		return nil, badPak("file is too small to be an aepak archive")
 	}
 	var hdr [HeaderSize]byte
-	if _, err := r.ReadAt(hdr[:], 0); err != nil {
+	if _, err := readAt(ctx, r, hdr[:], 0); err != nil {
 		return nil, err
 	}
 	if string(hdr[0:4]) != Magic {
@@ -237,6 +243,9 @@ func Open(r io.ReaderAt, size int64) (*Archive, error) {
 		return nil, badPak("table offset out of bounds")
 	}
 	tableLen := uint64(size) - tableOffset
+	if tableBytesExpected != 0 && tableLen != uint64(tableBytesExpected) || entriesExpected != 0 && count != uint32(entriesExpected) {
+		return nil, badPak("table differs from package catalog")
+	}
 	if uint64(count)*79 > tableLen {
 		return nil, badPak("entry count does not fit table")
 	}
@@ -247,7 +256,7 @@ func Open(r io.ReaderAt, size int64) (*Archive, error) {
 	copy(wantTableHash[:], hdr[20:52])
 
 	tableBytes := make([]byte, tableLen)
-	if _, err := r.ReadAt(tableBytes, int64(tableOffset)); err != nil {
+	if _, err := readAt(ctx, r, tableBytes, int64(tableOffset)); err != nil {
 		return nil, err
 	}
 	if sha256.Sum256(tableBytes) != wantTableHash {
@@ -256,6 +265,7 @@ func Open(r io.ReaderAt, size int64) (*Archive, error) {
 
 	a := &Archive{
 		Version:   int(ver),
+		tableSize: int64(tableLen),
 		TableHash: wantTableHash,
 		Entries:   make([]Entry, int(count)),
 		byPath:    make(map[string]int, int(count)),
@@ -390,6 +400,26 @@ type contextReaderAt interface {
 	ReadAtContext(context.Context, []byte, int64) (int, error)
 }
 
+func readAt(ctx context.Context, r io.ReaderAt, p []byte, at int64) (int, error) {
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
+	var n int
+	var err error
+	if remote, ok := r.(contextReaderAt); ok {
+		n, err = remote.ReadAtContext(ctx, p, at)
+	} else {
+		n, err = r.ReadAt(p, at)
+	}
+	if ctx.Err() != nil {
+		return 0, ctx.Err()
+	}
+	if n != len(p) && err == nil {
+		err = io.ErrUnexpectedEOF
+	}
+	return n, err
+}
+
 func (a *Archive) readEntry(ctx context.Context, name string) ([]byte, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
@@ -400,12 +430,7 @@ func (a *Archive) readEntry(ctx context.Context, name string) ([]byte, error) {
 	}
 	e := &a.Entries[idx]
 	comp := make([]byte, int(e.CompressedSize))
-	var err error
-	if remote, ok := a.reader.(contextReaderAt); ok {
-		_, err = remote.ReadAtContext(ctx, comp, int64(e.Offset))
-	} else {
-		_, err = a.reader.ReadAt(comp, int64(e.Offset))
-	}
+	_, err := readAt(ctx, a.reader, comp, int64(e.Offset))
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
@@ -468,6 +493,8 @@ func (a *Archive) OpenContext(ctx context.Context, name string) (vfs.File, error
 	}
 	return pakFile{Reader: bytes.NewReader(data), size: int64(len(data))}, nil
 }
+
+func (a *Archive) TableSize() int64 { return a.tableSize }
 
 func (a *Archive) Exists(name string) bool {
 	_, ok := a.byPath[name]

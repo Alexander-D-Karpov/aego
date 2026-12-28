@@ -28,6 +28,7 @@ const (
 )
 
 type FileOp struct {
+	replace func(bool) error
 	Dir     bool
 	ID      ids.AssetID
 	From    string
@@ -159,7 +160,22 @@ func runOps(ctx *context.Editor, ops []FileOp, back bool) ([]FileOp, error) {
 	return done, nil
 }
 
+// ReplaceSources uses the asset undo stack when a refactor touches no open scenes.
+func (o *Ops) ReplaceSources(apply func(back bool) error) error {
+	if o.group != nil {
+		return errors.New("a source replacement needs its own asset history step")
+	}
+	if err := apply(false); err != nil {
+		return err
+	}
+	o.record([]FileOp{{replace: apply}})
+	return nil
+}
+
 func (f FileOp) apply(ctx *context.Editor, back bool) error {
+	if f.replace != nil {
+		return f.replace(back)
+	}
 	if len(f.createdSources) > 0 {
 		return f.applyCreatedSources(ctx, back)
 	}
@@ -464,29 +480,9 @@ func CreateScript(ctx *context.Editor, dir, name string) (string, error) {
 	return rel, nil
 }
 
-func Delete(ctx *context.Editor, list []ids.AssetID) error {
-	for _, id := range list {
-		batch, err := ctx.Pipeline.Delete(id)
-		ctx.ApplyBatch(batch)
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
+// DeleteDir only removes empty folders after the confirmed asset transaction.
 func DeleteDir(ctx *context.Editor, dir string) error {
 	pl := ctx.Pipeline
-	for _, a := range pl.Assets() {
-		if !Under(a.Path, dir) {
-			continue
-		}
-		batch, err := pl.Delete(a.ID)
-		ctx.ApplyBatch(batch)
-		if err != nil {
-			return err
-		}
-	}
 	var sub []string
 	for _, d := range pl.Dirs() {
 		if Under(d, dir) {

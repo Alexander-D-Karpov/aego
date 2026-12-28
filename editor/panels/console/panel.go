@@ -1,19 +1,23 @@
 package console
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/services"
 	"go.akarpov.ru/aego/editor/core/workspace"
 	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/widgets"
 )
 
 type Panel struct {
+	ScriptStop func(*core.Context, mathx.Rect) float32
 	markLen    int
 	markAt     float64
 	marked     bool
@@ -32,7 +36,7 @@ type Panel struct {
 	menuID     core.ID
 	selectedID uint64
 	Ask        func(string)
-	OnOpen     func(path string, line int)
+	Navigation services.Navigation
 }
 
 func firstLine(s string) string {
@@ -51,6 +55,7 @@ func (p *Panel) Focus(search string) {
 	p.follow = false
 	p.selected = -1
 	p.showErr = true
+	p.scroll = 0
 }
 
 // Mark lights the entries that come after now for a few seconds, for follow mode.
@@ -105,9 +110,64 @@ func (p *Panel) refresh() {
 			p.view = append(p.view, i)
 		}
 	}
-	if p.selected >= len(p.entries) {
+	if p.selected >= 0 && !p.viewContains(p.selected) {
 		p.selected = -1
 	}
+}
+
+func (p *Panel) viewContains(index int) bool {
+	_, ok := slices.BinarySearch(p.view, index)
+	return ok
+}
+
+func (p *Panel) openSource(e Entry) {
+	if p.Navigation != nil && e.Path != "" {
+		p.Navigation.Open(context.At(e.Path, e.Line, max(1, e.Column)))
+	}
+}
+
+func (p *Panel) navigate(ui *core.Context) int {
+	if len(p.view) == 0 || ui.Focus() != 0 || ui.AnyPopup() || ui.ModalActive() || ui.Mods()&(input.ModShift|input.ModAlt|input.ModCtrl|input.ModSuper) != 0 {
+		return -1
+	}
+	var row int
+	switch {
+	case ui.KeyRepeated(input.KeyDown):
+		row = min(len(p.view)-1, slices.Index(p.view, p.selected)+1)
+	case ui.KeyRepeated(input.KeyUp):
+		row = len(p.view) - 1
+		if p.selected >= 0 {
+			row = max(0, slices.Index(p.view, p.selected)-1)
+		}
+	case ui.KeyPressed(input.KeyHome):
+		row = 0
+	case ui.KeyPressed(input.KeyEnd):
+		row = len(p.view) - 1
+	case ui.KeyPressed(input.KeyEnter), ui.KeyPressed(input.KeyKPEnter):
+		if p.selected >= 0 {
+			p.openSource(p.entries[p.selected])
+		}
+		return -1
+	case ui.KeyPressed(input.KeyF1):
+		if p.selected >= 0 && p.Navigation != nil {
+			e := p.entries[p.selected]
+			switch {
+			case e.Code != "" && diagnosticCode.FindString(e.Code) == e.Code:
+				p.Navigation.Open(context.DocsAt(e.Code, e.Code))
+			case context.IsTestFixture(e.Path) || strings.HasSuffix(e.Path, "_test.aes"):
+				p.Navigation.Open(context.DocsAt(context.GuideTests, ""))
+			case strings.HasSuffix(e.Path, ".aes"):
+				p.Navigation.Open(context.DocsAt(context.GuideDebug, ""))
+			}
+		}
+		return -1
+	default:
+		return -1
+	}
+	p.selected = p.view[row]
+	p.selectedID = p.entries[p.selected].ID
+	p.follow = false
+	return row
 }
 
 func levelColor(th *core.Theme, l log.Level) mathx.Color {
@@ -164,6 +224,13 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	}
 
 	top := bar.Y + bar.H + th.Spacing
+	if p.ScriptStop != nil && r.Y+r.H-top >= th.RowHeight*2 {
+		top += p.ScriptStop(ui, mathx.Rect{X: bar.X, Y: top, W: bar.W, H: th.RowHeight})
+	}
+	reveal := -1
+	if f.Focused {
+		reveal = p.navigate(ui)
+	}
 	detailH := float32(0)
 	if p.selected >= 0 {
 		detailH = min(th.RowHeight*8, (r.Y+r.H-top)/2)
@@ -173,6 +240,8 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	maxScroll := max(0, float32(len(p.view))*rowH-list.H)
 	if p.follow {
 		p.scroll = maxScroll
+	} else if reveal >= 0 {
+		widgets.EnsureVisible(&p.scroll, reveal, rowH, list.H)
 	}
 	p.menuID = ui.ID("console-entry-menu")
 	before := p.scroll
@@ -187,8 +256,8 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		if ui.Pressed(id, row) {
 			p.selected, p.selectedID = idx, e.ID
 			p.follow = false
-			if ui.DoubleClicked(id) && e.Path != "" && p.OnOpen != nil {
-				p.OnOpen(e.Path, e.Line)
+			if ui.DoubleClicked(id) {
+				p.openSource(*e)
 			}
 		}
 		if ui.RightClicked(id, row) {
@@ -238,7 +307,7 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 			widgets.LabelWrapped(ui, line, false)
 		}
 		if e.Path != "" {
-			widgets.LabelDim(ui, i18n.Tr("editor.console.double_click_to_show_path", "double-click to show {path}", i18n.Str("path", e.Path)))
+			widgets.LabelDim(ui, i18n.Tr("editor.console.double_click_to_show_path", "Enter or double-click to open {path}", i18n.Str("path", e.Path)))
 		}
 		ui.PopCursor()
 		ui.PopClip()

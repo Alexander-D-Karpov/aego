@@ -308,7 +308,6 @@ func (c *Controller) advance(dt float64) clock.Plan {
 func (c *Controller) setReplaying(on bool) {
 	if w := c.world; w != nil {
 		w.SetReplaying(on)
-		w.Recorder.SetReplaying(on)
 	}
 }
 
@@ -319,6 +318,7 @@ func (c *Controller) applyRebase() {
 	c.rebase = false
 	h := c.hist
 	c.scene.Flush()
+	h.testSource = false
 	h.data = sceneio.Save(c.scene)
 	h.scenes[0].data = h.data
 	h.truncate(0)
@@ -331,6 +331,19 @@ func (c *Controller) applyRebase() {
 }
 
 func (c *Controller) StateHash() [32]byte {
+	if c.world == nil {
+		return [32]byte{}
+	}
+	if c.hasher == nil {
+		c.hasher = rewind.NewHasher()
+	}
+	sum, sections := c.world.StateDigest(c.hasher, c.sections)
+	c.sections = sections
+	return sum
+}
+
+// LegacyStateHash reproduces the unversioned Play digest for old in-memory comparisons.
+func (c *Controller) LegacyStateHash() [32]byte {
 	if c.world == nil {
 		return [32]byte{}
 	}

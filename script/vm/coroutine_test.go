@@ -169,3 +169,28 @@ func TestCallRLifecycleIsLinkError(t *testing.T) {
 		t.Fatal("CALLR to a lifecycle method linked")
 	}
 }
+
+func TestImageContinuation(t *testing.T) {
+	src, mod, _ := coMachine(t, 10000)
+	h, fl := src.Start(mod.Func("S.Next"), self(9), nil, 1)
+	if fl != nil {
+		t.Fatal(fl)
+	}
+	raw, err := (vm.Image{Machine: src, Modules: []*vm.Module{mod}}).SnapshotBytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dst, lm, hits := coMachine(t, 10000)
+	image := vm.Image{Machine: dst, Modules: []*vm.Module{lm}}
+	load, err := image.PrepareRestore(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	load()
+	if done, f := dst.Resume(h, self(9)); !done || f != nil || len(*hits) != 1 || (*hits)[0] != 9 {
+		t.Fatal(done, f, *hits)
+	}
+	if len(*hits) != 1 || !src.CoRunning(vm.CoValue(h)) {
+		t.Fatal("worlds coupled")
+	}
+}

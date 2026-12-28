@@ -1,8 +1,11 @@
 package engine
 
+import "go.akarpov.ru/aego/core/rewind"
+
 type serviceEntry struct {
 	id    string
 	value any
+	codec rewind.Portable
 }
 
 func (e *Engine) SetService(id string, v any) {

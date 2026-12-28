@@ -46,7 +46,7 @@ func (p *Pipeline) finalizeGroup(group string) ([]asset.Entry, map[ids.AssetID]e
 		p.pages[group] = pageID
 	}
 	if len(members) == 0 {
-		p.index.Delete(pageID)
+		p.deleteEntry(pageID)
 		delete(p.groupKey, group)
 		delete(p.pages, group)
 		return nil, nil, nil
@@ -153,14 +153,14 @@ func (p *Pipeline) finalizeGroup(group string) ([]asset.Entry, map[ids.AssetID]e
 		if pageEntry != nil {
 			entry.Deps = append(entry.Deps, pageID)
 		}
-		p.index.Put(entry)
+		p.putEntry(entry)
 		entries = append(entries, entry)
 	}
 	if pageEntry != nil {
 		if len(failed) > 0 {
 			pageEntry.Error = strconv.Itoa(len(failed)) + " member(s) failed to import"
 		}
-		p.index.Put(*pageEntry)
+		p.putEntry(*pageEntry)
 		entries = append([]asset.Entry{*pageEntry}, entries...)
 	}
 	p.groupKey[group] = key

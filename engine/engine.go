@@ -45,6 +45,7 @@ type Engine struct {
 	framePacer FramePacer
 	finisher   FrameFinisher
 	onEvent    func(platform.Event)
+	background []func()
 	vsync      platform.VSyncMode
 	frameLimit float64
 	frameNo    uint64
@@ -368,6 +369,7 @@ func (e *Engine) Close() error {
 		e.closers[i]()
 	}
 	e.closers = nil
+	e.background = nil
 	if e.jobs != nil {
 		e.jobs.stop()
 	}
@@ -383,6 +385,20 @@ func (e *Engine) Close() error {
 	return e.err
 }
 
+// OnBackground runs on the engine thread before input dispatch, even while simulation is paused.
+func (e *Engine) OnBackground(fn func()) func() {
+	if fn == nil {
+		return func() {}
+	}
+	index := len(e.background)
+	e.background = append(e.background, fn)
+	return func() {
+		if index < len(e.background) {
+			e.background[index] = nil
+		}
+	}
+}
+
 func (e *Engine) handleEvent(ev platform.Event) {
 	switch ev.Kind {
 	case platform.EvQuit:
@@ -394,6 +410,13 @@ func (e *Engine) handleEvent(ev platform.Event) {
 	case platform.EvWindowRestored:
 		e.minimized = false
 		e.metrics = ev.Window
+	}
+	if ev.Kind == platform.EvWindowFocusLost || ev.Kind == platform.EvWindowMinimized {
+		for _, fn := range e.background {
+			if fn != nil {
+				fn()
+			}
+		}
 	}
 	platform.ApplyInput(&e.input, ev)
 	if e.app != nil {

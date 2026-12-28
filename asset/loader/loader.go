@@ -54,6 +54,7 @@ type Loader struct {
 	up                *texture.Uploader
 	log               *log.ChannelLogger
 	index             *asset.Index
+	prefabPaths       map[string]ids.AssetID
 	files             vfs.FS
 	pages             map[ids.AssetID]pageEntry
 	region            map[ids.AssetID]regionEntry
@@ -106,6 +107,7 @@ func (l *Loader) Mount(idx *asset.Index, files vfs.FS) error {
 		return errs.New(errs.AssetNotMounted, "loader needs both an index and an artifact file system")
 	}
 	l.index = idx.Clone()
+	l.prefabPaths = nil
 	l.files = files
 	clear(l.normals)
 	clear(l.emissions)
@@ -560,8 +562,24 @@ func (l *Loader) PrepareSceneRead(id ids.AssetID) (func() ([]byte, error), error
 	}, nil
 }
 
+// RetryScene is for an explicit load after installing a previously unavailable package.
+func (l *Loader) RetryScene(id ids.AssetID) ([]byte, bool) {
+	if e, ok := l.entry(id); ok && e.Kind == asset.ArtScene {
+		delete(l.failed, id)
+	}
+	return l.Scene(id)
+}
+
 func (l *Loader) Scene(id ids.AssetID) ([]byte, bool) {
 	return l.blob(id, asset.ArtScene)
+}
+
+func (l *Loader) PrefabID(name string) (ids.AssetID, bool) {
+	if l.prefabPaths == nil {
+		l.prefabPaths = asset.PrefabPaths(l.index)
+	}
+	id := l.prefabPaths[name]
+	return id, !id.IsZero()
 }
 
 func (l *Loader) Prefab(id ids.AssetID) ([]byte, bool) {
@@ -801,6 +819,7 @@ func (l *Loader) Swap(entries []asset.Entry, files vfs.FS) error {
 	}
 	for i := range entries {
 		l.index.Put(entries[i])
+		l.prefabPaths = nil
 	}
 	for i := range prepared {
 		s := &prepared[i]
@@ -877,6 +896,7 @@ func (l *Loader) rollback(prepared []staged) {
 func (l *Loader) Drop(id ids.AssetID) {
 	if l.index != nil {
 		l.index.Delete(id)
+		l.prefabPaths = nil
 	}
 	if p, ok := l.pages[id]; ok {
 		l.retireMaterialTexture(p.handle)
@@ -901,6 +921,7 @@ func (l *Loader) Drop(id ids.AssetID) {
 }
 
 func (l *Loader) Close() {
+	l.prefabPaths = nil
 	clear(l.textureMetadata)
 	l.masks = maskCache{}
 	for id := range l.mat.mats {

@@ -17,10 +17,15 @@ const (
 	versionAttr    = "version"
 )
 
+// MigrationBlock is a private copy of the owner's serialized fields, including unknown ones.
+type MigrationBlock = aetext.Node
+
+type Migration = func(*MigrationBlock, int, int) error
+
 type OwnerVersion struct {
 	Owner   string
 	Version int
-	Migrate func(n *aetext.Node, from, to int) error
+	Migrate Migration
 }
 
 func (s *Store) encode(e *entry, v schema.Value) aetext.Value {
@@ -133,7 +138,7 @@ func (s *Store) write(root *aetext.Node, user bool, pick func(Key, *entry) (sche
 			return b
 		}
 		b := &aetext.Node{Head: name}
-		if o := s.owners[name]; user && o.version > 1 {
+		if o := s.owners[name]; o.version > 1 {
 			b.Attrs = []aetext.Field{{Name: versionAttr, Value: aetext.Int(int64(o.version))}}
 		}
 		blocks[name] = b
@@ -148,17 +153,25 @@ func (s *Store) write(root *aetext.Node, user bool, pick func(Key, *entry) (sche
 	}
 	for _, name := range s.order {
 		o := s.owners[name]
-		if user && o.newer != nil {
-			root.Blocks = append(root.Blocks, o.newer)
+		locked := o.lockedProject
+		if user {
+			locked = o.newer
+		}
+		if locked != nil {
+			root.Blocks = append(root.Blocks, locked.Clone())
 			continue
 		}
 		extra := o.projExtra
 		if user {
 			extra = o.userExtra
 		}
-		if len(extra) > 0 {
+		if extra != nil {
 			b := get(name)
-			b.Fields = append(b.Fields, extra...)
+			copy := extra.Clone()
+			b.Label = copy.Label
+			b.Attrs = append(b.Attrs, copy.Attrs...)
+			b.Fields = append(b.Fields, copy.Fields...)
+			b.Blocks = copy.Blocks
 		}
 		if b := blocks[name]; b != nil {
 			root.Blocks = append(root.Blocks, b)
@@ -181,7 +194,7 @@ func (s *Store) ProjectNode(vals map[Key]schema.Value) *aetext.Node {
 		v, ok := vals[k]
 		return v, ok
 	})
-	root.Blocks = append(root.Blocks, s.unknownProject...)
+	root.Blocks = append(root.Blocks, copyBlocks(s.unknownProject)...)
 	if len(root.Blocks) == 0 {
 		return nil
 	}
@@ -211,37 +224,25 @@ func (s *Store) read(root *aetext.Node, user bool, name string) (map[Key]schema.
 			unknown = append(unknown, b.Clone())
 			continue
 		}
-		n := b
-		if user {
-			ver := 1
-			if a, ok := b.Attr(versionAttr); ok {
-				ver = int(a.AsInt())
-			}
-			switch {
-			case ver > o.version:
+		n := s.migrateOwner(b, o, name)
+		if n == nil {
+			if user {
 				o.newer = b.Clone()
-				s.report("CFG006", problems.Warning, name+": "+b.Head+" settings come from a newer version and are kept as they are", "")
-				continue
-			case ver < o.version:
-				if o.migrate == nil {
-					s.report("CFG007", problems.Warning, name+": "+b.Head+" settings of version "+strconv.Itoa(ver)+" have no migration, defaults are used", "")
-					continue
-				}
-				n = b.Clone()
-				if err := o.migrate(n, ver, o.version); err != nil {
-					s.report("CFG007", problems.Warning, name+": "+b.Head+": "+err.Error(), "")
-					continue
-				}
+			} else {
+				o.lockedProject = b.Clone()
+			}
+			continue
+		}
+		extra := &aetext.Node{Label: n.Label, Blocks: n.Blocks}
+		for _, a := range n.Attrs {
+			if a.Name != versionAttr {
+				extra.Attrs = append(extra.Attrs, a)
 			}
 		}
 		for _, f := range n.Fields {
 			k, ok := s.byID[b.Head+"."+f.Name]
 			if !ok {
-				if user {
-					o.userExtra = append(o.userExtra, f)
-				} else {
-					o.projExtra = append(o.projExtra, f)
-				}
+				extra.Fields = append(extra.Fields, f)
 				continue
 			}
 			e := s.at(k)
@@ -259,11 +260,66 @@ func (s *Store) read(root *aetext.Node, user bool, name string) (map[Key]schema.
 			}
 			vals[k] = v
 		}
+		if extra.Label != "" || len(extra.Fields)+len(extra.Attrs)+len(extra.Blocks) > 0 {
+			if user {
+				o.userExtra = extra.Clone()
+			} else {
+				o.projExtra = extra.Clone()
+			}
+		}
 	}
 	return vals, unknown
 }
 
+func copyBlocks(in []*aetext.Node) []*aetext.Node {
+	out := make([]*aetext.Node, len(in))
+	for i, n := range in {
+		out[i] = n.Clone()
+	}
+	return out
+}
+
+func (s *Store) migrateOwner(b *aetext.Node, o *owner, name string) *aetext.Node {
+	version := int64(1)
+	if a, ok := b.Attr(versionAttr); ok {
+		if a.Kind != aetext.VInt || a.Int < 1 {
+			s.report("CFG007", problems.Warning, name+": "+b.Head+" has an invalid settings version", "")
+			return nil
+		}
+		version = a.Int
+	}
+	switch {
+	case version > int64(o.version):
+		s.report("CFG006", problems.Warning, name+": "+b.Head+" settings come from a newer version and are kept as they are", "")
+		return nil
+	case version == int64(o.version):
+		return b
+	case o.migrate == nil:
+		s.report("CFG007", problems.Warning, name+": "+b.Head+" settings of version "+strconv.FormatInt(version, 10)+" have no migration, defaults are used", "")
+		return nil
+	}
+	n := b.Clone()
+	if err := o.migrate(n, int(version), o.version); err != nil {
+		s.report("CFG007", problems.Warning, name+": "+b.Head+": "+err.Error(), "")
+		return nil
+	}
+	return n
+}
+
 func (s *Store) LoadProject(n *aetext.Node, name string) {
+	for _, o := range s.owners {
+		o.lockedProject = nil
+		o.projExtra = nil
+	}
+	s.unknownProject = nil
+	for i := range s.list {
+		e := &s.list[i]
+		if e.hasProject {
+			e.project = schema.Value{}
+			e.hasProject = false
+			e.recompute(s.started)
+		}
+	}
 	if n == nil {
 		return
 	}
@@ -272,7 +328,7 @@ func (s *Store) LoadProject(n *aetext.Node, name string) {
 	for k, v := range vals {
 		e := s.at(k)
 		e.project, e.hasProject = v, true
-		e.recompute()
+		e.recompute(s.started)
 	}
 }
 
@@ -298,7 +354,7 @@ func (s *Store) LoadProfile(data []byte, name string) error {
 	for k, v := range vals {
 		e := s.at(k)
 		e.user, e.hasUser = v, true
-		e.recompute()
+		e.recompute(s.started)
 	}
 	return nil
 }
@@ -364,7 +420,7 @@ func (s *Store) SwitchProfile(data []byte, name string, persist func([]byte) err
 		if e.d.Flags.Has(User) {
 			e.hasUser = false
 			e.user = schema.Value{}
-			e.recompute()
+			e.recompute(s.started)
 			keys = append(keys, Key(i+1))
 		}
 	}

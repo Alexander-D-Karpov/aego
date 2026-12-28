@@ -129,6 +129,9 @@ func flags(x frameSample) uint64 {
 	return f
 }
 
+// Meta describes an input file without starting playback.
+func (r *Recording) Meta() RecordMeta { return r.meta }
+
 func (r *Recording) Encode() []byte {
 	if r.overflow {
 		return nil

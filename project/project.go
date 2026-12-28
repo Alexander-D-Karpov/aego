@@ -1,6 +1,7 @@
 package project
 
 import (
+	"crypto/sha256"
 	"os"
 	"path/filepath"
 	"slices"
@@ -20,8 +21,9 @@ const (
 )
 
 var (
-	DefaultDirs = []string{"assets", "scenes", "scripts", "prefabs"}
-	CoreBlocks  = []string{"window", "defaults"}
+	projectLimits = aetext.Limits{MaxDepth: 128, MaxItems: 1 << 18}
+	DefaultDirs   = []string{"assets", "scenes", "scripts", "prefabs"}
+	CoreBlocks    = []string{"window", "defaults", buildBlock, overrideBlock}
 )
 
 type WindowSettings struct {
@@ -33,12 +35,16 @@ type WindowSettings struct {
 }
 
 type Project struct {
+	source       [sha256.Size]byte
+	original     *originalDocument
 	Root         string
 	Name         string
 	Module       string
 	MainScene    ids.AssetID
 	DefaultSpace string
 	Window       WindowSettings
+	Builds       []BuildPreset
+	Overrides    []*aetext.Node
 	Extra        []*aetext.Node
 	Settings     *aetext.Node
 	Native       bool
@@ -166,19 +172,26 @@ func Load(root string) (*Project, error) {
 		return nil, errs.Wrap(err, errs.ProjectNotFound, "cannot read project.aego").
 			With(log.F("root", abs))
 	}
-	doc, err := aetext.Parse(data, FileName)
+	return Decode(abs, data)
+}
+
+// Decode reads a snapshot without creating a project or polling the filesystem.
+func Decode(abs string, data []byte) (*Project, error) {
+	doc, err := aetext.ParseLimited(data, FileName, projectLimits)
 	if err != nil {
 		return nil, err
 	}
 	if doc.Head != "project" {
 		return nil, errs.New(errs.ProjectBadFile, "not a project file", log.F("head", doc.Head))
 	}
-	p := &Project{Root: abs, Version: Version, DefaultSpace: Space2D, Window: WindowSettings{Width: 1280, Height: 720}}
+	p := &Project{source: sha256.Sum256(data), Root: abs, Version: Version, DefaultSpace: Space2D, Window: WindowSettings{Width: 1280, Height: 720}}
 	if v, ok := doc.Attr("version"); ok {
-		p.Version = int(v.AsInt())
-		if p.Version > Version {
+		if v.Kind != aetext.VInt || v.Int < 1 {
+			return nil, errs.New(errs.ProjectBadFile, "invalid project version")
+		}
+		if v.Int > Version {
 			return nil, errs.New(errs.ProjectBadFile, "project was written by a newer engine",
-				log.F("version", p.Version), log.F("supported", Version))
+				log.F("version", v.Int), log.F("supported", Version))
 		}
 	}
 	if v, ok := doc.Field("name"); ok {
@@ -244,9 +257,25 @@ func Load(root string) (*Project, error) {
 		p.Settings = b
 	}
 	for _, b := range doc.Blocks {
+		if b.Head == overrideBlock {
+			p.Overrides = append(p.Overrides, b)
+		}
+		if b.Head == buildBlock {
+			preset, err := DecodeBuildPreset(b)
+			if err != nil {
+				return nil, errs.Wrap(err, errs.ProjectBadFile, "invalid build preset "+b.Label)
+			}
+			p.Builds = append(p.Builds, preset)
+		}
 		if !slices.Contains(CoreBlocks, b.Head) {
 			p.Extra = append(p.Extra, b)
 		}
+	}
+	if err := ValidateBuilds(p.Builds); err != nil {
+		return nil, errs.Wrap(err, errs.ProjectBadFile, "invalid build presets")
+	}
+	if err := p.CheckOverrides(); err != nil {
+		return nil, errs.Wrap(err, errs.ProjectBadFile, "invalid project overrides")
 	}
 	if p.Name == "" {
 		p.Name = filepath.Base(abs)
@@ -260,10 +289,11 @@ func Load(root string) (*Project, error) {
 	if p.Window.Height <= 0 {
 		p.Window.Height = 720
 	}
+	p.original = &originalDocument{raw: string(data), model: p.model().Clone()}
 	return p, nil
 }
 
-func (p *Project) Encode() []byte {
+func (p *Project) model() *aetext.Node {
 	root := &aetext.Node{Head: "project"}
 	root.Attrs = append(root.Attrs, aetext.Field{Name: "version", Value: aetext.Int(Version)})
 	root.Fields = append(root.Fields,
@@ -281,11 +311,15 @@ func (p *Project) Encode() []byte {
 	if p.DefaultSpace == Space3D {
 		root.Fields = append(root.Fields, aetext.Field{Name: "defaultSpace", Value: aetext.String(Space3D)})
 	}
+	title := p.Window.Title
+	if title == "" {
+		title = p.Name
+	}
 	window := &aetext.Node{Head: "window"}
 	window.Fields = append(window.Fields,
 		aetext.Field{Name: "width", Value: aetext.Int(int64(p.Window.Width))},
 		aetext.Field{Name: "height", Value: aetext.Int(int64(p.Window.Height))},
-		aetext.Field{Name: "title", Value: aetext.String(p.Window.Title)},
+		aetext.Field{Name: "title", Value: aetext.String(title)},
 	)
 	if p.Window.AllowRecording {
 		window.SetField("allowRecording", aetext.Bool(true))
@@ -294,18 +328,15 @@ func (p *Project) Encode() []byte {
 		window.SetField("directTouch", aetext.Bool(true))
 	}
 	root.Blocks = append(root.Blocks, window)
-	if p.Settings != nil && len(p.Settings.Blocks) > 0 {
+	if p.Settings != nil && len(p.Settings.Blocks)+len(p.Settings.Fields)+len(p.Settings.Attrs) > 0 {
 		root.Blocks = append(root.Blocks, p.Settings)
 	}
-	root.Blocks = append(root.Blocks, p.Extra...)
-	return aetext.Write(root)
-}
-
-func (p *Project) Save() error {
-	if err := WriteAtomic(p.FilePath(), p.Encode()); err != nil {
-		return errs.Wrap(err, errs.VFSIO, "cannot write project.aego")
+	for _, preset := range p.Builds {
+		root.Blocks = append(root.Blocks, preset.Node())
 	}
-	return nil
+	root.Blocks = append(root.Blocks, p.Overrides...)
+	root.Blocks = append(root.Blocks, p.Extra...)
+	return root
 }
 
 func Create(root, name string, native bool) (*Project, error) {

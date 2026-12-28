@@ -107,6 +107,15 @@ func (r *Registry) groupTitles(id, lang, title string) {
 	r.groupT[id][lang] = title
 }
 
+// LocalizeCatalogs applies the same reference translations to the editor and the site.
+func (r *Registry) LocalizeCatalogs(languages []string, lookup func(lang, key, en string) string) {
+	for _, lang := range languages {
+		if lang != "en" {
+			r.Localize(lang, func(key, en string) string { return lookup(lang, key, en) })
+		}
+	}
+}
+
 // Localize fills the reference entries of lang from the catalogs through tr: components, fields, script functions, settings, script diagnostics and the builtin groups. Pages keep their file translations.
 func (r *Registry) Localize(lang string, tr func(key, en string) string) {
 	set := func(e *Entry, t Translation) {

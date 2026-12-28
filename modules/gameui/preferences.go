@@ -407,7 +407,9 @@ func (p *preferences) render(h *Host, s *screen) {
 		if d.Doc != "" {
 			detail += "\n" + d.HelpIn(lang)
 		}
-		if d.Flags.Has(es.Restart) {
+		if hint := st.RestartHint(p.key, lang); hint != "" {
+			detail += "\n" + hint
+		} else if d.Flags.Has(es.Restart) {
 			detail += "\n" + i18n.T("settings.restart", "Some changes apply after a restart").In(lang)
 		}
 		controls, rebind := p.controls[p.key]

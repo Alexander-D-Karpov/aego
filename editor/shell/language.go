@@ -82,7 +82,7 @@ func subLabel(cat, title string) string {
 
 // applyLanguage sets the editor language from AEGO_LANG, the preferences or the OS (D348).
 func (a *App) applyLanguage() {
-	widgets.Tr = i18n.Lookup
+	widgets.SetTranslator(i18n.Lookup)
 	var locales func() []string
 	if !a.eng.Config().Headless {
 		if l, ok := a.eng.Window().(platform.Localer); ok {

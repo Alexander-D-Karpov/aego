@@ -41,15 +41,16 @@ func (d *Desc) TextIn(lang string) string {
 	return (i18n.Text{Key: k.title, En: k.en}).In(lang)
 }
 
-// Help is the setting's description in the current language.
 func (d *Desc) Matches(query, lang string) bool {
 	q := strings.ToLower(strings.TrimSpace(query))
 	if q == "" {
 		return true
 	}
-	for _, v := range []string{d.ID, d.Label(), d.Doc, d.Category, d.TextIn(lang), d.HelpIn(lang), CategoryIn(d.Category, lang)} {
-		if strings.Contains(strings.ToLower(v), q) {
-			return true
+	for _, terms := range [][]string{{d.ID, d.Label(), d.Doc, d.Category, d.TextIn(lang), d.HelpIn(lang), CategoryIn(d.Category, lang)}, d.Former, d.Keywords} {
+		for _, v := range terms {
+			if strings.Contains(strings.ToLower(v), q) {
+				return true
+			}
 		}
 	}
 	return false
@@ -98,4 +99,13 @@ func CategoryIn(c, lang string) string {
 		keyMu.Unlock()
 	}
 	return (i18n.Text{Key: key, En: c}).In(lang)
+}
+
+func (s *Store) RestartHint(k Key, lang string) string {
+	v, pending := s.RestartValue(k)
+	if !pending {
+		return ""
+	}
+	return i18n.T("editor.projectsettings.pending_restart", "Current {active} · After restart {next}").In(lang,
+		i18n.Str("active", s.Format(k)), i18n.Str("next", s.FormatValue(k, v)))
 }

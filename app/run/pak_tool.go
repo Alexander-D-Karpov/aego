@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 
 	"go.akarpov.ru/aego/app/assembly"
-	"go.akarpov.ru/aego/asset"
+
 	"go.akarpov.ru/aego/asset/pipeline"
-	"go.akarpov.ru/aego/core/ids"
+
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/runtime/bundle"
@@ -168,14 +168,11 @@ func bundleReportTool(p *project.Project, stdout, stderr io.Writer, mods []sdk.M
 		}
 		return 1
 	}
-	idx := pl.Index()
-	var lazy []ids.AssetID
-	idx.Each(func(e *asset.Entry) {
-		if e.Kind == asset.ArtScene && e.ID != p.MainScene && !e.Missing {
-			lazy = append(lazy, e.ID)
-		}
-	})
-	plan := bundle.BuildPlan(idx, p.MainScene, lazy)
+	if len(batch.Retry) != 0 {
+		fmt.Fprintln(stderr, "pak report: inputs changed during import")
+		return 1
+	}
+	plan := bundle.ProjectPlan(pl.Index(), p.MainScene)
 	enc := json.NewEncoder(stdout)
 	enc.SetIndent("", "  ")
 	if err := enc.Encode(plan); err != nil {

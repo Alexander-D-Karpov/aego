@@ -380,10 +380,14 @@ func settingInfo(d *settings.Desc) *FieldInfo {
 		{settings.Transient, "not saved"},
 		{settings.Accessibility, "accessibility option"},
 		{settings.Controls, "control binding"},
+		{settings.Portable, "portable preference"},
 	} {
 		if d.Flags.Has(f.flag) {
 			fi.Notes = append(fi.Notes, f.note)
 		}
+	}
+	if len(d.DependsOn) > 0 {
+		fi.Notes = append(fi.Notes, "depends on "+strings.Join(d.DependsOn, ", "))
 	}
 	if d.Preset {
 		fi.Notes = append(fi.Notes, "preset")

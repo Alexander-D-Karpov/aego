@@ -83,12 +83,16 @@ func TestPackWeb(t *testing.T) {
 	}
 	j.p.Window.AllowRecording = true
 	j.p.Window.DirectTouch = true
+	j.opt.StartMuted = true
 	if err := j.packWeb(); err != nil {
 		t.Fatal(err)
 	}
 	direct, err := os.ReadFile(filepath.Join(out, webIndex))
 	if err != nil || bytes.Contains(direct, []byte("vpad")) || bytes.Contains(direct, []byte("aegoVirtualPad")) || !bytes.Contains(direct, []byte("loader.js")) {
 		t.Fatal("incorrect direct touch page", err)
+	}
+	if bytes.Contains(page, []byte("data-sound")) || !bytes.Contains(direct, []byte(`data-sound="off"`)) {
+		t.Fatal("web audio default not applied before sealing")
 	}
 	script, err = os.ReadFile(filepath.Join(out, webLoader))
 	if err != nil || !bytes.Contains(script, []byte("new MediaRecorder")) || !bytes.Contains(direct, []byte("aego-record")) {

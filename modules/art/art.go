@@ -108,7 +108,7 @@ func (*Module) Info() module.Info {
 }
 
 func (*Module) Register(r *module.Registry) error {
-	r.ProjectSection(module.SectionDesc[Art]{ID: SectionID, Title: "Art", Order: 110,
+	r.ProjectSection(module.SectionDesc[Art]{SettingsGroup: "group/resources", ID: SectionID, Title: "Art", Order: 110,
 		Default: func() Art { return Art{} }, Decode: decodeArt, Encode: encodeArt, Validate: validateArt})
 	return nil
 }

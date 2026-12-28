@@ -2,17 +2,28 @@ package agent
 
 import (
 	"errors"
+	"maps"
 	"path"
+	"slices"
 	"strings"
 	"time"
 
+	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/project/refactor"
 	"go.akarpov.ru/aego/project/refs"
 	"go.akarpov.ru/aego/scene/mutate"
 )
 
+type ReferenceHost interface {
+	AssetReferences(id ids.AssetID, outgoing bool) ([]HitView, error)
+	ReplaceReferences(from, to ids.AssetID, expected string, dry bool) (*Output, error)
+}
+
 type HitView struct {
+	ID    string `json:"id,omitempty"`
+	Dirty bool   `json:"dirty,omitempty"`
+
 	Path    string   `json:"path"`
 	Project bool     `json:"project,omitempty"`
 	Places  []string `json:"places,omitempty"`
@@ -43,18 +54,18 @@ type AssetView struct {
 func refsCommands() []*Command {
 	asset := Arg{Name: "asset", Type: "string", Doc: "asset id or path", Required: true, Pos: true}
 	return []*Command{
-		{Name: "refs.find", Doc: "files and fields that reference an asset", Args: []Arg{asset}, Run: (*Session).refsFind},
+		{Name: "refs.find", Doc: "files and fields that reference an asset", Args: []Arg{asset, {Name: "requires", Type: "boolean", Doc: "show outgoing dependencies and their fields"}}, Run: (*Session).refsFind},
 		{Name: "refs.missing", Doc: "references to assets and nodes that do not exist", Run: (*Session).refsMissing},
 		{Name: "refs.fix", Doc: "point every reference to one asset at another (none clears them); originals go to .aego/recovery", Write: true, Destroys: true,
 			Args: []Arg{{Name: "from", Type: "string", Doc: "asset id or path being replaced", Required: true, Pos: true},
-				{Name: "to", Type: "string", Doc: "replacement id or path, empty clears", Pos: true}}, Run: (*Session).refsFix},
+				{Name: "to", Type: "string", Doc: "replacement id or path, empty clears", Pos: true}, {Name: "revision", Type: "string", Doc: "require this revision from the replacement preview"}}, Run: (*Session).refsFix},
 		{Name: "asset.list", Doc: "assets with their ids and kinds", Args: []Arg{{Name: "kind", Type: "string", Doc: "only this kind: scene, prefab, texture, data, table, script…"}}, Run: (*Session).assetList},
 		{Name: "asset.move", Doc: "move an asset with its .meta; the id and every reference stay", Write: true, Destroys: true,
 			Args: []Arg{asset, {Name: "to", Type: "string", Doc: "new path", Required: true, Pos: true}}, Run: (*Session).assetMove},
 		{Name: "asset.rename", Doc: "rename an asset in its folder", Write: true, Destroys: true,
 			Args: []Arg{asset, {Name: "name", Type: "string", Doc: "new name without the extension", Required: true, Pos: true}}, Run: (*Session).assetRename},
 		{Name: "asset.delete", Doc: "delete an asset; refuses while it is referenced unless --force", Write: true, Destroys: true,
-			Args: []Arg{asset, {Name: "force", Type: "boolean", Doc: "delete even when referenced; the references become missing"}}, Run: (*Session).assetDelete},
+			Args: []Arg{asset, {Name: "force", Type: "boolean", Doc: "delete even when referenced; the references become missing"}, {Name: "revision", Type: "string", Doc: "require the deletion preview revision"}}, Run: (*Session).assetDelete},
 	}
 }
 
@@ -63,18 +74,37 @@ func (s *Session) refsFind(a Args) (*Output, error) {
 	if err != nil {
 		return nil, err
 	}
-	var out []HitView
-	for _, h := range refs.Find(s.Project, s.Pipeline, id) {
-		v := HitView{Path: h.Ref.Path, Project: h.Ref.Project}
-		for _, p := range h.Places {
-			v.Places = append(v.Places, p.String())
-		}
-		if h.Err != nil {
-			v.Error = h.Err.Error()
-		}
-		out = append(out, v)
+	out, err := s.references(id, a.Bool("requires"))
+	return &Output{Value: out}, err
+}
+
+func (s *Session) references(id ids.AssetID, outgoing bool) ([]HitView, error) {
+	if host, ok := s.host.(ReferenceHost); ok {
+		return host.AssetReferences(id, outgoing)
 	}
-	return &Output{Value: out}, nil
+	hits, err := s.diskReferences(id, outgoing)
+	if err != nil {
+		return nil, err
+	}
+	var out []HitView
+	for _, h := range hits {
+		out = append(out, ReferenceView(h))
+	}
+	return out, nil
+}
+
+func ReferenceView(h refs.Hit) HitView {
+	v := HitView{Path: h.Ref.Path, Project: h.Ref.Project}
+	if !h.Ref.Asset.IsZero() {
+		v.ID = h.Ref.Asset.String()
+	}
+	for _, p := range h.Places {
+		v.Places = append(v.Places, p.String())
+	}
+	if h.Err != nil {
+		v.Error = h.Err.Error()
+	}
+	return v
 }
 
 func (s *Session) refsMissing(Args) (*Output, error) {
@@ -114,42 +144,79 @@ func (s *Session) refsFix(a Args) (*Output, error) {
 			return nil, err
 		}
 	}
+	if host, ok := s.host.(ReferenceHost); ok {
+		return host.ReplaceReferences(from, to, a.Str("revision"), a.Bool("dry-run"))
+	}
+	if s.host != nil {
+		return nil, errors.New("the editor has no reference service")
+	}
+	if !a.Bool("dry-run") {
+		if err := s.writable(); err != nil {
+			return nil, err
+		}
+	}
+	if e, ok := s.Pipeline.Entry(from); ok && e.Kind == asset.ArtPrefab {
+		links, err := s.diskScriptLinks()
+		if err != nil {
+			return nil, err
+		}
+		if users := links.Uses(e.Source); len(users) > 0 {
+			return nil, errors.New("review the prefab lookup in " + slices.Min(slices.Collect(maps.Keys(users))) + " before replacing references")
+		}
+	}
 	r, err := refactor.PlanReplace(s.Project, s.Pipeline, from, to, nil)
 	if err != nil {
 		return nil, err
 	}
-	edits, err := r.Edits(s.Pipeline.Abs)
+	edits, err := r.ReadEdits(s.Pipeline.SourceBytes)
 	if err != nil {
 		return nil, err
 	}
-	out := &Output{}
+	if len(edits) != len(r.Files) {
+		return nil, errors.New("some references are indirect or have changed")
+	}
+	out := &Output{Revision: r.Revision(s.Project.Revision(), edits)}
+	if a.Has("revision") && a.Str("revision") != out.Revision {
+		return nil, errors.New("reference sources changed after preview")
+	}
 	if a.Bool("dry-run") {
 		out.DryRun = true
 		for _, e := range edits {
 			out.Notes = append(out.Notes, "would write "+e.Path)
 		}
-		if r.Project && !to.IsZero() {
+		if r.Project {
 			out.Notes = append(out.Notes, "would set mainScene")
 		}
 		return out, nil
 	}
 	backup := refactor.BackupDir(time.Now())
-	out.Files, err = refactor.WriteEdits(s.Project.Root, s.Pipeline.Abs, backup, edits)
+	sources, err := refactor.PrepareSources(s.Project.Root, s.Pipeline.Abs, backup, edits)
 	if err != nil {
 		return out, err
 	}
+	if len(sources) != 0 {
+		if _, err = s.Pipeline.ApplySources(sources, false); err != nil {
+			return out, err
+		}
+	}
 	if err := r.ApplyProject(s.Project); err != nil {
+		if len(sources) != 0 {
+			_, rollback := s.Pipeline.ApplySources(sources, true)
+			err = errors.Join(err, rollback)
+		}
 		return out, err
 	}
-	if r.Project && !to.IsZero() {
+	if r.Project {
 		out.Notes = append(out.Notes, "mainScene is now "+s.label(to))
 	}
-	if len(out.Files) > 0 {
+	for _, e := range edits {
+		out.Files = append(out.Files, e.Path)
+	}
+	if len(edits) > 0 {
 		out.Notes = append(out.Notes, "originals in "+backup)
 	}
-	_, err = refactor.Reimport(s.Pipeline, out.Files)
 	s.reload()
-	return out, err
+	return out, nil
 }
 
 func (s *Session) assetList(a Args) (*Output, error) {
@@ -211,27 +278,4 @@ func (s *Session) assetRename(a Args) (*Output, error) {
 		return nil, errors.New("a name cannot contain a path separator, use asset move")
 	}
 	return s.move(a, id, path.Join(path.Dir(rel), name+path.Ext(rel)))
-}
-
-func (s *Session) assetDelete(a Args) (*Output, error) {
-	id, err := s.asset(a.Str("asset"))
-	if err != nil {
-		return nil, err
-	}
-	rel := s.label(id)
-	if users := refactor.Users(s.Project, s.Pipeline, []ids.AssetID{id}); len(users) > 0 && !a.Bool("force") {
-		var names []string
-		for _, u := range users {
-			names = append(names, u.Path)
-		}
-		return nil, errors.New(rel + " is referenced by " + strings.Join(names, ", ") + "; pass --force to delete it anyway")
-	}
-	if a.Bool("dry-run") {
-		return &Output{DryRun: true, Notes: []string{"would delete " + rel}}, nil
-	}
-	if _, err := refactor.Delete(s.Pipeline, []ids.AssetID{id}); err != nil {
-		return nil, err
-	}
-	s.reload()
-	return &Output{Files: []string{rel}, Notes: []string{"deleted " + rel + ", its id stays in the graveyard for refs missing"}}, nil
 }

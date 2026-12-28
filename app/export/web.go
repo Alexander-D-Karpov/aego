@@ -56,13 +56,15 @@ type webFile struct {
 }
 
 type webList struct {
-	Wasm     int64     `json:"wasm"`
-	WasmGzip int64     `json:"wasmGzip"`
-	Manifest webFile   `json:"manifest"`
-	Files    []webFile `json:"files"`
+	Generation string    `json:"generation,omitempty"`
+	Wasm       int64     `json:"wasm"`
+	WasmGzip   int64     `json:"wasmGzip"`
+	Manifest   webFile   `json:"manifest"`
+	Files      []webFile `json:"files"`
 }
 
 type webPage struct {
+	StartMuted     bool
 	DirectTouch    bool
 	Recording      bool
 	RecordingIcons map[string]string
@@ -168,7 +170,7 @@ func (j *job) precompress(path, brotli string) (int64, error) {
 		if j.profile == bundle.Development {
 			quality = "4"
 		}
-		if out, err := exec.Command(brotli, "-f", "-k", "-q", quality, path).CombinedOutput(); err != nil {
+		if out, err := exec.CommandContext(j.ctx(), brotli, "-f", "-k", "-q", quality, path).CombinedOutput(); err != nil {
 			return 0, errs.New(errs.BuildFailed, "brotli failed: "+strings.TrimSpace(string(out)), log.F("path", path))
 		}
 	}
@@ -244,7 +246,7 @@ func (j *job) packWeb() error {
 	if j.rep.BinaryGzip, err = j.precompress(j.l.binary(), brotli); err != nil {
 		return err
 	}
-	list, err := json.Marshal(webList{Wasm: j.rep.BinarySize, WasmGzip: j.rep.BinaryGzip, Manifest: webFile{Path: bundle.ManifestFile, Size: j.manifestSize}, Files: j.files})
+	list, err := json.Marshal(webList{Generation: j.generation, Wasm: j.rep.BinarySize, WasmGzip: j.rep.BinaryGzip, Manifest: webFile{Path: bundle.ManifestFile, Size: j.manifestSize}, Files: j.files})
 	if err != nil {
 		return err
 	}
@@ -256,7 +258,7 @@ func (j *job) packWeb() error {
 		return err
 	}
 	var page bytes.Buffer
-	params := webPage{Title: j.webTitle(), Build: build, Icon: j.icon != nil, DirectTouch: j.p.Window.DirectTouch, Recording: j.p.Window.AllowRecording}
+	params := webPage{StartMuted: j.opt.StartMuted, Title: j.webTitle(), Build: build, Icon: j.icon != nil, DirectTouch: j.p.Window.DirectTouch, Recording: j.p.Window.AllowRecording}
 	if params.Recording {
 		if params.RecordingIcons, err = recordingIcons(); err != nil {
 			return err
@@ -267,6 +269,11 @@ func (j *job) packWeb() error {
 	}
 	if err := writeFile(filepath.Join(j.out, webIndex), page.Bytes(), webIndex); err != nil {
 		return err
+	}
+	if j.opt.Split {
+		if err := j.packOffline(build); err != nil {
+			return err
+		}
 	}
 	return j.compressWeb(brotli)
 }

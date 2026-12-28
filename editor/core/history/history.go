@@ -35,6 +35,7 @@ type Recorder interface {
 }
 
 type entry struct {
+	group *linkedEntry
 	label string
 	cmds  []Command
 	seq   uint64
@@ -270,6 +271,9 @@ func (h *History) Undo() error {
 		return nil
 	}
 	e := h.undo[n-1]
+	if e.group != nil {
+		return e.group.move(true)
+	}
 	if e.hasGroupedTransition() {
 		return errs.New(errs.EditorHistory, "external history transition cannot be grouped")
 	}
@@ -309,6 +313,9 @@ func (h *History) Redo() error {
 		return nil
 	}
 	e := h.redo[n-1]
+	if e.group != nil {
+		return e.group.move(false)
+	}
 	if e.hasGroupedTransition() {
 		return errs.New(errs.EditorHistory, "external history transition cannot be grouped")
 	}

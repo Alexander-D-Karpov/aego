@@ -61,7 +61,7 @@ func (l *Launcher) RequestExampleLink(raw string) error {
 	if err != nil {
 		return err
 	}
-	if l.opt.Remote == nil || l.remote.closed || l.remote.job != nil || l.remote.pending != nil {
+	if l.review != nil || l.opt.Remote == nil || l.remote.closed || l.remote.job != nil || l.remote.pending != nil {
 		return fmt.Errorf("remote example request cannot replace an active operation")
 	}
 	l.SetTab(TabExamples)
@@ -81,6 +81,11 @@ func (l *Launcher) AwaitingExampleConfirmation() bool {
 
 // Close cancels in-flight HTTPS before the launcher is destroyed. The worker only owns its result channel and never touches UI state from another thread.
 func (l *Launcher) Close() {
+	if r := l.review; r != nil && r.job != nil {
+		r.job.cancel()
+		<-r.job.done
+	}
+	l.review = nil
 	l.remote.closed = true
 	l.cancelRemote()
 }

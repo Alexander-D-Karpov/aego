@@ -54,7 +54,11 @@ func Main(mods ...sdk.Module) {
 	fps := fs.Int("record-fps", 30, "maximum live capture FPS (1–60)")
 	silent := fs.Bool("record-no-audio", false, "omit game audio from recordings")
 	quitAfter := fs.Bool("quit-after-record", false, "exit after saving the requested recording and print capture statistics")
+	step := stepFlag(fs)
 	fs.Parse(os.Args[1:])
+	if step != nil && *step && !*headless {
+		fail("--script-step requires --headless")
+	}
 	if *frameLimit < 0 || *frameLimit > 1000 || *headless && *frameLimit > 0 {
 		fail("--frame-limit requires a graphical session and 1–1000 FPS")
 	}
@@ -69,7 +73,7 @@ func Main(mods ...sdk.Module) {
 	}
 	cfg := Config{
 		Data: *data, Profile: *profile, Scene: *scenePath, LogFile: *logFile, Trace: *tracePath, Replay: *replayPath,
-		Headless: *headless, Frames: *frames, Debug: *debugFlag, Seed: *seed, ObserveCheckpoint: *checkpoint,
+		scriptStep: step != nil && *step, Headless: *headless, Frames: *frames, Debug: *debugFlag, Seed: *seed, ObserveCheckpoint: *checkpoint,
 	}
 	switch {
 	case *windowed:

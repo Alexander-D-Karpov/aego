@@ -9,6 +9,16 @@ import (
 
 script Cart {
     var hidden bool
+    var listening bool
+    var caption string
+
+    func OnUICommand(sender string, player int, action string, key string, value float, checked bool, commandID int, tick int) {
+        if action != "watch" || listening || hidden || save.GlobalBool("onCall",false) { return }
+        if !save.GlobalBool("inYard",false) { return }
+        node.Get<SceneInstance>().RequestLoad()
+        save.SetGlobalBool("nightWatch",true)
+        listening = true
+    }
 
     func Ready() {
         if save.GlobalString("status", "") == "Completed" {
@@ -27,8 +37,22 @@ script Cart {
                 hidden = true
                 return
             }
-            if hidden {
-                ui.Open(node)
+            room := node.Get<SceneInstance>()
+            if listening {
+                if room.State == 4 { save.SetGlobalBool("nightWatch",false) }
+                if save.GlobalBool("nightWatch",false) { return }
+                if room.State != 4 { room.RequestUnload() }
+                listening = false
+            }
+            label := "radio.watch"
+            if save.GlobalBool("watchHeard",false) { label = "radio.watchAgain" }
+            if room.State == 4 { label = "radio.watchMiss" }
+            text := ui.Translate(label)
+            if hidden || text != caption {
+                view := ui.Open(node)
+                ui.SetFlag(view, "available", true)
+                ui.SetText(view, "recording", text)
+                caption = text
                 hidden = false
             }
         }

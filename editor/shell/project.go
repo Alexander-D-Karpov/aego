@@ -8,8 +8,10 @@ import (
 	"strconv"
 	"strings"
 
+	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/editor/core/command"
 	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/play"
 	"go.akarpov.ru/aego/editor/core/sysopen"
 	"go.akarpov.ru/aego/editor/core/workspace"
 	"go.akarpov.ru/aego/editor/shell/launcher"
@@ -87,7 +89,7 @@ func (a *App) registerProject() error {
 	}
 	if a.opt.RunTests != nil {
 		list = append(list, command.Desc{ID: CommandRunTests, Name: "Run Script Tests", Category: "Play", Order: 400,
-			Enabled: func() bool { return !a.testsRunning }, Run: a.runTests})
+			Enabled: func() bool { return !a.testRun.Running }, Run: func() error { return a.runTests(context.TestRequest{Seed: 1}) }})
 	}
 	if a.opt.NativeNote != "" {
 		list = append(list, command.Desc{ID: CommandInstallGo, Name: "Install Go…", Category: "Help", Order: 230,
@@ -319,24 +321,79 @@ func (a *App) openSupportURL(target string) {
 	}
 }
 
-func (a *App) runTests() error {
-	a.testsRunning = true
+func (a *App) runTests(req context.TestRequest) error {
+	if req.Debug && (a.play.State() != play.Stopped || a.opt.StopDebugTest == nil || req.Profile || req.Render || !context.IsScenario(req.File)) {
+		return errors.New("debug scenario unavailable")
+	}
+	if a.testRun.Running || a.opt.RunTests == nil {
+		return errors.New("test runner unavailable")
+	}
+	if a.profiler != nil {
+		a.profiler.SetScenario("", nil)
+	}
+	a.testRun = context.TestRun{Request: req, Running: true}
+	a.testRevision++
+	a.testsCurrent = a.captureTestInputs(req)
 	a.ctx.Notify(context.LevelInfo, i18n.Note("editor.shell.running_script_tests", "Running script tests…"))
-	return a.opt.RunTests(a.testsDone)
+	a.opt.RunTests(req, a.testsDone)
+	return nil
 }
 
-func (a *App) testsDone(out string, failed bool) {
-	a.testsRunning = false
-	for _, line := range strings.Split(strings.TrimRight(out, "\n"), "\n") {
-		switch {
-		case line == "":
-		case strings.Contains(line, "FAIL") || strings.Contains(line, "error"):
-			a.scriptLog.Error(line)
-		default:
-			a.scriptLog.Info(line)
+func (a *App) testsDone(run context.TestRun) {
+	run.Stale = run.Stale || !a.TestInputsCurrent()
+	if run.Stale {
+		a.testsCurrent = nil
+		run.Calls = nil
+	}
+	a.testRun = run
+	a.testRevision++
+	if run.Cancelled {
+		a.ctx.Notify(context.LevelInfo, i18n.Note("editor.shell.scenario_stopped", "Scenario stopped"))
+		return
+	}
+	for line := range strings.Lines(run.Output) {
+		if msg := strings.TrimSpace(line); msg != "" {
+			a.scriptLog.Info(msg)
 		}
 	}
 	a.ws.Show(workspace.Console)
+	if run.Stale {
+		a.ctx.Notify(context.LevelWarn, i18n.Note("editor.shell.tests_changed", "Scripts changed during the run. Run the tests again."))
+		return
+	}
+	for _, d := range run.Diagnostics {
+		fields := []log.Field{log.F("file", d.Path), log.F("line", d.Line), log.F("column", d.Col), log.F("code", d.Code)}
+		if d.Error {
+			a.scriptLog.Error(d.Code+" · "+d.Message, fields...)
+		} else {
+			a.scriptLog.Warn(d.Code+" · "+d.Message, fields...)
+		}
+	}
+	failed := run.Error != "" || len(run.Cases) == 0
+	if run.Error != "" {
+		a.scriptLog.Error(run.Error)
+	}
+	for _, item := range run.Cases {
+		var fields []log.Field
+		if item.Target != "" {
+			fields = []log.Field{log.F("file", item.Target), log.F("line", item.TargetLine)}
+		}
+		if item.Failure != "" {
+			if item.Code != "" {
+				fields = append(fields, log.F("code", item.Code))
+			}
+			failed = true
+			a.scriptLog.Error("FAIL "+item.Name+" · "+item.Failure, fields...)
+		} else {
+			a.scriptLog.Info("PASS "+item.Name, fields...)
+		}
+	}
+	if run.Calls != nil && a.profiler != nil && len(run.Cases) == 1 {
+		a.profiler.SetScenario(run.Cases[0].Name, run.Calls)
+		if !failed {
+			a.ws.Show(workspace.Profiler)
+		}
+	}
 	if failed {
 		a.ctx.Notify(context.LevelError, i18n.Note("editor.shell.script_tests_failed_see_console", "Script tests failed, see Console and Problems"))
 		return

@@ -111,7 +111,11 @@ func (i *Index) Entries() []*Entry {
 
 func (i *Index) Sort() {
 	sort.Slice(i.order, func(a, b int) bool {
-		return i.entries[i.order[a]].Name < i.entries[i.order[b]].Name
+		left, right := i.entries[i.order[a]], i.entries[i.order[b]]
+		if left.Name == right.Name {
+			return CompareID(left.ID, right.ID) < 0
+		}
+		return left.Name < right.Name
 	})
 }
 

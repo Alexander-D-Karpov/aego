@@ -39,11 +39,13 @@ func TestClosingVideoCancelsArchiveTransfer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	remote := &slowVideoArchive{Reader: bytes.NewReader(raw), started: make(chan struct{})}
+	remote := &slowVideoArchive{Reader: bytes.NewReader(raw)}
 	pak, err := pakfs.Open(remote, int64(len(raw)))
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Only the video page should block. The archive header and table are cancellable reads too.
+	remote.started = make(chan struct{})
 	store, err := vfs.New(vfs.Mount{Scheme: "res", Source: pak, ReadOnly: true})
 	if err != nil {
 		t.Fatal(err)

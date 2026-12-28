@@ -133,6 +133,9 @@ func (v *View) Close() {
 		return
 	}
 	v.open = false
+	if v.st != nil {
+		_ = v.st.RevertPending()
+	}
 	if v.screen != nil {
 		v.screen.ClosePreferences()
 		v.screen = nil
@@ -362,6 +365,9 @@ func (v *View) list(ui *core.Context, r mathx.Rect) {
 			}
 		} else if v.ed.Field(ui, v.st, k, &val) {
 			v.set(k, val)
+		}
+		if hint := v.st.RestartHint(k, v.ed.Language); hint != "" {
+			widgets.LabelWrapped(ui, hint, true)
 		}
 		if searching {
 			label := d.ID + " · " + v.st.Source(k).String() + " " + v.st.Format(k) + " · " + i18n.T("settings.defaults", "Defaults").In(v.ed.Language) + " " + v.st.FormatValue(k, d.Default)

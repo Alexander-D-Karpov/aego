@@ -4,16 +4,14 @@ import (
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/project"
 )
 
 func SetStartup(ctx *context.Editor, id ids.AssetID, rel string) {
 	if ctx.Project == nil {
 		return
 	}
-	prev := ctx.Project.MainScene
-	ctx.Project.MainScene = id
-	if err := ctx.Project.Save(); err != nil {
-		ctx.Project.MainScene = prev
+	if err := project.ChangeMainScene(ctx.Project, ctx.Project.MainScene, id); err != nil {
 		ctx.Notify(context.LevelError, err.Error())
 		return
 	}

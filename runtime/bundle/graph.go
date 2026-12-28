@@ -17,12 +17,15 @@ const (
 )
 
 type InclusionReason struct {
-	AssetID    ids.AssetID `json:"assetId"`
-	Name       string      `json:"name"`
-	Kind       string      `json:"kind"`
-	Bundle     string      `json:"bundle"`
-	SizeBytes  int64       `json:"sizeBytes"`
-	IncludedBy []string    `json:"includedBy"`
+	Source     string        `json:"source,omitempty"`
+	Parents    []ids.AssetID `json:"parents,omitempty"`
+	Root       string        `json:"root,omitempty"`
+	AssetID    ids.AssetID   `json:"assetId"`
+	Name       string        `json:"name"`
+	Kind       string        `json:"kind"`
+	Bundle     string        `json:"bundle"`
+	SizeBytes  int64         `json:"sizeBytes"`
+	IncludedBy []string      `json:"includedBy"`
 }
 
 type LogicalBundle struct {
@@ -32,9 +35,16 @@ type LogicalBundle struct {
 	Bytes  int64         `json:"bytes"`
 }
 
+type MissingInput struct {
+	AssetID ids.AssetID   `json:"assetId"`
+	Parents []ids.AssetID `json:"parents,omitempty"`
+}
+
 type Plan struct {
-	Bundles []LogicalBundle   `json:"bundles"`
-	Reasons []InclusionReason `json:"reasons"`
+	Missing   []MissingInput    `json:"missing,omitempty"`
+	Unreached []ids.AssetID     `json:"unreached,omitempty"`
+	Bundles   []LogicalBundle   `json:"bundles"`
+	Reasons   []InclusionReason `json:"reasons"`
 }
 
 // BuildPlan partitions assets into core, per-level and shared bundles for lazy or streamed scenes.
@@ -56,43 +66,47 @@ func BuildPlan(idx *asset.Index, startScene ids.AssetID, lazyLevels []ids.AssetI
 		reach[id][owner] = true
 	}
 
-	var walk func(id ids.AssetID, owner string, visited map[ids.AssetID]bool)
-	walk = func(id ids.AssetID, owner string, visited map[ids.AssetID]bool) {
-		if id.IsZero() || visited[id] {
-			return
-		}
-		visited[id] = true
-		e, ok := idx.Lookup(id)
-		if !ok || e.Missing {
-			return
-		}
-		mark(id, owner)
-		for _, dep := range e.Deps {
-			// Each lazy destination is traversed from its own root.
-			if levelRoots[dep] {
+	g := asset.NewDependencies(idx)
+	missing := map[ids.AssetID]bool{}
+	roots := map[ids.AssetID]string{}
+	walk := func(queue []ids.AssetID, owner string) {
+		visited := map[ids.AssetID]bool{}
+		for i := 0; i < len(queue); i++ {
+			id := queue[i]
+			if id.IsZero() || visited[id] {
 				continue
 			}
-			walk(dep, owner, visited)
+			visited[id] = true
+			e, ok := idx.Lookup(id)
+			if !ok || e.Missing || e.Error != "" {
+				if _, builtin := asset.LookupBuiltin(id); !builtin {
+					missing[id] = true
+				}
+				continue
+			}
+			mark(id, owner)
+			for _, dep := range e.Deps {
+				if !levelRoots[dep] && !visited[dep] {
+					queue = append(queue, dep)
+				}
+			}
 		}
 	}
-
-	// 1. Core roots: scripts, shaders, and startScene
-	coreVisited := map[ids.AssetID]bool{}
+	core := []ids.AssetID{startScene}
+	roots[startScene] = "startup"
 	idx.Each(func(e *asset.Entry) {
-		if e.Missing {
-			return
-		}
-		if e.Kind == asset.ArtScript || e.Kind == asset.ArtShader {
-			walk(e.ID, "core", coreVisited)
+		switch e.Kind {
+		case asset.ArtScript, asset.ArtShader, asset.ArtLocales:
+			if !e.Missing {
+				core = append(core, e.ID)
+				roots[e.ID] = string(e.Kind)
+			}
 		}
 	})
-	if !startScene.IsZero() {
-		walk(startScene, "core", coreVisited)
-	}
-
-	// 2. Per-level roots
+	walk(core, "core")
 	for lvl := range levelRoots {
-		walk(lvl, "level:"+lvl.String(), map[ids.AssetID]bool{})
+		roots[lvl] = "scene"
+		walk([]ids.AssetID{lvl}, "level:"+lvl.String())
 	}
 
 	byBundle := map[string]*LogicalBundle{
@@ -105,9 +119,13 @@ func BuildPlan(idx *asset.Index, startScene ids.AssetID, lazyLevels []ids.AssetI
 	}
 
 	var reasons []InclusionReason
+	var unreached []ids.AssetID
 	idx.Each(func(e *asset.Entry) {
 		ownersMap := reach[e.ID]
 		if len(ownersMap) == 0 {
+			if !e.Missing && e.Error == "" {
+				unreached = append(unreached, e.ID)
+			}
 			return
 		}
 		var owners []string
@@ -133,7 +151,7 @@ func BuildPlan(idx *asset.Index, startScene ids.AssetID, lazyLevels []ids.AssetI
 		b.Assets = append(b.Assets, e.ID)
 		b.Bytes += sz
 		reasons = append(reasons, InclusionReason{
-			AssetID:    e.ID,
+			AssetID: e.ID, Source: e.Source, Root: roots[e.ID], Parents: g.Users(e.ID),
 			Name:       e.Name,
 			Kind:       string(e.Kind),
 			Bundle:     target,
@@ -145,9 +163,30 @@ func BuildPlan(idx *asset.Index, startScene ids.AssetID, lazyLevels []ids.AssetI
 	var bundles []LogicalBundle
 	for _, b := range byBundle {
 		if len(b.Assets) > 0 {
+			slices.SortFunc(b.Assets, asset.CompareID)
 			bundles = append(bundles, *b)
 		}
 	}
 	slices.SortFunc(bundles, func(a, b LogicalBundle) int { return strings.Compare(a.Name, b.Name) })
-	return &Plan{Bundles: bundles, Reasons: reasons}
+	slices.SortFunc(reasons, func(a, b InclusionReason) int { return asset.CompareID(a.AssetID, b.AssetID) })
+	slices.SortFunc(unreached, asset.CompareID)
+	out := &Plan{Bundles: bundles, Reasons: reasons, Unreached: unreached}
+	for id := range missing {
+		out.Missing = append(out.Missing, MissingInput{AssetID: id, Parents: g.Users(id)})
+	}
+	slices.SortFunc(out.Missing, func(a, b MissingInput) int { return asset.CompareID(a.AssetID, b.AssetID) })
+	return out
+}
+
+// ProjectPlan gives every additional scene a load boundary while retaining the full compatibility inventory.
+func ProjectPlan(idx *asset.Index, start ids.AssetID) *Plan {
+	var lazy []ids.AssetID
+	if idx != nil {
+		idx.Each(func(e *asset.Entry) {
+			if e.Kind == asset.ArtScene && e.ID != start && !e.Missing {
+				lazy = append(lazy, e.ID)
+			}
+		})
+	}
+	return BuildPlan(idx, start, lazy)
 }

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/platform/input"
 )
 
@@ -59,5 +60,26 @@ func TestHitstopHistoryBudgetAndBranch(t *testing.T) {
 	h.truncate(1)
 	if h.hitBytes != 0 || h.bytes != initial || len(h.hitstops) != 0 {
 		t.Fatal("stale hitstop after truncation")
+	}
+}
+
+func TestRecordedResultsFollowHistoryBudgetAndBranch(t *testing.T) {
+	h := recorded(1)
+	baseline := h.bytes
+	h.appendExternals([]engine.ExternalResult{{Key: "x", Value: 2}}, nil)
+	if h.bytes != baseline+externalSize+1 {
+		t.Fatal(h.bytes)
+	}
+	tm := clock.NewTime(clock.Config{})
+	in := new(input.State)
+	h.add(.01, tm, stepNone, in)
+	h.limit = h.bytes + externalSize + 1
+	h.appendExternals([]engine.ExternalResult{{Key: "too long"}}, nil)
+	if h.usable() != 1 || len(h.externals) != 1 {
+		t.Fatal(h.usable(), h.externals)
+	}
+	h.truncate(0)
+	if h.bytes != len(h.data) || h.externalBytes != 0 || len(h.externals) != 0 {
+		t.Fatal(h.bytes, h.externalBytes)
 	}
 }

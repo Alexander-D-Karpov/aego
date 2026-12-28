@@ -587,6 +587,174 @@ messages version=1 lang=ru {
   msg "diag.AES6100.why" {
     text="Сообщается, когда повреждён скомпилированный артефакт на диске, а не исходный код."
   }
+  msg "editor.play.tape_empty" {
+    text="Записей нет. Приостановите игру и сохраните запись в Коде."
+  }
+  msg "editor.play.tape_restore" {
+    text="Повтор со входа в сцену до последнего кадра"
+  }
+  msg "editor.play.reconstructed" {
+    text="Повтор завершён. Вход в сцену на кадре {first}, остановка на кадре {last}"
+  }
+  msg "editor.play.reconstructing" {
+    text="Повтор кадра {at} из {total} · Стоп для отмены"
+  }
+  msg "editor.play.tape_saved" {
+    text="Личная запись сохранена в {path}"
+  }
+  msg "editor.command.code.save_play" {
+    text="Сохранить личную запись игры"
+  }
+  msg "editor.command.code.save_play.tip" {
+    text="В проекте сохранятся управление, прогресс и переходы. Записи с вводом текста отклоняются."
+  }
+  msg "editor.command.code.play_position" {
+    text="Перейти к кадру или такту игры"
+  }
+  msg "editor.play.position_help" {
+    text="Входы в сцены · 42 кадр · t42 такт"
+  }
+  msg "editor.play.position_changed" {
+    text="История игры изменилась. Выберите позицию ещё раз."
+  }
+  msg "editor.play.no_boundary" {
+    text="Здесь нет границы кадра. Выберите другую позицию."
+  }
+  msg "editor.command.code.trace_ticks" {
+    text="Записывать хеши фиксированных тактов"
+  }
+  msg "editor.command.code.trace_ticks.tip" {
+    text="Включите до запуска игры для сравнения состояния служб на каждом такте. Занимает до 16 МиБ истории."
+  }
+  msg "editor.play.trace_visit" {
+    text="Визит"
+  }
+  msg "editor.play.diff_tick" {
+    text="Первое расхождение на фиксированном такте"
+  }
+  msg "editor.play.trace_count" {
+    text="Совпало тактов до конца записи или изменения журнала: {n}"
+  }
+  msg "editor.play.trace_owners" {
+    text="Изменился состав служб. Для сравнения тактов начните новую запись."
+  }
+  msg "editor.play.trace_full" {
+    text="История тактов заполнена. Сократите время прогона или выключите запись тактов."
+  }
+  msg "editor.command.code.play_coverage" {
+    text="Проверить состояние игры"
+  }
+  msg "editor.play.state_title" {
+    text="Состояние игры"
+  }
+  msg "editor.play.coverage_start" {
+    text="Повтор от входа в сцену на кадре {first} · до текущей позиции осталось кадров: {count}"
+  }
+  msg "editor.play.coverage_previous" {
+    text="Последний доступный для повтора кадр. Вызов скрипта ещё не завершён. Продолжите выполнение до конца кадра и поставьте игру на паузу, чтобы проверить состояние или сохранить запись."
+  }
+  msg "editor.play.coverage_paused" {
+    text="Для сохранения записи остановитесь на паузе в конце истории."
+  }
+  msg "editor.play.coverage_trace" {
+    text="Запись содержит хеши фиксированных тактов."
+  }
+  msg "editor.play.coverage_codecs" {
+    text="Кодеки снимков · запись возможна только после завершения кадра"
+  }
+  msg "editor.play.coverage_hash" {
+    text="Хеш состояния"
+  }
+  msg "editor.play.coverage_none" {
+    text="Нет кодека"
+  }
+  msg "editor.command.code.compare_play" {
+    text="Сравнить с записью игры"
+  }
+  msg "editor.play.diff_scene" {
+    text="Вход в сцену"
+  }
+  msg "editor.play.diff_seed" {
+    text="Seed сцены"
+  }
+  msg "editor.play.diff_progress" {
+    text="Прогресс при входе в сцену"
+  }
+  msg "editor.play.diff_schedule" {
+    text="Часы или порядок шагов"
+  }
+  msg "editor.play.diff_controls" {
+    text="Управление"
+  }
+  msg "editor.play.diff_external" {
+    text="Ответы внешних систем"
+  }
+  msg "editor.play.diff_length" {
+    text="Конец записи"
+  }
+  msg "editor.play.diff_title" {
+    text="Сравнение записей"
+  }
+  msg "editor.play.diff_help" {
+    text="Выберите запись для сравнения с текущей игрой"
+  }
+  msg "editor.play.diff_same" {
+    text="Ввод, входы в сцены и время совпадают."
+  }
+  msg "editor.play.diff_equal" {
+    text="Хеши итоговых состояний совпадают."
+  }
+  msg "editor.play.diff_unequal" {
+    text="Хеши итоговых состояний различаются."
+  }
+  msg "editor.play.diff_limits" {
+    text="Состояние проверено только в конце. Временное расхождение могло исчезнуть."
+  }
+  msg "editor.play.diff_uncovered" {
+    text="Нет хеша состояния"
+  }
+  msg "editor.play.diff_jump" {
+    text="К кадру {n}"
+  }
+  msg "editor.play.diff_old" {
+    text="Прошлый запуск"
+  }
+  msg "editor.command.code.open_play" {
+    text="Открыть запись игры"
+  }
+  msg "editor.command.code.create_test" {
+    text="Создать тест из паузы Play"
+  }
+  msg "editor.command.code.debug_recording" {
+    text="Отладить запись ввода"
+  }
+  msg "editor.scripteditor.inspect_asset" {
+    text="Найти ссылки на «{asset}» (Shift+Enter)"
+  }
+  msg "editor.scripteditor.jump_pending" {
+    text="Поиск цели перехода… Esc для отмены"
+  }
+  msg "editor.scripteditor.recordings_loading" {
+    text="Поиск подходящих записей…"
+  }
+  msg "editor.scripteditor.recordings_empty" {
+    text="Нет подходящих записей. Проверьте сценарий, архив ввода и версию движка."
+  }
+  msg "editor.scripteditor.recordings_start" {
+    text="Повтор с начала с текущими скриптами"
+  }
+  msg "editor.scripteditor.recordings_at" {
+    text="Шаг {step} · Такт {tick}"
+  }
+  msg "editor.command.code.review_recording" {
+    text="Просмотреть запись ввода"
+  }
+  msg "editor.command.code.edit_breakpoint" {
+    text="Изменить точку останова"
+  }
+  msg "editor.command.code.export_recording" {
+    text="Сохранить ZIP с вводом"
+  }
   msg "editor.animedit.auto_key_off" {
     text="Автоключ выключен: нажмите K или кнопку ключа рядом с полем"
   }
@@ -801,8 +969,35 @@ messages version=1 lang=ru {
   msg "editor.command.assets.repair_meta.tip" {
     text="Записать недостающие .meta-файлы и удалить лишние после подтверждения"
   }
+  msg "editor.command.code.export_asset" {
+    text="Показать ресурс в отчёте о сборке"
+  }
+  msg "editor.command.code.file_dependencies" {
+    text="Зависимости файла"
+  }
+  msg "editor.command.code.asset_references" {
+    text="Найти ссылки на ресурс под курсором"
+  }
   msg "editor.command.code.back" {
     text="Назад"
+  }
+  msg "editor.command.code.break_on_fault" {
+    text="Останавливать при ошибке скрипта"
+  }
+  msg "editor.command.code.breakpoint" {
+    text="Поставить или снять точку останова"
+  }
+  msg "editor.command.code.breakpoints" {
+    text="Показать точки останова"
+  }
+  msg "editor.command.code.call_stack" {
+    text="Показать стек вызовов"
+  }
+  msg "editor.command.code.cancel_step" {
+    text="Отменить шаг скрипта"
+  }
+  msg "editor.command.code.continue" {
+    text="Продолжить скрипт"
   }
   msg "editor.command.code.find_in_scripts" {
     text="Найти в скриптах"
@@ -822,20 +1017,83 @@ messages version=1 lang=ru {
   msg "editor.command.code.inline_errors" {
     text="Ошибки в строке"
   }
+  msg "editor.command.code.into" {
+    text="Шаг с заходом"
+  }
+  msg "editor.command.code.loaded_source" {
+    text="Показать исполняемый код"
+  }
   msg "editor.command.code.minimap" {
     text="Миникарта"
+  }
+  msg "editor.command.code.out" {
+    text="Шаг с выходом"
+  }
+  msg "editor.command.code.over" {
+    text="Шаг с обходом"
+  }
+  msg "editor.command.code.pause_script" {
+    text="Приостановить скрипт"
+  }
+  msg "editor.command.code.locals" {
+    text="Показать локальные переменные"
+  }
+  msg "editor.command.code.pin_watch" {
+    text="Добавить выражение в наблюдение"
+  }
+  msg "editor.command.code.guide" {
+    text="Руководство разработчика"
   }
   msg "editor.command.code.problems" {
     text="Проблемы"
   }
+  msg "editor.command.code.debug_scenario" {
+    text="Отладить сценарий"
+  }
+  msg "editor.command.code.stop_scenario" {
+    text="Остановить сценарий"
+  }
+  msg "editor.command.code.profile_scenario" {
+    text="Профилировать сценарий"
+  }
   msg "editor.command.code.rainbow_brackets" {
     text="Цветные скобки"
+  }
+  msg "editor.command.code.record_calls" {
+    text="Записать вызовы скриптов"
+  }
+  msg "editor.command.code.render_scenario" {
+    text="Запустить сценарий с отрисовкой"
+  }
+  msg "editor.command.code.run_to_cursor" {
+    text="Выполнить до курсора"
+  }
+  msg "editor.command.code.show_owner" {
+    text="Показать владельца скрипта в иерархии"
   }
   msg "editor.command.code.split_down" {
     text="Разделить вниз"
   }
   msg "editor.command.code.split_right" {
     text="Разделить вправо"
+  }
+  msg "editor.command.code.scenario_plan" {
+    text="Посмотреть шаги сценария"
+  }
+  msg "editor.command.code.watch_selection" {
+    text="Отслеживать выражение"
+  }
+  msg "editor.command.code.switch_breakpoint" {
+    text="Включить или отключить точку останова"
+  }
+  msg "editor.command.code.stop_filter" {
+    text="Выбрать фильтр остановки скрипта"
+  }
+  msg "editor.command.code.test_results" {
+    text="Показать результаты тестов"
+  }
+  msg "editor.command.code.test_file" {
+    text="Запустить тесты файла"
   }
   msg "editor.command.code.zen" {
     text="Режим дзен"
@@ -1610,9 +1868,6 @@ messages version=1 lang=ru {
   }
   msg "editor.gameui.export" {
     text="Экспорт копии"
-  }
-  msg "editor.gameui.export_dirty" {
-    text="Несохранённые экраны, переводы или диалоги"
   }
   msg "editor.gameui.extension" {
     text="Выберите путь с расширением .aeui."
@@ -2826,6 +3081,9 @@ messages version=1 lang=ru {
   msg "editor.inspector.engine_builtin" {
     text="Встроенный ассет движка {name}"
   }
+  msg "editor.inspector.find_references" {
+    text="Найти ссылки"
+  }
   msg "editor.inspector.find_usages" {
     text="Найти использования"
   }
@@ -3235,6 +3493,18 @@ messages version=1 lang=ru {
   msg "editor.play.rewound_to_tick_formatuint" {
     text="Перемотано на тик {formatuint}"
   }
+  msg "editor.play.test_expect" {
+    text="Проверьте название теста, путь Узел.Скрипт.поле и ожидаемое значение."
+  }
+  msg "editor.play.test_range" {
+    text="Поставьте игру на паузу и выберите такты одной сохранённой сцены."
+  }
+  msg "editor.play.test_scene" {
+    text="Исходная сцена изменилась. Сохраните сцену и снова запустите игру."
+  }
+  msg "editor.play.test_timing" {
+    text="В этом диапазоне есть внешние ответы или изменения часов. Выберите более ранний конец."
+  }
   msg "editor.prefabs.cannot_refresh_the_prefab_instances" {
     text="не удалось обновить экземпляры префаба в {path}: {error}"
   }
@@ -3277,11 +3547,26 @@ messages version=1 lang=ru {
   msg "editor.scripteditor.aa" {
     text="Aa"
   }
+  msg "editor.scripteditor.add_breakpoint" {
+    text="Добавить точку останова"
+  }
   msg "editor.scripteditor.all" {
     text="Все"
   }
   msg "editor.scripteditor.analyzing" {
     text="Код ещё анализируется, попробуйте через мгновение"
+  }
+  msg "editor.scripteditor.prefab_candidates" {
+    text="Нажмите F12, чтобы увидеть префабы, которые игра может выбрать из этой папки."
+  }
+  msg "editor.scripteditor.asset_jump" {
+    text="F12 показывает ресурс, Shift+F12 — ссылки на него."
+  }
+  msg "editor.scripteditor.asset_missing" {
+    text="Ресурс не найден"
+  }
+  msg "editor.scripteditor.asset_repair" {
+    text="Нажмите Shift+F12, чтобы увидеть, где используется этот ID."
   }
   msg "editor.scripteditor.attached_to_n_nodes" {
     text="прикреплён к узлам: {n}"
@@ -3289,11 +3574,50 @@ messages version=1 lang=ru {
   msg "editor.scripteditor.autosave_failed_error" {
     text="автосохранение не удалось: {error}"
   }
+  msg "editor.scripteditor.breakpoint_active" {
+    text="Точка останова"
+  }
+  msg "editor.scripteditor.breakpoint_disabled" {
+    text="Точка останова отключена"
+  }
+  msg "editor.scripteditor.breakpoint_enabled" {
+    text="Точка останова включена"
+  }
+  msg "editor.scripteditor.breakpoint_moved" {
+    text="Точка перенесена вместе с оператором"
+  }
+  msg "editor.scripteditor.breakpoint_draft" {
+    text="Ожидание загрузки этой версии скрипта"
+  }
+  msg "editor.scripteditor.breakpoint_pending" {
+    text="Ожидание загрузки скриптов"
+  }
+  msg "editor.scripteditor.breakpoint_unbound" {
+    text="В этой строке нет исполняемого оператора"
+  }
+  msg "editor.scripteditor.breakpoint_uncertain" {
+    text="Нет однозначного совпадения в загруженном коде"
+  }
+  msg "editor.scripteditor.breakpoints" {
+    text="Точки останова"
+  }
   msg "editor.scripteditor.build_tip" {
     text="Скрипты не собираются; щёлкните, чтобы увидеть ошибки в «Проблемах». Горячая перезагрузка держит последнюю удачную сборку"
   }
+  msg "editor.scripteditor.busy_calls" {
+    text="Продолжите выполнение скрипта, чтобы управлять записью"
+  }
   msg "editor.scripteditor.cancel" {
     text="Отмена"
+  }
+  msg "editor.scripteditor.cancel_step" {
+    text="Отменить шаг"
+  }
+  msg "editor.scripteditor.case_seed" {
+    text="Seed теста {seed}"
+  }
+  msg "editor.scripteditor.condition" {
+    text="Условие"
   }
   msg "editor.scripteditor.defined_in_native" {
     text="Определено в нативном коде, F12 откроет документацию"
@@ -3309,8 +3633,14 @@ messages version=1 lang=ru {
     few="{n} ошибки"
     many="{n} ошибок"
   }
+  msg "editor.scripteditor.every_hit" {
+    text="Каждый N-й раз"
+  }
   msg "editor.scripteditor.find" {
     text="Найти"
+  }
+  msg "editor.scripteditor.finish_calls" {
+    text="Завершить запись и показать время вызовов в коде"
   }
   msg "editor.scripteditor.fix_line" {
     text="Исправление: {fix}"
@@ -3327,11 +3657,65 @@ messages version=1 lang=ru {
   msg "editor.scripteditor.library_stub_hint" {
     text="Заглушка библиотеки, Ctrl+Alt+B откроет реализацию на Go, если она лежит в native/"
   }
+  msg "editor.scripteditor.local_details" {
+    text="Диагностика"
+  }
+  msg "editor.scripteditor.locals" {
+    text="Переменные"
+  }
+  msg "editor.scripteditor.log_template" {
+    text="Вывод {expr}"
+  }
+  msg "editor.scripteditor.logpoint" {
+    text="Точка вывода"
+  }
   msg "editor.scripteditor.match_case" {
     text="Учитывать регистр"
   }
+  msg "editor.scripteditor.movie_after" {
+    text="После метки"
+  }
+  msg "editor.scripteditor.movie_count" {
+    text="Число кадров"
+  }
+  msg "editor.scripteditor.movie_failure" {
+    text="Последние кадры при ошибке"
+  }
+  msg "editor.scripteditor.movie_first" {
+    text="Первый кадр"
+  }
+  msg "editor.scripteditor.movie_invalid" {
+    text="Проверьте сценарий. Для записи нужны частота 60 Гц и допустимый лимит кадров."
+  }
+  msg "editor.scripteditor.movie_last" {
+    text="Последний кадр"
+  }
+  msg "editor.scripteditor.movie_mixer" {
+    text="Записать звук игры"
+  }
+  msg "editor.scripteditor.movie_range" {
+    text="Диапазон кадров"
+  }
+  msg "editor.scripteditor.movie_result" {
+    text="{frames} кадров · {samples} отсчётов · пропущено {dropped}"
+  }
+  msg "editor.scripteditor.movie_run" {
+    text="Запустить и записать"
+  }
+  msg "editor.scripteditor.no_asset" {
+    text="Выберите ID ресурса или объявление AssetRef. Если значения отличаются, выберите один узел в сцене."
+  }
+  msg "editor.scripteditor.no_breakpoints" {
+    text="Нет подходящих точек останова"
+  }
   msg "editor.scripteditor.no_call_at_cursor" {
     text="Под курсором нет вызова"
+  }
+  msg "editor.scripteditor.no_cases" {
+    text="Нет подходящих тестов"
+  }
+  msg "editor.scripteditor.no_changes" {
+    text="В project.aego нет несохранённых изменений"
   }
   msg "editor.scripteditor.no_definition" {
     text="Определение не найдено"
@@ -3357,6 +3741,9 @@ messages version=1 lang=ru {
   msg "editor.scripteditor.no_usages" {
     text="Использования не найдены"
   }
+  msg "editor.scripteditor.open_running" {
+    text="Открыть исполняемый код в Code"
+  }
   msg "editor.scripteditor.path_has_unsaved_changes" {
     text="В {path} есть несохранённые изменения."
   }
@@ -3365,6 +3752,9 @@ messages version=1 lang=ru {
   }
   msg "editor.scripteditor.regular_expression" {
     text="Регулярное выражение"
+  }
+  msg "editor.scripteditor.record_scenario" {
+    text="Записать фрагмент сценария"
   }
   msg "editor.scripteditor.reload" {
     text="Перезагрузить"
@@ -3389,11 +3779,47 @@ messages version=1 lang=ru {
   msg "editor.scripteditor.restored_unsaved_changes_of_path" {
     text="Восстановлены несохранённые изменения {path}"
   }
+  msg "editor.scripteditor.run_case" {
+    text="Повторить только этот тест с тем же seed"
+  }
+  msg "editor.scripteditor.run_file" {
+    text="Запустить тесты файла с несохранёнными правками"
+  }
+  msg "editor.scripteditor.run_named" {
+    text="Выполнить {name} с несохранёнными правками"
+  }
+  msg "editor.scripteditor.running" {
+    text="Исполняемый код"
+  }
   msg "editor.scripteditor.save" {
     text="Сохранить"
   }
+  msg "editor.scripteditor.saved_locals" {
+    text="Переменные в момент yield"
+  }
   msg "editor.scripteditor.saved_path" {
     text="{path} сохранён"
+  }
+  msg "editor.scripteditor.plan_tick" {
+    text="такт"
+  }
+  msg "editor.scripteditor.plan_frame" {
+    text="кадр"
+  }
+  msg "editor.scripteditor.plan_wait" {
+    text="до {n} кадров"
+  }
+  msg "editor.scripteditor.plan_last" {
+    text="Последнее событие {event}"
+  }
+  msg "editor.scripteditor.plan_stale" {
+    text="Файл изменился. Откройте список шагов заново."
+  }
+  msg "editor.scripteditor.point_occupied" {
+    text="Не удалось перенести точку останова. Проверьте строку назначения."
+  }
+  msg "editor.scripteditor.scenario_seed" {
+    text="Seed сценария {seed}"
   }
   msg "editor.scripteditor.scripts_build_formatuint_ok" {
     text="Скрипты: сборка {formatuint} · ок"
@@ -3404,14 +3830,149 @@ messages version=1 lang=ru {
   msg "editor.scripteditor.searching" {
     text="Поиск…"
   }
+  msg "editor.scripteditor.self_cost" {
+    text="Собственное время вызовов на этой строке, включая {host} мс в Go. Открыть профилировщик"
+  }
+  msg "editor.scripteditor.setting_open" {
+    text="F12 открывает настройки проекта, F1 — справку по настройке."
+  }
+  msg "editor.scripteditor.setting_renamed" {
+    text="Ключ переименован. Нажмите Ctrl+Пробел, чтобы вставить {key}."
+  }
+  msg "editor.scripteditor.setting_value" {
+    text="{name} · {value} ({layer})"
+  }
+  msg "editor.scripteditor.cursor_unavailable" {
+    text="Выберите исполнимую строку в запущенной версии файла."
+  }
+  msg "editor.scripteditor.filter_function" {
+    text="Функция"
+  }
+  msg "editor.scripteditor.filter_signal" {
+    text="Сигнал"
+  }
+  msg "editor.scripteditor.filter_event" {
+    text="Событие"
+  }
+  msg "editor.scripteditor.filter_fault" {
+    text="Код ошибки"
+  }
+  msg "editor.scripteditor.filter_off" {
+    text="Снять фильтр остановки"
+  }
+  msg "editor.scripteditor.filter_select_owner" {
+    text="Перед открытием списка фильтров выберите один узел."
+  }
+  msg "editor.scripteditor.filter_owner" {
+    text="Только выбранный узел {id}"
+  }
+  msg "editor.scripteditor.filter_changed" {
+    text="Скрипты изменились. Откройте список фильтров заново."
+  }
+  msg "editor.scripteditor.show_reference" {
+    text="Показать «{name}» в иерархии (Shift+Enter)"
+  }
+  msg "editor.scripteditor.source_changed" {
+    text="Выполняется старая версия"
+  }
+  msg "editor.scripteditor.start_calls" {
+    text="Записать вызовы скриптов"
+  }
+  msg "editor.scripteditor.wait_timeout" {
+    text="За время ожидания условие так и не выполнилось"
+  }
+  msg "editor.scripteditor.frame_limit" {
+    text="До этого шага закончился лимит кадров сценария"
+  }
+  msg "editor.scripteditor.step_clock" {
+    text="Кадр {frame} · Такт {tick}"
+  }
+  msg "editor.scripteditor.step_values" {
+    text="Ожидалось {expected}, получено {actual}"
+  }
+  msg "editor.scripteditor.stop_condition" {
+    text="Ошибка в условии"
+  }
+  msg "editor.scripteditor.stop_cursor" {
+    text="Выполнено до курсора"
+  }
+  msg "editor.scripteditor.stop_fault" {
+    text="Ошибка скрипта"
+  }
+  msg "editor.scripteditor.stop_pause" {
+    text="Приостановлено"
+  }
+  msg "editor.scripteditor.stop_step" {
+    text="Шаг выполнен"
+  }
+  msg "editor.scripteditor.stop_tick" {
+    text="Такт {n} · Кадр {frame}"
+  }
   msg "editor.scripteditor.stub_note" {
     text="Заглушка библиотеки, созданная из привязок движка · только чтение"
+  }
+  msg "editor.scripteditor.test_again" {
+    text="Запустите тесты файла ещё раз, чтобы обновить ссылки на код."
+  }
+  msg "editor.scripteditor.test_field" {
+    text="Поле скрипта (Узел.Скрипт.поле)"
+  }
+  msg "editor.scripteditor.test_first" {
+    text="Первый такт"
+  }
+  msg "editor.scripteditor.test_last" {
+    text="Такт проверки"
+  }
+  msg "editor.scripteditor.test_name" {
+    text="Название теста"
+  }
+  msg "editor.scripteditor.test_results" {
+    text="Показать результаты и повторить тест"
+  }
+  msg "editor.scripteditor.test_save" {
+    text="Сохранить тест и ввод"
+  }
+  msg "editor.scripteditor.test_stack" {
+    text="Показать стек вызовов"
+  }
+  msg "editor.scripteditor.input_private" {
+    text="Личная запись. В командах может быть введённый текст. В архив попадут все действия и место проверки. Файлы никуда не отправляются."
+  }
+  msg "editor.scripteditor.test_stale" {
+    text="Игра продолжилась. Выберите такты заново."
+  }
+  msg "editor.scripteditor.test_value" {
+    text="Ожидаемое значение"
+  }
+  msg "editor.scripteditor.test_warmup" {
+    text="До начала теста игра повторит все действия."
+  }
+  msg "editor.scripteditor.testing" {
+    text="Выполняются тесты…"
+  }
+  msg "editor.scripteditor.test_failed" {
+    text="Ошибка"
+  }
+  msg "editor.scripteditor.test_repeat" {
+    text="Повторить с теми же настройками"
+  }
+  msg "editor.scripteditor.test_stopped" {
+    text="Остановлено"
+  }
+  msg "editor.scripteditor.tests_stale" {
+    text="Устарело"
   }
   msg "editor.scripteditor.the_file_changed_on_disk" {
     text="Файл на диске отличается от черновика"
   }
   msg "editor.scripteditor.title_matches_usage_s_in" {
     text="{title}: использований {matches} в файлах: {files}"
+  }
+  msg "editor.scripteditor.tools" {
+    text="Инструменты разработчика"
+  }
+  msg "editor.scripteditor.truncated_file" {
+    text="{file} · первые 128 КиБ"
   }
   msg "editor.scripteditor.type_to_search_in_all" {
     text="Введите текст для поиска по всем скриптам"
@@ -3429,6 +3990,9 @@ messages version=1 lang=ru {
     one="{n} предупреждение"
     few="{n} предупреждения"
     many="{n} предупреждений"
+  }
+  msg "editor.scripteditor.watch" {
+    text="Наблюдение"
   }
   msg "editor.scripteditor.whole_word" {
     text="Слово целиком"

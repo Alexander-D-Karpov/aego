@@ -1,6 +1,9 @@
 package mcp
 
 import (
+	"errors"
+	"sync"
+
 	"go.akarpov.ru/aego/app/agent"
 	"go.akarpov.ru/aego/project"
 )
@@ -34,11 +37,28 @@ type Tool struct {
 }
 
 type kitSource struct {
+	mu  sync.Mutex
 	kit *agent.Kit
 }
 
-func (k kitSource) Run(name string, a agent.Args) (*agent.Output, error) {
-	sess, err := k.kit.Open()
+// Reuse the loaded registry and compiler, but keep the file revision local to each request.
+func (k *kitSource) open() (*agent.Session, error) {
+	p, err := project.Load(k.kit.Project.Root)
+	if err != nil {
+		return nil, err
+	}
+	if p.Module != k.kit.Project.Module || p.Native != k.kit.Project.Native {
+		return nil, errors.New("project module changed. Restart MCP to load the new bindings")
+	}
+	kit := *k.kit
+	kit.Project = p
+	return kit.Open()
+}
+
+func (k *kitSource) Run(name string, a agent.Args) (*agent.Output, error) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	sess, err := k.open()
 	if err != nil {
 		return nil, err
 	}
@@ -46,8 +66,10 @@ func (k kitSource) Run(name string, a agent.Args) (*agent.Output, error) {
 	return agent.Run(sess, name, a)
 }
 
-func (k kitSource) Paths() ([]string, error) {
-	sess, err := k.kit.Open()
+func (k *kitSource) Paths() ([]string, error) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	sess, err := k.open()
 	if err != nil {
 		return nil, err
 	}
@@ -59,10 +81,10 @@ func (k kitSource) Paths() ([]string, error) {
 	return out, nil
 }
 
-func (k kitSource) Project() *project.Project {
+func (k *kitSource) Project() *project.Project {
 	return k.kit.Project
 }
 
-func (k kitSource) Rel(p string) (string, error) {
+func (k *kitSource) Rel(p string) (string, error) {
 	return k.kit.Rel(p)
 }

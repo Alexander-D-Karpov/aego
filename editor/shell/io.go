@@ -146,7 +146,11 @@ func (a *App) applyState(st *state.Editor, scenes map[string][]byte) {
 	set.Grid, set.Snap = st.Grid, st.Snap
 	set.SnapMove, set.SnapRotate, set.SnapScale = st.SnapMove, st.SnapRotate, st.SnapScale
 	if c := a.opt.Code; c != nil {
+		c.LoadDebug(st)
 		c.Autosave, c.Hints, c.Minimap, c.Rainbow, c.Block = st.Autosave, st.InlayHints, st.Minimap, st.RainbowBrackets, st.HighlightBlock
+	}
+	if a.exportP != nil {
+		a.exportP.LoadState(st)
 	}
 	a.loadAgentSettings(st)
 	for _, k := range st.Collapsed {
@@ -203,7 +207,11 @@ func (a *App) collect(all bool) *state.Editor {
 	st.Grid, st.Snap = set.Grid, set.Snap
 	st.SnapMove, st.SnapRotate, st.SnapScale = set.SnapMove, set.SnapRotate, set.SnapScale
 	if c := a.opt.Code; c != nil {
+		c.SaveDebug(st)
 		st.Autosave, st.InlayHints, st.Minimap, st.RainbowBrackets, st.HighlightBlock = c.Autosave, c.Hints, c.Minimap, c.Rainbow, c.Block
+	}
+	if a.exportP != nil {
+		a.exportP.SaveState(st)
 	}
 	a.saveAgentSettings(st)
 	for k, closed := range a.ctx.Collapsed {

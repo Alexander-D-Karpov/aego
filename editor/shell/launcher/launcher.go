@@ -61,6 +61,7 @@ type CreateRequest struct {
 }
 
 type Options struct {
+	Upgrade        UpgradeService
 	Templates      []Template
 	Examples       []string
 	ExamplePreview func(name string) ([]byte, error)
@@ -93,7 +94,7 @@ type Options struct {
 var languagePrefs = []string{i18n.Auto, i18n.English, i18n.Russian}
 
 func themeModes() []string {
-	return []string{i18n.Tr("launcher.theme.system", "System"), i18n.Tr("launcher.theme.dark", "Dark"), i18n.Tr("launcher.theme.light", "Light")}
+	return []string{i18n.Tr("launcher.theme.system", "System"), i18n.Tr("launcher.theme.dark", "Dark"), i18n.Tr("launcher.theme.light", "Light"), i18n.Tr("editor.theme.contrast", "High contrast")}
 }
 
 func languageNames() []string {
@@ -120,6 +121,7 @@ type Launcher struct {
 	scroll       float32
 	content      float32
 	remote       remoteState
+	review       *upgradeReview
 	resultEntry  string
 	resultRemote bool
 }
@@ -259,7 +261,11 @@ func (l *Launcher) create(req CreateRequest) (string, error) {
 	return root, nil
 }
 
-func (l *Launcher) Open(dir string) error {
+func (l *Launcher) Open(dir string) error { return l.openLocal(dir, false) }
+func (l *Launcher) openLocal(dir string, explicit bool) error {
+	if l.review != nil {
+		return errors.New(i18n.Tr("launcher.upgrade.busy", "Finish or cancel the current project review first."))
+	}
 	abs, err := filepath.Abs(strings.TrimSpace(dir))
 	if err == nil {
 		_, err = os.Stat(filepath.Join(abs, project.FileName))
@@ -269,7 +275,13 @@ func (l *Launcher) Open(dir string) error {
 		return errors.New(l.err)
 	}
 	l.cancelRemote()
-	l.err, l.result, l.resultEntry, l.resultRemote = "", abs, "", false
+	l.err = ""
+	if l.opt.Upgrade != nil {
+		l.review = &upgradeReview{root: abs}
+		l.review.start(l.opt.Upgrade, UpgradeRequest{Root: abs, Explicit: explicit})
+		return nil
+	}
+	l.selectLocal(abs)
 	return nil
 }
 
@@ -311,6 +323,10 @@ func (l *Launcher) Draw(ui *core.Context, r mathx.Rect) {
 	l.pollRemote()
 	th := &ui.Theme
 	ui.Rect(r, th.Background)
+	if l.review != nil {
+		l.drawReview(ui, r)
+		return
+	}
 	if ui.MouseOver(ui.ID("launcher.scroll"), r) {
 		if w := ui.ScrollY(th.RowHeight * 3); w != 0 {
 			l.scroll -= w
@@ -615,6 +631,9 @@ func (l *Launcher) recentTab(ui *core.Context) {
 	if widgets.ContextMenu(ui, mid) {
 		if widgets.MenuItem(ui, i18n.Tr("launcher.open", "Open"), "", true, false) {
 			l.Open(l.menu)
+		}
+		if l.opt.Upgrade != nil && widgets.MenuItem(ui, i18n.Tr("launcher.upgrade.review", "Review project format…"), "", true, false) {
+			l.openLocal(l.menu, true)
 		}
 		if l.opt.Reveal != nil && widgets.MenuItem(ui, l.opt.RevealLabel, "", true, false) {
 			if err := l.opt.Reveal(filepath.Join(l.menu, project.FileName)); err != nil {

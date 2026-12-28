@@ -44,7 +44,7 @@ var scriptRuntime = []string{
 var scriptCompilerOnly = []string{
 	"script/token", "script/lexer", "script/ast", "script/parser", "script/types", "script/resolver",
 	"script/checker", "script/asm", "script/compiler", "script/harness",
-	"script/workspace", "script/langsvc",
+	"script/workspace", "script/langsvc", "script/debugger",
 }
 
 var editorAllow = []string{
@@ -94,6 +94,7 @@ var rules = []rule{
 		"script/bind", "script/bytecode", "script/runtime", "script/vm", "sdk", "vfs", "vfs/..."}, nil},
 	{"app/brand", nil, nil},
 	{"app/export", []string{"..."}, nil},
+	{"app/export/content", []string{"asset", "runtime/bundle", "runtime/player", "vfs/osfs", "vfs/pakfs"}, nil},
 	{"app/export/...", []string{"core/...", "app/export/icon"}, nil},
 	{"engine/recorder", []string{"core/..."}, nil},
 	{"engine", []string{"core/...", "platform/...", "gpu/...", "vfs/...", "engine/res", "engine/recorder"}, nil},
@@ -114,7 +115,7 @@ var rules = []rule{
 	{"asset/trybundle", []string{"asset", "modules/animation/anim", "core/ids"}, nil},
 	{"asset/audiosidecar", []string{"asset", "modules/audio/core/edit", "format/aetext"}, nil},
 	{"asset/loader", []string{"core/...", "modules/animation/anim", "gpu", "vfs", "asset", "asset/silhouette", "format/aetext", "format/fontpack", "format/matroska", "render/texture", "render/mesh", "render/shader", "render/material"}, nil},
-	{"asset/pipeline", []string{"core/...", "asset", "asset/audiosidecar", "format/...", "project", "vfs", "render/texture", "engine/res"}, nil},
+	{"asset/pipeline", []string{"core/...", "asset", "asset/audiosidecar", "format/...", "project", "vfs", "vfs/osfs", "render/texture", "engine/res"}, nil},
 	{"asset/importers/shader", []string{"core/...", "asset", "asset/pipeline", "render/shader", "render/shaderx", "render/material"}, nil},
 	{"asset/importers/fontface", []string{"asset", "asset/pipeline", "format/fontpack", "render/text/shaped"}, nil},
 	{"asset/importers/material", []string{"core/...", "asset", "asset/pipeline", "format/...", "render/shader", "render/material"}, nil},
@@ -190,7 +191,7 @@ var rules = []rule{
 	{"editor/core/code/...", with(editorAllow, "script/token"), nil},
 	{"editor/panels/remoteart", with(editorAllow, "modules/art/document", "tools/artstudio/host", "tools/artstudio/remote"), nil},
 	{"editor/shell/...", with(editorAllow, "modules/...", "modules/art/document", "tools/artstudio/remote"), nil},
-	{"editor/panels/scripteditor", with(editorAllow, "script/langsvc", "script/workspace", "script/source", "script/diag"), nil},
+	{"editor/panels/scripteditor", with(editorAllow, "script/debugger", "script/langsvc", "script/workspace", "script/source", "script/diag"), nil},
 	{"app", []string{"..."}, nil},
 	{"app/docstool", []string{"..."}, nil},
 	{"app/docsview", []string{"..."}, nil},
@@ -201,6 +202,7 @@ var rules = []rule{
 	{"app/edit/...", []string{"..."}, nil},
 	{"app/agentui/backend", []string{}, nil},
 	{"app/projects", []string{"..."}, nil},
+	{"app/projects/upgrade", []string{"app/projects", "app/assembly", "app/assembly/builtin", "app/run", "asset/pipeline", "engine/module", "format/aetext", "project", "script/bind", "core/log", "vfs/osfs"}, nil},
 	{"app/supervise", []string{"..."}, nil},
 	{"modules/physics", []string{"core/...", "engine", "engine/module", "engine/problems", "engine/schema", "scene", "modules/physics/world", "modules/physics/components", "modules/physics/systems", "modules/physics/stdlib", "modules/physics/settings", "contracts/..."}, nil},
 	{"modules/physics/world", []string{"core/..."}, nil},
@@ -261,6 +263,7 @@ var rules = []rule{
 	{"script/checker", scriptDev, nil},
 	{"script/asm", scriptDev, nil},
 	{"script/compiler", scriptDev, nil},
+	{"script/debugger", []string{"script/bytecode", "script/vm"}, nil},
 	{"script/harness", with(scriptDev, "script/bind", "script/verify", "script/vm", "script/workspace"), nil},
 	{"script/bytecode", scriptRuntime, nil},
 	{"script/verify", scriptRuntime, nil},
@@ -308,6 +311,7 @@ var fsAllowed = []string{
 	"app/edit/agentbridge", // agent script edits of closed scripts and their Undo (11b5a)
 	"update",               // downloads and installs new versions over the installed files (11i4)
 	"app/projects",
+	"app/projects/upgrade",
 	"app/supervise",
 	"runtime/player",
 	"app/export",
@@ -351,6 +355,7 @@ var denied = []struct {
 	{"editor/...", []string{"app/...", "engine/base", "modules/scripting"}},
 	{"app/run", []string{"editor/..."}},
 	{"app/projects", []string{"editor/..."}},
+	{"app/projects/upgrade", []string{"editor/..."}},
 	{"engine/base", []string{"modules/render3d", "modules/render3d/...", "asset/pipeline", "asset/importers/...", "editor/..."}},
 	{"app/playground", []string{"platform/sdl", "gpu/gl33", "gpu/gl33/...", "asset/pipeline", "asset/importers/...", "modules/render3d", "modules/render3d/...", "editor/..."}},
 	{"app/docsview", []string{"platform/sdl", "gpu/gl33", "gpu/gl33/...", "editor/shell", "editor/shell/...", "asset/importers/...", "script/compiler", "script/workspace"}},

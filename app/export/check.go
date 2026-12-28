@@ -71,6 +71,10 @@ func resolves(idx *asset.Index, id ids.AssetID) bool {
 }
 
 func Check(p *project.Project, s *Snapshot, profile string, partial bool) []problems.Diagnostic {
+	return checkInputs(p, s, profile, partial, nil)
+}
+
+func checkInputs(p *project.Project, s *Snapshot, profile string, partial bool, build *job) []problems.Diagnostic {
 	var out []problems.Diagnostic
 	out = append(out, s.capture...)
 	out = append(out, checkMaterialSources(s)...)
@@ -134,14 +138,20 @@ func Check(p *project.Project, s *Snapshot, profile string, partial bool) []prob
 		out = append(out, diag(CodeImport, problems.Error, err.Error(), project.FileName))
 	}
 	if p.Icon != "" {
-		if _, err := icon.Load(filepath.Join(p.Root, filepath.FromSlash(p.Icon))); err != nil {
+		if img, err := icon.Load(filepath.Join(p.Root, filepath.FromSlash(p.Icon))); err != nil {
 			out = append(out, diag(CodeIcon, problems.Error, err.Error(), project.FileName))
+		} else if build != nil {
+			build.icon = img
 		}
 	}
-	return append(out, validate(p, s, partial)...)
+	return append(out, validateBuild(p, s, partial, build)...)
 }
 
 func validate(p *project.Project, s *Snapshot, partial bool) []problems.Diagnostic {
+	return validateBuild(p, s, partial, nil)
+}
+
+func validateBuild(p *project.Project, s *Snapshot, partial bool, build *job) []problems.Diagnostic {
 	internal := func(err error) []problems.Diagnostic {
 		return []problems.Diagnostic{diag(CodeInternal, problems.Error, "cannot run the asset checks: "+err.Error(), "")}
 	}
@@ -157,12 +167,18 @@ func validate(p *project.Project, s *Snapshot, partial bool) []problems.Diagnost
 	if err := types.Schema().Freeze(); err != nil {
 		return internal(err)
 	}
-	if err := publishScriptSchemas(s, types.Schema(), bindings.Surface()); err != nil {
+	mods, err := publishScriptSchemas(s, types.Schema(), bindings.Surface())
+	if err != nil {
 		return []problems.Diagnostic{diag(CodeScripts, problems.Error, "cannot load the compiled script schemas: "+firstLine(err.Error()), "")}
 	}
-	sections, err := man.LoadSections(p.Block)
+	sections, err := man.LoadSections(p.Block, project.CoreBlocks...)
 	if err != nil {
 		return []problems.Diagnostic{diag(CodeImport, problems.Error, firstLine(err.Error()), project.FileName)}
+	}
+	if build != nil {
+		if err := build.projectDefaults(man, sections); err != nil {
+			return []problems.Diagnostic{diag(CodeImport, problems.Error, err.Error(), project.FileName)}
+		}
 	}
 	cfg, ok := module.SectionValue[audio.MixSettings](sections, audio.RoutingID)
 	if !ok {
@@ -171,6 +187,16 @@ func validate(p *project.Project, s *Snapshot, partial bool) []problems.Diagnost
 	res := &resolver{s: s}
 	routing := audioRouting{names: cfg.Names(), settings: cfg, lib: data.NewLibrary(types.Schema(), res)}
 	out := man.ValidateAssets(types.Schema(), s, partial, nil)
+	if build != nil {
+		out = append(out, build.selectPrefabs(mods)...)
+		if build.profile == bundle.Debug {
+			if err := build.prepareDebug(mods); err != nil {
+				out = append(out, diag(CodeScripts, problems.Error, err.Error(), ""))
+			}
+		}
+	} else {
+		out = append(out, checkPrefabCalls(mods, asset.PrefabPaths(s.idx), nil, false, nil)...)
+	}
 	checkedParticles := make(map[ids.AssetID]bool)
 	s.idx.Each(func(e *asset.Entry) {
 		if !e.Missing && e.Error == "" && (e.Kind == asset.ArtData || e.Kind == asset.ArtAudio) {

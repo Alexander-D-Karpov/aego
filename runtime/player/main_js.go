@@ -23,6 +23,7 @@ import (
 	"go.akarpov.ru/aego/modules/audio"
 	"go.akarpov.ru/aego/platform"
 	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/runtime/bundle"
 	"go.akarpov.ru/aego/sdk"
 )
 
@@ -117,13 +118,13 @@ func fail(msg string) {
 	js.Global().Get("console").Call("error", "game: "+msg)
 }
 
-func bytesOf(u js.Value) []byte {
-	if u.Type() != js.TypeObject {
-		return nil
+func bytesOf(u js.Value, limit int64) ([]byte, error) {
+	if u.Type() != js.TypeObject || !u.InstanceOf(js.Global().Get("Uint8Array")) || u.Get("byteLength").Float() > float64(limit) {
+		return nil, errors.New("invalid or oversized game bytes")
 	}
 	out := make([]byte, u.Get("byteLength").Int())
 	js.CopyBytesToGo(out, u)
-	return out
+	return out, nil
 }
 
 // Browser fetch resolves after the currently executing JavaScript callback returns.
@@ -148,7 +149,7 @@ func (r webArchiveReader) ReadAtContext(ctx context.Context, dst []byte, at int6
 	}
 	done := make(chan error, 1)
 	success := js.FuncOf(func(_ js.Value, values []js.Value) any {
-		if len(values) != 1 || values[0].Get("byteLength").Int() != len(dst) {
+		if len(values) != 1 || values[0].Type() != js.TypeObject || !values[0].InstanceOf(js.Global().Get("Uint8Array")) || values[0].Get("byteLength").Float() != float64(len(dst)) {
 			done <- io.ErrUnexpectedEOF
 		} else {
 			js.CopyBytesToGo(dst, values[0])
@@ -191,20 +192,63 @@ func TakeWebBundle(v js.Value) (*Bundle, error) {
 	if v.Type() != js.TypeObject {
 		return nil, errors.New("the page did not load the game data")
 	}
-	b := &Bundle{Manifest: bytesOf(v.Get("manifest")), Files: map[string][]byte{}}
-	if remote := v.Get("archive"); remote.Type() == js.TypeObject {
-		n := remote.Get("size").Float()
-		read := v.Get("readArchive")
-		if n <= 0 || n > 1<<32 || n != float64(int64(n)) || read.Type() != js.TypeFunction {
-			return nil, errors.New("invalid game archive descriptor")
+	manifest, err := bytesOf(v.Get("manifest"), bundle.MaxManifestBytes)
+	if err != nil {
+		return nil, err
+	}
+	b := &Bundle{Manifest: manifest, Files: map[string][]byte{}}
+
+	add := func(remote, read js.Value) error {
+		if remote.Type() != js.TypeObject || remote.Get("size").Type() != js.TypeNumber || remote.Get("path").Type() != js.TypeString || read.Type() != js.TypeFunction {
+			return errors.New("invalid game archive descriptor")
 		}
-		b.remote = &remoteArchive{name: remote.Get("path").String(), size: int64(n), reader: webArchiveReader{read, int64(n)}}
+		n := remote.Get("size").Float()
+		name := remote.Get("path").String()
+		if !(n > 0 && n <= 1<<32) || n != float64(int64(n)) || b.remote[name].reader != nil {
+			return errors.New("duplicate or invalid archive")
+		}
+		if b.remote == nil {
+			b.remote = map[string]remoteArchive{}
+		}
+		b.remote[name] = remoteArchive{name: name, size: int64(n), reader: webArchiveReader{read, int64(n)}}
+		return nil
+	}
+	if all := v.Get("archives"); all.Type() == js.TypeObject {
+		if !js.Global().Get("Array").Call("isArray", all).Bool() || all.Length() == 0 || all.Length() > bundle.MaxPackages || v.Get("archive").Type() == js.TypeObject {
+			return nil, errors.New("invalid web package set")
+		}
+		b.generation = v.Get("generation").String()
+		for i := 0; i < all.Length(); i++ {
+			item := all.Index(i)
+			if item.Type() != js.TypeObject || item.Get("generation").String() != b.generation {
+				return nil, errors.New("mixed package generations")
+			}
+			if err := add(item, item.Get("read")); err != nil {
+				return nil, err
+			}
+		}
+	} else if remote := v.Get("archive"); remote.Type() == js.TypeObject {
+		if err := add(remote, v.Get("readArchive")); err != nil {
+			return nil, err
+		}
 	}
 	files := v.Get("files")
+	if files.Type() != js.TypeObject {
+		return nil, errors.New("invalid game files")
+	}
 	keys := js.Global().Get("Object").Call("keys", files)
+	if keys.Length() > 65536 || len(b.remote) > 0 && keys.Length() > 0 {
+		return nil, errors.New("invalid game file inventory")
+	}
+	left := int64(1<<31 - 1)
 	for i := 0; i < keys.Length(); i++ {
 		k := keys.Index(i).String()
-		b.Files[k] = bytesOf(files.Get(k))
+		raw, err := bytesOf(files.Get(k), left)
+		if err != nil {
+			return nil, err
+		}
+		left -= int64(len(raw))
+		b.Files[k] = raw
 	}
 	return b, nil
 }

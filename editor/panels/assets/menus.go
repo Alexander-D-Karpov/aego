@@ -2,9 +2,9 @@ package assets
 
 import (
 	favs "go.akarpov.ru/aego/editor/core/favorites"
-	"go.akarpov.ru/aego/editor/core/refs"
 	"go.akarpov.ru/aego/engine/i18n"
 	"path"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -83,7 +83,7 @@ func (p *Panel) assetItems() {
 	if widgets.MenuItemIcon(ui, i18n.Tr("editor.assets.reimport", "Reimport"), "", "ui.reset", true, false) {
 		p.report(p.ReimportSelected())
 	}
-	if widgets.MenuItemIcon(ui, i18n.Tr("editor.assets.find_references", "Find References"), reg.Shortcut(CommandFindReferences), "panel.references", single && p.d.ShowReferences != nil, false) {
+	if widgets.MenuItemIcon(ui, i18n.Tr("editor.inspector.find_references", "Find References"), reg.Shortcut(CommandFindReferences), "panel.references", single && p.d.ShowReferences != nil, false) {
 		p.d.ShowReferences(a.ID, nil)
 	}
 	if single && p.d.Thumbs != nil && p.d.Thumbs.Reason(a.ID) != "" && widgets.MenuItemIcon(ui, i18n.Tr("editor.assets.preview_problems", "Preview problems"), "", "panel.problems", true, false) {
@@ -474,81 +474,104 @@ func (p *Panel) newPackage(dir string) {
 
 func (p *Panel) deleteDir(dir string) {
 	var gone []ids.AssetID
-	for i := range p.items {
-		if assetops.Under(p.items[i].Path, dir) {
-			gone = append(gone, p.items[i].ID)
+	for _, a := range p.d.Pipeline.Assets() {
+		if assetops.Under(a.Path, dir) {
+			gone = append(gone, a.ID)
 		}
 	}
-	msg := i18n.Tr("editor.assets.delete_the_empty_folder_dir", "Delete the empty folder {dir}?", i18n.Str("dir", dir))
-	if n := len(gone); n > 0 {
-		msg = i18n.Tr("editor.assets.delete_dir_and_the_n", "Delete {dir} and the {n} file(s) inside it? Scenes that reference them show them as missing.", i18n.Str("dir", dir), i18n.Str("n", strconv.Itoa(n)))
+	if len(gone) > 0 {
+		p.confirmDeletion(gone, dir)
+		return
 	}
 	p.d.Notices.Ask(context.Question{
 		Title:   i18n.Tr("editor.assets.delete_folder", "Delete folder"),
-		Message: msg,
+		Message: i18n.Tr("editor.assets.delete_the_empty_folder_dir", "Delete the empty folder {dir}?", i18n.Str("dir", dir)),
 		Buttons: []string{i18n.Tr("editor.assets.delete", "Delete"), i18n.Tr("editor.assets.cancel", "Cancel")},
 		Then: func(choice int) {
-			if choice != 0 {
-				return
+			if choice == 0 {
+				p.removeEmptyFolder(dir)
 			}
-			err := p.d.Files.DeleteDir(dir)
-			for _, id := range gone {
-				p.d.Thumbs.Forget(id)
-				delete(p.sel, id)
-			}
-			if p.folder == dir || assetops.Under(p.folder, dir) {
-				p.folder = path.Dir(dir)
-			}
-			if err != nil {
-				p.d.Notices.Notify(context.LevelError, err.Error())
-			}
-			p.invalidate()
 		},
 	})
 }
 
-func (p *Panel) DeleteSelected() {
-	list := p.fileSelection()
-	if len(list) == 0 {
+func (p *Panel) removeEmptyFolder(dir string) {
+	if err := p.d.Files.DeleteDir(dir); err != nil {
+		p.d.Notices.Notify(context.LevelError, err.Error())
+	} else if p.folder == dir || assetops.Under(p.folder, dir) {
+		p.folder = path.Dir(dir)
+	}
+	p.invalidate()
+}
+
+func (p *Panel) DeleteSelected() { p.ConfirmDelete(p.fileSelection()) }
+
+func (p *Panel) ConfirmDelete(list []ids.AssetID) { p.confirmDeletion(list, "") }
+
+func (p *Panel) confirmDeletion(list []ids.AssetID, dir string) {
+	if len(list) == 0 || p.d.Refs == nil {
 		return
 	}
-	if p.d.Refs != nil && p.d.ShowReferences != nil {
-		gone := map[ids.AssetID]bool{}
-		for _, id := range list {
-			gone[id] = true
-		}
-		var users []refs.Ref
-		var first ids.AssetID
-		for _, id := range list {
-			for _, r := range p.d.Refs.Referrers(id) {
-				if r.Project || !gone[r.Asset] {
-					users = append(users, r)
-					if first.IsZero() {
-						first = id
-					}
-				}
-			}
-		}
-		if len(users) > 0 {
-			p.askUsed(list, users, first)
-			return
-		}
+	list = slices.Clone(list)
+	job, err := p.d.Refs.PlanDelete(list)
+	if err != nil {
+		p.d.Notices.Notify(context.LevelError, err.Error())
+		return
 	}
-	title, msg := i18n.Tr("editor.assets.delete_asset", "Delete asset"), ""
-	if len(list) == 1 {
-		rel, _ := p.d.Pipeline.PathOf(list[0])
-		msg = i18n.Tr("editor.assets.delete_rel", "Delete {rel}?", i18n.Str("rel", rel))
+	title := i18n.Tr("editor.assets.delete_assets", "Delete assets")
+	msg := i18n.Tr("editor.assets.delete_list_assets", "Delete {list} assets?", i18n.Str("list", strconv.Itoa(len(list))))
+	if dir != "" {
+		title = i18n.Tr("editor.assets.delete_folder", "Delete folder")
+		msg = i18n.Tr("editor.assets.delete_dir_and_the_n", "Delete {dir} and the {n} file(s) inside it? Scenes that reference them show them as missing.", i18n.Str("dir", dir), i18n.Str("n", strconv.Itoa(len(list))))
+	} else if len(list) == 1 {
+		title = i18n.Tr("editor.assets.delete_asset", "Delete asset")
+		msg = i18n.Tr("editor.assets.delete_rel", "Delete {rel}?", i18n.Str("rel", job.Paths()[0]))
+	}
+	buttons := []string{i18n.Tr("editor.assets.delete", "Delete"), i18n.Tr("editor.assets.cancel", "Cancel")}
+	if len(job.Users) > 0 {
+		var names []string
+		for i, r := range job.Users {
+			if i == 8 {
+				names = append(names, i18n.Tr("editor.assets.delete_more", "and {count} more", i18n.Str("count", strconv.Itoa(len(job.Users)-i))))
+				break
+			}
+			names = append(names, r.Path)
+		}
+		title = i18n.Tr("editor.assets.assets_in_use", "Assets in use")
+		msg += "\n" + i18n.Tr("editor.assets.still_referenced_by_join_deleting", "Still referenced by:\n{join}\n\nDeleting them leaves these references missing.", i18n.Str("join", strings.Join(names, "\n")))
+		buttons[0] = i18n.Tr("editor.assets.delete_anyway", "Delete Anyway")
+		if p.d.ShowReferences != nil {
+			buttons = append([]string{i18n.Tr("editor.assets.show_references", "Show References")}, buttons...)
+		}
 	} else {
-		title, msg = i18n.Tr("editor.assets.delete_assets", "Delete assets"), i18n.Tr("editor.assets.delete_list_assets", "Delete {list} assets?", i18n.Str("list", strconv.Itoa(len(list))))
+		msg = i18n.Tr("editor.assets.msg_nothing_in_the_project", "{msg} No static references found. Check dynamic loads before deleting.", i18n.Str("msg", msg))
 	}
+	msg += "\n" + i18n.Tr("editor.assets.delete_size", "Sources and metadata occupy {bytes} bytes. Undo restores both.", i18n.Str("bytes", strconv.FormatInt(job.Bytes(), 10)))
 	p.d.Notices.Ask(context.Question{
-		Title:   title,
-		Message: i18n.Tr("editor.assets.msg_nothing_in_the_project", "{msg} Nothing in the project references them.", i18n.Str("msg", msg)),
-		Buttons: []string{i18n.Tr("editor.assets.delete", "Delete"), i18n.Tr("editor.assets.cancel", "Cancel")},
+		Title: title, Message: msg, Buttons: buttons,
 		Then: func(choice int) {
-			if choice == 0 {
-				p.DeleteNow(list)
+			if len(buttons) == 3 && choice == 0 {
+				p.d.ShowReferences(job.First, list)
+				return
 			}
+			if choice != len(buttons)-2 {
+				return
+			}
+			if err := job.Apply(); err != nil {
+				p.d.Notices.Notify(context.LevelError, err.Error())
+				return
+			}
+			for _, id := range list {
+				if p.d.Thumbs != nil {
+					p.d.Thumbs.Forget(id)
+				}
+				delete(p.sel, id)
+			}
+			p.active = ids.AssetID{}
+			if dir != "" {
+				p.removeEmptyFolder(dir)
+			}
+			p.invalidate()
 		},
 	})
 }
@@ -599,43 +622,6 @@ func (p *Panel) ReimportSelected() error {
 		p.d.Notices.Notify(context.LevelInfo, i18n.Note("editor.assets.reimported", "Reimported"))
 	}
 	return first
-}
-
-func (p *Panel) askUsed(list []ids.AssetID, users []refs.Ref, first ids.AssetID) {
-	var names []string
-	for i, r := range users {
-		if i == 8 {
-			names = append(names, "and "+strconv.Itoa(len(users)-i)+" more")
-			break
-		}
-		names = append(names, r.Path)
-	}
-	p.d.Notices.Ask(context.Question{
-		Title:   i18n.Tr("editor.assets.assets_in_use", "Assets in use"),
-		Message: i18n.Tr("editor.assets.still_referenced_by_join_deleting", "Still referenced by:\n{join}\n\nDeleting them leaves these references missing.", i18n.Str("join", strings.Join(names, "\n"))),
-		Buttons: []string{i18n.Tr("editor.assets.show_references", "Show References"), i18n.Tr("editor.assets.delete_anyway", "Delete Anyway"), i18n.Tr("editor.assets.cancel", "Cancel")},
-		Then: func(choice int) {
-			switch choice {
-			case 0:
-				p.d.ShowReferences(first, list)
-			case 1:
-				p.DeleteNow(list)
-			}
-		},
-	})
-}
-
-func (p *Panel) DeleteNow(list []ids.AssetID) {
-	err := p.d.Files.Delete(list)
-	for _, id := range list {
-		p.d.Thumbs.Forget(id)
-		delete(p.sel, id)
-	}
-	p.active = ids.AssetID{}
-	if err != nil {
-		p.d.Notices.Notify(context.LevelError, err.Error())
-	}
-	p.invalidate()
 }
 
 func diffable(rel string) bool {

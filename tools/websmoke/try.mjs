@@ -377,10 +377,23 @@ async function downloadEditedProject() {
     console.log("Current project download contains the edited Inspector document");
 }
 
+// Playwright exposes taps only. Use the browser's native touch protocol for drags.
+async function touchSender(page) {
+    if (page.context().browser().browserType().name() === "firefox") {
+        const session = page._connection?.toImpl?.(page)?.delegate?._session;
+        if (!session?.send) throw new Error("Firefox touch input requires the pinned local Playwright driver");
+        return (type, point) => session.send("Page.dispatchTouchEvent", {type, touchPoints: [point], modifiers: 0});
+    }
+    const client = await page.context().newCDPSession(page);
+    return (type, point) => client.send("Input.dispatchTouchEvent", {
+        type, touchPoints: type === "touchEnd" || type === "touchCancel" ? [] : [point],
+    });
+}
+
 // Touch input must travel through the actual canvas, including the Inspector's one-frame input fence.
 async function mobileTry(browser, base, width, prefix, colorScheme) {
     const page = await browser.newPage({viewport: {width, height: 844}, isMobile: true, hasTouch: true, colorScheme, deviceScaleFactor: 2});
-    const client = await page.context().newCDPSession(page);
+    let sendTouch;
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     const component = "particles.ParticleSystem2D";
@@ -407,12 +420,13 @@ async function mobileTry(browser, base, width, prefix, colorScheme) {
     async function drag(x, y, dx, dy, cancel = false) {
         for (let i = 0; i <= 7; i++) {
             const type = !i ? "touchStart" : i < 7 ? "touchMove" : cancel ? "touchCancel" : "touchEnd";
-            const touchPoints = i < 7 ? [{x: Math.round(x + dx*i/6), y: Math.round(y + dy*i/6)}] : [];
-            await client.send("Input.dispatchTouchEvent", {type, touchPoints});
+            const t = Math.min(i, 6)/6;
+            await sendTouch(type, {x: Math.round(x + dx*t), y: Math.round(y + dy*t)});
             await sleep(35);
         }
     }
     try {
+        sendTouch = await touchSender(page);
         await page.goto(base + prefix + "/ref/" + component + ".html");
         await page.locator(".try-start").tap();
         await page.waitForFunction(() => {

@@ -24,3 +24,18 @@ type CommandTrack interface {
 type CommandReceiver interface {
 	FixedInput(CommandTrack)
 }
+
+// ButtonRecorder distinguishes authored buttons with no payload from free-form UI input.
+type ButtonRecorder interface {
+	RecordButton(Command)
+}
+
+// FixedHistory records resolved actions and plain buttons, without device IDs or user text.
+type FixedHistory interface {
+	ObserveTick(uint64)
+	Prefix(project string, seed uint64, hz, ticks int) ([]byte, error)
+}
+
+type HistorySource interface {
+	StartFixedHistory() FixedHistory
+}

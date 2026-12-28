@@ -31,6 +31,7 @@ type Doc struct {
 }
 
 type Editor struct {
+	RecentBuilds    []BuildResult
 	Docs            []Doc
 	Active          string
 	Workspace       string
@@ -46,6 +47,8 @@ type Editor struct {
 	WindowH         int
 	Collapsed       []string
 	Watches         []string
+	Breakpoints     []Breakpoint
+	BreakOnFault    bool
 	Autosave        bool
 	InlayHints      bool
 	Minimap         bool
@@ -75,7 +78,7 @@ func WriteEvents(root string, data []byte) (string, error) {
 }
 
 func WriteTrace(root string, data []byte) (string, error) {
-	p := userPath(root, filepath.Join("traces", "trace-"+time.Now().Format("20060102-150405")+".json"))
+	p := userPath(root, filepath.Join("traces", "trace-"+time.Now().Format("20060102-150405.000000000")+".json"))
 	return p, document.WriteAtomic(p, data)
 }
 
@@ -174,6 +177,8 @@ func Encode(s *Editor) []byte {
 		watches[i] = aetext.String(w)
 	}
 	root.Fields = append(root.Fields, aetext.Field{Name: "watches", Value: aetext.List(watches...)})
+	s.writeDebug(root)
+	s.writeBuilds(root)
 	for _, d := range s.Docs {
 		o := d.Orbit
 		n := &aetext.Node{Head: "doc", Label: d.Path}
@@ -272,6 +277,8 @@ func Decode(data []byte, name string) (*Editor, error) {
 			s.Watches = append(s.Watches, item.Str)
 		}
 	}
+	s.readDebug(doc)
+	s.readBuilds(doc)
 	doc.EachBlock("doc", func(n *aetext.Node) {
 		d := Doc{Path: n.Label, Camera: document.Camera{Zoom: 64}}
 		if v, ok := n.Field("camera"); ok && len(v.List) == 2 {

@@ -19,7 +19,7 @@ type Entry struct {
 	Channel            log.Channel
 	Text               string
 	Path               string
-	Line               int
+	Line, Column       int
 	Count              int
 }
 
@@ -71,6 +71,8 @@ func entryOf(r log.Record) Entry {
 			}
 		case "line":
 			e.Line, _ = f.Val.(int)
+		case "column":
+			e.Column, _ = f.Val.(int)
 		case "asset":
 			e.Asset = fmt.Sprint(f.Val)
 		case "code":
@@ -84,7 +86,7 @@ func entryOf(r log.Record) Entry {
 
 func (e Entry) Message() services.ConsoleMessage {
 	return services.ConsoleMessage{Time: e.Time, Level: e.Level.String(), Channel: string(e.Channel), Text: e.Text,
-		Code: e.Code, Cause: e.Cause, Path: e.Path, Asset: e.Asset, Line: e.Line, Count: e.Count}
+		Code: e.Code, Cause: e.Cause, Path: e.Path, Asset: e.Asset, Line: e.Line, Column: e.Column, Count: e.Count}
 }
 
 func (e Entry) details() string {

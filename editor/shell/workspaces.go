@@ -9,6 +9,7 @@ import (
 	"go.akarpov.ru/aego/editor/core/play"
 	"go.akarpov.ru/aego/editor/core/workspace"
 	agentpanel "go.akarpov.ru/aego/editor/panels/agent"
+	"go.akarpov.ru/aego/editor/panels/crashes"
 	edocs "go.akarpov.ru/aego/editor/panels/docs"
 	"go.akarpov.ru/aego/editor/panels/navigation"
 	"go.akarpov.ru/aego/editor/panels/remoteart"
@@ -42,7 +43,15 @@ func BuiltinWorkspaces() []workspace.Preset {
 	// These are initial/reset layouts, not migrations. Preserve user tab and splitter state.
 	return append([]workspace.Preset{
 		{ID: workspace.Design, Title: i18n.Tr("editor.shell.design", "Design"), Order: 0, Explicit: true, Slots: map[string]workspace.Slot{workspace.Hierarchy: left, workspace.Assets: browser, workspace.Scene: center, workspace.Game: center, workspace.Inspector: right, agentpanel.ID: right, workspace.Problems: bottom, workspace.Console: bottom, navigation.ID: bottom}, Splits: []workspace.PanelSplit{{Panel: agentpanel.ID, Anchor: workspace.Inspector, Side: dock.SideBottom, Ratio: 0.55}}, Front: []string{workspace.Scene, workspace.Problems}},
-		{ID: workspace.Programming, Title: i18n.Tr("editor.shell.programming", "Programming"), Order: 10, Rev: 1, Explicit: true, Slots: map[string]workspace.Slot{workspace.Assets: left, edocs.ID: center, workspace.Game: center, workspace.Problems: bottom, workspace.Console: bottom, scripteditor.FindID: bottom, "agent": right, watch.ID: right}, Front: []string{edocs.ID, workspace.Problems, "agent"}},
+		{ID: workspace.Programming, Title: i18n.Tr("editor.shell.programming", "Programming"), Order: 10, Rev: 1, Explicit: true,
+			Scopes: map[string]workspace.Slot{scripteditor.Scope: center},
+			Slots: map[string]workspace.Slot{
+				workspace.Assets: left, edocs.ID: center, workspace.Game: center,
+				workspace.Problems: bottom, workspace.Console: bottom, scripteditor.FindID: bottom,
+				workspace.Profiler: bottom, crashes.ID: bottom, agentpanel.ID: right, watch.ID: right,
+			},
+			Front: []string{edocs.ID, workspace.Problems, agentpanel.ID}, FrontScopes: []string{scripteditor.Scope},
+		},
 		{ID: workspace.Art, Title: i18n.Tr("editor.shell.art", "Art"), Order: 20, Explicit: true,
 			Scopes: map[string]workspace.Slot{"render2d.art": center},
 			Slots: map[string]workspace.Slot{

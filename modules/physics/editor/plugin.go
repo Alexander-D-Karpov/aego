@@ -125,6 +125,14 @@ func Hook(e *ext.Registry) error {
 	if err := e.SettingsPage(settings.ID, p.settingsPage, i18n.T("i18n.physics.gravity", "Gravity"), i18n.T("i18n.physics.substeps", "Substeps"), i18n.T("i18n.physics.velocity_iterations", "Velocity Iterations"), i18n.T("i18n.physics.relax_iterations", "Relax Iterations"), i18n.T("i18n.physics.contact_hertz", "Contact Hertz"), i18n.T("i18n.physics.contact_damping_ratio", "Contact Damping Ratio"), i18n.T("i18n.physics.contact_push_velocity", "Contact Push Velocity"), i18n.T("i18n.physics.restitution_threshold", "Restitution Threshold"), i18n.T("i18n.physics.linear_slop", "Linear Slop"), i18n.T("i18n.physics.sleep_linear", "Sleep Linear"), i18n.T("i18n.physics.sleep_angular", "Sleep Angular"), i18n.T("i18n.physics.sleep_time", "Sleep Time"), i18n.T("i18n.physics.layers", "Layers"), i18n.T("i18n.physics.collision_matrix", "Collision Matrix")); err != nil {
 		return err
 	}
+	for i := range e.Editor().Pages {
+		pg := &e.Editor().Pages[i]
+		if pg.Section == settings.ID {
+			pg.GroupLabel = i18n.T("editor.projectsettings.group_physics", "Physics")
+			pg.Label = pg.GroupLabel
+			break
+		}
+	}
 	e.Profiler(i18n.T("i18n.physics.profiler", "Physics"), true, p.profile)
 	if p.ed != nil {
 		e.Tick(p.syncChannels)

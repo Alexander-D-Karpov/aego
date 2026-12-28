@@ -4,6 +4,8 @@ import (
 	"maps"
 	"sort"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"go.akarpov.ru/aego/script/compiler"
 	"go.akarpov.ru/aego/script/diag"
@@ -12,10 +14,23 @@ import (
 
 type BuildOptions struct {
 	IncludeTests bool
+	TestOverlays bool
 }
 
 func IsTest(path string) bool {
 	return strings.HasSuffix(path, "_test"+Ext)
+}
+
+func IsTestName(name string) bool {
+	rest, ok := strings.CutPrefix(name, "Test")
+	if !ok {
+		return false
+	}
+	if rest == "" {
+		return true
+	}
+	r, _ := utf8.DecodeRuneInString(rest)
+	return !unicode.IsLower(r)
 }
 
 func (w *Workspace) Build() (*Generation, []diag.Diagnostic) {
@@ -24,16 +39,16 @@ func (w *Workspace) Build() (*Generation, []diag.Diagnostic) {
 
 func (w *Workspace) BuildWith(opt BuildOptions) (*Generation, []diag.Diagnostic) {
 	if opt.IncludeTests {
-		return w.buildTests()
+		return w.buildTests(opt.TestOverlays)
 	}
 	return w.commit()
 }
 
-func (w *Workspace) buildTests() (*Generation, []diag.Diagnostic) {
+func (w *Workspace) buildTests(overlays bool) (*Generation, []diag.Diagnostic) {
 	w.bmu.Lock()
 	defer w.bmu.Unlock()
 	w.mu.Lock()
-	in := w.inputs(false, true)
+	in := w.inputs(overlays, true)
 	tab, module, debug := w.table(), w.cfg.Module, w.cfg.Debug
 	w.mu.Unlock()
 
@@ -46,6 +61,7 @@ func (w *Workspace) buildTests() (*Generation, []diag.Diagnostic) {
 		mod, cds := compiler.Compile(a, p, copt)
 		if mod == nil {
 			g.Failed[p] = cds
+			ds = append(ds, cds...)
 			continue
 		}
 		g.Modules[p] = mod

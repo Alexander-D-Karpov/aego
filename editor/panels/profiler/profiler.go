@@ -64,45 +64,54 @@ type mark struct {
 }
 
 type Panel struct {
-	ring       [history]bucket
-	head       int
-	n          int
-	valid      [metricCount]int
-	acc        bucket
-	start      float64
-	lastSample float64
-	haveSample bool
-	interval   int
-	paused     bool
-	playing    bool
-	scroll     float32
-	content    float32
-	top        float32
-	scripts    context.ScriptStats
-	hasScripts bool
-	game       play.Stats
-	materials  render.Stats
-	mem        []metrics.Sample
-	probe      bool
-	allocs     []uint64
-	slow       int
-	nextAlert  float64
-	titles     []string
-	marks      []mark
-	tl         Timeline
-	deps       Deps
+	calls         callView
+	baseline      *callRange
+	scenario      *trace.Calls
+	scenarioName  string
+	focusScenario bool
+	focusFile     string
+	focusLine     int
+	ring          [history]bucket
+	head          int
+	n             int
+	valid         [metricCount]int
+	acc           bucket
+	start         float64
+	lastSample    float64
+	haveSample    bool
+	interval      int
+	paused        bool
+	playing       bool
+	scroll        float32
+	content       float32
+	top           float32
+	scripts       context.ScriptStats
+	hasScripts    bool
+	game          play.Stats
+	materials     render.Stats
+	mem           []metrics.Sample
+	probe         bool
+	allocs        []uint64
+	slow          int
+	nextAlert     float64
+	titles        []string
+	marks         []mark
+	tl            Timeline
+	deps          Deps
 }
 
 type Deps struct {
-	Tracer      *trace.Tracer
-	Root        string
-	Notices     services.Notices
-	Sections    func() []context.ProfilerSection
-	Nav         services.Navigation
-	PhaseAllocs func([]uint64) []uint64
-	SetProbe    func(bool)
-	Memory      func() MemStats
-	Throttled   func() bool
+	SourceMatches func(string, [32]byte) bool
+	Scripts       context.ScriptHost
+	Tracer        *trace.Tracer
+	Root          string
+	Notices       services.Notices
+	Sections      func() []context.ProfilerSection
+	Nav           services.Navigation
+	PhaseAllocs   func([]uint64) []uint64
+	SetProbe      func(bool)
+	Memory        func() MemStats
+	Throttled     func() bool
 }
 
 func (p *Panel) Sections() []string {
@@ -581,6 +590,15 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 			p.graph(ui, i18n.Tr("editor.profiler.graph.coroutines", "coroutines"), "", 0, 0, th.AxisZ, mCoroutines)
 			p.graph(ui, i18n.Tr("editor.profiler.graph.signal_emits", "signal emits"), "", 0, 0, th.Selection, mEmits)
 			p.scriptTable(ui)
+		}
+	}
+	if src, ok := p.deps.Scripts.(context.ScriptRecorder); ok {
+		_, capture, _ := src.ScriptProfile()
+		if (p.playing && p.hasScripts) || capture != nil || p.scenario != nil {
+			if !p.playing || !p.hasScripts {
+				p.section(ui, i18n.Tr("editor.profiler.scripts", "Scripts"))
+			}
+			p.scriptCalls(ui)
 		}
 	}
 	var secs []context.ProfilerSection

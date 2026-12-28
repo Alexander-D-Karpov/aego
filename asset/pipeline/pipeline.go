@@ -17,6 +17,7 @@ import (
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/stats"
 	"go.akarpov.ru/aego/engine/res"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/vfs"
@@ -52,6 +53,7 @@ type record struct {
 	metaPresent, metaTracked bool
 	importer                 Importer
 	key                      string
+	sourceSize               int64
 	group                    string
 	deps                     []ids.AssetID
 	err                      string
@@ -60,6 +62,7 @@ type record struct {
 }
 
 type Pipeline struct {
+	diagnostics *stats.Diagnostics
 	// Paths belong to the opened pipeline, not to the mutable Project value that Project Settings can replace while preview workers are running.
 	root         string
 	rootInfo     os.FileInfo
@@ -68,6 +71,7 @@ type Pipeline struct {
 	log          *log.ChannelLogger
 	watcher      Watcher
 	index        *asset.Index
+	dependencies dependencyJournal
 	artifacts    vfs.FS
 	byID         map[ids.AssetID]*record
 	byPath       map[string]*record
@@ -130,7 +134,12 @@ func newPipeline(root string, imps *ImporterRegistry, lg *log.Logger) *Pipeline 
 // Option changes how Open treats the project.
 type Option func(*options)
 
-type options struct{ expectShared bool }
+type options struct {
+	expectShared bool
+	diagnostics  *stats.Diagnostics
+}
+
+func WithDiagnostics(d *stats.Diagnostics) Option { return func(o *options) { o.diagnostics = d } }
 
 // ExpectShared is for a process the editor starts on its own project: the editor holding the index is normal there, so it is not a warning.
 func ExpectShared() Option { return func(o *options) { o.expectShared = true } }
@@ -153,6 +162,7 @@ func Open(p *project.Project, imps *ImporterRegistry, lg *log.Logger, opts ...Op
 	}
 	pl := newPipeline(p.Root, imps, lg)
 	pl.artifacts = files
+	pl.diagnostics = o.diagnostics
 	rootInfo, err := os.Stat(pl.root)
 	if err != nil {
 		return nil, errs.Wrap(err, errs.VFSIO, "cannot identify project root")
@@ -318,14 +328,14 @@ func (p *Pipeline) putSubs(r *record, subs []SubResult, batch *Batch) {
 			batch.Failed[sr.ID] = err
 			continue
 		}
-		p.index.Put(entry)
+		p.putEntry(entry)
 		batch.Imported = append(batch.Imported, entry)
 		keep = append(keep, subRef{id: sr.ID, name: sr.Name})
 	}
 	for _, old := range r.subs {
 		if !slices.ContainsFunc(keep, func(s subRef) bool { return s.id == old.id }) {
 			p.bury(old.id, r.path+SubSep+old.name)
-			p.index.Delete(old.id)
+			p.deleteEntry(old.id)
 			batch.Removed = append(batch.Removed, old.id)
 			p.gravesDirty = true
 		}
@@ -377,6 +387,7 @@ func (p *Pipeline) scan() (added, removed []ids.AssetID, err error) {
 			p.bury(sr.id, path+SubSep+sr.name)
 			if e, ok := p.index.Lookup(sr.id); ok {
 				e.Missing = true
+				p.dependencyChanged(sr.id)
 			}
 			removed = append(removed, sr.id)
 		}
@@ -389,6 +400,7 @@ func (p *Pipeline) scan() (added, removed []ids.AssetID, err error) {
 		removed = append(removed, r.id)
 		if e, ok := p.index.Lookup(r.id); ok {
 			e.Missing = true
+			p.dependencyChanged(r.id)
 		}
 		p.log.Warn("asset source disappeared", log.F("path", path))
 	}
@@ -566,7 +578,23 @@ func (p *Pipeline) importIDs(list ...ids.AssetID) (*Batch, error) {
 		if !ok {
 			continue
 		}
+		var start time.Time
+		if p.diagnostics != nil {
+			start = time.Now()
+		}
 		res, key, err := p.importOne(r)
+		if p.diagnostics != nil {
+			switch {
+			case errs.Has(err, errs.AssetSourceUnstable):
+				p.diagnostics.Count(stats.ImportRetry)
+			case err != nil:
+				p.diagnostics.Count(stats.ImportFailed)
+			case res == nil:
+				p.diagnostics.Count(stats.CacheHit)
+			default:
+				p.diagnostics.Duration(stats.Import, time.Since(start))
+			}
+		}
 		if err != nil {
 			if errs.Has(err, errs.AssetSourceUnstable) {
 				batch.Retry = append(batch.Retry, id)
@@ -602,7 +630,7 @@ func (p *Pipeline) importIDs(list ...ids.AssetID) (*Batch, error) {
 			r.err = err.Error()
 			continue
 		}
-		p.index.Put(entry)
+		p.putEntry(entry)
 		batch.Imported = append(batch.Imported, entry)
 		if len(res.Subs) > 0 || len(r.subs) > 0 {
 			p.putSubs(r, res.Subs, batch)
@@ -640,7 +668,7 @@ func (p *Pipeline) importIDs(list ...ids.AssetID) (*Batch, error) {
 		batch.Imported = append(batch.Imported, entries...)
 	}
 
-	if clearedError || len(batch.Imported) > 0 || len(batch.Failed) > 0 {
+	if clearedError || len(batch.Imported) > 0 || len(batch.Failed) > 0 || len(batch.Removed) > 0 {
 		p.rev++
 	}
 	p.index.Sort()
@@ -694,6 +722,7 @@ func (p *Pipeline) importOne(r *record) (*Result, string, error) {
 			return nil, "", err
 		}
 	}
+	r.sourceSize = int64(len(source))
 	key := p.cacheKey(r, source, r.deps, salt)
 	if key == r.key && r.group == "" {
 		if e, ok := p.index.Lookup(r.id); ok && !e.Missing {
@@ -731,7 +760,7 @@ func (p *Pipeline) cacheKey(r *record, source []byte, deps []ids.AssetID, salts 
 		h.Write(salt)
 	}
 	sourceDeps := false
-	if salter, ok := r.importer.(SourceDependencySalter); ok {
+	if salter, ok := r.importer.(SourceDependencies); ok {
 		sourceDeps = salter.SourceDependencies()
 	}
 	for _, dep := range deps {

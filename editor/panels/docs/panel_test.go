@@ -9,12 +9,15 @@ import (
 	"go.akarpov.ru/aego/app/docicons"
 	"go.akarpov.ru/aego/app/docstool"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/editor/core/services"
 	regdocs "go.akarpov.ru/aego/engine/docs"
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/render/text"
 	"go.akarpov.ru/aego/ui/core"
+	"go.akarpov.ru/aego/ui/theme"
 )
 
 func testRegistry() *regdocs.Registry {
@@ -304,5 +307,66 @@ func TestGroupIconDoesNotChangeRowToggle(t *testing.T) {
 	frame(func() { in.ApplyMouseUp(at, input.MouseLeft) })
 	if p.open[groupKey("flight")] || p.Current() != "flight" {
 		t.Fatalf("group click changed selection or failed to toggle: open=%v current=%q", p.open[groupKey("flight")], p.Current())
+	}
+}
+
+func TestDeveloperGuides(t *testing.T) {
+	reg, err := docstool.Registry(nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := New(reg, nil, nil)
+	bundle := i18n.Default()
+	old := bundle.Language()
+	defer bundle.SetLanguage(old)
+	ui := core.New(text.NewFont(14, 1, 18, 14))
+	ui.Theme = theme.Editor()
+	ui.Icons = embeddedIcons(t)
+	draw := func() {
+		ui.Begin(new(input.State), mathx.Vec2{X: 660, Y: 240}, 1)
+		p.Draw(&services.Frame{UI: ui}, mathx.Rect{W: 660, H: 240})
+		ui.End()
+	}
+	for _, lang := range []string{"en", "ru"} {
+		bundle.SetLanguage(lang)
+		items := p.Guides()
+		if len(items) != len(guides) {
+			t.Fatal(lang, len(items))
+		}
+		for _, item := range items {
+			ref := strings.TrimPrefix(item.Loc.Ref, "ref:")
+			id, _, anchored := strings.Cut(ref, "#")
+			p.Show(ref, "")
+			draw()
+			if p.Current() != id || p.Address() != ref || item.Label == "" || p.jump || (p.text.Scroll > 0) != anchored {
+				t.Fatalf("%s %s at %s scroll %f", lang, ref, p.Address(), p.text.Scroll)
+			}
+			scroll := p.text.Scroll
+			p.text.Scroll = 0
+			draw()
+			if p.text.Scroll != 0 {
+				t.Fatal("scrolled back to", ref, scroll)
+			}
+		}
+	}
+	p.Show(context.GuideTests, "")
+	p.follow("ref:" + context.GuideDebug)
+	draw()
+	dbg := p.text.Scroll
+	p.step(&p.back, &p.fwd)
+	draw()
+	if p.address != context.GuideTests || p.text.Scroll >= dbg {
+		t.Fatal(p.address, p.text.Scroll, dbg)
+	}
+	p.step(&p.fwd, &p.back)
+	draw()
+	if p.address != context.GuideDebug || p.text.Scroll != dbg {
+		t.Fatal(p.address, p.text.Scroll, dbg)
+	}
+	bundle.SetLanguage("en")
+	p.text.Scroll = 0
+	draw()
+	if p.text.Scroll == 0 {
+		t.Fatal("lost heading on language change")
 	}
 }

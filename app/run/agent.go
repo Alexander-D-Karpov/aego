@@ -49,6 +49,21 @@ func AgentRunner(mods ...sdk.Module) agent.Runner {
 			return agent.RunReport{}, errors.New("clip exceeds run budget")
 		}
 		capture := len(r.Shots) > 0 || r.ClipFrames > 0
+		if r.Scenario != "" {
+			if r.UI != "" || r.Media || capture || r.Input != "" || len(r.Asserts)+len(r.Watch) != 0 || r.Scene != "" || r.Camera != "" || r.Seed != 0 {
+				return agent.RunReport{}, errors.New("scenario defines its own scene, input and assertions")
+			}
+			res, err := RunScenario(p, r.Scenario, frames, false, mods...)
+			data, e := json.Marshal(res)
+			if e != nil {
+				return agent.RunReport{}, e
+			}
+			rep := agent.RunReport{Scenario: data, Frames: res.Frames, Hash: res.Hash}
+			if err != nil {
+				rep.Error = err.Error()
+			}
+			return rep, nil
+		}
 		if r.UI != "" {
 			if r.Media || capture || r.Input != "" || len(r.Shots)+len(r.Asserts)+len(r.Watch) != 0 || r.Scene != "" || r.Camera != "" {
 				return agent.RunReport{}, fmt.Errorf("use a standalone UI fixture with a frame budget")

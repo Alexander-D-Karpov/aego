@@ -62,22 +62,13 @@ func build(p *project.Project, mods []module.Module, pg *playground.Playground) 
 	}
 	r := docs.Assemble(src)
 	r.SetNavigationIcons(docicons.Builtin())
-	localize(r)
+	b := i18n.Default()
+	r.LocalizeCatalogs(b.Languages(), b.In)
 	bm.Keywords = r.Keywords()
 	if ws != nil {
 		ws.SetDocs(bm)
 	}
 	return r, ws, nil
-}
-
-// localize gives the reference entries their texts in every language with a catalog (D348).
-func localize(r *docs.Registry) {
-	b := i18n.Default()
-	for _, lang := range b.Languages() {
-		if lang != i18n.English {
-			r.Localize(lang, func(key, en string) string { return b.In(lang, key, en) })
-		}
-	}
 }
 
 func Registry(p *project.Project, mods []module.Module) (*docs.Registry, error) {

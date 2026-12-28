@@ -31,6 +31,7 @@ func New() *Importer {
 }
 
 func (*Importer) ID() string                  { return "animctrl" }
+func (*Importer) SourceDependencies() bool    { return true }
 func (*Importer) Version() int                { return Version }
 func (*Importer) Extensions() []string        { return []string{Extension} }
 func (*Importer) Defaults() pipeline.Settings { return pipeline.Settings{} }

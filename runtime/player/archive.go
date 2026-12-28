@@ -1,77 +1,214 @@
 package player
 
 import (
+	"context"
 	"encoding/hex"
+	"errors"
 	"io"
 	"strings"
+	"time"
 
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/errs"
-	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/stats"
 	"go.akarpov.ru/aego/runtime/bundle"
 	"go.akarpov.ru/aego/vfs"
 	"go.akarpov.ru/aego/vfs/osfs"
 	"go.akarpov.ru/aego/vfs/pakfs"
 )
 
-// Native readers retain one descriptor through the VFS mount lease.
+type archiveOpener func(name string) (io.ReaderAt, int64, io.Closer, error)
+
 type archiveSource struct {
-	*pakfs.Archive
-	backing io.Closer
+	byPath map[string]*packageReader
+	packs  []*packageReader
+}
+
+type packageReader struct {
+	metrics   *stats.Diagnostics
+	spec      bundle.Package
+	open      archiveOpener
+	lock      chan struct{}
+	artifacts map[string]asset.Artifact
+	owners    map[ids.AssetID]string
+	pak       *pakfs.Archive
+	file      io.Closer
 }
 
 func (s *archiveSource) Close() error {
-	if s.backing != nil {
-		return s.backing.Close()
+	var err error
+	for _, p := range s.packs {
+		if p.file != nil {
+			err = errors.Join(err, p.file.Close())
+			p.file = nil
+		}
 	}
-	return nil
+	return err
 }
 
-func mountArchive(d *bundle.Data, pak *pakfs.Archive, backing io.Closer) (*bundle.Data, *vfs.VFS, error) {
-	if hex.EncodeToString(pak.TableHash[:])+".aepak" != d.Archive {
-		return nil, nil, errs.New(errs.AssetBadArtifact, "game archive differs from manifest")
+func (s *archiveSource) Exists(name string) bool      { return s.byPath[name] != nil }
+func (*archiveSource) WriteFile(string, []byte) error { return errors.New("game archive is read-only") }
+func (s *archiveSource) Open(name string) (vfs.File, error) {
+	return s.OpenContext(context.Background(), name)
+}
+
+func (s *archiveSource) OpenContext(ctx context.Context, name string) (vfs.File, error) {
+	p := s.byPath[name]
+	if p == nil {
+		return nil, errs.New(errs.VFSNotFound, "game file absent from package catalog")
 	}
-	entries := make(map[string]*pakfs.Entry, len(pak.Entries))
-	for i := range pak.Entries {
-		e := &pak.Entries[i]
-		entries[e.Path] = e
+	a, err := p.load(ctx)
+	if err != nil {
+		return nil, err
 	}
-	referenced := make(map[string]bool, len(entries))
-	var mismatch error
+	return a.OpenContext(ctx, name)
+}
+
+// The mount owns the descriptor. A cancelled first open leaves the package available for retry.
+func (p *packageReader) load(ctx context.Context) (*pakfs.Archive, error) {
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case p.lock <- struct{}{}:
+	}
+	defer func() { <-p.lock }()
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if p.pak != nil {
+		p.metrics.Count(stats.CacheHit)
+		return p.pak, nil
+	}
+	if p.metrics != nil {
+		start := time.Now()
+		defer func() {
+			if p.pak == nil {
+				p.metrics.Count(stats.PackageFailed)
+			} else {
+				p.metrics.Duration(stats.PackageLoad, time.Since(start))
+			}
+		}()
+	}
+	r, size, f, err := p.open(p.spec.Archive)
+	defer func() {
+		if f != nil && p.pak == nil {
+			f.Close()
+		}
+	}()
+	if err != nil {
+		return nil, err
+	}
+	if p.spec.Size != 0 && p.spec.Size != size {
+		return nil, errs.New(errs.AssetBadArtifact, "package size differs from manifest")
+	}
+	a, err := pakfs.OpenCatalog(ctx, r, size, p.spec.Table, len(p.artifacts))
+	if err != nil {
+		return nil, err
+	}
+	if hex.EncodeToString(a.TableHash[:])+".aepak" != p.spec.Archive || len(a.Entries) != len(p.artifacts) {
+		return nil, errs.New(errs.AssetBadArtifact, "game archive differs from manifest")
+	}
+
+	for _, e := range a.Entries {
+		item, ok := p.artifacts[e.Path]
+		if !ok || item.Kind != e.Kind || item.Size != int64(e.UncompressedSize) || item.Hash != hex.EncodeToString(e.SHA256[:8]) {
+			return nil, errs.New(errs.AssetBadArtifact, "game archive entry differs from manifest")
+		}
+		if p.spec.Table != 0 && !e.AssetID.IsZero() {
+			if p.owners[e.AssetID] != e.Path {
+				return nil, errs.New(errs.AssetBadArtifact, "package asset identity differs from manifest")
+			}
+
+		}
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	p.pak, p.file = a, f
+	return a, nil
+}
+
+func mountPackages(d *bundle.Data, metrics *stats.Diagnostics, open archiveOpener) (*bundle.Data, *vfs.VFS, error) {
+	list := d.Packages
+	legacy := d.Archive != ""
+	if legacy {
+		list = []bundle.Package{{ID: "core", Archive: d.Archive}}
+	}
+	if len(list) == 0 {
+		return nil, nil, errs.New(errs.AssetBadIndex, "no game archives")
+	}
+	src := &archiveSource{byPath: map[string]*packageReader{}}
+	owners := map[ids.AssetID]string{}
+	for _, spec := range list {
+		p := &packageReader{metrics: metrics, spec: spec, open: open, lock: make(chan struct{}, 1), artifacts: map[string]asset.Artifact{}, owners: owners}
+		src.packs = append(src.packs, p)
+		for _, path := range spec.Paths {
+			src.byPath[path] = p
+		}
+	}
+	var total int64
+	var invalid error
 	d.Index.Each(func(e *asset.Entry) {
+		if invalid != nil {
+			return
+		}
 		for _, a := range e.Artifacts {
 			path, ok := strings.CutPrefix(a.Path, bundle.Scheme+"://")
-			entry := entries[path]
-			referenced[path] = true
-			if !ok || entry == nil || entry.Kind != a.Kind || int64(entry.UncompressedSize) != a.Size || hex.EncodeToString(entry.SHA256[:8]) != a.Hash {
-				mismatch = errs.New(errs.AssetBadArtifact, "game archive entry differs from manifest", log.F("path", a.Path))
+			if legacy {
+				src.byPath[path] = src.packs[0]
+			}
+			p := src.byPath[path]
+			if !ok || p == nil || a.Size < 0 || a.Size > pakfs.MaxEntryBytes || len(src.byPath) > pakfs.MaxEntries {
+				invalid = errs.New(errs.AssetBadArtifact, "invalid game artifact in package catalog")
 				return
+			}
+			if p.spec.ID != "core" && (a.Kind == asset.ArtScript || a.Kind == asset.ArtShader || e.ID == d.Game.MainScene) {
+				invalid = errs.New(errs.AssetBadArtifact, "startup scene and executable content must be in core")
+				return
+			}
+			if prev, found := p.artifacts[path]; found {
+				if prev.Kind != a.Kind || prev.Size != a.Size || prev.Hash != a.Hash {
+					invalid = errs.New(errs.AssetBadArtifact, "inconsistent package aliases")
+					return
+				}
+			} else {
+				total += a.Size
+				p.artifacts[path] = a
+			}
+			if !legacy && a.Kind == e.Kind && owners[e.ID] == "" {
+				owners[e.ID] = path
 			}
 		}
 	})
-	if mismatch != nil {
-		return nil, nil, mismatch
+	if invalid != nil {
+		return nil, nil, invalid
 	}
-	if len(referenced) != len(entries) {
-		return nil, nil, errs.New(errs.AssetBadArtifact, "game archive contains entries outside the manifest")
+	if total > pakfs.MaxTotalUncompressed {
+		return nil, nil, errs.New(errs.AssetBadArtifact, "combined package contents exceed limit")
 	}
-	files, err := vfs.New(vfs.Mount{Scheme: bundle.Scheme, Source: &archiveSource{pak, backing}, ReadOnly: true})
-	return d, files, err
-}
-
-func mountArchiveFile(d *bundle.Data, dir string) (*bundle.Data, *vfs.VFS, error) {
-	f, err := (osfs.Dir{Root: dir}).Open(d.Archive)
-	if err != nil {
-		return nil, nil, errs.Wrap(err, errs.AssetNotMounted, "cannot open game archive")
+	for _, p := range src.packs {
+		if !legacy && len(p.artifacts) != len(p.spec.Paths) {
+			return nil, nil, errs.New(errs.AssetBadArtifact, "package path not in game index")
+		}
 	}
-	pak, err := pakfs.Open(f, f.Size())
-	if err != nil {
-		f.Close()
+	if _, err := src.packs[0].load(context.Background()); err != nil {
 		return nil, nil, err
 	}
-	d, v, err := mountArchive(d, pak, f)
+	files, err := vfs.New(vfs.Mount{Scheme: bundle.Scheme, Source: src, ReadOnly: true})
 	if err != nil {
-		f.Close()
+		src.Close()
+		return nil, nil, err
 	}
-	return d, v, err
+	return d, files, nil
+}
+
+func mountArchiveFile(d *bundle.Data, dir string, metrics *stats.Diagnostics) (*bundle.Data, *vfs.VFS, error) {
+	return mountPackages(d, metrics, func(name string) (io.ReaderAt, int64, io.Closer, error) {
+		f, err := (osfs.Dir{Root: dir}).Open(name)
+		if err != nil {
+			return nil, 0, nil, errs.Wrap(err, errs.AssetNotMounted, "cannot open game archive")
+		}
+		return f, f.Size(), f, nil
+	})
 }

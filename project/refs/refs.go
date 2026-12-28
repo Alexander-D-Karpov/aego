@@ -1,7 +1,6 @@
 package refs
 
 import (
-	"os"
 	"path"
 	"slices"
 	"sort"
@@ -28,6 +27,7 @@ type Source interface {
 	Lookup(path string) (ids.AssetID, bool)
 	Grave(id ids.AssetID) (pipeline.Grave, bool)
 	Abs(rel string) string
+	SourceBytes(rel string) ([]byte, error)
 }
 
 type Ref struct {
@@ -38,15 +38,17 @@ type Ref struct {
 }
 
 type Place struct {
-	Node  ids.NodeID
-	Path  string
-	Owner string
-	Field string
+	Node     ids.NodeID
+	Path     string
+	Owner    string
+	Field    string
+	Language string
+	Pos      aetext.Pos
 }
 
 func (p Place) String() string {
 	var parts []string
-	for _, s := range []string{p.Path, p.Owner, p.Field} {
+	for _, s := range []string{p.Path, p.Owner, p.Language, p.Field} {
 		if s != "" {
 			parts = append(parts, s)
 		}
@@ -94,11 +96,14 @@ func Referrers(p *project.Project, src Source, target ids.AssetID) []Ref {
 }
 
 func Places(data []byte, name string, target ids.AssetID) ([]Place, error) {
-	doc, err := aetext.Parse(data, name)
-	if err != nil {
-		return nil, err
-	}
-	return textPlaces(doc, vAsset, target.String()), nil
+	var out []Place
+	want := target.String()
+	err := sourceLinks(data, name, func(value string, p Place) {
+		if value == want {
+			out = append(out, p)
+		}
+	})
+	return out, err
 }
 
 func FileHit(src Source, r Ref, target ids.AssetID) Hit {
@@ -107,7 +112,7 @@ func FileHit(src Source, r Ref, target ids.AssetID) Hit {
 		h.Places = []Place{{Field: "mainScene"}}
 		return h
 	}
-	data, err := os.ReadFile(src.Abs(r.Path))
+	data, err := src.SourceBytes(r.Path)
 	if err != nil {
 		h.Err = err
 		return h
@@ -124,21 +129,86 @@ func Find(p *project.Project, src Source, target ids.AssetID) []Hit {
 	return out
 }
 
+func sourceLimits() aetext.Limits {
+	return aetext.Limits{MaxDepth: 512, MaxItems: 1 << 22}
+}
+
+func parseSource(data []byte, name string) (*aetext.Node, error) {
+	return aetext.ParseLimited(data, name, sourceLimits())
+}
+
+// Links preserves all independent reasons for an edge, including indices inside lists.
+func Links(data []byte, name string) (map[ids.AssetID][]Place, error) {
+	out := map[ids.AssetID][]Place{}
+	err := sourceLinks(data, name, func(value string, p Place) {
+		if id, err := ids.ParseAssetID(value); err == nil && !id.IsZero() {
+			out[id] = append(out[id], p)
+		}
+	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func sourceLinks(data []byte, name string, emit func(string, Place)) error {
+	doc, positions, err := aetext.ParseAssetLocations(data, name, sourceLimits())
+	if err != nil {
+		return err
+	}
+	walkPlaces(doc, vAsset, func(value string, p Place) {
+		if list := positions[value]; len(list) > 0 {
+			p.Pos = list[0]
+			positions[value] = list[1:]
+		}
+		emit(value, p)
+	})
+	return nil
+}
+
+func DocumentLinks(doc *aetext.Node) map[ids.AssetID][]Place {
+	out := map[ids.AssetID][]Place{}
+	walkPlaces(doc, vAsset, func(value string, pl Place) {
+		if id, err := ids.ParseAssetID(value); err == nil && !id.IsZero() {
+			out[id] = append(out[id], pl)
+		}
+	})
+	return out
+}
+
 func textPlaces(doc *aetext.Node, kind aetext.ValueKind, target string) []Place {
 	var out []Place
+	walkPlaces(doc, kind, func(value string, pl Place) {
+		if value == target {
+			out = append(out, pl)
+		}
+	})
+	return out
+}
+
+func walkPlaces(doc *aetext.Node, kind aetext.ValueKind, emit func(string, Place)) {
 	var visit func(n *aetext.Node, pl Place)
 	var value func(v aetext.Value, field string, pl Place)
 	value = func(v aetext.Value, field string, pl Place) {
 		switch {
-		case v.Kind == kind && v.Str == target:
+		case v.Kind == kind:
 			pl.Field = field
-			out = append(out, pl)
+			emit(v.Str, pl)
 		case v.Kind == aetext.VList:
 			for i, it := range v.List {
 				value(it, field+"["+strconv.Itoa(i)+"]", pl)
 			}
 		case v.Kind == aetext.VStruct:
+			if kind == vAsset {
+				for _, f := range v.Obj {
+					if f.Name == "language" && f.Value.Str != "" {
+						pl.Language = f.Value.Str
+						break
+					}
+				}
+			}
 			for _, f := range v.Obj {
+				pl.Pos = f.Pos
 				value(f.Value, field+"."+f.Name, pl)
 			}
 		}
@@ -161,11 +231,29 @@ func textPlaces(doc *aetext.Node, kind aetext.ValueKind, target string) []Place 
 			if v, ok := n.Attr("prop"); ok {
 				pl.Owner = v.Str
 			}
+		default:
+			if n != doc && kind == vAsset && pl.Node.IsZero() {
+				label := n.Label
+				id, ok := n.Attr("id")
+				if !ok {
+					id, _ = n.Field("id")
+				}
+				if label == "" {
+					label = id.Str
+				} else if id.Str != "" && label != id.Str {
+					label += " (" + id.Str + ")"
+				}
+				if label != "" {
+					pl.Owner = label
+				}
+			}
 		}
 		for _, f := range n.Attrs {
+			pl.Pos = f.Pos
 			value(f.Value, f.Name, pl)
 		}
 		for _, f := range n.Fields {
+			pl.Pos = f.Pos
 			value(f.Value, f.Name, pl)
 		}
 		for _, b := range n.Blocks {
@@ -173,7 +261,6 @@ func textPlaces(doc *aetext.Node, kind aetext.ValueKind, target string) []Place 
 		}
 	}
 	visit(doc, Place{})
-	return out
 }
 
 func Known(src Source, id ids.AssetID) bool {
@@ -265,11 +352,11 @@ type MissingNode struct {
 }
 
 func FileMissingNodes(src Source, rel string) []MissingNode {
-	data, err := os.ReadFile(src.Abs(rel))
+	data, err := src.SourceBytes(rel)
 	if err != nil {
 		return nil
 	}
-	doc, err := aetext.Parse(data, rel)
+	doc, err := parseSource(data, rel)
 	if err != nil {
 		return nil
 	}

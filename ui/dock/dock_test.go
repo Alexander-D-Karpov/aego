@@ -130,3 +130,39 @@ func TestLoadRejectsDuplicates(t *testing.T) {
 		t.Fatal("duplicate panel accepted")
 	}
 }
+
+func TestRenamePanelKeepsPlacement(t *testing.T) {
+	for _, floating := range []bool{false, true} {
+		tr := standard()
+		tr.Layout(mathx.Rect{W: 1280, H: 800})
+		tr.Activate("scene")
+		if floating {
+			tr.Float("scene", mathx.V2(125, 120))
+		}
+		slot := tr.FindPanel("scene")
+		if !tr.Maximize("scene") {
+			t.Fatal("missing source")
+		}
+		tr.Changed()
+		if tr.RenamePanel("scene", "game") || tr.RenamePanel("scene", "") || tr.Changed() {
+			t.Fatal("invalid rename altered tree")
+		}
+		tr.menu.panel = "scene"
+		tr.drag = dragState{active: true, panel: "scene"}
+		if !tr.RenamePanel("scene", "map") || tr.Has("scene") || tr.Maximized() != "map" || !tr.Changed() || tr.Dragging() || tr.menu.panel != "" {
+			t.Fatal("rename", tr.Panels())
+		}
+		if !floating {
+			active, ok := tr.nodes[slot].ActivePanel()
+			if !ok || active != "map" {
+				t.Fatal("active slot", active)
+			}
+		} else if tr.floatIndex("map") < 0 {
+			t.Fatal("floating view re-docked")
+		}
+		loaded, err := Load(tr.Save())
+		if err != nil || loaded.Has("scene") || !loaded.Has("map") {
+			t.Fatal("layout", err)
+		}
+	}
+}

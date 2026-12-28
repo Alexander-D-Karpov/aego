@@ -269,3 +269,142 @@ test("late AudioWorklet callbacks stay detached once the Go player exits", async
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(results, ["ready","failed"]);
 });
+
+test("WASM exit shows a bounded local report without game or URL text", async () => {
+    const parts = { summary: {}, pre: {}, a: {} };
+    const { calls, finished, context } = launch({run(ctx, go) {
+        const get = id => ctx.document.getElementById(id);
+        get("diagnostics").querySelector = name => parts[name];
+        get("game").dataset = { aegoRenderer: "canvas2d" };
+        ctx.aegoFault("worker");
+        ctx.aegoFault("hidden-secret");
+        go.exit(2);
+    }});
+    assert.match(await finished, /execution failed/);
+    assert.equal(context.document.getElementById("diagnostics").hidden, false);
+    const payload = JSON.parse(parts.pre.textContent);
+    assert.equal(payload.cause, "worker");
+    assert.equal(payload.renderer, "canvas2d");
+    assert.equal(payload.nativeDump, false);
+    assert.equal(payload.replay, false);
+    assert.equal(decodeURIComponent(parts.a.href.split(",")[1]), parts.pre.textContent);
+    assert.doesNotMatch(parts.pre.textContent, /hidden-secret/);
+    assert.ok(calls.every(x => x.startsWith("data/") || x.startsWith("game.wasm")));
+});
+
+test("startup diagnostics do not include loader error messages", async () => {
+    const parts = { summary: {}, pre: {}, a: {} };
+    const { finished } = launch({run(ctx) {
+        const get = id => ctx.document.getElementById(id);
+        get("diagnostics").querySelector = name => parts[name];
+        get("game").dataset = {};
+        ctx.aegoFail("private/path?token=" + "X".repeat(10000));
+    }});
+    assert.equal((await finished).length, 4096);
+    assert.equal(JSON.parse(parts.pre.textContent).stage, "startup");
+    assert.doesNotMatch(parts.pre.textContent, /private|token|XXXXX/);
+});
+
+const generation = "c".repeat(64);
+const second = { ...archive, path: "cd".repeat(32) + ".aepak" };
+function partial(value, etag, headers = {}) {
+    return new Response(new Uint8Array([value, value]), { status: 206,
+        headers: { "Content-Range": "bytes 3-4/12", ETag: etag, ...headers } });
+}
+
+test("independent range readers use the generation and package identity", async () => {
+    const { finished, context } = launch({
+        listing: { ...index, generation, files: [{...archive, startup:[[3,2]]}, second] },
+        responses: { ["data/"+archive.path]: () => partial(11, "one"), ["data/"+second.path]: () => partial(42, "two") },
+    });
+    assert.equal(await finished, "running");
+    const [first, other] = context.aegoData.archives;
+    assert.equal(first.generation, generation);
+    assert.equal(other.path, second.path);
+    assert.deepEqual([...await first.read(3,2)], [11,11]);
+    assert.deepEqual([...await other.read(3,2)], [42,42]);
+});
+
+test("aggregate startup bytes and number of ranges are checked before any transfer", async () => {
+    for (const startup of [[[0, 17<<20]], Array.from({ length: 1025 }, (_,i) => [i,1])]) {
+        const files = [archive,second].map(a => ({ ...a, size: 32<<20, startup }));
+        const { calls, finished } = launch({listing:{...index, generation, files}});
+        assert.match(await finished,/Invalid startup plan across packages/);
+        assert.equal(calls.length, 1);
+    }
+});
+
+test("canceling one consumer does not abort another owner's read", async () => {
+    let requests = 0, release;
+    const { finished, context } = launch({
+        listing: { ...index, files: [archive] },
+        responses: { ["data/"+archive.path]: signal => new Promise(resolve => {
+            requests++;
+            release = () => {
+                assert.equal(signal.aborted,false);
+                resolve(partial(5,"same"));
+            };
+        }) },
+    });
+    assert.equal(await finished, "running");
+    const a = new AbortController();
+    const read = context.aegoData.readArchive;
+    const first = read(3,2,a.signal);
+    const other = read(3,2);
+    a.abort();
+    await assert.rejects(first,{name:"AbortError"});
+    release();
+    assert.deepEqual([...await other],[5,5]);
+    assert.equal(requests,1);
+});
+
+for (const status of [304, 429, 503, 404, 416]) {
+    test("archive HTTP "+status+" has a bounded recovery policy", async () => {
+        const caches = [];
+        const { finished, context } = launch({
+            listing: { ...index, files: [archive] },
+            responses: { ["data/"+archive.path]: (_,headers,cache) => {
+                caches.push(cache);
+                return caches.length>1 ? partial(7,"same") : new Response(null,{status,headers:{"Retry-After":"0"}});
+            } },
+        });
+        assert.equal(await finished, "running");
+        const read = context.aegoData.readArchive;
+        if (status===404||status===416) {
+            await assert.rejects(read(3,2),new RegExp(String(status)));
+            if(status===416)await assert.rejects(read(3,2),/reload/);
+            assert.deepEqual(caches,["default"]);
+        } else {
+            assert.deepEqual([...await read(3,2)], [7,7]);
+            assert.deepEqual(caches,["default","reload"]);
+        }
+    });
+}
+
+test("an ETag change invalidates even cached startup bytes", async () => {
+    let calls = 0;
+    const { finished, context } = launch({
+        listing: { ...index, files: [{...archive, startup:[[3,2]]}] },
+        responses: { ["data/"+archive.path]: () => partial(1,String(++calls)) },
+    });
+    assert.equal(await finished,"running");
+    const read = context.aegoData.readArchive;
+    await assert.rejects(read(5,2),/archive changed/);
+    await assert.rejects(read(3,2),/reload/);
+    assert.equal(calls,2);
+});
+
+test("large 200 fallback and transformed or mis-sized responses are rejected", async () => {
+    for (const [response, error] of [
+        [new Response(null), /cache budget/],
+        [partial(3,"tag",{"Content-Encoding":"br"}), /encoding/],
+        [partial(3,"tag",{"Content-Length":"12"}), /Content-Length/],
+    ]) {
+        const { finished, context } = launch({
+            listing: { ...index, files: [{...archive, size:response.status===200 ? 256<<20 : 12}] },
+            responses: { ["data/"+archive.path]:()=>response },
+        });
+        assert.equal(await finished,"running");
+        await assert.rejects(context.aegoData.readArchive(3,2), error);
+    }
+});

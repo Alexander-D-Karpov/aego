@@ -88,10 +88,6 @@ func (f *Files) NextNumbered(dir, base, sep, ext string) string {
 	return assetops.NextNumbered(f.ctx, dir, base, sep, ext)
 }
 
-func (f *Files) Delete(list []ids.AssetID) error {
-	return assetops.Delete(f.ctx, list)
-}
-
 func (f *Files) DeleteDir(dir string) error {
 	return assetops.DeleteDir(f.ctx, dir)
 }

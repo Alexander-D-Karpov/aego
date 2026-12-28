@@ -10,8 +10,18 @@ import (
 const builtinNote = "engine builtin, no implementation in the project"
 
 func (p *Panel) definition(ui *core.Context) {
+	if p.waitForCode(navDefinition, ui.Time) {
+		return
+	}
+	if p.jumpAsset(false) {
+		return
+	}
 	if p.doc.ReadOnly {
 		p.flash(ui.Time, i18n.Tr("editor.scripteditor.library_stub_hint", "Library stub, Ctrl+Alt+B opens the Go implementation when it lives in native/"))
+		return
+	}
+	if d, _, _ := p.settingAt(p.doc.Code.Cursor()); d != nil && p.host.d.ShowSetting != nil {
+		p.host.d.ShowSetting(d.ID)
 		return
 	}
 	file, ok := p.file()

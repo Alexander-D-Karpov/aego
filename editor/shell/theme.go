@@ -17,6 +17,8 @@ func themeName(m theme.Mode) string {
 		return i18n.Tr("editor.theme.dark", "Dark")
 	case theme.ModeLight:
 		return i18n.Tr("editor.theme.light", "Light")
+	case theme.ModeContrast:
+		return i18n.Tr("editor.theme.contrast", "High contrast")
 	}
 	return i18n.Tr("editor.theme.system", "System")
 }
@@ -27,6 +29,8 @@ func themeTip(m theme.Mode) string {
 		return i18n.Tr("editor.theme.dark.tip", "Use the dark editor theme")
 	case theme.ModeLight:
 		return i18n.Tr("editor.theme.light.tip", "Use the light editor theme")
+	case theme.ModeContrast:
+		return i18n.Tr("editor.theme.contrast.tip", "Increase contrast for text, controls and code")
 	}
 	return i18n.Tr("editor.theme.system.tip", "Follow the light or dark look of the OS")
 }

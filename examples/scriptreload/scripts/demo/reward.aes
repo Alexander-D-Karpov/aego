@@ -1,0 +1,18 @@
+package demo
+
+import "aego/input"
+
+script Reward {
+	signal Granted()
+	var Coins int = 7
+	var taken bool
+
+	func FixedUpdate(dt float) {
+		if !taken && input.Pressed("horizontal") {
+			taken = true
+			Coins += 5
+			node.SetPosition(Vec2{2, 0})
+			Granted.Emit()
+		}
+	}
+}

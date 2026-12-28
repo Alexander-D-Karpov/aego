@@ -10,6 +10,7 @@ type ConsoleMessage struct {
 	Cause   string  `json:"causeCode,omitempty"`
 	Path    string  `json:"path,omitempty"`
 	Asset   string  `json:"asset,omitempty"`
+	Column  int     `json:"column,omitempty"`
 	Line    int     `json:"line"`
 	Count   int     `json:"count"`
 }

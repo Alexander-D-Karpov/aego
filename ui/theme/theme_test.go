@@ -9,7 +9,7 @@ import (
 
 func TestCodeThemeComplete(t *testing.T) {
 	colorT := reflect.TypeOf(mathx.Color{})
-	for name, th := range map[string]Theme{"default": Default(), "editor": Editor(), "light": Light()} {
+	for name, th := range map[string]Theme{"default": Default(), "editor": Editor(), "light": Light(), "contrast": HighContrast()} {
 		v := reflect.ValueOf(th.Code)
 		for i := 0; i < v.NumField(); i++ {
 			f, field := v.Field(i), v.Type().Field(i)
@@ -81,12 +81,11 @@ func pairs(t Theme) []pair {
 	return out
 }
 
-// Both themes keep text and syntax colours readable by WCAG ratios.
 func TestThemeContrast(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		th   Theme
-	}{{"dark", Editor()}, {"light", Light()}} {
+	}{{"dark", Editor()}, {"light", Light()}, {"contrast", HighContrast()}} {
 		for _, p := range pairs(tc.th) {
 			if got := Contrast(p.fg, p.bg); got < p.min {
 				t.Errorf("%s %s: contrast %.2f, want at least %.1f", tc.name, p.name, got, p.min)
@@ -96,7 +95,7 @@ func TestThemeContrast(t *testing.T) {
 }
 
 func TestDestructiveButtonUsesReadableThemeColors(t *testing.T) {
-	for name, th := range map[string]Theme{"dark": Editor(), "light": Light()} {
+	for name, th := range map[string]Theme{"dark": Editor(), "light": Light(), "contrast": HighContrast()} {
 		normal := th.DestructiveButton(false, false)
 		hot := th.DestructiveButton(true, false)
 		active := th.DestructiveButton(false, true)
@@ -112,7 +111,7 @@ func TestDestructiveButtonUsesReadableThemeColors(t *testing.T) {
 }
 
 func TestModeRoundTrip(t *testing.T) {
-	for _, m := range []Mode{ModeSystem, ModeDark, ModeLight} {
+	for _, m := range []Mode{ModeSystem, ModeDark, ModeLight, ModeContrast} {
 		if ParseMode(m.String()) != m {
 			t.Fatalf("%v does not round-trip", m)
 		}
@@ -146,5 +145,27 @@ func TestSceneColorsFollowEditorTheme(t *testing.T) {
 	}
 	if For(ModeSystem, false).SceneBg != light.SceneBg || For(ModeSystem, true).SceneBg != dark.SceneBg {
 		t.Fatal("system scene theme must follow the system appearance")
+	}
+}
+
+func TestHighContrastCode(t *testing.T) {
+	th := For(ModeContrast, false)
+	for _, p := range pairs(th) {
+		if p.min >= 4.5 && Contrast(p.fg, p.bg) < 7 {
+			t.Errorf("%s %g", p.name, Contrast(p.fg, p.bg))
+		}
+	}
+	for _, p := range []pair{
+		{"Line numbers", th.Code.LineNo, th.Code.GutterBg, 7},
+		{"Comments", th.Code.Comment, th.Code.Background, 7},
+		{"Argument hints", th.Unit, th.Badge, 7},
+		{"Focus", th.Accent, th.Widget, 4.5},
+		{"Edges", th.Border, th.Widget, 3},
+		{"Breakpoints", th.Error, th.Code.GutterBg, 4.5},
+		{"Current line", th.Code.Plain, th.Code.CurrentLine, 7},
+	} {
+		if got := Contrast(p.fg, p.bg); got < p.min {
+			t.Errorf("%s %.2f", p.name, got)
+		}
 	}
 }

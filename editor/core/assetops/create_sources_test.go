@@ -151,3 +151,55 @@ func TestCreateSourcesConflictPreflightAndImportRollback(t *testing.T) {
 		}
 	})
 }
+
+func TestDeleteRechecksWorkingDocumentAndRecovery(t *testing.T) {
+	ctx := sourceContext(t)
+	var setup, history Ops
+	files := pairSources(t, ctx, []byte("effect"))
+	list, err := setup.CreateSources(ctx, files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := PlanDelete(ctx, list)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, err := ctx.Docs.AcquireAsset(document.AssetRequest{Asset: list[0], Path: files[0].Path, Kind: asset.ArtShaderInclude})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, pending := range []bool{true, false} {
+		doc.Binding.Dirty = func() bool { return !pending }
+		doc.Binding.PendingRecovery = func() bool { return pending }
+		if err := history.Delete(ctx, plan); err == nil || history.CanUndo() {
+			t.Fatal("accepted a pending or dirty document", pending)
+		}
+		if _, err := PlanDelete(ctx, list); err == nil {
+			t.Fatal("preview accepted pending document", pending)
+		}
+		for _, e := range files {
+			if data, err := ctx.Pipeline.SourceBytes(e.Path); err != nil || len(data) == 0 {
+				t.Fatal(e.Path, err)
+			}
+		}
+	}
+	doc.Binding.Dirty = nil
+	doc.Binding.PendingRecovery = nil
+	if err := history.Delete(ctx, plan); err != nil {
+		t.Fatal(err)
+	}
+	if ctx.Docs.AssetDocument(list[0]) != nil {
+		t.Fatal("orphaned clean document")
+	}
+	if err := history.Undo(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if history.CanUndo() || !history.CanRedo() {
+		t.Fatal("asset deletion was split across history")
+	}
+	for i, id := range list {
+		if restored, ok := ctx.Pipeline.Lookup(files[2*i].Path); !ok || restored != id {
+			t.Fatal(i, restored, id)
+		}
+	}
+}

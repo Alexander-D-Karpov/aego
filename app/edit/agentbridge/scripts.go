@@ -10,6 +10,7 @@ import (
 	"go.akarpov.ru/aego/app/agent"
 	"go.akarpov.ru/aego/editor/core/assetops"
 	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/script/debugger"
 )
 
 // scriptUndo is an applied script edit: the open buffer's revision after it, or the text on disk.
@@ -162,4 +163,12 @@ func (b *Bridge) undoScript(u *scriptUndo) error {
 	}
 	b.Wrote([]string{u.rel})
 	return nil
+}
+
+// ScriptDebugger is consulted on the editor thread. A project switch changes the binding.
+func (b *Bridge) ScriptDebugger() (*debugger.Session, string) {
+	if src, ok := b.ctx.Scripts.(interface{ Debugger() *debugger.Session }); ok {
+		return src.Debugger(), b.binding
+	}
+	return nil, ""
 }

@@ -209,6 +209,10 @@ func CheckAssetsWithCodes(p *project.Project, imps *pipeline.ImporterRegistry, m
 		fmt.Fprintln(w, "aego:", err)
 		return 1
 	}
+	if len(batch.Retry) > 0 {
+		fmt.Fprintf(w, "asset inputs changed during import (%d pending), run the check again\n", len(batch.Retry))
+		return 1
+	}
 	var failed []failure
 	for id, ierr := range batch.Failed {
 		var ce *scriptimp.CompileError

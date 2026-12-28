@@ -39,6 +39,31 @@ class ChangePlanTest(unittest.TestCase):
             with mock.patch.object(PLAN.affected_packages, 'affected_packages', return_value=['go.akarpov.ru/aego/format/sequence']):
                 self.assertIn('test-story-fast', PLAN.plan(ROOT,[path])['suggested_make_targets'])
 
+    def test_developer_tools_routes_and_shared_inputs(self):
+        routes = {
+            'editor/core/context/tests.go': {'test-debugger', 'test-scenarios'},
+            'app/edit/scenario_debug.go': {'test-debugger', 'test-scenarios'},
+            'cmd/aego/testworker_test.go': {'test-scenarios'},
+            'app/edit/internal/playcopy/copy.go': {'test-scenarios'},
+            'app/edit/scenario.go': {'test-scenarios'},
+            'editor/panels/problems/panel.go': {'test-scenarios'},
+            'app/run/plan.go': {'test-scenarios'},
+            'examples/last-signal/tests/ui/keys.ui.json': {'test-scenarios', 'ci-full'},
+            'app/edit/debugger_test.go': {'test-debugger'},
+            'script/vm/interp.go': {'test-debugger', 'test-portable-replay'},
+            'editor/panels/scripteditor/tests.go': {'test-debugger', 'test-scenarios'},
+            'examples/scriptreload/tests/scenarios/single-reward.scenario.json': {'test-scenarios', 'ci-full'},
+            'project/refactor/write.go': {'test-project-upgrade'},
+            'app/export/web/offline.js': {'test-web-ranges', 'test-content-packages', 'ci-full'},
+            'tests/update/install_test.go': {'test-installers'},
+        }
+        with mock.patch.object(PLAN.affected_packages, 'affected_packages', return_value=['example']):
+            for path, expected in routes.items():
+                with self.subTest(path=path):
+                    result = PLAN.plan(ROOT, [path])
+                    self.assertTrue(expected.issubset(result['suggested_make_targets']), result)
+                    self.assertTrue(result['full_ci_required'])
+
     def test_unmapped_assets_and_build_configuration_always_escalate(self):
         for path in ('examples/platformer-stable/assets/hero.png', 'tools/websmoke/package-lock.json',
                      '.github/workflows/ci.yml', 'tools/gendocs/site/static/generated.sh', 'random.file'):

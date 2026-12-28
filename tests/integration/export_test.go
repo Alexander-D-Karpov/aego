@@ -229,9 +229,51 @@ func TestExportPlatformerRunsWithoutSources(t *testing.T) {
 		t.Fatalf("%v\n%+v", err, drep.Issues)
 	}
 	rel := filepath.Join(t.TempDir(), "rel")
-	rrep, err := export.Export(export.Options{Project: p, Engine: root, Profile: bundle.Release, Out: rel})
+	rrep, err := export.Export(export.Options{Project: p, Engine: root, Profile: bundle.Release, Out: rel, Compare: drep})
 	if err != nil {
 		t.Fatalf("%v\n%+v", err, rrep.Issues)
+	}
+	if rrep.Comparison == nil || !slices.Contains(rrep.Comparison.Settings, "profile") || rrep.Comparison.Bytes != rrep.Output.Total-drep.Output.Total {
+		t.Fatal("missing comparison")
+	}
+	for _, change := range rrep.Comparison.Changes {
+		if slices.Contains(change.Changes, "content") {
+			t.Fatalf("compression mistaken for edited content: %+v", change)
+		}
+	}
+	for _, r := range []*export.Report{drep, rrep} {
+		var actual, charged int64
+		err := filepath.Walk(r.Out, func(_ string, info os.FileInfo, err error) error {
+			if err == nil && info.Mode().IsRegular() {
+				actual += info.Size()
+			}
+			return err
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, a := range r.Layout.Assets {
+			charged += a.Charged
+		}
+		if actual != r.Output.Total || actual != r.Output.Binary+r.Output.Data+r.Output.Other || charged != r.Layout.Payload {
+			t.Fatalf("disk=%d report=%+v charged=%d payload=%d", actual, r.Output, charged, r.Layout.Payload)
+		}
+		file := filepath.Join(t.TempDir(), "report.json")
+		var buf bytes.Buffer
+		if err := r.JSON(&buf); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(file, buf.Bytes(), 0600); err != nil {
+			t.Fatal(err)
+		}
+		restored, err := export.ReadReport(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		diff, err := export.Compare(restored, r)
+		if err != nil || len(diff.Changes) != 0 || diff.NewPayload != 0 || diff.Bytes != 0 || diff.Initial != 0 {
+			t.Fatalf("round trip: %+v %v", diff, err)
+		}
 	}
 	if rrep.BinarySize > drep.BinarySize {
 		t.Errorf("release binary %d is larger than development %d", rrep.BinarySize, drep.BinarySize)
@@ -459,4 +501,48 @@ func TestExportWindowsUnderWine(t *testing.T) {
 	if b, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("wine: %v\n%s", err, b)
 	}
+}
+
+func TestExportPresetBudgetPreservesPrevious(t *testing.T) {
+	root := exportEngine(t)
+	exportReady(t, root)
+	p := exportTemplate(t, "2d")
+	b := project.BuildPreset{Target: "host", Mode: bundle.Release, Stored: true, MaxBytes: 256 << 20}.Duplicate("Desktop")
+	p.Builds = []project.BuildPreset{b}
+	if err := p.Save(); err != nil {
+		t.Fatal(err)
+	}
+	opts := export.Options{PresetID: b.ID, Project: p, Engine: root, Target: b.Target, Profile: b.Mode, Stored: b.Stored, MaxBytes: b.MaxBytes, Out: filepath.Join(t.TempDir(), "candidate")}
+	rep, err := export.Export(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !rep.Published || rep.PresetID != b.ID || rep.Layout == nil || len(rep.Layout.Blocks) == 0 {
+		t.Fatal("empty preset export")
+	}
+	for _, block := range rep.Layout.Blocks {
+		if block.Encoding != "stored" {
+			t.Fatal(block.Encoding)
+		}
+	}
+	seal, err := export.Seal(opts.Out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.Builds[0].MaxBytes = 1
+	if err = p.Save(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = export.Export(opts); err == nil {
+		t.Fatal("accepted obsolete preset")
+	}
+	opts.MaxBytes = 1
+	failed, err := export.Export(opts)
+	if err == nil || failed == nil || !failed.Blocked || failed.Published || failed.Output == nil || !strings.Contains(err.Error(), "budget") {
+		t.Fatal("missing size rejection", err)
+	}
+	if now, err := export.Seal(opts.Out); err != nil || now != seal {
+		t.Fatal("replaced the last good build", err)
+	}
+	runExported(t, filepath.Join(opts.Out, filepath.FromSlash(rep.Binary)), "15")
 }

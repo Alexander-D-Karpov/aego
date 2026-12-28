@@ -154,7 +154,11 @@ func (tickSystem) Run(ctx *engine.Context) {
 	if s := Of(ctx.World); s != nil {
 		s.Tick()
 		if ui, ok := engine.ServiceOf[inputactions.CommandReceiver](ctx.World, inputactions.RouterID); ok {
-			ui.FixedInput(s)
+			if s.history != nil && !s.world.Replaying() {
+				ui.FixedInput(s.history)
+			} else {
+				ui.FixedInput(s)
+			}
 		}
 	}
 }

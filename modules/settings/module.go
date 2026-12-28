@@ -31,15 +31,16 @@ const (
 )
 
 type Module struct {
-	preferences []string
-	st          *es.Store
-	draft       *es.Tx
-	now         float64
-	touched     float64
-	unsub       func()
-	ev          scriptevents.EventID
-	worlds      []*engine.World
-	arg         [1]vm.Value
+	preferences   []string
+	st            *es.Store
+	draft         *es.Tx
+	now           float64
+	touched       float64
+	unsub         func()
+	offBackground func()
+	ev            scriptevents.EventID
+	worlds        []*engine.World
+	arg           [1]vm.Value
 }
 
 func New() *Module {
@@ -76,6 +77,7 @@ func (m *Module) Register(r *module.Registry) error {
 	})
 	if r.Bindings() != nil {
 		installScript(r.ScriptModule(ScriptModule), m)
+		r.Provide(es.ScriptKeysKind, es.ScriptKeys{Module: ScriptModule, Guide: ID, Accepts: acceptsSetting})
 	}
 	return nil
 }
@@ -89,11 +91,25 @@ func (m *Module) Init(ctx *module.InitContext) error {
 	}
 	if m.st != nil {
 		m.unsub = m.st.Subscribe(0, m.changed)
+		if ctx.Engine != nil {
+			m.offBackground = ctx.Engine.OnBackground(m.cancelTrial)
+		}
 	}
 	return nil
 }
 
+func (m *Module) cancelTrial() {
+	if m.st != nil {
+		_ = m.st.RevertPending()
+	}
+}
+
 func (m *Module) Shutdown() {
+	if m.offBackground != nil {
+		m.offBackground()
+		m.offBackground = nil
+	}
+	m.cancelTrial()
 	if m.st != nil && m.st.Dirty() {
 		_ = m.st.Save()
 	}

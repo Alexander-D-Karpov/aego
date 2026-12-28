@@ -2,6 +2,8 @@ package refactor
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"fmt"
 	"os"
 	"path/filepath"
 	"time"
@@ -9,7 +11,7 @@ import (
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
-	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/project/refs"
 )
@@ -31,10 +33,13 @@ type Replacement struct {
 }
 
 func BackupDir(now time.Time) string {
-	return filepath.ToSlash(filepath.Join(RecoveryDir, "refs-"+now.Format("20060102-150405")))
+	return filepath.ToSlash(filepath.Join(RecoveryDir, "refs-"+now.Format("20060102-150405.000000000")))
 }
 
 func CheckReplace(src refs.Source, from, to ids.AssetID) error {
+	if from.IsZero() {
+		return errs.New(errs.EditorCommand, "select an asset to replace")
+	}
 	if from == to {
 		return errs.New(errs.EditorCommand, "an asset cannot replace itself")
 	}
@@ -43,10 +48,15 @@ func CheckReplace(src refs.Source, from, to ids.AssetID) error {
 	}
 	fe, fok := src.Entry(from)
 	te, tok := src.Entry(to)
-	if !tok {
+	if !tok || te.Missing || te.Error != "" {
 		return errs.New(errs.EditorCommand, "the replacement is not an imported asset")
 	}
-	if fok && fe.Kind != te.Kind {
+	if !fok {
+		if old, ok := src.Grave(from); ok {
+			fe.Kind, fok = old.Kind, true
+		}
+	}
+	if fok && fe.Kind != "" && fe.Kind != te.Kind {
 		return errs.New(errs.EditorCommand, "the replacement is a "+string(te.Kind)+", the references expect a "+string(fe.Kind))
 	}
 	return nil
@@ -70,19 +80,40 @@ func PlanReplace(p *project.Project, src refs.Source, from, to ids.AssetID, skip
 }
 
 func (r *Replacement) Edits(abs func(string) string) ([]Edit, error) {
-	old, now := refs.Token(r.From), refs.Token(r.To)
+	return r.ReadEdits(func(rel string) ([]byte, error) { return os.ReadFile(abs(rel)) })
+}
+
+// ReadEdits uses the same bounded reader for editor and headless previews.
+func (r *Replacement) ReadEdits(read func(string) ([]byte, error)) ([]Edit, error) {
+	old, now := r.From.String(), r.To.String()
 	var out []Edit
 	for _, rel := range r.Files {
-		before, err := os.ReadFile(abs(rel))
+		before, err := read(rel)
 		if err != nil {
 			return nil, errs.Wrap(err, errs.VFSIO, "cannot read "+rel)
 		}
-		if !bytes.Contains(before, old) {
+		if !bytes.Contains(before, []byte(old)) {
 			continue
 		}
-		out = append(out, Edit{Path: rel, Before: before, After: bytes.ReplaceAll(before, old, now)})
+		after, err := aetext.ReplaceAssetIDs(before, rel, old, now)
+		if err != nil {
+			return nil, err
+		}
+		if bytes.Equal(before, after) {
+			continue
+		}
+		out = append(out, Edit{Path: rel, Before: before, After: after})
 	}
 	return out, nil
+}
+
+func (r *Replacement) Revision(projectRevision string, edits []Edit) string {
+	h := sha256.New()
+	fmt.Fprintf(h, "%s/%s/%s/%t", projectRevision, r.From, r.To, r.Project)
+	for _, e := range edits {
+		fmt.Fprintf(h, "/%q/%x/%x", e.Path, sha256.Sum256(e.Before), sha256.Sum256(e.After))
+	}
+	return fmt.Sprintf("%x", h.Sum(nil))
 }
 
 func (r *Replacement) Write(root string, abs func(string) string, backup string) ([]string, error) {
@@ -94,43 +125,10 @@ func (r *Replacement) Write(root string, abs func(string) string, backup string)
 }
 
 func (r *Replacement) ApplyProject(p *project.Project) error {
-	if !r.Project || r.To.IsZero() || p == nil {
+	if !r.Project || p == nil {
 		return nil
 	}
-	return project.ChangeMainScene(p, p.MainScene, r.To)
-}
-
-func WriteEdits(root string, abs func(string) string, backup string, edits []Edit) ([]string, error) {
-	var done []string
-	dir := filepath.Join(root, filepath.FromSlash(backup))
-	for _, e := range edits {
-		if backup != "" {
-			bak := filepath.Join(dir, filepath.FromSlash(e.Path))
-			if err := os.MkdirAll(filepath.Dir(bak), 0o755); err != nil {
-				return done, errs.Wrap(err, errs.VFSIO, "cannot create the backup folder").With(log.F("backup", backup))
-			}
-			if err := os.WriteFile(bak, e.Before, 0o644); err != nil {
-				return done, errs.Wrap(err, errs.VFSIO, "cannot back up "+e.Path).With(log.F("backup", backup))
-			}
-		}
-		if err := project.WriteAtomic(abs(e.Path), e.After); err != nil {
-			return done, errs.Wrap(err, errs.VFSIO, "cannot write "+e.Path).With(log.F("backup", backup))
-		}
-		done = append(done, e.Path)
-	}
-	return done, nil
-}
-
-func WriteAll(abs func(string) string, edits []Edit) error {
-	for i, e := range edits {
-		if err := project.WriteAtomic(abs(e.Path), e.After); err != nil {
-			for _, w := range edits[:i] {
-				project.WriteAtomic(abs(w.Path), w.Before)
-			}
-			return errs.Wrap(err, errs.VFSIO, "cannot write "+e.Path)
-		}
-	}
-	return nil
+	return project.ChangeMainScene(p, r.From, r.To)
 }
 
 func Reimport(pl *pipeline.Pipeline, rels []string) (*pipeline.Batch, error) {

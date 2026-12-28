@@ -12,6 +12,7 @@ import (
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/trace"
 	"go.akarpov.ru/aego/editor/core/animedit"
 	"go.akarpov.ru/aego/editor/core/command"
 	"go.akarpov.ru/aego/editor/core/document"
@@ -106,6 +107,7 @@ type ScriptProblem struct {
 	Asset          ids.AssetID
 	ImportRevision uint64
 	Field          string
+	Setting        string
 	Category       string
 	Package        string
 	Path           string
@@ -161,6 +163,12 @@ type ScriptStats struct {
 	Coroutines   ScriptCoroutineStats
 	Signals      ScriptSignalStats
 	Types        []ScriptTypeStats
+}
+
+// ScriptRecorder is optional in hosts without an attached Play VM.
+type ScriptRecorder interface {
+	ScriptProfile() (mode int, capture *trace.Calls, canChange bool)
+	SetScriptProfile(mode int)
 }
 
 type ScriptHost interface {
@@ -270,6 +278,7 @@ type Editor struct {
 	AssetPlayers     map[string]AssetPlayer
 	Overlay          Overlays
 	ShowSettings     func(page string)
+	ShowSetting      func(id string)
 
 	hooks          []func()
 	afterViewHooks []func()

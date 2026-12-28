@@ -2,9 +2,11 @@ package agent
 
 import (
 	"errors"
+	"fmt"
 	"strconv"
 	"strings"
 
+	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/project"
 
@@ -14,17 +16,22 @@ import (
 )
 
 func projectCommands() []*Command {
+	layer := Arg{Name: "layer", Type: "string", Doc: "defaults only. project, desktop, web or a build ID"}
 	return []*Command{
 		{Name: "project.main-scene", Doc: "Set an imported scene as the startup scene by project-relative path.", Args: []Arg{argFile}, Write: true, Run: (*Session).mainScene},
 		{Name: "project.input-action", Doc: "Create/update one action and add it to a context. Binding strings use the project input syntax. Only an empty initial stack is initialized.", Write: true, Args: []Arg{{Name: "name", Type: "string", Required: true, Pos: true}, {Name: "type", Type: "string", Required: true}, {Name: "bind", Type: "array", Items: map[string]any{"type": "string"}, Required: true}, {Name: "context", Type: "string", Doc: "Gameplay by default"}, {Name: "active", Type: "boolean", Doc: "Add the context to the initial stack if absent"}}, Run: (*Session).inputAction},
 		{Name: "project.validate", Doc: "missing assets and nodes, import errors, prefabs and scenes that do not load", Run: (*Session).projectValidate},
 		{Name: "project.get", Doc: "module sections of project.aego (physics, …) with their current values",
-			Args: []Arg{{Name: "section", Type: "string", Doc: "only this section", Pos: true}}, Run: (*Session).projectGet},
+			Args: []Arg{{Name: "section", Type: "string", Doc: "module section or defaults", Pos: true}, layer,
+				{Name: "schema", Type: "boolean", Doc: "include types, limits, script access and owner versions for defaults"},
+				{Name: "search", Type: "string", Doc: "filter defaults by key, name or alias"},
+				{Name: "compare", Type: "string", Doc: "compare defaults with another layer or build ID"}}, Run: (*Session).projectGet},
 		{Name: "project.set", Doc: "set a field of a module section in project.aego, for example physics gravity [0, -15]", Write: true,
 			Args: []Arg{{Name: "section", Type: "string", Doc: "section id from project.get", Required: true, Pos: true},
 				{Name: "field", Type: "string", Doc: "field name as project.get shows it", Required: true, Pos: true},
 				{Name: "value", Type: "string", Doc: `value in project file syntax: 15, [0, -15], Default, "text"`, Pos: true},
-				{Name: "reset", Type: "boolean", Doc: "drop the field so the section default applies"}}, Run: (*Session).projectSet},
+				{Name: "reset", Type: "boolean", Doc: "drop the field so the section default applies"}, layer,
+				{Name: "revision", Type: "string", Doc: "require this revision from project.get or the preview"}}, Run: (*Session).projectSet},
 	}
 }
 
@@ -34,6 +41,12 @@ func (s *Session) projectGet(a Args) (*Output, error) {
 		return nil, err
 	}
 	only := a.Str("section")
+	if only == "defaults" {
+		return s.projectDefaults(a, secs, false)
+	}
+	if a.Has("layer") || a.Has("schema") || a.Has("search") || a.Has("compare") {
+		return nil, errors.New("layer, schema, search and compare require section defaults")
+	}
 	vals := map[string]string{}
 	var b strings.Builder
 	for _, d := range secs.List() {
@@ -54,7 +67,7 @@ func (s *Session) projectGet(a Args) (*Output, error) {
 	if only != "" && len(vals) == 0 {
 		return nil, errors.New("no project section " + only)
 	}
-	return &Output{Value: vals, Text: b.String()}, nil
+	return &Output{Value: vals, Text: b.String(), Revision: s.Project.Revision()}, nil
 }
 
 // withField sets, or with drop removes, one field of a section block.
@@ -93,6 +106,13 @@ func (s *Session) projectSet(a Args) (*Output, error) {
 	if err != nil {
 		return nil, err
 	}
+	if a.Str("section") == "defaults" {
+		return s.projectDefaults(a, secs, true)
+	}
+	if a.Has("layer") || a.Has("schema") || a.Has("search") || a.Has("compare") {
+		return nil, errors.New("layer, schema, search and compare require section defaults")
+	}
+	revision := s.Project.Revision()
 	id, field := a.Str("section"), a.Str("field")
 	desc, ok := secs.Desc(id)
 	if !ok {
@@ -101,6 +121,9 @@ func (s *Session) projectSet(a Args) (*Output, error) {
 	cur, err := secs.Encode(id, nil)
 	if err != nil {
 		return nil, err
+	}
+	if a.Has("revision") && a.Str("revision") != revision {
+		return nil, fmt.Errorf("%w. %s.%s now has %q at %s. Preview the change again with this revision", project.ErrChanged, id, field, fieldText(cur, field), revision)
 	}
 	n := cur.Clone()
 	switch {
@@ -129,28 +152,33 @@ func (s *Session) projectSet(a Args) (*Output, error) {
 	}
 	ch := mutate.Change{Op: "project-set", Node: id, Path: field, Before: fieldText(cur, field), After: fieldText(norm, field)}
 	if ch.Before == ch.After {
-		return &Output{Notes: []string{id + "." + field + " already has this value"}}, nil
+		return &Output{Revision: revision, Notes: []string{id + "." + field + " already has this value"}}, nil
 	}
-	out := &Output{Changes: []mutate.Change{ch}}
+	out := &Output{Revision: revision, Changes: []mutate.Change{ch}}
 	if a.Bool("dry-run") {
 		out.DryRun = true
 		return out, nil
 	}
+	if err := s.changeSection(secs, desc, block, val, "Set "+id+"."+field, revision); err != nil {
+		return nil, err
+	}
+	out.Revision = s.Project.Revision()
+	if s.host == nil {
+		out.Files = []string{project.FileName}
+	}
+	return out, nil
+}
+
+func (s *Session) changeSection(secs *module.Sections, desc *module.Section, block *aetext.Node, val any, label, revision string) error {
 	if s.host != nil {
-		return out, s.host.ApplyProject(id, block, "Set "+id+"."+field)
+		return s.host.ApplyProject(desc.ID, block, label)
 	}
 	if err := s.writable(); err != nil {
-		return nil, err
+		return err
 	}
-	s.Project.ReplaceBlock(block, desc.Heads()...)
-	if err := s.Project.Save(); err != nil {
-		return nil, err
-	}
-	if err := secs.Set(id, val); err != nil {
-		return nil, err
-	}
-	out.Files = []string{project.FileName}
-	return out, nil
+	next := *s.Project
+	next.ReplaceBlock(block, desc.Heads()...)
+	return secs.Publish(map[string]any{desc.ID: val}, func() error { return s.Project.Commit(&next, revision) })
 }
 
 func (s *Session) projectValidate(Args) (*Output, error) {

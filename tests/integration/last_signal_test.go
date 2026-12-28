@@ -227,6 +227,12 @@ func TestDialogueLastSignalPanel(t *testing.T) {
 	t.Run("stopEarly", func(t *testing.T) { runRelayPanel(t, "stopEarly") })
 	t.Run("restore", func(t *testing.T) { runRelayPanel(t, "restore") })
 	t.Run("skip", func(t *testing.T) { runRelayPanel(t, "skip") })
+	t.Run("watch", func(t *testing.T) { runRelayPanel(t, "watch") })
+	t.Run("watchUpdate", func(t *testing.T) {
+		root := copyExample(t, "last-signal")
+		patch(t, filepath.Join(root, "assets/night-watch.aedialogue"), "radio.watchReply", "radio.watchReplyAlt")
+		playRelayPanel(t, "watchUpdate", root, 2*media.Second)
+	})
 	t.Run("crew", func(t *testing.T) { runRelayPanel(t, "crew") })
 	t.Run("crewRetry", func(t *testing.T) { runRelayPanel(t, "crewRetry") })
 	t.Run("touch", func(t *testing.T) { runRelayPanel(t, "touch") })
@@ -239,6 +245,7 @@ func runRelayPanel(t *testing.T, mode string) {
 }
 
 func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
+	watch := mode == "watch" || mode == "watchUpdate"
 	isolatedReadingProfile(t)
 	app := openAt(t, root)
 	st := save.NewMemoryStore()
@@ -254,7 +261,16 @@ func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
 		}
 	}
 	elements := func() []gameui.ElementInfo {
-		return gameui.Of(app.Engine.MainWorld()).Elements(app.Scene.Find(app.Scene.Root(), "Receiver"))
+		host := gameui.Of(app.Engine.MainWorld())
+		out := host.Elements(app.Scene.Find(app.Scene.Root(), "Receiver"))
+		if watch {
+			for _, h := range app.Scene.PreOrder() {
+				if name := app.Scene.Name(h); name == "Relay cart" || name == "Night watch" {
+					out = append(out, host.Elements(h)...)
+				}
+			}
+		}
+		return out
 	}
 	wait := func(action, text string, enabled bool) gameui.ElementInfo {
 		t.Helper()
@@ -846,7 +862,7 @@ func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
 		tap("call")
 		wait("skip", "Skip scene", true)
 		tap("skip")
-	} else if mode == "skip" {
+	} else if mode == "skip" || watch {
 		tap("skip")
 	} else {
 		wait("", "Pressure equalized. The door is open.", true)
@@ -935,6 +951,93 @@ func playRelayPanel(t *testing.T, mode, root string, gateAt media.Tick) {
 	music("calm")
 	if got := cartX(); got != moved {
 		t.Fatal("cart position was lost", got, moved)
+	}
+	if watch {
+		installed := func(active bool) {
+			t.Helper()
+			foundCart, rooms := false, 0
+			for _, h := range app.Scene.PreOrder() {
+				switch app.Scene.Name(h) {
+				case "Relay cart":
+					foundCart = true
+					room, ok := scene.Get[tiles.SceneInstance](app.Scene, h)
+					if !ok || active && room.State != tiles.LevelActive || !active && room.State != tiles.LevelUnloaded {
+						t.Fatalf("expected active=%t, got %+v", active, room)
+					}
+				case "Night watch":
+					rooms++
+				}
+			}
+			if !foundCart || active && rooms != 1 || !active && rooms != 0 {
+				t.Fatalf("cart %t, recordings %d", foundCart, rooms)
+			}
+		}
+		en := "I flashed my lamp twice. The other light flashed twice, too."
+		ru := "Я дважды мигнула фонарём. Второй огонь мигнул в ответ. Дважды."
+		wait("watch", "Night watch", true)
+		installed(false)
+		if mode == "watchUpdate" {
+			en = "Three short flashes. The night train is coming home."
+			ru = "Три коротких вспышки. Ночной поезд возвращается домой."
+			id, ok := app.Pipeline.Lookup("scenes/night-watch.aescene")
+			if !ok {
+				t.Fatal("missing optional scene")
+			}
+			entry, ok := app.Pipeline.Entry(id)
+			if !ok {
+				t.Fatal("missing optional entry")
+			}
+			part, ok := entry.Artifact(asset.ArtScene)
+			if !ok {
+				t.Fatal("missing optional artifact")
+			}
+			fs := &interruptedYard{FS: app.Pipeline.Artifacts(), path: part.Path}
+			if err := app.Loader.Mount(app.Pipeline.Index(), fs); err != nil {
+				t.Fatal(err)
+			}
+			tap("watch")
+			wait("watch", "Recording unavailable. Retry?", true)
+			wait("radio", "Call back", true)
+			checkRoom()
+			if fs.reads.Load() != 1 {
+				t.Fatal("spontaneous retry", fs.reads.Load())
+			}
+		}
+		tap("watch")
+		wait("", "I counted two lights beyond the tracks. One was our beacon.", true)
+		installed(true)
+		tap("watchBack")
+		wait("watch", "Night watch", true)
+		installed(false)
+		checkRoom()
+		tap("watch")
+		wait("watchNext", "Keep listening", true)
+		tap("watchNext")
+		wait("", en, true)
+		installed(true)
+		tap("watchNext")
+		wait("watch", "Listen again", true)
+		installed(false)
+		checkRoom()
+		tap("save")
+		wait("load", "Load", true)
+		old := app.Scene
+		tap("load")
+		wait("watch", "Listen again", true)
+		installed(false)
+		if old == app.Scene || cartX() != moved {
+			t.Fatal("watch progress did not survive reload")
+		}
+		tap("language")
+		wait("watch", "Слушать снова", true)
+		tap("watch")
+		wait("", "За путями горели два огня. Один был нашим маяком.", true)
+		tap("watchNext")
+		wait("", ru, true)
+		tap("watchNext")
+		wait("watch", "Слушать снова", true)
+		tap("language")
+		checkRoom()
 	}
 	tap("radio")
 	wait("", "Safe passage. Your crew earned five coins.", true)

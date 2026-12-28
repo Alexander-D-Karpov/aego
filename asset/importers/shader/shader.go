@@ -83,6 +83,7 @@ func (i *Importer) record(path string, diags []shaderx.Diag) {
 }
 
 func (*Importer) ID() string                  { return "shader" }
+func (*Importer) SourceDependencies() bool    { return true }
 func (*Importer) Version() int                { return Version }
 func (*Importer) Extensions() []string        { return []string{".aeshader"} }
 func (*Importer) Defaults() pipeline.Settings { return pipeline.Settings{} }

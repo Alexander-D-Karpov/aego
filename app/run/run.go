@@ -30,21 +30,23 @@ import (
 )
 
 type Config struct {
-	Headless   bool
-	frameJobs  bool
-	FrameTime  float64
-	Frames     int
-	Hidden     bool
-	Debug      bool
-	Watch      bool
-	Supervised bool
-	SceneID    ids.AssetID
-	ScenePath  string
-	Trace      string
-	Profile    string
-	Logger     *log.Logger
-	Seed       uint64
-	NoProfile  bool
+	Headless      bool
+	frameJobs     bool
+	scriptSymbols bool
+	offlineAudio  bool
+	FrameTime     float64
+	Frames        int
+	Hidden        bool
+	Debug         bool
+	Watch         bool
+	Supervised    bool
+	SceneID       ids.AssetID
+	ScenePath     string
+	Trace         string
+	Profile       string
+	Logger        *log.Logger
+	Seed          uint64
+	NoProfile     bool
 	// SharedIndex is a run the editor or the CLI starts on a project it already has open.
 	SharedIndex bool
 }
@@ -78,6 +80,9 @@ func Main(mods ...sdk.Module) {
 		p, err := project.Load(root)
 		if err != nil {
 			fail(err)
+		}
+		if len(os.Args) > 2 && os.Args[2] == "test-worker" {
+			os.Exit(testWorker(p, os.Args[3:], os.Stdout, os.Stderr, mods))
 		}
 		os.Exit(Tool(p, os.Args[2:], os.Stdout, os.Stderr, mods...))
 	}
@@ -132,6 +137,7 @@ func Open(p *project.Project, cfg Config, mods ...sdk.Module) (*App, error) {
 			Height:            p.Window.Height,
 			Headless:          cfg.Headless,
 			HeadlessFrameTime: cfg.FrameTime,
+			OfflineAudio:      cfg.offlineAudio,
 			FrameJobs:         cfg.frameJobs,
 			Hidden:            cfg.Hidden,
 			FixedFrameTime:    hiddenFrame(cfg),
@@ -143,6 +149,7 @@ func Open(p *project.Project, cfg Config, mods ...sdk.Module) (*App, error) {
 		Logger:             cfg.Logger,
 		Debug:              cfg.Debug,
 		FailOnScriptErrors: true,
+		ScriptSymbols:      cfg.scriptSymbols,
 		Profile:            cfg.Profile,
 		NoProfile:          cfg.NoProfile,
 		SharedIndex:        cfg.SharedIndex,
@@ -156,7 +163,7 @@ func Open(p *project.Project, cfg Config, mods ...sdk.Module) (*App, error) {
 	if st, ok := module.SectionValue[base.Settings](h.Sections, base.Section); ok {
 		a.crashScene = st.CrashScene
 	}
-	h.Engine.Jobs().SetPanicHandler(func(rec any, stack []byte) { a.crash("panic", "worker", rec, stack, "") })
+	h.Engine.Jobs().SetPanicHandler(crash.WorkerHandler(p.Root, ""))
 	if err := a.start(); err != nil {
 		a.Close()
 		return nil, err
@@ -175,6 +182,13 @@ func (a *App) start() error {
 	a.sceneID = a.cfg.SceneID
 	if a.sceneID.IsZero() {
 		a.sceneID = a.Project.MainScene
+	}
+	if a.cfg.ScenePath != "" && a.Pipeline != nil {
+		if rel, err := filepath.Rel(a.Project.Root, a.cfg.ScenePath); err == nil && filepath.IsLocal(rel) {
+			if id, ok := a.Pipeline.Lookup(filepath.ToSlash(rel)); ok {
+				a.sceneID = id
+			}
+		}
 	}
 	if err := a.loadScene(a.Types, a.sceneID, a.cfg.ScenePath); err != nil {
 		return err

@@ -1,5 +1,5 @@
 manifest version=6 {
-  abi="331e1dade6b90801941802994523b5417cfecc86e934cfa99a08dc78cf1ef6e4"
+  abi="c6a05330bf4a74e6c465eb59ac2972f68568777c66d3ce6c620698f0d7dd8fb7"
   module "aego/action" {
     func "Parallel" {
       params=[]
@@ -2646,6 +2646,13 @@ manifest version=6 {
       names=["prefab", "count"]
       doc="Pool makes n copies of a prefab ahead of time; their Ready runs now and Spawn takes them later."
       example="scene.Pool(Bullet, 32)"
+    }
+    func "PrefabOr" {
+      params=["string", "string", "string"]
+      result="AssetRef<prefab>"
+      names=["name", "folder", "fallback"]
+      doc="PrefabOr looks up name relative to a project folder and returns a required fallback prefab when the optional name is absent. Use literal folder and fallback paths. Declare the folder in the build preset when trimming prefabs."
+      example="room := scene.PrefabOr(variant + \".aeprefab\", \"prefabs/rooms\", \"prefabs/start.aeprefab\")\nscene.Instantiate(room, nil)"
     }
     func "Spawn" {
       params=["AssetRef<prefab>", "Vec2"]

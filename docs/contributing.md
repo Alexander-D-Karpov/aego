@@ -21,7 +21,36 @@ make cli
 
 `tools/affected.sh [base]` lists host Go packages (default base `origin/master`, uncommitted files included). It rejects non-Go changes, nested modules, deleted packages, shallow checkouts and incomplete dependency graphs instead of silently reporting success. It does not cover other platforms, build tags, browsers or asset-specific gates; run the relevant checks and the full `make ci` in a protected snapshot. The CI server always runs the full `make ci`.
 
+On Linux x86-64, `make test-update` installs a temporary CLI under a user path containing spaces and Cyrillic text. It checks the signed update, rejects an altered manifest and restores the previous version after an interrupted launch. To exercise the actual previous updater, set `AEGO_PREVIOUS_SOURCE` to the absolute path of a clean, bootstrapped v0.15.1 source tree. Both builds use a temporary test key and a loopback server. The AppImage test here checks replacement of the executable. Test the packaged image separately.
+
 `make ci-fast` checks CI scripts, web policies, demo fixtures, Try project ZIPs, clocks and noise. In Gitea the `fast` job runs alongside `checks` and the Linux build with a 10-minute timeout. For one focused set, use `make ci-suite SUITE=integration-race`, `studio-core`, `component-try`, `gl`, `web`, `web-gpu`, `web-materials`, `web-lighting`, `web-particles`, `stage12-release`, `remote-examples`, `editor`, `nonative`, `lint`, `depcheck` or `infra`. Some suites generate files and must run in a protected snapshot. Use `make ci-full` for the full `make ci` suite.
+
+### Focused developer checks
+
+Run these from the repository root. Each command uses fresh test results. Go can reuse compiled packages.
+
+| Command | Coverage |
+|---|---|
+| `make ci-suite SUITE=debugger` | Step through signals and coroutines, select callers and variables in Code, inspect the stopped game from the CLI and editor bridge |
+| `make ci-suite SUITE=replay` | Restore a script and a two-portal Play recording in a fresh process, check the Code picker, progress isolation, music and invalid input, and replay external results |
+| `make ci-suite SUITE=scenarios` | Run scenarios and script tests with unsaved changes, compare image regions and follow results in Code |
+| `make ci-suite SUITE=migration` | Review, interrupt, restore and retry an upgrade on temporary projects |
+| `make ci-suite SUITE=packages` | Check references, install chapters, resume downloads and roll back content |
+| `make ci-suite SUITE=web-ranges` | Verify startup ranges and the offline catalog, then run the package bridge in Go WASM under Node |
+| `make ci-suite SUITE=installers` | Exercise the Linux updater and installer fixtures, including the interrupted launch described above |
+
+Use a fresh directory to record debugger input, coroutine steps, nested profiler calls and private report handling on the current worktree. The capture writes the complete plan before testing and keeps the untouched variants marked `NOT_RUN`. Each recorded observation names its Go test and links to the corresponding log. Several assertions can share one test process and duration.
+
+```sh
+python3 -B tools/ci/developer_capture.py .cache/developer-run
+python3 -B tools/ci/developer_acceptance.py check .cache/developer-run/results.jsonl
+```
+
+After an interruption, add `--resume "reason for retry"` to the capture command with the same directory and flags. Each completed group has a checkpoint. The runner verifies its evidence, the plan, source fingerprint and environment before skipping passed variants. Retries keep the earlier attempts. Use a fresh directory after editing sources.
+
+The first command checks the selected fixtures. The second validates every planned variant and returns a nonzero status while any are outstanding. The Go WASM tests run under Node. Browser checks have separate results.
+
+The browser check needs a real Web export built with `--split-levels`. With the prepared browser dependencies, run `node tools/websmoke/offline.mjs /path/to/release` to check offline startup from an isolated origin.
 
 ## Rules for engine code
 

@@ -33,7 +33,7 @@ func sectionErr(msg string) error {
 }
 
 func eventSection() module.SectionDesc[Settings] {
-	return module.SectionDesc[Settings]{
+	return module.SectionDesc[Settings]{SettingsGroup: "project",
 		ID: ID, Title: "Animation", Order: 450,
 		Decode: decodeSettings, Encode: encodeSettings, Validate: validateSettings,
 		Names: func(s *Settings, list string) []string {

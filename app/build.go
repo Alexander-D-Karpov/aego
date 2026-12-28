@@ -1,9 +1,9 @@
 package app
 
 import (
-	"go.akarpov.ru/aego/engine/base"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	"go.akarpov.ru/aego/app/assembly"
@@ -14,8 +14,11 @@ import (
 	"go.akarpov.ru/aego/contracts/persistence"
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/stats"
 	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/base"
 	"go.akarpov.ru/aego/engine/docs"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/engine/problems"
 	"go.akarpov.ru/aego/engine/settings"
@@ -34,9 +37,11 @@ import (
 )
 
 type Config struct {
+	Diagnostics        *stats.Diagnostics
 	Engine             engine.Config
 	Logger             *log.Logger
 	Debug              bool
+	ScriptSymbols      bool
 	LoopScope          engine.SystemScope
 	LocateBindings     bool
 	Docs               bool
@@ -93,7 +98,7 @@ func (h *Host) build(cfg Config, mods []module.Module) error {
 	p, lg := h.Project, h.Log
 	ch := lg.With(log.Engine)
 	var err error
-	if h.Workspace, err = workspace.Open(workspace.Config{Root: p.Root, Module: p.Module, Scripts: p.ScriptsDir()}); err != nil {
+	if h.Workspace, err = workspace.Open(workspace.Config{Debug: cfg.Editor || cfg.ScriptSymbols, Root: p.Root, Module: p.Module, Scripts: p.ScriptsDir()}); err != nil {
 		return err
 	}
 	ropt := render.Options{MaxSprites: 65536}
@@ -154,6 +159,8 @@ func (h *Host) build(cfg Config, mods []module.Module) error {
 		} else {
 			h.Docs = docs.FromManifest(m, h.Types.Schema(), h.Modules)
 			h.Docs.SetNavigationIcons(docicons.Builtin())
+			catalog := i18n.Default()
+			h.Docs.LocalizeCatalogs(catalog.Languages(), catalog.In)
 			m.Keywords = h.Docs.Keywords()
 			h.Workspace.SetDocs(m)
 			for _, p := range h.Docs.Problems() {
@@ -161,7 +168,7 @@ func (h *Host) build(cfg Config, mods []module.Module) error {
 			}
 		}
 	}
-	var popts []pipeline.Option
+	popts := []pipeline.Option{pipeline.WithDiagnostics(cfg.Diagnostics)}
 	if cfg.SharedIndex {
 		popts = append(popts, pipeline.ExpectShared())
 	}
@@ -217,8 +224,26 @@ func (h *Host) build(cfg Config, mods []module.Module) error {
 		GameName: p.Module, GameVersion: p.GameVersion}); err != nil {
 		return err
 	}
+	if err = h.Settings.ValidateDependencies(); err != nil {
+		return err
+	}
 	h.Settings.Freeze()
 	h.Settings.LoadProject(p.Settings, project.FileName)
+	target := "desktop"
+	if runtime.GOOS == "js" {
+		target = "web"
+	}
+	layer := p.OverrideBlock(target)
+	resolved, err := h.Settings.Resolve(h.Settings.ProjectValues(), layer, nil)
+	if err != nil {
+		return err
+	}
+	for _, key := range resolved.Unavailable {
+		ch.Warn("skipping project override without a compatible setting", log.F("setting", key), log.F("target", target))
+	}
+	if err = h.Settings.SetProject(resolved.Values); err != nil {
+		return err
+	}
 	if !cfg.NoProfile {
 		h.loadProfile(cfg.Profile, ch)
 	}

@@ -14,6 +14,7 @@ type Importer struct{}
 func New() *Importer { return &Importer{} }
 
 func (*Importer) ID() string                  { return "material" }
+func (*Importer) SourceDependencies() bool    { return true }
 func (*Importer) Version() int                { return Version }
 func (*Importer) Extensions() []string        { return []string{".aemat"} }
 func (*Importer) Defaults() pipeline.Settings { return pipeline.Settings{} }

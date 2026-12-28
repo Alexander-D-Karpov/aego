@@ -21,7 +21,7 @@ def require(ok, message):
         raise ValueError("recording stress: " + message)
 
 
-def packets(path, offline, seconds=60, fps=30):
+def packets(path, offline, seconds=60, fps=30, *, expected_rate=48000):
     report = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-show_packets", "-show_entries",
         "stream=index,width,height,time_base,codec_name,sample_rate,channels:packet=stream_index,pts,size:format=duration",
@@ -51,7 +51,7 @@ def packets(path, offline, seconds=60, fps=30):
     result = dict(frames=frames, samples=samples, rate=rate, bytes=path.stat().st_size,
                   sha256=digest(path), pts_error_ns=error_ns)
     if offline:
-        require(frames == 1800 and rate == 48000, "offline duration or rate")
+        require(frames == 1800 and rate == expected_rate, "offline duration or rate")
         decode = ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-threads", "2", "-i", path]
         raw = subprocess.check_output([*decode, "-map", "0:v", "-vf",
                                       "crop=1100:560:90:120,scale=11:7:flags=neighbor",
@@ -66,7 +66,7 @@ def packets(path, offline, seconds=60, fps=30):
             require(bits == i, "decoded frame number")
             require((raw[pos+66] > 200) == (i % 30 == 0), "flash outside pulse")
             if i % 30 == 0:
-                struct.pack_into("<hh", expected, i * 1600 * 4, 18200, -15400)
+                struct.pack_into("<hh", expected, (i // 30) * rate * 4, 18200, -15400)
         require(pcm == expected, "stereo impulse alignment")
         result.update(pulses=60, counter=frames)
     return result

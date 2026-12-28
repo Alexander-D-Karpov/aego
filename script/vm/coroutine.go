@@ -56,7 +56,7 @@ func CoOf(v Value) CoHandle {
 }
 
 func (m *Machine) co(h CoHandle) *coroutine {
-	if h.Gen == 0 || int(h.Index) >= len(m.cos) {
+	if h.Gen == 0 || uint(h.Index) >= uint(len(m.cos)) {
 		return nil
 	}
 	c := &m.cos[h.Index]
@@ -149,6 +149,7 @@ func (m *Machine) Start(f *Func, self []Value, args []Value, owner InstanceID) (
 	m.left = m.opt.Budget
 	m.frames = append(m.frames, frame{f: f, ret: -1, self: self, owner: owner, co: h.Index + 1})
 	m.stats.Calls++
+
 	if fl := m.finish(); fl != nil {
 		return CoHandle{}, fl
 	}
@@ -172,6 +173,7 @@ func (m *Machine) Resume(h CoHandle, self []Value) (bool, *Fault) {
 	m.left = m.opt.Budget
 	m.frames = append(m.frames, frame{f: f, pc: c.pc, ret: -1, self: self, owner: c.owner, co: h.Index + 1})
 	m.stats.Calls++
+
 	if fl := m.finish(); fl != nil {
 		return true, fl
 	}

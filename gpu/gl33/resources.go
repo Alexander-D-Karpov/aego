@@ -18,10 +18,6 @@ func bytesPtr(b []byte) unsafe.Pointer {
 	return unsafe.Pointer(&b[0])
 }
 
-func offsetPtr(off int) unsafe.Pointer {
-	return unsafe.Add(unsafe.Pointer(nil), off)
-}
-
 func (d *Device) CreateBuffer(desc gpu.BufferDesc) (gpu.BufferHandle, error) {
 	size := max(desc.Size, len(desc.Data))
 	if size <= 0 {

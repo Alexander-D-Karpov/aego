@@ -10,12 +10,20 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 TARGETS = {
+    'test-debugger': 2,
+    'test-portable-replay': 1,
+    'test-scenarios': 1,
+    'test-project-upgrade': 2,
+    'test-content-packages': 2,
+    'test-web-ranges': 2,
+    'test-installers': 1,
+
     'test-race-packages': 1,
     'test-editor': 1,
     'test-runtime': 1,
-    'test-wasm': 7,
+    'test-wasm': 9,
     'test-nonative': 1,
-    'test-gl': 6,
+    'test-gl': 7,
     'golden': 1,
     'test-animation': 1,
     'test-camera': 2,

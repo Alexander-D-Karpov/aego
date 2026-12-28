@@ -1,18 +1,47 @@
 package services
 
-import "go.akarpov.ru/aego/engine/problems"
+import (
+	"context"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine/problems"
+)
 
 type ExportRequest struct {
-	Target  string
-	Profile string
-	Out     string
+	TrimPrefabs               bool
+	PrefabFolders             string
+	CheckOnly                 bool
+	PresetID                  string
+	MaxBytes                  int64
+	Split, Stored, StartMuted bool
+	Context                   context.Context `json:"-"`
+	Target                    string
+	Profile                   string
+	Out                       string
+}
+
+type ExportAsset struct {
+	ID                    ids.AssetID
+	Path, Bundle          string
+	Size, Stored, Charged int64
+	Root                  string
+	Parent                ids.AssetID
+	OtherParents          int
+	Startup               int64
+	Shared                bool
+	Change                string
+	Delta                 int64
 }
 
 type ExportReport struct {
-	Out     string
-	Lines   [][2]string
-	Issues  []problems.Diagnostic
-	Blocked bool
+	Compare  func(previous *ExportReport) ([]ExportAsset, error) `json:"-"`
+	Snapshot any                                                 `json:"-"`
+
+	Assets    []ExportAsset
+	Published bool
+	Out       string
+	Lines     [][2]string
+	Issues    []problems.Diagnostic
+	Blocked   bool
 }
 
 type Exporter interface {

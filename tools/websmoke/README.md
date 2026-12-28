@@ -2,6 +2,21 @@
 
 Run these scripts from `tools/websmoke` after `npm ci`. Set `CHROMIUM` to an installed Chromium executable. The existing `make web-smoke` builds the site and runs the playground, runtime demo, Try, audio, theme and runtime benchmark gates. Tests do not publish the site.
 
+## Offline Web exports
+
+Use an unpacked Web export built with `--release --split-levels --start-muted`.
+Pass a second directory to cover the Development player. On a prepared Linux runner use
+
+```sh
+AEGO_CI_PREPARED=1 make web-offline-check OFFLINE_RELEASE=/path/to/release OFFLINE_DEVELOPMENT=/path/to/development
+```
+
+Chromium and Firefox run on an isolated display with WebGL2 and Canvas 2D.
+The test interrupts the first installation, serves damaged bytes, races two tabs,
+cuts the local HTTP connection, verifies package ranges, reloads the offline game,
+evicts browser storage and repairs the same version. Set `AEGO_OFFLINE_CASE` to
+`chromium/webgl2`, `chromium/canvas2d`, `firefox/webgl2` or `firefox/canvas2d` for a targeted rerun.
+
 ## Platformer portals and component audio
 
 Serve a development web export of `examples/platformer-stable` over local HTTP. From the

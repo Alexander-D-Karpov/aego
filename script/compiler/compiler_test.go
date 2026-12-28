@@ -364,3 +364,24 @@ func TestSliceTooWide(t *testing.T) {
 		t.Fatalf("limit not reported: %v", ds)
 	}
 }
+
+func TestDebugSymbolsStayOutOfExecutable(t *testing.T) {
+	const src = "package t\nfunc Run() int {\n privateVar := 2 /* source-only */\n return privateVar\n}\n"
+	a, sm := build(t, map[string]string{"game/t": src})
+	plain := compile(t, a, sm, "game/t")
+	debug, ds := Compile(a, "game/t", Options{Sources: sm, Debug: true})
+	if diag.HasErrors(ds) || debug == nil {
+		t.Fatal(ds)
+	}
+	if plain.Functions[0].Symbols != nil || debug.Functions[0].Symbols == nil || debug.Functions[0].Symbols.Source.Text != src {
+		t.Fatal("wrong symbols policy")
+	}
+	b := bytecode.Encode(debug)
+	if !bytes.Equal(bytecode.Encode(plain), b) || bytes.Contains(b, []byte("source-only")) || bytes.Contains(b, []byte("privateVar")) {
+		t.Fatal("debug changed the executable")
+	}
+	m, err := bytecode.Decode(b)
+	if err != nil || m.Functions[0].Symbols != nil {
+		t.Fatal("unexpected symbols after decode", err)
+	}
+}

@@ -59,7 +59,7 @@ func (j *job) packDarwin() error {
 	if err != nil {
 		return nil
 	}
-	out, err := exec.Command(path, "--force", "--deep", "--sign", "-", j.l.app).CombinedOutput()
+	out, err := exec.CommandContext(j.ctx(), path, "--force", "--deep", "--sign", "-", j.l.app).CombinedOutput()
 	if err != nil {
 		return errs.New(errs.BuildFailed, "ad-hoc signing failed: "+strings.TrimSpace(string(out)))
 	}

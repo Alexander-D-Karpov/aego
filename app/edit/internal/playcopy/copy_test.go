@@ -1,4 +1,4 @@
-package agentbridge
+package playcopy
 
 import (
 	"bytes"
@@ -48,7 +48,7 @@ func TestMaterializePlayCopiesIndependentFilesAndHardlinks(t *testing.T) {
 				project.FileName:    []byte("project snapshot"),
 				"scripts/first.aes": []byte("unsaved edit"),
 			}
-			if err := materializePlay(root+suffix, dst+suffix, overlay); err != nil {
+			if err := Write(root+suffix, dst+suffix, overlay, false); err != nil {
 				t.Fatal(err)
 			}
 			copyFirst := filepath.Join(dst, "scripts", "first.aes")
@@ -118,7 +118,7 @@ func TestMaterializePlayCaseAliasDoesNotOverwriteSource(t *testing.T) {
 		t.Fatal(err)
 	}
 	overlay := map[string][]byte{project.FileName: []byte("project"), "scripts/hero.aes": []byte("unsaved")}
-	if err := materializePlay(root, dst, overlay); err == nil {
+	if err := Write(root, dst, overlay, false); err == nil {
 		t.Fatal("ambiguous case aliases were not rejected")
 	}
 	if got, err := os.ReadFile(source); err != nil || string(got) != "original" {
@@ -135,7 +135,7 @@ func TestScenarioIncludesWorkingScreen(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, rel), []byte("{}"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err := materializeScenario(root, dst, map[string][]byte{"assets/screen.aeui": []byte("working")}, true); err != nil {
+	if err := Write(root, dst, map[string][]byte{"assets/screen.aeui": []byte("working")}, true); err != nil {
 		t.Fatal(err)
 	}
 	for path, want := range map[string]string{rel: "{}", "assets/screen.aeui": "working"} {

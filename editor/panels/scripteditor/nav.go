@@ -1,8 +1,6 @@
 package scripteditor
 
 import (
-	"go.akarpov.ru/aego/editor/core/fuzzy"
-	"go.akarpov.ru/aego/engine/i18n"
 	"path"
 	"sort"
 	"strconv"
@@ -12,9 +10,12 @@ import (
 	"go.akarpov.ru/aego/editor/core/code"
 	"go.akarpov.ru/aego/editor/core/code/highlight"
 	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/fuzzy"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/script/diag"
 	"go.akarpov.ru/aego/script/langsvc"
+	"go.akarpov.ru/aego/script/workspace"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/draw"
 	"go.akarpov.ru/aego/ui/widgets"
@@ -101,7 +102,9 @@ func (p *Panel) command(ui *core.Context, primary, shift, alt bool) bool {
 	case primary && !shift && ui.KeyPressed(input.KeyB):
 		p.definition(ui)
 	case !primary && !shift && !alt && ui.KeyPressed(input.KeyF1):
-		p.docsAt()
+		if !p.waitForCode(navDocs, ui.Time) {
+			p.docsAt()
+		}
 	case primary && shift && ui.KeyPressed(input.KeyI):
 		p.peekDefinition(ui)
 	case primary && shift && ui.KeyPressed(input.KeyK):
@@ -253,6 +256,12 @@ func (p *Panel) shrinkSel() {
 }
 
 func (p *Panel) usages(ui *core.Context) {
+	if p.waitForCode(navUsages, ui.Time) {
+		return
+	}
+	if p.jumpAsset(true) {
+		return
+	}
 	file, ok := p.file()
 	off, ok2 := p.snapOffset()
 	if !ok || !ok2 {
@@ -621,14 +630,39 @@ func lensLabel(n int) string {
 	return i18n.Tr("editor.scripteditor.attached_to_n_nodes", "attached to {n} nodes", i18n.Str("n", strconv.Itoa(n)))
 }
 
+func (p *Panel) guide() string {
+	if context.IsTestFixture(p.doc.Path) || workspace.IsTest(p.doc.Path) {
+		return context.GuideTests
+	}
+	if s := p.host.debug.session; s != nil && s.Waiting() {
+		return context.GuideDebug
+	}
+	if recording, _ := p.host.recording(); recording || len(p.debug.profile.costs) > 0 {
+		return context.GuideProfile
+	}
+	if p.host.d.Tapes != nil && p.host.d.Tapes.CanBrowsePlay() {
+		return context.GuideReplay
+	}
+	return context.GuideDebug
+}
+
 func (p *Panel) docsAt() {
+	if d, _, _ := p.settingAt(p.doc.Code.Cursor()); d != nil {
+		p.host.d.Nav.Open(context.DocsAt(p.host.d.SettingKeys.Guide, d.ID))
+		return
+	}
 	ref := ""
-	if file, ok := p.file(); ok && p.snap != nil {
-		if off, ok := p.snapOffset(); ok {
+	if off, ok := p.snapOffset(); ok {
+		if file, ok := p.file(); ok {
 			if h, ok := p.host.lang.HoverIn(p.snap, file, uint32(off)); ok {
 				ref = h.Ref
 			}
 		}
 	}
-	p.host.d.Nav.Open(context.DocsAt(ref, p.wordAt()))
+	word := p.wordAt()
+	session := p.host.debug.session
+	if ref == "" && (word == "" || context.IsTestFixture(p.doc.Path) || workspace.IsTest(p.doc.Path) || session != nil && session.Waiting()) {
+		ref, word = p.guide(), ""
+	}
+	p.host.d.Nav.Open(context.DocsAt(ref, word))
 }

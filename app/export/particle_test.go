@@ -115,29 +115,7 @@ func TestParticleDataExportFrozenDesktopAndWeb(t *testing.T) {
 			if err := j.data(); err != nil {
 				t.Fatal(err)
 			}
-			var game *bundle.Data
-			var data *vfs.VFS
-			if target.Web() {
-				b := player.Bundle{Files: map[string][]byte{}}
-				b.Manifest, err = os.ReadFile(filepath.Join(j.l.data, bundle.ManifestFile))
-				if err != nil {
-					t.Fatal(err)
-				}
-				for _, entry := range j.files {
-					raw, err := os.ReadFile(filepath.Join(j.l.data, filepath.FromSlash(entry.Path)))
-					if err != nil {
-						t.Fatal(err)
-					}
-					b.Files[entry.Path] = raw
-				}
-				game, data, err = player.MountBytes(&b)
-			} else {
-				game, data, err = player.Mount(j.l.data)
-			}
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer data.Unmount(bundle.Scheme)
+			game, data := mountPreparedGame(t, &j)
 			if _, ok := game.Index.Lookup(ordinary); ok {
 				t.Fatal("editor-only camera preset in runtime manifest")
 			}
@@ -270,4 +248,39 @@ func TestParticleDataExportFrozenDesktopAndWeb(t *testing.T) {
 }
 func hasDiagnostic(ds []problems.Diagnostic, code string) bool {
 	return slices.ContainsFunc(ds, func(d problems.Diagnostic) bool { return d.Code == code && d.Severity == problems.Error })
+}
+
+func preparedWebBundle(t *testing.T, j *job) *player.Bundle {
+	t.Helper()
+	var err error
+	b := player.Bundle{Files: map[string][]byte{}}
+	b.Manifest, err = os.ReadFile(filepath.Join(j.l.data, bundle.ManifestFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range j.files {
+		raw, err := os.ReadFile(filepath.Join(j.l.data, filepath.FromSlash(entry.Path)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		b.Files[entry.Path] = raw
+	}
+	return &b
+}
+
+func mountPreparedGame(t *testing.T, j *job) (*bundle.Data, *vfs.VFS) {
+	t.Helper()
+	var err error
+	var game *bundle.Data
+	var data *vfs.VFS
+	if j.t.Web() {
+		game, data, err = player.MountBytes(preparedWebBundle(t, j))
+	} else {
+		game, data, err = player.Mount(j.l.data)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { data.Unmount(bundle.Scheme) })
+	return game, data
 }

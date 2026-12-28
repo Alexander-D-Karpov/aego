@@ -1,10 +1,10 @@
 package refs
 
 import (
+	"slices"
 	"time"
 
 	"go.akarpov.ru/aego/asset"
-	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/assetops"
 	"go.akarpov.ru/aego/editor/core/context"
@@ -17,7 +17,6 @@ import (
 	prefs "go.akarpov.ru/aego/project/refs"
 	"go.akarpov.ru/aego/scene/prefab"
 	"go.akarpov.ru/aego/scene/scriptcomp"
-	"slices"
 )
 
 const RecoveryDir = refactor.RecoveryDir
@@ -30,7 +29,10 @@ type (
 
 type Hit struct {
 	prefs.Hit
-	Open bool
+	Pending bool
+	Scripts []ScriptLink
+	Open    bool
+	Dirty   bool
 }
 
 type MissingNode struct {
@@ -42,14 +44,24 @@ type PrefabInfo interface {
 	Info(d *document.SceneDocument, node ids.NodeID) (*prefabs.Info, bool)
 }
 
+type ScriptLink = prefs.ScriptLink
+
+type ScriptIndex interface {
+	ScriptRevision() (uint64, bool)
+	PrefabLinks() []ScriptLink
+}
+
 type Service struct {
+	Scripts ScriptIndex
+	view    graphView
+	Files   *assetops.Ops
 	ctx     *context.Editor
 	Prefabs PrefabInfo
 	Now     func() time.Time
 }
 
 func New(ctx *context.Editor) *Service {
-	return &Service{ctx: ctx, Now: time.Now}
+	return &Service{ctx: ctx, Now: time.Now, Files: &assetops.Ops{}}
 }
 
 func (s *Service) source() prefs.Source {
@@ -196,90 +208,6 @@ func (s *Service) livePlaces(d *document.SceneDocument, leaf func(schema.Value) 
 	return out
 }
 
-func (s *Service) Referrers(target ids.AssetID) []Ref {
-	src := s.source()
-	out := prefs.Referrers(s.ctx.Project, src, target)
-	if src == nil {
-		return out
-	}
-	pl := s.ctx.Pipeline
-	seen := map[string]bool{}
-	for _, r := range out {
-		seen[r.Path] = true
-	}
-	for _, d := range s.ctx.Docs.Docs() {
-		if seen[d.Path] || !d.Dirty() || d.IsPlay() || len(s.livePlaces(d, isAsset(target))) == 0 {
-			continue
-		}
-		r := Ref{Path: d.Path, Kind: asset.ArtScene}
-		if d.IsPrefab() {
-			r.Kind = asset.ArtPrefab
-		}
-		if id, ok := pl.Lookup(d.Path); ok {
-			r.Asset = id
-		}
-		out = append(out, r)
-	}
-	prefs.Sort(out)
-	return out
-}
-
-func (s *Service) Find(target ids.AssetID) []Hit {
-	var out []Hit
-	for _, r := range s.Referrers(target) {
-		if !r.Project {
-			if d := s.ctx.Docs.Find(r.Path); d != nil {
-				out = append(out, Hit{Hit: prefs.Hit{Ref: r, Places: s.livePlaces(d, isAsset(target))}, Open: true})
-				continue
-			}
-		}
-		out = append(out, Hit{Hit: prefs.FileHit(s.source(), r, target)})
-	}
-	return out
-}
-
-type Job struct {
-	From    ids.AssetID
-	To      ids.AssetID
-	Docs    []string
-	Files   []string
-	Backup  string
-	Project bool
-	plan    *refactor.Replacement
-	root    string
-	abs     func(string) string
-	changed []string
-}
-
-func (s *Service) replaceLive(d *document.SceneDocument, from, to ids.AssetID) (int, error) {
-	type edit struct {
-		node ids.NodeID
-		t    schema.TypeID
-		f    schema.FieldID
-		v    schema.Value
-	}
-	var edits []edit
-	s.walk(d, isAsset(from), true, func(id ids.NodeID, td *schema.TypeDescriptor, fd *schema.FieldDescriptor, _ string, v schema.Value) {
-		if fd.Flags.Has(schema.FlagReadOnly) {
-			return
-		}
-		if nv, ok := rewrite(v, swapAsset(from, to)); ok {
-			edits = append(edits, edit{node: id, t: td.ID, f: fd.ID, v: nv})
-		}
-	})
-	if len(edits) == 0 {
-		return 0, nil
-	}
-	return len(edits), apply(d.History, i18n.Tr("editor.history.replace_references", "Replace References"), func(tx *history.Transaction) error {
-		for _, e := range edits {
-			if err := d.Props.Set(tx, []ids.NodeID{e.node}, e.t, e.f, e.v); err != nil {
-				return err
-			}
-		}
-		return nil
-	})
-}
-
 func apply(h *history.History, label string, fn func(*history.Transaction) error) error {
 	tx := h.Begin(label)
 	if err := fn(tx); err != nil {
@@ -290,74 +218,13 @@ func apply(h *history.History, label string, fn func(*history.Transaction) error
 	return nil
 }
 
-func (s *Service) Begin(from, to ids.AssetID) (*Job, error) {
-	pl := s.ctx.Pipeline
-	if pl == nil || s.ctx.Project == nil {
-		return nil, errs.New(errs.EditorCommand, "the asset pipeline is not available")
-	}
-	if err := refactor.CheckReplace(pl, from, to); err != nil {
-		return nil, err
-	}
-	j := &Job{From: from, To: to, root: s.ctx.Project.Root, abs: pl.Abs, Backup: refactor.BackupDir(s.Now())}
-	for _, r := range s.Referrers(from) {
-		switch {
-		case r.Project:
-			j.Project = true
-			if !to.IsZero() {
-				if rel, ok := pl.PathOf(to); ok {
-					assetops.SetStartup(s.ctx, to, rel)
-				}
-			}
-		case s.ctx.Docs.Find(r.Path) != nil:
-			d := s.ctx.Docs.Find(r.Path)
-			if d.IsPlay() {
-				return nil, errs.New(errs.EditorCommand, "stop Play before replacing references")
-			}
-			if _, err := s.replaceLive(d, from, to); err != nil {
-				return nil, errs.Wrap(err, errs.EditorCommand, "cannot update "+r.Path)
-			}
-			j.Docs = append(j.Docs, r.Path)
-		default:
-			j.Files = append(j.Files, r.Path)
-		}
-	}
-	j.plan = &refactor.Replacement{From: from, To: to, Project: j.Project, Files: j.Files}
-	return j, nil
-}
-
-func (j *Job) Rewrite() error {
-	changed, err := j.plan.Write(j.root, j.abs, j.Backup)
-	j.changed = changed
-	return err
-}
-
-func (j *Job) Changed() []string {
-	return j.changed
-}
-
-func (s *Service) Finish(j *Job) error {
-	batch, err := refactor.Reimport(s.ctx.Pipeline, j.changed)
-	s.ctx.ApplyBatch(batch)
-	return err
-}
-
-func (s *Service) Replace(from, to ids.AssetID) (*Job, error) {
-	j, err := s.Begin(from, to)
-	if err != nil {
-		return nil, err
-	}
-	if err := j.Rewrite(); err != nil {
-		return j, err
-	}
-	return j, s.Finish(j)
-}
-
 func (s *Service) MissingAssets() []Missing {
 	src := s.source()
 	if src == nil {
 		return nil
 	}
-	return prefs.MissingAssets(s.ctx.Project, src)
+	s.Refresh()
+	return prefs.MissingAssets(s.ctx.Project, overlay{src, s.view.graph})
 }
 
 func (s *Service) MissingNodes() []MissingNode {

@@ -34,17 +34,47 @@
         return (n / 1048576).toFixed(1) + " MB";
     }
 
+    let playing = false;
+    let failureKind = "";
+    const codes = new Set(["AES6001", "AES6002", "AES6003", "AES6004", "AES6005", "AES6006", "AES6007", "AES6008", "AES6009", "AES6010"]);
+    globalThis.aegoFault = (kind) => {
+        if (codes.has(kind) || ["worker", "panic"].includes(kind)) failureKind = kind;
+    };
+
+    function diagnostics() {
+        const box = document.getElementById("diagnostics");
+        if (!box?.querySelector) return;
+        const summary = {
+            version: 1, target: "web", build: /^[0-9a-f]{12}$/.test(build) ? build : "unknown",
+            stage: playing ? "play" : "startup",
+            cause: failureKind || "host",
+            wasm: typeof WebAssembly === "object",
+            renderer: canvas.dataset.aegoRenderer === "canvas2d" ? "canvas2d" : "unknown",
+            nativeDump: false, replay: false,
+        };
+        const json = JSON.stringify(summary, null, 2);
+        box.querySelector("summary").textContent = ru ? "Локальный отчёт о сбое" : "Local failure report";
+        box.querySelector("pre").textContent = json;
+        const link = box.querySelector("a");
+        link.textContent = ru ? "Скачать JSON без стека и данных игры" : "Download JSON without stack or game data";
+        link.href = "data:application/json;charset=utf-8," + encodeURIComponent(json);
+        box.hidden = false;
+    }
+
     function fail(msg) {
         loader.classList.remove("done");
         loader.classList.add("failed");
-        status.textContent = "The game cannot start";
-        errorBox.textContent = String(msg);
+        status.textContent = playing ? (ru ? "Игра остановлена" : "The game stopped")
+            : (ru ? "Не удалось запустить игру" : "The game cannot start");
+        errorBox.textContent = String(msg).slice(0, 4096);
         errorBox.hidden = false;
+        diagnostics();
         if (!loader.isConnected) document.body.appendChild(loader);
     }
 
     globalThis.aegoFail = fail;
     globalThis.aegoStarted = function () {
+        playing = true;
         window.aegoBoot = Math.round(performance.now() - started);
         if (canvas.dataset.aegoRenderer === "canvas2d") {
             const note = document.createElement("div");
@@ -110,6 +140,28 @@
 
     // A sparse HTTP cache can return a valid Content-Range but only the first fragment of its body.
     class ShortRangeError extends Error {}
+    class TransientFetch extends Error {
+        constructor(message, delay = 100) { super(message); this.delay = delay; }
+    }
+    const fullBudget = 64 * 1024 * 1024;
+    let fullBytes = 0;
+
+    function pause(ms, signal) {
+        return new Promise((resolve, reject) => {
+            const finish = () => {
+                clearTimeout(timer);
+                signal?.removeEventListener("abort", finish);
+                downloads.signal.removeEventListener("abort", finish);
+                const error = signal?.aborted ? signal.reason : downloads.signal.reason;
+                if (error) reject(error);
+                else resolve();
+            };
+            const timer = setTimeout(finish, ms);
+            signal?.addEventListener("abort", finish, { once: true });
+            downloads.signal.addEventListener("abort", finish, { once: true });
+            if (signal?.aborted || downloads.signal.aborted) finish();
+        });
+    }
 
     async function readOnce(url, cache, expected, range) {
         const ctl = new AbortController();
@@ -124,18 +176,49 @@
             clearTimeout(timer);
             timer = setTimeout(() => ctl.abort(), STALL);
         };
-        let counted = 0;
+        let counted = 0, reserved = 0;
         try {
             const headers = range ? { Range: `bytes=${range.at}-${range.at + range.length - 1}` } : {};
-            const resp = await fetch(url, { signal: ctl.signal, cache, headers });
+            const resp = await fetch(url, { signal: ctl.signal, cache, headers, redirect: "error" });
+            if (resp.redirected) throw new Error("Unexpected redirect for " + url);
+            if (resp.status === 304 && cache === "default") throw new TransientFetch(url + ": missing cached response", 0);
+            if (resp.status === 429 || (resp.status >= 500 && resp.status < 600)) {
+                const raw = resp.headers.get("Retry-After");
+                const delay = raw == null ? 100 : /^\d+$/.test(raw) ? Number(raw) * 1000 : Date.parse(raw) - Date.now();
+                if (Number.isFinite(delay) && delay <= 5000) throw new TransientFetch(url + ": HTTP " + resp.status, Math.max(0, delay));
+            }
+            if (range && resp.status === 416) {
+                range.identity.invalid = true;
+                throw new Error(url + ": range no longer available (416), reload the catalog");
+            }
             if (!resp.ok) throw new Error(`${url}: HTTP ${resp.status}`);
             kick();
+            if (range) {
+                const encoding = resp.headers.get("Content-Encoding");
+                if (encoding && encoding.toLowerCase() !== "identity") throw new Error(url + ": unexpected archive encoding");
+                const identity = range.identity;
+                const tag = resp.headers.get("ETag");
+                if (identity.invalid || (identity.etag !== undefined && identity.etag !== tag)) {
+                    identity.invalid = true;
+                    throw new Error(url + ": archive changed, reload the catalog");
+                }
+                identity.etag = tag;
+                if (resp.status === 200) {
+                    if (expected > fullBudget - fullBytes) throw new Error(url + ": full response exceeds archive cache budget");
+                    reserved = expected;
+                    fullBytes += reserved;
+                }
+            }
             if (range && resp.status === 206) {
                 const want = `bytes ${range.at}-${range.at + range.length - 1}/${expected}`;
                 if (resp.headers.get("Content-Range") !== want) throw new Error(`${url}: invalid Content-Range`);
                 expected = range.length;
             } else if (range && resp.status !== 200) {
                 throw new Error(`${url}: unexpected archive response ${resp.status}`);
+            }
+            const declared = resp.headers.get("Content-Length");
+            if (range && declared !== null && (!/^\d+$/.test(declared) || Number(declared) !== expected)) {
+                throw new Error(url + ": invalid Content-Length");
             }
             const limit = expected ?? indexLimit;
             const check = (size, complete) => {
@@ -174,6 +257,7 @@
             return joined;
         } catch (e) {
             ctl.abort();
+            fullBytes -= reserved;
             if (!range) got -= counted;
             throw e;
         } finally {
@@ -189,27 +273,63 @@
                 return await readOnce(url, i === 0 ? "default" : "reload", expected, range);
             } catch (e) {
                 if (range?.signal?.aborted) throw range.signal.reason;
-                const retry = e?.name === "AbortError" || (i === 0 && e instanceof ShortRangeError);
+                const transient = e instanceof TransientFetch || e?.name === "TypeError";
+                const retry = transient || e?.name === "AbortError" || (i === 0 && e instanceof ShortRangeError);
                 if (downloads.signal.aborted || !retry || i + 1 >= TRIES) throw e;
+                if (transient) await pause(e.delay ?? 100 * (i + 1), range?.signal);
             }
         }
     }
 
-    async function archiveReader(file) {
+    function sharedRead(pending, key, signal, fetchBytes) {
+        let request = pending.get(key);
+        if (!request) {
+            const controller = new AbortController();
+            request = { controller, owners: 0, promise: fetchBytes(controller.signal) };
+            pending.set(key, request);
+        }
+        request.owners++;
+        return new Promise((resolve, reject) => {
+            let closed = false;
+            const finish = (done, value) => {
+                if (closed) return;
+                closed = true;
+                signal?.removeEventListener("abort", abort);
+                if (--request.owners === 0) {
+                    pending.delete(key);
+                    if (signal?.aborted) request.controller.abort();
+                }
+                done(value);
+            };
+            const abort = () => finish(reject, signal.reason);
+            request.promise.then(bytes => finish(resolve, bytes), error => finish(reject, error));
+            signal?.addEventListener("abort", abort, { once: true });
+            if (signal?.aborted) abort();
+        });
+    }
+
+    function archiveReader(file, generation) {
         let full;
-        const ready = new Map();
+        const ready = new Map(), pending = new Map();
+        const identity = { generation, path: file.path };
         async function get(at, length, signal) {
             if (signal?.aborted) throw signal.reason;
             if (!Number.isSafeInteger(at) || !Number.isSafeInteger(length) || at < 0 ||
                 length <= 0 || at + length > file.size) throw new Error("Invalid archive range");
+            if (identity.invalid) throw new Error("Archive changed, reload the catalog");
             const hit = ready.get(at);
             if (hit?.length === length) return hit;
             if (!full) {
-                const bytes = await read(`data/${file.path}`, file.size, { at, length, signal });
-                if (signal?.aborted) throw signal.reason;
-                if (bytes.length !== file.size) return bytes;
-                full = bytes;
-                ready.clear();
+                return sharedRead(pending, at + ":" + length, signal, async owner => {
+                    const bytes = await read("data/" + identity.path, file.size, { at, length, signal: owner, identity });
+                    if (bytes.length === file.size) {
+                        if (full || identity.invalid || owner.aborted) fullBytes -= bytes.length;
+                        else { full = bytes; ready.clear(); }
+                    }
+                    if (owner.aborted) throw owner.reason;
+                    if (identity.invalid) throw new Error("Archive changed, reload the catalog");
+                    return bytes.length === file.size ? full.subarray(at, at + length) : bytes;
+                });
             }
             return full.subarray(at, at + length);
         }
@@ -223,19 +343,19 @@
                 at > file.size - length || (size += length) > 32 * 1024 * 1024) throw new Error("Invalid startup range");
             end = at + length;
         }
-        total += size;
-        wire += size;
         const retain = async ([at, length]) => {
             const bytes = await get(at, length);
             if (!full) ready.set(at, bytes);
             progress(length);
         };
-        if (startup.length) {
-            await retain(startup[0]);
-            if (!full) await each(startup.slice(1), retain);
-            else progress(size - startup[0][1]);
-        }
-        return get;
+        return { path: file.path, generation, size: file.size, read: get, bytes: size, count: startup.length,
+            async preload() {
+                if (!startup.length) return;
+                await retain(startup[0]);
+                if (!full) await each(startup.slice(1), retain);
+                else progress(size - startup[0][1]);
+            }
+        };
     }
 
     async function readJSON(url) {
@@ -270,29 +390,47 @@
             data += entry.size;
         }
         const remote = list.files.filter(f => f.range === true);
-        if (remote.length > 1 || remote.some(f => !/^[a-f0-9]{64}\.aepak$/.test(f.path))) {
+        const generation = list.generation;
+        if (remote.length > 64 || (remote.length > 1 && !generation) ||
+            (generation !== undefined && (!remote.length || typeof generation !== "string" || !/^[a-f0-9]{64}$/.test(generation))) ||
+            remote.some(f => !/^[a-f0-9]{64}\.aepak$/.test(f.path) || !f.size || f.size > 2 ** 32)) {
             throw new Error("Invalid ranged game archive");
         }
         const initialFiles = list.files.filter(f => f.range !== true);
-        if (remote.length) data -= remote[0].size;
+        const archives = remote.map(f => archiveReader(f, generation));
+        let bytesPlanned = 0, requests = 0;
+        for (const a of archives) {
+            if ((bytesPlanned += a.bytes) > indexLimit || (requests += a.count) > 2048) throw new Error("Invalid startup plan across packages");
+            data += a.bytes - a.size;
+        }
+        async function preload() {
+            for (const a of archives) await a.preload();
+        }
         total = list.wasm + data;
         if (!Number.isSafeInteger(total) || total > 2 ** 32) throw new Error("Game download exceeds WASM memory");
         wire = (list.wasmGzip || list.wasm) + data;
-        const [bytes, manifest, audio, readArchive] = await Promise.all([
+        const [bytes, manifest, audio] = await Promise.all([
             read(`game.wasm?v=${build}`, list.wasm),
             read(`data/${list.manifest.path}?v=${build}`, list.manifest.size),
             typeof globalThis.AegoPrepareAudioWorker === "function"
                 ? globalThis.AegoPrepareAudioWorker(`audio-mixer.wasm?v=${build}`, `audio-worker.js?v=${build}`)
                 : null,
-            remote.length ? archiveReader(remote[0]) : undefined,
+            preload(),
             each(initialFiles, async (f) => { files[f.path] = await read(`data/${f.path}`, f.size); }),
         ]);
-        globalThis.aegoData = { manifest, files, archive: remote[0], readArchive };
+        globalThis.aegoData = generation
+            ? { manifest, files, generation, archives }
+            : { manifest, files, archive: remote[0], readArchive: archives[0]?.read };
         globalThis.aegoAudioWorkerConfig = audio;
         status.textContent = "Starting…";
         bar.style.width = "";
         bar.classList.add("indeterminate");
         const go = new Go();
+        const exit = go.exit;
+        go.exit = (code) => {
+            if (code && errorBox.hidden) fail(ru ? "Ошибка выполнения WebAssembly" : "WebAssembly execution failed");
+            exit?.call(go, code);
+        };
         const { instance } = await WebAssembly.instantiate(bytes, go.importObject);
         // addModule can settle after the entire WASM program exits.
         let alive = true;

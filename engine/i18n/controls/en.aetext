@@ -809,14 +809,62 @@ messages version=1 lang=en {
   msg "editor.command.assets.repair_meta.tip" {
     text="Write missing .meta files and remove orphans after confirmation"
   }
+  msg "editor.command.code.asset_references" {
+    text="Find Asset References at Cursor"
+  }
   msg "editor.command.code.back" {
     text="Back"
+  }
+  msg "editor.command.code.break_on_fault" {
+    text="Break on Script Error"
+  }
+  msg "editor.command.code.breakpoint" {
+    text="Toggle Breakpoint"
+  }
+  msg "editor.command.code.breakpoints" {
+    text="Show Breakpoints"
+  }
+  msg "editor.command.code.call_stack" {
+    text="Show Call Stack"
+  }
+  msg "editor.command.code.cancel_step" {
+    text="Cancel Script Step"
+  }
+  msg "editor.command.code.compare_play" {
+    text="Compare with Play Recording"
+  }
+  msg "editor.command.code.continue" {
+    text="Continue Script"
+  }
+  msg "editor.command.code.create_test" {
+    text="Create Test from Paused Play"
+  }
+  msg "editor.command.code.debug_recording" {
+    text="Debug Saved Input"
+  }
+  msg "editor.command.code.debug_scenario" {
+    text="Debug Scenario"
+  }
+  msg "editor.command.code.edit_breakpoint" {
+    text="Edit Breakpoint"
+  }
+  msg "editor.command.code.export_asset" {
+    text="Show Asset in Build Report"
+  }
+  msg "editor.command.code.export_recording" {
+    text="Save ZIP with Input"
+  }
+  msg "editor.command.code.file_dependencies" {
+    text="File Dependencies"
   }
   msg "editor.command.code.find_in_scripts" {
     text="Find in Scripts"
   }
   msg "editor.command.code.forward" {
     text="Forward"
+  }
+  msg "editor.command.code.guide" {
+    text="Developer Guide"
   }
   msg "editor.command.code.highlight_block" {
     text="Highlight Current Block"
@@ -830,20 +878,101 @@ messages version=1 lang=en {
   msg "editor.command.code.inline_errors" {
     text="Inline Error Messages"
   }
+  msg "editor.command.code.into" {
+    text="Step Into"
+  }
+  msg "editor.command.code.loaded_source" {
+    text="Show Running Source"
+  }
+  msg "editor.command.code.locals" {
+    text="Inspect Local Variables"
+  }
   msg "editor.command.code.minimap" {
     text="Minimap"
+  }
+  msg "editor.command.code.open_play" {
+    text="Open Play Recording"
+  }
+  msg "editor.command.code.out" {
+    text="Step Out"
+  }
+  msg "editor.command.code.over" {
+    text="Step Over"
+  }
+  msg "editor.command.code.pause_script" {
+    text="Pause Script"
+  }
+  msg "editor.command.code.pin_watch" {
+    text="Add Expression to Watch"
+  }
+  msg "editor.command.code.play_coverage" {
+    text="Inspect Play State"
+  }
+  msg "editor.command.code.play_position" {
+    text="Go to Play Frame or Tick"
   }
   msg "editor.command.code.problems" {
     text="Problems"
   }
+  msg "editor.command.code.profile_scenario" {
+    text="Profile Scenario"
+  }
   msg "editor.command.code.rainbow_brackets" {
     text="Rainbow Brackets"
+  }
+  msg "editor.command.code.record_calls" {
+    text="Record Script Calls"
+  }
+  msg "editor.command.code.render_scenario" {
+    text="Run Scenario with Rendering"
+  }
+  msg "editor.command.code.review_recording" {
+    text="Review Input Recording"
+  }
+  msg "editor.command.code.run_to_cursor" {
+    text="Run to Cursor"
+  }
+  msg "editor.command.code.save_play" {
+    text="Save Private Play Recording"
+  }
+  msg "editor.command.code.save_play.tip" {
+    text="Stores gameplay controls, progress and scene history in this project. Text input is refused."
+  }
+  msg "editor.command.code.scenario_plan" {
+    text="Inspect Scenario Steps"
+  }
+  msg "editor.command.code.show_owner" {
+    text="Show Script Owner in Hierarchy"
   }
   msg "editor.command.code.split_down" {
     text="Split Down"
   }
   msg "editor.command.code.split_right" {
     text="Split Right"
+  }
+  msg "editor.command.code.stop_filter" {
+    text="Choose Script Stop Filter"
+  }
+  msg "editor.command.code.stop_scenario" {
+    text="Stop Scenario"
+  }
+  msg "editor.command.code.switch_breakpoint" {
+    text="Enable or Disable Breakpoint"
+  }
+  msg "editor.command.code.test_file" {
+    text="Run Tests in File"
+  }
+  msg "editor.command.code.test_results" {
+    text="Show Test Results"
+  }
+  msg "editor.command.code.trace_ticks" {
+    text="Record Fixed Tick Hashes"
+  }
+  msg "editor.command.code.trace_ticks.tip" {
+    text="Before Play, enable per-tick comparison for all hashed services. Uses up to 16 MiB of history."
+  }
+  msg "editor.command.code.watch_selection" {
+    text="Watch Expression"
   }
   msg "editor.command.code.zen" {
     text="Zen Mode"
@@ -1625,9 +1754,6 @@ messages version=1 lang=en {
   msg "editor.gameui.export" {
     text="Export copy"
   }
-  msg "editor.gameui.export_dirty" {
-    text="Unsaved screens, translations or dialogues"
-  }
   msg "editor.gameui.extension" {
     text="Choose a path ending in .aeui."
   }
@@ -2237,9 +2363,6 @@ messages version=1 lang=en {
   msg "editor.gameview.click_to_send_input_to" {
     text="Click to send input to the game"
   }
-  msg "editor.gameview.scene_transition" {
-    text="{from} → {to} · frame {frame}"
-  }
   msg "editor.gameview.drag_to_rewind_the_game" {
     text="Drag to rewind the game; Ctrl+Left and Ctrl+Right step one frame"
   }
@@ -2281,6 +2404,9 @@ messages version=1 lang=en {
   }
   msg "editor.gameview.recording_starts_with_the_first" {
     text="Recording starts with the first frame · press Play or Step"
+  }
+  msg "editor.gameview.scene_transition" {
+    text="{from} → {to} · frame {frame}"
   }
   msg "editor.gameview.title" {
     text="Game"
@@ -2847,6 +2973,9 @@ messages version=1 lang=en {
   msg "editor.inspector.engine_builtin" {
     text="Engine builtin {name}"
   }
+  msg "editor.inspector.find_references" {
+    text="Find References"
+  }
   msg "editor.inspector.find_usages" {
     text="Find Usages"
   }
@@ -3275,8 +3404,83 @@ messages version=1 lang=en {
   msg "editor.play.copied_fullname_to_the_edit" {
     text="Copied {fullname} to the edit scene"
   }
+  msg "editor.play.coverage_codecs" {
+    text="Registered snapshot codecs · capture still requires a completed frame"
+  }
+  msg "editor.play.coverage_hash" {
+    text="State hash"
+  }
+  msg "editor.play.coverage_none" {
+    text="No codec"
+  }
+  msg "editor.play.coverage_paused" {
+    text="To save a recording, pause at the end of the history."
+  }
+  msg "editor.play.coverage_previous" {
+    text="Last replayable frame. The script is still in a call. Continue to the end of the frame, then pause to inspect its state or save a recording."
+  }
+  msg "editor.play.coverage_start" {
+    text="Replay from scene entry at frame {first} · {count} frames to this position"
+  }
+  msg "editor.play.coverage_trace" {
+    text="The recording includes fixed tick hashes."
+  }
+  msg "editor.play.diff_controls" {
+    text="Gameplay controls"
+  }
+  msg "editor.play.diff_equal" {
+    text="Final state hashes match."
+  }
+  msg "editor.play.diff_external" {
+    text="External results"
+  }
+  msg "editor.play.diff_help" {
+    text="Choose a recording to compare with paused Play"
+  }
+  msg "editor.play.diff_jump" {
+    text="Go to frame {n}"
+  }
+  msg "editor.play.diff_length" {
+    text="End of recording"
+  }
+  msg "editor.play.diff_limits" {
+    text="Only final state was compared. An earlier difference may have disappeared."
+  }
+  msg "editor.play.diff_old" {
+    text="Previous run"
+  }
+  msg "editor.play.diff_progress" {
+    text="Progress at scene entry"
+  }
+  msg "editor.play.diff_same" {
+    text="Recorded inputs, scene entries and timing match."
+  }
+  msg "editor.play.diff_scene" {
+    text="Scene entry"
+  }
+  msg "editor.play.diff_schedule" {
+    text="Clock or step schedule"
+  }
+  msg "editor.play.diff_seed" {
+    text="Scene seed"
+  }
+  msg "editor.play.diff_tick" {
+    text="First different fixed tick"
+  }
+  msg "editor.play.diff_title" {
+    text="Play comparison"
+  }
+  msg "editor.play.diff_uncovered" {
+    text="No state hash"
+  }
+  msg "editor.play.diff_unequal" {
+    text="Final state hashes differ."
+  }
   msg "editor.play.k_releases_input" {
     text="{k} releases input"
+  }
+  msg "editor.play.no_boundary" {
+    text="No frame ends here. Try another position."
   }
   msg "editor.play.paused_on_tick_formatuint_breakwhy" {
     text="Paused on tick {formatuint}: {breakwhy}"
@@ -3287,8 +3491,56 @@ messages version=1 lang=en {
   msg "editor.play.play_mode_stopped" {
     text="Play mode stopped"
   }
+  msg "editor.play.position_changed" {
+    text="Play history changed. Select a position again."
+  }
+  msg "editor.play.position_help" {
+    text="Scene visits · 42 for frame · t42 for tick"
+  }
+  msg "editor.play.reconstructed" {
+    text="Play restored from scene entry at frame {first} through frame {last}"
+  }
+  msg "editor.play.reconstructing" {
+    text="Replaying frame {at} of {total} · Stop to cancel"
+  }
   msg "editor.play.rewound_to_tick_formatuint" {
     text="Rewound to tick {formatuint}"
+  }
+  msg "editor.play.state_title" {
+    text="Play state"
+  }
+  msg "editor.play.tape_empty" {
+    text="No recordings. Pause Play and save one in Code."
+  }
+  msg "editor.play.tape_restore" {
+    text="Replay from scene entry and pause on the last frame"
+  }
+  msg "editor.play.tape_saved" {
+    text="Saved private recording to {path}"
+  }
+  msg "editor.play.test_expect" {
+    text="Check the test name, Node.Script.field and expected value."
+  }
+  msg "editor.play.test_range" {
+    text="Pause Play and select a valid tick range from one saved scene."
+  }
+  msg "editor.play.test_scene" {
+    text="The source scene changed. Restart Play from the saved scene."
+  }
+  msg "editor.play.test_timing" {
+    text="This range needs external results or clock changes. Choose an earlier end tick."
+  }
+  msg "editor.play.trace_count" {
+    text="Matching fixed ticks before the end or a journal change: {n}"
+  }
+  msg "editor.play.trace_full" {
+    text="Fixed tick history is full. Shorten the run or turn off tick recording."
+  }
+  msg "editor.play.trace_owners" {
+    text="State owners changed. Start a new recording to compare fixed ticks."
+  }
+  msg "editor.play.trace_visit" {
+    text="Visit"
   }
   msg "editor.prefabs.cannot_refresh_the_prefab_instances" {
     text="cannot refresh the prefab instances in {path}: {error}"
@@ -3332,11 +3584,23 @@ messages version=1 lang=en {
   msg "editor.scripteditor.aa" {
     text="Aa"
   }
+  msg "editor.scripteditor.add_breakpoint" {
+    text="Add breakpoint"
+  }
   msg "editor.scripteditor.all" {
     text="All"
   }
   msg "editor.scripteditor.analyzing" {
     text="The code is still being analyzed, try again in a moment"
+  }
+  msg "editor.scripteditor.asset_jump" {
+    text="F12 reveals the asset. Shift+F12 shows its references."
+  }
+  msg "editor.scripteditor.asset_missing" {
+    text="Missing asset"
+  }
+  msg "editor.scripteditor.asset_repair" {
+    text="Shift+F12 shows where this ID is used."
   }
   msg "editor.scripteditor.attached_to_n_nodes" {
     text="attached to {n} nodes"
@@ -3344,11 +3608,53 @@ messages version=1 lang=en {
   msg "editor.scripteditor.autosave_failed_error" {
     text="autosave failed: {error}"
   }
+  msg "editor.scripteditor.breakpoint_active" {
+    text="Breakpoint"
+  }
+  msg "editor.scripteditor.breakpoint_disabled" {
+    text="Breakpoint disabled"
+  }
+  msg "editor.scripteditor.breakpoint_draft" {
+    text="Waiting for this version of the script"
+  }
+  msg "editor.scripteditor.breakpoint_enabled" {
+    text="Breakpoint enabled"
+  }
+  msg "editor.scripteditor.breakpoint_moved" {
+    text="Breakpoint moved with the statement"
+  }
+  msg "editor.scripteditor.breakpoint_pending" {
+    text="Waiting for scripts"
+  }
+  msg "editor.scripteditor.breakpoint_unbound" {
+    text="No executable statement on this line"
+  }
+  msg "editor.scripteditor.breakpoint_uncertain" {
+    text="No unique match in the loaded source"
+  }
+  msg "editor.scripteditor.breakpoints" {
+    text="Breakpoints"
+  }
   msg "editor.scripteditor.build_tip" {
     text="The scripts do not build; click to see the errors in Problems. Hot reload keeps the latest build that worked"
   }
+  msg "editor.scripteditor.busy_calls" {
+    text="Resume the script before changing the recording"
+  }
   msg "editor.scripteditor.cancel" {
     text="Cancel"
+  }
+  msg "editor.scripteditor.cancel_step" {
+    text="Cancel step"
+  }
+  msg "editor.scripteditor.case_seed" {
+    text="Test seed {seed}"
+  }
+  msg "editor.scripteditor.condition" {
+    text="Condition"
+  }
+  msg "editor.scripteditor.cursor_unavailable" {
+    text="Choose an executable line in the running version of this file."
   }
   msg "editor.scripteditor.defined_in_native" {
     text="Defined in native code, use F12 to see its documentation"
@@ -3363,14 +3669,56 @@ messages version=1 lang=en {
     one="{n} error"
     other="{n} errors"
   }
+  msg "editor.scripteditor.every_hit" {
+    text="Every N hits"
+  }
+  msg "editor.scripteditor.filter_changed" {
+    text="Scripts changed. Reopen the filter list."
+  }
+  msg "editor.scripteditor.filter_event" {
+    text="Event"
+  }
+  msg "editor.scripteditor.filter_fault" {
+    text="Error code"
+  }
+  msg "editor.scripteditor.filter_function" {
+    text="Function"
+  }
+  msg "editor.scripteditor.filter_off" {
+    text="Clear stop filter"
+  }
+  msg "editor.scripteditor.filter_owner" {
+    text="Only selected node {id}"
+  }
+  msg "editor.scripteditor.filter_select_owner" {
+    text="Select one node before opening the filter list."
+  }
+  msg "editor.scripteditor.filter_signal" {
+    text="Signal"
+  }
   msg "editor.scripteditor.find" {
     text="Find"
+  }
+  msg "editor.scripteditor.finish_calls" {
+    text="Stop recording and show line timings"
   }
   msg "editor.scripteditor.fix_line" {
     text="Fix: {fix}"
   }
+  msg "editor.scripteditor.frame_limit" {
+    text="The scenario reached its frame limit before this step"
+  }
   msg "editor.scripteditor.go_note" {
     text="Go source · read-only"
+  }
+  msg "editor.scripteditor.input_private" {
+    text="Private recording. Commands may contain typed text. Saving includes all recorded inputs and the test location. No files are sent."
+  }
+  msg "editor.scripteditor.inspect_asset" {
+    text="Find references to {asset} (Shift+Enter)"
+  }
+  msg "editor.scripteditor.jump_pending" {
+    text="Finding the target… Esc to cancel"
   }
   msg "editor.scripteditor.keep_mine" {
     text="Keep mine"
@@ -3381,11 +3729,65 @@ messages version=1 lang=en {
   msg "editor.scripteditor.library_stub_hint" {
     text="Library stub, Ctrl+Alt+B opens the Go implementation when it lives in native/"
   }
+  msg "editor.scripteditor.local_details" {
+    text="Local diagnostic"
+  }
+  msg "editor.scripteditor.locals" {
+    text="Locals"
+  }
+  msg "editor.scripteditor.log_template" {
+    text="Log {expr}"
+  }
+  msg "editor.scripteditor.logpoint" {
+    text="Logpoint"
+  }
   msg "editor.scripteditor.match_case" {
     text="Match case"
   }
+  msg "editor.scripteditor.movie_after" {
+    text="After a mark"
+  }
+  msg "editor.scripteditor.movie_count" {
+    text="Frames"
+  }
+  msg "editor.scripteditor.movie_failure" {
+    text="Last frames on failure"
+  }
+  msg "editor.scripteditor.movie_first" {
+    text="First frame"
+  }
+  msg "editor.scripteditor.movie_invalid" {
+    text="Check the scenario. Recording needs 60 Hz and a valid frame limit."
+  }
+  msg "editor.scripteditor.movie_last" {
+    text="Last frame"
+  }
+  msg "editor.scripteditor.movie_mixer" {
+    text="Include game audio"
+  }
+  msg "editor.scripteditor.movie_range" {
+    text="Frame range"
+  }
+  msg "editor.scripteditor.movie_result" {
+    text="{frames} frames · {samples} samples · {dropped} dropped"
+  }
+  msg "editor.scripteditor.movie_run" {
+    text="Run and record"
+  }
+  msg "editor.scripteditor.no_asset" {
+    text="Select an asset ID or an AssetRef declaration. For different values, select one owner in the scene."
+  }
+  msg "editor.scripteditor.no_breakpoints" {
+    text="No matching breakpoints"
+  }
   msg "editor.scripteditor.no_call_at_cursor" {
     text="No call at the cursor"
+  }
+  msg "editor.scripteditor.no_cases" {
+    text="No matching tests"
+  }
+  msg "editor.scripteditor.no_changes" {
+    text="No pending changes to project.aego"
   }
   msg "editor.scripteditor.no_definition" {
     text="No definition found"
@@ -3411,11 +3813,50 @@ messages version=1 lang=en {
   msg "editor.scripteditor.no_usages" {
     text="No usages found"
   }
+  msg "editor.scripteditor.open_running" {
+    text="Open running source in Code"
+  }
   msg "editor.scripteditor.path_has_unsaved_changes" {
     text="{path} has unsaved changes."
   }
+  msg "editor.scripteditor.plan_frame" {
+    text="frame"
+  }
+  msg "editor.scripteditor.plan_last" {
+    text="Last event {event}"
+  }
+  msg "editor.scripteditor.plan_stale" {
+    text="The file changed. Inspect the steps again."
+  }
+  msg "editor.scripteditor.plan_tick" {
+    text="tick"
+  }
+  msg "editor.scripteditor.plan_wait" {
+    text="up to {n} frames"
+  }
+  msg "editor.scripteditor.point_occupied" {
+    text="Cannot move the breakpoint. Check the destination line."
+  }
+  msg "editor.scripteditor.prefab_candidates" {
+    text="F12 lists the prefabs the game can choose from this folder."
+  }
   msg "editor.scripteditor.read_only_go" {
     text="This is read-only Go source"
+  }
+  msg "editor.scripteditor.record_scenario" {
+    text="Record a scenario clip"
+  }
+  msg "editor.scripteditor.recordings_at" {
+    text="Step {step} · Tick {tick}"
+  }
+  msg "editor.scripteditor.recordings_empty" {
+    text="No matching recordings. Check the scenario, input archive and engine version."
+  }
+  msg "editor.scripteditor.recordings_loading" {
+    text="Finding matching recordings…"
+  }
+  msg "editor.scripteditor.recordings_start" {
+    text="Replay from the start using the current scripts"
   }
   msg "editor.scripteditor.regular_expression" {
     text="Regular expression"
@@ -3442,11 +3883,29 @@ messages version=1 lang=en {
   msg "editor.scripteditor.restored_unsaved_changes_of_path" {
     text="Restored unsaved changes of {path}"
   }
+  msg "editor.scripteditor.run_case" {
+    text="Run only this test with the same seed"
+  }
+  msg "editor.scripteditor.run_file" {
+    text="Run this file with unsaved scripts"
+  }
+  msg "editor.scripteditor.run_named" {
+    text="Run {name} with unsaved scripts"
+  }
+  msg "editor.scripteditor.running" {
+    text="Running source"
+  }
   msg "editor.scripteditor.save" {
     text="Save"
   }
+  msg "editor.scripteditor.saved_locals" {
+    text="Saved at yield"
+  }
   msg "editor.scripteditor.saved_path" {
     text="Saved {path}"
+  }
+  msg "editor.scripteditor.scenario_seed" {
+    text="Scenario seed {seed}"
   }
   msg "editor.scripteditor.scripts_build_formatuint_ok" {
     text="Scripts: build {formatuint} · ok"
@@ -3457,14 +3916,113 @@ messages version=1 lang=en {
   msg "editor.scripteditor.searching" {
     text="Searching…"
   }
+  msg "editor.scripteditor.self_cost" {
+    text="Self time for calls starting here, including {host} ms in Go. Open Profiler"
+  }
+  msg "editor.scripteditor.setting_open" {
+    text="F12 opens Project Settings. F1 opens the setting reference."
+  }
+  msg "editor.scripteditor.setting_renamed" {
+    text="This key was renamed. Press Ctrl+Space to insert {key}."
+  }
+  msg "editor.scripteditor.setting_value" {
+    text="{name} · {value} ({layer})"
+  }
+  msg "editor.scripteditor.show_reference" {
+    text="Show {name} in Hierarchy (Shift+Enter)"
+  }
+  msg "editor.scripteditor.source_changed" {
+    text="Running older source"
+  }
+  msg "editor.scripteditor.start_calls" {
+    text="Record script calls"
+  }
+  msg "editor.scripteditor.step_clock" {
+    text="Frame {frame} · Tick {tick}"
+  }
+  msg "editor.scripteditor.step_values" {
+    text="Expected {expected}, got {actual}"
+  }
+  msg "editor.scripteditor.stop_condition" {
+    text="Condition error"
+  }
+  msg "editor.scripteditor.stop_cursor" {
+    text="Reached cursor"
+  }
+  msg "editor.scripteditor.stop_fault" {
+    text="Script error"
+  }
+  msg "editor.scripteditor.stop_pause" {
+    text="Paused"
+  }
+  msg "editor.scripteditor.stop_step" {
+    text="Step complete"
+  }
+  msg "editor.scripteditor.stop_tick" {
+    text="Tick {n} · Frame {frame}"
+  }
   msg "editor.scripteditor.stub_note" {
     text="Library stub generated from the engine bindings · read-only"
+  }
+  msg "editor.scripteditor.test_again" {
+    text="Run the file again to refresh locations."
+  }
+  msg "editor.scripteditor.test_failed" {
+    text="Failed"
+  }
+  msg "editor.scripteditor.test_field" {
+    text="Script field (Node.Script.field)"
+  }
+  msg "editor.scripteditor.test_first" {
+    text="First tick"
+  }
+  msg "editor.scripteditor.test_last" {
+    text="Check at tick"
+  }
+  msg "editor.scripteditor.test_name" {
+    text="Test name"
+  }
+  msg "editor.scripteditor.test_repeat" {
+    text="Run again with the same settings"
+  }
+  msg "editor.scripteditor.test_results" {
+    text="View results and rerun a test"
+  }
+  msg "editor.scripteditor.test_save" {
+    text="Save test and input"
+  }
+  msg "editor.scripteditor.test_stack" {
+    text="Show call stack"
+  }
+  msg "editor.scripteditor.test_stale" {
+    text="Play moved. Select the range again."
+  }
+  msg "editor.scripteditor.test_stopped" {
+    text="Stopped"
+  }
+  msg "editor.scripteditor.test_value" {
+    text="Expected value"
+  }
+  msg "editor.scripteditor.test_warmup" {
+    text="Earlier ticks replay to restore the scene."
+  }
+  msg "editor.scripteditor.testing" {
+    text="Running tests…"
+  }
+  msg "editor.scripteditor.tests_stale" {
+    text="Outdated"
   }
   msg "editor.scripteditor.the_file_changed_on_disk" {
     text="The file on disk differs from your draft"
   }
   msg "editor.scripteditor.title_matches_usage_s_in" {
     text="{title}: {matches} usage(s) in {files} file(s)"
+  }
+  msg "editor.scripteditor.tools" {
+    text="Developer tools"
+  }
+  msg "editor.scripteditor.truncated_file" {
+    text="{file} · first 128 KiB"
   }
   msg "editor.scripteditor.type_to_search_in_all" {
     text="Type to search in all scripts"
@@ -3478,9 +4036,15 @@ messages version=1 lang=en {
   msg "editor.scripteditor.usages_of" {
     text="Usages of {name}"
   }
+  msg "editor.scripteditor.wait_timeout" {
+    text="The condition was still false when the wait ended"
+  }
   msg "editor.scripteditor.warnings" {
     one="{n} warning"
     other="{n} warnings"
+  }
+  msg "editor.scripteditor.watch" {
+    text="Watch"
   }
   msg "editor.scripteditor.whole_word" {
     text="Whole word"

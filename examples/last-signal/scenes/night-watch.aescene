@@ -1,0 +1,6 @@
+scene version=1 {
+  node "16ea0000000000000000000000000010" name="Night watch" {
+    component "gameui.UIRoot" { document=asset("16ea0000000000000000000000000002") player=-1 visible=true order=3 scale=1 }
+    component "engine.Script" version=1 { script "signal.radio.NightWatch" enabled=true { Log=asset("16ea0000000000000000000000000003") } }
+  }
+}

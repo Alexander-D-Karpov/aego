@@ -1,5 +1,7 @@
 package document
 
+import "slices"
+
 // saveAllGuard watches owner-thread scenes, journals and guarded owners; unguarded state needs protection and writes remain.
 type saveAllGuard struct {
 	manager       *Manager
@@ -164,4 +166,32 @@ func (g *saveAllGuard) savedOwner(i int) bool {
 		}
 	}
 	return g.current(-1)
+}
+
+// GuardSaveAll binds a pending review to the open documents and their current revisions.
+func (m *Manager) GuardSaveAll() func() bool {
+	g := m.guardSaveAll()
+	return func() bool { return g != nil && g.currentScenes() }
+}
+
+// DirtyPaths enumerates the authoring inputs absent from the saved project.
+func (m *Manager) DirtyPaths() []string {
+	var paths []string
+	for _, d := range m.Docs() {
+		if !d.IsPlay() && d.Dirty() {
+			paths = append(paths, d.Path)
+		}
+	}
+	for _, d := range m.Scripts() {
+		if d.Dirty() {
+			paths = append(paths, d.Path)
+		}
+	}
+	for _, d := range m.AssetDocuments() {
+		if d.Binding.Dirty != nil && d.Binding.Dirty() {
+			paths = append(paths, d.Path)
+		}
+	}
+	slices.Sort(paths)
+	return slices.Compact(paths)
 }

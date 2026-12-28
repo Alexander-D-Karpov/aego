@@ -24,6 +24,7 @@ func New() *Importer {
 }
 
 func (*Importer) ID() string                  { return "preset" }
+func (*Importer) SourceDependencies() bool    { return true }
 func (*Importer) Version() int                { return 1 }
 func (*Importer) Extensions() []string        { return []string{Ext} }
 func (*Importer) Defaults() pipeline.Settings { return pipeline.Settings{} }

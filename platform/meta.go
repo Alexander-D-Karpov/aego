@@ -1,17 +1,22 @@
 package platform
 
+import "sync/atomic"
+
 type AppMetadata struct {
 	Name       string
 	Version    string
 	Identifier string
 }
 
-var appMeta AppMetadata
+var appMeta atomic.Pointer[AppMetadata]
 
 func SetAppMetadata(m AppMetadata) {
-	appMeta = m
+	appMeta.Store(&m)
 }
 
 func AppMeta() AppMetadata {
-	return appMeta
+	if v := appMeta.Load(); v != nil {
+		return *v
+	}
+	return AppMetadata{}
 }

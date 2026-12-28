@@ -56,6 +56,14 @@ type Stats struct {
 	DroppedFixed uint64
 }
 
+type scriptDriver interface {
+	DebugActive() bool
+	ScriptStopped() bool
+	DriveScripts(*clock.Time, func())
+	CancelDebug()
+	ScriptWait() time.Duration
+}
+
 type Controller struct {
 	beforeStop  func()
 	beforeStart func()
@@ -85,6 +93,7 @@ type Controller struct {
 	limit       int
 	cursor      int
 	beyond      bool
+	advancing   bool
 	replaying   bool
 	stepReq     uint8
 	seed        uint64
@@ -113,6 +122,12 @@ type Controller struct {
 	keyTime     time.Duration
 	held        bool
 	hasher      *rewind.Hasher
+	sections    []engine.StateSection
+
+	playRevision    uint64
+	traceTicks      bool
+	restoreProgress func()
+	opening         *tapeLoad
 }
 
 func New(ctx *context.Editor) *Controller {
@@ -145,7 +160,7 @@ func (c *Controller) State() State {
 
 func (c *Controller) Stats() Stats {
 	s := c.stats
-	if c.world != nil {
+	if c.world != nil && !c.ScriptStopped() {
 		s.Simulation = c.world.Time.Profile()
 		s.Scale = s.Simulation.RequestedScale
 		s.DroppedFixed = s.Simulation.DroppedSteps
@@ -194,7 +209,18 @@ func (c *Controller) SimTime() float64 {
 func (c *Controller) TimeScale() float64 {
 	return c.scale
 }
+func (c *Controller) CanControlTime() bool {
+	return c.opening == nil && !c.ScriptStopped()
+}
+
+func (c *Controller) CanStep() bool {
+	return c.state == Paused && c.CanControlTime()
+}
+
 func (c *Controller) SetTimeScale(s float64) {
+	if !c.CanControlTime() {
+		return
+	}
 	c.scale = min(max(s, 0), clock.MaxScale)
 	if c.world != nil {
 		c.world.Time.SetScale(c.scale)
@@ -274,6 +300,10 @@ func (c *Controller) History() *history.History {
 }
 
 func (c *Controller) Start(d *document.SceneDocument) error {
+	return c.startDocument(d, arrival{})
+}
+
+func (c *Controller) startDocument(d *document.SceneDocument, arrive arrival) error {
 	if c.beforeStart != nil {
 		c.beforeStart()
 	}
@@ -294,21 +324,35 @@ func (c *Controller) Start(d *document.SceneDocument) error {
 	}
 	data := sceneio.Save(real.Scene())
 	c.seed = uint64(time.Now().UnixNano()) | 1
-	if err := c.start(data, real.Path); err != nil {
+	if err := c.start(data, real.Path, false, arrive); err != nil {
 		return err
 	}
-	c.hist = newHistory(data, real.Path, c.limit)
-	c.sceneIndex = 0
-	c.hist.scenes = []sceneStart{{data: data, name: real.Path, seed: c.seed, doc: real.ID}}
+	if RecordingEnabled {
+		c.playRevision++
+		c.hist = newHistory(data, real.Path, c.limit)
+		if c.traceTicks {
+			c.hist.fixed = &tickTrace{}
+		}
+		arrive.captureProgress(c.world)
+		c.hist.bytes += len(arrive.progress)
+		c.hist.sceneBytes += len(arrive.progress)
+		if !arrive.present() && !real.Dirty() && !real.IsPrefab() && c.ctx.Project != nil && real.Path != "" {
+			c.observeActions()
+		}
+		c.sceneIndex = 0
+		c.hist.scenes = []sceneStart{{data: data, name: real.Path, seed: c.seed, doc: real.ID, arrive: arrive}}
+	}
 	c.cursor, c.beyond, c.stepReq, c.rebase = 0, false, stepNone, false
 	c.assetRev = c.ctx.AssetRev
 	c.doc = real.ID
 	c.proxy = real.PlayCopy(c.scene)
 	c.ctx.Docs.SetPlay(c.proxy, c.world)
-	c.watchEdits()
-	c.bindKeys()
-	if c.keysOn() {
-		c.capture(0)
+	if RecordingEnabled {
+		c.watchEdits()
+		c.bindKeys()
+		if c.keysOn() {
+			c.capture(0)
+		}
 	}
 	c.notify()
 	c.ctx.Notify(context.LevelInfo, i18n.Note("editor.play.play_mode_started", "Play mode started"))
@@ -325,14 +369,24 @@ func (c *Controller) SceneID() ids.AssetID {
 }
 
 func (c *Controller) LoadScene(id ids.AssetID) error {
-	return c.loadScene(id, nil)
+	return c.loadScene(id, arrival{})
 }
 
 func (c *Controller) LoadPortal(id ids.AssetID, arrive func(*engine.World)) error {
-	return c.loadScene(id, arrive)
+	return c.loadScene(id, arrival{legacy: arrive})
 }
 
-func (c *Controller) loadScene(id ids.AssetID, arrive func(*engine.World)) error {
+func (c *Controller) LoadArrival(a persistence.PortalArrival, leases func(*engine.World)) error {
+	if a.Target.IsZero() || len(a.Seats) > 4096 {
+		return errs.New(errs.EditorCommand, "invalid portal arrival")
+	}
+	return c.loadScene(a.Target, arrival{record: a, leases: leases})
+}
+
+func (c *Controller) loadScene(id ids.AssetID, arrive arrival) error {
+	if c.ScriptStopped() || c.opening != nil {
+		return errs.New(errs.EditorCommand, "resume or stop the script before loading another scene")
+	}
 	ctx := c.ctx
 	d := ctx.Docs.Get(c.doc)
 	// a scene that is not an asset, such as a docs Try it scene, saves with a zero id and reloads itself
@@ -349,16 +403,16 @@ func (c *Controller) loadScene(id ids.AssetID, arrive func(*engine.World)) error
 			return err
 		}
 	}
-	if arrive != nil && c.hist != nil && !c.beyond && c.hist.end < 0 {
+	if RecordingEnabled && arrive.present() && c.hist != nil && !c.beyond && c.hist.end < 0 {
 		return c.crossPortal(d, arrive)
 	}
 	held := c.held
 	captured, origin, size := c.captured, c.origin, c.size
-	if err := c.Start(d); err != nil {
+	if err := c.startDocument(d, arrive); err != nil {
 		return err
 	}
-	if arrive != nil {
-		arrive(c.world)
+	if arrive.legacy != nil {
+		arrive.legacy(c.world)
 	}
 	c.SetCapture(captured, origin, size)
 	if held {
@@ -384,7 +438,7 @@ func (c *Controller) StartProject() error {
 	return c.Start(d)
 }
 
-func (c *Controller) start(data []byte, name string) error {
+func (c *Controller) start(data []byte, name string, replay bool, arrive arrival) error {
 	ctx := c.ctx
 	res := c.resolver()
 	s, report, err := sceneio.Load(data, name, ctx.Types, res, sceneio.LoadOptions{KeepIDs: true})
@@ -401,6 +455,7 @@ func (c *Controller) start(data []byte, name string) error {
 	c.world.Time.Configure(ctx.Engine.TimeConfig())
 	c.world.Time.SetScale(c.scale)
 	c.world.Recorder = recorder.New(4096)
+	c.setReplaying(replay)
 	c.world.Break = c.checkBreak
 	c.runner = frame.New()
 	c.runner.Bind(s, ctx.Renderer, res)
@@ -410,13 +465,66 @@ func (c *Controller) start(data []byte, name string) error {
 	c.unrec = frame.Record(s, c.world.Recorder)
 	c.world.Recorder.Add(recorder.SceneChange, ids.NodeID{}, ids.NodeID{}, name, "play")
 	c.input = input.State{}
-	if ctx.Scripts != nil {
-		detach, err := ctx.Scripts.Attach(c.world, s)
-		if err != nil {
-			c.world, c.runner, c.scene = nil, nil, nil
-			return errs.Wrap(err, errs.EditorDocument, "cannot start the scripts")
+	var undoProgress func()
+	apply := func(w *engine.World) error {
+		if err := arrive.apply(w); err != nil {
+			return err
 		}
-		c.detach = detach
+		if !RecordingEnabled || !replay {
+			return nil
+		}
+		owner, ok := engine.ServiceOf[persistence.SceneProgress](w, persistence.ServiceID)
+		if !ok {
+			if len(arrive.progress) != 0 {
+				return errs.New(errs.EditorCommand, "save module not available for recording")
+			}
+			return nil
+		}
+		if len(arrive.progress) == 0 {
+			if c.hist != nil && c.hist.expected != nil {
+				return errs.New(errs.EditorCommand, "missing progress at scene start")
+			}
+			return nil
+		}
+		restore, err := owner.PrepareSceneProgress(arrive.progress)
+		if err != nil {
+			return err
+		}
+		undoProgress = restore()
+		return nil
+	}
+	if host, ok := ctx.Scripts.(interface {
+		AttachPrepared(*engine.World, *scene.Scene, func(*engine.World) error) (func(), error)
+	}); ok && (replay || !arrive.record.Target.IsZero()) {
+		c.detach, err = host.AttachPrepared(c.world, s, apply)
+	} else {
+		if ctx.Scripts != nil {
+			c.detach, err = ctx.Scripts.Attach(c.world, s)
+		}
+		if err == nil {
+			err = apply(c.world)
+		}
+	}
+	if err != nil {
+		if c.detach != nil {
+			c.detach()
+			c.detach = nil
+		}
+		if c.unrec != nil {
+			c.unrec()
+			c.unrec = nil
+		}
+		if undoProgress != nil {
+			undoProgress()
+		}
+		c.world, c.runner, c.scene = nil, nil, nil
+		return errs.Wrap(err, errs.EditorDocument, "cannot start the scene")
+	}
+	if c.state == Stopped && undoProgress != nil {
+		c.restoreProgress = undoProgress
+	}
+	if RecordingEnabled {
+		c.observeFixedTrace()
 	}
 	c.state, c.held = Playing, false
 	return nil
@@ -438,6 +546,9 @@ func (c *Controller) teardown() {
 }
 
 func (c *Controller) Pause() {
+	if !c.CanControlTime() {
+		return
+	}
 	switch c.state {
 	case Playing:
 		c.state = Paused
@@ -452,14 +563,14 @@ func (c *Controller) Pause() {
 }
 
 func (c *Controller) Step() {
-	if c.state == Paused {
+	if c.CanStep() {
 		c.world.Time.StepFrame()
 		c.stepReq = stepFrame
 	}
 }
 
 func (c *Controller) StepFixed() {
-	if c.state == Paused {
+	if c.CanStep() {
 		c.world.Time.StepFixed()
 		c.stepReq = stepFixed
 	}
@@ -478,6 +589,14 @@ func (c *Controller) Stop() {
 	if c.state == Stopped {
 		return
 	}
+	if d, ok := c.ctx.Scripts.(scriptDriver); ok {
+		d.CancelDebug()
+	}
+	if c.opening != nil {
+		c.scale = c.opening.oldScale
+		c.opening = nil
+	}
+	c.advancing = false
 	if c.beforeStop != nil {
 		c.beforeStop()
 	}
@@ -487,6 +606,10 @@ func (c *Controller) Stop() {
 		real.View.Orbit = c.proxy.View.Orbit
 	}
 	c.teardown()
+	if c.restoreProgress != nil {
+		c.restoreProgress()
+		c.restoreProgress = nil
+	}
 	c.ctx.Docs.ClearPlay()
 	c.proxy = nil
 	c.state, c.held = Stopped, false
@@ -503,7 +626,7 @@ func (c *Controller) Stop() {
 }
 
 func (c *Controller) CanCopyToEdit(nodes []ids.NodeID, t schema.TypeID) bool {
-	if c.state == Stopped || c.scene == nil || len(nodes) == 0 {
+	if c.ScriptStopped() || c.state == Stopped || c.scene == nil || len(nodes) == 0 {
 		return false
 	}
 	real := c.ctx.Docs.Get(c.doc)
@@ -577,6 +700,9 @@ func (c *Controller) CopyToEdit(nodes []ids.NodeID, t schema.TypeID) error {
 }
 
 func (c *Controller) SetCapture(on bool, origin, size mathx.Vec2) {
+	if c.ScriptStopped() || c.opening != nil {
+		return
+	}
 	if c.state == Stopped {
 		on = false
 	}
@@ -642,6 +768,11 @@ func (c *Controller) guard(stage string) {
 	}
 }
 
+func (c *Controller) ScriptStopped() bool {
+	d, ok := c.ctx.Scripts.(scriptDriver)
+	return ok && d.ScriptStopped()
+}
+
 func (c *Controller) Tick(dt float64) {
 	if c.state == Stopped {
 		return
@@ -651,8 +782,27 @@ func (c *Controller) Tick(dt float64) {
 		return
 	}
 	defer c.guard("update")
+	if RecordingEnabled && c.opening != nil {
+		if err := c.pumpTape(); err != nil {
+			c.ctx.Notify(context.LevelError, err.Error())
+		}
+		return
+	}
+	if d, ok := c.ctx.Scripts.(scriptDriver); ok && d.DebugActive() {
+		d.DriveScripts(c.world.Time, func() { c.tick(dt, d) })
+		if d.ScriptStopped() {
+			c.captured = false
+		}
+		return
+	}
+	c.tick(dt, nil)
+}
+
+func (c *Controller) tick(dt float64, d scriptDriver) {
 	c.syncInput()
-	c.applyRebase()
+	if RecordingEnabled {
+		c.applyRebase()
+	}
 	h := c.hist
 	if c.stepReq == stepNone && (c.held || (h != nil && c.cursor < len(h.frames) && c.state == Paused)) {
 		if f, ok := engine.ServiceOf[persistence.Flusher](c.world, persistence.ServiceID); ok {
@@ -661,24 +811,48 @@ func (c *Controller) Tick(dt float64) {
 		return
 	}
 	w := c.world
-	recorded := h != nil && c.record(dt)
+	recorded := RecordingEnabled && h != nil && c.record(dt)
+	if !RecordingEnabled {
+		c.stepReq = stepNone
+	}
 	c.breaks, c.broke = 0, 0
+	if recorded {
+		w.BeginExternals(nil)
+	}
 	start := time.Now()
+	c.advancing = true
+	defer func() { c.advancing = false }()
 	plan := c.advance(dt)
+	if recorded {
+		events, err := w.EndExternals()
+		if c.hist == h && len(h.frames) > 0 {
+			h.appendExternals(events, err)
+			if h.usable() < c.cursor {
+				c.beyond = true
+				recorded = false
+			}
+		} else {
+			recorded = false
+		}
+	}
 	if c.state == Stopped {
 		return
 	}
+	elapsed := time.Since(start)
+	if d != nil {
+		elapsed = max(0, elapsed-d.ScriptWait())
+	}
 	if recorded {
-		c.noteCost(time.Since(start))
+		c.noteCost(elapsed)
 		f := &h.frames[len(h.frames)-1]
-		f.tick, f.brk = w.Time.Tick(), c.broke
+		f.tick, f.brk, f.loop = w.Time.Tick(), c.broke, c.loopPosition()
 		if c.keysOn() && w.Time.Tick() >= c.lastTick+c.every() {
 			c.capture(c.cursor)
 		}
 	}
 	c.stats.Update = 0
 	if plan.Update || plan.Steps > 0 {
-		c.stats.Update = time.Since(start).Seconds()
+		c.stats.Update = elapsed.Seconds()
 	}
 	t := w.Time
 	c.stats.Frame, c.stats.Updates, c.stats.Tick, c.stats.Alpha = t.Frame(), t.Updates(), t.Tick(), t.Alpha()
@@ -713,6 +887,9 @@ func (c *Controller) RenderPreview(t *rt.Target, preview frame.PostPreview) bool
 func (c *Controller) RenderCapture(t *rt.Target, preview frame.PostPreview, capture frame.CaptureOutput) (cameras bool) {
 	if c.state == Stopped || c.runner == nil || t == nil {
 		return false
+	}
+	if c.ScriptStopped() || c.opening != nil {
+		return c.stats.Views > 0
 	}
 	defer c.guard("render")
 	c.runner.SetPostPreview(preview)

@@ -390,9 +390,10 @@ const (
 	ModeSystem Mode = iota
 	ModeDark
 	ModeLight
+	ModeContrast
 )
 
-var modeNames = [...]string{"System", "Dark", "Light"}
+var modeNames = [...]string{"System", "Dark", "Light", "Contrast"}
 
 func (m Mode) String() string {
 	if int(m) < len(modeNames) {
@@ -412,6 +413,9 @@ func ParseMode(s string) Mode {
 
 // For is the theme of a mode, given whether the OS is dark.
 func For(m Mode, systemDark bool) Theme {
+	if m == ModeContrast {
+		return HighContrast()
+	}
 	if m == ModeLight || (m == ModeSystem && !systemDark) {
 		return Light()
 	}

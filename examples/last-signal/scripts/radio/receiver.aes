@@ -39,6 +39,7 @@ script Receiver {
     @persist var arrived bool
     var waiting int
     var restoringYard bool
+    var listening bool
     var projection string
     @persist var calling bool
     var balance int
@@ -533,7 +534,7 @@ script Receiver {
     }
 
     func OnUICommand(sender string, player int, action string, key string, value float, checked bool, commandID int, tick int) {
-        if commandID <= lastCommand { return }
+        if commandID <= lastCommand || save.GlobalBool("nightWatch",false) { return }
         lastCommand = commandID
         if coop && player != lead() && action != "relayA" && action != "relayB" { return }
         if action == "language" {
@@ -656,6 +657,15 @@ script Receiver {
     }
 
     func FixedUpdate(dt float) {
+        if save.GlobalBool("nightWatch",false) {
+            if !listening { ui.Close(ui.Open(node)) }
+            listening = true
+            return
+        }
+        if listening {
+            listening = false
+            display()
+        }
         if film != 0 {
             project()
             if SkipAt >= 0 && shot() == "play" && sequence.Position(film) >= SkipAt * 70560 {

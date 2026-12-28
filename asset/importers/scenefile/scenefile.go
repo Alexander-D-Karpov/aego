@@ -38,6 +38,7 @@ func (i *Importer) ID() string {
 	return i.id
 }
 
+func (*Importer) SourceDependencies() bool { return true }
 func (i *Importer) Version() int {
 	return 5
 }

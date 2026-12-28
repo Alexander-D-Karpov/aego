@@ -56,9 +56,17 @@ func TestStableAssetRenameReusesAndClosesExistingCodeView(t *testing.T) {
 			}
 			ed := &context.Editor{Docs: docs, Commands: command.New()}
 			h := NewHost(langsvc.New(ws, nil))
-			h.Attach(Deps{Docs: ed, Notices: ed, Commands: ed.Commands}, edws.New(root, nil))
+			inline := func(fn func()) { fn() }
+			h.Attach(Deps{Docs: ed, Notices: ed, Commands: ed.Commands, Submit: inline, OnMain: inline}, edws.New(root, nil))
 			defer h.offDocs()
 			p := h.show(source)
+			h.split(p, false)
+			h.Tick(0)
+			split := h.clones[PanelID(oldCode)+"#1"]
+			if split == nil || !h.dock.Tree.Maximize(split.ID()) {
+				t.Fatal("split view missing")
+			}
+			firstFocus, secondFocus := p.fid, split.fid
 			code := source.Code
 			code.ReplaceSnapshot([]byte("unsaved shared edit\n"), false)
 			h.back = []spot{{path: oldCode, off: 2}}
@@ -81,8 +89,24 @@ func TestStableAssetRenameReusesAndClosesExistingCodeView(t *testing.T) {
 			if h.back[0].path != newCode {
 				t.Fatal("navigation retained the old source path")
 			}
+			if h.dock.Has(PanelID(oldCode)) || h.dock.Has(PanelID(oldCode)+"#1") || !h.dock.Has(PanelID(newCode)) ||
+				h.clones[PanelID(newCode)+"#1"] != split || split.fid != secondFocus || p.fid != firstFocus || !h.owns(split) {
+				t.Fatal("Code or its split view still owns the old name")
+			}
+			if err := document.WriteAtomic(docs.Abs(oldCode), []byte("second document")); err != nil {
+				t.Fatal(err)
+			}
+			reused, err := docs.OpenScript(oldCode)
+			if err != nil {
+				t.Fatal(err)
+			}
+			q := h.show(reused)
+			if q == p || q.fid == p.fid || q.doc == p.doc || !h.owns(q) || !h.owns(p) {
+				t.Fatal("the old path did not get an independent Code view")
+			}
+			h.close(q)
 			h.close(p)
-			if h.dock.Has(p.ID()) || len(h.panels) != 0 {
+			if h.dock.Has(p.ID()) || len(h.panels) != 0 || len(h.clones) != 0 {
 				t.Fatal("renamed Code view could not close")
 			}
 			if err := docs.CloseAsset(d.Asset, true); err != nil || len(docs.Scripts()) != 0 {

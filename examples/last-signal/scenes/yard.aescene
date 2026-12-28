@@ -9,6 +9,7 @@ scene version=1 {
   node "15200000000000000000000000000003" name="Relay cart" {
     transform { position=[-2.5,0] scale=[1,1] }
     component "save.Persist" {}
+    component "tiles.SceneInstance" version=1 { scene=asset("16ea0000000000000000000000000001") instanceID="watch" loadMode=onDemand keepLoaded=false }
     component "engine.SpriteRenderer" { sprite=asset("ae900000000000000000000000000010") size=[1.28,1.79] tint=#163748ff }
     component "gameui.UIRoot" { document=asset("15200000000000000000000000000102") player=-1 visible=true order=0 scale=1 }
     component "engine.Script" version=1 { script "signal.radio.Cart" enabled=true {} }

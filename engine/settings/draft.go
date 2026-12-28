@@ -28,7 +28,10 @@ func (d *Draft) Revert() {
 	clear(d.input)
 	d.revision = d.store.revision
 	d.initial = slices.Grow(d.initial[:0], d.store.Len())
-	d.store.Each(func(k Key, _ *Desc) { d.initial = append(d.initial, clone(d.store.Value(k))) })
+	d.store.Each(func(k Key, _ *Desc) {
+		v, _ := d.store.at(k).value()
+		d.initial = append(d.initial, clone(v))
+	})
 }
 func (d *Draft) Dirty() bool { return len(d.edits)+len(d.invalid) > 0 }
 func (d *Draft) Stale() bool { return d.revision != d.store.revision }

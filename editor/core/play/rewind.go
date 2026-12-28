@@ -43,6 +43,9 @@ func (c *Controller) Timeline() Timeline {
 	if h == nil || c.state == Stopped {
 		return tl
 	}
+	if c.opening != nil {
+		tl.Blocked = i18n.Tr("editor.play.reconstructing", "Replaying frame {at} of {total} · Stop to cancel", i18n.Int("at", int64(c.cursor)), i18n.Int("total", int64(len(h.frames))))
+	}
 	tl.Scenes = h.marks
 	tl.Frames, tl.Cursor, tl.Usable, tl.Why, tl.Beyond = len(h.frames), c.cursor, h.usable(), h.why, c.beyond
 	if c.cursor > 0 {
@@ -68,6 +71,7 @@ func (c *Controller) watchEdits() {
 }
 
 func (c *Controller) record(dt float64) bool {
+	c.playRevision++
 	h := c.hist
 	if len(c.tkeys) > 0 {
 		c.dropTransient(-1)
@@ -94,7 +98,7 @@ func (c *Controller) Replayed() int {
 }
 
 func (c *Controller) CanSeekBack() bool {
-	return c.state != Stopped && c.hist != nil && c.blocked == "" && (c.cursor > c.floor || c.beyond)
+	return c.opening == nil && !c.advancing && !c.ScriptStopped() && c.state != Stopped && c.hist != nil && c.blocked == "" && (c.cursor > c.floor || c.beyond)
 }
 
 func (c *Controller) StepBack() error {
@@ -127,6 +131,12 @@ func (c *Controller) Scrub(n int) error {
 
 func (c *Controller) seek(n int, notice bool) error {
 	switch {
+	case c.opening != nil:
+		return errs.New(errs.EditorCommand, "wait for replay or stop Play")
+	case c.ScriptStopped():
+		return errs.New(errs.EditorCommand, "resume or stop the script before rewinding")
+	case c.advancing || c.replaying:
+		return errs.New(errs.EditorCommand, "wait for the current frame to finish before rewinding")
 	case c.hist == nil || c.state == Stopped:
 		return errs.New(errs.EditorCommand, "rewind works during Play")
 	case c.blocked != "":
@@ -140,9 +150,13 @@ func (c *Controller) seek(n int, notice bool) error {
 	if err := c.rewindTo(n); err != nil {
 		return err
 	}
-	c.replay(n)
+	err := c.replay(n)
 	c.pauseHere(notice)
-	return nil
+	if err != nil || !notice {
+		return err
+	}
+	c.setReplaying(false)
+	return c.FinishScrub()
 }
 
 func (c *Controller) rewindTo(n int) error {
@@ -171,12 +185,13 @@ func (c *Controller) replayCall() bool {
 }
 
 // replay runs the recorded frames up to to, keeping transient keys near the target for scrubbing (D346).
-func (c *Controller) replay(to int) {
+func (c *Controller) replay(to int) error {
 	h, w := c.hist, c.world
 	brk := w.Break
 	c.replaying = true
 	c.replayed = max(to-c.cursor, 0)
 	w.Break = c.replayFn
+	defer func() { c.replaying = false; w.Break = brk }()
 	for c.cursor < to {
 		f := &h.frames[c.cursor]
 		t := w.Time
@@ -196,14 +211,20 @@ func (c *Controller) replay(to int) {
 		}
 		c.input = h.inputs[f.input]
 		c.rcalls, c.rbrk = 0, f.brk
+		w.BeginExternals(h.externals[h.externalEnd(c.cursor):f.externalEnd])
 		c.advance(f.dt)
+		if _, err := w.EndExternals(); err != nil {
+			h.cutAt(c.cursor, err.Error())
+			c.dropKeys(c.cursor)
+			c.beyond = true
+			return errs.Wrap(err, errs.EditorCommand, "recorded external results no longer match this frame")
+		}
 		c.cursor++
 		if c.wantTransient(to) {
 			c.keepTransient(to)
 		}
 	}
-	c.replaying = false
-	w.Break = brk
+	return nil
 }
 
 func (c *Controller) pauseHere(notice bool) {

@@ -282,6 +282,37 @@ func (t *Tree) Largest() NodeID {
 	return best
 }
 
+// RenamePanel keeps a tab in its existing slot, including a floating or maximized view.
+func (t *Tree) RenamePanel(old, next string) bool {
+	if next == "" || t.Has(next) {
+		return false
+	}
+	if i := t.floatIndex(old); i >= 0 {
+		t.floats[i].Panel = next
+	} else if id := t.FindPanel(old); id != 0 {
+		n := t.nodes[id]
+		for i, p := range n.Tabs {
+			if p == old {
+				n.Tabs[i] = next
+				break
+			}
+		}
+	} else {
+		return false
+	}
+	if t.max == old {
+		t.max = next
+	}
+	if t.menu.panel == old {
+		t.menu = menuState{}
+	}
+	if t.drag.panel == old {
+		t.drag = dragState{}
+	}
+	t.changed = true
+	return true
+}
+
 func (t *Tree) Has(panel string) bool {
 	return t.FindPanel(panel) != 0 || t.floatIndex(panel) >= 0
 }

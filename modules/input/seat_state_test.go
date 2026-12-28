@@ -2,6 +2,7 @@ package input
 
 import (
 	"bytes"
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -43,6 +44,18 @@ func TestSeatCaptureAndHandoff(t *testing.T) {
 	fresh, _, _ := makeLobby(t, "pads", 2)
 	dest := engine.NewWorld("other scene")
 	dest.SetService(ServiceID, fresh)
+	payload := s.PortalSeats()
+	var state seatState
+	if json.Unmarshal([]byte(payload), &state) != nil || !state.Seats[0].Actor.IsZero() || strings.Contains(payload, "trust nothing") {
+		t.Fatal("portal leaked local identity", payload)
+	}
+	remote, _, _ := makeLobby(t, "pads", 2)
+	if !remote.RestorePortalSeats(payload) || remote.Seat(0).Status != lp.Reserved || remote.SessionOwner() != -1 {
+		t.Fatal("unplugged pad", remote.Seat(0))
+	}
+	if remote.RestorePortalSeats("{}") || remote.RestorePortalSeats(strings.Repeat("x", 4097)) || remote.Seat(0).Status != lp.Reserved {
+		t.Fatal("invalid state mutated seat")
+	}
 	carry := s.KeepSeats()
 	s.LeaveP(0)
 	carry(fresh)

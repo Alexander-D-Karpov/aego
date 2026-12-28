@@ -54,6 +54,8 @@ func orNil(s *scene.Scene, h scene.NodeHandle) scene.NodeHandle {
 	return h
 }
 
+const PrefabLookup = "PrefabOr"
+
 func installScene(r *bind.Registry) {
 	m := r.Module(ModScene)
 	bind.Func1(m, "Find", func(c *bind.Ctx, path string) scene.NodeHandle {
@@ -64,6 +66,9 @@ func installScene(r *bind.Registry) {
 		return orNil(s, s.Find(s.Root(), path))
 	}, bind.Doc("Find returns the node at a path from the scene root, or nil."), bind.Params("path"),
 		bind.Example("spawn := scene.Find(\"Level/Spawn\")"))
+	bind.Func3(m, PrefabLookup, prefabOr, bind.Params("name", "folder", "fallback"),
+		bind.Doc("PrefabOr looks up name relative to a project folder and returns a required fallback prefab when the optional name is absent. Use literal folder and fallback paths. Declare the folder in the build preset when trimming prefabs."),
+		bind.Example("room := scene.PrefabOr(variant + \".aeprefab\", \"prefabs/rooms\", \"prefabs/start.aeprefab\")\nscene.Instantiate(room, nil)"))
 	bind.Func2(m, "Instantiate", func(c *bind.Ctx, ref asset.Ref[asset.Prefab], parent scene.NodeHandle) scene.NodeHandle {
 		s, ok := sceneOf(c)
 		if !ok {

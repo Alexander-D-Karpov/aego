@@ -25,6 +25,7 @@ type Options struct {
 }
 
 type unit struct {
+	sources  map[source.FileID]*bytecode.DebugSource
 	a        *checker.Analysis
 	pkg      *checker.Package
 	opt      Options

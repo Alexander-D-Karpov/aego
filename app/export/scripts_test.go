@@ -8,13 +8,16 @@ import (
 	"go.akarpov.ru/aego/app/assembly/builtin"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/loader"
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/problems"
 	scriptsystems "go.akarpov.ru/aego/modules/scripting/systems"
 	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/sceneio"
 	"go.akarpov.ru/aego/script/bind"
 	scriptruntime "go.akarpov.ru/aego/script/runtime"
+	"go.akarpov.ru/aego/vfs"
 )
 
 func TestExportPublishesCompiledProjectScriptsAndKeepsUnknownDiagnostics(t *testing.T) {
@@ -76,6 +79,25 @@ script Mover {
 	}
 
 	// Execute those same frozen bytes through the player's Link -> scene Load -> Instantiate order. Schema-only acceptance must not hide an inert script.
+	sc := runPreparedScripts(t, s.idx, s.files, p.MainScene, 2)
+	nodes := sc.PreOrder()
+	if len(nodes) != 3 || sc.Local(nodes[1]).Position.X != 7 || sc.Local(nodes[2]).Position.X != 9 {
+		t.Fatal("Ready did not apply compiled fields through known and Former script attachments")
+	}
+}
+
+func TestExportRejectsMalformedCompiledScriptSchema(t *testing.T) {
+	s, files, _ := preparedMaterialSnapshot(t, "", "")
+	files["invalid.aesb"] = []byte("invalid compiled script")
+	e := asset.Entry{ID: asset.BuiltinShaderUnlit, Kind: asset.ArtScript, Source: "scripts:fixture", Artifacts: []asset.Artifact{{Kind: asset.ArtScript, Name: "game", Path: "cache://invalid.aesb"}}}
+	s.idx.Put(e)
+	if ds := validate(&project.Project{}, s, false); !hasExportError(ds, CodeScripts, "cannot load the compiled script schemas") {
+		t.Fatalf("invalid compiled schema was accepted: %+v", ds)
+	}
+}
+
+func runPreparedScripts(t *testing.T, idx *asset.Index, files vfs.FS, start ids.AssetID, instances int) *scene.Scene {
+	t.Helper()
 	types, err := assembly.NewTypes()
 	if err != nil {
 		t.Fatal(err)
@@ -91,9 +113,10 @@ script Mover {
 		t.Fatal(err)
 	}
 	l := loader.New(nil, nil, nil)
-	if err := l.Mount(s.idx, s.files); err != nil {
+	if err := l.Mount(idx, files); err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(l.Close)
 	blobs, err := l.Scripts()
 	if err != nil {
 		t.Fatal(err)
@@ -103,16 +126,15 @@ script Mover {
 		t.Fatal(err)
 	}
 	rt := scriptruntime.New(scriptruntime.Options{Bindings: bindings, Schema: types.Schema()})
-	defer rt.Close()
+	t.Cleanup(rt.Close)
 	if err := rt.Link(mods); err != nil {
 		t.Fatal(err)
 	}
-	res := &resolver{s: s}
-	source, ok := res.blob(p.MainScene, asset.ArtScene)
+	source, ok := l.Scene(start)
 	if !ok {
 		t.Fatal("main scene artifact missing")
 	}
-	sc, _, err := sceneio.Load(source, "scenes/main.aescene", types, res, sceneio.LoadOptions{KeepIDs: true})
+	sc, _, err := sceneio.Load(source, "scenes/main.aescene", types, l, sceneio.LoadOptions{KeepIDs: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,21 +142,8 @@ script Mover {
 		t.Fatal(err)
 	}
 	rt.Update(&engine.Context{World: engine.NewWorld("export-test"), Dt: .1, Frame: 1})
-	if len(rt.Faults()) != 0 || rt.Stats().Instances != 2 {
+	if len(rt.Faults()) != 0 || rt.Stats().Instances != instances {
 		t.Fatalf("compiled scripts did not execute: stats=%+v faults=%+v", rt.Stats(), rt.Faults())
 	}
-	nodes := sc.PreOrder()
-	if len(nodes) != 3 || sc.Local(nodes[1]).Position.X != 7 || sc.Local(nodes[2]).Position.X != 9 {
-		t.Fatal("Ready did not apply compiled fields through known and Former script attachments")
-	}
-}
-
-func TestExportRejectsMalformedCompiledScriptSchema(t *testing.T) {
-	s, files, _ := preparedMaterialSnapshot(t, "", "")
-	files["invalid.aesb"] = []byte("invalid compiled script")
-	e := asset.Entry{ID: asset.BuiltinShaderUnlit, Kind: asset.ArtScript, Source: "scripts:fixture", Artifacts: []asset.Artifact{{Kind: asset.ArtScript, Name: "game", Path: "cache://invalid.aesb"}}}
-	s.idx.Put(e)
-	if ds := validate(&project.Project{}, s, false); !hasExportError(ds, CodeScripts, "cannot load the compiled script schemas") {
-		t.Fatalf("invalid compiled schema was accepted: %+v", ds)
-	}
+	return sc
 }

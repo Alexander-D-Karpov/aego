@@ -39,3 +39,9 @@ type OwnerMenu interface{ SetOwner(player int) }
 
 // Handoff transfers live controller leases only during an in-process scene change.
 type Handoff interface{ KeepSeats() func(Session) }
+
+// SeatTransfer carries logical seats across worlds without exporting device handles.
+type SeatTransfer interface {
+	PortalSeats() string
+	RestorePortalSeats(string) bool
+}

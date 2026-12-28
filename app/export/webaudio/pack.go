@@ -2,6 +2,7 @@
 package webaudio
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"os"
@@ -20,6 +21,10 @@ const (
 
 // Build compiles the reactor from the same engine tree as the game. A private temporary output avoids replacing an existing artifact on build failure.
 func Build(engine, out string, release bool) error {
+	return BuildContext(context.Background(), engine, out, release)
+}
+
+func BuildContext(ctx context.Context, engine, out string, release bool) error {
 	if engine == "" || out == "" {
 		return fmt.Errorf("web audio needs an engine and output directory")
 	}
@@ -50,7 +55,7 @@ func Build(engine, out string, release bool) error {
 		args = append(args, "-trimpath", "-ldflags", "-s -w")
 	}
 	args = append(args, "-o", name, "./cmd/aego-audio-worker")
-	cmd := exec.Command("go", args...)
+	cmd := exec.CommandContext(ctx, "go", args...)
 	cmd.Dir = engine
 	cmd.Env = append(os.Environ(), "GOOS=wasip1", "GOARCH=wasm", "CGO_ENABLED=0")
 	data, err := cmd.CombinedOutput()

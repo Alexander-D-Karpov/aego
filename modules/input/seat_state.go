@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 
 	lp "go.akarpov.ru/aego/contracts/localplay"
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/savegame/save"
@@ -145,4 +146,31 @@ func (sec seatSection) Load(w *engine.World, in *save.Reader) error {
 	}
 	s.restoreSeats(a)
 	return nil
+}
+
+func (s *Service) PortalSeats() string {
+	if s.lobby == nil {
+		return ""
+	}
+	state := s.logicalSeats()
+	for i := range state.Seats {
+		state.Seats[i].Actor = ids.NodeID{}
+	}
+	b, err := json.Marshal(state)
+	if err != nil {
+		return ""
+	}
+	return string(b)
+}
+
+func (s *Service) RestorePortalSeats(raw string) bool {
+	var a seatState
+	if len(raw) > 4096 || json.Unmarshal([]byte(raw), &a) != nil || !a.valid(s.players) || !s.StartLobby(a.Mode) {
+		return false
+	}
+	for p := range a.Count {
+		a.Seats[p].Actor = s.Seat(p).Actor
+	}
+	s.restoreSeats(a)
+	return true
 }

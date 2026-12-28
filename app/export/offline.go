@@ -1,0 +1,118 @@
+package export
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"html/template"
+	"io"
+	"os"
+	"path/filepath"
+
+	"go.akarpov.ru/aego/app/export/webaudio"
+	"go.akarpov.ru/aego/runtime/bundle"
+)
+
+const (
+	offlinePage      = "offline.html"
+	offlineWorker    = "offline.js"
+	offlineLimit     = 128 << 20
+	offlineFileLimit = 64 << 20
+)
+
+type offlineEntry struct {
+	URL    string `json:"url"`
+	Size   int64  `json:"size"`
+	SHA256 string `json:"sha256"`
+}
+
+var installTemplate = template.Must(template.ParseFS(webFS, "web/"+offlinePage))
+
+// The worker can only serve its own subdirectory. The ordinary player keeps streaming.
+func (j *job) packOffline(build string) error {
+	var entries []offlineEntry
+	var total int64
+	supported := true
+	add := func(name string, versioned bool) error {
+		if err := j.ctx().Err(); err != nil {
+			return err
+		}
+		f, err := os.Open(filepath.Join(j.out, filepath.FromSlash(name)))
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		st, err := f.Stat()
+		if err != nil {
+			return err
+		}
+		total += st.Size()
+		if total > offlineLimit || st.Size() > offlineFileLimit {
+			supported = false
+		}
+		if !supported {
+			return nil
+		}
+		h := sha256.New()
+		n, err := io.Copy(h, f)
+		if err != nil {
+			return err
+		}
+		if n != st.Size() {
+			return fmt.Errorf("offline file changed: %s", name)
+		}
+		if versioned {
+			name += "?v=" + build
+		}
+		entries = append(entries, offlineEntry{name, n, hex.EncodeToString(h.Sum(nil))})
+		return nil
+	}
+	for _, name := range []string{webIndex, webExec, webLoader, WebWasm, webaudio.Host, webaudio.Worker, webaudio.Reactor, "data/" + WebFiles, "data/" + bundle.ManifestFile} {
+		if err := add(name, name != webIndex); err != nil {
+			return err
+		}
+	}
+	if j.icon != nil {
+		if err := add(webIcon, false); err != nil {
+			return err
+		}
+	}
+	for _, f := range j.files {
+		if err := add("data/"+f.Path, false); err != nil {
+			return err
+		}
+	}
+	var revision string
+	if supported {
+		list, err := json.Marshal(entries)
+		if err != nil {
+			return err
+		}
+		code, err := webFS.ReadFile("web/" + offlineWorker)
+		if err != nil {
+			return err
+		}
+		body := append(append([]byte("const files = "), list...), ';', '\n')
+		body = append(body, code...)
+		revision = fmt.Sprintf("%x", sha256.Sum256(body))
+		dir := filepath.Join(j.out, "offline")
+		if err = os.MkdirAll(dir, 0755); err != nil {
+			return err
+		}
+		script := append([]byte("const revision = \""+revision+"\";\n"), body...)
+		if err = writeFile(filepath.Join(dir, offlineWorker), script, "offline worker"); err != nil {
+			return err
+		}
+	}
+	var page bytes.Buffer
+	err := installTemplate.Execute(&page, struct {
+		Title, Revision string
+		Bytes           int64
+	}{j.webTitle(), revision, total})
+	if err != nil {
+		return err
+	}
+	return writeFile(filepath.Join(j.out, offlinePage), page.Bytes(), offlinePage)
+}

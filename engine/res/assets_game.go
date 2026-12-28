@@ -4,5 +4,5 @@ package res
 
 import "embed"
 
-//go:embed shaders fonts/debug.* fonts/ui-[0-9]* icons/icons.json
+//go:embed shaders fonts/debug.* fonts/ui-[0-9]*
 var files embed.FS

@@ -3,16 +3,19 @@ package edit
 import (
 	"errors"
 	"os"
-
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
+	"time"
 
 	"go.akarpov.ru/aego/app/bootstrap"
 	"go.akarpov.ru/aego/app/export"
 	"go.akarpov.ru/aego/app/projects"
 	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/stats"
 	"go.akarpov.ru/aego/editor/core/services"
 	"go.akarpov.ru/aego/editor/core/sysopen"
 	"go.akarpov.ru/aego/engine/problems"
@@ -20,6 +23,7 @@ import (
 )
 
 type exporter struct {
+	metrics      *stats.Diagnostics
 	preview      webPreview
 	agentPreview webPreview
 	p            *project.Project
@@ -28,7 +32,7 @@ type exporter struct {
 	dirtySources func() []string
 }
 
-func newExporter(p *project.Project, pl *pipeline.Pipeline, dirtySources func() []string) services.Exporter {
+func newExporter(p *project.Project, pl *pipeline.Pipeline, metrics *stats.Diagnostics, dirtySources func() []string) services.Exporter {
 	if pl == nil {
 		return nil
 	}
@@ -36,7 +40,7 @@ func newExporter(p *project.Project, pl *pipeline.Pipeline, dirtySources func() 
 	if err != nil {
 		return nil
 	}
-	return &exporter{p: p, pl: pl, engine: root, dirtySources: dirtySources}
+	return &exporter{p: p, metrics: metrics, pl: pl, engine: root, dirtySources: dirtySources}
 }
 
 func (x *exporter) Targets() []string {
@@ -57,13 +61,11 @@ func (x *exporter) Out(target, profile string) string {
 
 func (x *exporter) Prepare() any {
 	snapshot := export.Take(x.pl)
+	snapshot.BindProject(x.p)
 	if x.dirtySources != nil {
-		for _, rel := range x.dirtySources() {
-			switch strings.ToLower(filepath.Ext(rel)) {
-			case ".aemat", ".aeshader", ".glsl", ".vert", ".frag", ".meta", ".aepreset", ".aeart", ".aeui":
-				snapshot.DirtySources = append(snapshot.DirtySources, rel)
-			}
-		}
+		snapshot.DirtySources = slices.Clone(x.dirtySources())
+		slices.Sort(snapshot.DirtySources)
+		snapshot.DirtySources = slices.Compact(snapshot.DirtySources)
 	}
 	return snapshot
 }
@@ -73,7 +75,7 @@ func (x *exporter) PrepareSaved(paths map[string]bool) any {
 	s := x.Prepare().(*export.Snapshot)
 	keep := s.DirtySources[:0]
 	for _, rel := range s.DirtySources {
-		if !paths[rel] || !strings.EqualFold(filepath.Ext(rel), ".aeui") {
+		if !paths[rel] {
 			keep = append(keep, rel)
 		}
 	}
@@ -90,18 +92,51 @@ func (x *exporter) Check(prep any, profile string) []problems.Diagnostic {
 	if err != nil {
 		return nil
 	}
-	return export.Check(x.p, snap, prof, bootstrap.NeedsNative(x.p))
+	p := snap.ProjectOr(x.p)
+	return export.CheckSnapshot(p, snap, prof, bootstrap.NeedsNative(p))
 }
 
 func (x *exporter) Export(prep any, req services.ExportRequest, progress func(float32, string)) (services.ExportReport, error) {
 	snap, _ := prep.(*export.Snapshot)
+	start := time.Now()
 	rep, err := export.Export(export.Options{
-		Project: x.p, Engine: x.engine, Target: req.Target, Profile: req.Profile, Out: req.Out,
+		TrimPrefabs: req.TrimPrefabs, PrefabFolders: req.PrefabFolders, CheckOnly: req.CheckOnly, PresetID: req.PresetID, Split: req.Split, Stored: req.Stored, MaxBytes: req.MaxBytes, StartMuted: req.StartMuted,
+		Context: req.Context, Project: snap.ProjectOr(x.p), Engine: x.engine, Target: req.Target, Profile: req.Profile, Out: req.Out,
 		Snapshot: snap, Progress: progress,
 	})
+	if !req.CheckOnly {
+		x.metrics.Duration(stats.Build, time.Since(start))
+		if err != nil {
+			x.metrics.Count(stats.BuildFailed)
+		}
+	}
 	var out services.ExportReport
 	if rep != nil {
-		out = services.ExportReport{Out: rep.Out, Lines: rep.Lines(), Issues: rep.Diagnostics, Blocked: rep.Blocked}
+		out = services.ExportReport{Out: rep.Out, Lines: rep.Lines(), Issues: rep.Diagnostics, Blocked: rep.Blocked, Published: rep.Published}
+		if rep.Layout != nil {
+			out.Assets = assetRows(rep.Layout)
+			out.Snapshot = rep
+			out.Compare = func(previous *services.ExportReport) ([]services.ExportAsset, error) {
+				before, _ := previous.Snapshot.(*export.Report)
+				diff, err := export.Compare(before, rep)
+				if err != nil {
+					return nil, err
+				}
+				var changes []services.ExportAsset
+				for _, c := range diff.Changes {
+					id, err := ids.ParseAssetID(c.ID)
+					if err != nil {
+						return nil, err
+					}
+					label := c.Path
+					if c.Previous != "" {
+						label = c.Previous + " → " + label
+					}
+					changes = append(changes, services.ExportAsset{ID: id, Path: label, Change: strings.Join(c.Changes, ", "), Delta: c.Delta})
+				}
+				return changes, nil
+			}
+		}
 	}
 	return out, err
 }

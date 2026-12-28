@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"errors"
+	"maps"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -20,12 +21,15 @@ import (
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/editor/core/history/commands"
 	"go.akarpov.ru/aego/editor/core/projectedit"
+	"go.akarpov.ru/aego/editor/core/refs"
 	"go.akarpov.ru/aego/editor/core/services"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/docs"
 	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/engine/settings"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/project/defaults"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/mutate"
 	"go.akarpov.ru/aego/script/bind"
@@ -39,6 +43,7 @@ const (
 var errBusy = errors.New("the editor did not answer in time")
 
 type Config struct {
+	References      *refs.Service
 	Console         func() []services.ConsoleMessage
 	ConfirmPlay     bool
 	PlaytestTrust   *agentui.PlaytestTrust
@@ -48,6 +53,7 @@ type Config struct {
 	SwitchProject   func(string)
 	Ctx             *context.Editor
 	Modules         *module.Manifest
+	Settings        *settings.Store
 	OnMain          func(func())
 	Command         string
 	System          string
@@ -58,7 +64,8 @@ type Config struct {
 	Timeout    time.Duration
 	OnProposal func(*Proposal)
 	// ProjectChanged runs after project.set changed a section, so Project Settings and live settings follow.
-	ProjectChanged func()
+	ProjectChanged      func()
+	ReconfigureSettings func() error
 	// Run runs the game headless for scene.run; without it scene.run reports that runs are not available.
 	Run agent.Runner
 	// ProxyConfirm makes changes from the CLI and outside agents wait in the Agent panel like the panel's own; off, they apply at once.
@@ -114,6 +121,9 @@ const Guide = "You work inside the Aego editor. Write tools wait until the user 
 // Start opens the MCP server on loopback; tools run on the editor's main thread through OnMain.
 func Start(cfg Config) (*Bridge, error) {
 	c := cfg.Ctx
+	if cfg.References == nil {
+		cfg.References = refs.New(c)
+	}
 	b := &Bridge{cfg: cfg, ctx: c, binding: rand.Text()}
 	b.panelGeneration.Store(1)
 	b.sess = agent.Attach(c.Project, c.Types, cfg.Modules, c.Pipeline, cfg.Bindings, b)
@@ -317,9 +327,42 @@ func (b *Bridge) Sections() *module.Sections {
 	return b.ctx.Sections
 }
 
+func (b *Bridge) ProjectSettings() *settings.Store { return b.cfg.Settings }
+func (b *Bridge) ApplyDefaults(next *project.Project, expected, label string) error {
+	st, p := b.cfg.Settings, b.ctx.Project
+	if st == nil || p.Revision() != expected {
+		return project.ErrChanged
+	}
+	e := &projectedit.Update{Name: b.stepName(label), Project: p, Sections: b.ctx.Sections, Changed: b.cfg.ProjectChanged}
+	for _, snap := range []*projectedit.Snapshot{&e.Before, &e.After} {
+		doc := p.Clone()
+		if snap == &e.After {
+			doc = next
+		}
+		layer := defaults.Layer{Project: doc, Store: st, Base: st.ProjectSource(doc.Settings), ID: "desktop"}
+		r, err := layer.Resolve()
+		if err != nil {
+			return err
+		}
+		snap.Document, snap.Defaults = doc, r.Values
+	}
+	if !maps.EqualFunc(e.Before.Defaults, e.After.Defaults, settings.Equal) {
+		e.Store = st
+	}
+	d := b.ctx.Docs.Edit()
+	if d == nil {
+		return e.Do(nil)
+	}
+	if err := d.History.Exec(e); err != nil {
+		return err
+	}
+	b.note(d, e.Name)
+	return nil
+}
+
 // ApplyProject replaces a module section of project.aego as one Undo step of the edited scene.
 func (b *Bridge) ApplyProject(id string, n *aetext.Node, label string) error {
-	e := &projectedit.Edit{Name: b.stepName(label), Project: b.ctx.Project, Sections: b.ctx.Sections, ID: id, After: n, Changed: b.cfg.ProjectChanged}
+	e := &projectedit.Edit{Name: b.stepName(label), Project: b.ctx.Project, Sections: b.ctx.Sections, ID: id, After: n, Changed: b.cfg.ProjectChanged, Reconfigure: b.cfg.ReconfigureSettings}
 	d := b.ctx.Docs.Edit()
 	if d == nil {
 		return e.Do(nil)

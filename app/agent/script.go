@@ -17,6 +17,13 @@ var argScript = Arg{Name: "file", Type: "string", Doc: "script file, relative to
 
 func scriptCommands() []*Command {
 	return []*Command{
+		{Name: "script.points", Doc: "list executable statements in a script, using the loaded generation in Code", Args: []Arg{argScript, {Name: "offset", Type: "integer", Doc: "start at the next offset of the previous page"}}, Run: (*Session).scriptPoints},
+		{Name: "script.stack", Doc: "read the current stopped script stack in the editor, including its session and stop IDs", Run: (*Session).scriptStack},
+		{Name: "script.watch", Doc: "evaluate a read-only watch for a stopped frame in Code", Args: []Arg{
+			{Name: "session", Type: "string", Required: true, Doc: "editor binding from script.stack"},
+			{Name: "stop", Type: "string", Required: true, Doc: "stop ID from script.stack"},
+			{Name: "frame", Type: "integer", Doc: "frame index from zero"},
+			{Name: "expression", Type: "string", Required: true, Doc: "a local, field or comparison, without calls"}}, Run: (*Session).scriptWatch},
 		{Name: "script.read", Doc: "text of a script, as the editor has it, with unsaved changes; from and to read a part of a long one", Args: []Arg{argScript,
 			{Name: "from", Type: "integer", Doc: "first line to read, 1-based"}, {Name: "to", Type: "integer", Doc: "last line to read"}}, Run: (*Session).scriptGet},
 		{Name: "script.edit", Doc: "replace text in a script; old must match exactly once, so quote enough lines around the change", Write: true,

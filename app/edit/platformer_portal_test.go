@@ -1,10 +1,13 @@
 package edit
 
 import (
+	"encoding/json"
+	"slices"
 	"testing"
 
 	"go.akarpov.ru/aego/core/clock"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/play"
 	"go.akarpov.ru/aego/gpu"
 	"go.akarpov.ru/aego/modules/camera"
 	"go.akarpov.ru/aego/platform/input"
@@ -202,6 +205,10 @@ func TestPlatformerSceneHistory(t *testing.T) {
 		pc.Tick(dt)
 	}
 	main := pc.Scene()
+	oldVM := s.Scripts.last
+	if previous, err := pc.SceneHistory(); err != nil || len(previous) != 1 {
+		t.Fatal(previous, err)
+	}
 	main.SetPosition(main.Find(main.Root(), "Player"), main.WorldPosition(main.Find(main.Root(), "CavernPortal")))
 	for range 10 {
 		pc.Tick(dt)
@@ -218,8 +225,27 @@ func TestPlatformerSceneHistory(t *testing.T) {
 		t.Fatalf("missing portal mark: %+v", tl)
 	}
 	arrival := tl.Scenes[0].Frame
+	history, err := pc.SceneHistory()
+	if err != nil || len(history) != 2 || history[0].Frame != 0 || history[1].Frame != arrival || history[1].Arrival.Portal.IsZero() || history[1].Arrival.Target.IsZero() || history[1].Arrival.Spawn != "entry" || history[0].Seed == history[1].Seed || history[1].Seed != pc.World().Random.Seed() {
+		t.Fatalf("portal recording: %+v %v", history, err)
+	}
+	b, err := json.Marshal(history)
+	var restored []play.RecordedScene
+	if err != nil || json.Unmarshal(b, &restored) != nil || !slices.Equal(restored, history) {
+		t.Fatalf("scene data did not roundtrip: %s", b)
+	}
 	pose := func() mathx.Vec2 { sc := pc.Scene(); return sc.WorldPosition(sc.Find(sc.Root(), "Player")) }
 	end := pose()
+	bad := history[1].Arrival
+	bad.Seats = "invalid seats"
+	activeVM := s.Scripts.last
+	if activeVM == oldVM || activeVM == nil {
+		t.Fatal("did not change VM")
+	}
+	if err := pc.LoadArrival(bad, nil); err == nil || s.Scripts.last != activeVM || pc.World() == nil || pc.ScriptStopped() || pose() != end || pc.Timeline().Cursor != tl.Frames {
+		t.Fatal("failed portal replaced working VM", err)
+	}
+
 	for _, frame := range []int{25, arrival, tl.Frames, arrival - 1, tl.Frames, 25} {
 		if err := pc.Seek(frame); err != nil {
 			t.Fatal(err)
@@ -227,6 +253,13 @@ func TestPlatformerSceneHistory(t *testing.T) {
 		sc := pc.Scene()
 		if sc.Find(sc.Root(), "CavernTiles").IsZero() != (frame < arrival) || pc.Timeline().Cursor != frame || !pc.Held() {
 			t.Fatalf("frame %d: %+v", frame, pc.Timeline())
+		}
+		idx := 0
+		if frame >= arrival {
+			idx = 1
+		}
+		if pc.World().Random.Seed() != history[idx].Seed {
+			t.Fatalf("wrong stream at frame %d", frame)
 		}
 		if frame == tl.Frames && pose() != end {
 			t.Fatalf("replayed position %v, want %v", pose(), end)
@@ -238,6 +271,9 @@ func TestPlatformerSceneHistory(t *testing.T) {
 	}
 	pc.Pause()
 	pc.Tick(dt)
+	if next, err := pc.SceneHistory(); err != nil || len(next) != 1 {
+		t.Fatal("branch retained transition", next, err)
+	}
 	if next := pc.Timeline(); next.Frames != 26 || len(next.Scenes) != 0 || next.Bytes >= tl.Bytes {
 		t.Fatalf("branch kept old scene: %+v", next)
 	}

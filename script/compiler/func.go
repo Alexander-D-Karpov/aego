@@ -21,6 +21,8 @@ type target struct {
 }
 
 type fn struct {
+	symbols *bytecode.Symbols
+	depth   int
 	u       *unit
 	f       *checker.Func
 	b       *asm.Builder
@@ -31,8 +33,12 @@ type fn struct {
 
 func (u *unit) function(f *checker.Func, idx int) {
 	c := &fn{u: u, f: f, b: asm.NewBuilder(), regs: map[*resolver.Object]int{}}
+	c.initSymbols()
 	for _, p := range f.Params {
 		c.regs[p] = c.alloc(p.Type.Slots())
+		if c.symbols != nil {
+			c.local(p.Name, localType(p.Type), c.regs[p])
+		}
 	}
 	params := c.top
 	c.line(f.Decl.Sp)
@@ -49,6 +55,7 @@ func (u *unit) function(f *checker.Func, idx int) {
 	} else {
 		c.b.ABx(bytecode.FAULT, 0, c.b.Const(bytecode.StringK("missing return in "+f.FullName())))
 	}
+	c.finishSymbols()
 	code, consts, lines, err := c.b.Finish()
 	regs := max(c.b.MaxReg(), 1)
 	if err == nil && regs > bytecode.MaxRegisters {
@@ -69,7 +76,7 @@ func (u *unit) function(f *checker.Func, idx int) {
 	u.mod.Functions[idx] = bytecode.Function{
 		Name: funcName(f), File: file, Params: uint8(params), Results: uint8(f.Result.Slots()),
 		Registers: uint8(regs), Script: script, Coroutine: f.Decl.Coroutine,
-		Code: code, Consts: consts, Lines: lines,
+		Code: code, Consts: consts, Lines: lines, Symbols: c.symbols,
 	}
 }
 
@@ -96,7 +103,9 @@ func (c *fn) stmts(list []ast.Stmt) {
 
 func (c *fn) block(list []ast.Stmt) {
 	mark := c.top
+	scope := c.scope()
 	c.stmts(list)
+	c.endScope(scope)
 	c.top = mark
 }
 
@@ -112,10 +121,18 @@ func (c *fn) declare(id *ast.Ident, value ast.Expr, t *types.Type) {
 		c.zero(r, n)
 	}
 	c.top = r + n
+	if c.symbols != nil && t != nil {
+		c.local(id.Name, localType(t), r)
+	}
 }
 
 func (c *fn) stmt(s ast.Stmt) {
 	c.line(s.Span())
+	switch s.(type) {
+	case *ast.BlockStmt, *ast.ForStmt:
+	default:
+		c.point(s.Span())
+	}
 	mark := c.top
 	switch s := s.(type) {
 	case *ast.VarStmt:
@@ -267,12 +284,15 @@ func (c *fn) ifStmt(s *ast.IfStmt) {
 }
 
 func (c *fn) forStmt(s *ast.ForStmt) {
+	scope := c.scope()
 	mark := c.top
 	if s.Init != nil {
 		c.stmt(s.Init)
 	}
 	head, cont, exit := c.b.NewLabel(), c.b.NewLabel(), c.b.NewLabel()
 	c.b.Mark(head)
+	c.line(s.Span())
+	c.point(s.Span())
 	if s.Cond != nil {
 		c.cond(s.Cond, exit)
 	}
@@ -287,6 +307,7 @@ func (c *fn) forStmt(s *ast.ForStmt) {
 	}
 	c.b.Jump(bytecode.JMP, 0, head)
 	c.b.Mark(exit)
+	c.endScope(scope)
 	c.top = mark
 }
 
@@ -324,4 +345,16 @@ func (c *fn) switchStmt(s *ast.SwitchStmt) {
 	}
 	c.targets = c.targets[:len(c.targets)-1]
 	c.b.Mark(exit)
+}
+
+// Preserve the full module path in debug metadata when a slot needs a struct layout.
+func localType(t *types.Type) string {
+	base := t
+	for base.Kind == types.KSlice {
+		base = base.Elem
+	}
+	if base.Kind == types.KStruct {
+		return types.ToABI(t).String()
+	}
+	return t.String()
 }

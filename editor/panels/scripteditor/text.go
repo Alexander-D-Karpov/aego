@@ -8,11 +8,13 @@ import (
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/code"
 	"go.akarpov.ru/aego/editor/core/code/highlight"
+	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/render/text"
 	"go.akarpov.ru/aego/script/diag"
 	"go.akarpov.ru/aego/script/langsvc"
+	"go.akarpov.ru/aego/script/workspace"
 	"go.akarpov.ru/aego/ui/core"
 )
 
@@ -246,23 +248,47 @@ func (p *Panel) trackHover(ui *core.Context, txt mathx.Rect) {
 		p.hover = hoverState{off: off, since: ui.Time}
 		return
 	}
-	if p.hover.done || ui.Time-p.hover.since < hoverDelay {
+	if ui.Time-p.hover.since < hoverDelay {
 		return
 	}
-	p.hover.done = true
-	if d, ok := p.diagAt(off); ok {
-		p.hover.dg, p.hover.hasDiag = d, true
+	if !p.hover.done || p.hover.source != p.hoverSource() {
+		p.hover = p.describeAt(off)
 	}
-	file, ok := p.file()
-	if !ok || p.snap == nil {
-		return
+}
+
+func (p *Panel) hoverSource() hoverSource {
+	key := hoverSource{revision: p.doc.Code.Rev()}
+	if p.snap != nil {
+		key.analysis = p.snap.Gen
 	}
-	if old, ok := p.doc.Code.Unmap(p.snapRev, off); ok {
-		p.hover.info, p.hover.ok = p.host.lang.HoverIn(p.snap, file, uint32(old))
-		if p.hover.ok {
-			p.hover.builtin = p.builtinAt(file, old)
+	if s := p.host.debug.session; s != nil && s.Waiting() && s.Stopped().Generation == s.Generation {
+		key.stop, key.frame = s.Stopped().ID, s.Selected
+	}
+	if st := p.host.d.Settings; st != nil {
+		key.settings = st.Revision()
+	}
+	return key
+}
+
+func (p *Panel) describeAt(off int) hoverState {
+	h := hoverState{off: off, done: true, source: p.hoverSource()}
+	h.dg, h.hasDiag = p.diagAt(off)
+	if file, ok := p.file(); ok && p.snap != nil && !p.settingHover(&h) {
+		if old, ok := p.doc.Code.Unmap(p.snapRev, off); ok {
+			h.info, h.ok = p.host.lang.HoverIn(p.snap, file, uint32(old))
+			if h.ok {
+				h.builtin = p.builtinAt(file, old)
+				if expr := p.inspectionAt(off); expr != "" {
+					s := p.host.debug.session
+					if value, err := s.Watch(h.source.stop, h.source.frame, expr); err == nil {
+						h.live = s.Stopped().Stack[h.source.frame].Function + " · " + expr + " = " + value
+					}
+				}
+			}
 		}
 	}
+	p.assetHover(&h)
+	return h
 }
 
 func (p *Panel) mouse(ui *core.Context, area, txt mathx.Rect) {
@@ -327,6 +353,9 @@ func (p *Panel) mouse(ui *core.Context, area, txt mathx.Rect) {
 }
 
 func (p *Panel) keys(ui *core.Context) {
+	if p.debugKeys(ui) {
+		return
+	}
 	c := p.doc.Code
 	ro := p.doc.ReadOnly
 	mods := ui.Mods()
@@ -583,6 +612,17 @@ func (p *Panel) drawText(ui *core.Context, area mathx.Rect) {
 	count := c.Lines()
 	charW := font.Advance('0')
 	markerW := ct.Gutter.MarkerW * charW
+	scenario := context.IsTestFixture(p.doc.Path)
+	var steps map[int][]context.TestStep
+	if scenario {
+		steps = p.scenarioLines()
+		markerW = max(markerW, lh)
+	}
+	testFile := workspace.IsTest(p.doc.Path) && p.host.d.RunTests != nil && p.host.d.Tests != nil
+	if testFile {
+		p.indexTests()
+		markerW = max(markerW, lh)
+	}
 	numEnd := area.X + markerW + float32(len(strconv.Itoa(count))+1)*charW
 	gw := numEnd - area.X + ct.Gutter.NumberPad*charW
 	p.pad = ct.Gutter.CodePad * charW
@@ -592,6 +632,8 @@ func (p *Panel) drawText(ui *core.Context, area mathx.Rect) {
 	}
 	txt := mathx.Rect{X: area.X + gw, Y: area.Y, W: max(0, area.W-gw-mw), H: area.H}
 	p.viewLines = max(1, int(area.H/lh)-1)
+	timings := p.scriptTimings()
+	p.timingMouse(ui, txt)
 	p.mouse(ui, area, txt)
 	focused := ui.Focus() == p.fid
 	if focused {
@@ -635,14 +677,32 @@ func (p *Panel) drawText(ui *core.Context, area mathx.Rect) {
 			ui.Rect(mathx.Rect{X: gx, Y: area.Y, W: 1, H: area.H}, ct.Guide)
 		}
 	}
+	st, matching := p.stoppedFrame()
 	for l := first; l < last; l++ {
 		v := p.view(l, font)
 		y := area.Y + float32(l)*lh - p.scrollY
 		ls, le := c.LineStart(l), c.LineEnd(l)
 		ty := y + (lh-ui.LineHeight())/2
+		current := matching && st.Line == l+1
+		marker := mathx.Rect{X: area.X, Y: y, W: max(12, markerW), H: lh}
+		if scenario {
+			p.stepMarker(ui, marker, l+1, steps[l+1])
+		} else if testFile {
+			p.testGutter(ui, marker, l+1)
+		} else {
+			p.debugGutter(ui, marker, l+1, current)
+		}
 		ui.PushClip(txt)
 		if p.inBlock(l) {
 			ui.Rect(mathx.Rect{X: txt.X, Y: y, W: txt.W, H: lh}, ct.CurrentBlock)
+		}
+		if p.doc.Path == settingsPreview && len(p.line) > 0 && (p.line[0] == '-' || p.line[0] == '+') {
+			tint := ui.Theme.Agent.DiffRemove
+			if p.line[0] == '+' {
+				tint = ui.Theme.Agent.DiffAdd
+			}
+			tint.A = 0.12
+			ui.Rect(mathx.Rect{X: txt.X, Y: y, W: txt.W, H: lh}, tint)
 		}
 		if l == caretLine && focused {
 			ui.Rect(mathx.Rect{X: txt.X, Y: y, W: txt.W, H: lh}, ct.CurrentLine)
@@ -653,6 +713,16 @@ func (p *Panel) drawText(ui *core.Context, area mathx.Rect) {
 				col.A = float32(1 - t/flashTime)
 				ui.Rect(mathx.Rect{X: txt.X, Y: y, W: txt.W, H: lh}, col)
 			}
+		}
+		if current {
+			a := min(max(0, int(st.Point.Start)-ls), le-ls)
+			b := min(max(a, int(st.Point.End)-ls), le-ls)
+			x := x0 + v.x(font, v.idx[a])
+			width := max(charW, x0+v.x(font, v.idx[b])-x)
+			col := th.Warn
+			col.A = 0.06
+			ui.Rect(mathx.Rect{X: x, Y: y, W: width, H: lh}, col)
+			ui.Rect(mathx.Rect{X: x, Y: y + lh - 2, W: width, H: 2}, th.Warn)
 		}
 		p.drawGuides(ui, v, x0, y, spaceW, l)
 		p.drawOcc(ui, font, v, x0, y, ls, le)
@@ -685,6 +755,9 @@ func (p *Panel) drawText(ui *core.Context, area mathx.Rect) {
 				col = th.Accent
 			}
 			ui.Text(label, mathx.Vec2{X: lx, Y: ty}, col)
+		}
+		if stat, ok := timings[l+1]; ok {
+			p.showTiming(ui, stat, l, mathx.Rect{X: txt.X, Y: y, W: txt.W, H: lh}, x0+v.x(font, len(v.disp))+3*spaceW)
 		}
 		p.underlines(ui, font, v, x0, y, ls, le)
 		ui.PopClip()

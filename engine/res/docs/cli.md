@@ -72,20 +72,90 @@ Check opens the asset index read-only unless `--ensure-meta` is given; a script 
 | `--ensure-meta` | write missing `.meta` files instead of reporting them |
 | `--manifest file` | check against this bindings manifest instead of building one |
 
+## aego crash
+
+Run these commands from a project directory or add `--project dir`. They read local reports even if a script fails to compile.
+
+1. Run `aego crash list` and copy a report ID.
+2. Run `aego crash preview <id>`. Check the public JSON, ZIP size and digest. File numbers replace paths. The summary omits logs, messages, scene data and replay inputs.
+3. Run `aego crash export <id> <digest>` with the reviewed digest. The ZIP stays in `.aego/diagnostics`. A mismatch stops the export.
+
+Run `aego crash provider` to check the current computer. Linux reports the core file pattern or collector, Windows checks for the WER LocalDumps registry key and macOS checks for the user’s DiagnosticReports directory. These checks do not enable collection or confirm that a particular dump exists. The browser has only the limited JS/WASM report.
+
+For a local Linux x86-64 or ARM64 dump, use the PID shown in Crash Reports, for example `aego crash verify-core 1234 game.core game game.debug`. The verifier checks the PID, main image and GNU build ID against the symbols. If the original executable contains DWARF, pass that same file twice. Missing notes or an incomplete header prevent verification. Keep all three files private. The command does not attach them to the report.
+
+To delete one local report, run `aego crash remove <id>`, review the selection, then repeat with the returned confirmation as a final argument. A changed attachment or an unknown file prevents deletion. Saved ZIPs remain. MCP exposes only `crash_list` and `crash_preview`.
+
+## aego debug
+
+Start `aego debug examples/scriptreload --scene scenes/reward.aescene` in a terminal. The first JSON line identifies a private, headless session. Copy its `session` into each request below. Replace `STOP` with the string from `stack.stop` when execution stops.
+
+```text
+{"session":"SESSION","op":"points","file":"scripts/demo/reward.aes"}
+{"session":"SESSION","op":"break","file":"scripts/demo/reward.aes","line":11,"condition":"dt > 0","every":"2"}
+{"session":"SESSION","op":"continue","frames":4}
+{"session":"SESSION","stop":"STOP","op":"watch","expression":"dt > 0"}
+{"session":"SESSION","stop":"STOP","op":"close"}
+```
+
+Expect a stop on tick 2 and the string `true`. A line with several statements takes a one-based `column`. Use `clear` at the same position to remove the point. Add `log` to a breakpoint for a logpoint and read `logs`. The session also accepts `pause`, `into`, `over`, `out`, `cursor` with a position, and `cancel-step`. Execution runs at most 120 frames by default or up to 3600 per command. After a step, use the new stop ID. When the outer call returns, the driver reports completion at the frame boundary.
+
+Use the `filter` operation to read or replace one stop filter. In the same session send `{"session":"SESSION","op":"filter","filter":{"kind":"function","name":"Reward.FixedUpdate"}}` before continuing. At a stop, include its `stop` ID. The kinds are `function`, `event`, `signal` and `fault`. The optional `node` is the 32-digit hex ID returned in a stack frame. An empty object clears the filter. For a single error code such as `AES6006`, start with `--fault=false` to disable the catch-all.
+
+Use `stack`, `locals`, `watch` or `children` at a stop. Frame zero is the innermost frame. Pass an `expression` and a zero-based `offset` to page through children. Each request is a single JSON line under 64 KiB. A session accepts 4096 requests and up to 36000 frames. EOF discards an unfinished call.
+
+For an existing Code session use `script stack` followed by `script watch` with the returned session and stop IDs. The corresponding MCP tools are `script_stack` and `script_watch`. The read-only inspector rejects function calls and expired stops.
+
+## aego profile script
+
+```sh
+aego profile script examples/scriptreload --scenario single-reward > before.json
+aego profile script examples/scriptreload --scenario single-reward --compare before.json
+aego profile script examples/scriptreload --scenario single-reward --trace > calls.json
+```
+
+The scenario supplies its own seed and scene. For a fixed interval, replace `--scenario single-reward` with `--frames 60 --seed 73` and optionally `--scene scenes/reward.aescene`. Rows list script and host calls by self time. Total time includes nested calls. Both times and the signed difference in self time are in nanoseconds. Comparison requires matching project, scene, scenario contents, seed and frame count, with no dropped or truncated calls. The anonymous trace opens in Perfetto.
+
 ## aego test
 
 Runs `*_test.aes` script tests headless, or with `--determinism` runs the game twice and compares state hashes.
+
+Run `aego test examples/last-signal --file tests/ui/keys.ui.json --plan --json` to inspect a UI test without starting the game. Remove `--plan` to execute it. Check `UI[0].Results[2]` for the source line, actual frame and tick, and the expected and displayed text (`Answer`). JSON tests define their own seed. Edit the fixture to change it.
+
+For native projects, the CLI waits up to ten minutes for the test process after building the project. It requires a complete report before printing results. An empty selection, missing result, timeout or crash returns a nonzero exit code.\n\nTo check one file, run `aego test . --file scripts/shared/shared_test.aes --seed 73 --json`. Each test gets a new VM and a random stream derived from the run seed, package, function name and variant. To repeat a single test, pass `--case` with the report’s `Package` and `Name` joined by a dot. An empty selection or a JSON write error returns a nonzero exit code. Without a file or exact case selector, the command also runs matching scenarios in `tests/ui` and `tests/scenarios`.
+
+Use `aego test examples/scriptreload --scenario single-reward --plan --json` to inspect the saved file without starting a world. The plan includes the seed, rendering requirement, source lines, timing and targets. Asset and device checks happen when you run the scenario. The step report distinguishes the requested boundary (`TargetTick` or `TargetFrame`) from the clock at the observation (`Tick` and `Frame`). For instance, just before tick 12, the last completed tick is 11.
+
+Run `aego test examples/scriptreload --scenario single-reward --json` to check a one-time reward. In `tests/scenarios/single-reward.scenario.json`, the first input goes down before tick 12. The next assertion reads the result after that tick. Frame numbers keep advancing during a pause. At tick 60 the player still has 12 coins and the counter shows one `Granted` signal. Use `aego scene run --scenario single-reward --frames 120` from the example directory or pass the same ID and frame limit to MCP `scene_run`.
+
+Run `aego test examples/last-signal --scenario radio-reward --json` to replay the radio call. The scenario reads `airlock.aeinput` beside the JSON file. The `input` block pins its name without the extension, recording project and SHA-256. The seed and fixed rate must match. Use `assert.global` to read a boolean, integer or string from game save data. Write the expected value as text in `equals`. The result includes the last event, the failing step and the actual value.
+
+Use `aego test examples/last-signal --reproduce /path/to/report.zip --json` with a recording saved from Code. Use the absolute path printed by the editor. Aego checks the engine version, scenario and input, then starts the current scripts from the beginning. After fixing the script you can rerun the same test. A regular crash summary contains no input and cannot start a replay.
+
+Run `aego test examples/scriptreload --scenario single-reward --render --movie 5..22+audio --json` to record 18 frames. The soundtrack comes from the game mixer. The reward scene starts silent. To hear a clip, add an Audio Source 2D with **Play On Start**. Omit `+audio` for video only. Use `--movie after:granted:6` for the six frames following the mark or `--movie failure:30` for up to 30 completed frames ending at a failed check. A passing test in failure mode writes no movie.
+
+The 60 Hz recorder saves 640 × 360 MJPEG with optional stereo PCM under `.aego/cache/runs`. The limit is 3,600 frames per clip, 60 for the failure buffer and 512 MiB per file. Both ends of a range are included and must fit within `maxFrames`. To reuse a selection, set `"movie":{"first":5,"last":22,"audio":true}`, `"movie":{"after":"granted","frames":6}` or `"movie":{"beforeFailure":30}` at the top level of the scenario. Run with `--render`. An explicit `--movie` selection applies only to that run.
+
+To check a picture, add `{"frame": 12, "phase": "after", "capture": "reward", "golden": {}}` after the mark and rerun with `--render`. The hidden renderer captures up to three full frames. Without it a requested picture fails the test. Inspect the actual PNG and any diff in `.aego/cache/runs`. To accept one reviewed image, repeat the command with `--accept-golden` and the exact `Review` digest. A different frame or CI environment prevents the update.
+
+Comparisons are exact by default. `channel` allows a channel delta and `changedPPM` sets the number of differing pixels per million. Supply a `reason` for any tolerance, cropped `region` or ignored `mask`. Rectangles use `x`, `y`, `width` and `height` in pixels from the top left. A mask covers at most 5% of the region and must avoid the pixel-exact `critical` rectangle.
 
 The determinism check runs background preparation jobs in submission order on a repeatable frame schedule so both runs compare the same checkpoints. Normal play prepares regions asynchronously.
 
 | Flag | Meaning |
 |---|---|
+| `--file path`, `--case pkg.Test` | project-relative path and exact script test ID |
+| `--variant id` | stable variant name for a separate random stream |
 | `-run name` | only tests whose name contains this |
 | `-v` | list passing tests too; with `--determinism`, the services the hash covers |
 | `-budget n` | instruction budget per test |
 | `-seed n` | seed of `aego/rand`, and of both runs with `--determinism` |
 | `--determinism` | compare two runs instead of running tests |
 | `--frames n`, `--every n`, `--scene file` | length of the runs, checkpoint spacing, scene to run |
+| `--strict` | fail if any service lacks a state hash |
+| `--json` | test results and seeds as decimal strings, or hash checkpoints and first difference in determinism mode |
+
+Run `aego test . --determinism --frames 300 --every 60 --json` to compare both runs after every fixed tick and at each frame end. This report includes every 60th frame and the final frame. If a difference vanishes within the same frame, the report still identifies its first tick, phase and owner digests. Version 2 includes the clock, random stream and services ordered by ID in both the editor and CLI. Check `Skipped` for gaps in coverage. The comparison trace accepts up to 64 MiB of data. Reduce the frame count if it reaches that limit.
 
 ## aego export
 
@@ -94,10 +164,16 @@ Builds a distributable game that runs without Go and without the project sources
 | Flag | Meaning |
 |---|---|
 | `--target host\|linux\|windows\|darwin[/amd64\|/arm64]\|web` | target platform, `host` by default; `web` produces a browser build |
-| `--release`, `--development` | build profile |
+| `--debug`, `--release`, `--development` | build profile |
 | `--out dir` | output directory |
 | `--check` | run the pre-export checks only |
 | `--json` | print the build report as JSON |
+| `--preset name` | select a saved project build by ID or name |
+| `--trim-prefabs` | omit independent prefabs outside declared folders when the project has no native module |
+| `--prefab-folders paths` | comma-separated project folders to keep, including subfolders |
+| `--split-levels` | split a Release build into a core archive and packages for levels and shared assets as needed (manifest v3) |
+| `--start-muted` | start the web game muted. Players can turn sound back on |
+| `--compare file` | compare against a previous successful JSON build report |
 | `--cc compiler` | C compiler for a cross target |
 | `--release-json` | also pack the export into one archive and write the signed `release.json` its copies update from |
 | `--channel stable\|nightly` | channel of that release |
@@ -106,9 +182,91 @@ Builds a distributable game that runs without Go and without the project sources
 
 A game updates itself when `project.aego` has `update { url="https://…" publicKey="…" }`; upload the archive, `release.json` and `release.json.sig` to `<url>/<channel>/`. See [aego/update](ref:aego/update).
 
+### Step through an exported script
+
+Choose **Debug** in Export or run `aego export --debug`. The game includes statement locations, local names and source hashes. Keep this build private. Use **Release** for players. If the imported bytecode differs from the current scripts, reimport them before exporting again.
+
+To stop at the first statement, run the desktop game from a terminal with `--headless --script-step`. Press Enter to advance one statement. Type `stack` to print the call stack or `continue` to finish without further stops. Closing standard input also resumes the game. The session uses local standard input and error output. For breakpoints, Watch and inspection in **Code**, use Play in the editor. The exported terminal controls require a desktop Debug build.
+
+### Choose a prefab at runtime
+
+If the player selects a room, pass its file name to [scene.PrefabOr](ref:aego/scene). For example, `scene.PrefabOr(room + ".aeprefab", "prefabs/rooms", "prefabs/start.aeprefab")` returns a reference for `scene.Instantiate`. A missing room uses the start room. Supply the directory and the fallback path as string literals so Check can locate the call and verify its inputs.
+
+In Code, press **F12** on a literal file name or fallback to show the prefab in Assets. **Shift+F12** lists uses. Choose a script line to jump back. A computed name can match any file under its folder. Review those calls in Code before replacing references.
+
+By default the export keeps all game prefabs. In **Export → Preset → …**, set **Prefab folders** to `prefabs/rooms`, enable **Omit unused prefabs**, then choose **Check**. Review the files marked for removal. The equivalent command is `aego export --release --check --trim-prefabs --prefab-folders prefabs/rooms --json`. The `prefabs` list gives a reason and prepared size per file. Shared bytes can make the actual reduction smaller. A missing fallback blocks the export. Clicking the diagnostic opens the call in Code.
+
+Before shipping a smaller build, save in a room chosen by name. Open that save in the smaller build and check the player position and the next exit. Try a missing room name too. The fallback should open even when the requested prefab was never installed.
+
+### Compare two builds
+
+Run these commands from the project folder. Keep the reports outside the game folder. After the first command, rename a texture in Assets or change its import settings.
+
+```sh
+aego export --release --json > before.json
+aego export --release --compare before.json --json > after.json
+```
+
+In **Export**, choose **Compare with previous build** after two successful builds in the same session. Click a resource to see its references. Click a diagnostic to open its source. If files have unsaved changes, choose which version to export. Changing the files while that choice is open invalidates the review.
+
+Compare `projectHash` for settings and imported content, then `runtimeHash` for player sources, embedded files and build configuration. A completed export combines both in `inputHash`. A check without compilation reports the project inputs only. After verification, `payloadHash` identifies the files that ship with the game, excluding the timestamped `export.aetext` receipt.
+
+In report version 1, `outputBytes.total` counts file contents, including the executable, game data, manifest, notices and web encodings. It excludes filesystem allocation overhead and external reports. `composition.assets` lists each resource by stable ID. Several assets can share the same bytes. Sum `chargedBytes` for unique payload size. The first owner in ID order carries the charge.
+
+`comparison` distinguishes moves, content, importer, dependencies, bundle and compression. `newBlockBytes` estimates the bytes in new or differently encoded blocks. A full archive download can be larger. `initialPayloadBytes` covers the planned web payload before transport encoding. It excludes the runtime, indexes and request overhead.
+
+## aego project upgrade
+
+Open an older project with an input axes block in the launcher. Review the conversion to actions before you choose **Update and open a copy**. The original stays in place. To inspect any local project, right-click it in **Recent** and choose **Review project format**. Updating in place requires confirmation and keeps a separate backup. You can roll back before entering the editor.
+
+For the same operation from a shell, close the project. Run the first command and set the shell variable `id` to the full JSON `id`. Use new directories outside the project. The copy is an independent trial.
+
+```sh
+aego project upgrade plan game
+aego project upgrade copy game trial "$id"
+aego project upgrade backup game backup "$id"
+aego project upgrade verify backup "$id"
+aego project upgrade apply game backup "$id"
+aego project upgrade status game backup "$id"
+aego project upgrade rollback game backup "$id"
+aego project upgrade restore backup restored "$id"
+```
+
+Only registered settings conversions change `project.aego`. An empty `steps` list means there is nothing to rewrite. Review `inputs` for the exact backup scope, including asset metadata. Keep separate copies of custom folders, credentials, caches and player profiles. Native projects need a matching module registry.
+
+After an interruption, inspect `status` and repeat the pending command with the same backup and ID. If source files changed, a stale plan is rejected. Keep your edits and use `restore` to recover the old sources in another directory. This leaves player saves alone.
+
+## aego content
+
+A split release writes `data/content.json`. Use its `revision` from a trusted build to test content changes with the same game binary. Keep the game, engine, target, entry scene, scripts and shaders compatible. The digest checks integrity. Distribute it through a trusted channel.
+
+```sh
+aego export --release --split-levels --out build1
+aego content catalog build1/data
+aego content verify build1/data
+aego content stage build1/data versions "$revision"
+aego content status versions
+```
+
+Choose a new directory for `versions`. The first command in the content group computes the catalog from disk. Verification also mounts the archives and reads their entries. Stage checks each block, reuses matching bytes from the active installation and returns a trial `directory`. Pass it to the exported game with `--data` and use a separate player profile. Staging leaves the current selection in place. Run `aego content confirm versions "$revision"` after testing.
+
+After exporting a second build to `build2`, run `aego content diff build1/data build2/data`. Inspect changed IDs, transfer bytes and peak storage. Stage again with the second revision. An optional final argument limits local data in bytes, including retained builds. Repeat the command after an interruption. Use `aego content rollback versions "$revision"` with the trial ID to discard it, or with the active ID to restore the previous selection when no trial is pending. Read `current` from status and launch with `--data "versions/$current"`.
+
+To stage data from a server, use `aego content fetch "$base/data/" versions "$revision"`. Set `$revision` to the exact value from the trusted build. Serve `content.json`, `manifest.aetext` and the archives under one versioned directory. Use HTTPS or a numeric loopback address for a local test. Do not include credentials or query parameters. The client rejects redirects. It rechecks partial blocks on retry and accepts a full response instead of a range only for archives up to 2 MiB. Confirm the trial after restarting and testing the game.
+
+For web hosting, serve each release at a distinct URL. Serve WASM as `application/wasm` and archives as `application/octet-stream` with byte ranges and no transparent recompression. For cross-origin delivery allow the game origin and expose `Content-Range` and `ETag`. Cache immutable URLs only while their contents stay fixed.
+
+### Save a Web game for offline play
+
+Export with `aego export --target web --release --split-levels`. Serve the complete folder over HTTPS or on localhost. Open `offline.html` and choose **Save offline**. Once verification finishes, choose **Play offline** and bookmark the resulting `offline/` address. The regular game at the site root continues to stream packages.
+
+The browser must allow service workers and have space for the verified files. The offline copy is limited to 128 MiB total and 64 MiB per file before compression. Larger games remain playable online. If a download stops, check storage and connectivity and choose **Retry**. To restore an evicted copy, reconnect and open the same version’s `offline.html` again. Keep old releases available at their own URLs.
+
 ## aego pak
 
 Release exports place the prepared game resources in the `.aepak` named by `data/manifest.aetext`. Archive commands take a file path and work outside the source project.
+
+A portal can link back to a previous scene. When two archives each require content from the other before loading, export and update validation stop. The message lists the packages and asset IDs along the cycle. Keep the shared inputs together or remove a required link.
 
 For a multi-scene web release, serve the archive with HTTP byte ranges. A response with status 206 and the requested Content-Range lets the player download a region’s resources when it opens them. A server replying with status 200 sends the entire archive once.
 
@@ -203,7 +361,7 @@ These commands read and change scenes, prefabs, data assets and references witho
 | `aego art apply <file> [--revision v] [--label v] [--operations v] [--dry-run]` | Propose one atomic graphics edit at the revision returned by art.read. Agent panel edits require approval; CLI and external agents follow the editor's confirmation setting. All use the document's common Undo. Name new entities with as and refer to them as $name later. |
 | `aego art capture <file> [--frame v] [--channel v] [--out path]` | Capture unsaved CPU pixels with document/frame/channel identity and revision. MCP returns a PNG image; the CLI writes it only with --out to a new file. |
 | `aego art read <file> [--section v] [--offset v] [--limit v]` | Read the current art document, not its last saved file. Lists are paginated; revision is a decimal string for art.apply. |
-| `aego asset delete <asset> [--force] [--dry-run]` | delete an asset; refuses while it is referenced unless --force |
+| `aego asset delete <asset> [--force] [--revision v] [--dry-run]` | delete an asset; refuses while it is referenced unless --force |
 | `aego asset import-variant [--variant v] [--path v] [--replace] [--dry-run]` | Import an inspected generated PNG variant from this editor conversation as a stable project source asset |
 | `aego asset list [--kind v]` | assets with their ids and kinds |
 | `aego asset move <asset> <to> [--dry-run]` | move an asset with its .meta; the id and every reference stay |
@@ -211,6 +369,8 @@ These commands read and change scenes, prefabs, data assets and references witho
 | `aego asset pixels <path> [--grid v] [--palette v] [--scale v] [--flipbook] [--replace] [--dry-run]` | draw a sprite as text: each character of grid is a pixel colored by palette; lines like idle: start frames of one size, which become an atlas with one sprite per frame and a looping flipbook clip. Answers with a preview image |
 | `aego asset rename <asset> <name> [--dry-run]` | rename an asset in its folder |
 | `aego asset svg <path> [--svg v] [--width v] [--height v] [--replace] [--dry-run]` | draw a texture from SVG: path, rect, circle, ellipse, line, polyline, polygon, fill, stroke, opacity and transform; no filters, gradients or text. For tiles, UI and item icons. Answers with a preview image |
+| `aego crash list` | list anonymous crash summaries for this project |
+| `aego crash preview <id>` | preview the anonymous report and its local archive digest |
 | `aego ctrl add-param <file> <name> <kind> [--default v] [--dry-run]` | add a parameter |
 | `aego ctrl add-state <file> <name> [--clip v] [--speed v] [--loop v] [--pos v] [--dry-run]` | add a state |
 | `aego ctrl add-transition <file> <from> <to> [--duration v] [--exit v] [--interrupt] [--cond v] [--dry-run]` | add a transition; from may be any |
@@ -251,13 +411,13 @@ These commands read and change scenes, prefabs, data assets and references witho
 | `aego prefab overrides <file> <node>` | list the overrides of the instance a node belongs to |
 | `aego prefab revert <file> <node> [--level v] [--owner v] [--field v] [--dry-run]` | drop instance overrides |
 | `aego prefab unpack <file> <node> [--deep] [--dry-run]` | turn an instance into plain nodes |
-| `aego project get [<section>]` | module sections of project.aego (physics, …) with their current values |
+| `aego project get [<section>] [--layer v] [--schema] [--search v] [--compare v]` | module sections of project.aego (physics, …) with their current values |
 | `aego project input-action <name> [--type v] [--bind v] [--context v] [--active] [--dry-run]` | Create/update one action and add it to a context. Binding strings use the project input syntax. Only an empty initial stack is initialized. |
 | `aego project main-scene <file> [--dry-run]` | Set an imported scene as the startup scene by project-relative path. |
-| `aego project set <section> <field> [<value>] [--reset] [--dry-run]` | set a field of a module section in project.aego, for example physics gravity [0, -15] |
+| `aego project set <section> <field> [<value>] [--reset] [--layer v] [--revision v] [--dry-run]` | set a field of a module section in project.aego, for example physics gravity [0, -15] |
 | `aego project validate` | missing assets and nodes, import errors, prefabs and scenes that do not load |
-| `aego refs find <asset>` | files and fields that reference an asset |
-| `aego refs fix <from> [<to>] [--dry-run]` | point every reference to one asset at another (none clears them); originals go to .aego/recovery |
+| `aego refs find <asset> [--requires]` | files and fields that reference an asset |
+| `aego refs fix <from> [<to>] [--revision v] [--dry-run]` | point every reference to one asset at another (none clears them); originals go to .aego/recovery |
 | `aego refs missing` | references to assets and nodes that do not exist |
 | `aego scene add-comp <file> <node> <comp> [--preset v] [--no-required] [--dry-run]` | add a component with its defaults and the components it requires, or attach a script by its type name |
 | `aego scene add-node <file> <name> [--parent v] [--space v] [--index v] [--dry-run]` | add an empty node |
@@ -269,7 +429,7 @@ These commands read and change scenes, prefabs, data assets and references witho
 | `aego scene remove-node <file> <node> [--dry-run]` | remove a node with its children |
 | `aego scene rename <file> <node> <name> [--dry-run]` | rename a node |
 | `aego scene reset <file> <node> <path> [--dry-run]` | reset a field to its default, a transform part to identity |
-| `aego scene run [<file>] [--frames v] [--seed v] [--ui v] [--watch v] [--input v] [--assert v] [--camera v] [--shot v] [--scale v] [--media] [--clip v]` | Run a scene and report its log, state hash and watched positions. Use --media for mixer state and --clip for a short silent recording. |
+| `aego scene run [<file>] [--frames v] [--seed v] [--scenario v] [--ui v] [--watch v] [--input v] [--assert v] [--camera v] [--shot v] [--scale v] [--media] [--clip v]` | Run a scene and report its log, state hash and watched positions. Use --media for mixer state and --clip for a short silent recording. |
 | `aego scene set <file> <node> <path> <value> [--dry-run]` | set a field |
 | `aego scene tree <file> [--node v]` | node tree with IDs, components, scripts and prefab links |
 | `aego scene validate <file>` | load problems and references to nodes the scene does not have |
@@ -277,7 +437,10 @@ These commands read and change scenes, prefabs, data assets and references witho
 | `aego schema show <type> [--lang v]` | fields of a type: kind, range, unit, default, flags and docs |
 | `aego script create <file> [--text v] [--dry-run]` | create a script file; it fails when the file exists, so change an existing script with script.edit |
 | `aego script edit <file> [--old v] [--new v] [--dry-run]` | replace text in a script; old must match exactly once, so quote enough lines around the change |
+| `aego script points <file> [--offset v]` | list executable statements in a script, using the loaded generation in Code |
 | `aego script read <file> [--from v] [--to v]` | text of a script, as the editor has it, with unsaved changes; from and to read a part of a long one |
+| `aego script stack` | read the current stopped script stack in the editor, including its session and stop IDs |
+| `aego script watch [--session v] [--stop v] [--frame v] [--expression v]` | evaluate a read-only watch for a stopped frame in Code |
 | `aego script write <file> [--text v] [--dry-run]` | replace the whole text of a script; for a small change script.edit is safer |
 | `aego shader create <file> [--dry-run]` | create a portable sprite shader through the registered asset importer |
 | `aego shader schema <shader>` | declared parameters, typed defaults, domain and allowed variants; checks current source and unsaved includes |
@@ -320,6 +483,14 @@ These commands read and change scenes, prefabs, data assets and references witho
 | `aego ui patch <file> [--revision v] [--edits v] [--dry-run]` | Validate and apply insert, set, move and delete as one edit. Each JSON row uses op, id, parent, position, kind, name and fields (AEGO expressions as strings). |
 | `aego ui save <file> [--revision v] [--dry-run]` | Save an open screen or language table at the given revision. CLI edits on disk are saved on apply. |
 <!-- agent:end -->
+
+Pass the `revision` returned by `aego project get physics --json` or a dry run to `aego project set physics gravity "[0, -15]" --revision "$revision"`. If the project has changed, read the current value and review a new dry run before applying.
+
+Use `aego project get defaults --layer web --json` to inspect each value and its source. Preview a change with `aego project set defaults display.frameLimit 0 --layer web --dry-run`. Pass the returned revision with `--revision` when applying. Use `--reset` without a value to inherit. The layer can be `project` (default), `desktop`, `web` or a build ID. These commands leave the player's profile untouched.
+
+Two clients can preview different changes to the same setting. If a write fails because the revision changed, use `project_get` in MCP to read the new value and its source. Pass the new `revision` to `project_set` with `dry-run` enabled and review the difference before applying. The standalone server reads the file on each call. Restart it if you change the native module.
+
+Run `aego project get defaults --layer web --compare desktop --search fps --schema --json` to compare frame limits. The schema includes the owner version, allowed range, dependencies and script functions for each result.
 
 ## aego docs
 

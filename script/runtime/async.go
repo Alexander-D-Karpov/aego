@@ -49,7 +49,7 @@ func (t *scriptType) lifecycle(f *vm.Func) bool {
 }
 
 func (r *Runtime) live(id vm.InstanceID) *instance {
-	if id == vm.NoInstance || int(id) > len(r.inst) {
+	if id == vm.NoInstance || uint(id) > uint(len(r.inst)) {
 		return nil
 	}
 	in := &r.inst[id-1]
@@ -109,7 +109,7 @@ func (r *Runtime) deliver(c signal.Conn, args []vm.Value) (bool, error) {
 }
 
 func (r *Runtime) Coroutines(ec *engine.Context) {
-	if !r.begin(ec) {
+	if !r.begin(ec, "Coroutines") {
 		return
 	}
 	r.ctx.Dt = float32(ec.Dt)
@@ -246,7 +246,7 @@ func (b bridge) Connected(c vm.Value) bool {
 }
 
 func (r *Runtime) CoroutinesUnscaled(ec *engine.Context) {
-	if !r.begin(ec) {
+	if !r.begin(ec, "Unscaled coroutines") {
 		return
 	}
 	real := ec.Unscaled

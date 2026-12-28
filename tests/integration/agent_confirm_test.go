@@ -264,8 +264,19 @@ func TestProjectSetFromTheCommandLine(t *testing.T) {
 	if now, _ := os.ReadFile(path); string(now) != string(before) {
 		t.Fatal("dry run wrote project.aego")
 	}
-	if _, err := agent.Run(sess, "project.set", agent.Args{"section": "physics", "field": "gravity", "value": "[0, -15]"}); err != nil {
-		t.Fatal(err)
+	rev := out.Revision
+	get, err := agent.Run(sess, "project.get", agent.Args{"section": "physics"})
+	if err != nil || rev == "" || get.Revision != rev {
+		t.Fatalf("preview %q and get %+v: %v", rev, get, err)
+	}
+	args := agent.Args{"section": "physics", "field": "gravity", "value": "[0, -15]", "revision": rev}
+	saved, err := agent.Run(sess, "project.set", args)
+	if err != nil || saved.Revision == "" || saved.Revision == rev {
+		t.Fatalf("update %+v: %v", saved, err)
+	}
+	args["value"] = "[0, -16]"
+	if _, err := agent.Run(sess, "project.set", args); err == nil || !strings.Contains(err.Error(), "changed") {
+		t.Fatalf("outdated revision accepted: %v", err)
 	}
 	q, err := project.Load(root)
 	if err != nil {
@@ -342,5 +353,67 @@ func TestAgentCreatesPrefabFromUnsavedScene(t *testing.T) {
 	disk, _ := os.ReadFile(filepath.Join(e.root, filepath.FromSlash(bridgeScene)))
 	if strings.Contains(string(disk), "Ledge") {
 		t.Fatal("the scene file on disk changed")
+	}
+}
+
+func TestAgentProjectPreviewExpiresOnEdit(t *testing.T) {
+	e := bridgeSetup(t, agentbridge.Config{})
+	events := e.turn(t, []backend.Step{{Tool: "project_set", Args: map[string]any{"section": "physics", "field": "gravity", "value": "[0, -15]"}}}, func() {
+		if len(e.b.Pending()) == 0 {
+			return
+		}
+		e.ctx.Project.Window.Title = "New title"
+		if err := e.ctx.Project.Save(); err != nil {
+			t.Fatal(err)
+		}
+		e.approveAll()
+	})
+	got := results(events)
+	if len(got) != 1 || !got[0].Failed || !strings.Contains(got[0].Result, "changed") {
+		t.Fatalf("proposal approval %+v", got)
+	}
+	if y, _ := gravity(t, e.ctx); y == -15 {
+		t.Fatal("stale approval changed gravity")
+	}
+	p, err := project.Load(e.root)
+	if err != nil || p.Window.Title != "New title" || e.doc.History.CanUndo() {
+		t.Fatal("previous edit or history changed", err)
+	}
+}
+
+func TestAgentReferencePreviewUsesCurrentScene(t *testing.T) {
+	e := bridgeSetup(t, agentbridge.Config{})
+	scene, from, to := referencedPair(t, e.ctx)
+	path, _ := e.ctx.Pipeline.PathOf(scene)
+	d, err := e.ctx.Docs.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	replace := backend.Step{Tool: "refs_fix", Args: map[string]any{"from": from.String(), "to": to.String()}}
+	got := results(e.turn(t, []backend.Step{replace}, func() {
+		if len(e.b.Pending()) > 0 {
+			d.MarkDirty()
+			e.approveAll()
+		}
+	}))
+	if len(got) != 1 || !got[0].Failed || !strings.Contains(got[0].Result, "changed") || d.History.CanUndo() {
+		t.Fatalf("stale approval: %+v", got)
+	}
+	got = results(e.turn(t, []backend.Step{replace,
+		{Tool: "refs_find", Args: map[string]any{"asset": to.String()}},
+		{Tool: "refs_find", Args: map[string]any{"asset": scene.String(), "requires": true}},
+	}, e.approveAll))
+	if len(got) != 3 || got[0].Failed || !strings.Contains(got[1].Result, path) || !strings.Contains(got[2].Result, to.String()) {
+		t.Fatalf("live references: %+v", got)
+	}
+	if !strings.Contains(string(d.PreviewBytes()), to.String()) {
+		t.Fatal("edit is absent from scene")
+	}
+	saved, err := os.ReadFile(e.ctx.Pipeline.Abs(path))
+	if err != nil || !strings.Contains(string(saved), from.String()) {
+		t.Fatal("replaced a user's open file", err)
+	}
+	if err := d.History.Undo(); err != nil || !strings.Contains(string(d.PreviewBytes()), from.String()) {
+		t.Fatal(err)
 	}
 }

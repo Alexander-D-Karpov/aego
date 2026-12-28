@@ -179,30 +179,7 @@ func (r *Runtime) Hash(h *rewind.Hasher) {
 		h.String(in.typ.name)
 		vm.HashValues(h, in.typ.vals[in.base:in.base+in.typ.slots])
 	}
-	hashInstances(h, r.instFree)
-	for _, t := range r.types {
-		h.String(t.name)
-		h.Int(t.live)
-		h.Int(len(t.free))
-		for _, f := range t.free {
-			h.Int(f)
-		}
-	}
-	nodes := make([]scene.NodeHandle, 0, len(r.byNode))
-	for n := range r.byNode {
-		nodes = append(nodes, n)
-	}
-	slices.SortFunc(nodes, func(a, b scene.NodeHandle) int {
-		if c := cmp.Compare(a.Index, b.Index); c != 0 {
-			return c
-		}
-		return cmp.Compare(a.Gen, b.Gen)
-	})
-	for _, n := range nodes {
-		h.U32(n.Index)
-		h.U32(n.Gen)
-		hashInstances(h, r.byNode[n])
-	}
+	r.hashLayout(h)
 	for _, l := range [...][]vm.InstanceID{r.update, r.always, r.whenPaused, r.fixed, r.ready} {
 		hashInstances(h, l)
 	}
@@ -226,5 +203,32 @@ func (r *Runtime) Hash(h *rewind.Hasher) {
 	}
 	if r.sig != nil {
 		r.sig.Hash(h)
+	}
+}
+
+func (r *Runtime) hashLayout(h *rewind.Hasher) {
+	hashInstances(h, r.instFree)
+	for _, t := range r.types {
+		h.String(t.name)
+		h.Int(t.live)
+		h.Int(len(t.free))
+		for _, f := range t.free {
+			h.Int(f)
+		}
+	}
+	nodes := make([]scene.NodeHandle, 0, len(r.byNode))
+	for n := range r.byNode {
+		nodes = append(nodes, n)
+	}
+	slices.SortFunc(nodes, func(a, b scene.NodeHandle) int {
+		if c := cmp.Compare(a.Index, b.Index); c != 0 {
+			return c
+		}
+		return cmp.Compare(a.Gen, b.Gen)
+	})
+	for _, n := range nodes {
+		h.U32(n.Index)
+		h.U32(n.Gen)
+		hashInstances(h, r.byNode[n])
 	}
 }

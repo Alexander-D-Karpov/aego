@@ -3,7 +3,6 @@ package main
 import (
 	"flag"
 	"fmt"
-	"go.akarpov.ru/aego/engine/i18n"
 	"os"
 	"os/exec"
 
@@ -11,6 +10,7 @@ import (
 	"go.akarpov.ru/aego/app/projects"
 	"go.akarpov.ru/aego/app/run"
 	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/project"
 )
 
@@ -21,6 +21,9 @@ func scriptTool(p *project.Project, args ...string) int {
 	binary, err := bootstrap.Build(p, bootstrap.HostTarget(), bootstrap.ModeRun, engine.Version, nil)
 	if err != nil {
 		return fail(err)
+	}
+	if len(args) > 0 && args[0] == "test" {
+		return nativeTests(p, binary, args[1:], os.Stdout, os.Stderr)
 	}
 	cmd := exec.Command(binary, append([]string{"--tool"}, args...)...)
 	cmd.Dir = p.Root

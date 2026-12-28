@@ -2,8 +2,6 @@ package edit
 
 import (
 	"errors"
-	"go.akarpov.ru/aego/app/agentui/backend"
-	"go.akarpov.ru/aego/engine/i18n"
 	"os"
 	"os/signal"
 	"runtime/debug"
@@ -11,6 +9,7 @@ import (
 	"time"
 
 	"go.akarpov.ru/aego/app"
+	"go.akarpov.ru/aego/app/agentui/backend"
 	"go.akarpov.ru/aego/app/assembly"
 	"go.akarpov.ru/aego/app/assembly/builtin"
 	"go.akarpov.ru/aego/app/assembly/editors"
@@ -19,11 +18,13 @@ import (
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/stats"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/editor/panels/scripteditor"
 	"go.akarpov.ru/aego/editor/shell"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/base"
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/platform"
 	"go.akarpov.ru/aego/project"
@@ -35,23 +36,25 @@ import (
 var ErrRestart = errors.New("editor restart requested")
 
 type Config struct {
-	Headless   bool
-	Hidden     bool
-	Debug      bool
-	Frames     int
-	Width      int
-	Height     int
-	NoWatch    bool
-	Supervised bool
-	CPUProfile string
-	Recent     string
-	Profile    string
-	Logger     *log.Logger
-	Catalog    assembly.Catalog
+	MetricsReceiver stats.Receiver
+	Headless        bool
+	Hidden          bool
+	Debug           bool
+	Frames          int
+	Width           int
+	Height          int
+	NoWatch         bool
+	Supervised      bool
+	CPUProfile      string
+	Recent          string
+	Profile         string
+	Logger          *log.Logger
+	Catalog         assembly.Catalog
 
 	OpenPath    string
 	NativeNote  string
 	LauncherTab string
+	reviewRoot  string
 	// ExampleLink is an untrusted OS protocol request. The launcher displays the parsed HTTPS origin and waits for confirmation before any network IO.
 	ExampleLink string
 	// RemoteProject is set by the confirmed remote-example launcher.
@@ -72,12 +75,21 @@ type driver struct {
 }
 
 func (d *driver) Update(dt float64) {
+	d.s.tickDebugTest()
 	d.s.syncDocs()
 	d.s.spike()
+	if d.s.Engine.FrameNumber() > 1 {
+		frame := d.s.Engine.Stats()
+		d.s.Metrics.Duration(stats.FrameWork, time.Duration((frame.UpdateTime+frame.RenderTime)*float64(time.Second)))
+	}
 	d.App.Update(dt)
 }
 
 type Session struct {
+	Metrics     *stats.Diagnostics
+	closing     bool
+	cancelTests func()
+	debugTest   *debugTest
 	*app.Host
 	App     *shell.App
 	Scripts *scriptHost
@@ -146,12 +158,19 @@ func Open(p *project.Project, cfg Config, mods ...sdk.Module) (*Session, error) 
 	if cfg.Height <= 0 {
 		cfg.Height = 900
 	}
+	start := time.Now()
+	if cfg.RemoteProject {
+		cfg.MetricsReceiver = nil
+	}
+	metrics := stats.NewDiagnostics(engine.Version, p.GameVersion, cfg.MetricsReceiver)
+	metrics.Count(stats.Launch)
 	made, dirsErr := p.EnsureDirs()
 	cat := cfg.Catalog
 	if cat == nil {
 		cat = editors.With(builtin.Default())
 	}
 	h, err := app.Build(p, app.Config{
+		Diagnostics: metrics,
 		Engine: engine.Config{
 			Title:    p.Name + " — Aego Editor",
 			Width:    cfg.Width,
@@ -175,7 +194,7 @@ func Open(p *project.Project, cfg Config, mods ...sdk.Module) (*Session, error) 
 	if err != nil {
 		return nil, err
 	}
-	s := &Session{Host: h, cfg: cfg, log: h.Log.With(shell.ChannelEditor)}
+	s := &Session{Host: h, Metrics: metrics, cfg: cfg, log: h.Log.With(shell.ChannelEditor)}
 	loadMessages(h.Modules, s.log)
 	i18n.Default().SetDev(cfg.Debug)
 	s.mods = mods
@@ -184,7 +203,8 @@ func Open(p *project.Project, cfg Config, mods ...sdk.Module) (*Session, error) 
 	if st, ok := module.SectionValue[base.Settings](h.Sections, base.Section); ok {
 		s.crashScene, s.spikeMs = st.CrashScene, st.SpikeMs
 	}
-	h.Engine.Jobs().SetPanicHandler(func(rec any, stack []byte) { s.crash("panic", "worker", rec, stack, "") })
+	recordWorker := crash.WorkerHandler(p.Root, "")
+	h.Engine.Jobs().SetPanicHandler(func(v any, stack []byte) { metrics.Count(stats.WorkerPanic); recordWorker(v, stack) })
 	touchRecent(cfg, p.Root, p.Name, s.log)
 	s.Scripts = &scriptHost{
 		bindings: h.Bindings,
@@ -213,6 +233,7 @@ func Open(p *project.Project, cfg Config, mods ...sdk.Module) (*Session, error) 
 		}
 	})
 	s.App = shell.New(shell.Options{
+		Diagnostics:     metrics,
 		Project:         p,
 		Pipeline:        h.Pipeline,
 		Loader:          h.Loader,
@@ -238,32 +259,25 @@ func Open(p *project.Project, cfg Config, mods ...sdk.Module) (*Session, error) 
 		OpenExampleLink: OpenExampleLink,
 		OpenPath:        cfg.OpenPath,
 		NativeNote:      cfg.NativeNote,
+		InspectScenario: s.inspectScenario,
 		RunTests:        s.runTests,
+		StopDebugTest:   s.stopDebugTest,
 		Recent:          cfg.Recent,
 		PrefsDir:        prefsDir(cfg),
 		LogsDir:         LogsDir(),
 		Crash:           func(where string, rec any, stack []byte) { s.crash("panic", where, rec, stack, "") },
-		Exporter: newExporter(p, h.Pipeline, func() []string {
-			var dirty []string
+		Exporter: newExporter(p, h.Pipeline, metrics, func() []string {
 			if s.App != nil {
-				for _, doc := range s.App.Context().Docs.Scripts() {
-					if doc.Dirty() {
-						dirty = append(dirty, doc.Path)
-					}
-				}
-				for _, doc := range s.App.Context().Docs.AssetDocuments() {
-					if doc.Binding.Dirty != nil && doc.Binding.Dirty() {
-						dirty = append(dirty, doc.Path)
-					}
-				}
+				return s.App.Context().Docs.DirtyPaths()
 			}
-			return dirty
+			return nil
 		}),
 		Agent:   s.agentHost(cfg),
 		Proxy:   s.startProxy,
 		Updates: s.updates(cfg),
 	})
 	s.driver = &driver{App: s.App, s: s}
+	metrics.Duration(stats.Load, time.Since(start))
 	return s, nil
 }
 
@@ -366,6 +380,11 @@ func (s *Session) Run() error {
 }
 
 func (s *Session) Close() {
+	s.closing = true
+	if s.Metrics != nil {
+		s.Metrics.Enable(false)
+	}
+	s.stopDebugTest()
 	for _, pr := range i18n.Default().TakeProblems() {
 		s.log.Warn(pr.Message, log.F("code", pr.Code), log.F("key", pr.Key))
 	}

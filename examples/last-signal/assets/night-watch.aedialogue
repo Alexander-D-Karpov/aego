@@ -1,0 +1,9 @@
+dialogue "Night watch" version=1 {
+  speakers=[{id="mira" name="radio.operator" position="left" portraits=[
+    {emotion="neutral" sprite=asset("15d10000000000000000000000000001")}
+  ]}]
+  entry "Night watch" id="tune" {name="start" position=[0,0] next={id="connect" to="lights"}}
+  line "Two lights" id="lights" {speaker="mira" emotion="neutral" text="radio.watchLights" position=[240,0] next={id="read" to="answer"}}
+  line "The reply" id="answer" {speaker="mira" emotion="neutral" text="radio.watchReply" position=[480,0] next={id="return" to="yard"}}
+  end "Back to the platform" id="yard" {result="heard" position=[720,0]}
+}

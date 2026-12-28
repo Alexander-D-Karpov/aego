@@ -16,13 +16,10 @@ import (
 	"go.akarpov.ru/aego/app/assembly"
 	"go.akarpov.ru/aego/app/docstool"
 	"go.akarpov.ru/aego/core/log"
-	"go.akarpov.ru/aego/core/rng"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/script/bind"
 	"go.akarpov.ru/aego/script/bytecode"
 	"go.akarpov.ru/aego/script/diag"
-	"go.akarpov.ru/aego/script/harness"
-	"go.akarpov.ru/aego/script/vm"
 	"go.akarpov.ru/aego/script/workspace"
 	"go.akarpov.ru/aego/sdk"
 )
@@ -30,11 +27,20 @@ import (
 const toolChannel log.Channel = "script"
 
 func Tool(p *project.Project, args []string, stdout, stderr io.Writer, mods ...sdk.Module) int {
+	return ToolIO(p, args, os.Stdin, stdout, stderr, mods...)
+}
+
+// ToolIO connects an isolated script tool session to the supplied streams.
+func ToolIO(p *project.Project, args []string, stdin io.Reader, stdout, stderr io.Writer, mods ...sdk.Module) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: --tool check | test [-run name] [-v] [-budget n] [-seed n] | docs export|check")
+		fmt.Fprintln(stderr, "usage: --tool check | debug | profile | test [-run name] [-v] [-budget n] [-seed n] | docs export|check")
 		return 2
 	}
 	switch args[0] {
+	case "debug":
+		return debugTool(p, args[1:], stdin, stdout, stderr, mods)
+	case "profile":
+		return profileTool(p, args[1:], stdout, stderr, mods)
 	case "check":
 		return toolCheck(p, stderr, mods)
 	case "test":
@@ -51,7 +57,7 @@ func Tool(p *project.Project, args []string, stdout, stderr io.Writer, mods ...s
 	case "agent":
 		return agent.Main(p, args[1:], stdout, stderr, agent.Options{Mods: mods, Run: AgentRunner(mods...)})
 	case "mcp":
-		return mcp.Main(p, args[1:], os.Stdin, stdout, stderr, agent.Options{Mods: mods, Run: AgentRunner(mods...)})
+		return mcp.Main(p, args[1:], stdin, stdout, stderr, agent.Options{Mods: mods, Run: AgentRunner(mods...)})
 	}
 	fmt.Fprintf(stderr, "unknown tool %q\n", args[0])
 	return 2
@@ -85,45 +91,6 @@ func toolCheck(p *project.Project, stderr io.Writer, mods []sdk.Module) int {
 		return 1
 	}
 	return 0
-}
-
-func toolTest(p *project.Project, args []string, stdout, stderr io.Writer, mods []sdk.Module) int {
-	flags := flag.NewFlagSet("test", flag.ContinueOnError)
-	flags.SetOutput(stderr)
-	filter := flags.String("run", "", "only run tests whose name contains this")
-	verbose := flags.Bool("v", false, "list passing tests too")
-	budget := flags.Uint64("budget", 10_000_000, "instruction budget per test")
-	seed := flags.Uint64("seed", 1, "seed for aego/rand")
-	if err := flags.Parse(args); err != nil {
-		return 2
-	}
-	reg, err := ScriptBindings(p, assembly.Options{Seed: *seed, Testing: true}, mods...)
-	if err != nil {
-		fmt.Fprintln(stderr, "aego:", err)
-		return 2
-	}
-	ws, err := toolWorkspace(p, reg, true)
-	if err != nil {
-		fmt.Fprintln(stderr, "aego:", err)
-		return 1
-	}
-	g, ds := ws.BuildWith(workspace.BuildOptions{IncludeTests: true})
-	diag.Print(stderr, g.Sources, ds)
-	if diag.HasErrors(ds) {
-		return 1
-	}
-	lg := log.New(log.NewTextSink(stderr))
-	ctx := &bind.Ctx{Log: lg.With(toolChannel), Random: rng.New(*seed)}
-	rep, err := harness.Run(g, reg, ctx, harness.Options{VM: vm.Options{Budget: *budget}, Filter: *filter})
-	if err != nil {
-		fmt.Fprintln(stderr, "aego:", err)
-		return 1
-	}
-	rep.Print(stdout, *verbose)
-	if rep.Failed > 0 {
-		return 1
-	}
-	return testUI(p, *filter, stdout, stderr, mods)
 }
 
 func Dump(ws *workspace.Workspace, target, fn string, stdout, stderr io.Writer) int {

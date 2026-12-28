@@ -3,7 +3,7 @@ ui version=1 {
   size=[704,396] scaleMode=fit
   domain="radio"
   panel "Yard" version=1 id=node("15200000000000000000000000000201") {
-    children=[node("15200000000000000000000000000202"),node("15200000000000000000000000000203")]
+    children=[node("15200000000000000000000000000202"),node("15200000000000000000000000000203"),node("16ea0000000000000000000000000030")]
   }
   notice "Incoming" version=1 id=node("15200000000000000000000000000202") {
     worldAnchor=true open=true tooltipDelay=6 tooltipGap=35
@@ -13,5 +13,10 @@ ui version=1 {
   label "Movement" version=1 id=node("15200000000000000000000000000203") {
     anchors=[0.5,1,0.5,1] pivot=[0.5,1] rect=[0,-112,560,26] fontSize=14 ink=#f1b665ff
     text="Move with A / D" bindings=[{source=locale path="cartMove" target=text}]
+  }
+  button "Night watch" version=1 id=node("16ea0000000000000000000000000030") {
+    anchors=[0.5,1,0.5,1] pivot=[0.5,1] rect=[120,-20,216,38] fontSize=15 action="watch" scriptEvent=OnUICommand
+    fill=#1c3948ff border=#5c8894ff borderWidth=1 ink=#f4f2e5ff focusColor=#ffc26fff cursor=hand
+    bindings=[{source=param path="recording" target=text optional=true fallback=""},{source=param path="available" target=visible optional=true fallback=false}]
   }
 }

@@ -1,4 +1,166 @@
 messages version=1 lang=ru {
+  msg "editor.projectsettings.group_project" {
+    text="Общие"
+  }
+  msg "editor.projectsettings.group_display" {
+    text="Экран"
+  }
+  msg "editor.projectsettings.group_quality" {
+    text="Качество"
+  }
+  msg "editor.projectsettings.group_input" {
+    text="Ввод"
+  }
+  msg "editor.projectsettings.group_audio" {
+    text="Звук"
+  }
+  msg "editor.projectsettings.group_localization" {
+    text="Локализация"
+  }
+  msg "editor.projectsettings.group_accessibility" {
+    text="Специальные возможности"
+  }
+  msg "editor.projectsettings.group_simulation" {
+    text="Симуляция"
+  }
+  msg "editor.projectsettings.group_physics" {
+    text="Физика"
+  }
+  msg "editor.projectsettings.group_navigation" {
+    text="Навигация"
+  }
+  msg "editor.projectsettings.group_network" {
+    text="Сеть"
+  }
+  msg "editor.projectsettings.group_persistence" {
+    text="Сохранения"
+  }
+  msg "editor.projectsettings.group_resources" {
+    text="Ресурсы"
+  }
+  msg "editor.projectsettings.group_export" {
+    text="Экспорт"
+  }
+  msg "editor.projectsettings.group_integrations" {
+    text="Интеграции"
+  }
+  msg "editor.projectsettings.group_diagnostics" {
+    text="Диагностика"
+  }
+  msg "editor.projectsettings.dependencies" {
+    text="Модули и зависимости"
+  }
+  msg "editor.projectsettings.need_owner" {
+    text="Для раздела «{group}» подключите модуль с настройками проекта."
+  }
+  msg "editor.projectsettings.network_provider" {
+    text="Подключите сетевое расширение, чтобы настроить этот раздел."
+  }
+  msg "editor.projectsettings.owner_version" {
+    text="Перед правкой проверьте версию модуля на панели проблем."
+  }
+  msg "editor.projectsettings.desktop" {
+    text="Компьютер"
+  }
+  msg "editor.projectsettings.layer" {
+    text="Изменять для"
+  }
+  msg "editor.projectsettings.compare_layers" {
+    text="Сравнить настройки"
+  }
+  msg "editor.projectsettings.compare_with" {
+    text="Сравнить с"
+  }
+  msg "editor.projectsettings.inherited_quality" {
+    text="Выберите качество в настройках платформы."
+  }
+  msg "editor.projectsettings.all" {
+    text="Все настройки"
+  }
+  msg "editor.projectsettings.changed" {
+    text="Изменённые в черновике"
+  }
+  msg "editor.projectsettings.explicit" {
+    text="Заданные в этом слое"
+  }
+  msg "editor.projectsettings.restart" {
+    text="Требуют перезапуска"
+  }
+  msg "editor.projectsettings.disabled" {
+    text="Недоступные"
+  }
+  msg "editor.projectsettings.issues" {
+    text="С проблемами"
+  }
+  msg "editor.projectsettings.show" {
+    text="Показать"
+  }
+  msg "editor.projectsettings.missing_provider" {
+    text="Перед экспортом этих настроек подключите совместимый модуль"
+  }
+  msg "editor.projectsettings.bad_import" {
+    text="Проверьте формат профиля, версию и подключённые модули."
+  }
+  msg "editor.projectsettings.same_profile" {
+    text="У игрока уже такие настройки."
+  }
+  msg "editor.projectsettings.profile_tools" {
+    text="Профили игрока"
+  }
+  msg "editor.projectsettings.profile_unreadable" {
+    text="Не удалось открыть локальные профили."
+  }
+  msg "editor.projectsettings.profile_scope" {
+    text="Переносятся только выбранные игроком настройки доступности, громкости, масштаба интерфейса и лимита кадров. Настройки проекта сохранятся."
+  }
+  msg "editor.projectsettings.import_again" {
+    text="Настройки изменились. Снова откройте предпросмотр профиля."
+  }
+  msg "editor.projectsettings.merge_player" {
+    text="Применить к игроку"
+  }
+  msg "editor.projectsettings.profile_applied" {
+    text="Настройки игрока обновлены."
+  }
+  msg "editor.projectsettings.cancel_import" {
+    text="Отменить импорт"
+  }
+  msg "editor.projectsettings.export_player" {
+    text="Скопировать профиль"
+  }
+  msg "editor.projectsettings.copied_player" {
+    text="Профиль скопирован."
+  }
+  msg "editor.projectsettings.import_player" {
+    text="Просмотреть из буфера"
+  }
+  msg "editor.projectsettings.local_profile" {
+    text="Копия"
+  }
+  msg "editor.projectsettings.read_profile" {
+    text="Просмотреть копию"
+  }
+  msg "editor.projectsettings.profile_empty" {
+    text="Чтобы создать копию, измените переносимую настройку в игре."
+  }
+  msg "editor.projectsettings.profile_name" {
+    text="Новое имя профиля"
+  }
+  msg "editor.projectsettings.profile_failed" {
+    text="Проверьте имя и заново откройте список профилей."
+  }
+  msg "editor.projectsettings.store_profile" {
+    text="Сохранить копию"
+  }
+  msg "editor.projectsettings.clone_profile" {
+    text="Дублировать копию"
+  }
+  msg "editor.projectsettings.rename_profile" {
+    text="Переименовать копию"
+  }
+  msg "editor.projectsettings.applied_live" {
+    text="часть настроек применена, остальные вступят в силу при следующем запуске игры"
+  }
   msg "editor.projectsettings.apply" {
     text="Применить"
   }
@@ -11,6 +173,9 @@ messages version=1 lang=ru {
   msg "editor.projectsettings.col_value" {
     text="Значение"
   }
+  msg "editor.projectsettings.copy_id" {
+    text="Нажмите, чтобы скопировать ключ настройки"
+  }
   msg "editor.projectsettings.default_for_players" {
     text="по умолчанию для игроков"
   }
@@ -19,6 +184,12 @@ messages version=1 lang=ru {
   }
   msg "editor.projectsettings.direct_touch" {
     text="Касания без геймпада в веб-игре"
+  }
+  msg "editor.projectsettings.game_version" {
+    text="Версия игры"
+  }
+  msg "editor.projectsettings.player_layer" {
+    text="Игрок"
   }
   msg "editor.projectsettings.recording" {
     text="Разрешить локальную запись игры"
@@ -69,16 +240,34 @@ messages version=1 lang=ru {
     text="Недоступно на этом устройстве или в текущем режиме."
   }
   msg "editor.projectsettings.project_aego_changed_while_project" {
-    text="project.aego изменился, пока в настройках проекта есть неприменённые изменения: «Применить» перезапишет его, «Вернуть» загрузит"
+    text="Настройки изменились в другом месте. Сравните правки перед возвратом к текущей версии."
+  }
+  msg "editor.projectsettings.restart_needed" {
+    text="Вступит в силу после перезапуска"
   }
   msg "editor.projectsettings.revert" {
     text="Вернуть"
+  }
+  msg "editor.projectsettings.review" {
+    text="Сравнить изменения project.aego в Code"
   }
   msg "editor.projectsettings.saved_project_aego_note" {
     text="project.aego сохранён, {note}"
   }
   msg "editor.projectsettings.saved_project_aego_settings_apply" {
     text="project.aego сохранён, настройки применятся при следующем запуске игры"
+  }
+  msg "editor.projectsettings.applied_default" {
+    text="Применено"
+  }
+  msg "editor.projectsettings.draft_values" {
+    text="Значения из черновика"
+  }
+  msg "editor.projectsettings.session_layer" {
+    text="Сеанс"
+  }
+  msg "editor.projectsettings.stale" {
+    text="Проект изменился. Сравните значения и загрузите актуальную версию перед применением."
   }
   msg "editor.projectsettings.starting_values_of_player_settings" {
     text="Начальные значения настроек игрока. Игроки меняют их в настройках игры; эта страница задаёт, что получит новый игрок."
@@ -502,6 +691,9 @@ messages version=1 lang=ru {
   }
   msg "settings.reset_to" {
     text="Сбросить на {value}"
+  }
+  msg "editor.projectsettings.pending_restart" {
+    text="Сейчас {active} · После перезапуска {next}"
   }
   msg "settings.restart" {
     text="Часть изменений вступит в силу после перезапуска"

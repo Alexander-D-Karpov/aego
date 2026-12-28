@@ -21,6 +21,7 @@ const (
 	PackedVersion = 2
 	Release       = "release"
 	Development   = "development"
+	Debug         = "debug"
 )
 
 var CoreBlocks = []string{"window", "defaults"}
@@ -65,12 +66,14 @@ func validArchiveName(name string) bool {
 }
 
 type Data struct {
-	Archive string
-	Engine  string
-	Profile string
-	Target  string
-	Game    Game
-	Index   *asset.Index
+	Packages   []Package
+	Generation string
+	Archive    string
+	Engine     string
+	Profile    string
+	Target     string
+	Game       Game
+	Index      *asset.Index
 }
 
 func (d *Data) Release() bool {
@@ -95,6 +98,7 @@ type Size struct {
 }
 
 type Export struct {
+	Payload     string
 	Engine      string
 	Game        string
 	GameVersion string
@@ -182,6 +186,12 @@ func header(doc *aetext.Node, head, file string, supported int) error {
 
 func EncodeData(d *Data) ([]byte, error) {
 	version := Version
+	if len(d.Packages) > 0 || d.Generation != "" {
+		if err := d.checkPackages(); err != nil {
+			return nil, err
+		}
+		version = SetVersion
+	}
 	if d.Archive != "" {
 		if !validArchiveName(d.Archive) {
 			return nil, errs.New(errs.AssetBadIndex, "invalid game archive name")
@@ -191,6 +201,9 @@ func EncodeData(d *Data) ([]byte, error) {
 	root := &aetext.Node{Head: "manifest", Attrs: []aetext.Field{integer("version", int64(version))}}
 	if d.Archive != "" {
 		root.Fields = append(root.Fields, text("archive", d.Archive))
+	}
+	if version == SetVersion {
+		d.writePackages(root)
 	}
 	root.Fields = append(root.Fields, text("engine", d.Engine), text("profile", d.Profile), text("target", d.Target))
 	g := &aetext.Node{Head: "game"}
@@ -226,16 +239,25 @@ func EncodeData(d *Data) ([]byte, error) {
 }
 
 func DecodeData(src []byte, file string) (*Data, error) {
-	doc, err := aetext.Parse(src, file)
+	if len(src) > MaxManifestBytes {
+		return nil, errs.New(errs.AssetBadIndex, "manifest size exceeds limit")
+	}
+	doc, err := aetext.ParseLimited(src, file, aetext.Limits{MaxDepth: 128, MaxItems: 2 << 20})
 	if err != nil {
 		return nil, err
 	}
-	if err := header(doc, "manifest", file, PackedVersion); err != nil {
+	if err := header(doc, "manifest", file, SetVersion); err != nil {
 		return nil, err
 	}
 	d := &Data{Engine: getStr(doc, "engine"), Profile: getStr(doc, "profile"), Target: getStr(doc, "target")}
 	d.Archive = getStr(doc, "archive")
-	version, _ := doc.Attr("version")
+	version, ok := doc.Attr("version")
+	if ok && (version.Kind != aetext.VInt || version.Int < 1 || version.Int > SetVersion) {
+		return nil, errs.New(errs.AssetBadIndex, "unsupported manifest version")
+	}
+	if err := d.readPackages(doc, version.AsInt()); err != nil {
+		return nil, err
+	}
 	if version.AsInt() == PackedVersion || d.Archive != "" {
 		if version.AsInt() != PackedVersion || !validArchiveName(d.Archive) {
 			return nil, errs.New(errs.AssetBadIndex, "invalid game archive declaration")
@@ -278,6 +300,11 @@ func DecodeData(src []byte, file string) (*Data, error) {
 	if ib == nil {
 		return nil, errs.New(errs.AssetBadIndex, "the manifest has no asset index", log.F("file", file))
 	}
+	if version.Int == SetVersion {
+		if err := d.checkPackages(); err != nil {
+			return nil, err
+		}
+	}
 	if d.Index, err = asset.ReadIndex(aetext.Write(ib), file); err != nil {
 		return nil, err
 	}
@@ -296,6 +323,9 @@ func EncodeExport(x *Export) []byte {
 		text("binary", x.Binary),
 		integer("binarySize", x.BinarySize),
 	)
+	if x.Payload != "" {
+		root.Fields = append(root.Fields, text("payload", x.Payload))
+	}
 	if x.BinaryGzip > 0 {
 		root.Fields = append(root.Fields, integer("binaryGzip", x.BinaryGzip))
 	}
@@ -334,7 +364,7 @@ func DecodeExport(src []byte, file string) (*Export, error) {
 	if err := header(doc, "export", file, Version); err != nil {
 		return nil, err
 	}
-	x := &Export{
+	x := &Export{Payload: getStr(doc, "payload"),
 		Engine: getStr(doc, "engine"), Game: getStr(doc, "game"), GameVersion: getStr(doc, "gameVersion"),
 		Module: getStr(doc, "module"), Target: getStr(doc, "target"), Profile: getStr(doc, "profile"),
 		Binary: getStr(doc, "binary"), BinarySize: getInt(doc, "binarySize"), BinaryGzip: getInt(doc, "binaryGzip"), Modules: getStrs(doc, "modules"),

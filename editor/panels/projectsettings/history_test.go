@@ -1,7 +1,12 @@
 package projectsettings_test
 
 import (
+	"bytes"
+	"errors"
+	"os"
+	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"go.akarpov.ru/aego/app/edit"
@@ -10,8 +15,10 @@ import (
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/engine/settings"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/sdk"
 )
 
 const section = "engine"
@@ -20,6 +27,7 @@ type rig struct {
 	p        *projectsettings.Panel
 	sec      *module.Section
 	sections *module.Sections
+	settings *settings.Store
 }
 
 func newRig(t *testing.T) rig {
@@ -28,7 +36,12 @@ func newRig(t *testing.T) rig {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s, err := edit.Open(p, edit.Config{Headless: true, NoWatch: true, Logger: log.Nop()})
+	return openRig(t, p)
+}
+
+func openRig(t *testing.T, p *project.Project, mods ...sdk.Module) rig {
+	t.Helper()
+	s, err := edit.Open(p, edit.Config{Headless: true, NoWatch: true, Logger: log.Nop()}, mods...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -42,7 +55,7 @@ func newRig(t *testing.T) rig {
 	if !ok || sec.Type == nil {
 		t.Fatal("no engine section")
 	}
-	return rig{p: pn.(*projectsettings.Panel), sec: sec, sections: s.Host.Sections}
+	return rig{p: pn.(*projectsettings.Panel), sec: sec, sections: s.Host.Sections, settings: s.Settings}
 }
 
 func (r rig) field() *schema.FieldDescriptor {
@@ -174,6 +187,29 @@ func TestMixerSearchTargetsTheVisibleRow(t *testing.T) {
 	}
 }
 
+func TestSettingsGroupFollowsProvider(t *testing.T) {
+	r := newRig(t)
+	bundle := i18n.Default()
+	before := bundle.Language()
+	defer bundle.SetLanguage(before)
+	for _, tc := range []struct{ lang, want string }{{i18n.English, "Physics"}, {i18n.Russian, "Физика"}} {
+		bundle.SetLanguage(tc.lang)
+		found := 0
+		for _, item := range r.p.Index() {
+			if item.Page != "group/simulation" || item.Field != "" {
+				continue
+			}
+			found++
+			if item.Label != tc.want || !strings.Contains(item.Keywords, "Physics") || !strings.Contains(item.Keywords, "Физика") {
+				t.Errorf("provider search in %s: %+v", tc.lang, item)
+			}
+		}
+		if found != 1 {
+			t.Errorf("found %d simulation groups", found)
+		}
+	}
+}
+
 func TestAnimationSettingsSearchUsesBothLanguages(t *testing.T) {
 	r := newRig(t)
 	bundle := i18n.Default()
@@ -195,5 +231,202 @@ func TestAnimationSettingsSearchUsesBothLanguages(t *testing.T) {
 		if bundle.Language() != lang {
 			t.Fatalf("index changed the active UI language: %s", bundle.Language())
 		}
+	}
+}
+
+func (r rig) persisted(t *testing.T) *project.Project {
+	t.Helper()
+	v, err := project.Load(filepath.Dir(r.p.FilePathTest()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v
+}
+
+type timingModule struct{}
+
+func (timingModule) Info() sdk.ModuleInfo { return sdk.ModuleInfo{ID: "timing", Version: "1.0.0"} }
+func (timingModule) Register(r *sdk.Registry) error {
+	sdk.Setting(r, sdk.SettingDesc{ID: "timing.limit", Kind: sdk.SettingInt, Default: sdk.SettingIntValue(60), Title: "Frame limit", Category: "Timing", Flags: sdk.SettingProject})
+	return nil
+}
+
+func TestApplyAllOwnersAndUndoTogether(t *testing.T) {
+	for _, version := range []string{"legacy", "current"} {
+		for _, provider := range []string{"builtin", "extension"} {
+			for _, source := range []string{"disk", "live"} {
+				name := version + "/" + provider + "/" + source
+				t.Run(name, func(t *testing.T) {
+					checkApplyOwners(t, name, version == "current", provider == "extension", source == "live")
+				})
+			}
+		}
+	}
+}
+
+func checkApplyOwners(t *testing.T, name string, current, extension, live bool) {
+	doc, err := project.Create(t.TempDir(), "SettingsUndo", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var mods []sdk.Module
+	key := "display.frameLimit"
+	if extension {
+		mods = []sdk.Module{timingModule{}}
+		key = "timing.limit"
+	}
+	if current {
+		doc.Override("desktop", key, aetext.Int(75))
+		doc.Override("web", key, aetext.Int(40))
+		if err := doc.Save(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !live {
+		doc, err = project.Load(doc.Root)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	r := openRig(t, doc, mods...)
+	k := r.settings.Key(key)
+	initial := r.settings.Int(k)
+	if k == 0 || current && initial != 75 {
+		t.Fatal(key, initial)
+	}
+	old := r.persisted(t)
+	original, err := os.ReadFile(r.p.FilePathTest())
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.setHz(30)
+	r.p.EditTitleTest("After")
+	if err := r.p.EditDefaultTest("desktop", key, schema.Int64(90)); err != nil {
+		t.Fatal(err)
+	}
+	var transitions []float64
+	r.p.SetReconfigureTest(func() error {
+		var v schema.Value
+		cur, _ := r.sections.Get(section)
+		r.field().Get(reflect.ValueOf(cur).UnsafePointer(), &v)
+		transitions = append(transitions, v.F)
+		want := initial
+		if v.F == 30 {
+			want = 90
+		}
+		if r.settings.Int(k) != want {
+			t.Fatal("partial configuration", v.F, r.settings.Int(k))
+		}
+		if len(transitions) == 1 {
+			return errors.New("cannot reconfigure")
+		}
+		return nil
+	})
+	// A competing write after editing must leave the live draft intact.
+	if live {
+		other := r.persisted(t)
+		other.Window.Title = "Changed"
+		if err := other.Save(); err != nil {
+			t.Fatal(err)
+		}
+		if r.p.ApplyTest() == "" || r.hz() != 30 || r.settings.Int(k) != initial || r.persisted(t).Window.Title != "Changed" || len(transitions) != 0 {
+			t.Fatal("lost competing edit or reconfigured a stale draft", transitions)
+		}
+		if err := os.WriteFile(r.p.FilePathTest(), original, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if msg := r.p.ApplyTest(); msg == "" || r.hz() != 30 || r.persisted(t).Revision() != old.Revision() || r.settings.Int(k) != initial || !reflect.DeepEqual(transitions, []float64{30, 0}) {
+		t.Fatal(msg, r.hz(), transitions)
+	}
+	if msg := r.p.ApplyTest(); msg != "" {
+		t.Fatal(msg)
+	}
+	after := r.persisted(t)
+	if after.Window.Title != "After" || after.Block(section) == nil || r.hz() != 30 || r.settings.Int(k) != 90 {
+		t.Fatal("missing settings after apply")
+	}
+	if v, ok := after.OverrideBlock("desktop").Field(key); !ok || v.Int != 90 {
+		t.Fatal("missing limit", key)
+	}
+	r.p.Undo()
+	if r.hz() != 0 || r.persisted(t).Revision() != old.Revision() || r.settings.Int(k) != initial || r.p.CanUndo() || !r.p.CanRedo() {
+		t.Fatal("did not undo one whole apply")
+	}
+	r.p.Redo()
+	if r.hz() != 30 || r.settings.Int(k) != 90 || r.persisted(t).Revision() != after.Revision() || !reflect.DeepEqual(transitions, []float64{30, 0, 30, 0, 30}) {
+		t.Fatal("redo", transitions)
+	}
+	for _, action := range []string{"change", "undo", "redo"} {
+		t.Logf("owners %s/%s checked", name, action)
+	}
+}
+
+func TestSettingsConflictKeepsDraft(t *testing.T) {
+	r := newRig(t)
+	r.setHz(30)
+	other := r.persisted(t)
+	other.Window.Title = "External edit"
+	if err := other.Save(); err != nil {
+		t.Fatal(err)
+	}
+	if msg := r.p.ApplyTest(); msg == "" || r.hz() != 30 || r.persisted(t).Revision() != other.Revision() {
+		t.Fatal("overwrote another draft", msg)
+	}
+	r.p.Undo()
+	if r.hz() != 0 {
+		t.Fatal("lost draft history")
+	}
+}
+func TestSettingsUndoChecksSourceBytes(t *testing.T) {
+	r := newRig(t)
+	r.setHz(30)
+	if msg := r.p.ApplyTest(); msg != "" {
+		t.Fatal(msg)
+	}
+	file := r.p.FilePathTest()
+	edit := append(r.persisted(t).Encode(), '\n')
+	if err := os.WriteFile(file, edit, 0600); err != nil {
+		t.Fatal(err)
+	}
+	r.p.Undo()
+	if data, err := os.ReadFile(file); err != nil || string(data) != string(edit) || !r.p.CanUndo() || r.hz() != 30 {
+		t.Fatal("overwrote outside change or moved the history cursor")
+	}
+}
+
+func TestReviewBeforeApply(t *testing.T) {
+	r := newRig(t)
+	r.setHz(77)
+	r.p.EditTitleTest("Review only")
+	path := r.p.FilePathTest()
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var preview []byte
+	err = r.p.ReviewTest(func(before, after []byte) {
+		if !bytes.Equal(raw, before) {
+			t.Error("review lost source text")
+		}
+		preview = after
+	})
+	if err != nil || !bytes.Contains(preview, []byte("Review only")) || !bytes.Contains(preview, []byte("77")) {
+		t.Fatal(err, string(preview))
+	}
+	if b, err := os.ReadFile(path); err != nil || !bytes.Equal(b, raw) {
+		t.Fatal("review wrote source", err)
+	}
+	if msg := r.p.ApplyTest(); msg != "" {
+		t.Fatal(msg)
+	}
+	if b, err := os.ReadFile(path); err != nil || !bytes.Equal(b, preview) {
+		t.Fatal("review differs from applied settings", err, string(b))
+	}
+	if err := os.WriteFile(path, append(preview, '\n'), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.p.ReviewTest(func([]byte, []byte) { t.Fatal("published stale review") }); !errors.Is(err, project.ErrChanged) {
+		t.Fatal("external edit", err)
 	}
 }

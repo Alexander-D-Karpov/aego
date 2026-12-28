@@ -43,6 +43,8 @@ type Panel struct {
 	rows    []row
 	open    map[string]bool
 	current string
+	address string
+	jump    bool
 	back    []string
 	fwd     []string
 	text    richtext.Text
@@ -88,6 +90,13 @@ func (p *Panel) Scope() string {
 	return "docs"
 }
 
+func (p *Panel) Address() string {
+	if p.jump {
+		return p.current
+	}
+	return p.address
+}
+
 func (p *Panel) Current() string {
 	return p.current
 }
@@ -96,10 +105,18 @@ func (p *Panel) Show(ref, query string) {
 	if p.reg == nil {
 		return
 	}
+	if strings.TrimPrefix(ref, "ref:") == strings.TrimPrefix(context.GuideSettings, "ref:") && query != "" {
+		for _, prefix := range []string{regdocs.SettingPrefix, regdocs.SectionsPrefix} {
+			if _, ok := p.reg.Get(prefix + query); ok {
+				ref = prefix + query
+				break
+			}
+		}
+	}
 	if ref != "" {
-		if e, ok := p.reg.Resolve(ref); ok {
+		if address, ok := p.resolve(ref); ok {
 			p.query = ""
-			p.navigate(e.ID, true)
+			p.navigate(address, true)
 			return
 		}
 	}
@@ -116,19 +133,23 @@ func (p *Panel) Show(ref, query string) {
 	}
 }
 
-func (p *Panel) navigate(id string, record bool) {
+func (p *Panel) navigate(address string, record bool) {
+	id := address
+	if _, ok := p.reg.Get(id); !ok {
+		id, _, _ = strings.Cut(address, "#")
+	}
 	e, ok := p.get(id)
 	if !ok {
 		return
 	}
-	if record && p.current != "" && p.current != id {
-		p.back = append(p.back, p.current)
+	if record && p.address != "" && p.address != address {
+		p.back = append(p.back, p.address)
 		if len(p.back) > historyMax {
 			p.back = p.back[1:]
 		}
 		p.fwd = p.fwd[:0]
 	}
-	p.current = id
+	p.current, p.address, p.jump = id, address, id != address
 	if e.Group != "" {
 		p.open[groupKey(e.Group)] = true
 	}
@@ -151,7 +172,7 @@ func (p *Panel) step(from, to *[]string) {
 	}
 	id := (*from)[n-1]
 	*from = (*from)[:n-1]
-	*to = append(*to, p.current)
+	*to = append(*to, p.address)
 	p.navigate(id, false)
 }
 
@@ -182,6 +203,19 @@ func (p *Panel) page(e regdocs.Entry) []richtext.Block {
 	if e.Signature != "" {
 		out = append(out, richtext.Block{Kind: richtext.CodeBlock, Lang: "aes", Lines: strings.Split(e.Signature, "\n")})
 	}
+	if f := e.Field; f != nil {
+		for _, info := range []struct{ label, value string }{
+			{i18n.Tr("editor.docs.type", "Type"), f.Type},
+			{i18n.Tr("editor.docs.default", "Default"), f.Default},
+			{i18n.Tr("editor.docs.range", "Range"), f.Range},
+		} {
+			if info.value != "" {
+				out = append(out, richtext.Block{Kind: richtext.Paragraph, Spans: []richtext.Span{
+					{Text: info.label + "  ", Style: richtext.Strong}, {Text: info.value, Style: richtext.Code},
+				}})
+			}
+		}
+	}
 	out = append(out, richtext.Parse(stripTitle(e.Body))...)
 	if e.Example != "" {
 		out = append(out,
@@ -189,6 +223,9 @@ func (p *Panel) page(e regdocs.Entry) []richtext.Block {
 			richtext.Block{Kind: richtext.CodeBlock, Lang: "aes", Lines: strings.Split(e.Example, "\n")})
 	}
 	var links []richtext.Span
+	if strings.HasPrefix(e.ID, regdocs.SettingPrefix) || strings.HasPrefix(e.ID, regdocs.SectionsPrefix) && e.Field != nil {
+		links = append(links, richtext.Span{Text: i18n.Tr("editor.docs.settings", "Settings guide"), Target: context.GuideSettings})
+	}
 	if e.Location.Stub != "" {
 		links = append(links, richtext.Span{Text: i18n.Tr("editor.docs.open_stub", "Open stub"), Target: e.Location.Stub + "#" + e.Location.Symbol})
 	}
@@ -202,8 +239,9 @@ func (p *Panel) page(e regdocs.Entry) []richtext.Block {
 		out = append(out, richtext.Block{Kind: richtext.Paragraph, Spans: links})
 	}
 	if kids := p.reg.Children(e.ID); len(kids) > 0 {
-		out = append(out, richtext.Block{Kind: richtext.Heading, Level: 2, Spans: spans("Contents", richtext.Plain)})
+		out = append(out, richtext.Block{Kind: richtext.Heading, Level: 2, Spans: spans(i18n.Tr("editor.docs.contents", "Contents"), richtext.Plain)})
 		for _, k := range kids {
+			k = localizedEntry(k)
 			item := []richtext.Span{{Text: k.Title, Target: "ref:" + k.ID}}
 			if f := k.Field; f != nil {
 				t := "  " + f.Type
@@ -219,7 +257,7 @@ func (p *Panel) page(e regdocs.Entry) []richtext.Block {
 		}
 	}
 	if len(e.Related) > 0 {
-		out = append(out, richtext.Block{Kind: richtext.Heading, Level: 2, Spans: spans("Related guides", richtext.Plain)})
+		out = append(out, richtext.Block{Kind: richtext.Heading, Level: 2, Spans: spans(i18n.Tr("editor.docs.related_guides", "Related guides"), richtext.Plain)})
 		for _, id := range e.Related {
 			if re, ok := p.get(id); ok {
 				out = append(out, richtext.Block{Kind: richtext.ListItem, Spans: []richtext.Span{{Text: re.Title, Target: "ref:" + id}}})
@@ -313,8 +351,8 @@ func (p *Panel) follow(target string) {
 	case strings.HasPrefix(target, "http://"), strings.HasPrefix(target, "https://"):
 		p.notes.Notify(context.LevelInfo, target)
 	default:
-		if e, ok := p.reg.Resolve(target); ok {
-			p.navigate(e.ID, true)
+		if address, ok := p.resolve(target); ok {
+			p.navigate(address, true)
 			return
 		}
 		p.notes.Notify(context.LevelWarn, i18n.Note("editor.docs.no_documentation_entry_trimprefix", "No documentation entry {trimprefix}", i18n.Str("trimprefix", strings.TrimPrefix(target, "ref:"))))
@@ -344,8 +382,8 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	if lang := i18n.Default().Language(); lang != p.lang {
 		p.lang, p.dirty = lang, true
 		if e, ok := p.get(p.current); ok {
-			// Keep the current page and scroll position when changing language.
 			p.text.Replace(p.page(e))
+			p.jump = p.current != p.address
 		}
 	}
 	if p.current == "" {
@@ -455,6 +493,7 @@ func (p *Panel) drawPage(ui *core.Context, r mathx.Rect) {
 	p.crumbs(ui, mathx.Rect{X: cx, Y: bar.Y, W: max(0, bar.X+bar.W-cx), H: bar.H})
 	body := mathx.Rect{X: r.X, Y: bar.Y + bar.H + th.Spacing, W: r.W, H: max(0, r.H-bar.H-th.Spacing)}
 	p.text.RunButtons = p.Run != nil
+	p.revealHeading(ui, body.W)
 	act := p.text.Draw(ui, ui.ID("page"), body)
 	if act.Target != "" {
 		p.follow(act.Target)
@@ -470,6 +509,12 @@ func (p *Panel) get(id string) (regdocs.Entry, bool) {
 	if !ok {
 		return e, false
 	}
+	e = localizedEntry(e)
+	e.Body = regdocs.HideChecks(e.Body)
+	return e, true
+}
+
+func localizedEntry(e regdocs.Entry) regdocs.Entry {
 	if t, has := e.Translations[i18n.Default().Language()]; has {
 		if t.Title != "" && e.Field == nil {
 			e.Title = t.Title
@@ -480,7 +525,9 @@ func (p *Panel) get(id string) (regdocs.Entry, bool) {
 		if t.Body != "" {
 			e.Body = t.Body
 		}
+		if t.Summary != "" {
+			e.Summary = t.Summary
+		}
 	}
-	e.Body = regdocs.HideChecks(e.Body)
-	return e, true
+	return e
 }

@@ -312,3 +312,26 @@ func TestStubs(t *testing.T) {
 		t.Fatal("stub for an unknown module")
 	}
 }
+
+func TestHostArgumentUsesAnalyzedLiteral(t *testing.T) {
+	s, w, _ := setup(t, func(reg *bind.Registry) {
+		bind.Proc2(reg.Module("aego/settings"), "SetString", func(*bind.Ctx, string, string) {})
+	})
+	for _, tc := range []struct {
+		line  string
+		index int
+	}{
+		{`settings.SetString("display.win|dow.mode", "foo")`, 0},
+		{`settings.SetString("foo","display.|window.mode")`, 1},
+		{`// settings.SetString("display.|window.mode","foo")`, -1},
+		{`k := "display.|window.mode"`, -1},
+		{`settings.SetString("display.|" + "window.mode","foo")`, -1},
+	} {
+		src := strings.Replace(strings.Replace(scriptTmpl, "game/combat", "aego/settings", 1), "CURSOR", tc.line, 1)
+		file, off := overlay(t, s, w, src)
+		arg, ok := HostStringAt(s.Latest(), file, off)
+		if ok != (tc.index >= 0) || ok && (arg.Index != tc.index || arg.Value != "display.window.mode" || arg.Module != "aego/settings" || arg.Function != "SetString") {
+			t.Fatalf("%s gave %+v, %t", tc.line, arg, ok)
+		}
+	}
+}

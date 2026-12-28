@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"image"
 	"image/color"
@@ -45,9 +46,9 @@ func (c *counter) Render(_ context.Context, f capture.Frame, dst *image.RGBA, pc
 	return nil
 }
 
-func export(path string) error {
+func export(path string, rate int) error {
 	p, err := capture.NewPlan(capture.Config{
-		Format: matroska.Format{Width: 1280, Height: 720, Channels: 2, Rate: 48000},
+		Format: matroska.Format{Width: 1280, Height: 720, Channels: 2, Rate: rate},
 		FPS:    media.Rate{Num: 30, Den: 1}, Out: 60 * media.Second,
 	})
 	if err != nil {
@@ -60,7 +61,7 @@ func export(path string) error {
 		return err
 	}
 	elapsed := time.Since(start)
-	if done.Frames != 1800 || done.Samples != 2880000 {
+	if done.Frames != 1800 || done.Samples != int64(rate)*60 {
 		return fmt.Errorf("incomplete export: %+v", done)
 	}
 	return json.NewEncoder(os.Stdout).Encode(struct {
@@ -71,11 +72,13 @@ func export(path string) error {
 }
 
 func main() {
-	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage: offline output.mkv")
+	rate := flag.Int("rate", 48000, "stereo PCM rate (44100 or 48000)")
+	flag.Parse()
+	if flag.NArg() != 1 || (*rate != 48000 && *rate != 44100) {
+		fmt.Fprintln(os.Stderr, "usage: offline [-rate 44100|48000] output.mkv")
 		os.Exit(2)
 	}
-	if err := export(os.Args[1]); err != nil {
+	if err := export(flag.Arg(0), *rate); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}

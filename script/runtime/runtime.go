@@ -129,6 +129,7 @@ type Runtime struct {
 	opt          Options
 	log          *log.ChannelLogger
 	m            *vm.Machine
+	loaded       []*vm.Module
 	co           *coroutine.Scheduler
 	sig          *signal.Registry
 	deliverFn    signal.Deliver
@@ -320,6 +321,7 @@ func (r *Runtime) Link(mods []*bytecode.Module) error {
 		}
 	}
 	r.m = m
+	r.loaded = loaded
 	r.co = coroutine.New(m)
 	r.co.Self = r.selfOf
 	r.co.OnFault = r.fault
@@ -668,20 +670,53 @@ func (r *Runtime) flush() {
 }
 
 func (r *Runtime) call(id vm.InstanceID, f *vm.Func, args []vm.Value) {
+	if !r.opt.Profile {
+		r.invoke(id, f, args)
+		return
+	}
+	t := r.inst[id-1].typ
+	waited, start := r.m.DebugWait, time.Now()
+	r.invoke(id, f, args)
+	t.time += max(0, time.Since(start)-(r.m.DebugWait-waited))
+}
+
+func (r *Runtime) invoke(id vm.InstanceID, f *vm.Func, args []vm.Value) {
 	in := &r.inst[id-1]
 	t := in.typ
 	r.ctx.Node, r.ctx.Self = in.node, id
-	var start time.Time
-	if r.opt.Profile {
-		start = time.Now()
-	}
 	_, fl := r.m.CallAs(f, t.vals[in.base:in.base+t.slots], args, id)
-	if r.opt.Profile {
-		t.time += time.Since(start)
-	}
 	t.calls++
 	if fl != nil {
 		r.fault(id, fl)
+	}
+}
+
+// Time contiguous runs of the same type without changing the order or caching a mutable schedule.
+func (r *Runtime) scheduled(list *[]vm.InstanceID, fixed bool) {
+	var last *scriptType
+	var start time.Time
+	var waited time.Duration
+	for i := 0; i < len(*list); i++ {
+		id := (*list)[i]
+		in := &r.inst[id-1]
+		if in.state != Running {
+			continue
+		}
+		if r.opt.Profile && in.typ != last {
+			now := time.Now()
+			if last != nil {
+				last.time += max(0, now.Sub(start)-(r.m.DebugWait-waited))
+			}
+			last, start, waited = in.typ, now, r.m.DebugWait
+		}
+		f := in.typ.update
+		if fixed {
+			f = in.typ.fixed
+		}
+		r.invoke(id, f, r.arg[:1])
+	}
+	if last != nil {
+		last.time += max(0, time.Since(start)-(r.m.DebugWait-waited))
 	}
 }
 
@@ -741,9 +776,13 @@ func inputOf(ec *engine.Context) *input.State {
 	return nil
 }
 
-func (r *Runtime) begin(ec *engine.Context) bool {
+func (r *Runtime) begin(ec *engine.Context, phase string) bool {
 	if r.m == nil || r.scene == nil {
 		return false
+	}
+	if r.m.Profile != nil {
+		c := &r.m.Profile.Context
+		c.Frame, c.Tick, c.Phase, c.Paused = ec.Frame, ec.Tick, phase, ec.Paused
 	}
 	r.rec = nil
 	if ec.World != nil {
@@ -775,24 +814,19 @@ func (r *Runtime) end() {
 }
 
 func (r *Runtime) FixedUpdate(ec *engine.Context) {
-	if !r.begin(ec) {
+	if !r.begin(ec, "Fixed") {
 		return
 	}
 	dt := float32(ec.Dt)
 	r.ctx.Dt, r.ctx.Fixed = dt, dt
 	r.arg[0] = vm.Float(dt)
-	for i := 0; i < len(r.fixed); i++ {
-		id := r.fixed[i]
-		if in := &r.inst[id-1]; in.state == Running {
-			r.call(id, in.typ.fixed, r.arg[:1])
-		}
-	}
+	r.scheduled(&r.fixed, true)
 	r.co.Fixed()
 	r.end()
 }
 
 func (r *Runtime) Update(ec *engine.Context) {
-	if !r.begin(ec) {
+	if !r.begin(ec, "Update") {
 		return
 	}
 	dt := float32(ec.Dt)
@@ -801,16 +835,11 @@ func (r *Runtime) Update(ec *engine.Context) {
 	}
 	r.ctx.Dt, r.ctx.Elapsed = dt, r.elapsed
 	r.arg[0] = vm.Float(dt)
-	for i := 0; i < len(r.update); i++ {
-		id := r.update[i]
-		if in := &r.inst[id-1]; in.state == Running {
-			r.call(id, in.typ.update, r.arg[:1])
-		}
-	}
+	r.scheduled(&r.update, false)
 	r.end()
 }
 func (r *Runtime) runUpdates(ec *engine.Context, list *[]vm.InstanceID) {
-	if !r.begin(ec) {
+	if !r.begin(ec, "Unscaled") {
 		return
 	}
 	dt := ec.Unscaled
@@ -820,12 +849,7 @@ func (r *Runtime) runUpdates(ec *engine.Context, list *[]vm.InstanceID) {
 	d := float32(dt)
 	r.ctx.Dt = d
 	r.arg[0] = vm.Float(d)
-	for i := 0; i < len(*list); i++ {
-		id := (*list)[i]
-		if in := &r.inst[id-1]; in.state == Running {
-			r.call(id, in.typ.update, r.arg[:1])
-		}
-	}
+	r.scheduled(list, false)
 	r.end()
 }
 func (r *Runtime) UpdateAlways(ec *engine.Context) {
@@ -887,4 +911,7 @@ func (r *Runtime) Close() {
 	r.deferred = nil
 	r.dmu.Unlock()
 	r.m, r.co, r.sig = nil, nil, nil
+	r.loaded = nil
 }
+
+func (r *Runtime) SetProfile(enabled bool) { r.opt.Profile = enabled }

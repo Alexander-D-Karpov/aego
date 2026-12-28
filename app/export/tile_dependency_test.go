@@ -53,11 +53,15 @@ func TestTilePaletteSceneAndPrefabPackedDependencies(t *testing.T) {
 	if _, _, err := pl.Scan(); err != nil {
 		t.Fatal(err)
 	}
-	if b, err := pl.ImportAll(); err != nil || len(b.Failed) != 0 {
+	if b, err := pl.ImportAll(); err != nil || len(b.Failed) != 0 || len(b.Retry) > 0 {
 		t.Fatalf("import: %+v %v", b, err)
 	}
 	p.MainScene, _ = pl.Lookup("scenes/main.aescene")
 	prefab, _ := pl.Lookup("assets/ground.aeprefab")
+	snapshot := Take(pl)
+	if ds := snapshot.verifyInputs(); len(ds) > 0 {
+		t.Fatalf("reference imported before its dependencies: %+v", ds)
+	}
 	for _, id := range []ids.AssetID{p.MainScene, prefab} {
 		e, ok := pl.Entry(id)
 		if !ok || len(e.Deps) != 2 || !slices.Contains(e.Deps, first) || !slices.Contains(e.Deps, second) {
@@ -74,6 +78,20 @@ func TestTilePaletteSceneAndPrefabPackedDependencies(t *testing.T) {
 			j := job{p: p, snap: Take(pl), t: target, profile: bundle.Release, rep: &Report{}, l: layoutFor(target, t.TempDir(), p)}
 			if err := j.data(); err != nil {
 				t.Fatal(err)
+			}
+			c := j.rep.Layout
+			if c == nil || c.ManifestBytes+c.Payload+c.Overhead != j.rep.DataSize || c.ArchiveBytes != c.Payload+c.Overhead || len(c.Plan.Missing) != 0 || !slices.Contains(c.Plan.Unreached, prefab) {
+				t.Fatalf("unexpected composition %+v", c)
+			}
+			var shared, held bool
+			for _, b := range c.Blocks {
+				if slices.Contains(b.Owners, first.String()) && slices.Contains(b.Owners, second.String()) {
+					shared = true
+				}
+				held = held || slices.Contains(b.Owners, prefab.String())
+			}
+			if !shared || !held {
+				t.Fatalf("missing shared block or compatibility prefab: %+v", c.Blocks)
 			}
 			var game *bundle.Data
 			var data *vfs.VFS
@@ -120,9 +138,26 @@ func TestTilePaletteSceneAndPrefabPackedDependencies(t *testing.T) {
 		})
 	}
 
-	writeMaterialExportSource(t, p.Root, "assets/set1.aetileset", `tileset version=1 tileWidth=8 tileHeight=8 nextTileID=3 { tile id=2 { name="Wood" } }`)
+	path := filepath.Join(p.Root, "assets", "set1.aetileset")
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeMaterialExportSource(t, p.Root, "assets/set1.aetileset", `tileset version=1 tileWidth=8 tileHeight=8 nextTileID=3 { tile id=2 { name="Woods" } }`)
+	if err := os.Chtimes(path, info.ModTime(), info.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+	if ds := snapshot.verifyInputs(); len(ds) != 1 || ds[0].Subject.File != "assets/set1.aetileset" {
+		t.Fatalf("same size and timestamp: %+v", ds)
+	}
 	if b, err := pl.Reimport(second); err != nil || len(b.Failed) != 0 {
 		t.Fatalf("reimport: %+v %v", b, err)
+	}
+	if ds := snapshot.verifyInputs(); len(ds) == 0 {
+		t.Fatal("stale snapshot accepted after reimport")
+	}
+	if ds := Take(pl).verifyInputs(); len(ds) > 0 {
+		t.Fatalf("reimport did not refresh dependencies: %+v", ds)
 	}
 	warnings := 0
 	for _, d := range validate(p, Take(pl), false) {

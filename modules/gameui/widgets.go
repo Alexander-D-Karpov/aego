@@ -16,6 +16,7 @@ type controlState struct {
 	reveal                           uint32
 	value                            float32
 	checked, open, inactive, editing bool
+	revealSelection                  bool
 	options                          []uidoc.Choice
 	chosen, cursor, first            int
 	revision                         uint64
@@ -293,6 +294,11 @@ func (s *screen) window(i int) int {
 
 func (s *screen) revealChoice(i int) {
 	w := &s.state[i]
+	// Scripts can populate a reopened list before its first layout.
+	w.revealSelection = s.scale <= 0 || i >= len(s.boxes)
+	if w.revealSelection {
+		return
+	}
 	n := s.window(i)
 	w.first = max(0, min(len(w.options)-n, min(w.cursor, max(w.first, w.cursor+1-n))))
 	w.scroll.Y = float32(w.first) * s.template.Items[i].Element.Control.RowHeight

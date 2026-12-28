@@ -178,7 +178,7 @@ func (r *Runtime) EventCalls() uint64 {
 }
 
 func (r *Runtime) DispatchEvents(ec *engine.Context) {
-	if !r.begin(ec) {
+	if !r.begin(ec, "Events") {
 		return
 	}
 	r.ctx.Dt = float32(ec.Dt)

@@ -326,6 +326,10 @@ func (a *App) drawToolbar(r mathx.Rect) {
 	bw := tb.ButtonW()
 	scale, tick := scaleLabel(a.play.TimeScale())+"   ", i18n.Tr("editor.shell.plus_one_tick", "+1 tick")
 	width := 4*bw + ui.TextSize(scale).X + ui.TextSize(tick).X + 28 + 2*9 + 8
+	stoppedAtScript := a.play.ScriptStopped()
+	if stoppedAtScript {
+		width = 5*bw + 9 + 8
+	}
 	x := max(r.X+(r.W-width)/2, r.X+6)
 	sid := ui.ID("tb.scale")
 	if x+width <= wsX-8 {
@@ -338,52 +342,60 @@ func (a *App) drawToolbar(r mathx.Rect) {
 		tb.Active = th.Accent
 		tb.SetX(x + 4)
 		a.playRect = mathx.Rect{X: x + 4, Y: r.Y + 3, W: bw - 2, H: r.H - 6}
-		blocked := 0
-		if st == play.Stopped {
-			blocked = a.scriptErrors()
-		}
-		playTip := i18n.Tr("editor.shell.play_playstart_full_screen_commandfullscreenplay", "Play ({playstart}), full screen ({commandfullscreenplay})", i18n.Str("playstart", reg.Shortcut(command.PlayStart)), i18n.Str("commandfullscreenplay", reg.Shortcut(CommandFullscreenPlay)))
-		noSource := st == play.Stopped && a.ctx.Docs.Edit() != nil && !a.canPlay()
-		switch {
-		case blocked > 0:
-			playTip = i18n.Tr("editor.shell.blocked_script_package_error_s", "{blocked} script package error(s), see Problems", i18n.Str("blocked", strconv.Itoa(blocked)))
-		case noSource:
-			playTip = playPrefabHint()
-		}
-		playTint := th.Accent
-		if st == play.Playing {
-			playTint = th.Text
-		}
-		if tb.TintButton(ui.ID("tb.play"), "play.start", playTip, st == play.Playing, blocked == 0 && !noSource, playTint) {
-			switch st {
-			case play.Stopped:
-				reg.Run(command.PlayStart)
-			case play.Paused:
-				a.play.Pause()
+		if stoppedAtScript {
+			for _, id := range []string{"code.continue", "code.over", "code.into", "code.out"} {
+				if d, ok := reg.Get(id); ok && tb.Button(ui.ID(id), d.Icon, strings.TrimSpace(d.Title()+"  "+d.KeysText()), false, reg.Enabled(id)) {
+					reg.Run(id)
+				}
 			}
-		}
-		if tb.Button(ui.ID("tb.pause"), "play.pause", i18n.Tr("editor.shell.pause_playpause", "Pause ({playpause})", i18n.Str("playpause", reg.Shortcut(command.PlayPause))), st == play.Paused, st != play.Stopped) {
-			a.play.Pause()
-		}
-		if tb.Button(ui.ID("tb.step"), "play.step", i18n.Tr("editor.shell.step_one_frame_playstep", "Step one frame ({playstep})", i18n.Str("playstep", reg.Shortcut(command.PlayStep))), false, st == play.Paused) {
-			a.play.Step()
-		}
-		if clicked, _ := tb.TextButton(ui.ID("tb.tick"), tick, i18n.Tr("editor.shell.step_one_fixed_tick_playstepfixed", "Step one fixed tick ({playstepfixed}), while paused", i18n.Str("playstepfixed", reg.Shortcut(command.PlayStepFixed)))); clicked && reg.Enabled(command.PlayStepFixed) {
-			reg.Run(command.PlayStepFixed)
-		}
-		tb.Separator()
-		clicked, sr := tb.TextButton(sid, scale, i18n.Tr("editor.shell.time_scale", "Time scale"))
-		caret := th.TextDim
-		if tb.Label.A > 0 {
-			caret = tb.Label
-		}
-		widgets.Chevron(ui, mathx.Rect{X: sr.X + sr.W - 18, Y: float32(int(sr.Y + (sr.H-19)/2 + 1)), W: 19, H: 19}, true, caret)
-		if clicked {
-			if ui.PopupOpen(sid) {
-				ui.ClosePopup(sid)
-			} else {
-				ui.CloseAllPopups()
-				ui.OpenPopup(sid, mathx.Vec2{X: sr.X, Y: sr.Y + sr.H})
+		} else {
+			blocked := 0
+			if st == play.Stopped {
+				blocked = a.scriptErrors()
+			}
+			playTip := i18n.Tr("editor.shell.play_playstart_full_screen_commandfullscreenplay", "Play ({playstart}), full screen ({commandfullscreenplay})", i18n.Str("playstart", reg.Shortcut(command.PlayStart)), i18n.Str("commandfullscreenplay", reg.Shortcut(CommandFullscreenPlay)))
+			noSource := st == play.Stopped && a.ctx.Docs.Edit() != nil && !a.canPlay()
+			switch {
+			case blocked > 0:
+				playTip = i18n.Tr("editor.shell.blocked_script_package_error_s", "{blocked} script package error(s), see Problems", i18n.Str("blocked", strconv.Itoa(blocked)))
+			case noSource:
+				playTip = playPrefabHint()
+			}
+			playTint := th.Accent
+			if st == play.Playing {
+				playTint = th.Text
+			}
+			if tb.TintButton(ui.ID("tb.play"), "play.start", playTip, st == play.Playing, blocked == 0 && !noSource, playTint) {
+				switch st {
+				case play.Stopped:
+					reg.Run(command.PlayStart)
+				case play.Paused:
+					a.play.Pause()
+				}
+			}
+			if tb.Button(ui.ID("tb.pause"), "play.pause", i18n.Tr("editor.shell.pause_playpause", "Pause ({playpause})", i18n.Str("playpause", reg.Shortcut(command.PlayPause))), st == play.Paused, reg.Enabled(command.PlayPause)) {
+				reg.Run(command.PlayPause)
+			}
+			if tb.Button(ui.ID("tb.step"), "play.step", i18n.Tr("editor.shell.step_one_frame_playstep", "Step one frame ({playstep})", i18n.Str("playstep", reg.Shortcut(command.PlayStep))), false, reg.Enabled(command.PlayStep)) {
+				reg.Run(command.PlayStep)
+			}
+			if clicked, _ := tb.TextButton(ui.ID("tb.tick"), tick, i18n.Tr("editor.shell.step_one_fixed_tick_playstepfixed", "Step one fixed tick ({playstepfixed}), while paused", i18n.Str("playstepfixed", reg.Shortcut(command.PlayStepFixed)))); clicked && reg.Enabled(command.PlayStepFixed) {
+				reg.Run(command.PlayStepFixed)
+			}
+			tb.Separator()
+			clicked, sr := tb.TextButton(sid, scale, i18n.Tr("editor.shell.time_scale", "Time scale"))
+			caret := th.TextDim
+			if tb.Label.A > 0 {
+				caret = tb.Label
+			}
+			widgets.Chevron(ui, mathx.Rect{X: sr.X + sr.W - 18, Y: float32(int(sr.Y + (sr.H-19)/2 + 1)), W: 19, H: 19}, true, caret)
+			if clicked {
+				if ui.PopupOpen(sid) {
+					ui.ClosePopup(sid)
+				} else {
+					ui.CloseAllPopups()
+					ui.OpenPopup(sid, mathx.Vec2{X: sr.X, Y: sr.Y + sr.H})
+				}
 			}
 		}
 		tb.Separator()

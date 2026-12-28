@@ -1,6 +1,7 @@
 package export
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -20,6 +21,13 @@ import (
 )
 
 const runtimeTag = "aego_runtime"
+
+func (j *job) runtimeTags() string {
+	if j.profile == bundle.Debug {
+		return runtimeTag + ",aego_scriptdebug"
+	}
+	return runtimeTag
+}
 
 const nativeMain = `package main
 
@@ -80,7 +88,7 @@ func (j *job) toolchain() error {
 		j.goroot = root
 		return nil
 	}
-	cc := j.cc()
+	cc := strings.TrimSpace(j.cc())
 	if !j.t.Host() && cc == "" {
 		return errs.New(errs.BuildFailed, "exporting to "+j.t.String()+" from "+runtime.GOOS+"/"+runtime.GOARCH+
 			" needs a C compiler for the target: pass --cc or set CC_"+strings.ToUpper(j.t.OS)+"_"+strings.ToUpper(j.t.Arch)+
@@ -102,30 +110,26 @@ func (j *job) toolchain() error {
 }
 
 func (j *job) mainDir() (dir, root, pkg string, src []byte) {
-	if j.native {
-		dir = filepath.Join(j.p.GeneratedDir(), "runtime")
-		return dir, j.p.Root, "./.aego/generated/runtime", []byte(fmt.Sprintf(nativeMain, j.p.Module))
+	if !j.native && j.t.OS != "windows" {
+		return "", j.opt.Engine, "./cmd/aego-runtime", nil
 	}
-	sum := sha256.Sum256([]byte(j.p.Root))
-	key := hex.EncodeToString(sum[:6])
-	dir = filepath.Join(j.opt.Engine, ".cache", "export", key)
-	return dir, j.opt.Engine, "./.cache/export/" + key, []byte(plainMain)
+	root, pkg, src = j.opt.Engine, "./.cache/export", []byte(plainMain)
+	if j.native {
+		root, pkg, src = j.p.Root, "./.aego/generated/runtime", []byte(fmt.Sprintf(nativeMain, j.p.Module))
+	}
+	if j.t.OS == "windows" {
+		pkg += "/windows-" + j.resourceKey
+	}
+	return filepath.Join(root, pkg), root, pkg, src
 }
 
-func (j *job) resources(dir string) error {
-	old, _ := filepath.Glob(filepath.Join(dir, "*.syso"))
-	for _, f := range old {
-		os.Remove(f)
-	}
-	if j.t.OS != "windows" {
-		return nil
-	}
+func (j *job) windowsResources() ([]byte, error) {
 	var icons []winres.Icon
 	if j.icon != nil {
 		for _, n := range winres.IconSizes {
 			data, err := icon.PNG(icon.Sized(j.icon, n))
 			if err != nil {
-				return err
+				return nil, err
 			}
 			icons = append(icons, winres.Icon{Size: n, PNG: data})
 		}
@@ -136,30 +140,76 @@ func (j *job) resources(dir string) error {
 		VersionText: v, Version: winres.ParseVersion(v),
 	}, true)
 	if err != nil {
+		return nil, err
+	}
+	return data, nil
+}
+
+func writeGenerated(file string, data []byte) error {
+	if prev, err := os.ReadFile(file); err == nil && bytes.Equal(prev, data) {
+		return nil
+	}
+	f, err := os.CreateTemp(filepath.Dir(file), ".main-*")
+	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(dir, "rsrc_windows_"+j.t.Arch+".syso"), data, 0o644); err != nil {
-		return errs.Wrap(err, errs.VFSIO, "cannot write the Windows resources")
+	defer os.Remove(f.Name())
+	_, err = f.Write(data)
+	closeErr := f.Close()
+	if err != nil {
+		return err
 	}
-	return nil
+	if closeErr != nil {
+		return closeErr
+	}
+	return os.Rename(f.Name(), file)
+}
+
+func (j *job) runtimeEnv() []string {
+	cgo := "CGO_ENABLED=1"
+	if j.t.Web() {
+		cgo = "CGO_ENABLED=0"
+	}
+	env := append(os.Environ(), "GOOS="+j.t.OS, "GOARCH="+j.t.Arch, cgo)
+	if cc := strings.TrimSpace(j.cc()); cc != "" && !j.t.Web() {
+		env = append(env, "CC="+cc)
+	}
+	if j.t.OS == "darwin" {
+		env = append(env, "MACOSX_DEPLOYMENT_TARGET=11.0")
+	}
+	return env
 }
 
 func (j *job) build() error {
+	var resources []byte
+	if j.t.OS == "windows" {
+		var err error
+		resources, err = j.windowsResources()
+		if err != nil {
+			return err
+		}
+		sum := sha256.Sum256(resources)
+		j.resourceKey = hex.EncodeToString(sum[:12])
+	}
 	dir, root, pkg, src := j.mainDir()
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return errs.Wrap(err, errs.VFSIO, "cannot create the runtime build directory")
-	}
-	if err := os.WriteFile(filepath.Join(dir, "main.go"), src, 0o644); err != nil {
-		return errs.Wrap(err, errs.VFSIO, "cannot write the runtime main")
-	}
-	if err := j.resources(dir); err != nil {
-		return err
+	if src != nil {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return errs.Wrap(err, errs.VFSIO, "cannot create the runtime build directory")
+		}
+		if err := writeGenerated(filepath.Join(dir, "main.go"), src); err != nil {
+			return errs.Wrap(err, errs.VFSIO, "cannot write the runtime main")
+		}
+		if resources != nil {
+			if err := writeGenerated(filepath.Join(dir, "rsrc_windows_"+j.t.Arch+".syso"), resources); err != nil {
+				return errs.Wrap(err, errs.VFSIO, "cannot write the Windows resources")
+			}
+		}
 	}
 	bin := j.l.binary()
 	if err := os.MkdirAll(filepath.Dir(bin), 0o755); err != nil {
 		return errs.Wrap(err, errs.VFSIO, "cannot create the binary directory")
 	}
-	args := []string{"build", "-buildvcs=false", "-tags", runtimeTag, "-o", bin}
+	args := []string{"build", "-buildvcs=false", "-tags", j.runtimeTags(), "-o", bin}
 	ld := ""
 	if j.profile == bundle.Release {
 		args = append(args, "-trimpath")
@@ -175,20 +225,16 @@ func (j *job) build() error {
 		args = append(args, "-ldflags", ld)
 	}
 	args = append(args, pkg)
-	cmd := exec.Command("go", args...)
+	cmd := exec.CommandContext(j.ctx(), "go", args...)
 	cmd.Dir = root
 	proc.Hide(cmd)
-	cgo := "CGO_ENABLED=1"
-	if j.t.Web() {
-		cgo = "CGO_ENABLED=0"
+	cmd.Env = j.runtimeEnv()
+	fingerprint, err := j.runtimeIdentity()
+	if err != nil {
+		return errs.Wrap(err, errs.BuildFailed, "cannot resolve runtime build inputs")
 	}
-	cmd.Env = append(os.Environ(), "GOOS="+j.t.OS, "GOARCH="+j.t.Arch, cgo)
-	if cc := j.cc(); cc != "" && !j.t.Web() {
-		cmd.Env = append(cmd.Env, "CC="+cc)
-	}
-	if j.t.OS == "darwin" {
-		cmd.Env = append(cmd.Env, "MACOSX_DEPLOYMENT_TARGET=11.0")
-	}
+	j.rep.RuntimeInputs = fingerprint
+	j.rep.Inputs = buildIdentity(j.rep.ProjectInputs, fingerprint)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return errs.New(errs.BuildFailed, "go build of the runtime failed:\n"+strings.TrimSpace(string(out)))
@@ -200,7 +246,7 @@ func (j *job) build() error {
 	j.rep.Binary = j.rel(bin)
 	j.rep.BinarySize = st.Size()
 	if j.t.Web() {
-		if err := webaudio.Build(j.opt.Engine, j.out, j.profile == bundle.Release); err != nil {
+		if err := webaudio.BuildContext(j.ctx(), j.opt.Engine, j.out, j.profile == bundle.Release); err != nil {
 			return errs.Wrap(err, errs.BuildFailed, "cannot build the web audio worker")
 		}
 	}

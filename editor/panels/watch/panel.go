@@ -1,6 +1,7 @@
 package watch
 
 import (
+	"math"
 	"strconv"
 	"strings"
 
@@ -12,6 +13,7 @@ import (
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/schema"
+	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/widgets"
@@ -22,21 +24,25 @@ const ID = "watch"
 var ops = [...]string{">=", "<=", "==", "!=", ">", "<"}
 
 type row struct {
-	src   string
-	expr  string
-	op    string
-	limit float64
-	armed bool
-	text  string
-	num   float64
-	isNum bool
-	err   string
+	src     string
+	expr    string
+	op      string
+	limit   float64
+	bound   string
+	invalid bool
+	integer bool
+	armed   bool
+	text    string
+	num     float64
+	isNum   bool
+	err     string
 }
 
 type Deps struct {
-	World    func() *engine.World
-	Scripts  func() context.ScriptHost
-	Viewport *services.Viewport
+	World     func() *engine.World
+	Scripts   func() context.ScriptHost
+	Viewport  *services.Viewport
+	FrameLink func(*core.Context, core.ID, *mathx.Rect, string, bool) bool
 }
 
 type Panel struct {
@@ -66,14 +72,19 @@ func (p *Panel) Title() string {
 func parse(src string) row {
 	r := row{src: strings.TrimSpace(src), armed: true}
 	r.expr = r.src
+	if strings.HasPrefix(r.expr, "$") {
+		return r
+	}
 	for _, op := range ops {
 		i := strings.Index(r.src, op)
 		if i < 0 {
 			continue
 		}
-		v, err := strconv.ParseFloat(strings.TrimSpace(r.src[i+len(op):]), 64)
-		if err != nil {
-			r.err = "the right side of " + op + " must be a number"
+		r.bound = strings.TrimSpace(r.src[i+len(op):])
+		v, err := strconv.ParseFloat(r.bound, 64)
+		if err != nil || math.IsNaN(v) || math.IsInf(v, 0) {
+			r.invalid = true
+			r.op = op
 			break
 		}
 		r.expr, r.op, r.limit = strings.TrimSpace(r.src[:i]), op, v
@@ -86,6 +97,19 @@ func (p *Panel) Add(src string) {
 	if strings.TrimSpace(src) != "" {
 		p.rows = append(p.rows, parse(src))
 	}
+}
+
+func (p *Panel) PinFrame(expr string) {
+	expr = strings.TrimSpace(expr)
+	if len(expr) == 0 || len(expr) > 256 {
+		return
+	}
+	for _, r := range p.rows {
+		if r.src == "$"+expr {
+			return
+		}
+	}
+	p.Add("$" + expr)
 }
 
 func (p *Panel) Exprs() []string {
@@ -103,7 +127,7 @@ func (p *Panel) SetExprs(list []string) {
 	}
 }
 
-func holds(op string, a, b float64) bool {
+func holds[T int64 | uint64 | float64](op string, a, b T) bool {
 	switch op {
 	case ">=":
 		return a >= b
@@ -119,6 +143,25 @@ func holds(op string, a, b float64) bool {
 	return a < b
 }
 
+func (r *row) matches() bool {
+	if r.err != "" || !r.isNum || r.op == "" {
+		return false
+	}
+	if r.integer {
+		if a, err := strconv.ParseInt(r.text, 10, 64); err == nil {
+			if b, err := strconv.ParseInt(r.bound, 10, 64); err == nil {
+				return holds(r.op, a, b)
+			}
+		}
+		if a, err := strconv.ParseUint(r.text, 10, 64); err == nil {
+			if b, err := strconv.ParseUint(r.bound, 10, 64); err == nil {
+				return holds(r.op, a, b)
+			}
+		}
+	}
+	return holds(r.op, r.num, r.limit)
+}
+
 func (p *Panel) Check() (string, bool) {
 	w := p.world()
 	if w == nil {
@@ -126,11 +169,11 @@ func (p *Panel) Check() (string, bool) {
 	}
 	for i := range p.rows {
 		r := &p.rows[i]
-		if r.op == "" {
+		if r.op == "" || r.invalid {
 			continue
 		}
 		p.eval(r, w)
-		hit := r.err == "" && r.isNum && holds(r.op, r.num, r.limit)
+		hit := r.matches()
 		if !hit {
 			r.armed = true
 			continue
@@ -192,10 +235,13 @@ func (p *Panel) timeValue(r *row, t *clock.Time, name string) {
 		v = t.Span(clock.Game).Elapsed
 	case "Unscaled":
 		v = t.Span(clock.Real).Elapsed
-	case "Tick":
-		v = float64(t.Tick())
-	case "Frame":
-		v = float64(t.Frame())
+	case "Tick", "Frame":
+		n := t.Tick()
+		if name == "Frame" {
+			n = t.Frame()
+		}
+		r.text, r.num, r.isNum, r.integer = strconv.FormatUint(n, 10), float64(n), true, true
+		return
 	case "Paused":
 		if t.Paused() {
 			v = 1
@@ -224,7 +270,7 @@ func setValue(r *row, v schema.Value, lane int) {
 	}
 	switch v.Kind {
 	case schema.KindBool, schema.KindInt32, schema.KindInt64, schema.KindEnum:
-		num(float64(v.I))
+		r.text, r.num, r.isNum, r.integer = strconv.FormatInt(v.I, 10), float64(v.I), true, true
 	case schema.KindFloat32, schema.KindFloat64:
 		num(v.F)
 	case schema.KindVec2:
@@ -243,11 +289,27 @@ func setValue(r *row, v schema.Value, lane int) {
 }
 
 func (p *Panel) eval(r *row, w *engine.World) {
-	r.text, r.num, r.isNum = "", 0, false
-	if r.err != "" && r.op == "" && strings.Contains(r.err, "number") {
+	r.text, r.num, r.isNum, r.integer = "", 0, false, false
+	if r.invalid {
+		r.err = i18n.Tr("editor.watch.invalid_limit", "Enter a finite number after {op}", i18n.Str("op", r.op))
 		return
 	}
 	r.err = ""
+	if expr, ok := strings.CutPrefix(r.expr, "$"); ok {
+		if p.d.Scripts != nil {
+			if d, ok := p.d.Scripts().(interface{ FrameWatch(string) (string, error) }); ok {
+				v, err := d.FrameWatch(expr)
+				if err != nil {
+					r.err = err.Error()
+				} else {
+					r.text = v
+				}
+				return
+			}
+		}
+		r.err = i18n.Tr("editor.watch.no_frame", "No suspended script frame")
+		return
+	}
 	segs := strings.Split(r.expr, ".")
 	if segs[0] == "time" && len(segs) == 2 {
 		p.timeValue(r, w.Time, segs[1])
@@ -306,6 +368,9 @@ func (p *Panel) eval(r *row, w *engine.World) {
 			return
 		}
 		r.text, r.num, r.isNum = text, num, isNum
+		if fd, ok := fieldOf(td, field); ok {
+			r.integer = fd.Kind == schema.KindInt64 || fd.Kind == schema.KindInt32 || fd.Kind == schema.KindEnum
+		}
 		return
 	}
 	r.err = "no component or script " + comp
@@ -321,8 +386,8 @@ func (r *row) value() string {
 func (p *Panel) refresh() {
 	w := p.world()
 	for i := range p.rows {
-		if w == nil {
-			p.rows[i].text, p.rows[i].err = "", "not playing"
+		if w == nil && !strings.HasPrefix(p.rows[i].expr, "$") {
+			p.rows[i].text, p.rows[i].err = "", i18n.Tr("editor.watch.not_playing", "Not playing")
 			continue
 		}
 		p.eval(&p.rows[i], w)
@@ -333,15 +398,27 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	ui := f.UI
 	th := &ui.Theme
 	p.refresh()
+	add := i18n.Tr("editor.watch.add", "Add")
+	hud := i18n.Tr("editor.watch.hud", "HUD")
 	row := ui.Cursor().Next(0)
-	bw := float32(60)
-	id := ui.ID("expr")
-	_, submit := widgets.TextFieldRect(ui, id, mathx.Rect{X: row.X, Y: row.Y, W: row.W - 2*bw - 8, H: row.H}, &p.input, true)
-	if widgets.ButtonRect(ui, ui.ID("add"), mathx.Rect{X: row.X + row.W - 2*bw - 4, Y: row.Y, W: bw, H: row.H}, i18n.Tr("editor.watch.add", "Add")) || submit {
+	field, buttons := row, row
+	addWidth := max(float32(60), ui.TextSize(add).X+16)
+	hudWidth := max(float32(50), ui.TextSize(hud).X+16)
+	if row.W < addWidth+hudWidth+96 {
+		buttons = ui.Cursor().Next(0)
+		hudWidth = min(hudWidth, max(0, (buttons.W-4)/2))
+		addWidth = max(0, buttons.W-hudWidth-4)
+	} else {
+		field.W -= addWidth + hudWidth + 8
+	}
+	_, submit := widgets.TextFieldRect(ui, ui.ID("expr"), field, &p.input, true)
+	toggle := mathx.Rect{X: buttons.X + buttons.W - hudWidth, Y: buttons.Y, W: hudWidth, H: buttons.H}
+	button := mathx.Rect{X: toggle.X - 4 - addWidth, Y: buttons.Y, W: addWidth, H: buttons.H}
+	if widgets.ButtonRect(ui, ui.ID("add"), button, widgets.Elide(ui, add, button.W)) || submit {
 		p.Add(p.input)
 		p.input = ""
 	}
-	widgets.ToggleButton(ui, ui.ID("hud"), mathx.Rect{X: row.X + row.W - bw, Y: row.Y, W: bw, H: row.H}, i18n.Tr("editor.watch.hud", "HUD"), &p.hud)
+	widgets.ToggleButton(ui, ui.ID("hud"), toggle, widgets.Elide(ui, hud, toggle.W), &p.hud)
 	if len(p.rows) == 0 {
 		widgets.LabelDim(ui, i18n.Tr("editor.watch.player_playercontroller_speed_player_playercontroller", "Player.PlayerController.Speed, Player.PlayerController.Velocity.y, time.Scale; add >= 3 to pause there"))
 		return
@@ -355,10 +432,38 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		if w.err != "" {
 			col = th.TextDim
 		}
-		ui.PushClip(mathx.Rect{X: rr.X, Y: rr.Y, W: rr.W - rr.H - 4, H: rr.H})
-		ui.Text(w.src, mathx.Vec2{X: rr.X + 4, Y: ui.TextY(rr)}, th.TextDim)
-		ui.Text(w.value(), mathx.Vec2{X: rr.X + rr.W*0.55, Y: ui.TextY(rr)}, col)
-		ui.PopClip()
+		text := rr
+		text.W = max(0, rr.W-rr.H-4)
+		key := core.IDSeq(ui.ID("watch.value"), i)
+		if expr, pinned := strings.CutPrefix(w.expr, "$"); pinned && w.err == "" && p.d.FrameLink != nil {
+			focused := ui.Focus() == key && f.Focused && !ui.AnyPopup()
+			width := text.W
+			if p.d.FrameLink(ui, core.IDSeq(key, 1), &text, expr, focused) {
+				ui.CancelFocus()
+			} else if text.W < width {
+				if ui.Clicked(key, text) {
+					ui.SetFocus(key)
+				}
+				if focused && ui.KeyPressed(input.KeyEscape) {
+					ui.CancelFocus()
+				}
+				if ui.Focus() == key {
+					ui.Rect(text, th.Selection)
+				}
+			}
+		}
+		ui.MouseOver(key, text)
+		widgets.Tooltip(ui, key, w.src+" = "+w.value())
+		if ui.RightClicked(key, text) && ui.Clipboard != nil {
+			ui.Clipboard.SetText(w.value())
+		}
+		left := text
+		left.W = max(0, text.W*0.52-6)
+		right := text
+		right.X += text.W * 0.52
+		right.W = text.W * 0.48
+		ui.TextIn(left, widgets.Elide(ui, w.src, left.W), th.TextDim, core.AlignLeft)
+		ui.TextIn(right, widgets.Elide(ui, w.value(), right.W), col, core.AlignLeft)
 		if widgets.ButtonRect(ui, core.IDSeq(ui.ID("rm"), i), mathx.Rect{X: rr.X + rr.W - rr.H, Y: rr.Y, W: rr.H, H: rr.H}, "×") {
 			remove = i
 		}

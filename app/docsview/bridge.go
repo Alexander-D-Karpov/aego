@@ -108,7 +108,7 @@ func (a *App) Call(method string, payload []byte) Reply {
 	case "theme":
 		a.SetTheme(req.Theme)
 	case "lang":
-		widgets.Tr = i18n.Lookup
+		widgets.SetTranslator(i18n.Lookup)
 		i18n.Default().SetLanguage(req.Lang)
 	case "text":
 	case "play":

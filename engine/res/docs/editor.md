@@ -20,7 +20,7 @@ A workspace is a named layout: which panels are docked where and whether the too
 | Workspace | For | Default panels |
 |---|---|---|
 | Design | building scenes | Scene and Game in the center, Hierarchy and Assets on the left, Inspector on the right |
-| Programming | writing scripts | Scripts open in the center beside Docs and Game. Problems, Console and Find are below. Agent and Watch are on the right. Play controls are visible by default |
+| Programming | writing scripts | On first use, the current script stays in front. With no scripts open, Docs takes its place. The bottom tabs include Problems, Console, Find, Profiler and Crash Reports. Agent and Watch are on the right |
 | Art | sprites and levels | Scene and Game in the center, Inspector on the right, Animation and Animator below |
 | Audio | sound work | Game and Scene in the center, Assets on the left, Inspector on the right, Mixer and Console below |
 
@@ -41,13 +41,13 @@ A workspace is a named layout: which panels are docked where and whether the too
 
 ## Theme
 
-The editor has three themes: **System**, **Dark** and **Light**. System, the default, follows the light or dark look of the OS; when the OS does not say, the editor is dark.
+Choose **System**, **Dark**, **Light** or **High contrast** in **Window → Theme**, the command palette or the launcher. The editor remembers your choice across projects. System follows the OS and defaults to dark when the OS has no preference.
 
 ![The Design workspace in the light theme](shots/editor-light.png)
 
-- Pick a theme in **Window → Theme**, in the command palette (**Theme: System**, **Theme: Dark**, **Theme: Light**) or with the **Theme** box at the bottom of the launcher. It changes at once, without a restart.
-- The Scene View background and grid follow the editor theme; changing the theme does not change the scene or the running game.
-- The theme is your choice, not the project's: it applies to every project and to the launcher. `AEGO_EDITOR_THEME=system|dark|light` overrides it for one run.
+- **High contrast** brightens text, line numbers, comments and borders on a dark background. Switch themes during Play to compare them at the same breakpoint.
+- Scene View adapts its background and grid. The game and exported artwork keep their original colours.
+- Set `AEGO_EDITOR_THEME=system|dark|light|contrast` to override the theme for one session.
 
 ## Projects, scenes and previews
 
@@ -103,7 +103,19 @@ When you stop Play after changing values in the Inspector or with a gizmo, the e
 
 ### Find References
 
-**Find References** (`Shift+F12` or the asset menu) lists every scene, prefab and data asset, and the project file, that use an asset, with the node, component and field. Click a line to open it.
+**Find References** (`Shift+F12` or the asset menu) lists every scene, prefab and data asset, and the project file, that use an asset, with the node, component and field. Click a line to open it. **Dependencies** shows what the selected asset uses. Follow the arrow beside a file to inspect it. Back restores your search and scroll position. Paths appear first. The search also picks up field names as the editor reads each file.
+
+In Code, open the three-dot menu and choose **File Dependencies**. For an `.aes` file, this shows the prefabs used by `scene.PrefabOr`. A literal filename points to one prefab. If the script chooses the name at runtime, the list marks candidates in the specified folder. The fallback is a separate reference. Click a prefab name to open it or a line beneath it to jump to the argument in Code. Both tabs follow unsaved changes and Undo after analysis finishes.
+
+If several lines in a dialogue share a recording, expand the dialogue in **References**. Search by line name or language. Click a take to open its field in Code. The heading opens the dialogue editor. Each use has its own row, even on a branch you have never played. A shared recording contributes its stored bytes once to the build.
+
+When the same asset appears again along a chain, the row is marked **Cycle**. Follow it to return to the earlier view with its search and scroll position intact.
+
+From the project directory, run `aego refs find scripts/choose/choose.aes --requires` with the path to your script. To trace a prefab back to the call, use `aego refs find prefabs/start.aeprefab`. The standalone CLI reads saved files. A folder ending in `/` marks a possible runtime choice. Review the lookup in Code before replacing or deleting a candidate. Press **F12** on the folder string to see the candidates. Clear the search field to see the fallback and other dependencies.
+
+When you delete assets, the confirmation lists affected files and the size of the sources and metadata. Use **Show References** to inspect the calls. Undo restores the files with their IDs. In the CLI, preview with `aego asset delete <asset> --dry-run --json`. Pass the returned revision with `--revision` when applying. The CLI keeps copies in `.aego/recovery`.
+
+Right-click an asset field in the Inspector or a diagnostic with an asset ID in Problems and choose **Find References**. After export, the row below the ID shows the build target, profile, package and stored size. Hover over it for the shortest path from a root in that build. Click to go to the asset in the report. The tabs below show references in your current project, including unsaved changes.
 
 - **Replace with…** points every reference at another asset of the same kind.
 - **Clear References** sets them to None.
@@ -138,6 +150,10 @@ Imports, previews, reference updates, diffs and checks run in the background. Th
 
 ![A script open in the code editor next to the scene](shots/script.png)
 
+The **…** menu in a Code tab uses the cursor in that view. Scroll or use the arrow keys to choose a developer tool. Enter runs it and Escape returns to the code.
+
+Press **F1** on an API name or a setting to read its reference. On a blank line, F1 opens the guide for the current task. In a test or scenario, it opens the testing guide. You can also choose **Developer Guide** from **…** or press **Ctrl+Shift+P** and type `?debug a recorded game`. The question mark limits results to guides. Press **F1** or click a result to read it. Use the back and forward arrows in Documentation to return to a section.
+
 With **File → Autosave Scripts** on, the default, a script is saved a second after you stop typing and when the editor loses focus. Each save that compiles is loaded into the running game at the next frame. A save that does not compile leaves the running code as it was.
 
 - While a script package has errors, a banner over the Scene View and the Game View says how many and where. Click it to open the first error. Play cannot start again until the scripts compile.
@@ -145,6 +161,127 @@ With **File → Autosave Scripts** on, the default, a script is saved a second a
 - During Play the Profiler shows coroutines and signal emits, and a table of scripts with their calls, time and faults.
 
 [Hot reload](ref:language/hot-reload) explains what survives a reload and how to restart coroutines.
+
+### Test a script before saving
+
+Open `scripts/shared/shared_test.aes` in the platformer example and click the play icon in the file header. To run a single test, click the play icon beside its declaration. The editor runs your selection with the current text of the open scripts. Your files on disk and the running game stay unchanged.
+
+Open **Problems** from the Code toolbar or select **Console**. In the console, filter messages by test name. Use **↑** and **↓** to select a failure, then **Enter** to jump to the failing line. **Home** and **End** jump to the first and last visible issues. **F1** opens the diagnostic reference for a compiler error or this guide for a failed scenario. Edit the line and run the test again.
+
+Click the pass count or choose **… → Show Test Results**. Search by test name, failure message or compiler error. Use the arrow keys to select a result and press Enter to open the line. For a failed script test, press Tab to browse the call stack and Tab again to return to the results. Click the play icon on the right or press Ctrl+Enter (⌘+Enter on macOS) to repeat the selected test with the same seed. If the source changes during a run, run it again for fresh locations. Choose **Play → Run Script Tests** for the whole project.
+
+To test keyboard navigation in **Last Signal**, press Shift twice and open `tests/ui/keys.ui.json`. Choose **… → Inspect Scenario Steps** and search for `Answer`. The third step waits up to 30 frames for this text. Change the expected text to `Wrong` and run the file with the play icon. In **Show Test Results**, search for `Wrong`. The game displayed `Answer`. Press Enter to return to the failed check. Restore the text and run the file again. Code uses your open buffers and discards outdated links when you edit the test.
+
+In the **scriptreload** project, press Shift twice and open `single-reward.scenario.json`. Change the expected coin count at tick 12 to 14 and run the file from its header. Open the failure in **Problems** to go to the step that observed 12 coins. Change the expectation back to 12 and rerun. The editor stages the current scenario, scripts and scenes in a temporary project.
+
+Open `tests/scenarios/single-reward.scenario.json` in Code. Choose **… → Inspect Scenario Steps** to read the current buffer without running the game. Search for `Coins`, select a step with the arrow keys and press Enter to jump to its line. You can also start the scenario from this list. A capture or movie selects the renderer automatically.
+
+To check a scene transition, put an assertion on a frame with `phase` set to `after`. Set `withinFrames` to the number of extra frames to wait. For example, frame 15 with a wait of 27 allows a match through frame 42. If the condition still fails, Problems shows `scenario.wait_timeout`. If you see `scenario.frame_limit` while waiting for a tick, check the pause steps and `maxFrames`.
+
+To turn a Play session into a test, open the saved scene `scenes/reward.aescene` in **scriptreload**. Start Play, move right, then pause. On a Code tab choose **… → Create Test from Paused Play**. Set the first tick and the tick to check, enter `Player.Reward.Coins` and confirm the expected value `12`. Choose **Save test and input**. Run the new file in Code or with `aego test --scenario NAME`.
+
+The test starts with the scene's original seed. The input file includes earlier ticks so the game can reproduce your setup. The first selected tick gets a `start` mark. The check runs after the last selected tick. This works for up to 36,000 fixed ticks from one saved scene at normal speed. It keeps gameplay actions and UI buttons without a payload, in their original order on each tick. For text entry, other controls, seat changes or external results, choose an earlier end tick. The editor refuses the whole range if it cannot reproduce a command safely. The test uses current project files, so save your scripts before comparing with the CLI.
+
+Click **Record a scenario clip** beside Run. Choose **After a mark**, select `granted` and set 6 frames. **Run and record** captures frames 13–18, including the pause. Click the count above the code to reveal the movie in your file manager. Use **Last frames on failure** to keep only the lead-up to a failed check. Successful runs in this mode leave no clip.
+
+To render the screenshots specified in the file, choose **… → Run Scenario with Rendering**. During rendering the run button changes to a stop square. Stop discards the pending capture. To repeat the same range and audio settings, click **Stopped → Run again with the same settings**. Changing a test, script or scene during the run also discards its unpublished files. Review the PNG and difference image before accepting a new reference in [the CLI](ref:cli). Recording uses the current tabs and leaves the saved files alone.
+
+Click the count above the scenario to see the seed and the steps that ran. Type `Coins` or `P1 horizontal` to find a check or a player action. Use the arrow keys to pick a step and press Enter to jump to its line. The Run button beside the seed repeats the scenario with the same settings, including the recording mode. Hover over the gutter mark to compare the expected and observed values at that frame and tick. The tick shown for a `before` step is the last completed tick.
+
+For a failed script test, expand the arrow next to its name to inspect the call stack. Select a frame to open its source. Hover over the test name to see its derived seed.
+
+To see what ran at tick 12, choose **Profile Scenario** in the scenario tab’s tools menu. The Profiler opens with the calls ranked by self time. Select a call to open the matching source, then click a line timing to inspect just that line. Editing the test or script clears the old timings. **Show Play recorder** switches back to the separate Play capture.
+
+### Debug a recorded game
+
+Open **Last Signal** and find `save.SetGlobalInt("arrivals", receipt + 1)` in `scripts/radio/receiver.aes`. Click the gutter to set a breakpoint. Open `tests/scenarios/radio-reward.scenario.json` in Code and choose **… → Debug Scenario**. The recording answers the radio call and skips the sequence. When Code returns to the script, inspect `receipt` in Watch. It starts at zero. Step over the write, then continue. The test checks for one arrival and twelve coins at tick 400.
+
+With no active breakpoint, the debugger stops at the first script statement. **… → Stop Scenario** ends the run. The game uses a snapshot of the open files and temporary save slots. Start a new run to test an edit made during a stop.
+
+To keep a replay of a failed check, run **Run Tests in File** on the recorded scenario. Open the result count and choose **Review Input Recording**. The read-only tab shows the failure location and the decoded commands. Check for private text before clicking **Save ZIP with Input**. This separate archive contains the test location, checksums and complete input file. It omits scripts and saves. Only canonical input files up to 64 KiB can be attached.
+
+To investigate a saved run, reopen the scenario and choose **… → Debug Saved Input**. Code lists matching ZIP files from `.aego/diagnostics` by time, outcome, step and tick. Set a breakpoint in your script, choose a recording and press Enter. The debugger verifies the archive and input, then starts from the beginning using your current scripts, including unsaved changes. You can replay the same input after a fix. Changing the scenario itself or switching engine versions requires a matching recording.
+
+In **Last Signal**, try `tests/scenarios/radio-reward.scenario.json`. Set a breakpoint on the assignment to `arrivals` in `scripts/radio/receiver.aes` with the condition `receipt == 0`. Step over it and continue. At tick 400 the expected balance is 12 coins, including one reward of 5.
+
+### Stop on a script statement
+
+In Code, open **…** at the right of a script tab’s header. The menu uses the cursor in that pane, including in split view. Start Play, toggle a breakpoint or open the Profiler here. When execution stops, the menu shows the step commands and their current shortcuts. You can also open Problems, crash reports and Export without closing the script.
+
+Open an `.aes` file and click beside a line number. A filled dot marks a bound breakpoint. A hollow square means the running build has no matching statement. If you set or move a breakpoint in an edited tab, it waits for that version to load. Hover over the marker to see its status. Right-click the gutter to disable a breakpoint or enable **Break on Script Error**. Drag a breakpoint up or down the gutter to move it to the first statement on another line. The condition, log message and interval move with it. The hit count starts over. Press **Shift+F9** at the statement to disable or re-enable a breakpoint without losing these settings. To choose between two statements on one line, put the caret in the statement and press **F9**.
+
+For source stepping, start Play in the editor. Exported bytecode keeps line numbers for error reports. It omits the source text, local names and statement map. A **Go** label in the call stack identifies a native call. **Step Into** follows a script callback if the call has one. Otherwise it stops at the next script statement.
+
+Right-click a breakpoint or press **Ctrl+F9** (**⌘+F9** on macOS) at its statement. The keyboard shortcut selects **Condition**. Press **Tab** for **Log {expr}** or **Shift+Tab** for **Every N hits**. Press **Enter** to finish and return to the script. For example, enter `dt > 0`, set the interval to 60 and enter `dt={dt}` to print the value in the Console on every sixtieth visit that passes the condition. The counter includes all visits. Leave the log field empty to stop instead. The list beside the file name lets you search by path, condition or status. After a reload, a moved statement must have a unique match inside its function.
+
+In **scriptreload**, open `scripts/demo/reward.aes`. Choose **… → Choose Script Stop Filter**, type `Granted` and select the signal. Open `tests/scenarios/single-reward.scenario.json` and choose **Debug Scenario**. The script stops before delivering the signal. At this point `self.Coins` is already 12. Continue to finish the test. Choose **Clear stop filter** to remove the filter.
+
+The same list includes function entry, event handlers and individual VM error codes. To limit a filter to one owner, select one node in the hierarchy and check **Only selected node** before choosing the row. With the row highlighted, Ctrl+Enter (⌘+Enter on macOS) also limits the filter to the selected node. Reopen the list after changing the selection. **Break on Script Error** still catches every error. Turn it off to catch only the chosen error code. A filter leaves line breakpoints and game pause settings unchanged.
+
+To keep a private Play recording, pause at the end of the run and choose **… → Save Private Play Recording** in Code. Stop Play and choose **… → Open Play Recording**. Search by date or by the first characters of the file ID. Highlight a recording and press Enter. Game View replays from the latest scene entry, verifies the final state and pauses. Press Stop to cancel. Scrub across the scene markers to inspect earlier visits. Resume from an earlier frame to create a branch. Saving the branch keeps the original file.
+
+While paused, choose **… → Go to Play Frame or Tick**. Leave the field empty to see each visit to a scene. Type `42` for frame 42 or `t42` for the first frame ending at tick 42 in each visit. A tick inside a frame with several simulation steps has no separate frame boundary. Use the arrow keys and Enter to jump. When you release the timeline, the recorded music loop follows the new position.
+
+Pause at the end of a branch and choose **… → Compare with Play Recording**. The read-only comparison marks the saved recording with − and the current run with +. Jump to the first different input, scene entry, timing or external result. If one recording ends earlier, the jump stops at the last available frame. By default, the comparison checks state at the two endpoints. A temporary change can disappear before then.
+
+While paused, choose **… → Inspect Play State**. The read-only tab shows the state hash, scene entry frame and number of frames to replay. The service list distinguishes state hashes from snapshot codecs. A service with a hash alone can participate in comparisons. A portable snapshot requires a compatible codec for every owner and a completed frame. Use `aego test --determinism --json` to see the registered codecs under `SnapshotOwners`.
+
+At a breakpoint, **Inspect Play State** shows the last frame you can replay. The debugger shows the call in progress. Continue and pause at a frame boundary to read the new hash or save. A recording resumes from scene entry and replays the inputs. A portable world snapshot restores an intermediate state directly. For example, the two-process `TestPortablePulse` restores the 2D pose and script state on either side of a signal. Its scene has a fixed hierarchy and components. Physics and other services need their own codecs.
+
+To catch a change that lasts one tick, choose **… → Record Fixed Tick Hashes** before starting Play. Save a recording, rewind past the suspect frame, resume and compare the branch. Code shows the first differing tick, the scene visit, and the hashes for the affected services. Click **Go to frame** to inspect the end of that frame. At 30 FPS a frame can contain two simulation ticks. The comparison stops at the first change in the recorded inputs or timing. The trace takes up to 16 MiB of the history budget. Reopen a recording to verify the ticks from the last scene entry. Services without a state hash remain unverified.
+
+The project stores recordings in `.aego/recordings/`. Each file contains controls, progress, external results and scene transitions. Keep it private. The editor rejects typed text, local callbacks and changed project inputs. The recording needs the same imported assets, scripts and modules. It reconstructs the selected scene from its saved source and entry data. The limits are 36,000 frames, 256 scene entries and 32 MiB per recording.
+
+When you step over a `yield`, the editor tracks that coroutine through its wait. The strip shows the remaining time, frame count or awaited coroutine. Click the strip to inspect the locals saved at `yield`. Click the function name to open that statement. **Cancel step** drops the pending stop and lets the coroutine keep running. If the owner disappears or the scene changes, the Console explains why the step ended.
+
+**Pause** (F6) holds game time. **Step Fixed Tick** (F7) advances one tick while paused. When a script hits a breakpoint, the toolbar switches to **Continue** (F5), **Step Over** (F10), **Step Into** (Alt+F11) and **Step Out** (Shift+F11). Continue finishes the interrupted work. If you were stepping a paused game, the game stays paused.
+
+Start Play. The code editor opens at the pending statement. Open the stack above the code or choose **… → Show Call Stack**. Type a function or file name. Use the arrow keys to select a caller and press Enter to inspect its variables. Home and End move to the first and last matches. Continuing closes the inspection for that stop. Select `dt` in a stopped update handler and choose **… → Watch Expression**. You can also try `dt > 0` in the inline **Watch** box. The selection must be on one line of the running source and fit in 256 bytes. In **Window → Watch**, prefix a frame expression with `$`, for example `$dt`. Calls and assignments are disabled. A script stop holds the unfinished tick. Resume before rewinding.
+
+| Action | Shortcut |
+|---|---|
+| Continue | F5 |
+| Step over a call | F10 |
+| Enter a script call | Alt+F11 |
+| Return to the caller | Shift+F11 |
+| Watch the selection or the variable under the caret | Ctrl+F8 (⌘+F8 on macOS) |
+| Run to cursor | Ctrl+F10 (⌘+F10 on macOS) |
+
+The stack row shows the file, line, column, reason, scene, tick and node path. Click the hierarchy icon next to the step buttons to select the owner of the current call. While stopped, **Console** and **Problems** show the selected call and its coroutine number. Click the row to return to the source position or the hierarchy icon to select its node. The row disappears on resume. Double-click a logpoint message in the Console to open its source position.
+
+At a breakpoint, Code, Console, Problems and the status bar show the tick and game frame of the suspended instruction. A scenario has its own clock. Stepping through statements in one frame keeps these counters fixed. The replay timeline advances only after the frame completes.
+
+F11 still controls full-screen Play. The Play toolbar advances game frames and fixed ticks. Script steps advance statements. Run to Cursor requires an executable line in the loaded file. The target remains visible in Code across game frames. Click **Cancel step** to remove it and keep playing. Any other stop also clears this target. Your regular breakpoints stay in place. After editing, compare your buffer with the running source before trying again. Saving compiles the script even with file watching off. If you save several revisions while stopped, the current call finishes on the loaded version. The next safe reload applies the latest successful build once. Check **Problems** for errors in later edits. **Stop** discards the unfinished call. Breakpoints stay in your local project preferences.
+
+You can filter the call stack, switch to a caller and open the stack again in the other tab. The same search and scroll position are waiting there. Locals keep a separate filter for each call. Type to replace the selected search text. Continuing or stepping clears these temporary views.
+
+At a breakpoint, point at a local variable, parameter or script field, or place the caret on its name and press **Ctrl+Q**. The tooltip shows the function and value from the selected stack frame. Choose another frame to inspect its values. Editing the running source hides the value until the text matches again.
+
+Press **Ctrl+F8** on a variable to follow it in **Watch**. For example, placing the caret on `motionPhase` in the platformer pins `$self.motionPhase`. To watch a calculation instead, select `dt > 0` before pressing the shortcut.
+
+Open **… → Inspect Local Variables** and type a name to filter the list. Press Tab or click the arrow to expand an array, struct or vector. For example, expand `points`, then `[0]`, and select `Y` to inspect `points[0].Y`. You can use the same path in a breakpoint condition or logpoint. Page Up and Page Down move through long lists. Press Enter to put the selected expression in Watch. Click the Watch icon beside a valid result to keep the expression in the Watch panel. It starts with `$` there and follows the selected stack frame. After Continue, the value is unavailable until the next stop. Use `self.Slash != nil` as a breakpoint condition to stop only when the player has a Slash reference. The Watch panel shows its node ID while the target is alive. For live node, component and script references in Play, click the hierarchy icon or press Shift+Enter to select the target node. Right-click a row or press Ctrl+Enter (⌘+Enter on macOS) to copy the displayed value. If the source has changed, click **Running older source** to compare the loaded text and your buffer.
+
+To follow an asset while stopped, filter the locals by `self.Repairs` in **Last Signal**. Press Shift+Enter or click the references icon. The selected stack frame supplies the asset ID, even when the script has replaced its initial value. The list shows uses in your project. Its build details describe the last published output. A missing asset can still have references. After you edit the running source, use the locals list until the declaration matches the loaded code again.
+
+Choose **Show Running Source** from the Code tools menu while stopped. The read-only tab opens at the selected call. Its header identifies the loaded file, line and source hash. Choose another frame and repeat to refresh the same tab. The original tab keeps your unsaved edits.
+
+In **Last Signal**, open `scripts/radio/receiver.aes` and hover over `narrative.rate` in the call to `settings.GetInt`. Dialogue speed ranges from 0 to 240 characters per second. Zero reveals the whole line. Press F12 on the key to edit its default or F1 to read its reference. Hover again to compare an unapplied change with the active value. The tooltip lists platform overrides and the selected build preset when they supply a value.
+
+Search Everywhere finds settings by English and Russian labels, current keys and former names. Press Enter on a settings diagnostic in Problems to go to the field. F1 opens its reference.
+
+To see what ships with a script, export **Last Signal** and return to `scripts/radio/receiver.aes`. Point at the `Repairs` field name. The tooltip shows the package and stored size from the build report. For Web it also shows how much of that asset loads at startup. Choose **… → Show Asset in Build Report** to jump to the row. Click the row for references. If two instances use different dialogues, select the intended owner in the scene first. Export again after a change to refresh these figures.
+
+To check a settings edit, change the window title in **Project Settings → Display**, then click the comparison icon beside **Revert**. Code marks removed lines with a minus and new lines with a plus. Return to settings to apply or revert. If the file changed on disk, reload before reviewing the change again.
+
+### Find an expensive script call
+
+During Play, click Record in the header of an open `.aes` file. Click again to see the call count and cumulative self time beside the code. Click a timing to inspect those calls in the Profiler. Measurements are attributed to function entries and calls into Go. Editing the text hides the labels until the file matches the recording again.
+
+In Play, open **Profiler → Scripts**. The editor times consecutive updates of the same script type as a group, in execution order. Pauses at breakpoints are excluded. Choose **Script counters** for totals or **Record script calls** to capture up to 8,192 completed intervals. Choose **Stop recording and inspect** to freeze the list. Select the last frame and the number of frames to include. Filter by function, file, phase or owner such as `#7`.
+
+**Call tree** shows nested calls. **Rank by self time** groups calls at the same source position. Self time excludes nested calls, including callbacks into Aego Script. Times measure elapsed milliseconds during execution. Hover over a row or the timing beside the code to see debugger stops and coroutine waits separately. Both are excluded from execution time. A wait runs from yield to resume and can include time with the game paused. A dash means the recording lacks the start of a wait. Click a row to open the matching script build. The arrow next to a nested call shows its callers, even when a source filter hides the parent. A reload or a jump to an earlier frame starts a separate range in the recording.
+
+To measure a change, filter by owner, choose the frames and click **Pin range for comparison**. Run the same scenario again, then select the corresponding frames in the new recording. A keeps the original measurements. B follows your selection. Compare the build, frame numbers and call counts before interpreting the change in self time and time in Go. A warning flags incomplete recordings. **Export anonymous script trace** writes only the current selection as Chrome Trace with numbered labels in place of function names.
 
 ## Rewinding Play
 
@@ -161,6 +298,12 @@ Portal crossings leave a marker on the timeline. Hover over it to see both scene
 The editor keeps copies of the game along the timeline, so rewinding is quick even in long sessions. When a module keeps state that cannot be copied, the bar says "keyframes off" with its name. Rewinding then restarts the game from the scene as it was when Play started, and dragging back moves the cursor and rewinds when you release.
 
 While the editor holds the game paused, nothing runs and nothing is recorded. A pause the game makes itself, such as a pause menu, keeps running and recording. Saves the game makes during playback are not written to disk again.
+
+During a seek, save checks, deletions and write tickets use the results observed during Play. A newer file in the same slot stays untouched. Resuming from the past starts a live branch and can issue new writes.
+
+For a native system, call `ctx.World.External(key, live)` from the simulation thread to sample a ready result. The callback returns an `int64` and an error. Keep network waits off this thread. Use a stable operation ID in the key, omit private data and apply the returned value to the game **after** the call. The timeline records the key, tick, value and a failure flag. It skips the callback during a seek. It checks the order of calls, including several calls in one tick.
+
+Keys are 1–192 bytes. Calls cannot nest. Exceeding 1,024 results per frame or the history budget ends recording. Code outside this API still needs its own replay guard. For irreversible transactions across live branches, use an idempotent receiver.
 
 ### What ends the recording
 
@@ -187,6 +330,8 @@ Selections, watches and the Event Monitor follow the rewound game. Node ids stay
 
 - A row is a node path from the scene root, then a component or script name, then a field. `.x .y .z .w` pick one part of a vector.
 - `Ctrl+Alt+W` in the Inspector adds the field under the mouse.
+- At a breakpoint in the platformer’s player script, add `$self.Slash`. Click the hierarchy icon to select the node. In **Last Signal**, stop in the receiver script and add `$self.Repairs`. Click the references icon to see where the current asset is used.
+- You can also click the row and press Shift+Enter. Right-click to copy the value. Switching stack frames updates the value and resuming removes the link. Expressions starting with `$` also work when debugging a scenario.
 - A row with a comparison, such as `Player.Health.Hits >= 3`, pauses Play on the fixed step it becomes true.
 - **HUD** shows the rows over the Game View.
 
@@ -196,11 +341,25 @@ Selections, watches and the Event Monitor follow the rewound game. Node ids stay
 
 ## Crash Reports
 
-When a panel, an extension, a native script binding or the running game fails, the editor saves the open scenes and scripts to recovery and writes a report to `.aego/crash/<time>/`. The report holds the versions, OS, GPU and modules, the stacks, the last frames as a trace you can open in ui.perfetto.dev, recent events, the play scene and the log. Paths under your home folder are written as `~`.
+Open **Window → Crash Reports** and search by file, error code or engine version. Click a report to open its first script frame. Use **…** to choose another call. When the report includes a source hash, the editor checks the open text or the file on disk. It blocks the jump if the code has changed. Older reports only have a line number.
 
-- `engine { crashScene=false }` in the project leaves the play scene out of the report.
-- `engine { spikeMs=50 }` writes the same report, marked *spike*, for frames slower than 50 ms.
-- **Window → Crash Reports** lists the reports. Click one to open the script line or copy the folder.
+To keep a checkpoint before reproducing a fault, pause Play and choose **Save Private Play Recording** in Code. Resume and reproduce the fault. In **Crash Reports**, search for **Replay**, stop Play, then click **… → Replay to saved frame**. The editor checks the project and opens the last recording you saved on this branch. Execution pauses at its final frame. Rewinding past that frame and recording new input starts a branch without that checkpoint.
+
+The link points to a local file in `.aego/recordings/`. The report holds only its identifier. If you move the file or change the project, restore the matching version before replaying.
+
+Local reports in `.aego/crash` may contain names, messages, logs and scenes. Keep that directory private. Click the export icon to review the JSON, then click it again to save a ZIP in `.aego/diagnostics`. The summary replaces file names with numbers and contains no replay data. The editor never sends the archive.
+
+A Go stack records calls. An operating system dump can also contain private memory. The PID belongs to the original process. The collector status describes the current computer and cannot confirm that a dump was saved. Use `aego crash provider` to check local support. Keep memory dumps outside the project.
+
+Select a local attachment below the stack to read up to 128 KiB in a read-only Code tab. The trash icon asks for confirmation before removing the original report. Saved ZIPs remain available.
+
+- `engine { crashScene=false }` excludes the play scene from the report.
+- `engine { spikeMs=50 }` adds a *spike* report for frames slower than 50 ms.
+- A worker failure saves a Go stack. Check `manifest.json` for omitted sections. New reports have a 16 MiB limit each, with up to 32 reports and 128 MiB in total.
+
+Choose **Session metrics** in this panel for a local summary since the editor opened. A row such as `import` shows the number of operations and their mean time. The JSON export in `.aego/diagnostics` includes totals and maxima in microseconds, the interval in milliseconds and numeric versions. Pause stops collection. Clear erases the counters. Both stop sharing and discard unsent data.
+
+The standard editor has no receiver. A host can set `edit.Config.MetricsReceiver` for the project. Only **Share metrics → Allow for this session** starts sending new counts and timings, once a minute. History, source text, file names and device identifiers stay out of the payload. **Stop sharing** cancels the current request. A failed interval is discarded. Remote examples cannot enable this receiver.
 
 ---
 id: editor/add-component
@@ -217,6 +376,21 @@ One palette adds components and creates nodes. It finds an item from a few typed
 
 - `Ctrl+Shift+A`, or **Add Component** in the Inspector, adds to the selected nodes.
 - `Ctrl+Shift+N`, **Create…** in the Hierarchy or Scene View menus, or the **+** buttons create a node. **Create Empty** is `Alt+Shift+N`.
+
+## Build presets
+
+Choose **File → Export**. Set the target and profile, then open **…** next to **Preset**. Choose **Save preset** and enter a name such as `Web QA`. The project stores the preset with its own ID. **Duplicate preset** creates a separate copy. Use the same menu to undo or redo a preset edit.
+
+- For Web, enable **Start muted** to leave audio off until the player enables it.
+- For a desktop target, choose the host architecture, amd64 or arm64. The target still needs a matching toolchain and SDL build.
+- Release stores prepared assets in a package. **Uncompressed pak** keeps the entries uncompressed for comparison.
+- **Output limit** sets the maximum total file size in bytes, including web encodings. Zero disables this extra limit. The exporter measures the candidate before replacing a working build.
+
+An asterisk marks a change to a saved preset. **Check** validates the project and output location without writing a build. Click **Export** to build. The preset list also remembers the last six successful configurations and their local output folders on this machine. Restoring a configuration leaves the project files alone. Rebuild to run it.
+
+For a Release build with several scenes, select **Packages by level** in the preset menu. The game starts with the core package and opens additional packages on demand. Ship the manifest and its packages together. Keep the option off for players that only read a single archive.
+
+To use the same settings from a terminal, run `aego export --preset "Web QA" --check` in the project folder. Remove `--check` to build. See [CLI](cli) for report comparison.
 
 ## Search
 

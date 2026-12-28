@@ -6,6 +6,7 @@ import (
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/services"
 	"go.akarpov.ru/aego/editor/core/state"
+	"go.akarpov.ru/aego/ui/dock"
 )
 
 type stub string
@@ -96,5 +97,29 @@ func TestRegisterRejectsAmbiguousPlacement(t *testing.T) {
 	}
 	if err := w.Register(Desc{}); err == nil {
 		t.Fatal("a descriptor without a panel must be rejected")
+	}
+}
+
+func TestRekeyOpenPanel(t *testing.T) {
+	w := New(t.TempDir(), nil)
+	p := stub("code.old")
+	register(t, w, []Desc{{Panel: &p}, {Panel: stub("other"), Near: p.ID()}})
+	w.Focus(p.ID())
+	old := p.ID()
+	w.layoutOf("saved").tree = w.Tree.Save()
+	p = stub("other")
+	if err := w.RekeyPanel(old); err == nil || !w.Has(old) || !w.Tree.Has(old) {
+		t.Fatal("collision changed layout", err)
+	}
+	p = stub("code.new")
+	if err := w.RekeyPanel(old); err != nil {
+		t.Fatal(err)
+	}
+	if w.Focused() != p.ID() || w.Has(old) || !w.Has(p.ID()) || !w.Tree.Has(p.ID()) || w.descs["other"].Near != p.ID() {
+		t.Fatal("inconsistent panel registration")
+	}
+	saved, err := dock.Load(w.layoutOf("saved").tree)
+	if err != nil || saved.Has(old) || !saved.Has(p.ID()) {
+		t.Fatal("inactive layout", err)
 	}
 }

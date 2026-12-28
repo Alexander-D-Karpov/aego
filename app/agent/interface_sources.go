@@ -195,6 +195,16 @@ func (c *Command) ResultSchema() map[string]any {
 	fields := map[string]any{"asset": str, "path": str, "dirty": boolean, "origin": map[string]any{"enum": []string{"live", "disk"}}, "revision": str}
 	var value any = map[string]any{"type": "object", "properties": fields, "required": []string{"asset", "path", "origin", "revision"}}
 	switch c.Name {
+	case "crash.list":
+		value = list
+	case "crash.preview":
+		value = map[string]any{"type": "object", "required": []string{"id", "digest", "bytes", "summary"}, "properties": map[string]any{"id": str, "digest": str, "bytes": map[string]any{"type": "integer"}, "summary": map[string]any{"type": "object"}}}
+	case "script.points":
+		value = map[string]any{"type": "object", "required": []string{"generation", "statements"}, "properties": map[string]any{"generation": str, "statements": list, "next": map[string]any{"type": "integer"}}}
+	case "script.stack":
+		value = map[string]any{"type": "object", "required": []string{"session", "stop", "generation", "reason", "frames"}, "properties": map[string]any{"session": str, "stop": str, "generation": str, "frames": list, "reason": str}}
+	case "script.watch":
+		value = map[string]any{"type": "object", "required": []string{"stop", "value"}, "properties": map[string]any{"stop": str, "value": str}}
 	case "ui.list":
 		value = list
 	case "story.create", "ui.create":

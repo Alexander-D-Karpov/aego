@@ -2,6 +2,7 @@ package savegame
 
 import (
 	"math"
+	"strconv"
 
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/modules/savegame/save"
@@ -17,6 +18,18 @@ func (s *Service) RequestWrite(slot string) (int64, error) {
 	if !save.ValidSlot(slot) {
 		return 0, badSlot(slot)
 	}
+	id, err := s.world.External("save.write/"+slot, s.reserveWrite)
+	if err != nil {
+		return 0, err
+	}
+	r := request{kind: reqSave, slot: slot}
+	if !s.world.Replaying() {
+		r.ticket = id
+	}
+	s.reqs = append(s.reqs, r)
+	return id, nil
+}
+func (s *Service) reserveWrite() (int64, error) {
 	var candidate *writeReceipt
 	for i := range s.writes {
 		w := &s.writes[i]
@@ -29,7 +42,6 @@ func (s *Service) RequestWrite(slot string) (int64, error) {
 	}
 	s.m.writeID++
 	*candidate = writeReceipt{id: s.m.writeID, state: "pending"}
-	s.reqs = append(s.reqs, request{kind: reqSave, slot: slot, ticket: candidate.id})
 	return candidate.id, nil
 }
 
@@ -52,8 +64,19 @@ func (s *Service) completeWrite(id int64, state string) {
 
 // WriteStatus reports a session-local I/O result. A seek invalidates earlier tickets.
 func (s *Service) WriteStatus(id int64) string {
-	if r := s.receipt(id); r != nil {
-		return r.state
+	states := [...]string{"expired", "pending", "saved", "cancelled", "failed"}
+	index, err := s.world.External("save.status/"+strconv.FormatInt(id, 10), func() (int64, error) {
+		if r := s.receipt(id); r != nil {
+			for i, state := range states {
+				if state == r.state {
+					return int64(i), nil
+				}
+			}
+		}
+		return 0, nil
+	})
+	if err != nil || index < 0 || index >= int64(len(states)) {
+		return "expired"
 	}
-	return "expired"
+	return states[index]
 }

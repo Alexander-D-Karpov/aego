@@ -83,10 +83,14 @@ type CacheSalter interface {
 	CacheSalt(ctx *ImportContext) ([]byte, error)
 }
 
-// SourceDependencySalter covers dependency sources in CacheSalt. Store references so artifact import order cannot affect the result.
+// SourceDependencies marks importers that use referenced IDs only or cover all external inputs in CacheSalt.
+type SourceDependencies interface {
+	SourceDependencies() bool
+}
+
 type SourceDependencySalter interface {
 	CacheSalter
-	SourceDependencies() bool
+	SourceDependencies
 }
 
 // MetadataResolver resolves authoring conveniences to stable references before computing the import key, returning cloned settings only when an update is needed.
@@ -176,3 +180,8 @@ var _ = vfs.Mount{}
 type DevEnv struct {
 	Workspace any
 }
+
+// PrefabCall identifies a host lookup with name, directory and fallback arguments.
+type PrefabCall struct{ Module, Function string }
+
+const PrefabCallKind = "asset.prefabCall"

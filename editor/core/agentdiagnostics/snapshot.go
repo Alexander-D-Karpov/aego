@@ -11,6 +11,7 @@ type Row struct {
 	Asset          string `json:"asset_id,omitempty"`
 	ImportRevision uint64 `json:"import_revision,omitempty,string"`
 	Field          string `json:"field,omitempty"`
+	Setting        string `json:"setting,omitempty"`
 	Code           string `json:"code"`
 	File           string `json:"file,omitempty"`
 	Line           int    `json:"line,omitempty"`
@@ -68,6 +69,7 @@ func Snapshot(rows []Row) string {
 		r.Node = cut(r.Node, 64)
 		r.Asset = cut(r.Asset, 64)
 		r.Field = cut(r.Field, 128)
+		r.Setting = cut(r.Setting, 128)
 	}
 	b, _ := json.Marshal(struct {
 		Total int   `json:"total"`

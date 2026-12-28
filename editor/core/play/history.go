@@ -5,7 +5,10 @@ import (
 	"time"
 	"unsafe"
 
+	"go.akarpov.ru/aego/contracts/inputactions"
+	"go.akarpov.ru/aego/contracts/persistence"
 	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/platform/input"
 )
 
@@ -18,15 +21,17 @@ const (
 )
 
 type frameRec struct {
-	mono    float64
-	dt      float64
-	scale   float64
-	tick    uint64
-	hitstop int32 // One-based index of the most recent control change.
-	input   int32
-	brk     int32
-	paused  bool
-	step    uint8
+	loop        persistence.LoopPosition
+	mono        float64
+	dt          float64
+	scale       float64
+	tick        uint64
+	hitstop     int32 // One-based index of the most recent control change.
+	input       int32
+	brk         int32
+	externalEnd int32
+	paused      bool
+	step        uint8
 }
 
 type controls struct {
@@ -41,26 +46,35 @@ type SceneMark struct {
 }
 
 type recording struct {
+	saved      [32]byte
+	savedFrame int
+	expected   []engine.StateSection
+	fixed      *tickTrace
+	actions    inputactions.FixedHistory
+	testSource bool
 	scenes     []sceneStart
 	marks      []SceneMark
 	sceneBytes int
 
-	data     []byte
-	name     string
-	frames   []frameRec
-	inputs   []input.State
-	hitstops []controls
-	hitBytes int
-	bytes    int
-	limit    int
-	end      int
-	why      string
+	data          []byte
+	name          string
+	frames        []frameRec
+	inputs        []input.State
+	hitstops      []controls
+	hitBytes      int
+	externals     []engine.ExternalResult
+	externalBytes int
+	bytes         int
+	limit         int
+	end           int
+	why           string
 }
 
 var (
-	frameSize = int(unsafe.Sizeof(frameRec{}))
-	inputSize = int(unsafe.Sizeof(input.State{}))
-	hitSize   = int(unsafe.Sizeof(controls{}))
+	externalSize = int(unsafe.Sizeof(engine.ExternalResult{}))
+	frameSize    = int(unsafe.Sizeof(frameRec{}))
+	inputSize    = int(unsafe.Sizeof(input.State{}))
+	hitSize      = int(unsafe.Sizeof(controls{}))
 )
 
 func newHistory(data []byte, name string, limit int) *recording {
@@ -88,6 +102,18 @@ func (h *recording) cutAt(n int, why string) {
 }
 
 func (h *recording) truncate(n int) {
+	if n < h.savedFrame {
+		h.saved, h.savedFrame = [32]byte{}, 0
+	}
+	end := h.externalEnd(n)
+	for _, e := range h.externals[end:] {
+		h.externalBytes -= externalSize + len(e.Key)
+	}
+	clear(h.externals[end:])
+	h.externals = h.externals[:end]
+	if h.fixed != nil {
+		h.fixed.sums = h.fixed.sums[:h.tickCount(n)*len(h.fixed.owners)]
+	}
 	h.frames = h.frames[:n]
 	for len(h.marks) > 0 && h.marks[len(h.marks)-1].Frame > n {
 		i := len(h.marks) - 1
@@ -111,7 +137,34 @@ func (h *recording) truncate(n int) {
 	if h.end > n {
 		h.end, h.why = -1, ""
 	}
-	h.bytes = len(h.data) + h.sceneBytes + n*frameSize + keep*inputSize + h.hitBytes
+	h.bytes = len(h.data) + h.sceneBytes + n*frameSize + keep*inputSize + h.hitBytes + h.externalBytes + h.fixed.size()
+}
+
+func (h *recording) externalEnd(n int) int {
+	if n == 0 {
+		return 0
+	}
+	return int(h.frames[n-1].externalEnd)
+}
+
+func (h *recording) appendExternals(events []engine.ExternalResult, err error) {
+	n := len(h.frames)
+	if err != nil {
+		h.cutAt(n-1, err.Error())
+		return
+	}
+	cost := len(events) * externalSize
+	for _, e := range events {
+		cost += len(e.Key)
+	}
+	if cost > h.limit-h.bytes || len(h.externals) > 1<<31-1-len(events) {
+		h.cutAt(n-1, "the external results reached the history limit")
+		return
+	}
+	h.bytes += cost
+	h.externalBytes += cost
+	h.externals = append(h.externals, events...)
+	h.frames[n-1].externalEnd = int32(len(h.externals))
 }
 
 func (h *recording) add(dt float64, t *clock.Time, step uint8, in *input.State) bool {
@@ -148,7 +201,7 @@ func (h *recording) add(dt float64, t *clock.Time, step uint8, in *input.State) 
 		h.hitBytes += hitCost
 		h.bytes += hitCost
 	}
-	h.frames = append(h.frames, frameRec{dt: dt, scale: t.BaseScale(), paused: t.ManualPaused(), step: step, input: int32(idx), hitstop: int32(len(h.hitstops)), mono: t.Monotonic()})
+	h.frames = append(h.frames, frameRec{externalEnd: int32(len(h.externals)), dt: dt, scale: t.BaseScale(), paused: t.ManualPaused(), step: step, input: int32(idx), hitstop: int32(len(h.hitstops)), mono: t.Monotonic()})
 	h.bytes += frameSize
 	return true
 }

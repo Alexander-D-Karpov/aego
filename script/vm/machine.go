@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"go.akarpov.ru/aego/core/trace"
 	"go.akarpov.ru/aego/script/bytecode"
 	"go.akarpov.ru/aego/script/diag"
 	"go.akarpov.ru/aego/script/verify"
@@ -28,9 +29,11 @@ const (
 const hostStringCacheSize = 16
 
 type FrameInfo struct {
-	Function string
-	File     string
-	Line     int
+	SourceHash [32]byte `json:"-"`
+	Column     int      `json:",omitempty"`
+	Function   string
+	File       string
+	Line       int
 }
 
 type Fault struct {
@@ -117,9 +120,10 @@ type sliceType struct {
 }
 
 type Module struct {
-	Package  string
-	Funcs    []*Func
-	src      *bytecode.Module
+	Package string
+	Funcs   []*Func
+	src     *bytecode.Module
+	debugLayouts
 	hosts    []HostFunc
 	windows  []int
 	externs  []*Func
@@ -154,28 +158,34 @@ type frame struct {
 }
 
 type Machine struct {
-	opt      Options
-	heap     Heap
-	statics  []string
-	interned map[string]Value
-	stack    []Value
-	frames   []frame
-	left     uint64
-	fault    *Fault
-	marker   Marker
-	stats    Stats
-	cos      []coroutine
-	cofree   []uint32
-	colive   int
-	Env      any
-	Comps    Components
-	Scripts  Scripts
-	Signals  Signals
-	Co       CoHooks
+	opt           Options
+	heap          Heap
+	statics       []string
+	interned      map[string]Value
+	stack         []Value
+	frames        []frame
+	left          uint64
+	fault         *Fault
+	callbackFault *Fault
+	marker        Marker
+	stats         Stats
+	cos           []coroutine
+	cofree        []uint32
+	colive        int
+	Env           any
+	Comps         Components
+	Scripts       Scripts
+	Signals       Signals
+	Co            CoHooks
 
 	// Recent host strings are weak handles: GC may collect them normally.
 	hostStrings [hostStringCacheSize]Value
 	hostNext    uint8
+
+	Probe     Probe
+	DebugWait time.Duration
+	Profile   *trace.Calls
+	callIDs   []uint64
 }
 
 func New(opt Options) *Machine {
@@ -304,6 +314,7 @@ func Link(mods []*Module) error {
 		}
 	}
 	for _, mod := range mods {
+		mod.bindLayouts(structs)
 		for i := range mod.src.Scripts {
 			if msgs := verify.ScriptRoots(&mod.src.Scripts[i], structs, true); len(msgs) > 0 {
 				return fmt.Errorf("%s: %s", mod.Package, msgs[0])
@@ -368,6 +379,7 @@ func (m *Machine) CallAs(f *Func, self []Value, args []Value, owner InstanceID) 
 	m.left = m.opt.Budget
 	m.frames = append(m.frames, frame{f: f, self: self, owner: owner})
 	m.stats.Calls++
+
 	if fl := m.finish(); fl != nil {
 		return nil, fl
 	}
@@ -394,10 +406,21 @@ func (m *Machine) raise(code, msg string) {
 	for i := len(m.frames) - 1; i >= 0; i-- {
 		fr := m.frames[i]
 		pc := max(fr.pc-1, 0)
-		fl.Stack = append(fl.Stack, FrameInfo{Function: fr.f.Name, File: fr.f.File, Line: fr.f.src.Line(pc)})
+		info := FrameInfo{Function: fr.f.Name, File: fr.f.File, Line: fr.f.src.Line(pc)}
+		if probesEnabled {
+			info.SourceHash = fr.f.src.Symbols.SourceHash()
+			if pt, ok := fr.f.src.Symbols.At(pc); ok && pt.Line == info.Line {
+				info.Column = pt.Column
+			}
+		}
+		fl.Stack = append(fl.Stack, info)
 	}
 	m.fault = fl
 	m.stats.Faults++
+	if probesEnabled && m.Probe != nil && len(m.frames) != 0 {
+		fr := m.frames[len(m.frames)-1]
+		m.Probe(m, fr.f.src, max(fr.pc-1, 0), fl)
+	}
 }
 
 func (m *Machine) trap(top, pc int, code, msg string) {
@@ -408,6 +431,11 @@ func (m *Machine) trap(top, pc int, code, msg string) {
 func (m *Machine) trapErr(top, pc int, err error) {
 	var fl *Fault
 	if errors.As(err, &fl) {
+		// A host can return the exact fault raised in its callback, with the original script stack.
+		if fl != nil && m.callbackFault == fl {
+			m.fault, m.callbackFault = fl, nil
+			return
+		}
 		m.trap(top, pc, fl.Code, fl.Message)
 		return
 	}
@@ -418,10 +446,15 @@ func (m *Machine) exec(floor int) {
 	m.heap.armed++
 	defer m.disarm()
 	defer m.recoverHost()
+	if probesEnabled && m.Profile != nil {
+		m.profiledRun(floor)
+		return
+	}
 	m.run(floor)
 }
 
 func (m *Machine) disarm() {
+	m.callbackFault = nil
 	m.heap.armed--
 }
 
@@ -429,6 +462,9 @@ func (m *Machine) recoverHost() {
 	r := recover()
 	if r == nil {
 		return
+	}
+	if probesEnabled && IsCancellation(r) {
+		panic(r)
 	}
 	if hf, ok := r.(heapFull); ok {
 		if m.fault == nil {

@@ -25,6 +25,40 @@ RULES = {
 }
 
 
+FOCUSED = {
+    'debugger': ('script/debugger/', 'script/vm/', 'script/runtime/', 'script/compiler/',
+                 'script/bytecode/', 'editor/panels/scripteditor/', 'editor/panels/watch/',
+                 'app/run/debugger.go', 'app/edit/scripts.go', 'tests/integration/developer_tools',
+                 'app/edit/debugger', 'app/edit/scenario_debug', 'app/run/scenario_debug',
+                 'editor/core/context/tests.go', 'app/edit/tests.go', 'editor/shell/code.go',
+                 'tests/integration/scenario'),
+    'replay': ('script/vm/', 'script/runtime/', 'script/coroutine/', 'core/clock/', 'core/rewind/',
+               'engine/snapshot', 'editor/core/play/', 'tests/integration/external_rewind'),
+    'scenarios': ('project/scenario/', 'project/diagnostics/summary/', 'app/run/scenario',
+                  'app/run/golden', 'app/run/uidriver', 'app/run/testtool', 'app/run/testworker', 'app/run/plan.go',
+                  'cmd/aego/testworker', 'cmd/aego/scripts.go', 'app/edit/internal/playcopy/',
+                  'app/edit/tests.go', 'editor/panels/scripteditor/', 'editor/panels/problems/',
+                  'editor/shell/testresults', 'tests/integration/scenario', 'app/edit/scenario',
+                  'tests/integration/gameui_driver',
+                  'editor/core/context/tests.go', 'editor/shell/code.go'),
+    'migration': ('app/projects/upgrade/', 'project/refactor/', 'project/preserve',
+                  'app/edit/upgrade', 'engine/module/sections'),
+    'packages': ('vfs/pakfs/', 'app/export/', 'runtime/bundle/', 'runtime/player/'),
+    'web-ranges': ('vfs/pakfs/', 'app/export/web', 'app/export/offline', 'app/export/packages',
+                   'runtime/player/', 'tools/websmoke/offline.mjs'),
+    'installers': ('tools/release/', 'tools/ci/test_protocol_install', 'tests/update/', 'install.sh'),
+}
+RULES.update({
+    'debugger': ('test-debugger',),
+    'replay': ('test-portable-replay',),
+    'scenarios': ('test-scenarios',),
+    'migration': ('test-project-upgrade',),
+    'packages': ('test-content-packages',),
+    'web-ranges': ('test-web-ranges',),
+    'installers': ('test-installers',),
+})
+
+
 def categories(name):
     path = PurePosixPath(name)
     if not name or path.is_absolute() or any(part in ('', '.', '..') for part in name.split('/')):
@@ -56,6 +90,10 @@ def plan(root, paths):
     go_paths = []
     for name in sorted(set(paths)):
         names = categories(name)
+        names.extend(area for area, prefixes in FOCUSED.items() if name.startswith(prefixes))
+        if name.endswith(('.scenario.json', '.ui.json', '_test.aes')):
+            names.append('scenarios')
+        names = list(dict.fromkeys(names))
         if name.startswith(("format/dialogue/", "format/sequence/", "format/captions/", "format/matroska/",
                             "format/capture/", "core/mediatime/", "modules/audio/core/mix/", "render/recording/",
                             "modules/narrative/", "examples/last-signal/", "tools/mediaprobe/", "tests/storyreplay/")):

@@ -5,11 +5,14 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"go.akarpov.ru/aego/app/edit"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/panels/docs"
 	"go.akarpov.ru/aego/editor/panels/projectsettings"
 	"go.akarpov.ru/aego/engine/module"
 	"go.akarpov.ru/aego/modules/animation"
@@ -58,26 +61,8 @@ func TestAnimationSettingsPageRegistered(t *testing.T) {
 func TestAnimationSettingsEditUndoRedoAndApply(t *testing.T) {
 	t.Setenv("AEGO_LANG", "en")
 	s, panel := settingsPanel(t)
-	s.App.Context().ShowSettings(animation.ID)
-	if !s.App.Workspace().Tree.Maximize(projectsettings.ID) || !s.Step() {
-		t.Fatal("could not show the Animation settings page")
-	}
-	r, ok := s.App.Workspace().Tree.PanelRect(projectsettings.ID)
-	if !ok || r.W < 500 {
-		t.Fatalf("settings panel is not visible and wide enough: %+v", r)
-	}
+	r, x, y, innerW := addAnimationEvent(t, s, panel)
 	th := s.App.Context().UI.Theme
-	left := min(float32(180), max(float32(120), r.W*0.24))
-	bodyW := max(float32(0), r.W-left-8-th.ScrollbarW-2)
-	innerW := bodyW - 2*th.Padding
-	x := r.X + left + 8 + th.Padding
-	y := r.Y + th.Padding + th.RowHeight + th.Spacing + th.Padding
-	// Three explanatory rows precede the add button.
-	click(t, s, mathx.Vec2{X: x + innerW/2, Y: y + 3*(th.RowHeight+th.Spacing) + th.RowHeight/2})
-	s.Step()
-	if panel.Title() != "Project Settings *" || !panel.CanUndo() {
-		t.Fatalf("adding an event did not create an undoable draft: %q", panel.Title())
-	}
 	// The separator after Add consumes two spacings; the name field is live.
 	fieldX := x + mathx.Clamp(innerW*0.38, 60, 160) + 12
 	fieldY := y + 4*(th.RowHeight+th.Spacing) + 2*th.Spacing + th.RowHeight/2
@@ -241,4 +226,58 @@ func TestPhysicsSettingsApplyDuringPlay(t *testing.T) {
 		t.Fatalf("gravity %v after a live change", g)
 	}
 	pc.Tick(1.0 / 60)
+}
+
+func TestSettingsHelp(t *testing.T) {
+	s, panel := settingsPanel(t)
+	ws := s.App.Workspace()
+	p, ok := ws.Panel(docs.ID)
+	if !ok {
+		t.Fatal("no documentation")
+	}
+	help := p.(*docs.Panel)
+	for _, tc := range []struct{ key, ref string }{
+		{"engine.fixedHz", "section/engine.fixedHz"},
+		{"audio.bus.music.volume", "setting/audio.bus.music.volume"},
+		{"window.title", "settings"},
+	} {
+		ws.Focus(projectsettings.ID)
+		if !panel.FocusSetting(tc.key) {
+			t.Fatal(tc.key)
+		}
+		s.Step()
+		push(t, s, key(input.KeyF1, 0)...)
+		if help.Current() != tc.ref {
+			t.Fatalf("%s opened %q, expected %q", tc.key, help.Current(), tc.ref)
+		}
+	}
+	s.App.Context().Open(context.DocsAt(context.GuideSettings, "audio.bus.music.volume"))
+	if help.Current() != "setting/audio.bus.music.volume" {
+		t.Fatal("script setting docs", help.Current())
+	}
+}
+
+func addAnimationEvent(t *testing.T, s *edit.Session, panel *projectsettings.Panel) (mathx.Rect, float32, float32, float32) {
+	t.Helper()
+	s.App.Context().ShowSettings(animation.ID)
+	if !s.App.Workspace().Tree.Maximize(projectsettings.ID) || !s.Step() {
+		t.Fatal("could not show the Animation settings page")
+	}
+	r, ok := s.App.Workspace().Tree.PanelRect(projectsettings.ID)
+	if !ok || r.W < 500 {
+		t.Fatalf("settings panel is not visible and wide enough: %+v", r)
+	}
+	th := s.App.Context().UI.Theme
+	left := min(float32(180), max(float32(120), r.W*0.24))
+	bodyW := max(float32(0), r.W-left-8-th.ScrollbarW-2)
+	innerW := bodyW - 2*th.Padding
+	x := r.X + left + 8 + th.Padding
+	y := r.Y + th.Padding + th.RowHeight + th.Spacing + th.Padding
+	// Three explanatory rows precede the add button.
+	click(t, s, mathx.Vec2{X: x + innerW/2, Y: y + 3*(th.RowHeight+th.Spacing) + th.RowHeight/2})
+	s.Step()
+	if !strings.HasSuffix(panel.Title(), " *") || !panel.CanUndo() {
+		t.Fatalf("adding an event did not create an undoable draft: %q", panel.Title())
+	}
+	return r, x, y, innerW
 }

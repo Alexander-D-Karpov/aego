@@ -117,7 +117,7 @@ func (a *App) ProjectChanged() {
 	if a.settings != nil {
 		a.settings.Refresh()
 	}
-	a.liveSettings()
+	a.appliedSettings()
 }
 
 func (a *App) askHook() func(string) {

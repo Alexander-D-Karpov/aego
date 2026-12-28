@@ -133,7 +133,7 @@ func (*Module) Info() module.Info {
 
 func (m *Module) Register(r *module.Registry) error {
 	registerDocs(r)
-	r.ProjectSection(module.SectionDesc[Section]{ID: SectionID, Title: "Updates", Order: 900, Version: Version,
+	r.ProjectSection(module.SectionDesc[Section]{SettingsGroup: "group/integrations", ID: SectionID, Title: "Updates", Order: 900, Version: Version,
 		Default: func() Section { return Section{} }, Decode: decode, Encode: encode, Validate: validate})
 	if r.Bindings() != nil {
 		installScript(r.ScriptModule(ScriptModule), m)

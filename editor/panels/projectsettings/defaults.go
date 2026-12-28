@@ -4,10 +4,12 @@ import (
 	"strings"
 
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/projectedit"
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/schema"
 	es "go.akarpov.ru/aego/engine/settings"
 	"go.akarpov.ru/aego/engine/settings/settingsui"
+	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/widgets"
 )
@@ -65,34 +67,85 @@ func (p *Panel) tabs(ui *core.Context, id string) int {
 }
 
 func (p *Panel) drawDefaults(ui *core.Context, owner string) bool {
+	return p.drawValues(ui, func(d *es.Desc) bool { return d.Owner == owner })
+}
+
+func (p *Panel) drawValues(ui *core.Context, include func(*es.Desc) bool) bool {
 	st := p.d.Settings
 	if st == nil {
 		return false
 	}
 	widgets.LabelWrapped(ui, i18n.Tr("editor.projectsettings.starting_values_of_player_settings", "Starting values of player settings. Players change them in the game settings; this page sets what a new player gets."), true)
 	widgets.Separator(ui)
+	p.chooseLayer(ui)
+	resolved, err := p.resolve(p.layer)
+	if err != nil {
+		widgets.LabelWrapped(ui, err.Error(), true)
+	}
+	if len(resolved.Unavailable) != 0 {
+		widgets.LabelWrapped(ui, i18n.Tr("editor.projectsettings.missing_provider", "Enable a compatible module before exporting these defaults")+" · "+strings.Join(resolved.Unavailable, ", "), true)
+	}
+	var other es.Resolution
+	if p.compareLayers {
+		other, err = p.resolve(p.peer)
+		if err != nil {
+			widgets.LabelWrapped(ui, err.Error(), true)
+		}
+	}
 	changed := false
 	value := func(k es.Key) schema.Value {
-		if v, ok := p.proj[k]; ok {
+		if v, ok := resolved.Values[k]; ok {
 			return v
 		}
 		return st.Desc(k).Default
 	}
 	put := func(k es.Key, v schema.Value) {
-		if es.Equal(v, st.Desc(k).Default) {
-			delete(p.proj, k)
-		} else {
-			p.proj[k] = v
+		if err := p.putDefault(k, v); err != nil {
+			p.err = err.Error()
+			return
 		}
 		changed = true
 	}
+	p.ed.HasOverride = p.hasValue
+	p.ed.ResetOverride = func(k es.Key) {
+		if p.hasValue(k) {
+			p.inherit(k)
+			changed = true
+		}
+	}
+	p.ed.ResetHint = p.resetHint
+	defer func() { p.ed.HasOverride = nil; p.ed.ResetOverride = nil; p.ed.ResetHint = nil }()
 	st.Each(func(k es.Key, d *es.Desc) {
-		if d.Owner != owner || !d.Flags.Has(es.Project) || settingsui.Paired(st, k) {
+		if !include(d) || !d.Flags.Has(es.Project) {
+			return
+		}
+		if row := settingsui.PairedVolume(st, k); row != 0 && st.Desc(row).Flags.Has(es.Project) && include(st.Desc(row)) {
+			return
+		}
+		if !p.inScope(k) {
+			m := settingsui.Partner(st, k)
+			if m == 0 || !p.inScope(m) {
+				return
+			}
+		}
+		if p.compareLayers {
+			p.compareDefault(ui, k, resolved, other)
+		}
+		if d.Preset && p.defaults(p.layer).IsBuild() {
+			widgets.LabelWrapped(ui, d.Text()+" · "+st.FormatValue(k, value(k))+" · "+i18n.Tr("editor.projectsettings.inherited_quality", "Select quality on the platform layer."), true)
+			return
+		}
+		if st.ProjectLocked(k) {
+			widgets.LabelWrapped(ui, d.Owner+" · "+d.Text()+" — "+i18n.Tr("editor.projectsettings.owner_version", "Check the module version in Problems before editing."), true)
 			return
 		}
 		ui.PushID(d.ID)
+		y := ui.Cursor().Y
 		v := value(k)
-		if m := settingsui.Partner(st, k); m != 0 {
+		if m := settingsui.Partner(st, k); m != 0 && st.Desc(m).Flags.Has(es.Project) {
+			if p.compareLayers {
+				p.compareDefault(ui, m, resolved, other)
+			}
 			mv := value(m)
 			vc, mc := p.ed.Pair(ui, st, k, &v, m, &mv)
 			if vc {
@@ -103,6 +156,14 @@ func (p *Panel) drawDefaults(ui *core.Context, owner string) bool {
 			}
 		} else if p.ed.Field(ui, st, k, &v) {
 			put(k, v)
+		}
+		c := ui.Cursor()
+		row := mathx.Rect{X: c.X, Y: y, W: c.W, H: c.Y - y}
+		if clip, ok := ui.ClipRect(); row.Contains(ui.Mouse()) && (!ok || clip.Contains(ui.Mouse())) {
+			p.hoverKey = d.ID
+			if ui.MousePressed(input.MouseLeft) {
+				p.selectedKey = d.ID
+			}
 		}
 		ui.PopID()
 	})
@@ -126,11 +187,17 @@ func (p *Panel) drawRegistry(ui *core.Context) bool {
 	th := &ui.Theme
 	widgets.SearchField(ui, ui.ID("filter"), ui.Cursor().Next(0), &p.filter)
 	q := strings.ToLower(strings.TrimSpace(p.filter))
-	srcW := ui.TextSize("session").X + 16
+	var sources [es.LayerSession + 1]string
+	var srcW float32
+	for i := range sources {
+		sources[i] = projectedit.LayerName(es.Layer(i))
+		srcW = max(srcW, ui.TextSize(sources[i]).X+16)
+	}
 	cell := func(r mathx.Rect, s string, col mathx.Color) {
 		ui.Text(widgets.Elide(ui, s, r.W-8), mathx.Vec2{X: r.X + 4, Y: ui.TextY(r)}, col)
 	}
 	split := func(r mathx.Rect) (mathx.Rect, mathx.Rect, mathx.Rect) {
+		srcW := min(srcW, r.W*.48)
 		rest := max(0, r.W-srcW)
 		nameW := rest * 0.55
 		return mathx.Rect{X: r.X, Y: r.Y, W: nameW, H: r.H},
@@ -147,7 +214,7 @@ func (p *Panel) drawRegistry(ui *core.Context) bool {
 	owner, shown := "", 0
 	st.Each(func(k es.Key, d *es.Desc) {
 		label := d.Text()
-		if !d.Matches(q, "") {
+		if !d.Matches(q, "en") && !d.Matches(q, "ru") {
 			return
 		}
 		if d.Owner != owner {
@@ -165,7 +232,14 @@ func (p *Panel) drawRegistry(ui *core.Context) bool {
 			ui.Cursor().Y += th.RowHeight - 4
 		}
 		id := core.IDSeq(ui.ID("reg"), int(k))
+		if ui.Clicked(id, r) && ui.Clipboard != nil {
+			ui.Clipboard.SetText(d.ID)
+		}
 		if ui.MouseOver(id, r) {
+			p.hoverKey = d.ID
+			if ui.MousePressed(input.MouseLeft) {
+				p.selectedKey = d.ID
+			}
 			ui.RoundRect(r, th.Radius.Menu, th.WidgetHot)
 		}
 		if ui.Flash != "" && strings.EqualFold(ui.Flash, label) {
@@ -186,7 +260,7 @@ func (p *Panel) drawRegistry(ui *core.Context) bool {
 			val = "—"
 		}
 		if stacked {
-			a.W = line.W - srcW
+			a.W = line.W - c.W
 			cell(a, label, th.Text)
 			cell(mathx.Rect{X: r.X + 10, Y: r.Y + th.RowHeight - 4, W: r.W - 10, H: th.RowHeight}, val, th.TextDim)
 		} else {
@@ -199,14 +273,12 @@ func (p *Panel) drawRegistry(ui *core.Context) bool {
 			bg.A = 0.18
 			ui.RoundRect(badge, th.Radius.Button, bg)
 		}
-		ui.TextIn(badge, src.String(), sourceColor(th, src), core.AlignCenter)
-		hint := d.ID + " · " + i18n.Tr("editor.projectsettings.tab_defaults", "Defaults") + " " + st.FormatValue(k, d.Default)
-		if help := d.Help(); help != "" {
-			hint += "\n" + help
+		ui.TextIn(badge, widgets.Elide(ui, sources[src], badge.W-4), sourceColor(th, src), core.AlignCenter)
+		if !ui.Hovered(id) {
+			return
 		}
-		if why := st.DisabledReason(k, ""); why != "" {
-			hint += "\n" + why
-		}
+		hint := d.ID + "\n" + projectedit.SettingHint(st, k, p.DefaultsPreview(k))
+		hint += "\n" + i18n.Tr("editor.projectsettings.copy_id", "Click to copy the setting ID")
 		widgets.Tooltip(ui, id, hint)
 	})
 	if shown == 0 {

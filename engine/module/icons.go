@@ -45,24 +45,8 @@ func iconID(name string) (string, bool) {
 
 func builtinIcons() map[string]bool {
 	out := map[string]bool{}
-	data, err := fs.ReadFile(res.FS(), "icons/icons.json")
-	if err != nil {
-		return out
-	}
-	var f struct {
-		Atlases []struct {
-			Icons []struct {
-				ID string `json:"id"`
-			} `json:"icons"`
-		} `json:"atlases"`
-	}
-	if json.Unmarshal(data, &f) != nil {
-		return out
-	}
-	for _, a := range f.Atlases {
-		for _, ic := range a.Icons {
-			out[ic.ID] = true
-		}
+	for _, id := range res.IconIDs() {
+		out[id] = true
 	}
 	return out
 }

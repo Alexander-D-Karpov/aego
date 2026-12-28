@@ -10,11 +10,17 @@ import (
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/editor/core/play"
 	"go.akarpov.ru/aego/editor/core/workspace"
+	"go.akarpov.ru/aego/editor/panels/crashes"
 	edocs "go.akarpov.ru/aego/editor/panels/docs"
+	exportpanel "go.akarpov.ru/aego/editor/panels/export"
 	"go.akarpov.ru/aego/editor/panels/help"
+	"go.akarpov.ru/aego/editor/panels/projectsettings"
+	"go.akarpov.ru/aego/editor/panels/references"
+	"go.akarpov.ru/aego/editor/panels/watch"
 	"go.akarpov.ru/aego/editor/panels/welcome"
 	"go.akarpov.ru/aego/engine/docs"
 	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/scriptcomp"
 	"go.akarpov.ru/aego/ui/draw"
@@ -33,6 +39,43 @@ const (
 type pulse struct {
 	target string
 	until  float64
+}
+
+func (a *App) panelHelp(in *input.State) {
+	if a.ui.AnyPopup() || !in.KeyPressed(input.KeyF1) || command.FromInput(in.KeyMods(input.KeyF1)) != 0 {
+		return
+	}
+	panel := a.ws.Focused()
+	if developerGuide(panel) == "" {
+		panel = a.ws.Hovered()
+	}
+	if _, visible := a.ws.Tree.PanelRect(panel); !visible {
+		return
+	}
+	ref := developerGuide(panel)
+	if ref == context.GuideSettings {
+		a.ctx.ShowDocs(ref, a.settings.HelpKey())
+	} else if ref != "" {
+		a.ctx.ShowDocs(ref, "")
+	}
+}
+
+func developerGuide(panel string) string {
+	switch panel {
+	case workspace.Profiler:
+		return context.GuideProfile
+	case workspace.Console, watch.ID:
+		return context.GuideDebug
+	case references.ID, references.MissingID, workspace.Assets:
+		return context.GuideReferences
+	case crashes.ID:
+		return context.GuideCrashes
+	case projectsettings.ID:
+		return context.GuideSettings
+	case exportpanel.ID:
+		return context.GuideExport
+	}
+	return ""
 }
 
 func (a *App) registerHelp() error {

@@ -16,6 +16,10 @@ type TestDrawnItem struct {
 }
 
 func (l *List) TestDrawnItems(screen mathx.Rect, fallback *text.Font, prefix string, imageWidth, imageHeight int) []TestDrawnItem {
+	return l.testItems(screen, fallback, prefix, imageWidth, imageHeight, prefix != "")
+}
+
+func (l *List) testItems(screen mathx.Rect, fallback *text.Font, prefix string, imageWidth, imageHeight int, labels bool) []TestDrawnItem {
 	var out []TestDrawnItem
 	for _, stream := range l.streams {
 		clips := []mathx.Rect{screen}
@@ -34,7 +38,7 @@ func (l *List) TestDrawnItems(screen mathx.Rect, fallback *text.Font, prefix str
 					out = append(out, TestDrawnItem{Bounds: cmd.rect, Clip: clip})
 				}
 			case cmdText:
-				if prefix == "" {
+				if !labels {
 					continue
 				}
 				label := string(l.chars[cmd.textAt : cmd.textAt+cmd.textN])
@@ -54,4 +58,9 @@ func (l *List) TestDrawnItems(screen mathx.Rect, fallback *text.Font, prefix str
 		}
 	}
 	return out
+}
+
+// TestLabels returns all drawn text, including its final clipping rectangle.
+func (l *List) TestLabels(screen mathx.Rect, fallback *text.Font) []TestDrawnItem {
+	return l.testItems(screen, fallback, "", 0, 0, true)
 }

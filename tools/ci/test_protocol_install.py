@@ -402,14 +402,27 @@ esac
         self.expected = hashlib.sha256(self.download.read_bytes()).hexdigest()
         self.runtime_expected = hashlib.sha256(self.runtime.read_bytes()).hexdigest()
 
-    def run_builder(self, expected=None, **extra):
+    def run_builder(self, expected=None, umask=-1, **extra):
         env = dict(os.environ, PATH=str(self.bin), HOME=str(self.root), TMPDIR=str(self.root),
                    MOCK_DOWNLOAD=str(self.download), MOCK_RUNTIME=str(self.runtime), MOCK_EXECUTED=str(self.executed),
                    APPIMAGETOOL='', APPIMAGETOOL_SHA256=expected or self.expected,
                    APPIMAGE_RUNTIME='', APPIMAGE_RUNTIME_SHA256=self.runtime_expected)
         env.update(extra)
         return subprocess.run(['/bin/sh', str(self.script), str(self.src), str(self.out)],
-                              cwd=self.root, env=env, capture_output=True, text=True, timeout=30)
+                              cwd=self.root, env=env, umask=umask, capture_output=True, text=True, timeout=30)
+
+    def test_private_build_keeps_source_private_and_packs_portable_modes(self):
+        tool = self.root / 'capture'
+        tool.write_text('#!/bin/sh\ncp -Rp "$4" "$5"\n')
+        tool.chmod(0o700)
+        binary = self.src / 'bin/aego'
+        binary.chmod(0o700)
+        result = self.run_builder(umask=0o077, APPIMAGETOOL=str(tool))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(binary.stat().st_mode & 0o777, 0o700)
+        for item in [self.out, *self.out.rglob('*')]:
+            mode = 0o755 if item.is_dir() or item.name in ('AppRun', 'aego') else 0o644
+            self.assertEqual(item.stat().st_mode & 0o777, mode, str(item))
 
     def test_download_must_match_the_expected_checksum_before_execution(self):
         result = self.run_builder(expected='0' * 64)

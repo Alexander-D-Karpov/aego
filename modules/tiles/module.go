@@ -372,6 +372,7 @@ func (Module) AttachWorld(ctx *module.AttachContext) error {
 		ctx.World.SetView(physics2d.StaticGeometryID, physics2d.StaticGeometry(&staticTiles{scene: ctx.Scene, cache: make(map[physics2d.StaticChunkID]*staticTileEntry)}))
 		lm := NewLevelManager(ctx.World, ctx.Scene)
 		ctx.World.SetService(LevelServiceID, lm)
+		ctx.World.SetView(persistence.ArrivalID, persistence.ArrivalReceiver(lm))
 	}
 	return nil
 }
@@ -393,6 +394,7 @@ func (Module) DetachWorld(ctx *module.AttachContext) {
 			lm.BumpGeneration()
 		}
 		ctx.World.RemoveService(physics2d.StaticGeometryID)
+		ctx.World.RemoveService(persistence.ArrivalID)
 		ctx.World.RemoveService(LevelServiceID)
 	}
 }

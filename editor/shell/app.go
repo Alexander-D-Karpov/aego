@@ -1,8 +1,6 @@
 package shell
 
 import (
-	"go.akarpov.ru/aego/editor/core/follow"
-	"go.akarpov.ru/aego/editor/core/presence"
 	"os"
 	"path"
 	"time"
@@ -14,6 +12,7 @@ import (
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/core/stats"
 	"go.akarpov.ru/aego/editor/core/agentui"
 	"go.akarpov.ru/aego/editor/core/assetfiles"
 	"go.akarpov.ru/aego/editor/core/assetops"
@@ -24,11 +23,13 @@ import (
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/editor/core/favorites"
 	"go.akarpov.ru/aego/editor/core/fieldgizmo"
+	"go.akarpov.ru/aego/editor/core/follow"
 	"go.akarpov.ru/aego/editor/core/gizmo"
 	"go.akarpov.ru/aego/editor/core/play"
 	pd "go.akarpov.ru/aego/editor/core/playdiff"
 	"go.akarpov.ru/aego/editor/core/prefabs"
 	"go.akarpov.ru/aego/editor/core/prefs"
+	"go.akarpov.ru/aego/editor/core/presence"
 	"go.akarpov.ru/aego/editor/core/presets"
 	"go.akarpov.ru/aego/editor/core/preview"
 	"go.akarpov.ru/aego/editor/core/refs"
@@ -88,6 +89,7 @@ import (
 	"go.akarpov.ru/aego/platform"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/project/scenario"
 	"go.akarpov.ru/aego/render"
 	"go.akarpov.ru/aego/render/icons"
 	"go.akarpov.ru/aego/render/text"
@@ -104,6 +106,7 @@ import (
 const ChannelEditor log.Channel = "editor"
 
 type Options struct {
+	Diagnostics *stats.Diagnostics
 	Project     *project.Project
 	Pipeline    *pipeline.Pipeline
 	Loader      *loader.Loader
@@ -133,7 +136,9 @@ type Options struct {
 	OpenExampleLink func(raw string) error
 	OpenPath        string
 	NativeNote      string
-	RunTests        func(done func(out string, failed bool)) error
+	InspectScenario scenario.Inspect
+	RunTests        func(context.TestRequest, func(context.TestRun))
+	StopDebugTest   func()
 	Recent          string
 	LogsDir         string
 	// PrefsDir holds prefs.aetext, the preferences shared by every project (D345).
@@ -157,7 +162,9 @@ type App struct {
 	recentLoaded   bool
 	recentLabels   []string
 	recentScroll   float32
-	testsRunning   bool
+	testRun        context.TestRun
+	testRevision   uint64
+	testsCurrent   func() bool
 	data           *dataedit.Service
 	tablePanel     *datatable.Panel
 	opt            Options
@@ -404,6 +411,9 @@ func (a *App) Init(e *engine.Engine) error {
 		a.ctx.Problems = problems.New()
 	}
 	a.ctx.Problems.Add(a.ctx.SceneChecks())
+	if a.opt.RunTests != nil {
+		a.ctx.Problems.Add(a.testChecks())
+	}
 	if a.ctx.Pipeline != nil {
 		a.ctx.Problems.Add(a.ctx.ImportChecks())
 	}
@@ -510,9 +520,14 @@ func (a *App) Init(e *engine.Engine) error {
 	a.wirePalette(sops)
 	a.refs = refs.New(a.ctx)
 	a.refs.Prefabs = a.prefabs
+	if a.opt.Code != nil {
+		a.refs.Scripts = a.opt.Code
+	}
+	a.refs.Files = a.files.History()
 	rd := references.Deps{
+		BuildInfo: a.buildInfo, ShowExportAsset: a.showExportAsset,
 		Refs: a.refs, Pipeline: a.opt.Pipeline, Docs: a.ctx, Selection: a.ctx, Nav: a.ctx, Notices: a.ctx, Tasks: a.tasks,
-		Delete:        func(list []ids.AssetID) { a.assetsPanel.DeleteNow(list) },
+		Delete:        a.assetsPanel.ConfirmDelete,
 		Show:          func(id ids.AssetID) { a.showReferences(id, nil) },
 		ShowHierarchy: func() { a.ws.Show(workspace.Hierarchy) },
 	}
@@ -661,14 +676,16 @@ func (a *App) Init(e *engine.Engine) error {
 	a.setupRecording()
 	a.ctx.GamePostOutput = a.gameView.PostOutput
 	a.profiler = profiler.New(profiler.Deps{
-		Tracer:      e.Trace(),
-		Root:        p.Root,
-		Notices:     a.ctx,
-		Nav:         a.ctx,
-		PhaseAllocs: e.PhaseAllocs,
-		SetProbe:    e.SetPhaseAllocs,
-		Sections:    func() []context.ProfilerSection { return a.ctx.Profiler },
-		Throttled:   func() bool { return a.opt.Paced && a.idle() },
+		SourceMatches: a.sourceMatches,
+		Scripts:       a.ctx.Scripts,
+		Tracer:        e.Trace(),
+		Root:          p.Root,
+		Notices:       a.ctx,
+		Nav:           a.ctx,
+		PhaseAllocs:   e.PhaseAllocs,
+		SetProbe:      e.SetPhaseAllocs,
+		Sections:      func() []context.ProfilerSection { return a.ctx.Profiler },
+		Throttled:     func() bool { return a.opt.Paced && a.idle() },
 	})
 
 	a.ws = workspace.New(p.Root, a.log)
@@ -683,6 +700,7 @@ func (a *App) Init(e *engine.Engine) error {
 		}
 	}
 	a.problemsPanel = eproblems.New(a.ctx, a.ctx)
+	a.problemsPanel.FindAssetUses = a.ctx.FindAssetUses
 	a.problemsPanel.Ask = a.askHook()
 	a.problemsPanel.Scene = func(path string) *scene.Scene {
 		if d := a.ctx.Docs.Find(path); d != nil {
@@ -692,8 +710,15 @@ func (a *App) Init(e *engine.Engine) error {
 	}
 	playWorld := func() *engine.World { return a.play.World() }
 	a.eventsPanel = events.New(events.Deps{World: playWorld, Selection: a.ctx, Notices: a.ctx, Root: p.Root})
-	a.watchPanel = watch.New(watch.Deps{World: playWorld, Scripts: func() context.ScriptHost { return a.ctx.Scripts }, Viewport: a.viewport})
+	a.watchPanel = watch.New(watch.Deps{
+		World: playWorld, Scripts: func() context.ScriptHost { return a.ctx.Scripts },
+		Viewport: a.viewport, FrameLink: a.opt.Code.WatchLink,
+	})
 	a.crashesPanel = crashes.New(p.Root, a.ctx)
+	a.crashesPanel.SourceMatches = a.sourceMatches
+	a.crashesPanel.Tapes = a.play
+	a.crashesPanel.Notices = a.ctx
+	a.crashesPanel.Metrics = a.opt.Diagnostics
 	a.savesPanel = saves.New(saves.Deps{
 		Store: func() *save.Store {
 			st, _ := engine.Service[*save.Store](e, persistence.StoreID)
@@ -735,28 +760,29 @@ func (a *App) Init(e *engine.Engine) error {
 	})
 	a.presets = presets.New(a.ctx)
 	a.inspectorPanel = inspector.New(a.inspectors, inspector.Deps{
-		Presets:      a.presets,
-		Data:         a.data,
-		Schema:       a.opt.Types.Schema(),
-		Docs:         a.ctx,
-		Selection:    a.ctx,
-		Commands:     a.ctx.Commands,
-		Notices:      a.ctx,
-		Nav:          a.ctx,
-		Problems:     a.ctx,
-		Sections:     a.opt.Sections,
-		Pipeline:     a.opt.Pipeline,
-		Thumbs:       a.thumbs,
-		AssetView:    a.assetView,
-		Audition:     a.audition,
-		Driven:       a.animDriven,
-		AddComponent: a.openAdd,
-		Play:         a.play,
-		Code:         func() context.ScriptNav { return a.ctx.Code },
-		Clip:         edclip.EnvOf(a.ctx),
-		Assets:       sops,
-		Scenes:       sops,
-		Collapsed:    a.ctx.Collapsed,
+		FindAssetUses: a.ctx.FindAssetUses,
+		Presets:       a.presets,
+		Data:          a.data,
+		Schema:        a.opt.Types.Schema(),
+		Docs:          a.ctx,
+		Selection:     a.ctx,
+		Commands:      a.ctx.Commands,
+		Notices:       a.ctx,
+		Nav:           a.ctx,
+		Problems:      a.ctx,
+		Sections:      a.opt.Sections,
+		Pipeline:      a.opt.Pipeline,
+		Thumbs:        a.thumbs,
+		AssetView:     a.assetView,
+		Audition:      a.audition,
+		Driven:        a.animDriven,
+		AddComponent:  a.openAdd,
+		Play:          a.play,
+		Code:          func() context.ScriptNav { return a.ctx.Code },
+		Clip:          edclip.EnvOf(a.ctx),
+		Assets:        sops,
+		Scenes:        sops,
+		Collapsed:     a.ctx.Collapsed,
 		Watch: func(expr string) {
 			a.watchPanel.Add(expr)
 			a.ws.Show(watch.ID)
@@ -774,14 +800,23 @@ func (a *App) Init(e *engine.Engine) error {
 		a.docs.Show(ref, query)
 	}
 	a.keymap = help.NewKeymap(a.ctx.Commands)
+	var review func([]byte, []byte)
+	if a.opt.Code != nil {
+		review = a.opt.Code.ReviewSettings
+	}
 	a.settings = projectsettings.New(projectsettings.Deps{
-		Project:  p,
-		Sections: a.opt.Sections,
-		Settings: a.opt.Settings,
-		OnApply:  a.liveSettings,
-		Pages:    func() []context.SettingsPage { return a.ctx.Pages },
-		Pipeline: a.opt.Pipeline,
-		Notices:  a.ctx,
+		Manifest:    a.opt.Modules,
+		ShowTool:    a.ws.Show,
+		Tools:       a.ws.SettingsTools,
+		Compare:     review,
+		Project:     p,
+		Sections:    a.opt.Sections,
+		Settings:    a.opt.Settings,
+		OnApply:     a.appliedSettings,
+		Reconfigure: a.ReconfigureSettings,
+		Pages:       func() []context.SettingsPage { return a.ctx.Pages },
+		Pipeline:    a.opt.Pipeline,
+		Notices:     a.ctx,
 	})
 	a.welcome = welcome.New(p.Root, a.welcomeChecks())
 	a.welcome.Heading, _ = a.helpEntry("welcome")
@@ -799,7 +834,8 @@ func (a *App) Init(e *engine.Engine) error {
 	}
 	a.scriptLog = lg.With(log.Channel("script"))
 	a.ctx.ShowProblems = func(filter string) {
-		a.ws.Show(workspace.Problems)
+		a.ui.SetFocus(0)
+		a.ws.Focus(workspace.Problems)
 		a.problemsPanel.Focus(filter)
 	}
 	a.ctx.RevealPath = func(rel string) {
@@ -807,6 +843,8 @@ func (a *App) Init(e *engine.Engine) error {
 		a.assetsPanel.Reveal(rel)
 	}
 	a.search = search.New(search.Deps{
+		Tests:     a.testFiles,
+		Guides:    a.docs.Guides,
 		Thumbs:    a.thumbs,
 		Favorites: a.favs,
 		Pipeline:  a.opt.Pipeline,
@@ -895,9 +933,16 @@ func (a *App) Init(e *engine.Engine) error {
 	if err := gameview.Register(a.ctx.Commands, &a.ctx.Overlay); err != nil {
 		return err
 	}
+	a.ctx.ShowSetting = func(id string) {
+		if !a.settings.FocusSetting(id) {
+			a.settings.Focus("registry", "")
+			a.ctx.Notify(context.LevelWarn, i18n.Note("editor.shell.setting_unavailable", "Setting {id} is unavailable. Check which modules are enabled.", i18n.Str("id", id)))
+		}
+		a.ws.Focus(projectsettings.ID)
+	}
 	a.ctx.ShowSettings = func(page string) {
 		a.settings.Show(page)
-		a.ws.Show(projectsettings.ID)
+		a.ws.Focus(projectsettings.ID)
 	}
 	if err := a.ctx.Commands.Register(command.Desc{
 		ID: projectsettings.CommandOpen, Name: "Project Settings…", Category: "File", Order: 800,
@@ -1060,6 +1105,7 @@ func (a *App) Update(dt float64) {
 		a.remoteArt.Update()
 	}
 	a.ctx.PollAssetPreviews()
+	a.invalidateTestResults()
 	now := e.Platform().Now()
 	ui := a.ui
 	ui.Time = now
@@ -1094,7 +1140,9 @@ func (a *App) Update(dt float64) {
 	switch {
 	case ui.ModalActive() || a.playDiff.Active() || a.renameDlg.Active() || a.ws.Dragging() || a.ctx.DnD.Active() || a.play.Captured():
 	case ui.Focus() == 0:
-		a.ctx.Commands.Dispatch(in, a.ws.Scope(a.ws.Hovered()))
+		if _, handled := a.ctx.Commands.Dispatch(in, a.ws.Scope(a.ws.Hovered())); !handled {
+			a.panelHelp(in)
+		}
 	default:
 		a.globalKeys(in)
 	}
@@ -1370,6 +1418,9 @@ func (a *App) periodic(now float64) {
 		}
 	}
 	a.ws.Tick(now)
+	if a.crashesPanel != nil {
+		a.crashesPanel.Tick()
+	}
 	if a.opt.Code != nil {
 		a.opt.Code.Tick(now)
 	}
@@ -1464,25 +1515,28 @@ func (a *App) settingItems() []search.Item {
 	refs := a.settings.Index()
 	out := make([]search.Item, len(refs))
 	for i, r := range refs {
-		out[i] = search.Item{Label: r.Label, Detail: r.Detail, Run: func() {
+		out[i] = search.Item{Label: r.Label, Detail: r.Detail, Keywords: r.Keywords, Run: func() {
 			a.settings.FocusRef(r)
-			a.ws.Show(projectsettings.ID)
+			a.ws.Focus(projectsettings.ID)
 		}}
 	}
 	return out
 }
 
-func (a *App) liveSettings() string {
+func (a *App) ReconfigureSettings() error {
+	if a.play.State() == play.Stopped || a.opt.Modules == nil {
+		return nil
+	}
+	ctx := &module.AttachContext{World: a.play.World(), Scene: a.play.Scene(), Log: a.opt.Log, Editor: true, Play: true}
+	return a.opt.Modules.Reconfigure(ctx)
+}
+
+func (a *App) appliedSettings() string {
 	if a.play.State() == play.Stopped || a.opt.Modules == nil {
 		return ""
 	}
 	a.play.Invalidate("settings changed during Play")
-	ctx := &module.AttachContext{World: a.play.World(), Scene: a.play.Scene(), Log: a.opt.Log, Editor: true, Play: true}
-	if err := a.opt.Modules.Reconfigure(ctx); err != nil {
-		a.log.Warn("settings were saved but not applied to the running game", log.F("err", err.Error()))
-		return "some settings apply on the next Play"
-	}
-	return "applied to the running game"
+	return i18n.Tr("editor.projectsettings.applied_live", "live settings applied, other changes take effect on the next Play")
 }
 
 func (a *App) viewable(k asset.ArtifactKind) bool {

@@ -350,7 +350,7 @@ func (r *Live) sound(flush bool) {
 		if !r.paused {
 			select {
 			case b := <-r.buffers:
-				quantize(b, p)
+				Quantize(b, p)
 				r.enqueue(packet{pcm: b[:2*n], first: r.samples})
 				r.missing += int64(lost)
 			default:
@@ -362,7 +362,8 @@ func (r *Live) sound(flush bool) {
 	}
 }
 
-func quantize(b []int16, p []float32) {
+// Quantize converts normalized mixer output to signed PCM16 for live and offline recording.
+func Quantize(b []int16, p []float32) {
 	for i, s := range p {
 		if math.IsNaN(float64(s)) {
 			s = 0
@@ -393,7 +394,7 @@ func (r *Live) finishAudio(w *matroska.Writer) error {
 		n := min(left, audioBlock)
 		p := r.scratch[:n*2]
 		r.tailMissing += int64(feed.Read(p))
-		quantize(b[:], p)
+		Quantize(b[:], p)
 		if err := w.Audio(b[:n*2]); err != nil {
 			return err
 		}

@@ -43,7 +43,7 @@ func (Module) Info() module.Info {
 }
 
 func (Module) Register(r *module.Registry) error {
-	both := settings.User | settings.Project
+	both := settings.User | settings.Project | settings.Portable
 	cat := settings.CategoryAccessibility
 	r.Setting(settings.Desc{ID: KeyReducedMotion, Kind: schema.KindBool, Title: "Reduce Motion", Category: cat, Order: 10, Flags: both,
 		Doc: "Cameras, particles and transitions cut large or fast motion."})

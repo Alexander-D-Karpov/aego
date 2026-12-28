@@ -21,14 +21,17 @@ import (
 )
 
 type AssetInfo struct {
-	ID             ids.AssetID
-	Path           string
-	Name           string
-	Kind           asset.ArtifactKind
-	Importer       string
-	Error          string
-	ErrorCode      string
-	ImportRevision uint64
+	ID              ids.AssetID
+	Path            string
+	Name            string
+	Kind            asset.ArtifactKind
+	Importer        string
+	ImporterVersion int
+	InputHash       string
+	SourceSize      int64
+	Error           string
+	ErrorCode       string
+	ImportRevision  uint64
 }
 
 func (p *Pipeline) Assets() []AssetInfo {
@@ -39,6 +42,9 @@ func (p *Pipeline) Assets() []AssetInfo {
 		info := AssetInfo{ImportRevision: p.rev, ID: r.id, Path: r.path, Name: assetName(r.path), Error: r.err}
 		if r.importer != nil {
 			info.Importer = r.importer.ID()
+			info.ImporterVersion = r.importer.Version()
+			info.InputHash = r.key
+			info.SourceSize = r.sourceSize
 			if r.err != "" {
 				info.ErrorCode = ImportErrorCode(r.importer)
 			}
@@ -254,6 +260,7 @@ func (p *Pipeline) relocate(r *record, newRel string) {
 	r.path = newRel
 	p.byPath[newRel] = r
 	if e, ok := p.index.Lookup(r.id); ok {
+		p.dependencyChanged(e.ID)
 		e.Source = newRel
 		e.Name = assetName(newRel)
 	}

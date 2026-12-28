@@ -180,7 +180,7 @@ func groupRule(from, to group) string {
 // runtimeForbidden lists what the aego_runtime build must never reach.
 var runtimeForbidden = with(scriptCompilerOnly, "modules/art/document/...", "render/shaderx", "asset/pipeline", "asset/importers/...", "project", "project/...", "editor/...",
 	"app", "app/agent/...", "app/agentui/...", "app/bootstrap", "app/docstool", "app/docsview/...", "app/edit", "app/edit/...", "app/export", "app/export/...", "app/playground",
-	"app/projects", "app/run", "app/supervise", "app/assembly/editors", "app/assembly/playground",
+	"app/projects", "app/projects/upgrade", "app/run", "app/supervise", "app/assembly/editors", "app/assembly/playground",
 	"engine/docs", "engine/docs/...", "cmd/aego", "cmd/aego-editor", "cmd/aego-playground", "cmd/sandbox",
 	"demos/...", "tests/...", "tools/...", "examples/...",
 	"modules/*/editor/...", "modules/*/dev/...", "scene/prefab/author")

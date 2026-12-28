@@ -1704,6 +1704,190 @@
           }
         }
       }
+    },
+    {
+      "ID": "16ea0000000000000000000000001000",
+      "Domain": "radio",
+      "Name": "watch",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Night watch"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Ночная вахта"
+          }
+        }
+      }
+    },
+    {
+      "ID": "16ea0000000000000000000000001001",
+      "Domain": "radio",
+      "Name": "watchLights",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "I counted two lights beyond the tracks. One was our beacon."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "За путями горели два огня. Один был нашим маяком."
+          }
+        }
+      }
+    },
+    {
+      "ID": "16ea0000000000000000000000001002",
+      "Domain": "radio",
+      "Name": "watchReply",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "I flashed my lamp twice. The other light flashed twice, too."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Я дважды мигнула фонарём. Второй огонь мигнул в ответ. Дважды."
+          }
+        }
+      }
+    },
+    {
+      "ID": "16ea0000000000000000000000001003",
+      "Domain": "radio",
+      "Name": "watchAgain",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Listen again"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Слушать снова"
+          }
+        }
+      }
+    },
+    {
+      "ID": "16ea0000000000000000000000001004",
+      "Domain": "radio",
+      "Name": "watchBack",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Back to the platform"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "На платформу"
+          }
+        }
+      }
+    },
+    {
+      "ID": "16ea0000000000000000000000001005",
+      "Domain": "radio",
+      "Name": "watchNext",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Keep listening"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Слушать дальше"
+          }
+        }
+      }
+    },
+    {
+      "ID": "16ea0000000000000000000000001006",
+      "Domain": "radio",
+      "Name": "watchMiss",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Recording unavailable. Retry?"
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Нет записи. Повторить?"
+          }
+        }
+      }
+    },
+    {
+      "ID": "16ea0000000000000000000000001007",
+      "Domain": "radio",
+      "Name": "watchReplyAlt",
+      "Translations": {
+        "en": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Three short flashes. The night train is coming home."
+          }
+        },
+        "ru": {
+          "State": "ready",
+          "Source": 1,
+          "Revision": 1,
+          "Forms": {
+            "other": "Три коротких вспышки. Ночной поезд возвращается домой."
+          }
+        }
+      }
     }
   ]
 }

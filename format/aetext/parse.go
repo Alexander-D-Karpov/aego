@@ -24,12 +24,15 @@ func sprintf(format string, args ...any) string {
 }
 
 type parser struct {
-	limits       Limits
-	depth, items int
-	lex          *lexer
-	tok          token
-	peek         token
-	has          bool
+	limits         Limits
+	depth, items   int
+	lex            *lexer
+	tok            token
+	peek           token
+	has            bool
+	spans          map[Pos]Span
+	assetPositions map[string][]Pos
+	start, lastEnd int
 }
 
 func Parse(src []byte, name string) (*Node, error) {
@@ -43,6 +46,10 @@ type Limits struct {
 
 func ParseLimited(src []byte, name string, limits Limits) (*Node, error) {
 	p := &parser{lex: newLexer(src, name), limits: limits}
+	return p.parse()
+}
+
+func (p *parser) parse() (*Node, error) {
 	if err := p.advance(); err != nil {
 		return nil, err
 	}
@@ -81,6 +88,11 @@ func (p *parser) advance() *Diag {
 		p.tok = p.peek
 		p.has = false
 		return nil
+	}
+	if p.spans != nil {
+		p.lastEnd = p.lex.off
+		p.lex.skipSpace()
+		p.start = p.lex.off
 	}
 	t, err := p.lex.next()
 	if err != nil {
@@ -134,6 +146,7 @@ func (p *parser) parseObject() (*Node, *Diag) {
 	if p.tok.kind != tokIdent {
 		return nil, p.errorf("expected object name, got %s", describe(p.tok))
 	}
+	start := p.start
 	n := &Node{Kind: NodeObject, Head: p.tok.text, Pos: p.tok.pos}
 	if err := p.advance(); err != nil {
 		return nil, err
@@ -159,11 +172,15 @@ func (p *parser) parseObject() (*Node, *Diag) {
 		}
 		n.Attrs = append(n.Attrs, Field{Name: name, Value: v, Pos: pos})
 	}
+	body := p.start
 	if err := p.expectPunct("{"); err != nil {
 		return nil, err
 	}
 	for {
 		if p.isPunct("}") {
+			if p.spans != nil {
+				p.spans[n.Pos] = Span{start, body, p.lex.off}
+			}
 			return n, p.advance()
 		}
 		if p.tok.kind == tokEOF {
@@ -177,6 +194,7 @@ func (p *parser) parseObject() (*Node, *Diag) {
 			return nil, err
 		}
 		if la.kind == tokPunct && la.text == "=" {
+			fieldStart := p.start
 			name := p.tok.text
 			pos := p.tok.pos
 			if err := p.advance(); err != nil {
@@ -185,9 +203,13 @@ func (p *parser) parseObject() (*Node, *Diag) {
 			if err := p.advance(); err != nil {
 				return nil, err
 			}
+			valueStart := p.start
 			v, err := p.parseValue()
 			if err != nil {
 				return nil, err
+			}
+			if p.spans != nil {
+				p.spans[pos] = Span{fieldStart, valueStart, p.lastEnd}
 			}
 			n.Fields = append(n.Fields, Field{Name: name, Value: v, Pos: pos})
 			continue
@@ -247,6 +269,11 @@ func (p *parser) parseRef(kind string) (Value, *Diag) {
 		return Value{}, p.errorf("%s reference needs a quoted identifier", kind)
 	}
 	id := p.tok.text
+	if kind == "asset" && p.assetPositions != nil {
+		pos := p.tok.pos
+		pos.Col++
+		p.assetPositions[id] = append(p.assetPositions[id], pos)
+	}
 	if err := p.advance(); err != nil {
 		return Value{}, err
 	}

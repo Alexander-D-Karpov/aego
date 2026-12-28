@@ -9,6 +9,7 @@ import (
 type Stamp struct{}
 
 func (Stamp) ID() string                  { return "stamp" }
+func (Stamp) SourceDependencies() bool    { return true }
 func (Stamp) Version() int                { return 1 }
 func (Stamp) Extensions() []string        { return []string{".aestamp"} }
 func (Stamp) Defaults() pipeline.Settings { return pipeline.Settings{} }

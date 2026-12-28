@@ -333,16 +333,9 @@ func (m *Manifest) Engine() engine.Module {
 }
 
 func (r *Registry) checkSettings() {
-	seen := map[string]string{}
-	for _, d := range r.settings {
-		if !strings.HasPrefix(d.ID, d.Owner+".") || !settings.ValidPath(d.ID) {
-			r.report(d.Owner, "setting "+d.ID+" must be named "+d.Owner+".<name>")
-		}
-		if other, dup := seen[d.ID]; dup {
-			r.report(d.Owner, "setting "+d.ID+" is already registered by "+other)
-			continue
-		}
-		seen[d.ID] = d.Owner
+	m := Manifest{Settings: r.settings, SettingVersions: r.versions}
+	if _, err := m.NewSettings(); err != nil {
+		r.errs = append(r.errs, err)
 	}
 }
 
@@ -358,6 +351,9 @@ func (m *Manifest) NewSettings() (*settings.Store, error) {
 		if _, err := st.Register(d); err != nil {
 			all = append(all, err)
 		}
+	}
+	if err := st.ValidateDependencies(); err != nil {
+		all = append(all, err)
 	}
 	return st, errors.Join(all...)
 }

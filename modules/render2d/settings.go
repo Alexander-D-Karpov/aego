@@ -47,7 +47,7 @@ func registerSettings(r *module.Registry) error {
 		Title: "Camera Post-processing", Doc: "Apply the camera's post-processing effects.",
 		Category: settings.CategoryAccessibility, Order: 16, Flags: settings.User | settings.Project | settings.Accessibility,
 	})
-	r.ProjectSection(module.SectionDesc[Settings]{
+	r.ProjectSection(module.SectionDesc[Settings]{SettingsGroup: "group/quality",
 		ID:       SectionID,
 		Former:   []string{"render"},
 		Title:    "Render",

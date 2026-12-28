@@ -43,6 +43,6 @@ func registerSettings(r *module.Registry) error {
 	); err != nil {
 		return err
 	}
-	r.ProjectSection(module.SectionDesc[Settings]{ID: ID, Title: "Debug Draw", Order: 400, Default: DefaultSettings, Validate: validate})
+	r.ProjectSection(module.SectionDesc[Settings]{SettingsGroup: "group/diagnostics", ID: ID, Title: "Debug Draw", Order: 400, Default: DefaultSettings, Validate: validate})
 	return nil
 }

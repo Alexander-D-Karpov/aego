@@ -1,10 +1,10 @@
 package export
 
 import (
+	"context"
 	"fmt"
 	"image"
 	"io"
-	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -12,9 +12,11 @@ import (
 
 	"go.akarpov.ru/aego/app/assembly/builtin"
 	"go.akarpov.ru/aego/app/bootstrap"
-	"go.akarpov.ru/aego/app/export/icon"
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/engine"
+	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/runtime/bundle"
 )
@@ -22,16 +24,24 @@ import (
 const Owner = "export"
 
 type Options struct {
-	Project   *project.Project
-	Engine    string
-	Target    string
-	Profile   string
-	Out       string
-	CC        string
-	CheckOnly bool
-	Snapshot  *Snapshot
-	Log       io.Writer
-	Progress  func(float32, string)
+	Context       context.Context
+	Project       *project.Project
+	Engine        string
+	Target        string
+	Profile       string
+	Out           string
+	CC            string
+	CheckOnly     bool
+	StartMuted    bool
+	TrimPrefabs   bool
+	PrefabFolders string
+	PresetID      string
+	Stored, Split bool
+	MaxBytes      int64
+	Compare       *Report
+	Snapshot      *Snapshot
+	Log           io.Writer
+	Progress      func(float32, string)
 }
 
 type Target struct {
@@ -99,8 +109,10 @@ func ParseProfile(s string) (string, error) {
 		return bundle.Development, nil
 	case bundle.Release:
 		return bundle.Release, nil
+	case bundle.Debug:
+		return bundle.Debug, nil
 	}
-	return "", errs.New(errs.EngineConfig, "profile must be development or release", log.F("profile", s))
+	return "", errs.New(errs.EngineConfig, "profile must be debug, development or release", log.F("profile", s))
 }
 
 func DefaultOut(p *project.Project, t Target, profile string) string {
@@ -156,6 +168,10 @@ func (l layout) binary() string {
 }
 
 type job struct {
+	debugScripts map[string][]byte
+	resourceKey  string
+	selection    prefabSelection
+	defaults     *aetext.Node
 	opt          Options
 	p            *project.Project
 	t            Target
@@ -170,10 +186,11 @@ type job struct {
 	goroot       string
 	files        []webFile
 	manifestSize int64
+	generation   string
 }
 
 func Export(opt Options) (*Report, error) {
-	p := opt.Project
+	p := opt.Snapshot.ProjectOr(opt.Project)
 	if p == nil {
 		return nil, errs.New(errs.ProjectNotFound, "export needs a project")
 	}
@@ -185,6 +202,21 @@ func Export(opt Options) (*Report, error) {
 	if err != nil {
 		return nil, err
 	}
+	if opt.MaxBytes < 0 || opt.MaxBytes > 1<<42 {
+		return nil, errs.New(errs.EngineConfig, "invalid output size budget")
+	}
+	if (opt.Stored || opt.Split) && profile != bundle.Release {
+		return nil, errs.New(errs.EngineConfig, "package options require release mode")
+	}
+	if opt.PresetID != "" {
+		b, ok := p.BuildPreset(opt.PresetID)
+		if !ok || b.ID != opt.PresetID || b.Mode != profile || b.Target != opt.Target || b.MaxBytes != opt.MaxBytes || b.TrimPrefabs != opt.TrimPrefabs || b.PrefabFolders != opt.PrefabFolders || b.StartMuted != opt.StartMuted || b.Stored != opt.Stored || b.Split != opt.Split {
+			return nil, errs.New(errs.EngineConfig, "build preset changed. Reload it before exporting")
+		}
+	}
+	if opt.StartMuted && !t.Web() {
+		return nil, errs.New(errs.EngineConfig, "--start-muted requires a web export")
+	}
 	out := opt.Out
 	if out == "" {
 		out = DefaultOut(p, t, profile)
@@ -194,7 +226,7 @@ func Export(opt Options) (*Report, error) {
 	}
 	j := &job{opt: opt, p: p, t: t, profile: profile, out: out, l: layoutFor(t, out, p),
 		native: bootstrap.NeedsNative(p), snap: opt.Snapshot, start: time.Now()}
-	j.rep = &Report{Target: t.String(), Profile: profile, Out: out, Modules: j.modules()}
+	j.rep = &Report{Version: ReportVersion, Engine: engine.Version, Target: t.String(), Profile: profile, PresetID: opt.PresetID, Stored: opt.Stored, Split: opt.Split, MaxBytes: opt.MaxBytes, StartMuted: opt.StartMuted, TrimPrefabs: opt.TrimPrefabs, PrefabFolders: opt.PrefabFolders, Out: out, Modules: j.modules()}
 	err = j.run()
 	j.rep.Millis = time.Since(j.start).Milliseconds()
 	if err != nil {
@@ -205,6 +237,9 @@ func Export(opt Options) (*Report, error) {
 
 func (j *job) run() error {
 	j.step(0.02, "checking the project")
+	if err := j.ctx().Err(); err != nil {
+		return err
+	}
 	if j.snap == nil {
 		snap, done, err := Fresh(j.p)
 		if err != nil {
@@ -213,9 +248,16 @@ func (j *job) run() error {
 		defer done()
 		j.snap = snap
 	}
-	ds := Check(j.p, j.snap, j.profile, j.native)
+	j.rep.ProjectInputs = j.snap.identity(j.p, j.t.String(), j.profile, j.opt)
+	j.rep.Inputs = j.rep.ProjectInputs
+	ds := append(checkInputs(j.p, j.snap, j.profile, j.native, j), j.snap.verifyProject(j.p)...)
 	if j.t.Web() {
 		ds = append(ds, CheckWeb(j.snap, j.native)...)
+	}
+	if j.opt.CheckOnly {
+		if _, err := j.inspectDestination(); err != nil {
+			ds = append(ds, diag(CodeMeta, problems.Error, err.Error(), j.out))
+		}
 	}
 	j.rep.setDiagnostics(ds)
 	if j.rep.Blocked {
@@ -224,35 +266,79 @@ func (j *job) run() error {
 	if j.opt.CheckOnly {
 		return nil
 	}
-	if j.p.Icon != "" {
-		img, err := icon.Load(filepath.Join(j.p.Root, filepath.FromSlash(j.p.Icon)))
-		if err != nil {
-			return err
-		}
-		j.icon = img
-	}
 	if err := j.toolchain(); err != nil {
 		return err
 	}
-	if err := j.prepareOut(); err != nil {
+	dest, err := j.stage()
+	if err != nil {
 		return err
 	}
+	defer dest.discard(j)
 	j.step(0.1, "building the runtime for "+j.t.String())
+	if err := j.ctx().Err(); err != nil {
+		return err
+	}
 	if err := j.build(); err != nil {
 		return err
 	}
 	j.step(0.7, "copying the game data")
+	if err := j.ctx().Err(); err != nil {
+		return err
+	}
 	if err := j.data(); err != nil {
 		return err
 	}
 	j.step(0.85, "packaging for "+j.t.String())
+	if err := j.ctx().Err(); err != nil {
+		return err
+	}
 	if err := j.pack(); err != nil {
 		return err
 	}
 	j.step(0.95, "writing the export manifest")
+	if err := j.ctx().Err(); err != nil {
+		return err
+	}
 	if err := j.manifest(); err != nil {
 		return err
 	}
+	j.step(0.98, "verifying game files")
+	if err := j.verifyOutput(); err != nil {
+		return err
+	}
+	if err := j.measure(); err != nil {
+		return err
+	}
+	if max := j.opt.MaxBytes; max > 0 && j.rep.Output.Total > max {
+		msg := fmt.Sprintf("output uses %d bytes, exceeding the %d byte build budget", j.rep.Output.Total, max)
+		j.rep.setDiagnostics(append(j.rep.Diagnostics, diag(CodeMeta, problems.Error, msg, project.FileName)))
+		return errs.New(errs.BuildFailed, msg)
+	}
+	if ds := j.snap.verifyProject(j.p); len(ds) > 0 {
+		j.rep.setDiagnostics(append(j.rep.Diagnostics, ds...))
+		return errs.New(errs.BuildFailed, "the project changed during export. Review the inputs and retry")
+	}
+	current, err := j.runtimeIdentity()
+	if err != nil {
+		return errs.Wrap(err, errs.BuildFailed, "cannot recheck runtime build inputs")
+	}
+	if current != j.rep.RuntimeInputs || j.rep.ProjectInputs != j.snap.identity(j.p, j.t.String(), j.profile, j.opt) {
+		msg := "runtime or project inputs changed during export. Check the project again"
+		j.rep.setDiagnostics(append(j.rep.Diagnostics, diag(CodeImport, problems.Error, msg, project.FileName)))
+		return errs.New(errs.BuildFailed, msg)
+	}
+	if j.opt.Compare != nil {
+		diff, err := compare(j.opt.Compare, j.rep)
+		if err != nil {
+			return err
+		}
+		j.rep.Comparison = diff
+	}
+	if err := dest.publish(j); err != nil {
+		return err
+	}
+	j.rep.Published = true
+	j.out = ""
 	j.step(1, "done")
 	return nil
 }
@@ -277,35 +363,6 @@ func (j *job) modules() []string {
 func inside(parent, child string) bool {
 	rel, err := filepath.Rel(parent, child)
 	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
-}
-
-func (j *job) prepareOut() error {
-	p := j.p
-	if inside(j.out, p.Root) {
-		return errs.New(errs.VFSBadPath, "the output directory must not contain the project", log.F("dir", j.out))
-	}
-	for _, d := range []string{p.AssetsDir(), p.ScenesDir(), p.ScriptsDir(), p.PrefabsDir(), p.NativeDir(), filepath.Join(p.Root, ".aego")} {
-		if inside(d, j.out) {
-			return errs.New(errs.VFSBadPath, "the output directory must not be inside a project source folder", log.F("dir", j.out))
-		}
-	}
-	entries, err := os.ReadDir(j.out)
-	switch {
-	case os.IsNotExist(err):
-	case err != nil:
-		return errs.Wrap(err, errs.VFSIO, "cannot read the output directory").With(log.F("dir", j.out))
-	case len(entries) > 0:
-		if _, err := os.Stat(filepath.Join(j.out, bundle.ExportFile)); err != nil {
-			return errs.New(errs.ProjectExists, "the output directory is not empty and holds no previous export", log.F("dir", j.out))
-		}
-		if err := os.RemoveAll(j.out); err != nil {
-			return errs.Wrap(err, errs.VFSIO, "cannot clear the previous export").With(log.F("dir", j.out))
-		}
-	}
-	if err := os.MkdirAll(j.l.data, 0o755); err != nil {
-		return errs.Wrap(err, errs.VFSIO, "cannot create the output directory").With(log.F("dir", j.out))
-	}
-	return nil
 }
 
 func Launchable(p *project.Project, target, out string) (string, error) {

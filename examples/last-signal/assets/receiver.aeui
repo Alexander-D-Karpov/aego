@@ -140,6 +140,6 @@ ui version=1 {
     rect=[122,313,460,31] textAlign=center fontSize=15 ink=#a0c9d5ff hit=pass bindings=[{source=param path="submitHint" target=text optional=true fallback=""}, {source=param path="showSubmit" target=visible optional=true fallback=false}]
   }
   button "Call from platform" version=1 id=node("15100000000000000000000000000039") {
-    anchors=[0.5,1,0.5,1] pivot=[0.5,1] rect=[0,-20,216,38] fontSize=15 action="radio" scriptEvent=OnUICommand text="Call back" bindings=[{source=locale path="repeat" target=text},{source=param path="onPlatform" target=visible optional=true fallback=false}]
+    anchors=[0.5,1,0.5,1] pivot=[0.5,1] rect=[-120,-20,216,38] fontSize=15 action="radio" scriptEvent=OnUICommand text="Call back" bindings=[{source=locale path="repeat" target=text},{source=param path="onPlatform" target=visible optional=true fallback=false}]
   }
 }

@@ -97,6 +97,36 @@ func TestControlIndicatorsFollowTheme(t *testing.T) {
 	}
 }
 
+func TestEditChoicesBeforeFirstLayout(t *testing.T) {
+	h, _, s := controls(t, controlSource(
+		"list rect=[0,0,160,160] rowHeight=20 action=\"pick\"",
+		"dropdown rect=[180,0,140,30] rowHeight=20 action=\"select\"",
+	))
+	node := s.node
+	if !h.CloseScreen(s.reference(0)) {
+		t.Fatal("close")
+	}
+	h.BeginInput(h.surface)
+	root := h.Open(node)
+	s, _ = h.arena.Get(h.roots[node])
+	if !h.Valid(root) {
+		t.Fatal("open")
+	}
+	for i := 1; i <= 2; i++ {
+		ref := h.Find(root, s.template.Items[i].Key.String())
+		if !h.Put(ref, "first", "Old") || !h.Put(ref, "last", "Last") ||
+			!h.Remove(ref, "first") || !h.Put(ref, "last", "Updated") {
+			t.Fatalf("editing choices in %d failed", i)
+		}
+	}
+	h.BeginInput(h.surface)
+	for i := 1; i <= 2; i++ {
+		if got := s.state[i].selected(); got.Key != "last" || got.Label != "Updated" {
+			t.Fatalf("choice %d after layout: %+v", i, got)
+		}
+	}
+}
+
 func TestVirtualRowsRebindByKey(t *testing.T) {
 	h, k, s := controls(t, controlSource("list rect=[0,0,160,160] rowHeight=20 action=\"pick\""))
 	at := s.at(k, 1)

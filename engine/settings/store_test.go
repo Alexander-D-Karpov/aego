@@ -205,3 +205,61 @@ func TestReadAllocs(t *testing.T) {
 		t.Fatalf("reading a setting allocates %v", n)
 	}
 }
+
+func TestProjectPublicationFailure(t *testing.T) {
+	s := New()
+	applied := 1.0
+	first := volume("sound")
+	first.Apply = func(v schema.Value) error { applied = v.F; return nil }
+	a := reg(t, s, first)
+	reject := errors.New("device busy")
+	last := volume("voice")
+	last.Apply = func(v schema.Value) error {
+		if v.F == .7 {
+			return reject
+		}
+		return nil
+	}
+	b := reg(t, s, last)
+	s.Start()
+	notified := 0
+	s.Subscribe(0, func(Key) { notified++ })
+	rev := s.Revision()
+	writes := 0
+	save := func() error { writes++; return errors.New("quota exceeded") }
+	for i, gain := range []float64{.7, .8} {
+		err := s.PublishProject(map[Key]schema.Value{a: schema.Float64(0), b: schema.Float64(gain)}, save)
+		if err == nil || writes != i || len(s.ProjectValues()) != 0 || s.Revision() != rev || notified != 0 || applied != 1 {
+			t.Fatalf("error=%v writes=%d revision=%d callbacks=%d applied=%v", err, writes, s.Revision(), notified, applied)
+		}
+	}
+}
+
+func TestExplicitDefaultsSurviveReopen(t *testing.T) {
+	newStore := func() *Store {
+		s := New()
+		reg(t, s, Desc{Owner: "game", ID: "game.tips", Default: schema.Bool(false), Kind: schema.KindBool, Flags: Project | User})
+		reg(t, s, Desc{Owner: "game", ID: "game.lives", Default: schema.Int64(0), Kind: schema.KindInt64, Flags: Project})
+		reg(t, s, Desc{Owner: "game", ID: "game.list", Default: Strings(), Kind: schema.KindList, Flags: Project})
+		s.Freeze()
+		return s
+	}
+	s := newStore()
+	vals := map[Key]schema.Value{}
+	s.Each(func(k Key, d *Desc) { vals[k] = d.Default })
+	doc, err := aetext.Parse(aetext.Write(s.ProjectNode(vals)), "project.aego")
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := newStore()
+	other.LoadProject(doc, "project.aego")
+	for k, v := range vals {
+		got, ok := other.ProjectValue(k)
+		if !ok || !Equal(v, got) || other.Source(k) != LayerProject {
+			t.Errorf("lost %s %v", other.Desc(k).ID, got)
+		}
+	}
+	if err := other.SetProject(nil); err != nil || len(other.ProjectValues()) != 0 {
+		t.Fatal(err)
+	}
+}

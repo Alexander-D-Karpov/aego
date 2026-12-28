@@ -1,6 +1,27 @@
 messages version=1 lang=en {
+  msg "editor.projectsettings.all" {
+    text="All settings"
+  }
+  msg "editor.projectsettings.applied_default" {
+    text="Applied default"
+  }
+  msg "editor.projectsettings.applied_live" {
+    text="live settings applied, other changes take effect on the next Play"
+  }
   msg "editor.projectsettings.apply" {
     text="Apply"
+  }
+  msg "editor.projectsettings.bad_import" {
+    text="Check the profile format, version and enabled modules."
+  }
+  msg "editor.projectsettings.cancel_import" {
+    text="Cancel import"
+  }
+  msg "editor.projectsettings.changed" {
+    text="Changed in draft"
+  }
+  msg "editor.projectsettings.clone_profile" {
+    text="Duplicate local copy"
   }
   msg "editor.projectsettings.col_setting" {
     text="Setting"
@@ -11,26 +32,137 @@ messages version=1 lang=en {
   msg "editor.projectsettings.col_value" {
     text="Value"
   }
+  msg "editor.projectsettings.compare_layers" {
+    text="Compare defaults"
+  }
+  msg "editor.projectsettings.compare_with" {
+    text="Compare with"
+  }
+  msg "editor.projectsettings.copied_player" {
+    text="Profile copied."
+  }
+  msg "editor.projectsettings.copy_id" {
+    text="Click to copy the setting ID"
+  }
   msg "editor.projectsettings.default_for_players" {
     text="default for players"
   }
   msg "editor.projectsettings.default_space" {
     text="Default Space"
   }
+  msg "editor.projectsettings.dependencies" {
+    text="Modules and dependencies"
+  }
+  msg "editor.projectsettings.desktop" {
+    text="Desktop"
+  }
   msg "editor.projectsettings.direct_touch" {
     text="Web touch without virtual gamepad"
+  }
+  msg "editor.projectsettings.disabled" {
+    text="Unavailable"
+  }
+  msg "editor.projectsettings.draft_values" {
+    text="Unapplied defaults"
+  }
+  msg "editor.projectsettings.explicit" {
+    text="Overridden here"
+  }
+  msg "editor.projectsettings.export_player" {
+    text="Copy player profile"
   }
   msg "editor.projectsettings.game_title" {
     text="Title"
   }
+  msg "editor.projectsettings.game_version" {
+    text="Game version"
+  }
+  msg "editor.projectsettings.group_accessibility" {
+    text="Accessibility"
+  }
+  msg "editor.projectsettings.group_audio" {
+    text="Audio"
+  }
+  msg "editor.projectsettings.group_diagnostics" {
+    text="Diagnostics"
+  }
+  msg "editor.projectsettings.group_display" {
+    text="Display"
+  }
+  msg "editor.projectsettings.group_export" {
+    text="Export"
+  }
+  msg "editor.projectsettings.group_input" {
+    text="Input"
+  }
+  msg "editor.projectsettings.group_integrations" {
+    text="Integrations"
+  }
+  msg "editor.projectsettings.group_localization" {
+    text="Localization"
+  }
+  msg "editor.projectsettings.group_navigation" {
+    text="Navigation"
+  }
+  msg "editor.projectsettings.group_network" {
+    text="Networking"
+  }
+  msg "editor.projectsettings.group_persistence" {
+    text="Persistence"
+  }
+  msg "editor.projectsettings.group_physics" {
+    text="Physics"
+  }
+  msg "editor.projectsettings.group_project" {
+    text="General"
+  }
+  msg "editor.projectsettings.group_quality" {
+    text="Quality"
+  }
+  msg "editor.projectsettings.group_resources" {
+    text="Resources"
+  }
+  msg "editor.projectsettings.group_simulation" {
+    text="Simulation"
+  }
   msg "editor.projectsettings.height" {
     text="Height"
+  }
+  msg "editor.projectsettings.import_again" {
+    text="Settings changed. Preview the profile again."
+  }
+  msg "editor.projectsettings.import_player" {
+    text="Preview from clipboard"
+  }
+  msg "editor.projectsettings.inherited_quality" {
+    text="Select quality on the platform layer."
+  }
+  msg "editor.projectsettings.issues" {
+    text="With problems"
+  }
+  msg "editor.projectsettings.layer" {
+    text="Edit defaults for"
+  }
+  msg "editor.projectsettings.local_profile" {
+    text="Local copy"
+  }
+  msg "editor.projectsettings.merge_player" {
+    text="Apply to player"
+  }
+  msg "editor.projectsettings.missing_provider" {
+    text="Enable a compatible module before exporting these defaults"
   }
   msg "editor.projectsettings.module" {
     text="Module"
   }
   msg "editor.projectsettings.name" {
     text="Name"
+  }
+  msg "editor.projectsettings.need_owner" {
+    text="Enable a module that provides project settings for {group}."
+  }
+  msg "editor.projectsettings.network_provider" {
+    text="Enable a networking extension to configure this section."
   }
   msg "editor.projectsettings.no_project" {
     text="No project"
@@ -44,20 +176,50 @@ messages version=1 lang=en {
   msg "editor.projectsettings.on" {
     text="On"
   }
+  msg "editor.projectsettings.owner_version" {
+    text="Check the module version in Problems before editing."
+  }
   msg "editor.projectsettings.page_project" {
     text="Project"
   }
   msg "editor.projectsettings.page_registry" {
     text="Settings Registry"
   }
+  msg "editor.projectsettings.pending_restart" {
+    text="Current {active} · After restart {next}"
+  }
+  msg "editor.projectsettings.player_layer" {
+    text="Player"
+  }
   msg "editor.projectsettings.player_setting" {
     text="player setting {id}"
+  }
+  msg "editor.projectsettings.profile_applied" {
+    text="Player settings updated."
+  }
+  msg "editor.projectsettings.profile_empty" {
+    text="Change a portable setting in the game to create a copy."
+  }
+  msg "editor.projectsettings.profile_failed" {
+    text="Check the name and reopen the profile list before retrying."
+  }
+  msg "editor.projectsettings.profile_name" {
+    text="New profile name"
   }
   msg "editor.projectsettings.profile_newer" {
     text="This profile needs a newer version."
   }
   msg "editor.projectsettings.profile_override" {
     text="A session override is active."
+  }
+  msg "editor.projectsettings.profile_scope" {
+    text="Only explicit player choices for accessibility, volume, UI scale and frame limit are shared. Project defaults stay unchanged."
+  }
+  msg "editor.projectsettings.profile_tools" {
+    text="Player profiles"
+  }
+  msg "editor.projectsettings.profile_unreadable" {
+    text="Cannot open local profiles."
   }
   msg "editor.projectsettings.profile_unregistered" {
     text="The module is unavailable."
@@ -66,13 +228,31 @@ messages version=1 lang=en {
     text="Unavailable on this device or in the current mode."
   }
   msg "editor.projectsettings.project_aego_changed_while_project" {
-    text="project.aego changed while Project Settings has unapplied changes: Apply overwrites it, Revert loads it"
+    text="Project settings changed elsewhere. Review your draft before reverting to the current version."
+  }
+  msg "editor.projectsettings.read_profile" {
+    text="Preview local copy"
   }
   msg "editor.projectsettings.recording" {
     text="Allow local game recording"
   }
+  msg "editor.projectsettings.rename_profile" {
+    text="Rename local copy"
+  }
+  msg "editor.projectsettings.restart" {
+    text="Restart required"
+  }
+  msg "editor.projectsettings.restart_needed" {
+    text="Takes effect on restart"
+  }
   msg "editor.projectsettings.revert" {
     text="Revert"
+  }
+  msg "editor.projectsettings.review" {
+    text="Review project.aego changes in Code"
+  }
+  msg "editor.projectsettings.same_profile" {
+    text="The player already has these settings."
   }
   msg "editor.projectsettings.saved_project_aego_note" {
     text="Saved project.aego, {note}"
@@ -80,11 +260,23 @@ messages version=1 lang=en {
   msg "editor.projectsettings.saved_project_aego_settings_apply" {
     text="Saved project.aego, settings apply on the next Play"
   }
+  msg "editor.projectsettings.session_layer" {
+    text="Session"
+  }
+  msg "editor.projectsettings.show" {
+    text="Show"
+  }
+  msg "editor.projectsettings.stale" {
+    text="The project changed. Review the current values and reload before applying."
+  }
   msg "editor.projectsettings.starting_values_of_player_settings" {
     text="Starting values of player settings. Players change them in the game settings; this page sets what a new player gets."
   }
   msg "editor.projectsettings.startup_scene" {
     text="Startup Scene"
+  }
+  msg "editor.projectsettings.store_profile" {
+    text="Save current as copy"
   }
   msg "editor.projectsettings.tab_defaults" {
     text="Defaults"

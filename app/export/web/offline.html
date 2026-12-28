@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-revision="{{.Revision}}" data-bytes="{{.Bytes}}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{.Title}}</title>
+<style>
+:root {color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}
+body {max-width:32rem;margin:12vh auto;padding:0 1.5rem}
+h1 {font-size:1.6rem;overflow-wrap:anywhere}
+button,a {font:inherit}
+button {padding:.45rem 1rem;border:0;border-radius:.35rem;background:#ed853b;color:#181818;cursor:pointer}
+button:disabled {opacity:.6;cursor:default}
+progress {display:block;width:100%;accent-color:#ed853b}
+nav {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+</style>
+<h1>{{.Title}}</h1>
+<p id="size"></p>
+<progress value="0" max="{{.Bytes}}"></progress>
+<p id="status" role="status"></p>
+<nav>
+<button disabled id="install">Save offline</button>
+<a hidden href="offline/" id="play">Play offline</a>
+<a href="./" id="online">Play online</a>
+</nav>
+<script>
+const $ = id => document.getElementById(id);
+const {revision, bytes} = document.documentElement.dataset;
+const ru = navigator.language.toLowerCase().startsWith("ru");
+const text = (en, rus) => ru ? rus : en;
+document.documentElement.lang = ru ? "ru" : "en";
+const size = n => (n / 1048576).toFixed(1) + text(" MiB"," МиБ");
+const bar = document.querySelector("progress");
+const button = $("install");
+const statusLine = $("status");
+const api = navigator.serviceWorker;
+const hint = text("Keep a copy in this browser. Clearing site data will remove it.",
+                  "Игра сохранится в этом браузере. Очистка данных сайта удалит копию.");
+const unavailable = text("Offline storage unavailable. You can play online.",
+                         "Хранилище недоступно. Можно играть по сети.");
+$("size").textContent = text("Game size · ", "Размер игры · ") + size(bytes);
+$("play").textContent = text("Play offline", "Играть без сети");
+$("online").textContent = text("Play online", "Играть по сети");
+button.textContent = text("Save offline","Сохранить игру");
+function ready() {
+    $("play").hidden = false;
+    button.hidden = true;
+    bar.value = Number(bytes);
+    statusLine.textContent = text("Ready. Bookmark the offline game for later.", "Готово. Добавьте страницу игры без сети в закладки.");
+}
+function failed() {
+    button.disabled = false;
+    button.textContent = text("Retry", "Повторить");
+    statusLine.textContent = text("Could not save this version. Check storage and connection.",
+                                  "Не удалось сохранить версию. Проверьте свободное место и сеть.");
+}
+async function install() {
+    button.disabled = true;
+    bar.value = 0;
+    statusLine.textContent = text("Checking game files…", "Проверяем файлы игры…");
+    const reg = await api.register("offline/offline.js?v=" + revision, {scope:"./offline/",updateViaCache:"none"});
+    const worker = reg.installing || reg.waiting || reg.active;
+    if (!worker || worker.scriptURL !== new URL("offline/offline.js?v=" + revision,location.href).href) return failed();
+    if (worker.state === "activated") {
+        // Registration may survive quota eviction. Check the files before offering Play.
+        const channel = new MessageChannel();
+        const reply = channel.port1;
+        const timeout = setTimeout(() => {
+            reply.close();
+            failed();
+        }, 180000);
+        reply.onmessage = e => {
+            clearTimeout(timeout);
+            reply.close();
+            if (e.data === true) ready();
+            else failed();
+        };
+        worker.postMessage({repair:revision}, [channel.port2]);
+        return;
+    }
+    function update() {
+        if (worker.state === "activated" || worker.state === "redundant")
+            worker.removeEventListener("statechange", update);
+        if (worker.state === "activated") ready();
+        if (worker.state === "redundant") failed();
+        if (worker.state === "installed" && reg.active)
+            statusLine.textContent = text("Close the previous game's tabs to finish updating.", "Закройте вкладки предыдущей версии для обновления.");
+    }
+    worker.addEventListener("statechange", update);
+    update();
+}
+if (!revision) {
+    statusLine.textContent = text("Streaming only. Offline limits are 128 MiB total and 64 MiB per file.",
+                                  "Доступна загрузка по сети. Для автономной игры предел 128 МиБ и 64 МиБ на файл.");
+} else if (!api || !globalThis.isSecureContext) {
+    statusLine.textContent = unavailable;
+} else {
+    statusLine.textContent = hint;
+    button.disabled = false;
+    api.addEventListener("message", event => {
+        if (event.data?.revision !== revision || event.origin !== location.origin) return;
+        bar.value = event.data.received;
+        statusLine.textContent = size(bar.value) + " / " + size(bytes);
+    });
+    button.onclick = () => install().catch(failed);
+}
+</script>
+</html>

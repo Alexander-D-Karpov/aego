@@ -130,7 +130,7 @@ func Hook(e *ext.Registry) error {
 	p.watchMusicProblems()
 	mixer := newMixer(p)
 	e.Tick(mixer.tick)
-	if err := e.Panel(workspace.Desc{Panel: mixer, Near: workspace.Console, Order: mixerOrder, Icon: "panel.mixer"}); err != nil {
+	if err := e.Panel(workspace.Desc{SettingsGroup: "group/audio", Panel: mixer, Near: workspace.Console, Order: mixerOrder, Icon: "panel.mixer"}); err != nil {
 		return err
 	}
 	e.Profiler(i18n.T("i18n.audio.profiler", "Audio"), true, p.profile)

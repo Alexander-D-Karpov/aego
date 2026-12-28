@@ -40,6 +40,15 @@ class CIShortcutTest(unittest.TestCase):
         cases = {'infra': 'ci-infrastructure-test', 'integration-race': 'test-race-integration',
                  'studio-core': 'studio-web-test', 'component-try': 'component-try',
                  'gl': 'test-gl', 'web-gpu': 'web-gpu-smoke', 'remote-examples': 'remote-examples-check'}
+        cases.update({
+            'debugger': 'test-debugger',
+            'replay': 'test-portable-replay',
+            'scenarios': 'test-scenarios',
+            'migration': 'test-project-upgrade',
+            'packages': 'test-content-packages',
+            'web-ranges': 'test-web-ranges',
+            'installers': 'test-installers',
+        })
         for suite, target in cases.items():
             with self.subTest(suite=suite):
                 if self.trace.exists():

@@ -92,7 +92,7 @@ func spriteInspector(ed *context.Editor, nodes []ids.NodeID, defaults func()) {
 			if ref.W >= 8 && widgets.IconButtonRect(ed.UI, refID, ref, "panel.references") {
 				ed.FindAssetUses(id)
 			}
-			widgets.Tooltip(ed.UI, refID, i18n.Tr("editor.assets.find_references", "Find References"))
+			widgets.Tooltip(ed.UI, refID, i18n.Tr("editor.inspector.find_references", "Find References"))
 		}
 	} else {
 		clicked = widgets.Button(ed.UI, label)

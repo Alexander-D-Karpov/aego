@@ -147,17 +147,5 @@ func (s *Session) inputAction(a Args) (*Output, error) {
 	if err != nil {
 		return nil, err
 	}
-	if s.host != nil {
-		return out, s.host.ApplyProject("input", block, label)
-	}
-	if err := s.writable(); err != nil {
-		return nil, err
-	}
-	before := append([]*aetext.Node(nil), s.Project.Extra...)
-	s.Project.ReplaceBlock(block, desc.Heads()...)
-	if err := s.Project.Save(); err != nil {
-		s.Project.Extra = before
-		return nil, err
-	}
-	return out, secs.Set("input", value)
+	return out, s.changeSection(secs, desc, block, value, label, s.Project.Revision())
 }

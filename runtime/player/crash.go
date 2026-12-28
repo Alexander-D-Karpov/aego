@@ -1,3 +1,5 @@
+//go:build !js
+
 package player
 
 import (
@@ -7,6 +9,7 @@ import (
 	"go.akarpov.ru/aego/app/crash"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
+	"go.akarpov.ru/aego/core/stats"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/scene/sceneio"
 	scriptruntime "go.akarpov.ru/aego/script/runtime"
@@ -50,6 +53,7 @@ func (p *Player) info() [][2]string {
 }
 
 func (p *Player) crash(kind, where string, rec any, stack []byte, script string) {
+	p.cfg.Diagnostics.Count(stats.Panic)
 	defer func() { recover() }()
 	if p.crashDir == "" {
 		return
@@ -80,7 +84,20 @@ func (p *Player) scriptPanic(boundary string, v any, stack []byte) {
 }
 
 func (p *Player) fault(rep scriptruntime.FaultReport) {
-	if rep.Fault != nil && rep.Fault.Code == vm.CodeNativePanic {
+	if rep.Fault == nil {
+		return
+	}
+	if rep.Fault.Code == vm.CodeBudget {
+		p.cfg.Diagnostics.Count(stats.ScriptBudget)
+	} else {
+		p.cfg.Diagnostics.Count(stats.ScriptFault)
+	}
+	if rep.Fault.Code == vm.CodeNativePanic {
 		p.crash("fault", rep.Type, rep.Fault.Message, []byte(rep.Fault.Detail), scriptStack(rep.Fault))
 	}
+}
+
+func (p *Player) monitorWorkers() {
+	record := crash.WorkerHandler("", p.crashDir)
+	p.Engine.Jobs().SetPanicHandler(func(v any, b []byte) { p.cfg.Diagnostics.Count(stats.WorkerPanic); record(v, b) })
 }

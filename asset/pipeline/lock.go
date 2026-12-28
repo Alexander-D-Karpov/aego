@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+
+	"go.akarpov.ru/aego/vfs/osfs"
 )
 
 const indexLock = "index.lock"
@@ -53,14 +55,14 @@ func acquireIndexLock(dir string) (func(), bool) {
 	if err != nil {
 		return func() {}, false
 	}
-	if err := lockIndexGuard(guard); err != nil {
+	if err := osfs.LockExclusive(guard); err != nil {
 		guard.Close()
 		return func() {}, false
 	}
 	retained := false
 	defer func() {
 		if !retained {
-			unlockIndexGuard(guard)
+			osfs.Unlock(guard)
 			guard.Close()
 		}
 	}()
@@ -85,7 +87,7 @@ func acquireIndexLock(dir string) (func(), bool) {
 			return func() {
 				once.Do(func() {
 					removeUnchangedLock(path, info, data)
-					unlockIndexGuard(guard)
+					osfs.Unlock(guard)
 					guard.Close()
 				})
 			}, true

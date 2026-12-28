@@ -83,6 +83,9 @@ func (d *SceneDocument) Dirty() bool {
 	return d.forced || d.History.Dirty()
 }
 
+// EditRevision tracks explicit edits outside the undo stack. Also compare History.Version.
+func (d *SceneDocument) EditRevision() uint64 { return d.dirtyRevision }
+
 func (d *SceneDocument) MarkDirty() {
 	d.forced = true
 	d.dirtyRevision++

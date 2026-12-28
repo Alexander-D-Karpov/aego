@@ -537,6 +537,7 @@ func (p *Pipeline) applySourcesLocked(edits []SourceEdit, back bool, checkOwner 
 		if conflict {
 			// Retain the last index after a deletion or symlink swap so strict export detects stale inputs.
 			*p.index = *indexBefore
+			p.dependencies = dependencyJournal{active: p.dependencies.active, floor: p.rev + 1}
 			for _, e := range edits {
 				rel := strings.TrimSuffix(e.Path, MetaSuffix)
 				if r := p.byPath[rel]; r != nil {

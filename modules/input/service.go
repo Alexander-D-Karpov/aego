@@ -123,6 +123,7 @@ type Service struct {
 	clock         Clock
 	inj           []injection
 	rec           *Recording
+	history       *fixedHistory
 	play          *replay
 	rebind        rebind
 	keys          UserKeys

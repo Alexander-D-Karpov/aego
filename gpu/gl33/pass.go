@@ -238,7 +238,7 @@ func (p *pass) Draw(first, count int) {
 
 func (p *pass) DrawIndexed(count, first int) {
 	if pl := p.prepare(true); pl != nil {
-		gl.DrawElements(pl.mode, int32(count), p.ibType, offsetPtr(first*p.ibSize))
+		gl.DrawElementsWithOffset(pl.mode, int32(count), p.ibType, uintptr(first*p.ibSize))
 		p.count(pl, count, 1)
 	}
 }
@@ -252,7 +252,7 @@ func (p *pass) DrawInstanced(count, instances int) {
 
 func (p *pass) DrawIndexedInstanced(count, first, instances int) {
 	if pl := p.prepare(true); pl != nil {
-		gl.DrawElementsInstanced(pl.mode, int32(count), p.ibType, offsetPtr(first*p.ibSize), int32(instances))
+		gl.DrawElementsInstancedWithOffset(pl.mode, int32(count), p.ibType, uintptr(first*p.ibSize), int32(instances))
 		p.count(pl, count, instances)
 	}
 }

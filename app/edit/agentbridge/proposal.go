@@ -162,6 +162,9 @@ func (b *Bridge) preview(c *agent.Command, a agent.Args, via string, direct bool
 	}
 	b.next++
 	p := &Proposal{ID: b.next, Command: c.Name, Args: maps.Clone(a), Preview: out, Destructive: destructive(c, out), decide: make(chan bool, 1), Via: via}
+	if p.Command == "project.set" || p.Command == "refs.fix" {
+		p.Args["revision"] = out.Revision
+	}
 	b.keep(p)
 	if direct || b.auto && !p.Destructive {
 		b.apply(p)

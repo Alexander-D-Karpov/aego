@@ -88,7 +88,7 @@ func New() *Registry {
 }
 
 func (r *Registry) get(h Handle) *entry {
-	if h.Gen == 0 || int(h.Index) >= len(r.conns) {
+	if h.Gen == 0 || uint(h.Index) >= uint(len(r.conns)) {
 		return nil
 	}
 	e := &r.conns[h.Index]

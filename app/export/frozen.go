@@ -14,7 +14,7 @@ import (
 )
 
 // Export owns immutable bytes. Reimport overwrites cache paths in place; an index clone alone cannot keep an asynchronous export on one revision.
-func freezeArtifacts(idx *asset.Index, files vfs.FS) (vfs.FS, []problems.Diagnostic) {
+func freezeArtifacts(idx *asset.Index, files vfs.FS, content map[string][sha256.Size]byte) (vfs.FS, []problems.Diagnostic) {
 	mounts := map[string]map[string][]byte{}
 	var out []problems.Diagnostic
 	idx.Each(func(e *asset.Entry) {
@@ -23,9 +23,12 @@ func freezeArtifacts(idx *asset.Index, files vfs.FS) (vfs.FS, []problems.Diagnos
 		}
 		for _, a := range e.Artifacts {
 			b, err := files.ReadFile(a.Path)
-			if err == nil && a.Hash != "" {
+			if err == nil {
 				sum := sha256.Sum256(b)
-				if hex.EncodeToString(sum[:8]) != a.Hash || int64(len(b)) != a.Size {
+				if content != nil {
+					content[a.Path] = sum
+				}
+				if a.Hash != "" && (hex.EncodeToString(sum[:8]) != a.Hash || int64(len(b)) != a.Size) {
 					err = fmt.Errorf("artifact bytes do not match the imported revision: %s", a.Path)
 				}
 			}

@@ -1,0 +1,33 @@
+ui version=1 {
+  root=node("16ea0000000000000000000000000021")
+  size=[704,396] scaleMode=fit domain="radio"
+  styles=[
+    {kind=button fill=#1c3948ff border=#5c8894ff borderWidth=1 ink=#f4f2e5ff focusColor=#ffc26fff cursor=hand},
+    {kind=button state=hover fill=#265668ff},
+    {kind=button state=pressed fill=#112631ff}
+  ]
+  panel "Night watch" version=1 id=node("16ea0000000000000000000000000021") {
+    anchors=[0,0,1,1] fill=#08141cfa
+    children=[node("16ea0000000000000000000000000022"),node("16ea0000000000000000000000000023"),node("16ea0000000000000000000000000024"),node("16ea0000000000000000000000000025"),node("16ea0000000000000000000000000026"),node("16ea0000000000000000000000000027")]
+  }
+  image "Trackside" version=1 id=node("16ea0000000000000000000000000022") {
+    rect=[0,0,704,162] imageMode=cover hit=pass sprite=asset("15d20000000000000000000000000001")
+  }
+  image "Mira" version=1 id=node("16ea0000000000000000000000000023") {
+    rect=[52,179,92,92] imageMode=contain hit=pass sprite=asset("15d10000000000000000000000000001")
+  }
+  label "Operator" version=1 id=node("16ea0000000000000000000000000024") {
+    rect=[166,175,488,26] fontSize=16 ink=#59e4d6ff text="Mira" bindings=[{source=locale path="operator" target=text}]
+  }
+  label "Log entry" version=1 id=node("16ea0000000000000000000000000025") {
+    rect=[166,205,488,80] fontSize=19 wrapText=true ink=#f4f2e5ff bindings=[{source=param path="entry" target=text optional=true fallback=""}]
+  }
+  button "Next" version=1 id=node("16ea0000000000000000000000000026") {
+    rect=[357,306,296,48] initialFocus=true fontSize=17 action="watchNext" scriptEvent=OnUICommand
+    bindings=[{source=param path="next" target=text optional=true fallback=""},{source=param path="ticket" target=payload optional=true fallback=""}]
+  }
+  button "Back" version=1 id=node("16ea0000000000000000000000000027") {
+    rect=[51,306,287,48] fontSize=17 action="watchBack" scriptEvent=OnUICommand
+    bindings=[{source=locale path="watchBack" target=text},{source=param path="first" target=visible optional=true fallback=false}]
+  }
+}

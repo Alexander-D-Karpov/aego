@@ -3,13 +3,14 @@ package shell
 import (
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/command"
+	"go.akarpov.ru/aego/editor/core/refs"
 	"go.akarpov.ru/aego/editor/panels/references"
 	"go.akarpov.ru/aego/platform/input"
 )
 
 func (a *App) showReferences(id ids.AssetID, deleting []ids.AssetID) {
 	a.refsPanel.Show(id, deleting)
-	a.ws.Show(references.ID)
+	a.ws.Focus(references.ID)
 }
 
 func (a *App) registerReferences() error {
@@ -25,3 +26,5 @@ func (a *App) registerReferences() error {
 		},
 	})
 }
+
+func (a *App) References() *refs.Service { return a.refs }

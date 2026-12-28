@@ -25,6 +25,21 @@ messages version=1 lang=en {
     one="scripts: {n} error"
     other="scripts: {n} errors"
   }
+  msg "cli.content.help" {
+    text="aego content catalog|verify <data>\naego content diff <old-data> <new-data>\naego content stage <data> <store> <revision> [quota-bytes]\naego content fetch <url> <store> <revision> [quota-bytes]\naego content status <store>\naego content confirm|rollback <store> <revision>"
+  }
+  msg "cli.content.usage" {
+    text="  content --help         inspect, compare and stage game content"
+  }
+  msg "cli.crash.help" {
+    text="aego crash provider\naego crash verify-core <pid> <core> <executable> <symbols>\naego crash list [--project dir]\naego crash preview <id> [--project dir]\naego crash export <id> <digest> [--project dir]\naego crash remove <id> [confirmation] [--project dir]"
+  }
+  msg "cli.crash.usage" {
+    text="  crash --help           inspect and manage local crash reports"
+  }
+  msg "cli.debug.usage" {
+    text="  debug [dir]             local script debugger on stdin and stdout"
+  }
   msg "cli.docs.flag.lang" {
     text="also check the translations into this language, such as ru"
   }
@@ -88,6 +103,12 @@ messages version=1 lang=en {
   msg "cli.export.flag.check" {
     text="run the pre-export checks only"
   }
+  msg "cli.export.flag.compare" {
+    text="previous JSON build report"
+  }
+  msg "cli.export.flag.debug" {
+    text="include script step maps"
+  }
   msg "cli.export.flag.development" {
     text="development profile"
   }
@@ -103,20 +124,35 @@ messages version=1 lang=en {
   msg "cli.export.flag.out" {
     text="output directory"
   }
+  msg "cli.export.flag.prefab_folders" {
+    text="folders for dynamic lookups, separated by commas"
+  }
+  msg "cli.export.flag.preset" {
+    text="project build preset name or ID"
+  }
   msg "cli.export.flag.release" {
     text="release profile"
   }
   msg "cli.export.flag.release_json" {
     text="pack the export and write the signed release.json its copies update from"
   }
+  msg "cli.export.flag.split" {
+    text="write separate release packages for levels"
+  }
+  msg "cli.export.flag.start_muted" {
+    text="start the web player with audio off"
+  }
   msg "cli.export.flag.target" {
     text="target platform"
   }
+  msg "cli.export.flag.trim_prefabs" {
+    text="omit unreferenced prefabs outside declared folders"
+  }
   msg "cli.export.profiles" {
-    text="--release and --development cannot be used together"
+    text="choose only one of --debug, --release and --development"
   }
   msg "cli.export.usage" {
-    text="usage: aego export [dir] [flags]\n\n  --target host|linux|windows|darwin[/amd64|/arm64]|web   default host\n  --development | --release                           default development\n  --out dir        output directory, default <project>/exports/<os>-<arch>-<profile>\n  --cc compiler    C compiler for a cross target, or CC_<OS>_<ARCH>\n  --check          run the pre-export checks only\n  --json           print the report as JSON\n  --engine dir     path to the aego source tree\n  --release-json   pack the export and write the signed release.json its copies update from\n  --channel c      update channel of that release: stable or nightly\n  --base-url url   where the archive is downloaded from, update.url/<channel> by default\n  --key-file file  private key that signs release.json, from aego release keygen"
+    text="usage: aego export [dir] [flags]\n\n  --target host|linux|windows|darwin[/amd64|/arm64]|web   default host\n  --debug | --development | --release                 default development\n  --out dir        output directory, default <project>/exports/<os>-<arch>-<profile>\n  --cc compiler    C compiler for a cross target, or CC_<OS>_<ARCH>\n  --check          run the pre-export checks only\n  --json           print the report as JSON\n  --trim-prefabs   omit unreferenced prefabs outside declared folders\n  --prefab-folders folders for dynamic lookups, separated by commas\n  --split-levels   write separate Release packages for levels\n  --preset name    use a project build preset by name or ID\n  --start-muted    start the web player with audio off\n  --compare file   compare with a previous JSON build report\n  --engine dir     path to the aego source tree\n  --release-json   pack the export and write the signed release.json its copies update from\n  --channel c      update channel of that release: stable or nightly\n  --base-url url   where the archive is downloaded from, update.url/<channel> by default\n  --key-file file  private key that signs release.json, from aego release keygen"
   }
   msg "cli.icons.usage" {
     text="usage: aego icons [check|list] [dir] [flags]\n\n  check            fail on icons that are used but missing, or provided but unused\n  list [--json]    print the icon manifest as markdown, or as JSON\n       [--out f]   write it to a file instead of stdout"
@@ -144,6 +180,9 @@ messages version=1 lang=en {
   }
   msg "cli.pak.usage" {
     text="  pak list|info|verify|extract <archive>  inspect game archives; pak report [dir] lists project dependencies"
+  }
+  msg "cli.profile.usage" {
+    text="  profile script [dir]    record script and host calls"
   }
   msg "cli.run.build_failed" {
     text="build failed, the running game is kept"
@@ -205,8 +244,14 @@ messages version=1 lang=en {
   msg "cli.unknown_command" {
     text="unknown command {name}"
   }
+  msg "cli.upgrade.help" {
+    text="aego project upgrade plan <project>\naego project upgrade copy|backup <project> <destination> <plan-id>\naego project upgrade verify <backup> <plan-id>\naego project upgrade status|apply|rollback <project> <backup> <plan-id>\naego project upgrade restore <backup> <destination> <plan-id>"
+  }
+  msg "cli.upgrade.usage" {
+    text="  project upgrade --help  review, back up or migrate project settings"
+  }
   msg "cli.usage" {
-    text="aego <command> [flags]\n\n  new <dir> [--template empty|2d|2.5d|3d] [--module m] [--example name] [--native]\n                         create a project from a template or an engine example\n  run [dir]              import assets and run the game\n  edit [dir|file] [--launcher recent|new]\n                         open a project, or one of its scenes, in the editor; without a project opens the launcher\n  build [dir]            build the native binary\n  export [dir] [--target host|linux|windows|darwin] [--release|--development] [--out dir] [--check] [--json]\n                         build a distributable game that runs without Go and project sources\n  bootstrap [dir]        regenerate .aego/generated for the native module without building\n  import [dir] [--force] reimport all assets\n  check [dir] [--manifest file] [--explain] [--ensure-meta]  parse every document, audit .meta files and type-check scripts\n  icons [check|list] [dir] [--json] [--out file]  check icon use against the icon sources, or print the manifest\n  test [dir] [-run name] [-v] [--determinism [--frames n] [--every n] [--seed s] [--scene file]]\n                         run *_test.aes script tests headless, or run the game twice and compare state hashes\n  dump script <pkg|Type> [--func name]  disassemble a script package with source lines\n  docs export|check|build|serve  documentation registry, site and playground\n  mcp [--project dir] [--watch]   serve the project to an AI agent over MCP (stdio)\n  update [status|check|apply|restore] [--channel stable|nightly]   check for and install a new Aego, or go back to the previous one\n  release keygen|manifest ...     make a signing key and the signed release.json of a release\n  scene|prefab|data|refs|asset|schema|project|ui|locale <verb> ...   edit project files without the editor, see aego scene help\n  version                print the engine version and the commit it was built from\n"
+    text="aego <command> [flags]\n\n  new <dir> [--template empty|2d|2.5d|3d] [--module m] [--example name] [--native]\n                         create a project from a template or an engine example\n  run [dir]              import assets and run the game\n  edit [dir|file] [--launcher recent|new]\n                         open a project, or one of its scenes, in the editor; without a project opens the launcher\n  build [dir]            build the native binary\n  export [dir] [--target host|linux|windows|darwin] [--debug|--release|--development] [--out dir] [--check] [--json]\n                         build a distributable game that runs without Go and project sources\n  bootstrap [dir]        regenerate .aego/generated for the native module without building\n  import [dir] [--force] reimport all assets\n  check [dir] [--manifest file] [--explain] [--ensure-meta]  parse every document, audit .meta files and type-check scripts\n  icons [check|list] [dir] [--json] [--out file]  check icon use against the icon sources, or print the manifest\n  test [dir] [--reproduce report.zip] [--scenario id [--plan | --render [--movie first..last[+audio]] [--accept-golden digest]]] [-run name] [--file path] [--case pkg.Test] [--variant id] [-v] [--json] [--determinism [--frames n] [--every n] [--seed s] [--scene file] [--strict] [--json]]\n                         run scripts, UI tests or scenarios, inspect a JSON test with --file path --plan, or compare two game runs\n  dump script <pkg|Type> [--func name]  disassemble a script package with source lines\n  docs export|check|build|serve  documentation registry, site and playground\n  mcp [--project dir] [--watch]   serve the project to an AI agent over MCP (stdio)\n  update [status|check|apply|restore] [--channel stable|nightly]   check for and install a new Aego, or go back to the previous one\n  release keygen|manifest ...     make a signing key and the signed release.json of a release\n  scene|prefab|data|refs|asset|schema|project|ui|locale <verb> ...   edit project files without the editor, see aego scene help\n  version                print the engine version and the commit it was built from\n"
   }
   msg "editor.addpalette.add_changes" {
     one="Add {name} changes {n} node."
@@ -871,6 +916,12 @@ messages version=1 lang=en {
   msg "editor.agent.step.checks" {
     text="{ok} of {n} checks hold"
   }
+  msg "editor.agent.step.crash_list" {
+    text="List crash summaries"
+  }
+  msg "editor.agent.step.crash_preview" {
+    text="Preview an anonymous crash summary"
+  }
   msg "editor.agent.step.delete_asset" {
     text="Delete {asset}"
   }
@@ -954,6 +1005,9 @@ messages version=1 lang=en {
   }
   msg "editor.agent.step.overrides" {
     text="List the overrides of {node}"
+  }
+  msg "editor.agent.step.points" {
+    text="Find executable lines in {file}"
   }
   msg "editor.agent.step.problems" {
     one="{n} problem"
@@ -1079,6 +1133,9 @@ messages version=1 lang=en {
   msg "editor.agent.step.show_type" {
     text="Read the fields of {type}"
   }
+  msg "editor.agent.step.stack" {
+    text="Read the paused call stack"
+  }
   msg "editor.agent.step.ticks" {
     one="{n} tick"
     other="{n} ticks"
@@ -1095,6 +1152,9 @@ messages version=1 lang=en {
   }
   msg "editor.agent.step.validate_scene" {
     text="Check {file}"
+  }
+  msg "editor.agent.step.watch" {
+    text="Inspect the selected script frame"
   }
   msg "editor.agent.step.write_script" {
     text="Rewrite {file}"
@@ -2303,6 +2363,9 @@ messages version=1 lang=en {
   msg "editor.assets.cancel" {
     text="Cancel"
   }
+  msg "editor.assets.close_scene" {
+    text="Close {path} before deleting or restoring it."
+  }
   msg "editor.assets.compare_with_head" {
     text="Compare with HEAD"
   }
@@ -2354,6 +2417,12 @@ messages version=1 lang=en {
   msg "editor.assets.delete_assets" {
     text="Delete assets"
   }
+  msg "editor.assets.delete_changed" {
+    text="References changed. Preview the deletion again."
+  }
+  msg "editor.assets.delete_context" {
+    text="Stop Play and preview the deletion again in the original project."
+  }
   msg "editor.assets.delete_dir_and_the_n" {
     text="Delete {dir} and the {n} file(s) inside it? Scenes that reference them show them as missing."
   }
@@ -2363,8 +2432,14 @@ messages version=1 lang=en {
   msg "editor.assets.delete_list_assets" {
     text="Delete {list} assets?"
   }
+  msg "editor.assets.delete_more" {
+    text="and {count} more"
+  }
   msg "editor.assets.delete_rel" {
     text="Delete {rel}?"
+  }
+  msg "editor.assets.delete_size" {
+    text="Sources and metadata occupy {bytes} bytes. Undo restores both."
   }
   msg "editor.assets.delete_the_empty_folder_dir" {
     text="Delete the empty folder {dir}?"
@@ -2383,9 +2458,6 @@ messages version=1 lang=en {
   }
   msg "editor.assets.find_instances" {
     text="Find Instances"
-  }
-  msg "editor.assets.find_references" {
-    text="Find References"
   }
   msg "editor.assets.first_script" {
     text="First script"
@@ -2418,7 +2490,7 @@ messages version=1 lang=en {
     text="{items} assets"
   }
   msg "editor.assets.msg_nothing_in_the_project" {
-    text="{msg} Nothing in the project references them."
+    text="{msg} No static references found. Check dynamic loads before deleting."
   }
   msg "editor.assets.name" {
     text="Name"
@@ -2640,7 +2712,7 @@ messages version=1 lang=en {
     text="Copy message"
   }
   msg "editor.console.double_click_to_show_path" {
-    text="double-click to show {path}"
+    text="Enter or double-click to open {path}"
   }
   msg "editor.console.error" {
     text="Error"
@@ -2663,14 +2735,110 @@ messages version=1 lang=en {
   msg "editor.console.warn" {
     text="Warn"
   }
-  msg "editor.crashes.list_report_s_click_opens" {
-    text="{list} report(s); click opens the script line, or copies the folder path"
+  msg "editor.crashes.attachment" {
+    text="Open {file} in Code"
+  }
+  msg "editor.crashes.cancel" {
+    text="Cancel"
+  }
+  msg "editor.crashes.changed" {
+    text="The script changed after this report. Check its revision before opening the line."
+  }
+  msg "editor.crashes.copy" {
+    text="Copy the local folder path"
+  }
+  msg "editor.crashes.counters" {
+    text="Session metrics"
+  }
+  msg "editor.crashes.details" {
+    text="Stack and export preview"
+  }
+  msg "editor.crashes.filter" {
+    text="Find by time, version, code, file or message"
+  }
+  msg "editor.crashes.local" {
+    text="Only the JSON below is included. No replay data. Saving does not send the report."
+  }
+  msg "editor.crashes.metrics_allow" {
+    text="Allow for this session"
+  }
+  msg "editor.crashes.metrics_clear" {
+    text="Clear counters and stop sharing"
+  }
+  msg "editor.crashes.metrics_disable" {
+    text="Stop collecting and sharing"
+  }
+  msg "editor.crashes.metrics_enable" {
+    text="Collect local metrics"
+  }
+  msg "editor.crashes.metrics_failed" {
+    text="Unsent batches: {count}"
+  }
+  msg "editor.crashes.metrics_local" {
+    text="Local only"
+  }
+  msg "editor.crashes.metrics_off" {
+    text="Off"
+  }
+  msg "editor.crashes.metrics_privacy" {
+    text="Send versions and new counters to the project receiver every minute until you stop or close the project?"
+  }
+  msg "editor.crashes.metrics_revoke" {
+    text="Stop sharing"
+  }
+  msg "editor.crashes.metrics_save" {
+    text="Save local JSON"
+  }
+  msg "editor.crashes.metrics_share" {
+    text="Share metrics…"
+  }
+  msg "editor.crashes.metrics_shared" {
+    text="Sharing"
   }
   msg "editor.crashes.no_crash_reports_in_aego" {
     text="No crash reports in .aego/crash"
   }
+  msg "editor.crashes.os_configured" {
+    text="Local collector detected · {provider}"
+  }
+  msg "editor.crashes.os_unconfirmed" {
+    text="System collector unconfirmed"
+  }
+  msg "editor.crashes.partial" {
+    text="Incomplete"
+  }
+  msg "editor.crashes.preview" {
+    text="Preview the public summary"
+  }
+  msg "editor.crashes.recorded" {
+    text="Replay"
+  }
+  msg "editor.crashes.remove" {
+    text="Delete report"
+  }
+  msg "editor.crashes.remove_note" {
+    text="Delete this local report and its attachments? Saved ZIPs will be kept."
+  }
+  msg "editor.crashes.replay" {
+    text="Replay to saved frame"
+  }
+  msg "editor.crashes.save" {
+    text="Save this ZIP locally"
+  }
+  msg "editor.crashes.saved" {
+    text="Summary saved to {path}"
+  }
+  msg "editor.crashes.stale" {
+    text="The report changed. Reopen it before replaying."
+  }
+  msg "editor.crashes.stop" {
+    text="Stop Play to open the saved recording"
+  }
   msg "editor.crashes.title" {
     text="Crash Reports"
+  }
+  msg "editor.crashes.unavailable" {
+    text="Recording unavailable. {reason}"
   }
   msg "editor.datatable.action.add_row" {
     text="+ Row"
@@ -2725,6 +2893,18 @@ messages version=1 lang=en {
   }
   msg "editor.datatable.v_more_issue_s" {
     text="{v} more issue(s)"
+  }
+  msg "editor.debug.owner_gone" {
+    text="Step ended because the coroutine finished or its owner was removed"
+  }
+  msg "editor.debug.returned" {
+    text="Step ended when the script returned"
+  }
+  msg "editor.debug.scene_changed" {
+    text="Script step cancelled when the scene changed"
+  }
+  msg "editor.debug.stopped" {
+    text="Script stopped"
   }
   msg "editor.dialogue.action" {
     text="Command"
@@ -3350,6 +3530,12 @@ messages version=1 lang=en {
   msg "editor.dialogue.write" {
     text="Write to"
   }
+  msg "editor.docs.contents" {
+    text="Contents"
+  }
+  msg "editor.docs.default" {
+    text="Default"
+  }
   msg "editor.docs.documentation_is_not_loaded" {
     text="Documentation is not loaded."
   }
@@ -3371,11 +3557,23 @@ messages version=1 lang=en {
   msg "editor.docs.open_stub" {
     text="Open stub"
   }
+  msg "editor.docs.range" {
+    text="Range"
+  }
   msg "editor.docs.reference" {
     text="Reference"
   }
+  msg "editor.docs.related_guides" {
+    text="Related guides"
+  }
+  msg "editor.docs.settings" {
+    text="Settings guide"
+  }
   msg "editor.docs.title" {
     text="Documentation"
+  }
+  msg "editor.docs.type" {
+    text="Type"
   }
   msg "editor.events.break_on" {
     text="Break on"
@@ -3416,18 +3614,45 @@ messages version=1 lang=en {
   msg "editor.export.action.run" {
     text="Run"
   }
+  msg "editor.export.additional_uses" {
+    text="{n} more assets refer to this one"
+  }
+  msg "editor.export.all_assets" {
+    text="Show all assets"
+  }
+  msg "editor.export.apply" {
+    text="Apply"
+  }
+  msg "editor.export.asset_absent" {
+    text="No build report entry for this asset. Export the current project to check what is included."
+  }
+  msg "editor.export.auto_arch" {
+    text="Host architecture"
+  }
   msg "editor.export.back_to_the_default_folder" {
     text="Back to the default folder"
+  }
+  msg "editor.export.bad_prefab_folders" {
+    text="Enter up to 32 relative paths, e.g. prefabs/rooms, prefabs/props."
   }
   msg "editor.export.blocked" {
     one="Export is blocked by {n} problem"
     other="Export is blocked by {n} problems"
+  }
+  msg "editor.export.bytes" {
+    text="Bytes on disk (0 for no limit)"
   }
   msg "editor.export.cancel" {
     text="Cancel"
   }
   msg "editor.export.canceled" {
     text="Export canceled"
+  }
+  msg "editor.export.changed" {
+    text="The open files changed. Review them before exporting again."
+  }
+  msg "editor.export.charged" {
+    text="{n} B counted for this asset"
   }
   msg "editor.export.check_canceled" {
     text="Check canceled"
@@ -3437,6 +3662,18 @@ messages version=1 lang=en {
   }
   msg "editor.export.choose_the_output_folder" {
     text="Choose the output folder"
+  }
+  msg "editor.export.clone" {
+    text="Duplicate preset"
+  }
+  msg "editor.export.compare" {
+    text="Compare with previous build"
+  }
+  msg "editor.export.custom" {
+    text="Custom"
+  }
+  msg "editor.export.edit_presets" {
+    text="Edit build presets"
   }
   msg "editor.export.errors" {
     one="{n} error"
@@ -3451,14 +3688,47 @@ messages version=1 lang=en {
   msg "editor.export.failed" {
     text="Export failed: {err}"
   }
+  msg "editor.export.from_report" {
+    text="Build report ({target}) · {bundle} · {n} B stored"
+  }
+  msg "editor.export.invalid_limit" {
+    text="Enter a whole number of bytes from 0 to 4398046511104."
+  }
+  msg "editor.export.limit" {
+    text="Output limit"
+  }
+  msg "editor.export.muted" {
+    text="Start muted"
+  }
+  msg "editor.export.no_presets" {
+    text="Use the menu to save these settings."
+  }
   msg "editor.export.output" {
     text="Output"
+  }
+  msg "editor.export.prefab_folders" {
+    text="Prefab folders"
+  }
+  msg "editor.export.prefab_paths" {
+    text="Project folders separated by commas"
+  }
+  msg "editor.export.preset" {
+    text="Preset"
+  }
+  msg "editor.export.preset_name" {
+    text="Preset name"
   }
   msg "editor.export.profile" {
     text="Profile"
   }
+  msg "editor.export.profile.debug" {
+    text="Debug"
+  }
   msg "editor.export.profile.development" {
     text="Development"
+  }
+  msg "editor.export.profile.debug.note" {
+    text="Script steps and local diagnostics."
   }
   msg "editor.export.profile.development.note" {
     text="Logs and runtime checks on, faster to build."
@@ -3475,11 +3745,44 @@ messages version=1 lang=en {
   msg "editor.export.ready_warnings" {
     text="Ready to export, {warnings}"
   }
+  msg "editor.export.recent" {
+    text="Restore a successful build"
+  }
+  msg "editor.export.redo" {
+    text="Redo preset change"
+  }
+  msg "editor.export.remove" {
+    text="Remove preset"
+  }
   msg "editor.export.report" {
     text="Report"
   }
   msg "editor.export.report_empty" {
     text="Check or export to see the report here"
+  }
+  msg "editor.export.reveal_error" {
+    text="Cannot open the folder. {error}"
+  }
+  msg "editor.export.run_error" {
+    text="Cannot start the game. {error}"
+  }
+  msg "editor.export.save_preset" {
+    text="Save preset"
+  }
+  msg "editor.export.shared" {
+    text="Includes shared data counted once in the total."
+  }
+  msg "editor.export.sizes" {
+    text="Prepared {raw} B · Stored {stored} B"
+  }
+  msg "editor.export.split" {
+    text="Packages by level"
+  }
+  msg "editor.export.startup" {
+    text="Web startup payload {n} B"
+  }
+  msg "editor.export.stored" {
+    text="Uncompressed pak"
   }
   msg "editor.export.target" {
     text="Target"
@@ -3492,6 +3795,18 @@ messages version=1 lang=en {
   }
   msg "editor.export.title" {
     text="Export"
+  }
+  msg "editor.export.trim_prefabs" {
+    text="Omit unused prefabs"
+  }
+  msg "editor.export.unchanged" {
+    text="No asset changes"
+  }
+  msg "editor.export.undo" {
+    text="Undo preset change"
+  }
+  msg "editor.export.unsaved" {
+    text="Unsaved project files"
   }
   msg "editor.export.warnings" {
     one="{n} warning"
@@ -4618,17 +4933,47 @@ messages version=1 lang=en {
   msg "editor.profiler.approximate_counted_process_wide_from" {
     text="Approximate: counted process-wide from phase start to end; a play world ticked inside a phase counts there too."
   }
+  msg "editor.profiler.back_to_play" {
+    text="Show Play recorder"
+  }
+  msg "editor.profiler.call_tree" {
+    text="Call tree"
+  }
+  msg "editor.profiler.calls_off" {
+    text="Script timing off"
+  }
+  msg "editor.profiler.calls_record" {
+    text="Record script calls"
+  }
+  msg "editor.profiler.calls_status" {
+    text="{n} completed · {lost} dropped · {short} truncated"
+  }
+  msg "editor.profiler.calls_summary" {
+    text="Script counters"
+  }
   msg "editor.profiler.cannot_save_the_trace_error" {
     text="cannot save the trace: {error}"
   }
   msg "editor.profiler.cannot_write_the_trace_error" {
     text="cannot write the trace: {error}"
   }
+  msg "editor.profiler.clear_range" {
+    text="Clear comparison"
+  }
   msg "editor.profiler.coroutines_active_active_sleeping_sleeping" {
     text="coroutines active {active}   sleeping {sleeping}   resumes/frame {formatuint}   canceled {formatuint2}"
   }
   msg "editor.profiler.dropped_dropped" {
     text="   dropped {dropped}"
+  }
+  msg "editor.profiler.end_frame" {
+    text="Last frame"
+  }
+  msg "editor.profiler.exit_callers" {
+    text="Back to recorded calls"
+  }
+  msg "editor.profiler.export_calls" {
+    text="Export anonymous script trace"
   }
   msg "editor.profiler.export_trace" {
     text="Export Trace"
@@ -4645,6 +4990,9 @@ messages version=1 lang=en {
   msg "editor.profiler.frame" {
     text="Frame"
   }
+  msg "editor.profiler.frame_count" {
+    text="Frames"
+  }
   msg "editor.profiler.frame_formatuint_dur" {
     text="Frame {formatuint}   {dur}"
   }
@@ -4659,6 +5007,9 @@ messages version=1 lang=en {
   }
   msg "editor.profiler.game" {
     text="Game"
+  }
+  msg "editor.profiler.game_paused" {
+    text="Game paused"
   }
   msg "editor.profiler.go_heap_heap_goal_goal" {
     text="Go heap {heap}   goal {goal}   process {process}   goroutines {formatuint}   GC {formatuint2}"
@@ -4729,8 +5080,14 @@ messages version=1 lang=en {
   msg "editor.profiler.no_live_sample" {
     text="awaiting GC sample"
   }
+  msg "editor.profiler.partial_range" {
+    text="Incomplete capture. Totals include completed calls only."
+  }
   msg "editor.profiler.pause" {
     text="Pause"
+  }
+  msg "editor.profiler.pin_calls" {
+    text="Pin range for comparison"
   }
   msg "editor.profiler.press_play_to_see_game" {
     text="Press Play to see game and script timings"
@@ -4738,11 +5095,17 @@ messages version=1 lang=en {
   msg "editor.profiler.press_play_to_see_game_2" {
     text="Press Play to see game, script and {join} timings"
   }
+  msg "editor.profiler.previous_program" {
+    text="Earlier script build"
+  }
   msg "editor.profiler.resume" {
     text="Resume"
   }
   msg "editor.profiler.runtime_mapped" {
     text="Go mapped {mapped}   Goroutines {count}   GC cycles {cycles}"
+  }
+  msg "editor.profiler.scenario" {
+    text="Scenario · {name}"
   }
   msg "editor.profiler.script_heap_heapobjects_objects_heapbytes" {
     text="script heap {heapobjects} objects, {heapbytes}"
@@ -4750,14 +5113,29 @@ messages version=1 lang=en {
   msg "editor.profiler.scripts" {
     text="Scripts"
   }
+  msg "editor.profiler.self_time" {
+    text="Rank by self time"
+  }
+  msg "editor.profiler.self_total" {
+    text="Self time"
+  }
+  msg "editor.profiler.show_callers" {
+    text="Show callers"
+  }
   msg "editor.profiler.signal_connections_connections_emits_frame" {
     text="signal connections {connections}   emits/frame {formatuint}   handlers/frame {formatuint2}"
   }
   msg "editor.profiler.slowest_zone_z" {
     text=", slowest zone {z}"
   }
+  msg "editor.profiler.stop_capture" {
+    text="Stop recording and inspect"
+  }
   msg "editor.profiler.ticks_formatuint_formatuint2" {
     text="   ticks {formatuint}–{formatuint2}"
+  }
+  msg "editor.profiler.time_columns" {
+    text="Function · self / total (ms)"
   }
   msg "editor.profiler.title" {
     text="Profiler"
@@ -4767,6 +5145,9 @@ messages version=1 lang=en {
   }
   msg "editor.profiler.v_formatuint_objects" {
     text="{v}   {formatuint} objects"
+  }
+  msg "editor.profiler.waits" {
+    text="Resumes {n} · suspended {sleep} ms · debugger {stop} ms"
   }
   msg "editor.profiler.world_frame_formatuint" {
     text="   world frame {formatuint}"
@@ -4924,6 +5305,9 @@ messages version=1 lang=en {
   msg "editor.record.whole" {
     text="All views"
   }
+  msg "editor.references.analyzing" {
+    text="Wait for Code to finish analyzing scripts."
+  }
   msg "editor.references.assets_missing_asset_s_nodes" {
     text="{assets} missing asset(s), {nodes} missing node reference(s)"
   }
@@ -4942,14 +5326,17 @@ messages version=1 lang=en {
   msg "editor.references.delete_deleting_asset_s" {
     text="Delete {deleting} asset(s)"
   }
-  msg "editor.references.error_originals_in_backup" {
-    text="{error} (originals in {backup})"
-  }
   msg "editor.references.every_reference_resolves" {
     text="Every reference resolves"
   }
   msg "editor.references.every_reference_to_name_becomes" {
     text="Every reference to {name} becomes None. Files that are not open are rewritten on disk; their originals go to .aego/recovery."
+  }
+  msg "editor.references.follow" {
+    text="Inspect this asset’s references"
+  }
+  msg "editor.references.incoming" {
+    text="Used by"
   }
   msg "editor.references.label_n_file_s_updated" {
     text="{label}: {n} file(s) updated"
@@ -4957,20 +5344,41 @@ messages version=1 lang=en {
   msg "editor.references.label_refs_referrer_s" {
     text="{label}  ·  {refs} referrer(s)"
   }
-  msg "editor.references.n_file_s_reference_it" {
-    text="{n} file(s) reference it"
+  msg "editor.references.loading" {
+    text="Reading reference locations…"
+  }
+  msg "editor.references.lookup_cancelled" {
+    text="Search canceled. Refresh to load all locations."
+  }
+  msg "editor.references.no_dependencies" {
+    text="No static dependencies found"
   }
   msg "editor.references.no_matching_assets" {
     text="No matching assets"
   }
   msg "editor.references.nothing_references_this_asset" {
-    text="Nothing references this asset"
+    text="No static references found"
+  }
+  msg "editor.references.open_doc" {
+    text="(open)"
   }
   msg "editor.references.originals_in_backup" {
     text=", originals in {backup}"
   }
+  msg "editor.references.outgoing" {
+    text="Dependencies"
+  }
   msg "editor.references.path_deleted" {
     text="{path} (deleted)"
+  }
+  msg "editor.references.cycle" {
+    text="Cycle · back to {path}"
+  }
+  msg "editor.references.possible" {
+    text="Possible match in folder"
+  }
+  msg "editor.references.previous" {
+    text="Previous asset"
   }
   msg "editor.references.referenced_by" {
     text="Referenced by:"
@@ -4998,6 +5406,9 @@ messages version=1 lang=en {
   }
   msg "editor.references.scene_node_owner_field_missing" {
     text="{scene}  ·  {node} · {owner}.{field} → missing node"
+  }
+  msg "editor.references.script_edit" {
+    text="Review the lookup in {path} in Code before replacing references."
   }
   msg "editor.references.select" {
     text="Select"
@@ -5179,15 +5590,6 @@ messages version=1 lang=en {
   msg "editor.scenes.delete" {
     text="Delete…"
   }
-  msg "editor.scenes.delete_2" {
-    text="Delete"
-  }
-  msg "editor.scenes.delete_path" {
-    text="Delete {path}?"
-  }
-  msg "editor.scenes.delete_scene" {
-    text="Delete scene"
-  }
   msg "editor.scenes.duplicate" {
     text="Duplicate"
   }
@@ -5328,6 +5730,12 @@ messages version=1 lang=en {
   }
   msg "editor.search.fav_removed" {
     text="Removed {name} from Favorites"
+  }
+  msg "editor.search.guide" {
+    text="Guide"
+  }
+  msg "editor.search.guide_hint" {
+    text="F1 open guide · Esc close"
   }
   msg "editor.search.hint" {
     text="Enter open · Ctrl+D favorite · Esc close"
@@ -6041,6 +6449,9 @@ messages version=1 lang=en {
   msg "editor.shell.scale" {
     text="Scale"
   }
+  msg "editor.shell.scenario_stopped" {
+    text="Scenario stopped"
+  }
   msg "editor.shell.scene_changed_outside_the_editor" {
     text="Scene changed outside the editor"
   }
@@ -6058,6 +6469,9 @@ messages version=1 lang=en {
   }
   msg "editor.shell.set" {
     text="Set"
+  }
+  msg "editor.shell.setting_unavailable" {
+    text="Setting {id} is unavailable. Check which modules are enabled."
   }
   msg "editor.shell.show_all" {
     text="Show All"
@@ -6100,6 +6514,9 @@ messages version=1 lang=en {
   }
   msg "editor.shell.template_empty_2d_2_5d" {
     text="Template: empty, 2d, 2.5d or 3d"
+  }
+  msg "editor.shell.tests_changed" {
+    text="Scripts changed during the run. Run the tests again."
   }
   msg "editor.shell.the_last_native_build_failed" {
     text="The last native build failed; the editor and scripts use the previous native API. Click to see the build output"
@@ -6208,6 +6625,12 @@ messages version=1 lang=en {
   }
   msg "editor.taskcenter.title" {
     text="Tasks"
+  }
+  msg "editor.theme.contrast" {
+    text="High contrast"
+  }
+  msg "editor.theme.contrast.tip" {
+    text="Increase contrast for text, controls and code"
   }
   msg "editor.theme.dark" {
     text="Dark"
@@ -6545,6 +6968,15 @@ messages version=1 lang=en {
   msg "editor.watch.hud" {
     text="HUD"
   }
+  msg "editor.watch.invalid_limit" {
+    text="Enter a finite number after {op}"
+  }
+  msg "editor.watch.no_frame" {
+    text="No suspended script frame"
+  }
+  msg "editor.watch.not_playing" {
+    text="Not playing"
+  }
   msg "editor.watch.player_playercontroller_speed_player_playercontroller" {
     text="Player.PlayerController.Speed, Player.PlayerController.Velocity.y, time.Scale; add >= 3 to pause there"
   }
@@ -6814,6 +7246,48 @@ messages version=1 lang=en {
   }
   msg "launcher.updates_off" {
     text="Only when I check"
+  }
+  msg "launcher.upgrade.apply" {
+    text="Update this project…"
+  }
+  msg "launcher.upgrade.busy" {
+    text="Finish or cancel the current project review first."
+  }
+  msg "launcher.upgrade.checking" {
+    text="Checking project files…"
+  }
+  msg "launcher.upgrade.commit" {
+    text="Back up and update this project"
+  }
+  msg "launcher.upgrade.compatible" {
+    text="This project already uses the current settings format."
+  }
+  msg "launcher.upgrade.copy" {
+    text="Update and open a copy"
+  }
+  msg "launcher.upgrade.done" {
+    text="Project updated. The backup is kept until you remove it."
+  }
+  msg "launcher.upgrade.keep" {
+    text="Open without changing the format"
+  }
+  msg "launcher.upgrade.recheck" {
+    text="Check again"
+  }
+  msg "launcher.upgrade.restore" {
+    text="Restore original files to a new folder"
+  }
+  msg "launcher.upgrade.review" {
+    text="Review project format…"
+  }
+  msg "launcher.upgrade.size" {
+    text="{files} files · backup {backup} KiB · copy {copy} KiB"
+  }
+  msg "launcher.upgrade.stopping" {
+    text="Finishing the current operation…"
+  }
+  msg "launcher.upgrade.undo" {
+    text="Roll back the update"
   }
   msg "launcher.workspace" {
     text="Workspace"

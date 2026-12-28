@@ -62,6 +62,12 @@ func (l *lexer) advance(n int) {
 func (l *lexer) skipSpace() {
 	for l.off < len(l.src) {
 		c := l.src[l.off]
+		if c == '/' && l.off+1 < len(l.src) && l.src[l.off+1] == '/' {
+			for l.off < len(l.src) && l.src[l.off] != '\n' {
+				l.advance(1)
+			}
+			continue
+		}
 		if c == ' ' || c == '\t' || c == '\r' || c == '\n' {
 			l.advance(1)
 			continue

@@ -135,6 +135,9 @@ func (h *Host) arrange(width, height int, scrolling *screen) {
 			}
 		}
 		for i := range s.state {
+			if s.state[i].revealSelection {
+				s.revealChoice(i)
+			}
 			l := &s.template.Items[i].Element.Layout
 			if l.Flow == "scroll" || l.Overflow == "scroll" {
 				s.state[i].scroll = s.boxes[i].Scroll

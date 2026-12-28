@@ -35,22 +35,15 @@ if [ "${1:-}" = --fix-checkpoint-gap ]; then
     python3 -B tools/site_demo_prepare.py "$project" "$stage/project"
     engine=$(pwd -P)
     (cd "$stage" && GOWORK=off go work init "$engine" "$stage/project")
-    GOWORK="$stage/go.work" "$cli" "$verb" "$stage/project" "$@" --out "$stage/new"
+    GOWORK="$stage/go.work" "$cli" "$verb" "$stage/project" "$@" --out "$stage/new" --start-muted
 else
-    "$@" --out "$stage/new"
+    "$@" --out "$stage/new" --start-muted
 fi
 
-# Mute only the site's launcher; generate all representations from the final HTML, omit gzip name/time, and rename on the same filesystem.
-page="$stage/new/index.html"
-sed '/<html /{ /data-sound="off"/!s/<html lang="en"/<html lang="en" data-sound="off"/; }' "$page" > "$stage/index.html"
-grep -q '<html .*data-sound="off"' "$stage/index.html"
-gzip -n -9 -c "$stage/index.html" > "$stage/index.html.gz"
-if [ -f "$page.br" ]; then
-    brotli -q 11 -c "$stage/index.html" > "$stage/index.html.br"
-    mv "$stage/index.html.br" "$page.br"
-fi
-mv "$stage/index.html.gz" "$page.gz"
-mv "$stage/index.html" "$page"
+# Keep the launcher and its compressed variants covered by the export manifest.
+grep -q '<html .*data-sound="off"' "$stage/new/index.html"
+gzip -cd "$stage/new/index.html.gz" > "$stage/check.html"
+cmp "$stage/new/index.html" "$stage/check.html"
 # A marker detects mv nesting if the destination reappears during publication.
 marker=$(mktemp "$stage/new/.aego-demo-publish.XXXXXXXX")
 marker=${marker##*/}

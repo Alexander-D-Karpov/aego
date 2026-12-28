@@ -106,17 +106,7 @@ func (t *Tx) ApplyProfile() error {
 	if t.s.readOnly {
 		return bad("profile", "is read-only")
 	}
-	trial := float64(0)
-	for _, c := range t.list {
-		d := t.s.Desc(c.k)
-		if !d.Flags.Has(User) || t.s.owners[d.Owner].newer != nil {
-			return bad(d.ID, "is read-only")
-		}
-		if d.Flags.Has(Confirm) {
-			trial = DefaultConfirm
-		}
-	}
-	return t.apply(trial, true)
+	return t.apply(0, true)
 }
 func (t *Tx) apply(confirm float64, durable bool) error {
 	s := t.s
@@ -128,16 +118,25 @@ func (t *Tx) apply(confirm float64, durable bool) error {
 		return bad("profile", "is awaiting display confirmation")
 	}
 	t.done = true
-	t.expandPreset()
+	if err := t.expandPreset(); err != nil {
+		return err
+	}
 	keys := make([]Key, 0, len(t.list)+1)
 	for _, c := range t.list {
+		d := s.Desc(c.k)
+		if !d.Flags.Has(User) || s.owners[d.Owner].newer != nil {
+			return bad(d.ID, "is read-only")
+		}
+		if durable && d.Flags.Has(Confirm) {
+			confirm = DefaultConfirm
+		}
 		keys = append(keys, c.k)
 	}
 	if s.preset != 0 && t.find(s.preset) < 0 {
 		keys = append(keys, s.preset)
 	}
 	snap := s.snapshot(keys)
-	before := pending{deadline: s.now + confirm, snap: snap, dirty: s.dirty, restart: s.restart, durable: durable}
+	before := pending{deadline: s.now + confirm, snap: snap, dirty: s.dirty, durable: durable}
 	return s.publish(keys, func() {
 		for _, c := range t.list {
 			e := s.at(c.k)
@@ -158,15 +157,15 @@ func (t *Tx) apply(confirm float64, durable bool) error {
 	})
 }
 
-func (t *Tx) expandPreset() {
+func (t *Tx) expandPreset() error {
 	s := t.s
 	i := t.find(s.preset)
 	if s.preset == 0 || i < 0 || t.list[i].reset {
-		return
+		return nil
 	}
 	c, ok := s.choiceOf(s.at(s.preset), t.list[i].v)
 	if !ok || c.Name == PresetCustom {
-		return
+		return nil
 	}
 	for j := range s.list {
 		e := &s.list[j]
@@ -175,10 +174,13 @@ func (t *Tx) expandPreset() {
 		if !ok || t.find(k) >= 0 {
 			continue
 		}
-		if n, err := s.check(e, pv); err == nil {
-			t.list = append(t.list, change{k: k, v: n})
+		n, err := s.check(e, pv)
+		if err != nil {
+			return err
 		}
+		t.list = append(t.list, change{k: k, v: n})
 	}
+	return nil
 }
 
 func (s *Store) presetMatches(name string) bool {
@@ -212,6 +214,9 @@ func (s *Store) matchPreset(t *Tx) {
 		return
 	}
 	pe := s.at(s.preset)
+	if !pe.d.Flags.Has(User) || s.owners[pe.d.Owner].newer != nil {
+		return
+	}
 	pick := PresetCustom
 	for _, c := range pe.d.Choices {
 		if c.Name != PresetCustom && s.presetMatches(c.Name) {

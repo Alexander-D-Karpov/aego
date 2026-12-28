@@ -115,6 +115,7 @@ type Module struct {
 	spec            platform.AudioSpec
 	requested       platform.AudioSpec
 	manual          bool
+	offline         bool
 	paced           bool
 	minBlocks       int
 	frameDt         float64
@@ -178,7 +179,7 @@ func (m *Module) Register(r *module.Registry) error {
 	r.ProjectSection(mixerSection())
 	r.SaveSection(ID+".zones", zoneSection{})
 	r.SaveSection(ID+".score", musicSection{})
-	both := settings.User | settings.Project
+	both := settings.User | settings.Project | settings.Portable
 	r.Setting(settings.Desc{
 		ID: KeyEnabled, Kind: schema.KindBool, Default: schema.Bool(true), Title: "Sound",
 		Doc:      "Turns all sound off without closing the audio output.",
@@ -321,6 +322,7 @@ func (m *Module) Init(ctx *module.InitContext) error {
 	ctx.Engine.SetView(voiceover.PreviewID, m)
 	ctx.Engine.SetView(mixout.ID, m)
 	m.eng = ctx.Engine
+	m.offline = ctx.Engine.Config().OfflineAudio
 	lg := ctx.Log
 	if lg == nil {
 		lg = ctx.Engine.Log()
@@ -356,6 +358,9 @@ func (m *Module) Init(ctx *module.InitContext) error {
 }
 
 func (m *Module) open(want platform.AudioSpec) platform.AudioOutput {
+	if m.offline {
+		return headless.NewAudio(want, 0, m.eng.Platform().Now)
+	}
 	if a, ok := m.eng.Platform().(platform.Audioer); ok {
 		out, err := a.OpenAudio(want)
 		if err == nil {
@@ -377,7 +382,7 @@ func (m *Module) drive(out platform.AudioOutput, spec platform.AudioSpec) {
 	f, ok := out.(frameDriven)
 	m.paced = ok && f.FrameDriven()
 	_, clocked := out.(*headless.Audio)
-	m.manual = m.paced || (m.eng.Config().Headless && clocked)
+	m.manual = m.offline || m.paced || (m.eng.Config().Headless && clocked)
 	m.minBlocks = pumpConfig(out, spec).Target
 	m.frameDt = 0
 }
@@ -480,7 +485,7 @@ func (m *Module) update(dt float64) {
 	m.flushMix()
 	if m.worker != nil {
 		m.worker.Tick()
-	} else if m.manual {
+	} else if m.manual && !m.offline {
 		if m.paced {
 			m.pace(dt)
 		}

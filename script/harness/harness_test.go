@@ -2,11 +2,14 @@ package harness_test
 
 import (
 	"bytes"
-	scriptstdlib "go.akarpov.ru/aego/modules/scripting/stdlib"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
 
+	"go.akarpov.ru/aego/core/rng"
+	scriptstdlib "go.akarpov.ru/aego/modules/scripting/stdlib"
 	"go.akarpov.ru/aego/script/bind"
 	"go.akarpov.ru/aego/script/diag"
 	"go.akarpov.ru/aego/script/harness"
@@ -114,5 +117,67 @@ func TestTestFilesStayOutOfPlay(t *testing.T) {
 	g, _ := ws.Build()
 	if g.Modules["game/calc"].FuncIndex("TestAdd") >= 0 {
 		t.Fatal("a _test.aes function reached the committed generation")
+	}
+}
+
+func TestIsolatedCases(t *testing.T) {
+	ws, reg := project(t)
+	const file = "scripts/calc/calc_test.aes"
+	const src = `package calc
+import (
+ "aego/rand"
+ "aego/testing"
+)
+func TestA() {
+ testing.Equal(rand.Int(1, 99999999), 0)
+}
+func TestB() {
+ testing.Equal(rand.Int(1, 99999999), 0)
+}
+`
+	ws.SetOverlay(file, []byte(src))
+	g, ds := ws.BuildWith(workspace.BuildOptions{IncludeTests: true, TestOverlays: true})
+	if diag.HasErrors(ds) {
+		t.Fatal(ds)
+	}
+	ctx := &bind.Ctx{Random: rng.New(43)}
+	opt := harness.Options{File: file, Seed: 0, Variant: "wide"}
+	all, err := harness.Run(g, reg, ctx, opt)
+	if err != nil || all.Failed != 2 {
+		t.Fatalf("%+v %v", all, err)
+	}
+	if all.Results[0].Seed == all.Results[1].Seed {
+		t.Fatal("shared streams")
+	}
+	for i := 1; i >= 0; i-- {
+		want := all.Results[i]
+		if want.Line != 7+3*i || want.File != file {
+			t.Fatal(want)
+		}
+		num := rng.New(want.Seed).Uint64()%99999998 + 1
+		if want.Fault.Message != fmt.Sprintf("got %d, want 0", num) {
+			t.Fatal(want.Fault)
+		}
+		check := func(t *testing.T) {
+			single := opt
+			single.Case = want.Package + "." + want.Name
+			got, err := harness.Run(g, reg, ctx, single)
+			if err != nil || got.Failed != 1 || got.Results[0].Seed != want.Seed || got.Results[0].Fault.Message != want.Fault.Message {
+				t.Fatalf("isolated: %+v %v", got, err)
+			}
+		}
+		check(t)
+		t.Run(want.Name, func(t *testing.T) { t.Parallel(); check(t) })
+	}
+	if ctx.Random.Uint64() != rng.New(43).Uint64() {
+		t.Fatal("consumed caller RNG")
+	}
+	for _, bad := range []harness.Options{{Filter: "Absent"}, {File: "invalid_test.aes"}, {Case: "game/calc.Test"}} {
+		if _, err := harness.Run(g, reg, ctx, bad); !errors.Is(err, harness.ErrNoTests) {
+			t.Fatal(err)
+		}
+	}
+	if harness.CaseSeed(0, "game/calc", "TestA", "tall") == all.Results[0].Seed {
+		t.Fatal("variant ignored")
 	}
 }

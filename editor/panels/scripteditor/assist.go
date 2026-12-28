@@ -12,6 +12,7 @@ import (
 	"go.akarpov.ru/aego/script/langsvc"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/draw"
+	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const compRows = 10
@@ -136,9 +137,15 @@ func (p *Panel) requestCompletion(ui *core.Context) {
 		return
 	}
 	c := p.doc.Code
-	p.host.lang.Complete(gen, file, uint32(c.Cursor()), func(cm langsvc.Completion) {
-		if !p.requestCurrent(request) {
+	off, rev := c.Cursor(), c.Rev()
+	p.host.lang.Complete(gen, file, uint32(off), func(cm langsvc.Completion) {
+		if !p.requestCurrent(request) || c.Rev() != rev || c.Cursor() != off {
 			return
+		}
+		if len(cm.Items) == 0 && p.host.d.Settings != nil {
+			if arg, ok := langsvc.HostStringAt(p.host.lang.Latest(), file, uint32(off)); ok && p.completeSetting(arg) {
+				return
+			}
 		}
 		start := int(cm.Prefix.Start)
 		if start > p.doc.Code.Cursor() || len(cm.Items) == 0 {
@@ -164,7 +171,9 @@ func (p *Panel) refilter() {
 		return
 	}
 	prefix := string(c.Slice(p.comp.start, cur-p.comp.start, nil))
-	if strings.ContainsFunc(prefix, func(r rune) bool { return r != '_' && !unicode.IsLetter(r) && !unicode.IsDigit(r) }) {
+	if strings.ContainsFunc(prefix, func(r rune) bool {
+		return !(p.comp.setting && r == '.') && r != '_' && !unicode.IsLetter(r) && !unicode.IsDigit(r)
+	}) {
 		p.comp.open = false
 		return
 	}
@@ -206,7 +215,11 @@ func (p *Panel) accept(i int) {
 	c := p.doc.Code
 	ins, lo, hi := expandSnippet(it.Insert)
 	start := p.comp.start
-	c.Replace(start, c.Cursor()-start, ins)
+	end := c.Cursor()
+	if p.comp.setting {
+		end = p.settingEnd()
+	}
+	c.Replace(start, end-start, ins)
 	if lo == hi {
 		c.SetCursor(start+lo, false)
 	} else {
@@ -235,8 +248,15 @@ func box(ui *core.Context, at mathx.Vec2, lines []string, first mathx.Color) {
 	for _, l := range lines {
 		w = max(w, ui.TextSize(l).X)
 	}
-	r := mathx.Rect{X: at.X, Y: at.Y, W: w + 2*th.Padding, H: float32(len(lines))*lh + th.Padding}
 	sz := ui.Size()
+	if limit := max(1, min(640, sz.X-2*th.Padding)); w > limit {
+		lines = widgets.WrapLines(ui, strings.Join(lines, "\n"), limit)
+		w = limit
+	}
+	if n := max(1, int((sz.Y-th.Padding)/lh)); len(lines) > n {
+		lines = append(lines[:n-1:n-1], "…")
+	}
+	r := mathx.Rect{X: at.X, Y: at.Y, W: w + 2*th.Padding, H: float32(len(lines))*lh + th.Padding}
 	r.X = max(0, min(r.X, sz.X-r.W))
 	r.Y = max(0, min(r.Y, sz.Y-r.H))
 	l := ui.List()
@@ -275,6 +295,9 @@ func (p *Panel) hoverLines(th *core.Theme) ([]string, mathx.Color) {
 	}
 	if p.hover.ok {
 		lines = append(lines, p.hover.info.Signature)
+		if p.hover.live != "" {
+			lines = append(lines, p.hover.live)
+		}
 		if p.hover.builtin {
 			lines = append(lines, "engine builtin")
 		}
@@ -299,7 +322,8 @@ func (p *Panel) drawPopups(ui *core.Context) {
 		box(ui, mathx.Vec2{X: m.X + 12, Y: m.Y + 18}, lines, first)
 	}
 	if p.note != "" {
-		if ui.Time-p.noteAt > noteTime {
+		if ui.Time-p.noteAt > noteTime || p.noteSource != nil && *p.noteSource != p.hoverSource() {
+			p.noteSource = nil
 			p.note = ""
 		} else {
 			box(ui, p.caret, strings.Split(p.note, "\n"), th.Text)

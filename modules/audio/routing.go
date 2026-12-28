@@ -34,7 +34,7 @@ type MixSettings struct {
 }
 
 func mixerSection() module.SectionDesc[MixSettings] {
-	return module.SectionDesc[MixSettings]{ID: RoutingID, Title: "Mixer routing", Order: 202,
+	return module.SectionDesc[MixSettings]{SettingsGroup: "group/audio", ID: RoutingID, Title: "Mixer routing", Order: 202,
 		Decode: decodeMixer, Encode: encodeMixer, Validate: func(s *MixSettings) error {
 			if _, err := s.Buses(); err != nil {
 				return fmt.Errorf("%s: %w", CodeRouting, err)

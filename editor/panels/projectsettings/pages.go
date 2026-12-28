@@ -10,23 +10,18 @@ import (
 )
 
 type page struct {
-	id       string
-	title    string
-	order    int
-	section  string
-	owner    string
-	project  func(*core.Context, *project.Project) bool
-	draw     func(any) bool
-	drawUI   func(*core.Context, any) bool
-	settings func(*core.Context) bool
-}
-
-func (p *Panel) builtin() []page {
-	out := []page{{id: "project", title: i18n.Tr("editor.projectsettings.page_project", "Project"), order: 0, project: p.drawProject}}
-	if p.d.Settings != nil {
-		out = append(out, page{id: "registry", title: i18n.Tr("editor.projectsettings.page_registry", "Settings Registry"), order: 1000, settings: p.drawRegistry})
-	}
-	return out
+	id          string
+	icon, group string
+	groupLabel  i18n.Text
+	topic       *group
+	title       string
+	order       int
+	section     string
+	owner       string
+	project     func(*core.Context, *project.Project) bool
+	draw        func(any) bool
+	drawUI      func(*core.Context, any) bool
+	settings    func(*core.Context) bool
 }
 
 func intField(ui *core.Context, label string, v *int, lo float64) bool {
@@ -76,7 +71,12 @@ func (p *Panel) drawProject(ui *core.Context, pr *project.Project) bool {
 		}
 		changed = true
 	}
-	widgets.Separator(ui)
+	changed = textField(ui, i18n.Tr("editor.projectsettings.game_version", "Game version"), &pr.GameVersion) || changed
+	return changed
+}
+
+func drawWindow(ui *core.Context, pr *project.Project) bool {
+	changed := false
 	widgets.Label(ui, i18n.Tr("editor.projectsettings.window", "Window"))
 	changed = intField(ui, i18n.Tr("editor.projectsettings.width", "Width"), &pr.Window.Width, 64) || changed
 	changed = intField(ui, i18n.Tr("editor.projectsettings.height", "Height"), &pr.Window.Height, 64) || changed

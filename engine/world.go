@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"slices"
 	"sync/atomic"
 
 	"go.akarpov.ru/aego/core/clock"
@@ -14,16 +15,19 @@ type WorldID uint64
 var worldSeq atomic.Uint64
 
 type World struct {
-	id        WorldID
-	name      string
-	services  []serviceEntry
-	views     map[string]bool
-	replaying bool
-	Input     *input.State
-	Time      *clock.Time
-	Random    *rng.Source
-	Recorder  *recorder.Recorder
-	Break     func() bool
+	id         WorldID
+	name       string
+	services   []serviceEntry
+	views      map[string]bool
+	replaying  bool
+	external   externalFrame
+	executing  int
+	Input      *input.State
+	Time       *clock.Time
+	Random     *rng.Source
+	Recorder   *recorder.Recorder
+	Break      func() bool
+	AfterFixed func() // Read-only observer after FixedEnd and before the next tick.
 }
 
 func (c *Context) Input() *input.State {
@@ -49,6 +53,7 @@ func (w *World) set(id string, v any) {
 	for i := range w.services {
 		if w.services[i].id == id {
 			w.services[i].value = v
+			w.services[i].codec = nil
 			return
 		}
 	}
@@ -72,7 +77,7 @@ func (w *World) RemoveService(id string) {
 	delete(w.views, id)
 	for i := range w.services {
 		if w.services[i].id == id {
-			w.services = append(w.services[:i], w.services[i+1:]...)
+			w.services = slices.Delete(w.services, i, i+1)
 			return
 		}
 	}
@@ -92,6 +97,7 @@ func (w *World) Replaying() bool {
 
 func (w *World) SetReplaying(on bool) {
 	w.replaying = on
+	w.Recorder.SetReplaying(on)
 }
 
 func (w *World) ServiceAny(id string) (any, bool) {

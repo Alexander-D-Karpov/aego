@@ -89,6 +89,7 @@ func sceneCommands() []*Command {
 		{Name: "scene.new", Doc: "create an empty scene", Write: true, Args: []Arg{{Name: "file", Type: "string", Doc: "new scene file, scenes/<name>.aescene", Required: true, Pos: true}}, Run: (*Session).sceneNew},
 		{Name: "scene.run", Doc: "Run a scene and report its log, state hash and watched positions. Use --media for mixer state and --clip for a short silent recording.", Args: []Arg{{Name: "file", Type: "string", Doc: "scene file, the main scene by default", Pos: true},
 			{Name: "frames", Type: "integer", Doc: "frames to run, 120 by default"}, {Name: "seed", Type: "integer", Doc: "random seed, 1 by default"},
+			{Name: "scenario", Type: "string", Doc: "run tests/scenarios/<id>.scenario.json with frames as the deadline"},
 			{Name: "ui", Type: "string", Doc: "run tests/ui/<name>.ui.json through the game UI driver with frames as the deadline"},
 			{Name: "watch", Type: "string", Doc: "comma-separated node paths whose world positions the report samples: Player,MovingPlatform"},
 			{Name: "input", Type: "string", Doc: "actions to press, by frame: 30 press Jump; 10-60 hold Right; 90 release Right; 0-40 axis Move 1"},
@@ -458,6 +459,9 @@ func RunOutput(rep RunReport) *Output {
 	if rep.Clip != nil {
 		fmt.Fprintf(&b, "clip from frame %d (%d frames): %s\n", rep.Clip.First, rep.Clip.Frames, rep.Clip.Path)
 	}
+	if len(rep.Scenario) != 0 {
+		fmt.Fprintf(&b, "scenario: %s\n", rep.Scenario)
+	}
 	if len(rep.Media) != 0 {
 		fmt.Fprintf(&b, "media: %s\n", rep.Media)
 	}
@@ -490,6 +494,17 @@ func RunRequestOf(a Args, frames, seed int) (RunRequest, error) {
 	clip, err := a.Int("clip", 0)
 	if err != nil || a.Has("clip") && (clip < 1 || clip > 180 || clip > frames) {
 		return RunRequest{}, errors.New("clip requires 1..180 frames within the run")
+	}
+	if _, specified := a["scenario"]; specified {
+		if a.Str("scenario") == "" {
+			return RunRequest{}, errors.New("scenario requires an ID")
+		}
+		for _, key := range []string{"file", "seed", "shot", "scale", "media", "clip", "watch", "assert", "input", "ui", "camera"} {
+			if a.Has(key) {
+				return RunRequest{}, fmt.Errorf("scenario defines its own inputs, remove %s", key)
+			}
+		}
+		return RunRequest{Scenario: a.Str("scenario"), Frames: frames}, nil
 	}
 	req := RunRequest{Media: a.Bool("media"), ClipFrames: clip, UI: a.Str("ui"), Camera: a.Str("camera"), Frames: frames, Seed: uint64(seed), Watch: WatchList(a.Str("watch")), Input: a.Str("input")}
 	for _, s := range strings.FieldsFunc(a.Str("assert"), func(r rune) bool { return r == ';' || r == '\n' }) {

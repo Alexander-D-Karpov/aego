@@ -293,7 +293,7 @@ func TestExportFreezeRejectsArtifactBytesFromAnotherRevision(t *testing.T) {
 	e.Artifacts[0].Hash = hex.EncodeToString(sum[:8])
 	e.Artifacts[0].Size = int64(len(files["shader.aesh"]))
 	files["shader.aesh"] = append(files["shader.aesh"], 0)
-	_, ds := freezeArtifacts(s.idx, s.files)
+	_, ds := freezeArtifacts(s.idx, s.files, nil)
 	if !hasExportError(ds, CodeImport, "do not match the imported revision") {
 		t.Fatalf("snapshot accepted a cache race: %+v", ds)
 	}

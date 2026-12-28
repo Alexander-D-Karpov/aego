@@ -26,7 +26,7 @@ func (a *App) registerTime() error {
 	list := []command.Desc{{
 		ID: command.PlayStepFixed, Name: "Step Fixed Tick", Category: "Play", Order: 125,
 		Shortcut: command.DefaultShortcuts()[command.PlayStepFixed],
-		Enabled:  func() bool { return a.play.State() == play.Paused },
+		Enabled:  a.play.CanStep,
 		Run: func() error {
 			a.play.StepFixed()
 			return nil
@@ -34,7 +34,7 @@ func (a *App) registerTime() error {
 	}}
 	for i, s := range timeScales {
 		list = append(list, command.Desc{
-			ID: command.PlayScalePrefix + strconv.Itoa(i), Name: "Time Scale " + scaleLabel(s), Category: "Play", Order: 200 + i,
+			ID: command.PlayScalePrefix + strconv.Itoa(i), Name: "Time Scale " + scaleLabel(s), Category: "Play", Order: 200 + i, Enabled: a.play.CanControlTime,
 			Checked: func() bool { return a.play.TimeScale() == s },
 			Run: func() error {
 				a.play.SetTimeScale(s)
@@ -43,7 +43,7 @@ func (a *App) registerTime() error {
 		})
 	}
 	list = append(list, command.Desc{
-		ID: command.PlayScalePrefix + "custom", Name: "Time Scale…", Category: "Play", Order: 290,
+		ID: command.PlayScalePrefix + "custom", Name: "Time Scale…", Category: "Play", Order: 290, Enabled: a.play.CanControlTime,
 		Run: func() error {
 			a.askTimeScale()
 			return nil
@@ -99,6 +99,11 @@ func (a *App) scalePopup(id core.ID) {
 	if !ui.BeginPopup(id, 120) {
 		return
 	}
+	if !a.play.CanControlTime() {
+		ui.ClosePopup(id)
+		ui.EndPopup()
+		return
+	}
 	cur := a.play.TimeScale()
 	for _, s := range timeScales {
 		if widgets.MenuItem(ui, scaleLabel(s), "", true, cur == s) {
@@ -114,6 +119,9 @@ func (a *App) scalePopup(id core.ID) {
 
 func (a *App) playStatus() (string, mathx.Color) {
 	th := &a.ui.Theme
+	if a.play.ScriptStopped() {
+		return i18n.Tr("editor.debug.stopped", "Script stopped") + a.opt.Code.StopTime(), th.Warn
+	}
 	st := a.play.Stats()
 	tail := " · Tick " + strconv.FormatUint(st.Tick, 10) + " · Frame " + strconv.FormatUint(st.Updates, 10) + " · " + scaleLabel(a.play.TimeScale())
 	switch a.play.State() {

@@ -115,6 +115,10 @@ func hashHandle(h *rewind.Hasher, n NodeHandle) {
 }
 
 func (s *Scene) Hash(h *rewind.Hasher) {
+	s.hash(h, true)
+}
+
+func (s *Scene) hash(h *rewind.Hasher, withPose bool) {
 	h.String("scene")
 	s.nodes.HashTo(h)
 	h.Int(int(s.defaultSpace))
@@ -132,14 +136,16 @@ func (s *Scene) Hash(h *rewind.Hasher) {
 		hashHandle(h, n.parent)
 		hashHandle(h, n.firstChild)
 		hashHandle(h, n.nextSib)
-		l := &n.local
-		h.F32(l.Position.X)
-		h.F32(l.Position.Y)
-		h.F32(l.Rotation)
-		h.F32(l.Scale.X)
-		h.F32(l.Scale.Y)
-		h.U64(n.layers)
-		h.U32(uint32(n.flags & (flagAlive | flagEnabled | flagPendingDestroy)))
+		if withPose {
+			l := &n.local
+			h.F32(l.Position.X)
+			h.F32(l.Position.Y)
+			h.F32(l.Rotation)
+			h.F32(l.Scale.X)
+			h.F32(l.Scale.Y)
+			h.U64(n.layers)
+			h.U32(uint32(n.flags & (flagAlive | flagEnabled | flagPendingDestroy)))
+		}
 		h.Int(int(n.space))
 		h.Int(int(n.childCount))
 		if n.slot >= 0 {

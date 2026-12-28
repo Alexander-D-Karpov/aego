@@ -11,6 +11,7 @@ import (
 
 	"go.akarpov.ru/aego/app/bootstrap"
 	"go.akarpov.ru/aego/app/brand"
+	"go.akarpov.ru/aego/app/projects/upgrade"
 	"go.akarpov.ru/aego/app/run"
 	"go.akarpov.ru/aego/app/supervise"
 	"go.akarpov.ru/aego/app/updates"
@@ -186,7 +187,8 @@ func Start(e Entry) error {
 		e.Arg = ""
 	}
 	dir, file := resolveArg(e.Arg)
-	if cfg.ExampleLink != "" || e.Launcher != "" || (dir == "" && !hasProject(".")) {
+	viaLauncher := cfg.ExampleLink != "" || e.Launcher != "" || (dir == "" && !hasProject("."))
+	if viaLauncher {
 		cfg.LauncherTab = e.Launcher
 		root, entry, remote, err := launchWithEntry(cfg)
 		if err != nil || root == "" {
@@ -208,6 +210,25 @@ func Start(e Entry) error {
 	copy, managed, err := (launcherRemote{}).existingProject(root)
 	if err != nil {
 		return err
+	}
+	if !managed && !viaLauncher && !cfg.Headless && !cfg.Hidden && !cfg.Supervised && cfg.Frames == 0 && len(e.Mods) == 0 {
+		needed, reviewErr := upgrade.NeedsReview(root)
+		if needed || reviewErr != nil {
+			cfg.reviewRoot = root
+			chosen, entry, remote, err := launchWithEntry(cfg)
+			if err != nil || chosen == "" {
+				return err
+			}
+			cfg.reviewRoot = ""
+			if chosen != root {
+				root, file, cfg.OpenPath = chosen, "", entry
+				copy, managed, err = (launcherRemote{}).existingProject(root)
+				if err != nil {
+					return err
+				}
+				cfg.RemoteProject = remote
+			}
+		}
 	}
 	if managed {
 		cfg.RemoteProject = true

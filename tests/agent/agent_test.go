@@ -244,7 +244,23 @@ func TestDeleteMissingFix(t *testing.T) {
 	if _, err := e.run("asset.delete", agent.Args{"asset": stats}); err == nil || !strings.Contains(err.Error(), "enemy.aeprefab") {
 		t.Fatalf("delete of a used asset: %v", err)
 	}
-	e.must("asset.delete", agent.Args{"asset": stats, "force": "true"})
+	preview := e.must("asset.delete", agent.Args{"asset": stats, "force": "true", "dry-run": "true"})
+	if !preview.DryRun || preview.Revision == "" || string(e.read(stats)) != string(data) {
+		t.Fatal("delete preview", preview)
+	}
+	e.write(stats, append([]byte(string(data)), '\n'))
+	if _, err := e.run("asset.delete", agent.Args{"asset": stats, "force": "true", "revision": preview.Revision}); err == nil || !strings.Contains(err.Error(), "changed after preview") {
+		t.Fatal("stale deletion", err)
+	}
+	e.write(stats, data)
+	deleted := e.must("asset.delete", agent.Args{"asset": stats, "force": "true", "revision": preview.Revision})
+	if len(deleted.Notes) < 2 {
+		t.Fatal("missing backup", deleted)
+	}
+	dir := strings.TrimPrefix(deleted.Notes[1], "originals in ")
+	if string(e.read(filepath.Join(dir, stats))) != string(data) || len(e.read(filepath.Join(dir, stats+".meta"))) == 0 {
+		t.Fatal("missing recovery sources")
+	}
 	miss := e.must("refs.missing", agent.Args{}).Value.(map[string]any)["assets"].([]agent.MissingView)
 	if len(miss) != 1 || miss[0].Was != stats {
 		t.Fatalf("missing %+v", miss)

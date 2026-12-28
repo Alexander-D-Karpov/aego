@@ -77,18 +77,8 @@ func (o *Ops) CreateSources(ctx *context.Editor, edits []pipeline.SourceEdit) ([
 
 func (f FileOp) checkCreatedSources(ctx *context.Editor, back bool) error {
 	for _, edit := range f.createdSources {
-		if ctx.Docs != nil {
-			if script := ctx.Docs.Script(edit.Path); script != nil && (script.Dirty() || script.Conflict) {
-				return fmt.Errorf("cannot change created files while %s has unsaved edits or a conflict", edit.Path)
-			}
-			for _, doc := range ctx.Docs.AssetDocuments() {
-				if doc.Path == edit.Path || doc.Path+pipeline.MetaSuffix == edit.Path {
-					pending := doc.Binding.PendingRecovery != nil && doc.Binding.PendingRecovery()
-					if doc.Dirty() || pending || (doc.Source != nil && doc.Source.Conflict) || (doc.Metadata != nil && doc.Metadata.Conflict) {
-						return fmt.Errorf("cannot change created files while %s has unsaved edits, pending recovery or a conflict", doc.Path)
-					}
-				}
-			}
+		if err := checkSourceDocument(ctx, edit.Path); err != nil {
+			return err
 		}
 		want := edit.Before
 		if back {
@@ -134,6 +124,23 @@ func (f FileOp) applyCreatedSources(ctx *context.Editor, back bool) error {
 				}
 			} else if script := ctx.Docs.Script(rel); script != nil {
 				ctx.Docs.KeepScript(script)
+			}
+		}
+	}
+	return nil
+}
+
+func checkSourceDocument(ctx *context.Editor, name string) error {
+	if ctx.Docs != nil {
+		if script := ctx.Docs.Script(name); script != nil && (script.Dirty() || script.Conflict) {
+			return fmt.Errorf("cannot change %s with unsaved edits or a conflict", name)
+		}
+		for _, doc := range ctx.Docs.AssetDocuments() {
+			if doc.Path == name || doc.Path+pipeline.MetaSuffix == name {
+				pending := doc.Binding.PendingRecovery != nil && doc.Binding.PendingRecovery()
+				if doc.Dirty() || pending || (doc.Source != nil && doc.Source.Conflict) || (doc.Metadata != nil && doc.Metadata.Conflict) {
+					return fmt.Errorf("cannot change %s with unsaved edits, pending recovery or a conflict", doc.Path)
+				}
 			}
 		}
 	}

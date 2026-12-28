@@ -13,6 +13,11 @@ import (
 )
 
 type Editor struct {
+	// Project defaults may explicitly override a setting with its original value.
+	HasOverride   func(settings.Key) bool
+	ResetOverride func(settings.Key)
+	ResetHint     func(settings.Key) string
+
 	Language string
 	key      settings.Key
 	index    int
@@ -58,19 +63,38 @@ func PairedVolume(st *settings.Store, k settings.Key) settings.Key {
 	return 0
 }
 
+func (e *Editor) resetText(st *settings.Store, k settings.Key, d *settings.Desc) string {
+	if e.ResetHint != nil {
+		return e.ResetHint(k)
+	}
+	return i18n.T("settings.reset_to", "Reset to {value}").In(e.Language, i18n.Str("value", st.FormatValue(k, d.Default)))
+}
+
+func (e *Editor) changed(k settings.Key, v, def schema.Value) bool {
+	if e.HasOverride != nil {
+		return e.HasOverride(k)
+	}
+	return !settings.Equal(v, def)
+}
+
 func (e *Editor) Pair(ui *core.Context, st *settings.Store, k settings.Key, v *schema.Value, m settings.Key, mv *schema.Value) (bool, bool) {
 	d, md := st.Desc(k), st.Desc(m)
 	label := d.TextIn(e.Language)
-	if e.Language == i18n.English || e.Language == "" && i18n.Default().Language() == i18n.English {
+	if e.HasOverride == nil && (e.Language == i18n.English || e.Language == "" && i18n.Default().Language() == i18n.English) {
 		label = strings.TrimSuffix(label, " Volume")
 	}
 	lr, r := widgets.FieldRects(ui, label)
 	id := ui.ID(d.ID)
-	if r.W > 160 {
+	if r.W > 160 || (e.HasOverride != nil && r.W > 64) {
 		r.W -= resetW
-		if !settings.Equal(*v, d.Default) || !settings.Equal(*mv, md.Default) {
+		if e.changed(k, *v, d.Default) || e.changed(m, *mv, md.Default) {
 			rr := mathx.Rect{X: r.X + r.W + 2, Y: r.Y, W: resetW - 2, H: r.H}
-			if widgets.IconButton(ui, core.IDSeq(id, 9000), rr, "ui.reset", i18n.T("settings.reset_to", "Reset to {value}").In(e.Language, i18n.Str("value", st.FormatValue(k, d.Default)))) {
+			if widgets.IconButton(ui, core.IDSeq(id, 9000), rr, "ui.reset", e.resetText(st, k, d)) {
+				if e.ResetOverride != nil {
+					e.ResetOverride(k)
+					e.ResetOverride(m)
+					return false, false
+				}
 				*v, *mv = d.Default, md.Default
 				return true, true
 			}
@@ -79,7 +103,7 @@ func (e *Editor) Pair(ui *core.Context, st *settings.Store, k settings.Key, v *s
 	sw := min(float32(84), r.W*0.35)
 	slider := mathx.Rect{X: r.X, Y: r.Y, W: max(0, r.W-sw-6), H: r.H}
 	mute := mathx.Rect{X: slider.X + slider.W + 6, Y: r.Y, W: sw, H: r.H}
-	if !settings.Equal(*v, d.Default) || !settings.Equal(*mv, md.Default) {
+	if e.changed(k, *v, d.Default) || e.changed(m, *mv, md.Default) {
 		ui.Rect(mathx.Rect{X: lr.X - 4, Y: lr.Y + 4, W: 2, H: lr.H - 8}, ui.Theme.Accent)
 	}
 	on := mv.I != 0
@@ -120,19 +144,23 @@ func (e *Editor) Field(ui *core.Context, st *settings.Store, k settings.Key, v *
 	}
 	lr, r := widgets.FieldRects(ui, d.TextIn(e.Language))
 	id := ui.ID(d.ID)
-	if r.W > 120 {
+	if r.W > 120 || (e.HasOverride != nil && r.W > 64) {
 		r.W -= resetW
 		rr := mathx.Rect{X: r.X + r.W + 2, Y: r.Y, W: resetW - 2, H: r.H}
-		if !settings.Equal(*v, d.Default) && st.Enabled(k) {
+		if e.changed(k, *v, d.Default) && (e.HasOverride != nil || st.Enabled(k)) {
 			ui.Rect(mathx.Rect{X: lr.X - 4, Y: lr.Y + 4, W: 2, H: lr.H - 8}, ui.Theme.Accent)
 			rid := core.IDSeq(id, 9000)
-			if widgets.IconButton(ui, rid, rr, "ui.reset", i18n.T("settings.reset_to", "Reset to {value}").In(e.Language, i18n.Str("value", st.FormatValue(k, d.Default)))) {
+			if widgets.IconButton(ui, rid, rr, "ui.reset", e.resetText(st, k, d)) {
+				if e.ResetOverride != nil {
+					e.ResetOverride(k)
+					return false
+				}
 				*v = d.Default
 				return true
 			}
 		}
 	}
-	if !st.Enabled(k) {
+	if e.HasOverride == nil && !st.Enabled(k) {
 		ui.TextIn(r, st.FormatValue(k, *v), ui.Theme.TextDisabled, core.AlignLeft)
 		return false
 	}

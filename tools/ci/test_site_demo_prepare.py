@@ -65,8 +65,10 @@ class SiteDemoPublicationTests(unittest.TestCase):
         exporter.write_text('''#!/bin/sh
 set -eu
 [ "$1" = --out ]
+[ "$3" = --start-muted ]
 mkdir "$2"
-printf '%s\n' '<html lang="en"><body>new demo</body></html>' > "$2/index.html"
+printf '%s\n' '<html lang="en" data-sound="off"><body>new demo</body></html>' > "$2/index.html"
+gzip -n -c "$2/index.html" > "$2/index.html.gz"
 ''')
         exporter.chmod(0o755)
         self.exporter = exporter

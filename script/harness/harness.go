@@ -1,32 +1,43 @@
 package harness
 
 import (
+	"crypto/sha256"
+	"encoding/binary"
+	"errors"
 	"fmt"
 	"io"
 	"sort"
 	"strings"
 	"time"
-	"unicode"
-	"unicode/utf8"
 
+	"go.akarpov.ru/aego/core/rng"
 	"go.akarpov.ru/aego/script/bind"
 	"go.akarpov.ru/aego/script/vm"
 	"go.akarpov.ru/aego/script/workspace"
 )
 
 type Options struct {
-	VM     vm.Options
-	Filter string
+	VM      vm.Options
+	Filter  string
+	File    string
+	Case    string
+	Seed    uint64
+	Variant string
 }
 
 type Result struct {
 	Package string
 	Name    string
+	File    string
+	Line    int
+	Seed    uint64 `json:",string"`
 	Fault   *vm.Fault
 	Elapsed time.Duration
 }
 
 type Report struct {
+	Seed    uint64 `json:",string"`
+	Variant string
 	Results []Result
 	Passed  int
 	Failed  int
@@ -34,59 +45,88 @@ type Report struct {
 }
 
 func IsTestFunc(f *vm.Func) bool {
-	if f.Script >= 0 || f.Params != 0 || f.Results != 0 || !workspace.IsTest(f.File) {
+	if f.Script >= 0 || f.Coroutine || f.Params != 0 || f.Results != 0 || !workspace.IsTest(f.File) {
 		return false
 	}
-	rest, ok := strings.CutPrefix(f.Name, "Test")
-	if !ok {
-		return false
+	return workspace.IsTestName(f.Name)
+}
+
+var ErrNoTests = errors.New("no tests matched the selection")
+
+// A case's random stream depends only on its stable identity and run inputs.
+func CaseSeed(seed uint64, pkg, name, variant string) uint64 {
+	b := binary.LittleEndian.AppendUint64([]byte("aego.test/v1"), seed)
+	for _, part := range []string{pkg, name, variant} {
+		b = binary.LittleEndian.AppendUint64(b, uint64(len(part)))
+		b = append(b, part...)
 	}
-	if rest == "" {
-		return true
+	digest := sha256.Sum256(b)
+	return max(1, binary.LittleEndian.Uint64(digest[:]))
+}
+
+func load(g *workspace.Generation, reg *bind.Registry, pkgs []string, opt vm.Options) (*vm.Machine, []*vm.Module, error) {
+	m := vm.New(opt)
+	mods := make([]*vm.Module, 0, len(pkgs))
+	for _, p := range pkgs {
+		lm, err := m.Load(g.Modules[p], reg.Resolve)
+		if err != nil {
+			return nil, nil, err
+		}
+		mods = append(mods, lm)
 	}
-	r, _ := utf8.DecodeRuneInString(rest)
-	return !unicode.IsLower(r)
+	if err := vm.Link(mods); err != nil {
+		return nil, nil, err
+	}
+	return m, mods, nil
 }
 
 func Run(g *workspace.Generation, reg *bind.Registry, ctx *bind.Ctx, opt Options) (*Report, error) {
 	if opt.VM.Budget == 0 {
 		opt.VM.Budget = 10_000_000
 	}
-	m := vm.New(opt.VM)
-	m.Env = ctx
+	start := time.Now()
 	pkgs := make([]string, 0, len(g.Modules))
 	for p := range g.Modules {
 		pkgs = append(pkgs, p)
 	}
 	sort.Strings(pkgs)
-	mods := make([]*vm.Module, 0, len(pkgs))
-	for _, p := range pkgs {
-		lm, err := m.Load(g.Modules[p], reg.Resolve)
-		if err != nil {
-			return nil, err
-		}
-		mods = append(mods, lm)
-	}
-	if err := vm.Link(mods); err != nil {
+	m, modules, err := load(g, reg, pkgs, opt.VM)
+	if err != nil {
 		return nil, err
 	}
-	rep := &Report{}
-	start := time.Now()
-	for _, lm := range mods {
-		for _, f := range lm.Funcs {
-			if !IsTestFunc(f) || (opt.Filter != "" && !strings.Contains(f.Name, opt.Filter)) {
+	rep := &Report{Seed: opt.Seed, Variant: opt.Variant}
+	for i, lm := range modules {
+		for j, f := range lm.Funcs {
+			if !IsTestFunc(f) || !strings.Contains(f.Name, opt.Filter) || opt.File != "" && f.File != opt.File || opt.Case != "" && lm.Package+"."+f.Name != opt.Case {
 				continue
 			}
 			t0 := time.Now()
-			_, fl := m.Call(f, nil, nil)
-			rep.Results = append(rep.Results, Result{Package: lm.Package, Name: f.Name, Fault: fl, Elapsed: time.Since(t0)})
+			fn := f
+			if len(rep.Results) > 0 {
+				var fresh []*vm.Module
+				m, fresh, err = load(g, reg, pkgs, opt.VM)
+				if err != nil {
+					return nil, err
+				}
+				fn = fresh[i].Funcs[j]
+			}
+			seed := CaseSeed(opt.Seed, lm.Package, f.Name, opt.Variant)
+			env := &bind.Ctx{Random: rng.New(seed)}
+			if ctx != nil {
+				env.Log, env.Frame, env.Dt, env.Fixed, env.Elapsed = ctx.Log, ctx.Frame, ctx.Dt, ctx.Fixed, ctx.Elapsed
+			}
+			m.Env = env
+			_, fl := m.Call(fn, nil, nil)
+			rep.Results = append(rep.Results, Result{Package: lm.Package, Name: f.Name, File: f.File, Line: lm.Source().Functions[j].Line(0), Seed: seed, Fault: fl, Elapsed: time.Since(t0)})
 			if fl == nil {
 				rep.Passed++
 			} else {
 				rep.Failed++
 			}
-			m.Collect(nil)
 		}
+	}
+	if len(rep.Results) == 0 {
+		return nil, ErrNoTests
 	}
 	rep.Elapsed = time.Since(start)
 	return rep, nil

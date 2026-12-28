@@ -801,6 +801,14 @@ func (c *Context) PopupOpen(id ID) bool {
 	return c.popupIndex(id) >= 0
 }
 
+// TopPopupRect returns the screen bounds of the last popup after layout and edge adjustment.
+func (c *Context) TopPopupRect() (mathx.Rect, bool) {
+	if n := len(c.popups); n > 0 && !c.popups[n-1].probe {
+		return c.popups[n-1].rect, true
+	}
+	return mathx.Rect{}, false
+}
+
 func (c *Context) AnyPopup() bool {
 	return len(c.popups) > 0
 }

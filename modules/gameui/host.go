@@ -560,7 +560,12 @@ func (h *Host) FixedInput(track inputactions.CommandTrack) {
 			h.notify(cmd.at, cmd.player, Dropped)
 		}
 		if track != nil && track.Recording() {
-			track.RecordCommand(s.recordCommand(cmd))
+			c := s.recordCommand(cmd)
+			if buttons, ok := track.(inputactions.ButtonRecorder); ok && s.template.Items[cmd.at.index].Element.Kind == "button" && c.Payload == "" {
+				buttons.RecordButton(c)
+			} else {
+				track.RecordCommand(c)
+			}
 		}
 		if h.trace != nil {
 			h.record(Receipt{Kind: cmd.event.Kind, Sender: cmd.at.key, Receiver: cmd.at.key, Player: cmd.player, Command: true, Sequence: cmd.event.Sequence})

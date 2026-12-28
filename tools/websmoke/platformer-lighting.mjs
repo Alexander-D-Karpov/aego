@@ -105,13 +105,13 @@ const server = http.createServer((req, res) => {
         if (range) {
             const start = Number(range[1]), end = Number(range[2]);
             if (start > end || end >= size) { res.writeHead(416); res.end(); return; }
-            archiveRequests.push({ start, end });
+            archiveRequests.push({ path: relative, start, end });
             res.writeHead(206, { "Content-Type": "application/octet-stream", "Content-Length": end - start + 1,
                 "Content-Range": `bytes ${start}-${end}/${size}`, "Accept-Ranges": "bytes" });
             fs.createReadStream(file, { start, end }).pipe(res);
             return;
         }
-        archiveRequests.push({ start: 0, end: size - 1 });
+        archiveRequests.push({ path: relative, start: 0, end: size - 1 });
     }
     res.writeHead(200, { "Content-Type": mime[path.extname(file)] ?? "application/octet-stream" });
     fs.createReadStream(file).pipe(res);
@@ -146,7 +146,7 @@ try {
                 executablePath: isFirefox ? process.env.FIREFOX : process.env.CHROMIUM ?? "/usr/bin/chromium",
                 headless: !isFirefox || !process.env.DISPLAY,
                 args: isFirefox ? [] : ["--no-sandbox", "--mute-audio", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
-                firefoxUserPrefs: isFirefox ? { "webgl.force-enabled": true, "webgl.disabled": false } : undefined,
+                firefoxUserPrefs: isFirefox ? { "webgl.force-enabled": true, "webgl.disabled": false, "media.volume_scale": "0.0" } : undefined,
             });
             result.version = browser.version();
             if (scenario === "bloom") {
@@ -168,9 +168,28 @@ try {
                     if (result.served["/game.wasm"] !== report.wasmSHA256 || result.served["/data/manifest.aetext"] !== report.manifestSHA256) {
                         throw new Error("browser response bytes differ from the selected release");
                     }
+                    if (listing.generation) {
+                        const packages = listing.files.filter(f => f.range);
+                        const byPath = new Map(packages.map(f => ["data/" + f.path, { size: f.size, requests: 0, bytes: 0 }]));
+                        for (const {path, start, end} of archiveRequests) {
+                            const pkg = byPath.get(path);
+                            if (!pkg || start < 0 || start > end || end >= pkg.size) throw new Error("range outside selected packages");
+                            pkg.requests++;
+                            pkg.bytes += end - start + 1;
+                        }
+                        result.generation = listing.generation;
+                        result.archives = Object.fromEntries(byPath);
+                        if (!archiveRequests.length) throw new Error("no game package requested");
+                        if (scenario === "finish" && packages.length > 1) {
+                            const deferred = packages.filter(f => !f.startup?.length);
+                            if (!deferred.length || deferred.some(f => byPath.get("data/" + f.path).requests)) {
+                                throw new Error("first level fetched a deferred package");
+                            }
+                        }
+                    }
                     if (scenario === "topdown" && listing.files.some(f => f.range)) {
-                        const { size } = listing.files.find(f => f.range);
-                        const unique = new Map(archiveRequests.map(r => [r.start + "-" + r.end, r.end - r.start + 1]));
+                        const size = listing.files.filter(f => f.range).reduce((n, f) => n + f.size, 0);
+                        const unique = new Map(archiveRequests.map(r => [r.path + ":" + r.start + "-" + r.end, r.end - r.start + 1]));
                         const requested = Array.from(unique.values()).reduce((a, b) => a + b, 0);
                         result.archive = { ranges: unique.size, requested, size };
                         if (unique.size < 3 || requested >= size) throw new Error("all region payloads loaded during topdown smoke");

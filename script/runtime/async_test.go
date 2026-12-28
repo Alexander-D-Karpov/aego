@@ -24,6 +24,11 @@ import (
 
 func compileGame(tb testing.TB, src string) (*scene.Types, *bind.Registry, *bytecode.Module) {
 	tb.Helper()
+	return compileWithSymbols(tb, src, false)
+}
+
+func compileWithSymbols(tb testing.TB, src string, debug bool, setup ...func(*bind.Registry)) (*scene.Types, *bind.Registry, *bytecode.Module) {
+	tb.Helper()
 	types := scene.NewTypes(schema.NewRegistry())
 	if err := scriptcomp.Register(types); err != nil {
 		tb.Fatal(err)
@@ -34,6 +39,9 @@ func compileGame(tb testing.TB, src string) (*scene.Types, *bind.Registry, *byte
 	reg := bind.New()
 	scriptstdlib.Install(reg, stdlib.Options{Seed: 1})
 	BindComponents(reg, types.Schema())
+	for _, add := range setup {
+		add(reg)
+	}
 	if err := reg.Freeze(); err != nil {
 		tb.Fatal(err)
 	}
@@ -41,7 +49,7 @@ func compileGame(tb testing.TB, src string) (*scene.Types, *bind.Registry, *byte
 	f, ds := parser.ParseSource(sm, "game/main.aes", []byte(src))
 	a := checker.Check(sm, map[string][]*ast.File{"game": {f}}, reg.Surface(), checker.Options{Module: "game"})
 	ds = append(ds, a.Diagnostics...)
-	mod, cds := compiler.Compile(a, "game", compiler.Options{Sources: sm})
+	mod, cds := compiler.Compile(a, "game", compiler.Options{Sources: sm, Debug: debug})
 	ds = append(ds, cds...)
 	if mod == nil || diag.HasErrors(ds) {
 		for _, d := range ds {
@@ -60,14 +68,20 @@ type rig struct {
 
 func newRig(tb testing.TB, src string, nodes int) *rig {
 	tb.Helper()
-	types, reg, mod := compileGame(tb, src)
+	g, _ := newRigProgram(tb, src, nodes, false)
+	return g
+}
+
+func newRigProgram(tb testing.TB, src string, nodes int, debug bool, setup ...func(*bind.Registry)) (*rig, *bytecode.Module) {
+	tb.Helper()
+	types, reg, mod := compileWithSymbols(tb, src, debug, setup...)
 	rt := New(Options{Bindings: reg, Schema: types.Schema(), VM: vm.Options{Budget: 100_000}})
 	if err := rt.Link([]*bytecode.Module{mod}); err != nil {
 		tb.Fatal(err)
 	}
 	w := engine.NewWorld("test")
 	w.Input = &input.State{}
-	return &rig{rt: rt, s: scene.New(types, nil, scene.Options{InitialNodes: nodes + 1}), ctx: engine.Context{World: w, Dt: 1.0 / 60}}
+	return &rig{rt: rt, s: scene.New(types, nil, scene.Options{InitialNodes: nodes + 1}), ctx: engine.Context{World: w, Dt: 1.0 / 60}}, mod
 }
 
 func (g *rig) run(tb testing.TB) {

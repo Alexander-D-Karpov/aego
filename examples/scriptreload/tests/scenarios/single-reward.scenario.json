@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "single-reward",
+  "project": "scriptreload",
+  "scene": "scenes/reward.aescene",
+  "seed": "73",
+  "modules": ["script", "input"],
+  "fixedHz": 60,
+  "maxFrames": 90,
+  "steps": [
+    {"tick": 11, "phase": "after", "assert": {"script": "Player.Reward.Coins", "equals": "7"}},
+    {"tick": 12, "phase": "before", "action": "horizontal", "player": 1, "down": true},
+    {"tick": 12, "phase": "after", "assert": {"script": "Player.Reward.Coins", "equals": "12"}},
+    {"tick": 12, "phase": "after", "mark": "granted"},
+    {"tick": 13, "phase": "before", "action": "horizontal", "player": 1, "down": false},
+    {"frame": 15, "phase": "before", "pause": true},
+    {"frame": 18, "phase": "before", "pause": false},
+    {"tick": 15, "phase": "before", "action": "horizontal", "player": 1, "down": true},
+    {"tick": 16, "phase": "before", "action": "horizontal", "player": 1, "down": false},
+    {"tick": 60, "phase": "after", "assert": {"model": "Player.transform.position.x == 2"}},
+    {"tick": 60, "phase": "after", "assert": {"script": "Player.Reward.Coins", "equals": "12"}},
+    {"tick": 60, "phase": "after", "assert": {"signal": "Granted", "count": 1}}
+  ]
+}

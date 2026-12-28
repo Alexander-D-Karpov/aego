@@ -7,6 +7,7 @@ import (
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/contracts/camera2d"
 	"go.akarpov.ru/aego/contracts/localization"
+	"go.akarpov.ru/aego/contracts/persistence"
 	"go.akarpov.ru/aego/contracts/scriptwait"
 	"go.akarpov.ru/aego/contracts/signals"
 	"go.akarpov.ru/aego/core/clock"
@@ -117,27 +118,29 @@ type coolEntry struct {
 }
 
 type playReq struct {
-	cinematic bool
-	offset    media.Tick
-	resolved  bool
-	personal  int
-	clip      ids.AssetID
-	event     ids.AssetID
-	owner     scene.NodeHandle
-	sp        Spatial
-	at        mathx.Vec2
-	volume    float32
-	pitch     float32
-	pan       float32
-	fade      float32
-	bus       int
-	prio      int32
-	source    bool
-	spatial   bool
-	follow    bool
-	loop      bool
-	game      bool
-	music     bool
+	cinematic   bool
+	resumeLoop  bool
+	loopSeconds float64
+	offset      media.Tick
+	resolved    bool
+	personal    int
+	clip        ids.AssetID
+	event       ids.AssetID
+	owner       scene.NodeHandle
+	sp          Spatial
+	at          mathx.Vec2
+	volume      float32
+	pitch       float32
+	pan         float32
+	fade        float32
+	bus         int
+	prio        int32
+	source      bool
+	spatial     bool
+	follow      bool
+	loop        bool
+	game        bool
+	music       bool
 }
 
 type Service struct {
@@ -160,6 +163,7 @@ type Service struct {
 	music          mix.VoiceID
 	musicClip      ids.AssetID
 	inheritedMusic bool
+	heldLoop       persistence.LoopPosition
 	listen         mathx.Vec2
 	// listenerNode is zero when the last update used the camera or default-position fallback.
 	listenerNode scene.NodeHandle
@@ -304,7 +308,9 @@ func (s *Service) start(r *playReq) Sound {
 	if mx == nil || r.clip.IsZero() {
 		return 0
 	}
-	s.record(recPlay, r.owner)
+	if !r.resumeLoop {
+		s.record(recPlay, r.owner)
+	}
 	if s.replaying() {
 		return 0
 	}
@@ -347,6 +353,9 @@ func (s *Service) start(r *playReq) Sound {
 	var cancel chan struct{}
 	var start int64
 	var origin float64
+	if r.resumeLoop {
+		start = loopFrame(c, r.loopSeconds)
+	}
 	if r.cinematic {
 		rate, frames := c.Art.Rate, c.Art.Frames
 		if c.Mem != nil {
@@ -365,7 +374,7 @@ func (s *Service) start(r *playReq) Sound {
 			p.Memory = &single
 		}
 	} else {
-		if r.cinematic {
+		if r.cinematic || r.resumeLoop {
 			origin = float64(start) / float64(c.Art.Rate)
 		}
 		st, cn, err := c.streamAt(r.loop, start)
@@ -376,7 +385,7 @@ func (s *Service) start(r *playReq) Sound {
 		p.Stream, cancel = st, cn
 	}
 	var id mix.VoiceID
-	if r.cinematic {
+	if r.cinematic || r.resumeLoop {
 		var out [1]mix.VoiceID
 		if p.Memory == nil {
 			start = 0
@@ -616,13 +625,14 @@ func (s *Service) HoldPortalMusic() func(*engine.World) {
 		return nil
 	}
 	rec, clip := s.recs[i], s.musicClip
+	s.heldLoop = s.LoopPosition()
 	s.recs = slices.Delete(s.recs, i, i+1)
 	s.music = mix.VoiceID{}
 	return func(w *engine.World) {
 		if !rec.id.Valid() {
 			return
 		}
-		defer func() { rec.id = mix.VoiceID{} }()
+		defer func() { rec.id = mix.VoiceID{}; s.heldLoop = persistence.LoopPosition{} }()
 		dst := Of(w)
 		if dst == nil || dst.m != s.m || dst.music.Valid() {
 			if mx := s.mixer(); mx != nil {
@@ -740,8 +750,13 @@ func (s *Service) Playing(h Sound) bool {
 }
 
 func (s *Service) Position(h Sound) float32 {
-	if mx := s.mixer(); mx != nil && s.find(h.voice()) >= 0 {
-		return mx.Position(h.voice())
+	i := s.find(h.voice())
+	if mx := s.mixer(); mx != nil && i >= 0 {
+		pos := mx.Position(h.voice())
+		if r := s.recs[i]; r.music && r.cancel != nil {
+			pos += float32(r.origin)
+		}
+		return pos
 	}
 	return 0
 }

@@ -60,6 +60,7 @@ type Deps struct {
 	Schema         *schema.Registry
 	Presets        *presets.Service
 	AssetView      func(ids.AssetID) bool
+	FindAssetUses  func(ids.AssetID)
 	Audition       func(id ids.AssetID, toggle bool) (playing, ok bool)
 	Driven         func(d *document.SceneDocument, node ids.NodeID, t schema.TypeID, f schema.FieldID) bool
 	// Presence and AgentSel show the agent's node while following, with its changes lit (11b5b).

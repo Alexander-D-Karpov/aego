@@ -15,6 +15,14 @@ const (
 	DefaultConfirm = 15
 )
 
+// ScriptKeys describes the registered script functions that take a setting ID as their first argument.
+type ScriptKeys struct {
+	Module, Guide string
+	Accepts       func(function string, d *Desc) bool
+}
+
+const ScriptKeysKind = "engine.settings.scriptKeys"
+
 type Flags uint16
 
 const (
@@ -25,6 +33,7 @@ const (
 	Accessibility
 	Confirm
 	Controls
+	Portable
 )
 
 func (f Flags) Has(o Flags) bool {
@@ -88,6 +97,9 @@ type Desc struct {
 	ChoicesWhen func(*Store) []Choice
 	// Suggestions offers UI choices without invalidating stored preferences when that list changes.
 	Suggestions func(*Store) []Choice
+	DependsOn   []string
+	Former      []string
+	Keywords    []string
 	EnabledWhen func(*Store) bool
 	Validate    func(schema.Value) error
 	Supports    func(schema.Value) bool

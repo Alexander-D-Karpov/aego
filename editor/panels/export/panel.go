@@ -5,28 +5,38 @@ import (
 	"strconv"
 	"sync/atomic"
 
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/editor/core/context"
+	"go.akarpov.ru/aego/editor/core/history"
 	"go.akarpov.ru/aego/editor/core/services"
+	"go.akarpov.ru/aego/editor/core/state"
 	"go.akarpov.ru/aego/editor/core/tasks"
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/project"
 	uicore "go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/widgets"
 )
 
 const (
 	ID          = "export"
-	Release     = "release"
-	Development = "development"
+	Release     = project.BuildRelease
+	Development = project.BuildDevelopment
+	Debug       = project.BuildDebug
 )
 
-var profiles = []string{Development, Release}
+var profiles = []string{Development, Release, Debug}
 
 type Deps struct {
-	Review     func(ready func(useSaved map[string]bool))
-	Exporter   services.Exporter
-	Tasks      *tasks.Queue
-	PickFolder func(start string, done func(string))
+	Project        *project.Project
+	Ask            func(context.Question)
+	Nav            services.Navigation
+	ShowReferences func(ids.AssetID)
+	Review         func(ready func(useSaved map[string]bool))
+	Exporter       services.Exporter
+	Tasks          *tasks.Queue
+	PickFolder     func(start string, done func(string))
 }
 
 type runner interface {
@@ -41,23 +51,43 @@ type line struct {
 }
 
 type Panel struct {
-	d       Deps
-	target  string
-	profile string
-	out     string
-	running *tasks.Task
-	stage   atomic.Value
-	rep     *services.ExportReport
-	issues  []problems.Diagnostic
-	msg     string
-	scroll  float32
-	shown   string
-	shownOf string
-	shownW  float32
+	selected                  project.BuildPreset
+	recent                    []state.BuildResult
+	presets                   *history.History
+	presetScroll              float32
+	arch                      string
+	startMuted, stored, split bool
+	trimPrefabs               bool
+	prefabFolders             string
+	limit                     int64
+
+	d                                      Deps
+	target                                 string
+	profile                                string
+	out                                    string
+	running                                *tasks.Task
+	stage                                  atomic.Value
+	rep                                    *services.ExportReport
+	last                                   *services.ExportReport
+	changes                                []services.ExportAsset
+	comparing, available                   bool
+	builtTarget, builtProfile, builtPreset string
+	issues                                 []problems.Diagnostic
+	msg                                    string
+	scroll                                 float32
+	selectedAsset                          ids.AssetID
+	selectedBounds                         mathx.Rect
+	assetRows                              map[ids.AssetID]int
+	reveal                                 bool
+	shown                                  string
+	shownOf                                string
+	shownW                                 float32
 }
 
 func New(d Deps) *Panel {
-	return &Panel{d: d, target: "host", profile: Development}
+	h := history.New(nil)
+	h.SetLimit(32)
+	return &Panel{d: d, target: "host", profile: Development, presets: h}
 }
 
 func (p *Panel) ID() string {
@@ -87,23 +117,34 @@ func errorCount(ds []problems.Diagnostic) (int, int) {
 
 func (p *Panel) check() {
 	x := p.d.Exporter
-	prep, prof := x.Prepare(), p.profile
-	var found []problems.Diagnostic
+	prep, req := x.Prepare(), p.request(p.output())
+	req.CheckOnly = true
+	var rep services.ExportReport
+	var problem error
 	p.stage.Store("checking")
-	p.running = p.d.Tasks.Work(tasks.Spec{Title: i18n.Tr("editor.export.check_export_prof", "Check export ({prof})", i18n.Str("prof", prof)), Kind: "export"}, func(*tasks.Task) error {
-		found = x.Check(prep, prof)
-		return nil
+	p.running = p.d.Tasks.Work(tasks.Spec{Title: i18n.Tr("editor.export.check_export_prof", "Check export ({prof})", i18n.Str("prof", req.Profile)), Kind: "export"}, func(t *tasks.Task) error {
+		req.Context = t.Context()
+		rep, problem = x.Export(prep, req, nil)
+		return problem
 	}).Then(func(t *tasks.Task) {
 		p.running = nil
-		if t.State() != tasks.Done {
+		if t.State() == tasks.Canceled {
 			p.msg = i18n.Tr("editor.export.check_canceled", "Check canceled")
 			return
 		}
-		p.rep, p.issues = nil, found
-		e, w := errorCount(found)
+		p.scroll = 0
+		p.clearFocus()
+		p.rep, p.issues = nil, rep.Issues
+		if req.TrimPrefabs && problem == nil {
+			p.rep = &rep
+		}
+		p.comparing, p.available = false, false
+		e, w := errorCount(rep.Issues)
 		switch {
 		case e > 0:
-			p.msg = strconv.Itoa(e) + " problem(s) block the export"
+			p.msg = i18n.TrN("editor.export.blocked", int64(e), "Export is blocked by {n} problem", "Export is blocked by {n} problems")
+		case problem != nil:
+			p.msg = problem.Error()
 		case w > 0:
 			p.msg = i18n.Tr("editor.export.ready_warnings", "Ready to export, {warnings}", i18n.Str("warnings", i18n.TrN("editor.export.warnings", int64(w), "{n} warning", "{n} warnings")))
 		default:
@@ -113,9 +154,9 @@ func (p *Panel) check() {
 }
 
 func (p *Panel) export(out string) {
-	req := services.ExportRequest{Target: p.target, Profile: p.profile, Out: out}
+	req := p.request(out)
 	ready := func(paths map[string]bool) {
-		if p.running == nil {
+		if p.running == nil && p.request(p.output()) == req {
 			p.startExport(req, paths)
 		}
 	}
@@ -134,10 +175,12 @@ func (p *Panel) startExport(req services.ExportRequest, paths map[string]bool) {
 		prep = x.Prepare()
 	}
 	out := req.Out
+	config := p.current()
 	var rep services.ExportReport
 	var err error
 	p.stage.Store("starting")
 	p.running = p.d.Tasks.Work(tasks.Spec{Title: i18n.Tr("editor.export.export_target_profile", "Export {target} {profile}", i18n.Str("target", req.Target), i18n.Str("profile", req.Profile)), Kind: "export", Detail: out}, func(t *tasks.Task) error {
+		req.Context = t.Context()
 		rep, err = x.Export(prep, req, func(f float32, s string) {
 			t.SetProgress(f)
 			p.stage.Store(s)
@@ -145,11 +188,27 @@ func (p *Panel) startExport(req services.ExportRequest, paths map[string]bool) {
 		return err
 	}).Then(func(t *tasks.Task) {
 		p.running = nil
-		if t.State() == tasks.Canceled {
+		if t.State() == tasks.Canceled && !rep.Published {
 			p.msg = i18n.Tr("editor.export.canceled", "Export canceled")
 			return
 		}
+		p.scroll = 0
+		p.clearFocus()
 		p.rep, p.issues = &rep, rep.Issues
+		p.changes, p.comparing, p.available = nil, false, false
+		if rep.Published {
+			p.remember(config)
+			p.builtTarget, p.builtProfile, p.builtPreset = req.Target, req.Profile, ""
+			if req.PresetID != "" && req.PresetID == config.Build.ID {
+				p.builtPreset = config.Build.Name
+			}
+			if rep.Compare != nil && p.last != nil {
+				var problem error
+				p.changes, problem = rep.Compare(p.last)
+				p.available = problem == nil
+			}
+			p.last = &rep
+		}
 		switch {
 		case rep.Blocked:
 			e, _ := errorCount(rep.Issues)
@@ -174,7 +233,11 @@ func (p *Panel) lines(ui *uicore.Context) []line {
 			l.icon, l.col = "status.warning", th.Warn
 		}
 		if d.Subject.File != "" {
-			l.text = d.Subject.File + ": " + d.Message
+			l.text = d.Subject.File
+			if d.Subject.Line > 0 {
+				l.text += ":" + strconv.Itoa(d.Subject.Line)
+			}
+			l.text += ": " + d.Message
 		}
 		out = append(out, l)
 	}
@@ -187,7 +250,7 @@ func (p *Panel) lines(ui *uicore.Context) []line {
 }
 
 func (p *Panel) output() string {
-	def := p.d.Exporter.Out(p.target, p.profile)
+	def := p.d.Exporter.Out(p.buildTarget(), p.profile)
 	if p.out == "" {
 		return def
 	}
@@ -222,6 +285,8 @@ func targetNames() map[string]string {
 
 func profileNote(p string) string {
 	switch p {
+	case Debug:
+		return i18n.Tr("editor.export.profile.debug.note", "Script steps and local diagnostics.")
 	case Development:
 		return i18n.Tr("editor.export.profile.development.note", "Logs and runtime checks on, faster to build.")
 	case Release:
@@ -233,7 +298,7 @@ func profileNote(p string) string {
 const labelW = 96
 
 func profileNames() map[string]string {
-	return map[string]string{Development: i18n.Tr("editor.export.profile.development", "Development"), Release: i18n.Tr("editor.export.profile.release", "Release")}
+	return map[string]string{Debug: i18n.Tr("editor.export.profile.debug", "Debug"), Development: i18n.Tr("editor.export.profile.development", "Development"), Release: i18n.Tr("editor.export.profile.release", "Release")}
 }
 
 // field reserves a row with a label on the left and returns the rest of it.
@@ -251,12 +316,25 @@ func (p *Panel) segments(ui *uicore.Context, row mathx.Rect, key string, opts []
 	for _, o := range opts {
 		total += ui.TextSize(label(names, o)).X + 24
 	}
-	scale := min(1, row.W/max(total, 1))
+	if total > row.W {
+		namesList := make([]string, len(opts))
+		index := 0
+		for i, o := range opts {
+			namesList[i] = label(names, o)
+			if *cur == o {
+				index = i
+			}
+		}
+		if widgets.Combo(ui, ui.ID(key), row, &index, namesList, false) && p.running == nil {
+			*cur = opts[index]
+		}
+		return row.W
+	}
 	x := row.X
 	ui.Box(mathx.Rect{X: row.X, Y: row.Y, W: min(total, row.W), H: row.H}, th.Radius.Button, th.Widget, th.Border)
 	for i, o := range opts {
 		name := label(names, o)
-		w := (ui.TextSize(name).X + 24) * scale
+		w := ui.TextSize(name).X + 24
 		rr := mathx.Rect{X: x, Y: row.Y, W: w, H: row.H}
 		id := uicore.IDSeq(ui.ID(key), i)
 		hit := ui.Clicked(id, rr)
@@ -317,12 +395,24 @@ func (p *Panel) action(ui *uicore.Context, key string, x *float32, y, h float32,
 func (p *Panel) settings(ui *uicore.Context) {
 	th := &ui.Theme
 	x := p.d.Exporter
+	p.presetRow(ui)
+	before := p.current()
 	p.segments(ui, field(ui, i18n.Tr("editor.export.target", "Target")), "target", x.Targets(), targetNames(), &p.target)
 	prof := field(ui, i18n.Tr("editor.export.profile", "Profile"))
 	w := p.segments(ui, prof, "profile", profiles, profileNames(), &p.profile)
 	note := mathx.Rect{X: prof.X + w + 10, Y: prof.Y, W: max(0, prof.W-w-10), H: prof.H}
 	if n := profileNote(p.profile); ui.TextSize(n).X <= note.W {
 		ui.Text(n, mathx.Vec2{X: note.X, Y: ui.TextY(note)}, th.TextDisabled)
+	}
+	if before.Build.Target != p.buildTarget() {
+		p.arch = ""
+		p.startMuted = false
+	}
+	if p.profile != Release {
+		p.stored, p.split = false, false
+	}
+	if p.current() != before {
+		p.resetResult()
 	}
 	out := p.output()
 	row := field(ui, i18n.Tr("editor.export.output", "Output"))
@@ -355,33 +445,62 @@ func (p *Panel) settings(ui *uicore.Context) {
 	if p.d.PickFolder != nil {
 		bx := field.X + field.W + 4
 		if widgets.IconButton(ui, ui.ID("browse"), mathx.Rect{X: bx, Y: row.Y, W: row.H, H: row.H}, "file.folder", i18n.Tr("editor.export.choose_the_output_folder", "Choose the output folder")) && p.running == nil {
-			p.d.PickFolder(filepath.Dir(out), func(dir string) { p.out = dir })
+			p.d.PickFolder(filepath.Dir(out), func(dir string) {
+				if p.running == nil && dir != "" {
+					p.out = dir
+					p.resetResult()
+				}
+			})
 		}
 		if p.out != "" && widgets.IconButton(ui, ui.ID("default"), mathx.Rect{X: bx + row.H + 4, Y: row.Y, W: row.H, H: row.H}, "ui.close", i18n.Tr("editor.export.back_to_the_default_folder", "Back to the default folder")) && p.running == nil {
 			p.out = ""
+			p.resetResult()
 		}
 	}
 	ui.Cursor().Next(2)
 	busy := p.running != nil
-	done := p.rep != nil && !p.rep.Blocked && p.rep.Out != ""
+	done := p.rep != nil && p.rep.Published && !p.rep.Blocked && p.rep.Out != ""
 	bar := ui.Cursor().Next(th.RowHeight + 6)
-	bx := bar.X + labelW
-	if p.action(ui, "export", &bx, bar.Y, bar.H, "file.export", i18n.Tr("editor.export.action.export", "Export"), !busy, true) {
+	start := bar.X
+	if bar.W > 450 {
+		start += labelW
+	}
+	bx := start
+	action := func(id, icon, title string, primary bool) bool {
+		if bx > start && bx+ui.TextSize(title).X+40 > bar.X+bar.W {
+			bar = ui.Cursor().Next(bar.H)
+			bx = start
+		}
+		return p.action(ui, id, &bx, bar.Y, bar.H, icon, title, !busy, primary)
+	}
+	if action("export", "file.export", i18n.Tr("editor.export.action.export", "Export"), true) {
 		p.export(out)
 	}
-	if p.action(ui, "check", &bx, bar.Y, bar.H, "ui.check", i18n.Tr("editor.export.action.check", "Check"), !busy, false) {
+	if action("check", "ui.check", i18n.Tr("editor.export.action.check", "Check"), false) {
 		p.check()
 	}
 	if done {
-		if p.action(ui, "reveal", &bx, bar.Y, bar.H, "file.folder", i18n.Tr("editor.export.action.reveal", "Open Folder"), !busy, false) {
+		if action("reveal", "file.folder", i18n.Tr("editor.export.action.reveal", "Open Folder"), false) {
 			if err := x.Reveal(p.rep.Out); err != nil {
-				p.msg = "Cannot open the file manager: " + err.Error()
+				p.msg = i18n.Tr("editor.export.reveal_error", "Cannot open the folder. {error}", i18n.Str("error", err.Error()))
 			}
 		}
-		if rn, ok := x.(runner); ok && p.action(ui, "run", &bx, bar.Y, bar.H, "play.start", i18n.Tr("editor.export.action.run", "Run"), !busy, false) {
-			if err := rn.Run(p.rep.Out, p.target); err != nil {
-				p.msg = "Cannot run the export: " + err.Error()
+		if rn, ok := x.(runner); ok && action("run", "play.start", i18n.Tr("editor.export.action.run", "Run"), false) {
+			if err := rn.Run(p.rep.Out, p.builtTarget); err != nil {
+				p.msg = i18n.Tr("editor.export.run_error", "Cannot start the game. {error}", i18n.Str("error", err.Error()))
 			}
+		}
+	}
+	if done && p.available {
+		r := indent(ui.Cursor().Next(th.RowHeight + 4))
+		text := i18n.Tr("editor.export.compare", "Compare with previous build")
+		if p.comparing {
+			text = i18n.Tr("editor.export.all_assets", "Show all assets")
+		}
+		if widgets.ButtonRect(ui, ui.ID("compare"), r, text) && !busy {
+			p.clearFocus()
+			p.comparing = !p.comparing
+			p.scroll = 0
 		}
 	}
 	p.progress(ui)
@@ -412,7 +531,7 @@ func (p *Panel) progress(ui *uicore.Context) {
 	}
 	icon, col := "log.info", th.TextDim
 	switch e, w := errorCount(p.issues); {
-	case p.rep != nil && !p.rep.Blocked && p.rep.Out != "" && e == 0:
+	case p.rep != nil && p.rep.Published && !p.rep.Blocked && p.rep.Out != "" && e == 0:
 		icon, col = "status.ok", th.Ok
 	case e > 0 || (p.rep != nil && p.rep.Blocked):
 		icon, col = "log.error", th.Error
@@ -435,6 +554,7 @@ func (p *Panel) progress(ui *uicore.Context) {
 }
 
 func (p *Panel) results(ui *uicore.Context, r mathx.Rect) {
+	p.selectedBounds = mathx.Rect{}
 	th := &ui.Theme
 	lines := p.lines(ui)
 	head := mathx.Rect{X: r.X, Y: r.Y, W: r.W, H: th.RowHeight}
@@ -447,15 +567,70 @@ func (p *Panel) results(ui *uicore.Context, r mathx.Rect) {
 	ui.Text(title, mathx.Vec2{X: head.X, Y: ui.TextY(head)}, th.TextDim)
 	list := mathx.Rect{X: r.X, Y: head.Y + head.H + 4, W: r.W, H: max(0, r.H-head.H-4)}
 	ui.Box(list, th.Radius.Field, th.PanelAlt, th.Border)
-	if len(lines) == 0 {
+	n := len(lines)
+	if p.rep != nil && !p.rep.Blocked {
+		if p.comparing {
+			n = len(p.changes)
+			lines = nil
+		} else {
+			n += len(p.rep.Assets)
+		}
+	}
+	if n == 0 && p.comparing {
+		ui.TextIn(list, i18n.Tr("editor.export.unchanged", "No asset changes"), th.TextDim, uicore.AlignCenter)
+		return
+	}
+	if n == 0 {
 		ui.TextIn(list, i18n.Tr("editor.export.report_empty", "Check or export to see the report here"), th.TextDisabled, uicore.AlignCenter)
 		return
 	}
 	inner := mathx.Rect{X: list.X + 4, Y: list.Y + 4, W: list.W - 8, H: list.H - 8}
-	widgets.VirtualList(ui, ui.ID("rows"), inner, len(lines), th.RowHeight+2, &p.scroll, func(i int, rr mathx.Rect) {
-		l := lines[i]
+	p.revealAsset(len(lines), th.RowHeight+2, inner.H)
+	widgets.VirtualList(ui, ui.ID("rows"), inner, n, th.RowHeight+2, &p.scroll, func(i int, rr mathx.Rect) {
 		if i%2 == 1 {
 			ui.Rect(rr, th.Panel)
+		}
+		id := uicore.IDSeq(ui.ID("reportRow"), i)
+		var l line
+		if i < len(lines) {
+			l = lines[i]
+			if i < len(p.issues) && p.d.Nav != nil {
+				d := p.issues[i].Subject
+				if d.File != "" {
+					if ui.Clicked(id, rr) {
+						p.d.Nav.Open(context.At(d.File, d.Line, d.Col))
+					}
+					widgets.Tooltip(ui, id, l.text)
+				}
+			}
+		} else {
+			rows := p.rep.Assets
+			if p.comparing {
+				rows = p.changes
+			}
+			row := rows[i-len(lines)]
+			if !p.comparing && row.ID == p.selectedAsset && !p.selectedAsset.IsZero() {
+				p.selectedBounds = rr
+				ui.Rect(rr, th.Selection)
+			}
+			l = line{text: row.Path, right: strconv.FormatInt(row.Stored, 10) + " B", icon: "panel.references", col: th.Text}
+			tip := row.Path + " · " + row.Bundle + "\n" + row.ID.String() + "\n" + i18n.Tr("editor.export.sizes", "Prepared {raw} B · Stored {stored} B", i18n.Str("raw", strconv.FormatInt(row.Size, 10)), i18n.Str("stored", strconv.FormatInt(row.Stored, 10)))
+			tip += p.footprint(row)
+			if p.comparing {
+				l.right = strconv.FormatInt(row.Delta, 10) + " B"
+				if row.Delta > 0 {
+					l.right = "+" + l.right
+				}
+				l.text = row.Change + " · " + row.Path
+				tip = l.text + "\n" + row.ID.String()
+			}
+			if ui.Clicked(id, rr) && p.d.ShowReferences != nil {
+				p.d.ShowReferences(row.ID)
+			}
+			widgets.Tooltip(ui, id, tip)
+		}
+		if ui.Hot() == id {
+			ui.Rect(rr, th.Selection)
 		}
 		tx := rr.X + 6
 		if l.icon != "" {
@@ -475,6 +650,9 @@ func (p *Panel) results(ui *uicore.Context, r mathx.Rect) {
 
 // ShowReport shows a finished export, for tests and screenshots.
 func (p *Panel) ShowReport(target, profile string, rep services.ExportReport, msg string) {
+	p.clearFocus()
+	p.builtTarget, p.builtProfile, p.builtPreset = target, profile, ""
+	rep.Published = !rep.Blocked && rep.Out != ""
 	p.target, p.profile, p.rep, p.issues, p.msg = target, profile, &rep, rep.Issues, msg
 }
 

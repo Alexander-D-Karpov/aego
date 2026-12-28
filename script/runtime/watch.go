@@ -3,6 +3,7 @@ package runtime
 import (
 	"strconv"
 
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/scene"
 	"go.akarpov.ru/aego/script/abi"
 	"go.akarpov.ru/aego/script/bind"
@@ -76,4 +77,41 @@ func (r *Runtime) describe(t abi.TypeRef, v vm.Value, lane int) (string, float64
 		return "destroyed", 0, false, true
 	}
 	return t.String(), 0, false, true
+}
+
+// DebugReference checks both the node generation and the declared component or script before selecting its owner.
+func (r *Runtime) DebugReference(typ string, v vm.Value) (ids.NodeID, bool) {
+	if r.scene == nil || v.IsZero() {
+		return ids.NodeID{}, false
+	}
+	node := r.nodeID(v)
+	if node.IsZero() {
+		return ids.NodeID{}, false
+	}
+	ref, ok := abi.Parse(typ)
+	if !ok {
+		return ids.NodeID{}, false
+	}
+	switch ref.Kind {
+	case abi.NodeRef:
+		return node, true
+	case abi.ComponentRef:
+		if i, found := r.componentRef(bind.NodeOf(v), ref.Name); found && uint64(i) == v.B {
+			return node, true
+		}
+	case abi.ScriptRef:
+		if in, _ := r.instance(v, ref.Name); in != nil {
+			return node, true
+		}
+	}
+	return ids.NodeID{}, false
+}
+
+// InstanceNodeID resolves only a currently live script. Callers must hold a matching VM stop.
+func (r *Runtime) InstanceNodeID(id vm.InstanceID) (ids.NodeID, bool) {
+	in := r.live(id)
+	if in == nil || r.scene == nil || !r.scene.IsAlive(in.node) {
+		return ids.NodeID{}, false
+	}
+	return r.scene.ID(in.node), true
 }

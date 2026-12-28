@@ -26,6 +26,7 @@ const (
 	TargetAsset
 	TargetEvents
 	TargetAssetDocument
+	TargetSourceField
 )
 
 type Location struct {
@@ -43,6 +44,11 @@ type Location struct {
 
 func At(path string, line, col int) Location {
 	return Location{Path: path, Line: line, Col: col, Offset: -1}
+}
+
+// SourceFieldAt uses one-based byte columns from AEText, including in localized strings.
+func SourceFieldAt(path string, line, byteCol int) Location {
+	return Location{Target: TargetSourceField, Path: path, Line: line, Col: byteCol, Offset: -1}
 }
 
 func AtNode(scenePath string, id ids.NodeID) Location {
@@ -65,6 +71,10 @@ func SettingsAt(page string) Location {
 	return Location{Target: TargetSettings, Ref: page, Offset: -1}
 }
 
+func SettingAt(id string) Location {
+	return Location{Target: TargetSettings, Query: id, Offset: -1}
+}
+
 func AssetAt(path string) Location {
 	return Location{Target: TargetAsset, Path: path, Offset: -1}
 }
@@ -79,7 +89,7 @@ func EventsAt(frame uint64) Location {
 }
 
 func (l Location) IsScript() bool {
-	if strings.HasSuffix(l.Path, document.ScriptExt) ||
+	if IsTestFixture(l.Path) || strings.HasSuffix(l.Path, document.ScriptExt) ||
 		strings.HasPrefix(l.Path, StubPrefix) ||
 		strings.HasPrefix(l.Path, GoPrefix) {
 		return true
@@ -109,6 +119,9 @@ type ScriptNav interface {
 }
 
 func (p ScriptProblem) Location() Location {
+	if p.Setting != "" {
+		return SettingAt(p.Setting)
+	}
 	if !p.Node.IsZero() {
 		return AtNode(p.Path, p.Node)
 	}
@@ -128,7 +141,9 @@ func (e *Editor) Open(l Location) {
 		}
 		return
 	case TargetSettings:
-		if e.ShowSettings != nil {
+		if l.Query != "" && e.ShowSetting != nil {
+			e.ShowSetting(l.Query)
+		} else if e.ShowSettings != nil {
 			e.ShowSettings(l.Ref)
 		}
 		return
@@ -161,7 +176,7 @@ func (e *Editor) Open(l Location) {
 		}
 	}
 	switch {
-	case l.IsScript():
+	case l.Target == TargetSourceField || l.IsScript():
 		if l.Symbol != "" {
 			if g, ok := e.Code.(interface{ GotoSymbol(stub, symbol string) }); ok {
 				g.GotoSymbol(l.Path, l.Symbol)

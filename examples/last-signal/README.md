@@ -7,6 +7,12 @@ Open `project.aego` in Aego and open `assets/operator.aedialogue` in Assets. Fol
 3. Switch between English and Russian. Choose **Not yet** and check that Mira offers to call back.
 4. Load the slot and choose **I’ll do it**. Mira confirms the task. The consumed replies disappear.
 
+### Debug a recorded game
+
+Open **Last Signal** and find `save.SetGlobalInt("arrivals", receipt + 1)` in `scripts/radio/receiver.aes`. Click the gutter to set a breakpoint. Open `tests/scenarios/radio-reward.scenario.json` in Code and choose **… → Debug Scenario**. The recording answers the radio call and skips the sequence. When Code returns to the script, inspect `receipt` in Watch. It starts at zero. Step over the write, then continue. The test checks for one arrival and twelve coins at tick 400.
+
+With no active breakpoint, the debugger stops at the first script statement. **… → Stop Scenario** ends the run. The game uses a snapshot of the open files and temporary save slots. Start a new run to test an edit made during a stop.
+
 ## Mira’s portrait
 
 Answer the call. Mira looks worried, then listens while you decide. In **Call Mira**, ask about the relay location and compare her expression with **What happened?** The portrait disappears at the end of the call. The original four expressions in `assets/mira.png` were generated with OpenAI's built-in image generator for this example. The sheet is included under the example license. The neutral portrait uses `assets/listen.aeanim`. Its two root sprite frames show a short blink. Reduced motion keeps the static image.
@@ -54,6 +60,12 @@ Select **Reading** and open **Accessibility** to change dialogue speed, the read
 ## Listen for the relay
 
 Open `assets/music/station.aedata` to audition the score. Restore one relay to bring up the synchronized beacon. Opening the airlock starts the alarm. The reward queues a calmer section on the bar, even if you skip the scene. All four loops were synthesized for this example at 120 BPM in 4/4. Each mono WAV contains two bars at 48 kHz.
+
+## Night watch
+
+After opening the airlock, choose **Night watch** on the platform. Mira counted two lights. Select **Back to the platform** to leave the recording or **Keep listening** to hear her reply. Return to the platform, save and load. **Listen again** replays the recording without changing the reward.
+
+To try a small update, export a Release with **Packages by level**. Open the scene in `scenes/night-watch.aescene`. In Code, place the cursor on the `Log` declaration in `scripts/radio/watch.aes` and choose **… → Show Asset in Build Report**. The dialogue belongs to the optional scene. In the dialogue editor, change the text key of **The reply** from `radio.watchReply` to `radio.watchReplyAlt` and save. Export again to a different folder. Run `aego content diff build1/data build2/data` using the two data folders. The dialogue is the only changed asset. Install the new version and listen for the night train.
 
 ## Restore power
 
@@ -125,6 +137,12 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 ## Услышать сигнал реле
 
 Откройте `assets/music/station.aedata`, чтобы прослушать музыку. Починка первого реле добавит синхронную дорожку маяка. Открытие шлюза включит тревогу. После награды спокойная секция вступит на границе такта, в том числе при пропуске сцены. Четыре петли синтезированы специально для примера при 120 BPM, размер 4/4. В каждом монофайле WAV два такта при 48 кГц.
+
+## Ночная вахта
+
+Откройте шлюз и выберите «Ночная вахта» на платформе. Мира заметила два огня. Вернитесь на платформу сразу или дослушайте запись. Сохраните игру и загрузите её. Кнопка «Слушать снова» повторит запись. Награду за шлюз вы получите только один раз.
+
+Для небольшого обновления экспортируйте Release с настройкой «Пакеты по уровням». Откройте сцену `scenes/night-watch.aescene`. В редакторе кода поставьте курсор на объявление `Log` в `scripts/radio/watch.aes` и выберите «… → Показать ресурс в отчёте о сборке». Диалог входит в пакет дополнительной сцены. В редакторе диалога замените ключ текста реплики **The reply** с `radio.watchReply` на `radio.watchReplyAlt` и сохраните. Экспортируйте игру в другую папку. Выполните `aego content diff build1/data build2/data`, подставив пути к двум папкам данных. Изменится только диалог. Установите обновление и послушайте, что Мира расскажет о ночном поезде.
 
 ## Восстановление питания
 
