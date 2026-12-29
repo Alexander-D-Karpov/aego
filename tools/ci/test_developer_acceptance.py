@@ -215,7 +215,7 @@ class TestCapture(unittest.TestCase):
             or r["case"] in ("S16-E01", "S16-E02", "S16-E04", "S16-E05", "S16-E06", "S16-E07", "S16-E08", "S16-E09", "S16-E10", "S16-F01", "S16-F02", "S16-F03", "S16-F04", "S16-F05", "S16-F09", "S16-G01", "S16-G02", "S16-G03", "S16-G04", "S16-G05", "S16-G06", "S16-G07", "S16-G08", "S16-G09", "S16-G10", "S16-H01", "S16-H02", "S16-H03", "S16-H04", "S16-H05", "S16-H06", "S16-H07", "S16-H08", "S16-H09", "S16-H10", "S16-L04")
             or (r["case"] == "S16-I01" and r["variant"].split("/")[1] in a.DESKTOP
                 and (r["variant"].endswith(("/server", "/mobile")) or r["variant"].split("/")[1] == target))
-            or (r["case"] in ("S16-I02", "S16-I03", "S16-I04", "S16-I06", "S16-I07", "S16-I08", "S16-I09", "S16-I10") and r["variant"].split("/")[1] == target)
+            or (r["case"] in ("S16-I02", "S16-I03", "S16-I04", "S16-I05", "S16-I06", "S16-I07", "S16-I08", "S16-I09", "S16-I10") and r["variant"].split("/")[1] == target)
             or r["case"] == "S16-F06"
             or (r["case"] == "S16-F07" and r["variant"] in ("native/hidden", "native/headless"))
             or (r["case"] == "S16-F08" and r["variant"] in ("native/hidden/range", "native/hidden/after", "native/hidden/failure"))

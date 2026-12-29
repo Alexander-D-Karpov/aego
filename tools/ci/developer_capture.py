@@ -100,6 +100,9 @@ def export_cases():
             for action in ("inventory", "imports", "endpoints"):
                 yield ("S16-I06", variant + "/" + action, "export", "app/export", test, f"release {game}/{action} checked")
         if mode != "debug":
+            for action in ("full", "reduced", "found", "missing"):
+                yield ("S16-I05", variant + "/" + action, "export", "app/export",
+                       "TestStandaloneTrim/" + path, f"trim {path}/{action} checked")
             for action in ("identity", "icon", "language", "quality", "compression", "scene"):
                 yield ("S16-I03", variant + "/" + action, "export", "app/export",
                        "TestStandaloneApplication/" + path, f"application {path}/{action} checked")

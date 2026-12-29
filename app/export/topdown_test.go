@@ -54,20 +54,8 @@ func (routeImporter) Import(c *pipeline.ImportContext) (*pipeline.Result, error)
 	return &pipeline.Result{Kind: kind, Deps: []ids.AssetID{id}, Artifacts: []pipeline.Produced{{Kind: kind, Data: c.Source}}}, nil
 }
 
-func routeProject(t *testing.T, current, extension bool) (*project.Project, *pipeline.Pipeline) {
+func addRoutePrefabs(t *testing.T, p *project.Project) {
 	t.Helper()
-	p := copyExampleProject(t, "topdown")
-	if current {
-		p.Builds = []project.BuildPreset{project.BuildPreset{Target: "web", Mode: "release", Split: true, TrimPrefabs: true, PrefabFolders: pickupDir}.Duplicate("Station")}
-		if err := p.Save(); err != nil {
-			t.Fatal(err)
-		}
-		var err error
-		p, err = project.Load(p.Root)
-		if err != nil || len(p.Builds) != 1 || p.Builds[0].PrefabFolders != pickupDir {
-			t.Fatal("reopen", err)
-		}
-	}
 	write := func(path, body string) { writeMaterialExportSource(t, p.Root, path, body) }
 	for i, path := range []string{pickupPath, safePath, sparePath, "prefabs/bonus.aeprefab"} {
 		write(path, fmt.Sprintf("prefab version=1 { node \"%032x\" name=\"%s\" {} }", 100+i, []string{"Supply", "Backup", "Unused", "Bonus"}[i]))
@@ -89,11 +77,28 @@ script Choose {
 	}
 	write(main, strings.Replace(string(data), `scene version=1 {`, `scene version=1 {
  node "71000000000000000000000000000001" name="SupplyPoint" {
-  component "engine.Script" version=1 { script "topdown.cache.Choose" {} }
+  component "engine.Script" version=1 { script "`+p.Module+`.cache.Choose" {} }
  }
  node "71000000000000000000000000000002" name="MissingPoint" {
-  component "engine.Script" version=1 { script "topdown.cache.Choose" { Name="absent" } }
+  component "engine.Script" version=1 { script "`+p.Module+`.cache.Choose" { Name="absent" } }
  }`, 1))
+}
+
+func routeProject(t *testing.T, current, extension bool) (*project.Project, *pipeline.Pipeline) {
+	t.Helper()
+	p := copyExampleProject(t, "topdown")
+	if current {
+		p.Builds = []project.BuildPreset{project.BuildPreset{Target: "web", Mode: "release", Split: true, TrimPrefabs: true, PrefabFolders: pickupDir}.Duplicate("Station")}
+		if err := p.Save(); err != nil {
+			t.Fatal(err)
+		}
+		var err error
+		p, err = project.Load(p.Root)
+		if err != nil || len(p.Builds) != 1 || p.Builds[0].PrefabFolders != pickupDir {
+			t.Fatal("reopen", err)
+		}
+	}
+	addRoutePrefabs(t, p)
 	ws, err := projects.OpenWorkspace(p, "", false)
 	if err != nil {
 		t.Fatal(err)
@@ -106,7 +111,7 @@ script Choose {
 		if err := imps.Register(routeImporter{}); err != nil {
 			t.Fatal(err)
 		}
-		write("assets/entrance.station", "east")
+		writeMaterialExportSource(t, p.Root, "assets/entrance.station", "east")
 	}
 	pl, err := pipeline.Open(p, imps, log.Nop())
 	if err != nil {

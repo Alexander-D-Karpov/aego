@@ -23,6 +23,8 @@ import (
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/runtime/bundle"
 	"go.akarpov.ru/aego/runtime/player"
+	"go.akarpov.ru/aego/sdk"
+	"go.akarpov.ru/aego/tests/fixture"
 )
 
 func applicationScene(t *testing.T, p *project.Project, engine string) ids.AssetID {
@@ -99,6 +101,18 @@ func checkApplicationFiles(t *testing.T, l layout, app project.BuildApplication,
 	}
 }
 
+func profilePlayer(t *testing.T, game, dir string, mods ...sdk.Module) *player.Player {
+	t.Helper()
+	if game == "platformer-stable" {
+		mods = append(mods, fixture.Platformer{})
+	}
+	g, err := player.Open(player.Config{Data: dir, Headless: true, NoProfile: true, Seed: 42, FrameTime: 1.0 / 60, Logger: log.Nop()}, sdk.AdaptAll(mods)...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return g
+}
+
 func TestStandaloneApplication(t *testing.T) {
 	root, err := projects.EngineRoot("")
 	if err != nil {
@@ -138,10 +152,7 @@ func TestStandaloneApplication(t *testing.T) {
 				l := layoutFor(Target{OS: runtime.GOOS, Arch: runtime.GOARCH}, r.Out, doc)
 				checkApplicationFiles(t, l, app, img)
 				runWithSettings(t, r, p.Root, "sample", app.AppID)
-				g, err := player.Open(player.Config{Data: l.data, Headless: true, NoProfile: true, FrameTime: 1.0 / 60, Logger: log.Nop()})
-				if err != nil {
-					t.Fatal(err)
-				}
+				g := profilePlayer(t, game, l.data)
 				defer g.Close()
 				if !g.Step() {
 					t.Fatal("startup failed")
