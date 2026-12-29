@@ -536,8 +536,10 @@ async function checkExport(page, canvas, capture, before, id, info) {
         assert.ok(!moved.data.equals(before.data), "game view unchanged");
         assert.ok((await stats()).ticks > start.ticks, "input stopped time");
         if (scenario === "topdown") return;
-        assert.ok(count(before, 16, toolbar + 14, 162, 60, (r,g,b) => r < 80 && g > 170 && b > 150) > 1000,
-            "missing platformer health bar above the post-processed world");
+        // Foundry's Vitals panel is 188 px wide here, with 8 px padding on both sides.
+        const health = (r,g,b) => r === 245 && g === 121 && b === 71;
+        assert.equal(count(before,16,toolbar+11,172,5,health),172*5,
+            "missing or tinted platformer health bar above the post-processed world");
     } else {
         await page.context().setOffline(true);
         assert.ok(count(before,405,205,150,130,(r,g,b)=>r>180&&r-g>55&&b<90)>5000,"missing 2D starter sprite");

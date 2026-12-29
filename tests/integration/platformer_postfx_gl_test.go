@@ -26,6 +26,7 @@ import (
 type outputCapture struct {
 	world, menu, menuOn *image.RGBA
 	stats               render.Stats
+	health              gameui.ElementInfo
 }
 
 func capturePlatformerOutput(t *testing.T, mode string, hud bool) outputCapture {
@@ -105,6 +106,9 @@ func capturePlatformerOutput(t *testing.T, mode string, hud bool) outputCapture 
 		return img
 	}
 	out := outputCapture{world: shot("world"), stats: app.RenderStats()}
+	if hud {
+		out.health = hudElement(t, app, "Player", "1002")
+	}
 	v := settings.Of(app.Engine.MainWorld())
 	if v == nil {
 		t.Fatal("platformer has no settings overlay")
@@ -197,7 +201,29 @@ func TestPlatformerPostFXGL(t *testing.T) {
 		if bytes.Equal(plain.menu.Pix, plain.world.Pix) || !bytes.Equal(plain.menu.Pix, plain.menuOn.Pix) {
 			t.Fatal("opaque settings document is missing or changed under post-processing")
 		}
-		health, exposed := 0, 0
+		bar := plain.health
+		if bar.Role != "progress" || !bar.Visible || bar.Value <= 0 || !effect.health.Visible ||
+			bar.Bounds != effect.health.Bounds || bar.Style.Indicator != effect.health.Style.Indicator {
+			t.Fatal("expected the same visible health indicator with and without PostFX")
+		}
+		rect := bar.Bounds
+		area := image.Rect(int(rect.X), int(rect.Y), int(rect.X+rect.W), int(rect.Y+rect.H))
+		if area.Empty() || !area.In(b) {
+			t.Fatalf("invalid health bar area %v in %v", area, b)
+		}
+		rgba := bar.Style.Indicator.SRGBA32()
+		want := []byte{byte(rgba >> 24), byte(rgba >> 16), byte(rgba >> 8), byte(rgba)}
+		// The player starts at full health. Every pixel must cover the vignette with the authored fill.
+		for y := area.Min.Y; y < area.Max.Y; y++ {
+			for x := area.Min.X; x < area.Max.X; x++ {
+				i := plain.world.PixOffset(x, y)
+				if !bytes.Equal(plain.world.Pix[i:i+4], want) || !bytes.Equal(effect.world.Pix[i:i+4], want) ||
+					bytes.Equal(off.world.Pix[i:i+4], on.world.Pix[i:i+4]) {
+					t.Fatalf("health at %d,%d in %v: off=%x on=%x want=%x over a darkened scene", x, y, area, plain.world.Pix[i:i+4], effect.world.Pix[i:i+4], want)
+				}
+			}
+		}
+		exposed := 0
 		for i := 0; i < len(plain.world.Pix); i += 4 {
 			pixel := plain.world.Pix[i : i+4]
 			background := off.world.Pix[i : i+4]
@@ -208,17 +234,11 @@ func TestPlatformerPostFXGL(t *testing.T) {
 			if bytes.Equal(pixel, background) && bytes.Equal(effect.world.Pix[i:i+4], dark) {
 				exposed++
 			}
-			if pixel[0] < 80 && pixel[1] > 170 && pixel[2] > 150 && !bytes.Equal(pixel, background) {
-				if !bytes.Equal(pixel, effect.world.Pix[i:i+4]) {
-					t.Fatalf("health bar changed under vignette at pixel %d", i/4)
-				}
-				health++
-			}
 		}
-		if health < 1000 || exposed < darkened/2 {
-			t.Fatalf("insufficient HUD and world coverage: %d / %d", health, exposed)
+		if exposed < darkened/2 {
+			t.Fatalf("insufficient world coverage: %d / %d", exposed, darkened)
 		}
-		t.Logf("unchanged health pixels %d, matching darkened scene pixels %d", health, exposed)
+		t.Logf("unchanged health pixels %d, matching darkened scene pixels %d", area.Dx()*area.Dy(), exposed)
 	})
 	w, h := min(860, b.Dx()-32), min(620, b.Dy()-32)
 	panel := image.Rect((b.Dx()-w)/2+16, (b.Dy()-h)/2+16, (b.Dx()+w)/2-16, (b.Dy()+h)/2-16)
