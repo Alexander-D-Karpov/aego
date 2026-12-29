@@ -279,5 +279,7 @@ class TestCapture(unittest.TestCase):
             or (r["case"] in ("S16-J01", "S16-J02", "S16-J04", "S16-J05", "S16-J06", "S16-J07", "S16-J08", "S16-J09", "S16-J10") and r["variant"].startswith("web/"))
             or r["case"] in ("S16-F06", "S16-F08", "S16-F10", "S16-J03")
             or (r["case"] == "S16-F07" and (r["variant"] != "native/visible" or sys.platform.startswith("linux")))
+            or (r["case"] in ("S16-D09", "S16-D10") and r["variant"].startswith("web/"))
+            or (r["case"] == "S16-D09" and target == "linux-amd64" and r["variant"].startswith(target + "/"))
             or (r["case"] == "S16-D10" and target and r["variant"].startswith(target + "/"))
         })

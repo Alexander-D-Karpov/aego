@@ -35,6 +35,7 @@ func TestDiagnosticsConsent(t *testing.T) {
 		if len(calls) != 0 {
 			t.Fatal("traffic before consent")
 		}
+		t.Log("metrics disabled checked")
 		grant := func() {
 			if err := d.Share(true); err != nil {
 				t.Fatal(err)
@@ -52,6 +53,7 @@ func TestDiagnosticsConsent(t *testing.T) {
 		if st.Failed != 1 || len(calls) != 1 || len(calls[0].Rows) != 1 || calls[0].Rows[0] != (Measurement{Code: "load", Count: 1, Unit: "us", Max: 1234, Sum: 1234}) {
 			t.Fatal(st, calls)
 		}
+		t.Log("metrics approved checked")
 		d.Count(ScriptFault)
 		tick()
 		if len(calls) != 2 {
@@ -68,6 +70,7 @@ func TestDiagnosticsConsent(t *testing.T) {
 		if strings.Contains(string(out), "private") || strings.Contains(string(out), "secret") || local.Game != "unknown" || local.Engine != "0.16.0" {
 			t.Fatal(string(out))
 		}
+		t.Log("metrics offline checked")
 		if err := d.Share(false); err != nil {
 			t.Fatal(err)
 		}
@@ -82,6 +85,7 @@ func TestDiagnosticsConsent(t *testing.T) {
 		if len(calls) != 2 {
 			t.Fatal("delivered stale metrics")
 		}
+		t.Log("metrics revoked checked")
 		d.Count(Launch)
 		tick()
 		if _, st := d.Snapshot(); st.Failed != 2 || st.Busy {
@@ -99,6 +103,7 @@ func TestDiagnosticsConsent(t *testing.T) {
 		if r, st := d.Snapshot(); len(r.Rows) != 0 || st.Failed != 0 {
 			t.Fatal(r, st)
 		}
+		t.Log("metrics clear checked")
 	})
 }
 

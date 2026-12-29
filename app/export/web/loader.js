@@ -82,11 +82,15 @@
             stage: playing ? "play" : "startup",
             cause: failureKind || "host",
             wasm: typeof WebAssembly === "object",
-            renderer: canvas.dataset.aegoRenderer === "canvas2d" ? "canvas2d" : "unknown",
+            renderer: ["canvas2d", "webgl2"].includes(canvas.dataset.aegoRenderer) ? canvas.dataset.aegoRenderer : "unknown",
             nativeDump: false, replay: false,
         };
         const json = JSON.stringify(summary, null, 2);
         box.querySelector("summary").textContent = ru ? "Локальный отчёт о сбое" : "Local failure report";
+        const detail = box.querySelector("p");
+        if (detail) detail.textContent = ru
+            ? "В JSON сохранены этап запуска, код ошибки, режим отрисовки и доступность WebAssembly в браузере. Дамп памяти и стек JS/WASM в файл не входят."
+            : "The JSON records the loading or play stage, failure code, renderer and WebAssembly availability. It excludes memory dumps and JS/WASM stacks.";
         box.querySelector("pre").textContent = json;
         const link = box.querySelector("a");
         link.textContent = ru ? "Скачать JSON без стека и данных игры" : "Download JSON without stack or game data";
@@ -95,6 +99,8 @@
     }
 
     function fail(msg) {
+        // Reattach the loader before looking up its report and rollback controls.
+        if (!loader.isConnected) document.body.appendChild(loader);
         loader.classList.remove("done");
         loader.classList.add("failed");
         status.textContent = playing ? (ru ? "Игра остановлена" : "The game stopped")
@@ -103,7 +109,6 @@
         errorBox.hidden = false;
         diagnostics();
         offerPrevious().catch(()=>{});
-        if (!loader.isConnected) document.body.appendChild(loader);
     }
 
     globalThis.aegoFail = fail;

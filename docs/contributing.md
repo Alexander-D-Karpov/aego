@@ -46,6 +46,12 @@ python3 -B tools/ci/developer_capture.py .cache/developer-run
 python3 -B tools/ci/developer_acceptance.py check .cache/developer-run/results.jsonl
 ```
 
+For browser error reports, consent and native diagnostic providers, use
+`--only S16-D09,S16-D10`. The Linux amd64 check uses a C compiler, GNU objcopy
+and GDB to stop a private test process and inspect its temporary core file.
+It checks process and symbol matching without changing the system crash policy.
+The raw file never enters the report.
+
 For a focused run, pass `--only S16-I01,S16-I06` to capture profile and Release checks available on this host. An unknown case or a missing local runner stops the command. The full plan still lists every untested platform and scenario.
 
 For the old command line, use `--only S16-I02`. The checkout must include the commit tagged `v0.15.1` and the prepared SDL3 library for the host. The test builds both CLIs once. It creates six projects with the previous version, exports them with the current version and runs each game with two different player profiles. A damaged settings file in the temporary home identifies which profile the game read.

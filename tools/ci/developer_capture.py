@@ -442,15 +442,22 @@ def fixtures(*, native_gl=False):
             yield ("S16-F05", f"{driver}/{action}", "nonative", "tests/integration",
                    "TestCodeHistoryScenario/platformer-stable", detail)
     target = local_target()
-    if target:
-        for action, observation in (
-            ("disabled", "no transport call before consent"),
-            ("approved", "one load timing and no earlier launch in first delivery"),
-            ("offline", "failed delivery counted, 100000 cache hits aggregated while transport was blocked"),
-            ("revoked", "in-flight request cancelled and no pending history delivered on regrant"),
-            ("clear", "local diagnostics cleared"),
-        ):
-            yield ("S16-D10", f"{target}/{action}", "native", "core/stats", "TestDiagnosticsConsent", observation)
+    for action in ("supported", "unavailable"):
+        if target == "linux-amd64":
+            yield ("S16-D09", f"{target}/{action}", "export", "project/diagnostics/native",
+                   "TestLocalCoreIdentity", f"linux core {action} checked")
+        for web in acceptance.WEB:
+            variant = f"{web}/{action}"
+            yield ("S16-D09", variant, "browser", "app/export", "TestBrowserDiagnostics",
+                   f"diagnostics {variant} checked")
+    for action in ("disabled", "approved", "offline", "revoked", "clear"):
+        if target:
+            yield ("S16-D10", f"{target}/{action}", "native", "core/stats", "TestDiagnosticsConsent",
+                   f"metrics {action} checked")
+        for web in acceptance.WEB:
+            variant = f"{web}/{action}"
+            yield ("S16-D10", variant, "browser", "app/export", "TestBrowserConsent",
+                   f"metrics {variant} checked")
     for language in acceptance.LANG:
         for mode in ("driver", "input"):
             prefix = "driver" if mode == "driver" else "editor/input"
@@ -780,7 +787,9 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if row["case"] in ("S16-F08", "S16-F10", "S16-L03", "S16-L04") or row["variant"] == "native/visible" or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K")):
+                    if (row["case"] in ("S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L03", "S16-L04")
+                            or row["variant"] == "native/visible"
+                            or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K"))):
                         success = success and guide_observed(text, message)
                     status = "PASS" if success else "FAIL"
                     reason = "" if success else f"Check {test} in {log.name}, group exit {code}"

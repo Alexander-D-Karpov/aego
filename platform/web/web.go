@@ -188,6 +188,8 @@ func (p *Platform) CreateWindow(desc platform.WindowDesc) (platform.Window, erro
 			return nil, errs.New(errs.PlatformContext, "browser denied both WebGL2 and Canvas 2D")
 		}
 		c.Call("setAttribute", "data-aego-renderer", "canvas2d")
+	} else {
+		c.Call("setAttribute", "data-aego-renderer", contextName)
 	}
 	w := &Window{p: p, canvas: c, style: c.Get("style"), ctx: ctx, cursor: 255}
 	w.capture = c.Get("aegoCaptureFrame")

@@ -88,7 +88,10 @@ for (const {type,options,key,backend} of players()) {
     try {
         const ctx = await browser.newContext({viewport:{width:860,height:540}});
         console.log(key,browser.version());
-        if (scenario==="legacy") {
+        if (scenario==="diagnostics") {
+            const {checkReports} = await import("./diagnostic-report.mjs");
+            await checkReports(ctx,base,key,backend);
+        } else if (scenario==="legacy") {
             for (const profile of ["development","release"]) {
                 await start(ctx,backend,profile);
                 console.log("legacy",prefix+"/"+profile,"checked");

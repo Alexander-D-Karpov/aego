@@ -25,6 +25,14 @@ on a clean checkout for the complete profile, Release and size checks.
 Use a new output directory outside the checkout. To retry unfinished groups on
 the same revision, repeat the command with `--resume "reason for retry"`.
 
+## Browser diagnostics
+
+Run `AEGO_CI_PREPARED=1 make web-diagnostics-check` to test the Release
+player with WebAssembly enabled and disabled. A controlled failure after
+the first few frames checks that the error screen returns and the downloaded
+JSON matches the preview. The consent check runs Go tests in WebAssembly
+with a test receiver and rejects any unexpected network requests.
+
 ## Streaming and video
 
 Run `AEGO_CI_PREPARED=1 make web-episode-check` from the repository root.

@@ -60,6 +60,10 @@ func checkWebGame(t *testing.T, root string, r *Report, p *project.Project, game
 	if err != nil {
 		t.Fatalf("browser %s/%s: %v\n%s", game, r.Profile, err, out)
 	}
+	logWebChecks(t, out)
+}
+
+func logWebChecks(t *testing.T, out []byte) {
 	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
 		t.Log(line)
 	}

@@ -294,6 +294,24 @@ test("WASM exit shows a bounded local report without game or URL text", async ()
     assert.ok(calls.every(x => x.startsWith("data/") || x.startsWith("game.wasm")));
 });
 
+test("a failure after startup reattaches the report before writing WebGL2 details", async () => {
+    const parts = {summary:{}, p:{}, pre:{}, a:{}};
+    const {finished} = launch({run(ctx) {
+        const doc = ctx.document;
+        const lookup = doc.getElementById.bind(doc);
+        const panel = lookup("loader");
+        lookup("game").dataset = {aegoRenderer:"webgl2"};
+        lookup("diagnostics").querySelector = name => parts[name];
+        panel.isConnected = false;
+        doc.body = {appendChild(node) { assert.equal(node, panel); panel.isConnected = true; }};
+        doc.getElementById = id => id === "diagnostics" && !panel.isConnected ? null : lookup(id);
+        ctx.aegoFail("worker stopped");
+    }});
+    assert.equal(await finished, "worker stopped");
+    assert.equal(JSON.parse(parts.pre.textContent).renderer, "webgl2");
+    assert.match(parts.p.textContent, /JS\/WASM/);
+});
+
 test("startup diagnostics do not include loader error messages", async () => {
     const parts = { summary: {}, pre: {}, a: {} };
     const { finished } = launch({run(ctx) {

@@ -80,7 +80,9 @@ Run these commands from a project directory or add `--project dir`. They read lo
 2. Run `aego crash preview <id>`. Check the public JSON, ZIP size and digest. File numbers replace paths. The summary omits logs, messages, scene data and replay inputs.
 3. Run `aego crash export <id> <digest>` with the reviewed digest. The ZIP stays in `.aego/diagnostics`. A mismatch stops the export.
 
-Run `aego crash provider` to check the current computer. Linux reports the core file pattern or collector, Windows checks for the WER LocalDumps registry key and macOS checks for the user’s DiagnosticReports directory. These checks do not enable collection or confirm that a particular dump exists. The browser has only the limited JS/WASM report.
+Run `aego crash provider` to check the current computer. Linux reports the core file pattern or collector, Windows checks for the WER LocalDumps registry key and macOS checks for the user’s DiagnosticReports directory. These checks do not enable collection or confirm that a particular dump exists.
+
+In a browser, expand **Local failure report** on the error screen to preview or save a JSON summary. It identifies the build, startup or play phase, failure category, WebAssembly availability and active renderer. The renderer is `unknown` if startup failed before graphics initialization. The report excludes URLs, error text, game data, stacks and memory dumps.
 
 For a local Linux x86-64 or ARM64 dump, use the PID shown in Crash Reports, for example `aego crash verify-core 1234 game.core game game.debug`. The verifier checks the PID, main image and GNU build ID against the symbols. If the original executable contains DWARF, pass that same file twice. Missing notes or an incomplete header prevent verification. Keep all three files private. The command does not attach them to the report.
 
