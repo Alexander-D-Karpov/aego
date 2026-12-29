@@ -373,11 +373,12 @@ try-size:
 	go run ./tools/wasmsize -top 40 .cache/aego-try.wasm
 	go run ./tools/wasmsize -top 15 -depth 2 -prev .cache/aego-try.size.json .cache/aego-try.wasm
 
-.PHONY: web-episode-check web-delivery-check web-compatibility-check
+.PHONY: web-episode-check web-delivery-check web-compatibility-check web-update-check
 web-episode-check: WEB_EPISODE_TEST := TestWebEpisode
 web-delivery-check: WEB_EPISODE_TEST := TestWebDelivery
 web-compatibility-check: WEB_EPISODE_TEST := TestWebCompatibility
-web-episode-check web-delivery-check web-compatibility-check: web-deps
+web-update-check: WEB_EPISODE_TEST := TestWebUpdate
+web-episode-check web-delivery-check web-compatibility-check web-update-check: web-deps
 	CHROMIUM="$(CHROMIUM)" SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 sh tools/websmoke/private-xvfb.sh go test -tags aego_export_smoke -count=1 -timeout=15m -v -run '^$(WEB_EPISODE_TEST)$$' ./app/export
 
 .PHONY: web-offline-check
@@ -534,7 +535,7 @@ web-audio-policy-test:
 
 .PHONY: web-visibility-lifecycle-test
 web-visibility-lifecycle-test:
-	node --test tools/websmoke/visibility-browser.test.mjs tools/websmoke/export-loader.test.mjs tools/websmoke/recording.test.mjs
+	node --test tools/websmoke/visibility-browser.test.mjs tools/websmoke/export-loader.test.mjs tools/websmoke/offline-update.test.mjs tools/websmoke/recording.test.mjs
 
 .PHONY: web-private-xvfb-test
 web-private-xvfb-test:

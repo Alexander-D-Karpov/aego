@@ -84,28 +84,25 @@ def guide_cases():
 
 
 def export_cases():
-    for kind in ("loose", "single", "multiple"):
-        for target, layout, cache, transfer in product(*acceptance.dimensions("J01", kind)):
-            if target in acceptance.WEB:
-                path = f"{target}/{layout}/{cache}/{transfer}/{kind}"
-                yield ("S16-J01", path, "browser", "app/export", "TestWebCompatibility", f"compatibility {path} checked")
-    for action in ("one-video", "many-scenes"):
-        for target, layout, cache, transfer in product(*acceptance.dimensions("J03", action)):
-            path = f"{target}/{layout}/{cache}/{transfer}/{action}"
-            yield ("S16-J03", path, "browser", "app/export", "TestWebEpisode", f"archives {path} checked")
+    browser = {
+        "S16-J01": ("TestWebCompatibility", "compatibility"),
+        "S16-J02": ("TestWebUpdate", "chapter"),
+        "S16-J03": ("TestWebEpisode", "archives"),
+        "S16-J04": ("TestWebDelivery", "delivery"),
+        "S16-J05": ("TestWebDelivery", "delivery"),
+        "S16-J06": ("TestWebUpdate", "queue"),
+        "S16-J07": ("TestWebUpdate", "update"),
+        "S16-J10": ("TestWebEpisode", "chapter"),
+    }
     for row in acceptance.cases():
-        if row["id"] not in ("S16-J04", "S16-J05"):
+        if row["id"] not in browser:
             continue
+        test, label = browser[row["id"]]
         for action in row["variants"].split():
             for target, layout, cache, transfer in product(*acceptance.dimensions(row["id"][4:], action)):
                 if target in acceptance.WEB:
                     path = f"{target}/{layout}/{cache}/{transfer}/{action}"
-                    yield (row["id"], path, "browser", "app/export", "TestWebDelivery", f"delivery {path} checked")
-    for action in ("missing-chapter", "clear", "two-tabs", "offline-start"):
-        for target, layout, cache, transfer in product(*acceptance.dimensions("J10", action)):
-            if target in acceptance.WEB:
-                path = f"{target}/{layout}/{cache}/{transfer}/{action}"
-                yield ("S16-J10", path, "browser", "app/export", "TestWebEpisode", f"chapter {path} checked")
+                    yield (row["id"], path, "browser", "app/export", test, f"{label} {path} checked")
     for game, target, mode in product(acceptance.GAMES, acceptance.DESKTOP, ("server", "mobile")):
         path = f"{game}/{target}/{mode}"
         yield ("S16-I01", f"{path}/{mode}", "nonative", "app/export",

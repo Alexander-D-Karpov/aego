@@ -323,6 +323,8 @@ Export with `aego export --target web --release --split-levels`. Serve the compl
 
 The browser must allow service workers and have space for the verified files. The offline copy is limited to 128 MiB total and 64 MiB per file before compression. Larger games remain playable online. If a download stops, check storage and connectivity and choose **Retry**. To restore an evicted copy, reconnect and open the same version’s `offline.html` again. Keep old releases available at their own URLs.
 
+To add a chapter or update an image, serve the new export at the same address and open `offline.html` again. Choose **Save offline**. You can finish playing in the old tabs while the browser verifies the update. Close them to switch versions. The installer reuses matching files and can request just the changed parts of an archive. Without HTTP range support it downloads the whole changed archive. Allow space for both versions until the switch finishes.
+
 If a save needs a chapter missing from the installed game, the player shows a warning and keeps the slot intact. Open the version that includes that chapter and load the same slot again. Clearing the offline game cache leaves saves intact. Clearing all site data can erase them.
 
 ## aego pak

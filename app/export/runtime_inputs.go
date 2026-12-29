@@ -148,9 +148,9 @@ func (j *job) runtimeIdentity() (string, error) {
 		return "", err
 	}
 	if j.t.Web() {
-		scripts := []string{webIndex, webLoader}
+		scripts := []string{webIndex, webLoader, webDelivery}
 		if j.opt.hasCatalog() {
-			scripts = append(scripts, offlinePage, offlineWorker)
+			scripts = append(scripts, offlinePage, offlineWorker, "patch.js")
 		}
 		if j.p.Window.AllowRecording {
 			scripts = append(scripts, "recording.js")

@@ -213,6 +213,16 @@ func (j *job) data() error {
 		if err != nil {
 			return err
 		}
+		if j.t.Web() {
+			// Retain the packaged entry boundaries for offline updates only.
+			blocks := make(map[string][]content.Block, len(catalog.Files))
+			for _, file := range catalog.Files {
+				blocks[file.Path] = file.Blocks
+			}
+			for i, file := range j.files {
+				j.files[i].Blocks = blocks[file.Path]
+			}
+		}
 		plan, err := json.Marshal(catalog)
 		if err != nil {
 			return err

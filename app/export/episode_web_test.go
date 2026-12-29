@@ -6,11 +6,13 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
+	"image/color"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"testing"
 
+	"go.akarpov.ru/aego/app/export/content"
 	"go.akarpov.ru/aego/app/export/webaudio"
 	"go.akarpov.ru/aego/app/projects"
 	"go.akarpov.ru/aego/asset"
@@ -26,6 +28,10 @@ func TestWebEpisode(t *testing.T) {
 
 func TestWebCompatibility(t *testing.T) {
 	runWebEpisode(t, "compatibility")
+}
+
+func TestWebUpdate(t *testing.T) {
+	runWebEpisode(t, "update")
 }
 
 func TestWebDelivery(t *testing.T) {
@@ -54,7 +60,11 @@ func runWebEpisode(t *testing.T, suite string) {
 	case "compatibility":
 		buildCompatibleGames(t, fixture, &player)
 	default:
-		for _, scenario := range []string{"one-video", "many-scenes", "combined", "base"} {
+		scenarios := []string{"one-video", "many-scenes", "combined", "base"}
+		if suite == "update" {
+			scenarios = []string{"base", "combined", "updated"}
+		}
+		for _, scenario := range scenarios {
 			buildWebEpisode(t, fixture, scenario, &player)
 		}
 		full := exportEpisodeWith(t, watchProject(t), "multiple", Options{Split: true})
@@ -110,10 +120,13 @@ func webEpisodeProject(t *testing.T, scenario string) *project.Project {
 		putEpisodeFile(t, p.Root, main, bytes.Join(lines, []byte("\n")))
 	case "many-scenes":
 		p = episodeProject(t, "multiple")
-	case "combined", "base":
+	case "combined", "base", "updated":
 		p = watchProject(t)
-		if scenario == "base" {
+		switch scenario {
+		case "base":
 			removeNightWatch(t, p)
+		case "updated":
+			materialDependencyPNG(t, p, "assets/antenna.png", color.NRGBA{B: 90, A: 255})
 		}
 	}
 
@@ -149,6 +162,7 @@ func buildWebEpisode(t *testing.T, fixture, scenario string, player *job) {
 func inspectWebEpisode(t *testing.T, fixture, scenario, layout string, j *job) {
 	t.Helper()
 	var pages [][3]uint64
+	var voice [3]uint64
 	scenes := 0
 	for index, file := range j.files {
 		raw := readEpisodeFile(t, j.l.data, file.Path)
@@ -157,6 +171,9 @@ func inspectWebEpisode(t *testing.T, fixture, scenario, layout string, j *job) {
 			t.Fatal(err)
 		}
 		for _, e := range a.Entries {
+			if e.AssetID.String() == episodeVoice && e.Kind == asset.ArtAudio {
+				voice = [3]uint64{uint64(index), e.Offset, e.CompressedSize}
+			}
 			if e.Kind == asset.ArtVideoPage {
 				pages = append(pages, [3]uint64{uint64(index), e.Offset, e.CompressedSize})
 			}
@@ -167,6 +184,31 @@ func inspectWebEpisode(t *testing.T, fixture, scenario, layout string, j *job) {
 		t.Fatal(err)
 	}
 	putEpisodeFile(t, fixture, scenario+"-"+layout+".json", info)
+	if scenario == "updated" {
+		before, err := content.ReadCatalog(filepath.Join(fixture, "combined", layout, "data"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		after, err := content.Verify(t.Context(), j.l.data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		plan, err := content.Compare(before, after)
+		if err != nil || len(plan.Changed) != 1 || plan.Changed[0] != "15d20000000000000000000000000001" ||
+			len(plan.Added)+len(plan.Removed) != 0 || plan.Transfer >= after.Bytes {
+			t.Fatal("expected only the antenna image to change", plan, err)
+		}
+	}
+	if scenario == "combined" {
+		if voice[2] < 256 {
+			t.Fatal("no voice recording in the episode")
+		}
+		span, err := json.Marshal(voice)
+		if err != nil {
+			t.Fatal(err)
+		}
+		putEpisodeFile(t, fixture, "voice-"+layout+".json", span)
+	}
 	for _, b := range j.rep.Layout.Blocks {
 		switch b.Kind {
 		case asset.ArtVideoPage:

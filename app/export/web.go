@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"go.akarpov.ru/aego/app/export/content"
 	"go.akarpov.ru/aego/app/export/icon"
 	"go.akarpov.ru/aego/app/export/webaudio"
 	"go.akarpov.ru/aego/asset"
@@ -38,6 +39,7 @@ const (
 	WebBudget     = 8 << 20
 	webExec       = "wasm_exec.js"
 	webLoader     = "loader.js"
+	webDelivery   = "delivery.js"
 	webIndex      = "index.html"
 	webIcon       = "favicon.png"
 	webIconSize   = 64
@@ -49,11 +51,12 @@ var webIndexTmpl = template.Must(template.ParseFS(webFS, "web/"+webIndex))
 var webCompressed = map[string]bool{".wasm": true, ".js": true, ".html": true, ".json": true, ".aetext": true}
 
 type webFile struct {
-	Path    string      `json:"path"`
-	Size    int64       `json:"size"`
-	Range   bool        `json:"range,omitempty"`
-	SHA256  string      `json:"sha256,omitempty"`
-	Startup [][2]uint64 `json:"startup,omitempty"`
+	Blocks  []content.Block `json:"-"`
+	Path    string          `json:"path"`
+	Size    int64           `json:"size"`
+	Range   bool            `json:"range,omitempty"`
+	SHA256  string          `json:"sha256,omitempty"`
+	Startup [][2]uint64     `json:"startup,omitempty"`
 }
 
 type webList struct {
@@ -229,7 +232,7 @@ func (j *job) writeWebFiles() error {
 	if err != nil {
 		return err
 	}
-	delivery, err := webFS.ReadFile("web/delivery.js")
+	delivery, err := webFS.ReadFile("web/" + webDelivery)
 	if err != nil {
 		return err
 	}

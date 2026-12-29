@@ -16,25 +16,16 @@ function contentType(url) {
     return "application/octet-stream";
 }
 
+async function checksum(bytes) {
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    return Array.from(hash, b => b.toString(16).padStart(2, "0")).join("");
+}
+
 async function checked(response, file) {
     if (!response || response.status !== 200 || !response.body) throw Error(file.url);
-    const reader = response.body.getReader();
-    const bytes = new Uint8Array(file.size);
-    let offset = 0;
-    for (;;) {
-        const {value, done} = await reader.read();
-        if (done) break;
-        if (value.length > file.size - offset) {
-            await reader.cancel();
-            throw Error(file.url);
-        }
-        bytes.set(value, offset);
-        offset += value.length;
-    }
-    if (offset !== file.size) throw Error(file.url);
-    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-    if (Array.from(hash, b => b.toString(16).padStart(2, "0")).join("") !== file.sha256) throw Error(file.url);
-    return new Blob([bytes], {type: contentType(new URL(file.url, scope))});
+    const blob = await boundedBlob(response, file.size);
+    if (blob.size !== file.size || await checksum(await blob.arrayBuffer()) !== file.sha256) throw Error(file.url);
+    return blob.slice(0, blob.size, contentType(new URL(file.url, scope)));
 }
 
 async function download(cache, url, file) {
@@ -60,6 +51,7 @@ async function stage(repair) {
         files.some(f => f.size > 64 * 1048576) || entries.size !== files.length) throw Error("Invalid offline catalog");
     const cache = await caches.open(name);
     try {
+        const previous = repair ? null : await previousInstallation();
         let received = 0;
         for (const [url, file] of entries) {
             let valid = false;
@@ -71,12 +63,17 @@ async function stage(repair) {
                     // Re-fetch only missing or damaged files of this exact revision.
                 }
             }
-            if (!valid) await download(cache, url, file);
+            if (!valid) {
+                const blob = await reusableFile(previous, file) || await patchArchive(previous, file);
+                if (blob) await cache.put(url, new Response(blob));
+                else await download(cache, url, file);
+            }
             received += file.size;
             for (const client of await self.clients.matchAll({includeUncontrolled:true, type:"window"})) {
                 if (installer(client)) client.postMessage({received, revision});
             }
         }
+        await cache.put(inventory, new Response(JSON.stringify(files)));
     } catch (err) {
         if (!repair) await caches.delete(name);
         throw err;

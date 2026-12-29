@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 
 const timeout = 60000;
 
-async function install(page,base) {
+export async function install(page,base) {
     await page.goto(base+"offline.html");
     await page.click("#install");
     return installationResult(page,base);
 }
 
-async function installationResult(page,base) {
+export async function installationResult(page,base) {
     await page.waitForFunction(()=>!document.querySelector("#play").hidden || !document.querySelector("#install").disabled,null,{timeout});
     assert.ok(await page.locator("#play").isVisible(),await page.locator("#status").innerText());
     const revision = await page.locator("html").getAttribute("data-revision");
@@ -17,7 +17,7 @@ async function installationResult(page,base) {
     return revision;
 }
 
-async function openGame(page,base,backend,expected) {
+export async function openGame(page,base,backend,expected) {
     const res = await page.goto(base+"offline/",{timeout});
     assert.ok(res.fromServiceWorker() && res.status()===200,base);
     await page.waitForFunction(()=>globalThis.aegoGame?.frames()>=5 || document.querySelector("#error:not([hidden])"),null,{timeout});
@@ -32,12 +32,12 @@ async function openGame(page,base,backend,expected) {
     assert.equal(state.renderer==="Canvas 2D",backend==="canvas2d");
 }
 
-async function readSlot(page) {
+export async function readSlot(page) {
     return page.evaluate(()=>Object.entries(localStorage).find(([k])=>k.endsWith("/receiver.aesave"))?.[1]);
 }
 
 // Drive the real receiver button in the 704 × 396 safe area.
-async function tapSlot(page,x) {
+export async function tapSlot(page,x) {
     await page.bringToFront();
     const canvas = page.locator("#game");
     await canvas.focus();

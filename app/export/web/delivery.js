@@ -1,7 +1,7 @@
 "use strict";
 
 // Each player owns a download budget and one immutable catalog.
-function aegoDelivery(build, progress, {ru=false, stall=8000}={}) {
+function aegoDelivery(build, progress, {ru=false, stall=8000, base=""}={}) {
     const PARALLEL = 6;
     // Abort stalled transfers and retry past the HTTP cache.
     const TRIES = 3;
@@ -58,7 +58,7 @@ function aegoDelivery(build, progress, {ru=false, stall=8000}={}) {
         try {
             const headers = range ? { Range: `bytes=${range.at}-${range.at + range.length - 1}` } : {};
             if (range?.identity.etag?.startsWith('"')) headers["If-Range"] = range.identity.etag;
-            const resp = await fetch(url, { signal: ctl.signal, cache, headers, redirect: "error" });
+            const resp = await fetch(base + url, { signal: ctl.signal, cache: base ? "no-store" : cache, headers, redirect: "error" });
             if (resp.redirected) throw new Error("Unexpected redirect for " + url);
             if (resp.status === 304 && cache === "default") throw new TransientFetch(url + ": missing cached response", 0);
             if (resp.status === 429 || (resp.status >= 500 && resp.status < 600)) {

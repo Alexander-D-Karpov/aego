@@ -11,21 +11,24 @@ import (
 	"os"
 	"path/filepath"
 
+	"go.akarpov.ru/aego/app/export/content"
 	"go.akarpov.ru/aego/app/export/webaudio"
 	"go.akarpov.ru/aego/runtime/bundle"
 )
 
 const (
-	offlinePage      = "offline.html"
-	offlineWorker    = "offline.js"
-	offlineLimit     = 128 << 20
-	offlineFileLimit = 64 << 20
+	offlinePage       = "offline.html"
+	offlineWorker     = "offline.js"
+	offlineLimit      = 128 << 20
+	offlineFileLimit  = 64 << 20
+	offlineBlockLimit = 8192
 )
 
 type offlineEntry struct {
-	URL    string `json:"url"`
-	Size   int64  `json:"size"`
-	SHA256 string `json:"sha256"`
+	Blocks []content.Block `json:"blocks,omitempty"`
+	URL    string          `json:"url"`
+	Size   int64           `json:"size"`
+	SHA256 string          `json:"sha256"`
 }
 
 var installTemplate = template.Must(template.ParseFS(webFS, "web/"+offlinePage))
@@ -66,7 +69,7 @@ func (j *job) packOffline(build string) error {
 		if versioned {
 			name += "?v=" + build
 		}
-		entries = append(entries, offlineEntry{name, n, hex.EncodeToString(h.Sum(nil))})
+		entries = append(entries, offlineEntry{URL: name, Size: n, SHA256: hex.EncodeToString(h.Sum(nil))})
 		return nil
 	}
 	for _, name := range []string{webIndex, webExec, webLoader, WebWasm, webaudio.Host, webaudio.Worker, webaudio.Reactor, "data/" + WebFiles, "data/" + bundle.ManifestFile} {
@@ -79,9 +82,14 @@ func (j *job) packOffline(build string) error {
 			return err
 		}
 	}
+	remaining := offlineBlockLimit
 	for _, f := range j.files {
 		if err := add("data/"+f.Path, false); err != nil {
 			return err
+		}
+		if supported && len(f.Blocks) <= remaining {
+			entries[len(entries)-1].Blocks = f.Blocks
+			remaining -= len(f.Blocks)
 		}
 	}
 	var revision string
@@ -95,6 +103,14 @@ func (j *job) packOffline(build string) error {
 			return err
 		}
 		body := append(append([]byte("const files = "), list...), ';', '\n')
+		for _, script := range []string{webDelivery, "patch.js"} {
+			raw, err := webFS.ReadFile("web/" + script)
+			if err != nil {
+				return err
+			}
+			body = append(body, raw...)
+			body = append(body, '\n')
+		}
 		body = append(body, code...)
 		revision = fmt.Sprintf("%x", sha256.Sum256(body))
 		dir := filepath.Join(j.out, "offline")

@@ -25,6 +25,15 @@ tool in a temporary directory, keeps its loose and packed game data, then
 replaces the web player with the current one. The same Save and Load actions
 run on those games and a new split export after the sources are moved away.
 
+## Offline updates
+
+Run `AEGO_CI_PREPARED=1 make web-update-check`. The same local URL serves
+three Last Signal exports in succession. Start without Night watch, install
+it, change the antenna image, then return to the base game. The check reads a
+voice recording across the update and compares the new files with a separate
+clean installation. It also cancels one of two concurrent reads and reports
+archive bytes received with and without HTTP range support.
+
 ## HTTP delivery
 
 Run `AEGO_CI_PREPARED=1 make web-delivery-check` from the repository root.
