@@ -182,6 +182,13 @@ func TestIncompatibleUpdateAndLock(t *testing.T) {
 		t.Fatal("other project")
 	}
 	next.Project = c.Project
+	next.AppID = "org.example.beta"
+	next.data.Game.AppID = next.AppID
+	if _, err := Compare(c, next); err == nil {
+		t.Fatal("other application ID")
+	}
+	next.data.Game.AppID = ""
+	next.AppID = ""
 	e, _ := next.data.Index.Lookup(ids.AssetID{Lo: 2})
 	e.Artifacts[0].Hash = "different"
 	if _, err := Compare(c, next); err == nil {
@@ -262,5 +269,41 @@ func TestResumeAcrossInitializationAndDifferentTrial(t *testing.T) {
 				t.Fatal(trial, err)
 			}
 		})
+	}
+}
+
+func TestContentApplicationBoundary(t *testing.T) {
+	ctx, store := t.Context(), filepath.Join(t.TempDir(), "versions")
+	base := initial(t, store)
+	dir, next := fixture(t, 2, false)
+	d := next.data
+	d.Game.AppID = "org.example.beta"
+	d.Generation = d.PackageGeneration()
+	raw, err := bundle.EncodeData(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	put(t, dir, bundle.ManifestFile, raw)
+	c, err := Verify(ctx, dir)
+	if err != nil || c.AppID != d.Game.AppID || c.Project != base.Project || c.Generation == next.Generation {
+		t.Fatal(c, err)
+	}
+	for _, id := range []string{"", c.AppID} {
+		copy := *c
+		copy.AppID = id
+		b, err := json.Marshal(copy)
+		if err != nil {
+			t.Fatal(err)
+		}
+		put(t, dir, CatalogFile, b)
+		if _, err := ReadCatalog(dir); (err == nil) != (id == c.AppID) {
+			t.Fatalf("application ID %q: %v", id, err)
+		}
+	}
+	if _, err := Stage(ctx, dir, store, c.Revision, DefaultQuota); err == nil {
+		t.Fatal("staged content for another application")
+	}
+	if active, err := Status(store); err != nil || active.Current != base.Revision || active.Trial != "" {
+		t.Fatal(active, err)
 	}
 }

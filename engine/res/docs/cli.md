@@ -289,6 +289,8 @@ Choose a new directory for `versions`. The first command in the content group co
 
 After exporting a second build to `build2`, run `aego content diff build1/data build2/data`. Inspect changed IDs, transfer bytes and peak storage. Stage again with the second revision. An optional final argument limits local data in bytes, including retained builds. Repeat the command after an interruption. Use `aego content rollback versions "$revision"` with the trial ID to discard it, or with the active ID to restore the previous selection when no trial is pending. Read `current` from status and launch with `--data "versions/$current"`.
 
+Keep the same application ID across updates. If the build preset leaves it empty, the game uses its module name. Give each application ID its own installation directory, even when two builds share the same project.
+
 To stage data from a server, use `aego content fetch "$base/data/" versions "$revision"`. Set `$revision` to the exact value from the trusted build. Serve `content.json`, `manifest.aetext` and the archives under one versioned directory. Use HTTPS or a numeric loopback address for a local test. Do not include credentials or query parameters. The client rejects redirects. It rechecks partial blocks on retry and accepts a full response instead of a range only for archives up to 2 MiB. Confirm the trial after restarting and testing the game.
 
 For web hosting, serve each release at a distinct URL. Serve WASM as `application/wasm` and archives as `application/octet-stream` with byte ranges and no transparent recompression. For cross-origin delivery allow the game origin and expose `Content-Range` and `ETag`. Cache immutable URLs only while their contents stay fixed.

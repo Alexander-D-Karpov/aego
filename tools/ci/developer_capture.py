@@ -91,6 +91,10 @@ def export_cases():
     target = local_target()
     if not target:
         return
+    for kind, cache, transfer in product(("loose", "single", "multiple"), ("cold", "warm"), ("full", "range")):
+        path = f"{kind}/{cache}/{transfer}"
+        yield ("S16-J01", f"{target}/{path}/{kind}", "export", "app/export",
+               "TestExportCompatibility", f"compatibility {path} checked")
     for game, mode in product(acceptance.GAMES, ("debug", "development", "release")):
         path = f"{game}/{mode}"
         test = "TestStandaloneProfiles/" + path
@@ -620,7 +624,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if row["case"] == "S16-L04" or row["case"].startswith(("S16-G", "S16-H", "S16-I")):
+                    if row["case"] == "S16-L04" or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J")):
                         success = success and guide_observed(text, message)
                     status = "PASS" if success else "FAIL"
                     reason = "" if success else f"Check {test} in {log.name}, group exit {code}"

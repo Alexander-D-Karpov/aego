@@ -23,6 +23,7 @@ type Catalog struct {
 	Revision   string   `json:"revision"`
 	Generation string   `json:"generation"`
 	Project    string   `json:"project"`
+	AppID      string   `json:"appId,omitempty"`
 	Target     string   `json:"target"`
 	Engine     string   `json:"engine"`
 	Version    string   `json:"version"`
@@ -107,7 +108,7 @@ func Inspect(ctx context.Context, dir string) (*Catalog, error) {
 	}
 	manifest := Object{Path: bundle.ManifestFile, Size: int64(len(raw)), Hash: digest(raw)}
 	manifest.Blocks = []Block{{0, manifest.Size, manifest.Hash}}
-	c := &Catalog{Format: 1, Generation: d.Generation, Project: d.Game.Module, Target: d.Target, Engine: d.Engine, Version: d.Game.Version, Bytes: manifest.Size, Files: []Object{manifest}, data: d}
+	c := &Catalog{Format: 1, Generation: d.Generation, Project: d.Game.Module, AppID: d.Game.AppID, Target: d.Target, Engine: d.Engine, Version: d.Game.Version, Bytes: manifest.Size, Files: []Object{manifest}, data: d}
 	h := sha256.New()
 	h.Write([]byte(manifest.Hash))
 	buf := make([]byte, 128<<10)
@@ -274,7 +275,7 @@ func Compare(old, next *Catalog) (Plan, error) {
 	}
 	p := Plan{To: next.Revision, Peak: next.Bytes}
 	if old != nil {
-		if old.Project != next.Project || old.Target != next.Target || old.Engine != next.Engine || old.data.Game.MainScene != next.data.Game.MainScene {
+		if old.Project != next.Project || old.data.Game.ApplicationID() != next.data.Game.ApplicationID() || old.Target != next.Target || old.Engine != next.Engine || old.data.Game.MainScene != next.data.Game.MainScene {
 			return Plan{}, errors.New("different project, target or engine")
 		}
 		p.From = old.Revision
@@ -351,7 +352,7 @@ func decodeCatalog(raw, manifest []byte) (*Catalog, error) {
 	if err != nil {
 		return nil, err
 	}
-	if len(d.Packages) == 0 || c.Format != 1 || c.Generation != d.Generation || c.Project != d.Game.Module || c.Engine != d.Engine || c.Target != d.Target || c.Version != d.Game.Version || len(c.Files) != len(d.Packages)+1 {
+	if len(d.Packages) == 0 || c.Format != 1 || c.Generation != d.Generation || c.Project != d.Game.Module || c.AppID != d.Game.AppID || c.Engine != d.Engine || c.Target != d.Target || c.Version != d.Game.Version || len(c.Files) != len(d.Packages)+1 {
 		return nil, errors.New("catalog does not match the manifest")
 	}
 	hash := sha256.New()
