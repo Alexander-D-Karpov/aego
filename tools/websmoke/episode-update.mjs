@@ -8,7 +8,7 @@ import {install,installationResult,openGame,loadChapter,readSlot,tapSlot} from "
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const timeout = 60000;
 
-function edition(root,layout,name) {
+export function edition(root,layout,name) {
     const dir = path.join(root,name,layout);
     const data = file => fs.readFileSync(path.join(dir,"data",file));
     const files = JSON.parse(data("files.json"));
@@ -110,7 +110,9 @@ async function verifyInstalled(setup,url,to) {
     const hashes = {};
     for (const file of [to.filesManifest,...to.files]) {
         const hash = await setup.evaluate(async path=>{
-            const res = await caches.match(new URL("offline/data/"+path,location.href));
+            const scope = new URL("./offline/",location.href);
+            const cacheName = "aego-game:"+scope.href+"#"+document.documentElement.dataset.revision;
+            const res = await caches.match(new URL("offline/data/"+path,location.href),{cacheName});
             const raw = await res.arrayBuffer();
             const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256",raw));
             return [...bytes].map(n=>n.toString(16).padStart(2,"0")).join("");

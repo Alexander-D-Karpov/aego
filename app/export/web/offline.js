@@ -5,6 +5,10 @@ const name = prefix + revision;
 const entries = new Map(files.map(file => [new URL(file.url, scope).href, file]));
 const index = new URL("index.html", scope).href;
 const total = files.reduce((sum, file) => sum + file.size, 0);
+const params = new URL(self.location.href).searchParams;
+const fallback = params.get("previous");
+const previousURL = new URL("previous/",scope).href;
+const confirmed = new URL(".ready",scope);
 
 function contentType(url) {
     const path = new URL(url).pathname;
@@ -46,8 +50,7 @@ function installer(client) {
     return client?.url?.split(/[?#]/)[0] === setup;
 }
 
-function validateInstallation() {
-    const params = new URL(self.location.href).searchParams;
+async function validateInstallation() {
     const old = self.registration.active;
     const active = old && new URL(old.scriptURL).searchParams;
     for (const key of ["project","code"]) {
@@ -56,7 +59,14 @@ function validateInstallation() {
             (active && active.get(key) !== value)) throw Error("Incompatible game installation");
     }
     if (params.get("v") !== revision || entries.size !== files.length ||
+        params.get("catalog") !== await checksum(await new Blob([JSON.stringify(files)]).arrayBuffer()) ||
         !Number.isSafeInteger(total) || total > 128 * 1048576) throw Error("Invalid offline catalog");
+    if (fallback) {
+        const hash = params.get("previousCatalog");
+        const matches = (id,key) => active?.get(id) === fallback && active.get(key) === hash;
+        if (fallback === revision || !/^[a-f0-9]{64}$/.test(fallback) || !/^[a-f0-9]{64}$/.test(hash) ||
+            !(matches("v","catalog") || matches("previous","previousCatalog"))) throw Error("Invalid fallback");
+    }
     for (const [url,file] of entries) {
         if (!url.startsWith(scope) || !/^(?:[a-zA-Z0-9_-]+\.[a-z]+(?:\?v=[a-f0-9]+)?|data\/(?:files\.json|manifest\.aetext)\?v=[a-f0-9]+|data\/[a-f0-9]{64}\.aepak)$/.test(file.url) ||
             !/^[a-f0-9]{64}$/.test(file.sha256) || !Number.isSafeInteger(file.size) ||
@@ -65,22 +75,17 @@ function validateInstallation() {
 }
 
 async function stage(repair) {
-    validateInstallation();
+    await validateInstallation();
+    const active = self.registration.active;
+    const installed = active && new URL(active.scriptURL).searchParams;
+    const reused = repair || installed?.get("v") === revision || installed?.get("previous") === revision;
     const cache = await caches.open(name);
     try {
         const previous = repair ? null : await previousInstallation();
         let received = 0;
         for (const [url, file] of entries) {
-            let valid = false;
-            if (repair) {
-                try {
-                    await checked(await cache.match(url), file);
-                    valid = true;
-                } catch {
-                    // Re-fetch only missing or damaged files of this exact revision.
-                }
-            }
-            if (!valid) {
+            const saved = await cache.match(url);
+            if (!saved || !await checked(saved,file).catch(()=>null)) {
                 const blob = await reusableFile(previous, file) || await patchArchive(previous, file);
                 if (blob) await cache.put(url, new Response(blob));
                 else await download(cache, url, file);
@@ -92,38 +97,56 @@ async function stage(repair) {
         }
         await cache.put(inventory, new Response(JSON.stringify(files)));
     } catch (err) {
-        if (!repair) await caches.delete(name);
+        if (!reused && (!active || !interrupted(err))) await caches.delete(name);
         throw err;
     }
 }
 
 self.addEventListener("install", e => e.waitUntil(stage(false)));
 
+function interrupted(err) {
+    return ["TypeError","AbortError"].includes((err.cause || err).name);
+}
+
+async function confirmTrial() {
+    const cache = await caches.open(name);
+    if (await cache.match(confirmed)) return;
+    await cache.put(confirmed,new Response(revision));
+    if (!fallback || self.registration.installing || self.registration.waiting) return;
+    const users = await self.clients.matchAll({type:"window"});
+    if (!users.some(user=>user.url.startsWith(previousURL))) await caches.delete(prefix+fallback);
+}
+
 let repairing;
 self.addEventListener("message", e => {
+    if ((e.source?.url === scope || e.source?.url === index) &&
+        e.data?.started && entries.has(scope+"loader.js?v="+e.data.started)) {
+        e.waitUntil(confirmTrial());
+        return;
+    }
     const port = e.ports[0];
     if (!port || !installer(e.source) || e.data?.repair !== revision) return;
     repairing ??= stage(true).finally(() => { repairing = null; });
     e.waitUntil(repairing.then(() => port.postMessage(true), () => port.postMessage(false)));
 });
 
-// Let the browser finish sessions using the previous worker before retiring its files.
+// Activation ends old sessions, but the replacement still needs to render its first frame.
 self.addEventListener("activate", e => e.waitUntil((async () => {
     for (const key of await caches.keys()) {
-        if (key.startsWith(prefix) && key !== name) await caches.delete(key);
+        if (key.startsWith(prefix) && key !== name && key !== prefix+fallback) await caches.delete(key);
     }
 })()));
 
 let lastArchive;
-async function serve(request, url, file) {
+async function serve(request, url, file, cacheName) {
     let blob;
     try {
-        if (lastArchive?.url === url) {
+        if (lastArchive?.url === url && lastArchive.cacheName === cacheName) {
             blob = lastArchive.blob;
         } else {
-            const cached = await caches.match(url, {cacheName:name});
+            const cached = await caches.match(url, {cacheName});
             blob = await checked(cached, file);
-            if (file.url.endsWith(".aepak")) lastArchive = {url, blob};
+            if (file.url.endsWith(".aepak")) lastArchive = {url, blob, cacheName};
         }
     } catch {
         return new Response("Offline files unavailable. Reinstall from ../offline.html", {status:503});
@@ -141,10 +164,29 @@ async function serve(request, url, file) {
     return new Response(blob.slice(start, end + 1), {status:206, headers});
 }
 
+async function servePrevious(request) {
+    const cacheName = prefix+fallback;
+    try {
+        const response = await caches.match(inventory,{cacheName});
+        const bytes = await boundedBlob(response,2*1048576);
+        if (await checksum(await bytes.arrayBuffer()) !== params.get("previousCatalog")) throw Error("Invalid inventory");
+        const path = request.url.slice(previousURL.length) || "index.html";
+        const file = JSON.parse(await bytes.text()).find(item=>item.url===path);
+        if (file) return serve(request,scope+path,file,cacheName);
+        return new Response(null,{status:404});
+    } catch {
+        return new Response("Previous version unavailable.",{status:503});
+    }
+}
+
 self.addEventListener("fetch", e => {
     const url = e.request.url;
     if (!url.startsWith(scope) || e.request.method !== "GET") return;
+    if (fallback && url.startsWith(previousURL)) {
+        e.respondWith(servePrevious(e.request));
+        return;
+    }
     const key = url === scope ? index : url;
     const file = entries.get(key);
-    e.respondWith(file ? serve(e.request, key, file) : new Response(null, {status:404}));
+    e.respondWith(file ? serve(e.request, key, file, name) : new Response(null, {status:404}));
 });

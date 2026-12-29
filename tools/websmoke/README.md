@@ -38,6 +38,13 @@ Use `make web-update-reject-check` to serve another app, changed scripts,
 a conflicting path, a bad size and corrupted archives at the same address.
 After each rejection the original copy must still start without the server.
 
+Run `make web-update-restart-check` to interrupt the download, verification,
+activation and first launch. Each check closes the browser and reopens its
+temporary profile with the server disconnected. The verification test pauses
+a copy of the service worker just before it writes the catalog. The launch
+test interrupts WebAssembly startup. Both versions must load the original save.
+Set `AEGO_EPISODE_CASE` to rerun a single browser and renderer.
+
 ## HTTP delivery
 
 Run `AEGO_CI_PREPARED=1 make web-delivery-check` from the repository root.

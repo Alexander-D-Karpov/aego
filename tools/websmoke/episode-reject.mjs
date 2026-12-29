@@ -20,7 +20,8 @@ function badCatalog(dir,fault) {
     const id = hash(data);
     return {
         "offline/offline.js":Buffer.from('const revision = "'+id+'";\n'+data),
-        "offline.html":Buffer.from(fs.readFileSync(path.join(dir,"offline.html"),"utf8").replace(old,id))
+        "offline.html":Buffer.from(fs.readFileSync(path.join(dir,"offline.html"),"utf8").replace(old,id)
+            .replace(/data-catalog="\w+"/,'data-catalog="'+hash(JSON.stringify(files))+'"'))
     };
 }
 

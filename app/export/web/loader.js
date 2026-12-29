@@ -12,6 +12,27 @@
     const mute = document.getElementById("mute");
 
     const ru = globalThis.navigator?.language?.toLowerCase().startsWith("ru") ?? false;
+    const controller = globalThis.navigator?.serviceWorker?.controller;
+    const trial = controller && new URL(controller.scriptURL);
+    const main = trial && trial.pathname.endsWith("/offline/offline.js") &&
+        [new URL(".",trial).href,new URL("index.html",trial).href].includes(location.href);
+    let startedFrames = false;
+    async function offerPrevious() {
+        if (!main || startedFrames || !trial.searchParams.has("previous")) return;
+        const key = "aego-game:"+new URL(".",trial).href+"#"+trial.searchParams.get("previous");
+        if (await caches.has(key)) {
+            const link = document.getElementById("previous");
+            link.textContent = ru ? "Запустить предыдущую версию" : "Play previous version";
+            link.hidden = false;
+        }
+    }
+    if (main) setTimeout(()=>offerPrevious().catch(()=>{}),12000);
+    function confirmTrial() {
+        if (!errorBox.hidden || !globalThis.aegoGame) return;
+        if (globalThis.aegoGame.frames()<1) return requestAnimationFrame(confirmTrial);
+        startedFrames = true;
+        controller.postMessage({started:build});
+    }
     globalThis.aegoSaveUnavailable = () => {
         const notice = document.getElementById("save-recovery");
         const close = notice.querySelector("button");
@@ -81,12 +102,14 @@
         errorBox.textContent = String(msg).slice(0, 4096);
         errorBox.hidden = false;
         diagnostics();
+        offerPrevious().catch(()=>{});
         if (!loader.isConnected) document.body.appendChild(loader);
     }
 
     globalThis.aegoFail = fail;
     globalThis.aegoStarted = function () {
         playing = true;
+        if (main) requestAnimationFrame(confirmTrial);
         window.aegoBoot = Math.round(performance.now() - started);
         if (canvas.dataset.aegoRenderer === "canvas2d") {
             const note = document.createElement("div");

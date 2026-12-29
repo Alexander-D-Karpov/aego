@@ -373,13 +373,14 @@ try-size:
 	go run ./tools/wasmsize -top 40 .cache/aego-try.wasm
 	go run ./tools/wasmsize -top 15 -depth 2 -prev .cache/aego-try.size.json .cache/aego-try.wasm
 
-.PHONY: web-episode-check web-delivery-check web-compatibility-check web-update-check web-update-reject-check
+.PHONY: web-episode-check web-delivery-check web-compatibility-check web-update-check web-update-reject-check web-update-restart-check
 web-episode-check: WEB_EPISODE_TEST := TestWebEpisode
 web-delivery-check: WEB_EPISODE_TEST := TestWebDelivery
 web-compatibility-check: WEB_EPISODE_TEST := TestWebCompatibility
 web-update-check: WEB_EPISODE_TEST := TestWebUpdate
 web-update-reject-check: WEB_EPISODE_TEST := TestWebRejectedUpdate
-web-episode-check web-delivery-check web-compatibility-check web-update-check web-update-reject-check: web-deps
+web-update-restart-check: WEB_EPISODE_TEST := TestWebRestart
+web-episode-check web-delivery-check web-compatibility-check web-update-check web-update-reject-check web-update-restart-check: web-deps
 	CHROMIUM="$(CHROMIUM)" SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 sh tools/websmoke/private-xvfb.sh go test -tags aego_export_smoke -count=1 -timeout=15m -v -run '^$(WEB_EPISODE_TEST)$$' ./app/export
 
 .PHONY: web-offline-check

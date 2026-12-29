@@ -6,6 +6,7 @@ import path from "node:path";
 import { chromium, firefox } from "playwright-core";
 
 import {testRejectedUpdate} from "./episode-reject.mjs";
+import {testRestart} from "./episode-restart.mjs";
 import {testUpdate} from "./episode-update.mjs";
 import {deliveryServer,testDelivery} from "./episode-http.mjs";
 import {loadChapter,missingChapter,offlineEpisode,save} from "./episode-offline.mjs";
@@ -16,6 +17,7 @@ const updateCases = new Map([["update",testUpdate],["reject",testRejectedUpdate]
 const updateCase = updateCases.get(process.argv[3]);
 const channel = {edition:"base", requests:[], block(value) {offline=value;}};
 const legacy = process.argv[3]==="compatibility";
+const restarting = process.argv[3]==="restart";
 const mime = {".js":"text/javascript", ".html":"text/html", ".wasm":"application/wasm", ".json":"application/json"};
 const transfers = [];
 const delivery = deliveryServer();
@@ -24,11 +26,16 @@ let offline = false;
 const server = http.createServer(async (req,res) => {
     if (offline) return req.socket.destroy();
     if (delivery.serve(req,res)) return;
-    const match = new URL(req.url,"http://localhost").pathname.match(/^\/(range|full)\/(one-video|many-scenes|combined|updated|base|compatibility|channel)\/(loose|single|multiple)\/([\w./-]*)$/);
+    const request = new URL(req.url,"http://localhost");
+    const address = restarting ? channel.restarts.get(request.pathname.split("/")[1]) : null;
+    if (restarting && !address) return res.writeHead(404).end();
+    const route = restarting ? request.pathname.slice(request.pathname.indexOf("/",1)) : request.pathname;
+    const match = route.match(/^\/(range|full)\/(one-video|many-scenes|combined|updated|base|compatibility|channel)\/(loose|single|multiple)\/([\w./-]*)$/);
     if (!match || match[4].split("/").includes("..")) return res.writeHead(404).end();
     const [,transfer,scenario,layout,name] = match;
-    const edition = scenario==="channel" ? channel.edition : scenario;
+    const edition = address?.edition || (scenario==="channel" ? channel.edition : scenario);
     const file = path.join(root,edition,layout,name || "index.html");
+    if (address && address.serve(req,res,name)) return;
     const replacement = scenario==="channel" && channel.replace?.[name];
     if (Buffer.isBuffer(replacement)) {
         return res.writeHead(200,{"Content-Type":mime[path.extname(name)],"Cache-Control":"no-store"}).end(replacement);
@@ -214,9 +221,16 @@ try {
             const key = type.name()+"/"+backend;
             if (process.env.AEGO_EPISODE_CASE && process.env.AEGO_EPISODE_CASE!==key) continue;
             const canvas = backend==="canvas2d";
-            const browser = await type.launch(type===chromium ?
+            const options = type===chromium ?
                 {executablePath:process.env.CHROMIUM||"/usr/bin/chromium",args:["--mute-audio",...(canvas?["--disable-webgl"]:["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"])]} :
-                {executablePath:process.env.FIREFOX,headless:!process.env.DISPLAY,firefoxUserPrefs:{"webgl.disabled":canvas,"webgl.force-enabled":!canvas,"media.volume_scale":"0.0"}});
+                {executablePath:process.env.FIREFOX,headless:!process.env.DISPLAY,firefoxUserPrefs:{"webgl.disabled":canvas,"webgl.force-enabled":!canvas,"media.volume_scale":"0.0"}};
+            if (restarting) {
+                channel.restarts = new Map();
+                await testRestart(type,options,backend,root,"http://127.0.0.1:"+server.address().port+"/",channel);
+                count++;
+                continue;
+            }
+            const browser = await type.launch(options);
             try {
                 console.log(key,browser.version());
                 const scenarios = updateCase?["channel"]:legacy?["compatibility"]:deliveryOnly?["many-scenes"]:["one-video","many-scenes","combined"];

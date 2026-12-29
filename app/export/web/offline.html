@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-revision="{{.Revision}}" data-bytes="{{.Bytes}}" data-project="{{.Identity.Project}}" data-code="{{.Identity.Code}}">
+<html lang="en" data-revision="{{.Revision}}" data-catalog="{{.Catalog}}" data-bytes="{{.Bytes}}" data-project="{{.Identity.Project}}" data-code="{{.Identity.Code}}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{.Title}}</title>
@@ -20,11 +20,12 @@ nav {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
 <nav>
 <button disabled id="install">Save offline</button>
 <a hidden href="offline/" id="play">Play offline</a>
+<a hidden href="offline/previous/" id="previous">Play previous version</a>
 <a href="./" id="online">Play online</a>
 </nav>
 <script>
 const $ = id => document.getElementById(id);
-const {revision, bytes, project, code} = document.documentElement.dataset;
+const {revision, catalog, bytes, project, code} = document.documentElement.dataset;
 const ru = navigator.language.toLowerCase().startsWith("ru");
 const text = (en, rus) => ru ? rus : en;
 document.documentElement.lang = ru ? "ru" : "en";
@@ -39,6 +40,7 @@ const unavailable = text("Offline storage unavailable. You can play online.",
                          "Хранилище недоступно. Можно играть по сети.");
 $("size").textContent = text("Game size · ", "Размер игры · ") + size(bytes);
 $("play").textContent = text("Play offline", "Играть без сети");
+$("previous").textContent = text("Play previous version", "Запустить предыдущую версию");
 $("online").textContent = text("Play online", "Играть по сети");
 button.textContent = text("Save offline","Сохранить игру");
 function ready() {
@@ -46,6 +48,16 @@ function ready() {
     button.hidden = true;
     bar.value = Number(bytes);
     statusLine.textContent = text("Ready. Bookmark the offline game for later.", "Готово. Добавьте страницу игры без сети в закладки.");
+    showPrevious().catch(()=>{});
+}
+async function showPrevious() {
+    const reg = await api.getRegistration("./offline/");
+    if (!reg?.active || reg.scope !== new URL("./offline/",location.href).href) return;
+    const active = new URL(reg.active.scriptURL).searchParams;
+    const prev = active.get("previous");
+    const keys = await caches.keys();
+    const prefix = "aego-game:"+reg.scope+"#";
+    $("previous").hidden = active.get("project") !== project || !prev || !keys.includes(prefix+prev);
 }
 function failed() {
     button.disabled = false;
@@ -69,6 +81,7 @@ async function install() {
     const workerURL = new URL("offline/offline.js?v=" + revision,location.href);
     workerURL.searchParams.set("project", project);
     workerURL.searchParams.set("code", code);
+    workerURL.searchParams.set("catalog", catalog);
     const current = await api.getRegistration("./offline/");
     if (current?.active && current.scope === new URL("./offline/",location.href).href) {
         const existing = new URL(current.active.scriptURL).searchParams;
@@ -78,6 +91,18 @@ async function install() {
                 "This address holds a different game or code version. Keep the installed copy and open the new release at a separate address.",
                 "По этому адресу установлена другая игра или версия кода. Старая копия сохранена. Откройте новый выпуск по отдельному адресу.");
             return;
+        }
+        if (existing.get("v") === revision) {
+            workerURL.href = current.active.scriptURL;
+        } else if (existing.has("catalog")) {
+            const cacheName = "aego-game:"+current.scope+"#"+existing.get("v");
+            const ready = await caches.match(new URL(".ready",current.scope),{cacheName});
+            const pending = existing.has("previous") && !ready;
+            const prev = existing.get(pending?"previous":"v");
+            if (prev !== revision) {
+                workerURL.searchParams.set("previous",prev);
+                workerURL.searchParams.set("previousCatalog",existing.get(pending?"previousCatalog":"catalog"));
+            }
         }
     }
     const existing = [current?.active,current?.waiting,current?.installing].some(w => w?.scriptURL === workerURL.href);
@@ -129,6 +154,8 @@ if (!revision) {
     statusLine.textContent = unavailable;
 } else {
     statusLine.textContent = hint;
+    showPrevious().catch(()=>{});
+    window.addEventListener("pageshow",()=>showPrevious().catch(()=>{}));
     button.disabled = false;
     api.addEventListener("message", event => {
         if (!button.disabled || button.hidden || event.data?.revision !== revision || event.origin !== location.origin) return;

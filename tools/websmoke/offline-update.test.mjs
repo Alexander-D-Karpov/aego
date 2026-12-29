@@ -33,7 +33,8 @@ function fixture({badInventory=false,badSource=false,corrupt=false,full=false,in
         },
         open:async key=>{
             assert.equal(key,installedKey);
-            return {put:async (url,response)=>staged.set(String(url),await response.text())};
+            return {put:async (url,response)=>staged.set(String(url),await response.text()),
+                match:async url=>staged.has(String(url))?new Response(staged.get(String(url))):undefined};
         },
         delete:async key=>{
             assert.equal(key,installedKey);
@@ -52,7 +53,7 @@ function fixture({badInventory=false,badSource=false,corrupt=false,full=false,in
     if (invalid==="project" || invalid==="code") active.set(invalid,"e".repeat(64));
     const self = {
         registration:{scope,active:{scriptURL:scope+"offline.js?v="+original+"&"+active}},
-        location:{href:scope+"offline.js?v="+revision+identity},
+        location:{href:scope+"offline.js?v="+revision+identity+"&catalog="+(invalid==="catalog"?original:digest(JSON.stringify([next])))},
         clients:{matchAll:async()=>[]},addEventListener(){}
     };
     const run = vm.runInNewContext(source+"\n() => stage(false)",{
@@ -88,12 +89,22 @@ for (const mode of ["badSource","badInventory"]) {
     });
 }
 
-for (const invalid of ["project","code","path","size"]) {
+for (const invalid of ["project","code","path","size","catalog"]) {
     test("reject "+invalid+" before staging",async()=>{
         const f = fixture({invalid});
         await assert.rejects(f.run,/Invalid offline|Incompatible game/);
         assert.deepEqual(f.requests,[]);
         assert.equal(f.previous.get(f.old),"abcde");
         assert.equal(f.staged.size,0);
+    });
+}
+
+for (const valid of [true,false]) {
+    test("only reuse verified staging bytes after a restart, valid "+valid,async()=>{
+        const f = fixture();
+        f.staged.set(f.next,valid?f.data:"broken");
+        await f.run();
+        assert.equal(f.staged.get(f.next),f.data);
+        assert.deepEqual(f.requests,valid?[]:["bytes=2-3"]);
     });
 }

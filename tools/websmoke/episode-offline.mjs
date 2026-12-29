@@ -12,13 +12,18 @@ export async function installationResult(page,base) {
     await page.waitForFunction(()=>!document.querySelector("#play").hidden || !document.querySelector("#install").disabled,null,{timeout});
     assert.ok(await page.locator("#play").isVisible(),await page.locator("#status").innerText());
     const revision = await page.locator("html").getAttribute("data-revision");
-    const keys = await page.evaluate(()=>caches.keys());
-    assert.deepEqual(keys,["aego-game:"+base+"offline/#"+revision]);
+    const {keys,previous} = await page.evaluate(async()=>{
+        const reg = await navigator.serviceWorker.getRegistration("./offline/");
+        return {keys:await caches.keys(),previous:new URL(reg.active.scriptURL).searchParams.get("previous")};
+    });
+    const prefix = "aego-game:"+base+"offline/#";
+    assert.ok(keys.includes(prefix+revision));
+    assert.ok(keys.filter(key=>key.startsWith(prefix)).every(key=>key===prefix+revision || previous && key===prefix+previous));
     return revision;
 }
 
-export async function openGame(page,base,backend,expected) {
-    const res = await page.goto(base+"offline/",{timeout});
+export async function openGame(page,base,backend,expected,previous=false) {
+    const res = await page.goto(base+"offline/"+(previous?"previous/":""),{timeout});
     assert.ok(res.fromServiceWorker() && res.status()===200,base);
     await page.waitForFunction(()=>globalThis.aegoGame?.frames()>=5 || document.querySelector("#error:not([hidden])"),null,{timeout});
     const state = await page.evaluate(async ()=>{
@@ -30,6 +35,13 @@ export async function openGame(page,base,backend,expected) {
     assert.ok(!state.error && state.frames>=5 && state.renderer,JSON.stringify(state));
     assert.equal(state.generation,expected.generation);
     assert.equal(state.renderer==="Canvas 2D",backend==="canvas2d");
+    if (!previous) await page.waitForFunction(async()=>{
+        const worker = new URL(navigator.serviceWorker.controller.scriptURL);
+        const scope = new URL(".",worker);
+        const prefix = "aego-game:"+scope.href+"#";
+        const cacheName = prefix+worker.searchParams.get("v");
+        return !!await caches.match(new URL(".ready",scope),{cacheName});
+    },null,{timeout:10000});
 }
 
 export async function readSlot(page) {

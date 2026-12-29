@@ -92,6 +92,7 @@ def export_cases():
         "S16-J05": ("TestWebDelivery", "delivery"),
         "S16-J06": ("TestWebUpdate", "queue"),
         "S16-J07": ("TestWebUpdate", "update"),
+        "S16-J08": ("TestWebRestart", "restart"),
         "S16-J09": ("TestWebRejectedUpdate", "rejection"),
         "S16-J10": ("TestWebEpisode", "chapter"),
     }
@@ -103,7 +104,8 @@ def export_cases():
             for target, layout, cache, transfer in product(*acceptance.dimensions(row["id"][4:], action)):
                 if target in acceptance.WEB:
                     path = f"{target}/{layout}/{cache}/{transfer}/{action}"
-                    yield (row["id"], path, "browser", "app/export", test, f"{label} {path} checked")
+                    suite = test + target[3:] if test == "TestWebRestart" else test
+                    yield (row["id"], path, "browser", "app/export", suite, f"{label} {path} checked")
     for game, target, mode in product(acceptance.GAMES, acceptance.DESKTOP, ("server", "mobile")):
         path = f"{game}/{target}/{mode}"
         yield ("S16-I01", f"{path}/{mode}", "nonative", "app/export",

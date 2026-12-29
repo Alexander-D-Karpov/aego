@@ -102,12 +102,13 @@ func (j *job) packOffline(build string) error {
 			remaining -= len(f.Blocks)
 		}
 	}
-	var revision string
+	var revision, catalog string
 	if supported {
 		list, err := json.Marshal(entries)
 		if err != nil {
 			return err
 		}
+		catalog = fmt.Sprintf("%x", sha256.Sum256(list))
 		code, err := webFS.ReadFile("web/" + offlineWorker)
 		if err != nil {
 			return err
@@ -141,10 +142,10 @@ func (j *job) packOffline(build string) error {
 	}
 	var page bytes.Buffer
 	err := installTemplate.Execute(&page, struct {
-		Title, Revision string
-		Bytes           int64
-		Identity        offlineIdentity
-	}{j.webTitle(), revision, total, j.offline})
+		Title, Revision, Catalog string
+		Bytes                    int64
+		Identity                 offlineIdentity
+	}{j.webTitle(), revision, catalog, total, j.offline})
 	if err != nil {
 		return err
 	}

@@ -160,11 +160,11 @@ function aegoDelivery(build, progress, {ru=false, stall=8000, base=""}={}) {
                 if (i + 1 >= TRIES) {
                     if (e?.name === "AbortError") throw new Error(ru
                         ? "Время загрузки истекло. Проверьте соединение и повторите попытку."
-                        : "Download timed out. Check the connection and try again.");
+                        : "Download timed out. Check the connection and try again.",{cause:e});
                     if (e?.name === "TypeError") {
                         throw new Error(ru
                             ? "Не удалось загрузить данные игры. Проверьте сеть, CORS, перенаправления и сжатие архива."
-                            : "Download failed. Check the connection, CORS, redirects and archive encoding.");
+                            : "Download failed. Check the connection, CORS, redirects and archive encoding.",{cause:e});
                     }
                     throw e;
                 }

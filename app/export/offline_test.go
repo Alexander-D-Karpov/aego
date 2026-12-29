@@ -60,8 +60,12 @@ func TestOfflineCatalog(t *testing.T) {
 				t.Fatal("installation and worker identities differ")
 			}
 			list, _, _ := bytes.Cut(body, []byte("\n"))
+			raw := bytes.TrimSuffix(bytes.TrimPrefix(list, []byte("const files = ")), []byte(";"))
+			if !bytes.Contains(page, []byte(fmt.Sprintf(`data-catalog="%x"`, sha256.Sum256(raw)))) {
+				t.Fatal("installer does not identify the rollback catalog")
+			}
 			var files []offlineEntry
-			if err = json.Unmarshal(bytes.TrimSuffix(bytes.TrimPrefix(list, []byte("const files = ")), []byte(";")), &files); err != nil || len(files) != len(assets) {
+			if err = json.Unmarshal(raw, &files); err != nil || len(files) != len(assets) {
 				t.Fatal(err, len(files))
 			}
 			for i, file := range files {

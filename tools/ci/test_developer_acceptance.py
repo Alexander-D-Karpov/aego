@@ -189,6 +189,18 @@ class TestCapture(unittest.TestCase):
             self.assertFalse(guide_observed(line + line, msg))
             self.assertFalse(guide_observed("--- PASS: TestArchivedProjects", msg))
 
+    def test_restart_batches(self):
+        from developer_capture import export_cases, test_batches
+        items = [(variant, test, msg) for case, variant, mode, _, test, msg in export_cases()
+                 if case == "S16-J08" and mode == "browser"]
+        batches = list(test_batches("browser-app-export", items))
+        self.assertEqual(len(batches), len(a.WEB))
+        for _, _, batch in batches:
+            self.assertEqual(len(batch), 32)
+            for variant, test, msg in batch:
+                self.assertEqual(test, "TestWebRestart/" + "/".join(variant.split("/")[1:3]))
+                self.assertEqual(msg, f"restart {variant} checked")
+
     def test_export_batches(self):
         from developer_capture import export_cases, test_batches
         import re
@@ -234,7 +246,7 @@ class TestCapture(unittest.TestCase):
             or (r["case"] in ("S16-I02", "S16-I03", "S16-I04", "S16-I05", "S16-I06", "S16-I07", "S16-I08", "S16-I09", "S16-I10") and r["variant"].split("/")[1] == target)
             or (r["case"] in ("S16-J01", "S16-J02", "S16-J04", "S16-J05", "S16-J06", "S16-J07", "S16-J08", "S16-J09", "S16-J10") and target and r["variant"].startswith(target + "/"))
             or (r["case"].startswith("S16-K") and target and r["variant"].startswith(target + "/"))
-            or (r["case"] in ("S16-J01", "S16-J02", "S16-J04", "S16-J05", "S16-J06", "S16-J07", "S16-J09", "S16-J10") and r["variant"].startswith("web/"))
+            or (r["case"] in ("S16-J01", "S16-J02", "S16-J04", "S16-J05", "S16-J06", "S16-J07", "S16-J08", "S16-J09", "S16-J10") and r["variant"].startswith("web/"))
             or r["case"] in ("S16-F06", "S16-J03")
             or (r["case"] == "S16-F07" and r["variant"] in ("native/hidden", "native/headless"))
             or (r["case"] == "S16-F08" and r["variant"] in ("native/hidden/range", "native/hidden/after", "native/hidden/failure"))

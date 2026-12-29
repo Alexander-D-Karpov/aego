@@ -34,6 +34,10 @@ func TestWebRejectedUpdate(t *testing.T) {
 	runWebEpisode(t, "reject")
 }
 
+func TestWebRestart(t *testing.T) {
+	runWebEpisode(t, "restart")
+}
+
 func TestWebUpdate(t *testing.T) {
 	runWebEpisode(t, "update")
 }
@@ -69,7 +73,9 @@ func runWebEpisode(t *testing.T, suite string) {
 		buildCompatibleGames(t, fixture, &player)
 	default:
 		scenarios := []string{"one-video", "many-scenes", "combined", "base"}
-		if suite == "update" {
+		if suite == "restart" {
+			scenarios = []string{"combined", "updated"}
+		} else if suite == "update" {
 			scenarios = []string{"base", "combined", "updated"}
 		}
 		for _, scenario := range scenarios {
@@ -82,6 +88,32 @@ func runWebEpisode(t *testing.T, suite string) {
 		}
 		putEpisodeFile(t, fixture, "night.aesave", data)
 	}
+	if suite == "restart" {
+		filter := os.Getenv("AEGO_EPISODE_CASE")
+		found := false
+		for _, browser := range []string{"chromium", "firefox"} {
+			for _, renderer := range []string{"webgl2", "canvas2d"} {
+				key := browser + "/" + renderer
+				if filter != "" && filter != key {
+					continue
+				}
+				found = true
+				t.Run(key, func(t *testing.T) {
+					t.Setenv("AEGO_EPISODE_CASE", key)
+					launchWebEpisode(t, root, fixture, suite)
+				})
+			}
+		}
+		if !found {
+			t.Fatalf("unknown AEGO_EPISODE_CASE %q", filter)
+		}
+		return
+	}
+	launchWebEpisode(t, root, fixture, suite)
+}
+
+func launchWebEpisode(t *testing.T, root, fixture, suite string) {
+	t.Helper()
 	cmd := exec.CommandContext(t.Context(), "node", "tools/websmoke/episode.mjs", fixture, suite)
 	cmd.Dir = root
 	out, err := cmd.StdoutPipe()
