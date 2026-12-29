@@ -17,6 +17,14 @@ compares overlapping reads against each original file and checks the aggregate
 startup limits. Set `AEGO_EPISODE_CASE=firefox/webgl2` or another browser and
 backend pair listed below for a local rerun.
 
+## Older games
+
+Run `AEGO_CI_PREPARED=1 make web-compatibility-check` from a checkout with
+the previous release in its Git history. The test builds the older export
+tool in a temporary directory, keeps its loose and packed game data, then
+replaces the web player with the current one. The same Save and Load actions
+run on those games and a new split export after the sources are moved away.
+
 ## HTTP delivery
 
 Run `AEGO_CI_PREPARED=1 make web-delivery-check` from the repository root.

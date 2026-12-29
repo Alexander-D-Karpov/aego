@@ -24,6 +24,10 @@ func TestWebEpisode(t *testing.T) {
 	runWebEpisode(t, "")
 }
 
+func TestWebCompatibility(t *testing.T) {
+	runWebEpisode(t, "compatibility")
+}
+
 func TestWebDelivery(t *testing.T) {
 	runWebEpisode(t, "delivery")
 }
@@ -44,9 +48,12 @@ func runWebEpisode(t *testing.T, suite string) {
 	if err := player.build(); err != nil {
 		t.Fatal(err)
 	}
-	if suite == "delivery" {
+	switch suite {
+	case "delivery":
 		buildWebEpisode(t, fixture, "many-scenes", &player)
-	} else {
+	case "compatibility":
+		buildCompatibleGames(t, fixture, &player)
+	default:
 		for _, scenario := range []string{"one-video", "many-scenes", "combined", "base"} {
 			buildWebEpisode(t, fixture, scenario, &player)
 		}
@@ -122,25 +129,15 @@ func buildWebEpisode(t *testing.T, fixture, scenario string, player *job) {
 	}
 	defer close()
 	for _, layout := range []string{"single", "multiple"} {
-		opts := Options{Project: p, Engine: player.opt.Engine, Out: filepath.Join(fixture, scenario, layout),
-			Profile: bundle.Release, Target: "web", Split: layout == "multiple", SinglePackage: layout == "single", StartMuted: true}
-		rep := &Report{BinarySize: player.rep.BinarySize}
-		j := job{opt: opts, p: p, t: webTarget, snap: snap, goroot: player.goroot, profile: bundle.Release, rep: rep,
-			out: opts.Out, l: layoutFor(webTarget, opts.Out, p)}
+		j := webEpisodeJob(player, p, filepath.Join(fixture, scenario, layout), layout)
+		j.snap = snap
 		if ds := checkInputs(p, snap, bundle.Release, false, &j); Blocking(ds) > 0 {
 			t.Fatalf("%s/%s: %+v", scenario, layout, ds)
 		}
 		if err := j.data(); err != nil {
 			t.Fatal(err)
 		}
-		for _, name := range []string{WebWasm, webaudio.Reactor} {
-			if err := os.Link(filepath.Join(player.out, name), filepath.Join(opts.Out, name)); err != nil {
-				putEpisodeFile(t, opts.Out, name, readEpisodeFile(t, player.out, name))
-			}
-		}
-		if err := j.writeWebFiles(); err != nil {
-			t.Fatal(err)
-		}
+		attachWebPlayer(t, player, &j)
 
 		inspectWebEpisode(t, fixture, scenario, layout, &j)
 	}
@@ -184,4 +181,30 @@ func inspectWebEpisode(t *testing.T, fixture, scenario, layout string, j *job) {
 		t.Fatalf("%s/%s: %d scenes, %d video pages", scenario, layout, scenes, len(pages))
 	}
 	t.Logf("%s/%s: %d scenes, %d video pages", scenario, layout, scenes, len(pages))
+}
+
+func webEpisodeJob(player *job, p *project.Project, out, layout string) job {
+	opts := Options{
+		Project: p, Engine: player.opt.Engine, Out: out, Profile: bundle.Release, Target: "web",
+		Split: layout == "multiple", SinglePackage: layout == "single", StartMuted: true,
+	}
+	if layout == "loose" {
+		opts.Profile = bundle.Development
+	}
+	return job{
+		opt: opts, p: p, t: webTarget, goroot: player.goroot, profile: opts.Profile,
+		rep: &Report{BinarySize: player.rep.BinarySize}, out: out, l: layoutFor(webTarget, out, p),
+	}
+}
+
+func attachWebPlayer(t *testing.T, player, j *job) {
+	t.Helper()
+	for _, name := range []string{WebWasm, webaudio.Reactor} {
+		if err := os.Link(filepath.Join(player.out, name), filepath.Join(j.out, name)); err != nil {
+			putEpisodeFile(t, j.out, name, readEpisodeFile(t, player.out, name))
+		}
+	}
+	if err := j.writeWebFiles(); err != nil {
+		t.Fatal(err)
+	}
 }

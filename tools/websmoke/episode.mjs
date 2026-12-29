@@ -6,10 +6,11 @@ import path from "node:path";
 import { chromium, firefox } from "playwright-core";
 
 import {deliveryServer,testDelivery} from "./episode-http.mjs";
-import {missingChapter,offlineEpisode} from "./episode-offline.mjs";
+import {loadChapter,missingChapter,offlineEpisode,save} from "./episode-offline.mjs";
 
 const root = path.resolve(process.argv[2]);
 const deliveryOnly = process.argv[3]==="delivery";
+const legacy = process.argv[3]==="compatibility";
 const mime = {".js":"text/javascript", ".html":"text/html", ".wasm":"application/wasm", ".json":"application/json"};
 const transfers = [];
 const delivery = deliveryServer();
@@ -18,7 +19,7 @@ let offline = false;
 const server = http.createServer((req,res) => {
     if (offline) return req.socket.destroy();
     if (delivery.serve(req,res)) return;
-    const match = new URL(req.url,"http://localhost").pathname.match(/^\/(range|full)\/(one-video|many-scenes|combined|base)\/(single|multiple)\/([\w./-]*)$/);
+    const match = new URL(req.url,"http://localhost").pathname.match(/^\/(range|full)\/(one-video|many-scenes|combined|base|compatibility)\/(loose|single|multiple)\/([\w./-]*)$/);
     if (!match || match[4].split("/").includes("..")) return res.writeHead(404).end();
     const [,transfer,scenario,layout,name] = match;
     const file = path.join(root,scenario,layout,name || "index.html");
@@ -70,7 +71,7 @@ function expected(scenario,layout) {
 
 async function check(browser, backend, transfer, scenario, layout) {
     const url = "http://127.0.0.1:" + server.address().port + "/" + [transfer,scenario,layout,""].join("/");
-    const reference = expected(scenario,layout);
+    const reference = legacy ? null : expected(scenario,layout);
     const ctx = await browser.newContext({locale:backend==="canvas2d"?"ru-RU":"en-US",viewport:{width:860,height:540}});
     try {
         await ctx.addInitScript(() => {
@@ -97,6 +98,11 @@ async function check(browser, backend, transfer, scenario, layout) {
         const page = await ctx.newPage();
         const failures = [];
         page.on("pageerror", e => failures.push(e.message));
+        if (legacy) {
+            await checkCompatibility(page,url,root,backend,transfer,layout);
+            assert.deepEqual(failures,[]);
+            return;
+        }
         for (const cache of ["cold","warm"]) {
             transfers.length = 0;
             await page.goto(url);
@@ -144,6 +150,37 @@ async function check(browser, backend, transfer, scenario, layout) {
     } finally {await ctx.close();}
 }
 
+async function checkCompatibility(page,url,root,backend,transfer,layout) {
+    const dir = path.join(root,"compatibility",layout,"data");
+    const list = JSON.parse(fs.readFileSync(path.join(dir,"files.json")));
+    const version = ["loose","single","multiple"].indexOf(layout)+1;
+    assert.ok(fs.readFileSync(path.join(dir,list.manifest.path),"utf8").startsWith("manifest version="+version+" "));
+    const archives = list.files.filter(f=>f.path.endsWith(".aepak"));
+    assert.equal(archives.length===0,version===1);
+    assert.equal(archives.length===1,version===2);
+    const target = ["web",page.context().browser().browserType().name(),backend,layout].join("/");
+    let slot;
+    for (const cache of ["cold","warm"]) {
+        transfers.length = 0;
+        await page.goto(url);
+        await page.waitForFunction(()=>globalThis.aegoGame?.frames()>=8 || document.querySelector("#error:not([hidden])"));
+        const error = await page.evaluate(()=>document.querySelector("#error:not([hidden])")?.textContent);
+        assert.equal(error,undefined,error);
+        assert.equal(await page.evaluate(()=>JSON.parse(aegoGame.stats()).renderer==="Canvas 2D"),backend==="canvas2d");
+        if (cache==="cold") {
+            if (version!==1) assert.ok(transfers.length>0);
+            slot = await save(page);
+            assert.ok(slot?.length>256);
+        }
+        await loadChapter(page,slot);
+        for (const item of transfers) {
+            assert.ok(archives.some(file=>file.path===item.name));
+            assert.equal(item.status,transfer==="range"?206:200);
+        }
+        console.log("compatibility",[target,cache,transfer,layout].join("/"),"checked");
+    }
+}
+
 await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
 try {
     let count = 0;
@@ -157,10 +194,11 @@ try {
                 {executablePath:process.env.FIREFOX,headless:!process.env.DISPLAY,firefoxUserPrefs:{"webgl.disabled":canvas,"webgl.force-enabled":!canvas,"media.volume_scale":"0.0"}});
             try {
                 console.log(key,browser.version());
-                for (const scenario of deliveryOnly?["many-scenes"]:["one-video","many-scenes","combined"]) {
-                    for (const layout of ["single","multiple"]) {
+                const scenarios = legacy?["compatibility"]:deliveryOnly?["many-scenes"]:["one-video","many-scenes","combined"];
+                for (const scenario of scenarios) {
+                    for (const layout of legacy?["loose","single","multiple"]:["single","multiple"]) {
                         for (const transfer of ["range","full"]) {
-                            if (process.argv[3] && !deliveryOnly && process.argv[3]!==[scenario,layout,transfer].join("/")) continue;
+                            if (process.argv[3] && !legacy && !deliveryOnly && process.argv[3]!==[scenario,layout,transfer].join("/")) continue;
                             await check(browser,backend,transfer,scenario,layout);
                             count++;
                         }

@@ -48,9 +48,10 @@ async function tapSlot(page,x) {
     await page.mouse.click(box.x+box.width/2+(x-352)*scale,box.y+Math.max(top,(box.height-396*scale)/2)+40*scale);
 }
 
-async function save(page) {
+export async function save(page) {
     await tapSlot(page,370);
     await page.waitForFunction(()=>Object.entries(localStorage).some(([k,v])=>k.endsWith("/receiver.aesave") && v.length>256),null,{timeout:12000});
+    return readSlot(page);
 }
 
 export async function missingChapter(page,url,backend,saveData,transfer) {
@@ -82,7 +83,7 @@ export async function missingChapter(page,url,backend,saveData,transfer) {
     return before;
 }
 
-async function loadChapter(page,slot) {
+export async function loadChapter(page,slot) {
     assert.equal(await readSlot(page),slot);
     const loaded = page.waitForEvent("console",{
         predicate:msg=>msg.text().includes("[save] game loaded slot=receiver"), timeout:15000,

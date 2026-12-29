@@ -84,6 +84,11 @@ def guide_cases():
 
 
 def export_cases():
+    for kind in ("loose", "single", "multiple"):
+        for target, layout, cache, transfer in product(*acceptance.dimensions("J01", kind)):
+            if target in acceptance.WEB:
+                path = f"{target}/{layout}/{cache}/{transfer}/{kind}"
+                yield ("S16-J01", path, "browser", "app/export", "TestWebCompatibility", f"compatibility {path} checked")
     for action in ("one-video", "many-scenes"):
         for target, layout, cache, transfer in product(*acceptance.dimensions("J03", action)):
             path = f"{target}/{layout}/{cache}/{transfer}/{action}"

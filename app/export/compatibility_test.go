@@ -5,6 +5,7 @@ package export
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"io/fs"
@@ -24,7 +25,7 @@ import (
 )
 
 // The old CLI owns both import and packaging, including the bytecode and archive writer.
-func previousGames(t *testing.T, root string) map[string]string {
+func previousGames(t *testing.T, root string, target Target) map[string]string {
 	t.Helper()
 	old := legacyEngine(t, root)
 	sdk := filepath.Join(".cache", "native", runtime.GOOS+"_"+runtime.GOARCH)
@@ -37,7 +38,6 @@ func previousGames(t *testing.T, root string) map[string]string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	target := Target{OS: runtime.GOOS, Arch: runtime.GOARCH}
 	games := map[string]string{}
 	for _, name := range []string{"loose", "single"} {
 		mode := bundle.Development
@@ -45,7 +45,7 @@ func previousGames(t *testing.T, root string) map[string]string {
 			mode = bundle.Release
 		}
 		out := filepath.Join(t.TempDir(), "export")
-		legacyCommand(t, old, cli, "export", game, "--"+mode, "--json", "--out", out, "--engine", old)
+		legacyCommand(t, old, cli, "export", game, "--"+mode, "--target", target.String(), "--json", "--out", out, "--engine", old)
 		games[name] = layoutFor(target, out, p).data
 	}
 	if err := os.Rename(old, old+".offline"); err != nil {
@@ -59,7 +59,7 @@ func TestExportCompatibility(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	games := previousGames(t, root)
+	games := previousGames(t, root, Target{OS: runtime.GOOS, Arch: runtime.GOARCH})
 	p := watchProject(t)
 	games["multiple"], _, _ = watchExport(t, p, Target{OS: runtime.GOOS, Arch: runtime.GOARCH})
 	if err := os.Rename(p.Root, p.Root+".offline"); err != nil {
@@ -163,4 +163,56 @@ func downloadGame(ctx context.Context, url, src, dst string, ranges bool) (int64
 		return os.WriteFile(local, got.Bytes(), 0600)
 	})
 	return n, err
+}
+
+// Start the previous release's original manifest and game data with this revision's player.
+func buildCompatibleGames(t *testing.T, fixture string, player *job) {
+	t.Helper()
+	games := previousGames(t, player.opt.Engine, webTarget)
+	p := watchProject(t)
+	out := filepath.Join(fixture, "compatibility")
+	snap, release, err := Fresh(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release()
+	current := webEpisodeJob(player, p, filepath.Join(out, "multiple"), "multiple")
+	current.snap = snap
+	if ds := checkInputs(p, snap, bundle.Release, false, &current); Blocking(ds) > 0 {
+		t.Fatalf("current game: %+v", ds)
+	}
+	if err := current.data(); err != nil {
+		t.Fatal(err)
+	}
+	attachWebPlayer(t, player, &current)
+	if err := os.Rename(p.Root, p.Root+".offline"); err != nil {
+		t.Fatal(err)
+	}
+	for _, kind := range []string{"loose", "single"} {
+		legacy := webEpisodeJob(player, p, filepath.Join(out, kind), kind)
+		usePreviousData(t, games[kind], kind, player, &legacy)
+	}
+}
+
+func usePreviousData(t *testing.T, dir, kind string, player, legacy *job) {
+	t.Helper()
+	var listing webList
+	if err := json.Unmarshal(readEpisodeFile(t, dir, WebFiles), &listing); err != nil {
+		t.Fatal(err)
+	}
+	raw := readEpisodeFile(t, dir, bundle.ManifestFile)
+	data, err := bundle.DecodeData(raw, bundle.ManifestFile)
+	if err != nil || data.Target != "web" || (kind == "single") != (data.Archive != "") || len(data.Packages) != 0 {
+		t.Fatal(kind, err)
+	}
+	legacy.manifestSize = int64(len(raw))
+	legacy.files = listing.Files
+	if err := os.CopyFS(legacy.l.data, os.DirFS(dir)); err != nil {
+		t.Fatal(err)
+	}
+	attachWebPlayer(t, player, legacy)
+	if !bytes.Equal(raw, readEpisodeFile(t, legacy.l.data, bundle.ManifestFile)) {
+		t.Fatal("rewritten manifest", kind)
+	}
+	t.Logf("previous game %s %s %s", previousRelease, data.Engine, kind)
 }
