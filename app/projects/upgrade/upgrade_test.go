@@ -4,6 +4,7 @@ package upgrade
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"os/exec"
@@ -13,6 +14,7 @@ import (
 	"testing"
 
 	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/project"
 )
 
@@ -162,7 +164,12 @@ func TestInterruptedUpgrade(t *testing.T) {
 		t.Fatal("did not interrupt", err)
 	}
 	src, backup, plan := setup(t)
-	for _, point := range []string{"validated", "before-intent", "intent", "before-publish", "published", "before-commit", "committed"} {
+	interruptAtCheckpoints(t, src, backup, plan, "")
+}
+
+func interruptAtCheckpoints(t *testing.T, src, backup string, plan *Plan, version string) {
+	t.Helper()
+	for _, point := range []string{"validated", "before-intent", "marked", "intent", "before-publish", "published", "before-commit", "recorded", "committed"} {
 		for _, op := range []string{"apply", "rollback"} {
 			t.Run(op+"/"+point, func(t *testing.T) {
 				back, flag, target := op == "rollback", "no", "upgraded"
@@ -176,13 +183,51 @@ func TestInterruptedUpgrade(t *testing.T) {
 				if !errors.As(err, &exit) || exit.ExitCode() != 87 {
 					t.Fatalf("child %v: %s", err, out)
 				}
-				if s, err := Inspect(t.Context(), src, backup, plan.ID); err != nil || (s.State != "original" && s.State != "upgraded") {
+				expected := "original"
+				if back != (point == "published" || point == "before-commit" || point == "recorded" || point == "committed") {
+					expected = "upgraded"
+				}
+				wantPending := ""
+				if point != "validated" && point != "before-intent" && point != "committed" {
+					wantPending = op
+				}
+				if s, err := Inspect(t.Context(), src, backup, plan.ID); err != nil || s.State != expected || s.Pending != wantPending {
 					t.Fatalf("torn write %v %v", s, err)
+				}
+				if wantPending != "" {
+					if _, err := NeedsReview(src); !errors.Is(err, project.ErrUpgradePending) {
+						t.Fatal("launcher missed interruption", err)
+					}
+					p, err := project.Load(src)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if pl, err := pipeline.Open(p, nil, log.Nop()); !errors.Is(err, project.ErrUpgradePending) {
+						if pl != nil {
+							pl.Close()
+						}
+						t.Fatal("import opened interrupted project", err)
+					}
+					if _, err := Apply(t.Context(), src, backup, plan.ID, !back); err == nil {
+						t.Fatal("operation reversed before recovery")
+					}
+				}
+				if version != "" {
+					t.Logf("upgrade %s/%s/first/%s checked", version, op, point)
 				}
 				for range 2 {
 					if s, err := Apply(t.Context(), src, backup, plan.ID, back); err != nil || s.State != target || s.Pending != "" {
 						t.Fatal(s, err)
 					}
+					if err := project.CheckUpgrade(src); err != nil {
+						t.Fatal(err)
+					}
+					if err := verifyInputs(t.Context(), src, plan, !back); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if version != "" {
+					t.Logf("upgrade %s/%s/restart/%s checked", version, op, point)
 				}
 			})
 			if t.Failed() {
@@ -221,5 +266,35 @@ func TestLaunchReviewAndReadOnly(t *testing.T) {
 	}
 	if need, err := NeedsReview(dest); need || err != nil {
 		t.Fatal(need, err)
+	}
+}
+
+func TestBackupBeforeTypeAnnotations(t *testing.T) {
+	src, dest, pl := setup(t)
+	pl.Format = 1
+	for _, step := range pl.Steps {
+		for i := range step.Changes {
+			step.Changes[i].BeforeType, step.Changes[i].AfterType = "", ""
+		}
+	}
+	if err := pl.seal(); err != nil {
+		t.Fatal(err)
+	}
+	manifest, err := json.Marshal(pl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file(t, filepath.Join(dest, "plan.json"), string(manifest))
+	for _, back := range []bool{false, true} {
+		if _, err := Apply(t.Context(), src, dest, pl.ID, back); err != nil {
+			t.Fatal(err)
+		}
+		if err := verifyInputs(t.Context(), src, pl, !back); err != nil {
+			t.Fatal(err)
+		}
+	}
+	file(t, filepath.Join(dest, "plan.json"), strings.Replace(string(manifest), "radio", "edited", 1))
+	if _, err := Verify(t.Context(), dest, pl.ID); err == nil {
+		t.Fatal("accepted modified legacy manifest")
 	}
 }

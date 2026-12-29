@@ -14,7 +14,10 @@ import (
 
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/vfs/osfs"
 )
+
+const maxManifest = 32 << 20
 
 type Status struct {
 	ID      string `json:"id"`
@@ -34,7 +37,7 @@ func Verify(ctx context.Context, backup, id string) (*Plan, error) {
 	}
 	defer r.Close()
 	st, err = r.Lstat("plan.json")
-	if err != nil || !st.Mode().IsRegular() || st.Size() > 32<<20 {
+	if err != nil || !st.Mode().IsRegular() || st.Size() > maxManifest {
 		return nil, errors.New("missing or invalid backup manifest")
 	}
 	file, err := r.Open("plan.json")
@@ -42,13 +45,26 @@ func Verify(ctx context.Context, backup, id string) (*Plan, error) {
 		return nil, err
 	}
 	defer file.Close()
-	saved, err := io.ReadAll(io.LimitReader(file, (32<<20)+1))
+	saved, err := io.ReadAll(io.LimitReader(file, maxManifest+1))
 	if err != nil {
 		return nil, err
 	}
 	pl, err := Preview(ctx, filepath.Join(backup, "original"))
 	if err != nil {
 		return nil, err
+	}
+	// Early plans stored the same byte identities without type annotations.
+	if id != pl.ID && bytes.HasPrefix(bytes.TrimSpace(saved), []byte(`{"id":"`+id+`","format":1,`)) {
+		pl.Format = 1
+		for _, s := range pl.Steps {
+			for i := range s.Changes {
+				c := &s.Changes[i]
+				c.BeforeType, c.AfterType = "", ""
+			}
+		}
+		if err := pl.seal(); err != nil {
+			return nil, err
+		}
 	}
 	data, err := json.Marshal(pl)
 	if err != nil {
@@ -114,6 +130,19 @@ func inspect(ctx context.Context, src, backup string, plan *Plan) (Status, error
 			return s, err
 		}
 	}
+	in, err := readIntent(src)
+	if err != nil {
+		return s, err
+	}
+	if in.op != "" {
+		if err := in.matches(backup, plan.ID); err != nil {
+			return s, err
+		}
+		if s.Pending != "" && s.Pending != in.op {
+			return s, errors.New("conflicting upgrade journals")
+		}
+		s.Pending = in.op
+	}
 	return s, nil
 }
 
@@ -174,6 +203,13 @@ func apply(ctx context.Context, src, backup, id string, back bool, checkpoint fu
 			return status, err
 		}
 	}
+	after, err := os.ReadFile(filepath.Join(staged, project.FileName))
+	if err != nil {
+		return status, err
+	}
+	if err := os.RemoveAll(scratch); err != nil {
+		return status, err
+	}
 	checkpoint("validated")
 	err = pipeline.WithProjectWrite(p, func() error {
 		if _, err := Verify(ctx, backup, id); err != nil {
@@ -190,10 +226,6 @@ func apply(ctx context.Context, src, backup, id string, back bool, checkpoint fu
 		if err != nil {
 			return err
 		}
-		after, err := os.ReadFile(filepath.Join(staged, project.FileName))
-		if err != nil {
-			return err
-		}
 		oldHash, newHash := pl.Before, pl.After
 		if back {
 			oldHash, newHash = newHash, oldHash
@@ -204,9 +236,27 @@ func apply(ctx context.Context, src, backup, id string, back bool, checkpoint fu
 		if hash(before) != oldHash || hash(after) != newHash {
 			return errors.New("project changed during preparation")
 		}
+		if live.State != target {
+			if err := requireSpace(src, int64(len(after)), osfs.AvailableBytes); err != nil {
+				return err
+			}
+		}
 		pending := filepath.Join(backup, op+".pending")
-		if status.Pending == "" {
-			checkpoint("before-intent")
+		_, statErr := os.Lstat(pending)
+		if statErr != nil && !os.IsNotExist(statErr) {
+			return statErr
+		}
+		if os.IsNotExist(statErr) {
+			if err := requireSpace(backup, int64(len(id)), osfs.AvailableBytes); err != nil {
+				return err
+			}
+		}
+		checkpoint("before-intent")
+		if err := beginIntent(src, backup, id, op); err != nil {
+			return err
+		}
+		checkpoint("marked")
+		if os.IsNotExist(statErr) {
 			if err := project.WriteAtomic(pending, []byte(id)); err != nil {
 				return err
 			}
@@ -238,10 +288,18 @@ func apply(ctx context.Context, src, backup, id string, back bool, checkpoint fu
 		if err := os.Rename(pending, filepath.Join(backup, op+".done")); err != nil {
 			return err
 		}
-		checkpoint("committed")
+		checkpoint("recorded")
 		if err := flush(backup); err != nil {
 			return err
 		}
+		marker := filepath.Join(src, project.UpgradeMarker)
+		if err := os.Remove(marker); err != nil {
+			return err
+		}
+		if err := flush(filepath.Dir(marker)); err != nil {
+			return err
+		}
+		checkpoint("committed")
 		status.State, status.Pending = target, ""
 		return nil
 	})

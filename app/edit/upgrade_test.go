@@ -9,6 +9,9 @@ import (
 	"testing"
 	"time"
 
+	"crypto/sha256"
+	"fmt"
+	"go.akarpov.ru/aego/app/projects/upgrade"
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/shell/launcher"
 	"go.akarpov.ru/aego/platform/input"
@@ -32,7 +35,8 @@ func TestUpgradeFromLauncher(t *testing.T) {
 	ui, in := core.New(nil), &input.State{}
 	ui.Theme = theme.Editor()
 	app := launcher.New(opt)
-	defer app.Close()
+	defer func() { app.Close() }()
+
 	if err := app.Open(src); err != nil {
 		t.Fatal(err)
 	}
@@ -73,6 +77,41 @@ func TestUpgradeFromLauncher(t *testing.T) {
 	}
 	await()
 	check(false)
+	plan, err := upgrade.Preview(t.Context(), src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	backup := src + ".backup-" + plan.ID[:10]
+	if err := upgrade.Backup(t.Context(), src, backup, plan.ID); err != nil {
+		t.Fatal(err)
+	}
+	canonical, err := filepath.EvalSymlinks(backup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(src, ".aego"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	for _, op := range []string{"apply", "rollback"} {
+		marker := fmt.Sprintf("%s %s %x\n", op, plan.ID, sha256.Sum256([]byte(canonical)))
+		if err := os.WriteFile(filepath.Join(src, project.UpgradeMarker), []byte(marker), 0600); err != nil {
+			t.Fatal(err)
+		}
+		app.Close()
+		app = launcher.New(opt)
+		if err := app.Open(src); err != nil {
+			t.Fatal(err)
+		}
+		await()
+		check(op == "rollback")
+		draw(input.KeyDown)
+		draw(input.KeyEnter)
+		await()
+		check(op == "apply")
+		if err := project.CheckUpgrade(src); err != nil {
+			t.Fatal(err)
+		}
+	}
 	draw(input.KeyDown)
 	draw(input.KeyDown)
 	draw(input.KeyEnter)

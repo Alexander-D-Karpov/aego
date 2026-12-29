@@ -154,6 +154,9 @@ func Open(p *project.Project, imps *ImporterRegistry, lg *log.Logger, opts ...Op
 	if p == nil {
 		return nil, errs.New(errs.AssetNoProject, "pipeline needs a project")
 	}
+	if err := project.CheckUpgrade(p.Root); err != nil {
+		return nil, err
+	}
 	cacheDir := p.CacheDir()
 	if err := os.MkdirAll(filepath.Join(cacheDir, "artifacts"), 0o755); err != nil {
 		return nil, errs.Wrap(err, errs.VFSIO, "cannot create the artifact cache")
@@ -182,6 +185,10 @@ func Open(p *project.Project, imps *ImporterRegistry, lg *log.Logger, opts ...Op
 			say = pl.log.Debug
 		}
 		say("another process holds the asset index, .meta files and the index are read-only here", log.F("lock", filepath.Join(cacheDir, indexLock)))
+	}
+	if err := project.CheckUpgrade(pl.root); err != nil {
+		unlock()
+		return nil, err
 	}
 	if pending, err := sourceJournalPresent(pl.root); err != nil {
 		unlock()
@@ -371,6 +378,9 @@ func (p *Pipeline) Scan() (added, removed []ids.AssetID, err error) {
 }
 
 func (p *Pipeline) scan() (added, removed []ids.AssetID, err error) {
+	if err := project.CheckUpgrade(p.root); err != nil {
+		return nil, nil, err
+	}
 	if err := p.requireNoPendingSourceRecovery(); err != nil {
 		return nil, nil, err
 	}
@@ -578,6 +588,9 @@ func (p *Pipeline) importIDs(list ...ids.AssetID) (*Batch, error) {
 
 func (p *Pipeline) importContext(ctx context.Context, list ...ids.AssetID) (*Batch, error) {
 	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if err := project.CheckUpgrade(p.root); err != nil {
 		return nil, err
 	}
 	if err := p.requireNoPendingSourceRecovery(); err != nil {

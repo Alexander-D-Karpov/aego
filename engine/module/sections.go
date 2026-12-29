@@ -16,9 +16,15 @@ import (
 
 const VersionAttr = "version"
 
+// SectionMove maps section-relative paths in a migration preview. Migrate performs the conversion.
+type SectionMove struct {
+	From, To string
+}
+
 type SectionDesc[T any] struct {
 	ID            string
 	Former        []string
+	Moves         []SectionMove
 	Title         string
 	SettingsGroup string
 	Order         int
@@ -34,6 +40,7 @@ type SectionDesc[T any] struct {
 type Section struct {
 	ID            string
 	Former        []string
+	Moves         []SectionMove
 	Title         string
 	SettingsGroup string
 	Order         int
@@ -82,7 +89,7 @@ func (r *Registry) ProjectSection[T any](d SectionDesc[T]) {
 			return zero
 		}
 	}
-	s := &Section{ID: d.ID, Former: d.Former, Title: d.Title, SettingsGroup: d.SettingsGroup, Order: d.Order, Version: d.Version, Owner: r.Owner()}
+	s := &Section{ID: d.ID, Former: d.Former, Moves: slices.Clone(d.Moves), Title: d.Title, SettingsGroup: d.SettingsGroup, Order: d.Order, Version: d.Version, Owner: r.Owner()}
 	if s.Title == "" {
 		s.Title = d.ID
 	}

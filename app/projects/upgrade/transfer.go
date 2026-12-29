@@ -189,8 +189,30 @@ func validate(ctx context.Context, dir string) error {
 	return nil
 }
 
+// This is a lower bound. Temporary imports, directory blocks and concurrent writes still need space.
+func requireSpace(dir string, needed int64, available func(string) (uint64, error)) error {
+	free, err := available(dir)
+	if errors.Is(err, errors.ErrUnsupported) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("check space in %s: %w", dir, err)
+	}
+	if needed < 0 || uint64(needed) > free {
+		return fmt.Errorf("not enough space in %s: need at least %d bytes, %d available", dir, needed, free)
+	}
+	return nil
+}
+
 func prepare(ctx context.Context, src, dest string, plan *Plan, convert bool) error {
 	if err := safeDestination(src, dest); err != nil {
+		return err
+	}
+	size := plan.BackupBytes
+	if convert {
+		size = plan.CopyBytes
+	}
+	if err := requireSpace(filepath.Dir(dest), size, osfs.AvailableBytes); err != nil {
 		return err
 	}
 	err := osfs.PublishDirectory(ctx, dest, func(tmp *os.Root) error {
@@ -227,6 +249,10 @@ func Copy(ctx context.Context, src, dest, id string) error {
 
 // Backup publishes the manifest alongside a separate, byte-exact source tree.
 func Backup(ctx context.Context, src, dest, id string) error {
+	return backup(ctx, src, dest, id, osfs.AvailableBytes)
+}
+
+func backup(ctx context.Context, src, dest, id string, available func(string) (uint64, error)) error {
 	if err := safeDestination(src, dest); err != nil {
 		return err
 	}
@@ -236,6 +262,17 @@ func Backup(ctx context.Context, src, dest, id string) error {
 	}
 	if id != plan.ID {
 		return errors.New("project or converters changed, review the plan again")
+	}
+	manifest, err := json.Marshal(plan)
+	if err != nil {
+		return err
+	}
+	manifest = append(manifest, '\n')
+	if len(manifest) > maxManifest {
+		return errors.New("backup manifest exceeds the verification limit")
+	}
+	if err := requireSpace(filepath.Dir(dest), plan.BackupBytes+int64(len(manifest)), available); err != nil {
+		return err
 	}
 	err = osfs.PublishDirectory(ctx, dest, func(tmp *os.Root) error {
 		if err := tmp.Mkdir("original", 0700); err != nil {
@@ -249,7 +286,7 @@ func Backup(ctx context.Context, src, dest, id string) error {
 		if err := copyInputs(ctx, src, original, plan, false); err != nil {
 			return err
 		}
-		if err := create(tmp, "plan.json", 0600, func(w io.Writer) error { return json.NewEncoder(w).Encode(plan) }); err != nil {
+		if err := create(tmp, "plan.json", 0600, func(w io.Writer) error { _, err := w.Write(manifest); return err }); err != nil {
 			return err
 		}
 		if err := flush(tmp.Name()); err != nil {

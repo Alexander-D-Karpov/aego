@@ -60,7 +60,8 @@ sdk.ProjectSection(r, sdk.SectionDesc[Settings]{
 ```
 
 - With `Decode`/`Encode` left empty and the type registered with `sdk.RegisterStruct`, the schema codec reads the block and Project Settings draws a page from the fields.
-- `Version` and `Migrate(node, from, to)` upgrade old blocks; migration works on a clone, the file is rewritten only on save.
+- `Version` and `Migrate(node, from, to)` upgrade old blocks on a clone. The file changes only when saved.
+- Use `Moves` to identify fields that move between blocks during conversion. For example, `[]sdk.SectionMove{{From: "distance", To: "fog/distance"}}` tells the review to show the old and new paths together. The paths are relative to the section. The migration must write the destination itself.
 - `Former` lists old block heads (`render2d` reads `render {}`).
 - `Names(v, list)` returns named lists for inspector hints (below).
 - `sdk.Section[T](ctx, id)` gives the current value. Project Settings edits a draft and replaces the value after `project.aego` is written, so a module reads the section when it needs it instead of caching the pointer from `Init`.

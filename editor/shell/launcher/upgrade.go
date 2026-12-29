@@ -28,6 +28,8 @@ type UpgradeRequest struct {
 }
 
 type UpgradePlan struct {
+	Resume                 UpgradeAction
+	Backup                 string
 	ID                     string
 	Rows                   []string
 	Inputs                 int
@@ -118,10 +120,17 @@ func (l *Launcher) pollReview() {
 			r.offset = 0
 			tail := out.plan.ID[:min(10, len(out.plan.ID))]
 			r.backup = r.root + ".backup-" + tail
+			if out.plan.Backup != "" {
+				r.backup = out.plan.Backup
+			}
 			r.copyPath = r.root + ".updated-" + tail
 		case ApplyProject:
+			r.plan.Resume = 0
 			r.applied = true
 		case RollbackProject:
+			if r.plan.Resume == RollbackProject {
+				r.start(l.opt.Upgrade, UpgradeRequest{Root: r.root, Action: ReviewProject, Explicit: true})
+			}
 			r.applied = false
 		case CopyProject, RestoreProject:
 			if !j.stopping {
@@ -167,13 +176,16 @@ func (l *Launcher) drawReview(ui *core.Context, area mathx.Rect) {
 	}
 	if r.plan.ID != "" {
 		widgets.LabelWrapped(ui, i18n.Tr("launcher.upgrade.size", "{files} files · backup {backup} KiB · copy {copy} KiB", i18n.Int("files", int64(r.plan.Inputs)), i18n.Int("backup", (r.plan.BackupBytes+1023)/1024), i18n.Int("copy", (r.plan.CopyBytes+1023)/1024)), true)
-		if r.confirm || r.applied || r.failed {
+		if r.plan.Resume != 0 {
+			widgets.LabelWrapped(ui, i18n.Tr("launcher.upgrade.interrupted", "The last project update was interrupted. Check the backup location before continuing."), false)
+		}
+		if r.confirm || r.applied || r.failed || r.plan.Resume != 0 {
 			widgets.LabelWrapped(ui, r.backup, true)
 		}
 		if r.applied {
 			widgets.LabelWrapped(ui, i18n.Tr("launcher.upgrade.done", "Project updated. The backup is kept until you remove it."), false)
 		}
-		if len(r.plan.Rows) == 0 {
+		if len(r.plan.Rows) == 0 && r.plan.Resume == 0 && !r.applied {
 			widgets.LabelWrapped(ui, i18n.Tr("launcher.upgrade.compatible", "This project already uses the current settings format."), false)
 		}
 		if len(r.plan.Rows) > 0 {
@@ -244,6 +256,14 @@ func (l *Launcher) reviewButtons(ui *core.Context, r *upgradeReview) {
 		add(i18n.Tr("launcher.upgrade.commit", "Back up and update this project"), func() { start(ApplyProject) })
 	case r.failed:
 		add(i18n.Tr("launcher.upgrade.restore", "Restore original files to a new folder"), func() { start(RestoreProject) })
+	case r.plan.Resume == ApplyProject || r.plan.Resume == RollbackProject:
+		add(i18n.Tr("launcher.remote.cancel", "Cancel"), cancel)
+		if r.plan.Resume == ApplyProject {
+			add(i18n.Tr("launcher.upgrade.resume", "Resume update"), func() { start(ApplyProject) })
+		} else {
+			add(i18n.Tr("launcher.upgrade.resumeUndo", "Resume rollback"), func() { start(RollbackProject) })
+		}
+		add(i18n.Tr("launcher.upgrade.restore", "Restore original files to a new folder"), func() { start(RestoreProject) })
 	case r.applied:
 		add(i18n.Tr("launcher.open", "Open"), func() { l.selectLocal(r.root) })
 		add(i18n.Tr("launcher.upgrade.undo", "Roll back the update"), func() { start(RollbackProject) })
@@ -256,7 +276,7 @@ func (l *Launcher) reviewButtons(ui *core.Context, r *upgradeReview) {
 			}
 		}
 	}
-	if !r.confirm {
+	if !r.confirm && (r.plan.Resume == 0 || r.failed) {
 		if r.err != "" && !r.applied {
 			add(i18n.Tr("launcher.upgrade.recheck", "Check again"), func() { start(ReviewProject) })
 		}

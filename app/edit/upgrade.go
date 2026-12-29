@@ -20,6 +20,23 @@ func upgradeProject(ctx context.Context, req launcher.UpgradeRequest) (launcher.
 	}
 	switch req.Action {
 	case launcher.ReviewProject:
+		pending, err := upgrade.Interrupted(req.Root)
+		if err != nil {
+			return out, err
+		}
+		if pending.Pending != "" {
+			p, err := upgrade.Verify(ctx, pending.Backup, pending.ID)
+			if err != nil {
+				return out, fmt.Errorf("%s: %w", pending.Backup, err)
+			}
+			out.ID, out.Backup = p.ID, pending.Backup
+			out.Inputs, out.BackupBytes, out.CopyBytes = len(p.Inputs), p.BackupBytes, p.CopyBytes
+			out.Resume = launcher.ApplyProject
+			if pending.Pending == "rollback" {
+				out.Resume = launcher.RollbackProject
+			}
+			return out, nil
+		}
 		if !req.Explicit {
 			required, err := upgrade.NeedsReview(req.Root)
 			if err != nil || !required {
@@ -46,7 +63,15 @@ func upgradeProject(ctx context.Context, req launcher.UpgradeRequest) (launcher.
 				if c.Kind == "remove" {
 					right = "—"
 				}
-				out.Rows = append(out.Rows, fmt.Sprintf("    %s   %s → %s", c.Path, left, right))
+				path := c.Path
+				if c.FromPath != "" {
+					path = c.FromPath + " → " + path
+				}
+				if c.BeforeType != c.AfterType && c.BeforeType != "" && c.AfterType != "" {
+					left += " (" + c.BeforeType + ")"
+					right += " (" + c.AfterType + ")"
+				}
+				out.Rows = append(out.Rows, fmt.Sprintf("    %s   %s → %s", path, left, right))
 			}
 		}
 		return out, nil

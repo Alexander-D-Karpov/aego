@@ -5833,6 +5833,9 @@ messages version=1 lang=ru {
   msg "launcher.upgrade.done" {
     text="Проект обновлён. Резервная копия хранится до тех пор, пока вы её не удалите."
   }
+  msg "launcher.upgrade.interrupted" {
+    text="Обновление проекта прервалось. Перед продолжением проверьте путь к резервной копии."
+  }
   msg "launcher.upgrade.keep" {
     text="Открыть без изменения формата"
   }
@@ -5844,6 +5847,12 @@ messages version=1 lang=ru {
   }
   msg "launcher.upgrade.review" {
     text="Проверить формат проекта…"
+  }
+  msg "launcher.upgrade.resume" {
+    text="Продолжить обновление"
+  }
+  msg "launcher.upgrade.resumeUndo" {
+    text="Продолжить откат"
   }
   msg "launcher.upgrade.size" {
     text="Файлов в проекте — {files}. Резервная копия — {backup} КиБ, обновлённая — {copy} КиБ."

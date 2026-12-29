@@ -271,6 +271,10 @@ aego project upgrade restore backup restored "$id"
 
 Only registered settings conversions change `project.aego`. An empty `steps` list means there is nothing to rewrite. Review `inputs` for the exact backup scope, including asset metadata. Keep separate copies of custom folders, credentials, caches and player profiles. Native projects need a matching module registry.
 
+Before copying files, Aego checks available space on the destination volume. The backup needs the source bytes plus its manifest. Updating in place also needs a temporary project beside the backup and space for the new `project.aego` on the original volume. Imports and filesystem overhead can increase these estimates.
+
+If the launcher finds an unfinished update, verify the backup path and choose **Resume update** or **Resume rollback**. Imports stay paused until the operation finishes. For a custom backup folder, use the CLI with the original path and plan ID.
+
 After an interruption, inspect `status` and repeat the pending command with the same backup and ID. If source files changed, a stale plan is rejected. Keep your edits and use `restore` to recover the old sources in another directory. This leaves player saves alone.
 
 ## aego content

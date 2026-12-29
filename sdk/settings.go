@@ -10,6 +10,7 @@ import (
 
 type (
 	SectionDesc[T any] = module.SectionDesc[T]
+	SectionMove        = module.SectionMove
 	Sections           = module.Sections
 	Diagnostic         = problems.Diagnostic
 	ProblemSource      = problems.Source

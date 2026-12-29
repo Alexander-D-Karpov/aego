@@ -151,9 +151,35 @@ def export_cases():
                            "TestPublicationMatrix/" + path, f"{label} {path}/{action} checked")
 
 
+def upgrade_cases():
+    target = local_target()
+    if not target:
+        return
+    for row in acceptance.cases():
+        code = row["id"][4:]
+        if not code.startswith("K"):
+            continue
+        for action in row["variants"].split():
+            test = "TestArchivedProjects"
+            if code == "K02":
+                test = "TestArchivedPreview"
+            elif code == "K07":
+                test = "TestArchivedRecovery"
+            elif code == "K08" and action != "unicode":
+                test = "TestArchivedPaths"
+            elif action == "old-editor":
+                test = "TestPreviousEditor"
+            _, *axes = acceptance.dimensions(code, action)
+            for variant in product(*axes):
+                path = "/".join((*variant, action))
+                yield (row["id"], f"{target}/{path}", "export", "app/projects/upgrade",
+                       test, f"upgrade {path} checked")
+
+
 def fixtures(*, native_gl=False):
     yield from vm_fixtures()
     yield from export_cases()
+    yield from upgrade_cases()
     for fps in (30, 60, 144):
         for process in ("same-process", "fresh-process"):
             for mark in ("start", "early", "pre-event", "post-event", "late"):
@@ -489,7 +515,7 @@ def write(path, data):
 
 
 def test_batches(name, items):
-    if name == "export-app-export":
+    if name in ("export-app-export", "export-app-projects-upgrade"):
         groups = {}
         legacy = {}
         for item in items:
@@ -657,7 +683,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if row["case"] == "S16-L04" or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J")):
+                    if row["case"] == "S16-L04" or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K")):
                         success = success and guide_observed(text, message)
                     status = "PASS" if success else "FAIL"
                     reason = "" if success else f"Check {test} in {log.name}, group exit {code}"

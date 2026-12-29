@@ -173,6 +173,22 @@ class TestCapture(unittest.TestCase):
             with self.assertRaises(ValueError):
                 selection(bad)
 
+    def test_upgrade_receipts(self):
+        from developer_capture import guide_observed, local_target, test_batches, upgrade_cases
+        items = [(variant, test, msg) for _, variant, _, _, test, msg in upgrade_cases()]
+        if not local_target():
+            self.assertFalse(items)
+            return
+        groups = list(test_batches("export-app-projects-upgrade", items))
+        self.assertEqual(len(groups), 5)
+        self.assertEqual(sorted(items), sorted(item for _, _, batch in groups for item in batch))
+        for variant, _, msg in items:
+            self.assertEqual(msg, "upgrade " + variant.split("/", 1)[1] + " checked")
+            line = "    migration_test.go:17: " + msg + "\n"
+            self.assertTrue(guide_observed(line, msg))
+            self.assertFalse(guide_observed(line + line, msg))
+            self.assertFalse(guide_observed("--- PASS: TestArchivedProjects", msg))
+
     def test_export_batches(self):
         from developer_capture import export_cases, test_batches
         import re
@@ -217,6 +233,7 @@ class TestCapture(unittest.TestCase):
                 and (r["variant"].endswith(("/server", "/mobile")) or r["variant"].split("/")[1] == target))
             or (r["case"] in ("S16-I02", "S16-I03", "S16-I04", "S16-I05", "S16-I06", "S16-I07", "S16-I08", "S16-I09", "S16-I10") and r["variant"].split("/")[1] == target)
             or (r["case"] in ("S16-J01", "S16-J02", "S16-J04", "S16-J05", "S16-J06", "S16-J07", "S16-J08", "S16-J09", "S16-J10") and target and r["variant"].startswith(target + "/"))
+            or (r["case"].startswith("S16-K") and target and r["variant"].startswith(target + "/"))
             or r["case"] in ("S16-F06", "S16-J03")
             or (r["case"] == "S16-F07" and r["variant"] in ("native/hidden", "native/headless"))
             or (r["case"] == "S16-F08" and r["variant"] in ("native/hidden/range", "native/hidden/after", "native/hidden/failure"))

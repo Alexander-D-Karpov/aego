@@ -7421,6 +7421,9 @@ messages version=1 lang=en {
   msg "launcher.upgrade.done" {
     text="Project updated. The backup is kept until you remove it."
   }
+  msg "launcher.upgrade.interrupted" {
+    text="The last project update was interrupted. Check the backup location before continuing."
+  }
   msg "launcher.upgrade.keep" {
     text="Open without changing the format"
   }
@@ -7432,6 +7435,12 @@ messages version=1 lang=en {
   }
   msg "launcher.upgrade.review" {
     text="Review project format…"
+  }
+  msg "launcher.upgrade.resume" {
+    text="Resume update"
+  }
+  msg "launcher.upgrade.resumeUndo" {
+    text="Resume rollback"
   }
   msg "launcher.upgrade.size" {
     text="{files} files · backup {backup} KiB · copy {copy} KiB"

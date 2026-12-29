@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"go.akarpov.ru/aego/project"
+	"go.akarpov.ru/aego/vfs/osfs"
 )
 
 const maxFiles = 65536
@@ -126,6 +127,12 @@ func copyFile(ctx context.Context, r *os.Root, f File, dst io.Writer, buf []byte
 		return "", err
 	}
 	defer file.Close()
+	if f.Path == project.FileName {
+		if err := osfs.LockShared(file); err != nil {
+			return "", fmt.Errorf("settings file is locked: %w", err)
+		}
+		defer osfs.Unlock(file)
+	}
 	info, err := file.Stat()
 	if err != nil || !os.SameFile(st, info) {
 		return "", fmt.Errorf("%s changed during open", f.Path)
