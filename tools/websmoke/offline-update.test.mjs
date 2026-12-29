@@ -108,3 +108,51 @@ for (const valid of [true,false]) {
         assert.deepEqual(f.requests,valid?[]:["bytes=2-3"]);
     });
 }
+
+const installerSource = readFileSync(new URL("../../app/export/web/offline.html",import.meta.url),"utf8")
+    .split("<script>")[1].split("</script>")[0];
+
+for (const language of ["ru","en"]) {
+    test("late progress preserves the instruction to close the old game in "+language, async()=>{
+        const origin = new URL(scope).origin;
+        const fields = Object.fromEntries(["size","install","status","play","previous","online","progress"]
+            .map(id=>[id,{hidden:id==="play" || id==="previous"}]));
+        const active = {scriptURL:scope+"offline.js?v="+original+"&"+new URLSearchParams(gameIdentity)};
+        let onMessage,change;
+        const worker = {
+            state:"installing",
+            addEventListener(name,listener) {assert.equal(name,"statechange");change=listener;},
+            removeEventListener(name,listener) {assert.equal(listener,change);}
+        };
+        const api = {
+            addEventListener(name,listener) {assert.equal(name,"message");onMessage=listener;},
+            getRegistration:async()=>({scope,active}),
+            register:async url=>{
+                worker.scriptURL=url.href;
+                return {installing:worker,active};
+            }
+        };
+        vm.runInNewContext(installerSource,{
+            document:{
+                documentElement:{dataset:{...gameIdentity,revision,bytes:"1024",catalog:"test"}},
+                querySelector:id=>fields[id],getElementById:id=>fields[id]
+            },
+            location:{origin,href:new URL("../offline.html",scope).href},
+            URL,window:{addEventListener(){}},navigator:{language,serviceWorker:api},
+            caches:{keys:async()=>[]},isSecureContext:true
+        });
+        await fields.install.onclick();
+        const progress = received=>onMessage({origin,source:worker,data:{revision,received}});
+        progress(512);
+        assert.equal(fields.progress.value,512);
+        worker.state="installed";
+        change();
+        const hint = fields.status.textContent;
+        assert.match(hint,language==="ru"?/Закройте вкладки/:/Close the previous/);
+        progress(1024);
+        assert.equal(fields.status.textContent,hint);
+        worker.state="activated";
+        change();
+        assert.equal(fields.play.hidden,false);
+    });
+}
