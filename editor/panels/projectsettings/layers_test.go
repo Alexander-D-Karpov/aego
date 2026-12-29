@@ -193,3 +193,50 @@ func TestSettingsPreview(t *testing.T) {
 		t.Fatal(got, p.err)
 	}
 }
+
+func TestBuildQualityAndOverrides(t *testing.T) {
+	p := targetPanel(t)
+	st := p.d.Settings
+	quality, scale := st.Key("vendor.quality"), st.Key("vendor.scale")
+	b := p.work.Builds[0]
+	p.layer = b.ID
+	put := func(k es.Key, v schema.Value) {
+		t.Helper()
+		if err := p.putDefault(k, v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put(scale, schema.Float64(.8))
+	put(quality, schema.Enum(0))
+	result, err := p.resolve(b.ID)
+	if err != nil || result.Origins[quality] != b.ID || result.Values[scale].F != .8 || result.Origins[scale] != b.ID {
+		t.Fatal(result, err)
+	}
+	p.inherit(scale)
+	p.touch()
+	p.apply()
+	if p.err != "" {
+		t.Fatal(p.err)
+	}
+	result, err = p.resolve(b.ID)
+	if err != nil || result.Values[scale].F != .5 || result.Origins[scale] != "Low" {
+		t.Fatal("saved quality", result, err)
+	}
+	web, err := p.resolve("web")
+	if err != nil || web.Origins[scale] != "" || web.Origins[quality] != "" {
+		t.Fatal("leaked into platform", web, err)
+	}
+	p.Undo()
+	if p.err != "" || p.d.Project.OverrideBlock(b.ID) != nil {
+		t.Fatal("undo", p.err)
+	}
+	p.Redo()
+	if p.err != "" || p.d.Project.OverrideBlock(b.ID) == nil {
+		t.Fatal("redo", p.err)
+	}
+	p.layer = b.ID
+	p.inherit(quality)
+	if result, err = p.resolve(b.ID); err != nil || result.Origins[scale] != "" || result.Origins[quality] != "" {
+		t.Fatal("inherited quality", result, err)
+	}
+}

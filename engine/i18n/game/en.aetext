@@ -134,9 +134,6 @@ messages version=1 lang=en {
   msg "editor.projectsettings.import_player" {
     text="Preview from clipboard"
   }
-  msg "editor.projectsettings.inherited_quality" {
-    text="Select quality on the platform layer."
-  }
   msg "editor.projectsettings.issues" {
     text="With problems"
   }

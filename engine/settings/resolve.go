@@ -41,19 +41,18 @@ func (s *Store) EncodeOverride(k Key, v schema.Value) (aetext.Value, error) {
 	return encoded, nil
 }
 
-func (s *Store) resolveBlock(result *Resolution, block *aetext.Node, build bool) error {
+func (s *Store) resolveBlock(result *Resolution, block *aetext.Node, accept func(Key) bool) error {
 	if block == nil {
 		return nil
 	}
 	for _, f := range block.Fields {
 		k := s.Key(f.Name)
-		d := s.Desc(k)
-		if d == nil || s.ProjectLocked(k) {
-			result.Unavailable = append(result.Unavailable, f.Name)
+		if accept != nil && !accept(k) {
 			continue
 		}
-		if build && d.Preset {
-			return bad(f.Name, "select quality on the platform or project, before per-build overrides")
+		if s.Desc(k) == nil || s.ProjectLocked(k) {
+			result.Unavailable = append(result.Unavailable, f.Name)
+			continue
 		}
 		value, err := s.DecodeOverride(k, f.Value)
 		if err != nil {
@@ -73,7 +72,10 @@ func (s *Store) Resolve(base map[Key]schema.Value, platform, build *aetext.Node)
 		}
 		r.Values[k], r.Origins[k] = clone(v), "project"
 	}
-	if err := s.resolveBlock(&r, platform, false); err != nil {
+	if err := s.resolveBlock(&r, platform, nil); err != nil {
+		return Resolution{}, err
+	}
+	if err := s.resolveBlock(&r, build, func(k Key) bool { return k != 0 && k == s.preset }); err != nil {
 		return Resolution{}, err
 	}
 	if value, ok := r.Values[s.preset]; ok {
@@ -100,7 +102,7 @@ func (s *Store) Resolve(base map[Key]schema.Value, platform, build *aetext.Node)
 			}
 		}
 	}
-	if err := s.resolveBlock(&r, build, true); err != nil {
+	if err := s.resolveBlock(&r, build, func(k Key) bool { return k == 0 || k != s.preset }); err != nil {
 		return Resolution{}, err
 	}
 	return r, nil

@@ -71,9 +71,6 @@ messages version=1 lang=ru {
   msg "editor.projectsettings.compare_with" {
     text="Сравнить с"
   }
-  msg "editor.projectsettings.inherited_quality" {
-    text="Выберите качество в настройках платформы."
-  }
   msg "editor.projectsettings.all" {
     text="Все настройки"
   }

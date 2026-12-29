@@ -131,10 +131,6 @@ func (p *Panel) drawValues(ui *core.Context, include func(*es.Desc) bool) bool {
 		if p.compareLayers {
 			p.compareDefault(ui, k, resolved, other)
 		}
-		if d.Preset && p.defaults(p.layer).IsBuild() {
-			widgets.LabelWrapped(ui, d.Text()+" · "+st.FormatValue(k, value(k))+" · "+i18n.Tr("editor.projectsettings.inherited_quality", "Select quality on the platform layer."), true)
-			return
-		}
 		if st.ProjectLocked(k) {
 			widgets.LabelWrapped(ui, d.Owner+" · "+d.Text()+" — "+i18n.Tr("editor.projectsettings.owner_version", "Check the module version in Problems before editing."), true)
 			return

@@ -32,7 +32,7 @@ In **Project Settings → Settings Registry**, search by key or by its English o
 
 Open **Project Settings → Quality**. Choose **Web** under **Edit defaults for**, select **Low** and turn on **Compare defaults**. Compare with **Desktop**. Low sets render scale to 0.65 and caps the pixel ratio at 1. Editing either value switches to Custom and keeps the other value. Use **General** to return to the list of tools.
 
-Aego starts with the project values, applies the platform defaults, expands the selected quality and then applies individual settings from the build preset. The player profile and session can still override these defaults. The selector applies to player defaults on this page. Window titles and other project fields remain shared.
+To ship a specific quality level, select the named build under **Edit defaults for**. Its quality choice takes precedence over the platform and project. Aego applies that quality once, then applies the individual settings saved for the build. Reset quality to inherit the platform choice. The player profile and session can still override these defaults. The selector applies to player defaults on this page. Window titles and other project fields remain shared.
 
 Hover over Reset to check what the layer inherits. Zero, false and an empty list are explicit values. A list replaces the entire inherited list. If an extension is missing, Aego retains its overrides in the project. Enable the extension before exporting that target.
 

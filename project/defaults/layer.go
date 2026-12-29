@@ -93,9 +93,6 @@ func (l Layer) Put(k settings.Key, v schema.Value) error {
 	if d == nil {
 		return fmt.Errorf("unknown setting")
 	}
-	if l.IsBuild() && d.Preset {
-		return fmt.Errorf("choose quality on a platform or the project")
-	}
 	type edit struct {
 		key     settings.Key
 		value   schema.Value
