@@ -234,6 +234,8 @@ While paused, choose **… → Inspect Play State**. The read-only tab shows the
 
 At a breakpoint, **Inspect Play State** shows the last frame you can replay. The debugger shows the call in progress. Continue and pause at a frame boundary to read the new hash or save. A recording resumes from scene entry and replays the inputs. A portable world snapshot restores an intermediate state directly. For example, the two-process `TestPortablePulse` restores the 2D pose and script state on either side of a signal. Its scene has a fixed hierarchy and components. Physics and other services need their own codecs.
 
+If a coroutine is waiting on an external timer, save a recording. Replaying from scene entry recreates the timer, active contacts and animation playback. A standalone VM snapshot rejects an external wait without a registered codec. Once the timer fires, a snapshot can preserve a wait such as `yield frames(2)` and two references to the same array. `TestImpactReplay` checks that the contact starts once and the animation marker fires once after the coroutine resumes.
+
 To catch a change that lasts one tick, choose **… → Record Fixed Tick Hashes** before starting Play. Save a recording, rewind past the suspect frame, resume and compare the branch. Code shows the first differing tick, the scene visit, and the hashes for the affected services. Click **Go to frame** to inspect the end of that frame.
 
 At 30 FPS a frame can contain two simulation ticks. The comparison stops at the first change in the recorded inputs or timing. The trace takes up to 16 MiB of the history budget. Reopen a recording to verify the ticks from the last scene entry. Services without a state hash remain unverified.

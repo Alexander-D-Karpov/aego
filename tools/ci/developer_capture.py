@@ -233,6 +233,15 @@ def fixtures(*, native_gl=False):
             ):
                 yield ("S16-E02", f"{fps}fps/{process}/{target}", "nonative", "app/edit",
                        f"TestCodeFixedTrace/{fps}/{process}", detail)
+            for action, detail in (
+                ("aliases", "aliases shared both writes, 7 then 12"),
+                ("timer", "timer resumed the waiter once"),
+                ("contact", "contact stayed active without a second entry"),
+                ("marker", "marker fired once after the coroutine"),
+                ("coroutine", "coroutine resumed from the restored VM after two frames"),
+            ):
+                yield ("S16-E03", f"{fps}fps/{process}/{action}", "nonative", "tests/integration",
+                       f"TestImpactReplay/{fps}/{process}", detail)
             for feature, steps in (("E04", ("enter", "leave", "reenter", "reopened")),
                                    ("E08", ("scrub", "branch", "original"))):
                 for step in steps:
