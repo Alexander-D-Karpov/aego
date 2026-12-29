@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"go.akarpov.ru/aego/app/export/pkgpolicy"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/project"
 )
@@ -28,7 +29,7 @@ func TestRuntimeIdentityUsesCompiledSources(t *testing.T) {
 	collect := func(root string) runtimeTree {
 		t.Helper()
 		tree := runtimeTree{}
-		if err := tree.collect(ctx, "game", root, append(os.Environ(), "GOWORK=off"), []string{"."}); err != nil {
+		if err := tree.collect(ctx, "game", root, append(os.Environ(), "GOWORK=off"), []string{"."}, nil); err != nil {
 			t.Fatal(err)
 		}
 		for k := range tree {
@@ -135,5 +136,22 @@ func TestStockPlayerBuildUsesSamePackageAcrossProjects(t *testing.T) {
 		if osName != "windows" && (src != nil || pkg != "./cmd/aego-runtime") {
 			t.Fatal("unneeded main", pkg)
 		}
+	}
+}
+
+func TestReleaseImports(t *testing.T) {
+	audit := &importAudit{forbidden: pkgpolicy.Forbidden()}
+	for _, path := range []string{"editor/core", "script/compiler", "script/debugger", "modules/gameui/editor", "asset/importers/audio", "app/export", "tools/depcheck"} {
+		if err := audit.record("go.akarpov.ru/aego/" + path); err == nil || !strings.Contains(err.Error(), path) {
+			t.Fatalf("%s: %v", path, err)
+		}
+	}
+	for _, path := range []string{"mygame/native", "go.akarpov.ru/aego/script/vm", "go.akarpov.ru/aego/runtime/player"} {
+		if err := audit.record(path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if audit.packages != 3 {
+		t.Fatal(audit.packages)
 	}
 }

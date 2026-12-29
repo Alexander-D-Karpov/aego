@@ -44,6 +44,11 @@ type ExportReport struct {
 	Blocked   bool
 }
 
+// ExportProfiles lets an exporter opt into additional modes beyond Development and Release.
+type ExportProfiles interface {
+	Profiles() []string
+}
+
 type Exporter interface {
 	Targets() []string
 	Out(target, profile string) string

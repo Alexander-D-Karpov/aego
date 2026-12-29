@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -55,6 +56,18 @@ func (j *job) game() bundle.Game {
 		g.Blocks = setField(g.Blocks, debugSection, "enabled", aetext.Bool(false))
 	}
 	return g
+}
+
+// A data-only check can prove a budget is too small before compiling a player.
+func (j *job) checkDataBudget() error {
+	dir, err := os.MkdirTemp("", "aego-data-check-")
+	if err != nil {
+		return fmt.Errorf("prepare data size check: %w", err)
+	}
+	defer os.RemoveAll(dir)
+	stage := *j
+	stage.out, stage.l = dir, layoutFor(j.t, dir, j.p)
+	return stage.data()
 }
 
 func (j *job) data() error {

@@ -26,7 +26,12 @@ const (
 	Debug       = project.BuildDebug
 )
 
-var profiles = []string{Development, Release, Debug}
+func availableProfiles(x services.Exporter) []string {
+	if source, ok := x.(services.ExportProfiles); ok {
+		return source.Profiles()
+	}
+	return []string{Development, Release}
+}
 
 type Deps struct {
 	Project        *project.Project
@@ -135,7 +140,7 @@ func (p *Panel) check() {
 		p.scroll = 0
 		p.clearFocus()
 		p.rep, p.issues = nil, rep.Issues
-		if req.TrimPrefabs && problem == nil {
+		if (req.TrimPrefabs && problem == nil) || project.CheckOnlyProfile(req.Profile) {
 			p.rep = &rep
 		}
 		p.comparing, p.available = false, false
@@ -145,6 +150,8 @@ func (p *Panel) check() {
 			p.msg = i18n.TrN("editor.export.blocked", int64(e), "Export is blocked by {n} problem", "Export is blocked by {n} problems")
 		case problem != nil:
 			p.msg = problem.Error()
+		case project.CheckOnlyProfile(req.Profile):
+			p.msg = i18n.Tr("editor.export.check_only", "Check complete. This profile does not build an application.")
 		case w > 0:
 			p.msg = i18n.Tr("editor.export.ready_warnings", "Ready to export, {warnings}", i18n.Str("warnings", i18n.TrN("editor.export.warnings", int64(w), "{n} warning", "{n} warnings")))
 		default:
@@ -241,7 +248,7 @@ func (p *Panel) lines(ui *uicore.Context) []line {
 		}
 		out = append(out, l)
 	}
-	if p.rep != nil && !p.rep.Blocked {
+	if p.rep != nil && (!p.rep.Blocked || project.CheckOnlyProfile(p.profile)) {
 		for _, kv := range p.rep.Lines {
 			out = append(out, line{text: kv[0], right: kv[1], col: th.Text})
 		}
@@ -285,6 +292,10 @@ func targetNames() map[string]string {
 
 func profileNote(p string) string {
 	switch p {
+	case project.BuildServer:
+		return i18n.Tr("editor.export.profile.server.note", "Check headless dependencies only.")
+	case project.BuildMobile:
+		return i18n.Tr("editor.export.profile.mobile.note", "Check resources and touch input only.")
 	case Debug:
 		return i18n.Tr("editor.export.profile.debug.note", "Script steps and local diagnostics.")
 	case Development:
@@ -298,7 +309,13 @@ func profileNote(p string) string {
 const labelW = 96
 
 func profileNames() map[string]string {
-	return map[string]string{Debug: i18n.Tr("editor.export.profile.debug", "Debug"), Development: i18n.Tr("editor.export.profile.development", "Development"), Release: i18n.Tr("editor.export.profile.release", "Release")}
+	return map[string]string{
+		project.BuildServer: i18n.Tr("editor.export.profile.server", "Server"),
+		project.BuildMobile: i18n.Tr("editor.export.profile.mobile", "Mobile"),
+		Debug:               i18n.Tr("editor.export.profile.debug", "Debug"),
+		Development:         i18n.Tr("editor.export.profile.development", "Development"),
+		Release:             i18n.Tr("editor.export.profile.release", "Release"),
+	}
 }
 
 // field reserves a row with a label on the left and returns the rest of it.
@@ -399,9 +416,9 @@ func (p *Panel) settings(ui *uicore.Context) {
 	before := p.current()
 	p.segments(ui, field(ui, i18n.Tr("editor.export.target", "Target")), "target", x.Targets(), targetNames(), &p.target)
 	prof := field(ui, i18n.Tr("editor.export.profile", "Profile"))
-	w := p.segments(ui, prof, "profile", profiles, profileNames(), &p.profile)
+	w := p.segments(ui, prof, "profile", availableProfiles(x), profileNames(), &p.profile)
 	note := mathx.Rect{X: prof.X + w + 10, Y: prof.Y, W: max(0, prof.W-w-10), H: prof.H}
-	if n := profileNote(p.profile); ui.TextSize(n).X <= note.W {
+	if n := profileNote(p.profile); !project.CheckOnlyProfile(p.profile) && ui.TextSize(n).X <= note.W {
 		ui.Text(n, mathx.Vec2{X: note.X, Y: ui.TextY(note)}, th.TextDisabled)
 	}
 	if before.Build.Target != p.buildTarget() {
@@ -414,7 +431,22 @@ func (p *Panel) settings(ui *uicore.Context) {
 	if p.current() != before {
 		p.resetResult()
 	}
+	checkOnly := project.CheckOnlyProfile(p.profile)
 	out := p.output()
+	if checkOnly {
+		row := ui.Cursor().Next(th.RowHeight + 4)
+		message := profileNote(p.profile)
+		ui.TextIn(row, widgets.Elide(ui, message, row.W), th.TextDim, uicore.AlignLeft)
+		ui.MouseOver(ui.ID("profile.description"), row)
+		widgets.Tooltip(ui, ui.ID("profile.description"), message)
+	} else {
+		p.outputRow(ui, out)
+	}
+	p.actions(ui, out, checkOnly)
+}
+
+func (p *Panel) outputRow(ui *uicore.Context, out string) {
+	th := &ui.Theme
 	row := field(ui, i18n.Tr("editor.export.output", "Output"))
 	bw := float32(0)
 	if p.d.PickFolder != nil {
@@ -457,6 +489,11 @@ func (p *Panel) settings(ui *uicore.Context) {
 			p.resetResult()
 		}
 	}
+}
+
+func (p *Panel) actions(ui *uicore.Context, out string, checkOnly bool) {
+	th := &ui.Theme
+	x := p.d.Exporter
 	ui.Cursor().Next(2)
 	busy := p.running != nil
 	done := p.rep != nil && p.rep.Published && !p.rep.Blocked && p.rep.Out != ""
@@ -473,10 +510,10 @@ func (p *Panel) settings(ui *uicore.Context) {
 		}
 		return p.action(ui, id, &bx, bar.Y, bar.H, icon, title, !busy, primary)
 	}
-	if action("export", "file.export", i18n.Tr("editor.export.action.export", "Export"), true) {
+	if !checkOnly && action("export", "file.export", i18n.Tr("editor.export.action.export", "Export"), true) {
 		p.export(out)
 	}
-	if action("check", "ui.check", i18n.Tr("editor.export.action.check", "Check"), false) {
+	if action("check", "ui.check", i18n.Tr("editor.export.action.check", "Check"), checkOnly) {
 		p.check()
 	}
 	if done {

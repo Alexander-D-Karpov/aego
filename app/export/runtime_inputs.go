@@ -14,7 +14,9 @@ import (
 	"slices"
 	"strings"
 
+	"go.akarpov.ru/aego/app/export/pkgpolicy"
 	"go.akarpov.ru/aego/app/proc"
+	"go.akarpov.ru/aego/runtime/bundle"
 	"go.akarpov.ru/aego/script/bytecode"
 )
 
@@ -48,7 +50,23 @@ func runtimeCommand(ctx context.Context, dir string, env []string, args ...strin
 
 type runtimeTree map[string]string
 
-func (tree runtimeTree) collect(ctx context.Context, prefix, dir string, env, args []string) error {
+type importAudit struct {
+	forbidden []string
+	packages  int
+}
+
+func (a *importAudit) record(name string) error {
+	if a == nil {
+		return nil
+	}
+	if local, ok := strings.CutPrefix(name, "go.akarpov.ru/aego/"); ok && pkgpolicy.Matches(a.forbidden, local) {
+		return fmt.Errorf("release player imports development package %s", name)
+	}
+	a.packages++
+	return nil
+}
+
+func (tree runtimeTree) collect(ctx context.Context, prefix, dir string, env, args []string, audit *importAudit) error {
 	data, err := runtimeCommand(ctx, dir, env, append([]string{"list", "-deps", "-buildvcs=false", "-json=" + runtimeFields}, args...)...)
 	if err != nil {
 		return err
@@ -61,6 +79,9 @@ func (tree runtimeTree) collect(ctx context.Context, prefix, dir string, env, ar
 		}
 		if p.Standard {
 			continue
+		}
+		if err := audit.record(p.ImportPath); err != nil {
+			return err
 		}
 		name := p.ImportPath
 		// The generated main is identified by its source and resource bytes.
@@ -119,7 +140,11 @@ func (j *job) runtimeIdentity() (string, error) {
 		return "", err
 	}
 	tree := runtimeTree{}
-	if err := tree.collect(ctx, "game", root, env, []string{"-tags", j.runtimeTags(), pkg}); err != nil {
+	var audit *importAudit
+	if j.profile == bundle.Release {
+		audit = &importAudit{forbidden: pkgpolicy.Forbidden()}
+	}
+	if err := tree.collect(ctx, "game", root, env, []string{"-tags", j.runtimeTags(), pkg}, audit); err != nil {
 		return "", err
 	}
 	if j.t.Web() {
@@ -147,7 +172,7 @@ func (j *job) runtimeIdentity() (string, error) {
 		}
 		tree["web/wasm_exec.js"] = src
 		worker := append(os.Environ(), "GOOS=wasip1", "GOARCH=wasm", "CGO_ENABLED=0")
-		if err := tree.collect(ctx, "reactor", j.opt.Engine, worker, []string{"-buildmode=c-shared", "./cmd/aego-audio-worker"}); err != nil {
+		if err := tree.collect(ctx, "reactor", j.opt.Engine, worker, []string{"-buildmode=c-shared", "./cmd/aego-audio-worker"}, audit); err != nil {
 			return "", err
 		}
 	} else {
@@ -157,6 +182,9 @@ func (j *job) runtimeIdentity() (string, error) {
 				tree["sdl/"+file] = path
 			}
 		}
+	}
+	if audit != nil {
+		j.rep.CheckedPackages = audit.packages
 	}
 	config := fmt.Sprintf("%q/%q/%q/%q/%d/%d/%q", toolchain, j.t.String(), j.profile, j.runtimeTags(), bytecode.Version, bytecode.LangVersion, j.rep.Modules)
 	return tree.digest(ctx, config)

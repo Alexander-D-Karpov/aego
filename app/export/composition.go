@@ -30,6 +30,7 @@ type Composition struct {
 	Blocks        []Block       `json:"blocks"`
 }
 type Block struct {
+	SHA256   string             `json:"sha256,omitempty"`
 	Package  string             `json:"package,omitempty"`
 	Path     string             `json:"path"`
 	Kind     asset.ArtifactKind `json:"kind"`
@@ -130,7 +131,8 @@ func (j *job) verifyOutput() error {
 	if j.rep.Layout == nil {
 		return errors.New("missing physical export plan")
 	}
-	for _, b := range j.rep.Layout.Blocks {
+	for i := range j.rep.Layout.Blocks {
+		b := &j.rep.Layout.Blocks[i]
 		if err := j.ctx().Err(); err != nil {
 			return err
 		}
@@ -139,6 +141,12 @@ func (j *job) verifyOutput() error {
 			return err
 		}
 		h := sha256.Sum256(raw)
+		b.SHA256 = hex.EncodeToString(h[:])
+		if j.profile == bundle.Release && b.Kind == asset.ArtScript {
+			if err := checkReleaseScript(raw); err != nil {
+				return fmt.Errorf("release script %s: %w", b.Path, err)
+			}
+		}
 		if int64(len(raw)) != b.Prepared || hex.EncodeToString(h[:8]) != b.Hash || filepath.Base(b.Path) != hex.EncodeToString(h[:12])+"."+string(b.Kind) {
 			return fmt.Errorf("packaged content differs from plan: %s", b.Path)
 		}

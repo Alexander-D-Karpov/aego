@@ -75,3 +75,17 @@ func TestDebugDelivery(t *testing.T) {
 		t.Fatal("stale debug image", ds)
 	}
 }
+
+func TestReleaseScriptReferences(t *testing.T) {
+	m := bytecode.NewModule("game")
+	debug, err := bytecode.EncodeDebug(m)
+	if err != nil || checkReleaseScript(debug) == nil || checkReleaseScript([]byte("package game")) == nil {
+		t.Fatal("expected plain bytecode only", err)
+	}
+	for _, ref := range []string{"scripts/lift.aes", "", "/home/test/lift.aes", "../other/lift.aes", "C:/scripts/lift.aes", "scripts\\lift.aes"} {
+		m.Functions = []bytecode.Function{{Name: "Start", File: ref}}
+		if err := checkReleaseScript(bytecode.Encode(m)); (err == nil) != (ref == "scripts/lift.aes" || ref == "") {
+			t.Errorf("%q: %v", ref, err)
+		}
+	}
+}

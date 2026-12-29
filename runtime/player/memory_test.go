@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"io"
+	"strings"
 	"testing"
 
 	"go.akarpov.ru/aego/asset"
@@ -92,5 +93,22 @@ func TestMountPackedManifestAndArchiveMustAgree(t *testing.T) {
 				t.Fatal("missing archive accepted")
 			}
 		})
+	}
+}
+
+func TestReleaseRefusesDebugOverrides(t *testing.T) {
+	raw, err := bundle.EncodeData(&bundle.Data{Engine: "test", Profile: bundle.Release, Target: "web", Index: asset.NewIndex()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, cfg := range []Config{{Debug: true}, {scriptStep: true}} {
+		cfg.Bundle = &Bundle{Manifest: raw}
+		cfg.Headless = true
+		if p, err := Open(cfg); err == nil || !strings.Contains(err.Error(), "debug mode requires") {
+			if p != nil {
+				p.Close()
+			}
+			t.Fatalf("unexpected result %v", err)
+		}
 	}
 }

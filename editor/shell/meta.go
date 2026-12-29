@@ -1,10 +1,10 @@
 package shell
 
 import (
-	"slices"
 	"strconv"
 	"strings"
 
+	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/editor/core/command"
 	"go.akarpov.ru/aego/editor/core/context"
 	"go.akarpov.ru/aego/engine/i18n"
@@ -21,7 +21,7 @@ func (a *App) registerMeta() error {
 		ID: CommandRepairMeta, Name: "Repair Meta Files…", Category: "Assets", Order: 300,
 		Enabled: func() bool {
 			l, _ := pl.MetaIssues()
-			return len(l) > 0 && !pl.Shared()
+			return !pl.Shared() && len(pipeline.RepairableMetadata(l)) > 0
 		},
 		Run: a.repairMeta,
 	})
@@ -30,7 +30,10 @@ func (a *App) registerMeta() error {
 func (a *App) repairMeta() error {
 	pl := a.opt.Pipeline
 	list, _ := pl.MetaIssues()
-	issues := slices.Clone(list)
+	issues := pipeline.RepairableMetadata(list)
+	if len(issues) == 0 {
+		return nil
+	}
 	var b strings.Builder
 	for i, is := range issues {
 		if i == 8 {

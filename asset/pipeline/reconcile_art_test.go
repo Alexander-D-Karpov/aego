@@ -42,11 +42,16 @@ func assertNoMetaIssues(t *testing.T, pl *pipeline.Pipeline) {
 
 func assertStaleIDs(t *testing.T, pl *pipeline.Pipeline, rel string, want ...ids.AssetID) {
 	t.Helper()
+	issues, _ := pl.MetaIssues()
+	checkStaleIDs(t, issues, rel, want...)
+}
+
+func checkStaleIDs(t *testing.T, issues []pipeline.MetaIssue, rel string, want ...ids.AssetID) {
+	t.Helper()
 	remaining := make(map[ids.AssetID]bool, len(want))
 	for _, id := range want {
 		remaining[id] = true
 	}
-	issues, _ := pl.MetaIssues()
 	for _, issue := range issues {
 		if issue.Kind != pipeline.MetaStale || issue.Path != rel || !remaining[issue.ID] {
 			t.Fatalf("unexpected or duplicate metadata diagnostic: %+v", issues)
@@ -360,7 +365,24 @@ func TestArtMetaAuditKeepsInvalidSidecarWarnings(t *testing.T) {
 	if _, _, err := reopened.Scan(); err != nil {
 		t.Fatal(err)
 	}
-	assertStaleIDs(t, reopened, rel, oldIDs...)
+	issues, _ := reopened.MetaIssues()
+	var stale []pipeline.MetaIssue
+	invalidCount := 0
+	for _, issue := range issues {
+		if issue.Kind == pipeline.MetaInvalid && issue.Path == rel+pipeline.MetaSuffix && issue.Detail != "" {
+			invalidCount++
+		} else {
+			stale = append(stale, issue)
+		}
+	}
+	if invalidCount != 1 {
+		t.Fatalf("missing or repeated invalid metadata diagnostic: %+v", issues)
+	}
+	checkStaleIDs(t, stale, rel, oldIDs...)
+	if n, err := reopened.Repair(issues); err != nil || n != 0 {
+		t.Fatal("repair discarded the last valid IDs", n, err)
+	}
+
 	if err := reopened.VerifyCurrent(rootID); err == nil {
 		t.Fatal("invalid external metadata was accepted as current")
 	}

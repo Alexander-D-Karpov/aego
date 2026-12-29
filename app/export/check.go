@@ -35,6 +35,8 @@ const (
 	CodeScene      = "EXP007"
 	CodeUnknown    = "EXP008"
 	CodeInternal   = "EXP009"
+	CodeTarget     = "EXP017"
+	CodeBudget     = "EXP018"
 )
 
 func diag(code string, sev problems.Severity, msg, file string) problems.Diagnostic {
@@ -71,6 +73,11 @@ func resolves(idx *asset.Index, id ids.AssetID) bool {
 }
 
 func Check(p *project.Project, s *Snapshot, profile string, partial bool) []problems.Diagnostic {
+	if project.CheckOnlyProfile(profile) {
+		j := &job{p: p, snap: s, profile: profile, native: partial, rep: &Report{}}
+		j.rep.Modules = j.modules()
+		return append(checkInputs(p, s, profile, partial, j), j.checkResources()...)
+	}
 	return checkInputs(p, s, profile, partial, nil)
 }
 
@@ -81,6 +88,9 @@ func checkInputs(p *project.Project, s *Snapshot, profile string, partial bool, 
 	out = append(out, checkMaterialArtifacts(s)...)
 	out = append(out, checkNormalAssociations(s)...)
 	out = append(out, checkPresetSources(s)...)
+	if project.CheckOnlyProfile(profile) {
+		profile = bundle.Release
+	}
 	seen := map[string]bool{}
 	for _, a := range s.assets {
 		switch {
@@ -95,8 +105,12 @@ func checkInputs(p *project.Project, s *Snapshot, profile string, partial bool, 
 		}
 	}
 	for _, is := range s.issues {
-		if is.Kind == pipeline.MetaDuplicate {
-			out = append(out, diag(CodeMeta, problems.Error, is.Message(), is.Path))
+		if is.Kind == pipeline.MetaDuplicate || is.Kind == pipeline.MetaInvalid {
+			path := is.Path
+			if is.Kind == pipeline.MetaDuplicate {
+				path += pipeline.MetaSuffix
+			}
+			out = append(out, diag(CodeMeta, problems.Error, is.Message(), path))
 		}
 	}
 	switch e, ok := s.idx.Lookup(p.MainScene); {
@@ -224,6 +238,9 @@ func validateBuild(p *project.Project, s *Snapshot, partial bool, build *job) []
 		}
 		if s.current != nil {
 			out = append(out, res.checkParticleInputs(sc, e.Source, checkedParticles)...)
+		}
+		if build != nil && build.profile == project.BuildServer && !build.selection.excluded[e.ID] {
+			out = append(out, build.checkServerScene(sc, e.Source)...)
 		}
 		out = routing.checkScene(sc, e.Source, out)
 		for _, d := range module.ValidateScene(sc, nil) {

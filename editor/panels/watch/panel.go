@@ -403,7 +403,7 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 	row := ui.Cursor().Next(0)
 	field, buttons := row, row
 	addWidth := max(float32(60), ui.TextSize(add).X+16)
-	hudWidth := max(float32(50), ui.TextSize(hud).X+16)
+	hudWidth := max(float32(60), ui.TextSize(hud).X+16)
 	if row.W < addWidth+hudWidth+96 {
 		buttons = ui.Cursor().Next(0)
 		hudWidth = min(hudWidth, max(0, (buttons.W-4)/2))
@@ -457,13 +457,13 @@ func (p *Panel) Draw(f *services.Frame, r mathx.Rect) {
 		if ui.RightClicked(key, text) && ui.Clipboard != nil {
 			ui.Clipboard.SetText(w.value())
 		}
-		left := text
-		left.W = max(0, text.W*0.52-6)
-		right := text
-		right.X += text.W * 0.52
-		right.W = text.W * 0.48
-		ui.TextIn(left, widgets.Elide(ui, w.src, left.W), th.TextDim, core.AlignLeft)
-		ui.TextIn(right, widgets.Elide(ui, w.value(), right.W), col, core.AlignLeft)
+		split := min(rr.W*0.55, text.W*0.6)
+		origin := mathx.Vec2{X: text.X + 4, Y: ui.TextY(rr)}
+		ui.PushClip(text)
+		ui.Text(widgets.Elide(ui, w.src, max(0, split-8)), origin, th.TextDim)
+		origin.X = text.X + split
+		ui.Text(widgets.Elide(ui, w.value(), max(0, text.W-split)), origin, col)
+		ui.PopClip()
 		if widgets.ButtonRect(ui, core.IDSeq(ui.ID("rm"), i), mathx.Rect{X: rr.X + rr.W - rr.H, Y: rr.Y, W: rr.H, H: rr.H}, "×") {
 			remove = i
 		}

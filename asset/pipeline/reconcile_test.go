@@ -176,3 +176,32 @@ func TestSecondOpenIsShared(t *testing.T) {
 		t.Fatal("lock was not released")
 	}
 }
+
+func TestInvalidMetadataPreservedForManualRecovery(t *testing.T) {
+	p, reg := fixture(t, "bad.txt")
+	file := filepath.Join(p.Root, "assets", "bad.txt.meta")
+	writeFile(t, file, "broken {")
+	pl := open(t, p, reg)
+	issues, rev := pl.MetaIssues()
+	if len(issues) != 1 || issues[0].Kind != MetaInvalid || issues[0].Code() != "META005" || issues[0].Path != "assets/bad.txt.meta" || issues[0].Detail == "" {
+		t.Fatal(issues)
+	}
+	if n, err := pl.Repair(issues); err != nil || n != 0 {
+		t.Fatal(n, err)
+	}
+	if b, err := os.ReadFile(file); err != nil || string(b) != "broken {" {
+		t.Fatal(err, string(b))
+	}
+	if list, now := pl.MetaIssues(); len(list) != 1 || now != rev {
+		t.Fatal(list, now)
+	}
+	if err := os.WriteFile(file, WriteMeta(NewMeta("txt", 1, nil)), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := pl.Scan(); err != nil {
+		t.Fatal(err)
+	}
+	if list, now := pl.MetaIssues(); len(list) != 0 || now == rev {
+		t.Fatal(list, now)
+	}
+}

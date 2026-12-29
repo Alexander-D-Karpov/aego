@@ -1,4 +1,5 @@
 project version=1 {
+  name="{{name}}"
   module="{{module}}"
   input version=2 {
     stack=[Gameplay]

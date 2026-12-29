@@ -193,3 +193,27 @@ func TestPlatformerSandboxIsolation(t *testing.T) {
 		}
 	}
 }
+
+func TestTemplateIdentityAfterMove(t *testing.T) {
+	for _, tmpl := range projects.Templates {
+		t.Run(tmpl.ID, func(t *testing.T) {
+			root := t.TempDir()
+			name := "Игра 1"
+			p, err := projects.Create(projects.Options{Dir: filepath.Join(root, name), Module: "game", Template: tmpl.ID})
+			if err != nil {
+				t.Fatal(err)
+			}
+			other := filepath.Join(root, "workspace")
+			if err := os.Rename(p.Root, other); err != nil {
+				t.Fatal(err)
+			}
+			q, err := project.Load(other)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if q.Name != name || q.Window.Title != p.Window.Title || q.BuildRevision() != p.BuildRevision() {
+				t.Fatal("project name, window title or build settings depend on directory", q.Name, q.Window.Title)
+			}
+		})
+	}
+}

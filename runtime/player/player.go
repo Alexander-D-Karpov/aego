@@ -185,6 +185,9 @@ func (p *Player) build(mods []module.Module) error {
 	p.cfg.Bundle = nil
 	p.closers = append(p.closers, func() { files.Unmount(bundle.Scheme) })
 	p.Data = data
+	if data.Release() && (p.cfg.Debug || p.cfg.scriptStep) {
+		return errs.New(errs.EngineConfig, "debug mode requires a Development or Debug export")
+	}
 	if data.Profile == bundle.Debug {
 		p.cfg.Debug = true
 	}

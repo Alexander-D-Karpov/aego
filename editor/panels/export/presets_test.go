@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"go.akarpov.ru/aego/core/ids"
@@ -161,5 +162,61 @@ func TestDebugPresetAndPlayerProfile(t *testing.T) {
 	next.profile = Release
 	if next.request("release").PresetID != "" {
 		t.Fatal("debug preset persisted after mode change")
+	}
+}
+
+func TestPresetModes(t *testing.T) {
+	for _, mode := range []string{Debug, Development, Release, project.BuildServer, project.BuildMobile} {
+		t.Run(mode, func(t *testing.T) {
+			proj, err := project.Create(t.TempDir(), "Game", false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var prompt context.Question
+			panel := New(Deps{Project: proj, Ask: func(q context.Question) { prompt = q }})
+			if !slices.Contains(project.BuildModes(), mode) || profileNames()[mode] == "" || profileNote(mode) == "" {
+				t.Fatal(mode)
+			}
+			panel.profile = mode
+			panel.limit = 7000000
+			panel.saveAs(false)
+			prompt.Submit([]string{"First"})
+			first := panel.current().Build
+			panel.saveAs(true)
+			prompt.Submit([]string{"Second"})
+			second := panel.current().Build
+			if first.ID == "" || first.ID == second.ID || panel.request("").Profile != mode {
+				t.Fatal(first, second, panel.msg)
+			}
+			restored, err := project.Load(proj.Root)
+			if err != nil || !slices.Equal(restored.Builds, []project.BuildPreset{first, second}) {
+				t.Fatal(err, restored)
+			}
+			second.ID, second.Name = first.ID, first.Name
+			if second != first || first.Mode != mode || first.MaxBytes != 7000000 {
+				t.Fatal(first, second)
+			}
+			panel.historyStep(panel.presets.Undo)
+			if !slices.Equal(proj.Builds, []project.BuildPreset{first}) {
+				t.Fatal(proj.Builds)
+			}
+			panel.historyStep(panel.presets.Redo)
+			if !slices.Equal(proj.Builds, restored.Builds) {
+				t.Fatal(proj.Builds)
+			}
+		})
+	}
+}
+
+type profileExporter struct{ services.Exporter }
+
+func (profileExporter) Profiles() []string { return project.BuildModes() }
+
+func TestExporterProfiles(t *testing.T) {
+	if !slices.Equal(availableProfiles(nil), []string{Development, Release}) {
+		t.Fatal("unexpected modes for an exporter without profile support")
+	}
+	if !slices.Equal(availableProfiles(profileExporter{}), project.BuildModes()) {
+		t.Fatal("extended export modes missing")
 	}
 }

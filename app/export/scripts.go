@@ -1,6 +1,10 @@
 package export
 
 import (
+	"fmt"
+	"io/fs"
+	"strings"
+
 	"go.akarpov.ru/aego/asset/loader"
 	"go.akarpov.ru/aego/engine/schema"
 	"go.akarpov.ru/aego/script/abi"
@@ -23,4 +27,17 @@ func publishScriptSchemas(s *Snapshot, reg *schema.Registry, surface abi.Surface
 		return nil, err
 	}
 	return mods, scriptruntime.Publish(reg, mods, surface)
+}
+
+func checkReleaseScript(raw []byte) error {
+	m, err := bytecode.Decode(raw)
+	if err != nil {
+		return err
+	}
+	for _, f := range m.Functions {
+		if f.File != "" && (!fs.ValidPath(f.File) || strings.ContainsAny(f.File, ":\\")) {
+			return fmt.Errorf("non-portable source reference in %s", f.Name)
+		}
+	}
+	return nil
 }

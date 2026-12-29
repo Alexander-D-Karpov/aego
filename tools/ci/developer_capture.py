@@ -83,8 +83,39 @@ def guide_cases():
                    "app/edit", test, f"guide {profile} {control} {ref} opened")
 
 
+def export_cases():
+    for game, target, mode in product(acceptance.GAMES, acceptance.DESKTOP, ("server", "mobile")):
+        path = f"{game}/{target}/{mode}"
+        yield ("S16-I01", f"{path}/{mode}", "nonative", "app/export",
+               "TestCheckProfileMatrix/" + path, f"profile {path} checked")
+    target = local_target()
+    if not target:
+        return
+    for game, mode in product(acceptance.GAMES, ("debug", "development", "release")):
+        path = f"{game}/{mode}"
+        test = "TestStandaloneProfiles/" + path
+        variant = f"{game}/{target}/{mode}"
+        yield ("S16-I01", variant + "/" + mode, "export", "app/export", test, f"profile {path} checked")
+        if mode == "release":
+            for action in ("inventory", "imports", "endpoints"):
+                yield ("S16-I06", variant + "/" + action, "export", "app/export", test, f"release {game}/{action} checked")
+        if mode != "debug":
+            for change in ("original", "rename", "replace"):
+                yield ("S16-I08", variant + "/" + change, "export", "app/export", test, f"report {path}/{change} checked")
+            for case, label, actions in (
+                ("S16-I04", "publication", "dirty imported racing"),
+                ("S16-I07", "publication", "target budget metadata scene font"),
+                ("S16-I09", "identity", "first relocated importer"),
+                ("S16-I10", "publication", "preflight import compile pack publish occupied foreign retry"),
+            ):
+                for action in actions.split():
+                    yield (case, variant + "/" + action, "export", "app/export",
+                           "TestPublicationMatrix/" + path, f"{label} {path}/{action} checked")
+
+
 def fixtures(*, native_gl=False):
     yield from vm_fixtures()
+    yield from export_cases()
     for fps in (30, 60, 144):
         for process in ("same-process", "fresh-process"):
             for mark in ("start", "early", "pre-event", "post-event", "late"):
@@ -420,6 +451,14 @@ def write(path, data):
 
 
 def test_batches(name, items):
+    if name == "export-app-export":
+        groups = {}
+        for item in items:
+            groups.setdefault(item[1], []).append(item)
+        for test, batch in groups.items():
+            pattern = "/".join("^" + re.escape(part) + "$" for part in test.split("/"))
+            yield name + "-" + test.replace("/", "-"), pattern, batch
+        return
     if name != "native-app-edit":
         tests = sorted({test.split("/")[0] for _, test, _ in items})
         yield name, "^(" + "|".join(tests) + ")$", items
@@ -484,12 +523,26 @@ def resume_batches(directory, planned):
     return restored
 
 
-def capture(output, rows, *, native_gl=False, retry_reason=""):
+def selection(only, *, native_gl=False):
+    available = list(fixtures(native_gl=native_gl))
+    if only is None:
+        return available
+    cases = [case.strip() for case in only.split(",")]
+    if not all(cases) or len(cases) != len(set(cases)):
+        raise ValueError("provide distinct case IDs separated by commas")
+    missing = set(cases) - {case for case, *_ in available}
+    if missing:
+        raise ValueError("no local runner for " + ", ".join(sorted(missing)))
+    return [item for item in available if item[0] in cases]
+
+
+def capture(output, rows, *, selected=None, retry_reason=""):
     groups = {}
-    for case, variant, mode, package, test, result in fixtures(native_gl=native_gl):
+    for case, variant, mode, package, test, result in (fixtures() if selected is None else selected):
         row = rows[case, variant]
         if row["status"] != "PASS":
-            groups.setdefault((mode, package, variant.endswith("/release")), []).append((row, test, result))
+            runtime_only = mode != "export" and variant.endswith("/release")
+            groups.setdefault((mode, package, runtime_only), []).append((row, test, result))
 
     go = subprocess.check_output(["go", "version"], text=True).strip()
     host = f"{platform.system()} {platform.release()} {platform.machine()} {go}"
@@ -503,6 +556,8 @@ def capture(output, rows, *, native_gl=False, retry_reason=""):
         if mode == "wasm":
             env.update(GOOS="js", GOARCH="wasm")
         tags = (["aego_nonative"] if mode == "nonative" else []) + (["aego_runtime"] if release else [])
+        if mode == "export":
+            tags.append("aego_export_smoke")
         graphical = mode == "native" and package in ("tests/modulecheck", "app/edit", "tests/integration")
         if graphical:
             tags.append("aego_gltest")
@@ -542,7 +597,7 @@ def capture(output, rows, *, native_gl=False, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if row["case"] == "S16-L04" or row["case"].startswith(("S16-G", "S16-H")):
+                    if row["case"] == "S16-L04" or row["case"].startswith(("S16-G", "S16-H", "S16-I")):
                         success = success and guide_observed(text, message)
                     status = "PASS" if success else "FAIL"
                     reason = "" if success else f"Check {test} in {log.name}, group exit {code}"
@@ -560,12 +615,15 @@ def capture(output, rows, *, native_gl=False, retry_reason=""):
                 save_batch(output, batch)
 
 
-def run(output, *, native_gl=False, resume=""):
+def run(output, *, native_gl=False, resume="", only=None):
+    selected = selection(only, native_gl=native_gl)
     output = output.resolve()
     source, actions = acceptance.identity()
     planned = {(row["case"], row["variant"]): row for row in acceptance.plan(source, actions)}
     config = {"nativeGL": native_gl, "platform": platform.platform(),
               "go": subprocess.check_output(["go", "version"], text=True).strip()}
+    if only is not None:
+        config["cases"] = sorted({case for case, *_ in selected})
     if resume:
         if not resume.strip():
             raise ValueError("describe why the run is being resumed")
@@ -582,7 +640,7 @@ def run(output, *, native_gl=False, resume=""):
             for row in planned.values():
                 print(json.dumps(row, ensure_ascii=False), file=out)
         rows = {key: dict(row) for key, row in planned.items()}
-    capture(output, rows, native_gl=native_gl, retry_reason=resume)
+    capture(output, rows, selected=selected, retry_reason=resume)
     if acceptance.identity() != (source, actions):
         raise ValueError("source changed during execution")
     counts = acceptance.reconcile(planned.values(), rows.values(), output)
@@ -591,7 +649,7 @@ def run(output, *, native_gl=False, resume=""):
             print(json.dumps(row, ensure_ascii=False), file=out)
     Path(out.name).replace(output / "results.jsonl")
     print(json.dumps(counts, sort_keys=True))
-    return int(counts["statuses"].get("PASS", 0) != len(list(fixtures(native_gl=native_gl))))
+    return int(any(rows[case, variant]["status"] != "PASS" for case, variant, *_ in selected))
 
 
 if __name__ == "__main__":
@@ -599,8 +657,9 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--native-gl", action="store_true", help="include the hidden Linux OpenGL matrix")
     parser.add_argument("--resume", metavar="REASON", default="", help="reuse checked groups from this exact source and retry the rest")
+    parser.add_argument("--only", metavar="CASES", help="run selected cases, e.g. S16-I01,S16-I06, retaining the full plan")
     args = parser.parse_args()
     try:
-        sys.exit(run(args.directory, native_gl=args.native_gl, resume=args.resume))
+        sys.exit(run(args.directory, native_gl=args.native_gl, resume=args.resume, only=args.only))
     except (ValueError, KeyError, OSError, subprocess.SubprocessError) as exc:
         sys.exit(str(exc))

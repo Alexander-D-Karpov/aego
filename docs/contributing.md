@@ -46,6 +46,8 @@ python3 -B tools/ci/developer_capture.py .cache/developer-run
 python3 -B tools/ci/developer_acceptance.py check .cache/developer-run/results.jsonl
 ```
 
+For a focused run, pass `--only S16-I01,S16-I06` to capture profile and Release checks available on this host. An unknown case or a missing local runner stops the command. The full plan still lists every untested platform and scenario.
+
 After an interruption, add `--resume "reason for retry"` to the capture command with the same directory and flags. Each completed group has a checkpoint. The runner verifies its evidence, the plan, source fingerprint and environment before skipping passed variants. Retries keep the earlier attempts. Use a fresh directory after editing sources.
 
 The first command checks the selected fixtures. The second validates every planned variant and returns a nonzero status while any are outstanding. The Go WASM tests run under Node. Browser checks have separate results.

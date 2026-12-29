@@ -1,9 +1,12 @@
 package export
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 
 	"go.akarpov.ru/aego/engine/module"
+	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/project"
 )
 
@@ -38,6 +41,10 @@ func (j *job) projectDefaults(man *module.Manifest, sections *module.Sections) e
 	}
 	j.defaults = s.ProjectNode(r.Values)
 	if j.rep != nil {
+		if j.defaults != nil {
+			digest := sha256.Sum256(aetext.Write(j.defaults))
+			j.rep.DefaultsHash = hex.EncodeToString(digest[:])
+		}
 		j.rep.DefaultSources = make(map[string]string, len(r.Origins))
 		for k, src := range r.Origins {
 			j.rep.DefaultSources[s.Desc(k).ID] = src

@@ -278,6 +278,18 @@ messages version=1 lang=en {
   msg "editor.projectsettings.store_profile" {
     text="Save current as copy"
   }
+  msg "editor.projectsettings.source.default" {
+    text="default"
+  }
+  msg "editor.projectsettings.source.project" {
+    text="project"
+  }
+  msg "editor.projectsettings.source.session" {
+    text="session"
+  }
+  msg "editor.projectsettings.source.user" {
+    text="user"
+  }
   msg "editor.projectsettings.tab_defaults" {
     text="Defaults"
   }

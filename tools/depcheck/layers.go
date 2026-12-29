@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"go.akarpov.ru/aego/app/export/pkgpolicy"
 )
 
 // Layer rules are the allowlists inside low and kernel (ARCHITECTURE §4).
@@ -41,11 +43,7 @@ var scriptRuntime = []string{
 	"script/abi", "script/source", "script/diag", "script/bytecode", "script/verify", "script/vm",
 }
 
-var scriptCompilerOnly = []string{
-	"script/token", "script/lexer", "script/ast", "script/parser", "script/types", "script/resolver",
-	"script/checker", "script/asm", "script/compiler", "script/harness",
-	"script/workspace", "script/langsvc", "script/debugger",
-}
+var scriptCompilerOnly = pkgpolicy.CompilerOnly()
 
 var editorAllow = []string{
 	"core/...", "platform", "platform/input", "platform/clip", "gpu", "render", "render/...", "ui/...",

@@ -1612,17 +1612,26 @@ messages version=1 lang=ru {
   msg "cli.export.flag.split" {
     text="записать уровни в отдельные пакеты Release"
   }
+  msg "cli.export.flag.server" {
+    text="проверить зависимости для работы без графики"
+  }
+  msg "cli.export.flag.mobile" {
+    text="проверить ресурсы и управление для мобильных устройств"
+  }
   msg "cli.export.flag.start_muted" {
     text="запустить веб-игру с выключенным звуком"
   }
   msg "cli.export.flag.target" {
     text="целевая платформа"
   }
+  msg "cli.export.check_required" {
+    text="Профилям «Сервер» и «Мобильный» нужен флаг --check. Они не собирают приложение."
+  }
   msg "cli.export.profiles" {
-    text="выберите один режим из --debug, --release и --development"
+    text="выберите один профиль экспорта"
   }
   msg "cli.export.usage" {
-    text="использование: aego export [папка] [флаги]\n\n  --target host|linux|windows|darwin[/amd64|/arm64]|web   по умолчанию host\n  --debug | --development | --release                 по умолчанию development\n  --out папка      папка вывода, по умолчанию <проект>/exports/<os>-<arch>-<профиль>\n  --cc компилятор  компилятор C для другой платформы, или CC_<OS>_<ARCH>\n  --check          только выполнить проверки перед экспортом\n  --json           вывести отчёт в JSON\n  --trim-prefabs   исключить префабы без ссылок вне заданных папок\n  --prefab-folders папки динамически загружаемых префабов через запятую\n  --split-levels   записать уровни в отдельные пакеты Release\n  --preset имя     выбрать пресет сборки по имени или ID\n  --start-muted    запустить веб-игру с выключенным звуком\n  --compare файл   сравнить с предыдущим отчётом о сборке в JSON\n  --engine папка   путь к исходникам aego\n  --release-json   ещё упаковать экспорт и записать подписанный release.json, по которому обновляются копии\n  --channel c      канал этого релиза: stable или nightly\n  --base-url url   откуда скачивается архив, по умолчанию update.url/<канал>\n  --key-file file  закрытый ключ из aego release keygen, которым подписывается release.json"
+    text="использование: aego export [папка] [флаги]\n\n  --target host|linux|windows|darwin[/amd64|/arm64]|web   по умолчанию host\n  --debug | --development | --release                 по умолчанию development\n  --server | --mobile   проверка зависимостей и ресурсов с --check\n  --out папка      папка вывода, по умолчанию <проект>/exports/<os>-<arch>-<профиль>\n  --cc компилятор  компилятор C для другой платформы, или CC_<OS>_<ARCH>\n  --check          только выполнить проверки перед экспортом\n  --json           вывести отчёт в JSON\n  --trim-prefabs   исключить префабы без ссылок вне заданных папок\n  --prefab-folders папки динамически загружаемых префабов через запятую\n  --split-levels   записать уровни в отдельные пакеты Release\n  --preset имя     выбрать пресет сборки по имени или ID\n  --start-muted    запустить веб-игру с выключенным звуком\n  --compare файл   сравнить с предыдущим отчётом о сборке в JSON\n  --engine папка   путь к исходникам aego\n  --release-json   ещё упаковать экспорт и записать подписанный release.json, по которому обновляются копии\n  --channel c      канал этого релиза: stable или nightly\n  --base-url url   откуда скачивается архив, по умолчанию update.url/<канал>\n  --key-file file  закрытый ключ из aego release keygen, которым подписывается release.json"
   }
   msg "cli.icons.usage" {
     text="использование: aego icons [check|list] [папка] [флаги]\n\n  check            ошибка, если иконка используется, но её нет, или есть, но не используется\n  list [--json]    вывести манифест иконок в markdown или JSON\n       [--out f]   записать его в файл, а не в stdout"
@@ -3321,6 +3330,21 @@ messages version=1 lang=ru {
   msg "editor.export.profile.development.note" {
     text="Журналы и проверки во время выполнения включены, сборка быстрее."
   }
+  msg "editor.export.check_only" {
+    text="Проверка завершена. Этот профиль не собирает приложение."
+  }
+  msg "editor.export.profile.mobile" {
+    text="Мобильный"
+  }
+  msg "editor.export.profile.mobile.note" {
+    text="Только проверка ресурсов и сенсорного ввода."
+  }
+  msg "editor.export.profile.server" {
+    text="Сервер"
+  }
+  msg "editor.export.profile.server.note" {
+    text="Только проверка зависимостей для работы без графики."
+  }
   msg "editor.export.profile.release" {
     text="Релиз"
   }
@@ -3338,6 +3362,57 @@ messages version=1 lang=ru {
   }
   msg "editor.export.report_empty" {
     text="Проверьте или экспортируйте проект, чтобы увидеть здесь отчёт"
+  }
+  msg "editor.export.summary.actions" {
+    text="Действия ввода"
+  }
+  msg "editor.export.summary.application" {
+    text="Приложение"
+  }
+  msg "editor.export.summary.controls" {
+    text="Элементы управления"
+  }
+  msg "editor.export.summary.documents" {
+    text="Документы интерфейса"
+  }
+  msg "editor.export.summary.initial" {
+    text="Изменение начальной загрузки"
+  }
+  msg "editor.export.summary.limit" {
+    text="Лимит размера"
+  }
+  msg "editor.export.summary.modules" {
+    text="Модули"
+  }
+  msg "editor.export.summary.new_blocks" {
+    text="Размер новых блоков"
+  }
+  msg "editor.export.summary.only" {
+    text="Только проверка"
+  }
+  msg "editor.export.summary.prepared" {
+    text="Ресурсы до сжатия"
+  }
+  msg "editor.export.summary.packages_checked" {
+    text="Проверено пакетов игры"
+  }
+  msg "editor.export.summary.preset" {
+    text="Пресет"
+  }
+  msg "editor.export.summary.scale" {
+    text="Масштаб отрисовки"
+  }
+  msg "editor.export.summary.side" {
+    text="Мин. сторона"
+  }
+  msg "editor.export.summary.time" {
+    text="Время"
+  }
+  msg "editor.export.summary.touch" {
+    text="Прямое касание"
+  }
+  msg "editor.export.summary.ui_scale" {
+    text="Масштаб интерфейса"
   }
   msg "editor.export.target" {
     text="Платформа"

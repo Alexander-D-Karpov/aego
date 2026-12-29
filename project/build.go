@@ -17,7 +17,18 @@ const (
 	BuildDebug       = "debug"
 	BuildDevelopment = "development"
 	BuildRelease     = "release"
+	BuildServer      = "server"
+	BuildMobile      = "mobile"
 )
+
+func BuildModes() []string {
+	return []string{BuildDevelopment, BuildRelease, BuildDebug, BuildServer, BuildMobile}
+}
+
+// CheckOnlyProfile identifies resource and module checks without an installable runtime.
+func CheckOnlyProfile(mode string) bool {
+	return mode == BuildServer || mode == BuildMobile
+}
 
 // BuildPreset holds portable choices. Output folders stay in editor user state.
 type BuildPreset struct {
@@ -53,7 +64,7 @@ func (b BuildPreset) Check() error {
 	default:
 		return fmt.Errorf("unknown build target %q", b.Target)
 	}
-	if b.Mode != BuildDevelopment && b.Mode != BuildRelease && b.Mode != BuildDebug {
+	if b.Mode != BuildDevelopment && b.Mode != BuildRelease && b.Mode != BuildDebug && !CheckOnlyProfile(b.Mode) {
 		return fmt.Errorf("unknown build mode %q", b.Mode)
 	}
 	if b.MaxBytes < 0 || b.MaxBytes > 1<<42 {

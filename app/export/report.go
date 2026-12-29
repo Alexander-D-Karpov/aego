@@ -7,11 +7,14 @@ import (
 	"strconv"
 	"strings"
 
+	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/runtime/bundle"
 )
 
 type Issue struct {
+	Node     string `json:"node,omitempty"`
 	Line     int    `json:"line,omitempty"`
 	Code     string `json:"code"`
 	Severity string `json:"severity"`
@@ -22,17 +25,20 @@ type Issue struct {
 const ReportVersion = 1
 
 type Report struct {
-	Payload        string            `json:"payloadHash,omitempty"`
-	ProjectInputs  string            `json:"projectHash,omitempty"`
-	RuntimeInputs  string            `json:"runtimeHash,omitempty"`
-	TrimPrefabs    bool              `json:"trimPrefabs,omitempty"`
-	PrefabFolders  string            `json:"prefabFolders,omitempty"`
-	Prefabs        []PrefabDecision  `json:"prefabs,omitempty"`
-	DefaultSources map[string]string `json:"defaultSources,omitempty"`
-	Split          bool              `json:"split,omitempty"`
-	PresetID       string            `json:"presetId,omitempty"`
-	Stored         bool              `json:"stored,omitempty"`
-	MaxBytes       int64             `json:"maxBytes,omitempty"`
+	CheckedPackages int               `json:"checkedPackages,omitempty"`
+	Preflight       *Preflight        `json:"preflight,omitempty"`
+	Payload         string            `json:"payloadHash,omitempty"`
+	ProjectInputs   string            `json:"projectHash,omitempty"`
+	RuntimeInputs   string            `json:"runtimeHash,omitempty"`
+	TrimPrefabs     bool              `json:"trimPrefabs,omitempty"`
+	PrefabFolders   string            `json:"prefabFolders,omitempty"`
+	Prefabs         []PrefabDecision  `json:"prefabs,omitempty"`
+	DefaultsHash    string            `json:"defaultsHash,omitempty"`
+	DefaultSources  map[string]string `json:"defaultSources,omitempty"`
+	Split           bool              `json:"split,omitempty"`
+	PresetID        string            `json:"presetId,omitempty"`
+	Stored          bool              `json:"stored,omitempty"`
+	MaxBytes        int64             `json:"maxBytes,omitempty"`
 
 	StartMuted  bool                  `json:"startMuted,omitempty"`
 	Version     int                   `json:"version"`
@@ -75,7 +81,11 @@ func (r *Report) setDiagnostics(ds []problems.Diagnostic) {
 	r.Diagnostics = ds
 	r.Issues = make([]Issue, 0, len(ds))
 	for _, d := range ds {
-		r.Issues = append(r.Issues, Issue{Code: d.Code, Severity: severity(d.Severity), Message: d.Message, File: d.Subject.File, Line: d.Subject.Line})
+		issue := Issue{Code: d.Code, Severity: severity(d.Severity), Message: d.Message, File: d.Subject.File, Line: d.Subject.Line}
+		if !d.Subject.Node.IsZero() {
+			issue.Node = d.Subject.Node.String()
+		}
+		r.Issues = append(r.Issues, issue)
 	}
 	r.Blocked = Blocking(ds) > 0
 }
@@ -93,7 +103,25 @@ func Bytes(n int64) string {
 }
 
 func (r *Report) Lines() [][2]string {
-	out := [][2]string{{"Target", r.Target}, {"Profile", r.Profile}, {"Output", r.Out}}
+	out := [][2]string{{i18n.Tr("editor.export.target", "Target"), r.Target}, {i18n.Tr("editor.export.profile", "Profile"), r.Profile}}
+	if p := r.Preflight; p != nil {
+		out = append(out, [2]string{i18n.Tr("editor.export.summary.application", "Application"), i18n.Tr("editor.export.summary.only", "Check only")}, [2]string{i18n.Tr("editor.export.summary.prepared", "Prepared resources"), Bytes(p.PreparedBytes)})
+		if r.Profile == project.BuildMobile {
+			out = append(out, [2]string{i18n.Tr("editor.export.summary.scale", "Render scale"), strconv.FormatFloat(p.RenderScale, 'f', -1, 64)},
+				[2]string{i18n.Tr("editor.export.summary.ui_scale", "UI scale"), strconv.FormatFloat(p.UIScale, 'f', -1, 64)},
+				[2]string{i18n.Tr("editor.export.summary.documents", "UI documents"), strconv.Itoa(p.UIDocuments)}, [2]string{i18n.Tr("editor.export.summary.touch", "Direct touch"), strconv.FormatBool(p.DirectTouch)},
+				[2]string{i18n.Tr("editor.export.summary.actions", "Input actions"), strconv.Itoa(p.InputActions)})
+			for _, v := range p.Screens {
+				label := fmt.Sprintf("%d×%d", v.Width, v.Height)
+				out = append(out, [2]string{i18n.Tr("editor.export.summary.controls", "Controls") + " " + label, strconv.Itoa(v.Controls)})
+				if v.MinSide > 0 {
+					out = append(out, [2]string{i18n.Tr("editor.export.summary.side", "Smallest side") + " " + label, strconv.Itoa(v.MinSide) + " px · " + v.Source})
+				}
+			}
+		}
+	} else {
+		out = append(out, [2]string{"Output", r.Out})
+	}
 	if r.TrimPrefabs || r.PrefabFolders != "" {
 		for _, p := range r.Prefabs {
 			if p.Excluded {
@@ -102,13 +130,16 @@ func (r *Report) Lines() [][2]string {
 		}
 	}
 	if r.PresetID != "" {
-		out = append(out, [2]string{"Preset", r.PresetID})
+		out = append(out, [2]string{i18n.Tr("editor.export.summary.preset", "Preset"), r.PresetID})
 	}
 	if r.MaxBytes > 0 {
-		out = append(out, [2]string{"Output limit", Bytes(r.MaxBytes)})
+		out = append(out, [2]string{i18n.Tr("editor.export.summary.limit", "Output limit"), Bytes(r.MaxBytes)})
 	}
 	if r.Previous != "" {
 		out = append(out, [2]string{"Previous output", r.Previous})
+	}
+	if r.CheckedPackages > 0 {
+		out = append(out, [2]string{i18n.Tr("editor.export.summary.packages_checked", "Runtime packages checked"), strconv.Itoa(r.CheckedPackages)})
 	}
 	if r.Binary != "" {
 		s := r.Binary + " (" + Bytes(r.BinarySize)
@@ -130,16 +161,18 @@ func (r *Report) Lines() [][2]string {
 		if len(r.Comparison.Settings) > 0 {
 			out = append(out, [2]string{"Changed settings", strings.Join(r.Comparison.Settings, ", ")})
 		}
-		out = append(out, [2]string{"Size change", fmt.Sprintf("%+d B", r.Comparison.Bytes)})
+		out = append(out, [2]string{"Size change", fmt.Sprintf("%+d B", r.Comparison.Bytes)},
+			[2]string{i18n.Tr("editor.export.summary.initial", "Startup payload change"), fmt.Sprintf("%+d B", r.Comparison.Initial)},
+			[2]string{i18n.Tr("editor.export.summary.new_blocks", "New block bytes"), Bytes(r.Comparison.NewPayload)})
 		for _, c := range r.Comparison.Changes {
 			out = append(out, [2]string{c.Path, strings.Join(c.Changes, ", ")})
 		}
 	}
 	if len(r.Modules) > 0 {
-		out = append(out, [2]string{"Modules", strings.Join(r.Modules, ", ")})
+		out = append(out, [2]string{i18n.Tr("editor.export.summary.modules", "Modules"), strings.Join(r.Modules, ", ")})
 	}
 	if r.Millis > 0 {
-		out = append(out, [2]string{"Time", strconv.FormatFloat(float64(r.Millis)/1000, 'f', 1, 64) + " s"})
+		out = append(out, [2]string{i18n.Tr("editor.export.summary.time", "Time"), strconv.FormatFloat(float64(r.Millis)/1000, 'f', 1, 64) + " s"})
 	}
 	if len(r.Hash) >= 16 {
 		out = append(out, [2]string{"Content hash", r.Hash[:16]})
@@ -158,11 +191,11 @@ func (r *Report) Print(w io.Writer) {
 		}
 		fmt.Fprintf(w, "%s: %s %s: %s\n", file, is.Severity, is.Code, is.Message)
 	}
-	if r.Blocked {
+	if r.Blocked && r.Preflight == nil {
 		fmt.Fprintf(w, "export: blocked by %d problem(s)\n", Blocking(r.Diagnostics))
 		return
 	}
-	if r.Error != "" || (r.Binary == "" && !r.TrimPrefabs && r.PrefabFolders == "") {
+	if r.Preflight == nil && (r.Error != "" || (r.Binary == "" && !r.TrimPrefabs && r.PrefabFolders == "")) {
 		return
 	}
 	width := 0

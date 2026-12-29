@@ -29,15 +29,17 @@ const (
 	MetaOrphan
 	MetaDuplicate
 	MetaStale
+	MetaInvalid
 )
 
-var metaCodes = [...]string{"META001", "META002", "META003", "META004"}
+var metaCodes = [...]string{"META001", "META002", "META003", "META004", "META005"}
 
 type MetaIssue struct {
-	Kind  MetaIssueKind
-	Path  string
-	Other string
-	ID    ids.AssetID
+	Kind   MetaIssueKind
+	Detail string
+	Path   string
+	Other  string
+	ID     ids.AssetID
 }
 
 func (i MetaIssue) Code() string {
@@ -46,6 +48,8 @@ func (i MetaIssue) Code() string {
 
 func (i MetaIssue) Message() string {
 	switch i.Kind {
+	case MetaInvalid:
+		return "cannot read " + i.Path + ": " + i.Detail
 	case MetaMissing:
 		return i.Path + " has no .meta file; its asset id exists only in memory"
 	case MetaOrphan:
@@ -58,6 +62,8 @@ func (i MetaIssue) Message() string {
 
 func (i MetaIssue) Action() string {
 	switch i.Kind {
+	case MetaInvalid:
+		return "restore or correct " + i.Path + " and rescan"
 	case MetaMissing:
 		return "create " + i.Path + MetaSuffix
 	case MetaOrphan:
@@ -69,9 +75,10 @@ func (i MetaIssue) Action() string {
 }
 
 type walk struct {
-	seen  map[string]bool
-	files map[string]bool
-	metas map[string]bool
+	invalid []MetaIssue
+	seen    map[string]bool
+	files   map[string]bool
+	metas   map[string]bool
 }
 
 func newWalk() *walk {
@@ -131,7 +138,7 @@ func (p *Pipeline) settle(r, other *record, added *[]ids.AssetID) {
 }
 
 func (p *Pipeline) audit() {
-	var out []MetaIssue
+	out := slices.Clone(p.invalidMeta)
 	for _, r := range p.byID {
 		switch {
 		case r.dup != "":
@@ -170,6 +177,23 @@ func (p *Pipeline) audit() {
 	}
 }
 
+// RepairableMetadata excludes unreadable sidecars and the IDs they may still own.
+func RepairableMetadata(issues []MetaIssue) []MetaIssue {
+	bad := map[string]bool{}
+	for _, i := range issues {
+		if i.Kind == MetaInvalid {
+			bad[strings.TrimSuffix(i.Path, MetaSuffix)] = true
+		}
+	}
+	var out []MetaIssue
+	for _, i := range issues {
+		if i.Kind != MetaInvalid && !(i.Kind == MetaStale && bad[i.Path]) {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
 func (p *Pipeline) Repair(list []MetaIssue) (int, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -184,6 +208,8 @@ func (p *Pipeline) Repair(list []MetaIssue) (int, error) {
 	for _, is := range list {
 		var err error
 		switch is.Kind {
+		case MetaInvalid:
+			continue
 		case MetaMissing, MetaDuplicate:
 			r := p.byPath[is.Path]
 			if r == nil || !r.derived {
@@ -213,6 +239,9 @@ func (p *Pipeline) Repair(list []MetaIssue) (int, error) {
 				delete(p.metas, is.Path)
 			}
 		case MetaStale:
+			if slices.ContainsFunc(p.invalidMeta, func(bad MetaIssue) bool { return bad.Path == is.Path+MetaSuffix }) {
+				continue
+			}
 			p.deleteEntry(is.ID)
 		}
 		if err != nil {

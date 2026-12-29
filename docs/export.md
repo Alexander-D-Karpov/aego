@@ -31,11 +31,23 @@ Native releases read the archive table at startup and read individual payloads o
 
 Use `aego pak list <archive>` to see individual entries, `aego pak info <archive>` for size totals, and `aego pak verify <archive>` to read and verify every payload. `aego pak extract <archive> <directory>` expands the prepared files. `aego pak report [project-directory]` shows logical core, shared and per-level dependencies. Use `--release --split-levels` to keep level packages separate.
 
+## Compare exports
+
+Keep both JSON reports outside the output directory. Run `aego export --release --json > before.json`, edit a resource, then run `aego export --release --compare before.json --json > after.json`. The reader checks disk totals, owner charges and startup bytes before comparing the two reports. `bundle` names a logical group and `package` tracks the archive holding the block. One can change independently of the other. The full block SHA-256 comes from reading the final export through the player. `newBlockBytes` counts new or differently encoded blocks. Downloading a whole archive can cost more.
+
 ## Profiles
 
 - **Debug** includes script locations, local names and source hashes. Keep this build private. In a desktop export, use `--headless --script-step` to stop at the first statement. Enter steps once, `stack` shows the call stack and `continue` resumes normal execution. The web player can load Debug scripts. Terminal controls require the desktop player.
 - **Development** keeps the binary unstripped, enables debug drawing and logs to stderr.
 - **Release** builds with `-trimpath -s -w`, disables debug mode and writes the log to `<profile>/logs/game.log`. Use `--trace` to enable tracing. Missing asset references block the export.
+- **Server** checks component owners against the headless catalog. Use `--server --check`.
+- **Mobile** reports UI documents, input actions, touch mode and render scale. Use `--mobile --check`. The `preflight.screens` array measures visible focusable controls and their smallest clipped dimension at 360×800 and 800×360. These are static layouts before text measurement, scripts or scrolling.
+
+Server and Mobile support saved presets and checks only. Their byte limit applies to prepared resources before compression, counted once per content digest and artifact kind. The JSON report includes `preflight.canBuild=false`. Neither check writes to the export folder.
+
+If a preset sets `maxBytes`, `--check` packs the data in a temporary directory and compares its size with the limit. Allow extra space for the runtime and support files. Export checks the full installation before publishing it.
+
+Release checks Go dependencies for development packages and scripts for embedded local paths. The JSON report counts inspected packages in `checkedPackages`. The Release player rejects `--debug` and `--script-step`.
 
 ## Project fields
 
@@ -57,9 +69,12 @@ The icon must be a PNG of at least 16×16; 1024×1024 square is recommended.
 | EXP003 | an asset failed to import | error |
 | EXP004 | an asset references a missing asset | error in release, warning in development |
 | EXP005 | the icon is missing or not a PNG | error |
-| EXP006 | duplicate `.meta` ids | error |
+| EXP006 | missing, invalid or duplicate `.meta` identities | error |
 | EXP007 | a scene does not load | error |
 | EXP008 | a scene uses a component no module registers | warning |
+| EXP016 | a scene or input setup is incompatible with the Server or Mobile profile | error |
+| EXP017 | unsupported export target | error |
+| EXP018 | package data or the finished build exceeds the preset budget | error |
 
 Asset validators (DATxxx and module validators) run as well. A blocked export exits with code 2.
 

@@ -15,6 +15,7 @@ import (
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/engine/res"
+	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/project"
 )
 
@@ -100,6 +101,7 @@ func create(abs string, opt Options) (*project.Project, error) {
 	}
 	rep := strings.NewReplacer(
 		"{{module}}", module,
+		`"{{name}}"`, aetext.FormatValue(aetext.String(filepath.Base(abs))),
 		"{{template}}", id,
 		"{{white}}", asset.BuiltinWhite.String(),
 		"{{cube}}", asset.BuiltinCube.String(),

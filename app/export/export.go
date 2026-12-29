@@ -104,15 +104,14 @@ func ParseTarget(s string) (Target, error) {
 }
 
 func ParseProfile(s string) (string, error) {
-	switch strings.ToLower(strings.TrimSpace(s)) {
+	mode := strings.ToLower(strings.TrimSpace(s))
+	switch mode {
 	case "", "dev", bundle.Development:
 		return bundle.Development, nil
-	case bundle.Release:
-		return bundle.Release, nil
-	case bundle.Debug:
-		return bundle.Debug, nil
+	case bundle.Release, bundle.Debug, project.BuildServer, project.BuildMobile:
+		return mode, nil
 	}
-	return "", errs.New(errs.EngineConfig, "profile must be debug, development or release", log.F("profile", s))
+	return "", errs.New(errs.EngineConfig, "profile must be debug, development, release, server or mobile", log.F("profile", s))
 }
 
 func DefaultOut(p *project.Project, t Target, profile string) string {
@@ -196,11 +195,16 @@ func Export(opt Options) (*Report, error) {
 	}
 	t, err := ParseTarget(opt.Target)
 	if err != nil {
-		return nil, err
+		r := &Report{Version: ReportVersion, Engine: engine.Version, Target: opt.Target, Profile: opt.Profile, Error: err.Error()}
+		r.setDiagnostics([]problems.Diagnostic{diag(CodeTarget, problems.Error, err.Error(), project.FileName)})
+		return r, err
 	}
 	profile, err := ParseProfile(opt.Profile)
 	if err != nil {
 		return nil, err
+	}
+	if project.CheckOnlyProfile(profile) && !opt.CheckOnly {
+		return nil, errs.New(errs.EngineConfig, profile+" supports project checks only. Use --check. No application will be built")
 	}
 	if opt.MaxBytes < 0 || opt.MaxBytes > 1<<42 {
 		return nil, errs.New(errs.EngineConfig, "invalid output size budget")
@@ -241,7 +245,7 @@ func (j *job) run() error {
 		return err
 	}
 	if j.snap == nil {
-		snap, done, err := Fresh(j.p)
+		snap, done, err := fresh(j.ctx(), j.p, func() { j.step(.04, "importing project assets") })
 		if err != nil {
 			return err
 		}
@@ -251,10 +255,24 @@ func (j *job) run() error {
 	j.rep.ProjectInputs = j.snap.identity(j.p, j.t.String(), j.profile, j.opt)
 	j.rep.Inputs = j.rep.ProjectInputs
 	ds := append(checkInputs(j.p, j.snap, j.profile, j.native, j), j.snap.verifyProject(j.p)...)
+	if project.CheckOnlyProfile(j.profile) {
+		ds = append(ds, j.checkResources()...)
+		if err := j.ctx().Err(); err != nil {
+			return err
+		}
+	}
 	if j.t.Web() {
 		ds = append(ds, CheckWeb(j.snap, j.native)...)
 	}
-	if j.opt.CheckOnly {
+	if j.opt.CheckOnly && !project.CheckOnlyProfile(j.profile) {
+		if j.opt.MaxBytes > 0 && Blocking(ds) == 0 {
+			if err := j.checkDataBudget(); err != nil {
+				return err
+			}
+			if j.rep.DataSize > j.opt.MaxBytes {
+				ds = append(ds, diag(CodeBudget, problems.Error, fmt.Sprintf("game data alone uses %d bytes, exceeding the %d byte build budget", j.rep.DataSize, j.opt.MaxBytes), project.FileName))
+			}
+		}
 		if _, err := j.inspectDestination(); err != nil {
 			ds = append(ds, diag(CodeMeta, problems.Error, err.Error(), j.out))
 		}
@@ -279,6 +297,9 @@ func (j *job) run() error {
 		return err
 	}
 	if err := j.build(); err != nil {
+		if cause := j.ctx().Err(); cause != nil {
+			return cause
+		}
 		return err
 	}
 	j.step(0.7, "copying the game data")
@@ -311,8 +332,12 @@ func (j *job) run() error {
 	}
 	if max := j.opt.MaxBytes; max > 0 && j.rep.Output.Total > max {
 		msg := fmt.Sprintf("output uses %d bytes, exceeding the %d byte build budget", j.rep.Output.Total, max)
-		j.rep.setDiagnostics(append(j.rep.Diagnostics, diag(CodeMeta, problems.Error, msg, project.FileName)))
+		j.rep.setDiagnostics(append(j.rep.Diagnostics, diag(CodeBudget, problems.Error, msg, project.FileName)))
 		return errs.New(errs.BuildFailed, msg)
+	}
+	j.step(.99, "checking inputs before publication")
+	if err := j.ctx().Err(); err != nil {
+		return err
 	}
 	if ds := j.snap.verifyProject(j.p); len(ds) > 0 {
 		j.rep.setDiagnostics(append(j.rep.Diagnostics, ds...))
@@ -353,6 +378,9 @@ func (j *job) step(f float32, msg string) {
 }
 
 func (j *job) modules() []string {
+	if j.profile == project.BuildServer {
+		return builtin.Headless().IDs()
+	}
 	out := builtin.Runtime().IDs()
 	if j.native {
 		out = append(out, "native:"+j.p.Module)

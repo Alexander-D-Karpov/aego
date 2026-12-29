@@ -164,6 +164,27 @@ class TestCapture(unittest.TestCase):
         self.assertEqual(0, run_tests([sys.executable, "-c", "print('done')"],
                                       root, os.environ, root / "ok.log"))
 
+    def test_select_cases(self):
+        from developer_capture import selection, fixtures
+        cases = {"S16-I01", "S16-B01"}
+        self.assertEqual(selection("S16-I01, S16-B01"), [item for item in fixtures() if item[0] in cases])
+        self.assertEqual(selection(None), list(fixtures()))
+        for bad in ("", "S16-I01,", "S16-I01,S16-I01", "S16-I01,typo", "S16-L04"):
+            with self.assertRaises(ValueError):
+                selection(bad)
+
+    def test_export_batches(self):
+        from developer_capture import export_cases, test_batches
+        import re
+        items = [(variant, test, msg) for _, variant, mode, _, test, msg in export_cases() if mode == "export"]
+        groups = list(test_batches("export-app-export", items))
+        self.assertEqual(len(groups), len({test for _, test, _ in items}))
+        self.assertEqual(sorted(items), sorted(item for _, _, batch in groups for item in batch))
+        for _, pattern, batch in groups:
+            for item in items:
+                matched = all(re.fullmatch(p, value) for p, value in zip(pattern.split("/"), item[1].split("/"), strict=True))
+                self.assertEqual(matched, item in batch)
+
     def test_unique_variants(self):
         from developer_capture import fixtures, local_target
         target = local_target()
@@ -173,6 +194,9 @@ class TestCapture(unittest.TestCase):
             (r["case"], r["variant"]) for r in a.plan({}, {})
             if r["case"].startswith(("S16-B", "S16-C")) or "S16-D01" <= r["case"] <= "S16-D08"
             or r["case"] in ("S16-E01", "S16-E02", "S16-E04", "S16-E05", "S16-E06", "S16-E07", "S16-E08", "S16-E09", "S16-E10", "S16-F01", "S16-F02", "S16-F03", "S16-F04", "S16-F05", "S16-F09", "S16-G01", "S16-G02", "S16-G03", "S16-G04", "S16-G05", "S16-G06", "S16-G07", "S16-G08", "S16-G09", "S16-G10", "S16-H01", "S16-H02", "S16-H03", "S16-H04", "S16-H05", "S16-H06", "S16-H07", "S16-H08", "S16-H09", "S16-H10", "S16-L04")
+            or (r["case"] == "S16-I01" and r["variant"].split("/")[1] in a.DESKTOP
+                and (r["variant"].endswith(("/server", "/mobile")) or r["variant"].split("/")[1] == target))
+            or (r["case"] in ("S16-I04", "S16-I06", "S16-I07", "S16-I08", "S16-I09", "S16-I10") and r["variant"].split("/")[1] == target)
             or r["case"] == "S16-F06"
             or (r["case"] == "S16-F07" and r["variant"] in ("native/hidden", "native/headless"))
             or (r["case"] == "S16-F08" and r["variant"] in ("native/hidden/range", "native/hidden/after", "native/hidden/failure"))

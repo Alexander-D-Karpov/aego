@@ -10,7 +10,7 @@ const OwnerAssets = "assets"
 
 func metaSeverity(k pipeline.MetaIssueKind) problems.Severity {
 	switch k {
-	case pipeline.MetaDuplicate:
+	case pipeline.MetaDuplicate, pipeline.MetaInvalid:
 		return problems.Error
 	case pipeline.MetaStale:
 		return problems.Info
@@ -27,12 +27,16 @@ func MetaProblems(pl *pipeline.Pipeline) problems.Source {
 		Append: func(dst []problems.Diagnostic) []problems.Diagnostic {
 			list, _ := pl.MetaIssues()
 			for _, is := range list {
+				help := "Assets → Repair Meta Files… will " + is.Action()
+				if is.Kind == pipeline.MetaInvalid {
+					help = is.Action()
+				}
 				dst = append(dst, problems.Diagnostic{
 					Owner:    OwnerAssets,
 					Code:     is.Code(),
 					Severity: metaSeverity(is.Kind),
 					Message:  is.Message(),
-					Help:     "Assets → Repair Meta Files… will " + is.Action(),
+					Help:     help,
 					Subject:  problems.Subject{Kind: problems.SubjectFile, File: is.Path},
 				})
 			}

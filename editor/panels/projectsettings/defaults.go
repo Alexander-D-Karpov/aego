@@ -187,11 +187,15 @@ func (p *Panel) drawRegistry(ui *core.Context) bool {
 	th := &ui.Theme
 	widgets.SearchField(ui, ui.ID("filter"), ui.Cursor().Next(0), &p.filter)
 	q := strings.ToLower(strings.TrimSpace(p.filter))
-	var sources [es.LayerSession + 1]string
+	sources := [es.LayerSession + 1]string{
+		es.LayerDefault: i18n.Tr("editor.projectsettings.source.default", "default"),
+		es.LayerProject: i18n.Tr("editor.projectsettings.source.project", "project"),
+		es.LayerUser:    i18n.Tr("editor.projectsettings.source.user", "user"),
+		es.LayerSession: i18n.Tr("editor.projectsettings.source.session", "session"),
+	}
 	var srcW float32
-	for i := range sources {
-		sources[i] = projectedit.LayerName(es.Layer(i))
-		srcW = max(srcW, ui.TextSize(sources[i]).X+16)
+	for _, name := range sources {
+		srcW = max(srcW, ui.TextSize(name).X+16)
 	}
 	cell := func(r mathx.Rect, s string, col mathx.Color) {
 		ui.Text(widgets.Elide(ui, s, r.W-8), mathx.Vec2{X: r.X + 4, Y: ui.TextY(r)}, col)

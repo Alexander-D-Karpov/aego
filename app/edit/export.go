@@ -43,6 +43,10 @@ func newExporter(p *project.Project, pl *pipeline.Pipeline, metrics *stats.Diagn
 	return &exporter{p: p, metrics: metrics, pl: pl, engine: root, dirtySources: dirtySources}
 }
 
+func (x *exporter) Profiles() []string {
+	return project.BuildModes()
+}
+
 func (x *exporter) Targets() []string {
 	return export.Targets()
 }

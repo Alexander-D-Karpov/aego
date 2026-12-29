@@ -1,6 +1,10 @@
 package main
 
-import "strings"
+import (
+	"strings"
+
+	"go.akarpov.ru/aego/app/export/pkgpolicy"
+)
 
 // Group kinds; every package belongs to exactly one group by path prefix.
 const (
@@ -177,13 +181,7 @@ func groupRule(from, to group) string {
 	return ""
 }
 
-// runtimeForbidden lists what the aego_runtime build must never reach.
-var runtimeForbidden = with(scriptCompilerOnly, "modules/art/document/...", "render/shaderx", "asset/pipeline", "asset/importers/...", "project", "project/...", "editor/...",
-	"app", "app/agent/...", "app/agentui/...", "app/bootstrap", "app/docstool", "app/docsview/...", "app/edit", "app/edit/...", "app/export", "app/export/...", "app/playground",
-	"app/projects", "app/projects/upgrade", "app/run", "app/supervise", "app/assembly/editors", "app/assembly/playground",
-	"engine/docs", "engine/docs/...", "cmd/aego", "cmd/aego-editor", "cmd/aego-playground", "cmd/sandbox",
-	"demos/...", "tests/...", "tools/...", "examples/...",
-	"modules/*/editor/...", "modules/*/dev/...", "scene/prefab/author")
+var runtimeForbidden = pkgpolicy.Forbidden()
 
 // wasmDenied lists what the web builds (js/wasm) must not reach.
 var wasmDenied = []string{
@@ -211,35 +209,5 @@ var wasmExtra = []string{
 	"modules/spawn", "modules/savegame", "modules/audio", "modules/particles", "modules/tiles", "modules/tiles/tiledeps", "modules/tiles/internal/mapfile", "modules/audio/internal/quietclock", "modules/noise", "app/assembly", "app/assembly/playground", "app/playground", "cmd/aego-playground",
 }
 
-// match reports whether p matches pattern: "a/b", "a/...", "..." or "*" per segment.
-func match(pattern, p string) bool {
-	if pattern == "..." {
-		return true
-	}
-	if base, ok := strings.CutSuffix(pattern, "/..."); ok {
-		return matchSegs(base, p, true)
-	}
-	return matchSegs(pattern, p, false)
-}
-
-func matchSegs(pattern, p string, prefix bool) bool {
-	ps, xs := strings.Split(pattern, "/"), strings.Split(p, "/")
-	if len(xs) < len(ps) || (!prefix && len(xs) != len(ps)) {
-		return false
-	}
-	for i, s := range ps {
-		if s != "*" && s != xs[i] {
-			return false
-		}
-	}
-	return true
-}
-
-func allowed(patterns []string, p string) bool {
-	for _, pat := range patterns {
-		if match(pat, p) {
-			return true
-		}
-	}
-	return false
-}
+func match(pattern, p string) bool             { return pkgpolicy.Match(pattern, p) }
+func allowed(patterns []string, p string) bool { return pkgpolicy.Matches(patterns, p) }

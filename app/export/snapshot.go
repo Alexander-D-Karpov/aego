@@ -1,6 +1,7 @@
 package export
 
 import (
+	"context"
 	"crypto/sha256"
 	"errors"
 	"slices"
@@ -42,6 +43,13 @@ func Take(pl *pipeline.Pipeline) *Snapshot {
 }
 
 func Fresh(p *project.Project) (*Snapshot, func(), error) {
+	return fresh(context.Background(), p, nil)
+}
+
+func fresh(ctx context.Context, p *project.Project, onImport func()) (*Snapshot, func(), error) {
+	if err := ctx.Err(); err != nil {
+		return nil, nil, err
+	}
 	ws, err := projects.OpenWorkspace(p, "", false)
 	if err != nil {
 		return nil, nil, err
@@ -58,14 +66,22 @@ func Fresh(p *project.Project) (*Snapshot, func(), error) {
 		pl.Close()
 		return nil, nil, err
 	}
-	if b, err := pl.ImportAll(); err != nil || len(b.Retry) != 0 {
+	if onImport != nil {
+		onImport()
+	}
+	if b, err := pl.ImportAllContext(ctx); err != nil || len(b.Retry) != 0 {
 		if err == nil {
 			err = errors.New("assets changed during import. Refresh before exporting")
 		}
 		pl.Close()
 		return nil, nil, err
 	}
-	return Take(pl), pl.Close, nil
+	snap := Take(pl)
+	if err := ctx.Err(); err != nil {
+		pl.Close()
+		return nil, nil, err
+	}
+	return snap, pl.Close, nil
 }
 
 func (s *Snapshot) Revision() uint64 {

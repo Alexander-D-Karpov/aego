@@ -3,12 +3,13 @@ package main
 import (
 	"flag"
 	"fmt"
-	"go.akarpov.ru/aego/engine/i18n"
 	"io"
 	"os"
 
 	"go.akarpov.ru/aego/app/export"
 	"go.akarpov.ru/aego/app/projects"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/runtime/bundle"
 )
 
@@ -17,6 +18,7 @@ func exportUsage() string {
 
   --target host|linux|windows|darwin[/amd64|/arm64]|web   default host
   --debug | --development | --release                 default development
+  --server | --mobile   check dependencies and resources with --check
   --out dir        output directory, default <project>/exports/<os>-<arch>-<profile>
   --cc compiler    C compiler for a cross target, or CC_<OS>_<ARCH>
   --check          run the pre-export checks only
@@ -44,6 +46,8 @@ func cmdExport(args []string) int {
 	compare := fs.String("compare", "", i18n.Tr("cli.export.flag.compare", "previous JSON build report"))
 	target := fs.String("target", "host", i18n.Tr("cli.export.flag.target", "target platform"))
 	release := fs.Bool("release", false, i18n.Tr("cli.export.flag.release", "release profile"))
+	server := fs.Bool("server", false, i18n.Tr("cli.export.flag.server", "check headless dependencies"))
+	mobile := fs.Bool("mobile", false, i18n.Tr("cli.export.flag.mobile", "check mobile resources and controls"))
 	debugBuild := fs.Bool("debug", false, i18n.Tr("cli.export.flag.debug", "include script step maps"))
 	development := fs.Bool("development", false, i18n.Tr("cli.export.flag.development", "development profile"))
 	out := fs.String("out", "", i18n.Tr("cli.export.flag.out", "output directory"))
@@ -60,8 +64,35 @@ func cmdExport(args []string) int {
 		fmt.Fprintln(os.Stderr, exportUsage())
 		return 2
 	}
-	if *release && *development || *debugBuild && (*release || *development) {
-		fmt.Fprintln(os.Stderr, "aego:", i18n.Tr("cli.export.profiles", "choose only one of --debug, --release and --development"))
+	profile := bundle.Development
+	var selected bool
+	for _, choice := range []struct {
+		enabled bool
+		mode    string
+	}{
+		{*development, bundle.Development},
+		{*release, bundle.Release},
+		{*debugBuild, bundle.Debug},
+		{*server, project.BuildServer},
+		{*mobile, project.BuildMobile},
+	} {
+		if !choice.enabled {
+			continue
+		}
+		if selected {
+			fmt.Fprintln(os.Stderr, "aego:", i18n.Tr("cli.export.profiles", "choose one export profile"))
+			return 2
+		}
+		profile, selected = choice.mode, true
+	}
+	checkRequired := func() bool {
+		if !project.CheckOnlyProfile(profile) || *check {
+			return false
+		}
+		fmt.Fprintln(os.Stderr, "aego:", i18n.Tr("cli.export.check_required", "Server and Mobile require --check. These profiles cannot build an application."))
+		return true
+	}
+	if checkRequired() {
 		return 2
 	}
 	if fs.NArg() != 0 || *check && (*releaseJSON || *compare != "") || *releaseJSON && (*debugBuild || *development || *asJSON) {
@@ -83,7 +114,7 @@ func cmdExport(args []string) int {
 		var conflict string
 		fs.Visit(func(f *flag.Flag) {
 			switch f.Name {
-			case "target", "trim-prefabs", "prefab-folders", "split-levels", "debug", "development", "release", "start-muted":
+			case "target", "trim-prefabs", "prefab-folders", "split-levels", "debug", "development", "release", "server", "mobile", "start-muted":
 				conflict = f.Name
 			}
 		})
@@ -93,7 +124,10 @@ func cmdExport(args []string) int {
 		*target, *release, *muted = b.Target, b.Mode == bundle.Release, b.StartMuted
 		*trim, *folders = b.TrimPrefabs, b.PrefabFolders
 		*split = b.Split
-		*debugBuild = b.Mode == bundle.Debug
+		profile = b.Mode
+		if checkRequired() {
+			return 2
+		}
 		presetID, stored, maxBytes = b.ID, b.Stored, b.MaxBytes
 		if *releaseJSON && !*release {
 			return fail(fmt.Errorf("--release-json requires a release preset"))
@@ -105,7 +139,7 @@ func cmdExport(args []string) int {
 			fmt.Fprintln(os.Stderr, exportUsage())
 			return 2
 		}
-		*release = true
+		profile = bundle.Release
 	}
 	var before *export.Report
 	if *compare != "" {
@@ -113,13 +147,6 @@ func cmdExport(args []string) int {
 		if before, err = export.ReadReport(*compare); err != nil {
 			return fail(err)
 		}
-	}
-	profile := bundle.Development
-	if *debugBuild {
-		profile = bundle.Debug
-	}
-	if *release {
-		profile = bundle.Release
 	}
 	root := ""
 	if !*check {

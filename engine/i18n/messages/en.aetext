@@ -139,6 +139,12 @@ messages version=1 lang=en {
   msg "cli.export.flag.split" {
     text="write separate release packages for levels"
   }
+  msg "cli.export.flag.server" {
+    text="check headless dependencies"
+  }
+  msg "cli.export.flag.mobile" {
+    text="check mobile resources and controls"
+  }
   msg "cli.export.flag.start_muted" {
     text="start the web player with audio off"
   }
@@ -148,11 +154,14 @@ messages version=1 lang=en {
   msg "cli.export.flag.trim_prefabs" {
     text="omit unreferenced prefabs outside declared folders"
   }
+  msg "cli.export.check_required" {
+    text="Server and Mobile require --check. These profiles cannot build an application."
+  }
   msg "cli.export.profiles" {
-    text="choose only one of --debug, --release and --development"
+    text="choose one export profile"
   }
   msg "cli.export.usage" {
-    text="usage: aego export [dir] [flags]\n\n  --target host|linux|windows|darwin[/amd64|/arm64]|web   default host\n  --debug | --development | --release                 default development\n  --out dir        output directory, default <project>/exports/<os>-<arch>-<profile>\n  --cc compiler    C compiler for a cross target, or CC_<OS>_<ARCH>\n  --check          run the pre-export checks only\n  --json           print the report as JSON\n  --trim-prefabs   omit unreferenced prefabs outside declared folders\n  --prefab-folders folders for dynamic lookups, separated by commas\n  --split-levels   write separate Release packages for levels\n  --preset name    use a project build preset by name or ID\n  --start-muted    start the web player with audio off\n  --compare file   compare with a previous JSON build report\n  --engine dir     path to the aego source tree\n  --release-json   pack the export and write the signed release.json its copies update from\n  --channel c      update channel of that release: stable or nightly\n  --base-url url   where the archive is downloaded from, update.url/<channel> by default\n  --key-file file  private key that signs release.json, from aego release keygen"
+    text="usage: aego export [dir] [flags]\n\n  --target host|linux|windows|darwin[/amd64|/arm64]|web   default host\n  --debug | --development | --release                 default development\n  --server | --mobile   check dependencies and resources with --check\n  --out dir        output directory, default <project>/exports/<os>-<arch>-<profile>\n  --cc compiler    C compiler for a cross target, or CC_<OS>_<ARCH>\n  --check          run the pre-export checks only\n  --json           print the report as JSON\n  --trim-prefabs   omit unreferenced prefabs outside declared folders\n  --prefab-folders folders for dynamic lookups, separated by commas\n  --split-levels   write separate Release packages for levels\n  --preset name    use a project build preset by name or ID\n  --start-muted    start the web player with audio off\n  --compare file   compare with a previous JSON build report\n  --engine dir     path to the aego source tree\n  --release-json   pack the export and write the signed release.json its copies update from\n  --channel c      update channel of that release: stable or nightly\n  --base-url url   where the archive is downloaded from, update.url/<channel> by default\n  --key-file file  private key that signs release.json, from aego release keygen"
   }
   msg "cli.icons.usage" {
     text="usage: aego icons [check|list] [dir] [flags]\n\n  check            fail on icons that are used but missing, or provided but unused\n  list [--json]    print the icon manifest as markdown, or as JSON\n       [--out f]   write it to a file instead of stdout"
@@ -3727,6 +3736,21 @@ messages version=1 lang=en {
   msg "editor.export.profile.development.note" {
     text="Logs and runtime checks on, faster to build."
   }
+  msg "editor.export.check_only" {
+    text="Check complete. This profile does not build an application."
+  }
+  msg "editor.export.profile.mobile" {
+    text="Mobile"
+  }
+  msg "editor.export.profile.mobile.note" {
+    text="Check resources and touch input only."
+  }
+  msg "editor.export.profile.server" {
+    text="Server"
+  }
+  msg "editor.export.profile.server.note" {
+    text="Check headless dependencies only."
+  }
   msg "editor.export.profile.release" {
     text="Release"
   }
@@ -3777,6 +3801,57 @@ messages version=1 lang=en {
   }
   msg "editor.export.stored" {
     text="Uncompressed pak"
+  }
+  msg "editor.export.summary.actions" {
+    text="Input actions"
+  }
+  msg "editor.export.summary.application" {
+    text="Application"
+  }
+  msg "editor.export.summary.controls" {
+    text="Controls"
+  }
+  msg "editor.export.summary.documents" {
+    text="UI documents"
+  }
+  msg "editor.export.summary.initial" {
+    text="Startup payload change"
+  }
+  msg "editor.export.summary.limit" {
+    text="Output limit"
+  }
+  msg "editor.export.summary.modules" {
+    text="Modules"
+  }
+  msg "editor.export.summary.new_blocks" {
+    text="New block bytes"
+  }
+  msg "editor.export.summary.only" {
+    text="Check only"
+  }
+  msg "editor.export.summary.prepared" {
+    text="Prepared resources"
+  }
+  msg "editor.export.summary.packages_checked" {
+    text="Runtime packages checked"
+  }
+  msg "editor.export.summary.preset" {
+    text="Preset"
+  }
+  msg "editor.export.summary.scale" {
+    text="Render scale"
+  }
+  msg "editor.export.summary.side" {
+    text="Smallest side"
+  }
+  msg "editor.export.summary.time" {
+    text="Time"
+  }
+  msg "editor.export.summary.touch" {
+    text="Direct touch"
+  }
+  msg "editor.export.summary.ui_scale" {
+    text="UI scale"
   }
   msg "editor.export.target" {
     text="Target"

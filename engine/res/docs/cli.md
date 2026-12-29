@@ -165,6 +165,7 @@ Builds a distributable game that runs without Go and without the project sources
 |---|---|
 | `--target host\|linux\|windows\|darwin[/amd64\|/arm64]\|web` | target platform, `host` by default; `web` produces a browser build |
 | `--debug`, `--release`, `--development` | build profile |
+| `--server`, `--mobile` | check headless dependencies or mobile resources with `--check` |
 | `--out dir` | output directory |
 | `--check` | run the pre-export checks only |
 | `--json` | print the build report as JSON |
@@ -182,7 +183,24 @@ Builds a distributable game that runs without Go and without the project sources
 
 A game updates itself when `project.aego` has `update { url="https://…" publicKey="…" }`; upload the archive, `release.json` and `release.json.sig` to `<url>/<channel>/`. See [aego/update](ref:aego/update).
 
+### Check headless dependencies or mobile resources
+
+In **File → Export**, select **Server** or **Mobile** and click **Check**. Use the preset menu to save a limit in bytes or duplicate the profile. The target supplies platform defaults. Both profiles run checks only and leave the export folder untouched.
+
+```sh
+aego export examples/last-signal --check --mobile --json
+aego export examples/last-signal --check --server --json
+```
+
+**Mobile** reports the render scale, direct touch setting, input actions and UI documents. For each screen size (360×800 and 800×360), `preflight.screens` counts visible, enabled focusable controls across UI documents. The smallest visible side in pixels (`minSidePx`) points to a document and element. Check the game on a phone too. Text measurement, scripts and scrolling can change these areas.
+
+**Server** lists scene components that require modules outside the headless catalog. For example, a scene that draws particles needs a client module. A conflict blocks the check and names the source file.
+
+The `preflight` section shows `canBuild=false` because neither profile produces an application. The budget covers unique prepared resource files before compression. It excludes the player, archive overhead and licenses. For a desktop or web build, the same limit applies to the entire output folder.
+
 ### Step through an exported script
+
+If the preset sets `maxBytes`, `--check` measures packaged data in a temporary directory. Export checks the limit again with the runtime and support files included. In the Release report, `checkedPackages` counts Go packages inspected for development dependencies. The Release player rejects `--debug` and `--script-step`.
 
 Choose **Debug** in Export or run `aego export --debug`. The game includes statement locations, local names and source hashes. Keep this build private. Use **Release** for players. If the imported bytecode differs from the current scripts, reimport them before exporting again.
 
@@ -222,7 +240,9 @@ Compare `projectHash` for settings and imported content, then `runtimeHash` for 
 
 In report version 1, `outputBytes.total` counts file contents, including the executable, game data, manifest, notices and web encodings. It excludes filesystem allocation overhead and external reports. `composition.assets` lists each resource by stable ID. Several assets can share the same bytes. Sum `chargedBytes` for unique payload size. The first owner in ID order carries the charge.
 
-`comparison` distinguishes moves, content, importer, dependencies, bundle and compression. `newBlockBytes` estimates the bytes in new or differently encoded blocks. A full archive download can be larger. `initialPayloadBytes` covers the planned web payload before transport encoding. It excludes the runtime, indexes and request overhead.
+Check `comparison.assets` for a changed source path (`moved`), new bytes (`content`), a different importer or a change in dependencies. A logical group change appears as `bundle`. A block that moves to a different archive appears as `package`. These can change independently. `sharing` identifies changes to the set of owners. Each new report includes the full SHA-256 of each verified block. Older reports are compared using their content paths and stored hashes.
+
+`comparison.settings` lists changes to the preset, resolved defaults, compression and build mode. `newBlockBytes` estimates the bytes in new or differently encoded blocks. A full archive download can be larger. `initialPayloadBytes` covers the planned web payload before transport encoding. It excludes the runtime, indexes and request overhead.
 
 ## aego project upgrade
 

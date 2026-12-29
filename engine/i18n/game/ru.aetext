@@ -275,6 +275,18 @@ messages version=1 lang=ru {
   msg "editor.projectsettings.startup_scene" {
     text="Стартовая сцена"
   }
+  msg "editor.projectsettings.source.default" {
+    text="базовый"
+  }
+  msg "editor.projectsettings.source.project" {
+    text="проект"
+  }
+  msg "editor.projectsettings.source.session" {
+    text="сеанс"
+  }
+  msg "editor.projectsettings.source.user" {
+    text="игрок"
+  }
   msg "editor.projectsettings.tab_defaults" {
     text="По умолчанию"
   }

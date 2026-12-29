@@ -1,4 +1,5 @@
 project version=1 {
+  name="{{name}}"
   module="{{module}}"
   defaultSpace="3d"
 }

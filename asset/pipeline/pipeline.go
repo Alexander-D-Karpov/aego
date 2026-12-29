@@ -1,6 +1,7 @@
 package pipeline
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -88,6 +89,7 @@ type Pipeline struct {
 	files        map[string]bool
 	metas        map[string]bool
 	issues       []MetaIssue
+	invalidMeta  []MetaIssue
 	issueRev     uint64
 	mu           sync.RWMutex
 	pmu          sync.Mutex
@@ -404,7 +406,7 @@ func (p *Pipeline) scan() (added, removed []ids.AssetID, err error) {
 		}
 		p.log.Warn("asset source disappeared", log.F("path", path))
 	}
-	p.files, p.metas = w.files, w.metas
+	p.files, p.metas, p.invalidMeta = w.files, w.metas, w.invalid
 	p.audit()
 	if len(removed) > 0 {
 		if err := p.saveGraves(); err != nil {
@@ -449,6 +451,7 @@ func (p *Pipeline) scanRoot(root string, w *walk, added *[]ids.AssetID) error {
 		}
 		meta, sourceMeta, created, err := p.loadOrCreateMeta(path, imp)
 		if err != nil {
+			w.invalid = append(w.invalid, MetaIssue{Kind: MetaInvalid, Path: rel + MetaSuffix, Detail: err.Error()})
 			p.log.Error("cannot read the meta file", log.F("path", rel), log.F("err", err.Error()))
 			return nil
 		}
@@ -543,6 +546,14 @@ func (p *Pipeline) loadOrCreateMeta(path string, imp Importer) (*Meta, []byte, b
 }
 
 func (p *Pipeline) ImportAll() (*Batch, error) {
+	return p.ImportAllContext(context.Background())
+}
+
+// ImportAllContext stops between files and finishes the index and atlas groups already touched.
+func (p *Pipeline) ImportAllContext(ctx context.Context) (*Batch, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	all := make([]ids.AssetID, 0, len(p.byID))
@@ -552,7 +563,7 @@ func (p *Pipeline) ImportAll() (*Batch, error) {
 	sort.Slice(all, func(i, j int) bool {
 		return p.byID[all[i]].path < p.byID[all[j]].path
 	})
-	return p.importIDs(all...)
+	return p.importContext(ctx, all...)
 }
 
 func (p *Pipeline) Import(list ...ids.AssetID) (*Batch, error) {
@@ -562,6 +573,13 @@ func (p *Pipeline) Import(list ...ids.AssetID) (*Batch, error) {
 }
 
 func (p *Pipeline) importIDs(list ...ids.AssetID) (*Batch, error) {
+	return p.importContext(context.Background(), list...)
+}
+
+func (p *Pipeline) importContext(ctx context.Context, list ...ids.AssetID) (*Batch, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	if err := p.requireNoPendingSourceRecovery(); err != nil {
 		return nil, err
 	}
@@ -574,6 +592,9 @@ func (p *Pipeline) importIDs(list ...ids.AssetID) (*Batch, error) {
 	clear(p.stale)
 
 	for _, id := range list {
+		if ctx.Err() != nil {
+			break
+		}
 		r, ok := p.byID[id]
 		if !ok {
 			continue
@@ -675,7 +696,7 @@ func (p *Pipeline) importIDs(list ...ids.AssetID) (*Batch, error) {
 	if err := p.saveIndex(); err != nil {
 		return batch, err
 	}
-	return batch, nil
+	return batch, ctx.Err()
 }
 
 func (p *Pipeline) importOne(r *record) (*Result, string, error) {
