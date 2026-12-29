@@ -22,6 +22,7 @@ type remote struct {
 	base           *url.URL
 	client         http.Client
 	manifest       []byte
+	received       int64
 	etag, fullName string
 	full           []byte
 }
@@ -29,7 +30,7 @@ type remote struct {
 var errChanged = errors.New("content representation changed")
 
 // Fetch uses a pinned revision from a trusted release, never a revision chosen by the server.
-func Fetch(ctx context.Context, location, store, want string, quota int64) (Result, error) {
+func Fetch(ctx context.Context, location, store, want string, quota int64) (out Result, err error) {
 	if !validDigest(want) || quota <= 0 {
 		return Result{}, errors.New("expected a revision and a positive quota")
 	}
@@ -37,13 +38,14 @@ func Fetch(ctx context.Context, location, store, want string, quota int64) (Resu
 	if err != nil {
 		return Result{}, err
 	}
-	next, err := r.catalog(ctx, want)
+	defer func() { out.Received = r.received }()
+	next, err := r.catalog(ctx, store, want)
 	if err != nil {
 		return Result{}, err
 	}
-	out, err := stage(ctx, store, want, quota, next, r.block)
+	out, err = stage(ctx, store, want, quota, next, r.block)
 	if errors.Is(err, errChanged) {
-		if _, check := r.catalog(ctx, want); check != nil {
+		if _, check := r.catalog(ctx, "", want); check != nil {
 			return out, check
 		}
 	}
@@ -65,12 +67,43 @@ func newRemote(location string) (*remote, error) {
 	}}, nil
 }
 
-func (r *remote) catalog(ctx context.Context, want string) (*Catalog, error) {
-	raw, err := r.get(ctx, CatalogFile, 0, 0, 0)
+// A partial install can already contain the exact manifest, even after an interrupted first download.
+func cachedManifest(store, want string, catalog []byte) []byte {
+	if store == "" {
+		return nil
+	}
+	root, release, err := lock(store, false)
+	if err != nil {
+		return nil
+	}
+	defer release()
+	for _, name := range []string{want, want + ".part"} {
+		st, err := root.Lstat(name)
+		if err != nil || !st.IsDir() {
+			continue
+		}
+		dir, err := root.OpenRoot(name)
+		if err != nil {
+			continue
+		}
+		raw, err := read(dir, bundle.ManifestFile, bundle.MaxManifestBytes)
+		dir.Close()
+		if err != nil {
+			continue
+		}
+		if c, err := decodeCatalog(catalog, raw); err == nil && c.Revision == want {
+			return raw
+		}
+	}
+	return nil
+}
+
+func (r *remote) catalog(ctx context.Context, store, want string) (*Catalog, error) {
+	raw, err := r.get(ctx, CatalogFile, 0, 0, 0, nil)
 	if err != nil {
 		return nil, err
 	}
-	manifest, err := r.get(ctx, bundle.ManifestFile, 0, 0, 0)
+	manifest, err := r.get(ctx, bundle.ManifestFile, 0, 0, 0, cachedManifest(store, want, raw))
 	if err != nil {
 		return nil, err
 	}
@@ -100,7 +133,7 @@ func (r *remote) block(ctx context.Context, obj Object, b Block, w io.Writer, _ 
 		n := min(int64(rangeLimit), end-pos)
 		var buf []byte
 		if r.full == nil {
-			raw, err := r.get(ctx, obj.Path, pos, n, obj.Size)
+			raw, err := r.get(ctx, obj.Path, pos, n, obj.Size, nil)
 			if err != nil {
 				return err
 			}
@@ -134,7 +167,7 @@ func retryDelay(value string) time.Duration {
 	return 0
 }
 
-func (r *remote) get(ctx context.Context, name string, off, n, total int64) ([]byte, error) {
+func (r *remote) get(ctx context.Context, name string, off, n, total int64, cached []byte) ([]byte, error) {
 	for attempt := 0; ; attempt++ {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, r.base.JoinPath(name).String(), nil)
 		if err != nil {
@@ -148,8 +181,12 @@ func (r *remote) get(ctx context.Context, name string, off, n, total int64) ([]b
 			}
 		} else {
 			req.Header.Set("Cache-Control", "no-cache")
+			if len(cached) != 0 {
+				req.Header.Set("If-None-Match", strconv.Quote(digest(cached)))
+			}
 		}
-		body, retry, delay, err := r.request(req, off, n, total)
+		body, retry, delay, err := r.request(req, off, n, total, cached)
+		cached = nil
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
@@ -167,7 +204,7 @@ func (r *remote) get(ctx context.Context, name string, off, n, total int64) ([]b
 	}
 }
 
-func (r *remote) request(req *http.Request, off, n, total int64) ([]byte, bool, time.Duration, error) {
+func (r *remote) request(req *http.Request, off, n, total int64, cached []byte) ([]byte, bool, time.Duration, error) {
 	resp, err := r.client.Do(req)
 	if err != nil {
 		return nil, true, 0, errors.New("content request failed or timed out")
@@ -178,20 +215,26 @@ func (r *remote) request(req *http.Request, off, n, total int64) ([]byte, bool, 
 	if code == http.StatusRequestedRangeNotSatisfiable || code == http.StatusPreconditionFailed {
 		return nil, false, 0, errChanged
 	}
+	if code == http.StatusNotModified {
+		if len(cached) > 0 && len(h.Values("ETag")) == 1 && h.Get("ETag") == req.Header.Get("If-None-Match") {
+			return cached, false, 0, nil
+		}
+		return nil, true, 0, errors.New("HTTP 304 without a matching verified body")
+	}
 	if code != http.StatusOK && code != http.StatusPartialContent {
-		retry := code == 304 || code == 408 || code == 429 || code >= 500
+		retry := code == 408 || code == 429 || code >= 500 && code <= 599
 		return nil, retry, retryDelay(h.Get("Retry-After")), fmt.Errorf("HTTP %d", code)
 	}
-	if coding := h.Get("Content-Encoding"); resp.Uncompressed || coding != "" && !strings.EqualFold(coding, "identity") {
+	if coding := h.Get("Content-Encoding"); len(h.Values("Content-Encoding")) > 1 || resp.Uncompressed || coding != "" && !strings.EqualFold(coding, "identity") {
 		return nil, false, 0, errors.New("content must use identity encoding")
 	}
 	limit := int64(bundle.MaxManifestBytes)
 	if code == 206 {
-		if total == 0 || h.Get("Content-Range") != fmt.Sprintf("bytes %d-%d/%d", off, off+n-1, total) {
+		if total == 0 || len(h.Values("Content-Range")) != 1 || h.Get("Content-Range") != fmt.Sprintf("bytes %d-%d/%d", off, off+n-1, total) {
 			return nil, false, 0, errors.New("inconsistent Content-Range")
 		}
 		limit = n
-	} else if h.Get("Content-Range") != "" {
+	} else if len(h.Values("Content-Range")) != 0 {
 		return nil, false, 0, errors.New("unexpected Content-Range")
 	} else if total > 0 {
 		if total > rangeLimit {
@@ -204,13 +247,14 @@ func (r *remote) request(req *http.Request, off, n, total int64) ([]byte, bool, 
 	}
 	if total > 0 {
 		tag := h.Get("ETag")
-		if r.etag != "" && r.etag != tag {
+		if len(h.Values("ETag")) > 1 || r.etag != "" && r.etag != tag {
 			return nil, false, 0, errChanged
 		}
 		r.etag = tag
 	}
 	var buf bytes.Buffer
-	_, err = io.Copy(&buf, io.LimitReader(resp.Body, limit+1))
+	read, err := io.Copy(&buf, io.LimitReader(resp.Body, limit+1))
+	r.received += read
 	if err != nil || total > 0 && int64(buf.Len()) < limit {
 		return nil, true, 0, errors.New("interrupted content transfer")
 	}

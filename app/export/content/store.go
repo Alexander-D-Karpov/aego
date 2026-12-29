@@ -30,6 +30,7 @@ type Result struct {
 	Selection
 	Plan        Plan   `json:"plan"`
 	Transferred int64  `json:"transferredBytes"`
+	Received    int64  `json:"receivedBytes,omitempty"`
 	Reused      int64  `json:"reusedBytes"`
 	Resumed     int64  `json:"resumedBytes"`
 	Directory   string `json:"directory"`

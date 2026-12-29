@@ -293,6 +293,10 @@ Keep the same application ID across updates. If the build preset leaves it empty
 
 To stage data from a server, use `aego content fetch "$base/data/" versions "$revision"`. Set `$revision` to the exact value from the trusted build. Serve `content.json`, `manifest.aetext` and the archives under one versioned directory. Use HTTPS or a numeric loopback address for a local test. Do not include credentials or query parameters. The client rejects redirects. It rechecks partial blocks on retry and accepts a full response instead of a range only for archives up to 2 MiB. Confirm the trial after restarting and testing the game.
 
+Check the server with a request for `Range: bytes=0-15` on an archive. Expect status 206, exactly 16 bytes and `Content-Range: bytes 0-15/N`, where `N` is the archive size. If the server always returns 200, even a one-image update can download an entire archive. Compare `plan.transferBytes` (new blocks required) with `receivedBytes` (HTTP response bodies read by this fetch, including metadata and retries). The latter excludes headers and transport overhead.
+
+Set the manifest's strong `ETag` to its quoted lowercase SHA-256 digest to enable revalidation. A 304 can reuse a local manifest only when its digest and the requested revision match the catalog. Otherwise the client requests the document again without a condition. Allow `If-None-Match`, `If-Range` and `Range` when configuring cross-origin requests.
+
 For web hosting, serve each release at a distinct URL. Serve WASM as `application/wasm` and archives as `application/octet-stream` with byte ranges and no transparent recompression. For cross-origin delivery allow the game origin and expose `Content-Range` and `ETag`. Cache immutable URLs only while their contents stay fixed.
 
 ### Save a Web game for offline play

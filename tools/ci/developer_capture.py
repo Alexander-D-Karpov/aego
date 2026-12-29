@@ -95,6 +95,17 @@ def export_cases():
         path = f"{kind}/{cache}/{transfer}"
         yield ("S16-J01", f"{target}/{path}/{kind}", "export", "app/export",
                "TestExportCompatibility", f"compatibility {path} checked")
+    for row in acceptance.cases():
+        if row["id"] not in ("S16-J04", "S16-J05", "S16-J07"):
+            continue
+        for action in row["variants"].split():
+            targets, layouts, caches, transfers = acceptance.dimensions(row["id"][4:], action)
+            if target in targets:
+                for layout, cache, transfer in product(layouts, caches, transfers):
+                    path = f"{layout}/{cache}/{transfer}/{action}"
+                    name, marker = ("TestEpisodeUpdate", "update") if row["id"] == "S16-J07" else ("TestEpisodeHTTP", "delivery")
+                    yield (row["id"], f"{target}/{path}", "export", "app/export",
+                           name, f"{marker} {path} checked")
     for game, mode in product(acceptance.GAMES, ("debug", "development", "release")):
         path = f"{game}/{mode}"
         test = "TestStandaloneProfiles/" + path
