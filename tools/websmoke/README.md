@@ -17,6 +17,15 @@ compares overlapping reads against each original file and checks the aggregate
 startup limits. Set `AEGO_EPISODE_CASE=firefox/webgl2` or another browser and
 backend pair listed below for a local rerun.
 
+## HTTP delivery
+
+Run `AEGO_CI_PREPARED=1 make web-delivery-check` from the repository root.
+The local server returns partial archives, changed validators, truncated bodies
+and errors while a released game keeps running. A second origin exercises CORS.
+The quota check overrides the reported free space in a fresh installer tab.
+It never fills the host disk. The runner checks the active generation and
+reads original bytes again before reporting a successful batch.
+
 ## Offline Web exports
 
 Use an unpacked Web export built with `--release --split-levels --start-muted`.

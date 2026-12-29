@@ -53,13 +53,35 @@ function failed() {
     statusLine.textContent = text("Could not save this version. Check storage and connection.",
                                   "Не удалось сохранить версию. Проверьте свободное место и сеть.");
 }
+async function availableStorage() {
+    // Estimates can be unavailable in private browsing. The cache write is authoritative.
+    try {
+        const estimate = await navigator.storage.estimate();
+        const available = estimate.quota - estimate.usage;
+        if (Number.isFinite(available)) return Math.max(0, available);
+    } catch {}
+}
+
 async function install() {
     button.disabled = true;
     bar.value = 0;
     statusLine.textContent = text("Checking game files…", "Проверяем файлы игры…");
-    const reg = await api.register("offline/offline.js?v=" + revision, {scope:"./offline/",updateViaCache:"none"});
+    const workerURL = new URL("offline/offline.js?v=" + revision,location.href);
+    const current = await api.getRegistration("./offline/");
+    const existing = [current?.active,current?.waiting,current?.installing].some(w => w?.scriptURL === workerURL.href);
+    if (!existing) {
+        const available = await availableStorage();
+        if (available < Number(bytes)) {
+            failed();
+            statusLine.textContent = text(
+                "Not enough storage. Free at least " + size(bytes - available) + " and retry, or play online.",
+                "Недостаточно места. Освободите не менее " + size(bytes - available) + " и повторите попытку или играйте по сети.");
+            return;
+        }
+    }
+    const reg = await api.register(workerURL, {scope:"./offline/",updateViaCache:"none"});
     const worker = reg.installing || reg.waiting || reg.active;
-    if (!worker || worker.scriptURL !== new URL("offline/offline.js?v=" + revision,location.href).href) return failed();
+    if (!worker || worker.scriptURL !== workerURL.href) return failed();
     if (worker.state === "activated") {
         // Registration may survive quota eviction. Check the files before offering Play.
         const channel = new MessageChannel();

@@ -234,7 +234,7 @@ class TestCapture(unittest.TestCase):
             or (r["case"] in ("S16-I02", "S16-I03", "S16-I04", "S16-I05", "S16-I06", "S16-I07", "S16-I08", "S16-I09", "S16-I10") and r["variant"].split("/")[1] == target)
             or (r["case"] in ("S16-J01", "S16-J02", "S16-J04", "S16-J05", "S16-J06", "S16-J07", "S16-J08", "S16-J09", "S16-J10") and target and r["variant"].startswith(target + "/"))
             or (r["case"].startswith("S16-K") and target and r["variant"].startswith(target + "/"))
-            or (r["case"] == "S16-J10" and r["variant"].startswith("web/"))
+            or (r["case"] in ("S16-J04", "S16-J05", "S16-J10") and r["variant"].startswith("web/"))
             or r["case"] in ("S16-F06", "S16-J03")
             or (r["case"] == "S16-F07" and r["variant"] in ("native/hidden", "native/headless"))
             or (r["case"] == "S16-F08" and r["variant"] in ("native/hidden/range", "native/hidden/after", "native/hidden/failure"))

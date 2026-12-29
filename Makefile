@@ -373,9 +373,11 @@ try-size:
 	go run ./tools/wasmsize -top 40 .cache/aego-try.wasm
 	go run ./tools/wasmsize -top 15 -depth 2 -prev .cache/aego-try.size.json .cache/aego-try.wasm
 
-.PHONY: web-episode-check
-web-episode-check: web-deps
-	CHROMIUM="$(CHROMIUM)" SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 sh tools/websmoke/private-xvfb.sh go test -tags aego_export_smoke -count=1 -timeout=15m -v -run '^TestWebEpisode$$' ./app/export
+.PHONY: web-episode-check web-delivery-check
+web-episode-check: WEB_EPISODE_TEST := TestWebEpisode
+web-delivery-check: WEB_EPISODE_TEST := TestWebDelivery
+web-episode-check web-delivery-check: web-deps
+	CHROMIUM="$(CHROMIUM)" SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 sh tools/websmoke/private-xvfb.sh go test -tags aego_export_smoke -count=1 -timeout=15m -v -run '^$(WEB_EPISODE_TEST)$$' ./app/export
 
 .PHONY: web-offline-check
 web-offline-check: web-deps

@@ -5,15 +5,19 @@ import http from "node:http";
 import path from "node:path";
 import { chromium, firefox } from "playwright-core";
 
+import {deliveryServer,testDelivery} from "./episode-http.mjs";
 import {missingChapter,offlineEpisode} from "./episode-offline.mjs";
 
 const root = path.resolve(process.argv[2]);
+const deliveryOnly = process.argv[3]==="delivery";
 const mime = {".js":"text/javascript", ".html":"text/html", ".wasm":"application/wasm", ".json":"application/json"};
 const transfers = [];
+const delivery = deliveryServer();
 const headerSize = 52;
 let offline = false;
 const server = http.createServer((req,res) => {
     if (offline) return req.socket.destroy();
+    if (delivery.serve(req,res)) return;
     const match = new URL(req.url,"http://localhost").pathname.match(/^\/(range|full)\/(one-video|many-scenes|combined|base)\/(single|multiple)\/([\w./-]*)$/);
     if (!match || match[4].split("/").includes("..")) return res.writeHead(404).end();
     const [,transfer,scenario,layout,name] = match;
@@ -125,6 +129,10 @@ async function check(browser, backend, transfer, scenario, layout) {
             }
             if (cache==="cold") assert.deepEqual(new Set(transfers.map(x=>x.name)),new Set(Object.keys(reference.headers)));
             const variant = ["web",browser.browserType().name(),backend,layout,cache,transfer,scenario].join("/");
+            if (deliveryOnly) {
+                await testDelivery(page,delivery,url,root,backend,transfer,layout,cache);
+                assert.deepEqual(failures,[]);
+            }
             console.log("archives",variant,"checked");
         }
         if (scenario==="combined") {
@@ -149,10 +157,10 @@ try {
                 {executablePath:process.env.FIREFOX,headless:!process.env.DISPLAY,firefoxUserPrefs:{"webgl.disabled":canvas,"webgl.force-enabled":!canvas,"media.volume_scale":"0.0"}});
             try {
                 console.log(key,browser.version());
-                for (const scenario of ["one-video","many-scenes","combined"]) {
+                for (const scenario of deliveryOnly?["many-scenes"]:["one-video","many-scenes","combined"]) {
                     for (const layout of ["single","multiple"]) {
                         for (const transfer of ["range","full"]) {
-                            if (process.argv[3] && process.argv[3]!==[scenario,layout,transfer].join("/")) continue;
+                            if (process.argv[3] && !deliveryOnly && process.argv[3]!==[scenario,layout,transfer].join("/")) continue;
                             await check(browser,backend,transfer,scenario,layout);
                             count++;
                         }

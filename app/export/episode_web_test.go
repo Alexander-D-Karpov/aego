@@ -21,6 +21,15 @@ import (
 
 // Build each release once and keep the same browser process for both transfers and both cache states.
 func TestWebEpisode(t *testing.T) {
+	runWebEpisode(t, "")
+}
+
+func TestWebDelivery(t *testing.T) {
+	runWebEpisode(t, "delivery")
+}
+
+func runWebEpisode(t *testing.T, suite string) {
+	t.Helper()
 	root, err := projects.EngineRoot("")
 	if err != nil {
 		t.Fatal(err)
@@ -35,16 +44,20 @@ func TestWebEpisode(t *testing.T) {
 	if err := player.build(); err != nil {
 		t.Fatal(err)
 	}
-	for _, scenario := range []string{"one-video", "many-scenes", "combined", "base"} {
-		buildWebEpisode(t, fixture, scenario, &player)
+	if suite == "delivery" {
+		buildWebEpisode(t, fixture, "many-scenes", &player)
+	} else {
+		for _, scenario := range []string{"one-video", "many-scenes", "combined", "base"} {
+			buildWebEpisode(t, fixture, scenario, &player)
+		}
+		full := exportEpisodeWith(t, watchProject(t), "multiple", Options{Split: true})
+		data, err := chapterSave(t, full).Read("night")
+		if err != nil {
+			t.Fatal(err)
+		}
+		putEpisodeFile(t, fixture, "night.aesave", data)
 	}
-	full := exportEpisodeWith(t, watchProject(t), "multiple", Options{Split: true})
-	data, err := chapterSave(t, full).Read("night")
-	if err != nil {
-		t.Fatal(err)
-	}
-	putEpisodeFile(t, fixture, "night.aesave", data)
-	cmd := exec.CommandContext(t.Context(), "node", "tools/websmoke/episode.mjs", fixture)
+	cmd := exec.CommandContext(t.Context(), "node", "tools/websmoke/episode.mjs", fixture, suite)
 	cmd.Dir = root
 	out, err := cmd.StdoutPipe()
 	if err != nil {

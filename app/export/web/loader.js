@@ -143,7 +143,7 @@
         status.textContent = `${mb((got * wire) / total)} of ${mb(wire)}`;
     }
 
-    const delivery = aegoDelivery(build, progress);
+    const delivery = aegoDelivery(build, progress, {ru});
     const {catalog, archiveReader, read, each, indexLimit} = delivery;
 
     async function start() {

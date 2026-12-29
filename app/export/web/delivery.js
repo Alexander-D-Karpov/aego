@@ -1,10 +1,9 @@
 "use strict";
 
 // Each player owns a download budget and one immutable catalog.
-function aegoDelivery(build, progress) {
+function aegoDelivery(build, progress, {ru=false, stall=8000}={}) {
     const PARALLEL = 6;
-    // A request that delivers nothing for STALL ms is aborted and made again past the HTTP cache; a stuck cache entry must not leave the page on "Loading…".
-    const STALL = 8000;
+    // Abort stalled transfers and retry past the HTTP cache.
     const TRIES = 3;
 
     const downloads = new AbortController();
@@ -50,10 +49,10 @@ function aegoDelivery(build, progress) {
         if (signal?.aborted) throw signal.reason;
         downloads.signal.addEventListener("abort", abort, { once: true });
         signal?.addEventListener("abort", abort, { once: true });
-        let timer = setTimeout(() => ctl.abort(), STALL);
+        let timer = setTimeout(() => ctl.abort(), stall);
         const kick = () => {
             clearTimeout(timer);
-            timer = setTimeout(() => ctl.abort(), STALL);
+            timer = setTimeout(() => ctl.abort(), stall);
         };
         let counted = 0, reserved = 0;
         try {
@@ -157,7 +156,18 @@ function aegoDelivery(build, progress) {
                 if (range?.signal?.aborted) throw range.signal.reason;
                 const transient = e instanceof TransientFetch || e?.name === "TypeError";
                 const retry = transient || e?.name === "AbortError" || (i === 0 && e instanceof ShortRangeError);
-                if (downloads.signal.aborted || !retry || i + 1 >= TRIES) throw e;
+                if (downloads.signal.aborted || !retry) throw e;
+                if (i + 1 >= TRIES) {
+                    if (e?.name === "AbortError") throw new Error(ru
+                        ? "Время загрузки истекло. Проверьте соединение и повторите попытку."
+                        : "Download timed out. Check the connection and try again.");
+                    if (e?.name === "TypeError") {
+                        throw new Error(ru
+                            ? "Не удалось загрузить данные игры. Проверьте сеть, CORS, перенаправления и сжатие архива."
+                            : "Download failed. Check the connection, CORS, redirects and archive encoding.");
+                    }
+                    throw e;
+                }
                 if (transient) await pause(e.delay ?? 100 * (i + 1), range?.signal);
             }
         }

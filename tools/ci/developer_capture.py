@@ -88,6 +88,14 @@ def export_cases():
         for target, layout, cache, transfer in product(*acceptance.dimensions("J03", action)):
             path = f"{target}/{layout}/{cache}/{transfer}/{action}"
             yield ("S16-J03", path, "browser", "app/export", "TestWebEpisode", f"archives {path} checked")
+    for row in acceptance.cases():
+        if row["id"] not in ("S16-J04", "S16-J05"):
+            continue
+        for action in row["variants"].split():
+            for target, layout, cache, transfer in product(*acceptance.dimensions(row["id"][4:], action)):
+                if target in acceptance.WEB:
+                    path = f"{target}/{layout}/{cache}/{transfer}/{action}"
+                    yield (row["id"], path, "browser", "app/export", "TestWebDelivery", f"delivery {path} checked")
     for action in ("missing-chapter", "clear", "two-tabs", "offline-start"):
         for target, layout, cache, transfer in product(*acceptance.dimensions("J10", action)):
             if target in acceptance.WEB:
@@ -520,7 +528,7 @@ def write(path, data):
 
 
 def test_batches(name, items):
-    if name in ("export-app-export", "export-app-projects-upgrade"):
+    if name in ("export-app-export", "export-app-projects-upgrade", "browser-app-export"):
         groups = {}
         legacy = {}
         for item in items:
