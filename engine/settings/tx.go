@@ -136,7 +136,7 @@ func (t *Tx) apply(confirm float64, durable bool) error {
 		keys = append(keys, s.preset)
 	}
 	snap := s.snapshot(keys)
-	before := pending{deadline: s.now + confirm, snap: snap, dirty: s.dirty, durable: durable}
+	before := pending{started: s.now, duration: confirm, snap: snap, dirty: s.dirty, durable: durable}
 	return s.publish(keys, func() {
 		for _, c := range t.list {
 			e := s.at(c.k)

@@ -67,10 +67,10 @@ type saved struct {
 }
 
 type pending struct {
-	reported       bool
-	deadline       float64
-	snap           []saved
-	dirty, durable bool
+	reported          bool
+	started, duration float64
+	snap              []saved
+	dirty, durable    bool
 }
 
 type Store struct {
@@ -672,7 +672,7 @@ func (s *Store) PublishProject(vals map[Key]schema.Value, save func() error) err
 
 func (s *Store) Tick(now float64) {
 	s.now = now
-	if s.confirm != nil && now >= s.confirm.deadline {
+	if s.confirm != nil && now >= s.confirm.started+s.confirm.duration {
 		_ = s.RevertPending()
 	}
 }
@@ -681,7 +681,9 @@ func (s *Store) Pending() (float64, bool) {
 	if s.confirm == nil {
 		return 0, false
 	}
-	return max(0, s.confirm.deadline-s.now), true
+	p := s.confirm
+	// Subtract elapsed time so the first frame reports the exact requested duration.
+	return max(0, p.duration-max(0, s.now-p.started)), true
 }
 
 func (s *Store) Confirm() { _ = s.Keep() }

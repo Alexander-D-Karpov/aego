@@ -125,3 +125,33 @@ func TestSwitchProfileDoesNotMixLayers(t *testing.T) {
 		t.Fatal(err, s.EncodeProfile())
 	}
 }
+
+func TestConfirmationStartsAtFullDuration(t *testing.T) {
+	for _, start := range []float64{1.001, 1.002, 1234567.89} {
+		s := New()
+		a := volume("video")
+		a.Flags |= Confirm
+		k := reg(t, s, a)
+		s.Start()
+		s.Tick(start)
+		d := s.Edit()
+		if err := d.Set(k, schema.Float64(.4)); err != nil {
+			t.Fatal(err)
+		}
+		if err := d.Apply(); err != nil {
+			t.Fatal(err)
+		}
+		if left, ok := s.Pending(); !ok || left != DefaultConfirm {
+			t.Errorf("start %v: left %v, pending %v", start, left, ok)
+		}
+		end := start + DefaultConfirm
+		s.Tick(math.Nextafter(end, start))
+		if left, ok := s.Pending(); !ok || left <= 0 {
+			t.Errorf("start %v: trial ended early, left %v", start, left)
+		}
+		s.Tick(end)
+		if _, ok := s.Pending(); ok || s.Float(k) != 1 {
+			t.Errorf("start %v: trial still active at deadline", start)
+		}
+	}
+}
