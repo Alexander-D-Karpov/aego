@@ -61,12 +61,16 @@ func addRoutePrefabs(t *testing.T, p *project.Project) {
 		write(path, fmt.Sprintf("prefab version=1 { node \"%032x\" name=\"%s\" {} }", 100+i, []string{"Supply", "Backup", "Unused", "Bonus"}[i]))
 	}
 	write(choiceScript, `package cache
-import "aego/scene"
+import (
+ "aego/scene"
+ "aego/log"
+)
 script Choose {
  @export var Name string = "supply"
  func Ready() {
   item := scene.PrefabOr(Name + ".aeprefab", "prefabs/cache", "prefabs/backup.aeprefab")
-  scene.Instantiate(item, nil)
+  instance := scene.Instantiate(item, nil)
+  log.Info("Selected " + Name + " -> " + instance.Name())
  }
 }
 `)

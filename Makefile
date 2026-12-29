@@ -379,9 +379,14 @@ web-delivery-check: WEB_EPISODE_TEST := TestWebDelivery
 web-compatibility-check: WEB_EPISODE_TEST := TestWebCompatibility
 web-update-check: WEB_EPISODE_TEST := TestWebUpdate
 web-update-reject-check: WEB_EPISODE_TEST := TestWebRejectedUpdate
-web-update-restart-check: WEB_EPISODE_TEST := TestWebRestart
-web-episode-check web-delivery-check web-compatibility-check web-update-check web-update-reject-check web-update-restart-check: web-deps
+web-episode-check web-delivery-check web-compatibility-check web-update-check web-update-reject-check: web-deps
 	CHROMIUM="$(CHROMIUM)" SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 sh tools/websmoke/private-xvfb.sh go test -tags aego_export_smoke -count=1 -timeout=15m -v -run '^$(WEB_EPISODE_TEST)$$' ./app/export
+
+web-update-restart-check: web-deps
+	@set -eu; for backend in $${AEGO_EPISODE_CASE:-chromium/webgl2 chromium/canvas2d firefox/webgl2 firefox/canvas2d}; do \
+		AEGO_EPISODE_CASE="$$backend" CHROMIUM="$(CHROMIUM)" SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 \
+		sh tools/websmoke/private-xvfb.sh go test -tags aego_export_smoke -count=1 -timeout=15m -v -run '^TestWebRestart$$' ./app/export; \
+	done
 
 .PHONY: web-offline-check
 web-offline-check: web-deps

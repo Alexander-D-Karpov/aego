@@ -110,9 +110,12 @@ def export_cases():
         path = f"{game}/{target}/{mode}"
         yield ("S16-I01", f"{path}/{mode}", "nonative", "app/export",
                "TestCheckProfileMatrix/" + path, f"profile {path} checked")
+    for web in acceptance.WEB:
+        yield from build_cases(web)
     target = local_target()
     if not target:
         return
+    yield from build_cases(target)
     for kind, cache, transfer in product(("loose", "single", "multiple"), ("cold", "warm"), ("full", "range")):
         path = f"{kind}/{cache}/{transfer}"
         yield ("S16-J01", f"{target}/{path}/{kind}", "export", "app/export",
@@ -138,35 +141,55 @@ def export_cases():
                     name, marker = delivery[row["id"]]
                     yield (row["id"], f"{target}/{path}", "export", "app/export",
                            name, f"{marker} {path} checked")
+
+def build_cases(target):
+    web = target in acceptance.WEB
+    runner = "browser" if web else "export"
+    tests = {
+        "profile": ("TestStandaloneProfiles", "TestBrowserProfiles"),
+        "legacy": ("TestLegacyExportCLI", "TestBrowserLegacyCLI"),
+        "application": ("TestStandaloneApplication", "TestBrowserApplication"),
+        "trim": ("TestStandaloneTrim", "TestBrowserTrim"),
+        "publication": ("TestPublicationMatrix", "TestBrowserPublication"),
+    }
     for game, mode in product(acceptance.GAMES, ("debug", "development", "release")):
         path = f"{game}/{mode}"
-        test = "TestStandaloneProfiles/" + path
         variant = f"{game}/{target}/{mode}"
-        yield ("S16-I01", variant + "/" + mode, "export", "app/export", test, f"profile {path} checked")
+
+        def entry(case, action, suite, marker, profile=mode):
+            name = tests[suite][int(web)] + "/" + path
+            key = f"{game}/{target}/{profile}/{action}"
+            required = [marker + " checked"]
+            if web:
+                if suite == "legacy":
+                    required = [f"legacy {variant}/{action} checked"]
+                elif suite == "trim":
+                    required.extend(f"{layout} {variant} checked" for layout in ("full", "reduced"))
+                else:
+                    required.append(f"{suite} {variant} checked")
+            return "S16-" + case, key, runner, "app/export", name, " && ".join(required)
+
+        yield entry("I01", mode, "profile", "profile " + path)
+        if web and mode == "development":
+            for preset in ("server", "mobile"):
+                yield entry("I01", preset, "profile", f"preflight {game}/web/{preset}", preset)
         if mode == "release":
             for action in ("inventory", "imports", "endpoints"):
-                yield ("S16-I06", variant + "/" + action, "export", "app/export", test, f"release {game}/{action} checked")
-        if mode != "debug":
-            for action in ("full", "reduced", "found", "missing"):
-                yield ("S16-I05", variant + "/" + action, "export", "app/export",
-                       "TestStandaloneTrim/" + path, f"trim {path}/{action} checked")
-            for action in ("identity", "icon", "language", "quality", "compression", "scene"):
-                yield ("S16-I03", variant + "/" + action, "export", "app/export",
-                       "TestStandaloneApplication/" + path, f"application {path}/{action} checked")
-            for profile in ("development", "release"):
-                yield ("S16-I02", variant + "/" + profile, "export", "app/export",
-                       "TestLegacyExportCLI/" + path, f"legacy {path}/{profile} checked")
-            for change in ("original", "rename", "replace"):
-                yield ("S16-I08", variant + "/" + change, "export", "app/export", test, f"report {path}/{change} checked")
-            for case, label, actions in (
-                ("S16-I04", "publication", "dirty imported racing"),
-                ("S16-I07", "publication", "target budget metadata scene font"),
-                ("S16-I09", "identity", "first relocated importer"),
-                ("S16-I10", "publication", "preflight import compile pack publish occupied foreign retry"),
-            ):
-                for action in actions.split():
-                    yield (case, variant + "/" + action, "export", "app/export",
-                           "TestPublicationMatrix/" + path, f"{label} {path}/{action} checked")
+                yield entry("I06", action, "profile", f"release {game}/{action}")
+        if mode == "debug":
+            continue
+        for code, suite, label, actions in (
+            ("I02", "legacy", "legacy", "development release"),
+            ("I03", "application", "application", "identity icon language quality compression scene"),
+            ("I04", "publication", "publication", "dirty imported racing"),
+            ("I05", "trim", "trim", "full reduced found missing"),
+            ("I07", "publication", "publication", "target budget metadata scene font"),
+            ("I08", "profile", "report", "original rename replace"),
+            ("I09", "publication", "identity", "first relocated importer"),
+            ("I10", "publication", "publication", "preflight import compile pack publish occupied foreign retry"),
+        ):
+            for action in actions.split():
+                yield entry(code, action, suite, f"{label} {path}/{action}")
 
 
 def upgrade_cases():
@@ -513,7 +536,8 @@ def fixtures(*, native_gl=False):
 
 
 def guide_observed(log, message):
-    return sum(line.strip().endswith(": " + message) for line in log.splitlines()) == 1
+    return all(sum(line.strip().endswith(": " + expected) for line in log.splitlines()) == 1
+               for expected in message.split(" && "))
 
 
 def passed(log, name):
@@ -536,9 +560,10 @@ def test_batches(name, items):
     if name in ("export-app-export", "export-app-projects-upgrade", "browser-app-export"):
         groups = {}
         legacy = {}
+        legacy_test = "TestBrowserLegacyCLI" if name == "browser-app-export" else "TestLegacyExportCLI"
         for item in items:
             test = item[1]
-            if test.startswith("TestLegacyExportCLI/"):
+            if test.startswith(legacy_test + "/"):
                 _, game, mode = test.split("/")
                 legacy.setdefault(game, {}).setdefault(mode, []).append(item)
             else:
@@ -548,9 +573,13 @@ def test_batches(name, items):
         for game, runs in legacy.items():
             modes.setdefault(tuple(sorted(runs)), []).append(game)
         for needed, games in modes.items():
-            batch = [item for g in games for m in needed for item in legacy[g][m]]
-            pattern = "^TestLegacyExportCLI$/^(" + "|".join(map(re.escape, games)) + ")$/^(" + "|".join(needed) + ")$"
-            yield name + "-legacy-" + "-".join(needed), pattern, batch
+            # Reuse both CLI versions within each batch. Limit each browser batch to two projects.
+            size = 2 if name == "browser-app-export" else len(games)
+            for offset in range(0, len(games), size):
+                subset = games[offset:offset+size]
+                batch = [item for g in subset for m in needed for item in legacy[g][m]]
+                pattern = "^" + legacy_test + "$/^(" + "|".join(map(re.escape, subset)) + ")$/^(" + "|".join(needed) + ")$"
+                yield name + "-legacy-" + "-".join(needed + tuple(subset)), pattern, batch
         for test, batch in groups.items():
             pattern = "/".join("^" + re.escape(part) + "$" for part in test.split("/"))
             yield name + "-" + test.replace("/", "-"), pattern, batch
@@ -637,7 +666,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
     for case, variant, mode, package, test, result in (fixtures() if selected is None else selected):
         row = rows[case, variant]
         if row["status"] != "PASS":
-            runtime_only = mode != "export" and variant.endswith("/release")
+            runtime_only = mode not in ("export", "browser") and variant.endswith("/release")
             groups.setdefault((mode, package, runtime_only), []).append((row, test, result))
 
     go = subprocess.check_output(["go", "version"], text=True).strip()
@@ -666,8 +695,9 @@ def capture(output, rows, *, selected=None, retry_reason=""):
             environment = f"{host} SDL offscreen, software GL requested, dummy audio, temporary fixtures"
         if mode == "browser":
             env.pop("AEGO_EPISODE_CASE", None)
+            env["AEGO_WEB_BROTLI"] = "off"
             env.update(LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="2")
-            environment = f"{host}, Playwright, muted, " + subprocess.check_output(["node", "--version"], text=True).strip()
+            environment = f"{host}, Playwright, muted, gzip, " + subprocess.check_output(["node", "--version"], text=True).strip()
             if sys.platform.startswith("linux"):
                 runner = ["sh", os.path.relpath(ROOT / "tools/websmoke/private-xvfb.sh", ROOT / package)]
         if mode == "wasm":
@@ -685,7 +715,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 cmd = [*runner, str(exe), "-test.v", "-test.count=1", "-test.run=" + pattern]
                 command = (shlex.join(build) + " && (cd " + package + " && " + shlex.join(cmd) + ")").replace(str(exe), '"$BIN"')
                 if mode == "browser":
-                    command = "unset AEGO_EPISODE_CASE && export LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 && " + command
+                    command = "unset AEGO_EPISODE_CASE && export AEGO_WEB_BROTLI=off LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 && " + command
                 if mode == "wasm":
                     command = "GOOS=js GOARCH=wasm " + command
                     env = {"PATH": os.environ["PATH"], "GOMAXPROCS": "1", "TMPDIR": tempfile.gettempdir()}
@@ -714,7 +744,9 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                     proof = {k: row[k] for k in ("case", "variant", "sourceTree", "sourceCommit", "testRevision",
                                                 "planVersion", "fixture")}
                     if mode == "browser":
-                        _, proof["browser"], proof["backend"], *_ = row["variant"].split("/")
+                        parts = row["variant"].split("/")
+                        i = parts.index("web")
+                        proof["browser"], proof["backend"] = parts[i+1:i+3]
                     write(path, {**proof, **attempt, "checks": {test: success}, "group": group})
                     attempt["evidence"] = [proof_log, record(path, "observation")]
                     row.update(status=status, attempts=[*row["attempts"], attempt], reason=reason)

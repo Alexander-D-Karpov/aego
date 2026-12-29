@@ -21,6 +21,15 @@ import (
 )
 
 func TestPublicationMatrix(t *testing.T) {
+	checkPublication(t, "host")
+}
+
+func TestBrowserPublication(t *testing.T) {
+	checkPublication(t, "web")
+}
+
+func checkPublication(t *testing.T, target string) {
+	t.Helper()
 	root, err := projects.EngineRoot("")
 	if err != nil {
 		t.Fatal(err)
@@ -30,7 +39,7 @@ func TestPublicationMatrix(t *testing.T) {
 			for _, mode := range []string{bundle.Development, bundle.Release} {
 				t.Run(mode, func(t *testing.T) {
 					p := profileProject(t, game)
-					opt := Options{Project: p, Engine: root, Profile: mode, Out: filepath.Join(t.TempDir(), "game")}
+					opt := Options{Project: p, Engine: root, Target: target, Profile: mode, Out: filepath.Join(t.TempDir(), "game")}
 					const file = "assets/build-probe.png"
 					restore := func() {
 						materialDependencyPNG(t, p, file, color.NRGBA{A: 255, B: 81})
@@ -146,7 +155,11 @@ func TestPublicationMatrix(t *testing.T) {
 					}
 					checkRelocatedBuild(t, first, retry)
 					t.Logf("identity %s/%s/relocated checked", game, mode)
-					runStandalone(t, retry, other)
+					if target == "web" {
+						checkWebPlayer(t, root, retry, relocated, game, "publication")
+					} else {
+						runStandalone(t, retry, other)
+					}
 					check("retry")
 					verifyImporterChange(t, opt, retry, file)
 					t.Logf("identity %s/%s/importer checked", game, mode)

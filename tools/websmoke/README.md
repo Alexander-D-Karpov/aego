@@ -2,6 +2,29 @@
 
 Run these scripts from `tools/websmoke` after `npm ci`. Set `CHROMIUM` to an installed Chromium executable. The existing `make web-smoke` builds the site and runs the playground, runtime demo, Try, audio, theme and runtime benchmark gates. Tests do not publish the site.
 
+## Build profiles
+
+From the repository root, check one exported project with the installed browsers.
+The command below uses a private X server on Linux.
+
+```sh
+AEGO_WEB_BROTLI=off SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 \
+  sh tools/websmoke/private-xvfb.sh go test -tags aego_export_smoke -count=1 -timeout=15m \
+  -v -run '^TestBrowserProfiles$/^topdown$/^development$' ./app/export
+```
+
+Set `AEGO_EPISODE_CASE=firefox/canvas2d` for a quick rerun. The acceptance
+runner clears this filter and requires both renderers in both browsers.
+It serves only the exported folder, moves the source project out of reach
+and checks the startup scene, player settings directory and actual build mode.
+Server and Mobile are preflight checks. The Development player also runs at
+both screen sizes reported by the Mobile check.
+
+Run `python3 -B tools/ci/developer_capture.py --only S16-I01,S16-I06,S16-I08 OUTPUT`
+on a clean checkout for the complete profile, Release and size checks.
+Use a new output directory outside the checkout. To retry unfinished groups on
+the same revision, repeat the command with `--resume "reason for retry"`.
+
 ## Streaming and video
 
 Run `AEGO_CI_PREPARED=1 make web-episode-check` from the repository root.

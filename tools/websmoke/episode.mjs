@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import { chromium, firefox } from "playwright-core";
+import {players} from "./players.mjs";
 
 import {testRejectedUpdate} from "./episode-reject.mjs";
 import {testRestart} from "./episode-restart.mjs";
@@ -216,35 +216,27 @@ async function checkCompatibility(page,url,root,backend,transfer,layout) {
 await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
 try {
     let count = 0;
-    for (const type of [chromium,firefox]) {
-        for (const backend of ["canvas2d","webgl2"]) {
-            const key = type.name()+"/"+backend;
-            if (process.env.AEGO_EPISODE_CASE && process.env.AEGO_EPISODE_CASE!==key) continue;
-            const canvas = backend==="canvas2d";
-            const options = type===chromium ?
-                {executablePath:process.env.CHROMIUM||"/usr/bin/chromium",args:["--mute-audio",...(canvas?["--disable-webgl"]:["--use-gl=angle","--use-angle=gl","--ignore-gpu-blocklist"])]} :
-                {executablePath:process.env.FIREFOX,headless:!process.env.DISPLAY,firefoxUserPrefs:{"webgl.disabled":canvas,"webgl.force-enabled":!canvas,"media.volume_scale":"0.0"}};
-            if (restarting) {
-                channel.restarts = new Map();
-                await testRestart(type,options,backend,root,"http://127.0.0.1:"+server.address().port+"/",channel);
-                count++;
-                continue;
-            }
-            const browser = await type.launch(options);
-            try {
-                console.log(key,browser.version());
-                const scenarios = updateCase?["channel"]:legacy?["compatibility"]:deliveryOnly?["many-scenes"]:["one-video","many-scenes","combined"];
-                for (const scenario of scenarios) {
-                    for (const layout of legacy?["loose","single","multiple"]:["single","multiple"]) {
-                        for (const transfer of ["range","full"]) {
-                            if (process.argv[3] && !updateCase && !legacy && !deliveryOnly && process.argv[3]!==[scenario,layout,transfer].join("/")) continue;
-                            await check(browser,backend,transfer,scenario,layout);
-                            count++;
-                        }
+    for (const {type,options,backend,key} of players()) {
+        if (restarting) {
+            channel.restarts = new Map();
+            await testRestart(type,options,backend,root,"http://127.0.0.1:"+server.address().port+"/",channel);
+            count++;
+            continue;
+        }
+        const browser = await type.launch(options);
+        try {
+            console.log(key,browser.version());
+            const scenarios = updateCase?["channel"]:legacy?["compatibility"]:deliveryOnly?["many-scenes"]:["one-video","many-scenes","combined"];
+            for (const scenario of scenarios) {
+                for (const layout of legacy?["loose","single","multiple"]:["single","multiple"]) {
+                    for (const transfer of ["range","full"]) {
+                        if (process.argv[3] && !updateCase && !legacy && !deliveryOnly && process.argv[3]!==[scenario,layout,transfer].join("/")) continue;
+                        await check(browser,backend,transfer,scenario,layout);
+                        count++;
                     }
                 }
-            } finally {await browser.close();}
-        }
+            }
+        } finally {await browser.close();}
     }
     assert.ok(count,"AEGO_EPISODE_CASE matched no browser/backend");
 } finally {server.closeAllConnections();server.close();}

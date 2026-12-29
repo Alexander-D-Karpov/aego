@@ -201,6 +201,35 @@ class TestCapture(unittest.TestCase):
                 self.assertEqual(test, "TestWebRestart/" + "/".join(variant.split("/")[1:3]))
                 self.assertEqual(msg, f"restart {variant} checked")
 
+    def test_build_requires_exact_player_and_export(self):
+        from developer_capture import build_cases, guide_observed
+        for backend in a.WEB:
+            for case, variant, mode, _, test, msg in build_cases(backend):
+                self.assertEqual(mode, "browser")
+                self.assertIn("/" + backend + "/", variant)
+                self.assertIn("/" + backend + "/", msg)
+                self.assertTrue(test.startswith("TestBrowser"))
+                lines = ["    fixture_test.go:42: " + s + "\n" for s in msg.split(" && ")]
+                log = "".join(lines)
+                self.assertTrue(guide_observed(log, msg))
+                self.assertFalse(guide_observed(log.replace(backend, "web/other"), msg))
+                for line in lines:
+                    self.assertFalse(guide_observed(log.replace(line, ""), msg))
+                    self.assertFalse(guide_observed(log + line, msg))
+                if case == "S16-I05":
+                    self.assertEqual(len(lines), 3)
+
+    def test_browser_legacy_batches(self):
+        from developer_capture import export_cases, test_batches
+        items = [(variant, test, msg) for case, variant, mode, _, test, msg in export_cases()
+                 if case == "S16-I02" and mode == "browser"]
+        groups = list(test_batches("browser-app-export", items))
+        self.assertEqual(len(groups), 3)
+        self.assertCountEqual([i for _, _, batch in groups for i in batch], items)
+        for _, pattern, batch in groups:
+            self.assertTrue(pattern.startswith("^TestBrowserLegacyCLI$/"))
+            self.assertEqual(len({test.split("/")[1] for _, test, _ in batch}), 2)
+
     def test_export_batches(self):
         from developer_capture import export_cases, test_batches
         import re
@@ -241,6 +270,7 @@ class TestCapture(unittest.TestCase):
             (r["case"], r["variant"]) for r in a.plan({}, {})
             if r["case"].startswith(("S16-B", "S16-C")) or "S16-D01" <= r["case"] <= "S16-D08"
             or r["case"] in ("S16-E01", "S16-E02", "S16-E04", "S16-E05", "S16-E06", "S16-E07", "S16-E08", "S16-E09", "S16-E10", "S16-F01", "S16-F02", "S16-F03", "S16-F04", "S16-F05", "S16-F09", "S16-G01", "S16-G02", "S16-G03", "S16-G04", "S16-G05", "S16-G06", "S16-G07", "S16-G08", "S16-G09", "S16-G10", "S16-H01", "S16-H02", "S16-H03", "S16-H04", "S16-H05", "S16-H06", "S16-H07", "S16-H08", "S16-H09", "S16-H10", "S16-L04")
+            or (r["case"].startswith("S16-I") and r["variant"].split("/")[1] == "web")
             or (r["case"] == "S16-I01" and r["variant"].split("/")[1] in a.DESKTOP
                 and (r["variant"].endswith(("/server", "/mobile")) or r["variant"].split("/")[1] == target))
             or (r["case"] in ("S16-I02", "S16-I03", "S16-I04", "S16-I05", "S16-I06", "S16-I07", "S16-I08", "S16-I09", "S16-I10") and r["variant"].split("/")[1] == target)

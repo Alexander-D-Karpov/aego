@@ -61,6 +61,15 @@ func buildExportCLI(t *testing.T, src string) string {
 }
 
 func TestLegacyExportCLI(t *testing.T) {
+	checkLegacyExportCLI(t, "host")
+}
+
+func TestBrowserLegacyCLI(t *testing.T) {
+	checkLegacyExportCLI(t, "web")
+}
+
+func checkLegacyExportCLI(t *testing.T, target string) {
+	t.Helper()
 	root, err := projects.EngineRoot("")
 	if err != nil {
 		t.Fatal(err)
@@ -96,14 +105,22 @@ func TestLegacyExportCLI(t *testing.T) {
 			for _, mode := range []string{bundle.Development, bundle.Release} {
 				t.Run(mode, func(t *testing.T) {
 					out := filepath.Join(t.TempDir(), "game")
-					data := legacyCommand(t, root, current, "export", dir, "--"+mode, "--json", "--out", out, "--engine", root)
+					args := []string{"export", dir, "--" + mode, "--json", "--out", out, "--engine", root}
+					if target == "web" {
+						args = append(args, "--target", target)
+					}
+					data := legacyCommand(t, root, current, args...)
 					var r Report
 					if err := json.Unmarshal(data, &r); err != nil || !r.Published || r.Blocked || r.Profile != mode || r.PresetID != "" || r.Out != out || r.Binary == "" {
 						t.Fatalf("legacy export %s: %v\n%.1024s", mode, err, data)
 					}
-					for _, profile := range []string{bundle.Development, bundle.Release} {
-						runWithSettings(t, &r, dir, profile, p.Module)
-						t.Logf("legacy %s/%s/%s checked", game, mode, profile)
+					if target == "web" {
+						checkWebPlayer(t, root, &r, p, game, "legacy")
+					} else {
+						for _, profile := range []string{bundle.Development, bundle.Release} {
+							runWithSettings(t, &r, dir, profile, p.Module)
+							t.Logf("legacy %s/%s/%s checked", game, mode, profile)
+						}
 					}
 					after, err := os.ReadFile(config)
 					if err != nil || !bytes.Equal(original, after) {

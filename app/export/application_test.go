@@ -8,9 +8,9 @@ import (
 	"image"
 	"image/color"
 	"image/draw"
+	"io"
 	"os"
 	"path/filepath"
-	"runtime"
 	"testing"
 
 	"go.akarpov.ru/aego/app/export/icon"
@@ -34,6 +34,19 @@ func applicationScene(t *testing.T, p *project.Project, engine string) ids.Asset
 		t.Fatal(err)
 	}
 	data = bytes.Replace(data, []byte(`name="Camera"`), []byte(`name="BuildCamera"`), 1)
+	writeMaterialExportSource(t, p.Root, "scripts/preflight/preferences.aes", `package preflight
+import (
+    "aego/log"
+    "aego/settings"
+)
+script Preferences {
+    func Ready() {
+        log.Info("Loaded preferences " + settings.GetString("settings.language") + " " + string(settings.GetFloat("display.renderScale")))
+    }
+}
+`)
+	data = bytes.Replace(data, []byte("transform {"), []byte(`component "engine.Script" version=1 { script "`+p.Module+`.preflight.Preferences" {} }
+    transform {`), 1)
 	if err := os.WriteFile(filepath.Join(p.ScenesDir(), "startup.aescene"), data, 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -57,21 +70,8 @@ func applicationScene(t *testing.T, p *project.Project, engine string) ids.Asset
 	return scene
 }
 
-func checkApplicationFiles(t *testing.T, l layout, app project.BuildApplication, img image.Image) {
+func checkApplicationFiles(t *testing.T, l layout, target Target, app project.BuildApplication, img image.Image) {
 	t.Helper()
-	info, err := buildinfo.ReadFile(l.binary())
-	if err != nil {
-		t.Fatal(err)
-	}
-	target := map[string]string{"GOOS": runtime.GOOS, "GOARCH": runtime.GOARCH}
-	for _, s := range info.Settings {
-		if v, ok := target[s.Key]; ok && s.Value == v {
-			delete(target, s.Key)
-		}
-	}
-	if len(target) != 0 {
-		t.Fatalf("binary target mismatch: %v", target)
-	}
 	check := func(path string, want []byte) {
 		t.Helper()
 		data, err := os.ReadFile(path)
@@ -79,11 +79,42 @@ func checkApplicationFiles(t *testing.T, l layout, app project.BuildApplication,
 			t.Fatalf("missing application metadata or icon in %s: %v", path, err)
 		}
 	}
+	if target.Web() {
+		png, err := icon.PNG(icon.Sized(img, webIconSize))
+		if err != nil {
+			t.Fatal(err)
+		}
+		check(filepath.Join(l.root, webIcon), png)
+		check(filepath.Join(l.root, webIndex), []byte(`<link rel="icon" href="favicon.png">`))
+		file, err := os.Open(l.binary())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer file.Close()
+		var header [8]byte
+		if _, err := io.ReadFull(file, header[:]); err != nil || string(header[:]) != "\x00asm\x01\x00\x00\x00" {
+			t.Fatal("expected WebAssembly module", err)
+		}
+		return
+	}
+	info, err := buildinfo.ReadFile(l.binary())
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected := map[string]string{"GOOS": target.OS, "GOARCH": target.Arch}
+	for _, s := range info.Settings {
+		if v, ok := expected[s.Key]; ok && s.Value == v {
+			delete(expected, s.Key)
+		}
+	}
+	if len(expected) != 0 {
+		t.Fatalf("binary target mismatch: %v", expected)
+	}
 	png, err := icon.PNG(icon.Sized(img, 256))
 	if err != nil {
 		t.Fatal(err)
 	}
-	switch runtime.GOOS {
+	switch target.OS {
 	case "linux":
 		check(filepath.Join(l.root, l.exe+".desktop"), []byte("X-Aego-Application-ID="+app.AppID+"\n"))
 		check(filepath.Join(l.root, "icon.png"), png)
@@ -97,7 +128,7 @@ func checkApplicationFiles(t *testing.T, l layout, app project.BuildApplication,
 	case "windows":
 		check(l.binary(), png)
 	default:
-		t.Fatalf("unverified icon format on %s", runtime.GOOS)
+		t.Fatalf("unverified icon format on %s", target.OS)
 	}
 }
 
@@ -113,7 +144,16 @@ func profilePlayer(t *testing.T, game, dir string, mods ...sdk.Module) *player.P
 	return g
 }
 
-func TestStandaloneApplication(t *testing.T) {
+func TestStandaloneApplication(t *testing.T) { checkStandaloneApplication(t, "host") }
+
+func TestBrowserApplication(t *testing.T) { checkStandaloneApplication(t, "web") }
+
+func checkStandaloneApplication(t *testing.T, name string) {
+	t.Helper()
+	target, err := ParseTarget(name)
+	if err != nil {
+		t.Fatal(err)
+	}
 	root, err := projects.EngineRoot("")
 	if err != nil {
 		t.Fatal(err)
@@ -133,7 +173,7 @@ func TestStandaloneApplication(t *testing.T) {
 				if err := os.WriteFile(filepath.Join(p.Root, app.Icon), png, 0600); err != nil {
 					t.Fatal(err)
 				}
-				b := project.BuildPreset{Mode: mode, Target: "host", Stored: mode == bundle.Release, Application: app}.Duplicate("Preview")
+				b := project.BuildPreset{Mode: mode, Target: name, Stored: mode == bundle.Release, Application: app}.Duplicate("Preview")
 				p.Builds = []project.BuildPreset{b}
 				p.Override("desktop", "display.preset", aetext.Ident("High"))
 				p.Override(b.ID, "settings.language", aetext.String("ru"))
@@ -149,9 +189,13 @@ func TestStandaloneApplication(t *testing.T) {
 				if doc.Icon != p.Icon || doc.GameVersion != p.GameVersion || doc.MainScene != p.MainScene {
 					t.Fatal("export changed project defaults")
 				}
-				l := layoutFor(Target{OS: runtime.GOOS, Arch: runtime.GOARCH}, r.Out, doc)
-				checkApplicationFiles(t, l, app, img)
-				runWithSettings(t, r, p.Root, "sample", app.AppID)
+				l := layoutFor(target, r.Out, doc)
+				checkApplicationFiles(t, l, target, app, img)
+				if target.Web() {
+					checkWebPlayer(t, root, r, doc, game, "application")
+				} else {
+					runWithSettings(t, r, p.Root, "sample", app.AppID)
+				}
 				g := profilePlayer(t, game, l.data)
 				defer g.Close()
 				if !g.Step() {

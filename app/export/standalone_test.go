@@ -29,6 +29,15 @@ import (
 )
 
 func TestStandaloneProfiles(t *testing.T) {
+	checkStandaloneProfiles(t, "host")
+}
+
+func TestBrowserProfiles(t *testing.T) {
+	checkStandaloneProfiles(t, "web")
+}
+
+func checkStandaloneProfiles(t *testing.T, target string) {
+	t.Helper()
 	root, err := projects.EngineRoot("")
 	if err != nil {
 		t.Fatal(err)
@@ -38,14 +47,25 @@ func TestStandaloneProfiles(t *testing.T) {
 			for _, mode := range []string{bundle.Debug, bundle.Development, bundle.Release} {
 				t.Run(mode, func(t *testing.T) {
 					p := profileProject(t, game)
-					first := project.BuildPreset{Mode: mode, Target: "host", MaxBytes: 1 << 30}.Duplicate("Desktop")
+					first := project.BuildPreset{Mode: mode, Target: target, MaxBytes: 1 << 30}.Duplicate("Default")
 					second := first.Duplicate("Playtest")
-					p.Builds = []project.BuildPreset{first, second}
+					presets := []project.BuildPreset{first, second}
+					if target == "web" && mode == bundle.Development {
+						for _, profile := range []string{project.BuildServer, project.BuildMobile} {
+							base := project.BuildPreset{Mode: profile, Target: target, MaxBytes: 1 << 30}.Duplicate(profile)
+							copy := base.Duplicate(profile + " copy")
+							if copy.ID == base.ID || copy.ID == "" {
+								t.Fatal("invalid preset copy", copy)
+							}
+							presets = append(presets, base, copy)
+						}
+					}
+					p.Builds = presets
 					if err := p.Save(); err != nil {
 						t.Fatal(err)
 					}
 					p, err := project.Load(p.Root)
-					if err != nil || first.ID == second.ID || !slices.Equal(p.Builds, []project.BuildPreset{first, second}) {
+					if err != nil || first.ID == second.ID || !slices.Equal(p.Builds, presets) {
 						t.Fatal(p, err)
 					}
 					opts := Options{Project: p, Engine: root, Profile: mode, PresetID: second.ID, Target: second.Target, MaxBytes: second.MaxBytes, Out: filepath.Join(t.TempDir(), "game")}
@@ -61,7 +81,11 @@ func TestStandaloneProfiles(t *testing.T) {
 					if mode == bundle.Release {
 						inspectRelease(t, game, rep, p)
 					}
-					runStandalone(t, rep, p.Root)
+					if target == "web" {
+						checkWebPlayer(t, root, rep, p, game, "profile")
+					} else {
+						runStandalone(t, rep, p.Root)
+					}
 					if mode == bundle.Release {
 						t.Logf("release %s/endpoints checked", game)
 					}
@@ -77,8 +101,12 @@ func TestStandaloneProfiles(t *testing.T) {
 
 func standaloneBuild(t *testing.T, opts Options) *Report {
 	t.Helper()
+	target, err := ParseTarget(opts.Target)
+	if err != nil {
+		t.Fatal(err)
+	}
 	rep, err := Export(opts)
-	if err != nil || rep == nil || !rep.Published || rep.Output == nil || rep.Layout == nil || rep.Profile != opts.Profile || rep.PresetID != opts.PresetID || rep.Blocked || rep.Target != runtime.GOOS+"/"+runtime.GOARCH {
+	if err != nil || rep == nil || !rep.Published || rep.Output == nil || rep.Layout == nil || rep.Profile != opts.Profile || rep.PresetID != opts.PresetID || rep.Blocked || rep.Target != target.String() {
 		t.Fatalf("export: %v, %+v", err, rep)
 	}
 	var total int64

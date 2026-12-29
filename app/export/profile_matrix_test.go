@@ -75,27 +75,33 @@ func TestCheckProfileMatrix(t *testing.T) {
 				b := presets[i]
 				target := strings.ReplaceAll(strings.ReplaceAll(b.Target, "darwin", "macos"), "/", "-")
 				t.Run(target+"/"+b.Mode, func(t *testing.T) {
-					dir := t.TempDir()
-					opt := Options{Project: p, Snapshot: snap, Target: b.Target, Profile: b.Mode, PresetID: b.ID, MaxBytes: b.MaxBytes, CheckOnly: true, Out: dir}
-					r, err := Export(opt)
-					if r == nil || r.Preflight == nil || r.Preflight.CanBuild || r.Preflight.PreparedBytes <= 0 || r.Published || r.Binary != "" || r.Out != "" || r.Target != b.Target || r.Profile != b.Mode || r.PresetID != b.ID || r.Inputs == "" {
-						t.Fatalf("check %+v: %v", r, err)
-					}
-					if files, err := os.ReadDir(dir); err != nil || len(files) != 0 {
-						t.Fatal(files, err)
-					}
-					if b.Mode == project.BuildServer {
-						if err == nil || !r.Blocked || !slices.Equal(r.Modules, builtin.Headless().IDs()) || !slices.ContainsFunc(r.Issues, func(x Issue) bool {
-							return x.Code == CodePreflight && strings.HasSuffix(x.File, ".aescene") && x.Node != "" && strings.Contains(x.Message, "render2d")
-						}) {
-							t.Fatal("client scene was not diagnosed", err, r.Issues)
-						}
-					} else if err != nil || r.Blocked || len(r.Preflight.Screens) != 2 || r.Preflight.RenderScale <= 0 || r.Preflight.DirectTouch != p.Window.DirectTouch {
-						t.Fatal(err, r.Issues, r.Preflight)
-					}
+					checkPreflight(t, p, snap, b)
 					t.Logf("profile %s/%s/%s checked", game, target, b.Mode)
 				})
 			}
 		})
 	}
+}
+
+func checkPreflight(t *testing.T, p *project.Project, snap *Snapshot, b project.BuildPreset) *Preflight {
+	t.Helper()
+	dir := t.TempDir()
+	opt := Options{Project: p, Snapshot: snap, Target: b.Target, Profile: b.Mode, PresetID: b.ID, MaxBytes: b.MaxBytes, CheckOnly: true, Out: dir}
+	r, err := Export(opt)
+	if r == nil || r.Preflight == nil || r.Preflight.CanBuild || r.Preflight.PreparedBytes <= 0 || r.Published || r.Binary != "" || r.Out != "" || r.Target != b.Target || r.Profile != b.Mode || r.PresetID != b.ID || r.Inputs == "" {
+		t.Fatalf("check %+v: %v", r, err)
+	}
+	if files, err := os.ReadDir(dir); err != nil || len(files) != 0 {
+		t.Fatal(files, err)
+	}
+	if b.Mode == project.BuildServer {
+		if err == nil || !r.Blocked || !slices.Equal(r.Modules, builtin.Headless().IDs()) || !slices.ContainsFunc(r.Issues, func(x Issue) bool {
+			return x.Code == CodePreflight && strings.HasSuffix(x.File, ".aescene") && x.Node != "" && strings.Contains(x.Message, "render2d")
+		}) {
+			t.Fatal("client scene was not diagnosed", err, r.Issues)
+		}
+	} else if err != nil || r.Blocked || len(r.Preflight.Screens) != 2 || r.Preflight.RenderScale <= 0 || r.Preflight.DirectTouch != p.Window.DirectTouch {
+		t.Fatal(err, r.Issues, r.Preflight)
+	}
+	return r.Preflight
 }

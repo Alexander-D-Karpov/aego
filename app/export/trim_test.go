@@ -3,9 +3,9 @@
 package export
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"testing"
 
@@ -19,7 +19,16 @@ import (
 	"go.akarpov.ru/aego/tests/storyreplay"
 )
 
-func TestStandaloneTrim(t *testing.T) {
+func TestStandaloneTrim(t *testing.T) { checkStandaloneTrim(t, "host") }
+
+func TestBrowserTrim(t *testing.T) { checkStandaloneTrim(t, "web") }
+
+func checkStandaloneTrim(t *testing.T, name string) {
+	t.Helper()
+	target, err := ParseTarget(name)
+	if err != nil {
+		t.Fatal(err)
+	}
 	root, err := projects.EngineRoot("")
 	if err != nil {
 		t.Fatal(err)
@@ -29,15 +38,23 @@ func TestStandaloneTrim(t *testing.T) {
 			t.Run(game+"/"+mode, func(t *testing.T) {
 				p := profileProject(t, game)
 				addRoutePrefabs(t, p)
-				target := Target{OS: runtime.GOOS, Arch: runtime.GOARCH}
+
 				build := func(trim bool) *Report {
 					t.Helper()
-					opts := Options{Project: p, Engine: root, Target: "host", Profile: mode, Out: filepath.Join(t.TempDir(), "game"), TrimPrefabs: trim}
+					opts := Options{Project: p, Engine: root, Target: name, Profile: mode, Out: filepath.Join(t.TempDir(), "game"), TrimPrefabs: trim}
 					if trim {
 						opts.PrefabFolders = pickupDir
 					}
 					rep := standaloneBuild(t, opts)
-					runStandalone(t, rep, p.Root)
+					if target.Web() {
+						scenario := "full"
+						if trim {
+							scenario = "reduced"
+						}
+						checkWebPlayer(t, root, rep, p, game, scenario)
+					} else {
+						runStandalone(t, rep, p.Root)
+					}
 					return rep
 				}
 				full, small := build(false), build(true)
@@ -55,7 +72,19 @@ func TestStandaloneTrim(t *testing.T) {
 						if r.TrimPrefabs {
 							route = "reduced"
 						}
-						result := playRoute(t, &job{l: l, t: target}, slots, route)
+						j := &job{l: l, t: target}
+						if target.Web() {
+							var index webList
+							raw, err := os.ReadFile(filepath.Join(l.data, WebFiles))
+							if err != nil {
+								t.Fatal(err)
+							}
+							if err := json.Unmarshal(raw, &index); err != nil || len(index.Files) == 0 {
+								t.Fatal("invalid web download list", err)
+							}
+							j.files = index.Files
+						}
+						result := playRoute(t, j, slots, route)
 						if r.TrimPrefabs && result != baseline {
 							t.Fatal("hero position or audio state changed", baseline, result)
 						}
