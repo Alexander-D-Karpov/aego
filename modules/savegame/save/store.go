@@ -26,9 +26,10 @@ type SlotInfo struct {
 }
 
 type Store struct {
-	writes sync.Mutex
-	dir    string
-	files  platform.UserFS
+	writes  sync.Mutex
+	publish sync.Mutex
+	dir     string
+	files   platform.UserFS
 }
 
 func NewStore(dir string) *Store {
@@ -75,51 +76,66 @@ func (s *Store) WriteGame(slot string, doc *Doc) error {
 }
 
 func (s *Store) WriteChecked(slot string, doc *Doc, check func(ids.AssetID) error) error {
-	s.writes.Lock()
-	defer s.writes.Unlock()
 	if doc == nil {
 		return errs.New(errs.SceneIOParse, "missing save data")
 	}
 	if err := doc.Meta.CheckContent(doc.Meta.Content); err != nil {
 		return err
 	}
-	prior, err := s.Load(slot)
-	if err == nil {
-		if err = prior.Meta.CheckContent(doc.Meta.Content); err != nil {
+	return s.write(slot, Encode(doc), nil, func() error {
+		prior, err := s.Load(slot)
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if err := prior.Meta.CheckContent(doc.Meta.Content); err != nil {
 			return err
 		}
 		if check != nil && !prior.Meta.Scene.IsZero() && prior.Meta.Scene != doc.Meta.Scene {
-			if err = check(prior.Meta.Scene); err != nil {
-				return err
-			}
+			return check(prior.Meta.Scene)
 		}
-	} else if !errors.Is(err, fs.ErrNotExist) {
-		return err
-	}
-	return s.write(slot, Encode(doc), nil)
+		return nil
+	})
 }
 
 func (s *Store) Write(slot string, data, preview []byte) error {
-	s.writes.Lock()
-	defer s.writes.Unlock()
-	return s.write(slot, data, preview)
+	return s.write(slot, data, preview, nil)
 }
 
-func (s *Store) write(slot string, data, preview []byte) error {
+func (s *Store) write(slot string, data, preview []byte, check func() error) error {
 	path, err := s.Path(slot)
 	if err != nil {
 		return err
 	}
+	s.writes.Lock()
+	defer s.writes.Unlock()
+	if err := s.publishSlot(slot, path, data, preview, check); err != nil {
+		return err
+	}
+	// A load may already delete the published slot. Only a new writer needs to wait for the old preview cleanup.
+	if len(preview) == 0 {
+		s.files.Remove(previewOf(path))
+	}
+	return nil
+}
+
+func (s *Store) publishSlot(slot, path string, data, preview []byte, check func() error) error {
+	s.publish.Lock()
+	defer s.publish.Unlock()
+	if check != nil {
+		if err := check(); err != nil {
+			return err
+		}
+	}
 	if err := s.files.WriteFile(path, data); err != nil {
 		return errs.Wrap(err, errs.VFSIO, "cannot write the save").With(log.F("slot", slot))
 	}
-	png := previewOf(path)
-	if len(preview) == 0 {
-		s.files.Remove(png)
-		return nil
-	}
-	if err := s.files.WriteFile(png, preview); err != nil {
-		return errs.Wrap(err, errs.VFSIO, "cannot write the save preview").With(log.F("slot", slot))
+	if len(preview) > 0 {
+		if err := s.files.WriteFile(previewOf(path), preview); err != nil {
+			return errs.Wrap(err, errs.VFSIO, "cannot write the save preview").With(log.F("slot", slot))
+		}
 	}
 	return nil
 }
@@ -154,8 +170,8 @@ func (s *Store) Exists(slot string) bool {
 }
 
 func (s *Store) Delete(slot string) error {
-	s.writes.Lock()
-	defer s.writes.Unlock()
+	s.publish.Lock()
+	defer s.publish.Unlock()
 	path, err := s.Path(slot)
 	if err != nil {
 		return err

@@ -74,6 +74,9 @@ func TestPlaygroundPersistTryReloadsItsOwnScene(t *testing.T) {
 					saved = saved || strings.Contains(line.Text, "game saved")
 					loaded = loaded || strings.Contains(line.Text, "game loaded")
 				}
+				if delayed != nil && delayed.timedOut.Load() {
+					t.Fatal("load did not finish while the save preview was being removed")
+				}
 				if loaded && delayed != nil {
 					if saved {
 						t.Fatal("the save callback ran before the deliberately delayed load")

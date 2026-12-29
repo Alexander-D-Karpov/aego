@@ -3,6 +3,7 @@ package save
 import (
 	"bytes"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -90,6 +91,70 @@ func TestStore(t *testing.T) {
 	}
 	if err := s.Delete("slot_1"); err != nil || s.Exists("slot_1") || len(s.List()) != 0 {
 		t.Fatalf("delete %v", err)
+	}
+}
+
+type pausedPreviewFS struct {
+	*memUser
+	paused  atomic.Bool
+	entered chan struct{}
+	release chan struct{}
+}
+
+func (f *pausedPreviewFS) Remove(path string) error {
+	if strings.HasSuffix(path, PreviewExt) && f.paused.CompareAndSwap(false, true) {
+		close(f.entered)
+		<-f.release
+	}
+	return f.memUser.Remove(path)
+}
+
+func TestDeleteDuringPreviewCleanup(t *testing.T) {
+	files := &pausedPreviewFS{
+		memUser: &memUser{files: map[string][]byte{}},
+		entered: make(chan struct{}), release: make(chan struct{}),
+	}
+	st := NewStoreFS("saves", files)
+	first := make(chan error, 1)
+	go func() { first <- st.WriteGame("slot", &Doc{}) }()
+	select {
+	case <-files.entered:
+	case err := <-first:
+		t.Fatalf("write returned before the preview cleanup: %v", err)
+	case <-time.After(3 * time.Second):
+		close(files.release)
+		t.Fatal("preview cleanup did not start")
+	}
+	if !st.Exists("slot") {
+		t.Error("slot not published")
+	}
+	deleted := make(chan error, 1)
+	go func() { deleted <- st.Delete("slot") }()
+	select {
+	case err := <-deleted:
+		if err != nil || st.Exists("slot") {
+			t.Errorf("delete of published slot: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		close(files.release)
+		t.Fatal("delete blocked on stale preview")
+	}
+	if st.writes.TryLock() {
+		st.writes.Unlock()
+		t.Error("second writer can overtake preview cleanup")
+	}
+	next := make(chan error, 1)
+	go func() { next <- st.Write("slot", Encode(&Doc{}), []byte("new")) }()
+	close(files.release)
+	if err := <-first; err != nil {
+		t.Fatal(err)
+	}
+	if err := <-next; err != nil {
+		t.Fatal(err)
+	}
+	path, _ := st.Path("slot")
+	if got, err := files.ReadFile(previewOf(path)); err != nil || string(got) != "new" || !st.Exists("slot") {
+		t.Fatalf("replacement save or preview lost: %q %v", got, err)
 	}
 }
 

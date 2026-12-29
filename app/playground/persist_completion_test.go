@@ -7,18 +7,20 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"go.akarpov.ru/aego/platform"
 )
 
 // delayedSaveFS exposes private save bytes before Write returns so load completion can precede the save callback.
 type delayedSaveFS struct {
-	mu      sync.RWMutex
-	files   map[string][]byte
-	blocked atomic.Bool
-	entered chan struct{}
-	gate    chan struct{}
-	once    sync.Once
+	mu       sync.RWMutex
+	files    map[string][]byte
+	blocked  atomic.Bool
+	timedOut atomic.Bool
+	entered  chan struct{}
+	gate     chan struct{}
+	once     sync.Once
 }
 
 func newDelayedSaveFS() *delayedSaveFS {
@@ -48,7 +50,11 @@ func (f *delayedSaveFS) Remove(name string) error {
 	name = path.Clean(name)
 	if strings.HasSuffix(name, ".png") && f.blocked.CompareAndSwap(false, true) {
 		close(f.entered)
-		<-f.gate
+		select {
+		case <-f.gate:
+		case <-time.After(10 * time.Second):
+			f.timedOut.Store(true)
+		}
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
