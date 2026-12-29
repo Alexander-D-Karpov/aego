@@ -5,9 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/signal"
 	"strconv"
+	"time"
 
 	"go.akarpov.ru/aego/app/export/content"
 	"go.akarpov.ru/aego/engine/i18n"
@@ -15,7 +17,7 @@ import (
 
 func cmdContent(args []string) int {
 	usage := func() int {
-		fmt.Fprintln(os.Stderr, i18n.Tr("cli.content.help", "aego content catalog|verify <data>\naego content diff <old-data> <new-data>\naego content stage <data> <store> <revision> [quota-bytes]\naego content fetch <url> <store> <revision> [quota-bytes]\naego content status <store>\naego content confirm|rollback <store> <revision>"))
+		fmt.Fprintln(os.Stderr, i18n.Tr("cli.content.help", "aego content catalog|verify <data>\naego content diff <old-data> <new-data>\naego content stage <data> <store> <revision> [quota-bytes]\naego content fetch <url> <store> <revision> [quota-bytes] [--progress]\naego content status <store>\naego content confirm|rollback <store> <revision>"))
 		return 2
 	}
 	if len(args) < 2 {
@@ -27,6 +29,11 @@ func cmdContent(args []string) int {
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer cancel()
+	var progress io.Writer
+	if args[0] == "fetch" && args[len(args)-1] == "--progress" {
+		args = args[:len(args)-1]
+		progress = os.Stderr
+	}
 	var v any
 	var err error
 	switch {
@@ -51,11 +58,11 @@ func cmdContent(args []string) int {
 				return usage()
 			}
 		}
-		stage := content.Stage
 		if args[0] == "fetch" {
-			stage = content.Fetch
+			v, err = fetchContent(ctx, args[1], args[2], args[3], quota, progress)
+		} else {
+			v, err = content.Stage(ctx, args[1], args[2], args[3], quota)
 		}
-		v, err = stage(ctx, args[1], args[2], args[3], quota)
 	case args[0] == "status" && len(args) == 2:
 		v, err = content.Status(args[1])
 	case (args[0] == "confirm" || args[0] == "rollback") && len(args) == 3:
@@ -73,4 +80,42 @@ func cmdContent(args []string) int {
 		return fail(err)
 	}
 	return 0
+}
+
+func fetchContent(ctx context.Context, location, store, revision string, quota int64, progress io.Writer) (content.Result, error) {
+	if err := ctx.Err(); err != nil {
+		return content.Result{}, err
+	}
+	q := content.NewQueue(store)
+	defer q.Close()
+	req, err := q.Request(location, revision, quota, content.Foreground)
+	if err != nil {
+		return content.Result{}, err
+	}
+	if progress == nil {
+		return req.Wait(ctx)
+	}
+	encoder := json.NewEncoder(progress)
+	timer := time.NewTicker(200 * time.Millisecond)
+	defer timer.Stop()
+	var last content.Progress
+	for {
+		p := req.Progress()
+		if p != last {
+			if err := encoder.Encode(p); err != nil {
+				return content.Result{}, err
+			}
+			last = p
+		}
+		switch p.Phase {
+		case content.Failed, content.Cancelled, content.Ready:
+			return req.Wait(ctx)
+		}
+		select {
+		case <-ctx.Done():
+			return req.Wait(ctx)
+		case <-timer.C:
+		case <-req.Done():
+		}
+	}
 }

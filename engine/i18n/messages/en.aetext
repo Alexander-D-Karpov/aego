@@ -26,7 +26,7 @@ messages version=1 lang=en {
     other="scripts: {n} errors"
   }
   msg "cli.content.help" {
-    text="aego content catalog|verify <data>\naego content diff <old-data> <new-data>\naego content stage <data> <store> <revision> [quota-bytes]\naego content fetch <url> <store> <revision> [quota-bytes]\naego content status <store>\naego content confirm|rollback <store> <revision>"
+    text="aego content catalog|verify <data>\naego content diff <old-data> <new-data>\naego content stage <data> <store> <revision> [quota-bytes]\naego content fetch <url> <store> <revision> [quota-bytes] [--progress]\naego content status <store>\naego content confirm|rollback <store> <revision>"
   }
   msg "cli.content.usage" {
     text="  content --help         inspect, compare and stage game content"

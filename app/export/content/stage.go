@@ -26,7 +26,15 @@ func Stage(ctx context.Context, dir, store, want string, quota int64) (Result, e
 	defer src.Close()
 	return stage(ctx, store, want, quota, next, func(ctx context.Context, obj Object, b Block, w io.Writer, buf []byte) error {
 		return copyLocal(ctx, src, obj.Path, b, w, buf)
-	})
+	}, nil)
+}
+
+type observer func(Phase, int64, int64)
+
+func (observe observer) report(phase Phase, out *Result, next *Catalog) {
+	if observe != nil {
+		observe(phase, out.Transferred+out.Reused+out.Resumed, next.Bytes)
+	}
 }
 
 type readBlock func(context.Context, Object, Block, io.Writer, []byte) error
@@ -40,7 +48,7 @@ func copyLocal(ctx context.Context, src *os.Root, name string, b Block, w io.Wri
 	return copyRange(ctx, w, in, b.Offset, b.Size, buf)
 }
 
-func stage(ctx context.Context, store, want string, quota int64, next *Catalog, src readBlock) (Result, error) {
+func stage(ctx context.Context, store, want string, quota int64, next *Catalog, src readBlock, observe observer) (Result, error) {
 	var result Result
 	if !validDigest(want) || next.Revision != want {
 		return result, errors.New("source differs from the requested content revision")
@@ -76,18 +84,22 @@ func stage(ctx context.Context, store, want string, quota int64, next *Catalog, 
 	}
 	result.Directory = filepath.Join(store, want)
 	if _, err = r.Lstat(want); err == nil {
+		observe.report(Verifying, &result, next)
 		if _, err = checked(ctx, store, want); err != nil {
 			return result, err
 		}
 		result.Resumed = next.Bytes
+		observe.report(Verifying, &result, next)
 	} else if os.IsNotExist(err) {
 		tmp := want + ".part"
 		if err = reserve(r, tmp, next, quota, &result.Plan.Peak); err != nil {
 			return result, err
 		}
-		if err = result.transfer(ctx, src, r, tmp, prev, next); err != nil {
+		observe.report(Downloading, &result, next)
+		if err = result.transfer(ctx, src, r, tmp, prev, next, observe); err != nil {
 			return result, err
 		}
+		observe.report(Verifying, &result, next)
 		if _, err = checkedCandidate(ctx, filepath.Join(store, tmp), want); err != nil {
 			return result, err
 		}
@@ -148,7 +160,7 @@ func reserve(r *os.Root, tmp string, next *Catalog, quota int64, peak *int64) er
 	return r.Mkdir(tmp, 0700)
 }
 
-func (out *Result) transfer(ctx context.Context, src readBlock, r *os.Root, tmp string, prev, next *Catalog) error {
+func (out *Result) transfer(ctx context.Context, src readBlock, r *os.Root, tmp string, prev, next *Catalog, observe observer) error {
 	stage, err := r.OpenRoot(tmp)
 	if err != nil {
 		return err
@@ -168,14 +180,14 @@ func (out *Result) transfer(ctx context.Context, src readBlock, r *os.Root, tmp 
 		if err = ctx.Err(); err != nil {
 			return err
 		}
-		if err = out.reconstruct(ctx, stage, base, src, obj, index, buf); err != nil {
+		if err = out.reconstruct(ctx, stage, base, src, obj, index, buf, func() { observe.report(Downloading, out, next) }); err != nil {
 			return fmt.Errorf("%s: %w", obj.Path, err)
 		}
 	}
 	return syncDir(stage)
 }
 
-func (out *Result) reconstruct(ctx context.Context, stage, base *os.Root, src readBlock, obj Object, index map[string]origin, buf []byte) error {
+func (out *Result) reconstruct(ctx context.Context, stage, base *os.Root, src readBlock, obj Object, index map[string]origin, buf []byte, report func()) error {
 	var length int64
 	flags := os.O_RDWR
 	if st, err := stage.Lstat(obj.Path); err == nil {
@@ -208,6 +220,7 @@ func (out *Result) reconstruct(ctx context.Context, stage, base *os.Root, src re
 			}
 			if hex.EncodeToString(h.Sum(nil)) == b.Hash {
 				out.Resumed += b.Size
+				report()
 				continue
 			}
 		}
@@ -230,6 +243,7 @@ func (out *Result) reconstruct(ctx context.Context, stage, base *os.Root, src re
 			return errors.New("transfer block checksum mismatch")
 		}
 		*counter += b.Size
+		report()
 	}
 	return f.Sync()
 }

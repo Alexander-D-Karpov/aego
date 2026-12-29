@@ -30,7 +30,11 @@ type remote struct {
 var errChanged = errors.New("content representation changed")
 
 // Fetch uses a pinned revision from a trusted release, never a revision chosen by the server.
-func Fetch(ctx context.Context, location, store, want string, quota int64) (out Result, err error) {
+func Fetch(ctx context.Context, location, store, want string, quota int64) (Result, error) {
+	return fetch(ctx, location, store, want, quota, nil)
+}
+
+func fetch(ctx context.Context, location, store, want string, quota int64, observe observer) (out Result, err error) {
 	if !validDigest(want) || quota <= 0 {
 		return Result{}, errors.New("expected a revision and a positive quota")
 	}
@@ -43,7 +47,7 @@ func Fetch(ctx context.Context, location, store, want string, quota int64) (out 
 	if err != nil {
 		return Result{}, err
 	}
-	out, err = stage(ctx, store, want, quota, next, r.block)
+	out, err = stage(ctx, store, want, quota, next, r.block, observe)
 	if errors.Is(err, errChanged) {
 		if _, check := r.catalog(ctx, "", want); check != nil {
 			return out, check
