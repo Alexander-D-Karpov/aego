@@ -105,6 +105,7 @@ func TestBuildIdentitySeparatesImportedContentFromSettings(t *testing.T) {
 			t.Errorf("ignored %s", label)
 		}
 	}
+	check("application ID", Options{Application: project.BuildApplication{AppID: "org.example.beta"}})
 	s.assets[0].ImporterVersion++
 	check("importer", Options{})
 	s.assets[0].ImporterVersion--

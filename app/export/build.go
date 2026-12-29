@@ -135,8 +135,12 @@ func (j *job) windowsResources() ([]byte, error) {
 		}
 	}
 	v := GameVersion(j.p)
+	internal := j.opt.Application.AppID
+	if internal == "" {
+		internal = j.p.Module
+	}
 	data, err := winres.Syso(j.t.Arch, icons, winres.Info{
-		Product: j.p.Name, Description: j.p.Name, Original: j.l.exe, Internal: j.p.Module,
+		Product: j.p.Name, Description: j.p.Name, Original: j.l.exe, Internal: internal,
 		VersionText: v, Version: winres.ParseVersion(v),
 	}, true)
 	if err != nil {

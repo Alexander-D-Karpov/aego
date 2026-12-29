@@ -7,6 +7,7 @@ import (
 
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/format/aetext"
+	"go.akarpov.ru/aego/project"
 )
 
 func TestTextPlaces(t *testing.T) {
@@ -47,5 +48,49 @@ func TestAssetPositions(t *testing.T) {
 			t.Fatal("wrong reference", i, pl.Pos)
 		}
 		last = offset
+	}
+}
+
+func TestPresetStartupReferences(t *testing.T) {
+	p, err := project.Create(t.TempDir(), "Game", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, b := ids.NewAssetID(), ids.NewAssetID()
+	p.MainScene = a
+	source := project.BuildPreset{Mode: "release", Target: "host", Application: project.BuildApplication{MainScene: a.String()}}.Duplicate("Beta")
+	other := source.Duplicate("Production")
+	other.Application.MainScene = b.String()
+	p.Builds = []project.BuildPreset{source, other}
+	if err := p.Save(); err != nil {
+		t.Fatal(err)
+	}
+	hits := Find(p, nil, a)
+	if len(hits) != 1 || len(hits[0].Places) != 2 || hits[0].Places[1].Owner != "Beta" {
+		t.Fatal(hits)
+	}
+	if hits := Find(p, nil, b); len(hits) != 1 || len(hits[0].Places) != 1 || hits[0].Places[0].Owner != "Production" {
+		t.Fatal(hits)
+	}
+	for _, target := range []ids.AssetID{b, {}} {
+		edit := p.PlanStartupEdit(a, target)
+		if err := edit.Apply(p, false); err != nil {
+			t.Fatal(err)
+		}
+		if len(Find(p, nil, a)) != 0 || p.MainScene != target || p.Builds[1] != other {
+			t.Fatal(p.Builds)
+		}
+		if err := edit.Apply(p, true); err != nil {
+			t.Fatal(err)
+		}
+		doc, err := project.Load(p.Root)
+		if err != nil || doc.MainScene != a || doc.Builds[0] != source || doc.Builds[1] != other {
+			t.Fatal(err, doc)
+		}
+	}
+	stale := p.PlanStartupEdit(a, b)
+	p.Builds[0].Application.MainScene = ""
+	if err := stale.Apply(p, false); err != project.ErrChanged || p.MainScene != a {
+		t.Fatal("partial stale change", err)
 	}
 }

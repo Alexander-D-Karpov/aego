@@ -77,8 +77,13 @@ func Sort(list []Ref) {
 
 func Referrers(p *project.Project, src Source, target ids.AssetID) []Ref {
 	var out []Ref
-	if p != nil && !target.IsZero() && p.MainScene == target {
-		out = append(out, Ref{Project: true, Path: project.FileName})
+	if p != nil && !target.IsZero() {
+		for _, id := range p.StartupScenes {
+			if id == target {
+				out = append(out, Ref{Project: true, Path: project.FileName})
+				break
+			}
+		}
 	}
 	if src == nil {
 		return out
@@ -106,12 +111,24 @@ func Places(data []byte, name string, target ids.AssetID) ([]Place, error) {
 	return out, err
 }
 
+func ProjectHit(p *project.Project, r Ref, target ids.AssetID) Hit {
+	h := Hit{Ref: r}
+	for owner, id := range p.StartupScenes {
+		if id != target {
+			continue
+		}
+		place := Place{Field: "mainScene"}
+		if owner != "" {
+			b, _ := p.BuildPreset(owner)
+			place.Owner = b.Name
+		}
+		h.Places = append(h.Places, place)
+	}
+	return h
+}
+
 func FileHit(src Source, r Ref, target ids.AssetID) Hit {
 	h := Hit{Ref: r}
-	if r.Project {
-		h.Places = []Place{{Field: "mainScene"}}
-		return h
-	}
 	data, err := src.SourceBytes(r.Path)
 	if err != nil {
 		h.Err = err
@@ -124,7 +141,11 @@ func FileHit(src Source, r Ref, target ids.AssetID) Hit {
 func Find(p *project.Project, src Source, target ids.AssetID) []Hit {
 	var out []Hit
 	for _, r := range Referrers(p, src, target) {
-		out = append(out, FileHit(src, r, target))
+		if r.Project {
+			out = append(out, ProjectHit(p, r, target))
+		} else {
+			out = append(out, FileHit(src, r, target))
+		}
 	}
 	return out
 }
@@ -308,8 +329,12 @@ func MissingAssets(p *project.Project, src Source) []Missing {
 		}
 		m.Refs = append(m.Refs, r)
 	}
-	if p != nil && !Known(src, p.MainScene) {
-		add(p.MainScene, Ref{Project: true, Path: project.FileName})
+	if p != nil {
+		for _, id := range p.StartupScenes {
+			if by[id] == nil && !Known(src, id) {
+				add(id, Ref{Project: true, Path: project.FileName})
+			}
+		}
 	}
 	assets := src.Assets()
 	for _, a := range assets {

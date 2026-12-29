@@ -166,6 +166,15 @@ func compare(prev, next *Report) (*Comparison, error) {
 	if prev.MaxBytes != next.MaxBytes {
 		c.Settings = append(c.Settings, "maxBytes")
 	}
+	if prev.AppID != next.AppID {
+		c.Settings = append(c.Settings, "appId")
+	}
+	if prev.GameVersion != next.GameVersion {
+		c.Settings = append(c.Settings, "gameVersion")
+	}
+	if prev.StartScene != next.StartScene {
+		c.Settings = append(c.Settings, "startScene")
+	}
 	if prev.StartMuted != next.StartMuted {
 		c.Settings = append(c.Settings, "startMuted")
 	}

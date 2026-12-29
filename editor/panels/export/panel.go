@@ -34,6 +34,7 @@ func availableProfiles(x services.Exporter) []string {
 }
 
 type Deps struct {
+	Scenes         func() map[ids.AssetID]string
 	Project        *project.Project
 	Ask            func(context.Question)
 	Nav            services.Navigation
@@ -56,6 +57,7 @@ type line struct {
 }
 
 type Panel struct {
+	application               project.BuildApplication
 	selected                  project.BuildPreset
 	recent                    []state.BuildResult
 	presets                   *history.History

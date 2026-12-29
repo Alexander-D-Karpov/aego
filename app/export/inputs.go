@@ -4,10 +4,9 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
-	"os"
-	"path/filepath"
 	"slices"
 
+	"go.akarpov.ru/aego/app/export/icon"
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/engine"
@@ -21,12 +20,23 @@ func buildIdentity(projectInputs, runtimeInputs string) string {
 }
 
 func (s *Snapshot) identity(p *project.Project, target, profile string, opt Options) string {
+	var digest [sha256.Size]byte
+	if p.Icon != "" {
+		if b, err := icon.ReadProjectPNG(p.Root, p.Icon); err == nil {
+			digest = sha256.Sum256(b)
+		}
+	}
+	return s.inputDigest(p, target, profile, opt, digest)
+}
+
+func (s *Snapshot) inputDigest(p *project.Project, target, profile string, opt Options, iconHash [sha256.Size]byte) string {
 	h := sha256.New()
 	fmt.Fprintf(h, "aego-input-v2/%q/%q/%q/%s", engine.Version, target, profile, p.BuildRevision())
 	if p.Icon != "" {
-		if b, err := os.ReadFile(filepath.Join(p.Root, filepath.FromSlash(p.Icon))); err == nil {
-			fmt.Fprintf(h, "/icon/%x", sha256.Sum256(b))
-		}
+		fmt.Fprintf(h, "/icon/%x", iconHash)
+	}
+	if opt.Application.AppID != "" {
+		fmt.Fprintf(h, "/app/%q", opt.Application.AppID)
 	}
 	if opt.PresetID != "" {
 		fmt.Fprintf(h, "/preset/%q", opt.PresetID)

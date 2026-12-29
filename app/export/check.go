@@ -1,7 +1,7 @@
 package export
 
 import (
-	"path/filepath"
+	"crypto/sha256"
 	"strings"
 
 	"go.akarpov.ru/aego/app/assembly"
@@ -152,9 +152,12 @@ func checkInputs(p *project.Project, s *Snapshot, profile string, partial bool, 
 		out = append(out, diag(CodeImport, problems.Error, err.Error(), project.FileName))
 	}
 	if p.Icon != "" {
-		if img, err := icon.Load(filepath.Join(p.Root, filepath.FromSlash(p.Icon))); err != nil {
+		if data, err := icon.ReadProjectPNG(p.Root, p.Icon); err != nil {
+			out = append(out, diag(CodeIcon, problems.Error, err.Error(), project.FileName))
+		} else if img, err := icon.Decode(data, p.Icon); err != nil {
 			out = append(out, diag(CodeIcon, problems.Error, err.Error(), project.FileName))
 		} else if build != nil {
+			build.iconHash = sha256.Sum256(data)
 			build.icon = img
 		}
 	}

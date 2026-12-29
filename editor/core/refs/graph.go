@@ -11,6 +11,7 @@ import (
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/document"
 	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/project"
 	prefs "go.akarpov.ru/aego/project/refs"
 )
 
@@ -36,6 +37,7 @@ type graphView struct {
 	version      uint64
 	assetVersion uint64
 	main         ids.AssetID
+	builds       []project.BuildPreset
 	drafts       map[ids.AssetID]draft
 	scriptGen    uint64
 	scriptReady  bool
@@ -96,7 +98,8 @@ func (s *Service) Refresh() uint64 {
 		v.version++
 		v.assetVersion++
 	}
-	if p := s.ctx.Project; p != nil && p.MainScene != v.main {
+	if p := s.ctx.Project; p != nil && (p.MainScene != v.main || !slices.Equal(v.builds, p.Builds)) {
+		v.builds = slices.Clone(p.Builds)
 		v.main = p.MainScene
 		v.version++
 		v.assetVersion++
@@ -199,10 +202,7 @@ func (s *Service) referrers(target ids.AssetID, links *map[string][]ScriptLink) 
 	if s.Refresh() == 0 {
 		return prefs.Referrers(s.ctx.Project, nil, target)
 	}
-	var out []Ref
-	if !target.IsZero() && s.view.main == target {
-		out = append(out, prefs.Referrers(s.ctx.Project, nil, target)...)
-	}
+	out := prefs.Referrers(s.ctx.Project, nil, target)
 	scripts := s.scriptUses(target)
 	if links != nil {
 		*links = scripts
@@ -267,7 +267,7 @@ func (s *Service) Incoming(target ids.AssetID) []Hit {
 			continue
 		}
 		if r.Project {
-			out = append(out, Hit{Hit: prefs.FileHit(s.source(), r, target)})
+			out = append(out, Hit{Hit: prefs.ProjectHit(s.ctx.Project, r, target)})
 			continue
 		}
 		hit := Hit{Hit: prefs.Hit{Ref: r}, Pending: true}

@@ -263,18 +263,6 @@ messages version=1 lang=en {
   msg "editor.projectsettings.show" {
     text="Show"
   }
-  msg "editor.projectsettings.stale" {
-    text="The project changed. Review the current values and reload before applying."
-  }
-  msg "editor.projectsettings.starting_values_of_player_settings" {
-    text="Starting values of player settings. Players change them in the game settings; this page sets what a new player gets."
-  }
-  msg "editor.projectsettings.startup_scene" {
-    text="Startup Scene"
-  }
-  msg "editor.projectsettings.store_profile" {
-    text="Save current as copy"
-  }
   msg "editor.projectsettings.source.default" {
     text="default"
   }
@@ -286,6 +274,18 @@ messages version=1 lang=en {
   }
   msg "editor.projectsettings.source.user" {
     text="user"
+  }
+  msg "editor.projectsettings.stale" {
+    text="The project changed. Review the current values and reload before applying."
+  }
+  msg "editor.projectsettings.starting_values_of_player_settings" {
+    text="Starting values of player settings. Players change them in the game settings; this page sets what a new player gets."
+  }
+  msg "editor.projectsettings.startup_scene" {
+    text="Startup Scene"
+  }
+  msg "editor.projectsettings.store_profile" {
+    text="Save current as copy"
   }
   msg "editor.projectsettings.tab_defaults" {
     text="Defaults"

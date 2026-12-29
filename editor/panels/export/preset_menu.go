@@ -29,6 +29,12 @@ func (p *Panel) presetRow(ui *core.Context) {
 	if p.arch != "" {
 		label += " · " + p.arch
 	}
+	if b.Application.GameVersion != "" {
+		label += " · " + b.Application.GameVersion
+	}
+	if b.Application.AppID != "" {
+		label += " · " + b.Application.AppID
+	}
 	if b.MaxBytes > 0 {
 		label += " · " + strconv.FormatInt(b.MaxBytes, 10) + " B"
 	}
@@ -121,6 +127,9 @@ func (p *Panel) options(ui *core.Context) {
 	}
 	if widgets.MenuItemIcon(ui, i18n.Tr("editor.export.redo", "Redo preset change"), "", "nav.forward", p.presets.CanRedo(), false) {
 		p.historyStep(p.presets.Redo)
+	}
+	if widgets.MenuItemIcon(ui, i18n.Tr("editor.export.application", "Application"), "…", "file.export", true, false) {
+		p.editApplication()
 	}
 	if widgets.MenuItem(ui, i18n.Tr("editor.export.limit", "Output limit"), strconv.FormatInt(p.limit, 10)+" B", true, false) {
 		p.editLimit()

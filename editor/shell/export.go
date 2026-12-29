@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/editor/core/command"
 	"go.akarpov.ru/aego/editor/core/context"
@@ -32,12 +33,24 @@ func (a *App) showExportAsset(id ids.AssetID) {
 	a.ws.Focus(exportpanel.ID)
 }
 
+func (a *App) exportScenes() map[ids.AssetID]string {
+	scenes := make(map[ids.AssetID]string)
+	if a.ctx.Loader != nil && a.ctx.Loader.Index() != nil {
+		a.ctx.Loader.Index().Each(func(e *asset.Entry) {
+			if e.Kind == asset.ArtScene && !e.Missing {
+				scenes[e.ID] = e.Source
+			}
+		})
+	}
+	return scenes
+}
+
 func (a *App) initExport() error {
 	x := a.opt.Exporter
 	if x == nil {
 		return nil
 	}
-	a.exportP = exportpanel.New(exportpanel.Deps{Project: a.ctx.Project, Ask: a.ctx.Ask, Review: a.reviewWorkingSources, Nav: a.ctx, ShowReferences: a.ctx.FindAssetUses, Exporter: x, Tasks: a.tasks, PickFolder: a.pickFolder})
+	a.exportP = exportpanel.New(exportpanel.Deps{Project: a.ctx.Project, Scenes: a.exportScenes, Ask: a.ctx.Ask, Review: a.reviewWorkingSources, Nav: a.ctx, ShowReferences: a.ctx.FindAssetUses, Exporter: x, Tasks: a.tasks, PickFolder: a.pickFolder})
 	return a.ctx.Commands.Register(command.Desc{
 		ID: CommandExport, Name: "Export…", Category: "File", Order: 820, Icon: "file.export",
 		Run: func() error {

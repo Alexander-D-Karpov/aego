@@ -32,13 +32,13 @@ func (p *Panel) buildTarget() string {
 }
 
 func (p *Panel) current() state.BuildResult {
-	b := project.BuildPreset{Target: p.buildTarget(), Mode: p.profile, TrimPrefabs: p.trimPrefabs, PrefabFolders: p.prefabFolders, StartMuted: p.startMuted, Split: p.split, Stored: p.stored, MaxBytes: p.limit, ID: p.selected.ID, Name: p.selected.Name}
+	b := project.BuildPreset{Application: p.application, Target: p.buildTarget(), Mode: p.profile, TrimPrefabs: p.trimPrefabs, PrefabFolders: p.prefabFolders, StartMuted: p.startMuted, Split: p.split, Stored: p.stored, MaxBytes: p.limit, ID: p.selected.ID, Name: p.selected.Name}
 	return state.BuildResult{Build: b, Folder: p.out}
 }
 
 func (p *Panel) request(out string) services.ExportRequest {
 	b := p.current().Build
-	req := services.ExportRequest{Out: out, Target: b.Target, Profile: b.Mode, MaxBytes: b.MaxBytes, Split: b.Split, Stored: b.Stored, TrimPrefabs: b.TrimPrefabs, PrefabFolders: b.PrefabFolders, StartMuted: b.StartMuted}
+	req := services.ExportRequest{Application: b.Application, Out: out, Target: b.Target, Profile: b.Mode, MaxBytes: b.MaxBytes, Split: b.Split, Stored: b.Stored, TrimPrefabs: b.TrimPrefabs, PrefabFolders: b.PrefabFolders, StartMuted: b.StartMuted}
 	if b == p.selected {
 		req.PresetID = b.ID
 	}
@@ -57,6 +57,7 @@ func (p *Panel) choose(entry state.BuildResult) {
 		return
 	}
 	b := entry.Build
+	p.application = b.Application
 	p.selected = project.BuildPreset{}
 	if b.ID != "" && p.d.Project != nil {
 		if saved, ok := p.d.Project.BuildPreset(b.ID); ok && b == saved {

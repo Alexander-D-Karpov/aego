@@ -32,16 +32,17 @@ func CheckOnlyProfile(mode string) bool {
 
 // BuildPreset holds portable choices. Output folders stay in editor user state.
 type BuildPreset struct {
-	ID            string `json:"id,omitempty"`
-	Name          string `json:"name,omitempty"`
-	Target        string `json:"target"`
-	Mode          string `json:"mode"`
-	MaxBytes      int64  `json:"maxBytes,omitempty"`
-	Split         bool   `json:"split,omitempty"`
-	Stored        bool   `json:"stored,omitempty"`
-	TrimPrefabs   bool   `json:"trimPrefabs,omitempty"`
-	PrefabFolders string `json:"prefabFolders,omitempty"`
-	StartMuted    bool   `json:"startMuted,omitempty"`
+	Application   BuildApplication `json:"application,omitzero"`
+	ID            string           `json:"id,omitempty"`
+	Name          string           `json:"name,omitempty"`
+	Target        string           `json:"target"`
+	Mode          string           `json:"mode"`
+	MaxBytes      int64            `json:"maxBytes,omitempty"`
+	Split         bool             `json:"split,omitempty"`
+	Stored        bool             `json:"stored,omitempty"`
+	TrimPrefabs   bool             `json:"trimPrefabs,omitempty"`
+	PrefabFolders string           `json:"prefabFolders,omitempty"`
+	StartMuted    bool             `json:"startMuted,omitempty"`
 }
 
 func (b BuildPreset) Duplicate(name string) BuildPreset {
@@ -51,6 +52,9 @@ func (b BuildPreset) Duplicate(name string) BuildPreset {
 }
 
 func (b BuildPreset) Check() error {
+	if err := b.Application.Check(); err != nil {
+		return err
+	}
 	os, arch, explicit := strings.Cut(b.Target, "/")
 	switch os {
 	case "web", "host":
@@ -146,7 +150,22 @@ func (b BuildPreset) Node() *aetext.Node {
 	n.SetField("startMuted", aetext.Bool(b.StartMuted))
 	n.SetField("trimPrefabs", aetext.Bool(b.TrimPrefabs))
 	n.SetField("prefabFolders", aetext.String(b.PrefabFolders))
+	for _, f := range b.applicationFields() {
+		if *f.value != "" {
+			n.SetField(f.name, aetext.String(*f.value))
+		}
+	}
 	return n
+}
+
+type applicationField struct {
+	name  string
+	value *string
+}
+
+func (b *BuildPreset) applicationFields() []applicationField {
+	a := &b.Application
+	return []applicationField{{"appId", &a.AppID}, {"gameVersion", &a.GameVersion}, {"icon", &a.Icon}, {"mainScene", &a.MainScene}}
 }
 
 func DecodeBuildPreset(n *aetext.Node) (BuildPreset, error) {
@@ -155,6 +174,10 @@ func DecodeBuildPreset(n *aetext.Node) (BuildPreset, error) {
 		return b, fmt.Errorf("unexpected build attributes or sections")
 	}
 	schema := b.Node()
+	extra := b.applicationFields()
+	for _, field := range extra {
+		schema.SetField(field.name, aetext.String(""))
+	}
 	seen := map[string]bool{}
 	for _, f := range n.Fields {
 		v, ok := schema.Field(f.Name)
@@ -181,6 +204,13 @@ func DecodeBuildPreset(n *aetext.Node) (BuildPreset, error) {
 			b.PrefabFolders = f.Value.Str
 		case "startMuted":
 			b.StartMuted = f.Value.Bool
+		default:
+			for _, field := range extra {
+				if f.Name == field.name {
+					*field.value = f.Value.Str
+					break
+				}
+			}
 		}
 	}
 	if v, _ := n.Field("version"); v.Int != 1 {

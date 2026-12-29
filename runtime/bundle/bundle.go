@@ -34,6 +34,7 @@ type Window struct {
 }
 
 type Game struct {
+	AppID     string
 	Name      string
 	Module    string
 	Version   string
@@ -41,6 +42,14 @@ type Game struct {
 	Window    Window
 	Defaults  *aetext.Node
 	Blocks    []*aetext.Node
+}
+
+// ApplicationID preserves existing player profiles for games created before explicit app IDs.
+func (g *Game) ApplicationID() string {
+	if g.AppID != "" {
+		return g.AppID
+	}
+	return g.Module
 }
 
 func (g *Game) Block(head string) *aetext.Node {
@@ -98,6 +107,7 @@ type Size struct {
 }
 
 type Export struct {
+	AppID       string
 	Payload     string
 	Engine      string
 	Game        string
@@ -213,6 +223,12 @@ func EncodeData(d *Data) ([]byte, error) {
 		text("version", d.Game.Version),
 		aetext.Field{Name: "mainScene", Value: aetext.AssetRef(d.Game.MainScene.String())},
 	)
+	if d.Game.AppID != "" {
+		if !ids.ApplicationID(d.Game.AppID) {
+			return nil, errs.New(errs.AssetBadIndex, "invalid application ID")
+		}
+		g.SetField("appId", aetext.String(d.Game.AppID))
+	}
 	win := &aetext.Node{Head: "window"}
 	win.Fields = append(win.Fields,
 		integer("width", int64(d.Game.Window.Width)),
@@ -268,6 +284,12 @@ func DecodeData(src []byte, file string) (*Data, error) {
 		return nil, errs.New(errs.AssetBadIndex, "the manifest has no game block", log.F("file", file))
 	}
 	d.Game.Name, d.Game.Module, d.Game.Version = getStr(g, "name"), getStr(g, "module"), getStr(g, "version")
+	if id, ok := g.Field("appId"); ok {
+		if id.Kind != aetext.VString || !ids.ApplicationID(id.Str) {
+			return nil, errs.New(errs.AssetBadIndex, "invalid application ID", log.F("file", file))
+		}
+		d.Game.AppID = id.Str
+	}
 	if d.Game.MainScene, err = getID(g, "mainScene", file); err != nil {
 		return nil, err
 	}
@@ -323,6 +345,9 @@ func EncodeExport(x *Export) []byte {
 		text("binary", x.Binary),
 		integer("binarySize", x.BinarySize),
 	)
+	if x.AppID != "" {
+		root.SetField("appId", aetext.String(x.AppID))
+	}
 	if x.Payload != "" {
 		root.Fields = append(root.Fields, text("payload", x.Payload))
 	}
@@ -370,6 +395,12 @@ func DecodeExport(src []byte, file string) (*Export, error) {
 		Binary: getStr(doc, "binary"), BinarySize: getInt(doc, "binarySize"), BinaryGzip: getInt(doc, "binaryGzip"), Modules: getStrs(doc, "modules"),
 		DataSize: getInt(doc, "dataSize"), Artifacts: int(getInt(doc, "artifacts")), Hash: getStr(doc, "hash"),
 		BuildMillis: getInt(doc, "buildMillis"), Time: getStr(doc, "time"),
+	}
+	if id, ok := doc.Field("appId"); ok {
+		if id.Kind != aetext.VString || !ids.ApplicationID(id.Str) {
+			return nil, errs.New(errs.AssetBadIndex, "invalid application ID", log.F("file", file))
+		}
+		x.AppID = id.Str
 	}
 	if x.StartScene, err = getID(doc, "startScene", file); err != nil {
 		return nil, err

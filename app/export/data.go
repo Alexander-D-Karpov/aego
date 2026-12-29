@@ -45,7 +45,7 @@ func setField(blocks []*aetext.Node, head, name string, v aetext.Value) []*aetex
 func (j *job) game() bundle.Game {
 	p := j.p
 	g := bundle.Game{
-		Name: p.Name, Module: p.Module, Version: GameVersion(p), MainScene: p.MainScene,
+		Name: p.Name, Module: p.Module, AppID: j.opt.Application.AppID, Version: GameVersion(p), MainScene: p.MainScene,
 		Window: bundle.Window{Width: p.Window.Width, Height: p.Window.Height, Title: p.Window.Title, AllowRecording: p.Window.AllowRecording},
 	}
 	g.Defaults = j.defaults.Clone()
@@ -262,7 +262,7 @@ func (j *job) manifest() error {
 		return err
 	}
 	x := &bundle.Export{Payload: hex.EncodeToString(digest[:]),
-		Engine: engine.Version, Game: p.Name, GameVersion: GameVersion(p), Module: p.Module,
+		Engine: engine.Version, Game: p.Name, GameVersion: GameVersion(p), Module: p.Module, AppID: j.opt.Application.AppID,
 		Target: j.t.String(), Profile: j.profile, Binary: j.rep.Binary, BinarySize: j.rep.BinarySize, BinaryGzip: j.rep.BinaryGzip,
 		StartScene: p.MainScene, Modules: j.rep.Modules, Libs: libs, Data: j.rep.Data,
 		DataSize: j.rep.DataSize, Artifacts: j.rep.Artifacts, Hash: j.rep.Hash,

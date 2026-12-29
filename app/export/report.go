@@ -25,6 +25,9 @@ type Issue struct {
 const ReportVersion = 1
 
 type Report struct {
+	AppID           string            `json:"appId,omitempty"`
+	GameVersion     string            `json:"gameVersion,omitempty"`
+	StartScene      string            `json:"startScene,omitempty"`
 	CheckedPackages int               `json:"checkedPackages,omitempty"`
 	Preflight       *Preflight        `json:"preflight,omitempty"`
 	Payload         string            `json:"payloadHash,omitempty"`
@@ -104,6 +107,9 @@ func Bytes(n int64) string {
 
 func (r *Report) Lines() [][2]string {
 	out := [][2]string{{i18n.Tr("editor.export.target", "Target"), r.Target}, {i18n.Tr("editor.export.profile", "Profile"), r.Profile}}
+	if r.AppID != "" {
+		out = append(out, [2]string{i18n.Tr("editor.export.application", "Application"), r.AppID + " · " + r.GameVersion})
+	}
 	if p := r.Preflight; p != nil {
 		out = append(out, [2]string{i18n.Tr("editor.export.summary.application", "Application"), i18n.Tr("editor.export.summary.only", "Check only")}, [2]string{i18n.Tr("editor.export.summary.prepared", "Prepared resources"), Bytes(p.PreparedBytes)})
 		if r.Profile == project.BuildMobile {

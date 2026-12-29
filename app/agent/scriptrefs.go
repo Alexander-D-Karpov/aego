@@ -76,6 +76,10 @@ func (s *Session) diskReferences(id ids.AssetID, outgoing bool) ([]refs.Hit, err
 	refs.Sort(files)
 	var hits []refs.Hit
 	for _, file := range files {
+		if file.Project {
+			hits = append(hits, refs.ProjectHit(s.Project, file, id))
+			continue
+		}
 		links := uses[file.Path]
 		if len(links) == 0 {
 			hits = append(hits, refs.FileHit(pl, file, id))

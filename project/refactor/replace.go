@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/asset/pipeline"
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
@@ -62,6 +63,15 @@ func CheckReplace(src refs.Source, from, to ids.AssetID) error {
 	return nil
 }
 
+func CheckStartupReplacement(src refs.Source, to ids.AssetID) error {
+	if !to.IsZero() {
+		if e, ok := src.Entry(to); !ok || e.Kind != asset.ArtScene {
+			return errs.New(errs.EditorCommand, "the startup asset must be a scene")
+		}
+	}
+	return nil
+}
+
 func PlanReplace(p *project.Project, src refs.Source, from, to ids.AssetID, skip func(rel string) bool) (*Replacement, error) {
 	if err := CheckReplace(src, from, to); err != nil {
 		return nil, err
@@ -70,6 +80,9 @@ func PlanReplace(p *project.Project, src refs.Source, from, to ids.AssetID, skip
 	for _, ref := range refs.Referrers(p, src, from) {
 		switch {
 		case ref.Project:
+			if err := CheckStartupReplacement(src, to); err != nil {
+				return nil, err
+			}
 			r.Project = true
 		case skip != nil && skip(ref.Path):
 		default:
@@ -128,7 +141,7 @@ func (r *Replacement) ApplyProject(p *project.Project) error {
 	if !r.Project || p == nil {
 		return nil
 	}
-	return project.ChangeMainScene(p, r.From, r.To)
+	return p.PlanStartupEdit(r.From, r.To).Apply(p, false)
 }
 
 func Reimport(pl *pipeline.Pipeline, rels []string) (*pipeline.Batch, error) {

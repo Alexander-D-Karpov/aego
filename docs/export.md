@@ -43,6 +43,17 @@ Keep both JSON reports outside the output directory. Run `aego export --release 
 - **Server** checks component owners against the headless catalog. Use `--server --check`.
 - **Mobile** reports UI documents, input actions, touch mode and render scale. Use `--mobile --check`. The `preflight.screens` array measures visible focusable controls and their smallest clipped dimension at 360×800 and 800×360. These are static layouts before text measurement, scripts or scrolling.
 
+A saved `buildPreset` can override four project defaults. Open **Export → Preset → … → Application** to edit them. Empty fields inherit the project values.
+
+| Field | Accepted value |
+|---|---|
+| `appId` | A dotted ID such as `org.example.preview`. Each label starts with a lowercase ASCII letter and can contain digits and internal hyphens. The player uses this ID for settings and saves. Omitting it keeps the existing module directory. |
+| `gameVersion` | Three decimal numbers between 0 and 65535, without leading zeros, such as `1.2.3`. |
+| `icon` | Relative PNG path inside the project. Each dimension must be 16–4096 pixels. The file must fit in 32 MiB. |
+| `mainScene` | The scene's 32-character lowercase hexadecimal asset ID. The build report calls this field `startScene`. |
+
+Save the preset before assigning language and quality defaults to it in **Project Settings**. Export applies the selected values to a copy of the project. Keep separate output directories for different application IDs.
+
 Server and Mobile support saved presets and checks only. Their byte limit applies to prepared resources before compression, counted once per content digest and artifact kind. The JSON report includes `preflight.canBuild=false`. Neither check writes to the export folder.
 
 If a preset sets `maxBytes`, `--check` packs the data in a temporary directory and compares its size with the limit. Allow extra space for the runtime and support files. Export checks the full installation before publishing it.

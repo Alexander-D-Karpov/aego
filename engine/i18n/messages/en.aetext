@@ -91,6 +91,9 @@ messages version=1 lang=en {
   msg "cli.examples.usage" {
     text="  examples <clone|open|recent|reopen|check|link|inspect>  manage remote example copies"
   }
+  msg "cli.export.check_required" {
+    text="Server and Mobile require --check. These profiles cannot build an application."
+  }
   msg "cli.export.flag.base_url" {
     text="where the archive is downloaded from; update.url/<channel> by default"
   }
@@ -121,6 +124,9 @@ messages version=1 lang=en {
   msg "cli.export.flag.key_file" {
     text="private key that signs release.json"
   }
+  msg "cli.export.flag.mobile" {
+    text="check mobile resources and controls"
+  }
   msg "cli.export.flag.out" {
     text="output directory"
   }
@@ -136,14 +142,11 @@ messages version=1 lang=en {
   msg "cli.export.flag.release_json" {
     text="pack the export and write the signed release.json its copies update from"
   }
-  msg "cli.export.flag.split" {
-    text="write separate release packages for levels"
-  }
   msg "cli.export.flag.server" {
     text="check headless dependencies"
   }
-  msg "cli.export.flag.mobile" {
-    text="check mobile resources and controls"
+  msg "cli.export.flag.split" {
+    text="write separate release packages for levels"
   }
   msg "cli.export.flag.start_muted" {
     text="start the web player with audio off"
@@ -153,9 +156,6 @@ messages version=1 lang=en {
   }
   msg "cli.export.flag.trim_prefabs" {
     text="omit unreferenced prefabs outside declared folders"
-  }
-  msg "cli.export.check_required" {
-    text="Server and Mobile require --check. These profiles cannot build an application."
   }
   msg "cli.export.profiles" {
     text="choose one export profile"
@@ -3623,6 +3623,18 @@ messages version=1 lang=en {
   msg "editor.export.all_assets" {
     text="Show all assets"
   }
+  msg "editor.export.app_help" {
+    text="Leave fields empty to inherit project values. A different application ID uses separate player settings and saves."
+  }
+  msg "editor.export.app_icon" {
+    text="PNG icon path in project"
+  }
+  msg "editor.export.app_id" {
+    text="Application ID (org.example.game)"
+  }
+  msg "editor.export.application" {
+    text="Application"
+  }
   msg "editor.export.apply" {
     text="Apply"
   }
@@ -3663,6 +3675,9 @@ messages version=1 lang=en {
   msg "editor.export.check_export_prof" {
     text="Check export ({prof})"
   }
+  msg "editor.export.check_only" {
+    text="Check complete. This profile does not build an application."
+  }
   msg "editor.export.choose_the_output_folder" {
     text="Choose the output folder"
   }
@@ -3691,8 +3706,17 @@ messages version=1 lang=en {
   msg "editor.export.failed" {
     text="Export failed: {err}"
   }
+  msg "editor.export.first_scene" {
+    text="Startup scene"
+  }
   msg "editor.export.from_report" {
     text="Build report ({target}) · {bundle} · {n} B stored"
+  }
+  msg "editor.export.game_version" {
+    text="Game version (1.2.3)"
+  }
+  msg "editor.export.inherit_scene" {
+    text="Use project startup scene"
   }
   msg "editor.export.invalid_limit" {
     text="Enter a whole number of bytes from 0 to 4398046511104."
@@ -3727,17 +3751,14 @@ messages version=1 lang=en {
   msg "editor.export.profile.debug" {
     text="Debug"
   }
-  msg "editor.export.profile.development" {
-    text="Development"
-  }
   msg "editor.export.profile.debug.note" {
     text="Script steps and local diagnostics."
   }
+  msg "editor.export.profile.development" {
+    text="Development"
+  }
   msg "editor.export.profile.development.note" {
     text="Logs and runtime checks on, faster to build."
-  }
-  msg "editor.export.check_only" {
-    text="Check complete. This profile does not build an application."
   }
   msg "editor.export.profile.mobile" {
     text="Mobile"
@@ -3745,17 +3766,17 @@ messages version=1 lang=en {
   msg "editor.export.profile.mobile.note" {
     text="Check resources and touch input only."
   }
-  msg "editor.export.profile.server" {
-    text="Server"
-  }
-  msg "editor.export.profile.server.note" {
-    text="Check headless dependencies only."
-  }
   msg "editor.export.profile.release" {
     text="Release"
   }
   msg "editor.export.profile.release.note" {
     text="Optimized and stripped, for players."
+  }
+  msg "editor.export.profile.server" {
+    text="Server"
+  }
+  msg "editor.export.profile.server.note" {
+    text="Check headless dependencies only."
   }
   msg "editor.export.ready" {
     text="Ready to export"
@@ -3829,11 +3850,11 @@ messages version=1 lang=en {
   msg "editor.export.summary.only" {
     text="Check only"
   }
-  msg "editor.export.summary.prepared" {
-    text="Prepared resources"
-  }
   msg "editor.export.summary.packages_checked" {
     text="Runtime packages checked"
+  }
+  msg "editor.export.summary.prepared" {
+    text="Prepared resources"
   }
   msg "editor.export.summary.preset" {
     text="Preset"
@@ -3873,6 +3894,9 @@ messages version=1 lang=en {
   }
   msg "editor.export.undo" {
     text="Undo preset change"
+  }
+  msg "editor.export.unknown_scene" {
+    text="Select an imported scene."
   }
   msg "editor.export.unsaved" {
     text="Unsaved project files"
@@ -5392,6 +5416,9 @@ messages version=1 lang=en {
   msg "editor.references.clear_references_button" {
     text="Clear References"
   }
+  msg "editor.references.cycle" {
+    text="Cycle · back to {path}"
+  }
   msg "editor.references.delete_deleting_asset_s" {
     text="Delete {deleting} asset(s)"
   }
@@ -5439,9 +5466,6 @@ messages version=1 lang=en {
   }
   msg "editor.references.path_deleted" {
     text="{path} (deleted)"
-  }
-  msg "editor.references.cycle" {
-    text="Cycle · back to {path}"
   }
   msg "editor.references.possible" {
     text="Possible match in folder"

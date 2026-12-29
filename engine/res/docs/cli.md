@@ -183,6 +183,14 @@ Builds a distributable game that runs without Go and without the project sources
 
 A game updates itself when `project.aego` has `update { url="https://…" publicKey="…" }`; upload the archive, `release.json` and `release.json.sig` to `<url>/<channel>/`. See [aego/update](ref:aego/update).
 
+### Give a test build its own settings
+
+In **File → Export**, open **…** beside **Preset** and choose **Application**. Set the application ID to `org.example.preview` to keep playtest settings and saves separate from the main game. Keep that ID for subsequent playtests. An empty ID uses the project's module name.
+
+Enter a version such as `1.2.3`, a project-relative PNG path such as `assets/icon.png` and a startup scene. Each blank field inherits its project value. The scene picker stores the asset ID, so a rename keeps the link. Save the preset as **Preview**. Select it in **Project Settings** to set the default language and quality. Players can still change their preferences.
+
+Run `aego export --preset Preview --json` in the project folder. Check `appId`, `gameVersion` and `startScene` in the report before distributing the build. Use a separate output folder for each application ID.
+
 ### Check headless dependencies or mobile resources
 
 In **File → Export**, select **Server** or **Mobile** and click **Check**. Use the preset menu to save a limit in bytes or duplicate the profile. The target supplies platform defaults. Both profiles run checks only and leave the export folder untouched.

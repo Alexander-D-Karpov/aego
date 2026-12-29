@@ -2,6 +2,7 @@ package export
 
 import (
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"image"
 	"io"
@@ -24,6 +25,7 @@ import (
 const Owner = "export"
 
 type Options struct {
+	Application   project.BuildApplication
 	Context       context.Context
 	Project       *project.Project
 	Engine        string
@@ -179,6 +181,7 @@ type job struct {
 	l            layout
 	native       bool
 	snap         *Snapshot
+	iconHash     [sha256.Size]byte
 	icon         image.Image
 	rep          *Report
 	start        time.Time
@@ -214,9 +217,18 @@ func Export(opt Options) (*Report, error) {
 	}
 	if opt.PresetID != "" {
 		b, ok := p.BuildPreset(opt.PresetID)
-		if !ok || b.ID != opt.PresetID || b.Mode != profile || b.Target != opt.Target || b.MaxBytes != opt.MaxBytes || b.TrimPrefabs != opt.TrimPrefabs || b.PrefabFolders != opt.PrefabFolders || b.StartMuted != opt.StartMuted || b.Stored != opt.Stored || b.Split != opt.Split {
+		if !ok || b.ID != opt.PresetID || b.Application != opt.Application || b.Mode != profile || b.Target != opt.Target || b.MaxBytes != opt.MaxBytes || b.TrimPrefabs != opt.TrimPrefabs || b.PrefabFolders != opt.PrefabFolders || b.StartMuted != opt.StartMuted || b.Stored != opt.Stored || b.Split != opt.Split {
 			return nil, errs.New(errs.EngineConfig, "build preset changed. Reload it before exporting")
 		}
+	}
+	if opt.Application != (project.BuildApplication{}) {
+		application, err := opt.Application.ApplyTo(p)
+		if err != nil {
+			r := &Report{Version: ReportVersion, Engine: engine.Version, Target: t.String(), Profile: profile, Error: err.Error()}
+			r.setDiagnostics([]problems.Diagnostic{diag(CodeMeta, problems.Error, err.Error(), project.FileName)})
+			return r, err
+		}
+		p = application
 	}
 	if opt.StartMuted && !t.Web() {
 		return nil, errs.New(errs.EngineConfig, "--start-muted requires a web export")
@@ -230,7 +242,7 @@ func Export(opt Options) (*Report, error) {
 	}
 	j := &job{opt: opt, p: p, t: t, profile: profile, out: out, l: layoutFor(t, out, p),
 		native: bootstrap.NeedsNative(p), snap: opt.Snapshot, start: time.Now()}
-	j.rep = &Report{Version: ReportVersion, Engine: engine.Version, Target: t.String(), Profile: profile, PresetID: opt.PresetID, Stored: opt.Stored, Split: opt.Split, MaxBytes: opt.MaxBytes, StartMuted: opt.StartMuted, TrimPrefabs: opt.TrimPrefabs, PrefabFolders: opt.PrefabFolders, Out: out, Modules: j.modules()}
+	j.rep = &Report{AppID: opt.Application.AppID, GameVersion: GameVersion(p), StartScene: p.MainScene.String(), Version: ReportVersion, Engine: engine.Version, Target: t.String(), Profile: profile, PresetID: opt.PresetID, Stored: opt.Stored, Split: opt.Split, MaxBytes: opt.MaxBytes, StartMuted: opt.StartMuted, TrimPrefabs: opt.TrimPrefabs, PrefabFolders: opt.PrefabFolders, Out: out, Modules: j.modules()}
 	err = j.run()
 	j.rep.Millis = time.Since(j.start).Milliseconds()
 	if err != nil {
@@ -252,9 +264,9 @@ func (j *job) run() error {
 		defer done()
 		j.snap = snap
 	}
-	j.rep.ProjectInputs = j.snap.identity(j.p, j.t.String(), j.profile, j.opt)
-	j.rep.Inputs = j.rep.ProjectInputs
 	ds := append(checkInputs(j.p, j.snap, j.profile, j.native, j), j.snap.verifyProject(j.p)...)
+	j.rep.ProjectInputs = j.snap.inputDigest(j.p, j.t.String(), j.profile, j.opt, j.iconHash)
+	j.rep.Inputs = j.rep.ProjectInputs
 	if project.CheckOnlyProfile(j.profile) {
 		ds = append(ds, j.checkResources()...)
 		if err := j.ctx().Err(); err != nil {

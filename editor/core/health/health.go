@@ -115,10 +115,13 @@ func Run(env Env) []Item {
 			queue = append(queue, id)
 		}
 	}
-	if env.Project != nil {
-		push(env.Project.MainScene)
-	}
 	referenced := map[ids.AssetID]bool{}
+	if env.Project != nil {
+		for _, id := range env.Project.StartupScenes {
+			push(id)
+			referenced[id] = true
+		}
+	}
 	for _, a := range assets {
 		if e, ok := pl.Entry(a.ID); ok {
 			for _, d := range e.Deps {
@@ -144,7 +147,7 @@ func Run(env Env) []Item {
 		if !reached[a.ID] {
 			unused = append(unused, a.Path)
 		}
-		if a.Kind == asset.ArtScene && !referenced[a.ID] && (env.Project == nil || a.ID != env.Project.MainScene) {
+		if a.Kind == asset.ArtScene && !referenced[a.ID] {
 			idle = append(idle, a.Path)
 		}
 	}

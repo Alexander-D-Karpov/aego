@@ -6,8 +6,10 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"io"
 	"math"
 	"os"
+	"path/filepath"
 
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/log"
@@ -27,9 +29,37 @@ func Load(path string) (image.Image, error) {
 	return Decode(data, path)
 }
 
+// ReadProjectPNG confines both fingerprinting and decoding to the project root.
+func ReadProjectPNG(root, name string) ([]byte, error) {
+	dir, err := os.OpenRoot(root)
+	if err != nil {
+		return nil, err
+	}
+	defer dir.Close()
+	f, err := dir.Open(filepath.FromSlash(name))
+	if err != nil {
+		return nil, errs.Wrap(err, errs.VFSNotFound, "the icon file cannot be read").With(log.F("path", name))
+	}
+	defer f.Close()
+	const limit = 32 << 20
+	info, err := f.Stat()
+	if err != nil || !info.Mode().IsRegular() || info.Size() > limit {
+		return nil, errs.New(errs.AssetImportFailed, "choose a PNG file up to 32 MiB")
+	}
+	buf, err := io.ReadAll(io.LimitReader(f, limit+1))
+	if err != nil || int64(len(buf)) != info.Size() {
+		return nil, errs.New(errs.AssetImportFailed, "could not read a stable copy of the icon")
+	}
+	return buf, nil
+}
+
 func Decode(data []byte, name string) (image.Image, error) {
 	if !IsPNG(data) {
 		return nil, errs.New(errs.AssetImportFailed, "the icon "+name+" is not a PNG file")
+	}
+	cfg, err := png.DecodeConfig(bytes.NewReader(data))
+	if err != nil || cfg.Width > 4096 || cfg.Height > 4096 {
+		return nil, errs.New(errs.AssetImportFailed, "choose a PNG icon up to 4096 pixels on each side")
 	}
 	img, err := png.Decode(bytes.NewReader(data))
 	if err != nil {

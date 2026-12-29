@@ -193,7 +193,7 @@ func (p *Player) build(mods []module.Module) error {
 	}
 	g := &data.Game
 	if !p.cfg.NoProfile {
-		p.profileDir, p.profileErr = platform.ProfileDir(g.Module, p.cfg.Profile)
+		p.profileDir, p.profileErr = platform.ProfileDir(g.ApplicationID(), p.cfg.Profile)
 		if p.profileErr == nil && hostFiles {
 			p.crashDir = filepath.Join(p.profileDir, "crash")
 		}
@@ -211,7 +211,7 @@ func (p *Player) build(mods []module.Module) error {
 		FixedFrameTime:    p.cfg.FrameTime,
 		Hidden:            p.cfg.Hidden,
 		Debug:             p.cfg.Debug,
-		AppID:             g.Module,
+		AppID:             g.ApplicationID(),
 		Trace:             p.cfg.Trace != "" || p.cfg.Tracing,
 		Seed:              p.cfg.Seed,
 		ResRoot:           p.cfg.Data,
@@ -284,7 +284,7 @@ func (p *Player) build(mods []module.Module) error {
 	for _, w := range p.Modules.Warnings {
 		p.log.Warn(w)
 	}
-	p.log.Info("game started", log.F("game", g.Name), log.F("version", g.Version), log.F("profile", data.Profile), log.F("data", p.cfg.Data))
+	p.log.Info("game started", log.F("game", g.Name), log.F("version", g.Version), log.F("app", g.ApplicationID()), log.F("profile", data.Profile), log.F("data", p.cfg.Data))
 	return p.start()
 }
 

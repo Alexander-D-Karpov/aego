@@ -48,7 +48,7 @@ func exportRelease(p *project.Project, rep *export.Report, channel, base, keyFil
 		}
 		key = string(b)
 	}
-	version := p.GameVersion
+	version := rep.GameVersion
 	if version == "" {
 		version = "0.0.0"
 	}

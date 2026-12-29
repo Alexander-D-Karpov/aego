@@ -38,6 +38,9 @@ func (j *job) packLinux() error {
 		}
 	}
 	entry := fmt.Sprintf(desktopEntry, j.p.Name, j.l.exe)
+	if id := j.opt.Application.AppID; id != "" {
+		entry += "X-Aego-Application-ID=" + id + "\n"
+	}
 	if err := os.WriteFile(filepath.Join(j.out, j.l.exe+".desktop"), []byte(entry), 0o755); err != nil {
 		return errs.Wrap(err, errs.VFSIO, "cannot write the .desktop file")
 	}
@@ -48,6 +51,9 @@ func (j *job) packDarwin() error {
 	info := macos.Info{
 		Name: j.p.Name, Executable: j.l.exe, ID: macos.BundleID(j.p.Module),
 		Version: GameVersion(j.p), MinOS: "11.0", Category: "public.app-category.games",
+	}
+	if id := j.opt.Application.AppID; id != "" {
+		info.ID = id
 	}
 	if err := macos.Fill(j.l.app, info, j.icon); err != nil {
 		return err

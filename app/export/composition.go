@@ -107,7 +107,7 @@ func (j *job) verifyOutput() error {
 	if err != nil {
 		return err
 	}
-	if x.Binary != j.rel(j.l.binary()) || x.Hash != j.rep.Hash || x.Profile != j.profile || x.Target != j.t.String() || x.StartScene != j.p.MainScene || x.DataSize != j.rep.DataSize {
+	if x.AppID != j.opt.Application.AppID || x.GameVersion != GameVersion(j.p) || x.Binary != j.rel(j.l.binary()) || x.Hash != j.rep.Hash || x.Profile != j.profile || x.Target != j.t.String() || x.StartScene != j.p.MainScene || x.DataSize != j.rep.DataSize {
 		return errors.New("export identity differs from plan")
 	}
 	info, err := os.Lstat(j.l.binary())
@@ -122,7 +122,7 @@ func (j *job) verifyOutput() error {
 		return err
 	}
 	defer fs.Unmount(bundle.Scheme)
-	if d.Game.MainScene != x.StartScene || d.Target != x.Target || d.Profile != x.Profile || d.Game.Module != x.Module {
+	if d.Game.AppID != x.AppID || d.Game.Version != x.GameVersion || d.Game.MainScene != x.StartScene || d.Target != x.Target || d.Profile != x.Profile || d.Game.Module != x.Module {
 		return errors.New("data manifest differs from export")
 	}
 	if _, ok := d.Index.Lookup(d.Game.MainScene); !ok {

@@ -225,6 +225,30 @@ messages version=1 lang=ru {
   msg "editor.dialogue.wait_sequence" {
     text="Дождаться катсцены"
   }
+  msg "editor.export.app_help" {
+    text="Пустые поля наследуют значения проекта. Другой ID приложения создаёт отдельную папку настроек и сохранений игрока."
+  }
+  msg "editor.export.app_icon" {
+    text="Путь к значку PNG в проекте"
+  }
+  msg "editor.export.app_id" {
+    text="ID приложения (org.example.game)"
+  }
+  msg "editor.export.application" {
+    text="Приложение"
+  }
+  msg "editor.export.first_scene" {
+    text="Стартовая сцена"
+  }
+  msg "editor.export.game_version" {
+    text="Версия игры (1.2.3)"
+  }
+  msg "editor.export.inherit_scene" {
+    text="Использовать стартовую сцену проекта"
+  }
+  msg "editor.export.unknown_scene" {
+    text="Выберите импортированную сцену."
+  }
   msg "editor.export.all_assets" {
     text="Все ресурсы"
   }

@@ -4,9 +4,11 @@ import (
 	"context"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/engine/problems"
+	"go.akarpov.ru/aego/project"
 )
 
 type ExportRequest struct {
+	Application               project.BuildApplication
 	TrimPrefabs               bool
 	PrefabFolders             string
 	CheckOnly                 bool

@@ -103,6 +103,7 @@ func cmdExport(args []string) int {
 	if err != nil {
 		return fail(err)
 	}
+	var application project.BuildApplication
 	var presetID string
 	var stored bool
 	var maxBytes int64
@@ -128,6 +129,7 @@ func cmdExport(args []string) int {
 		if checkRequired() {
 			return 2
 		}
+		application = b.Application
 		presetID, stored, maxBytes = b.ID, b.Stored, b.MaxBytes
 		if *releaseJSON && !*release {
 			return fail(fmt.Errorf("--release-json requires a release preset"))
@@ -159,6 +161,7 @@ func cmdExport(args []string) int {
 		logw = os.Stderr
 	}
 	rep, err := export.Export(export.Options{
+		Application: application,
 		TrimPrefabs: *trim, PrefabFolders: *folders, PresetID: presetID, Split: *split, Stored: stored, MaxBytes: maxBytes, StartMuted: *muted, Compare: before, Project: p, Engine: root, Target: *target, Profile: profile, Out: *out, CC: *cc, CheckOnly: *check, Log: logw,
 	})
 	if rep == nil {

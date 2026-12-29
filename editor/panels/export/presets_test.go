@@ -220,3 +220,51 @@ func TestExporterProfiles(t *testing.T) {
 		t.Fatal("extended export modes missing")
 	}
 }
+
+func TestApplicationPresetHistory(t *testing.T) {
+	proj, err := project.Create(t.TempDir(), "Game", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var prompt context.Question
+	id := ids.NewAssetID()
+	scene := "scenes/old.aescene"
+	p := New(Deps{Project: proj, Ask: func(q context.Question) { prompt = q }, Scenes: func() map[ids.AssetID]string { return map[ids.AssetID]string{id: scene} }})
+	p.editApplication()
+	if len(prompt.Choices) != 4 || len(prompt.Choices[3]) != 2 || prompt.Choices[3][1] != scene {
+		t.Fatal(prompt)
+	}
+	prompt.Submit([]string{"1.2.3", "org.example.preview", "assets/icon.png", scene})
+	want := project.BuildApplication{AppID: "org.example.preview", Icon: "assets/icon.png", GameVersion: "1.2.3", MainScene: id.String()}
+	if p.request("out").Application != want {
+		t.Fatal(p.msg, p.request("out"))
+	}
+	p.saveAs(false)
+	prompt.Submit([]string{"Preview"})
+	first := p.selected
+	scene = "scenes/new.aescene"
+	p.editApplication()
+	if prompt.Values[3] != scene {
+		t.Fatal("scene rename lost", prompt.Values)
+	}
+	prompt.Submit([]string{"bad", "org.example.preview", "", scene})
+	if p.request("out").Application != want || p.request("out").PresetID != first.ID || p.msg == "" {
+		t.Fatal("invalid draft applied")
+	}
+	p.editApplication()
+	prompt.Submit([]string{"", "", "", prompt.Choices[3][0]})
+	if r := p.request("out"); r.Application != (project.BuildApplication{}) || r.PresetID != "" {
+		t.Fatal(r)
+	}
+	p.saveAs(true)
+	prompt.Submit([]string{"Defaults"})
+	p.historyStep(p.presets.Undo)
+	if len(proj.Builds) != 1 || proj.Builds[0].Application != want {
+		t.Fatal(proj.Builds)
+	}
+	p.historyStep(p.presets.Redo)
+	doc, err := project.Load(proj.Root)
+	if err != nil || len(doc.Builds) != 2 || doc.Builds[0] != first || doc.Builds[1].Application != (project.BuildApplication{}) {
+		t.Fatal(doc, err)
+	}
+}

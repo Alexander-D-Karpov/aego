@@ -37,6 +37,7 @@ type Job struct {
 	Backup              string
 	Project             bool
 	plan                *refactor.Replacement
+	startups            project.StartupEdit
 	owner               *Service
 	root                string
 	abs                 func(string) string
@@ -70,7 +71,11 @@ func (s *Service) Begin(from, to ids.AssetID) (*Job, error) {
 			return nil, errors.New(i18n.Tr("editor.references.script_edit", "Review the lookup in {path} in Code before replacing references.", i18n.Str("path", r.Path)))
 		}
 		if r.Project {
+			if err := refactor.CheckStartupReplacement(pl, to); err != nil {
+				return nil, err
+			}
 			j.Project = true
+			j.startups = s.ctx.Project.PlanStartupEdit(from, to)
 			continue
 		}
 		d := s.ctx.Docs.Find(r.Path)
@@ -200,9 +205,6 @@ func (j *Job) publish(back bool) error {
 	if back {
 		from, to = to, from
 	}
-	if j.Project && ctx.Project.MainScene != from {
-		return project.ErrChanged
-	}
 	if !back && !to.IsZero() {
 		if err := refactor.CheckReplace(ctx.Pipeline, from, to); err != nil {
 			return err
@@ -217,7 +219,7 @@ func (j *Job) publish(back bool) error {
 		}
 	}
 	if j.Project {
-		if err := project.ChangeMainScene(ctx.Project, from, to); err != nil {
+		if err := j.startups.Apply(ctx.Project, back); err != nil {
 			if len(j.sources) != 0 {
 				_, rollback := ctx.Pipeline.ApplySources(j.sources, !back)
 				return errors.Join(err, rollback)

@@ -1,6 +1,7 @@
 package bundle
 
 import (
+	"bytes"
 	"testing"
 
 	"go.akarpov.ru/aego/asset"
@@ -26,7 +27,7 @@ func TestDataRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if out.Game.MainScene != id || out.Game.Window.Width != 640 || !out.Game.Window.AllowRecording || out.Game.Version != "1.2.3" || !out.Release() {
+	if out.Game.ApplicationID() != "g" || bytes.Contains(raw, []byte("appId")) || out.Game.MainScene != id || out.Game.Window.Width != 640 || !out.Game.Window.AllowRecording || out.Game.Version != "1.2.3" || !out.Release() {
 		t.Fatalf("game block did not survive: %+v", out.Game)
 	}
 	if out.Game.Block("physics") == nil || out.Game.Block("window") != nil {
@@ -39,14 +40,18 @@ func TestDataRoundTrip(t *testing.T) {
 }
 
 func TestExportRoundTrip(t *testing.T) {
-	in := &Export{Engine: "e", Game: "G", Target: "darwin/arm64", Profile: Development, Binary: "G.app/Contents/MacOS/g", BinaryGzip: 7,
+	in := &Export{AppID: "org.example.game", Engine: "e", Game: "G", Target: "darwin/arm64", Profile: Development, Binary: "G.app/Contents/MacOS/g", BinaryGzip: 7,
 		Modules: []string{"engine", "script"}, Libs: []Lib{{Name: "SDL3", Link: "static", License: "licenses/SDL3.txt"}},
 		Data: []Size{{Kind: "texture", Count: 2, Bytes: 10}}, Artifacts: 2, Hash: "ff"}
 	out, err := DecodeExport(EncodeExport(in), ExportFile)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if out.Binary != in.Binary || out.BinaryGzip != 7 || len(out.Libs) != 1 || out.Libs[0].License != in.Libs[0].License || out.Data[0] != in.Data[0] || len(out.Modules) != 2 {
+	broken := bytes.Replace(EncodeExport(in), []byte(in.AppID), []byte("../wrong"), 1)
+	if _, err := DecodeExport(broken, ExportFile); err == nil {
+		t.Fatal("invalid application ID accepted")
+	}
+	if out.AppID != in.AppID || out.Binary != in.Binary || out.BinaryGzip != 7 || len(out.Libs) != 1 || out.Libs[0].License != in.Libs[0].License || out.Data[0] != in.Data[0] || len(out.Modules) != 2 {
 		t.Fatalf("export manifest did not survive: %+v", out)
 	}
 }

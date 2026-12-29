@@ -30,6 +30,9 @@ func (d *Data) PackageGeneration() string {
 	for _, s := range []string{"aego-packages-3", d.Game.Module, d.Game.Version, d.Game.MainScene.String(), d.Engine, d.Target, d.Profile} {
 		h.Write([]byte(strconv.Quote(s)))
 	}
+	if d.Game.AppID != "" {
+		h.Write([]byte("/app/" + strconv.Quote(d.Game.AppID)))
+	}
 	for _, p := range d.Packages {
 		h.Write([]byte(strconv.Quote(p.ID) + p.Archive + strconv.FormatInt(p.Size, 10) + "/" + strconv.FormatInt(p.Table, 10)))
 		for _, path := range p.Paths {

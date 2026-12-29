@@ -107,7 +107,7 @@ func (j *job) inspectDestination() (*destination, error) {
 		}
 		if len(entries) > 0 {
 			manifest, err := readExport(out)
-			if err != nil || manifest.Module != p.Module || manifest.Game != p.Name || manifest.Target != j.t.String() || manifest.Profile != j.profile || manifest.Binary != j.rel(j.l.binary()) {
+			if err != nil || manifest.AppID != j.opt.Application.AppID || manifest.Module != p.Module || manifest.Game != p.Name || manifest.Target != j.t.String() || manifest.Profile != j.profile || manifest.Binary != j.rel(j.l.binary()) {
 				return nil, errs.New(errs.ProjectExists, "this folder does not belong to the selected game and build profile. Choose another output directory")
 			}
 			if manifest.Payload == "" {
