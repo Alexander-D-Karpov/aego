@@ -317,6 +317,8 @@ For web hosting, serve each release at a distinct URL. Serve WASM as `applicatio
 
 If the archive ETag changes or the server returns 416, the player stops using the old ranges and fetches the catalog again. Reload the page after restoring the matching release. If a server sends the entire archive instead of a range, the browser can cache up to 64 MiB across all archives. In a secure context the loader checks the manifest and full responses against the SHA-256 digests in `files.json`. The player also checks the package table and each entry it reads.
 
+To shorten local web builds, set `AEGO_WEB_BROTLI=off` before exporting. The exporter still writes gzip copies of compressible files. Unset the variable to generate Brotli copies too when `brotli` is on your PATH.
+
 ### Save a Web game for offline play
 
 Export with `aego export --target web --release --split-levels`. Serve the complete folder over HTTPS or on localhost. Open `offline.html` and choose **Save offline**. Once verification finishes, choose **Play offline** and bookmark the resulting `offline/` address. The regular game at the site root continues to stream packages.

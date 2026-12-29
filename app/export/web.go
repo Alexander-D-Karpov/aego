@@ -204,7 +204,10 @@ func (j *job) webBuild(scripts ...[]byte) (string, error) {
 }
 
 func (j *job) packWeb() error {
-	brotli, _ := exec.LookPath("brotli")
+	var brotli string
+	if os.Getenv("AEGO_WEB_BROTLI") != "off" {
+		brotli, _ = exec.LookPath("brotli")
+	}
 	size, err := j.precompress(j.l.binary(), brotli)
 	if err != nil {
 		return err

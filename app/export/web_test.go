@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"maps"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -73,8 +74,26 @@ func TestPackWeb(t *testing.T) {
 	if err := os.WriteFile(j.l.binary(), wasm, 0o644); err != nil {
 		t.Fatal(err)
 	}
+	t.Run("gzip only", func(t *testing.T) {
+		t.Setenv("AEGO_WEB_BROTLI", "off")
+		if err := j.packWeb(); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := os.Stat(j.l.binary() + ".br"); !os.IsNotExist(err) {
+			t.Fatal("unexpected Brotli file", err)
+		}
+		if st, err := os.Stat(j.l.binary() + ".gz"); err != nil || st.Size() != j.rep.BinaryGzip {
+			t.Fatal("invalid gzip size", err)
+		}
+	})
+	t.Setenv("AEGO_WEB_BROTLI", "")
 	if err := j.packWeb(); err != nil {
 		t.Fatal(err)
+	}
+	if _, err := exec.LookPath("brotli"); err == nil {
+		if st, err := os.Stat(j.l.binary() + ".br"); err != nil || st.Size() == 0 {
+			t.Fatal("missing Brotli file", err)
+		}
 	}
 	page, _ := os.ReadFile(filepath.Join(out, webIndex))
 	for _, text := range []string{`id="vpad"`, "globalThis.aegoVirtualPad"} {
