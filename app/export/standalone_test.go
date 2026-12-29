@@ -21,6 +21,7 @@ import (
 
 	"go.akarpov.ru/aego/app/projects"
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/platform"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/runtime/bundle"
 	"go.akarpov.ru/aego/runtime/player"
@@ -125,6 +126,11 @@ func standaloneBuild(t *testing.T, opts Options) *Report {
 
 func runStandalone(t *testing.T, r *Report, src string) {
 	t.Helper()
+	runWithSettings(t, r, src, "playtest", "")
+}
+
+func runWithSettings(t *testing.T, r *Report, src, settings, module string) {
+	t.Helper()
 	moved := src + ".offline"
 	if err := os.Rename(src, moved); err != nil {
 		t.Fatal(err)
@@ -136,7 +142,22 @@ func runStandalone(t *testing.T, r *Report, src string) {
 	}()
 	home := t.TempDir()
 	logfile := filepath.Join(home, "play.log")
-	args := []string{"--headless", "--frames", "120", "--profile", "playtest", "--log", logfile}
+	var profileFile string
+	if module != "" {
+		// Only the selected profile should be read and its damaged settings backed up.
+		base := home
+		if runtime.GOOS == "darwin" {
+			base = filepath.Join(home, "Library", "Application Support")
+		}
+		profileFile = filepath.Join(base, "aego", filepath.FromSlash(module), "profiles", settings, platform.ProfileFile)
+		if err := os.MkdirAll(filepath.Dir(profileFile), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(profileFile, []byte("broken-"+settings), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	args := []string{"--headless", "--frames", "120", "--profile", settings, "--log", logfile}
 	if r.Profile == bundle.Debug {
 		args = append(args, "--script-step")
 	}
@@ -155,8 +176,14 @@ func runStandalone(t *testing.T, r *Report, src string) {
 		t.Fatalf("player: %v\n%s", err, output)
 	}
 	log, err := os.ReadFile(logfile)
-	if err != nil || !bytes.Contains(log, []byte("profile="+r.Profile)) {
+	if err != nil || !bytes.Contains(log, []byte("profile="+r.Profile+" ")) {
 		t.Fatalf("player: %v\n%s", err, log)
+	}
+	if profileFile != "" {
+		backup, err := os.ReadFile(profileFile + ".bad")
+		if err != nil || string(backup) != "broken-"+settings {
+			t.Fatal("player did not load the named settings profile", settings, err)
+		}
 	}
 	if r.Profile == bundle.Release {
 		for _, probe := range []struct {

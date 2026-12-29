@@ -178,12 +178,31 @@ class TestCapture(unittest.TestCase):
         import re
         items = [(variant, test, msg) for _, variant, mode, _, test, msg in export_cases() if mode == "export"]
         groups = list(test_batches("export-app-export", items))
-        self.assertEqual(len(groups), len({test for _, test, _ in items}))
+        legacy = [test for _, test, _ in items if test.startswith("TestLegacyExportCLI/")]
+        standalone = {test for _, test, _ in items if test not in legacy}
+        self.assertEqual(len(groups), len(standalone) + bool(legacy))
         self.assertEqual(sorted(items), sorted(item for _, _, batch in groups for item in batch))
         for _, pattern, batch in groups:
             for item in items:
                 matched = all(re.fullmatch(p, value) for p, value in zip(pattern.split("/"), item[1].split("/"), strict=True))
                 self.assertEqual(matched, item in batch)
+
+    def test_legacy_resume_skips_completed_combinations(self):
+        from developer_capture import test_batches
+        import re
+        cases = [(game, mode) for game in ("template", "ui-coop", "topdown")
+                 for mode in ("development", "release")]
+        pending = [("id", f"TestLegacyExportCLI/{game}/{mode}", "msg")
+                   for game, mode in cases if (game, mode) not in
+                   {("template", "release"), ("ui-coop", "development")}]
+        groups = list(test_batches("export-app-export", pending))
+        self.assertEqual(len(groups), 3)
+        self.assertCountEqual([item for _, _, batch in groups for item in batch], pending)
+        for _, pattern, batch in groups:
+            for game, mode in cases:
+                name = f"TestLegacyExportCLI/{game}/{mode}"
+                matched = all(re.fullmatch(p, s) for p, s in zip(pattern.split("/"), name.split("/"), strict=True))
+                self.assertEqual(matched, ("id", name, "msg") in batch)
 
     def test_unique_variants(self):
         from developer_capture import fixtures, local_target
@@ -196,7 +215,7 @@ class TestCapture(unittest.TestCase):
             or r["case"] in ("S16-E01", "S16-E02", "S16-E04", "S16-E05", "S16-E06", "S16-E07", "S16-E08", "S16-E09", "S16-E10", "S16-F01", "S16-F02", "S16-F03", "S16-F04", "S16-F05", "S16-F09", "S16-G01", "S16-G02", "S16-G03", "S16-G04", "S16-G05", "S16-G06", "S16-G07", "S16-G08", "S16-G09", "S16-G10", "S16-H01", "S16-H02", "S16-H03", "S16-H04", "S16-H05", "S16-H06", "S16-H07", "S16-H08", "S16-H09", "S16-H10", "S16-L04")
             or (r["case"] == "S16-I01" and r["variant"].split("/")[1] in a.DESKTOP
                 and (r["variant"].endswith(("/server", "/mobile")) or r["variant"].split("/")[1] == target))
-            or (r["case"] in ("S16-I04", "S16-I06", "S16-I07", "S16-I08", "S16-I09", "S16-I10") and r["variant"].split("/")[1] == target)
+            or (r["case"] in ("S16-I02", "S16-I04", "S16-I06", "S16-I07", "S16-I08", "S16-I09", "S16-I10") and r["variant"].split("/")[1] == target)
             or r["case"] == "S16-F06"
             or (r["case"] == "S16-F07" and r["variant"] in ("native/hidden", "native/headless"))
             or (r["case"] == "S16-F08" and r["variant"] in ("native/hidden/range", "native/hidden/after", "native/hidden/failure"))

@@ -48,6 +48,8 @@ python3 -B tools/ci/developer_acceptance.py check .cache/developer-run/results.j
 
 For a focused run, pass `--only S16-I01,S16-I06` to capture profile and Release checks available on this host. An unknown case or a missing local runner stops the command. The full plan still lists every untested platform and scenario.
 
+For the old command line, use `--only S16-I02`. The checkout must include the commit tagged `v0.15.1` and the prepared SDL3 library for the host. The test builds both CLIs once. It creates six projects with the previous version, exports them with the current version and runs each game with two different player profiles. A damaged settings file in the temporary home identifies which profile the game read.
+
 After an interruption, add `--resume "reason for retry"` to the capture command with the same directory and flags. Each completed group has a checkpoint. The runner verifies its evidence, the plan, source fingerprint and environment before skipping passed variants. Retries keep the earlier attempts. Use a fresh directory after editing sources.
 
 The first command checks the selected fixtures. The second validates every planned variant and returns a nonzero status while any are outstanding. The Go WASM tests run under Node. Browser checks have separate results.

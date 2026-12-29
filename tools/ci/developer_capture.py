@@ -100,6 +100,9 @@ def export_cases():
             for action in ("inventory", "imports", "endpoints"):
                 yield ("S16-I06", variant + "/" + action, "export", "app/export", test, f"release {game}/{action} checked")
         if mode != "debug":
+            for profile in ("development", "release"):
+                yield ("S16-I02", variant + "/" + profile, "export", "app/export",
+                       "TestLegacyExportCLI/" + path, f"legacy {path}/{profile} checked")
             for change in ("original", "rename", "replace"):
                 yield ("S16-I08", variant + "/" + change, "export", "app/export", test, f"report {path}/{change} checked")
             for case, label, actions in (
@@ -453,8 +456,22 @@ def write(path, data):
 def test_batches(name, items):
     if name == "export-app-export":
         groups = {}
+        legacy = {}
         for item in items:
-            groups.setdefault(item[1], []).append(item)
+            test = item[1]
+            if test.startswith("TestLegacyExportCLI/"):
+                _, game, mode = test.split("/")
+                legacy.setdefault(game, {}).setdefault(mode, []).append(item)
+            else:
+                groups.setdefault(test, []).append(item)
+        # One CLI build per distinct set of remaining modes, including on resume.
+        modes = {}
+        for game, runs in legacy.items():
+            modes.setdefault(tuple(sorted(runs)), []).append(game)
+        for needed, games in modes.items():
+            batch = [item for g in games for m in needed for item in legacy[g][m]]
+            pattern = "^TestLegacyExportCLI$/^(" + "|".join(map(re.escape, games)) + ")$/^(" + "|".join(needed) + ")$"
+            yield name + "-legacy-" + "-".join(needed), pattern, batch
         for test, batch in groups.items():
             pattern = "/".join("^" + re.escape(part) + "$" for part in test.split("/"))
             yield name + "-" + test.replace("/", "-"), pattern, batch
