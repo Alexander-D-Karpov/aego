@@ -102,7 +102,28 @@ async function stage(repair) {
     }
 }
 
-self.addEventListener("install", e => e.waitUntil(stage(false)));
+function failureCode(err) {
+    const cause = err?.cause || err;
+    if (cause?.name === "QuotaExceededError") return "quota";
+    if (cause?.name === "SecurityError" || cause?.name === "NotAllowedError") return "denied";
+    if (interrupted(err)) return "transfer";
+    return cause?.name === "Error" ? "invalid" : "storage";
+}
+
+async function install() {
+    try {
+        await stage(false);
+    } catch (err) {
+        const error = failureCode(err);
+        const clients = await self.clients.matchAll({includeUncontrolled:true, type:"window"});
+        for (const client of clients) {
+            if (installer(client)) client.postMessage({error, revision});
+        }
+        throw err;
+    }
+}
+
+self.addEventListener("install", e => e.waitUntil(install()));
 
 function interrupted(err) {
     return ["TypeError","AbortError"].includes((err.cause || err).name);
@@ -127,7 +148,7 @@ self.addEventListener("message", e => {
     const port = e.ports[0];
     if (!port || !installer(e.source) || e.data?.repair !== revision) return;
     repairing ??= stage(true).finally(() => { repairing = null; });
-    e.waitUntil(repairing.then(() => port.postMessage(true), () => port.postMessage(false)));
+    e.waitUntil(repairing.then(() => port.postMessage(true), err => port.postMessage({error:failureCode(err)})));
 });
 
 // Activation ends old sessions, but the replacement still needs to render its first frame.

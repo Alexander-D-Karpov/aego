@@ -17,7 +17,7 @@ const installedKey = "aego-game:"+scope+"#"+revision;
 const entry = (str, name) => ({url:"data/"+digest(name)+".aepak", size:str.length, sha256:digest(str),
     blocks:Array.from(str,(value,offset)=>({offset,bytes:1,sha256:digest(value)}))});
 
-function fixture({badInventory=false,badSource=false,corrupt=false,full=false,invalid}={}) {
+function fixture({badInventory=false,badSource=false,corrupt=false,full=false,invalid,writeError}={}) {
     const old = entry("abcde","old"), data = "abxyde", next = entry(data,"new");
     if (invalid==="size") next.size = Number.MAX_SAFE_INTEGER;
     if (invalid==="path") next.url = "../bad";
@@ -33,7 +33,10 @@ function fixture({badInventory=false,badSource=false,corrupt=false,full=false,in
         },
         open:async key=>{
             assert.equal(key,installedKey);
-            return {put:async (url,response)=>staged.set(String(url),await response.text()),
+            return {put:async (url,response)=>{
+                    if (writeError) throw writeError;
+                    staged.set(String(url),await response.text());
+                },
                 match:async url=>staged.has(String(url))?new Response(staged.get(String(url))):undefined};
         },
         delete:async key=>{
@@ -51,16 +54,33 @@ function fixture({badInventory=false,badSource=false,corrupt=false,full=false,in
     };
     const active = new URLSearchParams(gameIdentity);
     if (invalid==="project" || invalid==="code") active.set(invalid,"e".repeat(64));
+    const messages = [];
     const self = {
         registration:{scope,active:{scriptURL:scope+"offline.js?v="+original+"&"+active}},
         location:{href:scope+"offline.js?v="+revision+identity+"&catalog="+(invalid==="catalog"?original:digest(JSON.stringify([next])))},
-        clients:{matchAll:async()=>[]},addEventListener(){}
+        clients:{matchAll:async()=>[
+            {url:new URL("../offline.html",scope).href,postMessage:msg=>messages.push(msg)},
+            {url:scope,postMessage:()=>assert.fail("installer message reached game window")}
+        ]},addEventListener(){}
     };
-    const run = vm.runInNewContext(source+"\n() => stage(false)",{
+    const run = vm.runInNewContext(source+"\ninstall",{
         revision,gameIdentity,files:[next],self,caches,fetch,crypto:webcrypto,URL,AbortController,
         Blob,Response,setTimeout,clearTimeout
     });
-    return {run,requests,staged,previous,old:scope+old.url,next:scope+next.url,data};
+    return {run,messages,requests,staged,previous,old:scope+old.url,next:scope+next.url,data};
+}
+
+for (const [name,code] of [
+    ["QuotaExceededError","quota"], ["SecurityError","denied"], ["AbortError","transfer"], ["UnknownError","storage"]
+]) {
+    test("offline write failure preserves the installed game and reports "+code, async()=>{
+        const writeError = new DOMException("private file or URL", name);
+        const f = fixture({writeError});
+        await assert.rejects(f.run(),err=>err===writeError);
+        assert.equal(f.previous.get(f.old),"abcde");
+        assert.ok(!f.staged.has(scope+".inventory"));
+        assert.deepEqual(f.messages.map(m=>({...m})),[{error:code,revision}]);
+    });
 }
 
 for (const full of [true,false]) {
@@ -112,37 +132,56 @@ for (const valid of [true,false]) {
 const installerSource = readFileSync(new URL("../../app/export/web/offline.html",import.meta.url),"utf8")
     .split("<script>")[1].split("</script>")[0];
 
+function installerPage(language) {
+    const origin = new URL(scope).origin;
+    const fields = Object.fromEntries(["size","install","status","play","previous","online","progress"]
+        .map(id=>[id,{hidden:id==="play" || id==="previous"}]));
+    const active = {scriptURL:scope+"offline.js?v="+original+"&"+new URLSearchParams(gameIdentity)};
+    let onMessage,change;
+    const worker = {
+        state:"installing",
+        addEventListener(name,listener) {assert.equal(name,"statechange");change=listener;},
+        removeEventListener(name,listener) {assert.equal(listener,change);}
+    };
+    const api = {
+        addEventListener(name,listener) {assert.equal(name,"message");onMessage=listener;},
+        getRegistration:async()=>({scope,active}),
+        register:async url=>{
+            worker.scriptURL=url.href;
+            return {installing:worker,active};
+        }
+    };
+    vm.runInNewContext(installerSource,{
+        document:{
+            documentElement:{dataset:{...gameIdentity,revision,bytes:"1024",catalog:"test"}},
+            querySelector:id=>fields[id],getElementById:id=>fields[id]
+        },
+        location:{origin,href:new URL("../offline.html",scope).href},
+        URL,window:{addEventListener(){}},navigator:{language,serviceWorker:api},
+        caches:{keys:async()=>[]},isSecureContext:true
+    });
+    return {fields,worker,send:(data,source=worker)=>onMessage({origin,source,data:{revision,...data}}),change:()=>change()};
+}
+
 for (const language of ["ru","en"]) {
-    test("late progress preserves the instruction to close the old game in "+language, async()=>{
-        const origin = new URL(scope).origin;
-        const fields = Object.fromEntries(["size","install","status","play","previous","online","progress"]
-            .map(id=>[id,{hidden:id==="play" || id==="previous"}]));
-        const active = {scriptURL:scope+"offline.js?v="+original+"&"+new URLSearchParams(gameIdentity)};
-        let onMessage,change;
-        const worker = {
-            state:"installing",
-            addEventListener(name,listener) {assert.equal(name,"statechange");change=listener;},
-            removeEventListener(name,listener) {assert.equal(listener,change);}
-        };
-        const api = {
-            addEventListener(name,listener) {assert.equal(name,"message");onMessage=listener;},
-            getRegistration:async()=>({scope,active}),
-            register:async url=>{
-                worker.scriptURL=url.href;
-                return {installing:worker,active};
-            }
-        };
-        vm.runInNewContext(installerSource,{
-            document:{
-                documentElement:{dataset:{...gameIdentity,revision,bytes:"1024",catalog:"test"}},
-                querySelector:id=>fields[id],getElementById:id=>fields[id]
-            },
-            location:{origin,href:new URL("../offline.html",scope).href},
-            URL,window:{addEventListener(){}},navigator:{language,serviceWorker:api},
-            caches:{keys:async()=>[]},isSecureContext:true
-        });
+    test("offline installation distinguishes quota from a stale worker failure in "+language, async()=>{
+        const {fields,worker,send,change} = installerPage(language);
         await fields.install.onclick();
-        const progress = received=>onMessage({origin,source:worker,data:{revision,received}});
+        send({error:"quota"});
+        send({error:"denied"},{});
+        assert.ok(fields.install.disabled);
+        worker.state="redundant";
+        change();
+        assert.equal(fields.install.disabled,false);
+        assert.ok(fields.play.hidden);
+        assert.match(fields.status.textContent,language==="ru"?/Освободите место/:/Free some browser storage/);
+        send({received:1024});
+        assert.match(fields.status.textContent,language==="ru"?/Освободите место/:/Free some browser storage/);
+    });
+    test("late progress preserves the instruction to close the old game in "+language, async()=>{
+        const {fields,worker,send,change} = installerPage(language);
+        await fields.install.onclick();
+        const progress = received=>send({received});
         progress(512);
         assert.equal(fields.progress.value,512);
         worker.state="installed";

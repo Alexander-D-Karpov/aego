@@ -43,9 +43,9 @@ $("play").textContent = text("Play offline", "Играть без сети");
 $("previous").textContent = text("Play previous version", "Запустить предыдущую версию");
 $("online").textContent = text("Play online", "Играть по сети");
 button.textContent = text("Save offline","Сохранить игру");
-let receiving = false;
+let receiver;
 function ready() {
-    receiving = false;
+    receiver = null;
     $("play").hidden = false;
     button.hidden = true;
     bar.value = Number(bytes);
@@ -61,12 +61,22 @@ async function showPrevious() {
     const prefix = "aego-game:"+reg.scope+"#";
     $("previous").hidden = active.get("project") !== project || !prev || !keys.includes(prefix+prev);
 }
-function failed() {
-    receiving = false;
+function failed(reason) {
+    receiver = null;
     button.disabled = false;
     button.textContent = text("Retry", "Повторить");
-    statusLine.textContent = text("Could not save this version. Check storage and connection.",
-                                  "Не удалось сохранить версию. Проверьте свободное место и сеть.");
+    let code = reason;
+    if (reason?.name === "QuotaExceededError") code = "quota";
+    if (reason?.name === "SecurityError" || reason?.name === "NotAllowedError") code = "denied";
+    const hints = new Map([
+        ["quota", text("Free some browser storage and retry.", "Освободите место в хранилище браузера и повторите попытку.")],
+        ["denied", text("Allow site storage or play online.", "Разрешите сайту хранить данные или играйте по сети.")],
+        ["transfer", text("The download stopped. Check your connection and retry.", "Загрузка прервалась. Проверьте сеть и повторите попытку.")],
+        ["invalid", text("Game file verification failed. Check for a newer release.", "Файлы игры не прошли проверку. Проверьте наличие обновлений.")],
+        ["storage", text("Browser storage failed. Retry or play online.", "Ошибка хранилища браузера. Повторите попытку или играйте по сети.")]
+    ]);
+    const hint = hints.get(code) || text("Check storage and connection.", "Проверьте свободное место и сеть.");
+    statusLine.textContent = text("Could not save this version. ", "Не удалось сохранить версию. ") + hint;
 }
 async function availableStorage() {
     // Estimates can be unavailable in private browsing. The cache write is authoritative.
@@ -119,10 +129,11 @@ async function install() {
             return;
         }
     }
-    receiving = true;
     const reg = await api.register(workerURL, {scope:"./offline/",updateViaCache:"none"});
     const worker = reg.installing || reg.waiting || reg.active;
     if (!worker || worker.scriptURL !== workerURL.href) return failed();
+    const attempt = {worker};
+    receiver = attempt;
     if (worker.state === "activated") {
         // Registration may survive quota eviction. Check the files before offering Play.
         const channel = new MessageChannel();
@@ -135,7 +146,7 @@ async function install() {
             clearTimeout(timeout);
             reply.close();
             if (e.data === true) ready();
-            else failed();
+            else failed(e.data?.error);
         };
         worker.postMessage({repair:revision}, [channel.port2]);
         return;
@@ -144,9 +155,9 @@ async function install() {
         if (worker.state === "activated" || worker.state === "redundant")
             worker.removeEventListener("statechange", update);
         if (worker.state === "activated") ready();
-        if (worker.state === "redundant") failed();
+        if (worker.state === "redundant") failed(attempt.error);
         if (worker.state === "installed" && reg.active) {
-            receiving = false;
+            receiver = null;
             bar.value = Number(bytes);
             statusLine.textContent = text("Close the previous game's tabs to finish updating.", "Закройте вкладки предыдущей версии для обновления.");
         }
@@ -165,7 +176,12 @@ if (!revision) {
     window.addEventListener("pageshow",()=>showPrevious().catch(()=>{}));
     button.disabled = false;
     api.addEventListener("message", event => {
-        if (!receiving || event.data?.revision !== revision || event.origin !== location.origin) return;
+        if (!receiver || event.source !== receiver.worker || event.data?.revision !== revision || event.origin !== location.origin) return;
+        if (event.data.error) {
+            receiver.error = event.data.error;
+            return;
+        }
+        if (!Number.isSafeInteger(event.data.received)) return;
         bar.value = event.data.received;
         statusLine.textContent = size(bar.value) + " / " + size(bytes);
     });
