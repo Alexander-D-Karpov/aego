@@ -307,6 +307,8 @@ Check the server with a request for `Range: bytes=0-15` on an archive. Expect st
 
 Set the manifest's strong `ETag` to its quoted lowercase SHA-256 digest to enable revalidation. A 304 can reuse a local manifest only when its digest and the requested revision match the catalog. Otherwise the client requests the document again without a condition. Allow `If-None-Match`, `If-Range` and `Range` when configuring cross-origin requests.
 
+With `--split-levels`, video pages used by the opening scene go in the shared package. The player can open the core package without fetching the whole film, even if the server always sends complete files. Video exclusive to a later chapter stays in its level package. The initial download plan allows up to 2,048 ranges and 32 MiB across all packages. WASM and subsequent reads are separate.
+
 For web hosting, serve each release at a distinct URL. Serve WASM as `application/wasm` and archives as `application/octet-stream` with byte ranges and no transparent recompression. For cross-origin delivery allow the game origin and expose `Content-Range` and `ETag`. Cache immutable URLs only while their contents stay fixed.
 
 ### Save a Web game for offline play

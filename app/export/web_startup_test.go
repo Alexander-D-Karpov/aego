@@ -6,6 +6,7 @@ import (
 
 	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/runtime/bundle"
 	"go.akarpov.ru/aego/vfs/pakfs"
 )
 
@@ -42,4 +43,36 @@ func TestRangedStartupFollowsMainSceneAssetsOnly(t *testing.T) {
 func startupRanges(idx *asset.Index, start ids.AssetID, pak *pakfs.Archive) [][2]uint64 {
 	budget := newStartupBudget()
 	return budget.ranges(idx, start, pak)
+}
+
+func TestSplitVideoPayload(t *testing.T) {
+	start := ids.AssetID{Lo: 1}
+	film := ids.AssetID{Lo: 2}
+	other := ids.AssetID{Lo: 3}
+	idx := asset.NewIndex()
+	idx.Put(asset.Entry{ID: start, Kind: asset.ArtScene, Deps: []ids.AssetID{film}})
+	idx.Put(asset.Entry{ID: film, Kind: asset.ArtVideo, Artifacts: []asset.Artifact{
+		{Kind: asset.ArtVideo, Path: "data://artifacts/meta"},
+		{Kind: asset.ArtVideoPage, Path: "data://artifacts/start"},
+	}})
+	idx.Put(asset.Entry{ID: other, Kind: asset.ArtScene, Deps: []ids.AssetID{{Lo: 4}}})
+	idx.Put(asset.Entry{ID: ids.AssetID{Lo: 4}, Kind: asset.ArtVideo, Artifacts: []asset.Artifact{
+		{Kind: asset.ArtVideoPage, Path: "data://artifacts/chapter"},
+	}})
+	data := &bundle.Data{Index: idx}
+	data.Game.MainScene = start
+	files := []pakfs.InputFile{
+		{Kind: asset.ArtVideo, Path: "artifacts/meta"},
+		{Kind: asset.ArtVideoPage, Path: "artifacts/start"},
+		{Kind: asset.ArtVideoPage, Path: "artifacts/chapter"},
+	}
+	if got := groupsFor(data, files, false); len(got) != 1 || len(got["core"]) != len(files) {
+		t.Fatal(got)
+	}
+	split := groupsFor(data, files, true)
+	for i, key := range []string{"core", "shared", "level:" + other.String()} {
+		if len(split[key]) != 1 || split[key][0].Path != files[i].Path {
+			t.Fatal(key, split)
+		}
+	}
 }

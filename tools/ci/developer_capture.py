@@ -84,6 +84,10 @@ def guide_cases():
 
 
 def export_cases():
+    for action in ("one-video", "many-scenes"):
+        for target, layout, cache, transfer in product(*acceptance.dimensions("J03", action)):
+            path = f"{target}/{layout}/{cache}/{transfer}/{action}"
+            yield ("S16-J03", path, "browser", "app/export", "TestWebEpisode", f"archives {path} checked")
     for game, target, mode in product(acceptance.GAMES, acceptance.DESKTOP, ("server", "mobile")):
         path = f"{game}/{target}/{mode}"
         yield ("S16-I01", f"{path}/{mode}", "nonative", "app/export",
@@ -604,7 +608,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
         if mode == "wasm":
             env.update(GOOS="js", GOARCH="wasm")
         tags = (["aego_nonative"] if mode == "nonative" else []) + (["aego_runtime"] if release else [])
-        if mode == "export":
+        if mode in ("export", "browser"):
             tags.append("aego_export_smoke")
         graphical = mode == "native" and package in ("tests/modulecheck", "app/edit", "tests/integration")
         if graphical:
@@ -616,6 +620,12 @@ def capture(output, rows, *, selected=None, retry_reason=""):
             env.update(SDL_VIDEODRIVER="offscreen", LIBGL_ALWAYS_SOFTWARE="1",
                        GALLIUM_DRIVER="llvmpipe", LP_NUM_THREADS="2")
             environment = f"{host} SDL offscreen, software GL requested, dummy audio, temporary fixtures"
+        if mode == "browser":
+            env.pop("AEGO_EPISODE_CASE", None)
+            env.update(LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="2")
+            environment = f"{host}, Playwright, muted, " + subprocess.check_output(["node", "--version"], text=True).strip()
+            if sys.platform.startswith("linux"):
+                runner = ["sh", os.path.relpath(ROOT / "tools/websmoke/private-xvfb.sh", ROOT / package)]
         if mode == "wasm":
             root = subprocess.check_output(["go", "env", "GOROOT"], text=True).strip()
             runner = [str(Path(root) / "lib" / "wasm" / "go_js_wasm_exec")]
@@ -630,6 +640,8 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 log = unused_path(output, group, ".log")
                 cmd = [*runner, str(exe), "-test.v", "-test.count=1", "-test.run=" + pattern]
                 command = (shlex.join(build) + " && (cd " + package + " && " + shlex.join(cmd) + ")").replace(str(exe), '"$BIN"')
+                if mode == "browser":
+                    command = "unset AEGO_EPISODE_CASE && export LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 && " + command
                 if mode == "wasm":
                     command = "GOOS=js GOARCH=wasm " + command
                     env = {"PATH": os.environ["PATH"], "GOMAXPROCS": "1", "TMPDIR": tempfile.gettempdir()}
@@ -639,7 +651,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 command = 'export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy && BIN="$(mktemp -d)/test" && ' + command
                 started = datetime.now(timezone.utc).isoformat()
                 begin = time.monotonic_ns()
-                code = run_tests(cmd, ROOT / package, env, log)
+                code = run_tests(cmd, ROOT / package, env, log, timeout=900 if mode == "browser" else 300)
                 elapsed = (time.monotonic_ns() - begin) // 1_000_000
                 text = log.read_text(encoding="utf8")
                 proof_log = record(log, "test-log")
@@ -657,6 +669,8 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                     path = unused_path(output, row["case"] + "-" + row["variant"].replace("/", "-"), ".json")
                     proof = {k: row[k] for k in ("case", "variant", "sourceTree", "sourceCommit", "testRevision",
                                                 "planVersion", "fixture")}
+                    if mode == "browser":
+                        _, proof["browser"], proof["backend"], *_ = row["variant"].split("/")
                     write(path, {**proof, **attempt, "checks": {test: success}, "group": group})
                     attempt["evidence"] = [proof_log, record(path, "observation")]
                     row.update(status=status, attempts=[*row["attempts"], attempt], reason=reason)

@@ -2,6 +2,17 @@
 
 Run these scripts from `tools/websmoke` after `npm ci`. Set `CHROMIUM` to an installed Chromium executable. The existing `make web-smoke` builds the site and runs the playground, runtime demo, Try, audio, theme and runtime benchmark gates. Tests do not publish the site.
 
+## Streaming and video
+
+Run `AEGO_CI_PREPARED=1 make web-episode-check` from the repository root.
+It builds one player for six Last Signal exports. The single-scene game starts the
+archive film. The two-scene game has no video. The complete game keeps the yard
+and Night watch chapters on demand. Each runs with a single package and a split
+catalog, over full responses and byte ranges, on cold and warm loads. The test
+compares overlapping reads against each original file and checks the aggregate
+startup limits. Set `AEGO_EPISODE_CASE=firefox/webgl2` or another browser and
+backend pair listed below for a local rerun.
+
 ## Offline Web exports
 
 Use an unpacked Web export built with `--release --split-levels --start-muted`.

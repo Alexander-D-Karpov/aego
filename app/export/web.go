@@ -201,6 +201,18 @@ func (j *job) webBuild(scripts ...[]byte) (string, error) {
 
 func (j *job) packWeb() error {
 	brotli, _ := exec.LookPath("brotli")
+	size, err := j.precompress(j.l.binary(), brotli)
+	if err != nil {
+		return err
+	}
+	j.rep.BinaryGzip = size
+	if err := j.writeWebFiles(); err != nil {
+		return err
+	}
+	return j.compressWeb(brotli)
+}
+
+func (j *job) writeWebFiles() error {
 	src, err := wasmExecPath(j.goroot)
 	if err != nil {
 		return err
@@ -243,9 +255,6 @@ func (j *job) packWeb() error {
 			return err
 		}
 	}
-	if j.rep.BinaryGzip, err = j.precompress(j.l.binary(), brotli); err != nil {
-		return err
-	}
 	list, err := json.Marshal(webList{Generation: j.generation, Wasm: j.rep.BinarySize, WasmGzip: j.rep.BinaryGzip, Manifest: webFile{Path: bundle.ManifestFile, Size: j.manifestSize}, Files: j.files})
 	if err != nil {
 		return err
@@ -275,7 +284,7 @@ func (j *job) packWeb() error {
 			return err
 		}
 	}
-	return j.compressWeb(brotli)
+	return nil
 }
 
 func (j *job) compressWeb(brotli string) error {

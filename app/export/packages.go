@@ -43,6 +43,10 @@ func groupsFor(d *bundle.Data, inputs []pakfs.InputFile, split bool) map[string]
 	groups := map[string][]pakfs.InputFile{}
 	for _, item := range inputs {
 		group := locations[item.Path]
+		// A full-response server would otherwise download the whole movie to open the entry scene.
+		if item.Kind == asset.ArtVideoPage && (group == "" || group == "core") {
+			group = "shared"
+		}
 		if group == "" {
 			group = "core"
 		}
