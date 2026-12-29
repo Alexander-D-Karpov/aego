@@ -414,12 +414,6 @@ messages version=1 lang=ru {
   msg "editor.references.outgoing" {
     text="Зависимости"
   }
-  msg "editor.assets.delete_context" {
-    text="Остановите игру и снова проверьте удаление в исходном проекте."
-  }
-  msg "editor.assets.close_scene" {
-    text="Закройте {path} перед удалением или восстановлением."
-  }
   msg "editor.assets.delete_changed" {
     text="Ссылки изменились. Проверьте удаление ещё раз."
   }

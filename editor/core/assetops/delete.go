@@ -37,7 +37,7 @@ func (d *Deletion) Paths() []string  { return slices.Clone(d.paths) }
 func (d *Deletion) check(ctx *context.Editor) error {
 	docs := ctx.Docs
 	if ctx.Pipeline != d.owner || docs != nil && docs.InPlay() {
-		return errors.New(i18n.Tr("editor.assets.delete_context", "Stop Play and preview the deletion again in the original project."))
+		return errors.New(i18n.Tr("editor.assetops.delete_context", "Stop Play and preview the deletion again in the original project."))
 	}
 	if docs == nil {
 		return nil
@@ -47,7 +47,7 @@ func (d *Deletion) check(ctx *context.Editor) error {
 			return err
 		}
 		if docs.Find(name) != nil {
-			return errors.New(i18n.Tr("editor.assets.close_scene", "Close {path} before deleting or restoring it.", i18n.Str("path", name)))
+			return errors.New(i18n.Tr("editor.assetops.close_scene", "Close {path} before deleting or restoring it.", i18n.Str("path", name)))
 		}
 	}
 	return nil

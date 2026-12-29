@@ -138,7 +138,7 @@ func (b *builder) writeTryExamples() error {
 			return fmt.Errorf("%s reserves EXAMPLE-NOTICE.txt", identity)
 		}
 		files["EXAMPLE-NOTICE.txt"] = []byte(notice)
-		compat := remoteexample.Compatibility{Min: "0.13.0", MaxExclusive: "0.16.0"}
+		compat := remoteexample.Compatibility{Min: "0.13.0", MaxExclusive: "0.17.0"}
 		for file := range files {
 			switch strings.ToLower(filepath.Ext(file)) {
 			case ".aeui", ".aeloc", ".aefamily":
@@ -158,6 +158,11 @@ func (b *builder) writeTryExamples() error {
 		m, _, archive, err := remoteexample.BuildEditablePackage(m, files, manifestURL, remoteexample.Limits{})
 		if err != nil {
 			return fmt.Errorf("%s: %w", identity, err)
+		}
+		if b.opt.Version != "" {
+			if err := m.CheckEngine(b.opt.Version, m.Modules); err != nil {
+				return fmt.Errorf("%s: this editor cannot open its own example: %w", identity, err)
+			}
 		}
 		archiveRel := rel + "project-" + m.Archive.SHA256 + ".zip"
 		m.Archive.URL = u.ResolveReference(&url.URL{Path: archiveRel}).String()

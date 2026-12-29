@@ -178,9 +178,11 @@ Open `tests/scenarios/single-reward.scenario.json` in Code. Choose **… → Ins
 
 To check a scene transition, put an assertion on a frame with `phase` set to `after`. Set `withinFrames` to the number of extra frames to wait. For example, frame 15 with a wait of 27 allows a match through frame 42. If the condition still fails, Problems shows `scenario.wait_timeout`. If you see `scenario.frame_limit` while waiting for a tick, check the pause steps and `maxFrames`.
 
-To turn a Play session into a test, open the saved scene `scenes/reward.aescene` in **scriptreload**. Start Play, move right, then pause. On a Code tab choose **… → Create Test from Paused Play**. Set the first tick and the tick to check, enter `Player.Reward.Coins` and confirm the expected value `12`. Choose **Save test and input**. Run the new file in Code or with `aego test --scenario NAME`.
+To turn a Play session into a test, open the saved scene `scenes/reward.aescene` in **scriptreload**. Start Play, move right, then pause. On a Code tab choose **… → Create Test from Paused Play**. Set the first tick and the tick to check, enter **Player.Reward.Coins** and confirm the expected value `12`. Choose **Save test and input**. Run the new file in Code or with `aego test --scenario NAME`.
 
-The test starts with the scene's original seed. The input file includes earlier ticks so the game can reproduce your setup. The first selected tick gets a `start` mark. The check runs after the last selected tick. This works for up to 36,000 fixed ticks from one saved scene at normal speed. It keeps gameplay actions and UI buttons without a payload, in their original order on each tick. For text entry, other controls, seat changes or external results, choose an earlier end tick. The editor refuses the whole range if it cannot reproduce a command safely. The test uses current project files, so save your scripts before comparing with the CLI.
+The test starts with the scene's original seed. The input file includes earlier ticks so the game can reproduce your setup. The first selected tick gets a `start` mark. The check runs after the last selected tick.
+
+You can capture up to 36,000 fixed ticks from one saved scene at normal speed. It keeps gameplay actions and UI buttons without a payload, in their original order on each tick. For text entry, other controls, seat changes or external results, choose an earlier end tick. The editor refuses the whole range if it cannot reproduce a command safely. The test uses current project files, so save your scripts before comparing with the CLI.
 
 Click **Record a scenario clip** beside Run. Choose **After a mark**, select `granted` and set 6 frames. **Run and record** captures frames 13–18, including the pause. Click the count above the code to reveal the movie in your file manager. Use **Last frames on failure** to keep only the lead-up to a failed check. Successful runs in this mode leave no clip.
 
@@ -190,7 +192,7 @@ Click the count above the scenario to see the seed and the steps that ran. Type 
 
 For a failed script test, expand the arrow next to its name to inspect the call stack. Select a frame to open its source. Hover over the test name to see its derived seed.
 
-To see what ran at tick 12, choose **Profile Scenario** in the scenario tab’s tools menu. The Profiler opens with the calls ranked by self time. Select a call to open the matching source, then click a line timing to inspect just that line. Editing the test or script clears the old timings. **Show Play recorder** switches back to the separate Play capture.
+To see what ran at tick 12, choose **Profile Scenario** in the scenario tab’s tools menu. The Profiler opens with the calls ranked by self time. Select a call to open the matching source, then click the timing next to a line to see its cost. Editing the test or script clears the old timings. **Show Play recorder** switches back to the separate Play capture.
 
 ### Debug a recorded game
 
@@ -208,11 +210,15 @@ In **Last Signal**, try `tests/scenarios/radio-reward.scenario.json`. Set a brea
 
 In Code, open **…** at the right of a script tab’s header. The menu uses the cursor in that pane, including in split view. Start Play, toggle a breakpoint or open the Profiler here. When execution stops, the menu shows the step commands and their current shortcuts. You can also open Problems, crash reports and Export without closing the script.
 
-Open an `.aes` file and click beside a line number. A filled dot marks a bound breakpoint. A hollow square means the running build has no matching statement. If you set or move a breakpoint in an edited tab, it waits for that version to load. Hover over the marker to see its status. Right-click the gutter to disable a breakpoint or enable **Break on Script Error**. Drag a breakpoint up or down the gutter to move it to the first statement on another line. The condition, log message and interval move with it. The hit count starts over. Press **Shift+F9** at the statement to disable or re-enable a breakpoint without losing these settings. To choose between two statements on one line, put the caret in the statement and press **F9**.
+Open an `.aes` file and click beside a line number. A filled dot marks a bound breakpoint. A hollow square means the running build has no matching statement. When you set or move a breakpoint in an edited tab, it takes effect after that version loads. Hover over the marker to see its status.
+
+Right-click the gutter to disable a breakpoint or enable **Break on Script Error**. Drag a breakpoint up or down the gutter to move it to the first statement on another line. The condition, log message and interval move with it. The hit count starts over. Press **Shift+F9** at the statement to disable or re-enable a breakpoint without losing these settings. To choose between two statements on one line, put the caret in the statement and press **F9**.
 
 For source stepping, start Play in the editor. Exported bytecode keeps line numbers for error reports. It omits the source text, local names and statement map. A **Go** label in the call stack identifies a native call. **Step Into** follows a script callback if the call has one. Otherwise it stops at the next script statement.
 
-Right-click a breakpoint or press **Ctrl+F9** (**⌘+F9** on macOS) at its statement. The keyboard shortcut selects **Condition**. Press **Tab** for **Log {expr}** or **Shift+Tab** for **Every N hits**. Press **Enter** to finish and return to the script. For example, enter `dt > 0`, set the interval to 60 and enter `dt={dt}` to print the value in the Console on every sixtieth visit that passes the condition. The counter includes all visits. Leave the log field empty to stop instead. The list beside the file name lets you search by path, condition or status. After a reload, a moved statement must have a unique match inside its function.
+Right-click a breakpoint or press **Ctrl+F9** (**⌘+F9** on macOS) at its statement. The keyboard shortcut selects **Condition**. Press **Tab** for **Log {expr}** or **Shift+Tab** for **Every N hits**. Press **Enter** to finish and return to the script.
+
+For example, enter `dt > 0`, set the interval to 60 and enter `dt={dt}`. On every sixtieth visit, the debugger tests the condition and prints the value in the Console if the condition holds. Leave the log field empty to stop instead. The list beside the file name lets you search by path, condition or status. After a reload, a moved statement must have a unique match inside its function.
 
 In **scriptreload**, open `scripts/demo/reward.aes`. Choose **… → Choose Script Stop Filter**, type `Granted` and select the signal. Open `tests/scenarios/single-reward.scenario.json` and choose **Debug Scenario**. The script stops before delivering the signal. At this point `self.Coins` is already 12. Continue to finish the test. Choose **Clear stop filter** to remove the filter.
 
@@ -228,7 +234,9 @@ While paused, choose **… → Inspect Play State**. The read-only tab shows the
 
 At a breakpoint, **Inspect Play State** shows the last frame you can replay. The debugger shows the call in progress. Continue and pause at a frame boundary to read the new hash or save. A recording resumes from scene entry and replays the inputs. A portable world snapshot restores an intermediate state directly. For example, the two-process `TestPortablePulse` restores the 2D pose and script state on either side of a signal. Its scene has a fixed hierarchy and components. Physics and other services need their own codecs.
 
-To catch a change that lasts one tick, choose **… → Record Fixed Tick Hashes** before starting Play. Save a recording, rewind past the suspect frame, resume and compare the branch. Code shows the first differing tick, the scene visit, and the hashes for the affected services. Click **Go to frame** to inspect the end of that frame. At 30 FPS a frame can contain two simulation ticks. The comparison stops at the first change in the recorded inputs or timing. The trace takes up to 16 MiB of the history budget. Reopen a recording to verify the ticks from the last scene entry. Services without a state hash remain unverified.
+To catch a change that lasts one tick, choose **… → Record Fixed Tick Hashes** before starting Play. Save a recording, rewind past the suspect frame, resume and compare the branch. Code shows the first differing tick, the scene visit, and the hashes for the affected services. Click **Go to frame** to inspect the end of that frame.
+
+At 30 FPS a frame can contain two simulation ticks. The comparison stops at the first change in the recorded inputs or timing. The trace takes up to 16 MiB of the history budget. Reopen a recording to verify the ticks from the last scene entry. Services without a state hash remain unverified.
 
 The project stores recordings in `.aego/recordings/`. Each file contains controls, progress, external results and scene transitions. Keep it private. The editor rejects typed text, local callbacks and changed project inputs. The recording needs the same imported assets, scripts and modules. It reconstructs the selected scene from its saved source and entry data. The limits are 36,000 frames, 256 scene entries and 32 MiB per recording.
 
@@ -236,7 +244,9 @@ When you step over a `yield`, the editor tracks that coroutine through its wait.
 
 **Pause** (F6) holds game time. **Step Fixed Tick** (F7) advances one tick while paused. When a script hits a breakpoint, the toolbar switches to **Continue** (F5), **Step Over** (F10), **Step Into** (Alt+F11) and **Step Out** (Shift+F11). Continue finishes the interrupted work. If you were stepping a paused game, the game stays paused.
 
-Start Play. The code editor opens at the pending statement. Open the stack above the code or choose **… → Show Call Stack**. Type a function or file name. Use the arrow keys to select a caller and press Enter to inspect its variables. Home and End move to the first and last matches. Continuing closes the inspection for that stop. Select `dt` in a stopped update handler and choose **… → Watch Expression**. You can also try `dt > 0` in the inline **Watch** box. The selection must be on one line of the running source and fit in 256 bytes. In **Window → Watch**, prefix a frame expression with `$`, for example `$dt`. Calls and assignments are disabled. A script stop holds the unfinished tick. Resume before rewinding.
+Start Play. The code editor opens at the pending statement. Open the stack above the code or choose **… → Show Call Stack**. Type a function or file name. Use the arrow keys to select a caller and press Enter to inspect its variables. Home and End move to the first and last matches. Continuing closes the inspection for that stop.
+
+Select `dt` in a stopped update handler and choose **… → Watch Expression**. You can also try `dt > 0` in the inline **Watch** box. The selection must be on one line of the running source and fit in 256 bytes. In **Window → Watch**, prefix a frame expression with `$`, for example `$dt`. Calls and assignments are disabled. A script stop holds the unfinished tick. Resume before rewinding.
 
 | Action | Shortcut |
 |---|---|
@@ -251,7 +261,11 @@ The stack row shows the file, line, column, reason, scene, tick and node path. C
 
 At a breakpoint, Code, Console, Problems and the status bar show the tick and game frame of the suspended instruction. A scenario has its own clock. Stepping through statements in one frame keeps these counters fixed. The replay timeline advances only after the frame completes.
 
-F11 still controls full-screen Play. The Play toolbar advances game frames and fixed ticks. Script steps advance statements. Run to Cursor requires an executable line in the loaded file. The target remains visible in Code across game frames. Click **Cancel step** to remove it and keep playing. Any other stop also clears this target. Your regular breakpoints stay in place. After editing, compare your buffer with the running source before trying again. Saving compiles the script even with file watching off. If you save several revisions while stopped, the current call finishes on the loaded version. The next safe reload applies the latest successful build once. Check **Problems** for errors in later edits. **Stop** discards the unfinished call. Breakpoints stay in your local project preferences.
+F11 still controls full-screen Play. The Play toolbar advances game frames and fixed ticks. Script steps advance statements.
+
+Run to Cursor requires an executable line in the loaded file. The target remains visible in Code across game frames. Click **Cancel step** to remove it and keep playing. Any other stop also clears this target. Your regular breakpoints stay in place. After editing, compare your buffer with the running source before trying again.
+
+Saving compiles the script even with file watching off. If you save several revisions while stopped, the current call finishes on the loaded version. The next safe reload applies the latest successful build once. Check **Problems** for errors in later edits. **Stop** discards the unfinished call. Breakpoints stay in your local project preferences.
 
 You can filter the call stack, switch to a caller and open the stack again in the other tab. The same search and scroll position are waiting there. Locals keep a separate filter for each call. Type to replace the selected search text. Continuing or stepping clears these temporary views.
 
@@ -259,7 +273,11 @@ At a breakpoint, point at a local variable, parameter or script field, or place 
 
 Press **Ctrl+F8** on a variable to follow it in **Watch**. For example, placing the caret on `motionPhase` in the platformer pins `$self.motionPhase`. To watch a calculation instead, select `dt > 0` before pressing the shortcut.
 
-Open **… → Inspect Local Variables** and type a name to filter the list. Press Tab or click the arrow to expand an array, struct or vector. For example, expand `points`, then `[0]`, and select `Y` to inspect `points[0].Y`. You can use the same path in a breakpoint condition or logpoint. Page Up and Page Down move through long lists. Press Enter to put the selected expression in Watch. Click the Watch icon beside a valid result to keep the expression in the Watch panel. It starts with `$` there and follows the selected stack frame. After Continue, the value is unavailable until the next stop. Use `self.Slash != nil` as a breakpoint condition to stop only when the player has a Slash reference. The Watch panel shows its node ID while the target is alive. For live node, component and script references in Play, click the hierarchy icon or press Shift+Enter to select the target node. Right-click a row or press Ctrl+Enter (⌘+Enter on macOS) to copy the displayed value. If the source has changed, click **Running older source** to compare the loaded text and your buffer.
+Open **… → Inspect Local Variables** and type a name to filter the list. Press Tab or click the arrow to expand an array, struct or vector. For example, expand `points`, then `[0]`, and select `Y` to inspect `points[0].Y`. You can use the same path in a breakpoint condition or logpoint. Page Up and Page Down move through long lists.
+
+Press Enter to put the selected expression in Watch. Click the Watch icon beside a valid result to keep the expression in the Watch panel. It starts with `$` there and follows the selected stack frame. After Continue, the value is unavailable until the next stop.
+
+Use `self.Slash != nil` as a breakpoint condition to stop only when the player has a Slash reference. The Watch panel shows its node ID while the target is alive. For live node, component and script references in Play, click the hierarchy icon or press Shift+Enter to select the target node. Right-click a row or press Ctrl+Enter (⌘+Enter on macOS) to copy the displayed value. If the source has changed, click **Running older source** to compare the loaded text and your buffer.
 
 To follow an asset while stopped, filter the locals by `self.Repairs` in **Last Signal**. Press Shift+Enter or click the references icon. The selected stack frame supplies the asset ID, even when the script has replaced its initial value. The list shows uses in your project. Its build details describe the last published output. A missing asset can still have references. After you edit the running source, use the locals list until the declaration matches the loaded code again.
 
@@ -279,7 +297,11 @@ During Play, click Record in the header of an open `.aes` file. Click again to s
 
 In Play, open **Profiler → Scripts**. The editor times consecutive updates of the same script type as a group, in execution order. Pauses at breakpoints are excluded. Choose **Script counters** for totals or **Record script calls** to capture up to 8,192 completed intervals. Choose **Stop recording and inspect** to freeze the list. Select the last frame and the number of frames to include. Filter by function, file, phase or owner such as `#7`.
 
-**Call tree** shows nested calls. **Rank by self time** groups calls at the same source position. Self time excludes nested calls, including callbacks into Aego Script. Times measure elapsed milliseconds during execution. Hover over a row or the timing beside the code to see debugger stops and coroutine waits separately. Both are excluded from execution time. A wait runs from yield to resume and can include time with the game paused. A dash means the recording lacks the start of a wait. Click a row to open the matching script build. The arrow next to a nested call shows its callers, even when a source filter hides the parent. A reload or a jump to an earlier frame starts a separate range in the recording.
+**Call tree** shows nested calls. **Rank by self time** groups calls at the same source position. Self time excludes nested calls, including callbacks into Aego Script. Times measure elapsed milliseconds during execution.
+
+Hover over a row or the timing beside the code to see debugger stops and coroutine waits separately. Both are excluded from execution time. A wait runs from yield to resume and can include time with the game paused. A dash means the recording lacks the start of a wait.
+
+Click a row to open the matching script build. The arrow next to a nested call shows its callers, even when a source filter hides the parent. A reload or a jump to an earlier frame starts a separate range in the recording.
 
 To measure a change, filter by owner, choose the frames and click **Pin range for comparison**. Run the same scenario again, then select the corresponding frames in the new recording. A keeps the original measurements. B follows your selection. Compare the build, frame numbers and call counts before interpreting the change in self time and time in Go. A warning flags incomplete recordings. **Export anonymous script trace** writes only the current selection as Chrome Trace with numbered labels in place of function names.
 

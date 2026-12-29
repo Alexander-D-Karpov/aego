@@ -2363,9 +2363,6 @@ messages version=1 lang=en {
   msg "editor.assets.cancel" {
     text="Cancel"
   }
-  msg "editor.assets.close_scene" {
-    text="Close {path} before deleting or restoring it."
-  }
   msg "editor.assets.compare_with_head" {
     text="Compare with HEAD"
   }
@@ -2419,9 +2416,6 @@ messages version=1 lang=en {
   }
   msg "editor.assets.delete_changed" {
     text="References changed. Preview the deletion again."
-  }
-  msg "editor.assets.delete_context" {
-    text="Stop Play and preview the deletion again in the original project."
   }
   msg "editor.assets.delete_dir_and_the_n" {
     text="Delete {dir} and the {n} file(s) inside it? Scenes that reference them show them as missing."

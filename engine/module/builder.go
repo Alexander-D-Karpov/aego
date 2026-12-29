@@ -19,28 +19,38 @@ type Integer interface {
 }
 
 type ComponentBuilder[T any] struct {
+	componentRegistration
+}
+
+// Descriptor and signal validation are shared across component types.
+type componentRegistration struct {
 	r    *Registry
 	desc *schema.TypeDescriptor
 	err  error
 }
 
 func Component[T any](r *Registry, opts ...schema.Option) *ComponentBuilder[T] {
-	b := &ComponentBuilder[T]{r: r}
+	b := &ComponentBuilder[T]{}
+	b.r = r
 	rt := reflect.TypeFor[T]()
-	if err := scene.RegisterComponent[T](r.types, opts...); err != nil {
-		b.err = r.wrap(err, "component "+rt.String()+" registration failed")
-		return b
-	}
-	td, ok := r.Schema().ByGoType(rt)
-	if !ok {
-		b.err = r.fail("component " + rt.String() + " has no descriptor after registration")
-		return b
-	}
-	td.Owner = r.Owner()
-	td.Builtin = r.builtin()
-	b.desc = td
-	r.comps = append(r.comps, td)
+	b.register(rt, scene.RegisterComponent[T](r.types, opts...))
 	return b
+}
+
+func (b *componentRegistration) register(rt reflect.Type, err error) {
+	if err != nil {
+		b.err = b.r.wrap(err, "component "+rt.String()+" registration failed")
+		return
+	}
+	td, ok := b.r.Schema().ByGoType(rt)
+	if !ok {
+		b.err = b.r.fail("component " + rt.String() + " has no descriptor after registration")
+		return
+	}
+	td.Owner = b.r.Owner()
+	td.Builtin = b.r.builtin()
+	b.desc = td
+	b.r.comps = append(b.r.comps, td)
 }
 
 func Struct[T any](r *Registry, opts ...schema.Option) error {
@@ -65,13 +75,13 @@ func (b *ComponentBuilder[T]) Descriptor() *schema.TypeDescriptor {
 	return b.desc
 }
 
-func (b *ComponentBuilder[T]) fail(msg string) {
+func (b *componentRegistration) fail(msg string) {
 	if err := b.r.fail(msg); b.err == nil {
 		b.err = err
 	}
 }
 
-func (b *ComponentBuilder[T]) edit() *schema.TypeDescriptor {
+func (b *componentRegistration) edit() *schema.TypeDescriptor {
 	if b.desc == nil {
 		return nil
 	}
@@ -165,7 +175,7 @@ func (b *ComponentBuilder[T]) ScriptNone() *ComponentBuilder[T] {
 	return b
 }
 
-func (b *ComponentBuilder[T]) declared(d *schema.TypeDescriptor, name string) bool {
+func (b *componentRegistration) declared(d *schema.TypeDescriptor, name string) bool {
 	for _, m := range d.ScriptMethods {
 		if m.Name == name {
 			b.fail("script method " + name + " of " + d.FullName + " is declared twice")

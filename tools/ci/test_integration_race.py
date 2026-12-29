@@ -1,4 +1,6 @@
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -6,12 +8,19 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from integration_race import PACKAGE, check_events, command, groups_for, names_from, run_group, selector
+from integration_race import PACKAGE, check_events, command, groups_for, log_tail, names_from, run_group, selector
 
 
 class IntegrationRaceEnumerationTests(unittest.TestCase):
     def event(self, name, action, output=''):
         return {'Package': PACKAGE, 'Test': name, 'Action': action, 'Output': output}
+
+    def test_failed_group_log_is_bounded_and_optional(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'test.log'
+            self.assertIn('Unable to read', log_tail(path))
+            path.write_bytes(b'prefix' * 2000 + b'failure')
+            self.assertEqual(log_tail(path, 7), 'failure')
 
     def test_names_and_groups_cover_every_seed_once(self):
         names = names_from('TestOne\nTestTwo\nExampleValue\nFuzzInput\nok  go.akarpov.ru/aego/tests/integration\n')
@@ -24,6 +33,37 @@ class IntegrationRaceEnumerationTests(unittest.TestCase):
             names_from('TestOne\nTestOne\n')
         with self.assertRaises(ValueError):
             selector([])
+
+    def test_native_and_nonative_use_the_same_build_tags_for_selection_and_execution(self):
+        runner = Path(__file__).resolve().with_name("integration_race.py")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            package = root / "tests/integration"
+            package.mkdir(parents=True)
+            env = dict(os.environ, GOWORK="off", GOFLAGS="")
+            subprocess.run(["git", "init", "-q"], cwd=root, env=env, check=True)
+            (root / "go.mod").write_text("module go.akarpov.ru/aego\n\ngo 1.23\n")
+            (package / "common_test.go").write_text(
+                'package integration\nimport "testing"\n' +
+                ''.join(f'func TestCase{i}(t *testing.T) {{}}\n' for i in range(11)))
+            profiles = {"native": ("!aego_nonative", "TestNative"), "nonative": ("aego_nonative", "TestNonative")}
+            for profile, (tag, name) in profiles.items():
+                (package / f"{profile}_test.go").write_text(
+                    f'//go:build {tag}\n\npackage integration\nimport "testing"\nfunc {name}(t *testing.T) {{}}\n')
+            (root / ".gitignore").write_text("/.cache/\n")
+            for profile, (_, name) in profiles.items():
+                with self.subTest(profile=profile):
+                    result = subprocess.run([sys.executable, "-B", str(runner), "--profile", profile,
+                                             "--root", str(root), "--allow-unborn", "--require-no-skip"],
+                                            cwd=root, env=env, text=True, capture_output=True, timeout=120)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    report, = root.glob(f".cache/integration-{profile}/run-*/summary.json")
+                    data = json.loads(report.read_text())
+                    self.assertEqual((data["profile"], data["status"], data["race"]), (profile, "PASS", False))
+                    self.assertEqual(len(data["groups"]), 8)
+                    self.assertEqual({g["timeout"] for g in data["groups"]}, {"10m"})
+                    self.assertCountEqual([n for g in data["groups"] for n in g["selected"]],
+                                          [name] + [f"TestCase{i}" for i in range(11)])
 
     def test_missing_duplicate_and_unexpected_results_cannot_pass(self):
         expected = ['TestOne', 'TestTwo']

@@ -99,14 +99,14 @@ func (s Signal3[A, B, C]) Emit(w *engine.World, node scene.NodeHandle, a A, b B,
 	h.Emit(src, int(s.index), args)
 }
 
-func (b *ComponentBuilder[T]) bindings() *bind.Registry {
+func (b *componentRegistration) bindings() *bind.Registry {
 	if r := b.r.Bindings(); r != nil {
 		return r
 	}
 	return bind.New()
 }
 
-func (b *ComponentBuilder[T]) signal(name, doc string, names []string, params ...abi.TypeRef) signalRef {
+func (b *componentRegistration) signal(name, doc string, names []string, params ...abi.TypeRef) signalRef {
 	d := b.edit()
 	if d == nil {
 		return noSignal
@@ -143,7 +143,7 @@ func (b *ComponentBuilder[T]) signal(name, doc string, names []string, params ..
 	return signalRef{typ: d.ID, index: int32(len(d.Signals) - 1)}
 }
 
-func (b *ComponentBuilder[T]) encoderFail(name string, err error) {
+func (b *componentRegistration) encoderFail(name string, err error) {
 	b.fail("signal " + name + ": " + err.Error())
 }
 

@@ -605,6 +605,12 @@ messages version=1 lang=en {
   msg "editor.assetops.cannot_update_the_package_of" {
     text="cannot update the package of {to}: {error}"
   }
+  msg "editor.assetops.close_scene" {
+    text="Close {path} before deleting or restoring it."
+  }
+  msg "editor.assetops.delete_context" {
+    text="Stop Play and preview the deletion again in the original project."
+  }
   msg "editor.assetops.name" {
     text="Name"
   }

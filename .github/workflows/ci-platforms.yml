@@ -67,9 +67,9 @@ jobs:
       - name: build
         run: go build ./...
       - name: test
-        run: go test -count=1 ./...
+        run: make test-native-packages
       - name: test without native backends
-        run: go test -count=1 -tags aego_nonative $(go list ./... | grep -v -e '/platform/sdl$' -e '/gpu/gl33$' -e '/gpu/gl33/gl$')
+        run: make test-nonative
       - name: gl tests (offscreen, llvmpipe)
         if: runner.os == 'Linux'
         env:

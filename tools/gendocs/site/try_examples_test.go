@@ -317,7 +317,7 @@ func TestRealExportHasCompleteSourcePackageForEveryPublicComponent(t *testing.T)
 		t.Fatal("no public component registry entries tested")
 	}
 	dir := t.TempDir()
-	if _, err := Build(e, dir, Options{ExamplesURL: "https://docs.example/", ExamplesVersion: "1.0.0"}); err != nil {
+	if _, err := Build(e, dir, Options{ExamplesURL: "https://docs.example/", ExamplesVersion: "1.0.0", Version: "0.16.0-dev"}); err != nil {
 		t.Fatal(err)
 	}
 	files, err := filepath.Glob(filepath.Join(dir, "examples", "*", "manifest.json"))
@@ -365,6 +365,21 @@ func TestRealExportHasCompleteSourcePackageForEveryPublicComponent(t *testing.T)
 		if strings.Contains(string(b), ".git/") || strings.Contains(string(b), "native/") {
 			t.Fatalf("package included excluded repository data: %s", file)
 		}
+	}
+}
+
+func TestExampleMustOpenInPublishingEditor(t *testing.T) {
+	for _, version := range []string{"0.16.0-dev", "0.16.0", "0.17.0-dev", "0.17.0"} {
+		t.Run(version, func(t *testing.T) {
+			_, err := Build(sourceExampleFixture(), t.TempDir(), Options{Version: version, ExamplesURL: "https://docs.example/"})
+			if strings.HasPrefix(version, "0.16.") {
+				if err != nil {
+					t.Fatal(err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), "cannot open its own example") {
+				t.Fatalf("expected unsupported editor version, got %v", err)
+			}
+		})
 	}
 }
 

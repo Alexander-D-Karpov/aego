@@ -773,6 +773,12 @@ messages version=1 lang=ru {
   msg "editor.assetops.cannot_update_the_package_of" {
     text="не удалось обновить пакет {to}: {error}"
   }
+  msg "editor.assetops.close_scene" {
+    text="Закройте {path} перед удалением или восстановлением."
+  }
+  msg "editor.assetops.delete_context" {
+    text="Остановите игру и снова проверьте удаление в исходном проекте."
+  }
   msg "editor.assetops.name" {
     text="Имя"
   }

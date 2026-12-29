@@ -98,7 +98,6 @@ else
 GL_ENV = env SDL_VIDEODRIVER=offscreen SDL_AUDIO_DRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe $(GL_OVERRIDE)
 endif
 
-NONATIVE_PKGS = $$(go list ./... | grep -v -e '/platform/sdl$$' -e '/gpu/gl33$$' -e '/gpu/gl33/gl$$')
 VET_PKGS = $$(go list ./... | grep -v -e '/gpu/gl33/gl$$')
 LINT_PKGS = $$(go list ./... | grep -v -e '/gpu/gl33/gl$$' -e '/modules/audio/core/codec/vorbis/internal/' -e '/render/text/internal/typelib/')
 
@@ -126,8 +125,8 @@ test: test-race-packages test-race-integration
 test-race-packages: bootstrap
 	@set -eu; \
 	packages="$$(go list ./...)"; \
-	printf '%s\n' "$$packages" | grep -qx 'go.akarpov.ru/aego/tests/integration'; \
-	others="$$(printf '%s\n' "$$packages" | grep -vx 'go.akarpov.ru/aego/tests/integration')"; \
+	printf '%s\n' "$$packages" | grep -Fqx 'go.akarpov.ru/aego/tests/integration'; \
+	others="$$(printf '%s\n' "$$packages" | grep -Fvx 'go.akarpov.ru/aego/tests/integration')"; \
 	[ -n "$$others" ]; \
 	go test -race -count=1 -timeout 30m $$others
 
@@ -163,8 +162,20 @@ test-wasm:
 	GOOS=js GOARCH=wasm go test -tags aego_nonative -exec="$(WASM_EXEC)" -count=1 -run '^(TestBrowserWorker|TestGuardedPreviewSeek|TestGuardedMemorySeek|TestGuardedPreviewMemorySeek|TestPreviewRejectsChangedCachedMemorySource|TestPreviewAcceptsRestoredCachedMemorySource|TestPreviewMemoryWithoutDecodeProof|TestPreviewProof)' ./modules/audio
 	GOOS=js GOARCH=wasm go test -tags aego_nonative -exec="$(WASM_EXEC)" -count=1 -run '^TestSourceAnalysisUnavailableLocalized$$' ./modules/audio/editor
 
-test-nonative:
-	go test -count=1 -tags aego_nonative $(NONATIVE_PKGS)
+.PHONY: test-native-packages
+test-native-packages test-nonative: export SDL_AUDIO_DRIVER := dummy
+test-native-packages test-nonative: export SDL_AUDIODRIVER := dummy
+test-native-packages test-nonative:
+	@set -eu; \
+	packages="$$(go list ./...)"; \
+	printf '%s\n' "$$packages" | grep -Fqx 'go.akarpov.ru/aego/tests/integration'; \
+	others="$$(printf '%s\n' "$$packages" | grep -Fvx 'go.akarpov.ru/aego/tests/integration')"; \
+	if [ "$@" = test-nonative ]; then \
+		others="$$(printf '%s\n' "$$others" | grep -v -e '/platform/sdl$$' -e '/gpu/gl33$$' -e '/gpu/gl33/gl$$')"; \
+	fi; \
+	[ -n "$$others" ]; \
+	go test -count=1 $(if $(filter test-nonative,$@),-tags aego_nonative) $$others
+	python3 -B tools/ci/integration_race.py --profile $(if $(filter test-nonative,$@),nonative,native) $(if $(filter 1,$(AEGO_INTEGRATION_ALLOW_UNBORN)),--allow-unborn,)
 
 # Tests needing a real GL context (offscreen SDL + llvmpipe).
 test-gl: bootstrap
@@ -393,7 +404,10 @@ web-stage12-fixture-test:
 web-bench-platformer: cli web-deps
 	python3 -B tools/websmoke/platformer_bench.py --runs=$(WEB_PLATFORMER_BENCH_RUNS)
 
-.PHONY: web-bench-hud web-bench-legacy-site
+.PHONY: web-bench-scout web-bench-hud web-bench-legacy-site
+web-bench-scout: cli web-deps
+	python3 -B tools/websmoke/platformer_bench.py --scout --runs=$(WEB_PLATFORMER_BENCH_RUNS)
+
 web-bench-hud: cli web-deps
 	python3 -B tools/websmoke/platformer_bench.py --hud --runs=$(WEB_PLATFORMER_BENCH_RUNS)
 
@@ -498,7 +512,7 @@ ci: export AEGO_CI_WEB_WARN := 1
 ci: export AEGO_CI_REQUIRE_WEB_BASELINE := 1
 # The website demo has its own floor edit. Gate it against its own reference; the original platformer and historical benchmark remain independent required workloads.
 ci: WEB_BENCH_BASELINE := $(CURDIR)/tools/websmoke/bench-site-demo-baseline.json
-ci: WEB_CURRENT_BASELINE := $(CURDIR)/tools/websmoke/bench-site-scout-baseline.json
+ci: WEB_CURRENT_BASELINE := $(CURDIR)/tools/websmoke/bench-site-responsive-baseline.json
 .PHONY: web-warning-policy-test
 web-warning-policy-test:
 	node --test tools/websmoke/ci-warning-policy.test.mjs
@@ -530,7 +544,7 @@ web-try-input-test:
 ci: web-warning-policy-test web-bench-baseline-test web-audio-policy-test web-visibility-lifecycle-test web-private-xvfb-test web-try-pulse-test web-try-input-test web-stage12-fixture-test shader-validator materials-check build vet lint depcheck i18n-check test test-nonative test-editor test-runtime test-wasm runtime smoke fuzz golden shots-check test-gl cli playground web-smoke web-bench-stage12 site-check example example-platformer check-all export-smoke test-update $(MODULE_CI) bench-allocs
 ci: site-demo-prepare-test
 ci: studio-web-test
-ci: web-platformer-fixture-test web-bench-platformer web-bench-legacy-site web-bench-hud
+ci: web-platformer-fixture-test web-bench-platformer web-bench-legacy-site web-bench-hud web-bench-scout
 	@sh tools/ci-clean-root.sh
 
 .PHONY: ci-infrastructure-test

@@ -22,6 +22,7 @@ TARGETS = {
     'test-editor': 1,
     'test-runtime': 1,
     'test-wasm': 9,
+    'test-native-packages': 1,
     'test-nonative': 1,
     'test-gl': 7,
     'golden': 1,
@@ -57,18 +58,30 @@ class GoTestFreshnessTest(unittest.TestCase):
                     lines = go_test_lines(result.stdout)
                     self.assertGreaterEqual(len(lines), minimum, result.stdout)
                     require_fresh(lines)
+                    if target in ('test-native-packages', 'test-nonative'):
+                        native = target == 'test-native-packages'
+                        self.assertEqual('-tags aego_nonative' in lines[0], not native)
+                        self.assertIn('packages="$(go list ./...)"', result.stdout)
+                        self.assertIn("grep -Fvx 'go.akarpov.ru/aego/tests/integration'", result.stdout)
+                        self.assertIn('$others', lines[0])
+                        profile = 'native' if native else 'nonative'
+                        self.assertIn('integration_race.py --profile ' + profile, result.stdout)
 
     def test_gitea_build_job_go_tests_are_fresh(self):
         workflow = (ROOT / '.github/workflows/ci.yml').read_text()
         job = workflow.split('\n  build:\n', 1)[1].split('\n  release:\n', 1)[0]
+        self.assertIn('run: make test-native-packages', job)
+        self.assertIn('run: make test-nonative', job)
         lines = go_test_lines(job)
-        self.assertEqual(len(lines), 4, lines)
+        self.assertEqual(len(lines), 2, lines)
         require_fresh(lines)
 
     def test_optional_gitea_platform_go_tests_are_fresh(self):
         workflow = (ROOT / '.github/workflows/ci-platforms.yml').read_text()
+        self.assertIn('run: make test-native-packages', workflow)
+        self.assertIn('run: make test-nonative', workflow)
         lines = go_test_lines(workflow)
-        self.assertEqual(len(lines), 6, lines)
+        self.assertEqual(len(lines), 4, lines)
         require_fresh(lines)
 
     def test_missing_or_nonfresh_count_is_rejected(self):

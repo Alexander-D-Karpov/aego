@@ -124,7 +124,7 @@ Run `aego test examples/last-signal --file tests/ui/keys.ui.json --plan --json` 
 
 For native projects, the CLI waits up to ten minutes for the test process after building the project. It requires a complete report before printing results. An empty selection, missing result, timeout or crash returns a nonzero exit code.\n\nTo check one file, run `aego test . --file scripts/shared/shared_test.aes --seed 73 --json`. Each test gets a new VM and a random stream derived from the run seed, package, function name and variant. To repeat a single test, pass `--case` with the report’s `Package` and `Name` joined by a dot. An empty selection or a JSON write error returns a nonzero exit code. Without a file or exact case selector, the command also runs matching scenarios in `tests/ui` and `tests/scenarios`.
 
-Use `aego test examples/scriptreload --scenario single-reward --plan --json` to inspect the saved file without starting a world. The plan includes the seed, rendering requirement, source lines, timing and targets. Asset and device checks happen when you run the scenario. The step report distinguishes the requested boundary (`TargetTick` or `TargetFrame`) from the clock at the observation (`Tick` and `Frame`). For instance, just before tick 12, the last completed tick is 11.
+Use `aego test examples/scriptreload --scenario single-reward --plan --json` to inspect the saved file without starting a world. The plan includes the seed, rendering requirement, source lines, timing and targets. Asset and device checks happen when you run the scenario. The step report distinguishes the requested boundary (`TargetTick` or `TargetFrame`) from the clock at the observation (`Tick` and `Frame`). Before tick 12 begins, the report shows tick 11 as the last completed tick.
 
 Run `aego test examples/scriptreload --scenario single-reward --json` to check a one-time reward. In `tests/scenarios/single-reward.scenario.json`, the first input goes down before tick 12. The next assertion reads the result after that tick. Frame numbers keep advancing during a pause. At tick 60 the player still has 12 coins and the counter shows one `Granted` signal. Use `aego scene run --scenario single-reward --frames 120` from the example directory or pass the same ID and frame limit to MCP `scene_run`.
 
@@ -187,6 +187,15 @@ A game updates itself when `project.aego` has `update { url="https://…" public
 Choose **Debug** in Export or run `aego export --debug`. The game includes statement locations, local names and source hashes. Keep this build private. Use **Release** for players. If the imported bytecode differs from the current scripts, reimport them before exporting again.
 
 To stop at the first statement, run the desktop game from a terminal with `--headless --script-step`. Press Enter to advance one statement. Type `stack` to print the call stack or `continue` to finish without further stops. Closing standard input also resumes the game. The session uses local standard input and error output. For breakpoints, Watch and inspection in **Code**, use Play in the editor. The exported terminal controls require a desktop Debug build.
+
+To try this on Linux, run these commands from the engine checkout. At the first stop in `Receiver.Ready`, enter `stack`, press Enter on an empty line, then enter `continue`. The player exits after 120 frames.
+
+```sh
+aego export examples/last-signal --debug --target host --out build/signal-debug
+./build/signal-debug/last-signal --headless --script-step --frames 120
+```
+
+The game flag `--profile` selects saved player settings. It does not change the build mode.
 
 ### Choose a prefab at runtime
 

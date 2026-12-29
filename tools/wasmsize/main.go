@@ -107,6 +107,10 @@ func parseNames(r *reader, out map[int]string) {
 }
 
 func pkgOf(name string, depth int) string {
+	// Go replaces slashes with underscores in WASM names but keeps the dots in the import domain.
+	if rest, ok := strings.CutPrefix(name, "go.akarpov.ru_aego_"); ok {
+		name = "aego_" + rest
+	}
 	switch {
 	case name == "":
 		return "(unnamed)"

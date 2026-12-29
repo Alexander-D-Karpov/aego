@@ -444,13 +444,13 @@ function unstable(key, r, bad) {
     }
 }
 
-function regressions(key, base, r, bad) {
+function regressions(key, base, counters, r, bad) {
     const pct = gates.regressPct;
     const b = base.summary;
     const s = r.summary;
     for (const p of exact) {
         const h = at(s, p);
-        const o = at(b, p);
+        const o = at(counters.summary, p);
         if (h == null || o == null) continue;
         if (h !== o) bad.push(`${key}: ${p} ${fmt(o, 3)} -> ${fmt(h, 3)}, the baseline has a different count; after an intended change run make web-bench-baseline`);
     }
@@ -486,7 +486,7 @@ function frameAllocs(a) {
     return n;
 }
 
-function gate(results, baseline) {
+function gate(results, baseline, counters) {
     const bad = [];
     for (const [key, r] of Object.entries(results)) {
         if (r.gogc) continue;
@@ -511,7 +511,7 @@ function gate(results, baseline) {
         }
         unstable(key, r, bad);
         const b = baseline?.results?.[key];
-        if (b) regressions(key, b, r, bad);
+        if (b) regressions(key, b, counters.results[key], r, bad);
         else if (baseline) console.log(`${key}: no baseline entry`);
     }
     return bad;
@@ -668,7 +668,15 @@ if (opts.gate === "true") {
             fail(`required CI benchmark: ${error}`);
         }
     }
-    for (const b of gate(results, baseline)) fail(b);
+    let counters = baseline;
+    if (opts["counter-baseline"]) {
+        const path = opts["counter-baseline"];
+        counters = JSON.parse(fs.readFileSync(path, "utf8"))[mode];
+        const errors = requiredCIBaselineErrors(counters, browsers, {gpu: meta.gpu, warmup, frames, dpr, maxdpr});
+        if (errors.length) throw new Error(`counter baseline: ${errors.join("; ")}`);
+        console.log(`Exact renderer counters from ${path}. Timing and allocation reference: ${basePath}`);
+    }
+    for (const b of gate(results, baseline, counters)) fail(b);
 }
 if (failures.length) {
     console.error(`${failures.length} failure(s)`);

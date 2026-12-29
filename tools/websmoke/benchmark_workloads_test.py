@@ -35,10 +35,10 @@ class BenchmarkWorkloadsTest(unittest.TestCase):
             deps = set(targets[0].split()[1:])
             self.assertTrue({'web-smoke', 'web-bench-platformer', 'web-bench-stage12',
                              'web-platformer-fixture-test', 'web-stage12-fixture-test', 'web-bench-legacy-site',
-                             'web-bench-hud'} <= deps)
+                             'web-bench-hud', 'web-bench-scout'} <= deps)
             assignments = [line for line in lines if line.startswith('ci: WEB_BENCH_BASELINE := ')]
             self.assertEqual(assignments, ['ci: WEB_BENCH_BASELINE := ' + str(SITE_BASELINE)])
-            current = SITE_BASELINE.with_name('bench-site-scout-baseline.json')
+            current = SITE_BASELINE.with_name('bench-site-responsive-baseline.json')
             self.assertIn('ci: WEB_CURRENT_BASELINE := ' + str(current), lines)
 
     def test_scout_workload_keeps_the_recorded_five_samples(self):

@@ -41,8 +41,15 @@ SCOUT_FILES = {'assets/audio/enemy_die.wav', 'assets/audio/hit.wav', 'assets/aud
                'assets/sprites/cavern_gallery.png.meta', 'scenes/cavern.aescene', 'native/module.go', 'go.mod'}
 SCOUT_INPUTS_SHA256 = 'b3b19e590c6ff416ae5e0c781fa97b88b4961fdd2cd51d651d42e881f3cb101f'
 HUD_INPUTS_SHA256 = '4a1183987b9b5054e8cb95b7284a17d3a47685a136c9638013d6d7c66f64b63b'
+SCOUT_BASELINE = ROOT / 'tools/websmoke/bench-site-scout-baseline.json'
+SCOUT_BASELINE_SHA256 = '702080f36fbd905e25158ddc2da8c203b6ae4eeea61e1e42b67cce6ae611f9be'
 HUD_BASELINE = ROOT / 'tools/websmoke/bench-site-hud-baseline.json'
 HUD_BASELINE_SHA256 = '617e45e45470f3e33d806156226079ecfedce30e26d24a8c8a3e991916628644'
+# The progress renderer dropped an occluded rectangle. Retain original timing and allocation budgets.
+PROGRESS_COUNTERS = {
+    HUD_BASELINE: 'a79879fc4838a0a7ba25a5aa90230bbd1e10731f547d8121e60350bf227040b2',
+    SCOUT_BASELINE: '485e803e8af0ce22d7ff7fe21129c2bf409b5d64a1749ce68ee8aab9f4416934',
+}
 ORIGINAL_FILES = FIXTURES / 'platformer-files.txt'
 MAX_FILE_BYTES = 64 * 1024 * 1024
 MAX_PROJECT_BYTES = 256 * 1024 * 1024
@@ -156,8 +163,8 @@ def restore_inputs(project, inputs, archive, names, limit, *, allow_missing=()):
         inputs[key] = digest(target, limit)
 
 
-def restore_hud_workload(project, copied):
-    """Restore the pre-Scout HUD workload in a private tracked copy, even in a shallow clone."""
+def restore_scout_workload(project, copied):
+    """Restore the fixed-size Scout interface before the responsive layout."""
     inputs = dict(copied)
     with zipfile.ZipFile(SCOUT_UI_FIXTURE) as ui:
         if len(ui.infolist()) != len(SCOUT_UI_FILES) or set(ui.namelist()) != SCOUT_UI_FILES:
@@ -171,6 +178,12 @@ def restore_hud_workload(project, copied):
                        allow_missing={'assets/sprites/cavern_gallery.png', 'assets/sprites/cavern_gallery.png.meta'})
         if inventory_digest(inputs) != SCOUT_INPUTS_SHA256:
             raise ValueError('Scout project differs from the pinned inputs')
+    return inputs
+
+
+def restore_hud_workload(project, copied):
+    inputs = restore_scout_workload(project, copied)
+    with zipfile.ZipFile(HUD_FIXTURE) as z:
         restore_inputs(project, inputs, z, HUD_FILES, 256 * 1024)
     for suffix in ('', '.meta'):
         name = 'assets/briefing.aesequence' + suffix
@@ -240,6 +253,7 @@ def main():
     parser.add_argument('--runs', type=int, default=1, help='five runs also compare timing')
     website = parser.add_mutually_exclusive_group()
     website.add_argument('--site-baseline', type=Path, help='run the pinned pre-HUD website workload')
+    website.add_argument('--scout', action='store_true', help='run the site with the fixed-size Scout HUD')
     website.add_argument('--hud', action='store_true', help='run the pinned website workload with the original HUD')
     args = parser.parse_args()
     baseline = args.site_baseline or BASELINE
@@ -247,10 +261,18 @@ def main():
     project_hash = SITE_INPUTS_SHA256 if args.site_baseline else PROJECT_SHA256
     if args.hud:
         baseline, baseline_hash, project_hash = HUD_BASELINE, HUD_BASELINE_SHA256, HUD_INPUTS_SHA256
+    if args.scout:
+        baseline, baseline_hash, project_hash = SCOUT_BASELINE, SCOUT_BASELINE_SHA256, SCOUT_INPUTS_SHA256
     if not 1 <= args.runs <= 20:
         parser.error('--runs must be between 1 and 20')
     if digest(baseline) != baseline_hash or digest(REPLAY) != REPLAY_SHA256:
         raise ValueError('original platformer baseline or replay changed; review it independently')
+    counter_args = []
+    if args.hud or args.scout:
+        counters = baseline.with_name(baseline.name.replace('-baseline.', '-progress-baseline.'))
+        if digest(counters) != PROGRESS_COUNTERS[baseline]:
+            raise ValueError('progress counter measurements changed')
+        counter_args = ['--counter-baseline=' + str(counters)]
     cli = ROOT / '.cache/bin/aego'
     if not cli.is_file():
         raise ValueError('build the current CLI first: make cli')
@@ -261,13 +283,13 @@ def main():
         project = work / PROJECT
         project.mkdir(parents=True)
         copied = copy_tracked_project(ROOT, project)
-        hud = restore_hud_workload(project, copied)
-        if args.hud:
+        hud = restore_scout_workload(project, copied) if args.scout else restore_hud_workload(project, copied)
+        if args.scout or args.hud:
             scene_digest = hud[PROJECT + '/scenes/main.aescene']
         else:
             restore = restore_site_workload if args.site_baseline else restore_original_workload
             scene_digest = restore(project, hud)
-        prepare = ['--fix-checkpoint-gap'] if args.hud or args.site_baseline else []
+        prepare = ['--fix-checkpoint-gap'] if args.scout or args.hud or args.site_baseline else []
         from benchmark_workspace import use_engine
         use_engine(work, project, ROOT, env)
         demo = work / 'demo'
@@ -275,11 +297,12 @@ def main():
                         '--target', 'web', '--release', '--engine', str(ROOT)], cwd=ROOT, env=env, check=True)
         report = work / 'bench.json'
         subprocess.run(['node', 'bench.mjs', '--root=' + str(demo), '--replay=' + str(REPLAY),
-                        '--out=' + str(report), '--baseline=' + str(baseline), '--browsers=chromium',
+                        '--out=' + str(report), '--baseline=' + str(baseline), *counter_args, '--browsers=chromium',
                         '--runs=' + str(args.runs), '--profile=true', '--receipts=true', '--gate'],
                        cwd=ROOT / 'tools/websmoke', env=env, check=True)
         receipts = verify_receipts(json.loads(report.read_text()), demo, args.runs)
         if (digest(baseline) != baseline_hash or digest(REPLAY) != REPLAY_SHA256 or
+                (counter_args and digest(counters) != PROGRESS_COUNTERS[baseline]) or
                 any(digest(ROOT / name, MAX_FILE_BYTES) != h for name, h in copied.items())):
             raise ValueError('original baseline, replay or tracked project changed during the benchmark')
         print('Original tracked platformer, baseline and HTTP receipts verified: ' + json.dumps({

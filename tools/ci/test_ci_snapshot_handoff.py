@@ -148,7 +148,7 @@ esac
         self.assertIn('go vet -cgocall=false -unsafeptr=false $(VET_PKGS)', makefile)
         self.assertIn('go vet ./platform/sdl', makefile)
         self.assertIn(' lint depcheck ', makefile)
-        for gate in ('go build ./...', 'go test -count=1 ./...', 'aego_nonative', 'aego_gltest',
+        for gate in ('go build ./...', 'make test-native-packages', 'make test-nonative', 'aego_gltest',
                      'aego_golden', '--demo headless', 'example project'):
             self.assertIn(gate, all_jobs['build'])
 

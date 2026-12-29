@@ -3,7 +3,7 @@
 `aego export` builds a game that runs on a machine without Go, without the engine sources and without the project.
 
 ```
-aego export [dir] --target host|linux|windows|darwin[/amd64|/arm64]|web --development|--release --out dir
+aego export [dir] --target host|linux|windows|darwin[/amd64|/arm64]|web --debug|--development|--release --out dir
 aego export --check --release        pre-export checks only
 aego export --json                   report as JSON
 ```
@@ -16,12 +16,12 @@ In the editor: File → Export… opens the Export panel (target, profile, Check
 |---|---|
 | binary | `cmd/aego-runtime` (or the generated main of a native project) built with `-tags aego_runtime`: no editor, pipeline, compiler, workspace or docs. SDL3 is linked statically. |
 | `data/manifest.aetext` | engine version, profile, target, the `game` block (name, module, version, start scene, window, `defaults`, project sections) and the asset index |
-| `data/artifacts/` | Development builds store prepared artifacts as individual files named by content hash. |
-| `data/<hash>.aepak` | Release builds store the prepared artifacts in one archive. The v2 data manifest identifies the archive by its entry-table SHA-256. |
+| `data/artifacts/` | Debug and Development builds store prepared artifacts as individual files named by content hash. |
+| `data/<hash>.aepak` | Release builds store prepared artifacts in one archive by default. With `--split-levels`, v3 lists the core, shared and level packages. The v2 data manifest identifies the archive by its entry-table SHA-256. |
 | `export.aetext` | Export Manifest: versions, target, profile, modules, binary and its size, libraries with licenses, start scene, data sizes by kind, content hash, build time |
 | `licenses/` | SDL3 license |
 
-Native releases read the archive table at startup and read individual payloads on demand. A multi-scene web release requests the archive header and table, then fetches the compressed byte ranges of resources as the game opens them. A server that replies with HTTP 200 to the first range request supplies the full archive once. Single-scene web releases download the archive during startup. Each read verifies the decompressed payload against its SHA-256. The player continues to accept v1 manifests for loose artifacts.
+Native releases read the archive table at startup and read individual payloads on demand. A web release with multiple scenes or paged video requests the archive header and table, then fetches the compressed byte ranges of resources as the game opens them. A server that replies with HTTP 200 to the first range request supplies the full archive once. Single-scene releases without paged video download the archive during startup. Each read verifies the decompressed payload against its SHA-256. The player continues to accept v1 manifests for loose artifacts.
 
 | Target | Layout |
 |---|---|
@@ -29,12 +29,13 @@ Native releases read the archive table at startup and read individual payloads o
 | windows | `game.exe` with icon, version info and a PerMonitorV2 manifest; release has no console |
 | darwin | `Game.app/Contents/{Info.plist, MacOS/game, Resources/data, Resources/icon.icns}`, ad-hoc signed when `codesign` exists |
 
-Use `aego pak list <archive>` to see individual entries, `aego pak info <archive>` for size totals, and `aego pak verify <archive>` to read and verify every payload. `aego pak extract <archive> <directory>` expands the prepared files. `aego pak report [project-directory]` shows logical core, shared and per-level dependencies. Release exports currently store those resources in one physical archive.
+Use `aego pak list <archive>` to see individual entries, `aego pak info <archive>` for size totals, and `aego pak verify <archive>` to read and verify every payload. `aego pak extract <archive> <directory>` expands the prepared files. `aego pak report [project-directory]` shows logical core, shared and per-level dependencies. Use `--release --split-levels` to keep level packages separate.
 
 ## Profiles
 
-- **development**: logs to stderr, debug draw on, unstripped binary.
-- **release**: `-trimpath -s -w`; `debug { enabled=false }`; the log goes to `<profile>/logs/game.log`; tracing only with `--trace`; missing asset references block the export.
+- **Debug** includes script locations, local names and source hashes. Keep this build private. In a desktop export, use `--headless --script-step` to stop at the first statement. Enter steps once, `stack` shows the call stack and `continue` resumes normal execution. The web player can load Debug scripts. Terminal controls require the desktop player.
+- **Development** keeps the binary unstripped, enables debug drawing and logs to stderr.
+- **Release** builds with `-trimpath -s -w`, disables debug mode and writes the log to `<profile>/logs/game.log`. Use `--trace` to enable tracing. Missing asset references block the export.
 
 ## Project fields
 
@@ -67,8 +68,10 @@ Asset validators (DATxxx and module validators) run as well. A blocked export ex
 ```
 game [--data dir] [--profile name] [--windowed|--fullscreen] [--scene id|path]
      [--log file] [--trace file] [--replay file] [--headless --frames n] [--seed n]
-     [--observe-checkpoint node-id]
+     [--observe-checkpoint node-id] [--script-step]
 ```
+
+The player flag `--profile` selects saved player settings. Choose the build mode at export time.
 
 For a replay check, pass the stable 32-hex-digit ID of a node with `gameplay.Checkpoint2D`.
 The optional observer subscribes to its `Reached(by)` signal. On exit stdout contains a
@@ -92,9 +95,11 @@ The export needs Go and the SDL build for the target in `.cache/native/<os>_<arc
 
 `CC_<OS>_<ARCH>` (for example `CC_WINDOWS_AMD64`) replaces `--cc`.
 
-## Not in v1
+## Prefab selection
 
-The exporter retains unreferenced game assets and embedded engine resources. Installer creation and notarization remain separate distribution steps.
+By default the export includes unreferenced prefabs. To see which prefabs you can omit, run `aego export --check --trim-prefabs`. For dynamic lookups, pass the project directories to retain with `--prefab-folders prefabs/rooms,prefabs/props`. The report lists the decision for each prefab. Native code may look up any prefab, so projects with native modules retain them all.
+
+Installer creation and notarization remain separate distribution steps.
 
 ## Web (D295)
 
@@ -105,10 +110,10 @@ For games that use their own touch controls, turn on **Web touch without virtual
 | File | Content |
 |---|---|
 | `index.html` | a full-window canvas, the loader with progress and errors, a fullscreen button |
-| `loader.js` | fetches `data/files.json`, then `game.wasm`, the manifest and its payloads (one game archive for release, loose artifacts for development), and starts the game |
+| `loader.js` | fetches `data/files.json`, then `game.wasm`, the manifest and its payloads (one or more archives for Release, loose artifacts for Development and Debug), and starts the game |
 | `wasm_exec.js` | the Go WebAssembly support script of the toolchain that built the game, its license in `licenses/Go.txt` |
 | `game.wasm` | `cmd/aego-runtime` with `-tags aego_runtime`; release adds `-trimpath -s -w` |
-| `data/` | `manifest.aetext`, the game archive or loose artifacts, and `files.json` with download sizes |
+| `data/` | `manifest.aetext`, the game archives or loose artifacts, and `files.json` with download sizes |
 | `export.aetext` | as for desktop targets, plus `binaryGzip` |
 
 The Go license is copied from `GOROOT/LICENSE`. For a distribution that installs Go in `<prefix>/lib/go` and its license in `<prefix>/share/licenses/go/LICENSE`, the exporter uses that packaged license instead. If neither file exists, the license field is omitted from `export.aetext`; install a complete Go toolchain before distributing the export.

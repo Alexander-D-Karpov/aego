@@ -89,13 +89,20 @@ on an i7-1260P with SwiftShader at 1280×720 after 120 warm-up frames each.
 
 | Required check | Workload | Reference |
 | --- | --- | --- |
-| `make ci` website export | Current scene and HUD with scout | `bench-site-scout-baseline.json` |
+| `make ci` website export | Responsive HUD and scout | `bench-site-responsive-baseline.json` |
+| `make web-bench-scout` | Fixed HUD and scout | `bench-site-scout-baseline.json` |
 | `make web-bench-hud` | Site HUD at `812502ab` | `bench-site-hud-baseline.json` |
 | `make web-bench-legacy-site` | Site before the HUD | `bench-site-demo-baseline.json` |
 | `make web-bench-platformer` | Original platformer at `a46347e2` | `bench-platformer-head-baseline.json` |
 | `make web-bench-stage12` | Archived Stage 12 fixture | Its original reference |
 
-CI uses the same frame bytes, allocation and WebGL checks for each export.
+The progress bar now omits a rectangle hidden behind its track. The two
+fixed layouts each upload 31,202 fewer buffer bytes over 600 frames.
+Their `-progress-baseline.json` files supply the exact renderer counts
+measured in five runs per layout. The original files still set the timing
+and allocation budgets. The responsive layout has its own five measurements.
+Use `WEB_PLATFORMER_BENCH_RUNS=5` to include timing in a historical check.
+
 Run the GPU tests in sequence with dummy or muted audio. Historical exports
 restore only tracked inputs in a temporary project. The four UI inputs in
 `fixtures/platformer-scout.zip` restore the layout and prompts from `30e530c2`.

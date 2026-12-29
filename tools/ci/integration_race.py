@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Run all integration Test/Example/Fuzz seeds under -race in bounded groups.
+"""Run all integration Test/Example/Fuzz seeds in bounded groups.
 
-The normal 30-minute Go timeout is retained for each group. The binary is
+Each group keeps its Go timeout of 30 minutes under -race or 10 otherwise. The binary is
 compiled once into a new evidence directory, never into the checkout root.
 Skips retain Go's ordinary exit semantics but are reported as UNVERIFIED.
 """
@@ -24,7 +24,7 @@ from worktree_manifest import inventory
 PACKAGE = 'go.akarpov.ru/aego/tests/integration'
 TEST_NAME = re.compile(r'^(?:Test|Example|Fuzz)\w*$')
 GROUP_COUNT = 8
-GO_TIMEOUT = '30m'
+PROFILES = {'race': ['-race'], 'native': [], 'nonative': ['-tags', 'aego_nonative']}
 
 
 def names_from(text):
@@ -116,15 +116,25 @@ def command(argv, cwd, log, timeout=None, stdin=None, check=True):
     return code
 
 
-def run_group(binary, names, cwd, directory):
+def log_tail(path, limit=4000):
+    try:
+        with path.open('rb') as log:
+            log.seek(max(0, os.fstat(log.fileno()).st_size - limit))
+            return log.read(limit).decode(errors='replace')
+    except OSError as error:
+        return f'Unable to read {path}: {error}'
+
+
+def run_group(binary, names, cwd, directory, *, minutes=30):
+    timeout = f'{minutes}m'
     directory.mkdir()
     argv = [str(binary), '-test.v=test2json', '-test.paniconexit0=true', '-test.count=1',
-            '-test.timeout=' + GO_TIMEOUT, '-test.run=' + selector(names)]
-    result = {'selected': names, 'status': 'FAIL', 'timeout': GO_TIMEOUT}
+            '-test.timeout=' + timeout, '-test.run=' + selector(names)]
+    result = {'selected': names, 'status': 'FAIL', 'timeout': timeout}
     start = time.monotonic()
     try:
         # Convert the output even on failure: otherwise the artifact contains the raw log but the report loses the identity of the failed test.
-        test_exit = command(argv, cwd, directory / 'test.log', timeout=30 * 60 + 45, check=False)
+        test_exit = command(argv, cwd, directory / 'test.log', timeout=minutes * 60 + 45, check=False)
         with (directory / 'test.log').open('rb') as raw, (directory / 'events.jsonl').open('xb') as output, (directory / 'converter.log').open('xb') as errors:
             converted = subprocess.run(['go', 'tool', 'test2json', '-t', '-p', PACKAGE], cwd=cwd,
                                        stdin=raw, stdout=output, stderr=errors, timeout=60)
@@ -156,12 +166,15 @@ def run_group(binary, names, cwd, directory):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--profile', choices=PROFILES, default='race')
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument('--evidence', type=Path)
     parser.add_argument('--allow-unborn', action='store_true')
     parser.add_argument('--require-no-skip', action='store_true')
     args = parser.parse_args()
     root = args.root.resolve(strict=True)
+    flags = PROFILES[args.profile]
+    minutes = 30 if args.profile == 'race' else 10
     if args.evidence:
         requested = args.evidence.absolute()
         parent = requested.parent.resolve(strict=True)
@@ -172,7 +185,7 @@ def main():
                 raise SystemExit('evidence inside checkout must be ignored')
         evidence.mkdir()
     else:
-        parent = root / '.cache/integration-race'
+        parent = root / ('.cache/integration-' + args.profile)
         parent.mkdir(parents=True, exist_ok=True)
         evidence = Path(tempfile.mkdtemp(prefix='run-', dir=parent))
     temporary = evidence / 'tmp'
@@ -181,8 +194,8 @@ def main():
     # Running scenes may contain music. Always use the dummy audio device.
     os.environ['SDL_AUDIO_DRIVER'] = 'dummy'
     os.environ['SDL_AUDIODRIVER'] = 'dummy'
-    report = {'schema': 1, 'package': PACKAGE, 'status': 'FAIL', 'race': True,
-              'count': 1, 'groupCount': GROUP_COUNT, 'timeoutPerGroup': GO_TIMEOUT, 'groups': [],
+    report = {'schema': 1, 'package': PACKAGE, 'status': 'FAIL', 'race': args.profile == 'race', 'profile': args.profile,
+              'count': 1, 'groupCount': GROUP_COUNT, 'timeoutPerGroup': f'{minutes}m', 'groups': [],
               'runner': platform.platform(),
               'limits': ['Every ordinary Test/Example/Fuzz seed runs once; skips are UNVERIFIED.',
                          'Benchmark bodies are not part of go test and are not run here.']}
@@ -195,10 +208,10 @@ def main():
         command(['go', 'version'], root, evidence / 'go-version.log')
         report['goVersion'] = (evidence / 'go-version.log').read_text().strip()
         command(['go', 'env', 'GOOS', 'GOARCH', 'CGO_ENABLED', 'GOFLAGS'], root, evidence / 'go-env.log')
-        command(['go', 'test', '-race', '-count=1', '-list', '^(Test|Example|Fuzz)', './tests/integration'], root, evidence / 'go-list.log')
+        command(['go', 'test', *flags, '-count=1', '-list', '^(Test|Example|Fuzz)', './tests/integration'], root, evidence / 'go-list.log')
         names = names_from((evidence / 'go-list.log').read_text(errors='replace'))
-        binary = evidence / 'integration.test'
-        command(['go', 'test', '-race', '-c', '-o', str(binary), './tests/integration'], root, evidence / 'build.log')
+        binary = evidence / ('integration.test.exe' if os.name == 'nt' else 'integration.test')
+        command(['go', 'test', *flags, '-c', '-o', str(binary), './tests/integration'], root, evidence / 'build.log')
         report['testBinarySHA256'] = digest(binary)
         command([str(binary), '-test.list=^(Test|Example|Fuzz)'], root / 'tests/integration', evidence / 'binary-list.log')
         if names != names_from((evidence / 'binary-list.log').read_text(errors='replace')):
@@ -206,14 +219,17 @@ def main():
         groups = groups_for(names)
         write_json(evidence / 'groups.json', groups)
         for i, group in enumerate(groups, 1):
-            result = run_group(binary, group, root / 'tests/integration', evidence / f'group-{i:02d}')
+            result = run_group(binary, group, root / 'tests/integration', evidence / f'group-{i:02d}', minutes=minutes)
             report['groups'].append(result)
             detail = ''
             if result.get('failures'):
                 detail = '; failed=' + ', '.join(result['failures'])
             elif result['status'] == 'FAIL':
                 detail = '; ' + result.get('error', 'incomplete test coverage')
-            print(f'group {i}/{len(groups)}: {result["status"]}; tests={len(group)}{detail}', flush=True)
+            print(f'group {i}/{len(groups)}: {result["status"]}; tests={len(group)}; '
+                  f'{result["elapsedSeconds"]:.2f}s{detail}', flush=True)
+            if result['status'] == 'FAIL':
+                print(log_tail(evidence / f'group-{i:02d}' / 'test.log'), flush=True)
         after = inventory(root, allow_unborn=args.allow_unborn)
         write_json(evidence / 'source-after.json', after)
         report['sourceUnchanged'] = before == after
