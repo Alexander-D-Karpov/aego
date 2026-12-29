@@ -3,6 +3,7 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
@@ -152,7 +153,6 @@ class TestCapture(unittest.TestCase):
 
     def test_timeout_preserves_log_and_next_batch_can_run(self):
         import os
-        import sys
         from developer_capture import run_tests
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -277,7 +277,7 @@ class TestCapture(unittest.TestCase):
             or (r["case"] in ("S16-J01", "S16-J02", "S16-J04", "S16-J05", "S16-J06", "S16-J07", "S16-J08", "S16-J09", "S16-J10") and target and r["variant"].startswith(target + "/"))
             or (r["case"].startswith("S16-K") and target and r["variant"].startswith(target + "/"))
             or (r["case"] in ("S16-J01", "S16-J02", "S16-J04", "S16-J05", "S16-J06", "S16-J07", "S16-J08", "S16-J09", "S16-J10") and r["variant"].startswith("web/"))
-            or r["case"] in ("S16-F06", "S16-F08", "S16-J03")
-            or (r["case"] == "S16-F07" and r["variant"] in ("native/hidden", "native/headless"))
+            or r["case"] in ("S16-F06", "S16-F08", "S16-F10", "S16-J03")
+            or (r["case"] == "S16-F07" and (r["variant"] != "native/visible" or sys.platform.startswith("linux")))
             or (r["case"] == "S16-D10" and target and r["variant"].startswith(target + "/"))
         })

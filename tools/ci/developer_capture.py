@@ -365,6 +365,21 @@ def fixtures(*, native_gl=False):
             ("failure", "TestScenarioEventMoviesGL", "frames 9–12, decoded endpoints and matching audio extent"),
         ):
             yield ("S16-F08", f"native/hidden/{action}", "native", "tests/integration", test, message)
+        if sys.platform.startswith("linux"):
+            yield ("S16-F07", "native/visible", "window", "app/export", "TestVisibleReward",
+                   "window captured the player before and after the reward")
+    for driver, test, result in (
+        ("editor", "TestCodeSingleReward", "Code passed all assertions in the original single-reward scenario"),
+        ("cli", "TestScenarioCommands", "CLI single and suite runs agreed on 12 coins, one grant and the final hash"),
+        ("headless", "TestRewardScenario", "headless reward reached 12 coins and one grant at tick 60"),
+    ):
+        yield ("S16-F10", "native/" + driver, "nonative", "tests/integration", test, result)
+    yield ("S16-F10", "native/exported", "export", "app/export", "TestStandaloneReward",
+           "release player checked ticks 11, 12, 60 and rejected debug controls")
+    for target in acceptance.WEB:
+        _, browser, backend = target.split("/")
+        yield ("S16-F10", f"{backend}/{browser}", "browser", "app/export", "TestBrowserReward",
+               f"reward scriptreload/{target}/release checked")
     for action, package, test, message in (
         ("legacy", "format/capture", "TestTenSecondRecording", "300 frames, 480000 stereo pairs, three timed pulses"),
         ("pressure", "render/recording", "TestPressurePreservesEnd", "bounded capture queue, dropped frames counted, end preserved"),
@@ -699,7 +714,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
         if mode == "wasm":
             env.update(GOOS="js", GOARCH="wasm")
         tags = (["aego_nonative"] if mode == "nonative" else []) + (["aego_runtime"] if release else [])
-        if mode in ("export", "browser"):
+        if mode in ("export", "browser", "window"):
             tags.append("aego_export_smoke")
         graphical = mode == "native" and package in ("tests/modulecheck", "app/edit", "tests/integration")
         if graphical:
@@ -711,6 +726,10 @@ def capture(output, rows, *, selected=None, retry_reason=""):
             env.update(SDL_VIDEODRIVER="offscreen", LIBGL_ALWAYS_SOFTWARE="1",
                        GALLIUM_DRIVER="llvmpipe", LP_NUM_THREADS="2")
             environment = f"{host} SDL offscreen, software GL requested, dummy audio, temporary fixtures"
+        if mode == "window":
+            env.update(LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="2", SDL_VIDEODRIVER="x11")
+            runner = ["sh", os.path.relpath(ROOT / "tools/websmoke/private-xvfb.sh", ROOT / package)]
+            environment = f"{host} private X11 display, visible SDL window, software GL requested, dummy audio"
         if mode == "browser":
             env.pop("AEGO_EPISODE_CASE", None)
             env["AEGO_WEB_BROTLI"] = "off"
@@ -734,6 +753,8 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 command = (shlex.join(build) + " && (cd " + package + " && " + shlex.join(cmd) + ")").replace(str(exe), '"$BIN"')
                 if mode == "browser":
                     command = "unset AEGO_EPISODE_CASE && export AEGO_WEB_BROTLI=off LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 && " + command
+                if mode == "window":
+                    command = "export SDL_VIDEODRIVER=x11 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 && " + command
                 if mode == "wasm":
                     command = "GOOS=js GOARCH=wasm " + command
                     env = {"PATH": os.environ["PATH"], "GOMAXPROCS": "1", "TMPDIR": tempfile.gettempdir()}
@@ -749,7 +770,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if row["case"] in ("S16-F08", "S16-L04") or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K")):
+                    if row["case"] in ("S16-F08", "S16-F10", "S16-L04") or row["variant"] == "native/visible" or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K")):
                         success = success and guide_observed(text, message)
                     status = "PASS" if success else "FAIL"
                     reason = "" if success else f"Check {test} in {log.name}, group exit {code}"
@@ -763,8 +784,11 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                                                 "planVersion", "fixture")}
                     if mode == "browser":
                         parts = row["variant"].split("/")
-                        i = parts.index("web")
-                        proof["browser"], proof["backend"] = parts[i+1:i+3]
+                        if row["case"] == "S16-F10":
+                            proof["backend"], proof["browser"] = parts
+                        else:
+                            i = parts.index("web")
+                            proof["browser"], proof["backend"] = parts[i+1:i+3]
                     write(path, {**proof, **attempt, "checks": {test: success}, "group": group})
                     attempt["evidence"] = [proof_log, record(path, "observation")]
                     row.update(status=status, attempts=[*row["attempts"], attempt], reason=reason)

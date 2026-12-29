@@ -19,6 +19,11 @@ import (
 // Serve just the published directory, with the source unmounted for the entire browser session.
 func checkWebPlayer(t *testing.T, root string, r *Report, p *project.Project, game, scenario string) {
 	t.Helper()
+	checkWebGame(t, root, r, p, game, scenario, "")
+}
+
+func checkWebGame(t *testing.T, root string, r *Report, p *project.Project, game, scenario, replay string) {
+	t.Helper()
 	if r.Target != "web" || r.Binary != WebWasm || r.BinaryGzip <= 0 || r.BinarySize <= r.BinaryGzip {
 		t.Fatalf("invalid web target %q %s (%d/%d)", r.Target, r.Binary, r.BinaryGzip, r.BinarySize)
 	}
@@ -49,7 +54,7 @@ func checkWebPlayer(t *testing.T, root string, r *Report, p *project.Project, ga
 	}()
 	server := httptest.NewServer(http.FileServer(http.Dir(r.Out)))
 	defer server.Close()
-	cmd := exec.CommandContext(t.Context(), "node", "tools/websmoke/build-profile.mjs", server.URL+"/", game, r.Profile, scenario, data.Game.ApplicationID(), r.StartScene, string(viewport))
+	cmd := exec.CommandContext(t.Context(), "node", "tools/websmoke/build-profile.mjs", server.URL+"/", game, r.Profile, scenario, data.Game.ApplicationID(), r.StartScene, string(viewport), replay)
 	cmd.Dir = root
 	out, err := cmd.CombinedOutput()
 	if err != nil {

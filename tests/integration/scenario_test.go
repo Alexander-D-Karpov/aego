@@ -86,12 +86,29 @@ func TestRewardScenario(t *testing.T) {
 		t.Fatal(err)
 	}
 	r, err := run.RunScenario(p, "single-reward", 120, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	verifySingleReward(t, r)
+	t.Log("headless reward reached 12 coins and one grant at tick 60")
+}
+
+func verifySingleReward(t *testing.T, r run.ScenarioResult) {
+	t.Helper()
 	if len(r.Steps) != 12 || r.Steps[2].Line != 13 || r.Steps[2].Tick != 12 || r.Steps[2].Actual != "12" || r.Steps[2].Failed || r.Steps[11].Frame != 63 {
-		t.Fatalf("scenario steps: %+v (%v)", r.Steps, err)
+		t.Fatalf("scenario steps: %+v", r.Steps)
 	}
-	if err != nil || r.Tick != 60 || r.Frames != 63 || r.Step != 12 || len(r.Marks) != 1 || r.Marks[0].Tick != 12 || r.Actual != "1" {
-		t.Fatalf("%+v %v", r, err)
+	if r.Tick != 60 || r.Frames != 63 || r.Step != 12 || len(r.Marks) != 1 || r.Marks[0].Tick != 12 || r.Actual != "1" ||
+		r.Steps[0].Actual != "7" || r.Steps[10].Actual != "12" || r.Steps[11].Actual != "1" {
+		t.Fatalf("%+v", r)
 	}
+}
+
+func TestCodeSingleReward(t *testing.T) {
+	_, _, execute, verify := setupCodeScenario(t)
+	execute(scripteditor.CommandTestFile)
+	verify()
+	t.Log("Code passed all assertions in the original single-reward scenario")
 }
 
 func TestScenarioCommands(t *testing.T) {
@@ -108,11 +125,13 @@ func TestScenarioCommands(t *testing.T) {
 		if json.Unmarshal(buf.Bytes(), &result) != nil || code != 0 || result.Passed != 1 || len(result.Scenarios) != 1 || result.Scenarios[0].Tick != 60 {
 			t.Fatal(code, buf.String(), stderr.String())
 		}
+		verifySingleReward(t, result.Scenarios[0])
 		if want != "" && want != result.Scenarios[0].Hash {
 			t.Fatal("different scenario state", want, result.Scenarios[0].Hash)
 		}
 		want = result.Scenarios[0].Hash
 	}
+	t.Log("CLI single and suite runs agreed on 12 coins, one grant and the final hash")
 	kit, err := agent.NewKit(p, agent.Options{Run: run.AgentRunner()})
 	if err != nil {
 		t.Fatal(err)
