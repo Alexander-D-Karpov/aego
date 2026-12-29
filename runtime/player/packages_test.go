@@ -16,6 +16,7 @@ import (
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/stats"
 	"go.akarpov.ru/aego/runtime/bundle"
+	"go.akarpov.ru/aego/vfs"
 	"go.akarpov.ru/aego/vfs/pakfs"
 )
 
@@ -55,21 +56,66 @@ func splitFixture(t *testing.T) (*bundle.Data, *Bundle) {
 }
 
 func TestDeferredChapterInstallAndLease(t *testing.T) {
-	d, b := splitFixture(t)
-	dir := t.TempDir()
-	write := func(name string, raw []byte) {
-		t.Helper()
-		if err := os.WriteFile(filepath.Join(dir, name), raw, 0600); err != nil {
+	t.Run("remote", func(t *testing.T) {
+		d, b := splitFixture(t)
+		chapter := d.Packages[1].Archive
+		remote := new(deferredArchive)
+		b.generation = d.Generation
+		b.remote = make(map[string]remoteArchive)
+		for _, pkg := range d.Packages {
+			var r io.ReaderAt = bytes.NewReader(b.Files[pkg.Archive])
+			if pkg.Archive == chapter {
+				r = remote
+			}
+			b.remote[pkg.Archive] = remoteArchive{pkg.Archive, pkg.Size, r}
+		}
+		_, files, err := MountBytes(b)
+		if err != nil {
 			t.Fatal(err)
 		}
+		if remote.reads != 0 {
+			t.Fatal("requested chapter before first use")
+		}
+		checkChapterLease(t, files, b.Files[chapter], func(raw []byte) { remote.reader = bytes.NewReader(raw) })
+	})
+	if hostFiles {
+		t.Run("disk", func(t *testing.T) {
+			d, b := splitFixture(t)
+			dir := t.TempDir()
+			write := func(name string, raw []byte) {
+				t.Helper()
+				if err := os.WriteFile(filepath.Join(dir, name), raw, 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			write(bundle.ManifestFile, b.Manifest)
+			base, chapter := d.Packages[0].Archive, d.Packages[1].Archive
+			write(base, b.Files[base])
+			_, files, err := Mount(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			checkChapterLease(t, files, b.Files[chapter], func(raw []byte) { write(chapter, raw) })
+		})
 	}
-	write(bundle.ManifestFile, b.Manifest)
-	base, chapter := d.Packages[0].Archive, d.Packages[1].Archive
-	write(base, b.Files[base])
-	_, fs, err := Mount(dir)
-	if err != nil {
-		t.Fatal(err)
+}
+
+// A reader is registered before its chapter is available to the browser.
+type deferredArchive struct {
+	reader *bytes.Reader
+	reads  int
+}
+
+func (a *deferredArchive) ReadAt(p []byte, off int64) (int, error) {
+	a.reads++
+	if a.reader == nil {
+		return 0, os.ErrNotExist
 	}
+	return a.reader.ReadAt(p, off)
+}
+
+func checkChapterLease(t *testing.T, fs *vfs.VFS, chapter []byte, install func([]byte)) {
+	t.Helper()
 	defer fs.Unmount(bundle.Scheme)
 	if data, err := fs.ReadFile(bundle.ArtifactPath("start")); err != nil || string(data) != "start" {
 		t.Fatal(data, err)
@@ -78,13 +124,13 @@ func TestDeferredChapterInstallAndLease(t *testing.T) {
 	if _, err := fs.Open(path); err == nil {
 		t.Fatal("missing chapter accepted")
 	}
-	raw := bytes.Clone(b.Files[chapter])
+	raw := bytes.Clone(chapter)
 	raw[len(raw)-1] ^= 1
-	write(chapter, raw)
+	install(raw)
 	if _, err := fs.Open(path); err == nil {
 		t.Fatal("damaged chapter accepted")
 	}
-	write(chapter, b.Files[chapter])
+	install(chapter)
 	f, err := fs.Open(path)
 	if err != nil {
 		t.Fatal(err)
