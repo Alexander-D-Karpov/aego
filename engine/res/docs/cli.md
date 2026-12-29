@@ -313,7 +313,9 @@ Set the manifest's strong `ETag` to its quoted lowercase SHA-256 digest to enabl
 
 With `--split-levels`, video pages used by the opening scene go in the shared package. The player can open the core package without fetching the whole film, even if the server always sends complete files. Video exclusive to a later chapter stays in its level package. The initial download plan allows up to 2,048 ranges and 32 MiB across all packages. WASM and subsequent reads are separate.
 
-For web hosting, serve each release at a distinct URL. Serve WASM as `application/wasm` and archives as `application/octet-stream` with byte ranges and no transparent recompression. For cross-origin delivery allow the game origin and expose `Content-Range` and `ETag`. Cache immutable URLs only while their contents stay fixed.
+For web hosting, serve each release at a distinct URL. Serve WASM as `application/wasm` and archives as `application/octet-stream` with byte ranges and no transparent recompression. For cross-origin delivery allow the game origin and the `Range` and `If-Range` request headers. Expose `Content-Range`, `Content-Encoding`, `Retry-After` and `ETag`. Cache immutable URLs only while their contents stay fixed.
+
+If the archive ETag changes or the server returns 416, the player stops using the old ranges and fetches the catalog again. Reload the page after restoring the matching release. If a server sends the entire archive instead of a range, the browser can cache up to 64 MiB across all archives. In a secure context the loader checks the manifest and full responses against the SHA-256 digests in `files.json`. The player also checks the package table and each entry it reads.
 
 ### Save a Web game for offline play
 

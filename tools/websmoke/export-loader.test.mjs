@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
+import {createHash, webcrypto} from "node:crypto";
 
-const loader = readFileSync(new URL("../../app/export/web/loader.js", import.meta.url), "utf8");
+const loader = ["delivery", "loader"].map(name =>
+    readFileSync(new URL(`../../app/export/web/${name}.js`, import.meta.url), "utf8")).join("\n");
 const index = { wasm: 3, manifest: { path: "manifest", size: 1 }, files: [{ path: "world.aepak", size: 2 }] };
 
 function launch({ listing = index, responses = {}, run = () => {}, navigator } = {}) {
@@ -23,7 +25,7 @@ function launch({ listing = index, responses = {}, run = () => {}, navigator } =
     };
     const calls = [];
     const context = vm.createContext({
-        navigator, document, performance, AbortController, setTimeout, clearTimeout, TextDecoder, Uint8Array,
+        navigator, document, crypto:webcrypto, performance, AbortController, setTimeout, clearTimeout, TextDecoder, Uint8Array,
         fetch: async (url, { signal, headers, cache }) => {
             calls.push(url);
             if (url.startsWith("data/files.json")) return new Response(JSON.stringify(listing));
@@ -407,4 +409,42 @@ test("large 200 fallback and transformed or mis-sized responses are rejected", a
         assert.equal(await finished,"running");
         await assert.rejects(context.aegoData.readArchive(3,2), error);
     }
+});
+
+test("the archive digest covers bytes outside the requested range before a full response is cached", async () => {
+    const bytes = new Uint8Array(archive.size);
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    const {finished, context, calls} = launch({
+        listing: {...index, generation, files: [{...archive,sha256},{...second,sha256}]},
+        responses: {
+            ["data/"+archive.path]: () => new Response(bytes.with(0,1)),
+            ["data/"+second.path]: () => new Response(bytes),
+        },
+    });
+    assert.equal(await finished,"running");
+    const [bad,good] = context.aegoData.archives;
+    await assert.rejects(bad.read(3,2),/checksum mismatch/);
+    await assert.rejects(bad.read(3,2),/reload the catalog/);
+    assert.deepEqual([...await good.read(3,2)],[0,0]);
+    assert.deepEqual([...await good.read(7,2)],[0,0]);
+    assert.equal(calls.filter(url=>url.endsWith(".aepak")).length,2);
+});
+
+test("a manifest from a different release cannot launch a game even at the expected size", async () => {
+    const {finished,context} = launch({listing:{...index,manifest:{...index.manifest,sha256:"0".repeat(64)}}});
+    assert.match(await finished,/checksum mismatch/);
+    assert.equal(context.aegoData,undefined);
+});
+
+test("parallel invalid ranges invalidate the reader together and refresh the catalog once", async () => {
+    const {finished,context,calls} = launch({
+        listing:{...index,files:[archive]},
+        responses:{["data/"+archive.path]:()=>new Response(null,{status:416})},
+    });
+    assert.equal(await finished,"running");
+    const read = context.aegoData.readArchive;
+    await Promise.all([3,7].map(at=>assert.rejects(read(at,2),/416.*check archive size/)));
+    await assert.rejects(read(3,2),/reload the catalog/);
+    assert.equal(calls.filter(url=>url.startsWith("data/files.json")).length,2);
+    assert.equal(calls.filter(url=>url.endsWith(".aepak")).length,2);
 });

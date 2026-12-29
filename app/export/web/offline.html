@@ -97,7 +97,7 @@ if (!revision) {
     statusLine.textContent = hint;
     button.disabled = false;
     api.addEventListener("message", event => {
-        if (event.data?.revision !== revision || event.origin !== location.origin) return;
+        if (!button.disabled || button.hidden || event.data?.revision !== revision || event.origin !== location.origin) return;
         bar.value = event.data.received;
         statusLine.textContent = size(bar.value) + " / " + size(bytes);
     });

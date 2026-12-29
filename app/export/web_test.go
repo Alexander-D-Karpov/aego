@@ -3,6 +3,7 @@ package export
 import (
 	"bytes"
 	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"maps"
 	"os"
@@ -63,6 +64,10 @@ func TestPackWeb(t *testing.T) {
 	}
 	j.l = layoutFor(webTarget, out, j.p)
 	if err := os.MkdirAll(j.l.data, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	manifest := []byte("manifest")
+	if err := os.WriteFile(filepath.Join(j.l.data, bundle.ManifestFile), manifest, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(j.l.binary(), wasm, 0o644); err != nil {
@@ -127,6 +132,10 @@ func TestPackWeb(t *testing.T) {
 	var list webList
 	if err := json.Unmarshal(raw, &list); err != nil {
 		t.Fatal(err)
+	}
+	digest := sha256.Sum256(manifest)
+	if list.Manifest.SHA256 != hex.EncodeToString(digest[:]) {
+		t.Fatal("missing manifest integrity", list.Manifest)
 	}
 	if list.Wasm != int64(len(wasm)) || list.Manifest.Size != 8 || len(list.Files) != 1 || list.Files[0].Path != "artifacts/a.tex" {
 		t.Fatalf("files.json %+v", list)

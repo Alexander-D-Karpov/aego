@@ -1,6 +1,7 @@
 package export
 
 import (
+	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"os"
@@ -88,6 +89,8 @@ func (j *job) writePackages(d *bundle.Data, inputs []pakfs.InputFile, ranged boo
 		total += size
 		f := webFile{Path: name, Size: size, Range: ranged || j.opt.hasCatalog()}
 		if j.t.Web() && f.Range {
+			sum := sha256.Sum256(raw)
+			f.SHA256 = hex.EncodeToString(sum[:])
 			f.Startup = budget.ranges(d.Index, d.Game.MainScene, pak)
 		}
 		j.files = append(j.files, f)

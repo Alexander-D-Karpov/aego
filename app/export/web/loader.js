@@ -37,7 +37,6 @@
             : (ru ? "Выключить звук" : "Mute");
         mute.setAttribute("aria-label", mute.title);
     };
-    const PARALLEL = 6;
     const started = performance.now();
     let total = 0;
     let wire = 0;
@@ -144,248 +143,12 @@
         status.textContent = `${mb((got * wire) / total)} of ${mb(wire)}`;
     }
 
-    // A request that delivers nothing for STALL ms is aborted and made again past the HTTP cache; a stuck cache entry must not leave the page on "Loading…".
-    const STALL = 8000;
-    const TRIES = 3;
-
-    const downloads = new AbortController();
-    const indexLimit = 32 * 1024 * 1024;
-
-    // A sparse HTTP cache can return a valid Content-Range but only the first fragment of its body.
-    class ShortRangeError extends Error {}
-    class TransientFetch extends Error {
-        constructor(message, delay = 100) { super(message); this.delay = delay; }
-    }
-    const fullBudget = 64 * 1024 * 1024;
-    let fullBytes = 0;
-
-    function pause(ms, signal) {
-        return new Promise((resolve, reject) => {
-            const finish = () => {
-                clearTimeout(timer);
-                signal?.removeEventListener("abort", finish);
-                downloads.signal.removeEventListener("abort", finish);
-                const error = signal?.aborted ? signal.reason : downloads.signal.reason;
-                if (error) reject(error);
-                else resolve();
-            };
-            const timer = setTimeout(finish, ms);
-            signal?.addEventListener("abort", finish, { once: true });
-            downloads.signal.addEventListener("abort", finish, { once: true });
-            if (signal?.aborted || downloads.signal.aborted) finish();
-        });
-    }
-
-    async function readOnce(url, cache, expected, range) {
-        const ctl = new AbortController();
-        const abort = () => ctl.abort();
-        if (downloads.signal.aborted) throw downloads.signal.reason;
-        const signal = range?.signal;
-        if (signal?.aborted) throw signal.reason;
-        downloads.signal.addEventListener("abort", abort, { once: true });
-        signal?.addEventListener("abort", abort, { once: true });
-        let timer = setTimeout(() => ctl.abort(), STALL);
-        const kick = () => {
-            clearTimeout(timer);
-            timer = setTimeout(() => ctl.abort(), STALL);
-        };
-        let counted = 0, reserved = 0;
-        try {
-            const headers = range ? { Range: `bytes=${range.at}-${range.at + range.length - 1}` } : {};
-            const resp = await fetch(url, { signal: ctl.signal, cache, headers, redirect: "error" });
-            if (resp.redirected) throw new Error("Unexpected redirect for " + url);
-            if (resp.status === 304 && cache === "default") throw new TransientFetch(url + ": missing cached response", 0);
-            if (resp.status === 429 || (resp.status >= 500 && resp.status < 600)) {
-                const raw = resp.headers.get("Retry-After");
-                const delay = raw == null ? 100 : /^\d+$/.test(raw) ? Number(raw) * 1000 : Date.parse(raw) - Date.now();
-                if (Number.isFinite(delay) && delay <= 5000) throw new TransientFetch(url + ": HTTP " + resp.status, Math.max(0, delay));
-            }
-            if (range && resp.status === 416) {
-                range.identity.invalid = true;
-                throw new Error(url + ": range no longer available (416), reload the catalog");
-            }
-            if (!resp.ok) throw new Error(`${url}: HTTP ${resp.status}`);
-            kick();
-            if (range) {
-                const encoding = resp.headers.get("Content-Encoding");
-                if (encoding && encoding.toLowerCase() !== "identity") throw new Error(url + ": unexpected archive encoding");
-                const identity = range.identity;
-                const tag = resp.headers.get("ETag");
-                if (identity.invalid || (identity.etag !== undefined && identity.etag !== tag)) {
-                    identity.invalid = true;
-                    throw new Error(url + ": archive changed, reload the catalog");
-                }
-                identity.etag = tag;
-                if (resp.status === 200) {
-                    if (expected > fullBudget - fullBytes) throw new Error(url + ": full response exceeds archive cache budget");
-                    reserved = expected;
-                    fullBytes += reserved;
-                }
-            }
-            if (range && resp.status === 206) {
-                const want = `bytes ${range.at}-${range.at + range.length - 1}/${expected}`;
-                if (resp.headers.get("Content-Range") !== want) throw new Error(`${url}: invalid Content-Range`);
-                expected = range.length;
-            } else if (range && resp.status !== 200) {
-                throw new Error(`${url}: unexpected archive response ${resp.status}`);
-            }
-            const declared = resp.headers.get("Content-Length");
-            if (range && declared !== null && (!/^\d+$/.test(declared) || Number(declared) !== expected)) {
-                throw new Error(url + ": invalid Content-Length");
-            }
-            const limit = expected ?? indexLimit;
-            const check = (size, complete) => {
-                if (size > limit || (complete && expected !== undefined && size !== expected)) {
-                    const Failure = range && resp.status === 206 && size < limit ? ShortRangeError : Error;
-                    throw new Failure(`${url}: unexpected download size ${size} (expected ${expected ?? "at most " + limit})`);
-                }
-            };
-            if (!resp.body) {
-                const all = new Uint8Array(await resp.arrayBuffer());
-                check(all.byteLength, true);
-                if (!range) progress(all.byteLength);
-                return all;
-            }
-            const out = expected === undefined ? null : new Uint8Array(expected);
-            const parts = [];
-            const reader = resp.body.getReader();
-            for (;;) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                kick();
-                check(counted + value.byteLength, false);
-                if (out) out.set(value, counted);
-                else parts.push(value);
-                counted += value.byteLength;
-                if (!range) progress(value.byteLength);
-            }
-            check(counted, true);
-            if (out) return out;
-            const joined = new Uint8Array(counted);
-            let at = 0;
-            for (const part of parts) {
-                joined.set(part, at);
-                at += part.byteLength;
-            }
-            return joined;
-        } catch (e) {
-            ctl.abort();
-            fullBytes -= reserved;
-            if (!range) got -= counted;
-            throw e;
-        } finally {
-            signal?.removeEventListener("abort", abort);
-            downloads.signal.removeEventListener("abort", abort);
-            clearTimeout(timer);
-        }
-    }
-
-    async function read(url, expected, range) {
-        for (let i = 0; ; i++) {
-            try {
-                return await readOnce(url, i === 0 ? "default" : "reload", expected, range);
-            } catch (e) {
-                if (range?.signal?.aborted) throw range.signal.reason;
-                const transient = e instanceof TransientFetch || e?.name === "TypeError";
-                const retry = transient || e?.name === "AbortError" || (i === 0 && e instanceof ShortRangeError);
-                if (downloads.signal.aborted || !retry || i + 1 >= TRIES) throw e;
-                if (transient) await pause(e.delay ?? 100 * (i + 1), range?.signal);
-            }
-        }
-    }
-
-    function sharedRead(pending, key, signal, fetchBytes) {
-        let request = pending.get(key);
-        if (!request) {
-            const controller = new AbortController();
-            request = { controller, owners: 0, promise: fetchBytes(controller.signal) };
-            pending.set(key, request);
-        }
-        request.owners++;
-        return new Promise((resolve, reject) => {
-            let closed = false;
-            const finish = (done, value) => {
-                if (closed) return;
-                closed = true;
-                signal?.removeEventListener("abort", abort);
-                if (--request.owners === 0) {
-                    pending.delete(key);
-                    if (signal?.aborted) request.controller.abort();
-                }
-                done(value);
-            };
-            const abort = () => finish(reject, signal.reason);
-            request.promise.then(bytes => finish(resolve, bytes), error => finish(reject, error));
-            signal?.addEventListener("abort", abort, { once: true });
-            if (signal?.aborted) abort();
-        });
-    }
-
-    function archiveReader(file, generation) {
-        let full;
-        const ready = new Map(), pending = new Map();
-        const identity = { generation, path: file.path };
-        async function get(at, length, signal) {
-            if (signal?.aborted) throw signal.reason;
-            if (!Number.isSafeInteger(at) || !Number.isSafeInteger(length) || at < 0 ||
-                length <= 0 || at + length > file.size) throw new Error("Invalid archive range");
-            if (identity.invalid) throw new Error("Archive changed, reload the catalog");
-            const hit = ready.get(at);
-            if (hit?.length === length) return hit;
-            if (!full) {
-                return sharedRead(pending, at + ":" + length, signal, async owner => {
-                    const bytes = await read("data/" + identity.path, file.size, { at, length, signal: owner, identity });
-                    if (bytes.length === file.size) {
-                        if (full || identity.invalid || owner.aborted) fullBytes -= bytes.length;
-                        else { full = bytes; ready.clear(); }
-                    }
-                    if (owner.aborted) throw owner.reason;
-                    if (identity.invalid) throw new Error("Archive changed, reload the catalog");
-                    return bytes.length === file.size ? full.subarray(at, at + length) : bytes;
-                });
-            }
-            return full.subarray(at, at + length);
-        }
-        const startup = file.startup ?? [];
-        let size = 0, end = 0;
-        if (!Array.isArray(startup) || startup.length > 2048) throw new Error("Invalid startup plan");
-        for (const item of startup) {
-            if (!Array.isArray(item) || item.length !== 2) throw new Error("Invalid startup range");
-            const [at, length] = item;
-            if (!Number.isSafeInteger(at) || !Number.isSafeInteger(length) || at < end || length <= 0 ||
-                at > file.size - length || (size += length) > 32 * 1024 * 1024) throw new Error("Invalid startup range");
-            end = at + length;
-        }
-        const retain = async ([at, length]) => {
-            const bytes = await get(at, length);
-            if (!full) ready.set(at, bytes);
-            progress(length);
-        };
-        return { path: file.path, generation, size: file.size, read: get, bytes: size, count: startup.length,
-            async preload() {
-                if (!startup.length) return;
-                await retain(startup[0]);
-                if (!full) await each(startup.slice(1), retain);
-                else progress(size - startup[0][1]);
-            }
-        };
-    }
-
-    async function readJSON(url) {
-        return JSON.parse(new TextDecoder().decode(await read(url)));
-    }
-
-    async function each(items, fn) {
-        let next = 0;
-        const worker = async () => {
-            while (next < items.length) await fn(items[next++]);
-        };
-        await Promise.all(Array.from({ length: Math.min(PARALLEL, items.length) }, worker));
-    }
+    const delivery = aegoDelivery(build, progress);
+    const {catalog, archiveReader, read, each, indexLimit} = delivery;
 
     async function start() {
         // Compile alongside the game download; a failure remains a startup-only local-audio fallback and cannot replay an attached Worker.
-        const list = await readJSON(`data/files.json?v=${build}`);
+        const list = await catalog();
         const files = Object.create(null);
         const paths = new Set();
         if (!Number.isSafeInteger(list.wasm) || list.wasm <= 0 || !Array.isArray(list.files)) {
@@ -394,7 +157,7 @@
         got = 0;
         let data = 0;
         for (const entry of [list.manifest, ...list.files]) {
-            if (!entry || typeof entry.path !== "string" || paths.has(entry.path) ||
+            if (!entry || (entry.sha256 !== undefined && !/^[a-f0-9]{64}$/.test(entry.sha256)) || typeof entry.path !== "string" || paths.has(entry.path) ||
                 entry.path.split("/").some(part => !part || part === "." || part === "..") ||
                 /[\\?#%]/.test(entry.path) || !Number.isSafeInteger(entry.size) || entry.size < 0) {
                 throw new Error("Invalid web export file");
@@ -424,7 +187,7 @@
         wire = (list.wasmGzip || list.wasm) + data;
         const [bytes, manifest, audio] = await Promise.all([
             read(`game.wasm?v=${build}`, list.wasm),
-            read(`data/${list.manifest.path}?v=${build}`, list.manifest.size),
+            read(`data/${list.manifest.path}?v=${build}`, list.manifest.size, undefined, list.manifest.sha256),
             typeof globalThis.AegoPrepareAudioWorker === "function"
                 ? globalThis.AegoPrepareAudioWorker(`audio-mixer.wasm?v=${build}`, `audio-worker.js?v=${build}`)
                 : null,
@@ -465,7 +228,7 @@
 
     if (typeof WebAssembly !== "object") fail("this browser has no WebAssembly");
     else start().catch((e) => {
-        downloads.abort();
+        delivery.cancel();
         globalThis.aegoData = undefined;
         fail(e && e.message ? e.message : e);
     });

@@ -5,6 +5,10 @@ const timeout = 60000;
 async function install(page,base) {
     await page.goto(base+"offline.html");
     await page.click("#install");
+    return installationResult(page,base);
+}
+
+async function installationResult(page,base) {
     await page.waitForFunction(()=>!document.querySelector("#play").hidden || !document.querySelector("#install").disabled,null,{timeout});
     assert.ok(await page.locator("#play").isVisible(),await page.locator("#status").innerText());
     const revision = await page.locator("html").getAttribute("data-revision");
@@ -110,7 +114,22 @@ export async function offlineEpisode(ctx,base,backend,ref,transfer,slot,blockNet
     const setup = await ctx.newPage();
     const second = await ctx.newPage();
     let active = await ctx.newPage();
-    const [id,other] = await Promise.all([install(setup,base),install(second,base)]);
+    // A progress message from the first tab must not move the button under the second pointer.
+    await second.goto(base+"offline.html");
+    const button = second.locator("#install");
+    const position = await button.boundingBox();
+    const hint = await second.locator("#status").innerText();
+    await second.evaluate(()=>navigator.serviceWorker.addEventListener("message",event=>{
+        if (event.data?.received) globalThis.peerProgress = true;
+    }));
+    await button.hover();
+    await second.mouse.down();
+    const first = install(setup,base);
+    await second.waitForFunction(()=>globalThis.peerProgress,null,{timeout});
+    assert.equal(await second.locator("#status").innerText(),hint);
+    assert.deepEqual(await button.boundingBox(),position);
+    await second.mouse.up();
+    const [id,other] = await Promise.all([first,installationResult(second,base)]);
     assert.equal(id,other);
     blockNetwork(true);
     try {

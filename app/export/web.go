@@ -52,6 +52,7 @@ type webFile struct {
 	Path    string      `json:"path"`
 	Size    int64       `json:"size"`
 	Range   bool        `json:"range,omitempty"`
+	SHA256  string      `json:"sha256,omitempty"`
 	Startup [][2]uint64 `json:"startup,omitempty"`
 }
 
@@ -228,6 +229,11 @@ func (j *job) writeWebFiles() error {
 	if err != nil {
 		return err
 	}
+	delivery, err := webFS.ReadFile("web/delivery.js")
+	if err != nil {
+		return err
+	}
+	loader = bytes.Join([][]byte{[]byte("(() => {"), delivery, loader, []byte("})();")}, []byte("\n"))
 	if j.p.Window.AllowRecording {
 		recorder, err := fs.ReadFile(webFS, "web/recording.js")
 		if err != nil {
@@ -255,14 +261,24 @@ func (j *job) writeWebFiles() error {
 			return err
 		}
 	}
-	list, err := json.Marshal(webList{Generation: j.generation, Wasm: j.rep.BinarySize, WasmGzip: j.rep.BinaryGzip, Manifest: webFile{Path: bundle.ManifestFile, Size: j.manifestSize}, Files: j.files})
+	manifest := webFile{Path: bundle.ManifestFile, Size: j.manifestSize}
+	raw, err := os.ReadFile(filepath.Join(j.l.data, manifest.Path))
+	if err != nil {
+		return err
+	}
+	if int64(len(raw)) != manifest.Size {
+		return fmt.Errorf("web manifest changed during export")
+	}
+	sum := sha256.Sum256(raw)
+	manifest.SHA256 = hex.EncodeToString(sum[:])
+	list, err := json.Marshal(webList{Generation: j.generation, Wasm: j.rep.BinarySize, WasmGzip: j.rep.BinaryGzip, Manifest: manifest, Files: j.files})
 	if err != nil {
 		return err
 	}
 	if err := writeFile(filepath.Join(j.l.data, WebFiles), list, WebFiles); err != nil {
 		return err
 	}
-	build, err := j.webBuild(exec, loader, host, worker, reactor)
+	build, err := j.webBuild(exec, loader, host, worker, reactor, list)
 	if err != nil {
 		return err
 	}
