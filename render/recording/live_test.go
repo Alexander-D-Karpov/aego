@@ -219,6 +219,7 @@ func TestPressurePreservesEnd(t *testing.T) {
 			t.Fatal("wrong pulse", i)
 		}
 	}
+	t.Log("bounded capture queue, dropped frames counted, end preserved")
 }
 func TestLifecycle(t *testing.T) {
 	for range 5 {

@@ -111,6 +111,11 @@ func videoWorld(t *testing.T) (*Service, *trackProbe, scene.NodeHandle, ids.Asse
 	if err != nil {
 		t.Fatal(err)
 	}
+	return worldWithVideo(t, m, img)
+}
+
+func worldWithVideo(t *testing.T, m *matroska.Movie, img image.Image) (*Service, *trackProbe, scene.NodeHandle, ids.AssetID) {
+	t.Helper()
 	var poster bytes.Buffer
 	if err := jpeg.Encode(&poster, img, nil); err != nil {
 		t.Fatal(err)
@@ -149,8 +154,11 @@ func waitPicture(t *testing.T, s *Service, h scene.NodeHandle, frame int) {
 	for {
 		presentSystem{}.Run(&engine.Context{World: s.world})
 		v := s.movieSlot(videoTarget{h, "Feed"})
-		if v == nil || v.fault != nil || v.player.Status().Err != nil {
-			t.Fatal("decoder error", v)
+		if v == nil {
+			t.Fatal("missing player for Feed")
+		}
+		if v.fault != nil || v.player.Status().Err != nil {
+			t.Fatal("decoder error", v.fault, v.player.Status().Err)
 		}
 		if v.player.Picture().Index == frame {
 			return

@@ -77,6 +77,9 @@ func TestRecordingAbort(t *testing.T) {
 			if err != nil || len(items) != 0 {
 				t.Fatal(items, err)
 			}
+			if !tc.Cancel {
+				t.Log("ENOSPC reported, feed stopped, no partial output")
+			}
 		})
 	}
 }

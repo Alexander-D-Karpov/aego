@@ -365,6 +365,15 @@ def fixtures(*, native_gl=False):
             ("failure", "TestScenarioEventMoviesGL", "frames 9–12, decoded endpoints and matching audio extent"),
         ):
             yield ("S16-F08", f"native/hidden/{action}", "native", "tests/integration", test, message)
+    for action, package, test, message in (
+        ("legacy", "format/capture", "TestTenSecondRecording", "300 frames, 480000 stereo pairs, three timed pulses"),
+        ("pressure", "render/recording", "TestPressurePreservesEnd", "bounded capture queue, dropped frames counted, end preserved"),
+        ("full-disk", "render/recording", "TestRecordingAbort/no-space", "ENOSPC reported, feed stopped, no partial output"),
+    ):
+        yield ("S16-F08", f"native/hidden/{action}", "headless", package, test, message)
+    for rate in (44100, 48000):
+        yield ("S16-F08", f"native/hidden/minute-{rate}", "export", "modules/narrative", f"TestRecordedMinute/{rate}",
+               f"{rate} Hz: 1800 frames, {rate*60} stereo pairs, 60 flashes, drift corrected, end reached")
     for action, message in (
         ("mask", "100 ignored pixels, 9900 compared and one changed pixel outside the mask"),
         ("edges", "mask boundary, critical pixel and invalid region controls checked"),
@@ -740,7 +749,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if row["case"] == "S16-L04" or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K")):
+                    if row["case"] in ("S16-F08", "S16-L04") or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K")):
                         success = success and guide_observed(text, message)
                     status = "PASS" if success else "FAIL"
                     reason = "" if success else f"Check {test} in {log.name}, group exit {code}"

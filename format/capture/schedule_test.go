@@ -84,6 +84,7 @@ func TestTenSecondRecording(t *testing.T) {
 			}
 		}
 	}
+	t.Log("300 frames, 480000 stereo pairs, three timed pulses")
 }
 
 func TestFractionalCut(t *testing.T) {

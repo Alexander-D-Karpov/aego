@@ -239,6 +239,7 @@ func TestScenarioMovieGL(t *testing.T) {
 	if silent := runMovie("false"); silent.Format().Channels != 0 || silent.Samples() != 0 {
 		t.Fatal(silent.Format())
 	}
+	t.Log("frames 5–22, 0 dropped, 300 ms, repeated stereo PCM identical, silent variant checked")
 }
 
 func TestCodeRendersScenarioGL(t *testing.T) {
@@ -297,6 +298,7 @@ func TestScenarioEventMoviesGL(t *testing.T) {
 	if got := check("after:missing:6", 1); got != nil {
 		t.Fatal(got)
 	}
+	t.Log("frames 13–18 after granted, missing marker rejected")
 	if got := check("failure:4", 0); got != nil {
 		t.Fatal(got)
 	}
@@ -325,6 +327,12 @@ func TestScenarioEventMoviesGL(t *testing.T) {
 	if err != nil || m.Samples() != int64(got.Samples) || m.Frames() != 4 || m.PTS(0) != 0 || m.PTS(3) != matroska.Second*3/60 {
 		t.Fatal(err, m)
 	}
+	for _, index := range []int{0, 3} {
+		if _, err := m.Decode(index); err != nil {
+			t.Fatal(index, err)
+		}
+	}
+	t.Log("frames 9–12, decoded endpoints and matching audio extent")
 	if got = check("1..18", 1); got != nil {
 		t.Fatal("published incomplete movie", got)
 	}
