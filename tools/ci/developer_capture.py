@@ -100,6 +100,7 @@ def export_cases():
         "S16-J05": ("TestEpisodeHTTP", "delivery"),
         "S16-J06": ("TestEpisodeQueue", "queue"),
         "S16-J07": ("TestEpisodeUpdate", "update"),
+        "S16-J08": ("TestEpisodeRestart", "restart"),
         "S16-J09": ("TestEpisodeReject", "rejection"),
     }
     for row in acceptance.cases():

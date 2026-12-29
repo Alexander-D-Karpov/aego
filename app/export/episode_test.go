@@ -110,6 +110,11 @@ func exportEpisode(t *testing.T, p *project.Project, layout string) episode {
 
 func playEpisode(t *testing.T, dir string) {
 	t.Helper()
+	runEpisode(t, dir, nil)
+}
+
+func runEpisode(t *testing.T, dir string, onLine func()) {
+	t.Helper()
 	g, err := player.Open(player.Config{Headless: true, Data: dir, NoProfile: true, Logger: log.Nop(), Seed: 42, FrameTime: 1.0 / 60})
 	if err != nil {
 		t.Fatal(err)
@@ -123,6 +128,9 @@ func playEpisode(t *testing.T, dir string) {
 		for _, node := range g.Scene.PreOrder() {
 			for _, el := range ui.Elements(node) {
 				if el.Visible && el.Enabled && el.Action == "watchNext" && el.Text == "Keep listening" {
+					if onLine != nil {
+						onLine()
+					}
 					return
 				}
 			}

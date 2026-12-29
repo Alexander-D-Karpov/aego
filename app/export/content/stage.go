@@ -122,7 +122,7 @@ func stage(ctx context.Context, store, want string, quota int64, next *Catalog, 
 		return result, err
 	}
 	s.Trial = want
-	if err = publish(r, s); err != nil {
+	if err = publish(ctx, r, s); err != nil {
 		return result, err
 	}
 	result.Selection = s
@@ -180,7 +180,10 @@ func (out *Result) transfer(ctx context.Context, src readBlock, r *os.Root, tmp 
 		if err = ctx.Err(); err != nil {
 			return err
 		}
-		if err = out.reconstruct(ctx, stage, base, src, obj, index, buf, func() { observe.report(Downloading, out, next) }); err != nil {
+		if err = out.reconstruct(ctx, stage, base, src, obj, index, buf, func() {
+			observe.report(Downloading, out, next)
+			trace(ctx, Checkpoint{Step: BlockVerified, Revision: next.Revision, Verified: out.Transferred + out.Resumed + out.Reused, Total: next.Bytes})
+		}); err != nil {
 			return fmt.Errorf("%s: %w", obj.Path, err)
 		}
 	}

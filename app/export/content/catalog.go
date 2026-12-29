@@ -142,6 +142,7 @@ func Verify(ctx context.Context, dir string) (*Catalog, error) {
 	if d.Generation != c.Generation {
 		return nil, errors.New("content changed during verification")
 	}
+	trace(ctx, Checkpoint{Step: CheckingFiles, Revision: c.Revision, Total: c.Bytes})
 	for _, p := range d.Packages {
 		for _, path := range p.Paths {
 			f, err := fs.OpenContext(ctx, bundle.Scheme+"://"+path)

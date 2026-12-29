@@ -106,7 +106,7 @@ func lock(dir string, init bool) (*os.Root, func(), error) {
 	}
 	done := func() { osfs.Unlock(g); g.Close(); r.Close() }
 	if _, e := r.Lstat(pointer); init && os.IsNotExist(e) && only(r, guard, pointer+".next") {
-		if err = publish(r, Selection{}); err != nil {
+		if err = publish(context.Background(), r, Selection{}); err != nil {
 			done()
 			return nil, nil, err
 		}
@@ -145,7 +145,7 @@ func syncDir(r *os.Root) error {
 	return d.Sync()
 }
 
-func publish(r *os.Root, s Selection) error {
+func publish(ctx context.Context, r *os.Root, s Selection) error {
 	data, err := json.Marshal(s)
 	if err != nil {
 		return err
@@ -169,10 +169,22 @@ func publish(r *os.Root, s Selection) error {
 	if err = errors.Join(err, f.Close()); err != nil {
 		return err
 	}
+	target := s.Current
+	if s.Trial != "" {
+		target = s.Trial
+	}
+	trace(ctx, Checkpoint{Step: Committing, Revision: target})
+	if err = ctx.Err(); err != nil {
+		return err
+	}
 	if err = r.Rename(temp, pointer); err != nil {
 		return err
 	}
-	return syncDir(r)
+	if err = syncDir(r); err != nil {
+		return err
+	}
+	trace(ctx, Checkpoint{Step: Committed, Revision: target})
+	return nil
 }
 
 func checked(ctx context.Context, store, id string) (*Catalog, error) {
@@ -226,7 +238,7 @@ func Select(ctx context.Context, store, id string, rollback bool) (Selection, er
 	if err = ctx.Err(); err != nil {
 		return Selection{}, err
 	}
-	return s, publish(r, s)
+	return s, publish(ctx, r, s)
 }
 
 func used(r *os.Root, budget int64) (int64, error) {
