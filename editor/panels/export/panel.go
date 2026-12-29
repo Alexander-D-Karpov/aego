@@ -518,6 +518,9 @@ func (p *Panel) actions(ui *uicore.Context, out string, checkOnly bool) {
 	if action("check", "ui.check", i18n.Tr("editor.export.action.check", "Check"), checkOnly) {
 		p.check()
 	}
+	if store, ok := x.(services.ContentStore); ok && p.d.PickFolder != nil && p.d.Tasks != nil && p.d.Ask != nil && action("cache", "file.folder", cacheTitle(), false) {
+		p.d.PickFolder(filepath.Dir(out), func(folder string) { p.inspectStore(store, folder, nil) })
+	}
 	if done {
 		if action("reveal", "file.folder", i18n.Tr("editor.export.action.reveal", "Open Folder"), false) {
 			if err := x.Reveal(p.rep.Out); err != nil {

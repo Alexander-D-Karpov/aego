@@ -287,6 +287,12 @@ aego content status versions
 
 Choose a new directory for `versions`. The first command in the content group computes the catalog from disk. Verification also mounts the archives and reads their entries. Stage checks each block, reuses matching bytes from the active installation and returns a trial `directory`. Pass it to the exported game with `--data` and use a separate player profile. Staging leaves the current selection in place. Run `aego content confirm versions "$revision"` after testing.
 
+Run `aego content cache versions` to see bytes on disk and the reason each retained entry is in use. Keep a known working chapter for offline play with `aego content pin versions "$revision"`. Use `unpin` to release it. To free space, copy the exact `name` of an unused entry and run `aego content remove versions "$name"`. This also works for a partial download with a valid manifest. A name ending in `.removing` means cleanup was interrupted. Repeat the command with that name.
+
+In **Export → Installed packages**, choose the same store directory. Select a version and open **Details** to pin it, release it or delete unused data. Check the full path in the confirmation dialog before deleting.
+
+The current installation, rollback copy, trial and open game files stay protected. Close the player to release a busy entry. Check that you have a compatible build for your saves before removing an older version.
+
 After exporting a second build to `build2`, run `aego content diff build1/data build2/data`. Inspect changed IDs, transfer bytes and peak storage. Stage again with the second revision. An optional final argument limits local data in bytes, including retained builds. Repeat the command after an interruption. Use `aego content rollback versions "$revision"` with the trial ID to discard it, or with the active ID to restore the previous selection when no trial is pending. Read `current` from status and launch with `--data "versions/$current"`.
 
 Keep the same application ID across updates. If the build preset leaves it empty, the game uses its module name. Give each application ID its own installation directory, even when two builds share the same project.

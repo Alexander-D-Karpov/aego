@@ -26,7 +26,7 @@ messages version=1 lang=en {
     other="scripts: {n} errors"
   }
   msg "cli.content.help" {
-    text="aego content catalog|verify <data>\naego content diff <old-data> <new-data>\naego content stage <data> <store> <revision> [quota-bytes]\naego content fetch <url> <store> <revision> [quota-bytes] [--progress]\naego content status <store>\naego content confirm|rollback <store> <revision>"
+    text="aego content catalog|verify <data>\naego content diff <old-data> <new-data>\naego content stage <data> <store> <revision> [quota-bytes]\naego content fetch <url> <store> <revision> [quota-bytes] [--progress]\naego content status <store>\naego content cache <store>\naego content pin|unpin <store> <revision>\naego content remove <store> <name>\naego content confirm|rollback <store> <revision>"
   }
   msg "cli.content.usage" {
     text="  content --help         inspect, compare and stage game content"
@@ -3656,6 +3656,60 @@ messages version=1 lang=en {
   }
   msg "editor.export.bytes" {
     text="Bytes on disk (0 for no limit)"
+  }
+  msg "editor.export.cache" {
+    text="Installed packages"
+  }
+  msg "editor.export.cache_action" {
+    text="Action"
+  }
+  msg "editor.export.cache_busy" {
+    text="In use"
+  }
+  msg "editor.export.cache_confirm" {
+    text="Remove {size} from {path}? Saves may need this version again."
+  }
+  msg "editor.export.cache_current" {
+    text="Current"
+  }
+  msg "editor.export.cache_details" {
+    text="Details"
+  }
+  msg "editor.export.cache_failed" {
+    text="Check the selected content store and refresh the list. {error}"
+  }
+  msg "editor.export.cache_free" {
+    text="Unused"
+  }
+  msg "editor.export.cache_pin" {
+    text="Keep offline"
+  }
+  msg "editor.export.cache_pin_state" {
+    text="Pinned"
+  }
+  msg "editor.export.cache_previous" {
+    text="Rollback"
+  }
+  msg "editor.export.cache_refresh" {
+    text="Refresh"
+  }
+  msg "editor.export.cache_remove" {
+    text="Remove from disk"
+  }
+  msg "editor.export.cache_total" {
+    text="{size} on disk, {free} removable"
+  }
+  msg "editor.export.cache_trial" {
+    text="Trial"
+  }
+  msg "editor.export.cache_unknown" {
+    text="Unrecognized"
+  }
+  msg "editor.export.cache_unpin" {
+    text="Unpin"
+  }
+  msg "editor.export.cache_version" {
+    text="Installed version"
   }
   msg "editor.export.cancel" {
     text="Cancel"

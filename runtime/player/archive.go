@@ -21,6 +21,7 @@ import (
 type archiveOpener func(name string) (io.ReaderAt, int64, io.Closer, error)
 
 type archiveSource struct {
+	lease  io.Closer
 	byPath map[string]*packageReader
 	packs  []*packageReader
 }
@@ -43,6 +44,10 @@ func (s *archiveSource) Close() error {
 			err = errors.Join(err, p.file.Close())
 			p.file = nil
 		}
+	}
+	if s.lease != nil {
+		err = errors.Join(err, s.lease.Close())
+		s.lease = nil
 	}
 	return err
 }
@@ -129,7 +134,7 @@ func (p *packageReader) load(ctx context.Context) (*pakfs.Archive, error) {
 	return a, nil
 }
 
-func mountPackages(d *bundle.Data, metrics *stats.Diagnostics, open archiveOpener) (*bundle.Data, *vfs.VFS, error) {
+func mountPackages(d *bundle.Data, metrics *stats.Diagnostics, lease io.Closer, open archiveOpener) (*bundle.Data, *vfs.VFS, error) {
 	list := d.Packages
 	legacy := d.Archive != ""
 	if legacy {
@@ -138,7 +143,7 @@ func mountPackages(d *bundle.Data, metrics *stats.Diagnostics, open archiveOpene
 	if len(list) == 0 {
 		return nil, nil, errs.New(errs.AssetBadIndex, "no game archives")
 	}
-	src := &archiveSource{byPath: map[string]*packageReader{}}
+	src := &archiveSource{lease: lease, byPath: map[string]*packageReader{}}
 	owners := map[ids.AssetID]string{}
 	for _, spec := range list {
 		p := &packageReader{metrics: metrics, spec: spec, open: open, lock: make(chan struct{}, 1), artifacts: map[string]asset.Artifact{}, owners: owners}
@@ -203,8 +208,8 @@ func mountPackages(d *bundle.Data, metrics *stats.Diagnostics, open archiveOpene
 	return d, files, nil
 }
 
-func mountArchiveFile(d *bundle.Data, dir string, metrics *stats.Diagnostics) (*bundle.Data, *vfs.VFS, error) {
-	return mountPackages(d, metrics, func(name string) (io.ReaderAt, int64, io.Closer, error) {
+func mountArchiveFile(d *bundle.Data, dir string, metrics *stats.Diagnostics, lease io.Closer) (*bundle.Data, *vfs.VFS, error) {
+	return mountPackages(d, metrics, lease, func(name string) (io.ReaderAt, int64, io.Closer, error) {
 		f, err := (osfs.Dir{Root: dir}).Open(name)
 		if err != nil {
 			return nil, 0, nil, errs.Wrap(err, errs.AssetNotMounted, "cannot open game archive")

@@ -1749,7 +1749,7 @@ messages version=1 lang=ru {
   msg "editor.art.unlock_layer" { text="Разблокировать слой" }
   msg "cli.examples.help" { text="Удалённые примеры (только данные; код не запускается)\n  remoteexample clone  -url HTTPS_MANIFEST -approve-origin HTTPS_ORIGIN [-root ПАПКА]\n  remoteexample open   -url HTTPS_MANIFEST -approve-origin HTTPS_ORIGIN [-root ПАПКА]\n  remoteexample recent [-root ПАПКА]\n  remoteexample reopen -id LOCAL_COPY_ID [-root ПАПКА]\n  remoteexample check  -id LOCAL_COPY_ID -approve-origin HTTPS_ORIGIN [-root ПАПКА]\n  remoteexample link   -url HTTPS_MANIFEST [-mode project|scene]\n  remoteexample inspect -link AEGO_URL\n\nclone создаёт независимую редактируемую копию. open сначала открывает последнюю\nлокальную копию вместе с офлайн-правками. check только проверяет обновления,\nне перезаписывая файлы. inspect разбирает ссылку без выдачи разрешений.\nНет доверенных источников по умолчанию: -approve-origin требует точный HTTPS-источник." }
   msg "cli.content.help" {
-    text="aego content catalog|verify <данные>\naego content diff <прежние-данные> <новые-данные>\naego content stage <данные> <хранилище> <ревизия> [лимит-в-байтах]\naego content fetch <url> <хранилище> <ревизия> [лимит-в-байтах] [--progress]\naego content status <хранилище>\naego content confirm|rollback <хранилище> <ревизия>"
+    text="aego content catalog|verify <данные>\naego content diff <прежние-данные> <новые-данные>\naego content stage <данные> <хранилище> <ревизия> [лимит-в-байтах]\naego content fetch <url> <хранилище> <ревизия> [лимит-в-байтах] [--progress]\naego content status <хранилище>\naego content cache <хранилище>\naego content pin|unpin <хранилище> <ревизия>\naego content remove <хранилище> <имя>\naego content confirm|rollback <хранилище> <ревизия>"
   }
   msg "cli.content.usage" {
     text="  content --help         проверка, сравнение и подготовка игровых данных"
@@ -3306,6 +3306,60 @@ messages version=1 lang=ru {
     one="Экспорт заблокирован: {n} проблема"
     few="Экспорт заблокирован: {n} проблемы"
     many="Экспорт заблокирован: {n} проблем"
+  }
+  msg "editor.export.cache" {
+    text="Установленные пакеты"
+  }
+  msg "editor.export.cache_action" {
+    text="Действие"
+  }
+  msg "editor.export.cache_busy" {
+    text="Используется"
+  }
+  msg "editor.export.cache_confirm" {
+    text="Удалить {size} из {path}? Эта версия может понадобиться для загрузки сохранений."
+  }
+  msg "editor.export.cache_current" {
+    text="Текущая"
+  }
+  msg "editor.export.cache_details" {
+    text="Подробнее"
+  }
+  msg "editor.export.cache_failed" {
+    text="Проверьте выбранное хранилище и обновите список. {error}"
+  }
+  msg "editor.export.cache_free" {
+    text="Свободна"
+  }
+  msg "editor.export.cache_pin" {
+    text="Оставить для игры без сети"
+  }
+  msg "editor.export.cache_pin_state" {
+    text="Закреплена"
+  }
+  msg "editor.export.cache_previous" {
+    text="Резервная"
+  }
+  msg "editor.export.cache_refresh" {
+    text="Обновить"
+  }
+  msg "editor.export.cache_remove" {
+    text="Удалить с диска"
+  }
+  msg "editor.export.cache_total" {
+    text="На диске {size}, можно освободить {free}"
+  }
+  msg "editor.export.cache_trial" {
+    text="Пробная"
+  }
+  msg "editor.export.cache_unknown" {
+    text="Неизвестная"
+  }
+  msg "editor.export.cache_unpin" {
+    text="Открепить"
+  }
+  msg "editor.export.cache_version" {
+    text="Установленная версия"
   }
   msg "editor.export.cancel" {
     text="Отмена"

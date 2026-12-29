@@ -132,12 +132,17 @@ func (driver) Shutdown()      {}
 // Mount opens a game data directory. Unmount bundle.Scheme when its player or inspection session closes to release the native archive descriptor.
 func Mount(dir string) (*bundle.Data, *vfs.VFS, error) { return mount(dir, nil) }
 func mount(dir string, m *stats.Diagnostics) (*bundle.Data, *vfs.VFS, error) {
-	f, err := osfs.Dir{Root: dir}.Open(bundle.ManifestFile)
+	f, err := os.Open(filepath.Join(dir, bundle.ManifestFile))
 	if err != nil {
 		return nil, nil, errs.Wrap(err, errs.AssetNotMounted, "the game data has no manifest").With(log.F("dir", dir))
 	}
+	keep := false
+	defer func() {
+		if !keep {
+			f.Close()
+		}
+	}()
 	raw, err := io.ReadAll(io.LimitReader(f, bundle.MaxManifestBytes+1))
-	f.Close()
 	if err != nil {
 		return nil, nil, errs.Wrap(err, errs.VFSIO, "cannot read the game manifest").With(log.F("dir", dir))
 	}
@@ -146,7 +151,22 @@ func mount(dir string, m *stats.Diagnostics) (*bundle.Data, *vfs.VFS, error) {
 		return nil, nil, err
 	}
 	if d.Archive != "" || len(d.Packages) > 0 {
-		return mountArchiveFile(d, dir, m)
+		var lease io.Closer
+		if len(d.Packages) > 0 {
+			// Keep the manifest pinned through the last VFS reader, including lazy archives.
+			if err := osfs.LockShared(f); err != nil {
+				return nil, nil, errs.Wrap(err, errs.AssetNotMounted, "cannot lease game packages")
+			}
+			st, err := f.Stat()
+			current, lookup := os.Stat(filepath.Join(dir, bundle.ManifestFile))
+			if err != nil || lookup != nil || !os.SameFile(st, current) {
+				return nil, nil, errs.New(errs.AssetNotMounted, "game packages changed while opening")
+			}
+			lease = f
+		}
+		d, files, err := mountArchiveFile(d, dir, m, lease)
+		keep = lease != nil && err == nil
+		return d, files, err
 	}
 	files := map[string]int64{}
 	prefix := bundle.Scheme + "://"

@@ -59,3 +59,19 @@ type Exporter interface {
 	Export(prep any, req ExportRequest, progress func(float32, string)) (ExportReport, error)
 	Reveal(path string) error
 }
+
+type ContentVersion struct {
+	Name, Size, Keep string
+	Pinned           bool
+}
+
+type ContentUsage struct {
+	Total, Removable string
+	Versions         []ContentVersion
+}
+
+type ContentStore interface {
+	ContentUsage(ctx context.Context, folder string) (ContentUsage, error)
+	PinContent(ctx context.Context, folder, version string, keep bool) error
+	RemoveContent(ctx context.Context, folder, name string) error
+}

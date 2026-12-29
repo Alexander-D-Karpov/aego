@@ -17,7 +17,7 @@ import (
 
 func cmdContent(args []string) int {
 	usage := func() int {
-		fmt.Fprintln(os.Stderr, i18n.Tr("cli.content.help", "aego content catalog|verify <data>\naego content diff <old-data> <new-data>\naego content stage <data> <store> <revision> [quota-bytes]\naego content fetch <url> <store> <revision> [quota-bytes] [--progress]\naego content status <store>\naego content confirm|rollback <store> <revision>"))
+		fmt.Fprintln(os.Stderr, i18n.Tr("cli.content.help", "aego content catalog|verify <data>\naego content diff <old-data> <new-data>\naego content stage <data> <store> <revision> [quota-bytes]\naego content fetch <url> <store> <revision> [quota-bytes] [--progress]\naego content status <store>\naego content cache <store>\naego content pin|unpin <store> <revision>\naego content remove <store> <name>\naego content confirm|rollback <store> <revision>"))
 		return 2
 	}
 	if len(args) < 2 {
@@ -63,6 +63,15 @@ func cmdContent(args []string) int {
 		} else {
 			v, err = content.Stage(ctx, args[1], args[2], args[3], quota)
 		}
+	case args[0] == "cache" && len(args) == 2:
+		v, err = content.Cache(ctx, args[1])
+	case (args[0] == "pin" || args[0] == "unpin") && len(args) == 3:
+		keep := args[0] == "pin"
+		err = content.Pin(ctx, args[1], args[2], keep)
+		v = map[string]any{"revision": args[2], "pinned": keep}
+	case args[0] == "remove" && len(args) == 3:
+		err = content.RemoveCached(ctx, args[1], args[2])
+		v = map[string]string{"removed": args[2]}
 	case args[0] == "status" && len(args) == 2:
 		v, err = content.Status(args[1])
 	case (args[0] == "confirm" || args[0] == "rollback") && len(args) == 3:

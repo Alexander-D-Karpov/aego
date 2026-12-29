@@ -8,6 +8,10 @@ import (
 )
 
 // Browser asset storage has its own transaction. A browser cannot hold a host index lock or authorize disk source publication and recovery.
+func LockShared(f *os.File) error {
+	return LockExclusive(f)
+}
+
 func LockExclusive(*os.File) error {
 	return errors.New("host source transactions are unavailable in a browser")
 }

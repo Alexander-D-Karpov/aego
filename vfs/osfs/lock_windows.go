@@ -6,12 +6,24 @@ import (
 	"errors"
 	"os"
 	"syscall"
+	"unsafe"
 )
 
 var (
+	lockFileEx = syscall.NewLazyDLL("kernel32.dll").NewProc("LockFileEx")
 	lockFile   = syscall.NewLazyDLL("kernel32.dll").NewProc("LockFile")
 	unlockFile = syscall.NewLazyDLL("kernel32.dll").NewProc("UnlockFile")
 )
+
+func LockShared(f *os.File) error {
+	const failImmediately = 1
+	var pos syscall.Overlapped
+	ok, _, err := lockFileEx.Call(f.Fd(), failImmediately, 0, 1, 0, uintptr(unsafe.Pointer(&pos)))
+	if ok == 0 {
+		return err
+	}
+	return nil
+}
 
 func LockExclusive(f *os.File) error {
 	ok, _, err := lockFile.Call(f.Fd(), 0, 0, 1, 0)

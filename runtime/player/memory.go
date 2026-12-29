@@ -46,7 +46,7 @@ func mountBytes(b *Bundle, m *stats.Diagnostics) (*bundle.Data, *vfs.VFS, error)
 		}
 	}
 	if d.Archive != "" || len(d.Packages) > 0 {
-		return mountPackages(d, m, func(name string) (io.ReaderAt, int64, io.Closer, error) {
+		return mountPackages(d, m, nil, func(name string) (io.ReaderAt, int64, io.Closer, error) {
 			if len(b.remote) > 0 {
 				r, ok := b.remote[name]
 				if !ok || r.reader == nil || r.name != name {
