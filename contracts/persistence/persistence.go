@@ -24,7 +24,12 @@ type Host interface {
 	LoadScene(scene ids.AssetID) error
 }
 
-// SavePackages checks the previous slot against immutable build data on the save worker.
+// SaveRecovery lets the host explain why a slot needs another game build.
+type SaveRecovery interface {
+	SaveUnavailable()
+}
+
+// SavePackages checks scene availability before a load or an overwrite, including on the save worker.
 type SavePackages interface {
 	CheckSaveScene(ids.AssetID) error
 }

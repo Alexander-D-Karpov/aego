@@ -5,12 +5,16 @@ import http from "node:http";
 import path from "node:path";
 import { chromium, firefox } from "playwright-core";
 
+import {missingChapter,offlineEpisode} from "./episode-offline.mjs";
+
 const root = path.resolve(process.argv[2]);
 const mime = {".js":"text/javascript", ".html":"text/html", ".wasm":"application/wasm", ".json":"application/json"};
 const transfers = [];
 const headerSize = 52;
+let offline = false;
 const server = http.createServer((req,res) => {
-    const match = new URL(req.url,"http://localhost").pathname.match(/^\/(range|full)\/(one-video|many-scenes|combined)\/(single|multiple)\/([\w./-]*)$/);
+    if (offline) return req.socket.destroy();
+    const match = new URL(req.url,"http://localhost").pathname.match(/^\/(range|full)\/(one-video|many-scenes|combined|base)\/(single|multiple)\/([\w./-]*)$/);
     if (!match || match[4].split("/").includes("..")) return res.writeHead(404).end();
     const [,transfer,scenario,layout,name] = match;
     const file = path.join(root,scenario,layout,name || "index.html");
@@ -63,7 +67,7 @@ function expected(scenario,layout) {
 async function check(browser, backend, transfer, scenario, layout) {
     const url = "http://127.0.0.1:" + server.address().port + "/" + [transfer,scenario,layout,""].join("/");
     const reference = expected(scenario,layout);
-    const ctx = await browser.newContext({viewport:{width:860,height:540}});
+    const ctx = await browser.newContext({locale:backend==="canvas2d"?"ru-RU":"en-US",viewport:{width:860,height:540}});
     try {
         await ctx.addInitScript(() => {
             let data;
@@ -123,6 +127,12 @@ async function check(browser, backend, transfer, scenario, layout) {
             const variant = ["web",browser.browserType().name(),backend,layout,cache,transfer,scenario].join("/");
             console.log("archives",variant,"checked");
         }
+        if (scenario==="combined") {
+            const slot = await missingChapter(page,url,backend,fs.readFileSync(path.join(root,"night.aesave"),"utf8"),transfer);
+            assert.deepEqual(failures,[]);
+            await page.close();
+            await offlineEpisode(ctx,url,backend,reference,transfer,slot,value=>{offline=value;});
+        }
     } finally {await ctx.close();}
 }
 
@@ -142,6 +152,7 @@ try {
                 for (const scenario of ["one-video","many-scenes","combined"]) {
                     for (const layout of ["single","multiple"]) {
                         for (const transfer of ["range","full"]) {
+                            if (process.argv[3] && process.argv[3]!==[scenario,layout,transfer].join("/")) continue;
                             await check(browser,backend,transfer,scenario,layout);
                             count++;
                         }

@@ -12,6 +12,19 @@
     const mute = document.getElementById("mute");
 
     const ru = globalThis.navigator?.language?.toLowerCase().startsWith("ru") ?? false;
+    globalThis.aegoSaveUnavailable = () => {
+        const notice = document.getElementById("save-recovery");
+        const close = notice.querySelector("button");
+        close.textContent = ru ? "Закрыть" : "Close";
+        close.onclick = () => {
+            notice.hidden = true;
+            canvas.focus();
+        };
+        notice.hidden = false;
+        notice.querySelector("span").textContent = ru
+            ? "Для этого сохранения нужна другая глава или версия игры. Установите её и повторите попытку. Сохранение не изменилось."
+            : "This save needs a different chapter or game version. Install it and try again. Your save is unchanged.";
+    };
     let unlockPress = false;
     globalThis.aegoAudioState = (state, muted, failed) => {
         const blocked = !muted && state !== "running" && !failed;

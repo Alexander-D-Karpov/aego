@@ -6,6 +6,7 @@ import (
 	"go.akarpov.ru/aego/contracts/localplay"
 	"go.akarpov.ru/aego/contracts/persistence"
 	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/engine"
@@ -159,6 +160,14 @@ func (m *Module) finish(r Result) {
 		action, what = "load", "loaded"
 	}
 	if r.Err != nil {
+		switch errs.CodeOf(r.Err) {
+		case errs.AssetNotFound, errs.AssetNotMounted, errs.SceneIOVersion:
+			if m.eng != nil {
+				if host, ok := engine.Service[persistence.SaveRecovery](m.eng, persistence.HostID); ok {
+					host.SaveUnavailable()
+				}
+			}
+		}
 		m.logger().Error("cannot "+action+" the game", log.F("slot", r.Slot), log.F("err", r.Err.Error()))
 		return
 	}

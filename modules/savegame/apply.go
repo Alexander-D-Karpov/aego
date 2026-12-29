@@ -177,8 +177,15 @@ func (s *Service) applyScript(h scene.NodeHandle, b *aetext.Node) {
 }
 
 func (s *Service) prepareSections(doc *save.Doc) error {
-	if err := doc.Meta.CheckContent(s.world.ContentSet()); err != nil {
+	content := s.world.ContentSet()
+	if err := doc.Meta.CheckContent(content); err != nil {
 		return err
+	}
+	// A missing chapter also removes dialogue and UI assets required by section validators.
+	if packages, ok := s.host().(persistence.SavePackages); ok && content.Valid() && !doc.Meta.Scene.IsZero() {
+		if err := packages.CheckSaveScene(doc.Meta.Scene); err != nil {
+			return err
+		}
 	}
 	for _, o := range s.m.sections {
 		sec, ok := doc.Section(o.ID)

@@ -3,12 +3,12 @@
 package export
 
 import (
+	"bufio"
 	"bytes"
 	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"go.akarpov.ru/aego/app/export/webaudio"
@@ -35,16 +35,34 @@ func TestWebEpisode(t *testing.T) {
 	if err := player.build(); err != nil {
 		t.Fatal(err)
 	}
-	for _, scenario := range []string{"one-video", "many-scenes", "combined"} {
+	for _, scenario := range []string{"one-video", "many-scenes", "combined", "base"} {
 		buildWebEpisode(t, fixture, scenario, &player)
 	}
+	full := exportEpisodeWith(t, watchProject(t), "multiple", Options{Split: true})
+	data, err := chapterSave(t, full).Read("night")
+	if err != nil {
+		t.Fatal(err)
+	}
+	putEpisodeFile(t, fixture, "night.aesave", data)
 	cmd := exec.CommandContext(t.Context(), "node", "tools/websmoke/episode.mjs", fixture)
 	cmd.Dir = root
-	out, err := cmd.CombinedOutput()
-	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
-		t.Log(line)
-	}
+	out, err := cmd.StdoutPipe()
 	if err != nil {
+		t.Fatal(err)
+	}
+	cmd.Stderr = cmd.Stdout
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	lines := bufio.NewScanner(out)
+	for lines.Scan() {
+		t.Log(lines.Text())
+	}
+	if err := lines.Err(); err != nil {
+		_ = out.Close()
+		t.Error(err)
+	}
+	if err := cmd.Wait(); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -72,8 +90,11 @@ func webEpisodeProject(t *testing.T, scenario string) *project.Project {
 		putEpisodeFile(t, p.Root, main, bytes.Join(lines, []byte("\n")))
 	case "many-scenes":
 		p = episodeProject(t, "multiple")
-	case "combined":
+	case "combined", "base":
 		p = watchProject(t)
+		if scenario == "base" {
+			removeNightWatch(t, p)
+		}
 	}
 
 	return p

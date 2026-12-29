@@ -18,6 +18,7 @@ import (
 
 	"go.akarpov.ru/aego/app/export/content"
 	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/format/aetext"
@@ -27,6 +28,7 @@ import (
 	"go.akarpov.ru/aego/platform"
 	"go.akarpov.ru/aego/platform/headless"
 	raw "go.akarpov.ru/aego/platform/input"
+	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/runtime/player"
 )
 
@@ -43,7 +45,22 @@ func chapterEditions(t *testing.T, layout string) (episode, episode, episode) {
 	full := exportEpisodeWith(t, p, layout, opt)
 	materialDependencyPNG(t, p, "assets/antenna.png", color.NRGBA{B: 90, A: 255})
 	future := exportEpisodeWith(t, p, layout, opt)
-	for _, file := range []string{"assets/antenna.png", "scenes/night-watch.aescene", "assets/night-watch.aedialogue", "assets/night-watch.aeui", "assets/voice/incident.en.radio.wav"} {
+	removeNightWatch(t, p, "assets/antenna.png", "assets/voice/incident.en.radio.wav")
+	base := exportEpisodeWith(t, p, "single", opt)
+	plan, err := content.Compare(base.Catalog, full.Catalog)
+	if err != nil || len(plan.Added) < 4 || plan.Transfer == 0 {
+		t.Fatal(plan, err)
+	}
+	if err := os.Rename(p.Root, p.Root+".offline"); err != nil {
+		t.Fatal(err)
+	}
+	return base, full, future
+}
+
+func removeNightWatch(t *testing.T, p *project.Project, extra ...string) {
+	t.Helper()
+	files := []string{"scenes/night-watch.aescene", "assets/night-watch.aedialogue", "assets/night-watch.aeui"}
+	for _, file := range append(files, extra...) {
 		for _, suffix := range []string{"", ".meta"} {
 			if err := os.Remove(filepath.Join(p.Root, file+suffix)); err != nil {
 				t.Fatal(err)
@@ -58,15 +75,6 @@ func chapterEditions(t *testing.T, layout string) (episode, episode, episode) {
 		}
 	}
 	putEpisodeFile(t, p.Root, yard, bytes.Join(lines, []byte("\n")))
-	base := exportEpisodeWith(t, p, "single", opt)
-	plan, err := content.Compare(base.Catalog, full.Catalog)
-	if err != nil || len(plan.Added) < 4 || plan.Transfer == 0 {
-		t.Fatal(plan, err)
-	}
-	if err := os.Rename(p.Root, p.Root+".offline"); err != nil {
-		t.Fatal(err)
-	}
-	return base, full, future
 }
 
 func openChapter(t *testing.T, store string, e episode, slots *save.Store) *player.Player {
@@ -235,6 +243,9 @@ func checkMissingChapter(t *testing.T, ctx context.Context, g *player.Player, sl
 	t.Helper()
 	s := savegame.Of(g.Engine.MainWorld())
 	old := g.Scene
+	if err := s.Apply(doc); errs.CodeOf(err) != errs.AssetNotFound || !strings.Contains(err.Error(), "chapter") {
+		t.Fatal("expected chapter recovery before validating dialogue", err)
+	}
 	if err := s.Load("night"); err != nil {
 		t.Fatal(err)
 	}

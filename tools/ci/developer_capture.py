@@ -88,6 +88,11 @@ def export_cases():
         for target, layout, cache, transfer in product(*acceptance.dimensions("J03", action)):
             path = f"{target}/{layout}/{cache}/{transfer}/{action}"
             yield ("S16-J03", path, "browser", "app/export", "TestWebEpisode", f"archives {path} checked")
+    for action in ("missing-chapter", "clear", "two-tabs", "offline-start"):
+        for target, layout, cache, transfer in product(*acceptance.dimensions("J10", action)):
+            if target in acceptance.WEB:
+                path = f"{target}/{layout}/{cache}/{transfer}/{action}"
+                yield ("S16-J10", path, "browser", "app/export", "TestWebEpisode", f"chapter {path} checked")
     for game, target, mode in product(acceptance.GAMES, acceptance.DESKTOP, ("server", "mobile")):
         path = f"{game}/{target}/{mode}"
         yield ("S16-I01", f"{path}/{mode}", "nonative", "app/export",

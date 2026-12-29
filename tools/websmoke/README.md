@@ -5,9 +5,13 @@ Run these scripts from `tools/websmoke` after `npm ci`. Set `CHROMIUM` to an ins
 ## Streaming and video
 
 Run `AEGO_CI_PREPARED=1 make web-episode-check` from the repository root.
-It builds one player for six Last Signal exports. The single-scene game starts the
+It builds one player for eight Last Signal exports. The single-scene game starts the
 archive film. The two-scene game has no video. The complete game keeps the yard
-and Night watch chapters on demand. Each runs with a single package and a split
+and Night watch chapters on demand. A fourth edition omits Night watch.
+The test opens a real Night watch save in that edition, attempts to overwrite
+it and checks the warning and original bytes. It also installs the full game
+in two tabs, disconnects the server and restores an evicted cache without
+clearing the save. Each edition runs with a single package and a split
 catalog, over full responses and byte ranges, on cold and warm loads. The test
 compares overlapping reads against each original file and checks the aggregate
 startup limits. Set `AEGO_EPISODE_CASE=firefox/webgl2` or another browser and

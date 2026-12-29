@@ -321,6 +321,8 @@ Export with `aego export --target web --release --split-levels`. Serve the compl
 
 The browser must allow service workers and have space for the verified files. The offline copy is limited to 128 MiB total and 64 MiB per file before compression. Larger games remain playable online. If a download stops, check storage and connectivity and choose **Retry**. To restore an evicted copy, reconnect and open the same version’s `offline.html` again. Keep old releases available at their own URLs.
 
+If a save needs a chapter missing from the installed game, the player shows a warning and keeps the slot intact. Open the version that includes that chapter and load the same slot again. Clearing the offline game cache leaves saves intact. Clearing all site data can erase them.
+
 ## aego pak
 
 Release exports place the prepared game resources in the `.aepak` named by `data/manifest.aetext`. Archive commands take a file path and work outside the source project.
