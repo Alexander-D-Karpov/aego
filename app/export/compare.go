@@ -154,7 +154,7 @@ func compare(prev, next *Report) (*Comparison, error) {
 	if prev.Target != next.Target {
 		c.Settings = append(c.Settings, "target")
 	}
-	if prev.Split != next.Split {
+	if prev.Split != next.Split || prev.SinglePackage != next.SinglePackage {
 		c.Settings = append(c.Settings, "packages")
 	}
 	if prev.TrimPrefabs != next.TrimPrefabs || prev.PrefabFolders != next.PrefabFolders {

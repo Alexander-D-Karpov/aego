@@ -270,7 +270,7 @@ func (j *job) packWeb() error {
 	if err := writeFile(filepath.Join(j.out, webIndex), page.Bytes(), webIndex); err != nil {
 		return err
 	}
-	if j.opt.Split {
+	if j.opt.hasCatalog() {
 		if err := j.packOffline(build); err != nil {
 			return err
 		}

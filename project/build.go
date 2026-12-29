@@ -38,6 +38,7 @@ type BuildPreset struct {
 	Target        string           `json:"target"`
 	Mode          string           `json:"mode"`
 	MaxBytes      int64            `json:"maxBytes,omitempty"`
+	SinglePackage bool             `json:"singlePackage,omitempty"`
 	Split         bool             `json:"split,omitempty"`
 	Stored        bool             `json:"stored,omitempty"`
 	TrimPrefabs   bool             `json:"trimPrefabs,omitempty"`
@@ -74,7 +75,10 @@ func (b BuildPreset) Check() error {
 	if b.MaxBytes < 0 || b.MaxBytes > 1<<42 {
 		return fmt.Errorf("output budget must be between 0 and 4 TiB")
 	}
-	if (b.Stored || b.Split) && b.Mode != BuildRelease {
+	if b.Split && b.SinglePackage {
+		return fmt.Errorf("choose either one package or separate level packages")
+	}
+	if (b.Stored || b.Split || b.SinglePackage) && b.Mode != BuildRelease {
 		return fmt.Errorf("package options require release mode")
 	}
 	if _, err := ParsePrefabFolders(b.PrefabFolders); err != nil {
@@ -146,6 +150,9 @@ func (b BuildPreset) Node() *aetext.Node {
 	n.SetField("mode", aetext.String(b.Mode))
 	n.SetField("maxBytes", aetext.Int(b.MaxBytes))
 	n.SetField("split", aetext.Bool(b.Split))
+	if b.SinglePackage {
+		n.SetField("singlePackage", aetext.Bool(true))
+	}
 	n.SetField("stored", aetext.Bool(b.Stored))
 	n.SetField("startMuted", aetext.Bool(b.StartMuted))
 	n.SetField("trimPrefabs", aetext.Bool(b.TrimPrefabs))
@@ -174,6 +181,7 @@ func DecodeBuildPreset(n *aetext.Node) (BuildPreset, error) {
 		return b, fmt.Errorf("unexpected build attributes or sections")
 	}
 	schema := b.Node()
+	schema.SetField("singlePackage", aetext.Bool(false))
 	extra := b.applicationFields()
 	for _, field := range extra {
 		schema.SetField(field.name, aetext.String(""))
@@ -194,6 +202,8 @@ func DecodeBuildPreset(n *aetext.Node) (BuildPreset, error) {
 			b.Mode = f.Value.Str
 		case "maxBytes":
 			b.MaxBytes = f.Value.Int
+		case "singlePackage":
+			b.SinglePackage = f.Value.Bool
 		case "split":
 			b.Split = f.Value.Bool
 		case "stored":

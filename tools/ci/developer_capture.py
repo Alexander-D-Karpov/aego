@@ -96,12 +96,14 @@ def export_cases():
         yield ("S16-J01", f"{target}/{path}/{kind}", "export", "app/export",
                "TestExportCompatibility", f"compatibility {path} checked")
     delivery = {
+        "S16-J02": ("TestEpisodeChapter", "chapter"),
         "S16-J04": ("TestEpisodeHTTP", "delivery"),
         "S16-J05": ("TestEpisodeHTTP", "delivery"),
         "S16-J06": ("TestEpisodeQueue", "queue"),
         "S16-J07": ("TestEpisodeUpdate", "update"),
         "S16-J08": ("TestEpisodeRestart", "restart"),
         "S16-J09": ("TestEpisodeReject", "rejection"),
+        "S16-J10": ("TestEpisodeChapter", "chapter"),
     }
     for row in acceptance.cases():
         if row["id"] not in delivery:

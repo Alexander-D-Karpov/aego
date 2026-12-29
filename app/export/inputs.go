@@ -41,6 +41,9 @@ func (s *Snapshot) inputDigest(p *project.Project, target, profile string, opt O
 	if opt.PresetID != "" {
 		fmt.Fprintf(h, "/preset/%q", opt.PresetID)
 	}
+	if opt.SinglePackage {
+		h.Write([]byte("/single-package"))
+	}
 	if opt.Split {
 		h.Write([]byte("/split"))
 	}

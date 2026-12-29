@@ -105,7 +105,7 @@ func (x *exporter) Export(prep any, req services.ExportRequest, progress func(fl
 	start := time.Now()
 	rep, err := export.Export(export.Options{
 		Application: req.Application,
-		TrimPrefabs: req.TrimPrefabs, PrefabFolders: req.PrefabFolders, CheckOnly: req.CheckOnly, PresetID: req.PresetID, Split: req.Split, Stored: req.Stored, MaxBytes: req.MaxBytes, StartMuted: req.StartMuted,
+		TrimPrefabs: req.TrimPrefabs, PrefabFolders: req.PrefabFolders, CheckOnly: req.CheckOnly, PresetID: req.PresetID, Split: req.Split, SinglePackage: req.SinglePackage, Stored: req.Stored, MaxBytes: req.MaxBytes, StartMuted: req.StartMuted,
 		Context: req.Context, Project: snap.ProjectOr(x.p), Engine: x.engine, Target: req.Target, Profile: req.Profile, Out: req.Out,
 		Snapshot: snap, Progress: progress,
 	})

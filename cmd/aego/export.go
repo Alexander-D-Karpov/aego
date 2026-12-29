@@ -26,6 +26,7 @@ func exportUsage() string {
   --trim-prefabs   omit unreferenced prefabs outside declared folders
   --prefab-folders folders for dynamic lookups, separated by commas
   --split-levels   write separate Release packages for levels
+  --single-package write one Release package with an update catalog
   --preset name    use a project build preset by name or ID
   --start-muted    start the web player with audio off
   --compare file   compare with a previous JSON build report
@@ -40,6 +41,7 @@ func cmdExport(args []string) int {
 	fs := flag.NewFlagSet("export", flag.ContinueOnError)
 	trim := fs.Bool("trim-prefabs", false, i18n.Tr("cli.export.flag.trim_prefabs", "omit unreferenced prefabs outside declared folders"))
 	folders := fs.String("prefab-folders", "", i18n.Tr("cli.export.flag.prefab_folders", "folders for dynamic lookups, separated by commas"))
+	single := fs.Bool("single-package", false, i18n.Tr("cli.export.flag.single", "write one release package with an update catalog"))
 	split := fs.Bool("split-levels", false, i18n.Tr("cli.export.flag.split", "write separate release packages for levels"))
 	preset := fs.String("preset", "", i18n.Tr("cli.export.flag.preset", "project build preset name or ID"))
 	muted := fs.Bool("start-muted", false, i18n.Tr("cli.export.flag.start_muted", "start the web player with audio off"))
@@ -95,7 +97,7 @@ func cmdExport(args []string) int {
 	if checkRequired() {
 		return 2
 	}
-	if fs.NArg() != 0 || *check && (*releaseJSON || *compare != "") || *releaseJSON && (*debugBuild || *development || *asJSON) {
+	if *single && *split || fs.NArg() != 0 || *check && (*releaseJSON || *compare != "") || *releaseJSON && (*debugBuild || *development || *asJSON) {
 		fmt.Fprintln(os.Stderr, exportUsage())
 		return 2
 	}
@@ -115,7 +117,7 @@ func cmdExport(args []string) int {
 		var conflict string
 		fs.Visit(func(f *flag.Flag) {
 			switch f.Name {
-			case "target", "trim-prefabs", "prefab-folders", "split-levels", "debug", "development", "release", "server", "mobile", "start-muted":
+			case "target", "trim-prefabs", "prefab-folders", "split-levels", "single-package", "debug", "development", "release", "server", "mobile", "start-muted":
 				conflict = f.Name
 			}
 		})
@@ -125,6 +127,7 @@ func cmdExport(args []string) int {
 		*target, *release, *muted = b.Target, b.Mode == bundle.Release, b.StartMuted
 		*trim, *folders = b.TrimPrefabs, b.PrefabFolders
 		*split = b.Split
+		*single = b.SinglePackage
 		profile = b.Mode
 		if checkRequired() {
 			return 2
@@ -162,7 +165,7 @@ func cmdExport(args []string) int {
 	}
 	rep, err := export.Export(export.Options{
 		Application: application,
-		TrimPrefabs: *trim, PrefabFolders: *folders, PresetID: presetID, Split: *split, Stored: stored, MaxBytes: maxBytes, StartMuted: *muted, Compare: before, Project: p, Engine: root, Target: *target, Profile: profile, Out: *out, CC: *cc, CheckOnly: *check, Log: logw,
+		TrimPrefabs: *trim, PrefabFolders: *folders, PresetID: presetID, Split: *split, SinglePackage: *single, Stored: stored, MaxBytes: maxBytes, StartMuted: *muted, Compare: before, Project: p, Engine: root, Target: *target, Profile: profile, Out: *out, CC: *cc, CheckOnly: *check, Log: logw,
 	})
 	if rep == nil {
 		return fail(err)

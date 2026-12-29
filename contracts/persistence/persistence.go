@@ -24,6 +24,11 @@ type Host interface {
 	LoadScene(scene ids.AssetID) error
 }
 
+// SavePackages checks the previous slot against immutable build data on the save worker.
+type SavePackages interface {
+	CheckSaveScene(ids.AssetID) error
+}
+
 // PortalHost records the destination setup with the scene transition for editor replay.
 type PortalHost interface {
 	LoadPortal(ids.AssetID, func(*engine.World)) error

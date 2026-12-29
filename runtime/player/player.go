@@ -94,6 +94,7 @@ type Player struct {
 
 	cfg        Config
 	log        *log.ChannelLogger
+	diskData   string
 	sceneID    ids.AssetID
 	detach     func()
 	unrec      func()
@@ -202,6 +203,9 @@ func (p *Player) build(mods []module.Module) error {
 		return err
 	}
 	// The mount now owns the archive reader or the downloaded files.
+	if p.cfg.Bundle == nil {
+		p.diskData = p.cfg.Data
+	}
 	p.cfg.Bundle = nil
 	p.closers = append(p.closers, func() { files.Unmount(bundle.Scheme) })
 	p.Data = data
@@ -527,20 +531,45 @@ func (p *Player) SceneID() ids.AssetID {
 	return p.sceneID
 }
 
+func (p *Player) savedScenePackage(id ids.AssetID) (bundle.Package, bool) {
+	if entry, ok := p.Data.Index.Lookup(id); ok && !entry.Missing {
+		if a, ok := entry.Artifact(asset.ArtScene); ok {
+			name := strings.TrimPrefix(a.Path, bundle.Scheme+"://")
+			for _, pkg := range p.Data.Packages {
+				if slices.Contains(pkg.Paths, name) {
+					return pkg, true
+				}
+			}
+		}
+	}
+	return bundle.Package{}, false
+}
+
+func (p *Player) missingSavePackage(id ids.AssetID, pkg bundle.Package) error {
+	return errs.New(errs.AssetNotMounted, "saved scene unavailable, install or repair the matching package and retry", log.F("package", pkg.ID), log.F("archive", pkg.Archive), log.F("generation", p.Data.Generation), log.F("asset", id.String()))
+}
+
+func (p *Player) CheckSaveScene(id ids.AssetID) error {
+	pkg, ok := p.savedScenePackage(id)
+	if !ok {
+		return errs.New(errs.AssetNotFound, "keep this slot for its original chapter, restore the previous build or choose another slot", log.F("asset", id.String()))
+	}
+	if p.diskData != "" {
+		st, err := os.Lstat(filepath.Join(p.diskData, pkg.Archive))
+		if err != nil || !st.Mode().IsRegular() || st.Size() != pkg.Size {
+			return p.missingSavePackage(id, pkg)
+		}
+	}
+	return nil
+}
+
 func (p *Player) LoadScene(id ids.AssetID) error {
 	if id.IsZero() {
 		return errs.New(errs.AssetNotFound, "the save names no scene")
 	}
 	if _, ok := p.Loader.RetryScene(id); !ok {
-		if entry, ok := p.Data.Index.Lookup(id); ok && !entry.Missing {
-			if a, ok := entry.Artifact(asset.ArtScene); ok {
-				name := strings.TrimPrefix(a.Path, bundle.Scheme+"://")
-				for _, pkg := range p.Data.Packages {
-					if slices.Contains(pkg.Paths, name) {
-						return errs.New(errs.AssetNotMounted, "saved scene unavailable, install or repair the matching package and retry", log.F("package", pkg.ID), log.F("archive", pkg.Archive), log.F("generation", p.Data.Generation), log.F("asset", id.String()))
-					}
-				}
-			}
+		if pkg, ok := p.savedScenePackage(id); ok {
+			return p.missingSavePackage(id, pkg)
 		}
 		return errs.New(errs.AssetNotFound, "the saved scene is not in this build, restore a compatible game version and retry", log.F("asset", id.String()))
 	}

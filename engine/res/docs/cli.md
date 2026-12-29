@@ -277,6 +277,8 @@ After an interruption, inspect `status` and repeat the pending command with the 
 
 A split release writes `data/content.json`. Use its `revision` from a trusted build to test content changes with the same game binary. Keep the game, engine, target, entry scene, scripts and shaders compatible. The digest checks integrity. Distribute it through a trusted channel.
 
+Choose **One package with catalog** in the Release preset menu or pass `--single-package` when you want a single updateable archive. Use `--split-levels` instead to package levels separately. Both options write a v3 manifest. For older players, leave both options off to keep the v2 archive.
+
 ```sh
 aego export --release --split-levels --out build1
 aego content catalog build1/data

@@ -208,7 +208,7 @@ func (j *job) data() error {
 	if err := os.WriteFile(filepath.Join(j.l.data, bundle.ManifestFile), raw, 0o644); err != nil {
 		return errs.Wrap(err, errs.VFSIO, "cannot write the data manifest")
 	}
-	if j.opt.Split {
+	if j.opt.hasCatalog() {
 		catalog, err := content.Inspect(j.ctx(), j.l.data)
 		if err != nil {
 			return err

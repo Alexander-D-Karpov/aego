@@ -65,6 +65,8 @@ Open `assets/music/station.aedata` to audition the score. Restore one relay to b
 
 After opening the airlock, choose **Night watch** on the platform. Mira counted two lights. Select **Back to the platform** to leave the recording or **Keep listening** to hear her reply. Return to the platform, save and load. **Listen again** replays the recording without changing the reward.
 
+If a save contains an unfinished **Night watch** conversation, loading it resumes at the current line. If your build lacks this chapter, install the edition that includes it and retry. The base game keeps the original save intact.
+
 To try a small update, export a Release with **Packages by level**. Open the scene in `scenes/night-watch.aescene`. In Code, place the cursor on the `Log` declaration in `scripts/radio/watch.aes` and choose **… → Show Asset in Build Report**. The dialogue belongs to the optional scene. In the dialogue editor, change the text key of **The reply** from `radio.watchReply` to `radio.watchReplyAlt` and save. Export again to a different folder. Run `aego content diff build1/data build2/data` using the two data folders. The dialogue is the only changed asset. Install the new version and listen for the night train.
 
 ## Restore power
@@ -141,6 +143,8 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 ## Ночная вахта
 
 Откройте шлюз и выберите «Ночная вахта» на платформе. Мира заметила два огня. Вернитесь на платформу сразу или дослушайте запись. Сохраните игру и загрузите её. Кнопка «Слушать снова» повторит запись. Награду за шлюз вы получите только один раз.
+
+Если игра сохранена посреди разговора в «Ночной вахте», после загрузки он продолжится с той же реплики. Если в сборке нет этой главы, установите версию с главой и повторите загрузку. Базовая игра оставит сохранение без изменений.
 
 Для небольшого обновления экспортируйте Release с настройкой «Пакеты по уровням». Откройте сцену `scenes/night-watch.aescene`. В редакторе кода поставьте курсор на объявление `Log` в `scripts/radio/watch.aes` и выберите «… → Показать ресурс в отчёте о сборке». Диалог входит в пакет дополнительной сцены. В редакторе диалога замените ключ текста реплики **The reply** с `radio.watchReply` на `radio.watchReplyAlt` и сохраните. Экспортируйте игру в другую папку. Выполните `aego content diff build1/data build2/data`, подставив пути к двум папкам данных. Изменится только диалог. Установите обновление и послушайте, что Мира расскажет о ночном поезде.
 

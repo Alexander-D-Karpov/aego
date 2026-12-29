@@ -82,13 +82,13 @@ func (j *job) writePackages(d *bundle.Data, inputs []pakfs.InputFile, ranged boo
 		}
 		size := int64(len(raw))
 		total += size
-		f := webFile{Path: name, Size: size, Range: ranged || j.opt.Split}
+		f := webFile{Path: name, Size: size, Range: ranged || j.opt.hasCatalog()}
 		if j.t.Web() && f.Range {
 			f.Startup = budget.ranges(d.Index, d.Game.MainScene, pak)
 		}
 		j.files = append(j.files, f)
 		packages = append(packages, packedFile{key, pak, f})
-		if j.opt.Split {
+		if j.opt.hasCatalog() {
 			desc := bundle.Package{ID: key, Archive: name, Size: size, Table: pak.TableSize()}
 			for _, e := range pak.Entries {
 				desc.Paths = append(desc.Paths, e.Path)
@@ -98,7 +98,7 @@ func (j *job) writePackages(d *bundle.Data, inputs []pakfs.InputFile, ranged boo
 			d.Archive = name
 		}
 	}
-	if j.opt.Split {
+	if j.opt.hasCatalog() {
 		d.Generation = d.PackageGeneration()
 		j.generation = d.Generation
 	}

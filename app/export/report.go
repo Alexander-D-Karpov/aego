@@ -38,6 +38,7 @@ type Report struct {
 	Prefabs         []PrefabDecision  `json:"prefabs,omitempty"`
 	DefaultsHash    string            `json:"defaultsHash,omitempty"`
 	DefaultSources  map[string]string `json:"defaultSources,omitempty"`
+	SinglePackage   bool              `json:"singlePackage,omitempty"`
 	Split           bool              `json:"split,omitempty"`
 	PresetID        string            `json:"presetId,omitempty"`
 	Stored          bool              `json:"stored,omitempty"`

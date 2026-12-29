@@ -25,26 +25,28 @@ import (
 const Owner = "export"
 
 type Options struct {
-	Application   project.BuildApplication
-	Context       context.Context
-	Project       *project.Project
-	Engine        string
-	Target        string
-	Profile       string
-	Out           string
-	CC            string
-	CheckOnly     bool
-	StartMuted    bool
-	TrimPrefabs   bool
-	PrefabFolders string
-	PresetID      string
-	Stored, Split bool
-	MaxBytes      int64
-	Compare       *Report
-	Snapshot      *Snapshot
-	Log           io.Writer
-	Progress      func(float32, string)
+	Application                  project.BuildApplication
+	Context                      context.Context
+	Project                      *project.Project
+	Engine                       string
+	Target                       string
+	Profile                      string
+	Out                          string
+	CC                           string
+	CheckOnly                    bool
+	StartMuted                   bool
+	TrimPrefabs                  bool
+	PrefabFolders                string
+	PresetID                     string
+	Stored, Split, SinglePackage bool
+	MaxBytes                     int64
+	Compare                      *Report
+	Snapshot                     *Snapshot
+	Log                          io.Writer
+	Progress                     func(float32, string)
 }
+
+func (o Options) hasCatalog() bool { return o.Split || o.SinglePackage }
 
 type Target struct {
 	OS   string
@@ -212,12 +214,15 @@ func Export(opt Options) (*Report, error) {
 	if opt.MaxBytes < 0 || opt.MaxBytes > 1<<42 {
 		return nil, errs.New(errs.EngineConfig, "invalid output size budget")
 	}
-	if (opt.Stored || opt.Split) && profile != bundle.Release {
+	if opt.SinglePackage && opt.Split {
+		return nil, errs.New(errs.EngineConfig, "choose either one package or separate level packages")
+	}
+	if (opt.Stored || opt.hasCatalog()) && profile != bundle.Release {
 		return nil, errs.New(errs.EngineConfig, "package options require release mode")
 	}
 	if opt.PresetID != "" {
 		b, ok := p.BuildPreset(opt.PresetID)
-		if !ok || b.ID != opt.PresetID || b.Application != opt.Application || b.Mode != profile || b.Target != opt.Target || b.MaxBytes != opt.MaxBytes || b.TrimPrefabs != opt.TrimPrefabs || b.PrefabFolders != opt.PrefabFolders || b.StartMuted != opt.StartMuted || b.Stored != opt.Stored || b.Split != opt.Split {
+		if !ok || b.ID != opt.PresetID || b.Application != opt.Application || b.Mode != profile || b.Target != opt.Target || b.MaxBytes != opt.MaxBytes || b.TrimPrefabs != opt.TrimPrefabs || b.PrefabFolders != opt.PrefabFolders || b.StartMuted != opt.StartMuted || b.Stored != opt.Stored || b.Split != opt.Split || b.SinglePackage != opt.SinglePackage {
 			return nil, errs.New(errs.EngineConfig, "build preset changed. Reload it before exporting")
 		}
 	}
@@ -242,7 +247,7 @@ func Export(opt Options) (*Report, error) {
 	}
 	j := &job{opt: opt, p: p, t: t, profile: profile, out: out, l: layoutFor(t, out, p),
 		native: bootstrap.NeedsNative(p), snap: opt.Snapshot, start: time.Now()}
-	j.rep = &Report{AppID: opt.Application.AppID, GameVersion: GameVersion(p), StartScene: p.MainScene.String(), Version: ReportVersion, Engine: engine.Version, Target: t.String(), Profile: profile, PresetID: opt.PresetID, Stored: opt.Stored, Split: opt.Split, MaxBytes: opt.MaxBytes, StartMuted: opt.StartMuted, TrimPrefabs: opt.TrimPrefabs, PrefabFolders: opt.PrefabFolders, Out: out, Modules: j.modules()}
+	j.rep = &Report{AppID: opt.Application.AppID, GameVersion: GameVersion(p), StartScene: p.MainScene.String(), Version: ReportVersion, Engine: engine.Version, Target: t.String(), Profile: profile, PresetID: opt.PresetID, Stored: opt.Stored, Split: opt.Split, SinglePackage: opt.SinglePackage, MaxBytes: opt.MaxBytes, StartMuted: opt.StartMuted, TrimPrefabs: opt.TrimPrefabs, PrefabFolders: opt.PrefabFolders, Out: out, Modules: j.modules()}
 	err = j.run()
 	j.rep.Millis = time.Since(j.start).Milliseconds()
 	if err != nil {

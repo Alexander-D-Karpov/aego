@@ -8,17 +8,17 @@ import (
 )
 
 type ExportRequest struct {
-	Application               project.BuildApplication
-	TrimPrefabs               bool
-	PrefabFolders             string
-	CheckOnly                 bool
-	PresetID                  string
-	MaxBytes                  int64
-	Split, Stored, StartMuted bool
-	Context                   context.Context `json:"-"`
-	Target                    string
-	Profile                   string
-	Out                       string
+	Application                              project.BuildApplication
+	TrimPrefabs                              bool
+	PrefabFolders                            string
+	CheckOnly                                bool
+	PresetID                                 string
+	MaxBytes                                 int64
+	SinglePackage, Split, Stored, StartMuted bool
+	Context                                  context.Context `json:"-"`
+	Target                                   string
+	Profile                                  string
+	Out                                      string
 }
 
 type ExportAsset struct {

@@ -342,6 +342,9 @@ messages version=1 lang=ru {
   msg "editor.export.sizes" {
     text="Подготовлено {raw} Б · На диске {stored} Б"
   }
+  msg "editor.export.single_package" {
+    text="Один пакет с каталогом"
+  }
   msg "editor.export.split" {
     text="Пакеты по уровням"
   }
@@ -1633,6 +1636,9 @@ messages version=1 lang=ru {
   msg "cli.export.flag.release_json" {
     text="упаковать экспорт и записать подписанный release.json, по которому обновляются копии"
   }
+  msg "cli.export.flag.single" {
+    text="записать единый пакет Release с каталогом обновлений"
+  }
   msg "cli.export.flag.split" {
     text="записать уровни в отдельные пакеты Release"
   }
@@ -1655,7 +1661,7 @@ messages version=1 lang=ru {
     text="выберите один профиль экспорта"
   }
   msg "cli.export.usage" {
-    text="использование: aego export [папка] [флаги]\n\n  --target host|linux|windows|darwin[/amd64|/arm64]|web   по умолчанию host\n  --debug | --development | --release                 по умолчанию development\n  --server | --mobile   проверка зависимостей и ресурсов с --check\n  --out папка      папка вывода, по умолчанию <проект>/exports/<os>-<arch>-<профиль>\n  --cc компилятор  компилятор C для другой платформы, или CC_<OS>_<ARCH>\n  --check          только выполнить проверки перед экспортом\n  --json           вывести отчёт в JSON\n  --trim-prefabs   исключить префабы без ссылок вне заданных папок\n  --prefab-folders папки динамически загружаемых префабов через запятую\n  --split-levels   записать уровни в отдельные пакеты Release\n  --preset имя     выбрать пресет сборки по имени или ID\n  --start-muted    запустить веб-игру с выключенным звуком\n  --compare файл   сравнить с предыдущим отчётом о сборке в JSON\n  --engine папка   путь к исходникам aego\n  --release-json   ещё упаковать экспорт и записать подписанный release.json, по которому обновляются копии\n  --channel c      канал этого релиза: stable или nightly\n  --base-url url   откуда скачивается архив, по умолчанию update.url/<канал>\n  --key-file file  закрытый ключ из aego release keygen, которым подписывается release.json"
+    text="использование: aego export [папка] [флаги]\n\n  --target host|linux|windows|darwin[/amd64|/arm64]|web   по умолчанию host\n  --debug | --development | --release                 по умолчанию development\n  --server | --mobile   проверка зависимостей и ресурсов с --check\n  --out папка      папка вывода, по умолчанию <проект>/exports/<os>-<arch>-<профиль>\n  --cc компилятор  компилятор C для другой платформы, или CC_<OS>_<ARCH>\n  --check          только выполнить проверки перед экспортом\n  --json           вывести отчёт в JSON\n  --trim-prefabs   исключить префабы без ссылок вне заданных папок\n  --prefab-folders папки динамически загружаемых префабов через запятую\n  --split-levels   записать уровни в отдельные пакеты Release\n  --single-package записать единый пакет Release с каталогом обновлений\n  --preset имя     выбрать пресет сборки по имени или ID\n  --start-muted    запустить веб-игру с выключенным звуком\n  --compare файл   сравнить с предыдущим отчётом о сборке в JSON\n  --engine папка   путь к исходникам aego\n  --release-json   ещё упаковать экспорт и записать подписанный release.json, по которому обновляются копии\n  --channel c      канал этого релиза: stable или nightly\n  --base-url url   откуда скачивается архив, по умолчанию update.url/<канал>\n  --key-file file  закрытый ключ из aego release keygen, которым подписывается release.json"
   }
   msg "cli.icons.usage" {
     text="использование: aego icons [check|list] [папка] [флаги]\n\n  check            ошибка, если иконка используется, но её нет, или есть, но не используется\n  list [--json]    вывести манифест иконок в markdown или JSON\n       [--out f]   записать его в файл, а не в stdout"

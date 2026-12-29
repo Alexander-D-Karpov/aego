@@ -57,16 +57,16 @@ type line struct {
 }
 
 type Panel struct {
-	application               project.BuildApplication
-	selected                  project.BuildPreset
-	recent                    []state.BuildResult
-	presets                   *history.History
-	presetScroll              float32
-	arch                      string
-	startMuted, stored, split bool
-	trimPrefabs               bool
-	prefabFolders             string
-	limit                     int64
+	application                              project.BuildApplication
+	selected                                 project.BuildPreset
+	recent                                   []state.BuildResult
+	presets                                  *history.History
+	presetScroll                             float32
+	arch                                     string
+	startMuted, stored, split, singlePackage bool
+	trimPrefabs                              bool
+	prefabFolders                            string
+	limit                                    int64
 
 	d                                      Deps
 	target                                 string
@@ -428,7 +428,7 @@ func (p *Panel) settings(ui *uicore.Context) {
 		p.startMuted = false
 	}
 	if p.profile != Release {
-		p.stored, p.split = false, false
+		p.stored, p.split, p.singlePackage = false, false, false
 	}
 	if p.current() != before {
 		p.resetResult()

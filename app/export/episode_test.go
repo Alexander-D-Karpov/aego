@@ -84,6 +84,11 @@ func episodeProject(t *testing.T, layout string) *project.Project {
 
 func exportEpisode(t *testing.T, p *project.Project, layout string) episode {
 	t.Helper()
+	return exportEpisodeWith(t, p, layout, Options{Split: true})
+}
+
+func exportEpisodeWith(t *testing.T, p *project.Project, layout string, opt Options) episode {
+	t.Helper()
 	snap, close, err := Fresh(p)
 	if err != nil {
 		t.Fatal(err)
@@ -91,7 +96,7 @@ func exportEpisode(t *testing.T, p *project.Project, layout string) episode {
 	defer close()
 	out := t.TempDir()
 	target := Target{OS: runtime.GOOS, Arch: runtime.GOARCH}
-	j := job{p: p, t: target, snap: snap, profile: bundle.Release, out: out, l: layoutFor(target, out, p), opt: Options{Split: true}, rep: &Report{}}
+	j := job{p: p, t: target, snap: snap, profile: bundle.Release, out: out, l: layoutFor(target, out, p), opt: opt, rep: &Report{}}
 	if ds := checkInputs(p, snap, bundle.Release, false, &j); Blocking(ds) > 0 {
 		t.Fatalf("release: %+v", ds)
 	}

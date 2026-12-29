@@ -19,6 +19,12 @@ func TestBuildPresetRoundTrip(t *testing.T) {
 	c := b.Duplicate("Копия")
 	c.Application = BuildApplication{AppID: "org.example.game", GameVersion: "1.2.3", Icon: "art/игра.png", MainScene: "123456789012345678901234567890ab"}
 	c.Stored = true
+	c.SinglePackage = true
+	both := c
+	both.Split = true
+	if both.Check() == nil {
+		t.Fatal("ambiguous package options")
+	}
 	p.Builds = []BuildPreset{b, c}
 	if b.ID == c.ID || p.BuildRevision() != game || p.Revision() == before {
 		t.Fatal("unstable preset identity")

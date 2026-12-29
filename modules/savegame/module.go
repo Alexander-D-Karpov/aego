@@ -6,6 +6,7 @@ import (
 	"go.akarpov.ru/aego/contracts/localplay"
 	"go.akarpov.ru/aego/contracts/persistence"
 	"go.akarpov.ru/aego/contracts/scriptevents"
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/module"
@@ -190,8 +191,14 @@ func (m *Module) store() *save.Store {
 }
 
 func (m *Module) encode(st *save.Store, slot string, doc *save.Doc, finish func(error)) {
+	var check func(ids.AssetID) error
+	if m.eng != nil && doc.Meta.Content.Valid() {
+		if host, ok := engine.Service[persistence.SavePackages](m.eng, persistence.HostID); ok {
+			check = host.CheckSaveScene
+		}
+	}
 	run := func() {
-		err := st.WriteGame(slot, doc)
+		err := st.WriteChecked(slot, doc, check)
 		done := func() { finish(err) }
 		if m.eng != nil {
 			m.eng.Jobs().OnMain(done)

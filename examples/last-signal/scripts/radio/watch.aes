@@ -8,10 +8,10 @@ import (
 
 script NightWatch {
     @export var Log AssetRef<Dialogue>
-    var run int
+    @persist var run int
 
     func Ready() {
-        run = dialogue.Start(Log, "start", 0)
+        if run == 0 || dialogue.Token(run) == 0 { run = dialogue.Start(Log, "start", 0) }
     }
 
     func OnDialogue(session int, token int, phase string, point string) {

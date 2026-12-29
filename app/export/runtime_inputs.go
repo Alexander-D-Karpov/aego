@@ -149,7 +149,7 @@ func (j *job) runtimeIdentity() (string, error) {
 	}
 	if j.t.Web() {
 		scripts := []string{webIndex, webLoader}
-		if j.opt.Split {
+		if j.opt.hasCatalog() {
 			scripts = append(scripts, offlinePage, offlineWorker)
 		}
 		if j.p.Window.AllowRecording {

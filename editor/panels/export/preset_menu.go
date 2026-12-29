@@ -38,6 +38,9 @@ func (p *Panel) presetRow(ui *core.Context) {
 	if b.MaxBytes > 0 {
 		label += " · " + strconv.FormatInt(b.MaxBytes, 10) + " B"
 	}
+	if b.SinglePackage {
+		label += " · " + singlePackageTitle()
+	}
 	if b.Split {
 		label += " · " + i18n.Tr("editor.export.split", "Packages by level")
 	}
@@ -109,6 +112,10 @@ func (p *Panel) choices(ui *core.Context, id core.ID) {
 	}
 }
 
+func singlePackageTitle() string {
+	return i18n.Tr("editor.export.single_package", "One package with catalog")
+}
+
 func (p *Panel) options(ui *core.Context) {
 	saved := p.selected.ID != ""
 	if widgets.MenuItemIcon(ui, i18n.Tr("editor.export.save_preset", "Save preset"), "", "file.save", true, false) {
@@ -146,7 +153,11 @@ func (p *Panel) options(ui *core.Context) {
 		p.resetResult()
 	}
 	if p.profile == Release && widgets.MenuItem(ui, i18n.Tr("editor.export.split", "Packages by level"), "", true, p.split) {
-		p.split = !p.split
+		p.split, p.singlePackage = !p.split, false
+		p.resetResult()
+	}
+	if p.profile == Release && widgets.MenuItem(ui, singlePackageTitle(), "", true, p.singlePackage) {
+		p.singlePackage, p.split = !p.singlePackage, false
 		p.resetResult()
 	}
 	if p.profile == Release && widgets.MenuItem(ui, i18n.Tr("editor.export.stored", "Uncompressed pak"), "", true, p.stored) {

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/platform"
 )
@@ -70,6 +71,10 @@ func previewOf(path string) string {
 
 // WriteGame preserves a slot from another content set until the user explicitly deletes it.
 func (s *Store) WriteGame(slot string, doc *Doc) error {
+	return s.WriteChecked(slot, doc, nil)
+}
+
+func (s *Store) WriteChecked(slot string, doc *Doc, check func(ids.AssetID) error) error {
 	s.writes.Lock()
 	defer s.writes.Unlock()
 	if doc == nil {
@@ -82,6 +87,11 @@ func (s *Store) WriteGame(slot string, doc *Doc) error {
 	if err == nil {
 		if err = prior.Meta.CheckContent(doc.Meta.Content); err != nil {
 			return err
+		}
+		if check != nil && !prior.Meta.Scene.IsZero() && prior.Meta.Scene != doc.Meta.Scene {
+			if err = check(prior.Meta.Scene); err != nil {
+				return err
+			}
 		}
 	} else if !errors.Is(err, fs.ErrNotExist) {
 		return err

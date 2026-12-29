@@ -5,6 +5,7 @@ import "testing"
 func TestExportProfileConflicts(t *testing.T) {
 	for _, pair := range [][]string{
 		{"--release", "--development"},
+		{"--single-package", "--split-levels", "--release"},
 		{"--debug", "--release"},
 		{"--debug", "--development"},
 		{"--debug", "--release-json"},

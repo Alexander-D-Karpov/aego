@@ -145,6 +145,9 @@ messages version=1 lang=en {
   msg "cli.export.flag.server" {
     text="check headless dependencies"
   }
+  msg "cli.export.flag.single" {
+    text="write one release package with an update catalog"
+  }
   msg "cli.export.flag.split" {
     text="write separate release packages for levels"
   }
@@ -161,7 +164,7 @@ messages version=1 lang=en {
     text="choose one export profile"
   }
   msg "cli.export.usage" {
-    text="usage: aego export [dir] [flags]\n\n  --target host|linux|windows|darwin[/amd64|/arm64]|web   default host\n  --debug | --development | --release                 default development\n  --server | --mobile   check dependencies and resources with --check\n  --out dir        output directory, default <project>/exports/<os>-<arch>-<profile>\n  --cc compiler    C compiler for a cross target, or CC_<OS>_<ARCH>\n  --check          run the pre-export checks only\n  --json           print the report as JSON\n  --trim-prefabs   omit unreferenced prefabs outside declared folders\n  --prefab-folders folders for dynamic lookups, separated by commas\n  --split-levels   write separate Release packages for levels\n  --preset name    use a project build preset by name or ID\n  --start-muted    start the web player with audio off\n  --compare file   compare with a previous JSON build report\n  --engine dir     path to the aego source tree\n  --release-json   pack the export and write the signed release.json its copies update from\n  --channel c      update channel of that release: stable or nightly\n  --base-url url   where the archive is downloaded from, update.url/<channel> by default\n  --key-file file  private key that signs release.json, from aego release keygen"
+    text="usage: aego export [dir] [flags]\n\n  --target host|linux|windows|darwin[/amd64|/arm64]|web   default host\n  --debug | --development | --release                 default development\n  --server | --mobile   check dependencies and resources with --check\n  --out dir        output directory, default <project>/exports/<os>-<arch>-<profile>\n  --cc compiler    C compiler for a cross target, or CC_<OS>_<ARCH>\n  --check          run the pre-export checks only\n  --json           print the report as JSON\n  --trim-prefabs   omit unreferenced prefabs outside declared folders\n  --prefab-folders folders for dynamic lookups, separated by commas\n  --split-levels   write separate Release packages for levels\n  --single-package write one Release package with an update catalog\n  --preset name    use a project build preset by name or ID\n  --start-muted    start the web player with audio off\n  --compare file   compare with a previous JSON build report\n  --engine dir     path to the aego source tree\n  --release-json   pack the export and write the signed release.json its copies update from\n  --channel c      update channel of that release: stable or nightly\n  --base-url url   where the archive is downloaded from, update.url/<channel> by default\n  --key-file file  private key that signs release.json, from aego release keygen"
   }
   msg "cli.icons.usage" {
     text="usage: aego icons [check|list] [dir] [flags]\n\n  check            fail on icons that are used but missing, or provided but unused\n  list [--json]    print the icon manifest as markdown, or as JSON\n       [--out f]   write it to a file instead of stdout"
@@ -3867,6 +3870,9 @@ messages version=1 lang=en {
   }
   msg "editor.export.sizes" {
     text="Prepared {raw} B · Stored {stored} B"
+  }
+  msg "editor.export.single_package" {
+    text="One package with catalog"
   }
   msg "editor.export.split" {
     text="Packages by level"
