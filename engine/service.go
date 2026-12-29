@@ -1,6 +1,9 @@
 package engine
 
-import "go.akarpov.ru/aego/core/rewind"
+import (
+	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/core/rewind"
+)
 
 type serviceEntry struct {
 	id    string
@@ -26,4 +29,12 @@ func (e *Engine) MainWorld() *World {
 
 func Service[T any](e *Engine, id string) (T, bool) {
 	return ServiceOf[T](e.main, id)
+}
+
+const ContentSetID = "game.content"
+
+// ContentSet returns the package identity installed by the game host for this world.
+func (w *World) ContentSet() ids.ContentSet {
+	s, _ := ServiceOf[ids.ContentSet](w, ContentSetID)
+	return s
 }

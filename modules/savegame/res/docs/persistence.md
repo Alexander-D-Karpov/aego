@@ -69,6 +69,12 @@ Fields restored in step 4 are already set when `Ready` runs. A field that is not
 
 References between saved nodes survive: a `NodeRef` to a scene node is saved by its id, a reference into a spawned object by the object's persistent id and the path inside it.
 
+## Loading after an update
+
+In a game with a v3 package manifest, a save records the package generation and a compatibility key. Replacing a portrait or editing dialogue keeps the key. Changing the project module, application ID, start scene, compiled scripts or shaders can change it.
+
+The game checks the key before switching scenes or replacing a slot. If a chapter is missing, install it and retry. If the key differs, restore the previous game build or choose another slot. You can cancel and keep playing. An input recording or world snapshot made with these packages requires the exact generation, even after a visual change.
+
 ---
 id: save/go
 icon: code.brackets

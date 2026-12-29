@@ -16,6 +16,7 @@ const (
 )
 
 type Meta struct {
+	Content  ids.ContentSet
 	Name     string
 	Game     string
 	Engine   string
@@ -62,6 +63,9 @@ func metaNode(m *Meta) *aetext.Node {
 		aetext.Field{Name: "objects", Value: aetext.Int(int64(m.Objects))},
 		aetext.Field{Name: "counter", Value: aetext.Int(int64(m.Counter))},
 	)
+	if m.Content != (ids.ContentSet{}) {
+		n.Fields = append(n.Fields, aetext.Field{Name: "compatibility", Value: aetext.String(m.Content.Compatibility)}, aetext.Field{Name: "generation", Value: aetext.String(m.Content.Generation)})
+	}
 	return n
 }
 
@@ -78,6 +82,14 @@ func readMeta(n *aetext.Node, name string) (Meta, error) {
 	}
 	if v, ok := n.Field("engine"); ok {
 		m.Engine = v.Str
+	}
+	key, hasKey := n.Field("compatibility")
+	generation, hasGeneration := n.Field("generation")
+	if hasKey || hasGeneration {
+		m.Content = ids.ContentSet{Compatibility: key.Str, Generation: generation.Str}
+		if key.Kind != aetext.VString || generation.Kind != aetext.VString || !m.Content.Valid() {
+			return m, errs.New(errs.SceneIOParse, "invalid save content identity", log.F("path", name))
+		}
 	}
 	if v, ok := n.Field("scene"); ok && v.Str != "" {
 		id, err := ids.ParseAssetID(v.Str)
@@ -184,4 +196,14 @@ func Decode(src []byte, name string) (*Doc, error) {
 		}
 	}
 	return d, nil
+}
+
+func (m Meta) CheckContent(current ids.ContentSet) error {
+	if m.Content == (ids.ContentSet{}) {
+		return nil
+	}
+	if !m.Content.Valid() || !current.Valid() || m.Content.Compatibility != current.Compatibility {
+		return errs.New(errs.SceneIOVersion, "save requires a different game build, restore the matching packages or choose another slot", log.F("generation", m.Content.Generation))
+	}
+	return nil
 }

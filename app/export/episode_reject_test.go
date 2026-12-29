@@ -14,16 +14,21 @@ import (
 	"go.akarpov.ru/aego/runtime/bundle"
 )
 
+func changedEpisodeCode(t *testing.T, layout string) episode {
+	t.Helper()
+	code := episodeProject(t, layout)
+	smallEpisode(t, code)
+	const file = "scripts/radio/watch.aes"
+	old := readEpisodeFile(t, code.Root, file)
+	putEpisodeFile(t, code.Root, file, bytes.Replace(old, []byte("watchHeard"), []byte("alternateResult"), 1))
+	return exportEpisode(t, code, layout)
+}
+
 func TestEpisodeReject(t *testing.T) {
 	for _, layout := range []string{"single", "multiple"} {
 		t.Run(layout, func(t *testing.T) {
 			base, next, _ := episodeVersions(t, layout)
-			code := episodeProject(t, layout)
-			smallEpisode(t, code)
-			const file = "scripts/radio/watch.aes"
-			old := readEpisodeFile(t, code.Root, file)
-			putEpisodeFile(t, code.Root, file, bytes.Replace(old, []byte("watchHeard"), []byte("alternateResult"), 1))
-			changed := exportEpisode(t, code, layout)
+			changed := changedEpisodeCode(t, layout)
 			for _, cache := range []string{"cold", "warm"} {
 				for _, mode := range []string{"full", "range"} {
 					for _, kind := range []string{"project", "code", "paths", "length", "corrupt"} {

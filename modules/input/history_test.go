@@ -2,10 +2,12 @@ package input
 
 import (
 	"bytes"
+	"strings"
 	"testing"
 
 	"go.akarpov.ru/aego/contracts/inputactions"
 	"go.akarpov.ru/aego/core/ids"
+	"go.akarpov.ru/aego/engine"
 	raw "go.akarpov.ru/aego/platform/input"
 )
 
@@ -121,4 +123,39 @@ func TestPlayButtonsKeepTickAndPrivacy(t *testing.T) {
 	}
 	h.ObserveTick(3)
 	check(prefix(3), 3)
+}
+
+func TestRecordingRequiresExactPackages(t *testing.T) {
+	cfg := one(act("Jump", Button, "Key.Space"))
+	v1 := ids.ContentSet{Compatibility: strings.Repeat("a", 64), Generation: strings.Repeat("b", 64)}
+	v2 := v1
+	v2.Generation = strings.Repeat("c", 64)
+	src := newRig(t, cfg)
+	src.s.world = engine.NewWorld("source")
+	src.s.world.SetView(engine.ContentSetID, v1)
+	h := src.s.StartFixedHistory()
+	src.s.Record(RecordMeta{Project: "example", Seed: 12, FixedHz: 60})
+	src.frame(1, "Jump")
+	h.ObserveTick(1)
+	prefix, err := h.Prefix("example", 12, 60, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, data := range [][]byte{prefix, src.s.StopRecording()} {
+		s := newRig(t, cfg).s
+		s.world = engine.NewWorld("target")
+		s.world.SetView(engine.ContentSetID, v2)
+		if _, err := s.Replay(data); err == nil || s.Replaying() {
+			t.Fatal("replay accepted different packages")
+		}
+		s.world.SetView(engine.ContentSetID, v1)
+		if _, err := s.Replay(data); err != nil {
+			t.Fatal(err)
+		}
+		for _, bad := range []string{"xyz", v1.Generation + "\ncontent " + v1.Compatibility + " " + v1.Generation} {
+			if _, err := DecodeRecording(bytes.Replace(data, []byte(v1.Generation), []byte(bad), 1)); err == nil {
+				t.Fatal("accepted invalid package header")
+			}
+		}
+	}
 }

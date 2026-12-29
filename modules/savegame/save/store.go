@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"go.akarpov.ru/aego/core/errs"
@@ -24,8 +25,9 @@ type SlotInfo struct {
 }
 
 type Store struct {
-	dir   string
-	files platform.UserFS
+	writes sync.Mutex
+	dir    string
+	files  platform.UserFS
 }
 
 func NewStore(dir string) *Store {
@@ -66,7 +68,34 @@ func previewOf(path string) string {
 	return strings.TrimSuffix(path, Ext) + PreviewExt
 }
 
+// WriteGame preserves a slot from another content set until the user explicitly deletes it.
+func (s *Store) WriteGame(slot string, doc *Doc) error {
+	s.writes.Lock()
+	defer s.writes.Unlock()
+	if doc == nil {
+		return errs.New(errs.SceneIOParse, "missing save data")
+	}
+	if err := doc.Meta.CheckContent(doc.Meta.Content); err != nil {
+		return err
+	}
+	prior, err := s.Load(slot)
+	if err == nil {
+		if err = prior.Meta.CheckContent(doc.Meta.Content); err != nil {
+			return err
+		}
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	return s.write(slot, Encode(doc), nil)
+}
+
 func (s *Store) Write(slot string, data, preview []byte) error {
+	s.writes.Lock()
+	defer s.writes.Unlock()
+	return s.write(slot, data, preview)
+}
+
+func (s *Store) write(slot string, data, preview []byte) error {
 	path, err := s.Path(slot)
 	if err != nil {
 		return err
@@ -115,6 +144,8 @@ func (s *Store) Exists(slot string) bool {
 }
 
 func (s *Store) Delete(slot string) error {
+	s.writes.Lock()
+	defer s.writes.Unlock()
 	path, err := s.Path(slot)
 	if err != nil {
 		return err

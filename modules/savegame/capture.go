@@ -193,6 +193,7 @@ func (s *Service) Capture(slot string) (*save.Doc, error) {
 	}
 	doc.Meta.Name = slot
 	doc.Meta.Game = s.m.game
+	doc.Meta.Content = s.world.ContentSet()
 	doc.Meta.Engine = engine.Version
 	if h := s.host(); h != nil {
 		doc.Meta.Scene = h.SceneID()

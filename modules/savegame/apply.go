@@ -177,6 +177,9 @@ func (s *Service) applyScript(h scene.NodeHandle, b *aetext.Node) {
 }
 
 func (s *Service) prepareSections(doc *save.Doc) error {
+	if err := doc.Meta.CheckContent(s.world.ContentSet()); err != nil {
+		return err
+	}
 	for _, o := range s.m.sections {
 		sec, ok := doc.Section(o.ID)
 		if !ok {

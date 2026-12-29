@@ -1,6 +1,8 @@
 package save
 
 import (
+	"bytes"
+	"strings"
 	"testing"
 	"time"
 
@@ -88,5 +90,44 @@ func TestStore(t *testing.T) {
 	}
 	if err := s.Delete("slot_1"); err != nil || s.Exists("slot_1") || len(s.List()) != 0 {
 		t.Fatalf("delete %v", err)
+	}
+}
+
+func TestWriteGamePreservesIncompatibleSlots(t *testing.T) {
+	st := NewMemoryStore()
+	old := ids.ContentSet{Compatibility: strings.Repeat("a", 64), Generation: strings.Repeat("b", 64)}
+	current := old
+	current.Generation = strings.Repeat("c", 64)
+	if err := st.WriteGame("test", &Doc{Meta: Meta{Content: old}}); err != nil {
+		t.Fatal(err)
+	}
+	prior, err := st.Load("test")
+	if err != nil || prior.Meta.Content != old {
+		t.Fatal("lost package identity", err)
+	}
+	doc := &Doc{Meta: Meta{Content: current, Counter: 23}}
+	if err := st.WriteGame("test", doc); err != nil {
+		t.Fatal(err)
+	}
+	original := Encode(doc)
+	changed := current
+	changed.Compatibility = strings.Repeat("d", 64)
+	for _, other := range []ids.ContentSet{{}, changed, {Compatibility: old.Compatibility}} {
+		if err := st.WriteGame("test", &Doc{Meta: Meta{Content: other}}); err == nil {
+			t.Fatal("overwrote incompatible slot", other)
+		}
+		if b, err := st.Read("test"); err != nil || !bytes.Equal(b, original) {
+			t.Fatal("slot modified", err)
+		}
+	}
+	bad := bytes.Replace(original, []byte(current.Generation), []byte("invalid"), 1)
+	if err := st.Write("test", bad, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.WriteGame("test", doc); err == nil {
+		t.Fatal("overwrote malformed save")
+	}
+	if b, err := st.Read("test"); err != nil || !bytes.Equal(b, bad) {
+		t.Fatal("corrupted slot changed", err)
 	}
 }

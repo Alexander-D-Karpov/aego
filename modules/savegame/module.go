@@ -191,7 +191,7 @@ func (m *Module) store() *save.Store {
 
 func (m *Module) encode(st *save.Store, slot string, doc *save.Doc, finish func(error)) {
 	run := func() {
-		err := st.Write(slot, save.Encode(doc), nil)
+		err := st.WriteGame(slot, doc)
 		done := func() { finish(err) }
 		if m.eng != nil {
 			m.eng.Jobs().OnMain(done)

@@ -7,6 +7,7 @@ import (
 
 	"go.akarpov.ru/aego/contracts/inputactions"
 	"go.akarpov.ru/aego/core/errs"
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/mathx"
 )
 
@@ -27,6 +28,7 @@ type frameSample struct {
 }
 
 type Recording struct {
+	content ids.ContentSet
 	commandTrack
 	hasCommandTrack         bool
 	seats                   seatTrack
@@ -67,7 +69,7 @@ func (s *Service) actionNames() []string {
 }
 
 func (s *Service) Record(m RecordMeta) {
-	s.rec = &Recording{fixedTrack: true, fixedLast: make([]frameSample, len(s.states)), meta: m, start: s.frame, players: s.players, actions: s.actionNames(), last: make([]frameSample, len(s.states))}
+	s.rec = &Recording{content: s.world.ContentSet(), fixedTrack: true, fixedLast: make([]frameSample, len(s.states)), meta: m, start: s.frame, players: s.players, actions: s.actionNames(), last: make([]frameSample, len(s.states))}
 }
 
 func (s *Service) Recording() bool {
@@ -148,6 +150,9 @@ func (r *Recording) Encode() []byte {
 	}
 	b := []byte(header + "\n")
 	b = append(b, "project "+r.meta.Project+"\n"...)
+	if r.content != (ids.ContentSet{}) {
+		b = append(b, "content "+r.content.Compatibility+" "+r.content.Generation+"\n"...)
+	}
 	b = append(b, "seed "...)
 	b = strconv.AppendUint(b, r.meta.Seed, 10)
 	b = append(b, "\nfixedHz "...)
@@ -205,6 +210,14 @@ func DecodeRecording(data []byte) (*Recording, error) {
 		switch f[0] {
 		case "project":
 			r.meta.Project = strings.TrimSpace(strings.TrimPrefix(l, "project"))
+		case "content":
+			if len(f) != 3 || r.content != (ids.ContentSet{}) {
+				return nil, recErr("invalid content header")
+			}
+			r.content = ids.ContentSet{Compatibility: f[1], Generation: f[2]}
+			if !r.content.Valid() {
+				return nil, recErr("invalid content identity")
+			}
 		case "seed":
 			r.meta.Seed, err = strconv.ParseUint(f[1], 10, 64)
 		case "fixedHz":
@@ -289,6 +302,9 @@ func (s *Service) Replay(data []byte) (RecordMeta, error) {
 	r, err := DecodeRecording(data)
 	if err != nil {
 		return RecordMeta{}, err
+	}
+	if r.content != (ids.ContentSet{}) && r.content != s.world.ContentSet() {
+		return r.meta, recErr("restore the matching game packages before replaying this recording")
 	}
 	if r.players != s.players {
 		return r.meta, recErr("recorded with " + strconv.Itoa(r.players) + " players, the project has " + strconv.Itoa(s.players))

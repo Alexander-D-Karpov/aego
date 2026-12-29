@@ -257,6 +257,9 @@ func (p *Player) build(mods []module.Module) error {
 	if err = p.Loader.Mount(data.Index, files); err != nil {
 		return err
 	}
+	if data.Generation != "" {
+		p.Engine.SetView(engine.ContentSetID, data.ContentSet())
+	}
 	p.Engine.SetService(loader.ServiceID, p.Loader)
 	p.Engine.SetService(renderhost.ServiceID, p.Renderer)
 	p.Problems = problems.New()

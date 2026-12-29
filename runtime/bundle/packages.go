@@ -3,9 +3,11 @@ package bundle
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"slices"
 	"strconv"
 	"strings"
 
+	"go.akarpov.ru/aego/asset"
 	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/format/aetext"
@@ -120,4 +122,28 @@ func (d *Data) readPackages(n *aetext.Node, v int64) error {
 	}
 	d.Generation = gen.Str
 	return nil
+}
+
+// ContentSet allows a data-only update to keep saves. Playback still requires the same package generation.
+func (d *Data) ContentSet() ids.ContentSet {
+	if d.Generation == "" || d.Index == nil {
+		return ids.ContentSet{}
+	}
+	h := sha256.New()
+	for _, s := range []string{"aego-save-1", d.Game.Module, d.Game.ApplicationID(), d.Game.MainScene.String()} {
+		h.Write([]byte(strconv.Quote(s)))
+	}
+	var code []string
+	d.Index.Each(func(e *asset.Entry) {
+		for _, a := range e.Artifacts {
+			if a.Kind == asset.ArtScript || a.Kind == asset.ArtShader {
+				code = append(code, e.ID.String()+strconv.Quote(string(a.Kind))+strconv.Quote(a.Hash))
+			}
+		}
+	})
+	slices.Sort(code)
+	for _, s := range code {
+		h.Write([]byte(s))
+	}
+	return ids.ContentSet{Compatibility: hex.EncodeToString(h.Sum(nil)), Generation: d.Generation}
 }

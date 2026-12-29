@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/rewind"
 )
 
@@ -116,6 +117,15 @@ func (w *World) snapshotOwners() (rewind.Owners, error) {
 
 const worldSnapshotVersion = "AEWS\x01"
 
+const packagedSnapshotVersion = "AEWS\x02"
+
+func snapshotContent(content ids.ContentSet) ([32]byte, error) {
+	if !content.Valid() {
+		return [32]byte{}, errors.New("invalid snapshot package identity")
+	}
+	return sha256.Sum256([]byte(content.Compatibility + content.Generation)), nil
+}
+
 // CaptureWorld binds the expected digest to the caller's program, settings and content fingerprint.
 func (w *World) CaptureWorld(identity [32]byte) ([]byte, error) {
 	if identity == ([32]byte{}) {
@@ -126,34 +136,56 @@ func (w *World) CaptureWorld(identity [32]byte) ([]byte, error) {
 		return nil, err
 	}
 	expected, _ := w.StateDigest(rewind.NewHasher(), nil)
-	key := snapshotIdentity(identity, expected)
+	version := worldSnapshotVersion
+	var packages []byte
+	if content := w.ContentSet(); content != (ids.ContentSet{}) {
+		sum, err := snapshotContent(content)
+		if err != nil {
+			return nil, err
+		}
+		version, packages = packagedSnapshotVersion, sum[:]
+	}
+	key := snapshotIdentity(version, identity, expected, packages)
 	data, err := owners.Encode(key, w.Time.Tick())
 	if err != nil {
 		return nil, err
 	}
-	header := make([]byte, 0, len(worldSnapshotVersion)+len(expected)+len(data))
-	header = append(header, worldSnapshotVersion...)
+	header := make([]byte, 0, len(version)+len(expected)+len(packages)+len(data))
+	header = append(header, version...)
 	header = append(header, expected[:]...)
+	header = append(header, packages...)
 	return append(header, data...), nil
 }
 
-func snapshotIdentity(identity, digest [32]byte) [32]byte {
+func snapshotIdentity(version string, identity, digest [32]byte, packages []byte) [32]byte {
 	h := sha256.New()
-	h.Write([]byte(worldSnapshotVersion))
+	h.Write([]byte(version))
 	h.Write(identity[:])
 	h.Write(digest[:])
+	h.Write(packages)
 	return [32]byte(h.Sum(nil))
 }
 
 // RestoreWorld prepares an unpublished candidate. Dispose runs on failure and transfers to the caller on success.
 func RestoreWorld(identity [32]byte, data []byte, create func() (*World, func(), error)) (*World, func(), error) {
 	const n = len(worldSnapshotVersion)
-	if identity == ([32]byte{}) || len(data) < n+32 || string(data[:n]) != worldSnapshotVersion || create == nil {
+	if identity == ([32]byte{}) || len(data) < n+32 || create == nil {
 		return nil, nil, errors.New("invalid world snapshot header or project")
 	}
 	expected := [32]byte(data[n : n+32])
-	key := snapshotIdentity(identity, expected)
-	payload := data[n+32:]
+	version, payload := string(data[:n]), data[n+32:]
+	var packages []byte
+	switch version {
+	case packagedSnapshotVersion:
+		if len(payload) < 32 {
+			return nil, nil, errors.New("truncated snapshot package identity")
+		}
+		packages, payload = payload[:32], payload[32:]
+	case worldSnapshotVersion:
+	default:
+		return nil, nil, errors.New("unknown world snapshot version")
+	}
+	key := snapshotIdentity(version, identity, expected, packages)
 	if err := rewind.ValidateSnapshot(key, payload); err != nil {
 		return nil, nil, err
 	}
@@ -166,6 +198,12 @@ func RestoreWorld(identity [32]byte, data []byte, create func() (*World, func(),
 	}()
 	if err != nil {
 		return nil, nil, err
+	}
+	if content := w.ContentSet(); packages != nil || content != (ids.ContentSet{}) {
+		sum, err := snapshotContent(content)
+		if err != nil || packages == nil || sum != [32]byte(packages) {
+			return nil, nil, errors.New("restore the matching game packages before opening this snapshot")
+		}
 	}
 	owners, err := w.snapshotOwners()
 	if err != nil {

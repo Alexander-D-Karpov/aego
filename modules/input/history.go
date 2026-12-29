@@ -128,7 +128,7 @@ func (h *fixedHistory) Prefix(project string, seed uint64, hz, ticks int) ([]byt
 	}
 	rows := h.through(uint64(ticks))
 	// A scenario runs a single frame per tick. Both readers must see the same edges.
-	r := Recording{meta: RecordMeta{Project: project, Seed: seed, FixedHz: float64(hz)}, players: h.players, actions: h.actionNames(), fixedTrack: true, hasCommandTrack: true, frames: uint32(ticks), samples: rows, fixedSamples: rows}
+	r := Recording{content: h.world.ContentSet(), meta: RecordMeta{Project: project, Seed: seed, FixedHz: float64(hz)}, players: h.players, actions: h.actionNames(), fixedTrack: true, hasCommandTrack: true, frames: uint32(ticks), samples: rows, fixedSamples: rows}
 	r.commands = h.track.commands[:h.commandEnd(uint64(ticks))]
 	data := r.Encode()
 	if len(data) == 0 || len(data) > 1<<20 {

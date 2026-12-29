@@ -76,16 +76,16 @@ func TestWriteReceiptOnErrorAndInterruption(t *testing.T) {
 func TestSaveWriteFinishesAfterStore(t *testing.T) {
 	m := New()
 	st := save.NewMemoryStore()
-	err := st.Write("radio", []byte("old"), nil)
+	err := st.WriteGame("radio", &save.Doc{Meta: save.Meta{Counter: 11}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	at := 0
-	m.encode(st, "radio", &save.Doc{}, func(err error) {
+	m.encode(st, "radio", &save.Doc{Meta: save.Meta{Counter: 12}}, func(err error) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if b, e := st.Read("radio"); e != nil || len(b) == 0 || string(b) == "old" {
+		if saved, e := st.Load("radio"); e != nil || saved.Meta.Counter != 12 {
 			t.Fatal("reported completion before replacement", e)
 		}
 		at++

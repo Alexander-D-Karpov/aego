@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/rewind"
 	"go.akarpov.ru/aego/core/rng"
@@ -155,4 +156,51 @@ func TestSnapshotCodecLifecycle(t *testing.T) {
 	if len(w.SnapshotCoverage()) != 3 {
 		t.Fatal("included service view")
 	}
+}
+
+func TestSnapshotRequiresExactPackages(t *testing.T) {
+	id := sha256.Sum256([]byte("same project"))
+	v1 := ids.ContentSet{Compatibility: strings.Repeat("a", 64), Generation: strings.Repeat("b", 64)}
+	v2 := v1
+	v2.Generation = strings.Repeat("c", 64)
+	w := testSnapshotWorld(false)
+	legacy, err := w.CaptureWorld(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.SetView(ContentSetID, v1)
+	simulateSnapshot(w, 5)
+	data, err := w.CaptureWorld(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(src []byte, set ids.ContentSet, wantCreate, wantOK bool) {
+		t.Helper()
+		candidate := testSnapshotWorld(false)
+		candidate.SetView(ContentSetID, set)
+		created, disposed := false, false
+		got, release, err := RestoreWorld(id, src, func() (*World, func(), error) {
+			created = true
+			return candidate, func() { disposed = true }, nil
+		})
+		if created != wantCreate || (err == nil) != wantOK || disposed != (created && !wantOK) {
+			t.Fatal(created, disposed, err)
+		}
+		if wantOK {
+			if got.Time.Tick() != w.Time.Tick() {
+				t.Fatal("wrong tick")
+			}
+			release()
+		} else if got != nil || release != nil || candidate.Time.Tick() != 0 {
+			t.Fatal("incompatible snapshot mutated candidate")
+		}
+	}
+	check(data, v1, true, true)
+	check(data, v2, true, false)
+	check(data, ids.ContentSet{}, true, false)
+	check(legacy, v1, true, false)
+	pos := len(packagedSnapshotVersion) + 32
+	check(data[:pos+31], v1, false, false)
+	data[pos] ^= 1
+	check(data, v1, false, false)
 }
