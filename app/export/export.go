@@ -191,6 +191,7 @@ type job struct {
 	files        []webFile
 	manifestSize int64
 	generation   string
+	offline      offlineIdentity
 }
 
 func Export(opt Options) (*Report, error) {

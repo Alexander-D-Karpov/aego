@@ -5,13 +5,15 @@ import http from "node:http";
 import path from "node:path";
 import { chromium, firefox } from "playwright-core";
 
+import {testRejectedUpdate} from "./episode-reject.mjs";
 import {testUpdate} from "./episode-update.mjs";
 import {deliveryServer,testDelivery} from "./episode-http.mjs";
 import {loadChapter,missingChapter,offlineEpisode,save} from "./episode-offline.mjs";
 
 const root = path.resolve(process.argv[2]);
 const deliveryOnly = process.argv[3]==="delivery";
-const updating = process.argv[3]==="update";
+const updateCases = new Map([["update",testUpdate],["reject",testRejectedUpdate]]);
+const updateCase = updateCases.get(process.argv[3]);
 const channel = {edition:"base", requests:[], block(value) {offline=value;}};
 const legacy = process.argv[3]==="compatibility";
 const mime = {".js":"text/javascript", ".html":"text/html", ".wasm":"application/wasm", ".json":"application/json"};
@@ -27,6 +29,10 @@ const server = http.createServer(async (req,res) => {
     const [,transfer,scenario,layout,name] = match;
     const edition = scenario==="channel" ? channel.edition : scenario;
     const file = path.join(root,edition,layout,name || "index.html");
+    const replacement = scenario==="channel" && channel.replace?.[name];
+    if (Buffer.isBuffer(replacement)) {
+        return res.writeHead(200,{"Content-Type":mime[path.extname(name)],"Cache-Control":"no-store"}).end(replacement);
+    }
     const stat = fs.statSync(file,{throwIfNoEntry:false});
     if (!stat?.isFile()) return res.writeHead(404).end();
     const headers = {"Content-Type":mime[path.extname(file)] || "application/octet-stream",
@@ -49,6 +55,11 @@ const server = http.createServer(async (req,res) => {
         if (channel.hold && name.endsWith(".aepak")) await channel.hold();
     }
     res.writeHead(status,{...headers,"Content-Length":end-start+1});
+    if (scenario==="channel" && channel.fault==="corrupt" && name.endsWith(".aepak")) {
+        const data = fs.readFileSync(file).subarray(start,end+1);
+        data[0] ^= 1;
+        return res.end(data);
+    }
     fs.createReadStream(file,{start,end}).pipe(res);
 });
 
@@ -80,7 +91,7 @@ function expected(scenario,layout) {
 
 async function check(browser, backend, transfer, scenario, layout) {
     const url = "http://127.0.0.1:" + server.address().port + "/" + [transfer,scenario,layout,""].join("/");
-    const reference = legacy || updating ? null : expected(scenario,layout);
+    const reference = legacy || updateCase ? null : expected(scenario,layout);
     const ctx = await browser.newContext({locale:backend==="canvas2d"?"ru-RU":"en-US",viewport:{width:860,height:540}});
     try {
         await ctx.addInitScript(() => {
@@ -107,8 +118,8 @@ async function check(browser, backend, transfer, scenario, layout) {
         const page = await ctx.newPage();
         const failures = [];
         page.on("pageerror", e => failures.push(e.message));
-        if (updating) {
-            await testUpdate(ctx,page,url,root,backend,transfer,layout,channel);
+        if (updateCase) {
+            await updateCase(ctx,page,url,root,backend,transfer,layout,channel);
             assert.deepEqual(failures,[]);
             return;
         }
@@ -208,11 +219,11 @@ try {
                 {executablePath:process.env.FIREFOX,headless:!process.env.DISPLAY,firefoxUserPrefs:{"webgl.disabled":canvas,"webgl.force-enabled":!canvas,"media.volume_scale":"0.0"}});
             try {
                 console.log(key,browser.version());
-                const scenarios = updating?["channel"]:legacy?["compatibility"]:deliveryOnly?["many-scenes"]:["one-video","many-scenes","combined"];
+                const scenarios = updateCase?["channel"]:legacy?["compatibility"]:deliveryOnly?["many-scenes"]:["one-video","many-scenes","combined"];
                 for (const scenario of scenarios) {
                     for (const layout of legacy?["loose","single","multiple"]:["single","multiple"]) {
                         for (const transfer of ["range","full"]) {
-                            if (process.argv[3] && !updating && !legacy && !deliveryOnly && process.argv[3]!==[scenario,layout,transfer].join("/")) continue;
+                            if (process.argv[3] && !updateCase && !legacy && !deliveryOnly && process.argv[3]!==[scenario,layout,transfer].join("/")) continue;
                             await check(browser,backend,transfer,scenario,layout);
                             count++;
                         }

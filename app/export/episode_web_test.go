@@ -30,6 +30,10 @@ func TestWebCompatibility(t *testing.T) {
 	runWebEpisode(t, "compatibility")
 }
 
+func TestWebRejectedUpdate(t *testing.T) {
+	runWebEpisode(t, "reject")
+}
+
 func TestWebUpdate(t *testing.T) {
 	runWebEpisode(t, "update")
 }
@@ -57,6 +61,10 @@ func runWebEpisode(t *testing.T, suite string) {
 	switch suite {
 	case "delivery":
 		buildWebEpisode(t, fixture, "many-scenes", &player)
+	case "reject":
+		for _, scenario := range []string{"combined", "updated", "foreign", "code"} {
+			buildWebEpisode(t, fixture, scenario, &player)
+		}
 	case "compatibility":
 		buildCompatibleGames(t, fixture, &player)
 	default:
@@ -120,11 +128,15 @@ func webEpisodeProject(t *testing.T, scenario string) *project.Project {
 		putEpisodeFile(t, p.Root, main, bytes.Join(lines, []byte("\n")))
 	case "many-scenes":
 		p = episodeProject(t, "multiple")
-	case "combined", "base", "updated":
+	case "combined", "base", "updated", "foreign", "code":
 		p = watchProject(t)
 		switch scenario {
 		case "base":
 			removeNightWatch(t, p)
+		case "code":
+			const name = "scripts/radio/watch.aes"
+			src := readEpisodeFile(t, p.Root, name)
+			putEpisodeFile(t, p.Root, name, bytes.Replace(src, []byte("watchHeard"), []byte("alternateResult"), 1))
 		case "updated":
 			materialDependencyPNG(t, p, "assets/antenna.png", color.NRGBA{B: 90, A: 255})
 		}
@@ -144,6 +156,9 @@ func buildWebEpisode(t *testing.T, fixture, scenario string, player *job) {
 	for _, layout := range []string{"single", "multiple"} {
 		j := webEpisodeJob(player, p, filepath.Join(fixture, scenario, layout), layout)
 		j.snap = snap
+		if scenario == "foreign" {
+			j.opt.Application.AppID = "com.example.other"
+		}
 		if ds := checkInputs(p, snap, bundle.Release, false, &j); Blocking(ds) > 0 {
 			t.Fatalf("%s/%s: %+v", scenario, layout, ds)
 		}

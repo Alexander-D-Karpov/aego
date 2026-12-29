@@ -214,6 +214,7 @@ func (j *job) data() error {
 			return err
 		}
 		if j.t.Web() {
+			j.offline = offlineGame(d)
 			// Retain the packaged entry boundaries for offline updates only.
 			blocks := make(map[string][]content.Block, len(catalog.Files))
 			for _, file := range catalog.Files {

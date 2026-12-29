@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-revision="{{.Revision}}" data-bytes="{{.Bytes}}">
+<html lang="en" data-revision="{{.Revision}}" data-bytes="{{.Bytes}}" data-project="{{.Identity.Project}}" data-code="{{.Identity.Code}}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{.Title}}</title>
@@ -24,7 +24,7 @@ nav {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
 </nav>
 <script>
 const $ = id => document.getElementById(id);
-const {revision, bytes} = document.documentElement.dataset;
+const {revision, bytes, project, code} = document.documentElement.dataset;
 const ru = navigator.language.toLowerCase().startsWith("ru");
 const text = (en, rus) => ru ? rus : en;
 document.documentElement.lang = ru ? "ru" : "en";
@@ -67,7 +67,19 @@ async function install() {
     bar.value = 0;
     statusLine.textContent = text("Checking game files…", "Проверяем файлы игры…");
     const workerURL = new URL("offline/offline.js?v=" + revision,location.href);
+    workerURL.searchParams.set("project", project);
+    workerURL.searchParams.set("code", code);
     const current = await api.getRegistration("./offline/");
+    if (current?.active && current.scope === new URL("./offline/",location.href).href) {
+        const existing = new URL(current.active.scriptURL).searchParams;
+        if (existing.get("project") !== project || existing.get("code") !== code) {
+            failed();
+            statusLine.textContent = text(
+                "This address holds a different game or code version. Keep the installed copy and open the new release at a separate address.",
+                "По этому адресу установлена другая игра или версия кода. Старая копия сохранена. Откройте новый выпуск по отдельному адресу.");
+            return;
+        }
+    }
     const existing = [current?.active,current?.waiting,current?.installing].some(w => w?.scriptURL === workerURL.href);
     if (!existing) {
         const available = await availableStorage();

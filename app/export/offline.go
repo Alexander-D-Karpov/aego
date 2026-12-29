@@ -24,6 +24,16 @@ const (
 	offlineBlockLimit = 8192
 )
 
+type offlineIdentity struct {
+	Project string `json:"project"`
+	Code    string `json:"code"`
+}
+
+func offlineGame(d *bundle.Data) offlineIdentity {
+	id := sha256.Sum256([]byte(d.Game.Module + "\x00" + d.Game.ApplicationID()))
+	return offlineIdentity{Project: hex.EncodeToString(id[:]), Code: d.ContentSet().Compatibility}
+}
+
 type offlineEntry struct {
 	Blocks []content.Block `json:"blocks,omitempty"`
 	URL    string          `json:"url"`
@@ -103,6 +113,13 @@ func (j *job) packOffline(build string) error {
 			return err
 		}
 		body := append(append([]byte("const files = "), list...), ';', '\n')
+		identity, err := json.Marshal(j.offline)
+		if err != nil {
+			return err
+		}
+		body = append(body, "const gameIdentity = "...)
+		body = append(body, identity...)
+		body = append(body, ';', '\n')
 		for _, script := range []string{webDelivery, "patch.js"} {
 			raw, err := webFS.ReadFile("web/" + script)
 			if err != nil {
@@ -126,7 +143,8 @@ func (j *job) packOffline(build string) error {
 	err := installTemplate.Execute(&page, struct {
 		Title, Revision string
 		Bytes           int64
-	}{j.webTitle(), revision, total})
+		Identity        offlineIdentity
+	}{j.webTitle(), revision, total, j.offline})
 	if err != nil {
 		return err
 	}

@@ -10,13 +10,17 @@ const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const scope = "https://game.test/example/offline/";
 const original = "a".repeat(64);
 const revision = "b".repeat(64);
+const gameIdentity = {project:"c".repeat(64),code:"d".repeat(64)};
+const identity = "&"+new URLSearchParams(gameIdentity);
 const originalKey = "aego-game:"+scope+"#"+original;
 const installedKey = "aego-game:"+scope+"#"+revision;
-const entry = (str, name) => ({url:"data/"+name+".aepak", size:str.length, sha256:digest(str),
+const entry = (str, name) => ({url:"data/"+digest(name)+".aepak", size:str.length, sha256:digest(str),
     blocks:Array.from(str,(value,offset)=>({offset,bytes:1,sha256:digest(value)}))});
 
-function fixture({badInventory=false,badSource=false,corrupt=false,full=false}={}) {
+function fixture({badInventory=false,badSource=false,corrupt=false,full=false,invalid}={}) {
     const old = entry("abcde","old"), data = "abxyde", next = entry(data,"new");
+    if (invalid==="size") next.size = Number.MAX_SAFE_INTEGER;
+    if (invalid==="path") next.url = "../bad";
     const previous = new Map([[scope+old.url,badSource?"abcfz":"abcde"],
         [scope+".inventory",badInventory?"invalid":JSON.stringify([old])]]);
     const staged = new Map();
@@ -44,13 +48,15 @@ function fixture({badInventory=false,badSource=false,corrupt=false,full=false}={
         assert.equal(range,"bytes=2-3");
         return new Response(corrupt?"zz":"xy",{status:206,headers:{"Content-Range":"bytes 2-3/6"}});
     };
+    const active = new URLSearchParams(gameIdentity);
+    if (invalid==="project" || invalid==="code") active.set(invalid,"e".repeat(64));
     const self = {
-        registration:{scope,active:{scriptURL:scope+"offline.js?v="+original}},
-        location:{href:scope+"offline.js?v="+revision},
+        registration:{scope,active:{scriptURL:scope+"offline.js?v="+original+"&"+active}},
+        location:{href:scope+"offline.js?v="+revision+identity},
         clients:{matchAll:async()=>[]},addEventListener(){}
     };
     const run = vm.runInNewContext(source+"\n() => stage(false)",{
-        revision,files:[next],self,caches,fetch,crypto:webcrypto,URL,AbortController,
+        revision,gameIdentity,files:[next],self,caches,fetch,crypto:webcrypto,URL,AbortController,
         Blob,Response,setTimeout,clearTimeout
     });
     return {run,requests,staged,previous,old:scope+old.url,next:scope+next.url,data};
@@ -79,5 +85,15 @@ for (const mode of ["badSource","badInventory"]) {
         await f.run();
         assert.equal(f.requests.at(-1),undefined);
         assert.equal(f.staged.get(f.next),f.data);
+    });
+}
+
+for (const invalid of ["project","code","path","size"]) {
+    test("reject "+invalid+" before staging",async()=>{
+        const f = fixture({invalid});
+        await assert.rejects(f.run,/Invalid offline|Incompatible game/);
+        assert.deepEqual(f.requests,[]);
+        assert.equal(f.previous.get(f.old),"abcde");
+        assert.equal(f.staged.size,0);
     });
 }

@@ -325,6 +325,8 @@ The browser must allow service workers and have space for the verified files. Th
 
 To add a chapter or update an image, serve the new export at the same address and open `offline.html` again. Choose **Save offline**. You can finish playing in the old tabs while the browser verifies the update. Close them to switch versions. The installer reuses matching files and can request just the changed parts of an archive. Without HTTP range support it downloads the whole changed archive. Allow space for both versions until the switch finishes.
 
+For a data update, keep the game ID, main scene, scripts and shaders unchanged. The installer checks them before requesting the new archives. If you change code or replace the game, publish at a separate address so players can still use the existing installation.
+
 If a save needs a chapter missing from the installed game, the player shows a warning and keeps the slot intact. Open the version that includes that chapter and load the same slot again. Clearing the offline game cache leaves saves intact. Clearing all site data can erase them.
 
 ## aego pak

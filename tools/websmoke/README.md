@@ -34,6 +34,10 @@ voice recording across the update and compares the new files with a separate
 clean installation. It also cancels one of two concurrent reads and reports
 archive bytes received with and without HTTP range support.
 
+Use `make web-update-reject-check` to serve another app, changed scripts,
+a conflicting path, a bad size and corrupted archives at the same address.
+After each rejection the original copy must still start without the server.
+
 ## HTTP delivery
 
 Run `AEGO_CI_PREPARED=1 make web-delivery-check` from the repository root.

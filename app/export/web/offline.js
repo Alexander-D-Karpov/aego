@@ -46,9 +46,26 @@ function installer(client) {
     return client?.url?.split(/[?#]/)[0] === setup;
 }
 
+function validateInstallation() {
+    const params = new URL(self.location.href).searchParams;
+    const old = self.registration.active;
+    const active = old && new URL(old.scriptURL).searchParams;
+    for (const key of ["project","code"]) {
+        const value = gameIdentity[key];
+        if (!/^[a-f0-9]{64}$/.test(value) || params.get(key) !== value ||
+            (active && active.get(key) !== value)) throw Error("Incompatible game installation");
+    }
+    if (params.get("v") !== revision || entries.size !== files.length ||
+        !Number.isSafeInteger(total) || total > 128 * 1048576) throw Error("Invalid offline catalog");
+    for (const [url,file] of entries) {
+        if (!url.startsWith(scope) || !/^(?:[a-zA-Z0-9_-]+\.[a-z]+(?:\?v=[a-f0-9]+)?|data\/(?:files\.json|manifest\.aetext)\?v=[a-f0-9]+|data\/[a-f0-9]{64}\.aepak)$/.test(file.url) ||
+            !/^[a-f0-9]{64}$/.test(file.sha256) || !Number.isSafeInteger(file.size) ||
+            file.size < 0 || file.size > 64 * 1048576) throw Error("Invalid offline file");
+    }
+}
+
 async function stage(repair) {
-    if (new URL(self.location.href).searchParams.get("v") !== revision || total > 128 * 1048576 ||
-        files.some(f => f.size > 64 * 1048576) || entries.size !== files.length) throw Error("Invalid offline catalog");
+    validateInstallation();
     const cache = await caches.open(name);
     try {
         const previous = repair ? null : await previousInstallation();
