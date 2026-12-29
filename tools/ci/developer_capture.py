@@ -221,6 +221,16 @@ def fixtures(*, native_gl=False):
     yield from vm_fixtures()
     yield from export_cases()
     yield from upgrade_cases()
+    for client, test in (
+        ("editor", "TestAgentDefaultsRevisionAndHistory"),
+        ("cli", "TestProjectSettingsClients/cli"),
+        ("mcp", "TestProjectSettingsClients/mcp"),
+        ("sdk", "TestExternalSettingsClient"),
+    ):
+        for action in ("read", "write", "cancel", "stale"):
+            variant = f"{client}/{action}"
+            yield ("S16-L03", variant, "nonative", "tests/integration", test,
+                   f"settings client {variant} checked")
     for fps in (30, 60, 144):
         for process in ("same-process", "fresh-process"):
             for mark in ("start", "early", "pre-event", "post-event", "late"):
@@ -770,7 +780,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if row["case"] in ("S16-F08", "S16-F10", "S16-L04") or row["variant"] == "native/visible" or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K")):
+                    if row["case"] in ("S16-F08", "S16-F10", "S16-L03", "S16-L04") or row["variant"] == "native/visible" or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K")):
                         success = success and guide_observed(text, message)
                     status = "PASS" if success else "FAIL"
                     reason = "" if success else f"Check {test} in {log.name}, group exit {code}"

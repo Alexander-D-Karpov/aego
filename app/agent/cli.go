@@ -8,6 +8,7 @@ import (
 	"os"
 	"strings"
 
+	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/project"
 )
 
@@ -154,7 +155,11 @@ func report(stdout, stderr io.Writer, f cliFlags, out *Output, err error) int {
 	case f.json:
 		var v any = out
 		if err != nil {
-			v = map[string]any{"ok": false, "error": err.Error()}
+			failure := map[string]any{"ok": false, "error": err.Error()}
+			if code := errs.CodeOf(err); code != "" {
+				failure["code"] = code
+			}
+			v = failure
 		}
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")

@@ -21,6 +21,7 @@ import (
 	"go.akarpov.ru/aego/app/agent"
 	"go.akarpov.ru/aego/app/docstool"
 	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/engine/docs"
 	"go.akarpov.ru/aego/project"
@@ -327,6 +328,14 @@ func result(v any, failed bool) map[string]any {
 	return out
 }
 
+func toolError(err error) map[string]any {
+	out := result(err.Error(), true)
+	if code := errs.CodeOf(err); code != "" {
+		out["_meta"] = map[string]any{"go.akarpov.ru/errorCode": code}
+	}
+	return out
+}
+
 func (s *Server) call(params json.RawMessage) (any, *rpcError) {
 	var p struct {
 		Name      string         `json:"name"`
@@ -340,7 +349,7 @@ func (s *Server) call(params json.RawMessage) (any, *rpcError) {
 			if t.Output != nil {
 				out, err := t.Output(p.Arguments)
 				if err != nil {
-					return result(err.Error(), true), nil
+					return toolError(err), nil
 				}
 				return result(out, out != nil && out.Errors()), nil
 			}
@@ -371,7 +380,7 @@ func (s *Server) call(params json.RawMessage) (any, *rpcError) {
 	}
 	out, err := s.opt.Source.Run(c.Name, agent.Args(p.Arguments))
 	if err != nil {
-		return result(err.Error(), true), nil
+		return toolError(err), nil
 	}
 	return result(out, out != nil && out.Errors()), nil
 }

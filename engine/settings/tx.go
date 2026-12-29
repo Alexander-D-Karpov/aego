@@ -3,6 +3,7 @@ package settings
 import (
 	"strconv"
 
+	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/engine/schema"
 )
 
@@ -101,7 +102,7 @@ func (t *Tx) ApplyWithConfirm(seconds float64) error {
 // ApplyProfile is the optimistic, durable path for a player editing a snapshot.
 func (t *Tx) ApplyProfile() error {
 	if t.s.revision != t.revision {
-		return bad("profile", "changed during editing. Revert and try again")
+		return errs.New(errs.RevisionConflict, "The settings profile changed during editing. Revert and try again")
 	}
 	if t.s.readOnly {
 		return bad("profile", "is read-only")

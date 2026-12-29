@@ -14,6 +14,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"go.akarpov.ru/aego/core/errs"
 )
 
 // editorLock is where the open editor says how to reach its proxy (11b6).
@@ -95,6 +97,9 @@ func proxyRun(addr, token string, c *Command, a Args) (*Output, error) {
 				Type, Text, Data, MimeType string
 			} `json:"content"`
 			IsError bool `json:"isError"`
+			Meta    struct {
+				Code errs.Code `json:"go.akarpov.ru/errorCode"`
+			} `json:"_meta"`
 		} `json:"result"`
 		Error *struct {
 			Message string `json:"message"`
@@ -113,6 +118,9 @@ func proxyRun(addr, token string, c *Command, a Args) (*Output, error) {
 		}
 	}
 	if rep.Result.IsError {
+		if code := rep.Result.Meta.Code; code != "" {
+			return nil, errs.New(code, strings.TrimPrefix(text, string(code)+": "))
+		}
 		return nil, errors.New(text)
 	}
 	var out struct {

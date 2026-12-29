@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/project"
 )
 
@@ -27,7 +28,7 @@ func TestAgentTargetDefaults(t *testing.T) {
 	if result.Revision == start || get("web", limit).Explicit != "0" || get("desktop", limit).Explicit != "" {
 		t.Fatal(result)
 	}
-	if _, err := Run(s, "project.set", set); err == nil || !strings.Contains(err.Error(), result.Revision) {
+	if _, err := Run(s, "project.set", set); !errs.Has(err, errs.RevisionConflict) || !strings.Contains(err.Error(), result.Revision) {
 		t.Fatal("stale write", err)
 	}
 	delete(set, "revision")

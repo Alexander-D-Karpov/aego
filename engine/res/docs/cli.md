@@ -563,6 +563,10 @@ Pass the `revision` returned by `aego project get physics --json` or a dry run t
 
 Use `aego project get defaults --layer web --json` to inspect each value and its source. Preview a change with `aego project set defaults display.frameLimit 0 --layer web --dry-run`. Pass the returned revision with `--revision` when applying. Use `--reset` without a value to inherit. The layer can be `project` (default), `desktop`, `web` or a build ID. These commands leave the player's profile untouched.
 
+To cancel, discard the preview or reject the proposal in the Agent panel. Neither action writes the file or adds an Undo step.
+
+A stale edit returns `revision.conflict`. Read `code` in the CLI JSON response or `_meta["go.akarpov.ru/errorCode"]` in the MCP tool result. The CLI exits with status 1. The editor preserves the newer edit. In a Go extension, check `errs.Has(err, errs.RevisionConflict)` after `ApplyProfile()` on a player settings transaction.
+
 Two clients can preview different changes to the same setting. If a write fails because the revision changed, use `project_get` in MCP to read the new value and its source. Pass the new `revision` to `project_set` with `dry-run` enabled and review the difference before applying. The standalone server reads the file on each call. Restart it if you change the native module.
 
 Run `aego project get defaults --layer web --compare desktop --search fps --schema --json` to compare frame limits. The schema includes the owner version, allowed range, dependencies and script functions for each result.

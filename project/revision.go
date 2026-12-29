@@ -13,7 +13,7 @@ import (
 	"go.akarpov.ru/aego/format/aetext"
 )
 
-var ErrChanged = errors.New("project.aego changed since it was read. Reload the project and compare the changes")
+var ErrChanged error = errs.New(errs.RevisionConflict, "project.aego changed since it was read. Reload the project and compare the changes")
 var writes sync.Mutex
 
 // Revision identifies the editable values. A separate byte digest protects even external formatting changes.

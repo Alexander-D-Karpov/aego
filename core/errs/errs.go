@@ -63,9 +63,10 @@ const (
 	AssetNoProject      Code = "asset.no_project"
 	AssetSourceUnstable Code = "asset.source_unstable"
 
-	ProjectNotFound Code = "project.not_found"
-	ProjectBadFile  Code = "project.bad_file"
-	ProjectExists   Code = "project.exists"
+	ProjectNotFound  Code = "project.not_found"
+	ProjectBadFile   Code = "project.bad_file"
+	ProjectExists    Code = "project.exists"
+	RevisionConflict Code = "revision.conflict"
 
 	SceneIOParse   Code = "sceneio.parse"
 	SceneIOVersion Code = "sceneio.version"

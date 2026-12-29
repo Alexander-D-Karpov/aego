@@ -102,7 +102,6 @@ func (b *Bridge) proposeVia(c *agent.Command, a agent.Args, via string, direct b
 	var err error
 	var st State
 	var res *agent.Output
-	var msg string
 	if e := b.main(func() {
 		if b.cancelled(generation) {
 			err = errCancelled
@@ -110,7 +109,7 @@ func (b *Bridge) proposeVia(c *agent.Command, a agent.Args, via string, direct b
 		}
 		if p, err = b.preview(c, a, via, direct); p != nil {
 			p.generation = generation
-			st, res, msg = p.State, p.Result, p.Err
+			st, res = p.State, p.Result
 		}
 	}); e != nil {
 		return nil, e
@@ -118,11 +117,8 @@ func (b *Bridge) proposeVia(c *agent.Command, a agent.Args, via string, direct b
 	if err != nil {
 		return nil, err
 	}
-	switch st {
-	case Applied:
+	if st == Applied {
 		return res, nil
-	case Failed:
-		return nil, errors.New(msg)
 	}
 	ok, err := b.await(p)
 	if err != nil {
@@ -167,8 +163,8 @@ func (b *Bridge) preview(c *agent.Command, a agent.Args, via string, direct bool
 	}
 	b.keep(p)
 	if direct || b.auto && !p.Destructive {
-		b.apply(p)
-		return p, nil
+		_, err := b.apply(p)
+		return p, err
 	}
 	if b.cfg.OnProposal != nil {
 		b.cfg.OnProposal(p)
