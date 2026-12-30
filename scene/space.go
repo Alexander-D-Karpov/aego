@@ -129,6 +129,15 @@ func (s *Scene) Space(h NodeHandle) Space {
 	return n.space
 }
 
+// LiveSpace checks the generation and lifetime before reporting a node's space.
+func (s *Scene) LiveSpace(h NodeHandle) (Space, bool) {
+	n, ok := s.node(h)
+	if !ok || n.has(flagPendingDestroy) {
+		return Space2D, false
+	}
+	return n.space, true
+}
+
 func (s *Scene) Under3D(h NodeHandle) bool {
 	n, ok := s.nodes.Get(h)
 	if !ok || n.space == Space3D {

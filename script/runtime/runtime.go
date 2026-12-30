@@ -670,18 +670,18 @@ func (r *Runtime) flush() {
 }
 
 func (r *Runtime) call(id vm.InstanceID, f *vm.Func, args []vm.Value) {
+	in := &r.inst[id-1]
 	if !r.opt.Profile {
-		r.invoke(id, f, args)
+		r.invoke(id, in, f, args)
 		return
 	}
-	t := r.inst[id-1].typ
+	t := in.typ
 	waited, start := r.m.DebugWait, time.Now()
-	r.invoke(id, f, args)
+	r.invoke(id, in, f, args)
 	t.time += max(0, time.Since(start)-(r.m.DebugWait-waited))
 }
 
-func (r *Runtime) invoke(id vm.InstanceID, f *vm.Func, args []vm.Value) {
-	in := &r.inst[id-1]
+func (r *Runtime) invoke(id vm.InstanceID, in *instance, f *vm.Func, args []vm.Value) {
 	t := in.typ
 	r.ctx.Node, r.ctx.Self = in.node, id
 	_, fl := r.m.CallAs(f, t.vals[in.base:in.base+t.slots], args, id)
@@ -713,7 +713,7 @@ func (r *Runtime) scheduled(list *[]vm.InstanceID, fixed bool) {
 		if fixed {
 			f = in.typ.fixed
 		}
-		r.invoke(id, f, r.arg[:1])
+		r.invoke(id, in, f, r.arg[:1])
 	}
 	if last != nil {
 		last.time += max(0, time.Since(start)-(r.m.DebugWait-waited))

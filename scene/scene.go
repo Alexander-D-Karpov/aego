@@ -172,8 +172,8 @@ func (s *Scene) node(h NodeHandle) (*nodeData, bool) {
 }
 
 func (s *Scene) IsAlive(h NodeHandle) bool {
-	n, ok := s.node(h)
-	return ok && !n.has(flagPendingDestroy)
+	_, live := s.LiveSpace(h)
+	return live
 }
 
 func (s *Scene) queueStructural() {

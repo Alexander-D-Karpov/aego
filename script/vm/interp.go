@@ -239,9 +239,9 @@ func (m *Machine) run(floor int) {
 				}
 				return
 			}
-			// A re-entrant callback may have relocated both the stack and the frame slice.
-			if fr != &m.frames[top] || len(regs) > 0 && &regs[0] != &m.stack[fr.base] {
-				fr, f, pc, code, regs = m.at(top)
+			// Frames are preallocated to MaxCallDepth. Only a growing value stack moves.
+			if cap(regs) != cap(m.stack)-fr.base {
+				regs = m.stack[fr.base : fr.base+f.Regs]
 				copy(regs[a:], window)
 			}
 		case bytecode.RET, bytecode.YIELD:
@@ -257,7 +257,7 @@ func (m *Machine) run(floor int) {
 				m.yieldCo(fr.co-1, fr.ret, pc, regs, WaitKind(c), arg)
 			case fr.co != 0:
 				m.finishCo(fr.co-1, fr.ret)
-			default:
+			case b != 0:
 				copy(m.stack[fr.ret:fr.ret+b], regs[a:a+b])
 			}
 			if probesEnabled && m.Profile != nil {

@@ -29,22 +29,33 @@ func alive(c *bind.Ctx, h scene.NodeHandle) (*scene.Scene, bool) {
 	return s, true
 }
 
-func in2D(c *bind.Ctx, h scene.NodeHandle) (*scene.Scene, bool) {
-	s, ok := alive(c, h)
-	if ok && s.Space(h) != scene.Space2D {
-		c.Fail("node " + s.Name(h) + " is 3D, use the 3D transform methods")
+func inSpace(c *bind.Ctx, h scene.NodeHandle, want scene.Space) (*scene.Scene, bool) {
+	s, ok := sceneOf(c)
+	if !ok {
 		return nil, false
 	}
-	return s, ok
+	space, live := s.LiveSpace(h)
+	if !live {
+		c.Fail("node reference is nil or destroyed")
+		return nil, false
+	}
+	if space != want {
+		if want == scene.Space2D {
+			c.Fail("node " + s.Name(h) + " is 3D, use the 3D transform methods")
+		} else {
+			c.Fail("node " + s.Name(h) + " is 2D, use the 2D transform methods")
+		}
+		return nil, false
+	}
+	return s, true
+}
+
+func in2D(c *bind.Ctx, h scene.NodeHandle) (*scene.Scene, bool) {
+	return inSpace(c, h, scene.Space2D)
 }
 
 func in3D(c *bind.Ctx, h scene.NodeHandle) (*scene.Scene, bool) {
-	s, ok := alive(c, h)
-	if ok && s.Space(h) != scene.Space3D {
-		c.Fail("node " + s.Name(h) + " is 2D, use the 2D transform methods")
-		return nil, false
-	}
-	return s, ok
+	return inSpace(c, h, scene.Space3D)
 }
 
 func orNil(s *scene.Scene, h scene.NodeHandle) scene.NodeHandle {

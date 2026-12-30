@@ -374,10 +374,15 @@ func (m *Machine) CallAs(f *Func, self []Value, args []Value, owner InstanceID) 
 	if f.Regs > len(m.stack) {
 		m.grow(f.Regs)
 	}
-	copy(m.stack, args)
+	if len(args) == 1 {
+		m.stack[0] = args[0]
+	} else {
+		copy(m.stack, args)
+	}
 	clear(m.stack[len(args):f.Regs])
 	m.left = m.opt.Budget
-	m.frames = append(m.frames, frame{f: f, self: self, owner: owner})
+	m.frames = m.frames[:1]
+	m.frames[0] = frame{f: f, self: self, owner: owner}
 	m.stats.Calls++
 
 	if fl := m.finish(); fl != nil {

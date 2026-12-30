@@ -99,3 +99,26 @@ func TestSetSpaceRules(t *testing.T) {
 		t.Fatalf("lift must map y to -y: %v", p)
 	}
 }
+
+func TestLiveSpaceRejectsDestroyedAndStaleNodes(t *testing.T) {
+	s := spaceScene(t)
+	h := s.Create3D(s.Root(), "old")
+	s.Flush()
+	if sp, ok := s.LiveSpace(h); !ok || sp != Space3D {
+		t.Fatalf("live 3D node: %v %v", sp, ok)
+	}
+	s.Destroy(h)
+	if _, ok := s.LiveSpace(h); ok {
+		t.Fatal("pending destroy still available to scripts")
+	}
+	s.Flush()
+	fresh := s.Create(s.Root(), "new")
+	if sp, ok := s.LiveSpace(fresh); !ok || sp != Space2D {
+		t.Fatalf("fresh 2D node: %v %v", sp, ok)
+	}
+	for _, stale := range []NodeHandle{h, {}} {
+		if _, ok := s.LiveSpace(stale); ok {
+			t.Fatal("stale node still live", stale)
+		}
+	}
+}
