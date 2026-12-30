@@ -11,6 +11,7 @@ import (
 
 	"go.akarpov.ru/aego/app/playground"
 	"go.akarpov.ru/aego/engine/docs/democheck"
+	"go.akarpov.ru/aego/engine/i18n"
 )
 
 // A standalone sprite once hid an empty tile layer in this example.
@@ -26,6 +27,14 @@ func TestSelectedTryExperiment(t *testing.T) {
 	component := os.Getenv("AEGO_TRY_COMPONENT")
 	if component == "" {
 		t.Skip("Select a component with make try-experiment COMPONENT=engine.SpriteRenderer")
+	}
+	if lang := os.Getenv("AEGO_TRY_LANGUAGE"); lang != "" {
+		if lang != i18n.Russian && lang != i18n.English {
+			t.Fatalf("unknown Try language %q", lang)
+		}
+		previous := i18n.Default().Language()
+		defer i18n.Default().SetLanguage(previous)
+		i18n.Default().SetLanguage(lang)
 	}
 	testRenderedPropertyActions(t, component, os.Getenv("AEGO_TRY_EXPERIMENT"), os.Getenv("AEGO_TRY_ENVIRONMENT"))
 }
@@ -69,6 +78,10 @@ func testRenderedPropertyActions(t *testing.T, component, experiment, environmen
 		for _, contract := range contracts {
 			if err := democheck.ProbeActions(ctx, contract, "native", &nativeTryRunner{p: p}); err != nil {
 				t.Errorf("%s: %v", contract.ComponentID, err)
+				continue
+			}
+			for _, action := range contract.Actions {
+				t.Logf("native/%s/native/%s/%s checked", i18n.Default().Language(), contract.ComponentID, action.ID)
 			}
 		}
 		if environment == "native" {

@@ -246,7 +246,7 @@
                 "Particles.Emitting": t("Emitting", "Выпуск частиц"),
                 "Particles.Playing": t("Playing", "Воспроизведение")
             })[label] || label;
-            name.title = label;
+            name.title = key;
             const old = document.createElement("span");
             const current = document.createElement("span");
             old.textContent = reading(before[key]);

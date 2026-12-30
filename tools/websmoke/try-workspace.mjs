@@ -6,7 +6,14 @@ import {players} from "./players.mjs";
 import {verifyEditedArchive} from "./try-archive.mjs";
 import {checkTryNavigation} from "./try-navigation.mjs";
 
-const [site, downloads] = process.argv.slice(2).map(arg=>path.resolve(arg));
+import {checkCatalog} from "./try-catalog.mjs";
+
+const site = path.resolve(process.argv[2]);
+const downloads = process.argv[3]==="--catalog" ? null : path.resolve(process.argv[3]);
+const catalog = downloads ? [] : JSON.parse(fs.readFileSync(path.join(site,"docs-registry.json"))).entries.filter(e=>e.Demo);
+const requested = new Set(process.argv.slice(4));
+const entries = catalog.filter(e=>!requested.size || requested.has(e.ID));
+if (!downloads) assert.ok(entries.length && (!requested.size || entries.length===requested.size),"missing catalog entries");
 const build = JSON.parse(fs.readFileSync(path.join(site, "docs-build.json"))).buildID;
 const mime = {".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json",
     ".wasm":"application/wasm", ".zip":"application/zip"};
@@ -166,7 +173,24 @@ try {
         try {
             console.log(key,browser.version(),build);
             const ctx = await browser.newContext({viewport:{width:1480,height:940}});
-            for (const lang of ["en","ru"]) await check(ctx,key,lang,backend);
+            if (downloads) {
+                for (const lang of ["en","ru"]) await check(ctx,key,lang,backend);
+            } else {
+                const origin = "http://127.0.0.1:"+server.address().port;
+                for (const entry of entries) {
+                    for (const lang of ["en","ru"]) {
+                        const target = key+"/"+lang+"/"+entry.ID;
+                        try {
+                            await checkCatalog(ctx,key,lang,origin,build,entry,lang==="en"?320:390);
+                            assert.equal(stats.story,0);
+                            console.log("catalog",target,"checked");
+                        } catch (error) {
+                            console.error("FAIL",target,error.message.slice(0,1024));
+                            process.exitCode=1;
+                        }
+                    }
+                }
+            }
             await ctx.close();
         } finally { await browser.close(); }
     }

@@ -16,6 +16,8 @@ import sys
 
 import developer_acceptance as acceptance
 import developer_baseline as baseline
+from developer_evidence import guide_observed, passed, record, run_tests, save_batch, unused_path, write
+import developer_try
 
 ROOT = acceptance.ROOT
 
@@ -675,27 +677,6 @@ def fixtures(*, native_gl=False):
             yield ("S16-D07", f"{mode}/{variant}", mode, "project/diagnostics/summary", test, result)
 
 
-def guide_observed(log, message):
-    return all(sum(line.strip().endswith(": " + expected) for line in log.splitlines()) == 1
-               for expected in message.split(" && "))
-
-
-def passed(log, name):
-    events = [line.split()[1].rstrip(":") for line in log.splitlines()
-              if re.match(r"^\s*(?:=== RUN\s+|--- \w+: )" + re.escape(name) + r"(?:\s|$)", line)]
-    return events == ["RUN", "PASS"] and log.rstrip().endswith("PASS")
-
-
-def record(path, kind):
-    return {"kind": kind, "path": path.name, "sha256": acceptance.sha(path)}
-
-
-def write(path, data):
-    with path.open("x", encoding="utf8") as out:
-        json.dump(data, out, ensure_ascii=False)
-        out.write("\n")
-
-
 def test_batches(name, items):
     if name in ("export-app-export", "export-app-projects-upgrade", "browser-app-export", "window-app-export"):
         groups = {}
@@ -741,34 +722,6 @@ def test_batches(name, items):
         yield name + "-" + suffix, pattern, members
 
 
-def run_tests(cmd, cwd, env, log, *, timeout=300):
-    with log.open("xb") as out:
-        try:
-            return subprocess.run(cmd, cwd=cwd, env=env, stdout=out,
-                                  stderr=subprocess.STDOUT, timeout=timeout).returncode
-        except subprocess.TimeoutExpired:
-            out.write(f"\nFAIL: test group timed out after {timeout} seconds\n".encode())
-            return 124
-
-
-def unused_path(directory, name, suffix):
-    path = directory / (name + suffix)
-    number = 1
-    while path.exists():
-        number += 1
-        path = directory / f"{name}-{number}{suffix}"
-    return path
-
-
-def save_batch(directory, batch):
-    # Only complete groups can be resumed, even if the OS stopped a disk write.
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf8", dir=directory, delete=False) as temp:
-        for row, _, _ in batch:
-            print(json.dumps(row, ensure_ascii=False), file=temp)
-    path = Path(temp.name)
-    path.rename(path.with_suffix(".batch"))
-
-
 def resume_batches(directory, planned):
     restored = dict(planned)
     for path in directory.glob("*.batch"):
@@ -788,8 +741,9 @@ def resume_batches(directory, planned):
     return restored
 
 
-def selection(only, *, native_gl=False, audit=False):
+def selection(only, *, native_gl=False, audit=False, catalog=()):
     available = list(fixtures(native_gl=native_gl))
+    available.extend(catalog)
     if audit:
         for row in acceptance.cases():
             if row["id"] in acceptance.AUDIT_CASES:
@@ -951,13 +905,20 @@ def capture_history(output, rows, selected, actions, inputs, retry):
         save_batch(output, batch)
 
 
-def run(output, *, native_gl=False, resume="", only=None, audit=None):
-    selected = selection(only, native_gl=native_gl, audit=audit is not None)
+def run(output, *, native_gl=False, resume="", only=None, audit=None, try_site=None, try_target=None):
     output = output.resolve()
     source, actions = acceptance.identity()
     planned = {(row["case"], row["variant"]): row for row in acceptance.plan(source, actions)}
+    if try_target and not try_site:
+        raise ValueError("--try-target requires --try-site")
+    catalog = developer_try.cases(planned, try_target) if try_site else ()
+    selected = selection(only, native_gl=native_gl, audit=audit is not None, catalog=catalog)
     config = {"nativeGL": native_gl, "platform": platform.platform(),
               "go": subprocess.check_output(["go", "version"], text=True).strip()}
+    if try_site:
+        try_site = try_site.resolve(strict=True)
+        config["catalog"] = developer_try.identity(try_site, source, actions)
+        config["target"] = try_target
     if only is not None:
         config["cases"] = sorted({case for case, *_ in selected})
     if resume:
@@ -979,7 +940,12 @@ def run(output, *, native_gl=False, resume="", only=None, audit=None):
     historical = [s for s in selected if s[2] == "audit"]
     if historical:
         capture_history(output, rows, historical, actions, [p.resolve(strict=True) for p in audit], resume)
-    capture(output, rows, selected=[s for s in selected if s[2] != "audit"], retry_reason=resume)
+    experiments = [s for s in selected if s[2] == "catalog"]
+    if experiments:
+        developer_try.capture(output, rows, experiments, try_site, config["catalog"], resume)
+        if developer_try.identity(try_site, source, actions) != config["catalog"]:
+            raise ValueError("Try site changed during execution")
+    capture(output, rows, selected=[s for s in selected if s[2] not in ("audit", "catalog")], retry_reason=resume)
     if acceptance.identity() != (source, actions):
         raise ValueError("source changed during execution")
     counts = acceptance.reconcile(planned.values(), rows.values(), output)
@@ -996,11 +962,14 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--audit", type=Path, nargs=2, metavar=("SOURCE", "REPORTS"),
                         help="check the original checkout and archived 14/15 reports from a clean clone")
+    parser.add_argument("--try-site", type=Path, help="include the Try catalog built from this source")
+    parser.add_argument("--try-target", choices=("native", *acceptance.WEB), help="run only one catalog target")
     parser.add_argument("--native-gl", action="store_true", help="include the hidden Linux OpenGL matrix")
     parser.add_argument("--resume", metavar="REASON", default="", help="reuse checked groups from this exact source and retry the rest")
     parser.add_argument("--only", metavar="CASES", help="run selected cases, e.g. S16-I01,S16-I06, retaining the full plan")
     args = parser.parse_args()
     try:
-        sys.exit(run(args.directory, native_gl=args.native_gl, resume=args.resume, only=args.only, audit=args.audit))
+        sys.exit(run(args.directory, native_gl=args.native_gl, resume=args.resume, only=args.only, audit=args.audit,
+                     try_site=args.try_site, try_target=args.try_target))
     except (ValueError, KeyError, OSError, subprocess.SubprocessError) as exc:
         sys.exit(str(exc))

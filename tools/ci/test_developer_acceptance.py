@@ -343,6 +343,43 @@ class TestCapture(unittest.TestCase):
                 matched = all(re.fullmatch(p, s) for p, s in zip(pattern.split("/"), name.split("/"), strict=True))
                 self.assertEqual(matched, ("id", name, "msg") in batch)
 
+    def test_try_runner_requires_ui_readings_for_every_requested_variant(self):
+        import developer_try as catalog
+        action = {"expected": [{"observable": "Velocity", "equals": 2, "changes": True}]}
+        plan = {(r["case"], r["variant"]): r for r in a.plan({}, {("Body", "move"): action})}
+        all_cases = list(catalog.cases(plan))
+        self.assertEqual({key for key in plan if key[0] == "S16-L05"}, {row[:2] for row in all_cases})
+        self.assertEqual(len(all_cases), 10+8*8)
+        backend = "web/firefox/canvas2d"
+        selected = list(catalog.cases(plan, backend))
+        self.assertTrue(all(row[3] == backend for row in selected))
+        variant = backend+"/en/browser/Body/move"
+        row = plan["S16-L05", variant]
+        data = 'readings '+variant+' [["Velocity",1,2]]\n'
+        done = "catalog firefox/canvas2d/en/Body checked\n"
+        def ok(text):
+            return catalog.check_log(text, backend, "experiments", 0)(row)[0]
+        self.assertTrue(ok(data+done))
+        for partial in (done, data, data+done*2, data+done.replace("en/", "ru/"),
+                        data.replace("Velocity", "wrong")+done, data.replace("1,2", "2,2")+done,
+                        data.replace("1,2", "1,3")+done):
+            self.assertFalse(ok(partial))
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            ok(data*2+done)
+
+    def test_try_archive_requires_editor_play_and_resave(self):
+        from developer_try import check_log
+        backend = "web/chromium/webgl2"
+        row = {"variant": backend+"/ru/edited"}
+        markers = "workspace chromium/webgl2/ru/edited checked\n"
+        native = ("=== RUN   TestGameUIStationProjects\n    test.go:1: station ru/current checked\n"
+                  "--- PASS: TestGameUIStationProjects (1.0s)\nPASS\n")
+        def ok(log):
+            return check_log(log, backend, "workspace", 0)(row)[0]
+        self.assertTrue(ok(markers+native))
+        self.assertFalse(ok(markers))
+        self.assertFalse(ok(markers+native.replace("/current", "/original")))
+
     def test_repository_audit_is_explicit(self):
         from developer_capture import selection
         cases = {"S16-A01", "S16-A02", "S16-A03"}
