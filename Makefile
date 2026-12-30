@@ -116,19 +116,23 @@ WASM_EXEC = env -i PATH='$$PATH' GOMAXPROCS=1 '$(shell go env GOROOT)/lib/wasm/g
 WASM_TEST_PKGS = ./tests/wasm ./runtime/player ./script/debugger ./script/vm ./script/runtime ./platform/input ./gpu/internal/glstate ./modules/audio/core/workerproto ./core/noise ./core/grid2d ./modules/navigation/ai ./modules/navigation/grid ./modules/navigation/mesh ./modules/tiles ./format/uidoc ./render/text/shaped ./modules/gameui
 
 # The full integration package can exceed a cumulative 30-minute -race limit on smaller runners.
-.PHONY: test-race-packages test-race-integration
+.PHONY: test-race-packages test-race-editor test-race-integration
 .NOTPARALLEL: test
 test: export SDL_AUDIO_DRIVER := dummy
 test: export SDL_AUDIODRIVER := dummy
-test: test-race-packages test-race-integration
+test: test-race-packages test-race-editor test-race-integration
 
 test-race-packages: bootstrap
 	@set -eu; \
 	packages="$$(go list ./...)"; \
 	printf '%s\n' "$$packages" | grep -Fqx 'go.akarpov.ru/aego/tests/integration'; \
-	others="$$(printf '%s\n' "$$packages" | grep -Fvx 'go.akarpov.ru/aego/tests/integration')"; \
+	printf '%s\n' "$$packages" | grep -Fqx 'go.akarpov.ru/aego/app/edit'; \
+	others="$$(printf '%s\n' "$$packages" | grep -Fvx -e 'go.akarpov.ru/aego/tests/integration' -e 'go.akarpov.ru/aego/app/edit')"; \
 	[ -n "$$others" ]; \
 	go test -race -count=1 -timeout 30m $$others
+
+test-race-editor: bootstrap
+	SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy AEGO_EDITOR_RACE_PROGRESS=1 go test -race -count=1 -timeout 30m -v ./app/edit
 
 test-race-integration: bootstrap
 	python3 -B -m unittest discover -s tools/ci -p test_integration_race.py
@@ -646,6 +650,7 @@ ci-suite:
 	@case "$$AEGO_CI_SUITE" in \
 	  infra) target=ci-infrastructure-test ;; \
 	  integration-race) target=test-race-integration ;; \
+	  editor-race) target=test-race-editor ;; \
 	  integration-perf) target=test-integration-perf ;; \
 	  debugger) target=test-debugger ;; \
 	  replay) target=test-portable-replay ;; \

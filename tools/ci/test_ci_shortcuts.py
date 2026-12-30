@@ -38,6 +38,7 @@ class CIShortcutTest(unittest.TestCase):
 
     def test_suite_dispatches_only_allowlisted_targets(self):
         cases = {'infra': 'ci-infrastructure-test', 'integration-race': 'test-race-integration',
+                 'editor-race': 'test-race-editor',
                  'studio-core': 'studio-web-test', 'component-try': 'component-try',
                  'gl': 'test-gl', 'web-gpu': 'web-gpu-smoke', 'remote-examples': 'remote-examples-check'}
         cases.update({

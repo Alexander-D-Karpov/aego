@@ -29,6 +29,12 @@ To measure local feedback, use `python3 -B tools/ci/developer_capture.py --only 
 
 The integration report lists each known skip as `UNVERIFIED` with its prerequisite. New skips, missing groups and incomplete subtests fail the run. Use `make test-integration-perf` for allocation measurements and rewind timing outside the race detector.
 
+Use `make ci-suite SUITE=editor-race` to repeat the editor tests under the race
+detector. The log shows test starts and finishes, with goroutine, heap, stack
+and GC counters every 30 seconds. One minute before timeout, it prints a bounded
+stack snapshot. Match the last unfinished test to its waiting functions before
+investigating a stalled input queue, graphics call or lock.
+
 ### Focused developer checks
 
 Run these from the repository root. Each command uses fresh test results. Go can reuse compiled packages.

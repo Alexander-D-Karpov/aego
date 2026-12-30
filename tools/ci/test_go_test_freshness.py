@@ -19,6 +19,7 @@ TARGETS = {
     'test-installers': 1,
 
     'test-race-packages': 1,
+    'test-race-editor': 1,
     'test-editor': 1,
     'test-runtime': 1,
     'test-wasm': 10,
@@ -58,6 +59,13 @@ class GoTestFreshnessTest(unittest.TestCase):
                     lines = go_test_lines(result.stdout)
                     self.assertGreaterEqual(len(lines), minimum, result.stdout)
                     require_fresh(lines)
+                    if target == 'test-race-editor':
+                        self.assertIn('AEGO_EDITOR_RACE_PROGRESS=1', lines[0])
+                        self.assertIn('-race -count=1 -timeout 30m -v ./app/edit', lines[0])
+                    if target == 'test-race-packages':
+                        self.assertIn("grep -Fvx -e 'go.akarpov.ru/aego/tests/integration' -e 'go.akarpov.ru/aego/app/edit'", result.stdout)
+                        self.assertIn('test: test-race-packages test-race-editor test-race-integration',
+                                      (ROOT / 'Makefile').read_text().splitlines())
                     if target in ('test-native-packages', 'test-nonative'):
                         native = target == 'test-native-packages'
                         self.assertEqual('-tags aego_nonative' in lines[0], not native)
