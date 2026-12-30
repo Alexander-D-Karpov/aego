@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -6,12 +7,42 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 import worktree_manifest as manifest
 
 
 class WorktreeManifestTest(unittest.TestCase):
+    def test_windows_compares_change_times_within_each_api(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / 'tracked'
+            path.write_bytes(b'first\r\n')
+            info = path.lstat()
+            fields = {key: getattr(info, key) for key in (
+                'st_dev', 'st_ino', 'st_mode', 'st_size', 'st_mtime_ns', 'st_ctime_ns')}
+            fields['st_ctime_ns'] += 1
+            opened = SimpleNamespace(**fields)
+
+            def capture(start, end):
+                with mock.patch.object(manifest, 'git', side_effect=[b'head\n', b'tracked\0']), \
+                        mock.patch.object(os, 'fstat', side_effect=[start, end]):
+                    return manifest.inventory(root)
+
+            with mock.patch.object(sys, 'platform', 'win32'):
+                result = capture(opened, opened)
+                self.assertEqual(result['files'][0]['sha256'], hashlib.sha256(path.read_bytes()).hexdigest())
+                with self.assertRaisesRegex(RuntimeError, 'changed while reading'):
+                    capture(opened, info)
+                for key in ('st_ino', 'st_dev', 'st_mode', 'st_size', 'st_mtime_ns'):
+                    changed = SimpleNamespace(**{**fields, key: fields[key] + 1})
+                    with self.subTest(key=key), self.assertRaisesRegex(RuntimeError, 'changed before reading'):
+                        capture(changed, changed)
+            with mock.patch.object(sys, 'platform', 'linux'):
+                with self.assertRaisesRegex(RuntimeError, 'changed before reading'):
+                    capture(opened, opened)
+
     def test_tracks_bytes_modes_missing_and_links_without_following_them(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -32,6 +32,10 @@ func checkLaunchVersions(t *testing.T, target string, check func(*testing.T, str
 			for _, mode := range []string{bundle.Development, bundle.Release} {
 				t.Run(mode, func(t *testing.T) {
 					p := profileProject(t, game)
+					if target == "host" {
+						// Keep the 48-frame visibility cycle affordable on software renderers.
+						p.Window.Width, p.Window.Height = 640, 360
+					}
 					var builds [2]*Report
 					for i, v := range []string{"1.0.0", "1.0.1"} {
 						p.GameVersion = v

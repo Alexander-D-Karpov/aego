@@ -13,15 +13,19 @@ import os
 from pathlib import Path
 import stat
 import subprocess
+import sys
 
 
 def git(root, *args):
     return subprocess.check_output(['git', '-C', str(root), *args], stderr=subprocess.PIPE)
 
 
-def fingerprint(info):
-    return (info.st_dev, info.st_ino, info.st_mode, info.st_size,
-            info.st_mtime_ns, info.st_ctime_ns)
+def fingerprint(info, *, cross_api=False):
+    fields = (info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns)
+    # Windows lstat and fstat can report different ctime values for the same unchanged file.
+    if cross_api and sys.platform == 'win32':
+        return fields
+    return (*fields, info.st_ctime_ns)
 
 
 def inventory(root, *, allow_unborn=False):
@@ -59,11 +63,12 @@ def inventory(root, *, allow_unborn=False):
             flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)
             fd = os.open(file, flags)
             with os.fdopen(fd, 'rb') as stream:
-                if fingerprint(os.fstat(stream.fileno())) != fingerprint(before):
+                opened = os.fstat(stream.fileno())
+                if fingerprint(opened, cross_api=True) != fingerprint(before, cross_api=True):
                     raise RuntimeError(f'file changed before reading: {name}')
                 for chunk in iter(lambda: stream.read(1024 * 1024), b''):
                     h.update(chunk)
-                if fingerprint(os.fstat(stream.fileno())) != fingerprint(before):
+                if fingerprint(os.fstat(stream.fileno())) != fingerprint(opened):
                     raise RuntimeError(f'file changed while reading: {name}')
             checksum = h.hexdigest()
             kind = 'file'
