@@ -335,7 +335,7 @@ To add a chapter or update an image, serve the new export at the same address an
 
 If the browser runs out of storage during installation, free space without clearing this game’s site data. Clearing it also deletes offline copies and local saves. If storage is blocked, allow it for this site or play online.
 
-If the update stops, reopen `offline.html` and choose **Retry** or **Save offline**. The installer checks each saved file before reusing it. If the new game cannot start, choose **Play previous version** in the player or open `offline/previous/` directly. This works without a connection while the previous copy is still stored. Once the updated game displays its first frame, the browser can remove that copy.
+If the update stops, reopen `offline.html` and choose **Retry** or **Save offline**. The installer checks each saved file before reusing it. If the new game cannot start, choose **Play previous version** in the player or open `offline/last/` directly. Bookmark this address for offline play. It opens the last version that displayed a frame, even if you closed the browser while the update was waiting for a game tab. After the updated game displays its first frame, the browser can remove the previous copy.
 
 For a data update, keep the game ID, main scene, scripts and shaders unchanged. The installer checks them before requesting the new archives. If you change code or replace the game, publish at a separate address so players can still use the existing installation.
 

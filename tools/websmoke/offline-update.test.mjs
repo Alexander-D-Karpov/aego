@@ -195,3 +195,31 @@ for (const language of ["ru","en"]) {
         assert.equal(fields.play.hidden,false);
     });
 }
+
+for (const [state,active,previous,ready,destination] of [
+    ["original installation",original,null,true,""],
+    ["lost the waiting worker",original,revision,true,""],
+    ["new worker has not rendered",revision,original,false,"previous/"],
+    ["new worker confirmed",revision,original,true,""]
+]) {
+    test("offline recovery after restart: "+state,async()=>{
+        const params = new URLSearchParams({v:active});
+        if (previous) params.set("previous",previous);
+        let fetch;
+        const self = {
+            registration:{scope},location:{href:scope+"offline.js?"+params},
+            addEventListener(name,listener){if (name==="fetch") fetch=listener;}
+        };
+        const caches = {match:async(url,{cacheName})=>{
+            assert.equal(cacheName,"aego-game:"+scope+"#"+active);
+            assert.equal(String(url),scope+".ready");
+            return ready ? new Response(active) : undefined;
+        }};
+        vm.runInNewContext(source,{revision:active,files:[],self,caches,Response,URL});
+        let reply;
+        fetch({request:new Request(scope+"last/"),respondWith(result){reply=result;}});
+        const response = await reply;
+        assert.equal(response.status,302);
+        assert.equal(response.headers.get("location"),scope+destination);
+    });
+}

@@ -93,6 +93,7 @@ async function halt(ctx,url,server,point,previous,next,backend,slot) {
             });
             await trial.goto(url+"offline/");
             await trial.locator("#previous").waitFor();
+            assert.equal(await trial.locator("#previous").getAttribute("href"),"last/");
             assert.match(await trial.locator("#error").innerText(),/trial interrupted/);
         }
     }
@@ -103,12 +104,13 @@ async function resume(ctx,url,server,point,previous,next,backend,saved,channel) 
     server.paused=false;
     server.blocked=true;
     const game = await ctx.newPage();
-    const staged = point==="download" || point==="verify";
-    if (staged) {
-        await openGame(game,url,backend,previous);
-    } else {
-        await openGame(game,url,backend,previous,true);
-    }
+    await openGame(game,url,backend,previous,true);
+    const installed = await game.evaluate(()=>new URL(navigator.serviceWorker.controller.scriptURL).searchParams.get("v"));
+    const staged = installed===previous.revision;
+    assert.equal(installed,staged?previous.revision:next.revision);
+    assert.equal(game.url(),url+"offline/"+(staged?"":"previous/"));
+    if (point==="download" || point==="verify") assert.ok(staged,"incomplete installation activated");
+    if (point==="trial") assert.ok(!staged,"lost an activated trial");
     await loadChapter(game,saved);
     await game.close();
     if (staged) {
@@ -118,7 +120,7 @@ async function resume(ctx,url,server,point,previous,next,backend,saved,channel) 
         assert.equal(await install(setup,url),next.revision);
         const names = channel.requests.slice(at).map(r=>r.name);
         assert.ok(!names.includes("index.html"),"re-downloaded a verified file");
-        if (point==="verify") assert.ok(!names.some(n=>n.endsWith(".aepak")));
+        if (point!=="download") assert.ok(!names.some(n=>n.endsWith(".aepak")));
         else assert.ok(names.some(n=>n.endsWith(".aepak")));
         await setup.close();
         server.blocked=true;
@@ -126,7 +128,8 @@ async function resume(ctx,url,server,point,previous,next,backend,saved,channel) 
     const updated = await ctx.newPage();
     await openGame(updated,url,backend,next);
     await loadChapter(updated,saved);
-    assert.equal(await updated.evaluate(async()=>(await fetch("previous/")).status),503);
+    await updated.waitForFunction(async()=> (await fetch("previous/")).status===503,null,{timeout:10000});
+    assert.equal(await updated.evaluate(async()=>(await fetch("last/")).url),url+"offline/");
     await updated.close();
 }
 

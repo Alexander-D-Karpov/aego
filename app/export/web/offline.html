@@ -20,7 +20,7 @@ nav {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
 <nav>
 <button disabled id="install">Save offline</button>
 <a hidden href="offline/" id="play">Play offline</a>
-<a hidden href="offline/previous/" id="previous">Play previous version</a>
+<a hidden href="offline/last/" id="previous">Play previous version</a>
 <a href="./" id="online">Play online</a>
 </nav>
 <script>
@@ -56,10 +56,14 @@ async function showPrevious() {
     const reg = await api.getRegistration("./offline/");
     if (!reg?.active || reg.scope !== new URL("./offline/",location.href).href) return;
     const active = new URL(reg.active.scriptURL).searchParams;
+    if (active.get("project") !== project || active.get("code") !== code) return;
     const prev = active.get("previous");
     const keys = await caches.keys();
     const prefix = "aego-game:"+reg.scope+"#";
-    $("previous").hidden = active.get("project") !== project || !prev || !keys.includes(prefix+prev);
+    const installed = active.get("v");
+    const ready = await caches.match(new URL(".ready",reg.scope),{cacheName:prefix+installed});
+    const last = ready ? installed : prev;
+    $("previous").hidden = !last || last === revision || !keys.includes(prefix+last);
 }
 function failed(reason) {
     receiver = null;

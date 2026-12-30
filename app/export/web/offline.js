@@ -200,9 +200,21 @@ async function servePrevious(request) {
     }
 }
 
+// A browser restart can discard the waiting worker while keeping its staged files.
+async function lastWorkingGame() {
+    if (fallback && !await caches.match(confirmed, {cacheName:name})) {
+        return Response.redirect(previousURL);
+    }
+    return Response.redirect(scope);
+}
+
 self.addEventListener("fetch", e => {
     const url = e.request.url;
     if (!url.startsWith(scope) || e.request.method !== "GET") return;
+    if (url === scope+"last/") {
+        e.respondWith(lastWorkingGame());
+        return;
+    }
     if (fallback && url.startsWith(previousURL)) {
         e.respondWith(servePrevious(e.request));
         return;

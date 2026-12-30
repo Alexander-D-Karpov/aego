@@ -22,8 +22,8 @@ export async function installationResult(page,base) {
     return revision;
 }
 
-export async function openGame(page,base,backend,expected,previous=false) {
-    const res = await page.goto(base+"offline/"+(previous?"previous/":""),{timeout});
+export async function openGame(page,base,backend,expected,recover=false) {
+    const res = await page.goto(base+"offline/"+(recover?"last/":""),{timeout});
     assert.ok(res.fromServiceWorker() && res.status()===200,base);
     await page.waitForFunction(()=>globalThis.aegoGame?.frames()>=5 || document.querySelector("#error:not([hidden])"),null,{timeout});
     const state = await page.evaluate(async ()=>{
@@ -35,7 +35,7 @@ export async function openGame(page,base,backend,expected,previous=false) {
     assert.ok(!state.error && state.frames>=5 && state.renderer,JSON.stringify(state));
     assert.equal(state.generation,expected.generation);
     assert.equal(state.renderer==="Canvas 2D",backend==="canvas2d");
-    if (!previous) await page.waitForFunction(async()=>{
+    if (!recover) await page.waitForFunction(async()=>{
         const worker = new URL(navigator.serviceWorker.controller.scriptURL);
         const scope = new URL(".",worker);
         const prefix = "aego-game:"+scope.href+"#";
