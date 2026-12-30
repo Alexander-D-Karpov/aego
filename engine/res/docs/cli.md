@@ -134,6 +134,8 @@ A release player can replay the two presses from an input recording. Compare the
 
 Run `aego test examples/last-signal --scenario radio-reward --json` to replay the radio call. The scenario reads `airlock.aeinput` beside the JSON file. The `input` block pins its name without the extension, recording project and SHA-256. The seed and fixed rate must match. Use `assert.global` to read a boolean, integer or string from game save data. Write the expected value as text in `equals`. The result includes the last event, the failing step and the actual value.
 
+Run `aego test examples/last-signal --scenario radio-sealed --json` to replay the choice to keep the gate closed. At tick 400, compare `Sealed`, 7 coins and no reward with `Completed`, 12 coins and one reward in `radio-reward`.
+
 Use `aego test examples/last-signal --reproduce /path/to/report.zip --json` with a recording saved from Code. Use the absolute path printed by the editor. Aego checks the engine version, scenario and input, then starts the current scripts from the beginning. After fixing the script you can rerun the same test. A regular crash summary contains no input and cannot start a replay.
 
 Run `aego test examples/scriptreload --scenario single-reward --render --movie 5..22+audio --json` to record 18 frames. The soundtrack comes from the game mixer. The reward scene starts silent. To hear a clip, add an Audio Source 2D with **Play On Start**. Omit `+audio` for video only. Use `--movie after:granted:6` for the six frames following the mark or `--movie failure:30` for up to 30 completed frames ending at a failed check. A passing test in failure mode writes no movie.

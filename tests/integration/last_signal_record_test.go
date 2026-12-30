@@ -11,12 +11,21 @@ import (
 )
 
 func TestDialogueAirlockRecording(t *testing.T) {
+	checkAirlockRecording(t, false)
+}
+
+func TestDialogueSealedRecording(t *testing.T) {
+	checkAirlockRecording(t, true)
+}
+
+func checkAirlockRecording(t *testing.T, seal bool) {
+	t.Helper()
 	var ref *storyreplay.Trace
 	run := func(t *testing.T, fps int, language string, sound bool) *storyreplay.Observation {
 		t.Helper()
 		isolatedReadingProfile(t)
 		app := openAtFrameRate(t, copyExample(t, "last-signal"), fps)
-		s := storyreplay.Session{Engine: app.Engine, Scene: app.Scene, Scripts: app.Scripts, Step: func() bool { return app.Engine.Step(app.Driver()) }}
+		s := storyreplay.Session{Seal: seal, Engine: app.Engine, Scene: app.Scene, Scripts: app.Scripts, Step: func() bool { return app.Engine.Step(app.Driver()) }}
 		out, err := s.Run(fps, language, sound, ref)
 		if err != nil {
 			t.Fatal(err)
@@ -25,7 +34,14 @@ func TestDialogueAirlockRecording(t *testing.T) {
 	}
 	if !t.Run("record", func(t *testing.T) {
 		ref = &run(t, 60, "en", true).Trace
-		tape, err := os.ReadFile("../storyreplay/testdata/airlock.aeinput")
+		path, actions := "../storyreplay/testdata/airlock.aeinput", 10
+		if seal {
+			path, actions = "../../examples/last-signal/tests/scenarios/sealed.aeinput", 9
+		}
+		if len(ref.Commands) != actions || len(ref.Marks) != actions+1 {
+			t.Fatalf("got %d commands and %d checkpoints", len(ref.Commands), len(ref.Marks))
+		}
+		tape, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -42,7 +58,7 @@ func TestDialogueAirlockRecording(t *testing.T) {
 			t.Fatal("live actions differ from the reference recording")
 		}
 		ref.Tape = tape
-		if path := os.Getenv("AEGO_STORY_TAPE"); path != "" {
+		if path := os.Getenv("AEGO_STORY_TAPE"); path != "" && !seal {
 			b, err := json.Marshal(ref)
 			if err != nil {
 				t.Fatal(err)

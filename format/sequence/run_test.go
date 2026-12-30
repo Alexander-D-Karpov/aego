@@ -220,6 +220,9 @@ func TestAirlockSkipMatrix(t *testing.T) {
 		points = append(points, pos)
 	}
 	slices.Sort(points)
+	if len(points) != 481+18 {
+		t.Fatalf("got %d skip positions, want 481 fixed ticks and 18 adjacent boundaries", len(points))
+	}
 	for _, answer := range []string{"open", "seal"} {
 		execute(t, p, answer, 0, 0, false)
 		for _, at := range points {

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "radio-sealed",
+  "project": "signal",
+  "scene": "scenes/main.aescene",
+  "seed": "42",
+  "modules": ["script", "input", "gameui", "save"],
+  "fixedHz": 60,
+  "maxFrames": 1200,
+  "input": {
+    "file": "sealed",
+    "project": "last-signal",
+    "sha256": "0ea9a111fa5753e35f1d0cd25db7769914bede4dcd2cfdea16b3b023ffa3dd80"
+  },
+  "steps": [
+    {"tick": 6, "phase": "before", "mark": "call"},
+    {"tick": 166, "phase": "before", "mark": "choice"},
+    {"tick": 400, "phase": "after", "assert": {"global": "status", "equals": "Sealed"}},
+    {"tick": 400, "phase": "after", "assert": {"global": "coins", "equals": "7"}},
+    {"tick": 400, "phase": "after", "assert": {"global": "rewardCount", "equals": "0"}},
+    {"tick": 400, "phase": "after", "assert": {"global": "gateOpen", "equals": "false"}}
+  ]
+}

@@ -206,6 +206,8 @@ To investigate a saved run, reopen the scenario and choose **… → Debug Saved
 
 In **Last Signal**, try `tests/scenarios/radio-reward.scenario.json`. Set a breakpoint on the assignment to `arrivals` in `scripts/radio/receiver.aes` with the condition `receipt == 0`. Step over it and continue. At tick 400 the expected balance is 12 coins, including one reward of 5.
 
+To test the other choice, open `tests/scenarios/radio-sealed.scenario.json`. In the same script, set a breakpoint on `sequence.Choose(film, sequence.Token(film), "seal")` with the condition `token > 0`. Run **Debug Scenario**. Check `token` in Watch, step over the call and continue. At tick 400 the gate stays closed, the balance stays at 7 and the reward count is zero.
+
 ### Stop on a script statement
 
 In Code, open **…** at the right of a script tab’s header. The menu uses the cursor in that pane, including in split view. Start Play, toggle a breakpoint or open the Profiler here. When execution stops, the menu shows the step commands and their current shortcuts. You can also open Problems, crash reports and Export without closing the script.

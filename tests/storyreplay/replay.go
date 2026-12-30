@@ -27,6 +27,7 @@ type Session struct {
 	Scene   *scene.Scene
 	Scripts *scriptruntime.Runtime
 	Step    func() bool
+	Seal    bool
 }
 
 type Command struct {
@@ -56,7 +57,7 @@ type Observation struct {
 	Trace                       Trace
 }
 
-var presses = []struct {
+var openPresses = []struct {
 	at     uint64
 	action string
 }{
@@ -65,6 +66,14 @@ var presses = []struct {
 
 // Run records through real pointer events when no reference is supplied.
 func (s Session) Run(fps int, language string, sound bool, ref *Trace) (*Observation, error) {
+	presses := openPresses
+	status, coins, rewards := "Completed", int64(12), int64(1)
+	if s.Seal {
+		// The sealed route ends at the choice, before the yard sequence.
+		presses = slices.Clone(openPresses[:len(openPresses)-1])
+		presses[len(presses)-1].action = "option1"
+		status, coins, rewards = "Sealed", 7, 0
+	}
 	w := s.Engine.MainWorld()
 	mod := audio.ModuleOf(s.Engine)
 	if mod == nil || mod.Mixer() == nil {
@@ -182,7 +191,16 @@ func (s Session) Run(fps int, language string, sound bool, ref *Trace) (*Observa
 			return nil, fmt.Errorf("unexpected action %v at %d", c, i)
 		}
 	}
-	for k, n := range map[string]int64{"coins": 12, "rewardCount": 1, "arrivals": 1} {
+	if v, ok := game.Global("status"); !ok || v.Str != status {
+		return nil, fmt.Errorf("status: got %v, want %s", v, status)
+	}
+	if v, ok := game.Global("gateOpen"); !ok || v.Bool == s.Seal {
+		return nil, fmt.Errorf("gateOpen: got %v, want %t", v, !s.Seal)
+	}
+	if v, ok := game.Global("arrivals"); (!ok && !s.Seal) || v.Int != rewards {
+		return nil, fmt.Errorf("arrivals: got %v, want %d", v, rewards)
+	}
+	for k, n := range map[string]int64{"coins": coins, "rewardCount": rewards} {
 		if v, ok := game.Global(k); !ok || v.Int != n {
 			return nil, fmt.Errorf("%s: got %v, want %d", k, v, n)
 		}

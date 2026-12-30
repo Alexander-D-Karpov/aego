@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -329,13 +331,40 @@ func TestCodeRunsScenario(t *testing.T) {
 	verify()
 }
 
+type airlockScenario struct {
+	scenario, statement, local, inputHash string
+	coins, step                           int
+}
+
 func TestSignalRewardScenarioInCode(t *testing.T) {
-	const file = "tests/scenarios/radio-reward.scenario.json"
+	checkRewardScenario(t, airlockScenario{
+		scenario: "radio-reward", statement: `save.SetGlobalInt("arrivals", receipt + 1)`,
+		local: "receipt", inputHash: "10d79001", coins: 12, step: 4,
+	})
+}
+
+func TestSignalSealedScenarioInCode(t *testing.T) {
+	checkRewardScenario(t, airlockScenario{
+		scenario: "radio-sealed", statement: `sequence.Choose(film, sequence.Token(film), "seal")`,
+		local: "token", inputHash: "0ea9a111", coins: 7, step: 3,
+	})
+}
+
+func checkRewardScenario(t *testing.T, route airlockScenario) {
+	t.Helper()
+	file := "tests/scenarios/" + route.scenario + ".scenario.json"
 	const script = "scripts/radio/receiver.aes"
-	const before = `save.SetGlobalInt("arrivals", receipt + 1)`
-	const after = before + "\n                    " + `save.SetGlobalInt("coins", save.GlobalInt("coins", 7) + 5)`
+	before := route.statement
+	after := before + "\n                " + `save.SetGlobalInt("coins", save.GlobalInt("coins", 7) + 5)`
+	failure := fmt.Sprintf("expected %d, observed %d", route.coins, route.coins+5)
 	s, replace, execute, verify := setupCodeFixture(t, "last-signal", script, file)
 	ctx := s.App.Context()
+	raw := ctx.Docs.Script(file).Code.Bytes()
+	at := bytes.Index(raw, []byte(`"global": "coins"`))
+	if at < 0 {
+		t.Fatal("missing balance assertion")
+	}
+	line := 1 + bytes.Count(raw[:at], []byte("\n"))
 	if archive := os.Getenv("AEGO_TEST_SCENARIO_ZIP"); archive != "" {
 		data, err := os.ReadFile(archive)
 		if err != nil {
@@ -349,17 +378,17 @@ func TestSignalRewardScenarioInCode(t *testing.T) {
 			t.Fatal(err)
 		}
 		replace(script, before, after)
-		debugSavedReward(t, s, file, script, before)
+		debugSavedReward(t, s, file, script, route)
 		issues, _ := ctx.ScriptProblems(nil)
 		red := false
 		for _, v := range issues {
-			red = red || v.Path == file && strings.Contains(v.Message, "expected 12, observed 17")
+			red = red || v.Path == file && strings.Contains(v.Message, failure)
 		}
 		if !red {
 			t.Fatalf("failure did not reproduce: %+v", issues)
 		}
 		replace(script, after, before)
-		debugSavedReward(t, s, file, script, before)
+		debugSavedReward(t, s, file, script, route)
 		verify()
 		t.Log("recorded reward checked")
 		return
@@ -369,7 +398,7 @@ func TestSignalRewardScenarioInCode(t *testing.T) {
 	issues, _ := ctx.ScriptProblems(nil)
 	found := false
 	for _, issue := range issues {
-		if issue.Category == "tests" && issue.Path == file && issue.Line == 20 && strings.Contains(issue.Message, "expected 12, observed 17") {
+		if issue.Category == "tests" && issue.Path == file && issue.Line == line && strings.Contains(issue.Message, failure) {
 			found = true
 		}
 	}
@@ -382,7 +411,7 @@ func TestSignalRewardScenarioInCode(t *testing.T) {
 	if !ok || !canFilter {
 		t.Fatal("missing console")
 	}
-	logs.Focus("expected 12, observed 17")
+	logs.Focus(failure)
 	ws.Focus(workspace.Console)
 	ctx.UI.SetFocus(0)
 	s.Step()
@@ -397,12 +426,12 @@ func TestSignalRewardScenarioInCode(t *testing.T) {
 	s.Step()
 	push(t, s, key(input.KeyEnter, 0)...)
 	s.Step()
-	if doc := ctx.Docs.Script(file); doc.Code.Cursor() != doc.Code.LineStart(19) {
+	if doc := ctx.Docs.Script(file); doc.Code.Cursor() != doc.Code.LineStart(line-1) {
 		t.Fatal("Console did not return to the failed assertion", doc.Code.Cursor(), ws.Focused(), ctx.UI.Focus())
 	}
 	ctx.Open(context.At(file, 1, 1))
 	s.Step()
-	ctx.Open(context.ProblemsAt("expected 12, observed 17"))
+	ctx.Open(context.ProblemsAt(failure))
 	s.Step()
 	if ws.Focused() != workspace.Problems || ctx.UI.Focus() != 0 {
 		t.Fatal("problem navigation still edits Code", ws.Focused(), ctx.UI.Focus())
@@ -418,8 +447,8 @@ func TestSignalRewardScenarioInCode(t *testing.T) {
 	s.Step()
 	push(t, s, key(input.KeyEnter, 0)...)
 	s.Step()
-	if doc := ctx.Docs.Script(file); doc.Code.Cursor() != doc.Code.LineStart(19) {
-		t.Fatal("Problems did not return to the failed assertion", doc.Code.Cursor(), doc.Code.LineStart(19), ws.Focused(), ctx.UI.Focus())
+	if doc := ctx.Docs.Script(file); doc.Code.Cursor() != doc.Code.LineStart(line-1) {
+		t.Fatal("Problems did not return to the failed assertion", doc.Code.Cursor(), doc.Code.LineStart(line-1), ws.Focused(), ctx.UI.Focus())
 	}
 	if !ctx.Commands.Enabled(scripteditor.CommandReviewRecording) || ctx.Commands.Enabled(scripteditor.CommandExportRecording) {
 		t.Fatal("recording was not available for review")
@@ -434,12 +463,13 @@ func TestSignalRewardScenarioInCode(t *testing.T) {
 	if len(archives) != 1 {
 		t.Fatal(archives)
 	}
+	testName := t.Name()
 	t.Run("SavedInputInNewEditor", func(t *testing.T) {
 		exe, err := os.Executable()
 		if err != nil {
 			t.Fatal(err)
 		}
-		cmd := exec.Command(exe, "-test.run=^TestSignalRewardScenarioInCode$", "-test.v")
+		cmd := exec.CommandContext(t.Context(), exe, "-test.run=^"+testName+"$", "-test.v")
 		cmd.Env = append(os.Environ(), "AEGO_TEST_SCENARIO_ZIP="+archives[0])
 		if out, err := cmd.CombinedOutput(); err != nil || !bytes.Contains(out, []byte("recorded reward checked")) {
 			t.Fatalf("editor replay %v: %s", err, out)
@@ -473,7 +503,7 @@ func TestSignalRewardScenarioInCode(t *testing.T) {
 		}
 		return suite.Scenarios[0]
 	}
-	if replay := reproduce(0); replay.Tick != 400 || replay.Steps[4].Actual != "12" {
+	if replay := reproduce(0); replay.Tick != 400 || len(replay.Steps) <= route.step || replay.Steps[route.step].Actual != strconv.Itoa(route.coins) {
 		t.Fatal(replay)
 	}
 	fixture := filepath.Join(s.Project.Root, file)
@@ -491,7 +521,7 @@ func TestSignalRewardScenarioInCode(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, edit := range []struct{ from, to, issue string }{
-		{"10d79001", "a0d79001", "input hash mismatch"},
+		{route.inputHash, "a0d79001", "input hash mismatch"},
 		{`"seed": "42"`, `"seed": "43"`, "recording identity"},
 	} {
 		replace(file, edit.from, edit.to)
@@ -510,17 +540,25 @@ func TestSignalRewardScenarioInCode(t *testing.T) {
 	}
 }
 
-func debugSavedReward(t *testing.T, s *edit.Session, file, script, statement string) {
+func debugSavedReward(t *testing.T, s *edit.Session, file, script string, route airlockScenario) {
 	t.Helper()
 	ctx := s.App.Context()
 	d := s.Scripts.Debugger()
 	code := ctx.Docs.Script(script).Code
 	raw := bytes.Clone(code.Bytes())
-	line := 1 + bytes.Count(raw[:bytes.Index(raw, []byte(statement))], []byte("\n"))
+	index := bytes.Index(raw, []byte(route.statement))
+	if index < 0 {
+		t.Fatalf("missing %s in %s", route.statement, script)
+	}
+	line := 1 + bytes.Count(raw[:index], []byte("\n"))
 	d.SetPoints(nil)
 	pos := debugger.Position{File: script, Line: line}
 	d.ToggleSource(pos, sha256.Sum256(raw))
-	if err := d.Configure(0, debugger.Breakpoint{Position: pos, Condition: "receipt == 0"}); err != nil {
+	condition := "receipt == 0"
+	if route.local == "token" {
+		condition = "token > 0"
+	}
+	if err := d.Configure(0, debugger.Breakpoint{Position: pos, Condition: condition}); err != nil {
 		t.Fatal(err)
 	}
 	ctx.Open(context.At(file, 1, 1))
@@ -549,11 +587,13 @@ func debugSavedReward(t *testing.T, s *edit.Session, file, script, statement str
 		step()
 	}
 	stop := d.Stopped()
-	if stop == nil || stop.Reason != "breakpoint" || stop.Stack[0].Line != line || stop.Stack[0].File != script {
+	if stop == nil || stop.Reason != "breakpoint" || len(stop.Stack) == 0 || stop.Stack[0].Line != line || stop.Stack[0].File != script {
 		t.Fatalf("wrong stop: %+v %+v", stop, s.App.ConsoleMessages())
 	}
-	if value, err := d.Watch(stop.ID, 0, "receipt"); err != nil || value != "0" {
-		t.Fatal(value, err)
+	value, err := d.Watch(stop.ID, 0, route.local)
+	n, parseErr := strconv.Atoi(value)
+	if err != nil || parseErr != nil || (route.local == "receipt" && n != 0) || (route.local == "token" && n <= 0) {
+		t.Fatal(condition, value, err, parseErr)
 	}
 	if err := ctx.Commands.Run("code.over"); err != nil {
 		t.Fatal(err)
