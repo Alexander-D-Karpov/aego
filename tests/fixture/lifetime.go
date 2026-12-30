@@ -1,5 +1,4 @@
-// Package lifetime records process resources between batches of repeated operations.
-package lifetime
+package fixture
 
 import (
 	"os"
@@ -7,7 +6,8 @@ import (
 	"testing"
 )
 
-func Sample(t *testing.T, cycles int) {
+// SampleLifetime records process resources between batches of repeated operations.
+func SampleLifetime(t *testing.T, cycles int) {
 	t.Helper()
 	runtime.GC()
 	var m runtime.MemStats

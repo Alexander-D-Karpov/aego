@@ -15,7 +15,7 @@ import (
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/render/text"
-	"go.akarpov.ru/aego/tests/fixture/lifetime"
+	"go.akarpov.ru/aego/tests/fixture"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/theme"
 )
@@ -170,7 +170,7 @@ func TestRepeatedReportPreview(t *testing.T) {
 	right := v.area.W - h/2
 	v.frame()
 	var old []weak.Pointer[state.CrashReport]
-	lifetime.Sample(t, 0)
+	fixture.SampleLifetime(t, 0)
 	for i := 1; i <= 100; i++ {
 		v.click(right, 1.5*h)
 		if p.details == nil || p.details.Path != "scripts/hero.aes" {
@@ -192,7 +192,7 @@ func TestRepeatedReportPreview(t *testing.T) {
 			t.Fatal("did not return to the report list", i)
 		}
 		if i%25 == 0 {
-			lifetime.Sample(t, i)
+			fixture.SampleLifetime(t, i)
 			for _, r := range old {
 				if r.Value() != nil {
 					t.Fatal("retained old report after refresh", i)

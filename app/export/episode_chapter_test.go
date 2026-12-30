@@ -31,7 +31,7 @@ import (
 	raw "go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/runtime/player"
-	"go.akarpov.ru/aego/tests/fixture/lifetime"
+	"go.akarpov.ru/aego/tests/fixture"
 )
 
 func chapterEditions(t *testing.T, layout string) (episode, episode, episode) {
@@ -200,13 +200,13 @@ func checkRepeatedChapter(t *testing.T) {
 	check("")
 	cycle()
 	check("")
-	lifetime.Sample(t, 0)
+	fixture.SampleLifetime(t, 0)
 	var players []weak.Pointer[player.Player]
 	for i := 1; i <= 100; i++ {
 		players = append(players, cycle())
 		check("")
 		if i%25 == 0 {
-			lifetime.Sample(t, i)
+			fixture.SampleLifetime(t, i)
 			for _, p := range players {
 				if p.Value() != nil {
 					t.Fatal("retained closed player", i)
