@@ -261,6 +261,10 @@ def fixtures(*, native_gl=False):
                     variant = f"{prefix}/{action}"
                     yield ("S16-A07", variant, "headless", "vfs/pakfs",
                            f"TestPackageGeneration/{prefix}/{layout}", f"archives {variant} checked")
+    for generation, program in product(("baseline", "candidate"), ("minimal", "stock")):
+        variant = f"{generation}/wasm/release/{program}"
+        yield ("S16-A08", variant, "browser", "app/export",
+               f"TestReleaseWasmBudget/{generation}", f"release {variant} checked")
     for generation, change in product(("baseline", "candidate"), ("source", "importer", "config")):
         variant = f"{generation}/{change}"
         yield ("S16-A09", variant, "nonative", "app/export",
@@ -837,7 +841,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if (row["case"] in ("S16-A04", "S16-A05", "S16-A06", "S16-A07", "S16-A09", "S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L01", "S16-L03", "S16-L04")
+                    if (row["case"] in ("S16-A04", "S16-A05", "S16-A06", "S16-A07", "S16-A08", "S16-A09", "S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L01", "S16-L03", "S16-L04")
                             or row["variant"] == "native/visible"
                             or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K"))):
                         success = success and guide_observed(text, message)
@@ -853,7 +857,10 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                                                 "planVersion", "fixture")}
                     if mode == "browser":
                         parts = row["variant"].split("/")
-                        if deliveries := acceptance.delivery_matrix(row):
+                        if row["case"] == "S16-A08":
+                            proof["browser"] = "chromium"
+                            proof["backend"] = "webgl2" if parts[-1] == "stock" else "http"
+                        elif deliveries := acceptance.delivery_matrix(row):
                             proof["deliveries"] = deliveries
                         elif row["case"] == "S16-F10":
                             proof["backend"], proof["browser"] = parts

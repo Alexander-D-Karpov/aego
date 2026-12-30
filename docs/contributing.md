@@ -46,6 +46,8 @@ python3 -B tools/ci/developer_capture.py .cache/developer-run
 python3 -B tools/ci/developer_acceptance.py check .cache/developer-run/results.jsonl
 ```
 
+Use `--only S16-A08,S16-A09` to compare Release builds and check input fingerprints. The size check needs the source commit tagged `v0.15.1` and Chromium. It builds each player twice to attribute function sizes, once with names and once stripped. The gzip budget applies to the stripped player. The HTTP check records the full body bytes served through the first five frames, then another 30 frames with the right arrow held. The independent import check edits a texture, its filter and the window title in a temporary project, restoring the original build identity after each change.
+
 For browser error reports, consent and native diagnostic providers, use
 `--only S16-D09,S16-D10`. The Linux amd64 check uses a C compiler, GNU objcopy
 and GDB to stop a private test process and inspect its temporary core file.

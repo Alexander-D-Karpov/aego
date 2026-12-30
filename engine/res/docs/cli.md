@@ -321,6 +321,8 @@ With `--split-levels`, video pages used by the opening scene go in the shared pa
 
 For web hosting, serve each release at a distinct URL. Serve WASM as `application/wasm` and archives as `application/octet-stream` with byte ranges and no transparent recompression. For cross-origin delivery allow the game origin and the `Range` and `If-Range` request headers. Expose `Content-Range`, `Content-Encoding`, `Retry-After` and `ETag`. Cache immutable URLs only while their contents stay fixed.
 
+When serving `game.wasm.gz` at the `game.wasm` URL, send `Content-Encoding: gzip` and keep the WASM content type. In the browser network panel, compare the transferred body size with `wasmGzip` in `data/files.json` and the decoded size with `wasm`. The audio mixer and game archives have separate requests.
+
 If the archive ETag changes or the server returns 416, the player stops using the old ranges and fetches the catalog again. Reload the page after restoring the matching release. If a server sends the entire archive instead of a range, the browser can cache up to 64 MiB across all archives. In a secure context the loader checks the manifest and full responses against the SHA-256 digests in `files.json`. The player also checks the package table and each entry it reads.
 
 To shorten local web builds, set `AEGO_WEB_BROTLI=off` before exporting. The exporter still writes gzip copies of compressible files. Unset the variable to generate Brotli copies too when `brotli` is on your PATH.
