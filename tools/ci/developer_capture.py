@@ -980,8 +980,9 @@ def run(output, *, native_gl=False, resume="", only=None, audit=None, try_site=N
     else:
         selected = selection(only, native_gl=native_gl, audit=audit is not None, catalog=catalog)
     if measurement:
-        if only != "S16-L08":
-            raise ValueError("--measurement requires --only S16-L08")
+        required = "S16-L09" if measurement == "skips" else "S16-L08"
+        if only != required:
+            raise ValueError(f"--measurement requires --only {required}")
         selected = [item for item in selected if item[1].endswith("/" + measurement)]
         if not selected:
             raise ValueError(f"no local runner for {measurement}")
@@ -1042,7 +1043,7 @@ if __name__ == "__main__":
                         help="check the original checkout and archived 14/15 reports from a clean clone")
     parser.add_argument("--try-site", type=Path, help="include the Try catalog built from this source")
     parser.add_argument("--try-target", choices=("native", *acceptance.WEB), help="run only one catalog target")
-    parser.add_argument("--measurement", choices=("lifecycle-100", "studio", "sizes", "pairs"), help="select one measurement for S16-L08")
+    parser.add_argument("--measurement", choices=("lifecycle-100", "studio", "sizes", "pairs", "skips"), help="select one measurement for S16-L08 or the S16-L09 skip audit")
     parser.add_argument("--native-gl", action="store_true", help="include the hidden Linux OpenGL matrix")
     parser.add_argument("--resume", metavar="REASON", default="", help="reuse checked groups from this exact source and retry the rest")
     parser.add_argument("--only", metavar="CASES", help="run selected cases, e.g. S16-I01,S16-I06, retaining the full plan")

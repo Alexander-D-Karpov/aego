@@ -1,7 +1,10 @@
 """Measure the real fast target and two edits in a throwaway clone."""
 
 from datetime import datetime, timezone
+import json
 import os
+import shlex
+import shutil
 from pathlib import Path
 import platform
 from contextlib import contextmanager
@@ -12,13 +15,15 @@ import time
 
 import affected_packages
 import change_plan
+import integration_race
+import integration_skips
 import developer_acceptance as acceptance
 from developer_evidence import record, save_batch, unused_path, write
 from worktree_manifest import inventory
 
 SCRIPT = 'examples/physics-sandbox/scripts/lab/laser.aes'
 SCHEMA = 'engine/schema/access.go'
-STEPS = ('cold', 'warm', 'partial', 'shard', 'shared-input')
+STEPS = ('cold', 'warm', 'partial', 'shard', 'shared-input', 'skips')
 
 
 def feedback_cases():
@@ -129,10 +134,63 @@ def run_cycle(source, stream):
         return result
 
 
+def integration_run(names, env, stream, race):
+    cmd = ['go', 'test', *(['-race'] if race else []), '-count=1', '-timeout=30m', '-json',
+           '-run', integration_race.selector(sorted(names)), './tests/integration']
+    stream.write(('$ ' + shlex.join(cmd) + '\n').encode())
+    stream.flush()
+    with tempfile.TemporaryFile() as events:
+        code = subprocess.run(cmd, cwd=acceptance.ROOT, env=env, stdout=events, stderr=stream, timeout=1900).returncode
+        events.seek(0)
+        shutil.copyfileobj(events, stream)
+        events.seek(0)
+        group = integration_race.check_events(map(json.loads, events), names)
+    group['selected'] = list(names)
+    problems = integration_race.check_batches(names, [group], 'race' if race else 'native', env)
+    if code or problems or group['failures'] or (not race and group['skipped']):
+        raise ValueError(f'integration exit {code}, {problems}, {group["failures"]}, see test log')
+    return group
+
+
+def run_skips(source, stream):
+    before = inventory(acceptance.ROOT)
+    if before['worktreeSHA256'] != source['sourceTree']:
+        raise ValueError('skip audit requires the planned checkout')
+    env = dict(os.environ, SDL_AUDIO_DRIVER='dummy', SDL_AUDIODRIVER='dummy')
+    # Only the isolated Codex CLI with a loopback model can be enabled in this audit.
+    for key in integration_race.OPTIONAL_INPUTS.values():
+        if key != 'AEGO_CODEX_PROTOCOL_CLI':
+            env.pop(key, None)
+    names = sorted(set(integration_skips.CHECKS) | set(integration_skips.CHECKS.values()))
+    with tempfile.TemporaryDirectory() as work:
+        if env.get('CC_WINDOWS_AMD64'):
+            env.update(WINEPREFIX=str(Path(work) / 'wine'), WINEDEBUG='-all', WINEDLLOVERRIDES='mscoree,mshtml=')
+        group = integration_run(names, env, stream, race=True)
+        rows, problems = integration_skips.audit([group])
+        if problems:
+            raise ValueError(', '.join(problems))
+        rewind = Path(work) / 'rewind.txt'
+        env['AEGO_REWIND_MEASURE'] = str(rewind)
+        perf = integration_run(sorted(integration_skips.PERFORMANCE), env, stream, race=False)
+        if not rewind.stat().st_size:
+            raise ValueError('empty rewind measurement')
+        stream.write(rewind.read_bytes())
+    if inventory(acceptance.ROOT) != before:
+        raise ValueError('integration tests changed the checkout')
+    for row in rows:
+        row['performance'] = perf['topLevel'].get(row['test'], 'N/A')
+    return dict(audit=rows, commit=source['sourceCommit'], sourceTree=source['sourceTree'])
+
+
 def capture(output, rows, selected, retry):
-    remaining = [rows[c, v] for c, v, *_ in selected if rows[c, v]['status'] != 'PASS']
-    if not remaining:
-        return
+    for audit in (False, True):
+        remaining = [rows[c, v] for c, v, *_ in selected
+                     if rows[c, v]['status'] != 'PASS' and v.endswith('/skips') == audit]
+        if remaining:
+            capture_group(output, remaining, retry, audit)
+
+
+def capture_group(output, remaining, retry, audit):
     log = unused_path(output, 'feedback', '.log')
     started = datetime.now(timezone.utc).isoformat()
     begin = time.monotonic_ns()
@@ -140,7 +198,7 @@ def capture(output, rows, selected, retry):
     reason = ''
     with log.open('xb') as stream:
         try:
-            timings = run_cycle(remaining[0], stream)
+            timings = (run_skips if audit else run_cycle)(remaining[0], stream)
         except (ValueError, RuntimeError, subprocess.SubprocessError, OSError) as error:
             reason = str(error) or type(error).__name__
             stream.write(('FAIL ' + reason + '\n').encode())
@@ -154,8 +212,9 @@ def capture(output, rows, selected, retry):
         step = row['variant'].split('/')[-1]
         observation = unused_path(output, 'feedback-'+step, '.json')
         attempt = dict(buildId=receipt['sha256'], candidateId=row['sourceTree'], started=started,
-                       command='python3 -B tools/ci/developer_capture.py --only S16-L09 OUTPUT',
-                       durationMs=elapsed, environment=platform.platform()+' prepared dependencies, private Go cache',
+                       command='python3 -B tools/ci/developer_capture.py --only S16-L09 ' +
+                               ('--measurement skips ' if audit else '') + 'OUTPUT',
+                       durationMs=elapsed, environment=platform.platform() + (' isolated integration' if audit else ' private Go cache'),
                        status=status, observed=reason or f'local/{step} checked', reason=reason)
         if row['attempts']:
             attempt['retryReason'] = retry

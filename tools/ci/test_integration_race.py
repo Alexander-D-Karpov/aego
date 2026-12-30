@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+import integration_skips
 from integration_race import PACKAGE, check_batches, check_events, command, groups_for, log_tail, names_from, run_group, selector
 
 
@@ -99,6 +100,51 @@ class IntegrationRaceEnumerationTests(unittest.TestCase):
         self.assertTrue(check_batches(names, groups + groups, 'race'))
         groups[1]['topLevel'] = {}
         self.assertTrue(check_batches(names, groups, 'race'))
+
+    def test_historical_skips_need_independent_evidence(self):
+        checks = integration_skips.CHECKS
+        self.assertEqual(len(checks), 17)
+        make = (Path(__file__).resolve().parents[2] / "Makefile").read_text()
+        tests = make.split('INTEGRATION_PERF_TESTS := ', 1)[1].splitlines()[0].split()
+        self.assertCountEqual(tests, integration_skips.PERFORMANCE)
+        results = dict.fromkeys(set(checks) | set(checks.values()), 'PASS')
+        name = 'TestCodexCallsAnEditorTool'
+        results[name] = 'SKIP'
+        group = dict(topLevel=results, skipped=[dict(name=name, requires='AEGO_CODEX_SMOKE',
+                                                    reasonOutput='set AEGO_CODEX_SMOKE=1')])
+        rows, errors = integration_skips.audit([group])
+        self.assertFalse(errors)
+        record, = [row for row in rows if row['test'] == name]
+        self.assertEqual((record['race'], record['functionalRace']), ('SKIP', 'PASS'))
+        self.assertIn('AEGO_CODEX_SMOKE=1', record['rerun'])
+        self.assertTrue(all(row['rerun'] and row['requirements'] for row in rows))
+        group['skipped'].append(dict(name=checks[name]+'/nested', requires='a device'))
+        self.assertTrue(integration_skips.audit([group])[1])
+        group['skipped'].pop()
+        results.pop(checks[name])
+        self.assertTrue(integration_skips.audit([group])[1])
+        results[checks[name]] = 'PASS'
+        group['skipped'].clear()
+        self.assertTrue(integration_skips.audit([group])[1])
+
+    def test_audit_does_not_opt_in_to_external_services(self):
+        import developer_feedback as feedback
+        inputs = {key: '1' for _, key, _ in integration_skips.PROVIDERS.values()}
+        seen = []
+        def run(names, env, stream, race):
+            seen.append((race, set(names)))
+            for key in inputs.keys() - {'AEGO_CODEX_PROTOCOL_CLI'}:
+                self.assertNotIn(key, env)
+            if not race:
+                Path(env['AEGO_REWIND_MEASURE']).write_text('recorded')
+            return dict(topLevel=dict.fromkeys(names, 'PASS'))
+        with mock.patch.dict(os.environ, inputs), mock.patch.object(feedback, 'inventory', return_value={'worktreeSHA256':'t'}), \
+                mock.patch.object(feedback, 'integration_run', side_effect=run), tempfile.TemporaryFile() as log:
+            result = feedback.run_skips(dict(sourceTree='t', sourceCommit='c'), log)
+        self.assertEqual(len(result['audit']), 17)
+        self.assertEqual(seen[1], (False, set(integration_skips.PERFORMANCE)))
+        self.assertTrue(seen[0][0])
+        self.assertTrue(set(integration_skips.CHECKS.values()) <= seen[0][1])
 
     def test_skips_require_a_known_test_profile_and_reason(self):
         def check(name, reason, profile='race'):

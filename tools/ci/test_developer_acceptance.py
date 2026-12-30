@@ -408,13 +408,13 @@ class TestCapture(unittest.TestCase):
             self.assertEqual(len({row[1] for row in group}), 1)
 
     @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux feedback probe')
-    def test_local_feedback_does_not_certify_servers_or_skips(self):
+    def test_local_feedback_does_not_certify_servers(self):
         from developer_capture import selection
         from developer_feedback import SCRIPT, SCHEMA, edit_plan
         from unittest.mock import patch
         selected = selection("S16-L09")
         self.assertEqual({v for _, v, *_ in selected},
-                         {'local/cold', 'local/warm', 'local/partial', 'local/shard', 'local/shared-input'})
+                         {'local/cold', 'local/warm', 'local/partial', 'local/shard', 'local/shared-input', 'local/skips'})
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             for name in (SCRIPT, SCHEMA):

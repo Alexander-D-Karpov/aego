@@ -19,6 +19,7 @@ import tempfile
 import time
 import traceback
 
+import integration_skips
 from worktree_manifest import inventory
 
 PACKAGE = 'go.akarpov.ru/aego/tests/integration'
@@ -27,32 +28,23 @@ GROUP_COUNT = 8
 PROFILES = {'race': ['-race'], 'native': [], 'nonative': ['-tags', 'aego_nonative']}
 
 
-ALLOCATION_PROBES = {
-    'TestReplayAllocsPerFrame', 'TestAnimatorPanelFrameAllocs', 'TestAnimationPanelFrameAllocs',
-    'TestPaletteFrameAllocs', 'TestEditorFrameAllocsDetectsAddedAllocations',
-    'TestAgentPanelBudgetOn500Messages', 'TestAgentPanelIdleAllocs',
-}
+ALLOCATION_PROBES = integration_skips.PERFORMANCE.keys() - {'TestRewindScrubMeasure'}
 OPTIONAL_INPUTS = {
     'TestRewindScrubMeasure': 'AEGO_REWIND_MEASURE',
-    'TestCodexCodeModeUsesRealEditorBridge': 'AEGO_CODEX_PROTOCOL_CLI',
-    'TestClaudeCallsAnEditorTool': 'AEGO_AGENT_SMOKE',
-    'TestClaudePanelPlatformAndGravity': 'AEGO_AGENT_SMOKE',
-    'TestLiveAgentVision': 'AEGO_LIVE_VISION_PROVIDER',
-    'TestRecordAgentContext': 'AEGO_RECORD_AGENT',
-    'TestCodexCallsAnEditorTool': 'AEGO_CODEX_SMOKE',
+    **{name: value[1] for name, value in integration_skips.PROVIDERS.items()},
 }
 
 
-def skip_cause(name, output, profile):
+def skip_cause(name, output, profile, env):
     if name in ALLOCATION_PROBES and profile == 'race' and 'not comparable under the race detector' in output:
         return 'make test-integration-perf'
     key = OPTIONAL_INPUTS.get(name)
-    if key and key in output and not os.environ.get(key):
+    if key and key in output and not env.get(key):
         return 'make test-integration-perf' if key == 'AEGO_REWIND_MEASURE' else key
     if name == 'TestExportWindowsUnderWine':
         if sys.platform != 'linux' and 'linux host only' in output:
             return 'Linux, Windows cross compiler, SDL and Wine'
-        if 'set CC_WINDOWS_AMD64' in output and not os.environ.get('CC_WINDOWS_AMD64'):
+        if 'set CC_WINDOWS_AMD64' in output and not env.get('CC_WINDOWS_AMD64'):
             return 'CC_WINDOWS_AMD64, Windows SDL and Wine'
         if 'wine is not installed' in output:
             return 'Wine'
@@ -61,7 +53,9 @@ def skip_cause(name, output, profile):
     return ''
 
 
-def check_batches(names, groups, profile):
+def check_batches(names, groups, profile, env=None):
+    if env is None:
+        env = os.environ
     problems = []
     seen = Counter()
     for group in groups:
@@ -72,7 +66,7 @@ def check_batches(names, groups, profile):
             problems.append('incomplete group: ' + ', '.join(selected))
         for skip in group.get('skipped', []):
             name = skip['name']
-            skip['requires'] = skip_cause(name, skip['reasonOutput'], profile)
+            skip['requires'] = skip_cause(name, skip['reasonOutput'], profile, env)
             if not skip['requires']:
                 problems.append('unexpected skip: ' + name)
     if seen != Counter(names):
@@ -286,6 +280,9 @@ def main():
         write_json(evidence / 'source-after.json', after)
         report['sourceUnchanged'] = before == after
         problems = check_batches(names, report['groups'], args.profile)
+        if args.profile == 'race':
+            report['skipAudit'], audit_problems = integration_skips.audit(report['groups'])
+            problems.extend(audit_problems)
         report['coverageComplete'] = not problems
         report['problems'] = problems
         for problem in problems:
