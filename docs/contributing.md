@@ -81,6 +81,23 @@ the checkout, run `developer_acceptance.py check` on the merged `results.jsonl`.
 For retries use `--resume "reason"` on the original capture. The collector
 rejects overlapping runs so a later result cannot hide an earlier failure.
 
+For final verification, combine the Linux captures with the Windows and both
+macOS desktop artifacts and the feedback results from each service. The Linux
+desktop job overlaps local Linux tests. Select one source for each case.
+Once only the four S16-L10 entries remain open, use both run IDs from the
+same master commit. This command needs Linux, Bubblewrap and read access to
+the GitHub API through `gh`.
+
+```sh
+python3 -B tools/ci/developer_candidate.py .cache/report .cache/verified \
+  --gitea "$GITEA_RUN_ID" --github "$GITHUB_RUN_ID"
+```
+
+The command checks master on both services, the required jobs, the attempt
+that produced each timing and the report contents. It reopens the result
+without network or checkout access under a Unicode directory name.
+The verified directory appears only after the second read succeeds.
+
 GitHub Native runs the desktop matrix on each `master` host. For example,
 `python3 -B tools/ci/developer_capture.py --desktop macos-arm64 OUTPUT` on
 Apple silicon checks telemetry consent, exports, package delivery and upgrades.

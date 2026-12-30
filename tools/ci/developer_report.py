@@ -80,7 +80,7 @@ def verify(directory, expected=None):
     return counts
 
 
-def collect(planned, inputs, output):
+def collect(planned, inputs, output, *, verify_copy=None):
     if not inputs or not planned:
         raise ValueError('missing input or plan')
     if output.exists():
@@ -92,6 +92,9 @@ def collect(planned, inputs, output):
         completed = {}
         for i, source in enumerate(inputs):
             source = source.resolve(strict=True)
+            assembled = (source / 'files.json').is_file()
+            if assembled:
+                verify(source, planned)
             actual = list(read_rows(source / 'results.jsonl'))
             acceptance.reconcile(planned, actual, source)
             if not any(row['attempts'] for row in actual):
@@ -108,10 +111,12 @@ def collect(planned, inputs, output):
                 for attempt in row['attempts']:
                     for record in attempt['evidence']:
                         path = Path(record['path'])
-                        if len(path.parts) != 1 or path.name != record['path'] or (source / path).is_symlink():
+                        if ((not assembled and path.name != record['path']) or (source / path).is_symlink()
+                                or path.is_absolute() or '..' in path.parts):
                             raise ValueError('expected a local evidence file')
                         target = dest / path
                         if not target.exists():
+                            target.parent.mkdir(parents=True, exist_ok=True)
                             shutil.copyfile(source / path, target)
                         record['path'] = target.relative_to(folder).as_posix()
         rows = [completed.get((r['case'], r['variant']), r) for r in planned]
@@ -124,6 +129,8 @@ def collect(planned, inputs, output):
                     for p in sorted(folder.rglob('*')) if p.is_file()}
         (folder / 'files.json').write_text(json.dumps(manifest, sort_keys=True)+'\n', encoding='utf8')
         verify(folder, planned)
+        if verify_copy and verify_copy(folder) != counts:
+            raise ValueError('isolated copy differs from the original report')
         os.rename(folder, output)
     return counts
 

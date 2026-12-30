@@ -124,6 +124,11 @@ class TestPlan(unittest.TestCase):
         self.obs.unlink()
         moved = output.rename(self.root / 'Проверка отчёта')
         self.assertEqual(report.verify(moved), counts)
+        copy = self.root / 'reassembled'
+        with self.assertRaisesRegex(ValueError, 'isolated copy'):
+            report.collect(planned, [moved], copy, verify_copy=lambda _: {})
+        self.assertFalse(copy.exists())
+        self.assertEqual(report.collect(planned, [moved], copy, verify_copy=report.verify), counts)
         with self.assertRaisesRegex(ValueError, 'plan differs'):
             report.verify(moved, [other])
         next((moved / 'evidence').rglob('observation.json')).unlink()

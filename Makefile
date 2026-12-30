@@ -575,6 +575,7 @@ ci-infrastructure-test:
 	python3 -B -m unittest discover -s tools/ci -p test_story_acceptance.py
 	python3 -B -m unittest discover -s tools/ci -p test_developer_acceptance.py
 	python3 -B -m unittest discover -s tools/ci -p test_developer_feedback.py
+	python3 -B -m unittest discover -s tools/ci -p test_developer_candidate.py
 	python3 -B -m unittest discover -s tools/ci -p test_component_try_evidence.py
 	bash -n tools/acceptance-check.sh
 	bash -n tools/ci/artstudio_snapshot_e2e.sh
