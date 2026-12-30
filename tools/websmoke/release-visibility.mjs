@@ -1,5 +1,6 @@
 // Run through release-visibility.sh. Browser automation protocols can force a page active. This gate launches ordinary headed browsers without a debugger.
 import assert from "node:assert/strict";
+import {versions, cacheVisits} from "./launch-cache.mjs";
 import { execFileSync } from "node:child_process";
 import { randomUUID, createHash } from "node:crypto";
 import fs from "node:fs";
@@ -20,16 +21,18 @@ const limit = JSON.parse(fs.readFileSync(new URL("./bench-gates.json", import.me
 const digests = Object.fromEntries(["game.wasm", "data/manifest.aetext"].map(name =>
     [name, createHash("sha256").update(fs.readFileSync(path.join(root, name))).digest("hex")]));
 const recording = opts.recording === "1";
-const canvasOnly = recording && opts.renderer === "canvas2d";
-const report = { project: recording ? "examples/last-signal" : "examples/platformer-stable", root, seed: 42, digests, browsers: [] };
+const releases = opts.updated && versions(root, path.resolve(opts.updated));
+const canvasOnly = opts.renderer === "canvas2d";
+const report = { project: opts.game ?? (recording ? "examples/last-signal" : "examples/platformer-stable"), root, seed: 42, digests, browsers: [] };
 
-function wrapper(title) {
+function wrapper(title, phase) {
     // The actual exported shell, loader, data and WASM are served unchanged.
     return `<!doctype html><title>${title}</title>
     <style>html,body,iframe{width:100%;height:100%;margin:0;border:0}</style>
-    <iframe src="/?seed=42" id="game"></iframe><script>
+    <iframe src="/?seed=42${phase ? "&bench=1" : ""}" id="game"></iframe><script>
     const w = document.getElementById("game").contentWindow;
     const recording = ${recording};
+    const phase = ${JSON.stringify(phase || "")};
     function report(kind,extra={}) { navigator.sendBeacon("/__event",
         JSON.stringify({kind,...extra,stats:JSON.parse(w.aegoGame.stats()),at:performance.now(),
             audio:recording ? JSON.parse(w.aegoAudioStats()) : undefined,
@@ -66,6 +69,11 @@ function wrapper(title) {
         } catch (err) { failed(err); }
     }
     let interval = setInterval(()=>{
+        if (w.document.querySelector("#error:not([hidden])")) {
+            clearInterval(interval);
+            navigator.sendBeacon("/__event", JSON.stringify({kind:"capture-error",message:w.document.querySelector("#error").textContent}));
+            return;
+        }
         if (!w.aegoGame || w.aegoGame.frames() < 10) return;
         clearInterval(interval);
         if (recording) {
@@ -94,6 +102,15 @@ function wrapper(title) {
                 }
             },100);
         }
+        if (phase) {
+            const body = JSON.stringify({kind:"visit", phase, build:w.document.documentElement.dataset.build,
+                stats:JSON.parse(w.aegoGame.stats()), webgl2:!!canvas.getContext("webgl2")});
+            fetch("/__event",{method:"POST",body}).then(r=>r.text()).then(next=>{
+                if (next) location.replace("/__check?phase="+next);
+                else report("ready");
+            }).catch(failed);
+            return;
+        }
         report("ready",{viewport:[w.innerWidth,w.innerHeight],dpr:w.devicePixelRatio,drawingSize:[canvas.width,canvas.height]});
     },100);
     </script>`;
@@ -103,6 +120,7 @@ async function check(name, result) {
     const token = "AegoVisibility" + randomUUID().replaceAll("-", "");
     const events = result.events = [];
     const served = result.served = {};
+    const visits = releases && cacheVisits(releases, result);
     const server = http.createServer((req, res) => {
         const url = new URL(req.url, "http://localhost");
         if (url.pathname === "/__event" && req.method === "POST") {
@@ -113,6 +131,22 @@ async function check(name, result) {
                 try {
                     const data = JSON.parse(body);
                     events.push(data);
+                    if (visits && data.kind !== "visit") console.log(name, data.kind, data.stats?.frames);
+                    if (data.kind === "visit" && visits) {
+                        try {
+                            assert.equal(data.webgl2, !canvasOnly, "wrong rendering context");
+                            assert.ok(data.stats.renderer);
+                            assert.equal(data.stats.renderer === "Canvas 2D", canvasOnly);
+                            if (opts.scene) assert.equal(data.stats.sceneID, opts.scene);
+                            const next = visits.ready(data);
+                            console.log(name, opts.renderer, data.phase, data.build, data.stats.renderer, JSON.stringify(result.visits.at(-1).requests));
+                            res.writeHead(200).end(next);
+                        } catch (error) {
+                            events.push({kind:"capture-error",message:error.stack});
+                            res.writeHead(400).end();
+                        }
+                        return;
+                    }
                     if (recording && data.capture?.frames) console.log(name, data.kind, data.capture.frames, data.audio.running);
                     res.writeHead(204);
                 }
@@ -143,15 +177,17 @@ async function check(name, result) {
         }
         if (url.pathname === "/__check") {
             res.writeHead(200, { "Content-Type": "text/html", "Cache-Control": "no-store" });
-            res.end(wrapper(token)); return;
+            res.end(wrapper(token, visits?.phase)); return;
         }
         const relative = decodeURIComponent(url.pathname).replace(/^\/+/, "") || "index.html";
-        const file = path.resolve(root, relative);
-        if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+        const dir = visits ? visits.file(relative, url, res) : root;
+        const file = path.resolve(dir, relative);
+        if (!file.startsWith(dir + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
             res.writeHead(404); res.end(); return;
         }
         const types = { ".js": "text/javascript", ".html": "text/html", ".wasm": "application/wasm", ".json": "application/json" };
-        res.writeHead(200, { "Content-Type": types[path.extname(file)] ?? "application/octet-stream", "Cache-Control": "no-store" });
+        if (!res.hasHeader("Cache-Control")) res.setHeader("Cache-Control","no-store");
+        res.writeHead(200, { "Content-Type": types[path.extname(file)] ?? "application/octet-stream" });
         const stream = fs.createReadStream(file);
         if (Object.hasOwn(digests, relative)) {
             const hash = createHash("sha256");
@@ -178,13 +214,12 @@ async function check(name, result) {
                "--ignore-gpu-blocklist", "--disable-background-networking", "--window-size=1350,840", url];
         if (firefox) fs.writeFileSync(path.join(dir, "user.js"),
             'user_pref("webgl.force-enabled",true);\nuser_pref("browser.shell.checkDefaultBrowser",false);\nuser_pref("browser.startup.firstrunSkipsHomepage",false);\n');
-        if (recording) {
-            if (firefox) fs.appendFileSync(path.join(dir, "user.js"), 'user_pref("media.volume_scale","0.0");\n');
-            else args.unshift("--mute-audio");
-            if (canvasOnly) {
-                if (firefox) fs.appendFileSync(path.join(dir,"user.js"),'user_pref("webgl.disabled",true);\n');
-                else args.unshift("--disable-webgl");
-            }
+        if (firefox) {
+            fs.appendFileSync(path.join(dir, "user.js"), 'user_pref("media.volume_scale","0.0");\nuser_pref("datareporting.policy.dataSubmissionEnabled",false);\n');
+            if (canvasOnly) fs.appendFileSync(path.join(dir,"user.js"),'user_pref("webgl.disabled",true);\n');
+        } else {
+            args.unshift("--mute-audio");
+            if (canvasOnly) args.unshift("--disable-webgl");
         }
         stderr = fs.openSync(path.join(out, name + "-browser.log"), "w");
         browser = launchVisibilityBrowser(executable, args, stderr);
@@ -204,7 +239,7 @@ async function check(name, result) {
         }
         const ready = await wait("ready");
         result.renderer = ready.stats.renderer;
-        if (recording) assert.equal(result.renderer === "Canvas 2D", canvasOnly, result.renderer);
+        if (recording || visits) assert.equal(result.renderer === "Canvas 2D", canvasOnly, result.renderer);
         const xdo = (...args) => execFileSync("xdotool", args, { encoding: "utf8", timeout: 10000 }).trim();
         const win = xdo("search", "--sync", "--onlyvisible", "--name", token).split("\n").at(-1);
         // A fresh Firefox profile may insert a Privacy Notice tab; click the game's first tab rather than assuming only two tabs exist.
@@ -214,10 +249,11 @@ async function check(name, result) {
         };
         xdo("windowfocus", "--sync", win);
         // Creating a fresh tab may stall the foreground frame. Open it once before measurement; the actual check switches between two existing tabs.
+        const preparation = events.length;
         xdo("key", "--clearmodifiers", "ctrl+t");
-        await wait("hidden");
+        await wait("hidden", preparation);
         showGameTab();
-        await wait("resumed");
+        await wait("resumed", preparation);
         await sleep(1000);
         if (recording) {
             // Start audio in the game frame with a trusted gesture well away from the answer buttons.
@@ -247,7 +283,8 @@ async function check(name, result) {
         assert.equal(resumed.stats.frames, visible.stats.frames + 1, "expected the first resumed frame");
         assert(resumed.stats.clamped - hidden.stats.clamped <= limit, "hidden time caused a catch-up");
         assert.equal(resumed.stats.postFXFailures, hidden.stats.postFXFailures);
-        assert.deepEqual(served, digests);
+        if (visits) assert.equal(result.visits.length, 4);
+        else assert.deepEqual(served, digests);
         if (recording) {
             const done = (await wait("captured", start)).capture;
             assert(hidden.capture.active && hidden.capture.paused && !visible.capture.paused);
@@ -295,7 +332,7 @@ for (const name of (opts.browsers ?? "chromium,firefox").split(",")) {
     catch (error) {
         result.passed = false;
         result.failure = String(error);
-        if (!recording && visibilityFailureOutcome(name, error, process.env.AEGO_CI_WEB_WARN === "1", result.measuredFromEvent !== undefined) === "warning") {
+        if (!recording && !releases && visibilityFailureOutcome(name, error, process.env.AEGO_CI_WEB_WARN === "1", result.measuredFromEvent !== undefined) === "warning") {
             result.warning = true;
             result.unverified = "Firefox did not complete visibility setup; hide/resume was not tested";
         } else process.exitCode = 1;

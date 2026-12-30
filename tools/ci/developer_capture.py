@@ -193,6 +193,19 @@ def build_cases(target):
                 yield entry(code, action, suite, f"{label} {path}/{action}")
 
 
+def launch_cases():
+    if local_target() != "linux-amd64":
+        return
+    for game, target, phase in product(*acceptance.dimensions("L06", "launch")):
+        if target != local_target() and target not in acceptance.WEB:
+            continue
+        web = target in acceptance.WEB
+        suite = "TestBrowserLaunchCache" if web else "TestDesktopLaunchCache"
+        markers = [f"launch {game}/{target}/{mode}/{phase} checked" for mode in ("development", "release")]
+        yield ("S16-L06", f"{game}/{target}/{phase}/launch", "browser" if web else "window",
+               "app/export", f"{suite}/{game}", " && ".join(markers))
+
+
 def upgrade_cases():
     target = local_target()
     if not target:
@@ -296,6 +309,7 @@ def fixtures(*, native_gl=False):
             yield ("S16-L02", variant, mode, package, test, f"game {variant} checked")
     yield from vm_fixtures()
     yield from export_cases()
+    yield from launch_cases()
     yield from upgrade_cases()
     for client, test in (
         ("editor", "TestAgentDefaultsRevisionAndHistory"),
@@ -683,7 +697,7 @@ def write(path, data):
 
 
 def test_batches(name, items):
-    if name in ("export-app-export", "export-app-projects-upgrade", "browser-app-export"):
+    if name in ("export-app-export", "export-app-projects-upgrade", "browser-app-export", "window-app-export"):
         groups = {}
         legacy = {}
         legacy_test = "TestBrowserLegacyCLI" if name == "browser-app-export" else "TestLegacyExportCLI"
@@ -850,6 +864,9 @@ def capture(output, rows, *, selected=None, retry_reason=""):
             for group, pattern, batch in test_batches(name, items):
                 print(group, flush=True)
                 log = unused_path(output, group, ".log")
+                batch_environment = environment
+                if mode == "browser" and group.startswith("browser-app-export-TestBrowserLaunchCache-"):
+                    batch_environment = f"{host} private X11 display, stock browsers, muted, uncompressed HTTP"
                 cmd = [*runner, str(exe), "-test.v", "-test.count=1", "-test.run=" + pattern]
                 command = (shlex.join(build) + " && (cd " + package + " && " + shlex.join(cmd) + ")").replace(str(exe), '"$BIN"')
                 if mode == "browser":
@@ -871,14 +888,14 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if ("S16-A04" <= row["case"] <= "S16-A10" or row["case"] in ("S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L01", "S16-L02", "S16-L03", "S16-L04")
+                    if ("S16-A04" <= row["case"] <= "S16-A10" or row["case"] in ("S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L01", "S16-L02", "S16-L03", "S16-L04", "S16-L06")
                             or row["variant"] == "native/visible"
                             or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K"))):
                         success = success and guide_observed(text, message)
                     status = "PASS" if success else "FAIL"
                     reason = "" if success else f"Check {test} in {log.name}, group exit {code}"
                     attempt = dict(buildId=digest, candidateId=row["sourceTree"], started=started,
-                                   durationMs=elapsed, command=command, environment=environment, status=status,
+                                   durationMs=elapsed, command=command, environment=batch_environment, status=status,
                                    observed=message if success else reason, reason=reason)
                     if row["attempts"]:
                         attempt["retryReason"] = retry_reason
