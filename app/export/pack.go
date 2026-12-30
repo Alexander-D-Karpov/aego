@@ -20,7 +20,11 @@ func (j *job) pack() error {
 	case "linux":
 		return j.packLinux()
 	case "darwin":
-		return j.packDarwin()
+		if err := j.packDarwin(); err != nil {
+			return err
+		}
+		// codesign rewrites the Mach-O signature before we seal the bundle.
+		return j.measureBinary()
 	case "js":
 		return j.packWeb()
 	}

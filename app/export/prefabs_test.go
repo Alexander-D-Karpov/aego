@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"go.akarpov.ru/aego/asset"
@@ -60,6 +61,7 @@ script Choose {
 	if err != nil {
 		t.Fatal(err)
 	}
+	closeSnapshot = sync.OnceFunc(closeSnapshot)
 	t.Cleanup(closeSnapshot)
 	snap.idx.Each(func(e *asset.Entry) {
 		if e.Kind == asset.ArtScene {
@@ -97,6 +99,7 @@ script Choose {
 	opt.TrimPrefabs = false
 	checkError("required fallback")
 
+	closeSnapshot()
 	if err := os.Rename(p.Root, p.Root+"-offline"); err != nil {
 		t.Fatal(err)
 	}

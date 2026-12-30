@@ -48,7 +48,23 @@ func resolved(path string) (string, error) {
 	}
 }
 
-// stage keeps the destination untouched while the compiler, importer and package verifier run.
+// File.Stat captures the Windows file ID now, before another directory can take this path.
+func directoryIdentity(path string) (os.FileInfo, error) {
+	dir, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer dir.Close()
+	info, err := dir.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !info.IsDir() {
+		return nil, errors.New("expected an export directory")
+	}
+	return info, nil
+}
+
 func (j *job) inspectDestination() (*destination, error) {
 	if err := j.ctx().Err(); err != nil {
 		return nil, err
@@ -77,11 +93,8 @@ func (j *job) inspectDestination() (*destination, error) {
 	d := &destination{path: out}
 	parent := filepath.Dir(out)
 	for {
-		st, err := os.Stat(parent)
+		st, err := directoryIdentity(parent)
 		if err == nil {
-			if !st.IsDir() {
-				return nil, errors.New("the output parent is not a directory")
-			}
 			if parent == filepath.Dir(out) {
 				d.parent = st
 			}
@@ -100,7 +113,10 @@ func (j *job) inspectDestination() (*destination, error) {
 	case !info.IsDir():
 		return nil, errors.New("export destination must be a directory, not a file or symlink")
 	default:
-		d.initial = info
+		d.initial, err = directoryIdentity(out)
+		if err != nil {
+			return nil, err
+		}
 		entries, err := os.ReadDir(out)
 		if err != nil {
 			return nil, err
@@ -133,7 +149,7 @@ func (j *job) stage() (*destination, error) {
 		if err := os.MkdirAll(parent, 0755); err != nil {
 			return nil, err
 		}
-		d.parent, err = os.Stat(parent)
+		d.parent, err = directoryIdentity(parent)
 		if err != nil {
 			return nil, err
 		}
@@ -142,7 +158,7 @@ func (j *job) stage() (*destination, error) {
 	if err != nil {
 		return nil, err
 	}
-	d.staged, err = os.Lstat(tmp)
+	d.staged, err = directoryIdentity(tmp)
 	if err != nil {
 		return nil, err
 	}

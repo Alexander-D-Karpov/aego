@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 	"testing"
+	"time"
 
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/play"
@@ -231,6 +232,13 @@ func verifyPortalReplay(t *testing.T, p *project.Project, fps int, fresh bool) {
 		mixer.Mix(out)
 		mixer.Mix(out[:128])
 		loop := music.LoopPosition()
+		// Offline mixing can outrun the decoder after a seek.
+		deadline := time.Now().Add(time.Second)
+		for loop.Clip == clip && loop.Seconds == 0 && time.Now().Before(deadline) {
+			time.Sleep(time.Millisecond)
+			mixer.Mix(out[:128])
+			loop = music.LoopPosition()
+		}
 		if mixer.Active() != 1 || !music.Playing(music.CurrentMusic()) || loop.Clip != clip || loop.Seconds <= 0 {
 			t.Fatal("expected one restored music loop", visit, loop, mixer.Active())
 		}

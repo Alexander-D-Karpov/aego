@@ -117,10 +117,20 @@ func TestRecordingModes(t *testing.T) {
 		t.Fatal("completed a call after detach")
 	}
 	b.rt.SetProfile(true)
-	b.frame()
-	b.frame()
-	if b.rt.Stats().Types[0].Calls != 64 || b.rt.Stats().Types[0].Time <= 0 {
-		t.Fatal(b.rt.Stats().Types)
+	// A short frame can fit between two clock ticks on Windows.
+	deadline := time.Now().Add(time.Second)
+	for {
+		b.frame()
+		stats := b.rt.Stats().Types[0]
+		if stats.Calls != 64 {
+			t.Fatal(stats)
+		}
+		if stats.Time > 0 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("no timed frame after enabling profiling", stats)
+		}
 	}
 	b.rt.SetProfile(false)
 	m.Profile = record

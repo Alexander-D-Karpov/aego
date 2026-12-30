@@ -43,6 +43,26 @@ func publication(t *testing.T) (*project.Project, func() (*job, *destination), s
 	return p, stage, out
 }
 
+func TestDarwinPackageMeasuresFinalExecutable(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	p := &project.Project{Name: "Test game", Module: "testgame"}
+	j := &job{p: p, out: t.TempDir(), t: Target{OS: "darwin", Arch: "arm64"}, rep: &Report{BinarySize: 1}}
+	j.l = layoutFor(j.t, j.out, p)
+	if err := os.MkdirAll(j.l.bin, 0755); err != nil {
+		t.Fatal(err)
+	}
+	final := []byte("executable with updated signature")
+	if err := os.WriteFile(j.l.binary(), final, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := j.pack(); err != nil {
+		t.Fatal(err)
+	}
+	if j.rep.BinarySize != int64(len(final)) || j.rep.Binary != j.rel(j.l.binary()) {
+		t.Fatalf("package recorded %s (%d bytes)", j.rep.Binary, j.rep.BinarySize)
+	}
+}
+
 func TestExportPublication(t *testing.T) {
 	p, stage, out := publication(t)
 	first, d := stage()
@@ -99,6 +119,27 @@ func TestExportRejectsWrongOwnerAndSourceSymlink(t *testing.T) {
 	test.out = filepath.Join(link, "export")
 	if _, err := test.stage(); err == nil {
 		t.Fatal("accepted output inside project sources")
+	}
+}
+
+func TestExportRejectsReplacedEmptyDestination(t *testing.T) {
+	_, stage, out := publication(t)
+	if err := os.Mkdir(out, 0700); err != nil {
+		t.Fatal(err)
+	}
+	j, d := stage()
+	defer d.discard(j)
+	if err := os.Rename(out, out+".moved"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(out, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.publish(j); err == nil {
+		t.Fatal("overwrote a replacement with the same contents")
+	}
+	if entries, err := os.ReadDir(out); err != nil || len(entries) != 0 {
+		t.Fatal("replacement directory changed", entries, err)
 	}
 }
 

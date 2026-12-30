@@ -49,7 +49,7 @@ func settingsVariants(t *testing.T, check func(*testing.T, string, bool, bool, b
 func settingsExample(t *testing.T, current bool) (*project.Project, []byte) {
 	t.Helper()
 	t.Setenv("AEGO_LANG", "en")
-	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	isolatedReadingProfile(t)
 	t.Setenv("XDG_DATA_HOME", t.TempDir())
 	root := t.TempDir()
 	data, err := os.ReadFile("../../examples/native-settings/project.aego")

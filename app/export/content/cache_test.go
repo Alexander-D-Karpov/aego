@@ -88,6 +88,53 @@ func TestCacheRespectsReadersAndSelections(t *testing.T) {
 	}
 }
 
+func TestRetiredPackagesRequireSameManifestAndNoReaders(t *testing.T) {
+	store := t.TempDir()
+	catalog := initial(t, store)
+	path := filepath.Join(store, catalog.Revision)
+	dir, err := os.OpenRoot(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer dir.Close()
+	files, err := ownedArchives(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest, err := exclusiveManifest(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	identity, err := manifest.Stat()
+	manifest.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, v, err := player.Mount(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = removeRetired(dir, identity, files)
+	v.Unmount(bundle.Scheme)
+	if err == nil {
+		t.Fatal("deleted archives while mounted")
+	}
+	if err := dir.Rename(bundle.ManifestFile, "original"); err != nil {
+		t.Fatal(err)
+	}
+	if err := dir.WriteFile(bundle.ManifestFile, []byte("replacement"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := removeRetired(dir, identity, files); err == nil {
+		t.Fatal("deleted a replacement")
+	}
+	for _, pkg := range catalog.data.Packages {
+		if _, err := dir.Stat(pkg.Archive); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 func TestCacheRefusesUnownedPaths(t *testing.T) {
 	ctx, store := t.Context(), t.TempDir()
 	active := initial(t, store)

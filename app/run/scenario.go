@@ -139,7 +139,8 @@ func fixtureScene(p *project.Project, name string) (string, error) {
 	if st, err := os.Stat(path); err != nil || !st.Mode().IsRegular() {
 		return "", errors.New("test scene must be a regular file")
 	}
-	return path, nil
+	// The asset index uses paths relative to the project's original spelling.
+	return filepath.Join(p.Root, rel), nil
 }
 
 // Keep the editor location tied to the exact JSON bytes used by the runner.

@@ -243,17 +243,28 @@ func (j *job) build() error {
 	if err != nil {
 		return errs.New(errs.BuildFailed, "go build of the runtime failed:\n"+strings.TrimSpace(string(out)))
 	}
-	st, err := os.Stat(bin)
-	if err != nil {
-		return errs.Wrap(err, errs.BuildFailed, "the runtime binary is missing after the build")
+	if err := j.measureBinary(); err != nil {
+		return err
 	}
-	j.rep.Binary = j.rel(bin)
-	j.rep.BinarySize = st.Size()
 	if j.t.Web() {
 		if err := webaudio.BuildContext(j.ctx(), j.opt.Engine, j.out, j.profile == bundle.Release); err != nil {
 			return errs.Wrap(err, errs.BuildFailed, "cannot build the web audio worker")
 		}
 	}
+	return nil
+}
+
+func (j *job) measureBinary() error {
+	bin := j.l.binary()
+	st, err := os.Lstat(bin)
+	if err != nil {
+		return errs.Wrap(err, errs.BuildFailed, "cannot inspect the runtime binary")
+	}
+	if !st.Mode().IsRegular() || st.Size() == 0 {
+		return errs.New(errs.BuildFailed, "expected a non-empty runtime executable")
+	}
+	j.rep.Binary = j.rel(bin)
+	j.rep.BinarySize = st.Size()
 	return nil
 }
 

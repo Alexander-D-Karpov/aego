@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -64,7 +65,24 @@ const phasePlan = `{
 }`
 
 func TestScenarioPhaseCLI(t *testing.T) {
-	p := phaseProject(t)
+	checkScenarioPhaseCLI(t, phaseProject(t))
+	if runtime.GOOS != "windows" && runtime.GOOS != "js" {
+		t.Run("project-alias", func(t *testing.T) {
+			alias := filepath.Join(t.TempDir(), "project")
+			if err := os.Symlink(phaseProject(t).Root, alias); err != nil {
+				t.Fatal(err)
+			}
+			p, err := project.Load(alias)
+			if err != nil {
+				t.Fatal(err)
+			}
+			checkScenarioPhaseCLI(t, p)
+		})
+	}
+}
+
+func checkScenarioPhaseCLI(t *testing.T, p *project.Project) {
+	t.Helper()
 	runPlan := func(src string, want int) run.ScenarioResult {
 		t.Helper()
 		if err := os.WriteFile(filepath.Join(p.Root, phaseFile), []byte(src), 0600); err != nil {

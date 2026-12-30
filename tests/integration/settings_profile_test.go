@@ -4,6 +4,7 @@ package integration
 
 import (
 	"bytes"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -17,16 +18,15 @@ import (
 
 func profileFixture(t *testing.T, current, extension, live bool, key string, value int64) func(string) *edit.Session {
 	doc, _ := settingsExample(t, current)
-	home := t.TempDir()
-	for _, k := range []string{"HOME", "XDG_CONFIG_HOME", "AppData"} {
-		t.Setenv(k, home)
+	home, err := os.UserConfigDir()
+	if err != nil {
+		t.Fatal(err)
 	}
 	doc.Override("desktop", key, aetext.Int(value))
 	if !live {
 		if err := doc.Save(); err != nil {
 			t.Fatal(err)
 		}
-		var err error
 		if doc, err = project.Load(doc.Root); err != nil {
 			t.Fatal(err)
 		}

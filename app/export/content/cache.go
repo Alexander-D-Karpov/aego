@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime"
 	"slices"
 	"strings"
 
@@ -108,7 +109,7 @@ func inspectCacheEntry(dir *os.Root, s Selection, name string) (CacheEntry, erro
 		case entry.Pinned:
 			entry.Keep = "pinned"
 		default:
-			if _, err := ownedFiles(dir); err != nil {
+			if _, err := ownedArchives(dir); err != nil {
 				entry.Keep = "unknown"
 				break
 			}
@@ -135,7 +136,7 @@ func exclusiveManifest(dir *os.Root) (*os.File, error) {
 	return f, nil
 }
 
-func ownedFiles(dir *os.Root) ([]string, error) {
+func ownedArchives(dir *os.Root) ([]string, error) {
 	raw, err := read(dir, bundle.ManifestFile, bundle.MaxManifestBytes)
 	if err != nil {
 		return nil, err
@@ -165,7 +166,7 @@ func ownedFiles(dir *os.Root) ([]string, error) {
 			return nil, errors.New("unexpected hard link in content directory")
 		}
 	}
-	return names, nil
+	return names[1:], nil
 }
 
 // Pin retains a complete revision even after it leaves the rollback history.
@@ -257,7 +258,7 @@ func RemoveCached(ctx context.Context, store, name string) error {
 			return err
 		}
 	}
-	files, err := ownedFiles(dir)
+	archives, err := ownedArchives(dir)
 	if err != nil {
 		dir.Close()
 		return err
@@ -265,6 +266,11 @@ func RemoveCached(ctx context.Context, store, name string) error {
 	manifest, err := exclusiveManifest(dir)
 	dir.Close()
 	if err != nil {
+		return err
+	}
+	identity, err := manifest.Stat()
+	if err != nil {
+		manifest.Close()
 		return err
 	}
 	retired, err := retire(ctx, root, manifest, name)
@@ -276,22 +282,49 @@ func RemoveCached(ctx context.Context, store, name string) error {
 	if err != nil {
 		return err
 	}
-	for _, file := range slices.Backward(files) {
-		if err := dir.Remove(file); err != nil && !os.IsNotExist(err) {
-			dir.Close()
-			return err
-		}
-	}
+	err = removeRetired(dir, identity, archives)
 	dir.Close()
+	if err != nil {
+		return err
+	}
 	if err := root.Remove(name); err != nil {
 		return err
 	}
 	return syncDir(root)
 }
 
-// Retire the directory before deleting any archive. A crash leaves a resumable operation.
+// Check for a new reader or a replacement before deleting any archives.
+func removeRetired(dir *os.Root, identity os.FileInfo, archives []string) error {
+	f, err := exclusiveManifest(dir)
+	if err != nil {
+		return err
+	}
+	current, err := f.Stat()
+	if err != nil || !os.SameFile(identity, current) {
+		f.Close()
+		return errors.New("game packages changed during removal")
+	}
+	for _, file := range slices.Backward(archives) {
+		if err := dir.Remove(file); err != nil && !os.IsNotExist(err) {
+			f.Close()
+			return err
+		}
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	return dir.Remove(bundle.ManifestFile)
+}
+
+// Windows cannot rename a directory containing an open manifest.
 func retire(ctx context.Context, root *os.Root, manifest *os.File, name string) (string, error) {
-	defer manifest.Close()
+	if runtime.GOOS == "windows" {
+		if err := manifest.Close(); err != nil {
+			return "", err
+		}
+	} else {
+		defer manifest.Close()
+	}
 	if err := ctx.Err(); err != nil {
 		return "", err
 	}
