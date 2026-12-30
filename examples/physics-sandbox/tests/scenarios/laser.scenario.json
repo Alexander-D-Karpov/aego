@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "laser",
+  "project": "sandbox",
+  "scene": "scenes/main.aescene",
+  "seed": "73",
+  "modules": ["script", "physics"],
+  "fixedHz": 60,
+  "maxFrames": 90,
+  "steps": [
+    {"tick": 2, "phase": "after", "assert": {"script": "Laser.Laser.hits", "equals": "1"}},
+    {"tick": 2, "phase": "after", "assert": {"model": "Beam.SpriteRenderer.size.x ~= 4.5"}},
+    {"tick": 60, "phase": "after", "assert": {"script": "Laser.Laser.hits", "equals": "59"}},
+    {"tick": 60, "phase": "after", "assert": {"model": "Beam.SpriteRenderer.size.x > 4.4"}},
+    {"tick": 60, "phase": "after", "assert": {"model": "Beam.SpriteRenderer.size.x < 4.6"}}
+  ]
+}
