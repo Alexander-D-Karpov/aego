@@ -57,6 +57,24 @@ func TestGameUIStationProjects(t *testing.T) {
 		if err := host.ScreenError(node); err != nil {
 			t.Fatal(err)
 		}
+		if sc.ID(node).String() != "14000000000000000000000000001002" {
+			t.Fatal("the exported station lost its node identity")
+		}
+		pc.SetCapture(true, mathx.Vec2{}, mathx.Vec2{X: 1280, Y: 720})
+		in := session.Engine.Input()
+		in.BeginFrame()
+		in.ApplyKeyDown(input.KeyEnter, 0, 0, false)
+		pc.Tick(1.0 / 60)
+		in.BeginFrame()
+		in.ApplyKeyUp(input.KeyEnter, 0, 0)
+		pc.Tick(1.0 / 60)
+		if x := sc.Local(node).Position.X; x != -2 {
+			t.Fatal("the selected button failed to move the console", x)
+		}
+		pc.Stop()
+		if err := ed.Docs.Save(level.ID); err != nil {
+			t.Fatal(err)
+		}
 	}
 	if downloads := os.Getenv("AEGO_STATION_DOWNLOADS"); downloads != "" {
 		for _, lang := range []string{"en", "ru"} {
@@ -76,6 +94,8 @@ func TestGameUIStationProjects(t *testing.T) {
 						scale = 1.125
 					}
 					check(t, root, scale)
+					check(t, root, scale)
+					t.Logf("station %s/%s checked", lang, variant)
 				})
 			}
 		}

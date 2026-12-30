@@ -147,3 +147,70 @@ func TestTagsGuideOriginalRunsRealQueries(t *testing.T) {
 		t.Fatalf("original Tags guide runtime errors: %v", messages)
 	}
 }
+
+func TestSwitchedExamplesKeepEditsUntilReset(t *testing.T) {
+	p, err := playground.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := newHeadless(t)
+	load := func(component, restored string) Reply {
+		t.Helper()
+		e, ok := p.Docs().Get(component)
+		if !ok {
+			t.Fatal(component)
+		}
+		code, err := p.TryCode(e.TryScript)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := json.Marshal(map[string]any{"scene": e.Try, "select": e.TrySelect, "code": code,
+			"prefabs": e.TryPrefabs, "artifacts": e.TryArtifacts, "snapshot": restored})
+		if err != nil {
+			t.Fatal(err)
+		}
+		res := a.Call("load", data)
+		if res.Error != "" {
+			t.Fatal(res.Error)
+		}
+		if err := a.Step(4); err != nil {
+			t.Fatal(err)
+		}
+		return res
+	}
+	unload := func() {
+		t.Helper()
+		if r := a.Call("unload", nil); r.Error != "" {
+			t.Fatal(r.Error)
+		}
+	}
+	target := func() bool {
+		sc := a.session.Controller().Scene()
+		return sc.HasTag(sc.Find(sc.Root(), "Target"), "Enemy")
+	}
+	first := load("engine.Tags", "")
+	if !target() {
+		t.Fatal("missing initial target")
+	}
+	edited := a.Call("set", []byte(`{"component":"engine.Tags","field":"Tags","value":["Ally"]}`))
+	if edited.Error != "" || edited.Text == first.Text {
+		t.Fatal("edit failed", edited.Error)
+	}
+	unload()
+	other := load("physics.BoxCollider2D", "")
+	if other.Text == edited.Text {
+		t.Fatal("second scene contains first document")
+	}
+	unload()
+	restored := load("engine.Tags", edited.Text)
+	if restored.Text != edited.Text || target() {
+		t.Fatal("edited document was lost after switching examples")
+	}
+	reset := a.Call("reset", nil)
+	if err := a.Step(4); err != nil {
+		t.Fatal(err)
+	}
+	if reset.Error != "" || reset.Text != first.Text || !target() {
+		t.Fatal("Reset must restore the authored tags", reset.Error)
+	}
+}

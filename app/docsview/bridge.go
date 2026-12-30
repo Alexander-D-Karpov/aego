@@ -21,6 +21,7 @@ type request struct {
 	Delta         *float32          `json:"delta"`
 	Operation     string            `json:"operation"`
 	Scene         string            `json:"scene"`
+	Snapshot      string            `json:"snapshot"`
 	Select        string            `json:"select"`
 	Code          string            `json:"code"`
 	Prefabs       map[string]string `json:"prefabs"`
@@ -76,7 +77,7 @@ func (a *App) Call(method string, payload []byte) Reply {
 			err = playmods.MountTry(a.loader, req.Prefabs, req.Artifacts)
 		}
 		if err == nil {
-			err = s.Load([]byte(req.Scene), req.Select)
+			err = s.LoadSnapshot([]byte(req.Scene), []byte(req.Snapshot), req.Select)
 			if err == nil && a.e.Metrics().LogicalW < stackBelow {
 				a.insp.ScrollTo(req.Select)
 			}

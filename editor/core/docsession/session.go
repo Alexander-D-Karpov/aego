@@ -170,11 +170,20 @@ func (s *Session) parse(data []byte) (*scene.Scene, error) {
 }
 
 func (s *Session) Load(data []byte, pick string) error {
+	return s.LoadSnapshot(data, nil, pick)
+}
+
+// LoadSnapshot restores edits when revisiting a demo and keeps the authored scene as the Reset target.
+func (s *Session) LoadSnapshot(origin, edited []byte, pick string) error {
+	data := origin
+	if len(edited) != 0 {
+		data = edited
+	}
 	sc, err := s.parse(data)
 	if err != nil {
 		return err
 	}
-	s.origin, s.pick, s.restarts = bytes.Clone(data), pick, 0
+	s.origin, s.pick, s.restarts = bytes.Clone(origin), pick, 0
 	s.install(sc)
 	s.want = true
 	return s.start()

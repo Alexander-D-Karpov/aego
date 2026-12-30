@@ -8,6 +8,8 @@
     const t = (en, rus) => (ru ? rus : en);
     const starters = new Map();
     const texts = new Map();
+    const originals = new WeakMap();
+    let checkedBuild;
     let api = null;
     let active = null;
     let canvas = null;
@@ -15,7 +17,25 @@
     let touch = null;
     let requestGen = 0;
 
-    function boot(report) {
+    async function boot(report) {
+        const build = document.querySelector?.('meta[name="aego-docs-build"]')?.content;
+        if (build && checkedBuild !== build) {
+            const root = document.querySelector('meta[name="aego-root"]')?.content || "";
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 30000);
+            let manifest;
+            try {
+                const response = await fetch(root + "docs-build.json", {cache: "no-cache", signal: controller.signal});
+                if (response.ok) manifest = await response.json();
+            } finally {
+                clearTimeout(timeout);
+            }
+            if (manifest?.buildID !== build) {
+                throw new Error(t("The documentation has changed. Reload this page to start the example.",
+                    "Документация обновилась. Перезагрузите страницу, чтобы запустить пример."));
+            }
+            checkedBuild = build;
+        }
         return globalThis.aegoRuntime("try", "aego-docs.wasm", "aegoDocsReady", "aegoDocs", report);
     }
 
@@ -350,6 +370,10 @@
     }
 
     function release(b) {
+        if (active === b && api && ["running", "paused", "ready"].includes(b.dataset.state)) {
+            const current = call("text");
+            if (current.text) texts.set(b, current.text);
+        }
         touch?.dispose();
         touch = null;
         stopExperiment(b, false);
@@ -378,11 +402,6 @@
         for (const button of b.querySelectorAll("[data-tile-tool]")) button.disabled = true;
         const currentProject = b.querySelector(".try-edited-project");
         if (currentProject) currentProject.disabled = true;
-        texts.set(b, b.dataset.scene);
-        for (const cell of b.querySelectorAll(".st-fields .v[data-k]")) {
-            if (cell.dataset.orig !== undefined) setValue(cell, cell.dataset.orig);
-            cell.classList.remove("changed");
-        }
         status(b, "");
     }
 
@@ -694,6 +713,7 @@
             syncTheme();
             const res = call("load", {
                 scene: b.dataset.scene,
+                snapshot: originals.has(b) && texts.get(b) !== originals.get(b) ? texts.get(b) : undefined,
                 select: b.dataset.select || "",
                 code: b.dataset.code || "",
                 prefabs: b.dataset.prefabs ? JSON.parse(b.dataset.prefabs) : {},
@@ -718,6 +738,7 @@
                 if (inspection.error) throw new Error(inspection.error);
             }
             b.dataset.state = call("state").state?.paused ? "paused" : "running";
+            if (!originals.has(b)) originals.set(b, res.text);
             show(b, res.text, res.values);
             b.querySelector(".try-reset").disabled = false;
             for (const button of b.querySelectorAll("[data-tile-tool]")) button.disabled = false;
