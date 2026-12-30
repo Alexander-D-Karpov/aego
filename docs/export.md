@@ -94,10 +94,12 @@ Asset validators (DATxxx and module validators) run as well. A blocked export ex
 ```
 game [--data dir] [--profile name] [--windowed|--fullscreen] [--scene id|path]
      [--log file] [--trace file] [--replay file] [--headless --frames n] [--seed n]
-     [--observe-checkpoint node-id] [--script-step]
+     [--observe-checkpoint node-id] [--script-step] [--check-window]
 ```
 
 The player flag `--profile` selects saved player settings. Choose the build mode at export time.
+
+Run the desktop game with `--windowed --frames 48 --check-window --log window.log` to check that its window hides and reappears. The player checks both states through SDL and exits with an error if either transition fails.
 
 For a replay check, pass the stable 32-hex-digit ID of a node with `gameplay.Checkpoint2D`.
 The optional observer subscribes to its `Reached(by)` signal. On exit stdout contains a

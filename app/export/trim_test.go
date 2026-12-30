@@ -178,15 +178,7 @@ func readRouteSave(t *testing.T, game, dir string, slots *save.Store, restore bo
 		if err := svc.ApplyFacts([]aetext.Field{{Name: "delivery", Value: aetext.Int(73)}}); err != nil {
 			t.Fatal(err)
 		}
-		if err := svc.Save(slot); err != nil {
-			t.Fatal(err)
-		}
-		for i := 0; i < 120 && !slots.Exists(slot); i++ {
-			step()
-		}
-		if _, err := slots.Load(slot); err != nil {
-			t.Fatal(err)
-		}
+		saveRoute(t, svc, step, slots, slot)
 		return
 	}
 	if _, ok := svc.Global("delivery"); ok {

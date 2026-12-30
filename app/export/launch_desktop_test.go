@@ -16,6 +16,7 @@ import (
 
 	"go.akarpov.ru/aego/app/export/content"
 	"go.akarpov.ru/aego/runtime/bundle"
+	"go.akarpov.ru/aego/tests/fixture"
 )
 
 func TestDesktopLaunchCache(t *testing.T) {
@@ -128,11 +129,13 @@ func launchEnvironment(home string) []string {
 	switch runtime.GOOS {
 	case "windows":
 		env = append(env, "USERPROFILE="+home, "APPDATA="+home, "LOCALAPPDATA="+home, "TEMP="+home, "TMP="+home,
-			"PATH="+os.Getenv("PATH"), "SDL_VIDEODRIVER=windows", "SDL_OPENGL_LIBRARY="+os.Getenv("AEGO_TEST_OPENGL"), "GALLIUM_DRIVER=llvmpipe", "LP_NUM_THREADS=2")
+			"PATH="+os.Getenv("PATH"), "SDL_VIDEODRIVER=windows", "GALLIUM_DRIVER=llvmpipe", "LP_NUM_THREADS=2")
 	case "darwin":
 		env = append(env, "CFFIXED_USER_HOME="+home, "TMPDIR="+home, "SDL_VIDEODRIVER=cocoa")
 	default:
-		env = append(env, "SDL_VIDEODRIVER=x11", "DISPLAY="+os.Getenv("DISPLAY"), "XAUTHORITY="+os.Getenv("XAUTHORITY"), "LIBGL_ALWAYS_SOFTWARE=1", "LP_NUM_THREADS=2")
+		// A private Xvfb display can expose GLX without a matching framebuffer visual.
+		env = append(env, "SDL_VIDEODRIVER=x11", "SDL_VIDEO_FORCE_EGL=1", "DISPLAY="+os.Getenv("DISPLAY"),
+			"XAUTHORITY="+os.Getenv("XAUTHORITY"), "LIBGL_ALWAYS_SOFTWARE=1", "LP_NUM_THREADS=2")
 	}
 	return env
 }
@@ -146,31 +149,23 @@ func runDesktopGame(t *testing.T, home, data string, r *Report, hide bool) {
 	frames := "8"
 	if hide {
 		frames = "48"
-		if runtime.GOOS != "linux" {
-			frames = "120"
-		}
 	}
 	cmd := exec.CommandContext(ctx, filepath.Join(r.Out, r.Binary), "--windowed", "--profile", "launch", "--data", data,
 		"--frames", frames, "--frame-limit", "30", "--trace", trace, "--log", logFile)
 	cmd.Dir, cmd.Env = home, launchEnvironment(home)
-	var output bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &output, &output
-	if err := cmd.Start(); err != nil {
-		t.Fatal(err)
-	}
+	defer fixture.DesktopGL(t, cmd.Path)()
 	if hide {
-		if err := hideGameWindow(ctx, cmd.Process.Pid); err != nil {
-			cancel()
-			_ = cmd.Wait()
-			t.Fatalf("hide game: %v %s", err, output.String())
-		}
+		cmd.Args = append(cmd.Args, "--check-window")
 	}
-	if err := cmd.Wait(); err != nil {
-		t.Fatal(err, output.String())
+	if output, err := cmd.CombinedOutput(); err != nil {
+		t.Fatal(err, string(output))
 	}
 	log := string(readEpisodeFile(t, dir, "run.log"))
 	driver := map[string]string{"linux": "x11", "windows": "windows", "darwin": "cocoa"}[runtime.GOOS]
 	expected := []string{"game started", "profile=" + r.Profile, "version=" + r.GameVersion, "video_driver=" + driver, "renderer="}
+	if hide {
+		expected = append(expected, "game window hidden", "game window restored")
+	}
 	if runtime.GOOS != "darwin" {
 		expected = append(expected, "renderer=\"llvmpipe")
 	}

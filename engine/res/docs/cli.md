@@ -216,6 +216,10 @@ aego export examples/last-signal --check --server --json
 
 The `preflight` section shows `canBuild=false` because neither profile produces an application. The budget covers unique prepared resource files before compression. It excludes the player, archive overhead and licenses. For a desktop or web build, the same limit applies to the entire output folder.
 
+### Check the exported game window
+
+Run the desktop game with `--windowed --frames 48 --check-window --log window.log`. The player hides its window, restores it, then exits. Look for `game window hidden` and `game window restored` in the log. The check requires at least 48 frames and a graphical session. A failed transition returns a nonzero exit code.
+
 ### Step through an exported script
 
 If the preset sets `maxBytes`, `--check` measures packaged data in a temporary directory. Export checks the limit again with the runtime and support files included. In the Release report, `checkedPackages` counts Go packages inspected for development dependencies. The Release player rejects `--debug` and `--script-step`.

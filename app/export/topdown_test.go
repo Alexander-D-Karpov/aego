@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"go.akarpov.ru/aego/app/projects"
 	"go.akarpov.ru/aego/app/run"
@@ -348,6 +349,32 @@ type routeState struct {
 	Audio    [32]byte
 }
 
+func saveRoute(t *testing.T, service *savegame.Service, step func(), slots *save.Store, slot string) {
+	t.Helper()
+	id, err := service.RequestWrite(slot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		step()
+		switch state := service.WriteStatus(id); state {
+		case "saved":
+			if _, err := slots.Load(slot); err != nil {
+				t.Fatal(err)
+			}
+			return
+		case "pending":
+			if time.Now().After(deadline) {
+				t.Fatalf("save %q (request %d) still pending", slot, id)
+			}
+			time.Sleep(time.Millisecond)
+		default:
+			t.Fatalf("save %q (request %d) ended with %s", slot, id, state)
+		}
+	}
+}
+
 func playRoute(t *testing.T, j *job, slots *save.Store, mode string, fps int, lang string) routeState {
 	t.Helper()
 	cfg := player.Config{Headless: true, NoProfile: true, Logger: log.Nop(), Seed: 42, FrameTime: 1.0 / float64(fps), Data: j.l.data}
@@ -421,15 +448,7 @@ func playRoute(t *testing.T, j *job, slots *save.Store, mode string, fps int, la
 		if err := service.ApplyFacts([]aetext.Field{{Name: "station", Value: aetext.Int(7)}}); err != nil {
 			t.Fatal(err)
 		}
-		if err := service.Save("station"); err != nil {
-			t.Fatal(err)
-		}
-		for i := 0; i < 120 && !slots.Exists("station"); i++ {
-			step()
-		}
-		if !slots.Exists("station") {
-			t.Fatal("save incomplete")
-		}
+		saveRoute(t, service, step, slots, "station")
 	} else if mode == "reduced" {
 		if err := service.Load("station"); err != nil {
 			t.Fatal(err)

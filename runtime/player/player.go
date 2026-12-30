@@ -1,6 +1,7 @@
 package player
 
 import (
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -70,6 +71,7 @@ type Config struct {
 	FrameTime         float64
 	Debug             bool
 	scriptStep        bool
+	checkWindow       bool
 	Seed              uint64
 	NoProfile         bool
 	Logger            *log.Logger
@@ -609,13 +611,50 @@ func (p *Player) Run() (err error) {
 	defer p.watchInterrupt()()
 	if p.cfg.Frames > 0 {
 		for i := 0; i < p.cfg.Frames; i++ {
+			if p.cfg.checkWindow {
+				if err := p.checkVisibility(i); err != nil {
+					return err
+				}
+			}
 			if !p.Step() {
+				if p.cfg.checkWindow && i < 47 && p.Engine.Err() == nil {
+					return errors.New("game closed before the window check finished")
+				}
 				break
 			}
 		}
 		return p.Engine.Err()
 	}
 	return p.Engine.Run(driver{p: p})
+}
+
+func (p *Player) checkVisibility(frame int) error {
+	w, ok := p.Engine.Window().(interface {
+		Visible() bool
+		SetVisible(bool) error
+	})
+	if !ok {
+		return errors.New("window visibility is unavailable")
+	}
+	switch frame {
+	case 8:
+		if !w.Visible() {
+			return errors.New("the game window did not open")
+		}
+		return w.SetVisible(false)
+	case 16:
+		if w.Visible() {
+			return errors.New("the game window did not hide")
+		}
+		p.log.Info("game window hidden")
+		return w.SetVisible(true)
+	case 32:
+		if !w.Visible() {
+			return errors.New("the game window did not reappear")
+		}
+		p.log.Info("game window restored")
+	}
+	return nil
 }
 
 func (p *Player) writeTrace() {

@@ -346,6 +346,21 @@ func (w *Window) Metrics() platform.WindowMetrics {
 	return w.metrics
 }
 
+func (w *Window) Visible() bool {
+	return C.SDL_GetWindowFlags(w.win)&C.SDL_WINDOW_HIDDEN == 0
+}
+
+func (w *Window) SetVisible(show bool) error {
+	if show {
+		if C.SDL_ShowWindow(w.win) {
+			return nil
+		}
+	} else if C.SDL_HideWindow(w.win) {
+		return nil
+	}
+	return errs.New(errs.PlatformWindow, "cannot change window visibility", log.F("sdl", lastError()))
+}
+
 func (w *Window) SetTitle(s string) {
 	C.aego_set_title(w.win, (*C.char)(unsafe.Pointer(unsafe.StringData(s))), C.size_t(len(s)))
 }

@@ -35,7 +35,13 @@ func (k *kit) packWindows(src, version string) windowsPackage {
 	}
 	base := filepath.Join(k.web, "Aego-"+version)
 	packageFile := windowsPackage{cli, base + ".zip", base + ".exe", ""}
-	buildCommand(t, src, "tar.exe", "-a", "-cf", packageFile.portable, "-C", dir, "aego.exe", "aego-editor.exe", "README.txt", "VERSION")
+	archive := exec.CommandContext(t.Context(), "pwsh", "-NoProfile", "-NonInteractive", "-Command",
+		`Compress-Archive -LiteralPath aego.exe,aego-editor.exe,README.txt,VERSION -DestinationPath $env:AEGO_CI_ZIP -ErrorAction Stop`)
+	archive.Dir = dir
+	archive.Env = append(os.Environ(), "AEGO_CI_ZIP="+packageFile.portable)
+	if out, err := archive.CombinedOutput(); err != nil {
+		t.Fatalf("portable ZIP: %v\n%s", err, out)
+	}
 	compile := func(path string, flags ...string) {
 		args := []string{"-V2", "-DVERSION=" + version, "-DSRC=" + dir, "-DOUT=" + path}
 		args = append(args, flags...)

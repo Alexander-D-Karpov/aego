@@ -260,7 +260,7 @@ func watchPlayer(t *testing.T, dir string, slots *save.Store, reply string, rest
 			t.Fatal("opened the sealed gate")
 		}
 		if !restore {
-			saveWatch(t, current(), step, slots)
+			saveRoute(t, current(), step, slots, "watch")
 		}
 		return
 	}
@@ -308,19 +308,6 @@ func watchPlayer(t *testing.T, dir string, slots *save.Store, reply string, rest
 		}
 	}
 	if !restore {
-		saveWatch(t, current(), step, slots)
-	}
-}
-
-func saveWatch(t *testing.T, service *savegame.Service, step func(), slots *save.Store) {
-	t.Helper()
-	if err := service.Save("watch"); err != nil {
-		t.Fatal(err)
-	}
-	for i := 0; i < 120 && !slots.Exists("watch"); i++ {
-		step()
-	}
-	if !slots.Exists("watch") {
-		t.Fatal("no chapter save")
+		saveRoute(t, current(), step, slots, "watch")
 	}
 }

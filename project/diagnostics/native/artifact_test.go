@@ -47,7 +47,15 @@ func TestMacReport(t *testing.T) {
 	if err != nil || got.Format != "ips" || got.Architecture != "x86_64" || got.Process != 1234 {
 		t.Fatal(got, err)
 	}
+	redacted := bytes.Replace(report, []byte(`"procPath":"/game"`), []byte(`"procPath":"/private/*/game"`), 1)
+	scoped := bytes.Replace(redacted, []byte(`"309"`), []byte(`"309","slice_uuid":"30313233-3435-3637-3839-616263646566"`), 1)
+	if match, err := Verify(1234, fixture(t, "redacted.ips", scoped), exe, debug); err != nil || match != got {
+		t.Fatal(match, err)
+	}
 	for _, bad := range [][]byte{
+		redacted, bytes.Replace(scoped, []byte("3031"), []byte("ffff"), 1),
+		bytes.Replace(scoped, []byte(`"path":"/lib"`), []byte(`"uuid":"30313233-3435-3637-3839-616263646566"`), 1),
+		bytes.Replace(scoped, []byte("/private/*/game"), []byte("/other/game"), 1),
 		bytes.Replace(report, []byte("309"), []byte("310"), 1),
 		bytes.Replace(report, []byte("3031"), []byte("aaaa"), 1),
 		bytes.Replace(report, []byte("/lib"), []byte("/game"), 1),

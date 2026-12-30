@@ -46,6 +46,7 @@ func Main(mods ...sdk.Module) {
 	headless := fs.Bool("headless", false, "run without a window")
 	frameLimit := fs.Int("frame-limit", 0, "temporary native FPS limit (1–1000), disables VSync for this session")
 	frames := fs.Int("frames", 0, "run a fixed number of frames and exit")
+	checkWindow := fs.Bool("check-window", false, "hide and restore the game window during a bounded windowed run")
 	debugFlag := fs.Bool("debug", false, "verbose logging and gpu debug output")
 	seed := fs.Uint64("seed", 0, "world random seed")
 	checkpoint := fs.String("observe-checkpoint", "", "observe Checkpoint2D.Reached on the given node ID and print its result as JSON on exit")
@@ -56,6 +57,9 @@ func Main(mods ...sdk.Module) {
 	quitAfter := fs.Bool("quit-after-record", false, "exit after saving the requested recording and print capture statistics")
 	step := stepFlag(fs)
 	fs.Parse(os.Args[1:])
+	if *checkWindow && (!*windowed || *headless || *frames < 48) {
+		fail("--check-window requires --windowed and at least 48 frames")
+	}
 	if step != nil && *step && !*headless {
 		fail("--script-step requires --headless")
 	}
@@ -74,6 +78,7 @@ func Main(mods ...sdk.Module) {
 	cfg := Config{
 		Data: *data, Profile: *profile, Scene: *scenePath, LogFile: *logFile, Trace: *tracePath, Replay: *replayPath,
 		scriptStep: step != nil && *step, Headless: *headless, Frames: *frames, Debug: *debugFlag, Seed: *seed, ObserveCheckpoint: *checkpoint,
+		checkWindow: *checkWindow,
 	}
 	switch {
 	case *windowed:

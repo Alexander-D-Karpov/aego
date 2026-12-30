@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"io"
 	"strings"
 )
@@ -30,7 +31,7 @@ func verifyIPS(pid int, src io.Reader, exe, debug *artifact) (Match, error) {
 		return Match{}, errInvalidReport
 	}
 	if body.PID != pid {
-		return Match{}, errIdentityMismatch
+		return Match{}, fmt.Errorf("report PID: %w", errIdentityMismatch)
 	}
 	var main appleImage
 	for _, im := range body.UsedImages {
@@ -41,8 +42,19 @@ func verifyIPS(pid int, src io.Reader, exe, debug *artifact) (Match, error) {
 			main = im
 		}
 	}
-	if main.Path == "" || meta.Slice != "" && !strings.EqualFold(meta.Slice, main.UUID) {
-		return Match{}, errIdentityMismatch
+	// DiagnosticReports can redact the process and image paths differently.
+	if main.Path == "" && meta.Slice != "" && strings.Contains(body.ProcPath, "*") {
+		for _, im := range body.UsedImages {
+			if strings.EqualFold(im.UUID, meta.Slice) {
+				if main.UUID != "" {
+					return Match{}, errInvalidReport
+				}
+				main = im
+			}
+		}
+	}
+	if main.UUID == "" || meta.Slice != "" && !strings.EqualFold(meta.Slice, main.UUID) {
+		return Match{}, fmt.Errorf("main image or slice: %w", errIdentityMismatch)
 	}
 	arch := map[string]uint32{"arm64": 0x0100000c, "x86_64": 0x01000007}[main.Arch]
 	if arch == 0 {
@@ -56,8 +68,11 @@ func verifyIPS(pid int, src io.Reader, exe, debug *artifact) (Match, error) {
 	if err != nil {
 		return Match{}, err
 	}
-	if id != build || !strings.EqualFold(strings.ReplaceAll(main.UUID, "-", ""), build) {
-		return Match{}, errIdentityMismatch
+	if id != build {
+		return Match{}, fmt.Errorf("dSYM UUID: %w", errIdentityMismatch)
+	}
+	if !strings.EqualFold(strings.ReplaceAll(main.UUID, "-", ""), build) {
+		return Match{}, fmt.Errorf("image UUID: %w", errIdentityMismatch)
 	}
 	return Match{Format: "ips", Build: build, Architecture: main.Arch, Process: pid}, nil
 }

@@ -18,18 +18,18 @@ func TestLocalCoreIdentity(t *testing.T) {
 	const src = `
 #include <windows.h>
 #include <dbghelp.h>
-static int capture(EXCEPTION_POINTERS *ep) {
+static LONG CALLBACK capture(EXCEPTION_POINTERS *ep) {
+    if (ep->ExceptionRecord->ExceptionCode != 0xe0000101) return EXCEPTION_CONTINUE_SEARCH;
     HANDLE file=CreateFileW(L"child.dmp",GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
     if(file==INVALID_HANDLE_VALUE) ExitProcess(2);
     MINIDUMP_EXCEPTION_INFORMATION e={GetCurrentThreadId(),ep,FALSE};
     BOOL ok=MiniDumpWriteDump(GetCurrentProcess(),GetCurrentProcessId(),file,MiniDumpNormal,&e,NULL,NULL);
     CloseHandle(file);
-    if(!ok) ExitProcess(3);
-    return EXCEPTION_EXECUTE_HANDLER;
+    ExitProcess(ok ? 0 : 3);
 }
 void entry(void) {
-    __try { RaiseException(0xe0000101,0,0,NULL); }
-    __except(capture(GetExceptionInformation())) { ExitProcess(0); }
+    if(!AddVectoredExceptionHandler(1, capture)) ExitProcess(4);
+    RaiseException(0xe0000101,0,0,NULL);
     ExitProcess(1);
 }
 `

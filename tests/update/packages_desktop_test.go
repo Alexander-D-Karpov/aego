@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"go.akarpov.ru/aego/tests/fixture"
 	upd "go.akarpov.ru/aego/update"
 )
 
@@ -117,6 +118,7 @@ func (k *kit) profile(cli string, existing bool) *desktopProfile {
 	d := &desktopProfile{kit: k, project: filepath.Join(k.home, "Мой проект")}
 	k.mustRun(cli, d.env(), "Created", "new", d.project)
 	if existing {
+		defer fixture.DesktopGL(k.t, cli)()
 		k.mustRun(cli, d.env(), "scripts compiled", "edit", d.project, "--hidden", "--frames", "8", "--debug")
 	}
 	data, err := os.ReadFile(filepath.Join(d.project, "project.aego"))
@@ -130,13 +132,14 @@ func (k *kit) profile(cli string, existing bool) *desktopProfile {
 func (d *desktopProfile) env() []string {
 	if runtime.GOOS == "windows" {
 		return []string{"APPDATA=" + d.kit.config, "LOCALAPPDATA=" + d.kit.cache, "USERPROFILE=" + d.kit.home,
-			"SDL_OPENGL_LIBRARY=" + os.Getenv("AEGO_TEST_OPENGL"), "GALLIUM_DRIVER=llvmpipe", "LP_NUM_THREADS=2"}
+			"GALLIUM_DRIVER=llvmpipe", "LP_NUM_THREADS=2"}
 	}
 	return []string{"CFFIXED_USER_HOME=" + d.kit.home}
 }
 
 func (d *desktopProfile) launch(editor string) {
 	d.kit.t.Helper()
+	defer fixture.DesktopGL(d.kit.t, editor)()
 	d.kit.mustRun(editor, d.env(), "scripts compiled", "--hidden", "--frames", "8", "--debug", d.project)
 	current, err := os.ReadFile(filepath.Join(d.project, "project.aego"))
 	if err != nil || !bytes.Equal(d.document, current) {

@@ -51,7 +51,7 @@ func macCheck(t *testing.T, app string) string {
 		t.Fatal("missing executable", err)
 	}
 	arch := map[string]string{"amd64": "x86_64", "arm64": "arm64"}[runtime.GOARCH]
-	buildCommand(t, app, "lipo", "-verify_arch", arch, bin)
+	buildCommand(t, app, "lipo", bin, "-verify_arch", arch)
 	buildCommand(t, app, "codesign", "--verify", "--deep", "--strict", app)
 	if info := buildCommand(t, app, "codesign", "-dv", "--verbose=4", app); !strings.Contains(info, "Signature=adhoc") {
 		t.Fatal("expected ad hoc signature")
