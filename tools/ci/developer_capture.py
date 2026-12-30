@@ -218,6 +218,18 @@ def upgrade_cases():
 
 
 def fixtures(*, native_gl=False):
+    for profile in ("debug", "release"):
+        for path in ("direct", "nested"):
+            prefix = f"{profile}/{path}"
+            for action in ("source", "restore", "corrupt"):
+                variant = f"{prefix}/{action}"
+                yield ("S16-A06", variant, "headless", "script/runtime",
+                       f"TestPortableRuntime/{prefix}", f"snapshot {variant} checked")
+            for layout, order in (("shared", "release-first"), ("separate", "release-second")):
+                for action in (layout, order):
+                    variant = f"{prefix}/{action}"
+                    yield ("S16-A07", variant, "headless", "vfs/pakfs",
+                           f"TestPackageGeneration/{prefix}/{layout}", f"archives {variant} checked")
     yield from vm_fixtures()
     yield from export_cases()
     yield from upgrade_cases()
@@ -787,7 +799,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if (row["case"] in ("S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L03", "S16-L04")
+                    if (row["case"] in ("S16-A06", "S16-A07", "S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L03", "S16-L04")
                             or row["variant"] == "native/visible"
                             or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K"))):
                         success = success and guide_observed(text, message)

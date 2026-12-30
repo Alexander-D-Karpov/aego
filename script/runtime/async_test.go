@@ -70,13 +70,18 @@ func newRig(tb testing.TB, src string, nodes int) *rig {
 func newRigProgram(tb testing.TB, src string, nodes int, debug bool, setup ...func(*bind.Registry)) (*rig, *bytecode.Module) {
 	tb.Helper()
 	types, reg, mod := compileWithSymbols(tb, src, debug, setup...)
+	return linkRig(tb, nodes, types, reg, mod), mod
+}
+
+func linkRig(tb testing.TB, nodes int, types *scene.Types, reg *bind.Registry, mod *bytecode.Module) *rig {
+	tb.Helper()
 	rt := New(Options{Bindings: reg, Schema: types.Schema(), VM: vm.Options{Budget: 100_000}})
 	if err := rt.Link([]*bytecode.Module{mod}); err != nil {
 		tb.Fatal(err)
 	}
 	w := engine.NewWorld("test")
 	w.Input = &input.State{}
-	return &rig{rt: rt, s: scene.New(types, nil, scene.Options{InitialNodes: nodes + 1}), ctx: engine.Context{World: w, Dt: 1.0 / 60}}, mod
+	return &rig{rt: rt, s: scene.New(types, nil, scene.Options{InitialNodes: nodes + 1}), ctx: engine.Context{World: w, Dt: 1.0 / 60}}
 }
 
 func (g *rig) run(tb testing.TB) {
