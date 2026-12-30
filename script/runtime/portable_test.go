@@ -104,10 +104,22 @@ func checkPortableRuntime(t *testing.T, mode, path string) {
 		source = strings.Replace(source, "c := start Timer()\n   yield c", "yield frames(12)\n   yield wait(0.05)", 1)
 	}
 	types, reg, compiled := compileWithSymbols(t, source, mode == "debug")
-	code := bytecode.Encode(compiled)
-	mod, err := bytecode.Decode(code)
+	code, decode := bytecode.Encode(compiled), bytecode.Decode
+	if mode == "debug" {
+		image, err := bytecode.EncodeDebug(compiled)
+		if err != nil {
+			t.Fatal(err)
+		}
+		code, decode = image, bytecode.DecodeDebug
+	}
+	mod, err := decode(code)
 	if err != nil {
 		t.Fatal(err)
+	}
+	for _, f := range mod.Functions {
+		if (f.Symbols != nil) != (mode == "debug") {
+			t.Fatalf("%s %s: unexpected debug information", mode, f.Name)
+		}
 	}
 	key := sha256.Sum256(code)
 	dir := os.Getenv(child)

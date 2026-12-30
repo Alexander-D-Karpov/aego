@@ -5,6 +5,7 @@ package debugger
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"os"
 	"testing"
 
@@ -72,4 +73,55 @@ func TestBoundaryProfiles(t *testing.T) {
 			})
 		})
 	}
+}
+
+func TestReleaseBoundaryHost(t *testing.T) {
+	program := compileBoundary(t, header+nestedHostSource+"\nfunc Main(){testhost.Run()}\n", false)
+	player, err := bytecode.Decode(bytecode.Encode(program))
+	if err != nil {
+		t.Fatal(err)
+	}
+	atBoundary(t, func(t *testing.T, callback, abort bool) {
+		b := loadBoundary(t, callback, abort, player, 100)
+		b.rejectChild = abort
+		b.Toggle(Position{b.entry.File, 9, 0})
+		if b.HasSymbols() || b.Loaded() || b.Points[0].Bound || b.Active() {
+			t.Fatal("release program exposes debugger hooks")
+		}
+		b.run()
+		if b.done != 1 || b.calls != b.depth || b.Stopped() != nil || b.m.Busy() || b.m.Probe != nil {
+			t.Fatal("release player suspended or leaked a host call")
+		}
+		if abort {
+			if b.fault == nil || b.fault.Code != vm.CodeHost || b.score != 1 {
+				t.Fatal(b.score, b.fault)
+			}
+		} else if b.fault != nil || b.score != 123 {
+			t.Fatal(b.score, b.fault)
+		}
+		if abort {
+			hostObservation(t, "release", callback, "suspend", "no symbols, unbound breakpoint")
+		} else {
+			hostObservation(t, "release", callback, "nested", "Child returned to Body")
+		}
+		hostResult(t, b, "release", callback, abort)
+	})
+}
+
+func hostResult(t *testing.T, b *boundary, profile string, callback, abort bool) {
+	t.Helper()
+	action := "resume"
+	if abort {
+		action = "abort"
+	}
+	hostObservation(t, profile, callback, action, fmt.Sprintf("score=%d returns=%d", b.score, b.done))
+}
+
+func hostObservation(t *testing.T, profile string, callback bool, action, detail string) {
+	t.Helper()
+	path := "direct"
+	if callback {
+		path = "nested"
+	}
+	t.Logf("callback %s/%s/%s %s", profile, path, action, detail)
 }

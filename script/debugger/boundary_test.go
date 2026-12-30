@@ -18,6 +18,7 @@ import (
 type boundary struct {
 	*Session
 	reject             bool
+	rejectChild        bool
 	m                  *vm.Machine
 	entry              *vm.Func
 	abort              bool
@@ -65,6 +66,15 @@ func compileBoundary(t *testing.T, src string, debug bool) *bytecode.Module {
 	return nil
 }
 
+const nestedHostSource = `func Body(){
+ testhost.Mark(1)
+ testhost.Nested()
+ testhost.Mark(3)
+}
+func Child(){
+ testhost.Mark(2)
+}`
+
 const header = "package game\nimport \"aego/testhost\"\n"
 
 func harness(t *testing.T, callback, abort bool, src string, budget uint64) *boundary {
@@ -96,7 +106,7 @@ func loadBoundary(t *testing.T, callback, abort bool, program *bytecode.Module, 
 			}, true
 		case "Mark":
 			return func(m *vm.Machine, w []vm.Value) error {
-				if b.reject {
+				if b.reject || (b.rejectChild && w[0].Int() == 2) {
 					return errors.New("cancelled by host")
 				}
 				b.score = 10*b.score + int(w[0].Int())

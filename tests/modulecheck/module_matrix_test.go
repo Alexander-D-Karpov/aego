@@ -63,6 +63,11 @@ func minimumCatalog(t *testing.T, all assembly.Catalog, ids ...string) assembly.
 
 func buildCatalog(t *testing.T, c assembly.Catalog, cfg engine.Config, extra ...module.Module) {
 	t.Helper()
+	runCatalog(t, c, cfg, nil, extra...)
+}
+
+func runCatalog(t *testing.T, c assembly.Catalog, cfg engine.Config, probe *scriptProbe, extra ...module.Module) {
+	t.Helper()
 	if !cfg.Headless {
 		runtime.LockOSThread()
 		defer runtime.UnlockOSThread()
@@ -71,11 +76,19 @@ func buildCatalog(t *testing.T, c assembly.Catalog, cfg engine.Config, extra ...
 	if err != nil {
 		t.Fatal(err)
 	}
-	host, err := app.Build(p, app.Config{Engine: cfg, Logger: log.Nop(), Catalog: c, NoProfile: true, FailOnScriptErrors: true, NoExternalImportTools: true}, extra...)
+	config := app.Config{Engine: cfg, Logger: log.Nop(), Catalog: c, NoProfile: true, FailOnScriptErrors: true, NoExternalImportTools: true}
+	if probe != nil {
+		config.ScriptSymbols = probe.debug
+		probe.write(t, p)
+	}
+	host, err := app.Build(p, config, extra...)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer host.Close()
+	if probe != nil {
+		probe.check(t, host)
+	}
 	if len(host.Modules.Modules) != len(c)+len(extra) {
 		t.Fatal("missing module")
 	}

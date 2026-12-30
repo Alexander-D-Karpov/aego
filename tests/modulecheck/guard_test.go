@@ -26,6 +26,11 @@ func repoRoot(t *testing.T) string {
 }
 
 func TestKernelDoesNotImportModules(t *testing.T) {
+	checkKernelImports(t)
+}
+
+func checkKernelImports(t *testing.T) {
+	t.Helper()
 	args := append([]string{"list", "-deps", "-tags", "aego_nonative"}, kernelAndEditor...)
 	cmd := exec.Command("go", args...)
 	cmd.Dir = repoRoot(t)

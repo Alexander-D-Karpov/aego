@@ -221,6 +221,21 @@ def fixtures(*, native_gl=False):
     for profile in ("debug", "release"):
         for path in ("direct", "nested"):
             prefix = f"{profile}/{path}"
+            for layout in ("minimal", "standard", "extension"):
+                variant = f"{prefix}/{layout}"
+                yield ("S16-A04", variant, "nonative", "tests/modulecheck",
+                       "TestAssemblyScript/" + variant, f"assembly {variant} checked")
+            debug = profile == "debug"
+            suite = "TestBoundaryHost" if debug else "TestReleaseBoundaryHost"
+            entry = "plain" if path == "direct" else "callback"
+            for action, end, observed in (
+                ("nested", "return", "Child entered through Nested" if debug else "Child returned to Body"),
+                ("suspend", "abort", "waiting in Child after Mark 1" if debug else "no symbols, unbound breakpoint"),
+                ("resume", "return", "score=123 returns=1"),
+                ("abort", "abort", "score=12 returns=0" if debug else "score=1 returns=1"),
+            ):
+                yield ("S16-A05", f"{prefix}/{action}", "headless", "script/debugger",
+                       f"{suite}/{entry}/{end}", f"callback {prefix}/{action} {observed}")
             for action in ("source", "restore", "corrupt"):
                 variant = f"{prefix}/{action}"
                 yield ("S16-A06", variant, "headless", "script/runtime",
@@ -728,7 +743,8 @@ def capture(output, rows, *, selected=None, retry_reason=""):
     for case, variant, mode, package, test, result in (fixtures() if selected is None else selected):
         row = rows[case, variant]
         if row["status"] != "PASS":
-            runtime_only = mode not in ("export", "browser") and variant.endswith("/release")
+            runtime_only = (mode not in ("export", "browser") and variant.endswith("/release")
+                            or case == "S16-A05" and variant.startswith("release/"))
             groups.setdefault((mode, package, runtime_only), []).append((row, test, result))
 
     go = subprocess.check_output(["go", "version"], text=True).strip()
@@ -799,7 +815,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if (row["case"] in ("S16-A06", "S16-A07", "S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L03", "S16-L04")
+                    if (row["case"] in ("S16-A04", "S16-A05", "S16-A06", "S16-A07", "S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L03", "S16-L04")
                             or row["variant"] == "native/visible"
                             or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K"))):
                         success = success and guide_observed(text, message)

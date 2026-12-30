@@ -183,14 +183,7 @@ func Sum(n int){
 
 func TestBoundaryHost(t *testing.T) {
 	atBoundary(t, func(t *testing.T, callback, abort bool) {
-		b := harness(t, callback, abort, `func Body(){
- testhost.Mark(1)
- testhost.Nested()
- testhost.Mark(3)
-}
-func Child(){
- testhost.Mark(2)
-}`, 100)
+		b := harness(t, callback, abort, nestedHostSource, 100)
 		b.Toggle(Position{b.entry.File, 4, 0})
 		body := b.check(t, 4, "breakpoint").Stack[0]
 		if body.Host != "Mark" || b.score != 0 {
@@ -206,12 +199,18 @@ func Child(){
 		if len(st.Stack) != 2+b.depth || st.Stack[1].Host != "Nested" || st.Stack[1].Call != body.Call || st.Stack[0].Function != "Child" {
 			t.Fatal(st.Stack)
 		}
+		if b.abort {
+			hostObservation(t, "debug", callback, "suspend", "waiting in Child after Mark 1")
+		} else {
+			hostObservation(t, "debug", callback, "nested", "Child entered through Nested")
+		}
 		b.next(t, Out)
 		st = b.check(t, 6, "step")
 		if len(st.Stack) != 1+b.depth || st.Stack[0].Call != body.Call || b.score != 12 {
 			t.Fatal(st.Stack, b.score)
 		}
 		b.finish(t, 123, "")
+		hostResult(t, b, "debug", callback, abort)
 	})
 }
 
