@@ -282,6 +282,17 @@ def fixtures(*, native_gl=False):
             variant = f"{subject}/{kind}"
             run = "TestBackupBeforeTypeAnnotations" if variant == "migration/legacy" else test
             yield ("S16-A10", variant, "nonative", package, run, f"format {variant} checked")
+    for fps, language in product((30, 60, 144), acceptance.LANG):
+        portal = "TestPlatformerPlayTapeRU" if language == "ru" else "TestPlatformerPlayTape"
+        for game, mode, package, test in (
+            ("platformer-stable", "nonative", "app/edit", f"{portal}/{fps}/fresh-process"),
+            ("ui-coop", "nonative", "tests/integration", f"TestGameUIScreenCommandReplay/{language}/record=false/{fps}"),
+            ("topdown", "nonative", "app/export", "TestTopdownPackages/current/builtin/disk"),
+            ("new", "export", "app/edit", f"TestLauncherDelivery/new/{language}"),
+            ("template", "export", "app/edit", f"TestLauncherDelivery/template/{language}"),
+        ):
+            variant = f"{fps}fps/{language}/{game}"
+            yield ("S16-L02", variant, mode, package, test, f"game {variant} checked")
     yield from vm_fixtures()
     yield from export_cases()
     yield from upgrade_cases()
@@ -854,7 +865,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if ("S16-A04" <= row["case"] <= "S16-A10" or row["case"] in ("S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L01", "S16-L03", "S16-L04")
+                    if ("S16-A04" <= row["case"] <= "S16-A10" or row["case"] in ("S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L01", "S16-L02", "S16-L03", "S16-L04")
                             or row["variant"] == "native/visible"
                             or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K"))):
                         success = success and guide_observed(text, message)

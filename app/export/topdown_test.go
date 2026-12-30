@@ -21,6 +21,7 @@ import (
 	"go.akarpov.ru/aego/core/rewind"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/modules/audio"
+	"go.akarpov.ru/aego/modules/gameui"
 	"go.akarpov.ru/aego/modules/input"
 	"go.akarpov.ru/aego/modules/savegame"
 	"go.akarpov.ru/aego/modules/savegame/save"
@@ -211,8 +212,21 @@ func checkTopdownPackages(t *testing.T, name string, current, extension, live bo
 		}
 	}
 	targets := []Target{{OS: "linux", Arch: "amd64"}, webTarget}
-	baselines := make([]routeState, len(targets))
-	stores := make([]*save.Store, len(targets))
+	type route struct {
+		fps      int
+		language string
+	}
+	routes := []route{{60, "en"}}
+	if current && !extension && !live {
+		routes = nil
+		for _, fps := range []int{30, 60, 144} {
+			for _, lang := range []string{"ru", "en"} {
+				routes = append(routes, route{fps, lang})
+			}
+		}
+	}
+	baselines := make([]routeState, len(targets)*len(routes))
+	stores := make([]*save.Store, len(baselines))
 	for _, mode := range []string{"full", "reduced", "optional"} {
 		if mode == "optional" {
 			drop(pickupPath)
@@ -239,16 +253,24 @@ func checkTopdownPackages(t *testing.T, name string, current, extension, live bo
 				}
 			}
 			verifyDelivery(t, &j, game.Index, files)
-			if mode == "full" {
-				stores[k] = save.NewMemoryStore()
-			}
-			state := playRoute(t, &j, stores[k], mode)
-			if mode == "full" {
-				baselines[k] = state
-			} else if mode == "reduced" && state != baselines[k] {
-				t.Fatalf("full and reduced differ %+v %+v", baselines[k], state)
+			for i, r := range routes {
+				slot := k*len(routes) + i
+				if mode == "full" {
+					stores[slot] = save.NewMemoryStore()
+				}
+				state := playRoute(t, &j, stores[slot], mode, r.fps, r.language)
+				if mode == "full" {
+					baselines[slot] = state
+				} else if mode == "reduced" && state != baselines[slot] {
+					t.Fatalf("full and reduced differ %v %+v %+v", r, baselines[slot], state)
+				}
 			}
 			t.Logf("%s %s read %d blocks, stored %d bytes", target.String(), mode, len(j.rep.Layout.Blocks), j.rep.Layout.Payload)
+		}
+	}
+	if current && !extension && !live {
+		for _, r := range routes {
+			t.Logf("game %dfps/%s/topdown checked", r.fps, r.language)
 		}
 	}
 	drop(safePath)
@@ -326,9 +348,9 @@ type routeState struct {
 	Audio    [32]byte
 }
 
-func playRoute(t *testing.T, j *job, slots *save.Store, mode string) routeState {
+func playRoute(t *testing.T, j *job, slots *save.Store, mode string, fps int, lang string) routeState {
 	t.Helper()
-	cfg := player.Config{Headless: true, NoProfile: true, Logger: log.Nop(), Seed: 42, FrameTime: 1.0 / 60, Data: j.l.data}
+	cfg := player.Config{Headless: true, NoProfile: true, Logger: log.Nop(), Seed: 42, FrameTime: 1.0 / float64(fps), Data: j.l.data}
 	if j.t.Web() {
 		cfg.Bundle = preparedWebBundle(t, j)
 		cfg.Data = ""
@@ -355,6 +377,14 @@ func playRoute(t *testing.T, j *job, slots *save.Store, mode string) routeState 
 		t.Fatal("simulation barrier")
 	}
 	step()
+	ui := gameui.Of(w)
+	if err := ui.SetLanguage(lang); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"en": "West cache", "ru": "Западный склад"}
+	if got := ui.Translate("district.west", nil); got.Text != want[lang] || got.Language != lang {
+		t.Fatal("district HUD", lang, got)
+	}
 	count := map[string]int{}
 	for _, h := range g.Scene.PreOrder() {
 		count[g.Scene.Name(h)]++
@@ -404,6 +434,25 @@ func playRoute(t *testing.T, j *job, slots *save.Store, mode string) routeState 
 		if err := service.Load("station"); err != nil {
 			t.Fatal(err)
 		}
+		doc, err := slots.Load("station")
+		if err != nil {
+			t.Fatal(err)
+		}
+		id := g.Scene.ID(hero).String()
+		var transform *save.Reader
+		for _, n := range doc.Nodes {
+			if n.Label == id {
+				transform = save.NewReader(n, nil).Block("transform", "")
+				break
+			}
+		}
+		if transform == nil {
+			t.Fatal("no saved hero transform", id)
+		}
+		saved := transform.Vec2("position", start)
+		if saved == start {
+			t.Fatal("hero never moved before save")
+		}
 		original := g.Scene
 		for i := 0; i < 240 && g.Scene == original; i++ {
 			step()
@@ -412,8 +461,8 @@ func playRoute(t *testing.T, j *job, slots *save.Store, mode string) routeState 
 			t.Fatal("load did not restore scene")
 		}
 		hero = g.Scene.Find(g.Scene.Root(), "Hero")
-		if hero.IsZero() || g.Scene.WorldPosition(hero).Sub(pos).Len() > .1 {
-			t.Fatal("lost hero position")
+		if hero.IsZero() || g.Scene.WorldPosition(hero) != saved {
+			t.Fatal("lost hero position", fps, lang, "saved", saved, "after load", g.Scene.WorldPosition(hero))
 		}
 		if v, ok := savegame.Of(g.Engine.MainWorld()).Global("station"); !ok || v.Int != 7 {
 			t.Fatal("lost saved state", v)

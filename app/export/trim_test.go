@@ -84,7 +84,7 @@ func checkStandaloneTrim(t *testing.T, name string) {
 							}
 							j.files = index.Files
 						}
-						result := playRoute(t, j, slots, route)
+						result := playRoute(t, j, slots, route, 60, "en")
 						if r.TrimPrefabs && result != baseline {
 							t.Fatal("hero position or audio state changed", baseline, result)
 						}

@@ -9,16 +9,35 @@ import (
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/editor/core/play"
 	"go.akarpov.ru/aego/editor/panels/scripteditor"
+	"go.akarpov.ru/aego/engine/i18n"
+	"go.akarpov.ru/aego/format/locales"
 	"go.akarpov.ru/aego/gpu"
 	"go.akarpov.ru/aego/modules/audio"
 	"go.akarpov.ru/aego/modules/camera"
+	"go.akarpov.ru/aego/modules/gameui"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/render/rt"
 )
 
 func TestPlatformerPlayTape(t *testing.T) {
-	runCodeReplay(t, platformerAuthoringProject, verifyPortalReplay)
+	checkLocalizedPortal(t, i18n.English)
+}
+
+func TestPlatformerPlayTapeRU(t *testing.T) {
+	checkLocalizedPortal(t, i18n.Russian)
+}
+
+func checkLocalizedPortal(t *testing.T, lang string) {
+	before := i18n.Default().Language()
+	t.Cleanup(func() { i18n.Default().SetLanguage(before) })
+	t.Setenv("AEGO_LANG", lang)
+	runCodeReplay(t, platformerAuthoringProject, func(t *testing.T, p *project.Project, fps int, fresh bool) {
+		verifyPortalReplay(t, p, fps, fresh)
+		if fresh {
+			t.Logf("game %dfps/%s/platformer-stable checked", fps, lang)
+		}
+	})
 }
 
 func verifyPortalReplay(t *testing.T, p *project.Project, fps int, fresh bool) {
@@ -71,7 +90,11 @@ func verifyPortalReplay(t *testing.T, p *project.Project, fps int, fresh bool) {
 			if target.IsZero() {
 				t.Fatal(portal)
 			}
-			sc.SetPosition(sc.Find(sc.Root(), "Player"), sc.WorldPosition(target))
+			pos := sc.WorldPosition(target)
+			if portal == "CavernPortal" && pos.X != 66.5 {
+				t.Fatal("foundry portal moved", pos)
+			}
+			sc.SetPosition(sc.Find(sc.Root(), "Player"), pos)
 			for range 10 {
 				pc.Tick(dt)
 				s.Step()
@@ -83,6 +106,24 @@ func verifyPortalReplay(t *testing.T, p *project.Project, fps int, fresh bool) {
 			t.Fatal("failed to cross", portal)
 		}
 		cross("CavernPortal")
+		sc := pc.Scene()
+		hero := sc.Find(sc.Root(), "Player")
+		if hero.IsZero() || !pc.Captured() {
+			t.Fatal("lost player or capture in cavern")
+		}
+		start := sc.WorldPosition(hero)
+		keys := s.Engine.Input()
+		keys.ApplyKeyDown(input.KeyD, 0, 0, false)
+		tick(fps / 3)
+		moved := sc.WorldPosition(hero)
+		keys.ApplyKeyDown(input.KeySpace, 0, 0, false)
+		tick(fps / 8)
+		if pos := sc.WorldPosition(hero); moved.X <= start.X || pos.Y >= moved.Y-.2 {
+			t.Fatal("cavern input", start, moved, pos)
+		}
+		keys.ApplyKeyUp(input.KeySpace, 0, 0)
+		keys.ApplyKeyUp(input.KeyD, 0, 0)
+		tick(fps)
 		cross("ReturnPortal")
 		s.Engine.Input().ApplyKeyDown(input.KeyD, 0, 0, false)
 		tick(fps / 3)
@@ -197,6 +238,23 @@ func verifyPortalReplay(t *testing.T, p *project.Project, fps int, fresh bool) {
 		return pos
 	}
 	endPos := checkPlayer(2)
+	caveFrame := history[1].Frame
+	poseAt := func(offset int) mathx.Vec2 {
+		t.Helper()
+		positions := pc.PlayPositions(strconv.Itoa(caveFrame + offset))
+		if len(positions) != 1 || positions[0].Visit != 2 {
+			t.Fatal("missing cavern pose", positions)
+		}
+		if err := pc.GoToPlay(positions[0]); err != nil {
+			t.Fatal(err)
+		}
+		return checkPlayer(1)
+	}
+	moving := fps/2 + fps/3
+	before, ground, air := poseAt(fps/2), poseAt(moving), poseAt(moving+fps/8)
+	if ground.X <= before.X || air.Y >= ground.Y-.2 {
+		t.Fatal("replayed jump", before, ground, air)
+	}
 	for _, i := range []int{0, 1, 2, 1} {
 		positions := pc.PlayPositions(strconv.Itoa(history[i].Frame + 5))
 		if len(positions) != 1 || positions[0].Visit != i+1 {
@@ -239,5 +297,14 @@ func verifyPortalReplay(t *testing.T, p *project.Project, fps int, fresh bool) {
 	}
 	if restored, err := pc.SaveTape(); err != nil || !bytes.Equal(restored, data) {
 		t.Fatal("changed replay", err)
+	}
+	ui := gameui.Of(pc.World())
+	lang := i18n.Default().Language()
+	if err := ui.SetLanguage(lang); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"ru": "Убит 1 враг", "en": "1 foe down"}
+	if got := ui.Translate("foundry.kills", locales.Args{"n": locales.Int(1)}); got.Text != want[lang] || got.Language != lang {
+		t.Fatal("foundry HUD", got, lang)
 	}
 }

@@ -1,12 +1,15 @@
 package integration
 
 import (
+	"strings"
 	"testing"
 	"time"
 
 	"go.akarpov.ru/aego/contracts/localplay"
 	"go.akarpov.ru/aego/contracts/persistence"
 	"go.akarpov.ru/aego/core/mathx"
+	"go.akarpov.ru/aego/engine"
+	es "go.akarpov.ru/aego/engine/settings"
 	"go.akarpov.ru/aego/modules/gameui"
 	actions "go.akarpov.ru/aego/modules/input"
 	"go.akarpov.ru/aego/modules/savegame"
@@ -196,5 +199,93 @@ func TestGameUIRelayLoad(t *testing.T) {
 			t.Fatal("pilot pose", got)
 		}
 		checkSlot(false)
+	}
+}
+
+func checkStationCrew(t *testing.T, fps int, lang string) {
+	t.Helper()
+	s := stationAt(t, fps)
+	host := gameui.Of(s.world)
+	if err := host.SetLanguage(lang); err != nil {
+		t.Fatal(err)
+	}
+	advance := func() {
+		for range fps / 5 {
+			s.step()
+		}
+	}
+	advance()
+	s.key(raw.KeyP)
+	advance()
+	st, ok := engine.ServiceOf[*es.Store](s.world, es.ServiceID)
+	if !ok || !s.world.Time.Paused() {
+		t.Fatal("no settings while paused")
+	}
+	st.SetPersist(func([]byte) error { return nil })
+	key := st.Key("audio.bus.music.volume")
+	s.tap(0x30)
+	s.tap(0x31)
+	advance()
+	if st.Float(key) != .5 {
+		t.Fatal("apply volume", st.Float(key))
+	}
+	profile := st.EncodeProfile()
+	tx := st.Begin()
+	tx.Reset(key)
+	if err := tx.Apply(); err != nil || st.Float(key) != 1 {
+		t.Fatal("reset volume", st.Float(key), err)
+	}
+	if err := st.LoadProfile(profile, "pilot"); err != nil || st.Float(key) != .5 {
+		t.Fatal("reload volume", st.Float(key), err)
+	}
+	s.tap(0x28)
+	advance()
+	s.tap(0x72)
+	advance()
+	s.key(raw.KeyEnter)
+	s.key(raw.KeySpace)
+	s.step(platform.Event{Kind: platform.EvPadAdded, Pad: raw.PadEvent{ID: 64, Name: "pad"}})
+	s.pad(raw.PadStart)
+	s.pad(raw.PadA)
+	advance()
+	a := actions.Of(s.world)
+	if a.Seat(0).Status != localplay.Ready || a.Seat(1).Status != localplay.Ready {
+		t.Fatal("lobby", a.Seat(0), a.Seat(1))
+	}
+	for _, layout := range []string{"vertical", "horizontal", "shared"} {
+		s.key(raw.KeyV)
+		advance()
+		if a.Layout() != layout {
+			t.Fatal(layout, a.Layout())
+		}
+	}
+	s.key(raw.KeyP)
+	s.pad(raw.PadStart)
+	advance()
+	if s.world.Time.Paused() {
+		t.Fatal("pilot window stopped game")
+	}
+	for seat := range 2 {
+		var hud, pack, focus bool
+		for _, el := range host.Elements(s.scene.Handle(a.Seat(seat).Actor)) {
+			if el.Focus[1-seat] {
+				t.Fatal("crossed focus", seat, el.Name)
+			}
+			focus = focus || el.Focus[seat]
+			switch el.Name {
+			case "Pilot":
+				hud = el.Visible && strings.HasPrefix(el.Text, []string{"P1", "P2"}[seat])
+			case "Pack":
+				pack = el.Open
+			}
+		}
+		if !hud || !pack || !focus {
+			t.Fatalf("seat %d HUD=%t pack=%t focus=%t", seat, hud, pack, focus)
+		}
+	}
+	s.step(platform.Event{Kind: platform.EvPadRemoved, Pad: raw.PadEvent{ID: 64}})
+	advance()
+	if a.Seat(1).Status != localplay.Reserved || a.Seat(0).Status != localplay.Ready || s.world.Time.Paused() {
+		t.Fatal("device change interrupted session")
 	}
 }

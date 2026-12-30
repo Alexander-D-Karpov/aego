@@ -343,6 +343,12 @@ func TestGameUIScreenPauseCargoAndLiveFields(t *testing.T) {
 }
 
 func TestGameUIScreenCommandReplay(t *testing.T) {
+	for _, lang := range []string{"ru", "en"} {
+		t.Run(lang, func(t *testing.T) { checkStationReplay(t, lang) })
+	}
+}
+
+func checkStationReplay(t *testing.T, lang string) {
 	meta := actions.RecordMeta{Project: "ui-coop", Seed: 42, FixedHz: 60}
 	type applied struct {
 		tick, sequence uint64
@@ -358,6 +364,9 @@ func TestGameUIScreenCommandReplay(t *testing.T) {
 		t.Run(fmt.Sprintf("record=%t/%d", live, fps), func(t *testing.T) {
 			s := stationAt(t, fps)
 			host := gameui.Of(s.world)
+			if err := host.SetLanguage(lang); err != nil {
+				t.Fatal(err)
+			}
 			reader := actions.Of(s.world)
 			tm := s.world.Time
 			for n := 0; tm.Tick() < 2 && n < 8; n++ {
@@ -365,6 +374,9 @@ func TestGameUIScreenCommandReplay(t *testing.T) {
 			}
 			if tm.Tick() != 2 {
 				t.Fatalf("initial tick %d", tm.Tick())
+			}
+			if host.Language() != lang || s.get(3).Text != map[string]string{"en": "Left", "ru": "Влево"}[lang] {
+				t.Fatal("wrong UI language", host.Language(), s.get(3).Text)
 			}
 			var got []applied
 			off := host.Listen(s.root, host.Elements(s.root)[0].Placement, gameui.Applied, gameui.Bubble, func(ev *gameui.UIEvent) {
@@ -374,6 +386,16 @@ func TestGameUIScreenCommandReplay(t *testing.T) {
 				t.Fatal("listen failed")
 			}
 			defer off()
+			if !live {
+				restore := stationSnapshot(t, s)
+				s.tap(4)
+				s.step()
+				restore()
+				got = nil
+				if tm.Tick() != 2 || s.field("presses").Int() != 0 {
+					t.Fatal("snapshot did not restore initial controls")
+				}
+			}
 			if live {
 				reader.Record(meta)
 				s.tap(4)
@@ -421,6 +443,10 @@ func TestGameUIScreenCommandReplay(t *testing.T) {
 				t.Fatalf("commands %v want %v, station state %x want %x", got, want, hash.Sum(), expected)
 			}
 			t.Logf("tick=%d fps=%d commands=%v state=%x", tm.Tick(), fps, got, hash.Sum())
+			if !live {
+				checkStationCrew(t, fps, lang)
+				t.Logf("game %dfps/%s/ui-coop checked", fps, lang)
+			}
 		})
 	}
 }
@@ -465,19 +491,9 @@ func TestGameUIScreenSettingsTransaction(t *testing.T) {
 	}
 }
 
-func TestGameUIScreenRewindPendingTransfer(t *testing.T) {
-	s := startStation(t)
-	s.key(raw.KeyP)
-	for range 10 {
-		s.step()
-	}
-	s.tap(0x26)
-	s.tap(0x27)
-	s.key(raw.KeyF10)
+func stationSnapshot(t *testing.T, s station) func() {
+	t.Helper()
 	tm := s.world.Time
-	if tm.PauseCount() != 2 {
-		t.Fatal("missing pause")
-	}
 	var timeKey clock.TimeState
 	tm.Capture(&timeKey)
 	type owner struct {
@@ -497,17 +513,36 @@ func TestGameUIScreenRewindPendingTransfer(t *testing.T) {
 		}
 		owners = append(owners, owner{k, k.Capture(nil)})
 	})
+	return func() {
+		tm.Restore(&timeKey)
+		for _, o := range owners {
+			o.k.Restore(o.value)
+		}
+		for _, o := range owners {
+			if a, ok := o.k.(rewind.AfterRestorer); ok {
+				a.AfterRestore()
+			}
+		}
+	}
+}
+
+func TestGameUIScreenRewindPendingTransfer(t *testing.T) {
+	s := startStation(t)
+	s.key(raw.KeyP)
+	for range 10 {
+		s.step()
+	}
+	s.tap(0x26)
+	s.tap(0x27)
+	s.key(raw.KeyF10)
+	tm := s.world.Time
+	if tm.PauseCount() != 2 {
+		t.Fatal("missing pause")
+	}
+	restore := stationSnapshot(t, s)
 	for run := range 3 {
 		if run > 0 {
-			tm.Restore(&timeKey)
-			for _, o := range owners {
-				o.k.Restore(o.value)
-			}
-			for _, o := range owners {
-				if a, ok := o.k.(rewind.AfterRestorer); ok {
-					a.AfterRestore()
-				}
-			}
+			restore()
 		}
 		if tm.PauseCount() != 2 || s.field("moves").Int() != 0 || s.get(0x26).Item != "Fuse" || s.get(0x27).Item != "" {
 			t.Fatalf("restore %d pause %d, transfer %d", run, tm.PauseCount(), s.field("moves").Int())
