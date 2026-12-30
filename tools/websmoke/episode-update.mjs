@@ -81,6 +81,13 @@ async function queue(setup,to,channel,variant,transfer) {
     }
 }
 
+export function progressSteps(messages) {
+    const steps = messages.map(m => m.received);
+    assert.ok(steps.length > 2 && steps.every((n, i) => !messages[i].error &&
+        Number.isSafeInteger(n) && n > 0 && (!i || n > steps[i - 1])), JSON.stringify(messages));
+    return steps;
+}
+
 async function startUpdate(setup,url,to,channel) {
     channel.edition = to.name;
     channel.requests.length = 0;
@@ -89,8 +96,8 @@ async function startUpdate(setup,url,to,channel) {
     await setup.evaluate(()=>{
         globalThis.progressLog = [];
         navigator.serviceWorker.addEventListener("message",event=>{
-            if (event.data?.revision===document.documentElement.dataset.revision)
-                progressLog.push(event.data.received);
+            if (event.origin === location.origin && event.data?.revision === document.documentElement.dataset.revision)
+                progressLog.push({worker:event.source, data:event.data});
         });
     });
     await setup.click("#install");
@@ -98,9 +105,18 @@ async function startUpdate(setup,url,to,channel) {
         || !document.querySelector("#install").disabled || !document.querySelector("#play").hidden,null,{timeout});
     const hint = await setup.locator("#status").innerText();
     assert.match(hint,/Close the previous|Закройте вкладки/);
-    await setup.waitForFunction(()=>progressLog.at(-1)===Number(document.documentElement.dataset.bytes),null,{timeout});
-    const steps = await setup.evaluate(()=>globalThis.progressLog);
-    assert.ok(steps.length>2 && steps.every((n,i)=>n>0 && (!i || n>steps[i-1])),JSON.stringify(steps));
+    // A replacement worker can use the same revision as a redundant one during rollback.
+    await setup.evaluate(async () => {
+        const reg = await navigator.serviceWorker.getRegistration("./offline/");
+        const worker = reg?.waiting;
+        if (!worker || new URL(worker.scriptURL).searchParams.get("v") !== document.documentElement.dataset.revision)
+            throw Error("expected the selected version to be waiting for the old game to close");
+        globalThis.updateMessages = () => progressLog.filter(m => m.worker === worker).map(m => m.data);
+    });
+    await setup.waitForFunction(() => updateMessages().some(m => m.error ||
+        m.received === Number(document.documentElement.dataset.bytes)),null,{timeout});
+    const messages = await setup.evaluate(() => updateMessages());
+    const steps = progressSteps(messages);
     assert.equal(steps.at(-1),Number(await setup.locator("html").getAttribute("data-bytes")));
     assert.ok(!channel.requests.some(r=>r.name==="game.wasm"),"unchanged player downloaded again");
 }

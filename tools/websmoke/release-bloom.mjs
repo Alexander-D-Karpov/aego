@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { PNG } from "pngjs";
 import { installReleaseHashes, readReleaseHashes } from "./release-scenarios.mjs";
 
 function menuRecording(route) {
@@ -21,17 +20,23 @@ function menuRecording(route) {
 const viewport = { width: 1280, height: 720 };
 // Locate the opaque Pause dialog in the baseline. The dimmed world outside it still receives Bloom.
 function pauseBounds({data, width, height}) {
-    const border = 0xcb8c4bff;
+    // Foundry uses constant pixels at DPR 1. Read the rendered border once, allowing for RGB conversion.
+    const dialogWidth = 340, dialogHeight = 188;
     const x = width >> 1, y = height >> 1;
     const pixel = (x, y) => data.readUInt32BE(4 * (y * width + x));
-    let left = 0, top = 0, right = width - 1, bottom = height - 1;
-    while (left < x && pixel(left, y) !== border) left++;
-    while (right > x && pixel(right, y) !== border) right--;
-    while (top < y && pixel(x, top) !== border) top++;
-    while (bottom > y && pixel(x, bottom) !== border) bottom--;
-    // Foundry uses a 340 × 206 dialog on a 960 × 540 design surface.
-    assert(Math.abs(right - left + 1 - 340 * width / 960) <= 1, "unexpected Pause width");
-    assert(Math.abs(bottom - top + 1 - 206 * height / 540) <= 1, "unexpected Pause height");
+    const left = x - dialogWidth / 2, right = left + dialogWidth - 1;
+    const border = pixel(left, y);
+    const rgb = [border >>> 24, (border >>> 16) & 255, (border >>> 8) & 255];
+    const expected = [0x59, 0x64, 0x75];
+    assert((border & 255) === 255 && rgb.every((v, i) => Math.abs(v - expected[i]) <= 2),
+        `missing Foundry Pause border at (${left},${y}), got #${border.toString(16)}`);
+    // The dialog slides in while the simulation is paused.
+    let top = y, bottom = y;
+    while (top > 0 && pixel(left, top - 1) === border) top--;
+    while (bottom + 1 < height && pixel(left, bottom + 1) === border) bottom++;
+    assert.equal(bottom - top + 1, dialogHeight, "unexpected Pause height");
+    assert.notEqual(pixel(left - 1, y), border, "Pause extends past left edge");
+    assert.notEqual(pixel(right + 1, y), border, "Pause extends past right edge");
     for (let i = left; i <= right; i++) {
         assert.equal(pixel(i, top), border, "missing top border");
         assert.equal(pixel(i, bottom), border, "missing bottom border");
@@ -47,7 +52,7 @@ const lantern = [666, 446, 678, 479];
 const haloRing = [659, 441, 685, 484];
 const inside = (rect, x, y) => x >= rect[0] && x < rect[2] && y >= rect[1] && y < rect[3];
 
-function compareScreens(on, off) {
+export function compareScreens(on, off) {
     const menu = pauseBounds(off.menu);
     let halo = 0, covered = 0;
     for (let y = 0; y < viewport.height; y++) {
@@ -68,6 +73,7 @@ function compareScreens(on, off) {
 }
 
 export async function releaseBloom(browser, base, result, report, route, exactFrames, advance, capture, out) {
+    const { PNG } = await import("pngjs");
     const input = menuRecording(route);
     result.probeReplaySHA256 = createHash("sha256").update(input).digest("hex");
     const pictures = {};

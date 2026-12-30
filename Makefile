@@ -420,6 +420,7 @@ web-bench-stage12: cli web-deps
 	python3 tools/websmoke/stage12_bench.py --runs=$(WEB_STAGE12_BENCH_RUNS)
 
 web-stage12-fixture-test:
+	node --test tools/websmoke/release.test.mjs
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/websmoke -p stage12_bench_test.py
 
 # Keep the tracked platformer on its original baseline independently of the website's intentionally modified floor; never copy untracked user assets.
