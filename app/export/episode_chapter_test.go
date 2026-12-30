@@ -15,6 +15,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"weak"
 
 	"go.akarpov.ru/aego/app/export/content"
 	"go.akarpov.ru/aego/contracts/persistence"
@@ -30,6 +31,7 @@ import (
 	raw "go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/runtime/player"
+	"go.akarpov.ru/aego/tests/fixture/lifetime"
 )
 
 func chapterEditions(t *testing.T, layout string) (episode, episode, episode) {
@@ -79,13 +81,19 @@ func removeNightWatch(t *testing.T, p *project.Project, extra ...string) {
 
 func openChapter(t *testing.T, store string, e episode, slots *save.Store) *player.Player {
 	t.Helper()
+	g := startChapter(t, store, e, slots)
+	t.Cleanup(g.Close)
+	stepYard(t, g)
+	return g
+}
+
+func startChapter(t *testing.T, store string, e episode, slots *save.Store) *player.Player {
+	t.Helper()
 	g, err := player.Open(player.Config{Data: filepath.Join(store, e.Revision), Headless: true, NoProfile: true, Logger: log.Nop(), Seed: 42, FrameTime: 1.0 / 60})
 	if err != nil {
 		t.Fatal(err)
 	}
 	g.Engine.SetService(persistence.StoreID, slots)
-	t.Cleanup(g.Close)
-	stepYard(t, g)
 	return g
 }
 
@@ -156,6 +164,61 @@ func chapterSave(t *testing.T, full episode) *save.Store {
 	}
 	g.Close()
 	return slots
+}
+
+func checkRepeatedChapter(t *testing.T) {
+	base, full, future := chapterEditions(t, "multiple")
+	store := t.TempDir()
+	// Rotate the chapter out of current and previous so its only owner is the open player.
+	for _, e := range []episode{full, base, future} {
+		e.install(t, store)
+	}
+	check := func(want string) {
+		t.Helper()
+		report, err := content.Cache(t.Context(), store)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, entry := range report.Entries {
+			if entry.Name == full.Revision {
+				if entry.Keep != want {
+					t.Fatalf("chapter held by %q, want %q", entry.Keep, want)
+				}
+				return
+			}
+		}
+		t.Fatal("missing cached chapter")
+	}
+	cycle := func() weak.Pointer[player.Player] {
+		g := startChapter(t, store, full, save.NewMemoryStore())
+		defer g.Close()
+		stepYard(t, g)
+		visitChapter(t, g)
+		check("busy")
+		return weak.Make(g)
+	}
+	check("")
+	cycle()
+	check("")
+	lifetime.Sample(t, 0)
+	var players []weak.Pointer[player.Player]
+	for i := 1; i <= 100; i++ {
+		players = append(players, cycle())
+		check("")
+		if i%25 == 0 {
+			lifetime.Sample(t, i)
+			for _, p := range players {
+				if p.Value() != nil {
+					t.Fatal("retained closed player", i)
+				}
+			}
+			clear(players)
+			players = players[:0]
+		}
+	}
+	if err := content.RemoveCached(t.Context(), store, full.Revision); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestEpisodeChapter(t *testing.T) {

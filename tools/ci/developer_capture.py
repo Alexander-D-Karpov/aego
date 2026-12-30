@@ -313,6 +313,9 @@ def fixtures(*, native_gl=False):
     yield from export_cases()
     yield from launch_cases()
     if local_target() == "linux-amd64":
+        for phase in ("baseline", "candidate"):
+            yield ("S16-L08", f"{phase}/lifecycle-100", "export", "app/export",
+                   f"TestEditorLifetimes/{phase}", f"{phase}/lifecycle-100 checked")
         for package, profile, action in product(("tar", "appimage"), ("clean-profile", "existing-profile"),
                                                 ("first", "upgrade", "repeat", "rollback")):
             variant = f"linux-amd64/{package}/{profile}/{action}"
@@ -828,6 +831,8 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 print(group, flush=True)
                 log = unused_path(output, group, ".log")
                 batch_environment = environment
+                if group.startswith("export-app-export-TestEditorLifetimes-"):
+                    batch_environment = f"{host} SDL offscreen, Mesa llvmpipe requested, dummy audio"
                 if mode == "browser" and group.startswith("browser-app-export-TestBrowserLaunchCache-"):
                     batch_environment = f"{host} private X11 display, stock browsers, muted, uncompressed HTTP"
                 cmd = [*runner, str(exe), "-test.v", "-test.count=1", "-test.run=" + pattern]
@@ -851,7 +856,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if ("S16-A04" <= row["case"] <= "S16-A10" or row["case"] in ("S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L01", "S16-L02", "S16-L03", "S16-L04", "S16-L06", "S16-L07")
+                    if ("S16-A04" <= row["case"] <= "S16-A10" or row["case"] in ("S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L01", "S16-L02", "S16-L03", "S16-L04", "S16-L06", "S16-L07", "S16-L08")
                             or row["variant"] == "native/visible"
                             or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K"))):
                         success = success and guide_observed(text, message)

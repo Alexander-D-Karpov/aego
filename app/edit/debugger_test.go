@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
-	"runtime"
 	"testing"
 	"weak"
 
@@ -17,6 +16,7 @@ import (
 	"go.akarpov.ru/aego/script/debugger"
 	"go.akarpov.ru/aego/script/diag"
 	"go.akarpov.ru/aego/script/vm"
+	"go.akarpov.ru/aego/tests/fixture/lifetime"
 	"go.akarpov.ru/aego/ui/theme"
 )
 
@@ -345,6 +345,7 @@ func repeatPlayStop(t *testing.T, lang, mode string) {
 	var previous uint64
 	var machines []weak.Pointer[vm.Machine]
 	late := 0
+	lifetime.Sample(t, 0)
 	for i := range 100 {
 		if err := pc.StartProject(); err != nil {
 			t.Fatal(i, err)
@@ -396,12 +397,14 @@ func repeatPlayStop(t *testing.T, lang, mode string) {
 			t.Fatal("expired frame")
 		}
 		if i%25 == 24 {
-			runtime.GC()
+			lifetime.Sample(t, i+1)
 			for j, w := range machines {
 				if w.Value() != nil {
 					t.Fatal("retained VM", j, "after cycle", i)
 				}
 			}
+			clear(machines)
+			machines = machines[:0]
 		}
 	}
 }

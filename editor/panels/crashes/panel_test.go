@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"weak"
 
 	"go.akarpov.ru/aego/core/mathx"
 	"go.akarpov.ru/aego/core/stats"
@@ -14,6 +15,7 @@ import (
 	"go.akarpov.ru/aego/engine/i18n"
 	"go.akarpov.ru/aego/platform/input"
 	"go.akarpov.ru/aego/render/text"
+	"go.akarpov.ru/aego/tests/fixture/lifetime"
 	"go.akarpov.ru/aego/ui/core"
 	"go.akarpov.ru/aego/ui/theme"
 )
@@ -24,6 +26,38 @@ type target struct {
 
 func (n *target) Open(l context.Location) { n.opened = append(n.opened, l) }
 
+type panelView struct {
+	now   float64
+	area  mathx.Rect
+	frame func()
+	click func(float32, float32)
+}
+
+func newView(p *Panel, style theme.Theme) *panelView {
+	ui := core.New(text.NewFont(14, 1, 18, 14))
+	ui.Theme = style
+	in := new(input.State)
+	h := style.RowHeight
+	area := mathx.Rect{W: 270, H: 180}
+	view := &panelView{now: 1, area: area}
+	view.frame = func() {
+		ui.Begin(in, mathx.Vec2{X: area.W, Y: area.H}, 1)
+		ui.PushCursor(core.Cursor{W: area.W, RowH: h})
+		p.Draw(&services.Frame{UI: ui, Now: view.now}, area)
+		ui.PopCursor()
+		ui.End()
+		in.BeginFrame()
+	}
+	view.click = func(x, y float32) {
+		in.ApplyMouseMove(mathx.Vec2{X: x, Y: y}, mathx.Vec2{})
+		in.ApplyMouseDown(mathx.Vec2{X: x, Y: y}, input.MouseLeft)
+		view.frame()
+		in.ApplyMouseUp(mathx.Vec2{X: x, Y: y}, input.MouseLeft)
+		view.frame()
+	}
+	return view
+}
+
 func TestCrashSourceAndPreview(t *testing.T) {
 	lang := i18n.Default()
 	initial := lang.Language()
@@ -31,9 +65,6 @@ func TestCrashSourceAndPreview(t *testing.T) {
 	for _, locale := range []string{"ru", "en"} {
 		lang.SetLanguage(locale)
 		for _, style := range []theme.Theme{theme.Editor(), theme.Light()} {
-			ui := core.New(text.NewFont(14, 1, 18, 14))
-			ui.Theme = style
-			in := new(input.State)
 			n := new(target)
 			p := New(t.TempDir(), n)
 			p.at = 0
@@ -42,23 +73,9 @@ func TestCrashSourceAndPreview(t *testing.T) {
 				{Path: "scripts/hero.aes", Line: 2, Column: 3, Source: hash},
 				{Path: "scripts/next.aes", Line: 5, Column: 8},
 			}}}
-			h := style.RowHeight
-			area := mathx.Rect{W: 270, H: 180}
-			frame := func() {
-				ui.Begin(in, mathx.Vec2{X: area.W, Y: area.H}, 1)
-				ui.PushCursor(core.Cursor{W: area.W, RowH: h})
-				p.Draw(&services.Frame{UI: ui, Now: 1}, area)
-				ui.PopCursor()
-				ui.End()
-				in.BeginFrame()
-			}
-			click := func(x, y float32) {
-				in.ApplyMouseMove(mathx.Vec2{X: x, Y: y}, mathx.Vec2{})
-				in.ApplyMouseDown(mathx.Vec2{X: x, Y: y}, input.MouseLeft)
-				frame()
-				in.ApplyMouseUp(mathx.Vec2{X: x, Y: y}, input.MouseLeft)
-				frame()
-			}
+			view := newView(p, style)
+			h, area := style.RowHeight, view.area
+			frame, click := view.frame, view.click
 			frame()
 			p.SourceMatches = func(string, [32]byte) bool { return false }
 			click(32, 1.5*h)
@@ -95,31 +112,14 @@ func TestMetricsPanel(t *testing.T) {
 	for _, locale := range []string{"ru", "en"} {
 		lang.SetLanguage(locale)
 		for _, style := range []theme.Theme{theme.Editor(), theme.Light()} {
-			ui := core.New(text.NewFont(14, 1, 18, 14))
-			ui.Theme = style
-			in := new(input.State)
 			n := new(target)
 			p := New(t.TempDir(), n)
 			p.at = 0
 			p.Metrics = stats.NewDiagnostics("0.16.0-secret", "private/path", nil)
 			p.Metrics.Count(stats.Launch)
-			h := style.RowHeight
-			area := mathx.Rect{W: 270, H: 180}
-			frame := func() {
-				ui.Begin(in, mathx.Vec2{X: area.W, Y: area.H}, 1)
-				ui.PushCursor(core.Cursor{W: area.W, RowH: h})
-				p.Draw(&services.Frame{UI: ui, Now: 1}, area)
-				ui.PopCursor()
-				ui.End()
-				in.BeginFrame()
-			}
-			click := func(x, y float32) {
-				in.ApplyMouseMove(mathx.Vec2{X: x, Y: y}, mathx.Vec2{})
-				in.ApplyMouseDown(mathx.Vec2{X: x, Y: y}, input.MouseLeft)
-				frame()
-				in.ApplyMouseUp(mathx.Vec2{X: x, Y: y}, input.MouseLeft)
-				frame()
-			}
+			view := newView(p, style)
+			h, area := style.RowHeight, view.area
+			frame, click := view.frame, view.click
 			frame()
 			click(64, h/2)
 			if !p.metricsView {
@@ -147,5 +147,62 @@ func TestMetricsPanel(t *testing.T) {
 				t.Fatal("back")
 			}
 		}
+	}
+}
+
+func TestRepeatedReportPreview(t *testing.T) {
+	p := New(t.TempDir(), new(target))
+	dir := filepath.Join(p.root, ".aego", "crash", "example")
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	for path, data := range map[string]string{
+		"info.aetext":  `crash { kind="fault" engine="0.15.1" where="test" }`,
+		"script.stack": "scripts/hero.aes:2 Update\n",
+	} {
+		if err := os.WriteFile(filepath.Join(dir, path), []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	style := theme.Editor()
+	v := newView(p, style)
+	h := style.RowHeight
+	right := v.area.W - h/2
+	v.frame()
+	var old []weak.Pointer[state.CrashReport]
+	lifetime.Sample(t, 0)
+	for i := 1; i <= 100; i++ {
+		v.click(right, 1.5*h)
+		if p.details == nil || p.details.Path != "scripts/hero.aes" {
+			t.Fatal("failed to open report", i)
+		}
+		old = append(old, weak.Make(p.details))
+		v.click(right, h/2)
+		if p.preview.Size() == 0 {
+			t.Fatal("empty archive preview", i)
+		}
+		v.click(h/2, h/2)
+		if p.preview.Size() != 0 || p.details == nil {
+			t.Fatal("preview still open or skipped details", i)
+		}
+		v.click(h/2, h/2)
+		v.now += 3
+		v.frame()
+		if p.details != nil || p.pending != nil || len(p.list) != 1 {
+			t.Fatal("did not return to the report list", i)
+		}
+		if i%25 == 0 {
+			lifetime.Sample(t, i)
+			for _, r := range old {
+				if r.Value() != nil {
+					t.Fatal("retained old report after refresh", i)
+				}
+			}
+			clear(old)
+			old = old[:0]
+		}
+	}
+	if _, err := os.Stat(filepath.Join(p.root, ".aego", "diagnostics")); !os.IsNotExist(err) {
+		t.Fatal("preview wrote to disk", err)
 	}
 }
