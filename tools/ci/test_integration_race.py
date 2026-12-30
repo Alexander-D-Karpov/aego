@@ -3,13 +3,14 @@ import os
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
 import integration_skips
-from integration_race import PACKAGE, check_batches, check_events, command, groups_for, log_tail, names_from, run_group, selector
+from integration_race import PACKAGE, check_batches, check_events, command, groups_for, log_tail, names_from, run_group, run_groups, selector
 
 
 class IntegrationRaceEnumerationTests(unittest.TestCase):
@@ -62,6 +63,7 @@ class IntegrationRaceEnumerationTests(unittest.TestCase):
                     data = json.loads(report.read_text())
                     self.assertEqual((data["profile"], data["status"], data["race"]), (profile, "PASS", False))
                     self.assertEqual(len(data["groups"]), 8)
+                    self.assertEqual(data['workers'], 1)
                     self.assertEqual({g["timeout"] for g in data["groups"]}, {"10m"})
                     self.assertCountEqual([n for g in data["groups"] for n in g["selected"]],
                                           [name] + [f"TestCase{i}" for i in range(11)])
@@ -197,6 +199,46 @@ class IntegrationRaceEnumerationTests(unittest.TestCase):
                     self.assertTrue((root / 'group' / 'events.jsonl').is_file())
                 if exit_code:
                     self.assertIn('test binary exited', result['error'])
+
+    def test_race_workers_keep_plan_order_and_isolated_buffers(self):
+        ready = threading.Barrier(2, timeout=5)
+        last = threading.Event()
+        folders = {}
+
+        def run(argv, cwd, log, **kwargs):
+            name = 'TestOne' if 'TestOne' in argv[-1] else 'TestTwo'
+            temp = Path(kwargs['env']['TMPDIR'])
+            self.assertEqual(temp.parent, log.parent)
+            self.assertTrue(temp.is_dir())
+            folders[name] = temp
+            ready.wait()
+            if name == 'TestOne':
+                self.assertTrue(last.wait(5))
+            else:
+                last.set()
+            log.write_text(name)
+            code = int(name == 'TestTwo')
+            log.with_suffix('.exit').write_text(str(code))
+            return code
+
+        def convert(argv, **kwargs):
+            name = kwargs['stdin'].read().decode()
+            for event in ('run', 'pass' if name == 'TestOne' else 'fail'):
+                kwargs['stdout'].write((json.dumps(self.event(name, event))+'\n').encode())
+            return SimpleNamespace(returncode=0)
+
+        with (tempfile.TemporaryDirectory() as tmp,
+              mock.patch('integration_race.command', side_effect=run),
+              mock.patch('integration_race.subprocess.run', side_effect=convert),
+              mock.patch('builtins.print')):
+            root = Path(tmp)
+            plan = [['TestOne'], ['TestTwo']]
+            groups = run_groups(root/'suite', plan, root, root, 30, 2)
+            self.assertEqual([g['selected'] for g in groups], plan)
+            self.assertEqual([g['status'] for g in groups], ['PASS', 'FAIL'])
+            self.assertEqual(len(set(folders.values())), 2)
+            self.assertFalse(any(path.exists() for path in folders.values()))
+            self.assertEqual([g['timeout'] for g in groups], ['30m', '30m'])
 
     def test_command_only_allows_failed_exit_when_explicitly_requested(self):
         with tempfile.TemporaryDirectory() as temp:

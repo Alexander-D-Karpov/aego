@@ -7,6 +7,7 @@ Known skips are UNVERIFIED. New skips or incomplete batches fail the run.
 """
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import json
 import os
@@ -137,10 +138,10 @@ def digest(path):
     return h.hexdigest()
 
 
-def command(argv, cwd, log, timeout=None, stdin=None, check=True):
+def command(argv, cwd, log, timeout=None, stdin=None, check=True, env=None):
     write_json(log.with_suffix('.command.json'), {'argv': argv, 'cwd': str(cwd)})
     with log.open('xb') as output:
-        proc = subprocess.Popen(argv, cwd=cwd, stdin=stdin, stdout=output, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=stdin, stdout=output, stderr=subprocess.STDOUT)
         try:
             code = proc.wait(timeout=timeout)
         except BaseException as error:
@@ -180,7 +181,9 @@ def run_group(binary, names, cwd, directory, *, minutes=30):
     start = time.monotonic()
     try:
         # Convert the output even on failure: otherwise the artifact contains the raw log but the report loses the identity of the failed test.
-        test_exit = command(argv, cwd, directory / 'test.log', timeout=minutes * 60 + 45, check=False)
+        with tempfile.TemporaryDirectory(dir=directory) as work:
+            env = dict(os.environ, TMPDIR=work, TEMP=work, TMP=work, GOTMPDIR=work)
+            test_exit = command(argv, cwd, directory / 'test.log', timeout=minutes * 60 + 45, check=False, env=env)
         with (directory / 'test.log').open('rb') as raw, (directory / 'events.jsonl').open('xb') as output, (directory / 'converter.log').open('xb') as errors:
             converted = subprocess.run(['go', 'tool', 'test2json', '-t', '-p', PACKAGE], cwd=cwd,
                                        stdin=raw, stdout=output, stderr=errors, timeout=60)
@@ -210,14 +213,39 @@ def run_group(binary, names, cwd, directory, *, minutes=30):
     return result
 
 
+def run_groups(binary, groups, cwd, evidence, minutes, workers):
+    # Keep evidence in plan order even when a later group finishes first.
+    ordered = [None] * len(groups)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        jobs = {pool.submit(run_group, binary, group, cwd, evidence / f'group-{i:02d}', minutes=minutes): i
+                for i, group in enumerate(groups, 1)}
+        for future in as_completed(jobs):
+            i = jobs[future]
+            result = ordered[i-1] = future.result()
+            detail = ''
+            if result.get('failures'):
+                detail = '; failed=' + ', '.join(result['failures'])
+            elif result['status'] == 'FAIL':
+                detail = '; ' + result.get('error', 'incomplete test coverage')
+            print(f'group {i}/{len(groups)}: {result["status"]}; tests={len(groups[i-1])}; '
+                  f'{result["elapsedSeconds"]:.2f}s{detail}', flush=True)
+            if result['status'] == 'FAIL':
+                print(log_tail(evidence / f'group-{i:02d}' / 'test.log'), flush=True)
+    return ordered
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--workers', type=int, choices=(1, 2), default=os.environ.get('AEGO_RACE_WORKERS', '1'),
+                        help='concurrent race groups, other profiles always run serially')
     parser.add_argument('--profile', choices=PROFILES, default='race')
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument('--evidence', type=Path)
     parser.add_argument('--allow-unborn', action='store_true')
     parser.add_argument('--require-no-skip', action='store_true')
     args = parser.parse_args()
+    if args.workers not in (1, 2):
+        parser.error('AEGO_RACE_WORKERS must be 1 or 2')
     root = args.root.resolve(strict=True)
     flags = PROFILES[args.profile]
     minutes = 30 if args.profile == 'race' else 10
@@ -264,18 +292,12 @@ def main():
             raise RuntimeError('Go and compiled binary enumerate different tests')
         groups = groups_for(names)
         write_json(evidence / 'groups.json', groups)
-        for i, group in enumerate(groups, 1):
-            result = run_group(binary, group, root / 'tests/integration', evidence / f'group-{i:02d}', minutes=minutes)
-            report['groups'].append(result)
-            detail = ''
-            if result.get('failures'):
-                detail = '; failed=' + ', '.join(result['failures'])
-            elif result['status'] == 'FAIL':
-                detail = '; ' + result.get('error', 'incomplete test coverage')
-            print(f'group {i}/{len(groups)}: {result["status"]}; tests={len(group)}; '
-                  f'{result["elapsedSeconds"]:.2f}s{detail}', flush=True)
-            if result['status'] == 'FAIL':
-                print(log_tail(evidence / f'group-{i:02d}' / 'test.log'), flush=True)
+        workers = args.workers if args.profile == 'race' else 1
+        report['workers'] = workers
+        start = time.monotonic()
+        report['groups'] = run_groups(binary, groups, root / 'tests/integration', evidence, minutes, workers)
+        report['elapsedSeconds'] = round(time.monotonic() - start, 6)
+        print(f"{args.profile} groups: {workers} worker(s), {report['elapsedSeconds']:.2f}s elapsed", flush=True)
         after = inventory(root, allow_unborn=args.allow_unborn)
         write_json(evidence / 'source-after.json', after)
         report['sourceUnchanged'] = before == after

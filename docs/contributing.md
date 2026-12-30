@@ -35,6 +35,12 @@ integration check on its Linux runner. Download `feedback-<run>-<attempt>`
 from each server to compare timings. Each observation includes its run URL.
 A completed audit can still contain individual unverified tests.
 
+The Gitea checks job uses two workers for the eight integration groups under
+the race detector. Each group has its own temporary directory and 30-minute
+timeout. To reproduce it locally, use
+`AEGO_RACE_WORKERS=2 make test-race-integration`. The summary records wall
+time and individual group durations. Allocation measurements run separately.
+
 The integration report lists each known skip as `UNVERIFIED` with its prerequisite. New skips, missing groups and incomplete subtests fail the run. Use `make test-integration-perf` for allocation measurements and rewind timing outside the race detector.
 
 Use `make ci-suite SUITE=editor-race` to repeat the editor tests under the race

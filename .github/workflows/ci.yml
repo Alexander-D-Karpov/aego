@@ -144,6 +144,7 @@ jobs:
           go run ./tools/artstudio/release check-source -root "$PWD" -dir "$dir/artifact"
       - name: Full Aego regression and component Try
         env:
+          AEGO_RACE_WORKERS: "2"
           AEGO_TRY_WORKERS: "3"
           AEGO_TRY_CHROMIUM_ANGLE: "gl"
           AEGO_TRY_FIREFOX_HEADED: "1"
