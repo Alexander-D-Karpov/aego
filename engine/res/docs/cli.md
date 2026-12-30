@@ -331,7 +331,7 @@ Export with `aego export --target web --release --split-levels`. Serve the compl
 
 The browser must allow service workers and have space for the verified files. The offline copy is limited to 128 MiB total and 64 MiB per file before compression. Larger games remain playable online. If a download stops, check storage and connectivity and choose **Retry**. To restore an evicted copy, reconnect and open the same version’s `offline.html` again. Keep old releases available at their own URLs.
 
-To add a chapter or update an image, serve the new export at the same address and open `offline.html` again. Choose **Save offline**. You can finish playing in the old tabs while the browser verifies the update. Close them to switch versions. The installer reuses matching files and can request just the changed parts of an archive. Without HTTP range support it downloads the whole changed archive. Keep space for both versions until the updated game displays its first frame.
+To add a chapter or update an image, serve the new export at the same address and open `offline.html` again. Choose **Save offline**. You can finish playing in the old tabs while the browser verifies the update. Close them to switch versions. The installer reuses matching files and can request only the changed parts of an archive. Without HTTP range support it downloads the whole changed archive. Keep space for both versions until the updated game displays its first frame.
 
 If the browser runs out of storage during installation, free space without clearing this game’s site data. Clearing it also deletes offline copies and local saves. If storage is blocked, allow it for this site or play online.
 
@@ -567,9 +567,9 @@ Pass the `revision` returned by `aego project get physics --json` or a dry run t
 
 Use `aego project get defaults --layer web --json` to inspect each value and its source. Preview a change with `aego project set defaults display.frameLimit 0 --layer web --dry-run`. Pass the returned revision with `--revision` when applying. Use `--reset` without a value to inherit. The layer can be `project` (default), `desktop`, `web` or a build ID. These commands leave the player's profile untouched.
 
-To cancel, discard the preview or reject the proposal in the Agent panel. Neither action writes the file or adds an Undo step.
+To cancel, discard the preview or reject the proposed change in the editor. Neither action writes the file or adds an Undo step.
 
-A stale edit returns `revision.conflict`. Read `code` in the CLI JSON response or `_meta["go.akarpov.ru/errorCode"]` in the MCP tool result. The CLI exits with status 1. The editor preserves the newer edit. In a Go extension, check `errs.Has(err, errs.RevisionConflict)` after `ApplyProfile()` on a player settings transaction.
+A stale edit returns `revision.conflict`. Read `code` in the CLI JSON response or `_meta["go.akarpov.ru/errorCode"]` in the MCP tool result. The CLI exits with status 1. The editor preserves the newer edit. In a Go extension, check `errs.Has(err, errs.RevisionConflict)` when applying a player settings transaction.
 
 Two clients can preview different changes to the same setting. If a write fails because the revision changed, use `project_get` in MCP to read the new value and its source. Pass the new `revision` to `project_set` with `dry-run` enabled and review the difference before applying. The standalone server reads the file on each call. Restart it if you change the native module.
 
