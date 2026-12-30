@@ -779,6 +779,28 @@ def selection(only, *, native_gl=False, audit=False, catalog=()):
     return [item for item in available if item[0] in cases]
 
 
+def desktop_selection(planned, target, only=None):
+    if target not in acceptance.DESKTOP or target != local_target():
+        raise ValueError("desktop acceptance must run on the requested host")
+    ids = {c for c, _ in planned if c == "S16-D10" or c[4] in "IJK"}
+    if only is not None:
+        cases = [s.strip() for s in only.split(",")]
+        if not set(cases) <= ids or len(cases) != len(set(cases)):
+            raise ValueError("invalid desktop case selection")
+        ids = set(cases)
+
+    def relevant(case, variant):
+        # Server and mobile are cross-platform preflight tests on the main runner.
+        return (case in ids and target in variant.split("/")
+                and not variant.endswith(("/server", "/mobile")))
+
+    expected = {key for key in planned if relevant(*key)}
+    items = [entry for entry in fixtures() if relevant(*entry[:2])]
+    if not expected or len(items) != len(expected) or {item[:2] for item in items} != expected:
+        raise ValueError("incomplete or duplicate desktop matrix")
+    return items
+
+
 def capture(output, rows, *, selected=None, retry_reason=""):
     groups = {}
     for case, variant, mode, package, test, result in (fixtures() if selected is None else selected):
@@ -869,10 +891,10 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 if graphical:
                     command = ("export SDL_VIDEODRIVER=offscreen LIBGL_ALWAYS_SOFTWARE=1 "
                                "GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=2 && " + command)
-                command = 'export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy && BIN="$(mktemp -d)/test" && ' + command
+                command = f'export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy && BIN="$(mktemp -d)/{exe.name}" && ' + command
                 started = datetime.now(timezone.utc).isoformat()
                 begin = time.monotonic_ns()
-                extended = (mode in ("browser", "studio") or package == "tests/update"
+                extended = (mode in ("browser", "studio") or package in ("tests/update", "app/projects/upgrade")
                             or group.startswith(("export-app-export-TestEditorLifetimes-", "export-app-export-TestPairedPerformance")))
                 code = run_tests(cmd, ROOT / package, env, log, timeout=900 if extended else 300)
                 elapsed = (time.monotonic_ns() - begin) // 1_000_000
@@ -943,14 +965,20 @@ def capture_history(output, rows, selected, actions, inputs, retry):
         save_batch(output, batch)
 
 
-def run(output, *, native_gl=False, resume="", only=None, audit=None, try_site=None, try_target=None, measurement=None):
+def run(output, *, native_gl=False, resume="", only=None, audit=None, try_site=None, try_target=None,
+        measurement=None, desktop=None):
     output = output.resolve()
     source, actions = acceptance.identity()
     planned = {(row["case"], row["variant"]): row for row in acceptance.plan(source, actions)}
     if try_target and not try_site:
         raise ValueError("--try-target requires --try-site")
     catalog = developer_try.cases(planned, try_target) if try_site else ()
-    selected = selection(only, native_gl=native_gl, audit=audit is not None, catalog=catalog)
+    if desktop:
+        if native_gl or audit or try_site or measurement:
+            raise ValueError("--desktop accepts only --only and --resume")
+        selected = desktop_selection(planned, desktop, only)
+    else:
+        selected = selection(only, native_gl=native_gl, audit=audit is not None, catalog=catalog)
     if measurement:
         if only != "S16-L08":
             raise ValueError("--measurement requires --only S16-L08")
@@ -959,6 +987,8 @@ def run(output, *, native_gl=False, resume="", only=None, audit=None, try_site=N
             raise ValueError(f"no local runner for {measurement}")
     config = {"nativeGL": native_gl, "platform": platform.platform(),
               "go": subprocess.check_output(["go", "version"], text=True).strip()}
+    if desktop:
+        config["desktop"] = desktop
     if measurement:
         config["measurement"] = measurement
     if try_site:
@@ -1007,6 +1037,7 @@ def run(output, *, native_gl=False, resume="", only=None, audit=None, try_site=N
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--desktop", choices=acceptance.DESKTOP, help="host telemetry, export, delivery and upgrade cases")
     parser.add_argument("--audit", type=Path, nargs=2, metavar=("SOURCE", "REPORTS"),
                         help="check the original checkout and archived 14/15 reports from a clean clone")
     parser.add_argument("--try-site", type=Path, help="include the Try catalog built from this source")
@@ -1018,6 +1049,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         sys.exit(run(args.directory, native_gl=args.native_gl, resume=args.resume, only=args.only, audit=args.audit,
-                     try_site=args.try_site, try_target=args.try_target, measurement=args.measurement))
+                     try_site=args.try_site, try_target=args.try_target, measurement=args.measurement, desktop=args.desktop))
     except (ValueError, KeyError, OSError, subprocess.SubprocessError) as exc:
         sys.exit(str(exc))

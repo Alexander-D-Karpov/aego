@@ -73,6 +73,14 @@ the checkout, run `developer_acceptance.py check` on the merged `results.jsonl`.
 For retries use `--resume "reason"` on the original capture. The collector
 rejects overlapping runs so a later result cannot hide an earlier failure.
 
+GitHub Native runs the desktop matrix on each `master` host. For example,
+`python3 -B tools/ci/developer_capture.py --desktop macos-arm64 OUTPUT` on
+Apple silicon checks telemetry consent, exports, package delivery and upgrades.
+Use a full clone with the prepared native libraries. Other host names are
+`macos-amd64`, `windows-amd64` and `linux-amd64`. Add `--only S16-K07` to
+isolate recovery after an interrupted upgrade. The host must match the target.
+Keep results from browser runs and cross-platform preflight checks separate.
+
 To verify the historical baseline from a clean clone with full history, use
 `--only S16-A01,S16-A02,S16-A03 --audit SOURCE REPORTS`. Supply the original
 workspace with the frozen `.cache/stage16/base` records and the unpacked 14/15

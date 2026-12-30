@@ -234,6 +234,43 @@ class TestPlan(unittest.TestCase):
 
 
 class TestCapture(unittest.TestCase):
+    def test_desktop_requires_every_local_case(self):
+        from unittest.mock import patch
+        import developer_capture as capture
+        planned = {(r["case"], r["variant"]) for r in a.plan({}, {("game.Component", "run"): {}})}
+        seen = set()
+        for host in a.DESKTOP:
+            with self.subTest(host=host), patch.object(capture, "local_target", return_value=host):
+                entries = capture.desktop_selection(planned, host)
+                self.assertEqual({item[2] for item in entries}, {"native", "export"})
+                self.assertTrue(all(host in variant.split("/") for _, variant, *_ in entries))
+                keys = {item[:2] for item in entries}
+                self.assertFalse(keys & seen)
+                seen.update(keys)
+                with self.assertRaisesRegex(ValueError, "requested host"):
+                    capture.desktop_selection(planned, next(h for h in a.DESKTOP if h != host))
+                with patch.object(capture, "fixtures", return_value=entries[:-1]):
+                    with self.assertRaisesRegex(ValueError, "incomplete"):
+                        capture.desktop_selection(planned, host)
+                retry = capture.desktop_selection(planned, host, "S16-K07")
+                self.assertEqual({e[:2] for e in retry}, {key for key in keys if key[0] == "S16-K07"})
+        for case, variant in planned:
+            if case == "S16-D10" or case[4] in "IJK":
+                if "web" not in variant.split("/") and not variant.endswith(("/server", "/mobile")):
+                    self.assertIn((case, variant), seen)
+
+    def test_windows_identity_uses_git_modes_but_checks_worktree_bytes(self):
+        import hashlib
+        files = [dict(path="tool", mode=0o755, kind="file", sha256="content")]
+        digest = hashlib.sha256(json.dumps(files, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        files[0]["mode"] = 0o666
+        index = b"100755 abc 0\ttool\0"
+        self.assertEqual(a.windows_digest(files, index), digest)
+        files[0]["sha256"] = "different"
+        self.assertNotEqual(a.windows_digest(files, index), digest)
+        with self.assertRaisesRegex(ValueError, "unresolved"):
+            a.windows_digest(files, b"100755 abc 2\ttool\0")
+
     def test_logs(self):
         from developer_capture import passed
         name = "TestCase/ru/driver"

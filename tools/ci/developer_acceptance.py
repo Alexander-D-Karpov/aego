@@ -11,7 +11,7 @@ import math
 from pathlib import Path
 import sys
 
-from worktree_manifest import inventory
+from worktree_manifest import git, inventory
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = Path(__file__).with_name("developer_cases.tsv")
@@ -104,7 +104,10 @@ def dimensions(code, test):
 
 def sha(path):
     with path.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+        return digest.hexdigest()
 
 
 def catalog(files):
@@ -143,9 +146,29 @@ def plan(source, actions):
                            "status": "NOT_RUN", "attempts": [], "reason": "planned"}
 
 
+def windows_digest(files, index):
+    # Windows has no POSIX executable bit. Use the index only for file modes, always hash the actual bytes.
+    modes = {}
+    for entry in index.split(b"\0"):
+        if not entry:
+            continue
+        info, path = entry.split(b"\t", 1)
+        mode, _, stage = info.split()
+        if stage != b"0":
+            raise ValueError("unresolved merge in acceptance checkout")
+        modes[path.decode("utf8")] = int(mode, 8) & 0o777
+    portable = [dict(f, mode=modes[f["path"]]) if f["kind"] == "file" and f["path"] in modes else f
+                for f in files]
+    canonical = json.dumps(portable, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("ascii")
+    return hashlib.sha256(canonical).hexdigest()
+
+
 def identity():
     tree = inventory(ROOT)
-    return {"planVersion": PLAN, "sourceCommit": tree["head"], "sourceTree": tree["worktreeSHA256"],
+    digest = tree["worktreeSHA256"]
+    if sys.platform == "win32":
+        digest = windows_digest(tree["files"], git(ROOT, "ls-files", "--stage", "-z"))
+    return {"planVersion": PLAN, "sourceCommit": tree["head"], "sourceTree": digest,
             "testRevision": sha(Path(__file__)), "caseRevision": sha(CASES)}, catalog(tree["files"])
 
 
@@ -293,7 +316,7 @@ def reconcile(planned, actual, base):
         seen.add(key[0])
     if expected:
         raise ValueError(f"{len(expected)} missing variants, first {next(iter(expected))}")
-    return dict(cases=len(seen), variants=result.total(), exceptions=exceptions, statuses=dict(result), attempts=dict(runs))
+    return dict(cases=len(seen), variants=sum(result.values()), exceptions=exceptions, statuses=dict(result), attempts=dict(runs))
 
 
 def main():
