@@ -4,6 +4,7 @@
 | --- | --- |
 | [Contributing and running checks](contributing.md) | [Разработка и проверки](contributing.md) |
 | [Kernel and module extensions](extensions.md) | [Ядро и расширения модулей](extensions.md) |
+| [Built-in modules and examples](../modules/README.md) | [Встроенные модули и примеры](../modules/README.md) |
 | [Materials and shaders](materials-shaders.md) | [Материалы и шейдеры](materials-shaders.md) |
 | [Export](export.md) | [Экспорт](export.md) |
 | [Browser capabilities](web-capabilities.md) | [Возможности браузеров](web-capabilities.md) |
