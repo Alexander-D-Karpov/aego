@@ -479,12 +479,33 @@ class TestCapture(unittest.TestCase):
         groups = list(test_batches("export-app-export", items))
         legacy = [test for _, test, _ in items if test.startswith("TestLegacyExportCLI/")]
         standalone = {test for _, test, _ in items if test not in legacy}
-        self.assertEqual(len(groups), len(standalone) + bool(legacy))
+        games = {test.split("/")[1] for test in legacy}
+        expected = (len(games) + 1) // 2 if sys.platform == "win32" else bool(legacy)
+        self.assertEqual(len(groups), len(standalone) + expected)
         self.assertEqual(sorted(items), sorted(item for _, _, batch in groups for item in batch))
         for _, pattern, batch in groups:
             for item in items:
                 matched = all(re.fullmatch(p, value) for p, value in zip(pattern.split("/"), item[1].split("/"), strict=True))
                 self.assertEqual(matched, item in batch)
+
+    def test_windows_export_batches(self):
+        from developer_capture import export_cases, test_batches
+        from unittest.mock import patch
+        with patch("developer_capture.local_target", return_value="windows-amd64"), patch("sys.platform", "win32"):
+            items = [(variant, test, msg) for case, variant, mode, _, test, msg in export_cases()
+                     if mode == "export" and case in ("S16-I02", "S16-J01")]
+            batches = list(test_batches("export-app-export", items))
+        self.assertCountEqual([row for _, _, batch in batches for row in batch], items)
+        layouts = set()
+        for _, _, batch in batches:
+            tests = {test for _, test, _ in batch}
+            if batch[0][1].startswith("TestExportCompatibility/"):
+                self.assertEqual(len(tests), 1)
+                self.assertEqual(len(batch), 4)
+                layouts.add(tests.pop().split("/")[1])
+            else:
+                self.assertLessEqual(len({test.split("/")[1] for test in tests}), 2)
+        self.assertEqual(layouts, {"loose", "single", "multiple"})
 
     def test_legacy_resume_skips_completed_combinations(self):
         from developer_capture import test_batches

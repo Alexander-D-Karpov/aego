@@ -123,7 +123,7 @@ def export_cases():
     for kind, cache, transfer in product(("loose", "single", "multiple"), ("cold", "warm"), ("full", "range")):
         path = f"{kind}/{cache}/{transfer}"
         yield ("S16-J01", f"{target}/{path}/{kind}", "export", "app/export",
-               "TestExportCompatibility", f"compatibility {path} checked")
+               f"TestExportCompatibility/{kind}", f"compatibility {path} checked")
     delivery = {
         "S16-J02": ("TestEpisodeChapter", "chapter"),
         "S16-J04": ("TestEpisodeHTTP", "delivery"),
@@ -712,21 +712,21 @@ def test_batches(name, items):
                 legacy.setdefault(game, {}).setdefault(mode, []).append(item)
             else:
                 groups.setdefault(test, []).append(item)
+        for test, batch in groups.items():
+            pattern = "/".join("^" + re.escape(part) + "$" for part in test.split("/"))
+            yield name + "-" + test.replace("/", "-"), pattern, batch
         # One CLI build per distinct set of remaining modes, including on resume.
         modes = {}
         for game, runs in legacy.items():
             modes.setdefault(tuple(sorted(runs)), []).append(game)
         for needed, games in modes.items():
-            # Reuse both CLI versions within each batch. Limit each browser batch to two projects.
-            size = 2 if name == "browser-app-export" else len(games)
+            # Reuse both CLI versions within each batch. Bound slow Windows and browser batches.
+            size = 2 if name == "browser-app-export" or sys.platform == "win32" else len(games)
             for offset in range(0, len(games), size):
                 subset = games[offset:offset+size]
                 batch = [item for g in subset for m in needed for item in legacy[g][m]]
                 pattern = "^" + legacy_test + "$/^(" + "|".join(map(re.escape, subset)) + ")$/^(" + "|".join(needed) + ")$"
                 yield name + "-legacy-" + "-".join(needed + tuple(subset)), pattern, batch
-        for test, batch in groups.items():
-            pattern = "/".join("^" + re.escape(part) + "$" for part in test.split("/"))
-            yield name + "-" + test.replace("/", "-"), pattern, batch
         return
     if name != "native-app-edit":
         tests = sorted({test.split("/")[0] for _, test, _ in items})

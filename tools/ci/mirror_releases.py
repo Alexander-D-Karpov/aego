@@ -12,13 +12,12 @@ import tempfile
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
 
+import gitea_status
+
 REPOSITORY = "Alexander-D-Karpov/aego"
 GITEA = "https://git.akarpov.ru/api/v1/repos/sanspie/aego"
 GITEA_HOST = "git.akarpov.ru"
-NATIVE_JOBS = {
-    "windows amd64 native", "darwin arm64 native",
-    "darwin amd64 native", "linux amd64 native",
-}
+NATIVE_JOBS = frozenset(gitea_status.JOBS)
 TAG = re.compile(r"(?:nightly|stable|v[0-9A-Za-z][0-9A-Za-z.+_-]*)\Z")
 STABLE = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
 ASSET = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
@@ -77,7 +76,7 @@ def ci_ready():
             if name not in latest or number > latest[name].get("run_attempt", 1):
                 latest[name] = job
     if set(latest) != NATIVE_JOBS or any(j.get("status") != "completed" or j.get("conclusion") != "success" for j in latest.values()):
-        print("Release mirror paused: not all four native jobs passed")
+        print("Release mirror paused: native or delivery checks incomplete")
         return False
     statuses = source("commits/" + source_sha + "/status").get("statuses", [])
     states = {s.get("context"): s.get("status") for s in statuses}

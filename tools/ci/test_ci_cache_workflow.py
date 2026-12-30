@@ -47,6 +47,28 @@ class CacheWorkflowTest(unittest.TestCase):
                     section = body.split('      - name: ' + step + '\n', 1)[1].split('\n      - ', 1)[0]
                     self.assertIn('continue-on-error: true', section)
 
+    def test_github_delivery_has_one_owner_per_host(self):
+        import gitea_status
+        text = (ROOT / '.github/workflows/github-native.yml').read_text(encoding='utf-8')
+        self.assertIn('name: ${{ matrix.goos }} ${{ matrix.goarch }} ${{ matrix.task }}', text)
+        self.assertIn("""github.ref == 'refs/heads/master' && '["native","delivery"]' || '["native"]'""", text)
+        expected = set()
+        for runner, host, split in (
+            ('windows-2025', 'windows amd64', True), ('macos-15-intel', 'darwin amd64', True),
+            ('macos-15', 'darwin arm64', False), ('ubuntu-24.04', 'linux amd64', False),
+        ):
+            os_name, arch = host.split()
+            row = f'runner: {runner}, goos: {os_name}, goarch: {arch}'
+            self.assertIn(row + (', split: true }' if split else ' }'), text)
+            self.assertEqual(f'runner: {runner}, task: delivery' in text, not split)
+            expected.add(host + ' native')
+            if split:
+                expected.add(host + ' delivery')
+        self.assertCountEqual(gitea_status.JOBS, expected)
+        for step in ('Desktop export, delivery and recovery', 'Preserve desktop observations'):
+            condition = text.split('      - name: ' + step + '\n', 1)[1].splitlines()[0]
+            self.assertIn("github.ref == 'refs/heads/master' && (matrix.task == 'delivery' || !matrix.split)", condition)
+
     def test_github_native_keeps_every_platform_gate_and_bounds_optional_cache(self):
         text = (ROOT / '.github/workflows/github-native.yml').read_text(encoding='utf-8')
         body = text.split('\n  native:\n', 1)[1].split('\n  gitea-result:\n', 1)[0]

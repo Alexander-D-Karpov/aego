@@ -56,7 +56,8 @@ func buildExportCLI(t *testing.T, src string) string {
 	if runtime.GOOS == "windows" {
 		path += ".exe"
 	}
-	legacyCommand(t, src, "go", "build", "-buildvcs=false", "-tags", "aego_nonative", "-o", path, "./cmd/aego")
+	// Reuse compiled packages across independent source archives.
+	legacyCommand(t, src, "go", "build", "-trimpath", "-buildvcs=false", "-tags", "aego_nonative", "-o", path, "./cmd/aego")
 	return path
 }
 

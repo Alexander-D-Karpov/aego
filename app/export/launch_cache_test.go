@@ -35,6 +35,9 @@ func checkLaunchVersions(t *testing.T, target string, check func(*testing.T, str
 					if target == "host" {
 						// Keep the 48-frame visibility cycle affordable on software renderers.
 						p.Window.Width, p.Window.Height = 640, 360
+						if runtime.GOOS == "darwin" && runtime.GOARCH == "amd64" {
+							p.Window.Width, p.Window.Height = 320, 180
+						}
 					}
 					var builds [2]*Report
 					for i, v := range []string{"1.0.0", "1.0.1"} {

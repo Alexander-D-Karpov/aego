@@ -25,7 +25,7 @@ import (
 )
 
 // The old CLI owns both import and packaging, including the bytecode and archive writer.
-func previousGames(t *testing.T, root string, target Target) map[string]string {
+func previousGames(t *testing.T, root string, target Target, layouts ...string) map[string]string {
 	t.Helper()
 	old := legacyEngine(t, root)
 	sdk := filepath.Join(".cache", "native", runtime.GOOS+"_"+runtime.GOARCH)
@@ -39,7 +39,7 @@ func previousGames(t *testing.T, root string, target Target) map[string]string {
 		t.Fatal(err)
 	}
 	games := map[string]string{}
-	for _, name := range []string{"loose", "single"} {
+	for _, name := range layouts {
 		mode := bundle.Development
 		if name == "single" {
 			mode = bundle.Release
@@ -59,39 +59,45 @@ func TestExportCompatibility(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	games := previousGames(t, root, Target{OS: runtime.GOOS, Arch: runtime.GOARCH})
-	p := watchProject(t)
-	games["multiple"], _, _ = watchExport(t, p, Target{OS: runtime.GOOS, Arch: runtime.GOARCH})
-	if err := os.Rename(p.Root, p.Root+".offline"); err != nil {
-		t.Fatal(err)
-	}
+	target := Target{OS: runtime.GOOS, Arch: runtime.GOARCH}
 	for i, kind := range []string{"loose", "single", "multiple"} {
-		dir := games[kind]
-		data, err := os.ReadFile(filepath.Join(dir, bundle.ManifestFile))
-		if err != nil || !bytes.Contains(data, []byte(fmt.Sprintf("manifest version=%d", i+1))) {
-			t.Fatalf("manifest %s: %v %.100s", kind, err, data)
-		}
-		d, err := bundle.DecodeData(data, bundle.ManifestFile)
-		if err != nil || (d.Archive != "") != (kind == "single") || (len(d.Packages) > 1) != (kind == "multiple") {
-			t.Fatal(kind, err)
-		}
-		t.Logf("%s engine=%s target=%s", kind, d.Engine, d.Target)
-		for _, mode := range []string{"full", "range"} {
-			t.Run(kind+"/"+mode, func(t *testing.T) {
-				srv := httptest.NewServer(http.FileServer(http.Dir(dir)))
-				defer srv.Close()
-				store := t.TempDir()
-				for _, cache := range []string{"cold", "warm"} {
-					n, err := downloadGame(t.Context(), srv.URL, dir, store, mode == "range")
-					if err != nil || (n == 0) != (cache == "warm") {
-						t.Fatal(cache, n, err)
-					}
-					playCompatible(t, store)
-					t.Logf("received %d bytes", n)
-					t.Logf("compatibility %s/%s/%s checked", kind, cache, mode)
+		t.Run(kind, func(t *testing.T) {
+			var dir string
+			if kind == "multiple" {
+				p := watchProject(t)
+				dir, _, _ = watchExport(t, p, target)
+				if err := os.Rename(p.Root, p.Root+".offline"); err != nil {
+					t.Fatal(err)
 				}
-			})
-		}
+			} else {
+				dir = previousGames(t, root, target, kind)[kind]
+			}
+			data, err := os.ReadFile(filepath.Join(dir, bundle.ManifestFile))
+			if err != nil || !bytes.Contains(data, []byte(fmt.Sprintf("manifest version=%d", i+1))) {
+				t.Fatalf("manifest %s: %v %.100s", kind, err, data)
+			}
+			d, err := bundle.DecodeData(data, bundle.ManifestFile)
+			if err != nil || (d.Archive != "") != (kind == "single") || (len(d.Packages) > 1) != (kind == "multiple") {
+				t.Fatal(kind, err)
+			}
+			t.Logf("%s engine=%s target=%s", kind, d.Engine, d.Target)
+			for _, mode := range []string{"full", "range"} {
+				t.Run(mode, func(t *testing.T) {
+					srv := httptest.NewServer(http.FileServer(http.Dir(dir)))
+					defer srv.Close()
+					store := t.TempDir()
+					for _, cache := range []string{"cold", "warm"} {
+						n, err := downloadGame(t.Context(), srv.URL, dir, store, mode == "range")
+						if err != nil || (n == 0) != (cache == "warm") {
+							t.Fatal(cache, n, err)
+						}
+						playCompatible(t, store)
+						t.Logf("received %d bytes", n)
+						t.Logf("compatibility %s/%s/%s checked", kind, cache, mode)
+					}
+				})
+			}
+		})
 	}
 }
 
@@ -168,7 +174,7 @@ func downloadGame(ctx context.Context, url, src, dst string, ranges bool) (int64
 // Start the previous release's original manifest and game data with this revision's player.
 func buildCompatibleGames(t *testing.T, fixture string, player *job) {
 	t.Helper()
-	games := previousGames(t, player.opt.Engine, webTarget)
+	games := previousGames(t, player.opt.Engine, webTarget, "loose", "single")
 	p := watchProject(t)
 	out := filepath.Join(fixture, "compatibility")
 	snap, release, err := Fresh(p)

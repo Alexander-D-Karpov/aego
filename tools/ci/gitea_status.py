@@ -15,6 +15,8 @@ JOBS = (
     "darwin arm64 native",
     "darwin amd64 native",
     "linux amd64 native",
+    "windows amd64 delivery",
+    "darwin amd64 delivery",
 )
 
 

@@ -31,17 +31,22 @@ jobs:
   native:
     needs: gitea-pending
     if: github.server_url == 'https://github.com'
-    name: ${{ matrix.goos }} ${{ matrix.goarch }} native
+    name: ${{ matrix.goos }} ${{ matrix.goarch }} ${{ matrix.task }}
     # Gitea may assign a runner before evaluating job-level `if`.
     runs-on: ${{ github.server_url == 'https://github.com' && matrix.runner || 'ubuntu-24.04' }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
+        runner: [windows-2025, macos-15, macos-15-intel, ubuntu-24.04]
+        task: ${{ fromJSON(github.ref == 'refs/heads/master' && '["native","delivery"]' || '["native"]') }}
+        exclude:
+          - { runner: macos-15, task: delivery }
+          - { runner: ubuntu-24.04, task: delivery }
         include:
-          - { runner: windows-2025, goos: windows, goarch: amd64 }
+          - { runner: windows-2025, goos: windows, goarch: amd64, split: true }
           - { runner: macos-15, goos: darwin, goarch: arm64 }
-          - { runner: macos-15-intel, goos: darwin, goarch: amd64 }
+          - { runner: macos-15-intel, goos: darwin, goarch: amd64, split: true }
           - { runner: ubuntu-24.04, goos: linux, goarch: amd64 }
     defaults:
       run:
@@ -49,6 +54,8 @@ jobs:
     env:
       CGO_ENABLED: '1'
       AEGO_LANG: en
+      SDL_AUDIO_DRIVER: dummy
+      SDL_AUDIODRIVER: dummy
       EXPECT_GOOS: ${{ matrix.goos }}
       EXPECT_GOARCH: ${{ matrix.goarch }}
     steps:
@@ -143,19 +150,22 @@ jobs:
           restore-keys: |
             aego-go-v1-${{ steps.go_cache_key.outputs.fingerprint }}-
       - name: Build all packages
+        if: matrix.task == 'native'
         run: go build ./... 2>&1 | tee .cache/github-ci/logs/build.txt
       - name: Native platform tests
-        if: runner.os != 'Linux'
+        if: runner.os != 'Linux' && matrix.task == 'native'
         run: go run ./tools/ci/nativetests 2>&1 | tee .cache/github-ci/logs/tests.txt
       - name: Linux compatibility tests
         if: runner.os == 'Linux'
         run: go test -count=1 ./asset/... ./engine/... ./runtime/... ./update/... 2>&1 | tee .cache/github-ci/logs/tests.txt
       - name: Strict headless smoke
+        if: matrix.task == 'native'
         run: go run ./cmd/sandbox --demo headless --frames 600 --strict-allocs
       - name: CLI and headless runtime smoke
+        if: matrix.task == 'native'
         run: bash tools/ci/github-cli-smoke.sh 2>&1 | tee .cache/github-ci/logs/cli-smoke.txt
       - name: Desktop export, delivery and recovery
-        if: github.ref == 'refs/heads/master'
+        if: github.ref == 'refs/heads/master' && (matrix.task == 'delivery' || !matrix.split)
         env:
           PYTHONUTF8: '1'
         run: |
@@ -163,12 +173,13 @@ jobs:
           python=(python3)
           if [[ "$RUNNER_OS" == Windows ]]; then
             python=(py -3)
+            go build -buildvcs=false -trimpath -tags aego_nonative -o "$RUNNER_TEMP/check-cli.exe" ./cmd/aego
             export AEGO_TEST_OPENGL="$(cygpath -w "$(dirname "$(command -v gcc)")/opengl32.dll")"
           fi
           target="${EXPECT_GOOS/darwin/macos}-$EXPECT_GOARCH"
           "${python[@]}" -B tools/ci/developer_capture.py --desktop "$target" .cache/github-ci/desktop
       - name: Preserve desktop observations
-        if: always() && github.ref == 'refs/heads/master'
+        if: always() && github.ref == 'refs/heads/master' && (matrix.task == 'delivery' || !matrix.split)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: desktop-${{ matrix.goos }}-${{ matrix.goarch }}-${{ github.run_attempt }}
@@ -176,22 +187,22 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Build Windows portable and installer
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && matrix.task == 'native'
         run: bash tools/ci/github-windows-package.sh 2>&1 | tee .cache/github-ci/logs/windows-package.txt
       - name: Test user PATH preservation
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && matrix.task == 'native'
         shell: pwsh
         run: ./tools/release/windows/path_test.ps1
       - name: Test Windows installer bootstrap
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && matrix.task == 'native'
         shell: pwsh
         run: ./tools/release/windows/install_test.ps1
       - name: Native silent installer and uninstaller
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && matrix.task == 'native'
         shell: pwsh
         run: ./tools/ci/github-windows-installer-smoke.ps1
       - name: Build macOS app bundle
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && matrix.task == 'native'
         run: bash tools/ci/github-macos-package.sh 2>&1 | tee .cache/github-ci/logs/macos-package.txt
       - name: Package Linux CLI
         if: runner.os == 'Linux'
@@ -213,7 +224,7 @@ jobs:
           retention-days: 14
       - name: Check optional Go cache upload
         id: go_cache_size
-        if: ${{ success() && steps.go_cache_key.outputs.fingerprint != '' && steps.go_cache.outputs.cache-hit != 'true' }}
+        if: ${{ success() && matrix.task == 'native' && steps.go_cache_key.outputs.fingerprint != '' && steps.go_cache.outputs.cache-hit != 'true' }}
         continue-on-error: true
         env:
           GO_BUILD_CACHE_PATH: ${{ steps.go_cache_key.outputs.path }}
@@ -239,12 +250,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: native-logs-${{ matrix.goos }}-${{ matrix.goarch }}
+          name: ${{ matrix.task }}-logs-${{ matrix.goos }}-${{ matrix.goarch }}
           path: .cache/github-ci/logs/
           include-hidden-files: true
           if-no-files-found: ignore
       - name: Upload Windows portable
-        if: runner.os == 'Windows' && success()
+        if: runner.os == 'Windows' && matrix.task == 'native' && success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: windows-amd64-portable-unsigned
@@ -252,7 +263,7 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
       - name: Upload Windows installer
-        if: runner.os == 'Windows' && success()
+        if: runner.os == 'Windows' && matrix.task == 'native' && success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: windows-amd64-installer-unsigned
@@ -260,7 +271,7 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
       - name: Upload macOS app
-        if: runner.os == 'macOS' && success()
+        if: runner.os == 'macOS' && matrix.task == 'native' && success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: macos-${{ matrix.goarch }}-app-not-notarized

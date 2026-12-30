@@ -10,6 +10,10 @@ ephemeral GitHub-hosted runner. macOS bundles are ad-hoc signed, not notarized.
 These jobs are not evidence of platform support until they actually pass on
 their respective runners.
 
+On master, Windows and Intel macOS run desktop delivery tests in parallel
+with packaging and native tests. Linux and Apple silicon run delivery in the
+native job. All six results are required for the same commit.
+
 On Gitea, the GitHub-only matrix routes to the Linux runner before being
 skipped. This prevents Windows and macOS entries from waiting indefinitely for
 runners that Gitea does not have. On GitHub, the actual native labels are used.
@@ -30,7 +34,7 @@ restrict the allowed workflows so historical release jobs cannot run. Use a
 separate repository-scoped credential for the mirror; do not put it in a URL.
 Gitea's build-and-publish job remains paused. `github-release-mirror.yml`
 copies already-published Gitea releases and assets to GitHub after the current
-master passes Gitea Linux CI and all four real GitHub native jobs. It also
+master passes Gitea Linux CI and all six GitHub platform jobs. It also
 checks periodically and can be dispatched manually from master. Versioned
 stable releases are published normally, with the highest stable version marked
 Latest; nightly, beta versions, and the stable-channel pointer are prereleases.

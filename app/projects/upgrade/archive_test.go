@@ -174,13 +174,32 @@ func useLegacyInput(t *testing.T, src string) {
 	file(t, filepath.Join(src, project.FileName), raw[:span.Start]+legacy+raw[span.End:])
 }
 
+func insertSection(t *testing.T, raw, section string) string {
+	t.Helper()
+	header, body, ok := strings.Cut(raw, "\n")
+	if !ok || !strings.HasSuffix(strings.TrimSpace(header), "{") {
+		t.Fatal("unexpected archived project header")
+	}
+	return header + "\n" + section + body
+}
+
+func TestInsertArchivedSection(t *testing.T) {
+	for _, newline := range []string{"\n", "\r\n"} {
+		header := "project version=1 {" + newline
+		body := "  name=demo" + newline + "}" + newline
+		if got := insertSection(t, header+body, oldWeather); got != header+oldWeather+body {
+			t.Fatalf("changed archived text for %q: %q", newline, got)
+		}
+	}
+}
+
 func archiveChanges(t *testing.T, h historicProject, src string) {
 	t.Helper()
 	ctx := t.Context()
 	doc := filepath.Join(src, project.FileName)
 	raw := sourceText(t, src, project.FileName)
 	const extra = "  tool.private { title=\"Маяк\" } // retained by the author\r\n"
-	file(t, doc, strings.Replace(raw, "{\n", "{\n"+extra, 1))
+	file(t, doc, insertSection(t, raw, extra))
 	marker := "tests/данные/кадр.txt"
 	file(t, filepath.Join(src, marker), "untracked")
 	pl := review(t, src)
@@ -306,7 +325,7 @@ func TestArchivedPreview(t *testing.T) {
 		t.Run(h.version, func(t *testing.T) {
 			src := h.extract(t)
 			raw := sourceText(t, src, project.FileName)
-			file(t, filepath.Join(src, project.FileName), strings.Replace(raw, "{\n", "{\n"+oldWeather, 1))
+			file(t, filepath.Join(src, project.FileName), insertSection(t, raw, oldWeather))
 			checkDiff(t, src)
 			if _, err := os.Stat(filepath.Join(src, ".aego")); !errors.Is(err, fs.ErrNotExist) {
 				t.Fatal("preview wrote to source", err)

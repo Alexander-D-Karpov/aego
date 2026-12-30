@@ -106,7 +106,9 @@ that produced each timing and the report contents. It reopens the result
 without network or checkout access under a Unicode directory name.
 The verified directory appears only after the second read succeeds.
 
-GitHub Native runs the desktop matrix on each `master` host. For example,
+GitHub Native runs the desktop matrix on each `master` host. Windows and
+Intel macOS have separate delivery jobs so packaging can run in parallel.
+A failed delivery job can be retried without rebuilding the installer. For example,
 `python3 -B tools/ci/developer_capture.py --desktop macos-arm64 OUTPUT` on
 Apple silicon checks telemetry consent, exports, package delivery and upgrades.
 Use a full clone with the prepared native libraries. Other host names are
