@@ -16,6 +16,7 @@ from worktree_manifest import inventory
 ROOT = Path(__file__).resolve().parents[2]
 CASES = Path(__file__).with_name("developer_cases.tsv")
 PLAN = 2
+AUDIT_CASES = ("S16-A01", "S16-A02", "S16-A03")
 IDS = [f"S16-{g}{n:02d}" for g in "ABCDEFGHIJKL" for n in range(1, 11)]
 DESKTOP = ("linux-amd64", "windows-amd64", "macos-amd64", "macos-arm64")
 WEB = tuple(f"web/{b}/{r}" for b, r in product(("chromium", "firefox"), ("webgl2", "canvas2d")))
@@ -183,6 +184,7 @@ def validate_attempt(attempt, base, key, checked, row):
     matched = False
     matrix = delivery_matrix(row) if status == "PASS" else {}
     test_logs = []
+    repository = []
     for record in attempt["evidence"]:
         rel = Path(record["path"])
         if rel.is_absolute() or ".." in rel.parts:
@@ -194,6 +196,8 @@ def validate_attempt(attempt, base, key, checked, row):
             checked[path] = sha(path)
         if record["sha256"] != checked[path]:
             raise ValueError(f"{key}: changed evidence")
+        if record.get("kind") == "repository":
+            repository.append(path)
         if matrix and record.get("kind") == "test-log":
             test_logs.append(path)
         if record.get("kind") != "observation":
@@ -221,6 +225,13 @@ def validate_attempt(attempt, base, key, checked, row):
         matched = True
     if not matched:
         raise ValueError(f"{key}: missing observation")
+    if row["case"] in AUDIT_CASES and status == "PASS":
+        if len(repository) != 1 or checked[repository[0]] != attempt["buildId"] or repository[0].stat().st_size > 2 << 20:
+            raise ValueError(f"{key}: missing repository audit")
+        report = json.loads(repository[0].read_bytes(), object_pairs_hook=unique)
+        if (report["history"]["candidate"] != row["sourceCommit"]
+                or report["history"]["candidateDigest"] != row["sourceTree"] or not report["cycle"]):
+            raise ValueError(f"{key}: audit does not cover this commit")
     if matrix:
         if len(test_logs) != 1:
             raise ValueError(f"{key}: expected one delivery log")

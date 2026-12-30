@@ -15,6 +15,7 @@ import time
 import sys
 
 import developer_acceptance as acceptance
+import developer_baseline as baseline
 
 ROOT = acceptance.ROOT
 
@@ -773,8 +774,13 @@ def resume_batches(directory, planned):
     return restored
 
 
-def selection(only, *, native_gl=False):
+def selection(only, *, native_gl=False, audit=False):
     available = list(fixtures(native_gl=native_gl))
+    if audit:
+        for row in acceptance.cases():
+            if row["id"] in acceptance.AUDIT_CASES:
+                for phase, step in product(("baseline", "candidate"), row["variants"].split()):
+                    available.append((row["id"], f"{phase}/{step}", "audit", "", step, phase))
     if only is None:
         return available
     cases = [case.strip() for case in only.split(",")]
@@ -897,8 +903,39 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 save_batch(output, batch)
 
 
-def run(output, *, native_gl=False, resume="", only=None):
-    selected = selection(only, native_gl=native_gl)
+def capture_history(output, rows, selected, actions, inputs, retry):
+    if not selected:
+        return
+    started = datetime.now(timezone.utc).isoformat()
+    begin = time.monotonic_ns()
+    summary = baseline.verify_cycle(ROOT, *inputs, actions)
+    elapsed = (time.monotonic_ns() - begin) // 1_000_000
+    path = unused_path(output, "repository", ".json")
+    write(path, summary)
+    audit = record(path, "repository")
+    batch = []
+    for case, variant, _, _, step, phase in selected:
+        row = rows[case, variant]
+        if row["status"] == "PASS":
+            continue
+        observation = unused_path(output, case + "-" + variant.replace("/", "-"), ".json")
+        attempt = dict(buildId=audit["sha256"], candidateId=row["sourceTree"], started=started,
+                       command="developer_capture.py --audit SOURCE REPORTS",
+                       durationMs=elapsed, environment=platform.platform(), status="PASS",
+                       observed=baseline.observation(summary, phase, step), reason="")
+        if row["attempts"]:
+            attempt["retryReason"] = retry
+        fields = ("case", "variant", "sourceTree", "sourceCommit", "testRevision", "planVersion", "fixture")
+        write(observation, {**{k: row[k] for k in fields}, **attempt, "checks": {step: True}})
+        attempt["evidence"] = [audit, record(observation, "observation")]
+        row.update(status="PASS", attempts=[*row["attempts"], attempt], reason="")
+        batch.append((row, step, phase))
+    if batch:
+        save_batch(output, batch)
+
+
+def run(output, *, native_gl=False, resume="", only=None, audit=None):
+    selected = selection(only, native_gl=native_gl, audit=audit is not None)
     output = output.resolve()
     source, actions = acceptance.identity()
     planned = {(row["case"], row["variant"]): row for row in acceptance.plan(source, actions)}
@@ -922,7 +959,10 @@ def run(output, *, native_gl=False, resume="", only=None):
             for row in planned.values():
                 print(json.dumps(row, ensure_ascii=False), file=out)
         rows = {key: dict(row) for key, row in planned.items()}
-    capture(output, rows, selected=selected, retry_reason=resume)
+    historical = [s for s in selected if s[2] == "audit"]
+    if historical:
+        capture_history(output, rows, historical, actions, [p.resolve(strict=True) for p in audit], resume)
+    capture(output, rows, selected=[s for s in selected if s[2] != "audit"], retry_reason=resume)
     if acceptance.identity() != (source, actions):
         raise ValueError("source changed during execution")
     counts = acceptance.reconcile(planned.values(), rows.values(), output)
@@ -937,11 +977,13 @@ def run(output, *, native_gl=False, resume="", only=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--audit", type=Path, nargs=2, metavar=("SOURCE", "REPORTS"),
+                        help="check the original checkout and archived 14/15 reports from a clean clone")
     parser.add_argument("--native-gl", action="store_true", help="include the hidden Linux OpenGL matrix")
     parser.add_argument("--resume", metavar="REASON", default="", help="reuse checked groups from this exact source and retry the rest")
     parser.add_argument("--only", metavar="CASES", help="run selected cases, e.g. S16-I01,S16-I06, retaining the full plan")
     args = parser.parse_args()
     try:
-        sys.exit(run(args.directory, native_gl=args.native_gl, resume=args.resume, only=args.only))
+        sys.exit(run(args.directory, native_gl=args.native_gl, resume=args.resume, only=args.only, audit=args.audit))
     except (ValueError, KeyError, OSError, subprocess.SubprocessError) as exc:
         sys.exit(str(exc))

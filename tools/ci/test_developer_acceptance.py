@@ -11,6 +11,21 @@ import developer_acceptance as a
 
 
 class TestPlan(unittest.TestCase):
+    def test_protected_data_rejects_changed_bytes_and_outside_paths(self):
+        import developer_baseline as b
+        file = self.root / "sample"
+        file.write_bytes(b"old")
+        hashes = {file.name: a.sha(file)}
+        self.assertEqual(b.verify_files(self.root, hashes), 1)
+        file.write_bytes(b"new")
+        with self.assertRaisesRegex(ValueError, "protected"):
+            b.verify_files(self.root, hashes)
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            b.checksums(file, hashes[file.name])
+        file.write_text("sum  ../outside")
+        with self.assertRaisesRegex(ValueError, "checksum path"):
+            b.checksums(file, a.sha(file))
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -34,6 +49,26 @@ class TestPlan(unittest.TestCase):
 
     def check(self, *results):
         return a.reconcile([self.planned], results, self.root)
+
+    def test_repository_check_rejects_a_different_source(self):
+        from developer_capture import record
+        for row in (self.planned, self.row, self.proof):
+            row.update(case="S16-A01", fixture="repo", variant="candidate/tag")
+        self.write()
+        with self.assertRaisesRegex(ValueError, "missing repository audit"):
+            self.check(self.row)
+        file = self.root / "audit.json"
+        for candidate in ("other", "tree"):
+            file.write_text(json.dumps(dict(history=dict(candidate="commit", candidateDigest=candidate),
+                                            cycle=[["go", "test"]])))
+            self.attempt["buildId"] = self.proof["buildId"] = a.sha(file)
+            self.write()
+            self.attempt["evidence"].append(record(file, "repository"))
+            if candidate == "other":
+                with self.assertRaisesRegex(ValueError, "audit does not cover"):
+                    self.check(self.row)
+            else:
+                self.check(self.row)
 
     def test_delivery_requires_each_browser_and_renderer_once(self):
         from developer_capture import airlock_cases, guide_observed, record
@@ -289,6 +324,33 @@ class TestCapture(unittest.TestCase):
                 name = f"TestLegacyExportCLI/{game}/{mode}"
                 matched = all(re.fullmatch(p, s) for p, s in zip(pattern.split("/"), name.split("/"), strict=True))
                 self.assertEqual(matched, ("id", name, "msg") in batch)
+
+    def test_repository_audit_is_explicit(self):
+        from developer_capture import selection
+        cases = {"S16-A01", "S16-A02", "S16-A03"}
+        ids = ",".join(sorted(cases))
+        with self.assertRaisesRegex(ValueError, "no local runner"):
+            selection(ids)
+        expected = {(r["case"], r["variant"]) for r in a.plan({}, {}) if r["case"] in cases}
+        actual = [(case, variant) for case, variant, *_ in selection(ids, audit=True)]
+        self.assertEqual(set(actual), expected)
+        self.assertEqual(len(actual), 20)
+
+    def test_archive_status_and_coverage(self):
+        import developer_baseline as b
+        rows = [dict(id=i % 87, variant=i, platform="linux", renderer="gl", commit=b.RELEASE,
+                     tree=b.TREE, raw_status="PASS", acceptance="PASS") for i in range(213)]
+        for row in rows[-2:]:
+            row.update(raw_status="NOT_RUN", acceptance="ACCEPTED_BY_OWNER")
+        self.assertEqual(b.previous(rows, "14")["passed"], 211)
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            b.previous(rows[:-1] + [rows[-2]], "14")
+        rows[-1].update(raw_status="PASS", acceptance="PASS")
+        with self.assertRaisesRegex(ValueError, "status"):
+            b.previous(rows, "14")
+        self.assertEqual(b.effects([{"changes": False}]), b.effects([{"tolerance": 0}]))
+        self.assertNotEqual(b.effects([{"changes": True}]), b.effects([{}]))
+        self.assertNotEqual(b.effects([{"tolerance": 1}]), b.effects([{}]))
 
     def test_unique_variants(self):
         from developer_capture import fixtures, local_target
