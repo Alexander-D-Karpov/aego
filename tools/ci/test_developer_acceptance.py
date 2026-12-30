@@ -301,6 +301,20 @@ class TestCapture(unittest.TestCase):
                     for invalid in (first, second, first + first + second, first + second.replace("/release/", "/debug/")):
                         self.assertFalse(guide_observed(invalid, msg))
 
+    def test_studio_retries_are_isolated_by_version(self):
+        from developer_capture import test_batches, guide_observed
+        items = [(phase, f"TestStudioBrowser/{phase}", f"{phase}/studio chromium checked && {phase}/studio firefox checked")
+                 for phase in ("baseline", "candidate")]
+        batches = list(test_batches("studio-tools-artstudio-release", items))
+        self.assertEqual(len(batches), 2)
+        for index, (_, pattern, rows) in enumerate(batches):
+            phase, _, checks = items[index]
+            self.assertEqual(rows, [items[index]])
+            self.assertEqual(pattern, f"^TestStudioBrowser$/^{phase}$")
+            log = f"browser.go:76: {phase}/studio chromium checked"
+            self.assertFalse(guide_observed(log, checks))
+            self.assertTrue(guide_observed(log + "\n" + log.replace("chromium", "firefox"), checks))
+
     def test_browser_legacy_batches(self):
         from developer_capture import export_cases, test_batches
         items = [(variant, test, msg) for case, variant, mode, _, test, msg in export_cases()
@@ -416,7 +430,7 @@ class TestCapture(unittest.TestCase):
             (r["case"], r["variant"]) for r in a.plan({}, {})
             if "S16-A04" <= r["case"] <= "S16-A10" or r["case"].startswith(("S16-B", "S16-C")) or "S16-D01" <= r["case"] <= "S16-D08"
             or r["case"] in ("S16-E01", "S16-E02", "S16-E03", "S16-E04", "S16-E05", "S16-E06", "S16-E07", "S16-E08", "S16-E09", "S16-E10", "S16-F01", "S16-F02", "S16-F03", "S16-F04", "S16-F05", "S16-F09", "S16-G01", "S16-G02", "S16-G03", "S16-G04", "S16-G05", "S16-G06", "S16-G07", "S16-G08", "S16-G09", "S16-G10", "S16-H01", "S16-H02", "S16-H03", "S16-H04", "S16-H05", "S16-H06", "S16-H07", "S16-H08", "S16-H09", "S16-H10", "S16-L01", "S16-L02", "S16-L03", "S16-L04")
-            or (r["case"] == "S16-L08" and target == "linux-amd64" and r["variant"].endswith("/lifecycle-100"))
+            or (r["case"] == "S16-L08" and target == "linux-amd64" and r["variant"].endswith(("/lifecycle-100", "/studio")))
             or (r["case"] == "S16-L07" and target == "linux-amd64" and r["variant"].startswith(target+"/"))
             or (r["case"] == "S16-L06" and target == "linux-amd64" and r["variant"].split("/")[1] in (target, "web"))
             or (r["case"].startswith("S16-I") and r["variant"].split("/")[1] == "web")

@@ -316,6 +316,9 @@ def fixtures(*, native_gl=False):
         for phase in ("baseline", "candidate"):
             yield ("S16-L08", f"{phase}/lifecycle-100", "export", "app/export",
                    f"TestEditorLifetimes/{phase}", f"{phase}/lifecycle-100 checked")
+            checks = " && ".join(f"{phase}/studio {browser} checked" for browser in ("chromium", "firefox"))
+            yield ("S16-L08", f"{phase}/studio", "studio", "tools/artstudio/release",
+                   f"TestStudioBrowser/{phase}", checks)
         for package, profile, action in product(("tar", "appimage"), ("clean-profile", "existing-profile"),
                                                 ("first", "upgrade", "repeat", "rollback")):
             variant = f"linux-amd64/{package}/{profile}/{action}"
@@ -686,7 +689,7 @@ def fixtures(*, native_gl=False):
 
 
 def test_batches(name, items):
-    if name in ("export-app-export", "export-app-projects-upgrade", "browser-app-export", "window-app-export"):
+    if name in ("studio-tools-artstudio-release", "export-app-export", "export-app-projects-upgrade", "browser-app-export", "window-app-export"):
         groups = {}
         legacy = {}
         legacy_test = "TestBrowserLegacyCLI" if name == "browser-app-export" else "TestLegacyExportCLI"
@@ -789,7 +792,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
         if mode == "wasm":
             env.update(GOOS="js", GOARCH="wasm")
         tags = (["aego_nonative"] if mode == "nonative" else []) + (["aego_runtime"] if release else [])
-        if mode in ("export", "browser", "window"):
+        if mode in ("export", "browser", "window", "studio"):
             tags.append("aego_export_smoke")
         if package == "tests/update":
             tags.append("aego_update")
@@ -818,12 +821,19 @@ def capture(output, rows, *, selected=None, retry_reason=""):
             environment = f"{host}, Playwright, muted, gzip, " + subprocess.check_output(["node", "--version"], text=True).strip()
             if sys.platform.startswith("linux"):
                 runner = ["sh", os.path.relpath(ROOT / "tools/websmoke/private-xvfb.sh", ROOT / package)]
+        if mode == "studio":
+            environment = f"{host}, isolated loopback HTTPS, temporary NSS profiles, muted Chromium and Firefox"
         if mode == "wasm":
             root = subprocess.check_output(["go", "env", "GOROOT"], text=True).strip()
             runner = [str(Path(root) / "lib" / "wasm" / "go_js_wasm_exec")]
             environment += " Node " + subprocess.check_output(["node", "--version"], text=True).strip()
         with tempfile.TemporaryDirectory() as tmp:
             exe = Path(tmp) / ("test.exe" if os.name == "nt" else "test")
+            if mode == "studio":
+                cache = subprocess.check_output(["go", "env", "GOCACHE"], text=True).strip()
+                runner = ["bwrap", "--unshare-net", "--die-with-parent", "--ro-bind", "/", "/",
+                          "--dev", "/dev", "--proc", "/proc", "--bind", tmp, tmp, "--bind", cache, cache,
+                          "--setenv", "TMPDIR", tmp, "--setenv", "GOTMPDIR", tmp, "--"]
             build = ["go", "test", "-c", *flags, "-o", str(exe), "./" + package]
             subprocess.run(build, cwd=ROOT, env=env, check=True)
             digest = acceptance.sha(exe)
@@ -837,6 +847,8 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                     batch_environment = f"{host} private X11 display, stock browsers, muted, uncompressed HTTP"
                 cmd = [*runner, str(exe), "-test.v", "-test.count=1", "-test.run=" + pattern]
                 command = (shlex.join(build) + " && (cd " + package + " && " + shlex.join(cmd) + ")").replace(str(exe), '"$BIN"')
+                if mode == "studio":
+                    command = command.replace(tmp, '"$(dirname "$BIN")"')
                 if mode == "browser":
                     command = "unset AEGO_EPISODE_CASE && export AEGO_WEB_BROTLI=off LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 && " + command
                 if mode == "window":
@@ -850,7 +862,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 command = 'export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy && BIN="$(mktemp -d)/test" && ' + command
                 started = datetime.now(timezone.utc).isoformat()
                 begin = time.monotonic_ns()
-                code = run_tests(cmd, ROOT / package, env, log, timeout=900 if mode == "browser" or package == "tests/update" else 300)
+                code = run_tests(cmd, ROOT / package, env, log, timeout=900 if mode in ("browser", "studio") or package == "tests/update" or group.startswith("export-app-export-TestEditorLifetimes-") else 300)
                 elapsed = (time.monotonic_ns() - begin) // 1_000_000
                 text = log.read_text(encoding="utf8")
                 proof_log = record(log, "test-log")
@@ -919,7 +931,7 @@ def capture_history(output, rows, selected, actions, inputs, retry):
         save_batch(output, batch)
 
 
-def run(output, *, native_gl=False, resume="", only=None, audit=None, try_site=None, try_target=None):
+def run(output, *, native_gl=False, resume="", only=None, audit=None, try_site=None, try_target=None, measurement=None):
     output = output.resolve()
     source, actions = acceptance.identity()
     planned = {(row["case"], row["variant"]): row for row in acceptance.plan(source, actions)}
@@ -927,8 +939,16 @@ def run(output, *, native_gl=False, resume="", only=None, audit=None, try_site=N
         raise ValueError("--try-target requires --try-site")
     catalog = developer_try.cases(planned, try_target) if try_site else ()
     selected = selection(only, native_gl=native_gl, audit=audit is not None, catalog=catalog)
+    if measurement:
+        if only != "S16-L08":
+            raise ValueError("--measurement requires --only S16-L08")
+        selected = [item for item in selected if item[1].endswith("/" + measurement)]
+        if not selected:
+            raise ValueError(f"no local runner for {measurement}")
     config = {"nativeGL": native_gl, "platform": platform.platform(),
               "go": subprocess.check_output(["go", "version"], text=True).strip()}
+    if measurement:
+        config["measurement"] = measurement
     if try_site:
         try_site = try_site.resolve(strict=True)
         config["catalog"] = developer_try.identity(try_site, source, actions)
@@ -978,12 +998,13 @@ if __name__ == "__main__":
                         help="check the original checkout and archived 14/15 reports from a clean clone")
     parser.add_argument("--try-site", type=Path, help="include the Try catalog built from this source")
     parser.add_argument("--try-target", choices=("native", *acceptance.WEB), help="run only one catalog target")
+    parser.add_argument("--measurement", choices=("lifecycle-100", "studio"), help="select one measurement for S16-L08")
     parser.add_argument("--native-gl", action="store_true", help="include the hidden Linux OpenGL matrix")
     parser.add_argument("--resume", metavar="REASON", default="", help="reuse checked groups from this exact source and retry the rest")
     parser.add_argument("--only", metavar="CASES", help="run selected cases, e.g. S16-I01,S16-I06, retaining the full plan")
     args = parser.parse_args()
     try:
         sys.exit(run(args.directory, native_gl=args.native_gl, resume=args.resume, only=args.only, audit=args.audit,
-                     try_site=args.try_site, try_target=args.try_target))
+                     try_site=args.try_site, try_target=args.try_target, measurement=args.measurement))
     except (ValueError, KeyError, OSError, subprocess.SubprocessError) as exc:
         sys.exit(str(exc))

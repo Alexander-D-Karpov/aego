@@ -58,6 +58,17 @@ Use `--only S16-A08,S16-A09` to compare Release builds and check input fingerpri
 
 On Linux amd64, `--only S16-L06` builds two versions of each game in Development and Release. It needs Xvfb, xdotool, Chromium and Firefox. The runner checks the renderer, network requests, cache hits and tab visibility in fresh browser profiles. For desktop exports it starts the SDL player from a separate working directory, hides and restores its window, and checks frame traces. Development uses loose files. Release downloads the catalog from a local server and resumes an interrupted update. Both profile checks must pass for each result.
 
+Use `--only S16-L07` on Linux amd64 to try the archive and AppImage with fresh and existing profiles. Supply the pinned `APPIMAGETOOL` and `APPIMAGE_RUNTIME` from `tools/release/appimage.sh`. The test builds 0.15.1 and the current CLI, starts the editor on a private X display, checks a damaged manifest and rolls back through a loopback server. It generates a temporary update key and leaves the installed editor alone.
+
+For the Linux measurements, start from a clean clone with the 0.15.1 commit and a prepared Go cache. Run each command with a fresh output directory.
+
+| Options | What to check |
+|---|---|
+| `--only S16-L08 --measurement lifecycle-100` | Compare 100 Play sessions on both versions. On the current version also attach the debugger, reopen crash reports and load a chapter repeatedly. Compare the heap, goroutines and open files every 25 cycles. |
+| `--only S16-L08 --measurement studio` | Build both versions of Studio, check the files over local HTTPS and restore an unsaved sprite after reloading Chromium and Firefox. |
+
+Studio requires Bubblewrap, OpenSSL, certutil and Playwright. Set `ARTSTUDIO_PYTHON` to the prepared Python interpreter. Use `ARTSTUDIO_CHROMIUM_EXECUTABLE` and `ARTSTUDIO_FIREFOX_EXECUTABLE` for browsers installed outside Playwright. Each run uses a private network namespace with only loopback. Certificate trust is confined to temporary browser profiles and the test process.
+
 Use `--only S16-L02` to replay the stable platformer, Signal Station and the top-down game in English and Russian at 30, 60 and 144 FPS. The launcher also creates an empty project and opens the older 2D template. Both are moved after export. The check replays the same scenario at the new path and starts the exported player without the original directory. Prepare the native toolchain and SDL first.
 
 For browser error reports, consent and native diagnostic providers, use
