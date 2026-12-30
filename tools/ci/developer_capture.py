@@ -197,10 +197,9 @@ def build_cases(target):
 
 
 def launch_cases():
-    if local_target() != "linux-amd64":
-        return
+    host = local_target()
     for game, target, phase in product(*acceptance.dimensions("L06", "launch")):
-        if target != local_target() and target not in acceptance.WEB:
+        if target != host and not (host == "linux-amd64" and target in acceptance.WEB):
             continue
         web = target in acceptance.WEB
         suite = "TestBrowserLaunchCache" if web else "TestDesktopLaunchCache"
@@ -783,7 +782,7 @@ def selection(only, *, native_gl=False, audit=False, catalog=()):
 def desktop_selection(planned, target, only=None):
     if target not in acceptance.DESKTOP or target != local_target():
         raise ValueError("desktop acceptance must run on the requested host")
-    ids = {c for c, _ in planned if c in ("S16-D09", "S16-D10") or c[4] in "IJK"}
+    ids = {c for c, _ in planned if c in ("S16-D09", "S16-D10", "S16-L06") or c[4] in "IJK"}
     if only is not None:
         cases = [s.strip() for s in only.split(",")]
         if not set(cases) <= ids or len(cases) != len(set(cases)):
@@ -839,7 +838,13 @@ def capture(output, rows, *, selected=None, retry_reason=""):
             env.update(SDL_VIDEODRIVER="offscreen", LIBGL_ALWAYS_SOFTWARE="1",
                        GALLIUM_DRIVER="llvmpipe", LP_NUM_THREADS="2")
             environment = f"{host} SDL offscreen, software GL requested, dummy audio, temporary fixtures"
-        if mode == "window":
+        if mode == "window" and not sys.platform.startswith("linux"):
+            if os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted" or os.environ.get("GITHUB_ACTIONS") != "true":
+                raise ValueError("desktop window checks require an isolated hosted runner")
+            if os.name == "nt" and not Path(env.get("AEGO_TEST_OPENGL", "")).is_file():
+                raise ValueError("expected MSYS2 Mesa driver for the Windows launch checks")
+            environment = f"{host} hosted desktop, SDL window, dummy audio"
+        if mode == "window" and sys.platform.startswith("linux"):
             env.update(LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="2", SDL_VIDEODRIVER="x11")
             runner = ["sh", os.path.relpath(ROOT / "tools/websmoke/private-xvfb.sh", ROOT / package)]
             environment = f"{host} private X11 display, visible SDL window, software GL requested, dummy audio"
@@ -884,7 +889,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                     command = 'SOURCE="$PWD" && ' + command
                 if mode == "browser":
                     command = "unset AEGO_EPISODE_CASE && export AEGO_WEB_BROTLI=off LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 && " + command
-                if mode == "window":
+                if mode == "window" and sys.platform.startswith("linux"):
                     command = "export SDL_VIDEODRIVER=x11 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 && " + command
                 if mode == "wasm":
                     command = "GOOS=js GOARCH=wasm " + command
@@ -895,7 +900,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 command = f'export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy && BIN="$(mktemp -d)/{exe.name}" && ' + command
                 started = datetime.now(timezone.utc).isoformat()
                 begin = time.monotonic_ns()
-                extended = (mode in ("browser", "studio") or package in ("tests/update", "app/projects/upgrade")
+                extended = (mode in ("browser", "studio", "window") or package in ("tests/update", "app/projects/upgrade")
                             or group.startswith(("export-app-export-TestEditorLifetimes-", "export-app-export-TestPairedPerformance")))
                 code = run_tests(cmd, ROOT / package, env, log, timeout=900 if extended else 300)
                 elapsed = (time.monotonic_ns() - begin) // 1_000_000

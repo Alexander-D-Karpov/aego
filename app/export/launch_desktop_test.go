@@ -1,4 +1,4 @@
-//go:build aego_export_smoke && !js
+//go:build aego_export_smoke && (linux || windows || darwin)
 
 package export
 
@@ -9,7 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -19,10 +19,20 @@ import (
 )
 
 func TestDesktopLaunchCache(t *testing.T) {
-	checkLaunchVersions(t, "host", launchLinuxVersions)
+	if runtime.GOOS != "linux" && (os.Getenv("GITHUB_ACTIONS") != "true" || os.Getenv("RUNNER_ENVIRONMENT") != "github-hosted") {
+		t.Fatal("desktop tests require an isolated hosted runner")
+	}
+	checkLaunchVersions(t, "host", launchDesktopVersions)
 }
 
-func launchLinuxVersions(t *testing.T, _, game string, builds [2]*Report) {
+func launchData(r *Report) string {
+	if runtime.GOOS == "darwin" {
+		return filepath.Join(r.Out, filepath.Dir(r.Binary), "..", "Resources", bundle.DataDir)
+	}
+	return filepath.Join(r.Out, bundle.DataDir)
+}
+
+func launchDesktopVersions(t *testing.T, _, game string, builds [2]*Report) {
 	home := filepath.Join(t.TempDir(), "Новый профиль")
 	if err := os.Mkdir(home, 0700); err != nil {
 		t.Fatal(err)
@@ -30,12 +40,12 @@ func launchLinuxVersions(t *testing.T, _, game string, builds [2]*Report) {
 	original, updated := builds[0], builds[1]
 	run := func(phase, data string, r *Report) {
 		t.Helper()
-		runLinuxGame(t, home, data, r, phase == "hidden")
-		t.Logf("launch %s/%s/%s/%s checked", game, strings.ReplaceAll(r.Target, "/", "-"), r.Profile, phase)
+		runDesktopGame(t, home, data, r, phase == "hidden")
+		t.Logf("launch %s/%s/%s/%s checked", game, strings.ReplaceAll(strings.Replace(r.Target, "darwin/", "macos/", 1), "/", "-"), r.Profile, phase)
 	}
 	if original.Profile == bundle.Development {
 		// Development reads loose files. A missing manifest must never fall back to the previous game.
-		before, after := filepath.Join(original.Out, bundle.DataDir), filepath.Join(updated.Out, bundle.DataDir)
+		before, after := launchData(original), launchData(updated)
 		run("clean", before, original)
 		run("warm", before, original)
 		run("stale", after, updated)
@@ -62,7 +72,7 @@ func launchLinuxVersions(t *testing.T, _, game string, builds [2]*Report) {
 
 	store := t.TempDir()
 	host := func(r *Report, fault string) *episodeHost {
-		dir := filepath.Join(r.Out, bundle.DataDir)
+		dir := launchData(r)
 		c, err := content.Verify(t.Context(), dir)
 		if err != nil {
 			t.Fatal(err)
@@ -114,13 +124,20 @@ func launchLinuxVersions(t *testing.T, _, game string, builds [2]*Report) {
 }
 
 func launchEnvironment(home string) []string {
-	return []string{"HOME=" + home, "XDG_CONFIG_HOME=" + home, "XDG_CACHE_HOME=" + home,
-		"SDL_AUDIO_DRIVER=dummy", "SDL_AUDIODRIVER=dummy", "SDL_VIDEODRIVER=x11",
-		"DISPLAY=" + os.Getenv("DISPLAY"), "XAUTHORITY=" + os.Getenv("XAUTHORITY"),
-		"LIBGL_ALWAYS_SOFTWARE=1", "LP_NUM_THREADS=2"}
+	env := []string{"HOME=" + home, "XDG_CONFIG_HOME=" + home, "XDG_CACHE_HOME=" + home, "SDL_AUDIO_DRIVER=dummy", "SDL_AUDIODRIVER=dummy"}
+	switch runtime.GOOS {
+	case "windows":
+		env = append(env, "USERPROFILE="+home, "APPDATA="+home, "LOCALAPPDATA="+home, "TEMP="+home, "TMP="+home,
+			"PATH="+os.Getenv("PATH"), "SDL_VIDEODRIVER=windows", "SDL_OPENGL_LIBRARY="+os.Getenv("AEGO_TEST_OPENGL"), "GALLIUM_DRIVER=llvmpipe", "LP_NUM_THREADS=2")
+	case "darwin":
+		env = append(env, "CFFIXED_USER_HOME="+home, "TMPDIR="+home, "SDL_VIDEODRIVER=cocoa")
+	default:
+		env = append(env, "SDL_VIDEODRIVER=x11", "DISPLAY="+os.Getenv("DISPLAY"), "XAUTHORITY="+os.Getenv("XAUTHORITY"), "LIBGL_ALWAYS_SOFTWARE=1", "LP_NUM_THREADS=2")
+	}
+	return env
 }
 
-func runLinuxGame(t *testing.T, home, data string, r *Report, hide bool) {
+func runDesktopGame(t *testing.T, home, data string, r *Report, hide bool) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
 	defer cancel()
@@ -129,6 +146,9 @@ func runLinuxGame(t *testing.T, home, data string, r *Report, hide bool) {
 	frames := "8"
 	if hide {
 		frames = "48"
+		if runtime.GOOS != "linux" {
+			frames = "120"
+		}
 	}
 	cmd := exec.CommandContext(ctx, filepath.Join(r.Out, r.Binary), "--windowed", "--profile", "launch", "--data", data,
 		"--frames", frames, "--frame-limit", "30", "--trace", trace, "--log", logFile)
@@ -149,7 +169,15 @@ func runLinuxGame(t *testing.T, home, data string, r *Report, hide bool) {
 		t.Fatal(err, output.String())
 	}
 	log := string(readEpisodeFile(t, dir, "run.log"))
-	for _, text := range []string{"game started", "profile=" + r.Profile, "version=" + r.GameVersion, "renderer=\"llvmpipe", "video_driver=x11"} {
+	driver := map[string]string{"linux": "x11", "windows": "windows", "darwin": "cocoa"}[runtime.GOOS]
+	expected := []string{"game started", "profile=" + r.Profile, "version=" + r.GameVersion, "video_driver=" + driver, "renderer="}
+	if runtime.GOOS != "darwin" {
+		expected = append(expected, "renderer=\"llvmpipe")
+	}
+	if strings.Contains(log, "null gpu backend") || strings.Contains(log, "renderer=null") {
+		t.Fatal("missing desktop graphics context")
+	}
+	for _, text := range expected {
 		if !strings.Contains(log, text) {
 			t.Fatalf("expected %q in %s", text, log)
 		}
@@ -169,22 +197,10 @@ func runLinuxGame(t *testing.T, home, data string, r *Report, hide bool) {
 	if count < 7 || hide && count < 47 {
 		t.Fatal("missing frames", count)
 	}
-	t.Logf("profile=%s game=%s renderer=llvmpipe frames=%d hidden=%v", r.Profile, r.GameVersion, count, hide)
-}
-
-func hideGameWindow(ctx context.Context, pid int) error {
-	search, stop := context.WithTimeout(ctx, 12*time.Second)
-	defer stop()
-	out, err := exec.CommandContext(search, "xdotool", "search", "--sync", "--onlyvisible", "--pid", strconv.Itoa(pid)).Output()
-	if err != nil {
-		return err
-	}
-	id := strings.Fields(string(out))[0]
-	for _, op := range []string{"windowunmap", "windowmap"} {
-		time.Sleep(220 * time.Millisecond)
-		if err := exec.CommandContext(search, "xdotool", op, "--sync", id).Run(); err != nil {
-			return err
+	for line := range strings.Lines(log) {
+		if strings.Contains(line, "renderer=") {
+			t.Log(strings.TrimSpace(line))
 		}
 	}
-	return nil
+	t.Logf("profile=%s game=%s driver=%s frames=%d hidden=%v", r.Profile, r.GameVersion, driver, count, hide)
 }

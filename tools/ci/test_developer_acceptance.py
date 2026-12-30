@@ -242,7 +242,7 @@ class TestCapture(unittest.TestCase):
         for host in a.DESKTOP:
             with self.subTest(host=host), patch.object(capture, "local_target", return_value=host):
                 entries = capture.desktop_selection(planned, host)
-                self.assertEqual({item[2] for item in entries}, {"native", "export"})
+                self.assertEqual({item[2] for item in entries}, {"native", "export", "window"})
                 self.assertTrue(all(host in variant.split("/") for _, variant, *_ in entries))
                 keys = {item[:2] for item in entries}
                 self.assertFalse(keys & seen)
@@ -255,7 +255,7 @@ class TestCapture(unittest.TestCase):
                 retry = capture.desktop_selection(planned, host, "S16-K07")
                 self.assertEqual({e[:2] for e in retry}, {key for key in keys if key[0] == "S16-K07"})
         for case, variant in planned:
-            if case in ("S16-D09", "S16-D10") or case[4] in "IJK":
+            if case in ("S16-D09", "S16-D10", "S16-L06") or case[4] in "IJK":
                 if "web" not in variant.split("/") and not variant.endswith(("/server", "/mobile")):
                     self.assertIn((case, variant), seen)
 
@@ -572,7 +572,8 @@ class TestCapture(unittest.TestCase):
             or (r["case"] == "S16-L08" and r["variant"].endswith("/sizes"))
             or (r["case"] == "S16-L08" and target == "linux-amd64" and r["variant"].endswith(("/lifecycle-100", "/studio", "/pairs")))
             or (r["case"] == "S16-L07" and target == "linux-amd64" and r["variant"].startswith(target+"/"))
-            or (r["case"] == "S16-L06" and target == "linux-amd64" and r["variant"].split("/")[1] in (target, "web"))
+            or (r["case"] == "S16-L06" and (r["variant"].split("/")[1] == target
+                or target == "linux-amd64" and r["variant"].split("/")[1] == "web"))
             or (r["case"].startswith("S16-I") and r["variant"].split("/")[1] == "web")
             or (r["case"] == "S16-I01" and r["variant"].split("/")[1] in a.DESKTOP
                 and (r["variant"].endswith(("/server", "/mobile")) or r["variant"].split("/")[1] == target))

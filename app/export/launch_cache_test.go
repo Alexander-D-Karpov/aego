@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"go.akarpov.ru/aego/app/projects"
@@ -19,7 +20,7 @@ func TestBrowserLaunchCache(t *testing.T) {
 }
 
 func checkLaunchVersions(t *testing.T, target string, check func(*testing.T, string, string, [2]*Report)) {
-	if os.Getenv("AEGO_PRIVATE_XVFB") != "1" {
+	if (runtime.GOOS == "linux" || target == "web") && os.Getenv("AEGO_PRIVATE_XVFB") != "1" {
 		t.Fatal("run under tools/websmoke/private-xvfb.sh")
 	}
 	root, err := projects.EngineRoot("")
