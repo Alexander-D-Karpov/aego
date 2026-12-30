@@ -5,18 +5,28 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+function Get-AegoPathIdentity([string]$Segment) {
+    $path = [Environment]::ExpandEnvironmentVariables($Segment.Trim().Trim('"')).Replace('/', '\')
+    if ($path -match '^[A-Za-z]:\\' -and [IO.Path]::DirectorySeparatorChar -eq '\') {
+        try { $path = [IO.Path]::GetFullPath($path) } catch { return $path }
+    }
+    return $path.TrimEnd('\')
+}
+
 # Keep empty PATH segments and their order: they are part of the user's value.
 function Plan-AegoPathInstall([AllowNull()][string]$Current, [string]$InstallDir) {
     if ($InstallDir.Contains(';')) { throw 'A PATH segment cannot contain a semicolon.' }
+    $identity = Get-AegoPathIdentity $InstallDir
+    if (-not $identity) { throw 'Empty installation directory.' }
     if ($null -ne $Current) {
         foreach ($part in $Current.Split([char]';')) {
-            if ($part.Trim().Trim('"').TrimEnd('\') -ieq $InstallDir.TrimEnd('\')) {
+            if ((Get-AegoPathIdentity $part) -ieq $identity) {
                 return [pscustomobject]@{ Changed = $false; Value = $Current }
             }
         }
     }
     $value = if ([string]::IsNullOrEmpty($Current)) { $InstallDir } else { $Current + ';' + $InstallDir }
-    if ($value.Length -ge 32767) { throw 'The expanded user PATH would exceed the Windows limit.' }
+    if ($value.Length -ge 32767 -or [Environment]::ExpandEnvironmentVariables($value).Length -ge 32767) { throw 'The expanded user PATH would exceed the Windows limit.' }
     return [pscustomobject]@{ Changed = $true; Value = $value }
 }
 
@@ -31,23 +41,28 @@ function Plan-AegoPathRemove(
         return [pscustomobject]@{ Changed = $true; Present = $BeforePresent; RestoreOriginal = $true; Value = $Before }
     }
     $parts = $Current.Split([char]';')
-    $matches = [System.Collections.Generic.List[int]]::new()
+    $identity = Get-AegoPathIdentity $InstallDir
+    $indexes = [System.Collections.Generic.List[int]]::new()
     for ($i = 0; $i -lt $parts.Length; $i++) {
-        if ($parts[$i] -ieq $InstallDir) { $matches.Add($i) }
+        if ((Get-AegoPathIdentity $parts[$i]) -ieq $identity) { $indexes.Add($i) }
     }
-    if ($matches.Count -eq 0) {
+    if ($indexes.Count -eq 0 -or ($indexes.Count -eq 1 -and $parts[$indexes[0]] -cne $InstallDir)) {
         return [pscustomobject]@{ Changed = $false; Present = $true; RestoreOriginal = $false; Value = $Current }
     }
-    if ($matches.Count -ne 1) {
+    if ($indexes.Count -ne 1) {
         throw 'PATH contains multiple matching Aego entries; refusing to remove an ambiguous user entry.'
     }
     $remaining = [System.Collections.Generic.List[string]]::new()
     for ($i = 0; $i -lt $parts.Length; $i++) {
-        if ($i -ne $matches[0]) { $remaining.Add($parts[$i]) }
+        if ($i -ne $indexes[0]) { $remaining.Add($parts[$i]) }
     }
     $value = [string]::Join(';', $remaining)
     $present = $remaining.Count -gt 0 -or $BeforePresent
     return [pscustomobject]@{ Changed = $true; Present = $present; RestoreOriginal = $false; Value = $value }
+}
+
+function Write-AegoUserPath($Key, [string]$Value, [Microsoft.Win32.RegistryValueKind]$Kind) {
+    $Key.SetValue('Path', $Value, $Kind)
 }
 
 function Invoke-AegoPath([string]$Operation, [string]$InstallDir) {
@@ -61,6 +76,9 @@ function Invoke-AegoPath([string]$Operation, [string]$InstallDir) {
         $present = @($envKey.GetValueNames()) -icontains 'Path'
         $current = if ($present) { [string]$envKey.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames) } else { $null }
         $kind = if ($present) { $envKey.GetValueKind('Path') } else { [Microsoft.Win32.RegistryValueKind]::ExpandString }
+        if ($kind -notin @([Microsoft.Win32.RegistryValueKind]::String, [Microsoft.Win32.RegistryValueKind]::ExpandString)) {
+            throw 'User PATH is not a string. No changes made.'
+        }
         if ($Operation -eq 'Install') {
             $appKey = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Aego', $true)
             if ($null -eq $appKey) { throw 'Cannot open the Aego registry key.' }
@@ -76,7 +94,14 @@ function Invoke-AegoPath([string]$Operation, [string]$InstallDir) {
                 $appKey.SetValue('PathBeforeKind', [int]$kind, [Microsoft.Win32.RegistryValueKind]::DWord)
                 $appKey.SetValue('PathInstalled', $plan.Value, [Microsoft.Win32.RegistryValueKind]::String)
                 $appKey.SetValue('ManagedPath', $InstallDir, [Microsoft.Win32.RegistryValueKind]::String)
-                $envKey.SetValue('Path', $plan.Value, $kind)
+                try {
+                    Write-AegoUserPath $envKey $plan.Value $kind
+                } catch {
+                    foreach ($name in @('ManagedPath', 'PathBefore', 'PathBeforePresent', 'PathBeforeKind', 'PathInstalled')) {
+                        $appKey.DeleteValue($name, $false)
+                    }
+                    throw
+                }
             }
         } else {
             $appKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\Aego', $true)
@@ -93,7 +118,7 @@ function Invoke-AegoPath([string]$Operation, [string]$InstallDir) {
                     $envKey.DeleteValue('Path', $false)
                 } else {
                     $outKind = if ($plan.RestoreOriginal) { $beforeKind } else { $kind }
-                    $envKey.SetValue('Path', $plan.Value, $outKind)
+                    Write-AegoUserPath $envKey $plan.Value $outKind
                 }
             }
             foreach ($name in @('ManagedPath', 'PathBefore', 'PathBeforePresent', 'PathBeforeKind', 'PathInstalled')) {

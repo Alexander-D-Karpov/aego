@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -395,18 +396,28 @@ func unzip(file, dir string) error {
 		return err
 	}
 	defer r.Close()
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
 	for _, f := range r.File {
-		p, err := inside(dir, f.Name)
-		if err != nil {
-			return err
+		name := strings.TrimSuffix(f.Name, "/")
+		if path.Clean(name) != name || !filepath.IsLocal(filepath.FromSlash(name)) {
+			return fmt.Errorf("invalid bundle path %q", name)
 		}
+		// ditto --sequesterRsrc stores Finder metadata beside the signed app.
+		if name == "__MACOSX" || strings.HasPrefix(name, "__MACOSX/") {
+			continue
+		}
+		p := filepath.FromSlash(name)
 		if f.FileInfo().IsDir() {
-			if err := os.MkdirAll(p, 0o755); err != nil {
+			if err := root.MkdirAll(p, 0o755); err != nil {
 				return err
 			}
 			continue
 		}
-		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		if err := root.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			return err
 		}
 		in, err := f.Open()
@@ -415,14 +426,22 @@ func unzip(file, dir string) error {
 		}
 		mode := f.Mode()
 		if mode&os.ModeSymlink != 0 {
-			target, _ := io.ReadAll(in)
+			target, err := io.ReadAll(io.LimitReader(in, 4097))
 			in.Close()
-			if err := os.Symlink(string(target), p); err != nil {
+			if err != nil {
+				return err
+			}
+			link := string(target)
+			resolved := filepath.Join(filepath.Dir(p), link)
+			if link == "" || len(link) > 4096 || filepath.IsAbs(link) || !filepath.IsLocal(resolved) {
+				return fmt.Errorf("invalid bundle link %q", name)
+			}
+			if err := root.Symlink(link, p); err != nil {
 				return err
 			}
 			continue
 		}
-		out, err := os.OpenFile(p, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, mode.Perm()|0o600)
+		out, err := root.OpenFile(p, os.O_CREATE|os.O_WRONLY|os.O_EXCL, mode.Perm()|0o600)
 		if err != nil {
 			in.Close()
 			return err

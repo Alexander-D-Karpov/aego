@@ -255,6 +255,8 @@ class TestCapture(unittest.TestCase):
                 retry = capture.desktop_selection(planned, host, "S16-K07")
                 self.assertEqual({e[:2] for e in retry}, {key for key in keys if key[0] == "S16-K07"})
         for case, variant in planned:
+            if case == "S16-L07" and not variant.startswith("linux-amd64/"):
+                self.assertIn((case, variant), seen)
             if case in ("S16-D09", "S16-D10", "S16-L06") or case[4] in "IJK":
                 if "web" not in variant.split("/") and not variant.endswith(("/server", "/mobile")):
                     self.assertIn((case, variant), seen)
@@ -571,7 +573,7 @@ class TestCapture(unittest.TestCase):
             or r["case"] in ("S16-E01", "S16-E02", "S16-E03", "S16-E04", "S16-E05", "S16-E06", "S16-E07", "S16-E08", "S16-E09", "S16-E10", "S16-F01", "S16-F02", "S16-F03", "S16-F04", "S16-F05", "S16-F09", "S16-G01", "S16-G02", "S16-G03", "S16-G04", "S16-G05", "S16-G06", "S16-G07", "S16-G08", "S16-G09", "S16-G10", "S16-H01", "S16-H02", "S16-H03", "S16-H04", "S16-H05", "S16-H06", "S16-H07", "S16-H08", "S16-H09", "S16-H10", "S16-L01", "S16-L02", "S16-L03", "S16-L04")
             or (r["case"] == "S16-L08" and r["variant"].endswith("/sizes"))
             or (r["case"] == "S16-L08" and target == "linux-amd64" and r["variant"].endswith(("/lifecycle-100", "/studio", "/pairs")))
-            or (r["case"] == "S16-L07" and target == "linux-amd64" and r["variant"].startswith(target+"/"))
+            or (r["case"] == "S16-L07" and target in a.DESKTOP and r["variant"].startswith(target+"/"))
             or (r["case"] == "S16-L06" and (r["variant"].split("/")[1] == target
                 or target == "linux-amd64" and r["variant"].split("/")[1] == "web"))
             or (r["case"].startswith("S16-I") and r["variant"].split("/")[1] == "web")

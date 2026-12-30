@@ -6,6 +6,7 @@ RequestExecutionLevel user
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
+!include "Sections.nsh"
 Var Updating
 
 Name "Aego ${VERSION}"
@@ -46,6 +47,16 @@ BrandingText "Aego ${VERSION}"
   DeleteRegKey HKCU "${CLASSES}\${PROGID}"
 !macroend
 
+!macro LockSetup
+  System::Call 'kernel32::CreateMutexW(p 0, i 0, w "Local\AegoSetup") p.r1 ?e'
+  Pop $2
+  ${If} $1 = 0
+  ${OrIf} $2 = 183
+    SetErrorLevel 2
+    Abort "Another copy of Aego setup is running."
+  ${EndIf}
+!macroend
+
 !macro WaitForEditor
   StrCpy $2 50
   wait_files:
@@ -73,21 +84,147 @@ BrandingText "Aego ${VERSION}"
   ${EndIf}
 !macroend
 
+; Only the named package files participate in the transaction. Never move user projects.
+!macro PackageFiles ACTION
+  !insertmacro ${ACTION} "aego.exe"
+  !insertmacro ${ACTION} "aego-editor.exe"
+  !insertmacro ${ACTION} "VERSION"
+  !insertmacro ${ACTION} "README.txt"
+  !insertmacro ${ACTION} "aego-path.ps1"
+  !insertmacro ${ACTION} "uninstall.exe"
+  !insertmacro ${ACTION} "setup.exe"
+!macroend
+
+!macro DiscardFile NAME
+  Delete "$INSTDIR\.aego-next\${NAME}"
+  Delete "$INSTDIR\.aego-previous\${NAME}"
+  Delete "$INSTDIR\.aego-previous\${NAME}.absent"
+!macroend
+
+!macro BackupFile NAME
+  ${If} ${FileExists} "$INSTDIR\${NAME}"
+    ClearErrors
+    CopyFiles /SILENT /FILESONLY "$INSTDIR\${NAME}" "$INSTDIR\.aego-previous"
+    IfErrors stage_failed
+  ${Else}
+    ClearErrors
+    FileOpen $3 "$INSTDIR\.aego-previous\${NAME}.absent" w
+    IfErrors stage_failed
+    FileClose $3
+  ${EndIf}
+!macroend
+
+!macro RestoreFile NAME
+  ClearErrors
+  ${If} ${FileExists} "$INSTDIR\.aego-previous\${NAME}.absent"
+    ${If} ${FileExists} "$INSTDIR\${NAME}"
+      Delete "$INSTDIR\${NAME}"
+      IfErrors recovery_failed
+    ${EndIf}
+  ${Else}
+    IfFileExists "$INSTDIR\.aego-previous\${NAME}" 0 recovery_failed
+    CopyFiles /SILENT /FILESONLY "$INSTDIR\.aego-previous\${NAME}" "$INSTDIR"
+    IfErrors recovery_failed
+  ${EndIf}
+!macroend
+
+!macro PublishFile NAME
+  ; MoveFileExW with REPLACE_EXISTING and WRITE_THROUGH.
+  System::Call 'kernel32::MoveFileExW(w "$INSTDIR\.aego-next\${NAME}", w "$INSTDIR\${NAME}", i 9) i.r1'
+  StrCmp $1 0 publish_failed
+  !ifdef AEGO_INSTALLER_TEST_INTERRUPT
+    !if "${NAME}" == "aego.exe"
+      SetErrorLevel 16
+      Quit
+    !endif
+  !endif
+!macroend
+
+Function DiscardStaging
+  !insertmacro PackageFiles DiscardFile
+  RMDir "$INSTDIR\.aego-next"
+  RMDir "$INSTDIR\.aego-previous"
+  Delete "$INSTDIR\.aego-staging"
+FunctionEnd
+
+Function RecoverStaging
+  IfFileExists "$INSTDIR\.aego-staging" 0 check_empty
+  ClearErrors
+  FileOpen $3 "$INSTDIR\.aego-staging" r
+  IfErrors staging_conflict
+  FileRead $3 $4
+  FileClose $3
+  StrCmp $4 "AegoSetup1" 0 staging_conflict
+  IfFileExists "$INSTDIR\.aego-pending" 0 discard
+  !insertmacro PackageFiles RestoreFile
+  ClearErrors
+  Delete "$INSTDIR\.aego-pending"
+  IfErrors recovery_failed
+  discard:
+  Call DiscardStaging
+  check_empty:
+  IfFileExists "$INSTDIR\.aego-pending" staging_conflict
+  IfFileExists "$INSTDIR\.aego-staging" staging_conflict
+  IfFileExists "$INSTDIR\.aego-next" staging_conflict
+  IfFileExists "$INSTDIR\.aego-previous" staging_conflict
+  Return
+  staging_conflict:
+  SetErrorLevel 5
+  Abort "A setup work folder is already in use. Check the installation directory."
+  recovery_failed:
+  SetErrorLevel 4
+  Abort "Close Aego and rerun setup to restore the previous version."
+FunctionEnd
+
 Section "Aego" SecMain
   SectionIn RO
+  !insertmacro LockSetup
+  ClearErrors
   SetOutPath "$INSTDIR"
+  IfErrors install_failed
   !insertmacro WaitForEditor
+  Call RecoverStaging
+  ClearErrors
+  FileOpen $3 "$INSTDIR\.aego-staging" w
+  IfErrors install_failed
+  FileWrite $3 "AegoSetup1"
+  FileClose $3
+  IfErrors stage_failed
+  CreateDirectory "$INSTDIR\.aego-previous"
+  SetOutPath "$INSTDIR\.aego-next"
+  IfErrors stage_failed
   File "${SRC}\aego.exe"
   File "${SRC}\aego-editor.exe"
   File "${SRC}\VERSION"
   File "${SRC}\README.txt"
-  ; Use a native separator: Windows makensis does not resolve mixed paths.
   File /oname=aego-path.ps1 "${__FILEDIR__}\path.ps1"
-  WriteUninstaller "$INSTDIR\uninstall.exe"
-  ; the next update keeps this installer in updates\previous, so Restore Previous Version can run it again
-  StrCmp "$EXEPATH" "$INSTDIR\setup.exe" +2
-  CopyFiles /SILENT "$EXEPATH" "$INSTDIR\setup.exe"
+  WriteUninstaller "$INSTDIR\.aego-next\uninstall.exe"
+  IfErrors stage_failed
+  SetOutPath "$INSTDIR"
+  CopyFiles /SILENT /FILESONLY "$EXEPATH" "$INSTDIR\.aego-next\setup.exe"
+  IfErrors stage_failed
+  !insertmacro PackageFiles BackupFile
+  ClearErrors
+  FileOpen $3 "$INSTDIR\.aego-pending" w
+  IfErrors stage_failed
+  FileClose $3
+  !insertmacro PackageFiles PublishFile
+  ClearErrors
+  Delete "$INSTDIR\.aego-pending"
+  IfErrors publish_failed
+  Call DiscardStaging
+  Goto published
 
+  publish_failed:
+  Call RecoverStaging
+  Goto install_failed
+  stage_failed:
+  SetOutPath "$INSTDIR"
+  Call DiscardStaging
+  install_failed:
+  SetErrorLevel 3
+  Abort "Aego could not be installed. Check available disk space and write permissions."
+  published:
   CreateDirectory "$SMPROGRAMS\Aego"
   CreateShortcut "$SMPROGRAMS\Aego\Aego.lnk" "$INSTDIR\aego-editor.exe"
   CreateShortcut "$SMPROGRAMS\Aego\Uninstall Aego.lnk" "$INSTDIR\uninstall.exe"
@@ -110,7 +247,7 @@ Section "Aego" SecMain
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd
 
-Section "Add aego to my PATH" SecPath
+Section /o "Add aego to my PATH" SecPath
   StrCmp $Updating "1" path_installed
   nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$INSTDIR\aego-path.ps1" -Action Install -Directory "$INSTDIR"'
   Pop $0
@@ -156,6 +293,13 @@ Section "Open with Aego in folder menus" SecFolder
 SectionEnd
 
 Section "Uninstall"
+  !insertmacro LockSetup
+  IfFileExists "$INSTDIR\.aego-pending" incomplete
+  IfFileExists "$INSTDIR\.aego-staging" 0 ready
+  incomplete:
+  SetErrorLevel 4
+  Abort "Rerun Aego setup to finish recovery before uninstalling."
+  ready:
   !insertmacro WaitForEditor
   nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$INSTDIR\aego-path.ps1" -Action Uninstall -Directory "$INSTDIR"'
   Pop $0
@@ -202,8 +346,19 @@ Function .onInit
   ${GetParameters} $0
   ClearErrors
   ${GetOptions} $0 "/UPDATE" $1
-  IfErrors done
+  IfErrors first
   StrCpy $Updating "1"
+  Goto keep_path
+  first:
+  ReadRegStr $2 HKCU "Software\Aego" "InstallDir"
+  StrCmp $2 "" 0 keep_path
+  ClearErrors
+  ${GetOptions} $0 "/ADDPATH" $1
+  IfErrors done
+  SectionSetFlags ${SecPath} ${SF_SELECTED}
+  Goto done
+  keep_path:
+  SectionSetFlags ${SecPath} ${SF_RO}
   done:
 FunctionEnd
 

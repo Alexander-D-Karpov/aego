@@ -324,10 +324,16 @@ def fixtures(*, native_gl=False):
             checks = " && ".join(f"{phase}/studio {browser} checked" for browser in ("chromium", "firefox"))
             yield ("S16-L08", f"{phase}/studio", "studio", "tools/artstudio/release",
                    f"TestStudioBrowser/{phase}", checks)
-        for package, profile, action in product(("tar", "appimage"), ("clean-profile", "existing-profile"),
-                                                ("first", "upgrade", "repeat", "rollback")):
-            variant = f"linux-amd64/{package}/{profile}/{action}"
-            yield ("S16-L07", variant, "window", "tests/update", "TestLinuxPackages", f"install {variant} checked")
+    target = local_target()
+    if target in acceptance.DESKTOP:
+        system = target.split("-")[0]
+        suite = {"linux": "TestLinuxPackages", "macos": "TestMacPackages", "windows": "TestWindowsPackages"}[system]
+        cases = next(row for row in acceptance.cases() if row["id"] == "S16-L07")
+        for action in cases["variants"].split():
+            for package, profile in product(*acceptance.dimensions("L07", action)):
+                if package.startswith(target + "/"):
+                    variant = f"{package}/{profile}/{action}"
+                    yield ("S16-L07", variant, "window", "tests/update", suite, f"install {variant} checked")
     yield from upgrade_cases()
     for client, test in (
         ("editor", "TestAgentDefaultsRevisionAndHistory"),
@@ -782,7 +788,7 @@ def selection(only, *, native_gl=False, audit=False, catalog=()):
 def desktop_selection(planned, target, only=None):
     if target not in acceptance.DESKTOP or target != local_target():
         raise ValueError("desktop acceptance must run on the requested host")
-    ids = {c for c, _ in planned if c in ("S16-D09", "S16-D10", "S16-L06") or c[4] in "IJK"}
+    ids = {c for c, _ in planned if c in ("S16-D09", "S16-D10", "S16-L06", "S16-L07") or c[4] in "IJK"}
     if only is not None:
         cases = [s.strip() for s in only.split(",")]
         if not set(cases) <= ids or len(cases) != len(set(cases)):
@@ -792,6 +798,7 @@ def desktop_selection(planned, target, only=None):
     def relevant(case, variant):
         # Server and mobile are cross-platform preflight tests on the main runner.
         return (case in ids and target in variant.split("/")
+                and not (case == "S16-L07" and target == "linux-amd64")
                 and not variant.endswith(("/server", "/mobile")))
 
     expected = {key for key in planned if relevant(*key)}
@@ -849,7 +856,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
             runner = ["sh", os.path.relpath(ROOT / "tools/websmoke/private-xvfb.sh", ROOT / package)]
             environment = f"{host} private X11 display, visible SDL window, software GL requested, dummy audio"
         if package == "tests/update":
-            environment = f"{host} private X11 display, Mesa GL 3.3, dummy audio, loopback, ephemeral signing key"
+            environment += ", local update server, temporary signing key"
         if mode == "browser":
             env.pop("AEGO_EPISODE_CASE", None)
             env["AEGO_WEB_BROTLI"] = "off"

@@ -13,7 +13,7 @@ Aego is one program: the editor, the command line and the runtime. Install it on
 
 The buttons above take the files of the [latest release](https://git.akarpov.ru/sanspie/aego/releases/latest); every file has its SHA-256 sum in `SHA256SUMS.txt`. The [nightly pre-release](https://git.akarpov.ru/sanspie/aego/releases/tag/nightly) is rebuilt from every green commit.
 
-- **Windows** — run the installer. It installs for your user only, adds `aego` to PATH, puts Aego in the Start menu and opens `.aego` projects on double click.
+- **Windows** — run the installer. Open Aego from the Start menu or double-click a `.aego` project. To use `aego` in a terminal, select **Add aego to my PATH** during the first installation or pass `/S /ADDPATH` to setup. This affects only your user account. Updates preserve your choice.
 - **macOS** — first check that the selected release actually includes a macOS download. If it includes a disk image, open it and drag Aego to Applications. The app is not notarized yet: on first launch, right-click → Open, or allow it in System Settings → Privacy & Security. A missing download is not an available installer; use the source-build instructions below instead.
 - **Linux** — download the AppImage, make it executable and run it. Gear Lever or AppImageLauncher add it to your menu; the install script below does that by itself. A tarball is also available.
 

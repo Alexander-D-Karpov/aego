@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 
-# The installer kills processes by executable name and changes HKCU. Never run it on a developer machine or a self-hosted runner.
+# The installer changes HKCU. Run only in an isolated hosted account.
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or
     $env:GITHUB_SERVER_URL -ne 'https://github.com') {
     throw 'Installer smoke is restricted to an ephemeral GitHub-hosted runner.'
@@ -79,7 +79,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Portable CLI did not start with system-only PATH.' }
 } finally { $env:Path = $previousProcessPath }
 $setup = Join-Path $workspace '.cache\github-ci\dist\installer\aego-windows-amd64-setup.exe'
-$proc = Start-Process -FilePath $setup -ArgumentList @('/S', "/D=$install") -Wait -PassThru
+$proc = Start-Process -FilePath $setup -ArgumentList @('/S', '/ADDPATH', "/D=$install") -Wait -PassThru
 if ($proc.ExitCode -ne 0) { throw "Installer returned $($proc.ExitCode)" }
 foreach ($file in @('aego.exe', 'aego-editor.exe', 'VERSION', 'README.txt', 'aego-path.ps1', 'setup.exe', 'uninstall.exe')) {
     if (-not (Test-Path (Join-Path $install $file) -PathType Leaf)) { throw "Missing installed $file" }

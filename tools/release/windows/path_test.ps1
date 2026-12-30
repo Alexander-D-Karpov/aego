@@ -38,4 +38,22 @@ foreach ($case in @(@(('x' * 32760), $dir), @('C:\Tools', 'C:\bad;entry'))) {
     try { Plan-AegoPathInstall $case[0] $case[1] | Out-Null } catch { $refused = $true }
     if (-not $refused) { throw 'Unsafe PATH update was accepted.' }
 }
+$old = $env:AEGO_TEST_ROOT
+try {
+    $env:AEGO_TEST_ROOT = 'C:\Program Files'
+    $alias = "%AEGO_TEST_ROOT%\Aego's Editor"
+    foreach ($entry in @($alias, $dir.Replace('\', '/'), ('"' + $dir + '\"'))) {
+        if ((Plan-AegoPathInstall "C:\Other;$entry" $dir).Changed) { throw 'Equivalent PATH duplicated.' }
+        if ((Plan-AegoPathRemove $entry $dir '' $false $dir).Changed) { throw 'Edited user PATH removed.' }
+    }
+    $rejected = $false
+    try { Plan-AegoPathRemove "$dir;$alias" $dir '' $false $dir | Out-Null } catch { $rejected = $true }
+    if (-not $rejected) { throw 'Equivalent duplicate entries removed.' }
+    $env:AEGO_TEST_ROOT = 'x' * 1000
+    $rejected = $false
+    try { Plan-AegoPathInstall ('%AEGO_TEST_ROOT%;' * 33) $dir | Out-Null } catch { $rejected = $true }
+    if (-not $rejected) { throw 'Expanded PATH too long.' }
+} finally {
+    $env:AEGO_TEST_ROOT = $old
+}
 Write-Host 'PATH planner tests passed.'

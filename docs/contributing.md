@@ -81,6 +81,15 @@ Use a full clone with the prepared native libraries. Other host names are
 isolate recovery after an interrupted upgrade. The host must match the target.
 Keep results from browser runs and cross-platform preflight checks separate.
 
+Windows and macOS run L07 on a fresh GitHub-hosted machine. These checks
+install local packages, open a project, upgrade from 0.15.1, restore it and
+compare the project on disk. Windows also runs the uninstaller and checks
+the registry and shortcuts after an interrupted update. macOS verifies the
+architecture and signature of the app from both the ZIP and the mounted
+disk image. The log records Gatekeeper’s decision. These package tests
+use a temporary update key. Run Linux L07 separately with the pinned
+AppImage tools described below.
+
 To verify the historical baseline from a clean clone with full history, use
 `--only S16-A01,S16-A02,S16-A03 --audit SOURCE REPORTS`. Supply the original
 workspace with the frozen `.cache/stage16/base` records and the unpacked 14/15
