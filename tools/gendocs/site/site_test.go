@@ -325,7 +325,30 @@ func TestRealExport(t *testing.T) {
 			seen[id] = true
 		}
 	}
+	checkInstallerLinks(t, pages)
 	golden(t, "nav-real.golden", rep.Outline)
+}
+
+func checkInstallerLinks(t *testing.T, pages map[string]string) {
+	t.Helper()
+	anchor := regexp.MustCompile(`(?:install\.html|\$docs)#([a-z0-9-]+)`)
+	for _, script := range []string{"install.sh", "install.ps1"} {
+		src, err := os.ReadFile(filepath.Join("..", "..", "release", script))
+		if err != nil {
+			t.Fatal(err)
+		}
+		matches := anchor.FindAllStringSubmatch(string(src), -1)
+		if len(matches) == 0 {
+			t.Errorf("%s: missing link to source build instructions", script)
+		}
+		for _, m := range matches {
+			for _, page := range []string{"install.html", "ru/install.html"} {
+				if !strings.Contains(pages[page], `id="`+m[1]+`"`) {
+					t.Errorf("%s: missing target %s#%s", script, page, m[1])
+				}
+			}
+		}
+	}
 }
 
 func TestComponentPage(t *testing.T) {

@@ -117,6 +117,7 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 case "$url" in
+  */releases/latest) test -z "$FAIL_LATEST" || exit 22; cat "$MOCK_FIXTURE/api.json" ;;
   */releases/*) cat "$MOCK_FIXTURE/api.json" ;;
   */SHA256SUMS.txt*) cp "$MOCK_FIXTURE/SHA256SUMS.txt" "$out" ;;
   *-linux-amd64.tar.gz*) cp "$MOCK_FIXTURE/aego-test-linux-amd64.tar.gz" "$out" ;;
@@ -130,7 +131,7 @@ esac
         self.script = Path(__file__).resolve().parents[2] / 'tools/release/install.sh'
 
     def install(self, prefix, version=b'v0.12.5\n' + b'a' * 40 + b'\n',
-                version_link=None, extra_top=False, binary=True, checksum=True, env_overrides=None):
+                version_link=None, extra_top=False, binary=True, checksum=True, env_overrides=None, args=()):
         archive = self.fixture / 'aego-test-linux-amd64.tar.gz'
         with tarfile.open(archive, 'w:gz') as tar:
             if version_link is not None:
@@ -164,7 +165,7 @@ esac
                    MOCK_FIXTURE=str(self.fixture), AEGO_API='https://fixture.invalid/api')
         env.update(env_overrides or {})
         return subprocess.run(['sh', str(self.script), '--prefix', str(prefix),
-                               '--no-deps', '--no-desktop'], cwd=self.root, env=env,
+                               '--no-deps', '--no-desktop', *args], cwd=self.root, env=env,
                               capture_output=True, text=True, timeout=30)
 
     def populated_prefix(self, name):
@@ -190,6 +191,22 @@ esac
                 else:
                     result[key] = ('file', item.read_bytes())
         return result
+
+    def test_unreachable_stable_does_not_select_nightly(self):
+        prefix = self.populated_prefix('existing')
+        before = self.snapshot(prefix)
+        result = self.install(prefix, env_overrides={'FAIL_LATEST': '1'})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('latest', result.stderr)
+        self.assertNotIn('installing the nightly', result.stderr)
+        self.assertEqual(self.snapshot(prefix), before)
+
+    def test_explicit_nightly_survives_unreachable_stable(self):
+        prefix = self.root / 'nightly'
+        result = self.install(prefix, b'nightly\n' + b'a' * 40 + b'\n',
+                              env_overrides={'FAIL_LATEST': '1'}, args=('--nightly',))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(os.readlink(prefix / 'share/aego/current'), 'nightly-aaaaaaa')
 
     def test_invalid_version_preserves_the_entire_prefix(self):
         bad = [b'', b'\n', b'../victim\n', b'v../victim\n', b'/absolute\n',

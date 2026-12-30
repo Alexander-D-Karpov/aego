@@ -9,19 +9,19 @@ style_allow: [agent]
 ---
 # Your first project
 
-Create a project with a sprite you control, then export a folder you can run outside the editor. You need a desktop Aego build; the embedded browser playground is not the project editor. Start with [Install Aego](ref:install) if it is not installed.
+[Install the desktop editor](ref:install) to follow this guide. You’ll make a square spin, move it with the keyboard and run the game in a browser.
 
 ## 1. Create a project
 
-Open Aego. Click **New Project**, pick **2D**, name it `hello`, choose where it lives and click **Create**. The editor opens the project's main scene: a camera and a sprite.
+Open Aego and click **New Project**. Select **2D**, name the project `hello`, choose a folder and click **Create**. The main scene opens with two nodes, **Camera** and **Sprite**.
 
 ## 2. Look around
 
-Hierarchy on the left lists the scene's nodes. The Inspector on the right shows the selected node's components and their fields. The middle is the Scene view — drag to pan, scroll to zoom, click a node to select it. Press **Play** (or Ctrl+P): the Game view shows what a player sees. Press **Stop** to return.
+Select **Sprite** in the Hierarchy on the left. The Inspector on the right shows its components and fields. In the Scene view, scroll to zoom in on the orange square. Press **Play** (Ctrl+P) to see the scene through **Camera**, then **Stop** to return to editing.
 
 ## 3. Make it move
 
-In Assets, right-click the `scripts/game` folder and choose **New → Script…**. Name it `Spinner` and click **Create**. The script editor opens with an empty script; give it an `Update`:
+In Assets, right-click the `scripts/game` folder and choose **New → Script…**. Name the script `Spinner` and click **Create**. Replace the contents of the new file with this code.
 
 ```aes check
 package game
@@ -33,11 +33,13 @@ script Spinner {
 }
 ```
 
-Save (Ctrl+S). Select the sprite, click **Add Component** in the Inspector, type `spinner` and choose **Spinner**. Press Play: the sprite turns. Change `dt` to `dt * 3` while the game runs and save — it spins faster without restarting. That's hot reload; it works for every script.
+Save with Ctrl+S. Select **Sprite**, click **Add Component** in the Inspector, type `spinner` and choose **Spinner**. Press **Play**. The square should rotate.
+
+With the game running, change `node.Rotation() + dt` to `node.Rotation() + dt * 3` and save. The square should spin three times as fast. If it keeps the old speed, check **Problems** for script errors. Press **Stop** before editing the scene.
 
 ## 4. Add control
 
-Replace the script with input:
+Replace the contents of `Spinner` again. This version moves the square along the X axis.
 
 ```aes check
 package game
@@ -53,30 +55,32 @@ script Spinner {
 }
 ```
 
-`Move` is an input action — the arrows and A/D by default, a gamepad stick if one is plugged in. Actions are defined in **Project Settings → Input**; add your own there.
+Save the script and press **Play**. Click the Game view to give it keyboard focus. Hold A or D, then try the left and right arrows. The `Move` action also reads the left stick on a gamepad. Check its bindings in **Project Settings → Input**.
 
 ## Save your work
 
-Save the script with Ctrl+S, then focus the scene document and save it too. Scripts live in `scripts/`, scenes in `scenes/`, and imported source files in `assets/`. Keep the source files and their `.meta` files together: metadata contains the stable asset identities used by scene references. Stopping Play does not turn temporary game state into saved scene edits. Export builds the saved project; it is not a replacement for saving documents.
+Press **Stop**, select the scene tab and save with Ctrl+S. The scene stores the link to **Spinner**. The position you reached in Play is temporary.
 
-Check: stop Play, close and reopen the scene, then press Play again. The sprite should still have Spinner attached and respond to Move.
+Keep `scripts/`, `scenes/` and `assets/` in the project. Keep each source file together with its `.meta` file so references still resolve.
+
+Close the scene and reopen it. Select **Sprite** and check that **Spinner** is still attached. Press **Play** and move the square a short distance.
 
 ## 5. Rewind it
 
-While playing, press F6 to pause and drag the timeline at the bottom of the Game view. The game runs backwards to the frame you choose and forwards again — every frame, exactly as it happened. Press F7 to step one fixed tick.
+Press F6 to pause. Drag the playhead at the bottom of the Game view to an earlier point in the recorded history. Watch the square return to its earlier position. Press F7 to advance one fixed tick, then stop the game.
 
 ## 6. Export it
 
-**File → Export…** opens the Export panel. Pick **Web** as the target, choose an output folder and click **Export**. Click **Run**: the panel serves the folder locally and your game opens in the browser. Pick **Linux**, **Windows** or **macOS** for a native build; a system other than your own needs Go and the engine source, see [Install Aego](ref:install).
+Open **File → Export…**, select **Web**, choose an output folder and click **Export**. Click **Run** to serve the folder locally and open the game in your browser. Click the game and check that the movement keys work.
 
-Copy the entire web output folder, rather than only its HTML or WASM file. Serve it over HTTP; opening `index.html` with `file:` does not reproduce a deployed web build. Verify movement in the served export, outside the editor. See the [export command and flags](ref:cli) for `--target web` and build checks.
+When publishing, copy the whole output folder to an HTTP server. Opening `index.html` directly from disk can prevent the browser from loading the game. See [export commands and checks](ref:cli) to build from a terminal.
 
 ## Where to go next
 
-- [Platformer from scratch](ref:platformer) — a character, a camera, a pit, coins and an enemy, step by step.
-- [Editor guide](ref:editor) — every panel and shortcut.
-- [Aego Script](ref:language) — the language in one read.
-- [Working with agents](ref:agents) — let an AI agent build and check scenes with you.
+- [Build a platformer](ref:platformer) with a player, a camera and an enemy.
+- [Use the editor](ref:editor) to select nodes and edit their components.
+- [Learn Aego Script](ref:language) to add fields and functions to your scripts.
+- [Review proposed scene changes](ref:agents) in the Agent panel.
 
 ## Try a component on your phone
 

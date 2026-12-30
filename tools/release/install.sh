@@ -35,19 +35,13 @@ case "$os/$arch" in
 Linux/x86_64 | Linux/amd64) target="linux-amd64" ;;
 *)
 	say "There is no prebuilt Aego for $os/$arch yet."
-	say "Build it from source instead: $docs#build-from-source"
+	say "Build it from source instead: $docs#from-source"
 	exit 1 ;;
 esac
 
-json=$(curl -fsSL "$api/releases/$which" 2>/dev/null) || json=""
-if [ -z "$json" ] && [ "$which" = latest ]; then
-	say "No stable release yet; installing the nightly build."
-	which="tags/nightly"
-	json=$(curl -fsSL "$api/releases/$which" 2>/dev/null) || json=""
-fi
-if [ -z "$json" ]; then
-	say "install.sh: no Aego release is published yet (looked for ${which#tags/})."
-	say "Build it from source instead: $docs#build-from-source"
+if ! json=$(curl -fsSL "$api/releases/$which") || [ -z "$json" ]; then
+	say "install.sh: could not load release $which. Check your connection and release tag, then retry."
+	say "Build from source: $docs#from-source"
 	exit 1
 fi
 url=$(printf '%s' "$json" | tr ',' '\n' | sed -n "s/.*\"browser_download_url\":\"\([^\"]*-$target\.tar\.gz\)\".*/\1/p" | head -n 1)
@@ -260,7 +254,7 @@ check_glibc() {
 	[ -n "$v" ] || return 0
 	set -- $v
 	if [ "$1" -lt 2 ] || { [ "$1" -eq 2 ] && [ "$2" -lt 39 ]; }; then
-		say "This system has glibc $1.$2; the prebuilt Aego needs 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora 40). Build from source instead: $docs#build-from-source"
+		say "This system has glibc $1.$2; the prebuilt Aego needs 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora 40). Build from source instead: $docs#from-source"
 	fi
 }
 
