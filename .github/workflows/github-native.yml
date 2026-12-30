@@ -164,6 +164,12 @@ jobs:
       - name: CLI and headless runtime smoke
         if: matrix.task == 'native'
         run: bash tools/ci/github-cli-smoke.sh 2>&1 | tee .cache/github-ci/logs/cli-smoke.txt
+      - name: Compile Windows export dependencies
+        if: runner.os == 'Windows' && matrix.task == 'delivery'
+        run: |
+          go build -buildvcs=false -trimpath -tags aego_nonative -o "$RUNNER_TEMP/check-cli.exe" ./cmd/aego
+          go build -buildvcs=false -tags aego_runtime ./runtime/player
+          go build -buildvcs=false -trimpath -tags aego_runtime ./runtime/player
       - name: Desktop export, delivery and recovery
         if: github.ref == 'refs/heads/master' && (matrix.task == 'delivery' || !matrix.split)
         env:
@@ -173,7 +179,6 @@ jobs:
           python=(python3)
           if [[ "$RUNNER_OS" == Windows ]]; then
             python=(py -3)
-            go build -buildvcs=false -trimpath -tags aego_nonative -o "$RUNNER_TEMP/check-cli.exe" ./cmd/aego
             export AEGO_TEST_OPENGL="$(cygpath -w "$(dirname "$(command -v gcc)")/opengl32.dll")"
           fi
           target="${EXPECT_GOOS/darwin/macos}-$EXPECT_GOARCH"
