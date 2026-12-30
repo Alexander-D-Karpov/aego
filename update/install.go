@@ -130,14 +130,7 @@ func (in Install) Restore() (Applied, error) {
 		if err != nil {
 			return Applied{}, errNoPrevious
 		}
-		cur, _ := os.Readlink(filepath.Join(in.Root, "current"))
-		if err := relink(in.Root, "current", prev); err != nil {
-			return Applied{}, err
-		}
-		if cur != "" {
-			return Applied{Version: filepath.Base(prev)}, relink(in.Root, "previous", cur)
-		}
-		return Applied{Version: filepath.Base(prev)}, nil
+		return in.activateTarball(prev, filepath.Base(prev))
 	case KindAppImage, KindApp:
 		prev := previousOf(in.Root)
 		if _, err := os.Stat(prev); err != nil {
@@ -158,8 +151,8 @@ func (in Install) HasPrevious() bool {
 	}
 	switch in.Kind {
 	case KindTarball:
-		_, err := os.Readlink(filepath.Join(in.Root, "previous"))
-		return err == nil
+		name, err := os.Readlink(filepath.Join(in.Root, "previous"))
+		return err == nil && checkVersion(in.Root, name) == nil
 	case KindAppImage, KindApp:
 		_, err := os.Stat(previousOf(in.Root))
 		return err == nil
@@ -177,84 +170,22 @@ func previousOf(path string) string {
 
 // swap exchanges a file or folder with its kept previous one.
 func swap(cur, prev string) error {
-	tmp := cur + ".swap"
+	dir, err := os.MkdirTemp(filepath.Dir(cur), ".aego-swap-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(dir)
+	tmp := filepath.Join(dir, "saved")
 	if err := os.Rename(cur, tmp); err != nil {
 		return err
 	}
 	if err := os.Rename(prev, cur); err != nil {
-		os.Rename(tmp, cur)
-		return err
+		return errors.Join(err, os.Rename(tmp, cur))
 	}
-	return os.Rename(tmp, prev)
-}
-
-// relink points a symlink in root at target atomically: a new link renamed over the old one.
-func relink(root, name, target string) error {
-	tmp := filepath.Join(root, "."+name+".new")
-	os.Remove(tmp)
-	if err := os.Symlink(target, tmp); err != nil {
-		return err
+	if err := os.Rename(tmp, prev); err != nil {
+		return errors.Join(err, os.Rename(cur, prev), os.Rename(tmp, cur))
 	}
-	return os.Rename(tmp, filepath.Join(root, name))
-}
-
-func (in Install) applyTarball(file, version string) (Applied, error) {
-	dir := filepath.Join(in.Root, safe(version))
-	tmp := dir + ".unpack"
-	os.RemoveAll(tmp)
-	if err := untar(file, tmp); err != nil {
-		os.RemoveAll(tmp)
-		return Applied{}, err
-	}
-	top, err := single(tmp)
-	if err != nil {
-		os.RemoveAll(tmp)
-		return Applied{}, err
-	}
-	if _, err := os.Stat(filepath.Join(top, "bin")); err != nil {
-		os.RemoveAll(tmp)
-		return Applied{}, errors.New("the archive has no bin folder")
-	}
-	os.RemoveAll(dir)
-	if err := os.Rename(top, dir); err != nil {
-		os.RemoveAll(tmp)
-		return Applied{}, err
-	}
-	os.RemoveAll(tmp)
-	prev, _ := os.Readlink(filepath.Join(in.Root, "current"))
-	if err := relink(in.Root, "current", safe(version)); err != nil {
-		return Applied{}, err
-	}
-	if prev != "" && prev != safe(version) {
-		if err := relink(in.Root, "previous", prev); err != nil {
-			return Applied{}, err
-		}
-		in.prune(prev, safe(version))
-	}
-	return Applied{Version: version, Previous: prev}, nil
-}
-
-// prune removes versions other than the current and the previous one.
-func (in Install) prune(keep ...string) {
-	list, err := os.ReadDir(in.Root)
-	if err != nil {
-		return
-	}
-	for _, e := range list {
-		name := e.Name()
-		if !e.IsDir() || strings.HasPrefix(name, ".") || name == "current" || name == "previous" {
-			continue
-		}
-		drop := true
-		for _, k := range keep {
-			if name == k {
-				drop = false
-			}
-		}
-		if drop {
-			os.RemoveAll(filepath.Join(in.Root, name))
-		}
-	}
+	return nil
 }
 
 // applyFolder unpacks a game's archive next to its folder and swaps the folders; the running game keeps its open files on Linux and macOS.
@@ -262,8 +193,10 @@ func (in Install) applyFolder(file, version string) (Applied, error) {
 	if runtime.GOOS == "windows" {
 		return Applied{}, errors.New("a game folder updates on Windows through its installer")
 	}
-	tmp := in.Root + ".unpack"
-	os.RemoveAll(tmp)
+	tmp, err := os.MkdirTemp(filepath.Dir(in.Root), ".aego-unpack-*")
+	if err != nil {
+		return Applied{}, err
+	}
 	unpack := untar
 	if strings.HasSuffix(strings.ToLower(file), ".zip") {
 		unpack = unzip
@@ -293,14 +226,17 @@ func (in Install) applyFolder(file, version string) (Applied, error) {
 }
 
 func (in Install) applyAppImage(file, version string) (Applied, error) {
-	next := in.Root + ".new"
+	dir, err := os.MkdirTemp(filepath.Dir(in.Root), ".aego-image-*")
+	if err != nil {
+		return Applied{}, err
+	}
+	defer os.RemoveAll(dir)
+	next := filepath.Join(dir, "next")
 	if err := copyFile(file, next, 0o755); err != nil {
 		return Applied{}, err
 	}
 	prev := previousOf(in.Root)
-	os.Remove(prev)
 	if err := os.Rename(in.Root, prev); err != nil {
-		os.Remove(next)
 		return Applied{}, err
 	}
 	if err := os.Rename(next, in.Root); err != nil {
@@ -311,8 +247,10 @@ func (in Install) applyAppImage(file, version string) (Applied, error) {
 }
 
 func (in Install) applyApp(file, version string) (Applied, error) {
-	tmp := in.Root + ".unpack"
-	os.RemoveAll(tmp)
+	tmp, err := os.MkdirTemp(filepath.Dir(in.Root), ".aego-unpack-*")
+	if err != nil {
+		return Applied{}, err
+	}
 	if err := unzip(file, tmp); err != nil {
 		os.RemoveAll(tmp)
 		return Applied{}, err
@@ -382,15 +320,6 @@ func (in Install) restoreInstaller() (Applied, error) {
 	return Applied{Exit: exec.Command(run, "/S", "/UPDATE")}, nil
 }
 
-func safe(version string) string {
-	return strings.Map(func(r rune) rune {
-		if r == '/' || r == '\\' || r == ':' {
-			return '_'
-		}
-		return r
-	}, version)
-}
-
 // single is the one folder an archive unpacked to.
 func single(dir string) (string, error) {
 	list, err := os.ReadDir(dir)
@@ -454,13 +383,8 @@ func untar(file, dir string) error {
 			if err := out.Close(); err != nil {
 				return err
 			}
-		case tar.TypeSymlink:
-			if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
-				return err
-			}
-			if err := os.Symlink(h.Linkname, p); err != nil {
-				return err
-			}
+		default:
+			return fmt.Errorf("unsupported archive entry %s", h.Name)
 		}
 	}
 }

@@ -7,6 +7,7 @@ Aego: game engine and editor.
   bin/aego new mygame     create a project
   bin/aego edit mygame    open it in the editor
   bin/aego help           every command
+  ./Aego.AppImage --cli help   run the bundled Linux CLI (use your downloaded filename)
 
 Documentation: https://aego.akarpov.ru
 Source: https://git.akarpov.ru/sanspie/aego

@@ -44,6 +44,10 @@ A copy installed by the installer, `install.sh` or the AppImage updates itself. 
 - The version before the update is kept: **Help → Restore Previous Version** or the launcher goes back to it. When a new version stops in its first ten seconds, the next start returns to the previous one by itself and says so.
 - `aego update` does the same from a terminal: `aego update check`, `aego update apply`, `aego update restore` and `aego update status`.
 
+On Linux, `install.sh` places each build in its own directory under `share/aego`. The `current` and `previous` links select the active build and the rollback copy. A reinstall uses a fresh directory when the version is already present. The updater leaves other directories in place.
+
+Double-click an AppImage to launch the editor. To use its bundled CLI without installing it, run `./Aego.AppImage --cli version` or `./Aego.AppImage --cli update status`, substituting the name of the file you downloaded.
+
 On Windows the installer updates in place when the editor quits and opens it again; shortcuts and file associations stay. The installer of the replaced version is kept, and restoring runs it the same way. Only one previous version is kept; older downloads are removed when the new version starts. On macOS the new `.app` replaces the old one next to it. A copy built from source, or installed by a distribution's package manager, does not update itself: the launcher points to this page.
 
 ## From source

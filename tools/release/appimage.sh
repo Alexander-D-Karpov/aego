@@ -59,6 +59,7 @@ cat > "$app/AppRun" <<'RUN'
 #!/bin/sh
 here=$(dirname "$(readlink -f "$0")")
 case "${1:-}" in
+	--cli) shift; exec "$here/usr/bin/aego" "$@" ;;
 	aego:*) exec "$here/usr/bin/aego" edit --example-link "$@" ;;
 	file:*) exec "$here/usr/bin/aego" edit --file-link "$@" ;;
 esac

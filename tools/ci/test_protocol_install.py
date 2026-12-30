@@ -746,6 +746,8 @@ class AppImageArgumentTests(unittest.TestCase):
             binary.chmod(0o755)
             for incoming, expected in [
                 ([], ['edit']),
+                (['--cli', 'update', 'status'], ['update', 'status']),
+                (['--cli', 'new', '/tmp/My Game'], ['new', '/tmp/My Game']),
                 (['/tmp/project.aego'], ['edit', '/tmp/project.aego']),
                 (['file:///tmp/My%20Game/project.aego'], ['edit', '--file-link', 'file:///tmp/My%20Game/project.aego']),
                 (['aego://example?manifest=https%3A%2F%2Fexample.invalid%2Fx'],
