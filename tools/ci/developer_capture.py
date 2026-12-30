@@ -312,6 +312,11 @@ def fixtures(*, native_gl=False):
     yield from vm_fixtures()
     yield from export_cases()
     yield from launch_cases()
+    if local_target() == "linux-amd64":
+        for package, profile, action in product(("tar", "appimage"), ("clean-profile", "existing-profile"),
+                                                ("first", "upgrade", "repeat", "rollback")):
+            variant = f"linux-amd64/{package}/{profile}/{action}"
+            yield ("S16-L07", variant, "window", "tests/update", "TestLinuxPackages", f"install {variant} checked")
     yield from upgrade_cases()
     for client, test in (
         ("editor", "TestAgentDefaultsRevisionAndHistory"),
@@ -783,6 +788,8 @@ def capture(output, rows, *, selected=None, retry_reason=""):
         tags = (["aego_nonative"] if mode == "nonative" else []) + (["aego_runtime"] if release else [])
         if mode in ("export", "browser", "window"):
             tags.append("aego_export_smoke")
+        if package == "tests/update":
+            tags.append("aego_update")
         if mode == "wasm" and package == "tests/storyreplay":
             tags.append("aego_scenario")
         graphical = mode == "native" and package in ("tests/modulecheck", "app/edit", "tests/integration")
@@ -799,6 +806,8 @@ def capture(output, rows, *, selected=None, retry_reason=""):
             env.update(LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="2", SDL_VIDEODRIVER="x11")
             runner = ["sh", os.path.relpath(ROOT / "tools/websmoke/private-xvfb.sh", ROOT / package)]
             environment = f"{host} private X11 display, visible SDL window, software GL requested, dummy audio"
+        if package == "tests/update":
+            environment = f"{host} private X11 display, Mesa GL 3.3, dummy audio, loopback, ephemeral signing key"
         if mode == "browser":
             env.pop("AEGO_EPISODE_CASE", None)
             env["AEGO_WEB_BROTLI"] = "off"
@@ -836,13 +845,13 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 command = 'export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy && BIN="$(mktemp -d)/test" && ' + command
                 started = datetime.now(timezone.utc).isoformat()
                 begin = time.monotonic_ns()
-                code = run_tests(cmd, ROOT / package, env, log, timeout=900 if mode == "browser" else 300)
+                code = run_tests(cmd, ROOT / package, env, log, timeout=900 if mode == "browser" or package == "tests/update" else 300)
                 elapsed = (time.monotonic_ns() - begin) // 1_000_000
                 text = log.read_text(encoding="utf8")
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if ("S16-A04" <= row["case"] <= "S16-A10" or row["case"] in ("S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L01", "S16-L02", "S16-L03", "S16-L04", "S16-L06")
+                    if ("S16-A04" <= row["case"] <= "S16-A10" or row["case"] in ("S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L01", "S16-L02", "S16-L03", "S16-L04", "S16-L06", "S16-L07")
                             or row["variant"] == "native/visible"
                             or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K"))):
                         success = success and guide_observed(text, message)

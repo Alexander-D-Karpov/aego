@@ -73,27 +73,7 @@ func setup(t *testing.T) *kit {
 		k.v1 = k.build(root, k.prior)
 	}
 	k.v2 = k.build(root, "0.99.2")
-	k.srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case "/releases/latest":
-			base := "http://" + r.Host + "/"
-			_ = json.NewEncoder(w).Encode(map[string]any{"assets": []map[string]string{
-				{"browser_download_url": base + "aego-" + k.prior + "-linux-amd64.tar.gz"},
-				{"browser_download_url": base + "SHA256SUMS.txt"},
-			}})
-		case "/stable/release.json":
-			data := k.release
-			if k.tampered.Load() {
-				data = []byte(strings.Replace(string(data), "0.99.2", "0.99.3", 1))
-			}
-			w.Write(data)
-		case "/stable/release.json.sig":
-			w.Write(k.sig)
-		default:
-			http.ServeFile(w, r, filepath.Join(k.web, filepath.Base(r.URL.Path)))
-		}
-	}))
-	t.Cleanup(k.srv.Close)
+	k.serve()
 	tarball(t, filepath.Join(k.web, "aego-v0.99.2-linux-amd64.tar.gz"), "aego-v0.99.2-linux-amd64", k.v2, "0.99.2")
 	copyFile(t, k.v2, filepath.Join(k.web, "Aego-0.99.2-x86_64.AppImage"))
 	r := &upd.Release{Version: "0.99.2", Channel: upd.Stable, Published: time.Now().UTC()}
@@ -116,9 +96,34 @@ func setup(t *testing.T) *kit {
 	return k
 }
 
+func (k *kit) serve() {
+	k.srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/releases/latest":
+			base := "http://" + r.Host + "/"
+			_ = json.NewEncoder(w).Encode(map[string]any{"assets": []map[string]string{
+				{"browser_download_url": base + "aego-" + k.prior + "-linux-amd64.tar.gz"},
+				{"browser_download_url": base + "SHA256SUMS.txt"},
+			}})
+		case "/stable/release.json":
+			data := k.release
+			if k.tampered.Load() {
+				data = append([]byte(" "), data...)
+			}
+			w.Write(data)
+		case "/stable/release.json.sig":
+			w.Write(k.sig)
+		default:
+			http.ServeFile(w, r, filepath.Join(k.web, filepath.Base(r.URL.Path)))
+		}
+	}))
+	k.t.Cleanup(k.srv.Close)
+}
+
 // run starts an installed aego with the kit's server and a clean user cache and config.
 func (k *kit) run(exe string, env []string, args ...string) (string, error) {
-	cmd := exec.Command(exe, args...)
+	cmd := exec.CommandContext(k.t.Context(), exe, args...)
+	cmd.Dir = k.home
 	cmd.Env = k.env()
 	cmd.Env = append(cmd.Env, env...)
 	b, err := cmd.CombinedOutput()
@@ -140,7 +145,6 @@ func (k *kit) env() []string {
 
 func (k *kit) install() string {
 	k.t.Helper()
-	prefix := filepath.Join(k.home, "Редактор Aego")
 	top := "aego-" + k.prior + "-linux-amd64"
 	name := top + ".tar.gz"
 	archive := filepath.Join(k.web, name)
@@ -152,6 +156,12 @@ func (k *kit) install() string {
 	if err = os.WriteFile(filepath.Join(k.web, "SHA256SUMS.txt"), []byte(sum+"  "+name+"\n"), 0600); err != nil {
 		k.t.Fatal(err)
 	}
+	return k.installArchive()
+}
+
+func (k *kit) installArchive() string {
+	k.t.Helper()
+	prefix := filepath.Join(k.home, "Редактор Aego")
 	cmd := exec.Command("sh", "../../tools/release/install.sh", "--no-deps", "--no-desktop", "--prefix", prefix)
 	cmd.Env = k.env()
 	if b, err := cmd.CombinedOutput(); err != nil {
