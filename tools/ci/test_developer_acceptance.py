@@ -301,6 +301,16 @@ class TestCapture(unittest.TestCase):
                     for invalid in (first, second, first + first + second, first + second.replace("/release/", "/debug/")):
                         self.assertFalse(guide_observed(invalid, msg))
 
+    def test_size_checks_reuse_the_http_player(self):
+        from developer_capture import fixtures, test_batches
+        items = [(variant, test, msg) for case, variant, mode, _, test, msg in fixtures()
+                 if case in ("S16-A08", "S16-L08") and mode == "browser"]
+        runs = list(test_batches("browser-app-export", items))
+        self.assertEqual(len(runs), 2)
+        for _, _, group in runs:
+            self.assertEqual({row[0].split("/")[-1] for row in group}, {"sizes", "minimal", "stock"})
+            self.assertEqual(len({row[1] for row in group}), 1)
+
     def test_studio_retries_are_isolated_by_version(self):
         from developer_capture import test_batches, guide_observed
         items = [(phase, f"TestStudioBrowser/{phase}", f"{phase}/studio chromium checked && {phase}/studio firefox checked")
@@ -430,6 +440,7 @@ class TestCapture(unittest.TestCase):
             (r["case"], r["variant"]) for r in a.plan({}, {})
             if "S16-A04" <= r["case"] <= "S16-A10" or r["case"].startswith(("S16-B", "S16-C")) or "S16-D01" <= r["case"] <= "S16-D08"
             or r["case"] in ("S16-E01", "S16-E02", "S16-E03", "S16-E04", "S16-E05", "S16-E06", "S16-E07", "S16-E08", "S16-E09", "S16-E10", "S16-F01", "S16-F02", "S16-F03", "S16-F04", "S16-F05", "S16-F09", "S16-G01", "S16-G02", "S16-G03", "S16-G04", "S16-G05", "S16-G06", "S16-G07", "S16-G08", "S16-G09", "S16-G10", "S16-H01", "S16-H02", "S16-H03", "S16-H04", "S16-H05", "S16-H06", "S16-H07", "S16-H08", "S16-H09", "S16-H10", "S16-L01", "S16-L02", "S16-L03", "S16-L04")
+            or (r["case"] == "S16-L08" and r["variant"].endswith("/sizes"))
             or (r["case"] == "S16-L08" and target == "linux-amd64" and r["variant"].endswith(("/lifecycle-100", "/studio")))
             or (r["case"] == "S16-L07" and target == "linux-amd64" and r["variant"].startswith(target+"/"))
             or (r["case"] == "S16-L06" and target == "linux-amd64" and r["variant"].split("/")[1] in (target, "web"))

@@ -35,6 +35,29 @@ func TestReleaseWasmBudget(t *testing.T) {
 			game := filepath.Join(dir, "project")
 			out := filepath.Join(dir, "site")
 			cli := buildExportCLI(t, src)
+			t.Setenv("ARTSTUDIO_ARTIFACT", "")
+			t.Setenv("ARTSTUDIO_MANIFEST_SHA256", "")
+			docs := filepath.Join(dir, "docs")
+			legacyCommand(t, src, cli, "docs", "build", "--engine", src, "--out", docs, "--demo")
+			for _, item := range []struct {
+				name   string
+				budget int
+			}{
+				{"play/aego.wasm", WebBudget},
+				{"try/aego-docs.wasm", 10 << 20},
+				{"try/story.wasm", 0},
+				{"play/audio-mixer.wasm", 0},
+			} {
+				raw := readEpisodeFile(t, docs, item.name)
+				packed := readEpisodeFile(t, docs, item.name+".gz")
+				if !bytes.Equal(packed, gzipped(raw)) || len(raw) == 0 {
+					t.Fatalf("%s compression differs from the shipped build", item.name)
+				}
+				if item.budget > 0 && len(packed) > item.budget {
+					t.Fatalf("%s gzip %d exceeds %d", item.name, len(packed), item.budget)
+				}
+				t.Logf("%s sha256=%x raw=%d gzip=%d budget=%d", item.name, sha256.Sum256(raw), len(raw), len(packed), item.budget)
+			}
 			legacyCommand(t, src, "python3", "-B", "tools/site_demo_prepare.py", "examples/platformer-stable", game)
 			legacyCommand(t, dir, "go", "work", "init", src, game)
 			t.Setenv("GOWORK", filepath.Join(dir, "go.work"))
@@ -49,6 +72,7 @@ func TestReleaseWasmBudget(t *testing.T) {
 			checkReleaseWasm(t, analyzer, dir, "minimal", src, "./cmd/aego-runtime")
 			checkReleaseWasm(t, analyzer, dir, "stock", game, "./.aego/generated/runtime")
 			t.Logf("%s", legacyCommand(t, root, "node", "tools/websmoke/release-size.mjs", dir))
+			t.Logf("%s/sizes checked", phase)
 			for _, kind := range []string{"minimal", "stock"} {
 				t.Logf("release %s/wasm/release/%s checked", phase, kind)
 			}

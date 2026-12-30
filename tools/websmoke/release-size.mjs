@@ -8,11 +8,15 @@ import { chromium } from "playwright-core";
 const dir = path.resolve(process.argv[2]);
 const root = path.join(dir, "site");
 const types = { ".wasm": "application/wasm", ".js": "text/javascript", ".html": "text/html", ".json": "application/json" };
+const probes = new Map([["minimal.wasm", path.join(dir, "minimal.wasm")]]);
+for (const name of ["play/aego.wasm", "try/aego-docs.wasm", "try/story.wasm", "play/audio-mixer.wasm"]) {
+    probes.set("docs/" + name, path.join(dir, "docs", name));
+}
 const sent = new Map();
 const server = http.createServer((req, res) => {
     const name = new URL(req.url, "http://localhost").pathname.slice(1) || "index.html";
-    const file = name === "minimal.wasm" ? path.join(dir, name) : path.resolve(root, name);
-    if (name !== "minimal.wasm" && !file.startsWith(root + path.sep)) return res.writeHead(404).end();
+    const file = probes.get(name) ?? path.resolve(root, name);
+    if (!probes.has(name) && !file.startsWith(root + path.sep)) return res.writeHead(404).end();
     const gzip = fs.existsSync(file + ".gz") && /\bgzip\b/.test(req.headers["accept-encoding"] ?? "");
     const source = gzip ? file + ".gz" : file;
     const stat = fs.statSync(source, { throwIfNoEntry: false });
@@ -36,6 +40,7 @@ async function checkBody(page, base, name, file) {
     const packed = fs.readFileSync(file + ".gz");
     checkHeaders(response, packed.length);
     const decoded = gunzipSync(packed);
+    assert.ok(decoded.equals(fs.readFileSync(file)));
     assert.ok((await response.body()).equals(decoded));
     await response.dispose();
     return { packed: packed.length, decoded: decoded.length };
@@ -54,7 +59,7 @@ try {
         args: ["--mute-audio", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
     });
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-    await checkBody(page, base, "minimal.wasm", path.join(dir, "minimal.wasm"));
+    for (const [name, file] of probes) console.log(name, await checkBody(page, base, name, file));
     const sizes = await checkBody(page, base, "game.wasm", path.join(root, "game.wasm"));
     sent.clear();
     const wasm = page.waitForResponse(r => new URL(r.url()).pathname === "/game.wasm");

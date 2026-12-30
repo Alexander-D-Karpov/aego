@@ -60,6 +60,8 @@ On Linux amd64, `--only S16-L06` builds two versions of each game in Development
 
 Use `--only S16-L07` on Linux amd64 to try the archive and AppImage with fresh and existing profiles. Supply the pinned `APPIMAGETOOL` and `APPIMAGE_RUNTIME` from `tools/release/appimage.sh`. The test builds 0.15.1 and the current CLI, starts the editor on a private X display, checks a damaged manifest and rolls back through a loopback server. It generates a temporary update key and leaves the installed editor alone.
 
+Use `--only S16-L08 --measurement sizes` to compare the two builds over HTTP. The demo and Playground each have an 8 MiB gzip limit. The main Try module has a 10 MiB limit. The dialogue runtime and audio mixer appear separately in the log. Each download must decompress to the exact WASM file in the build. Selecting A08 and L08 together shares one web build per revision.
+
 For the Linux measurements, start from a clean clone with the 0.15.1 commit and a prepared Go cache. Run each command with a fresh output directory.
 
 | Options | What to check |

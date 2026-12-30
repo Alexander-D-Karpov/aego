@@ -281,6 +281,9 @@ def fixtures(*, native_gl=False):
         variant = f"{generation}/wasm/release/{program}"
         yield ("S16-A08", variant, "browser", "app/export",
                f"TestReleaseWasmBudget/{generation}", f"release {variant} checked")
+    for generation in ("baseline", "candidate"):
+        yield ("S16-L08", f"{generation}/sizes", "browser", "app/export",
+               f"TestReleaseWasmBudget/{generation}", f"{generation}/sizes checked")
     for generation, change in product(("baseline", "candidate"), ("source", "importer", "config")):
         variant = f"{generation}/{change}"
         yield ("S16-A09", variant, "nonative", "app/export",
@@ -886,7 +889,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                                                 "planVersion", "fixture")}
                     if mode == "browser":
                         parts = row["variant"].split("/")
-                        if row["case"] == "S16-A08":
+                        if row["case"] in ("S16-A08", "S16-L08"):
                             proof["browser"] = "chromium"
                             proof["backend"] = "webgl2" if parts[-1] == "stock" else "http"
                         elif deliveries := acceptance.delivery_matrix(row):
@@ -1000,7 +1003,7 @@ if __name__ == "__main__":
                         help="check the original checkout and archived 14/15 reports from a clean clone")
     parser.add_argument("--try-site", type=Path, help="include the Try catalog built from this source")
     parser.add_argument("--try-target", choices=("native", *acceptance.WEB), help="run only one catalog target")
-    parser.add_argument("--measurement", choices=("lifecycle-100", "studio"), help="select one measurement for S16-L08")
+    parser.add_argument("--measurement", choices=("lifecycle-100", "studio", "sizes"), help="select one measurement for S16-L08")
     parser.add_argument("--native-gl", action="store_true", help="include the hidden Linux OpenGL matrix")
     parser.add_argument("--resume", metavar="REASON", default="", help="reuse checked groups from this exact source and retry the rest")
     parser.add_argument("--only", metavar="CASES", help="run selected cases, e.g. S16-I01,S16-I06, retaining the full plan")
