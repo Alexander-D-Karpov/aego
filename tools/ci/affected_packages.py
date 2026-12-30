@@ -35,9 +35,13 @@ def status_paths(raw):
     return paths
 
 
-def changed_paths(root, base):
+def require_history(root):
     if run(['git', 'rev-parse', '--is-shallow-repository'], root).strip() != b'false':
         raise ValueError('shallow checkout: run the full CI in a protected snapshot')
+
+
+def changed_paths(root, base):
+    require_history(root)
     revision = run(['git', 'rev-parse', '--verify', '--end-of-options', base + '^{commit}'], root).decode().strip()
     if not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', revision):
         raise ValueError('base is not a commit')

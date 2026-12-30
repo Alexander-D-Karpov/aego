@@ -3,6 +3,7 @@
 import io
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -106,11 +107,28 @@ class FeedbackTest(unittest.TestCase):
                     self.assertIn("--measurement skips" if row["variant"].endswith("/skips") else "--measurement cycle",
                                   attempt["command"])
 
+    def test_shallow_source_stops_before_any_measurement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)/"origin"
+            clone = Path(tmp)/"shallow"
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            subprocess.run(["git", "-C", str(repo), "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                            "-c", "commit.gpgsign=false", "commit", "-qm", "fixture", "--allow-empty"], check=True)
+            subprocess.run(["git", "clone", "-q", "--depth=1", repo.resolve().as_uri(), str(clone)], check=True)
+            with patch.object(acceptance, "ROOT", clone), patch.object(feedback, "measure") as measure:
+                with self.assertRaisesRegex(ValueError, "shallow checkout"):
+                    feedback.run_cycle(self.source, io.BytesIO())
+                measure.assert_not_called()
+
     def test_separate_remote_jobs(self):
         workflow = acceptance.ROOT/".github/workflows"
         gitea = (workflow/"ci.yml").read_text()
         github = (workflow/"github-native.yml").read_text()
-        self.assertIn("--feedback-host gitea --measurement cycle", gitea.split("\n  build:\n")[1])
+        build = gitea.split("\n  build:\n")[1].split("\n  release:\n")[0]
+        self.assertIn("--feedback-host gitea --measurement cycle", build)
+        for job in (build, github.split("\n  native:\n")[1]):
+            checkout = job.split("uses: actions/checkout@", 1)[1].split("\n      - ", 1)[0]
+            self.assertIn("fetch-depth: ${{ (github.ref == 'refs/heads/master' && '0') || '1' }}", checkout)
         self.assertLess(gitea.index("make ci XVFB="), gitea.index("--feedback-host gitea --measurement skips"))
         self.assertIn("--feedback-host github .cache/github-ci/feedback", github)
         self.assertIn("path: .cache/github-ci/feedback/", github)

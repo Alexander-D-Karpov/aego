@@ -370,6 +370,9 @@ jobs:
       GOTOOLCHAIN: local
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ (github.ref == 'refs/heads/master' && '0') || '1' }}
+          persist-credentials: false
       - name: Verify prepared CI environment
         run: |
           set -euo pipefail

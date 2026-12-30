@@ -129,6 +129,7 @@ def probes(root, env, stream):
 
 
 def run_cycle(source, stream):
+    affected_packages.require_history(acceptance.ROOT)
     with tempfile.TemporaryDirectory() as work:
         root = Path(work) / 'src'
         cache = Path(work) / 'cache'
