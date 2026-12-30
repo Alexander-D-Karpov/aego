@@ -166,13 +166,14 @@ func checkTopdownPackages(t *testing.T, name string, current, extension, live bo
 	if current || live {
 		folders = p.Builds[0].PrefabFolders
 	}
+	line := prefabCallLine(t, p.Root, choiceScript)
 	reject := func(hint string) {
 		t.Helper()
 		r, err := Export(opt)
 		if err == nil || r == nil || !r.Blocked || !slices.ContainsFunc(r.Issues, func(i Issue) bool {
-			return i.Code == CodeMissing && i.Line == 6 && strings.HasSuffix(i.File, choiceScript) && strings.Contains(i.Message, hint)
+			return i.Code == CodeMissing && i.Line == line && strings.HasSuffix(i.File, choiceScript) && strings.Contains(i.Message, hint)
 		}) {
-			t.Fatalf("expected %q: %v %+v", hint, err, r)
+			t.Fatalf("expected %q at %s:%d: %v %+v", hint, choiceScript, line, err, r)
 		}
 		if _, err := os.Stat(opt.Out); !os.IsNotExist(err) {
 			t.Fatal("blocked export wrote output", err)

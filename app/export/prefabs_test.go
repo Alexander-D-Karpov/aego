@@ -13,6 +13,20 @@ import (
 	"go.akarpov.ru/aego/runtime/bundle"
 )
 
+func prefabCallLine(t *testing.T, root, file string) int {
+	t.Helper()
+	src, err := os.ReadFile(filepath.Join(root, file))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const call = "scene.PrefabOr("
+	prefix, suffix, ok := strings.Cut(string(src), call)
+	if !ok || strings.Contains(suffix, call) {
+		t.Fatalf("expected one %s in %s", call, file)
+	}
+	return 1 + strings.Count(prefix, "\n")
+}
+
 func TestPackagedPrefabPaths(t *testing.T) {
 	p, err := project.Create(t.TempDir(), "Game", false)
 	if err != nil {
@@ -56,13 +70,14 @@ script Choose {
 		t.Fatal(err)
 	}
 	opt := Options{Project: p, Snapshot: snap, CheckOnly: true, Profile: bundle.Release, Target: "web", Out: filepath.Join(t.TempDir(), "game"), TrimPrefabs: true}
+	line := prefabCallLine(t, p.Root, "scripts/choose.aes")
 	checkError := func(text string) {
 		t.Helper()
 		r, err := Export(opt)
 		if err == nil || r == nil || !r.Blocked || !slices.ContainsFunc(r.Issues, func(i Issue) bool {
-			return i.Code == CodeMissing && strings.HasSuffix(i.File, "choose.aes") && i.Line == 6 && strings.Contains(i.Message, text)
+			return i.Code == CodeMissing && strings.HasSuffix(i.File, "choose.aes") && i.Line == line && strings.Contains(i.Message, text)
 		}) {
-			t.Fatalf("expected %q in choose.aes:6, got %v %+v", text, err, r)
+			t.Fatalf("expected %q in choose.aes:%d, got %v %+v", text, line, err, r)
 		}
 		if _, err := os.Stat(opt.Out); !os.IsNotExist(err) {
 			t.Fatal("preflight touched destination")
