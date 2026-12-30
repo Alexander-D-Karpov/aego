@@ -35,9 +35,9 @@ class TestPlan(unittest.TestCase):
                             fixture="last-signal", sourceTree="tree", sourceCommit="commit", planVersion=1,
                             testRevision="rev", status="NOT_RUN", reason="planned", attempts=[])
         self.row = dict(self.planned, status="PASS", reason="")
-        self.attempt = dict(command="run fixture", environment="linux", candidateId="dev",
+        self.attempt = dict(command="run fixture", environment="linux", candidateId="tree",
                             buildId="dev-firefox", durationMs=35, observed="rejected bad range",
-                            started="2026-01-01T14:00:00+00:00", status="PASS")
+                            started="2026-01-01T14:00:00+00:00", status="PASS", reason="")
         self.row["attempts"] = [self.attempt]
         self.proof = dict(self.planned, **self.attempt, browser="firefox", backend="webgl2",
                           checks=dict(rejected=True, unchanged=True))
@@ -99,6 +99,37 @@ class TestPlan(unittest.TestCase):
                     check_with(lines)
                 self.proof["deliveries"] = deliveries
 
+    def test_attempt_must_match_candidate_and_recorded_cost(self):
+        self.attempt['candidateId'] = self.proof['candidateId'] = 'old build'
+        self.write()
+        with self.assertRaisesRegex(ValueError, 'another candidate'):
+            self.check(self.row)
+        self.attempt['candidateId'] = self.proof['candidateId'] = 'tree'
+        self.proof['durationMs'] += 1
+        self.write()
+        with self.assertRaisesRegex(ValueError, 'durationMs'):
+            self.check(self.row)
+
+    def test_movable_report_rejects_overlap_and_missing_evidence(self):
+        import developer_report as report
+        other = dict(self.planned, variant='pending')
+        planned = [self.planned, other]
+        report.write_rows(self.root / 'results.jsonl', [self.row, other])
+        output = self.root / 'collected'
+        with self.assertRaisesRegex(ValueError, 'overlapping'):
+            report.collect(planned, [self.root, self.root], output)
+        self.assertFalse(output.exists())
+        counts = report.collect(planned, [self.root], output)
+        self.assertEqual(counts['statuses'], {'PASS': 1, 'NOT_RUN': 1})
+        self.obs.unlink()
+        moved = output.rename(self.root / 'Проверка отчёта')
+        self.assertEqual(report.verify(moved), counts)
+        with self.assertRaisesRegex(ValueError, 'plan differs'):
+            report.verify(moved, [other])
+        next((moved / 'evidence').rglob('observation.json')).unlink()
+        with self.assertRaisesRegex(ValueError, 'file set changed'):
+            report.verify(moved)
+
     def test_valid_and_missing(self):
         self.assertEqual(self.check(self.row)["statuses"], {"PASS": 1})
         self.assertEqual(self.check(self.planned)["statuses"], {"NOT_RUN": 1})
@@ -109,6 +140,34 @@ class TestPlan(unittest.TestCase):
         self.obs.write_text("changed")
         with self.assertRaisesRegex(ValueError, "changed evidence"):
             self.check(self.row)
+
+    def test_only_plan_can_exclude_variants(self):
+        excluded = dict(self.planned, status="N/A", reason="no display on this target")
+        with self.assertRaisesRegex(ValueError, "applicability"):
+            self.check(excluded)
+        counts = a.reconcile([excluded], [excluded], self.root)
+        self.assertEqual(counts["statuses"], {"N/A": 1})
+        with self.assertRaisesRegex(ValueError, "applicability"):
+            a.reconcile([excluded], [self.row], self.root)
+        with self.assertRaisesRegex(ValueError, "reason differs"):
+            self.check(dict(self.row, reason="planned"))
+
+    def test_report_checks_summary_and_extra_files_even_after_rehash(self):
+        import developer_report as report
+        report.write_rows(self.root / "results.jsonl", [self.row])
+        for name, error in (("README.md", "summary differs"), ("draft.txt", "unrelated")):
+            with self.subTest(name=name):
+                folder = self.root / ("report-" + name)
+                report.collect([self.planned], [self.root], folder)
+                self.assertEqual((folder / "open.jsonl").read_bytes(), b"")
+                path = folder / name
+                path.write_text("unrelated")
+                manifest = folder / "files.json"
+                files = json.loads(manifest.read_bytes())
+                files[name] = a.sha(path)
+                manifest.write_text(json.dumps(files))
+                with self.assertRaisesRegex(ValueError, error):
+                    report.verify(folder)
 
     def test_resume_verifies_evidence_and_keeps_attempts(self):
         from developer_capture import save_batch, resume_batches

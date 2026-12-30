@@ -893,7 +893,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                         attempt["retryReason"] = retry_reason
                     path = unused_path(output, row["case"] + "-" + row["variant"].replace("/", "-"), ".json")
                     proof = {k: row[k] for k in ("case", "variant", "sourceTree", "sourceCommit", "testRevision",
-                                                "planVersion", "fixture")}
+                                                "planVersion", "fixture", "caseRevision")}
                     if mode == "browser":
                         parts = row["variant"].split("/")
                         if row["case"] in ("S16-A08", "S16-L08"):
@@ -934,7 +934,7 @@ def capture_history(output, rows, selected, actions, inputs, retry):
                        observed=baseline.observation(summary, phase, step), reason="")
         if row["attempts"]:
             attempt["retryReason"] = retry
-        fields = ("case", "variant", "sourceTree", "sourceCommit", "testRevision", "planVersion", "fixture")
+        fields = ("case", "variant", "sourceTree", "sourceCommit", "testRevision", "planVersion", "fixture", "caseRevision")
         write(observation, {**{k: row[k] for k in fields}, **attempt, "checks": {step: True}})
         attempt["evidence"] = [audit, record(observation, "observation")]
         row.update(status="PASS", attempts=[*row["attempts"], attempt], reason="")

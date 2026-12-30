@@ -50,6 +50,23 @@ python3 -B tools/ci/developer_capture.py .cache/developer-run
 python3 -B tools/ci/developer_acceptance.py check .cache/developer-run/results.jsonl
 ```
 
+To combine two runs from the same checkout, select different cases for each run.
+Keep the report private. It contains the logs referenced by each attempt.
+
+```sh
+python3 -B tools/ci/developer_capture.py --only S16-B01 .cache/steps
+python3 -B tools/ci/developer_capture.py --only S16-B02 .cache/callbacks
+python3 -B tools/ci/developer_report.py collect .cache/report .cache/steps .cache/callbacks
+python3 -B tools/ci/developer_report.py verify .cache/report
+```
+
+Open `README.md` for counts by case and `open.jsonl` for outstanding variants.
+Move the whole directory to keep the links intact. Verification checks the
+included plan, file hashes, observations and totals. To check completion against
+the checkout, run `developer_acceptance.py check` on the merged `results.jsonl`.
+For retries use `--resume "reason"` on the original capture. The collector
+rejects overlapping runs so a later result cannot hide an earlier failure.
+
 To verify the historical baseline from a clean clone with full history, use
 `--only S16-A01,S16-A02,S16-A03 --audit SOURCE REPORTS`. Supply the original
 workspace with the frozen `.cache/stage16/base` records and the unpacked 14/15

@@ -188,7 +188,7 @@ def capture(output, rows, selected, site, manifest, retry):
                     attempt["retryReason"] = retry
                 path = unused_path(output, "try-"+row["variant"].replace("/", "-"), ".json")
                 proof = {k: row[k] for k in ("case", "variant", "sourceTree", "sourceCommit", "testRevision",
-                                            "planVersion", "fixture")}
+                                            "planVersion", "fixture", "caseRevision")}
                 if not native:
                     proof["browser"], proof["backend"] = backend.split("/")
                 write(path, {**proof, **attempt, "checks": {group: ok}, "group": name, "readings": readings})

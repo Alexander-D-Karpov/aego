@@ -172,6 +172,8 @@ def validate_attempt(attempt, base, key, checked, row):
     for field in ("command", "started", "environment", "observed", "buildId", "candidateId"):
         if not isinstance(attempt.get(field), str) or not attempt[field].strip():
             raise ValueError(f"{key}: missing {field}")
+    if attempt["candidateId"] != row["sourceTree"]:
+        raise ValueError(f"{key}: attempt belongs to another candidate")
     if datetime.fromisoformat(attempt["started"]).tzinfo is None:
         raise ValueError(f"{key}: missing time zone")
     if status != "PASS" and not attempt.get("reason"):
@@ -206,10 +208,15 @@ def validate_attempt(attempt, base, key, checked, row):
             raise ValueError(f"{key}: oversized observation")
         proof = json.loads(path.read_bytes(), object_pairs_hook=unique)
         fields = ("case", "variant", "sourceTree", "sourceCommit", "testRevision", "planVersion", "fixture")
+        if "caseRevision" in row:
+            fields += ("caseRevision",)
         if any(proof[k] != row[k] for k in fields):
             raise ValueError(f"{key}: wrong observation identity")
-        for k in ("status", "buildId", "candidateId", "observed", "started", "environment", "command"):
+        for k in ("status", "buildId", "candidateId", "observed", "started", "environment", "command", "durationMs"):
             if proof[k] != attempt[k]:
+                raise ValueError(f"{key}: recorded {k} differs")
+        for k in ("reason", "retryReason"):
+            if proof.get(k, "") != attempt.get(k, ""):
                 raise ValueError(f"{key}: recorded {k} differs")
         if status == "PASS":
             if matrix and proof.get("deliveries") != matrix:
@@ -263,14 +270,19 @@ def reconcile(planned, actual, base):
         status = row["status"]
         if not isinstance(row["attempts"], list):
             raise ValueError(f"{key}: invalid attempts")
-        if status == "NOT_RUN":
-            if row["attempts"] or not row["reason"]:
+        if status == "N/A" or original["status"] == "N/A":
+            if original["status"] != status or row["reason"] != original["reason"]:
+                raise ValueError(f"{key}: applicability differs from the plan")
+        if status in ("NOT_RUN", "N/A"):
+            if row["attempts"] or not row["reason"].strip():
                 raise ValueError(f"{key}: invalid missing result")
         elif not row["attempts"] or status != row["attempts"][-1]["status"]:
             raise ValueError(f"{key}: status differs from last attempt")
+        elif row["reason"] != row["attempts"][-1].get("reason", ""):
+            raise ValueError(f"{key}: reason differs from last attempt")
         for i, attempt in enumerate(row["attempts"]):
             validate_attempt(attempt, base, key, checked, row)
-            if i and not attempt.get("retryReason"):
+            if i and not attempt.get("retryReason", "").strip():
                 raise ValueError(f"{key}: retry without reason")
             runs[attempt["status"]] += 1
         if row.get("exception") is not None:
@@ -298,7 +310,8 @@ def main():
     with file.open(encoding="utf8") as data:
         summary = reconcile(plan(*identity()), (json.loads(line, object_pairs_hook=unique) for line in data), file.parent)
     print(json.dumps(summary, sort_keys=True))
-    return int(args.operation == "check" and summary["statuses"] != {"PASS": summary["variants"]})
+    complete = "PASS" in summary["statuses"] and set(summary["statuses"]) <= {"PASS", "N/A"}
+    return int(args.operation == "check" and not complete)
 
 
 if __name__ == "__main__":

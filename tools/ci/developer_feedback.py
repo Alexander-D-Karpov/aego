@@ -159,7 +159,7 @@ def capture(output, rows, selected, retry):
                        status=status, observed=reason or f'local/{step} checked', reason=reason)
         if row['attempts']:
             attempt['retryReason'] = retry
-        fields = ('case', 'variant', 'sourceTree', 'sourceCommit', 'testRevision', 'planVersion', 'fixture')
+        fields = ('case', 'variant', 'sourceTree', 'sourceCommit', 'testRevision', 'planVersion', 'fixture', 'caseRevision')
         write(observation, {**{k: row[k] for k in fields}, **attempt, 'checks': {step: not reason}})
         attempt['evidence'] = [receipt, record(log, 'test-log'), record(observation, 'observation')]
         row.update(status=status, attempts=[*row['attempts'], attempt], reason=reason)
