@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {readFileSync} from "node:fs";
+import path from "node:path";
 
 const timeout = 60000;
 
@@ -24,7 +27,16 @@ export async function installationResult(page,base) {
 
 export async function openGame(page,base,backend,expected,recover=false) {
     const res = await page.goto(base+"offline/"+(recover?"last/":""),{timeout});
-    assert.ok(res.fromServiceWorker() && res.status()===200,base);
+    assert.equal(res.status(),200,base);
+    if (recover) {
+        // Firefox drops fromServiceWorker on a redirect. Verify the final document with the server disconnected.
+        assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));
+        const html = readFileSync(path.join(expected.dir,"index.html"));
+        assert.equal(res.headers().etag,'"'+createHash("sha256").update(html).digest("hex")+'"');
+        assert.deepEqual(await res.body(),html);
+    } else {
+        assert.ok(res.fromServiceWorker(),base);
+    }
     await page.waitForFunction(()=>globalThis.aegoGame?.frames()>=5 || document.querySelector("#error:not([hidden])"),null,{timeout});
     const state = await page.evaluate(async ()=>{
         const generation = await fetch("data/files.json?v="+document.documentElement.dataset.build).then(r=>r.json());
