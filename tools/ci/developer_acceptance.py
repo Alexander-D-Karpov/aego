@@ -155,6 +155,15 @@ def unique(fields):
     return result
 
 
+def delivery_matrix(row):
+    if row["case"] != "S16-L01":
+        return {}
+    mode, branch, step = row["variant"].split("/")
+    if mode != "wasm" or step not in ("v1", "v2", "torn"):
+        return {}
+    return {web: f"delivery {web.removeprefix('web/')}/{branch}/{step} checked" for web in WEB}
+
+
 def validate_attempt(attempt, base, key, checked, row):
     status = attempt.get("status")
     if status not in {"PASS", "FAIL", "BLOCKED"}:
@@ -172,6 +181,8 @@ def validate_attempt(attempt, base, key, checked, row):
     if not attempt.get("evidence"):
         raise ValueError(f"{key}: no evidence")
     matched = False
+    matrix = delivery_matrix(row) if status == "PASS" else {}
+    test_logs = []
     for record in attempt["evidence"]:
         rel = Path(record["path"])
         if rel.is_absolute() or ".." in rel.parts:
@@ -183,6 +194,8 @@ def validate_attempt(attempt, base, key, checked, row):
             checked[path] = sha(path)
         if record["sha256"] != checked[path]:
             raise ValueError(f"{key}: changed evidence")
+        if matrix and record.get("kind") == "test-log":
+            test_logs.append(path)
         if record.get("kind") != "observation":
             continue
         if path.stat().st_size > 2 << 20:
@@ -195,6 +208,8 @@ def validate_attempt(attempt, base, key, checked, row):
             if proof[k] != attempt[k]:
                 raise ValueError(f"{key}: recorded {k} differs")
         if status == "PASS":
+            if matrix and proof.get("deliveries") != matrix:
+                raise ValueError(f"{key}: incomplete browser matrix")
             parts = row["variant"].split("/")
             for axis, choices in [("browser", ("chromium", "firefox")), ("backend", ("webgl2", "canvas2d"))]:
                 for value in choices:
@@ -206,6 +221,13 @@ def validate_attempt(attempt, base, key, checked, row):
         matched = True
     if not matched:
         raise ValueError(f"{key}: missing observation")
+    if matrix:
+        if len(test_logs) != 1:
+            raise ValueError(f"{key}: expected one delivery log")
+        lines = test_logs[0].read_text(encoding="utf8").splitlines()
+        for message in matrix.values():
+            if sum(line.strip().endswith(": " + message) for line in lines) != 1:
+                raise ValueError(f"{key}: missing or repeated {message}")
 
 
 

@@ -35,6 +35,35 @@ class TestPlan(unittest.TestCase):
     def check(self, *results):
         return a.reconcile([self.planned], results, self.root)
 
+    def test_delivery_requires_each_browser_and_renderer_once(self):
+        from developer_capture import airlock_cases, guide_observed, record
+        for case, variant, mode, _, _, observed in airlock_cases():
+            if mode != "browser":
+                continue
+            for row in (self.planned, self.row, self.proof):
+                row.update(case=case, variant=variant)
+            self.proof["observed"] = self.attempt["observed"] = observed
+            deliveries = a.delivery_matrix(self.row)
+            self.assertEqual(set(deliveries), set(a.WEB))
+            log = self.root / "delivery.log"
+            lines = [f"test.go:1: {msg}\n" for msg in deliveries.values()]
+            self.assertTrue(guide_observed("".join(lines), observed))
+            def check_with(markers):
+                self.write()
+                log.write_text("".join(markers), encoding="utf8")
+                self.attempt["evidence"].append(record(log, "test-log"))
+                return self.check(self.row)["statuses"]
+            self.proof["deliveries"] = deliveries
+            self.assertEqual(check_with(lines), {"PASS": 1})
+            for i, web in enumerate(a.WEB):
+                for invalid in (lines[:i] + lines[i+1:], lines + [lines[i]]):
+                    with self.assertRaisesRegex(ValueError, "missing or repeated"):
+                        check_with(invalid)
+                self.proof["deliveries"] = {k: v for k, v in deliveries.items() if k != web}
+                with self.assertRaisesRegex(ValueError, "incomplete browser"):
+                    check_with(lines)
+                self.proof["deliveries"] = deliveries
+
     def test_valid_and_missing(self):
         self.assertEqual(self.check(self.row)["statuses"], {"PASS": 1})
         self.assertEqual(self.check(self.planned)["statuses"], {"NOT_RUN": 1})
@@ -268,7 +297,7 @@ class TestCapture(unittest.TestCase):
         self.assertEqual(len(keys), len(set(keys)))
         self.assertEqual(set(keys), {
             (r["case"], r["variant"]) for r in a.plan({}, {})
-            if "S16-A04" <= r["case"] <= "S16-A07" or r["case"].startswith(("S16-B", "S16-C")) or "S16-D01" <= r["case"] <= "S16-D08"
+            if "S16-A04" <= r["case"] <= "S16-A07" or r["case"] == "S16-A09" or r["case"].startswith(("S16-B", "S16-C")) or "S16-D01" <= r["case"] <= "S16-D08"
             or r["case"] in ("S16-E01", "S16-E02", "S16-E03", "S16-E04", "S16-E05", "S16-E06", "S16-E07", "S16-E08", "S16-E09", "S16-E10", "S16-F01", "S16-F02", "S16-F03", "S16-F04", "S16-F05", "S16-F09", "S16-G01", "S16-G02", "S16-G03", "S16-G04", "S16-G05", "S16-G06", "S16-G07", "S16-G08", "S16-G09", "S16-G10", "S16-H01", "S16-H02", "S16-H03", "S16-H04", "S16-H05", "S16-H06", "S16-H07", "S16-H08", "S16-H09", "S16-H10", "S16-L01", "S16-L03", "S16-L04")
             or (r["case"].startswith("S16-I") and r["variant"].split("/")[1] == "web")
             or (r["case"] == "S16-I01" and r["variant"].split("/")[1] in a.DESKTOP

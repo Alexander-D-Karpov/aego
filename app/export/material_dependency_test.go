@@ -202,3 +202,97 @@ func TestMaterialExportRejectsStaleTextureSnapshotAfterReimport(t *testing.T) {
 		t.Fatalf("fresh texture snapshot rejected: %+v", ds)
 	}
 }
+
+func TestBuildInputsAfterReimport(t *testing.T) {
+	p, pl, members, _ := materialDependencyProject(t, false)
+	if err := p.Save(); err != nil {
+		t.Fatal(err)
+	}
+	id := members[0]
+	const source = "assets/noise.png"
+	original, err := os.ReadFile(filepath.Join(p.Root, source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	settings, ok := pl.MetaOf(id)
+	if !ok {
+		t.Fatal("missing texture settings")
+	}
+	if settings.Settings.String("filter", "nearest") != "nearest" {
+		t.Fatal("expected nearest filtering")
+	}
+	linear := settings.Settings.Clone()
+	linear["filter"] = aetext.Ident("linear")
+	export := func() string {
+		t.Helper()
+		r, err := Export(Options{
+			Project: p, Snapshot: Take(pl), Target: "web", Profile: "release",
+			CheckOnly: true, Out: filepath.Join(t.TempDir(), "game"),
+		})
+		if err != nil || r.ProjectInputs == "" || r.Inputs != r.ProjectInputs {
+			t.Fatalf("preflight: %v %+v", err, r)
+		}
+		return r.ProjectInputs
+	}
+	reimport := func() {
+		t.Helper()
+		b, err := pl.Import(id)
+		if err != nil || len(b.Failed) > 0 || len(b.Retry) > 0 {
+			t.Fatalf("import: %v %+v", err, b)
+		}
+		if got, ok := pl.Lookup(source); !ok || got != id {
+			t.Fatal("asset identity changed")
+		}
+	}
+	setFilter := func(values pipeline.Settings) {
+		t.Helper()
+		if err := pl.SetSettings(id, values); err != nil {
+			t.Fatal(err)
+		}
+		reimport()
+	}
+	originalTitle := p.Window.Title
+	setTitle := func(value string) {
+		t.Helper()
+		p.Window.Title = value
+		if err := p.Save(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	base := export()
+	seen := map[string]bool{base: true}
+	for _, change := range []struct {
+		name        string
+		apply, undo func()
+	}{
+		{"source", func() {
+			materialDependencyPNG(t, p, source, color.NRGBA{G: 198, A: 255})
+			reimport()
+		}, func() {
+			if err := os.WriteFile(filepath.Join(p.Root, source), original, 0600); err != nil {
+				t.Fatal(err)
+			}
+			reimport()
+		}},
+		{"importer", func() { setFilter(linear) }, func() { setFilter(settings.Settings) }},
+		{"config", func() { setTitle(originalTitle + " edition") }, func() { setTitle(originalTitle) }},
+	} {
+		if got := export(); got != base {
+			t.Fatalf("unstable initial inputs %s vs %s", base, got)
+		}
+		t.Logf("baseline %s %s", change.name, base)
+		change.apply()
+		changed := export()
+		if seen[changed] || export() != changed {
+			t.Fatalf("%s inputs stale or unstable: %s", change.name, changed)
+		}
+		seen[changed] = true
+		t.Logf("modified %s %s", change.name, changed)
+		change.undo()
+		if restored := export(); restored != base {
+			t.Fatalf("restoring %s gave %s instead of %s", change.name, restored, base)
+		}
+		t.Logf("inputs baseline/%s checked", change.name)
+		t.Logf("inputs candidate/%s checked", change.name)
+	}
+}

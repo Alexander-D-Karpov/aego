@@ -225,7 +225,7 @@ def airlock_cases():
         for action in ("v1", "v2", "torn"):
             variant = f"{mode}/{branch}/{action}"
             if mode == "wasm":
-                observed = " && ".join(f"delivery {web[4:]}/{branch}/{action} checked" for web in acceptance.WEB)
+                observed = " && ".join(acceptance.delivery_matrix({"case": "S16-L01", "variant": variant}).values())
                 yield ("S16-L01", variant, "browser", "app/export", "TestWebAirlockDelivery", observed)
             else:
                 observed = " && ".join(f"delivery {target}/{branch}/{action} checked" for target in ("linux/amd64", "web"))
@@ -261,6 +261,10 @@ def fixtures(*, native_gl=False):
                     variant = f"{prefix}/{action}"
                     yield ("S16-A07", variant, "headless", "vfs/pakfs",
                            f"TestPackageGeneration/{prefix}/{layout}", f"archives {variant} checked")
+    for generation, change in product(("baseline", "candidate"), ("source", "importer", "config")):
+        variant = f"{generation}/{change}"
+        yield ("S16-A09", variant, "nonative", "app/export",
+               "TestBuildInputsAfterReimport", f"inputs {variant} checked")
     yield from vm_fixtures()
     yield from export_cases()
     yield from upgrade_cases()
@@ -833,7 +837,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if (row["case"] in ("S16-A04", "S16-A05", "S16-A06", "S16-A07", "S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L01", "S16-L03", "S16-L04")
+                    if (row["case"] in ("S16-A04", "S16-A05", "S16-A06", "S16-A07", "S16-A09", "S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L01", "S16-L03", "S16-L04")
                             or row["variant"] == "native/visible"
                             or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K"))):
                         success = success and guide_observed(text, message)
@@ -849,7 +853,9 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                                                 "planVersion", "fixture")}
                     if mode == "browser":
                         parts = row["variant"].split("/")
-                        if row["case"] == "S16-F10":
+                        if deliveries := acceptance.delivery_matrix(row):
+                            proof["deliveries"] = deliveries
+                        elif row["case"] == "S16-F10":
                             proof["backend"], proof["browser"] = parts
                         else:
                             i = parts.index("web")
