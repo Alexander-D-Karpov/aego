@@ -25,7 +25,15 @@ On Linux x86-64, `make test-update` installs a temporary CLI under a user path c
 
 `make ci-fast` checks CI scripts, web policies, demo fixtures, Try project ZIPs, clocks and noise. In Gitea the `fast` job runs alongside `checks` and the Linux build with a 10-minute timeout. For one focused set, use `make ci-suite SUITE=integration-race`, `studio-core`, `component-try`, `gl`, `web`, `web-gpu`, `web-materials`, `web-lighting`, `web-particles`, `stage12-release`, `remote-examples`, `editor`, `nonative`, `lint`, `depcheck` or `infra`. Some suites generate files and must run in a protected snapshot. Use `make ci-full` for the full `make ci` suite.
 
-To measure local feedback, use `python3 -B tools/ci/developer_capture.py --only S16-L09 OUTPUT` from a clean Linux checkout. The runner creates a disposable clone and an empty Go build cache. It runs `make ci-fast` three times, checks incomplete batches, then tests a change to the sandbox laser and a change to the shared schema. The schema edit must select full CI. The local probe runs just the schema package for that edit. See `feedback.json` for timing and selection details. Server timings and the audit of skipped tests have separate results.
+To measure local feedback, use `python3 -B tools/ci/developer_capture.py --only S16-L09 --measurement cycle OUTPUT` from a clean Linux checkout. The runner creates a disposable clone and an empty Go build cache. It runs `make ci-fast` three times, checks incomplete batches, then tests a change to the sandbox laser and a change to the shared schema. The schema edit must select full CI. The local probe runs just the schema package for that edit. See `feedback.json` for timing and selection details. Server timings and the audit of skipped tests have separate results.
+
+On pushes to master, the Linux build on Gitea measures the same cycle in
+parallel with the full regression. The checks job reads the test events and
+the allocation log produced by that regression. It saves the audit under
+`aego-full-ci-…/skips`. GitHub Native runs the measurements and a targeted
+integration check on its Linux runner. Download `feedback-<run>-<attempt>`
+from each server to compare timings. Each observation includes its run URL.
+A completed audit can still contain individual unverified tests.
 
 The integration report lists each known skip as `UNVERIFIED` with its prerequisite. New skips, missing groups and incomplete subtests fail the run. Use `make test-integration-perf` for allocation measurements and rewind timing outside the race detector.
 

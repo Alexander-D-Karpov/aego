@@ -180,6 +180,11 @@ jobs:
           python3 -B tools/ci/component_try_evidence.py verify --root "$PWD" \
             --report .cache/component-try.json --evidence .cache/component-try-evidence \
             --wasm site/try/aego-docs.wasm --output "$RUNNER_TEMP/aego-full-ci/component-try-verified.json"
+      - name: Verify original integration skips against race events and measured runs
+        if: github.ref == 'refs/heads/master'
+        env:
+          AEGO_CI_ATTEMPT: ${{ github.run_attempt }}
+        run: python3 -B tools/ci/developer_capture.py --only S16-L09 --feedback-host gitea --measurement skips "$RUNNER_TEMP/aego-full-ci/skips"
       - name: Preserve full CI and component evidence
         if: ${{ always() }}
         uses: https://github.com/ChristopherHX/gitea-upload-artifact@81f940d004763f986ba3582c007fd842dd5cb0d7
@@ -437,6 +442,19 @@ jobs:
         run: |
           /tmp/aego check examples/native-rotator
           /tmp/aego run examples/native-rotator --headless --frames 60
+      - name: Measure cold and warm feedback on the prepared runner
+        if: github.ref == 'refs/heads/master'
+        env:
+          AEGO_CI_ATTEMPT: ${{ github.run_attempt }}
+        run: python3 -B tools/ci/developer_capture.py --only S16-L09 --feedback-host gitea --measurement cycle .cache/feedback
+      - name: Preserve build timings and change plans
+        if: always() && github.ref == 'refs/heads/master'
+        uses: https://github.com/ChristopherHX/gitea-upload-artifact@81f940d004763f986ba3582c007fd842dd5cb0d7
+        with:
+          name: feedback-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .cache/feedback/
+          if-no-files-found: error
+          retention-days: 14
       - name: Check optional Go cache upload
         id: go_cache_size
         if: ${{ success() && steps.go_cache_key.outputs.fingerprint != '' && steps.go_cache.outputs.cache-hit != 'true' }}

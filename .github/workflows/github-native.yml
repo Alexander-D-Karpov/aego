@@ -200,6 +200,17 @@ jobs:
           cp .cache/github-ci/bin/aego .cache/github-ci/dist/linux/aego-linux-amd64
           cd .cache/github-ci/dist/linux
           sha256sum aego-linux-amd64 > SHA256SUMS.txt
+      - name: Measure Linux feedback and audit integration skips
+        if: runner.os == 'Linux' && github.ref == 'refs/heads/master'
+        run: python3 -B tools/ci/developer_capture.py --only S16-L09 --feedback-host github .cache/github-ci/feedback
+      - name: Preserve Linux timings, change plans and skip results
+        if: always() && runner.os == 'Linux' && github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: feedback-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .cache/github-ci/feedback/
+          if-no-files-found: error
+          retention-days: 14
       - name: Check optional Go cache upload
         id: go_cache_size
         if: ${{ success() && steps.go_cache_key.outputs.fingerprint != '' && steps.go_cache.outputs.cache-hit != 'true' }}

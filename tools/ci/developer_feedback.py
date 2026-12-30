@@ -7,6 +7,7 @@ import shlex
 import shutil
 from pathlib import Path
 import platform
+import re
 from contextlib import contextmanager
 import subprocess
 import sys
@@ -26,10 +27,25 @@ SCHEMA = 'engine/schema/access.go'
 STEPS = ('cold', 'warm', 'partial', 'shard', 'shared-input', 'skips')
 
 
-def feedback_cases():
+REMOTE = {'gitea': 'https://git.akarpov.ru/sanspie/aego',
+          'github': 'https://github.com/Alexander-D-Karpov/aego'}
+
+
+def run_identity(host, source, env):
+    server, owner, repo = REMOTE[host].rsplit('/', 2)
+    run, attempt = env.get('GITHUB_RUN_ID', ''), env.get('AEGO_CI_ATTEMPT') or env.get('GITHUB_RUN_ATTEMPT', '')
+    expected = {'GITHUB_SERVER_URL': server, 'GITHUB_REPOSITORY': owner+'/'+repo,
+                'GITHUB_REF': 'refs/heads/master', 'GITHUB_SHA': source['sourceCommit']}
+    if (not sys.platform.startswith('linux') or any(env.get(k) != v for k, v in expected.items())
+            or not all(re.fullmatch(r'[1-9][0-9]*', v) for v in (run, attempt))):
+        raise ValueError('CI host, candidate, run or attempt mismatch')
+    return dict(host=host, run=run, attempt=attempt, url=f'{REMOTE[host]}/actions/runs/{run}/attempts/{attempt}')
+
+
+def feedback_cases(host='local'):
     if sys.platform.startswith('linux'):
         for step in STEPS:
-            yield 'S16-L09', 'local/' + step, 'feedback', '', step, 'local'
+            yield 'S16-L09', host + '/' + step, 'feedback', '', step, host
 
 
 def measure(directory, environment, stream, *args):
@@ -182,15 +198,61 @@ def run_skips(source, stream):
     return dict(audit=rows, commit=source['sourceCommit'], sourceTree=source['sourceTree'])
 
 
-def capture(output, rows, selected, retry):
+def read_race(root, source, stream):
+    summaries = list((root / 'integration-race').glob('run-*/summary.json'))
+    performance = list(root.glob('integration-perf.*/tests.log'))
+    if len(summaries) != 1 or len(performance) != 1:
+        raise ValueError('expected one complete race and performance run')
+    file, = summaries
+    report = json.loads(file.read_bytes(), object_pairs_hook=acceptance.unique)
+    if (report['head'] != source['sourceCommit'] or report['sourceFingerprint'] != source['sourceTree']
+            or report['profile'] != 'race' or report['exitCode'] != 0 or not report['coverageComplete']
+            or not report['sourceUnchanged'] or report['status'] not in ('PASS', 'COMPLETED_WITH_SKIPS')):
+        raise ValueError('integration result is incomplete or from a different checkout')
+    names = integration_race.names_from((file.parent / 'binary-list.log').read_text())
+    groups = report['groups']
+    if [g['selected'] for g in groups] != integration_race.groups_for(names):
+        raise ValueError('integration groups differ from binary')
+    for i, group in enumerate(groups, 1):
+        events = file.parent / f'group-{i:02d}' / 'events.jsonl'
+        if group['testExitCode'] != 0 or group['events.jsonlSHA256'] != acceptance.sha(events):
+            raise ValueError('integration process failed or events changed')
+        with events.open(encoding='utf8') as inp:
+            actual = integration_race.check_events(map(json.loads, inp), group['selected'])
+        if actual['failures'] or not actual['coverageComplete'] or actual['topLevel'] != group['topLevel']:
+            raise ValueError('missing or failed integration tests')
+        group.update(actual)
+    errors = integration_race.check_batches(names, groups, 'race')
+    rows, problems = integration_skips.audit(groups)
+    if errors or problems or rows != report['skipAudit']:
+        raise ValueError('inconsistent skip audit: ' + ', '.join(errors + problems))
+    test_log, = performance
+    rewind = test_log.parent / 'rewind.txt'
+    results = test_log.read_text(encoding='utf8')
+    if not rewind.stat().st_size or not re.search(r'^PASS$', results, re.M):
+        raise ValueError('missing integration performance result')
+    for row in rows:
+        name = row['test']
+        row['performance'] = 'N/A'
+        if name in integration_skips.PERFORMANCE:
+            if len(re.findall(r'^--- PASS: ' + re.escape(name) + r' ', results, re.M)) != 1:
+                raise ValueError('expected one performance result for ' + name)
+            row['performance'] = 'PASS'
+    for item in (test_log, rewind):
+        stream.write(item.read_bytes())
+    return dict(audit=rows, raceSummary=acceptance.sha(file), binary=report['testBinarySHA256'],
+                commit=source['sourceCommit'], sourceTree=source['sourceTree'])
+
+
+def capture(output, rows, selected, retry, remote=None):
     for audit in (False, True):
         remaining = [rows[c, v] for c, v, *_ in selected
                      if rows[c, v]['status'] != 'PASS' and v.endswith('/skips') == audit]
         if remaining:
-            capture_group(output, remaining, retry, audit)
+            capture_group(output, remaining, retry, audit, remote)
 
 
-def capture_group(output, remaining, retry, audit):
+def capture_group(output, remaining, retry, audit, remote):
     log = unused_path(output, 'feedback', '.log')
     started = datetime.now(timezone.utc).isoformat()
     begin = time.monotonic_ns()
@@ -198,24 +260,28 @@ def capture_group(output, remaining, retry, audit):
     reason = ''
     with log.open('xb') as stream:
         try:
-            timings = (run_skips if audit else run_cycle)(remaining[0], stream)
+            if audit and host == 'gitea':
+                timings = read_race(acceptance.ROOT / '.cache', remaining[0], stream)
+            else:
+                timings = (run_skips if audit else run_cycle)(remaining[0], stream)
         except (ValueError, RuntimeError, subprocess.SubprocessError, OSError) as error:
             reason = str(error) or type(error).__name__
             stream.write(('FAIL ' + reason + '\n').encode())
     elapsed = (time.monotonic_ns()-begin)//1_000_000
     status = 'FAIL' if reason else 'PASS'
     report = unused_path(output, 'feedback', '.json')
-    write(report, dict(status=status, timings=timings, durationMs=elapsed))
+    write(report, dict(status=status, timings=timings, durationMs=elapsed, ci=remote))
     receipt = record(report, 'feedback')
     batch = []
     for row in remaining:
         step = row['variant'].split('/')[-1]
         observation = unused_path(output, 'feedback-'+step, '.json')
         attempt = dict(buildId=receipt['sha256'], candidateId=row['sourceTree'], started=started,
-                       command='python3 -B tools/ci/developer_capture.py --only S16-L09 ' +
-                               ('--measurement skips ' if audit else '') + 'OUTPUT',
-                       durationMs=elapsed, environment=platform.platform() + (' isolated integration' if audit else ' private Go cache'),
-                       status=status, observed=reason or f'local/{step} checked', reason=reason)
+                       command='python3 -B tools/ci/developer_capture.py --only S16-L09 ' + option +
+                               ('--measurement skips ' if audit else ('--measurement cycle ' if remote else '')) + 'OUTPUT',
+                       durationMs=elapsed, environment=platform.platform() + ' ' + (remote['url'] if remote else 'local') +
+                       (' integration results' if audit else ' private Go cache'),
+                       status=status, observed=reason or f'{host}/{step} checked', reason=reason)
         if row['attempts']:
             attempt['retryReason'] = retry
         fields = ('case', 'variant', 'sourceTree', 'sourceCommit', 'testRevision', 'planVersion', 'fixture', 'caseRevision')

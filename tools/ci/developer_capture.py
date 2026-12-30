@@ -979,28 +979,41 @@ def capture_history(output, rows, selected, actions, inputs, retry):
 
 
 def run(output, *, native_gl=False, resume="", only=None, audit=None, try_site=None, try_target=None,
-        measurement=None, desktop=None):
+        measurement=None, desktop=None, feedback_host=None):
     output = output.resolve()
     source, actions = acceptance.identity()
     planned = {(row["case"], row["variant"]): row for row in acceptance.plan(source, actions)}
     if try_target and not try_site:
         raise ValueError("--try-target requires --try-site")
     catalog = developer_try.cases(planned, try_target) if try_site else ()
-    if desktop:
+    remote = None
+    if feedback_host:
+        if only != 'S16-L09' or desktop or try_site or audit or native_gl or resume:
+            raise ValueError('--feedback-host requires a fresh S16-L09 run')
+        if feedback_host == 'gitea' and measurement not in ('skips', 'cycle'):
+            raise ValueError('select one Gitea job with --measurement')
+        remote = developer_feedback.run_identity(feedback_host, source, os.environ)
+        selected = list(developer_feedback.feedback_cases(feedback_host))
+    elif desktop:
         if native_gl or audit or try_site or measurement:
             raise ValueError("--desktop accepts only --only and --resume")
         selected = desktop_selection(planned, desktop, only)
     else:
         selected = selection(only, native_gl=native_gl, audit=audit is not None, catalog=catalog)
     if measurement:
-        required = "S16-L09" if measurement == "skips" else "S16-L08"
+        required = "S16-L09" if measurement in ("skips", "cycle") else "S16-L08"
         if only != required:
             raise ValueError(f"--measurement requires --only {required}")
-        selected = [item for item in selected if item[1].endswith("/" + measurement)]
+        if measurement == "cycle":
+            selected = [item for item in selected if not item[1].endswith("/skips")]
+        else:
+            selected = [item for item in selected if item[1].endswith("/" + measurement)]
         if not selected:
             raise ValueError(f"no local runner for {measurement}")
     config = {"nativeGL": native_gl, "platform": platform.platform(),
               "go": subprocess.check_output(["go", "version"], text=True).strip()}
+    if remote:
+        config["ci"] = remote
     if desktop:
         config["desktop"] = desktop
     if measurement:
@@ -1035,7 +1048,7 @@ def run(output, *, native_gl=False, resume="", only=None, audit=None, try_site=N
         developer_try.capture(output, rows, experiments, try_site, config["catalog"], resume)
         if developer_try.identity(try_site, source, actions) != config["catalog"]:
             raise ValueError("Try site changed during execution")
-    developer_feedback.capture(output, rows, [s for s in selected if s[2] == "feedback"], resume)
+    developer_feedback.capture(output, rows, [s for s in selected if s[2] == "feedback"], resume, remote)
     capture(output, rows, selected=[s for s in selected if s[2] not in ("audit", "catalog", "feedback")], retry_reason=resume)
     if acceptance.identity() != (source, actions):
         raise ValueError("source changed during execution")
@@ -1056,13 +1069,15 @@ if __name__ == "__main__":
                         help="check the original checkout and archived 14/15 reports from a clean clone")
     parser.add_argument("--try-site", type=Path, help="include the Try catalog built from this source")
     parser.add_argument("--try-target", choices=("native", *acceptance.WEB), help="run only one catalog target")
-    parser.add_argument("--measurement", choices=("lifecycle-100", "studio", "sizes", "pairs", "skips"), help="select one measurement for S16-L08 or the S16-L09 skip audit")
+    parser.add_argument("--feedback-host", choices=developer_feedback.REMOTE, help="record Linux CI timings and integration skip results for this attempt")
+    parser.add_argument("--measurement", choices=("lifecycle-100", "studio", "sizes", "pairs", "skips", "cycle"), help="select one measurement for S16-L08 or the S16-L09 skip audit")
     parser.add_argument("--native-gl", action="store_true", help="include the hidden Linux OpenGL matrix")
     parser.add_argument("--resume", metavar="REASON", default="", help="reuse checked groups from this exact source and retry the rest")
     parser.add_argument("--only", metavar="CASES", help="run selected cases, e.g. S16-I01,S16-I06, retaining the full plan")
     args = parser.parse_args()
     try:
         sys.exit(run(args.directory, native_gl=args.native_gl, resume=args.resume, only=args.only, audit=args.audit,
-                     try_site=args.try_site, try_target=args.try_target, measurement=args.measurement, desktop=args.desktop))
+                     try_site=args.try_site, try_target=args.try_target, measurement=args.measurement, desktop=args.desktop,
+                     feedback_host=args.feedback_host))
     except (ValueError, KeyError, OSError, subprocess.SubprocessError) as exc:
         sys.exit(str(exc))
