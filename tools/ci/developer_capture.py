@@ -832,7 +832,8 @@ def capture(output, rows, *, selected=None, retry_reason=""):
             if mode == "studio":
                 cache = subprocess.check_output(["go", "env", "GOCACHE"], text=True).strip()
                 runner = ["bwrap", "--unshare-net", "--die-with-parent", "--ro-bind", "/", "/",
-                          "--dev", "/dev", "--proc", "/proc", "--bind", tmp, tmp, "--bind", cache, cache,
+                          "--dev", "/dev", "--proc", "/proc", "--ro-bind", str(ROOT), str(ROOT),
+                          "--chdir", str(ROOT / package), "--bind", tmp, tmp, "--bind", cache, cache,
                           "--setenv", "TMPDIR", tmp, "--setenv", "GOTMPDIR", tmp, "--"]
             build = ["go", "test", "-c", *flags, "-o", str(exe), "./" + package]
             subprocess.run(build, cwd=ROOT, env=env, check=True)
@@ -848,7 +849,8 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 cmd = [*runner, str(exe), "-test.v", "-test.count=1", "-test.run=" + pattern]
                 command = (shlex.join(build) + " && (cd " + package + " && " + shlex.join(cmd) + ")").replace(str(exe), '"$BIN"')
                 if mode == "studio":
-                    command = command.replace(tmp, '"$(dirname "$BIN")"')
+                    command = command.replace(tmp, '"$(dirname "$BIN")"').replace(str(ROOT), '"$SOURCE"')
+                    command = 'SOURCE="$PWD" && ' + command
                 if mode == "browser":
                     command = "unset AEGO_EPISODE_CASE && export AEGO_WEB_BROTLI=off LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 && " + command
                 if mode == "window":
