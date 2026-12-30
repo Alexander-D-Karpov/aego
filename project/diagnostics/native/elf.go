@@ -11,14 +11,6 @@ import (
 )
 
 var errInvalidELF = errors.New("expected a complete little-endian ELF64 core, executable and debug symbols from the same build")
-var errIdentityMismatch = errors.New("process or build identity does not match")
-
-type Match struct {
-	Format       string `json:"format"`
-	Build        string `json:"buildId"`
-	Process      int    `json:"process"`
-	Architecture string `json:"architecture"`
-}
 
 const (
 	imageLimit = 512 << 20
@@ -31,24 +23,17 @@ type image struct {
 }
 
 func openImage(path string, limit int64) (*image, error) {
-	info, err := os.Lstat(path)
-	if err != nil || !info.Mode().IsRegular() || info.Size() < 64 || info.Size() > limit {
-		return nil, errInvalidELF
-	}
-	f, err := os.Open(path)
+	file, err := openArtifact(path, limit)
 	if err != nil {
 		return nil, errInvalidELF
 	}
+	f := file.File
 	success := false
 	defer func() {
 		if !success {
 			f.Close()
 		}
 	}()
-	st, err := f.Stat()
-	if err != nil || !os.SameFile(info, st) || st.Size() != info.Size() {
-		return nil, errInvalidELF
-	}
 	var pre [64]byte
 	if _, err := f.ReadAt(pre[:], 0); err != nil || !bytes.Equal(pre[:6], []byte{'\x7f', 'E', 'L', 'F', 2, 1}) {
 		return nil, errInvalidELF
@@ -63,7 +48,7 @@ func openImage(path string, limit int64) (*image, error) {
 	// The ELF reader loads the section name table eagerly.
 	if i := le.Uint16(pre[62:]); i != 0 {
 		offset := le.Uint64(pre[40:])
-		if i >= le.Uint16(pre[60:]) || offset > uint64(st.Size()) {
+		if i >= le.Uint16(pre[60:]) || offset > uint64(file.size) {
 			return nil, errInvalidELF
 		}
 		var hdr [64]byte
@@ -71,17 +56,17 @@ func openImage(path string, limit int64) (*image, error) {
 			return nil, errInvalidELF
 		}
 	}
-	parsed, err := elf.NewFile(io.NewSectionReader(f, 0, st.Size()))
+	parsed, err := elf.NewFile(io.NewSectionReader(f, 0, file.size))
 	if err != nil || parsed.Machine != elf.EM_X86_64 && parsed.Machine != elf.EM_AARCH64 {
 		return nil, errInvalidELF
 	}
 	for _, p := range parsed.Progs {
-		if p.Filesz != 0 && (p.Filesz > uint64(st.Size()) || p.Off > uint64(st.Size())-p.Filesz) {
+		if p.Filesz != 0 && (p.Filesz > uint64(file.size) || p.Off > uint64(file.size)-p.Filesz) {
 			return nil, errInvalidELF
 		}
 	}
 	for _, s := range parsed.Sections {
-		if s.Type != elf.SHT_NOBITS && (s.FileSize > uint64(st.Size()) || s.Offset > uint64(st.Size())-s.FileSize) {
+		if s.Type != elf.SHT_NOBITS && (s.FileSize > uint64(file.size) || s.Offset > uint64(file.size)-s.FileSize) {
 			return nil, errInvalidELF
 		}
 	}

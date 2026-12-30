@@ -62,7 +62,7 @@ int main(void) {
 		t.Fatal(err)
 	}
 	verify := func(id int, exe, symbols string) (Match, error) {
-		return VerifyELF(id, file("child.core"), file(exe), file(symbols))
+		return Verify(id, file("child.core"), file(exe), file(symbols))
 	}
 	match, err := verify(pid, "child", "child.debug")
 	if err != nil || match.Process != pid || match.Build == "" || match.Format != c.Format {

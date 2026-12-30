@@ -255,7 +255,7 @@ class TestCapture(unittest.TestCase):
                 retry = capture.desktop_selection(planned, host, "S16-K07")
                 self.assertEqual({e[:2] for e in retry}, {key for key in keys if key[0] == "S16-K07"})
         for case, variant in planned:
-            if case == "S16-D10" or case[4] in "IJK":
+            if case in ("S16-D09", "S16-D10") or case[4] in "IJK":
                 if "web" not in variant.split("/") and not variant.endswith(("/server", "/mobile")):
                     self.assertIn((case, variant), seen)
 
@@ -583,6 +583,6 @@ class TestCapture(unittest.TestCase):
             or r["case"] in ("S16-F06", "S16-F08", "S16-F10", "S16-J03")
             or (r["case"] == "S16-F07" and (r["variant"] != "native/visible" or sys.platform.startswith("linux")))
             or (r["case"] in ("S16-D09", "S16-D10") and r["variant"].startswith("web/"))
-            or (r["case"] == "S16-D09" and target == "linux-amd64" and r["variant"].startswith(target + "/"))
+            or (r["case"] == "S16-D09" and target in a.DESKTOP and r["variant"].startswith(target + "/"))
             or (r["case"] == "S16-D10" and target and r["variant"].startswith(target + "/"))
         })

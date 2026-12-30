@@ -552,9 +552,10 @@ def fixtures(*, native_gl=False):
                    "TestCodeHistoryScenario/platformer-stable", detail)
     target = local_target()
     for action in ("supported", "unavailable"):
-        if target == "linux-amd64":
+        if target in acceptance.DESKTOP:
+            system = target.split("-")[0].replace("macos", "darwin")
             yield ("S16-D09", f"{target}/{action}", "export", "project/diagnostics/native",
-                   "TestLocalCoreIdentity", f"linux core {action} checked")
+                   "TestLocalCoreIdentity", f"{system} core {action} checked")
         for web in acceptance.WEB:
             variant = f"{web}/{action}"
             yield ("S16-D09", variant, "browser", "app/export", "TestBrowserDiagnostics",
@@ -782,7 +783,7 @@ def selection(only, *, native_gl=False, audit=False, catalog=()):
 def desktop_selection(planned, target, only=None):
     if target not in acceptance.DESKTOP or target != local_target():
         raise ValueError("desktop acceptance must run on the requested host")
-    ids = {c for c, _ in planned if c == "S16-D10" or c[4] in "IJK"}
+    ids = {c for c, _ in planned if c in ("S16-D09", "S16-D10") or c[4] in "IJK"}
     if only is not None:
         cases = [s.strip() for s in only.split(",")]
         if not set(cases) <= ids or len(cases) != len(set(cases)):

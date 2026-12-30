@@ -28,6 +28,7 @@ func Detect() Capability {
 		}
 	case "darwin":
 		c.Format = "ips"
+		c.Verifier = runtime.GOARCH == "amd64" || runtime.GOARCH == "arm64"
 		c.Provider = "DiagnosticReports"
 		if home, err := os.UserHomeDir(); err == nil {
 			info, err := os.Stat(filepath.Join(home, "Library", "Logs", c.Provider))
@@ -35,6 +36,7 @@ func Detect() Capability {
 		}
 	case "windows":
 		c.Format = "minidump"
+		c.Verifier = runtime.GOARCH == "amd64"
 		c.Provider = "WER"
 		c.Configured = werAvailable()
 	case "js":

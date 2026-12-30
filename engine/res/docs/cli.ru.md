@@ -84,6 +84,10 @@ aego examples check --id LOCAL_COPY_ID --approve-origin https://example.org
 
 Для локального дампа Linux x86-64 или ARM64 возьмите PID из отчёта о сбое. Пример команды — `aego crash verify-core 1234 game.core game game.debug`. Она проверит PID, образ основной программы и соответствие GNU build ID отладочным символам. Если программа содержит DWARF, укажите её файл дважды. Без нужных записей или полного заголовка проверка невозможна. Храните файлы отдельно. В отчёт они не попадут.
 
+В Windows x64 выполните `aego crash verify-core 1234 game.dmp game.exe game.pdb`. В [минидампе](https://learn.microsoft.com/en-us/windows/win32/api/minidumpapiset/ns-minidumpapiset-minidump_module) нужны PID и запись CodeView основной программы. Сохраните PDB от этой сборки. Если в исполняемом файле нет записи CodeView, проверить его этим способом не получится.
+
+В macOS выполните `aego crash verify-core 1234 game.ips game game.dSYM/Contents/Resources/DWARF/game`. Выберите [отчёт о сбое в JSON](https://developer.apple.com/documentation/xcode/interpreting-the-json-format-of-a-crash-report) для нужного процесса, программу и dSYM для одной архитектуры (arm64 или x86_64). Команда сверит UUID основной программы с обоими файлами. Универсальные бинарные файлы и старые текстовые отчёты не поддерживаются.
+
 Чтобы удалить один локальный отчёт, выполните `aego crash remove <id>`, проверьте выбор и повторите команду, добавив в конец полученное подтверждение. Изменение вложения или неизвестный файл блокируют удаление. Сохранённые ZIP-архивы останутся на диске. В MCP доступны только `crash_list` и `crash_preview`.
 
 ## aego debug

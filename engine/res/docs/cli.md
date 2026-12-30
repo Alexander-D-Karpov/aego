@@ -86,6 +86,10 @@ In a browser, expand **Local failure report** on the error screen to preview or 
 
 For a local Linux x86-64 or ARM64 dump, use the PID shown in Crash Reports, for example `aego crash verify-core 1234 game.core game game.debug`. The verifier checks the PID, main image and GNU build ID against the symbols. If the original executable contains DWARF, pass that same file twice. Missing notes or an incomplete header prevent verification. Keep all three files private. The command does not attach them to the report.
 
+On Windows x64, use `aego crash verify-core 1234 game.dmp game.exe game.pdb`. The [minidump](https://learn.microsoft.com/en-us/windows/win32/api/minidumpapiset/ns-minidumpapiset-minidump_module) must include the process ID and the main module’s CodeView record. Keep the matching PDB from the build. A stripped executable without that record cannot be verified this way.
+
+On macOS, use `aego crash verify-core 1234 game.ips game game.dSYM/Contents/Resources/DWARF/game`. Select a [JSON crash report](https://developer.apple.com/documentation/xcode/interpreting-the-json-format-of-a-crash-report) for the same process and the matching executable and dSYM for one architecture (arm64 or x86_64). The verifier compares the UUID of the main executable with both files. Universal binaries and older text reports are unsupported.
+
 To delete one local report, run `aego crash remove <id>`, review the selection, then repeat with the returned confirmation as a final argument. A changed attachment or an unknown file prevents deletion. Saved ZIPs remain. MCP exposes only `crash_list` and `crash_preview`.
 
 ## aego debug

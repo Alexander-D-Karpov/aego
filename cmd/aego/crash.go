@@ -64,7 +64,7 @@ func cmdCrash(args []string) int {
 			usage()
 			return 2
 		}
-		result, err := native.VerifyELF(pid, pos[1], pos[2], pos[3])
+		result, err := native.Verify(pid, pos[1], pos[2], pos[3])
 		if err != nil {
 			return fail(err)
 		}
