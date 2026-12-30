@@ -3,7 +3,7 @@
 
 Each group keeps its Go timeout of 30 minutes under -race or 10 otherwise. The binary is
 compiled once into a new evidence directory, never into the checkout root.
-Skips retain Go's ordinary exit semantics but are reported as UNVERIFIED.
+Known skips are UNVERIFIED. New skips or incomplete batches fail the run.
 """
 import argparse
 from collections import Counter
@@ -25,6 +25,59 @@ PACKAGE = 'go.akarpov.ru/aego/tests/integration'
 TEST_NAME = re.compile(r'^(?:Test|Example|Fuzz)\w*$')
 GROUP_COUNT = 8
 PROFILES = {'race': ['-race'], 'native': [], 'nonative': ['-tags', 'aego_nonative']}
+
+
+ALLOCATION_PROBES = {
+    'TestReplayAllocsPerFrame', 'TestAnimatorPanelFrameAllocs', 'TestAnimationPanelFrameAllocs',
+    'TestPaletteFrameAllocs', 'TestEditorFrameAllocsDetectsAddedAllocations',
+    'TestAgentPanelBudgetOn500Messages', 'TestAgentPanelIdleAllocs',
+}
+OPTIONAL_INPUTS = {
+    'TestRewindScrubMeasure': 'AEGO_REWIND_MEASURE',
+    'TestCodexCodeModeUsesRealEditorBridge': 'AEGO_CODEX_PROTOCOL_CLI',
+    'TestClaudeCallsAnEditorTool': 'AEGO_AGENT_SMOKE',
+    'TestClaudePanelPlatformAndGravity': 'AEGO_AGENT_SMOKE',
+    'TestLiveAgentVision': 'AEGO_LIVE_VISION_PROVIDER',
+    'TestRecordAgentContext': 'AEGO_RECORD_AGENT',
+    'TestCodexCallsAnEditorTool': 'AEGO_CODEX_SMOKE',
+}
+
+
+def skip_cause(name, output, profile):
+    if name in ALLOCATION_PROBES and profile == 'race' and 'not comparable under the race detector' in output:
+        return 'make test-integration-perf'
+    key = OPTIONAL_INPUTS.get(name)
+    if key and key in output and not os.environ.get(key):
+        return 'make test-integration-perf' if key == 'AEGO_REWIND_MEASURE' else key
+    if name == 'TestExportWindowsUnderWine':
+        if sys.platform != 'linux' and 'linux host only' in output:
+            return 'Linux, Windows cross compiler, SDL and Wine'
+        if 'set CC_WINDOWS_AMD64' in output and not os.environ.get('CC_WINDOWS_AMD64'):
+            return 'CC_WINDOWS_AMD64, Windows SDL and Wine'
+        if 'wine is not installed' in output:
+            return 'Wine'
+    if name == 'TestExportCrossWithoutToolchain' and sys.platform == 'win32' and 'host is windows' in output:
+        return 'non-Windows host'
+    return ''
+
+
+def check_batches(names, groups, profile):
+    problems = []
+    seen = Counter()
+    for group in groups:
+        selected = group['selected']
+        results = group.get('topLevel', {})
+        seen.update(selected)
+        if set(results) != set(selected) or not group.get('coverageComplete'):
+            problems.append('incomplete group: ' + ', '.join(selected))
+        for skip in group.get('skipped', []):
+            name = skip['name']
+            skip['requires'] = skip_cause(name, skip['reasonOutput'], profile)
+            if not skip['requires']:
+                problems.append('unexpected skip: ' + name)
+    if seen != Counter(names):
+        problems.append('group membership differs from the compiled test list')
+    return problems
 
 
 def names_from(text):
@@ -59,15 +112,14 @@ def check_events(events, expected):
             problems.append('unselected test executed: ' + name)
         if name and event.get('Output'):
             outputs.setdefault(name, []).append(event['Output'])
-        if name and '/' not in name and action == 'run':
+        if name and action == 'run':
             starts[name] += 1
         if name and action in ('pass', 'fail', 'skip'):
             if name in results:
                 problems.append('duplicate terminal result: ' + name)
             results[name] = action.upper()
-            if '/' not in name:
-                ends[name] += 1
-    for name in expected:
+            ends[name] += 1
+    for name in sorted(selected | starts.keys() | ends.keys()):
         if starts[name] != 1 or ends[name] != 1:
             problems.append(f'{name}: expected one start and terminal result, got {starts[name]}/{ends[name]}')
     skipped = [{'name': name, 'result': 'SKIP', 'acceptance': 'UNVERIFIED', 'reasonOutput': ''.join(outputs.get(name, []))}
@@ -233,8 +285,14 @@ def main():
         after = inventory(root, allow_unborn=args.allow_unborn)
         write_json(evidence / 'source-after.json', after)
         report['sourceUnchanged'] = before == after
-        report['coverageComplete'] = all(g.get('coverageComplete', False) for g in report['groups'])
+        problems = check_batches(names, report['groups'], args.profile)
+        report['coverageComplete'] = not problems
+        report['problems'] = problems
+        for problem in problems:
+            print(problem, file=sys.stderr)
         report['skipped'] = [skip for g in report['groups'] for skip in g.get('skipped', [])]
+        for skip in report['skipped']:
+            print(f"UNVERIFIED {skip['name']} requires {skip['requires'] or 'investigation'}")
         passed = all(g['status'] in ('PASS', 'COMPLETED_WITH_SKIPS') for g in report['groups'])
         if report['sourceUnchanged'] and report['coverageComplete'] and passed:
             report['status'] = 'COMPLETED_WITH_SKIPS' if report['skipped'] else 'PASS'

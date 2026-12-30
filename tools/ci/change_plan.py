@@ -15,6 +15,13 @@ import affected_packages
 RULES = {
     'ci-infrastructure': ('ci-infrastructure-test', 'ci-full'),
     'go': (),
+    'shared-runtime': ('test-wasm', 'component-try', 'ci-full'),
+    'shared-schema': ('site-check', 'test-wasm', 'component-try', 'ci-full'),
+    'generated-input': ('site-check', 'component-try', 'ci-full'),
+    'sandbox-script': ('example-sandbox', 'check-physics'),
+    'platformer-script': ('example-platformer', 'check-all', 'web-bench-platformer'),
+    'component-demo': ('site-check', 'component-try'),
+    'web-loader': ('web-smoke', 'stage12-release-check', 'component-try', 'ci-full'),
     'story': ('test-story-fast', 'test-story-wasm'),
     'docs': ('site-check', 'web-smoke', 'component-try'),
     'web': ('ci-fast', 'web-smoke', 'stage12-release-check', 'component-try'),
@@ -26,6 +33,9 @@ RULES = {
 
 
 FOCUSED = {
+    'shared-runtime': ('script/vm/', 'vfs/', 'contracts/'),
+    'shared-schema': ('engine/schema/',),
+    'web-loader': ('tools/gendocs/site/static/loader.js',),
     'debugger': ('script/debugger/', 'script/vm/', 'script/runtime/', 'script/compiler/',
                  'script/bytecode/', 'editor/panels/scripteditor/', 'editor/panels/watch/',
                  'app/run/debugger.go', 'app/edit/scripts.go', 'tests/integration/developer_tools',
@@ -70,6 +80,13 @@ def categories(name):
              'package.json', 'package-lock.json') or
             basename.endswith(('.mk', '.sh', '.ps1', '.yml', '.yaml'))):
         return ['ci-infrastructure']
+    if name.endswith('.aes') and name.startswith('examples/physics-sandbox/scripts/'):
+        return ['sandbox-script']
+    if name.endswith('.aes') and name.startswith('examples/platformer-stable/scripts/'):
+        return ['platformer-script']
+    if (name.startswith(('engine/res/docs/try/', 'modules/')) and '/res/docs/try/' in name
+            and name.endswith(('.aetry', '.demo.json'))):
+        return ['component-demo']
     if name.endswith('.go'):
         return ['go']
     if lower.endswith(('.glsl', '.vert', '.frag', '.aesh')):
@@ -98,6 +115,8 @@ def plan(root, paths):
                             "format/capture/", "core/mediatime/", "modules/audio/core/mix/", "render/recording/",
                             "modules/narrative/", "examples/last-signal/", "tools/mediaprobe/", "tests/storyreplay/")):
             names.append("story")
+        if name.startswith('tools/gen') and not name.startswith('tools/gendocs/site/static/'):
+            names.append('generated-input')
         groups.append({'path': name, 'categories': names})
         for category in names:
             targets.update(RULES[category])
@@ -119,6 +138,9 @@ def plan(root, paths):
         'full_ci_required': True,
         'changes': groups,
         'suggested_make_targets': sorted(targets),
+        'full_plan_reasons': [dict(path=change['path'], reason=category)
+                              for change in groups for category in change['categories']
+                              if 'ci-full' in RULES[category]],
         'host_go_packages': packages,
         'host_go_graph_error': go_graph_error,
         'limitations': ['Go packages cover only the current host graph and build configuration',

@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from integration_race import PACKAGE, check_events, command, groups_for, log_tail, names_from, run_group, selector
+from integration_race import PACKAGE, check_batches, check_events, command, groups_for, log_tail, names_from, run_group, selector
 
 
 class IntegrationRaceEnumerationTests(unittest.TestCase):
@@ -83,6 +83,38 @@ class IntegrationRaceEnumerationTests(unittest.TestCase):
         self.assertEqual(result['skipped'][0]['acceptance'], 'UNVERIFIED')
         events[3] = self.event('TestOne/part', 'fail')
         self.assertIn('TestOne/part', check_events(events, ['TestOne'])['failures'])
+
+    def test_subtests_must_finish_once(self):
+        events = [self.event('TestOne', 'run'), self.event('TestOne/sub', 'run'),
+                  self.event('TestOne/sub', 'pass'), self.event('TestOne', 'pass')]
+        self.assertTrue(check_events(events, ['TestOne'])['coverageComplete'])
+        for bad in (events[:2] + events[3:], events[:1] + events[2:], events[:2] + events[1:]):
+            self.assertFalse(check_events(bad, ['TestOne'])['coverageComplete'])
+
+    def test_partial_or_duplicated_group_is_rejected(self):
+        names = ['TestOne', 'TestTwo']
+        groups = [dict(selected=[n], coverageComplete=True, topLevel={n: 'PASS'}) for n in names]
+        self.assertFalse(check_batches(names, groups, 'race'))
+        self.assertTrue(check_batches(names, groups[:1], 'race'))
+        self.assertTrue(check_batches(names, groups + groups, 'race'))
+        groups[1]['topLevel'] = {}
+        self.assertTrue(check_batches(names, groups, 'race'))
+
+    def test_skips_require_a_known_test_profile_and_reason(self):
+        def check(name, reason, profile='race'):
+            group = dict(selected=[name], coverageComplete=True, topLevel={name: 'SKIP'},
+                         skipped=[dict(name=name, reasonOutput=reason)])
+            return check_batches([name], [group], profile)
+
+        race = 'frame allocations are not comparable under the race detector'
+        self.assertFalse(check('TestPaletteFrameAllocs', race))
+        self.assertTrue(check('TestPaletteFrameAllocs', race, 'native'))
+        self.assertTrue(check('TestPaletteFrameAllocs', 'unknown'))
+        self.assertTrue(check('TestReferrersAndReplace', 'missing test fixture'))
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertFalse(check('TestLiveAgentVision', 'opt in with AEGO_LIVE_VISION_PROVIDER'))
+            os.environ['AEGO_LIVE_VISION_PROVIDER'] = 'codex'
+            self.assertTrue(check('TestLiveAgentVision', 'opt in with AEGO_LIVE_VISION_PROVIDER'))
 
     def test_group_reports_failed_tests_without_accepting_failed_exits(self):
         cases = [

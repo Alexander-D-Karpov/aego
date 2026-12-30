@@ -64,6 +64,28 @@ class ChangePlanTest(unittest.TestCase):
                     self.assertTrue(expected.issubset(result['suggested_make_targets']), result)
                     self.assertTrue(result['full_ci_required'])
 
+    def test_shared_inputs_expand_even_when_go_reports_a_single_package(self):
+        cases = {'engine/schema/access.go': 'shared-schema', 'contracts/shapes2d/grid.go': 'shared-runtime',
+                 'script/vm/frame.go': 'shared-runtime', 'vfs/vfs.go': 'shared-runtime',
+                 'tools/gendocs/site/static/loader.js': 'web-loader', 'tools/gendocs/main.go': 'generated-input'}
+        with mock.patch.object(PLAN.affected_packages, 'affected_packages', return_value=['one']):
+            for path, category in cases.items():
+                with self.subTest(path=path):
+                    result = PLAN.plan(ROOT, [path])
+                    self.assertIn({'path': path, 'reason': category}, result['full_plan_reasons'])
+                    self.assertIn('ci-full', result['suggested_make_targets'])
+                    self.assertIn('component-try', result['suggested_make_targets'])
+
+    def test_scripts_use_their_project_and_unknown_paths_stay_broad(self):
+        path = 'examples/physics-sandbox/scripts/lab/laser.aes'
+        plan = PLAN.plan(ROOT, [path])
+        self.assertEqual(set(plan['suggested_make_targets']), {'example-sandbox', 'check-physics'})
+        self.assertTrue(plan['full_ci_required'])
+        moved = PLAN.plan(ROOT, [path, 'examples/other/scripts/laser.aes'])
+        self.assertIn('ci-full', moved['suggested_make_targets'])
+        self.assertIn('check-physics', moved['suggested_make_targets'])
+        self.assertIn('component-try', PLAN.plan(ROOT, ['modules/gameui/res/docs/try/UIRoot.demo.json'])['suggested_make_targets'])
+
     def test_unmapped_assets_and_build_configuration_always_escalate(self):
         for path in ('examples/platformer-stable/assets/hero.png', 'tools/websmoke/package-lock.json',
                      '.github/workflows/ci.yml', 'tools/gendocs/site/static/generated.sh', 'random.file'):
