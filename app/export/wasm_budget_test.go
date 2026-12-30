@@ -92,10 +92,10 @@ func checkReleaseWasm(t *testing.T, analyzer, dir, kind, base, pkg string) {
 	}
 	t.Logf("%s imports %s", kind, strings.Join(deps, " "))
 	file := filepath.Join(dir, kind+".wasm")
-	build := func(flags string) {
-		legacyCommand(t, base, "go", "build", "-tags", runtimeTag, "-trimpath", "-buildvcs=false", "-ldflags", flags, "-o", file, pkg)
+	build := func(output, flags string) {
+		legacyCommand(t, base, "go", "build", "-tags", runtimeTag, "-trimpath", "-buildvcs=false", "-ldflags", flags, "-o", output, pkg)
 	}
-	build("-s -w")
+	build(file, "-s -w")
 	wasm := readEpisodeFile(t, dir, kind+".wasm")
 	compressed := gzipped(wasm)
 	if len(compressed) > WebBudget {
@@ -110,8 +110,9 @@ func checkReleaseWasm(t *testing.T, analyzer, dir, kind, base, pkg string) {
 	}
 	t.Logf("%s sha256=%x raw=%d gzip=%d remaining=%d", kind, sha256.Sum256(wasm), len(wasm), len(compressed), WebBudget-len(compressed))
 	stripped := wasmBreakdown(t, dir, analyzer, file, "stripped")
-	build("-w")
-	named := wasmBreakdown(t, dir, analyzer, file, "named")
+	namedFile := filepath.Join(dir, kind+".named.wasm")
+	build(namedFile, "-w")
+	named := wasmBreakdown(t, dir, analyzer, namedFile, "named")
 	if stripped.Code != named.Code || named.ByPkg["aego_script_vm"] == 0 {
 		t.Fatalf("cannot attribute %s code: %d vs %d", kind, stripped.Code, named.Code)
 	}
