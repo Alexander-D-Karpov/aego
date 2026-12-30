@@ -66,6 +66,7 @@ For the Linux measurements, start from a clean clone with the 0.15.1 commit and 
 
 | Options | What to check |
 |---|---|
+| `--only S16-L08 --measurement pairs` | Run six alternating pairs on an idle Linux host. Both builds read the same platformer and input recording. Compare 2,000 scripted nodes and 360 seeks across 3,600 frames. The log includes profiler costs, dropped events, allocations, peak RSS and first-page timings for the debugger and asset graph. |
 | `--only S16-L08 --measurement lifecycle-100` | Compare 100 Play sessions on both versions. On the current version also attach the debugger, reopen crash reports and load a chapter repeatedly. Compare the heap, goroutines and open files every 25 cycles. |
 | `--only S16-L08 --measurement studio` | Build both versions of Studio, check the files over local HTTPS and restore an unsaved sprite after reloading Chromium and Firefox. |
 

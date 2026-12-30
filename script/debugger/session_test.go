@@ -3,8 +3,10 @@
 package debugger
 
 import (
+	"slices"
 	"strings"
 	"testing"
+	"time"
 	"unicode/utf8"
 
 	"go.akarpov.ru/aego/script/bytecode"
@@ -271,6 +273,25 @@ func TestBoundedSliceWatch(t *testing.T) {
 	s.Toggle(Position{mod.Func("A").File, 5, 0})
 	s.Drive(m, func() { m.Call(mod.Func("A"), nil, nil) })
 	st := stopped(t, s, 5, "breakpoint")
+	var samples [101]time.Duration
+	for i := range samples {
+		start := time.Now()
+		stack, err := s.Stack()
+		if err != nil || len(stack.Frames) == 0 || len(st.Stack[0].Variables) == 0 {
+			t.Fatal(err, stack)
+		}
+		page, err := s.Children(st.ID, 0, "a", 0, 64)
+		samples[i] = time.Since(start)
+		if err != nil || len(page) != 64 || page[63].Text != "63" {
+			t.Fatal(err, page)
+		}
+	}
+	first := samples[0]
+	slices.Sort(samples[:])
+	t.Logf("stack and locals: 100000 elements, page=64 first=%v median=%v p95=%v", first, samples[50], samples[95])
+	if samples[95] > 100*time.Millisecond {
+		t.Errorf("opening the first page took %v p95", samples[95])
+	}
 	if got, err := s.Watch(st.ID, 0, "a[99998+1]"); err != nil || got != "99999" {
 		t.Fatal(got, err, st)
 	}

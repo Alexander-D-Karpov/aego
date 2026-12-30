@@ -317,6 +317,8 @@ def fixtures(*, native_gl=False):
     yield from launch_cases()
     if local_target() == "linux-amd64":
         for phase in ("baseline", "candidate"):
+            yield ("S16-L08", f"{phase}/pairs", "export", "app/export",
+                   "TestPairedPerformance", f"{phase}/pairs checked")
             yield ("S16-L08", f"{phase}/lifecycle-100", "export", "app/export",
                    f"TestEditorLifetimes/{phase}", f"{phase}/lifecycle-100 checked")
             checks = " && ".join(f"{phase}/studio {browser} checked" for browser in ("chromium", "firefox"))
@@ -867,7 +869,9 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 command = 'export SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy && BIN="$(mktemp -d)/test" && ' + command
                 started = datetime.now(timezone.utc).isoformat()
                 begin = time.monotonic_ns()
-                code = run_tests(cmd, ROOT / package, env, log, timeout=900 if mode in ("browser", "studio") or package == "tests/update" or group.startswith("export-app-export-TestEditorLifetimes-") else 300)
+                extended = (mode in ("browser", "studio") or package == "tests/update"
+                            or group.startswith(("export-app-export-TestEditorLifetimes-", "export-app-export-TestPairedPerformance")))
+                code = run_tests(cmd, ROOT / package, env, log, timeout=900 if extended else 300)
                 elapsed = (time.monotonic_ns() - begin) // 1_000_000
                 text = log.read_text(encoding="utf8")
                 proof_log = record(log, "test-log")
@@ -1003,7 +1007,7 @@ if __name__ == "__main__":
                         help="check the original checkout and archived 14/15 reports from a clean clone")
     parser.add_argument("--try-site", type=Path, help="include the Try catalog built from this source")
     parser.add_argument("--try-target", choices=("native", *acceptance.WEB), help="run only one catalog target")
-    parser.add_argument("--measurement", choices=("lifecycle-100", "studio", "sizes"), help="select one measurement for S16-L08")
+    parser.add_argument("--measurement", choices=("lifecycle-100", "studio", "sizes", "pairs"), help="select one measurement for S16-L08")
     parser.add_argument("--native-gl", action="store_true", help="include the hidden Linux OpenGL matrix")
     parser.add_argument("--resume", metavar="REASON", default="", help="reuse checked groups from this exact source and retry the rest")
     parser.add_argument("--only", metavar="CASES", help="run selected cases, e.g. S16-I01,S16-I06, retaining the full plan")
