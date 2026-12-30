@@ -77,6 +77,35 @@ class FeedbackTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "expected one"):
                 feedback.read_race(root, self.source, io.BytesIO())
 
+    @patch("sys.platform", "linux")
+    def test_write_and_read_feedback_receipts(self):
+        def example_run(source, stream):
+            stream.write(b"test run completed")
+            return {}
+
+        for host in ("local", *feedback.REMOTE):
+            with self.subTest(host=host), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                remote = None if host == "local" else dict(host=host, url="https://example.invalid/run")
+                source = dict(self.source, testRevision="a"*64, caseRevision="b"*64, planVersion=acceptance.PLAN)
+                planned = [r for r in acceptance.plan(source, {}) if r["case"] == "S16-L09"
+                           and r["variant"].startswith(host+"/")]
+                rows = {(r["case"], r["variant"]): dict(r) for r in planned}
+                with (patch.object(feedback, "run_cycle", side_effect=example_run) as cycle,
+                      patch.object(feedback, "run_skips", side_effect=example_run) as skipped,
+                      patch.object(feedback, "read_race", side_effect=lambda _, *args: example_run(*args)) as loaded):
+                    feedback.capture(folder, rows, list(feedback.feedback_cases(host)), "", remote)
+                cycle.assert_called_once()
+                self.assertEqual(skipped.call_count, int(host != "gitea"))
+                self.assertEqual(loaded.call_count, int(host == "gitea"))
+                self.assertEqual(acceptance.reconcile(planned, rows.values(), folder)["statuses"], {"PASS": 6})
+                for row in rows.values():
+                    attempt, = row["attempts"]
+                    self.assertEqual(attempt["observed"], row["variant"]+" checked")
+                    self.assertEqual("--feedback-host" in attempt["command"], host != "local")
+                    self.assertIn("--measurement skips" if row["variant"].endswith("/skips") else "--measurement cycle",
+                                  attempt["command"])
+
     def test_separate_remote_jobs(self):
         workflow = acceptance.ROOT/".github/workflows"
         gitea = (workflow/"ci.yml").read_text()

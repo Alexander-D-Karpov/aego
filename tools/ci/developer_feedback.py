@@ -253,6 +253,9 @@ def capture(output, rows, selected, retry, remote=None):
 
 
 def capture_group(output, remaining, retry, audit, remote):
+    host = remote['host'] if remote else 'local'
+    option = f'--feedback-host {host} ' if remote else ''
+    measurement = 'skips' if audit else 'cycle'
     log = unused_path(output, 'feedback', '.log')
     started = datetime.now(timezone.utc).isoformat()
     begin = time.monotonic_ns()
@@ -278,7 +281,7 @@ def capture_group(output, remaining, retry, audit, remote):
         observation = unused_path(output, 'feedback-'+step, '.json')
         attempt = dict(buildId=receipt['sha256'], candidateId=row['sourceTree'], started=started,
                        command='python3 -B tools/ci/developer_capture.py --only S16-L09 ' + option +
-                               ('--measurement skips ' if audit else ('--measurement cycle ' if remote else '')) + 'OUTPUT',
+                               f'--measurement {measurement} OUTPUT',
                        durationMs=elapsed, environment=platform.platform() + ' ' + (remote['url'] if remote else 'local') +
                        (' integration results' if audit else ' private Go cache'),
                        status=status, observed=reason or f'{host}/{step} checked', reason=reason)
