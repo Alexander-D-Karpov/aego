@@ -160,7 +160,7 @@ func (c *profileCapture) record(p *project.Project, n int, seed uint64, mods []s
 			return fmt.Errorf("profile stopped after %d frames: %v", i, game.Engine.Err())
 		}
 		if len(game.Scripts.Faults()) != 0 {
-			return fmt.Errorf("script fault at frame %d", i+1)
+			return fmt.Errorf("script fault at frame %d: %w", i+1, game.Scripts.Faults()[0].Fault)
 		}
 	}
 	return nil

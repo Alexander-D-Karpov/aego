@@ -7,13 +7,14 @@ import {players} from "./players.mjs";
 
 import {testRejectedUpdate} from "./episode-reject.mjs";
 import {testRestart} from "./episode-restart.mjs";
+import {testAirlock} from "./episode-airlock.mjs";
 import {testUpdate} from "./episode-update.mjs";
 import {deliveryServer,testDelivery} from "./episode-http.mjs";
 import {loadChapter,missingChapter,offlineEpisode,save} from "./episode-offline.mjs";
 
 const root = path.resolve(process.argv[2]);
 const deliveryOnly = process.argv[3]==="delivery";
-const updateCases = new Map([["update",testUpdate],["reject",testRejectedUpdate]]);
+const updateCases = new Map([["airlock",testAirlock],["update",testUpdate],["reject",testRejectedUpdate]]);
 const updateCase = updateCases.get(process.argv[3]);
 const channel = {edition:"base", requests:[], block(value) {offline=value;}};
 const legacy = process.argv[3]==="compatibility";
@@ -62,6 +63,10 @@ const server = http.createServer(async (req,res) => {
         if (channel.hold && name.endsWith(".aepak")) await channel.hold();
     }
     res.writeHead(status,{...headers,"Content-Length":end-start+1});
+    if (scenario==="channel" && channel.fault==="interrupt" && name.endsWith(".aepak")) {
+        res.write(fs.readFileSync(file).subarray(start,start+1),()=>res.destroy());
+        return;
+    }
     if (scenario==="channel" && channel.fault==="corrupt" && name.endsWith(".aepak")) {
         const data = fs.readFileSync(file).subarray(start,end+1);
         data[0] ^= 1;
@@ -226,6 +231,11 @@ try {
         const browser = await type.launch(options);
         try {
             console.log(key,browser.version());
+            if (updateCase===testAirlock) {
+                await check(browser,backend,"range","channel","multiple");
+                count++;
+                continue;
+            }
             const scenarios = updateCase?["channel"]:legacy?["compatibility"]:deliveryOnly?["many-scenes"]:["one-video","many-scenes","combined"];
             for (const scenario of scenarios) {
                 for (const layout of legacy?["loose","single","multiple"]:["single","multiple"]) {

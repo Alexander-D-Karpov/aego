@@ -302,7 +302,7 @@ func (d *scenarioDriver) play(budget int, debug *scenarioDebug) error {
 			return errors.New("multiple fixed ticks in a lockstep frame")
 		}
 		if a.Scripts != nil && len(a.Scripts.Faults()) != 0 {
-			return fmt.Errorf("script fault at frame %d", r.Frames)
+			return fmt.Errorf("script fault at frame %d: %w", r.Frames, a.Scripts.Faults()[0].Fault)
 		}
 		if err := d.dispatch(true, "after", r.Frames); err != nil {
 			return err

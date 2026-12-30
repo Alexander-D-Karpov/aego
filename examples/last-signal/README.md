@@ -13,6 +13,10 @@ Open **Last Signal** and find `save.SetGlobalInt("arrivals", receipt + 1)` in `s
 
 With no active breakpoint, the debugger stops at the first script statement. **… → Stop Scenario** ends the run. The game uses a snapshot of the open files and temporary save slots. Start a new run to test an edit made during a stop.
 
+To try the other ending, move the breakpoint to `sequence.Choose(film, sequence.Token(film), "seal")` and run `tests/scenarios/radio-sealed.scenario.json`. The gate stays closed. At tick 400 the status is `Sealed`, with seven coins and no reward.
+
+From the repository root, run `go test ./tests/storyreplay -run '^TestAirlockIncident$' -v` to trace a duplicate payment in a temporary copy. The test steps over a wait in the payment coroutine and replays the same report after restoring the original script. Run `make web-airlock-check` to verify that both saves survive a chapter update and an interrupted download in Chromium and Firefox.
+
 ## Mira’s portrait
 
 Answer the call. Mira looks worried, then listens while you decide. In **Call Mira**, ask about the relay location and compare her expression with **What happened?** The portrait disappears at the end of the call. The original four expressions in `assets/mira.png` were generated with OpenAI's built-in image generator for this example. The sheet is included under the example license. The neutral portrait uses `assets/listen.aeanim`. Its two root sprite frames show a short blink. Reduced motion keeps the static image.
@@ -91,6 +95,16 @@ The **Save** button writes the project's `receiver` slot. The automated scenario
 2. Выберите **Ответить**. Во время печати нажмите **Показать целиком** или дождитесь полной фразы. Отдельно нажмите **Дальше**, чтобы увидеть варианты. Сохранитесь, пока видны оба ответа.
 3. Переключите язык на английский и обратно. Нажмите **Позже** и проверьте, что можно вызвать Миру снова.
 4. Загрузите сохранение и выберите **Беру на себя**. Мира подтвердит задание. Кнопки ответа исчезнут.
+
+### Отладка записи
+
+В `scripts/radio/receiver.aes` найдите `save.SetGlobalInt("arrivals", receipt + 1)` и щёлкните слева от строки. Откройте `tests/scenarios/radio-reward.scenario.json` и выберите **… → Отладить сценарий**. Когда выполнение остановится, проверьте `receipt` в окне наблюдения. До записи значение равно нулю. Выполните шаг с обходом и продолжите игру. На такте 400 сценарий проверит, что игрок прибыл один раз и у него 12 монет.
+
+Для другой концовки перенесите точку останова на `sequence.Choose(film, sequence.Token(film), "seal")` и запустите `tests/scenarios/radio-sealed.scenario.json`. Шлюз останется закрытым. На такте 400 статус будет `Sealed`, у игрока останется 7 монет без награды.
+
+Если нет активных точек останова, отладчик остановится на первом операторе. Чтобы проверить правку, выберите **… → Остановить сценарий** и запустите запись заново. Для каждого запуска редактор создаёт снимок открытых файлов и временные слоты сохранений.
+
+Из корня репозитория запустите `go test ./tests/storyreplay -run '^TestAirlockIncident$' -v`. Тест воспроизведёт двойную выплату во временной копии, пройдёт шаг через ожидание в корутине и повторит запись после восстановления скрипта. Команда `make web-airlock-check` проверит оба сохранения после обновления главы и обрыва загрузки в Chromium и Firefox.
 
 ## Портрет Миры
 

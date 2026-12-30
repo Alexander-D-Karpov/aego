@@ -119,12 +119,21 @@ func TestNightWatchDelivery(t *testing.T) {
 			ctx := t.Context()
 			store := t.TempDir()
 			slots := save.NewMemoryStore()
+			sealed := save.NewMemoryStore()
+			check := func(dir, reply, version string, restore bool) {
+				t.Helper()
+				watchPlayer(t, dir, slots, reply, restore, false)
+				t.Logf("delivery %s/open/%s checked", target.String(), version)
+				watchPlayer(t, dir, sealed, "", restore, true)
+				t.Logf("delivery %s/seal/%s checked", target.String(), version)
+			}
 			dir, first, pak := watchExport(t, p, target)
 			name := filepath.Join(dir, pak)
 			if err := os.Rename(name, name+".offline"); err != nil {
 				t.Fatal(err)
 			}
-			watchPlayer(t, dir, slots, "", false)
+			watchPlayer(t, dir, slots, "", false, false)
+			watchPlayer(t, dir, save.NewMemoryStore(), "", false, true)
 			if err := os.Rename(name+".offline", name); err != nil {
 				t.Fatal(err)
 			}
@@ -134,7 +143,7 @@ func TestNightWatchDelivery(t *testing.T) {
 			if _, err := content.Select(ctx, store, first.Revision, false); err != nil {
 				t.Fatal(err)
 			}
-			watchPlayer(t, filepath.Join(store, first.Revision), slots, "I flashed my lamp twice. The other light flashed twice, too.", false)
+			check(filepath.Join(store, first.Revision), "I flashed my lamp twice. The other light flashed twice, too.", "v1", false)
 			script := filepath.Join(p.Root, "assets/night-watch.aedialogue")
 			src, err := os.ReadFile(script)
 			if err != nil {
@@ -185,7 +194,7 @@ func TestNightWatchDelivery(t *testing.T) {
 				t.Fatal(trial)
 			}
 			const reply = "Three short flashes. The night train is coming home."
-			watchPlayer(t, trial.Directory, slots, reply, true)
+			check(trial.Directory, reply, "v2", true)
 			if _, err := content.Select(ctx, store, next.Revision, false); err != nil {
 				t.Fatal(err)
 			}
@@ -197,12 +206,12 @@ func TestNightWatchDelivery(t *testing.T) {
 			if err != nil || status.Current != next.Revision || status.Trial != "" || status.Previous != first.Revision {
 				t.Fatal(status, err)
 			}
-			watchPlayer(t, filepath.Join(store, status.Current), slots, reply, true)
+			check(filepath.Join(store, status.Current), reply, "torn", true)
 		})
 	}
 }
 
-func watchPlayer(t *testing.T, dir string, slots *save.Store, reply string, restore bool) {
+func watchPlayer(t *testing.T, dir string, slots *save.Store, reply string, restore, seal bool) {
 	t.Helper()
 	g, err := player.Open(player.Config{Headless: true, Data: dir, NoProfile: true, Logger: log.Nop(), Seed: 42, FrameTime: 1.0 / 60})
 	if err != nil {
@@ -218,19 +227,42 @@ func watchPlayer(t *testing.T, dir string, slots *save.Store, reply string, rest
 	}
 	current := func() *savegame.Service { return savegame.Of(g.Engine.MainWorld()) }
 	if !restore {
-		s := storyreplay.Session{Engine: g.Engine, Scene: g.Scene, Scripts: g.Scripts, Step: g.Step}
+		s := storyreplay.Session{Seal: seal, Engine: g.Engine, Scene: g.Scene, Scripts: g.Scripts, Step: g.Step}
 		if _, err := s.Run(60, "en", true, nil); err != nil {
 			t.Fatal(err)
 		}
-		if reply == "" {
+		if reply == "" && !seal {
 			return
 		}
 	} else {
 		step()
-		if err := current().Load("watch"); err != nil {
+		before := current()
+		if err := before.Load("watch"); err != nil {
 			t.Fatal(err)
 		}
-		step()
+		for i := 0; i < 60 && current() == before; i++ {
+			step()
+		}
+		if current() == before {
+			t.Fatal("chapter save did not replace the world")
+		}
+	}
+	if seal {
+		if v, ok := current().Global("status"); !ok || v.Str != "Sealed" {
+			t.Fatal("sealed route changed", v)
+		}
+		for k, n := range map[string]int64{"coins": 7, "rewardCount": 0, "arrivals": 0} {
+			if v, ok := current().Global(k); v.Int != n || !ok && k != "arrivals" {
+				t.Fatal(k, v)
+			}
+		}
+		if v, ok := current().Global("gateOpen"); !ok || v.Bool {
+			t.Fatal("opened the sealed gate")
+		}
+		if !restore {
+			saveWatch(t, current(), step, slots)
+		}
+		return
 	}
 	wait := func(action, text string) gameui.ElementInfo {
 		t.Helper()
@@ -276,14 +308,19 @@ func watchPlayer(t *testing.T, dir string, slots *save.Store, reply string, rest
 		}
 	}
 	if !restore {
-		if err := current().Save("watch"); err != nil {
-			t.Fatal(err)
-		}
-		for i := 0; i < 120 && !slots.Exists("watch"); i++ {
-			step()
-		}
-		if !slots.Exists("watch") {
-			t.Fatal("no chapter save")
-		}
+		saveWatch(t, current(), step, slots)
+	}
+}
+
+func saveWatch(t *testing.T, service *savegame.Service, step func(), slots *save.Store) {
+	t.Helper()
+	if err := service.Save("watch"); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 120 && !slots.Exists("watch"); i++ {
+		step()
+	}
+	if !slots.Exists("watch") {
+		t.Fatal("no chapter save")
 	}
 }

@@ -217,7 +217,23 @@ def upgrade_cases():
                        test, f"upgrade {path} checked")
 
 
+def airlock_cases():
+    for mode, branch in product(*acceptance.dimensions("L01", "defect")):
+        for action in ("defect", "report", "reproduce", "stop", "patch", "red", "green"):
+            yield ("S16-L01", f"{mode}/{branch}/{action}", mode, "tests/storyreplay",
+                   f"TestAirlockIncident/{branch}", f"airlock {branch}/{action} checked")
+        for action in ("v1", "v2", "torn"):
+            variant = f"{mode}/{branch}/{action}"
+            if mode == "wasm":
+                observed = " && ".join(f"delivery {web[4:]}/{branch}/{action} checked" for web in acceptance.WEB)
+                yield ("S16-L01", variant, "browser", "app/export", "TestWebAirlockDelivery", observed)
+            else:
+                observed = " && ".join(f"delivery {target}/{branch}/{action} checked" for target in ("linux/amd64", "web"))
+                yield ("S16-L01", variant, mode, "app/export", "TestNightWatchDelivery", observed)
+
+
 def fixtures(*, native_gl=False):
+    yield from airlock_cases()
     for profile in ("debug", "release"):
         for path in ("direct", "nested"):
             prefix = f"{profile}/{path}"
@@ -761,6 +777,8 @@ def capture(output, rows, *, selected=None, retry_reason=""):
         tags = (["aego_nonative"] if mode == "nonative" else []) + (["aego_runtime"] if release else [])
         if mode in ("export", "browser", "window"):
             tags.append("aego_export_smoke")
+        if mode == "wasm" and package == "tests/storyreplay":
+            tags.append("aego_scenario")
         graphical = mode == "native" and package in ("tests/modulecheck", "app/edit", "tests/integration")
         if graphical:
             tags.append("aego_gltest")
@@ -815,7 +833,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if (row["case"] in ("S16-A04", "S16-A05", "S16-A06", "S16-A07", "S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L03", "S16-L04")
+                    if (row["case"] in ("S16-A04", "S16-A05", "S16-A06", "S16-A07", "S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L01", "S16-L03", "S16-L04")
                             or row["variant"] == "native/visible"
                             or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K"))):
                         success = success and guide_observed(text, message)

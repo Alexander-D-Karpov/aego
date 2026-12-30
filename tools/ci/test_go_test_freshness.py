@@ -21,7 +21,7 @@ TARGETS = {
     'test-race-packages': 1,
     'test-editor': 1,
     'test-runtime': 1,
-    'test-wasm': 9,
+    'test-wasm': 10,
     'test-native-packages': 1,
     'test-nonative': 1,
     'test-gl': 7,

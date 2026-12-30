@@ -219,7 +219,7 @@ func (d *UIDriver) Frame(events ...platform.Event) error {
 		h.Trace(true)
 	}
 	if d.app.Scripts != nil && len(d.app.Scripts.Faults()) > 0 {
-		return fmt.Errorf("script fault at frame %d", d.report.Frames)
+		return fmt.Errorf("script fault at frame %d: %w", d.report.Frames, d.app.Scripts.Faults()[0].Fault)
 	}
 	return nil
 }

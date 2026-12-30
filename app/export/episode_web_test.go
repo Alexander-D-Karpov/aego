@@ -16,6 +16,7 @@ import (
 	"go.akarpov.ru/aego/app/export/webaudio"
 	"go.akarpov.ru/aego/app/projects"
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/modules/savegame/save"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/runtime/bundle"
 	"go.akarpov.ru/aego/vfs/pakfs"
@@ -32,6 +33,10 @@ func TestWebCompatibility(t *testing.T) {
 
 func TestWebRejectedUpdate(t *testing.T) {
 	runWebEpisode(t, "reject")
+}
+
+func TestWebAirlockDelivery(t *testing.T) {
+	runWebEpisode(t, "airlock")
 }
 
 func TestWebRestart(t *testing.T) {
@@ -63,6 +68,20 @@ func runWebEpisode(t *testing.T, suite string) {
 		t.Fatal(err)
 	}
 	switch suite {
+	case "airlock":
+		for _, version := range []string{"combined", "updated", "interrupted"} {
+			buildWebEpisode(t, fixture, version, &player)
+		}
+		full := exportEpisodeWith(t, watchProject(t), "multiple", Options{Split: true})
+		for _, choice := range []string{"open", "seal"} {
+			slots := save.NewMemoryStore()
+			watchPlayer(t, full.dir, slots, watchResponse, false, choice == "seal")
+			data, err := slots.Read("watch")
+			if err != nil {
+				t.Fatal(err)
+			}
+			putEpisodeFile(t, fixture, choice+".aesave", data)
+		}
 	case "delivery":
 		buildWebEpisode(t, fixture, "many-scenes", &player)
 	case "reject":
@@ -160,7 +179,7 @@ func webEpisodeProject(t *testing.T, scenario string) *project.Project {
 		putEpisodeFile(t, p.Root, main, bytes.Join(lines, []byte("\n")))
 	case "many-scenes":
 		p = episodeProject(t, "multiple")
-	case "combined", "base", "updated", "foreign", "code":
+	case "combined", "base", "updated", "interrupted", "foreign", "code":
 		p = watchProject(t)
 		switch scenario {
 		case "base":
@@ -169,6 +188,8 @@ func webEpisodeProject(t *testing.T, scenario string) *project.Project {
 			const name = "scripts/radio/watch.aes"
 			src := readEpisodeFile(t, p.Root, name)
 			putEpisodeFile(t, p.Root, name, bytes.Replace(src, []byte("watchHeard"), []byte("alternateResult"), 1))
+		case "interrupted":
+			materialDependencyPNG(t, p, "assets/antenna.png", color.NRGBA{R: 142, A: 255})
 		case "updated":
 			materialDependencyPNG(t, p, "assets/antenna.png", color.NRGBA{B: 90, A: 255})
 		}

@@ -1,4 +1,4 @@
-//go:build !aego_runtime && !js
+//go:build !aego_runtime && (!js || aego_scenario)
 
 package dataasset
 

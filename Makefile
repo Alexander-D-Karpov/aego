@@ -152,6 +152,7 @@ test-wasm:
 	@if GOOS=js GOARCH=wasm go list -tags aego_editor,aego_try -deps ./cmd/aego-try | grep -E '^go[.]akarpov[.]ru/aego/(platform/sdl|gpu/gl33|editor/shell|editor/panels/|asset/importers/script)' | grep -vE '^go[.]akarpov[.]ru/aego/editor/panels/(inspector|gameview)$$'; then echo "the docs runtime pulls a native, shell or extra panel package"; exit 1; fi
 	GOOS=js GOARCH=wasm go vet ./platform/web ./gpu/webgl2
 	GOOS=js GOARCH=wasm go test -count=1 -exec="$(WASM_EXEC)" $(WASM_TEST_PKGS)
+	GOOS=js GOARCH=wasm go test -tags aego_scenario -count=1 -exec="$(WASM_EXEC)" -run '^TestAirlockIncident$$' ./tests/storyreplay
 	GOOS=js GOARCH=wasm go test -count=1 -exec="$(WASM_EXEC)" -run '^TestModuleCombinationMatrix$$' ./tests/modulecheck
 	GOOS=js GOARCH=wasm go test -count=1 -exec="$(WASM_EXEC)" -run '^TestNoiseField' ./modules/tiles
 	GOOS=js GOARCH=wasm go test -count=1 -exec="$(WASM_EXEC)" -run "^TestWebAudio" ./platform/web
@@ -373,14 +374,15 @@ try-size:
 	go run ./tools/wasmsize -top 40 .cache/aego-try.wasm
 	go run ./tools/wasmsize -top 15 -depth 2 -prev .cache/aego-try.size.json .cache/aego-try.wasm
 
-.PHONY: web-diagnostics-check web-episode-check web-delivery-check web-compatibility-check web-update-check web-update-reject-check web-update-restart-check
+.PHONY: web-airlock-check web-diagnostics-check web-episode-check web-delivery-check web-compatibility-check web-update-check web-update-reject-check web-update-restart-check
 web-diagnostics-check: WEB_EPISODE_TEST := TestBrowser(Consent|Diagnostics)
+web-airlock-check: WEB_EPISODE_TEST := TestWebAirlockDelivery
 web-episode-check: WEB_EPISODE_TEST := TestWebEpisode
 web-delivery-check: WEB_EPISODE_TEST := TestWebDelivery
 web-compatibility-check: WEB_EPISODE_TEST := TestWebCompatibility
 web-update-check: WEB_EPISODE_TEST := TestWebUpdate
 web-update-reject-check: WEB_EPISODE_TEST := TestWebRejectedUpdate
-web-diagnostics-check web-episode-check web-delivery-check web-compatibility-check web-update-check web-update-reject-check: web-deps
+web-airlock-check web-diagnostics-check web-episode-check web-delivery-check web-compatibility-check web-update-check web-update-reject-check: web-deps
 	CHROMIUM="$(CHROMIUM)" SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 sh tools/websmoke/private-xvfb.sh go test -tags aego_export_smoke -count=1 -timeout=15m -v -run '^$(WEB_EPISODE_TEST)$$' ./app/export
 
 web-update-restart-check: web-deps
