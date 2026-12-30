@@ -12,6 +12,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"go.akarpov.ru/aego/core/errs"
 )
 
 var errChanged = errors.New("report changed or unavailable, refresh the list")
@@ -92,23 +94,38 @@ func (r CrashReport) LocalSection(root, file string) ([]byte, error) {
 		return nil, err
 	}
 	defer d.Close()
+	raw, err := reportData(d, "manifest.json", 16<<10)
+	if os.IsNotExist(err) && len(filepath.Base(r.Dir)) <= 25 {
+		return reportData(d, file, 8<<20)
+	}
+	var m manifest
+	if err != nil || json.Unmarshal(raw, &m) != nil || m.Version < 1 {
+		return nil, errs.Wrap(errChanged, errs.FormatInvalid, "invalid crash report manifest")
+	}
+	if m.Version != 1 {
+		return nil, errs.New(errs.FormatVersion, "unsupported crash report version")
+	}
+	index := -1
+	for i, s := range m.Sections {
+		if s.File == file {
+			if index >= 0 {
+				return nil, errs.Wrap(errChanged, errs.FormatInvalid, "duplicate crash report section")
+			}
+			index = i
+		}
+	}
+	if index < 0 {
+		return nil, errs.Wrap(errChanged, errs.FormatInvalid, "missing crash report section")
+	}
 	data, err := reportData(d, file, 8<<20)
 	if err != nil {
 		return nil, err
 	}
-	raw, err := reportData(d, "manifest.json", 16<<10)
-	if os.IsNotExist(err) && len(filepath.Base(r.Dir)) <= 25 {
-		return data, nil
+	s := m.Sections[index]
+	if s.Bytes != len(data) || s.SHA256 != fmt.Sprintf("%x", sha256.Sum256(data)) {
+		return nil, errs.Wrap(errChanged, errs.FormatInvalid, "crash report section checksum mismatch")
 	}
-	var m manifest
-	if err == nil && json.Unmarshal(raw, &m) == nil && m.Version == 1 {
-		for _, s := range m.Sections {
-			if s.File == file && s.Bytes == len(data) && s.SHA256 == fmt.Sprintf("%x", sha256.Sum256(data)) {
-				return data, nil
-			}
-		}
-	}
-	return nil, errChanged
+	return data, nil
 }
 
 func ownedFiles(d *os.Root, name string) ([]string, string, error) {

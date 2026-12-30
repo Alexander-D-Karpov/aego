@@ -35,6 +35,8 @@ const (
 	EngineSystemDep   Code = "engine.system.unknown_dependency"
 	EngineSystemPhase Code = "engine.system.phase_mismatch"
 	EngineSystemCycle Code = "engine.system.cycle"
+	FormatVersion     Code = "format.unsupported_version"
+	FormatInvalid     Code = "format.invalid"
 	IDBadFormat       Code = "ids.bad_format"
 	SchemaFrozen      Code = "schema.frozen"
 	SchemaDuplicate   Code = "schema.duplicate"

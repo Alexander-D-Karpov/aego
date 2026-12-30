@@ -64,6 +64,12 @@ The first command checks the selected fixtures. The second validates every plann
 
 The browser check needs a real Web export built with `--split-levels`. With the prepared browser dependencies, run `node tools/websmoke/offline.mjs /path/to/release` to check offline startup from an isolated origin.
 
+### File compatibility
+
+Run `go test -tags aego_nonative -run 'Formats$|TestBackupBeforeTypeAnnotations' ./engine ./editor/core/play ./project ./project/diagnostics ./runtime/bundle ./vfs/pakfs ./app/projects/upgrade` after a format change.
+
+Keep the old files under each package’s `testdata` intact. The package and two manifests came from the v0.15.1 writers. The version 1 world snapshot and Play recording came from commit `d0995272`. Write new files with the current implementation and check the restored state. Test damage and an unsupported version separately. A rejected read must leave the destination unchanged. A migration must still be able to restore an older backup.
+
 ## Rules for engine code
 
 - **Modules talk through contracts.** A module never imports another module: shared types and services live in `contracts/` (`physics2d`, `camera2d`, `scriptcall`, `signals`, `debugdraw`, …). `tools/depcheck` enforces the import rules; an exception goes into `tools/depcheck/exceptions.txt` with its file and reason.

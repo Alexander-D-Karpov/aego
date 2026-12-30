@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/binary"
-	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -12,6 +11,7 @@ import (
 
 	"go.akarpov.ru/aego/contracts/persistence"
 	"go.akarpov.ru/aego/core/clock"
+	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/platform/input"
@@ -28,7 +28,7 @@ const (
 	maxTapeControls = 4096
 )
 
-var errTape = errors.New("invalid or incomplete Play recording")
+var errTape = errs.New(errs.FormatInvalid, "invalid or incomplete Play recording")
 
 type tapeHead struct {
 	Project                                            [32]byte
@@ -204,8 +204,11 @@ type tapeSource struct {
 
 func decodeTape(raw []byte, project [32]byte, limit int) (*recording, []tapeSource, [32]byte, error) {
 	var zero [32]byte
-	if len(raw) > maxTapeBytes || len(raw) < len(tapeMagic)+sha256.Size || string(raw[:len(tapeMagic)]) != tapeMagic && string(raw[:len(tapeMagic)]) != tracedMagic {
+	if len(raw) > maxTapeBytes || len(raw) < len(tapeMagic)+sha256.Size || !bytes.HasPrefix(raw, []byte("AEPL")) {
 		return nil, nil, zero, errTape
+	}
+	if magic := string(raw[:len(tapeMagic)]); magic != tapeMagic && magic != tracedMagic {
+		return nil, nil, zero, errs.New(errs.FormatVersion, "unsupported Play recording version")
 	}
 	end := len(raw) - sha256.Size
 	if sha256.Sum256(raw[:end]) != [32]byte(raw[end:]) {

@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 
 	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/project"
 	"go.akarpov.ru/aego/vfs/osfs"
 )
@@ -38,7 +39,7 @@ func Verify(ctx context.Context, backup, id string) (*Plan, error) {
 	defer r.Close()
 	st, err = r.Lstat("plan.json")
 	if err != nil || !st.Mode().IsRegular() || st.Size() > maxManifest {
-		return nil, errors.New("missing or invalid backup manifest")
+		return nil, errs.New(errs.FormatInvalid, "missing or invalid backup manifest")
 	}
 	file, err := r.Open("plan.json")
 	if err != nil {
@@ -49,12 +50,19 @@ func Verify(ctx context.Context, backup, id string) (*Plan, error) {
 	if err != nil {
 		return nil, err
 	}
+	var header struct{ Format int }
+	if len(saved) > maxManifest || json.Unmarshal(saved, &header) != nil || header.Format < 1 {
+		return nil, errs.New(errs.FormatInvalid, "invalid backup manifest")
+	}
+	if header.Format > planFormat {
+		return nil, errs.New(errs.FormatVersion, "unsupported backup plan version")
+	}
 	pl, err := Preview(ctx, filepath.Join(backup, "original"))
 	if err != nil {
 		return nil, err
 	}
 	// Early plans stored the same byte identities without type annotations.
-	if id != pl.ID && bytes.HasPrefix(bytes.TrimSpace(saved), []byte(`{"id":"`+id+`","format":1,`)) {
+	if header.Format == 1 {
 		pl.Format = 1
 		for _, s := range pl.Steps {
 			for i := range s.Changes {
@@ -71,7 +79,7 @@ func Verify(ctx context.Context, backup, id string) (*Plan, error) {
 		return nil, err
 	}
 	if id != pl.ID || !bytes.Equal(bytes.TrimSpace(saved), data) {
-		return nil, errors.New("backup contents, plan or converter version changed")
+		return nil, errs.New(errs.FormatInvalid, "backup contents, plan or converter version changed")
 	}
 	return pl, nil
 }

@@ -2,15 +2,18 @@ package pakfs
 
 import (
 	"bytes"
-	"go.akarpov.ru/aego/vfs"
+	"os"
 	"runtime"
+	"strings"
 	"testing"
 	"weak"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/format/aetext"
 	"go.akarpov.ru/aego/scene/sceneio"
+	"go.akarpov.ru/aego/vfs"
 )
 
 func TestPakBuildReadAndCorruptRejection(t *testing.T) {
@@ -132,4 +135,41 @@ func TestReleasedLevelHandlesDropArchive(t *testing.T) {
 		}
 	}
 	runtime.KeepAlive(retained)
+}
+
+func TestPackageFormats(t *testing.T) {
+	raw, err := os.ReadFile("testdata/level-0.15.1.aepak")
+	if err != nil {
+		t.Fatal(err)
+	}
+	current, err := Build([]InputFile{{Path: "artifacts/level.bin", AssetID: ids.AssetID{Lo: 1}, Kind: asset.ArtData, Codec: CodecFlate, Data: []byte("level")}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, data := range [][]byte{raw, current} {
+		a, err := OpenBytes(data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := a.ReadEntry("artifacts/level.bin")
+		if err != nil || string(got) != "level" {
+			t.Fatal("payload", err)
+		}
+		t.Logf("format package/%s checked", []string{"legacy", "current"}[i])
+	}
+	for _, tc := range []struct {
+		name   string
+		at     int
+		reason string
+	}{
+		{"unknown", 4, "unsupported version"}, {"damaged", 20, "table hash mismatch"},
+	} {
+		bad := bytes.Clone(current)
+		bad[tc.at] ^= 128
+		a, err := OpenBytes(bad)
+		if a != nil || !errs.Has(err, errs.AssetBadArtifact) || !strings.Contains(err.Error(), tc.reason) {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		t.Logf("format package/%s checked", tc.name)
+	}
 }

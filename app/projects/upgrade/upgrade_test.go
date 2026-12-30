@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	"go.akarpov.ru/aego/asset/pipeline"
+	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/project"
 )
@@ -296,5 +297,42 @@ func TestBackupBeforeTypeAnnotations(t *testing.T) {
 	file(t, filepath.Join(dest, "plan.json"), strings.Replace(string(manifest), "radio", "edited", 1))
 	if _, err := Verify(t.Context(), dest, pl.ID); err == nil {
 		t.Fatal("accepted modified legacy manifest")
+	}
+	t.Log("format migration/legacy checked")
+}
+
+func TestMigrationFormats(t *testing.T) {
+	src, backup, plan := setup(t)
+	ctx := t.Context()
+	got, err := Verify(ctx, backup, plan.ID)
+	if err != nil || got.Format != 2 || got.ID != plan.ID {
+		t.Fatal(got, err)
+	}
+	t.Log("format migration/current checked")
+	path := filepath.Join(backup, "plan.json")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, before, after string
+		code                errs.Code
+	}{
+		{"unknown", `"format":2`, `"format":99`, errs.FormatVersion},
+		{"damaged", plan.Before, "broken", errs.FormatInvalid},
+		{"truncated", "}", "", errs.FormatInvalid},
+	} {
+		file(t, path, strings.Replace(string(raw), tc.before, tc.after, 1))
+		dest := filepath.Join(filepath.Dir(src), "restored")
+		if err := RestoreCopy(ctx, backup, dest, plan.ID); !errs.Has(err, tc.code) {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		if _, err := os.Lstat(dest); !os.IsNotExist(err) {
+			t.Fatal("restore changed destination", err)
+		}
+		if err := verifyInputs(ctx, src, plan, false); err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("format migration/%s checked", tc.name)
 	}
 }

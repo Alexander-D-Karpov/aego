@@ -1,0 +1,28 @@
+manifest version=1 {
+  engine="0.15.1"
+  profile="release"
+  target="web"
+  game {
+    name="Test"
+    module="game"
+    version="1.0"
+    mainScene=asset("00000000000000000000000000000001")
+    window {
+      width=640
+      height=360
+      title=""
+    }
+    defaults {}
+  }
+  index version=1 {
+    asset "00000000000000000000000000000001" kind="scene" {
+      name="scenes/main"
+      source="scenes/main.aescene"
+      artifact "scene" {
+        path="data://artifacts/main.aesc"
+        hash="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        size=3
+      }
+    }
+  }
+}

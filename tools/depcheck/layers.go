@@ -200,7 +200,7 @@ var rules = []rule{
 	{"app/edit/...", []string{"..."}, nil},
 	{"app/agentui/backend", []string{}, nil},
 	{"app/projects", []string{"..."}, nil},
-	{"app/projects/upgrade", []string{"app/projects", "app/assembly", "app/assembly/builtin", "app/run", "asset/pipeline", "engine/module", "format/aetext", "project", "script/bind", "core/log", "vfs/osfs"}, nil},
+	{"app/projects/upgrade", []string{"app/projects", "app/assembly", "app/assembly/builtin", "app/run", "asset/pipeline", "engine/module", "format/aetext", "project", "script/bind", "core/errs", "core/log", "vfs/osfs"}, nil},
 	{"app/supervise", []string{"..."}, nil},
 	{"modules/physics", []string{"core/...", "engine", "engine/module", "engine/problems", "engine/schema", "scene", "modules/physics/world", "modules/physics/components", "modules/physics/systems", "modules/physics/stdlib", "modules/physics/settings", "contracts/..."}, nil},
 	{"modules/physics/world", []string{"core/..."}, nil},

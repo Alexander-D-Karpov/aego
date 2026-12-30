@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"slices"
 	"unicode/utf8"
+
+	"go.akarpov.ru/aego/core/errs"
 )
 
 const (
@@ -127,7 +129,10 @@ func snapshotSections(identity [32]byte, raw []byte) (uint64, []section, error) 
 		return 0, nil, errors.New("snapshot: invalid size")
 	}
 	if string(raw[:len(format)]) != format {
-		return 0, nil, errors.New("snapshot: unsupported format or version")
+		if bytes.HasPrefix(raw, []byte("AERW")) {
+			return 0, nil, errs.New(errs.FormatVersion, "snapshot: unsupported version")
+		}
+		return 0, nil, errs.New(errs.FormatInvalid, "snapshot: invalid header")
 	}
 	b := raw[:len(raw)-32]
 	if sha256.Sum256(b) != [32]byte(raw[len(b):]) {

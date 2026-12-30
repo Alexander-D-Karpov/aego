@@ -20,6 +20,8 @@ import (
 	"go.akarpov.ru/aego/script/bind"
 )
 
+const planFormat = 2
+
 type Plan struct {
 	ID          string   `json:"id,omitempty"`
 	Format      int      `json:"format"`
@@ -96,7 +98,7 @@ func preview(ctx context.Context, root string, catalog assembly.Catalog) (*Plan,
 	if err != nil {
 		return nil, err
 	}
-	plan := &Plan{Format: 2, Version: p.Version, Project: p.Module, Before: hash(raw), Inputs: files, Steps: []Step{}}
+	plan := &Plan{Format: planFormat, Version: p.Version, Project: p.Module, Before: hash(raw), Inputs: files, Steps: []Step{}}
 	if p.Icon != "" && !slices.ContainsFunc(files, func(f File) bool { return f.Path == p.Icon }) {
 		return nil, fmt.Errorf("project icon %q is not part of the source inventory", p.Icon)
 	}

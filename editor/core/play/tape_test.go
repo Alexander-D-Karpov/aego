@@ -5,9 +5,11 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"math"
+	"os"
 	"testing"
 
 	"go.akarpov.ru/aego/contracts/persistence"
+	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/engine"
 	"go.akarpov.ru/aego/platform/input"
@@ -137,5 +139,50 @@ func TestPlayTapeTransient(t *testing.T) {
 	b.externals = []engine.ExternalResult{{Key: "test", Value: 1, Tick: 137}}
 	if n, why := compareJournal(a, b); n != 137 || why == "" {
 		t.Fatal(n, why)
+	}
+}
+
+func TestPlayTapeFormats(t *testing.T) {
+	raw, err := os.ReadFile("testdata/tape-v1.aepl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	project := [32]byte{1}
+	h, src, state, err := decodeTape(raw, project, 0)
+	if err != nil || len(src) != 1 || h.fixed != nil || len(h.frames) != 3 || state != ([32]byte{2}) || h.scenes[0].seed != 77 {
+		t.Fatal("legacy recording", err)
+	}
+	t.Log("format tape/legacy checked")
+	h = recorded(1)
+	h.scenes = []sceneStart{{data: h.data, name: h.name, seed: 77}}
+	h.fixed = &tickTrace{}
+	sections := []engine.StateSection{{Kind: "clock", Covered: true}, {Kind: "rng", Covered: true}}
+	h.frames[0].tick = 1
+	if err := h.appendTick(sections); err != nil {
+		t.Fatal(err)
+	}
+	next, err := h.encodeTape(project, state, []ids.AssetID{{Hi: 1}}, sections)
+	if err != nil || !bytes.HasPrefix(next, []byte(tracedMagic)) {
+		t.Fatal("trace", err)
+	}
+	got, _, _, err := decodeTape(next, project, 0)
+	if err != nil || !got.completeTrace() {
+		t.Fatal("missing trace", err)
+	}
+	t.Log("format tape/current checked")
+	for _, tc := range []struct {
+		name string
+		at   int
+		code errs.Code
+	}{
+		{"unknown", 4, errs.FormatVersion}, {"damaged", len(next) - 1, errs.FormatInvalid},
+	} {
+		bad := bytes.Clone(next)
+		bad[tc.at] ^= 128
+		history, sections, state, err := decodeTape(bad, project, 0)
+		if errs.CodeOf(err) != tc.code || history != nil || sections != nil || state != ([32]byte{}) {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		t.Logf("format tape/%s checked", tc.name)
 	}
 }

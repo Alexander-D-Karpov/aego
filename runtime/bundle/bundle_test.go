@@ -2,9 +2,11 @@ package bundle
 
 import (
 	"bytes"
+	"os"
 	"testing"
 
 	"go.akarpov.ru/aego/asset"
+	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/format/aetext"
 )
@@ -76,5 +78,43 @@ func TestPlanKeepsLinkedLevelsWithCommonIDPrefixSeparate(t *testing.T) {
 		if reason.Bundle != want[reason.AssetID] {
 			t.Fatalf("asset %s assigned to %s, want %s", reason.AssetID, reason.Bundle, want[reason.AssetID])
 		}
+	}
+}
+
+func TestManifestFormats(t *testing.T) {
+	var legacy *Data
+	for _, file := range []string{"manifest-v1.aetext", "manifest-v2.aetext"} {
+		raw, err := os.ReadFile("testdata/" + file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		d, err := DecodeData(raw, file)
+		if err != nil || d.Game.Module != "game" || d.Game.MainScene != (ids.AssetID{Lo: 1}) || (d.Archive != "") != (legacy != nil) {
+			t.Fatal(file, err)
+		}
+		legacy = d
+	}
+	t.Log("format manifest/legacy checked")
+	legacy.Packages = []Package{{ID: "core", Archive: legacy.Archive, Size: 160, Table: 90, Paths: []string{ArtifactsDir + "/main.aesc"}}}
+	legacy.Archive = ""
+	legacy.Generation = legacy.PackageGeneration()
+	raw, err := EncodeData(legacy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d, err := DecodeData(raw, ManifestFile)
+	if err != nil || d.Generation != legacy.Generation || len(d.Packages) != 1 {
+		t.Fatal("package set", err)
+	}
+	t.Log("format manifest/current checked")
+	for _, tc := range []struct{ name, before, after string }{
+		{"unknown", "version=3", "version=99"}, {"damaged", legacy.Generation, "broken"},
+	} {
+		bad := bytes.Replace(raw, []byte(tc.before), []byte(tc.after), 1)
+		got, err := DecodeData(bad, ManifestFile)
+		if got != nil || !errs.Has(err, errs.AssetBadIndex) {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		t.Logf("format manifest/%s checked", tc.name)
 	}
 }

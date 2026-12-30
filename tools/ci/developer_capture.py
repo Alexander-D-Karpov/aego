@@ -269,6 +269,19 @@ def fixtures(*, native_gl=False):
         variant = f"{generation}/{change}"
         yield ("S16-A09", variant, "nonative", "app/export",
                "TestBuildInputsAfterReimport", f"inputs {variant} checked")
+    for subject, package, test in (
+        ("snapshot", "engine", "TestWorldSnapshotFormats"),
+        ("tape", "editor/core/play", "TestPlayTapeFormats"),
+        ("report", "project/diagnostics", "TestReportFormats"),
+        ("settings", "project", "TestSettingsFormats"),
+        ("manifest", "runtime/bundle", "TestManifestFormats"),
+        ("package", "vfs/pakfs", "TestPackageFormats"),
+        ("migration", "app/projects/upgrade", "TestMigrationFormats"),
+    ):
+        for kind in ("legacy", "current", "unknown", "damaged"):
+            variant = f"{subject}/{kind}"
+            run = "TestBackupBeforeTypeAnnotations" if variant == "migration/legacy" else test
+            yield ("S16-A10", variant, "nonative", package, run, f"format {variant} checked")
     yield from vm_fixtures()
     yield from export_cases()
     yield from upgrade_cases()
@@ -841,7 +854,7 @@ def capture(output, rows, *, selected=None, retry_reason=""):
                 proof_log = record(log, "test-log")
                 for row, test, message in batch:
                     success = code == 0 and passed(text, test)
-                    if (row["case"] in ("S16-A04", "S16-A05", "S16-A06", "S16-A07", "S16-A08", "S16-A09", "S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L01", "S16-L03", "S16-L04")
+                    if ("S16-A04" <= row["case"] <= "S16-A10" or row["case"] in ("S16-D09", "S16-D10", "S16-F08", "S16-F10", "S16-L01", "S16-L03", "S16-L04")
                             or row["variant"] == "native/visible"
                             or row["case"].startswith(("S16-G", "S16-H", "S16-I", "S16-J", "S16-K"))):
                         success = success and guide_observed(text, message)

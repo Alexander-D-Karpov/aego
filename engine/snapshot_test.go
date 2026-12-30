@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"errors"
+	"os"
 	"strings"
 	"testing"
 
+	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/log"
 	"go.akarpov.ru/aego/core/rewind"
@@ -203,4 +205,50 @@ func TestSnapshotRequiresExactPackages(t *testing.T) {
 	check(data[:pos+31], v1, false, false)
 	data[pos] ^= 1
 	check(data, v1, false, false)
+}
+
+func TestWorldSnapshotFormats(t *testing.T) {
+	id := sha256.Sum256([]byte("same project"))
+	old, err := os.ReadFile("testdata/world-v1.aews")
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := testSnapshotWorld(false)
+	simulateSnapshot(w, 5)
+	set := ids.ContentSet{Compatibility: strings.Repeat("a", 64), Generation: strings.Repeat("b", 64)}
+	w.SetView(ContentSetID, set)
+	current, err := w.CaptureWorld(id)
+	if err != nil || !bytes.HasPrefix(current, []byte(packagedSnapshotVersion)) {
+		t.Fatal("capture", err)
+	}
+	unknown, damaged := bytes.Clone(current), bytes.Clone(current)
+	unknown[4] = 99
+	damaged[len(damaged)-1] ^= 1
+	for _, tc := range []struct {
+		name string
+		src  []byte
+		code errs.Code
+	}{
+		{"legacy", old, ""}, {"current", current, ""},
+		{"unknown", unknown, errs.FormatVersion}, {"damaged", damaged, errs.FormatInvalid},
+	} {
+		created := false
+		got, release, err := RestoreWorld(id, tc.src, func() (*World, func(), error) {
+			created = true
+			candidate := testSnapshotWorld(false)
+			if tc.name != "legacy" {
+				candidate.SetView(ContentSetID, set)
+			}
+			return candidate, func() {}, nil
+		})
+		if tc.code == "" {
+			if err != nil || got == nil || got.Time.Tick() != w.Time.Tick() || got.Random.State() != w.Random.State() {
+				t.Fatalf("%s: %v", tc.name, err)
+			}
+			release()
+		} else if created || got != nil || release != nil || errs.CodeOf(err) != tc.code {
+			t.Fatalf("%s: created=%v, err=%v", tc.name, created, err)
+		}
+		t.Logf("format snapshot/%s checked", tc.name)
+	}
 }

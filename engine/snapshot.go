@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"go.akarpov.ru/aego/core/errs"
 	"go.akarpov.ru/aego/core/ids"
 	"go.akarpov.ru/aego/core/rewind"
 )
@@ -169,8 +170,8 @@ func snapshotIdentity(version string, identity, digest [32]byte, packages []byte
 // RestoreWorld prepares an unpublished candidate. Dispose runs on failure and transfers to the caller on success.
 func RestoreWorld(identity [32]byte, data []byte, create func() (*World, func(), error)) (*World, func(), error) {
 	const n = len(worldSnapshotVersion)
-	if identity == ([32]byte{}) || len(data) < n+32 || create == nil {
-		return nil, nil, errors.New("invalid world snapshot header or project")
+	if identity == ([32]byte{}) || len(data) < n+32 || create == nil || string(data[:n-1]) != "AEWS" {
+		return nil, nil, errs.New(errs.FormatInvalid, "invalid world snapshot header or project")
 	}
 	expected := [32]byte(data[n : n+32])
 	version, payload := string(data[:n]), data[n+32:]
@@ -178,16 +179,19 @@ func RestoreWorld(identity [32]byte, data []byte, create func() (*World, func(),
 	switch version {
 	case packagedSnapshotVersion:
 		if len(payload) < 32 {
-			return nil, nil, errors.New("truncated snapshot package identity")
+			return nil, nil, errs.New(errs.FormatInvalid, "truncated snapshot package identity")
 		}
 		packages, payload = payload[:32], payload[32:]
 	case worldSnapshotVersion:
 	default:
-		return nil, nil, errors.New("unknown world snapshot version")
+		return nil, nil, errs.New(errs.FormatVersion, "unknown world snapshot version")
 	}
 	key := snapshotIdentity(version, identity, expected, packages)
 	if err := rewind.ValidateSnapshot(key, payload); err != nil {
-		return nil, nil, err
+		if errs.CodeOf(err) == errs.FormatVersion {
+			return nil, nil, err
+		}
+		return nil, nil, errs.Wrap(err, errs.FormatInvalid, "invalid world snapshot")
 	}
 	w, dispose, err := create()
 	ready := false
