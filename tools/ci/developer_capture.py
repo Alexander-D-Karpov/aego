@@ -18,6 +18,7 @@ import developer_acceptance as acceptance
 import developer_baseline as baseline
 from developer_evidence import guide_observed, passed, record, run_tests, save_batch, unused_path, write
 import developer_try
+import developer_feedback
 
 ROOT = acceptance.ROOT
 
@@ -760,6 +761,8 @@ def resume_batches(directory, planned):
 def selection(only, *, native_gl=False, audit=False, catalog=()):
     available = list(fixtures(native_gl=native_gl))
     available.extend(catalog)
+    if only is not None:
+        available.extend(developer_feedback.feedback_cases())
     if audit:
         for row in acceptance.cases():
             if row["id"] in acceptance.AUDIT_CASES:
@@ -988,7 +991,8 @@ def run(output, *, native_gl=False, resume="", only=None, audit=None, try_site=N
         developer_try.capture(output, rows, experiments, try_site, config["catalog"], resume)
         if developer_try.identity(try_site, source, actions) != config["catalog"]:
             raise ValueError("Try site changed during execution")
-    capture(output, rows, selected=[s for s in selected if s[2] not in ("audit", "catalog")], retry_reason=resume)
+    developer_feedback.capture(output, rows, [s for s in selected if s[2] == "feedback"], resume)
+    capture(output, rows, selected=[s for s in selected if s[2] not in ("audit", "catalog", "feedback")], retry_reason=resume)
     if acceptance.identity() != (source, actions):
         raise ValueError("source changed during execution")
     counts = acceptance.reconcile(planned.values(), rows.values(), output)

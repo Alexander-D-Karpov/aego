@@ -311,6 +311,27 @@ class TestCapture(unittest.TestCase):
             self.assertEqual({row[0].split("/")[-1] for row in group}, {"sizes", "minimal", "stock"})
             self.assertEqual(len({row[1] for row in group}), 1)
 
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'Linux feedback probe')
+    def test_local_feedback_does_not_certify_servers_or_skips(self):
+        from developer_capture import selection
+        from developer_feedback import SCRIPT, SCHEMA, edit_plan
+        from unittest.mock import patch
+        selected = selection("S16-L09")
+        self.assertEqual({v for _, v, *_ in selected},
+                         {'local/cold', 'local/warm', 'local/partial', 'local/shard', 'local/shared-input'})
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in (SCRIPT, SCHEMA):
+                file = root / name
+                file.parent.mkdir(parents=True)
+                file.write_bytes(b'one')
+                with patch('affected_packages.changed_paths', return_value=[name]), \
+                     patch('affected_packages.affected_packages', return_value=['schema']):
+                    plan = edit_plan(root, name, b'one', b'two')
+                    self.assertEqual('ci-full' in plan['suggested_make_targets'], name == SCHEMA)
+                    with self.assertRaisesRegex(ValueError, 'unique fixture'):
+                        edit_plan(root, name, b'one', b'two')
+
     def test_performance_pair_runs_in_one_process(self):
         from developer_capture import fixtures, test_batches, local_target
         items = [(variant, test, msg) for case, variant, mode, _, test, msg in fixtures()

@@ -25,6 +25,10 @@ On Linux x86-64, `make test-update` installs a temporary CLI under a user path c
 
 `make ci-fast` checks CI scripts, web policies, demo fixtures, Try project ZIPs, clocks and noise. In Gitea the `fast` job runs alongside `checks` and the Linux build with a 10-minute timeout. For one focused set, use `make ci-suite SUITE=integration-race`, `studio-core`, `component-try`, `gl`, `web`, `web-gpu`, `web-materials`, `web-lighting`, `web-particles`, `stage12-release`, `remote-examples`, `editor`, `nonative`, `lint`, `depcheck` or `infra`. Some suites generate files and must run in a protected snapshot. Use `make ci-full` for the full `make ci` suite.
 
+To measure local feedback, use `python3 -B tools/ci/developer_capture.py --only S16-L09 OUTPUT` from a clean Linux checkout. The runner creates a disposable clone and an empty Go build cache. It runs `make ci-fast` three times, checks incomplete batches, then tests a change to the sandbox laser and a change to the shared schema. The schema edit must select full CI. The local probe runs just the schema package for that edit. See `feedback.json` for timing and selection details. Server timings and the audit of skipped tests have separate results.
+
+The integration report lists each known skip as `UNVERIFIED` with its prerequisite. New skips, missing groups and incomplete subtests fail the run. Use `make test-integration-perf` for allocation measurements and rewind timing outside the race detector.
+
 ### Focused developer checks
 
 Run these from the repository root. Each command uses fresh test results. Go can reuse compiled packages.
