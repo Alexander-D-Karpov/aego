@@ -76,8 +76,17 @@ func (m *LevelManager) stepStreamingAreas(ctx *engine.Context) {
 					}
 				}
 			}
+			// Reading a position can refresh the enabled flags, so candidates are visited in tree order.
+			players, marked := sc.Tagged("Player"), sc.Tagged("StreamTarget")
+			few := len(players)+len(marked) <= 16
 			for _, node := range sc.PreOrder() {
-				if sc.EffectiveEnabled(node) && !slices.Contains(seats[:], sc.ID(node)) && (sc.Name(node) == "Player" || sc.HasTag(node, "Player") || sc.HasTag(node, "StreamTarget")) {
+				target := sc.Name(node) == "Player"
+				if !target && few {
+					target = slices.Contains(players, node) || slices.Contains(marked, node)
+				} else if !target {
+					target = sc.HasTag(node, "Player") || sc.HasTag(node, "StreamTarget")
+				}
+				if target && sc.EffectiveEnabled(node) && !slices.Contains(seats[:], sc.ID(node)) {
 					m.targets = append(m.targets, sc.WorldPosition(node))
 				}
 			}

@@ -220,6 +220,20 @@ func (s *Scene) withTag(tag string, out []NodeHandle, all bool) int {
 	return n
 }
 
+// Tagged returns every node that carries tag, in the order they received it, without copying. Disabled nodes and nodes waiting for destruction are included. The slice is valid until the next tag or structural change.
+func (s *Scene) Tagged(tag string) []NodeHandle {
+	x := s.tagIdx()
+	if x == nil {
+		return nil
+	}
+	x.refresh(s)
+	id, ok := s.interner.Lookup(tag)
+	if !ok {
+		return nil
+	}
+	return x.lists[id]
+}
+
 func (s *Scene) WithTag(tag string, out []NodeHandle) int {
 	return s.withTag(tag, out, false)
 }
