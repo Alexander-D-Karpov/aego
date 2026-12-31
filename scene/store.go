@@ -77,6 +77,7 @@ type ComponentStore[T any] struct {
 	nodes   []NodeHandle
 	data    []T
 	pending []pendingEntry[T]
+	waiting []int32 // By node index: the position in pending plus one.
 	chunks  [][]T
 	dead    []NodeHandle
 }
@@ -118,12 +119,39 @@ func (c *ComponentStore[T]) Data() []T {
 }
 
 func (c *ComponentStore[T]) pendingIndex(h NodeHandle) int {
-	for i := range c.pending {
-		if c.pending[i].node == h {
-			return i
-		}
+	if len(c.pending) == 0 || int(h.Index) >= len(c.waiting) {
+		return -1
+	}
+	if i := int(c.waiting[h.Index]) - 1; i >= 0 && c.pending[i].node == h {
+		return i
 	}
 	return -1
+}
+
+func (c *ComponentStore[T]) pushPending(e pendingEntry[T]) {
+	c.pending = append(c.pending, e)
+	for int(e.node.Index) >= len(c.waiting) {
+		c.waiting = append(c.waiting, 0)
+	}
+	c.waiting[e.node.Index] = int32(len(c.pending))
+}
+
+func (c *ComponentStore[T]) dropPending(i int) {
+	c.waiting[c.pending[i].node.Index] = 0
+	c.pending = append(c.pending[:i], c.pending[i+1:]...)
+	for ; i < len(c.pending); i++ {
+		c.waiting[c.pending[i].node.Index] = int32(i + 1)
+	}
+}
+
+func (c *ComponentStore[T]) clearPending() {
+	for i := range c.pending {
+		c.waiting[c.pending[i].node.Index] = 0
+	}
+	c.pending = c.pending[:0]
+	for i := range c.chunks {
+		c.chunks[i] = c.chunks[i][:0]
+	}
 }
 
 func (c *ComponentStore[T]) pendingPtr(i int) *T {
@@ -174,7 +202,7 @@ func (c *ComponentStore[T]) add(h NodeHandle) (*T, bool) {
 	var zero T
 	c.chunks[chunk] = append(c.chunks[chunk], zero)
 	slotIdx := len(c.chunks[chunk]) - 1
-	c.pending = append(c.pending, pendingEntry[T]{node: h, chunk: chunk, slot: slotIdx})
+	c.pushPending(pendingEntry[T]{node: h, chunk: chunk, slot: slotIdx})
 	c.scene.queueStructural()
 	c.scene.emit(Event{Kind: EvComponentAdded, Node: h, ID: c.scene.ID(h), Type: c.desc.ID})
 	return &c.chunks[chunk][slotIdx], true
@@ -221,7 +249,7 @@ func (c *ComponentStore[T]) addRaw(h NodeHandle) (unsafe.Pointer, bool) {
 
 func (c *ComponentStore[T]) removeNode(h NodeHandle) {
 	if i := c.pendingIndex(h); i >= 0 {
-		c.pending = append(c.pending[:i], c.pending[i+1:]...)
+		c.dropPending(i)
 		c.scene.emit(Event{Kind: EvComponentRemoved, Node: h, ID: c.scene.ID(h), Type: c.desc.ID})
 		return
 	}
@@ -237,13 +265,15 @@ func (c *ComponentStore[T]) removeNode(h NodeHandle) {
 
 func (c *ComponentStore[T]) dropNode(h NodeHandle) {
 	if i := c.pendingIndex(h); i >= 0 {
-		c.pending = append(c.pending[:i], c.pending[i+1:]...)
+		c.dropPending(i)
 	}
 	slot := c.sparse.get(h.Index)
 	if slot == slotEmpty {
 		return
 	}
+	dense := slot
 	if c.sparse.isTomb(slot) {
+		dense = c.sparse.tombSlot(slot)
 		c.sparse.set(h.Index, slotEmpty)
 		for i := range c.dead {
 			if c.dead[i] == h {
@@ -252,13 +282,15 @@ func (c *ComponentStore[T]) dropNode(h NodeHandle) {
 			}
 		}
 	}
-	for i := range c.nodes {
-		if c.nodes[i] == h {
-			c.swapRemove(i)
-			break
-		}
-	}
+	c.removeDense(h, dense)
 	c.sparse.set(h.Index, slotEmpty)
+}
+
+// removeDense removes h from the dense slot its sparse entry named.
+func (c *ComponentStore[T]) removeDense(h NodeHandle, slot int32) {
+	if int(slot) < len(c.nodes) && c.nodes[slot] == h {
+		c.swapRemove(int(slot))
+	}
 }
 
 func (c *ComponentStore[T]) swapRemove(slot int) {
@@ -288,12 +320,7 @@ func (c *ComponentStore[T]) flush(s *Scene) {
 			continue
 		}
 		c.sparse.set(h.Index, slotEmpty)
-		for i := range c.nodes {
-			if c.nodes[i] == h {
-				c.swapRemove(i)
-				break
-			}
-		}
+		c.removeDense(h, c.sparse.tombSlot(slot))
 	}
 	c.dead = c.dead[:0]
 
@@ -309,10 +336,7 @@ func (c *ComponentStore[T]) flush(s *Scene) {
 		c.data = append(c.data, c.chunks[e.chunk][e.slot])
 		c.sparse.set(e.node.Index, int32(len(c.data)-1))
 	}
-	c.pending = c.pending[:0]
-	for i := range c.chunks {
-		c.chunks[i] = c.chunks[i][:0]
-	}
+	c.clearPending()
 	if len(c.chunks) > 1 {
 		c.chunks = c.chunks[:1]
 	}

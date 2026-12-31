@@ -1,6 +1,7 @@
 package scene
 
 import (
+	"strconv"
 	"testing"
 
 	"go.akarpov.ru/aego/core/mathx"
@@ -82,5 +83,26 @@ func BenchmarkMoveAndReadWorld(b *testing.B) {
 			s.SetPosition(h, mathx.Vec2{X: float32(i)})
 			s.WorldPosition(h)
 		}
+	}
+}
+
+func BenchmarkAddRemoveComponents(b *testing.B) {
+	const nodes = 1000
+	s := New(newTypes(b), nil, Options{InitialNodes: nodes})
+	hs := make([]NodeHandle, nodes)
+	for i := range hs {
+		hs[i] = s.Create(s.Root(), "n"+strconv.Itoa(i))
+	}
+	s.Flush()
+	b.ReportAllocs()
+	for b.Loop() {
+		for _, h := range hs {
+			Add[Velocity](s, h)
+		}
+		s.Flush()
+		for i := range hs {
+			Remove[Velocity](s, hs[len(hs)-1-i])
+		}
+		s.Flush()
 	}
 }

@@ -226,10 +226,7 @@ func (c *ComponentStore[T]) capture(reuse rewind.Key) rewind.Key {
 }
 
 func (c *ComponentStore[T]) restore(key rewind.Key) {
-	c.pending = c.pending[:0]
-	for i := range c.chunks {
-		c.chunks[i] = c.chunks[i][:0]
-	}
+	c.clearPending()
 	c.dead = c.dead[:0]
 	k, _ := key.(*storeKey[T])
 	if k == nil {
